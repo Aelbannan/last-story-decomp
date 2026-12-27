@@ -1305,7 +1305,7 @@ void BattleTask::Draw() {
             atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(it->mPosition);
             if (0.0f <= position.z && position.z <= 1.0f) {
                 wchar_t text[256];
-                atn::swprintf(text, L"%d: %s", it->mSkill->mId, it->mSkill->mName);
+                atn::swprintf(text, L"%d: %s\0", it->mSkill->mId, it->mSkill->mName);
                 atn::DrawHelper::instance_->DrawFontU(position.x, position.y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1,
                                                       0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
@@ -1984,11 +1984,12 @@ bool BattleTask::fn_800FB4B0(CharaTask* attacker, const db::Skill* skill, int hi
 }
 
 // 0x800FBA30
-void BattleTask::fn_800FBA30(CharaTask* attacker, CharaTask* a, const db::Skill* skill, int hitId,
-                             const atn::Vector3& position, const atn::Vector3& rotation) {
+int BattleTask::fn_800FBA30(CharaTask* attacker, CharaTask* a, const db::Skill* skill, int hitId,
+                            const atn::Vector3& position, const atn::Vector3& rotation) {
     mUnk3E398 = a;
-    Explode(attacker, skill, hitId, position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
+    int hit = Explode(attacker, skill, hitId, position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
     mUnk3E398 = 0;
+    return hit;
 }
 
 // 0x800FBA9C
@@ -4928,7 +4929,7 @@ void BattleTask::fn_80108C10(DamageResult& result, const atn::Vector3& position,
     }
     wchar_t text[32];
     memset(text, 0, sizeof(text));
-    swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", amount);
+    swprintf(text, sizeof(text) / sizeof(text[0]), L"%d\0", amount);
     lbl_8087F8A8->fn_8054D798(type, text, position, 0, flags, result.mUnk10, result.mUnk0C != 0, attacker, target, g,
                 result.mUnk14, result.mUnk18);
 }
@@ -5245,7 +5246,7 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
         }
     }
     offset = 0.5f * (scale * center->vfunc38());
-    reached = false;
+    bool reachedNext = false;
     while (true) {
         if (index >= num) {
             index = 0;
@@ -5256,13 +5257,13 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
         }
         offset += 0.5f * (scale * surround.mChara->vfunc38());
         if (surround.mChara == chara) {
-            reached = true;
+            reachedNext = true;
             break;
         }
         offset += 0.5f * (scale * surround.mChara->vfunc38());
         index++;
     }
-    if (reached) {
+    if (reachedNext) {
         atn::Vector3 position(0.0f, 0.0f, chara->mUnk64->mUnk30);
         position.fn_80011410(atn::RotMatrix('y', atn::NormalizeAngle(rotation + angle + offset)));
         atn::Vector3 result = target->mPosition + position;
@@ -5281,10 +5282,9 @@ void BattleTask::fn_80109F7C() {
     if (player == 0) {
         return;
     }
-    const AiParam* param;
     for (int i = 0; i < mCharaNum; i++) {
         BattleCharaTask* chara = mHate[i].mChara;
-        param = chara->mUnk64;
+        const AiParam* param = chara->GetUnk64();
         if (!chara->IsUnkD() || chara->mType != 2 || chara->mAIData.mUnkC0 > 0 || param == 0 ||
             chara->mAIData.mPick.fn_8011D1FC()) {
             continue;

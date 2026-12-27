@@ -200,8 +200,8 @@ public:
     atn::Vector3 fn_803CC754(int index) const;  // 0x803CC754: position of a NpcSetPoint of mUnk80
     // Calls of the GameEventScript.
     void fn_803CC774(const CharaTask* chara);  // 0x803CC774
-    int fn_803CC77C();                // 0x803CC77C, adds the values of the living enemies
-    int fn_803CC900();                // 0x803CC900
+    int fn_803CC77C() const;          // 0x803CC77C, adds the values of the living enemies
+    int fn_803CC900() const;          // 0x803CC900
     bool fn_803CCA34(const CharaTask* chara);  // 0x803CCA34
     bool fn_803CCA4C(const CharaTask* chara);  // 0x803CCA4C
     bool fn_803CCA64(const CharaTask* chara, int checkTime, float length);  // 0x803CCA64

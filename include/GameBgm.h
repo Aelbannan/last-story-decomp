@@ -30,7 +30,7 @@ public:
 
     int ChangeBgm(int number, float volume, int frame, int crossFade, int startTime);  // 0x8037D4C0, 1 if it changes
     void fn_8037D274(atn::Bgm* player, const char* name);           // 0x8037D274, loads the music
-    bool fn_8037D34C();                                             // 0x8037D34C
+    bool fn_8037D34C() const;                                       // 0x8037D34C
     void fn_8037D3E8(int pause, unsigned int arg1, int arg2);       // 0x8037D3E8, pauses both players
     void fn_8037D49C(float volume, int frame);                      // 0x8037D49C, sets the volume
     void fn_8037D684(int mapType, int mapId, int mapSubId);         // 0x8037D684, stops the town music on other maps

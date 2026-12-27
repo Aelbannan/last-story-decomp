@@ -28,7 +28,7 @@ public:
     virtual int VFunc10();  // slot 10, 0x801899B0
     virtual int VFunc11();  // slot 11, 0x80189A30
     virtual int VFunc12(int a);  // slot 12, 0x80189A8C
-    virtual float VFunc22();  // slot 22, 0x80189B28
+    virtual float VFunc22() const;  // slot 22, 0x80189B28
 
 protected:
     void SetHitTimes();  // inlined in every constructor, the name is descriptive

@@ -176,7 +176,7 @@ public:
     int fn_8036DB3C(atn::Vector3* position, int* id, CharaTask* chara);
     int fn_8036DBC0(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);  // opens a door in front of chara
     PlayerTask* fn_8036DDD4();            // friend in front of the player, or 0
-    GimmickCommon* fn_8036E098();         // gimmick that the player can use, or 0
+    GimmickCommon* fn_8036E098() const;   // gimmick that the player can use, or 0
     bool fn_8036E170();                   // can a menu be opened
     void OpenFieldMenu(int page, int arg2);   // 0x8036E430; the name is from LastWorld_tools.rso, inferred
     void fn_8036E494();                   // opens the camp menu

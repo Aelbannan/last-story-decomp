@@ -31,11 +31,11 @@ public:
     }
 
     template <typename Target, typename Param>
-    void Call(int type, Target* target, Param* param) {
+    void Call(int type, Target* target, Param* param) const {
         typedef void (*TypedFunc)(int type, Target* target, Param* param);
         if (mEnabled != 0) {
             for (int i = 0; i < (int)mHooks.size(); i++) {
-                Hook& hook = mHooks[i];
+                const Hook& hook = mHooks[i];
                 if (hook.mType == -1 || type == hook.mType) {
                     ((TypedFunc)hook.mFunc)(type, target, param);
                 }

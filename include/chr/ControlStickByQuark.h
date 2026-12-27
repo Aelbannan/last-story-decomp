@@ -205,7 +205,7 @@ class ControlStickSwordSp : public ControlBase {
 public:
     virtual int VFunc01();  // slot 1, 0x80196A98
 
-    int fn_80196C68();  // 0x80196C68, not virtual, called by 0x8015EB2C
+    int fn_80196C68() const;  // 0x80196C68, not virtual, called by 0x8015EB2C
 
 private:
     int mUnk08[3];   // +0x08, not recovered

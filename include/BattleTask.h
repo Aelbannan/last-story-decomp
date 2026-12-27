@@ -386,7 +386,7 @@ public:
     void fn_800F72F4(BattleCharaTask* chara, int a);  // 0x800F72F4: draws the hate line of a character
     void fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation, unsigned int flags, int a, float scale);  // 0x800FB1BC
     bool fn_800FB4B0(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int time, int unused, int effect);  // 0x800FB4B0
-    void fn_800FBA30(CharaTask* attacker, CharaTask* a, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x800FBA30
+    int fn_800FBA30(CharaTask* attacker, CharaTask* a, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x800FBA30
     int fn_800FBA9C(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, float angle);  // 0x800FBA9C
     int fn_800FBE70(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int type);  // 0x800FBE70
     int fn_800FC1D0(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int type);  // 0x800FC1D0

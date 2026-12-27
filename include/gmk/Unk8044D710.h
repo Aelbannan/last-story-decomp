@@ -37,7 +37,7 @@ public:
     void fn_8044E644();  // starts the slot
     void fn_8044E88C();  // the second part of the slot
     void fn_8044EA34(int skip);  // stops the slot at the item
-    int fn_8044EEC0();   // has it finished
+    int fn_8044EEC0() const;   // has it finished
     void fn_8044F14C();  // shows the item without the slot
     void fn_8044F2D4();  // shows the item that was taken
     void fn_8044F434();  // called every frame

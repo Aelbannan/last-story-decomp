@@ -7345,7 +7345,7 @@ void CharaTask::fn_80164DCC(int a) {
 int CharaTask::fn_80164EF4() const {
     if (mUnk12A4_10) {
         const HateParam* param = fn_80210220(Config::instance_->mAttractHate.mParamIndex);
-        return (int)mAttractHateParam.mUnk08 - param->mUnk4C;
+        return param->mUnk4C - (int)mAttractHateParam.mUnk08;
     }
     return 0;
 }

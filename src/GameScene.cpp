@@ -50,6 +50,7 @@
 #include "db/MapTable.h"
 #include "db/TreasureBoxParam.h"
 #include "gmk/RandomItem.h"
+#include "gmk/WindyItem.h"
 #include "std/basic_string.h"
 #include "std/vector.h"
 
@@ -62,7 +63,6 @@
 // Functions that are not decompiled yet. Methods get the object as first argument.
 extern "C" {
 int fn_803CE160(int type, int id, int subId);
-int fn_8043A530(GimmickCommon* gimmick);
 }
 std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
 
@@ -2423,7 +2423,7 @@ void GameScene::fn_803CC774(const CharaTask* chara) {
     mEventScript->fn_803ABFD4(chara);
 }
 
-int GameScene::fn_803CC77C() {
+int GameScene::fn_803CC77C() const {
     int result = 0;
     if (mEventScript != 0) {
         result = mEventScript->fn_803AC088();
@@ -2442,7 +2442,7 @@ int GameScene::fn_803CC77C() {
         }
         gimmick = GimmickManager::instance_->fn_803EEE10(64000, 1);
         if (gimmick != 0) {
-            result += fn_8043A530(gimmick);
+            result += static_cast<gmk::WindyItem*>(gimmick)->fn_8043A530();
         }
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0xA1E) > 0) {
@@ -2451,7 +2451,7 @@ int GameScene::fn_803CC77C() {
     return result;
 }
 
-int GameScene::fn_803CC900() {
+int GameScene::fn_803CC900() const {
     int result = 0;
     if (mEventScript != 0) {
         result = mEventScript->fn_803AC230();

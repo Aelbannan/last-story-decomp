@@ -10,7 +10,8 @@ typedef struct {
 
 #ifndef __MSL_NO_INLINE_ABS
 #ifdef __cplusplus
-static inline int abs(int __x) { return __abs(__x); }
+// All C++ callers of the game call the function at 0x8067CE80.
+extern "C" int abs(int __x);
 #else
 // 0x806FBAF0 has the instruction without the temporaries of an inline function.
 #define abs(__x) __abs(__x)

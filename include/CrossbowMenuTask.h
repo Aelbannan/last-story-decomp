@@ -38,7 +38,7 @@ public:
     void fn_801E9B84(int index, int slot);        // 0x801E9B84: updates one arrow slot in the layout
     void fn_801E9EA4();                           // 0x801E9EA4: restarts open animation and marks dirty
     void fn_801E9ECC(int step, int animate);      // 0x801E9ECC: selects another entry
-    int fn_801EA01C();                            // 0x801EA01C: id of the selected skill
+    int fn_801EA01C() const;                      // 0x801EA01C: id of the selected skill
     void fn_801EA0B4();                           // 0x801EA0B4: consumes one of the selected arrow
     ArrowIcon fn_801EA11C(const db::Item* item);  // 0x801EA11C: icon index and color for an arrow item
 

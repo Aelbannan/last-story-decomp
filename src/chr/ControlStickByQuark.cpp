@@ -662,7 +662,7 @@ int ControlStickSwordSp::VFunc01() {
     return 0;
 }
 
-int ControlStickSwordSp::fn_80196C68() {
+int ControlStickSwordSp::fn_80196C68() const {
     int result = 0;
     atn::Model& model = mOwner->mModel;
     if (mUnk18 == 1 && model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {

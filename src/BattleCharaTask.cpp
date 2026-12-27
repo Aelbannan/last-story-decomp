@@ -350,6 +350,17 @@ void BattleCharaTask::fn_800E2FE0() {
     }
 }
 
+// Did an attack hit with flag 8? Inlined in 0x800E589C and 0x800E9ED8, the name is descriptive.
+static inline bool HasHit(const AttackResult* results, int num) {
+    bool hit = false;
+    for (int i = 0; i < num; i++) {
+        if ((results[i].mUnk04 & 8) == 8) {
+            hit = true;
+        }
+    }
+    return hit;
+}
+
 // 0x800E3F5C
 void BattleCharaTask::fn_800E3F5C() {
     if (GameTask::instance_ == 0 || BattleTask::instance_ == 0) {
@@ -908,13 +919,7 @@ void BattleCharaTask::fn_800E589C() {
                     if (mUnk594 > 0) {
                         mUnk594 -= num;
                     }
-                    bool hit = false;
-                    for (int i = 0; i < num; i++) {
-                        if ((results[i].mUnk04 & 8) == 8) {
-                            hit = true;
-                        }
-                    }
-                    if (hit && (mUnk560 == 4 || mUnk560 == 5)) {
+                    if (HasHit(results, num) && (mUnk560 == 4 || mUnk560 == 5)) {
                         mUnk14A8_20 = 1;
                     }
                 }
@@ -959,6 +964,7 @@ void BattleCharaTask::fn_800E610C() {
 void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
     Config* config = Config::instance_;
     GameCamera* camera;
+    bool charge;
     bool canCharge = true;
     if (lbl_8087F610 == 0 && GameTask::instance_->fn_80375184() &&
         fabsf(mStatus.GetUnk08Rate() - 1.0f) < FLT_EPSILON && GameTask::instance_->GetGlobalFlag(136) == 0 &&
@@ -1101,7 +1107,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
             canCharge = fn_800E73EC(task, a, b);
         }
     }
-    bool charge = canCharge && fn_80178078() < 0.3f;
+    charge = canCharge && fn_80178078() < 0.3f;
     switch (mParam->mUnk11C) {
     case 0:
     case 1:
@@ -2021,13 +2027,7 @@ void BattleCharaTask::fn_800E9ED8() {
                     if (mUnk594 > 0) {
                         mUnk594 -= num;
                     }
-                    bool hit = false;
-                    for (int i = 0; i < num; i++) {
-                        if ((results[i].mUnk04 & 8) == 8) {
-                            hit = true;
-                        }
-                    }
-                    if (hit && (mUnk560 == 4 || mUnk560 == 5)) {
+                    if (HasHit(results, num) && (mUnk560 == 4 || mUnk560 == 5)) {
                         mUnk14A8_20 = 1;
                     }
                 }
@@ -2271,7 +2271,7 @@ void BattleCharaTask::fn_800EB4AC() {
             direction = (goal - position).GetNormalize();
             look = (target->mColliCapsule.GetStart() - mColliCapsule.GetStart()).GetNormalize();
         }
-        mUnkFA4 = look;
+        SetUnkFA4(look);
         if (mAIData.mUnkE6 == 2 && mUnk640 <= 0 && mUnkFB0 <= 0) {
             const db::Skill* skill = mUnk648->fn_80044C30(0);
             int skillId = skill != 0 ? skill->mId : 0;

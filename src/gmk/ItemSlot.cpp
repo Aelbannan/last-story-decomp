@@ -262,7 +262,7 @@ void Unk8044D710::fn_8044EA34(int skip) {
     }
 }
 
-int Unk8044D710::fn_8044EEC0() {
+int Unk8044D710::fn_8044EEC0() const {
     if (mUnk04 == 1) {
         return 1;
     }

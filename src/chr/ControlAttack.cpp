@@ -160,7 +160,7 @@ int ControlAttackBase::VFunc12(int a) {
     return -1;
 }
 
-float ControlAttackBase::VFunc22() {
+float ControlAttackBase::VFunc22() const {
     const CharaStatus& status = mOwner->mStatus;
     int level = MIN(5, MAX(0, status.mUnkE8.mUnk94 / 100));
     const MotionRate& rate = sMotionRate[level];

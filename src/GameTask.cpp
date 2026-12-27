@@ -2393,7 +2393,7 @@ PlayerTask* GameTask::fn_8036DDD4() {
 }
 
 // 0x8036E098
-GimmickCommon* GameTask::fn_8036E098() {
+GimmickCommon* GameTask::fn_8036E098() const {
     bool flag = mGlobalFlag[31] == 1;
     PlayerTask* player = PlayerManager::instance_->GetHead();
     atn::Vector3 direction = player->fn_8014052C();

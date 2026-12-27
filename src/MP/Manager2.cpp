@@ -5552,8 +5552,9 @@ int fn_804EDB10(int server, int) {
         const atn::net::Manager::UnkD8& key = lbl_8087F628->GetKey(i);
         if (key.mType == 1) {
             if ((key.mUnk20 & 1) != 1) {
-                const char* value = fn_806B3B80(server, key.mKey.c_str(), "notexiststring");
-                if (strcmp("notexiststring", value) == 0 || strcmp(key.mString.c_str(), value) != 0) {
+                const char* none = "notexiststring";
+                const char* value = fn_806B3B80(server, key.mKey.c_str(), none);
+                if (strcmp(none, value) == 0 || strcmp(key.mString.c_str(), value) != 0) {
                     goto error;
                 }
             }
@@ -6196,16 +6197,20 @@ void fn_804EF0F4(unsigned int id) {
 }
 
 void fn_804EF9B8() {
+    CharaTask* chara;
+    gmk::Cannonball* ball;
+    unsigned int flags;
+    const DamageData* data;
     if (MP::Manager2::Instance()->mState.mState != STATE_PLAY) {
         return;
     }
-    const DamageData* data = (const DamageData*)getCryptInstance()->GetBuffer();
-    CharaTask* chara = MP::Manager2::Instance()->GetTarget(data->mTarget);
+    data = (const DamageData*)getCryptInstance()->GetBuffer();
+    chara = MP::Manager2::Instance()->GetTarget(data->mTarget);
     if (chara == 0) {
         return;
     }
-    unsigned int flags = data->mFlags;
-    gmk::Cannonball* ball = chara->mUnk1208;
+    flags = data->mFlags;
+    ball = chara->mUnk1208;
     if (chara != 0 && chara->mType == 0) {
         if ((flags & 8) != 8 && chara->mUnk12A7_20) {
             if (!chara->mStatus.fn_80267B30() && (flags & 0x400000) != 0x400000) {
@@ -6885,7 +6890,7 @@ void fn_804F34B8(PlayerInfo* player, unsigned int id) {
     }
 }
 
-void fn_804F36F8() {
+void fn_804F36F8(PlayerInfo* player, unsigned int id) {
 }
 
 // Message 0x1039: a player has chosen a character.
@@ -7168,7 +7173,7 @@ void fn_804F4FC8(unsigned int id) {
     getCryptInstance()->fn_8050E098(id, 0x1035, answer, 1);
 }
 
-void fn_804F50C8() {
+void fn_804F50C8(unsigned int id) {
     if (lbl_8087F5C4 != 0) {
         lbl_8087F5C4->SetUnkF90(1);
     }

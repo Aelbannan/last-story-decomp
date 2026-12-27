@@ -267,7 +267,7 @@ void CrossbowMenuTask::fn_801E9ECC(int step, int animate) {
     mUnk150 = 0;
 }
 
-int CrossbowMenuTask::fn_801EA01C() {
+int CrossbowMenuTask::fn_801EA01C() const {
     int skillId = -1;
     int itemId = mItemIds[mUnk150];
     if (itemId != 0 && Inventory::instance_->GetItemNum(itemId) > 0) {
