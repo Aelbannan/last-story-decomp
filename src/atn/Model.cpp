@@ -2132,17 +2132,17 @@ void Model::fn_800991D0(int step) {
             if (set->mPrevBlend < 0.0f) {
                 set->mPrevBlend = 0.0f;
                 set->mPrevMotion = 0;
-            } else {
-                for (int j = 0; j < chunk->mNodeCount; j++) {
-                    const NodeChunk* node = chunk->mNodes[j];
-                    int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
-                    buffer.mUnk00 = 0;
-                    if (set->mPrevMotion->fn_800A0548(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00,
-                                                      set->mPrevFrame)) {
-                        fn_80099010(&mMotionBuffers[nodeNo], node);
-                        fn_80099010(&buffer, node);
-                        fn_80098948(&mMotionBuffers[nodeNo], 1, &mMotionBuffers[nodeNo], &buffer, set->mPrevBlend);
-                    }
+                continue;
+            }
+            for (int j = 0; j < chunk->mNodeCount; j++) {
+                const NodeChunk* node = chunk->mNodes[j];
+                int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
+                buffer.mUnk00 = 0;
+                if (set->mPrevMotion->fn_800A0548(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00,
+                                                  set->mPrevFrame)) {
+                    fn_80099010(&mMotionBuffers[nodeNo], node);
+                    fn_80099010(&buffer, node);
+                    fn_80098948(&mMotionBuffers[nodeNo], 1, &mMotionBuffers[nodeNo], &buffer, set->mPrevBlend);
                 }
             }
         }

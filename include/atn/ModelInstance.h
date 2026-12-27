@@ -77,8 +77,8 @@ public:
     // Weak at 0x80498F14: the part of the light map that belongs to the object; the name is descriptive.
     void SetLightMapRect(const Vector2& offset, float scale) {
         mUnk70 = scale;
-        mUnk74.x = -1.0f * offset.x / scale;
-        mUnk74.y = 1.0f - (offset.y + scale) / scale;
+        mUnk74.x = -1.0f * offset.x / mUnk70;
+        mUnk74.y = 1.0f - (offset.y + scale) / mUnk70;
     }
 
     virtual ~ModelInstance();

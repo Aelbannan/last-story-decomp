@@ -187,6 +187,17 @@ public:
             mSegmentCount = 0;
         }
 
+        // Adds a point and makes the curve again. Inlined in 0x8057C478, the name is descriptive.
+        void AddPoint(const atn::Vector3& point) {
+            mPoints.push_back(point);
+            std::vector<atn::Vector3> points;
+            for (int i = 0; i < (int)mPoints.size(); i++) {
+                points.push_back(mPoints[i]);
+            }
+            const atn::Vector3* data = &points[0];
+            SetPoints(data, points.size());
+        }
+
         void SetPoints(const std::vector<atn::Vector3>& points) {  // 0x8048A3A8
             SetPoints(&points[0], points.size());
         }

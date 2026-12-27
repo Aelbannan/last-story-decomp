@@ -43,7 +43,7 @@
 #define NUMPLAYERS_ID 8
 #define MAXPLAYERS_ID 10
 #define SEARCH_KEY_MAX 204
-#define FILTER_SIZE 0x200
+#define FILTER_SIZE 511
 
 #define EVAL_MAX 0x7FFFFF
 #define SEARCH_TIMEOUT 30000 // ms
@@ -506,11 +506,11 @@ static void DWCi_MakeSearchFilter(char* filter, int profileId, u8 maxNodeNum, u8
     char hostFilter[FILTER_SIZE];
 
     if (hostState == 3) {
-        snprintf(hostFilter, sizeof(hostFilter) - 1, "(%s = %u or %s = %u)", "dwc_hoststate", 0, "dwc_hoststate", 2);
+        snprintf(hostFilter, sizeof(hostFilter), "(%s = %u or %s = %u)", "dwc_hoststate", 0, "dwc_hoststate", 2);
     } else {
-        snprintf(hostFilter, sizeof(hostFilter) - 1, "%s = %u", "dwc_hoststate", hostState);
+        snprintf(hostFilter, sizeof(hostFilter), "%s = %u", "dwc_hoststate", hostState);
     }
-    snprintf(filter, FILTER_SIZE - 1,
+    snprintf(filter, FILTER_SIZE,
              "%s = %d and %s != %u and maxplayers = %d and numplayers < %d and %s = %d and %s = %u and %s", "dwc_mver",
              MATCH_VERSION, "dwc_pid", profileId, maxNodeNum, maxNodeNum, "dwc_mtype", matchType, "dwc_suspend", 0,
              hostFilter);
@@ -563,7 +563,7 @@ void fn_806B42B0(u8 type, u8 maxNodeNum, const char* filter, DWCConnectCallback 
         // the longest text that the library adds
         DWCi_MakeSearchFilter(searchFilter, -1, DWC_NODE_MAX, 3, 3);
         length = strlen(searchFilter);
-        size = FILTER_SIZE - 1 - length - strlen(" and ()");
+        size = FILTER_SIZE - length - strlen(" and ()");
         sFilter = fn_806A72E0(4, size);
         if (sFilter == NULL) {
             fn_806B9500(9, -80001);
@@ -1789,6 +1789,7 @@ SBError DWCi_SBUpdateAsync(int profileId) {
     char filter[FILTER_SIZE];
     int fieldNum = 0;
     SBBool async = SBTrue;
+    int ratio;
     int hostState;
     SBError error;
     int i;
@@ -1813,32 +1814,35 @@ SBError DWCi_SBUpdateAsync(int profileId) {
 
     switch (DWCi_GetControl()->mState) {
         case DWC_MATCH_STATE_CL_SEARCH_HOST:
-            if (sSearchRatio == SEARCH_RATIO_AUTO) {
+            ratio = sSearchRatio;
+            if (ratio == SEARCH_RATIO_AUTO) {
                 hostState = 3;
                 if (DWCi_GetControl()->mUnk8D8 == 1) {
                     hostState = 2;
                 }
                 DWCi_GetControl()->mUnk8D8 = 0;
-            } else if (sSearchRatio == SEARCH_RATIO_TOGGLE) {
+            } else if (ratio == SEARCH_RATIO_TOGGLE) {
                 hostState = 0;
                 if (DWCi_GetControl()->mUnk8D8 != 0) {
                     hostState = 2;
                 }
                 DWCi_GetControl()->mUnk8D8 ^= 1;
             } else {
+                int random = fn_806ABB70(100);
+
                 hostState = 0;
-                if ((int)fn_806ABB70(100) < sSearchRatio) {
+                if (random < ratio) {
                     hostState = 2;
                 }
-                fn_806A76B0(DWC_MATCH_NN, "ServerSearchRatio=%d %% (next search->%d)\n", sSearchRatio, hostState);
+                fn_806A76B0(DWC_MATCH_NN, "ServerSearchRatio=%d %% (next search->%d)\n", ratio, hostState);
             }
             DWCi_MakeSearchFilter(filter, DWCi_GetControl()->mProfileId, DWCi_GetControl()->mMaxNodeNum, DWCi_GetControl()->mMatchType, hostState);
             {
                 int length = strlen(filter);
 
                 if (sFilter != NULL) {
-                    snprintf(filter + length, sizeof(filter) - 1 - length, " and (%s)", sFilter);
-                    filter[sizeof(filter) - 2] = '\0';
+                    snprintf(filter + length, sizeof(filter) - length, " and (%s)", sFilter);
+                    filter[sizeof(filter) - 1] = '\0';
                 }
             }
             DWCi_GetControl()->mSearchCount++;
@@ -1846,17 +1850,17 @@ SBError DWCi_SBUpdateAsync(int profileId) {
         case DWC_MATCH_STATE_SEARCH_OWN:
         case DWC_MATCH_STATE_CL_WAIT_RESV:
         case DWC_MATCH_STATE_CL_SEARCH_EVAL_HOST:
-            snprintf(filter, sizeof(filter) - 1, "%s = %u", "dwc_pid", profileId);
+            snprintf(filter, sizeof(filter), "%s = %u", "dwc_pid", profileId);
             DWCi_GetControl()->mResvProfileId = profileId;
             break;
         case DWC_MATCH_STATE_CL_SVDOWN_1:
         case DWC_MATCH_STATE_CL_SVDOWN_2:
         case DWC_MATCH_STATE_CL_SVDOWN_3:
-            snprintf(filter, sizeof(filter) - 1, "%s = %u", "dwc_pid", profileId);
+            snprintf(filter, sizeof(filter), "%s = %u", "dwc_pid", profileId);
             async = SBFalse;
             break;
         case DWC_MATCH_STATE_CL_SEARCH_GROUPID_HOST:
-            snprintf(filter, sizeof(filter) - 1, "(%s = %u) and (%s = %u) and (%s != %u)", "dwc_groupid",
+            snprintf(filter, sizeof(filter), "(%s = %u) and (%s = %u) and (%s != %u)", "dwc_groupid",
                      DWCi_GetControl()->mGroupId, "dwc_hoststate", 2, "dwc_pid", DWCi_GetControl()->mProfileId);
             break;
         default:
@@ -2010,9 +2014,8 @@ static void DWCi_SetCommand(MatchCommandData* message, u8 command, const u32* da
     message->mProfileId = DWCi_SwapEndian(DWCi_GetControl()->mProfileId);
 }
 
-static int DWCi_SendGT2Command(u8 command, int profileId, const u32* data, int dataNum) {
+static int DWCi_SendGT2Command(const DWCNodeInfo* node, u8 command, int profileId, const u32* data, int dataNum) {
     MatchCommandData message;
-    DWCNodeInfo* node = fn_806CCF00(profileId);
 
     DWCi_SetCommand(&message, command, data, dataNum);
     fn_806A76B0(DWC_MATCH_NN, "<GT2> SEND-0x%02x -> [--------:-----] [pid=%u]\n", command, profileId);
@@ -2060,7 +2063,7 @@ int fn_806BC860(u8 command, int profileId, u32 ip, u16 port, const u32* data, in
 
     if (DWCi_IsConnectedNode(profileId)) {
         fn_806A76B0(DWC_DEBUG, "SEND GT2 MSG TO PID:%u\n", profileId);
-        error = DWCi_SendGT2Command(command, profileId, data, dataNum);
+        error = DWCi_SendGT2Command(fn_806CCF00(profileId), command, profileId, data, dataNum);
     } else if (gpIsBuddy(DWCi_GetControl()->mGpConnection, profileId)) {
         char text[BUDDY_MESSAGE_SIZE];
         int length = 0;
@@ -2661,7 +2664,7 @@ BOOL fn_806BCD40(u8 command, int profileId, u32 ip, u16 port, const u32* data, i
 
         case COMMAND_SVDOWN_NAK:
             if (DWCi_GetControl()->mIsConnected) {
-                if (DWCi_GetControl()->mNodeList.mNodeNum * 5 < ++DWCi_GetControl()->mUnk8CD) {
+                if (++DWCi_GetControl()->mUnk8CD > fn_806CCCB0() * 5) {
                     fn_806B0980();
                 } else {
                     fn_806A76B0(DWC_RECV, "Recv ServerDown State: NAK:%u.\n", profileId);
@@ -3914,8 +3917,8 @@ BOOL fn_806C57F0(void) {
 }
 
 int fn_806C5C10(int result) {
-    int error;
     int code;
+    int error;
 
     if (result == GP_NO_ERROR) {
         return 0;
@@ -3945,8 +3948,8 @@ int fn_806C5C10(int result) {
 }
 
 int fn_806C5EB0(int result) {
-    int error;
     int code;
+    int error;
 
     if (result == sbe_noerror) {
         return 0;
@@ -3984,8 +3987,8 @@ int fn_806C5EB0(int result) {
 }
 
 int fn_806C6180(int result) {
-    int error;
     int code;
+    int error;
 
     if (result == e_qrnoerror) {
         return 0;
@@ -4030,8 +4033,8 @@ int fn_806C6180(int result) {
 }
 
 int fn_806C6470(int result) {
-    int error;
     int code;
+    int error;
 
     if (result == GT2Success) {
         return 0;
@@ -4073,8 +4076,8 @@ int fn_806C6470(int result) {
 }
 
 static int DWCi_HandleNNError(int result) {
-    int error;
     int code;
+    int error;
 
     if (result == ne_noerror) {
         return 0;
@@ -4604,11 +4607,19 @@ void fn_806C9880(int cookie, void* param) {
     }
 }
 
-static void DWCi_ReadCommandHeader(MatchCommandData* command, const void* message) {
-    fn_806A9CA0(command, message, COMMAND_HEADER_SIZE);
+static u32 DWCi_GetCommandSize(const MatchCommandData* command) {
+    return command->mSize + COMMAND_HEADER_SIZE;
+}
+
+static void DWCi_SwapCommandHeader(MatchCommandData* command) {
     command->mVersion = DWCi_SwapEndian(command->mVersion);
     command->mPort = DWCi_SwapEndian16(command->mPort);
     command->mProfileId = DWCi_SwapEndian(command->mProfileId);
+}
+
+static void DWCi_ReadCommandHeader(MatchCommandData* command, const void* message) {
+    fn_806A9CA0(command, message, COMMAND_HEADER_SIZE);
+    DWCi_SwapCommandHeader(command);
 }
 
 void fn_806C9CE0(const u8* message, u32 size) {
@@ -4665,7 +4676,7 @@ void fn_806C9E60(char* message, int length, void* param) {
                          command.mSize >> 2)) {
             break;
         }
-        offset += command.mSize + COMMAND_HEADER_SIZE;
+        offset += DWCi_GetCommandSize(&command);
     }
 }
 

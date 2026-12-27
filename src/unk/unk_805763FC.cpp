@@ -497,14 +497,12 @@ static int fn_8057B0D8(unsigned int id, unsigned int size, const char* data, Seq
 
     PointChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Path* path = s_Reader->mPath;
     Event::Point point;
     point.mPosition.x = chunk.mPosition[0];
     point.mPosition.y = chunk.mPosition[1];
     point.mPosition.z = chunk.mPosition[2];
     point.mUnk0C = chunk.mUnk0C;
-    path->mPoints.push_back(point);
-    path->fn_80548760();
+    s_Reader->mPath->AddPoint(point);
     return sizeof(chunk);
 }
 
@@ -513,7 +511,7 @@ static int fn_8057B4A4(unsigned int id, unsigned int size, const char* data, Seq
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    if (sequence->mActors.Find(number) == 0) {
+    if (sequence->fn_80551D24().Find(number) == 0) {
         s_Reader->mActor = sequence->fn_80551D24().Add("", number);
     } else {
         s_Reader->mActor = 0;
@@ -570,13 +568,11 @@ static int fn_8057C478(unsigned int id, unsigned int size, const char* data, Seq
 
     CurvePointChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Sequence::BezierCurve* curve = s_Reader->mCurve;
-    curve->mPoints.push_back(atn::Vector3(chunk.mX, chunk.mY, 0.0f));
-    std::vector<atn::Vector3> points;
-    for (int i = 0; i < (int)curve->mPoints.size(); i++) {
-        points.push_back(curve->mPoints[i]);
-    }
-    curve->SetPoints(&points[0], points.size());
+    atn::Vector3 point;
+    point.x = chunk.mX;
+    point.y = chunk.mY;
+    point.z = 0.0f;
+    s_Reader->mCurve->AddPoint(point);
     return sizeof(chunk);
 }
 

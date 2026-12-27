@@ -1566,8 +1566,10 @@ void Manager::fn_80484FBC() {
 }
 
 // Numbers of the lights without one of their own.
-static const int LIGHT_SPOT = -1;
-static const int LIGHT_DIRECTIONAL = -2;
+enum {
+    LIGHT_SPOT = -1,
+    LIGHT_DIRECTIONAL = -2
+};
 
 void Manager::fn_80485028(int id, const atn::Vector3& position, float radius, unsigned int argb) {
     for (int i = 0; i < (int)mUnk1F10.size(); i++) {

@@ -140,17 +140,9 @@ int fn_804F7EF4(atn::net::UserData* list, int size);
 int fn_804F7F1C();
 int fn_804F7F38();
 
-extern const char* const lbl_80887594;  // names of the tables
-extern const char* const lbl_80887598;
-extern const char* const lbl_8088759C;
-extern const char* const lbl_808875A0;
 extern unsigned char lbl_8087F614;  // the countdown in the lobby runs
-extern const char* const lbl_808875AC;
-extern const char* const lbl_807910A8[2];
 extern int lbl_8087F5D8;  // page of the voices
 extern const SkillOption lbl_807C6B90;  // the default options
-extern const char* const lbl_808875A4;
-extern const char* const lbl_808875A8;
 extern MP::PacketPackMP* lbl_8087F62C;
 extern int lbl_8087F630;
 
@@ -161,15 +153,6 @@ typedef atn::static_vector<const gs::WarpPoint*, 32> StartPoints;
 }  // namespace MP
 
 namespace MP {
-
-// The characters in the order of the menu, and the choices for the computer players.
-static const int lbl_80759B78[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 11, 13, 14, 15, 17, 18, 22, 23, 19, 20};
-static const int lbl_80759BD4[] = {0, 6, 1, 2, 3, 5, 4, 8, 7, 10, 9, 11, 13, 19, 20, 14, 15, 23, 17, 18, 22};
-static const int lbl_80759C28[] = {0, 1, 2, 7, 8, 9, 10, 11, 13, 14, 17, 18, 22, 23, 19};
-static const int lbl_80759C68[] = {3, 4, 5, 6, 15, 20};
-static const int lbl_80759C80[] = {0, 6, 1, 2, 3, 5, 4};
-static const int lbl_80759CA0[] = {0, 1, 2};
-static const int lbl_80759CB0[] = {3, 4, 5, 6};
 
 // Maps of the three modes by number (MatchRule::mUnk560).
 static const GameTask::Option lbl_807C8B10[3][10] = {
@@ -188,23 +171,6 @@ static const GameTask::Option lbl_807C8B10[3][10] = {
 };
 
 // Fields 0 and 1 of the status text that the friends see.
-// What is sent in which frame: 2 the positions, 4 the characters, 8 the status.
-static int lbl_80790F78[30] = {14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2,
-                               0,  2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0};
-static const char* lbl_80790FF0[10] = {
-    "VO_ARCOM_010", "VO_ARCOM_020", "VO_ARCOM_030", "VO_ARCOM_040", "VO_ARCOM_050",
-    "VO_ARCOM_060", "VO_ARCOM_070", "VO_ARCOM_071", "VO_ARCOM_080", "VO_ARCOM_090",
-};
-static const char* lbl_80791018[36] = {
-    "VO_AR001_040", "VO_AR001_050", "VO_AR001_100", "VO_AR001_120", "VO_AR001_150", "VO_AR001_160",
-    "VO_AR001_170", "VO_AR001_180", "VO_AR001_200", "VO_AR001_230", "VO_AR002_020", "VO_AR002_040",
-    "VO_AR002_080", "VO_AR002_150", "VO_AR002_160", "VO_AR002_230", "VO_AR002_270", "VO_AR002_280",
-    "VO_AR002_290", "VO_AR002_310", "VO_AR002_320", "VO_AR002_350", "VO_AR002_430", "VO_AR002_450",
-    "VO_AR003_012", "VO_AR003_030", "VO_AR003_120", "VO_AR003_230", "VO_AR003_360", "VO_AR003_490",
-    "VO_AR003_580", "VO_AR003_630", "VO_AR003_640", "VO_AR003_650", "VO_AR003_670", "VO_AR003_680",
-};
-static const char* const lbl_80791190[] = {"0", "1", "2", "3", "4", "5"};
-static const char* const lbl_807911A8[] = {"0", "1", "2"};
 
 enum { FIELD_STATUS, FIELD_MODE, FIELD_NAME, FIELD_NUM, FIELD_MAX, FIELD_KEY, FIELD_NUM_OF };
 
@@ -540,6 +506,32 @@ int fn_804D0140(int button) {
     return 0;
 }
 
+// Files and sounds.
+static const char* const lbl_80887594 = "/database/online/setting.csv";
+static const char* const lbl_80887598 = "/database/online/wave_table.csv";
+static const char* const lbl_8088759C = "/database/online/item_table.csv";
+static const char* const lbl_808875A0 = "/database/online/voice_table_xx.u16";
+static const char* const lbl_808875A4 = "/data/effect/ef_ms001e.efp";
+static const char* const lbl_808875A8 = "/data/effect/ef_mw003f_01.eff";
+
+// What is sent in which frame: 2 the positions, 4 the characters, 8 the status.
+static int lbl_80790F78[30] = {14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2,
+                               0,  2, 0, 14, 0, 2, 0, 2, 0, 14, 0, 2, 0, 2, 0};
+static const char* lbl_80790FF0[10] = {
+    "VO_ARCOM_010", "VO_ARCOM_020", "VO_ARCOM_030", "VO_ARCOM_040", "VO_ARCOM_050",
+    "VO_ARCOM_060", "VO_ARCOM_070", "VO_ARCOM_071", "VO_ARCOM_080", "VO_ARCOM_090",
+};
+static const char* lbl_80791018[36] = {
+    "VO_AR001_040", "VO_AR001_050", "VO_AR001_100", "VO_AR001_120", "VO_AR001_150", "VO_AR001_160",
+    "VO_AR001_170", "VO_AR001_180", "VO_AR001_200", "VO_AR001_230", "VO_AR002_020", "VO_AR002_040",
+    "VO_AR002_080", "VO_AR002_150", "VO_AR002_160", "VO_AR002_230", "VO_AR002_270", "VO_AR002_280",
+    "VO_AR002_290", "VO_AR002_310", "VO_AR002_320", "VO_AR002_350", "VO_AR002_430", "VO_AR002_450",
+    "VO_AR003_012", "VO_AR003_030", "VO_AR003_120", "VO_AR003_230", "VO_AR003_360", "VO_AR003_490",
+    "VO_AR003_580", "VO_AR003_630", "VO_AR003_640", "VO_AR003_650", "VO_AR003_670", "VO_AR003_680",
+};
+static const char* lbl_807910A8[2] = {"SE_DG009_007_MP", "SE_DG009_012_MP"};
+static const char* const lbl_808875AC = "SE_DG009_003_MP";
+
 // Clear color of the renderer.
 inline void fn_804D0304(atn::RenderConfig* config, const atn::Color& color) {
     config->mClearColor = color;
@@ -776,6 +768,17 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     mFadeColor->mStart = 99999;
     mFadeColor->mActive = 1;
 }
+
+// The characters in the order of the menu.
+static const int lbl_80759B78[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 11, 13, 14, 15, 17, 18, 22, 23, 19, 20, 12};
+
+// The choices for the computer players and their numbers. Three tables are one entry longer than what is used of them.
+static const int lbl_80759BD4[] = {0, 6, 1, 2, 3, 5, 4, 8, 7, 10, 9, 11, 13, 19, 20, 14, 15, 23, 17, 18, 22};
+static const int lbl_80759C28[16] = {0, 1, 2, 7, 8, 9, 10, 11, 13, 14, 17, 18, 22, 23, 19};
+static const int lbl_80759C68[] = {3, 4, 5, 6, 15, 20};
+static const int lbl_80759C80[] = {0, 6, 1, 2, 3, 5, 4, 21};
+static const int lbl_80759CA0[4] = {0, 1, 2};
+static const int lbl_80759CB0[] = {3, 4, 5, 6};
 
 Manager2::~Manager2() {
     atn::AudioDevice::GetInstance()->fn_80049654();
@@ -2588,6 +2591,9 @@ int Manager2::fn_804DBD0C(int a) {
     return 1;
 }
 
+static const char* lbl_80791190[] = {"0", "1", "2", "3", "4", "5"};
+static const char* lbl_807911A8[] = {"0", "1", "2"};
+
 static const char* GetStatusText(int status) {
     if (status < 0 || status >= sizeof(lbl_80791190) / sizeof(lbl_80791190[0])) {
         return 0;
@@ -3007,7 +3013,7 @@ void Manager2::fn_804DD298(int, int* chara) {
     int num;
     if (mMode540 == GAME_MODE_RAID) {
         table = lbl_80759C80;
-        num = sizeof(lbl_80759C80) / sizeof(lbl_80759C80[0]);
+        num = 7;
     } else {
         table = lbl_80759BD4;
         num = sizeof(lbl_80759BD4) / sizeof(lbl_80759BD4[0]);
@@ -3039,7 +3045,7 @@ void Manager2::fn_804DD340(int, int* chara) {
     const int* table;
     if (mMode540 == GAME_MODE_RAID) {
         table = lbl_80759C80;
-        num = sizeof(lbl_80759C80) / sizeof(lbl_80759C80[0]);
+        num = 7;
     } else {
         table = lbl_80759BD4;
         num = sizeof(lbl_80759BD4) / sizeof(lbl_80759BD4[0]);
@@ -3146,17 +3152,17 @@ int Manager2::fn_804DD578(int id, int healer) {
             if (mMode540 == GAME_MODE_RAID) {
                 if (mRule.mUnk5B4 & 4) {
                     table = lbl_80759CA0;
-                    num = sizeof(lbl_80759CA0) / sizeof(lbl_80759CA0[0]);
+                    num = 3;
                 } else if (mRule.mUnk5B4 & 8) {
                     table = lbl_80759CB0;
                     num = sizeof(lbl_80759CB0) / sizeof(lbl_80759CB0[0]);
                 } else {
                     table = lbl_80759C80;
-                    num = sizeof(lbl_80759C80) / sizeof(lbl_80759C80[0]);
+                    num = 7;
                 }
             } else if (mRule.mUnk5B4 & 4) {
                 table = lbl_80759C28;
-                num = sizeof(lbl_80759C28) / sizeof(lbl_80759C28[0]);
+                num = 15;
             } else if (mRule.mUnk5B4 & 8) {
                 table = lbl_80759C68;
                 num = sizeof(lbl_80759C68) / sizeof(lbl_80759C68[0]);
@@ -3166,7 +3172,7 @@ int Manager2::fn_804DD578(int id, int healer) {
             }
         } else if (mMode540 == GAME_MODE_RAID) {
             table = lbl_80759C80;
-            num = sizeof(lbl_80759C80) / sizeof(lbl_80759C80[0]);
+            num = 7;
         } else {
             table = lbl_80759BD4;
             num = sizeof(lbl_80759BD4) / sizeof(lbl_80759BD4[0]);
@@ -5515,16 +5521,8 @@ int fn_804ED76C(atn::net::UserSetting* data, int write) {
         return valid;
     }
     ProfileData profile;
-    const int items[10] = {0, 14, 15, 12, 17, 24, 29, 27, 16, 23};
-    for (int i = 0; i < 10; i++) {
-        profile.mItems[i].mType = 20;
-        profile.mItems[i].mValue = items[i];
-    }
-    const int others[10] = {24, 25, 26, 27, 28, 30, 41, 42, 16, 23};
-    for (int i = 0; i < 10; i++) {
-        profile.mItems[i + 10].mType = 20;
-        profile.mItems[i + 10].mValue = others[i];
-    }
+    profile.SetDefaultItems0();
+    profile.SetDefaultItems1();
     for (int i = 20; i < 40; i++) {
         profile.mItems[i].mType = -1;
         profile.mItems[i].mValue = 0;

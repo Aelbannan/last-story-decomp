@@ -18,6 +18,11 @@
 
 namespace chr {
 
+// Durations of the dizzy state. Set from integers: the compiler then keeps them as variables, as the game does
+// (0x80881F68). Names unknown.
+static const float PIYO_TIME = 150;
+static const float PIYO_TIME_LONG = 450;
+
 // Inlined, name unknown: the same test as in ChaseManager.cpp.
 static inline bool HasUnkC48(const CharaTask* chara) { return chara->mUnk12A4_80 && chara->mUnkC48 != 0; }
 
@@ -340,7 +345,7 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
         mUnk14 = -mOwner->fn_8014052C();
     }
     if (mUnk0C <= 0.0f) {
-        mUnk0C = mUnk10 != 0 ? 450.0f : 150.0f;
+        mUnk0C = mUnk10 != 0 ? PIYO_TIME_LONG : PIYO_TIME;
     }
     mOwner->fn_801446F0();
     if (BattleTask::instance_ != 0) {

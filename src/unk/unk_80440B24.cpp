@@ -229,12 +229,16 @@ void fn_80441170(HBMControllerData* controllers) {
 int fn_804411DC(HBMControllerData* controllers) {
     HBMUpdateSound();
     u32 type;
-    HBMKPadData* con = controllers->wiiCon;
-    for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++, con++) {
+    for (int i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+        HBMKPadData* con = &controllers->wiiCon[i];
         s32 result = WPADProbe(i, &type);
         con->use_devtype = type;
-        if (result == WPAD_ERR_COMMUNICATION_ERROR || result == WPAD_ERR_TRANSFER || result == WPAD_ERR_INVALID ||
-            result == WPAD_ERR_CORRUPTED || result == WPAD_ERR_OK) {
+        switch (result) {
+        case WPAD_ERR_COMMUNICATION_ERROR:
+        case WPAD_ERR_TRANSFER:
+        case WPAD_ERR_INVALID:
+        case WPAD_ERR_CORRUPTED:
+        case WPAD_ERR_OK:
             con->kpad = &atn::WiiPad::instance_->mStatus[i][0];
             BOOL isMoved = fn_80440DC0(con->kpad->ex_status.cl.hold, &con->pos);
             isMoved |= MoveByStick(con->kpad->ex_status.cl.lstick.x / 14.222222f,
@@ -243,8 +247,10 @@ int fn_804411DC(HBMControllerData* controllers) {
                 con->pos.x = con->kpad->pos.x;
                 con->pos.y = con->kpad->pos.y;
             }
-        } else {
+            break;
+        default:
             con->kpad = 0;
+            break;
         }
     }
     if (HBMCalc(controllers) >= 0) {

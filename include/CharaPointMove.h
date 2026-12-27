@@ -54,6 +54,7 @@ public:
     int GetUnk94() const { return mUnk94; }                       // 0x8013C424
     const atn::Vector3& GetUnk58() const { return mUnk58; }       // 0x80139F58
     const Section& GetUnk70() const { return mUnk70; }            // 0x8013C3FC
+    int GetUnkA0() const { return mUnkA0; }  // inlined in 0x801B0ED0, name is descriptive
     void SetUnkA0(int a) { mUnkA0 = a; }  // 0x800EC24C, value of "movePointType="
 
     int mUnk00;               // +0x00

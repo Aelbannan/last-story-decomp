@@ -610,12 +610,13 @@ public:
 
 private:
     void erase(T* position, __vec_bool<true>) {
-        memmove(position, position + 1, ((T*)this->mData + this->mSize - position - 1) * sizeof(T));
+        memmove(position, position + 1, ((T*)this->end_ptr() - position - 1) * sizeof(T));
         --this->mSize;
     }
     void erase(T* position, __vec_bool<false>) {
         T* last = this->end_ptr();
-        if (last - position - 1 != 0) {
+        size_type count = last - position - 1;
+        if (count != 0) {
             std::copy(position + 1, last, position);
         }
         this->erase_at_end(1);

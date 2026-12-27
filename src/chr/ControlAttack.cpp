@@ -261,14 +261,14 @@ int ControlAttack::VFunc01() {
     if (mOwner->mUnk674 < 0) {
         return 1;
     }
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     float frame = model.GetMotionFrame(0);
     float speed = model.GetMotionSpeed(0);
     if (frame < 6.0f && 6.0f <= frame + speed) {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->mType == 0 && SetConfig::instance_->mUnk24.mUnk04 != 0 &&
+    if (mOwner->IsPlayer() && SetConfig::instance_->mUnk24.mUnk04 != 0 &&
         (model.GetMotionNo(0) == 0x162 || model.GetMotionNo(0) == 0x163)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;
@@ -374,14 +374,14 @@ int ControlAttackNext::VFunc01() {
     if (mOwner->mUnk674 < 0) {
         return 1;
     }
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     float frame = model.GetMotionFrame(0);
     float speed = model.GetMotionSpeed(0);
     if (frame < 6.0f && 6.0f <= frame + speed) {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->mType == 0 && SetConfig::instance_->mUnk24.mUnk04 != 0 &&
+    if (mOwner->IsPlayer() && SetConfig::instance_->mUnk24.mUnk04 != 0 &&
         (model.GetMotionNo(0) == 0x162 || model.GetMotionNo(0) == 0x163)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;

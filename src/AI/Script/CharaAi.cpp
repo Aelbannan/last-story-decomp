@@ -2522,6 +2522,10 @@ int AI_em_monster_attack01::VFunc01() {
     return -1;
 }
 
+// Text of the states that look for a point to hide. Always inlined, but not declared so: its text comes before the ones
+// of AI_em_scout in the string pool (0x8072FF60 + 992). The name is descriptive.
+void ShowNoHidePoint() { ShowText("隠れるポイント未発見"); }
+
 int AI_em_scout::VFunc01() {
     if (EnterStep() == 1) {
         return -1;
@@ -2587,7 +2591,7 @@ int AI_em_scout::VFunc07() {
         lbl_807C6A40.mVar[4] = 1;
         return 9;
     }
-    ShowText("隠れるポイント未発見");
+    ShowNoHidePoint();
     lbl_807C6A40.mChanged = 1;
     Order(6, 1);
     lbl_807C6A40.mVar[4] = 3;
@@ -3767,7 +3771,7 @@ int AI_em_type106::VFunc07() {
         lbl_807C6A40.mVar[4] = 1;
         return 9;
     }
-    ShowText("隠れるポイント未発見");
+    ShowNoHidePoint();
     lbl_807C6A40.mChanged = 1;
     Order(6, 2);
     lbl_807C6A40.mVar[4] = 3;
@@ -4569,7 +4573,7 @@ int AI_fr_runaway::VFunc07() {
         Order(2, lbl_807C68C0.mSkillId);
         return Change(4);
     }
-    ShowText("隠れるポイント未発見");
+    ShowNoHidePoint();
     return Change(1);
 }
 

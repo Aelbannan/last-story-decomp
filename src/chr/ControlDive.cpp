@@ -35,18 +35,17 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
 
 int ControlDive::VFunc01() {
     int result = 0;
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     float speed = BattleTask::instance_->fn_8010CA3C(mOwner, 1.5f);
     model.SetMotionSpeed(0, speed / 1.5f);
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         if (mOwner->mPrevCtrlMode == 2) {
-            const atn::Vector3& position = mOwner->GetPosition();
             // compared with +0x20 of a MovePoint in 0x803C1560; the name is descriptive
             int group = mOwner->mAIData.mUnkB4;
-            GameScene* scene = GameTask::instance_->mUnk10D8;
-            int region = mOwner->mAIData.mPointMove.mUnkA0;
+            GameScene* scene = GameTask::GetInstance()->GetScene();
             mOwner->mAIData.mPointMove.mUnk00 =
-                scene->fn_803C1560(position, mOwner->fn_80179D44(), group, region, -1.0f, 1);
+                scene->fn_803C1560(mOwner->GetPosition(), mOwner->fn_80179D44(), group,
+                                   mOwner->mAIData.mPointMove.GetUnkA0(), -1.0f, 1);
         }
         result = 1;
         mOwner->mStatus.mUnk18 &= ~0x20000;
