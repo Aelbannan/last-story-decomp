@@ -31,6 +31,8 @@ block_relocations:
 # The number 0x80004000 in OSInit (start of the free memory), not the function that stands at this address.
 - source: .text:0x805EB77C
 - source: .text:0x805EB7E4
+# The number 0x8000A000 in the gamma table (vi3in1.c), not an address in Event/ActionType.cpp.
+- source: .data:0x807AC0D8
 add_relocations:
 # The compiler keeps the address of two vtables on the stack here, so that the pairs of lis and addi are far apart.
 - source: .text:0x8009A618

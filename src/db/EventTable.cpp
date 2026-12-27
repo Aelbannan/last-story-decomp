@@ -87,21 +87,18 @@ void Table::Load() {
 }
 
 Table::Entry* Table::GetEntryById(int id) {
-    int num = mEntries.size();
-    for (int i = 0; i < num; i++) {
-        if (id == mEntries[i].mId) {
-            return &mEntries[i];
+    for (int i = 0; i < GetEntryNum(); i++) {
+        if (id == GetEntry(i)->mId) {
+            return GetEntry(i);
         }
     }
     return 0;
 }
 
 int Table::GetIdByFilename(const char* filename) {
-    int num = mEntries.size();
-    for (int i = 0; i < num; i++) {
-        Entry& entry = mEntries[i];
-        if (strstr(filename, entry.mName.c_str()) != 0) {
-            return entry.mId;
+    for (int i = 0; i < GetEntryNum(); i++) {
+        if (strstr(filename, GetEntry(i)->mName.c_str()) != 0) {
+            return GetEntry(i)->mId;
         }
     }
     return -1;

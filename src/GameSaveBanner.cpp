@@ -35,17 +35,8 @@ GameSaveBanner* lbl_8087F470;  // 0x8087F470, the instance, the original name is
 // The list of the pictures and texts of the banner. The name is descriptive.
 static const char* const sBannerListName = "/savebanner/savebanner_xx.u16";
 
-// Copies a text of any length. The name is descriptive.
-static inline void CopyText(wchar_t* dest, const wchar_t* text) {
-    if (text != dest) {
-        wmemcpy(dest, text, wcslen(text) + 1);
-    }
-}
-
 inline GameSaveBanner::GameSaveBanner(atn::Task* parent, GameSaveBackground* background)
     : atn::Task(parent), mUnk48(background), mUnk4C(0), mUnkC0(0) {
-    mUnkC4[0] = 0;
-    mUnk104[0] = 0;
     mUnk148 = 0;
     mUnk50.VFunc01(sBannerListName);
 }
@@ -107,9 +98,9 @@ void GameSaveBanner::fn_803B9324() {
         }
         char name[0x100];
         if (wcscmp(cell, L"Title") == 0) {
-            CopyText(mUnkC4, csv.GetNextCell());
+            mUnkC4 = csv.GetNextCell();
         } else if (wcscmp(cell, L"Comment") == 0) {
-            CopyText(mUnk104, csv.GetNextCell());
+            mUnk104 = csv.GetNextCell();
         } else if (wcscmp(cell, L"Banner") == 0) {
             atn::Font::GetInstance()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
             mUnk58.VFunc01(name);
@@ -135,21 +126,29 @@ void GameSaveBanner::fn_803B9324() {
     } while (csv.NextLine());
 }
 
-void GameSaveBanner::fn_803B9638() {
-    if (mUnk4C < 3) {
-        return;
-    }
+inline void GameSaveBanner::SetIcon(unsigned int index) {
+    memcpy((u8*)mUnk160.iconTexture + index * ICON_SIZE, mUnk60[index].GetBuffer(), ICON_SIZE);
+    SET_ICON_SPEED(&mUnk160, index, mUnkA0[index]);
+}
+
+inline void GameSaveBanner::MakeBanner() {
     memset(&mUnk160, 0, sizeof(mUnk160));
-    NANDInitBanner(&mUnk160, 0, mUnkC4, mUnk104);
+    NANDInitBanner(&mUnk160, 0, mUnkC4.c_str(), mUnk104.c_str());
     memcpy(mUnk160.bannerTexture, mUnk58.GetBuffer(), sizeof(mUnk160.bannerTexture));
     for (int i = 0; i < mUnkC0; i++) {
-        memcpy((u8*)mUnk160.iconTexture + i * ICON_SIZE, mUnk60[i].GetBuffer(), ICON_SIZE);
-        SET_ICON_SPEED(&mUnk160, i, mUnkA0[i]);
+        SetIcon(i);
     }
     if (mUnkC0 < NAND_BANNER_ICON_MAX_FRAME) {
         SET_ICON_SPEED(&mUnk160, mUnkC0, ICON_SPEED_END);
     }
     mUnk160.flags = mUnk160.flags | mUnk144 | BANNER_FLAG_NO_COPY;
+}
+
+void GameSaveBanner::fn_803B9638() {
+    if (mUnk4C < 3) {
+        return;
+    }
+    MakeBanner();
 
     bool isChanged = true;
     int size = GetSize();

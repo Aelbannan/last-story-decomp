@@ -1458,10 +1458,16 @@ static const ActionType s_ActionTypes[] = {
 };
 static int s_ActionTypeCount = sizeof(s_ActionTypes) / sizeof(s_ActionTypes[0]);
 
+// Descriptive name. The game has it only inside 0x800081C0; the code there shows that a function of the file that uses the
+// table stood before it.
+const ActionType* GetActionType(int index) {
+    return &s_ActionTypes[index];
+}
+
 const ActionType* fn_800081C0(int type) {
     for (int i = 0; i < s_ActionTypeCount; i++) {
-        if (type == s_ActionTypes[i].mType) {
-            return &s_ActionTypes[i];
+        if (type == GetActionType(i)->mType) {
+            return GetActionType(i);
         }
     }
     return 0;

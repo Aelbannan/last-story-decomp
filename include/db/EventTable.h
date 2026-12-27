@@ -26,6 +26,8 @@ public:
 
     static Table* Instance();                     // 0x8020F130, destructor 0x8020F1D0
     void Load();                                  // 0x8020F248, the name is descriptive
+    int GetEntryNum() const { return mEntries.size(); }        // inlined in 0x8020F75C, the name is descriptive
+    Entry* GetEntry(int index) { return &mEntries[index]; }    // the same
     Entry* GetEntryById(int id);                  // 0x8020F71C
     int GetIdByFilename(const char* filename);    // 0x8020F75C, -1 if there is none; the name is descriptive
 
