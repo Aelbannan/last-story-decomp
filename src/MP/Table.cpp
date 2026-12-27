@@ -93,11 +93,11 @@ const ItemTable::Group* ItemTable::fn_80506530(int no) const {
     return Find(no);
 }
 
-// Number of an item and of its upgrades in the save data.
-static inline int GetItemNum(const GameSaveData* save, int id) {
+// Number of an item and of its first upgrades in the save data.
+static inline int GetItemNum(const GameSaveData* save, int id, int levels) {
     int num = save->mUnk9E60.fn_803BD49C(id);
     if (db::IsWeaponItemId(id)) {
-        for (int level = id + 1; level <= id + 4; level++) {
+        for (int level = id + 1; level <= id + levels; level++) {
             num += save->mUnk9E60.fn_803BD49C(level);
         }
     }
@@ -106,6 +106,21 @@ static inline int GetItemNum(const GameSaveData* save, int id) {
 
 // Items of a group in random order.
 static int fn_80506C14(atn::static_vector<int, 16>& order, const ItemTable::Group* group);
+
+// Number of items of a group that have never been won. Inlined in 0x80506560, the name is descriptive.
+static inline int CountMissing(const GameSaveData* save, const ItemTable::Group* other) {
+    int missing = 0;
+    for (int j = 0; j < 32; j++) {
+        int id = other->mItemIds[j];
+        if (id > 0) {
+            int num = GetItemNum(save, id, 6);
+            if (num <= 0) {
+                missing++;
+            }
+        }
+    }
+    return missing;
+}
 
 int ItemTable::fn_80506560(int mode, int index, int rank) const {
     const GameSaveData* save = lbl_8087F610->mSaveLoad->GetSaveData();
@@ -117,7 +132,7 @@ int ItemTable::fn_80506560(int mode, int index, int rank) const {
             fn_80506C14(order, group);
             for (unsigned int i = 0; i < order.size(); i++) {
                 if (save != 0) {
-                    int num = GetItemNum(save, order[i]);
+                    int num = GetItemNum(save, order[i], 4);
                     if (num <= 0) {
                         return order[i];
                     }
@@ -148,7 +163,7 @@ int ItemTable::fn_80506560(int mode, int index, int rank) const {
             fn_80506C14(order, group);
             for (unsigned int i = 0; i < order.size(); i++) {
                 if (save != 0) {
-                    int num = GetItemNum(save, order[i]);
+                    int num = GetItemNum(save, order[i], 4);
                     if (num <= 0) {
                         return order[i];
                     }
@@ -176,21 +191,7 @@ int ItemTable::fn_80506560(int mode, int index, int rank) const {
         bool complete = true;
         for (int i = 0; i < 5; i++) {
             const Group* other = Find(mRaid[i][0]);
-            int missing = 0;
-            for (int j = 0; j < 32; j++) {
-                int id = other->mItemIds[j];
-                if (id > 0) {
-                    int num = save->mUnk9E60.fn_803BD49C(id);
-                    if (db::IsWeaponItemId(id)) {
-                        for (int level = id + 1; level <= id + 6; level++) {
-                            num += save->mUnk9E60.fn_803BD49C(level);
-                        }
-                    }
-                    if (num <= 0) {
-                        missing++;
-                    }
-                }
-            }
+            int missing = CountMissing(save, other);
             if (missing > 0) {
                 complete = false;
                 break;
@@ -201,7 +202,7 @@ int ItemTable::fn_80506560(int mode, int index, int rank) const {
             for (int i = 0; i < 32; i++) {
                 int id = last->mItemIds[i];
                 if (id > 0) {
-                    int num = GetItemNum(save, id);
+                    int num = GetItemNum(save, id, 4);
                     if (num <= 0) {
                         items.push_back(id);
                     }
