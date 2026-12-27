@@ -155,7 +155,7 @@ void Em202MothersSpider::LoopExecute() {
                         if (mUnk1538[i].mUnk00 != 0) {
                             float radius = 0.7f * player->mSkill->mEffect.mUnk44;
                             atn::ColliSegment segment;
-                            atn::Vector3 start = mUnk1538[i].mUnk88->mModel.GetNodeMatrix("spine")->GetTranslation();
+                            atn::Vector3 start = mUnk1538[i].mUnk88->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
                             atn::Vector3 position(player->mPosition);
                             start.y = 0.0f;

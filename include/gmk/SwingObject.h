@@ -118,9 +118,8 @@ public:
     void CalcMatrices() {
         if (mMatrices.get() != 0) {
             atn::Matrix3x4* matrices = mMatrices.get();
-            const atn::ModelBase& model = mInstance.mEntry->mModel;
-            const atn::Matrix3x4* nodeMatrices = &model.mUnk008.mNodeMtx[0];
-            int nodeNum = model.fn_8000DD04()->mNodeCount;
+            int nodeNum = mInstance.mEntry->mModel.GetNodeNum();
+            const atn::Matrix3x4* nodeMatrices = &mInstance.mEntry->mModel.mUnk008.mNodeMtx[0];
             atn::Matrix3x4 matrix = mInstance.mMtx;
             for (int i = 0; i < nodeNum; i++) {
                 matrices[i] = matrix * nodeMatrices[i];

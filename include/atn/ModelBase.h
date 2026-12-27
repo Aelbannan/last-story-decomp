@@ -186,6 +186,7 @@ public:
     Material* fn_800929C0(unsigned int crc) const;          // 0x800929C0
     int IsMaterialVisible(unsigned int crc) const;          // 0x80093E90
     ModelChunk* fn_8000DD04() const { return mLod[0].mChunk; }  // 0x8000DD04
+    int GetNodeNum() const { return mLod[0].mChunk->mNodeCount; }  // inlined in 0x804003E0; the name is descriptive
     // Adds a level of detail that is used from this distance on.
     void fn_80092F1C(const char* name, const char* arg1, float distance);  // 0x80092F1C
     // Uses this scene instead of the RenderManager's. Inlined in 0x803ED9B0, for example; the name is descriptive.

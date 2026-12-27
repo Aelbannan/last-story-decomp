@@ -6,7 +6,7 @@
 #include "atn/ColliBox.h"
 #include "atn/static_vector.h"
 
-class PlayerTask;
+class CharaTask;
 
 namespace gmk {
 
@@ -36,7 +36,7 @@ private:
     float mUnk848;                             // +0x848
     float mUnk84C;                             // +0x84C
     float mUnk850;                             // +0x850
-    atn::static_vector<PlayerTask*, 8> mUnk854; // +0x854
+    atn::static_vector<CharaTask*, 8> mUnk854;  // +0x854
     float mUnk878;                             // +0x878
     unsigned char mUnk87C[4];                  // +0x87C, unknown
 };

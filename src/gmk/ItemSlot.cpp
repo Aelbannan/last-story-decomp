@@ -69,11 +69,11 @@ inline void Unk8044D710::TakeAnime() {
     }
 }
 
-inline atn::D2A_TaskInstanceBase<32, 8>* Unk8044D710::GetSlotOk() const {
+inline atn::D2A_TaskInstance* Unk8044D710::GetSlotOk() const {
     return fn_80450A78() ? mAnime->mSlotOk[1] : mAnime->mSlotOk[0];
 }
 
-inline atn::D2A_TaskInstanceBase<32, 8>* Unk8044D710::GetItemPop() const {
+inline atn::D2A_TaskInstance* Unk8044D710::GetItemPop() const {
     return fn_80450A78() ? mAnime->mItemPop[1] : mAnime->mItemPop[0];
 }
 
@@ -268,8 +268,8 @@ int Unk8044D710::fn_8044EEC0() const {
     }
     bool isStopped = mUnk04 == 5 || mUnk04 == 6;
     if (isStopped) {
-        atn::D2A_TaskInstanceBase<32, 8>* ok = GetSlotOk();
-        atn::D2A_TaskInstanceBase<32, 8>* pop = GetItemPop();
+        atn::D2A_TaskInstance* ok = GetSlotOk();
+        atn::D2A_TaskInstance* pop = GetItemPop();
         if ((!ok->IsFreezeTask() && ok->IsFinished()) || (!pop->IsFreezeTask() && pop->IsFinished())) {
             return 1;
         }
@@ -422,7 +422,7 @@ void Unk8044D710::fn_8044F96C() {
                 }
             }
             if (mUnk04 == 5) {
-                atn::D2A_TaskInstanceBase<32, 8>* ok = GetSlotOk();
+                atn::D2A_TaskInstance* ok = GetSlotOk();
                 ok->MeltTask();
                 if (ok->GetTimer() > 10.0f) {
                     ok->SetTimer(10.0f);
@@ -447,7 +447,7 @@ void Unk8044D710::fn_8044F96C() {
         if (mUnkEC_80) {
             mAnime->mBase->MeltTask();
         }
-        atn::D2A_TaskInstanceBase<32, 8>* ok = GetSlotOk();
+        atn::D2A_TaskInstance* ok = GetSlotOk();
         ok->MeltTask();
         float alpha = 200.0f * MIN(MAX((5.0f - (ok->GetTimer() - 10.0f)) / 5.0f, 0.0f), 1.0f);
         for (int i = 0; i < 3; i++) {
@@ -462,7 +462,7 @@ void Unk8044D710::fn_8044F96C() {
             }
         }
     } else if (mUnk04 == 7) {
-        atn::D2A_TaskInstanceBase<32, 8>* pop = GetItemPop();
+        atn::D2A_TaskInstance* pop = GetItemPop();
         pop->MeltTask();
         for (int i = 0; i < 3; i++) {
             pop->SetVariableString(sPopTextNames[i], mUnk2C[0].c_str());

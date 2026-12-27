@@ -124,7 +124,7 @@ void FloatingBox::LoopExecute() {
             }
         }
         bool found = false;
-        for (PlayerTask** it = mUnk854.begin(); it != mUnk854.end(); it++) {
+        for (CharaTask** it = mUnk854.begin(); it != mUnk854.end(); it++) {
             if (*it == player) {
                 found = true;
                 if (!hit) {

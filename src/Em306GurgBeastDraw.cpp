@@ -370,12 +370,12 @@ void Em306GurgBeast::vfunc63() {
             if (mUnk1518 == 0) {
                 mUnk14D4 = mAIData.mTarget;
                 if (mUnk14E8 != 0 && mUnk14D4 != 0) {
-                    if (mUnk14D4->mModel.GetNodeMatrix("neck") != 0) {
-                        mUnk14E8->mSightControl.fn_80129978(&mUnk14D4->mModel, "neck", lbl_807C7030, 0.3f);
-                    } else if (mUnk14D4->mModel.GetNodeMatrix("head") != 0) {
-                        mUnk14E8->mSightControl.fn_80129978(&mUnk14D4->mModel, "head", lbl_807C7030, 0.3f);
+                    if (mUnk14D4->GetModel()->GetNodeMatrix("neck") != 0) {
+                        mUnk14E8->mSightControl.fn_80129978(mUnk14D4->GetModel(), "neck", lbl_807C7030, 0.3f);
+                    } else if (mUnk14D4->GetModel()->GetNodeMatrix("head") != 0) {
+                        mUnk14E8->mSightControl.fn_80129978(mUnk14D4->GetModel(), "head", lbl_807C7030, 0.3f);
                     } else {
-                        mUnk14E8->mSightControl.fn_80129978(&mUnk14D4->mModel, 0, lbl_807C7030, 0.3f);
+                        mUnk14E8->mSightControl.fn_80129978(mUnk14D4->GetModel(), 0, lbl_807C7030, 0.3f);
                     }
                 }
                 SetActionMode(8);
@@ -422,7 +422,7 @@ void Em306GurgBeast::vfunc63() {
         break;
     case 14:
         if (mAction.mUnk10_80) {
-            PlayerTask* player = PlayerManager::instance_->GetHead();
+            CharaTask* player = PlayerManager::instance_->GetHead();
             atn::Vector3 difference = mPosition - player->mPosition;
             if (difference.fn_8000D3A4() < 20.0f && player->fn_8016DDB0(0)) {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {

@@ -38,8 +38,6 @@ extern const atn::Color lbl_807C8398;
 // Sound of the legs in a wall. The names are descriptive.
 static const char* const LEG_SE = "SE_DG001_014";
 static const char* const LEG_SE_GROUP = "GROUP_DG001";
-static const char* LEG_NODES[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
-                                   "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
 Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14BC(0), mUnk14D4(0), mUnk14DC(0), mUnk14E0(0), mUnk14E4(0),
@@ -179,7 +177,7 @@ void Em202ForestSpider::LoopExecute() {
                         if (mUnk1538[i].mUnk00 != 0) {
                             float radius = 0.7f * player->mSkill->mEffect.mUnk44;
                             atn::ColliSegment segment;
-                            atn::Vector3 start = mUnk1538[i].mUnk88->mModel.GetNodeMatrix("spine")->GetTranslation();
+                            atn::Vector3 start = mUnk1538[i].mUnk88->GetModel()->GetNodeMatrix("spine")->GetTranslation();
                             atn::Vector3 end = mModel.GetNodeMatrix("head")->GetTranslation();
                             atn::Vector3 position(player->mPosition);
                             start.y = 0.0f;
@@ -963,10 +961,12 @@ int Em202ForestSpider::fn_80277B84(const CharaTask* chara) const {
 }
 
 void Em202ForestSpider::fn_80277BC0() {
+    static const char* sLegNodes[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
+                                       "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
     bool played = false;
     for (int i = 0; i < 6; i++) {
         atn::Vector3 end;
-        end = mModel.GetNodeMatrix(LEG_NODES[i])->GetTranslation();
+        end = mModel.GetNodeMatrix(sLegNodes[i])->GetTranslation();
         end -= GetPosition();
         end.x *= 1.3f;
         end.z *= 1.3f;

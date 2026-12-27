@@ -7,8 +7,7 @@
 
 namespace atn {
 class Task;
-template <int VAR_MAX, int TEXT_MAX>
-class D2A_TaskInstanceBase;
+class D2A_TaskInstance;
 }  // namespace atn
 
 namespace db {
@@ -85,8 +84,8 @@ private:
     // Inlined in all of the functions that need the layouts; the names are descriptive.
     void TakeAnime();
     void ReleaseAnime();
-    atn::D2A_TaskInstanceBase<32, 8>* GetSlotOk() const;
-    atn::D2A_TaskInstanceBase<32, 8>* GetItemPop() const;
+    atn::D2A_TaskInstance* GetSlotOk() const;
+    atn::D2A_TaskInstance* GetItemPop() const;
     int IsRare() const;
     void EndItemPop();
     void MakeText(wchar_t* text) const;
