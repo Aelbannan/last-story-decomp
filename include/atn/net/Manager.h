@@ -9,6 +9,7 @@
 
 #include "MemoryTag.h"
 #include "atn/MemoryManager.h"
+#include "atn/SingletonNoStatic.h"
 #include "atn/net/FuncMessage.h"
 #include "atn/static_vector.h"
 #include "dwc/dwc_account.h"
@@ -21,14 +22,6 @@ extern "C" int fn_806A8E40();               // -1 while not connected
 extern "C" int fn_806B3C20();
 extern "C" void fn_806CDE80(int id);
 extern "C" void fn_806CE060(unsigned long time);
-
-namespace atn {
-namespace net {
-class Ranking;
-}
-}  // namespace atn
-
-extern atn::net::Ranking* lbl_8087F5A4;  // instance of Ranking
 
 namespace atn {
 namespace net {
@@ -532,9 +525,10 @@ protected:
 };
 
 // Rankings of the server, sizeof 0x754. The name is descriptive.
-class Ranking {
+class Ranking : public SingletonNoStatic<Ranking> {
 public:
-    static Ranking* GetInstance() { return lbl_8087F5A4; }  // 0x804D6684, weak
+    static Ranking* instance_;                           // 0x8087F5A4
+    static Ranking* GetInstance() { return instance_; }  // 0x804D6684, weak
     struct Entry {
         // The better one comes first, inlined in std::sort (0x804F62DC).
         bool operator<(const Entry& other) const {
@@ -562,20 +556,6 @@ public:
         const wchar_t* mName;  // +0x18, copied to the line of the menu at 0x804B0778
     };
     typedef void (*Callback)(int error, Entry* entries);
-
-    // Both inlined in MP::Manager2 (0x804D0328, 0x804D201C); the names are descriptive.
-    static Ranking* CreateInstance() {
-        if (lbl_8087F5A4 == 0) {
-            lbl_8087F5A4 = new (MEMORY_TAG_1, "", "", 0) Ranking;
-        }
-        return lbl_8087F5A4;
-    }
-    static void DeleteInstance() {
-        if (lbl_8087F5A4 != 0) {
-            delete lbl_8087F5A4;
-            lbl_8087F5A4 = 0;
-        }
-    }
 
     // Inlined in the constructor of MP::Manager2.
     Ranking() : mState(0), mCallback(0) {

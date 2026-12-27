@@ -2960,7 +2960,10 @@ MP/D2ACommonDialog.cpp:
 MP/CryptMP.cpp:
 	.text       start:0x804ADCAC end:0x804AE820
 	.ctors      start:0x8072D388 end:0x8072D38C
+	.rodata     start:0x80757A30 end:0x80757A70
+	.data       start:0x807908C0 end:0x80790930
 	.bss        start:0x807C8AD0 end:0x807C8AE8
+	.sbss       start:0x8087F590 end:0x8087F598
 
 MP/D2AMpMenu.cpp:
 	.text       start:0x804AE820 end:0x804B4C50

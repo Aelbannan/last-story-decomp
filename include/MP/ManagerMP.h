@@ -13,7 +13,6 @@ namespace MP {
 class ManagerMP;
 }
 
-extern MP::ManagerMP* lbl_8087F618;
 extern "C" MP::ManagerMP* lbl_8087F628;
 extern MP::PacketPackMP* lbl_8087F62C;
 
@@ -22,20 +21,7 @@ namespace MP {
 // Multiplayer manager, allocated in 0x804D0328, sizeof 0xC220. Vtable 0x807916A0.
 class ManagerMP : public atn::net::Manager, public atn::SingletonNoStatic<ManagerMP> {
 public:
-    // Both inlined in 0x804D0328 and 0x804D201C; the names are descriptive.
-    static ManagerMP* CreateInstance() {
-        if (lbl_8087F618 == 0) {
-            lbl_8087F618 = new (MEMORY_TAG_1, "", "", 0) ManagerMP;
-        }
-        return lbl_8087F618;
-    }
-    static void DeleteInstance() {
-        if (lbl_8087F618 != 0) {
-            delete lbl_8087F618;
-            lbl_8087F618 = 0;
-        }
-    }
-
+    static ManagerMP* instance_;                           // 0x8087F618
     static ManagerMP* Instance() { return lbl_8087F628; }  // 0x804D1698
     // 0x804AE3BC. Called through Instance(), that is why it is never inlined: where a caller is over the limit of the
     // compiler both calls are left (0x804D27A8, 0x804D4228).
@@ -44,7 +30,7 @@ public:
     virtual ~ManagerMP() {}  // slot 0, 0x804D24B4
     virtual int VFunc01() {  // slot 1, 0x804FC294: also deletes the message object
         int result = Manager::VFunc01();
-        PacketPackMP::DeleteInstance();
+        PacketPackMP::Delete();
         return result;
     }
     // Slots 2 and 3, 0x804FC244 and 0x804FC26C.

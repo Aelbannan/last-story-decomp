@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "atn/MemoryManager.h"
+#include "atn/net/Crypt.h"
 #include "atn/net/FuncMessage.h"
 #include "atn/net/PPDATA.h"
 #include "std/list.h"
@@ -12,8 +13,6 @@ extern unsigned char* lbl_8087F600;  // buffer for the data of the message that 
 
 namespace atn {
 namespace net {
-
-class Crypt;
 
 // The packets of one console, sizeof 0x920. It lies at +0x20 of the list node because of the alignment (0x8050DEAC,
 // 0x8050E098). The names are descriptive.

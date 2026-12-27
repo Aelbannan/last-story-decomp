@@ -693,7 +693,7 @@ config.libs.append({
         Object(Matching, "GameTimer.cpp"),
         Object(NonMatching, "GameUI.cpp"),
         Object(Matching, "MP/D2ACommonDialog.cpp"),
-        Object(NonMatching, "MP/CryptMP.cpp"),
+        Object(Matching, "MP/CryptMP.cpp"),
         Object(NonMatching, "MP/Manager2.cpp"),
         Object(Matching, "MP/Popup.cpp"),
         Object(Matching, "MP/SaveLoad.cpp"),

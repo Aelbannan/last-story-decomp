@@ -34,8 +34,6 @@
 
 #include <revolution/SC.h>
 
-extern MP::Ranking* lbl_8087F5A4;
-
 int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
 
 // Functions that are not decompiled yet, called through their current symbols.
@@ -189,7 +187,7 @@ inline void D2AMpMenu::ReadRanking() {
         for (int i = 0; i < ranking->getCount(); i++) {
             ranking->getEntry(i)->Clear();
         }
-        atn::static_vector<Ranking::Entry, 65>& entries = lbl_8087F5A4->GetEntries();
+        atn::static_vector<Ranking::Entry, 65>& entries = Ranking::instance_->GetEntries();
         RANKING_DATA_LIST* list = mRankings[mTab];
         for (int i = 0; i < list->getCount(); i++) {
             if (i < entries.size()) {
@@ -831,7 +829,7 @@ void D2AMpMenu::fn_804B1E48() {
     }
     if (changed) {
         fn_80117228(3);
-        if (lbl_8087F5A4->fn_8050C844(mTab)) {
+        if (Ranking::instance_->fn_8050C844(mTab)) {
             fn_804AF520(STATE_RANKING_LOAD);
         } else {
             mUnkDC = 0;
@@ -1399,4 +1397,4 @@ void D2AMpMenuRankMark::fn_804B49E0(int exp, int index) {
 
 MP::D2AMpMenu* lbl_8087F59C;
 MP::D2AMpMenuRankMark* lbl_8087F5A0;
-MP::Ranking* lbl_8087F5A4;
+atn::net::Ranking* atn::net::Ranking::instance_;

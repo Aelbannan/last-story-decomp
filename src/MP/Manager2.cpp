@@ -620,7 +620,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
         lbl_8087F628->SetUnkC218(lbl_8087F630);
     }
     lbl_8087F628->SetInternet(!lbl_8087F630);
-    Ranking::CreateInstance();
+    Ranking::Create();
     SetState(STATE_INIT);
     mRespawnTime = 450;
     mUnk50C = 0;
@@ -729,9 +729,9 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
         GameVoice::SetTask(this);
         GameVoice::instance_->mUnk10C = 3;
     }
-    mCamera.mPosition = atn::Vector3(0.0f, -99500.0f, 0.0f);
-    mCamera.mTarget = atn::Vector3(0.0f, -99500.0f, 10.0f);
-    mCamera.mAngleOfView = 1.0471976f;
+    mCamera.SetPosition(atn::Vector3(0.0f, -99500.0f, 0.0f));
+    mCamera.SetTarget(atn::Vector3(0.0f, -99500.0f, 10.0f));
+    mCamera.SetAngleOfView(1.0471976f);
     atn::EffectManager::SetTask(this, 576, 1152, 8, 384);
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
     mUnk9968.LoadRequest("be010_008.efp");
@@ -772,9 +772,9 @@ Manager2::~Manager2() {
     while (!lbl_8087F628->GetNetThread()->fn_8050CF18()) {
         OSSleepTicks(OS_MSEC_TO_TICKS((s64)100));
     }
-    Ranking::DeleteInstance();
+    Ranking::Delete();
     lbl_8087F628->VFunc01();
-    ManagerMP::DeleteInstance();
+    ManagerMP::Delete();
     lbl_8087F628 = 0;
     lbl_8087F62C = 0;
     EventHookList::GetInstance()->Clear();
@@ -3752,16 +3752,16 @@ int Manager2::fn_804E4DD8(int type, bool a) {
     if (lbl_8087F628->GetUnkC215() == 1 && lbl_8087F628->GetUnkC218() == 1) {
         return 0;
     }
-    if (!lbl_8087F5A4->fn_8050C844(type)) {
+    if (!Ranking::instance_->fn_8050C844(type)) {
         return 0;
     }
-    lbl_8087F5A4->fn_8050C1DC(lbl_8087F628->GetUserData());
+    Ranking::instance_->fn_8050C1DC(lbl_8087F628->GetUserData());
     SetState(a == true ? 35 : 37);
     return 1;
 }
 
 void Manager2::fn_804E4E78() {
-    lbl_8087F5A4->fn_8050C7F4();
+    Ranking::instance_->fn_8050C7F4();
     SetState(STATE_MENU);
 }
 
@@ -7270,7 +7270,7 @@ struct CompareRanking {
 // The scores have arrived: sorts them and numbers the places. The service gives the place of the first entry, the
 // own one, among all players.
 void fn_804F60E4(int error, Ranking::Entry* rankingEntries) {
-    atn::static_vector<Ranking::Entry, 65>& entries = lbl_8087F5A4->mEntries;
+    atn::static_vector<Ranking::Entry, 65>& entries = Ranking::instance_->mEntries;
     if (entries.size() == 0) {
         return;
     }
@@ -7822,8 +7822,8 @@ void Manager2::fn_804FAD4C(int message) {
             lbl_8087F588->fn_804ACD10();
             lbl_8087F588->fn_804AD1EC(text);
         }
-        if (lbl_8087F5A4->mState == 2) {
-            lbl_8087F5A4->fn_8050C7F4();
+        if (Ranking::instance_->mState == 2) {
+            Ranking::instance_->fn_8050C7F4();
         }
     }
 }

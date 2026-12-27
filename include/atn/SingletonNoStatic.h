@@ -7,7 +7,8 @@ namespace atn {
 
 // Empty base known from RTTI (atn::SingletonNoStatic<MP::PacketPackMP>). The pointer belongs to the class itself: those of
 // the classes of Event::ActionProcessor are in the order of the classes (0x8087F8B0). The two functions are inlined in
-// 0x8054E578 and 0x8054F384, their names are descriptive.
+// 0x8054E578 and 0x8054F384, their names are descriptive. The place of their strings in .sdata (0x8087E17C) shows that
+// they are members of the template.
 template <typename T>
 class SingletonNoStatic {
 public:
@@ -15,6 +16,11 @@ public:
         if (T::instance_ == 0) {
             T::instance_ = new (MEMORY_TAG_1, "", "", 0) T;
         }
+    }
+    // Inlined in 0x804D0328: the order of the registers there needs one more function around Create().
+    static T* CreateInstance() {
+        Create();
+        return T::instance_;
     }
     static void Delete() {
         if (T::instance_ != 0) {
