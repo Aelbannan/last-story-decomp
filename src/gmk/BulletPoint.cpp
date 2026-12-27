@@ -36,6 +36,8 @@ bool BulletPoint::Query() {
     return false;
 }
 
+void BulletPoint::Slot8() {}
+
 void BulletPoint::LoopExecute() {
     if (!Slot22()) {
         return;
@@ -109,8 +111,6 @@ void BulletPoint::LoopExecute() {
     param.mSkill = skill;
     bullet->fn_8010EFF0(param, mPoint->mPosition, direction, mPoint->mIntParams[3], -1, 0, speed);
 }
-
-void BulletPoint::Slot8() {}
 
 void BulletPoint::Draw() {}
 

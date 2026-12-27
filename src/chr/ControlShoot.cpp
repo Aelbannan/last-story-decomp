@@ -91,14 +91,14 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, mUnk18, 0, 0, 0, 0.0f, 1.0f);
         {
             atn::Matrix3x4 matrix;
-            PSMTXRotRad(matrix.m, 'y', 0.471239f);
+            PSMTXRotRad(matrix.m, 'y', 0.15f * M_PI);
             atn::Vector3 direction(mUnk18);
             PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
             BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);
         }
         {
             atn::Matrix3x4 matrix;
-            PSMTXRotRad(matrix.m, 'y', -0.471239f);
+            PSMTXRotRad(matrix.m, 'y', -0.15f * M_PI);
             atn::Vector3 direction(mUnk18);
             PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
             BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);

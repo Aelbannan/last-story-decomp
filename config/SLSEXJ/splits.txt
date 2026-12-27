@@ -683,6 +683,7 @@ Event/BehaviorFollow.cpp:
 
 Event/BehaviorGesture.cpp:
 	.text       start:0x8010E3F0 end:0x8010E60C
+	.rodata     start:0x80736588 end:0x807365C8
 	.data       start:0x80779E68 end:0x80779EA0
 	.sdata2     start:0x80881618 end:0x80881620
 
@@ -959,6 +960,7 @@ chr/ControlLadder.cpp:
 
 chr/ControlLookAround.cpp:
 	.text       start:0x801BC288 end:0x801BC5B8
+	.rodata     start:0x8073B378 end:0x8073B3B8
 	.data       start:0x80781618 end:0x80781708
 	.sdata2     start:0x808825C8 end:0x808825E0
 
@@ -1313,6 +1315,8 @@ db/CostumeEdit.cpp:
 db/EquipParam.cpp:
 	.text       start:0x8020DF88 end:0x8020F130
 	.rodata     start:0x8073F7A8 end:0x8073F870
+	.data       start:0x80783010 end:0x80783078
+	.sbss       start:0x8087F1F0 end:0x8087F200
 	.sdata2     start:0x80882E68 end:0x80882EA0
 
 db/EventTable.cpp:
@@ -1817,6 +1821,7 @@ Em305Vampire.cpp:
 Em305VampireMp.cpp:
 	.text       start:0x802EC670 end:0x802EE604
 	.rodata     start:0x80748238 end:0x80748460
+	.data       start:0x80787568 end:0x807876D0
 	.sdata2     start:0x80884810 end:0x80884850
 
 Em306GurgBeastDraw.cpp:
@@ -2915,6 +2920,7 @@ MP/D2AMpMenuCockpit.cpp:
 	.text       start:0x804B4C50 end:0x804B6988
 	.rodata     start:0x80758110 end:0x80758368
 	.data       start:0x80790B78 end:0x80790BC8
+	.sbss       start:0x8087F5A8 end:0x8087F5B0
 	.sdata2     start:0x80887348 end:0x808873A8
 
 MP/D2AMpMenuFriend.cpp:
@@ -4356,6 +4362,7 @@ revolution/bte/bta/hh/bta_hh_utils.c:
 
 revolution/bte/stack/btm/btm_acl.c:
 	.text       start:0x8062FD70 end:0x80631AB4
+	.data       start:0x807B3FB0 end:0x807B43D0
 
 revolution/bte/stack/btm/btm_dev.c:
 	.text       start:0x80631AB4 end:0x80632180
@@ -4388,6 +4395,8 @@ revolution/bte/stack/btm/btm_sco.c:
 
 revolution/bte/stack/btm/btm_sec.c:
 	.text       start:0x806371FC end:0x8063A1C0
+	.data       start:0x807B4B80 end:0x807B5590
+	.sdata2     start:0x80888888 end:0x80888890
 
 revolution/bte/stack/btu/btu_hcif.c:
 	.text       start:0x8063A1C0 end:0x8063B41C
@@ -4454,6 +4463,8 @@ revolution/bte/stack/l2cap/l2c_link.c:
 
 revolution/bte/stack/l2cap/l2c_main.c:
 	.text       start:0x806453A8 end:0x806463D8
+	.data       start:0x807B7168 end:0x807B7468
+	.bss        start:0x808230E0 end:0x808238C8
 
 revolution/bte/stack/l2cap/l2c_utils.c:
 	.text       start:0x806463D8 end:0x8064829C

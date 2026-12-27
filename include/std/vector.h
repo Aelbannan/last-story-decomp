@@ -126,13 +126,7 @@ public:
     // The tag is the one of extend(). It is inferred from what is inlined: without it 0x80545C40, 0x80545B94,
     // 0x80542688 and 0x805428AC would not be functions of their own.
     void allocate(size_type n) { allocate(n, __vec_bool<false>()); }
-    void allocate(size_type n, __vec_bool<false>) {
-        if (n > max_size()) {
-            __vector_length_error();
-        }
-        mData = alloc().allocate(n);
-        cap() = n;
-    }
+    void allocate(size_type n, __vec_bool<false>);
     // For a buffer that needs n elements and gets a larger capacity: 0x80545C40 and 0x80545B94 get both.
     void allocate(size_type, size_type capacity) { allocate(capacity); }
 
@@ -207,6 +201,15 @@ public:
     size_type mSize;                                          // +0x04
     Metrowerks::compressed_pair<size_type, Allocator> mCapacity;  // +0x08
 };
+
+template <typename T, typename Allocator>
+void __vec_deleter<T, Allocator>::allocate(size_type n, __vec_bool<false>) {
+    if (n > max_size()) {
+        __vector_length_error();
+    }
+    mData = alloc().allocate(n);
+    cap() = n;
+}
 
 // Buffer that a full vector grows into, sizeof 0x14 (0x8000DE44). Allocator is a reference to that of the vector.
 template <typename T, typename Allocator>

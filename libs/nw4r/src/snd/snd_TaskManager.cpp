@@ -9,6 +9,11 @@ TaskManager& TaskManager::GetInstance() {
     return instance;
 }
 
+TaskManager::TaskManager() : mCurrentTask(NULL), mCancelWaitTaskFlag(false) {
+    OSInitThreadQueue(&mAppendThreadQueue);
+    OSInitThreadQueue(&mDoneThreadQueue);
+}
+
 void TaskManager::AppendTask(Task* pTask, TaskPriority priority) {
     ut::AutoInterruptLock lock;
 

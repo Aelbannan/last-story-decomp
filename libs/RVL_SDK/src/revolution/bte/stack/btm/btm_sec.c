@@ -252,6 +252,7 @@ BtmSecDevRec *btm_find_dev_by_handle(UINT16 handle);
 BtmSecDevRec *btm_sec_alloc_dev(BD_ADDR bd_addr);
 UINT8         btm_sec_execute_procedure(BtmSecDevRec *p_dev_rec);
 UINT8         btm_sec_start_authorization(BtmSecDevRec *p_dev_rec);
+static BOOLEAN btm_sec_are_all_trusted(UINT32 p_mask[]);
 
 void btm_sec_collision_timeout(void *p_tle);
 
@@ -525,72 +526,6 @@ BOOLEAN BTM_SetSecurityLevel(BOOLEAN is_originator, char *p_name, UINT8 service_
 }
 
 /* ------------------------------------------------------------------ */
-/*  btm_sec_init -- initialise the security manager.                   */
-/* ------------------------------------------------------------------ */
-void btm_sec_init(UINT8 sec_mode)
-{
-    btm_cb.security_mode = sec_mode;
-    memset(btm_cb.sec_pin_code_req_bd_addr, 0xff, BD_ADDR_LEN);
-}
-
-/* ------------------------------------------------------------------ */
-/*  btm_sec_dev_reset -- re-enable authentication if security mode 3.  */
-/* ------------------------------------------------------------------ */
-void btm_sec_dev_reset(void)
-{
-    if (btm_cb.security_mode == 3)
-    {
-        btsnd_hcic_write_auth_enable(1);
-        btsnd_hcic_write_encr_mode(1);
-    }
-}
-
-/* ------------------------------------------------------------------ */
-/*  btm_sec_is_bonding -- check if the device is currently bonding.    */
-/* ------------------------------------------------------------------ */
-BOOLEAN btm_sec_is_bonding(UINT16 handle)
-{
-    BtmSecDevRec *p_dev_rec = btm_find_dev_by_handle(handle);
-
-    if (p_dev_rec && (p_dev_rec->security_required & BTM_SEC_BOND))
-        return TRUE;
-    return FALSE;
-}
-
-/* ------------------------------------------------------------------ */
-/*  btm_sec_update_clock_offset -- update clock offset of a device.    */
-/* ------------------------------------------------------------------ */
-void btm_sec_update_clock_offset(UINT16 handle, UINT16 clock_offset)
-{
-    BtmSecDevRec *p_dev_rec;
-    tBTM_INQ_INFO *p_inq_info;
-
-    p_dev_rec = btm_find_dev_by_handle(handle);
-    if (p_dev_rec)
-    {
-        p_dev_rec->clock_offset = (UINT16)(clock_offset | BTM_CLOCK_OFFSET_VALID);
-
-        p_inq_info = BTM_InqDbRead(p_dev_rec->bd_addr);
-        if (p_inq_info)
-            p_inq_info->clock_offset = (UINT16)(clock_offset | BTM_CLOCK_OFFSET_VALID);
-    }
-}
-
-
-/* ------------------------------------------------------------------ */
-/*  btm_read_trusted_mask -- return the trusted service mask.          */
-/* ------------------------------------------------------------------ */
-UINT32 *btm_read_trusted_mask(BD_ADDR bd_addr)
-{
-    BtmSecDevRec *p_dev_rec = btm_find_dev(bd_addr);
-
-    if (p_dev_rec)
-        return p_dev_rec->trusted_mask;
-
-    return NULL;
-}
-
-/* ------------------------------------------------------------------ */
 /*  BTM_PINCodeReply -- application response to a PIN code request.    */
 /* ------------------------------------------------------------------ */
 void BTM_PINCodeReply(BD_ADDR bd_addr, UINT8 res, UINT8 pin_len,
@@ -854,6 +789,7 @@ UINT8 BTM_SetEncryption(BD_ADDR bd_addr, void *p_callback,
     return BTM_CMD_STARTED;
 }
 
+
 /* ------------------------------------------------------------------ */
 /*  btm_sec_l2cap_access_req -- grant/deny an L2CAP connection        */
 /*  on a specific PSM.                                                */
@@ -1059,6 +995,27 @@ void btm_sec_conn_req(BD_ADDR bda, DEV_CLASS dc)
     memcpy(btm_cb.connecting_dc, dc, DEV_CLASS_LEN);
 
     l2c_link_hci_conn_req(bda);
+}
+
+/* ------------------------------------------------------------------ */
+/*  btm_sec_init -- initialise the security manager.                   */
+/* ------------------------------------------------------------------ */
+void btm_sec_init(UINT8 sec_mode)
+{
+    btm_cb.security_mode = sec_mode;
+    memset(btm_cb.sec_pin_code_req_bd_addr, 0xff, BD_ADDR_LEN);
+}
+
+/* ------------------------------------------------------------------ */
+/*  btm_sec_dev_reset -- re-enable authentication if security mode 3.  */
+/* ------------------------------------------------------------------ */
+void btm_sec_dev_reset(void)
+{
+    if (btm_cb.security_mode == 3)
+    {
+        btsnd_hcic_write_auth_enable(1);
+        btsnd_hcic_write_encr_mode(1);
+    }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1402,6 +1359,18 @@ void btm_sec_encrypt_change(UINT16 handle, UINT8 status, UINT8 encr_enable)
         (*p_dev_rec->p_callback)(p_dev_rec->bd_addr, p_dev_rec->p_ref_data, status);
         p_dev_rec->p_callback = NULL;
     }
+}
+
+/* ------------------------------------------------------------------ */
+/*  btm_sec_is_bonding -- check if the device is currently bonding.    */
+/* ------------------------------------------------------------------ */
+BOOLEAN btm_sec_is_bonding(UINT16 handle)
+{
+    BtmSecDevRec *p_dev_rec = btm_find_dev_by_handle(handle);
+
+    if (p_dev_rec && (p_dev_rec->security_required & BTM_SEC_BOND))
+        return TRUE;
+    return FALSE;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1839,17 +1808,22 @@ void btm_sec_pin_code_request(UINT8 *p_bda)
 }
 
 /* ------------------------------------------------------------------ */
-/*  btm_sec_are_all_trusted -- TRUE if every service bit is trusted     */
+/*  btm_sec_update_clock_offset -- update clock offset of a device.    */
 /* ------------------------------------------------------------------ */
-static BOOLEAN btm_sec_are_all_trusted(UINT32 p_mask[])
+void btm_sec_update_clock_offset(UINT16 handle, UINT16 clock_offset)
 {
-    UINT32 trusted_inx;
-    for (trusted_inx = 0; trusted_inx < 2; trusted_inx++)
+    BtmSecDevRec *p_dev_rec;
+    tBTM_INQ_INFO *p_inq_info;
+
+    p_dev_rec = btm_find_dev_by_handle(handle);
+    if (p_dev_rec)
     {
-        if (p_mask[trusted_inx] != 0xFFFFFFFF)
-            return (FALSE);
+        p_dev_rec->clock_offset = (UINT16)(clock_offset | BTM_CLOCK_OFFSET_VALID);
+
+        p_inq_info = BTM_InqDbRead(p_dev_rec->bd_addr);
+        if (p_inq_info)
+            p_inq_info->clock_offset = (UINT16)(clock_offset | BTM_CLOCK_OFFSET_VALID);
     }
-    return (TRUE);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1985,7 +1959,20 @@ UINT8 btm_sec_execute_procedure(BtmSecDevRec *p_dev_rec)
 
     return (BTM_SUCCESS);
 }
-#pragma auto_inline on
+
+/* ------------------------------------------------------------------ */
+/*  btm_sec_are_all_trusted -- TRUE if every service bit is trusted     */
+/* ------------------------------------------------------------------ */
+static BOOLEAN btm_sec_are_all_trusted(UINT32 p_mask[])
+{
+    UINT32 trusted_inx;
+    for (trusted_inx = 0; trusted_inx < 2; trusted_inx++)
+    {
+        if (p_mask[trusted_inx] != 0xFFFFFFFF)
+            return (FALSE);
+    }
+    return (TRUE);
+}
 
 /* ------------------------------------------------------------------ */
 /*  btm_sec_start_authorization -- start the authorization procedure.  */
@@ -2040,6 +2027,7 @@ UINT8 btm_sec_start_authorization(BtmSecDevRec *p_dev_rec)
 
     return BTM_CMD_STARTED;
 }
+#pragma auto_inline on
 
 /* ------------------------------------------------------------------ */
 /*  btm_sec_collision_timeout -- retry the security procedure.         */
@@ -2072,4 +2060,17 @@ void btm_sec_collision_timeout(void *p_tle)
                                                  btm_cb.p_collided_dev_rec->p_ref_data, status);
         btm_cb.p_collided_dev_rec->p_callback = NULL;
     }
+}
+
+/* ------------------------------------------------------------------ */
+/*  btm_read_trusted_mask -- return the trusted service mask.          */
+/* ------------------------------------------------------------------ */
+UINT32 *btm_read_trusted_mask(BD_ADDR bd_addr)
+{
+    BtmSecDevRec *p_dev_rec = btm_find_dev(bd_addr);
+
+    if (p_dev_rec)
+        return p_dev_rec->trusted_mask;
+
+    return NULL;
 }

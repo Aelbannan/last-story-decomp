@@ -2,9 +2,9 @@
 
 #include "atn/SoundCore.h"
 
-namespace atn {
+extern const atn::Vector3 lbl_807C7030;  // zero vector
 
-extern const Vector3 lbl_807C7030;  // zero vector
+namespace atn {
 
 SoundHandle::SoundHandle() : mCore(0) {}
 

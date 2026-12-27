@@ -20,11 +20,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);             // moves the sound
-}
-
 // Rotation around x and y that points along a direction.
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     atn::Vector3 rotation(direction);
@@ -189,8 +184,8 @@ void Em305VampireMp::LoopExecute() {
                 mUnk15A0 = atn::SE::Play("SE_EM305_001", mPosition, 1.0f, 0, -1);
             }
         }
-        fn_800CB6E4(&mUnk15A0, mPosition);
-        fn_800CB6E4(&mUnk15A4, mPosition);
+        mUnk15A0.SetPosition(mPosition);
+        mUnk15A4.SetPosition(mPosition);
     }
     fn_8014C540();
     Update();

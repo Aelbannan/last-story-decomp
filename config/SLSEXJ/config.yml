@@ -54,3 +54,9 @@ add_relocations:
 - source: .text:0x8009AE30
   type: l
   target: __vt__Q43std3tr16detail57shared_ptr_deleter<c,Q33std6detail20default_delete<A0_c>>
+# Nothing in the game refers to these, but the original link kept them.
+force_active:
+- __init_cpp_exceptions_reference
+- __destroy_global_chain_reference
+- __fini_cpp_exceptions_reference
+- fn_80698A20

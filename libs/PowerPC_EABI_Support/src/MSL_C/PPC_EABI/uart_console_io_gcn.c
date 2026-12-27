@@ -38,9 +38,10 @@ BOOL __write_console(__file_handle handle, u8* buffer, size_t* count, __ref_con 
     return FALSE;
 }
 
-int __close_console(__file_handle handle) {
-    return 0;
-}
+//not present in the retail binary, which has the one of mslsupp.c
+//int __close_console(__file_handle handle) {
+//    return 0;
+//}
 
 //not present in the retail binary; kept commented out so the unit
 //stays within its split budget

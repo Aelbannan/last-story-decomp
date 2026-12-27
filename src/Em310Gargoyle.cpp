@@ -7,7 +7,6 @@
 #include "BattleTask.h"
 #include "EnemyManager.h"
 #include "GameTask.h"
-#include "PlayerManager.h"
 #include "atn/Color.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"
@@ -475,10 +474,10 @@ void Em310Gargoyle::fn_8030C490() {
         if (dropDistance.fn_801C3910() < 20.0f) {
             atn::Vector3 rotation(mRotation.x, mRotation.y + 45.0f, mRotation.z);  // not used
             atn::Matrix3x4 matrix = atn::fn_8030CA38(mRotation);
-            // Fewer riders get down against a small party.
+            // Fewer riders get down when many other enemies fight.
             int count = -3;
-            for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
-                if (player->IsUnkD() && player->GetAIData()->mUnkC0) {
+            for (EnemyTask* enemy = EnemyManager::GetInstance()->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
+                if (enemy->IsUnkD() && enemy->GetAIData()->mUnkC0) {
                     count++;
                 }
             }

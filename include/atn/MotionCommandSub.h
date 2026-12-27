@@ -32,8 +32,6 @@ struct MotionCommandSub {
 
     // Row of the file, sizeof 0x34, constructor 0x801206E8.
     struct Unk00 {
-        Unk00() {}
-
         int mByMotion;          // +0x00, what mNameCrc is: 0 the file of the motion, else the name of the motion
         unsigned int mNameCrc;  // +0x04
         int mFrame;             // +0x08

@@ -20,14 +20,6 @@ class MapPartsArea : public MapPartsBase {
 public:
     // Colour of a model of the map, sizeof 0x14.
     struct ModelColor {
-        ModelColor() {}  // 0x80495414
-        // The vector copies the elements with the constructor (0x80495418), so the assignment is not a trivial one.
-        ModelColor& operator=(const ModelColor& other) {
-            mNameCrc = other.mNameCrc;
-            mColor = other.mColor;
-            return *this;
-        }
-
         unsigned int mNameCrc;  // +0x00: crc32 of the file name
         atn::Color mColor;      // +0x04
     };
@@ -61,7 +53,6 @@ public:
 
 // One area, sizeof 0x314 (0x80494354); freed by the destructor of MapPartsArea.
 struct MapArea {
-    MapArea() {}  // 0x80494964
 
     int mUnk00;                     // +0x000: not set here
     char mName[0x20];               // +0x004
