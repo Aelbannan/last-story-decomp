@@ -1485,7 +1485,8 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
         break;
     }
     case 1: {
-        CharaTask* player = PlayerManager::instance_->GetHead();
+        PlayerManager* manager = PlayerManager::instance_;
+        CharaTask* player = manager->GetHead();
         mUnk1624->SetParentMtx(0);
         if (prevState == 3) {
             const atn::Matrix3x4* hand = player->GetModel()->GetNodeMatrix("rightwepoint");

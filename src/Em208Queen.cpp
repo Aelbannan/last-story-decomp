@@ -38,9 +38,14 @@ static inline bool IsDropSkill(const db::Skill* skill) {
     return skill->mId == 2000 || skill->mId == 2009;
 }
 
+// Part of the HP that a bite takes. A function of its own: 0x802CB43C keeps its float results as statements.
+static inline float GetBiteHP(int maxHp) {
+    return maxHp * 0.1f;
+}
+
 // Damage of a bite: a tenth of the HP, but the last point stays.
 static inline int GetBiteDamage(int hp, int maxHp) {
-    return MIN((int)(maxHp * 0.1f), hp - 1);
+    return MIN((int)GetBiteHP(maxHp), hp - 1);
 }
 
 inline void Em208Queen::ResetAction() {

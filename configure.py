@@ -1042,7 +1042,7 @@ config.libs.append({
         Object(Matching, "EnvSeBase.cpp"),
         Object(NonMatching, "EnvSeManager.cpp"),
         Object(NonMatching, "Em203GreaterDaemonRedMp.cpp"),
-        Object(NonMatching, "Em208Queen.cpp"),
+        Object(Matching, "Em208Queen.cpp"),
         Object(NonMatching, "Em302Kraken.cpp"),
         Object(NonMatching, "Em302KrakenMp.cpp"),
         Object(Matching, "Em303KrakenFoot.cpp"),
