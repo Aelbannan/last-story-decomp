@@ -217,7 +217,7 @@ void ChaseManager::LoopExecute() {
     }
 
     PlayerTask* player = PlayerManager::instance_->GetHead();
-    if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 0 && mTargetPointId > 0 &&
+    if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetUnk54E4() == 0 && mTargetPointId > 0 &&
         !player->GetUnk12A7_40() && !player->IsUnkM()) {
         atn::Vector3 position = player->mPosition;
         atn::Vector3 direction = mTargetPosition - position;

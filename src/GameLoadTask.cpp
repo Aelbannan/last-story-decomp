@@ -43,6 +43,13 @@ bool GameLoadTask::Query() {
     return fn_803B87A8() == 0;
 }
 
+// Inlined in 0x803B2A68, which does not need the size. Descriptive name.
+static inline char* ReadFile(const char* name) {
+    unsigned int size;
+    char* buffer = atn::FileReadBuffer(name, size, false);
+    return buffer;
+}
+
 void GameLoadTask::LoopExecute() {
     if (mUnkD64 == 0) {
         return;
@@ -83,8 +90,7 @@ void GameLoadTask::LoopExecute() {
                         lbl_8087F460 = new (MEMORY_TAG_1, "", "", 0) GameSaveData();
 
                         int offset;
-                        unsigned int size;
-                        char* buffer = atn::FileReadBuffer(filename, size, false);
+                        char* buffer = ReadFile(filename);
                         GetSaveFilename(filename, offset, mUnk48);
                         memcpy(lbl_8087F460, buffer + offset + sizeof(GameSaveDataHeader), sizeof(GameSaveData));
                         atn::FileFreeBuffer(buffer, false);

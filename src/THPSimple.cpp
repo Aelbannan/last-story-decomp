@@ -382,6 +382,15 @@ void THPSimpleAudioStop(void) {
     SimpleControl.audioState = 0;
 }
 
+// Inlined in 0x805B6030. The name is descriptive.
+static void ResetReadBuffer(void) {
+    s32 i;
+
+    for (i = 0; i < READ_BUFFER_NUM; i++) {
+        SimpleControl.readBuffer[i].isValid = FALSE;
+    }
+}
+
 BOOL THPSimpleLoadStop(void) {
     s32 i;
 
@@ -392,9 +401,7 @@ BOOL THPSimpleLoadStop(void) {
             SimpleControl.readProgress = FALSE;
         }
 
-        for (i = 0; i < READ_BUFFER_NUM; i++) {
-            SimpleControl.readBuffer[i].isValid = FALSE;
-        }
+        ResetReadBuffer();
         for (i = 0; i < AUDIO_BUFFER_NUM; i++) {
             SimpleControl.audioBuffer[i].validSample = 0;
         }

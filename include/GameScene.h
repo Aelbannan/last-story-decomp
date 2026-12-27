@@ -73,6 +73,8 @@ public:
     static GameScene* SetTask(atn::Task* parent, int map, int sub, int point);  // 0x803BEBAC
 
     void LoadScene(const char* text, unsigned int size, int no);  // 0x803C3894
+    inline void LoadFiles(atn::LH_Binary* files);
+    inline void RequestEvents();
 
     // GetMap is named in LastWorld_tools.rso.
     MapTask* GetMap() const { return mMap; }

@@ -309,7 +309,8 @@ void ChaserNpc::fn_80181D94() {
         if (no != 0) {
             mPosition = scene->fn_8030C190(no)->GetPosition();
         } else {
-            mPosition = scene->FindPoint(mPoints[mPointIndex])->mPosition;
+            int index = mPointIndex;
+            mPosition = scene->FindPoint(mPoints[index])->mPosition;
         }
         mAIData.mPointMove.fn_80128818(mPoints[mPointIndex], mPosition, 8);
         mAIData.mPointMove.fn_801255C8();

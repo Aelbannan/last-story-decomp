@@ -274,6 +274,23 @@ GameScene::~GameScene() {
     }
 }
 
+inline void GameScene::LoadFiles(atn::LH_Binary* files) {
+    for (unsigned int i = 0; i < 3; i++) {
+        if (files[i].GetBuffer() != 0 && files[i].GetSize() != 0) {
+            unsigned int size = files[i].GetSize();
+            LoadScene((const char*)files[i].GetBuffer(), size, i);
+        }
+    }
+}
+
+inline void GameScene::RequestEvents() {
+    for (unsigned int i = 0; i < mUnk180.size(); i++) {
+        if (mUnk180[i] >= 0) {
+            Event::Manager::s_Instance->Request(mUnk180[i]);
+        }
+    }
+}
+
 bool GameScene::Query() {
     if (mUnk48 == 0) {
         int loaded = 1;
@@ -291,12 +308,7 @@ bool GameScene::Query() {
         }
         if (loaded) {
             mUnk48++;
-            for (unsigned int i = 0; i < 3; i++) {
-                if (files[i].GetBuffer() != 0 && files[i].GetSize() != 0) {
-                    unsigned int size = files[i].GetSize();
-                    LoadScene((const char*)files[i].GetBuffer(), size, i);
-                }
-            }
+            LoadFiles(files);
             fn_803CAABC();
             for (unsigned int i = 0; i < 3; i++) {
                 files[i].Release();
@@ -338,11 +350,7 @@ bool GameScene::Query() {
         }
     } else if (mUnk48 == 1 && IsChildTaskAllQueried() && !mUnk11C.fn_803B3CA8() &&
                GameBgm::instance_->GetState() != 2) {
-        for (unsigned int i = 0; i < mUnk180.size(); i++) {
-            if (mUnk180[i] >= 0) {
-                Event::Manager::s_Instance->Request(mUnk180[i]);
-            }
-        }
+        RequestEvents();
         if (ArenaTask::instance_ != 0) {
             ArenaTask::instance_->fn_80043A24();
         }

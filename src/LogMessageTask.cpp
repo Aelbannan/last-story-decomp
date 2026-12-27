@@ -76,17 +76,18 @@ void LogMessageTask::Draw() {
                 break;
             }
             const LogMessage& msg = mUnk48[mUnk48.size() - 1 - i];
+            int time = msg.mUnk00;
             float x = 380.0f;
-            if (msg.mUnk00 < 10) {
-                x += 640.0f * ((float)(10 - msg.mUnk00) / 10.0f);
+            if (time < 10) {
+                x += 640.0f * ((float)(10 - time) / 10.0f);
             }
             float rate = (float)(6 - mUnk950) / 6.0f > 0.0f ? (float)(6 - mUnk950) / 6.0f : 0.0f;
             float y = 30.0f + 14.0f * (float)(maxLine - i) + 14.0f * rate;
             atn::Color color(0xFFCCCCCC);
 
             if ((msg.mUnk88 & 1) != 1) {
-                if (10 <= msg.mUnk00 && msg.mUnk00 < 40) {
-                    int frame = msg.mUnk00 - 10;
+                if (10 <= time && time < 40) {
+                    int frame = time - 10;
                     if (frame < 5) {
                         color = atn::Lerp(sUnk807C8A68, sUnk807C8A78, (float)frame / 5.0f);
                     } else if (5 <= frame && frame < 30) {
@@ -94,8 +95,8 @@ void LogMessageTask::Draw() {
                     }
                 }
             } else {
-                if (10 <= msg.mUnk00 && msg.mUnk00 < 41) {
-                    int frame = msg.mUnk00 - 10;
+                if (10 <= time && time < 41) {
+                    int frame = time - 10;
                     if (frame < 2) {
                         color = atn::Lerp(sUnk807C8A68, sUnk807C8A88, (float)frame / 2.0f);
                     } else if (2 <= frame && frame < 4) {
