@@ -10,7 +10,7 @@
 // derived class start; no object of this class is allocated. Constructor 0x805A3C58, destructor 0x805A3D00,
 // vtable 0x80797368 with 69 slots; slots 61 to 64 are null there, so they are pure.
 //
-// Slots 62, 66 and 67 have descriptive names. The names of mActionState and mActionTimer are the debug labels
+// Slots 62, 66 and 67 have descriptive names. The names of Action::mState and mTimer are the debug labels
 // that Em204BigMulue gives them.
 class SpecialEnemyBase : public EnemyTask {
 public:
@@ -22,6 +22,37 @@ public:
 
         int mUnk00;  // +0x00, 1 for a global flag, 0 for a local flag
         int mUnk04;  // +0x04, flag number
+    };
+
+    // State of the current action, sizeof 0x18. The constructor of SpecialEnemyBase and every SetActionMode clear all of
+    // it; EnemyTasha has Clear out of line at 0x80357ED8. The names are descriptive.
+    struct Action {
+        Action() { Clear(); }
+
+        void Clear() {
+            mState = 0;
+            mTimer = 0;
+            mUnk08 = 0;
+            mUnk0C = 0;
+            mUnk10_80 = 0;
+            mUnk10_40 = 0;
+            mUnk10_20 = 0;
+            mUnk10_10 = 0;
+            mUnk10_08 = 1;
+            mUnk14 = 0;
+        }
+
+        int mState;                   // +0x00
+        int mTimer;                   // +0x04
+        int mUnk08;                   // +0x08
+        int mUnk0C;                   // +0x0C, hit id returned by GetHitId
+        unsigned int mUnk10_80 : 1;   // +0x10, unknown
+        unsigned int mUnk10_40 : 1;   //        ControlMotion runs only while it is set
+        unsigned int mUnk10_20 : 1;   //        unknown
+        unsigned int mUnk10_10 : 1;   //        vfunc65 returns false
+        unsigned int mUnk10_08 : 1;   //        vfunc65 clears the knock back vector of the attack
+        unsigned int mUnk10_07 : 27;  //        unknown
+        int mUnk14;                   // +0x14
     };
 
     // sizeof 0x08, written by slot 66 and read by slot 67. The name is descriptive.
@@ -123,7 +154,7 @@ public:
 
     virtual ~SpecialEnemyBase();                         // slot 0  0x805A3D00
     virtual void ControlMotion() {                       // slot 7  0x8025589C
-        if (mUnk14CC_40) {
+        if (mAction.mUnk10_40) {
             EnemyTask::ControlMotion();
         }
     }
@@ -166,18 +197,7 @@ public:
 
     const gs::NpcSetPoint* mSetPoint;  // +0x14B0
     atn::LH_Binary mUnk14B4;           // +0x14B4
-    int mActionState;                  // +0x14BC
-    int mActionTimer;                  // +0x14C0
-    int mUnk14C4;                      // +0x14C4
-    int mUnk14C8;                      // +0x14C8, hit id returned by GetHitId
-    // The constructor clears the first four fields and sets the fifth, one word operation for all of them.
-    unsigned int mUnk14CC_80 : 1;      // +0x14CC, unknown
-    unsigned int mUnk14CC_40 : 1;      //          ControlMotion runs only while it is set
-    unsigned int mUnk14CC_20 : 1;      //          unknown
-    unsigned int mUnk14CC_10 : 1;      //          vfunc65 returns false
-    unsigned int mUnk14CC_08 : 1;      //          vfunc65 clears the knock back vector of the attack
-    unsigned int mUnk14CC_07 : 27;     //          unknown
-    int mUnk14D0;                      // +0x14D0
+    Action mAction;                    // +0x14BC
 };
 
 #endif  // SPECIALENEMYBASE_H

@@ -92,6 +92,10 @@ public:
         return false;
     }
 
+    // Both are inlined at 0x803569EC and 0x803581BC; the names are descriptive.
+    void StartEvent();         // the first event that is not set yet
+    int SelectAttack() const;  // number of the next attack
+
     // Is there a wall between two points? Inlined at 0x80358360 and 0x80358870.
     int IsWall(const atn::Vector3& start, const atn::Vector3& end) const {
         atn::ColliList* list = lbl_8087EE98;

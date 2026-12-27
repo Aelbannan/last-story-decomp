@@ -12,6 +12,7 @@
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "SpecialEnemyBase.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
@@ -26,11 +27,6 @@ static const float PI = 3.1415927f;
 
 // Defined in Em202SpiderBase.cpp: color of the body while the guard is disabled.
 extern const atn::Color lbl_807C8398;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, float radius, float angle, int damage);
-}
 
 // Sounds of the needle attack, charge and shot, and of the legs in a wall. The names are descriptive.
 static const char* const SPIDER_SE[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};
@@ -566,7 +562,8 @@ void Em202Spider::fn_8027EB14() {
         if (mUnk151C != 0) {
             rate *= 2.0f;
             if (mUnk1514 != 0) {
-                fn_805A507C(mPosition, fn_8014052C(), mUnk1514->mEffect.mUnk44, mUnk1514->mEffect.mUnk3C, 20);
+                SpecialEnemyBase::fn_805A507C(mPosition, fn_8014052C(), 20, mUnk1514->mEffect.mUnk44,
+                                              mUnk1514->mEffect.mUnk3C);
                 BattleTask::instance_->Attack(0, 0, this, mUnk1514, mUnk590, rotation.y - mRotation.y, 30, -1);
             }
         }

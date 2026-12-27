@@ -56,10 +56,6 @@ extern "C" {
 void fn_80192FB4(chr::ControlBase* control);
 void fn_80276AE4(atn::EffectManager* manager, const atn::EfpFile& efp, const atn::ModelBase* model,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale, int a, int b, int c);
-atn::Keyboard* fn_802A49BC();
-int fn_802A4968(atn::Keyboard* keyboard, int port, int code);  // is the key down since this frame
-
-// Adds an item to the inventory.
 }
 
 static inline float RandF(float min, float max) {
@@ -396,16 +392,16 @@ void EnemyQuarkStand::LoopExecute() {
         mUnk17E4->fn_80148B38(10.0f);
     }
     if (mDebugDisp) {
-        if (fn_802A4968(fn_802A49BC(), 0, 'L')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'L')) {
             fn_8034F53C();
         }
-        if (fn_802A4968(fn_802A49BC(), 0, 'D')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'D')) {
             fn_8034F788();
         }
-        if (fn_802A4968(fn_802A49BC(), 0, 'M')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'M')) {
             fn_80350F64();
         }
-        if (fn_802A4968(fn_802A49BC(), 0, 'H')) {
+        if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'H')) {
             fn_803520D8();
             mStatus.mHP = 1.0f;
         }

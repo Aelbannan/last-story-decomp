@@ -1348,7 +1348,7 @@ int Em203GreaterDaemonRedMp::fn_802A42CC() {
 void Em203GreaterDaemonRedMp::GetSyncState(SyncState* state) {
     DaemonSyncState* daemon = static_cast<DaemonSyncState*>(state);
     daemon->mActionMode = mActionMode;
-    daemon->mActionState = mActionState;
+    daemon->mActionState = mAction.mState;
     daemon->mUnk08 = mUnk1650;
     daemon->mUnk0C = mUnk1660;
 }
@@ -1362,7 +1362,7 @@ void Em203GreaterDaemonRedMp::SetSyncState(const SyncState* state) {
         GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);
     }
     mActionMode = daemon->mActionMode;
-    mActionState = daemon->mActionState;
+    mAction.mState = daemon->mActionState;
     mUnk1650 = daemon->mUnk08;
     mUnk1660 = daemon->mUnk0C;
 }

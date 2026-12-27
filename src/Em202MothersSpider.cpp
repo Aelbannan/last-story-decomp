@@ -11,6 +11,7 @@
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "SpecialEnemyBase.h"
 #include "atn/ColliBase.h"
 #include "atn/ColliUtil.h"
 #include "atn/Csv.h"
@@ -22,11 +23,6 @@
 #include "db/Skill.h"
 
 static const float PI = 3.1415927f;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, float radius, float angle, int damage);
-}
 
 static inline float LengthXZ(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
@@ -277,7 +273,7 @@ void Em202MothersSpider::LoopExecute() {
         fn_80277BC0();
         mUnk1500 = 0;
     }
-    fn_805A507C(mPosition, fn_8014052C(), 1.2f * mUnk5B0, PI, 1000);
+    SpecialEnemyBase::fn_805A507C(mPosition, fn_8014052C(), 1000, 1.2f * mUnk5B0, PI);
     mUnk196C = atn::RotMatrix('y', mRotation.y);
     atn::Vector3 translation(mPosition);
     atn::Vector3 offset(0.0f, 24.0f, -2.0f);

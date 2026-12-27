@@ -56,7 +56,9 @@ public:
     KeyState mOn[2];                // +0x000, held; only the first is used in 0x804D00DC, the number is unknown
     KeyState mPress[PORT_MAX];      // +0x034
     KeyState mUnk09C[PORT_MAX];     // +0x09C, used by the debug menu (0x80088E58)
-    unsigned char mUnk104[0xC8C];   // +0x104, unknown
+    // +0x104, unknown. The load of mActive in Press, which is const, shows that the class has a mutable member; that it
+    // is in this part is a guess.
+    mutable unsigned char mUnk104[0xC8C];
     int mActive;                    // +0xD90
 };
 

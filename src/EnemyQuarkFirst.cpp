@@ -360,21 +360,12 @@ bool EnemyQuarkFirst::TurnToTarget(float rate, float limit) {
 }
 
 void EnemyQuarkFirst::SetActionMode(int mode) {
-    mActionState = 0;
-    mActionTimer = 0;
-    mUnk14C4 = 0;
-    mUnk14C8 = 0;
-    mUnk14CC_80 = 0;
-    mUnk14CC_40 = 0;
-    mUnk14CC_20 = 0;
-    mUnk14CC_10 = 0;
-    mUnk14CC_08 = 1;
-    mUnk14D0 = 0;
+    mAction.Clear();
     mActionMode = mode;
     mUnk14E4 = 0;
     switch (mode) {
     case 0:
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 6:
         mUnk12A7_20 = mUnk14D8 == 1;
@@ -389,7 +380,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mAIData.mPointMove.fn_80128930(mUnk14E4, mPosition, 0);
         mAIData.mPointMove.mUnk28 = 30.0f;
         mAIData.mPointMove.fn_801255C8();
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 1:
         mUnk12A7_20 = 0;
@@ -451,7 +442,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mAIData.mPointMove.fn_80128930(mUnk14E4, mPosition, 0);
         mAIData.mPointMove.mUnk28 = 30.0f;
         mAIData.mPointMove.fn_801255C8();
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         StartWarpEffect();
         break;
     case 11:
@@ -487,7 +478,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
 }
 
 void EnemyQuarkFirst::vfunc63() {
-    mActionTimer++;
+    mAction.mTimer++;
     mUnk14E0 -= atn::RenderConfig::instance_->GetFrameStep();
     if (mUnk14E0 <= 0.0f && mCtrlMode == 2 && ((mActionMode >= 6 && mActionMode <= 7) || mActionMode == 0)) {
         SetActionMode(9);
@@ -512,7 +503,7 @@ void EnemyQuarkFirst::vfunc63() {
         vfunc64();
         break;
     case 6:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             if (mUnk14D8 == 1) {
                 SetActionMode(6);
             } else {
@@ -525,13 +516,13 @@ void EnemyQuarkFirst::vfunc63() {
         if (mAIData.mTarget != mUnk14E4) {
             SetActionMode(7);
         } else if (mControl.get() == 0) {
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                     SetActionMode(1);
                 } else {
                     SetActionMode(7);
                 }
-            } else if (mActionTimer > mChaseCancelFrame) {
+            } else if (mAction.mTimer > mChaseCancelFrame) {
                 mAIData.mPointMove.fn_80127D8C(0, 0, 0);
                 int random = rand() % 100;
                 if (fn_803383E4()) {
@@ -553,7 +544,7 @@ void EnemyQuarkFirst::vfunc63() {
         break;
     case 1:
     case 8:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             EndWarpEffect();
             SetActionMode(6);
             SetControlMode(2);
@@ -561,7 +552,7 @@ void EnemyQuarkFirst::vfunc63() {
         vfunc64();
         break;
     case 9:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             if (mUnk14D8 == 1) {
                 SetActionMode(6);
             } else {
@@ -571,20 +562,20 @@ void EnemyQuarkFirst::vfunc63() {
         vfunc64();
         break;
     case 10:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             EndWarpEffect();
             SetActionMode(mUnk1578);
         }
         vfunc64();
         break;
     case 11:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
         vfunc64();
         break;
     case 2:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             GameTask::instance_->SetLocalFlag(207, 1);
             fn_801765D8();
         }
@@ -603,14 +594,14 @@ void EnemyQuarkFirst::vfunc64() {
     if (mCtrlMode == 2) {
         switch (mActionMode) {
         case 6:
-            if (mActionTimer > mWaitFrame) {
-                mUnk14CC_80 = 1;
+            if (mAction.mTimer > mWaitFrame) {
+                mAction.mUnk10_80 = 1;
             }
             break;
         case 7: {
             mAIData.mPointMove.fn_80126214();
             if (mAIData.mPointMove.mUnk2C != 0) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             atn::Vector3 move = mAIData.mPointMove.mUnk58;
             distance = move.GetSquareLength();
@@ -623,10 +614,10 @@ void EnemyQuarkFirst::vfunc64() {
             break;
         }
         case 1:
-            mUnk14CC_80 = 1;
+            mAction.mUnk10_80 = 1;
             break;
         case 8:
-            mUnk14CC_80 = 1;
+            mAction.mUnk10_80 = 1;
             break;
         case 9:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -635,17 +626,17 @@ void EnemyQuarkFirst::vfunc64() {
                 mModel.mMotionSets[0].mSpeed = 1.0f;
                 mModel.SetMotion(0, 372, 0.0f, 1, 0, 0.1f, 1);
             }
-            if (mActionTimer > mCounterWaitFrame) {
-                mUnk14CC_80 = 1;
+            if (mAction.mTimer > mCounterWaitFrame) {
+                mAction.mUnk10_80 = 1;
             }
-            if (mActionTimer == mCounterWaitFrame - 20) {
+            if (mAction.mTimer == mCounterWaitFrame - 20) {
                 EndWarpEffect();
             }
             break;
         case 10: {
             mAIData.mPointMove.fn_80126214();
             if (mAIData.mPointMove.mUnk2C != 0) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             atn::Vector3 move = mAIData.mPointMove.mUnk58;
             distance = move.GetSquareLength();
@@ -655,21 +646,21 @@ void EnemyQuarkFirst::vfunc64() {
                 rotation = mRotation;
             }
             speed = 0.15f;
-            if (mActionState == 0) {
-                if (mActionTimer > 15) {
+            if (mAction.mState == 0) {
+                if (mAction.mTimer > 15) {
                     mPosition = mUnk14EC;
-                    mActionState++;
-                    mActionTimer = 0;
+                    mAction.mState++;
+                    mAction.mTimer = 0;
                 }
-            } else if (mActionTimer > 15) {
-                mUnk14CC_80 = 1;
+            } else if (mAction.mTimer > 15) {
+                mAction.mUnk10_80 = 1;
             }
             break;
         }
         case 11:
-            if (mActionState == 0) {
+            if (mAction.mState == 0) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mActionState++;
+                    mAction.mState++;
                     mModel.mUnk34C = 1;
                     mModel.mMotionSets[0].mUnk20 = 1.0f;
                     mModel.mMotionSets[0].mSpeed = 2.0f;
@@ -685,16 +676,16 @@ void EnemyQuarkFirst::vfunc64() {
                 if (mModel.GetMotionFrame(0) >= 21.0f && mModel.GetMotionFrame(0) <= 25.0f) {
                     BattleTask::instance_->Attack(this, mPikeSkill, mUnk590, 0.0f, 30, -1);
                 }
-            } else if (mActionState == 1) {
+            } else if (mAction.mState == 1) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mActionState++;
+                    mAction.mState++;
                     mModel.mUnk34C = 1;
                     mModel.mMotionSets[0].mUnk20 = 1.0f;
                     mModel.mMotionSets[0].mSpeed = 1.0f;
                     mModel.SetMotion(0, 332, 0.0f, 0, 0, 0.1f, 1);
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             break;
         case 2:
@@ -722,25 +713,25 @@ void EnemyQuarkFirst::vfunc64() {
                 }
             } else {
                 GameCamera* camera = &GameTask::instance_->mCamera;
-                if (mActionState == 0) {
+                if (mAction.mState == 0) {
                     if (mModel.GetMotionFrame(0) >= 50.0f) {
                         GameTask::instance_->fn_80370B78(-1, 20, 0, -100.0f);
-                        mActionState++;
+                        mAction.mState++;
                     }
-                } else if (mActionState == 1) {
+                } else if (mAction.mState == 1) {
                     if (mModel.GetMotionFrame(0) >= 60.0f) {
                         fn_8016E4C4(0);
                         atn::EffectManager::instance_->GroupClear(&mUnk1534, 0, 0);
                         GameTask::instance_->fn_80370BD0(60, 5, -100.0f);
-                        mActionState++;
+                        mAction.mState++;
                     }
                 } else if (!mSecond->mUnk16B4) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                     if (mUnk157C) {
                         EndCamera(camera);
                     }
                 }
-                if (!mUnk14CC_80) {
+                if (!mAction.mUnk10_80) {
                     atn::Vector3 position = mPosition;
                     position.y += 15.0f;
                     if (mUnk157C == 0) {
@@ -766,7 +757,7 @@ void EnemyQuarkFirst::vfunc64() {
         switch (mActionMode) {
         case 1:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             if (fn_80158CA4()) {
                 if (mControl && mControl->VFunc10() > mUnk598) {
@@ -814,10 +805,10 @@ void EnemyQuarkFirst::vfunc64() {
                         camera->mAttention.mPosition = position;
                     }
                 } else {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
             } else {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             fn_8013A258();
             break;

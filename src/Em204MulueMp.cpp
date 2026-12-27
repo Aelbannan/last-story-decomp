@@ -568,7 +568,7 @@ void Em204MulueMp::fn_802B43C8() {
     }
     SetCapsuleEnable(0);
     atn::ColliList::GetInstance()->fn_8004D124();
-    mUnk14CC_40 = 1;
+    mAction.mUnk10_40 = 1;
     fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 1);
     SetCapsuleEnable(1);
     atn::ColliList::GetInstance()->fn_8004D124();
@@ -1041,7 +1041,7 @@ void Em204MulueMp::fn_802B6F80() {
 void Em204MulueMp::GetSyncState(SyncState* state) {
     MulueSyncState* mulueState = static_cast<MulueSyncState*>(state);
     mulueState->mActionMode = mActionMode;
-    mulueState->mActionState = mActionState;
+    mulueState->mActionState = mAction.mState;
     mulueState->mUnk08 = mUnk1518;
     mulueState->mUnk0A = mUnk151C;
     mulueState->mUnk0C = mUnk1608;
@@ -1057,7 +1057,7 @@ void Em204MulueMp::SetSyncState(const SyncState* state) {
         ChangeBattleBgm();
     }
     mActionMode = mulueState->mActionMode;
-    mActionState = mulueState->mActionState;
+    mAction.mState = mulueState->mActionState;
     mUnk1518 = mulueState->mUnk08;
     mUnk151C = mulueState->mUnk0A;
     mUnk1608 = mulueState->mUnk0C;

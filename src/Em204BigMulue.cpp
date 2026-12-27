@@ -187,7 +187,7 @@ void Em204BigMulue::LoopExecute() {
     if ((mFlags & 1) != 1 && !GetUnk12A4_02()) {
         Update();
     }
-    if (mActionMode == 14 && mActionState == 4) {
+    if (mActionMode == 14 && mAction.mState == 4) {
         PlayerTask* player = PlayerManager::instance_->GetHead();
         if ((mPosition - player->mPosition).fn_8000D3A4() < 80.0f && !player->GetUnk12A7_40() &&
             !player->GetUnk12A4_80() &&
@@ -198,7 +198,7 @@ void Em204BigMulue::LoopExecute() {
                 GameUI::instance_->mUnk764 = help;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-                mActionState = 5;
+                mAction.mState = 5;
                 atn::Vector3 position = mDamageSpheres[0].mPosition;
                 position.y += 18.0f;
                 mUnk1A48 = player->mPosition;
@@ -230,9 +230,9 @@ int Em204BigMulue::vfunc65(AttackInfo& info) {
         mCollisionOnOff = 1;
     }
     if (mActionMode == 14) {
-        if (mActionState == 7) {
+        if (mAction.mState == 7) {
             info.mUnk48 = 1;
-        } else if (mActionState == 5 && info.mSkill == mWallSlashID) {
+        } else if (mAction.mState == 5 && info.mSkill == mWallSlashID) {
             info.mUnk0C |= 0x80;
         }
     } else {
@@ -253,12 +253,12 @@ void Em204BigMulue::DamagedSub(AttackInfo& info) {
     if (mActionMode != 14) {
         return;
     }
-    if (mActionState == 5) {
+    if (mAction.mState == 5) {
         if (info.mSkill == mWallSlashID) {
             mUnk14DC = 6;
             SetActionMode(14);
         }
-    } else if (mActionState == 2 || mActionState == 0) {
+    } else if (mAction.mState == 2 || mAction.mState == 0) {
         float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
         mUnk1550 += rate * rate;
         if (mUnk1550 > 5.0f) {
@@ -360,20 +360,11 @@ void Em204BigMulue::SetActionMode(int mode) {
     if (mUnk12A7_04) {
         return;
     }
-    int timer = mActionTimer;
-    mActionState = 0;
-    mActionTimer = 0;
-    mUnk14C4 = 0;
-    mUnk14C8 = 0;
-    mUnk14CC_80 = 0;
-    mUnk14CC_40 = 0;
-    mUnk14CC_20 = 0;
-    mUnk14CC_10 = 0;
-    mUnk14CC_08 = 1;
-    mUnk14D0 = 0;
+    int timer = mAction.mTimer;
+    mAction.Clear();
     if (mUnk14DC != 0) {
-        mActionState = mUnk14DC;
-        mActionTimer = timer;
+        mAction.mState = mUnk14DC;
+        mAction.mTimer = timer;
     }
     int prevMode = mActionMode;
     mUnk14D8 = mode;
@@ -388,7 +379,7 @@ void Em204BigMulue::SetActionMode(int mode) {
     }
     switch (mActionMode) {
         case 6:
-            mUnk14CC_40 = 1;
+            mAction.mUnk10_40 = 1;
             fn_802B1B08(1);
             break;
         case 7:
@@ -399,9 +390,9 @@ void Em204BigMulue::SetActionMode(int mode) {
             fn_802B1744(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             break;
         case 9:
-            if (mActionState == 1) {
+            if (mAction.mState == 1) {
                 fn_802B1744(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
-            } else if (mActionState == -1) {
+            } else if (mAction.mState == -1) {
                 fn_802B1744(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             }
             break;
@@ -432,13 +423,13 @@ void Em204BigMulue::SetActionMode(int mode) {
             break;
         }
         case 13:
-            mActionState = 0;
+            mAction.mState = 0;
             fn_802B1744(319, 0, 3.0f * mBaseMotionSpeed, 0.0f);
             break;
         case 14:
-            if (mActionState == 6) {
+            if (mAction.mState == 6) {
                 fn_802B1744(49, 0, 2.0f * mBaseMotionSpeed, 0.0f);
-            } else if (mActionState == 0) {
+            } else if (mAction.mState == 0) {
                 mUnk1550 = 0.0f;
                 fn_805A4A20(mStaggerNotifyFlag, 1);
                 fn_802B1744(53, 0, 2.0f * mBaseMotionSpeed, 0.0f);
@@ -460,7 +451,7 @@ void Em204BigMulue::SetActionMode(int mode) {
 }
 
 void Em204BigMulue::vfunc63() {
-    mActionTimer++;
+    mAction.mTimer++;
     atn::Vector3 difference(0.0f, 0.0f, 0.0f);
     if (mAIData.mTarget != 0) {
         difference = mAIData.mTarget->mPosition - mPosition;
@@ -476,7 +467,7 @@ void Em204BigMulue::vfunc63() {
             vfunc64();
             break;
         case 7:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 mUnk14E4 = 0;
                 atn::Vector3 center;
                 if (fn_802B0D90(&center)) {
@@ -496,7 +487,7 @@ void Em204BigMulue::vfunc63() {
             vfunc64();
             break;
         case 8:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 if (mUnk1548 >= 5) {
                     mUnk1554 = 1;
                     SetActionMode(13);
@@ -527,7 +518,7 @@ void Em204BigMulue::vfunc63() {
             break;
         case 9:
         case 10:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 if (mUnk14E0 == 0) {
                     SetActionMode(8);
                 } else {
@@ -538,26 +529,26 @@ void Em204BigMulue::vfunc63() {
             vfunc64();
             break;
         case 11:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
             vfunc64();
             break;
         case 12:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 mUnk1554 = 1;
                 SetActionMode(13);
             }
             vfunc64();
             break;
         case 13:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
             vfunc64();
             break;
         case 14:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
             vfunc64();
@@ -581,16 +572,16 @@ void Em204BigMulue::vfunc64() {
     if (mCtrlMode == 2) {
         switch (mActionMode) {
             case 7:
-                if (mActionTimer > mWaitFrame + mUnk14E4) {
-                    mUnk14CC_80 = 1;
+                if (mAction.mTimer > mWaitFrame + mUnk14E4) {
+                    mAction.mUnk10_80 = 1;
                 }
                 break;
             case 8:
-                if (mActionTimer % 15 >= 10) {
+                if (mAction.mTimer % 15 >= 10) {
                     if (fn_802B12D8(0, 0.4f, 10.0f, 3.0f)) {
                         mModel.SetMotionSpeed(0, 2.0f * mBaseMotionSpeed);
                     } else {
-                        mUnk14CC_80 = 1;
+                        mAction.mUnk10_80 = 1;
                     }
                 }
                 break;
@@ -598,30 +589,30 @@ void Em204BigMulue::vfunc64() {
                 float over;
                 int direction = fn_802B0430(mUnk14E0, &over);
                 if (direction == 0) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 } else {
-                    if (mActionState != direction) {
+                    if (mAction.mState != direction) {
                         if (direction == 1) {
                             fn_802B1744(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                         } else if (direction == -1) {
                             fn_802B1744(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                         }
                     }
-                    mActionState = direction;
+                    mAction.mState = direction;
                     if (direction == 1) {
                         fn_802B17AC(0.5f, 1.0f, 0.0f);
                     } else if (direction == -1) {
                         fn_802B17AC(-0.5f, 1.0f, 0.0f);
                     }
                 }
-                if (mActionTimer % 15 >= 10) {
+                if (mAction.mTimer % 15 >= 10) {
                     fn_802B12D8(0, 0.4f, 0.0f, 3.0f);
                 }
                 break;
             }
             case 10:
                 if (fn_802B07F0(40)) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
                 break;
             case 11:
@@ -629,7 +620,7 @@ void Em204BigMulue::vfunc64() {
                     fn_802B12D8(0, 0.4f, 0.0f, 3.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
                 if (mModel.GetMotionFrame(0) >= 22.0f && mModel.GetMotionFrame(0) <= 23.5f) {
                     atn::Vector3 position = mModel.GetNodeMatrix("chin")->GetTranslation();
@@ -644,7 +635,7 @@ void Em204BigMulue::vfunc64() {
                 break;
             case 12:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
                 if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 34.0f) {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
@@ -680,28 +671,28 @@ void Em204BigMulue::vfunc64() {
                 }
                 break;
             case 13:
-                switch (mActionState) {
+                switch (mAction.mState) {
                     case 0:
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                            mActionTimer = 0;
-                            mActionState = 1;
+                            mAction.mTimer = 0;
+                            mAction.mState = 1;
                             fn_802B1744(320, 1, 3.0f * mBaseMotionSpeed, 1.0f);
                             mCollisionOnOff = 0;
                         }
                         break;
                     case 1: {
-                        if (mActionTimer > mUnk1520) {
+                        if (mAction.mTimer > mUnk1520) {
                             if (mUnk1554 != 0) {
                                 mUnk14DC = 0;
                                 SetActionMode(14);
                             } else {
-                                mActionState = 2;
+                                mAction.mState = 2;
                                 fn_802B1744(321, 0, 2.0f * mBaseMotionSpeed, 1.0f);
                             }
                             mCollisionOnOff = 1;
                         }
-                        if (mActionTimer <= mUnk1520) {
-                            fn_802B1B50(mActionTimer % 10 == 0);
+                        if (mAction.mTimer <= mUnk1520) {
+                            fn_802B1B50(mAction.mTimer % 10 == 0);
                         }
                         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
                         BattleTask::GetInstance()->Explode(this, mTackleID, mUnk590, position, mRotation, 0.0f, 0, 30,
@@ -710,29 +701,29 @@ void Em204BigMulue::vfunc64() {
                     }
                     case 2:
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                            mUnk14CC_80 = 1;
+                            mAction.mUnk10_80 = 1;
                         }
                         break;
                 }
                 break;
             case 14:
-                switch (mActionState) {
+                switch (mAction.mState) {
                     case 0:
                         if (mModel.GetMotionFrame(0) > 30.0f) {
-                            mActionState = 2;
-                            mActionTimer = 0;
+                            mAction.mState = 2;
+                            mAction.mTimer = 0;
                             fn_802B1744(55, 1, mBaseMotionSpeed, 0.0f);
                         }
                         break;
                     case 2:
-                        if (mActionTimer > mStaggerFrame) {
-                            mUnk14CC_80 = 1;
+                        if (mAction.mTimer > mStaggerFrame) {
+                            mAction.mUnk10_80 = 1;
                         }
                         break;
                     case 3:
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                            mActionState = 4;
-                            mActionTimer = 0;
+                            mAction.mState = 4;
+                            mAction.mTimer = 0;
                             fn_802B1744(59, 1, mBaseMotionSpeed, 0.0f);
                             fn_805A4A20(mTumbleNotifyFlag, 1);
                         }
@@ -743,14 +734,14 @@ void Em204BigMulue::vfunc64() {
                         }
                         break;
                     case 4:
-                        if (mActionTimer > mTumbleFrame) {
-                            mActionState = 7;
+                        if (mAction.mTimer > mTumbleFrame) {
+                            mAction.mState = 7;
                             fn_802B1744(62, 0, 4.0f * mBaseMotionSpeed, 0.0f);
                         }
                         break;
                     case 6:
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                            mActionState = 7;
+                            mAction.mState = 7;
                             fn_802B1744(62, 0, 4.0f * mBaseMotionSpeed, 0.0f);
                         }
                         break;
@@ -857,7 +848,7 @@ bool Em204BigMulue::fn_802B07F0(int radius) {
         }
     }
     if (mUnk150C == 0) {
-        if (mActionTimer % 15 >= 10) {
+        if (mAction.mTimer % 15 >= 10) {
             fn_802B12D8(&target, 0.4f, 10.0f, 3.0f);
         }
     } else {
@@ -1072,8 +1063,8 @@ void Em204BigMulue::SetMindows(atn::MindowsFolder* parent) {
     folder->AddVector3("CenterPos", &mCenterPos, -5000.0f, 5000.0f, 1.0f, 0, 0);
     folder->AddFloat("BodyPressOffset", &mBodyPressOffset, -5000.0f, 5000.0f, 1.0f, 0, 0);
     folder->AddBool("CollisionOnOff", &mCollisionOnOff, 0, 0);
-    folder->AddInt("ActionTimer", &mActionTimer, 0, 500, 1, 0, 0);
-    folder->AddInt("ActionState", &mActionState, -1, 500, 1, 0, 0);
+    folder->AddInt("ActionTimer", &mAction.mTimer, 0, 500, 1, 0, 0);
+    folder->AddInt("ActionState", &mAction.mState, -1, 500, 1, 0, 0);
     mUnk1A9C = folder;
 }
 

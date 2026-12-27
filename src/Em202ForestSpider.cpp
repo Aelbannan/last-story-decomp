@@ -1021,13 +1021,17 @@ bool Em202ForestSpider::fn_8027819C() const {
     if (mUnk14B0.empty()) {
         return false;
     }
-    for (unsigned int i = 0; i < mUnk14B0.size(); i++) {
+    unsigned int num = mUnk14B0.size();
+    for (unsigned int i = 0; i < num; i++) {
         CharaTask* chara = mUnk14B0[i];
         if (chara != 0 && !chara->IsUnkI() && chara->mAIData.mUnkC0 != 0) {
             count++;
         }
     }
-    return count <= 1;
+    if (count <= 1) {
+        return true;
+    }
+    return false;
 }
 
 void Em202ForestSpider::fn_80278218(atn::Vector3& result) {

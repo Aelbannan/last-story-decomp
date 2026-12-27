@@ -352,7 +352,7 @@ void Em305VampireMp::DamagedSub(AttackInfo& info) {
 void Em305VampireMp::GetSyncState(SyncState* state) {
     VampireSyncState* vampireState = static_cast<VampireSyncState*>(state);
     vampireState->mActionMode = mActionMode;
-    vampireState->mActionState = mActionState;
+    vampireState->mActionState = mAction.mState;
     vampireState->mWeakenType = mWeakenType;
     vampireState->mUnk0C = mUnk1524;
     vampireState->mUnk0A = mUnk1540;
@@ -382,7 +382,7 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
         atn::EffectManager::instance_->GroupClear(this, 100, 0);
     }
     mActionMode = vampireState->mActionMode;
-    mActionState = vampireState->mActionState;
+    mAction.mState = vampireState->mActionState;
     mWeakenType = vampireState->mWeakenType;
     mUnk1524 = vampireState->mUnk0C;
     mUnk1540 = vampireState->mUnk0A;

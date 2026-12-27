@@ -919,7 +919,7 @@ void Em302KrakenMp::fn_802E1A0C() {
 void Em302KrakenMp::GetSyncState(SyncState* state) {
     KrakenSyncState* kraken = static_cast<KrakenSyncState*>(state);
     kraken->mActionMode = mActionMode;
-    kraken->mActionState = mActionState;
+    kraken->mActionState = mAction.mState;
     kraken->mUnk08 = mUnk151C;
     kraken->mUnk0C = mUnk14DC;
     kraken->mUnk0D = mUnk1540;
@@ -947,7 +947,7 @@ void Em302KrakenMp::SetSyncState(const SyncState* state) {
         lbl_8087F610->fn_804DA490(1);
     }
     mActionMode = kraken->mActionMode;
-    mActionState = kraken->mActionState;
+    mAction.mState = kraken->mActionState;
     mUnk151C = kraken->mUnk08;
     mUnk14DC = kraken->mUnk0C;
     mUnk1540 = kraken->mUnk0D;

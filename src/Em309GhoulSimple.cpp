@@ -179,7 +179,7 @@ void Em309GhoulSimple::LoopExecute() {
     atn::Vector3 position(mPosition);
     atn::Vector3 rotation(mRotation);
     if (mActionMode == 12) {
-        if (mActionState == 0) {
+        if (mAction.mState == 0) {
             mPosition.y += mUnk5B0 * (mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0));
         } else {
             mPosition.y += mUnk5B0;
@@ -208,7 +208,7 @@ void Em309GhoulSimple::Draw() {
 }
 
 int Em309GhoulSimple::vfunc65(AttackInfo& info) {
-    if (mUnk14CC_20) {
+    if (mAction.mUnk10_20) {
         return 0;
     }
     if (mActionMode == 13) {
@@ -272,30 +272,21 @@ void Em309GhoulSimple::SetActionMode(int mode) {
         return;
     }
     int prevMode = mActionMode;
-    mActionState = 0;
-    mActionTimer = 0;
-    mUnk14C4 = 0;
-    mUnk14C8 = 0;
-    mUnk14CC_80 = 0;
-    mUnk14CC_40 = 0;
-    mUnk14CC_20 = 0;
-    mUnk14CC_10 = 0;
-    mUnk14CC_08 = 1;
-    mUnk14D0 = 0;
+    mAction.Clear();
     mActionMode = mode;
     switch (mode) {
         case 6:
-            mUnk14CC_40 = 1;
+            mAction.mUnk10_40 = 1;
             break;
         case 7:
-            mUnk14CC_40 = 1;
+            mAction.mUnk10_40 = 1;
             break;
         case 8:
             mUnk14D4 = mAIData.mTarget;
             mAIData.mPointMove.fn_80128930(mUnk14D4, mPosition, 0);
             mAIData.mPointMove.mUnk28 = 0.9f * mAttackDistance;
             mAIData.mPointMove.fn_801255C8();
-            mUnk14CC_40 = 1;
+            mAction.mUnk10_40 = 1;
             break;
         case 9:
         case 10:
@@ -309,23 +300,23 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             } else {
                 fn_805A4F20(325, 1.0f, 0.0f, 0, 1);
             }
-            mUnk14C8 = BattleTask::instance_->GetHitId();
-            mUnk14CC_10 = 1;
+            mAction.mUnk0C = BattleTask::instance_->GetHitId();
+            mAction.mUnk10_10 = 1;
             break;
         case 12:
             mUnk1540 = -fn_8014052C();
             mUnk154C.Set(0.0f, 0.0f, 0.0f);
             fn_805A4F20(330, 1.0f, 0.0f, 0, 1);
-            mUnk14C8 = BattleTask::instance_->GetHitId();
-            mUnk14CC_10 = 1;
+            mAction.mUnk0C = BattleTask::instance_->GetHitId();
+            mAction.mUnk10_10 = 1;
             break;
         case 13:
             fn_805A4F20(61, 1.0f, 0.0f, 0, 1);
-            mUnk14CC_10 = 1;
+            mAction.mUnk10_10 = 1;
             break;
         case 14:
             fn_805A4F20(336, 1.0f, 0.0f, 0, 1);
-            mUnk14CC_10 = 1;
+            mAction.mUnk10_10 = 1;
             break;
         case 2:
             if ((mStatus.mUnk0C & 0x20) == 0x20 && prevMode != 2) {
@@ -337,7 +328,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
 }
 
 void Em309GhoulSimple::vfunc63() {
-    mActionTimer++;
+    mAction.mTimer++;
     if (IsUnkD() && (mActionMode == 7 || mActionMode == 8)) {
         if (!vfunc60()) {
             SetActionMode(6);
@@ -354,7 +345,7 @@ void Em309GhoulSimple::vfunc63() {
             vfunc64();
             break;
         case 7:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 if (mSometimeAttackLong > rand() % 100 && mAttackLong.mUnk0C <= 0) {
                     SetActionMode(11);
                 } else {
@@ -374,10 +365,10 @@ void Em309GhoulSimple::vfunc63() {
                 int ctrlMode = mUnk14D4->mCtrlMode;
                 int programMode = mUnk14D4->mUnk560;
                 fn_805A45FC(50.0f, 360.0f, 0.0f);  // the result is not used
-                if (mActionTimer % 10 == 0 && mAttackLong.mUnk0C <= 0 && ctrlMode == 6 &&
+                if (mAction.mTimer % 10 == 0 && mAttackLong.mUnk0C <= 0 && ctrlMode == 6 &&
                     (programMode == 29 || programMode == 13)) {
                     SetActionMode(11);
-                } else if (mUnk14CC_80) {
+                } else if (mAction.mUnk10_80) {
                     atn::Vector3 difference = mUnk14D4->mPosition - mPosition;
                     if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                         if (mAttackNormal.mUnk0C <= 0) {
@@ -394,19 +385,19 @@ void Em309GhoulSimple::vfunc63() {
         case 10:
         case 11:
         case 13:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
             vfunc64();
             break;
         case 12:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
             vfunc64();
             break;
         case 14:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
             vfunc64();
@@ -433,14 +424,14 @@ void Em309GhoulSimple::vfunc64() {
         }
         switch (mActionMode) {
             case 7:
-                if (mActionTimer > (!mStatus.IsUnkA() ? mWaitFrame / 8 : mWaitFrame)) {
-                    mUnk14CC_80 = 1;
+                if (mAction.mTimer > (!mStatus.IsUnkA() ? mWaitFrame / 8 : mWaitFrame)) {
+                    mAction.mUnk10_80 = 1;
                 }
                 break;
             case 8: {
                 mAIData.mPointMove.fn_80126214();
                 if (mAIData.mPointMove.GetUnk2C()) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
                 atn::Vector3 move(mAIData.mPointMove.GetUnk58());
                 distance = move.GetSquareLength();
@@ -455,42 +446,42 @@ void Em309GhoulSimple::vfunc64() {
             case 10: {
                 rotation = atn::fn_80011034(mUnk14D8);
                 float frame = mModel.GetMotionFrame(0);
-                if (mActionState == 0) {
+                if (mAction.mState == 0) {
                     if (mActionMode == 9 && frame >= 36.0f) {
-                        BattleTask::instance_->Attack(this, db::GetSkill(mAttackNormal.mSkillId), mUnk14C8, 0.0f, 30, -1);
-                        mActionState++;
+                        BattleTask::instance_->Attack(this, db::GetSkill(mAttackNormal.mSkillId), mAction.mUnk0C, 0.0f, 30, -1);
+                        mAction.mState++;
                     } else if (mActionMode == 10 && frame >= 40.0f) {
-                        BattleTask::instance_->Attack(this, db::GetSkill(mUnk14F8.mSkillId), mUnk14C8, 0.0f, 30, -1);
-                        mActionState++;
+                        BattleTask::instance_->Attack(this, db::GetSkill(mUnk14F8.mSkillId), mAction.mUnk0C, 0.0f, 30, -1);
+                        mAction.mState++;
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
                 break;
             }
             case 11: {
                 rotation = atn::fn_80011034(mUnk14D8);
                 float frame = mModel.GetMotionFrame(0);
-                if (mActionState == 0) {
+                if (mAction.mState == 0) {
                     if (frame >= mModel.GetMotionEndFrame(0)) {
                         mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
-                        mActionTimer = 0;
-                        mActionState++;
+                        mAction.mTimer = 0;
+                        mAction.mState++;
                     }
-                } else if (mActionState == 1) {
-                    if (mActionTimer > 30) {
+                } else if (mAction.mState == 1) {
+                    if (mAction.mTimer > 30) {
                         mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
                         atn::eff::nbEffGroup(&mUnk152C, 0);
                         atn::EffectManager::instance_->PlayEfp(mUnk152C, &mModel, 1.0f);
-                        mActionState++;
+                        mAction.mState++;
                     }
-                } else if (mActionState == 2) {
+                } else if (mAction.mState == 2) {
                     if (frame >= 40.0f) {
-                        mActionState++;
+                        mAction.mState++;
                     }
                 } else {
                     // Three rows of explosions that grow with the motion.
-                    if (mActionTimer % 2 == 0) {
+                    if (mAction.mTimer % 2 == 0) {
                         float rate = MIN(MAX((frame - 40.0f) / 28.0f, 0.0f), 1.0f);
                         float length = 330.0f * rate;
                         atn::Vector3 position(mPosition);
@@ -504,26 +495,26 @@ void Em309GhoulSimple::vfunc64() {
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
                             position.y += 2.0f * (i * skill->mEffect.mUnk44);
-                            BattleTask::instance_->Explode(this, skill, mUnk14C8, target, mRotation, 0.0f, 0, 30, -1,
+                            BattleTask::instance_->Explode(this, skill, mAction.mUnk0C, target, mRotation, 0.0f, 0, 30, -1,
                                                            -1, 1.0f);
                         }
                         offset.fn_80011410(atn::RotMatrix('y', -(float)M_PI / 12.0f));
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
                             position.y += 2.0f * (i * skill->mEffect.mUnk44);
-                            BattleTask::instance_->Explode(this, skill, mUnk14C8, target, mRotation, 0.0f, 0, 30, -1,
+                            BattleTask::instance_->Explode(this, skill, mAction.mUnk0C, target, mRotation, 0.0f, 0, 30, -1,
                                                            -1, 1.0f);
                         }
                         offset.fn_80011410(atn::RotMatrix('y', (float)M_PI / 6.0f));
                         for (int i = 0; i < 5; i++) {
                             atn::Vector3 target = position + offset;
                             position.y += 2.0f * (i * skill->mEffect.mUnk44);
-                            BattleTask::instance_->Explode(this, skill, mUnk14C8, target, mRotation, 0.0f, 0, 30, -1,
+                            BattleTask::instance_->Explode(this, skill, mAction.mUnk0C, target, mRotation, 0.0f, 0, 30, -1,
                                                            -1, 1.0f);
                         }
                     }
                     if (frame >= mModel.GetMotionEndFrame(0)) {
-                        mUnk14CC_80 = 1;
+                        mAction.mUnk10_80 = 1;
                     }
                 }
                 break;
@@ -532,13 +523,13 @@ void Em309GhoulSimple::vfunc64() {
                 // Rolls and bounces off the walls.
                 rotation = atn::fn_80011034(mUnk1540);
                 float frame = mModel.GetMotionFrame(0);
-                if (mActionState == 0) {
+                if (mAction.mState == 0) {
                     if (frame >= mModel.GetMotionEndFrame(0)) {
                         mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
-                        mActionState++;
+                        mAction.mState++;
                     }
-                } else if (mActionTimer > 300) {
-                    mUnk14CC_80 = 1;
+                } else if (mAction.mTimer > 300) {
+                    mAction.mUnk10_80 = 1;
                 } else {
                     atn::Sphere sphere = fn_80176548(mPosition);
                     atn::ColliEntry entry;
@@ -573,9 +564,9 @@ void Em309GhoulSimple::vfunc64() {
                     mRotation.y += angle;
                     mPosition.y -= sphere.mRadius;
                 }
-                if (mActionState == 1 && mActionTimer % 6 == 0) {
+                if (mAction.mState == 1 && mAction.mTimer % 6 == 0) {
                     BattleTask* battle = BattleTask::instance_;
-                    battle->Explode(this, db::GetSkill(mAttackRolling.mSkillId), mUnk14C8, mPosition, mRotation, 0.0f, 0,
+                    battle->Explode(this, db::GetSkill(mAttackRolling.mSkillId), mAction.mUnk0C, mPosition, mRotation, 0.0f, 0,
                                     30, -1, -1, 1.0f);
                 }
                 return;
@@ -590,14 +581,14 @@ void Em309GhoulSimple::vfunc64() {
                 } else {
                     mRotation.y = mUnk154C.y;
                     if (frame >= mModel.GetMotionEndFrame(0)) {
-                        mUnk14CC_80 = 1;
+                        mAction.mUnk10_80 = 1;
                     }
                 }
                 return;
             }
             case 14: {
                 float frame = mModel.GetMotionFrame(0);
-                if (mActionState == 0) {
+                if (mAction.mState == 0) {
                     if (frame >= 40.0f) {
                         for (unsigned int i = 0; i < mUnk1574.size(); i++) {
                             const Unk1578& summon = mUnk1574[i];
@@ -622,11 +613,11 @@ void Em309GhoulSimple::vfunc64() {
                             }
                         }
                         fn_805A4A20(mUnk1568, 1);
-                        mActionState++;
+                        mAction.mState++;
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
                     mUnk1648 = 0;
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
                 break;
             }

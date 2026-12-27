@@ -1141,7 +1141,7 @@ void Em206CocoonMp::StartDown() {
 void Em206CocoonMp::GetSyncState(SyncState* state) {
     CocoonSyncState* cocoonState = static_cast<CocoonSyncState*>(state);
     cocoonState->mActionMode = mActionMode;
-    cocoonState->mActionState = mActionState;
+    cocoonState->mActionState = mAction.mState;
     cocoonState->mUnk08 = mUnk1900;
     cocoonState->mUnk0A = mUnk1904;
     cocoonState->mUnk0C = mUnk14F0;
@@ -1173,7 +1173,7 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
         }
     }
     mActionMode = cocoonState->mActionMode;
-    mActionState = cocoonState->mActionState;
+    mAction.mState = cocoonState->mActionState;
     mUnk1900 = cocoonState->mUnk08;
     mUnk1904 = cocoonState->mUnk0A;
     mUnk14F0 = cocoonState->mUnk0C;

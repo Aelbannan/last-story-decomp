@@ -184,36 +184,27 @@ void Em315Coffin::SetActionMode(int mode) {
         return;
     }
     int previousMode = mActionMode;
-    mActionState = 0;
-    mActionTimer = 0;
-    mUnk14C4 = 0;
-    mUnk14C8 = 0;
-    mUnk14CC_80 = 0;
-    mUnk14CC_40 = 0;
-    mUnk14CC_20 = 0;
-    mUnk14CC_10 = 0;
-    mUnk14CC_08 = 1;
-    mUnk14D0 = 0;
+    mAction.Clear();
     mActionMode = mode;
     mAIData.mUnkE2 = 23;
     switch (mode) {
     case 6:
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 7:
         mAIData.mPointMove.fn_80128930(mAIData.mTarget, mPosition, 0);
         mAIData.mPointMove.mUnk28 = mUnk64->mUnk30;
         mAIData.mPointMove.fn_801255C8();
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 8:
         mAIData.mUnkE2 = 4;
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 9:
         fn_805A4F20(322, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
-        mUnk14C8 = BattleTask::instance_->GetHitId();
+        mAction.mUnk10_40 = 0;
+        mAction.mUnk0C = BattleTask::instance_->GetHitId();
         mWideAttack.fn_803140B4();
         mDrainAttack.fn_803140B4();
         mUnk161C = mAIData.mTarget;
@@ -222,26 +213,26 @@ void Em315Coffin::SetActionMode(int mode) {
         break;
     case 10:
         fn_805A4F20(325, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         mRayAttack.fn_803140B4();
         break;
     case 11:
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 12:
         fn_805A4F20(43, 0.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 13:
         fn_805A4F20(43, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 2:
         if (IsUnkI() && previousMode != 2) {
             SetDead();
         }
         fn_805A4F20(46, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     }
     if (mActionMode == 7 || mActionMode == 8) {
@@ -252,7 +243,7 @@ void Em315Coffin::SetActionMode(int mode) {
 }
 
 void Em315Coffin::vfunc63() {
-    mActionTimer++;
+    mAction.mTimer++;
     if (mStableStart != 0) {
         if (mAIData.mUnkC0 > 0) {
             mStableStart = 0;
@@ -284,7 +275,7 @@ void Em315Coffin::vfunc63() {
         vfunc64();
         break;
     case 7:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mUnk64->mUnk30 * mUnk64->mUnk30))) {
                 SetActionMode(8);
             } else {
@@ -315,13 +306,13 @@ void Em315Coffin::vfunc63() {
         vfunc64();
         break;
     case 9:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(8);
         }
         vfunc64();
         break;
     case 10:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(8);
         }
         vfunc64();
@@ -333,14 +324,14 @@ void Em315Coffin::vfunc63() {
         vfunc64();
         break;
     case 13:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
         vfunc64();
         break;
     case 2:
         fn_805A40BC();
-        if (!mUnk14CC_80) {
+        if (!mAction.mUnk10_80) {
             vfunc64();
         }
         break;
@@ -358,7 +349,7 @@ void Em315Coffin::vfunc64() {
     if (mCtrlMode == 2) {
         switch (mActionMode) {
         case 6:
-            mUnk14CC_80 = 1;
+            mAction.mUnk10_80 = 1;
             break;
         case 7: {
             mAIData.mPointMove.fn_80126214();
@@ -368,7 +359,7 @@ void Em315Coffin::vfunc64() {
                 rotation = atn::fn_80011034(direction.GetNormalize());
             }
             if (mAIData.mPointMove.GetUnk2C()) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             break;
         }
@@ -422,7 +413,7 @@ void Em315Coffin::vfunc64() {
         case 9: {
             mModel.SetMotionSpeed(0, GetStatus()->fn_8012DB04());
             float frame = mModel.GetMotionFrame(0);
-            if (mActionState == 0) {
+            if (mAction.mState == 0) {
                 atn::Vector3 hips = mModel.GetNodeMatrix("hips")->GetTranslation();
                 mUnk15F8 = mUnk161C->GetPosition() - fn_8014052C() * 10.0f;
                 atn::ColliEntry entry;
@@ -434,7 +425,7 @@ void Em315Coffin::vfunc64() {
                     mUnk15F8.y = entry.mUnk04.y;
                 }
                 if (mUnk15F8.y - mPosition.y >= 35.0f) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 } else {
                     atn::Vector3 direction = mUnk15F8 - hips;
                     mUnk1604 = atn::fn_80011034(direction);
@@ -445,20 +436,20 @@ void Em315Coffin::vfunc64() {
                     mRotation.x += step * (0.15f * atn::NormalizeAngle(mUnk1604.x - mRotation.x));
                     if (frame >= 25.0f) {
                         mUnk1610 = mPosition;
-                        mActionState++;
+                        mAction.mState++;
                     }
                 }
-            } else if (mActionState == 1) {
+            } else if (mAction.mState == 1) {
                 if (frame >= 36.0f) {
                     mPosition = atn::Lerp(mUnk1610, mUnk15F8, MIN(1.0f, (frame - 35.0f) / 4.0f));
                 }
                 if (frame >= 39.0f) {
-                    BattleTask::GetInstance()->Explode(this, db::GetSkill(mWideAttack.mSkillId), mUnk14C8,
+                    BattleTask::GetInstance()->Explode(this, db::GetSkill(mWideAttack.mSkillId), mAction.mUnk0C,
                                                        mColliCapsule.GetShape().mStart, lbl_807C7030, 0.0f, 0, 30, -1, -1, 1.0f);
-                    mActionState++;
+                    mAction.mState++;
                 }
                 if (mModel.GetMotionNo(0) != 322) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
             } else {
                 if (frame >= 43.0f) {
@@ -467,7 +458,7 @@ void Em315Coffin::vfunc64() {
                     mModel.SetMotionSpeed(0, 0.1f);
                 }
                 if (frame >= mModel.GetMotionEndFrame(0) || mModel.GetMotionNo(0) != 322) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
             }
             return;
@@ -480,19 +471,19 @@ void Em315Coffin::vfunc64() {
                 }
                 rotation = atn::fn_80011034(difference);
                 float frame = mModel.GetMotionFrame(0);
-                if (mActionState == 0) {
+                if (mAction.mState == 0) {
                     if (frame >= mModel.GetMotionEndFrame(0)) {
-                        mActionState++;
-                        mActionTimer = 0;
+                        mAction.mState++;
+                        mAction.mTimer = 0;
                         mModel.SetMotion(0, 326, 0.0f, 1, 1, 0.1f, 1);
                         fn_80315964();
                     }
-                } else if (mActionState == 1) {
+                } else if (mAction.mState == 1) {
                     int ctrlMode = mAIData.mTarget->GetCtrlMode();
                     int action = mAIData.mTarget->GetUnk560();
-                    if (mActionTimer >= mFrame || ctrlMode != 6 || action != 0x7A) {
-                        mActionState++;
-                        mActionTimer = 0;
+                    if (mAction.mTimer >= mFrame || ctrlMode != 6 || action != 0x7A) {
+                        mAction.mState++;
+                        mAction.mTimer = 0;
                         mModel.SetMotion(0, 327, 0.0f, 0, 1, 0.1f, 1);
                         mRayAttack.fn_803140B4();
                         mDrainAttack.fn_803140B4();
@@ -500,7 +491,7 @@ void Em315Coffin::vfunc64() {
                         atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                     mAIData.mTarget->fn_8016F5EC(this);
                 }
             }
@@ -513,7 +504,7 @@ void Em315Coffin::vfunc64() {
                 rotation = atn::fn_80011034(direction.GetNormalize());
             }
             if (mAIData.mPointMove.GetUnk2C()) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             break;
         }
@@ -522,7 +513,7 @@ void Em315Coffin::vfunc64() {
         case 13: {
             float frame = mModel.GetMotionFrame(0);
             if (frame >= mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             break;
         }
@@ -534,7 +525,7 @@ void Em315Coffin::vfunc64() {
                 atn::EffectManager::GetInstance()->PlayEfp(mUnk1620, 0, mPosition, mRotation, 3.0f);
                 atn::EffectManager::GetInstance()->fn_8031564C(0);
                 atn::SE::Play("SE_BTCOM_023", mPosition, 1.0f, 0, -1);
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             break;
         }

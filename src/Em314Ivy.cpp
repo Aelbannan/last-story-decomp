@@ -273,27 +273,18 @@ void Em314Ivy::vfunc61() {
 }
 
 void Em314Ivy::SetActionMode(int mode) {
-    mActionState = 0;
-    mActionTimer = 0;
-    mUnk14C4 = 0;
-    mUnk14C8 = 0;
-    mUnk14CC_80 = 0;
-    mUnk14CC_40 = 0;
-    mUnk14CC_20 = 0;
-    mUnk14CC_10 = 0;
-    mUnk14CC_08 = 1;
-    mUnk14D0 = 0;
+    mAction.Clear();
     mActionMode = mode;
     switch (mode) {
     case 6:
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 7:
         fn_8016E4C4(1);
         mColliCapsule.SetFlags(1);
         PlayModelEfp();
         fn_805A4F20(45, 1.0f, 1.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 8:
         ClearConditionEffect();
@@ -312,10 +303,10 @@ void Em314Ivy::SetActionMode(int mode) {
         }
         StoreDamageSpheres();
         mUnk15A4 = 0;
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 9:
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         mModel.SetMotion(0, mUnk484[0], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) * (rand() % 1001 / 1000.0f));
         mModel.UpdateMotion(1);
@@ -328,12 +319,12 @@ void Em314Ivy::SetActionMode(int mode) {
                 mPosition = scene->fn_803C11A4(mUnk151C[rand() % mUnk151C.size()]->mUnk10);
             }
         }
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     }
     case 11:
         fn_805A4F20(319, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 12:
         fn_805A4F20(320, 1.0f, 0.0f, 1, 1);
@@ -345,17 +336,17 @@ void Em314Ivy::SetActionMode(int mode) {
                 control->mUnk19 = mRandomPosition == 1;
             }
         }
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 13:
         fn_805A4F20(321, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     }
 }
 
 void Em314Ivy::vfunc63() {
-    mActionTimer++;
+    mAction.mTimer++;
     if (GameTask::instance_ != 0 && !GameTask::instance_->fn_80375184() && (mActionMode == 8 || mActionMode == 10) &&
         (mUnk137C & 0x400) == 0x400) {
         mUnk15A8 = 1;
@@ -374,50 +365,50 @@ void Em314Ivy::vfunc63() {
         vfunc64();
         break;
     case 7:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(9);
             RestoreDamageSpheres();
         }
         vfunc64();
         break;
     case 8:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(10);
             mUnk150C = mHideWaitFrame;
         }
         vfunc64();
         break;
     case 9:
-        if (mUnk14CC_80) {
-            SetActionMode(mUnk14C4);
+        if (mAction.mUnk10_80) {
+            SetActionMode(mAction.mUnk08);
         }
         vfunc64();
         break;
     case 10:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(7);
             mUnk150C = 0;
         }
         vfunc64();
         break;
     case 11:
-        if (mUnk14CC_80) {
-            SetActionMode(mUnk14C4);
-            if (mUnk14C4 == 9) {
+        if (mAction.mUnk10_80) {
+            SetActionMode(mAction.mUnk08);
+            if (mAction.mUnk08 == 9) {
                 mUnk150C = 0;
             }
         }
         vfunc64();
         break;
     case 12:
-        if (mUnk14CC_80) {
-            SetActionMode(mUnk14C4);
+        if (mAction.mUnk10_80) {
+            SetActionMode(mAction.mUnk08);
             mUnk15A4 = 0;
         }
         vfunc64();
         break;
     case 13:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             if (mStrong == 0) {
                 SetActionMode(9);
                 mUnk150C = mReleaseWaitFrame;
@@ -448,23 +439,23 @@ void Em314Ivy::vfunc64() {
         case 7:
             mModel.SetMotionSpeed(0, motionSpeed);
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             break;
         case 8:
             mModel.SetMotionSpeed(0, -motionSpeed);
             if (mModel.GetMotionFrame(0) <= 0.0f) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             break;
         case 9:
             mModel.SetMotionSpeed(0, motionSpeed);
             if (!vfunc60() || mUnk15A4 || mUnk14E0 > mHideDistance * mHideDistance) {
-                mUnk14CC_80 = 1;
-                mUnk14C4 = 8;
-            } else if (mActionTimer > mUnk150C && mUnk14E0 < mCatchDistance * mCatchDistance) {
-                mUnk14CC_80 = 1;
-                mUnk14C4 = 11;
+                mAction.mUnk10_80 = 1;
+                mAction.mUnk08 = 8;
+            } else if (mAction.mTimer > mUnk150C && mUnk14E0 < mCatchDistance * mCatchDistance) {
+                mAction.mUnk10_80 = 1;
+                mAction.mUnk08 = 11;
                 mUnk150C = 0;
             }
             break;
@@ -474,8 +465,8 @@ void Em314Ivy::vfunc64() {
             if (mUnk12A5_04) {
                 StopModelEfp(1);
             }
-            if (vfunc60() && mActionTimer > mUnk150C && mUnk14E0 < mAppearDistance * mAppearDistance) {
-                mUnk14CC_80 = 1;
+            if (vfunc60() && mAction.mTimer > mUnk150C && mUnk14E0 < mAppearDistance * mAppearDistance) {
+                mAction.mUnk10_80 = 1;
                 mUnk150C = 0;
             }
             if (mAIData.mUnkC0 && IsUnkJ() && mUnk15A8 && GameTask::instance_ != 0 &&
@@ -500,11 +491,11 @@ void Em314Ivy::vfunc64() {
                 }
             }
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
                 if (mUnk14E4 != 0) {
-                    mUnk14C4 = 12;
+                    mAction.mUnk08 = 12;
                 } else {
-                    mUnk14C4 = 9;
+                    mAction.mUnk08 = 9;
                 }
             }
             if (mUnk14E4 == 0 && mAIData.mTarget != 0) {
@@ -523,8 +514,8 @@ void Em314Ivy::vfunc64() {
             if (mStrong && mUnk14E4 != 0 && mUnk14E4->mType == 0 && GameTask::instance_ != 0) {
                 GameTask::instance_->mUnk55B8 = 2;
             }
-            if (mActionTimer > (int)(mHoldDamageInterval / mStatus.fn_8012DB04())) {
-                mActionTimer = 0;
+            if (mAction.mTimer > (int)(mHoldDamageInterval / mStatus.fn_8012DB04())) {
+                mAction.mTimer = 0;
                 BattleTask* battle = BattleTask::instance_;
                 if (battle != 0 && mSkillId > 0) {
                     battle->fn_800FD658(0, mUnk14E4, db::GetSkill(mSkillId), battle->GetHitId(), 0, 30);
@@ -547,8 +538,8 @@ void Em314Ivy::vfunc64() {
             }
             if (mUnk14E4 == 0 || !mUnk14E4->IsUnkD() || mUnk14E4->IsUnkJ() ||
                 mUnk14E4->mCtrlMode != 6 || mUnk14E4->mUnk560 != 0x11 || !vfunc60() || mUnk15A4 || rest <= 0) {
-                mUnk14CC_80 = 1;
-                mUnk14C4 = GetReleaseMode();
+                mAction.mUnk10_80 = 1;
+                mAction.mUnk08 = GetReleaseMode();
             }
             rotation = mUnk14D4;
             break;
@@ -559,7 +550,7 @@ void Em314Ivy::vfunc64() {
                 fn_803132D0();
             }
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             rotation = mUnk14D4;
             break;

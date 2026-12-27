@@ -258,6 +258,44 @@ bool Em005DoppelGanger::Query() {
     return false;
 }
 
+inline void Em005DoppelGanger::ControlAttackSetup() {
+    if (mModel.mMotionSets[0].mMotionNo == 325) {
+        if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+            fn_80158EF0(Config::GetInstance()->mUnk080);
+        }
+    } else {
+        ControlMove();
+        if (mCtrlMode == 6 && mUnk560 == 0xC) {
+            if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsEnd()) {
+                ResetAction(1);
+                fn_801561E4(db::GetSkill(200));
+            }
+        } else {
+            ChangeAction(0);
+        }
+    }
+}
+
+inline void Em005DoppelGanger::ControlThrow() {
+    if (mAIData.mTarget != 0) {
+        atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+        mRotation = GetRotation(difference);
+    }
+    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        ChangeAction(0);
+    } else if (fabsf(mModel.GetMotionFrame(0) - 58.0f) < FLT_EPSILON) {
+        const db::Skill* skill = db::GetSkill(1750);
+        atn::Vector3 position = mPosition;
+        if (mUnk14FC != 0) {
+            position = mUnk14FC->mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
+            position.z = GetMirrorZ(position.z);
+        }
+        atn::Vector3 direction(0.0f, 0.0f, 1.0f);
+        RotateY(direction, mRotation.y);
+        BattleTask::GetInstance()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
+    }
+}
+
 void Em005DoppelGanger::LoopExecute() {
     if (mUnk151C != 0) {
         mUnk151C = 0;
@@ -414,9 +452,9 @@ void Em005DoppelGanger::LoopExecute() {
             mUnk14FC->fn_80179AD0(0x20, 0);
             mUnk14FC->fn_80179AD0(0x10, 0);
             mUnk14FC->fn_80179AD0(4, 0);
-            CharaStatus& status = PlayerManager::GetInstance()->GetHead()->mStatus;
-            if ((status.mUnk0C & 2) != 2) {
-                status.fn_80133130(0x200000, 999999999, 1);
+            CharaStatus* status = PlayerManager::GetInstance()->GetHead()->GetStatus();
+            if ((status->mUnk0C & 2) != 2) {
+                status->fn_80133130(0x200000, 999999999, 1);
             }
         }
         if (mNextAction.mUnk00 != 0 && --mNextAction.mUnk04 < 0) {
@@ -480,21 +518,7 @@ void Em005DoppelGanger::LoopExecute() {
         }
         switch (mActionMode) {
         case 5:
-            if (mModel.mMotionSets[0].mMotionNo == 325) {
-                if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    fn_80158EF0(Config::GetInstance()->mUnk080);
-                }
-            } else {
-                ControlMove();
-                if (mCtrlMode == 6 && mUnk560 == 0xC) {
-                    if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsEnd()) {
-                        ResetAction(1);
-                        fn_801561E4(db::GetSkill(200));
-                    }
-                } else {
-                    ChangeAction(0);
-                }
-            }
+            ControlAttackSetup();
             break;
         case 1:
             fn_80253884();
@@ -505,22 +529,7 @@ void Em005DoppelGanger::LoopExecute() {
             }
             break;
         case 9:
-            if (mAIData.mTarget != 0) {
-                mRotation = GetRotation(mAIData.mTarget->mPosition - mPosition);
-            }
-            if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                ChangeAction(0);
-            } else if (fabsf(mModel.GetMotionFrame(0) - 58.0f) < FLT_EPSILON) {
-                const db::Skill* skill = db::GetSkill(1750);
-                atn::Vector3 position = mPosition;
-                if (mUnk14FC != 0) {
-                    position = mUnk14FC->mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
-                    position.z = GetMirrorZ(position.z);
-                }
-                atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-                RotateY(direction, mRotation.y);
-                BattleTask::GetInstance()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
-            }
+            ControlThrow();
             break;
         case 10:
             fn_802531F4();

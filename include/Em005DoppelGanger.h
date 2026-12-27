@@ -44,6 +44,8 @@ public:
     void ChangeState(int state);
     void PlayTargetEfp();  // inlined in 0x80252E6C
     void ControlMove();
+    void ControlAttackSetup();  // action 5, inlined in 0x80251344
+    void ControlThrow();        // action 9, inlined in 0x80251344
 
     int mUnk14B0;                   // +0x14B0, 0x80250A5C
     int mUnk14B4;                   // +0x14B4, 0x80250A60

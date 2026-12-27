@@ -136,7 +136,7 @@ int Em205Ogre::vfunc65(AttackInfo& info) {
     if (info.mUnk40 == 1) {
         info.mUnk0C |= 0x80;
         mUnk1510 = 1;
-    } else if (mActionMode == 9 && mActionState <= 1) {
+    } else if (mActionMode == 9 && mAction.mState <= 1) {
         info.mUnk10 *= 0.0f;
     }
     return true;
@@ -147,7 +147,7 @@ void Em205Ogre::DamagedSub(AttackInfo& info) {
         SetActionMode(2);
         return;
     }
-    if (mUnk1510 != 0 || mActionMode != 9 || mActionState > 1) {
+    if (mUnk1510 != 0 || mActionMode != 9 || mAction.mState > 1) {
         SetActionMode(6);
     }
     fn_805A418C(info);
@@ -184,23 +184,14 @@ void Em205Ogre::SetActionMode(int mode) {
         return;
     }
     int prevMode = mActionMode;
-    mActionState = 0;
-    mActionTimer = 0;
-    mUnk14C4 = 0;
-    mUnk14C8 = 0;
-    mUnk14CC_80 = 0;
-    mUnk14CC_40 = 0;
-    mUnk14CC_20 = 0;
-    mUnk14CC_10 = 0;
-    mUnk14CC_08 = 1;
-    mUnk14D0 = 0;
+    mAction.Clear();
     mActionMode = mode;
     switch (mode) {
         case 6:
-            mUnk14CC_40 = 1;
+            mAction.mUnk10_40 = 1;
             break;
         case 7:
-            mUnk14CC_40 = 1;
+            mAction.mUnk10_40 = 1;
             SetControlMode(2);
             break;
         case 8: {
@@ -209,21 +200,21 @@ void Em205Ogre::SetActionMode(int mode) {
             float distance = MAX(3.0f * mUnk5B0, mAttackDistance);
             mAIData.mPointMove.mUnk28 = 0.8f * distance;
             mAIData.mPointMove.fn_801255C8();
-            mUnk14CC_40 = 1;
+            mAction.mUnk10_40 = 1;
             SetControlMode(2);
             break;
         }
         case 9:
             SetAttackDirection();
             fn_805A4F20(348, 1.0f, 0.0f, 0, 1);
-            mUnk14CC_40 = 0;
+            mAction.mUnk10_40 = 0;
             SetControlMode(6);
             mUnk560 = 4;
             break;
         case 10:
             SetAttackDirection();
             fn_805A4F20(319, 1.0f, 0.0f, 0, 1);
-            mUnk14CC_40 = 0;
+            mAction.mUnk10_40 = 0;
             SetControlMode(6);
             mUnk560 = 4;
             break;
@@ -237,7 +228,7 @@ void Em205Ogre::SetActionMode(int mode) {
                 SetActionMode(6);
                 break;
             }
-            mUnk14CC_40 = 1;
+            mAction.mUnk10_40 = 1;
             SetControlMode(2);
             break;
         case 2:
@@ -245,7 +236,7 @@ void Em205Ogre::SetActionMode(int mode) {
                 SetDead();
             }
             fn_805A4F20(46, 1.0f, 0.0f, 0, 1);
-            mUnk14CC_40 = 0;
+            mAction.mUnk10_40 = 0;
             SetControlMode(2);
             break;
     }
@@ -279,7 +270,7 @@ inline bool Em205Ogre::IsHealCircleMove() const {
 }
 
 void Em205Ogre::vfunc63() {
-    mActionTimer++;
+    mAction.mTimer++;
     if (IsUnkD() && mActionMode != 6 && !vfunc60()) {
         SetActionMode(6);
         if (mControl.get() == 0 && mCtrlMode == 6) {
@@ -310,7 +301,7 @@ void Em205Ogre::vfunc63() {
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                 SetActionMode(9);
-            } else if (mUnk14FC == 0 && mUnk14CC_80) {
+            } else if (mUnk14FC == 0 && mAction.mUnk10_80) {
                 SetActionMode(8);
             }
             vfunc64();
@@ -325,10 +316,10 @@ void Em205Ogre::vfunc63() {
                 if (difference.GetSquareLength() < distance * distance) {
                     SetActionMode(9);
                 } else {
-                    if (mModel.GetNodeVisible("op_02_mask") == 0 && mActionTimer % 30 == 0 && rand() % 4 == 0) {
+                    if (mModel.GetNodeVisible("op_02_mask") == 0 && mAction.mTimer % 30 == 0 && rand() % 4 == 0) {
                         SetActionMode(10);
                     }
-                    if (mUnk14CC_80) {
+                    if (mAction.mUnk10_80) {
                         SetActionMode(8);
                     }
                 }
@@ -337,13 +328,13 @@ void Em205Ogre::vfunc63() {
             break;
         case 9:
         case 10:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
             vfunc64();
             break;
         case 11:
-            if (mUnk14CC_80) {
+            if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
             vfunc64();
@@ -372,15 +363,15 @@ void Em205Ogre::vfunc64() {
                 fn_805A4258();
                 break;
             case 7:
-                if (mActionTimer > mWaitFrame) {
-                    mUnk14CC_80 = 1;
+                if (mAction.mTimer > mWaitFrame) {
+                    mAction.mUnk10_80 = 1;
                 }
                 break;
             case 8:
             case 11: {
                 mAIData.mPointMove.fn_80126214();
                 if (mAIData.mPointMove.mUnk2C != 0) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
                 atn::Vector3 move = mAIData.mPointMove.mUnk58;
                 distance = move.GetSquareLength();
@@ -400,7 +391,7 @@ void Em205Ogre::vfunc64() {
         switch (mActionMode) {
             case 9: {
                 rotation = GetDirectionRotation(mUnk14D8);
-                if (mActionState >= 2) {
+                if (mAction.mState >= 2) {
                     float moveSpeed = mMoveSpeed;
                     atn::Vector3 move(0.0f, 0.0f, 0.30769232f * moveSpeed);
                     atn::Matrix3x4 matrix;
@@ -412,9 +403,9 @@ void Em205Ogre::vfunc64() {
                     mPosition += move * step;
                 }
                 mModel.SetMotionSpeed(0, speed);
-                if (mActionState == 0) {
+                if (mAction.mState == 0) {
                     if (mModel.GetMotionFrame(0) >= 26.0f) {
-                        mActionState++;
+                        mAction.mState++;
                         const db::Skill* skill = db::GetSkill(mSkillId);
                         BattleTask::instance_->Attack(0, 0, this, skill, BattleTask::instance_->GetHitId(), 0.0f, 30,
                                                       -1);
@@ -434,46 +425,46 @@ void Em205Ogre::vfunc64() {
                             }
                         }
                     }
-                } else if (mActionState == 1) {
+                } else if (mAction.mState == 1) {
                     if (mModel.GetMotionFrame(0) >= 35.0f) {
                         if (mAIData.mTarget != 0) {
                             SetAttackDirection();
                         }
                         if (mUnk14D4 != 0) {
                             mModel.SetMotion(0, 349, 0.0f, 0, 1, 0.1f, 1);
-                            mActionState++;
+                            mAction.mState++;
                         } else {
-                            mActionState = -1;
+                            mAction.mState = -1;
                         }
                     }
-                } else if (mActionState == 2) {
+                } else if (mAction.mState == 2) {
                     if (mModel.GetMotionFrame(0) >= 20.0f) {
-                        mUnk14C8 = BattleTask::instance_->GetHitId();
-                        mActionState++;
+                        mAction.mUnk0C = BattleTask::instance_->GetHitId();
+                        mAction.mState++;
                     }
-                } else if (mActionState == 3) {
+                } else if (mAction.mState == 3) {
                     const db::Skill* skill = db::GetSkill(mSwingSkillId);
                     float rate = MIN(MAX((mModel.GetMotionFrame(0) - 20.0f) / 7.0f, 0.0f), 1.0f);
                     float range = (float)M_PI;  // the swing covers half a turn
-                    BattleTask::instance_->Attack(0, 0, this, skill, mUnk14C8, (float)M_PI / 2 - rate * range, 30, -1);
+                    BattleTask::instance_->Attack(0, 0, this, skill, mAction.mUnk0C, (float)M_PI / 2 - rate * range, 30, -1);
                     if (mModel.GetMotionFrame(0) >= 27.0f) {
-                        mActionState++;
+                        mAction.mState++;
                     }
                 } else if (!mModel.mMotionSets[0].mLoop) {
                     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                        mUnk14CC_80 = 1;
+                        mAction.mUnk10_80 = 1;
                     }
                 } else {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
                 break;
             }
             case 10: {
                 rotation = GetDirectionRotation(mUnk14D8);
                 mModel.SetMotionSpeed(0, speed);
-                if (mActionState == 0) {
+                if (mAction.mState == 0) {
                     if (mModel.GetMotionFrame(0) >= 20.0f) {
-                        mActionState++;
+                        mAction.mState++;
                         const db::Skill* skill = db::GetSkill(mSpitSkillId);
                         atn::Vector3 position = mPosition + atn::Vector3(0.0f, 10.0f, 0.0f);
                         const atn::Matrix3x4* head = mModel.GetNodeMatrix("head");
@@ -490,12 +481,12 @@ void Em205Ogre::vfunc64() {
                         BattleTask::instance_->Throw(this, skill, position, throwDirection, 0, 0, 0, 0.0f, 1.0f);
                     }
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mUnk14CC_80 = 1;
+                    mAction.mUnk10_80 = 1;
                 }
                 break;
             }
             default:
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
                 break;
         }
     } else {
@@ -516,7 +507,7 @@ void Em205Ogre::fn_802B98B0() {
     mUnk614.mCenter = position + mUnk5A4;
     mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Vector3 start = mUnk614.mCenter;
-    if (mActionMode == 9 && mActionState >= 2) {
+    if (mActionMode == 9 && mAction.mState >= 2) {
         const atn::Matrix3x4* left = mModel.GetNodeMatrix("leftfoot");
         const atn::Matrix3x4* right = mModel.GetNodeMatrix("rightfoot");
         if (left != 0 && right != 0) {

@@ -501,7 +501,7 @@ void Em303KrakenFootMp::StartAppear(const atn::Vector3& a, const atn::Vector3& b
 void Em303KrakenFootMp::GetSyncState(SyncState* state) {
     KrakenFootSyncState* foot = static_cast<KrakenFootSyncState*>(state);
     foot->mActionMode = mActionMode;
-    foot->mActionState = mActionState;
+    foot->mActionState = mAction.mState;
     foot->mUnk08 = mUnk150C;
 }
 
@@ -513,6 +513,6 @@ void Em303KrakenFootMp::SetSyncState(const SyncState* state) {
         fn_802E8084(mUnk150C);
     } else {
         mActionMode = foot->mActionMode;
-        mActionState = foot->mActionState;
+        mAction.mState = foot->mActionState;
     }
 }

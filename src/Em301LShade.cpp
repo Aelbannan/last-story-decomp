@@ -99,20 +99,6 @@ inline void Em301LShade::StartAbsorb() {
     mUnk1500 = 0;
 }
 
-// Can the character get the condition of the shades. The same check is in Em101ElderZesya.cpp (0x80258CE4) and
-// inlined at 0x802D5DF4; the name is descriptive.
-static inline bool IsTarget(const CharaTask* chara) {
-    bool isTarget = false;
-    bool isDeleted = false;
-    if (chara->IsFreezeTask() || (chara->GetFlags() & 1) == 1) {
-        isDeleted = true;
-    }
-    if (!isDeleted && (chara->mStatus.mUnk0C & 0x20) != 0x20 && !chara->IsUnkC()) {
-        isTarget = true;
-    }
-    return isTarget;
-}
-
 inline void Em301LShade::UpdateSwing() {
     const db::Skill* skill = db::GetSkill(mSwingSkillId);
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1109,10 +1095,10 @@ void Em301LShade::fn_802D5D18(int a) {
         }
         break;
     case 1: {
-        atn::static_vector<PlayerTask*, 16> charas;
+        atn::static_vector<CharaTask*, 16> charas;
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
             if ((chara->mStatus.mUnk0C & 0x100) != 0x100 && (chara->mStatus.mUnk0C & 0x40) != 0x40 &&
-                IsTarget(chara) && chara->fn_8016E484() &&
+                chara->IsAlive() && chara->fn_8016E484() &&
                 (mBigShade == 0 || db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2 || chara->mStatus.mUnk224 > 1)) {
                 charas.push_back(chara);
             }
@@ -1164,10 +1150,7 @@ int Em301LShade::fn_802D6004() {
 }
 
 void Em301LShade::fn_802D67F8(int phase) {
-    if (phase < 0) {
-        return;
-    }
-    if (phase >= 3) {
+    if (!(0 <= phase && phase < 3)) {
         return;
     }
     int max = 2;

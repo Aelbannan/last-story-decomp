@@ -283,43 +283,34 @@ void Em306GurgBeast::SetActionMode(int mode) {
         return;
     }
     int prevMode = mActionMode;
-    mActionState = 0;
-    mActionTimer = 0;
-    mUnk14C4 = 0;
-    mUnk14C8 = 0;
-    mUnk14CC_80 = 0;
-    mUnk14CC_40 = 0;
-    mUnk14CC_20 = 0;
-    mUnk14CC_10 = 0;
-    mUnk14CC_08 = 1;
-    mUnk14D0 = 0;
+    mAction.Clear();
     mActionMode = mode;
     switch (mode) {
     case 6:
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 7:
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 8:
     case 9:
         fn_805A4F20(323, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 10:
     case 11:
         fn_805A4F20(319, 1.0f, 0.0f, 0, 1);
-        mUnk14C8 = BattleTask::instance_->GetHitId();
+        mAction.mUnk0C = BattleTask::instance_->GetHitId();
         mRotation.y = atn::fn_80011034(mUnk14D8).y;
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 12:
         fn_805A4F20(321, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 13:
         fn_805A4F20(324, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 2:
         if (mUnkF14 == 1) {
@@ -330,7 +321,7 @@ void Em306GurgBeast::SetActionMode(int mode) {
                 SetControlMode(2);
             }
             fn_805A4F20(46, 1.0f, 0.0f, 0, 1);
-            mUnk14CC_40 = 0;
+            mAction.mUnk10_40 = 0;
             if (mUnk14E8 != 0) {
                 mUnk14E8->fn_80176ACC();
                 mUnk14E8->mUnkF1C = 0;
@@ -340,7 +331,7 @@ void Em306GurgBeast::SetActionMode(int mode) {
         }
         break;
     case 14:
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         mModel.SetMotion(0, 322, 0.0f, 1, 0, 0.1f, 1);
         break;
     case 15:
@@ -357,13 +348,13 @@ void Em306GurgBeast::SetActionMode(int mode) {
         break;
     case 17:
         fn_805A4F20(323, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     }
 }
 
 void Em306GurgBeast::vfunc63() {
-    mActionTimer++;
+    mAction.mTimer++;
     if (IsUnkD() && mActionMode != 6 && mUnkF14 != 0 && !vfunc60() && mUnk152C == 0) {
         SetActionMode(6);
     }
@@ -375,7 +366,7 @@ void Em306GurgBeast::vfunc63() {
         vfunc64();
         break;
     case 7:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             if (mUnk1518 == 0) {
                 mUnk14D4 = mAIData.mTarget;
                 if (mUnk14E8 != 0 && mUnk14D4 != 0) {
@@ -396,24 +387,24 @@ void Em306GurgBeast::vfunc63() {
         break;
     case 8:
     case 9:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(mActionMode == 8 ? ACTION_MODE_10 : ACTION_MODE_11);
         }
         vfunc64();
         break;
     case 10:
     case 11:
-        if (mUnk14CC_80) {
-            SetActionMode(mUnk14C4);
+        if (mAction.mUnk10_80) {
+            SetActionMode(mAction.mUnk08);
         }
         vfunc64();
         break;
     case 12:
     case 13:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(7);
             if (mUnk1518 != 0) {
-                mActionTimer = mWaitFrame;
+                mAction.mTimer = mWaitFrame;
             }
             if (mUnk1518 == 0) {
                 SelectHomePoint();
@@ -430,7 +421,7 @@ void Em306GurgBeast::vfunc63() {
         fn_802F1320(0);
         break;
     case 14:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             PlayerTask* player = PlayerManager::instance_->GetHead();
             atn::Vector3 difference = mPosition - player->mPosition;
             if (difference.fn_8000D3A4() < 20.0f && player->fn_8016DDB0(0)) {
@@ -510,7 +501,7 @@ void Em306GurgBeast::vfunc63() {
         }
         break;
     case 17:
-        if (mActionState == 0 && mModel.GetMotionFrame(0) >= 30.0f) {
+        if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 30.0f) {
             // The beast throws its rider off.
             if (mUnk152C != 0) {
                 if (BattleTask::instance_ != 0 && PlayerManager::instance_ != 0 &&
@@ -553,9 +544,9 @@ void Em306GurgBeast::vfunc63() {
                 SetActionMode(14);
                 mUnk1550 = 300;
             }
-            mActionState++;
+            mAction.mState++;
         }
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     default:
         SetActionMode(6);
@@ -570,11 +561,11 @@ void Em306GurgBeast::vfunc64() {
     if (mCtrlMode == 2) {
         switch (mActionMode) {
         case 6:
-            mUnk14CC_80 = 1;
+            mAction.mUnk10_80 = 1;
             break;
         case 7:
-            if (mActionTimer > mWaitFrame) {
-                mUnk14CC_80 = 1;
+            if (mAction.mTimer > mWaitFrame) {
+                mAction.mUnk10_80 = 1;
             }
             break;
         case 8:
@@ -588,7 +579,7 @@ void Em306GurgBeast::vfunc64() {
             mUnk14D8.y = 0.0f;
             float frame = mModel.GetMotionFrame(0);
             if (frame >= mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             if (frame >= 15.0f) {
                 rotation = atn::fn_80011034(mUnk14D8);
@@ -597,12 +588,12 @@ void Em306GurgBeast::vfunc64() {
         }
         case 10:
         case 11:
-            if (mActionState == 0) {
+            if (mAction.mState == 0) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mActionState++;
+                    mAction.mState++;
                     mModel.SetMotion(0, 320, 0.0f, 1, 0, 0.1f, 1);
                 }
-            } else if (mActionState == 1) {
+            } else if (mAction.mState == 1) {
                 atn::Vector3 target(mUnk1518 == 0 ? mUnk14D4->GetPosition() : mUnk1518->mPosition);
                 atn::Vector3 direction = target - mPosition;
                 direction.y = 0.0f;
@@ -617,34 +608,34 @@ void Em306GurgBeast::vfunc64() {
                 rotation = atn::fn_80011034(mUnk14D8);
                 speedRate = 2.0f;
                 if (mActionMode == 10) {
-                    if (!mUnk14D4->IsUnkD() || mUnk14D4->fn_801533C8(mUnk14C8, 0)) {
-                        mUnk14CC_80 = 1;
+                    if (!mUnk14D4->IsUnkD() || mUnk14D4->fn_801533C8(mAction.mUnk0C, 0)) {
+                        mAction.mUnk10_80 = 1;
                         // 15 degrees
                         if (mUnk14D8.fn_801A03E8(direction) > 0.9659258f) {
-                            mUnk14C4 = 13;
+                            mAction.mUnk08 = 13;
                         } else {
-                            mUnk14C4 = 12;
+                            mAction.mUnk08 = 12;
                         }
                     } else if (mUnk14D8.fn_801A03E8(direction) < -0.25881904f) {  // 105 degrees
-                        mUnk14CC_80 = 1;
-                        mUnk14C4 = 13;
-                    } else if (mActionTimer > 180) {
-                        mUnk14CC_80 = 1;
-                        mUnk14C4 = 8;
+                        mAction.mUnk10_80 = 1;
+                        mAction.mUnk08 = 13;
+                    } else if (mAction.mTimer > 180) {
+                        mAction.mUnk10_80 = 1;
+                        mAction.mUnk08 = 8;
                     } else {
                         const db::Skill* skill = db::GetSkill(mSkillId);
-                        BattleTask::GetInstance()->Attack(this, skill, mUnk14C8, 0.0f, skill->mEffect.mUnk48, -1);
+                        BattleTask::GetInstance()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mUnk48, -1);
                     }
                 } else {
                     if (mUnk14D8.fn_801A03E8(direction) < -0.25881904f) {
-                        mUnk14CC_80 = 1;
-                        mUnk14C4 = 12;
-                    } else if (mActionTimer > 180) {
-                        mUnk14CC_80 = 1;
-                        mUnk14C4 = 12;
+                        mAction.mUnk10_80 = 1;
+                        mAction.mUnk08 = 12;
+                    } else if (mAction.mTimer > 180) {
+                        mAction.mUnk10_80 = 1;
+                        mAction.mUnk08 = 12;
                     } else {
                         const db::Skill* skill = db::GetSkill(mSkillId);
-                        BattleTask::GetInstance()->Attack(this, skill, mUnk14C8, 0.0f, skill->mEffect.mUnk48, -1);
+                        BattleTask::GetInstance()->Attack(this, skill, mAction.mUnk0C, 0.0f, skill->mEffect.mUnk48, -1);
                     }
                 }
             }
@@ -652,7 +643,7 @@ void Em306GurgBeast::vfunc64() {
         case 12: {
             float frame = mModel.GetMotionFrame(0);
             if (frame >= mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             if (frame <= 57.0f) {
                 // It slides on while it turns around in 57 frames.
@@ -678,7 +669,7 @@ void Em306GurgBeast::vfunc64() {
         case 13: {
             float frame = mModel.GetMotionFrame(0);
             if (frame >= mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             if (frame <= 15.0f) {
                 atn::Vector3 velocity(mUnk574);
@@ -692,7 +683,7 @@ void Em306GurgBeast::vfunc64() {
             break;
         }
         case 14:
-            mUnk14CC_80 = 1;
+            mAction.mUnk10_80 = 1;
             break;
         case 15:
             break;
@@ -826,7 +817,7 @@ void Em306GurgBeast::fn_802F1240(CharaTask* player) {
     SetActionMode(15);
     mUnk1550 = -1;
     mUnk1554 = 3;
-    mActionTimer = 0;
+    mAction.mTimer = 0;
     mUnk155C = 300;
     if (player->mUnk12A4_80) {
         player->fn_801539E0();

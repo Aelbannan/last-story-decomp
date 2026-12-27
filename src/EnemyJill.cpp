@@ -16,6 +16,7 @@
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
+#include "atn/Keyboard.h"
 #include "atn/MatrixUtil.h"
 #include "atn/StringUtil.h"
 #include "chr/ControlAttack.h"
@@ -23,15 +24,9 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-namespace atn {
-class Keyboard;  // the name is descriptive
-}  // namespace atn
-
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 int fn_80041A28(int a, const CharaTask* chara, const CharaTask* target);  // chooses the kind of an attack
-atn::Keyboard* fn_802A49BC();                      // returns its only object
-int fn_802A4968(atn::Keyboard* keyboard, int no, int key);
 }
 
 EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -269,7 +264,7 @@ void EnemyJill::LoopExecute() {
         if (fn_8032FBF4()) {
             fn_8032FD30();
         }
-        if (mDebugLog && fn_802A4968(fn_802A49BC(), 0, 'C')) {
+        if (mDebugLog && atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'C')) {
             fn_80332BE0();
         }
     }

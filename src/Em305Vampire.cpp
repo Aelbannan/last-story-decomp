@@ -147,7 +147,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
     mUnk157C.LoadRequest("/effect/ef_sk021a.efp");
     mUnk1588.LoadRequest("/effect/ef_sk025.efp");
     mUnk1594.LoadRequest("/effect/ef_sc003_01c.efp");
-    mUnk14CC_40 = 1;
+    mAction.mUnk10_40 = 1;
 }
 
 Em305Vampire::~Em305Vampire() {

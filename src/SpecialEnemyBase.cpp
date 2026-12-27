@@ -38,16 +38,6 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
 
 SpecialEnemyBase::SpecialEnemyBase(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mSetPoint(point) {
-    mActionState = 0;
-    mActionTimer = 0;
-    mUnk14C4 = 0;
-    mUnk14C8 = 0;
-    mUnk14CC_80 = 0;
-    mUnk14CC_40 = 0;
-    mUnk14CC_20 = 0;
-    mUnk14CC_10 = 0;
-    mUnk14CC_08 = 1;
-    mUnk14D0 = 0;
     mStatus.mUnk18 |= 0x1;
     mStatus.mUnk18 |= 0x10;
     mStatus.mUnk18 |= 0x40;
@@ -89,10 +79,10 @@ bool SpecialEnemyBase::vfunc60() {
 }
 
 int SpecialEnemyBase::vfunc65(AttackInfo& info) {
-    if (mUnk14CC_20) {
+    if (mAction.mUnk10_20) {
         return false;
     }
-    if (mUnk14CC_10) {
+    if (mAction.mUnk10_10) {
         info.mUnk10 *= 0.0f;
     }
     return true;
@@ -304,12 +294,12 @@ void SpecialEnemyBase::fn_805A4F20(int motionNo, float speed, float frame, int l
 
 void SpecialEnemyBase::GetSyncState(SyncState* state) {
     state->mActionMode = mActionMode;
-    state->mActionState = mActionState;
+    state->mActionState = mAction.mState;
 }
 
 void SpecialEnemyBase::SetSyncState(const SyncState* state) {
     mActionMode = state->mActionMode;
-    mActionState = state->mActionState;
+    mAction.mState = state->mActionState;
 }
 
 void SpecialEnemyBase::vfunc68(AttackInfo& info) {

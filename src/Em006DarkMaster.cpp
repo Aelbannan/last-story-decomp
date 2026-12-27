@@ -165,24 +165,15 @@ void Em006DarkMaster::SetActionMode(int mode) {
         return;
     }
     int prevMode = mActionMode;
-    mActionState = 0;
-    mActionTimer = 0;
-    mUnk14C4 = 0;
-    mUnk14C8 = 0;
-    mUnk14CC_80 = 0;
-    mUnk14CC_40 = 0;
-    mUnk14CC_20 = 0;
-    mUnk14CC_10 = 0;
-    mUnk14CC_08 = 1;
-    mUnk14D0 = 0;
+    mAction.Clear();
     mActionMode = mode;
     switch (mode) {
     case 6:
-        mUnk14CC_40 = 1;
+        mAction.mUnk10_40 = 1;
         break;
     case 7:
         fn_805A4F20(102, 1.0f, 0.0f, 1, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 8: {
         fn_805A4F20(490, 1.0f, 0.0f, 0, 1);
@@ -205,24 +196,24 @@ void Em006DarkMaster::SetActionMode(int mode) {
         } else {
             mUnk14FC = mPosition;
         }
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     }
     case 9:
         fn_805A4F20(481, 1.0f, 0.0f, 0, 1);
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     case 2:
         if ((mStatus.mUnk0C & 0x20) == 0x20 && prevMode != 2) {
             SetDead();
         }
-        mUnk14CC_40 = 0;
+        mAction.mUnk10_40 = 0;
         break;
     }
 }
 
 void Em006DarkMaster::vfunc63() {
-    mActionTimer++;
+    mAction.mTimer++;
     if (IsUnkD() && mActionMode != 6 && !vfunc60()) {
         SetActionMode(6);
     }
@@ -237,13 +228,13 @@ void Em006DarkMaster::vfunc63() {
         vfunc64();
         break;
     case 8:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
         vfunc64();
         break;
     case 9:
-        if (mUnk14CC_80) {
+        if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
         vfunc64();
@@ -264,14 +255,14 @@ void Em006DarkMaster::vfunc64() {
     if (mCtrlMode == 2) {
         switch (mActionMode) {
         case 6:
-            mUnk14CC_80 = 1;
+            mAction.mUnk10_80 = 1;
             break;
         case 7:
-            mUnk14CC_80 = 1;
+            mAction.mUnk10_80 = 1;
             break;
         case 8: {
             float frame = mModel.GetMotionFrame(0);
-            if (mActionState == 0) {
+            if (mAction.mState == 0) {
                 if (frame > mModel.GetMotionEndFrame(0)) {
                     atn::SE::Play("SE_SP014_001", mPosition, 1.0f, 0, -1);
                     mPosition = mUnk14FC;
@@ -286,18 +277,18 @@ void Em006DarkMaster::vfunc64() {
                     if (BattleTask::instance_ != 0) {
                         BattleTask::instance_->fn_8010653C(this, &mModel);
                     }
-                    mActionState++;
+                    mAction.mState++;
                     return;
                 }
             } else if (frame > mModel.GetMotionEndFrame(0)) {
-                mUnk14CC_80 = 1;
+                mAction.mUnk10_80 = 1;
             }
             break;
         }
         case 9: {
             float frame = mModel.GetMotionFrame(0);
-            if (mActionState == 0 && frame >= mModel.GetMotionEndFrame(0)) {
-                mActionState++;
+            if (mAction.mState == 0 && frame >= mModel.GetMotionEndFrame(0)) {
+                mAction.mState++;
                 mModel.SetMotion(0, 482, 0.0f, 1, 0, 0.1f, 1);
             }
             break;
