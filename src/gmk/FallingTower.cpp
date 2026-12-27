@@ -149,6 +149,14 @@ void FallingTower::Slot8() {
     ScriptTrigger(&param);
 }
 
+// Blends from one wave to the other. The name is descriptive.
+void FallingTower::ChangeWave(int from, int to) {
+    mUnk5D4 = mUnk58C[from] / 30.0f;
+    mUnk5D8 = mUnk594[to];
+    mUnk5DC = mUnk594[from];
+    mUnk5D0 = mUnk5CC;
+}
+
 inline float FallingTower::Unk594::Calc(float time) const {
     float angle = atn::NormalizeAngle(mUnk04 * time + mUnk08);
     return mUnk00 * sinf(angle);
@@ -208,17 +216,11 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         mColli.ClearFlags(1);
         break;
     case 4:
-        mUnk5D4 = mUnk58C[0] / 30.0f;
-        mUnk5D8 = mUnk594[1];
-        mUnk5DC = mUnk594[0];
-        mUnk5D0 = mUnk5CC;
+        ChangeWave(0, 1);
         mColli.SetFlags(1);
         break;
     case 5:
-        mUnk5D4 = mUnk58C[1] / 30.0f;
-        mUnk5D8 = mUnk594[0];
-        mUnk5DC = mUnk594[1];
-        mUnk5D0 = mUnk5CC;
+        ChangeWave(1, 0);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);

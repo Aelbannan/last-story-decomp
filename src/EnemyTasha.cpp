@@ -9,6 +9,7 @@
 #include "BattleTask.h"
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "SkillEffectManager.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
@@ -312,7 +313,8 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
     CharaTask* attacker = info.mAttacker;
     atn::Vector3 direction = attacker->mPosition - mPosition;
     direction = atn::fn_80011034(direction.GetNormalize());
-    atn::NormalizeAngle(mRotation.y - direction.y);
+    // Not used; the constant of RadToDeg is in the pool at this place.
+    float angle = atn::RadToDeg(atn::NormalizeAngle(mRotation.y - direction.y));
     if (mAIData.mTarget == 0) {
         mAIData.mTarget = info.mAttacker;
     }
@@ -332,8 +334,9 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
             }
         }
         break;
-    case 2:
-        if (info.mSkill != 0 && info.mSkill->mId >= 503 && info.mSkill->mId <= 505) {
+    case 2: {
+        const db::Skill* skill = info.mSkill;
+        if (skill != 0 && skill->mId >= 503 && skill->mId <= 505) {
             return 0;
         }
         if ((info.mSkill->mCondition.mUnk00 & 8u) == 8 || (info.mSkill->mCondition.mUnk00 & 0x200u) == 0x200 ||
@@ -350,6 +353,7 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
             return 0;
         }
         break;
+    }
     }
     if ((IsSkillAction() && !(mActionMode == 13 && mActionState == 1) && info.mAttacker->mUnk560 != 10 && mActionMode != 14) ||
         mUnk1545) {
@@ -457,12 +461,12 @@ void EnemyTasha::fn_803576F8(float radius) {
             return;
         }
         float sign = rand() % 2 == 0 ? 1.0f : -1.0f;
-        float angle = sign * ((float)M_PI / 180.0f * ((mUnk1530 - mUnk152C) * (rand() % 1001 / 1000.0f) + mUnk152C));
+        float angle = sign * atn::math::DegreeToRadian((mUnk1530 - mUnk152C) * RANDOM_RATE() + mUnk152C);
         if (!(fabsf(difference.GetSquareLength()) < FLT_EPSILON)) {
             direction = difference.GetNormalize();
         }
         direction.fn_80011410(atn::RotMatrix('y', angle));
-        mUnk1534 = target + direction * radius;
+        mUnk1534 = target + radius * direction;
         if (!IsWall(target, mUnk1534)) {
             return;
         }

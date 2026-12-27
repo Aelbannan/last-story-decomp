@@ -30,12 +30,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Shows the numbers of a hit.
-void ResetHpMp(CharaStatus* status);
-}
-
 static inline atn::Color ToColor(GXColor color) {
     atn::Color result;
     result.r = color.r / 255.0f;
@@ -133,16 +127,20 @@ inline void Em301LShade::UpdateSwing() {
     }
 }
 
-inline void Em301LShade::UpdateWait() {
-    SetControlMode(3);
+inline void Em301LShade::MoveWait() {
     atn::Vector3 rotation = mRotation;
     float speed = 0.0f;
     float rate = 1.0f;
     if (mCtrlMode == 6) {
         fn_8013A258();
-    } else {
-        fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+        return;
     }
+    fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+}
+
+inline void Em301LShade::UpdateWait() {
+    SetControlMode(3);
+    MoveWait();
     fn_802D3370();
 }
 
@@ -376,7 +374,7 @@ void Em301LShade::LoopExecute() {
         }
     }
     mUnk1500++;
-    if (mUnk15E8 > 0) {
+    if (IsWeak()) {
         mUnk15E8--;
         mUnk15EC--;
         mUnk15EC = MIN(mUnk15EC, mUnk15E8);
@@ -1126,9 +1124,8 @@ void Em301LShade::fn_802D5D18(int a) {
         for (int i = 0; i < count; i++) {
             if (charas.size() != 0) {
                 int index = rand() % charas.size();
-                PlayerTask** chara = &charas[index];
-                (*chara)->mStatus.SetCondition(0x100, 0);
-                (*chara)->fn_80166D3C(1);
+                charas[index]->mStatus.SetCondition(0x100, 0);
+                charas[index]->fn_80166D3C(1);
                 charas.erase(charas.begin() + index);
                 result = 1;
             }
@@ -1167,12 +1164,10 @@ int Em301LShade::fn_802D6004() {
 }
 
 void Em301LShade::fn_802D67F8(int phase) {
-    switch (phase) {
-    case 0:
-    case 1:
-    case 2:
-        break;
-    default:
+    if (phase < 0) {
+        return;
+    }
+    if (phase >= 3) {
         return;
     }
     int max = 2;
@@ -1181,6 +1176,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         max = 4;
     }
     std::vector<CharaTask*> charas;
+    charas.clear();
     for (unsigned int i = 0; i < max; i++) {
         if (mReinforceChara.size() <= i) {
             break;
@@ -1188,6 +1184,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         charas.push_back(mReinforceChara[i]);
     }
     std::vector<const gs::WarpPoint*> points;
+    points.clear();
     for (unsigned int i = 0; i < max; i++) {
         if (mReinforcePoint.size() <= i) {
             break;
@@ -1207,7 +1204,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         chara->mUnk12A6_80 = 0;
         chara->fn_80176ACC();
         chara->ResumeTask();
-        ResetHpMp(&chara->mStatus);
+        chara->mStatus.ResetHpMp();
         chara->mActionMode = 0;
         chara->mAIData.mUnkC0 = 1;
         chara->fn_8015495C(0, 1, 1, 1);

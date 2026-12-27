@@ -25,6 +25,7 @@ public:
 
     void fn_80270B8C();                            // moves the spider
     void fn_80271104();                            // mode 10, needle
+    static void GetPartyCenter(atn::Vector3& position);
     void fn_802714B0();                            // mode 11, turn
     void fn_8027179C(CharaTask* target);           // starts mode 6
     void fn_80271AA4(CharaTask* target);           // starts mode 8

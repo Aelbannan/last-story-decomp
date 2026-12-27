@@ -152,7 +152,7 @@ bool Em403WarLion::Query() {
         mModel.fn_80091CFC("waist");
         mModel.fn_8031F2A4(boost::bind(&Em403WarLion::fn_803256F8, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 4, (float)M_PI / 5, 0.0f);
-        mSightControl.mUnk24 = limit;
+        mSightControl.SetUnk24(limit);
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
@@ -484,12 +484,12 @@ void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float
     float difference = atn::NormalizeAngle(direction.y - rotation.y);
     float step = atn::RenderConfig::instance_->GetFrameStep();
     moveSpeed *= step;
-    mUnk570 *= 0.85f;
     float turnRate = mUnk56C;
     float turnScale = (float)__fabs(difference / (float)M_PI) * 0.75f;
     turnRate *= 1.0f + turnScale;
     float turnAngle = difference * turnRate;
     rotation.y += turnAngle;
+    mUnk570 *= 0.85f;
     if (mUnk570 < 0.001f) {
         mUnk570 = 0.0f;
     }

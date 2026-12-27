@@ -112,6 +112,7 @@ public:
     void ResetAction();
     void StartGroundWait();
     void StartTakeOff();
+    void UpdateGroundWait();  // action mode 14, inlined in LoopExecute (0x80288E38), the name is descriptive
     bool IsStunEnable(int mode) const;
     void LookAtCenter();
     bool IsWaitEnd();

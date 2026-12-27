@@ -171,6 +171,23 @@ void Bat::fn_80403BF4(int index) {}
 
 void Bat::fn_80403BF8(int index) {}
 
+inline void Bat::StartNext(int index) {
+    mUnits[index].mUnk3F8 = mUnits[index].mUnk3E0;
+    mUnits[index].mUnk410 = mUnits[index].mUnk404 - mUnits[index].mUnk410;
+    mUnits[index].mUnk410.x *= 0.6f + 0.8f * RANDOM_RATE();
+    mUnits[index].mUnk410.z *= 0.6f + 0.8f * RANDOM_RATE();
+    mUnits[index].mUnk410.fn_800F7FF0();
+    mUnits[index].mUnk410 *= 80.0f;
+    mUnits[index].mUnk410.y += 50.0f;
+    mUnits[index].mUnk404 = mUnits[index].mUnk410 * 2.0f;
+    mUnits[index].mUnk404.y += 30.0f;
+    mUnits[index].mUnk428 = 0.0f;
+    mUnits[index].mUnk0C = 3;
+    mUnits[index].mFunc = &Bat::fn_80404064;
+    mUnits[index].mUnk424 = 2.5f / mUnits[index].mUnk404.fn_8000D3A4();
+    mUnits[index].mModel.SetMotion(0, 1, 1.0f, 1, 0, 0.1f, 1);
+}
+
 void Bat::fn_80403BFC(int index) {
     mUnits[index].mUnk424 = 2.5f / mUnits[index].mUnk404.fn_8000D3A4();
     atn::Vector3 p0 = mUnits[index].mUnk3F8;
@@ -180,20 +197,7 @@ void Bat::fn_80403BFC(int index) {
     float t = mUnits[index].mUnk428;
     mUnits[index].mUnk3E0 = ((1.0f - t) * (1.0f - t)) * p0 + (2.0f * t * (1.0f - t)) * p1 + (t * t) * p2;
     if (t >= 1.0f) {
-        mUnits[index].mUnk3F8 = mUnits[index].mUnk3E0;
-        mUnits[index].mUnk410 = mUnits[index].mUnk404 - mUnits[index].mUnk410;
-        mUnits[index].mUnk410.x *= 0.6f + 0.8f * RANDOM_RATE();
-        mUnits[index].mUnk410.z *= 0.6f + 0.8f * RANDOM_RATE();
-        mUnits[index].mUnk410.fn_800F7FF0();
-        mUnits[index].mUnk410 *= 80.0f;
-        mUnits[index].mUnk410.y += 50.0f;
-        mUnits[index].mUnk404 = mUnits[index].mUnk410 * 2.0f;
-        mUnits[index].mUnk404.y += 30.0f;
-        mUnits[index].mUnk428 = 0.0f;
-        mUnits[index].mUnk0C = 3;
-        mUnits[index].mFunc = &Bat::fn_80404064;
-        mUnits[index].mUnk424 = 2.5f / mUnits[index].mUnk404.fn_8000D3A4();
-        mUnits[index].mModel.SetMotion(0, 1, 1.0f, 1, 0, 0.1f, 1);
+        StartNext(index);
     }
 }
 

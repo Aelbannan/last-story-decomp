@@ -105,16 +105,20 @@ inline void Em302Kraken::UpdatePosition() {
     }
 }
 
-inline void Em302Kraken::UpdateWait() {
-    SetControlMode(3);
+inline void Em302Kraken::MoveWait() {
     atn::Vector3 rotation = mRotation;
     float speed = 0.0f;
     float rate = 1.0f;
     if (mCtrlMode == 6) {
         fn_8013A258();
-    } else {
-        fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+        return;
     }
+    fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+}
+
+inline void Em302Kraken::UpdateWait() {
+    SetControlMode(3);
+    MoveWait();
     fn_802DA174();
 }
 
@@ -500,7 +504,7 @@ void Em302Kraken::LoopExecute() {
         effect.mUnk00 = 1;
         effect.mUnk08 = 5.0f;
         effect.mUnk0C = mUnk16A0;
-        if (player->mUnk570 > 1.0f) {
+        if (player->GetUnk570() > 1.0f) {
             effect.mUnk0C += 0.1f;
         }
         atn::RenderConfig::instance_->mRain = effect;
@@ -1118,6 +1122,7 @@ const KrakenFootOrder* Em302Kraken::fn_802DC8B0() {
 void Em302Kraken::fn_802DCA34(int type, int count) {
     static const int sOrder[] = {1, 3, 0, 2, 4};
     std::vector<PlayerTask*> players;
+    players.clear();
     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
         if ((player->mStatus.mUnk0C & 1) != 1 && (player->mStatus.mUnk0C & 0x40) != 0x40 &&
             (player->mStatus.mUnk0C & 0x100) != 0x100 && (player->mStatus.mUnk0C & 0x20) != 0x20) {
@@ -1127,6 +1132,7 @@ void Em302Kraken::fn_802DCA34(int type, int count) {
     int index = rand() % 5;
     int rest = MIN(count, (int)players.size());
     std::vector<PlayerTask*> targets;
+    targets.clear();
     while (rest > 0) {
         if (sOrder[index] < (int)players.size()) {
             targets.push_back(players[sOrder[index]]);
@@ -1185,10 +1191,12 @@ void Em302Kraken::fn_802DD1B4(int phase) {
         return;
     }
     std::vector<CharaTask*> charas;
+    charas.clear();
     for (unsigned int i = 0; i < count; i++) {
         charas.push_back(mReinforceChara[i]);
     }
     std::vector<const gs::WarpPoint*> points;
+    points.clear();
     for (unsigned int i = 0; i < count; i++) {
         if (mReinforcePoint.size() <= i) {
             break;

@@ -42,6 +42,7 @@ public:
     void ChangeAction(int action);
     void StartMotion(int motionNo, int a, float speed);
     void ChangeState(int state);
+    void PlayTargetEfp();  // inlined in 0x80252E6C
     void ControlMove();
 
     int mUnk14B0;                   // +0x14B0, 0x80250A5C

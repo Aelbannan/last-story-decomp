@@ -55,13 +55,6 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     return rotation;
 }
 
-// Switches the effect that uses +0x240 to +0x260 of atn::RenderConfig and keeps its other settings.
-static inline void SetRenderEffect(atn::RenderConfig::MotionBlur& param, int enable) {
-    param = atn::RenderConfig::instance_->mMotionBlur;
-    param.mUnk00 = enable;
-    atn::RenderConfig::instance_->mMotionBlur = param;
-}
-
 inline void Em203GreaterDaemonRed::ResetAction() {
     mUnk14B4 = 0;
     mUnk14B8 = 0;
@@ -1247,8 +1240,9 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         return;
     }
     float step = 1.0f;
-    atn::RenderConfig::MotionBlur param;
-    SetRenderEffect(param, 1);
+    atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->mMotionBlur;
+    param.mUnk00 = 1;
+    atn::RenderConfig::instance_->mMotionBlur = param;
     if (mUnk14B4 == 0) {
         if (mUnk14B8 >= 55) {
             mModel.mUnk34C = 1;
@@ -1270,7 +1264,9 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         float frame = mModel.GetMotionFrame(0);
         if (frame > 30.0f) {
             game->mCamera.EndAttention();
-            SetRenderEffect(param, 0);
+            param = atn::RenderConfig::instance_->mMotionBlur;
+            param.mUnk00 = 0;
+            atn::RenderConfig::instance_->mMotionBlur = param;
             atn::RenderConfig::instance_->mFrameStep = 1.0f;
             GameTask::instance_->SetLocalFlag(21, 1);
             mUnk14B4++;

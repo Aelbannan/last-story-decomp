@@ -368,12 +368,12 @@ void Em206EggMonster::fn_802C1FEC() {
     float rightArm;
     float leftArm;
     if (mUnk1700 != 0) {
-        leftArm = rightArm = body = 0.2f * MIN(1.0f, 0.2f * sinf((float)M_PI / 180.0f * (4.0f * mUnk15FC)) + 0.8f) + 0.8f;
+        leftArm = rightArm = body = 0.2f * MIN(1.0f, 0.2f * sinf(atn::math::DegreeToRadian(4.0f * mUnk15FC)) + 0.8f) + 0.8f;
     } else {
         if (mUnk15F4 != 0) {
-            leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf((float)M_PI / 180.0f * (16.0f * mUnk15FC)) + 0.5f) + 0.2f;
+            leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(16.0f * mUnk15FC)) + 0.5f) + 0.2f;
         } else {
-            leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf((float)M_PI / 180.0f * (4.0f * mUnk15FC)) + 0.5f) + 0.2f;
+            leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mUnk15FC)) + 0.5f) + 0.2f;
         }
         switch (mActionMode) {
         case 2:

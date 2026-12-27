@@ -62,6 +62,7 @@ private:
     void fn_80403BF4(int index);
     void fn_80403BF8(int index);
     void fn_80403BFC(int index);
+    void StartNext(int index);  // inlined in 0x80403BFC, the name is descriptive
     void fn_80404064(int index);
     void fn_80404290(int index);
 

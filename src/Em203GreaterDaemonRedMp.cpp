@@ -552,7 +552,7 @@ void Em203GreaterDaemonRedMp::fn_8029E950() {
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
         mUnk157C = mPosition;
-        mUnk1588 = mHighInsideHoverPoint[0]->mPosition;
+        mUnk1588 = mHighInsideHoverPoint[0]->GetPosition();
         return;
     }
     if (mUnk14D4 == 0) {

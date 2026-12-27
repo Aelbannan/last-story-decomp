@@ -38,6 +38,7 @@ public:
     static FallingTower* SetTask(atn::Task* parent, int id, int no);  // 0x8040FAC0
 
 private:
+    void ChangeWave(int from, int to);
     void fn_8041044C();
 
     atn::Model mModel;                     // +0xF4

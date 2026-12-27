@@ -102,6 +102,7 @@ public:
     void SetState(int state);
     void SetEnable(int enable);
     void UpdatePosition();
+    void MoveWait();  // inlined in UpdateWait
     void UpdateWait();
     void StartReinforce();
     void StartThunderCharge();

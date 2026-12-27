@@ -115,6 +115,15 @@ inline void Em005DoppelGanger::StartMotion(int motionNo, int a, float speed) {
     mModel.SetMotion(0, motionNo, 0.0f, 0, a, 0.1f, 1);
 }
 
+inline void Em005DoppelGanger::PlayTargetEfp() {
+    if (mUnk14FC != 0) {
+        atn::eff::nbEffGroup(this, 100);
+        atn::EffectManager::instance_->PlayEfp(mUnk14E0, &mUnk14FC->mModel, 1.0f);
+        atn::EffectManager::instance_->GroupSetFlag(this, 100, 0x10);
+        atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);
+    }
+}
+
 inline void Em005DoppelGanger::ChangeState(int state) {
     mUnk14BC = state;
     int visible = 1;
@@ -691,12 +700,7 @@ void Em005DoppelGanger::fn_80252E6C() {
                 } else {
                     ChangeAction(9);
                     StartMotion(322, 1, 1.0f);
-                    if (mUnk14FC != 0) {
-                        atn::eff::nbEffGroup(this, 100);
-                        atn::EffectManager::instance_->PlayEfp(mUnk14E0, &mUnk14FC->mModel, 1.0f);
-                        atn::EffectManager::instance_->GroupSetFlag(this, 100, 0x10);
-                        atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);
-                    }
+                    PlayTargetEfp();
                 }
             }
         } else if (mUnk1540 > 0 && mUnk1544 > 30) {

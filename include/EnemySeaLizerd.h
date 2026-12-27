@@ -18,6 +18,7 @@ public:
 
     virtual ~EnemySeaLizerd();                      // slot 0  0x8035598C
     virtual bool Query();                           // slot 1  0x80354874
+    void ControlAppear();  // action 6, inlined in LoopExecute (0x80354AA4), the name is descriptive
     virtual void LoopExecute();                     // slot 2  0x80354AA4
     virtual void vfunc8();                          // slot 8  0x80355760
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8035586C

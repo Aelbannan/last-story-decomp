@@ -324,14 +324,6 @@ void FragileObject::Slot6() {
     mUnkA7C.Create(glowNum, MEMORY_TAG_1, "");
 }
 
-Unk803F3334::Unk803F3334()
-    : mMaterial(0), mStart(0), mDuration(0), mUnk0C(1.0f), mUnk10(1.0f), mUnk14(-1), mUnk18(0) {}
-
-Unk803F3360::Unk803F3360() : mNodeCrc(0), mStart(-1) {}
-
-Unk803F3374::Unk803F3374()
-    : mMaterial(0), mUnk04(1.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(-1), mUnk14(-1), mUnk18(-1) {}
-
 inline void Unk803F3374::Load(atn::CsvTab* csv, atn::Model* model) {
     mMaterial = model->fn_80092954(csv->GetNextCell());
     if (mMaterial != 0) {

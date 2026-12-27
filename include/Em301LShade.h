@@ -70,6 +70,8 @@ public:
     void StartAbsorb();
     void UpdateSwing();
     void UpdateWait();
+    void MoveWait();  // inlined in UpdateWait
+    bool IsWeak() const { return mUnk15E8 > 0; }  // inlined in 0x802D0B84, name descriptive
 
     int mBigShade;                     // +0x14D4
     int mUnk14D8;                      // +0x14D8, index in mAppearPoint, -1 while it is hidden

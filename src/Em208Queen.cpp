@@ -874,6 +874,19 @@ void Em208Queen::fn_802CC39C() {
     BattleTask::instance_->fn_801079C0(&mModel, &mModel);
 }
 
+inline int Em208Queen::SelectTacklePoint() const {
+    int ids[TACKLE_POINT_COUNT];
+    int count = 0;
+    for (int i = 0; i < TACKLE_POINT_COUNT; i++) {
+        int id = sTacklePoints[i];
+        const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(id);
+        if (point != 0 && (point->mPosition - mPosition).GetSquareLength() > 170.0f * 170.0f) {
+            ids[count++] = point->mId;
+        }
+    }
+    return count > 0 ? ids[rand() % count] : -1;
+}
+
 void Em208Queen::fn_802CC4C8(int next, CharaTask* target) {
     ResetAction();
     mActionMode = 15;
@@ -884,16 +897,7 @@ void Em208Queen::fn_802CC4C8(int next, CharaTask* target) {
         mUnk151C = target->mPosition;
         return;
     }
-    int ids[TACKLE_POINT_COUNT];
-    int count = 0;
-    for (int i = 0; i < TACKLE_POINT_COUNT; i++) {
-        int id = sTacklePoints[i];
-        const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(id);
-        if (point != 0 && (point->mPosition - mPosition).GetSquareLength() > 170.0f * 170.0f) {
-            ids[count++] = point->mId;
-        }
-    }
-    mUnk1510 = count > 0 ? ids[rand() % count] : -1;
+    mUnk1510 = SelectTacklePoint();
     mUnk1514 = 0;
     const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(mUnk1510);
     if (point == 0) {

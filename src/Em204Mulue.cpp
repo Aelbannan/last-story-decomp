@@ -906,7 +906,7 @@ void Em204Mulue::fn_802A8BBC() {
             StartMotion(331, 0, 0.5f);
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            if (PlayerManager::instance_->GetHead()->mUnk560 != 17) {
+            if (PlayerManager::instance_->GetHead()->mUnk560 == 17) {
                 atn::swprintf(text, lbl_8087F1E4->GetText(114), mUnk60->mName);
                 BattleTask::instance_->fn_80109828(text);
             } else {

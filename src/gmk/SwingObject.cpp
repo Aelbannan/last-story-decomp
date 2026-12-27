@@ -221,6 +221,14 @@ inline atn::Matrix3x4 MakeAxisRotation(int axis, float angle) {
     return atn::Matrix3x4::fn_80551E54();
 }
 
+// Inlined three times in 0x803FEF78, where the caller takes the address of the rows of the second matrix. The name is
+// descriptive.
+inline atn::Matrix3x4 MultiplyMatrix(const Mtx a, const Mtx b) {
+    atn::Matrix3x4 result;
+    PSMTXConcat(a, b, result.m);
+    return result;
+}
+
 void SwingObject::fn_803FEF78(atn::Matrix3x4* matrix, const atn::NodeChunk& node) {
     if (node.mNameCrc == mWork.mNodes[0]) {
         if (mSwing->mWindVec > 0.0f) {
@@ -228,10 +236,10 @@ void SwingObject::fn_803FEF78(atn::Matrix3x4* matrix, const atn::NodeChunk& node
         } else if (mSwing->mWindVec < 0.0f) {
             RotateAxis(*matrix, mWork.mAxis1, mWork.mUnk30);
         }
-        *matrix *= MakeAxisRotation(mWork.mAxis1, -mWork.mUnk18);
+        *matrix = MultiplyMatrix(matrix->m, MakeAxisRotation(mWork.mAxis1, -mWork.mUnk18).m);
     } else {
-        *matrix *= MakeAxisRotation(mWork.mAxis1, -mWork.mUnk1C);
-        *matrix *= MakeAxisRotation(mWork.mAxis2, -mWork.mUnk20);
+        *matrix = MultiplyMatrix(matrix->m, MakeAxisRotation(mWork.mAxis1, -mWork.mUnk1C).m);
+        *matrix = MultiplyMatrix(matrix->m, MakeAxisRotation(mWork.mAxis2, -mWork.mUnk20).m);
     }
 }
 

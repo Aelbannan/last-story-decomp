@@ -72,6 +72,22 @@ void EnemySeaLizerd::fn_80354910() {
     } while (csv.NextLine());
 }
 
+inline void EnemySeaLizerd::ControlAppear() {
+    mUnk12A7_20 = 0;
+    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        FinishAction();
+        mUnk570 = 0.0f;
+        mUnk574.Set(0.0f, 0.0f, 0.0f);
+        mUnk6B8.Set(0.0f, 0.0f, 0.0f);
+        fn_80161570(320, 0, 0, -1.0f, -1.0f);
+        const db::Skill* skill = db::GetSkill(mAppearSkillId);
+        atn::Vector3 position = mPosition;
+        position.y += 5.0f;
+        BattleTask* battle = BattleTask::instance_;
+        battle->Explode(this, skill, battle->GetHitId(), position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+    }
+}
+
 void EnemySeaLizerd::LoopExecute() {
     if (mUnk12A7_04) {
         fn_800E2FE0();
@@ -79,19 +95,7 @@ void EnemySeaLizerd::LoopExecute() {
     }
     switch (mActionMode) {
     case 6:
-        mUnk12A7_20 = 0;
-        if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            FinishAction();
-            mUnk570 = 0.0f;
-            mUnk574.Set(0.0f, 0.0f, 0.0f);
-            mUnk6B8.Set(0.0f, 0.0f, 0.0f);
-            fn_80161570(320, 0, 0, -1.0f, -1.0f);
-            const db::Skill* skill = db::GetSkill(mAppearSkillId);
-            atn::Vector3 position = mPosition;
-            position.y += 5.0f;
-            BattleTask* battle = BattleTask::instance_;
-            battle->Explode(this, skill, battle->GetHitId(), position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
-        }
+        ControlAppear();
         Update();
         fn_8014C540();
         break;

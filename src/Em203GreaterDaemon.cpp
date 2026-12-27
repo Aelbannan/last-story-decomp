@@ -291,6 +291,23 @@ bool Em203GreaterDaemon::Query() {
     return false;
 }
 
+inline void Em203GreaterDaemon::UpdateGroundWait() {
+    atn::Vector3 target(mUnk14B0->GetPosition());
+    atn::Vector3 distance(target - mPosition);
+    LengthXZ(distance);
+    if ((mStatus.mUnk0C & 4) != 4) {
+        if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.4f) {
+            mUnk14C0 = 4;
+        } else {
+            mUnk14C0 = 0;
+        }
+        StartTakeOff();
+    } else {
+        fn_8028B75C(1);
+    }
+    mUnk153C++;
+}
+
 void Em203GreaterDaemon::LoopExecute() {
     fn_8028ADF4();
     if (mAIData.mUnkC0 == 0) {
@@ -333,36 +350,9 @@ void Em203GreaterDaemon::LoopExecute() {
                 fn_8028E488();
                 mUnk153C++;
                 break;
-            case 14: {
-                atn::Vector3 target(mUnk14B0->GetPosition());
-                atn::Vector3 distance(target - mPosition);
-                LengthXZ(distance);
-                if ((mStatus.mUnk0C & 4) != 4) {
-                    if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.4f) {
-                        mUnk14C0 = 4;
-                    } else {
-                        mUnk14C0 = 0;
-                    }
-                    ResetAction();
-                    mActionMode = 17;
-                    mModel.SetUnk34C(1);
-                    mModel.SetUnk20(0, 1.0f);
-                    mModel.SetMotionSpeed(0, 1.0f);
-                    mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
-                    SetControlMode(6);
-                    SetUnk560(4);
-                    GameScene* scene = GameTask::GetInstance()->GetScene();
-                    int no = scene->fn_803C1560(mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
-                    const gs::MovePoint* point = &scene->mUnk98[no - 1];
-                    mUnk151C = point->mPosition - mPosition;
-                    mUnk1528 = atn::NormalizeAngle(GetRotation(mUnk1978 - point->mPosition).y - mRotation.y);
-                    mUnk153C = 0;
-                } else {
-                    fn_8028B75C(1);
-                }
-                mUnk153C++;
+            case 14:
+                UpdateGroundWait();
                 break;
-            }
             case 17: {
                 float start = 24.999f;
                 float length = 20.0f;

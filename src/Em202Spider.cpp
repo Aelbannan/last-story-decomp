@@ -44,10 +44,10 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     return rotation;
 }
 
-// Middle of the player and the friends that are alive.
-static inline atn::Vector3 GetPartyCenter() {
+// Middle of the player and the friends that are alive. Inlined, the registers show it; the name is descriptive.
+static inline void GetPartyCenter(atn::Vector3& position) {
     int count = 1;
-    atn::Vector3 position = lbl_807C7030;
+    position = lbl_807C7030;
     position = PlayerManager::instance_->GetHead()->mPosition;
     for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
         if ((chara->mStatus.mUnk0C & 0x20) != 0x20) {
@@ -57,7 +57,6 @@ static inline atn::Vector3 GetPartyCenter() {
     }
     float scale = 1.0f / count;
     position *= scale;
-    return position;
 }
 
 // Keeps an index inside a closed path of count points.
@@ -864,18 +863,7 @@ void Em202Spider::fn_80281924(CharaTask* target) {
             if (player->mUnk12A4_10) {
                 position = player->mPosition;
             } else {
-                int count = 1;
-                position = lbl_807C7030;
-                position = player->mPosition;
-                for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0;
-                     chara = chara->GetNext()) {
-                    if ((chara->mStatus.mUnk0C & 0x20) != 0x20) {
-                        count++;
-                        position += chara->mPosition;
-                    }
-                }
-                float scale = 1.0f / count;
-                position *= scale;
+                GetPartyCenter(position);
             }
             mRotation = GetRotation((position - mPosition).GetNormalize());
         }
@@ -945,7 +933,8 @@ void Em202Spider::fn_80281F88() {
         }
     }
     // The needle points are half as many. Takes the ones that are far from the players.
-    atn::Vector3 center = GetPartyCenter();
+    atn::Vector3 center;
+    GetPartyCenter(center);
     int count = mUnk14C0.size();
     int needle;
     if (outer % 2 == 1) {

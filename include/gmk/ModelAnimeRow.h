@@ -15,7 +15,8 @@ namespace gmk {
 
 // "MATALPHA" row: fades a material. sizeof 0x1C.
 struct Unk803F3334 {
-    Unk803F3334();  // 0x803F3334
+    // 0x803F3334, weak: its 1.0f is in the constant pool of gmk::SparkCube after Query.
+    Unk803F3334() : mMaterial(0), mStart(0), mDuration(0), mUnk0C(1.0f), mUnk10(1.0f), mUnk14(-1), mUnk18(0) {}
 
     void fn_803EBC44(atn::CsvTab* csv, atn::Model* model);  // reads the row
     void fn_803EBD6C(atn::Model* model, const char* name, int start, int duration, float alpha);
@@ -32,7 +33,7 @@ struct Unk803F3334 {
 
 // "NODEVIS" row: shows a node up to a frame. sizeof 0x08.
 struct Unk803F3360 {
-    Unk803F3360();  // 0x803F3360
+    Unk803F3360() : mNodeCrc(0), mStart(-1) {}  // 0x803F3360, weak
 
     void fn_803EC0A4(atn::CsvTab* csv, atn::Model* model);  // reads the row
     void fn_803EC0F8(atn::Model* model);  // changes the node for the current frame
@@ -43,7 +44,8 @@ struct Unk803F3360 {
 
 // "MATGLOW" row: makes a material glow when a player is near. sizeof 0x1C.
 struct Unk803F3374 {
-    Unk803F3374();  // 0x803F3374
+    // 0x803F3374, weak
+    Unk803F3374() : mMaterial(0), mUnk04(1.0f), mUnk08(0.0f), mUnk0C(0.0f), mUnk10(-1), mUnk14(-1), mUnk18(-1) {}
 
     void Load(atn::CsvTab* csv, atn::Model* model);  // reads the row, inlined in 0x803F33A4; the name is descriptive
     void fn_803F42C8(atn::Model* model);             // changes the material for the nearest character

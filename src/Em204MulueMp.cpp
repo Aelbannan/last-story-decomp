@@ -22,11 +22,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Static function of SpecialEnemyBase.
-}
-
 // Colors of one material by mUnk1518 of Em204MulueMp, sizeof 0x34. The name is descriptive.
 struct MaterialColor {
     const char* mName;    // +0x00

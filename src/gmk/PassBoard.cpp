@@ -89,6 +89,10 @@ inline void PassBoard::UpdateColli() {
     mColli.fn_800575BC(colliPos, mRotation, mUnk854);
 }
 
+inline void PassBoard::PlaySE(const atn::Vector3& position) {
+    atn::SE::Play(sUnk808867C0, position, 1.0f, 0, -1);
+}
+
 void PassBoard::LoopExecute() {
     if (mState == 0) {
         Slot8();
@@ -113,7 +117,7 @@ void PassBoard::LoopExecute() {
             if (prevState != i && i == 2) {
                 atn::Vector3 sePos(-60.0f, 0.0f, 0.0f);
                 sePos.fn_80011410(atn::EulerMatrix(mRotation));
-                atn::SE::Play(sUnk808867C0, sePos, 1.0f, 0, -1);
+                PlaySE(sePos);
             }
             break;
         }

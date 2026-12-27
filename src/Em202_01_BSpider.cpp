@@ -374,6 +374,22 @@ void Em202_01_BSpider::fn_80271104() {
     }
 }
 
+// Middle of the player and the friends that are alive. Always inlined: the registers show the
+// call, the order of the constants the place of the definition. The name is descriptive.
+void Em202_01_BSpider::GetPartyCenter(atn::Vector3& position) {
+    int count = 1;
+    position = lbl_807C7030;
+    position = PlayerManager::instance_->GetHead()->mPosition;
+    for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
+        if ((chara->mStatus.mUnk0C & 0x20) != 0x20) {
+            count++;
+            position += chara->mPosition;
+        }
+    }
+    float scale = 1.0f / count;
+    position *= scale;
+}
+
 void Em202_01_BSpider::fn_802714B0() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         switch (mUnk14D8) {
@@ -472,17 +488,7 @@ void Em202_01_BSpider::fn_80271DAC(CharaTask* target) {
         if (player->mUnk12A4_10) {
             position = player->mPosition;
         } else {
-            int count = 1;
-            position = lbl_807C7030;
-            position = player->mPosition;
-            for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-                if ((chara->mStatus.mUnk0C & 0x20) != 0x20) {
-                    count++;
-                    position += chara->mPosition;
-                }
-            }
-            float scale = 1.0f / count;
-            position *= scale;
+            GetPartyCenter(position);
         }
         mRotation = GetRotation((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;

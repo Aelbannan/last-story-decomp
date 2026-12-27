@@ -116,16 +116,20 @@ inline void Em302KrakenMp::UpdatePosition() {
     }
 }
 
-inline void Em302KrakenMp::UpdateWait() {
-    SetControlMode(3);
+inline void Em302KrakenMp::MoveWait() {
     atn::Vector3 rotation = mRotation;
     float speed = 0.0f;
     float rate = 1.0f;
     if (mCtrlMode == 6) {
         fn_8013A258();
-    } else {
-        fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+        return;
     }
+    fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+}
+
+inline void Em302KrakenMp::UpdateWait() {
+    SetControlMode(3);
+    MoveWait();
     fn_802E03F0();
 }
 

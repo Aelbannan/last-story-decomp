@@ -603,7 +603,7 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
     if (mActionMode != 6 && mActionMode != 9 && mActionMode != 7) {
         ControlMotion();
     }
-    move.y += 2.0f * (time * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030)));
+    move.y += 2.0f * (time * Config::instance_->GetGravity());
     move.x += mUnk6B8.x * MIN(1.0f, time);
     move.z += mUnk6B8.z * MIN(1.0f, time);
     move.y += mUnk6B8.y;

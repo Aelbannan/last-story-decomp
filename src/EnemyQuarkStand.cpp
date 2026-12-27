@@ -1493,7 +1493,7 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
         atn::DirectionToRotation(mUnk16F8);
     }
     mPosition.y = 0.0f;
-    const Inventory::Equipment* equip = &Inventory::instance_->mEquipment[2];
+    const Inventory::Equipment* equip = &Inventory::instance_->GetEquipment(2);
     for (int i = 0; i < 2; i++) {
         const ArmsParam* weapon = fn_80206B14(0, equip->mWeapon[i].mNumber);
         if (weapon != 0) {

@@ -80,6 +80,7 @@ public:
 private:
     // Inlined everywhere, the names are descriptive.
     void ResetAction();
+    int SelectTacklePoint() const;  // inlined in 0x802CC4C8, the name is descriptive
     void SetAction(int mode);
     void StartRoar();
     void StartCatch();

@@ -31,6 +31,11 @@ public:
 
     // Methods, by address. Real names are not known.
     void fn_8025B9EC();           // moves the character
+    // The four are inlined in LoopExecute (0x8025ACA0): the order of the stack slots shows them. The names are descriptive.
+    atn::Color GetBarrierColor() const;
+    void PlayBarrierEfp();
+    void ControlBarrier();        // action mode 9
+    void UpdateMagicFlag();       // local flag 236: the magic began
     void fn_8025BD1C();           // action mode 7: charges a skill
     void fn_8025BF58();           // action mode 8: explosion at the target
     void fn_8025C29C(int index);  // starts action mode 7

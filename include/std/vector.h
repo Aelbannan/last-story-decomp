@@ -125,6 +125,7 @@ public:
     }
 
     size_type size() const { return mSize; }
+    bool empty() const { return mSize == 0; }
     T& back() { return mData[mSize - 1]; }
     size_type capacity() const { return mCapacity.first(); }
     static size_type max_size() { return (size_type)-1 / sizeof(T); }
@@ -584,9 +585,11 @@ public:
     const_iterator begin() const { return const_iterator((const T*)this->mData); }
     iterator end() { return iterator((T*)this->mData + this->mSize); }
     const_iterator end() const { return const_iterator((const T*)this->mData + this->mSize); }
-    size_type size() const { return base::size(); }
+    // One function for all scalars of the same size (0x800E0AA8, 0x800E0AB0), as __vec_deleter<unsigned long>::size() in
+    // LastWorld_tools.rso.
+    using base::size;
+    using base::empty;
     size_type capacity() const { return base::capacity(); }
-    bool empty() const { return this->mSize == 0; }
     // The element is converted, not the pointer to all of them (0x80495788, 0x800DBC1C).
     T& operator[](size_type index) { return (T&)this->mData[index]; }
     const T& operator[](size_type index) const { return (const T&)this->mData[index]; }

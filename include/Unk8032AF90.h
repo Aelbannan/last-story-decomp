@@ -73,7 +73,7 @@ public:
         }
     }
     // Fills the polynomials of one coordinate: natural cubic spline through the values.
-    void fn_8032B7F0(const float* values, Polynomial* polynomials) const {
+    void fn_8032B7F0(const float* values, Polynomial* polynomials) {
         std::vector<float> gamma(mUnk00);
         std::vector<float> delta(mUnk00);
         std::vector<float> slope(mUnk00);

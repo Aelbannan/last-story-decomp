@@ -1634,7 +1634,7 @@ Em003LesserDaemon.cpp:
 	.rodata     start:0x80743540 end:0x80743AA8
 	.sdata2     start:0x80883268 end:0x80883338
 
-Em005DoppelGanger.cpp:
+em005_doppel_ganger.cpp:
 	.text       start:0x80250A24 end:0x8025457C
 	.ctors      start:0x8072D324 end:0x8072D328
 	.rodata     start:0x80743AA8 end:0x80743C70
@@ -1691,6 +1691,7 @@ Em202_01_BSpider.cpp:
 	.ctors      start:0x8072D32C end:0x8072D330
 	.rodata     start:0x807448D8 end:0x807449E8
 	.data       start:0x80784F08 end:0x80785078
+	.bss        start:0x807C8338 end:0x807C8398
 	.sdata2     start:0x80883798 end:0x80883818
 
 Em202ForestSpider.cpp:
@@ -1990,11 +1991,13 @@ EnemyTasha.cpp:
 
 EnemyTask.cpp:
 	.text       start:0x8035B534 end:0x8035BC84
+	.rodata     start:0x8074B388 end:0x8074B398
 	.data       start:0x80789A08 end:0x80789B00
 	.sdata2     start:0x808855F8 end:0x80885600
 
-EnemyTrista.cpp:
+enemy_trista.cpp:
 	.text       start:0x8035BC84 end:0x8035DF48
+	.rodata     start:0x8074B398 end:0x8074B528
 	.data       start:0x80789B00 end:0x80789CB8
 	.sdata2     start:0x80885600 end:0x80885670
 

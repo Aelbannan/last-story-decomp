@@ -148,19 +148,6 @@ void Em209SmallGolem::StartRevive(CharaTask* chara) {
     mUnk154C = chara;
 }
 
-void Em209SmallGolem::StartAttack() {
-    fn_802CFAE4();
-    mActionMode = 8;
-    SetControlMode(3);
-    StartMotion(319, 0);
-    atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
-    direction.y = 0.0f;
-    if (!IsZero(direction)) {
-        direction.fn_800F7FF0();
-    }
-    mRotation = GetRotation(direction);
-}
-
 void Em209SmallGolem::ControlNeedle() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartWait();
@@ -173,7 +160,7 @@ void Em209SmallGolem::ControlNeedle() {
     }
 }
 
-void Em209SmallGolem::ControlAppear() {
+inline void Em209SmallGolem::ControlAppear() {
     if (mUnk14C0 >= 60) {
         mPosition = mUnk14F0;
         StartWait();
@@ -423,6 +410,19 @@ void Em209SmallGolem::fn_802CF054() {
         return;
     }
     fn_8013CB68(speed, rotation, mMoveSpeed * rate, 0);
+}
+
+void Em209SmallGolem::StartAttack() {
+    fn_802CFAE4();
+    mActionMode = 8;
+    SetControlMode(3);
+    StartMotion(319, 0);
+    atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
+    direction.y = 0.0f;
+    if (!IsZero(direction)) {
+        direction.fn_800F7FF0();
+    }
+    mRotation = GetRotation(direction);
 }
 
 void Em209SmallGolem::fn_802CF3AC() {

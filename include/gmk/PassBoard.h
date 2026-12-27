@@ -37,6 +37,7 @@ public:
     virtual void Slot26(int state);
 
     void UpdateColli();  // inlined in LoopExecute, name is descriptive
+    void PlaySE(const atn::Vector3& position);  // inlined in LoopExecute (stack slot of the handle), descriptive
 
     static PassBoard* SetTask(atn::Task* parent, int id, int no);  // 0x8042D628
 

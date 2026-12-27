@@ -151,6 +151,49 @@ bool Em101ElderZesyaSecond::Query() {
     return false;
 }
 
+inline atn::Color Em101ElderZesyaSecond::GetBarrierColor() const {
+    return mUnk15D4 == 0 ? atn::Color(0.0f, 1.0f, 0.35f, 1.0f) : atn::Color(1.0f, 0.3f, 0.0f, 1.0f);
+}
+
+inline void Em101ElderZesyaSecond::PlayBarrierEfp() {
+    atn::EffectManager::GetInstance()->PlayEfp(mUnk155C, &mModel, 0, lbl_807C7030, lbl_807C7030, 1.0f,
+                                               GetBarrierColor(), -1, -1, 1);
+}
+
+inline void Em101ElderZesyaSecond::ControlBarrier() {
+    float frame = mModel.GetMotionFrame(0);
+    if (fabsf(frame - 24.0f) < FLT_EPSILON) {
+        mUnk1554 = 1;
+        mUnk1558 = 0;
+        atn::EffectManager::instance_->mDirector.mUnk6C = 2;
+        atn::eff::nbEffGroup(this, 1001);
+        PlayBarrierEfp();
+        atn::EffectManager::instance_->mDirector.mUnk6C = 0;
+        atn::SE::Play(sBarrierSounds[0], mPosition, 1.0f, 0, -1);
+        int flag = mUnk15D4 == 0 ? 233 : 234;
+        if (GameTask::instance_->GetLocalFlag(flag) == 0) {
+            GameTask::instance_->SetLocalFlag(flag, 1);
+        }
+        wchar_t text[256];
+        memset(text, 0, sizeof(text));
+        const wchar_t* format = lbl_8087F1E4->GetText(82);
+        atn::swprintf(text, format, mUnk60->mName);
+        BattleTask::instance_->fn_80109828(text);
+    } else if (frame >= mModel.GetMotionEndFrame(0)) {
+        mUnkFB8 = 0.0f;
+        ResetAction();
+        mActionMode = 0;
+        SetControlMode(3);
+    }
+}
+
+inline void Em101ElderZesyaSecond::UpdateMagicFlag() {
+    if (mUnk560 == 30 && mControl && static_cast<chr::ControlMagic*>(mControl.get())->IsUnk1D() &&
+        GameTask::instance_->GetLocalFlag(236) == 0) {
+        GameTask::instance_->SetLocalFlag(236, 1);
+    }
+}
+
 void Em101ElderZesyaSecond::LoopExecute() {
     mUnk14D0 = mAIData.mTarget;
     if (mUnk14D0 == 0) {
@@ -204,43 +247,12 @@ void Em101ElderZesyaSecond::LoopExecute() {
                     }
                 }
                 break;
-            case 9: {
-                float frame = mModel.GetMotionFrame(0);
-                if (fabsf(frame - 24.0f) < FLT_EPSILON) {
-                    mUnk1554 = 1;
-                    mUnk1558 = 0;
-                    atn::EffectManager::instance_->mDirector.mUnk6C = 2;
-                    atn::eff::nbEffGroup(this, 1001);
-                    atn::EffectManager::GetInstance()->PlayEfp(
-                        mUnk155C, &mModel, 0, lbl_807C7030, lbl_807C7030, 1.0f,
-                        atn::Color(mUnk15D4 == 0 ? atn::Color(0.0f, 1.0f, 0.35f, 1.0f)
-                                                 : atn::Color(1.0f, 0.3f, 0.0f, 1.0f)),
-                        -1, -1, 1);
-                    atn::EffectManager::instance_->mDirector.mUnk6C = 0;
-                    atn::SE::Play(sBarrierSounds[0], mPosition, 1.0f, 0, -1);
-                    int flag = mUnk15D4 == 0 ? 233 : 234;
-                    if (GameTask::instance_->GetLocalFlag(flag) == 0) {
-                        GameTask::instance_->SetLocalFlag(flag, 1);
-                    }
-                    wchar_t text[256];
-                    memset(text, 0, sizeof(text));
-                    const wchar_t* format = lbl_8087F1E4->GetText(82);
-                    atn::swprintf(text, format, mUnk60->mName);
-                    BattleTask::instance_->fn_80109828(text);
-                } else if (frame >= mModel.GetMotionEndFrame(0)) {
-                    mUnkFB8 = 0.0f;
-                    ResetAction();
-                    mActionMode = 0;
-                    SetControlMode(3);
-                }
+            case 9:
+                ControlBarrier();
                 break;
-            }
             default:
                 if (mCtrlMode == 6) {
-                    if (mUnk560 == 30 && mControl && static_cast<chr::ControlMagic*>(mControl.get())->IsUnk1D() &&
-                        GameTask::instance_->GetLocalFlag(236) == 0) {
-                        GameTask::instance_->SetLocalFlag(236, 1);
-                    }
+                    UpdateMagicFlag();
                 } else {
                     SetControlMode(3);
                 }

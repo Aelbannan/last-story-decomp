@@ -97,6 +97,7 @@ public:
     void SetState(int state);
     void SelectReinforce();
     void UpdatePosition();
+    void MoveWait();  // inlined in UpdateWait
     void UpdateWait();
     void UpdateDisappear();
     void StartShades();
