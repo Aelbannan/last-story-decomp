@@ -940,7 +940,7 @@ config.libs.append({
         Object(Matching, "gmk/RotaryRoom.cpp"),
         Object(Matching, "gmk/SparkCube.cpp"),
         Object(NonMatching, "gmk/InteractionSpot.cpp"),
-        Object(NonMatching, "gmk/MapLift.cpp"),
+        Object(Matching, "gmk/MapLift.cpp"),
         Object(Matching, "gmk/TodomeCountUp.cpp"),
         Object(Matching, "gmk/RandomMerchant.cpp"),
         Object(NonMatching, "gmk/CharaObj.cpp"),

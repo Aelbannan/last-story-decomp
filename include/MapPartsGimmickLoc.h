@@ -72,6 +72,7 @@ public:
     void fn_80499D60(MapPartsArea* area);    // 0x80499D60: sets the scene of the area of each swing
 
     const char* GetFileName() const { return mFile.GetName(); }  // inlined in 0x8049E480, name descriptive
+    const atn::LH_Binary& GetFile() const { return mFile; }      // inlined in 0x80429964, name descriptive
 
 private:
     int mUnk50;                              // +0x050: 0, step of Query

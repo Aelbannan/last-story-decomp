@@ -67,7 +67,7 @@ bool MapLift::Query() {
         for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
             switch (part->GetType()) {
             case 0:
-                if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetName())) {
+                if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetModel().GetName())) {
                     unitNum++;
                 }
                 break;
@@ -77,7 +77,7 @@ bool MapLift::Query() {
                 }
                 break;
             case 5:
-                if (IsTargetLocator(static_cast<MapPartsGimmickLoc*>(part)->GetFileName())) {
+                if (IsTargetLocator(static_cast<MapPartsGimmickLoc*>(part)->GetFile().GetName())) {
                     unitNum++;
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
@@ -91,46 +91,50 @@ bool MapLift::Query() {
         }
         mUnits.Create(unitNum);
 
-        int unitNo = 0;
+        unitNum = 0;
         for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
             switch (part->GetType()) {
-            case 0:
-                if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetName())) {
-                    Unit& unit = mUnits[unitNo];
+            case 0: {
+                MapPartsModel* modelPart = static_cast<MapPartsModel*>(part);
+                if (IsTargetLocator(modelPart->GetModel().GetName())) {
+                    atn::Model* model = &modelPart->GetModel();
+                    Unit& unit = mUnits[unitNum];
                     unit.mType = 0;
-                    unit.mModel = &static_cast<MapPartsModel*>(part)->GetModel();
-                    unit.mBasePos = static_cast<MapPartsModel*>(part)->GetModel().fn_80266154().GetTranslation();
-                    unitNo++;
+                    unit.mModel = model;
+                    unit.mBasePos = model->fn_80266154().GetTranslation();
+                    unitNum++;
                 }
                 break;
-            case 4:
-                if (IsTargetLocator(static_cast<MapPartsLocatorSet*>(part)->GetName())) {
-                    MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
+            }
+            case 4: {
+                MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
+                if (IsTargetLocator(set->GetName())) {
                     for (int i = 0; i < set->GetBuildingNum(); i++) {
                         MapLocatorInstance* building = set->GetBuilding(i);
-                        Unit& unit = mUnits[unitNo];
+                        Unit& unit = mUnits[unitNum];
                         unit.mType = 1;
                         unit.mBuilding = building;
                         unit.mBasePos = building->mInstance.mMtx.GetTranslation();
-                        unitNo++;
+                        unitNum++;
                     }
                 }
                 break;
+            }
             case 5:
-                if (IsTargetLocator(static_cast<MapPartsGimmickLoc*>(part)->GetFileName())) {
-                    Unit& locUnit = mUnits[unitNo];
+                if (IsTargetLocator(static_cast<MapPartsGimmickLoc*>(part)->GetFile().GetName())) {
+                    Unit& locUnit = mUnits[unitNum];
                     locUnit.mType = 3;
                     locUnit.mGimmickLoc = static_cast<MapPartsGimmickLoc*>(part);
                     locUnit.mBasePos = lbl_807C7030;
-                    unitNo++;
+                    unitNum++;
                     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
                         if (gimmick->GetParent() == part) {
-                            Unit& unit = mUnits[unitNo];
+                            Unit& unit = mUnits[unitNum];
                             unit.mType = 2;
                             unit.mGimmick = gimmick;
                             unit.mBasePos = gimmick->GetPosition();
-                            unitNo++;
+                            unitNum++;
                         }
                     }
                 }
