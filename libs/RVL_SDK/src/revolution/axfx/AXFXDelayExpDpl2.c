@@ -6,11 +6,9 @@
 
 static BOOL __InitParams(AXFX_DELAY_EXP_DPL2* fx);
 
-#pragma scheduling off
-u32 AXFXDelayExpGetMemSizeDpl2(const AXFX_DELAY_EXP_DPL2* fx) {
+u32 AXFXDelayExpGetMemSizeDpl2(AXFX_DELAY_EXP_DPL2* fx) {
     return (u32)(s32)(32.0f * fx->delayTimeMax) << 4;
 }
-#pragma scheduling on
 
 BOOL AXFXDelayExpInitDpl2(AXFX_DELAY_EXP_DPL2* fx) {
     BOOL nested;

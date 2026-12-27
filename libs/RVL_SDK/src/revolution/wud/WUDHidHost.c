@@ -1,10 +1,14 @@
+#include "revolution/WUD/WUDInternal.h"
+
+#include <revolution/BTE.h>
+#include <revolution/OS.h>
 #include <revolution/WUD.h>
 
 #include <string.h>
 
-#define DEBUGPrint WUD_DEBUGPrint
+#define DEBUGPrint(...)
 
-// TODO(kiwi) Is this from BTA?
+// Not in the public list of the events of the stack.
 #define WUD_HH_CUSTOM_EVT 15
 
 typedef struct WUD_HH_EVT15 {
@@ -251,11 +255,6 @@ void WUDiHidHostEventCallback(tBTA_HH_EVT event, tBTA_HH* pData) {
     }
 }
 
-/* After callback string pool + jumptable. */
-static char s_invalidAppId[] = "Invalid app_id [%d]\n";
-static char s_btaHhCoOpen[] = "bta_hh_co_open()\n";
-static char s_btaHhCoClose[] = "bta_hh_co_close()\n";
-
 void bta_hh_co_data(UINT8 handle, UINT8* pReport, UINT16 len,
                     tBTA_HH_PROTO_MODE mode, UINT8 subClass, UINT8 appId) {
 
@@ -269,7 +268,7 @@ void bta_hh_co_data(UINT8 handle, UINT8* pReport, UINT16 len,
             p->hidRecvCB(handle, pReport, len);
         }
     } else {
-        DEBUGPrint(s_invalidAppId, appId);
+        DEBUGPrint("Invalid app_id [%d]\n", appId);
     }
 }
 
@@ -281,14 +280,14 @@ void bta_hh_co_open(UINT8 handle, UINT8 subClass, UINT16 attrMask,
 #pragma unused(attrMask)
 #pragma unused(appId)
 
-    DEBUGPrint(s_btaHhCoOpen);
+    DEBUGPrint("bta_hh_co_open()\n");
 }
 
 void bta_hh_co_close(UINT8 handle, UINT8 appId) {
 #pragma unused(handle)
 #pragma unused(appId)
 
-    DEBUGPrint(s_btaHhCoClose);
+    DEBUGPrint("bta_hh_co_close()\n");
 }
 
 BOOLEAN

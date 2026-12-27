@@ -72,7 +72,7 @@ private:
     void fn_804392C0();               // 0x804392C0: starts one gust and its items
     void fn_80439574(Unk288* unit);   // 0x80439574: starts one item
     void fn_8043A08C(Unk288* unit);   // 0x8043A08C: one frame of an item
-    int fn_8043A530();                // 0x8043A530: number of items that the player can see; not called
+    int fn_8043A530() const;                // 0x8043A530: number of items that the player can see; not called
 
     atn::static_vector<WindBox, 4> mUnkF4;  // +0xF4
     Unk288 mUnk288[8];         // +0x288

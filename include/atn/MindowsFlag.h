@@ -14,9 +14,8 @@ public:
         mMask = mask;
     }
 
-    virtual ~MindowsFlag();
     virtual void Activate();
-    virtual void Draw(MindowsDrawParam* param, int indent, int* rowCounter);
+    virtual void Draw(const MindowsDrawParam* param, int indent, int* rowCounter);
 
     unsigned int* mValue;  // +0x58
     unsigned int mMask;    // +0x5C

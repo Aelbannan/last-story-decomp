@@ -30,11 +30,6 @@
 #include "db/TreasureTable.h"
 #include "gmk/Leaf.h"
 
-// Functions that are not decompiled yet, called through their current symbols.
-extern "C" {
-int fn_80450B60(int itemId);
-}
-
 namespace gmk {
 
 static const char* const SE_NAMES[] = {"SE_UICOM_011", "SE_UICOM_008", "SE_TWGIM_022", 0};
@@ -57,8 +52,8 @@ static inline bool IsVisible(const atn::Vector3& start, const atn::Vector3& end,
 }
 
 // Does the camera show what the player looks at?
-static inline bool CanCatch(const GameCamera& camera) {
-    return camera.mMode == 1 || camera.mMode == 3 || camera.mMode == 4;
+static inline bool CanCatch(int mode) {
+    return mode == 1 || mode == 3 || mode == 4;
 }
 
 // Sphere around the first player, or around the camera if there is none.
@@ -68,7 +63,7 @@ static inline atn::Sphere GetPlayerSphere() {
     if (player != 0) {
         sphere = player->mUnk614;
     } else {
-        sphere.mCenter = atn::RenderManager::instance_->mCamera.GetPosition();
+        sphere.mCenter = atn::RenderManager::GetInstance()->GetCamera().GetPosition();
         sphere.mRadius = 5.0f;
     }
     return sphere;
@@ -122,10 +117,10 @@ WindyItem::~WindyItem() {}
 inline void WindyItem::WindBox::Update() {
     mDirection.Set(0.0f, 0.0f, 1.0f);
     mDirection.fn_80011410(atn::RotMatrix('y', mRotation));
-    mBound.mHalfSize.Set(mWidth * 0.5f, mHeight * 0.5f, mDepth * 0.5f);
+    mBound.mHalfSize.Set(mWidth / 2.0f, mHeight / 2.0f, mDepth / 2.0f);
     mBound.mMatrix.SetIdentity();
     mBound.mMatrix.fn_80149624(mRotation);
-    mBound.mMatrix.SetTranslation(mPosition + mDirection * mDepth * 0.5f + atn::Vector3(0.0f, mHeight * 0.5f, 0.0f));
+    mBound.mMatrix.SetTranslation(mPosition + mDirection * mDepth / 2.0f + atn::Vector3(0.0f, mHeight / 2.0f, 0.0f));
 }
 
 inline void WindyItem::ResetTimer() {
@@ -209,7 +204,7 @@ void WindyItem::LoopExecute() {
     }
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
     GameTask* game = GameTask::instance_;
-    if (game != 0 && player != 0 && CanCatch(game->mCamera)) {
+    if (game != 0 && player != 0 && CanCatch(game->mCamera.GetMode())) {
         float range = 600.0f;
         if (mUnkEF8 != 0 && mUnkEF8->mDirection.fn_801A03E8(player->fn_8014052C()) < 0.0f) {
             range = 200.0f;
@@ -288,7 +283,7 @@ void WindyItem::LoopExecute() {
             int num;
             if (table != 0 && fn_8021D9D4(table, &treasure, name, mUnkEE4 - 1) && treasure > 0 &&
                 fn_8021E4E4(&itemId, &num, treasure, 1)) {
-                int isUnk = fn_80450B60(itemId);
+                int isUnk = Unk8044D710::fn_80450B60(itemId);
                 if (Inventory::instance_ != 0) {
                     int mapType = -1;
                     int mapNo = -1;
@@ -342,8 +337,9 @@ void WindyItem::Draw() {
         if (unit.mUnk00 == 2) {
             atn::DrawHelper::instance_->DrawLineSphere(unit.mUnk04.GetTranslation(), 1.0f, 0.0f, 0xFFFF8800);
             for (float rate = 0.0f; rate < 1.0f; rate += 0.01f) {
-                atn::DrawHelper::instance_->DrawLine(unit.mPath.GetPosition(rate), unit.mPath.GetPosition(rate + 0.01f), 0.0f,
-                                                     0x5500FFFF);
+                atn::Vector3 start = unit.mPath.GetPosition(rate);
+                atn::Vector3 end = unit.mPath.GetPosition(rate + 0.01f);
+                atn::DrawHelper::instance_->DrawLine(start, end, 0.0f, 0x5500FFFF);
             }
         }
     }
@@ -465,7 +461,7 @@ void WindyItem::fn_80439574(Unk288* unit) {
     if (player != 0) {
         playerPosition = player->mPosition;
     } else {
-        playerPosition = atn::RenderManager::instance_->mCamera.GetPosition();
+        playerPosition = atn::RenderManager::GetInstance()->GetCamera().GetPosition();
     }
     atn::ColliSegment line;
     line.mStart = mUnkEF8->mPosition;
@@ -476,8 +472,7 @@ void WindyItem::fn_80439574(Unk288* unit) {
     atn::Vector3 points[12];
     for (int i = 0; i < count; i++) {
         points[i] = start + mUnkEF8->mDirection * (1000.0f / count) * i;
-        float y = height * RANDOM_RATE() + 5.0f;
-        atn::Vector3 offset(width * RANDOM_RATE() - 0.5f * width, y, 0.0f);
+        atn::Vector3 offset(width * RANDOM_RATE() - 0.5f * width, height * RANDOM_RATE() + 5.0f, 0.0f);
         offset.fn_80011410(matrix);
         points[i] += offset;
     }
@@ -539,7 +534,7 @@ void WindyItem::fn_8043A08C(Unk288* unit) {
     }
 }
 
-int WindyItem::fn_8043A530() {
+int WindyItem::fn_8043A530() const {
     if (mUnkEC8 <= 0 || mUnkEEC <= 0) {
         return 0;
     }
@@ -550,7 +545,7 @@ int WindyItem::fn_8043A530() {
     atn::Vector3 position = player->fn_801781B0();
     int num = 0;
     for (int i = 0; i < 8; i++) {
-        Unk288& unit = mUnk288[i];
+        const Unk288& unit = mUnk288[i];
         if ((unit.mUnk00 == 1 && unit.mUnk8C < 90) || unit.mUnk00 == 2) {
             if (IsVisible(position, unit.mUnk04.GetTranslation(), mUnkEF4)) {
                 num++;

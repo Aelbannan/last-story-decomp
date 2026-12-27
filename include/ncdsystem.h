@@ -1,53 +1,82 @@
 #ifndef NCDSYSTEM_H
 #define NCDSYSTEM_H
 
+#include <types.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-typedef struct OSThread OSThread;
-typedef struct OSMutex OSMutex;
+// Network configuration of the console ("NCD" library). NCDGetCurrentIfConfig, NCDGetCurrentIpConfig and
+// NCDiGetEnabledConfigList are named by their strings in the game; the names of the constants and members are
+// descriptive.
 
-typedef struct OSThreadQueue {
-    OSThread* head;
-    OSThread* tail;
-} OSThreadQueue;
+#define NCD_PROFILE_NUM 3
 
-struct OSMutex {
-    OSThreadQueue queue;
-    OSThread* thread;
-    int lock;
-    OSMutex* next;
-    OSMutex* prev;
+enum {
+    NCD_RESULT_SUCCESS = 0,
+    NCD_RESULT_FAILURE = -1,
+    NCD_RESULT_IPC_ERROR = -2,
+    NCD_RESULT_INVALID_ARGUMENT = -3,
+    NCD_RESULT_NO_THREAD = -5,
+    NCD_RESULT_NO_PROFILE = -7,
+    NCD_RESULT_NO_DEVICE = -8
 };
 
-typedef struct NCDSystem {
-    OSMutex mutex;
-    char reserved[8];
-    char state20[0x20];
-    char state40[0x20];
-} NCDSystem;
+enum {
+    NCD_MEDIA_WIRELESS = 1,
+    NCD_MEDIA_WIRED = 2
+};
 
-extern NCDSystem s_ncdSystem;
-extern int s_ncdState;
-extern unsigned int s_ncdHeapLo;
-extern char __NCDVersion[];
-extern char* s_ncdVersion;
-extern char s_ncdSystemFileName[];
-extern char s_ncdHeapMsg[];
+typedef struct NCDWiredConfig {
+    u8 mUnk0[4];
+} NCDWiredConfig;
 
-int OSDisableInterrupts(void);
-void OSRestoreInterrupts(int enabled);
-void OSRegisterVersion(const char* version);
-void OSInitMutex(OSMutex* mutex);
-void OSLockMutex(OSMutex* mutex);
-char* IPCGetBufferLo(void);
-char* IPCGetBufferHi(void);
-void IPCSetBufferLo(char* lo);
-char* memset(char* dst, int value, unsigned int size);
-void OSPanic(const char* file, int line, const char* fmt, ...);
+typedef struct NCDWirelessConfig {
+    u8 mUnk000[2];
+    u8 mConfigMethod;  // +0x002
+    u8 mUnk003[0x159];
+} NCDWirelessConfig;
+
+typedef union NCDNetifConfig {
+    NCDWiredConfig mWired;
+    NCDWirelessConfig mWireless;
+} NCDNetifConfig;
+
+// 0x15E bytes
+typedef struct NCDIfConfig {
+    u8 mMedia;  // +0x000, NCD_MEDIA_
+    u8 mUnk001;
+    NCDNetifConfig mNetif;  // +0x002
+} NCDIfConfig;
+
+typedef struct NCDIpProfile {
+    u8 mUnk00[0x14];
+} NCDIpProfile;
+
+typedef struct NCDAdjustProfile {
+    u8 mUnk00[0xC];
+} NCDAdjustProfile;
+
+typedef struct NCDProxyProfile {
+    u8 mUnk000[0x79C];
+} NCDProxyProfile;
+
+// 0x7C4 bytes
+typedef struct NCDIpConfig {
+    BOOL mUseDhcp;              // +0x000
+    BOOL mUseProxy;             // +0x004
+    NCDIpProfile mIp;           // +0x008
+    NCDAdjustProfile mAdjust;   // +0x01C
+    NCDProxyProfile mProxy;     // +0x028
+} NCDIpConfig;
 
 void NCDInit(void);
+s32 NCDGetCurrentIfConfig(NCDIfConfig* config);  // 0x80697D34
+s32 NCDGetCurrentIpConfig(NCDIpConfig* config);  // 0x80697E2C
+s32 fn_80697F84(void);                           // state of the connection, or an error
+s32 fn_80698088(u8* address);                    // copies the 6 bytes of the MAC address
+s32 NCDiGetEnabledConfigList(u32* wired, u32* wireless, u32* wirelessType1);  // 0x806981B0, one bit for each profile
 
 #ifdef __cplusplus
 }

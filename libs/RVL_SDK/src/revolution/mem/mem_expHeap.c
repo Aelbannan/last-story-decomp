@@ -350,3 +350,50 @@ void MEMFreeToExpHeap(MEMiHeapHead* heap, void* memBlock) {
 
     UnlockHeap(heap);
 }
+
+u32 MEMGetAllocatableSizeForExpHeapEx(MEMiHeapHead* heap, s32 align) {
+    MEMiExpHeapMBlock* it;
+    MEMiExpHeapHead* exp;
+    u32 smallestPadding;
+    u32 biggestSize;
+
+    align = __abs(align);
+    exp = GetExpHeapHeadPtrFromHeapHead_(heap);
+
+    LockHeap(heap);
+
+    biggestSize = 0;
+    smallestPadding = 0xFFFFFFFF;
+    for (it = exp->freeMBlocks.head; it != NULL; it = it->next) {
+        // MBlock buffer region
+        void* start = GetMemPtrForMBlock_(it);
+        void* alignStart = ROUND_UP_PTR(GetUIntPtr(start), align);
+        void* end = GetMBlockEndAddr_(it);
+
+        if (alignStart < end) {
+            u32 size = GetOffsetFromPtr(alignStart, end);
+            u32 padding = GetOffsetFromPtr(start, alignStart);
+
+            // MBlock with new best size, or same as best size + less alignment
+            // padding
+            if (biggestSize < size ||
+                (biggestSize == size && smallestPadding > padding)) {
+                biggestSize = size;
+                smallestPadding = padding;
+            }
+        }
+    }
+
+    UnlockHeap(heap);
+    return biggestSize;
+}
+
+u16 MEMSetGroupIDForExpHeap(MEMiHeapHead* heap, u16 groupID) {
+    MEMiExpHeapHead* exp = GetExpHeapHeadPtrFromHeapHead_(heap);
+    BOOL enabled = OSDisableInterrupts();
+    u16 old = exp->group;
+
+    exp->group = groupID;
+    OSRestoreInterrupts(enabled);
+    return old;
+}

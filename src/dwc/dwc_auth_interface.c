@@ -135,7 +135,7 @@ typedef struct UserIdFile {
 } UserIdFile;
 
 // NCD and NHTTP libraries
-int fn_80697D34(NCDIfConfig* config);
+int NCDGetCurrentIfConfig(NCDIfConfig* config);
 int fn_8069FFF8(NHTTPAlloc alloc, NHTTPFree free, int priority);
 void fn_806A0084(void (*callback)(void));
 int fn_806A00B8(void);
@@ -230,7 +230,7 @@ BOOL fn_806D0980(const wchar_t* playerName, const char* playerId, u64 userId, DW
     sWork->mAlloc = alloc;
     sWork->mFree = free;
 
-    error = fn_80697D34(&sWork->mIfConfig);
+    error = NCDGetCurrentIfConfig(&sWork->mIfConfig);
     if (error != 0) {
         fn_806A76B0(DWC_AUTH, " NCDGetCurrentIfConfig failed.[%d]\n", error);
     } else if (fn_8069FFF8(fn_806D16C0, fn_806D16E0, 17) < 0) {

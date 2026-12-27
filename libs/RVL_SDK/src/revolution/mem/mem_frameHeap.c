@@ -168,3 +168,65 @@ u32 MEMGetAllocatableSizeForFrmHeapEx(MEMiHeapHead* heap, s32 align) {
     OSRestoreInterrupts(enabled);
     return size;
 }
+
+BOOL MEMRecordStateForFrmHeap(MEMiHeapHead* heap, u32 id) {
+    MEMiFrmHeapState* state;
+    MEMiFrmHeapHead* frm;
+    BOOL success;
+    u8* head;
+
+    LockHeap(heap);
+    frm = GetFrmHeapHeadPtrFromHeapHead_(heap);
+
+    // Backup heap head because it is about to change
+    head = frm->head;
+    state = AllocFromHead_(frm, sizeof(MEMiFrmHeapState), 4);
+
+    if (state == NULL) {
+        success = FALSE;
+    } else {
+        state->id = id;
+        state->head = head;
+        state->tail = frm->tail;
+
+        state->next = frm->states;
+        frm->states = state;
+
+        success = TRUE;
+    }
+
+    UnlockHeap(heap);
+    return success;
+}
+
+BOOL MEMFreeByStateToFrmHeap(MEMiHeapHead* heap, u32 id) {
+    MEMiFrmHeapState* state;
+    MEMiFrmHeapHead* frm;
+    BOOL success;
+
+    LockHeap(heap);
+    frm = GetFrmHeapHeadPtrFromHeapHead_(heap);
+    state = frm->states;
+
+    // Find specified state
+    if (id != 0) {
+        for (; state != NULL; state = state->next) {
+            if (state->id == id) {
+                break;
+            }
+        }
+    }
+
+    if (state == NULL) {
+        success = FALSE;
+    } else {
+        frm->head = state->head;
+        frm->tail = state->tail;
+        frm->states = state->next;
+
+        success = TRUE;
+    }
+
+    UnlockHeap(heap);
+    return success;
+}

@@ -12,9 +12,8 @@ public:
         mValue = value;
     }
 
-    virtual ~MindowsBool();
     virtual void Activate();
-    virtual void Draw(MindowsDrawParam* param, int indent, int* rowCounter);
+    virtual void Draw(const MindowsDrawParam* param, int indent, int* rowCounter);
 
     int* mValue;  // +0x58
 };

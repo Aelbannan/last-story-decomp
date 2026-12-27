@@ -870,7 +870,7 @@ void CosEditProtector::VFunc23() {
             mUnkB18->GetModel()->SetVariableFloat("sortID", 1.0f);
             mUnkB18->GetModel()->SetVariableFloat("sortSub", 0.0f);
             for (int i = 0; i < 10; i++) {
-                fn_801D77A0(&Inventory::instance_->mUnkD540[i], mUnkBB8[i], &mUnk50[mUnkB8C], mUnk108[1].mUnk00[i],
+                fn_801D77A0(&Inventory::instance_->GetUnkD540(i), mUnkBB8[i], &mUnk50[mUnkB8C], mUnk108[1].mUnk00[i],
                             -1);
             }
         } else {

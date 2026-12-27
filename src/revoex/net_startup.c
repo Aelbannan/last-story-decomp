@@ -3,7 +3,7 @@
 // Error codes of the network start of the RevoEX net library. The name of the file is descriptive.
 
 s32 fn_80698088(void);
-s32 fn_806981B0(u32* a, u32* b, u32* c);
+s32 NCDiGetEnabledConfigList(u32* a, u32* b, u32* c);
 s32 fn_806985B0(u32 a, u32 b, u32 c);
 s32 fn_80698828(s32 error);
 s32 fn_806988A8(s32 error, s32 code);
@@ -48,7 +48,7 @@ s32 fn_80698828(s32 error) {
     u32 b;
     u32 a;
 
-    if (fn_806981B0(&a, &b, &c) >= 0) {
+    if (NCDiGetEnabledConfigList(&a, &b, &c) >= 0) {
         code = fn_806985B0(a, b, c);
     }
     if (code < 0) {

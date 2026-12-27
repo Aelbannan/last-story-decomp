@@ -36,12 +36,15 @@ public:
     virtual void ClearText();
     virtual void CommitText();
     virtual void Activate() = 0;
-    virtual void Draw(MindowsDrawParam* param, int indent, int* rowCounter) = 0;
-    virtual int GetNodeCount();
+    virtual void Draw(const MindowsDrawParam* param, int indent, int* rowCounter) = 0;
+    virtual int GetNodeCount() const;
     virtual MindowsCommon* FindByIndex(int index, int* counter);
     virtual bool RemoveChild(MindowsCommon* child);
     virtual bool IsFolder();
     virtual void SetListener(MindowsCallback callback, MindowsListener* listener);
+
+    // Inlined in the Draw functions, name descriptive.
+    const char* GetName() const { return mName; }
 
     char mName[64];                  // +0x04
     MindowsCommon* mNext;            // +0x44

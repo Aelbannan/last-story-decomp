@@ -58,6 +58,16 @@ public:
         }
     }
 
+    // Inlined in 0x80070E14. The name is made up.
+    void Set(const GXVtxDescList* types, const GXVtxAttrFmtList* formats) {
+        for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
+            mFormats[i] = formats[i];
+        }
+        for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
+            mTypes[i] = types[i];
+        }
+    }
+
     int fn_80071088(const VertexDescriptor* other) const;  // 0x80071088: are both the same
 
     GXVtxAttrFmtList mFormats[GX_VA_MAX_ATTR + 1];  // +0x000

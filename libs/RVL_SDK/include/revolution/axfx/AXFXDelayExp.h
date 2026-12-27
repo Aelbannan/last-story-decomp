@@ -30,7 +30,7 @@ typedef struct AXFX_DELAY_EXP {
     f32 sendGain;            // at 0x54
 } AXFX_DELAY_EXP;
 
-u32 AXFXDelayExpGetMemSize(const AXFX_DELAY_EXP* fx);
+u32 AXFXDelayExpGetMemSize(AXFX_DELAY_EXP* fx);
 BOOL AXFXDelayExpInit(AXFX_DELAY_EXP* fx);
 BOOL AXFXDelayExpSettings(AXFX_DELAY_EXP* fx);
 BOOL AXFXDelayExpSettingsUpdate(AXFX_DELAY_EXP* fx);

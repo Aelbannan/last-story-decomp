@@ -17,11 +17,10 @@ public:
         mText[0] = 0;
     }
 
-    virtual ~MindowsFloat();
     virtual void ClearText();
     virtual void CommitText();
     virtual void Activate();
-    virtual void Draw(MindowsDrawParam* param, int indent, int* rowCounter);
+    virtual void Draw(const MindowsDrawParam* param, int indent, int* rowCounter);
 
     float* mValue;     // +0x58
     float mMin;        // +0x5C

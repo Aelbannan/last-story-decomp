@@ -1,96 +1,63 @@
 #include "atn/MindowsCommon.h"
-#include "atn/DrawHelper.h"
-#include "atn/Color.h"
-#include "atn/Mindows.h"
+#include "atn/MindowsInt.h"
+#include "atn/MindowsUInt.h"
+#include "atn/MindowsFloat.h"
 #include "atn/MindowsBool.h"
 #include "atn/MindowsFlag.h"
-#include "atn/MindowsFloat.h"
-#include "atn/MindowsFolder.h"
-#include "atn/MindowsInt.h"
 #include "atn/MindowsRadian.h"
-#include "atn/MindowsUInt.h"
+#include "atn/MindowsFolder.h"
+#include "atn/Mindows.h"
+#include "atn/Color.h"
+#include "atn/DrawHelper.h"
+#include "atn/Keyboard.h"
+#include "atn/MatrixUtil.h"
 #include "atn/StringUtil.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
-#include "atn/Keyboard.h"
 #include "atn/Vector4.h"
+#include "MemoryTag.h"
+#include <stdio.h>
+#include <string.h>
 
-template <typename T>
-inline T* operator new(unsigned long, T* ptr) {
-    return ptr;
-}
+#define MINDOWS_KEY(code) atn::Keyboard::GetInstance()->Repeat(atn::Keyboard::PORT_0, code)
 
-extern "C" unsigned long strlen(const char* str);
-extern "C" int sprintf(char* dst, const char* fmt, ...);
-extern "C" int sscanf(const char* str, const char* fmt, ...);
+extern "C" void fn_8008510C(char* buf);
 
-namespace atn {
+#define MINDOWS_APPEND_CHAR(buf, c, code2)                                                     \
+    do {                                                                                       \
+        if (MINDOWS_KEY(c) || MINDOWS_KEY(code2)) {                                              \
+            if (strlen(buf) < 62) {                                                            \
+                char* p = buf + strlen(buf);                                                   \
+                *p = c;                                                                        \
+                p[1] = 0;                                                                      \
+            }                                                                                  \
+        }                                                                                      \
+    } while (0)
 
+#define MINDOWS_BACKSPACE(buf)                                                                 \
+    do {                                                                                       \
+        if (MINDOWS_KEY(0xF1AE) || MINDOWS_KEY(0xF1C8)) {                      \
+            if (strlen(buf)) {                                                                 \
+                char* end = buf + strlen(buf) - 1;                                             \
+                *end = 0;                                                                      \
+            }                                                                                  \
+        }                                                                                      \
+    } while (0)
 
-}  // namespace atn
-
-extern "C" char* __nw__FUl9MemoryTagPCcPCci(unsigned int size, int type, const char* file, const char* file2, int flag);
-extern "C" char lbl_807321F0[];
-
-namespace atn {
-
-inline Mindows::Mindows(Task* task)
-    : mTask(task), mField04(0), mField08(0), mField0C(0),
-      mRoot(0, lbl_807321F0 + 0x34), mTemp(0, lbl_807321F0 + 0x41),
-      mFieldD8(340.0f), mFieldDC(40.0f), mFieldE0(260.0f),
-      mFieldE4(160.0f), mFieldE8(0), mFieldEC(0), mFieldF0(0) {
-    mRoot.Activate();
-}
-
-}  // namespace atn
-
-namespace {
-inline bool KeyPressed(unsigned short code) {
-    bool result = false;
-    if (atn::Keyboard::instance_->mActive != 0) {
-        if (atn::Keyboard::instance_->CheckKeyState(atn::Keyboard::instance_->mUnk09C[0], code) != 0) {
-            result = true;
-        }
-    }
-    return result;
-}
-}  // namespace
+#define MINDOWS_APPEND_UINT(c, code2, out)                                                     \
+    do {                                                                                       \
+        if (MINDOWS_KEY(c) || MINDOWS_KEY(code2)) {                                              \
+            int len = (int)strlen(mText);                                                      \
+            mText[len] = out;                                                                  \
+            mText[len + 1] = 0;                                                                \
+        }                                                                                      \
+    } while (0)
 
 namespace atn {
+
+Mindows* Mindows::instance_;
 
 MindowsCommon::~MindowsCommon() {}
-void MindowsCommon::ClearText() {}
-void MindowsCommon::CommitText() {}
-
-int MindowsCommon::GetNodeCount() {
-    return 1;
-}
-
-MindowsCommon* MindowsCommon::FindByIndex(int index, int* counter) {
-    MindowsCommon* result;
-    if (index == *counter) {
-        result = this;
-    } else {
-        result = 0;
-    }
-    (*counter)++;
-    return result;
-}
-
-bool MindowsCommon::RemoveChild(MindowsCommon* child) {
-    return false;
-}
-
-bool MindowsCommon::IsFolder() {
-    return false;
-}
-
-void MindowsCommon::SetListener(MindowsCallback callback, MindowsListener* listener) {
-    mCallback = callback;
-    mListener = listener;
-}
-
-MindowsInt::~MindowsInt() {}
 
 void MindowsInt::ClearText() {
     mText[0] = 0;
@@ -110,7 +77,57 @@ void MindowsInt::CommitText() {
     }
 }
 
-MindowsUInt::~MindowsUInt() {}
+void MindowsInt::Activate() {
+    fn_8008510C(mText);
+    if (mNotifyFlag != 0 && mCallback != 0) {
+        mCallback(mListener, (int**)&mValue);
+    }
+}
+
+}  // namespace atn
+
+extern "C" void fn_8008510C(char* buf) {
+    MINDOWS_APPEND_CHAR(buf, '0', 0xF130);
+    MINDOWS_APPEND_CHAR(buf, '1', 0xF131);
+    MINDOWS_APPEND_CHAR(buf, '2', 0xF132);
+    MINDOWS_APPEND_CHAR(buf, '3', 0xF133);
+    MINDOWS_APPEND_CHAR(buf, '4', 0xF134);
+    MINDOWS_APPEND_CHAR(buf, '5', 0xF135);
+    MINDOWS_APPEND_CHAR(buf, '6', 0xF136);
+    MINDOWS_APPEND_CHAR(buf, '7', 0xF137);
+    MINDOWS_APPEND_CHAR(buf, '8', 0xF138);
+    MINDOWS_APPEND_CHAR(buf, '9', 0xF139);
+    MINDOWS_APPEND_CHAR(buf, '.', 0xF12E);
+    MINDOWS_APPEND_CHAR(buf, '-', 0xF12D);
+    MINDOWS_BACKSPACE(buf);
+}
+
+namespace atn {
+
+void MindowsInt::Draw(const MindowsDrawParam* param, int indent, int* rowCounter) {
+    if (*rowCounter < param->mLastRow) {
+        if (param->mFirstRow <= *rowCounter) {
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
+            if (param->mSelected == *rowCounter) {
+                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
+            }
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
+                size_t length = strlen(mText);
+                float x = param->mX + param->mWidth - 8.0f * length;
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
+            } else {
+                char buf[32];
+                sprintf(buf, "%d", *mValue);
+                size_t length = strlen(buf);
+                float x = param->mX + param->mWidth - 8.0f * length;
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
+            }
+        }
+        (*rowCounter)++;
+    }
+}
 
 void MindowsUInt::ClearText() {
     mText[0] = 0;
@@ -118,7 +135,7 @@ void MindowsUInt::ClearText() {
 
 void MindowsUInt::CommitText() {
     if (strlen(mText) != 0) {
-        sscanf(mText, lbl_807321F0 + 3, mValue);
+        sscanf(mText, "%x", mValue);
     }
     if (*mValue < mMin) {
         *mValue = mMin;
@@ -130,7 +147,56 @@ void MindowsUInt::CommitText() {
     }
 }
 
-MindowsFloat::~MindowsFloat() {}
+void MindowsUInt::Activate() {
+    MINDOWS_APPEND_UINT('0', 0xF130, '0');
+    MINDOWS_APPEND_UINT('1', 0xF131, '1');
+    MINDOWS_APPEND_UINT('2', 0xF132, '2');
+    MINDOWS_APPEND_UINT('3', 0xF133, '3');
+    MINDOWS_APPEND_UINT('4', 0xF134, '4');
+    MINDOWS_APPEND_UINT('5', 0xF135, '5');
+    MINDOWS_APPEND_UINT('6', 0xF136, '6');
+    MINDOWS_APPEND_UINT('7', 0xF137, '7');
+    MINDOWS_APPEND_UINT('8', 0xF138, '8');
+    MINDOWS_APPEND_UINT('9', 0xF139, '9');
+    MINDOWS_APPEND_UINT('A', 'a', 'a');
+    MINDOWS_APPEND_UINT('B', 'b', 'b');
+    MINDOWS_APPEND_UINT('C', 'c', 'c');
+    MINDOWS_APPEND_UINT('D', 'd', 'd');
+    MINDOWS_APPEND_UINT('E', 'e', 'e');
+    MINDOWS_APPEND_UINT('F', 'f', 'f');
+    if (MINDOWS_KEY(0xF1AE) || MINDOWS_KEY(0xF1C8)) {
+        char* end = mText + strlen(mText) - 1;
+        *end = 0;
+    }
+    if (mNotifyFlag != 0 && mCallback != 0) {
+        mCallback(mListener, (int**)&mValue);
+    }
+}
+
+void MindowsUInt::Draw(const MindowsDrawParam* param, int indent, int* rowCounter) {
+    if (*rowCounter < param->mLastRow) {
+        if (param->mFirstRow <= *rowCounter) {
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
+            if (param->mSelected == *rowCounter) {
+                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
+            }
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
+                size_t length = strlen(mText);
+                float x = param->mX + param->mWidth - 8.0f * length;
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
+            } else {
+                char buf[32];
+                sprintf(buf, "%08x", *mValue);
+                size_t length = strlen(buf);
+                float x = param->mX + param->mWidth - 8.0f * length;
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
+            }
+        }
+        (*rowCounter)++;
+    }
+}
 
 void MindowsFloat::ClearText() {
     mText[0] = 0;
@@ -150,7 +216,37 @@ void MindowsFloat::CommitText() {
     }
 }
 
-MindowsRadian::~MindowsRadian() {}
+void MindowsFloat::Activate() {
+    fn_8008510C(mText);
+    if (mNotifyFlag != 0 && mCallback != 0) {
+        mCallback(mListener, (int**)&mValue);
+    }
+}
+
+void MindowsFloat::Draw(const MindowsDrawParam* param, int indent, int* rowCounter) {
+    if (*rowCounter < param->mLastRow) {
+        if (param->mFirstRow <= *rowCounter) {
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
+            if (param->mSelected == *rowCounter) {
+                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
+            }
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
+                size_t length = strlen(mText);
+                float x = param->mX + param->mWidth - 8.0f * length;
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
+            } else {
+                char buf[32];
+                sprintf(buf, "%.4f", *mValue);
+                size_t length = strlen(buf);
+                float x = param->mX + param->mWidth - 8.0f * length;
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
+            }
+        }
+        (*rowCounter)++;
+    }
+}
 
 void MindowsRadian::ClearText() {
     mText[0] = 0;
@@ -170,7 +266,37 @@ void MindowsRadian::CommitText() {
     }
 }
 
-MindowsBool::~MindowsBool() {}
+void MindowsRadian::Activate() {
+    fn_8008510C(mText);
+    if (mNotifyFlag != 0 && mCallback != 0) {
+        mCallback(mListener, (int**)&mValue);
+    }
+}
+
+void MindowsRadian::Draw(const MindowsDrawParam* param, int indent, int* rowCounter) {
+    if (*rowCounter < param->mLastRow) {
+        if (param->mFirstRow <= *rowCounter) {
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
+            if (param->mSelected == *rowCounter) {
+                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
+            }
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
+                size_t length = strlen(mText);
+                float x = param->mX + param->mWidth - 8.0f * length;
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
+            } else {
+                char buf[32];
+                sprintf(buf, "%.4f", RadToDeg(*mValue));
+                size_t length = strlen(buf);
+                float x = param->mX + param->mWidth - 8.0f * length;
+                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
+            }
+        }
+        (*rowCounter)++;
+    }
+}
 
 void MindowsBool::Activate() {
     *mValue = !*mValue;
@@ -179,7 +305,24 @@ void MindowsBool::Activate() {
     }
 }
 
-MindowsFlag::~MindowsFlag() {}
+void MindowsBool::Draw(const MindowsDrawParam* param, int indent, int* rowCounter) {
+    if (*rowCounter < param->mLastRow) {
+        if (param->mFirstRow <= *rowCounter) {
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
+            if (param->mSelected == *rowCounter) {
+                unsigned int color = 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
+            }
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            char buf[32];
+            sprintf(buf, "%s", *mValue != 0 ? "TRUE" : "FALSE");
+            size_t length = strlen(buf);
+            float x = param->mX + param->mWidth - 8.0f * length;
+            atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
+        }
+        (*rowCounter)++;
+    }
+}
 
 void MindowsFlag::Activate() {
     if ((*mValue & mMask) == mMask) {
@@ -189,6 +332,25 @@ void MindowsFlag::Activate() {
     }
     if (mNotifyFlag != 0 && mCallback != 0) {
         mCallback(mListener, (int**)&mValue);
+    }
+}
+
+void MindowsFlag::Draw(const MindowsDrawParam* param, int indent, int* rowCounter) {
+    if (*rowCounter < param->mLastRow) {
+        if (param->mFirstRow <= *rowCounter) {
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
+            if (param->mSelected == *rowCounter) {
+                unsigned int color = 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
+            }
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, GetName(), -1, 0, 0, 0.0f, 0);
+            char buf[32];
+            sprintf(buf, "%s", (*mValue & mMask) == mMask ? "TRUE" : "FALSE");
+            size_t length = strlen(buf);
+            float x = param->mX + param->mWidth - 8.0f * length;
+            atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
+        }
+        (*rowCounter)++;
     }
 }
 
@@ -205,14 +367,237 @@ void MindowsFolder::Activate() {
     mOpen = !mOpen;
 }
 
-int MindowsFolder::GetNodeCount() {
-    int count = 1;
-    if (mOpen != 0) {
-        for (MindowsCommon* child = mFirstChild; child != 0; child = child->mNext) {
-            count += child->GetNodeCount();
+void MindowsFolder::Draw(const MindowsDrawParam* param, int indent, int* rowCounter) {
+    if (*rowCounter < param->mLastRow) {
+        if (param->mFirstRow <= *rowCounter) {
+            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
+            if (param->mSelected == *rowCounter) {
+                unsigned int color = 0xFF8080FF;
+                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
+            }
+            char buf[32];
+            sprintf(buf, "%c%s", mOpen != 0 ? '-' : '+', GetName());
+            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
+        }
+        (*rowCounter)++;
+        if (mOpen != 0) {
+            for (MindowsCommon* child = mFirstChild; child != 0; child = child->mNext) {
+                child->Draw(param, indent + 1, rowCounter);
+            }
         }
     }
-    return count;
+}
+
+void MindowsFolder::AddInt(const char* name, int* dest, int min, int max, int step,
+                       MindowsCallback callback, MindowsListener* listener) {
+    MindowsInt* item = new (MEMORY_TAG_14, "", "", 0) MindowsInt(this, name, dest, min, max, step);
+    if (item != 0) {
+        item->SetListener(callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = item;
+            mLastChild = item;
+        } else {
+            mLastChild->mNext = item;
+            mLastChild = item;
+        }
+    }
+}
+
+void MindowsCommon::SetListener(MindowsCallback callback, MindowsListener* listener) {
+    mCallback = callback;
+    mListener = listener;
+}
+
+void MindowsFolder::AddUInt(const char* name, unsigned int* dest, unsigned int min,
+                        unsigned int max, unsigned int step, MindowsCallback callback, MindowsListener* listener) {
+    MindowsUInt* item = new (MEMORY_TAG_14, "", "", 0) MindowsUInt(this, name, dest, min, max, step);
+    if (item != 0) {
+        item->SetListener(callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = item;
+            mLastChild = item;
+        } else {
+            mLastChild->mNext = item;
+            mLastChild = item;
+        }
+    }
+}
+
+void MindowsFolder::AddFloat(const char* name, float* dest, float min, float max, float step,
+                         MindowsCallback callback, MindowsListener* listener) {
+    MindowsFloat* item = new (MEMORY_TAG_14, "", "", 0) MindowsFloat(this, name, dest, min, max, step);
+    if (item != 0) {
+        item->SetListener(callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = item;
+            mLastChild = item;
+        } else {
+            mLastChild->mNext = item;
+            mLastChild = item;
+        }
+    }
+}
+
+void MindowsFolder::AddRadian(const char* name, float* dest, float min, float max, float step,
+                          MindowsCallback callback, MindowsListener* listener) {
+    MindowsRadian* item = new (MEMORY_TAG_14, "", "", 0) MindowsRadian(this, name, dest, min, max, step);
+    if (item != 0) {
+        item->SetListener(callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = item;
+            mLastChild = item;
+        } else {
+            mLastChild->mNext = item;
+            mLastChild = item;
+        }
+    }
+}
+
+void MindowsFolder::AddBool(const char* name, int* dest, MindowsCallback callback, MindowsListener* listener) {
+    MindowsBool* item = new (MEMORY_TAG_14, "", "", 0) MindowsBool(this, name, dest);
+    if (item != 0) {
+        item->SetListener(callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = item;
+            mLastChild = item;
+        } else {
+            mLastChild->mNext = item;
+            mLastChild = item;
+        }
+    }
+}
+
+void MindowsFolder::AddFlag(const char* name, unsigned int* dest, unsigned int mask,
+                        MindowsCallback callback, MindowsListener* listener) {
+    MindowsFlag* item = new (MEMORY_TAG_14, "", "", 0) MindowsFlag(this, name, dest, mask);
+    if (item != 0) {
+        item->SetListener(callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = item;
+            mLastChild = item;
+        } else {
+            mLastChild->mNext = item;
+            mLastChild = item;
+        }
+    }
+}
+
+void MindowsFolder::AddVector2(const char* name, Vector2* value, float min, float max, float step,
+                          MindowsCallback callback, MindowsListener* listener) {
+    MindowsFolder* folder = new (MEMORY_TAG_14, "", "", 0) MindowsFolder(this, name);
+    if (folder != 0) {
+        folder->AddFloat("x", &value->x, min, max, step, callback, listener);
+        folder->AddFloat("y", &value->y, min, max, step, callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = folder;
+            mLastChild = folder;
+        } else {
+            mLastChild->mNext = folder;
+            mLastChild = folder;
+        }
+    }
+}
+
+void MindowsFolder::AddVector3(const char* name, Vector3* value, float min, float max, float step,
+                          MindowsCallback callback, MindowsListener* listener) {
+    MindowsFolder* folder = new (MEMORY_TAG_14, "", "", 0) MindowsFolder(this, name);
+    if (folder != 0) {
+        folder->AddFloat("x", &value->x, min, max, step, callback, listener);
+        folder->AddFloat("y", &value->y, min, max, step, callback, listener);
+        folder->AddFloat("z", &value->z, min, max, step, callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = folder;
+            mLastChild = folder;
+        } else {
+            mLastChild->mNext = folder;
+            mLastChild = folder;
+        }
+    }
+}
+
+void MindowsFolder::AddVector4(const char* name, Vector4* value, float min, float max, float step,
+                          MindowsCallback callback, MindowsListener* listener) {
+    MindowsFolder* folder = new (MEMORY_TAG_14, "", "", 0) MindowsFolder(this, name);
+    if (folder != 0) {
+        folder->AddFloat("x", &value->x, min, max, step, callback, listener);
+        folder->AddFloat("y", &value->y, min, max, step, callback, listener);
+        folder->AddFloat("z", &value->z, min, max, step, callback, listener);
+        folder->AddFloat("w", &value->w, min, max, step, callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = folder;
+            mLastChild = folder;
+        } else {
+            mLastChild->mNext = folder;
+            mLastChild = folder;
+        }
+    }
+}
+
+void MindowsFolder::AddVector3Radian(const char* name, Vector3* value, float min, float max, float step,
+                           MindowsCallback callback, MindowsListener* listener) {
+    MindowsFolder* folder = new (MEMORY_TAG_14, "", "", 0) MindowsFolder(this, name);
+    if (folder != 0) {
+        folder->AddRadian("x", &value->x, min, max, step, callback, listener);
+        folder->AddRadian("y", &value->y, min, max, step, callback, listener);
+        folder->AddRadian("z", &value->z, min, max, step, callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = folder;
+            mLastChild = folder;
+        } else {
+            mLastChild->mNext = folder;
+            mLastChild = folder;
+        }
+    }
+}
+
+void MindowsFolder::AddColorRGBA(const char* name, Color* value, float min, float max, float step,
+                            MindowsCallback callback, MindowsListener* listener) {
+    MindowsFolder* folder = new (MEMORY_TAG_14, "", "", 0) MindowsFolder(this, name);
+    if (folder != 0) {
+        folder->AddFloat("R", &value->r, min, max, step, callback, listener);
+        folder->AddFloat("G", &value->g, min, max, step, callback, listener);
+        folder->AddFloat("B", &value->b, min, max, step, callback, listener);
+        folder->AddFloat("A", &value->a, min, max, step, callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = folder;
+            mLastChild = folder;
+        } else {
+            mLastChild->mNext = folder;
+            mLastChild = folder;
+        }
+    }
+}
+
+void MindowsFolder::AddColorRGB(const char* name, Color* value, float min, float max, float step,
+                             MindowsCallback callback, MindowsListener* listener) {
+    MindowsFolder* folder = new (MEMORY_TAG_14, "", "", 0) MindowsFolder(this, name);
+    if (folder != 0) {
+        folder->AddFloat("R", &value->r, min, max, step, callback, listener);
+        folder->AddFloat("G", &value->g, min, max, step, callback, listener);
+        folder->AddFloat("B", &value->b, min, max, step, callback, listener);
+        if (mFirstChild == 0) {
+            mFirstChild = folder;
+            mLastChild = folder;
+        } else {
+            mLastChild->mNext = folder;
+            mLastChild = folder;
+        }
+    }
+}
+
+MindowsFolder* MindowsFolder::AddFolder(const char* name) {
+    MindowsFolder* folder = new (MEMORY_TAG_14, "", "", 0) MindowsFolder(this, name);
+    if (folder != 0) {
+        if (mFirstChild == 0) {
+            mFirstChild = folder;
+            mLastChild = folder;
+        } else {
+            mLastChild->mNext = folder;
+            mLastChild = folder;
+        }
+        return folder;
+    }
+    return &Mindows::instance_->mTemp;
 }
 
 MindowsCommon* MindowsFolder::FindByIndex(int index, int* counter) {
@@ -229,6 +614,31 @@ MindowsCommon* MindowsFolder::FindByIndex(int index, int* counter) {
         }
     }
     return 0;
+}
+
+MindowsCommon* MindowsCommon::FindByIndex(int index, int* counter) {
+    MindowsCommon* result;
+    if (index == *counter) {
+        result = this;
+    } else {
+        result = 0;
+    }
+    (*counter)++;
+    return result;
+}
+
+int MindowsFolder::GetNodeCount() const {
+    int count = 1;
+    if (mOpen != 0) {
+        for (MindowsCommon* child = mFirstChild; child != 0; child = child->mNext) {
+            count += child->GetNodeCount();
+        }
+    }
+    return count;
+}
+
+int MindowsCommon::GetNodeCount() const {
+    return 1;
 }
 
 bool MindowsFolder::RemoveChild(MindowsCommon* child) {
@@ -250,263 +660,29 @@ bool MindowsFolder::RemoveChild(MindowsCommon* child) {
     return false;
 }
 
-bool MindowsFolder::IsFolder() {
-    return true;
+Mindows::Mindows(Task* task)
+    : mTask(task), mField04(0), mField08(0), mField0C(0),
+      mRoot(0, "Mindows Root"), mTemp(0, "Mindows Temp"),
+      mFieldD8(340.0f), mFieldDC(40.0f), mFieldE0(260.0f),
+      mFieldE4(160.0f), mFieldE8(0), mFieldEC(0), mFieldF0(0) {
+    mRoot.Activate();
 }
 
-}  // namespace atn
-
-#define MINDOWS_APPEND_CHAR(buf, c, code2)                                                     \
-    do {                                                                                       \
-        if (KeyPressed(c) || KeyPressed(code2)) {                                              \
-            if (strlen(buf) < 62) {                                                            \
-                char* p = buf + strlen(buf);                                                   \
-                *p = c;                                                                        \
-                p[1] = 0;                                                                      \
-            }                                                                                  \
-        }                                                                                      \
-    } while (0)
-
-#define MINDOWS_BACKSPACE(buf)                                                                 \
-    do {                                                                                       \
-        if (KeyPressed(0x10000 - 0xE52) || KeyPressed(0x10000 - 0xE38)) {                      \
-            if (strlen(buf)) {                                                                 \
-                char* end = buf + strlen(buf) - 1;                                             \
-                *end = 0;                                                                      \
-            }                                                                                  \
-        }                                                                                      \
-    } while (0)
-
-extern "C" void fn_8008510C(char* buf) {
-    MINDOWS_APPEND_CHAR(buf, '0', 0x10000 - 0xED0);
-    MINDOWS_APPEND_CHAR(buf, '1', 0x10000 - 0xECF);
-    MINDOWS_APPEND_CHAR(buf, '2', 0x10000 - 0xECE);
-    MINDOWS_APPEND_CHAR(buf, '3', 0x10000 - 0xECD);
-    MINDOWS_APPEND_CHAR(buf, '4', 0x10000 - 0xECC);
-    MINDOWS_APPEND_CHAR(buf, '5', 0x10000 - 0xECB);
-    MINDOWS_APPEND_CHAR(buf, '6', 0x10000 - 0xECA);
-    MINDOWS_APPEND_CHAR(buf, '7', 0x10000 - 0xEC9);
-    MINDOWS_APPEND_CHAR(buf, '8', 0x10000 - 0xEC8);
-    MINDOWS_APPEND_CHAR(buf, '9', 0x10000 - 0xEC7);
-    MINDOWS_APPEND_CHAR(buf, '.', 0x10000 - 0xED2);
-    MINDOWS_APPEND_CHAR(buf, '-', 0x10000 - 0xED3);
-    MINDOWS_BACKSPACE(buf);
-}
-
-namespace atn {
-
-void MindowsInt::Activate() {
-    fn_8008510C(mText);
-    if (mNotifyFlag != 0 && mCallback != 0) {
-        mCallback(mListener, (int**)&mValue);
+void Mindows::Create(Task* task) {
+    if (instance_ != 0) {
+        return;
     }
+    Mindows* obj = new (MEMORY_TAG_1, "", "", 0) Mindows(task);
+    instance_ = obj;
 }
 
-void MindowsFloat::Activate() {
-    fn_8008510C(mText);
-    if (mNotifyFlag != 0 && mCallback != 0) {
-        mCallback(mListener, (int**)&mValue);
-    }
+bool MindowsCommon::IsFolder() {
+    return false;
 }
 
-void MindowsRadian::Activate() {
-    fn_8008510C(mText);
-    if (mNotifyFlag != 0 && mCallback != 0) {
-        mCallback(mListener, (int**)&mValue);
-    }
-}
+void MindowsCommon::ClearText() {}
 
-}  // namespace atn
-
-#define MINDOWS_APPEND_UINT(c, code2, out)                                                     \
-    do {                                                                                       \
-        if (KeyPressed(c) || KeyPressed(code2)) {                                              \
-            int len = (int)strlen(mText);                                                      \
-            mText[len] = out;                                                                  \
-            mText[len + 1] = 0;                                                                \
-        }                                                                                      \
-    } while (0)
-
-namespace atn {
-
-void MindowsUInt::Activate() {
-    MINDOWS_APPEND_UINT('0', 0x10000 - 0xED0, '0');
-    MINDOWS_APPEND_UINT('1', 0x10000 - 0xECF, '1');
-    MINDOWS_APPEND_UINT('2', 0x10000 - 0xECE, '2');
-    MINDOWS_APPEND_UINT('3', 0x10000 - 0xECD, '3');
-    MINDOWS_APPEND_UINT('4', 0x10000 - 0xECC, '4');
-    MINDOWS_APPEND_UINT('5', 0x10000 - 0xECB, '5');
-    MINDOWS_APPEND_UINT('6', 0x10000 - 0xECA, '6');
-    MINDOWS_APPEND_UINT('7', 0x10000 - 0xEC9, '7');
-    MINDOWS_APPEND_UINT('8', 0x10000 - 0xEC8, '8');
-    MINDOWS_APPEND_UINT('9', 0x10000 - 0xEC7, '9');
-    MINDOWS_APPEND_UINT('A', 'a', 'a');
-    MINDOWS_APPEND_UINT('B', 'b', 'b');
-    MINDOWS_APPEND_UINT('C', 'c', 'c');
-    MINDOWS_APPEND_UINT('D', 'd', 'd');
-    MINDOWS_APPEND_UINT('E', 'e', 'e');
-    MINDOWS_APPEND_UINT('F', 'f', 'f');
-    if (KeyPressed(0x10000 - 0xE52) || KeyPressed(0x10000 - 0xE38)) {
-        char* end = mText + strlen(mText) - 1;
-        *end = 0;
-    }
-    if (mNotifyFlag != 0 && mCallback != 0) {
-        mCallback(mListener, (int**)&mValue);
-    }
-}
-
-void MindowsInt::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
-    if (*rowCounter < param->mLastRow) {
-        if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
-            if (param->mSelected == *rowCounter) {
-                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
-                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
-            }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
-            if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
-                float x = param->mX + param->mWidth - 8.0f * (float)strlen(mText);
-                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
-            } else {
-                char buf[32];
-                sprintf(buf, lbl_807321F0, *mValue);
-                float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
-                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
-            }
-        }
-        (*rowCounter)++;
-    }
-}
-
-void MindowsUInt::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
-    if (*rowCounter < param->mLastRow) {
-        if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
-            if (param->mSelected == *rowCounter) {
-                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
-                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
-            }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
-            if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
-                float x = param->mX + param->mWidth - 8.0f * (float)strlen(mText);
-                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
-            } else {
-                char buf[32];
-                sprintf(buf, lbl_807321F0 + 6, *mValue);
-                float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
-                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
-            }
-        }
-        (*rowCounter)++;
-    }
-}
-
-void MindowsFloat::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
-    if (*rowCounter < param->mLastRow) {
-        if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
-            if (param->mSelected == *rowCounter) {
-                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
-                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
-            }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
-            if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
-                float x = param->mX + param->mWidth - 8.0f * (float)strlen(mText);
-                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
-            } else {
-                char buf[32];
-                sprintf(buf, lbl_807321F0 + 0xB, *mValue);
-                float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
-                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
-            }
-        }
-        (*rowCounter)++;
-    }
-}
-
-void MindowsRadian::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
-    if (*rowCounter < param->mLastRow) {
-        if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
-            if (param->mSelected == *rowCounter) {
-                unsigned int color = param->mEditFlag != 0 ? 0xFF808000 : 0xFF8080FF;
-                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
-            }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
-            if (param->mSelected == *rowCounter && param->mEditFlag != 0) {
-                float x = param->mX + param->mWidth - 8.0f * (float)strlen(mText);
-                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, mText, -1, 0, 0, 0.0f, 0);
-            } else {
-                char buf[32];
-                sprintf(buf, lbl_807321F0 + 0xB, *mValue * 57.295776f);
-                float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
-                atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
-            }
-        }
-        (*rowCounter)++;
-    }
-}
-
-void MindowsBool::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
-    if (*rowCounter < param->mLastRow) {
-        if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
-            if (param->mSelected == *rowCounter) {
-                unsigned int color = 0xFF8080FF;
-                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
-            }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
-            char buf[32];
-            sprintf(buf, lbl_807321F0 + 0x10, *mValue != 0 ? lbl_807321F0 + 0x13 : lbl_807321F0 + 0x18);
-            float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
-            atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
-        }
-        (*rowCounter)++;
-    }
-}
-
-void MindowsFlag::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
-    if (*rowCounter < param->mLastRow) {
-        if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
-            if (param->mSelected == *rowCounter) {
-                unsigned int color = 0xFF8080FF;
-                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
-            }
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, mName, -1, 0, 0, 0.0f, 0);
-            char buf[32];
-            sprintf(buf, lbl_807321F0 + 0x10, (*mValue & mMask) == mMask ? lbl_807321F0 + 0x13 : lbl_807321F0 + 0x18);
-            float x = param->mX + param->mWidth - 8.0f * (float)strlen(buf);
-            atn::DrawHelper::instance_->DrawFont(x, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
-        }
-        (*rowCounter)++;
-    }
-}
-
-void MindowsFolder::Draw(MindowsDrawParam* param, int indent, int* rowCounter) {
-    if (*rowCounter < param->mLastRow) {
-        if (param->mFirstRow <= *rowCounter) {
-            float y = param->mY + 16.0f * (float)(*rowCounter - param->mFirstRow);
-            if (param->mSelected == *rowCounter) {
-                unsigned int color = 0xFF8080FF;
-                atn::DrawHelper::instance_->DrawD2Rect(param->mX, y, -1000000.0f, param->mWidth, 16.0f, color);
-            }
-            char buf[32];
-            sprintf(buf, lbl_807321F0 + 0x1E, mOpen != 0 ? '-' : '+', mName);
-            atn::DrawHelper::instance_->DrawFont(param->mX + 16.0f * (float)indent, y, -1000000.0f, 16.0f, 16.0f, buf, -1, 0, 0, 0.0f, 0);
-        }
-        (*rowCounter)++;
-        if (mOpen != 0) {
-            for (MindowsCommon* child = mFirstChild; child != 0; child = child->mNext) {
-                child->Draw(param, indent + 1, rowCounter);
-            }
-        }
-    }
-}
-
-}  // namespace atn
-
-namespace atn {
+void MindowsCommon::CommitText() {}
 
 void Mindows::DeleteParam(MindowsCommon* param) {
     MindowsCommon* parent = param->mParent;
@@ -516,451 +692,13 @@ void Mindows::DeleteParam(MindowsCommon* param) {
     }
 }
 
-}  // namespace atn
-
-namespace atn {
-
-void MindowsFolder::AddInt(const char* name, int* dest, int min, int max, int step,
-                       MindowsCallback callback, MindowsListener* listener) {
-    MindowsInt* item = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsInt(this, name, dest, min, max, step);
-    if (item != 0) {
-        item->SetListener(callback, listener);
-        if (mFirstChild == 0) {
-            mFirstChild = item;
-            mLastChild = item;
-        } else {
-            mLastChild->mNext = item;
-            mLastChild = item;
-        }
-    }
-}
-
-void MindowsFolder::AddUInt(const char* name, unsigned int* dest, unsigned int min,
-                        unsigned int max, unsigned int step, MindowsCallback callback, MindowsListener* listener) {
-    MindowsUInt* item = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsUInt(this, name, dest, min, max, step);
-    if (item != 0) {
-        item->SetListener(callback, listener);
-        if (mFirstChild == 0) {
-            mFirstChild = item;
-            mLastChild = item;
-        } else {
-            mLastChild->mNext = item;
-            mLastChild = item;
-        }
-    }
-}
-
-void MindowsFolder::AddFloat(const char* name, float* dest, float min, float max, float step,
-                         MindowsCallback callback, MindowsListener* listener) {
-    MindowsFloat* item = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsFloat(this, name, dest, min, max, step);
-    if (item != 0) {
-        item->SetListener(callback, listener);
-        if (mFirstChild == 0) {
-            mFirstChild = item;
-            mLastChild = item;
-        } else {
-            mLastChild->mNext = item;
-            mLastChild = item;
-        }
-    }
-}
-
-void MindowsFolder::AddRadian(const char* name, float* dest, float min, float max, float step,
-                          MindowsCallback callback, MindowsListener* listener) {
-    MindowsRadian* item = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsRadian(this, name, dest, min, max, step);
-    if (item != 0) {
-        item->SetListener(callback, listener);
-        if (mFirstChild == 0) {
-            mFirstChild = item;
-            mLastChild = item;
-        } else {
-            mLastChild->mNext = item;
-            mLastChild = item;
-        }
-    }
-}
-
-void MindowsFolder::AddBool(const char* name, int* dest, MindowsCallback callback, MindowsListener* listener) {
-    MindowsBool* item = new (__nw__FUl9MemoryTagPCcPCci(0x5C, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsBool(this, name, dest);
-    if (item != 0) {
-        item->SetListener(callback, listener);
-        if (mFirstChild == 0) {
-            mFirstChild = item;
-            mLastChild = item;
-        } else {
-            mLastChild->mNext = item;
-            mLastChild = item;
-        }
-    }
-}
-
-void MindowsFolder::AddFlag(const char* name, unsigned int* dest, unsigned int mask,
-                        MindowsCallback callback, MindowsListener* listener) {
-    MindowsFlag* item = new (__nw__FUl9MemoryTagPCcPCci(0x60, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsFlag(this, name, dest, mask);
-    if (item != 0) {
-        item->SetListener(callback, listener);
-        if (mFirstChild == 0) {
-            mFirstChild = item;
-            mLastChild = item;
-        } else {
-            mLastChild->mNext = item;
-            mLastChild = item;
-        }
-    }
-}
-
-void MindowsFolder::AddVector2(const char* name, Vector2* value, float min, float max, float step,
-                          MindowsCallback callback, MindowsListener* listener) {
-    MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsFolder(this, name);
-    if (folder != 0) {
-        MindowsFloat* x = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x24, &value->x, min, max, step);
-        if (x != 0) {
-            x->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = x;
-                folder->mLastChild = x;
-            } else {
-                folder->mLastChild->mNext = x;
-                folder->mLastChild = x;
-            }
-        }
-        MindowsFloat* y = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x26, &value->y, min, max, step);
-        if (y != 0) {
-            y->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = y;
-                folder->mLastChild = y;
-            } else {
-                folder->mLastChild->mNext = y;
-                folder->mLastChild = y;
-            }
-        }
-        if (mFirstChild == 0) {
-            mFirstChild = folder;
-            mLastChild = folder;
-        } else {
-            mLastChild->mNext = folder;
-            mLastChild = folder;
-        }
-    }
-}
-
-void MindowsFolder::AddVector3(const char* name, Vector3* value, float min, float max, float step,
-                          MindowsCallback callback, MindowsListener* listener) {
-    MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsFolder(this, name);
-    if (folder != 0) {
-        MindowsFloat* x = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x24, &value->x, min, max, step);
-        if (x != 0) {
-            x->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = x;
-                folder->mLastChild = x;
-            } else {
-                folder->mLastChild->mNext = x;
-                folder->mLastChild = x;
-            }
-        }
-        MindowsFloat* y = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x26, &value->y, min, max, step);
-        if (y != 0) {
-            y->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = y;
-                folder->mLastChild = y;
-            } else {
-                folder->mLastChild->mNext = y;
-                folder->mLastChild = y;
-            }
-        }
-        MindowsFloat* z = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x28, &value->z, min, max, step);
-        if (z != 0) {
-            z->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = z;
-                folder->mLastChild = z;
-            } else {
-                folder->mLastChild->mNext = z;
-                folder->mLastChild = z;
-            }
-        }
-        if (mFirstChild == 0) {
-            mFirstChild = folder;
-            mLastChild = folder;
-        } else {
-            mLastChild->mNext = folder;
-            mLastChild = folder;
-        }
-    }
-}
-
-void MindowsFolder::AddVector4(const char* name, Vector4* value, float min, float max, float step,
-                          MindowsCallback callback, MindowsListener* listener) {
-    MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsFolder(this, name);
-    if (folder != 0) {
-        MindowsFloat* x = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x24, &value->x, min, max, step);
-        if (x != 0) {
-            x->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = x;
-                folder->mLastChild = x;
-            } else {
-                folder->mLastChild->mNext = x;
-                folder->mLastChild = x;
-            }
-        }
-        MindowsFloat* y = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x26, &value->y, min, max, step);
-        if (y != 0) {
-            y->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = y;
-                folder->mLastChild = y;
-            } else {
-                folder->mLastChild->mNext = y;
-                folder->mLastChild = y;
-            }
-        }
-        MindowsFloat* z = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x28, &value->z, min, max, step);
-        if (z != 0) {
-            z->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = z;
-                folder->mLastChild = z;
-            } else {
-                folder->mLastChild->mNext = z;
-                folder->mLastChild = z;
-            }
-        }
-        MindowsFloat* w = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x2A, &value->w, min, max, step);
-        if (w != 0) {
-            w->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = w;
-                folder->mLastChild = w;
-            } else {
-                folder->mLastChild->mNext = w;
-                folder->mLastChild = w;
-            }
-        }
-        if (mFirstChild == 0) {
-            mFirstChild = folder;
-            mLastChild = folder;
-        } else {
-            mLastChild->mNext = folder;
-            mLastChild = folder;
-        }
-    }
-}
-
-void MindowsFolder::AddVector3Radian(const char* name, Vector3* value, float min, float max, float step,
-                           MindowsCallback callback, MindowsListener* listener) {
-    MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsFolder(this, name);
-    if (folder != 0) {
-        MindowsRadian* x = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsRadian(folder, lbl_807321F0 + 0x24, &value->x, min, max, step);
-        if (x != 0) {
-            x->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = x;
-                folder->mLastChild = x;
-            } else {
-                folder->mLastChild->mNext = x;
-                folder->mLastChild = x;
-            }
-        }
-        MindowsRadian* y = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsRadian(folder, lbl_807321F0 + 0x26, &value->y, min, max, step);
-        if (y != 0) {
-            y->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = y;
-                folder->mLastChild = y;
-            } else {
-                folder->mLastChild->mNext = y;
-                folder->mLastChild = y;
-            }
-        }
-        MindowsRadian* z = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsRadian(folder, lbl_807321F0 + 0x28, &value->z, min, max, step);
-        if (z != 0) {
-            z->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = z;
-                folder->mLastChild = z;
-            } else {
-                folder->mLastChild->mNext = z;
-                folder->mLastChild = z;
-            }
-        }
-        if (mFirstChild == 0) {
-            mFirstChild = folder;
-            mLastChild = folder;
-        } else {
-            mLastChild->mNext = folder;
-            mLastChild = folder;
-        }
-    }
-}
-
-void MindowsFolder::AddColorRGBA(const char* name, Color* value, float min, float max, float step,
-                            MindowsCallback callback, MindowsListener* listener) {
-    MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsFolder(this, name);
-    if (folder != 0) {
-        MindowsFloat* r = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x2C, &value->r, min, max, step);
-        if (r != 0) {
-            r->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = r;
-                folder->mLastChild = r;
-            } else {
-                folder->mLastChild->mNext = r;
-                folder->mLastChild = r;
-            }
-        }
-        MindowsFloat* g = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x2E, &value->g, min, max, step);
-        if (g != 0) {
-            g->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = g;
-                folder->mLastChild = g;
-            } else {
-                folder->mLastChild->mNext = g;
-                folder->mLastChild = g;
-            }
-        }
-        MindowsFloat* b = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x30, &value->b, min, max, step);
-        if (b != 0) {
-            b->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = b;
-                folder->mLastChild = b;
-            } else {
-                folder->mLastChild->mNext = b;
-                folder->mLastChild = b;
-            }
-        }
-        MindowsFloat* a = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x32, &value->a, min, max, step);
-        if (a != 0) {
-            a->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = a;
-                folder->mLastChild = a;
-            } else {
-                folder->mLastChild->mNext = a;
-                folder->mLastChild = a;
-            }
-        }
-        if (mFirstChild == 0) {
-            mFirstChild = folder;
-            mLastChild = folder;
-        } else {
-            mLastChild->mNext = folder;
-            mLastChild = folder;
-        }
-    }
-}
-
-void MindowsFolder::AddColorRGB(const char* name, Color* value, float min, float max, float step,
-                             MindowsCallback callback, MindowsListener* listener) {
-    MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsFolder(this, name);
-    if (folder != 0) {
-        MindowsFloat* r = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x2C, &value->r, min, max, step);
-        if (r != 0) {
-            r->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = r;
-                folder->mLastChild = r;
-            } else {
-                folder->mLastChild->mNext = r;
-                folder->mLastChild = r;
-            }
-        }
-        MindowsFloat* g = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x2E, &value->g, min, max, step);
-        if (g != 0) {
-            g->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = g;
-                folder->mLastChild = g;
-            } else {
-                folder->mLastChild->mNext = g;
-                folder->mLastChild = g;
-            }
-        }
-        MindowsFloat* b = new (__nw__FUl9MemoryTagPCcPCci(0xA8, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-            MindowsFloat(folder, lbl_807321F0 + 0x30, &value->b, min, max, step);
-        if (b != 0) {
-            b->SetListener(callback, listener);
-            if (folder->mFirstChild == 0) {
-                folder->mFirstChild = b;
-                folder->mLastChild = b;
-            } else {
-                folder->mLastChild->mNext = b;
-                folder->mLastChild = b;
-            }
-        }
-        if (mFirstChild == 0) {
-            mFirstChild = folder;
-            mLastChild = folder;
-        } else {
-            mLastChild->mNext = folder;
-            mLastChild = folder;
-        }
-    }
-}
-
-MindowsFolder* MindowsFolder::AddFolder(const char* name) {
-    MindowsFolder* folder = new (__nw__FUl9MemoryTagPCcPCci(0x64, 0xE, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        MindowsFolder(this, name);
-    if (folder != 0) {
-        if (mFirstChild == 0) {
-            mFirstChild = folder;
-            mLastChild = folder;
-        } else {
-            mLastChild->mNext = folder;
-            mLastChild = folder;
-        }
-        return folder;
-    }
-    return &Mindows::instance_->mTemp;
-}
-
-void Mindows::Create(Task* task) {
-    if (instance_ != 0) {
-        return;
-    }
-    Mindows* obj = new (__nw__FUl9MemoryTagPCcPCci(0xF4, 1, lbl_807321F0 + 0x23, lbl_807321F0 + 0x23, 0))
-        Mindows(task);
-    instance_ = obj;
+bool MindowsCommon::RemoveChild(MindowsCommon* child) {
+    return false;
 }
 
 }  // namespace atn
 
-#undef MINDOWS_KEY_PRESSED
+#undef MINDOWS_KEY
 #undef MINDOWS_APPEND_CHAR
 #undef MINDOWS_BACKSPACE
 #undef MINDOWS_APPEND_UINT

@@ -21,11 +21,11 @@ public:
 
     virtual ~MindowsFolder();
     virtual void Activate();
-    virtual void Draw(MindowsDrawParam* param, int indent, int* rowCounter);
-    virtual int GetNodeCount();
+    virtual void Draw(const MindowsDrawParam* param, int indent, int* rowCounter);
+    virtual int GetNodeCount() const;
     virtual MindowsCommon* FindByIndex(int index, int* counter);
     virtual bool RemoveChild(MindowsCommon* child);
-    virtual bool IsFolder();
+    virtual bool IsFolder() { return true; }
 
     // Each call adds one entry that edits *value. The callback runs after a change; it may be 0.
     // Names from LastWorld_tools.rso, except AddUInt, AddVector2, AddVector4 and AddColorRGBA, which are

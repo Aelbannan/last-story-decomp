@@ -16,8 +16,7 @@ static void AXFXReverbStdExpFreeDelayLine(AXFX_REVERBSTD_EXP* reverb);
 static void AXFXReverbStdExpBzeroDelayLines(AXFX_REVERBSTD_EXP* reverb);
 static BOOL AXFXReverbStdExpInitParams(AXFX_REVERBSTD_EXP* reverb);
 
-#pragma peephole off
-u32 AXFXReverbStdExpGetMemSize(const AXFX_REVERBSTD_EXP* reverb) {
+u32 AXFXReverbStdExpGetMemSize(AXFX_REVERBSTD_EXP* reverb) {
     u32 size = __EarlySizeTable[7] + (u32)(s32)(32000.0f * reverb->preDelayTimeMax);
 
     size += __FilterSizeTable[6][0];
@@ -26,7 +25,6 @@ u32 AXFXReverbStdExpGetMemSize(const AXFX_REVERBSTD_EXP* reverb) {
     size += __FilterSizeTable[6][3];
     return size * sizeof(f32) * 3;
 }
-#pragma peephole on
 
 BOOL AXFXReverbStdExpInit(AXFX_REVERBSTD_EXP* reverb) {
     u32 i;

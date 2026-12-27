@@ -7,10 +7,9 @@
 
 #include <types.h>
 #include <string.h>
+#include <revolution/ax/AX.h>
 #include <revolution/ax/AXVPB.h>
 #include <revolution/os/OSInterrupt.h>
-
-extern "C" BOOL AXIsInit(void);
 
 typedef struct HBMMIXChannel {
     AXVPB* vpb;        // at 0x00 -- attached AX voice (NULL = free slot)

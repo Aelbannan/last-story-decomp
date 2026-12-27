@@ -22,6 +22,9 @@ extern "C" {
 #define WUD_DEV_NAME_IS_CNT(NAME)                                              \
     WUD_DEV_NAME_IS(NAME, "Nintendo RVL-CNT")
 
+#define WUD_DEV_NAME_IS_WBC(NAME)                                              \
+    WUD_DEV_NAME_IS(NAME, "Nintendo RVL-WBC")
+
 #define WUD_DEV_NAME_IS_CNT_01(NAME)                                           \
     WUD_DEV_NAME_IS(NAME, "Nintendo RVL-CNT-01")
 // clang-format on
@@ -54,6 +57,10 @@ typedef enum {
     WUD_STATE_SYNC_SC_FLUSH = 25,
     WUD_STATE_SYNC_CANCEL_SEARCH = 26,
     WUD_STATE_SYNC_WAIT_FOR_START_SEARCH = 29,
+    WUD_STATE_SYNC_NAND_OPEN = 100,
+    WUD_STATE_SYNC_NAND_SEEK = 101,
+    WUD_STATE_SYNC_NAND_WRITE = 102,
+    WUD_STATE_SYNC_NAND_CLOSE = 103,
     WUD_STATE_SYNC_ERROR = 255,
 } WUDSyncState;
 
@@ -65,7 +72,11 @@ typedef enum {
     WUD_STATE_DELETE_CLEANUP_SETTING = 5,
     WUD_STATE_DELETE_6 = 6,
     WUD_STATE_DELETE_7 = 7,
-    WUD_STATE_DELETE_DONE = 8
+    WUD_STATE_DELETE_DONE = 8,
+    WUD_STATE_DELETE_NAND_OPEN = 100,
+    WUD_STATE_DELETE_NAND_SEEK = 101,
+    WUD_STATE_DELETE_NAND_WRITE = 102,
+    WUD_STATE_DELETE_NAND_CLOSE = 103
 } WUDDeleteState;
 
 typedef enum {
@@ -93,10 +104,13 @@ typedef enum {
 
 typedef enum {
     WUD_STATE_INIT_START = 0,
-    WUD_STATE_INIT_WAIT_FOR_INITIALIZATION = 1,
-    WUD_STATE_INIT_GET_DEV_INFO = 2,
-    WUD_STATE_INIT_DONE = 3,
-    WUD_STATE_INIT_INITIALIZED = 4,
+    WUD_STATE_INIT_WAIT_FOR_MODULE = 1,
+    WUD_STATE_INIT_WAIT_FOR_INITIALIZATION = 2,
+    WUD_STATE_INIT_GET_WBC_INFO = 3,
+    WUD_STATE_INIT_GET_DEV_INFO = 4,
+    WUD_STATE_INIT_FLUSH = 5,
+    WUD_STATE_INIT_DONE = 6,
+    WUD_STATE_INIT_INITIALIZED = 7,
     WUD_STATE_INIT_ERROR = 255,
 } WUDInitState;
 
@@ -138,6 +152,16 @@ typedef struct WUDPatchList {
 } WUDPatchList;
 #define WUD_PATCH_BUFFER_SIZE 0xFF
 #define WUD_MAX_PATCHES (WUD_PATCH_BUFFER_SIZE / (s32)sizeof(WUDPatchCmd))
+
+// Data of the balance board in the save file of Wii Fit
+typedef struct WUDWBCInfo {
+    BD_ADDR addr;     // at 0x0
+    LINK_KEY linkKey; // at 0x6
+    SCDevInfo info;   // at 0x16
+    u8 pad_0x56[0x80 - 0x56];
+    u32 checkSum; // at 0x80
+    u8 pad_0x84[0xA0 - 0x84];
+} WUDWBCInfo;
 
 typedef struct WUDCB {
     WUDSyncDeviceCallback syncStdCB;   // at 0x0
@@ -196,7 +220,8 @@ typedef struct WUDCB {
     u16 bufferStatus0; // at 0x744
     u16 bufferStatus1; // at 0x746
 
-    s16 UNK_0x748; // at 0x748
+    u8 UNK_0x748;  // at 0x748
+    s8 UNK_0x749;  // at 0x749
     s16 UNK_0x74A; // at 0x74A
     u8 pad_0x74C[0x4]; // at 0x74C
 } WUDCB;
