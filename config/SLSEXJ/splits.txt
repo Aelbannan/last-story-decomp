@@ -997,6 +997,7 @@ chr/ControlOneMotion.cpp:
 
 chr/ControlPushed.cpp:
 	.text       start:0x801C4738 end:0x801C6F90
+	.rodata     start:0x8073B778 end:0x8073B810
 	.data       start:0x80781D58 end:0x80781ED0
 	.sdata      start:0x8087DA40 end:0x8087DA48
 	.sdata2     start:0x808827A8 end:0x80882838
@@ -5932,6 +5933,10 @@ ut/ut_CharWriter.cpp:
 ut/ut_TextWriterBase.cpp:
 	.text       start:0x80727E50 end:0x8072D204
 	.ctors      start:0x8072D430 end:0x8072D434
+	.bss        start:0x8087D6A0 end:0x8087D6B8
+	.sdata      start:0x8087EE40 end:0x8087EE48
+	.sbss       start:0x80880578 end:0x8088058C
+	.sdata2     start:0x80889378 end:0x80889390
 
 math/math_triangular.cpp:
 	.text       start:0x8072D210 end:0x8072D280

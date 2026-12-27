@@ -61,22 +61,37 @@ inline long __distance(TPtr first, TPtr last, random_access_iterator_tag tag) {
     return last - first;
 }
 
-// Whether elements are copied with memmove: all that have no assignment operator of their own (0x8039F08C). The
-// others are copied one by one (0x800C507C). __builtin_trivial_members is described at __vec_trivial in vector.h.
+// Whether elements are copied with memmove: small ones that have no assignment operator of their own (4 bytes in
+// 0x8031ACC0, 8 bytes in 0x80694790). The others are copied one by one: 8 bytes with an assignment operator in
+// 0x800C507C, 16 plain bytes in 0x8058A3B0. The exact limit is not known, it is at least 8 and less than 16.
+// __builtin_trivial_members is described at __vec_trivial in vector.h.
 template <typename T> struct __copy_is_trivial {
-    enum { value = (__builtin_trivial_members(T) & 2) != 0 };
+    enum { value = (__builtin_trivial_members(T) & 2) != 0 && sizeof(T) <= 8 };
 };
 
+// The part of copy() for such elements. A function of its own is inferred from the two calls in 0x8031ACC0, which do not
+// share the address between them; the name is descriptive.
+template <typename T> inline T* __copy_trivial(T* first, T* last, T* result) {
+    size_t n = last - first;
+    memmove(result, first, n * sizeof(T));
+    return result + n;
+}
+
 // Overload for elements in memory order.
-template <typename T> inline T* copy(const T* first, const T* last, T* result) {
+template <typename T> inline T* copy(T* first, T* last, T* result) {
     if (__copy_is_trivial<T>::value) {
-        memmove(result, first, (last - first) * sizeof(T));
-        return result + (last - first);
+        return __copy_trivial(first, last, result);
     }
     for (; first < last; ++first, ++result) {
         *result = *first;
     }
     return result;
+}
+
+// Constant elements go through the overload above. Inferred from the second distance in the copy constructors of vector
+// (0x805444C4), which the compiler does not share with the one of the vector.
+template <typename T> inline T* copy(const T* first, const T* last, T* result) {
+    return copy(const_cast<T*>(first), const_cast<T*>(last), result);
 }
 
 // First element of a sorted range that does not come before value (inlined in the wide ctype facet, 0x806940A8).
@@ -156,30 +171,25 @@ inline void __selection_sort(TIt first, TIt last, TCompare compare) {
     }
 }
 
-// Order the three candidate pivot elements (a1, a2, a3): written with the
-// if/else shape (not the early-return shape) so MWCC's auto-inliner keeps the
-// call out-of-line, as in retail.
+// Puts the middle one of the three elements at a3, the smallest at a1 and the largest at a2.
 template <typename TCompare, typename TIt>
 void __sort132(TIt a1, TIt a2, TIt a3, TCompare compare) {
-    int i1 = compare(*a3, *a1);
-    bool n1 = !i1;
-    int i2 = compare(*a2, *a3);
-    bool n2 = !i2;
-
+    bool n1 = !compare(*a3, *a1);
+    bool n2 = !compare(*a2, *a3);
     if (n1 && n2) {
-        // both comparisons returned false: ordering already fine
-    } else if (!n1 && !n2) {
+        return;
+    }
+    if (!n1 && !n2) {
         swap(*a1, *a2);
+        return;
+    }
+    if (compare(*a2, *a1)) {
+        swap(*a1, *a2);
+    }
+    if (n1) {
+        swap(*a2, *a3);
     } else {
-        // exactly one comparison held: reorder around the third candidate
-        if (compare(*a2, *a1)) {
-            swap(*a1, *a2);
-        }
-        if (n1) {
-            swap(*a2, *a3);
-        } else {
-            swap(*a1, *a3);
-        }
+        swap(*a1, *a3);
     }
 }
 

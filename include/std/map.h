@@ -23,7 +23,7 @@ struct __tree_node_base {
         explicit __pointer_plus_bit(__tree_node_base* pointer) : mValue((unsigned long)pointer) {}
         __tree_node_base* pointer() const { return (__tree_node_base*)(mValue & ~1); }
         void set_pointer(__tree_node_base* pointer) { mValue = (unsigned long)pointer | (mValue & 1); }
-        unsigned long color() const { return mValue & 1; }
+        unsigned long color() { return mValue & 1; }
         void set_color(unsigned long color) {
             if (color) {
                 mValue |= 1;
@@ -50,7 +50,7 @@ template <class NodePtr>
 class __red_black_tree {
 public:
     static void rotate_left(NodePtr node, NodePtr& root) {
-        NodePtr top = node->right();
+        NodePtr top = static_cast<NodePtr>(node->mRight);
         if (root == node) {
             root = top;
         }
@@ -68,7 +68,7 @@ public:
         node->mParent.set_pointer(top);
     }
     static void rotate_right(NodePtr node, NodePtr& root) {
-        NodePtr top = node->left();
+        NodePtr top = static_cast<NodePtr>(node->mLeft);
         if (root == node) {
             root = top;
         }
@@ -99,8 +99,52 @@ public:
         return node->parent();
     }
 
+    static void balance_insert(NodePtr node, NodePtr root);
     static NodePtr balance_erase(NodePtr node, NodePtr root);
 };
+
+// Restores the colors after the node was added (0x8003E120). It takes the root by value: the rotations change the copy.
+template <class NodePtr>
+void __red_black_tree<NodePtr>::balance_insert(NodePtr node, NodePtr root) {
+    node->mParent.set_color(__tree_node_base::red);
+    while (node != root && node->parent()->mParent.color() == __tree_node_base::red) {
+        NodePtr grand = node->parent()->parent();
+        if (node->parent() == grand->mLeft) {
+            NodePtr other = grand->right();
+            if (other != 0 && other->mParent.color() == __tree_node_base::red) {
+                node->parent()->mParent.set_color(__tree_node_base::black);
+                other->mParent.set_color(__tree_node_base::black);
+                node = node->parent()->parent();
+                node->mParent.set_color(__tree_node_base::red);
+            } else {
+                if (node == node->parent()->mRight) {
+                    node = node->parent();
+                    rotate_left(node, root);
+                }
+                node->parent()->mParent.set_color(__tree_node_base::black);
+                node->parent()->parent()->mParent.set_color(__tree_node_base::red);
+                rotate_right(node->parent()->parent(), root);
+            }
+        } else {
+            NodePtr other = grand->left();
+            if (other != 0 && other->mParent.color() == __tree_node_base::red) {
+                node->parent()->mParent.set_color(__tree_node_base::black);
+                other->mParent.set_color(__tree_node_base::black);
+                node = node->parent()->parent();
+                node->mParent.set_color(__tree_node_base::red);
+            } else {
+                if (node == node->parent()->mLeft) {
+                    node = node->parent();
+                    rotate_right(node, root);
+                }
+                node->parent()->mParent.set_color(__tree_node_base::black);
+                node->parent()->parent()->mParent.set_color(__tree_node_base::red);
+                rotate_left(node->parent()->parent(), root);
+            }
+        }
+    }
+    root->mParent.set_color(__tree_node_base::black);
+}
 
 // Takes the node out of the tree and returns the one behind it (0x800A1F84).
 template <class NodePtr>
@@ -110,7 +154,7 @@ NodePtr __red_black_tree<NodePtr>::balance_erase(NodePtr node, NodePtr root) {
     if (node->mLeft != 0 && node->mRight != 0) {
         removed = following;
     }
-    NodePtr child = removed->mLeft != 0 ? removed->left() : removed->right();
+    NodePtr child = removed->mLeft != 0 ? static_cast<NodePtr>(removed->mLeft) : static_cast<NodePtr>(removed->mRight);
     NodePtr parent = removed->parent();
     if (child != 0) {
         child->mParent.set_pointer(parent);
@@ -133,13 +177,13 @@ NodePtr __red_black_tree<NodePtr>::balance_erase(NodePtr node, NodePtr root) {
         }
         removed->mLeft = node->mLeft;
         if (removed->mLeft != 0) {
-            removed->left()->mParent.set_pointer(removed);
+            static_cast<NodePtr>(removed->mLeft)->mParent.set_pointer(removed);
         } else {
             parent = removed;
         }
         removed->mRight = node->mRight;
         if (removed->mRight != 0) {
-            removed->right()->mParent.set_pointer(removed);
+            static_cast<NodePtr>(removed->mRight)->mParent.set_pointer(removed);
         } else {
             parent = removed;
         }
@@ -153,56 +197,56 @@ NodePtr __red_black_tree<NodePtr>::balance_erase(NodePtr node, NodePtr root) {
     if (isUnbalanced) {
         while (child != root && (child == 0 || child->mParent.color() == __tree_node_base::black)) {
             if (isLeft) {
-                NodePtr sibling = parent->right();
+                NodePtr sibling = static_cast<NodePtr>(parent->mRight);
                 if (sibling->mParent.color() == __tree_node_base::red) {
                     sibling->mParent.set_color(__tree_node_base::black);
                     parent->mParent.set_color(__tree_node_base::red);
                     rotate_left(parent, root);
-                    sibling = parent->right();
+                    sibling = static_cast<NodePtr>(parent->mRight);
                 }
-                if ((sibling->mLeft == 0 || sibling->left()->mParent.color() == __tree_node_base::black) &&
-                    (sibling->mRight == 0 || sibling->right()->mParent.color() == __tree_node_base::black)) {
+                if ((sibling->mLeft == 0 || static_cast<NodePtr>(sibling->mLeft)->mParent.color() == __tree_node_base::black) &&
+                    (sibling->mRight == 0 || static_cast<NodePtr>(sibling->mRight)->mParent.color() == __tree_node_base::black)) {
                     sibling->mParent.set_color(__tree_node_base::red);
                     child = parent;
                     parent = child->parent();
                     isLeft = child == parent->mLeft;
                 } else {
-                    if (sibling->mRight == 0 || sibling->right()->mParent.color() == __tree_node_base::black) {
-                        sibling->left()->mParent.set_color(__tree_node_base::black);
+                    if (sibling->mRight == 0 || static_cast<NodePtr>(sibling->mRight)->mParent.color() == __tree_node_base::black) {
+                        static_cast<NodePtr>(sibling->mLeft)->mParent.set_color(__tree_node_base::black);
                         sibling->mParent.set_color(__tree_node_base::red);
                         rotate_right(sibling, root);
-                        sibling = parent->right();
+                        sibling = static_cast<NodePtr>(parent->mRight);
                     }
                     sibling->mParent.set_color(parent->mParent.color());
                     parent->mParent.set_color(__tree_node_base::black);
-                    sibling->right()->mParent.set_color(__tree_node_base::black);
+                    static_cast<NodePtr>(sibling->mRight)->mParent.set_color(__tree_node_base::black);
                     rotate_left(parent, root);
                     child = root;
                 }
             } else {
-                NodePtr sibling = parent->left();
+                NodePtr sibling = static_cast<NodePtr>(parent->mLeft);
                 if (sibling->mParent.color() == __tree_node_base::red) {
                     sibling->mParent.set_color(__tree_node_base::black);
                     parent->mParent.set_color(__tree_node_base::red);
                     rotate_right(parent, root);
-                    sibling = parent->left();
+                    sibling = static_cast<NodePtr>(parent->mLeft);
                 }
-                if ((sibling->mLeft == 0 || sibling->left()->mParent.color() == __tree_node_base::black) &&
-                    (sibling->mRight == 0 || sibling->right()->mParent.color() == __tree_node_base::black)) {
+                if ((sibling->mLeft == 0 || static_cast<NodePtr>(sibling->mLeft)->mParent.color() == __tree_node_base::black) &&
+                    (sibling->mRight == 0 || static_cast<NodePtr>(sibling->mRight)->mParent.color() == __tree_node_base::black)) {
                     sibling->mParent.set_color(__tree_node_base::red);
                     child = parent;
                     parent = child->parent();
                     isLeft = child == parent->mLeft;
                 } else {
-                    if (sibling->mLeft == 0 || sibling->left()->mParent.color() == __tree_node_base::black) {
-                        sibling->right()->mParent.set_color(__tree_node_base::black);
+                    if (sibling->mLeft == 0 || static_cast<NodePtr>(sibling->mLeft)->mParent.color() == __tree_node_base::black) {
+                        static_cast<NodePtr>(sibling->mRight)->mParent.set_color(__tree_node_base::black);
                         sibling->mParent.set_color(__tree_node_base::red);
                         rotate_left(sibling, root);
-                        sibling = parent->left();
+                        sibling = static_cast<NodePtr>(parent->mLeft);
                     }
                     sibling->mParent.set_color(parent->mParent.color());
                     parent->mParent.set_color(__tree_node_base::black);
-                    sibling->left()->mParent.set_color(__tree_node_base::black);
+                    static_cast<NodePtr>(sibling->mLeft)->mParent.set_color(__tree_node_base::black);
                     rotate_right(parent, root);
                     child = root;
                 }
@@ -214,8 +258,6 @@ NodePtr __red_black_tree<NodePtr>::balance_erase(NodePtr node, NodePtr root) {
     }
     return following;
 }
-
-extern "C" void fn_8003E120(__tree_node_base* node, __tree_node_base* root);  // __red_black_tree::balance_insert
 
 // Descriptive name. Static, because its string is in the string pool of the file that uses it.
 static inline void __tree_error(const char* message) {
@@ -327,9 +369,9 @@ public:
             mFirst.first() = end_node();
         }
     }
-    void destroy(node* position);
-
+    // This order of the two is the order of their functions in every file, for example 0x8005AE70.
     node* insert_node_at(node_base* parent, bool left, bool first, const T& value);
+    void destroy(node* position);
 
 protected:
     unsigned long mSize;                                                       // +0x00
@@ -357,7 +399,7 @@ typename __tree_deleter<T, Compare, Allocator>::node* __tree_deleter<T, Compare,
     }
     Metrowerks::alloc_ptr<node, node_allocator&, Metrowerks::number<unsigned long, 1> > hold(
         mAnchor.first(), mAnchor.first().allocate(1));
-    new (&hold->mValue) T(value);
+    Allocator().construct(&hold->mValue, value);
     node* position = hold.release();
     position->mRight = 0;
     position->mLeft = 0;
@@ -368,7 +410,7 @@ typename __tree_deleter<T, Compare, Allocator>::node* __tree_deleter<T, Compare,
         parent->mRight = position;
     }
     ++mSize;
-    fn_8003E120(position, mAnchor.second().mRoot);
+    __red_black_tree<__tree_link*>::balance_insert(position, root());
     if (first) {
         mFirst.first() = position;
     }
@@ -388,19 +430,54 @@ class __tree : public __tree_constructor<T, Compare, Allocator> {
 public:
     typedef typename base::node node;
     typedef typename base::node_base node_base;
+    typedef T value_type;
 
-    // Position in the tree, a map converts it to its own type.
+    class const_iterator;
     class iterator {
     public:
         explicit iterator(node_base* node) : mNode(node) {}
-        iterator(const iterator& other) : mNode(other.mNode) {}
+        iterator(const iterator& other) : mNode(other.mNode) {}  // user-defined: 0x805BF4B8 copies a pair by its members
+        T& operator*() const { return static_cast<node*>(mNode)->mValue; }
+        T* operator->() const { return &static_cast<node*>(mNode)->mValue; }
+        bool operator==(const iterator& other) const { return mNode == other.mNode; }
+        bool operator!=(const iterator& other) const { return mNode != other.mNode; }
         iterator& operator++() {
             node::next((const node_base*&)mNode);
             return *this;
         }
 
+    private:
+        friend class const_iterator;
+        friend class __tree;
+
         node_base* mNode;
     };
+
+    class const_iterator {
+    public:
+        explicit const_iterator(const node_base* node) : mNode(node) {}
+        const_iterator(const iterator& other) : mNode(other.mNode) {}
+        const T& operator*() const { return static_cast<const node*>(mNode)->mValue; }
+        const T* operator->() const { return &static_cast<const node*>(mNode)->mValue; }
+        bool operator==(const const_iterator& other) const { return mNode == other.mNode; }
+        bool operator!=(const const_iterator& other) const { return mNode != other.mNode; }
+        const_iterator& operator++() {
+            node::next(mNode);
+            return *this;
+        }
+        const_iterator& operator--() {
+            node::previous(mNode);
+            return *this;
+        }
+
+    private:
+        const node_base* mNode;
+    };
+
+    iterator begin() { return iterator(this->first_node()); }
+    iterator end() { return iterator(this->end_node()); }
+    const_iterator begin() const { return const_iterator(this->first_node()); }
+    const_iterator end() const { return const_iterator(this->end_node()); }
 
     ~__tree() {}
 
@@ -424,25 +501,25 @@ public:
     bool value_less(const T& a, const T& b) const { return this->mFirst.compare()(a.first, b.first); }
 
     template <class Key>
-    const node_base* lower_bound(const Key& key) const {
+    const_iterator lower_bound(const Key& key) const {
         const node* position = this->root();
         const node_base* result = this->end_node();
         while (position != 0) {
-            if (!key_less(position->mValue.first, key)) {
+            if (!this->mFirst.compare()(position->mValue.first, key)) {
                 result = position;
                 position = static_cast<const node*>(position->mLeft);
             } else {
                 position = static_cast<const node*>(position->mRight);
             }
         }
-        return result;
+        return const_iterator(result);
     }
     template <class Key>
     iterator lower_bound(const Key& key) {
         node* position = this->root();
         node_base* result = this->end_node();
         while (position != 0) {
-            if (!key_less(position->mValue.first, key)) {
+            if (!this->mFirst.compare()(position->mValue.first, key)) {
                 result = position;
                 position = static_cast<node*>(position->mLeft);
             } else {
@@ -454,7 +531,7 @@ public:
     template <class Key>
     iterator find(const Key& key) {
         iterator result = lower_bound(key);
-        if (result.mNode == this->end_node() || key_less(key, static_cast<node*>(result.mNode)->mValue.first)) {
+        if (result.mNode == this->end_node() || this->mFirst.compare()(key, static_cast<node*>(result.mNode)->mValue.first)) {
             result = iterator(this->end_node());
         }
         return result;
@@ -467,24 +544,15 @@ public:
         bool first;
         bool left;
         node_base* parent = find_insert_position(key, found, left, first);
-        if (found == 0 || found->mValue.first < key) {
+        if (found == 0 || this->mFirst.compare()(found->mValue.first, key)) {
             return this->insert_node_at(parent, left, first, Value(key, typename Value::second_type()))->mValue;
         }
         return found->mValue;
     }
 
     // Adds the value; the second result is false if there is already one with its key.
-    template <class Result, class Value>
-    Result insert(const Value& value) {
-        node* found;
-        bool left;
-        bool first;
-        node_base* parent = find_insert_position(value.first, found, left, first);
-        if (found == 0 || value_less(found->mValue, value)) {
-            return Result(typename Result::first_type(this->insert_node_at(parent, left, first, value)), true);
-        }
-        return Result(typename Result::first_type(found), false);
-    }
+    // Defined outside of the class: only so find_insert_position comes last in files that use it (AudioDevice, TeamAI).
+    pair<iterator, bool> insert(const T& value);
 
     // Place for a new node; found is the last one that is not greater, 0 if there is none.
     template <class Key>
@@ -513,6 +581,18 @@ typename __tree<T, Compare, Allocator>::node_base* __tree<T, Compare, Allocator>
         }
     }
     return parent;
+}
+
+template <class T, class Compare, class Allocator>
+pair<typename __tree<T, Compare, Allocator>::iterator, bool> __tree<T, Compare, Allocator>::insert(const T& value) {
+    node* found;
+    bool left;
+    bool first;
+    node_base* parent = find_insert_position(value.first, found, left, first);
+    if (found == 0 || value_less(found->mValue, value)) {
+        return pair<iterator, bool>(iterator(this->insert_node_at(parent, left, first, value)), true);
+    }
+    return pair<iterator, bool>(iterator(found), false);
 }
 
 // The type of the values in the tree of a map with numbers. Maps with pointers and maps with int share their functions
@@ -565,14 +645,14 @@ struct __is_map_number<int> {
     enum { value = 1 };
 };
 
+// The base of a map. The iterators of the tree show the value of a map of classes as it is; those of a map of numbers
+// convert it.
 template <class Key, class T, class Compare, class Allocator, bool Transform = __is_map_number<T>::value>
 class __map_imp
     : public __tree<typename __map_do_transform<Key, T, Compare, Allocator, Transform>::value_type,
                     typename __map_do_transform<Key, T, Compare, Allocator, Transform>::value_compare,
                     typename __map_do_transform<Key, T, Compare, Allocator, Transform>::allocator_type> {
 public:
-    typedef pair<const Key, T> value_type;
-
     ~__map_imp() {}
 };
 template <class Key, class T, class Compare, class Allocator>
@@ -584,19 +664,48 @@ class __map_imp<Key, T, Compare, Allocator, true>
                    typename __map_do_transform<Key, T, Compare, Allocator, true>::value_compare,
                    typename __map_do_transform<Key, T, Compare, Allocator, true>::allocator_type>
         base;
+    typedef pair<const Key, T> element;
 
 public:
-    typedef typename __map_do_transform<Key, T, Compare, Allocator, true>::value_type value_type;
+    class const_iterator;
+    class iterator {
+    public:
+        iterator(const typename base::iterator& position) : mBase(position) {}
+        iterator(const iterator& other) : mBase(other.mBase) {}
+        element& operator*() const { return (element&)*mBase; }
+        element* operator->() const { return &**this; }
+        bool operator==(const iterator& other) const { return mBase == other.mBase; }
+        bool operator!=(const iterator& other) const { return mBase != other.mBase; }
+        operator typename base::iterator() const { return mBase; }
+
+    private:
+        friend class const_iterator;
+
+        typename base::iterator mBase;
+    };
+
+    class const_iterator {
+    public:
+        const_iterator(const typename base::const_iterator& position) : mBase(position) {}
+        const_iterator(const iterator& other) : mBase(other.mBase) {}
+        const element& operator*() const { return *(const element*)&*mBase; }
+        const element* operator->() const { return &**this; }
+        bool operator==(const const_iterator& other) const { return mBase == other.mBase; }
+        bool operator!=(const const_iterator& other) const { return mBase != other.mBase; }
+        const_iterator& operator++() {
+            ++mBase;
+            return *this;
+        }
+        const_iterator& operator--() {
+            --mBase;
+            return *this;
+        }
+
+    private:
+        typename base::const_iterator mBase;
+    };
 
     ~__map_imp() {}
-
-    // The result is made for the type of the tree and then converted: 0x805B07B8 and 0x805B0960 store it.
-    template <class Result>
-    Result insert(const pair<const Key, T>& value) {
-        typedef pair<typename base::iterator, bool> tree_result;
-        tree_result result = base::template insert<tree_result>((const value_type&)value);
-        return (const Result&)result;
-    }
 };
 
 template <class Key, class T, class Compare = less<Key>, class Allocator = allocator<pair<const Key, T> > >
@@ -606,65 +715,27 @@ class map : private __map_imp<Key, T, Compare, Allocator> {
 public:
     typedef pair<const Key, T> value_type;
 
-private:
-    typedef typename __tree_deleter<value_type, Compare, Allocator>::node value_node;
-
-public:
-    class const_iterator;
-    class iterator {
-    public:
-        explicit iterator(__tree_node_base* node) : mNode(node) {}
-        iterator(const iterator& other) : mNode(other.mNode) {}  // user-defined: 0x805BF4B8 copies a pair by its members
-        value_type& operator*() const { return static_cast<value_node*>(mNode)->mValue; }
-        value_type* operator->() const { return &static_cast<value_node*>(mNode)->mValue; }
-        bool operator==(const iterator& other) const { return mNode == other.mNode; }
-        bool operator!=(const iterator& other) const { return mNode != other.mNode; }
-
-    private:
-        friend class const_iterator;
-        friend class map;
-
-        __tree_node_base* mNode;
-    };
-
-    class const_iterator {
-    public:
-        explicit const_iterator(const __tree_node_base* node) : mNode(node) {}
-        const_iterator(const iterator& other) : mNode(other.mNode) {}
-        const value_type& operator*() const { return static_cast<const value_node*>(mNode)->mValue; }
-        const value_type* operator->() const { return &static_cast<const value_node*>(mNode)->mValue; }
-        bool operator==(const const_iterator& other) const { return mNode == other.mNode; }
-        bool operator!=(const const_iterator& other) const { return mNode != other.mNode; }
-        const_iterator& operator++() {
-            base::node::next(mNode);
-            return *this;
-        }
-        const_iterator& operator--() {
-            base::node::previous(mNode);
-            return *this;
-        }
-
-    private:
-        const __tree_node_base* mNode;
-    };
+    typedef typename base::iterator iterator;
+    typedef typename base::const_iterator const_iterator;
 
     ~map() {}
 
     unsigned long size() const { return base::size(); }
     bool empty() const { return base::empty(); }
-    const_iterator begin() const { return const_iterator(base::first_node()); }
-    const_iterator end() const { return const_iterator(base::end_node()); }
-    const_iterator lower_bound(const Key& key) const { return const_iterator(base::lower_bound(key)); }
+    const_iterator begin() const { return base::begin(); }
+    const_iterator end() const { return base::end(); }
+    const_iterator lower_bound(const Key& key) const { return base::lower_bound(key); }
     pair<iterator, bool> insert(const value_type& value) {
-        return base::template insert<pair<iterator, bool> >(value);
+        // Through a pointer: a cast to a reference would convert with the constructor of pair.
+        return base::insert(*(const typename base::value_type*)&value);
     }
     // Inlined in 0x80047628.
     void clear() { base::clear(); }
-    iterator begin() { return iterator(base::first_node()); }
-    iterator end() { return iterator(base::end_node()); }
-    iterator find(const Key& key) { return iterator(base::find(key).mNode); }
+    iterator begin() { return base::begin(); }
+    iterator end() { return base::end(); }
+    iterator find(const Key& key) { return base::find(key); }
     // Inlined in 0x800A1060.
-    void erase(iterator position) { base::erase(typename base::iterator(position.mNode)); }
+    void erase(iterator position) { base::erase(position); }
     T& operator[](const Key& key) {
         return (T&)base::template find_or_insert<typename base::value_type>(key).second;
     }

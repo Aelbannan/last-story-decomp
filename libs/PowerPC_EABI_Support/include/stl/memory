@@ -1,6 +1,7 @@
 #ifndef MSL_CPP_MEMORY_H
 #define MSL_CPP_MEMORY_H
 
+#include <exception>
 #include <new>
 #include <stddef.h>
 #include <stdio.h>

@@ -19,9 +19,13 @@ struct __vec_trivial {
     enum {
         destructor = (__builtin_trivial_members(T) & 1) != 0,
         assignment = (__builtin_trivial_members(T) & 2) != 0,
-        copy = (__builtin_trivial_members(T) & 4) != 0
+        copy = (__builtin_trivial_members(T) & 4) != 0,
+        copy_and_assignment = (__builtin_trivial_members(T) & 6) == 6  // for push_back (0x80476ED4)
     };
 };
+
+template <typename T, typename Allocator = allocator<T> >
+class vector;
 
 // Whether the elements are plain numbers or pointers, and the type that stands for them. The RSO has
 // __vec_constructor<..., 1> for int, unsigned int, unsigned char, float and all pointers, but the matching
@@ -57,13 +61,17 @@ struct __vec_is_scalar<unsigned char> {
 
 // Whether the elements may be moved to another place as one block of memory: 0x803D73C8 and 0x805AC75C do it with
 // strings (memcpy, then memset of the old place) and 0x805BD4BC with pairs of pointers, 0x805455D0 and 0x80545088 do
-// not with classes of the game. The name is descriptive.
+// not with classes of the game. 0x800DB6E0 does it with vectors. The name is descriptive.
 template <typename T>
 struct __vec_is_movable {
     enum { value = __vec_is_scalar<T>::value };
 };
 template <typename charT, typename traits, typename Allocator>
 struct __vec_is_movable<basic_string<charT, traits, Allocator> > {
+    enum { value = 1 };
+};
+template <typename T, typename Allocator>
+struct __vec_is_movable<vector<T, Allocator> > {
     enum { value = 1 };
 };
 template <typename T1, typename T2>
@@ -123,12 +131,14 @@ public:
     size_type& cap() { return mCapacity.first(); }
     Allocator& alloc() { return mCapacity.second(); }
 
-    // The tag is the one of extend(). It is inferred from what is inlined: without it 0x80545C40, 0x80545B94,
-    // 0x80542688 and 0x805428AC would not be functions of their own.
+    // The tags and the function behind them are inferred from the stack places in 0x806920C0 and 0x80694790 and from what
+    // is inlined: without the tag 0x80545C40, 0x80545B94, 0x80542688 and 0x805428AC would not be functions of their own.
     void allocate(size_type n) { allocate(n, __vec_bool<false>()); }
-    void allocate(size_type n, __vec_bool<false>);
+    void allocate(size_type n, __vec_bool<false>) { allocate_exact(n); }
     // For a buffer that needs n elements and gets a larger capacity: 0x80545C40 and 0x80545B94 get both.
-    void allocate(size_type, size_type capacity) { allocate(capacity); }
+    void allocate(size_type n, size_type capacity) { allocate(n, capacity, __vec_bool<false>()); }
+    void allocate(size_type, size_type capacity, __vec_bool<false>) { allocate_exact(capacity); }
+    void allocate_exact(size_type n);  // the name is descriptive
 
     // New capacity for n more elements (0x80544654, 0x8054474C, 0x804FC8D0). Not const: push_back shares one load of the
     // capacity with it, resize (0x8032BE88) does not.
@@ -151,6 +161,9 @@ public:
     }
 
     T* end() { return mData + mSize; }  // inlined in 0x8049248C and 0x802A36B8
+    // Inlined in 0x805444C4 and 0x80542688.
+    const T* begin() const { return mData; }
+    const T* end() const { return mData + mSize; }
     void clear() { erase_at_end(mSize); }
 
     // Frees the memory (0x8052E984).
@@ -195,6 +208,10 @@ public:
             a.destroy(--last);
         }
     }
+    // After the elements were moved to another buffer. The tag is on the stack of 0x806920C0, the name is descriptive.
+    void forget() { forget(__vec_bool<__vec_trivial<T>::destructor>()); }
+    void forget(__vec_bool<true>) { mSize = 0; }
+    void forget(__vec_bool<false>) {}
     T* end_ptr() { return mData + mSize; }  // the name is descriptive
 
     T* mData;                                                 // +0x00
@@ -203,7 +220,7 @@ public:
 };
 
 template <typename T, typename Allocator>
-void __vec_deleter<T, Allocator>::allocate(size_type n, __vec_bool<false>) {
+void __vec_deleter<T, Allocator>::allocate_exact(size_type n) {
     if (n > max_size()) {
         __vector_length_error();
     }
@@ -233,7 +250,7 @@ public:
     }
 
     // Adds n copies behind the last element.
-    void append(size_type n, const T& value) { append(n, value, __vec_bool<__vec_trivial<T>::copy>()); }
+    void append(size_type n, const T& value) { append(n, value, __vec_bool<__vec_trivial<T>::copy_and_assignment>()); }
 
     // Adds default elements behind the last one.
     void append_default(size_type n) { append_default(n, __vec_bool<__vec_is_scalar<T>::value>()); }
@@ -307,12 +324,12 @@ public:
         }
     }
     __vec_constructor(const __vec_constructor& other) {
-        copy(other.mData, other.mData + other.mSize);
+        copy(other.begin(), other.end());
     }
     ~__vec_constructor() {}
 
     // The two calls by tag are inferred from the stack places of the string copies in 0x801F36C8 and 0x8057854C.
-    void push_back(const T& value) { push_back(value, __vec_bool<__vec_trivial<T>::copy>()); }
+    void push_back(const T& value) { push_back(value, __vec_bool<__vec_trivial<T>::copy_and_assignment>()); }
     void push_back(const T& value, __vec_bool<true>) {
         if (this->mSize < this->cap()) {
             ++this->mSize;
@@ -331,7 +348,7 @@ public:
     }
 
     // Grows the full vector and appends (0x805428AC, 0x8057DB18).
-    void push_back_slow(const T& value) { push_back_slow(value, __vec_bool<__vec_trivial<T>::copy>()); }
+    void push_back_slow(const T& value) { push_back_slow(value, __vec_bool<__vec_trivial<T>::copy_and_assignment>()); }
     void push_back_slow(const T& value, __vec_bool<true>) {
         if (extend(1)) {
             ++this->mSize;
@@ -364,9 +381,7 @@ public:
         buffer.mBegin = this->mSize;
         buffer.append(n, value);
         buffer.push_front(this->mData, this->mData + this->mSize);
-        if (__vec_trivial<T>::destructor) {
-            this->mSize = 0;
-        }
+        this->forget();
         swap(this->cap(), buffer.cap());
         swap(this->mData, buffer.mData);
         swap(this->mSize, buffer.mSize);
@@ -379,14 +394,32 @@ public:
     // 0x8032B314, 0x8032BE88, 0x8048A584, 0x804D668C.
     void resize(size_type n) {
         if (n > this->mSize) {
-            size_type count = n - this->mSize;
-            if ((count <= this->capacity() && this->mSize <= this->capacity() - count) || extend(missing(count))) {
-                append_default(count);
-            } else {
-                append_realloc(count);
-            }
+            extend_default(n - this->mSize);
         } else if (n < this->mSize) {
             this->erase_at_end(this->mSize - n);
+        }
+    }
+
+    // Appends n default elements, in place if there is room. One tag covers all of it: the tags are on the stack of
+    // 0x806920C0, which is built with exceptions.
+    void extend_default(size_type count) { extend_default(count, __vec_bool<__vec_is_scalar<T>::value>()); }
+    void extend_default(size_type count, __vec_bool<true>) {
+        if ((count <= this->capacity() && this->mSize <= this->capacity() - count) || extend(missing(count))) {
+            memset(this->mData + this->mSize, 0, count * sizeof(T));
+            this->mSize += count;
+        } else {
+            append_realloc(count);
+        }
+    }
+    void extend_default(size_type count, __vec_bool<false>) {
+        if ((count <= this->capacity() && this->mSize <= this->capacity() - count) || extend(missing(count))) {
+            T* to = this->mData + this->mSize;
+            for (; count != 0; --count, ++to) {
+                this->alloc().construct(to, T());
+                ++this->mSize;
+            }
+        } else {
+            append_realloc(count);
         }
     }
 
@@ -400,25 +433,23 @@ public:
         buffer.mBegin = this->mSize;
         buffer.append_default(n);
         buffer.push_front(this->mData, this->mData + this->mSize);
-        if (__vec_trivial<T>::destructor) {
-            this->mSize = 0;
-        }
+        this->forget();
         swap(this->cap(), buffer.cap());
         swap(this->mData, buffer.mData);
         swap(this->mSize, buffer.mSize);
     }
 
     // Inlined in 0x8052E984 and 0x8052EEC0.
-    void assign(T* first, T* last) { assign(first, last, __vec_bool<false>()); }
-    void assign(T* first, T* last, __vec_bool<false>) {
+    void assign(const T* first, const T* last) { assign(first, last, __vec_bool<false>()); }
+    void assign(const T* first, const T* last, __vec_bool<false>) {
         size_type n = last - first;
-        size_type c = this->cap();
-        if (n > c) {
-            const size_type more = n - c;
+        size_type c;
+        if (n > this->cap()) {
+            const size_type more = n - this->cap();
             c = this->grow_by(more);
         } else {
-            T* middle = first + min(n, this->mSize);
-            copy_elements(first, middle, this->mData);
+            const T* middle = first + min(n, this->mSize);
+            std::copy(first, middle, this->mData);
             if (n < this->mSize) {
                 this->erase_at_end(this->mSize - n);
             } else if (this->mSize < n) {
@@ -431,12 +462,6 @@ public:
         append_copy(first, last);
     }
 
-    static void copy_elements(const T* first, const T* last, T* to) { copy_elements(first, last, to, __vec_bool<false>()); }
-    static void copy_elements(const T* first, const T* last, T* to, __vec_bool<false>) {
-        for (; first < last; ++first, ++to) {
-            *to = *first;
-        }
-    }
     // Inlined in 0x800C3834.
     void reserve(size_type n) { reserve(n, __vec_bool<false>()); }
     void reserve(size_type n, __vec_bool<false>) {
@@ -444,9 +469,7 @@ public:
             __vec_deleter<T, Allocator> buffer;
             buffer.allocate(n);
             buffer.append(this->mData, this->mData + this->mSize);
-            if (__vec_trivial<T>::destructor) {
-                this->mSize = 0;
-            }
+            this->forget();
             swap(this->cap(), buffer.cap());
             swap(this->mData, buffer.mData);
             swap(this->mSize, buffer.mSize);
@@ -454,20 +477,19 @@ public:
     }
 
 private:
-    // Copies the elements from first to last into this empty vector (0x8057DC3C).
-    void copy(T* first, T* last) {
+    void copy(const T* first, const T* last) {
         size_type count = distance(first, last);
         if (count != 0) {
             this->allocate(count);
             append_copy(first, last);
         }
     }
-    void append_copy(T* first, T* last) { append_copy(first, last, __vec_bool<__vec_is_scalar<T>::value>()); }
-    void append_copy(T* first, T* last, __vec_bool<true>) {
+    void append_copy(const T* first, const T* last) { append_copy(first, last, __vec_bool<__vec_is_scalar<T>::value>()); }
+    void append_copy(const T* first, const T* last, __vec_bool<true>) {
         std::copy(first, last, this->mData + this->mSize);
         this->mSize += last - first;
     }
-    void append_copy(T* first, T* last, __vec_bool<false>) {
+    void append_copy(const T* first, const T* last, __vec_bool<false>) {
         for (T* to = this->mData + this->mSize; first != last; ++first, ++to) {
             this->alloc().construct(to, *first);
             ++this->mSize;
@@ -508,7 +530,8 @@ T* __vec_constructor<T, Allocator, IsPod>::insert(T* position, const T& value, _
         this->mData[index] = value;
         if (data != 0) {
             T* next = std::copy(data, data + index, this->mData);
-            std::copy(data + index, data + this->mSize, next + 1);
+            T* end = data + this->mSize;
+            std::copy(data + index, end, next + 1);
             this->alloc().deallocate(data, oldCapacity);
         }
         ++this->mSize;
@@ -537,7 +560,7 @@ public:
     void resize(typename base::size_type n) { base::resize(n); }
 };
 
-template <typename T, typename Allocator = allocator<T> >
+template <typename T, typename Allocator>
 class vector : private __vec_constructor<T, Allocator, __vec_is_scalar<T>::value> {
     typedef __vec_constructor<T, Allocator, __vec_is_scalar<T>::value> base;
 
@@ -550,7 +573,7 @@ public:
     explicit vector(size_type n) : base(n) {}
     vector& operator=(const vector& other) {
         if (this != &other) {
-            base::assign(other.mData, other.mData + other.mSize);
+            base::assign(other.base::begin(), other.base::end());
         }
         return *this;
     }

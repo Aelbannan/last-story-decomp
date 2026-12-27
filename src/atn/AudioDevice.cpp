@@ -29,13 +29,15 @@ int lbl_8087EE80;                  // 0x8087EE80: a read of nw4r::snd::DvdSoundA
 int lbl_8087EE84;                  // 0x8087EE84: its result
 unsigned int* lbl_8087EE88;        // 0x8087EE88: one bit for each sound that has the third column of the table
 char* lbl_8087EE8C;                // 0x8087EE8C: "stream"
-
-atn::Unk8087EE94* lbl_8087EE94;
 }
 
 namespace atn {
 
 AudioDevice* AudioDevice::instance_;
+
+extern "C" {
+Unk8087EE94* lbl_8087EE94;
+}
 
 // 0x80046220
 static void OnSpeakerSetup(s32, s32) {}

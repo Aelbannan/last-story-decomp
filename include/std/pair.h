@@ -11,6 +11,8 @@ struct pair {
 
     pair() : first(), second() {}
     pair(const T1& a, const T2& b) : first(a), second(b) {}
+    template <class U1, class U2>
+    pair(const pair<U1, U2>& other) : first(other.first), second(other.second) {}
 
     T1 first;
     T2 second;

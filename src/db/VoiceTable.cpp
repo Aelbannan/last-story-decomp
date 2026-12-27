@@ -95,7 +95,7 @@ extern "C" void fn_8021F47C() {
             if (it == texts.end()) {
                 sprintf(&sVoiceBuffer[offset], "%s\0", voice);
                 table->mVoices[i].mText = &sVoiceBuffer[offset];
-                texts.insert(std::pair<const unsigned int, char*>(crc, &sVoiceBuffer[offset]));
+                it = texts.insert(std::pair<const unsigned int, char*>(crc, &sVoiceBuffer[offset])).first;
                 offset += strlen(voice) + 1;
             } else {
                 table->mVoices[i].mText = it->second;

@@ -76,10 +76,6 @@ public:
 
     __wrap_iterator() {}
     explicit __wrap_iterator(Iterator it) : ptr_(it) {}
-    __wrap_iterator& operator=(const __wrap_iterator& other) {
-        ptr_ = other.ptr_;
-        return *this;
-    }
 
     reference operator*() const { return *ptr_; }
     Iterator operator->() const { return ptr_; }
@@ -374,18 +370,18 @@ public:
         join(p1, n1, p2, n2);
     }
     basic_string(const charT* a, const basic_string& b) {
-        size_type n2;
-        const charT* p2;
         clear_rep();
         size_type n1 = traits::length(a);
+        size_type n2;
+        const charT* p2;
         b.get(p2, n2);
         join(a, n1, p2, n2);
     }
     basic_string(const basic_string& a, const charT* b) {
-        size_type n1;
-        const charT* p1;
         clear_rep();
         size_type n2 = traits::length(b);
+        const charT* p1;
+        size_type n1;
         a.get(p1, n1);
         join(p1, n1, b, n2);
     }
@@ -522,8 +518,7 @@ void basic_string<charT, traits, Allocator>::reserve(size_type n) {
             now_long = true;
             old_data = was_long ? r.l.data : r.s.data;
         }
-        traits::move(new_data, old_data, sz);
-        new_data[sz] = charT();
+        *copy(old_data, old_data + sz, new_data) = charT();
         if (was_long) {
             Allocator().deallocate(old_data, cap);
         }
@@ -546,7 +541,6 @@ basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::
     charT* p;
     size_type sz;
     size_type cap;
-    size_type new_size;
     if (!was_long) {
         p = r.s.data;
         sz = r.s.size;
@@ -561,18 +555,17 @@ basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::
     }
     size_type removed = min(n, sz - pos);
     size_type added = distance(first, last);
-    new_size = sz - removed;
-    if (added > max_size() || new_size > max_size() - added) {
+    if (added > max_size() || sz - removed > max_size() - added) {
         __string_length_error();
     }
-    new_size += added;
+    size_type new_size = sz - removed + added;
     size_type tail = sz - (pos + removed);
     if (new_size >= cap) {
-        cap = round_up(cap);
-        while (cap < new_size + 1) {
-            cap = round_up(cap * 2);
+        size_type new_cap = round_up(cap);
+        while (new_cap < new_size + 1) {
+            new_cap = round_up(new_cap * 2);
         }
-        charT* new_data = Allocator().allocate(cap);
+        charT* new_data = Allocator().allocate(new_cap);
         if (pos != 0) {
             traits::copy(new_data, p, pos);
         }
@@ -588,7 +581,7 @@ basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::
         }
         r.l.data = new_data;
         r.l.size = new_size;
-        r.l.capacity = cap;
+        r.l.capacity = new_cap;
     } else {
         basic_string temp;
         if (tail != 0 && p + pos + added < last && last <= p + sz) {

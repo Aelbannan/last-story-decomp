@@ -12,7 +12,7 @@ class Matrix3x4;
 
 class LoadColliObject : public LoadCore {
 public:
-    explicit LoadColliObject(const char* name);
+    explicit LoadColliObject(const char* name);  // only inlined, in Loader::Request
     virtual ~LoadColliObject();
     virtual void VFunc01();
 

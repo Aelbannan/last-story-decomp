@@ -4,10 +4,11 @@
 
 #include <string.h>
 
+#include "atn/Task.h"
+
 #include "atn/LH_Binary.h"
 #include "atn/LoadMotionSet.h"
 #include "atn/MindowsScopePtr.h"
-#include "atn/Task.h"
 #include "atn/static_vector.h"
 #include "std/vector.h"
 
