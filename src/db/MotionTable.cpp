@@ -124,8 +124,7 @@ void fn_80217E18() {
 
     atn::LH_Binary file;
     file.fn_80473FCC("/boot/hair_back_control.csv");
-    unsigned int size = file.GetSize();
-    atn::Csv csv(file.GetBuffer(), size);
+    atn::Csv csv(file.GetBuffer(), file.GetSize());
     do {
         if (csv.GetNextCell()[0] != 0) {
             sHairBackCrcNum++;

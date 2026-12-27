@@ -112,25 +112,26 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
     model->fn_8031F2A4(motionCallback);
 }
 
-// Sets the poses of the characters of an Unk558C or a ReplayFrame. Inlined at 0x8056BD38, 0x8056DAD0 and 0x8056FC28.
-template <class T>
-inline void SetCharaPoses(const T& frame) {
-    for (int i = 0; i < frame.mCharaNum; i++) {
-        const ReplayChara& entry = frame.mCharas[i];
-        atn::Model& model = entry.mChara->mModel;
-        model.SetLodNo(entry.mLodNo);
-        model.mUnk34C = entry.mMotionNum;
-        const atn::Matrix3x4& matrix = entry.mMatrix;
-        fn_8056A9E8(&model, entry.mMotions, 4, frame.mMatrix * matrix, ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
-        float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mUnk008.mMtx.GetTranslation())
-                             .GetSquareLength();
-        if (entry.mArmsNo >= 0) {
-            entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
-        } else {
-            entry.mChara->fn_8014EEC4(1);
-        }
-        entry.mChara->fn_80148B38(distance);
+// Sets the pose of a character of an Unk558C or a ReplayFrame. Inlined at 0x8056BD38, 0x8056DAD0 and 0x8056FC28, the
+// name is descriptive.
+inline void SetCharaPose(const ReplayChara& entry, const atn::Matrix3x4& base) {
+    atn::Model& model = entry.mChara->mModel;
+    model.SetLodNo(entry.mLodNo);
+    model.mUnk34C = entry.mMotionNum;
+    atn::Matrix3x4 matrix;
+    const atn::Matrix3x4& relative = entry.mMatrix;
+    float angle = HalfToFloat(entry.mAngle);
+    ReplayBlend blend;
+    PSMTXConcat(base.m, relative.m, matrix.m);
+    fn_8056A9E8(&model, entry.mMotions, 4, matrix, blend, angle, &entry);
+    float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mUnk008.mMtx.GetTranslation())
+                         .GetSquareLength();
+    if (entry.mArmsNo >= 0) {
+        entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
+    } else {
+        entry.mChara->fn_8014EEC4(1);
     }
+    entry.mChara->fn_80148B38(distance);
 }
 
 Unk558C::Unk558C() : mCharaNum(0) {}
@@ -196,7 +197,10 @@ void ReplayChara::fn_8056BAA8(const atn::Model& model) {
 }
 
 void Unk558C::fn_8056BD38() {
-    SetCharaPoses(*this);
+    for (int i = 0; i < mCharaNum; i++) {
+        const ReplayChara& entry = mCharas[i];
+        SetCharaPose(entry, mMatrix);
+    }
 }
 
 inline void ReplayFrame::SetBullets() {
@@ -456,7 +460,10 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
     }
     if (!isEven || offset == 0) {
         const ReplayFrame& current = mFrames[index];
-        SetCharaPoses(current);
+        for (int i = 0; i < current.mCharaNum; i++) {
+            const ReplayChara& entry = current.mCharas[i];
+            SetCharaPose(entry, current.mMatrix);
+        }
         for (int i = 0; i < current.mGimmickNum; i++) {
             const ReplayGimmick& entry = current.mGimmicks[i];
             atn::Model* model = entry.mModel;
@@ -490,8 +497,9 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
                     blend.mBlend[j] = ByteToFloat(entry.mMotions[j].mBlend);
                     if (entry.mMotions[j].mMotion == nextEntry->mMotions[j].mMotion) {
                         blend.mFrame[j] += HalfToFloat(nextEntry->mMotions[j].mFrame);
+                        blend.mBlend[j] += ByteToFloat(nextEntry->mMotions[j].mBlend);
                         blend.mFrame[j] *= 0.5f;
-                        blend.mBlend[j] = (blend.mBlend[j] + ByteToFloat(nextEntry->mMotions[j].mBlend)) * 0.5f;
+                        blend.mBlend[j] *= 0.5f;
                     }
                 }
             }
@@ -529,8 +537,9 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
                 blend.mBlend[0] = ByteToFloat(entry.mMotions[0].mBlend);
                 if (entry.mMotions[0].mMotion == nextEntry->mMotions[0].mMotion) {
                     blend.mFrame[0] += HalfToFloat(nextEntry->mMotions[0].mFrame);
+                    blend.mBlend[0] += ByteToFloat(nextEntry->mMotions[0].mBlend);
                     blend.mFrame[0] *= 0.5f;
-                    blend.mBlend[0] = (blend.mBlend[0] + ByteToFloat(nextEntry->mMotions[0].mBlend)) * 0.5f;
+                    blend.mBlend[0] *= 0.5f;
                 }
             }
             fn_8056A9E8(model, entry.mMotions, 1, matrix, blend, 0.0f, 0);
@@ -638,7 +647,10 @@ void ReplayBuffer::fn_8056F5B8(int charaOnly) {
 
 void ReplayBuffer::fn_8056FC28(int charaOnly) {
     const ReplayFrame& frame = mCurrent;
-    SetCharaPoses(frame);
+    for (int i = 0; i < frame.mCharaNum; i++) {
+        const ReplayChara& entry = frame.mCharas[i];
+        SetCharaPose(entry, frame.mMatrix);
+    }
     if (charaOnly == 0) {
         for (int i = 0; i < frame.mGimmickNum; i++) {
             const ReplayGimmick& entry = frame.mGimmicks[i];

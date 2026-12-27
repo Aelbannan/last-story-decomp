@@ -610,7 +610,8 @@ void CharaPointMove::fn_80129144() {
     case 4:
     case 6:
     case 7:
-        if (mOwner->GetAIData()->mUnkB4 > 0 && mTarget->GetAIData()->mUnkB4 > 0 && mOwner->GetAIData()->mUnkB4 != mTarget->GetAIData()->mUnkB4) {
+        if (mOwner->GetAIData()->mUnkB4 > 0 && mTarget->GetAIData()->mUnkB4 > 0 &&
+            mOwner->GetAIData()->mUnkB4 != mTarget->GetAIData()->mUnkB4) {
             fn_80127D8C(0, 0, 0);
         } else {
             mUnk00 = mUnk08;

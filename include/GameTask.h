@@ -268,6 +268,9 @@ public:
     static StageSelectData stageSelectData_;  // 0x807C8458
     // Inline; large functions call the weak copies at 0x80121F00 and 0x8013C504. The names are descriptive.
     static GameTask* GetInstance() { return instance_; }
+    // Inlined in 0x803CDCA0, the names are descriptive.
+    atn::FadeColor* GetFadeColor() { return mFadeColor; }
+    atn::FadeCapture* GetFadeCapture() { return mFadeCapture; }
     int GetUnk5694() const { return mUnk5694; }  // inlined in 0x80422084, name is descriptive
     int GetUnk54E4() const { return mUnk54E4; }                               // 0x803D6E24, weak
     const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak

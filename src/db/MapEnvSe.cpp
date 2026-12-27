@@ -27,6 +27,7 @@ void fn_802144A8() {
     if (atn::AudioDevice::GetInstance() == 0 || !atn::AudioDevice::GetInstance()->IsOpen()) {
         return;
     }
+    const char* name;
     atn::Csv csv;
     int size;
     {
@@ -85,7 +86,7 @@ void fn_802144A8() {
                 if (soundId != 0) {
                     db::LoadingEnvSe* se = &sLoadingTable[index];
                     se->mSoundId = soundId;
-                    const char* name = csv.GetNextCell();
+                    name = csv.GetNextCell();
                     if (strlen(name) > 9) {
                         se->mName = name + 9;
                     }
