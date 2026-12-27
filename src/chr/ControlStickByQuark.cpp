@@ -1678,10 +1678,8 @@ int ControlReflectLaser::VFunc01() {
             entry.mOwner->fn_801A03F4()) {
             CharaTask* chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
             if (chara != 0 && chara->IsUnkG() && chara->IsUnkD()) {
-                int hitId = BattleTask::GetInstance()->GetHitId();
-                const db::Skill* skill = db::GetSkill(0x76F);
-                BattleTask::GetInstance()->Explode(mOwner, skill, hitId, entry.mUnk04, lbl_807C7030, 0.0f, 0, 30, -1, -1,
-                                                   1.0f);
+                BattleTask::GetInstance()->Explode(mOwner, db::GetSkill(0x76F), BattleTask::GetInstance()->GetHitId(),
+                                                   entry.mUnk04, lbl_807C7030, 0.0f, 0, 30, -1, -1, 1.0f);
             }
         }
     }

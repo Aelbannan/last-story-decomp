@@ -1921,8 +1921,7 @@ void GameUI::fn_803D2A6C() {
             mNewMapOpen->SetVariableUv("btnUvMask", uv);
             mNewMapLoop->SetVariableUv("btnUv", uv);
             mNewMapLoop->SetVariableUv("btnUvMask", uv);
-            float last = mNewMapLoop->GetLastFrame() - 1.0f;
-            if (mNewMapLoop->GetTimer() >= last) {
+            if (mNewMapLoop->GetTimer() >= mNewMapLoop->GetLastFrame() - 1.0f) {
                 mNewMapLoop->fn_803D2A54();
                 mNewFlashCount++;
             }

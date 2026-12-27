@@ -3541,9 +3541,10 @@ void GameCamera::fn_80390A88() {
                             end.y -= 2.0f * radius;
                             count++;
                             if (lbl_8087EE98->fn_8004ED34(&entry, start, end, mask, 0, -1) &&
-                                entry.mUnk28.x * entry.mUnk28.x + entry.mUnk28.z * entry.mUnk28.z > 0.001f &&
-                                move.x * move.x + move.z * move.z > 0.001f) {
-                                atn::Vector3 side(-entry.mUnk28.x, 0.0f, -entry.mUnk28.z);
+                                entry.mUnk28.GetSquareLengthXZ() > 0.001f &&
+                                move.GetSquareLengthXZ() > 0.001f) {
+                                atn::Vector3 side = -entry.mUnk28;
+                                side.y = 0.0f;
                                 side.fn_800F7FF0();
                                 move.y = 0.0f;
                                 atn::Vector3 push = side * side.fn_801A03E8(move);
