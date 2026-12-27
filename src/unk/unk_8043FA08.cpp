@@ -17,7 +17,7 @@ inline void Unk8043FA08::SwapTree(atn::ColliTreeData* tree) {
         WriteSwapped(tree->mUnk08[i], &tree->mUnk08[i]);
     }
     if (mIsOffsetSwapped != 0) {
-        WriteSwapped((unsigned int)tree->mRoot, (unsigned int*)&tree->mRoot);
+        WriteSwapped(tree->mRoot, &tree->mRoot);
     }
 }
 
@@ -47,26 +47,16 @@ inline void Unk8043FA08::RelocateItems(atn::ColliTreeItem* items, unsigned int n
         return;
     }
     if (mIsSwapNeeded != 0) {
-        fn_80440280(items, num);
+        fn_80440280((atn::ColliTreeItemData*)items, num);
     }
-    for (unsigned int i = 0; i < num; i++) {
-        if ((unsigned int)items[i].mTransform != 1) {
-            Relocate(&items[i].mTransform);
+    for (unsigned int i = 0; i < num; i++, items++) {
+        if ((unsigned int)items->mTransform != 1) {
+            Relocate(&items->mTransform);
         }
     }
 }
 
-// 0x8043FA08
-Unk8043FA08::Unk8043FA08(char* buffer)
-    : mFile(buffer, *(const unsigned int*)sMagic),
-      mTreeData(0),
-      mItems(0),
-      mItemNum(0),
-      mIsOffsetSwapped(mFile.mHeader->mUnk0C & 4),
-      mIsSwapNeeded(mFile.fn_80442EA4()) {
-    if (mIsOffsetSwapped == 0 && mIsSwapNeeded != 0) {
-        fn_8043FEE8();
-    }
+inline void Unk8043FA08::RelocateChunks() {
     const ChunkEntry* entry = mFile.fn_80442ECC(CHUNK_TREE, 0);
     if (entry != 0) {
         mTreeData = (atn::ColliTreeData*)entry->mData;
@@ -90,6 +80,20 @@ Unk8043FA08::Unk8043FA08(char* buffer)
     }
 }
 
+// 0x8043FA08
+Unk8043FA08::Unk8043FA08(char* buffer)
+    : mFile(buffer, *(const unsigned int*)sMagic),
+      mTreeData(0),
+      mItems(0),
+      mItemNum(0),
+      mIsOffsetSwapped(mFile.mHeader->mUnk0C & 4),
+      mIsSwapNeeded(mFile.fn_80442EA4()) {
+    if (mIsOffsetSwapped == 0 && mIsSwapNeeded != 0) {
+        fn_8043FEE8();
+    }
+    RelocateChunks();
+}
+
 // 0x8043FE90
 Unk8043FA08::~Unk8043FA08() {}
 
@@ -102,14 +106,14 @@ void Unk8043FA08::fn_8043FEE8() {
             case CHUNK_NODE:
                 fn_80440184((atn::ColliTreeNode*)entry->mData);
                 break;
-            case CHUNK_TREE: {
-                atn::ColliTreeData* tree = (atn::ColliTreeData*)entry->mData;
-                SwapTree(tree);
+            case CHUNK_TREE:
+                SwapTree((atn::ColliTreeData*)entry->mData);
+                break;
+            case CHUNK_ITEM: {
+                unsigned int itemNum = entry->mSize / sizeof(atn::ColliTreeItemData);
+                fn_80440280((atn::ColliTreeItemData*)entry->mData, itemNum);
                 break;
             }
-            case CHUNK_ITEM:
-                fn_80440280((atn::ColliTreeItem*)entry->mData, entry->mSize / sizeof(atn::ColliTreeItem));
-                break;
             case CHUNK_TRANSFORM:
                 SwapTransforms((atn::ColliTransform*)entry->mData, entry->mSize / sizeof(atn::ColliTransform));
                 break;
@@ -126,16 +130,16 @@ void Unk8043FA08::fn_80440184(atn::ColliTreeNode* node) {
     }
     if (mIsOffsetSwapped != 0) {
         for (int i = 0; i < 8; i++) {
-            WriteSwapped((unsigned int)node->mChildren[i], (unsigned int*)&node->mChildren[i]);
+            WriteSwapped(node->mChildren[i], &node->mChildren[i]);
         }
-        WriteSwapped((unsigned int)node->mItems, (unsigned int*)&node->mItems);
+        WriteSwapped(node->mItems, &node->mItems);
     }
 }
 
 // 0x80440280
-void Unk8043FA08::fn_80440280(atn::ColliTreeItem* items, unsigned int num) {
+void Unk8043FA08::fn_80440280(atn::ColliTreeItemData* items, unsigned int num) {
     for (unsigned int i = 0; i < num; i++) {
-        WriteSwapped((unsigned int)items[i].mTransform, (unsigned int*)&items[i].mTransform);
+        WriteSwapped(items[i].mTransform, &items[i].mTransform);
         WriteSwapped(items[i].mUnk04, &items[i].mUnk04);
         for (int j = 0; j < 3; j++) {
             WriteSwapped(items[i].mTriangle.mVertex0[j], &items[i].mTriangle.mVertex0[j]);
@@ -173,10 +177,10 @@ void Unk8043FA08::fn_8044058C(atn::ColliTreeItem** items, unsigned int num) {
     if (items == 0) {
         return;
     }
-    for (unsigned int i = 0; i < num; i++) {
+    for (unsigned int i = 0; i < num; i++, items++) {
         if (mIsSwapNeeded != 0) {
-            WriteSwapped((unsigned int)items[i], (unsigned int*)&items[i]);
+            WriteSwapped(*items, items);
         }
-        Relocate(&items[i]);
+        Relocate(items);
     }
 }

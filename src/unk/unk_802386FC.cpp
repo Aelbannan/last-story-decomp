@@ -114,10 +114,9 @@ inline T* GetPointer(T* offset, const EffectFile* file) {
 // SwapEndian() (0x80239104, 0x80239368), so it is a function of its own; both names are descriptive.
 template <class T>
 inline T* SwapPointer(T* const& value) {
-    T* result;
-    const unsigned int& bits = *(const unsigned int*)&value;
-    *(unsigned int*)&result = (bits >> 24) | (bits << 24) | ((bits >> 8) & 0xFF00) | ((bits << 8) & 0xFF0000);
-    return result;
+    unsigned int bits = *(const unsigned int*)&value;
+    bits = (bits >> 24) | (bits << 24) | ((bits >> 8) & 0xFF00) | ((bits << 8) & 0xFF0000);
+    return (T*)bits;
 }
 
 template <class T>

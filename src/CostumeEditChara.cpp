@@ -123,9 +123,8 @@ void CostumeEditChara::Draw() {
         if (mUnk48 != 0) {
             mUnk48->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
             for (unsigned int i = 0; i < Event::Actor::fn_800119B8(); i++) {
-                Protector* part = mUnk48->mUnk680[i];
-                if (part != 0) {
-                    part->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
+                if (mUnk48->mUnk680.begin()[i] != 0) {
+                    mUnk48->mUnk680.begin()[i]->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
                 }
             }
             mUnk48->mModel.fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));

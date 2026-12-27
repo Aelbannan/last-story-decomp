@@ -118,9 +118,9 @@ static inline int CollideMesh(ColliEntry* entry, int count, const Sphere& query,
                               float scale, unsigned int mask, int attribute) {
     Sphere bound;
     Vector3 center;
-    center.x = mesh->mCenter.x;
-    center.y = mesh->mCenter.y;
-    center.z = mesh->mCenter.z;
+    center.x = mesh->mCenter[0];
+    center.y = mesh->mCenter[1];
+    center.z = mesh->mCenter[2];
     center.fn_80011410(matrix);
     bound.mCenter = center;
     bound.mRadius = mesh->mRadius * scale;
@@ -145,14 +145,16 @@ int fn_80059BAC(ColliEntry* entry, int count, const Sphere& query, const ColliNo
         Vector3 nodeScale = scale;
         Matrix3x4 nodeMatrix = matrix;
         if (node->mFlags & ColliNode::FLAG_TRANSLATE) {
-            nodeMatrix.Translate(node->mTranslation.x, node->mTranslation.y, node->mTranslation.z);
+            nodeMatrix.Translate(node->mTranslation[0], node->mTranslation[1], node->mTranslation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_ROTATE) {
-            nodeMatrix.fn_801496A8(node->mRotation.x, node->mRotation.y, node->mRotation.z);
+            nodeMatrix.fn_801496A8(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_SCALE) {
-            nodeMatrix.Scale(node->mScale.x, node->mScale.y, node->mScale.z);
-            nodeScale *= node->mScale;
+            nodeMatrix.Scale(node->mScale[0], node->mScale[1], node->mScale[2]);
+            nodeScale.x *= node->mScale[0];
+            nodeScale.y *= node->mScale[1];
+            nodeScale.z *= node->mScale[2];
         }
         if (node->mMesh != 0) {
             // The length of (1, 1, 1) is the square root of 3; the sphere is a little larger than needed.
@@ -180,9 +182,9 @@ static inline int CollideMesh(ColliEntry* entry, int count, const ColliSegment& 
                               float scale, unsigned int mask, int attribute) {
     Sphere bound;
     Vector3 center;
-    center.x = mesh->mCenter.x;
-    center.y = mesh->mCenter.y;
-    center.z = mesh->mCenter.z;
+    center.x = mesh->mCenter[0];
+    center.y = mesh->mCenter[1];
+    center.z = mesh->mCenter[2];
     center.fn_80011410(matrix);
     bound.mCenter = center;
     bound.mRadius = mesh->mRadius * scale;
@@ -207,14 +209,16 @@ int fn_8005A0D4(ColliEntry* entry, int count, const ColliSegment& query, const C
         Vector3 nodeScale = scale;
         Matrix3x4 nodeMatrix = matrix;
         if (node->mFlags & ColliNode::FLAG_TRANSLATE) {
-            nodeMatrix.Translate(node->mTranslation.x, node->mTranslation.y, node->mTranslation.z);
+            nodeMatrix.Translate(node->mTranslation[0], node->mTranslation[1], node->mTranslation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_ROTATE) {
-            nodeMatrix.fn_801496A8(node->mRotation.x, node->mRotation.y, node->mRotation.z);
+            nodeMatrix.fn_801496A8(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_SCALE) {
-            nodeMatrix.Scale(node->mScale.x, node->mScale.y, node->mScale.z);
-            nodeScale *= node->mScale;
+            nodeMatrix.Scale(node->mScale[0], node->mScale[1], node->mScale[2]);
+            nodeScale.x *= node->mScale[0];
+            nodeScale.y *= node->mScale[1];
+            nodeScale.z *= node->mScale[2];
         }
         if (node->mMesh != 0) {
             // The length of (1, 1, 1) is the square root of 3; the sphere is a little larger than needed.
@@ -242,9 +246,9 @@ static inline int CollideMesh(ColliEntry* entry, int count, const ColliCapsuleSh
                               float scale, unsigned int mask, int attribute) {
     Sphere bound;
     Vector3 center;
-    center.x = mesh->mCenter.x;
-    center.y = mesh->mCenter.y;
-    center.z = mesh->mCenter.z;
+    center.x = mesh->mCenter[0];
+    center.y = mesh->mCenter[1];
+    center.z = mesh->mCenter[2];
     center.fn_80011410(matrix);
     bound.mCenter = center;
     bound.mRadius = mesh->mRadius * scale;
@@ -269,14 +273,16 @@ int fn_8005A5FC(ColliEntry* entry, int count, const ColliCapsuleShape& query, co
         Vector3 nodeScale = scale;
         Matrix3x4 nodeMatrix = matrix;
         if (node->mFlags & ColliNode::FLAG_TRANSLATE) {
-            nodeMatrix.Translate(node->mTranslation.x, node->mTranslation.y, node->mTranslation.z);
+            nodeMatrix.Translate(node->mTranslation[0], node->mTranslation[1], node->mTranslation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_ROTATE) {
-            nodeMatrix.fn_801496A8(node->mRotation.x, node->mRotation.y, node->mRotation.z);
+            nodeMatrix.fn_801496A8(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_SCALE) {
-            nodeMatrix.Scale(node->mScale.x, node->mScale.y, node->mScale.z);
-            nodeScale *= node->mScale;
+            nodeMatrix.Scale(node->mScale[0], node->mScale[1], node->mScale[2]);
+            nodeScale.x *= node->mScale[0];
+            nodeScale.y *= node->mScale[1];
+            nodeScale.z *= node->mScale[2];
         }
         if (node->mMesh != 0) {
             // The length of (1, 1, 1) is the square root of 3; the sphere is a little larger than needed.

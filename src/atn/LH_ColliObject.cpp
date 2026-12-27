@@ -35,23 +35,25 @@ void LoadColliObject::fn_80472424(const ColliNode* node, const Matrix3x4& matrix
         Vector3 nodeScale = scale;
         Matrix3x4 nodeMatrix = matrix;
         if (node->mFlags & ColliNode::FLAG_TRANSLATE) {
-            nodeMatrix.Translate(node->mTranslation.x, node->mTranslation.y, node->mTranslation.z);
+            nodeMatrix.Translate(node->mTranslation[0], node->mTranslation[1], node->mTranslation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_ROTATE) {
-            nodeMatrix.fn_801496A8(node->mRotation.x, node->mRotation.y, node->mRotation.z);
+            nodeMatrix.fn_801496A8(node->mRotation[0], node->mRotation[1], node->mRotation[2]);
         }
         if (node->mFlags & ColliNode::FLAG_SCALE) {
-            nodeMatrix.Scale(node->mScale.x, node->mScale.y, node->mScale.z);
-            nodeScale *= node->mScale;
+            nodeMatrix.Scale(node->mScale[0], node->mScale[1], node->mScale[2]);
+            nodeScale.x *= node->mScale[0];
+            nodeScale.y *= node->mScale[1];
+            nodeScale.z *= node->mScale[2];
         }
         if (mesh != 0) {
             // The same size as in 0x80059BAC.
             float size = 1.01f * (0.57735027f * nodeScale.fn_8000D3A4());
             Sphere bound;
             Vector3 center;
-            center.x = mesh->mCenter.x;
-            center.y = mesh->mCenter.y;
-            center.z = mesh->mCenter.z;
+            center.x = mesh->mCenter[0];
+            center.y = mesh->mCenter[1];
+            center.z = mesh->mCenter[2];
             center.fn_80011410(nodeMatrix);
             bound.mCenter = center;
             bound.mRadius = mesh->mRadius * size;

@@ -119,6 +119,20 @@ extern "C" void fn_80069060(unsigned short min565, unsigned short max565, const 
     block[7] = PackIndices(&indices[12]);
 }
 
+// Exchanges two colors channel by channel (inlined in 0x80069288). The name is descriptive.
+inline void SwapColor(Rgb& a, Rgb& b) {
+    Rgb t;
+    t.r = a.r;
+    t.g = a.g;
+    t.b = a.b;
+    a.r = b.r;
+    a.g = b.g;
+    a.b = b.b;
+    b.r = t.r;
+    b.g = t.g;
+    b.b = t.b;
+}
+
 // 0x80069288: one block of 4 x 4 pixels
 extern "C" void fn_80069288(const Rgba* pixels, unsigned char* block) {
     Rgb min(pixels[0]);
@@ -138,9 +152,7 @@ extern "C" void fn_80069288(const Rgba* pixels, unsigned char* block) {
     unsigned short max565 = ToRgb565(max);
     if (min565 > max565) {
         std::swap(min565, max565);
-        std::swap(min.r, max.r);
-        std::swap(min.g, max.g);
-        std::swap(min.b, max.b);
+        SwapColor(min, max);
     } else if (min565 == max565) {
         isTransparent = true;
     }

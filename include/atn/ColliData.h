@@ -11,6 +11,21 @@ namespace atn {
 
 // The files that ColliObject and ColliTree load, and the tests of a shape against them. The names are descriptive.
 
+// ColliTriangle as it is in the files, plain floats: the readers (0x8043F694, 0x80440280) index them in loops.
+struct ColliTriangleData {
+    float mVertex0[3];  // +0x00
+    float mVertex1[3];  // +0x0C
+    float mVertex2[3];  // +0x18
+    float mNormal[3];   // +0x24
+    float mCenter[3];   // +0x30
+    float mRadius;      // +0x3C
+};
+
+// ColliMeshTriangle as it is in the files, sizeof 0x44.
+struct ColliMeshTriangleData : ColliTriangleData {
+    unsigned int mTransform;  // +0x40, index
+};
+
 // sizeof 0x44.
 struct ColliMeshTriangle : ColliTriangle {
     ColliTransform* mTransform;  // +0x40
@@ -18,10 +33,10 @@ struct ColliMeshTriangle : ColliTriangle {
 
 // The triangles of a node with the sphere around them.
 struct ColliMesh {
-    int mUnk00;                     // +0x00
+    unsigned int mUnk00;            // +0x00
     unsigned int mTriangleNum;      // +0x04
     ColliMeshTriangle* mTriangles;  // +0x08, null: only the sphere is tested
-    Vector3 mCenter;                // +0x0C
+    float mCenter[3];               // +0x0C
     float mRadius;                  // +0x18
 };
 
@@ -33,27 +48,35 @@ struct ColliNode {
         FLAG_SCALE = 8
     };
 
-    int mUnk00[2];         // +0x00
-    unsigned int mFlags;   // +0x08
-    ColliMesh* mMesh;      // +0x0C, may be null
-    Vector3 mTranslation;  // +0x10
-    Vector4 mRotation;     // +0x1C, angles; four floats in the file (0x8043F908)
-    Vector3 mScale;        // +0x2C
-    ColliNode* mChild;     // +0x38
-    ColliNode* mNext;      // +0x3C
-    int mUnk40[4];         // +0x40
-    AABB mBox;             // +0x50
+    unsigned int mUnk00[2];  // +0x00
+    unsigned int mFlags;     // +0x08
+    ColliMesh* mMesh;        // +0x0C, may be null
+    float mTranslation[3];   // +0x10
+    float mRotation[4];      // +0x1C, angles
+    float mScale[3];         // +0x2C
+    ColliNode* mChild;       // +0x38
+    ColliNode* mNext;        // +0x3C
+    int mUnk40[4];           // +0x40
+    float mBoxMin[3];        // +0x50
+    float mBoxMax[3];        // +0x5C
 };
 
 struct ColliObjectData {
-    int mUnk00[3];      // +0x00
-    ColliNode* mNodes;  // +0x0C
+    unsigned int mUnk00[3];  // +0x00
+    ColliNode* mNodes;       // +0x0C
 };
 
 struct ColliTreeItem {
     ColliTransform* mTransform;  // +0x00
-    int mUnk04;                  // +0x04
+    unsigned int mUnk04;         // +0x04
     ColliTriangle mTriangle;     // +0x08
+};
+
+// ColliTreeItem as it is in the files, sizeof 0x48.
+struct ColliTreeItemData {
+    unsigned int mTransform;      // +0x00, offset, 1: none
+    unsigned int mUnk04;          // +0x04
+    ColliTriangleData mTriangle;  // +0x08
 };
 
 // Box with the triangles inside it. The first four children are in the lower half (z), the others in the upper half.
@@ -72,8 +95,8 @@ struct ColliTreeData {
     // Inlined in 0x80058EE4, the name is descriptive.
     Vector3 GetPosition() const { return Vector3(&mUnk08.x); }
 
-    int mUnk00;            // +0x00
-    int mUnk04;            // +0x04
+    unsigned int mUnk00;   // +0x00
+    unsigned int mUnk04;   // +0x04
     Vector3 mUnk08;        // +0x08, three floats (0x8043FEE8)
     ColliTreeNode* mRoot;  // +0x14
 };

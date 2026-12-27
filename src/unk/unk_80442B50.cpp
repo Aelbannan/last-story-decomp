@@ -30,6 +30,36 @@ static inline char* GetTarget(char* base, int offset, size_t position = 0) {
     return base + offset + position;
 }
 
+// The same for an offset in the other byte order.
+static inline char* GetSwappedTarget(char* base, unsigned int offset, size_t position = 0) {
+    return base + atn::SwapEndian(offset) + position;
+}
+
+// Turn the offsets in the list into the byte order of the processor, and the offsets that they lead to into addresses.
+static inline void RelocateSwappedPointers(ChunkRelocation* relocation) {
+    unsigned int* offset = relocation->mOffsets;
+    unsigned int num = atn::SwapEndian(relocation->mNum);
+    for (unsigned int i = 0; i < num; i++, offset++) {
+        WriteSwapped(*offset, offset);
+        int* pointer = (int*)GetTarget((char*)offset, *offset);
+        if (*pointer != 0) {
+            *pointer = (int)GetSwappedTarget((char*)pointer, *pointer);
+        }
+    }
+}
+
+// Find the parts of a file in the other byte order.
+inline void Unk80442B50::RelocateSwapped() {
+    mDirectory = (ChunkDirectory*)GetSwappedTarget((char*)mHeader, mHeader->mDirectory,
+                                                   offsetof(ChunkFileHeader, mDirectory));
+    mRelocation = (ChunkRelocation*)GetSwappedTarget((char*)mDirectory, mDirectory->mRelocation,
+                                                     offsetof(ChunkDirectory, mRelocation));
+    mUnk18 = (unsigned int*)GetSwappedTarget((char*)mRelocation, mRelocation->mUnk04,
+                                             offsetof(ChunkRelocation, mUnk04));
+    mUnk1C = GetSwappedTarget((char*)mUnk18, *mUnk18);
+    RelocateSwappedPointers(mRelocation);
+}
+
 // 0x80442B50
 Unk80442B50::Unk80442B50(char* buffer, unsigned int magic)
     : mIsValid(0),
@@ -47,9 +77,9 @@ Unk80442B50::Unk80442B50(char* buffer, unsigned int magic)
         mRelocation =
             (ChunkRelocation*)GetTarget((char*)mDirectory, mDirectory->mRelocation,
                                         offsetof(ChunkDirectory, mRelocation));
-        mUnk18 = (int*)GetTarget((char*)mRelocation, mRelocation->mUnk04, offsetof(ChunkRelocation, mUnk04));
+        mUnk18 = (unsigned int*)GetTarget((char*)mRelocation, mRelocation->mUnk04, offsetof(ChunkRelocation, mUnk04));
         mUnk1C = GetTarget((char*)mUnk18, *mUnk18);
-        int* offset = mRelocation->mOffsets;
+        unsigned int* offset = mRelocation->mOffsets;
         unsigned int num = mRelocation->mNum;
         for (unsigned int i = 0; i < num; i++, offset++) {
             int* pointer = (int*)GetTarget((char*)offset, *offset);
@@ -60,30 +90,15 @@ Unk80442B50::Unk80442B50(char* buffer, unsigned int magic)
         mIsValid = 1;
     } else {
         mIsSwapped = 1;
-        mDirectory = (ChunkDirectory*)GetTarget((char*)mHeader, atn::SwapEndian(mHeader->mDirectory),
-                                                offsetof(ChunkFileHeader, mDirectory));
-        mRelocation = (ChunkRelocation*)GetTarget((char*)mDirectory, atn::SwapEndian(mDirectory->mRelocation),
-                                                  offsetof(ChunkDirectory, mRelocation));
-        mUnk18 = (int*)GetTarget((char*)mRelocation, atn::SwapEndian(mRelocation->mUnk04),
-                                 offsetof(ChunkRelocation, mUnk04));
-        mUnk1C = GetTarget((char*)mUnk18, atn::SwapEndian(*mUnk18));
-        int* offset = mRelocation->mOffsets;
-        unsigned int num = atn::SwapEndian(mRelocation->mNum);
-        for (unsigned int i = 0; i < num; i++, offset++) {
-            WriteSwapped(*offset, offset);
-            int* pointer = (int*)GetTarget((char*)offset, *offset);
-            if (*pointer != 0) {
-                *pointer = (int)GetTarget((char*)pointer, atn::SwapEndian(*pointer));
-            }
-        }
+        RelocateSwapped();
         WriteSwapped(mHeader->mMagic, &mHeader->mMagic);
         WriteSwapped(mHeader->mUnk04[0], &mHeader->mUnk04[0]);
         WriteSwapped(mHeader->mUnk04[1], &mHeader->mUnk04[1]);
         WriteSwapped(mHeader->mUnk0C, &mHeader->mUnk0C);
         WriteSwapped(mHeader->mUnk10, &mHeader->mUnk10);
         WriteSwapped(mHeader->mDirectory, &mHeader->mDirectory);
-        WriteSwapped(mHeader->mUnk18[0], &mHeader->mUnk18[0]);
-        WriteSwapped(mHeader->mUnk18[1], &mHeader->mUnk18[1]);
+        WriteSwapped(mHeader->mUnk18, &mHeader->mUnk18);
+        WriteSwapped(mHeader->mUnk1C, &mHeader->mUnk1C);
         WriteSwapped(mDirectory->mNum, &mDirectory->mNum);
         WriteSwapped(mDirectory->mRelocation, &mDirectory->mRelocation);
         ChunkEntry* entry = mDirectory->mEntries;

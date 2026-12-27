@@ -28,7 +28,7 @@ private:
     void fn_8043F908(atn::ColliNode* node);  // 0x8043F908: corrects the byte order
 
     // Inlined, the names are descriptive.
-    void SwapTriangles(atn::ColliMeshTriangle* triangles, unsigned int num);
+    void SwapTriangles(atn::ColliMeshTriangleData* triangles, unsigned int num);
     void SwapMesh(atn::ColliMesh* mesh);
     void SwapObjectData(atn::ColliObjectData* data);
     void SwapTransforms(atn::ColliTransform* transforms, unsigned int num);

@@ -28,7 +28,7 @@ private:
 
     void fn_8043FEE8();                                          // 0x8043FEE8: corrects the byte order of all chunks
     void fn_80440184(atn::ColliTreeNode* node);                  // 0x80440184: corrects the byte order
-    void fn_80440280(atn::ColliTreeItem* items, unsigned int num);   // 0x80440280: corrects the byte order
+    void fn_80440280(atn::ColliTreeItemData* items, unsigned int num);  // 0x80440280: corrects the byte order
     void fn_80440360(atn::ColliTreeNode* node);                  // 0x80440360: offsets of the node and its children
     void fn_8044058C(atn::ColliTreeItem** items, unsigned int num);  // 0x8044058C: offsets of the list
 
@@ -36,6 +36,7 @@ private:
     void SwapTransforms(atn::ColliTransform* transforms, unsigned int num);
     void RelocateTree(atn::ColliTreeData* tree);
     void RelocateItems(atn::ColliTreeItem* items, unsigned int num);
+    void RelocateChunks();
 };
 
 #endif  // UNK8043FA08_H

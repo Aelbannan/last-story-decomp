@@ -18,16 +18,16 @@ Unk8043F5C4::Unk8043F5C4(char* buffer) : mFile(buffer, *(const unsigned int*)sMa
 // 0x8043F63C
 Unk8043F5C4::~Unk8043F5C4() {}
 
-inline void Unk8043F5C4::SwapTriangles(atn::ColliMeshTriangle* triangles, unsigned int num) {
-    for (unsigned int i = 0; i < num; i++) {
+inline void Unk8043F5C4::SwapTriangles(atn::ColliMeshTriangleData* triangles, unsigned int num) {
+    for (unsigned int i = 0; i < num; i++, triangles++) {
         for (int j = 0; j < 3; j++) {
-            WriteSwapped(triangles[i].mVertex0[j], &triangles[i].mVertex0[j]);
-            WriteSwapped(triangles[i].mVertex1[j], &triangles[i].mVertex1[j]);
-            WriteSwapped(triangles[i].mVertex2[j], &triangles[i].mVertex2[j]);
-            WriteSwapped(triangles[i].mNormal[j], &triangles[i].mNormal[j]);
-            WriteSwapped(triangles[i].mCenter[j], &triangles[i].mCenter[j]);
+            WriteSwapped(triangles->mVertex0[j], &triangles->mVertex0[j]);
+            WriteSwapped(triangles->mVertex1[j], &triangles->mVertex1[j]);
+            WriteSwapped(triangles->mVertex2[j], &triangles->mVertex2[j]);
+            WriteSwapped(triangles->mNormal[j], &triangles->mNormal[j]);
+            WriteSwapped(triangles->mCenter[j], &triangles->mCenter[j]);
         }
-        WriteSwapped(triangles[i].mRadius, &triangles[i].mRadius);
+        WriteSwapped(triangles->mRadius, &triangles->mRadius);
     }
 }
 
@@ -64,7 +64,8 @@ void Unk8043F5C4::fn_8043F694() {
     for (unsigned int i = 0; i < num; i++, entry++) {
         switch (entry->mId) {
             case CHUNK_TRIANGLE:
-                SwapTriangles((atn::ColliMeshTriangle*)entry->mData, entry->mSize / sizeof(atn::ColliMeshTriangle));
+                SwapTriangles((atn::ColliMeshTriangleData*)entry->mData,
+                              entry->mSize / sizeof(atn::ColliMeshTriangleData));
                 break;
             case CHUNK_MESH:
                 SwapMesh((atn::ColliMesh*)entry->mData);
@@ -90,8 +91,8 @@ void Unk8043F5C4::fn_8043F908(atn::ColliNode* node) {
     for (int i = 0; i < 3; i++) {
         WriteSwapped(node->mTranslation[i], &node->mTranslation[i]);
         WriteSwapped(node->mScale[i], &node->mScale[i]);
-        WriteSwapped(node->mBox.mMin[i], &node->mBox.mMin[i]);
-        WriteSwapped(node->mBox.mMax[i], &node->mBox.mMax[i]);
+        WriteSwapped(node->mBoxMin[i], &node->mBoxMin[i]);
+        WriteSwapped(node->mBoxMax[i], &node->mBoxMax[i]);
     }
     for (int i = 0; i < 4; i++) {
         WriteSwapped(node->mRotation[i], &node->mRotation[i]);
