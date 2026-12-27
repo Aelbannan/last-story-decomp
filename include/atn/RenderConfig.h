@@ -297,6 +297,16 @@ public:
     int mDisableLightMap;          // +0x028
     int mUnk02C;                   // +0x02C "Disable Fog", turns all fog off (0x800C06B0)
     int mUnk030;                   // +0x030 "Gamma"
+    // Size of the shadow map. Inlined in 0x800B8964 and 0x800B8F40; the names are descriptive.
+    int GetMapWidth() const { return mMapWidth; }
+    int GetMapHeight() const { return mMapHeight; }
+    // Corners of the shadow volume. Inlined in 0x800B79E4; the names are descriptive.
+    float GetMinX() const { return mMinX; }
+    float GetMinY() const { return mMinY; }
+    float GetMinZ() const { return mMinZ; }
+    float GetMaxX() const { return mMaxX; }
+    float GetMaxY() const { return mMaxY; }
+    float GetMaxZ() const { return mMaxZ; }
     // Inlined in 0x8048E9E0; the names are descriptive.
     int GetGammaValue() const { return mUnk034; }
     void SetGammaValue(int value) { mUnk034 = value; }

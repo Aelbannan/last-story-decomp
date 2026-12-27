@@ -76,6 +76,8 @@ public:
     AutoLightFixOff mAutoLightFixOff;                    // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
 
     int GetUnk2C() const { return mUnk2C; }
+    // Inlined twice in 0x8022354C, the name is descriptive.
+    const char* GetSkipName() const { return fn_8053C128(mUnk10); }
     int fn_80221E00() const { return mUnk0C; }  // weak at 0x80221E00
     int GetLabelCount() const { return mLabels.size(); }
     Label* GetLabel(int index) const { return HasLabel(index) ? mLabels[index].get() : 0; }

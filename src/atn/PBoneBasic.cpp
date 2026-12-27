@@ -88,6 +88,7 @@ void PBoneBasic::Update() {
         rot.z = mMaxAngle.z;
     }
 
+    Vector3 axis(1.0f, 0.0f, 0.0f);  // not used, but the game stores it
     mDirection = Vector3(1.0f, 0.0f, 0.0f);
     mDirection.fn_80011410(EulerMatrix(rot));
     mDirection.fn_80011410(rotMtx);
@@ -100,8 +101,7 @@ void PBoneBasic::Update() {
     *nodeMtx = *nodeMtx * boneRot;
     nodeMtx->SetTranslation(pos);
 
-    Vector3 childPos = pos + mDirection;
-    mModel->GetNodeMatrix(mChildNodeNo)->SetTranslation(childPos);
+    mModel->GetNodeMatrix(mChildNodeNo)->SetTranslation(pos + mDirection);
 
     const NodeChunk* childNode = mModel->mLod[0].mChunk->mNodes[mChildNodeNo];
     NodeMatrixParam param(mModel->mLod[0].mChunk, mModel->mUnk008.mNodeMtx.GetData(), 0, ModelBase::NodeCallback(), 0,

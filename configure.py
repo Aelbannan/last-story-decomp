@@ -582,7 +582,7 @@ config.libs.append({
         Object(Matching, "HomeButtonMenu.cpp"),
         Object(Matching, "unk/unk_80440B24.cpp"),
         Object(Matching, "unk/unk_80442B50.cpp"),
-        Object(NonMatching, "atn/PBoneBasic.cpp"),
+        Object(Matching, "atn/PBoneBasic.cpp"),
         Object(NonMatching, "atn/EffSystem.cpp"),
         Object(NonMatching, "atn/EffDraw.cpp"),
         Object(Matching, "unk/unk_802371BC.cpp"),

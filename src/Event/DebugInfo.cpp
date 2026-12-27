@@ -337,16 +337,12 @@ void DebugInfo::DrawCuts(DebugInfo* info) {
         Cut* cut = sequence->GetCut(i);
         if (i < 9) {
             const char* start = cut->mUnk0C == sequence->mUnk94 ? "StartCut" : "";
-            const char* skip = cut->fn_8053C128(cut->mUnk10);
-            int length = cut->GetUnk2C();
             sprintf(text, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, cut->fn_80221E00(), cut->GetName(),
-                    cut->fn_8053B02C(), length, skip, start);
+                    cut->fn_8053B02C(), cut->GetUnk2C(), cut->GetSkipName(), start);
         } else {
             const char* start = cut->mUnk0C == sequence->mUnk94 ? "StartCut" : "";
-            const char* skip = cut->fn_8053C128(cut->mUnk10);
-            int length = cut->GetUnk2C();
             sprintf(text, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, cut->fn_80221E00(), cut->GetName(),
-                    cut->fn_8053B02C(), length, skip, start);
+                    cut->fn_8053B02C(), cut->GetUnk2C(), cut->GetSkipName(), start);
         }
         atn::DrawHelper::GetInstance()->DrawFont(info->mX + info->mSize, info->mX + info->mSize * row++, -1000000.0f,
                                                  info->mSize, info->mSize, text, 0xFFFFFFFF, true);

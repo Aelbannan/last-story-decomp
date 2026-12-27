@@ -73,7 +73,7 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
     float distance = 0.0f;
     box.fn_8006FAB0(&distance, center, direction);
 
-    Camera camera(RenderManager::instance_->GetCamera());
+    Camera camera(RenderManager::GetInstance()->GetCamera());
     camera.SetProjection(Camera::CAM_PROJECTION_1);
     Vector3 position = center + (2.0f * distance) * direction;
     Vector3 target = center;
@@ -107,12 +107,12 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
 
 void LayerShadow::vfunc2(RenderNode* list) {
     if (list == 0) {
-        RenderManager::instance_->AddRender(0, 3, 0.0f);
+        RenderManager::GetInstance()->AddRender(0, 3, 0.0f);
     }
-    mUnk074 = RenderManager::instance_->GetCamera();
+    mUnk074 = RenderManager::GetInstance()->GetCamera();
 
     Vector3 direction = -RenderConfig::instance_->mShadow.mDirection;
-    Scene* scene = RenderManager::instance_->fn_800C1424();
+    Scene* scene = RenderManager::GetInstance()->fn_800C1424();
     if (scene->mUnk234 != 0) {
         direction = -scene->mShadow.mDirection;
     }
@@ -150,10 +150,10 @@ void LayerShadow::vfunc2(RenderNode* list) {
                 mBounds = frustumBounds;
             }
         } else {
-            mBounds.mMin = Vector3(RenderConfig::instance_->mMinX, RenderConfig::instance_->mMinY,
-                                   RenderConfig::instance_->mMinZ);
-            mBounds.mMax = Vector3(RenderConfig::instance_->mMaxX, RenderConfig::instance_->mMaxY,
-                                   RenderConfig::instance_->mMaxZ);
+            mBounds.mMin = Vector3(RenderConfig::GetInstance()->GetMinX(), RenderConfig::GetInstance()->GetMinY(),
+                                   RenderConfig::GetInstance()->GetMinZ());
+            mBounds.mMax = Vector3(RenderConfig::GetInstance()->GetMaxX(), RenderConfig::GetInstance()->GetMaxY(),
+                                   RenderConfig::GetInstance()->GetMaxZ());
         }
     }
     if (RenderConfig::instance_->mShadowClamp != 0) {
@@ -164,7 +164,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
     mBounds.mMin -= margins;
     mBounds.mMax += margins;
     mUnk268 = fn_800B7090(mBounds, direction);
-    RenderManager::instance_->SetUnk318(mUnk268);
+    RenderManager::GetInstance()->SetUnk318(mUnk268);
 
     if (RenderConfig::instance_->mShadowDebug != 0) {
         mBounds.fn_8006FE08(0xFFFFFF00);
@@ -175,7 +175,6 @@ void LayerShadow::vfunc2(RenderNode* list) {
 
         // The edges of the volume that the camera sees. farScale is the size of the far plane in relation to the near
         // one, like in Frustum::fn_8004F5B8.
-        const Matrix3x4& matrix = mUnk268.mInverseViewMtx;
         float top = mUnk268.mTop;
         float bottom = mUnk268.mBottom;
         float left = mUnk268.mLeft;
@@ -184,16 +183,32 @@ void LayerShadow::vfunc2(RenderNode* list) {
         float nearClip = mUnk268.mNearClip;
         float farScale = 1.0f;
         Vector3 corners[8];
-        corners[0].Set(left, top, -nearClip);
-        corners[1].Set(right, top, -nearClip);
-        corners[2].Set(right, bottom, -nearClip);
-        corners[3].Set(left, bottom, -nearClip);
-        corners[4].Set(farScale * left, farScale * top, -farClip);
-        corners[5].Set(farScale * right, farScale * top, -farClip);
-        corners[6].Set(farScale * right, farScale * bottom, -farClip);
-        corners[7].Set(farScale * left, farScale * bottom, -farClip);
+        corners[0].x = left;
+        corners[0].y = top;
+        corners[0].z = -nearClip;
+        corners[1].x = right;
+        corners[1].y = top;
+        corners[1].z = -nearClip;
+        corners[2].x = right;
+        corners[2].y = bottom;
+        corners[2].z = -nearClip;
+        corners[3].x = left;
+        corners[3].y = bottom;
+        corners[3].z = -nearClip;
+        corners[4].x = farScale * left;
+        corners[4].y = farScale * top;
+        corners[4].z = -farClip;
+        corners[5].x = farScale * right;
+        corners[5].y = farScale * top;
+        corners[5].z = -farClip;
+        corners[6].x = farScale * right;
+        corners[6].y = farScale * bottom;
+        corners[6].z = -farClip;
+        corners[7].x = farScale * left;
+        corners[7].y = farScale * bottom;
+        corners[7].z = -farClip;
         for (int i = 0; i < 8; i++) {
-            corners[i].fn_80011410(matrix);
+            corners[i].fn_80011410(mUnk268.GetInverseViewMtx());
         }
         DrawHelper::instance_->DrawLine(corners[0], corners[1], 0.0f, 0xFF00FF00);
         DrawHelper::instance_->DrawLine(corners[1], corners[2], 0.0f, 0xFF00FF00);
@@ -211,13 +226,13 @@ void LayerShadow::vfunc2(RenderNode* list) {
 }
 
 void LayerShadow::vfunc5() {
-    int width = RenderConfig::instance_->mMapWidth;
-    int height = RenderConfig::instance_->mMapHeight;
+    int width = RenderConfig::GetInstance()->GetMapWidth();
+    int height = RenderConfig::GetInstance()->GetMapHeight();
     lbl_8087EFB0 = 1;
     mUnk45C = PostFxManager::GetInstance()->fn_800A96AC(width, height, GX_TF_RGB565);
     GXInitTexObj(&mUnk460, mUnk45C, width, height, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mUnk460, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    GXInitTexObj(&mUnk480, RenderManager::instance_->mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP,
+    GXInitTexObj(&mUnk480, RenderManager::GetInstance()->mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP,
                  GX_FALSE);
     GXInitTexObjLOD(&mUnk480, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     RenderManager::GetInstance()->SetCamera(mUnk268);
@@ -229,7 +244,7 @@ void LayerShadow::vfunc5() {
     device->SetRenderState(STATE_TYPE_8, 1);
     device->SetRenderState(STATE_TYPE_9, 2);
     device->SetRenderState(STATE_TYPE_10, 1);
-    GXSetViewport(0.0f, 0.0f, RenderConfig::instance_->mMapWidth, RenderConfig::instance_->mMapHeight, 0.0f, 1.0f);
+    GXSetViewport(0.0f, 0.0f, RenderConfig::GetInstance()->GetMapWidth(), RenderConfig::GetInstance()->GetMapHeight(), 0.0f, 1.0f);
 
     GXColor clearColor = Color(GraphicsDevice::instance_->mClearColor).ToGXColor();
     GXSetCopyClear(Color(0.0f, 0.0f, 0.0f, 1.0f).ToGXColor(), 0xFFFFFF);
@@ -256,10 +271,10 @@ static inline Matrix3x4 MakeDepthMatrix(float nearClip, float farClip) {
 
 void LayerShadow::vfunc6() {
     int keepsDepth = RenderConfig::instance_->mUnk134;
-    int width = RenderConfig::instance_->mMapWidth;
-    int height = RenderConfig::instance_->mMapHeight;
+    int width = RenderConfig::GetInstance()->GetMapWidth();
+    int height = RenderConfig::GetInstance()->GetMapHeight();
     if (keepsDepth == 0) {
-        unsigned char* buffer = RenderManager::instance_->mDepthBuffer;
+        unsigned char* buffer = RenderManager::GetInstance()->mDepthBuffer;
         GXSetTexCopySrc(0, 0, width, height);
         GXSetTexCopyDst(width, height, GX_TF_Z16, GX_FALSE);
         GXCopyTex(buffer, GX_FALSE);
@@ -276,13 +291,13 @@ void LayerShadow::vfunc6() {
     RenderManager::GetInstance()->SetCamera(mUnk074);
 
     if (RenderConfig::instance_->mShadowDebug != 0) {
-        int screenHeight = GraphicsDevice::instance_->mHeight;
-        int screenWidth = GraphicsDevice::instance_->mWidth;
-        int y = screenHeight - screenHeight / 4;
-        DrawHelper::instance_->DrawD2((float)(screenWidth - screenWidth / 4) - 16.0f, (float)y - 32.0f, 0.0f,
-                                      screenWidth / 4.0f, screenHeight / 4.0f, 0xFFFFFFFF, &mUnk480, false);
-        DrawHelper::instance_->DrawD2(16.0f, (float)y - 32.0f, 0.0f, screenWidth / 4.0f, screenHeight / 4.0f,
-                                      0xFFFFFFFF, &mUnk460, false);
+        int screenWidth = GraphicsDevice::GetInstance()->GetWidth();
+        int screenHeight = GraphicsDevice::GetInstance()->GetHeight();
+        DrawHelper::instance_->DrawD2((float)(screenWidth - screenWidth / 4) - 16.0f,
+                                      (float)(screenHeight - screenHeight / 4) - 32.0f, 0.0f, screenWidth / 4.0f,
+                                      screenHeight / 4.0f, 0xFFFFFFFF, &mUnk480, false);
+        DrawHelper::instance_->DrawD2(16.0f, (float)(screenHeight - screenHeight / 4) - 32.0f, 0.0f,
+                                      screenWidth / 4.0f, screenHeight / 4.0f, 0xFFFFFFFF, &mUnk460, false);
     }
 
     Matrix3x4 light;
