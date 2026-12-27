@@ -103,6 +103,8 @@ public:
         return GetSoundPlayer(static_cast<u32>(idx));
     }
 
+    SoundPlayer& GetSoundPlayer(const char* pLabel);
+
     const void* detail_GetFileAddress(u32 id) const;
     const void* detail_GetFileWaveDataAddress(u32 id) const;
 
@@ -113,7 +115,10 @@ public:
     void SetGroupWaveDataAddress(u32 id, const void* pAddr);
 
     const void* GetFileAddress(u32 id) const;
+    void SetFileAddress(u32 id, const void* pAddr);
+
     const void* GetFileWaveDataAddress(u32 id) const;
+    void SetFileWaveDataAddress(u32 id, const void* pAddr);
 
     bool LoadGroup(u32 id, SoundMemoryAllocatable* pAllocatable, u32 blockSize);
     bool LoadGroup(const char* pLabel, SoundMemoryAllocatable* pAllocatable,

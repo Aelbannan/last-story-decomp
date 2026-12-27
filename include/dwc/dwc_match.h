@@ -225,6 +225,13 @@ void DWCi_MatchInit(DWCMatchControl* control, GPConnection* connection, GT2Socke
 void fn_806B42B0(int type, u8 maxNodeNum, const char* filter, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCEvalCallback evalCallback,
                  void* evalParam, DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
+void DWCi_ConnectToFriendsAsync(int type, const u8* friendIndices, int friendNum, u8 maxNodeNum,
+                                DWCConnectCallback callback, void* param, DWCNewClientCallback newClientCallback,
+                                void* newClientParam, DWCEvalCallback evalCallback, void* evalParam,
+                                DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
+void DWCi_ConnectToGameServerByGroupID(int type, u32 groupId, DWCConnectCallback callback, void* param,
+                                       DWCNewClientCallback newClientCallback, void* newClientParam,
+                                       DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
 void fn_806B4940(int type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
                  const u8* userData, void* attemptParam);

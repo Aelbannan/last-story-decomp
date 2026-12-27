@@ -285,6 +285,23 @@ BOOL fn_806CFB40(const DWCUserData* userData) {
     return crc == userData->mCrc;
 }
 
+// Removed by the linker. Reconstructed from the texts at 0x807C1CF4, 0x807C1D00 and 0x807C1D08; the name and body are not
+// proven. Prints the words of the user data and if its checksum is right.
+void DWCi_DumpUserData(const DWCUserData* userData) {
+    const u32* data = (const u32*)userData;
+    int i;
+
+    for (i = 0; i < USER_DATA_WORDS; i++) {
+        fn_806A76B0(DWC_ALL, "%08x: %08x\n", i * sizeof(u32), data[i]);
+    }
+
+    if (fn_806CFB40(userData)) {
+        fn_806A76B0(DWC_ALL, "valid\n");
+    } else {
+        fn_806A76B0(DWC_ALL, "invalid\n");
+    }
+}
+
 BOOL fn_806CFCC0(const DWCUserData* userData) {
     return (fn_806CFAA0(userData) && userData->mProfileId > 0) ? TRUE : FALSE;
 }

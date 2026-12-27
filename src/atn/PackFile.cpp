@@ -110,6 +110,15 @@ const char* PackFile::GetData(int index) const {
     return mData.GetBuffer() + mEntries[index].mOffset;
 }
 
+// Removed by the linker. Reconstructed from the string "pfs" at 0x80755B88, which stands in front of the strings of
+// 0x8046FD7C, and from mHasDirectory and mDirectory, which no function left in the game fills. The name and body are not proven.
+void PackFile::LoadDirectory() {
+    std::string path = mName.c_str();
+    FileChangeExtension(path, "pfs");
+    mDirectory.VFunc01(path.c_str());
+    mHasDirectory = 1;
+}
+
 int PackFile::fn_8046FD7C(FileList* list, const char* path, const char* extension, unsigned int flags) {
     int count = 0;
     if (mHasDirectory != 0 && mDirectory.GetBuffer() != 0) {
@@ -125,15 +134,15 @@ int PackFile::fn_8046FD7C(FileList* list, const char* path, const char* extensio
         const int* fileNames = (const int*)names;
         names += header->mFileCount * sizeof(int);
 
-        const Directory* dir = dirs;
         const char* rest = path;
+        const Directory* dir = dirs;
         while (dir != 0 && *rest != 0) {
             const char* slash = strstr(rest, "/");
             int length = slash != 0 ? slash - rest : strlen(rest);
-            int i = dir->mFirstDir;
-            int end = i + dir->mDirCount;
+            int first = dir->mFirstDir;
+            int dirCount = dir->mDirCount;
             dir = 0;
-            for (; i < end; i++) {
+            for (int i = first; i < first + dirCount; i++) {
                 if (strncmp(names + dirNames[i], rest, length) == 0) {
                     dir = &dirs[i];
                     break;

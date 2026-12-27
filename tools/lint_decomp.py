@@ -259,9 +259,13 @@ _APPROVED_LINES = {
     ),
     # Points with fixed point numbers: OSSetGQR6 sets the scale (0x800B4824, 0x800B4948) and psq_l with GQR6 reads the values
     # (0x800B495C and eight more), which no C++ makes. The same helper as in ChunkFile.cpp.
+    # fn_800B4390: a whole function in paired singles with two results of compares in cr0 and cr1, joined by mcrf, and a
+    # reciprocal estimate (fres) without the steps that make it exact.
     "src/atn/LayerOcclusionCPU.cpp": re.compile(
         r"^(?:static inline float ReadValue\(register const short\* value\) \{"
-        r"|    register float result;|    asm \{)\s*$"
+        r"|    register float result;|    asm \{"
+        r"|asm static void fn_800B4390\(register const Plane2& plane, register const Vector3\* points, register int count,"
+        r"|\s+register Vector3\* out, register int\* numOut\) \{)\s*$"
     ),
     # Sums of weighted matrices: whole functions with whole matrices loaded by psq_lux and psq_lu and scaled by ps_muls0
     # (0x80099F74, 0x8009A018), which no C++ makes.

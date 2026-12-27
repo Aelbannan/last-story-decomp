@@ -32,6 +32,8 @@ public:
     const Entry* GetEntry(int index) const;   // 0x8046FD1C
     const char* GetData(int index) const;     // 0x8046FD2C
 
+    void LoadDirectory();  // removed by the linker: loads mDirectory, the name is not proven
+
     // 0x8046FD7C: adds the names in a directory of the archive to the list and returns their number.
     int fn_8046FD7C(FileList* list, const char* path, const char* extension, unsigned int flags);
 

@@ -369,6 +369,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
     if (mUnkE8 != 0) {
         return;
     }
+    const EfpData* data;
     for (EfpInfo* info = mEfpInfos.begin(); info != mEfpInfos.end();) {
         if ((info->mFlags & FLAG_2) == FLAG_2) {
             ++info;
@@ -392,7 +393,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
         }
         info->mTime += info->mStep * RenderConfig::instance_->GetFrameStep();
         while (info->mTime >= 1.0f) {
-            const EfpData* data = info->mFile->mField00;
+            data = info->mFile->mField00;
             for (unsigned int i = 0; i < data->mEntries.size(); i++) {
                 if (info->mIndex >= 0 && info->mIndex != i) {
                     continue;
@@ -459,7 +460,8 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
             info->mFrame++;
             info->mTime -= 1.0f;
         }
-        if (info->mFrame >= info->mFile->mField00->mUnk10 && info->mFile->mField00->mUnk10 != 0 &&
+        data = info->mFile->mField00;
+        if (info->mFrame >= data->mUnk10 && data->mUnk10 != 0 &&
             mDirector.fn_802346BC(info->mId) == 0) {
             info = mEfpInfos.erase(info);
         } else {

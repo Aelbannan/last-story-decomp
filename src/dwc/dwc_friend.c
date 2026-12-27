@@ -22,9 +22,11 @@ static void fn_806ACF30(DWCAccount* list, int listLength);
 static BOOL fn_806AD2B0(DWCAccount* list, int index, int profileId);
 static int fn_806AD470(DWCAccount* list, int listLength, int profileId);
 static GPResult fn_806AD770(GPResult result);
+static int DWCi_HandlePersistError(int result);
 static void fn_806AD8F0(GPConnection* connection, GPProfileSearchResponseArg* arg, void* param);
 static void fn_806ADC80(GPConnection* connection, GPGetInfoResponseArg* arg, void* param);
 static void fn_806ADFE0(GPConnection* connection, GPGetInfoResponseArg* arg, void* param);
+static void DWCi_PersistAuthCallback(int localId, int profileId, int authenticated, char* message, void* instance);
 static void fn_806AE2E0(int localId, int profileId, persisttype_t type, int index, int success, time_t modified,
                         void* instance);
 static void fn_806AE4C0(GPConnection* connection, GPGetReverseBuddiesListResponseArg* arg, void* param);
@@ -208,6 +210,25 @@ BOOL fn_806AC070(DWCBuddyFriendCallback callback, void* param) {
 
     sControl->mBuddyCallback = callback;
     sControl->mBuddyParam = param;
+    return TRUE;
+}
+
+// Removed by the linker. Reconstructed from its two helpers, DWCi_HandlePersistError and DWCi_PersistAuthCallback, which
+// need a caller; the name and body are not proven. Logs in to the server for the data of the players.
+BOOL DWC_LoginToStorageServerAsync(const char* authToken, const char* partnerChallenge) {
+    char response[33];
+
+    if (sControl == NULL || fn_806A7110() || !fn_806AF670() || sPersistState != 0) {
+        return FALSE;
+    }
+
+    if (DWCi_HandlePersistError(InitStatsConnection(0)) != GE_NOERROR) {
+        return FALSE;
+    }
+
+    sPersistState = 1;
+    GenerateAuth(GetChallenge(NULL), partnerChallenge, response);
+    PreAuthenticatePlayerPartner(0, authToken, response, DWCi_PersistAuthCallback, NULL);
     return TRUE;
 }
 
@@ -687,6 +708,40 @@ static GPResult fn_806AD770(GPResult result) {
     return result;
 }
 
+// Removed by the linker. Reconstructed from the text at 0x807BD520; the name and body are not proven.
+static int DWCi_HandlePersistError(int result) {
+    int error;
+    int code;
+
+    if (result == GE_NOERROR) {
+        return GE_NOERROR;
+    }
+
+    fn_806A76B0(DWC_ERROR, "Friend, persistent error %d\n", result);
+    switch (result) {
+        case GE_NOSOCKET:
+            error = 9;
+            code = -1;
+            break;
+        case GE_NODNS:
+        case GE_NOCONNECT:
+            error = 6;
+            code = -10;
+            break;
+        case GE_DATAERROR:
+            error = 6;
+            code = -20;
+            break;
+        case GE_TIMEDOUT:
+            error = 6;
+            code = -70;
+            break;
+    }
+
+    fn_806AC8F0(error, code - 70000);
+    return result;
+}
+
 static void fn_806AD8F0(GPConnection* connection, GPProfileSearchResponseArg* arg, void* param) {
     int listIndex = (int)param;
     int buddyIndex;
@@ -861,6 +916,21 @@ static void fn_806ADFE0(GPConnection* connection, GPGetInfoResponseArg* arg, voi
     } else if (!already) {
         fn_806A76B0(DWC_UPDATE_SV, "Not Established buddy with %u.\n", arg->profile);
     }
+}
+
+// Removed by the linker. Reconstructed from the texts at 0x807BD760, 0x807BD788 and 0x807BD790; the name and body are not
+// proven. It is the only place for the state 2 and for the profile id that fn_806AC0A0 needs.
+static void DWCi_PersistAuthCallback(int localId, int profileId, int authenticated, char* message, void* instance) {
+    if (!authenticated) {
+        fn_806A76B0(DWC_ERROR, "Stats server authentication failed.\n");
+        fn_806A76B0(DWC_ERROR, "%s\n", message);
+        sPersistState = 0;
+        return;
+    }
+
+    fn_806A76B0(DWC_DEBUG, "Stats server authentication succeeded.\n");
+    sControl->mProfileId = profileId;
+    sPersistState = 2;
 }
 
 static void fn_806AE2E0(int localId, int profileId, persisttype_t type, int index, int success, time_t modified,

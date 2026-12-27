@@ -132,3 +132,26 @@ BOOL fn_8069A5DC(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name,
     }
     return result;
 }
+
+// Removed by the linker. Reconstructed from the name NHTTPAddPostDataBinary at 0x807BC780, whose helper this is, and from
+// isBinary, which nothing else sets; the name and body are not proven. The sister is fn_8069A5DC.
+BOOL NHTTPi_AddPostDataBinary(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value,
+                              int length) {
+    BOOL result = FALSE;
+
+    if (request->isStarted) {
+        return FALSE;
+    }
+    if (request->isRawPost) {
+        printf("already called NHTTPAddPostDataRaw (exclusive fucntion)\n");
+        return FALSE;
+    }
+    if (MakeBoundary(request, value, length)) {
+        result = fn_8069A438(&request->postData, info, name, value);
+        if (result) {
+            request->postData->prev->length = length;
+            request->postData->prev->isBinary = TRUE;
+        }
+    }
+    return result;
+}

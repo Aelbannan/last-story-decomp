@@ -61,8 +61,8 @@ struct hostent;
 struct hostent* gethostbyname(const char* name);
 int GOAGetLastError(int socket);
 
-static DWCControl* sControl;
-static int sSocketError;
+static DWCControl* sControl = NULL;
+static int sSocketError = 0;
 static GT2Connection sConnections[DWC_CONNECTION_MAX];
 static DWCConnectionInfo sConnectionInfos[DWC_CONNECTION_MAX];
 static u8 sAids[DWC_CONNECTION_MAX];
@@ -394,6 +394,29 @@ BOOL fn_806B0260(int type, u8 playerNum, const char* filter, DWCConnectCallback 
     return TRUE;
 }
 
+// Removed by the linker. Reconstructed from the text at 0x807BDFB8; the name and body are not proven.
+BOOL DWC_ConnectToFriendsAsync(int type, const u8* friendIndices, int friendNum, u8 playerNum,
+                               DWCConnectCallback callback, void* param, DWCNewClientCallback newClientCallback,
+                               void* newClientParam, DWCEvalCallback evalCallback, void* evalParam,
+                               DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
+    fn_806A76B0(DWC_DEBUG, "!!DWC_ConnectToFriendsAsync() was called!!\n");
+
+    if (fn_806A7110() || sControl->mState != DWC_STATE_ONLINE) {
+        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+        return FALSE;
+    }
+
+    DWCi_ClearConnections();
+    sControl->mConnectCallback = callback;
+    sControl->mConnectParam = param;
+    DWCi_SetState(DWC_STATE_MATCHING);
+    sControl->mMatch.mMatchType = DWC_MATCH_TYPE_FRIENDS;
+    sControl->mMatch.mUnk8C8 = 0;
+    DWCi_ConnectToFriendsAsync(type, friendIndices, friendNum, playerNum - 1, fn_806B1CF0, NULL, newClientCallback,
+                               newClientParam, evalCallback, evalParam, attemptCallback, userData, attemptParam);
+    return TRUE;
+}
+
 BOOL fn_806B0410(int type, u8 playerNum, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
                  DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
@@ -480,6 +503,27 @@ BOOL fn_806B05B0(int type, int serverIndex, DWCConnectCallback callback, void* p
         DWCi_SetState(DWC_STATE_ONLINE);
         fn_806BB440(1);
     }
+    return TRUE;
+}
+
+// Removed by the linker. Reconstructed from the text at 0x807BE0A8; the name and body are not proven.
+BOOL DWC_ConnectToGameServerByGroupID(int type, u32 groupId, DWCConnectCallback callback, void* param,
+                                      DWCNewClientCallback newClientCallback, void* newClientParam,
+                                      DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
+    fn_806A76B0(DWC_DEBUG, "!!DWC_ConnectToGameServerByGroupID() was called!!\n");
+
+    if (fn_806A7110() || sControl->mState != DWC_STATE_ONLINE) {
+        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+        return FALSE;
+    }
+
+    DWCi_ClearConnections();
+    sControl->mConnectCallback = callback;
+    sControl->mConnectParam = param;
+    DWCi_SetState(DWC_STATE_MATCHING);
+    sControl->mMatch.mMatchType = DWC_MATCH_TYPE_CLIENT;
+    DWCi_ConnectToGameServerByGroupID(type, groupId, fn_806B1CF0, NULL, newClientCallback, newClientParam,
+                                      attemptCallback, userData, attemptParam);
     return TRUE;
 }
 
@@ -910,6 +954,26 @@ int fn_806B1A00(u8 aid) {
     }
 
     gt2CloseConnectionHard(connection);
+    return 0;
+}
+
+// Removed by the linker. Reconstructed from the text at 0x807BE298; the name and body are not proven.
+int DWCi_CloseConnectionHardBitmap(u32 bitmap) {
+    u8 i;
+
+    fn_806A76B0(DWC_DEBUG, "!!DWCi_CloseConnectionHardBitmap() was called!! AID bitmap = 0x%x\n", bitmap);
+
+    if (sControl == NULL || fn_806A7110() ||
+        (sControl->mState != DWC_STATE_MATCHING && sControl->mState != DWC_STATE_CONNECTED)) {
+        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+        return -1;
+    }
+
+    for (i = 0; i < DWC_CONNECTION_MAX; i++) {
+        if (bitmap & (1 << i)) {
+            fn_806B1A00(i);
+        }
+    }
     return 0;
 }
 

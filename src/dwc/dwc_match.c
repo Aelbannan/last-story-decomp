@@ -204,6 +204,20 @@ static BOOL DWCi_CanCancel(void) {
     return TRUE;
 }
 
+// Removed by the linker. Reconstructed from the texts at 0x807BE9D8 and 0x807BEA04; the name and body are not proven.
+// Nothing else changes the switch that lets friends see if the match is locked.
+BOOL DWC_RegisterMatchStatus(BOOL isRegistered) {
+    fn_806A76B0(DWC_DEBUG, "!!DWC_RegisterMatchStatus() was called!!\n");
+
+    if (gControl == NULL || fn_806A7110()) {
+        fn_806A76B0(DWC_DEBUG, "But ignored.\n");
+        return FALSE;
+    }
+
+    DWCi_GetControl()->mUnk908 = isRegistered;
+    return TRUE;
+}
+
 BOOL fn_806B3160(void) {
     BOOL result;
 
@@ -629,6 +643,54 @@ static void DWCi_CreateGroupId(void) {
     DWCi_GetControl()->mGroupId = groupId;
 }
 
+// Removed by the linker. Reconstructed from the text of DWC_ConnectToFriendsAsync at 0x807BDFB8 and from the
+// list of friends, which nothing else fills; the name and body are not proven.
+// Without a list all friends are possible.
+void DWCi_ConnectToFriendsAsync(int type, const u8* friendIndices, int friendNum, u8 maxNodeNum,
+                                DWCConnectCallback callback, void* param, DWCNewClientCallback newClientCallback,
+                                void* newClientParam, DWCEvalCallback evalCallback, void* evalParam,
+                                DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
+    int i;
+
+    fn_806BBBA0(1, maxNodeNum, callback, param);
+    if (friendIndices == NULL) {
+        friendNum = DWCi_GetControl()->mFriendListLength;
+    }
+    for (i = 0; i < friendNum; i++) {
+        DWCi_GetControl()->mFriendIndices[i] = friendIndices != NULL ? friendIndices[i] : i;
+    }
+    DWCi_GetControl()->mFriendNum = friendNum;
+    DWCi_GetControl()->mNewClientCallback = newClientCallback;
+    DWCi_GetControl()->mNewClientParam = newClientParam;
+    DWCi_GetControl()->mEvalCallback = evalCallback;
+    DWCi_GetControl()->mEvalParam = evalParam;
+    DWCi_GetControl()->mConnectionType = type;
+    DWCi_GetControl()->mAttemptCallback = attemptCallback;
+    DWCi_SetUserData(userData);
+    DWCi_GetControl()->mAttemptParam = attemptParam;
+    fn_806CCB70(DWC_MATCH_STATE_SEARCH_OWN);
+    DWCi_InitServerBrowser();
+    if (DWCi_GetControl()->mServerBrowser == NULL) {
+        if (fn_806C5EB0(5)) {
+            return;
+        }
+    }
+
+    if (fn_806C5C10(fn_806BB440(STATUS_FRIENDS))) {
+        return;
+    }
+    if (DWCi_GetControl()->mQr2 == NULL) {
+        if (fn_806B40C0(DWCi_GetControl()->mProfileId)) {
+            return;
+        }
+    } else {
+        qr2_send_statechanged(DWCi_GetControl()->mQr2);
+    }
+    if (fn_806C5EB0(DWCi_SBUpdateAsync(DWCi_GetControl()->mProfileId))) {
+        return;
+    }
+}
+
 void fn_806B4940(int type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
                  const u8* userData, void* attemptParam) {
@@ -751,6 +813,41 @@ void fn_806B4D20(int type, int serverProfileId, DWCConnectCallback callback, voi
         if (DWCi_HandleError(fn_806C05F0(serverProfileId, FALSE))) {
             return;
         }
+    }
+}
+
+// Removed by the linker. Reconstructed from the text of DWC_ConnectToGameServerByGroupID at 0x807BE0A8, and from
+// mUnk8C8, which nothing else sets to TRUE; the name and body are not proven.
+// The search for the own server comes first, then the one for the server of the group.
+void DWCi_ConnectToGameServerByGroupID(int type, u32 groupId, DWCConnectCallback callback, void* param,
+                                       DWCNewClientCallback newClientCallback, void* newClientParam,
+                                       DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
+    fn_806BBBA0(3, 0, callback, param);
+    DWCi_GetControl()->mUnk8C8 = TRUE;
+    DWCi_GetControl()->mGroupId = groupId;
+    DWCi_GetControl()->mNewClientCallback = newClientCallback;
+    DWCi_GetControl()->mNewClientParam = newClientParam;
+    DWCi_GetControl()->mConnectionType = type;
+    DWCi_GetControl()->mAttemptCallback = attemptCallback;
+    DWCi_SetUserData(userData);
+    DWCi_GetControl()->mAttemptParam = attemptParam;
+    fn_806CCB70(DWC_MATCH_STATE_SEARCH_OWN);
+    DWCi_InitServerBrowser();
+    if (DWCi_GetControl()->mServerBrowser == NULL) {
+        if (fn_806C5EB0(5)) {
+            return;
+        }
+    }
+
+    if (DWCi_GetControl()->mQr2 == NULL) {
+        if (fn_806B40C0(DWCi_GetControl()->mProfileId)) {
+            return;
+        }
+    } else {
+        qr2_send_statechanged(DWCi_GetControl()->mQr2);
+    }
+    if (fn_806C5EB0(DWCi_SBUpdateAsync(DWCi_GetControl()->mProfileId))) {
+        return;
     }
 }
 

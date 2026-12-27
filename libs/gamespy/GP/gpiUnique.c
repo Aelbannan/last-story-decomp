@@ -18,6 +18,55 @@ Please see the GameSpy Presence SDK documentation for more information
 
 // FUNCTIONS
 ///////////
+// Removed by the linker. Reconstructed from the texts at 0x807C41C0-0x807C4208; the name is that
+// of the published SDK, the body is modelled on it and not proven.
+GPResult gpiRegisterUniqueNick(GPConnection* connection,
+                               const char uniquenick[GP_UNIQUENICK_LEN],
+                               const char cdkey[GP_CDKEY_LEN], GPEnum blocking,
+                               GPCallback callback, void* param) {
+  GPIConnection* iconnection = (GPIConnection*)*connection;
+  GPIOperation* operation;
+  GPResult result;
+
+  // Add the operation.
+  /////////////////////
+  CHECK_RESULT(gpiAddOperation(connection, GPI_REGISTER_UNIQUENICK, NULL,
+                               &operation, blocking, callback, param));
+
+  // Send a request.
+  //////////////////
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\registernick\\\\sesskey\\");
+  gpiAppendIntToBuffer(connection, &iconnection->outputBuffer,
+                       iconnection->sessKey);
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\uniquenick\\");
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          uniquenick);
+  if (cdkey) {
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                            "\\cdkey\\");
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer, cdkey);
+  }
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\partnerid\\");
+  gpiAppendIntToBuffer(connection, &iconnection->outputBuffer,
+                       iconnection->partnerID);
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\id\\");
+  gpiAppendIntToBuffer(connection, &iconnection->outputBuffer,
+                       operation->id);
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\final\\");
+
+  // Process it if blocking.
+  //////////////////////////
+  if (blocking)
+    CHECK_RESULT(gpiProcess(connection, operation->id));
+
+  return GP_NO_ERROR;
+}
+
 GPResult gpiProcessRegisterUniqueNick(GPConnection* connection,
                      GPIOperation* operation, const char* input) {
   GPICallback callback;
@@ -51,6 +100,67 @@ GPResult gpiProcessRegisterUniqueNick(GPConnection* connection,
   // Remove the operation.
   ////////////////////////
   gpiRemoveOperation(connection, operation);
+
+  return GP_NO_ERROR;
+}
+
+// Removed by the linker. Reconstructed from the texts at 0x807C4258, 0x807C4274 and 0x807C4280;
+// the name is that of the published SDK, the body is modelled on it and not
+// proven. The key is encoded as in gpiConnect.c.
+GPResult gpiRegisterCdKey(GPConnection* connection,
+                          const char cdkey[GP_CDKEY_LEN], GPEnum blocking,
+                          GPCallback callback, void* param) {
+  GPIConnection* iconnection = (GPIConnection*)*connection;
+  GPIOperation* operation;
+  GPResult result;
+  char cdkeyxor[GP_CDKEY_LEN];
+  char cdkeyenc[GP_CDKEYENC_LEN];
+  size_t cdkeylen = strlen(cdkey);
+  size_t i;
+
+  // Encrypt the cdkey (xor with random values).
+  //////////////////////////////////////////////
+  Util_RandSeed((unsigned long)GP_XOR_SEED);
+  for (i = 0; i < cdkeylen; i++) {
+    // XOR each character with the next rand
+    char aRand = (char)Util_RandInt(0, 0xFF);
+    cdkeyxor[i] = (char)(cdkey[i] ^ aRand);
+  }
+  cdkeyxor[i] = '\0';
+
+  // Base 64 it (printable chars only)
+  B64Encode(cdkeyxor, cdkeyenc, (int)cdkeylen, 1);
+
+  // Add the operation.
+  /////////////////////
+  CHECK_RESULT(gpiAddOperation(connection, GPI_REGISTER_CDKEY, NULL, &operation,
+                               blocking, callback, param));
+
+  // Send a request.
+  //////////////////
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\registercdkey\\\\sesskey\\");
+  gpiAppendIntToBuffer(connection, &iconnection->outputBuffer,
+                       iconnection->sessKey);
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\cdkeyenc\\");
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          cdkeyenc);
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\gameid\\");
+  gpiAppendIntToBuffer(connection, &iconnection->outputBuffer,
+                       iconnection->productID);
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\id\\");
+  gpiAppendIntToBuffer(connection, &iconnection->outputBuffer,
+                       operation->id);
+  gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                          "\\final\\");
+
+  // Process it if blocking.
+  //////////////////////////
+  if (blocking)
+    CHECK_RESULT(gpiProcess(connection, operation->id));
 
   return GP_NO_ERROR;
 }

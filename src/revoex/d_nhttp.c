@@ -191,6 +191,63 @@ int NHTTPAddPostDataAscii(NHTTPRequest* handle, const char* name, const char* va
     return 0;
 }
 
+// Removed by the linker. Reconstructed from the name at 0x807BC780; the body is not proven.
+int NHTTPAddPostDataBinary(NHTTPRequest* handle, const char* name, const char* value, int length) {
+    NHTTPContext* context = fn_806A11D4();
+    NHTTPRequest* request = fn_806A0DBC(fn_806A1258(context), handle);
+    NHTTPBgnEndInfo* info = fn_806A123C(context);
+
+    if (request == NULL) {
+        return -1;
+    }
+    if (request->isStarted) {
+        printf("%s can be called before NHTTPStartConnection()\n", __FUNCTION__);
+        return -1;
+    }
+    if (!NHTTPi_AddPostDataBinary(request, info, name, value, length)) {
+        return -1;
+    }
+    return 0;
+}
+
+// Removed by the linker. Reconstructed from the name at 0x807BC798 and the text at 0x807BC7AC, and from the raw data of the
+// request, which nothing else sets; the body is not proven.
+int NHTTPAddPostDataRaw(NHTTPRequest* handle, const char* data, int size) {
+    NHTTPRequest* request = fn_806A0DBC(fn_806A1258(fn_806A11D4()), handle);
+
+    if (request == NULL) {
+        return -1;
+    }
+    if (request->isStarted) {
+        printf("%s can be called before NHTTPStartConnection()\n", __FUNCTION__);
+        return -1;
+    }
+    if (request->postData != NULL) {
+        printf("already called NHTTPAddPostDataAscii or NHTTPAddPostDataBinary (exclusive fucntion)\n");
+        return -1;
+    }
+    request->isRawPost = TRUE;
+    request->rawData = data;
+    request->rawDataSize = size;
+    return 0;
+}
+
+// Removed by the linker. Reconstructed from the name at 0x807BC804, and from the encoding of the request, which nothing
+// else sets; the body is not proven.
+int NHTTPSetPostDataEncoding(NHTTPRequest* handle, int encoding) {
+    NHTTPRequest* request = fn_806A0DBC(fn_806A1258(fn_806A11D4()), handle);
+
+    if (request == NULL) {
+        return -1;
+    }
+    if (request->isStarted) {
+        printf("%s can be called before NHTTPStartConnection()\n", __FUNCTION__);
+        return -1;
+    }
+    request->postEncoding = encoding;
+    return 0;
+}
+
 // 0x806A059C: starts a request, returns its id
 int fn_806A059C(NHTTPRequest* handle) {
     NHTTPConnection* connection = fn_806A0DA4(fn_806A1258(fn_806A11D4()), handle);
@@ -324,6 +381,21 @@ int fn_806A0950(NHTTPRequest* handle) {
         }
     }
     return -1;
+}
+
+// Removed by the linker. Reconstructed from the name at 0x807BC8F8; the body is not proven.
+int NHTTPDisableVerifyOptionForDebug(NHTTPRequest* handle, u32 verifyOption) {
+    NHTTPRequest* request = fn_806A0DBC(fn_806A1258(fn_806A11D4()), handle);
+
+    if (request == NULL) {
+        return -1;
+    }
+    if (request->isStarted) {
+        printf("%s can be called before NHTTPStartConnection()\n", __FUNCTION__);
+        return -1;
+    }
+    request->verifyOption &= ~verifyOption;
+    return 0;
 }
 
 // 0x806A0A78: uses the root certificate of the console

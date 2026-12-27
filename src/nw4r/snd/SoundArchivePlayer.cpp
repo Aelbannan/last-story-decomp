@@ -1,9 +1,5 @@
 // nw4r::snd::SoundArchivePlayer (retail snd_SoundArchivePlayer.cpp), built by the game with its own flags as
 // DvdSoundArchive.cpp.
-//
-// The string pool also holds the messages of functions that the linker removed (an assert of mSoundArchive after
-// GetSoundPlayer, SetFileAddress, SetFileWaveDataAddress, LoadGroup). They are not written here, so the offsets of the
-// strings after them differ.
 #include <nw4r/snd/snd_SoundArchivePlayer.h>
 
 #include <new>
@@ -16,6 +12,7 @@
 #include <nw4r/snd/snd_PlayerHeap.h>
 #include <nw4r/snd/snd_SeqFile.h>
 #include <nw4r/snd/snd_SoundActor.h>
+#include <nw4r/snd/snd_SoundArchiveLoader.h>
 #include <nw4r/snd/snd_SoundSystem.h>
 #include <nw4r/snd/snd_SoundThread.h>
 #include <nw4r/snd/snd_WsdFile.h>
@@ -462,6 +459,16 @@ SoundPlayer& SoundArchivePlayer::GetSoundPlayer(u32 playerId) {
     return mSoundPlayers[playerId];
 }
 
+// Removed by the linker. Reconstructed from the assert text at 0x80762AF3, which stands before the ones of
+// detail_GetFileAddress; the name and body are not proven.
+SoundPlayer& SoundArchivePlayer::GetSoundPlayer(const char* pLabel) {
+#line 703
+    NW4R_ASSERT_PTR(mSoundArchive);
+
+    u32 playerId = mSoundArchive->ConvertLabelStringToPlayerId(pLabel);
+    return GetSoundPlayer(playerId);
+}
+
 const void* SoundArchivePlayer::detail_GetFileAddress(
     u32 fileId) const {
     if (mFileManager != NULL) {
@@ -624,6 +631,21 @@ const void* SoundArchivePlayer::GetFileAddress(u32 fileId) const {
     return mFileTable->items[fileId].address;
 }
 
+// Removed by the linker. Reconstructed from the texts at 0x80762D72 and 0x80762DC5; the body and the line numbers are
+// not proven.
+void SoundArchivePlayer::SetFileAddress(u32 id, const void* pAddr) {
+    if (mFileTable == NULL) {
+#line 968
+        NW4R_WARNINGMSG(mFileTable != NULL, "Failed to SoundArchivePlayer::SetFileAddress because file table is not allocated.\n");
+        return;
+    }
+
+#line 972
+    NW4R_ASSERTMSG(id < mFileTable->count, "fileId is out of bounds(%d)\n%d <= fileId < %d not satisfied.", id, 0, mFileTable->count);
+
+    mFileTable->items[id].address = pAddr;
+}
+
 const void* SoundArchivePlayer::GetFileWaveDataAddress(u32 fileId) const {
     if (mFileTable == NULL) {
 #line 993
@@ -636,6 +658,21 @@ const void* SoundArchivePlayer::GetFileWaveDataAddress(u32 fileId) const {
     }
 
     return mFileTable->items[fileId].waveDataAddress;
+}
+
+// Removed by the linker. Reconstructed from the texts at 0x80762E02 and 0x80762DC5; the body and the line numbers are
+// not proven.
+void SoundArchivePlayer::SetFileWaveDataAddress(u32 id, const void* pAddr) {
+    if (mFileTable == NULL) {
+#line 1019
+        NW4R_WARNINGMSG(mFileTable != NULL, "Failed to SoundArchivePlayer::SetFileWaveDataAddress because file table is not allocated.\n");
+        return;
+    }
+
+#line 1023
+    NW4R_ASSERTMSG(id < mFileTable->count, "fileId is out of bounds(%d)\n%d <= fileId < %d not satisfied.", id, 0, mFileTable->count);
+
+    mFileTable->items[id].waveDataAddress = pAddr;
 }
 
 SoundStartable::StartResult SoundArchivePlayer::detail_SetupSound(
@@ -1203,6 +1240,39 @@ void SoundArchivePlayer::UpdateCommonSoundParam(
     sound->SetRemoteFilter(commonInfo->remoteFilter);
     sound->SetPanMode(commonInfo->panMode);
     sound->SetPanCurve(commonInfo->panCurve);
+}
+
+// Removed by the linker. Reconstructed from the assert text at 0x807631D4 and from the sister function fn_805A1C04; the
+// name and body are not proven.
+bool SoundArchivePlayer::LoadGroup(u32 groupId, SoundMemoryAllocatable* pAllocatable, u32 loadBlockSize) {
+#line 1846
+    NW4R_ASSERT_PTR(mSoundArchive);
+#line 1847
+    NW4R_ASSERTMSG((loadBlockSize & 31) == 0, "NW4R:Alignment Error(0x%x)\nloadBlockSize must be aligned to 32 bytes boundary.", loadBlockSize);
+
+    if (!IsAvailable()) {
+        return false;
+    }
+
+    if (groupId >= mSoundArchive->GetGroupCount()) {
+        return false;
+    }
+
+    if (GetGroupAddress(groupId) != NULL) {
+        return true;
+    }
+
+    detail::SoundArchiveLoader loader(*mSoundArchive);
+    void* pWaveData;
+    void* pGroup = loader.LoadGroup(groupId, pAllocatable, &pWaveData, loadBlockSize);
+    if (pGroup == NULL) {
+        return false;
+    }
+
+    SetGroupAddress(groupId, pGroup);
+    SetGroupWaveDataAddress(groupId, pWaveData);
+
+    return true;
 }
 
 bool SoundArchivePlayer::fn_805A1C04(u32 groupId, const void* pGroup, const void* pWaveData) {

@@ -547,6 +547,36 @@ void fn_806CE750(u8 fromAid, u8 toAid, const void* buffer, int size, BOOL relay)
     }
 }
 
+// Removed by the linker. Reconstructed from the text at 0x807C1AD0; the name and body are not proven.
+// Sends an unreliable message to the server, which passes it on to the consoles of the bitmap.
+BOOL DWCi_SendUnreliableToServer(u32 toAids, const void* buffer, int size) {
+    u8 serverAid;
+    RelayHeader* header;
+
+    if (fn_806A7110()) {
+        return FALSE;
+    }
+
+    serverAid = fn_806B1250();
+    if (!fn_806B1170(serverAid)) {
+        fn_806A76B0(DWC_WARN, "server is now unavailable.\n");
+        return FALSE;
+    }
+
+    header = fn_806A72E0(4, size + RELAY_HEADER_SIZE);
+    if (header == NULL) {
+        return FALSE;
+    }
+
+    strncpy(header->mMagic, RELAY_MAGIC, sizeof(header->mMagic));
+    header->mFromAid = fn_806B0E30();
+    header->mToAids = DWCi_SwapEndian(toAids);
+    fn_806A9CA0(header + 1, buffer, size);
+    gt2Send(fn_806B14D0(serverAid), (const GT2Byte*)header, size + RELAY_HEADER_SIZE, GT2False);
+    fn_806A7400(4, header, 0);
+    return TRUE;
+}
+
 static void fn_806CE910(GT2Connection connection, GT2Byte* message, int size) {
     u8 aid = fn_806B1570(connection);
 

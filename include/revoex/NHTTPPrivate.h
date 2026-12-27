@@ -311,6 +311,8 @@ BOOL fn_8069A438(NHTTPField** list, NHTTPBgnEndInfo* info, const char* name, con
 NHTTPField* fn_8069A574(NHTTPField** list);
 BOOL fn_8069A5BC(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value);
 BOOL fn_8069A5DC(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value);
+BOOL NHTTPi_AddPostDataBinary(NHTTPRequest* request, NHTTPBgnEndInfo* info, const char* name, const char* value,
+                              int length);
 
 // Waiting requests
 void fn_8069A768(NHTTPListInfo* info);
