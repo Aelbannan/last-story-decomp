@@ -2,9 +2,14 @@
 #ifndef DB_CHARAPARAM_H
 #define DB_CHARAPARAM_H
 
-#include "CharaStatus.h"
+#include "db/CharaParamBase.h"
 
 #include <string.h>
+
+class CharaTask;
+namespace db {
+struct Skill;
+}
 
 // Record of chara_param.csv, sizeof 0x13C. Constructor 0x8020A3EC, parser 0x80209960. The class
 // name is inferred from db::GetCharaParam. The first 0xC0 bytes are the block that

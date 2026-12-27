@@ -69,7 +69,7 @@ public:
     void fn_803EE514();                                    // 0x803EE514, calls Slot10 on every gimmick
     void fn_803EE560();                                    // 0x803EE560, calls Slot11 on every gimmick
     void LoadSeTable(int arg0, int arg1, int arg2);        // 0x803EE5AC
-    void fn_803EE7FC(const gmk::SeTable& data);            // 0x803EE7FC
+    void fn_803EE7FC(const gmk::SeTable& data) { mSeTable.push_back(data); }  // 0x803EE7FC, callback of LoadSeTable
     GimmickCommon* fn_803EEE10(int id, int no);            // 0x803EEE10, finds a gimmick
     atn::MindowsFolder* fn_803EEE44(int kind);             // 0x803EEE44, debug-menu folder of a gimmick kind
 

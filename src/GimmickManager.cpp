@@ -12,6 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
+GimmickManager* GimmickManager::instance_;
+
 GimmickManager* GimmickManager::SetTask(atn::Task* parent) {
     if (instance_ == 0) {
         instance_ = new (MEMORY_TAG_12, "", "", 0) GimmickManager(parent);
@@ -178,10 +180,6 @@ void GimmickManager::LoadSeTable(int arg0, int arg1, int arg2) {
             mSeTableLoading = 1;
         }
     }
-}
-
-void GimmickManager::fn_803EE7FC(const gmk::SeTable& data) {
-    mSeTable.push_back(data);
 }
 
 GimmickCommon* GimmickManager::fn_803EEE10(int id, int no) {
