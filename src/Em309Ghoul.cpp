@@ -45,7 +45,7 @@ static inline float Cross(const atn::Vector2& a, const atn::Vector2& b) {
 
 // Rotation around y, then x, then z; atn::SetEuler has the other order.
 static inline void SetEulerYXZ(atn::Matrix3x4& result, const atn::Vector3& rotation) {
-    atn::SetIdentity(result);
+    result.SetIdentity();
     if (0.0f != rotation.z) {
         result = result * atn::RotMatrix('z', rotation.z);
     }

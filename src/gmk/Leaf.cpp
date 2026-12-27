@@ -105,7 +105,7 @@ void Leaf::Draw() {
 
 void Leaf::fn_80400D08() {
     atn::Matrix3x4 mtx;
-    atn::SetIdentity(mtx);
+    mtx.SetIdentity();
     mtx.Rotate(mRotation);
     mWindDir.fn_80011410(mtx);
 

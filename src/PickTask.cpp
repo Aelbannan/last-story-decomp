@@ -147,7 +147,7 @@ void PickTask::LoopExecute() {
                     const gs::AiArea& area = scene->mUnkF4[j];
                     if (area.mUnk24 == pick.mSafeAreaId || area.mUnk24 == pick.mUnsafeAreaId) {
                         atn::ColliBoxBound box;
-                        atn::SetIdentity(box.mMatrix);
+                        box.mMatrix.SetIdentity();
                         box.mMatrix.fn_80149624(area.mRotationY);
                         box.mMatrix.SetTranslation(area.mPosition + atn::Vector3(0.0f, area.mSize.y, 0.0f));
                         box.mHalfSize = area.mSize;

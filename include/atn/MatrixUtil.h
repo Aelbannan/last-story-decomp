@@ -206,12 +206,6 @@ inline Vector3 operator*(const Vector3& v, const Matrix3x4& matrix) {  // 0x8010
     return result;
 }
 
-inline void SetIdentity(Matrix3x4& matrix) {
-    matrix.m[0][1] = matrix.m[0][2] = matrix.m[0][3] = matrix.m[1][0] = matrix.m[1][2] = matrix.m[1][3] =
-        matrix.m[2][0] = matrix.m[2][1] = matrix.m[2][3] = 0.0f;
-    matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = 1.0f;
-}
-
 inline void Matrix3x4::fn_80149624(float angle) {
     *this = *this * RotMatrix('y', angle);
 }
@@ -237,7 +231,7 @@ inline Matrix3x4& Matrix3x4::fn_801495E8(const Matrix3x4& other) {
 // Rotation around x, then y, then z.
 inline Matrix3x4 EulerMatrix(const Vector3& rotation) {
     Matrix3x4 result;
-    SetIdentity(result);
+    result.SetIdentity();
     if (0.0f != rotation.z) {
         result = result * RotMatrix('z', rotation.z);
     }
@@ -390,6 +384,9 @@ inline void SetTranslation(Matrix4x4& matrix, const Vector3& v) {
 
 inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
     Matrix4x4 result;
+    result.m[0][3] = 0.0f;
+    result.m[1][3] = 0.0f;
+    result.m[2][3] = 0.0f;
     result.m[3][0] = 0.0f;
     result.m[3][1] = 0.0f;
     result.m[3][2] = 0.0f;
@@ -406,6 +403,12 @@ inline float fn_80011220(float value) {  // 0x80011220: absolute value
     return fabsf(value);
 }
 
+inline Vector3 operator*(const Matrix4x4& matrix, const Vector3& v) {
+    Vector3 result(v);
+    PSMTX44MultVec(matrix.m, (const Vec*)&result, (Vec*)&result);
+    return result;
+}
+
 // Turns a direction into the rotation around x and y that points along it.
 inline void DirectionToRotation(Vector3& v) {
     Vector3 rotation;
@@ -415,8 +418,7 @@ inline void DirectionToRotation(Vector3& v) {
         rotation.y = atan2f(v.x, v.z);
     }
     Matrix4x4 matrix = ToMatrix4x4(RotMatrix('y', -rotation.y));
-    Vector3 direction = v;
-    PSMTX44MultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
+    Vector3 direction = matrix * v;
     if (fn_80011220(direction.z) < FLT_EPSILON) {
         rotation.x = -(direction.y > 0.0f ? M_PI / 2 : -M_PI / 2);
     } else {
@@ -436,7 +438,7 @@ inline Vector3 fn_80011034(const Vector3& direction) {
 // The same rotations in the order z, x, y; also out of line at 0x8030CA38.
 inline Matrix3x4 fn_8030CA38(const Vector3& rotation) {
     Matrix3x4 result;
-    SetIdentity(result);
+    result.SetIdentity();
     if (0.0f != rotation.z) {
         result = result * RotMatrix('z', rotation.z);
     }
@@ -457,7 +459,7 @@ inline Matrix3x4 fn_8030CA38(float x, float y, float z) {
 // The same rotations in the order y, x, z; inlined in 0x8030D348. The name is descriptive.
 inline Matrix3x4 EulerMatrixYXZ(const Vector3& rotation) {
     Matrix3x4 result;
-    SetIdentity(result);
+    result.SetIdentity();
     if (0.0f != rotation.y) {
         result = result * RotMatrix('y', rotation.y);
     }

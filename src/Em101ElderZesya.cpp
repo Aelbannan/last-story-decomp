@@ -253,7 +253,7 @@ void Em101ElderZesya::fn_80256384() {
                                 chantPoint.mBarrier.mObjects[i][j]->SetFlags(0x40000000);
                                 chantPoint.mBarrier.mObjects[i][j]->SetOwner(this);
                                 atn::Matrix3x4 matrix;
-                                atn::SetIdentity(matrix);
+                                matrix.SetIdentity();
                                 chantPoint.mBarrier.mObjects[i][j]->SetMatrix(matrix);
                             }
                         }
@@ -378,7 +378,7 @@ void Em101ElderZesya::LoopExecute() {
                 objectRotation = rotation;
                 objectRotation.y += angles[j];
                 atn::Vector3 objectPosition = position + offsets[j];
-                atn::SetIdentity(matrix);
+                matrix.SetIdentity();
                 atn::Matrix3x4 rotationMatrix = atn::EulerMatrix(objectRotation);
                 PSMTXConcat(rotationMatrix.m, matrix.m, matrix.m);
                 matrix.m[0][3] = objectPosition.x;

@@ -13,7 +13,7 @@
 #include "atn/RenderManager.h"
 
 // Is a menu of the player open while the game runs normally. Inlined everywhere; the name is descriptive.
-static inline bool IsPlayerMenu() {
+static bool IsPlayerMenu() {
     if (GameTask::GetInstance() != 0 && GameTask::GetInstance()->mUnk54E4 == 0) {
         if (TacView::GetInstance() != 0 && TacView::GetInstance()->mUnkA70 == 0) {
             const PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
@@ -71,7 +71,7 @@ int fn_80122238() {
     if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
         return atn::Pad::KEY_15;
     }
-    return SetConfig::instance_->mUnk24.mUnk0C == 0;
+    return SetConfig::GetInstance()->fn_80122280().mUnk0C == 0;
 }
 
 // 0x80122288

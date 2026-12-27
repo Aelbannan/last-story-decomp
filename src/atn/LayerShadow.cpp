@@ -75,7 +75,7 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
 
     Camera camera(RenderManager::instance_->GetCamera());
     camera.SetProjection(Camera::CAM_PROJECTION_1);
-    Vector3 position = center + direction * (2.0f * distance);
+    Vector3 position = center + (2.0f * distance) * direction;
     Vector3 target = center;
     Vector3 up(0.0f, 1.0f, 0.0f);
     if (fabsf(direction.fn_801A03E8(Vector3(0.0f, 1.0f, 0.0f))) > 0.99f) {
@@ -103,42 +103,6 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
     camera.SetFarClip(nearClip + (viewBox.mMax.z - viewBox.mMin.z));
     camera.CalcMatrix();
     return camera;
-}
-
-// Draws the edges of the volume that a camera sees; farScale is the size of the far plane in relation to the near one, like
-// in Frustum::fn_8004F5B8. The name is descriptive.
-static inline void DrawFrustum(const Camera& camera, float farScale, unsigned int color) {
-    float top = camera.mTop;
-    float bottom = camera.mBottom;
-    float left = camera.mLeft;
-    float right = camera.mRight;
-    float nearZ = -camera.mNearClip;
-    float farZ = -camera.mFarClip;
-    const Matrix3x4& matrix = camera.mInverseViewMtx;
-    Vector3 corners[8];
-    corners[0].Set(left, top, nearZ);
-    corners[1].Set(right, top, nearZ);
-    corners[2].Set(right, bottom, nearZ);
-    corners[3].Set(left, bottom, nearZ);
-    corners[4].Set(farScale * left, farScale * top, farZ);
-    corners[5].Set(farScale * right, farScale * top, farZ);
-    corners[6].Set(farScale * right, farScale * bottom, farZ);
-    corners[7].Set(farScale * left, farScale * bottom, farZ);
-    for (int i = 0; i < 8; i++) {
-        corners[i].fn_80011410(matrix);
-    }
-    DrawHelper::instance_->DrawLine(corners[0], corners[1], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[1], corners[2], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[2], corners[3], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[3], corners[0], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[4], corners[5], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[5], corners[6], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[6], corners[7], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[7], corners[4], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[0], corners[4], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[1], corners[5], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[2], corners[6], 0.0f, color);
-    DrawHelper::instance_->DrawLine(corners[3], corners[7], 0.0f, color);
 }
 
 void LayerShadow::vfunc2(RenderNode* list) {
@@ -209,7 +173,40 @@ void LayerShadow::vfunc2(RenderNode* list) {
                                            mUnk268.GetPosition() + (mUnk268.GetTarget() - mUnk268.GetPosition()) * 0.25f,
                                            0.0f, 2.0f, 0xFFFF0000);
 
-        DrawFrustum(mUnk268, 1.0f, 0xFF00FF00);
+        // The edges of the volume that the camera sees. farScale is the size of the far plane in relation to the near
+        // one, like in Frustum::fn_8004F5B8.
+        const Matrix3x4& matrix = mUnk268.mInverseViewMtx;
+        float top = mUnk268.mTop;
+        float bottom = mUnk268.mBottom;
+        float left = mUnk268.mLeft;
+        float right = mUnk268.mRight;
+        float farClip = mUnk268.mFarClip;
+        float nearClip = mUnk268.mNearClip;
+        float farScale = 1.0f;
+        Vector3 corners[8];
+        corners[0].Set(left, top, -nearClip);
+        corners[1].Set(right, top, -nearClip);
+        corners[2].Set(right, bottom, -nearClip);
+        corners[3].Set(left, bottom, -nearClip);
+        corners[4].Set(farScale * left, farScale * top, -farClip);
+        corners[5].Set(farScale * right, farScale * top, -farClip);
+        corners[6].Set(farScale * right, farScale * bottom, -farClip);
+        corners[7].Set(farScale * left, farScale * bottom, -farClip);
+        for (int i = 0; i < 8; i++) {
+            corners[i].fn_80011410(matrix);
+        }
+        DrawHelper::instance_->DrawLine(corners[0], corners[1], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[1], corners[2], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[2], corners[3], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[3], corners[0], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[4], corners[5], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[5], corners[6], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[6], corners[7], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[7], corners[4], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[0], corners[4], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[1], corners[5], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[2], corners[6], 0.0f, 0xFF00FF00);
+        DrawHelper::instance_->DrawLine(corners[3], corners[7], 0.0f, 0xFF00FF00);
     }
 }
 

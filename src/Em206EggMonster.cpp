@@ -144,7 +144,7 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, int charaId)
     mUnk16B0.LoadRequest("/effect/ef_sk016a.efp");
     mUnk16BC = 0;
     mUnk16C0 = -1.0f;
-    atn::SetIdentity(mUnk16C4);
+    mUnk16C4.SetIdentity();
     mUnk16F4.LoadRequest("/effect/ef_ui010b.eff");
     mUnk14BC.x = 1772.0f;
     mUnk14BC.y = 1835.0f;
@@ -827,7 +827,7 @@ void Em206EggMonster::StartWeb(CharaTask* target, atn::Vector3 position) {
     mUnk1524 = target;
     mUnk14DC = position - start;
     mUnk14DC *= 0.15f;
-    atn::SetIdentity(mUnk14F4);
+    mUnk14F4.SetIdentity();
     mUnk14F4.Rotate(GetDirectionRotation(mUnk14DC));
     Scale(mUnk14F4, sWebScale);
     SetTranslation(mUnk14F4, start);
@@ -1167,7 +1167,7 @@ void Em206EggMonster::fn_802C6DF4() {
         mUnk14D4 = 0;
     } else if (mUnk14D4 != 0) {
         if (mUnk1524 != 0) {
-            atn::SetIdentity(mUnk14F4);
+            mUnk14F4.SetIdentity();
             RotateY(mUnk14F4, M_PI);
             Scale(mUnk14F4, sWebScale);
             SetTranslation(mUnk14F4, atn::Vector3(3.0f, 0.0f, 0.0f));
@@ -1175,11 +1175,11 @@ void Em206EggMonster::fn_802C6DF4() {
             PSMTXConcat(matrix.m, mUnk14F4.m, mUnk14F4.m);
         } else {
             atn::Vector3 rotation = GetDirectionRotation(mUnk14DC);
-            atn::SetIdentity(mUnk14F4);
+            mUnk14F4.SetIdentity();
             Scale(mUnk14F4, sWebScale);
             SetTranslation(mUnk14F4, atn::Vector3(3.0f, 0.0f, 0.0f));
             atn::Matrix3x4 matrix;
-            atn::SetIdentity(matrix);
+            matrix.SetIdentity();
             matrix.Rotate(rotation);
             SetTranslation(matrix, mUnk14E8);
             PSMTXConcat(matrix.m, mUnk14F4.m, mUnk14F4.m);

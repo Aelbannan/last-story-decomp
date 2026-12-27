@@ -251,7 +251,7 @@ void Em208Queen::LoopExecute() {
     fn_8014C540();
     Update();
     if (mActionMode == 13) {
-        atn::SetIdentity(mUnk14DC);
+        mUnk14DC.SetIdentity();
         mUnk14DC.fn_80149624((float)M_PI + mRotation.y);
         mUnk14DC.SetTranslation(mModel.GetNodeMatrix("eat_point")->GetTranslation());
     } else {

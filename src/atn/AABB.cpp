@@ -53,23 +53,6 @@ inline AABB Project(const AABB& box, const Matrix4x4& matrix) {
     return result;
 }
 
-// Like ToMatrix4x4, but the last column is cleared first.
-inline Matrix4x4 ToClearedMatrix4x4(const Matrix3x4& matrix) {
-    Matrix4x4 result;
-    result.m[0][3] = 0.0f;
-    result.m[1][3] = 0.0f;
-    result.m[2][3] = 0.0f;
-    result.m[3][0] = 0.0f;
-    result.m[3][1] = 0.0f;
-    result.m[3][2] = 0.0f;
-    result.m[3][3] = 1.0f;
-    SetRow(result, 0, GetRow(matrix, 0));
-    SetRow(result, 1, GetRow(matrix, 1));
-    SetRow(result, 2, GetRow(matrix, 2));
-    SetTranslation(result, GetTranslation(matrix));
-    return result;
-}
-
 bool AABB::fn_8006FAB0(float* distance, const Vector3& origin, const Vector3& direction) const {
     struct Plane {
         Vector3 mNormal;
@@ -119,7 +102,7 @@ void AABB::fn_8006FE08(unsigned int color) const {
 }
 
 AABB AABB::fn_8006FEBC() const {
-    Matrix4x4 matrix = ToClearedMatrix4x4(RenderManager::instance_->mCamera.mViewMtx);
+    Matrix4x4 matrix = ToMatrix4x4(RenderManager::instance_->mCamera.mViewMtx);
     Matrix4x4 projection;
     PSMTX44Concat(RenderManager::instance_->mCamera.mProjectionMtx.m, matrix.m, projection.m);
     AABB box = Project(*this, projection);

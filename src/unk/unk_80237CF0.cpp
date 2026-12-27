@@ -109,7 +109,7 @@ void NB_EFF_DIRECTOR::fn_802380D4(float step) {
 EfpInstance::EfpInstance()
     : mSub(0), mUnk04(0), mUnk08(0), mIndex(0), mTime(0.0f), mUnk14(0), mUnk18(0), mUnk1C(0.0f), mUnk20(0.0f),
       mKey(0), mGroup(0), mUnk30(0), mFlags(0), mDirector(0), mUnk8C(0) {
-    SetIdentity(mMatrix);
+    mMatrix.SetIdentity();
 }
 
 // 0x802381D8

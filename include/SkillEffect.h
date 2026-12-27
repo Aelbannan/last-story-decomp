@@ -28,7 +28,7 @@ struct SkillEffect {
     float GetRadius() const { return mRadius * mScale; }  // inlined in Em205Ogre, name descriptive
     // Inlined in 0x805989A8 and 0x80599458, the name is descriptive.
     void UpdateMatrix() {
-        atn::SetIdentity(mMatrix);
+        mMatrix.SetIdentity();
         mMatrix.Rotate(mRotation);
         mMatrix.m[0][3] = mPosition.x;
         mMatrix.m[1][3] = mPosition.y;

@@ -317,7 +317,7 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
     Matrix3x4 unused;
     Matrix3x4 identity;
     if (local == 0) {
-        SetIdentity(identity);
+        identity.SetIdentity();
         local = &identity;
     }
     if (matrix == 0) {
@@ -1260,7 +1260,7 @@ void fn_80231508(NB_PTCL* particle) {
                     matrix = RotMatrix('y', particle->mUnkD0.y);
                 }
             } else {
-                SetIdentity(matrix);
+                matrix.SetIdentity();
             }
             if (0.0f != particle->mUnkD0.z) {
                 matrix.fn_801495E8(RotMatrix('z', particle->mUnkD0.z));
