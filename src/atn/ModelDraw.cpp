@@ -96,7 +96,7 @@ static inline void GetIndirectMatrix(Matrix3x4& matrix, const MaterialTexture* t
 }
 
 void ModelDraw::fn_8009B93C() {
-    Matrix3x4 view = RenderManager::instance_->mCamera.mViewMtx;
+    Matrix3x4 view = RenderManager::GetInstance()->GetCamera().GetViewMtx();
     if ((mAttributes & ModelBase::ATTRIBUTE_20000) && !lbl_8087EFB0) {
         sDepthPass = 1;
         fn_8009E448(mChunk->mNodes[0]);

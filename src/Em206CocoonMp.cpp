@@ -729,7 +729,7 @@ void Em206CocoonMp::fn_802BD480() {
         StartThrow();
         mUnk1528 = 0;
     } else {
-        atn::Vector3 target = mAIData.mTarget->mPosition;
+        atn::Vector3 target = mAIData.mTarget->GetPosition();
         atn::Vector3 direction = target - mPosition;
         float distance = direction.fn_8000D3A4();
         direction.fn_800F7FF0();

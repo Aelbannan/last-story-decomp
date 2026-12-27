@@ -65,17 +65,6 @@ public:
         return 0;
     }
 
-    // Both change GetUnk074(). Inlined in 0x8049F4F4, where the argument exists before the object is selected; the
-    // names are descriptive.
-    void SetUnk04(const Vector2& value) {
-        Unk800C16C0* data = GetUnk074();
-        data->mUnk04 = value;
-    }
-    void SetUnk0C(const Vector2& value) {
-        Unk800C16C0* data = GetUnk074();
-        data->mUnk0C = value;
-    }
-
     // Colour matrix of the scene, or the common one. Inlined in 0x804A0F80; the name is descriptive.
     RenderConfig::ColorMatrix& GetColorMatrix() {  // 0x8047C7DC
         return mUnk260 != 0 ? mColorMatrix : RenderConfig::instance_->GetColorMatrix();

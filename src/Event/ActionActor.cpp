@@ -480,7 +480,7 @@ extern "C" void fn_80553A78(Event::Action* action, float frame) {
     float rate = 1.0f;
     Event::Actor* target = sequence->fn_80551D24().Find(action->GetParamInt(0));
     unsigned int nodeId = action->GetParam(1)->fn_80551D8C();
-    atn::Vector3 position = atn::RenderManager::instance_->mCamera.mPosition;
+    atn::Vector3 position = atn::RenderManager::GetInstance()->GetCamera().GetPosition();
     float limit = action->GetParamFloat(14);
     int fadeIn = action->fn_80223EB8();
     int fadeOut = action->fn_80223EC0();

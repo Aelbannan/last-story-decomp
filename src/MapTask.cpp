@@ -494,8 +494,8 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
             float x = atn::atof(csv.GetNextCell());
             float y = atn::atof(csv.GetNextCell());
             scene->fn_800C289C(csv.GetNextCell());
-            scene->SetUnk04(atn::Vector2(0.0f, 0.0f));
-            scene->SetUnk0C(atn::Vector2(x, y));
+            scene->GetUnk074()->mUnk04 = atn::Vector2(0.0f, 0.0f);
+            scene->GetUnk074()->mUnk0C = atn::Vector2(x, y);
         } else if (strcmp(cell, "CAMERA_CLIP") == 0 && isLocked == 0) {
             float nearClip = atn::atof(csv.GetNextCell());
             float farClip = atn::atof(csv.GetNextCell());

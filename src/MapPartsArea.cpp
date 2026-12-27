@@ -174,8 +174,8 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                 if (scene->GetUnk074()->mUnk3C.size() == 0) {
                     scene->fn_800C289C(texture);
                 }
-                scene->SetUnk04(atn::Vector2(0.0f, 0.0f));
-                scene->SetUnk0C(atn::Vector2(width, height));
+                scene->GetUnk074()->mUnk04 = atn::Vector2(0.0f, 0.0f);
+                scene->GetUnk074()->mUnk0C = atn::Vector2(width, height);
                 scene->GetUnk074()->mUnk14 = speed;
                 scene->GetUnk074()->mUnk30 = position;
             }

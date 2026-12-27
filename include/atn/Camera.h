@@ -65,6 +65,8 @@ public:
     void SetLeft(float left) { mLeft = left; }
     void SetRight(float right) { mRight = right; }
     const Matrix4x4& GetProjectionMtx() const { return mProjectionMtx; }  // 0x804ABEE4
+    const Matrix3x4& GetViewMtx() const { return mViewMtx; }
+    const Matrix3x4& GetInverseViewMtx() const { return mInverseViewMtx; }
     void SetAngleOfView(float angle) { mAngleOfView = angle; }
     void SetAspectRate(float aspect) { mAspectRate = aspect; }
     void SetNearClip(float nearClip) { mNearClip = nearClip; }

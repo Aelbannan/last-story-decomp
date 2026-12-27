@@ -92,8 +92,8 @@ Matrix3x4 fn_800D5F68(int kind, int cameraNo, int arg2, const Sphere* sphere) {
         texture.m[1][3] = 0.5f;
         texture.m[2][2] = 0.0f;
         texture.m[2][3] = 1.0f;
-        Matrix3x4 view = RenderManager::instance_->mCamera.mViewMtx;
-        Matrix3x4 inverseView = RenderManager::instance_->mCamera.mInverseViewMtx;
+        Matrix3x4 view = RenderManager::GetInstance()->GetCamera().GetViewMtx();
+        Matrix3x4 inverseView = RenderManager::GetInstance()->GetCamera().GetInverseViewMtx();
         Vector3 direction = RenderManager::instance_->mScene->GetLight(0)->mDirection;
         Vector3 up;
         if (fabsf(direction.x) < 0.000001f && fabsf(direction.z) < 0.000001f) {
@@ -130,8 +130,8 @@ Matrix3x4 fn_800D5F68(int kind, int cameraNo, int arg2, const Sphere* sphere) {
         texture.m[1][3] = 0.5f;
         texture.m[2][2] = 0.0f;
         texture.m[2][3] = 1.0f;
-        Matrix3x4 view = RenderManager::instance_->mCamera.mViewMtx;
-        Matrix3x4 inverseView = RenderManager::instance_->mCamera.mInverseViewMtx;
+        Matrix3x4 view = RenderManager::GetInstance()->GetCamera().GetViewMtx();
+        Matrix3x4 inverseView = RenderManager::GetInstance()->GetCamera().GetInverseViewMtx();
         Vector3 direction = RenderManager::instance_->mScene->GetLight(0)->mDirection;
         if (direction.x == 0.0f && direction.y == 0.0f && direction.z == 0.0f) {
             direction.y = -1.0f;

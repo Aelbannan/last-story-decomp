@@ -1573,7 +1573,7 @@ int ControlStickZanGurgStand::VFunc01() {
         rotation.y += 0.12566371f;
         mOwner->SetRotation(rotation);
     } else if (70.0f <= frame && frame < 80.0f) {
-        atn::Vector3 position(mOwner->mPosition);
+        atn::Vector3 position(mOwner->GetPosition());
         position += mUnk14 * 3.0f;
         mOwner->SetPosition(position);
     }
