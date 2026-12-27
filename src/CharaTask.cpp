@@ -2392,11 +2392,7 @@ void CharaTask::fn_80141674(float a, const atn::Vector3& direction, float moveSp
             int motionNo = mUnk12A4_20 ? mUnk484[9] : mUnk484[10];
             mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
         } else if (GetUnk12A7_20()) {
-            int motionNo = 440;
-            if (mUnk12A4_20) {
-                motionNo = 439;
-            }
-            mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, mUnk12A4_20 ? MOTION_439 : MOTION_440, 0.0f, 1, 0, 0.1f, 1);
         } else {
             int motionNo = mUnk12A4_20 ? mUnk484[11] : mUnk484[12];
             mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);

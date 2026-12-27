@@ -276,6 +276,16 @@ static inline void AddBuff(CharaTask* chara, const db::wp::SP& sp, unsigned int 
     }
 }
 
+// Gives the special effects of a weapon to the character. Inlined in 0x8010C00C; descriptive name.
+static inline void AddArmsBuffs(CharaTask* chara, const Arms* arms) {
+    for (int i = 0; i < 2; i++) {
+        if (arms->fn_80044F54(i, chara)) {
+            const db::wp::SP& sp = arms->mParam->mUnkC4[i];
+            AddBuff(chara, sp, (unsigned int)arms);
+        }
+    }
+}
+
 // Gives the special effects 61 of another weapon to the character. Inlined twice in 0x8010C00C; descriptive name.
 static inline void AddUnk61Buff(CharaTask* chara, const Arms* arms) {
     for (int i = 0; i < 2; i++) {
@@ -1570,12 +1580,7 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
             bullet->vfunc8(param, position, velocity, owner, *homing, flags);
         }
     }
-    float rate = owner->mUnk12CC;
-    float next = rate + 0.33f;
-    if (next > 1.0f) {
-        next = 1.0f;
-    }
-    owner->mUnk12CC = next;
+    owner->AddUnk12CC(0.33f);
     return 1;
 }
 
@@ -2717,7 +2722,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
                 }
                 HateStruct* hateStruct = GetHateStruct(target);
                 if (hateStruct != 0) {
-                    hateStruct->mUnk930 = GameTask::instance_ != 0 ? GameTask::instance_->mUnk5744 : 0;
+                    hateStruct->mUnk930 = GameTask::instance_ != 0 ? GameTask::instance_->GetUnk5744() : 0;
                 }
             }
         } else if (info.mUnk44 == 2) {
@@ -4082,7 +4087,7 @@ void BattleTask::fn_80103FD4() {
                 }
             }
             if (attracted != 0 && attracted2 != 0 && hate.mChara->mType == 2) {
-                if (attracted->mAttractHateParam.mUnk10 < attracted2->GetUnk138C()) {
+                if (attracted->GetUnkFD8() < attracted2->GetUnk138C()) {
                     hate.mUnk36C[GetCharaIndex(attracted)] = 0;
                     attracted = 0;
                 } else {
@@ -5732,12 +5737,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
             if (weapon == 0 || weapon->mParam == 0) {
                 continue;
             }
-            for (int j = 0; j < 2; j++) {
-                if (weapon->fn_80044F54(j, chara)) {
-                    const db::wp::SP& sp = weapon->mParam->mUnkC4[j];
-                    AddBuff(chara, sp, (unsigned int)weapon);
-                }
-            }
+            AddArmsBuffs(chara, weapon);
             if (weapon->mParam->mCategory == 1 && chara->mUnk674 >= 1) {
                 const Arms* sub = chara->mUnk678 != 0 ? chara->mUnk678 : chara->mArms[0];
                 if (sub != 0) {

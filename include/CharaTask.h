@@ -232,6 +232,8 @@ public:
     // Name and scope from the RTTI at 0x80190728 (boost::_bi::value<CharaTask::CONTROL_MODE>);
     // the enumerator names are unknown.
     enum CONTROL_MODE { CONTROL_MODE_2 = 2 };
+    // Motions along the edge of a wall (0x80141674): plain numbers would give other code. The names are unknown.
+    enum { MOTION_439 = 439, MOTION_440 = 440 };
 
     // Methods of CharaTask.cpp, by address; const only where the body shows it is possible. A real name is given where the RSO has one; the names of EquipArms,
     // ChangeArms and StartCharge are inferred from their signatures and bodies. Counts are callers in the game.
@@ -622,6 +624,15 @@ public:
     bool IsUnkG() const { return mType == 2; }                  // 0x8013A158
     CharaTask* GetUnkFC0() const { return mUnkFC0; }            // 0x8013C478
     int GetUnk12A4_80() const { return mUnk12A4_80; }           // 0x8013C3A8
+    // Inlined in BattleTask::Throw (0x800F8574), descriptive name.
+    void AddUnk12CC(float value) {
+        float next = mUnk12CC + value;
+        if (next > 1.0f) {
+            next = 1.0f;
+        }
+        mUnk12CC = next;
+    }
+    unsigned int GetUnkFD8() const { return mAttractHateParam.mUnk10; }  // inlined in 0x80103FD4, descriptive
     unsigned int GetUnk138C() const { return mUnk138C; }        // inlined in 0x80103FD4
     int GetUnk12A5_01() const { return mUnk12A5_01; }           // descriptive
     int GetUnk12A7_40() const { return mUnk12A7_40; }           // 0x801479D8

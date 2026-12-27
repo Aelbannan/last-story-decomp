@@ -4504,9 +4504,9 @@ bool GameTask::fn_803754C4() const {
 // 0x803754F0
 bool GameTask::fn_803754F0() {
     if (mUnk5694 != 0 && GetCurrentMap() != 0) {
-        int mapType = GetCurrentMap()->mType;
-        int mapNo = GetCurrentMap()->mId;
-        int subNo = GetCurrentMap()->mSubId;
+        int mapType = GetCurrentMap()->GetMapType();
+        int mapNo = GetCurrentMap()->GetMapId();
+        int subNo = GetCurrentMap()->GetMapSubId();
         if (fn_8037587C(mapType, mapNo, subNo)) {
             if (mapType == 2 && mapNo == 9) {
                 return false;
