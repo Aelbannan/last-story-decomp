@@ -229,6 +229,7 @@ public:
 
     // The condition is a bit number tested in mUnk0C; the time is in frames.
     void SetCondition(unsigned int condition, int a);     // 0x8013310C
+    int GetSlowStage() const;  // inlined in 0x8012DB04, the name is descriptive
     void ClearCondition(unsigned int condition);          // 0x8013322C
     // The names of the next functions are those of LastWorld_tools.rso whose signature and
     // purpose fit; the condition functions follow each other there in this order.

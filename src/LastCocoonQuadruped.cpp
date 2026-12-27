@@ -470,10 +470,11 @@ void LastCocoonQuadruped::UpdateCollision() {
         end = mModel.GetNodeMatrix(sCapsuleNodes[i].mEnd)->GetTranslation();
         mCapsules[i].Set(start, end, capsuleRadius);
     }
+    radius = 50.0f;
     start = mPosition;
     end = start;
     end.y += 100.0f;
-    mUnk17A8.Set(start, end, 50.0f);
+    mUnk17A8.Set(start, end, radius);
 }
 
 void LastCocoonQuadruped::fn_804617A4() {
@@ -552,11 +553,14 @@ void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation,
     float angle = atn::NormalizeAngle(rotation.y - newRotation.y);
     float step = atn::RenderConfig::instance_->mFrameStep;
     moveSpeed *= step;
-    float rate = 0.75f * fabsf(angle / (float)M_PI);
+    float y = newRotation.y;
+    float rate = fabsf(angle / (float)M_PI);
+    rate *= 0.75f;
     float turnSpeed = mUnk56C;
     turnSpeed *= 1.0f + rate;
     float rotationSpeed = angle * turnSpeed;
-    newRotation.y += rotationSpeed;
+    y += rotationSpeed;
+    newRotation.y = y;
     mUnk570 *= 0.85f;
     if (mUnk570 < 0.001f) {
         mUnk570 = 0.0f;
@@ -593,9 +597,9 @@ void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation,
     mUnk574.z *= 0.3f;
 
     atn::Vector3 velocity;
-    velocity.x = mUnk570 * (float)sin(newRotation.y);
+    velocity.x = mUnk570 * sinf(newRotation.y);
     velocity.y = 0.0f;
-    velocity.z = mUnk570 * (float)cos(newRotation.y);
+    velocity.z = mUnk570 * cosf(newRotation.y);
     velocity *= step;
     if (mUnk570 > 1.0f) {
         velocity *= 2.0f;

@@ -29,6 +29,9 @@ public:
             return result;
         }
 
+        MaterialTexture::Type GetType() const { return mType; }
+        int GetMap() const { return mMap; }
+
         MaterialTexture::Type mType;  // +0x00: MaterialTexture::mType of the texture
         int mMap;                     // +0x04: number of the texture in the chunk
         MaterialTexture* mDefault;    // +0x08: used if the material has none

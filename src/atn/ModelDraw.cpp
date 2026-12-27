@@ -34,11 +34,12 @@ static inline bool TestFlag(unsigned int value, unsigned int flag) { return (val
 
 // Texture of the material for a slot of the shader; both lists are sorted by type. The index goes on from the last call.
 static inline const MaterialTexture* FindTexture(const Material* material, const Shader::Slot& slot, int& index) {
-    int type = slot.mType;
-    while (index < material->GetNumTextures() && material->GetTexture(index)->mType < type) {
+    int type = slot.GetType();
+    int num = material->GetNumTextures();
+    while (index < num && material->GetTexture(index)->mType < type) {
         index++;
     }
-    if (index < material->GetNumTextures() && type == material->GetTexture(index)->mType) {
+    if (index < num && type == material->GetTexture(index)->mType) {
         return material->GetTexture(index++);
     }
     return slot.mDefault;
@@ -365,7 +366,7 @@ void fn_8009C688(const Material* material) {
     for (int i = 0; i < num; i++) {
         const Shader::Slot& slot = shader->mSlots[i];
         const Texture* texture = 0;
-        int type = slot.mType;
+        int type = slot.GetType();
         switch (type) {
         case 0x14:
             texture = &RenderManager::instance_->fn_800C0A8C();
@@ -689,8 +690,8 @@ void fn_8009DCE0(const Material* material) {
     const Shader* shader = material->mShader;
     int index = 0;
     for (int i = 0; i < shader->mSlots.size(); i++) {
-        int type = shader->mSlots[i].mType;
-        int map = shader->mSlots[i].mMap;
+        int map = shader->mSlots[i].GetMap();
+        int type = shader->mSlots[i].GetType();
         if (type == 0xB) {
             const MaterialTexture* materialTexture = FindTexture(material, shader->mSlots[i], index);
             const Texture* texture = 0;
@@ -715,12 +716,12 @@ void fn_8009DCE0(const Material* material) {
 void fn_8009DE60(const RenderElement* element, float distance) {
     int flags = element->mFlags;
     const Material* material = element->mMaterial;
-    const Shader* shader = material->mShader;
     const MeshChunk* mesh = element->mMesh;
     const VertexDescriptor* descriptor = element->mDescriptor;
     const VertexArray* arrays = element->mArrays;
     Scene* scene = element->mScene;
     const Matrix3x4* matrices = element->mMatrices;
+    const Shader* shader = material->GetShader();
     RenderManager::instance_->fn_800BDB40(scene);
     if (element->mSwapParamPack.mFunc0 != 0) {
         element->mSwapParamPack.mFunc0(element->mSwapParamPack.mInstance, element->mSwapParamPack.mModel);

@@ -37,7 +37,7 @@ public:
         std::wstring mText;  // +0x0C
     };
 
-    typedef atn::D2A_TaskInstanceBase<32, 8> Layout;
+    typedef atn::D2A_TaskInstance Layout;
 
     // Values of mState. The names are descriptive.
     enum State {

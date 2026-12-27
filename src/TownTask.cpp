@@ -108,7 +108,7 @@ void TownTask::LoopExecute() {
             }
             MapPartsArea* blockArea = map->GetCurrentArea();
             for (unsigned int j = 0; j < (blockArea->GetAreas().size() > 1 ? 1 : blockArea->GetAreas().size()); j++) {
-                const MapArea* from = area->GetAreas()[j];
+                const MapArea* from = area->GetArea(j);
                 MapArea* to = blockArea->GetAreas()[j];
                 to->mScene.mAmbient = from->mScene.mAmbient;
                 to->mScene.mUnk01C = from->mScene.mUnk01C;
@@ -133,7 +133,7 @@ void TownTask::LoopExecute() {
                 box.mMax = mPosition + size * 0.5f;
                 box.mMin.y = old.mMin.y;
                 box.mMax.y = old.mMax.y;
-                mCurrentArea->GetAreas()[i]->mRain->mRain.mBox = box;
+                mCurrentArea->GetArea(i)->mRain->mRain.mBox = box;
             }
         }
     }
@@ -226,7 +226,7 @@ TownTask::VisibleSet TownTask::fn_805B8280(int x, int y, int first) {
             set.mCells[0] = 2 * mWidth + 3;
             set.mCells[1] = 2 * mWidth + 2;
             set.mCells[2] = 2 * mWidth + 4;
-            set.mCells[3] = 1 * mWidth + 2;
+            set.mCells[3] = 3 * mWidth + 2;
             set.mCells[4] = 3 * mWidth + 3;
             set.mCells[5] = -1;
             set.mCells[6] = -1;

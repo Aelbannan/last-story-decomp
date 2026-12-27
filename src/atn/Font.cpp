@@ -67,6 +67,14 @@ Font::Font() : mIsTown(0), mIsLoading(0) {
     memset(mUnicodeToSjis, 0, sizeof(mUnicodeToSjis));
 }
 
+static inline void LoadCodeTable(Font& font, const std::string& path) {
+    std::string tableName = path + "/";
+    tableName += sCodeTableName;
+    LH_Binary file;
+    file.fn_80473FCC(tableName.c_str());
+    font.fn_8006F684(file.GetBuffer(), file.GetSize());
+}
+
 int Font::fn_8006CABC(const std::string& path) {
     std::string name;
     char fileName[0x40];
@@ -94,11 +102,7 @@ int Font::fn_8006CABC(const std::string& path) {
         }
     }
 
-    std::string tableName = path + "/";
-    tableName += sCodeTableName;
-    LH_Binary file;
-    file.fn_80473FCC(tableName.c_str());
-    fn_8006F684(file.GetBuffer(), file.GetSize());
+    LoadCodeTable(*this, path);
     return 1;
 }
 

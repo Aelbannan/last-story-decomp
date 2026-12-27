@@ -201,14 +201,13 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
     mUnk118[1].mUnk04 = 0;
     mUnk6C = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_cursor.d2a", 0);
     mUnk6C->SetTaskPause(1);
-    const char* clearName = "/data/d2anime/save_select_clear.d2a";
     for (int i = 0; i < PAGE_SLOT_NUM; i++) {
         mUnk74[i] = 0;
         mUnk94[i] = atn::D2A_Task::SetTask(this, "/data/d2anime/save_select_icon.d2a", 0);
         mUnk94[i]->SetTaskPause(1);
         mUnkB4[i] = atn::D2A_Task::SetTask(this, "/data/d2anime/save_select_nodata.d2a", 0);
         mUnkB4[i]->SetTaskPause(1);
-        mUnkF4[i] = Layout::SetTask(this, clearName);
+        mUnkF4[i] = Layout::SetTask(this, "/data/d2anime/save_select_clear.d2a");
         mUnkF4[i]->SetTaskPause(1);
         mUnkD4[i] = 0;
     }

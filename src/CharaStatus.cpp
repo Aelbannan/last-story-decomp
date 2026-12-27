@@ -490,8 +490,7 @@ void CharaStatus::ResetHpMp() {
     mUnk14 = 0;
 }
 
-// 0x8012DB04
-float CharaStatus::fn_8012DB04() const {
+inline int CharaStatus::GetSlowStage() const {
     int stage = mUnk430;
     if (fn_8013A16C(0x8)) {
         stage += 3;
@@ -501,6 +500,12 @@ float CharaStatus::fn_8012DB04() const {
     if (fn_8013A16C(0x800000)) {
         stage += 4;
     }
+    return stage;
+}
+
+// 0x8012DB04
+float CharaStatus::fn_8012DB04() const {
+    int stage = GetSlowStage();
     float speed = 1.0f - 0.1f * stage;
     if ((mUnk18 & 0x8) == 0 && (mUnk18 & 0x800000) == 0) {
         if (fn_8013A16C(0x800) && mUnk434 < 180.0f) {
@@ -641,8 +646,13 @@ bool CharaStatus::fn_8012E534() const {
 // The controls 13 and 14 keep the MP from rising. Inlined in 0x8012E540, the name is descriptive.
 static inline bool IsFree(const CharaTask* chara) {
     bool free = true;
-    if (chara->mCtrlMode == 6 && (chara->mUnk560 == 13 || chara->mUnk560 == 14)) {
-        free = false;
+    if (chara->mCtrlMode == 6) {
+        switch (chara->mUnk560) {
+            case 13:
+            case 14:
+                free = false;
+                break;
+        }
     }
     return free;
 }

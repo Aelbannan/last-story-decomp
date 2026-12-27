@@ -155,21 +155,6 @@ inline int NewCampPartsOption::Page::IsLoading() const {
     return 0;
 }
 
-// Stops the layout of an item at its ends.
-static inline void StopAnime(atn::D3AnimeInstance* anime) {
-    if (anime->GetModel() != 0) {
-        atn::D2A_TaskInstanceBase<32, 8>* model = anime->GetModel();
-        if (model->GetStep() < 0.0f) {
-            if (model->GetTimer() <= 0.0f) {
-                model->SetStep(0.0f);
-            }
-        } else if (model->IsFinished()) {
-            model->SetTimer(0.0f);
-            model->SetStep(0.0f);
-        }
-    }
-}
-
 // Brings a value back to 0.
 static inline void ApproachZero(float& value) {
     if (value > 0.0f) {
@@ -392,10 +377,18 @@ void NewCampPartsOption::LoopExecute() {
     VFunc06();
     for (int i = 0; i < PAGE_NUM; i++) {
         for (int j = 0; j < mUnkF0[i].mNum; j++) {
-            Item* item = &mUnkF0[i].mItems[j];
+            Item* item = mUnkF0[i].mItems.get() + j;
             atn::D3AnimeInstance* anime = item->mAnime;
-            if (item->IsMoving()) {
-                StopAnime(anime);
+            if (item->IsMoving() && anime->GetModel() != 0) {
+                atn::D2A_TaskInstanceBase<32, 8>* model = anime->GetModel();
+                if (model->GetStep() < 0.0f) {
+                    if (model->GetTimer() <= 0.0f) {
+                        model->SetStep(0.0f);
+                    }
+                } else if (model->IsFinished()) {
+                    model->SetTimer(0.0f);
+                    model->SetStep(0.0f);
+                }
             }
         }
     }

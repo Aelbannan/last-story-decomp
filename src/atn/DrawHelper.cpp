@@ -693,16 +693,16 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     float sideWidth = width - 2.0f * cornerWidth;
     float sideHeight = height - 2.0f * cornerHeight;
 
-    Vector4 cornerUv[4];
-    cornerUv[0] = Vector4(0.0f, 0.0f, 1.0f, 1.0f);
-    cornerUv[1] = Vector4(1.0f, 0.0f, 0.0f, 1.0f);
-    cornerUv[2] = Vector4(1.0f, 1.0f, 0.0f, 0.0f);
-    cornerUv[3] = Vector4(0.0f, 1.0f, 1.0f, 0.0f);
     Vector2 cornerPos[4];
     cornerPos[0].Set(x, y);
     cornerPos[1].Set(x + (width - cornerWidth), y);
     cornerPos[2].Set(x + (width - cornerWidth), y + (height - cornerHeight));
     cornerPos[3].Set(x, y + (height - cornerHeight));
+    Vector4 cornerUv[4];
+    cornerUv[0] = Vector4(0.0f, 0.0f, 1.0f, 1.0f);
+    cornerUv[1] = Vector4(1.0f, 0.0f, 0.0f, 1.0f);
+    cornerUv[2] = Vector4(1.0f, 1.0f, 0.0f, 0.0f);
+    cornerUv[3] = Vector4(0.0f, 1.0f, 1.0f, 0.0f);
     Vector3 position;
     for (int i = 0; i < 4; i++) {
         TextureVertex* vertices = mCommands.NewArray<TextureVertex>(4);
@@ -725,18 +725,18 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     Vector3 sideSize[4];
     sidePos[0].x = x + cornerWidth + 0.5f * sideWidth;
     sidePos[0].y = y + 0.5f * cornerHeight;
-    sidePos[2].x = x + cornerWidth + 0.5f * sideWidth;
-    sidePos[2].y = y + (height - cornerHeight) + 0.5f * cornerHeight;
-    sidePos[1].x = x + (width - cornerWidth) + 0.5f * cornerWidth;
-    sidePos[1].y = y + cornerHeight + 0.5f * sideHeight;
-    sidePos[3].x = x + 0.5f * cornerWidth;
-    sidePos[3].y = y + cornerHeight + 0.5f * sideHeight;
     sideSize[0].x = sideWidth + 2.0f * (0.001f * cornerWidth);
     sideSize[0].y = cornerHeight;
-    sideSize[2].x = sideWidth + 2.0f * (0.001f * cornerWidth);
-    sideSize[2].y = cornerHeight;
+    sidePos[1].x = x + (width - cornerWidth) + 0.5f * cornerWidth;
+    sidePos[1].y = y + cornerHeight + 0.5f * sideHeight;
     sideSize[1].x = sideHeight + 2.0f * (0.001f * cornerHeight);
     sideSize[1].y = cornerWidth;
+    sidePos[2].x = x + cornerWidth + 0.5f * sideWidth;
+    sidePos[2].y = y + (height - cornerHeight) + 0.5f * cornerHeight;
+    sideSize[2].x = sideWidth + 2.0f * (0.001f * cornerWidth);
+    sideSize[2].y = cornerHeight;
+    sidePos[3].x = x + 0.5f * cornerWidth;
+    sidePos[3].y = y + cornerHeight + 0.5f * sideHeight;
     sideSize[3].x = sideHeight + 2.0f * (0.001f * cornerHeight);
     sideSize[3].y = cornerWidth;
     for (int i = 0; i < 4; i++) {
@@ -1028,11 +1028,11 @@ void DrawHelper::fn_800638B0(const Vector3& start, const Vector3& end, float dep
     if (headLength <= 0.0f) {
         headLength = 0.3f * length;
     }
+    float radius = 0.3f * headLength;
     Vector3 base = Lerp(end, start, headLength / length);
-    headLength = 0.3f * headLength;
     vertices[0].Set(end, color);
     for (int i = 0; i < 5; i++) {
-        vertices[i + 1].mPosition = side * headLength;
+        vertices[i + 1].mPosition = side * radius;
         vertices[i + 1].mPosition.fn_80011410(RotMatrix(direction, 0.5f * (float)M_PI * i));
         vertices[i + 1].mColor = color;
         vertices[i + 1].mPosition += base;
@@ -1174,8 +1174,9 @@ void DrawHelper::fn_8006471C(const Vector3& start, const Vector3& end, float rad
         side.fn_800F7FF0();
         side *= radius;
     }
+    Vector3 position;
     for (unsigned int i = 0; i < 8; i++) {
-        Vector3 position = side;
+        position = side;
         position.fn_80011410(RotMatrix(direction, 0.25f * (float)M_PI * i));
         vertices[i * 2].Set(position + start, color);
         vertices[i * 2 + 1].Set(position + end, color);

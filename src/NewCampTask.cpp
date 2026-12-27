@@ -774,12 +774,10 @@ void NewCampTask::fn_80530D8C(int no, atn::ModelBase* model) {
     if (model == 0) {
         return;
     }
-    if (no < 0) {
+    if (no < 0 || 3 <= no) {
         return;
     }
-    if (no < 3) {
-        model->fn_8008C828(0);
-    }
+    model->fn_8008C828(0);
 }
 
 void NewCampTask::fn_80530DB8() {

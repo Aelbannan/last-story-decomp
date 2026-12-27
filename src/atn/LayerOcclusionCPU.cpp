@@ -70,9 +70,11 @@ LayerOcclusionCPU::~LayerOcclusionCPU() {
 void LayerOcclusionCPU::vfunc3(RenderNode* list) {
     for (RenderNode* node = list; node != 0; node = node->mNext) {
         if (node->mRender->VFunc01() == 0) {
+            const OccluderChunk* chunk;
+            const OccluderTree* tree;
             ModelBase* model = static_cast<ModelBase*>(node->mRender);
-            const OccluderChunk* chunk = model->mLod[0].mHandle.fn_80476194();
-            const OccluderTree* tree = model->mLod[0].mHandle.fn_804761B0();
+            chunk = model->mLod[0].mHandle.fn_80476194();
+            tree = model->mLod[0].mHandle.fn_804761B0();
             if (chunk != 0) {
                 fn_800B4694(model, chunk);
             } else if (tree != 0) {

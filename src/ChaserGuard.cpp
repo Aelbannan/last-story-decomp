@@ -212,8 +212,9 @@ void ChaserGuard::fn_8017D13C() {
         atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12, (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.1f, 0.1f, 0.0f, 1.0f)).ToArgb());
         break;
     }
-    float rotation = mRotation.y + mSightControl.mUnk18.y;
-    atn::DrawHelper::instance_->fn_80063484(mPosition.x, 15.0f + mPosition.y, mPosition.z, rotation, 0.0f, distance, Config::instance_->mChase.mVisAngle, 12, color.ToArgb());
+    float direction = mRotation.y;
+    float sight = direction + mSightControl.mUnk18.y;
+    atn::DrawHelper::instance_->fn_80063484(mPosition.x, 15.0f + mPosition.y, mPosition.z, sight, 0.0f, distance, Config::instance_->mChase.mVisAngle, 12, color.ToArgb());
     atn::Vector3 screen =
         atn::RenderManager::instance_->GetScreenPosition(mPosition + atn::Vector3(0.0f, 25.0f, 0.0f));
     if (screen.z > 0.0f && screen.z < 1.0f) {
