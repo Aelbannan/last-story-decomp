@@ -218,7 +218,6 @@ public:
             part.mUnk3C = false;
         }
     }
-    int GetVisitLevel(Unk19D0* param);
     void DeleteSelectMember() {
         if (mUnk1908 != 0) {
             mUnk1908->DeleteTask();

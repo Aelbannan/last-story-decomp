@@ -322,34 +322,6 @@ static int GetSceneLevel() {
     return 4;
 }
 
-// Level for the display of the name, 0 for places without battles or those that are new.
-inline int NewCampPartsMapSelect::GetVisitLevel(Unk19D0* param) {
-    int level = 0;
-    Unk3ED4* place = FindPlace(param->mUnk00);
-    int flag = GameTask::instance_->GetGlobalFlag(param->mUnk04);
-    if (place != 0) {
-        int visited = 0;
-        if (flag >= 100) {
-            visited = 1;
-        }
-        if (place->mUnk04 == 203) {
-            visited = 1;
-        }
-        if (visited && param->mUnk08 != 0) {
-            if (place->mUnk04 == 203) {
-                int sceneLevel = GetSceneLevel();
-                level = MIN(5, sceneLevel);
-            } else {
-                const MapIdTable* table = db::GetMapIdTableFromId(place->mUnk0C, place->mUnk10, 1);
-                if (table != 0) {
-                    level = table->mUnkC8;
-                }
-            }
-        }
-    }
-    return level;
-}
-
 void NewCampPartsMapSelect::LoopExecute() {
     mUnk19BC += 1.0f;
     if (mUnk19BC > 35.0f) {
@@ -387,8 +359,31 @@ void NewCampPartsMapSelect::LoopExecute() {
 
     Unk19D0* param = FindParam(mUnk19A4);
     if (param != 0 && mUnk1998 == STATE_NORMAL) {
+        // Level for the display of the name, 0 for places without battles or those that are new.
+        int level = 0;
         atn::D2A_Task* task = mUnk1904;
-        int level = GetVisitLevel(param);
+        Unk3ED4* place = FindPlace(param->mUnk00);
+        int flag = GameTask::instance_->GetGlobalFlag(param->mUnk04);
+        if (place != 0) {
+            int visited = 0;
+            if (flag >= 100) {
+                visited = 1;
+            }
+            if (place->mUnk04 == 203) {
+                visited = 1;
+            }
+            if (visited && param->mUnk08 != 0) {
+                if (place->mUnk04 == 203) {
+                    int sceneLevel = GetSceneLevel();
+                    level = MIN(5, sceneLevel);
+                } else {
+                    const MapIdTable* table = db::GetMapIdTableFromId(place->mUnk0C, place->mUnk10, 1);
+                    if (table != 0) {
+                        level = table->mUnkC8;
+                    }
+                }
+            }
+        }
         task->GetVars().SetVariableFloat("battle", 0.0f);
         if (param->mUnk08 > 0) {
             task->GetVars().SetVariableFloat("battle", 1.0f);

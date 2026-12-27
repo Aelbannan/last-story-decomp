@@ -427,8 +427,7 @@ void NewCampPartsOption::Draw() {
                         "reference");
             for (int j = 0; j < mUnkF0[i].mNum; j++) {
                 Item* item = &mUnkF0[i].mItems[j];
-                atn::D3AnimeInstance* anime = item->mAnime;
-                fn_805112AC(&mUnk50[part], anime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                fn_805112AC(&mUnk50[part], item->mAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                             "reference");
                 item->Update(IsCurrentItem(i, j), mUnkF0[i].mAnime);
             }

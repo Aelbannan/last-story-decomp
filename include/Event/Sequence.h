@@ -381,6 +381,7 @@ public:
     void SetCurrentCut(int cut);            // 0x80541248
     Label* FindLabel(int id) const;         // 0x805412AC
     void fn_80541370(int id);               // 0x80541370: jumps to a label, or to a cut with bit 15
+    void JumpToLabel(const Label* label);    // inlined in 0x80541370, the name is descriptive
     void fn_80541524(int cut, int frame);   // 0x80541524
     void fn_80541538(int cut, int frame);   // 0x80541538
     void SetText(int index, const GameMessage* message, int arg2, int align, unsigned int color, unsigned int flags,

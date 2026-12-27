@@ -636,7 +636,7 @@ config.libs.append({
         Object(Matching, "ChaseManager.cpp"),
         Object(Matching, "Config.cpp"),
         Object(Matching, "CopyRobotTask.cpp"),
-        Object(NonMatching, "CosEditBase.cpp"),
+        Object(Matching, "CosEditBase.cpp"),
         Object(NonMatching, "CosEditProtector2.cpp"),
         Object(Matching, "CosEditProtector3.cpp"),
         Object(Matching, "CostumeEditChara.cpp"),

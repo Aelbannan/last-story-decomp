@@ -99,7 +99,7 @@ public:
     void fn_801CEA98(int playerType, CharaTask* chara, int category, int number, int arg5, int arg6, int hide,
                      int arg8);                                   // 0x801CEA98
     // Equips a weapon. giveBack: the old one goes back to the inventory; take: the new one comes from it.
-    int fn_801CF3C0(int playerType, CharaTask* chara, const WeaponItem* item, int slot, int giveBack,
+    int fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item, int slot, int giveBack,
                     int take);                                    // 0x801CF3C0
     const ArmsParam* fn_801CFA5C(int playerType, int slot);       // 0x801CFA5C, the equipped weapon or 0
     const EquipParam* fn_801CFAA8(int playerType, int category);  // 0x801CFAA8, the equipped armor or 0

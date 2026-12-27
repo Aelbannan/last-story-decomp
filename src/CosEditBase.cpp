@@ -669,7 +669,7 @@ CostumeEditChara* CosEditBase::fn_801CF334() {
 }
 
 // 0x801CF3C0
-int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, const WeaponItem* item, int slot, int giveBack,
+int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item, int slot, int giveBack,
                              int take) {
     const ArmsParam* weapon = db::GetWeaponByItemId(item->mItemId);
     if (weapon == 0) {
@@ -688,7 +688,7 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, const WeaponItem*
     Inventory::instance_->fn_8044D184(slot, weapon->mNumber, -1, playerType);
     if (chara != 0) {
         if (chara->mType == 0 || chara->mType == 3) {
-            int arms = chara->mUnk674;
+            int arms = chara->GetArms();
             chara->fn_8014EEC4(1);
             chara->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
             if (arms >= 0) {
@@ -740,7 +740,7 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, const WeaponItem*
     }
     for (PlayerTask* task = PlayerManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
-            int arms = task->mUnk674;
+            int arms = task->GetArms();
             task->fn_8014EEC4(1);
             task->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
             if (arms >= 0) {
@@ -755,7 +755,7 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, const WeaponItem*
     }
     for (EnemyTask* task = EnemyManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
-            int arms = task->mUnk674;
+            int arms = task->GetArms();
             task->fn_8014EEC4(1);
             task->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
             if (arms >= 0) {

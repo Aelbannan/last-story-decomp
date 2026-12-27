@@ -639,6 +639,7 @@ public:
     int GetUnk12A5_04() const { return mUnk12A5_04; }                  // inlined in 0x8000F1EC
     bool HasUnk13FC() const { return mUnk13FC != 0; }                  // inlined in 0x8000FAE8
     bool HasUnkF50() const { return mUnkF50 != 0; }                    // inlined in 0x80145334
+    int GetArms() const { return mUnk674; }                            // inlined in 0x801CF3C0, name descriptive
     bool HasArms() const { return mUnk674 >= 0; }                      // inlined in 0x80149A30, name descriptive
     bool HasUnkF54() const { return mUnkF54 != 0; }                    // 0x80139EBC
     int GetUnk12A7_20() const { return mUnk12A7_20; }                  // 0x80139ED0

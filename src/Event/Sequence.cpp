@@ -755,6 +755,11 @@ Label* Sequence::FindLabel(int id) const {
     return 0;
 }
 
+inline void Sequence::JumpToLabel(const Label* label) {
+    const Cut* cut = label->mCut;
+    fn_80541524(GetCutIndex(cut), label->mUnk10);
+}
+
 void Sequence::fn_80541370(int id) {
     if (id == -1) {
         return;
@@ -764,8 +769,7 @@ void Sequence::fn_80541370(int id) {
     } else {
         Label* label = FindLabel(id);
         if (label != 0) {
-            const Cut* cut = label->mCut;
-            fn_80541524(GetCutIndex(cut), label->mUnk10);
+            JumpToLabel(label);
         }
     }
 }

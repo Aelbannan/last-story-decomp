@@ -427,7 +427,7 @@ void CosEditProtector::fn_801D8CC4() {
         if (mUnkB4C.size() != 0 && mUnk80 < (int)mUnkB4C.size()) {
             CharaTask* chara = fn_801CF334()->GetChara();
             int playerType = fn_801CF334()->GetPlayerType();
-            const WeaponItem& item = mUnkB4C[mUnk80];
+            WeaponItem& item = mUnkB4C[mUnk80];
             int changed;
             if (item.mCharaId >= 0) {
                 const ArmsParam* weapon = fn_801CFA5C(playerType, mUnk1E4);
