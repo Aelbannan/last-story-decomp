@@ -15,8 +15,8 @@
 #define RECONNECT_WAIT 50
 
 #define IS_MOTION_PLUS(type)                                                   \
-    (((type) >= WPAD_DEV_MOTION_PLUS && (type) <= WPAD_DEV_MPLS_PT_CLASSIC) || \
-     (type) == WPAD_DEV_MPLS_PT_UNKNOWN)
+    ((type) == WPAD_DEV_MOTION_PLUS || (type) == WPAD_DEV_MPLS_PT_FS ||        \
+     (type) == WPAD_DEV_MPLS_PT_CLASSIC || (type) == WPAD_DEV_MPLS_PT_UNKNOWN)
 
 // Words of a number of the certification that are read from the MotionPlus
 #define CERT_PARAM_SIZE 64
@@ -736,8 +736,12 @@ static void __wpadCalcRecalibration(s32 chan, WPADStatus* pStatus) {
 
     if (pStatus->button == (WPAD_BUTTON_A | WPAD_BUTTON_B | WPAD_BUTTON_PLUS |
                             WPAD_BUTTON_MINUS) &&
-        ((p->dataFormat >= WPAD_FMT_FS_BTN &&
-          p->dataFormat <= WPAD_FMT_CLASSIC_BTN_ACC_DPD) ||
+        (p->dataFormat == WPAD_FMT_FS_BTN ||
+         p->dataFormat == WPAD_FMT_FS_BTN_ACC ||
+         p->dataFormat == WPAD_FMT_FS_BTN_ACC_DPD ||
+         p->dataFormat == WPAD_FMT_CLASSIC_BTN ||
+         p->dataFormat == WPAD_FMT_CLASSIC_BTN_ACC ||
+         p->dataFormat == WPAD_FMT_CLASSIC_BTN_ACC_DPD ||
          p->dataFormat == WPAD_FMT_MOTION_PLUS)) {
         pressed = 1;
     }
@@ -752,8 +756,9 @@ static void __wpadCalcRecalibration(s32 chan, WPADStatus* pStatus) {
 
     if (clButton == (WPAD_BUTTON_CL_A | WPAD_BUTTON_CL_B | WPAD_BUTTON_CL_PLUS |
                      WPAD_BUTTON_CL_MINUS) &&
-        ((p->dataFormat >= WPAD_FMT_CLASSIC_BTN &&
-          p->dataFormat <= WPAD_FMT_CLASSIC_BTN_ACC_DPD) ||
+        (p->dataFormat == WPAD_FMT_CLASSIC_BTN ||
+         p->dataFormat == WPAD_FMT_CLASSIC_BTN_ACC ||
+         p->dataFormat == WPAD_FMT_CLASSIC_BTN_ACC_DPD ||
          p->dataFormat == WPAD_FMT_MOTION_PLUS)) {
         pressed = 1;
     }

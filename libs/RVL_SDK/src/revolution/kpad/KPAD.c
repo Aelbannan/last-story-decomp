@@ -1488,16 +1488,14 @@ s32 KPADRead(s32 chan, KPADStatus* samples, u32 length) {
 
 s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param5) {
     KPADInternal* kp = &inside_kpads[chan];
-    s32 err = 0;
-    s32 num = 0;
-    KPADUnifiedWpadStatus* uwp;
+    s32 i;
+    KPADStatus* sp2;
     KPADStatus* sp;
     KPADStatus* end;
+    KPADUnifiedWpadStatus* uwp;
+    BOOL enabled;
     KPADStatus saved;
     KPADStatus mpls;
-    BOOL enabled;
-    s32 idx;
-    s32 i;
     s32 count;
     u32 start;
     u32 total;
@@ -1507,6 +1505,9 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
     u32 buttons;
     u32 fs_buttons;
     u32 cl_buttons;
+    s32 err = 0;
+    s32 idx;
+    s32 num = 0;
 
     if (!kp_initialized) {
         err = -5;
@@ -1574,13 +1575,12 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
             time = 0.3;
         }
 
-        total = count + kp->unk_674;
-        total += kp->unk_675;
+        total = kp->unk_674 + kp->unk_675 + count;
         kp->unk_674 = kp->unk_675;
         kp->unk_675 = count;
         interval = time / total;
         num = count;
-        sp = samples + count;
+        end = samples + count;
 
         idx = kp->kp_ex_idx - count;
         if (idx < 0) {
@@ -1594,7 +1594,7 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
                 uwp = &kp->kp_ex[idx];
             }
 
-            *(KPADUnifiedWpadStatus*)--sp = *uwp;
+            *(KPADUnifiedWpadStatus*)--end = *uwp;
 
             idx++;
             if (idx >= kp->kp_ex_count + 16) {
@@ -1740,9 +1740,9 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
             read_kpad_button(kp, dev_type, num, buttons, fs_buttons, cl_buttons);
 
             i = num;
-            sp = end;
+            sp2 = end;
             do {
-                uwp = (KPADUnifiedWpadStatus*)--sp;
+                uwp = (KPADUnifiedWpadStatus*)--sp2;
                 kp->status.wpad_err = uwp->u.core.err;
                 kp->status.data_format = uwp->fmt;
 
@@ -1762,7 +1762,7 @@ s32 KPADiRead(s32 chan, KPADStatus* samples, u32 length, s32* result, BOOL param
                     break;
                 }
 
-                *sp = kp->status;
+                *sp2 = kp->status;
             } while (--i > 0);
         }
 
@@ -1865,7 +1865,8 @@ void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
     memset(inside_kpads, 0, sizeof(inside_kpads));
     kp_err_dist_max = 1.0f + (f32)WPADGetDpdSensitivity();
 
-    for (i = 0; i < 4; i++) {
+    i = 0;
+    do {
         kp = &inside_kpads[i];
 
         kp->connect_cb = WPADSetConnectCallback(i, KPADiConnectCallback);
@@ -1922,7 +1923,7 @@ void KPADInitEx(KPADUnifiedWpadStatus* uwStatus, u32 length) {
         }
 
         reset_ex_buffer(kp);
-    }
+    } while (++i < 4);
 
     kp_wbc_issued = 0;
     kp_wbc_enabled = 0;

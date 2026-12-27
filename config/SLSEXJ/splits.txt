@@ -4455,6 +4455,8 @@ revolution/bte/stack/btm/btm_discovery.c:
 
 revolution/bte/stack/btm/btm_inq.c:
 	.text       start:0x80633C3C end:0x806356D4
+	.data       start:0x807B4630 end:0x807B4840
+	.sdata2     start:0x80888878 end:0x80888880
 
 revolution/bte/stack/btm/btm_main.c:
 	.text       start:0x806356D4 end:0x80635730
@@ -4648,7 +4650,7 @@ revolution/wpad/WPAD.c:
 	.sdata2     start:0x808889D0 end:0x808889D8
 
 revolution/wpad/WPADHIDParser.c:
-	.text       start:0x80667E40 end:0x8066D0B0
+	.text       start:0x80667E40 end:0x8066D0B0 align:16
 	.rodata     start:0x80765188 end:0x807651B8
 	.data       start:0x807B9558 end:0x807B9658
 	.bss        start:0x8082DDA0 end:0x8082DE00

@@ -10,7 +10,7 @@ typedef struct MD5Context {
 } MD5Context;
 
 void fn_80698EF0(MD5Context* context);
-void fn_80698F30(MD5Context* context, const u8* data, u32 size);
+void fn_80698F30(MD5Context* context, const void* data, u32 size);
 void fn_80699020(MD5Context* context, u8* digest);
 void fn_80699148(MD5Context* context);
 
@@ -19,7 +19,6 @@ void fn_80699148(MD5Context* context);
 #define H(x, y, z) ((x) ^ (y) ^ (z))
 #define I(x, y, z) ((y) ^ ((x) | ~(z)))
 #define ROTATE_LEFT(x, n) (((x) << (n)) | ((x) >> (32 - (n))))
-#define STEP(f, a, b, c, d, x, k, s) (a) = (b) + ROTATE_LEFT((x) + (k) + (a) + f((b), (c), (d)), (s))
 
 #define SWAP32(x) (((x) >> 24) | (((x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
 
@@ -50,33 +49,33 @@ void fn_80698EF0(MD5Context* context) {
 }
 
 // 0x80698F30
-void fn_80698F30(MD5Context* context, const u8* data, u32 size) {
-    u64 count = context->count;
+void fn_80698F30(MD5Context* context, const void* data, u32 size) {
     u32 used;
     u32 rest;
     s32 blocks;
+    const u8* p = data;
 
-    context->count = count + size;
-    used = (u32)count & 63;
+    used = (u32)context->count & 63;
+    context->count += size;
     rest = 64 - used;
     if (rest > size) {
         if (size != 0) {
-            memcpy(context->buffer + used, data, size);
+            memcpy(context->buffer + used, p, size);
         }
         return;
     }
-    memcpy(context->buffer + used, data, rest);
+    memcpy(context->buffer + used, p, rest);
     fn_80699148(context);
     size -= rest;
-    data += rest;
+    p += rest;
     for (blocks = size >> 6; blocks > 0; blocks--) {
-        memcpy(context->buffer, data, 64);
-        data += 64;
+        memcpy(context->buffer, p, 64);
+        p += 64;
         fn_80699148(context);
     }
     size &= 63;
     if (size != 0) {
-        memcpy(context->buffer, data, size);
+        memcpy(context->buffer, p, size);
     }
 }
 
@@ -109,63 +108,68 @@ void fn_80699020(MD5Context* context, u8* digest) {
     memset(context, 0, sizeof(*context));
 }
 
+// Inline functions are needed here: the game loads the word before it works out the sum. Names are descriptive.
+static inline u32 LoadLittle(u32* p) {
+    return __lwbrx(p, 0);
+}
+
+static inline u32 StepF(u32 a, u32 b, u32 c, u32 d, u32* p, u32 k, int s) {
+    return b + ROTATE_LEFT(a + F(b, c, d) + LoadLittle(p) + k, s);
+}
+
+static inline u32 StepG(u32 a, u32 b, u32 c, u32 d, u32* p, u32 k, int s) {
+    return b + ROTATE_LEFT(a + G(b, c, d) + LoadLittle(p) + k, s);
+}
+
+static inline u32 StepH(u32 a, u32 b, u32 c, u32 d, u32* p, u32 k, int s) {
+    return b + ROTATE_LEFT(a + H(b, c, d) + LoadLittle(p) + k, s);
+}
+
+static inline u32 StepI(u32 a, u32 b, u32 c, u32 d, u32* p, u32 k, int s) {
+    return b + ROTATE_LEFT(a + I(b, c, d) + LoadLittle(p) + k, s);
+}
+
 // 0x80699148: one block
 void fn_80699148(MD5Context* context) {
-    u32* words = (u32*)context->buffer;
-    u32* word = words;
-    u32* sine = sSine;
+    int i;
     int* index;
     u32 a = context->state[0];
     u32 b = context->state[1];
     u32 c = context->state[2];
     u32 d = context->state[3];
-    int i;
+    u32* words = (u32*)context->buffer;
+    u32* word = words;
+    u32* sine = sSine;
 
     for (i = 0; i < 4; i++) {
-        STEP(F, a, b, c, d, __lwbrx(word, 0), sine[0], 7);
-        word++;
-        STEP(F, d, a, b, c, __lwbrx(word, 0), sine[1], 12);
-        word++;
-        STEP(F, c, d, a, b, __lwbrx(word, 0), sine[2], 17);
-        word++;
-        STEP(F, b, c, d, a, __lwbrx(word, 0), sine[3], 22);
-        word++;
+        a = StepF(a, b, c, d, word++, sine[0], 7);
+        d = StepF(d, a, b, c, word++, sine[1], 12);
+        c = StepF(c, d, a, b, word++, sine[2], 17);
+        b = StepF(b, c, d, a, word++, sine[3], 22);
         sine += 4;
     }
     index = sIndex;
     for (i = 0; i < 4; i++) {
-        word = words + index[0];
-        STEP(G, a, b, c, d, __lwbrx(word, 0), sine[0], 5);
-        word = words + index[1];
-        STEP(G, d, a, b, c, __lwbrx(word, 0), sine[1], 9);
-        word = words + index[2];
-        STEP(G, c, d, a, b, __lwbrx(word, 0), sine[2], 14);
-        word = words + index[3];
-        STEP(G, b, c, d, a, __lwbrx(word, 0), sine[3], 20);
+        a = StepG(a, b, c, d, &words[index[0]], sine[0], 5);
+        d = StepG(d, a, b, c, &words[index[1]], sine[1], 9);
+        c = StepG(c, d, a, b, &words[index[2]], sine[2], 14);
+        b = StepG(b, c, d, a, &words[index[3]], sine[3], 20);
         sine += 4;
         index += 4;
     }
     for (i = 0; i < 4; i++) {
-        word = words + index[0];
-        STEP(H, a, b, c, d, __lwbrx(word, 0), sine[0], 4);
-        word = words + index[1];
-        STEP(H, d, a, b, c, __lwbrx(word, 0), sine[1], 11);
-        word = words + index[2];
-        STEP(H, c, d, a, b, __lwbrx(word, 0), sine[2], 16);
-        word = words + index[3];
-        STEP(H, b, c, d, a, __lwbrx(word, 0), sine[3], 23);
+        a = StepH(a, b, c, d, &words[index[0]], sine[0], 4);
+        d = StepH(d, a, b, c, &words[index[1]], sine[1], 11);
+        c = StepH(c, d, a, b, &words[index[2]], sine[2], 16);
+        b = StepH(b, c, d, a, &words[index[3]], sine[3], 23);
         sine += 4;
         index += 4;
     }
     for (i = 0; i < 4; i++) {
-        word = words + index[0];
-        STEP(I, a, b, c, d, __lwbrx(word, 0), sine[0], 6);
-        word = words + index[1];
-        STEP(I, d, a, b, c, __lwbrx(word, 0), sine[1], 10);
-        word = words + index[2];
-        STEP(I, c, d, a, b, __lwbrx(word, 0), sine[2], 15);
-        word = words + index[3];
-        STEP(I, b, c, d, a, __lwbrx(word, 0), sine[3], 21);
+        a = StepI(a, b, c, d, &words[index[0]], sine[0], 6);
+        d = StepI(d, a, b, c, &words[index[1]], sine[1], 10);
+        c = StepI(c, d, a, b, &words[index[2]], sine[2], 15);
+        b = StepI(b, c, d, a, &words[index[3]], sine[3], 21);
         sine += 4;
         index += 4;
     }
