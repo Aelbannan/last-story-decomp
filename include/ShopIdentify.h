@@ -68,4 +68,6 @@ private:
     unsigned char mUnk25C34[0x4];   // +0x25C34, unknown
 };
 
+extern ShopIdentify* lbl_8087F9D8;  // the instance, the original name is unknown
+
 #endif  // SHOPIDENTIFY_H

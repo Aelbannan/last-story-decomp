@@ -21,12 +21,7 @@
 #include "db/Item.h"
 #include "std/basic_string.h"
 
-extern "C" {
-void fn_80580D84(atn::D2A_Task* task);
-void fn_80580DB4(ShopIdentify::Layout* layout);
-}
-
-ShopIdentify* lbl_8087F9D8;  // the instance, the original name is unknown
+ShopIdentify* lbl_8087F9D8;
 
 ShopIdentify* ShopIdentify::fn_80588688(atn::Task* parent, int arg1, int arg2) {
     if (lbl_8087F9D8 == 0) {

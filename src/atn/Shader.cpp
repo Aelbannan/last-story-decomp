@@ -3,12 +3,11 @@
 #include <stdio.h>
 
 #include "MemoryTag.h"
+#include "Unk800D1C60.h"
 #include "atn/Crc.h"
 #include "atn/ErrorMessage.h"
 #include "atn/MindowsFolder.h"
 #include "std/algorithm_more.h"
-
-extern "C" GXCompare fn_800D1C60(int func);  // 0x800D1C60: comparison of the exporter to the one of the GX
 
 namespace atn {
 

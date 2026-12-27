@@ -5,9 +5,8 @@
 #include "atn/MatrixUtil.h"
 #include "atn/Vector3.h"
 
+#include "Unk80081DC8.h"
 #include "Unk8043F5C4.h"
-
-extern atn::Matrix3x4 lbl_807C7060;
 
 namespace atn {
 

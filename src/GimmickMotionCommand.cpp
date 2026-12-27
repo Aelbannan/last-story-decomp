@@ -9,6 +9,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "Unk805A38F4.h"
 #include "atn/Crc.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
@@ -28,8 +29,6 @@
 #include <string.h>
 #include "std/basic_string.h"
 #include "std/vector.h"
-
-extern "C" int fn_805A38F4(const char* name, int, int);  // can the sound be played
 
 // Words of the column that sets MotcmdData::mType.
 static const char* const sTypeNames[] = {"EFF_PLAY", "EFP_PLAY", "EFP_LOOP", "SE_PLAY", "SE_LOOP", "CAM_SHAKE", "EXPLODE", 0};

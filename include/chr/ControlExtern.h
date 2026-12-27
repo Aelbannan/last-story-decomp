@@ -18,9 +18,4 @@ namespace MP {
 class Manager2;
 }
 
-// Functions that are not decompiled yet, called through their current symbols.
-extern "C" {
-int fn_801231D0(ConfigKeyInput* input, int button);
-}
-
 #endif  // CHR_CONTROL_EXTERN_H

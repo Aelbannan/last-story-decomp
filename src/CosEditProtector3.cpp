@@ -11,6 +11,7 @@
 #include "GameTextList.h"
 #include "Inventory.h"
 #include "MenuCommonTask.h"
+#include "Unk80081DC8.h"
 #include "Unk80116EB8.h"
 #include "atn/Color.h"
 #include "atn/D2A_Task.h"
@@ -24,19 +25,13 @@
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 #include "db/Item.h"
+#include "db/PlayerPriority.h"
 #include "db/SpText.h"
 
 // The third source file of CosEditProtector: input and lists of the equipment page. The name of the file is
 // descriptive.
 
 static const atn::Vector3 lbl_807C7D38(0.0f, -600.0f, 0.0f);  // its initializer is 0x801E7FD8; not used in this file
-
-extern "C" {
-const EquipPriority* fn_80218BB4(int playerType);                    // of the armor
-const EquipPriority* fn_80218BC4(int playerType);                    // of the weapons
-}
-
-extern const atn::Vector4 lbl_807C7040;  // (0, 0, 0, 0)
 
 // Order of the lists. All names are descriptive.
 struct ArmorValueLess08 {
@@ -856,7 +851,7 @@ void CosEditProtector::fn_801DC8C8(int playerType, int category, int number) {
 }
 
 // 0x801DC9A4
-const EquipParam* CosEditProtector::fn_801DC9A4(const EquipPriority* priority, const EquipParam* a,
+const EquipParam* CosEditProtector::fn_801DC9A4(const PlayerPriority* priority, const EquipParam* a,
                                                 const EquipParam* b) {
     if (priority == 0) {
         return a;
@@ -868,11 +863,11 @@ const EquipParam* CosEditProtector::fn_801DC9A4(const EquipPriority* priority, c
         return b;
     }
     for (int i = 0; i < 30; i++) {
-        const EquipPriority::Entry& entry = priority->mEntries[i];
-        if (entry.mKind == 0) {
+        const PlayerPriority::Entry& entry = priority->mEntries[i];
+        if (entry.mType == 0) {
             break;
         }
-        switch (entry.mKind) {
+        switch (entry.mType) {
             case 1:
                 if (a->mUnk00 > b->mUnk00) {
                     return a;
@@ -907,17 +902,17 @@ const EquipParam* CosEditProtector::fn_801DC9A4(const EquipPriority* priority, c
                 break;
             case 6: {
                 const db::wp::SP* skillA = 0;
-                if (a->mUnkE4[0].mUnk00 == entry.mValue && a->mUnkE4[0].mUnk04 > 0) {
+                if (a->mUnkE4[0].mUnk00 == entry.mNumber && a->mUnkE4[0].mUnk04 > 0) {
                     skillA = &a->mUnkE4[0];
                 }
-                if (a->mUnkE4[1].mUnk00 == entry.mValue && a->mUnkE4[1].mUnk04 > 0) {
+                if (a->mUnkE4[1].mUnk00 == entry.mNumber && a->mUnkE4[1].mUnk04 > 0) {
                     skillA = &a->mUnkE4[1];
                 }
                 const db::wp::SP* skillB = 0;
-                if (b->mUnkE4[0].mUnk00 == entry.mValue && b->mUnkE4[0].mUnk04 > 0) {
+                if (b->mUnkE4[0].mUnk00 == entry.mNumber && b->mUnkE4[0].mUnk04 > 0) {
                     skillB = &b->mUnkE4[0];
                 }
-                if (b->mUnkE4[1].mUnk00 == entry.mValue && b->mUnkE4[1].mUnk04 > 0) {
+                if (b->mUnkE4[1].mUnk00 == entry.mNumber && b->mUnkE4[1].mUnk04 > 0) {
                     skillB = &b->mUnkE4[1];
                 }
                 if (skillA != 0 && skillB != 0) {
@@ -943,7 +938,7 @@ const EquipParam* CosEditProtector::fn_801DC9A4(const EquipPriority* priority, c
 }
 
 // 0x801DCBA8
-const ArmsParam* CosEditProtector::fn_801DCBA8(const EquipPriority* priority, const ArmsParam* a, const ArmsParam* b) {
+const ArmsParam* CosEditProtector::fn_801DCBA8(const PlayerPriority* priority, const ArmsParam* a, const ArmsParam* b) {
     if (priority == 0) {
         return a;
     }
@@ -954,11 +949,11 @@ const ArmsParam* CosEditProtector::fn_801DCBA8(const EquipPriority* priority, co
         return b;
     }
     for (int i = 0; i < 30; i++) {
-        const EquipPriority::Entry& entry = priority->mEntries[i];
-        if (entry.mKind == 0) {
+        const PlayerPriority::Entry& entry = priority->mEntries[i];
+        if (entry.mType == 0) {
             break;
         }
-        switch (entry.mKind) {
+        switch (entry.mType) {
             case 1:
                 if (a->mUnk00 > b->mUnk00) {
                     return a;
@@ -993,17 +988,17 @@ const ArmsParam* CosEditProtector::fn_801DCBA8(const EquipPriority* priority, co
                 break;
             case 6: {
                 const db::wp::SP* skillA = 0;
-                if (a->mUnkC4[0].mUnk00 == entry.mValue && a->mUnkC4[0].mUnk04 > 0) {
+                if (a->mUnkC4[0].mUnk00 == entry.mNumber && a->mUnkC4[0].mUnk04 > 0) {
                     skillA = &a->mUnkC4[0];
                 }
-                if (a->mUnkC4[1].mUnk00 == entry.mValue && a->mUnkC4[1].mUnk04 > 0) {
+                if (a->mUnkC4[1].mUnk00 == entry.mNumber && a->mUnkC4[1].mUnk04 > 0) {
                     skillA = &a->mUnkC4[1];
                 }
                 const db::wp::SP* skillB = 0;
-                if (b->mUnkC4[0].mUnk00 == entry.mValue && b->mUnkC4[0].mUnk04 > 0) {
+                if (b->mUnkC4[0].mUnk00 == entry.mNumber && b->mUnkC4[0].mUnk04 > 0) {
                     skillB = &b->mUnkC4[0];
                 }
-                if (b->mUnkC4[1].mUnk00 == entry.mValue && b->mUnkC4[1].mUnk04 > 0) {
+                if (b->mUnkC4[1].mUnk00 == entry.mNumber && b->mUnkC4[1].mUnk04 > 0) {
                     skillB = &b->mUnkC4[1];
                 }
                 if (skillA != 0 && skillB != 0) {
@@ -1030,7 +1025,7 @@ const ArmsParam* CosEditProtector::fn_801DCBA8(const EquipPriority* priority, co
 
 // 0x801DCDAC
 CosEditBase::WeaponItem* CosEditProtector::fn_801DCDAC(int playerType, int slot, int useCurrent) {
-    const EquipPriority* priority = fn_80218BC4(playerType);
+    const PlayerPriority* priority = fn_80218BC4(playerType);
     const ArmsParam* best = fn_801CFA5C(playerType, slot);
     WeaponItem* result = 0;
     if (!useCurrent) {
@@ -1054,7 +1049,7 @@ CosEditBase::WeaponItem* CosEditProtector::fn_801DCDAC(int playerType, int slot,
 // 0x801DCE88
 CosEditProtector::ArmorItem* CosEditProtector::fn_801DCE88(int playerType, int category, int useCurrent) {
     const EquipParam* armor;
-    const EquipPriority* priority = fn_80218BB4(playerType);
+    const PlayerPriority* priority = fn_80218BB4(playerType);
     ArmorItem* result = 0;
     const EquipParam* best = fn_801CFAA8(playerType, category);
     if (!useCurrent) {

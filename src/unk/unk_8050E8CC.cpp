@@ -1,21 +1,13 @@
 #include <string.h>
 #include <wchar.h>
 
+#include "atn/Crc.h"
 #include "atn/Font.h"
 #include "atn/NandManager.h"
 #include "atn/StringUtil.h"
 #include "atn/net/Manager.h"
+#include "dwc/dwc.h"
 #include "dwc/dwc_account.h"
-
-extern "C" {
-unsigned int fn_800DC500(const unsigned char* data, unsigned int size);  // checksum
-
-// Friend list of the SDK, src/dwc/dwc_friend.c. Its header needs the ones of GameSpy.
-u8 fn_806ABCF0(const DWCAccount* account, char* statusString);
-BOOL fn_806ABF40();
-void DWC_DeleteBuddyFriendData(DWCAccount* account);
-BOOL fn_806AC0A0(char* data, int arg1);
-}
 
 namespace atn {
 namespace net {
@@ -68,7 +60,7 @@ int UserData::fn_8050EAE8() {
 }
 
 inline unsigned int UserData::CalcCheckSum() const {
-    return fn_800DC500((const unsigned char*)this, (const unsigned char*)&mCheckSum - (const unsigned char*)this);
+    return fn_800DC500((const char*)this, (const char*)&mCheckSum - (const char*)this);
 }
 
 int UserData::fn_8050EAEC() {

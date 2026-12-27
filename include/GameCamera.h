@@ -3,6 +3,7 @@
 #define GAMECAMERA_H
 
 #include "Random.h"
+#include "Unk80081DC8.h"
 #include <math.h>
 
 #include "atn/Camera.h"
@@ -27,8 +28,6 @@ class XSCAObject;
 #ifndef MAX
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 // sizeof 0xCAC, embedded in GameTask at +0x6C. No virtual functions.
 // The class, its nested types (Param, ParamChangeSet, FixProgramParam, BackupParam, Shake, Attention, ProgramOffset)

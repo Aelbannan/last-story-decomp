@@ -45,8 +45,6 @@
 #include "atn/WiiPad.h"
 #include "gmk/ScriptParam.h"
 
-extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
-
 struct VoiceLanguage {
     const char* mName;  // +0x00
     int mLang;          // +0x04

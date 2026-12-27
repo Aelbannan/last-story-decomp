@@ -11,12 +11,11 @@
 #include "MapPartsModel.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
+#include "Unk80081DC8.h"
 #include "atn/Csv.h"
 #include "atn/StringUtil.h"
 #include "db/MapTable.h"
 #include "gs/GimmickPoint.h"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 namespace gmk {
 

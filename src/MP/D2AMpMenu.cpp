@@ -34,8 +34,6 @@
 
 #include <revolution/SC.h>
 
-int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
-
 namespace MP {
 
 static const char* sRankMarkTable = "/database/online/rank_mark_table.csv";

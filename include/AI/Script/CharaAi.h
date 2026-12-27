@@ -95,6 +95,11 @@ public:
 }  // namespace Script
 }  // namespace AI
 
-extern "C" int fn_8001ECD0(AI::Script::CharaAi* ai, int state);
+extern "C" {
+void fn_8001C284();                                  // makes the scripts
+void fn_8001E730();                                  // deletes them
+AI::Script::CharaAi* fn_8001EA18(const char* name);  // finds one
+int fn_8001ECD0(AI::Script::CharaAi* ai, int state);
+}
 
 #endif  // AI_SCRIPT_CHARAAI_H

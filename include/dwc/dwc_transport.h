@@ -2,6 +2,7 @@
 #ifndef DWC_TRANSPORT_H
 #define DWC_TRANSPORT_H
 
+#include "dwc/dwc.h"
 #include "gt2.h"
 #include <types.h>
 
@@ -10,11 +11,6 @@ extern "C" {
 #endif
 
 #define DWC_CONNECTION_MAX 32
-
-typedef void (*DWCUserSendCallback)(int size, u8 aid, void* param);
-typedef void (*DWCUserRecvCallback)(u8 aid, u8* buffer, int size, void* param);
-typedef void (*DWCUserRecvTimeoutCallback)(u8 aid, void* param);
-typedef void (*DWCUserPingCallback)(int latency, u8 aid, void* param);
 
 enum DWCSendState {
     DWC_SEND_STATE_IDLE = 0,
@@ -63,19 +59,8 @@ typedef struct DWCTransportInfo {
     /* 0x824 */ u32 mAliveTimeout; // ms
 } DWCTransportInfo;
 
-BOOL fn_806CD870(u8 aid);
 BOOL fn_806CD880(u8 aid, u16 type);
-BOOL fn_806CDA90(u8 aid, const void* buffer, int size);
 BOOL fn_806CDAB0(u16 type, u8 aid, const void* buffer, int size);
-BOOL fn_806CDD00(u8 aid, const void* buffer, int size);
-BOOL fn_806CDE00(u8 aid, void* buffer, int size);
-BOOL fn_806CDE80(u8 aid);
-BOOL fn_806CDF30(DWCUserSendCallback callback, void* param);
-BOOL fn_806CDF60(DWCUserRecvCallback callback, void* param);
-BOOL fn_806CDF90(DWCUserRecvTimeoutCallback callback, void* param);
-BOOL fn_806CDFC0(DWCUserPingCallback callback, void* param);
-BOOL fn_806CDFF0(u8 aid, u32 time);
-BOOL fn_806CE060(u32 time);
 void fn_806CE090(DWCTransportInfo* info);
 void fn_806CE0F0(GT2Connection connection, GT2Byte* message, int size, GT2Bool reliable);
 void fn_806CE1E0(GT2Connection connection, int latency);

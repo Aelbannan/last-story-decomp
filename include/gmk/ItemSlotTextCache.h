@@ -7,8 +7,7 @@
 #include "MapTask.h"
 #include "atn/Task.h"
 #include "db/TreasureTable.h"
-
-extern "C" int fn_8040B394(int itemId);  // kind of an item
+#include "gmk/DropItem.h"
 
 namespace gmk {
 
@@ -53,7 +52,7 @@ public:
     void GetList(Inventory::CandidateList& list, int tableId, int itemId, int a) {
         CheckMap();
         int index = -1;
-        int kind = itemId > 0 ? fn_8040B394(itemId) : -1;
+        int kind = itemId > 0 ? DropItem::fn_8040B394(itemId) : -1;
         for (int i = 0; i < ENTRY_MAX; i++) {
             const Entry& entry = mEntries[i];
             if (entry.mTableId == tableId && entry.mKind == kind) {
@@ -85,7 +84,7 @@ public:
             }
             if (itemId > 0) {
                 for (Inventory::Candidate* it = entry.mList.begin(); it != entry.mList.end();) {
-                    if (kind != fn_8040B394(it->mId)) {
+                    if (kind != DropItem::fn_8040B394(it->mId)) {
                         entry.mList.erase(it);
                     } else {
                         ++it;

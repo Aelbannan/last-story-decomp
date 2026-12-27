@@ -60,4 +60,6 @@ public:
     std::vector<Unk25BBC> mUnk25BBC;  // +0x25BBC, destroyed at 0x80587034
 };
 
+extern ShopColor* lbl_8087F9D0;  // the instance, the original name is unknown
+
 #endif  // SHOPCOLOR_H

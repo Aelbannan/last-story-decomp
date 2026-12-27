@@ -30,7 +30,7 @@ enum {
 #define SET_ICON_SPEED(banner, icon, speed) \
     ((banner)->iconSpeed = ((banner)->iconSpeed & ~(ICON_SPEED_MASK << ((icon) * 2))) | ((speed) << ((icon) * 2)))
 
-GameSaveBanner* lbl_8087F470;  // 0x8087F470, the instance, the original name is unknown
+GameSaveBanner* lbl_8087F470;
 
 // The list of the pictures and texts of the banner. The name is descriptive.
 static const char* const sBannerListName = "/savebanner/savebanner_xx.u16";

@@ -3,14 +3,10 @@
 #include "GameSoundControl.h"
 #include "GameTask.h"
 #include "GameVoice.h"
+#include "Unk805A38F4.h"
 #include "atn/AudioDevice.h"
 #include "atn/SoundManager.h"
 
-extern "C" {
-int fn_805A38F4(const char* name, int category, int active);
-}
-
-// Can one more stream sound of the category be played; everything else can always be played.
 int fn_805A38F4(const char* name, int category, int active) {
     if (name == 0) {
         return 1;

@@ -30,6 +30,7 @@ public:
     virtual void Slot25(atn::MindowsFolder* folder) {}  // 0x8040B4B4
 
     static DropItem* SetTask(atn::Task* parent, int id, int no);  // 0x804093B4
+    static int fn_8040B394(int itemId);    // 0x8040B394: number of the effect for the item
 
     bool IsUnkA() const { return 3 <= mState && mState <= 5; }  // inlined in 0x803FB788, the name is descriptive
 
@@ -37,7 +38,6 @@ private:
     enum { KIND_MAX = 7 };
 
     void fn_8040B200();                    // 0x8040B200: gives the item to the player
-    static int fn_8040B394(int itemId);    // 0x8040B394: number of the effect for the item
 
     atn::EfpFile mUnkF4[KIND_MAX];         // +0xF4, EFP, effects by the kind of the item
     atn::EfpFile mUnk148;                  // +0x148, EFP_GET

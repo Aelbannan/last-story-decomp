@@ -4,10 +4,9 @@
 #include "atn/MatrixUtil.h"
 #include "atn/Model.h"
 #include "revolution/MTX.h"
+#include "Unk80081DC8.h"
 
 #include <algorithm>
-
-extern const atn::Vector3 lbl_807C7030;
 
 namespace Event {
 

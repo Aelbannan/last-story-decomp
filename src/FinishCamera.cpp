@@ -20,8 +20,6 @@
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 
-extern atn::ColliList* lbl_8087EE98;
-
 // 0x80378474
 FinishCamera::FinishCamera()
     : mUnk000(0), mUnk308(0.0f, 0.0f, 0.0f), mUnk314(0.0f, 0.0f, 0.0f), mUnk35C(0), mUnk360(0), mUnk368(0), mUnk394(0),

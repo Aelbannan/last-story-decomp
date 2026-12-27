@@ -45,8 +45,6 @@ namespace gmk {
 struct ScriptParam;
 }
 
-extern "C" int fn_8050CDAC();
-
 namespace MP {
 
 class Manager2;
@@ -869,6 +867,12 @@ public:
 }  // namespace MP
 
 extern MP::Manager2* lbl_8087F610;
+extern int lbl_8087F5D8;  // shown page of the message slots, defined in MP/D2AMpMenuMessageList.cpp
+
+extern "C" {
+void fn_805010C4(MP::CharaSlot* slot);
+void fn_805011D0(MP::CharaSlot* slot);  // brings a character back
+}
 
 inline MP::Manager2* MP::Manager2::Instance() { return lbl_8087F610; }
 

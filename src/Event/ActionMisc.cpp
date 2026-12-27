@@ -4,10 +4,12 @@
 #include <float.h>
 #include <cstring>
 
+#include "ColliAttrManager.h"
 #include "Config.h"
 #include "EnvSeManager.h"
 #include "GameBgm.h"
 #include "GameMessageWindow.h"
+#include "GameSoundControl.h"
 #include "GameTask.h"
 #include "GameUI.h"
 #include "GameVoice.h"
@@ -15,6 +17,8 @@
 #include "MapTask.h"
 #include "NewStaffRoll.h"
 #include "SongManager.h"
+#include "Unk80081DC8.h"
+#include "Unk805A38F4.h"
 #include "Event/Dialog.h"
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
@@ -36,26 +40,6 @@
 #include <cwchar>
 
 #include <boost/bind.hpp>
-
-
-// Members used here of classes whose layout is not known yet.
-struct EnvSoundSetting {
-    unsigned char mUnk00[0x48];  // +0x00
-    int mUnk48;                  // +0x48
-};
-
-extern "C" {
-extern EnvSoundSetting* lbl_8087F0A0;
-extern atn::Vector2 lbl_807C8AB0[3];
-extern const atn::Vector3 lbl_807C7030;  // zero vector
-
-// Sound. The functions that take an atn::SoundHandle are its methods; the comments give their real names.
-int fn_805A38F4(const char* name, int, int);
-
-int fn_803CE160(int, int, int);
-
-// Slots that keep the group of an effect, so that a later action can stop it.
-}
 
 namespace Event {
 
@@ -718,8 +702,8 @@ int ActionEnvSound::vfunc1(Action* action, int mode) {
             }
         } else if (type == 4) {
             int value = action->GetParamInt(1);
-            if (lbl_8087F0A0 != 0) {
-                lbl_8087F0A0->mUnk48 = value;
+            if (ColliAttrManager::instance_ != 0) {
+                ColliAttrManager::instance_->mEnableSe = value;
             }
         }
         break;

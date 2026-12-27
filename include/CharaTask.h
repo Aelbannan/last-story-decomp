@@ -10,6 +10,7 @@
 #include "CharaSightControl.h"
 #include "CharaStatus.h"
 #include "GameScene.h"
+#include "Unk80081DC8.h"
 #include "atn/ColliCapsule.h"
 #include "atn/EfpFile.h"
 #include "atn/LH_Binary.h"
@@ -71,8 +72,6 @@ struct Skill;
 namespace gmk {
 class Cannonball;
 }
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 // sizeof 0x1428 (operator new(0x1428) at 0x8042D140, 0x80431458 and 0x8043E134); the last
 // member ends at 0x1424. Constructor 0x801354B4, destructor 0x80136138, vtable 0x8077C468.

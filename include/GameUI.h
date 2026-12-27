@@ -15,8 +15,7 @@
 #include "atn/static_vector.h"
 #include "std/basic_string.h"
 #include "std/vector.h"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+#include "Unk80081DC8.h"
 
 class CharaTask;
 class EnemyTask;
@@ -25,8 +24,6 @@ class GameTextMessageWindow;
 struct CharaParam;
 struct GameMessage;
 struct SkillEffect;
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 namespace db {
 struct Item;

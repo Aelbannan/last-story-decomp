@@ -2,8 +2,7 @@
 
 #include "CharaTask.h"
 #include "SkillEffect.h"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+#include "Unk80081DC8.h"
 
 void AiTarget::fn_8003E918() {
     mOwner = 0;

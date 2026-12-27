@@ -5,11 +5,12 @@
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
 #include "atn/Vector4.h"
+#include "Unk80081DC8.h"
 
-extern const atn::Vector2 lbl_807C7028(0.0f, 0.0f);
-extern const atn::Vector3 lbl_807C7030(0.0f, 0.0f, 0.0f);
-extern const atn::Vector4 lbl_807C7040(0.0f, 0.0f, 0.0f, 0.0f);
-extern const atn::Quaternion lbl_807C7050(0.0f, 0.0f, 0.0f, 1.0f);
-extern const atn::Matrix3x4 lbl_807C7060(1.0f, 0.0f, 0.0f, 0.0f,
+const atn::Vector2 lbl_807C7028(0.0f, 0.0f);
+const atn::Vector3 lbl_807C7030(0.0f, 0.0f, 0.0f);
+const atn::Vector4 lbl_807C7040(0.0f, 0.0f, 0.0f, 0.0f);
+const atn::Quaternion lbl_807C7050(0.0f, 0.0f, 0.0f, 1.0f);
+const atn::Matrix3x4 lbl_807C7060(1.0f, 0.0f, 0.0f, 0.0f,
                                          0.0f, 1.0f, 0.0f, 0.0f,
                                          0.0f, 0.0f, 1.0f, 0.0f);

@@ -21,17 +21,7 @@ class D3Anime;
 class D3AnimeInstance;
 }  // namespace atn
 
-// Order in which the best equipment for a player is chosen, sizeof 0xF4 (0x80218BB4, 0x80218BC4). The first entry with
-// a difference decides. The names are descriptive.
-struct EquipPriority {
-    struct Entry {
-        int mKind;   // +0x00, 0: end of the list, 1 to 4: a value of ParamCommon, 6: a special effect
-        int mValue;  // +0x04, db::wp::SP::mUnk00
-    };
-
-    int mUnk00;          // +0x00
-    Entry mEntries[30];  // +0x04
-};
+struct PlayerPriority;
 
 // sizeof 0x1CA8. Creator 0x801CFD68, constructor 0x801CFDCC, destructor 0x801D09C0, vtable 0x807827A8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
@@ -151,8 +141,8 @@ public:
     int fn_801DC42C(int playerType, CharaTask* chara, const ArmorItem* item, int giveBack, int take);
     void fn_801DC8C8(int playerType, int category, int number);
     // Return the better one of two.
-    const EquipParam* fn_801DC9A4(const EquipPriority* priority, const EquipParam* a, const EquipParam* b);
-    const ArmsParam* fn_801DCBA8(const EquipPriority* priority, const ArmsParam* a, const ArmsParam* b);
+    const EquipParam* fn_801DC9A4(const PlayerPriority* priority, const EquipParam* a, const EquipParam* b);
+    const ArmsParam* fn_801DCBA8(const PlayerPriority* priority, const ArmsParam* a, const ArmsParam* b);
     // Return the best line that nobody has equipped, 0 if there is none (or nothing better than the current one).
     WeaponItem* fn_801DCDAC(int playerType, int slot, int useCurrent);
     ArmorItem* fn_801DCE88(int playerType, int category, int useCurrent);

@@ -2,19 +2,13 @@
 // RTTI and the assertions, and the reads wait in the thread of the caller with fn_80046228 of AudioDevice.cpp.
 #include <nw4r/snd/snd_DvdSoundArchive.h>
 
+#include "atn/AudioDevice.h"
+
 #include <nw4r/db/db_assert.h>
 
 #include <string.h>
 
 #include <new>
-
-extern "C" {
-void fn_80046228();                                    // 0x80046228: called while a read is not finished
-void fn_80046398(s32 result, DVDFileInfo* pFileInfo);  // 0x80046398: a read is finished
-
-extern int lbl_8087EE80;  // 0x8087EE80: a read has ended
-extern int lbl_8087EE84;  // 0x8087EE84: its result
-}
 
 namespace nw4r {
 namespace snd {

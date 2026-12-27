@@ -1,17 +1,10 @@
 // Memory for the Wi-Fi libraries. The original name of the file is unknown.
+#include "Unk8050D3EC.h"
+
 #include "MP/ManagerMP.h"
 #include "MemoryTag.h"
 #include "atn/DLAllocator.h"
 #include "atn/MemoryManager.h"
-
-extern "C" {
-void fn_8050D3EC();
-void fn_8050D488();
-unsigned char* fn_8050D504(int name, unsigned long size, int align);
-void fn_8050D5BC(int name, unsigned char* block, unsigned long size);
-unsigned char* fn_8050D680(unsigned long name, long size);
-void fn_8050D72C(unsigned long name, unsigned char* block, long size);
-}
 
 static const unsigned int HEAP_SIZE = 0x100000;
 
@@ -34,7 +27,7 @@ void fn_8050D488() {
 }
 
 // The next two are for DWC.
-unsigned char* fn_8050D504(int name, unsigned long size, int align) {
+void* fn_8050D504(int name, u32 size, int align) {
     lbl_8087F628->fn_80509A8C();
     unsigned char* block = sUnk8087F878->Alloc(size, align, MEMORY_TAG_5, "DWCAlloc");
     lbl_8087F628->fn_80509A94();
@@ -44,7 +37,8 @@ unsigned char* fn_8050D504(int name, unsigned long size, int align) {
     return block;
 }
 
-void fn_8050D5BC(int name, unsigned char* block, unsigned long size) {
+void fn_8050D5BC(int name, void* buffer, u32 size) {
+    unsigned char* block = static_cast<unsigned char*>(buffer);
     if (block != 0) {
         if (sUnk8087F878->Contains(block)) {
             lbl_8087F628->fn_80509A8C();
@@ -57,7 +51,7 @@ void fn_8050D5BC(int name, unsigned char* block, unsigned long size) {
 }
 
 // The next two are for the sockets.
-unsigned char* fn_8050D680(unsigned long name, long size) {
+void* fn_8050D680(u32 name, s32 size) {
     lbl_8087F628->fn_80509A8C();
     unsigned char* block = sUnk8087F878->Alloc(size, 32, MEMORY_TAG_5, "DWCAlloc");
     lbl_8087F628->fn_80509A94();
@@ -67,7 +61,8 @@ unsigned char* fn_8050D680(unsigned long name, long size) {
     return block;
 }
 
-void fn_8050D72C(unsigned long name, unsigned char* block, long size) {
+void fn_8050D72C(u32 name, void* buffer, s32 size) {
+    unsigned char* block = static_cast<unsigned char*>(buffer);
     if (block != 0) {
         if (sUnk8087F878->Contains(block)) {
             lbl_8087F628->fn_80509A8C();

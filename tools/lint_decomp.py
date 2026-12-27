@@ -328,26 +328,41 @@ _RECORD_VOID_POINTERS = {
     ),
     "include/atn/SoundCore.h": re.compile(r"^\s*const void\* mUnkB4;"),
     "src/atn/SoundManager.cpp": re.compile(r"^void SoundManager::fn_800CFD18\(const void\* owner, int fadeFrames\) \{"),
-    # Callbacks of the match library, whose types it gives: DWCUserSendCallback and DWCUserRecvCallback in
-    # dwc/dwc_transport.h end with void* param. 0x8050AA90 and 0x8050AAD4 cut the player number to the u8 of these types.
+    # Callbacks of the DWC library, whose types end with void* param (the DWC...Callback types in dwc/dwc.h). The manager
+    # passes these functions to the library (0x80509F4C, 0x8050AB5C, 0x8050B228, 0x8050CFCC).
     "src/atn/net/Manager.cpp": re.compile(
-        r"^void (?:Manager::fn_8050AA70\(int size, unsigned char id, void\* param\) \{"
-        r"|Manager::fn_8050AA9C\(unsigned char id, const unsigned char\* data, int size, void\* param\) \{"
-        r"|fn_806CDF30\(void \(\*callback\)\(int size, unsigned char id, void\* param\), void\* param\);"
-        r"|fn_806CDF60\(void \(\*callback\)\(unsigned char id, const unsigned char\* data, int size, void\* param\), void\* param\);)\s*$"
+        r"^(?:void|int) Manager::fn_8050(?:AA70|AA9C|AAE0|AAE4|ADA8|ADF4|AE40|B01C|B1A8|B1AC|B1E0|B228|B674|B760|B780)"
+        r"\([^()]*, void\* param\) \{\}?\s*$"
     ),
+    # The same. EvaluateFunc and AcceptFunc get the last argument of DWCEvalCallback and DWCAttemptCallback unchanged
+    # (0x8050B760, 0x8050B780).
     "include/atn/net/Manager.h": re.compile(
-        r"^    static void fn_8050AA(?:70\(int size, unsigned char id|9C\(unsigned char id, const unsigned char\* data, int size), void\* param\);\s*$"
+        r"^\s*(?:static (?:void|int) fn_8050(?:AA70|AA9C|AAE0|AAE4|ADA8|ADF4|AE40|B01C|B1A8|B1AC|B1E0|B228|B674|B760|B780)"
+        r"|typedef int \(\*(?:EvaluateFunc|AcceptFunc)\))\([^()]*, void\* param\);\s*$"
+    ),
+    # The two functions of the game for EvaluateFunc and AcceptFunc.
+    "src/MP/Manager2.cpp": re.compile(
+        r"^int fn_804ED(?:B10\(int server|CD0\(const unsigned char\* data), void\* param\)(?:;| \{)\s*$"
+    ),
+    # Allocators for the libraries, which give the types: DWCAllocFunc and DWCFreeFunc of dwc/dwc_alloc.h (0x80508DA0)
+    # and the alloc and free of SOLibraryConfig in revolution/SO.h (0x80508FB0).
+    "include/Unk8050D3EC.h": re.compile(
+        r"^(?:void\* fn_8050D(?:504\(int name, u32 size, int align|680\(u32 name, s32 size)"
+        r"|void fn_8050D(?:5BC\(int name, void\* block, u32 size|72C\(u32 name, void\* block, s32 size))\);"
+    ),
+    "src/unk/unk_8050D3EC.cpp": re.compile(
+        r"^(?:void\* fn_8050D(?:504\(int name, u32 size, int align|680\(u32 name, s32 size)"
+        r"|void fn_8050D(?:5BC\(int name, void\* buffer, u32 size|72C\(u32 name, void\* buffer, s32 size))\) \{"
     ),
     # Callbacks for WPADRegisterAllocator, whose types the library gives: WUDAllocFunc is void* (*)(u32) and WUDFreeFunc is
     # BOOL (*)(void*) (0x800DDA70 and the constructor of atn::WiiPad).
     "src/atn/WiiPad.cpp": re.compile(
         r"^static (?:void\* AllocCallback\(u32 size\)|BOOL FreeCallback\(void\* block\)) \{"
     ),
-    # fn_80232B88 returns the key that nbEffGroup has stored. source is what PlayEx gets as its const void*: the model or
-    # one of its matrices, told apart by the type (0x8023AE34).
+    # source is what PlayEx gets as its const void*: the model or one of
+    # its matrices, told apart by the type (0x8023AE34).
     "src/atn/EffectManager.cpp": re.compile(
-        r"^(?:const void\* fn_80232B88\(\);|\s+const void\* source = info->mModel;)\s*$"
+        r"^\s+const void\* source = info->mModel;\s*$"
     ),
     # Declaration of the NAND library, whose buffer is a void*.
     "src/atn/NandManager.cpp": re.compile(
@@ -458,7 +473,7 @@ _AREA_CALLBACK_LINES = {
 _EFFECT_POINTER_LINE = re.compile(
     r"^(?:.*\b(?:Locator|SetKey|IsGroup|fn_8022FAC4|nbEffGroup|fn_80232B98|fn_80232BEC|fn_80232D04|fn_80232FF4|"
     r"fn_802330A4|fn_80233158|fn_802331B0|fn_80233260)\([^()]*const void\* (?:key|source),.*|"
-    r"    const void\* (?:mKey|mSource);\s*|static const void\* sKey;\s*|extern \"C\" const void\* fn_80232B88\(\) \{\s*)$"
+    r"    const void\* (?:mKey|mSource);\s*|static const void\* sKey;\s*|extern \"C\" const void\* fn_80232B88\(\) \{\s*|const void\* fn_80232B88\(\);\s*)$"
 )
 _EFFECT_POINTER_FILES = ("include/atn/EffSystem.h", "src/atn/EffSystem.cpp")
 

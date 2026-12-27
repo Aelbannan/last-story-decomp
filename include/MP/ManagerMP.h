@@ -6,15 +6,21 @@
 #include "MP/PacketPackMP.h"
 #include "atn/net/Manager.h"
 
-extern "C" int fn_806B0DE0();
-extern "C" int fn_806A8E70();
-
 namespace MP {
 class ManagerMP;
 }
 
 extern "C" MP::ManagerMP* lbl_8087F628;
 extern MP::PacketPackMP* lbl_8087F62C;
+extern int lbl_8087F630;  // number of players of a LAN match
+
+// Callbacks of the network thread in MP/Manager2.cpp, also used by the menus.
+int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
+int fn_804F7F1C();                                    // is something being loaded or saved
+
+// Condition of every search, in MP/Manager2.cpp: "lw_debug" and 1.
+extern char lbl_80791B00[];
+extern int lbl_8087E160;
 
 namespace MP {
 

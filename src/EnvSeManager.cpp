@@ -11,6 +11,8 @@
 #include "GameVoice.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
+#include "Unk80081DC8.h"
+#include "Unk805A38F4.h"
 #include "atn/AudioDevice.h"
 #include "atn/ColliUtil.h"
 #include "atn/Csv.h"
@@ -23,12 +25,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
-
-extern "C" {
-int fn_805A38F4(const char* name, int, int);
-}
 
 EnvSeManager* EnvSeManager::SetTask(atn::Task* parent) {
     if (parent != 0 && instance_ == 0) {

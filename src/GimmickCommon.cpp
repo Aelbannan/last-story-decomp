@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "GimmickManager.h"
 #include "TownTask.h"
+#include "Unk80081DC8.h"
 #include "atn/Crc.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"
@@ -77,8 +78,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 namespace gmk {
 

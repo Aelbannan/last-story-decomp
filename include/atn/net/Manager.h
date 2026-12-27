@@ -12,16 +12,9 @@
 #include "atn/SingletonNoStatic.h"
 #include "atn/net/FuncMessage.h"
 #include "atn/static_vector.h"
+#include "dwc/dwc.h"
 #include "dwc/dwc_account.h"
 #include "std/basic_string.h"
-
-extern "C" unsigned char fn_806B0E30();     // 0xFF while not connected
-extern "C" unsigned char fn_806B1250();     // 0xFF while not connected
-extern "C" int fn_806B1170(int id);         // is the console connected
-extern "C" int fn_806A8E40();               // -1 while not connected
-extern "C" int fn_806B3C20();
-extern "C" void fn_806CDE80(int id);
-extern "C" void fn_806CE060(unsigned long time);
 
 namespace atn {
 namespace net {
@@ -312,8 +305,8 @@ public:
 
         typedef int (*ReceiveFunc)(unsigned int id, const unsigned char* data, unsigned int size);
         typedef int (*SettingFunc)(UserSetting* setting, int write);
-        typedef int (*EvaluateFunc)(int server, int arg1);
-        typedef int (*AcceptFunc)(const unsigned char* data, int arg1);
+        typedef int (*EvaluateFunc)(int server, void* param);
+        typedef int (*AcceptFunc)(const unsigned char* data, void* param);
         typedef int (*SaveFunc)(UserData* data, int size);
         typedef int (*StateFunc)();
 
@@ -384,7 +377,7 @@ public:
     void fn_8050A5F0();
     int fn_8050A638(int arg1);
     void fn_8050AB5C(int error, int profile);
-    int fn_8050B7F0(const unsigned char* data, int size, int id, int reliable);  // 0x8050B7F0: sends
+    int fn_8050B7F0(const unsigned char* data, int size, unsigned char id, int reliable);  // 0x8050B7F0: sends
     const char* fn_8050B96C(int state) const;                          // 0x8050B96C: name of a state
     int fn_8050BAC8();                                                 // 0x8050BAC8: 0 if a player has changed
     int fn_8050BDC8();                                                 // 0x8050BDC8: tells the others who this is
@@ -398,24 +391,24 @@ public:
     static void fn_8050A964(unsigned int index, const unsigned char* data);
     static void fn_8050A984(unsigned int index, const unsigned char* data);
     static void fn_8050A994(unsigned int index, const unsigned char* data);
-    static void fn_8050AA70(int size, unsigned char id, void* param);
+    static void fn_8050AA70(int size, u8 id, void* param);
     static void fn_8050AA90(int size, int id);
-    static void fn_8050AA9C(unsigned char id, const unsigned char* data, int size, void* param);
-    static void fn_8050AAD4(int id, const unsigned char* data, int size);
-    static void fn_8050AAE0();
-    static void fn_8050AAE4(int error, int profile);
-    static void fn_8050ADA8();
-    static void fn_8050ADF4();
-    static void fn_8050AE40(int error, int changed);
-    static void fn_8050B01C(unsigned char id);
-    static void fn_8050B1A8();
-    static void fn_8050B1AC(int error, int closed);
-    static void fn_8050B1E0(int value, unsigned int id);
-    static void fn_8050B228(int error, int cancel, int arg2, int arg3, int arg4, int arg5);
+    static void fn_8050AA9C(u8 id, u8* data, int size, void* param);
+    static void fn_8050AAD4(int id, u8* data, int size);
+    static void fn_8050AAE0(int error, BOOL isLocal, BOOL isServer, u8 id, int index, void* param);
+    static void fn_8050AAE4(int error, int profile, void* param);
+    static void fn_8050ADA8(int index, void* param);
+    static void fn_8050ADF4(int deletedIndex, int sourceIndex, void* param);
+    static void fn_8050AE40(int error, BOOL changed, void* param);
+    static void fn_8050B01C(u8 id, void* param);
+    static void fn_8050B1A8(int index, u8 status, const char* statusString, void* param);
+    static void fn_8050B1AC(int error, int closed, void* param);
+    static void fn_8050B1E0(int latency, u8 id, void* param);
+    static void fn_8050B228(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param);
     static void fn_8050B65C(int error);
-    static void fn_8050B674();
-    static int fn_8050B760(int id, int arg1);
-    static int fn_8050B780(const unsigned char* data, int arg1);
+    static void fn_8050B674(int index, void* param);
+    static int fn_8050B760(int index, void* param);
+    static int fn_8050B780(u8* data, void* param);
     static int fn_8050BA6C(unsigned char** ids);
     bool fn_8050C16C() const;  // 0x8050C16C: has the service an error
     static int fn_8050CFCC();  // main function of the thread, an OSThreadFunc that ignores its argument
@@ -598,7 +591,7 @@ public:
     int mTimes[4];                      // +0x004: frame of the last call of each kind, -1 after an error
     static_vector<Entry, 65> mEntries;  // +0x014
     Callback mCallback;                 // +0x734
-    int mUnk738;                        // +0x738
+    u8 mUnk738[4];                      // +0x738: is the name a forbidden word; only the first is used
     int mUnk73C;                        // +0x73C: error of the authentication
     int mCategory;                      // +0x740
     int mScore;                         // +0x744

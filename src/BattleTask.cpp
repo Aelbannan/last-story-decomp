@@ -59,16 +59,18 @@
 #include "atn/StringUtil.h"
 #include "chr/ControlBase.h"
 #include "db/CharaParam.h"
+#include "db/ColorPalette.h"
 #include "db/Database.h"
 #include "db/EquipParam.h"
 #include "db/Growth.h"
 #include "db/Item.h"
 #include "db/Skill.h"
+#include "db/SpText.h"
+#include "db/TreasureTable.h"
 #include "gmk/ScriptParam.h"
 #include "macros.h"
+#include "Unk80081DC8.h"
 #include "Unk800EFB78.h"
-
-extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 
 // The names of these constants are not known.
 static const char* const UI_SEEK = "/data/d2anime/ui_seek.d2a";
@@ -175,12 +177,6 @@ struct ExplodeParam {
     atn::Vector3 mRotation;  // +0x10
     int mUnk1C;              // +0x1C
 };
-
-extern "C" {
-int fn_8021E48C(int id, unsigned int flags);  // draws an entry of a treasure table
-const char* fn_8020BD78(int no);  // name of a state of a weapon (?)
-int fn_8021BE98(wchar_t* name, const db::wp::SP* sp);  // text of a special effect of a weapon; 0 without one
-}
 
 
 BattleTask* BattleTask::instance_;

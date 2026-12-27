@@ -7,6 +7,7 @@
 
 
 #include "AIManager.h"
+#include "ApplySkill.h"
 #include "ArenaTask.h"
 #include "Arms.h"
 #include "AttackInfo.h"
@@ -25,10 +26,12 @@
 #include "FriendManager.h"
 #include "GameBgm.h"
 #include "GameEventScript.h"
+#include "GameLoadTask.h"
 #include "GameOverTask.h"
 #include "GameMessageWindow.h"
 #include "GamePauseTask.h"
 #include "GameSaveBackground.h"
+#include "GameSaveBanner.h"
 #include "GameSoundControl.h"
 #include "GameTextMessageWindow.h"
 #include "GameTimer.h"
@@ -66,6 +69,7 @@
 #include "TownTask.h"
 #include "TutorialPopup.h"
 #include "TutorialTask.h"
+#include "Unk8004B20C.h"
 #include "Unk8087F534.h"
 #include "atn/AudioDevice.h"
 #include "atn/EffectManager.h"
@@ -92,6 +96,7 @@
 #include "atn/WiiPad.h"
 #include "atn/ColliBase.h"
 #include "atn/CompositedTexture.h"
+#include "atn/EffSystem.h"
 #include "chr/ControlBase.h"
 #include "chr/ControlWall.h"
 #include "db/TutorialInfo.h"
@@ -104,6 +109,7 @@
 #include "db/MapTable.h"
 #include "db/MotionTable.h"
 #include "db/Skill.h"
+#include "db/StrategyAiTable.h"
 #include "gmk/ScriptParam.h"
 #include "gmk/Unk8044D710.h"
 #include "std/algorithm_more.h"
@@ -111,28 +117,6 @@
 
 #include <revolution/os/OSTime.h>
 #include <revolution/vi/vi.h>
-
-extern const atn::Vector3 lbl_807C6B90;
-
-// Functions of other files that are not decompiled yet.
-extern "C" {
-OSCalendarTime fn_8004B20C();
-void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
-                 const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-void fn_802328DC(int a);
-const AiNumbers* fn_8021CF08(int id, int no);
-}
-
-// Instances of other classes. The original names are unknown.
-extern int lbl_8087DD64;
-extern atn::PostFxManager* lbl_8087EF8C;
-extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
-extern int lbl_8087F470;
-extern ShopBuySell* lbl_8087F9C8;
-extern ShopColor* lbl_8087F9D0;
-extern ShopIdentify* lbl_8087F9D8;
-extern ShopUpGrade* lbl_8087F9E0;
-extern TacView* lbl_8087F9F8;
 
 GameTask::StageSelectData GameTask::stageSelectData_;
 GameTask* GameTask::instance_;
@@ -4105,9 +4089,9 @@ void GameTask::fn_80373AE8() {
             mUnk55AC = 1;
             mFadeCapture->mActive = 1;
             mReplayBuffer->fn_805704B0();
-            fn_802328DC(60);
+            atn::eff::fn_802328DC(60);
             SkillEffectManager::instance_->fn_8059D17C();
-            fn_802328DC(0);
+            atn::eff::fn_802328DC(0);
             if (ArenaTask::instance_ != 0) {
                 ArenaTask::instance_->fn_80043D58(3);
             }
@@ -4173,9 +4157,9 @@ void GameTask::fn_80373FC4() {
     mCamera.SetMode(6);
     mCamera.fn_803903E0(position, -rotation.y, 1);
 
-    fn_802328DC(60);
+    atn::eff::fn_802328DC(60);
     SkillEffectManager::instance_->fn_8059D17C();
-    fn_802328DC(0);
+    atn::eff::fn_802328DC(0);
     atn::EffectManager::instance_->fn_80373084(0);
     atn::EffectManager::instance_->SetTaskPause(1);
     if (mUnkD18.mUnk394 != 0) {
@@ -4329,7 +4313,7 @@ void GameTask::fn_80374964(int state) {
         if (player->IsUnkI()) {
             const db::Skill* skill = db::GetSkill(10001);
             DamageResult result;
-            fn_8003EA3C(&result, skill, player, player, 0, lbl_807C6B90, 0, 0);
+            fn_8003EA3C(&result, skill, player, player, 0, &lbl_807C6B90, 0, 0);
         }
         player->mStatus.fn_80133B30(0);
         player->mStatus.ResetHpMp();
@@ -4453,8 +4437,8 @@ void GameTask::fn_80375194(int id, int no, float length) {
 }
 
 // 0x80375254
-const AiNumbers* GameTask::fn_80375254() const {
-    const AiNumbers* result = fn_8021CF08(mUnk5644, mUnk5640);
+const StrategyAi* GameTask::fn_80375254() const {
+    const StrategyAi* result = fn_8021CF08(mUnk5644, mUnk5640);
     if (result == 0) {
         result = fn_8021CF08(0, mUnk5640);
     }

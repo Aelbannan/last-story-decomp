@@ -49,4 +49,6 @@ private:
     int mUnk25C94;                                 // +0x25C94, 0x805850C8, first visible line in buy list
 };
 
+extern ShopBuySell* lbl_8087F9C8;  // the instance, the original name is unknown
+
 #endif  // SHOPBUYSELL_H

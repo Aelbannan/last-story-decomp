@@ -11,16 +11,12 @@
 #include "atn/IRender.h"
 #include "atn/MatrixUtil.h"
 #include "atn/RenderManager.h"
+#include "atn/Vector3.h"
 #include "db/CharaParam.h"
 
 #include <float.h>
 #include <math.h>
 #include <revolution/MTX.h>
-
-extern "C" {
-f32 PSVECSquareMag(const Vec* v);
-
-}
 
 ChaseManager* ChaseManager::sInstance;
 

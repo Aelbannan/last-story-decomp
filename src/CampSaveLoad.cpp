@@ -7,6 +7,7 @@
 
 #include "Config.h"
 #include "GameLoadBackground.h"
+#include "GameLoadTask.h"
 #include "GameSaveBackground.h"
 #include "GameSaveData.h"
 #include "GameTask.h"
@@ -33,8 +34,6 @@
 #ifndef MAX
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
-
-extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 
 int lbl_8087D990 = -1;
 MenuSaveTask* MenuSaveTask::instance_;

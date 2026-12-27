@@ -8,14 +8,11 @@
 #include "Event/Sequence.h"
 #include "GameTask.h"
 #include "SetConfig.h"
+#include "Unk8010D98C.h"
 #include "atn/MemoryManager.h"
 
 // The objects that run the actions of an event, and the methods of Event::Sequence that use them. The name of the
 // original file is not known.
-extern "C" {
-Event::ActionProcessor* fn_8010DB54(int type);  // BehaviorFollow, BehaviorGesture or BehaviorMoveTo
-}
-
 namespace Event {
 
 // One object of every class, in the order of the classes in their headers.

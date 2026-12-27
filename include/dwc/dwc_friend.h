@@ -2,6 +2,7 @@
 #ifndef DWC_FRIEND_H
 #define DWC_FRIEND_H
 
+#include "dwc/dwc.h"
 #include "dwc/dwc_account.h"
 
 #include "gp.h"
@@ -11,10 +12,6 @@
 extern "C" {
 #endif
 
-typedef void (*DWCUpdateServersCallback)(int error, BOOL changed, void* param);
-typedef void (*DWCFriendStatusCallback)(int index, u8 status, const char* statusString, void* param);
-typedef void (*DWCDeleteFriendCallback)(int deletedIndex, int sourceIndex, void* param);
-typedef void (*DWCBuddyFriendCallback)(int index, void* param);
 typedef void (*DWCSaveToServerCallback)(BOOL success, BOOL isPublic, void* param);
 
 // 0x68 bytes
@@ -47,14 +44,7 @@ typedef struct DWCFriendControl {
     /* 0x60 */ GPProfile* mProfiles; // argument of the search for reverse buddies
 } DWCFriendControl;
 
-u8 fn_806ABCF0(const DWCAccount* account, char* statusString);
 u8 fn_806ABD00(const DWCAccount* account, u8* maxEntry, u8* numEntry, char* statusString);
-BOOL fn_806ABE70(const char* statusString);
-BOOL fn_806ABEE0(char* statusString);
-BOOL fn_806ABF40(void);
-void DWC_DeleteBuddyFriendData(DWCAccount* account);
-BOOL fn_806AC070(DWCBuddyFriendCallback callback, void* param);
-BOOL fn_806AC0A0(char* data, void* param);
 void fn_806AC210(DWCFriendControl* control, GPConnection* connection, const u16* playerName, DWCAccount* list,
                  int listLength);
 void fn_806AC360(void);

@@ -43,4 +43,9 @@ public:
     unsigned char mUnk14F64[0x1C];    // +0x14F64, unknown
 };
 
+extern GameSaveData* lbl_8087F460;       // save data for the next GameTask
+extern GameSaveDataHeader lbl_807C8508;  // header of the save data that was loaded
+extern int lbl_8087DD60;                 // slot of the save data for the next GameTask
+extern int lbl_8087DD64;                 // and its version
+
 #endif  // GAMELOADTASK_H

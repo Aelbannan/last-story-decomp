@@ -2,15 +2,12 @@
 #include <nw4r/snd/snd_SoundArchive.h>
 #include <nw4r/snd/snd_SoundArchiveFile.h>
 
+#include "atn/AudioDevice.h"
+
 #include <nw4r/db/db_assert.h>
 
 #include <stdio.h>
 #include <string.h>
-
-extern "C" {
-extern unsigned int* lbl_8087EE88;  // 0x8087EE88: one bit for each file that is in the folder below
-extern char* lbl_8087EE8C;          // 0x8087EE8C: "stream"
-}
 
 namespace nw4r {
 namespace snd {

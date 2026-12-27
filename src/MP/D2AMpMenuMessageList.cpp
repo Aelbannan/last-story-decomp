@@ -17,8 +17,6 @@
 #include "atn/Pad.h"
 #include "atn/SE.h"
 
-extern int lbl_8087F5D8;  // shown page of the message slots, also used by D2AMpMenuSetMessage
-
 namespace MP {
 
 static const unsigned int sCustomDataCrc = atn::crc32("CustomData");

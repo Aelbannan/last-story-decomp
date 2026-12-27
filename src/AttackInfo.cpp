@@ -1,6 +1,5 @@
 #include "AttackInfo.h"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+#include "Unk80081DC8.h"
 
 // 0x800E2A24
 void AttackInfo::fn_800E2A24() {

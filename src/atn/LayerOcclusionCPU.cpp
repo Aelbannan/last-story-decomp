@@ -12,6 +12,7 @@
 #include "atn/ModelChunk.h"
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
+#include "Unk80081DC8.h"
 
 #include <algorithm>
 #include <math.h>
@@ -19,10 +20,6 @@
 #include <revolution/GX.h>
 #include <revolution/OS.h>
 #include <types.h>
-
-extern "C" {
-extern const atn::Matrix3x4 lbl_807C7060;  // identity
-}
 
 namespace atn {
 

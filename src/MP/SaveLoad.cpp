@@ -3,20 +3,13 @@
 #include <string.h>
 
 #include "GameLoadBackground.h"
+#include "GameLoadTask.h"
 #include "GameSaveBackground.h"
 #include "GameSaveLoadCommon.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
+#include "Unk8004B20C.h"
 #include "atn/Loader.h"
-
-extern int lbl_8087DD60;                 // slot of the save data for the next GameTask
-extern int lbl_8087DD64;                 // and its version
-extern GameSaveData* lbl_8087F460;       // save data for the next GameTask
-extern GameSaveDataHeader lbl_807C8508;  // header of the save data that was loaded
-
-extern "C" {
-OSCalendarTime fn_8004B20C();                     // the current time
-}
 
 namespace MP {
 

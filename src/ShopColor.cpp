@@ -17,12 +17,7 @@
 #include "atn/StringUtil.h"
 #include "db/Item.h"
 
-extern "C" {
-void fn_80580D84(atn::D2A_Task* task);
-void fn_80580DB4(ShopColor::Layout* layout);
-}
-
-ShopColor* lbl_8087F9D0;  // the instance, the original name is unknown
+ShopColor* lbl_8087F9D0;
 
 ShopColor* ShopColor::fn_80586DB4(atn::Task* parent, int arg1, int arg2) {
     if (lbl_8087F9D0 == 0) {

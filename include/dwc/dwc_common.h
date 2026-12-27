@@ -7,8 +7,10 @@
 #include <types.h>
 
 // The SDK's null is a pointer: the library compares pointers with it unsigned (cmplw).
+#ifndef __cplusplus
 #undef NULL
 #define NULL ((void*)0)
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -58,7 +60,7 @@ typedef enum DWCErrorType {
 } DWCErrorType;
 
 // Error state of the library: get, test, set (error, detailed code), clear.
-int fn_806A7020(int* code, int* type);
+int fn_806A7020(int* code, u32* type);  // the type is unsigned in 0x8050C16C
 BOOL fn_806A7110(void);
 void fn_806A7130(int error, int code);
 void fn_806A70E0(void);

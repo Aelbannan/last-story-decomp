@@ -1,8 +1,7 @@
 #include "atn/SoundHandle.h"
 
 #include "atn/SoundCore.h"
-
-extern const atn::Vector3 lbl_807C7030;  // zero vector
+#include "Unk80081DC8.h"
 
 namespace atn {
 

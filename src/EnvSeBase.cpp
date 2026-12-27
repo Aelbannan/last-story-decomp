@@ -10,6 +10,7 @@
 #include "Event/Manager.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
+#include "Unk80081DC8.h"
 #include "atn/AudioDevice.h"
 #include "atn/ColliUtil.h"
 #include "atn/Csv.h"
@@ -28,8 +29,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 static const char* const sUnk8074B658[] = {
     "Point",

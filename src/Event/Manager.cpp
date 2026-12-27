@@ -34,6 +34,9 @@
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "SkillEffectManager.h"
+#include "Unk80081DC8.h"
+#include "Unk8010D98C.h"
+#include "Unk805A38F4.h"
 #include "atn/AudioDevice.h"
 #include "atn/ConstantCurve.h"
 #include "atn/D2A_Task.h"
@@ -62,18 +65,10 @@
 
 #include <nw4r/math/math_triangular.h>
 
-extern "C" {
-void fn_8010D98C();
-extern const atn::Vector2 lbl_807C7028;  // (0, 0)
-
-int fn_805A38F4(const char* name, int, int);
-}
-
 namespace atn {
 inline Light* RenderManager::fn_804848C4() const { return mScene->GetLight(0); }
 }  // namespace atn
 
-// Places of the text of ActionMessagePrint; the original name is unknown.
 atn::Vector2 lbl_807C8AB0[3] = {
     atn::Vector2(0.5f, 0.81f),
     atn::Vector2(0.5f, 0.5f),

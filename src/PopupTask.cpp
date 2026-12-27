@@ -11,6 +11,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "SetConfig.h"
+#include "Unk80081DC8.h"
 #include "atn/D2A_Task.h"
 #include "atn/DrawHelper.h"
 #include "atn/Font.h"
@@ -19,8 +20,6 @@
 #include "atn/RenderManager.h"
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
-
-extern const atn::Vector3 lbl_807C7030;  // zero vector
 
 PopupTask* lbl_8087F8A8;
 

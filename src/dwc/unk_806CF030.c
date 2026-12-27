@@ -1,4 +1,5 @@
 #include "dwc/dwc_common.h"
+#include "dwc/dwc_init.h"
 
 typedef struct DWCNode {
     u8 mUnk00[0x18];

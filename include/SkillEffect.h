@@ -21,11 +21,11 @@ struct SkillEffect {
     SkillEffect();
     ~SkillEffect();
 
-    // Inlined in 0x8059B670 and 0x80599C70.
+    // 0x8013C514, inlined in 0x8059B670 and 0x80599C70. The name is descriptive.
     bool IsActive() const { return mSkill != 0 && mState != 3; }
     // Inlined in 0x8059D310, the name is from the offset.
     const db::SkillBase* GetUnk080() const { return &mUnk080; }
-    float GetRadius() const { return mRadius * mScale; }  // inlined in Em205Ogre, name descriptive
+    float GetRadius() const { return mRadius * mScale; }  // 0x8013C544, inlined in Em205Ogre, name descriptive
     // Inlined in 0x805989A8 and 0x80599458, the name is descriptive.
     void UpdateMatrix() {
         mMatrix.SetIdentity();
@@ -60,10 +60,7 @@ struct SkillEffect {
     bool fn_80599C94(const CharaTask* chara) const;                 // does it apply to the character
     bool fn_80599D64(const CharaTask* chara, int checkSide) const;  // is the character hit by it
     float fn_80599FB8(int a) const;                                 // scale for its effects; without a also for 15 to 150
-    // Weak functions in the game, names unknown.
-    bool fn_8013C514() const { return mSkill != 0 && mState != 3; }  // is it active
-    const atn::Vector3& fn_8013C53C() const { return mPosition; }
-    float fn_8013C544() const { return mRadius * mScale; }
+    const atn::Vector3& fn_8013C53C() const { return mPosition; }  // weak function in the game, name unknown
 
     void fn_8059A000(const atn::Vector3& position);                 // plays the effect Skill +0xB0 there
     void fn_8059A0B8(const atn::EffFile* eff);

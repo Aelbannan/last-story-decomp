@@ -23,7 +23,6 @@
 
 extern int lbl_8087DCCC;
 extern int lbl_8087F434;
-extern GameSaveData* lbl_8087F460;
 
 GameOverTask* lbl_8087F440;
 

@@ -1,10 +1,7 @@
+#include "Unk8006969C.h"
 #include "Unk80442B50.h"
 
 #include <stddef.h>
-
-// Byte order of the processor, the names are unknown.
-extern "C" int fn_8006969C();  // 0x8006969C: is it big endian
-extern "C" int fn_800696B4();  // 0x800696B4: is it little endian
 
 // All names but the addresses are descriptive.
 

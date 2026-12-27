@@ -9,6 +9,7 @@
 #include <wchar.h>
 
 #include "AIManager.h"
+#include "ApplySkill.h"
 #include "Arms.h"
 #include "AttackInfo.h"
 #include "BattleTask.h"
@@ -84,64 +85,27 @@
 #include "gmk/Item.h"
 #include "std/ios_base/Init.h"
 
-namespace MP {
-
 int lbl_8087E160 = 1;  // version, sent as lbl_80791B00 when the consoles look for each other
 char lbl_80791B00[] = "lw_debug";
-}
-
-// The options of fn_8003EA3C, sizeof 0x18. Descriptive name.
-struct SkillOption {
-    SkillOption() : mUnk00(1), mUnk04(1.0f), mUnk08(1.0f), mUnk0C(0), mUnk10(1.0f), mUnk14(0) {}
-
-    int mUnk00;    // +0x00
-    float mUnk04;  // +0x04
-    float mUnk08;  // +0x08
-    int mUnk0C;    // +0x0C
-    float mUnk10;  // +0x10
-    int mUnk14;    // +0x14
-};
 
 extern "C" {
-
-int fn_806ABE70(const char* text);  // sets the own status text that the friends see
-int fn_806ABEE0(char* text);        // and returns it
-
-void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                 unsigned int flags, const SkillOption* option, int, int);  // applies the damage of a skill
-void fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
-                 unsigned int flags);  // applies the effect of an item
-
 int fn_80698828(int type);
-
-// Functions of this file that are not written yet.
-
 wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
-// Values of a match that the matchmaking service has found; the last argument is the default.
-int fn_806B3AE0(int server, const char* key, int value);
-const char* fn_806B3B80(int server, const char* key, const char* value);
-void fn_805011D0(MP::CharaSlot* slot);  // brings a character back
-void fn_805010C4(MP::CharaSlot* slot);
 }
 
 namespace MP {
 int fn_804ED76C(atn::net::UserSetting* data, int write);
-int fn_804EDB10(int server, int);
-int fn_804EDCD0(const unsigned char* data, int);
+int fn_804EDB10(int server, void* param);
+int fn_804EDCD0(const unsigned char* data, void* param);
 int fn_804EE044(unsigned int id, const unsigned char* data, unsigned int size);
+void fn_804F60E4(int error, Ranking::Entry* entries);
 }
 
 // Callbacks of the network thread (atn::net::Manager::Callbacks).
-void fn_804F60E4(int error, MP::Ranking::Entry* entries);
 int fn_804F7ECC(atn::net::UserData* list, int size);
-int fn_804F7EF4(atn::net::UserData* list, int size);
-int fn_804F7F1C();
 int fn_804F7F38();
 
 extern unsigned char lbl_8087F614;  // the countdown in the lobby runs
-extern int lbl_8087F5D8;  // page of the voices
-extern const SkillOption lbl_807C6B90;  // the default options
-extern int lbl_8087F630;
 
 namespace MP {
 
@@ -5493,7 +5457,7 @@ int fn_804ED76C(atn::net::UserSetting* data, int write) {
 }
 
 // How well a match of the matchmaking service fits, -1 if it does not.
-int fn_804EDB10(int server, int) {
+int fn_804EDB10(int server, void* param) {
     int result = 128 << 16;
     const atn::net::UserData* list = lbl_8087F628->GetUserData();
     int version = fn_806B3AE0(server, lbl_80791B00, 66666);
@@ -5534,7 +5498,7 @@ error:
 }
 
 // Whether another console may join.
-int fn_804EDCD0(const unsigned char* data, int) {
+int fn_804EDCD0(const unsigned char* data, void* param) {
     if (lbl_8087F628->IsHost(lbl_8087F628->GetMyId()) == 1) {
         if (lbl_8087F628->GetUnk25C() == 1 && lbl_8087F610->mState.mState != STATE_LOBBY) {
             return 0;

@@ -6,13 +6,11 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFxManager.h"
 #include "atn/RenderManager.h"
+#include "Unk80068DB0.h"
 
 #include <revolution/GX.h>
 #include <revolution/OS.h>
 #include <string.h>
-
-// 0x8006945C: makes DXT1 blocks from pixels in the order red, green, blue, alpha.
-extern "C" void fn_8006945C(const unsigned char* pixels, int width, int height, unsigned char* blocks);
 
 namespace atn {
 

@@ -6,6 +6,7 @@
 #include <boost/lexical_cast.hpp>
 
 #include "AIManager.h"
+#include "ApplySkill.h"
 #include "ArenaTask.h"
 #include "AttackInfo.h"
 #include "BattleResult.h"
@@ -64,34 +65,13 @@
 #include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "db/CharaParam.h"
+#include "db/EventTable.h"
 #include "db/Growth.h"
 #include "db/Item.h"
 #include "db/MapTable.h"
 #include "db/Skill.h"
 #include "db/TreasureBoxParam.h"
 #include "gmk/ScriptParam.h"
-
-// Entry of the list of events, sizeof 0x60 (0x8020F71C). The type names are unknown, the member names descriptive.
-struct EventInfo {
-    int mId;                       // +0x00
-    unsigned char mUnk04[0x40];    // +0x04, unknown
-    int mStartType;                // +0x44, 1 and 3 wait until the picture is dark, 2 starts from the current camera
-    int mEndType;                  // +0x48, 1 cuts back to the player, 2 moves the camera
-    unsigned int mFlags;           // +0x4C
-    Event::AutoLightFix mAutoLightFix;  // +0x50
-};
-class EventTable;
-struct SkillOption;
-
-// Functions whose class has no declaration for them yet.
-extern "C" {
-void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, unsigned int flags, const SkillOption* option, int c, int d);
-EventTable* fn_8020F130();
-const EventInfo* fn_8020F71C(const EventTable* table, int id);
-}
-
-extern "C" TacView* lbl_8087F9F8;               // instance pointer
-extern const SkillOption lbl_807C6B90;  // default options of 0x8003EA3C
 
 namespace {
 
@@ -904,8 +884,6 @@ static const GameEventScript::ExecFunc sExecFuncs[] = {
 
 atn::SoundHandle fn_803935AC(const char* name, float volume);
 atn::SoundHandle fn_803935FC(int sound, float volume);
-// Is there no wall between the point and the surface of the sphere.
-extern "C" bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
 
 static inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) {
     return (a - b).fn_8000D3A4();
@@ -3386,7 +3364,7 @@ static inline void StartBlend(Event::Camera* camera, const atn::Camera& from, fl
     camera->mUnk638 = 0.0f;
 }
 
-bool fn_803A11D8(int id, int arg1, int pointId, const EventInfo* info) {
+bool fn_803A11D8(int id, int arg1, int pointId, const db::Event::Table::Entry* info) {
     bool started = false;
     GameScene* scene = GameTask::GetInstance() != 0 ? GameTask::GetInstance()->mUnk10D8 : 0;
     if (Event::Manager::s_Instance->fn_8047F420(id)) {
@@ -3437,8 +3415,8 @@ bool fn_803A11D8(int id, int arg1, int pointId, const EventInfo* info) {
         }
     }
     Event::Manager::s_Instance->Play(id, position, rotationY, arg1);
-    Event::Manager::s_Instance->SetAutoLightFix(info->mAutoLightFix.mType, info->mAutoLightFix.mRatio);
-    Event::Manager::s_Instance->SetAutoLightFixIntensity(info->mAutoLightFix.mKeyIntensity, info->mAutoLightFix.mAmbientIntensity);
+    Event::Manager::s_Instance->SetAutoLightFix(info->mAutoLightFixType, info->mAutoLightFixRatio);
+    Event::Manager::s_Instance->SetAutoLightFixIntensity(info->mKeyIntensity, info->mAmbientIntensity);
     if (info->mStartType == 2) {
         StartBlend(&Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera], GameTask::GetInstance()->mCamera.mCamera, 30.0f);
     }
@@ -3491,7 +3469,7 @@ void GameEventScript::fn_803A1B20(ExecResult& result, const gs::ScriptCommand* c
     const Com037* com = static_cast<const Com037*>(command);
     mUnkB4 = 0;
     bool wait = false;
-    const EventInfo* info = fn_8020F71C(fn_8020F130(), com->mEventId);
+    const db::Event::Table::Entry* info = db::Event::Table::Instance()->GetEntryById(com->mEventId);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
     if (info != 0 && (info->mStartType == 1 || info->mStartType == 3)) {
         if ((com->mFlags & 2) != 2 && (com->mFlags & 0x40000000) != 0x40000000 &&
@@ -3550,7 +3528,7 @@ void GameEventScript::fn_803A1B20(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A1DB0: command 37, wait
 void GameEventScript::fn_803A1DB0(ExecResult& result, const gs::ScriptCommand* command) {
     const Com037* com = static_cast<const Com037*>(command);
-    const EventInfo* info = fn_8020F71C(fn_8020F130(), com->mEventId);
+    const db::Event::Table::Entry* info = db::Event::Table::Instance()->GetEntryById(com->mEventId);
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
     result.mWait = 1;
     result.mNext = fn_8039CCB4(com);
@@ -3581,7 +3559,7 @@ void GameEventScript::fn_803A1DB0(ExecResult& result, const gs::ScriptCommand* c
         }
     }
     if (Event::Manager::s_Instance->IsFinished(com->mEventId)) {
-        const EventInfo* endInfo = fn_8020F71C(fn_8020F130(), com->mEventId);
+        const db::Event::Table::Entry* endInfo = db::Event::Table::Instance()->GetEntryById(com->mEventId);
         if (endInfo != 0) {
             switch (endInfo->mEndType) {
             case 1:

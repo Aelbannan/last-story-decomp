@@ -17,6 +17,7 @@
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "TutorialTask.h"
+#include "Unk80081DC8.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
 #include "atn/D3Anime.h"
@@ -28,8 +29,6 @@
 #include "db/CharaParam.h"
 #include "db/Growth.h"
 #include "db/TutorialInfo.h"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsStatus::PART_NUM] = {
     {"option_board01_0001", "status_logo.d2a", false},

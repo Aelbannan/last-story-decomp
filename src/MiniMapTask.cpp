@@ -4,6 +4,7 @@
 #include "Config.h"
 #include "GameTask.h"
 #include "PlayerManager.h"
+#include "Unk80081DC8.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"
 #include "atn/DrawHelper/ComDrawTextureMask.h"
@@ -19,11 +20,6 @@
 #include <math.h>
 #include <revolution/GX.h>
 #include <string.h>
-
-// Functions and data without a declaration in the shared headers; the names are unknown.
-extern "C" {
-extern atn::Matrix3x4 lbl_807C7060;  // identity
-}
 
 MiniMapTask* MiniMapTask::fn_804A7EA4(atn::Task* parent, const char* name) {
     if (parent != 0) {

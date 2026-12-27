@@ -22,11 +22,7 @@
 #include "db/MemberTable.h"
 #include "std/basic_string.h"
 
-extern "C" {
-void fn_80580D84(atn::D2A_Task* task);
-}
-
-ShopBuySell* lbl_8087F9C8;  // the instance, the original name is unknown
+ShopBuySell* lbl_8087F9C8;
 
 static const int sUnk80761670[5] = {19, 22, 21, 20, 18};
 static const int sUnk80761684[3] = {0, 4, 2};

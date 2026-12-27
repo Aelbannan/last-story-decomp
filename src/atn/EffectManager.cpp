@@ -16,17 +16,6 @@
 #include "atn/RenderManager.h"
 
 namespace atn {
-namespace eff {
-// Functions of EffSystem.cpp. The next five set and return what the effects that are started next belong to.
-extern "C" {
-void fn_80232AC4(const EffFile* file);
-const void* fn_80232B88();
-int fn_80232B90();
-void fn_802346AC(unsigned int id);
-unsigned int fn_802346B4();
-void fn_8022C3F0(NB_EFF_DIRECTOR* director);
-}
-}  // namespace eff
 
 EffectManager* EffectManager::instance_;
 

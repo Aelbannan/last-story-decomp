@@ -24,8 +24,7 @@
 
 static const float PI = 3.1415927f;
 
-// Color of the body while the guard is disabled. Em202_01_BSpider uses it too (0x80270568).
-extern const atn::Color lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
+const atn::Color lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 
 inline int Em202SpiderBase::GetNeedleWaitFrame() const {
     return mNeedle != 0 ? mNeedle->mEffect.mUnk54 : 90;

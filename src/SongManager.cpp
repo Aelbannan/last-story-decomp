@@ -5,11 +5,10 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "Unk80081DC8.h"
 #include "atn/MatrixUtil.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 namespace {
 

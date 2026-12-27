@@ -114,4 +114,6 @@ private:
     unsigned char mUnk26114[0x4];       // +0x26114, unknown
 };
 
+extern ShopUpGrade* lbl_8087F9E0;  // the instance, the original name is unknown
+
 #endif  // SHOPUPGRADE_H

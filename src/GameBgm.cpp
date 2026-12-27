@@ -6,6 +6,7 @@
 #include "GameTask.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
+#include "Unk805A38F4.h"
 #include "MP/Manager2.h"
 #include "atn/AudioDevice.h"
 #include "atn/MemoryManager.h"
@@ -13,10 +14,6 @@
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
 #include "db/BgmIdTable.h"
-
-extern "C" {
-int fn_805A38F4(const char* name, int, int);
-}
 
 // Numbers of the music for the numbers 1 to 6 of ChangeBgm (0x8074DFD0). The name is descriptive.
 static const int sBgmNumbers[7] = {0, 101, 201, 3, 4, 301, 6};

@@ -3,12 +3,11 @@
 #include "dwc/dwc_common.h"
 #include "dwc/dwc_console.h"
 #include "dwc/dwc_gamespy.h"
+#include "dwc/dwc_init.h"
 
 #include <string.h>
 
 extern char StatsServerHostname[64];
-
-int fn_806CF030(void);
 
 static u32 sGameCode;
 static BOOL sIsInitialized;

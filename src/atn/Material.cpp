@@ -15,9 +15,7 @@
 #include "atn/SimpleVector.h"
 #include "atn/StringUtil.h"
 #include "std/algorithm_more.h"
-
-extern "C" GXCompare fn_800D1C60(int func);        // 0x800D1C60: comparison of the exporter to the one of the GX
-extern "C" GXBlendFactor fn_800D1CD4(int factor);  // 0x800D1CD4: the same for a blend factor
+#include "Unk800D1C60.h"
 
 extern "C" const char* fn_8007A994(const char* text, const char* delimiters, int* length) {
     int count = 0;

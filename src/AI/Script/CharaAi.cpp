@@ -9,9 +9,6 @@
 #include <stdlib.h>
 
 extern "C" {
-void fn_8001C284();
-void fn_8001E730();
-AI::Script::CharaAi* fn_8001EA18(const char* name);
 int fn_8001FB08();
 int fn_800209F0();
 int fn_80023C84();

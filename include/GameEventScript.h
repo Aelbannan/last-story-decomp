@@ -481,4 +481,7 @@ public:
     std::vector<std::string> mLog;                     // +0x384
 };
 
+// 0x803ABE54: is there no wall between the point and the surface of the sphere; the name is unknown.
+extern "C" bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
+
 #endif  // GAMEEVENTSCRIPT_H

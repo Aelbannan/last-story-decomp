@@ -5,6 +5,7 @@
 #include <stdlib.h>
 
 #include "BattleTask.h"
+#include "Em202SpiderBase.h"
 #include "FriendManager.h"
 #include "GameTask.h"
 #include "GimmickCommon.h"
@@ -18,13 +19,6 @@
 #include "db/Skill.h"
 
 static const float PI = 3.1415927f;
-
-// Defined in Em202SpiderBase.cpp: color of the body while the guard is disabled.
-extern const atn::Color lbl_807C8398;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-}
 
 // The points that the spider moves between, which of them it has used, and their positions. The names are descriptive.
 static const int POINT_IDS[6] = {178, 122, 127, 109, 125, 112};

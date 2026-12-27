@@ -26,7 +26,7 @@
 #include "atn/static_string.h"
 #include "boost/scoped_ptr.hpp"
 
-struct AiNumbers;
+struct StrategyAi;
 class CharaTask;
 struct ChapterTable;
 class GameEventScript;
@@ -251,7 +251,7 @@ public:
     void fn_8037177C();                   // clears mUnk5768, mUnk5774 and mUnk5770
     bool fn_803754C4() const;             // the camp menu exists and is not frozen
     bool fn_80376150() const;              // the map exists, flag 4 is 0 and the area of the map is not 1
-    const AiNumbers* fn_80375254() const;              // looks up mUnk5644 and mUnk5640, then 0 and mUnk5640
+    const StrategyAi* fn_80375254() const;              // looks up mUnk5644 and mUnk5640, then 0 and mUnk5640
     void fn_80376194(int value);          // flag 4 = !value
     bool fn_803761AC() const;             // flag 6 is 0
     bool fn_803761BC() const;             // flag 5 is 0

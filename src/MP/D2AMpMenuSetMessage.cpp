@@ -22,10 +22,6 @@
 #include "atn/StringUtil.h"
 #include "db/CharaParam.h"
 
-extern int lbl_8087F5D8;  // shown page of the message slots, also used by D2AMpMenuMessageList
-
-int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
-
 namespace MP {
 
 // Characters of the message categories; the others have a text.

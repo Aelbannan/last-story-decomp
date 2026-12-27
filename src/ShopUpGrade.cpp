@@ -32,12 +32,6 @@
 #include "db/MemberTable.h"
 #include "db/SpText.h"
 
-extern "C" {
-// Menus
-void fn_80580D84(atn::D2A_Task* task);
-void fn_80580DB4(ShopUpGrade::Layout* layout);
-}
-
 enum {
     FLAG_SHOP_B = 215,        // the second shop is open
     FLAG_DISCOUNT = 219,      // percent
@@ -72,7 +66,7 @@ static const struct {
     int mNum;
 } sMenus[4] = {{sMenuNormal, 4}, {sMenuCrossbow, 5}, {sMenuArmor, 3}, {sMenuArmor, 3}};
 
-ShopUpGrade* lbl_8087F9E0;  // the instance, the original name is unknown
+ShopUpGrade* lbl_8087F9E0;
 
 // Deletes the records of upgraded items that nobody has.
 static void fn_8058AAC0() {

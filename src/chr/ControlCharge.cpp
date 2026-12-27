@@ -26,8 +26,6 @@
 #include "db/Skill.h"
 #include "db/VoiceTable.h"
 
-extern TacView* lbl_8087F9F8;
-
 // Functions that are not decompiled yet, called through their current symbols.
 namespace chr {
 

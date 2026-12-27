@@ -30,13 +30,6 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
 
-// The scripts, src/AI/Script/CharaAi.cpp.
-extern "C" {
-void fn_8001C284();                                // makes them
-void fn_8001E730();                                // deletes them
-AI::Script::CharaAi* fn_8001EA18(const char* name);  // finds one
-}
-
 enum { LIST_MAX = 16 };
 
 // The inlined functions of this file have descriptive names.

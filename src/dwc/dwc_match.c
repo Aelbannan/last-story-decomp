@@ -566,7 +566,7 @@ static int DWCi_HandleError(int error) {
     }
 }
 
-void fn_806B42B0(u8 type, u8 maxNodeNum, const char* filter, DWCConnectCallback callback, void* param,
+void fn_806B42B0(int type, u8 maxNodeNum, const char* filter, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCEvalCallback evalCallback,
                  void* evalParam, DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
     if (sFilter != NULL) {
@@ -629,7 +629,7 @@ static void DWCi_CreateGroupId(void) {
     DWCi_GetControl()->mGroupId = groupId;
 }
 
-void fn_806B4940(u8 type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
+void fn_806B4940(int type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
                  const u8* userData, void* attemptParam) {
     fn_806BBBA0(2, maxNodeNum, callback, param);

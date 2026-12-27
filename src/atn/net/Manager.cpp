@@ -2,105 +2,18 @@
 
 #include <revolution/os/OSTime.h>
 #include <revolution/SC.h>
+#include <revolution/SO.h>
 #include <stdio.h>
 
 #include "MP/ManagerMP.h"
 #include "MP/PacketPackMP.h"
+#include "Unk8050D3EC.h"
 #include "atn/net/Packet.h"
-
-// Argument of fn_806D4BE0. The name is descriptive.
-struct RankingRequest {
-    int mSize;         // +0x00: of the rest
-    int mUnk04;        // +0x04
-    int mNum;          // +0x08
-    int mUnk0C;        // +0x0C
-    int mFriends[64];  // +0x10
-};
-
-// Functions of the SDK for games with the Nintendo Wi-Fi Connection. The names of parameters and callbacks are
-// descriptive.
-extern "C" {
-typedef void (*SearchCallback)(int error, int cancel, int arg2, int arg3, int arg4, int arg5);
-
-struct NetworkConfig {
-    unsigned char* (*mAlloc)(unsigned long name, long size);
-    void (*mFree)(unsigned long name, unsigned char* block, long size);
-};
-
-int SOInit(const NetworkConfig* config);
-void SOFinish();
-int SOStartup();
-void SOCleanup();
-int fn_806A7020(int* code, unsigned int* type);
-void fn_806A70E0();
-void fn_806A7150(int type, const char* name, unsigned long gameCode, unsigned char* (*alloc)(int, unsigned long, int),
-                 void (*free)(int, unsigned char*, unsigned long));
-void fn_806A7250();
-void fn_806A76A0(int arg0);
-void fn_806A8200(int arg0);
-void fn_806A8270(void (*callback)(int id, const unsigned char* data, int size));
-void fn_806A8280(void (*callback)(int size, int id));
-void fn_806A8290();
-void fn_806A8D90(int num, void (*callback)(int error));
-void fn_806A8DB0();
-int fn_806A8E80(int id, const unsigned char* data, int size, int reliable);
-void fn_806AC070(void (*callback)(), int arg1);
-void fn_806AF6A0(DWCUserData* userData, int arg1, const char* name, int arg3, int arg4, DWCAccount* friends, int friendNum);
-void fn_806AF910();
-void fn_806AFAA0();
-int fn_806AFDB0(const wchar_t* name, int arg1, void (*callback)(int error, int profile), int arg3);
-int fn_806B0180(int arg0, void (*callback)(int error, int changed), int arg2, void (*callback2)(), int arg4,
-                void (*callback3)(), int arg6);
-int fn_806B0260(int num, int arg1, const char* filter, SearchCallback callback, int arg4, void (*newClient)(), int arg6,
-                int (*evaluate)(int id, int arg1), int arg8, int (*connect)(const unsigned char* data, int arg1), int arg10, int arg11);
-int fn_806B0410(int num, int arg1, SearchCallback callback, int arg3, void (*newClient)(), int arg5,
-                int (*connect)(const unsigned char* data, int arg1), int arg7, int arg8);
-int fn_806B05B0(int num, int id, SearchCallback callback, int arg3, void (*newClient)(), int arg5, int arg6,
-                const unsigned char* data, int arg8);
-void fn_806B0950(void (*callback)(), int arg1);
-void fn_806B0980();
-void fn_806B0CF0(int id);
-int fn_806B0EB0(unsigned char** ids);
-int fn_806B3220(int arg0, const char* key, const int* value);
-int fn_806B3680(int arg0, const char* key, const char* value);
-int fn_806B3C40(int closed, void (*callback)(int error, int closed), int arg2);
-int fn_806B3CC0();
-int fn_806CD870(int id);
-int fn_806CDA90(int id, const unsigned char* data, int size);
-int fn_806CDD00(int id, const unsigned char* data, int size);
-void fn_806CDE00(int id, unsigned char* buffer, int size);
-void fn_806CDE80(int id);
-void fn_806CDF30(void (*callback)(int size, unsigned char id, void* param), void* param);
-void fn_806CDF60(void (*callback)(unsigned char id, const unsigned char* data, int size, void* param), void* param);
-void fn_806CDF90(void (*callback)(unsigned char id), int arg1);
-void fn_806CDFC0(void (*callback)(int value, unsigned int id), int arg1);
-void fn_806CDFF0(int id, unsigned long time);
-void fn_806CE060(unsigned long time);
-int fn_806D42E0();
-int fn_806D45D0();
-int fn_806D4950(const wchar_t* const* name, int arg1, int arg2, int arg3, int* arg4, int* error);
-int fn_806D49C0(const char* key, const atn::net::UserData* userData);
-void fn_806D4A90();
-int fn_806D4AC0(int category, int arg1, int score, const wchar_t* name, int size);
-int fn_806D4BE0(int mode, int category, int arg2, const RankingRequest* request);
-void fn_806D4E00();
-int fn_806D4E70();
-int fn_806D4FD0();
-int fn_806D4FE0(atn::net::Ranking::Entry* entry, int index);
-int fn_806D51D0(unsigned int* num);
-
-// Functions of the memory of the SDK, in the next file.
-void fn_8050D3EC();
-void fn_8050D488();
-unsigned char* fn_8050D504(int name, unsigned long size, int align);
-void fn_8050D5BC(int name, unsigned char* block, unsigned long size);
-unsigned char* fn_8050D680(unsigned long name, long size);
-void fn_8050D72C(unsigned long name, unsigned char* block, long size);
-
-// Condition of every search, in MP/Manager2.cpp: "lw_debug" and 1.
-extern char lbl_80791B00[];
-extern int lbl_8087E160;
-}
+#include "dwc/dwc_common.h"
+#include "dwc/dwc_gamestats.h"
+#include "dwc/dwc_init.h"
+#include "dwc/dwc_prof.h"
+#include "dwc/dwc_ranking.h"
 
 namespace atn {
 namespace net {
@@ -185,10 +98,10 @@ int Manager::VFunc01() {
 }
 
 int Manager::fn_80508FB0() {
-    NetworkConfig config;
+    SOLibraryConfig config;
     memset(&config, 0, sizeof(config));
-    config.mAlloc = fn_8050D680;
-    config.mFree = fn_8050D72C;
+    config.alloc = fn_8050D680;
+    config.free = fn_8050D72C;
     int error = SOInit(&config);
     if (error != 0) {
         switch (error) {
@@ -286,7 +199,7 @@ int Manager::fn_80509300() {
     }
 
     int code;
-    unsigned int type;
+    u32 type;
     int error = fn_806A7020(&code, &type);
     if (error != 0) {
         AddError(17, error);
@@ -679,7 +592,7 @@ void Manager::fn_8050A994(unsigned int index, const unsigned char* data) {
     }
 }
 
-void Manager::fn_8050AA70(int size, unsigned char id, void* param) {
+void Manager::fn_8050AA70(int size, u8 id, void* param) {
     lbl_8087F628->mProfiler.AddSent(size);
 }
 
@@ -687,20 +600,20 @@ void Manager::fn_8050AA90(int size, int id) {
     MP::ManagerMP::Instance()->fn_8050AA70(size, id, 0);
 }
 
-void Manager::fn_8050AA9C(unsigned char id, const unsigned char* data, int size, void* param) {
+void Manager::fn_8050AA9C(u8 id, u8* data, int size, void* param) {
     lbl_8087F628->mProfiler.AddReceived(size);
     if (lbl_8087F628->mCallbacks.mUnk08 != 0) {
         lbl_8087F628->mCallbacks.mUnk08(id, data, size);
     }
 }
 
-void Manager::fn_8050AAD4(int id, const unsigned char* data, int size) {
+void Manager::fn_8050AAD4(int id, u8* data, int size) {
     MP::ManagerMP::Instance()->fn_8050AA9C(id, data, size, 0);
 }
 
-void Manager::fn_8050AAE0() {}
+void Manager::fn_8050AAE0(int error, BOOL isLocal, BOOL isServer, u8 id, int index, void* param) {}
 
-void Manager::fn_8050AAE4(int error, int profile) {
+void Manager::fn_8050AAE4(int error, int profile, void* param) {
     sLoginResult.mError = error;
     sLoginResult.mProfile = profile;
     lbl_8087F628->mThread.fn_8050CF20(3, &sLoginResult);
@@ -744,15 +657,15 @@ inline void Manager::SaveFriends() {
     }
 }
 
-void Manager::fn_8050ADA8() {
+void Manager::fn_8050ADA8(int index, void* param) {
     SaveFriends();
 }
 
-void Manager::fn_8050ADF4() {
+void Manager::fn_8050ADF4(int deletedIndex, int sourceIndex, void* param) {
     SaveFriends();
 }
 
-void Manager::fn_8050AE40(int error, int changed) {
+void Manager::fn_8050AE40(int error, BOOL changed, void* param) {
     if (error == 0) {
         if (changed != 0) {
             SaveFriends();
@@ -777,7 +690,7 @@ void Manager::fn_8050AE40(int error, int changed) {
     }
 }
 
-void Manager::fn_8050B01C(unsigned char id) {
+void Manager::fn_8050B01C(u8 id, void* param) {
     if (lbl_8087F628->GetMyId() != lbl_8087F628->GetHostId() && id != lbl_8087F628->GetHostId()) {
         Packet<ClientTimeout> packet;
         packet.mId = 16;
@@ -787,23 +700,23 @@ void Manager::fn_8050B01C(unsigned char id) {
     }
 }
 
-void Manager::fn_8050B1A8() {}
+void Manager::fn_8050B1A8(int index, u8 status, const char* statusString, void* param) {}
 
-void Manager::fn_8050B1AC(int error, int closed) {
+void Manager::fn_8050B1AC(int error, int closed, void* param) {
     if (error == 0) {
         lbl_8087F628->mUnk01F8_9 = 1;
         lbl_8087F628->mUnk01F8_10 = closed != 0;
     }
 }
 
-void Manager::fn_8050B1E0(int value, unsigned int id) {
+void Manager::fn_8050B1E0(int latency, u8 id, void* param) {
     Player* player = lbl_8087F628->GetPlayer(id);
     if (player != 0) {
-        player->mUnk08 = value;
+        player->mUnk08 = latency;
     }
 }
 
-void Manager::fn_8050B228(int error, int cancel, int arg2, int arg3, int arg4, int arg5) {
+void Manager::fn_8050B228(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param) {
     if (error == 0) {
         if (cancel == 0) {
             lbl_8087F628->mPlayers.resize(lbl_8087F628->mUnk0264);
@@ -829,7 +742,7 @@ void Manager::fn_8050B228(int error, int cancel, int arg2, int arg3, int arg4, i
             lbl_8087F628->UpdateUnk026C();
             lbl_8087F628->mUnk01F8_7 = 1;
             lbl_8087F628->mState = STATE_JOINED;
-        } else if (arg2 != 0 || arg3 != 0) {
+        } else if (self != 0 || isServer != 0) {
             lbl_8087F628->AddError(14, 0);
             lbl_8087F628->mState = STATE_ERROR;
         }
@@ -861,24 +774,24 @@ inline void Manager::SetReceiveBuffers() {
     }
 }
 
-void Manager::fn_8050B674() {
+void Manager::fn_8050B674(int index, void* param) {
     lbl_8087F628->SetReceiveBuffers();
 }
 
-int Manager::fn_8050B760(int id, int arg1) {
+int Manager::fn_8050B760(int index, void* param) {
     if (lbl_8087F628->mCallbacks.mUnk10 != 0) {
-        return lbl_8087F628->mCallbacks.mUnk10(id, arg1);
+        return lbl_8087F628->mCallbacks.mUnk10(index, param);
     }
     return 1;
 }
 
-int Manager::fn_8050B780(const unsigned char* data, int arg1) {
+int Manager::fn_8050B780(u8* data, void* param) {
     if (lbl_8087F628->mUnk01F8_8 != 0) {
         return 0;
     }
     int result = 1;
     if (lbl_8087F628->mCallbacks.mUnk14 != 0) {
-        result = lbl_8087F628->mCallbacks.mUnk14(data, arg1);
+        result = lbl_8087F628->mCallbacks.mUnk14(data, param);
     }
     if (result == 1) {
         lbl_8087F628->mUnkC210++;
@@ -886,7 +799,7 @@ int Manager::fn_8050B780(const unsigned char* data, int arg1) {
     return result;
 }
 
-int Manager::fn_8050B7F0(const unsigned char* data, int size, int id, int reliable) {
+int Manager::fn_8050B7F0(const unsigned char* data, int size, unsigned char id, int reliable) {
     if (mOffline) {
         return -4;
     }
@@ -1054,7 +967,7 @@ int Manager::fn_8050C12C(int* value) {
 
 bool Manager::fn_8050C16C() const {
     int code;
-    unsigned int type;
+    u32 type;
     int error = fn_806A7020(&code, &type);
     lbl_8087F628->mUnkBEC4 = code - code * 2;
     lbl_8087F628->mUnkBEC8 = error;
@@ -1109,7 +1022,7 @@ inline void Ranking::Abort() {
 
 int Ranking::fn_8050C1DC(const UserData* userData) {
     mState = 1;
-    if (!CheckRankingResult(fn_806D49C0("ObYnBUEJZyZjEVrjqxjJ00005695000079650000004030025acblaststorywii", userData))) {
+    if (!CheckRankingResult(fn_806D49C0("ObYnBUEJZyZjEVrjqxjJ00005695000079650000004030025acblaststorywii", &userData->mUserData))) {
         Abort();
         return 0;
     }
@@ -1161,14 +1074,14 @@ int Ranking::fn_8050C2F8() {
                     Abort();
                     return 0;
                 }
-                unsigned int num;
+                u32 num;
                 if (!CheckRankingResult(fn_806D51D0(&num))) {
                     Abort();
                     return 0;
                 }
                 for (unsigned int i = 0; i < num; i++) {
                     Entry entry;
-                    if (!CheckRankingResult(fn_806D4FE0(&entry, i))) {
+                    if (!CheckRankingResult(fn_806D4FE0((DWCRankingData*)&entry, i))) {
                         Abort();
                         return 0;
                     }
@@ -1212,11 +1125,11 @@ int Ranking::fn_8050C844(unsigned int kind) {
 int Ranking::fn_8050C89C(int category, int arg2, int arg3, Callback callback) {
     mKind = 1;
     mCallback = callback;
-    RankingRequest request;
-    request.mSize = 12;
-    request.mUnk04 = 1;
-    request.mNum = arg2;
-    request.mUnk0C = arg3;
+    DWCRankingParam request;
+    request.mSize = sizeof(request.u.mList);
+    request.u.mList.mSort = 1;
+    request.u.mList.mMax = arg2;
+    request.u.mList.mUnk0C = arg3;
     bool result = CheckRankingResult(fn_806D4BE0(1, category, 2, &request));
     if (result) {
         mState = 6;
@@ -1230,11 +1143,11 @@ int Ranking::fn_8050C89C(int category, int arg2, int arg3, Callback callback) {
 int Ranking::fn_8050C9D8(int category, int num, int arg3, Callback callback) {
     mKind = 0;
     mCallback = callback;
-    RankingRequest request;
-    request.mSize = 12;
-    request.mUnk04 = 1;
-    request.mNum = num > 2 ? num : 2;
-    request.mUnk0C = arg3;
+    DWCRankingParam request;
+    request.mSize = sizeof(request.u.mList);
+    request.u.mList.mSort = 1;
+    request.u.mList.mMax = num > 2 ? num : 2;
+    request.u.mList.mUnk0C = arg3;
     bool result = CheckRankingResult(fn_806D4BE0(2, category, 2, &request));
     if (result) {
         mState = 6;
@@ -1248,15 +1161,15 @@ int Ranking::fn_8050C9D8(int category, int num, int arg3, Callback callback) {
 int Ranking::fn_8050CB28(int category, int num, int arg3, Callback callback) {
     mKind = 2;
     mCallback = callback;
-    RankingRequest request;
+    DWCRankingParam request;
     memset(&request, 0, sizeof(request));
-    request.mSize = 12 + sizeof(request.mFriends);
-    request.mUnk04 = 1;
-    request.mNum = num > 2 ? num : 2;
-    request.mUnk0C = arg3;
+    request.mSize = sizeof(request.u.mFriends);
+    request.u.mFriends.mSort = 1;
+    request.u.mFriends.mMax = num > 2 ? num : 2;
+    request.u.mFriends.mUnk0C = arg3;
     int i = lbl_8087F628->GetUserData()->fn_8050F5AC(1);
     for (int friendNum = 0; i != -1; friendNum++) {
-        request.mFriends[friendNum] = lbl_8087F628->GetUserData()->fn_8050F758(i);
+        request.u.mFriends.mFriends[friendNum] = lbl_8087F628->GetUserData()->fn_8050F758(i);
         i = lbl_8087F628->GetUserData()->fn_8050F668(1);
     }
     bool result = CheckRankingResult(fn_806D4BE0(3, category, 2, &request));
@@ -1271,12 +1184,12 @@ int Ranking::fn_8050CB28(int category, int num, int arg3, Callback callback) {
 
 inline int Ranking::Authenticate(int category, int score, const wchar_t* name, int size) {
     mUnk73C = 0;
-    memset(&mUnk738, 0, sizeof(mUnk738));
+    memset(mUnk738, 0, sizeof(mUnk738));
     mCategory = category;
     mScore = score;
     mName = name;
     mNameSize = size;
-    return fn_806D4950(&name, 1, 0, 0, &mUnk738, &mUnk73C);
+    return fn_806D4950(&name, 1, 0, 0, mUnk738, &mUnk73C);
 }
 
 int Ranking::fn_8050CCD4(int category, int score, const wchar_t* name, int size) {

@@ -1,6 +1,7 @@
 #include "GameLoadTask.h"
 
 #include "GameLoadBackground.h"
+#include "MP/ManagerMP.h"
 #include "MemoryTag.h"
 #include "SequenceRegister.h"
 #include "atn/DrawHelper.h"
@@ -10,8 +11,6 @@
 
 #include <stdio.h>
 #include <string.h>
-
-extern int lbl_8087F630;
 
 GameSaveData* lbl_8087F460 = 0;
 GameSaveDataHeader lbl_807C8508;

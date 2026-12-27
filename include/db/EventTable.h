@@ -15,13 +15,16 @@ public:
     struct Entry {
         int mId;                              // +0x00, column 1
         atn::static_string<64, char> mName;   // +0x04, column 3
-        int mUnk44;                           // +0x44, 1 "CAPTURE", 2 "CAMERA", 3 "TV", 0 all others
-        int mUnk48;                           // +0x48, the same words
-        unsigned int mUnk4C;                  // +0x4C, bit flags of columns 6 to 9 and 13
-        int mUnk50;                           // +0x50, 1 "CAMERA", 2 "ADD", 0 all others
-        float mUnk54;                         // +0x54
-        float mUnk58;                         // +0x58, 1.0 for an empty cell
-        float mUnk5C;                         // +0x5C, the same
+        // The names below are descriptive. 1 "CAPTURE" and 3 "TV" wait until the picture is dark, 2 "CAMERA" starts from
+        // the current camera, 0 all others.
+        int mStartType;                       // +0x44
+        int mEndType;                         // +0x48, the same words: 1 cuts back to the player, 2 moves the camera
+        unsigned int mFlags;                  // +0x4C, bit flags of columns 6 to 9 and 13
+        // For Event::Manager::mAutoLightFix (0x803A11D8).
+        int mAutoLightFixType;                // +0x50, 1 "CAMERA", 2 "ADD", 0 all others
+        float mAutoLightFixRatio;             // +0x54
+        float mKeyIntensity;                  // +0x58, 1.0 for an empty cell
+        float mAmbientIntensity;              // +0x5C, the same
     };
 
     static Table* Instance();                     // 0x8020F130, destructor 0x8020F1D0

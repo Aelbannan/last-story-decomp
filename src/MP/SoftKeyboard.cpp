@@ -20,8 +20,6 @@
 #include "atn/SE.h"
 #include "atn/ptr_string.h"
 
-int fn_804F7F1C();  // is something being loaded or saved
-
 MP::SoftKeyboard* lbl_8087F860;
 
 namespace MP {

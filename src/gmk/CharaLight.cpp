@@ -4,6 +4,7 @@
 #include "MemoryTag.h"
 #include "NpcManager.h"
 #include "PlayerManager.h"
+#include "Unk80081DC8.h"
 #include "atn/Csv.h"
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
@@ -15,8 +16,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-
-extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 
 namespace gmk {
 

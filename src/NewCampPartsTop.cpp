@@ -33,7 +33,6 @@
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
 
-extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087DCC8;            // 1 after a save to another slot
 extern int lbl_8087DCCC;            // 1 after a save to slot 0
 extern int lbl_8087F434;

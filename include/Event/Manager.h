@@ -442,4 +442,7 @@ public:
 
 }  // namespace Event
 
+// Places of the text of ActionMessagePrint (Event/Manager.cpp); the original name is unknown.
+extern atn::Vector2 lbl_807C8AB0[3];
+
 #endif  // EVENT_MANAGER_H

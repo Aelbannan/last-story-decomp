@@ -8,12 +8,11 @@
 #include "Config.h"
 #include "MemoryTag.h"
 #include "Random.h"
+#include "Unk80081DC8.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/MatrixUtil.h"
 #include "atn/StringUtil.h"
-
-extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 namespace gmk {
 

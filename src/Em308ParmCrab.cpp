@@ -8,10 +8,12 @@
 #include "ApplySkill.h"
 #include "BattleTask.h"
 #include "Config.h"
+#include "Em202SpiderBase.h"
 #include "GameTask.h"
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
 #include "SkillEffectManager.h"
+#include "Unk80081DC8.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
@@ -22,12 +24,6 @@
 #include "db/Skill.h"
 #include "Event/CommonData.h"
 #include "gs/NpcSetPoint.h"
-
-// Functions and data without a declaration in the shared headers; the names are unknown.
-extern "C" {
-extern const atn::Vector3 lbl_807C7030;  // zero vector
-extern const atn::Color lbl_807C8398;
-}
 
 // The place of the empty callback on the stack at 0x802F8330 shows an inline function. The name is descriptive.
 static inline void PlaySkill(SkillEffectManager* manager, const db::Skill* skill, CharaTask* owner, CharaTask* target,

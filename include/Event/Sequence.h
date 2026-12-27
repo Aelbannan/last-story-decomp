@@ -17,6 +17,7 @@
 #include "Event/PoseData.h"
 #include "Event/StringData.h"
 #include "GameMessage.h"
+#include "Unk80081DC8.h"
 #include "atn/LoadMotionSet.h"
 #include "atn/SimpleArray.h"
 #include "atn/SoundHandle.h"
@@ -28,10 +29,6 @@
 
 class GameMessageWindow;
 struct GameMessage;
-
-extern "C" {
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
-}
 
 namespace Event {
 

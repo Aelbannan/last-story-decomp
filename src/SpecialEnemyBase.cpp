@@ -8,6 +8,7 @@
 #include "EnemyManager.h"
 #include "Event/CommonData.h"
 #include "EventHookList.h"
+#include "GameEventScript.h"
 #include "GameTask.h"
 #include "GameUI.h"
 #include "GimmickCommon.h"
@@ -24,11 +25,6 @@
 #include "gs/NpcSetPoint.h"
 
 static const char* const SE_LOCK_ON = "SE_UICOM_011";
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
-}
 
 SpecialEnemyBase::SpecialEnemyBase(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mSetPoint(point) {

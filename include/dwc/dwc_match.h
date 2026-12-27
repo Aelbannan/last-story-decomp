@@ -1,6 +1,7 @@
 #ifndef DWC_MATCH_H
 #define DWC_MATCH_H
 
+#include "dwc/dwc.h"
 #include "dwc/dwc_account.h"
 
 #include "gp.h"
@@ -15,8 +16,6 @@ extern "C" {
 #endif
 
 #define DWC_NODE_MAX 32
-
-typedef void (*DWCConnectCallback)(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param);
 
 // Console of a match, 0x30 bytes
 typedef struct DWCNodeInfo {
@@ -106,11 +105,6 @@ typedef struct DWCLastCommand {
     /* 0x8C */ int mDataNum;
     /* 0x90 */ s64 mTime;
 } DWCLastCommand;
-
-typedef void (*DWCSuspendCallback)(int error, int suspend, void* param);
-typedef void (*DWCNewClientCallback)(int index, void* param);
-typedef int (*DWCEvalCallback)(int index, void* param);
-typedef BOOL (*DWCAttemptCallback)(u8* userData, void* param);
 
 // 0x910 bytes
 typedef struct DWCMatchControl {
@@ -228,10 +222,10 @@ void DWCi_MatchInit(DWCMatchControl* control, GPConnection* connection, GT2Socke
                  int listLength);
 
 // Start a match with anybody, as a server, and as a client of a server
-void fn_806B42B0(u8 type, u8 maxNodeNum, const char* filter, DWCConnectCallback callback, void* param,
+void fn_806B42B0(int type, u8 maxNodeNum, const char* filter, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCEvalCallback evalCallback,
                  void* evalParam, DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam);
-void fn_806B4940(u8 type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
+void fn_806B4940(int type, u8 maxNodeNum, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam, DWCAttemptCallback attemptCallback,
                  const u8* userData, void* attemptParam);
 void fn_806B4D20(int type, int serverProfileId, DWCConnectCallback callback, void* param,
@@ -281,16 +275,6 @@ DWCNodeInfo* fn_806CCF50(u8 aid);
 int fn_806CD150(void);
 BOOL fn_806CD3C0(void);
 void fn_806CD4E0(void);
-
-// Keys that the application adds to the server list
-u8 fn_806B3220(u8 id, const char* name, const int* value);
-u8 fn_806B3680(u8 id, const char* name, const char* value);
-int fn_806B3AE0(int index, const char* key, int defaultValue);
-const char* fn_806B3B80(int index, const char* key, const char* defaultValue);
-
-u32 fn_806B3C20(void); // id of the match
-BOOL fn_806B3C40(BOOL suspend, DWCSuspendCallback callback, void* param);
-BOOL fn_806B3CC0(void); // TRUE if the match accepts no more consoles
 
 int fn_806B40C0(int profileId); // starts the reporting library
 void fn_806BAC80(const u32* data);

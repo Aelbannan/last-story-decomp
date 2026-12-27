@@ -26,19 +26,6 @@
 #include "atn/StringUtil.h"
 #include "db/CharaParam.h"
 
-// Functions that are not decompiled yet, called through their current symbols.
-extern "C" {
-int fn_806B3CC0();  // 1 once the connection is ready
-
-// MenuCommonTask
-void fn_804A436C(int* cursor, int count, int rows, int, int);
-
-
-
-// MP::Manager2
-
-}
-
 namespace MP {
 
 // Numbers of texts, named by value. The game picks between them like between enumerators; two plain numbers that differ

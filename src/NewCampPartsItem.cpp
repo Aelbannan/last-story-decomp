@@ -23,11 +23,7 @@
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
 #include "db/EquipParam.h"
-
-extern "C" {
-int fn_8021150C(int id);                              // index of an item
-int fn_8021175C(const db::Item* item);                // is it item 101
-}
+#include "db/Item.h"
 
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsItem::PART_NUM] = {
     {"shop_board01_0001", "item_logo.d2a", false},

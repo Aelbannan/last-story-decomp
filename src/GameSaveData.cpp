@@ -10,6 +10,7 @@
 #include "EnvSeManager.h"
 #include "GameBgm.h"
 #include "GameEventScript.h"
+#include "GameLoadTask.h"
 #include "GameSaveLoadCommon.h"
 #include "GameScene.h"
 #include "GameTask.h"
@@ -29,9 +30,6 @@
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 #include "db/Item.h"
-
-// Instances of other classes. The original names are unknown.
-extern int lbl_8087DD64;  // version of the save data that is loaded
 
 // Global flags that a new game takes over from the finished one. The name is descriptive.
 static int sNewGameFlags[] = {

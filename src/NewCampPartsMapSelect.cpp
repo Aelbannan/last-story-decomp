@@ -31,21 +31,8 @@
 #include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
+#include "db/MapLink.h"
 #include "db/MapTable.h"
-
-// Line of a map table, sizeof 0x8 (0x80216544).
-struct MapPoint {
-    unsigned char mMapType;  // +0x00
-    unsigned char mMapNo;    // +0x01
-    unsigned char mSubNo;    // +0x02
-    int mPoint;              // +0x04
-};
-
-extern "C" const wchar_t* fn_802168BC(int id);                              // name of a place
-extern "C" const MapPoint* fn_80216544(int id, int sceneNo, int flag);      // where a place leads to
-extern "C" const char* fn_80216700(int id, int sceneNo, int flag);          // state of a place
-extern "C" int fn_80216954(int index);                                      // number of a place
-extern "C" int fn_80216988();                                               // number of places
 
 // The scene numbers in which a board is used.
 struct BoardRange {
@@ -1110,10 +1097,10 @@ void NewCampPartsMapSelect::fn_80520B08() {
     }
     for (int i = 0; i < fn_80216988(); i++) {
         int id = fn_80216954(i);
-        const MapPoint* point = fn_80216544(id, sceneNo, flag);
-        const char* state = fn_80216700(id, sceneNo, flag);
-        if (id > 0 && point != 0 && state != 0 && *state != 0 && id < AREA_MAP_ID) {
-            int value = *state;
+        const db::MapLinkJump* point = fn_80216544(id, sceneNo, flag);
+        const db::MapLinkDisp* state = fn_80216700(id, sceneNo, flag);
+        if (id > 0 && point != 0 && state != 0 && state->mState != 0 && id < AREA_MAP_ID) {
+            int value = state->mState;
             Unk19D0* param = FindParam(id);
             if (value == 2 && GameTask::instance_ != 0) {
                 if (GameTask::instance_->fn_80375184() || GameTask::instance_->mUnk54E4 == 3 ||

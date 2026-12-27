@@ -6,7 +6,7 @@ static int sLastError = 0;
 static int sErrorCode = 0;
 
 // 0x806A7020: returns the last error, its detailed code and what the game has to do about it
-int fn_806A7020(int* code, int* type) {
+int fn_806A7020(int* code, u32* type) {
     if (code != NULL) {
         *code = sErrorCode;
     }

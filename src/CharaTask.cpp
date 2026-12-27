@@ -11,6 +11,7 @@
 
 #include "Protector.h"
 #include "AIManager.h"
+#include "ApplySkill.h"
 #include "Arms.h"
 #include "BattleCharaTask.h"
 #include "BattleTask.h"
@@ -47,6 +48,7 @@
 #include "SkillEffectManager.h"
 #include "TacView.h"
 #include "TownTask.h"
+#include "Unk80081DC8.h"
 #include "Event/Manager.h"
 #include "MP/Manager2.h"
 #include "MP/Manager2.h"
@@ -102,24 +104,17 @@
 #include "chr/ControlWall.h"
 #include "db/ArrowSet.h"
 #include "db/CharaParam.h"
+#include "db/EquipParam.h"
 #include "db/MapTable.h"
+#include "db/MotionTable.h"
 #include "db/Skill.h"
+#include "db/SpText.h"
+#include "db/StrategyAiTable.h"
+#include "db/VoiceTable.h"
 #include "gmk/Cannonball.h"
 #include "gmk/Ocean.h"
 #include "gmk/ScriptParam.h"
 #include "gmk/WaitObject.h"
-
-// Factors for what a skill does, argument of fn_8003EA3C, sizeof 0x18. The name is descriptive.
-struct SkillOption {
-    SkillOption() : mUnk00(1), mUnk04(1.0f), mUnk08(1.0f), mUnk0C(0), mUnk10(1.0f), mUnk14(0) {}
-
-    int mUnk00;    // +0x00
-    float mUnk04;  // +0x04
-    float mUnk08;  // +0x08
-    int mUnk0C;    // +0x0C
-    float mUnk10;  // +0x10
-    int mUnk14;    // +0x14
-};
 
 // Argument of the event 14, sizeof 0x24. The name is descriptive.
 struct DamageEvent {
@@ -131,8 +126,6 @@ struct DamageEvent {
     int mUnk1C;               // +0x1C
     unsigned int mFlags;      // +0x20
 };
-
-extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 static const char* const sSoundNames[10] = {
     "SE_BTCOM_027", "SE_BTCOM_029", "SE_BTCOM_028", "SE_BTCOM_012", "SE_BTCOM_008",
@@ -148,25 +141,6 @@ static const char* const sConditionNames[34] = {
     "チャーム", "精神異常", "盾破壊", "ガードブレイク", "呪い", "味方に当たる", "弱いポイズン", "ギャザリングスロウ",
     "ストップ", "スリップ", "スキルゲージ溜まらない", "", "", "", "", "", "",
 };
-
-// Methods of atn::Model and atn::ModelBase that are not in their headers yet.
-extern "C" {
-// Calculates what a skill does to a character.
-int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                unsigned int flags, const SkillOption* option, int a, int b);
-int fn_80041A28(int a, const CharaTask* chara, const CharaTask* attacker);
-extern const SkillOption lbl_807C6B90;  // default options
-bool fn_802185FC(const char* name);
-bool fn_8021BE98(wchar_t* text, const db::wp::SP* sp);                   // text of a special ability
-int fn_8020EE8C(const char* text);                                 // category of a piece of equipment
-bool fn_802092C0(char* path, const char* name);                     // path of the .chr file, false without a name
-const VoiceTable* fn_8021FC00(const char* name);                   // 0 if there is none
-int fn_80218260(int index);                                        // motion of a mouth shape
-int fn_80208748(const char* name);                                 // kind of an id name
-int fn_8003F440(const CharaTask* chara, const SkillPack* pack);    // can it use the skill now
-// Methods of CharaTask that are not in its header yet.
-// Finds the edge between two points of GameScene::mUnkAC to go on to, for fn_80141674.
-}
 
 // 0x80151168, weak in the game: are all bits of mask set? The type of the parameters is inferred.
 inline bool fn_80151168(const int& flags, int mask) {
@@ -1558,9 +1532,9 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
         case 17:
             mAIData.mUnkF8 = mPosition;
             mAIData.mUnkCC = mAIData.mUnk10C = BattleTask::GetInstance()->fn_8010C948(this);
-            if (mAIData.mUnk110 != 0 && mAIData.mUnk110->fn_8013C514()) {
+            if (mAIData.mUnk110 != 0 && mAIData.mUnk110->IsActive()) {
                 mAIData.mUnkF8 = mAIData.mUnk110->fn_8013C53C();
-                mAIData.mUnk108 = 0.9f * mAIData.mUnk110->fn_8013C544();
+                mAIData.mUnk108 = 0.9f * mAIData.mUnk110->GetRadius();
             } else if (mAIData.mUnk10C != 0) {
                 mAIData.mUnkF8 = mAIData.mUnk10C->GetPosition();
             }
@@ -1602,7 +1576,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                 } else {
                     mAIData.mUnkE6 = 2;
                     mAIData.mUnkE0_4000 = 0;
-                    if (mAIData.mUnk110 != 0 && mAIData.mUnk110->fn_8013C514()) {
+                    if (mAIData.mUnk110 != 0 && mAIData.mUnk110->IsActive()) {
                         pointMove.fn_80128A30(mAIData.mUnkF8, mPosition, 0.0f, 8);
                     } else if (mAIData.mUnk10C != 0) {
                         pointMove.fn_80128930(mAIData.mUnk10C, mPosition, 0);
@@ -1624,7 +1598,7 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
                 *rotation = atn::fn_80011034(move);
                 if (pointMove.GetUnk2C()) {
                     float distance = (mAIData.mUnkF8 - mPosition).fn_8000D3A4();
-                    if (mAIData.mUnk110 != 0 && mAIData.mUnk110->fn_8013C514()) {
+                    if (mAIData.mUnk110 != 0 && mAIData.mUnk110->IsActive()) {
                         if (distance > mAIData.mUnk108) {
                             pointMove.fn_80128A30(mAIData.mUnkF8, mPosition, 0.0f, 8);
                             pointMove.mUnk28 = 0.8f * mAIData.mUnk108;
@@ -6396,7 +6370,7 @@ void CharaTask::fn_801546F4(int a, atn::Vector3 position, float b) {
         if (idKind == 0 && number / 10000 == 8) {
             return;
         }
-        const AiNumbers* numbers = GameTask::instance_->fn_80375254();
+        const StrategyAi* numbers = GameTask::instance_->fn_80375254();
         if (numbers != 0) {
             fn_80154654(mUnkC50, numbers->mUnk08[kind]);
         }

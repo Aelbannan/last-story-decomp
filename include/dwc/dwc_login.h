@@ -2,6 +2,7 @@
 #ifndef DWC_LOGIN_H
 #define DWC_LOGIN_H
 
+#include "dwc/dwc.h"
 #include "dwc/dwc_account.h"
 
 #include "gp.h"
@@ -10,8 +11,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-typedef void (*DWCLoginCallback)(int error, int profileId, void* param);
 
 enum DWCLoginState {
     DWC_LOGIN_STATE_INIT = 0,

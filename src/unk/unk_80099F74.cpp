@@ -3,14 +3,13 @@
 #include <revolution/OS.h>
 
 #include "atn/MatrixUtil.h"
+#include "Unk80081DC8.h"
 
 // All names but the addresses are descriptive.
 
 namespace atn {
 
 extern "C" {
-
-extern const Quaternion lbl_807C7050;  // no rotation, the original name is unknown
 
 // Sums of two or three weighted matrices. Inline asm: the original loads whole matrices as pairs with the update forms
 // and scales them with ps_muls0, which the compiler does not make from C++.

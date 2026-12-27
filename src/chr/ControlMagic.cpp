@@ -30,10 +30,6 @@
 #include "db/Skill.h"
 #include "db/VoiceTable.h"
 
-class TacView;
-
-extern TacView* lbl_8087F9F8;
-
 namespace chr {
 
 static const char* const CHANT_SE_NAME = "SE_BTCOM_031";

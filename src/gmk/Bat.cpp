@@ -4,6 +4,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "Random.h"
+#include "Unk80081DC8.h"
 #include "atn/Csv.h"
 #include "atn/MatrixUtil.h"
 #include "atn/Vector2.h"
@@ -11,8 +12,6 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-
-extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 namespace gmk {
 

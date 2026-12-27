@@ -10,6 +10,7 @@
 #include "BattleTask.h"
 #include "Config.h"
 #include "EnemyManager.h"
+#include "GameEventScript.h"
 #include "GameTask.h"
 #include "GameUI.h"
 #include "GimmickCommon.h"
@@ -39,11 +40,6 @@ struct TeamOrder : gs::ScriptCommand {
     int mUnk14;     // +0x14
     int mUnk18;     // +0x18
 };
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
-}
 
 // The enemies of a team, called one team at a time. The names are descriptive.
 struct EnemyGroup {

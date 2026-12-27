@@ -372,7 +372,7 @@ BOOL fn_806B0180(const wchar_t* reserved, DWCUpdateServersCallback updateCallbac
     return TRUE;
 }
 
-BOOL fn_806B0260(u8 type, u8 playerNum, const char* filter, DWCConnectCallback callback, void* param,
+BOOL fn_806B0260(int type, u8 playerNum, const char* filter, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
                  DWCEvalCallback evalCallback, void* evalParam,
                  DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
@@ -394,7 +394,7 @@ BOOL fn_806B0260(u8 type, u8 playerNum, const char* filter, DWCConnectCallback c
     return TRUE;
 }
 
-BOOL fn_806B0410(u8 type, u8 playerNum, DWCConnectCallback callback, void* param,
+BOOL fn_806B0410(int type, u8 playerNum, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
                  DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
     fn_806A76B0(DWC_DEBUG, "!!DWC_SetupGameServer() was called!!\n");
@@ -415,7 +415,7 @@ BOOL fn_806B0410(u8 type, u8 playerNum, DWCConnectCallback callback, void* param
     return TRUE;
 }
 
-BOOL fn_806B05B0(u8 type, int serverIndex, DWCConnectCallback callback, void* param,
+BOOL fn_806B05B0(int type, int serverIndex, DWCConnectCallback callback, void* param,
                  DWCNewClientCallback newClientCallback, void* newClientParam,
                  DWCAttemptCallback attemptCallback, const u8* userData, void* attemptParam) {
     GPBuddyStatus status;

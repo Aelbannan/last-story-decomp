@@ -1,19 +1,14 @@
 // Reads the binary file of an Event::Sequence: chunks of an identifier, a size and the data. The file name is not known.
+#include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "MemoryTag.h"
+#include "Unk8006969C.h"
 #include "atn/Crc.h"
 #include "atn/File.h"
 #include "atn/Vector2.h"
 #include "db/MapTable.h"
 
 #include <string.h>
-
-// Fixed offsets that ActionMessagePrint can choose from.
-extern const atn::Vector2 lbl_807C8AB0[3];
-
-extern "C" {
-int fn_800696B4();
-}
 
 // The nodes of a reader. Its own type: the null check of its destructor skips only the loop, not the delete of the
 // reader (0x8057D8C4). The name is descriptive.

@@ -1,6 +1,7 @@
 #include "gmk/RoomLight.h"
 #include "MapManager.h"
 #include "MemoryTag.h"
+#include "Unk80081DC8.h"
 #include "atn/Csv.h"
 #include "atn/MindowsFolder.h"
 #include "atn/RenderManager.h"
@@ -9,8 +10,6 @@
 
 #include <math.h>
 #include <string.h>
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 namespace gmk {
 

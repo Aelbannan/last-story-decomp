@@ -8,6 +8,7 @@
 #include "GameTask.h"
 #include "MemoryTag.h"
 #include "ReplayBuffer.h"
+#include "Unk80081DC8.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/File.h"
@@ -16,10 +17,6 @@
 #include "db/CharaParam.h"
 #include "db/Item.h"
 #include "db/Skill.h"
-
-extern "C" {
-extern const atn::Matrix3x4 lbl_807C7060;  // identity
-}
 
 Arms::Arms(int category, int number, int c, CharaTask* owner, int e)
     : mCategory(category), mNumber(number), mUnk00C(c), mModel(0x505), mParentMtx(0), mRotation(0.0f, 0.0f, 0.0f),

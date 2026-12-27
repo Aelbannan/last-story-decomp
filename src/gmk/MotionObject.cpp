@@ -9,6 +9,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "Unk80081DC8.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
@@ -17,8 +18,6 @@
 #include "chr/ControlBreakOpen.h"
 #include "db/MapTable.h"
 #include "db/Skill.h"
-
-extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 namespace gmk {
 

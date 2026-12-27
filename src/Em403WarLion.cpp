@@ -25,18 +25,12 @@
 #include "atn/MatrixUtil.h"
 #include "atn/ModelChunk.h"
 #include "atn/NodeChunk.h"
+#include "atn/Quaternion.h"
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "chr/ControlStickByQuark.h"
 #include "db/Skill.h"
 #include "gmk/ScriptParam.h"
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Does an attack hit the target; below 0 if not.
-// Not declared in revolution/MTX.h.
-void C_QUATRotAxisRad(Quaternion* q, const Vec* axis, f32 radian);
-}
 
 // Point of the scene for the jumps. The names are descriptive.
 struct JumpPoint {

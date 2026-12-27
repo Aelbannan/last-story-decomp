@@ -15,8 +15,6 @@
 #include "atn/StringUtil.h"
 #include "std/basic_string.h"
 
-int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
-
 // Functions that are not decompiled yet, called through their current symbols.
 extern "C" {
 wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);

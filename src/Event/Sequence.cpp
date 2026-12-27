@@ -191,10 +191,10 @@ void Sequence::fn_8053E8D4() {
         db::Event::Table::Entry* entry = db::Event::Table::Instance()->GetEntryById(id);
         if (entry != 0) {
             GameScene* scene = GetGameScene();
-            if ((entry->mUnk4C & 1) == 1 && PlayerManager::instance_ != 0) {
+            if ((entry->mFlags & 1) == 1 && PlayerManager::instance_ != 0) {
                 PlayerManager::instance_->FreezeTask();
             }
-            if ((entry->mUnk4C & 2) == 2 && EnemyManager::instance_ != 0) {
+            if ((entry->mFlags & 2) == 2 && EnemyManager::instance_ != 0) {
                 if (scene != 0) {
                     for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
                         if (!enemy->IsFreezeTask()) {
@@ -205,10 +205,10 @@ void Sequence::fn_8053E8D4() {
                 }
                 EnemyManager::instance_->FreezeTask();
             }
-            if ((entry->mUnk4C & 4) == 4 && NpcManager::instance_ != 0) {
+            if ((entry->mFlags & 4) == 4 && NpcManager::instance_ != 0) {
                 NpcManager::instance_->FreezeTask();
             }
-            if ((entry->mUnk4C & 8) == 8 && CrowdManager::sInstance != 0) {
+            if ((entry->mFlags & 8) == 8 && CrowdManager::sInstance != 0) {
                 CrowdManager::sInstance->FreezeTask();
             }
         }
@@ -322,16 +322,16 @@ void Sequence::fn_8053EF74() {
             if (scene != 0) {
                 scene->fn_803CCCC0();
             }
-            if ((entry->mUnk4C & 1) == 1 && PlayerManager::instance_ != 0) {
+            if ((entry->mFlags & 1) == 1 && PlayerManager::instance_ != 0) {
                 PlayerManager::instance_->MeltTask();
             }
-            if ((entry->mUnk4C & 2) == 2 && EnemyManager::instance_ != 0) {
+            if ((entry->mFlags & 2) == 2 && EnemyManager::instance_ != 0) {
                 EnemyManager::instance_->MeltTask();
             }
-            if ((entry->mUnk4C & 4) == 4 && NpcManager::instance_ != 0) {
+            if ((entry->mFlags & 4) == 4 && NpcManager::instance_ != 0) {
                 NpcManager::instance_->MeltTask();
             }
-            if ((entry->mUnk4C & 8) == 8 && CrowdManager::sInstance != 0) {
+            if ((entry->mFlags & 8) == 8 && CrowdManager::sInstance != 0) {
                 CrowdManager::sInstance->MeltTask();
             }
         }

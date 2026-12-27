@@ -7,6 +7,7 @@
 #include "Config.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
+#include "Unk80081DC8.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/LocatorFile.h"
@@ -17,8 +18,6 @@
 #include "atn/Crc.h"
 #include "atn/StringUtil.h"
 #include "boost/bind.hpp"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 namespace gmk {
 

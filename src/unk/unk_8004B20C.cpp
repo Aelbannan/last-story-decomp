@@ -1,8 +1,4 @@
-#include <revolution/os/OSTime.h>
-
-extern "C" {
-OSCalendarTime fn_8004B20C();
-}
+#include "Unk8004B20C.h"
 
 // The present date and time.
 OSCalendarTime fn_8004B20C() {

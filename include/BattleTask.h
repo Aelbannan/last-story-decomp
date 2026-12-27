@@ -304,7 +304,6 @@ public:
     void fn_80109828(const wchar_t* text);           // adds a line to the LogMessageTask
     void fn_80109864(const db::wp::SP* sp, const CharaTask* chara);  // line about a special effect of a weapon
     void fn_80108F38(const atn::Vector3& position, unsigned int condition);  // pops up the text of a condition flag
-    atn::Vector3 fn_80109950(const CharaTask* chara);  // where it goes in the fight around its target
     CharaTask* fn_8010C948(const CharaTask* chara);  // the character with the highest value in its row of mUnk391E0
     float fn_8010CCD8(const CharaTask* chara);
     void fn_8010AB34();
@@ -423,7 +422,7 @@ public:
     void fn_80107584();  // 0x80107584
     void fn_80108A54(CharaTask* chara);  // 0x80108A54
     void fn_80108A5C(CharaTask* chara, const atn::Vector3& rotation);  // 0x80108A5C
-    atn::Vector3 fn_80109950(CharaTask* chara);  // 0x80109950
+    atn::Vector3 fn_80109950(CharaTask* chara);  // 0x80109950: where it goes in the fight around its target
     void fn_80109F7C();  // 0x80109F7C
     void UpdateBullets();
     void UpdateUnkCBAC();

@@ -4,8 +4,7 @@
 
 #include "atn/Vector3.h"
 #include "std/vector.h"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+#include "Unk80081DC8.h"
 
 // Curve through a list of points, sizeof 0x50. The real class is unknown and the name is the address of the function
 // that builds it. Used by gmk::CharaPathMove, gmk::WindyItem, Event::Actor, 0x8032A9F4, 0x80468B68 and 0x80489D08.

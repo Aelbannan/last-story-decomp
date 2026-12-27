@@ -25,12 +25,6 @@
 #include "db/Item.h"
 #include "db/SpText.h"
 
-extern "C" {
-// Hide a layout and set it back to the first frame. Whether they are static members is unknown.
-void fn_80580D84(atn::D2A_Task* task);
-void fn_80580DB4(MenuCommonTask::Layout* layout);
-}
-
 enum {
     MENU_TEXT_WEAPON = 235,  // names of the kinds of weapons
     MENU_TEXT_SHOP = 465,    // titles and names of the shops

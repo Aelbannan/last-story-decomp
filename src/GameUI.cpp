@@ -44,21 +44,15 @@
 #include "atn/SE.h"
 #include "atn/Sphere.h"
 #include "atn/StringUtil.h"
+#include "atn/WordWrap.h"
 #include "chr/ControlWall.h"
 #include "db/CharaParam.h"
 #include "db/Growth.h"
 #include "db/Item.h"
+#include "db/MapLink.h"
 #include "db/Skill.h"
 #include "gs/ScenePoint.h"
 #include "std/pair.h"
-
-extern "C" {
-const wchar_t* fn_802168BC(int place);  // its name
-int fn_80216908(int place);             // its type
-// Splits a text into lines.
-void fn_800E0000(std::vector<std::wstring>* lines, const wchar_t* text, float width, float size, int a, int b, float c,
-                 int d);
-}
 
 void fn_803E6D4C(atn::D2A_TaskInstanceFBig* task, const CharaParam* param);
 void fn_803E746C(atn::D2A_TaskInstanceFBig* task, int job);
@@ -2165,7 +2159,7 @@ void GameUI::fn_803D2A6C() {
                     break;
             }
             if (help != 0) {
-                fn_800E0000(&lines, help, 100000.0f, 16.0f, 1, 1, 0.0f, 0);
+                fn_800E0000(lines, help, 100000.0f, 16.0f, true, 1, 0.0f, 0);
                 while (lines.size() < 3) {
                     lines.push_back(L"\0");
                 }
@@ -3438,7 +3432,7 @@ void GameUI::fn_803DBD44() {
                 mWeakpointText->SetTimer(0.0f);
                 mWeakpointText->SetTimerStep(1.0f);
                 std::vector<std::wstring> lines;
-                fn_800E0000(&lines, text, 256.0f, 16.0f, 1, 1, 0.0f, 0);
+                fn_800E0000(lines, text, 256.0f, 16.0f, true, 1, 0.0f, 0);
                 for (unsigned int i = 0; i < 5; i++) {
                     char name[32];
                     sprintf(name, "text%d", i);

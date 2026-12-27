@@ -5,8 +5,7 @@
 #include "atn/NodeMatrixParam.h"
 #include "atn/PBoneOutForce.h"
 #include "atn/StringUtil.h"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
+#include "Unk80081DC8.h"
 
 // The game also computes the rotation of dir with the general helper and never reads it.
 extern "C" void fn_800A73A4(atn::Vector3& out, atn::Vector3& dir) {

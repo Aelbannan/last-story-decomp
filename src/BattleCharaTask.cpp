@@ -1,6 +1,7 @@
 #include "BattleCharaTask.h"
 
 #include "AIManager.h"
+#include "ApplySkill.h"
 #include "Arms.h"
 #include "BattleResult.h"
 #include "BattleTask.h"
@@ -44,6 +45,8 @@
 #include "db/Database.h"
 #include "db/Growth.h"
 #include "db/Item.h"
+#include "db/LevelEquip.h"
+#include "db/MotionTable.h"
 #include "db/Skill.h"
 #include "gmk/Item.h"
 #include "gmk/ScriptParam.h"
@@ -55,22 +58,6 @@
 #include <math.h>
 #include <stdlib.h>
 #include <wchar.h>
-
-struct SkillOption;
-
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-extern const SkillOption lbl_807C6B90;  // default options
-int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                unsigned int flags, const SkillOption* option, int, int);
-int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* user, CharaTask* target, int a);
-int fn_80041A28(int a, const CharaTask* attacker, const CharaTask* target);  // kind of an attack from behind
-const bool* fn_802185F4(const CharaTask* chara);  // for every motion, whether it stays loaded
-int fn_80211734(const db::Item* item);  // does the item stay when it is used
-int fn_8021446C(int level, int kind);  // number of a second weapon
-int fn_8021921C(const CharaTask* chara, int index);  // id of a skill
-}
 
 // Covers 0x800E2AF8-0x800EF3EC.
 
@@ -2407,7 +2394,7 @@ void BattleCharaTask::fn_800EBD00(int kind, int oldKind) {
         fn_80137B78();
         mUnkAC = 2;
     } else if (kind != 1) {
-        const bool* used = fn_802185F4(this);
+        const unsigned char* used = fn_802185F4();
         for (int i = 0; i < 570; i++) {
             if (!used[i]) {
                 mModel.fn_80097A20(i);

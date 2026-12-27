@@ -3,8 +3,7 @@
 #include "MP/ManagerMP.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
-
-extern "C" float PSVECDotProduct(const Vec* a, const Vec* b);
+#include "atn/Vector3.h"
 
 namespace gmk {
 

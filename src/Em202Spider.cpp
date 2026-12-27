@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "BattleTask.h"
+#include "Em202SpiderBase.h"
 #include "Event/CommonData.h"
 #include "FriendManager.h"
 #include "GameTask.h"
@@ -24,9 +25,6 @@
 #include "gs/NpcSetPoint.h"
 
 static const float PI = 3.1415927f;
-
-// Defined in Em202SpiderBase.cpp: color of the body while the guard is disabled.
-extern const atn::Color lbl_807C8398;
 
 // Sounds of the needle attack, charge and shot, and of the legs in a wall. The names are descriptive.
 static const char* const SPIDER_SE[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};

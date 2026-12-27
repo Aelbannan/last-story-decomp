@@ -397,6 +397,17 @@ public:
     int mUnk7C;                // +0x7C: new emitters get flag 0x100
 };
 
+extern "C" {
+void fn_8022C3F0(NB_EFF_DIRECTOR* director);  // 0x8022C3F0: removes what has ended and counts what is left
+void fn_802328DC(int steps);                  // 0x802328DC: steps that a new emitter does at once
+// The next five set and return what the effects that are started next belong to.
+void fn_80232AC4(const EffFile* file);
+const void* fn_80232B88();
+int fn_80232B90();
+void fn_802346AC(unsigned int id);
+unsigned int fn_802346B4();
+}
+
 }  // namespace eff
 }  // namespace atn
 

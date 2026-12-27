@@ -1,9 +1,10 @@
 #include "MapPartsEfp.h"
-#include "MemoryTag.h"
-#include "atn/EffectManager.h"
 
 #include <stdlib.h>
 #include <string.h>
+
+#include "MemoryTag.h"
+#include "atn/EffectManager.h"
 
 MapPartsEfp* MapPartsEfp::SetTask(atn::Task* parent, int field48, atn::CsvTab& csv) {
     if (parent != 0) {

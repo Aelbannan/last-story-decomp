@@ -7,6 +7,7 @@
 #include "GameBgm.h"
 #include "GameVoice.h"
 #include "HomingBullet.h"
+#include "MP/Manager2.h"
 #include "SetConfig.h"
 #include "Unk800EFB78.h"
 #include "atn/MatrixUtil.h"
@@ -14,8 +15,6 @@
 #include "atn/SE.h"
 #include "chr/ControlExtern.h"
 #include "db/Skill.h"
-
-extern int lbl_8087F610;
 
 namespace chr {
 

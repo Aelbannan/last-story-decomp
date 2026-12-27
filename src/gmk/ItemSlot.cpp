@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "GameTask.h"
 #include "GameUI.h"
@@ -23,15 +24,6 @@
 #include "gmk/ItemSlotAnimeBuffer.h"
 #include "gmk/ItemSlotTextCache.h"
 #include "gmk/Unk8044D710.h"
-
-struct SkillOption;
-
-extern "C" {
-extern const SkillOption lbl_807C6B90;  // default options
-// Calculates what a skill does to a character.
-int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                unsigned int flags, const SkillOption* option, int a, int b);
-}
 
 namespace gmk {
 

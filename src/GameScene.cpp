@@ -16,6 +16,7 @@
 #include "GameBgm.h"
 #include "GameEventScript.h"
 #include "GameSaveData.h"
+#include "GameSoundControl.h"
 #include "GameTask.h"
 #include "GameVoice.h"
 #include "GimmickCommon.h"
@@ -60,11 +61,6 @@
 #include <boost/lexical_cast.hpp>
 #include <stdlib.h>
 #include <string.h>
-
-// Functions that are not decompiled yet. Methods get the object as first argument.
-extern "C" {
-int fn_803CE160(int type, int id, int subId);
-}
 
 inline int gs::PointCondition::Check() const {
     int result = 1;

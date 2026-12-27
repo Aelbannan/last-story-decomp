@@ -195,4 +195,15 @@ public:
 
 } // namespace atn
 
+// For nw4r::snd::DvdSoundArchive and nw4r::snd::SoundArchive, which the game builds itself. The names are unknown.
+extern "C" {
+extern int lbl_8087EE80;            // 0x8087EE80: a read of DvdSoundArchive has ended
+extern int lbl_8087EE84;            // 0x8087EE84: its result
+extern unsigned int* lbl_8087EE88;  // 0x8087EE88: one bit for each sound that has the third column of the table
+extern char* lbl_8087EE8C;          // 0x8087EE8C: "stream"
+
+void fn_80046228();                               // 0x80046228: called while a read is not finished
+void fn_80046398(s32 result, DVDFileInfo* info);  // 0x80046398: a read is finished
+}
+
 #endif // ATN_AUDIODEVICE_H

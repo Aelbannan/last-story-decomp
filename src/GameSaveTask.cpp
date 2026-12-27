@@ -2,15 +2,12 @@
 
 #include "GameSaveBackground.h"
 #include "MemoryTag.h"
+#include "Unk8004B20C.h"
 #include "atn/DrawHelper.h"
 #include "atn/Loader.h"
 #include "atn/Pad.h"
 
 #include <string.h>
-
-extern "C" {
-OSCalendarTime fn_8004B20C();
-}
 
 GameSaveTask* GameSaveTask::SetTask(atn::Task* parent, GameSaveBackground* background) {
     if (parent != 0) {

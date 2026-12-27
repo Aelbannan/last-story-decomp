@@ -5,6 +5,7 @@
 #include <wchar.h>
 
 #include "GameTask.h"
+#include "Inventory.h"
 #include "MemoryTag.h"
 #include "atn/Csv.h"
 #include "atn/File.h"
@@ -27,8 +28,6 @@ enum {
 static const char* const sItemMenus[] = {"menu", "batt", "bowg", "inst", "scri", "trap"};
 static const char* const sItemUsers[] = {"all", "elza"};
 static const char* const sTextFileName = "/boot/item_param_text_xx.u16";
-
-extern "C" int fn_8021150C(int id);
 
 namespace db {
 

@@ -178,4 +178,10 @@ public:
     int mUnk25B64;                                 // +0x25B64, 0x8057F42C
 };
 
+// Hide a layout and set it back to the first frame. Whether they are static members is unknown.
+extern "C" {
+void fn_80580D84(atn::D2A_Task* task);
+void fn_80580DB4(atn::D2A_TaskInstanceBase<32, 8>* layout);
+}
+
 #endif  // SHOPBASE_H

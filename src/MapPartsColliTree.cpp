@@ -1,7 +1,8 @@
 #include "MapPartsColliTree.h"
-#include "MemoryTag.h"
 
 #include <string.h>
+
+#include "MemoryTag.h"
 
 MapPartsColliTree* MapPartsColliTree::SetTask(atn::Task* parent, int field48, atn::CsvTab& csv) {
     if (parent != 0) {

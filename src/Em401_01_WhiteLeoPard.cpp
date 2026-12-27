@@ -19,17 +19,12 @@
 #include "atn/MatrixUtil.h"
 #include "atn/ModelChunk.h"
 #include "atn/NodeChunk.h"
+#include "atn/Quaternion.h"
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
 #include "chr/ControlBase.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Not declared in revolution/MTX.h.
-void C_QUATRotAxisRad(Quaternion* q, const Vec* axis, f32 radian);
-}
 
 static const int sLocalFlags[] = {31, 32, 33};
 static const int sPointIds[] = {200, 201, 202};

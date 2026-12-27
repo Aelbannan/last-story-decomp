@@ -3,6 +3,7 @@
 #define GMK_WINDYITEM_H
 
 #include "GimmickCommon.h"
+#include "Unk80081DC8.h"
 #include "Unk8032AF90.h"
 #include "atn/EffFile.h"
 #include "atn/EfpFile.h"
@@ -10,8 +11,6 @@
 #include "atn/Matrix3x4.h"
 #include "atn/static_vector.h"
 #include "gmk/Unk8044D710.h"
-
-extern const atn::Matrix3x4 lbl_807C7060;  // identity
 
 namespace gmk {
 

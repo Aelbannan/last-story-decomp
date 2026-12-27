@@ -22,13 +22,10 @@
 #include "atn/RenderConfig.h"
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
+#include "atn/Vector3.h"
 #include "chr/ControlWall.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-extern "C" {
-float PSVECMag(const Vec* v);
-}
 
 Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mUnk14D8(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mSkillId(1040),

@@ -26,7 +26,6 @@
 #include "PlayerTask.h"
 #include "SetConfig.h"
 #include "TownTask.h"
-#include "XscaCamera.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/FadeColor.h"
@@ -41,16 +40,11 @@
 #include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
+#include "atn/XSCameraAnimation.h"
+#include "atn/XSCAObject.h"
 #include "chr/ControlExtern.h"
 #include "db/CharaParam.h"
-
-// Members of the party by chapter, sizeof 0x14. The names are descriptive.
-struct PartyMemberTable {
-    int mChapter;               // +0x00
-    int mUnk04;                 // +0x04
-    int mUnk08;                 // +0x08
-    unsigned char mMembers[8];  // +0x0C, by player type
-};
+#include "db/MemberTable.h"
 
 // Colors of one text of the menu, sizeof 0x64. Line of database/camp/camp_font_conf.csv; the names are those of the debug
 // menu.
@@ -71,17 +65,6 @@ struct CampFontConf {
     Color mAfter;     // +0x44
     Color mAfterSdw;  // +0x54
 };
-
-extern "C" {
-const PartyMemberTable* fn_80217D9C(int chapter);
-
-// Creators of the pages.
-CosEditProtector* fn_801CFD68(NewCampTask* parent);
-
-void fn_8036E624(GameTask* game);
-// Starts the fade of the screen.
-void fn_8037529C(GameTask* game, unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
-}
 
 static std::vector<CampFontConf> sFontConfs;
 static NewCampTask::Member sNoMember;
@@ -152,7 +135,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
     mUnk11DC->SetTaskPause(1);
     mUnk11E0 = NewCampPartsOption::SetTask(this);
     mUnk11E0->SetTaskPause(1);
-    mUnk11E4 = fn_801CFD68(this);
+    mUnk11E4 = CosEditProtector::SetTask(this);
     mUnk11E4->SetTaskPause(1);
     mUnk11EC = NewCampPartsGmk::SetTask(this);
     mUnk11EC->SetTaskPause(1);
@@ -249,7 +232,7 @@ void NewCampTask::LoopExecute() {
         fn_8052CA70();
         mUnk133C = 0;
         if (GameTask::instance_ != 0) {
-            fn_8037529C(GameTask::instance_, 0xFFFFFFFF, 0x00FFFFFF, 0, 0, 10);
+            GameTask::instance_->StartFadeCapture(0xFFFFFFFF, 0x00FFFFFF, 0, 0, 10);
         }
         mUnk5C = 0;
         return;
@@ -344,7 +327,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     mUnk1224.push_back(member);
     mUnk1268.push_back(member);
 
-    const PartyMemberTable* party = fn_80217D9C(GameTask::GetInstance()->GetSceneNo());
+    const db::MemberTable* party = fn_80217D9C(GameTask::GetInstance()->GetSceneNo());
     if (party != 0) {
         for (unsigned int i = 1; i < Inventory::PARTY_MAX; i++) {
             int isAway = 0;
@@ -375,7 +358,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
                     isAway = GameTask::GetInstance()->GetGlobalFlag(297);
                     break;
             }
-            if (party->mMembers[i] && isAway == 0) {
+            if (party->mCampMembers[i] && isAway == 0) {
                 member.mPlayerType = i;
                 CharaTask* chara = PlayerManager::GetInstance()->FindByKey(i);
                 if (chara == 0) {
@@ -404,7 +387,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     }
 
     if (GameTask::GetInstance() != 0) {
-        fn_8037529C(GameTask::GetInstance(), 0xFFFFFFFF, 0, 0, 0, 10);
+        GameTask::GetInstance()->StartFadeCapture(0xFFFFFFFF, 0, 0, 0, 10);
     }
     mUnk48 = option;
     mUnk11D0->VFunc07();
@@ -420,7 +403,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
     mUnk468.fn_8052FA48();
 
     atn::Vector3 offset = mUnk136C != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
-    XscaCamera* anim = fn_805BDCC0(mUnk11D4->GetXsca(), 0);
+    atn::XSCameraAnimation* anim = mUnk11D4->GetXsca()->GetInstance(0);
     mUnk11FC = anim->GetPosition(0.0f);
     mUnk1208 = anim->GetTarget(0.0f);
     mUnk6C.SetPosition(mUnk11FC + offset);
@@ -455,7 +438,7 @@ void NewCampTask::fn_8052C9C8() {
         fn_8052CA70();
         mUnk133C = 0;
         if (GameTask::instance_ != 0) {
-            fn_8037529C(GameTask::instance_, 0xFFFFFFFF, 0x00FFFFFF, 0, 0, 10);
+            GameTask::instance_->StartFadeCapture(0xFFFFFFFF, 0x00FFFFFF, 0, 0, 10);
         }
     }
     mUnk5C = 0;
@@ -463,7 +446,7 @@ void NewCampTask::fn_8052C9C8() {
 
 void NewCampTask::fn_8052CA70() {
     if (GameTask::instance_ != 0) {
-        fn_8036E624(GameTask::instance_);
+        GameTask::instance_->CloseFieldMenu();
     }
     mUnkB1C.fn_8052FA48();
     mUnk11D0->VFunc08();
@@ -526,22 +509,22 @@ void NewCampTask::fn_8052D46C() {
             mUnk6C.SetTarget(mUnk1208 + mUnk12F8 + offset + pageOffset);
         } else if (mUnk11F8 == 1 && mUnk454 != 0) {
             mUnk458 += mUnk45C;
-            XscaCamera* anim = fn_805BDCC0(mUnk454, 0);
+            atn::XSCameraAnimation* anim = mUnk454->GetInstance(0);
             mUnk11FC = anim->GetPosition(mUnk458);
             mUnk1208 = anim->GetTarget(mUnk458);
             atn::Vector3 pageOffset = mUnk136C != 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk64() : lbl_807C7030;
             atn::Vector3 lastOffset = mUnk136C != 0 && mUnk11F4 != 0 ? mUnk11F4->GetUnk64() : lbl_807C7030;
             pageOffset += mUnk136C == 0 && mUnk11F0 != 0 ? mUnk11F0->GetUnk70() : lbl_807C7030;
             lastOffset += mUnk136C == 0 && mUnk11F4 != 0 ? mUnk11F4->GetUnk70() : lbl_807C7030;
-            atn::Vector3 moveOffset = atn::Lerp(lastOffset, pageOffset, mUnk458 / anim->GetLength());
+            atn::Vector3 moveOffset = atn::Lerp(lastOffset, pageOffset, mUnk458 / anim->GetEndFrame());
             mUnk6C.SetPosition(mUnk11FC + mUnk12EC + offset + moveOffset);
             mUnk6C.SetTarget(mUnk1208 + mUnk12F8 + offset + moveOffset);
-            if (mUnk458 > anim->GetLength() || mUnk458 < 0.0f) {
+            if (mUnk458 > anim->GetEndFrame() || mUnk458 < 0.0f) {
                 mUnk11F8 = 0;
             }
             int isMoving = 0;
             if (mUnk45C > 0.0f) {
-                if (mUnk458 < anim->GetLength() - 5.0f) {
+                if (mUnk458 < anim->GetEndFrame() - 5.0f) {
                     isMoving = 1;
                 }
             } else if (mUnk45C < 0.0f) {
@@ -615,12 +598,12 @@ void NewCampTask::fn_8052DEF0(int page) {
         if (mUnk11F4 != 0) {
             mUnk11F8 = 1;
             mUnk454 = mUnk11F4->GetXsca();
-            mUnk458 = fn_805BDCC0(mUnk11F4->GetXsca(), 0)->GetLength();
+            mUnk458 = mUnk11F4->GetXsca()->GetInstance(0)->GetEndFrame();
             mUnk45C = -mCameraSpeed;
         } else {
             mUnk11F8 = 0;
-            mUnk11FC = fn_805BDCC0(mUnk11D4->GetXsca(), 0)->GetPosition(0.0f);
-            mUnk1208 = fn_805BDCC0(mUnk11D4->GetXsca(), 0)->GetTarget(0.0f);
+            mUnk11FC = mUnk11D4->GetXsca()->GetInstance(0)->GetPosition(0.0f);
+            mUnk1208 = mUnk11D4->GetXsca()->GetInstance(0)->GetTarget(0.0f);
         }
     } else {
         mUnk11F8 = 1;

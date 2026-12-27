@@ -14,6 +14,7 @@
 #include "MenuCommonTask.h"
 #include "NewCampTask.h"
 #include "SetConfig.h"
+#include "Unk80081DC8.h"
 #include "Unk80116EB8.h"
 #include "atn/Csv.h"
 #include "atn/D2A_Task.h"
@@ -25,8 +26,6 @@
 #include "atn/MindowsFolder.h"
 #include "atn/Pad.h"
 #include "atn/SE.h"
-
-extern const atn::Vector3 lbl_807C7030;  // (0, 0, 0)
 
 static const NewCampPartsBase::PartName sPartNames[NewCampPartsOption::PART_NUM] = {
     {"option_board01_0001", "option_logo.d2a", false},
