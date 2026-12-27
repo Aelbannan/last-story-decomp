@@ -167,6 +167,16 @@ static inline int DWCi_GetRole(void) {
     return DWCi_GetControl()->mRole;
 }
 
+// The game reads it before the calls in the other arguments of fn_806B4D20. Its name is descriptive.
+static inline int DWCi_GetConnectionType(void) {
+    return DWCi_GetControl()->mConnectionType;
+}
+
+// Profile id of this console. Its name is descriptive.
+static inline int DWCi_GetProfileId(void) {
+    return DWCi_GetControl()->mProfileId;
+}
+
 // The game tests the pointer and reads the state again where the state is already known. Its name is descriptive.
 static inline int DWCi_GetState(const DWCMatchControl* control) {
     return control != NULL ? control->mState : 0;
@@ -511,7 +521,7 @@ int fn_806B40C0(int profileId) {
     return error;
 }
 
-static void DWCi_MakeSearchFilter(char* filter, int profileId, u8 maxNodeNum, u8 matchType, u8 hostState) {
+static void DWCi_MakeSearchFilter(char* filter, int profileId, u8 maxNodeNum, int matchType, u8 hostState) {
     char hostFilter[FILTER_SIZE];
 
     if (hostState == 3) {
@@ -772,7 +782,6 @@ static void DWCi_AutoSuspendComplete(void) {
 }
 
 void fn_806B5860(BOOL isMatching) {
-    int i;
     qr2_t qr2;
 
     if (gControl == NULL || fn_806A7110()) {
@@ -1013,6 +1022,7 @@ void fn_806B5860(BOOL isMatching) {
                     fn_806CB3A0();
                     if (++DWCi_GetControl()->mUnk8CC > 5) {
                         u32 bitmap = ~(DWCi_GetControl()->mUnk8B8 & DWCi_GetControl()->mServerDownBitmap);
+                        int i;
 
                         for (i = 0; i < DWCi_GetControl()->mNodeList.mNodeNum; i++) {
                             DWCNodeInfo* node = fn_806CCED0(i);
@@ -1079,6 +1089,8 @@ void fn_806B5860(BOOL isMatching) {
     // connect to the other clients
     if (DWCi_GetControl()->mConnectionType == 0 && !DWCi_GetControl()->mIsMeshMaking && DWCi_GetControl()->mState == DWC_MATCH_STATE_CL_WAITING &&
         DWCi_GetControl()->mNextNode.mProfileId == 0 && DWCi_GetControl()->mNodeList.mNodeNum > 2) {
+        int i;
+
         for (i = 1; i < DWCi_GetControl()->mNodeList.mNodeNum; i++) {
             DWCNodeInfo* node = fn_806CCED0(i);
 
@@ -1449,13 +1461,16 @@ static void DWCi_ReadNode(u32* message, DWCNodeInfo* node) {
 }
 
 // Bitmap of the consoles that must answer the server
-static u32 DWCi_GetClientBitmap(void) {
+static u32 DWCi_GetClientBitmap(BOOL hasNewNode) {
     u32 bitmap = 0;
     int i;
     int num = DWCi_GetControl()->mNodeList.mNodeNum;
 
     for (i = 1; i < num; i++) {
         bitmap |= 1 << fn_806CCED0(i)->mAid;
+    }
+    if (hasNewNode) {
+        bitmap |= 1 << DWCi_GetControl()->mNewNode.mAid;
     }
     return bitmap;
 }
@@ -1518,7 +1533,7 @@ void fn_806B9820(u8 aid, u16 type, u32* message) {
                 if (latency > DWCi_GetControl()->mLatency) {
                     DWCi_GetControl()->mLatency = latency;
                 }
-                bitmap = DWCi_GetClientBitmap() | (1 << DWCi_GetControl()->mNewNode.mAid);
+                bitmap = DWCi_GetClientBitmap(TRUE);
                 if (bitmap == DWCi_GetControl()->mUnk780) {
                     DWCi_GetControl()->mServerPollingId = fn_806ABB70(0xFFFFFFFE) + 1;
                     DWCi_SendTypeMatchAck();
@@ -1841,13 +1856,10 @@ SBError DWCi_SBUpdateAsync(int profileId) {
             } else {
                 int random = fn_806ABB70(100);
 
-                hostState = 0;
-                if (random < ratio) {
-                    hostState = 2;
-                }
+                hostState = random < ratio ? DWC_MATCH_ROLE_SERVER : DWC_MATCH_ROLE_NONE;
                 fn_806A76B0(DWC_MATCH_NN, "ServerSearchRatio=%d %% (next search->%d)\n", ratio, hostState);
             }
-            DWCi_MakeSearchFilter(filter, DWCi_GetControl()->mProfileId, DWCi_GetControl()->mMaxNodeNum, DWCi_GetControl()->mMatchType, hostState);
+            DWCi_MakeSearchFilter(filter, DWCi_GetProfileId(), DWCi_GetControl()->mMaxNodeNum, DWCi_GetControl()->mMatchType, hostState);
             {
                 int length = strlen(filter);
 
@@ -2483,14 +2495,15 @@ BOOL fn_806BCD40(u8 command, int profileId, u32 ip, u16 port, const u32* data, i
 
         case COMMAND_LINK_CLS_REQ: {
             u8 aid;
-            DWCNodeInfo* node = &DWCi_GetControl()->mNewNode;
+            DWCNodeInfo* node;
             int clientProfileId;
 
-            if (DWCi_GetControl()->mState != DWC_MATCH_STATE_CL_WAITING || profileId != node->mProfileId) {
+            if (DWCi_GetControl()->mState != DWC_MATCH_STATE_CL_WAITING || profileId != DWCi_GetControl()->mNewNode.mProfileId) {
                 fn_806A76B0(DWC_DEBUG, "Ignore delayed LINK_CLS_REQ command.\n");
                 break;
             }
 
+            node = &DWCi_GetControl()->mNewNode;
             clientProfileId = DWCi_SwapEndian(data[0]);
             aid = DWCi_SwapEndian(data[2]);
             if (fn_806B14D0(aid) != NULL) {
@@ -3848,7 +3861,7 @@ BOOL fn_806C50A0(int profileId, int command, int clientProfileId) {
                 if (aid != INVALID_AID) {
                     DWCi_GetControl()->mUnk784 |= 1 << aid;
                 }
-                bitmap = DWCi_GetClientBitmap();
+                bitmap = DWCi_GetClientBitmap(FALSE);
                 if (bitmap == DWCi_GetControl()->mUnk784) {
                     for (i = 1; i < DWCi_GetControl()->mNodeList.mNodeNum; i++) {
                         if (!DWCi_SendCancelSyn(fn_806CCED0(i)->mProfileId, 2)) {
@@ -4216,7 +4229,9 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
                     fn_806C89D0(TRUE);
                     fn_806C8BE0();
                     if (ServerBrowserCount(browser) != 0) {
-                        DWCi_ReadServer(ServerBrowserGetServer(browser, 0));
+                        SBServer selected = ServerBrowserGetServer(browser, 0);
+
+                        DWCi_ReadServer(selected);
                         DWCi_GetControl()->mUnk014 = 3;
                         DWCi_InitServerBrowser();
                         if (DWCi_GetControl()->mServerBrowser == NULL && fn_806C5EB0(sbe_allocerror)) {
@@ -4281,6 +4296,8 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
                 }
                 case DWC_MATCH_STATE_CL_SEARCH_GROUPID_HOST: {
                     int num = ServerBrowserCount(browser);
+                    int playerNum;
+                    SBServer selected;
 
                     if (num != 0) {
                         if (num > 1) {
@@ -4288,26 +4305,26 @@ void DWCi_SBCallback(ServerBrowser browser, SBCallbackReason reason, SBServer se
 
                             for (i = 0; i < num; i++) {
                                 SBServer candidate = ServerBrowserGetServer(browser, i);
-                                int playerNum = SBServerGetIntValueA(candidate, "numplayers", -1);
+                                playerNum = SBServerGetIntValueA(candidate, "numplayers", -1);
 
                                 fn_806A76B0(DWC_SB_UPDATE,
                                             "*** groupID search *** groupID: find server numplayers: %d.\n",
                                             playerNum);
                                 if (maxPlayerNum < playerNum) {
-                                    server = candidate;
+                                    selected = candidate;
                                     maxPlayerNum = playerNum;
                                     fn_806A76B0(DWC_SB_UPDATE, "*** groupID search *** select this server(%d).\n",
                                                 playerNum);
                                 }
                             }
                         } else {
-                            server = ServerBrowserGetServer(browser, 0);
+                            selected = ServerBrowserGetServer(browser, 0);
                         }
 
-                        DWCi_ReadServer(server);
-                        DWCi_GetControl()->mMatchType = SBServerGetIntValueA(server, "dwc_mtype", -1);
+                        DWCi_ReadServer(selected);
+                        DWCi_GetControl()->mMatchType = SBServerGetIntValueA(selected, "dwc_mtype", -1);
                         fn_806A76B0(DWC_SB_UPDATE, "Find server num by groupID: %d.\n", num);
-                        fn_806B4D20(DWCi_GetControl()->mConnectionType, SBServerGetIntValueA(server, "dwc_pid", 0),
+                        fn_806B4D20(DWCi_GetConnectionType(), SBServerGetIntValueA(selected, "dwc_pid", 0),
                                     DWCi_GetControl()->mConnectCallback, DWCi_GetControl()->mConnectParam, DWCi_GetControl()->mNewClientCallback,
                                     DWCi_GetControl()->mNewClientParam, DWCi_GetControl()->mAttemptCallback, DWCi_GetControl()->mUserData,
                                     DWCi_GetControl()->mAttemptParam);
@@ -4695,8 +4712,8 @@ void fn_806CA020(NegotiateState state, void* param) {
     fn_806A76B0(DWC_MATCH_NN, "NN, Got state update: %d\n", state);
 }
 
-static void DWCi_StopMeshNN(void) {
-    fn_806CCF00(DWCi_GetControl()->mNewNode.mProfileId)->mNNFailNum++;
+static void DWCi_StopMeshNN(int profileId) {
+    fn_806CCF00(profileId)->mNNFailNum++;
     fn_806A76B0(DWC_MATCH_NN, "Mesh NN Count++.\n");
     fn_806CD150();
     fn_806CCB70(DWC_MATCH_STATE_CL_WAITING);
@@ -4789,7 +4806,7 @@ void fn_806CA040(NegotiateResult result, SOCKET socket, struct sockaddr_in* addr
                                gt2AddressToString(DWCi_GetControl()->mNewNode.mConnectIp, DWCi_GetControl()->mNewNode.mConnectPort, NULL),
                                (const GT2Byte*)message, -1, GT2_CONNECT_TIMEOUT, DWCi_GetControl()->mGt2Callbacks, GT2False);
             if (DWCi_GetControl()->mIsMeshMaking && error != GT2Success) {
-                DWCi_StopMeshNN();
+                DWCi_StopMeshNN(DWCi_GetControl()->mNewNode.mProfileId);
                 return;
             }
             if (error == GT2OutOfMemory) {
@@ -4816,7 +4833,7 @@ void fn_806CA040(NegotiateResult result, SOCKET socket, struct sockaddr_in* addr
         return;
     }
     if (DWCi_GetControl()->mIsMeshMaking) {
-        DWCi_StopMeshNN();
+        DWCi_StopMeshNN(DWCi_GetControl()->mNewNode.mProfileId);
         return;
     }
 
@@ -5140,11 +5157,12 @@ BOOL fn_806CC850(BOOL suspend) {
     }
 
     if (DWC_TICKS_TO_MSEC(DWCi_GetTick() - DWCi_GetControl()->mSuspendSendTime) > SUSPEND_RETRY_TIME) {
-        DWCNodeInfo* ownNode = DWCi_GetOwnNode();
+        const DWCMatchControl* control = DWCi_GetControl();
+        DWCNodeInfo* ownNode = fn_806CCF00(control->mProfileId);
         DWCNodeInfo* server = fn_806CCED0(0);
         u32 data[4];
 
-        data[0] = DWCi_SwapEndian(DWCi_GetControl()->mProfileId);
+        data[0] = DWCi_SwapEndian(control->mProfileId);
         data[1] = 0;
         data[2] = DWCi_SwapEndian(suspend);
         data[3] = DWCi_SwapEndian(ownNode->mAid);

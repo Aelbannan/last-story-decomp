@@ -191,6 +191,26 @@ static void fn_80699610(AESContext* context, u32* out, const u32* in) {
     out[3] = key[3] ^ ((sBox[B0(s3)] << 24) | (sBox[B1(s0)] << 16) | (sBox[B2(s1)] << 8) | sBox[B3(s2)]);
 }
 
+// Undoes the mixing of the columns of a round key
+static inline void InvMixColumns(u32* column) {
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        u32 x = column[i];
+        u32 x2 = MUL2(x);
+        u32 x4 = MUL2(x2);
+        u32 t = x ^ MUL2(x4);
+
+        x4 ^= ROTL(t, 8);
+        t ^= x4;
+        x2 ^= ROTL(t, 8);
+        t ^= x2;
+        x ^= ROTL(t, 8);
+        t ^= x;
+        column[i] = t;
+    }
+}
+
 // 0x80699888
 static void fn_80699888(AESContext* context, u32* out, const u32* in) {
     const u32* key = context->key[0];
@@ -207,23 +227,9 @@ static void fn_80699888(AESContext* context, u32* out, const u32* in) {
     key += context->rounds * 4;
     if (context->isEncryptKey) {
         u32 i;
-        int j;
 
         for (i = 1; i < context->rounds; i++) {
-            for (j = 0; j < 4; j++) {
-                u32 x = context->key[i][j];
-                u32 x2 = MUL2(x);
-                u32 x4 = MUL2(x2);
-                u32 t = x ^ MUL2(x4);
-
-                x4 ^= ROTL(t, 8);
-                t ^= x4;
-                x2 ^= ROTL(t, 8);
-                t ^= x2;
-                x ^= ROTL(t, 8);
-                t ^= x;
-                context->key[i][j] = t;
-            }
+            InvMixColumns(context->key[i]);
         }
         context->isEncryptKey = 0;
     }

@@ -2692,24 +2692,30 @@ WUDDevInfo* WUDiGetDevInfoIndex(int idx) {
     return pInfo;
 }
 
+// First standard entry that is not in use
+static WUDDevInfo* WUDiGetUnusedStdDevInfo(void) {
+    WUDCB* p = &_wcb;
+    WUDDevInfo* pInfo = NULL;
+    int i;
+
+    for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
+        if (p->stdDevs[i].status == 0) {
+            DEBUGPrint("new entry index is %d\n", i);
+            pInfo = &p->stdDevs[i];
+            break;
+        }
+    }
+
+    return pInfo;
+}
+
 static WUDDevInfo* WUDiGetNewDevInfo(void) {
     WUDCB* p = &_wcb;
     WUDDevInfo* pInfo;
-    BOOL enabled;
-    int i;
-
-    enabled = OSDisableInterrupts();
+    BOOL enabled = OSDisableInterrupts();
 
     if (p->syncType == WUD_SYNC_TYPE_STANDARD) {
-        pInfo = NULL;
-
-        for (i = 0; i < WUD_MAX_DEV_ENTRY_FOR_STD; i++) {
-            if (p->stdDevs[i].status == 0) {
-                DEBUGPrint("new entry index is %d\n", i);
-                pInfo = &p->stdDevs[i];
-                break;
-            }
-        }
+        pInfo = WUDiGetUnusedStdDevInfo();
     } else {
         pInfo = p->smpListTail->devInfo;
     }
