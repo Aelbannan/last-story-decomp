@@ -1396,9 +1396,9 @@ void D2AMpMenuLobby::fn_804C23E4() {
     for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
         PlayerInfo* player = lbl_8087F610->FindPlayer(lbl_8087F628->GetMemberId(i));
         if (player != 0 && player->mValid == 1) {
-            unsigned int map = player->mMapVote;
-            if (map != lbl_8087F610->fn_804EA5E0(lbl_8087F610->GetMode()) && mMapVoted[map] == 0) {
-                mMapVoted[map] = 1;
+            if (player->mMapVote != lbl_8087F610->fn_804EA5E0(lbl_8087F610->GetMode()) &&
+                mMapVoted[player->mMapVote] == 0) {
+                mMapVoted[player->mMapVote] = 1;
                 count++;
             }
         }

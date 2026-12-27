@@ -1279,7 +1279,7 @@ void BattleTask::Draw() {
                 side.fn_80011410(atn::RotMatrix('y', it->mSkill->mEffect.mUnk3C));
                 atn::DrawHelper::instance_->DrawLine(top + side, bottom + side, 0.0f, color);
                 if (it->mSkill->mEffect.mUnk40 > 0.0f && it->mSkill->mEffect.mUnk3C > 0.0f &&
-                    it->mUnk20 * (float)sin(it->mSkill->mEffect.mUnk3C * 0.5f) > it->mSkill->mEffect.mUnk40) {
+                    it->mUnk20 * sin(it->mSkill->mEffect.mUnk3C * 0.5f) > it->mSkill->mEffect.mUnk40) {
                     float length = it->mSkill->mEffect.mUnk40 / (float)sin(it->mSkill->mEffect.mUnk3C * 0.5f);
                     float sideAngle = asin(it->mSkill->mEffect.mUnk40 / it->mUnk20);
                     side.Set(0.0f, 0.0f, length);
@@ -2611,7 +2611,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
             mUnk3E2F4->GetVars().SetVariableString("hpUpNum", text);
             mUnk3E2F4->GetVars().SetVariableString("hpUpSubNum", text);
             mUnk3E2F4->GetVars().SetVariableFloat("hpRate",
-                                                    (float)attacker->mStatus.mHP / attacker->mStatus.mUnkE8.mUnk84);
+                                                    attacker->mStatus.mHP / attacker->mStatus.mUnkE8.mUnk84);
             mUnk3E2F4->ClearFlag4();
         }
     }
@@ -2999,7 +2999,7 @@ bool BattleTask::fn_801004FC(LockOnPoint& point, const CharaTask* chara, const a
     }
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.fn_80011410(atn::RotMatrix('y', rotation.y));
-    for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
+    for (int i = 0; i < target->mDamageSpheres.size(); i++) {
         if ((target->mDamageSpheres[i].mUnk00 & 8) == 8) {
             continue;
         }

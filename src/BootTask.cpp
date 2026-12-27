@@ -13,7 +13,7 @@ void fn_802144A8();
 unsigned int fn_803CE148();
 }
 
-BootTask* BootTask::Create(atn::Task* parent) {
+atn::Task* BootTask::Create(atn::Task* const parent) {
     if (parent != 0) {
         return new (MEMORY_TAG_1, "", "", 0) BootTask(parent);
     }

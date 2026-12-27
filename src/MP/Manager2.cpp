@@ -303,13 +303,13 @@ void fn_804CF198(const MotionPacket* packet, atn::Model* model, int set) {
 
 void fn_804CF374(MotionPacket* packet, const atn::Model* model, int set) {
     const atn::Model::MotionSet& motion = model->mMotionSets[set];
-    packet->mMotionNo = motion.mMotionNo;
-    packet->mFrame = motion.mFrame * 63.0f;
-    packet->mSpeed = motion.mSpeed * 12.7f;
+    packet->mMotionNo = model->GetMotionNo(set);
+    packet->mFrame = model->GetMotionFrame(set) * 63.0f;
+    packet->mSpeed = model->GetMotionSpeed(set) * 12.7f;
     packet->mBlend = motion.mBlend * 255.0f;
     packet->mBlendSpeed = motion.mBlendSpeed * 255.0f;
-    packet->mUnk06 = motion.mUnk20 * 255.0f;
-    packet->mLoop = motion.mLoop;
+    packet->mUnk06 = model->GetUnk20(set) * 255.0f;
+    packet->mLoop = model->IsMotionLoop(set);
 }
 
 // Motion set with the largest weight.
@@ -2544,7 +2544,8 @@ void Manager2::fn_804DB1C8(CharaTask* chara, int score) {
 }
 
 int Manager2::fn_804DB3B8() const {
-    return (OSGetTime() - mStartTime) / OS_TIME_SPEED;
+    s64 time = OSGetTime() - mStartTime;
+    return time / OS_TIME_SPEED;
 }
 
 int Manager2::fn_804DB40C() const {
@@ -2561,7 +2562,7 @@ int Manager2::fn_804DB478() {
     fn_804D1698()->SetKey(0, list->fn_8050F8B4(0), mMode540, 0);
     fn_804D1698()->SetKey(1, list->fn_8050F8B4(1), mMatchGroup, 0);
     fn_804D1698()->SetKey(2, list->fn_8050F8B4(2), mUnk550, 1);
-    fn_804D1698()->SetKey(3, list->fn_8050F8B4(3), list->mUnk1E8, 1);
+    fn_804D1698()->SetKey(3, list->fn_8050F8B4(3), list->GetUnk1E8(), 1);
     int result = fn_804D1698()->fn_80509B24(0);
     SetState(STATE_WAIT_JOIN);
     return result;
@@ -2581,7 +2582,7 @@ int Manager2::fn_804DBD0C(int a) {
     if (a == 3) {
         return lbl_8087F628->fn_80509DA4();
     }
-    if (a == 0 || a == 1) {
+    if (!a || a == 1) {
         return lbl_8087F628->fn_80509CB0();
     }
     return 1;
@@ -3124,7 +3125,8 @@ inline int GetRandomChara(const int* table, int num) {
 
 // Chooses the character of a computer player.
 int Manager2::fn_804DD578(int id, int healer) {
-    PlayerInfo* player = fn_804DD15C(id & 0xF);
+    int console = id & 0xF;
+    PlayerInfo* player = fn_804DD15C(console);
     if (player == 0) {
         return -1;
     }
@@ -3344,7 +3346,7 @@ int Manager2::fn_804DE564(int* num, unsigned char* found) {
 
 // Creates the game and the characters of the other players.
 int Manager2::fn_804DE888() {
-    mGameTask = GameTask::SetTask(this, lbl_807C8B10[mMode540][mRule.mUnk560]);
+    mGameTask = static_cast<GameTask*>(GameTask::SetTask(this, lbl_807C8B10[mMode540][mRule.mUnk560]));
     mGameTask->fn_80374964(0);
     mGameTask->fn_8037624C(0);
     mGameTask->SetLocalFlag(252, mRule.mRandom % 10);
@@ -5287,9 +5289,10 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
         if (event->mDefeated != 0) {
             PlayerInfo* own = MP::Manager2::Instance()->fn_804EB874();
             for (int i = 0; i < (int)MP::Manager2::Instance()->mPlayers.size(); i++) {
-                PlayerInfo* attacker = MP::Manager2::Instance()->GetPlayer(i);
+                Manager2* manager = MP::Manager2::Instance();
+                PlayerInfo* attacker = manager->GetPlayer(i);
                 if (attacker->mChara != 0 &&
-                    (attacker->mUnk0D0_40000000 == 1 || MP::Manager2::Instance()->fn_804EB4B0(&MP::Manager2::Instance()->mPlayers[i])) &&
+                    (attacker->mUnk0D0_40000000 == 1 || manager->fn_804EB4B0(&manager->mPlayers[i])) &&
                     attacker->mChara == event->mAttacker && event->mAttacker != 0 &&
                     !event->mAttacker->fn_8016F3D0(event->mTarget, 1)) {
                     int score = 10;
@@ -5312,9 +5315,10 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
                 }
             }
             for (int i = 0; i < (int)MP::Manager2::Instance()->mPlayers.size(); i++) {
-                PlayerInfo* player = MP::Manager2::Instance()->GetPlayer(i);
+                Manager2* manager = MP::Manager2::Instance();
+                PlayerInfo* player = manager->GetPlayer(i);
                 if (player->mValid && player->mChara != 0 &&
-                    (player->mUnk0D0_40000000 == 1 || MP::Manager2::Instance()->fn_804EB4B0(&MP::Manager2::Instance()->mPlayers[i])) &&
+                    (player->mUnk0D0_40000000 == 1 || manager->fn_804EB4B0(&manager->mPlayers[i])) &&
                     (player->mChara == event->mAttacker || player->mChara == event->mTarget) &&
                     event->mAttacker != 0 && !event->mAttacker->fn_8016F3D0(event->mTarget, 1)) {
                     MP::Manager2::Instance()->fn_804E8BF8(event->mAttacker, event->mTarget);

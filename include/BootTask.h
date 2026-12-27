@@ -5,7 +5,7 @@
 
 class BootTask : public atn::Task {
 public:
-    static BootTask* Create(atn::Task* parent);
+    static atn::Task* Create(atn::Task* const parent);  // type in the RTTI string at 0x807600C8
 
     explicit BootTask(atn::Task* parent) : atn::Task(parent), mState(0) {}
     virtual ~BootTask() {}

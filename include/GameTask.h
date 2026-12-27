@@ -143,7 +143,7 @@ public:
     };
 
     GameTask(atn::Task* parent, const Option& option);                  // 0x803658B8
-    static GameTask* SetTask(atn::Task* parent, const Option& option);  // 0x80365708
+    static atn::Task* SetTask(atn::Task* parent, const Option& option);  // 0x80365708, return type in the RTTI string
 
     // Inlined in 0x80183618. The name is descriptive.
     const gs::WarpPoint* FindPoint(int id) { return mUnk10D8->FindPoint(id); }

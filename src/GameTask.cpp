@@ -334,7 +334,7 @@ static bool IsTown(int mapType, int mapId, int mapSubId) {
 }
 
 // 0x80365708
-GameTask* GameTask::SetTask(atn::Task* parent, const Option& option) {
+atn::Task* GameTask::SetTask(atn::Task* parent, const Option& option) {
     if (parent != 0 && instance_ == 0) {
         if (stageSelectData_.mEnable != 0) {
             instance_ = new (MEMORY_TAG_1, "", "", 0) GameTask(parent, stageSelectData_.mOption);

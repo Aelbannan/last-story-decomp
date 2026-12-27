@@ -13,6 +13,8 @@ namespace atn {
 struct MotionSetEntry {
     int mMotionNo;   // +0x00
     Motion mMotion;  // +0x04
+
+    ~MotionSetEntry();
 };
 
 class LoadMotionSet : public LoadCore {

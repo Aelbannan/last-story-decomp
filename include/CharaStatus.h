@@ -90,8 +90,7 @@ struct CharaGrowth {
 
     // Bit of mUnk44. Inlined in GameTask.cpp, the name is descriptive.
     bool IsLearned(int no) const {
-        unsigned int bit = 1 << (no % 32);
-        return (mUnk44[no / 32] & bit) == bit;
+        return (mUnk44[no / 32] & GetMask(no)) == GetMask(no);
     }
 
     // Inlined in 0x803701E0, the names are descriptive.

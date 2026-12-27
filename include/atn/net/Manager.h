@@ -213,6 +213,7 @@ struct UserData {
     UserData* fn_804D6024() { return this; }          // 0x804D6024
     UserSetting* GetSetting() { return &mSetting; }   // 0x804D604C
     void SetExp(int exp) { mExp = exp; }              // 0x804D6054
+    int GetUnk1E8() const { return mUnk1E8; }         // inlined in 0x804DB478
     const wchar_t* GetName() const { return mName; }  // 0x804D60E8
     // Inlined in 0x804B83F4 and 0x804B9014; the names are descriptive.
     u64 GetKey() const { return mKey; }

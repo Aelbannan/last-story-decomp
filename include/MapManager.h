@@ -19,8 +19,6 @@ public:
     explicit MapManager(atn::Task* parent);  // inlined in SetTask
     virtual ~MapManager();       // 0x80491324
     virtual bool Query();        // 0x80491414
-    virtual void LoopExecute();  // 0x8004312C, shared empty function
-    virtual void Draw();         // 0x80043128, shared empty function
 
     static MapManager* SetTask(atn::Task* parent);  // 0x80490EB8, creates and returns instance_
     void AddMap(MapTask* map);                      // 0x80491418

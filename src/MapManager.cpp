@@ -7,15 +7,17 @@
 #include "MemoryTag.h"
 #include "atn/RenderManager.h"
 
-inline MapManager::MapManager(atn::Task* parent) : atn::Task(parent), mUnk14C(0) {
-    atn::RenderManager::instance_->fn_8049103C(fn_804914BC, this);
-}
+MapManager* MapManager::instance_;
 
 MapManager* MapManager::SetTask(atn::Task* parent) {
     if (parent != 0 && instance_ == 0) {
         instance_ = new (MEMORY_TAG_12, "", "", 0) MapManager(parent);
     }
     return instance_;
+}
+
+MapManager::MapManager(atn::Task* parent) : atn::Task(parent), mUnk14C(0) {
+    atn::RenderManager::instance_->fn_8049103C(fn_804914BC, this);
 }
 
 MapManager::~MapManager() {

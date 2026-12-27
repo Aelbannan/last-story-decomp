@@ -17,6 +17,8 @@ struct MotionSetLine {
     static_string<0x100, char> mName;  // +0x04
 };
 
+MotionSetEntry::~MotionSetEntry() {}
+
 LoadMotionSet::~LoadMotionSet() {}
 
 void LoadMotionSet::VFunc01() {
