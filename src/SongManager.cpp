@@ -93,8 +93,8 @@ void SongManager::LoopExecute() {
             }
         }
         if (mBgm->mUnk08.fn_803FADF4()) {
-            GetBgm()->GetHandle().GetCore()->fn_800CAC48(0, 0.0f, 0);
-            GetBgm()->GetHandle().GetCore()->fn_800CAC48(1, 0.0f, 0);
+            mBgm->GetHandle().GetCore()->fn_800CAC48(0, 0.0f, 0);
+            mBgm->GetHandle().GetCore()->fn_800CAC48(1, 0.0f, 0);
         }
         return;
     }
@@ -103,7 +103,7 @@ void SongManager::LoopExecute() {
 
     if (mBgm->mUnk08.fn_803FADF4()) {
         mBgm->mUnk08.SetPosition(mPosition.mValue);
-        GetBgm()->GetHandle().GetCore()->fn_800CA798(mUnk90.mValue, 1);
+        mBgm->GetHandle().GetCore()->fn_800CA798(mUnk90.mValue, 1);
 
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
         if (player == 0) {
@@ -141,18 +141,18 @@ void SongManager::LoopExecute() {
                 float v1 = 1.0f - ratio;
                 ratio *= volume;
                 v1 *= volume;
-                GetBgm()->GetHandle().GetCore()->fn_800CAC48(0, ratio, 60);
-                GetBgm()->GetHandle().GetCore()->fn_800CAC48(1, v1, 60);
+                mBgm->GetHandle().GetCore()->fn_800CAC48(0, ratio, 60);
+                mBgm->GetHandle().GetCore()->fn_800CAC48(1, v1, 60);
             } else {
                 if (sUnk80763248[mUnk4C].mUnk04 != 0) {
-                    GetBgm()->GetHandle().GetCore()->fn_800CAC48(0, volume, 60);
+                    mBgm->GetHandle().GetCore()->fn_800CAC48(0, volume, 60);
                 } else {
-                    GetBgm()->GetHandle().GetCore()->fn_800CAC48(0, 0.0f, 60);
+                    mBgm->GetHandle().GetCore()->fn_800CAC48(0, 0.0f, 60);
                 }
                 if (sUnk80763248[mUnk4C].mUnk08 != 0) {
-                    GetBgm()->GetHandle().GetCore()->fn_800CAC48(1, volume, 60);
+                    mBgm->GetHandle().GetCore()->fn_800CAC48(1, volume, 60);
                 } else {
-                    GetBgm()->GetHandle().GetCore()->fn_800CAC48(1, 0.0f, 60);
+                    mBgm->GetHandle().GetCore()->fn_800CAC48(1, 0.0f, 60);
                 }
             }
         }
@@ -193,7 +193,7 @@ void SongManager::fn_805A32CC(int value) {
     if (mState == 1 && prev != mUnk4C) {
         int startTime = 0;
         if (mBgm != 0 && mBgm->mUnk08.GetCore() != 0 && mBgm->mUnk08.fn_800CB58C()) {
-            startTime = GetBgm()->GetHandle().GetCore()->GetPlayBufferPositionMsec() + 133;
+            startTime = mBgm->GetHandle().GetCore()->GetPlayBufferPositionMsec() + 133;
             mBgm->Stop(GetFadeFrame());
         }
         GameBgm::instance_->ChangeBgm(mUnk4C * -100 - 1000, 1.0f, GetFadeFrame(), 1, 0);

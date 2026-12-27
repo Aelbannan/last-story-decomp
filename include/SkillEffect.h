@@ -23,6 +23,8 @@ struct SkillEffect {
 
     // Inlined in 0x8059B670 and 0x80599C70.
     bool IsActive() const { return mSkill != 0 && mState != 3; }
+    // Inlined in 0x8059D310, the name is from the offset.
+    const db::SkillBase* GetUnk080() const { return &mUnk080; }
     float GetRadius() const { return mRadius * mScale; }  // inlined in Em205Ogre, name descriptive
     // Inlined in 0x805989A8 and 0x80599458, the name is descriptive.
     void UpdateMatrix() {

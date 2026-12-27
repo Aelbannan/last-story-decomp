@@ -171,9 +171,16 @@ void SkillEffectManager::LoopExecute() {
     if (GameTask::instance_ != 0 && player != 0) {
         int count = 0;
         for (int j = 0; j < 32; j++) {
-            if (mEffects[j].mOwner != 0 && mEffects[j].mOwner->fn_8016F3D0(player, 1) && mEffects[j].mSkill != 0 &&
-                fn_8021A960(mEffects[j].GetSkill())) {
-                count++;
+            if (mEffects[j].mOwner != 0 && mEffects[j].mOwner->fn_8016F3D0(player, 1)) {
+                const db::SkillBase* skill = mEffects[j].mSkill;
+                if (skill != 0) {
+                    if (mEffects[j].fn_8059A268()) {
+                        skill = mEffects[j].GetUnk080();
+                    }
+                    if (fn_8021A960(skill)) {
+                        count++;
+                    }
+                }
             }
         }
         GameTask::instance_->SetGlobalFlag(199, count, 0);
@@ -583,13 +590,17 @@ void SkillEffectManager::fn_8059D26C(int a) {
 
 // 0x8059D310
 int SkillEffectManager::fn_8059D310(const CharaTask* chara) const {
-    int i;
     int count = 0;
-    for (i = 0; i < 32; i++) {
-        if (mEffects[i].mOwner != 0 && mEffects[i].mOwner->fn_8016F3D0(chara, 1) && mEffects[i].mSkill != 0) {
-            const db::SkillBase* skill = mEffects[i].GetSkill();
-            if (fn_8021A984(skill)) {
-                count++;
+    for (int i = 0; i < 32; i++) {
+        if (mEffects[i].mOwner != 0 && mEffects[i].mOwner->fn_8016F3D0(chara, 1)) {
+            const db::SkillBase* skill = mEffects[i].mSkill;
+            if (skill != 0) {
+                if (mEffects[i].fn_8059A268()) {
+                    skill = mEffects[i].GetUnk080();
+                }
+                if (fn_8021A984(skill)) {
+                    count++;
+                }
             }
         }
     }

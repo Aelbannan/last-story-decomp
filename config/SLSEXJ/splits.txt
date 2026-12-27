@@ -852,6 +852,7 @@ chr/ControlAppear.cpp:
 
 chr/ControlAttack.cpp:
 	.text       start:0x80189634 end:0x8018EEC4
+	.rodata     start:0x80738EF8 end:0x80739130
 	.data       start:0x8077CF80 end:0x8077D5F0
 	.sdata2     start:0x80881E90 end:0x80881F68
 

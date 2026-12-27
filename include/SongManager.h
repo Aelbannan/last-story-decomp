@@ -125,7 +125,6 @@ public:
         return playing;
     }
 
-    atn::Bgm* GetBgm() const { return mBgm; }
     // The calls of Update in 0x805A2510. The name is descriptive.
     void UpdateInterpolators() {
         mPosition.Update();

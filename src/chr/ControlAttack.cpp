@@ -41,7 +41,7 @@ static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
 }
 
 inline void ControlAttackBase::SetHitTimes() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     mUnk08 = fn_802097C4(model.GetMotion(model.GetMotionNo(0))->mHandle.GetName());
 }
 
@@ -166,7 +166,7 @@ float ControlAttackBase::VFunc22() const {
     const MotionRate& rate = sMotionRate[level];
     float speed = rate.mSpeed;
     if (status.fn_8013A16C(0x40)) {
-        speed *= MAX(0.3f, 1.0f - (1.0f - (float)mOwner->mUnkF94 / (float)mOwner->mUnkF98));
+        speed *= MAX(0.3f, 1.0f - mOwner->GetUnkF94Rate());
     }
     if (status.fn_8013A16C(0x8000)) {
         speed *= 0.5f;
@@ -413,7 +413,7 @@ ControlAttackSetup::ControlAttackSetup(CharaTask* owner, int time) : ControlBase
     const CharaStatus& status = mOwner->mStatus;
     float speed = 1.0f;
     if (status.fn_8013A16C(0x40)) {
-        speed *= MAX(0.3f, 1.0f - (1.0f - (float)mOwner->mUnkF94 / (float)mOwner->mUnkF98));
+        speed *= MAX(0.3f, 1.0f - mOwner->GetUnkF94Rate());
     }
     if (status.fn_8013A16C(0x8000)) {
         speed *= 0.5f;

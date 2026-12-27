@@ -612,6 +612,8 @@ public:
     int GetCtrlMode() const { return mCtrlMode; }               // 0x80267B20
     int GetUnk560() const { return mUnk560; }                   // 0x80267B28
     int GetUnkF94() const { return mUnkF94; }                   // 0x805ABD70
+    // The part of the timer mUnkF94 that is over. Inlined in 0x80189B28 (order of the constants), descriptive name.
+    float GetUnkF94Rate() const { return 1.0f - (float)mUnkF94 / (float)mUnkF98; }
     bool IsUnkG() const { return mType == 2; }                  // 0x8013A158
     CharaTask* GetUnkFC0() const { return mUnkFC0; }            // 0x8013C478
     int GetUnk12A4_80() const { return mUnk12A4_80; }           // 0x8013C3A8
@@ -682,7 +684,7 @@ public:
     atn::static_vector<Arms*, 8>& fn_80266FA4() { return mArms; }  // 0x80266FA4
     const atn::ColliCapsule* fn_80198C00() const { return &mColliCapsule; }  // 0x80198C00
 
-    // Inlined in 0x8013CB68 and 0x80140588, the name is descriptive: how much of the angle it turns by in one frame.
+    // Inlined in 0x8013CB68 (0x80140588 has it written out), the name is descriptive: how much of the angle it turns by in one frame.
     float GetTurn(float angle) const {
         float rate = mUnk56C;
         if (mUnk12A7_08 && fn_8013C404(0x200000)) {
@@ -764,6 +766,8 @@ public:
 
     // Weak, called by 0x803D2A6C.
     const CharaIdTable* GetUnk60() const { return mUnk60; }                                  // 0x803D7100
+    // Inlined in 0x80109950 (register use), the name is descriptive.
+    atn::static_vector<SurroundChara, 8>& GetSurroundCharas() { return mSurroundCharas; }
     const atn::SimpleVector<DamageSphere>& GetDamageSpheres() const { return mDamageSpheres; }  // 0x803D6EB8
     bool HasUnk648() const { return mUnk648 != 0; }                                          // 0x803D7028
     float GetUnkFB8() const { return mUnkFB8; }                                              // 0x803D707C

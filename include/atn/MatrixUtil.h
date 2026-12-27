@@ -31,7 +31,7 @@ inline float atan2f(float y, float x) { return (float)atan2(y, x); }  // stands 
 namespace atn {
 
 inline float Vector3::fn_801C3910() const {
-    return sqrt(x * x + z * z);
+    return sqrt(GetSquareLengthXZ());
 }
 
 inline void Vector3::fn_80011410(const Matrix3x4& matrix) {

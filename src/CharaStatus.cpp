@@ -693,7 +693,7 @@ void CharaStatus::fn_8012E540() {
     if (!fn_8013A16C(0x20) && !fn_8013A16C(0x4000000)) {
         if (mOwner != 0 && mOwner->mType == 0) {
             if (mOwner->mAIData.mUnkC0 != 0 && IsFree(mOwner)) {
-                float rate = BattleTask::GetInstance() != 0 ? BattleTask::instance_->fn_8010CCD0() : 1.0f;
+                float rate = BattleTask::GetInstance() != 0 ? BattleTask::instance_->fn_8010CCD0(mOwner) : 1.0f;
                 if (fn_80134134(5) != 0) {
                     rate *= 1.0f + fn_80134168(5, -1) / 100.0f;
                 }

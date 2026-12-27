@@ -1704,7 +1704,7 @@ void CharaTask::ControlActionSub(float a, const atn::Vector3& b, float c, int d)
     }
     c *= mMoveSpeed;
     if ((mStatus.mUnk0C & 0x40) == 0x40) {
-        c *= MAX(0.3f, 1.0f - (1.0f - (float)mUnkF94 / (float)mUnkF98));
+        c *= MAX(0.3f, 1.0f - GetUnkF94Rate());
     }
     if (mStatus.fn_8013A16C(0x8000)) {
         c *= 0.5f;
@@ -2318,7 +2318,14 @@ void CharaTask::fn_80140588(float a, const atn::Vector3& direction, float moveSp
     atn::DirectionToRotation(look);
     float angle = atn::NormalizeAngle(look.y - rotation.y);
     float y = rotation.y;
-    float turn = GetTurn(angle);
+    float rate = mUnk56C;
+    if (mUnk12A7_08 && fn_8013C404(0x200000)) {
+        rate *= 0.1f;
+    }
+    float scale = atn::fn_80011220(angle / (float)M_PI);
+    scale *= 0.75f;
+    rate *= 1.0f + scale;
+    float turn = angle * rate;
     rotation.y = y + MIN(angle, MAX(0.5f, turn));
     mUnk580 += 0.25f * (0.7f * angle) - 0.4f * mUnk580;
     if (atn::fn_80011220(mUnk580) < 0.001f) {
@@ -2669,15 +2676,6 @@ void CharaTask::fn_801426A4(float a, const atn::Vector3& direction, float moveSp
 }
 
 // 0x801437D0
-static float GetMotionLength(const atn::Model& model, int motionNo) {
-    const atn::Motion* motion = model.GetMotion(motionNo);
-    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
-    if (0.0f == length) {
-        length = 1.0f;
-    }
-    return length;
-}
-
 void CharaTask::ControlMotion() {
     if (mUnk12A7_40) {
         return;
@@ -2708,7 +2706,8 @@ void CharaTask::ControlMotion() {
         if (dot > (float)cos((float)M_PI / 4.0f)) {
             mModel.SetMotion(0, GetUnk484(27), 0.0f, 1, 0, 0.1f, 1);
         } else if (dot > (float)cos((float)M_PI * 3.0f / 4.0f)) {
-            if (atn::NormalizeAngle(atn::fn_80011034(move).y - mRotation.y) > 0.0f) {
+            float angle = atn::fn_80011034(move).y;
+            if (atn::NormalizeAngle(angle - mRotation.y) > 0.0f) {
                 mModel.SetMotion(0, GetUnk484(29), 0.0f, 1, 0, 0.1f, 1);
             } else {
                 mModel.SetMotion(0, GetUnk484(30), 0.0f, 1, 0, 0.1f, 1);
@@ -2800,9 +2799,21 @@ void CharaTask::ControlMotion() {
     }
 
     // Mixes standing, walking, running and dashing by the speed.
-    float walkLength = GetMotionLength(mModel, GetUnk484(1));
-    float runLength = GetMotionLength(mModel, GetUnk484(2));
-    float dashLength = GetMotionLength(mModel, GetUnk484(3));
+    const atn::Motion* walkMotion = mModel.GetMotion(GetUnk484(1));
+    float walkLength = walkMotion != 0 ? walkMotion->fn_800A08D4() : 30.0f;
+    if (0.0f == walkLength) {
+        walkLength = 1.0f;
+    }
+    const atn::Motion* runMotion = mModel.GetMotion(GetUnk484(2));
+    float runLength = runMotion != 0 ? runMotion->fn_800A08D4() : 30.0f;
+    if (0.0f == runLength) {
+        runLength = 1.0f;
+    }
+    const atn::Motion* dashMotion = mModel.GetMotion(GetUnk484(3));
+    float dashLength = dashMotion != 0 ? dashMotion->fn_800A08D4() : 30.0f;
+    if (0.0f == dashLength) {
+        dashLength = 1.0f;
+    }
     float walkRate = walkLength / runLength;
     float runRate = runLength / dashLength;
     float walk = mUnk500.x;
@@ -6128,13 +6139,13 @@ void CharaTask::fn_80153698(const GameScene::HideWall& edge, int a) {
     mUnk12A4_80 = 1;
     mUnkC48 = 0;
     mUnkC14 = (edge.mEnd - edge.mStart).GetNormalize();
+    mUnk12A4_40 = edge.mUnk34 != 0;
     mUnkC44 = edge.mFlags;
     mUnkC20 = edge.mStart;
     mUnkC2C = edge.mEnd;
     mUnkC40 = edge.mUnk34;
     mUnkC38 = edge.mStartNo;
     mUnkC3C = edge.mEndNo;
-    mUnk12A4_40 = mUnkC40 != 0;
     mUnk12A6_40 = 1;
     atn::ColliSegment segment;
     segment.mStart = mUnkC20;
@@ -8057,7 +8068,7 @@ void CharaTask::fn_8016E800(int a) {
 float CharaTask::fn_8016E864() const {
     float speed = 1.0f;
     if (mStatus.fn_8013A16C(0x40)) {
-        speed *= 0.3f > 1.0f - (1.0f - (float)mUnkF94 / mUnkF98) ? 0.3f : 1.0f - (1.0f - (float)mUnkF94 / mUnkF98);
+        speed *= MAX(0.3f, 1.0f - GetUnkF94Rate());
     }
     if (mStatus.fn_8013A16C(0x8000)) {
         speed *= 0.5f;
@@ -8762,7 +8773,8 @@ void CharaTask::fn_80175B18(float distance) {
         mSightControl.fn_80129A48(1.0f);
         return;
     }
-    if (distance > atn::RenderConfig::instance_->mUnk21C * atn::RenderConfig::instance_->mUnk21C) {
+    float length = atn::RenderConfig::instance_->mUnk21C;
+    if (distance > length * length) {
         mSightControl.fn_80129A48(0.3f);
         return;
     }
@@ -10040,9 +10052,7 @@ atn::Vector3 CharaTask::GetKagenuiTargetPosition(const CharaTask* a) const {
     atn::ColliEntry entry;
     for (unsigned int i = 0; i < 8; i++) {
         atn::Matrix3x4 matrix = atn::RotMatrixY((float)M_PI * i / 4.0f);
-        atn::Vector3 side;
-        side = direction;
-        side.fn_80011410(matrix);
+        atn::Vector3 side = direction * matrix;
         atn::Vector3 start;
         start = target;
         start.y += 5.0f;

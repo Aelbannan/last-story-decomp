@@ -332,7 +332,7 @@ static inline bool IsNoHeadChara(const CharaTask* chara) {
     if (chara == 0) {
         return false;
     }
-    const CharaIdTable* table = chara->mUnk60;
+    const CharaIdTable* table = chara->GetIdTable();
     if (table == 0) {
         return false;
     }
@@ -2638,7 +2638,7 @@ int BattleTask::fn_800FDF14(AttackInfo& info) {
         fn_80108C10(result, position, target, target, 0, 0);
     }
     if (attacker != 0) {
-        CharaStatus& status = attacker->mStatus;
+        CharaStatus& status = *attacker->GetStatus();
         atn::static_vector<CharaTask*, 16> charas;
         int amount = 0;
         int count = 0;
@@ -3031,7 +3031,7 @@ bool BattleTask::fn_801004FC(LockOnPoint& point, const CharaTask* chara, const a
             }
             diff.fn_800F7FF0();
             if (!chara->mUnk12AA_02) {
-                float limit = (float)cos(theta);
+                float limit = cosf(theta);
                 if (!(diff.fn_801A03E8(direction) > limit)) {
                     continue;
                 }
@@ -5157,7 +5157,7 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
     if (target == 0) {
         return chara->mPosition;
     }
-    atn::static_vector<CharaTask::SurroundChara, 8>& list = target->mSurroundCharas;
+    atn::static_vector<CharaTask::SurroundChara, 8>& list = target->GetSurroundCharas();
     if (list.size() <= 1) {
         return chara->mPosition;
     }
@@ -5902,8 +5902,8 @@ float BattleTask::fn_8010CB2C(const CharaTask* chara, float a) {
     return a;
 }
 
-// 0x8010CCD0
-float BattleTask::fn_8010CCD0() {
+// 0x8010CCD0: the caller leaves the character in r4
+float BattleTask::fn_8010CCD0(const CharaTask* chara) {
     return 0.75f;
 }
 

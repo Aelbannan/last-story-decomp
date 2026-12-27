@@ -119,11 +119,11 @@ public:
         }
     }
     void UpdateAttackSpeed() {
-        Config* config = Config::instance_;
+        const Config::PlayerConfig& player = Config::instance_->mPlayer;
         float frame = GetAttackEndFrame();
-        if (mUnk14A8_20 && config->mPlayer.mAttackGuardWait > 0.0f && mModel.GetMotionFrame(0) >= frame) {
+        if (mUnk14A8_20 && player.mAttackGuardWait > 0.0f && mModel.GetMotionFrame(0) >= frame) {
             float rest = mModel.GetMotionEndFrame(0) - frame;
-            float speed = rest / (rest + config->mPlayer.mAttackGuardWait);
+            float speed = rest / (rest + player.mAttackGuardWait);
             if ((mStatus.mUnk14 & 0x2000) == 0x2000) {
                 speed *= BattleTask::instance_->fn_8010CA34();
             }

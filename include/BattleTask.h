@@ -316,7 +316,7 @@ public:
     float fn_8010CA24();
     float fn_8010CA2C();
     float fn_8010CA34();
-    float fn_8010CCD0();
+    float fn_8010CCD0(const CharaTask* chara);
     bool fn_8010D770(const db::Skill* skill);
     bool fn_8010D7B4(const db::Skill* skill);
 
