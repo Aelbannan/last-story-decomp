@@ -686,8 +686,8 @@ void Em309Ghoul::fn_802FFFF8() {
         if (distance1 < distance2) {
             if (mUnk1518->mId == mUnk150C[1]->mId && pointDistance < 70.0f) {
                 isSame = 1;
-                mUnk1518 = mUnk150C[1];
                 mUnk151C++;
+                mUnk1518 = mUnk150C[1];
             } else {
                 mUnk151C = 0;
                 mUnk1518 = mUnk150C[1];
@@ -695,8 +695,8 @@ void Em309Ghoul::fn_802FFFF8() {
         } else {
             if (mUnk1518->mId == mUnk150C[2]->mId && pointDistance < 70.0f) {
                 isSame = 1;
-                mUnk1518 = mUnk150C[2];
                 mUnk151C++;
+                mUnk1518 = mUnk150C[2];
             } else {
                 mUnk151C = 0;
                 mUnk1518 = mUnk150C[2];
@@ -1362,7 +1362,7 @@ void Em309Ghoul::fn_803041C8() {
                 mPosition = mUnk1518->mPosition;
                 mRotation.x = 0.0f;
                 fn_80301200();
-                fn_800F7FA0()->GroupClear(this, 0x190, 1);
+                atn::EffectManager::GetInstance()->GroupClear(this, 0x190, 1);
                 GameTask::GetInstance()->SetLocalFlag(0xA4, 0);
             }
         } else if (mUnk1624 == 1) {
@@ -1464,7 +1464,7 @@ void Em309Ghoul::fn_80304718() {
 }
 
 bool Em309Ghoul::fn_80304B40() {
-    PlayerTask* player = PlayerManager::instance_->GetHead();
+    CharaTask* player = PlayerManager::instance_->GetHead();
     atn::Vector2 own(mPosition.x, mPosition.z);
     atn::Vector2 target(0.0f, 0.0f);
     if (player == 0) {

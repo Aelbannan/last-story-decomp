@@ -371,7 +371,7 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
             damage = target->mUnkE8.mUnk84 * attacker->fn_80133F18(0x3B, -1) / 100.0f;
         }
         if (attacker->fn_80133EE8(0xB) != 0 && damage >= target->mHP) {
-            damage = (int)target->mHP + damage * 0 - 1;
+            damage -= damage - (int)target->mHP + 1;
         }
         damage += option->mUnk0C / 10;
         result = damage * option->mUnk10;

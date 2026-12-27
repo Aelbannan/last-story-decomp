@@ -198,6 +198,4 @@ public:
 
 }  // namespace atn
 
-// Returns EffectManager::instance_. The name is unknown.
-extern "C" atn::EffectManager* fn_800F7FA0();
 #endif  // ATN_EFFECTMANAGER_H

@@ -633,9 +633,9 @@ void EnemyQuarkStand::fn_80348FF4() {
     if (mUnk14B4 == 0) {
         fn_80352938(0.7f);
         if (mModel.GetMotionFrame(0) >= 56.0f) {
-            fn_800F7FA0()->GroupClear(this, 1000, 1);
-            fn_800F7FA0()->fn_800F7FA8(this, 1000);
-            fn_80276AE4(fn_800F7FA0(), mUnk163C, &mModel, lbl_807C7030, lbl_807C7030, 1.0f, -1, -1, 1);
+            atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);
+            atn::EffectManager::GetInstance()->fn_800F7FA8(this, 1000);
+            fn_80276AE4(atn::EffectManager::GetInstance(), mUnk163C, &mModel, lbl_807C7030, lbl_807C7030, 1.0f, -1, -1, 1);
             mUnk14B4++;
         }
     } else if (mUnk14B4 == 1) {
@@ -643,8 +643,8 @@ void EnemyQuarkStand::fn_80348FF4() {
             atn::Vector3 position(0.0f, 0.0f, 20.0f);
             position.fn_80011410(*mModel.GetNodeMatrix("head"));
             fn_803489F4(position);
-            fn_800F7FA0()->fn_800F7FA8(this, 1000);
-            fn_800F7FA0()->PlayEx(&mUnk1648, -1, 5, &mUnk1660, 0, 0, 1.0f, 0, 0, -1, 1);
+            atn::EffectManager::GetInstance()->fn_800F7FA8(this, 1000);
+            atn::EffectManager::GetInstance()->PlayEx(&mUnk1648, -1, 5, &mUnk1660, 0, 0, 1.0f, 0, 0, -1, 1);
             atn::SE::Play("SE_EM211_009_2", 1.0f, 0, -1);
             mUnk1A24 = 0;
             mUnk1A20 = BattleTask::GetInstance()->GetHitId();
@@ -676,7 +676,7 @@ void EnemyQuarkStand::fn_80348FF4() {
                 mUnk181C.push_back(point);
             }
         } else {
-            fn_800F7FA0()->GroupClear(this, 1000, 1);
+            atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);
             mUnk14B4++;
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {

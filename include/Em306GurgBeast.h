@@ -43,7 +43,7 @@ public:
 
     void ControlByPad();                            // inlined in vfunc63; the name is descriptive
     void SelectHomePoint();                         // inlined in vfunc63; the name is descriptive
-    void UpdateColliCapsule(const char* nodeName);  // inlined in LoopExecute; the name is descriptive
+    void UpdateColliCapsule();                      // inlined in LoopExecute; the name is descriptive
 
     CharaTask* mUnk14D4;                       // +0x14D4, 0x802EE658, target of the rush (0x802EF7B8)
     atn::Vector3 mUnk14D8;                     // +0x14D8, 0x802EF264, direction of the rush

@@ -842,8 +842,8 @@ void BattleTask::LoopExecute() {
             if (chara->IsUnkD() && !chara->IsUnkJ()) {
                 atn::Vector3 diff = chara->mPosition - enemy->mPosition;
                 if (!added) {
-                    if (!enemy->fn_8016F3D0(player, 1) && !mUnk48.full()) {
-                        mUnk48.push_back(enemy);
+                    if (!enemy->fn_8016F3D0(player, 1)) {
+                        AddTarget(enemy);
                     }
                     added = true;
                 }
@@ -880,8 +880,8 @@ void BattleTask::LoopExecute() {
     for (NpcTask* npc = NpcManager::instance_->GetHead(); npc != 0; npc = npc->GetNext()) {
         if (npc->IsUnkD() && !npc->IsUnkJ()) {
             atn::Vector3 diff = player->mPosition - npc->mPosition;
-            if (diff.fn_8000D3A4() < 150.0f && npc->mUnk1428 != 0 && !mUnk48.full()) {
-                mUnk48.push_back(npc);
+            if (diff.fn_8000D3A4() < 150.0f && npc->mUnk1428 != 0) {
+                AddTarget(npc);
             }
         }
     }
@@ -894,10 +894,9 @@ void BattleTask::LoopExecute() {
         float nearest = 1e16f;
         atn::Vector3 diff = player->mPosition - chara->mPosition;
         if (diff.fn_8000D3A4() < 150.0f) {
-            if ((!chara->fn_8016F3D0(player, 1) || (player->mStatus.mUnk0C & 0x200000) == 0x200000 ||
-                 Config::instance_->mUnk0CC != 0) &&
-                !mUnk48.full()) {
-                mUnk48.push_back(chara);
+            if (!chara->fn_8016F3D0(player, 1) || (player->mStatus.mUnk0C & 0x200000) == 0x200000 ||
+                Config::instance_->mUnk0CC != 0) {
+                AddTarget(chara);
             }
             isNear = true;
         }
@@ -952,14 +951,26 @@ void BattleTask::LoopExecute() {
                     float morale = instance_->mMorale;
                     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
                     case 2:
-                        hasMorale = chara->mAIData.mUnkE0_1000 ? morale >= 100.0f : morale >= 50.0f;
+                        if (chara->mAIData.mUnkE0_1000) {
+                            hasMorale = morale >= 100.0f;
+                        } else {
+                            hasMorale = morale >= 50.0f;
+                        }
                         break;
                     case 3:
-                        hasMorale = chara->mAIData.mUnkE0_1000 ? morale >= 50.0f : morale >= 10.0f;
+                        if (chara->mAIData.mUnkE0_1000) {
+                            hasMorale = morale >= 50.0f;
+                        } else {
+                            hasMorale = morale >= 10.0f;
+                        }
                         break;
                     case 6:
                         hasTarget = false;
-                        hasMorale = chara->mAIData.mUnkE0_1000 ? morale >= 80.0f : morale >= 50.0f;
+                        if (chara->mAIData.mUnkE0_1000) {
+                            hasMorale = morale >= 80.0f;
+                        } else {
+                            hasMorale = morale >= 50.0f;
+                        }
                         break;
                     }
                 }
@@ -1141,7 +1152,7 @@ void BattleTask::Draw() {
                     }
                 }
                 float x = position.x + 50.0f;
-                float y = position.y - 50.0f - num * size;
+                float y = position.y - 50.0f - size * num;
                 if (hateInfo == 1) {
                     sprintf(buffer, "Timer:%d/%d\0", hate.mUnk6DC, hate.mUnk6E0);
                     atn::Font::instance_->ConvertUnicode(text, buffer, 256);
@@ -1204,30 +1215,34 @@ void BattleTask::Draw() {
                     continue;
                 }
                 int num = 0;
-                for (int j = 0; j < mCharaNum; j++) {
-                    BattleCharaTask* other = GetChara(j);
-                    if (other != 0 && !other->IsFreezeTask() && !other->IsUnkJ() && other->fn_8016F3D0(enemy, 1)) {
-                        num++;
+                if (mCharaNum > 0) {
+                    for (int j = 0; j < mCharaNum; j++) {
+                        BattleCharaTask* other = GetChara(j);
+                        if (other != 0 && !other->IsFreezeTask() && !other->IsUnkJ() && other->fn_8016F3D0(enemy, 1)) {
+                            num++;
+                        }
                     }
                 }
                 float x = position.x + 50.0f;
-                float y = position.y - 50.0f - num * size;
+                float y = position.y - 50.0f - size * num;
                 CharaTask* highest = fn_8010C948(enemy);
-                for (int j = 0; j < mCharaNum; j++) {
-                    BattleCharaTask* other = GetChara(j);
-                    if (other != 0 && !other->IsFreezeTask() && !other->IsUnkJ() && other->fn_8016F3D0(enemy, 1)) {
-                        unsigned int color = 0xAFFFFFFF;
-                        if (highest == other) {
-                            color = 0xAFFFAFAF;
+                if (mCharaNum > 0) {
+                    for (int j = 0; j < mCharaNum; j++) {
+                        BattleCharaTask* other = GetChara(j);
+                        if (other != 0 && !other->IsFreezeTask() && !other->IsUnkJ() && other->fn_8016F3D0(enemy, 1)) {
+                            unsigned int color = 0xAFFFFFFF;
+                            if (highest == other) {
+                                color = 0xAFFFAFAF;
+                            }
+                            swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", hates.mUnk00[j]);
+                            atn::DrawHelper::instance_->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f, false,
+                                                                  0, 0.0f, 0.0f, 0xFF000000);
+                            sprintf(buffer, "[%d: %s]", other->mUnk58, other->mUnk60->mUnk0C);
+                            atn::Font::instance_->ConvertUnicode(text, buffer, 256);
+                            atn::DrawHelper::instance_->DrawFontU(x + 60.0f, y, 0.0f, size, size, text, color, true, 1, 0.0f,
+                                                                  false, 0, 0.0f, 0.0f, 0xFF000000);
+                            y += size;
                         }
-                        swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", hates.mUnk00[j]);
-                        atn::DrawHelper::instance_->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f, false,
-                                                              0, 0.0f, 0.0f, 0xFF000000);
-                        sprintf(buffer, "[%d: %s]", other->mUnk58, other->mUnk60->mUnk0C);
-                        atn::Font::instance_->ConvertUnicode(text, buffer, 256);
-                        atn::DrawHelper::instance_->DrawFontU(x + 60.0f, y, 0.0f, size, size, text, color, true, 1, 0.0f,
-                                                              false, 0, 0.0f, 0.0f, 0xFF000000);
-                        y += size;
                     }
                 }
             }

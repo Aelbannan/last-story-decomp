@@ -109,7 +109,7 @@ public:
     int mUnk1628;                   // +0x1628, 0x802FC94C
     unsigned char mUnk162C[0xC];    // +0x162C, unknown
     atn::Vector2 mUnk1638[2][2];    // +0x1638, x and z of the ends of two walls (0x802FCDF8, 0x80304C10)
-    PlayerTask* mUnk1658;           // +0x1658, 0x80304CC4
+    CharaTask* mUnk1658;            // +0x1658, 0x80304CC4
     unsigned char mUnk165C[0xC];    // +0x165C, unknown
     bool mUnk1668;                  // +0x1668, 0x802FC950
     bool mUnk1669;                  // +0x1669, 0x802FC954

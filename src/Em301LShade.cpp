@@ -201,8 +201,6 @@ Em301LShade::Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point)
     mReinforceChara.clear();
 }
 
-Em301LShade::~Em301LShade() {}
-
 bool Em301LShade::Query() {
     if (!(IsLoading() || mUnk1514.IsLoading() || mUnk1520.IsLoading() || mUnk1548.IsLoading() ||
           mUnk1554.IsLoading() || mUnk157C.IsLoading() || mUnk1588.IsLoading() || mUnk1594.IsLoading() ||
@@ -1053,7 +1051,7 @@ void Em301LShade::fn_802D57B8() {
         atn::EffectManager::instance_->PlayEfp(mUnk1614, &mModel, 1.0f);
     } else {
         atn::Vector3 offset(0.0f, 13.0f * mScale.x, 0.0f);
-        atn::EffectManager::instance_->PlayEfp(mUnk1608, &mModel, offset, lbl_807C7030, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mUnk1608, &mModel, offset, lbl_807C7030, mScale.x);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_80375184() && mType == 2) {
         BattleTask::instance_->fn_801092C8(6, this, 0, 0);
@@ -1216,11 +1214,3 @@ int Em301LShade::fn_802D7058() {
     }
     return 1;
 }
-
-void Em301LShade::vfunc64() {}
-
-void Em301LShade::vfunc63() {}
-
-void Em301LShade::SetActionMode(int mode) {}
-
-void Em301LShade::vfunc61() {}

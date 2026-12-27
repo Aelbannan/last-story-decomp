@@ -383,6 +383,12 @@ public:
     void fn_800F39A4();  // 0x800F39A4
     bool fn_800F3B4C();  // 0x800F3B4C
     void ClearCharaData();  // inlined, the name is descriptive
+    // Adds a character that can be aimed at. Inlined three times in 0x800F3EF4, the name is descriptive.
+    void AddTarget(CharaTask* chara) {
+        if (!mUnk48.full()) {
+            mUnk48.push_back(chara);
+        }
+    }
     void fn_800F3D28();  // 0x800F3D28
     void fn_800F72F4(BattleCharaTask* chara, int a);  // 0x800F72F4: draws the hate line of a character
     void fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation, unsigned int flags, int a, float scale);  // 0x800FB1BC

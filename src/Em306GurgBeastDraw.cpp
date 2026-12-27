@@ -62,24 +62,6 @@ inline void Em306GurgBeast::SelectHomePoint() {
     }
 }
 
-// The capsule reaches from the body to the tail.
-inline void Em306GurgBeast::UpdateColliCapsule(const char* nodeName) {
-    mUnk614.mRadius = mUnk5B0;
-    mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mCenter.y += mUnk614.mRadius;
-    atn::Vector3 start(mPosition.x, mPosition.y + mUnk614.mRadius, mPosition.z);
-    atn::Vector3 end;
-    int nodeNo = mModel.GetNodeNoByName(nodeName, 0);
-    if (nodeNo > -1) {
-        end = mModel.mUnk008.mNodeMtx[nodeNo].GetTranslation();
-        end.y -= 1.0f;
-    } else {
-        end = start;
-        end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
-    }
-    mColliCapsule.Set(start, end, mUnk614.mRadius);
-}
-
 Em306GurgBeast::Em306GurgBeast(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mUnk14D4(0),
@@ -187,6 +169,24 @@ void Em306GurgBeast::fn_802EE9A8(const char* data, unsigned int size) {
     } while (csv.NextLine());
 }
 
+// The capsule reaches from the body to the tail. The string pool shows that it is no inline member.
+void Em306GurgBeast::UpdateColliCapsule() {
+    mUnk614.mRadius = mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
+    mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start(mPosition.x, mPosition.y + mUnk614.mRadius, mPosition.z);
+    atn::Vector3 end;
+    int nodeNo = mModel.GetNodeNoByName("tail", 0);
+    if (nodeNo > -1) {
+        end = mModel.mUnk008.mNodeMtx[nodeNo].GetTranslation();
+        end.y -= 1.0f;
+    } else {
+        end = start;
+        end.y += mUnk5B4 - 2.0f * mUnk614.mRadius;
+    }
+    mColliCapsule.Set(start, end, mUnk614.mRadius);
+}
+
 void Em306GurgBeast::LoopExecute() {
     if (!mUnk12A7_04 || !IsUnkD()) {
         vfunc63();
@@ -207,7 +207,7 @@ void Em306GurgBeast::LoopExecute() {
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
     }
-    UpdateColliCapsule("tail");
+    UpdateColliCapsule();
     if (mUnk14E8 != 0) {
         mUnk14E8->Update();
         mUnk14E8->mSightControl.fn_80129A6C();

@@ -29,7 +29,7 @@ public:
 
     Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~Em301LShade();                               // slot 0  0x802D710C
+    virtual ~Em301LShade() {}                             // slot 0  0x802D710C
     virtual bool Query();                                 // slot 1  0x802D0594
     virtual void LoopExecute();                           // slot 2  0x802D0B84
     virtual void Draw();                                  // slot 3  0x802D228C
@@ -40,10 +40,10 @@ public:
     virtual void UpdateDamageSphere();                    // slot 19 0x802D30DC
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802D32C8
     virtual void vfunc57();                               // slot 57 0x802D52A0
-    virtual void vfunc61();                               // slot 61 0x802D7108
-    virtual void SetActionMode(int mode);                 // slot 62 0x802D7104
-    virtual void vfunc63();                               // slot 63 0x802D7100
-    virtual void vfunc64();                               // slot 64 0x802D70FC
+    virtual void vfunc61() {}                             // slot 61 0x802D7108
+    virtual void SetActionMode(int mode) {}               // slot 62 0x802D7104
+    virtual void vfunc63() {}                             // slot 63 0x802D7100
+    virtual void vfunc64() {}                             // slot 64 0x802D70FC
 
     void fn_802D3370();         // carries out mPhase and mState
     int fn_802D3C74();          // chooses the next attack; 0 when the state ends
