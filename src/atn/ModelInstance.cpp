@@ -157,8 +157,9 @@ void ModelInstance::Render(RenderManager* pParam) {
         pModel->SetAttribute(mAttributes);
         pModel->mUnk008.mMtx = mMtx;
         pModel->mSwapParamPack = ModelBase::SwapParamPack(&fn_8009F444, &fn_8009F448, this, pModel);
-        pModel->mUnk008.mLodNo = mLodNo;
-        if (pModel->mUnk008.mLodNo >= pModel->mLodNum) {
+        int lodNo = mLodNo;
+        pModel->mUnk008.mLodNo = lodNo;
+        if (lodNo >= pModel->mLodNum) {
             pModel->mUnk008.mLodNo = pModel->mLodNum - 1;
         }
         if (pModel == &mEntry->mModel) {

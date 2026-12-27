@@ -925,8 +925,8 @@ void Material::fn_80080584(const Material* other) {
     mRegColor[0] = other->mRegColor[0];
     mRegColor[1] = other->mRegColor[1];
     mRegColor[2] = other->mRegColor[2];
-    mMode = other->mMode;
     mSpecPower = other->mSpecPower;
+    mMode = other->mMode;
     mBrightness = other->mBrightness;
     mLighting = other->mLighting;
     mTextureNum = other->mTextureNum;

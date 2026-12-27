@@ -11,9 +11,10 @@ namespace atn {
 // Text of a block: its length and the characters without a terminator. The names are descriptive.
 static inline void ReadString(const XSFBlock* block, std::string& result) {
     XSFNode node(block);
+    char* buffer;
     unsigned int length = *(const unsigned int*)node.GetData();
     const char* text = node.GetData() + 4;
-    char* buffer = new (MEMORY_TAG_6, "", "", 0) char[length + 1];
+    buffer = new (MEMORY_TAG_6, "", "", 0) char[length + 1];
     buffer[length] = 0;
     for (unsigned int i = 0; i < length; i++) {
         buffer[i] = *text++;
@@ -24,13 +25,13 @@ static inline void ReadString(const XSFBlock* block, std::string& result) {
 
 static inline void ReadStringSwapped(const XSFBlock* block, std::string& result) {
     XSFNode node(block);
+    char* buffer;
     unsigned int length = SwapEndian(*(const unsigned int*)node.GetData());
     const char* text = node.GetData() + 4;
-    char* buffer = new (MEMORY_TAG_6, "", "", 0) char[length + 1];
+    buffer = new (MEMORY_TAG_6, "", "", 0) char[length + 1];
     buffer[length] = 0;
-    char* out = buffer;
-    for (; length > 0; length--) {
-        *out++ = *text++;
+    for (int i = 0; i < length; i++) {
+        buffer[i] = *text++;
     }
     result = buffer;
     delete[] buffer;

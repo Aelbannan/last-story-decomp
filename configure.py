@@ -789,7 +789,7 @@ config.libs.append({
         Object(Matching, "atn/SoundHandle.cpp"),
         Object(NonMatching, "atn/TextAnimation.cpp"),
         Object(NonMatching, "atn/StringUtil.cpp"),
-        Object(NonMatching, "atn/VideoTHP.cpp"),
+        Object(Matching, "atn/VideoTHP.cpp"),
         Object(Matching, "atn/LineBreak.cpp"),
         Object(NonMatching, "atn/ModelInstanceEntry.cpp"),
         Object(Matching, "atn/Motion.cpp"),

@@ -217,7 +217,8 @@ std::list<LoaderDVD::Queue*>::iterator LoaderDVD::fn_8046BEE4() {
     std::list<Queue*>::iterator next = mQueues.begin();
     unsigned long long nextPosition = (*next)->mDiscPosition + (*next)->mOffset;
     std::list<Queue*>::iterator it = mQueues.begin();
-    for (++it; it != mQueues.end(); ++it) {
+    std::list<Queue*>::iterator end = mQueues.end();
+    for (++it; it != end; ++it) {
         unsigned long long position = (*it)->mDiscPosition + (*it)->mOffset;
         if ((*it)->mIsPack) {
             next = it;

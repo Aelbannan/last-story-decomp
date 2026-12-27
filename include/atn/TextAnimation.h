@@ -69,15 +69,6 @@ private:
     static Param fn_800D993C(float rate);  // 0x800D993C: from below
 
     void fn_800D9960(const Text& text, int count, int index);  // 0x800D9960: draws the first characters of a text
-    // Inlined in 0x800D9560 and 0x800DAA3C.
-    void Clear() {
-        mTexts.clear();
-        mCurrent.clear();
-        mTimers.clear();
-        mInterval.clear();
-        mDuration.clear();
-        mWait.clear();
-    }
 
     // The next six have one element for each text.
     std::vector<Text> mTexts;                   // +0x48

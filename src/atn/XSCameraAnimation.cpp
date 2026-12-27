@@ -92,10 +92,11 @@ void XSCameraAnimation::fn_805BF664() {
         if (!IsAnimation(i)) {
             continue;
         }
-        if (keys.size() == 0) {
+        int num = keys.size();
+        if (num == 0) {
             continue;
         }
-        if (keys.size() == 1) {
+        if (num == 1) {
             start = std::min(keys.begin()->first, start);
             end = std::max(keys.begin()->first, end);
         } else {

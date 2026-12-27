@@ -231,7 +231,8 @@ label2:
             b -= del;
         }
         fb = ag_horner1(pars->p, pars->deg, b);
-        test = fb * (fc / fabsf(fc)) > 0.0;
+        s = fc / fabsf(fc);
+        test = fb * s > 0.0;
         if (test) {
             goto label1;
         } else {

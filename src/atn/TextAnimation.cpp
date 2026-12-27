@@ -73,7 +73,12 @@ void TextAnimation::fn_800D9560() {
         }
     }
     if (mFade == 0) {
-        Clear();
+        mTexts.clear();
+        mCurrent.clear();
+        mTimers.clear();
+        mInterval.clear();
+        mDuration.clear();
+        mWait.clear();
     }
     if (mFade >= 0) {
         mFade--;
@@ -123,8 +128,8 @@ void TextAnimation::fn_800D9960(const Text& text, int count, int index) {
 
     SimpleArray<Param> params;
     SimpleArray<float> alphas;
-    params.Create(count);
-    alphas.Create(count);
+    params.Create(count, MEMORY_TAG_0);
+    alphas.Create(count, MEMORY_TAG_0);
     if (text.mEffect < NUM_EFFECTS && mEffects[text.mEffect] != 0) {
         for (int i = 0; i < count; i++) {
             float rate;
@@ -169,14 +174,14 @@ void TextAnimation::fn_800D9960(const Text& text, int count, int index) {
         }
         float space = charSpace * (count - 1);
         std::wstring drawn(L"");
-        for (int i = 0; i < count; i++, token++) {
+        for (int i = 0; i < count; i++) {
             Color color(text.mColor);
             color.a = alphas[i];
             int shadowAlpha = 255.0f * alphas[i];
             float offsetX = params[i].mOffset.x;
             float y = params[i].mOffset.y;
             std::wstring character(L"");
-            character.assign(token, token + 1);
+            character = token[i];
             float x;
             switch (text.mAlign) {
             case ALIGN_CENTER:
@@ -244,7 +249,12 @@ void TextAnimation::Draw() {
 
 void TextAnimation::fn_800DAA3C(int frame) {
     if (frame == 0) {
-        Clear();
+        mTexts.clear();
+        mCurrent.clear();
+        mTimers.clear();
+        mInterval.clear();
+        mDuration.clear();
+        mWait.clear();
         mFade = -1;
     } else {
         mFade = frame;

@@ -111,8 +111,9 @@ void VideoTHP::Render(RenderManager* pParam) {
             height = screenHeight;
         } else {
             if (mUnk04 == LAYOUT_FIT) {
-                height = screenHeight - 64;
-                width = (int)((float)height * ((float)(screenWidth * 48 / 36) / ratio) / (float)screenHeight);
+                int safeHeight = screenHeight - 64;
+                height = safeHeight;
+                width = (int)((float)safeHeight * ((float)(screenWidth * 48 / 36) / ratio) / (float)screenHeight);
             } else {
                 height = screenHeight;
                 width = screenWidth * 48 / 36;
@@ -127,9 +128,10 @@ void VideoTHP::Render(RenderManager* pParam) {
             y = (int)(0.5f * ((float)screenHeight - (float)height));
             width = screenWidth;
         } else {
-            height = screenHeight - 64;
+            int safeHeight = screenHeight - 64;
+            height = safeHeight;
             y = 32;
-            width = (int)((float)(screenWidth * height / (screenHeight * 36 / 48)) / ratio);
+            width = (int)((float)(screenWidth * safeHeight / (screenHeight * 36 / 48)) / ratio);
             x = (screenWidth - width) / 2;
         }
     }
