@@ -898,7 +898,7 @@ config.libs.append({
         Object(Matching, "chr/ControlCdn.cpp"),
         Object(Matching, "chr/ControlBase.cpp"),
         Object(NonMatching, "chr/ControlStickByQuark.cpp"),
-        Object(NonMatching, "chr/ControlCannon.cpp"),
+        Object(Matching, "chr/ControlCannon.cpp"),
         Object(Matching, "chr/ControlCaught.cpp"),
         Object(Matching, "chr/ControlCharge.cpp"),
         Object(Matching, "chr/ControlChase.cpp"),

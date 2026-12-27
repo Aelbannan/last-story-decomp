@@ -52,7 +52,7 @@ int ControlCannonLift::VFunc01() {
                 mUnk0E = true;
             } else {
                 bool release = true;
-                int seq = mUnk08->GetUnk524();
+                int seq = mUnk08->mUnk524;
                 if (seq == -2) {
                     if (mUnk08->GetUnk520() == lbl_8087F628->GetMyId()) {
                         ok = true;
@@ -64,7 +64,7 @@ int ControlCannonLift::VFunc01() {
                     if (state == 0) {
                         release = false;
                     } else if (state == 1) {
-                        int* data = lbl_8087F610->fn_804F5B0C(mUnk08->GetUnk524());
+                        int* data = lbl_8087F610->fn_804F5B0C(mUnk08->mUnk524);
                         if (data != 0 && data[0] == mUnk08->GetId() && data[1] == mUnk08->GetNo()) {
                             ok = true;
                         } else {
@@ -75,7 +75,7 @@ int ControlCannonLift::VFunc01() {
                     }
                 }
                 if (release == true) {
-                    lbl_8087F610->fn_804F5CA0(mUnk08->GetUnk524());
+                    lbl_8087F610->fn_804F5CA0(mUnk08->mUnk524);
                     mUnk0E = false;
                 }
             }
@@ -128,7 +128,7 @@ boost::function<void()> ControlCannonLift::VFunc02() const {
 void ControlCannonLift::VFunc05() {
     if (lbl_8087F610 != 0 && mOwner->mUnk1208 == 0) {
         if (mUnk0E == true) {
-            lbl_8087F610->fn_804F5CA0(mUnk08->GetUnk524());
+            lbl_8087F610->fn_804F5CA0(mUnk08->mUnk524);
             mUnk0E = false;
         }
         gmk::ScriptParam param;

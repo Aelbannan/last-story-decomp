@@ -1385,6 +1385,9 @@ void Em203GreaterDaemon::fn_80290AB4() {
     if (mLaserID == 0) {
         return;
     }
+    // Never used. The same attack as Em101LittleZesya::fn_8025EAE4, where the 0.5f is still in the constants; here only
+    // one more int to float conversion that the compiler counts shows the line. The name is a guess.
+    float half = 0.5f * PlayerManager::GetInstance()->GetCount();
     int no = 0;
     for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
         atn::Vector3 position(GetModel()->GetNodeMatrix("spine")->GetTranslation());

@@ -452,6 +452,9 @@ void Em101LittleZesya::fn_8025EAE4() {
     if (mLightSword == 0) {
         return;
     }
+    // Never used. The game still holds two traces of it: the 0.5f stands in .sdata2 in front of the constants of this
+    // function, and the compiler counts one more int to float conversion here than the code has. The name is a guess.
+    float half = 0.5f * PlayerManager::instance_->GetCount();
     int no = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
         atn::Vector3 position(GetModel()->GetNodeMatrix("spine")->GetTranslation());

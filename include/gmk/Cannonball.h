@@ -45,7 +45,6 @@ public:
     static Cannonball* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9F34
 
     unsigned char GetUnk520() const { return mUnk520; }  // inlined in 0x804EB938, name unknown
-    int GetUnk524() const { return mUnk524; }            // inlined in 0x801A0C54, name unknown
     void SetUnk524(int a) { mUnk524 = a; }               // inlined in 0x804EB938, name unknown
 
 private:
@@ -66,7 +65,9 @@ private:
     atn::SoundHandle mUnk518;        // +0x518
     DropItem* mDropItem;             // +0x51C, child task, 0x803FA0B4
     unsigned char mUnk520;           // +0x520, 0xFF
-    int mUnk524;                     // +0x524, -1
+
+public:
+    int mUnk524;                     // +0x524, -1; read directly by chr::ControlCannonLift (0x801A1548)
 };
 
 }  // namespace gmk

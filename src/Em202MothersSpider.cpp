@@ -390,7 +390,9 @@ void Em202MothersSpider::vfunc61() {
         const CharaTask* target = mUnk14D4;
         move = target->mPosition - mPosition;
         move.y = 0.0f;
-        float targetDistance = move.fn_8000D3A4();
+        // The initial value is not used, but its constant stands at this place in .sdata2 (0x8088391C).
+        float targetDistance = 1.0e16f;
+        targetDistance = move.fn_8000D3A4();
         move.fn_800F7FF0();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
