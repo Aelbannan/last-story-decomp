@@ -22,12 +22,6 @@
 #include "db/CharaParam.h"
 #include "db/Item.h"
 
-extern MP::D2AMpMenuCockpit* lbl_8087F5A8;
-
-extern "C" {
-void fn_804B50C0(MP::D2AMpMenuCockpit* menu, int state);
-}
-
 namespace MP {
 
 static const unsigned int sCustomDataCrc = atn::crc32("CustomData");
@@ -145,7 +139,7 @@ void D2AMpMenuResult::fn_804C5E9C(int state) {
                     mPosing = 1;
                 }
             }
-            fn_804B50C0(lbl_8087F5A8, 3);
+            lbl_8087F5A8->fn_804B50C0(D2AMpMenuCockpit::STATE_CLOSE);
             break;
         case STATE_RAID:
         case STATE_RANK_TEAM:
@@ -626,14 +620,13 @@ void D2AMpMenuResult::fn_804C822C() {
     atn::D2ARect rect;
     MatchResult* result = lbl_8087F610->GetResult();
     atn::static_vector<PlayerInfo, PLAYER_MAX>& players = result->mPlayers;
-    int i;
-    for (i = 0; i < ROW_NUM; i++) {
+    for (int i = 0; i < ROW_NUM; i++) {
         atn::D2A_Task::Stop(mItemList[i]);
     }
     rect = mItemBase->GetRect("item_null");
     mItemMark->fn_801F4728("pos0026(1)", rect);
     mItemMark->GetVars().SetVariableString("string0013(1)", lbl_8087F86C->GetText(309));
-    for (i = 0; i < (int)players.size(); i++) {
+    for (int i = 0; i < (int)players.size(); i++) {
         if (players[i].mValid == 1) {
             const PlayerInfo* player = &players[i];
             const atn::net::Manager::Player& console = lbl_8087F610->mUnk354[players[i].mId];
@@ -643,7 +636,7 @@ void D2AMpMenuResult::fn_804C822C() {
                     itemId = result->mUnk9674;
                 }
                 int place = lbl_8087F610->fn_804E4B48(player);
-                if (lbl_8087F610->mMode540 == GAME_MODE_RAID || lbl_8087F610->fn_804E4C38() == 0) {
+                if (lbl_8087F610->GetMode540() == GAME_MODE_RAID || lbl_8087F610->fn_804E4C38() == 0) {
                     mItemList[i]->GetVars().SetVariableString("string0006(1)", L"");
                 } else {
                     mItemList[i]->fn_801F4CB4("string0006(1)", place + 1, 0);

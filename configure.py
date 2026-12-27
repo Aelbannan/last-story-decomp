@@ -709,7 +709,7 @@ config.libs.append({
         Object(NonMatching, "MP/D2AMpMenuFriendRoom.cpp"),
         Object(NonMatching, "MP/D2AMpMenuLobby.cpp"),
         Object(Matching, "MP/D2AMpMenuMessageList.cpp"),
-        Object(NonMatching, "MP/D2AMpMenuResult.cpp"),
+        Object(Matching, "MP/D2AMpMenuResult.cpp"),
         Object(Matching, "MP/D2AMpMenuSetMessage.cpp"),
         Object(Matching, "MP/D2AMpMenuSetRule.cpp"),
         Object(Matching, "MP/PacketPackMP.cpp"),

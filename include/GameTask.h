@@ -271,6 +271,7 @@ public:
     // Inlined in 0x803CDCA0, the names are descriptive.
     atn::FadeColor* GetFadeColor() { return mFadeColor; }
     atn::FadeCapture* GetFadeCapture() { return mFadeCapture; }
+    const Option& GetOption() const { return mOption; }  // inlined in 0x80228AF8, the name is descriptive
     int GetUnk5694() const { return mUnk5694; }  // inlined in 0x80422084, name is descriptive
     int GetUnk54E4() const { return mUnk54E4; }                               // 0x803D6E24, weak
     const NextSceneInfo& GetNextSceneInfo() const { return mNextSceneInfo; }  // 0x803D7058, weak

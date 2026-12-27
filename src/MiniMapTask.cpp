@@ -258,12 +258,9 @@ void MiniMapTask::fn_804A9EB4() {
         const Icon& icon = mIcons[i];
         if (icon.mVisible == 1 &&
             (icon.mGlobalFlag == -1 || GameTask::instance_->GetGlobalFlag(icon.mGlobalFlag))) {
-            atn::Vector3 point;
-            point.y = 0.0f;
-            point.x = icon.mPosition.x;
+            atn::Vector3 point(icon.mPosition.x, 0.0f, icon.mPosition.z);
             point.x += -50.0f;
             point.x *= aspect;
-            point.z = icon.mPosition.z;
             point.z += 70.0f;
             point *= scale;
             point.x = 0.5f * atn::GraphicsDevice::instance_->mWidth + point.x;

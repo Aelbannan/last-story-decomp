@@ -191,8 +191,8 @@ void Dialog::fn_80228AF8(int place, const Actor* actor, int expression, int numb
     task->fn_80227434(expression, number, place == 1);
     int scene = 0;
     if (GameTask::instance_ != 0 &&
-        ((GameTask::instance_->mOption.mMapId == 14 && GameTask::instance_->mOption.mMapSubId == 6) ||
-         (GameTask::instance_->mOption.mMapId == 29 && GameTask::instance_->mOption.mMapSubId == 6))) {
+        ((GameTask::instance_->GetOption().mMapId == 14 && GameTask::instance_->GetOption().mMapSubId == 6) ||
+         (GameTask::instance_->GetOption().mMapId == 29 && GameTask::instance_->GetOption().mMapSubId == 6))) {
         scene = 1;
     }
     task->fn_80226B28(scene, place == 1);
@@ -454,7 +454,7 @@ void Dialog::fn_802297AC() {
             dof.mUnk2C = atn::Lerp(mDof.mUnk28, sUnk8087DBCC, rate);
             atn::RenderConfig::instance_->SetDof(dof);
 
-            atn::RenderConfig::ColorMatrix cm = atn::RenderConfig::instance_->mColorMatrix;
+            atn::RenderConfig::ColorMatrix cm = atn::RenderConfig::GetInstance()->mColorMatrix;
             cm.mEnabled = 1;
             cm.mUnk48 = 1;
             cm.mUnk4C = atn::Lerp(sUnk8087DBD0, sUnk8087DBD4, rate);

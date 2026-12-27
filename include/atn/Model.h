@@ -115,6 +115,8 @@ public:
     SimpleArray<MotionDBHandle> mMotionDBHandles;     // +0x354
     MotionCallback mUnk35C;                           // +0x35C: called by 0x80097E80
     MotionCallback mUnk370;                           // +0x370: called by 0x800991D0
+    // Inlined in 0x80557F88; the name is descriptive.
+    const static_vector<PBoneInterface*, 8>& GetPBones() const { return mPBones; }
     static_vector<PBoneInterface*, 8> mPBones;        // +0x384
     Vector3 mPBoneForceDir;                           // +0x3A8: normalised (0x80097750)
     float mUnk3B4;                                    // +0x3B4: second argument of 0x80097750

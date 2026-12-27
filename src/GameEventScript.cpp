@@ -119,7 +119,7 @@ enum { PAGE_ID_FILE = 10000 };
 // Page of a character that the camera points at, sizeof 0x08.
 struct LookPage {
     LookPage() : mPage(0), mChara(0) {}
-    LookPage(int page, CharaTask* chara) : mPage(page), mChara(chara) {}
+    LookPage(const gs::EventScript* page, CharaTask* chara) : mPage(page->mId), mChara(chara) {}
 
     int mPage;          // +0x00
     CharaTask* mChara;  // +0x04
@@ -1016,8 +1016,14 @@ struct CharaOf<FriendManager> {
     typedef PlayerTask Type;
 };
 
-static inline NpcTask* FindCharaById(NpcManager* manager, int id) { return manager->FindByField58(id); }
-static inline EnemyTask* FindCharaById(EnemyManager* manager, int id) { return manager->FindByField58(id); }
+static inline NpcTask* FindCharaById(NpcManager* manager, int id) {
+    NpcTask* chara = manager->FindByField58(id);
+    return chara;
+}
+static inline EnemyTask* FindCharaById(EnemyManager* manager, int id) {
+    EnemyTask* chara = manager->FindByField58(id);
+    return chara;
+}
 static inline PlayerTask* FindCharaById(FriendManager* manager, int id) {
     return PlayerManager::instance_->FindByField58(id);
 }
@@ -2026,7 +2032,8 @@ void GameEventScript::fn_80399734() {
                                 mUnkF8 = mUnkD4;
                             }
                             mUnkD8++;
-                            if (mUnkD8 > sWaitTimes[GameTask::instance_->GetGlobalFlag(0x121)]) {
+                            int waitType = GameTask::instance_->GetGlobalFlag(0x121);
+                            if (mUnkD8 > sWaitTimes[waitType]) {
                                 mUnkD8 = 0;
                                 start = true;
                                 fn_803935FC(5, 1.0f);
@@ -4006,7 +4013,7 @@ void GameEventScript::fn_803A372C(ExecResult& result, const gs::ScriptCommand* c
         if ((com->mFlags & 1) != 1) {
             switch (com->mType) {
             case 5:
-                player->fn_8016939C(com->mId, com->mFlags, com->mUnk14);
+                player->fn_8016939C(com->mId, com->mUnk14, com->mFlags);
                 break;
             case 10: {
                 const gs::InteractionPoint* place = mScene->FindInteractionPoint(com->mId);
@@ -4373,7 +4380,7 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
             if (efp1 != 0 || efp2 != 0 || efp3 != 0) {
                 CharaTask** members = team->mUnk250;
                 for (int i = 0; i < team->mUnk24C; i++) {
-                    CharaTask* chara = members[i];
+                    const CharaTask* chara = members[i];
                     atn::eff::nbEffGroup(chara, 9997);
                     if (efp1 != 0) {
                         atn::EffectManager::instance_->PlayEfp(*efp1, &chara->mModel, 1.0f);
@@ -4921,8 +4928,8 @@ void GameEventScript::fn_803A68B8(ExecResult& result, const gs::ScriptCommand* c
         char name[0x20];
         memcpy(name, com->mName, sizeof(name));
         // Entry of the map parts with this checksum, a free one if there is none yet; 0 if all are used.
-        MapPartsState* state = 0;
         int free = -1;
+        MapPartsState* state = 0;
         unsigned int crc = atn::crc32(name);
         for (int i = 0; i < 64; i++) {
             if (crc == mUnk154[i].mName) {
@@ -4937,7 +4944,7 @@ void GameEventScript::fn_803A68B8(ExecResult& result, const gs::ScriptCommand* c
             state = &mUnk154[free];
             state->mName = crc;
         }
-        atn::static_vector<MapTask*, 64>& maps = MapManager::instance_->mMapTasks;
+        const atn::static_vector<MapTask*, 64>& maps = MapManager::instance_->GetMaps();
         for (unsigned int i = 0; i < maps.size(); i++) {
             MapTask* map = maps[i];
             switch (com->mType) {
@@ -6608,7 +6615,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                         CanLook(&GameTask::instance_->mCamera)) {
                         atn::ColliSegment line;
                         if (fn_803AC3D8(chara, &line, 1, 80.0f)) {
-                            pages.push_back(LookPage(page->mId, chara));
+                            pages.push_back(LookPage(page, chara));
                         }
                         if (pages.full()) {
                             break;
@@ -6756,7 +6763,8 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                             }
                             mUnkD4 = page->mId;
                             mUnkD8++;
-                            if (mUnkD8 > sWaitTimes[GameTask::instance_->GetGlobalFlag(0x121)]) {
+                            int waitType = GameTask::instance_->GetGlobalFlag(0x121);
+                            if (mUnkD8 > sWaitTimes[waitType]) {
                                 mUnkD8 = 0;
                                 start = true;
                                 fn_803935FC(5, 1.0f);

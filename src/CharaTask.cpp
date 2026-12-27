@@ -7660,7 +7660,7 @@ void CharaTask::StartBombDead() {
 }
 
 // 0x8016939C
-void CharaTask::fn_8016939C(int a, int flags, float b) {
+void CharaTask::fn_8016939C(int a, float b, int flags) {
     fn_8016DA4C();
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCliffhang(this, a, flags, b));
 }

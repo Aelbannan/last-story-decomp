@@ -1131,7 +1131,7 @@ void ActionActorSetting::fn_80557F88(Actor* actor, int hair, int earring, int wa
     } else if (name.compare("pc107") == 0) {
         player = 6;
     }
-    atn::static_vector<atn::PBoneInterface*, 8>& bones = chara->mModel.mPBones;
+    const atn::static_vector<atn::PBoneInterface*, 8>& bones = chara->mModel.GetPBones();
     int isHair = 0;
     int isEarring = 0;
     int isWaistcloth = 0;

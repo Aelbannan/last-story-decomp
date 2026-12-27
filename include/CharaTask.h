@@ -457,7 +457,7 @@ public:
     void fn_8016676C();                                                           // ControlCdnParalyzed
     void fn_80166D3C(int a);                                                      // ControlCdnBetray
     void fn_80167344(int a);                                                      // the same, for condition 0x10000
-    void fn_8016939C(int a, int flags, float b);                                  // ControlCliffhang
+    void fn_8016939C(int a, float b, int flags);                                  // ControlCliffhang
     void fn_801698E4(const atn::Vector3& a);                                      // ControlFallDead
     void fn_8016A504(const atn::Vector3& position, const atn::Vector3& rotation);  // ControlGmkCoffinGetUp
     void fn_8016AB0C(GimmickCommon* gimmick, Np131LivingArmor* armor);            // ControlGmkBreakArmor
