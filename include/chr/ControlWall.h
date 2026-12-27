@@ -66,7 +66,7 @@ public:
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801CBAD8
     virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801CBAAC
     virtual void VFunc05();  // slot 5, 0x801CBAEC
-    virtual int VFunc08();  // slot 8, 0x801CBAC0
+    virtual int VFunc08() const;  // slot 8, 0x801CBAC0
     virtual int VFunc19();  // slot 19, 0x801CBFE4
 
 private:

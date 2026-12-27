@@ -285,27 +285,6 @@ public:
     // Are the conditions of the page true, or only those for global flags.
     bool fn_80398590(const gs::EventScript* page, int onlyGlobal);
 
-    // Entry of the map parts with this checksum, a free one if there is none yet; 0 if all are used.
-    MapPartsState* FindMapPartsState(const char* mapPartsName) {
-        int free = -1;
-        MapPartsState* state = 0;
-        unsigned int name = atn::crc32(mapPartsName);
-        for (int i = 0; i < 64; i++) {
-            if (name == mUnk154[i].mName) {
-                state = &mUnk154[i];
-                break;
-            }
-            if (mUnk154[i].mName == 0 && free == -1) {
-                free = i;
-            }
-        }
-        if (state == 0 && free >= 0) {
-            state = &mUnk154[free];
-            state->mName = name;
-        }
-        return state;
-    }
-
     // The number of the page that counts now, -1 if there is none. The name is descriptive.
     template <typename T>
     int GetPageNo(const T& place);

@@ -207,6 +207,7 @@ public:
     int GetSide() const { return mSide; }
     int GetTeamId() const { return mUnk218 != 0 ? mUnk218->mId : 0; }
 
+    const RingBuffer<Command, 32>& GetCommands() const { return mCommands; }  // inlined in 0x803B9804, descriptive
     RingBuffer<Command, 32> mCommands;  // +0x010
     const gs::CharaTeam* mUnk218;       // +0x218: 0
     unsigned char mUnk21C[32];          // +0x21C: number of members at every point of a group

@@ -75,8 +75,8 @@ void GameSaveData::MapInfo::fn_803B9804() {
     mMapNo.mId = map->mId;
     mMapNo.mSubId = map->mSubId;
 
-    GameScene* scene = task->mUnk10D8;
-    GameEventScript* script = scene->mEventScript;
+    GameScene* scene = task->GetScene();
+    GameEventScript* script = scene->GetEventScript();
     int eventNum = 0;
     for (std::map<int, bool>::const_iterator it = script->mUnk138.begin(); it != script->mUnk138.end(); ++it) {
         if (!script->fn_803ACD50(it->first)) {
@@ -102,7 +102,7 @@ void GameSaveData::MapInfo::fn_803B9804() {
     TeamAIManager* teamManager = TeamAIManager::instance_;
     if (teamManager != 0) {
         for (unsigned int i = 0; i < teamManager->GetTeamNum(); i++) {
-            const TeamAI::RingBuffer<TeamAI::Command, 32>& orders = teamManager->GetTeam(i).mCommands;
+            const TeamAI::RingBuffer<TeamAI::Command, 32>& orders = teamManager->GetTeam(i).GetCommands();
             for (const TeamAI::Command* order = orders.GetLast(); order != 0; order = orders.GetPrev(order)) {
                 if (order->mType == TeamAI::COMMAND_FLAG) {
                     int value = order->mData.mFlag.mValue;
@@ -199,8 +199,8 @@ void GameSaveData::MapInfo::fn_803B9D78() {
         task->SetLocalFlag(i, mLocalFlag[i]);
     }
 
-    GameScene* scene = task->mUnk10D8;
-    GameEventScript* script = scene->mEventScript;
+    GameScene* scene = task->GetScene();
+    GameEventScript* script = scene->GetEventScript();
     script->GetPages().clear();
     for (int i = 0; i < mEventNum; i++) {
         script->GetPages()[mEvents[i]] = true;

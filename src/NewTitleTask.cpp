@@ -1134,13 +1134,13 @@ void NewTitleTask::LoopExecute() {
         mCameraTarget = mUnk64.GetTarget();
     } else {
         atn::Vector3 lastPosition = mUnk64.GetPosition();
-        atn::Vector3 position = mUnk64.GetPosition();
+        atn::Vector3 position = lastPosition;
         atn::Vector3 target = mUnk64.GetTarget();
         position = atn::Lerp(position, mUnk3E8->mPos, mUnk3E8->mLerpRate);
         target = atn::Lerp(target, mUnk3E8->mTgt, mUnk3E8->mLerpRate);
         float angle = atn::Lerp(mUnk64.GetAngleOfView(), mUnk3E8->mAng, mUnk3E8->mLerpRate);
-        mUnk64.SetPosition(position);
-        mUnk64.SetTarget(target);
+        mUnk64.mPosition = position;
+        mUnk64.mTarget = target;
         mUnk64.SetAngleOfView(angle);
         // The effect is only on while the camera moves.
         atn::RenderConfig::MotionBlur blur = atn::RenderConfig::instance_->mMotionBlur;
@@ -1210,15 +1210,15 @@ void NewTitleTask::Draw() {
             float height = 3.0f * (size + space);
             const wchar_t* title = L"Voice Select";
             float width = atn::Font::instance_->GetFontSizeUnicode(size, title, true, 1, 0.0f);
-            helper->DrawFontU(atn::GraphicsDevice::instance_->mWidth * 0.5f - width * 0.5f,
-                              (atn::GraphicsDevice::instance_->mHeight - height) * 0.5f, z, size, size, title,
+            helper->DrawFontU(atn::GraphicsDevice::instance_->GetWidth() * 0.5f - width * 0.5f,
+                              (atn::GraphicsDevice::instance_->GetHeight() - height) * 0.5f, z, size, size, title,
                               0x96FFFA96, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             for (int i = 0; i < 2; i++) {
                 wchar_t text[0x100];
                 atn::Font::instance_->ConvertUnicode(text, sVoiceLanguages[i].mName, 0x100);
                 float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
-                float x = atn::GraphicsDevice::instance_->mWidth * 0.5f - width * 0.5f;
-                float y = (i + 1) * (size + space) + (atn::GraphicsDevice::instance_->mHeight - height) * 0.5f;
+                float x = atn::GraphicsDevice::instance_->GetWidth() * 0.5f - width * 0.5f;
+                float y = (i + 1) * (size + space) + (atn::GraphicsDevice::instance_->GetHeight() - height) * 0.5f;
                 helper->DrawFontU(x, y, z, size, size, text, 0x96FFFA96, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
                                   0xFF000000);
                 if (i == mUnk2B8) {

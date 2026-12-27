@@ -487,11 +487,8 @@ int fn_8021BFA0(wchar_t* text, int condition, int argument) {
             const CharaIdTable* table = 0;
             for (unsigned int i = 0; i < db::GetCharaIdTableSize(); i++) {
                 table = db::GetCharaIdTableFromIndex(i);
-                const char* file = table->mUnk10;
-                if (strlen(file) >= 13) {
-                    int costume = atoi(file + 8) * 100;
-                    int chara = atoi(table->mUnk10 + 2) * 10000;
-                    int id = atoi(table->mUnk10 + 11) + (chara + costume);
+                if (strlen(table->mUnk10) >= 13) {
+                    int id = atoi(table->mUnk10 + 2) * 10000 + atoi(table->mUnk10 + 8) * 100 + atoi(table->mUnk10 + 11);
                     if (id == argument) {
                         break;
                     }

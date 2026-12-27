@@ -69,8 +69,8 @@ struct TextureInfo {
 
 // Index of the part whose node name begins the name, or -1. The name is descriptive.
 static inline int FindPart(const db::CostumeEditInfo* info, const char* name) {
-    int no = -1;
     int num = info->mOptionNum;
+    int no = -1;
     for (int i = 0; i < num; i++) {
         if (info->mOptions[i].mParts == name) {
             no = i;

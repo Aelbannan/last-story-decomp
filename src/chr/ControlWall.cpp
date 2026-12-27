@@ -254,7 +254,7 @@ atn::Vector3 ControlWallSlash::VFunc04() const {
     return mUnk14;
 }
 
-int ControlWallSlash::VFunc08() {
+int ControlWallSlash::VFunc08() const {
     return mUnk2C < 10.0f;
 }
 

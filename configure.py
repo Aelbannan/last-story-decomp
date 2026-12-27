@@ -531,7 +531,7 @@ config.libs.append({
         Object(NonMatching, "atn/XSFFile.cpp"),
         Object(NonMatching, "atn/XSCameraAnimation.cpp"),
         Object(NonMatching, "ArenaTask.cpp"),
-        Object(NonMatching, "SkillEffect.cpp"),
+        Object(Matching, "SkillEffect.cpp"),
         Object(NonMatching, "ShopBase.cpp"),
         Object(Matching, "ShopBuySell.cpp"),
         Object(Matching, "ShopColor.cpp"),

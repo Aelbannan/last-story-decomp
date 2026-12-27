@@ -405,7 +405,7 @@ int Inventory::fn_80444564(int id) const {
     int num = GetItemNum(id);
     if (db::IsWeaponItemId(id)) {
         for (unsigned int i = 0; i < PARTY_MAX; i++) {
-            const Equipment& equipment = instance_->mEquipment[i];
+            const Equipment& equipment = instance_->GetEquipment(i);
             for (int j = 0; j < 2; j++) {
                 const ArmsParam* weapon = fn_80206B14(0, equipment.mWeapon[j].mNumber);
                 if (i == 0 && j == 1) {
@@ -419,7 +419,7 @@ int Inventory::fn_80444564(int id) const {
     }
     if (db::IsArmorItemId(id)) {
         for (unsigned int i = 0; i < PARTY_MAX; i++) {
-            const Equipment& equipment = instance_->mEquipment[i];
+            const Equipment& equipment = instance_->GetEquipment(i);
             for (int j = 0; j < 2; j++) {
                 const EquipParam* armor = db::GetEquipParam(j, equipment.mArmor[j].mNumber);
                 if (armor != 0 && id == db::GetItemIdByArmor(armor)) {
@@ -704,7 +704,9 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
             memset(kindNum, 0, sizeof(kindNum));
             for (unsigned int i = 0; i < list.size(); i++) {
                 const db::Item* item = static_cast<const db::Item*>(list[i].mParam);
-                bool isUnkItem = IsUnkItem(item->mId);
+                if (IsUnkItem(item->mId)) {
+                    unkNum++;
+                }
                 kindNum[item->mUnkBC]++;
             }
             int kindRate[10];

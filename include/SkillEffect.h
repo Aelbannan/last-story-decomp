@@ -2,7 +2,7 @@
 #ifndef SKILLEFFECT_H
 #define SKILLEFFECT_H
 
-#include "atn/Matrix3x4.h"
+#include "atn/MatrixUtil.h"
 #include "atn/SoundHandle.h"
 #include "atn/Vector3.h"
 #include "boost/function.h"
@@ -24,6 +24,14 @@ struct SkillEffect {
     // Inlined in 0x8059B670 and 0x80599C70.
     bool IsActive() const { return mSkill != 0 && mState != 3; }
     float GetRadius() const { return mRadius * mScale; }  // inlined in Em205Ogre, name descriptive
+    // Inlined in 0x805989A8 and 0x80599458, the name is descriptive.
+    void UpdateMatrix() {
+        atn::SetIdentity(mMatrix);
+        mMatrix.Rotate(mRotation);
+        mMatrix.m[0][3] = mPosition.x;
+        mMatrix.m[1][3] = mPosition.y;
+        mMatrix.m[2][3] = mPosition.z;
+    }
     // The skill, or the changed copy of it when there is one. Inlined, the name is descriptive.
     const db::SkillBase* GetSkill() const {
         const db::SkillBase* skill = mSkill;

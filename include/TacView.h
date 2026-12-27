@@ -44,6 +44,7 @@ public:
             mUnk00 = 0;
             mUnk04 = chara;
         }
+        int GetType() const { return mUnk00; }  // inlined in 0x805AC75C, descriptive
         bool fn_805AB1C4() const { return mUnk00 != 2; }                  // is there a target
         SkillEffect* GetUnk08() const { return mUnk08; }  // inlined in 0x805AA950, descriptive
         atn::Vector3 fn_805AE13C() const;          // its position

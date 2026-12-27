@@ -4920,7 +4920,23 @@ void GameEventScript::fn_803A68B8(ExecResult& result, const gs::ScriptCommand* c
     if (MapManager::instance_ != 0) {
         char name[0x20];
         memcpy(name, com->mName, sizeof(name));
-        MapPartsState* state = FindMapPartsState(name);
+        // Entry of the map parts with this checksum, a free one if there is none yet; 0 if all are used.
+        MapPartsState* state = 0;
+        int free = -1;
+        unsigned int crc = atn::crc32(name);
+        for (int i = 0; i < 64; i++) {
+            if (crc == mUnk154[i].mName) {
+                state = &mUnk154[i];
+                break;
+            }
+            if (mUnk154[i].mName == 0 && free == -1) {
+                free = i;
+            }
+        }
+        if (state == 0 && free >= 0) {
+            state = &mUnk154[free];
+            state->mName = crc;
+        }
         atn::static_vector<MapTask*, 64>& maps = MapManager::instance_->mMapTasks;
         for (unsigned int i = 0; i < maps.size(); i++) {
             MapTask* map = maps[i];

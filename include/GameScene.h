@@ -76,6 +76,7 @@ public:
 
     // GetMap is named in LastWorld_tools.rso.
     MapTask* GetMap() const { return mMap; }
+    GameEventScript* GetEventScript() const { return mEventScript; }  // inlined in 0x803B9804, descriptive
     const atn::SimpleArray<gs::EventBox>& GetEventBoxList() const { return mUnkE4; }
     // The names of the next three are descriptive, after GetEnemySetPointList and GetEventBoxList.
     const atn::SimpleArray<gs::NpcSetPoint>& GetNpcSetPointList() const { return mUnk80; }

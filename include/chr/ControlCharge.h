@@ -35,7 +35,7 @@ public:
     ControlChargeAttackBase(CharaTask* owner, const atn::Vector3& position, float time, int a);  // 0x801A4B00
     virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801A4DB0
     virtual int VFunc07();  // slot 7, 0x801A4DDC
-    virtual int VFunc08();  // slot 8, 0x801A4DC4
+    virtual int VFunc08() const;  // slot 8, 0x801A4DC4
     virtual int VFunc15() { return VFunc07(); }  // slot 15, 0x801A766C
     virtual int VFunc16() { return 0x23; }  // slot 16, 0x801A7664
     virtual atn::Vector3 VFunc17() const { return mUnk08; }  // slot 17, 0x801A7650

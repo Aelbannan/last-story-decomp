@@ -168,8 +168,7 @@ int ControlChant::VFunc01() {
             mUnk34 = 0;
         }
         if (Config::instance_->GetKeyInput().fn_801240B4(5) != 0) {
-            float speed = mOwner->mModel.mUnk350;
-            mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep * speed;
+            mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep * mOwner->mModel.GetUnk350();
             fn_801C3458(0, baseSkill->mEffect.mUnk44, 1000.0f, 2.0f * (float)M_PI);
             if (mUnk34 != 0) {
                 mUnk08 = mUnk34->GetPosition();
@@ -400,8 +399,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
 }
 
 // Frame of the motion at which the magic starts.
-static inline float GetMagicHitFrame(const CharaTask* owner) {
-    switch (owner->mModel.GetMotionNo(0)) {
+inline float ControlMagic::GetMagicHitFrame() const {
+    switch (mOwner->mModel.GetMotionNo(0)) {
         case 0x6B:
             return 62.0f;
         case 0x6A:
@@ -422,7 +421,7 @@ int ControlMagic::VFunc01() {
     int result = 0;
     int isHit = 0;
     if (!mUnk1D) {
-        if (model.GetMotionFrame(0) >= GetMagicHitFrame(mOwner)) {
+        if (model.GetMotionFrame(0) >= GetMagicHitFrame()) {
             isHit = 1;
         }
     } else {
@@ -677,10 +676,10 @@ boost::function<void()> ControlMagic::VFunc02() const {
     return ControlBase::VFunc02();
 }
 
-int ControlMagic::VFunc08() {
+int ControlMagic::VFunc08() const {
     int result = 0;
     if (mOwner->mSkill != 0) {
-        float hitFrame = GetMagicHitFrame(mOwner);
+        float hitFrame = GetMagicHitFrame();
         float frame = mOwner->mModel.GetMotionFrame(0);
         if (hitFrame - 10.0f <= frame && frame <= hitFrame) {
             result = 1;
@@ -689,9 +688,9 @@ int ControlMagic::VFunc08() {
     return result;
 }
 
-bool ControlMagic::VFunc18() {
+bool ControlMagic::VFunc18() const {
     bool result = false;
-    if (mOwner->mSkill != 0 && GetMagicHitFrame(mOwner) - 20.0f <= mOwner->mModel.GetMotionFrame(0) && !mUnk1D) {
+    if (mOwner->mSkill != 0 && GetMagicHitFrame() - 20.0f <= mOwner->mModel.GetMotionFrame(0) && !mUnk1D) {
         result = true;
     }
     return result;

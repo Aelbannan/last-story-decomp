@@ -23,7 +23,7 @@ public:
     virtual atn::Vector3 VFunc04() const { return mUnk10; }  // slot 4, 0x8018EBB0
     virtual float VFunc06();  // slot 6, 0x801897B4
     virtual int VFunc07();  // slot 7, 0x80189634
-    virtual int VFunc08();  // slot 8, 0x8018982C
+    virtual int VFunc08() const;  // slot 8, 0x8018982C
     virtual int VFunc09();  // slot 9, 0x80189A14
     virtual int VFunc10();  // slot 10, 0x801899B0
     virtual int VFunc11();  // slot 11, 0x80189A30

@@ -67,11 +67,7 @@ void SkillEffect::fn_805989A8(const db::SkillBase* skill, CharaTask* owner, Char
         mRotation = rotation;
     }
 
-    atn::SetIdentity(mMatrix);
-    mMatrix.Rotate(mRotation);
-    mMatrix.m[0][3] = mPosition.x;
-    mMatrix.m[1][3] = mPosition.y;
-    mMatrix.m[2][3] = mPosition.z;
+    UpdateMatrix();
 
     mUnk080 = *skill;
     if (fn_8021A960(mSkill) || fn_8021A984(mSkill)) {
@@ -252,11 +248,7 @@ void SkillEffect::fn_80599458(int a) {
         return;
     }
 
-    atn::SetIdentity(mMatrix);
-    mMatrix.Rotate(mRotation);
-    mMatrix.m[0][3] = mPosition.x;
-    mMatrix.m[1][3] = mPosition.y;
-    mMatrix.m[2][3] = mPosition.z;
+    UpdateMatrix();
 }
 
 // 0x80599C70
@@ -268,7 +260,10 @@ void SkillEffect::fn_80599C70() {
 
 // 0x80599C94
 bool SkillEffect::fn_80599C94(const CharaTask* chara) const {
-    const db::SkillBase* skill = GetSkill();
+    const db::SkillBase* skill = mSkill;
+    if (fn_8059A268()) {
+        skill = &mUnk080;
+    }
     if (skill->mEffect.mUnk50 == 0) {
         if (chara != mOwner) {
             return false;
@@ -293,7 +288,10 @@ bool SkillEffect::fn_80599D64(const CharaTask* chara, int checkSide) const {
     if (checkSide != 0 && !fn_80599C94(chara)) {
         return false;
     }
-    const db::SkillBase* skill = GetSkill();
+    const db::SkillBase* skill = mSkill;
+    if (fn_8059A268()) {
+        skill = &mUnk080;
+    }
     if ((skill->mUnkAC & 0x100000) == 0x100000) {
         const CharaStatus& status = mOwner->mStatus;
         if (status.fn_8013A16C(0x20) || status.fn_8013A16C(0x10) || status.fn_8013A16C(0x40) || status.fn_8013A16C(0x80) ||

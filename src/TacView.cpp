@@ -1356,7 +1356,7 @@ void TacView::fn_805ABE78() {
 }
 
 void TacView::fn_805AC75C() {
-    if (mUnk48.mUnk00 == 0) {
+    if (mUnk48.GetType() == 0) {
         BattleCharaTask* chara = mUnk48.mUnk04;
         if (chara->mType != 2) {
             // Not used: 0x805AC7AC compares PlayerManager::instance_ with 0 and does nothing with the result.

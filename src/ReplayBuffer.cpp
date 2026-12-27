@@ -20,10 +20,6 @@
 #include "atn/RenderManager.h"
 #include "boost/bind.hpp"
 
-extern "C" {
-void fn_80097E80(atn::Model* model, int a);                                                // updates the motions
-}
-
 // Motion values between two recorded frames. The names are descriptive.
 struct ReplayBlend {
     ReplayBlend() : mIsSet(0) {}
@@ -32,6 +28,11 @@ struct ReplayBlend {
     float mFrame[4];   // +0x04
     float mBlend[4];   // +0x14
 };
+
+// Inlined in 0x8056A9E8, the name is descriptive.
+inline float ByteToFloat(unsigned char value) {
+    return value / 255.0f;
+}
 
 inline unsigned char FloatToByte(float value) {
     return MAX(0.0f, MIN(255.0f, 255.0f * value));
@@ -81,13 +82,13 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
         set.mFrame = HalfToFloat(motion.mFrame);
         set.mSpeed = 0.0f;
         set.mLoop = motion.mLoop != 0;
-        set.mBlend = motion.mBlend / 255.0f;
+        set.mBlend = ByteToFloat(motion.mBlend);
         set.mBlendSpeed = 0.0f;
-        set.mBlendMax = motion.mBlendMax / 255.0f;
-        set.mUnk20 = motion.mUnk20 / 255.0f;
+        set.mBlendMax = ByteToFloat(motion.mBlendMax);
+        set.mUnk20 = ByteToFloat(motion.mUnk20);
         set.mPrevMotion = motion.mPrevMotion;
         set.mPrevFrame = HalfToFloat(motion.mPrevFrame);
-        set.mPrevBlend = motion.mPrevBlend / 255.0f;
+        set.mPrevBlend = ByteToFloat(motion.mPrevBlend);
         if (blend.mIsSet != 0) {
             set.mFrame = blend.mFrame[i];
             set.mBlend = blend.mBlend[i];
@@ -95,7 +96,7 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
         model->mMotionSets[i] = set;
     }
     model->mAttributes &= ~0x40;
-    fn_80097E80(model, 1);
+    model->UpdateMotion(1);
     if (chara != 0) {
         atn::MotionBuffer* buffer = &model->mMotionBuffers[0];
         int nodeNo = model->GetNodeNoByName("reference", 0);
@@ -105,7 +106,7 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
     model->fn_8000D430(0);
     for (int i = 0; i < num; i++) {
         model->mMotionSets[i].mSpeed = HalfToFloat(motions[i].mSpeed);
-        model->mMotionSets[i].mBlendSpeed = motions[i].mBlendSpeed / 255.0f;
+        model->mMotionSets[i].mBlendSpeed = ByteToFloat(motions[i].mBlendSpeed);
     }
     model->SetNodeCallback(nodeCallback);
     model->fn_8031F2A4(motionCallback);
@@ -219,7 +220,7 @@ ReplayBuffer::ReplayBuffer()
 ReplayBuffer::~ReplayBuffer() {}
 
 void ReplayBuffer::fn_8056C3DC() {
-    mTime += atn::RenderConfig::instance_->mFrameStep;
+    mTime += atn::RenderConfig::GetInstance()->GetFrameStep();
     if (mTime < 0.9999f) {
         return;
     }
@@ -486,11 +487,11 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
                 blend.mIsSet = 1;
                 for (int j = 0; j < 4; j++) {
                     blend.mFrame[j] = HalfToFloat(entry.mMotions[j].mFrame);
-                    blend.mBlend[j] = entry.mMotions[j].mBlend / 255.0f;
+                    blend.mBlend[j] = ByteToFloat(entry.mMotions[j].mBlend);
                     if (entry.mMotions[j].mMotion == nextEntry->mMotions[j].mMotion) {
                         blend.mFrame[j] += HalfToFloat(nextEntry->mMotions[j].mFrame);
                         blend.mFrame[j] *= 0.5f;
-                        blend.mBlend[j] = (blend.mBlend[j] + nextEntry->mMotions[j].mBlend / 255.0f) * 0.5f;
+                        blend.mBlend[j] = (blend.mBlend[j] + ByteToFloat(nextEntry->mMotions[j].mBlend)) * 0.5f;
                     }
                 }
             }
@@ -525,11 +526,11 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
                 matrix *= 0.5f;
                 blend.mIsSet = 1;
                 blend.mFrame[0] = HalfToFloat(entry.mMotions[0].mFrame);
-                blend.mBlend[0] = entry.mMotions[0].mBlend / 255.0f;
+                blend.mBlend[0] = ByteToFloat(entry.mMotions[0].mBlend);
                 if (entry.mMotions[0].mMotion == nextEntry->mMotions[0].mMotion) {
                     blend.mFrame[0] += HalfToFloat(nextEntry->mMotions[0].mFrame);
                     blend.mFrame[0] *= 0.5f;
-                    blend.mBlend[0] = (blend.mBlend[0] + nextEntry->mMotions[0].mBlend / 255.0f) * 0.5f;
+                    blend.mBlend[0] = (blend.mBlend[0] + ByteToFloat(nextEntry->mMotions[0].mBlend)) * 0.5f;
                 }
             }
             fn_8056A9E8(model, entry.mMotions, 1, matrix, blend, 0.0f, 0);
@@ -797,8 +798,7 @@ void ReplayBuffer::fn_80570810() {
                     entry->mFrame = -1;
                 } else {
                     BulletEntry** target = list.begin();
-                    BulletEntry** end = list.end();
-                    while (target != end) {
+                    while (target != list.end()) {
                         BulletEntry* other = *target;
                         if (other->mFrame < 0) {
                             continue;

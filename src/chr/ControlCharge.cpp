@@ -281,7 +281,7 @@ ControlChargeAttackBase::ControlChargeAttackBase(CharaTask* owner, const atn::Ve
 
 atn::Vector3 ControlChargeAttackBase::VFunc04() const { return mUnk08; }
 
-int ControlChargeAttackBase::VFunc08() { return mUnk20 < 10.0f; }
+int ControlChargeAttackBase::VFunc08() const { return mUnk20 < 10.0f; }
 
 int ControlChargeAttackBase::VFunc07() { return mUnk28 != 0 && mUnk20 > -6.0f; }
 

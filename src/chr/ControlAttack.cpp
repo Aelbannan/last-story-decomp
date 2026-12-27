@@ -94,7 +94,7 @@ float ControlAttackBase::VFunc06() {
     }
 }
 
-int ControlAttackBase::VFunc08() {
+int ControlAttackBase::VFunc08() const {
     CharaTask* owner = mOwner;
     if (mUnk08 != 0) {
         float frame = owner->mModel.GetMotionFrame(0);

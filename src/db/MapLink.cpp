@@ -92,15 +92,16 @@ const T* FindMapLinkLine(int sceneNo, int flag, const T* lines, int num) {
         }
         count++;
     }
-    int first = last - (count - 1);
-    if (first >= 0) {
+    last -= count - 1;
+    if (last >= 0) {
         for (int i = 0; i < count; i++) {
-            if (lines[first + i].mFlag == flag) {
-                first += i;
+            const T& line = lines[last + i];
+            if (line.mFlag == flag) {
+                last += i;
                 break;
             }
         }
-        return &lines[first];
+        return &lines[last];
     }
     return 0;
 }

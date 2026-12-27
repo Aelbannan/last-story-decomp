@@ -475,13 +475,12 @@ void AIManager::Draw() {
                 int index = BattleTask::instance_->GetCharaIndex(chara);
                 if (index >= 0) {
                     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
-                        int hate = hates[index].fn_801083D8(i);
-                        sprintf(text, "%s: %d, %.2f, %.2f\0", hates[i].mChara->GetCharaIdName(), hate,
+                        sprintf(text, "%s: %d, %.2f, %.2f\0", hates[i].mChara->GetCharaIdName(), hates[index].fn_801083D8(i),
                                 hates[index].mUnk128[i], hates[i].mUnk248);
                         const CharaTask* other = hates[i].mChara;
                         if (other->IsUnkD() && (other->mType == 0 || other->mAIData.mUnkC0 != 0)) {
                             unsigned int color = 0xFFFFFFFF;
-                            if (chara->fn_8016F3D0(other, 1)) {
+                            if (chara->fn_8016F3D0(hates[i].mChara, 1)) {
                                 color = 0x80FFFFFF;
                             }
                             if (data->mTarget == other) {
@@ -557,14 +556,19 @@ void AIManager::fn_80016888() {
     }
 }
 
-void AIManager::fn_80016A94(CharaTask* chara, boost::function<bool(const gs::MovePoint&)> function) {
-    int no = fn_80016C10(chara->mAIData.mUnkB4, function);
-    atn::Vector3 position;
-    position = GameTask::instance_->mUnk10D8->fn_803C11A4(no);
+// Puts a character at a position and turns it at random. Inlined in 0x80016A94: the locals lie below the result of the
+// call, and the position is copied. The name is descriptive.
+inline void WarpToPoint(CharaTask* chara, const atn::Vector3& point) {
+    atn::Vector3 position = point;
     atn::Vector3 rotation = chara->mRotation;
     rotation.y = 2.0f * 3.14159265f * ((rand() % 1001) / 1000.0f) - 3.14159265f;
     chara->mPosition = position;
     chara->mRotation = rotation;
+}
+
+void AIManager::fn_80016A94(CharaTask* chara, boost::function<bool(const gs::MovePoint&)> function) {
+    int no = fn_80016C10(chara->mAIData.mUnkB4, function);
+    WarpToPoint(chara, GameTask::instance_->mUnk10D8->fn_803C11A4(no));
 }
 
 int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)> function) {

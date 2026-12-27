@@ -44,15 +44,16 @@ private:
 // Vtable 0x807817C8.
 class ControlMagic : public ControlBase {
 public:
+    float GetMagicHitFrame() const;  // frame of the motion at which the magic starts, inlined, descriptive
     ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int a, float b);  // 0x801BE10C
     virtual int VFunc01();  // slot 1, 0x801BE630
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BFF28
     virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801C0280
-    virtual int VFunc08();  // slot 8, 0x801C0144
+    virtual int VFunc08() const;  // slot 8, 0x801C0144
     virtual int VFunc15() { return mUnk1D && mUnk18 < 2.0f; }  // slot 15, 0x801C0360
     virtual int VFunc16() { return 0x41; }  // slot 16, 0x801C0358
     virtual atn::Vector3 VFunc17() const { return mUnk08; }  // slot 17, 0x801C0344
-    virtual bool VFunc18();  // slot 18, 0x801C01E0
+    virtual bool VFunc18() const;  // slot 18, 0x801C01E0
 
     bool IsUnk1D() const { return mUnk1D; }  // inlined at 0x8025B254
     void SetUnk1D(bool a) { mUnk1D = a; }  // inlined at 0x80258B3C
