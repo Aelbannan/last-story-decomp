@@ -1096,7 +1096,7 @@ config.libs.append({
         Object(Matching, "dwc/dwc_alloc.c"),
         Object(Matching, "dwc/dwc_report.c"),
         Object(NonMatching, "dwc/dwc_ghttp.c"),
-        Object(NonMatching, "dwc_lanmatch.c"),
+        Object(Matching, "dwc_lanmatch.c"),
         Object(Matching, "dwc/dwc_memfunc.c"),
         Object(Matching, "dwc/dwc_console.c"),
         Object(NonMatching, "dwc/dwc_hash.c"),

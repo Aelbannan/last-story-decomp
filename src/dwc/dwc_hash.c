@@ -17,10 +17,10 @@ void fn_80699020(Md5Context* context, u8* digest);
 
 #define F1(b, c, d) (((b) & (c)) | (~(b) & (d)))
 #define F2(b, c, d) ((b) ^ (c) ^ (d))
-#define F3(b, c, d) (((b) & (c)) | ((b) & (d)) | ((c) & (d)))
+#define F3(b, c, d) (((b) & ((c) | (d))) | ((c) & (d)))
 
 #define STEP(f, k, a, b, c, d, e, i)            \
-    e = ROTL(a, 5) + (e + k) + (w[i] + f(b, c, d)); \
+    e = (w[i] + f(b, c, d)) + (ROTL(a, 5) + (e + k)); \
     b = ROTL(b, 30)
 
 #define STEP5(f, k, i)                   \
@@ -53,7 +53,7 @@ void fn_806AA7E0(u32* digest, const u8* data, int length) {
     // the end of the message with its padding and its length in bits
     pos = length & (BLOCK_SIZE - 1);
     if (pos > 0) {
-        memcpy(tail, data + length - pos, pos);
+        memcpy(tail, data + (length - pos), pos);
     }
     tail[pos++] = 0x80;
     if (pos <= 56) {
@@ -84,7 +84,7 @@ void fn_806AA7E0(u32* digest, const u8* data, int length) {
                 block = (const u32*)tail;
                 break;
             case BLOCK_SIZE:
-                block = (const u32*)(tail + BLOCK_SIZE);
+                block = (const u32*)tail + BLOCK_SIZE / sizeof(u32);
                 break;
             case BLOCK_SIZE * 2:
                 block = (const u32*)tail;

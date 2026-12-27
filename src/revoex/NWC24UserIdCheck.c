@@ -14,14 +14,12 @@ static const u8 sNibbles[16] = {
 
 static u64 fn_806A1CD8(u64 userId);
 
-static inline u8 GetByte(u64 value, int index) {
-    return (u8)(value >> (index * 8));
+static inline u64 GetByte(u64 value, int index) {
+    return (value >> (index * 8)) & 0xFF;
 }
 
 static inline u64 SetByte(u64 value, int index, u8 byte) {
-    u64 mask = 0xFFULL << (index * 8);
-
-    return (value & ~mask) | ((u64)byte << (index * 8));
+    return (value & ~(0xFFULL << (index * 8))) | ((u64)byte << (index * 8));
 }
 
 // 0x806A1C40: the friend code is valid if the remainder is 0
@@ -42,8 +40,8 @@ NWC24Err fn_806A1C40(u64 userId) {
 
 // 0x806A1CD8: undoes the mixing of the bits of a friend code
 static u64 fn_806A1CD8(u64 userId) {
-    u64 source;
     u64 id;
+    u8 byte;
     int i;
 
     userId &= USER_ID_MASK;
@@ -52,20 +50,25 @@ static u64 fn_806A1CD8(u64 userId) {
     userId |= (userId & 1) << 53;
     userId >>= 1;
 
-    source = userId;
-    id = SetByte(source, 0, GetByte(source, 1));
-    id = SetByte(id, 1, GetByte(source, 5));
-    id = SetByte(id, 2, GetByte(source, 0));
-    id = SetByte(id, 3, GetByte(source, 4));
-    id = SetByte(id, 4, GetByte(source, 2));
-    id = SetByte(id, 5, GetByte(source, 3));
+    id = userId;
+    byte = GetByte(userId, 1);
+    id = SetByte(id, 0, byte);
+    byte = GetByte(userId, 5);
+    id = SetByte(id, 1, byte);
+    byte = GetByte(userId, 0);
+    id = SetByte(id, 2, byte);
+    byte = GetByte(userId, 4);
+    id = SetByte(id, 3, byte);
+    byte = GetByte(userId, 2);
+    id = SetByte(id, 4, byte);
+    byte = GetByte(userId, 3);
+    id = SetByte(id, 5, byte);
 
     for (i = 0; i < 6; i++) {
-        u8 byte = GetByte(id, i);
-
-        id = SetByte(id, i, (sNibbles[(byte >> 4) & 0xF] << 4) | sNibbles[byte & 0xF]);
+        u8 packed = GetByte(id, i);
+        u8 mapped = (sNibbles[(packed >> 4) & 0xF] << 4) | sNibbles[packed & 0xF];
+        id = SetByte(id, i, mapped);
     }
 
-    id = ((id << 10) & USER_ID_MASK) | ((id >> 43) & 0x3FF);
-    return id ^ MIXED_ID_XOR;
+    return (((id & 0x000007FFFFFFFFFFULL) << 10) | ((id >> 43) & 0x3FF)) ^ MIXED_ID_XOR;
 }

@@ -129,20 +129,6 @@ static void CloseConnection(int player) {
     }
 }
 
-static int FindPeer(GT2Connection connection) {
-    int player = 0;
-    u32 ip = gt2GetRemoteIP(connection);
-
-    while (sControl->mPeers[player].mIp != 0) {
-        if (ip == sControl->mPeers[player].mIp) {
-            break;
-        }
-        player++;
-    }
-
-    return player;
-}
-
 static void SendToPlayer(int player, const GT2Byte* data, int size, GT2Bool reliable) {
     gt2Send(*GetConnection(player), data, size, reliable);
     if (sControl->mState == LAN_MATCH_STATE_PLAY) {
@@ -488,11 +474,21 @@ static void fn_806A9420(GT2Socket socket, GT2Connection connection, unsigned int
             break;
         case LAN_MATCH_STATE_CONNECT:
         case LAN_MATCH_STATE_6:
-        case LAN_MATCH_STATE_START:
-            *AddConnection(FindPeer(connection)) = connection;
+        case LAN_MATCH_STATE_START: {
+            int player = 0;
+            u32 remoteIp = gt2GetRemoteIP(connection);
+
+            while (sControl->mPeers[player].mIp != 0) {
+                if (remoteIp == sControl->mPeers[player].mIp) {
+                    break;
+                }
+                player++;
+            }
+            *AddConnection(player) = connection;
             gt2Accept(connection, &sSocket->mCallbacks);
             isAccepted = TRUE;
             break;
+        }
         default:
             gt2Reject(connection, NULL, 0);
             break;
