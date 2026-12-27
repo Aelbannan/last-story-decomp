@@ -668,3 +668,5 @@ bool GimmickCommon::Slot16(const atn::Vector3& position, const atn::Vector3& dir
     }
     return false;
 }
+
+void GimmickCommon::Slot17(atn::Task* chara) {}

@@ -175,7 +175,7 @@ bool LandMine::Slot22() {
     return result;
 }
 
-atn::Vector3 LandMine::Slot19() {
+atn::Vector3 LandMine::Slot19() const {
     return mColli.GetCenter();
 }
 

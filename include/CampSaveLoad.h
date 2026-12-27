@@ -83,7 +83,7 @@ public:
         }
         return mUnk50;
     }
-    const GameSaveDataHeader& GetHeader(int slot) { return GetSaveLoadTask()->mUnk4C[slot]; }
+    const GameSaveDataHeader& GetHeader(int slot) { return GetSaveLoadTask()->GetHeader(slot); }
     void UpdateSlot();
     const wchar_t* FindStoryLog(int type, int story);
     const wchar_t* GetStoryLog(const GameSaveDataHeader& header);

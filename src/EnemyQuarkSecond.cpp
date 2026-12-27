@@ -1458,7 +1458,7 @@ void EnemyQuarkSecond::fn_80344454(int damage, float range, float angle, int isB
         atn::Vector3 difference = position - mModel.GetNodeMatrix("spine")->GetTranslation();
         difference.y = 0.0f;
         float distance = difference.fn_801C3910();
-        atn::ColliSphere* colli = static_cast<atn::ColliSphere*>(gimmick->Slot18());
+        const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
         if (colli != 0) {
             distance -= colli->GetRadius();
         }

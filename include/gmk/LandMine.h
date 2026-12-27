@@ -29,7 +29,7 @@ public:
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
     virtual int Slot15(GimmickDamageParam* param);
-    virtual atn::Vector3 Slot19();
+    virtual atn::Vector3 Slot19() const;
     virtual bool Slot22();
 
     static LandMine* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80420ADC

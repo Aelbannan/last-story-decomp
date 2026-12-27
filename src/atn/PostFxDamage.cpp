@@ -109,8 +109,8 @@ namespace atn {
 PostFxDamage::PostFxDamage() {}
 
 void PostFxDamage::Render(RenderManager* render) {
-    static Texture edgeTexture;
     static int isLoaded = 0;
+    static Texture edgeTexture;
     static GXTexObj blurTexture;
     if (!isLoaded) {
         edgeTexture.fn_800D594C("slime_edge.texture");
@@ -189,12 +189,13 @@ void PostFxDamage::Render(RenderManager* render) {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 
-    float zoom = 1.0f + RenderConfig::instance_->mUnk374.mZoom;
-    float offset = 0.5 * (zoom - 1.0f);
+    // The picture gets larger by the zoom and stays in the middle.
+    float zoom = RenderConfig::instance_->mUnk374.mZoom;
+    float offset = 0.5 * ((1.0f + zoom) - 1.0f);
     Matrix3x4 matrix;
     matrix.SetIdentity();
-    matrix.m[0][0] = zoom;
-    matrix.m[1][1] = zoom;
+    matrix.m[0][0] = 1.0f + zoom;
+    matrix.m[1][1] = 1.0f + zoom;
     matrix.m[0][3] = -offset;
     matrix.m[1][3] = -offset;
     GXLoadTexMtxImm(matrix.m, GX_TEXMTX0, GX_MTX_2x4);

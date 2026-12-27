@@ -306,7 +306,7 @@ void SpecialEnemyBase::fn_805A507C(atn::Vector3 position, atn::Vector3 direction
             atn::Vector3 target = gimmick->Slot19();
             atn::Vector3 diff(target.x - position.x, 0.0f, target.z - position.z);
             float length = diff.fn_8000D3A4();
-            atn::ColliSphere* colli = static_cast<atn::ColliSphere*>(gimmick->Slot18());
+            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
             if (colli != 0) {
                 length -= colli->GetRadius();
             }

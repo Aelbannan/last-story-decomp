@@ -66,6 +66,9 @@ public:
     void fn_803B8B08(const GameSaveDataHeader* headers);  // 0x803B8B08: draws the slot list
 
     int mUnk48;                      // +0x48, cleared by the constructor
+    // Inlined in CampSaveLoad.cpp; the name is descriptive.
+    const GameSaveDataHeader& GetHeader(int slot) const { return mUnk4C[slot]; }
+
     GameSaveDataHeader mUnk4C[17];   // +0x4C, constructed at 0x803B8300
     int mUnkC84;                     // +0xC84, cleared by the constructor
     int mUnkC88;                     // +0xC88, cleared by the constructor

@@ -48,7 +48,7 @@ public:
     virtual void LoopExecute();
     virtual void Draw();
     virtual void Slot6();
-    virtual float Slot20();
+    virtual float Slot20() const;
     virtual void Slot25(atn::MindowsFolder* folder);
 
     void SetGust(float a, int time) {  // inlined at 0x80439468; the name is descriptive

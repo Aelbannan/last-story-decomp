@@ -644,7 +644,7 @@ atn/WordWrap.cpp:
 unk/unk_800E0B90.cpp:
 	.text       start:0x800E0A64 end:0x800E2A24
 	.ctors      start:0x8072D2C8 end:0x8072D2CC
-	.rodata     start:0x80735070 end:0x80735238
+	.rodata     start:0x80735070 end:0x807351F8
 	.data       start:0x807799C0 end:0x80779AD8
 	.bss        start:0x807C7810 end:0x807C7828
 	.sdata      start:0x8087D960 end:0x8087D968
@@ -656,7 +656,7 @@ AttackInfo.cpp:
 
 BattleCharaTask.cpp:
 	.text       start:0x800E2AF8 end:0x800EF3EC
-	.rodata     start:0x80735238 end:0x80735428
+	.rodata     start:0x807351F8 end:0x80735428
 	.data       start:0x80779AD8 end:0x80779CA8
 	.bss        start:0x807C7828 end:0x807C7840
 	.sdata2     start:0x808812D8 end:0x808813B8

@@ -336,7 +336,7 @@ void Leaf::Slot25(atn::MindowsFolder* folder) {
     child->AddFloat("size", &mSize, 0.1f, 9999.0f, 0.1f, 0, 0);
 }
 
-float Leaf::Slot20() {
+float Leaf::Slot20() const {
     return mSize;
 }
 

@@ -324,7 +324,7 @@ void Em204BigMulue::fn_802AE954() {
         if (gimmick->mKind != 1 || gimmick->Slot21() == 0) {
             continue;
         }
-        atn::ColliSphere* colli = static_cast<atn::ColliSphere*>(gimmick->Slot18());
+        const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
         if (colli == 0) {
             continue;
         }

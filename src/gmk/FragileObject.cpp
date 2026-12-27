@@ -649,19 +649,19 @@ atn::Model* FragileObject::GetCurrentModel() {
     return &mUnk65C;
 }
 
-int FragileObject::Slot21() {
+int FragileObject::Slot21() const {
     return mState < 4;
 }
 
-float FragileObject::Slot20() {
+float FragileObject::Slot20() const {
     return mUnk214.GetRadius();
 }
 
-atn::Vector3 FragileObject::Slot19() {
+atn::Vector3 FragileObject::Slot19() const {
     return mUnk214.GetCenter();
 }
 
-atn::ColliBase* FragileObject::Slot18() {
+const atn::ColliBase* FragileObject::Slot18() const {
     return &mUnk214;
 }
 

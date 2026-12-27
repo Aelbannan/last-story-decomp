@@ -475,7 +475,7 @@ void WaitObject::Slot17(atn::Task* chara) {
     }
 }
 
-atn::ColliBase* WaitObject::Slot18() {
+const atn::ColliBase* WaitObject::Slot18() const {
     for (unsigned int i = 0; i < mUnk634.size(); i++) {
         const Unk638& row = mUnk634[i];
         if (row.mState == mState && row.mType == Unk638::TYPE_DAMAGE) {
@@ -488,7 +488,7 @@ atn::ColliBase* WaitObject::Slot18() {
     return 0;
 }
 
-atn::Vector3 WaitObject::Slot19() {
+atn::Vector3 WaitObject::Slot19() const {
     const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(Slot18());
     if (colli != 0) {
         return colli->GetCenter();
@@ -496,7 +496,7 @@ atn::Vector3 WaitObject::Slot19() {
     return lbl_807C7030;
 }
 
-float WaitObject::Slot20() {
+float WaitObject::Slot20() const {
     const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(Slot18());
     if (colli != 0) {
         return colli->GetRadius();
@@ -504,7 +504,7 @@ float WaitObject::Slot20() {
     return 0.0f;
 }
 
-int WaitObject::Slot21() {
+int WaitObject::Slot21() const {
     return Slot20() > 0.0f;
 }
 

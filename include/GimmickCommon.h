@@ -71,11 +71,11 @@ public:
     virtual int ScriptTrigger(gmk::ScriptParam* param) { return 0; }  // slot 14 0x80012714
     virtual int Slot15(GimmickDamageParam* param) { return 0; }  // slot 15 0x800FA4F4
     virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);  // slot 16 0x803EDE34
-    virtual void Slot17(atn::Task* chara) {}                    // slot 17 0x803EDF1C
-    virtual atn::ColliBase* Slot18() { return 0; }              // slot 18 0x802AEABC
-    virtual atn::Vector3 Slot19() { return mPosition; }         // slot 19 0x800EB488
-    virtual float Slot20() { return 0.0f; }                     // slot 20 0x800FA4EC
-    virtual int Slot21() { return 0; }                          // slot 21 0x80017944
+    virtual void Slot17(atn::Task* chara);                      // slot 17 0x803EDF1C
+    virtual const atn::ColliBase* Slot18() const { return 0; }  // slot 18 0x802AEABC
+    virtual atn::Vector3 Slot19() const { return mPosition; }   // slot 19 0x800EB488
+    virtual float Slot20() const { return 0.0f; }               // slot 20 0x800FA4EC
+    virtual int Slot21() const { return 0; }                    // slot 21 0x80017944
     virtual bool Slot22() { return false; }                     // slot 22 0x801B7794
     virtual int Slot23(int arg) { return 0; }                   // slot 23 0x803A04B8
     virtual void Slot24(int arg0, int arg1) {}                  // slot 24 0x800E2FDC

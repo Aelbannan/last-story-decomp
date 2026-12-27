@@ -928,7 +928,7 @@ void Em206EggMonster::fn_802C4E80(int damage, float distance, float angle) {
             atn::Vector3 target = gimmick->Slot19();
             atn::Vector3 diff(target.x - mPosition.x, 0.0f, target.z - mPosition.z);
             float length = diff.fn_8000D3A4();
-            atn::ColliSphere* colli = static_cast<atn::ColliSphere*>(gimmick->Slot18());
+            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
             if (colli != 0) {
                 length -= colli->GetRadius();
             }

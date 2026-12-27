@@ -1228,7 +1228,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
 void LastCocoonImago::fn_8045F4CC() {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mKind == 1 && gimmick->Slot21() != 0) {
-            const atn::ColliSphere* colli = static_cast<atn::ColliSphere*>(gimmick->Slot18());
+            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
             if (colli != 0) {
                 bool isHit = false;
                 atn::Sphere sphere = colli->GetShape();

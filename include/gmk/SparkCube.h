@@ -25,10 +25,10 @@ public:
     virtual atn::Model* GetCurrentModel();                         // 0x80427520
     virtual int ScriptTrigger(ScriptParam* param);                 // 0x80426CF8
     virtual int Slot15(GimmickDamageParam* param);                 // 0x804273A4
-    virtual atn::ColliBase* Slot18();                              // 0x80427568
-    virtual atn::Vector3 Slot19();                                 // 0x80427570
-    virtual float Slot20();                                        // 0x8042758C
-    virtual int Slot21();                                          // 0x804275BC
+    virtual const atn::ColliBase* Slot18() const;                        // 0x80427568
+    virtual atn::Vector3 Slot19() const;                           // 0x80427570
+    virtual float Slot20() const;                                  // 0x8042758C
+    virtual int Slot21() const;                                    // 0x804275BC
     virtual bool Slot22();                                         // 0x80427550
     virtual void Slot25(atn::MindowsFolder* folder);               // 0x804275D0
     virtual void Slot26(int state);                                // 0x804274C8

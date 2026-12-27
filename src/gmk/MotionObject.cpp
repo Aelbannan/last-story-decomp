@@ -429,22 +429,22 @@ void MotionObject::Slot17(atn::Task* chara) {
     }
 }
 
-int MotionObject::Slot21() {
+int MotionObject::Slot21() const {
     return mUnk203C[mState].mColli != 0;
 }
 
-float MotionObject::Slot20() {
+float MotionObject::Slot20() const {
     if (Slot21()) {
         return mUnk203C[mState].mColli->mColli.GetRadius();
     }
     return 0.0f;
 }
 
-atn::Vector3 MotionObject::Slot19() {
+atn::Vector3 MotionObject::Slot19() const {
     return Slot21() ? mUnk203C[mState].mColli->mColli.GetCenter() : mPosition;
 }
 
-atn::ColliBase* MotionObject::Slot18() {
+const atn::ColliBase* MotionObject::Slot18() const {
     if (Slot21()) {
         return &mUnk203C[mState].mColli->mColli;
     }

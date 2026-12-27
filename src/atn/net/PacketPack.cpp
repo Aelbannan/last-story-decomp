@@ -13,8 +13,8 @@ int PacketPack::fn_8050D7F0(unsigned int id) {
     for (std::list<PacketPackEntry>::iterator it = mEntries.begin(); it != mEntries.end(); ++it) {
         if (id == it->mId) {
             fn_8050E630(it->mValid != 1, "in adduser");
-            it->GetData(0)->Clear();
-            it->GetData(1)->Clear();
+            it->mUnreliable.Clear();
+            it->mReliable.Clear();
             if (it->mSendSequence != 0) {
                 memset(it->mSendSequence, 0, it->mMessageNum * sizeof(unsigned short));
             }
@@ -128,13 +128,12 @@ void PacketPack::fn_8050DEAC() {
 
 // Looks for a message of the same kind that the new one replaces. Returns its place, -1 if there is none.
 inline int PacketPack::FindMessage(PPDATA* data, int size, FuncMessage* message, const FuncMessagePayload* payload) {
-    int messageId = (unsigned char)message->GetMessageId();
-    char* start = data->GetBuffer();
-    char* cursor = start;
+    int messageId = message->GetRecordId();
+    char* cursor = data->GetBuffer();
     int found = 0;
     for (;;) {
         char* current = cursor;
-        if (current - start >= size) {
+        if (current - data->GetBuffer() >= size) {
             break;
         }
         unsigned char id = MP::ManagerMP::Instance()->GetPacketPack()->fn_8050E414(&cursor, 0);
@@ -161,7 +160,7 @@ int PacketPack::fn_8050E098(int id, int messageId, const FuncMessagePayload* pay
     for (std::list<PacketPackEntry>::iterator it = mEntries.begin(); it != mEntries.end(); ++it) {
         if (it->mValid == 1 && (id == -1 || id == it->mId)) {
             PPDATA* data = it->GetData(reliable);
-            unsigned short sequence = it->mSendSequence[(unsigned char)message->GetMessageId()]++;
+            unsigned short sequence = it->mSendSequence[message->GetRecordId()]++;
             int place = -1;
             int size = data->mSize;
             if (size != 0 && message->GetFlag() == 1) {
@@ -178,7 +177,7 @@ int PacketPack::fn_8050E098(int id, int messageId, const FuncMessagePayload* pay
                 size = 0;
             }
             char* dest = data->GetBuffer() + size;
-            memset(dest, (unsigned char)message->GetMessageId(), 1);
+            memset(dest, message->GetRecordId(), 1);
             memset(dest + 2, sequence, 2);
             message->Serialize((FuncMessagePayload*)(dest + 4), payload);
             if (place == -1) {

@@ -41,6 +41,9 @@ public:
     }
     virtual bool GetFlag() const = 0;
     virtual bool VFunc05(const FuncMessageRecord* record, const FuncMessagePayload* payload) const { return true; }
+
+    // The id as FuncMessageRecord has it. Inlined in 0x8050E098, the name is descriptive.
+    unsigned char GetRecordId() const { return GetMessageId(); }
 };
 
 }  // namespace net

@@ -81,10 +81,10 @@ public:
     virtual int Slot15(GimmickDamageParam* param);
     virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
     virtual void Slot17(atn::Task* chara);
-    virtual atn::ColliBase* Slot18();
-    virtual atn::Vector3 Slot19();
-    virtual float Slot20();
-    virtual int Slot21();
+    virtual const atn::ColliBase* Slot18() const;
+    virtual atn::Vector3 Slot19() const;
+    virtual float Slot20() const;
+    virtual int Slot21() const;
     virtual bool Slot22();
     virtual void Slot25(atn::MindowsFolder* folder);
     virtual void Slot26(int state);

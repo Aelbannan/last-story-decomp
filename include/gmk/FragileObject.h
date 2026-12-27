@@ -58,10 +58,10 @@ public:
     virtual void Slot13(atn::Scene* scene);
     virtual int ScriptTrigger(ScriptParam* param);
     virtual int Slot15(GimmickDamageParam* param);
-    virtual atn::ColliBase* Slot18();
-    virtual atn::Vector3 Slot19();
-    virtual float Slot20();
-    virtual int Slot21();
+    virtual const atn::ColliBase* Slot18() const;
+    virtual atn::Vector3 Slot19() const;
+    virtual float Slot20() const;
+    virtual int Slot21() const;
     virtual void Slot25(atn::MindowsFolder* folder);
     virtual void Slot26(int state);
 

@@ -189,8 +189,8 @@ int atn::swprintf(wchar_t* buffer, const wchar_t* format, ...) {
                 case L'9':
                 case L'.':
                     spec[specLength++] = c;
-                    in++;
                     spec[specLength] = 0;
+                    in++;
                     break;
                 case L'+':
                     if (in[-1] == L'%') {

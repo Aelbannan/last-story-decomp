@@ -12,8 +12,8 @@
 #include "GameTask.h"
 #include "GameTextList.h"
 #include "MenuCommonTask.h"
-#include "MenuLoadTask.h"
 #include "MenuSaveTask.h"
+#include "MenuLoadTask.h"
 #include "TutorialPopup.h"
 #include "atn/Csv.h"
 #include "atn/D2A_Common.h"
@@ -138,7 +138,8 @@ MenuLoadTask::MenuLoadTask(atn::Task* parent, GameLoadTask* loadTask, GameLoadBa
     mUnk70->SetTaskPause(1);
     mUnk50 = loadTask;
     if (loadTask == 0) {
-        mUnk50 = GameLoadTask::SetTask(this, GameLoadTask::Option("\0", 1));
+        GameLoadTask::Option option("\0", 1);
+        mUnk50 = GameLoadTask::SetTask(this, option);
     } else if (loadTask->mUnkD60 == 0) {
         loadTask->fn_803B8758(-1);
     }

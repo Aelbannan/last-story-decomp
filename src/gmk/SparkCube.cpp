@@ -326,19 +326,19 @@ bool SparkCube::Slot22() {
     return mState != 3;
 }
 
-atn::ColliBase* SparkCube::Slot18() {
+const atn::ColliBase* SparkCube::Slot18() const {
     return &mColli;
 }
 
-atn::Vector3 SparkCube::Slot19() {
+atn::Vector3 SparkCube::Slot19() const {
     return atn::GetTranslation(mModel.mUnk008.mMtx);
 }
 
-float SparkCube::Slot20() {
+float SparkCube::Slot20() const {
     return mModel.fn_80094F98().mRadius;
 }
 
-int SparkCube::Slot21() {
+int SparkCube::Slot21() const {
     return mState == 1;
 }
 
