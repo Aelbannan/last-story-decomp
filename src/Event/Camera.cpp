@@ -369,7 +369,8 @@ void Camera::fn_801146A4() {
         mCurrentShakeSpeed[i] += GetRandomFloat(-range, range);
         mCurrentShakeSpeed[i] = Max(0.0f, Min(mShakeSpeed[i], mCurrentShakeSpeed[i]));
         float width = mCurrentShakeWidth[i];
-        offset[i] = width * sinf(mShakeTime * mCurrentShakeSpeed[i] * Manager::s_Instance->mFrameStep);
+        float speed = mCurrentShakeSpeed[i];
+        offset[i] = width * sinf(mShakeTime * speed * Manager::s_Instance->mFrameStep);
     }
     x = atn::GetRow(mViewMtx, 0) * offset.x;
     y = atn::GetRow(mViewMtx, 1) * offset.y;
@@ -488,7 +489,8 @@ void Camera::fn_801151A4() {
     float swing = sinf(3.0f * atn::math::DegreeToRadian(Manager::s_Instance->mUnk1EAC % 360 - 180));
     atn::Quaternion pitch = atn::RotQuaternion(side, mRotation.x + 0.01f * swing);
     atn::Quaternion yaw = atn::RotQuaternion(up, mRotation.y);
-    atn::Matrix3x4 matrix = atn::fn_80147A08(pitch * yaw);
+    atn::Quaternion rotation = pitch * yaw;
+    atn::Matrix3x4 matrix = atn::fn_80147A08(rotation);
     matrix.m[0][3] = lbl_807C7030.x;
     matrix.m[1][3] = lbl_807C7030.y;
     matrix.m[2][3] = lbl_807C7030.z;
@@ -651,11 +653,11 @@ void Camera::fn_801162A4(int active) {
     // The player looks around: the target and the angle of view are changed for this picture only.
     atn::Vector3 oldTarget(GetTarget());
     float oldAngle = GetAngleOfView();
+    float sign;
     float x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
     if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
         x += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
-    float sign;
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156F8()) {
         x *= -1.0f;
     }

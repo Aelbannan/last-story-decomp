@@ -2,17 +2,17 @@
 #ifndef EVENT_BEHAVIORFOLLOW_H
 #define EVENT_BEHAVIORFOLLOW_H
 
-#include "atn/Singleton_Event/BehaviorFollow_.h"
+#include "Event/ActionProcessor.h"
+#include "atn/Singleton.h"
 
 namespace Event {
 
-class Action;
-
-class BehaviorFollow : public atn::Singleton_Event::BehaviorFollow_ {
+class BehaviorFollow : public ActionProcessor, public atn::Singleton<BehaviorFollow> {
 public:
     virtual int vfunc0(Action* action);
     virtual int vfunc1(Action* action, int mode);
 };
+
 }  // namespace Event
 
 #endif  // EVENT_BEHAVIORFOLLOW_H

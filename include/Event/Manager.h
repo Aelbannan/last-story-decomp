@@ -294,6 +294,9 @@ public:
         mVoiceActions.clear();
         mUnk2378 = -1;
     }
+    // The next ones are inlined in 0x80561248, 0x8056248C and 0x8055BCAC; the names are descriptive.
+    void SetUnk1F0C(int a) { mUnk1F0C = a; }
+    void SaveMotionBlur() { mUnk1DC0 = atn::RenderConfig::instance_->mMotionBlur; }
     void RestoreMotionBlur() {
         if (atn::RenderConfig::instance_ != 0) {
             atn::RenderConfig::instance_->mMotionBlur = mUnk1AB0.mMotionBlur;

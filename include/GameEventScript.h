@@ -60,7 +60,7 @@ public:
     // Character that the script moves to a point, sizeof 0x14.
     struct PointMoveInfo {
         CharaTask* mChara;               // +0x00
-        const gs::EventScript* mPage;    // +0x04
+        gs::EventScript* mPage;    // +0x04
         const gs::ScriptCommand* mNext;  // +0x08, where the script goes on when the character has arrived
         int mTrigger;                    // +0x0C, value for mTriggerType
         int mId;                         // +0x10, value for mTriggerId
@@ -115,14 +115,14 @@ public:
     void fn_8039AF50();              // looks for the sphere
     void fn_8039B2BC();              // shows the marks of the boxes
     void fn_8039B7B0();              // shows the marks of the spheres
-    void fn_8039BDB4(int index, ScriptFile* file, unsigned int size);  // adds the addresses of a file to mAddresses
+    void fn_8039BDB4(int index, const ScriptFile* file, unsigned int size);  // adds the addresses of a file to mAddresses
     bool fn_8039BF04(int type, int index, int op, int valueType, int value);  // changes a flag
     bool fn_8039C7F0(int type, int index, int op, int valueType, int value);  // tests a flag
-    const gs::EventScript* fn_8039CC24(int id);                                 // page with this number, 0 if none
+    gs::EventScript* fn_8039CC24(int id);                                       // page with this number, 0 if none
     const gs::ScriptCommand* fn_8039CCB4(const gs::ScriptCommand* command) const;  // the command behind it
     bool fn_8039CCD0(const gs::ScriptCommand* command);  // is it a message again
     // Runs the page from a command; false if it goes on in the next frame.
-    bool fn_8039CF8C(const gs::EventScript* page, const gs::ScriptCommand* command);
+    bool fn_8039CF8C(gs::EventScript* page, const gs::ScriptCommand* command);
 
     // Commands: what they do when they are reached, and in every frame while they wait.
     void fn_8039D178(ExecResult& result, const gs::ScriptCommand* command);  // 0
@@ -393,7 +393,7 @@ public:
         mUnk37C = log;
         return true;
     }
-    const gs::ScriptCommand* GetEnd(const gs::EventScript* page) const {
+    const gs::ScriptCommand* GetEnd(gs::EventScript* page) const {
         unsigned int count = page->GetCommandCount();
         const gs::ScriptCommand* command = page->GetCommands();
         for (unsigned int i = 0; i < count; i++) {
@@ -422,7 +422,7 @@ public:
         }
         return command;
     }
-    const gs::ScriptCommand* FindLabel(const gs::EventScript* page, int label) const;
+    const gs::ScriptCommand* FindLabel(gs::EventScript* page, int label) const;
     void CloseMessage(const gs::ScriptCommand* next);
     bool IsTrue(int id, const gs::ScriptCondition* condition) {
         if (condition->mType < 0) {
@@ -432,7 +432,7 @@ public:
                            condition->mValue);
     }
     // Remembers a page that has a condition for that.
-    void SetPageStarted(const gs::EventScript* page) {
+    void SetPageStarted(gs::EventScript* page) {
         for (int i = 0; i < page->mConditionCount; i++) {
             if (page->mConditions[i].mType < 0) {
                 mUnk138[page->mId] = true;
@@ -446,13 +446,13 @@ public:
 
     atn::LH_Binary mFiles[3];                          // +0x48, script of the map and additional ones
     int mPageCount;                                    // +0x60, of all files
-    ScriptFile* mUnk64[3];                             // +0x64, buffers of mFiles
-    IdAddress* mUnk70[3];                              // +0x70, tables of mFiles
+    const ScriptFile* mUnk64[3];                       // +0x64, buffers of mFiles
+    const IdAddress* mUnk70[3];                        // +0x70, tables of mFiles
     std::map<int, int> mAddresses;                     // +0x7C, number of a page and its position in the file
     GameScene* mScene;                                 // +0x88
     int mUnk8C;                                        // +0x8C, a page runs
     const gs::ScriptCommand* mUnk90;                   // +0x90, current command
-    const gs::EventScript* mUnk94;                     // +0x94, current page
+    gs::EventScript* mUnk94;                           // +0x94, current page
     CharaTask* mUnk98;                                 // +0x98, the character whose page runs
     int mUnk9C;                                        // +0x9C, what started the page, index of the names at 0x8074EFC8
     int mUnkA0;                                        // +0xA0, number of the area or the character

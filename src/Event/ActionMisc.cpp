@@ -914,7 +914,8 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
             if (data != 0) {
                 atn::VideoTHP* player = data->GetPlayer();
                 if (player != 0) {
-                    player->VFunc13(action->mFadeOut, 0.0f);
+                    float volume = 0.0f;
+                    player->VFunc13(action->mFadeOut, volume);
                 }
             }
         }
@@ -1012,7 +1013,7 @@ atn::Vector2 ActionCloudMap::fn_80560FEC(Action* action) {
     if (model != 0) {
         atn::Matrix3x4* mtx = model->GetNodeMtx(nodeId);
         if (mtx != 0) {
-            position = atn::Vector3(mtx->m[0][3], mtx->m[1][3], mtx->m[2][3]);
+            position = mtx->GetTranslation();
         }
     }
     position += offset;
@@ -1038,7 +1039,7 @@ int ActionCloudMap::vfunc1(Action* action, int mode) {
         size.x *= rate;
         size.y *= rate;
         Manager::s_Instance->fn_80484BF4();
-        Manager::s_Instance->mUnk1F0C = 1;
+        Manager::s_Instance->SetUnk1F0C(1);
         Manager::s_Instance->fn_80484D40(size, position, rate);
         break;
     }
@@ -1048,7 +1049,7 @@ int ActionCloudMap::vfunc1(Action* action, int mode) {
             atn::Vector2 position = fn_80560FEC(action);
             atn::Vector2 size(scale, scale);
             float rate = action->mFadeOut > 0 ? 1.0f / action->mFadeOut : 1.0f;
-            Manager::s_Instance->mUnk1F0C = 0;
+            Manager::s_Instance->SetUnk1F0C(0);
             Manager::s_Instance->fn_80484D40(size, position, rate);
         }
         break;
@@ -1121,6 +1122,7 @@ int ActionBrightness::vfunc1(Action* action, int mode) {
 int ActionCameraChange::vfunc0(Action* action) {
     int interval = action->GetParamInt(5);
     int type = action->GetParamInt(0);
+    int wait;
     if (type == 0) {
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
             int cameras[4];
@@ -1144,20 +1146,20 @@ int ActionCameraChange::vfunc0(Action* action) {
             Manager::s_Instance->SetActiveCamera(cameras[selected] - 1);
         }
     } else if (type == 1) {
-        int wait = action->mWork.mInt;
+        wait = action->mWork.mInt;
         if (wait == 0) {
             float nearest = 1000000.0f;
             int selected = 0;
             for (int i = 0; i < 4; i++) {
                 int number = action->GetParamInt(i + 1);
-                if (number != 0) {
-                    Camera* camera = &Manager::s_Instance->mCameras[number - 1];
-                    atn::Vector3 diff = camera->mTarget - camera->mPosition;
-                    float distance = diff.fn_8000D3A4();
-                    if (distance < nearest) {
-                        nearest = distance;
-                        selected = number - 1;
-                    }
+                if (number == 0) {
+                    break;
+                }
+                Camera* camera = &Manager::s_Instance->mCameras[number - 1];
+                float distance = (camera->mTarget - camera->mPosition).fn_8000D3A4();
+                if (distance < nearest) {
+                    nearest = distance;
+                    selected = number - 1;
                 }
             }
             if (selected != Manager::s_Instance->mActiveCamera) {
@@ -1169,24 +1171,25 @@ int ActionCameraChange::vfunc0(Action* action) {
         }
         action->mWork.mInt = wait;
     } else if (type == 2) {
-        int wait = action->mWork.mInt;
+        wait = action->mWork.mInt;
         if (wait == 0) {
             int selected = 0;
             for (int i = 0; i < 4; i++) {
                 int number = action->GetParamInt(i + 1);
-                if (number != 0) {
-                    Camera* camera = &Manager::s_Instance->mCameras[number - 1];
-                    const atn::ColliBase* ignored = 0;
-                    if (camera->mTargetPlace.mActor != 0) {
-                        ignored = camera->mTargetPlace.mActor->fn_8001260C();
-                    }
-                    atn::Vector3 hit;
-                    int hitFront = lbl_8087EE98->fn_8004ECC0(&hit, camera->mPosition, camera->mTarget, 0, ignored, 0);
-                    int hitBack = lbl_8087EE98->fn_8004ECC0(&hit, camera->mTarget, camera->mPosition, 0, ignored, 0);
-                    if (hitFront == 0 && hitBack == 0) {
-                        selected = number - 1;
-                        break;
-                    }
+                if (number == 0) {
+                    break;
+                }
+                Camera* camera = &Manager::s_Instance->mCameras[number - 1];
+                const atn::ColliBase* ignored = 0;
+                if (camera->mTargetPlace.mActor != 0) {
+                    ignored = camera->mTargetPlace.mActor->fn_8001260C();
+                }
+                atn::Vector3 hit;
+                int hitFront = lbl_8087EE98->fn_8004ECC0(&hit, camera->mPosition, camera->mTarget, 0, ignored, 0);
+                int hitBack = lbl_8087EE98->fn_8004ECC0(&hit, camera->mTarget, camera->mPosition, 0, ignored, 0);
+                if (hitFront == 0 && hitBack == 0) {
+                    selected = number - 1;
+                    break;
                 }
             }
             if (selected != Manager::s_Instance->mActiveCamera) {

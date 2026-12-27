@@ -651,12 +651,17 @@ BattleResult.cpp:
 	.sdata2     start:0x808813B8 end:0x808813D0
 
 BattleTask.cpp:
-	.text       start:0x800F13BC end:0x8010DB88
-	.ctors      start:0x8072D2CC end:0x8072D2D0
+	.text       start:0x800F13BC end:0x8010D98C
 	.rodata     start:0x807355C8 end:0x80736530
 	.data       start:0x80779CE0 end:0x80779E28
-	.bss        start:0x807C7840 end:0x807C7888
+	.bss        start:0x807C7840 end:0x807C7858
 	.sdata      start:0x8087D978 end:0x8087D980
+
+unk/unk_8010D98C.cpp:
+	.text       start:0x8010D98C end:0x8010DB94
+	.ctors      start:0x8072D2CC end:0x8072D2D0
+	.bss        start:0x807C7858 end:0x807C7888
+	.sbss       start:0x8087F050 end:0x8087F068
 
 Event/BehaviorFollow.cpp:
 	.text       start:0x8010DB94 end:0x8010E3F0

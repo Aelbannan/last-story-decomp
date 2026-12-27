@@ -132,6 +132,11 @@ public:
     void fn_80013558();  // puts the colours and the visibility of the materials back
 
     int GetState() const { return mState; }
+    // Inlined in 0x80011E98; the name is descriptive.
+    CharaTask* GetCharaObject() const;
+    // Inlined in 0x8000FAE8; the names are descriptive.
+    unsigned int GetSavedFreeze() const { return mSavedFreeze; }
+    unsigned int GetUnk18Bit9() const { return mUnk18Bit9; }
     // Its object is a CharaTask. Inlined in 0x804881B8 and 0x80488534; the name is descriptive.
     bool IsChara() const { return mState == 1 || mState == 7; }
 

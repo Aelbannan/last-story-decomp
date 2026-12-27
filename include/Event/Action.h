@@ -144,8 +144,8 @@ public:
     Param* fn_80551D34(int index) {
         return HasParam(index) ? &mParams[index] : 0;
     }
-    int GetParamInt(int index) { return GetParam(index)->mInt; }
-    float GetParamFloat(int index) { return GetParam(index)->mFloat; }
+    int GetParamInt(int index) { return GetParam(index)->fn_80551D2C(); }
+    float GetParamFloat(int index) { return GetParam(index)->fn_80224600(); }
     // The same for a const action (0x8055BB0C).
     const Param* GetParam(int index) const { return HasParam(index) ? &mParams[index] : 0; }
     int GetParamInt(int index) const { return GetParam(index)->mInt; }

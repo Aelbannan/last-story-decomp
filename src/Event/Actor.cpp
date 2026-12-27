@@ -443,6 +443,8 @@ int Actor::check() const {
     return 1;
 }
 
+inline CharaTask* Actor::GetCharaObject() const { return mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject : 0; }
+
 inline int Actor::IsLoadingProtector() const {
     for (unsigned int i = 0; i < mUnk148.size(); i++) {
         if (mUnk148[i]->IsLoading()) {
@@ -530,7 +532,7 @@ void Actor::fn_8000F1EC() {
         mSavedColli = !mCharaPuppeteer->mObject->IsFreezeTask() &&
                       (mCharaPuppeteer->mObject->mColliCapsule.GetFlags() & 1);
         mUnk18Bit11 = mCharaPuppeteer->mObject->mStatus.mUnkE8.fn_801404E0(1);
-        mUnk18Bit10 = mCharaPuppeteer->mObject->mUnk12A5_04 != 0;
+        mUnk18Bit10 = mCharaPuppeteer->mObject->GetUnk12A5_04() != 0;
         mUnk18Bit9 = mCharaPuppeteer->mObject->mMotionCommand.mUnk10 != 0;
         mUnk24.mNodeVars = mCharaPuppeteer->mObject->mModel.mNodeVariations;
         mUnk24.mUnk0C = mCharaPuppeteer->mObject->mUnk674;
@@ -550,11 +552,11 @@ void Actor::fn_8000F1EC() {
         mCharaPuppeteer->mObject->fn_801446F0();
         mCharaPuppeteer->mObject->mSightControl.fn_80129A48(0.3f);
         mCharaPuppeteer->mObject->mFaceControl.fn_8011EDE0(0);
-        if (mCharaPuppeteer->mObject->mUnk12A7_08) {
+        if (mCharaPuppeteer->mObject->GetUnk12A7_08()) {
             mCharaPuppeteer->mObject->mUnk12A7_08 = 0;
         }
-        if (mCharaPuppeteer->mObject->mUnk12A7_20) {
-            mCharaPuppeteer->mObject->mUnk12A7_20 = 0;
+        if (mCharaPuppeteer->mObject->GetUnk12A7_20()) {
+            mCharaPuppeteer->mObject->SetUnk12A7_20(0);
         }
         mCharaPuppeteer->mObject->SetUnkFC0(0);
         if (mCharaPuppeteer->mObject->mUnk12A4_80) {
@@ -593,6 +595,13 @@ void Actor::fn_8000F1EC() {
     mIsSaved = 1;
 }
 
+// Moves the camera of the game up, inlined in 0x8000FAE8.
+static inline void SetCameraHeight(float height) {
+    GameCamera::ProgramOffset offset;
+    offset.mPosition.y = height;
+    GameTask::instance_->mCamera.mProgramOffset = offset;
+}
+
 void Actor::fn_8000FAE8() {
     if (!mIsSaved) {
         return;
@@ -604,7 +613,7 @@ void Actor::fn_8000FAE8() {
             break;
         }
         atn::Task* task = mCharaPuppeteer->mObject;
-        if (mSavedFreeze == 1) {
+        if (GetSavedFreeze() == 1) {
             task->FreezeTask();
         } else {
             task->MeltTask();
@@ -622,7 +631,7 @@ void Actor::fn_8000FAE8() {
         } else {
             mCharaPuppeteer->mObject->StopModelEfp(0);
         }
-        mCharaPuppeteer->mObject->mMotionCommand.mUnk10 = mUnk18Bit9 == 1;
+        mCharaPuppeteer->mObject->mMotionCommand.mUnk10 = GetUnk18Bit9() == 1;
         if (mSavedCtrlMode == 6) {
             mCharaPuppeteer->mObject->SetControlMode(mSavedCtrlMode);
             mCharaPuppeteer->mObject->fn_8016EB48(1, 1, 1);
@@ -670,20 +679,19 @@ void Actor::fn_8000FAE8() {
             mCharaPuppeteer->mObject->fn_80148B38(0.0f);
         }
         mCharaPuppeteer->mObject->mUnk12A7_80 = 1;
+        int i;
         atn::static_vector<atn::PBoneInterface*, 8>& bones = mCharaPuppeteer->mObject->mModel.mPBones;
-        for (int i = 0; i < (int)bones.size(); i++) {
+        for (i = 0; i < (int)bones.size(); i++) {
             bones[i]->SetEnabled(mUnk24.mUnk28[i]);
         }
         CharaTask* chara = mCharaPuppeteer->mObject;
-        if (chara->mUnk13FC != 0) {
+        if (chara->HasUnk13FC()) {
             chara->mUnk13FC->fn_80176ACC();
             const atn::Matrix3x4* seat = chara->mUnk13FC->GetModel()->GetNodeMatrix("seatpoint");
             if (seat != 0) {
                 chara->SetUnkF1C(seat);
             }
-            GameCamera::ProgramOffset offset;
-            offset.mPosition.Set(0.0f, 10.0f, 0.0f);
-            GameTask::instance_->mCamera.mProgramOffset = offset;
+            SetCameraHeight(10.0f);
         }
         mUnk144 = 1;
         mUnk145 = 1;
@@ -889,7 +897,7 @@ void Actor::fn_800119C0(int part, int motionNo, int loop, int blend, Sequence* s
     switch (mState) {
     case 7:
     case 1: {
-        atn::Model* model = mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject->GetModel() : 0;
+        atn::Model* model = fn_8001296C();
         if (motionNo >= MOTION_EVENT_FIRST && motionNo <= MOTION_EVENT_LAST) {
             MotionData* data = sequence->mMotions.Find(motionNo);
             if (data == 0) {
@@ -942,7 +950,10 @@ void Actor::fn_800119C0(int part, int motionNo, int loop, int blend, Sequence* s
 }
 
 void Actor::fn_80011E98(int motionNo, Sequence* sequence, int a, int b, int c, float d) {
-    CharaTask* chara = GetChara();
+    if (mState != 7 && mState != 1) {
+        return;
+    }
+    CharaTask* chara = GetCharaObject();
     if (chara != 0) {
         atn::Model* model = fn_8001296C();
         if (motionNo >= MOTION_EVENT_FIRST && motionNo <= MOTION_EVENT_LAST) {
@@ -960,7 +971,7 @@ void Actor::fn_80012054(int index, int loop, int blend, float speed, float frame
     if (mState != 7 && mState != 1) {
         return;
     }
-    int motionNo = mCharaPuppeteer->mObject->mUnk484[index];
+    int motionNo = mCharaPuppeteer->mObject->GetUnk484(index);
     atn::Model* model = fn_8001296C();
     mUnk58 = model->GetMotionNo(0);
     model->SetUnk34C(1);
@@ -985,7 +996,7 @@ void Actor::fn_80012294(int part, int motionNo, int blend) {
     switch (mState) {
     case 7:
     case 1: {
-        atn::Model* model = mCharaPuppeteer != 0 ? mCharaPuppeteer->mObject->GetModel() : 0;
+        atn::Model* model = fn_8001296C();
         int set = GetMotionSet(model, part, motionNo, 0);
         if (set == 3 || set == 4) {
             model->ClearMotion(set, 1.0f / blend);
@@ -1130,8 +1141,9 @@ void Actor::fn_8001282C(int category, int number) {
         }
     } else {
         fn_800127CC(category, number);
+        int i;
         atn::static_vector<Arms*, 8>& arms = mCharaPuppeteer->mObject->mArms;
-        for (int i = 0; i < (int)arms.size(); i++) {
+        for (i = 0; i < (int)arms.size(); i++) {
             if (category == arms[i]->GetCategory()) {
                 mCharaPuppeteer->mObject->ChangeArms(i, 0, 0);
                 return;

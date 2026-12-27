@@ -163,10 +163,10 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
     y += 13.0f;
 
     int id = cut->fn_80221E00();
-    sequence = Manager::s_Instance->mSequence;
+    Sequence* playing = Manager::s_Instance->mSequence;
     float current = 0.0f;
-    for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
-        Cut* other = sequence->GetCut(i);
+    for (int i = 0; i < (int)playing->mCuts.size(); i++) {
+        Cut* other = playing->GetCut(i);
         if (id == other->fn_80221E00()) {
             current += frame;
             break;
@@ -174,8 +174,8 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
         current += other->mUnk2C;
     }
     int total = 0;
-    for (int i = 0; i < (int)sequence->mCuts.size(); i++) {
-        total += sequence->GetCut(i)->mUnk2C;
+    for (int i = 0; i < (int)playing->mCuts.size(); i++) {
+        total += playing->GetCut(i)->mUnk2C;
     }
     text = atn::Format("Total Frame : %.02f / %.02f\n", current, (float)total);
     DrawFrameText(text, x, y);
@@ -512,7 +512,8 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
                 case 0x25: {
                     Action::Param* param = action->fn_802245C0("sync_use");
                     if (param != 0 && param->fn_80224610()) {
-                        const Actor* actor = sequence->fn_80224620()->Find(section->fn_80224618());
+                        int actorId = section->fn_80224618();
+                        const Actor* actor = sequence->fn_80224620()->Find(actorId);
                         const atn::Model* model = actor != 0 ? actor->fn_80012A1C() : 0;
                         int motionNo = action->fn_802245C0("sync_mot")->fn_802245B8();
                         info->AddMotion(action, motionNo, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0, 1, 0);
@@ -551,7 +552,8 @@ void DebugInfo::DrawCharaMotions(DebugInfo* info) {
         if (section->fn_802249E4() != 3) {
             continue;
         }
-        const Actor* actor = sequence->fn_80224620()->Find(section->fn_80224618());
+        int actorId = section->fn_80224618();
+        const Actor* actor = sequence->fn_80224620()->Find(actorId);
         if (actor == 0) {
             continue;
         }

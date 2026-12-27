@@ -30,8 +30,8 @@ public:
     int mUnk04;                         // +0x04, last motion; never written by the constructor
     int mUnk08;                         // +0x08, motion set with the largest weight; never written by the constructor
     int mUnk0C;                         // +0x0C
-    unsigned char mUnk10;               // +0x10, initially 1; 0 stops everything
-    unsigned char mUnk11;               // +0x11, initially 1; 0 switches the sounds off
+    bool mUnk10;                        // +0x10, initially 1; 0 stops everything
+    bool mUnk11;                        // +0x11, initially 1; 0 switches the sounds off
     unsigned char mUnk12;               // +0x12, initially 1; has the present motion commands
     atn::LH_MotionCommandData mUnk14;   // +0x14
     const atn::MotionCommandSub* mUnk20;  // +0x20, 0 until the file has been loaded

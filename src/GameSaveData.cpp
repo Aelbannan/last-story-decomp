@@ -758,9 +758,9 @@ bool GameSaveData::Unk9E60::fn_803BD0FC(MP::EquipData& data, int charaId, int sl
         data.mBase.mNumber = equipment.mArmor[slot].mNumber;
         data.mBase.mUnk04_8000 = 0;
         if (equipment.mArmor[slot].mUnk04 >= 0) {
-            data.mBase.mUnk04_8000 = 1;
             data.mBase.mOptions = mUnk11C4[equipment.mArmor[slot].mUnk04].mParam.mOptions;
             data.mBase.mUnk0C = mUnk1004[no];
+            data.mBase.mUnk04_8000 = 1;
         }
         return true;
     }
@@ -868,7 +868,7 @@ void GameSaveData::Unk9E60::fn_803BD6C0(int type) {
 void GameSaveData::Unk133A8::fn_803BD79C() {
     if (lbl_8087DD64 >= 7) {
         Config::PlayerConfig player = Config::instance_->mPlayer;
-        player.mAlwaysBirdview = mFlags & FLAG_ALWAYS_BIRDVIEW;
+        player.mAlwaysBirdview = (mFlags & FLAG_ALWAYS_BIRDVIEW) == FLAG_ALWAYS_BIRDVIEW;
         Config::instance_->mPlayer = player;
         SetConfig::instance_->mUnk24 = mUnk08;
         SetConfig::instance_->mUnk40 = mUnk24;

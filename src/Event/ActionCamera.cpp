@@ -324,20 +324,20 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
     case MODE_START:
         Manager::s_Instance->fn_80481818();
         action->fn_805381A4();
-        switch (action->GetParamInt(0)) {
+        switch (action->GetParam(0)->fn_80551D2C()) {
         case 1: {
-            int enabled = action->GetParamInt(1);
+            int enabled = action->GetParam(1)->fn_80224610();
             if (enabled != 0) {
                 atn::RenderConfig::Bloom bloom = atn::RenderConfig::instance_->mBloom;
                 bloom.mEnabled = enabled;
-                bloom.mColor[0] = atn::Color((unsigned int)action->GetParamInt(2));
+                bloom.mColor[0] = atn::Color((unsigned int)action->GetParam(2)->fn_80551D2C());
                 for (int i = 0; i < 3; i++) {
-                    bloom.mBias[i] = action->GetParamInt(i + 3);
+                    bloom.mBias[i] = action->GetParam(i + 3)->fn_80551D2C();
                 }
                 for (int i = 0; i < 3; i++) {
-                    bloom.mScale[i] = action->GetParamInt(i + 6);
+                    bloom.mScale[i] = action->GetParam(i + 6)->fn_80551D2C();
                 }
-                bloom.mStrength = action->GetParamInt(9);
+                bloom.mStrength = action->GetParam(9)->fn_80551D2C();
                 if (bloom.mStrength < 0) {
                     bloom.mStrength = 0;
                 }
@@ -362,7 +362,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         case 4: {
             atn::RenderConfig::Unk374 param;
             param.mEnabled = 1;
-            param.mColor = atn::Color((unsigned int)action->GetParamInt(1));
+            param.mColor = atn::Color((unsigned int)action->GetParam(1)->fn_80551D2C());
             param.mAngle = action->GetParamFloat(2);
             param.mScale = action->GetParamFloat(3);
             param.mZoom = MIN(MAX(action->GetParamFloat(4), -1.0f), 0.05f);
@@ -371,7 +371,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         }
         case 5: {
             atn::RenderConfig::Rain param;
-            param.mUnk00 = action->GetParamInt(1);
+            param.mUnk00 = action->GetParam(1)->fn_80551D2C();
             param.mUnk0C = action->GetParamFloat(2);
             param.mUnk08 = action->GetParamFloat(3);
             atn::RenderConfig::instance_->mRain = param;
@@ -379,7 +379,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         }
         case 6: {
             atn::RenderConfig::Haze param;
-            param.mEnabled = action->GetParamInt(1);
+            param.mEnabled = action->GetParam(1)->fn_80551D2C();
             param.mWarp = action->GetParamFloat(2);
             atn::Vector2 value;
             value.x = action->GetParamFloat(3);
@@ -412,7 +412,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         }
         case 7: {
             action->mWork.mInt = 0;
-            unsigned int color = action->GetParamInt(1);
+            unsigned int color = action->GetParam(1)->fn_80551D2C();
             Manager::s_Instance->fn_8047F8A4(-1.0f);
             Manager::s_Instance->fn_8047F850(action->mFadeIn, color & 0x00FFFFFF, color | 0xFF000000);
             if (action->fn_805381CC()->mUnk190 == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
@@ -423,16 +423,16 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         }
         break;
     case MODE_FADE_OUT:
-        if (action->GetParamInt(0) == 7) {
-            unsigned int color = action->GetParamInt(1);
+        if (action->GetParam(0)->fn_80551D2C() == 7) {
+            unsigned int color = action->GetParam(1)->fn_80551D2C();
             Manager::s_Instance->fn_8047F8A4(-1.0f);
             Manager::s_Instance->fn_8047F850(action->mFadeOut, color | 0xFF000000, color & 0x00FFFFFF);
         }
         break;
     case MODE_END:
-        switch (action->GetParamInt(0)) {
+        switch (action->GetParam(0)->fn_80551D2C()) {
         case 0:
-            Manager::s_Instance->mUnk1DC0 = atn::RenderConfig::instance_->mMotionBlur;
+            Manager::s_Instance->SaveMotionBlur();
             break;
         case 4: {
             atn::RenderConfig::Unk374 param;
@@ -460,15 +460,15 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
 int ActionCameraEffect::vfunc0(Action* action) {
     Sequence* sequence = action->fn_805381CC();
     float frame = sequence->mUnk198;
-    int start = action->fn_802239F8();
-    int end = action->fn_80223A00();
     int fadeIn = action->fn_80223EB8();
     int fadeOut = action->fn_80223EC0();
+    int start = action->fn_802239F8();
+    int end = action->fn_80223A00();
     switch (action->GetParamInt(0)) {
     case 0: {
+        const atn::RenderConfig::MotionBlur& last = Manager::s_Instance->mUnk1DC0;
         atn::RenderConfig::MotionBlur blur;
         blur.mUnk00 = action->GetParamInt(1);
-        const atn::RenderConfig::MotionBlur& last = Manager::s_Instance->mUnk1DC0;
         float remaining = start + fadeIn - frame;
         float rate = remaining > 0.0f ? 1.0f - remaining / fadeIn : 1.0f;
         blur.mUnk0C = action->GetParamFloat(2);
@@ -504,7 +504,8 @@ int ActionCameraEffect::vfunc0(Action* action) {
             break;
         }
         if (action->mWork.mInt == 0) {
-            unsigned int color = action->GetParamInt(1) | 0xFF000000;
+            unsigned int color = action->GetParamInt(1);
+            color |= 0xFF000000;
             Manager::s_Instance->fn_8047F8A4(-1.0f);
             Manager::s_Instance->fn_8047F850(end - fadeOut - (start + fadeIn), color, color);
             action->mWork.mInt = 1;
@@ -534,8 +535,11 @@ int ActionCameraFocus::vfunc1(Action* action, int mode) {
             float param3 = action->GetParamFloat(3);
             float param4 = action->GetParamFloat(4);
             int type = action->GetParamInt(5);
-            Manager::s_Instance->mCameras[section->mUnk10].fn_8011447C(action->mFadeIn, action->GetParamInt(6), param1,
-                        param2, param3, param4, sFocusTypes[type].mUnk04, sFocusTypes[type].mUnk00);
+            int clearFar = action->GetParamInt(6);
+            float param7 = sFocusTypes[type].mUnk00;
+            float param8 = sFocusTypes[type].mUnk04;
+            Manager::s_Instance->mCameras[section->mUnk10].fn_8011447C(action->mFadeIn, clearFar, param1, param2,
+                        param3, param4, param8, param7);
         } else {
             Manager::s_Instance->mCameras[section->mUnk10].fn_80114468();
         }
@@ -563,7 +567,8 @@ int ActionCameraMotion::vfunc1(Action* action, int mode) {
     case MODE_FADE_OUT: {
         Section* section = action->fn_805381A4();
         Sequence* sequence = action->fn_805381CC();
-        float frames = action->mFadeIn + (action->mEndFrame - action->mFadeOut - sequence->mUnk198);
+        float frame = sequence->mUnk198;
+        float frames = action->mFadeIn + (action->mEndFrame - action->mFadeOut - frame);
         Manager::s_Instance->mCameras[section->mUnk10].SetMotionFade(-frames);
         break;
     }
