@@ -65,14 +65,14 @@ DECL_BSS_SECTION(_sbss);
 DECL_BSS_SECTION(_sbss2);
 
 typedef struct RomSection {
-    u8* phys;   // at 0x4
-    u8* virt;   // at 0x0
+    u8* phys;   // at 0x0
+    u8* virt;   // at 0x4
     size_t size; // at 0x8
 } RomSection;
 
 typedef struct BssSection {
     u8* virt;   // at 0x0
-    size_t size; // at 0x8
+    size_t size; // at 0x4
 } BssSection;
 
 typedef struct ExtabIndexInfo {

@@ -66,6 +66,7 @@ public:
         StopModelEfp(1);
     }
     void StartAttack();                  // action 8
+    void Appear(const atn::Vector3& a, const atn::Vector3& b);  // action 9
     void ControlNeedle();                // action 6
     void ControlAppear();                // action 9
 

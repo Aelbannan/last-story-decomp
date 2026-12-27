@@ -342,14 +342,18 @@ void Em209SmallGolem::UpdateDamageSphere() {
     }
 }
 
-void Em209SmallGolem::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
+inline void Em209SmallGolem::Appear(const atn::Vector3& a, const atn::Vector3& b) {
     fn_802CFAE4();
     mActionMode = 9;
     SetControlMode(3);
     StartMotion(20, 1);
     mUnk14E4 = a;
-    mUnk14F0 = atn::Vector3(a.x + b.x, a.y + b.y, a.z + b.z);
+    mUnk14F0 = a + b;
     mPosition = a;
+}
+
+void Em209SmallGolem::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
+    Appear(a, b);
 }
 
 void Em209SmallGolem::StartAppearEnd(int a, float b) {

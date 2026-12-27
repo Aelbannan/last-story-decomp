@@ -279,8 +279,8 @@ LastCocoonImago::LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point
     Event::String text(point->mUserData);
     Tokenizer tokens(text, boost::char_separator<char>(";"));
     for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); ++it) {
-        if (strncmp((*it).c_str(), "db_name=", 8) == 0) {
-            name = (*it).c_str() + 8;
+        if (strncmp(it->c_str(), "db_name=", 8) == 0) {
+            name = it->c_str() + 8;
         }
     }
     Event::String fileName(path + name);
@@ -808,12 +808,7 @@ void LastCocoonImago::fn_8045BFFC() {
     }
 }
 
-inline void LastCocoonImago::SetTransform(const atn::Vector3& position, const atn::Vector3& direction) {
-    mPosition = position;
-    mRotation = atn::fn_80011034(direction);
-}
-
-void LastCocoonImago::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
+inline void LastCocoonImago::Appear(const atn::Vector3& a, const atn::Vector3& b) {
     ResetAction(6);
     SetControlMode(3);
     mModel.mUnk34C = 1;
@@ -821,9 +816,14 @@ void LastCocoonImago::StartAppear(const atn::Vector3& a, const atn::Vector3& b) 
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 2, 1.0f, 0, 1, 0.025f, 1);
     mModel.SetMotionFrame(0, 0.0f);
-    SetTransform(a, b);
+    mPosition = a;
+    mRotation = atn::fn_80011034(b);
     fn_80144710();
     mModel.fn_8000D430(0);
+}
+
+void LastCocoonImago::StartAppear(const atn::Vector3& a, const atn::Vector3& b) {
+    Appear(a, b);
 }
 
 void LastCocoonImago::fn_8045CB24() {
@@ -831,7 +831,7 @@ void LastCocoonImago::fn_8045CB24() {
     float rightArm;
     float leftArm;
     leftArm = rightArm = body =
-                0.6f * MIN(1.0f, 0.5f * sinf((float)M_PI / 180.0f * (4.0f * mUnk1978)) + 0.5f) + 0.2f;
+                0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mUnk1978)) + 0.5f) + 0.2f;
     switch (mActionMode) {
         case 9:
             if (mModel.GetMotionFrame(0) < 20.0f) {
@@ -882,7 +882,7 @@ void LastCocoonImago::fn_8045CB24() {
         case 12:
             if (mModel.GetMotionFrame(0) > 140.0f) {
                 leftArm = rightArm = body =
-                0.6f * MIN(1.0f, 0.5f * sinf((float)M_PI / 180.0f * (64.0f * mUnk1978)) + 0.5f) + 0.2f;
+                0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(64.0f * mUnk1978)) + 0.5f) + 0.2f;
                 float end = mModel.GetMotionEndFrame(0) - 120.0f;
                 if (mModel.GetMotionFrame(0) > end) {
                     float rate = MAX(0.0f, 1.0f - (mModel.GetMotionFrame(0) - end) / 90.0f);
@@ -892,14 +892,14 @@ void LastCocoonImago::fn_8045CB24() {
                 }
             } else {
                 leftArm = rightArm = body =
-                0.6f * MIN(1.0f, 0.5f * sinf((float)M_PI / 180.0f * (16.0f * mUnk1978)) + 0.5f) + 0.2f;
+                0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(16.0f * mUnk1978)) + 0.5f) + 0.2f;
             }
             break;
         case 7:
         case 8:
         case 14:
             leftArm = rightArm = body =
-                0.6f * MIN(1.0f, 0.5f * sinf((float)M_PI / 180.0f * (16.0f * mUnk1978)) + 0.5f) + 0.2f;
+                0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(16.0f * mUnk1978)) + 0.5f) + 0.2f;
             break;
     }
     atn::Color bodyColor(body, body, body, 1.0f);
@@ -1273,5 +1273,3 @@ atn::Vector3 LastCocoonImago::GetKagenuiTargetPosition(const CharaTask* a) const
     position.y += 10.0f;
     return position;
 }
-
-LastCocoonImago::~LastCocoonImago() {}

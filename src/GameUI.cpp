@@ -1380,16 +1380,10 @@ void GameUI::fn_803D2A6C() {
         return;
     }
 
-    int isEvent = 0;
-    if (GameTask::GetInstance()->GetUnk54E4() == 8 && Event::Manager::GetInstance() != 0 &&
-        Event::Manager::GetInstance()->fn_80481654()) {
-        isEvent = 1;
-    }
-    int isPlaying = 0;
-    if (GameTask::GetInstance()->GetUnk54E4() == 8 &&
-        !(Event::Manager::GetInstance() != 0 && Event::Manager::GetInstance()->fn_80481654())) {
-        isPlaying = 1;
-    }
+    int isEvent = GameTask::GetInstance()->GetUnk54E4() == 8 && Event::Manager::GetInstance() != 0 &&
+                  Event::Manager::GetInstance()->fn_80481654();
+    int isPlaying = GameTask::GetInstance()->GetUnk54E4() == 8 &&
+                    !(Event::Manager::GetInstance() != 0 && Event::Manager::GetInstance()->fn_80481654());
     PlayerTask* player = PlayerManager::GetInstance()->fn_8000DCF4();
     const GameCamera* camera = &GameTask::GetInstance()->GetCamera();
 
@@ -4728,18 +4722,13 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help
     }
 
     int icon = 0;
-    int button;
-    if (help->mUnk00 == 6) {
-        button = sGimmickActionIcons[action].mButton;
-    } else {
-        button = sActionIcons[type].mButton;
-    }
+    int button = help->mUnk00 == 6 ? sGimmickActionIcons[action].mButton : sActionIcons[type].mButton;
 
     int controller = atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0);
     bool isUnk30 = SetConfig::GetInstance()->mUnk24.mUnk0C == 0;
     bool isUnk34 = SetConfig::GetInstance()->mUnk24.mUnk10 == 0;
     if (controller == 0) {
-        if (SetConfig::GetInstance()->mUnk24.mUnk04 == 0) {
+        if (SetConfig::GetInstance()->fn_801231B8()) {
             switch (button) {
             case 0:
                 icon = 0;
@@ -4825,7 +4814,7 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help
             }
         }
     } else {
-        if (SetConfig::GetInstance()->mUnk24.mUnk04 == 0) {
+        if (SetConfig::GetInstance()->fn_801231B8()) {
             switch (button) {
             case 0:
                 icon = 12;

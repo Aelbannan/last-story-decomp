@@ -23,7 +23,7 @@ class LastCocoonImago : public EnemyTask {
 public:
     LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~LastCocoonImago();                                 // slot 0, 0x8045F9A0
+    virtual ~LastCocoonImago() {}                               // slot 0, 0x8045F9A0
     virtual bool Query();                                       // slot 1, 0x80458590
     virtual void LoopExecute();                                 // slot 2, 0x8045883C
     virtual void UpdateCollision();                             // slot 6, 0x8045B594
@@ -35,15 +35,16 @@ public:
     virtual void UpdateDamageSphere();                          // slot 19, 0x8045A8F0
     virtual atn::Vector3 GetTargetPosition(int a) const;        // slot 23, 0x80459EBC
     virtual void StartAppear(const atn::Vector3& a, const atn::Vector3& b);  // slot 30, 0x8045C83C
-    virtual float GetConditionEffScale() const { return 5.0f; }       // slot 34, 0x8045F998
+    virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34, 0x8045F998
     virtual bool HasWeakPoint(wchar_t* name) const;             // slot 44, 0x80459F24
     virtual bool EnableCharaInfo(atn::ColliBase* colli) const;  // slot 45, 0x80459FB8
+    // The two in this order: weak functions are written in reverse order at the end of the file.
+    virtual float GetMeteorCameraAddScale() const { return 2.2f; }  // slot 51, 0x8045F990
     virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48, 0x8045F914
     // slot 49, 0x8045F6E0
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;
-    virtual float GetMeteorCameraAddScale() const { return 2.2f; }    // slot 51, 0x8045F990
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52, 0x8045F884
-    virtual float GetKagenuiCameraAddScale() const { return 0.7f; }   // slot 53, 0x8045F90C
+    virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53, 0x8045F90C
     virtual bool vfunc55();                                     // slot 55, 0x8045F6A0
     virtual void vfunc57();                                     // slot 57, 0x8045D224
 
@@ -79,7 +80,7 @@ public:
     void StartThrow();
     void StartAction14();
     void StartAction15();
-    void SetTransform(const atn::Vector3& position, const atn::Vector3& direction);
+    void Appear(const atn::Vector3& a, const atn::Vector3& b);  // action 6
     void ControlAppear();
     void ControlAction9();
     void ControlThrow();

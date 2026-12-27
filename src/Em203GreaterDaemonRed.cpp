@@ -342,8 +342,8 @@ void Em203GreaterDaemonRed::LoopExecute() {
         GameTask::instance_->SetLocalFlag(230, 2);
         GameTask* game = GameTask::instance_;
         game->mCamera.EndAttention();
-        mUnk14C8 = 1;
         mUnk1524 = 0;
+        mUnk14C8 = 1;
         mPosition = mCenterPoint;
         mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
         if (mActionMode == 0x16) {
@@ -365,8 +365,8 @@ void Em203GreaterDaemonRed::LoopExecute() {
                 player = PlayerManager::instance_->GetHead();
             }
             BattleTask* battle = BattleTask::instance_;
-            int hitId = battle->GetHitId();
-            battle->Explode(player, db::GetSkill(0x6C2), hitId, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+            battle->Explode(player, db::GetSkill(0x6C2), battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1,
+                            1.0f);
         }
     }
     mUnk1520--;

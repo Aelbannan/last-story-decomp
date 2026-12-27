@@ -128,18 +128,11 @@ void D2AMpMenuFriendRoom::fn_804BA350(int state) {
             D2AMpMenuMessageList::fn_804C2FF8(this);
             atn::D2A_Task::Stop(mInfoBack);
             break;
-        case STATE_CONNECT: {
-            int text = 257;
-            if (lbl_8087F628->IsOnline() == true) {
-                text = 256;
-            }
-            atn::D2A_Task::Play(mConnect, 1.0f, 1);
-            mConnect->GetVars().SetVariableString("cmd01", lbl_8087F86C->GetText(text));
-            mConnect->GetVars().SetVariableString("string0003(1)", lbl_8087F86C->GetText(text));
+        case STATE_CONNECT:
+            StartConnect();
             atn::D2A_Task::Stop(mInfoBack);
             atn::D2A_Task::Play(mInfoCancel, 1.0f, 0);
             break;
-        }
         case STATE_CONNECT_END:
             atn::D2A_Task::Stop(mConnect);
             mConnect->SetTaskPause(1);
@@ -148,6 +141,17 @@ void D2AMpMenuFriendRoom::fn_804BA350(int state) {
             break;
         }
     }
+}
+
+// Inlined in 0x804BA350, the name is descriptive.
+void D2AMpMenuFriendRoom::StartConnect() {
+    int text = 257;
+    if (lbl_8087F628->IsOnline() == true) {
+        text = 256;
+    }
+    atn::D2A_Task::Play(mConnect, 1.0f, 1);
+    mConnect->GetVars().SetVariableString("cmd01", lbl_8087F86C->GetText(text));
+    mConnect->GetVars().SetVariableString("string0003(1)", lbl_8087F86C->GetText(text));
 }
 
 void D2AMpMenuFriendRoom::Slot5() {

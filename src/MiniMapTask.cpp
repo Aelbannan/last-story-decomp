@@ -125,12 +125,12 @@ void MiniMapTask::Draw() {
     }
 
     float scale = mParam.mWidth / 128.0f;
-    const atn::Vector3 center(mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 0.0f);
     float arrowSize = mParam.mArrowSize;
     float pointSize = mParam.mPointSize;
     float arrowShineSize = mParam.mArrowShineSize;
     float pointShineSize = mParam.mPointShineSize;
     float radius = mParam.mUnk18 * scale;
+    const atn::Vector3 center(mParam.mX + 0.5f * mParam.mWidth, mParam.mY + 0.5f * mParam.mHeight, 0.0f);
 
     for (unsigned int i = 0; i < mOffAreas.size(); i++) {
         if (position.x > mOffAreas[i].mPosition.x && position.x < mOffAreas[i].mPosition.x + mOffAreas[i].mSize.x &&

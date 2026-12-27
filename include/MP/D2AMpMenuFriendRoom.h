@@ -43,6 +43,7 @@ public:
         STATE_QUIT = 10
     };
 
+    void StartConnect();             // inlined in 0x804BA350: text of the state STATE_CONNECT, name descriptive
     void fn_804BA350(int state);     // 0x804BA350: next state
     void fn_804BA970();              // 0x804BA970: input of the list
     void fn_804BB10C();              // 0x804BB10C: draws the list

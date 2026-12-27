@@ -2,9 +2,6 @@
 #include <revolution/BASE.h>
 #include <revolution/OS.h>
 
-// The two inverse DCT functions and the three Huffman decoders are written in assembly language in the SDK and are not
-// here: 0x805E52E0, 0x805E5770, 0x805E60C0, 0x805E6740 and 0x805E6DE0.
-
 // clang-format off
 const char* __THPVersion = "<< RVL_SDK - THP \trelease build: Aug 23 2010 17:28:21 (0x4302_145) >>";
 // clang-format on
@@ -64,12 +61,11 @@ static void __THPDecompressiMCURowNxN(void);
 
 static void __THPDecompressYUV(void* tileY, void* tileU, void* tileV);
 
-// Assembly language
-void __THPInverseDCTNoYPos(THPCoeff* in, u32 xPos);
-void __THPInverseDCTY8(THPCoeff* in, u32 xPos);
-void __THPHuffDecodeDCTCompY(THPFileInfo* info, THPCoeff* block);
-void __THPHuffDecodeDCTCompU(THPFileInfo* info, THPCoeff* block);
-void __THPHuffDecodeDCTCompV(THPFileInfo* info, THPCoeff* block);
+static void __THPInverseDCTNoYPos(register THPCoeff* in, register u32 xPos);
+static void __THPInverseDCTY8(register THPCoeff* in, register u32 xPos);
+static void __THPHuffDecodeDCTCompY(register THPFileInfo* info, THPCoeff* block);
+static void __THPHuffDecodeDCTCompU(register THPFileInfo* info, THPCoeff* block);
+static void __THPHuffDecodeDCTCompV(register THPFileInfo* info, THPCoeff* block);
 
 static const u8 __THPJpegNaturalOrder[80] = {
     0,  1,  8,  16, 9,  2,  3,  10, 17, 24, 32, 25, 18, 11, 4,  5,  12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13,
@@ -95,7 +91,10 @@ static THPSample* Gbase THP_ALIGN32;
 static u32 Gwid THP_ALIGN32;
 static f32* Gq THP_ALIGN32;
 static u8* __THPLCWork640[3];
+static f32 __THPIDCTWorkspace[64] THP_ALIGN32;
 static u8* __THPLCWork512[3];
+static u32 __THPOldGQR5;
+static u32 __THPOldGQR6;
 static u8* __THPWorkArea;
 static THPCoeff* __THPMCUBuffer[6];
 static THPFileInfo* __THPInfo;
@@ -476,8 +475,48 @@ static void __THPPrepBitStream(void) {
     }
 }
 
-// The original also saves GQR5 and GQR6, sets them to 0x00070007 and 0x3D043D04 and restores them at the end, with
-// assembly language that is not here.
+// GQR5 reads s16 without scale, GQR6 reads and writes u8 with the scale 2^-3 (a multiplication by 1/8 on writing).
+static inline void __THPGQRSetup(void) {
+    register u32 oldGQR5;
+    register u32 oldGQR6;
+
+    // clang-format off
+    asm {
+        mfspr   oldGQR5, GQR5
+        mfspr   oldGQR6, GQR6
+    }
+    // clang-format on
+
+    __THPOldGQR5 = oldGQR5;
+    __THPOldGQR6 = oldGQR6;
+
+    // clang-format off
+    asm {
+        li      r3, 0x0007
+        oris    r3, r3, 0x0007
+        mtspr   GQR5, r3
+        li      r3, 0x3D04
+        oris    r3, r3, 0x3D04
+        mtspr   GQR6, r3
+    }
+    // clang-format on
+}
+
+static inline void __THPGQRRestore(void) {
+    register u32 oldGQR5;
+    register u32 oldGQR6;
+
+    oldGQR5 = __THPOldGQR5;
+    oldGQR6 = __THPOldGQR6;
+
+    // clang-format off
+    asm {
+        mtspr   GQR5, oldGQR5
+        mtspr   GQR6, oldGQR6
+    }
+    // clang-format on
+}
+
 static void __THPDecompressYUV(void* tileY, void* tileU, void* tileV) {
     u16 currentY;
     u16 targetY;
@@ -489,6 +528,7 @@ static void __THPDecompressYUV(void* tileY, void* tileU, void* tileV) {
     currentY = __THPInfo->decompressedY;
     targetY = __THPInfo->yPixelSize;
 
+    __THPGQRSetup();
     __THPPrepBitStream();
 
     if (__THPInfo->xPixelSize == 512 && targetY == 448) {
@@ -507,6 +547,8 @@ static void __THPDecompressYUV(void* tileY, void* tileU, void* tileV) {
             currentY += 16;
         }
     }
+
+    __THPGQRRestore();
 }
 
 static void __THPDecompressiMCURow512x448(void) {
@@ -569,6 +611,617 @@ static void __THPDecompressiMCURow512x448(void) {
     __THPInfo->dLC[0] += 0x2000;
     __THPInfo->dLC[1] += 0x800;
     __THPInfo->dLC[2] += 0x800;
+}
+
+// The inverse DCT and the Huffman decoders are C functions with blocks of assembly language: the compares of the compiled
+// parts use cr1 and those of the blocks cr0.
+//
+// In both inverse DCT functions the compiler moves "addi ws, ws, 8" in _loopHead2 to the end of the loop. In the original
+// it stands where it is written here (0x805E55FC and 0x805E5A94).
+static void __THPInverseDCTNoYPos(register THPCoeff* in, register u32 xPos) {
+    register f32* q;
+    register f32* ws;
+    register f32 tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7, tmp8, tmp9;
+    register f32 tmp10, tmp11, tmp12, tmp13;
+    register f32 tmp20, tmp21;
+    register f32 cc4 = 1.414213562F;
+    register f32 cc2 = 1.847759065F;
+    register f32 cc2c6s = 1.082392200F;
+    register f32 cc2c6a = -2.613125930F;
+    register f32 bias = 1024.0F;
+
+    q = Gq;
+    ws = &__THPIDCTWorkspace[0] - 2;
+
+    {
+        register u32 itmp0, itmp1, itmp2, itmp3;
+
+        // clang-format off
+        asm {
+            li          itmp2, 8
+            mtctr       itmp2
+
+        _loopHead0:
+            psq_l       tmp10, 0(in), 0, 5
+            psq_l       tmp11, 0(q), 0, 0
+            lwz         itmp0, 12(in)
+            lwz         itmp3, 8(in)
+            ps_mul      tmp10, tmp10, tmp11
+            lwz         itmp1, 4(in)
+            or.         itmp0, itmp0, itmp3
+            lhz         itmp2, 2(in)
+
+        _loopHead1:
+            cmpwi       itmp0, 0
+            bne         _full
+            ps_merge00  tmp0, tmp10, tmp10
+            cmpwi       itmp1, 0
+            psq_st      tmp0, 8(ws), 0, 0
+            bne         _low
+            psq_st      tmp0, 16(ws), 0, 0
+            cmpwi       itmp2, 0
+            psq_st      tmp0, 24(ws), 0, 0
+            bne         _dcAndOne
+            psq_stu     tmp0, 32(ws), 0, 0
+            addi        in, in, 16
+            addi        q, q, 32
+            bdnz        _loopHead0
+            b           _rowsDone
+
+        _dcAndOne:
+            ps_msub     tmp2, tmp10, cc2, tmp10
+            psq_lu      tmp11, 32(q), 0, 0
+            ps_sub      tmp1, cc2, cc2c6s
+            lwz         itmp1, 20(in)
+            ps_merge00  tmp9, tmp10, tmp10
+            lhz         itmp2, 18(in)
+            ps_msub     tmp3, tmp10, cc4, tmp2
+            ps_merge11  tmp5, tmp10, tmp2
+            ps_nmsub    tmp4, tmp10, tmp1, tmp3
+            ps_add      tmp7, tmp9, tmp5
+            psq_l       tmp10, 16(in), 0, 5
+            lwz         itmp0, 28(in)
+            ps_sub      tmp5, tmp9, tmp5
+            ps_merge11  tmp6, tmp3, tmp4
+            lwz         itmp3, 24(in)
+            ps_add      tmp8, tmp9, tmp6
+            ps_sub      tmp6, tmp9, tmp6
+            psq_stu     tmp7, 8(ws), 0, 0
+            ps_merge10  tmp6, tmp6, tmp6
+            psq_stu     tmp8, 8(ws), 0, 0
+            ps_merge10  tmp5, tmp5, tmp5
+            or          itmp0, itmp0, itmp3
+            psq_stu     tmp6, 8(ws), 0, 0
+            ps_mul      tmp10, tmp10, tmp11
+            psq_stu     tmp5, 8(ws), 0, 0
+            addi        in, in, 16
+            bdnz        _loopHead1
+            b           _rowsDone
+
+        _low:
+            psq_l       tmp1, 4(in), 0, 5
+            psq_l       tmp9, 8(q), 0, 0
+            lwz         itmp0, 28(in)
+            ps_mul      tmp1, tmp1, tmp9
+            lwz         itmp3, 24(in)
+            lwz         itmp1, 20(in)
+            lhz         itmp2, 18(in)
+            ps_sub      tmp3, tmp10, tmp1
+            ps_add      tmp2, tmp10, tmp1
+            ps_mul      tmp8, tmp3, cc2
+            ps_madd     tmp4, tmp1, cc4, tmp3
+            ps_nmsub    tmp5, tmp1, cc4, tmp2
+            ps_nmsub    tmp6, tmp1, cc2c6a, tmp8
+            ps_nmsub    tmp7, tmp10, cc2c6s, tmp8
+            ps_merge00  tmp4, tmp2, tmp4
+            ps_sub      tmp6, tmp6, tmp2
+            ps_merge00  tmp5, tmp5, tmp3
+            ps_msub     tmp8, tmp3, cc4, tmp6
+            ps_merge11  tmp2, tmp2, tmp6
+            psq_lu      tmp10, 16(in), 0, 5
+            psq_lu      tmp11, 32(q), 0, 0
+            ps_sub      tmp7, tmp7, tmp8
+            ps_add      tmp9, tmp4, tmp2
+            ps_sub      tmp4, tmp4, tmp2
+            ps_merge11  tmp3, tmp8, tmp7
+            psq_stu     tmp9, 8(ws), 0, 0
+            or          itmp0, itmp0, itmp3
+            ps_sub      tmp1, tmp5, tmp3
+            ps_add      tmp0, tmp5, tmp3
+            psq_stu     tmp0, 8(ws), 0, 0
+            ps_merge10  tmp1, tmp1, tmp1
+            ps_merge10  tmp4, tmp4, tmp4
+            psq_stu     tmp1, 8(ws), 0, 0
+            ps_mul      tmp10, tmp10, tmp11
+            psq_stu     tmp4, 8(ws), 0, 0
+            bdnz        _loopHead1
+            b           _rowsDone
+
+        _full:
+            psq_l       tmp9, 4(in), 0, 5
+            psq_l       tmp5, 8(q), 0, 0
+            ps_mul      tmp9, tmp9, tmp5
+            psq_l       tmp2, 8(in), 0, 5
+            psq_l       tmp6, 16(q), 0, 0
+            ps_merge01  tmp0, tmp10, tmp9
+            psq_l       tmp3, 12(in), 0, 5
+            ps_merge01  tmp1, tmp9, tmp10
+            psq_l       tmp7, 24(q), 0, 0
+            lwz         itmp0, 28(in)
+            ps_madd     tmp4, tmp2, tmp6, tmp0
+            ps_nmsub    tmp5, tmp2, tmp6, tmp0
+            lwz         itmp3, 24(in)
+            ps_madd     tmp6, tmp3, tmp7, tmp1
+            lwz         itmp1, 20(in)
+            ps_nmsub    tmp7, tmp3, tmp7, tmp1
+            lhz         itmp2, 18(in)
+            ps_add      tmp0, tmp4, tmp6
+            ps_sub      tmp8, tmp7, tmp5
+            ps_msub     tmp2, tmp7, cc4, tmp6
+            ps_sub      tmp3, tmp4, tmp6
+            ps_mul      tmp8, tmp8, cc2
+            ps_add      tmp1, tmp5, tmp2
+            ps_sub      tmp2, tmp5, tmp2
+            ps_nmsub    tmp6, tmp5, cc2c6a, tmp8
+            ps_msub     tmp4, tmp7, cc2c6s, tmp8
+            ps_merge00  tmp1, tmp0, tmp1
+            ps_sub      tmp6, tmp6, tmp0
+            ps_merge00  tmp2, tmp2, tmp3
+            ps_madd     tmp5, tmp3, cc4, tmp6
+            ps_merge11  tmp7, tmp0, tmp6
+            psq_lu      tmp10, 16(in), 0, 5
+            psq_lu      tmp11, 32(q), 0, 0
+            ps_sub      tmp4, tmp4, tmp5
+            ps_add      tmp3, tmp1, tmp7
+            ps_sub      tmp0, tmp1, tmp7
+            ps_merge11  tmp4, tmp5, tmp4
+            ps_mul      tmp10, tmp10, tmp11
+            ps_add      tmp5, tmp2, tmp4
+            ps_sub      tmp6, tmp2, tmp4
+            ps_merge10  tmp5, tmp5, tmp5
+            psq_stu     tmp3, 8(ws), 0, 0
+            ps_merge10  tmp0, tmp0, tmp0
+            psq_stu     tmp6, 8(ws), 0, 0
+            psq_stu     tmp5, 8(ws), 0, 0
+            or          itmp0, itmp0, itmp3
+            psq_stu     tmp0, 8(ws), 0, 0
+            bdnz        _loopHead1
+
+        _rowsDone:
+        }
+        // clang-format on
+    }
+
+    ws = &__THPIDCTWorkspace[0];
+
+    {
+        register THPSample* obase = Gbase;
+        register u32 wid = Gwid;
+
+        register u32 itmp0, itmp1, itmp2, itmp3;
+        register THPSample* out0;
+        register THPSample* out1;
+
+        // clang-format off
+        asm {
+            slwi        itmp1, xPos, 2
+            psq_l       tmp10, 0(ws), 0, 0
+            slwi        itmp2, wid, 2
+            psq_l       tmp11, 128(ws), 0, 0
+            add         itmp2, itmp1, itmp2
+            li          itmp0, 3
+            ps_add      tmp6, tmp10, tmp11
+            psq_l       tmp12, 64(ws), 0, 0
+            psq_l       tmp13, 192(ws), 0, 0
+            ps_sub      tmp8, tmp10, tmp11
+            add         out0, obase, itmp1
+            add         out1, obase, itmp2
+            ps_add      tmp6, tmp6, bias
+            ps_add      tmp7, tmp12, tmp13
+            ps_sub      tmp9, tmp12, tmp13
+            ps_add      tmp8, tmp8, bias
+            ps_add      tmp0, tmp6, tmp7
+            mtctr       itmp0
+
+        _loopHead2:
+            ps_msub     tmp9, tmp9, cc4, tmp7
+            psq_l       tmp4, 32(ws), 0, 0
+            ps_sub      tmp3, tmp6, tmp7
+            psq_l       tmp5, 96(ws), 0, 0
+            psq_l       tmp6, 160(ws), 0, 0
+            psq_l       tmp7, 224(ws), 0, 0
+            ps_add      tmp1, tmp8, tmp9
+            psq_l       tmp10, 8(ws), 0, 0
+            ps_sub      tmp2, tmp8, tmp9
+            psq_l       tmp11, 136(ws), 0, 0
+            ps_add      tmp8, tmp6, tmp5
+            psq_l       tmp12, 72(ws), 0, 0
+            ps_add      tmp9, tmp4, tmp7
+            psq_l       tmp13, 200(ws), 0, 0
+            ps_sub      tmp6, tmp6, tmp5
+            addi        ws, ws, 8
+            ps_sub      tmp4, tmp4, tmp7
+            ps_add      tmp7, tmp9, tmp8
+            ps_sub      tmp5, tmp9, tmp8
+            ps_add      tmp8, tmp6, tmp4
+            ps_add      tmp9, tmp0, tmp7
+            ps_sub      tmp21, tmp0, tmp7
+            ps_mul      tmp8, tmp8, cc2
+            ps_madd     tmp6, tmp6, cc2c6a, tmp8
+            ps_sub      tmp6, tmp6, tmp7
+            psq_st      tmp9, 0(out0), 0, 6
+            ps_msub     tmp4, tmp4, cc2c6s, tmp8
+            ps_msub     tmp5, tmp5, cc4, tmp6
+            ps_add      tmp9, tmp1, tmp6
+            ps_sub      tmp20, tmp1, tmp6
+            psq_st      tmp9, 8(out0), 0, 6
+            ps_add      tmp4, tmp4, tmp5
+            ps_add      tmp8, tmp2, tmp5
+            psq_st      tmp8, 16(out0), 0, 6
+            ps_sub      tmp9, tmp3, tmp4
+            ps_add      tmp0, tmp3, tmp4
+            psq_st      tmp9, 24(out0), 0, 6
+            ps_add      tmp6, tmp10, tmp11
+            ps_sub      tmp1, tmp2, tmp5
+            psq_st      tmp0, 0(out1), 0, 6
+            ps_sub      tmp8, tmp10, tmp11
+            ps_add      tmp6, tmp6, bias
+            psq_st      tmp1, 8(out1), 0, 6
+            ps_add      tmp7, tmp12, tmp13
+            ps_sub      tmp9, tmp12, tmp13
+            psq_st      tmp20, 16(out1), 0, 6
+            addi        itmp1, itmp1, 2
+            add         out0, obase, itmp1
+            ps_add      tmp0, tmp6, tmp7
+            psq_st      tmp21, 24(out1), 0, 6
+            addi        itmp2, itmp2, 2
+            ps_add      tmp8, tmp8, bias
+            add         out1, obase, itmp2
+            bdnz        _loopHead2
+            ps_msub     tmp9, tmp9, cc4, tmp7
+            psq_l       tmp4, 32(ws), 0, 0
+            ps_sub      tmp3, tmp6, tmp7
+            psq_l       tmp5, 96(ws), 0, 0
+            psq_l       tmp6, 160(ws), 0, 0
+            psq_l       tmp7, 224(ws), 0, 0
+            ps_add      tmp1, tmp8, tmp9
+            ps_sub      tmp2, tmp8, tmp9
+            ps_add      tmp8, tmp6, tmp5
+            ps_add      tmp9, tmp4, tmp7
+            ps_sub      tmp6, tmp6, tmp5
+            ps_sub      tmp4, tmp4, tmp7
+            ps_add      tmp7, tmp9, tmp8
+            ps_sub      tmp5, tmp9, tmp8
+            ps_add      tmp8, tmp6, tmp4
+            ps_add      tmp9, tmp0, tmp7
+            ps_sub      tmp21, tmp0, tmp7
+            ps_mul      tmp8, tmp8, cc2
+            ps_madd     tmp6, tmp6, cc2c6a, tmp8
+            psq_st      tmp9, 0(out0), 0, 6
+            ps_msub     tmp4, tmp4, cc2c6s, tmp8
+            ps_sub      tmp6, tmp6, tmp7
+            psq_st      tmp21, 24(out1), 0, 6
+            ps_add      tmp9, tmp1, tmp6
+            ps_msub     tmp5, tmp5, cc4, tmp6
+            ps_sub      tmp20, tmp1, tmp6
+            psq_st      tmp9, 8(out0), 0, 6
+            ps_add      tmp4, tmp4, tmp5
+            ps_add      tmp8, tmp2, tmp5
+            psq_st      tmp20, 16(out1), 0, 6
+            psq_st      tmp8, 16(out0), 0, 6
+            ps_sub      tmp9, tmp3, tmp4
+            ps_add      tmp0, tmp3, tmp4
+            psq_st      tmp9, 24(out0), 0, 6
+            ps_sub      tmp1, tmp2, tmp5
+            psq_st      tmp0, 0(out1), 0, 6
+            psq_st      tmp1, 8(out1), 0, 6
+        }
+        // clang-format on
+    }
+}
+
+static void __THPInverseDCTY8(register THPCoeff* in, register u32 xPos) {
+    register f32* q;
+    register f32* ws;
+    register f32 tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7, tmp8, tmp9;
+    register f32 tmp10, tmp11, tmp12, tmp13;
+    register f32 tmp20, tmp21;
+    register f32 cc4 = 1.414213562F;
+    register f32 cc2 = 1.847759065F;
+    register f32 cc2c6s = 1.082392200F;
+    register f32 cc2c6a = -2.613125930F;
+    register f32 bias = 1024.0F;
+
+    q = Gq;
+    ws = &__THPIDCTWorkspace[0] - 2;
+
+    {
+        register u32 itmp0, itmp1, itmp2, itmp3;
+
+        // clang-format off
+        asm {
+            li          itmp2, 8
+            mtctr       itmp2
+
+        _loopHead0:
+            psq_l       tmp10, 0(in), 0, 5
+            psq_l       tmp11, 0(q), 0, 0
+            lwz         itmp0, 12(in)
+            lwz         itmp3, 8(in)
+            ps_mul      tmp10, tmp10, tmp11
+            lwz         itmp1, 4(in)
+            lhz         itmp2, 2(in)
+            or          itmp0, itmp0, itmp3
+
+        _loopHead1:
+            cmpwi       itmp0, 0
+            bne         _full
+            ps_merge00  tmp0, tmp10, tmp10
+            cmpwi       itmp1, 0
+            psq_st      tmp0, 8(ws), 0, 0
+            bne         _low
+            psq_st      tmp0, 16(ws), 0, 0
+            cmpwi       itmp2, 0
+            psq_st      tmp0, 24(ws), 0, 0
+            bne         _dcAndOne
+            psq_stu     tmp0, 32(ws), 0, 0
+            addi        in, in, 16
+            addi        q, q, 32
+            bdnz        _loopHead0
+            b           _rowsDone
+
+        _dcAndOne:
+            ps_msub     tmp2, tmp10, cc2, tmp10
+            psq_lu      tmp11, 32(q), 0, 0
+            ps_sub      tmp1, cc2, cc2c6s
+            lwz         itmp1, 20(in)
+            ps_merge00  tmp9, tmp10, tmp10
+            lhz         itmp2, 18(in)
+            ps_msub     tmp3, tmp10, cc4, tmp2
+            ps_merge11  tmp5, tmp10, tmp2
+            ps_nmsub    tmp4, tmp10, tmp1, tmp3
+            ps_add      tmp7, tmp9, tmp5
+            psq_l       tmp10, 16(in), 0, 5
+            lwz         itmp0, 28(in)
+            ps_sub      tmp5, tmp9, tmp5
+            ps_merge11  tmp6, tmp3, tmp4
+            lwz         itmp3, 24(in)
+            ps_add      tmp8, tmp9, tmp6
+            ps_sub      tmp6, tmp9, tmp6
+            psq_stu     tmp7, 8(ws), 0, 0
+            ps_merge10  tmp6, tmp6, tmp6
+            psq_stu     tmp8, 8(ws), 0, 0
+            ps_merge10  tmp5, tmp5, tmp5
+            or          itmp0, itmp0, itmp3
+            psq_stu     tmp6, 8(ws), 0, 0
+            ps_mul      tmp10, tmp10, tmp11
+            psq_stu     tmp5, 8(ws), 0, 0
+            addi        in, in, 16
+            bdnz        _loopHead1
+            b           _rowsDone
+
+        _low:
+            psq_l       tmp1, 4(in), 0, 5
+            psq_l       tmp9, 8(q), 0, 0
+            lwz         itmp0, 28(in)
+            ps_mul      tmp1, tmp1, tmp9
+            lwz         itmp3, 24(in)
+            lwz         itmp1, 20(in)
+            lhz         itmp2, 18(in)
+            ps_sub      tmp3, tmp10, tmp1
+            ps_add      tmp2, tmp10, tmp1
+            ps_mul      tmp8, tmp3, cc2
+            ps_madd     tmp4, tmp1, cc4, tmp3
+            ps_nmsub    tmp5, tmp1, cc4, tmp2
+            ps_nmsub    tmp6, tmp1, cc2c6a, tmp8
+            ps_nmsub    tmp7, tmp10, cc2c6s, tmp8
+            ps_merge00  tmp4, tmp2, tmp4
+            ps_sub      tmp6, tmp6, tmp2
+            ps_merge00  tmp5, tmp5, tmp3
+            ps_msub     tmp8, tmp3, cc4, tmp6
+            ps_merge11  tmp2, tmp2, tmp6
+            psq_lu      tmp10, 16(in), 0, 5
+            psq_lu      tmp11, 32(q), 0, 0
+            ps_sub      tmp7, tmp7, tmp8
+            ps_add      tmp9, tmp4, tmp2
+            ps_sub      tmp4, tmp4, tmp2
+            ps_merge11  tmp3, tmp8, tmp7
+            psq_stu     tmp9, 8(ws), 0, 0
+            or          itmp0, itmp0, itmp3
+            ps_sub      tmp1, tmp5, tmp3
+            ps_add      tmp0, tmp5, tmp3
+            psq_stu     tmp0, 8(ws), 0, 0
+            ps_merge10  tmp1, tmp1, tmp1
+            ps_merge10  tmp4, tmp4, tmp4
+            psq_stu     tmp1, 8(ws), 0, 0
+            ps_mul      tmp10, tmp10, tmp11
+            psq_stu     tmp4, 8(ws), 0, 0
+            bdnz        _loopHead1
+            b           _rowsDone
+
+        _full:
+            psq_l       tmp9, 4(in), 0, 5
+            psq_l       tmp5, 8(q), 0, 0
+            ps_mul      tmp9, tmp9, tmp5
+            psq_l       tmp2, 8(in), 0, 5
+            psq_l       tmp6, 16(q), 0, 0
+            ps_merge01  tmp0, tmp10, tmp9
+            psq_l       tmp3, 12(in), 0, 5
+            ps_merge01  tmp1, tmp9, tmp10
+            psq_l       tmp7, 24(q), 0, 0
+            lwz         itmp0, 28(in)
+            ps_madd     tmp4, tmp2, tmp6, tmp0
+            ps_nmsub    tmp5, tmp2, tmp6, tmp0
+            lwz         itmp3, 24(in)
+            ps_madd     tmp6, tmp3, tmp7, tmp1
+            lwz         itmp1, 20(in)
+            ps_nmsub    tmp7, tmp3, tmp7, tmp1
+            lhz         itmp2, 18(in)
+            ps_add      tmp0, tmp4, tmp6
+            ps_sub      tmp8, tmp7, tmp5
+            ps_msub     tmp2, tmp7, cc4, tmp6
+            ps_sub      tmp3, tmp4, tmp6
+            ps_mul      tmp8, tmp8, cc2
+            ps_add      tmp1, tmp5, tmp2
+            ps_sub      tmp2, tmp5, tmp2
+            ps_nmsub    tmp6, tmp5, cc2c6a, tmp8
+            ps_msub     tmp4, tmp7, cc2c6s, tmp8
+            ps_merge00  tmp1, tmp0, tmp1
+            ps_sub      tmp6, tmp6, tmp0
+            ps_merge00  tmp2, tmp2, tmp3
+            ps_madd     tmp5, tmp3, cc4, tmp6
+            ps_merge11  tmp7, tmp0, tmp6
+            psq_lu      tmp10, 16(in), 0, 5
+            psq_lu      tmp11, 32(q), 0, 0
+            ps_sub      tmp4, tmp4, tmp5
+            ps_add      tmp3, tmp1, tmp7
+            ps_sub      tmp0, tmp1, tmp7
+            ps_merge11  tmp4, tmp5, tmp4
+            ps_mul      tmp10, tmp10, tmp11
+            ps_add      tmp5, tmp2, tmp4
+            ps_sub      tmp6, tmp2, tmp4
+            ps_merge10  tmp5, tmp5, tmp5
+            psq_stu     tmp3, 8(ws), 0, 0
+            ps_merge10  tmp0, tmp0, tmp0
+            psq_stu     tmp6, 8(ws), 0, 0
+            psq_stu     tmp5, 8(ws), 0, 0
+            or          itmp0, itmp0, itmp3
+            psq_stu     tmp0, 8(ws), 0, 0
+            bdnz        _loopHead1
+
+        _rowsDone:
+        }
+        // clang-format on
+    }
+
+    ws = &__THPIDCTWorkspace[0];
+
+    {
+        register THPSample* obase = Gbase;
+        register u32 wid = Gwid;
+
+        register u32 itmp0, itmp1, itmp2, itmp3;
+        register THPSample* out0;
+        register THPSample* out1;
+
+        // clang-format off
+        asm {
+            slwi        itmp0, xPos, 2
+            psq_l       tmp10, 0(ws), 0, 0
+            slwi        itmp1, wid, 3
+            psq_l       tmp11, 128(ws), 0, 0
+            slwi        itmp2, wid, 2
+            add         itmp1, itmp1, itmp0
+            ps_add      tmp6, tmp10, tmp11
+            psq_l       tmp12, 64(ws), 0, 0
+            psq_l       tmp13, 192(ws), 0, 0
+            ps_sub      tmp8, tmp10, tmp11
+            add         itmp2, itmp1, itmp2
+            li          itmp3, 3
+            ps_add      tmp6, tmp6, bias
+            add         out0, obase, itmp1
+            ps_add      tmp7, tmp12, tmp13
+            add         out1, obase, itmp2
+            ps_sub      tmp9, tmp12, tmp13
+            ps_add      tmp8, tmp8, bias
+            ps_add      tmp0, tmp6, tmp7
+            mtctr       itmp3
+
+        _loopHead2:
+            ps_msub     tmp9, tmp9, cc4, tmp7
+            psq_l       tmp4, 32(ws), 0, 0
+            ps_sub      tmp3, tmp6, tmp7
+            psq_l       tmp5, 96(ws), 0, 0
+            psq_l       tmp6, 160(ws), 0, 0
+            psq_l       tmp7, 224(ws), 0, 0
+            ps_add      tmp1, tmp8, tmp9
+            psq_l       tmp10, 8(ws), 0, 0
+            ps_sub      tmp2, tmp8, tmp9
+            psq_l       tmp11, 136(ws), 0, 0
+            ps_add      tmp8, tmp6, tmp5
+            psq_l       tmp12, 72(ws), 0, 0
+            ps_add      tmp9, tmp4, tmp7
+            psq_l       tmp13, 200(ws), 0, 0
+            ps_sub      tmp6, tmp6, tmp5
+            addi        ws, ws, 8
+            ps_sub      tmp4, tmp4, tmp7
+            ps_add      tmp7, tmp9, tmp8
+            ps_sub      tmp5, tmp9, tmp8
+            ps_add      tmp8, tmp6, tmp4
+            ps_add      tmp9, tmp0, tmp7
+            ps_sub      tmp21, tmp0, tmp7
+            ps_mul      tmp8, tmp8, cc2
+            ps_madd     tmp6, tmp6, cc2c6a, tmp8
+            ps_sub      tmp6, tmp6, tmp7
+            psq_st      tmp9, 0(out0), 0, 6
+            ps_msub     tmp4, tmp4, cc2c6s, tmp8
+            ps_msub     tmp5, tmp5, cc4, tmp6
+            ps_add      tmp9, tmp1, tmp6
+            ps_sub      tmp20, tmp1, tmp6
+            psq_st      tmp9, 8(out0), 0, 6
+            ps_add      tmp4, tmp4, tmp5
+            ps_add      tmp8, tmp2, tmp5
+            psq_st      tmp8, 16(out0), 0, 6
+            ps_sub      tmp9, tmp3, tmp4
+            ps_add      tmp0, tmp3, tmp4
+            psq_st      tmp9, 24(out0), 0, 6
+            ps_add      tmp6, tmp10, tmp11
+            ps_sub      tmp1, tmp2, tmp5
+            psq_st      tmp0, 0(out1), 0, 6
+            ps_sub      tmp8, tmp10, tmp11
+            ps_add      tmp6, tmp6, bias
+            psq_st      tmp1, 8(out1), 0, 6
+            ps_add      tmp7, tmp12, tmp13
+            ps_sub      tmp9, tmp12, tmp13
+            psq_st      tmp20, 16(out1), 0, 6
+            addi        itmp1, itmp1, 2
+            add         out0, obase, itmp1
+            ps_add      tmp0, tmp6, tmp7
+            psq_st      tmp21, 24(out1), 0, 6
+            addi        itmp2, itmp2, 2
+            ps_add      tmp8, tmp8, bias
+            add         out1, obase, itmp2
+            bdnz        _loopHead2
+            ps_msub     tmp9, tmp9, cc4, tmp7
+            psq_l       tmp4, 32(ws), 0, 0
+            ps_sub      tmp3, tmp6, tmp7
+            psq_l       tmp5, 96(ws), 0, 0
+            psq_l       tmp6, 160(ws), 0, 0
+            psq_l       tmp7, 224(ws), 0, 0
+            ps_add      tmp1, tmp8, tmp9
+            ps_sub      tmp2, tmp8, tmp9
+            ps_add      tmp8, tmp6, tmp5
+            ps_add      tmp9, tmp4, tmp7
+            ps_sub      tmp6, tmp6, tmp5
+            ps_sub      tmp4, tmp4, tmp7
+            ps_add      tmp7, tmp9, tmp8
+            ps_sub      tmp5, tmp9, tmp8
+            ps_add      tmp8, tmp6, tmp4
+            ps_add      tmp9, tmp0, tmp7
+            ps_sub      tmp21, tmp0, tmp7
+            ps_mul      tmp8, tmp8, cc2
+            ps_madd     tmp6, tmp6, cc2c6a, tmp8
+            psq_st      tmp9, 0(out0), 0, 6
+            ps_msub     tmp4, tmp4, cc2c6s, tmp8
+            ps_sub      tmp6, tmp6, tmp7
+            psq_st      tmp21, 24(out1), 0, 6
+            ps_msub     tmp5, tmp5, cc4, tmp6
+            ps_add      tmp9, tmp1, tmp6
+            ps_sub      tmp20, tmp1, tmp6
+            psq_st      tmp9, 8(out0), 0, 6
+            ps_add      tmp8, tmp2, tmp5
+            ps_add      tmp4, tmp4, tmp5
+            psq_st      tmp8, 16(out0), 0, 6
+            ps_sub      tmp9, tmp3, tmp4
+            psq_st      tmp20, 16(out1), 0, 6
+            ps_add      tmp0, tmp3, tmp4
+            psq_st      tmp9, 24(out0), 0, 6
+            ps_sub      tmp1, tmp2, tmp5
+            psq_st      tmp0, 0(out1), 0, 6
+            psq_st      tmp1, 8(out1), 0, 6
+        }
+        // clang-format on
+    }
 }
 
 static void __THPDecompressiMCURow640x480(void) {
@@ -697,6 +1350,814 @@ static void __THPDecompressiMCURowNxN(void) {
     __THPInfo->dLC[0] += 4 * 64 * (width / 16);
     __THPInfo->dLC[1] += 64 * (width / 16);
     __THPInfo->dLC[2] += 64 * (width / 16);
+}
+
+// Decodes the next Huffman code. The first five bits are looked up in a table, longer codes are read bit by bit. cnt is the
+// number of the next bit of the current word, from 1 to 32, and 33 after the last one.
+static inline s32 __THPHuffDecodeTab(register THPFileInfo* info, register THPHuffmanTab* h) {
+    register s32 code;
+    register u32 cnt;
+    register u32 cb;
+    register u32 increment;
+    register s32 tmp;
+
+    // clang-format off
+    asm {
+            lwz         cnt, THPFileInfo.cnt(info)
+            addi        code, cnt, 4
+            lwz         cb, THPFileInfo.currByte(info)
+            cmpwi       cnt, 28
+            rlwnm       tmp, cb, code, 27, 31
+            addi        increment, h, THPHuffmanTab.increment
+            bgt         _notEnoughBits
+
+            lbzx        code, h, tmp
+            lbzx        increment, increment, tmp
+            cmpwi       code, 0xFF
+            beq         _moreThan5Bits
+            add         cnt, cnt, increment
+            stw         cnt, THPFileInfo.cnt(info)
+    }
+    // clang-format on
+    return code;
+
+    {
+        register s32* maxCodePtr;
+        register u32 maxCode;
+
+        // clang-format off
+        asm {
+        _moreThan5Bits:
+            addi        maxCodePtr, h, THPHuffmanTab.maxCode + 20
+            li          code, 5
+            addi        cnt, cnt, 5
+
+        _nextBit:
+            cmpwi       cnt, 33
+            slwi        tmp, tmp, 1
+            beq         _nextWord
+            rlwnm       increment, cb, cnt, 31, 31
+            lwzu        maxCode, 4(maxCodePtr)
+            or          tmp, tmp, increment
+            addi        cnt, cnt, 1
+            b           _compare
+
+        _nextWord:
+            lwz         increment, THPFileInfo.c(info)
+            li          cnt, 1
+            lwzu        cb, 4(increment)
+            lwzu        maxCode, 4(maxCodePtr)
+            rlwimi      tmp, cb, 1, 31, 31
+            stw         increment, THPFileInfo.c(info)
+            stw         cb, THPFileInfo.currByte(info)
+            b           _compareInNextWord
+
+        _nextBitInNextWord:
+            slwi        tmp, tmp, 1
+            rlwnm       increment, cb, cnt, 31, 31
+            lwzu        maxCode, 4(maxCodePtr)
+            or          tmp, tmp, increment
+
+        _compareInNextWord:
+            cmpw        tmp, maxCode
+            addi        cnt, cnt, 1
+            addi        code, code, 1
+            bgt         _nextBitInNextWord
+            b           _found
+
+        _compare:
+            cmpw        tmp, maxCode
+            addi        code, code, 1
+            bgt         _nextBit
+        }
+        // clang-format on
+    }
+
+_found:
+    info->cnt = cnt;
+    return h->Vij[(s32)(tmp + h->valPtr[code])];
+
+    // clang-format off
+    asm {
+        _notEnoughBits:
+            cmpwi       cnt, 33
+            lwz         tmp, THPFileInfo.c(info)
+            beq         _noBits
+            cmpwi       cnt, 32
+            rlwnm       code, cb, code, 27, 31
+            beq         _oneBit
+
+            lbzx        tmp, h, code
+            lbzx        increment, increment, code
+            cmpwi       tmp, 0xFF
+            add         code, cnt, increment
+            beq         _readToEndOfWord
+            cmpwi       code, 33
+            stw         code, THPFileInfo.cnt(info)
+            bgt         _readToEndOfWord
+    }
+    // clang-format on
+    return tmp;
+
+    // clang-format off
+    asm {
+        _oneBit:
+            lwzu        cb, 4(tmp)
+            stw         tmp, THPFileInfo.c(info)
+            rlwimi      code, cb, 4, 28, 31
+            lbzx        tmp, h, code
+            lbzx        increment, increment, code
+            cmpwi       tmp, 0xFF
+            stw         increment, THPFileInfo.cnt(info)
+            stw         cb, THPFileInfo.currByte(info)
+            beq         _oneBitLongCode
+    }
+    // clang-format on
+    return tmp;
+
+    {
+        register s32* maxCodePtr;
+        register u32 maxCode;
+
+        // clang-format off
+        asm {
+        _oneBitLongCode:
+            slwi        tmp, code, 27
+            addi        maxCodePtr, h, THPHuffmanTab.maxCode + 20
+            rlwimi      tmp, cb, 31, 1, 31
+            li          cnt, 5
+
+        _oneBitNextBit:
+            subfic      cb, cnt, 31
+            lwzu        maxCode, 4(maxCodePtr)
+            srw         code, tmp, cb
+            addi        cnt, cnt, 1
+            cmpw        code, maxCode
+            bgt         _oneBitNextBit
+        }
+        // clang-format on
+    }
+
+    info->cnt = cnt;
+_foundInWord:
+    return h->Vij[(s32)(code + h->valPtr[cnt])];
+
+    // clang-format off
+    asm {
+        _noBits:
+            lwzu        cb, 4(tmp)
+            stw         tmp, THPFileInfo.c(info)
+            srwi        code, cb, 27
+            lbzx        cnt, h, code
+            lbzx        increment, increment, code
+            cmpwi       cnt, 0xFF
+            stw         cb, THPFileInfo.currByte(info)
+            addi        increment, increment, 1
+            beq         _noBitsLongCode
+            stw         increment, THPFileInfo.cnt(info)
+    }
+    // clang-format on
+    return cnt;
+
+_noBitsLongCode:
+    cnt = 5;
+    do {
+        // clang-format off
+        asm {
+            subfic      tmp, cnt, 31
+            addi        cnt, cnt, 1
+            srw         code, cb, tmp
+        }
+        // clang-format on
+    } while (code > h->maxCode[cnt]);
+    info->cnt = cnt + 1;
+    goto _foundInWord;
+
+_readToEndOfWord:
+    {
+        // Later the address of the entry of maxCode
+        register u32 mask = 0xFFFFFFFF << (33 - cnt);
+        register u32 maxCode;
+
+        // clang-format off
+        asm {
+            lwz         tmp, THPFileInfo.c(info)
+            andc        code, cb, mask
+            addi        mask, h, THPHuffmanTab.maxCode
+            subfic      maxCode, cnt, 33
+            lwzu        cb, 4(tmp)
+            addi        cnt, maxCode, 1
+            slwi        maxCode, maxCode, 2
+            stw         cb, THPFileInfo.currByte(info)
+            add         mask, mask, maxCode
+            slwi        code, code, 1
+            stw         tmp, THPFileInfo.c(info)
+            rlwimi      code, cb, 1, 31, 31
+            li          tmp, 2
+            lwzu        maxCode, 4(mask)
+            b           _compareLast
+
+        _nextBitLast:
+            slwi        code, code, 1
+            lwzu        maxCode, 4(mask)
+            add         code, code, increment
+            addi        tmp, tmp, 1
+            addi        cnt, cnt, 1
+
+        _compareLast:
+            cmpw        code, maxCode
+            rlwnm       increment, cb, tmp, 31, 31
+            bgt         _nextBitLast
+        }
+        // clang-format on
+    }
+
+    info->cnt = tmp;
+    return h->Vij[(s32)(code + h->valPtr[cnt])];
+}
+
+static void __THPHuffDecodeDCTCompY(register THPFileInfo* info, THPCoeff* block) {
+    {
+        register s32 t;
+        register THPCoeff diff;
+
+        __dcbz(block, 0);
+        t = __THPHuffDecodeTab(info, Ydchuff);
+        __dcbz(block, 32);
+        diff = 0;
+        __dcbz(block, 64);
+
+        if (t) {
+            register s32 v;
+            register u32 cb;
+            register u32 cnt;
+            register u32 cnt33;
+            register u32 tmp;
+            register u32 cnt1;
+            register u32 tmp1;
+
+            // clang-format off
+            asm {
+            lwz         cnt, THPFileInfo.cnt(info)
+            subfic      cnt33, cnt, 33
+            lwz         cb, THPFileInfo.currByte(info)
+            subfc.      tmp, cnt33, t
+            subi        cnt1, cnt, 1
+            bgt         _notEnoughBitsDC
+
+            add         v, cnt, t
+            stw         v, THPFileInfo.cnt(info)
+            slw         cnt, cb, cnt1
+            subfic      v, t, 32
+            srw         diff, cnt, v
+            b           _doneDC
+
+        _notEnoughBitsDC:
+            slw         v, cb, cnt1
+            lwz         tmp1, THPFileInfo.c(info)
+            lwzu        cb, 4(tmp1)
+            addi        tmp, tmp, 1
+            stw         cb, THPFileInfo.currByte(info)
+            srw         cb, cb, cnt33
+            stw         tmp1, THPFileInfo.c(info)
+            add         v, cb, v
+            stw         tmp, THPFileInfo.cnt(info)
+            subfic      tmp, t, 32
+            srw         diff, v, tmp
+
+        _doneDC:
+            }
+            // clang-format on
+
+            if (__cntlzw(diff) > 32 - t) {
+                diff += (0xFFFFFFFF << t) + 1;
+            }
+        }
+
+        __dcbz(block, 96);
+        info->components[0].predDC += diff;
+        block[0] = info->components[0].predDC;
+    }
+
+    {
+        register s32 k;
+        register s32 code;
+        register u32 cnt;
+        register u32 cb;
+        register u32 increment;
+        register s32 tmp;
+        register THPHuffmanTab* h = Yachuff;
+
+        // clang-format off
+        asm {
+            lwz         cnt, THPFileInfo.cnt(info)
+            addi        increment, h, THPHuffmanTab.increment
+            lwz         cb, THPFileInfo.currByte(info)
+        }
+        // clang-format on
+
+        for (k = 1; k < 64; k++) {
+            register s32 ssss;
+            register s32 rrrr;
+
+            // clang-format off
+            asm {
+            addi        code, cnt, 4
+            cmpwi       cnt, 28
+            rlwnm       tmp, cb, code, 27, 31
+            bgt         _notEnoughBits
+
+            lbzx        ssss, h, tmp
+            lbzx        code, increment, tmp
+            cmpwi       ssss, 0xFF
+            beq         _moreThan5Bits
+            add         cnt, cnt, code
+            b           _decoded
+            }
+            // clang-format on
+
+            {
+                register s32* maxCodePtr;
+                register u32 maxCode;
+
+                // clang-format off
+                asm {
+        _moreThan5Bits:
+            addi        maxCodePtr, h, THPHuffmanTab.maxCode + 20
+            li          code, 5
+            addi        cnt, cnt, 5
+
+        _nextBit:
+            cmpwi       cnt, 33
+            slwi        tmp, tmp, 1
+            beq         _nextWord
+            rlwnm       ssss, cb, cnt, 31, 31
+            lwzu        maxCode, 4(maxCodePtr)
+            or          tmp, tmp, ssss
+            addi        cnt, cnt, 1
+            b           _compare
+
+        _nextWord:
+            lwz         ssss, THPFileInfo.c(info)
+            li          cnt, 1
+            lwzu        cb, 4(ssss)
+            lwzu        maxCode, 4(maxCodePtr)
+            rlwimi      tmp, cb, 1, 31, 31
+            stw         ssss, THPFileInfo.c(info)
+            b           _compareInNextWord
+
+        _nextBitInNextWord:
+            slwi        tmp, tmp, 1
+            rlwnm       ssss, cb, cnt, 31, 31
+            lwzu        maxCode, 4(maxCodePtr)
+            or          tmp, tmp, ssss
+
+        _compareInNextWord:
+            cmpw        tmp, maxCode
+            addi        cnt, cnt, 1
+            addi        code, code, 1
+            bgt         _nextBitInNextWord
+            b           _found
+
+        _compare:
+            cmpw        tmp, maxCode
+            addi        code, code, 1
+            bgt         _nextBit
+                }
+                // clang-format on
+            }
+
+        _found:
+            ssss = h->Vij[(s32)(tmp + h->valPtr[code])];
+            goto _decoded;
+
+            // clang-format off
+            asm {
+        _notEnoughBits:
+            cmpwi       cnt, 33
+            lwz         tmp, THPFileInfo.c(info)
+            beq         _noBits
+            cmpwi       cnt, 32
+            rlwnm       code, cb, code, 27, 31
+            beq         _oneBit
+
+            lbzx        ssss, h, code
+            lbzx        rrrr, increment, code
+            cmpwi       ssss, 0xFF
+            add         code, cnt, rrrr
+            beq         _readToEndOfWord
+            cmpwi       code, 33
+            bgt         _readToEndOfWord
+            mr          cnt, code
+            b           _decoded
+
+        _noBits:
+            lwzu        cb, 4(tmp)
+            stw         tmp, THPFileInfo.c(info)
+            srwi        code, cb, 27
+            lbzx        ssss, h, code
+            lbzx        tmp, increment, code
+            cmpwi       ssss, 0xFF
+            addi        cnt, tmp, 1
+            beq         _noBitsLongCode
+            b           _decoded
+            }
+            // clang-format on
+
+        _noBitsLongCode:
+            ssss = 5;
+            do {
+                // clang-format off
+                asm {
+            subfic      tmp, ssss, 31
+            addi        ssss, ssss, 1
+            srw         code, cb, tmp
+                }
+                // clang-format on
+            } while (code > h->maxCode[ssss]);
+            cnt = ssss + 1;
+            ssss = h->Vij[(s32)(code + h->valPtr[ssss])];
+            goto _decoded;
+
+            // clang-format off
+            asm {
+        _oneBit:
+            lwzu        cb, 4(tmp)
+            stw         tmp, THPFileInfo.c(info)
+            rlwimi      code, cb, 4, 28, 31
+            lbzx        ssss, h, code
+            lbzx        cnt, increment, code
+            cmpwi       ssss, 0xFF
+            beq         _oneBitLongCode
+            b           _decoded
+            }
+            // clang-format on
+
+            {
+                register s32* maxCodePtr;
+                register u32 maxCode;
+
+                // clang-format off
+                asm {
+        _oneBitLongCode:
+            slwi        tmp, code, 27
+            addi        maxCodePtr, h, THPHuffmanTab.maxCode + 20
+            rlwimi      tmp, cb, 31, 1, 31
+            li          cnt, 5
+
+        _oneBitNextBit:
+            subfic      ssss, cnt, 31
+            lwzu        maxCode, 4(maxCodePtr)
+            srw         code, tmp, ssss
+            addi        cnt, cnt, 1
+            cmpw        code, maxCode
+            bgt         _oneBitNextBit
+                }
+                // clang-format on
+            }
+
+            ssss = h->Vij[(s32)(code + h->valPtr[cnt])];
+            goto _decoded;
+
+        _readToEndOfWord:
+            {
+                // Later the address of the entry of maxCode
+                register u32 mask = 0xFFFFFFFF << (33 - cnt);
+                register u32 maxCode;
+
+                // clang-format off
+                asm {
+            lwz         tmp, THPFileInfo.c(info)
+            andc        code, cb, mask
+            addi        mask, h, THPHuffmanTab.maxCode
+            subfic      maxCode, cnt, 33
+            lwzu        cb, 4(tmp)
+            addi        ssss, maxCode, 1
+            slwi        maxCode, maxCode, 2
+            slwi        code, code, 1
+            stw         tmp, THPFileInfo.c(info)
+            add         mask, mask, maxCode
+            rlwimi      code, cb, 1, 31, 31
+            li          cnt, 2
+            lwzu        maxCode, 4(mask)
+            b           _compareLast
+
+        _nextBitLast:
+            slwi        code, code, 1
+            lwzu        maxCode, 4(mask)
+            add         code, code, rrrr
+            addi        cnt, cnt, 1
+            addi        ssss, ssss, 1
+
+        _compareLast:
+            cmpw        code, maxCode
+            rlwnm       rrrr, cb, cnt, 31, 31
+            bgt         _nextBitLast
+                }
+                // clang-format on
+            }
+
+            ssss = h->Vij[(s32)(code + h->valPtr[ssss])];
+
+            // clang-format off
+            asm {
+        _decoded:
+            andi.       rrrr, ssss, 15
+            srawi       ssss, ssss, 4
+            beq         _noValue
+            }
+            // clang-format on
+
+            {
+                register u32 cnt1;
+                register s32 v;
+
+                k += ssss;
+
+                // clang-format off
+                asm {
+            subfic      code, cnt, 33
+            subfc.      tmp, code, rrrr
+            subi        cnt1, cnt, 1
+            bgt         _notEnoughBitsAC
+
+            add         cnt, cnt, rrrr
+            slw         v, cb, cnt1
+            subfic      cnt1, rrrr, 32
+            srw         ssss, v, cnt1
+            b           _doneAC
+
+        _notEnoughBitsAC:
+            slw         cnt1, cb, cnt1
+            lwz         v, THPFileInfo.c(info)
+            lwzu        cb, 4(v)
+            addi        cnt, tmp, 1
+            stw         v, THPFileInfo.c(info)
+            srw         v, cb, code
+            add         cnt1, v, cnt1
+            subfic      tmp, rrrr, 32
+            srw         ssss, cnt1, tmp
+
+        _doneAC:
+                }
+                // clang-format on
+
+                if (__cntlzw(ssss) > 32 - rrrr) {
+                    ssss += (0xFFFFFFFF << rrrr) + 1;
+                }
+
+                block[__THPJpegNaturalOrder[k]] = (THPCoeff)ssss;
+                goto _nextCoefficient;
+            }
+
+        _noValue:
+            if (ssss != 15) {
+                break;
+            }
+            k += 15;
+
+        _nextCoefficient:;
+        }
+
+        info->cnt = cnt;
+        info->currByte = cb;
+    }
+}
+
+static void __THPHuffDecodeDCTCompU(register THPFileInfo* info, THPCoeff* block) {
+    register s32 t;
+    register THPCoeff diff;
+    register s32 v;
+    register u32 cb;
+    register u32 cnt;
+    register u32 cnt33;
+    register u32 tmp;
+    register u32 cnt1;
+    register u32 tmp1;
+    register s32 k;
+    register s32 ssss;
+    register s32 rrrr;
+
+    __dcbz(block, 0);
+    t = __THPHuffDecodeTab(info, Udchuff);
+    __dcbz(block, 32);
+    diff = 0;
+    __dcbz(block, 64);
+
+    if (t) {
+        // clang-format off
+        asm {
+            lwz         cnt, THPFileInfo.cnt(info)
+            subfic      cnt33, cnt, 33
+            lwz         cb, THPFileInfo.currByte(info)
+            subfc.       tmp, cnt33, t
+            subi        cnt1, cnt, 1
+            bgt         _notEnoughBitsDC
+
+            add         v, cnt, t
+            stw         v, THPFileInfo.cnt(info)
+            slw         cnt, cb, cnt1
+            subfic      v, t, 32
+            srw         diff, cnt, v
+            b           _doneDC
+
+        _notEnoughBitsDC:
+            slw         v, cb, cnt1
+            lwz         tmp1, THPFileInfo.c(info)
+            lwzu        cb, 4(tmp1)
+            addi        tmp, tmp, 1
+            stw         cb, THPFileInfo.currByte(info)
+            srw         cb, cb, cnt33
+            stw         tmp1, THPFileInfo.c(info)
+            add         v, cb, v
+            stw         tmp, THPFileInfo.cnt(info)
+            subfic      tmp, t, 32
+            srw         diff, v, tmp
+
+        _doneDC:
+        }
+        // clang-format on
+
+        if (__cntlzw(diff) > 32 - t) {
+            diff += (0xFFFFFFFF << t) + 1;
+        }
+    }
+
+    __dcbz(block, 96);
+    info->components[1].predDC += diff;
+    block[0] = info->components[1].predDC;
+
+    for (k = 1; k < 64; k++) {
+        t = __THPHuffDecodeTab(info, Uachuff);
+        rrrr = t >> 4;
+        ssss = t & 15;
+
+        if (ssss) {
+            k += rrrr;
+
+            // clang-format off
+            asm {
+            lwz         cnt, THPFileInfo.cnt(info)
+            subfic      cnt33, cnt, 33
+            lwz         cb, THPFileInfo.currByte(info)
+            subf.       tmp, cnt33, ssss
+            subi        cnt1, cnt, 1
+            bgt         _notEnoughBitsAC
+
+            add         v, cnt, ssss
+            stw         v, THPFileInfo.cnt(info)
+            slw         cnt, cb, cnt1
+            subfic      v, ssss, 32
+            srw         rrrr, cnt, v
+            b           _doneAC
+
+        _notEnoughBitsAC:
+            slw         v, cb, cnt1
+            lwz         tmp1, THPFileInfo.c(info)
+            lwzu        cb, 4(tmp1)
+            addi        tmp, tmp, 1
+            stw         cb, THPFileInfo.currByte(info)
+            srw         cb, cb, cnt33
+            stw         tmp1, THPFileInfo.c(info)
+            add         v, cb, v
+            stw         tmp, THPFileInfo.cnt(info)
+            subfic      tmp, ssss, 32
+            srw         rrrr, v, tmp
+
+        _doneAC:
+            }
+            // clang-format on
+
+            if (__cntlzw(rrrr) > 32 - ssss) {
+                rrrr += (0xFFFFFFFF << ssss) + 1;
+            }
+
+            block[__THPJpegNaturalOrder[k]] = (THPCoeff)rrrr;
+        } else {
+            if (rrrr != 15) {
+                break;
+            }
+            k += 15;
+        }
+    }
+}
+
+static void __THPHuffDecodeDCTCompV(register THPFileInfo* info, THPCoeff* block) {
+    register s32 t;
+    register THPCoeff diff;
+    register s32 v;
+    register u32 cb;
+    register u32 cnt;
+    register u32 cnt33;
+    register u32 tmp;
+    register u32 cnt1;
+    register u32 tmp1;
+    register s32 k;
+    register s32 ssss;
+    register s32 rrrr;
+
+    __dcbz(block, 0);
+    t = __THPHuffDecodeTab(info, Vdchuff);
+    __dcbz(block, 32);
+    diff = 0;
+    __dcbz(block, 64);
+
+    if (t) {
+        // clang-format off
+        asm {
+            lwz         cnt, THPFileInfo.cnt(info)
+            subfic      cnt33, cnt, 33
+            lwz         cb, THPFileInfo.currByte(info)
+            subf.        tmp, cnt33, t
+            subi        cnt1, cnt, 1
+            bgt         _notEnoughBitsDC
+
+            add         v, cnt, t
+            stw         v, THPFileInfo.cnt(info)
+            slw         cnt, cb, cnt1
+            subfic      v, t, 32
+            srw         diff, cnt, v
+            b           _doneDC
+
+        _notEnoughBitsDC:
+            slw         v, cb, cnt1
+            lwz         tmp1, THPFileInfo.c(info)
+            lwzu        cb, 4(tmp1)
+            addi        tmp, tmp, 1
+            stw         cb, THPFileInfo.currByte(info)
+            srw         cb, cb, cnt33
+            stw         tmp1, THPFileInfo.c(info)
+            add         v, cb, v
+            stw         tmp, THPFileInfo.cnt(info)
+            subfic      tmp, t, 32
+            srw         diff, v, tmp
+
+        _doneDC:
+        }
+        // clang-format on
+
+        if (__cntlzw(diff) > 32 - t) {
+            diff += (0xFFFFFFFF << t) + 1;
+        }
+    }
+
+    __dcbz(block, 96);
+    info->components[2].predDC += diff;
+    block[0] = info->components[2].predDC;
+
+    for (k = 1; k < 64; k++) {
+        t = __THPHuffDecodeTab(info, Vachuff);
+        rrrr = t >> 4;
+        ssss = t & 15;
+
+        if (ssss) {
+            k += rrrr;
+
+            // clang-format off
+            asm {
+            lwz         cnt, THPFileInfo.cnt(info)
+            subfic      cnt33, cnt, 33
+            lwz         cb, THPFileInfo.currByte(info)
+            subf.       tmp, cnt33, ssss
+            subi        cnt1, cnt, 1
+            bgt         _notEnoughBitsAC
+
+            add         v, cnt, ssss
+            stw         v, THPFileInfo.cnt(info)
+            slw         cnt, cb, cnt1
+            subfic      v, ssss, 32
+            srw         rrrr, cnt, v
+            b           _doneAC
+
+        _notEnoughBitsAC:
+            slw         v, cb, cnt1
+            lwz         tmp1, THPFileInfo.c(info)
+            lwzu        cb, 4(tmp1)
+            addi        tmp, tmp, 1
+            stw         cb, THPFileInfo.currByte(info)
+            srw         cb, cb, cnt33
+            stw         tmp1, THPFileInfo.c(info)
+            add         v, cb, v
+            stw         tmp, THPFileInfo.cnt(info)
+            subfic      tmp, ssss, 32
+            srw         rrrr, v, tmp
+
+        _doneAC:
+            }
+            // clang-format on
+
+            if (__cntlzw(rrrr) > 32 - ssss) {
+                rrrr += (0xFFFFFFFF << ssss) + 1;
+            }
+
+            block[__THPJpegNaturalOrder[k]] = (THPCoeff)rrrr;
+        } else {
+            if (rrrr != 15) {
+                break;
+            }
+            k += 15;
+        }
+    }
 }
 
 BOOL THPInit(void) {

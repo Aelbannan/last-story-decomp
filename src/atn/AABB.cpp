@@ -11,12 +11,6 @@
 #include <float.h>
 #include <math.h>
 
-extern "C" {
-// Not declared in revolution/MTX.h.
-void PSMTX44Concat(const Mtx44 a, const Mtx44 b, Mtx44 ab);                                // 0x805F9640
-void PSMTX44MultVecArray(const Mtx44 matrix, const Vec* src, Vec* dst, u32 count);  // 0x805F97D0
-}
-
 namespace atn {
 
 // The inlined functions of this file have descriptive names.

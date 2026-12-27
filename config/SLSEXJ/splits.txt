@@ -2990,6 +2990,7 @@ MP/D2AMpMenuFriendRoom.cpp:
 	.rodata     start:0x80758600 end:0x80758848
 	.data       start:0x80790C08 end:0x80790C48
 	.sdata      start:0x8087E108 end:0x8087E118
+	.sbss       start:0x8087F5B8 end:0x8087F5C0
 	.sdata2     start:0x808873D0 end:0x808873F8
 
 MP/D2AMpMenuLobby.cpp:
@@ -3992,8 +3993,11 @@ revolution/mtx/mtxvec.c:
 	.text       start:0x805F93C0 end:0x805F94B0 align:16
 
 revolution/mtx/mtx44.c:
-	.text       start:0x805F94B0 end:0x805F9638
+	.text       start:0x805F94B0 end:0x805F9750
 	.sdata2     start:0x80888560 end:0x80888578
+
+revolution/mtx/mtx44vec.c:
+	.text       start:0x805F9750 end:0x805F98D0
 
 revolution/mtx/vec.c:
 	.text       start:0x805F98D0 end:0x805F99F0

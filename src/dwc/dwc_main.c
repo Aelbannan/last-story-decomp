@@ -71,7 +71,6 @@ static inline void DWCi_CacheHostNames(void);
 static void DWCi_SetState(int state);
 static BOOL DWCi_IsMatched(void);
 static void DWCi_CloseQr2(void);
-static void DWCi_PrintNodes(void);
 static int DWCi_DeleteNode(u8 aid);
 static void fn_806B1B60(int error, int profileId, void* param);
 static void fn_806B1CD0(int error, BOOL changed, void* param);
@@ -946,6 +945,8 @@ static void fn_806B1CD0(int error, BOOL changed, void* param) {
 }
 
 static void fn_806B1CF0(int error, BOOL cancel, BOOL self, BOOL isServer, int index, void* param) {
+    int i;
+
     if (error == 0 && cancel) {
         if (sControl->mMatch.mState == 0) {
             DWCi_SetState(DWC_STATE_ONLINE);
@@ -956,7 +957,23 @@ static void fn_806B1CF0(int error, BOOL cancel, BOOL self, BOOL isServer, int in
     }
 
     if (error == 0) {
-        DWCi_PrintNodes();
+        // the list is printed by the same lines in 0x806B2600; as a function of its own the loops get other registers
+        fn_806A76B0(DWC_DEBUG, "[**node info]\n");
+        for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
+            fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d, pid = %u, qr2 pub adr=%s\n", i,
+                        sControl->mMatch.mNodeList.mNodes[i].mAid, sControl->mMatch.mNodeList.mNodes[i].mProfileId,
+                        gt2AddressToString(sControl->mMatch.mNodeList.mNodes[i].mPublicIp,
+                                           sControl->mMatch.mNodeList.mNodes[i].mPublicPort, NULL));
+        }
+
+        fn_806A76B0(DWC_DEBUG, "[**user data]\n");
+        for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
+            u8* userData = sControl->mMatch.mNodeList.mNodes[i].mUserData;
+
+            fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d  buf[ 0=%d 1=%d 2=%d 3=%d ]\n", i,
+                        sControl->mMatch.mNodeList.mNodes[i].mAid, userData[0], userData[1],
+                        userData[2], userData[3]);
+        }
     }
 
     if (!sControl->mMatch.mIsClosingAll) {
@@ -966,27 +983,6 @@ static void fn_806B1CF0(int error, BOOL cancel, BOOL self, BOOL isServer, int in
     if (error != 0 && sControl != NULL &&
         (sControl->mState == DWC_STATE_MATCHING || sControl->mState == DWC_STATE_CONNECTED)) {
         DWCi_SetState(DWC_STATE_ONLINE);
-    }
-}
-
-static void DWCi_PrintNodes(void) {
-    int i;
-
-    fn_806A76B0(DWC_DEBUG, "[**node info]\n");
-    for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
-        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d, pid = %u, qr2 pub adr=%s\n", i,
-                    sControl->mMatch.mNodeList.mNodes[i].mAid, sControl->mMatch.mNodeList.mNodes[i].mProfileId,
-                    gt2AddressToString(sControl->mMatch.mNodeList.mNodes[i].mPublicIp,
-                                       sControl->mMatch.mNodeList.mNodes[i].mPublicPort, NULL));
-    }
-
-    fn_806A76B0(DWC_DEBUG, "[**user data]\n");
-    for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
-        u8* userData = sControl->mMatch.mNodeList.mNodes[i].mUserData;
-
-        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d  buf[ 0=%d 1=%d 2=%d 3=%d ]\n", i,
-                    sControl->mMatch.mNodeList.mNodes[i].mAid, userData[0], userData[1],
-                    userData[2], userData[3]);
     }
 }
 
@@ -1349,7 +1345,22 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
         fn_806BB440(1);
     }
 
-    DWCi_PrintNodes();
+    fn_806A76B0(DWC_DEBUG, "[**node info]\n");
+    for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
+        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d, pid = %u, qr2 pub adr=%s\n", i,
+                    sControl->mMatch.mNodeList.mNodes[i].mAid, sControl->mMatch.mNodeList.mNodes[i].mProfileId,
+                    gt2AddressToString(sControl->mMatch.mNodeList.mNodes[i].mPublicIp,
+                                       sControl->mMatch.mNodeList.mNodes[i].mPublicPort, NULL));
+    }
+
+    fn_806A76B0(DWC_DEBUG, "[**user data]\n");
+    for (i = 0; i < sControl->mMatch.mNodeList.mNodeNum; i++) {
+        u8* userData = sControl->mMatch.mNodeList.mNodes[i].mUserData;
+
+        fn_806A76B0(DWC_DEBUG, "[%02d] aid = %d  buf[ 0=%d 1=%d 2=%d 3=%d ]\n", i,
+                    sControl->mMatch.mNodeList.mNodes[i].mAid, userData[0], userData[1],
+                    userData[2], userData[3]);
+    }
     if (sControl->mMatch.mRole == 2) {
         qr2_send_statechanged(sControl->mMatch.mQr2);
     }

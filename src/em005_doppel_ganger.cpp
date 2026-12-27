@@ -45,19 +45,6 @@ static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
     return front;
 }
 
-// Area of a skill of this type that belongs to the character. The name is descriptive.
-static inline SkillEffect* FindEffect(const CharaTask* owner, int type) {
-    SkillEffect* result = 0;
-    for (int i = 0; i < 32; i++) {
-        SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
-        if (effect->IsActive() && effect->mOwner == owner && effect->mSkill != 0 && effect->mSkill->mType == type) {
-            result = effect;
-            break;
-        }
-    }
-    return result;
-}
-
 // Tests the damage actions that the copy cannot interrupt. The name is descriptive.
 static inline bool IsInDamageAction(const CharaTask* chara) {
     bool result = false;
@@ -849,7 +836,15 @@ void Em005DoppelGanger::fn_80253C9C() {
 
 int ControlCall::VFunc01() {
     int result = 0;
-    SkillEffect* effect = FindEffect(mOwner, 5);
+    const CharaTask* owner = mOwner;
+    SkillEffect* effect = 0;
+    for (int i = 0; i < 32; i++) {
+        SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
+        if (other->IsActive() && other->mOwner == owner && other->mSkill != 0 && other->mSkill->mType == 5) {
+            effect = other;
+            break;
+        }
+    }
     if (effect == 0) {
         result = 1;
     }

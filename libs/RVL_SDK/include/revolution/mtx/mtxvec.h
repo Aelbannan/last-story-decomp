@@ -8,6 +8,7 @@ extern "C" {
 #endif
 
 void PSMTXMultVec(const Mtx mtx, const Vec* vec, Vec* out);
+void PSMTXMultVecArray(const Mtx mtx, const Vec* src, Vec* dst, u32 count);
 void PSMTXMultVecSR(const Mtx, const Vec*, Vec*);
 void PSMTXMultVecArraySR();
 

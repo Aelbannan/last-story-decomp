@@ -897,7 +897,7 @@ inline void ReplayBuffer::EraseEffect(const atn::EffFile* file) {
 }
 
 void ReplayBuffer::fn_80570A78(const atn::EfpFile& efp) {
-    const atn::EfpData* data = efp.mField00;
+    const atn::EfpData* data = efp.GetData();
     if (data != 0) {
         for (unsigned int i = 0; i < data->mEntries.size(); i++) {
             const atn::EfpData::Entry& entry = data->mEntries[i];
