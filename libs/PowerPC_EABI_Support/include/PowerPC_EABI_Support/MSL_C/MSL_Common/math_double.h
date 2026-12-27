@@ -36,7 +36,9 @@ inline float sinf(float x) {
     return sin(x);
 }
 
-float sqrtf(float x);
+inline float sqrtf(float x) {
+    return sqrt(x);
+}
 
 inline float tanf(float x) {
     return tan(x);

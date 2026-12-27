@@ -1,15 +1,10 @@
 #include "gmk/ShakeCamera.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
+#include "math.h"
 #include "Random.h"
 #include "atn/SE.h"
 #include "atn/SoundManager.h"
-
-extern "C" double sqrt(double x);
-
-inline float sqrtf(float x) {
-    return (float)sqrt(x);
-}
 
 
 namespace gmk {

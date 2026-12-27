@@ -682,6 +682,7 @@ public:
     }
     int GetUnk12A7_04() const { return mUnk12A7_04; }                  // 0x80148334
     int GetUnk12A4_40() const { return mUnk12A4_40; }                  // 0x8014969C
+    int GetUnk12AA_02() const { return mUnk12AA_02; }                  // inlined in 0x801004FC
     const atn::Vector3& GetUnk574() const { return mUnk574; }
     void SetUnk574(const atn::Vector3& a) { mUnk574 = a; }  // inlined in chr/ControlDamage.cpp
     void fn_80198514(const atn::Vector3& a) { mUnk6B8 = a; }    // 0x80198514

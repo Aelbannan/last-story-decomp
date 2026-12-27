@@ -154,6 +154,9 @@ public:
     const atn::static_vector<SkillPack, 4>& GetUnk2CC() const { return mUnk2CC; }  // inlined in 0x800E9110 and 0x800E62AC
     void SetSkillPack(unsigned int index, const SkillPack& pack) { mUnk2CC[index] = pack; }  // 0x803396FC
     void SetOwner(CharaTask* owner) { mOwner = owner; }                             // 0x8052C670
+    // Inlined in 0x8010B398: the loops there add base and offset at every use, as with fn_80266FA4 of CharaTask.
+    atn::static_vector<db::wp::SP, 6>& GetUnk304() { return mUnk304; }
+    const atn::static_vector<db::wp::BuffSP, 8>& GetUnk380() const { return mUnk380; }
     void ClearUnk380() { mUnk380.clear(); }                                         // 0x8052C678
     void SetUnk2FC(float a) { mUnk2FC = a; }                                        // 0x80265804
 
