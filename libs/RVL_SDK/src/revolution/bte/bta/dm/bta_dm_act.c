@@ -318,7 +318,16 @@ extern unsigned char bta_dm_conn_srvcs[];
 extern struct bta_dm_compress_srvc_t bta_dm_compress_srvcs[5];
 extern const struct bta_dm_appl_info_t bta_security;
 extern const unsigned int bta_service_id_to_btm_srv_id_lkup_tbl[];
-extern unsigned char *p_bta_dm_rm_cfg;
+/* Role manager configuration; entry 0 holds the number of entries in app_id */
+typedef struct {
+    unsigned char id;
+    unsigned char app_id;
+    unsigned char cfg;
+} tBTA_DM_RM;
+
+#define BTA_ALL_APP_ID 0xFF
+
+extern tBTA_DM_RM *p_bta_dm_rm_cfg;
 extern unsigned char appl_trace_level;
 extern unsigned char bta_sys_cb[];
 extern int bdcmp(unsigned char *, unsigned char *);
@@ -795,6 +804,18 @@ void bta_dm_inq_cmpl(struct bta_dm_msg *p_data) {
 
 /* --- Verbatim-recovered functions (session transcript) --- */
 
+/* Report a remote name of zero length for a device whose name can't be read */
+static void bta_dm_send_empty_rmt_name(unsigned char *bd_addr) {
+    struct bta_dm_buf_t *p_buf;
+
+    if ((p_buf = (struct bta_dm_buf_t *)GKI_getbuf(0x110)) != NULL) {
+        bdcpy(p_buf->data, bd_addr);
+        p_buf->data[6] = 0;
+        p_buf->event = BTA_DM_REMT_NAME_EVT;
+        bta_sys_sendmsg(p_buf);
+    }
+}
+
 /* Discovery remote-name transaction walk (recovered region begins mid-comment;
    preceding helper functions are in the LOST region above). If the database is
    exhausted, finalize with a DISC_RESULT message, then report the result of
@@ -819,17 +840,8 @@ void bta_dm_rmt_name(struct bta_dm_msg *p_data) {
             if ((unsigned char)BTM_ReadRemoteDeviceName(
                     bta_dm_search_cb.p_cur->results.remote_bd_addr,
                     (void *)bta_dm_remname_cback) != 1) {
-                unsigned char *p_rem_addr;
-
                 bta_sys_stop_timer(&bta_dm_search_cb.svc_timer);
-                p_rem_addr = bta_dm_search_cb.p_cur->results.remote_bd_addr;
-                p_buf = (struct bta_dm_buf_t *)GKI_getbuf(0x110);
-                if (p_buf != NULL) {
-                    bdcpy(p_buf->data, p_rem_addr);
-                    p_buf->data[6] = 0;
-                    p_buf->event = BTA_DM_REMT_NAME_EVT;
-                    bta_sys_sendmsg(p_buf);
-                }
+                bta_dm_send_empty_rmt_name(bta_dm_search_cb.p_cur->results.remote_bd_addr);
             }
             found = 0;
             break;
@@ -859,6 +871,20 @@ void bta_dm_disc_rmt_name(struct bta_dm_msg *p_data) {
     bta_dm_search_cb.p_search_cback(BTA_DM_DISC_RES_EVT, p_data->disc.bd_addr);
 }
 
+/* Returns the peer's name; retrieves it from BTM if it isn't already stored */
+static char *bta_dm_get_remname(void)
+{
+    char *p_name = bta_dm_search_cb.peer_name;
+    char *p_temp;
+
+    if (*p_name == '\0') {
+        if ((p_temp = (char *)BTM_SecReadDevName(bta_dm_search_cb.disc_bd_addr)) != NULL)
+            p_name = p_temp;
+    }
+
+    return p_name;
+}
+
 /* SDP discovery result: on success, check whether the searched service was
    found in the DB (an HDP record needs the 0x8001 attribute present) and set
    the services_found bit; then free the SDP DB and continue with the next
@@ -870,7 +896,6 @@ void bta_dm_sdp_result(struct bta_dm_msg *p_data) {
     void *p_rec;
     unsigned short uuid;
     unsigned short status;
-    unsigned char *p_name;
 
     found = 0;
     status = p_data->sdp_result.sdp_status;
@@ -912,15 +937,7 @@ void bta_dm_sdp_result(struct bta_dm_msg *p_data) {
             p_msg->result = 0;
             p_msg->services = bta_dm_search_cb.services_found;
             bdcpy(p_msg->bd_addr, bta_dm_search_cb.disc_bd_addr);
-            p_name = (unsigned char *)bta_dm_search_cb.peer_name;
-            if (bta_dm_search_cb.peer_name[0] == 0) {
-                unsigned char *p_sec_name;
-                p_sec_name = (unsigned char *)BTM_SecReadDevName(bta_dm_search_cb.disc_bd_addr);
-                if (p_sec_name != NULL) {
-                    p_name = p_sec_name;
-                }
-            }
-            strncpy((char *)p_msg->bd_name, (const char *)p_name, 0x20);
+            strncpy((char *)p_msg->bd_name, bta_dm_get_remname(), 0x20);
             bta_sys_sendmsg(p_msg);
         }
     } else {
@@ -937,15 +954,7 @@ void bta_dm_sdp_result(struct bta_dm_msg *p_data) {
             p_msg->result = 1;
             p_msg->services = bta_dm_search_cb.services_found;
             bdcpy(p_msg->bd_addr, bta_dm_search_cb.disc_bd_addr);
-            p_name = (unsigned char *)bta_dm_search_cb.peer_name;
-            if (bta_dm_search_cb.peer_name[0] == 0) {
-                unsigned char *p_sec_name;
-                p_sec_name = (unsigned char *)BTM_SecReadDevName(bta_dm_search_cb.disc_bd_addr);
-                if (p_sec_name != NULL) {
-                    p_name = p_sec_name;
-                }
-            }
-            strncpy((char *)p_msg->bd_name, (const char *)p_name, 0x20);
+            strncpy((char *)p_msg->bd_name, bta_dm_get_remname(), 0x20);
             bta_sys_sendmsg(p_msg);
         }
     }
@@ -1035,72 +1044,63 @@ void bta_dm_search_cancel_notify(struct bta_dm_msg *p_data) {
     bta_dm_search_cb.p_search_cback(4, NULL);
 }
 
-/* SDP attribute IDs requested for every service (retail .sdata2 pair) */
-const unsigned short bta_dm_sdp_attr_protocol_desc_list = 0x0001;
-const unsigned short bta_dm_sdp_attr_unknown_8001 = 0x8001;
+/* Service discovery */
+#define BTA_MAX_SERVICE_ID                  23
+#define BTA_SERVICE_ID_TO_SERVICE_MASK(id)  (1 << (id))
+#define BTA_DM_SDP_DB_SIZE                  250
+
+#define LEN_UUID_16                         2
+#define UUID_SERVCLASS_PNP_INFORMATION      0x1200
+#define ATTR_ID_SERVICE_CLASS_ID_LIST       0x0001
+#define ATTR_ID_EXT_BRCM_VERSION            0x8001
 
 void bta_dm_find_services(unsigned char *bd_addr) {
-    struct bta_dm_disc_msg_t *p_msg;
     struct bta_dm_uuid_t uuid;
-    unsigned short attr_list[2];
-    unsigned short num_attr;
-    unsigned char *p_name;
+    unsigned short attr_list[] = {ATTR_ID_SERVICE_CLASS_ID_LIST, ATTR_ID_EXT_BRCM_VERSION};
+    unsigned short num_attrs = 1;
+    struct bta_dm_disc_msg_t *p_msg;
 
-    attr_list[0] = bta_dm_sdp_attr_protocol_desc_list;
-    attr_list[1] = bta_dm_sdp_attr_unknown_8001;
-    num_attr = 1;
-
-    while (bta_dm_search_cb.services_index < 23) {
-        if ((bta_dm_search_cb.services_cached &
-             (1 << bta_dm_search_cb.services_index)) != 0) {
-            bta_dm_search_cb.p_sdp_db = GKI_getbuf(250);
-            if (bta_dm_search_cb.p_sdp_db != NULL) {
+    while (bta_dm_search_cb.services_index < BTA_MAX_SERVICE_ID) {
+        if (bta_dm_search_cb.services_cached &
+            BTA_SERVICE_ID_TO_SERVICE_MASK(bta_dm_search_cb.services_index)) {
+            if ((bta_dm_search_cb.p_sdp_db = GKI_getbuf(BTA_DM_SDP_DB_SIZE)) != NULL) {
+                bta_dm_search_cb.services_cached &=
+                    ~BTA_SERVICE_ID_TO_SERVICE_MASK(bta_dm_search_cb.services_index);
+                uuid.len = LEN_UUID_16;
                 uuid.uu.uuid16 =
                     bta_service_id_to_uuid_lkup_tbl[bta_dm_search_cb.services_index];
-                bta_dm_search_cb.services_cached &=
-                    ~(1 << bta_dm_search_cb.services_index);
 
-                if (uuid.uu.uuid16 == 0x1200) {
-                    num_attr = 2;
-                }
-                uuid.len = 2;
+                if (uuid.uu.uuid16 == UUID_SERVCLASS_PNP_INFORMATION)
+                    num_attrs = 2;
 
-                SDP_InitDiscoveryDb(bta_dm_search_cb.p_sdp_db, 250, 1, &uuid,
-                                    num_attr, attr_list);
+                SDP_InitDiscoveryDb(bta_dm_search_cb.p_sdp_db, BTA_DM_SDP_DB_SIZE, 1, &uuid,
+                                    num_attrs, attr_list);
 
-                if (SDP_ServiceSearchAttributeRequest(bd_addr,
-                                                      bta_dm_search_cb.p_sdp_db,
-                                                      bta_dm_sdp_callback) != 0) {
+                if (!SDP_ServiceSearchAttributeRequest(bd_addr, bta_dm_search_cb.p_sdp_db,
+                                                       bta_dm_sdp_callback)) {
+                    /* if discovery not successful with this device,
+                       proceed to the next one */
+                    GKI_freebuf(bta_dm_search_cb.p_sdp_db);
+                    bta_dm_search_cb.p_sdp_db = NULL;
+                    bta_dm_search_cb.services_index = BTA_MAX_SERVICE_ID;
+                } else {
                     bta_dm_search_cb.services_index++;
                     return;
                 }
-
-                GKI_freebuf(bta_dm_search_cb.p_sdp_db);
-                bta_dm_search_cb.p_sdp_db = NULL;
-                bta_dm_search_cb.services_index = 23;
             }
         }
         bta_dm_search_cb.services_index++;
     }
 
-    p_msg = (struct bta_dm_disc_msg_t *)GKI_getbuf(0x110);
-    if (p_msg != NULL) {
-        p_msg->hdr.event = BTA_DM_SEARCH_RESULT_EVT;
-        p_msg->services = bta_dm_search_cb.services_found;
-        bdcpy(p_msg->bd_addr, bta_dm_search_cb.disc_bd_addr);
-
-        p_name = (unsigned char *)bta_dm_search_cb.peer_name;
-        if (bta_dm_search_cb.peer_name[0] == 0) {
-            unsigned char *p_sec_name;
-
-            p_sec_name = (unsigned char *)BTM_SecReadDevName(
-                bta_dm_search_cb.disc_bd_addr);
-            if (p_sec_name != NULL) {
-                p_name = p_sec_name;
-            }
+    /* no more services to be discovered */
+    if (bta_dm_search_cb.services_index >= BTA_MAX_SERVICE_ID) {
+        if ((p_msg = (struct bta_dm_disc_msg_t *)GKI_getbuf(0x110)) != NULL) {
+            p_msg->hdr.event = BTA_DM_SEARCH_RESULT_EVT;
+            p_msg->services = bta_dm_search_cb.services_found;
+            bdcpy(p_msg->bd_addr, bta_dm_search_cb.disc_bd_addr);
+            strncpy((char *)p_msg->bd_name, bta_dm_get_remname(), 0x20);
+            bta_sys_sendmsg(p_msg);
         }
-        strncpy((char *)p_msg->bd_name, (const char *)p_name, 0x20);
-        bta_sys_sendmsg(p_msg);
     }
 }
 
@@ -1530,28 +1530,23 @@ void bta_dm_compress_cback(void) {}
 /* Role-management callback: update peer policy from the RM config table. */
 void bta_dm_rm_cback(int status, unsigned char id, unsigned char app_id,
                      bd_addr_t peer_addr) {
-    unsigned char num;
-    unsigned char *p_cfg;
     unsigned char i;
     unsigned char j;
+    unsigned char role;
     if (status == 0) {
         for (i = 0; i < bta_dm_cb.num_devices; i++) {
             if (bdcmp(bta_dm_cb.peer_dev[i].bd_addr, peer_addr) == 0) {
                 bta_dm_cb.peer_dev[i].in_use = 1;
-                p_cfg = p_bta_dm_rm_cfg;
-                num = p_cfg[1];
-                j = 1;
-                while (j <= num) {
-                    if (p_cfg[3 * j + 1] == app_id || p_cfg[3 * j + 1] == 0xff) {
-                        if (p_cfg[3 * j] == id) {
-                            unsigned char cfg_val = p_cfg[3 * j + 2];
-                            if (cfg_val > bta_dm_cb.peer_dev[i].policy) {
-                                bta_dm_cb.peer_dev[i].policy = cfg_val;
-                            }
-                            break;
+                for (j = 1; j <= p_bta_dm_rm_cfg[0].app_id; j++) {
+                    if ((p_bta_dm_rm_cfg[j].app_id == app_id ||
+                         p_bta_dm_rm_cfg[j].app_id == BTA_ALL_APP_ID) &&
+                        p_bta_dm_rm_cfg[j].id == id) {
+                        role = p_bta_dm_rm_cfg[j].cfg;
+                        if (role > bta_dm_cb.peer_dev[i].policy) {
+                            bta_dm_cb.peer_dev[i].policy = role;
                         }
+                        break;
                     }
-                    j++;
                 }
                 break;
             }

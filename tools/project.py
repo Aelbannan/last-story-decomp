@@ -694,9 +694,9 @@ def generate_build_ninja(
     mwld_wrap = config.tools_dir / "mwld_wrap.py"
     gnu_ld = binutils / f"powerpc-eabi-ld{EXE}"
     gnu_objcopy = binutils / f"powerpc-eabi-objcopy{EXE}"
-    if os.name == "nt" and mwld_wrap.exists():
+    if mwld_wrap.exists():
         mwld_cmd = (
-            f"$python {mwld_wrap} {mwld} {gnu_ld} {gnu_objcopy} {dtk} -- "
+            f"$python {mwld_wrap} {wrapper_cmd}{mwld} {gnu_ld} {gnu_objcopy} {dtk} -- "
             f"$ldflags -o $out @$out.rsp"
         )
         mwld_implicit: List[Optional[Path]] = [
@@ -704,6 +704,7 @@ def generate_build_ninja(
             binutils_implicit or gnu_ld,
             dtk,
             mwld_wrap,
+            wrapper_implicit,
         ]
     else:
         mwld_cmd = f"{wrapper_cmd}{mwld} $ldflags -o $out @$out.rsp"

@@ -6,25 +6,32 @@ A work-in-progress decompilation of **The Last Story** (Nintendo Wii).
 - **Publisher:** Xseed Games
 - **Release:** 2012-08-14
 - **Build system:** [decomp-toolkit](https://github.com/encounter/decomp-toolkit) (dtk) + Ninja
-- **Status:** Main DOL fully split (18103 functions / 361 objects), builds byte-perfect from assembled objects. Decompilation to C/C++ has not started yet.
+- **Status:** Decompilation to C/C++ is in progress. Run `python3 configure.py progress` after a build for current numbers.
 
 ## Layout
 
-- `orig/SLSEXJ/sys/main.dol` — Original DOL (gitignored; not committed)
+- `orig/SLSEXJ/sys/main.dol` — Original DOL (gitignored; supply it from your own copy of the game)
 - `config/SLSEXJ/` — Project configuration: `config.yml`, `symbols.txt`, `splits.txt`, `build.sha1`
-- `src/`, `include/` — Decompiled C/C++ sources (empty until decomp begins)
+- `src/`, `include/` — Decompiled C/C++ sources; some functions are still `/* TODO */` stubs
 - `build/` — Generated artifacts (gitignored)
 
 ## Getting started
 
+Copy `main.dol` from your own disc to `orig/SLSEXJ/sys/main.dol` first. The build
+cannot split or verify anything without it. Its SHA-1 must match
+`config/SLSEXJ/build.sha1`.
+
 ```sh
+git config core.hooksPath .githooks   # enable the lint + build pre-commit gate
 python3 configure.py   # generate build.ninja (downloads toolchain on first run)
 ninja                  # analyze + build; verifies against build.sha1
 python3 configure.py progress   # progress report
 ```
 
-To start a function: decompile the function's source into `src/`, configure it as
-matching in `configure.py`, and verify with `objdiff` / `ninja`.
+To start a function: decompile the function's source into `src/` and compare it
+with `objdiff`. Once every function in the object matches, configure the object as
+matching in `configure.py` and verify with `ninja`. Check code quality with
+`python3 tools/lint_decomp.py --strict <files>`.
 
 ## Toolchain (determined by byte-level fingerprinting)
 
