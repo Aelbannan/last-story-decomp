@@ -29,6 +29,8 @@ public:
     void SetVolume(float volume, int frame) { mUnk08.SetVolume(volume, frame); }
     void SetLpf(float value, int frame) { mUnk08.fn_800CB69C(value, frame); }
 
+    SoundHandle& GetHandle() { return mUnk08; }  // descriptive name, inlined in 0x805A2510
+
     int mUnk04;          // +0x04: 1 while the stream is being prepared (0x8004B0E4)
     SoundHandle mUnk08;  // +0x08
     int mUnk0C;          // +0x0C: second argument of 0x800CFDA0

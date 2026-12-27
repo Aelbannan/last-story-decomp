@@ -233,6 +233,8 @@ public:
     // purpose fit; the condition functions follow each other there in this order.
     int SetConditionChange(unsigned int condition, int a, int b, int c, int d, int e, int f);  // 0x8012F440
     float GetUnk2F4() const { return mUnk2F4; }
+    int GetUnk300() const { return mUnk300; }  // inlined in 0x805AC75C, the name is descriptive
+
     // Inlined in 0x803E0E10, the name is descriptive: mUnk300 without the frame that is running after the death.
     int GetRestTime() const {
         int time = mUnk300;

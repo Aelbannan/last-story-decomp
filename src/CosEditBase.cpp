@@ -417,11 +417,11 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
         mUnkA88 = 0;
     }
 
-    if (mUnkD4 == 0) {
+    if (GetUnkD4() == 0) {
         mUnkD4 = CostumeEditChara::fn_801E7FF8(this, chara->mChara, chara->mPlayerType);
-        mUnkD4->SetTaskPause(1);
-        mUnkD4->fn_801E917C(lbl_807C7D00);
-        mUnkD4->mUnk478 = 0;
+        GetUnkD4()->SetTaskPause(1);
+        GetUnkD4()->fn_801E917C(lbl_807C7D00);
+        GetUnkD4()->mUnk478 = 0;
         NewCampTask::Member* next = fn_801CDD9C(1);
         NewCampTask::Member* previous = fn_801CDD9C(-1);
         if (previous != chara) {
@@ -442,7 +442,7 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
             mUnkDC->DeleteTask();
             mUnkDC = 0;
         }
-        mUnkDC = mUnkD4;
+        mUnkDC = GetUnkD4();
         mUnkD4 = mUnkD8;
         NewCampTask::Member* next = fn_801CDD9C(1);
         if (next == 0) {
@@ -463,7 +463,7 @@ void CosEditBase::fn_801CE148(NewCampTask::Member* chara) {
             mUnkD8->DeleteTask();
             mUnkD8 = 0;
         }
-        mUnkD8 = mUnkD4;
+        mUnkD8 = GetUnkD4();
         mUnkD4 = mUnkDC;
         NewCampTask::Member* previous = fn_801CDD9C(-1);
         if (previous->mPlayerType == mUnkD8->GetPlayerType()) {

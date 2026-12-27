@@ -104,6 +104,8 @@ public:
     const ArmsParam* fn_801CFA5C(int playerType, int slot);       // 0x801CFA5C, the equipped weapon or 0
     const EquipParam* fn_801CFAA8(int playerType, int category);  // 0x801CFAA8, the equipped armor or 0
 
+    CostumeEditChara* GetUnkD4() const { return mUnkD4; }  // inlined in 0x801CE148, descriptive name
+
     CostumeEditChara* mUnkD4;                 // +0xD4, 0x801CCE9C
     CostumeEditChara* mUnkD8;                 // +0xD8, 0x801CCEA0
     CostumeEditChara* mUnkDC;                 // +0xDC, 0x801CCEA4

@@ -78,22 +78,15 @@ void GameSoundControl::LoopExecute() {
     if (game != 0) {
         if (game->mUnk54E4 == 8 && Event::Manager::s_Instance != 0 &&
             Event::Manager::s_Instance->mSequence != 0 && Event::Manager::s_Instance->mSequence->GetState() != 10) {
-            atn::FadeColor* fadeColor = game->mFadeColor;
-            if (fadeColor->mActive != 0) {
-                unsigned int endAlpha = fadeColor->mColorEnd >> 24;
-                unsigned int startAlpha = fadeColor->mColorStart >> 24;
-                if ((startAlpha > endAlpha && fadeColor->mTime - fadeColor->mStart <= 0) ||
-                    (startAlpha <= endAlpha && fadeColor->mTime - fadeColor->mDuration - fadeColor->mStart >= 0)) {
+            if (game->mFadeColor->mActive != 0) {
+                if ((game->mFadeColor->IsFadeIn() && game->mFadeColor->IsBeforeStart()) ||
+                    (game->mFadeColor->IsFadeOut() && game->mFadeColor->IsAfterEnd())) {
                     mute = 1;
                 }
             }
-            atn::FadeCapture* fadeCapture = game->mFadeCapture;
-            if (fadeCapture->mActive != 0) {
-                unsigned int endAlpha = fadeCapture->mColorEnd >> 24;
-                unsigned int startAlpha = fadeCapture->mColorStart >> 24;
-                if ((startAlpha > endAlpha && fadeCapture->mTime - fadeCapture->mStart <= 0) ||
-                    (startAlpha <= endAlpha &&
-                     fadeCapture->mTime - fadeCapture->mDuration - fadeCapture->mStart >= 0)) {
+            if (game->mFadeCapture->mActive != 0) {
+                if ((game->mFadeCapture->IsFadeIn() && game->mFadeCapture->IsBeforeStart()) ||
+                    (game->mFadeCapture->IsFadeOut() && game->mFadeCapture->IsAfterEnd())) {
                     mute = 1;
                 }
             }
@@ -102,12 +95,10 @@ void GameSoundControl::LoopExecute() {
             mute = 1;
         }
         if (Config::instance_->mUnk48C.fn_80124B60() != 0) {
-            atn::FadeColor* fadeColor = GameTask::instance_->mFadeColor;
-            if (fadeColor->mActive != 0 && (fadeColor->mDepth < -1.0f || isSpecialMap != 0)) {
-                unsigned int endAlpha = fadeColor->mColorEnd >> 24;
-                unsigned int startAlpha = fadeColor->mColorStart >> 24;
-                if ((startAlpha > endAlpha && fadeColor->mTime - fadeColor->mStart <= 0) ||
-                    (startAlpha <= endAlpha && fadeColor->mTime - fadeColor->mDuration - fadeColor->mStart >= 0)) {
+            if (GameTask::instance_->mFadeColor->mActive != 0 &&
+                (GameTask::instance_->mFadeColor->mDepth < -1.0f || isSpecialMap != 0)) {
+                if ((GameTask::instance_->mFadeColor->IsFadeIn() && GameTask::instance_->mFadeColor->IsBeforeStart()) ||
+                    (GameTask::instance_->mFadeColor->IsFadeOut() && GameTask::instance_->mFadeColor->IsAfterEnd())) {
                     mute = 1;
                 }
             }

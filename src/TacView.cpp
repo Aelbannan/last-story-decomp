@@ -1403,7 +1403,7 @@ void TacView::fn_805AC75C() {
             int hp = chara->mStatus.mHP;
             float rate = chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84;
             int life = chara->mStatus.mUnk224;
-            int count = chara->mStatus.mUnk300;
+            int count = chara->mStatus.GetUnk300();
             mUnk15B0.mSelect->fn_801F4CB4("nowHP", hp, 0);
             mUnk15B0.mSelect->GetVars().SetVariableFloat("hpRate", rate);
             if (rate < 0.3f) {

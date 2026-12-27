@@ -39,6 +39,8 @@ struct SkillBase {
         int mUnk54;                 // +0x54, frames chr::ControlShoot waits after the shot
         int mUnk58;                 // +0x58
         int mUnk5C;                 // +0x5C, only Skill has a column for it
+
+        float GetUnk18() const { return mUnk18; }  // inlined in 0x8003F538
     };
 
     struct Condition {  // one column "a:b"

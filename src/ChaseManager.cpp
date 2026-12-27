@@ -226,7 +226,7 @@ void ChaseManager::LoopExecute() {
         if (GetDirectionType() == 1) {
             direction.y = 0.0f;
         }
-        atn::Vector3 offset = Config::instance_->mChase.mUnk50;
+        atn::Vector3 offset = Config::GetInstance()->mChase.mUnk50;
         atn::Vector3 rotation;
         atn::Vector3 axis;
         atn::Vector3 offsetRotation;

@@ -245,7 +245,7 @@ int fn_8003F538(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* 
         }
 
         float magicRate = 1.0f;
-        int magic = skill->mEffect.mUnk18 * attacker->mUnkE8.mUnk04;
+        int magic = skill->mEffect.GetUnk18() * attacker->mUnkE8.mUnk04;
         magic += skill->mEffect.mUnk08;
         magic += skill->mEffect.mUnk0C > 0 ? rand() % skill->mEffect.mUnk0C : 0;
         if (magic > 0 && target->mUnkE8.fn_801404E0(0x800) && (flags & 0x10000) != 0x10000) {

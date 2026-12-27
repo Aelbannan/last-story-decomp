@@ -110,6 +110,21 @@ inline T* GetPointer(T* offset, const EffectFile* file) {
     return (T*)((unsigned int)offset + (unsigned int)file);
 }
 
+// The same for an offset in the other byte order. The parts of the number come in another order here than in
+// SwapEndian() (0x80239104, 0x80239368), so it is a function of its own; both names are descriptive.
+template <class T>
+inline T* SwapPointer(T* const& value) {
+    T* result;
+    const unsigned int& bits = *(const unsigned int*)&value;
+    *(unsigned int*)&result = (bits >> 24) | (bits << 24) | ((bits >> 8) & 0xFF00) | ((bits << 8) & 0xFF0000);
+    return result;
+}
+
+template <class T>
+inline T* GetSwappedPointer(T* offset, const EffectFile* file) {
+    return GetPointer(SwapPointer(offset), file);
+}
+
 }  // namespace
 
 // 0x802386FC
@@ -256,8 +271,8 @@ extern "C" int fn_80239030(EffectFile* file, EffectSub* sub) {
     file->mEfpCurveFlags = GetPointer(file->mEfpCurveFlags, file);
     file->mEfpCurves = GetPointer(file->mEfpCurves, file);
     if (sub->mVersion > 35) {
-        file->mFixedFlags = GetPointer(SwapEndian(file->mFixedFlags), file);
-        file->mResults = GetPointer(SwapEndian(file->mResults), file);
+        file->mFixedFlags = GetSwappedPointer(file->mFixedFlags, file);
+        file->mResults = GetSwappedPointer(file->mResults, file);
     }
 
     sub->mParams = params;
@@ -307,7 +322,7 @@ extern "C" int fn_80239030(EffectFile* file, EffectSub* sub) {
             for (int j = 0; j < CURVE_NUM; j++) {
                 EffectCurve& curve = sub->mCurves[i].mCurves[j];
                 curve.mNum = SwapEndian(curve.mNum);
-                curve.mKeys = GetPointer(SwapEndian(curve.mKeys), file);
+                curve.mKeys = GetSwappedPointer(curve.mKeys, file);
                 for (unsigned int k = 0; k < curve.mNum; k++) {
                     fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
                 }
@@ -341,7 +356,7 @@ extern "C" int fn_80239030(EffectFile* file, EffectSub* sub) {
             for (int j = 0; j < EFP_CURVE_NUM; j++) {
                 EffectCurve& curve = sub->mEfpCurves[i].mCurves[j];
                 curve.mNum = SwapEndian(curve.mNum);
-                curve.mKeys = GetPointer(SwapEndian(curve.mKeys), file);
+                curve.mKeys = GetSwappedPointer(curve.mKeys, file);
                 for (unsigned int k = 0; k < curve.mNum; k++) {
                     fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
                 }

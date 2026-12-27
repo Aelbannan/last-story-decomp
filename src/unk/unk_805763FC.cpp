@@ -476,7 +476,7 @@ static int fn_8057AD7C(unsigned int id, unsigned int size, const char* data, Seq
 
     PathChunk chunk;
     memcpy(&chunk, data, sizeof(chunk));
-    Event::Path* path = s_Reader->mSequence->mPaths.Add("", chunk.mId);
+    Event::Path* path = s_Reader->mSequence->GetPaths().Add("", chunk.mId);
     path->mUnk18 = chunk.mUnk04;
     s_Reader->mPath = path;
     return sizeof(chunk);
@@ -514,7 +514,7 @@ static int fn_8057B4A4(unsigned int id, unsigned int size, const char* data, Seq
     int number;
     memcpy(&number, data, sizeof(number));
     if (sequence->mActors.Find(number) == 0) {
-        s_Reader->mActor = sequence->mActors.Add("", number);
+        s_Reader->mActor = sequence->fn_80551D24().Add("", number);
     } else {
         s_Reader->mActor = 0;
     }

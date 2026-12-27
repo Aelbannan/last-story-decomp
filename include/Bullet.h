@@ -98,7 +98,7 @@ public:
     bool IsUnk2000000() const { return (mFlags & 0x2000000) == 0x2000000; }
     bool IsUnk200000() const { return (mFlags & 0x200000) == 0x200000; }
     bool IsHit() const { return (mFlags & 0x20000) == 0x20000; }
-    const CharaTask* GetHitChara() const { return mUnk9C; }
+    CharaTask* GetHitChara() const { return mUnk9C; }
 
 protected:
     // The part shared with HomingBullet. A new hit id is taken if hitId is negative.

@@ -124,8 +124,8 @@ int ControlAttackBase::VFunc10() {
     CharaTask* owner = mOwner;
     if (GetHitTimes() != 0) {
         float frame = owner->mModel.GetMotionFrame(0);
-        for (int i = 0; i < mUnk08->mCount; i++) {
-            if (mUnk08->mStart[i] <= frame && frame <= mUnk08->mEnd[i]) {
+        for (int i = 0; i < GetHitTimes()->mCount; i++) {
+            if (GetHitTimes()->mStart[i] <= frame && frame <= GetHitTimes()->mEnd[i]) {
                 return i;
             }
         }

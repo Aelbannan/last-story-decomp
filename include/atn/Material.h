@@ -336,6 +336,7 @@ public:
             mIndMatrix = 0;
         }
     }
+    Texture* GetTexture() const { return mTexture; }  // inlined in 0x8009D1A4, descriptive name
     void DeleteTexture() {
         if (mOwnsTexture != 0 && mTexture != 0) {
             delete mTexture;

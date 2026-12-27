@@ -565,7 +565,7 @@ void Bullet::fn_80110858(const atn::ColliEntry& entry) {
         }
         mPosition = position;
         if (mUnk9C != 0) {
-            const atn::Matrix3x4* matrix = mUnk9C->GetModel()->GetNodeMatrix("spine");
+            const atn::Matrix3x4* matrix = GetHitChara()->GetModel()->GetNodeMatrix("spine");
             if (matrix != 0) {
                 Stick(*matrix);
             }

@@ -38,6 +38,12 @@ struct CostumeEditInfo {
         int mOptionNum;                          // +0x60
     };
 
+    // Inlined in 0x8056542C and 0x8056556C, where the loops read the number again each time. The names are descriptive.
+    int GetHideOptionNum(int i) const { return mHides[i].mOptionNum; }
+    int GetHideOptionNo(int i, int no) const { return mHides[i].mOptionNo[no]; }
+    int GetBodyHideOptionNum(int i) const { return mBodyHides[i].mOptionNum; }
+    int GetBodyHideOptionNo(int i, int no) const { return mBodyHides[i].mOptionNo[no]; }
+
     OptionInfo mOptions[16];  // +0x0000
     ColorInfo mColors[24];    // +0x0440
     HideInfo mHides[8];       // +0x0C20, materials of the armor

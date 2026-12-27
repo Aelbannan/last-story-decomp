@@ -333,8 +333,8 @@ int ControlKnockdown::VFunc01() {
             if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,
                                                           mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
                 entry.mTransform != 0) {
-                int attrId = entry.mTransform->mField00;
-                if ((attrId >= 20 && attrId <= 21) || (attrId >= 28 && attrId <= 29)) {
+                if ((entry.mTransform->mField00 >= 20 && entry.mTransform->mField00 <= 21) ||
+                    (entry.mTransform->mField00 >= 28 && entry.mTransform->mField00 <= 29)) {
                     atn::Vector3 position(entry.mPosition);
                     if (mOwner->mModel.GetScene() != 0) {
                         position.y = -mOwner->mModel.GetScene()->mUnk154.mDistance *

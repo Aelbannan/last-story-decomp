@@ -199,6 +199,7 @@ public:
     gs::ConstrainModel* fn_803CC6D0(int id);  // 0x803CC6D0: 0 if there is none
     void fn_803CC718(const atn::Task* chara, int a);  // stores a in the entry of mUnkDC with that character
     atn::Vector3 fn_803CC754(int index) const;  // 0x803CC754: position of a NpcSetPoint of mUnk80
+
     // Calls of the GameEventScript.
     void fn_803CC774(const CharaTask* chara);  // 0x803CC774
     int fn_803CC77C() const;          // 0x803CC77C, adds the values of the living enemies

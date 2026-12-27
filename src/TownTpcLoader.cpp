@@ -21,7 +21,7 @@ TownTpcLoader* TownTpcLoader::SetTask(atn::Task* parent, int x, int y, MapTask* 
 bool TownTpcLoader::Query() {
     if (mStep < 2) {
         if (mStep >= 1) {
-            GameScene* scene = GameTask::instance_->mUnk10D8;
+            GameScene* scene = GameTask::instance_->GetScene();
             if (scene->mUnk48 > 0) {
                 for (int i = 0; i < scene->mUnk80.size(); i++) {
                     atn::Vector3 position = scene->fn_803CC754(i);

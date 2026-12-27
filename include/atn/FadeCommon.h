@@ -38,6 +38,12 @@ public:
         }
         return color;
     }
+    // Whether the alpha falls, so that the screen appears, or not. Inlined in 0x803CDCA0, the names are descriptive.
+    bool IsFadeIn() const { return (mColorStart >> 24) > (mColorEnd >> 24); }
+    bool IsFadeOut() const { return !IsFadeIn(); }
+    // Whether the fade has not begun or has reached the last color, inlined in the same place, descriptive names.
+    bool IsBeforeStart() const { return mTime - mStart <= 0; }
+    bool IsAfterEnd() const { return mTime - mDuration - mStart >= 0; }
     void SetActive(int a) { mActive = a; }
     void SetTime(int a) { mTime = a; }
     void SetDuration(int a) { mDuration = a; }

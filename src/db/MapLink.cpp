@@ -76,33 +76,33 @@ static inline int FindIndex(const atn::SimpleVector<T>& list, const T& value) {
 // first one.
 template <typename T>
 const T* FindMapLinkLine(int sceneNo, int flag, const T* lines, int num) {
-    int last = -1;
+    int index = -1;
     int count = 0;
     for (int i = 1; i < num; i++) {
         if (sceneNo < lines[i].mSceneNo) {
-            last = i - 1;
+            index = i - 1;
             break;
         }
     }
-    if (last < 0) {
-        last = num - 1;
+    if (index < 0) {
+        index = num - 1;
     }
-    for (int i = last; i >= 0; i--) {
-        if (lines[i].mSceneNo != lines[last].mSceneNo) {
+    for (int i = index; i >= 0; i--) {
+        if (lines[i].mSceneNo != lines[index].mSceneNo) {
             break;
         }
         count++;
     }
-    last -= count - 1;
-    if (last >= 0) {
+    index = index - (count - 1);
+    if (index >= 0) {
         for (int i = 0; i < count; i++) {
-            const T& line = lines[last + i];
+            const T& line = lines[index + i];
             if (line.mFlag == flag) {
-                last += i;
+                index += i;
                 break;
             }
         }
-        return &lines[last];
+        return &lines[index];
     }
     return 0;
 }
@@ -112,8 +112,9 @@ extern "C" {
 void fn_802150F0() {
     atn::Csv csv;
     int size;
+    char* data;
     if (sJumpLines == 0) {
-        char* data = atn::Loader::GetInstance()->ReadFile(sJumpFileName, &size, 0x20);
+        data = atn::Loader::GetInstance()->ReadFile(sJumpFileName, &size, 0x20);
         csv.SetData(data, size);
         for (int i = 0; i < 3; i++) {
             csv.NextLine();
@@ -175,7 +176,7 @@ void fn_802150F0() {
         atn::Loader::GetInstance()->FreeFile(data);
     }
     if (sDispLines == 0) {
-        char* data = atn::Loader::GetInstance()->ReadFile(sDispFileName, &size, 0x20);
+        data = atn::Loader::GetInstance()->ReadFile(sDispFileName, &size, 0x20);
         csv.SetData(data, size);
         for (int i = 0; i < 3; i++) {
             csv.NextLine();
@@ -221,8 +222,8 @@ void fn_802150F0() {
     }
     if (sNames == 0) {
         atn::CsvU csv;
-        wchar_t* data = (wchar_t*)atn::Loader::GetInstance()->ReadFile(sNameFileName, &size, 0x20);
-        csv.SetData(data, size / 2);
+        data = atn::Loader::GetInstance()->ReadFile(sNameFileName, &size, 0x20);
+        csv.SetData((wchar_t*)data, size / 2);
         while (csv.NextLine()) {
             int c = csv.GetNextCell()[0];
             if (c != L';' && c != L'#' && c != 0) {
@@ -231,7 +232,7 @@ void fn_802150F0() {
         }
         sNames = new (MEMORY_TAG_1, "", "", 0) db::MapLinkName[sNameNum];
 
-        csv.SetData(data, size / 2);
+        csv.SetData((wchar_t*)data, size / 2);
         int index = 0;
         while (csv.NextLine()) {
             int c = csv.GetNextCell()[0];

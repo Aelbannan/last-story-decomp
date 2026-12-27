@@ -591,7 +591,7 @@ void ReplayBuffer::VFunc00(const atn::EffectManagerCallback::Param& param) {
     if (mIsDisable != 0) {
         return;
     }
-    if ((param.mUnk60 >= 3 && param.mUnk60 <= 5) || param.mUnk60 == 1) {
+    if (param.mUnk60 == 3 || param.mUnk60 == 4 || param.mUnk60 == 5 || param.mUnk60 == 1) {
         return;
     }
     EffectEntry* entry = 0;

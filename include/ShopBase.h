@@ -4,8 +4,7 @@
 
 #include <string.h>
 
-#include "atn/Task.h"
-
+#include "atn/Task.h"  // before Csv.h (from LoadMotionSet.h): order of the type names at 0x80761290
 #include "atn/LH_Binary.h"
 #include "atn/LoadMotionSet.h"
 #include "atn/MindowsScopePtr.h"

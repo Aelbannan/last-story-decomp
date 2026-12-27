@@ -559,8 +559,8 @@ void fn_8009D1A4(const Material* material) {
     for (int i = 0; i < material->mShader->mChunk->mTexMapNum; i++) {
         const MaterialTexture* texture = material->GetTexture(i);
         if (texture->mType == 0) {
-            if (texture->mTexture->IsValid()) {
-                width = GXGetTexObjWidth(&texture->mTexture->mTexObj);
+            if (texture->GetTexture()->IsValid()) {
+                width = GXGetTexObjWidth(&texture->GetTexture()->mTexObj);
             }
             break;
         }

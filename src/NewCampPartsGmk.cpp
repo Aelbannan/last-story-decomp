@@ -87,9 +87,8 @@ void NewCampPartsGmk::VFunc05(MapTask* map) {
             const char* name = set->GetName();
             for (int i = 0; i < mUnk4C; i++) {
                 if (strstr(name, sLocatorSetName) != 0) {
-                    MapLocatorInstance* building;
                     for (int j = 0; j < set->GetBuildingNum(); j++) {
-                        building = set->GetBuildings()[j];
+                        MapLocatorInstance* building = set->GetBuilding(j);
                         if (building->GetNameCrc() == atn::crc32(sUnk8075B32C[i].mName)) {
                             mUnkD4[i].mUnk08 = building;
                             mUnkD4[i].mUnk0C = mUnkD4[i].GetInstance()->mMtx;

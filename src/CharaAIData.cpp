@@ -415,18 +415,23 @@ void CharaPickData::fn_8011CD84(BattleCharaTask* chara, int state) {
                     chara->fn_8017039C(mWarpPointId, 0);
                 } else {
                     float length = (player->mPosition - chara->mPosition).fn_8000D3A4();
-                    float distance = 3.0f + (player->GetUnk5B0() + chara->GetUnk5B0());
+                    float nearest = 3.0f + (player->GetUnk5B0() + chara->GetUnk5B0());
+                    float distance;
                     if (chara->mAIData.mPick.mSightRadius > 0.0f) {
                         if (mUnk06 < 1) {
                             distance = 0.2f * length > 30.0f ? 0.2f * length : 30.0f;
+                        } else {
+                            distance = nearest;
                         }
                     } else {
                         if (mUnk06 < 1) {
                             if (length < 60.0f) {
-                                distance = 30.0f > distance ? 30.0f : distance;
+                                distance = 30.0f > nearest ? 30.0f : nearest;
                             } else {
-                                distance = 0.4f * length > distance ? 0.4f * length : distance;
+                                distance = 0.4f * length > nearest ? 0.4f * length : nearest;
                             }
+                        } else {
+                            distance = nearest;
                         }
                     }
                     if (length < 90.0f) {

@@ -23,6 +23,8 @@ struct ArmsParam : public ParamCommon {
         mHelp = 0;
     }
 
+    int GetNumber() const { return mNumber; }  // inlined in 0x80213E60, name descriptive
+
     int mCategory;            // +0x78, first two letters of column 1: 0, 1 or 2; 3 if there is none
     int mUnk7C;               // +0x7C, the constructor leaves it out
     int mNumber;              // +0x80, digits of column 1; -1: free entry (0x80212714)
@@ -65,6 +67,8 @@ struct EquipParam : public ParamCommon {
         mName = 0;
         mHelp = 0;
     }
+
+    int GetNumber() const { return mNumber; }  // inlined in 0x80213E60, name descriptive
 
     int mCategory;            // +0x78, first two letters of column 1: 0 "qu", 1 "ql", 2 "qg", 3 "qw", 4 "qs"; 5 if there is none
     int mNumber;              // +0x7C, digits of column 1; -1: free entry (0x80212714)

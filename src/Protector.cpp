@@ -341,8 +341,8 @@ void Protector::fn_8056542C() {
     if (mEditInfo) {
         for (int i = 0; i < mEditInfo->mHideNum; i++) {
             int visible = 1;
-            for (int j = 0; j < mEditInfo->mHides[i].mOptionNum; j++) {
-                if ((mOptions & (1 << mEditInfo->mHides[i].mOptionNo[j])) == (1 << mEditInfo->mHides[i].mOptionNo[j])) {
+            for (int j = 0; j < mEditInfo->GetHideOptionNum(i); j++) {
+                if ((mOptions & (1 << mEditInfo->GetHideOptionNo(i, j))) == (1 << mEditInfo->GetHideOptionNo(i, j))) {
                     visible = 0;
                     break;
                 }
@@ -364,8 +364,9 @@ void Protector::fn_8056556C() {
     model.fn_80093EEC(1);
     for (int i = 0; i < mEditInfo->mBodyHideNum; i++) {
         int visible = 1;
-        for (int j = 0; j < mEditInfo->mBodyHides[i].mOptionNum; j++) {
-            if ((mOptions & (1 << mEditInfo->mBodyHides[i].mOptionNo[j])) == (1 << mEditInfo->mBodyHides[i].mOptionNo[j])) {
+        for (int j = 0; j < mEditInfo->GetBodyHideOptionNum(i); j++) {
+            if ((mOptions & (1 << mEditInfo->GetBodyHideOptionNo(i, j))) ==
+                (1 << mEditInfo->GetBodyHideOptionNo(i, j))) {
                 visible = 0;
                 break;
             }

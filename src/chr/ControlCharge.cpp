@@ -352,9 +352,10 @@ void fn_801A4E08(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal
         goal.z = entry.mPosition.z;
         goal.y = MAX(goal.y, entry.mPosition.y - owner->mUnk614.mRadius);
     }
+    float ground;
     float height = goal.y;
     float depth = lbl_8087F610 != 0 ? 50.0f : 30.0f;
-    float ground = goal.y - depth;
+    ground = goal.y - depth;
     isHit = false;
     for (int i = 0; i < 4; i++) {
         if (i == 0) {
@@ -513,8 +514,7 @@ int ControlHighJumpAttack::VFunc01() {
     mUnk20 = mUnk20 - step;
     float rate = MAX(0.0f, mUnk20 / mUnk24);
     atn::Vector3 position(atn::Lerp(mUnk08, mUnk14, rate));
-    float height = 2.0f * rate - 1.0f;
-    position.y += -mUnk2C * (height * height) + mUnk2C;
+    position.y += -mUnk2C * ((2.0f * rate - 1.0f) * (2.0f * rate - 1.0f)) + mUnk2C;
     mOwner->SetPosition(position);
     if (mUnk28 == 0) {
         if (model.GetMotionFrame(0) >= 17.9999f) {
@@ -613,7 +613,8 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
     mOwner->SetRotation(rotation);
     if (mOwner->mUnk7C != 0 && mOwner->mUnk7C->fn_8021FD7C(0x24) != 0) {
         char name[256];
-        sprintf(name, "%s", mOwner->mUnk7C->fn_8021FD7C(0x24));
+        // the game has a second zero behind the string in .rodata
+        sprintf(name, "%s\0", mOwner->mUnk7C->fn_8021FD7C(0x24));
         name[strlen(name) - 1] = 0;
         atn::SE::Play(name, 1.0f, 0, -1);
     }
