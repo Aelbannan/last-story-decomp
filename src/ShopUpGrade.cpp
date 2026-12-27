@@ -434,7 +434,7 @@ void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon
     PlayerTask* player = PlayerManager::instance_->fn_8054A340(playerType);
     Inventory::instance_->fn_8044D104(slot, weapon->mNumber, -1, charaId);
     if (player != 0) {
-        int arms = player->mUnk674;
+        int arms = player->GetArms();
         player->fn_8014EEC4(1);
         player->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
         if (arms >= 0) {
@@ -482,8 +482,7 @@ void ShopUpGrade::VFunc06(int state) {
                 } else if (db::IsWeaponItemId(newId)) {
                     const ArmsParam* weapon = db::GetWeaponByItemId(newId);
                     int playerType = entry->mPlayerType;
-                    int slot = entry->mSlot;
-                    ChangeWeapon(playerType, slot, weapon);
+                    ChangeWeapon(playerType, entry->mSlot, weapon);
                     fn_8058D998(entry, 0);
                 }
             }

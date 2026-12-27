@@ -796,7 +796,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
             if (lipSync != 0 && chara != 0) {
                 sound = GameVoice::instance_->fn_803EA09C(chara, name->GetName().c_str(), 0, 1, 0, volume);
             } else {
-                sound = GameVoice::instance_->fn_803E9608(name->GetName().c_str(), 0, 1, volume);
+                sound = GameVoice::instance_->fn_803E9608(name->GetName().c_str(), volume, 0, 1);
             }
         }
         Manager::s_Instance->fn_80489A50(action, 0);

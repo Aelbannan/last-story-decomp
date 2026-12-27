@@ -244,8 +244,8 @@ void GameVoice::LoopExecute() {
     }
 }
 
-atn::SoundHandle GameVoice::fn_803E907C(const char* name, const atn::Vector3& position, int startOffset, int replace,
-                                        float volume) {
+atn::SoundHandle GameVoice::fn_803E907C(const char* name, const atn::Vector3& position, float volume, int startOffset,
+                                        int replace) {
     atn::SoundHandle handle;
     if (mCommands.full()) {
         return handle;
@@ -279,7 +279,7 @@ atn::SoundHandle GameVoice::fn_803E907C(const char* name, const atn::Vector3& po
     return voice->mHandle;
 }
 
-atn::SoundHandle GameVoice::fn_803E9608(const char* name, int startOffset, int replace, float volume) {
+atn::SoundHandle GameVoice::fn_803E9608(const char* name, float volume, int startOffset, int replace) {
     atn::SoundHandle handle;
     if (mCommands.full()) {
         return handle;
@@ -312,7 +312,7 @@ atn::SoundHandle GameVoice::fn_803E9608(const char* name, int startOffset, int r
     return voice->mHandle;
 }
 
-atn::SoundHandle GameVoice::fn_803E9B7C(int id, int startOffset, int replace, float volume) {
+atn::SoundHandle GameVoice::fn_803E9B7C(int id, float volume, int startOffset, int replace) {
     atn::SoundHandle handle;
     if (mCommands.full()) {
         return handle;

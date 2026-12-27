@@ -118,10 +118,10 @@ public:
 
     // The numbers after the voice are the same in most calls.
     // 0x803E907C: sound at a position
-    atn::SoundHandle fn_803E907C(const char* name, const atn::Vector3& position, int startOffset, int replace,
-                                 float volume);
-    atn::SoundHandle fn_803E9608(const char* name, int startOffset, int replace, float volume);  // 0x803E9608
-    atn::SoundHandle fn_803E9B7C(int id, int startOffset, int replace, float volume);            // 0x803E9B7C
+    atn::SoundHandle fn_803E907C(const char* name, const atn::Vector3& position, float volume, int startOffset,
+                                 int replace);
+    atn::SoundHandle fn_803E9608(const char* name, float volume, int startOffset, int replace);  // 0x803E9608
+    atn::SoundHandle fn_803E9B7C(int id, float volume, int startOffset, int replace);            // 0x803E9B7C
     // 0x803EA09C: voice of a character with moving lips
     atn::SoundHandle fn_803EA09C(CharaTask* chara, const char* name, int is3D, int replace, int arg4, float volume);
 

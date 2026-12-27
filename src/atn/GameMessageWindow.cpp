@@ -408,7 +408,7 @@ inline void GameTextMessageWindow::PlayVoice() {
     if (Config::instance_->mUnk174 >= 2) {
         volume = 0.0f;
     }
-    mVoice = GameVoice::instance_->fn_803E9608(mMessage->mUnk10.c_str(), 0, 1, volume);
+    mVoice = GameVoice::instance_->fn_803E9608(mMessage->mUnk10.c_str(), volume, 0, 1);
 }
 
 inline void GameTextMessageWindow::Start() {

@@ -3897,7 +3897,7 @@ void Manager2::fn_804E4EB4() {
 // One of the comments of the arena.
 inline void Manager2::PlayRandomVoice() {
     GameVoice* voice = GameVoice::instance_;
-    mUnk2B74 = voice->fn_803E9608(lbl_80791018[rand() % 36u], 0, 1, 1.0f);
+    mUnk2B74 = voice->fn_803E9608(lbl_80791018[rand() % 36u], 1.0f, 0, 1);
 }
 
 // Update during a match: looks for the end and shows the score.
@@ -4432,7 +4432,7 @@ int Manager2::fn_804E82C8(int no) {
     if (text == 0) {
         return 0;
     }
-    mUnk2B70 = GameVoice::instance_->fn_803E9B7C(text->mSound, 0, 1, 1.0f);
+    mUnk2B70 = GameVoice::instance_->fn_803E9B7C(text->mSound, 1.0f, 0, 1);
     PlayerInfo* own = fn_804EB874();
     if (own == 0) {
         return 1;
@@ -5237,7 +5237,7 @@ void Manager2::fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* p
                 !lbl_8087F610->mUnk2B74.fn_800CB58C()) {
                 GameVoice* voice = GameVoice::instance_;
                 lbl_8087F610->mUnk2B74 =
-                    voice->fn_803E9608(lbl_80790FF0[rand() % 10u], 0, 1, 1.0f);
+                    voice->fn_803E9608(lbl_80790FF0[rand() % 10u], 1.0f, 0, 1);
             }
             lbl_8087F610->mUnk2B78.Stop(15, 0);
             lbl_8087F610->mUnk2B78 = atn::SE::Play(lbl_807910A8[rand() & 1], 1.0f, 0, -1);
@@ -6199,7 +6199,7 @@ void fn_804EFE9C(PlayerInfo* player) {
     if (lbl_8087F628 != 0 && ManagerMP::Instance()->GetPacketPack() != 0 && ManagerMP::Instance()->GetPacketPack()->GetBuffer() != 0) {
         const VoiceData* data = (const VoiceData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
         if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->fn_803E9B7C(data->mVoice, data->mUnk04, 1, 1.0f);
+            GameVoice::instance_->fn_803E9B7C(data->mVoice, 1.0f, data->mUnk04, 1);
         }
     }
 }

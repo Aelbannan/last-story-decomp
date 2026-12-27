@@ -566,11 +566,11 @@ int EnvSeManager::Play(int index) {
     } else if (fn_805A38F4(slot.mParam.mName, 8, 0) != 0) {
         if (slot.mParam.mType != EnvSeParam::ENV_SE_TYPE_GLOBAL) {
             GameVoice* voice = GameVoice::instance_;
-            sound = voice->fn_803E907C(slot.mParam.mName, slot.mParam.mPosition, rand() % 5 * 3000, 0,
-                                       slot.mParam.mVolume);
+            sound = voice->fn_803E907C(slot.mParam.mName, slot.mParam.mPosition, slot.mParam.mVolume,
+                                       rand() % 5 * 3000, 0);
         } else {
             GameVoice* voice = GameVoice::instance_;
-            sound = voice->fn_803E9608(slot.mParam.mName, rand() % 5 * 3000, 0, slot.mParam.mVolume);
+            sound = voice->fn_803E9608(slot.mParam.mName, slot.mParam.mVolume, rand() % 5 * 3000, 0);
         }
     }
     sound.fn_800CB69C(slot.mParam.mLpf, 0);
