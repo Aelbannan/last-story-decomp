@@ -22,7 +22,7 @@ public:
     virtual int Load(Model* model, CsvTab& csv) = 0;   // slot 5
     virtual void SetEnabled(int enabled) = 0;          // slot 6
     virtual int IsEnabled() = 0;                       // slot 7
-    virtual void SetForce(const Vector3& force) = 0;   // slot 8
+    virtual void SetForce(Vector3& force) = 0;   // slot 8
     virtual void SetMindows(MindowsFolder* folder) = 0;  // slot 9
     virtual const char* GetName() = 0;                 // slot 10
     virtual void UpdateForce() = 0;                    // slot 11

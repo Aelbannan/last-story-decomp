@@ -41,6 +41,10 @@ public:
     }
     void SetPosition(const math::VEC3& rPosition);
 
+    const math::VEC3& GetVelocity() const {
+        return mVelocity;
+    }
+
 private:
     static void ClearUpdateCallback(SoundHandle& rHandle);
 

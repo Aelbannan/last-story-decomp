@@ -19,6 +19,8 @@ class Vector3 {
 public:
     Vector3() {}
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    // Inlined in 0x80058EE4: three floats of a file, read in the order x, y, z.
+    explicit Vector3(const float* v) : x(v[0]), y(v[1]), z(v[2]) {}
     Vector3(const Vector3& other) { *this = other; }
 
     // Inline asm: copies in the game use these fixed registers whatever code surrounds them.

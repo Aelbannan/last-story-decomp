@@ -36,7 +36,8 @@ public:
 
 private:
     bool IsValid() const { return mBlock != 0 && mBlock->mSize != 0; }
-    unsigned int GetSize() const { return mBlock != 0 ? mBlock->mSize : 0; }
+    int IsNull() const { return mBlock == 0; }
+    unsigned int GetSize() const { return !IsNull() ? mBlock->mSize : 0; }
     unsigned short GetDepth() const { return mBlock != 0 ? mBlock->mDepth : 0; }
 };
 

@@ -119,8 +119,7 @@ int AudioDevice::fn_80046EE0(const char* name) {
     unsigned int headerSize = mArchive.GetHeaderSize();
     mHeader = MemoryManager::Instance()->AllocFromMem2(headerSize, 0x20, MEMORY_TAG_10, "", "", 0, 0);
     mArchive.LoadHeader(mHeader, headerSize);
-    // The original also copies the DVDFileInfo of the archive (+0x14C) to mFileInfo here; the library header has no
-    // access to it.
+    mFileInfo = mArchive.GetFileInfo();
     if (mHasSoundRows == 0) {
         unsigned int labelSize = mArchive.GetLabelStringDataSize();
         mLabelData = MemoryManager::Instance()->AllocFromMem2(labelSize, 0x20, MEMORY_TAG_10, "", "", 0, 0);
@@ -610,7 +609,14 @@ int AudioDevice::fn_80049AE4(nw4r::snd::SoundHandle* handle, unsigned int sound,
     return mPlayer.detail_StartSound(handle, sound - 1, info);
 }
 
-// 0x80049B08 fn_80049B08 is the same with SoundStartable::detail_PrepareSound, which is private in the library header.
+// 0x80049B08
+int AudioDevice::fn_80049B08(nw4r::snd::SoundHandle* handle, unsigned int sound,
+                             const nw4r::snd::SoundStartable::StartInfo* info) {
+    if (mIsOpen == 0) {
+        return 0;
+    }
+    return mPlayer.detail_PrepareSound(handle, sound - 1, info);
+}
 
 // 0x80049B2C
 bool AudioDevice::fn_80049B2C(unsigned int sound) {

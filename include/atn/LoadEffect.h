@@ -29,6 +29,9 @@ struct EffectEntry {
 
 // Resource of an effect of type 2, sizeof 0x60 (allocated at 0x80473634).
 struct EffectTexturePair {
+    // Inlined in 0x804732DC, the name is that of Texture.
+    int IsLoading() { return mTexture0.IsLoading() || mTexture1.IsLoading(); }
+
     Texture mTexture0;  // +0x00
     Texture mTexture1;  // +0x30
 };
@@ -175,7 +178,7 @@ struct EffectSub {
     EffectResource* mResults;    // +0x34
     int mEndFrame;               // +0x38: length of the effect, 0 if it does not end
     unsigned int mVersion;       // +0x3C: of the file
-    unsigned int mUnk40;         // +0x40
+    const char* mFileName;       // +0x40: name of the LoadEffect (0x80473420)
 };
 
 struct EffectFile;
@@ -199,6 +202,8 @@ int fn_802386FC(const atn::EffectSub* sub, int frame);
 int fn_80239030(atn::EffectFile* file, atn::EffectSub* sub);
 // Frees what 0x80239030 has allocated.
 void fn_802396A0(atn::EffectSub* sub);
+// Prepares the texture animation of an element.
+void fn_8022D754(atn::EffectEntry* entry);
 }
 
 #endif // ATN_LOADEFFECT_H

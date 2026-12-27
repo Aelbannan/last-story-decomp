@@ -520,6 +520,7 @@ atn/SoundCore.cpp:
 
 atn/Sound3dEngine.cpp:
 	.text       start:0x800CAD9C end:0x800CB360
+	.rodata     start:0x80734188 end:0x80734208
 	.data       start:0x807795C0 end:0x80779678
 	.sdata2     start:0x80881180 end:0x80881188
 
@@ -1142,6 +1143,7 @@ unk/unk_801F0364.cpp:
 
 atn/D2A_Line.cpp:
 	.text       start:0x801F0AC0 end:0x801F0D80
+	.rodata     start:0x8073CDD0 end:0x8073CDE0
 	.data       start:0x80782AD8 end:0x80782B10
 	.sdata2     start:0x80882C30 end:0x80882C40
 
@@ -2669,13 +2671,13 @@ LibraryTask.cpp:
 	.sdata2     start:0x80886E88 end:0x80886EC0
 
 atn/LoaderDVD.cpp:
-	.text       start:0x8046BBB0 end:0x8046CC90
+	.text       start:0x8046BBB0 end:0x8046CBC0
 	.rodata     start:0x80755608 end:0x80755610
 	.data       start:0x8078FB50 end:0x8078FB70
 	.sbss       start:0x8087F510 end:0x8087F518
 
 atn/Loader.cpp:
-	.text       start:0x8046CC90 end:0x8046FA18
+	.text       start:0x8046CBC0 end:0x8046FA18
 	.rodata     start:0x80755610 end:0x80755B88
 	.data       start:0x8078FB70 end:0x8078FBB0
 	.sdata      start:0x8087E050 end:0x8087E058
@@ -2708,6 +2710,7 @@ atn/LH_ColliObject.cpp:
 	.text       start:0x80472344 end:0x80472CAC
 	.rodata     start:0x80755C28 end:0x80755C68
 	.data       start:0x8078FC10 end:0x8078FC68
+	.sdata2     start:0x80886EE8 end:0x80886F00
 
 atn/LH_ColliTree.cpp:
 	.text       start:0x80472CAC end:0x80472FAC
@@ -2761,6 +2764,8 @@ atn/LH_Scene.cpp:
 	.text       start:0x80477778 end:0x80478054
 	.rodata     start:0x80756058 end:0x80756080
 	.data       start:0x8078FF38 end:0x8078FF88
+	.sdata      start:0x8087E068 end:0x8087E078
+	.sdata2     start:0x80886F08 end:0x80886F10
 
 atn/LH_Texture.cpp:
 	.text       start:0x80478054 end:0x804783DC

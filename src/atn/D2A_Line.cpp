@@ -8,6 +8,11 @@ extern "C" float lbl_80882C38;
 extern "C" float lbl_80882C34;
 
 namespace atn {
+
+D2A_Line::D2A_Line(D2A_Data* data, int index) : D2A_Common(data, index) {
+    mField08 = 4;
+}
+
 D2A_Line::~D2A_Line() {
 }
 

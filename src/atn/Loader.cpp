@@ -23,6 +23,12 @@ namespace atn {
 
 Loader* Loader::sInstance;
 
+bool Loader::fn_8046CBC0(const char* name) {
+    std::string path = name;
+    ConvertPathChar(path);
+    return DVDConvertPathToEntrynum(path.c_str()) != -1;
+}
+
 std::string fn_8046CC90(const std::string& name) {
     std::string path = name[0] == '/' ? std::string(name.c_str() + 1) : name;
     if (Loader::GetInstance() != 0 && !Loader::GetInstance()->fn_8046D184()) {

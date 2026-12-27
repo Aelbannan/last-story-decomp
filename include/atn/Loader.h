@@ -88,12 +88,7 @@ public:
     void fn_8046C2D4(PackFile* pack, LoadCore* core, const char* name, int index);  // 0x8046C2D4: from a loaded archive
     void fn_8046CBB0();                                                               // 0x8046CBB0: for the constructor
     void fn_8046CBBC();                                                               // 0x8046CBBC: for the destructor
-    // 0x8046CBC0: is the file on the disc. Inlined in 0x8046D1EC, called in 0x8046CC90.
-    static bool fn_8046CBC0(const char* name) {
-        std::string path = name;
-        ConvertPathChar(path);
-        return DVDConvertPathToEntrynum(path.c_str()) != -1;
-    }
+    static bool fn_8046CBC0(const char* name);  // 0x8046CBC0: is the file on the disc
 
     // Out of line once for each type of file (0x80470604, 0x80472A9C, 0x80478518 and others). With share, a file
     // that is already loaded or loading is used again. The name is descriptive.

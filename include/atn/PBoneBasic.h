@@ -20,7 +20,7 @@ public:
     virtual int Load(Model* model, CsvTab& csv);    // slot 5, 0x800A85CC
     virtual void SetEnabled(int enabled);           // slot 6, 0x800A8FE8
     virtual int IsEnabled();                        // slot 7, 0x800A8FE0
-    virtual void SetForce(const Vector3& force);    // slot 8, 0x800A873C, empty
+    virtual void SetForce(Vector3& force);    // slot 8, 0x800A873C, empty
     virtual void SetMindows(MindowsFolder* folder);  // slot 9, 0x800A8A80
     virtual const char* GetName();                  // slot 10, 0x800A8FC4
     virtual void UpdateForce();                     // slot 11, 0x800A81F8

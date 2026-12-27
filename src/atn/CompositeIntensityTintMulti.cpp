@@ -8,6 +8,25 @@
 
 namespace atn {
 
+CompositedTextureHandle::CompositedTextureHandle() : mTexture(0) {}
+
+void CompositedTextureHandle::fn_800D87B0() {
+    if (mTexture != 0) {
+        mTexture->AddReference();
+    }
+}
+
+void CompositedTextureHandle::fn_800D87C4() {
+    if (mTexture != 0) {
+        mTexture->Release();
+        mTexture = 0;
+    }
+}
+
+Texture* CompositedTextureHandle::fn_800D8808() const {
+    return &mTexture->mTexture;
+}
+
 CompositeIntensityTintMulti::CompositeIntensityTintMulti(const char* name, const Mask* masks, int maskNum)
     : mComposited(0), mMaskNum(maskNum) {
     CompositedTexture* texture = CompositedTextureList::GetInstance()->Find(name, masks, maskNum);
@@ -32,10 +51,7 @@ CompositeIntensityTintMulti::CompositeIntensityTintMulti(const char* name, const
 }
 
 CompositeIntensityTintMulti::~CompositeIntensityTintMulti() {
-    if (mResult.mTexture != 0) {
-        mResult.mTexture->Release();
-        mResult.mTexture = 0;
-    }
+    mResult.fn_800D87C4();
 }
 
 int CompositeIntensityTintMulti::IsLoading() {

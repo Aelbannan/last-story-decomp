@@ -25,6 +25,10 @@ public:
     void SetState(int state);
     int GetState() const { return mState; }  // inlined in 0x8046DD60, the name is that of LoadHandle
     void Clear();
+    const char* GetName() const { return mName; }  // inlined in 0x804732DC, the name is that of Texture in the RSO
+    // The two are inlined in 0x80476ED4, the names are those of LH_Binary.
+    char* GetBuffer() const { return mBuffer; }
+    unsigned int GetSize() const { return mBufferSize; }
 
     volatile unsigned char mState; // +0x04
     volatile unsigned char mFlag05; // +0x05

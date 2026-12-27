@@ -126,7 +126,7 @@ static void ConfigureVideo(u16 width, u16 height) {
     rmode.viWidth = FATAL_FB_W;
     rmode.viHeight = height;
 
-    switch ((u32)VIGetTvFormat()) {
+    switch (VIGetTvFormat()) {
     case VI_TVFORMAT_NTSC:
     case VI_TVFORMAT_MPAL: {
         if (VI_HW_REGS[VI_VICLK] & VI_VICLK_SPEED /* == VI_VICLK_54MHZ */) {

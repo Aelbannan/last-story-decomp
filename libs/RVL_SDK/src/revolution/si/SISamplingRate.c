@@ -58,7 +58,7 @@ void SISetSamplingRate(u32 msec) {
 
     SamplingRate = msec;
 
-    switch ((u32)VIGetTvFormat()) {
+    switch (VIGetTvFormat()) {
     case VI_TVFORMAT_NTSC:
     case VI_TVFORMAT_MPAL:
     case VI_TVFORMAT_EURGB60:

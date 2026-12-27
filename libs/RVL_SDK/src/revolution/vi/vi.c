@@ -877,7 +877,7 @@ void VIInit(void) {
     __OSUnmaskInterrupts(OS_INTR_MASK(OS_INTR_PI_VI));
     OSRegisterShutdownFunction(&ShutdownFunctionInfo);
 
-    switch ((u32)VIGetTvFormat()) {
+    switch (VIGetTvFormat()) {
     case VI_TVFORMAT_PAL:
         THD_TIME_TO_DIMMING = 15000;
         NEW_TIME_TO_DIMMING = 15000;
@@ -1461,7 +1461,7 @@ u32 VIGetCurrentLine(void) {
     return halfLine >> 1;
 }
 
-VITVFormat VIGetTvFormat(void) {
+u32 VIGetTvFormat(void) {
     VITVFormat format;
     BOOL enabled;
 

@@ -3,14 +3,11 @@
 #include "atn/ColliData.h"
 #include "atn/LoadColliObject.h"
 #include "atn/Loader.h"
-#include "atn/Matrix3x4.h"
+#include "atn/MatrixUtil.h"
 #include "atn/Vector3.h"
 
 #include "Unk8043F5C4.h"
 
-// Calculates the bounding sphere from the nodes.
-extern "C" void fn_80472424(atn::LoadColliObject* core, atn::ColliNode* nodes, const atn::Matrix3x4& matrix,
-                           const atn::Vector3& scale);
 extern atn::Matrix3x4 lbl_807C7060;
 
 namespace atn {
@@ -21,8 +18,54 @@ void LoadColliObject::VFunc01() {
     if (mState == 2) {
         Unk8043F5C4 reader(mBuffer);
         mObjectData = reader.mObjectData;
-        fn_80472424(this, mObjectData->mNodes, lbl_807C7060, Vector3(1.0f, 1.0f, 1.0f));
+        fn_80472424(mObjectData->mNodes, lbl_807C7060, Vector3(1.0f, 1.0f, 1.0f));
         SetState(3);
+    }
+}
+
+void LoadColliObject::fn_80472424(const ColliNode* node, const Matrix3x4& matrix, const Vector3& scale) {
+    for (; node != 0; node = node->mNext) {
+        const ColliMesh* mesh = node->mMesh;
+        Vector3 nodeScale = scale;
+        Matrix3x4 nodeMatrix = matrix;
+        if (node->mFlags & ColliNode::FLAG_TRANSLATE) {
+            nodeMatrix.Translate(node->mTranslation.x, node->mTranslation.y, node->mTranslation.z);
+        }
+        if (node->mFlags & ColliNode::FLAG_ROTATE) {
+            nodeMatrix.fn_801496A8(node->mRotation.x, node->mRotation.y, node->mRotation.z);
+        }
+        if (node->mFlags & ColliNode::FLAG_SCALE) {
+            nodeMatrix.Scale(node->mScale.x, node->mScale.y, node->mScale.z);
+            nodeScale *= node->mScale;
+        }
+        if (mesh != 0) {
+            // The same size as in 0x80059BAC.
+            float size = 1.01f * (0.57735027f * nodeScale.fn_8000D3A4());
+            Sphere bound;
+            Vector3 center;
+            center.x = mesh->mCenter.x;
+            center.y = mesh->mCenter.y;
+            center.z = mesh->mCenter.z;
+            center.fn_80011410(nodeMatrix);
+            bound.mCenter = center;
+            bound.mRadius = mesh->mRadius * size;
+            // Extends the bounding sphere so that it contains this one.
+            if (bound.mRadius > 0.0f) {
+                if (fabsf(mBound.mRadius) < FLT_EPSILON) {
+                    mBound = bound;
+                } else {
+                    float rate = mBound.mRadius / (mBound.mRadius + bound.mRadius);
+                    Vector3 boundCenter = Lerp(bound.mCenter, mBound.mCenter, rate);
+                    float radius = MAX(bound.mRadius + (bound.mCenter - boundCenter).fn_8000D3A4(),
+                                       mBound.mRadius + (mBound.mCenter - boundCenter).fn_8000D3A4());
+                    mBound.mCenter = boundCenter;
+                    mBound.mRadius = radius;
+                }
+            }
+        }
+        if (node->mChild != 0) {
+            fn_80472424(node->mChild, nodeMatrix, nodeScale);
+        }
     }
 }
 

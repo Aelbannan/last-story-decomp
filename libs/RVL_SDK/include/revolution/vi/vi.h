@@ -28,7 +28,7 @@ void VISetBlack(BOOL black);
 s32 VIGetRetraceCount(void);
 u32 VIGetCurrentLine(void);
 
-VITVFormat VIGetTvFormat(void);
+u32 VIGetTvFormat(void);
 VIScanMode VIGetScanMode(void);
 u32 VIGetDTVStatus(void);
 u32 VIGetDimmingCount(void);

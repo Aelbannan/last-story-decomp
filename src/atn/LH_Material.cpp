@@ -14,14 +14,14 @@ LoadMaterial::~LoadMaterial() {
 
 void LoadMaterial::VFunc01() {
     if (mState == 2) {
-        const char* buffer = mBuffer;
-        int size = mBufferSize;
+        const char* buffer = GetBuffer();
         const char* text = buffer;
-        while (text != 0 && text - buffer < (int)mBufferSize) {
+        int size = GetSize();
+        while (text != 0 && text - buffer < (int)GetSize()) {
             Material* material = new (MEMORY_TAG_6, "", "", 0) Material(0);
-            text = material->fn_8007C46C(mName, text, size);
+            text = material->fn_8007C46C(GetName(), text, size);
             mMaterials.push_back(material);
-            size = mBufferSize - (text - buffer);
+            size = GetSize() - (text - buffer);
         }
         Clear();
         SetState(3);

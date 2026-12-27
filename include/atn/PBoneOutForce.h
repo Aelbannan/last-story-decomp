@@ -12,7 +12,7 @@ class PBoneOutForce : public PBoneBasic {
 public:
     PBoneOutForce();
     virtual ~PBoneOutForce();                     // slot 0, 0x800A8C48
-    virtual void SetForce(const Vector3& force);  // slot 8, 0x800A8FA4
+    virtual void SetForce(Vector3& force);  // slot 8, 0x800A8FA4
     virtual void UpdateForce();                   // slot 11, 0x800A8CB8
 };
 

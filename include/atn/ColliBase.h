@@ -76,14 +76,17 @@ struct ColliGridPos {
     int mY;     // +0x04
     int mSize;  // +0x08
 };
-// The grid that sorts the objects by their position, sizeof 0x20.
+class ColliTree;
+
+// The grid that sorts the objects by their position, sizeof 0x24.
 struct ColliVec {
     ColliVec() : mIsEnabled(0) {}  // inlined in 0x8004C9B4
 
-    int mIsEnabled;   // +0x00 (0x8004D1E0)
-    Vector3 mOrigin;  // +0x04
-    unsigned char mPad1[12];
-    float mW;
+    const ColliTree* mIsEnabled;  // +0x00: the first active tree, null without one (0x8004D1E0, 0x80058EE4)
+    Vector3 mOrigin;              // +0x04: smallest corner of all active trees
+    Vector3 mMax;                 // +0x10: largest corner
+    float mW;                     // +0x1C: width of a cell
+    int mNum;                     // +0x20: number of cells along x
 };
 class ColliBase {
 public:
@@ -184,7 +187,6 @@ private:
     static_vector<ColliBase*, 0x800> mActives;  // +0x2004, filled by 0x8004D124
     ColliEntry mEntries[0x100];                 // +0x4008, hits of the current query
     ColliVec mGrid;                             // +0x9008
-    int mUnk9028;                               // +0x9028
     float mUnk902C;                             // +0x902C, height limit of the hits of a line (0x8004F054)
     int mUnk9030;                               // +0x9030, 0: no height limit
     int mUnk9034;                               // +0x9034, 1 at first, 0 while a network game runs (0x80365C94)

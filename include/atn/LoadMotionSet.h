@@ -2,6 +2,7 @@
 #define ATN_LOADMOTIONSET_H
 
 #include "atn/LoadCore.h"
+#include "atn/Model.h"
 #include "atn/Motion.h"
 #include "atn/MotionSetRefHolder.h"
 #include "atn/SimpleArray.h"
@@ -19,6 +20,18 @@ public:
     explicit LoadMotionSet(const char* name) : LoadCore(name), mLoadParam(0), mFlag68(0), mUnk70(0) {}
     virtual ~LoadMotionSet();
     virtual void VFunc01();
+
+    // Inlined in 0x804776F4, the name is that of LH_MotionSet.
+    void LoadMotion(Model& model) {
+        for (unsigned int i = 0; i < mEntries.size(); i++) {
+            model.CopyMotion(mEntries[i].mMotionNo, mEntries[i].mMotion);
+        }
+    }
+
+private:
+    void fn_80476ED4();  // 0x80476ED4: reads the text file and requests the motions
+
+public:
 
     SimpleArray<MotionSetEntry> mEntries; // +0x5C
     int (*mLoadParam)(const char* name);  // +0x64

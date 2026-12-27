@@ -71,26 +71,6 @@ private:
     std::list<CompositedTexture*> mTextures;  // +0x00
 };
 
-// These are weak functions of atn/CompositeIntensityTintMulti.cpp.
-inline CompositedTextureHandle::CompositedTextureHandle() : mTexture(0) {}
-
-inline void CompositedTextureHandle::fn_800D87B0() {
-    if (mTexture != 0) {
-        mTexture->AddReference();
-    }
-}
-
-inline void CompositedTextureHandle::fn_800D87C4() {
-    if (mTexture != 0) {
-        mTexture->Release();
-        mTexture = 0;
-    }
-}
-
-inline Texture* CompositedTextureHandle::fn_800D8808() const {
-    return &mTexture->mTexture;
-}
-
 }  // namespace atn
 
 #endif  // ATN_COMPOSITEDTEXTURE_H

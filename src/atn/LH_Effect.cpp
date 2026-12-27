@@ -1,8 +1,14 @@
 #include "atn/LH_Effect.h"
 
+#include "atn/File.h"
 #include "atn/LoadEffect.h"
 #include "atn/Loader.h"
 #include "atn/ModelBase.h"
+#include "MemoryTag.h"
+
+#include <string.h>
+
+#include <std/basic_string.h>
 
 namespace atn {
 
@@ -23,7 +29,79 @@ LoadEffect::~LoadEffect() {
     fn_802396A0(&mSub);
 }
 
-void LoadEffect::VFunc01() {}
+void LoadEffect::VFunc01() {
+    if (mState == 2) {
+        if (mUnkA0 != 0) {
+            if (mRefCount == 0) {
+                SetState(5);
+            } else {
+                int isLoading = 0;
+                for (unsigned int i = 0; i < mSub.mCount; i++) {
+                    EffectEntry* entry = &mSub.mEntries[i];
+                    if (mSub.mResults[i].mModel != 0) {
+                        if (entry->mType104 == 1) {
+                            if (mSub.mResults[i].mModel->IsLoading() != 0) {
+                                isLoading = 1;
+                            }
+                        } else if (entry->mType104 == 2) {
+                            if (mSub.mResults[i].mTextures->IsLoading() != 0) {
+                                isLoading = 1;
+                            }
+                        } else {
+                            if (mSub.mResults[i].mTexture->IsLoading() != 0) {
+                                isLoading = 1;
+                            }
+                        }
+                    }
+                }
+                if (isLoading == 0) {
+                    SetState(3);
+                }
+            }
+        } else {
+            if (fn_80239030((EffectFile*)mBuffer, &mSub) == 0) {
+                Clear();
+                SetState(4);
+            }
+            mSub.mFileName = GetName();
+            std::string directory = FileGetBranchPath(GetName());
+            for (unsigned int i = 0; i < mSub.mCount; i++) {
+                EffectEntry* entry = &mSub.mEntries[i];
+                fn_8022D754(entry);
+                std::string path = directory + "/" + entry->mName;
+                if (entry->mType104 == 1) {
+                    ModelBase* model = new (MEMORY_TAG_7, "", "", 0) ModelBase(ModelBase::ATTRIBUTE_2000000 | ModelBase::ATTRIBUTE_1);
+                    if (strcmp(entry->mName80, "") != 0) {
+                        std::string materialPath = directory + "/" + entry->mName80;
+                        model->LoadRequest(path.c_str(), materialPath.c_str());
+                    } else {
+                        model->LoadRequest(path.c_str(), 0);
+                    }
+                    mSub.mResults[i].mModel = model;
+                } else if (entry->mType104 == 2) {
+                    EffectTexturePair* textures = new (MEMORY_TAG_7, "", "", 0) EffectTexturePair;
+                    if (strlen(entry->mName) != 0) {
+                        textures->mTexture0.LoadRequest(path.c_str());
+                    }
+                    textures->mTexture0.SetWrap(1, 1);
+                    path = directory + "/" + entry->mName80;
+                    textures->mTexture1.LoadRequest(path.c_str());
+                    textures->mTexture1.SetWrap(1, 1);
+                    mSub.mResults[i].mTextures = textures;
+                } else if (strlen(entry->mName) != 0) {
+                    FileChangeExtension(path, "texture");
+                    Texture* texture = new (MEMORY_TAG_7, "", "", 0) Texture;
+                    texture->LoadRequest(path.c_str());
+                    texture->SetWrap(1, 1);
+                    mSub.mResults[i].mTexture = texture;
+                } else {
+                    mSub.mResults[i].mTexture = 0;
+                }
+            }
+            mUnkA0 = 1;
+        }
+    }
+}
 
 EffectSub* LH_Effect::fn_804738C4() const {
     return mCore != 0 ? &((LoadEffect*)mCore)->mSub : 0;

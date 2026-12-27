@@ -97,14 +97,10 @@ public:
     }
 
     void StartRead(LoadState* state, Queue* queue) {
-        int compressedSize = queue->mCompressedSize;
-        char* dest = compressedSize != 0 ? state->mAlignedWork : queue->mBuffer + queue->mReadSize;
+        char* dest = queue->mCompressedSize != 0 ? state->mAlignedWork : queue->mBuffer + queue->mReadSize;
         unsigned int length;
-        if (compressedSize > 0) {
-            length = mReadSize * 1024;
-            if (compressedSize - queue->mReadSize < length) {
-                length = compressedSize - queue->mReadSize;
-            }
+        if (queue->mCompressedSize > 0) {
+            length = MIN(queue->mCompressedSize - queue->mReadSize, mReadSize * 1024);
         } else {
             length = queue->mSize - queue->mReadSize;
         }
@@ -240,7 +236,7 @@ void LoaderDVD::fn_8046BF88() {
         Queue* queue = *it;
         mQueues.erase(it);
         LoadCore* core = queue->mCore;
-        if (core->mRefCount == 0 && strstr(core->mName, ".pk") == 0) {
+        if (core->mRefCount == 0 && strstr(core->GetName(), ".pk") == 0) {
             core->mFlag05 = 1;
             queue->mBuffer[queue->mSize] = 0;
             queue->mCore->SetState(3);
@@ -288,7 +284,7 @@ void Loader::fn_8046C2D4(PackFile* pack, LoadCore* core, const char* name, int i
 }
 
 bool Loader::fn_8046C3FC(LoadCore* core) {
-    const char* name = core->mName;
+    const char* name = core->GetName();
     int index = -1;
     int size = 0;
     int compressedSize = 0;

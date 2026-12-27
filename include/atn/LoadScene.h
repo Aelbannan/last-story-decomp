@@ -8,12 +8,18 @@
 
 namespace atn {
 
+struct SceneChunk;
+
 class LoadScene : public LoadCore {
 public:
     explicit LoadScene(const char* name) : LoadCore(name) {}
     virtual ~LoadScene();
     virtual void VFunc01();
 
+private:
+    void fn_804778DC(const SceneChunk* chunk);  // 0x804778DC: takes the cameras and lights at frame 0
+
+public:
     unsigned int mPad5C;              // +0x5C
     SimpleArray<Light> mLights;       // +0x60, filled by 0x804778DC
     SimpleArray<Camera> mCameras;     // +0x68, filled by 0x804778DC

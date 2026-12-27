@@ -1,12 +1,21 @@
 #include "atn/LH_MotionSet.h"
 
+#include "atn/Csv.h"
 #include "atn/LoadMotionSet.h"
 #include "atn/Loader.h"
-#include "atn/Model.h"
+#include "atn/static_string.h"
 
-extern "C" void fn_80476ED4(atn::LoadMotionSet* core);
+#include <string.h>
+
+#include "std/vector.h"
 
 namespace atn {
+
+// Line of the text file, the name is descriptive.
+struct MotionSetLine {
+    int mMotionNo;                    // +0x00
+    static_string<0x100, char> mName;  // +0x04
+};
 
 LoadMotionSet::~LoadMotionSet() {}
 
@@ -28,10 +37,38 @@ void LoadMotionSet::VFunc01() {
                 }
             }
         } else {
-            fn_80476ED4(this);
+            fn_80476ED4();
             mFlag68 = 1;
         }
     }
+}
+
+void LoadMotionSet::fn_80476ED4() {
+    std::vector<MotionSetLine> lines;
+    CsvTab csv(GetBuffer(), GetSize());
+    do {
+        const char* cell = csv.GetNextCell();
+        if (cell[0] != ';') {
+            if (strcmp(cell, "MOTION") == 0) {
+                MotionSetLine line;
+                line.mName = csv.GetNextCell();
+                line.mMotionNo = mLoadParam(csv.GetNextCell());
+                if (line.mMotionNo >= 0) {
+                    lines.push_back(line);
+                }
+            } else if (strcmp(cell, "PACK") == 0) {
+                if (mUnk70 == 0) {
+                    mRefHolder.fn_80470364(csv.GetNextCell(), 0, 0, 1);
+                }
+            }
+        }
+    } while (csv.NextLine());
+    mEntries.Create(lines.size(), MEMORY_TAG_6);
+    for (unsigned int i = 0; i < mEntries.size(); i++) {
+        mEntries[i].mMotionNo = lines[i].mMotionNo;
+        mEntries[i].mMotion.LoadRequest(lines[i].mName.c_str());
+    }
+    Clear();
 }
 
 void LH_MotionSet::VFunc01(const char* name) {
@@ -51,11 +88,8 @@ void LH_MotionSet::fn_80477694(const char* name) {
 }
 
 void LH_MotionSet::LoadMotion(Model& model) {
-    LoadMotionSet* core = (LoadMotionSet*)mCore;
-    if (core != 0) {
-        for (unsigned int i = 0; i < core->mEntries.size(); i++) {
-            model.CopyMotion(core->mEntries[i].mMotionNo, core->mEntries[i].mMotion);
-        }
+    if (mCore != 0) {
+        ((LoadMotionSet*)mCore)->LoadMotion(model);
     }
 }
 

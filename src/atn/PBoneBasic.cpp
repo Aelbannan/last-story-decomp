@@ -159,7 +159,7 @@ int PBoneBasic::Load(Model* model, CsvTab& csv) {
     return 1;
 }
 
-void PBoneBasic::SetForce(const Vector3& force) {}
+void PBoneBasic::SetForce(Vector3& force) {}
 
 void PBoneBasic::DebugDraw() {
     if (mDebugDisp == 0) {
@@ -234,7 +234,7 @@ void PBoneOutForce::UpdateForce() {
     mVelocity *= 0.9f;
 }
 
-void PBoneOutForce::SetForce(const Vector3& force) {
+void PBoneOutForce::SetForce(Vector3& force) {
     if (mEnabled != 0) {
         mForce = force;
     }

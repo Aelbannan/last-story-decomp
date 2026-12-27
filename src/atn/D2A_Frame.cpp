@@ -3,6 +3,11 @@
 #include "atn/DrawHelper.h"
 
 namespace atn {
+
+D2A_Frame::D2A_Frame(D2A_Data* data, int index) : D2A_Common(data, index) {
+    mField08 = 2;
+}
+
 D2A_Frame::~D2A_Frame() {
 }
 

@@ -2,13 +2,21 @@
 #ifndef ATN_SOUND3DENGINE_H
 #define ATN_SOUND3DENGINE_H
 
+#include "atn/Vector3.h"
+
 #include <nw4r/snd/snd_Sound3DEngine.h>
+
+namespace nw4r {
+namespace snd {
+class Sound3DListener;
+}  // namespace snd
+}  // namespace nw4r
 
 namespace atn {
 
-struct Sound3dEngineParam;
 class AudioDevice;
 class SoundCore;
+struct Sound3dParam;
 
 class Sound3dEngine : public nw4r::snd::Sound3DEngine {
 public:
@@ -17,8 +25,22 @@ public:
 
     float fn_800CB1F4(AudioDevice* device, SoundCore* core);  // 0x800CB1F4: volume by the distance
 
-    Sound3dEngineParam* mField14;  // +0x14
-    Sound3dEngineParam* mField18;  // +0x18
+protected:
+    // 0x800CAE64
+    virtual void UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager, const nw4r::snd::Sound3DParam* pParam, u32 id,
+                                    u32 updateFlag, nw4r::snd::SoundAmbientParam* pAmbientParam);
+
+private:
+    // Changes the volume of a sound that has its own range.
+    typedef void (Sound3dEngine::*VolumeFunction)(const Sound3dParam& param, const Vector3& position, float* volume);
+    static const VolumeFunction sVolumeFunctions[];  // 0x80734188, the name is descriptive
+
+    void fn_800CB09C(const Sound3dParam& param, const Vector3& position, float* volume);  // 0x800CB09C: no change
+    void fn_800CB0A0(const Sound3dParam& param, const Vector3& position, float* volume);  // 0x800CB0A0: by the distance
+    void fn_800CB14C(const Sound3dParam& param, const Vector3& position, float* volume);  // 0x800CB14C: both
+
+    const nw4r::snd::Sound3DManager* mManager;    // +0x14
+    const nw4r::snd::Sound3DListener* mListener;  // +0x18: used by the last update
 };
 
 }  // namespace atn

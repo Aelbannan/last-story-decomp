@@ -58,6 +58,10 @@ struct ColliTreeItem {
 
 // Box with the triangles inside it. The first four children are in the lower half (z), the others in the upper half.
 struct ColliTreeNode {
+    // Inlined in 0x80058EE4, the names are descriptive.
+    Vector3 GetMin() const { return Vector3(&mBox.mMin.x); }
+    Vector3 GetMax() const { return Vector3(&mBox.mMax.x); }
+
     int mItemNum;                // +0x00
     AABB mBox;                   // +0x04
     ColliTreeNode* mChildren[8]; // +0x1C
@@ -65,6 +69,9 @@ struct ColliTreeNode {
 };
 
 struct ColliTreeData {
+    // Inlined in 0x80058EE4, the name is descriptive.
+    Vector3 GetPosition() const { return Vector3(&mUnk08.x); }
+
     int mUnk00;            // +0x00
     int mUnk04;            // +0x04
     Vector3 mUnk08;        // +0x08, three floats (0x8043FEE8)

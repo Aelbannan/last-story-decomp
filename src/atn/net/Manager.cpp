@@ -79,7 +79,7 @@ void fn_806CE060(unsigned long time);
 int fn_806D42E0();
 int fn_806D45D0();
 int fn_806D4950(const wchar_t* const* name, int arg1, int arg2, int arg3, int* arg4, int* error);
-int fn_806D49C0(const char* name);
+int fn_806D49C0(const char* key, const atn::net::UserData* userData);
 void fn_806D4A90();
 int fn_806D4AC0(int category, int arg1, int score, const wchar_t* name, int size);
 int fn_806D4BE0(int mode, int category, int arg2, const RankingRequest* request);
@@ -1108,9 +1108,9 @@ inline void Ranking::Abort() {
     mState = 2;
 }
 
-int Ranking::fn_8050C1DC(const UserData*) {
+int Ranking::fn_8050C1DC(const UserData* userData) {
     mState = 1;
-    if (!CheckRankingResult(fn_806D49C0("ObYnBUEJZyZjEVrjqxjJ00005695000079650000004030025acblaststorywii"))) {
+    if (!CheckRankingResult(fn_806D49C0("ObYnBUEJZyZjEVrjqxjJ00005695000079650000004030025acblaststorywii", userData))) {
         Abort();
         return 0;
     }

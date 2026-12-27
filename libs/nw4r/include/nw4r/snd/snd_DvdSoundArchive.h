@@ -52,6 +52,11 @@ public:
         return mFileReader.GetLabelStringChunkSize();
     }
 
+    // The game reads the member at 0x80046EE0. The name is descriptive.
+    const DVDFileInfo& GetFileInfo() const {
+        return mFileInfo;
+    }
+
 private:
     bool LoadFileHeader();
 

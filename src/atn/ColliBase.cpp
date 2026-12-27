@@ -493,6 +493,34 @@ void ColliTree::Update(int arg0, int arg1, int arg2, int arg3) {
     }
 }
 
+// Smaller and larger components of two vectors, inlined in 0x80058EE4. The names are descriptive.
+inline Vector3 MinVector(const Vector3& a, const Vector3& b) {
+    return Vector3(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z);
+}
+
+inline Vector3 MaxVector(const Vector3& a, const Vector3& b) {
+    return Vector3(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y, a.z > b.z ? a.z : b.z);
+}
+
+void ColliTree::fn_80058EE4(ColliVec* grid) {
+    if (grid->mIsEnabled == 0) {
+        grid->mIsEnabled = this;
+        grid->mOrigin = mData44->mRoot->GetMin() + mData44->GetPosition();
+        grid->mMax = mData44->mRoot->GetMax() + mData44->GetPosition();
+        grid->mW = 20.0f;
+        grid->mNum = (int)((grid->mMax.x - grid->mOrigin.x) / grid->mW) + 1;
+    } else {
+        Vector3 gridMin = grid->mOrigin;
+        Vector3 gridMax = grid->mMax;
+        Vector3 min = mData44->mRoot->GetMin() + mData44->GetPosition();
+        Vector3 max = mData44->mRoot->GetMax() + mData44->GetPosition();
+        grid->mOrigin = MinVector(gridMin, min);
+        grid->mMax = MaxVector(gridMax, max);
+        grid->mW = 20.0f;
+        grid->mNum = (int)((grid->mMax.x - grid->mOrigin.x) / grid->mW) + 1;
+    }
+}
+
 int ColliTree::fn_80059240(int arg0, int arg1, int arg2) {
     return fn_80059264(0, 0x30, 0, mData44->mRoot, arg0, arg1, arg2);
 }

@@ -70,7 +70,7 @@ protected:
                                     u32 updateFlag,
                                     SoundAmbientParam* pAmbientParam); // at 0x18
 
-private:
+protected:
     Sound3DCalculator::CalcPanParam mCalcPanParam; // at 0x4
 };
 

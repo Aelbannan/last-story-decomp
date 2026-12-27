@@ -455,7 +455,10 @@ public:
         }
 
         const T& operator*() const {
-            return *this->operator->();
+            const T* p = this->operator->();
+#line 447 "LinkList.h"
+            NW4R_ASSERT_PTR(p);
+            return *p;
         }
 
         friend bool operator==(ConstIterator lhs, ConstIterator rhs) {
@@ -578,9 +581,10 @@ public:
         return reinterpret_cast<T*>(reinterpret_cast<char*>(p) - Ofs);
     }
 
-    static const T* GetPointerFromNode(const LinkListNode* pNode) {
-        return reinterpret_cast<const T*>(reinterpret_cast<const char*>(pNode) -
-                                          Ofs);
+    static const T* GetPointerFromNode(const LinkListNode* p) {
+#line 578 "LinkList.h"
+        NW4R_ASSERT_PTR(p);
+        return reinterpret_cast<const T*>(reinterpret_cast<const char*>(p) - Ofs);
     }
 };
 
