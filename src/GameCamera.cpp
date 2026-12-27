@@ -65,12 +65,16 @@ static inline atn::Vector3 GetBirdViewCenter(const atn::Vector3& position) {
 
 // The stick has left the direction that it had in the last three frames. Inlined in 0x8037F9AC, the name is descriptive.
 static inline bool HasTurned(const atn::Vector2& stick, const atn::Vector2* history) {
+    bool turned = false;
     for (int i = 0; i < 3; i++) {
-        if (!(stick.Dot(history[i]) > 0.0f)) {
-            return true;
+        if (stick.Dot(history[i]) > 0.0f) {
+            turned = false;
+        } else {
+            turned = true;
+            break;
         }
     }
-    return false;
+    return turned;
 }
 
 // Inlined in 0x8037F9AC, the name is descriptive.

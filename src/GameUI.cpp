@@ -4943,7 +4943,7 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help
     }
 }
 
-void GameUI::fn_803E3BE8(GameMessage* message, int a, float time) {
+void GameUI::fn_803E3BE8(const GameMessage* message, int a, float time) {
     if (message != 0 && mUnk2640 != 0) {
         mUnk2640->mUnkB4.clear();
         mUnk2640->fn_803B78E8();

@@ -274,7 +274,7 @@ void GameMessageWindow::LoopExecute() {
     mWindow->SetVariableUv("btnUvMask", uv);
 }
 
-void GameMessageWindow::Open(GameMessage* message, int time) {
+void GameMessageWindow::Open(const GameMessage* message, int time) {
     mMessage = message;
     mState = STATE_OPENING;
     mWindow->SetTimer(0.0f);
@@ -301,7 +301,7 @@ void GameMessageWindow::CloseChoice() {
     }
 }
 
-void GameMessageWindow::ChangeMessage(GameMessage* message, int time) {
+void GameMessageWindow::ChangeMessage(const GameMessage* message, int time) {
     mMessage = message;
     mTime = time;
     SetMessage();
@@ -309,14 +309,14 @@ void GameMessageWindow::ChangeMessage(GameMessage* message, int time) {
 
 void GameMessageWindow::OpenChoice(int id) {
     if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0) {
-        GameMessage* message = GameTask::instance_->GetScene()->fn_803CC6B4(id);
+        const GameMessage* message = GameTask::instance_->GetScene()->fn_803CC6B4(id);
         if (message != 0) {
             OpenChoice(message);
         }
     }
 }
 
-void GameMessageWindow::OpenChoice(GameMessage* message) {
+void GameMessageWindow::OpenChoice(const GameMessage* message) {
     mChoice->Open(message);
     if (IsOpen()) {
         mState = STATE_CHOICE;

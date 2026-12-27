@@ -467,7 +467,7 @@ int ActionMessageChoice::vfunc1(Action* action, int mode) {
         if (Manager::s_Instance->mDraw2DMode <= 0) {
             action->fn_805381A4();
             Sequence* sequence = action->fn_805381CC();
-            GameMessage* text = sequence->mMessages.Find(action->GetParamInt(0));
+            const GameMessage* text = sequence->mMessages.Find(action->GetParamInt(0));
             sequence->mMessageWindow->OpenChoice(text);
         }
         break;
@@ -508,7 +508,7 @@ int ActionMessageWindow::vfunc1(Action* action, int mode) {
         if (Manager::s_Instance->mDraw2DMode <= 0) {
             action->fn_805381A4();
             Sequence* sequence = action->fn_805381CC();
-            GameMessage* text = sequence->mMessages.Find(action->GetParamInt(0));
+            const GameMessage* text = sequence->mMessages.Find(action->GetParamInt(0));
             GameMessageWindow* window = sequence->mMessageWindow;
             if (window->IsOpen()) {
                 window->ChangeMessage(text, 0);
@@ -550,7 +550,7 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
             x = lbl_807C8AB0[place].x;
             y = lbl_807C8AB0[place].y;
         }
-        GameMessage* text = sequence->mMessages.Find(id);
+        const GameMessage* text = sequence->mMessages.Find(id);
         if (place == 0 && param5 == 0 && sequence->mUnk50 == 3 && GameUI::instance_ != 0 && GameUI::instance_->mUnk2640 != 0) {
             GameUI::instance_->fn_803E3BE8(text, action->fn_8000D3A4(), 0.0f);
         } else {
@@ -1442,7 +1442,7 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
             int param4 = action->GetParamInt(4);
             int param5 = action->GetParamInt(5);
             float scale = 1.2f * action->GetParamFloat(6);
-            GameMessage* message = sequence->mMessages.Find(id);
+            const GameMessage* message = sequence->mMessages.Find(id);
             if (message != 0) {
                 wchar_t text[256];
                 wcscpy(text, message->mText);

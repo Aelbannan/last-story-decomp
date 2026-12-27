@@ -103,7 +103,7 @@ void GameMessageTable::fn_803B3AC4() {
     mFile.Release();
 }
 
-GameMessage* GameMessageTable::Find(int id) {
+const GameMessage* GameMessageTable::Find(int id) const {
     if (GameTask::instance_ != 0) {
         for (unsigned int i = 0; i < sizeof(sUnk8074FC40) / sizeof(sUnk8074FC40[0]); i++) {
             const Unk8074FC40& entry = sUnk8074FC40[i];

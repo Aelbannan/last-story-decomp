@@ -435,7 +435,11 @@ void Sequence::fn_80550258() {
         for (int i = 0; i < cut->GetSectionCount(); i++) {
             Section* section = cut->GetSection(i);
             if (section->mUnk14 != 0) {
-                SetSectionActor(section);
+                if (section->mUnk0C == 3) {
+                    mUnk1BC = fn_80551D24().Find(section->mUnk10);
+                } else {
+                    mUnk1BC = 0;
+                }
                 for (int j = 0; j < section->GetChannelCount(); j++) {
                     Channel* channel = section->GetChannel(j);
                     if (channel->mUnk10 != 0) {
@@ -531,7 +535,11 @@ void Sequence::fn_80550A7C() {
         if (section->mUnk14 == 0) {
             return;
         }
-        SetSectionActor(section);
+        if (section->mUnk0C == 3) {
+            mUnk1BC = fn_80551D24().Find(section->mUnk10);
+        } else {
+            mUnk1BC = 0;
+        }
         for (int j = 0; j < section->GetChannelCount(); j++) {
             Channel* channel = section->GetChannel(j);
             if (channel->mUnk10 == 0) {
@@ -562,7 +570,11 @@ void Sequence::fn_80550CE4() {
             if (section->mUnk14 == 0) {
                 return;
             }
-            SetSectionActor(section);
+            if (section->mUnk0C == 3) {
+                mUnk1BC = fn_80551D24().Find(section->mUnk10);
+            } else {
+                mUnk1BC = 0;
+            }
             for (int j = 0; j < section->GetChannelCount(); j++) {
                 Channel* channel = section->GetChannel(j);
                 if (channel->mUnk10 == 0) {

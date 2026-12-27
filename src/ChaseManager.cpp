@@ -238,7 +238,7 @@ void ChaseManager::LoopExecute() {
 
         SetRotation(rotation, direction);
         if (mDirectionType == 0) {
-            position.y += 0.5f * (float)sin(0.017453292f * (3.0f * mEffFrame));
+            position.y += (float)sin(atn::math::DegreeToRadian(3.0f * mEffFrame)) * 0.5f;
             position.y += 5.0f * -(float)sin(rotation.x);
             if (player->mUnk12A7_08) {
                 position.y += 5.0f;
@@ -338,6 +338,7 @@ void ChaseManager::SetState3() {
 
 void ChaseManager::Restart() {
     if (mState != STATE_0) {
+        mState = STATE_1;
         Start();
     }
 }

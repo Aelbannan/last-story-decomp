@@ -506,7 +506,7 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
 
 bool Em206EggMonster::HasWeakPoint(wchar_t* name) const {
     if (GameTask::instance_->mUnk5694 == 0 && mParam != 0 && mParam->mUnkC4 > 0 && GameTask::instance_ != 0) {
-        GameMessage* entry = GameTask::instance_->mUnk54F4.Find(mParam->mUnkC4);
+        const GameMessage* entry = GameTask::instance_->mUnk54F4.Find(mParam->mUnkC4);
         if (entry != 0) {
             wcscpy(name, entry->mText);
             return true;

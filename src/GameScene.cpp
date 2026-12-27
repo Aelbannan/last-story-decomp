@@ -2402,7 +2402,7 @@ int GameScene::fn_803CC5E4(int type, int id) const {
     return -1;
 }
 
-GameMessage* GameScene::fn_803CC6B4(int id) {
+const GameMessage* GameScene::fn_803CC6B4(int id) {
     if (id < 10000) {
         return mUnk11C.Find(id);
     }

@@ -310,7 +310,7 @@ public:
             mFlags = 0;
         }
 
-        GameMessage* mMessage;  // +0x00
+        const GameMessage* mMessage;  // +0x00
         float mStart;           // +0x04: frames
         float mLength;          // +0x08
         float mX;               // +0x0C: part of the screen
@@ -383,7 +383,7 @@ public:
     void fn_80541370(int id);               // 0x80541370: jumps to a label, or to a cut with bit 15
     void fn_80541524(int cut, int frame);   // 0x80541524
     void fn_80541538(int cut, int frame);   // 0x80541538
-    void SetText(int index, GameMessage* message, int arg2, int align, unsigned int color, unsigned int flags,
+    void SetText(int index, const GameMessage* message, int arg2, int align, unsigned int color, unsigned int flags,
                  float start, float length, float x, float y);  // 0x8054154C
     void DrawText(const wchar_t* text, float x, float y, float alpha, int arg4, int align, unsigned int color,
                   unsigned int flags);                      // 0x8054158C
@@ -411,14 +411,6 @@ public:
     int RunWaitingAction();
     // Is the frame one of those between the last update and this one. Inlined in 0x80550258, the name is descriptive.
     bool IsPassed(float frame) const { return frame >= mUnk19C - 0.00001f && frame < mUnk198; }
-    // Inlined there, the name is descriptive.
-    void SetSectionActor(const Section* section) {
-        if (section->mUnk0C == 3) {
-            mUnk1BC = fn_80551D24().Find(section->mUnk10);
-        } else {
-            mUnk1BC = 0;
-        }
-    }
 
     MapNo GetMapNo() const { return mUnk58; }
     int GetState() const { return mUnk194; }  // inlined; the name is descriptive

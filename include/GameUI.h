@@ -342,7 +342,7 @@ public:
     void fn_803E3384();                                                  // 0x803E3384, takes over the button help and clears it
     // 0x803E3468: writes a button help.
     void fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help, int a);
-    void fn_803E3BE8(GameMessage* message, int a, float time);           // 0x803E3BE8, opens the window for texts
+    void fn_803E3BE8(const GameMessage* message, int a, float time);     // 0x803E3BE8, opens the window for texts
     void fn_803E3C78(const AccessPoint& point);                          // 0x803E3C78, adds a mark
     void fn_803E4100();                                                  // 0x803E4100, clears the help of a reaction
     void fn_803E41AC(CharaTask* chara);                                  // 0x803E41AC, starts the message of a new level

@@ -2600,7 +2600,7 @@ void GameEventScript::fn_8039DA10(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_8039DA38(ExecResult& result, const gs::ScriptCommand* command) {
     const Com007* com = static_cast<const Com007*>(command);
     PlayerTask* player = PlayerManager::instance_->GetHead();
-    GameMessage* message = mScene->fn_803CC6B4(com->mMessageId);
+    const GameMessage* message = mScene->fn_803CC6B4(com->mMessageId);
     GameMessageWindow* window = GameUI::instance_->mUnk263C;
     if (message != 0) {
         if (window->IsOpen()) {
@@ -2655,7 +2655,7 @@ void GameEventScript::fn_8039DB2C(ExecResult& result, const gs::ScriptCommand* c
 void GameEventScript::fn_8039E280(ExecResult& result, const gs::ScriptCommand* command) {
     const Com008* com = static_cast<const Com008*>(command);
     GameMessageWindow* window = GameUI::instance_->mUnk263C;
-    GameMessage* message = mScene->fn_803CC6B4(com->mMessageId);
+    const GameMessage* message = mScene->fn_803CC6B4(com->mMessageId);
     CharaTask* player = PlayerManager::instance_->GetHead();
     if (message != 0) {
         window->OpenChoice(message);
@@ -4522,7 +4522,7 @@ void GameEventScript::fn_803A5650(ExecResult& result, const gs::ScriptCommand* c
 // 0x803A5804: command 62, 字幕
 void GameEventScript::fn_803A5804(ExecResult& result, const gs::ScriptCommand* command) {
     const Com062* com = static_cast<const Com062*>(command);
-    GameMessage* message = mScene->fn_803CC6B4(com->mMessageId);
+    const GameMessage* message = mScene->fn_803CC6B4(com->mMessageId);
     GameTextMessageWindow* window = GameUI::instance_->fn_8036EE04();
     if ((com->mFlags & 2) != 2) {
         if (window != 0 && window->IsReady(5.0f) && message != 0) {
@@ -4534,7 +4534,7 @@ void GameEventScript::fn_803A5804(ExecResult& result, const gs::ScriptCommand* c
             window->mUnkB4.clear();
             if (com->mLastMessageId > com->mMessageId) {
                 for (int i = com->mMessageId + 1; i <= com->mLastMessageId; i++) {
-                    GameMessage* next = mScene->fn_803CC6B4(i);
+                    const GameMessage* next = mScene->fn_803CC6B4(i);
                     if (next != 0) {
                         window->PushNext(*next);
                     }

@@ -551,7 +551,7 @@ atn::Vector3 LastCocoonImago::GetTargetPosition(int a) const {
 bool LastCocoonImago::HasWeakPoint(wchar_t* name) const {
     if (BattleTask::instance_ != 0 && BattleTask::instance_->mUnk3E2E8 != &mUnk18FC && mParam != 0 &&
         mParam->mUnkC4 > 0 && GameTask::instance_ != 0) {
-        GameMessage* entry = GameTask::instance_->mUnk54F4.Find(mParam->mUnkC4);
+        const GameMessage* entry = GameTask::instance_->mUnk54F4.Find(mParam->mUnkC4);
         if (entry != 0) {
             wcscpy(name, entry->mText);
             return true;

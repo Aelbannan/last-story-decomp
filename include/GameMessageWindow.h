@@ -25,12 +25,12 @@ public:
 
     static GameMessageWindow* SetTask(atn::Task* parent);  // 0x803B5470
 
-    void Open(GameMessage* message, int time);        // 0x803B5774
+    void Open(const GameMessage* message, int time);  // 0x803B5774
     void Close(int now);                              // 0x803B57B0: at once if the argument is set
     void CloseChoice();                               // 0x803B57EC
-    void ChangeMessage(GameMessage* message, int time);  // 0x803B5830
+    void ChangeMessage(const GameMessage* message, int time);  // 0x803B5830
     void OpenChoice(int id);                          // 0x803B583C: with a message of the scene
-    void OpenChoice(GameMessage* message);            // 0x803B58D8
+    void OpenChoice(const GameMessage* message);      // 0x803B58D8
     int IsDecided() const;                           // 0x803B5950: open and the key to go on is pressed
 
     bool IsClosed() const { return mState == STATE_CLOSED; }
@@ -42,7 +42,7 @@ private:
     void SetMessage();  // 0x803B5974: writes mMessage to the layout
 
     atn::D2A_TaskInstanceBase<32, 8>* mWindow;  // +0x48, /data/d2anime/ui_talk.d2a
-    GameMessage* mMessage;                      // +0x4C
+    const GameMessage* mMessage;                // +0x4C
     int mState;                                 // +0x50
     GameChoiceWindow* mChoice;                  // +0x54
     int mTime;                                  // +0x58, frames until the window closes, 0 for no limit

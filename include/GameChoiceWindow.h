@@ -29,7 +29,7 @@ public:
     bool IsAnswered() const;  // 0x803B4C24
     void fn_803B4C38();       // 0x803B4C38: sets up the answers of mMessage
 
-    void Open(GameMessage* message) {
+    void Open(const GameMessage* message) {
         mMessage = message;
         mState = STATE_OPENING;
         mTime = 0;
@@ -51,7 +51,7 @@ public:
 
     typedef atn::D2A_TaskInstanceBase<32, 8> Layout;
 
-    GameMessage* mMessage;         // +0x48, text of the answers
+    const GameMessage* mMessage;   // +0x48, text of the answers
     Layout* mBase;                 // +0x4C, /data/d2anime/ui_select_4.d2a
     Layout* mChoices[CHOICE_MAX];  // +0x50, ui_select_4_l.d2a, _r, _u and _d
     Layout* mSelected;             // +0x60, layout of the answer

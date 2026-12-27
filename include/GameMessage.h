@@ -27,7 +27,7 @@ class GameMessageTable {
 public:
     void fn_803B35FC(const wchar_t* data, unsigned int size);  // reads the messages
     void fn_803B3AC4();                                        // releases the messages and the file
-    GameMessage* Find(int id);                                 // 0x803B3B38: text with the number, or 0
+    const GameMessage* Find(int id) const;                     // 0x803B3B38: text with the number, or 0
     void fn_803B3C10(const char* name);                        // requests the file
     bool fn_803B3CA8();                                        // is it loading; reads the messages at the end
 

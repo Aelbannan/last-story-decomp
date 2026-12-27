@@ -197,7 +197,7 @@ public:
     int fn_803CC3BC(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const;
 
     int fn_803CC5E4(int type, int id) const;  // 0x803CC5E4: number of the character model of a NpcSetPoint, or -1
-    GameMessage* fn_803CC6B4(int id);  // 0x803CC6B4: text of the scene, from the number 10000 of the game
+    const GameMessage* fn_803CC6B4(int id);  // 0x803CC6B4: text of the scene, from the number 10000 of the game
     gs::ConstrainModel* fn_803CC6D0(int id);  // 0x803CC6D0: 0 if there is none
     void fn_803CC718(const atn::Task* chara, int a);  // stores a in the entry of mUnkDC with that character
     atn::Vector3 fn_803CC754(int index) const;  // 0x803CC754: position of a NpcSetPoint of mUnk80

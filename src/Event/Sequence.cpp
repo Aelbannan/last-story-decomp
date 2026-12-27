@@ -782,7 +782,7 @@ void Sequence::fn_80541538(int cut, int frame) {
     mTransition.mFrame = frame;
 }
 
-void Sequence::SetText(int index, GameMessage* message, int arg2, int align, unsigned int color, unsigned int flags,
+void Sequence::SetText(int index, const GameMessage* message, int arg2, int align, unsigned int color, unsigned int flags,
                        float start, float length, float x, float y) {
     mTexts[index].mMessage = message;
     mTexts[index].mStart = start;

@@ -472,7 +472,7 @@ void GameVoice::fn_803EAA7C(CharaTask* chara, int voice, float arg2) {
     } else {
         scene = 0;
     }
-    GameMessage* message = scene != 0 ? scene->fn_803CC6B4(table->fn_8021FFB0(voice)) : 0;
+    const GameMessage* message = scene != 0 ? scene->fn_803CC6B4(table->fn_8021FFB0(voice)) : 0;
     if (message == 0) {
         return;
     }

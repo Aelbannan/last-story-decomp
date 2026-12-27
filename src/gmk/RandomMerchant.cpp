@@ -213,7 +213,7 @@ void RandomMerchant::LoopExecute() {
                 atn::ErrorMessage::instance_->AddError(err);
             }
 
-            GameMessage* msg = GameTask::instance_->mUnk10D8->fn_803CC6B4(mUnk4F8[mUnk4F0].mUnk290);
+            const GameMessage* msg = GameTask::instance_->mUnk10D8->fn_803CC6B4(mUnk4F8[mUnk4F0].mUnk290);
             wchar_t numBuf[64] = {};
             wchar_t priceBuf[64] = {};
             fn_8068B2A0(mUnk2EBC, numBuf, 10);
