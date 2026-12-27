@@ -55,7 +55,7 @@ public:
 
     enum event { erase_event, imbue_event, copyfmt_event };
     // The library's own functions store and compare these as types of one or two bytes (0x8068B610, 0x8068DCF8): it was
-    // built with the smallest enums, the game was not. The pragma gives the two enums that size in both.
+    // built with the smallest enums, the game was not. The pragma gives these enums that size in both.
 #pragma push
 #pragma enumsalwaysint off
     enum fmtflags {
@@ -87,14 +87,14 @@ public:
 #pragma push
 #pragma enumsalwaysint off
     enum iostate { goodbit = 0, badbit = 1, eofbit = 2, failbit = 4 };
-#pragma pop
     enum openmode { app = 1, ate = 2, binary = 4, in = 8, out = 0x10, trunc = 0x20 };
+    enum seekdir { beg = 1, cur = 2, end = 4 };
+#pragma pop
     friend iostate operator|(iostate a, iostate b) { return (iostate)((int)a | (int)b); }
     friend iostate operator&(iostate a, iostate b) { return (iostate)((int)a & (int)b); }
     friend iostate& operator|=(iostate& a, iostate b) { return a = a | b; }
     friend openmode operator|(openmode a, openmode b) { return (openmode)((int)a | (int)b); }
     friend openmode operator&(openmode a, openmode b) { return (openmode)((int)a & (int)b); }
-    enum seekdir { beg = 1, cur = 2, end = 4 };
     typedef void (*event_callback)(event, ios_base&, int index);
 
     virtual ~ios_base();  // 0x8068B50C

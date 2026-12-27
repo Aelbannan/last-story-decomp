@@ -271,8 +271,9 @@ _APPROVED_LINES = {
     # The packets have no padding: the words at +0x0F of a packet are stored at odd addresses (0x806FBF54, 0x806FCE20).
     # The pragma sets the layout, it does not steer the code.
     "natneg/nninternal.h": re.compile(r"^#pragma pack\((?:1)?\)\s*$"),
-    # Two enums that the library stores in two bytes and one byte (0x8068B610, 0x8068DCF8), while the game is built with
-    # enums of the size of int. The pragma sets their size, it does not steer the code. Approved by the project owner.
+    # Four enums that the library stores in one or two bytes (0x8068B610, 0x8068DCF8, 0x800E2064), while the game is
+    # built with enums of the size of int. The pragma sets their size, it does not steer the code. Approved by the
+    # project owner.
     "std/ios.h": re.compile(r"^#pragma (?:push|pop|enumsalwaysint off)\s*$"),
 }
 
