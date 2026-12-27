@@ -40,6 +40,37 @@ inline void MinMax(register Vector3* outMin, register Vector3* outMax,
     }
 }
 
+// Smaller and larger components of two vectors. Inline asm: the copies of MinMax in the game use fixed registers too.
+inline void MinVector(register Vector3* out, register const Vector3* a, register const Vector3* b) {
+    asm {
+        psq_lu f0, 0(a), 0, 0
+        lfs f1, 8(a)
+        psq_lu f2, 0(b), 0, 0
+        lfs f3, 8(b)
+        ps_sub f4, f0, f2
+        fsub f5, f1, f3
+        ps_sel f6, f4, f2, f0
+        fsel f7, f5, f3, f1
+        psq_stu f6, 0(out), 0, 0
+        stfs f7, 8(out)
+    }
+}
+
+inline void MaxVector(register Vector3* out, register const Vector3* a, register const Vector3* b) {
+    asm {
+        psq_lu f0, 0(a), 0, 0
+        lfs f1, 8(a)
+        psq_lu f2, 0(b), 0, 0
+        lfs f3, 8(b)
+        ps_sub f4, f0, f2
+        fsub f5, f1, f3
+        ps_sel f6, f4, f0, f2
+        fsel f7, f5, f1, f3
+        psq_stu f6, 0(out), 0, 0
+        stfs f7, 8(out)
+    }
+}
+
 // sizeof 0x18 (AABBTree node 0x80045D7C, union 0x80070C98, volume 0x8006FDD8).
 class AABB {
 public:

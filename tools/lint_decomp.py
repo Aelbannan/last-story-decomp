@@ -210,10 +210,12 @@ _APPROVED_LINES = {
     ),
     # MinMax: the same load, ps_sel and store sequence with the fixed registers f0 to f9 in 0x8008F5F8 (seven copies),
     # 0x8008EEDC, 0x800B5994, 0x800B7090 and others. Its psq_lu and psq_stu add 0 to the address, which only asm does.
+    # MinVector, MaxVector: the same kind of sequence with the fixed registers f0 to f7 in 0x80070C98 and 0x80058EE4.
     "include/atn/AABB.h": re.compile(
         r"^(?:inline void MinMax\(register Vector3\* outMin, register Vector3\* outMax,"
         r"|\s+register const Vector3\* src, register const Vector3\* min,"
         r"|\s+register const Vector3\* max\) \{"
+        r"|inline void (?:Min|Max)Vector\(register Vector3\* out, register const Vector3\* a, register const Vector3\* b\) \{"
         r"|    asm \{)\s*$"
     ),
     # The buffer holds characters of any size, codecvt and do_read take its bytes as char*: do_read is called with a size
@@ -255,12 +257,6 @@ _APPROVED_LINES = {
         r"|\s+register float frame, register float length\) \{"
         r"|static inline float ReadValue\(register const short\* value\) \{"
         r"|    register float result;|    asm \{)\s*$"
-    ),
-    # Smaller and larger parts of two vectors at 0x80070C98: ps_sel with the fixed registers f0 to f7, and psq_lu and
-    # psq_stu that add 0 to the address, like MinMax above.
-    "src/atn/AABB.cpp": re.compile(
-        r"^(?:inline void (?:Min|Max)\(register Vector3\* out, register const Vector3\* a, register const Vector3\* b\) \{"
-        r"|    asm \{)\s*$"
     ),
     # Sums of weighted matrices: whole functions with whole matrices loaded by psq_lux and psq_lu and scaled by ps_muls0
     # (0x80099F74, 0x8009A018), which no C++ makes.
