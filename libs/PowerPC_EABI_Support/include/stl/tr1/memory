@@ -4,6 +4,7 @@
 // shared_ptr. The names in tr1::detail and default_delete are from the RTTI, the others are descriptive.
 
 #include <memory>
+#include <msl_utility>
 #include <typeinfo>
 
 namespace std {
@@ -40,47 +41,39 @@ private:
     int mWeakCount;  // +0x08
 };
 
-// A pointer and its deleter, which takes no space when it is empty.
-template <typename T, typename D>
-class deleter_pair : private D {
-public:
-    explicit deleter_pair(T* p) : mPtr(p) {}
-    deleter_pair(T* p, const D& d) : D(d), mPtr(p) {}
-    T* get() const { return mPtr; }
-    D& get_deleter() { return *this; }
-
-private:
-    T* mPtr;
-};
-
 template <typename T, typename D>
 class shared_ptr_deleter : public shared_ptr_deleter_common {
 public:
     explicit shared_ptr_deleter(T* p) : mPair(p) {}
-    shared_ptr_deleter(T* p, D& d) : mPair(p, d) {}
+    shared_ptr_deleter(T* p, D d) : mPair(p, d) {}
     virtual ~shared_ptr_deleter() {}
-    virtual void* __get_deleter(const std::type_info& type) { return type == typeid(D) ? &mPair.get_deleter() : 0; }
-    virtual void __dispose() { mPair.get_deleter()(mPair.get()); }
+    virtual void* __get_deleter(const std::type_info& type) { return type == typeid(D) ? &mPair.second() : 0; }
+    virtual void __dispose() { mPair.second()(mPair.first()); }
 
 private:
-    deleter_pair<T, D> mPair;  // +0x0C
+    Metrowerks::compressed_pair<T*, D> mPair;  // +0x0C
 };
 
-// Owns an array until release() (0x8001A3A4).
+// Owns an array until release() (0x8001A3A4). How the pair and the deleter are passed decides whether the compiler
+// still inlines the callers of an empty boost::function (atn::SoftKeyboardBase::Execute).
 template <typename T, typename D>
 class array_holder {
 public:
-    array_holder(T* p, D& d) : mPtr(p), mDeleter(d) {}
+    array_holder(T* p, D& d) : mData(p, d) {}
     ~array_holder() {
-        if (mPtr != 0) {
-            mDeleter(mPtr);
+        if (get() != 0) {
+            mData.second()(get());
         }
     }
-    void release() { mPtr = 0; }
+    T* get() { return mData.first(); }
+    T* release() {
+        T* p = get();
+        mData.first() = 0;
+        return p;
+    }
 
 private:
-    T* mPtr;
-    D& mDeleter;
+    Metrowerks::compressed_pair<T*, D&> mData;
 };
 
 }  // namespace detail

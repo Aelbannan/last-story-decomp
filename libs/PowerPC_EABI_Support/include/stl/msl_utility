@@ -45,6 +45,7 @@ class compressed_pair_imp<T1, T2, 2> : private T2 {
 public:
     compressed_pair_imp() : mFirst() {}
     explicit compressed_pair_imp(T1 first) : mFirst(first) {}
+    compressed_pair_imp(T1 first, T2 second) : T2(second), mFirst(first) {}
 
     T1& first() { return mFirst; }
     const T1& first() const { return mFirst; }
@@ -60,6 +61,7 @@ template <class T1, class T2>
 class compressed_pair_imp<T1, T2&, 0> {
 public:
     explicit compressed_pair_imp(T2& second) : mFirst(), mSecond(second) {}
+    compressed_pair_imp(T1 first, T2& second) : mFirst(first), mSecond(second) {}
 
     T1& first() { return mFirst; }
     const T1& first() const { return mFirst; }
@@ -91,6 +93,7 @@ public:
     compressed_pair() {}
     template <class U>
     explicit compressed_pair(U& value) : base(value) {}
+    compressed_pair(T1 first, T2 second) : base(first, second) {}
 
     T1& first() { return base::first(); }
     const T1& first() const { return base::first(); }

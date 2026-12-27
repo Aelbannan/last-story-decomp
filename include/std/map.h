@@ -22,7 +22,9 @@ struct __tree_node_base {
     struct __pointer_plus_bit {
         explicit __pointer_plus_bit(__tree_node_base* pointer) : mValue((unsigned long)pointer) {}
         __tree_node_base* pointer() const { return (__tree_node_base*)(mValue & ~1); }
-        void set_pointer(__tree_node_base* pointer) { mValue = (unsigned long)pointer | (mValue & 1); }
+        // Reads the bit as const, unlike color(): balance_erase does not share the load with the color before it (0x800A2050).
+        unsigned long bit() const { return mValue & 1; }
+        void set_pointer(__tree_node_base* pointer) { mValue = (unsigned long)pointer | bit(); }
         unsigned long color() { return mValue & 1; }
         void set_color(unsigned long color) {
             if (color) {
@@ -652,8 +654,28 @@ class __map_imp
     : public __tree<typename __map_do_transform<Key, T, Compare, Allocator, Transform>::value_type,
                     typename __map_do_transform<Key, T, Compare, Allocator, Transform>::value_compare,
                     typename __map_do_transform<Key, T, Compare, Allocator, Transform>::allocator_type> {
+    typedef __tree<typename __map_do_transform<Key, T, Compare, Allocator, Transform>::value_type,
+                   typename __map_do_transform<Key, T, Compare, Allocator, Transform>::value_compare,
+                   typename __map_do_transform<Key, T, Compare, Allocator, Transform>::allocator_type>
+        base;
+
 public:
     ~__map_imp() {}
+
+    // The value with this key, a new one if there is none. For classes the default value is made before the pair (stack
+    // places in 0x805B7B28), a map of numbers uses the function of the tree.
+    template <class Value>
+    Value& find_or_insert(const Key& key) {
+        typename base::node* found;
+        bool first;
+        bool left;
+        typename base::node_base* parent = find_insert_position(key, found, left, first);
+        if (found == 0 || this->mFirst.compare()(found->mValue.first, key)) {
+            const T& value = T();
+            return this->insert_node_at(parent, left, first, Value(key, value))->mValue;
+        }
+        return found->mValue;
+    }
 };
 template <class Key, class T, class Compare, class Allocator>
 class __map_imp<Key, T, Compare, Allocator, true>

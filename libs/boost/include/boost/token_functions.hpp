@@ -4,13 +4,31 @@
 #include "Event/CommonData.h"
 
 #include <cctype>
+#include <iterator>
 
 namespace boost {
 
+namespace tokenizer_detail {
+
+// How the tokens are made, for forward iterators: assigned once at the end, so nothing is appended on the way. The boost
+// class also has a form for input iterators.
+template <class IteratorCategory>
+struct assign_or_plus_equal {
+    template <class Iterator, class Token>
+    static void assign(Iterator b, Iterator e, Token& t) {
+        t.assign(b, e);
+    }
+    template <class Token, class Value>
+    static void plus_equal(Token&, const Value&) {}
+    template <class Token>
+    static void clear(Token&) {}
+};
+
+}  // namespace tokenizer_detail
+
 enum empty_token_policy { drop_empty_tokens, keep_empty_tokens };
 
-// The boost class for the case that the game uses (forward iterators, std::string tokens): the token is assigned
-// once at the end, so nothing is appended on the way. sizeof 0x24 for char.
+// The boost class for the case that the game uses (iterators of std::string), sizeof 0x24 for char.
 template <typename Char>
 class char_separator {
     typedef std::string string_type;
@@ -32,6 +50,10 @@ public:
 
     template <typename InputIterator, typename Token>
     bool operator()(InputIterator& next, InputIterator end, Token& tok) {
+        typedef tokenizer_detail::assign_or_plus_equal<std::random_access_iterator_tag> assigner;
+
+        assigner::clear(tok);
+
         // Skip past all dropped delimiters.
         if (m_empty_tokens == drop_empty_tokens) {
             for (; next != end && is_dropped(*next); ++next) {
@@ -46,9 +68,11 @@ public:
             }
             // A kept delimiter is a token of its own.
             if (is_kept(*next)) {
+                assigner::plus_equal(tok, *next);
                 ++next;
             } else {
                 for (; next != end && !is_dropped(*next) && !is_kept(*next); ++next) {
+                    assigner::plus_equal(tok, *next);
                 }
             }
         } else {
@@ -56,7 +80,7 @@ public:
             if (next == end) {
                 if (m_output_done == false) {
                     m_output_done = true;
-                    tok.assign(start, next);
+                    assigner::assign(start, next, tok);
                     return true;
                 } else {
                     return false;
@@ -67,6 +91,7 @@ public:
                 if (m_output_done == false) {
                     m_output_done = true;
                 } else {
+                    assigner::plus_equal(tok, *next);
                     ++next;
                     m_output_done = false;
                 }
@@ -77,11 +102,12 @@ public:
                     start = ++next;
                 }
                 for (; next != end && !is_dropped(*next) && !is_kept(*next); ++next) {
+                    assigner::plus_equal(tok, *next);
                 }
                 m_output_done = true;
             }
         }
-        tok.assign(start, next);
+        assigner::assign(start, next, tok);
         return true;
     }
 

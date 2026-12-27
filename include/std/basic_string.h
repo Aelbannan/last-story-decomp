@@ -200,7 +200,10 @@ public:
     basic_string& assign(const basic_string& other) { return *this = other; }
     basic_string& assign(const charT* s) { return replace(0, size(), s); }
     basic_string& assign(const charT* first, const charT* last) { return replace(0, size(), first, last); }
-    basic_string& assign(const_iterator first, const_iterator last) { return assign(first.base(), last.base()); }
+    // From the address of the first one, as in the token functions of boost (0x80205BE8).
+    basic_string& assign(const_iterator first, const_iterator last) {
+        return assign(&*first, &*first + (last - first));
+    }
     basic_string& append(const basic_string& other) {
         return replace(size(), 0, other);
     }
