@@ -56,51 +56,53 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
         }
     }
     if (attacker != 0) {
-        fn_80040B40(result, skill, &attacker->mStatus, &target->mStatus, flags, option);
+        fn_80040B40(result, skill, attacker->GetStatus(), target->GetStatus(), flags, option);
     } else {
-        fn_80040B40(result, skill, GetEmptyStatus(), &target->mStatus, flags, option);
+        fn_80040B40(result, skill, GetEmptyStatus(), target->GetStatus(), flags, option);
     }
-    if (skill != 0 && result != 0 && result->IsDamage() && fn_800EFC64(skill->mUnkB0)) {
-        atn::Vector3 effectPosition = position != 0 ? *position : target->GetPosition();
-        atn::Vector3 effectRotation = rotation != 0 ? *rotation : target->GetDirection();
-        float scale = attacker != 0 ? attacker->fn_8017AC24() : 1.0f;
-        SkillEffectManager::instance_->fn_8059B670(skill, attacker, target, effectPosition, effectRotation, scale,
-                                                   0);
-    }
-    if (attacker != 0 && result->mAmount < 0) {
-        attacker->mStatus.fn_80133E24(0x23, 9);
-        if (attacker->mStatus.fn_80133F6C(-1, -1) <= 0) {
-            flags &= ~0x2000000;
-            result->mUnk1C_20 = 1;
+    if (skill != 0 && result != 0 && result->IsDamage()) {
+        if (fn_800EFC64(skill->mUnkB0)) {
+            atn::Vector3 effectPosition = position != 0 ? *position : target->GetPosition();
+            atn::Vector3 effectRotation = rotation != 0 ? *rotation : target->GetDirection();
+            float scale = attacker != 0 ? attacker->fn_8017AC24() : 1.0f;
+            SkillEffectManager::instance_->fn_8059B670(skill, attacker, target, effectPosition, effectRotation, scale,
+                                                       0);
         }
-    }
-    if (attacker != 0 && target != 0 && fn_8021A684(skill)) {
-        CharaStatus& status = attacker->mStatus;
-        CharaStatus& targetStatus = target->mStatus;
-        if (status.fn_80133EE8(0x1A) != 0) {
-            const db::wp::SP* sp = status.fn_80133EE8(0x1A);
-            db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
-            targetStatus.fn_80133FBC(buff, 1);
+        if (attacker != 0 && result->mAmount < 0) {
+            attacker->mStatus.fn_80133E24(0x23, 9);
+            if (attacker->mStatus.fn_80133F6C(-1, -1) <= 0) {
+                flags &= ~0x2000000;
+                result->mUnk1C_20 = 1;
+            }
         }
-        if (status.fn_80133EE8(0x1C) != 0) {
-            const db::wp::SP* sp = status.fn_80133EE8(0x1C);
-            db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
-            targetStatus.fn_80133FBC(buff, 1);
-        }
-        if (status.fn_80133EE8(0x1E) != 0) {
-            const db::wp::SP* sp = status.fn_80133EE8(0x1E);
-            db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
-            targetStatus.fn_80133FBC(buff, 1);
-        }
-        if (status.fn_80133EE8(0x20) != 0) {
-            const db::wp::SP* sp = status.fn_80133EE8(0x20);
-            db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 300, 0);
-            targetStatus.fn_80133FBC(buff, 0);
-        }
-        if (status.fn_80133EE8(0x34) != 0) {
-            const db::wp::SP* sp = status.fn_80133EE8(0x34);
-            float money = (float)result->mAmount * sp->mUnk04 / 100.0f;
-            Inventory::instance_->fn_8044D6E0(money + Inventory::instance_->mMoney);
+        if (attacker != 0 && target != 0 && fn_8021A684(skill)) {
+            CharaStatus& status = attacker->mStatus;
+            CharaStatus& targetStatus = target->mStatus;
+            if (status.fn_80133EE8(0x1A) != 0) {
+                const db::wp::SP* sp = status.fn_80133EE8(0x1A);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
+                targetStatus.fn_80133FBC(buff, 1);
+            }
+            if (status.fn_80133EE8(0x1C) != 0) {
+                const db::wp::SP* sp = status.fn_80133EE8(0x1C);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
+                targetStatus.fn_80133FBC(buff, 1);
+            }
+            if (status.fn_80133EE8(0x1E) != 0) {
+                const db::wp::SP* sp = status.fn_80133EE8(0x1E);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 900, 0);
+                targetStatus.fn_80133FBC(buff, 1);
+            }
+            if (status.fn_80133EE8(0x20) != 0) {
+                const db::wp::SP* sp = status.fn_80133EE8(0x20);
+                db::wp::BuffSP buff(sp, (unsigned int)attacker->mUnk648, attacker, 300, 0);
+                targetStatus.fn_80133FBC(buff, 0);
+            }
+            if (status.fn_80133EE8(0x34) != 0) {
+                const db::wp::SP* sp = status.fn_80133EE8(0x34);
+                float money = (float)result->mAmount * sp->mUnk04 / 100.0f;
+                Inventory::instance_->fn_8044D6E0(money + Inventory::instance_->mMoney);
+            }
         }
     }
     DefeatEvent event;
@@ -133,9 +135,9 @@ int fn_8003F030(DamageResult* result, const db::Skill* skill, CharaTask* attacke
 int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
                 unsigned int flags) {
     if (attacker != 0) {
-        fn_80040B44(result, item, &attacker->mStatus, &target->mStatus, flags, &lbl_807C6B90);
+        fn_80040B40(result, item, attacker->GetStatus(), target->GetStatus(), flags, &lbl_807C6B90);
     } else {
-        fn_80040B44(result, item, GetEmptyStatus(), &target->mStatus, flags, &lbl_807C6B90);
+        fn_80040B40(result, item, GetEmptyStatus(), target->GetStatus(), flags, &lbl_807C6B90);
     }
     if (item != 0 && result != 0 && result->IsDamage() && fn_800EFC64(item->mUnkB0)) {
         atn::Vector3 position = target->GetPosition();
@@ -596,7 +598,7 @@ bool fn_80040994(const db::SkillBase* skill, CharaStatus* attacker, const CharaS
 }
 
 // 0x80040B40
-int fn_80040B40(DamageResult* result, const db::Skill* skill, CharaStatus* attacker, CharaStatus* target,
+int fn_80040B40(DamageResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
                 unsigned int flags, const SkillOption* option) {
     return fn_80040B44(result, skill, attacker, target, flags, option);
 }

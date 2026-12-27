@@ -181,6 +181,7 @@ public:
         mUnk18C = 0;
         fn_803605EC(mUnk188, frame);
     }
+    int IsVolumeReduced() const { return mUnk18C; }  // inlined in 0x805A380C, the name is descriptive
     void ReduceVolume(int frame) {
         if (mUnk18C == 0) {
             ReduceVolumeNow(frame);

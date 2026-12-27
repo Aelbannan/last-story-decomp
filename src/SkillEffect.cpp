@@ -68,7 +68,7 @@ void SkillEffect::fn_805989A8(const db::SkillBase* skill, CharaTask* owner, Char
     }
 
     atn::SetIdentity(mMatrix);
-    mMatrix *= atn::EulerMatrix(mRotation);
+    mMatrix.Rotate(mRotation);
     mMatrix.m[0][3] = mPosition.x;
     mMatrix.m[1][3] = mPosition.y;
     mMatrix.m[2][3] = mPosition.z;
@@ -76,18 +76,12 @@ void SkillEffect::fn_805989A8(const db::SkillBase* skill, CharaTask* owner, Char
     mUnk080 = *skill;
     if (fn_8021A960(mSkill) || fn_8021A984(mSkill)) {
         mUnk080.mEffect.mUnk48 = mSkill->mEffect.mUnk48;
-        for (int i = 0; i < 2; i++) {
-            int v0 = mUnk080.mUnk98[i * 2];
-            if (v0 > 0) {
-                mUnk080.mUnk98[i * 2] = -(v0 >= 5 ? 5 : v0);
+        for (int i = 0; i < 4; i++) {
+            int v = mUnk080.mUnk98[i];
+            if (v > 0) {
+                mUnk080.mUnk98[i] = -MIN(v, 5);
             } else {
-                mUnk080.mUnk98[i * 2] = -(v0 <= -5 ? -5 : v0);
-            }
-            int v1 = mUnk080.mUnk98[i * 2 + 1];
-            if (v1 > 0) {
-                mUnk080.mUnk98[i * 2 + 1] = -(v1 >= 5 ? 5 : v1);
-            } else {
-                mUnk080.mUnk98[i * 2 + 1] = -(v1 <= -5 ? -5 : v1);
+                mUnk080.mUnk98[i] = -MAX(v, -5);
             }
         }
         if (mUnk080.mType == 5) {
@@ -259,7 +253,7 @@ void SkillEffect::fn_80599458(int a) {
     }
 
     atn::SetIdentity(mMatrix);
-    mMatrix *= atn::EulerMatrix(mRotation);
+    mMatrix.Rotate(mRotation);
     mMatrix.m[0][3] = mPosition.x;
     mMatrix.m[1][3] = mPosition.y;
     mMatrix.m[2][3] = mPosition.z;

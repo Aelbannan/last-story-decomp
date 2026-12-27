@@ -37,6 +37,7 @@ private:
     static void fn_8007786C(const Vector3& center, const Vector3& axisU, const Vector3& axisV, const Color& color);
     void fn_80078938(float rate);
 
+public:
     int mUnk04;                 // +0x04
     Vector3 mPosition;          // +0x08
     float mRadius;              // +0x14

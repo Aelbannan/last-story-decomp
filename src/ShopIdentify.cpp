@@ -24,10 +24,6 @@
 extern "C" {
 void fn_80580D84(atn::D2A_Task* task);
 void fn_80580DB4(ShopIdentify::Layout* layout);
-
-// std::vector<ShopIdentify::Entry>::insert, which include/std/vector.h does not have yet.
-ShopIdentify::Entry* fn_8058A3B0(std::vector<ShopIdentify::Entry>* list, ShopIdentify::Entry* position,
-                                 const ShopIdentify::Entry& value, const std::__vec_bool<false>& tag);
 }
 
 ShopIdentify* lbl_8087F9D8;  // the instance, the original name is unknown
@@ -72,7 +68,7 @@ inline void ShopIdentify::MakeList() {
         entry.mItemId = inventory->fn_8044D500(i);
         entry.mIsIdentified = 0;
         entry.mPrice = fn_80584F48(db::GetItem(entry.mItemId), 1.0f);
-        fn_8058A3B0(&mUnk25C28, mUnk25C28.begin().base(), entry, std::__vec_bool<false>());
+        mUnk25C28.insert(mUnk25C28.begin(), entry);
     }
 }
 

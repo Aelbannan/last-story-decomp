@@ -125,7 +125,7 @@ void PickTask::LoopExecute() {
 
         int prevFirstState = pick.mFirstState;
         int safe = 0;
-        int prevBit1 = (pick.mFlags & 2) == 2;
+        int prevBit1 = pick.IsUnkFlag2();
         pick.mFirstState = pick.mState;
 
         if (pick.mSightRadius > 0.0f) {
@@ -199,7 +199,7 @@ void PickTask::LoopExecute() {
             }
         }
 
-        if (pick.mFirstState != 1 && pick.mFirstState != 2 && prevBit1 == 0 && (pick.mFlags & 2) == 2) {
+        if (pick.mFirstState != 1 && pick.mFirstState != 2 && prevBit1 == 0 && pick.IsUnkFlag2()) {
             atn::SE::Play(sUnk8075E438[2], 1.0f, 0, -1);
         }
 

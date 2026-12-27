@@ -2818,6 +2818,8 @@ MapPartsBase.cpp:
 
 MapPartsColliTree.cpp:
 	.text       start:0x80496420 end:0x804965EC
+	.rodata     start:0x807569C8 end:0x807569F0
+	.data       start:0x80790320 end:0x80790378
 
 MapPartsEfp.cpp:
 	.text       start:0x804965EC end:0x80496A28
@@ -2861,6 +2863,7 @@ MapPartsOcean.cpp:
 	.ctors      start:0x8072D384 end:0x8072D388
 	.rodata     start:0x80756E28 end:0x80756E70
 	.data       start:0x80790688 end:0x807906E8
+	.sbss       start:0x8087F560 end:0x8087F578
 	.sdata2     start:0x80887128 end:0x80887160
 
 MapPartsRain.cpp:

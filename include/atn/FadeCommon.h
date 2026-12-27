@@ -36,6 +36,15 @@ public:
         }
         return color;
     }
+    void SetActive(int a) { mActive = a; }
+    void SetTime(int a) { mTime = a; }
+    void SetDuration(int a) { mDuration = a; }
+    void SetStart(int a) { mStart = a; }
+    void SetPauseAtEnd(int a) { mPauseAtEnd = a; }
+    void SetDeleteAtEnd(int a) { mDeleteAtEnd = a; }
+    void SetColorStart(unsigned int a) { mColorStart = a; }
+    void SetColorEnd(unsigned int a) { mColorEnd = a; }
+    void SetDepth(float a) { mDepth = a; }
     void SetHold(int a) { mHold = a; }     // 0x804D6370
     int GetHold() const { return mHold; }  // 0x804D6380
 

@@ -68,7 +68,7 @@ int fn_800407F4(const db::SkillBase* skill, CharaStatus* attacker, const CharaSt
 // Does the target absorb the skill?
 bool fn_80040994(const db::SkillBase* skill, CharaStatus* attacker, const CharaStatus* target, unsigned int flags);
 
-int fn_80040B40(DamageResult* result, const db::Skill* skill, CharaStatus* attacker, CharaStatus* target,
+int fn_80040B40(DamageResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
                 unsigned int flags, const SkillOption* option);
 int fn_80040B44(DamageResult* result, const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* target,
                 unsigned int flags, const SkillOption* option);

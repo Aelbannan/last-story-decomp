@@ -30,7 +30,7 @@ int GetCategory(const char* name) {
     if (strncmp(name, "pc", 2) == 0) {
         return 3;
     }
-    return strncmp(name, "gn", 2) == 0 ? 5 : -1;
+    return strncmp(name, "gn", 2) != 0 ? -1 : 5;
 }
 
 // Value of AiParam::mNumber: all digits without the "_". Inlined in 0x80204958. The name is descriptive.

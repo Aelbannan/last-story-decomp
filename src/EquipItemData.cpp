@@ -3,11 +3,32 @@
 #include <string.h>
 
 #include "atn/Crc.h"
+#include "atn/File.h"
 #include "atn/MatrixUtil.h"
 #include "atn/StringUtil.h"
 #include "db/MapTable.h"
 
-// Methods of atn::Model and atn::ModelBase that are not in their headers yet.
+EquipItemData::EquipItemData(atn::CsvTab* csv)
+    : mModel(0x505, 32), mParent(0), mNodeNo(-1), mUnk3DC_80(1), mCopyMotion(0), mScale(1.0f, 1.0f, 1.0f) {
+    const char* name = csv->GetNextCell();
+    if (atn::FileGetExtension(name) == "chr") {
+        mFile.VFunc01(name);
+        mState = STATE_FILE;
+    } else {
+        mModel.LoadRequest(name, 0);
+        mNodeNo = atn::crc32(csv->GetNextCell());
+        if (strcmp(csv->GetNextCell(), "") != 0) {
+            mScale.x = atn::atof(csv->GetCell());
+            mScale.y = atn::atof(csv->GetNextCell());
+            mScale.z = atn::atof(csv->GetNextCell());
+        }
+        if (strcmp(csv->GetNextCell(), "") != 0) {
+            mUnk3DC_80 = atn::atoi(csv->GetCell()) != 0;
+        }
+        mState = STATE_MODEL;
+    }
+}
+
 int EquipItemData::fn_8036354C() {
     switch (mState) {
     case STATE_FILE:

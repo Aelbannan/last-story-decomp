@@ -1,6 +1,15 @@
 #include "MapPartsOcean.h"
+
+#include <math.h>
+#include <string.h>
+
+#include <boost/lambda/lambda.hpp>
+
 #include "MemoryTag.h"
+#include "atn/MathUtil.h"
+#include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
+#include "atn/StringUtil.h"
 
 extern "C" int sprintf(char* buffer, const char* format, ...);
 
@@ -9,6 +18,28 @@ MapPartsOcean* MapPartsOcean::SetTask(atn::Task* parent, int type, atn::CsvTab& 
         return new (MEMORY_TAG_12, "", "", 0) MapPartsOcean(parent, type, csv);
     }
     return 0;
+}
+
+MapPartsOcean::MapPartsOcean(atn::Task* parent, int type, atn::CsvTab& csv)
+    : MapPartsModel(parent, type, csv), mTime(0.0f), mUnk450(15.0f) {
+    mWaves[0].mAmplitude = 12.0f;
+    mWaves[0].mPeriod = 1.0f;
+    mWaves[0].mPhase = atn::math::DegreeToRadian(30.0f);
+    mWaves[1].mAmplitude = 8.0f;
+    mWaves[1].mPeriod = 0.7f;
+    mWaves[1].mPhase = atn::math::DegreeToRadian(70.0f);
+
+    const char* option = csv.GetCell();
+    do {
+        if (strcmp(option, "WAVE") == 0) {
+            int no = atn::atoi(csv.GetNextCell());
+            if (no >= 0 && no < 2) {
+                mWaves[no].mAmplitude = atn::atof(csv.GetNextCell());
+                mWaves[no].mPeriod = atn::atof(csv.GetNextCell());
+                mWaves[no].mPhase = atn::math::DegreeToRadian(atn::atof(csv.GetNextCell()));
+            }
+        }
+    } while ((option = csv.GetNextCell()) != 0 && strcmp("", option) != 0);
 }
 
 void MapPartsOcean::Slot5(atn::MindowsFolder* folder) {
@@ -31,4 +62,18 @@ bool MapPartsOcean::Query() {
         return true;
     }
     return false;
+}
+
+void MapPartsOcean::LoopExecute() {
+    float height[2];
+    for (int i = 0; i < 2; i++) {
+        height[i] = mWaves[i].mAmplitude * sinf(mTime * mWaves[i].mPeriod + mWaves[i].mPhase);
+    }
+    for (int i = 0; i < 2; i++) {
+        atn::Matrix3x4* matrix = mNodeNo[i] < 0 ? 0 : &mModel.mUnk008.mNodeMtx[mNodeNo[i]];
+        *matrix = atn::TransMatrix(0.0f, height[i], 0.0f);
+        matrix->fn_801495E8(mModel.mUnk008.mMtx);
+    }
+    mTime += 1.0f / 30.0f;
+    MapPartsModel::LoopExecute();
 }

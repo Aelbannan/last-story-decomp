@@ -31,6 +31,7 @@ struct CharaPickData {
 
     void fn_8011CD84(BattleCharaTask* chara, int state);  // starts a state
     int fn_8013A144() const { return mFlags & 1; }  // weak function in the game, name unknown
+    bool IsUnkFlag2() const { return (mFlags & 2) == 2; }  // inline in 0x80548E74, name descriptive
     bool fn_8011D1FC() const;
     bool fn_8011D21C() const;  // is it in state 1, or in none
 

@@ -36,9 +36,10 @@ void fn_8021ED08() {
     csv.Reset();
     int index = 0;
     while (csv.NextLine()) {
-        if (csv.GetNextCell()[0] != L';') {
+        const wchar_t* cell = csv.GetNextCell();
+        if (cell[0] != L';') {
             db::TutorialInfo* info = &sTable[index];
-            info->mNo = atn::atoi(csv.GetCell());
+            info->mNo = atn::atoi(cell);
             info->mUnk04 = atn::atoi(csv.GetNextCell());
             atn::Font::GetInstance()->fn_8006F5E8(text, csv.GetNextCell());
             info->mFileName = text.c_str();

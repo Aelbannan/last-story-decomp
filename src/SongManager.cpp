@@ -83,11 +83,11 @@ void SongManager::LoopExecute() {
         mBgm->Start(1.75f, 60);
         if (mState == 1 && EnvSeManager::instance_ != 0) {
             if (mUnkF0 != 0) {
-                if (EnvSeManager::instance_->mUnk18C == 0) {
+                if (EnvSeManager::instance_->IsVolumeReduced() == 0) {
                     EnvSeManager::instance_->ReduceVolumeNow(GetFadeFrame());
                 }
             } else {
-                if (EnvSeManager::instance_->mUnk18C != 0) {
+                if (EnvSeManager::instance_->IsVolumeReduced() != 0) {
                     EnvSeManager::instance_->RestoreVolumeNow(GetFadeFrame());
                 }
             }
@@ -228,11 +228,11 @@ void SongManager::fn_805A380C(int value) {
     mUnkF0 = value;
     if (mState == 1 && EnvSeManager::instance_ != 0) {
         if (mUnkF0 != 0) {
-            if (EnvSeManager::instance_->mUnk18C == 0) {
+            if (EnvSeManager::instance_->IsVolumeReduced() == 0) {
                 EnvSeManager::instance_->ReduceVolumeNow(GetFadeFrame());
             }
         } else {
-            if (EnvSeManager::instance_->mUnk18C != 0) {
+            if (EnvSeManager::instance_->IsVolumeReduced() != 0) {
                 EnvSeManager::instance_->RestoreVolumeNow(GetFadeFrame());
             }
         }

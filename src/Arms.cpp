@@ -28,9 +28,8 @@ Arms::Arms(int category, int number, int c, CharaTask* owner, int e)
     mMtx.SetIdentity();
     mParam = fn_80206B14(mCategory, mNumber);
     mEffect = fn_802072AC(mCategory, mNumber);
-    const char* model = mParam->mUnk8C.c_str();
-    if ((int)strlen(model) != 0) {
-        std::string name = atn::FileGetNameWithoutExtension(model);
+    if (mParam->mUnk8C.size() != 0) {
+        std::string name = atn::FileGetNameWithoutExtension(mParam->mUnk8C.c_str());
         char path[256];
         sprintf(path, "/database/equipment/%s.chr", name.c_str());
         mFile.VFunc01(path);
@@ -100,8 +99,9 @@ void Arms::fn_8004439C() {
             mRotation.x = atn::atof(csv.GetNextCell());
             mRotation.y = atn::atof(csv.GetNextCell());
             mRotation.z = atn::atof(csv.GetNextCell());
-            mRotation.Set((float)M_PI / 180.0f * mRotation.x, (float)M_PI / 180.0f * mRotation.y,
-                          (float)M_PI / 180.0f * mRotation.z);
+            mRotation.x = atn::math::DegreeToRadian(mRotation.x);
+            mRotation.y = atn::math::DegreeToRadian(mRotation.y);
+            mRotation.z = atn::math::DegreeToRadian(mRotation.z);
         } else if (strcmp(cell, "SCALE") == 0) {
             mScale.x = atn::atof(csv.GetNextCell());
             mScale.y = atn::atof(csv.GetNextCell());
@@ -120,22 +120,6 @@ void Arms::fn_8004439C() {
     }
 }
 
-// Rotation around z, then x, then y.
-static inline atn::Matrix3x4 RotationMatrix(const atn::Vector3& rotation) {
-    atn::Matrix3x4 result;
-    result.SetIdentity();
-    if (0.0f != rotation.y) {
-        result = result * atn::RotMatrix('y', rotation.y);
-    }
-    if (0.0f != rotation.x) {
-        result = result * atn::RotMatrix('x', rotation.x);
-    }
-    if (0.0f != rotation.z) {
-        result = result * atn::RotMatrix('z', rotation.z);
-    }
-    return result;
-}
-
 static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, int nodeNo) {
     return nodeNo < 0 ? 0 : &model.mUnk008.mNodeMtx[nodeNo];
 }
@@ -147,8 +131,8 @@ void Arms::VFunc02() {
     }
     atn::Matrix3x4 matrix = mParentMtx != 0 ? *mParentMtx : lbl_807C7060;
     matrix = matrix * mMtx;
-    matrix = matrix * RotationMatrix(mRotation);
-    matrix = matrix * atn::ScaleMatrix(mScale);
+    matrix.RotateYXZ(mRotation);
+    matrix.fn_80372754(mScale);
     mModel.fn_80316E38(matrix);
     if (mModel.mLod[0].mChunk != 0) {
         mModel.fn_800902C0(0, 0);
@@ -416,7 +400,7 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
         }
         break;
     case 10:
-        if (chara->mStatus.mUnk228 >= 1.0f || chara->mStatus.mUnk2F4 > 0.0f) {
+        if (chara->mStatus.mUnk228 >= 1.0f || chara->mStatus.HasUnk2F4()) {
             return 1;
         }
         break;

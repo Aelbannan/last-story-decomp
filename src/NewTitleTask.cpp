@@ -47,11 +47,6 @@
 
 extern GameSaveBanner* lbl_8087F470;  // set by GameSaveBanner
 
-// Functions that are not decompiled yet. Methods get the object as first argument.
-extern "C" {
-void fn_800CF45C(atn::SoundManager* manager, int frame, int a);
-}
-
 // Missing in the string.h of libs/.
 extern "C" char* strtok(char* str, const char* delim);
 
@@ -96,13 +91,13 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     mUnk2E0 = 0;
     mUnk2E4.clear();
     mUnk2C8 = atn::FadeColor::fn_8006A250(parent, 30, 0xFF000000, 0);
-    mUnk2C8->mStart = 0;
-    mUnk2C8->mDuration = 1;
-    mUnk2C8->mHold = 999999999;
-    mUnk2C8->mColorStart = 0xFF000000;
-    mUnk2C8->mColorEnd = 0xFF000000;
-    mUnk2C8->mDepth = -100.0f;
-    mUnk2C8->mActive = 1;
+    mUnk2C8->SetStart(0);
+    mUnk2C8->SetDuration(1);
+    mUnk2C8->SetHold(999999999);
+    mUnk2C8->SetColorStart(0xFF000000);
+    mUnk2C8->SetColorEnd(0xFF000000);
+    mUnk2C8->SetDepth(-100.0f);
+    mUnk2C8->SetActive(1);
     mUnk2CC = atn::FadeCapture::SetTask(this, 10, 0xFFFFFFFF, 0x00FFFFFF, 1);
     mUnk2CC->SetTaskPause(1);
     mUnk2CC->SetUnk78(18);
@@ -303,15 +298,15 @@ bool NewTitleTask::Query() {
             mUnk54->SetTaskPause(0);
             mUnk58->SetTaskPause(0);
             Config* config = Config::instance_;
-            mUnk2C8->mPauseAtEnd = 1;
-            mUnk2C8->mStart = 0;
-            mUnk2C8->mDuration = config->mTitle.mMaskFadeTime;
-            mUnk2C8->mHold = 0;
-            mUnk2C8->mColorStart = 0xFF000000;
-            mUnk2C8->mColorEnd = 0;
-            mUnk2C8->mDepth = -100.0f;
-            mUnk2C8->mTime = 0;
-            mUnk2C8->mActive = 1;
+            mUnk2C8->SetPauseAtEnd(1);
+            mUnk2C8->SetStart(0);
+            mUnk2C8->SetDuration(config->mTitle.mMaskFadeTime);
+            mUnk2C8->SetHold(0);
+            mUnk2C8->SetColorStart(0xFF000000);
+            mUnk2C8->SetColorEnd(0);
+            mUnk2C8->SetDepth(-100.0f);
+            mUnk2C8->SetTime(0);
+            mUnk2C8->SetActive(1);
             mUnk64.SetPosition(mUnk368.mPos);
             mUnk64.mUpVector.Set(0.0f, 1.0f, 0.0f);
             mUnk64.SetTarget(mUnk368.mTgt);
@@ -411,15 +406,15 @@ void NewTitleTask::fn_80533BE0(int state) {
         case STATE_MAP:
             mUnk434 = &mUnk410;
             mUnk2CC->SetTaskPause(0);
-            mUnk2CC->mDeleteAtEnd = 1;
-            mUnk2CC->mHold = 0;
-            mUnk2CC->mStart = 0;
-            mUnk2CC->mColorStart = 0xFFFFFFFF;
-            mUnk2CC->mColorEnd = 0x00FFFFFF;
+            mUnk2CC->SetDeleteAtEnd(1);
+            mUnk2CC->SetHold(0);
+            mUnk2CC->SetStart(0);
+            mUnk2CC->SetColorStart(0xFFFFFFFF);
+            mUnk2CC->SetColorEnd(0x00FFFFFF);
             mUnk2CC->SetUnk78(18);
-            mUnk2CC->mDuration = 60;
-            mUnk2CC->mTime = 0;
-            mUnk2CC->mDepth = -100.0f;
+            mUnk2CC->SetDuration(60);
+            mUnk2CC->SetTime(0);
+            mUnk2CC->SetDepth(-100.0f);
             mUnk2CC->fn_8006A900();
             mUnk2C0 = 0;
             if (mUnk268.mUnk08.GetCore() != 0) {
@@ -507,15 +502,15 @@ void NewTitleTask::fn_80533BE0(int state) {
                 mUnk27C.Stop(90);
             }
             mUnk2C8->SetTaskPause(0);
-            mUnk2C8->mDeleteAtEnd = 1;
-            mUnk2C8->mStart = 0;
-            mUnk2C8->mDuration = 60;
-            mUnk2C8->mHold = 35;
-            mUnk2C8->mColorStart = 0;
-            mUnk2C8->mColorEnd = 0xFF000000;
-            mUnk2C8->mDepth = -100.0f;
-            mUnk2C8->mTime = 0;
-            mUnk2C8->mActive = 1;
+            mUnk2C8->SetDeleteAtEnd(1);
+            mUnk2C8->SetStart(0);
+            mUnk2C8->SetDuration(60);
+            mUnk2C8->SetHold(35);
+            mUnk2C8->SetColorStart(0);
+            mUnk2C8->SetColorEnd(0xFF000000);
+            mUnk2C8->SetDepth(-100.0f);
+            mUnk2C8->SetTime(0);
+            mUnk2C8->SetActive(1);
             break;
     }
 }
@@ -584,7 +579,7 @@ void NewTitleTask::LoopExecute() {
                 mUnk48->MeltTask();
                 mUnk50->MeltTask();
                 mUnk3E8 = &mUnk368;
-                mUnk2CC->mActive = 1;
+                mUnk2CC->SetActive(1);
                 mUnk25C->FreezeTask();
                 mUnk258->MeltTask();
                 mUnk6EC.Restore();
@@ -1080,7 +1075,7 @@ void NewTitleTask::LoopExecute() {
                 if (ErrorManager::instance_->mUnk40 == 0) {
                     ResetShutdown::instance_->fn_805715C8(0);
                     if (atn::SoundManager::instance_ != 0) {
-                        fn_800CF45C(atn::SoundManager::instance_, 25, 0);
+                        atn::SoundManager::instance_->StopAll(25, 0);
                     }
                     atn::SE::Play(sSoundNames[SOUND_DECIDE], 1.0f, 0, -1);
                 } else {
@@ -1185,9 +1180,9 @@ void NewTitleTask::Draw() {
 
         if (mUnk434 != 0) {
             atn::RenderConfig::Unk374 effect = atn::RenderConfig::instance_->mUnk374;
-            effect.mEnabled = mUnk434->mEnabled;
             effect.mZoom = atn::Lerp(effect.mZoom, mUnk434->mZoom, 0.15f);
             effect.mColor = mUnk434->mColor;
+            effect.mEnabled = mUnk434->mEnabled;
             atn::RenderConfig::instance_->SetUnk374(effect);
         }
 
