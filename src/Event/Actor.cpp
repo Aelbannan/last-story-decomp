@@ -1152,6 +1152,36 @@ void Actor::fn_8001282C(int category, int number) {
     }
 }
 
+// Removed by the linker. Reconstructed from the strings "", "pc101_", "up_", "lo_", "wa_", "ga_" and ".chr" at 0x8072F983
+// and from mUnk148, which 0x8000EE8C empties but nothing fills; the name and body are not proven. Modelled on the armor of
+// the constructor of CharaTask.
+void Actor::ChangeProtector(int kind, const char* name) {
+    CharaTask* chara = GetChara();
+    if (chara == 0) {
+        return;
+    }
+    Protector* parts = new (MEMORY_TAG_0, "", "", 0) Protector(kind, -1, 0, chara, 0, 0, 0, 1, 1);
+    std::string file("pc101_");
+    switch (kind) {
+    case 0:
+        file += "up_";
+        break;
+    case 1:
+        file += "lo_";
+        break;
+    case 2:
+        file += "wa_";
+        break;
+    case 3:
+        file += "ga_";
+        break;
+    }
+    file += name;
+    file += ".chr";
+    parts->LoadRequest(file.c_str());
+    mUnk148.push_back(parts);
+}
+
 CharaTask* Actor::GetChara() {
     if (mState == 7 || mState == 1) {
         return mCharaPuppeteer != 0 ? mCharaPuppeteer->GetObject() : 0;

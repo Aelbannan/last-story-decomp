@@ -49,6 +49,28 @@ namespace detail {
  * Pane
  *
  ******************************************************************************/
+// Removed by the linker. Reconstructed from the constant 1.0f at 0x8076458C, which stands between the 0.0f of the
+// constructor below and the 0.5f of GetPaneRect, and from the declaration; the name and body are not proven.
+Pane::Pane() : mSize(0.0f, 0.0f) {
+    mpParent = NULL;
+    mpMaterial = NULL;
+    mUserAllocated = false;
+
+    mBasePosition = 0;
+
+    std::memset(mName, 0, NW4R_LYT_RES_NAME_LEN);
+    std::memset(mUserData, 0, NW4R_LYT_PANE_USERDATA_LEN);
+
+    mTranslate = math::VEC3(0.0f, 0.0f, 0.0f);
+    mRotate = math::VEC3(0.0f, 0.0f, 0.0f);
+    mScale = math::VEC2(1.0f, 1.0f);
+
+    mAlpha = 255;
+    mGlbAlpha = mAlpha;
+    mFlag = 0;
+    SetVisible(true);
+}
+
 Pane::Pane(const res::Pane* pRes)
     // Retail zeroes mSize from 0.0f before the body assignments
     // (explicit table reference; a default Size() would pool a TU-local 0.0f).
@@ -239,13 +261,15 @@ void Pane::CalculateMtx(const DrawInfo& rInfo) {
         mGlbAlpha = mAlpha;
     }
 
+    // The game has 1/255 twice among its constants: this one and the folded value of its use.
+    static const f32 alphaScale = 1.0f / 255.0f;
     f32 glbAlpha = rInfo.GetGlobalAlpha();
     bool influenced = rInfo.IsInfluencedAlpha();
     bool modifyInfo = IsInfluencedAlpha() && mAlpha != 255;
 
     if (modifyInfo) {
         DrawInfo& rMtInfo = const_cast<DrawInfo&>(rInfo);
-        rMtInfo.SetGlobalAlpha(glbAlpha * mAlpha * (1.0f / 255.0f));
+        rMtInfo.SetGlobalAlpha(glbAlpha * mAlpha * alphaScale);
         rMtInfo.SetInfluencedAlpha(true);
     }
 

@@ -77,16 +77,16 @@ void fn_802179FC() {
 }
 
 db::MemberTable* fn_80217D9C(int chapter) {
-    int num = sMemberTableNum;
-    int first = sMembers[0].mChapter;
-    int last = sMembers[num - 1].mChapter;
-    if (chapter <= first) {
+    const db::MemberTable* last = &sMembers[sMemberTableNum - 1];
+    int firstChapter = sMembers->mChapter;
+    int lastChapter = last->mChapter;
+    if (chapter <= firstChapter) {
         return sMembers;
     }
-    if (last <= chapter) {
-        return &sMembers[num - 1];
+    if (lastChapter <= chapter) {
+        return &sMembers[sMemberTableNum - 1];
     }
-    for (int i = 1; i < num; i++) {
+    for (int i = 1; i < sMemberTableNum; i++) {
         if (sMembers[i].mChapter > chapter) {
             return &sMembers[i - 1];
         }

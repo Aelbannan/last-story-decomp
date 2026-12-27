@@ -1,4 +1,4 @@
-#include "Event/Action.h"
+#include "Event/Sequence.h"
 #include "MemoryTag.h"
 
 namespace Event {
@@ -53,6 +53,15 @@ Section::Section(Cut* cut, int type) : mCut(cut), mUnk0C(0), mUnk10(0), mUnk14(1
 Channel* Section::fn_8053C78C() {
     mChannels.push_back(boost::shared_ptr<Channel>(new (MEMORY_TAG_4, "", "", 0) Channel(this)));
     return mChannels.back().get();
+}
+
+// Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075DEA5, behind the texts of
+// the function above and in front of __sinit; Channel, Label, Action and Cut have the same; the name and body are not proven.
+std::string Section::GetFullName() const {
+    std::string name = mCut->GetFullName();
+    name += ".";
+    name += GetName();
+    return name;
 }
 
 }  // namespace Event

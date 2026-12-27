@@ -17,4 +17,13 @@ Action* Channel::fn_8053A514(int index) {
     return mActions.back().get();
 }
 
+// Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075DA3D, behind the texts of
+// the function above and in front of __sinit; Label, Section, Action and Cut have the same; the name and body are not proven.
+std::string Channel::GetFullName() const {
+    std::string name = mSection->GetFullName();
+    name += ".";
+    name += GetName();
+    return name;
+}
+
 }  // namespace Event

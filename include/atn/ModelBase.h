@@ -269,8 +269,10 @@ public:
 
     // Inlined in 0x8008CD60 and 0x8008D78C; the names are descriptive.
     bool IsNotUnk1() const { return !TestAttribute(ATTRIBUTE_1); }  // inlined in 0x8008D78C, descriptive
-    int IsOccluder() const { return TestAttribute(ATTRIBUTE_2) || mLod[0].mHandle.fn_80476194() ? 1 : 0; }
-    bool IsOccluderOrInverted() const { return IsOccluder() || mLod[0].mHandle.fn_804761B0(); }
+    const OccluderChunk* GetOccluder() const { return mLod[0].mHandle.fn_80476194(); }
+    const OccluderTree* GetOccluderTree() const { return mLod[0].mHandle.fn_804761B0(); }
+    bool IsOccluder() const { return (mAttributes & ATTRIBUTE_2) == ATTRIBUTE_2 || GetOccluder(); }
+    bool IsOccluderOrInverted() const { return IsOccluder() || GetOccluderTree(); }
     void RenderVisible(RenderManager* pParam);  // inlined in Render, the name is descriptive
     // Bounding sphere of the model for the shadow. Inlined in 0x8008D78C and 0x8008FA24; the name is descriptive.
     Sphere GetShadowSphere() const {

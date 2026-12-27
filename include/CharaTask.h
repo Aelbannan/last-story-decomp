@@ -461,6 +461,7 @@ public:
     void fn_8016BBCC(const atn::Vector3& direction, int time, int motionNo);      // ControlOttotto
     void StartStool();
     void fn_8016BEDC(CharaTask* enemy, atn::Vector3 offset);               // ControlThrust
+    void StartSingleThrust(CharaTask* enemy, atn::Vector3 offset);         // ControlThrust without repeats, removed by the linker
     void fn_8016C1E0(CharaTask* enemy);                                           // ControlThrustForCrab
     void fn_8016C4D8(Em302Kraken* kraken, const atn::Vector3 position);               // ControlThrustForKraken
     void fn_8016C7D8(CharaTask* enemy);                                           // ControlStickByQuark

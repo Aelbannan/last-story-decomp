@@ -278,6 +278,7 @@ int SOGetSockName(int s, void* sockAddr) {
     int result = SOiPrepare(NULL, &rmFd);
 
     if (result == SO_SUCCESS) {
+        void* block;
         int* args;
         SOSockAddr* out;
 
@@ -285,17 +286,18 @@ int SOGetSockName(int s, void* sockAddr) {
             result = SO_EINVAL;
         } else {
             size = SOi_ROUND_UP_32B(SOi_ROUND_UP_32B(sizeof(int)) + ((SOSockAddr*)sockAddr)->len);
-            if ((args = SOiAlloc(SO_MEM_COMMAND, size)) == NULL) {
+            if ((block = SOiAlloc(SO_MEM_COMMAND, size)) == NULL) {
                 result = SO_ENOMEM;
             } else {
-                out = (SOSockAddr*)((u8*)args + SOi_ROUND_UP_32B(sizeof(int)));
+                args = block;
+                out = (SOSockAddr*)((u8*)block + SOi_ROUND_UP_32B(sizeof(int)));
                 *args = s;
                 fn_80698A2C(out, sockAddr, ((SOSockAddr*)sockAddr)->len);
                 result = IOS_Ioctl(rmFd, NET_IOCTL_SO_GETSOCKNAME, args, sizeof(int), out, ((SOSockAddr*)sockAddr)->len);
                 if (result >= 0) {
                     fn_80698A2C(sockAddr, out, out->len);
                 }
-                SOiFree(SO_MEM_COMMAND, args, size);
+                SOiFree(SO_MEM_COMMAND, block, size);
             }
         }
         result = SOiConclude(NULL, result);
@@ -794,6 +796,7 @@ int SOGetInterfaceOpt(IPInterface* interface, int level, int optname, void* optv
     int isTempRm;
     int blockSize;
     int result;
+    void* block;
     IPCIOVector* vectors;
     InterfaceOptArgs* args;
     int* size;
@@ -807,10 +810,11 @@ int SOGetInterfaceOpt(IPInterface* interface, int level, int optname, void* optv
             blockSize = SOi_ROUND_UP_32B(SOi_ROUND_UP_32B(sizeof(IPCIOVector) * 3) +
                                          SOi_ROUND_UP_32B(sizeof(InterfaceOptArgs)) + SOi_ROUND_UP_32B(sizeof(int)) +
                                          GetOptLen(optlen));
-            if ((vectors = SOiAlloc(SO_MEM_COMMAND, blockSize)) == NULL) {
+            if ((block = SOiAlloc(SO_MEM_COMMAND, blockSize)) == NULL) {
                 result = SO_ENOMEM;
             } else {
-                args = (InterfaceOptArgs*)((u8*)vectors + SOi_ROUND_UP_32B(sizeof(IPCIOVector) * 3));
+                vectors = block;
+                args = (InterfaceOptArgs*)((u8*)block + SOi_ROUND_UP_32B(sizeof(IPCIOVector) * 3));
                 size = (int*)((u8*)args + SOi_ROUND_UP_32B(sizeof(InterfaceOptArgs)));
                 value = (u8*)size + SOi_ROUND_UP_32B(sizeof(int));
 
@@ -835,7 +839,7 @@ int SOGetInterfaceOpt(IPInterface* interface, int level, int optname, void* optv
                         result = SO_EINVAL;
                     }
                 }
-                SOiFree(SO_MEM_COMMAND, vectors, blockSize);
+                SOiFree(SO_MEM_COMMAND, block, blockSize);
             }
         }
         result = SOiConcludeTempRm(NULL, result, isTempRm);

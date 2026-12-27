@@ -59,6 +59,7 @@ public:
     // The next two names are from LastWorld_tools.rso.
     static void GetSaveBannerFilename(char* name);             // 0x803B84DC
     static void GetWholeSaveFilename(char* name, int& size);  // 0x803B854C: path (may be 0) and size of the save file
+    static void GetSlotSaveFilename(char* name, int slot);  // removed by the linker: path of a slot, or of the system with -1
     static int fn_803B8AC4(const char* name);                  // 0x803B8AC4: is there a file with the path
     void fn_803B85EC();          // 0x803B85EC: reads all slot headers synchronously
     void fn_803B8758(int slot);  // 0x803B8758: starts to read the header of a slot, or of all with -1

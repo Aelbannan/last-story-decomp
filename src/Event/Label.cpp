@@ -13,4 +13,13 @@ Label::Label(Cut* cut, int id) : mCut(cut), mUnk10(0) {
     mUnk0C = id;
 }
 
+// Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075DD20, in front of
+// __sinit; Channel, Section, Action and Cut have the same; the name and body are not proven.
+std::string Label::GetFullName() const {
+    std::string name = mCut->GetFullName();
+    name += ".";
+    name += GetName();
+    return name;
+}
+
 }  // namespace Event

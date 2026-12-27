@@ -78,6 +78,7 @@ static const char* const sUnk80763CD8[] = {
     "バトル：通常",
     "バトル：攻撃",
     "バトル：守備",
+    0,
 };
 
 // Inlined in 0x805B38B8 and 0x805B3A6C, the name is descriptive.
@@ -115,6 +116,16 @@ TeamAIManager* TeamAIManager::SetTask(atn::Task* parent) {
         instance_ = new (MEMORY_TAG_3, "", "", 0) TeamAIManager(parent);
     }
     return instance_;
+}
+
+// Removed by the linker. Reconstructed from the strings "team_default" and "ai_team%03d" at 0x80763D12; the name and body
+// are not proven. Both end with a second 0.
+void TeamAIManager::GetScriptName(char* name, int id) {
+    if (id == 0) {
+        sprintf(name, "team_default\0");
+    } else {
+        sprintf(name, "ai_team%03d\0", id);
+    }
 }
 
 void TeamAIManager::fn_805B3658() {

@@ -135,6 +135,12 @@ D2A_Common* D2A_Data::GetPart(unsigned int crc) {
     return 0;
 }
 
+// Removed by the linker. Reconstructed from the weak constructor of d2a::VarFloat at 0x801EFAB8 and the strings of
+// SimpleArray<d2a::VarFloat>::Create at 0x8087DAD0, which nothing else in this file uses; the name and body are not proven.
+void D2A_Data::CreateAnims(unsigned int animNum) {
+    mAnims.Create(animNum, MEMORY_TAG_8);
+}
+
 void D2A_Data::fn_801EFB00() {
     float maxFrame = 1.0f;
     for (unsigned int i = 0; i < mChildren.size(); ++i) {

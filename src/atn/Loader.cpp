@@ -485,6 +485,22 @@ int Loader::fn_8046F544(FileList* list, const char* path, const char* extension,
     return count;
 }
 
+// Removed by the linker. Reconstructed from the strings "wt" at 0x80755B0F and "%08x %s ref=%d %s pack=%d\n" after it and
+// from LoadCore::VFunc02 at 0x8046F5B4; the name and body are not proven.
+void Loader::OutputLog(const char* path) {
+    FILE* file = fopen(path, "wt");
+    if (file != 0) {
+        for (unsigned int i = 0; i < mCores.size(); i++) {
+            LoadCore* core = mCores[i];
+            char info[0x100];
+            core->VFunc02(info);
+            fprintf(file, "%08x %s ref=%d %s pack=%d\n", core->mNameCrc, core->mName, core->mRefCount, info,
+                    core->mPack != 0);
+        }
+        fclose(file);
+    }
+}
+
 void Loader::fn_8046F5CC(LoadCore* core) {
     if (mCores.empty()) {
         mCores.push_back(core);

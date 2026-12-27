@@ -271,15 +271,6 @@ int Action::fn_805393FC(const ForcePoint& point) {
     return -1;
 }
 
-// Removed by the linker. Reconstructed from the texts "." and of std::string at 0x8075D960; the name and body are not proven.
-void Action::AppendParamName(std::string& path, int index) const {
-    const ActionType* type = fn_800081C0(mType);
-    if (index >= 0 && index < type->mParamCount) {
-        path += ".";
-        path += type->mParams[index].mName;
-    }
-}
-
 // Value of the force curve at a position in the action.
 float Action::fn_8053A2EC(float rate) const {
     int count = mForcePoints.size();
@@ -307,6 +298,15 @@ float Action::fn_8053A2EC(float rate) const {
 
 void Action::vfunc1(int index, int value) {
     GetParam(index)->mInt = value;
+}
+
+// Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075D960, the last texts of this
+// file; Channel, Section, Label and Cut have the same. The name and body are not proven.
+std::string Action::GetFullName() const {
+    std::string name = mChannel->GetFullName();
+    name += ".";
+    name += GetName();
+    return name;
 }
 
 Action::~Action() {}

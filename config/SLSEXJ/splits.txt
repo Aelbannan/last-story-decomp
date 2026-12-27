@@ -1156,6 +1156,7 @@ atn/D2A_Data.cpp:
 	.text       start:0x801EEE54 end:0x801EFB4C
 	.rodata     start:0x8073CDA8 end:0x8073CDB8
 	.data       start:0x80782A80 end:0x80782AA0
+	.sdata      start:0x8087DAD0 end:0x8087DAE8
 	.sdata2     start:0x80882C00 end:0x80882C10
 
 atn/D2A_Frame.cpp:
@@ -3550,6 +3551,11 @@ TeamAI.cpp:
 
 TeamAIManager.cpp:
 	.text       start:0x805B3424 end:0x805B4DF4
+	.rodata     start:0x80763C98 end:0x80763DC8
+	.data       start:0x80797790 end:0x807977C8
+	.sdata      start:0x8087E6F0 end:0x8087E6F8
+	.sbss       start:0x8087FA00 end:0x8087FA08
+	.sdata2     start:0x80888390 end:0x808883C0
 
 THPDraw.cpp:
 	.text       start:0x805B4DF4 end:0x805B55AC
@@ -3687,6 +3693,9 @@ nw4hbm/lyt/lyt_material.cpp:
 nw4hbm/lyt/lyt_pane.cpp:
 	.text       start:0x805D2B50 end:0x805D3CA0
 	.ctors      start:0x8072D3EC end:0x8072D3F0
+	.rodata     start:0x80764588 end:0x807645A8
+	.data       start:0x80799108 end:0x80799170
+	.bss        start:0x807CA200 end:0x807CA208
 
 nw4hbm/lyt/lyt_picture.cpp:
 	.text       start:0x805D3CA0 end:0x805D4200

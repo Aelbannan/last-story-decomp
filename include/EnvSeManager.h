@@ -195,6 +195,21 @@ private:
     // Whether the sound may start now; inlined in 0x80360230. The name is descriptive.
     int CanPlay(EnvSe& slot);
 
+    // Task of the sound with that number among the sounds of one type. Inlined in 0x8035FF44; the name is descriptive.
+    EnvSeBase* FindSound(int type, int number) {
+        int count = 0;
+        for (unsigned int i = 0; i < mSounds.size(); i++) {
+            EnvSe& slot = mSounds[i];
+            if (slot.mParam.mType == type) {
+                if (count == number) {
+                    return slot.mTask;
+                }
+                count++;
+            }
+        }
+        return 0;
+    }
+
     // Inlined in 0x8035FF94; the name is descriptive.
     EnvSeArea* FindArea(int id) {
         for (unsigned int i = 0; i < mAreas.size(); i++) {

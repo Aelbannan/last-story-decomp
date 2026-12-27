@@ -60,6 +60,7 @@ public:
     };
 
     SequenceHolder();  // 0x800C3834
+    void Reset(int num);  // not in the game; the name is descriptive
 
     // Add a copy of the sequence and return its number.
     int Add(const SequenceUnit& unit) { return AddUnit(unit); }

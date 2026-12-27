@@ -7818,6 +7818,13 @@ void CharaTask::fn_8016BEDC(CharaTask* enemy, atn::Vector3 offset) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlThrust(this, enemy, offset, 1));
 }
 
+// Removed by the linker. Reconstructed from the three member pointers at 0x8077BF74 (the tests of mControl of one more
+// SetProgramControl between 0x8016BEDC and 0x8016C1E0) and from the last parameter of ControlThrust, which the only other
+// caller always sets; the name and body are not proven.
+void CharaTask::StartSingleThrust(CharaTask* enemy, atn::Vector3 offset) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlThrust(this, enemy, offset, 0));
+}
+
 // 0x8016C1E0
 void CharaTask::fn_8016C1E0(CharaTask* enemy) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlThrustForCrab(this, enemy));

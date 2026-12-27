@@ -115,6 +115,7 @@ public:
     void fn_80012774(int enable);                    // sounds of the motions
     int fn_800127CC(int category, int number) const; // has the character such a weapon
     void fn_8001282C(int category, int number);      // changes the weapon
+    void ChangeProtector(int kind, const char* name);  // not in the game; the name is descriptive
     CharaTask* GetChara();                          // 0x800128FC, the name is in LastWorld_tools.rso
     const CharaTask* fn_80012934() const;            // the same
     atn::Model* fn_8001296C();

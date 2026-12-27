@@ -58,6 +58,7 @@ public:
         bool operator()(const LoadCore* a, const LoadCore* b) const { return a->mNameCrc < b->mNameCrc; }
     };
 
+    void OutputLog(const char* path);  // not in the game; the name is in LastWorld_tools.rso
     LoadCore* fn_8046F834(const CoreList& list, unsigned int nameCrc);  // 0x8046F834: null if there is none
     bool fn_8046C3FC(LoadCore* core);                                   // 0x8046C3FC: starts reading the file
     void fn_8046F5CC(LoadCore* core);                                   // 0x8046F5CC: adds it to mCores

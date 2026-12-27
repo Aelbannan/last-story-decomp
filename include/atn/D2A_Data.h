@@ -22,6 +22,7 @@ public:
     D2A_Common* fn_801EF36C(int type, int index);  // 0x801EF36C: constructs a part and adds it to mChildren
     D2A_Common* fn_801EFA38(unsigned int index);   // 0x801EFA38: part with that mField0A, 0 if there is none
     int fn_801EF9B4();   // 0x801EF9B4
+    void CreateAnims(unsigned int animNum);  // not in the game; the name is descriptive
     void fn_801EFB00();  // 0x801EFB00
     D2A_Common* GetPart(unsigned int crc);  // 0x801EFA78, 0 if there is no such part; the name is descriptive
     void ReleaseAnims();  // inlined in the destructor (0x801EEF74); the name is descriptive
@@ -43,7 +44,7 @@ public:
     SimpleArray<d2a::KeyWstr> mKeyStrings;    // +0x78
     SimpleArray<unsigned char> mFormulas;     // +0x80: the formulas one after the other
     SimpleArray<d2a::VarFloat> mAnims;        // +0x88
-    SimpleArray<unsigned char> mPartMemory;   // +0x90: the parts are constructed in it
+    SimpleArray<char> mPartMemory;            // +0x90: the parts are constructed in it
     unsigned int mField98;        // +0x98
     D2ADrawCallback mCallback9C;  // +0x9C, changes the color of a text before it is drawn (0x804A39EC)
     D2ADrawCallback mWindowCallback;   // +0xA0: called when a D2A_Window is drawn (0x801FF770)

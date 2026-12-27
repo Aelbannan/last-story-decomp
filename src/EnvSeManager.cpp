@@ -477,17 +477,7 @@ void EnvSeManager::fn_8035F3D4() {
 }
 
 EnvSePoint* EnvSeManager::FindPoint(int number) {
-    int point = 0;
-    for (unsigned int i = 0; i < mSounds.size(); i++) {
-        EnvSe& slot = mSounds[i];
-        if (slot.mParam.mType == EnvSeParam::ENV_SE_TYPE_POINT) {
-            if (point == number) {
-                return static_cast<EnvSePoint*>(slot.mTask);
-            }
-            point++;
-        }
-    }
-    return 0;
+    return static_cast<EnvSePoint*>(FindSound(EnvSeParam::ENV_SE_TYPE_POINT, number));
 }
 
 void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {

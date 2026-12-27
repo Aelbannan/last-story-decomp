@@ -106,6 +106,14 @@ int fn_80221CF8(int id) {
     return -1;
 }
 
+// Removed by the linker. Reconstructed from the empty string at 0x80742908 in front of the texts of DrawFrame, modelled on
+// the function above and on the cut names of DrawCuts; the name and body are not proven.
+const char* GetCutName(int id) {
+    Sequence* sequence = Manager::GetInstance()->fn_80112F54();
+    Cut* cut = sequence->FindCut(id);
+    return cut != 0 ? cut->GetName() : "";
+}
+
 DebugInfo::DebugInfo() : mPage(0), mX(30.0f), mY(30.0f), mSize(14.0f), mCutId(-1), mUnk74(0) {
     Init();
 }

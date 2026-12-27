@@ -25,6 +25,7 @@
 #include "atn/Vector3.h"
 #include "atn/static_string.h"
 #include "boost/shared_ptr.h"
+#include "std/basic_string.h"
 #include "std/vector.h"
 
 class GameMessageWindow;
@@ -45,6 +46,7 @@ public:
     Label* fn_8053B034(int id);            // adds a label, -1 takes the next free number
     Section* fn_8053B82C(int type);        // adds a section
     const char* fn_8053C128(int type) const;  // name of a kind of skipping
+    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
 
     // Turns off parts of the automatic light (0x8048F9B0). The name is descriptive.
     struct AutoLightFixOff {
@@ -88,6 +90,7 @@ public:
 class Label : public Node {
 public:
     Label(Cut* cut, int id);  // 0x8053C6A8
+    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
 
     Cut* mCut;   // +0x08
     int mUnk0C;  // +0x0C

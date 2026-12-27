@@ -26,6 +26,7 @@ public:
     virtual void LoopExecute();  // slot 2, 0x805B3860
     virtual void Draw();         // slot 3, 0x805B41A8
 
+    static void GetScriptName(char* name, int id);  // not in the game; the name is descriptive
     void fn_805B3658();                                     // 0x805B3658: creates teams for the current scene
     bool fn_805B38A0(const TeamAI* team) const;             // 0x805B38A0: is it in the first list
     void fn_805B38B8(const gs::ScriptCommand* command);     // 0x805B38B8: command 28, move

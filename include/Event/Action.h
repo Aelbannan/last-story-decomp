@@ -7,6 +7,7 @@
 #include "atn/Matrix3x4.h"
 #include "atn/Vector3.h"
 #include "boost/shared_ptr.h"
+#include "std/basic_string.h"
 #include "std/vector.h"
 
 namespace atn {
@@ -26,6 +27,7 @@ public:
     explicit Channel(Section* section);  // 0x8053A4E0
 
     Action* fn_8053A514(int index);  // adds an action; index is the one of the constructor of Action
+    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
 
     // Inlined everywhere, like the ones of Section and Cut; the names are descriptive.
     int GetActionCount() const { return mActions.size(); }
@@ -44,6 +46,7 @@ public:
     Section(Cut* cut, int type);  // 0x8053C754
 
     Channel* fn_8053C78C();  // adds a channel
+    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
 
     int GetChannelCount() const { return mChannels.size(); }
     Channel* GetChannel(int index) const { return HasChannel(index) ? mChannels[index].get() : 0; }
@@ -114,6 +117,7 @@ public:
     };
 
     Action(Channel* channel, int index);
+    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
     virtual ~Action();
     virtual void vfunc1(int index, int value);
 
@@ -138,7 +142,6 @@ public:
     float fn_805393A8(int frame) const;
     int fn_805393FC(const ForcePoint& point);
     static bool fn_8053985C(const ForcePoint& a, const ForcePoint& b) { return a.mRate < b.mRate; }
-    void AppendParamName(std::string& path, int index) const;  // removed by the linker, the name is descriptive
     float fn_8053A2EC(float rate) const;
 
     bool HasParam(int index) const { return index >= 0 && index < (int)mParams.size(); }

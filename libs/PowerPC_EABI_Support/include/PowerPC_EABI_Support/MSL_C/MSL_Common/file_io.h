@@ -4,6 +4,7 @@
 #include <types.h>
 #include <stdio.h>
 
+FILE* fopen(const char* name, const char* mode);
 int fclose(FILE* file);
 int fflush(FILE* file);
 
