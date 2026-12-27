@@ -1,11 +1,13 @@
 #include <new>
 #include <stdio.h>
 
+#include "std/istream.h"
+#include "std/ostream.h"
+
+// These need the streams first for the order of the functions (0x8069194C).
 #include "std/bufferedbuf.h"
 #include "std/console_inputbuf.h"
-#include "std/istream.h"
 #include "std/mutex.h"
-#include "std/ostream.h"
 
 // The standard streams. The class names are from the RTTI, the names of the virtual functions follow from the vtables;
 // the names of the other members and functions are descriptive.
@@ -86,7 +88,7 @@ static mutex& stream_mutex() {
 
 #pragma dont_inline on
 ios_base::Init::Init() {
-    scoped_lock lock(stream_mutex());
+    scoped_lock<mutex> lock(stream_mutex());
     static Metrowerks::console_inputbuf<char, char_traits<char> > in(stdin);
     static Metrowerks::console_outputbuf<char, char_traits<char> > out(stdout);
     static Metrowerks::console_outputbuf<char, char_traits<char> > err(stderr);
@@ -107,7 +109,7 @@ ios_base::Init::Init() {
 #pragma dont_inline reset
 
 ios_base::Init::~Init() {
-    scoped_lock lock(stream_mutex());
+    scoped_lock<mutex> lock(stream_mutex());
     if (--sCount == 0) {
         ((ostream&)cout).flush();
         ((ostream&)cerr).flush();
@@ -121,7 +123,7 @@ ios_base::Init::~Init() {
 
 #pragma dont_inline on
 ios_base::WideInit::WideInit() {
-    scoped_lock lock(stream_mutex());
+    scoped_lock<mutex> lock(stream_mutex());
     static Metrowerks::console_inputbuf<wchar_t, char_traits<wchar_t> > in(stdin);
     static Metrowerks::console_outputbuf<wchar_t, char_traits<wchar_t> > out(stdout);
     static Metrowerks::console_outputbuf<wchar_t, char_traits<wchar_t> > err(stderr);
@@ -142,7 +144,7 @@ ios_base::WideInit::WideInit() {
 #pragma dont_inline reset
 
 ios_base::WideInit::~WideInit() {
-    scoped_lock lock(stream_mutex());
+    scoped_lock<mutex> lock(stream_mutex());
     if (--sCount == 0) {
         ((wostream&)wcout).flush();
         ((wostream&)wcerr).flush();
@@ -155,3 +157,7 @@ ios_base::WideInit::~WideInit() {
 }
 
 }  // namespace std
+
+// Not linked: the .bss of the game has 0x18 more bytes at 0x80832A58, behind the records for the destructors of the
+// buffers. Two more records fit, those of the two objects in std/ios_base/Init.h, but the game has no function here
+// that constructs them.

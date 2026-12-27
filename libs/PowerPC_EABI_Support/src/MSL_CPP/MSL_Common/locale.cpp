@@ -46,7 +46,7 @@ static mutex& locale_mutex() {
 }
 
 __locale_imp::~__locale_imp() throw() {
-    scoped_lock lock(locale_mutex());
+    scoped_lock<mutex> lock(locale_mutex());
     size_t n = mFacets.size();
     for (size_t i = 0; i < n; ++i) {
         if (mFacets[i] != 0) {
@@ -73,7 +73,7 @@ void __locale_imp::insert(locale::facet* f, size_t index) {
 }
 
 const locale& locale::classic() throw() {
-    scoped_lock lock(locale_mutex());
+    scoped_lock<mutex> lock(locale_mutex());
     static locale c(tr1::shared_ptr<__locale_imp>(new __locale_imp("C")));
     return c;
 }

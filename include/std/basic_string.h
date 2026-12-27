@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <iterator>
 #include <memory>
+#include <msl_utility>
 #include <stdexcept>
 #include <stdio.h>
 #include <stdlib.h>
@@ -172,7 +173,8 @@ public:
     }
     ~basic_string() {
         if (is_long()) {
-            Allocator().deallocate(rep().l.data, rep().l.capacity);
+            size_type cap = rep().l.capacity;
+            alloc().deallocate(rep().l.data, cap);
         }
     }
 
@@ -416,9 +418,9 @@ private:
         };
     };
 
-    // The game holds the allocator and rep_s in a Metrowerks::compressed_pair; these stand for its accessor.
-    rep_s& rep() { return rep_; }
-    const rep_s& rep() const { return rep_; }
+    rep_s& rep() { return data_.first(); }
+    const rep_s& rep() const { return data_.first(); }
+    Allocator& alloc() { return data_.second(); }
     bool is_long() const { return rep().l.is_long; }
     charT* data() { return !is_long() ? rep().s.data : rep().l.data; }
     static size_type round_up(size_type n) {
@@ -471,7 +473,7 @@ private:
     basic_string& do_replace(size_type pos, size_type n, const charT* first, const charT* last,
                              random_access_iterator_tag);
 
-    rep_s rep_;
+    Metrowerks::compressed_pair<rep_s, Allocator> data_;  // from the type names in LastWorld_tools.rso
 };
 
 template <typename charT, typename traits, typename Allocator>
@@ -518,9 +520,9 @@ void basic_string<charT, traits, Allocator>::reserve(size_type n) {
             new_data = r.s.data;
         } else {
             if (new_cap > cap) {
-                new_data = Allocator().allocate(new_cap);
+                new_data = alloc().allocate(new_cap);
             } else {
-                new_data = Allocator().allocate(new_cap);
+                new_data = alloc().allocate(new_cap);
                 if (new_data == 0) {
                     return;
                 }
@@ -530,7 +532,7 @@ void basic_string<charT, traits, Allocator>::reserve(size_type n) {
         }
         *copy(old_data, old_data + sz, new_data) = charT();
         if (was_long) {
-            Allocator().deallocate(old_data, cap);
+            alloc().deallocate(old_data, cap);
         }
         r.l.is_long = now_long;
         if (!now_long) {
@@ -575,7 +577,7 @@ basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::
         while (new_cap < new_size + 1) {
             new_cap = round_up(new_cap * 2);
         }
-        charT* new_data = Allocator().allocate(new_cap);
+        charT* new_data = alloc().allocate(new_cap);
         if (pos != 0) {
             traits::copy(new_data, p, pos);
         }
@@ -585,7 +587,7 @@ basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::
         }
         traits::assign(new_data[new_size], charT());
         if (was_long) {
-            Allocator().deallocate(p, cap);
+            alloc().deallocate(p, cap);
         } else {
             r.l.is_long = true;
         }
@@ -643,7 +645,7 @@ basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::
         while (new_cap < new_size + 1) {
             new_cap = round_up(new_cap * 2);
         }
-        charT* new_data = Allocator().allocate(new_cap);
+        charT* new_data = alloc().allocate(new_cap);
         if (pos != 0) {
             traits::copy(new_data, p, pos);
         }
@@ -653,7 +655,7 @@ basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::
         }
         traits::assign(new_data[new_size], charT());
         if (was_long) {
-            Allocator().deallocate(p, cap);
+            alloc().deallocate(p, cap);
         } else {
             r.l.is_long = true;
         }
@@ -745,6 +747,10 @@ inline int basic_string<charT, traits, Allocator>::compare(size_type pos, size_t
     const charT* p;
     size_type sz;
     get(p, sz);
+    // Never in the game, which only compares from the start, but the inliner counts it (0x803EEEDC).
+    if (pos > sz) {
+        __string_range_error();
+    }
     size_type len = min(sz - pos, n1);
     int result = traits::compare(p + pos, s, min(len, n2));
     if (result == 0) {

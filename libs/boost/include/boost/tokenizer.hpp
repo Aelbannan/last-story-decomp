@@ -21,9 +21,12 @@ public:
     void assign(const Container& c, const TokenizerFunc& f) {  // 0x8020A5D4
         assign(c.begin(), c.end(), f);
     }
-    void assign(Iterator first, Iterator last, const TokenizerFunc& f) {
+    void assign(Iterator first, Iterator last) {
         first_ = first;
         last_ = last;
+    }
+    void assign(Iterator first, Iterator last, const TokenizerFunc& f) {
+        assign(first, last);
         f_ = f;
     }
 

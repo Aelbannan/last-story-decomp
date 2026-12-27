@@ -107,6 +107,12 @@ int fn_80221CF8(int id) {
 }
 
 DebugInfo::DebugInfo() : mPage(0), mX(30.0f), mY(30.0f), mSize(14.0f), mCutId(-1), mUnk74(0) {
+    Init();
+}
+
+// Only inlined, the name is descriptive: the constructor of the game sets mCutId and mUnk74 twice, and the three
+// calls of the tables with 25 rows stay calls while the constructors of the tables are inlined.
+inline void DebugInfo::Init() {
     mActions.Init(sActionColumns, 6, 25);
     mMotions.Init(sMotionColumns, 6, 25);
     mCharaMotions.Init(sCharaMotionColumns, 10, 25);

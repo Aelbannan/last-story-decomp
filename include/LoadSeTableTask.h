@@ -36,58 +36,63 @@ public:
             return false;
         }
         if (mLoaded == 0) {
-            unsigned int size = mFile.GetSize();
-            char* buf = mFile.GetBuffer();
-            atn::Csv csv(buf, size);
-            csv.SetData(buf, size);
-            while (csv.NextLine()) {
-                if (csv.GetNextCell()[0] != '\0') {
-                    continue;
-                }
-                char* col = csv.GetNextCell();
-                if (strcmp(col, "include") == 0) {
-                    char fileName[256];
-                    sprintf(fileName, "/database/gimmick/%s.csv", csv.GetNextCell());
-                    LoadSeTableTask::SetTask(this, fileName, mCallback);
-                } else {
-                    gmk::SeTable data;
-                    data.mGimmickId = atoi(col + 2) * 1000 + atoi(col + 6);
-                    csv.GetNextCell();
-                    data.mOldState = atoi(csv.GetNextCell());
-                    data.mState = atoi(csv.GetNextCell());
-                    data.mFrame = atoi(csv.GetNextCell());
-                    data.mName = csv.GetNextCell();
-                    data.mOffset.x = atn::atof(csv.GetNextCell());
-                    data.mOffset.y = atn::atof(csv.GetNextCell());
-                    data.mOffset.z = atn::atof(csv.GetNextCell());
-                    data.mVolume = atn::atof(csv.GetNextCell());
-                    data.mNodeCrc = atn::crc32(csv.GetNextCell());
-                    std::string flagsStr(csv.GetNextCell());
-                    typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
-                    Tokenizer tokens(flagsStr, boost::char_separator<char>(":"));
-                    for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); it++) {
-                        if (*it == "2D") {
-                            data.mFlags |= gmk::SeTable::FLAG_2D;
-                        } else if (*it == "LOOP") {
-                            data.mFlags |= gmk::SeTable::FLAG_LOOP;
-                        } else if (*it == "FADEIN") {
-                            data.mFlags |= gmk::SeTable::FLAG_FADE_IN;
-                        } else if (*it == "PITCHUP") {
-                            data.mFlags |= gmk::SeTable::FLAG_PITCH_UP;
-                        } else if (*it == "PITCHDOWN") {
-                            data.mFlags |= gmk::SeTable::FLAG_PITCH_DOWN;
-                        } else if (*it == "CONTINUE") {
-                            data.mFlags |= gmk::SeTable::FLAG_KEEP;
-                        }
-                    }
-                    data.mDistance = atoi(csv.GetNextCell());
-                    mCallback(data);
-                }
-            }
+            Load(mFile.GetBuffer(), mFile.GetSize());
             mFile.Release();
             mLoaded = 1;
         }
         return IsChildTaskAllQueried();
+    }
+
+    // Inlined in Query, the name is descriptive. The calls that stay in 0x803EEEDC and those that do not show the two levels,
+    // and the size is read before the buffer because the arguments are evaluated from the right.
+    void Load(const char* buf, unsigned int size) {
+        atn::Csv csv(buf, size);
+        csv.SetData(buf, size);
+        while (csv.NextLine()) {
+            const char* cell = csv.GetNextCell();
+            if (cell[0] != '\0') {
+                continue;
+            }
+            cell = csv.GetNextCell();
+            if (strcmp(cell, "include") == 0) {
+                char fileName[256];
+                sprintf(fileName, "/database/gimmick/%s.csv", csv.GetNextCell());
+                LoadSeTableTask::SetTask(this, fileName, mCallback);
+            } else {
+                gmk::SeTable data;
+                data.mGimmickId = atoi(cell + 2) * 1000 + atoi(cell + 6);
+                csv.GetNextCell();
+                data.mOldState = atoi(csv.GetNextCell());
+                data.mState = atoi(csv.GetNextCell());
+                data.mFrame = atoi(csv.GetNextCell());
+                data.mName = csv.GetNextCell();
+                data.mOffset.x = atn::atof(csv.GetNextCell());
+                data.mOffset.y = atn::atof(csv.GetNextCell());
+                data.mOffset.z = atn::atof(csv.GetNextCell());
+                data.mVolume = atn::atof(csv.GetNextCell());
+                data.mNodeCrc = atn::crc32(csv.GetNextCell());
+                std::string flagsStr(csv.GetNextCell());
+                typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
+                Tokenizer tokens(flagsStr, boost::char_separator<char>(":"));
+                for (Tokenizer::iterator it = tokens.begin(); it != tokens.end(); it++) {
+                    if (*it == "2D") {
+                        data.mFlags |= gmk::SeTable::FLAG_2D;
+                    } else if (*it == "LOOP") {
+                        data.mFlags |= gmk::SeTable::FLAG_LOOP;
+                    } else if (*it == "FADEIN") {
+                        data.mFlags |= gmk::SeTable::FLAG_FADE_IN;
+                    } else if (*it == "PITCHUP") {
+                        data.mFlags |= gmk::SeTable::FLAG_PITCH_UP;
+                    } else if (*it == "PITCHDOWN") {
+                        data.mFlags |= gmk::SeTable::FLAG_PITCH_DOWN;
+                    } else if (*it == "CONTINUE") {
+                        data.mFlags |= gmk::SeTable::FLAG_KEEP;
+                    }
+                }
+                data.mDistance = atoi(csv.GetNextCell());
+                mCallback(data);
+            }
+        }
     }
 
     atn::LH_Binary mFile;  // +0x48, constructed at 0x803EECA4

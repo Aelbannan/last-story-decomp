@@ -56,6 +56,8 @@ public:
     void Draw(int page);  // 0x80221F54
 
 private:
+    void Init();
+
     static void DrawFrame(DebugInfo* info);         // 0x80221FA4
     static void DrawSequence(DebugInfo* info);      // 0x80222AD0
     static void DrawCuts(DebugInfo* info);          // 0x8022354C

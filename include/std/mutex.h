@@ -14,10 +14,11 @@ public:
     void unlock() {}
 };
 
-// sizeof 0x8
+// sizeof 0x8. A template, like the lock of Boost.Thread: its functions come after those of ios_base (0x8068BA70).
+template <class Mutex>
 class scoped_lock {
 public:
-    explicit scoped_lock(mutex& m) : mMutex(m), mLocked(true) { mMutex.lock(); }
+    explicit scoped_lock(Mutex& m) : mMutex(m), mLocked(true) { mMutex.lock(); }
     ~scoped_lock() {
         if (mLocked) {
             mMutex.unlock();
@@ -25,7 +26,7 @@ public:
     }
 
 private:
-    mutex& mMutex;  // +0x0
+    Mutex& mMutex;  // +0x0
     bool mLocked;   // +0x4
 };
 
