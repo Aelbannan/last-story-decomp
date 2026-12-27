@@ -15,10 +15,6 @@ namespace gs {
 struct NpcSetPoint;
 }
 
-// Is the target in the range of the attack? The name is unknown.
-extern "C" int fn_800FBA9C(BattleTask* battle, CharaTask* attacker, CharaTask* target, const db::Skill* skill, int a,
-                           float b);
-
 // sizeof 0x16C8 (operator new before 0x805A5FCC). Constructor 0x803559F8, destructor 0x8035B42C, vtable 0x807898B0.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class EnemyTasha : public SpecialEnemyBase {
@@ -86,7 +82,7 @@ public:
     // Is the target in the active part of an attack that reaches this enemy? Inlined at 0x803568C8.
     bool IsAttackedBy(CharaTask* target) {
         if (target->IsUnkA() && target->mCtrlMode == 6 && (target->IsAttackingFrame() || target->fn_80158CA4()) &&
-            fn_800FBA9C(BattleTask::instance_, target, this, target->mSkill, -1, 0.0f) >= 0) {
+            BattleTask::instance_->fn_800FBA9C(target, this, target->mSkill, -1, 0.0f) >= 0) {
             return true;
         }
         return false;
@@ -98,8 +94,7 @@ public:
 
     // Is there a wall between two points? Inlined at 0x80358360 and 0x80358870.
     int IsWall(const atn::Vector3& start, const atn::Vector3& end) const {
-        atn::ColliList* list = lbl_8087EE98;
-        return list->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0);
+        return atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0);
     }
 
     int mPhase;                               // +0x14D4, debug label "Phase"

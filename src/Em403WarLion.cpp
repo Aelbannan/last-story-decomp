@@ -18,6 +18,7 @@
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "SkillEffectManager.h"
+#include "Event/Sequence.h"
 #include "atn/ColliBase.h"
 #include "atn/DrawHelper.h"
 #include "atn/EffectManager.h"
@@ -1157,7 +1158,8 @@ void Em403WarLion::fn_8032943C() {
     }
     mPosition += mUnk150C;
     fn_80144710();
-    BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x674), mUnk590, 0.0f, 30, -1);
+    const db::Skill* skill = db::GetSkill(0x674);
+    BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     atn::Vector3 hit;
     atn::Vector3 start = mPosition;
     start.y += 15.0f;

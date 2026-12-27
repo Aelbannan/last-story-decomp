@@ -74,6 +74,9 @@ public:
     void Appear(const atn::Vector3& a, const atn::Vector3& b);  // mode 6
     void StartFall();                                           // mode 2, after the death
     void EndLaser();                                            // mode 9
+    PlayerTask* GetNearestPlayer() const;
+    void TurnTo(CharaTask* chara);
+    void TurnToTarget();
 
     atn::LH_Binary mUnk14B0;        // +0x14B0, constructed at 0x8031B0E0
     CharaTask* mUnk14B8;            // +0x14B8, 0x8031B0E8

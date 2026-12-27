@@ -1278,9 +1278,12 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
             ignoreTarget = 1;
         } else {
             target = targetChara->mPosition;
-            if (chara->mAIData.mUnkB4 > 0 && targetChara->mAIData.mUnkB4 > 0 &&
-                targetChara->mAIData.mUnkB4 != chara->mAIData.mUnkB4) {
-                ignoreTarget = 1;
+            int charaArea = chara->mAIData.mUnkB4;
+            if (charaArea > 0) {
+                int targetArea = targetChara->mAIData.mUnkB4;
+                if (targetArea > 0 && charaArea != targetArea) {
+                    ignoreTarget = 1;
+                }
             }
         }
     }

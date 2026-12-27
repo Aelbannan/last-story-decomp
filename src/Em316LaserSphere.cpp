@@ -258,6 +258,7 @@ void Em316LaserSphere::StartAppear(const atn::Vector3& a, const atn::Vector3& b)
 
 void Em316LaserSphere::fn_803176D0() {
     std::vector<Em316LaserSphere*> spheres;
+    spheres.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->IsUnkD() && (enemy->GetUnk146C() == 45 || enemy->GetUnk146C() == 49)) {
             Em316LaserSphere* sphere = (Em316LaserSphere*)enemy;
@@ -412,6 +413,8 @@ inline atn::Vector3 Em316LaserSphere::GetMovePosition(CharaTask* chara) {
 
 void Em316LaserSphere::fn_80318720() {
     if (mUnk14B8 != 0) {
+        // Never read, but the game's code stores its three zeros.
+        atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
         atn::Vector3 position = fn_80318648(mUnk14B8);
         atn::Vector3 direction = position - mPosition;
         direction.fn_800F7FF0();
@@ -432,7 +435,7 @@ PlayerTask* Em316LaserSphere::fn_80318A30() {
 bool Em316LaserSphere::fn_80318AA4(PlayerTask* player) {
     if (player->IsUnkA()) {
         if (player->mCtrlMode == 6 && player->mUnk560 == 0x1E) {
-            chr::ControlMagic* control = (chr::ControlMagic*)player->mControl.get();
+            chr::ControlMagic* control = (chr::ControlMagic*)player->fn_80318F90();
             if (player->mAIData.mTarget == this && control->IsUnk1D()) {
                 atn::ColliSegment segment;
                 segment.mStart = player->mPosition;

@@ -605,23 +605,24 @@ public:
     void resize(size_type n) { base::resize(n); }
     // Inlined in 0x802478C4 for plain data, in 0x8007A154 for a class with an assignment operator.
     iterator erase(iterator position) {
-        erase(position.base(), __vec_bool<__vec_trivial<T>::assignment>());
-        return position;
+        return iterator(erase(position.base(), __vec_bool<__vec_trivial<T>::assignment>()));
     }
     void clear() { base::clear(); }
 
 private:
-    void erase(T* position, __vec_bool<true>) {
+    T* erase(T* position, __vec_bool<true>) {
         memmove(position, position + 1, ((T*)this->end_ptr() - position - 1) * sizeof(T));
         --this->mSize;
+        return position;
     }
-    void erase(T* position, __vec_bool<false>) {
+    T* erase(T* position, __vec_bool<false>) {
         T* last = this->end_ptr();
         size_type count = last - position - 1;
         if (count != 0) {
             std::copy(position + 1, last, position);
         }
         this->erase_at_end(1);
+        return position;
     }
 };
 

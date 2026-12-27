@@ -34,7 +34,7 @@ static const atn::Vector3 lbl_807C8318(-130.0f, 0.0f, 26.81f);
 static int lbl_8087F3D8;  // set once per frame after the search for a copied magic area, cleared by Draw
 
 // Position on the other side of the mirror.
-static inline float GetMirrorZ(float z) {
+static inline float GetMirrorZ(const float& z) {
     return 2.0f * lbl_807C830C.z - z;
 }
 
@@ -43,21 +43,6 @@ static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     front.fn_80011410(atn::RotMatrix('y', rotation.y));
     return front;
-}
-
-// Tests the damage actions that the copy cannot interrupt. The name is descriptive.
-static inline bool IsInDamageAction(const CharaTask* chara) {
-    bool result = false;
-    switch (chara->mUnk560) {
-    case 4:
-    case 0x1D:
-    case 2:
-    case 0x14:
-    case 0x16:
-        result = true;
-        break;
-    }
-    return result;
 }
 
 namespace {
@@ -808,7 +793,17 @@ void Em005DoppelGanger::fn_80253C9C() {
             CharaTask* chara = player;
             if (chara->mType != 0 && chara->IsUnkD()) {
                 if (chara->mCtrlMode == 6) {
-                    if (IsInDamageAction(chara)) {
+                    bool isBusy = false;
+                    switch (chara->mUnk560) {
+                    case 4:
+                    case 0x1D:
+                    case 2:
+                    case 0x14:
+                    case 0x16:
+                        isBusy = true;
+                        break;
+                    }
+                    if (isBusy) {
                         continue;
                     }
                 } else if (chara->mCtrlMode != 2) {

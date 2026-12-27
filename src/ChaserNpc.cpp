@@ -250,8 +250,8 @@ void ChaserNpc::SetState(int state) {
 }
 
 void ChaserNpc::fn_80181A64() {
+    GameScene* scene = GameTask::GetInstance()->GetScene();
     PlayerTask* player = PlayerManager::instance_->GetHead();
-    GameScene* scene = GameTask::instance_->mUnk10D8;
     int index = -1;
     int playerPoint = scene->fn_803C1560(player->mPosition, player->fn_80179D44(), 0, 0, -1.0f, 1);
     int start = scene->fn_803C1560(mPosition, fn_80179D44(), 0, 0, -1.0f, 1);

@@ -2,8 +2,10 @@
 #ifndef MP_SOFTKEYBOARD_H
 #define MP_SOFTKEYBOARD_H
 
-#include "atn/SoftKeyboardU.h"
+// First: the RTTI stands in reverse order of the declarations, that of atn::Task behind that of the keyboard.
 #include "atn/Task.h"
+
+#include "atn/SoftKeyboardU.h"
 
 namespace atn {
 class D2A_Task;

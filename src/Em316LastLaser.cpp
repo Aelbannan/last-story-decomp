@@ -113,21 +113,38 @@ inline void Em316LastLaser::UpdateColliCapsule() {
     mColliCapsule.Set(start, end, mUnk5B0);
 }
 
+// The names of the next three are descriptive.
+inline PlayerTask* Em316LastLaser::GetNearestPlayer() const {
+    PlayerTask* player = PlayerManager::instance_->GetHead();
+    PlayerTask* nearest = 0;
+    float nearestLength = 1.0e16f;
+    for (; player != 0; player = player->GetNext()) {
+        if (player->IsUnkD()) {
+            float length = (player->mPosition - mPosition).GetSquareLength();
+            if (length < nearestLength) {
+                nearest = player;
+                nearestLength = length;
+            }
+        }
+    }
+    return nearest;
+}
+
+inline void Em316LastLaser::TurnTo(CharaTask* chara) {
+    atn::Vector3 position(chara->mPosition);
+    mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
+}
+
+inline void Em316LastLaser::TurnToTarget() {
+    if (mUnk14B8 != 0) {
+        TurnTo(mUnk14B8);
+    }
+}
+
 void Em316LastLaser::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode < 7 || mActionMode > 9) {
-        CharaTask* nearest = 0;
-        float nearestLength = 1.0e16f;
-        for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD()) {
-                float length = (player->mPosition - mPosition).GetSquareLength();
-                if (length < nearestLength) {
-                    nearest = player;
-                    nearestLength = length;
-                }
-            }
-        }
-        mUnk14B8 = nearest;
+        mUnk14B8 = GetNearestPlayer();
         mUnk14A8_04 = 1;
     } else {
         mUnk14A8_04 = 0;
@@ -171,10 +188,7 @@ void Em316LastLaser::LoopExecute() {
                 }
                 break;
             default:
-                if (mUnk14B8 != 0) {
-                    atn::Vector3 position(mUnk14B8->mPosition);
-                    mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
-                }
+                TurnToTarget();
                 if (mUnk14B8 != 0) {
                     float distance = GetDistance(mUnk14B8, "spine1");
                     if (mUnk1530 < 0) {

@@ -648,7 +648,7 @@ void EnemyTasha::vfunc63() {
             } else if (rand() % 10 == 0 || mAttackTest == 2) {
                 if (difference.GetSquareLength() < mUnk1524 * mUnk1524 &&
                     difference.GetSquareLength() > (mUnk1524 - 10.0f) * (mUnk1524 - 10.0f)) {
-                    if (!IsWall(mPosition, mAIData.mTarget->mPosition)) {
+                    if (!IsWall(mPosition, mAIData.mTarget->GetPosition())) {
                         mAIData.mPointMove.fn_80127D8C(0, 0, 0);
                         SetActionMode(11);
                     }
@@ -700,7 +700,7 @@ void EnemyTasha::vfunc63() {
     case 16:
         if (mAction.mUnk10_80) {
             if (difference.GetSquareLength() < mUnk1524 * mUnk1524 &&
-                !IsWall(mPosition, mAIData.mTarget->mPosition)) {
+                !IsWall(mPosition, mAIData.mTarget->GetPosition())) {
                 SetActionMode(11);
             } else {
                 SetActionMode(6);

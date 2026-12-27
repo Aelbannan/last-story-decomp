@@ -2,6 +2,7 @@
 #define MSL_WPRINTF_H
 
 #include <types.h>
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/ansi_parms.h"
 #include <stdarg.h>
 #include <stdio.h>
 
@@ -13,10 +14,10 @@
 //vwprintf_s
 //vfwprintf
 //vfwprintf_s
-int swprintf(wchar_t*, size_t, const wchar_t*, ...);
+int swprintf(wchar_t*, size_t, const wchar_t*, ...) _MSL_CANT_THROW;
 //swprintf_s
 //snwprintf_s
-int vswprintf(wchar_t*, size_t, const wchar_t*, va_list);
+int vswprintf(wchar_t*, size_t, const wchar_t*, va_list) _MSL_CANT_THROW;
 //vswprintf_s
 //vsnwprintf_s
 

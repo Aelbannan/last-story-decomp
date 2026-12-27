@@ -218,7 +218,8 @@ int Manager::fn_80508FB0() {
 }
 
 int Manager::fn_80509300() {
-    if (mThread.mIdle == 0) {
+    int idle = mThread.mIdle;
+    if (idle == 0) {
         return 1;
     }
 
@@ -227,7 +228,7 @@ int Manager::fn_80509300() {
         case STATE_ERROR:
             return 0;
         case STATE_UNK_1:
-            if (mThread.mIdle == 1 && mCallbacks.mUnk20() == 0) {
+            if (idle == 1 && mCallbacks.mUnk20() == 0) {
                 if (mCallbacks.mUnk24() != 0 || mCallbacks.mUnk00 != 0 ||
                     (mCallbacks.mUnk0C != 0 && mCallbacks.mUnk0C(&mUserData.mSetting, 0) == 0)) {
                     mUserData.fn_8050E998();
@@ -259,7 +260,7 @@ int Manager::fn_80509300() {
             }
             break;
         case STATE_UNK_7:
-            if (mThread.mIdle == 1 && mCallbacks.mUnk20() == 0) {
+            if (idle == 1 && mCallbacks.mUnk20() == 0) {
                 if (mCallbacks.mUnk24() != 0) {
                     AddError(19, 0);
                     mState = STATE_ERROR;

@@ -47,18 +47,6 @@ inline int Em101ElderZesyaSecond::CountNearPlayers(const atn::Vector3& position,
     return count;
 }
 
-inline bool Em101ElderZesyaSecond::IsBarrierBroken(const db::Skill* skill) const {
-    bool result = false;
-    int type = mUnk15D4;
-    if (type == 0 && skill->mUnk74[3] > 0.0f) {
-        result = true;
-    }
-    if (type == 1 && skill->mUnk74[0] > 0.0f) {
-        result = true;
-    }
-    return result;
-}
-
 Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14CC(0), mUnk14D0(0), mUnk14D4(0), mUnk14D8(0), mUnk14DC(0), mUnk14E0(0),
       mUnk1504(0), mUnk1554(0), mUnk15CC(1), mUnk15D0(1), mUnk15D4(0), mUnk15D8(0), mUnk15DC(0), mUnk15E4(0) {
@@ -308,28 +296,37 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
         info.mUnk64.mAmount = 0;
         info.mUnk8C = 0;
     } else if (mUnk1554 != 0) {
-        if (info.mAttacker != 0 && info.mSkill != 0 && IsBarrierBroken(info.mSkill)) {
-            if (mUnk15D0 != 0) {
-                if (GameTask::instance_->GetLocalFlag(230) == 0) {
-                    GameTask::instance_->SetLocalFlag(230, 1);
+        if (info.mAttacker != 0 && info.mSkill != 0) {
+            bool broken = false;
+            if (mUnk15D4 == 0 && info.mSkill->mUnk74[3] > 0.0f) {
+                broken = true;
+            }
+            if (mUnk15D4 == 1 && info.mSkill->mUnk74[0] > 0.0f) {
+                broken = true;
+            }
+            if (broken) {
+                if (mUnk15D0 != 0) {
+                    if (GameTask::instance_->GetLocalFlag(230) == 0) {
+                        GameTask::instance_->SetLocalFlag(230, 1);
+                    }
+                    mUnk15D0 = 0;
                 }
-                mUnk15D0 = 0;
+                fn_8025C624();
+                return;
             }
-            fn_8025C624();
-        } else {
-            if (mUnk15CC != 0) {
-                GameTask::instance_->SetLocalFlag(231, 1);
-                mUnk15CC = 0;
-            }
-            info.mUnk64.mKind = 1;
-            info.mUnk90 = 1;
-            info.mUnk84 = 1;
-            info.mUnk64.mAmount = 0;
-            info.mUnk8C = 0;
-            if (info.mAttacker != 0 && info.mUnk44 == 0 && info.mAttacker->mCtrlMode == 6 &&
-                (info.mAttacker->mUnk560 == 4 || info.mAttacker->mUnk560 == 5)) {
-                info.mAttacker->StartGuarded(0);
-            }
+        }
+        if (mUnk15CC != 0) {
+            GameTask::instance_->SetLocalFlag(231, 1);
+            mUnk15CC = 0;
+        }
+        info.mUnk64.mKind = 1;
+        info.mUnk90 = 1;
+        info.mUnk84 = 1;
+        info.mUnk64.mAmount = 0;
+        info.mUnk8C = 0;
+        if (info.mAttacker != 0 && info.mUnk44 == 0 && info.mAttacker->mCtrlMode == 6 &&
+            (info.mAttacker->mUnk560 == 4 || info.mAttacker->mUnk560 == 5)) {
+            info.mAttacker->StartGuarded(0);
         }
     } else {
         if (info.mAttacker != 0 && info.mAttacker->mType != 0) {
@@ -551,8 +548,17 @@ int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3& position, float& angle) {
 
 int Em101ElderZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
                                              const atn::Vector3& b) const {
-    if (mUnk1554 != 0 && skill != 0 && !IsBarrierBroken(skill)) {
-        return 4;
+    if (mUnk1554 != 0 && skill != 0) {
+        bool broken = false;
+        if (mUnk15D4 == 0 && skill->mUnk74[3] > 0.0f) {
+            broken = true;
+        }
+        if (mUnk15D4 == 1 && skill->mUnk74[0] > 0.0f) {
+            broken = true;
+        }
+        if (!broken) {
+            return 4;
+        }
     }
     return 0;
 }
