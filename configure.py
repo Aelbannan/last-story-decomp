@@ -976,7 +976,7 @@ config.libs.append({
         Object(Matching, "gmk/OnOff.cpp"),
         Object(Matching, "gmk/OpenBoard.cpp"),
         Object(Matching, "gmk/PassBoard.cpp"),
-        Object(NonMatching, "gmk/PigeonManager.cpp"),
+        Object(Matching, "gmk/PigeonManager.cpp"),
         Object(NonMatching, "gmk/RandomItem.cpp"),
         Object(Matching, "gmk/ReinforcePoint.cpp"),
         Object(Matching, "gmk/RoomLight.cpp"),

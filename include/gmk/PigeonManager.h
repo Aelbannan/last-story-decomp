@@ -33,6 +33,7 @@ public:
         bool Place();
         void UpdateDirection();
         void Turn(int range);
+        void CalcFlyPosition(atn::Vector3& position) const;
         void StartTimer();
         void SetArea(atn::Vector3 center, float radius) {
             mArea.mCenter = center;

@@ -290,7 +290,7 @@ void MapLift::Slot26(int state) {
     fn_8042AE60(state);
 }
 
-void MapLift::fn_8042AB58(const atn::Vector3& pos, const atn::Vector3& prevPos) {
+void MapLift::fn_8042AB58(atn::Vector3& pos, atn::Vector3& prevPos) {
     for (unsigned int i = 0; i < mUnits.size(); i++) {
         if (mUnits[i].mType == 0) {
             atn::Matrix3x4 mtx = mUnits[i].mModel->fn_80266154();

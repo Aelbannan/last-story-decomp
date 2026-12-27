@@ -265,7 +265,8 @@ void Em316LaserSphere::fn_803176D0() {
             Em316LaserSphere* sphere = (Em316LaserSphere*)enemy;
             bool isInserted = false;
             for (std::vector<Em316LaserSphere*>::iterator it = spheres.begin(); it != spheres.end(); ++it) {
-                if ((*it)->GetOwnerPlayer()->GetCharaId() >= sphere->GetOwnerPlayer()->GetCharaId()) {
+                int charaId = sphere->GetOwnerPlayer()->GetCharaId();
+                if ((*it)->GetOwnerPlayer()->GetCharaId() >= charaId) {
                     spheres.insert(it, sphere);
                     isInserted = true;
                     break;

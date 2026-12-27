@@ -601,6 +601,23 @@ void Em101ElderZesya::UpdateDamageSphere() {
     }
 }
 
+inline void Em101ElderZesya::StartHighJump() {
+    mActionMode = 9;
+    ResetAction();
+    wchar_t text[256];
+    memset(text, 0, sizeof(text));
+    const wchar_t* format = lbl_8087F1E4->GetText(79);
+    atn::swprintf(text, format, mUnk60->mName);
+    BattleTask::instance_->fn_80109828(text);
+    fn_802598DC();
+    StartCharge(mHighJumpAttack, 0, &mUnk1694);
+    Em101LittleZesya::Reservation reservation;
+    reservation.mAction = 1;
+    reservation.mPosition = mUnk1694;
+    reservation.mFrame = 2;
+    mUnk16A0->fn_8025FE30(reservation);
+}
+
 void Em101ElderZesya::fn_80258574() {
     if (mUnk14F4 != 0) {
         mUnk1680++;
@@ -622,23 +639,9 @@ void Em101ElderZesya::fn_80258574() {
             StartBarrier();
             mBossActPhase = 3;
             break;
-        case 2: {
-            mActionMode = 9;
-            ResetAction();
-            wchar_t text[256];
-            memset(text, 0, sizeof(text));
-            const wchar_t* format = lbl_8087F1E4->GetText(79);
-            atn::swprintf(text, format, mUnk60->mName);
-            BattleTask::instance_->fn_80109828(text);
-            fn_802598DC();
-            StartCharge(mHighJumpAttack, 0, &mUnk1694);
-            Em101LittleZesya::Reservation reservation;
-            reservation.mAction = 1;
-            reservation.mPosition = mUnk1694;
-            reservation.mFrame = 2;
-            mUnk16A0->fn_8025FE30(reservation);
+        case 2:
+            StartHighJump();
             break;
-        }
         case 3:
             StartChant();
             break;

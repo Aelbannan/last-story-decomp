@@ -139,6 +139,7 @@ private:
     void EndCamera(GameCamera* camera);
     void StartWarp();     // action mode 12
     void StartBarrier();   // action mode 14
+    void StartHighJump();  // action mode 9
     void StartChant();    // action mode 10
     const gs::WarpPoint* GetChantPoint() const;
     void GetWarpPosition(atn::Vector3& position, float& angle) const;

@@ -54,7 +54,9 @@ static inline void ChangeMusic(int no, int a) {
     }
 }
 
-inline const Em305Vampire::DoorRoute* Em305Vampire::FindDoorRoute(int pointA, int pointB) const {
+inline const Em305Vampire::DoorRoute* Em305Vampire::FindDoorRoute(int fromNo, int toNo) const {
+    int pointA = GameTask::instance_->mUnk10D8->mUnk98[fromNo - 1].mId;
+    int pointB = GameTask::instance_->mUnk10D8->mUnk98[toNo - 1].mId;
     for (unsigned int i = 0; i < mDoorRoutes.size(); i++) {
         const DoorRoute& route = mDoorRoutes[i];
         if (pointA == route.mPointA && pointB == route.mPointB) {
@@ -408,10 +410,9 @@ void Em305Vampire::fn_802EA490() {
         direction = mPointMove.mUnk58;
         if (GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0 && mPointMove.mUnk00 > 0 &&
             mPointMove.mUnk04 > 0) {
-            const gs::MovePoint& from = GameTask::instance_->mUnk10D8->mUnk98[mPointMove.mUnk00 - 1];
-            const gs::MovePoint& to = GameTask::instance_->mUnk10D8->mUnk98[mPointMove.mUnk04 - 1];
-            const DoorRoute* route = FindDoorRoute(from.mId, to.mId);
+            const DoorRoute* route = FindDoorRoute(mPointMove.mUnk00, mPointMove.mUnk04);
             if (route != 0) {
+                const gs::MovePoint& to = GameTask::instance_->mUnk10D8->mUnk98[mPointMove.mUnk04 - 1];
                 atn::Vector3 position(to.mPosition);
                 StartDoor(position, route);
                 return;

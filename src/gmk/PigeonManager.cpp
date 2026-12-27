@@ -221,6 +221,16 @@ void PigeonManager::Unit::fn_804052EC() {
     mTimer--;
 }
 
+// Moves on with the speed; stops at the world.
+inline void PigeonManager::Unit::CalcFlyPosition(atn::Vector3& position) const {
+    atn::Vector3 start(mPosition.x, mPosition.y, mPosition.z);
+    atn::Vector3 move;
+    move = mDirection * mSpeed;
+    if (lbl_8087EE98->fn_8004D314(&position, start, move, 5.0f, 0x80000000, 0, 0) == 0) {
+        position = start;
+    }
+}
+
 void PigeonManager::Unit::fn_804058A4() {
     if (mTimer >= 0) {
         mTimer--;
@@ -237,14 +247,9 @@ void PigeonManager::Unit::fn_804058A4() {
     if (mSound.GetCore() != 0) {
         mSound.SetPosition(mPosition);
     }
-    atn::Vector3 hit;
-    atn::Vector3 start(mPosition.x, mPosition.y, mPosition.z);
-    atn::Vector3 move;
-    move = mDirection * mSpeed;
-    if (lbl_8087EE98->fn_8004D314(&hit, start, move, 5.0f, 0x80000000, 0, 0) == 0) {
-        hit = start;
-    }
-    mPosition = hit;
+    atn::Vector3 position;
+    CalcFlyPosition(position);
+    mPosition = position;
 }
 
 void PigeonManager::Unit::fn_80405A14(const CharaTask* chara) {
