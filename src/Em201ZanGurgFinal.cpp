@@ -136,7 +136,7 @@ bool Em201ZanGurgFinal::Query() {
         mStatus.mUnk18 |= 0x3800000;
         SetControlMode(2);
         fn_8026580C();
-        mStatus.mUnk2FC = 1.0f;
+        mStatus.SetUnk2FC(1.0f);
         if (mUnk1438 != 0) {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();

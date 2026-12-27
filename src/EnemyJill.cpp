@@ -440,7 +440,8 @@ void EnemyJill::TurnToTarget(float rate) {
     }
     float target = atn::fn_80011034(direction).y;
     float angle = LerpAngle(mRotation.y, target, rate);
-    float step = atn::NormalizeAngle(angle - mRotation.y);
+    // The game computes this and does not use it. That it is in degrees follows from the constant order.
+    float step = atn::RadToDeg(atn::NormalizeAngle(angle - mRotation.y));
     mRotation.y = angle;
     atn::NormalizeAngle(mRotation.y);
 }

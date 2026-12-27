@@ -500,7 +500,8 @@ void Em302KrakenMp::vfunc63() {
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x146, 0.0f, 1, 0, 0.1f, 1);
             } else if (mUnk14E8 < 20) {
-                float rate = mUnk14E8 / 20.0f;  // the game computes this value and does not use it
+                // The game computes a value here and does not use it. Its 15.0f is known only from the constant order.
+                float height = mUnk14E8 / 20.0f * 15.0f;
             } else if (mUnk14E8 >= 45) {
                 fn_802E1624();
             }
