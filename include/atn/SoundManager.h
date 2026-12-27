@@ -116,6 +116,7 @@ private:
         return &mScopeParam[scope];
     }
 
+    void StopCore(const SoundCore* core);  // inlined in 0x800D0C1C, name descriptive
     void SetPlayerParam(const SoundParam& param);
     void SetPlayerMute(int player, int mute);
     void SetPlayerPitch(int player, float pitch);

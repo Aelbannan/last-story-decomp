@@ -137,8 +137,8 @@ inline void NewCampPartsOption::Page::SetVisible(int visible) {
         mAnime->SetVisible(visible);
     }
     for (int i = 0; i < mNum; i++) {
-        if (mItems[i].mAnime != 0) {
-            mItems[i].mAnime->SetVisible(visible);
+        if (mItems[i].GetAnime() != 0) {
+            mItems[i].GetAnime()->SetVisible(visible);
         }
     }
 }
@@ -341,18 +341,22 @@ void NewCampPartsOption::fn_80522DDC() {
     }
     atn::static_string<32, wchar_t> text;
     if (mUnk158[0] == 1) {
-        text = mUnk18C[6].mTexts[0][0];
-        mUnk18C[6].mTexts[0][0] = mUnk18C[7].mTexts[0][0];
-        mUnk18C[7].mTexts[0][0] = text;
-        text = mUnk18C[6].mTexts[0][1];
-        mUnk18C[6].mTexts[0][1] = mUnk18C[7].mTexts[0][1];
-        mUnk18C[7].mTexts[0][1] = text;
-        text = mUnk18C[12].mTexts[1][0];
-        mUnk18C[12].mTexts[1][0] = mUnk18C[13].mTexts[1][0];
-        mUnk18C[13].mTexts[1][0] = text;
-        text = mUnk18C[12].mTexts[1][1];
-        mUnk18C[12].mTexts[1][1] = mUnk18C[13].mTexts[1][1];
-        mUnk18C[13].mTexts[1][1] = text;
+        CommandName& command6 = mUnk18C[6];
+        CommandName& command7 = mUnk18C[7];
+        text = command6.mTexts[0][0];
+        command6.mTexts[0][0] = command7.mTexts[0][0];
+        command7.mTexts[0][0] = text;
+        text = command6.mTexts[0][1];
+        command6.mTexts[0][1] = command7.mTexts[0][1];
+        command7.mTexts[0][1] = text;
+        CommandName& command12 = mUnk18C[12];
+        CommandName& command13 = mUnk18C[13];
+        text = command12.mTexts[1][0];
+        command12.mTexts[1][0] = command13.mTexts[1][0];
+        command13.mTexts[1][0] = text;
+        text = command12.mTexts[1][1];
+        command12.mTexts[1][1] = command13.mTexts[1][1];
+        command13.mTexts[1][1] = text;
         for (int i = 0; i < LAYOUT_NUM; i++) {
             if (mUnk13C[i]->GetModel() != 0) {
                 mUnk13C[i]->GetModel()->SetVariableFloat("changeCZ", 1.0f);
@@ -360,12 +364,14 @@ void NewCampPartsOption::fn_80522DDC() {
         }
     }
     if (mUnk158[1] == 1) {
-        text = mUnk18C[8].mTexts[0][0];
-        mUnk18C[8].mTexts[0][0] = mUnk18C[9].mTexts[0][0];
-        mUnk18C[9].mTexts[0][0] = text;
-        text = mUnk18C[8].mTexts[0][1];
-        mUnk18C[8].mTexts[0][1] = mUnk18C[9].mTexts[0][1];
-        mUnk18C[9].mTexts[0][1] = text;
+        CommandName& command8 = mUnk18C[8];
+        CommandName& command9 = mUnk18C[9];
+        text = command8.mTexts[0][0];
+        command8.mTexts[0][0] = command9.mTexts[0][0];
+        command9.mTexts[0][0] = text;
+        text = command8.mTexts[0][1];
+        command8.mTexts[0][1] = command9.mTexts[0][1];
+        command9.mTexts[0][1] = text;
     }
 }
 
@@ -399,7 +405,7 @@ void NewCampPartsOption::LoopExecute() {
 
 void NewCampPartsOption::Draw() {
     int isActive = 0;
-    if (fn_8050FD24() && mUnk48->mUnk11F8 != 1) {
+    if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1) {
         isActive = 1;
     }
     VFunc13(isActive);
@@ -420,12 +426,16 @@ void NewCampPartsOption::Draw() {
 
     for (int i = 0; i < PAGE_NUM; i++) {
         if (mUnkF0[i].mAnime != 0) {
-            int part = GetPagePart(i);
+            int part = (i - mUnkE8 + PAGE_NUM) % PAGE_NUM + PART_PAGE;
+            if (part >= PART_NUM) {
+                part = PART_BACK;
+            }
             fn_8051125C(&mUnk50[part], mUnkF0[i].mAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                         "reference");
             for (int j = 0; j < mUnkF0[i].mNum; j++) {
                 Item* item = &mUnkF0[i].mItems[j];
-                fn_805112AC(&mUnk50[part], item->mAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                atn::D3AnimeInstance* anime = item->mAnime;
+                fn_805112AC(&mUnk50[part], anime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                             "reference");
                 item->Update(IsCurrentItem(i, j), mUnkF0[i].mAnime);
             }
@@ -436,9 +446,12 @@ void NewCampPartsOption::Draw() {
         }
     }
 
-    int part = GetPagePart(PAGE_COMMAND);
+    int part = (PAGE_COMMAND - mUnkE8 + PAGE_NUM) % PAGE_NUM + PART_PAGE;
+    if (part >= PART_NUM) {
+        part = PART_BACK;
+    }
     Item* command = &mUnkF0[PAGE_COMMAND].mItems[0];
-    int layout = atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) != 0;
+    int layout = atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) != 0;
     for (int i = 0; i < LAYOUT_NUM; i++) {
         fn_8051125C(&mUnk50[part], mUnk13C[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                     "reference");
@@ -456,7 +469,10 @@ void NewCampPartsOption::Draw() {
     command->SetNames(layout);
 
     atn::D2A_Task* page = mUnkF0[PAGE_CONTROLLER].mAnime->GetModel();
-    part = GetPagePart(PAGE_CONTROLLER);
+    part = (PAGE_CONTROLLER - mUnkE8 + PAGE_NUM) % PAGE_NUM + PART_PAGE;
+    if (part >= PART_NUM) {
+        part = PART_BACK;
+    }
     Item* guard = &mUnkF0[PAGE_CONTROLLER].mItems[0];
     for (int i = 0; i < LAYOUT_NUM; i++) {
         fn_8051125C(&mUnk50[part], mUnk144[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
@@ -493,7 +509,7 @@ void NewCampPartsOption::Draw() {
             }
         }
     }
-    if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
+    if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
         page->GetVars().SetVariableString("dive_desc", fn_80116FC0(0, 1000102));
         page->GetVars().SetVariableString("dive_desc2", fn_80116FC0(0, 1000106));
     } else if (config->mUnk24.mUnk0C == 1) {
@@ -510,11 +526,11 @@ void NewCampPartsOption::Draw() {
     mUnkF0[PAGE_CONTROLLER2].mItems[4].mIsEnabled = isClassic;
 
     mUnk138->SetVisible(0);
-    if (isActive && mUnk50[PART_PAGE].GetModel() != 0 && mUnk50[PART_PAGE].GetInstance() != 0) {
+    if (isActive && mUnk50[PART_PAGE].FindModel() != 0 && mUnk50[PART_PAGE].FindInstance() != 0) {
         atn::D2ARect rect;
-        atn::Matrix3x4 matrix(*mUnk50[PART_PAGE].GetModel()->GetNodeMatrix("reference"));
-        PSMTXConcat(mUnk50[PART_PAGE].GetInstance()->mMtx.m, matrix.m, matrix.m);
         char name[0x40];
+        atn::Matrix3x4 matrix(*mUnk50[PART_PAGE].FindModel()->GetNodeMatrix("reference"));
+        PSMTXConcat(mUnk50[PART_PAGE].FindInstance()->mMtx.m, matrix.m, matrix.m);
         sprintf(name, "cursor_point");
         rect = mUnkF0[mUnkE8].mAnime->GetModel()->GetRect(name);
         fn_805118B8(0, 0, &mUnk50[PART_PAGE], &rect, mUnkD8 != STATE_PAGE);
@@ -534,7 +550,7 @@ void NewCampPartsOption::Draw() {
                 mUnk138->SetVisible(1);
                 sprintf(name, "arrow_select%02d", mUnkE4 + 1);
                 atn::D2A_Task* model;
-                if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
+                if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
                     model = mUnk13C[1]->GetModel();
                 } else {
                     model = mUnk13C[0]->GetModel();
@@ -697,11 +713,11 @@ void NewCampPartsOption::VFunc06() {
 void NewCampPartsOption::VFunc13(int visible) {
     for (int i = 0; i < mUnk4C; i++) {
         if (mUnk50[i].mUnk3C) {
-            if (mUnk50[i].mAnime != 0) {
-                mUnk50[i].mAnime->SetVisible(visible);
+            if (mUnk50[i].GetAnime() != 0) {
+                mUnk50[i].GetAnime()->SetVisible(visible);
             }
-            if (mUnk50[i].mUnk08 != 0) {
-                mUnk50[i].mUnk08->mUnk88_31 = visible == 0;
+            if (mUnk50[i].GetLocator() != 0) {
+                mUnk50[i].GetLocator()->mUnk88_31 = visible == 0;
             }
         }
     }
@@ -799,7 +815,7 @@ void NewCampPartsOption::VFunc09() {
             sound.mMode = mUnkF0[PAGE_SOUND].mItems[3].mValue;
             config->SetSound(sound);
             fn_80525A0C(5, 0);
-            if (mUnkE4 == 4 && atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
+            if (mUnkE4 == 4 && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 SetState(STATE_BRIGHTNESS, 0);
                 fn_80117228(1);
             }
@@ -837,7 +853,7 @@ void NewCampPartsOption::VFunc09() {
             }
             break;
     }
-    if (mUnkD8 == STATE_PAGE && mUnk58 > 0.0f && atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+    if (mUnkD8 == STATE_PAGE && mUnk58 > 0.0f && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
         SetState(STATE_DEFAULT, 0);
         fn_80117228(1);
     }
@@ -1001,7 +1017,7 @@ void NewCampPartsOption::fn_80525804() {
 }
 
 void NewCampPartsOption::fn_80525A0C(int num, int first) {
-    atn::Pad* pad = atn::Pad::instance_;
+    atn::Pad* pad = atn::Pad::GetInstance();
     mUnk84 = num;
     mUnk80 = mUnkE4 - first;
     fn_80510D68(1, 3);
@@ -1031,7 +1047,7 @@ void NewCampPartsOption::fn_80525A0C(int num, int first) {
         }
         fn_805251D0();
         if (mUnkE8 == PAGE_CONTROLLER && mUnkE4 == 1 && item->mValue == 1) {
-            GameTask::instance_->fn_803750E4(341);
+            GameTask::GetInstance()->fn_803750E4(341);
         }
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -1043,7 +1059,7 @@ void NewCampPartsOption::fn_80525A0C(int num, int first) {
         const ItemText* text = &texts[mUnkE4];
         if (text->mHelp.mIndex >= 0) {
             if (text->mHelp.mIndex == 1000001) {
-                if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
+                if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
                     MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(0, 1000024), 1);
                 } else {
                     MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116EB8(&text->mHelp), 1);
@@ -1056,7 +1072,7 @@ void NewCampPartsOption::fn_80525A0C(int num, int first) {
 }
 
 void NewCampPartsOption::fn_80525F0C() {
-    int isClassic = atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0);
+    int isClassic = atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0);
     atn::Pad* pad = atn::Pad::instance_;
     if (mUnk168[mUnkE4] < 0.0f) {
         mUnk154 = 1;

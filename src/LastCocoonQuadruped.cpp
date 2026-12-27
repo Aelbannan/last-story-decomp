@@ -202,16 +202,16 @@ bool LastCocoonQuadruped::Query() {
             mCapsules[i].ClearFlags(0x80000000);
         }
         mUnk54C |= 0x200;
-        mUnk17A8.SetOwner(this);
         mUnk17A8.SetAttribute(0x98);
         mUnk17A8.ClearFlags(1);
         mUnk17A8.SetFlags(2);
+        mUnk17A8.SetOwner(this);
         mModel.SetNodeCallback(boost::bind(&LastCocoonQuadruped::fn_80462CCC, this, _1, _2));
         mModel.fn_80091CFC("neck");
         mModel.fn_80091CFC("waist");
         mModel.fn_80091CFC("spine");
         atn::Vector3 range((float)M_PI / 4, (float)M_PI / 5, 0.0f);
-        mSightControl.mUnk24 = range;
+        mSightControl.SetUnk24(range);
         return true;
     }
     return false;
@@ -456,8 +456,8 @@ void LastCocoonQuadruped::UpdateDamageSphere() {
 }
 
 void LastCocoonQuadruped::UpdateCollision() {
-    mUnk614.mCenter = mPosition + mUnk5A4;
     mUnk614.mRadius = 1.5f * mUnk5B0;
+    mUnk614.mCenter = mPosition + mUnk5A4;
     mUnk614.mCenter.y += mUnk614.mRadius;
     float radius = mUnk5B0;
     atn::Vector3 start = mUnk614.mCenter;
@@ -604,9 +604,8 @@ void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation,
         mUnk574.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
     }
     velocity += mUnk6B8;
-    mUnk6B8.x *= 0.8f;
+    mUnk6B8 *= 0.8f;
     mUnk6B8.y = 0.0f;
-    mUnk6B8.z *= 0.8f;
     if (mUnk6B8.fn_8000D3A4() < 0.1f) {
         mUnk6B8.Set(0.0f, 0.0f, 0.0f);
     }
@@ -762,7 +761,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* matrix, const atn::NodeChu
         if (mCtrlMode != 8) {
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->fn_8010F668();
-            atn::Matrix3x4 rotation = atn::EulerMatrix(atn::Vector3(mUnk15CC.y, 0.0f, 0.1f * mUnk15CC.y));
+            atn::Matrix3x4 rotation = atn::EulerMatrix(mUnk15CC.y, 0.0f, 0.1f * mUnk15CC.y);
             PSMTXConcat(rotation.m, matrix->m, matrix->m);
             matrix->SetTranslation(translation);
         }
@@ -770,7 +769,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* matrix, const atn::NodeChu
         if (mCtrlMode != 8) {
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->fn_8010F668();
-            atn::Matrix3x4 rotation = atn::EulerMatrix(atn::Vector3(0.0f, 0.0f, 0.3f * mUnk15CC.y));
+            atn::Matrix3x4 rotation = atn::EulerMatrix(0.0f, 0.0f, 0.3f * mUnk15CC.y);
             PSMTXConcat(rotation.m, matrix->m, matrix->m);
             matrix->SetTranslation(translation);
         }
@@ -806,8 +805,7 @@ void LastCocoonQuadruped::fn_80463174() {
                             no = gimmick->GetNo();
                             atn::Vector3 direction = position - mPosition;
                             float length = direction.fn_8000D3A4();
-                            float rotationY = GetDirection().y;
-                            float angle = atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(direction.GetNormalize()).y - rotationY));
+                            float angle = atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(direction.GetNormalize()).y - GetDirection().y));
                             if (atn::fn_80011220(angle) <= 360.0f && length < 100.0f) {
                                 isFound = true;
                                 break;
@@ -842,8 +840,7 @@ void LastCocoonQuadruped::fn_80463174() {
         }
         atn::Vector3 direction = mUnk1554->GetPosition() - mPosition;
         float length = difference.fn_8000D3A4();
-        float rotationY = GetDirection().y;
-        float angle = atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(direction.GetNormalize()).y - rotationY));
+        float angle = atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(direction.GetNormalize()).y - GetDirection().y));
         if (atn::fn_80011220(angle) <= 45.0f && length < 100.0f) {
             atn::Vector3 start = mPosition;
             start.y += 10.0f;
@@ -1350,8 +1347,9 @@ atn::Vector3 LastCocoonQuadruped::fn_804687B0(int* id, int a, int b) {
     int farthestId = 0;
     float maxDistance = 0.0f;
     for (int i = 0; i < 10; i++) {
-        if (sJumpPoints[i].mUnk08 == a && sJumpPoints[i].mUnk04 == b) {
-            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(sJumpPoints[i].mId);
+        const JumpPoint& jump = sJumpPoints[i];
+        if (jump.mUnk08 == a && jump.mUnk04 == b) {
+            const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(jump.mId);
             if (point != 0) {
                 float distance = (point->mPosition - center).GetSquareLength();
                 if (distance > maxDistance) {

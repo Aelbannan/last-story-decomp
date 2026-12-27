@@ -42,6 +42,8 @@ public:
         }
 
         // Inlined everywhere; the names are descriptive.
+        atn::D3Anime* GetAnime() const { return mAnime; }  // inlined in 0x80515958, name descriptive
+        MapLocatorInstance* GetLocator() const { return mUnk08; }  // inlined in 0x80517A60, name descriptive
         atn::ModelInstance* GetInstance() { return mUnk08 != 0 ? &mUnk08->mInstance : 0; }
         // The same in 0x801D19F0 and 0x805109D0, where null comes first.
         atn::ModelInstance* FindInstance() {

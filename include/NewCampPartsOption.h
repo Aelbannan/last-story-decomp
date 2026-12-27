@@ -72,6 +72,7 @@ public:
             }
             return false;
         }
+        atn::D3AnimeInstance* GetAnime() const { return mAnime; }  // inlined in 0x80524C00, name descriptive
         int IsMoving() const;
         void SetNames(int value);
         void SetBar(int value);
@@ -149,14 +150,6 @@ private:
             mUnk160[i] = 1.0f;
             mUnk168[i] = 0.0f;
         }
-    }
-    // The pages turn around the last four parts; the others are behind them.
-    int GetPagePart(int page) const {
-        int part = (page + PAGE_NUM - mUnkE8) % PAGE_NUM + PART_PAGE;
-        if (part >= PART_NUM) {
-            part = PART_BACK;
-        }
-        return part;
     }
     // Is the cursor on the items of a page.
     int IsItemState() const {

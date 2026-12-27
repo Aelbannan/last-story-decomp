@@ -203,7 +203,7 @@ RenderConfig::RenderConfig()
     damageFolder->AddBool("Debug", &mUnk374.mUnk04, 0, 0);
     damageFolder->AddRadian("Angle", &mUnk374.mAngle, -360.0f, 360.0f, 0.05f, 0, 0);
     damageFolder->AddFloat("Scale", &mUnk374.mScale, -180.0f, 180.0f, 0.05f, 0, 0);
-    damageFolder->AddFloat("Zoom", &mUnk374.mZoom, -1.0f, 100.0f, 0.05f, 0, 0);
+    damageFolder->AddFloat("Zoom", &mUnk374.mZoom, -0.9999999f, 100.0f, 0.05f, 0, 0);
     damageFolder->AddColorRGBA("Color", &mUnk374.mColor, 0.0f, 4.0f, 0.01f, 0, 0);
 
     MindowsFolder* rainFolder = effectFolder->AddFolder("Rain");

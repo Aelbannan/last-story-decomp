@@ -113,6 +113,7 @@ public:
     int mUnkB8;                  // +0xB8
     int mUnkBC;                  // +0xBC, timer
     int mUnkC0;                  // +0xC0
+    CharaTask* GetTarget() const { return mTarget; }  // inlined in 0x8012DB04, name descriptive
     CharaTask* mTarget;          // +0xC4
     CharaTask* mPrevTarget;      // +0xC8, previous mTarget
     CharaTask* mUnkCC;           // +0xCC, its position is read

@@ -127,9 +127,7 @@ public:
     void SetPan(f32 pan);
     void SetSurroundPan(f32 pan);
     void SetLpfFreq(f32 freq);
-#ifdef NW4R_SND_BASIC_SOUND_CPP
     void SetBiquadFilter(int type, f32 value);
-#endif
     void SetPlayerPriority(int priority);
     void SetRemoteFilter(int filter);
     void SetPanMode(PanMode mode);

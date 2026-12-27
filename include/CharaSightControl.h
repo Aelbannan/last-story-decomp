@@ -43,6 +43,7 @@ public:
     const atn::Matrix3x4* mUnk08;  // +0x08, what type 1 looks at
     atn::Vector3 mOffset;     // +0x0C
     atn::Vector3 mUnk18;      // +0x18
+    void SetUnk24(const atn::Vector3& limit) { mUnk24 = limit; }  // inlined in 0x8045FE70, name descriptive
     atn::Vector3 mUnk24;      // +0x24, 36 and 45 degrees
     int mUnk30;               // +0x30, node index found by name
     unsigned char mUnk34;     // +0x34

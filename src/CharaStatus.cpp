@@ -343,7 +343,7 @@ void CharaStatus::fn_8012CE4C(int playerType) {
         }
         if (!enable || param->mLearned[i] == 0) {
             if (fn_801346C8(i, 0)) {
-                mGrowth.ClearLearned(i);
+                ClearLearned(i);
             }
         }
     }
@@ -507,8 +507,8 @@ float CharaStatus::fn_8012DB04() const {
             speed = MIN(MAX(speed - 0.6f * (180.0f - mUnk434) / 180.0f, 0.05f), 1.0f);
         }
         if (fn_8013A16C(0x800) && mOwner != 0) {
-            if (mOwner->mAIData.mTarget != 0 && mOwner->mAIData.mTarget->mStatus.fn_80134134(0x44) != 0) {
-                int rate = mOwner->mAIData.mTarget->mStatus.fn_80134168(0x44, -1);
+            if (mOwner->mAIData.GetTarget() != 0 && mOwner->mAIData.GetTarget()->mStatus.fn_80134134(0x44) != 0) {
+                int rate = mOwner->mAIData.GetTarget()->mStatus.fn_80134168(0x44, -1);
                 speed = MIN(MAX(speed - 0.1f * rate / 100.0f, 0.05f), 1.0f);
             }
         }
@@ -709,7 +709,7 @@ void CharaStatus::fn_8012E540() {
                 mUnk24C[i] = MAX(mUnk24C[i], 0);
             }
             if (mUnk24C[i] == 0) {
-                ClearCondition(bit);
+                ClearCondition(1 << i);
                 if ((bit & 1) == bit) {
                     atn::Vector3 direction(0.0f, 0.0f, -0.001f);
                     direction.fn_80011410(atn::RotMatrixY(mOwner->mRotation.y));
@@ -761,7 +761,7 @@ void CharaStatus::fn_8012E540() {
     if (SkillEffectManager::GetInstance() != 0 && !SkillEffectManager::GetInstance()->IsDeletedTask() &&
         !SkillEffectManager::GetInstance()->IsFreezeTask() && HasUnk2F4() &&
         !(mOwner->mCtrlMode == 6 && mOwner->mUnk560 == 0x84)) {
-        mUnk2F4 -= atn::RenderConfig::instance_->mFrameStep;
+        mUnk2F4 -= atn::RenderConfig::instance_->GetFrameStep();
     }
     db::wp::BuffSP* buff = mUnk380.begin();
     while (buff != mUnk380.end()) {
@@ -775,9 +775,9 @@ void CharaStatus::fn_8012E540() {
         }
     }
     if (fn_8013A16C(0x800)) {
-        mUnk434 += atn::RenderConfig::instance_->mFrameStep;
+        mUnk434 += atn::RenderConfig::instance_->GetFrameStep();
     } else if (mUnk430 > 0) {
-        mUnk438 -= atn::RenderConfig::instance_->mFrameStep;
+        mUnk438 -= atn::RenderConfig::instance_->GetFrameStep();
         if (mUnk438 < 0.0f) {
             mUnk430 = 0;
         }
@@ -1273,7 +1273,7 @@ int CharaStatus::GetNextLevelExp(int level) {
     if (level >= 99) {
         return 0;
     }
-    return 50.0f * (float)pow((float)MIN(69, level), 2.0);
+    return 50.0f * powf(MIN(69, level), 2.0f);
 }
 
 // 0x8013354C
@@ -1615,7 +1615,12 @@ void CharaStatus::fn_8013459C() {
 
 // 0x80134674
 void CharaStatus::fn_80134674(int no) {
-    mGrowth.SetLearned(no);
+    if (0 > no || no >= 128) {
+        return;
+    }
+    if (!fn_801346C8(no, 0)) {
+        mGrowth.Learn(no);
+    }
 }
 
 // 0x801346C8

@@ -107,9 +107,9 @@ void TownTask::LoopExecute() {
                 continue;
             }
             MapPartsArea* blockArea = map->GetCurrentArea();
-            for (unsigned int j = 0; j < (blockArea->mAreas.size() > 1 ? 1 : blockArea->mAreas.size()); j++) {
-                const MapArea* from = area->mAreas[j];
-                MapArea* to = blockArea->mAreas[j];
+            for (unsigned int j = 0; j < (blockArea->GetAreas().size() > 1 ? 1 : blockArea->GetAreas().size()); j++) {
+                const MapArea* from = area->GetAreas()[j];
+                MapArea* to = blockArea->GetAreas()[j];
                 to->mScene.mAmbient = from->mScene.mAmbient;
                 to->mScene.mUnk01C = from->mScene.mUnk01C;
                 *to->mScene.GetLight(0) = *from->mScene.GetLight(0);
@@ -125,15 +125,15 @@ void TownTask::LoopExecute() {
         }
         // The rain stays around the position.
         if (mCurrentArea != 0) {
-            for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
-                atn::AABB box = mCurrentArea->mAreas[i]->mRain->mRain.mBox;
+            for (unsigned int i = 0; i < mCurrentArea->GetAreas().size(); i++) {
+                atn::AABB box = mCurrentArea->GetAreas()[i]->mRain->mRain.mBox;
                 atn::AABB old = box;
                 atn::Vector3 size = box.mMax - box.mMin;
                 box.mMin = mPosition - size * 0.5f;
                 box.mMax = mPosition + size * 0.5f;
                 box.mMin.y = old.mMin.y;
                 box.mMax.y = old.mMax.y;
-                mCurrentArea->mAreas[i]->mRain->mRain.mBox = box;
+                mCurrentArea->GetAreas()[i]->mRain->mRain.mBox = box;
             }
         }
     }
@@ -223,51 +223,115 @@ TownTask::VisibleSet TownTask::fn_805B8280(int x, int y, int first) {
         difference.y = 0.0f;
         if (difference.GetSquareLength() < 900.0f && GameTask::instance_ != 0 &&
             GameTask::instance_->GetGlobalFlag(0x713) != 0) {
-            set.Set(mWidth, 3, 2, 2, 2, 4, 2, 2, 1, 3, 3);
+            set.mCells[0] = 2 * mWidth + 3;
+            set.mCells[1] = 2 * mWidth + 2;
+            set.mCells[2] = 2 * mWidth + 4;
+            set.mCells[3] = 1 * mWidth + 2;
+            set.mCells[4] = 3 * mWidth + 3;
+            set.mCells[5] = -1;
+            set.mCells[6] = -1;
+            set.mCells[7] = -1;
+            set.mCells[8] = -1;
             return set;
         }
         difference = mPosition - atn::Vector3(186.0f, 0.0f, -893.0f);
         difference.y = 0.0f;
         if (difference.GetSquareLength() < 2500.0f) {
-            set.Set(mWidth, 3, 0, 2, 1, 3, 1, 4, 1, 3, 2);
+            set.mCells[0] = 0 * mWidth + 3;
+            set.mCells[1] = 1 * mWidth + 2;
+            set.mCells[2] = 1 * mWidth + 3;
+            set.mCells[3] = 1 * mWidth + 4;
+            set.mCells[4] = 2 * mWidth + 3;
+            set.mCells[5] = -1;
+            set.mCells[6] = -1;
+            set.mCells[7] = -1;
+            set.mCells[8] = -1;
             return set;
         }
         difference = mPosition - atn::Vector3(-751.0f, 0.0f, -213.0f);
         difference.y = 0.0f;
         if (difference.GetSquareLength() < 3600.0f) {
-            set.Set(mWidth, 1, 2, 0, 1, 1, 1, 0, 2, 1, 2, 2, 2);
+            set.mCells[0] = 2 * mWidth + 1;
+            set.mCells[1] = 1 * mWidth + 0;
+            set.mCells[2] = 1 * mWidth + 1;
+            set.mCells[3] = 2 * mWidth + 0;
+            set.mCells[4] = 2 * mWidth + 1;
+            set.mCells[5] = 2 * mWidth + 2;
+            set.mCells[6] = -1;
+            set.mCells[7] = -1;
+            set.mCells[8] = -1;
             return set;
         }
         difference = mPosition - atn::Vector3(964.0f, 0.0f, 189.0f);
         difference.y = 0.0f;
         if (difference.GetSquareLength() < 900.0f) {
-            set.Set(mWidth, 4, 2, 4, 1, 4, 3, 5, 1, 5, 2, 5, 3);
+            set.mCells[0] = 2 * mWidth + 4;
+            set.mCells[1] = 1 * mWidth + 4;
+            set.mCells[2] = 3 * mWidth + 4;
+            set.mCells[3] = 1 * mWidth + 5;
+            set.mCells[4] = 2 * mWidth + 5;
+            set.mCells[5] = 3 * mWidth + 5;
+            set.mCells[6] = -1;
+            set.mCells[7] = -1;
+            set.mCells[8] = -1;
             return set;
         }
         difference = mPosition - atn::Vector3(698.0f, 0.0f, -409.0f);
         difference.y = 0.0f;
         if (difference.GetSquareLength() < 900.0f) {
-            set.Set(mWidth, 4, 1, 3, 1, 5, 1, 3, 2, 4, 2, 5, 2);
+            set.mCells[0] = 1 * mWidth + 4;
+            set.mCells[1] = 1 * mWidth + 3;
+            set.mCells[2] = 1 * mWidth + 5;
+            set.mCells[3] = 2 * mWidth + 3;
+            set.mCells[4] = 2 * mWidth + 4;
+            set.mCells[5] = 2 * mWidth + 5;
+            set.mCells[6] = -1;
+            set.mCells[7] = -1;
+            set.mCells[8] = -1;
             return set;
         }
     }
     if (mPosition.y < 45.0f) {
         if (x == 4 && y == 2) {
-            set.Set(mWidth, 4, 2, 3, 1, 3, 2, 3, 3, 4, 1, 4, 3, 5, 1, 5, 2, 2, 2);
+            set.mCells[0] = 2 * mWidth + 4;
+            set.mCells[1] = 1 * mWidth + 3;
+            set.mCells[2] = 2 * mWidth + 3;
+            set.mCells[3] = 3 * mWidth + 3;
+            set.mCells[4] = 1 * mWidth + 4;
+            set.mCells[5] = 3 * mWidth + 4;
+            set.mCells[6] = 1 * mWidth + 5;
+            set.mCells[7] = 2 * mWidth + 5;
+            set.mCells[8] = 2 * mWidth + 2;
             return set;
         }
     } else {
         if (x == 4 && y == 2) {
             atn::Vector3 center = GetBlockCenter(x, y);
             if (mPosition.x < center.x && mPosition.z > center.z) {
-                set.Set(mWidth, 4, 2, 2, 2, 3, 2, 3, 3, 4, 1, 4, 3, 2, 3, 5, 2, 5, 3);
+                set.mCells[0] = 2 * mWidth + 4;
+                set.mCells[1] = 2 * mWidth + 2;
+                set.mCells[2] = 2 * mWidth + 3;
+                set.mCells[3] = 3 * mWidth + 3;
+                set.mCells[4] = 1 * mWidth + 4;
+                set.mCells[5] = 3 * mWidth + 4;
+                set.mCells[6] = 3 * mWidth + 2;
+                set.mCells[7] = 2 * mWidth + 5;
+                set.mCells[8] = 3 * mWidth + 5;
                 return set;
             }
         }
         if (x == 2 && y == 2) {
             atn::Vector3 center = GetBlockCenter(x, y);
             if (mPosition.x > center.x && mPosition.z < center.z) {
-                set.Set(mWidth, 2, 2, 3, 0, 1, 1, 1, 2, 2, 1, 2, 3, 3, 1, 3, 2, 3, 3);
+                set.mCells[0] = 2 * mWidth + 2;
+                set.mCells[1] = 0 * mWidth + 3;
+                set.mCells[2] = 1 * mWidth + 1;
+                set.mCells[3] = 2 * mWidth + 1;
+                set.mCells[4] = 1 * mWidth + 2;
+                set.mCells[5] = 3 * mWidth + 2;
+                set.mCells[6] = 1 * mWidth + 3;
+                set.mCells[7] = 2 * mWidth + 3;
+                set.mCells[8] = 3 * mWidth + 3;
                 return set;
             }
         }
@@ -276,7 +340,15 @@ TownTask::VisibleSet TownTask::fn_805B8280(int x, int y, int first) {
             difference -= mPosition;
             difference.y = 0.0f;
             if (difference.GetSquareLength() < 22500.0f) {
-                set.Set(mWidth, 3, 1, 5, 2, 2, 1, 2, 2, 3, 0, 3, 2, 4, 1, 4, 2, 5, 1);
+                set.mCells[0] = 1 * mWidth + 3;
+                set.mCells[1] = 2 * mWidth + 5;
+                set.mCells[2] = 1 * mWidth + 2;
+                set.mCells[3] = 2 * mWidth + 2;
+                set.mCells[4] = 0 * mWidth + 3;
+                set.mCells[5] = 2 * mWidth + 3;
+                set.mCells[6] = 1 * mWidth + 4;
+                set.mCells[7] = 2 * mWidth + 4;
+                set.mCells[8] = 1 * mWidth + 5;
                 return set;
             }
         }
@@ -285,7 +357,15 @@ TownTask::VisibleSet TownTask::fn_805B8280(int x, int y, int first) {
             difference -= mPosition;
             difference.y = 0.0f;
             if (difference.GetSquareLength() < 4900.0f) {
-                set.Set(mWidth, 4, 3, 2, 2, 3, 2, 3, 3, 4, 1, 4, 2, 2, 3, 5, 2, 5, 3);
+                set.mCells[0] = 3 * mWidth + 4;
+                set.mCells[1] = 2 * mWidth + 2;
+                set.mCells[2] = 2 * mWidth + 3;
+                set.mCells[3] = 3 * mWidth + 3;
+                set.mCells[4] = 1 * mWidth + 4;
+                set.mCells[5] = 2 * mWidth + 4;
+                set.mCells[6] = 3 * mWidth + 2;
+                set.mCells[7] = 2 * mWidth + 5;
+                set.mCells[8] = 3 * mWidth + 5;
                 return set;
             }
         }
@@ -294,8 +374,8 @@ TownTask::VisibleSet TownTask::fn_805B8280(int x, int y, int first) {
     if (it != mVisible.end()) {
         return it->second;
     }
-    set.mCells[0] = y * mWidth + x;
-    int count = 1;
+    int* cell = set.mCells;
+    *cell++ = y * mWidth + x;
     for (int i = x - mUnk250 / 2; i <= x + mUnk250 / 2; i++) {
         if (i < 0 || i >= mWidth) {
             continue;
@@ -307,7 +387,7 @@ TownTask::VisibleSet TownTask::fn_805B8280(int x, int y, int first) {
             if (i == x && j == y) {
                 continue;
             }
-            set.mCells[count++] = j * mWidth + i;
+            *cell++ = j * mWidth + i;
         }
     }
     return set;
@@ -465,13 +545,14 @@ void TownTask::fn_805B8DB8(int first) {
 int TownTask::fn_805B96AC(const atn::Vector3& position) {
     int x;
     int y;
+    const MapTask* map;
     fn_805B8114(position, &x, &y);
     if (x == 2 && y == 0) {
         return 1;
     }
     for (int i = 0; i < 9; i++) {
         const Block& block = mBlocks[i];
-        const MapTask* map = block.mMap;
+        map = block.mMap;
         if (map != 0 && block.mX == x && block.mY == y) {
             return map->IsQueriedTask();
         }

@@ -43,6 +43,8 @@ public:
     const Vector3& GetPosition() const { return (const Vector3&)mActor.GetPosition(); }
 
     nw4r::snd::Sound3DActor mActor;  // +0x04
+    int GetStartOffset() const { return mStartOffset; }
+
     int mStartOffset;                // +0x84: in ms
 };
 
@@ -162,6 +164,7 @@ public:
     void fn_800CA5E8(float value, int frame);        // 0x800CA5E8
     void fn_800CA6C4(int frame);                     // 0x800CA6C4: applies the LPF again
     void fn_800CA798(float distance, int arg1);      // 0x800CA798
+    int GetStartOffset() const { return mStartOffset; }  // inlined in 0x800C8780, the name is descriptive
     void SetStartOffset(int offset);                 // 0x800CA7D4, in ms
     void fn_800CA7E8(const Vector3& position);       // 0x800CA7E8
     const char* fn_800CA834() const;                 // 0x800CA834: name
@@ -175,6 +178,7 @@ public:
     float fn_800CACEC() const;                       // 0x800CACEC: fill level of the play buffer, 0 to 1
 
     // Inlined in SoundManager (0x800CB718, 0x800CB788, 0x800CFD18); the name is descriptive.
+    unsigned int GetSoundId() const { return mSoundId; }  // inlined in 0x800CF34C, name descriptive
     void Stop(int fadeFrames) {
         mHandle.Stop(fadeFrames);
         fn_800C82A0(fadeFrames <= 0);

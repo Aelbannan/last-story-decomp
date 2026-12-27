@@ -18,13 +18,10 @@
 #include "atn/RenderConfig.h"
 #include "atn/Scene.h"
 #include "atn/Shader.h"
+#include "atn/Unk800D5C84.h"
 
 extern "C" {
 extern unsigned char lbl_8087EFB0;  // set while the shadow is drawn
-
-// 0x800D5C84: texture matrix from a scale, a rotation (sine and cosine) and a translation.
-void fn_800D5C84(atn::Matrix3x4& matrix, float scaleX, float scaleY, float sine, float cosine, float transX,
-                 float transY);
 }
 
 namespace atn {
@@ -38,11 +35,11 @@ static inline bool TestFlag(unsigned int value, unsigned int flag) { return (val
 // Texture of the material for a slot of the shader; both lists are sorted by type. The index goes on from the last call.
 static inline const MaterialTexture* FindTexture(const Material* material, const Shader::Slot& slot, int& index) {
     int type = slot.mType;
-    while (index < material->mTextureNum && material->mTextures[index].mType < type) {
+    while (index < material->GetNumTextures() && material->GetTexture(index)->mType < type) {
         index++;
     }
-    if (index < material->mTextureNum && type == material->mTextures[index].mType) {
-        return &material->mTextures[index++];
+    if (index < material->GetNumTextures() && type == material->GetTexture(index)->mType) {
+        return material->GetTexture(index++);
     }
     return slot.mDefault;
 }
@@ -138,10 +135,9 @@ void fn_8009B9E8(const Material* material, const MeshChunk* mesh, const SubMeshC
             }
             if (no != loaded[i]) {
                 loaded[i] = no;
-                const Matrix3x4& matrix = matrices[no];
-                GXLoadPosMtxImm(matrix.m, i * 3);
+                GXLoadPosMtxImm(matrices[no].m, i * 3);
                 Matrix3x4 normal;
-                PSMTXInvXpose(matrix.m, normal.m);
+                PSMTXInvXpose(matrices[no].m, normal.m);
                 normal.fn_8010F668();
                 GXLoadNrmMtxImm(normal.m, i * 3);
                 GXLoadTexMtxImm(normal.m, i * 3 + GX_TEXMTX0, GX_MTX_3x4);
@@ -152,12 +148,12 @@ void fn_8009B9E8(const Material* material, const MeshChunk* mesh, const SubMeshC
 
 // Loads the texture matrices.
 void fn_8009BB9C(const Material* material, const MeshChunk* mesh, const Matrix3x4* matrices) {
-    const MaterialChunk* chunk = material->mShader->mChunk;
+    const MaterialChunk* chunk = material->GetShader()->mChunk;
     int postMtx = GX_PTTEXMTX0;
     for (int i = 0; i < chunk->mTexCoordNum; i++) {
         const MaterialChunk::TexMatrix* texMatrix = chunk->mTexMatrices[i];
         const MaterialChunk::TexCoordGen* gen = chunk->mTexCoordGens[i];
-        const Shader* shader = material->mShader;
+        const Shader* shader = material->GetShader();
         const Shader::Slot& slot = shader->mSlots[shader->mSlotNo[i]];
         int index = 0;
         const MaterialTexture* texture = FindTexture(material, slot, index);
@@ -270,8 +266,9 @@ static inline void SetSceneColors(const Material* material, const Scene* scene, 
 // uses of SetSceneColors on the stack (0x8009C1C4). The name is descriptive.
 static inline void SetMaterialColors(const Material* material) {
     const MaterialChunk* chunk = material->mShader->mChunk;
+    GXColor specular = material->GetUnk20();
     sMaterial = material;
-    GXSetChanMatColor(GX_COLOR1A1, material->mUnk20);
+    GXSetChanMatColor(GX_COLOR1A1, specular);
     GXSetChanAmbColor(GX_COLOR1A1, chunk->mAmbColor);
     GXColor konst = material->mShader->mChunk->mUnk054;
     u8 red = material->mReflectivity;
@@ -310,7 +307,7 @@ void fn_8009BF3C(const MeshChunk* mesh, const Material* material, const Scene* s
                           (GXTevColorChan)material->GetChannel().g, (GXTevColorChan)material->GetChannel().b,
                           (GXTevColorChan)material->GetChannel().a);
     // The reflection turns the triangles around.
-    if (RenderManager::instance_->mKind == 4 && material->mState.mCullBack == 1) {
+    if (RenderManager::instance_->mKind == 4 && material->IsCullBack() == 1) {
         device->SetRenderState(STATE_TYPE_6, 2);
     }
     GraphicsDevice::instance_->fn_800761A8();
@@ -362,7 +359,7 @@ void fn_8009C508(const Material* material) {
 
 // Sets the textures.
 void fn_8009C688(const Material* material) {
-    const Shader* shader = material->mShader;
+    const Shader* shader = material->GetShader();
     int index = 0;
     unsigned int num = shader->mSlots.size();
     for (int i = 0; i < num; i++) {
@@ -403,11 +400,11 @@ void fn_8009C688(const Material* material) {
 
 // Sets the matrices of the indirect textures.
 void fn_8009C84C(const Material* material) {
-    const Shader* shader = material->mShader;
+    const Shader* shader = material->GetShader();
     const MaterialChunk* chunk = shader->mChunk;
     for (int i = 0; i < chunk->mIndMatrixNum; i++) {
         MaterialChunk::IndStage stage = chunk->mIndStages[i];
-        const Shader::Slot& slot = material->mShader->mSlots[shader->mSlotNo[stage.mTexture]];
+        const Shader::Slot& slot = material->GetShader()->mSlots[shader->mSlotNo[stage.mTexture]];
         int index = 0;
         const MaterialTexture* texture = FindTexture(material, slot, index);
         Matrix3x4 matrix;

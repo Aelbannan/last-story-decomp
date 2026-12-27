@@ -230,7 +230,6 @@ bool CampSaveLoad::Query() {
     } else if (mUnk54 == 1) {
         if (mUnk50 == 0 || !mUnk50->IsQueriedTask() || mUnk50->fn_803B87A8() == 0) {
             for (int i = 0; i < SLOT_NUM; i++) {
-                atn::Texture& texture = mUnk17C[i];
                 const GameSaveDataHeader& header = GetHeader(i);
                 if (header.IsEnable()) {
                     const MapIdTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
@@ -238,7 +237,7 @@ bool CampSaveLoad::Query() {
                         std::string name = "data/texture/";
                         name += map->mUnk70;
                         name += ".texture";
-                        texture.LoadRequest(name.c_str());
+                        mUnk17C[i].LoadRequest(name.c_str());
                     }
                 }
             }
@@ -840,7 +839,7 @@ void CampSaveLoad::fn_8011A4D0() {
         task->SetTimerStep(2.0f);
         if (task->IsFinished()) {
             mUnk6C->MeltTask();
-            char name[0x20];
+            char name[0x40];
             sprintf(name, "cursor_point%d", mUnk148 + 1);
             atn::D2ARect rect = task->GetRect(name);
             mUnk6C->GetVars().SetVariablePos("cursor_pos", rect.mField00, 0);
@@ -897,22 +896,21 @@ void CampSaveLoad::fn_8011A4D0() {
 void CampSaveLoad::fn_8011AD38() {
     atn::D2A_Task* base = mUnk70;
     for (int i = 0; i < PAGE_SLOT_NUM; i++) {
-        char name[0x20];
+        char name[0x40];
         sprintf(name, "save_data%02d", i);
         atn::D2ARect rect = base->GetRect(name);
         rect.mField08 = 1.0f;
         rect.mField0C = 1.0f;
         mUnk74[i]->fn_801F4728("basePoint", rect);
         mUnkF4[i]->SetVariableRect("basePoint", rect);
-        atn::D2A_Task* task = mUnk74[i];
-        float last = task->GetLastFrame();
-        float timer = task->GetTimer();
+        float last = mUnk74[i]->GetLastFrame();
+        float timer = mUnk74[i]->GetTimer();
         if (mUnk13C == STATE_OPEN) {
-            task->SetTimer(MIN(15.0f, timer + 1.0f));
+            mUnk74[i]->SetTimer(MIN(15.0f, timer + 1.0f));
         } else if ((mUnk128 - 1) % PAGE_SLOT_NUM == i) {
-            task->SetTimer(MAX(15.0f, MIN(last, timer + 1.0f)));
+            mUnk74[i]->SetTimer(MAX(15.0f, MIN(last, timer + 1.0f)));
         } else if (mUnk128 == 0 && i == 0) {
-            task->SetTimer(MAX(15.0f, MIN(last, timer + 1.0f)));
+            mUnk74[i]->SetTimer(MAX(15.0f, MIN(last, timer + 1.0f)));
             mUnk74[i]->GetVars().SetVariablePos("basePoint", 270.0f, 0);
             mUnk74[i]->GetVars().SetVariablePos("basePoint", 160.0f, 1);
             mUnk74[i]->GetVars().SetVariablePos("basePoint", 1.5f, 2);
@@ -922,7 +920,7 @@ void CampSaveLoad::fn_8011AD38() {
             mUnkF4[i]->SetVariablePos("basePoint", 1.5f, 2);
             mUnkF4[i]->SetVariablePos("basePoint", 1.5f, 3);
         } else {
-            task->SetTimer(MAX(15.0f, timer - 1.0f));
+            mUnk74[i]->SetTimer(MAX(15.0f, timer - 1.0f));
         }
         mUnkF4[i]->FreezeTask();
         if (mUnkD4[i] != 0 && mUnk74[i]->GetTimer() >= 15.0f) {
@@ -1025,7 +1023,7 @@ void CampSaveLoad::fn_8011B570() {
         mUnk12C++;
         int columns = IsLastPage() ? 1 : COLUMN_NUM;
         if (columns <= mUnk12C) {
-            mUnk134 = (mUnk134 + 1) % ((mUnk48 == 1) + 2);
+            mUnk134 = (mUnk134 + 1) % GetPageNum();
             mUnk12C = 0;
         }
         fn_80117228(3);

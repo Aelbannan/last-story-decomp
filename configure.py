@@ -232,7 +232,7 @@ elif args.warn == "error":
 
 # Game / atn engine flags (verified 100% match on atn::OperatorNode::Eval)
 cflags_game = [
-    *[f for f in cflags_base if f not in ("-RTTI off", "-str reuse")],
+    *[f for f in cflags_base if f not in ("-RTTI off", "-str reuse", "-DNDEBUG=1")],  # the asserts of the nw4r headers are active
     "-RTTI on",
     "-str reuse,pool,readonly",  # RTTI names and literals live in .rodata (@stringBase0)
     "-func_align 4",
@@ -547,7 +547,7 @@ config.libs.append({
         Object(NonMatching, "NewCampPartsBase.cpp"),
         Object(NonMatching, "NewCampPartsGmk.cpp"),
         Object(NonMatching, "NewCampPartsHint.cpp"),
-        Object(NonMatching, "NewCampPartsStatus.cpp"),
+        Object(Matching, "NewCampPartsStatus.cpp"),
         Object(Matching, "NewCampPartsTop.cpp"),
         Object(NonMatching, "ShopIdentify.cpp"),
         Object(NonMatching, "NewCampPartsItem.cpp"),
@@ -593,7 +593,7 @@ config.libs.append({
         Object(NonMatching, "unk/unk_802386FC.cpp"),
         Object(NonMatching, "atn/EffectManager.cpp"),
         Object(Matching, "atn/EfpData.cpp"),
-        Object(NonMatching, "atn/SoundCore.cpp"),
+        Object(Matching, "atn/SoundCore.cpp"),
         Object(NonMatching, "atn/Sound3dEngine.cpp"),
         Object(NonMatching, "atn/TaskBase.cpp"),
         Object(Matching, "atn/Task.cpp"),
@@ -1063,10 +1063,10 @@ config.libs.append({
     "cflags": cflags_base,
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "nw4r/snd/SoundArchivePlayer.cpp", mw_version="Wii/1.5", cflags=[f for f in cflags_game if f != "-DNDEBUG=1"]),
+        Object(NonMatching, "nw4r/snd/SoundArchivePlayer.cpp", mw_version="Wii/1.5", cflags=cflags_game),
         # Built by the game with its own flags: RTTI, pooled strings and the assertions of the headers.
-        Object(Matching, "snd/DvdSoundArchive.cpp", mw_version="Wii/1.5", cflags=[f for f in cflags_game if f != "-DNDEBUG=1"]),
-        Object(Matching, "snd/SoundArchive.cpp", mw_version="Wii/1.5", cflags=[f for f in cflags_game if f != "-DNDEBUG=1"]),
+        Object(Matching, "snd/DvdSoundArchive.cpp", mw_version="Wii/1.5", cflags=cflags_game),
+        Object(Matching, "snd/SoundArchive.cpp", mw_version="Wii/1.5", cflags=cflags_game),
     ],
 })
 config.libs.append({

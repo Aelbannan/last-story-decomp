@@ -53,6 +53,7 @@ public:
     MapArea* fn_804962B0(const atn::Sphere& sphere);  // 0x804962B0
 
     atn::LH_Binary mFile;       // +0x50
+    const std::vector<MapArea*>& GetAreas() const { return mAreas; }  // inlined in 0x805B739C, name descriptive
     std::vector<MapArea*> mAreas;  // +0x58
     int mUnk64;                 // +0x64: set once mFile is read
     unsigned int mNameCrc;      // +0x68: crc32 of the file name

@@ -86,6 +86,7 @@ public:
     const GameSaveDataHeader& GetHeader(int slot) { return GetSaveLoadTask()->mUnk4C[slot]; }
     void UpdateSlot();
     const wchar_t* GetStoryLog(const GameSaveDataHeader& header);
+    int GetPageNum() const { return (mUnk48 == 1) + 2; }  // page 2 only to load
     bool IsLastPage() const;
 
     int mUnk48;                                   // +0x48, 0 save, 1 load

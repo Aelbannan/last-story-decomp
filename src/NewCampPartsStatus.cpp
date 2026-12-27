@@ -127,12 +127,12 @@ void NewCampPartsStatus::LoopExecute() {
 
 void NewCampPartsStatus::Draw() {
     int isActive = 0;
-    if (fn_8050FD24() && mUnk48->mUnk11F8 != 1) {
+    if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1) {
         isActive = 1;
     }
     VFunc13(isActive);
 
-    atn::Vector3 target = mUnk48->mUnk464 == 6 ? sHintOffset : lbl_807C7030;
+    atn::Vector3 target = mUnk48->GetPage() == 6 ? sHintOffset : lbl_807C7030;
     mUnk5E4 = atn::Lerp(mUnk5E4, target, 0.2f);
     atn::Vector3 offset = mMoveOffset * mUnk5D4;
     for (int i = 0; i < mUnk4C; i++) {
@@ -286,7 +286,7 @@ void NewCampPartsStatus::VFunc09() {
     switch (mUnk7C) {
         case STATE_MEMBER:
             fn_805289AC();
-            if (fn_8050FD24() && mUnk48->mUnk11F8 != 1 && mUnk118 >= 0 && mUnk118 < mUnk11C.size() &&
+            if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1 && mUnk118 >= 0 && mUnk118 < mUnk11C.size() &&
                 !mUnk11C[mUnk118].mSkills.empty()) {
                 lbl_8087F580->fn_804A5E40(15, lbl_807C7030, 0);
             }
@@ -462,7 +462,7 @@ void NewCampPartsStatus::fn_8052793C() {
             line.mTutorial = tutorial;
             member->mSkills.push_back(line);
         } else {
-            task->SetVariableString("skill_tension", L"");
+            task->SetVariableString("skill_tension", L"-");
             task->SetVariableFloat("tensionSkillOn", 0.0f);
         }
     }
@@ -668,11 +668,11 @@ void NewCampPartsStatus::fn_80528BF4() {
 void NewCampPartsStatus::VFunc13(int visible) {
     for (int i = 0; i < mUnk4C; i++) {
         if (mUnk50[i].mUnk3C) {
-            if (mUnk50[i].mAnime != 0) {
-                mUnk50[i].mAnime->SetVisible(visible);
+            if (mUnk50[i].GetAnime() != 0) {
+                mUnk50[i].GetAnime()->SetVisible(visible);
             }
-            if (mUnk50[i].mUnk08 != 0) {
-                mUnk50[i].mUnk08->mUnk88_31 = visible == 0;
+            if (mUnk50[i].GetLocator() != 0) {
+                mUnk50[i].GetLocator()->mUnk88_31 = visible == 0;
             }
         }
     }

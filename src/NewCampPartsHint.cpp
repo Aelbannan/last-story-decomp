@@ -125,7 +125,7 @@ void NewCampPartsHint::LoopExecute() {
 
 void NewCampPartsHint::Draw() {
     int isActive = 0;
-    if (fn_8050FD24() && mUnk48->mUnk11F8 != 1) {
+    if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1) {
         isActive = 1;
     }
     VFunc13(isActive);
@@ -269,11 +269,11 @@ void NewCampPartsHint::VFunc06() {
 void NewCampPartsHint::VFunc13(int visible) {
     for (int i = 0; i < mUnk4C; i++) {
         if (mUnk50[i].mUnk3C) {
-            if (mUnk50[i].mAnime != 0) {
-                mUnk50[i].mAnime->SetVisible(visible);
+            if (mUnk50[i].GetAnime() != 0) {
+                mUnk50[i].GetAnime()->SetVisible(visible);
             }
-            if (mUnk50[i].mUnk08 != 0) {
-                mUnk50[i].mUnk08->mUnk88_31 = visible == 0;
+            if (mUnk50[i].GetLocator() != 0) {
+                mUnk50[i].GetLocator()->mUnk88_31 = visible == 0;
             }
         }
     }

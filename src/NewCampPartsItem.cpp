@@ -189,19 +189,20 @@ void NewCampPartsItem::LoopExecute() {
 
 void NewCampPartsItem::Draw() {
     int isActive = 0;
-    if (fn_8050FD24() && mUnk48->mUnk11F8 != 1) {
+    if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1) {
         isActive = 1;
     }
     VFunc13(isActive);
 
-    atn::Vector3 offset = mUnk48->mUnk464 == 8 ? sHintOffset : lbl_807C7030;
+    atn::Vector3 offset = mUnk48->GetPage() == 8 ? sHintOffset : lbl_807C7030;
     mUnk128 = atn::Lerp(mUnk128, offset, 0.2f);
     for (int i = 0; i < mUnk4C; i++) {
         LayoutPart* part = &mUnk50[i];
         VFunc22(part, 0, 7, 0.0f);
         if (part->GetInstance() != 0) {
             atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
-            matrix.SetTranslation(matrix.GetTranslation() + mUnk128);
+            atn::Vector3 position = matrix.GetTranslation() + mUnk128;
+            matrix.SetTranslation(position);
             part->GetInstance()->fn_8009EE30(matrix);
         }
         VFunc20(part, "reference");
@@ -357,11 +358,11 @@ void NewCampPartsItem::VFunc08() {
 void NewCampPartsItem::VFunc13(int visible) {
     for (int i = 0; i < mUnk4C; i++) {
         if (mUnk50[i].mUnk3C) {
-            if (mUnk50[i].mAnime != 0) {
-                mUnk50[i].mAnime->SetVisible(visible);
+            if (mUnk50[i].GetAnime() != 0) {
+                mUnk50[i].GetAnime()->SetVisible(visible);
             }
-            if (mUnk50[i].mUnk08 != 0) {
-                mUnk50[i].mUnk08->mUnk88_31 = visible == 0;
+            if (mUnk50[i].GetLocator() != 0) {
+                mUnk50[i].GetLocator()->mUnk88_31 = visible == 0;
             }
         }
     }
@@ -390,7 +391,7 @@ void NewCampPartsItem::VFunc10() {
 void NewCampPartsItem::fn_80517B40() {
     int lastOrder = Inventory::ITEM_MAX;
     mUnkD4.clear();
-    Inventory* inventory = Inventory::instance_;
+    Inventory* inventory = Inventory::GetInstance();
     for (int i = 0; i < Inventory::ITEM_MAX; i++) {
         Inventory::ItemStruct* itemStruct = inventory->GetItemStructForIndex(i);
         if (itemStruct != 0 && itemStruct->mNum > 0) {
@@ -520,7 +521,7 @@ void NewCampPartsItem::fn_8051B440() {
 }
 
 void NewCampPartsItem::fn_8051B548() {
-    atn::Pad* pad = atn::Pad::instance_;
+    atn::Pad* pad = atn::Pad::GetInstance();
     int cursor = mUnkE4;
     if (mUnkD4.size() != 0) {
         fn_804A4494(&mUnkE4, &mUnkE8, mUnkD4.size(), ROW_NUM, 1, 3);
@@ -556,7 +557,7 @@ void NewCampPartsItem::fn_8051B548() {
         } else {
             MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(1, 347), 0);
         }
-        if (Config::instance_->mUI.mUnk18 != 0) {
+        if (Config::GetInstance()->mUI.mUnk18 != 0) {
             lbl_8087F580->fn_804A7DD4(entry.mItemId);
         }
     }

@@ -440,7 +440,7 @@ void NewCampPartsMapSelect::LoopExecute() {
             }
         }
         mUnk18FC += 0.2f;
-        mUnk18F0 = param->mUnk18->GetInstance()->mMtx.GetTranslation();
+        mUnk18F0 = param->mUnk18->FindInstance()->mMtx.GetTranslation();
         mUnk18F0 += atn::Vector3(-10.0f * mUnk18FC, 0.0f, 0.0f);
     } else {
         mUnk18FC -= 0.2f;
@@ -462,8 +462,8 @@ void NewCampPartsMapSelect::LoopExecute() {
     }
     atn::Vector3 cursor = mUnk480C + mUnk4800;
     atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(cursor);
-    mUnk1994->mData.mVars.SetVariablePos("base_pos", position.x, 0);
-    mUnk1994->mData.mVars.SetVariablePos("base_pos", position.y, 1);
+    mUnk1994->GetVars().SetVariablePos("base_pos", position.x, 0);
+    mUnk1994->GetVars().SetVariablePos("base_pos", position.y, 1);
 }
 
 void NewCampPartsMapSelect::Draw() {
@@ -489,7 +489,7 @@ void NewCampPartsMapSelect::Draw() {
     if (mUnk48->mUnk458 >= 30.0f) {
         isOpen = 1;
     }
-    if (fn_8050FD24() && mUnk48->mUnk11F8 != 1) {
+    if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1) {
         mUnk18EC->MeltTask();
     }
 
@@ -577,8 +577,8 @@ void NewCampPartsMapSelect::Draw() {
                     atn::Vector3 position(rect.mField00, rect.mField04, 0.0f);
                     position.fn_80011410(param.mUnk18->mAnime->GetMatrix());
                     position = atn::RenderManager::instance_->GetScreenPosition(position);
-                    mUnk18E8->mData.mVars.SetVariablePos("base_point", position.x, 0);
-                    mUnk18E8->mData.mVars.SetVariablePos("base_point", position.y, 1);
+                    mUnk18E8->GetVars().SetVariablePos("base_point", position.x, 0);
+                    mUnk18E8->GetVars().SetVariablePos("base_point", position.y, 1);
                 }
             }
         }
@@ -636,10 +636,10 @@ void NewCampPartsMapSelect::Draw() {
         atn::Vector3 scale(mUnk18FC, mUnk18FC, mUnk18FC);
         atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(mUnk18F0);
         mUnk1904->MeltTask();
-        mUnk1904->mData.mVars.SetVariablePos("basePos", position.x, 0);
-        mUnk1904->mData.mVars.SetVariablePos("basePos", position.y, 1);
-        mUnk1904->mData.mVars.SetVariablePos("basePos", scale.x, 2);
-        mUnk1904->mData.mVars.SetVariablePos("basePos", scale.y, 3);
+        mUnk1904->GetVars().SetVariablePos("basePos", position.x, 0);
+        mUnk1904->GetVars().SetVariablePos("basePos", position.y, 1);
+        mUnk1904->GetVars().SetVariablePos("basePos", scale.x, 2);
+        mUnk1904->GetVars().SetVariablePos("basePos", scale.y, 3);
     }
 
     if (fn_8050FD24()) {
@@ -686,9 +686,9 @@ void NewCampPartsMapSelect::VFunc06() {
         return;
     }
     for (int i = 0; i < mUnk4C; i++) {
-        Unk19D0& param = mUnk19CC[i];
         fn_805113EC(mUnk50[i].mAnime, 1, 0.0f, 1, 1.0f);
         if (mUnk50[i].mAnime != 0 && mUnk50[i].mAnime->GetModel() != 0) {
+            Unk19D0& param = mUnk19CC[i];
             const char* name = "thumbnail";
             if (strncmp(param.mThumbnail, "\0", 1) != 0) {
                 char path[0x80];
@@ -708,8 +708,8 @@ void NewCampPartsMapSelect::VFunc06() {
     mUnk19A8 = 0;
     mUnk19B0 = 0;
     // The game looks the place up here and does not use the result (0x8051EDAC).
-    if (FindPlaceIndex(mUnk48->mUnk48.mUnk04) > 0) {
-        Unk3ED4* place = FindPlace(mUnk48->mUnk48.mUnk04);
+    if (FindPlaceIndex(mUnk48->GetOption().mUnk04) > 0) {
+        Unk3ED4* place = FindPlace(mUnk48->GetOption().mUnk04);
         if (place != 0) {
             Unk19D0* param = place->mUnk00;
         }
@@ -987,9 +987,9 @@ void NewCampPartsMapSelect::fn_8052009C() {
 
 int NewCampPartsMapSelect::fn_805201F0(int* id) {
     MapTask* map = GameTask::instance_->GetCurrentMap();
-    int mapType = map->mType;
-    int mapNo = map->mId;
-    int subNo = map->mSubId;
+    int mapType = map->GetMapType();
+    int mapNo = map->GetMapId();
+    int subNo = map->GetMapSubId();
     *id = 205;
     FindPlace(205);
     if (IsShipMap(mapType, mapNo)) {
@@ -1297,7 +1297,7 @@ void NewCampPartsMapSelect::fn_805212C0() {
     }
     if (param != 0) {
         atn::Vector3 direction;
-        atn::Vector3 position = param->mUnk18->GetInstance()->mMtx.GetTranslation();
+        atn::Vector3 position = param->mUnk18->FindInstance()->mMtx.GetTranslation();
         position -= mUnk4800;
         direction = position - mUnk480C;
         float length = GetLengthSq2D(direction);

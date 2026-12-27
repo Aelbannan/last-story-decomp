@@ -681,17 +681,17 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     if (command == 0) {
         return;
     }
+    float width = w - 2.0f * marginX;
+    float height = h - 2.0f * marginY;
     x += marginX;
     y += marginY;
-    w -= 2.0f * marginX;
-    h -= 2.0f * marginY;
     float textureWidth = (int)GXGetTexObjWidth(&corner->mTexObj);
     float textureHeight = (int)GXGetTexObjHeight(&corner->mTexObj);
     // The corners are never larger than half of the window.
-    float cornerWidth = w / fabsf(w) * Min(fabsf(w * 0.5f), textureWidth * scaleX);
-    float cornerHeight = h / fabsf(h) * Min(fabsf(h * 0.5f), textureHeight * scaleY);
-    float sideWidth = w - 2.0f * cornerWidth;
-    float sideHeight = h - 2.0f * cornerHeight;
+    float cornerWidth = width / fabsf(width) * Min(fabsf(width / 2.0f), textureWidth * scaleX);
+    float cornerHeight = height / fabsf(height) * Min(fabsf(height / 2.0f), textureHeight * scaleY);
+    float sideWidth = width - 2.0f * cornerWidth;
+    float sideHeight = height - 2.0f * cornerHeight;
 
     Vector4 cornerUv[4];
     cornerUv[0] = Vector4(0.0f, 0.0f, 1.0f, 1.0f);
@@ -700,9 +700,9 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     cornerUv[3] = Vector4(0.0f, 1.0f, 1.0f, 0.0f);
     Vector2 cornerPos[4];
     cornerPos[0].Set(x, y);
-    cornerPos[1].Set(x + (w - cornerWidth), y);
-    cornerPos[2].Set(x + (w - cornerWidth), y + (h - cornerHeight));
-    cornerPos[3].Set(x, y + (h - cornerHeight));
+    cornerPos[1].Set(x + (width - cornerWidth), y);
+    cornerPos[2].Set(x + (width - cornerWidth), y + (height - cornerHeight));
+    cornerPos[3].Set(x, y + (height - cornerHeight));
     Vector3 position;
     for (int i = 0; i < 4; i++) {
         TextureVertex* vertices = mCommands.NewArray<TextureVertex>(4);
@@ -725,18 +725,18 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     Vector3 sideSize[4];
     sidePos[0].x = x + cornerWidth + 0.5f * sideWidth;
     sidePos[0].y = y + 0.5f * cornerHeight;
-    sidePos[1].x = x + (w - cornerWidth) + 0.5f * cornerWidth;
-    sidePos[1].y = y + cornerHeight + 0.5f * sideHeight;
     sidePos[2].x = x + cornerWidth + 0.5f * sideWidth;
-    sidePos[2].y = y + (h - cornerHeight) + 0.5f * cornerHeight;
+    sidePos[2].y = y + (height - cornerHeight) + 0.5f * cornerHeight;
+    sidePos[1].x = x + (width - cornerWidth) + 0.5f * cornerWidth;
+    sidePos[1].y = y + cornerHeight + 0.5f * sideHeight;
     sidePos[3].x = x + 0.5f * cornerWidth;
     sidePos[3].y = y + cornerHeight + 0.5f * sideHeight;
     sideSize[0].x = sideWidth + 2.0f * (0.001f * cornerWidth);
     sideSize[0].y = cornerHeight;
-    sideSize[1].x = sideHeight + 2.0f * (0.001f * cornerHeight);
-    sideSize[1].y = cornerWidth;
     sideSize[2].x = sideWidth + 2.0f * (0.001f * cornerWidth);
     sideSize[2].y = cornerHeight;
+    sideSize[1].x = sideHeight + 2.0f * (0.001f * cornerHeight);
+    sideSize[1].y = cornerWidth;
     sideSize[3].x = sideHeight + 2.0f * (0.001f * cornerHeight);
     sideSize[3].y = cornerWidth;
     for (int i = 0; i < 4; i++) {
@@ -892,13 +892,14 @@ void DrawHelper::fn_80062F7C(float x, float y, float z, float depth, float radiu
         return;
     }
     Vector3 position(x, y + 0.5f * height, z);
+    float half = 0.5f * radius;
     vertices[0].mPosition.Set(0.0f, 0.0f, radius);
     vertices[0].mColor = color;
-    vertices[1].mPosition.Set(-(0.5f * radius), 0.0f, 0.7f * -radius);
+    vertices[1].mPosition.Set(-half, 0.0f, 0.7f * -radius);
     vertices[1].mColor = color;
     vertices[2].mPosition.Set(0.0f, 0.0f, 0.0f);
     vertices[2].mColor = color;
-    vertices[3].mPosition.Set(0.5f * radius, 0.0f, 0.7f * -radius);
+    vertices[3].mPosition.Set(half, 0.0f, 0.7f * -radius);
     vertices[3].mColor = color;
     Matrix3x4 rotation = RotMatrix('y', rotationY);
     for (unsigned int i = 0; i < 4; i++) {
@@ -954,7 +955,7 @@ void DrawHelper::fn_80063484(float x, float y, float z, float rotationY, float d
     Vector3 center(x, y, z);
     vertices[0].Set(center, color);
     Vector3 direction(0.0f, 0.0f, radius);
-    direction.fn_80011410(RotMatrix('y', rotationY - 0.5f * angle));
+    direction.fn_80011410(RotMatrix('y', rotationY - angle / 2.0f));
     for (unsigned int i = 1; i < num + 1; i++) {
         vertices[i].Set(direction + center, color);
         direction.fn_80011410(RotMatrix('y', angle / (num - 1)));
@@ -1772,7 +1773,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
     for (int i = 0; i < length; i++) {
         wchar_t code = mText[i];
         if (0.0f <= x && x <= mAreaWidth - mWidth) {
-            Font::FontParts& part = parts[num++];
+            Font::FontParts& part = parts[num];
             if (x < fade) {
                 part.mAlpha = (unsigned int)(255.0f * (x / fade)) << 24;
             } else if (right < x) {
@@ -1783,6 +1784,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
             part.mX = x + mLeft;
             part.mText[0] = code;
             part.mText[1] = 0;
+            num++;
         }
         x += Font::instance_->fn_8006F17C(mWidth, code, mFlags & 1, mFont);
     }

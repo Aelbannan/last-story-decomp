@@ -69,7 +69,7 @@ AABB LayerShadow::fn_800B6C70(const AABB& box, float grid) const {
 }
 
 Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const {
-    Vector3 center = (box.mMax + box.mMin) * 0.5f;
+    Vector3 center = (box.mMax + box.mMin) / 2.0f;
     float distance = 0.0f;
     box.fn_8006FAB0(&distance, center, direction);
 
@@ -221,7 +221,7 @@ void LayerShadow::vfunc5() {
     GXInitTexObj(&mUnk480, RenderManager::instance_->mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP,
                  GX_FALSE);
     GXInitTexObjLOD(&mUnk480, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    RenderManager::instance_->SetCamera(mUnk268);
+    RenderManager::GetInstance()->SetCamera(mUnk268);
 
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetDefaultState();
@@ -274,7 +274,7 @@ void LayerShadow::vfunc6() {
     lbl_8087EFB0 = 0;
     GraphicsDevice::instance_->fn_80075DEC();
     GXSetColorUpdate(GX_TRUE);
-    RenderManager::instance_->SetCamera(mUnk074);
+    RenderManager::GetInstance()->SetCamera(mUnk074);
 
     if (RenderConfig::instance_->mShadowDebug != 0) {
         int screenHeight = GraphicsDevice::instance_->mHeight;

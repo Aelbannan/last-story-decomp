@@ -1150,7 +1150,8 @@ void ShopUpGrade::fn_805969D8(int id, int playerType, int slot, int isKnown) {
         } else {
             entry.mPrice = item->mUnk130;
             if (GameTask::instance_ != 0) {
-                entry.mPrice = entry.mPrice * (100 - GameTask::instance_->GetGlobalFlag(FLAG_DISCOUNT)) / 100;
+                int discount = GameTask::instance_->GetGlobalFlag(FLAG_DISCOUNT);
+                entry.mPrice = entry.mPrice * (100 - discount) / 100;
             }
             entry.mCanUpgrade = 1;
         }

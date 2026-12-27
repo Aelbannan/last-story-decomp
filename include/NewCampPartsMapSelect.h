@@ -167,11 +167,10 @@ public:
     Unk3ED4* FindPlace(int x, int y) {
         for (unsigned int i = 0; i < mUnk3ED0.size(); i++) {
             for (int j = 0; j < 5; j++) {
-                Unk19D0* param = mUnk3ED0[i].mUnk00;
-                if (param == 0 || param->mCells[j].mX < 0 || param->mCells[j].mY < 0) {
+                if (mUnk3ED0[i].mUnk00 == 0 || mUnk3ED0[i].mUnk00->mCells[j].mX < 0 || mUnk3ED0[i].mUnk00->mCells[j].mY < 0) {
                     break;
                 }
-                if (x == param->mCells[j].mX && y == param->mCells[j].mY) {
+                if (x == mUnk3ED0[i].mUnk00->mCells[j].mX && y == mUnk3ED0[i].mUnk00->mCells[j].mY) {
                     return &mUnk3ED0[i];
                 }
             }

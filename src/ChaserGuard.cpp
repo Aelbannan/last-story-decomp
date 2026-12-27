@@ -27,12 +27,6 @@
 #include "db/CharaParam.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Draws a cylinder and a fan.
-void fn_8006F2F0(atn::Font* font, wchar_t* result, const char* text, int length);  // converts a text to UTF-16
-}
-
 static const char* sStateNames[] = {"START", "CHASE", "DETECT", "CAUGHT", "LOST", "SEARCH", "CLEAR"};
 
 static inline bool IsRunning(const CharaTask* chara) {
@@ -82,7 +76,7 @@ inline bool ChaserGuard::IsHearing() const {
 }
 
 inline void ChaserGuard::TurnHead() {
-    const Config::ChaseConfig& chase = Config::instance_->mChase;
+    const Config::ChaseConfig& chase = Config::GetInstance()->GetChase();
     atn::Vector3 offset(0.0f, mUnk1500 * chase.mScanRate, 0.0f);
     atn::Vector3 target = mSightControl.mUnk18 + offset;
     mSightControl.fn_80129954(target, 0.3f);
@@ -223,7 +217,7 @@ void ChaserGuard::fn_8017D13C() {
     atn::Vector3 screen =
         atn::RenderManager::instance_->GetScreenPosition(mPosition + atn::Vector3(0.0f, 25.0f, 0.0f));
     if (screen.z > 0.0f && screen.z < 1.0f) {
-        fn_8006F2F0(atn::Font::instance_, text, sStateNames[mState], 0x100);
+        atn::Font::GetInstance()->ConvertUnicode(text, sStateNames[mState], 0x100);
         atn::DrawHelper::instance_->DrawFontU(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text, color.ToArgb(), true, 1,
                                               0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
     }
@@ -345,14 +339,18 @@ void ChaserGuard::fn_8017F118() {
     mAIData.mPick.mFirstState = 5;
     if (CheckPlayer()) {
         mUnk14D4 = 0;
-        if (++mUnk14D0 > Config::instance_->mChase.mFindTime) {
+        mUnk14D0++;
+        const Config::ChaseConfig& chase = Config::GetInstance()->GetChase();
+        if (mUnk14D0 > chase.mFindTime) {
             fn_8016EB48(0, 0, 0);
             SetState(1);
             return;
         }
     } else {
         mUnk14D0 = 0;
-        if (++mUnk14D4 > Config::instance_->mChase.mWaitTime) {
+        mUnk14D4++;
+        const Config::ChaseConfig& chase = Config::GetInstance()->GetChase();
+        if (mUnk14D4 > chase.mWaitTime) {
             fn_8016EB48(0, 0, 0);
             mUnk14FC = 1;
             SetState(5);
@@ -434,16 +432,18 @@ void ChaserGuard::SetState(int state) {
             GameUI* ui = GameUI::instance_;
             ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10007), 0, 10.0f);
         } else {
-            mUnk1510 = mPosition;
             mUnk150C = found;
+            mUnk1510 = mPosition;
             if (mUnk150C != 0) {
                 float angle = 2.0f * (float)M_PI * (ChaseManager::sInstance->GetGuardCount() - 2) / 8.0f;
                 for (int i = 0; i < 8; i++) {
                     atn::Vector3 direction = -mUnk150C->fn_8014052C();
                     direction.fn_80011410(atn::RotMatrixY(angle + 2.0f * (float)M_PI * i / 9.0f));
                     atn::Vector3 position = mUnk150C->mPosition + direction * 20.0f;
-                    atn::Vector3 start = mUnk150C->mPosition;
-                    atn::Vector3 end = position;
+                    atn::Vector3 start;
+                    atn::Vector3 end;
+                    start = mUnk150C->mPosition;
+                    end = position;
                     start.y += 5.0f;
                     end.y += 5.0f;
                     atn::ColliEntry entry;

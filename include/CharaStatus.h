@@ -88,23 +88,7 @@ struct CharaGrowth {
         return *this;
     }
 
-    // Bits of mUnk44. Inlined in 0x80134674 and 0x8012CE4C, the names are descriptive.
-    void SetLearned(int no) {
-        if (no < 0 || no >= 128) {
-            return;
-        }
-        if (!IsLearned(no)) {
-            mUnk44[no / 32] |= 1 << (no % 32);
-        }
-    }
-    void ClearLearned(int no) {
-        if (no < 0 || no >= 128) {
-            return;
-        }
-        if (IsLearned(no)) {
-            mUnk44[no / 32] &= ~(1 << (no % 32));
-        }
-    }
+    // Bit of mUnk44. Inlined in GameTask.cpp, the name is descriptive.
     bool IsLearned(int no) const {
         unsigned int bit = 1 << (no % 32);
         return (mUnk44[no / 32] & bit) == bit;
@@ -311,6 +295,15 @@ public:
     bool fn_801342B0() const;  // 3 as well
     void fn_801342D0(const db::Item* item, int a);
     void fn_8013459C();
+    // Clears the bit. Inlined in 0x8012CE4C, the name is descriptive.
+    void ClearLearned(int no) {
+        if (0 > no || no >= 128) {
+            return;
+        }
+        if (fn_801346C8(no, 0)) {
+            mGrowth.Forget(no);
+        }
+    }
     void fn_80134674(int no);             // sets a bit of mUnk1EC
     bool fn_801346C8(int no, int a) const;  // tests a bit of mUnk1EC; all callers pass 0 for a
     void fn_80134724(int add);

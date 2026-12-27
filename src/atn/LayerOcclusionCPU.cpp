@@ -528,10 +528,10 @@ float LayerOcclusionCPU::fn_800B6218(const AABB& box) const {
 }
 
 int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth) const {
-    const float* map = mDepth[level];
     int left = x0 >> level;
     int right = x1 >> level;
     int bottom = y1 >> level;
+    const float* map = mDepth[level];
     int width = 32 >> level;
     float bias = RenderConfig::instance_->mOcclusionZBias;
     for (int y = y0 >> level; y <= bottom; y++) {

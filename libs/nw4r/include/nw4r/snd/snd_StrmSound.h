@@ -67,6 +67,19 @@ public:
         return sizeof(mFileStreamBuffer);
     }
 
+    bool ReadStrmDataInfo(StrmDataInfo* pInfo) const {
+        return mStrmPlayer.ReadStrmDataInfo(pInfo);
+    }
+
+    // The names of these two are the ones of the StrmPlayer.
+    u32 GetPlaySamplePosition() const {
+        return mStrmPlayer.GetPlaySamplePosition();
+    }
+
+    f32 GetFilledBufferPercentage() const {
+        return mStrmPlayer.GetFilledBufferPercentage();
+    }
+
     static DebugSoundType GetSoundType() {
         return DEBUG_SOUND_TYPE_STRMSOUND;
     }

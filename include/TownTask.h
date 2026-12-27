@@ -21,19 +21,6 @@ public:
             }
         }
 
-        // Inlined in 0x805B8280; the name is descriptive.
-        void Set(int width, int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3, int x4, int y4, int x5 = -1, int y5 = 0, int x6 = -1, int y6 = 0, int x7 = -1, int y7 = 0, int x8 = -1, int y8 = 0) {
-            mCells[0] = y0 * width + x0;
-            mCells[1] = y1 * width + x1;
-            mCells[2] = y2 * width + x2;
-            mCells[3] = y3 * width + x3;
-            mCells[4] = y4 * width + x4;
-            mCells[5] = y5 * width + x5;
-            mCells[6] = y6 * width + x6;
-            mCells[7] = y7 * width + x7;
-            mCells[8] = y8 * width + x8;
-        }
-
         int mCells[9];  // +0x00
     };
 
@@ -95,8 +82,8 @@ public:
     // Inlined functions; the names are descriptive.
     // Is the position in the block, made larger by the scale.
     bool IsInBlock(int x, int y, float scale) const {
-        float minX = mBlockSize * (x - (scale - 1.0f) * 0.5f) + mOrigin.x;
-        float minZ = mBlockSize * (y - (scale - 1.0f) * 0.5f) + mOrigin.z;
+        float minX = mBlockSize * (x - (scale - 1.0f) / 2.0f) + mOrigin.x;
+        float minZ = mBlockSize * (y - (scale - 1.0f) / 2.0f) + mOrigin.z;
         float maxX = mBlockSize * scale + minX;
         float maxZ = mBlockSize * scale + minZ;
         if (mPosition.x >= minX && mPosition.x <= maxX && mPosition.z >= minZ && mPosition.z <= maxZ) {

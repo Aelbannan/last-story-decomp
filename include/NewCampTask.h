@@ -125,6 +125,9 @@ public:
     float mUnk458;                    // +0x458, its frame
     float mUnk45C;                    // +0x45C, frames per update, negative to play it backwards
     MapTask* mUnk460;                 // +0x460, 0x8052AB94
+    const OpenOption& GetOption() const { return mUnk48; }  // inlined in 0x8051EC54, the name is descriptive
+    int GetUnk11F8() const { return mUnk11F8; }  // inlined in 0x80526D98
+    int GetPage() const { return mUnk464; }  // inlined in 0x80516E0C, the name is descriptive
     int mUnk464;                      // +0x464, number of the current page
     Unk468 mUnk468;                   // +0x468, constructed at 0x8052A96C, settings of the menu
     Unk468 mUnkB1C;                   // +0xB1C, constructed at 0x8052A974, settings from before the menu

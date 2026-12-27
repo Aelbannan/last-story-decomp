@@ -2,6 +2,7 @@
 #define NW4R_SND_SOUND_HANDLE_H
 #include <nw4r/types_nw4r.h>
 
+#include <nw4r/db/db_assert.h>
 #include <nw4r/snd/snd_BasicSound.h>
 
 #include <nw4r/ut.h>
@@ -30,11 +31,7 @@ public:
     void DetachSound();
 
     bool IsPrepared() const {
-        if (IsAttachedSound()) {
-            return mSound->IsPrepared();
-        }
-
-        return false;
+        return IsAttachedSound() && mSound->IsPrepared();
     }
 
     u32 GetId() const {
@@ -75,6 +72,9 @@ public:
             mSound->Pause(flag, frames);
         }
     }
+    bool IsPause() const {
+        return IsAttachedSound() && mSound->IsPause();
+    }
 
     void SetVolume(f32 volume, int frames) {
         if (IsAttachedSound()) {
@@ -89,6 +89,19 @@ public:
     void SetPitch(f32 pitch) {
         if (IsAttachedSound()) {
             mSound->SetPitch(pitch);
+        }
+    }
+    void SetLpfFreq(f32 freq) {
+        if (IsAttachedSound()) {
+            mSound->SetLpfFreq(freq);
+        }
+    }
+    void SetBiquadFilter(int type, f32 value) {
+// The retail binary reports this assert as "SoundHandle.h":128 (0x800C8728).
+#line 128 "SoundHandle.h"
+        NW4R_ASSERTMSG(type >= 0 && type <= 127, "type is out of bounds(%d)\n%d <= type <= %d not satisfied.", type, 0, 127);
+        if (IsAttachedSound()) {
+            mSound->SetBiquadFilter(type, value);
         }
     }
 

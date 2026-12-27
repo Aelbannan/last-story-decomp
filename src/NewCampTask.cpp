@@ -387,8 +387,7 @@ void NewCampTask::fn_8052C10C(const OpenOption& option) {
                         }
                     }
                 } else {
-                    CharaStatus* status = chara->GetStatus();
-                    Inventory::GetInstance()->GetStatus(member.mPlayerType).fn_8052C668(*status);
+                    Inventory::GetInstance()->GetStatus(member.mPlayerType).fn_8052C668(*chara->GetStatus());
                     Inventory::GetInstance()->GetStatus(member.mPlayerType).SetOwner(0);
                     Inventory::GetInstance()->GetStatus(member.mPlayerType).ClearUnk380();
                 }
@@ -636,14 +635,14 @@ void NewCampTask::fn_8052DEF0(int page) {
 }
 
 void NewCampTask::Unk468::fn_8052E1A4() {
-    mScene = *atn::RenderManager::instance_->fn_800C16B4();
-    mCamera = atn::RenderManager::instance_->mCamera;
-    mShadow = atn::RenderConfig::instance_->mShadow;
-    mClearColor = atn::RenderConfig::instance_->mClearColor;
-    mBloom = atn::RenderConfig::instance_->mBloom;
-    mDof = atn::RenderConfig::instance_->mDof;
-    mColorMatrix = atn::RenderConfig::instance_->mColorMatrix;
-    mGamma = atn::RenderConfig::instance_->mGamma;
+    mScene = *atn::RenderManager::GetInstance()->fn_800C16B4();
+    mCamera = atn::RenderManager::GetInstance()->mCamera;
+    mShadow = atn::RenderConfig::GetInstance()->mShadow;
+    mClearColor = atn::RenderConfig::GetInstance()->mClearColor;
+    mBloom = atn::RenderConfig::GetInstance()->mBloom;
+    mDof = atn::RenderConfig::GetInstance()->mDof;
+    mColorMatrix = atn::RenderConfig::GetInstance()->mColorMatrix;
+    mGamma = atn::RenderConfig::GetInstance()->mGamma;
 }
 
 void NewCampTask::Unk468::fn_8052FA48() {

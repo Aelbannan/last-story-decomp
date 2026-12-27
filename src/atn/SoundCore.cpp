@@ -1,9 +1,9 @@
+#include "atn/Sound3dListener.h"
 #include "atn/SoundCore.h"
 
 #include "atn/AudioDevice.h"
 #include "atn/ErrorMessage.h"
 #include "atn/MatrixUtil.h"
-#include "atn/Sound3dListener.h"
 
 #include <nw4r/snd/snd_StrmSoundHandle.h>
 #include <nw4r/snd/snd_WaveSoundHandle.h>
@@ -14,8 +14,6 @@ extern "C" {
 int detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo(
     nw4r::snd::SoundStartable* startable, nw4r::snd::SoundHandle* handle, u32 id,
     const nw4r::snd::SoundStartable::StartInfo* info);
-// Declared only for its own file (NW4R_SND_BASIC_SOUND_CPP).
-void SetBiquadFilter__Q44nw4r3snd6detail10BasicSoundFif(nw4r::snd::detail::BasicSound* sound, int type, float value);
 }
 
 namespace atn {
@@ -39,10 +37,6 @@ const char* const sResultNames[] = {
 };
 const char* const sUnknownResult = "";
 
-// Strings of the check in SetBiquadFilter. Those of the library are in .data, not with the constants of the file.
-char sTypeError[] = "type is out of bounds(%d); %d <= type <= %d not satisfied.";  // 0x80779570
-char sSoundHandleFile[] = "SoundHandle.h";                                         // 0x807795AC
-
 inline const char* GetResultName(int result) {
     if (nw4r::snd::SoundStartable::START_SUCCESS <= result &&
         result <= nw4r::snd::SoundStartable::START_ERR_INVALID_SEQ_START_LOCATION_LABEL) {
@@ -52,37 +46,10 @@ inline const char* GetResultName(int result) {
 }
 
 inline void AddSoundError(int result, const char* name) {
-    if (ErrorMessage::instance_ != 0) {
+    if (ErrorMessage::GetInstance() != 0) {
         char text[0x100];
         sprintf(text, "SoundError: %s [%s]", GetResultName(result), name);
-        ErrorMessage::instance_->AddError(text);
-    }
-}
-
-// SoundHandle::IsPrepared and SoundHandle::IsPause of the library version in the game.
-inline bool IsPrepared(nw4r::snd::SoundHandle& handle) {
-    return handle.IsAttachedSound() && handle.detail_GetAttachedSound()->IsPrepared();
-}
-
-inline bool IsPause(nw4r::snd::SoundHandle& handle) {
-    return handle.IsAttachedSound() && handle.detail_GetAttachedSound()->IsPause();
-}
-
-// SoundHandle::SetLpfFreq of the library version in the game.
-inline void SetLpfFreq(nw4r::snd::SoundHandle& handle, float freq) {
-    if (handle.IsAttachedSound()) {
-        handle.detail_GetAttachedSound()->SetLpfFreq(freq);
-    }
-}
-
-// SoundHandle::SetBiquadFilter of the library version in the game; its header checks the type.
-inline void SetBiquadFilter(nw4r::snd::SoundHandle& handle, int type, float value) {
-    bool isValid = type >= 0 && type <= 127;
-    if (!isValid) {
-        nw4r::db::Panic(sSoundHandleFile, 128, sTypeError, type, 0, 127);
-    }
-    if (handle.IsAttachedSound()) {
-        SetBiquadFilter__Q44nw4r3snd6detail10BasicSoundFif(handle.detail_GetAttachedSound(), type, value);
+        ErrorMessage::GetInstance()->AddError(text);
     }
 }
 
@@ -123,7 +90,7 @@ inline nw4r::snd::SoundStartable::StartResult Sound3dActor::StartSound(nw4r::snd
     info.enableFlag = 0;
     info.seqSoundInfo.seqDataAddress = 0;
     info.seqSoundInfo.startLocationLabel = 0;
-    info.startOffset = mStartOffset;
+    info.startOffset = GetStartOffset();
     info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
     info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
     return mActor.detail_StartSound(handle, sound - 1, &info);
@@ -136,7 +103,7 @@ inline nw4r::snd::SoundStartable::StartResult Sound3dActor::PrepareSound(nw4r::s
     info.enableFlag = 0;
     info.seqSoundInfo.seqDataAddress = 0;
     info.seqSoundInfo.startLocationLabel = 0;
-    info.startOffset = mStartOffset;
+    info.startOffset = GetStartOffset();
     info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
     info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
     return (nw4r::snd::SoundStartable::StartResult)
@@ -172,8 +139,8 @@ void SoundCore::fn_800C82FC() {
     mLpfFader.Update();
     mFilterFader.Update();
     mHandle.SetPitch(mPitchFader.GetValue());
-    SetLpfFreq(mHandle, mLpfFader.GetValue());
-    atn::SetBiquadFilter(mHandle, mFilterType, mFilterFader.GetValue());
+    mHandle.SetLpfFreq(mLpfFader.GetValue());
+    mHandle.SetBiquadFilter(mFilterType, mFilterFader.GetValue());
     if (m3dParam.mIs3d) {
         m3dParam.mPosition = mActor.GetPosition();
     }
@@ -186,7 +153,7 @@ void SoundCore::fn_800C8780(const char* name) {
         info.enableFlag = 0;
         info.seqSoundInfo.seqDataAddress = 0;
         info.seqSoundInfo.startLocationLabel = 0;
-        info.startOffset = mStartOffset;
+        info.startOffset = GetStartOffset();
         info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
         info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
         AudioDevice::GetInstance()->fn_80049E3C(sound);
@@ -247,7 +214,7 @@ void SoundCore::fn_800C9010(unsigned int sound) {
     info.enableFlag = 0;
     info.seqSoundInfo.seqDataAddress = 0;
     info.seqSoundInfo.startLocationLabel = 0;
-    info.startOffset = mStartOffset;
+    info.startOffset = GetStartOffset();
     info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
     info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
     AudioDevice::GetInstance()->fn_80049E3C(sound);
@@ -278,7 +245,7 @@ void SoundCore::PrepareSound(const char* name) {
         info.enableFlag = 0;
         info.seqSoundInfo.seqDataAddress = 0;
         info.seqSoundInfo.startLocationLabel = 0;
-        info.startOffset = mStartOffset;
+        info.startOffset = GetStartOffset();
         info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
         info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
         AudioDevice::GetInstance()->fn_80049E3C(sound);
@@ -339,7 +306,7 @@ void SoundCore::fn_800C9C64(unsigned int sound) {
     info.enableFlag = 0;
     info.seqSoundInfo.seqDataAddress = 0;
     info.seqSoundInfo.startLocationLabel = 0;
-    info.startOffset = mStartOffset;
+    info.startOffset = GetStartOffset();
     info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
     info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
     AudioDevice::GetInstance()->fn_80049E3C(sound);
@@ -365,7 +332,7 @@ void SoundCore::fn_800C9C64(unsigned int sound) {
 
 int SoundCore::fn_800CA028() {
     int result = 0;
-    if (mHandle.IsAttachedSound() && !IsPrepared(mHandle)) {
+    if (mHandle.IsAttachedSound() && !mHandle.IsPrepared()) {
         result = 1;
     }
     return result;
@@ -400,9 +367,9 @@ void SoundCore::fn_800CA1D4(int pause, unsigned int arg1, int arg2) {
     } else {
         mUnkA0 &= ~arg1;
     }
-    if (pause && mUnkA0 != 0 && !IsPause(mHandle)) {
+    if (pause && mUnkA0 != 0 && !mHandle.IsPause()) {
         mHandle.Pause(pause, arg2);
-    } else if (!pause && mUnkA0 == 0 && IsPause(mHandle)) {
+    } else if (!pause && mUnkA0 == 0 && mHandle.IsPause()) {
         mHandle.Pause(pause, arg2);
     }
 }

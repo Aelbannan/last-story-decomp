@@ -273,12 +273,12 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
                 const TableInfo& table = mTables[index.mLang][index.mSize][index.mPage];
                 const Glyph& glyph = table.mGlyphs[index.mIndex];
                 texture = &mTextures[index.mLang][index.mSize][index.mPage];
-                float left = 2.0f * (glyph.mLeft / 32767.0f);
-                float charaWidth = 2.0f * (glyph.mWidth / 32767.0f);
-                float u0 = glyph.mU / 32767.0f;
-                float v0 = glyph.mV / 32767.0f;
-                float right = 2.0f * (glyph.mRight / 32767.0f);
-                float u1 = u0 + glyph.mUWidth / 32767.0f;
+                float left = 2.0f * glyph.GetLeft();
+                float charaWidth = 2.0f * glyph.GetWidth();
+                float u0 = glyph.GetU();
+                float v0 = glyph.GetV();
+                float right = 2.0f * glyph.GetRight();
+                float u1 = u0 + glyph.GetUWidth();
                 float v1 = v0 + table.mVHeight;
                 float top = floor(table.mTop * height + 0.1f);
                 float offset;
@@ -400,9 +400,9 @@ float Font::GetFontSizeUnicode(float size, const wchar_t* text, bool proportiona
             GlyphIndex index;
             if (fn_8006D680(size, code, lang, &index)) {
                 const Glyph& glyph = mTables[index.mLang][index.mSize][index.mPage].mGlyphs[index.mIndex];
-                width += size * (2.0f * (glyph.mLeft / 32767.0f));
-                width += size * (2.0f * (glyph.mWidth / 32767.0f));
-                width += size * (2.0f * (glyph.mRight / 32767.0f));
+                width += size * (2.0f * glyph.GetLeft());
+                width += size * (2.0f * glyph.GetWidth());
+                width += size * (2.0f * glyph.GetRight());
             } else if (code <= 0xFF) {
                 width += 0.5f * size;
             } else {
@@ -431,9 +431,9 @@ float Font::fn_8006F17C(float size, wchar_t code, bool proportional, int lang) {
         if (fn_8006D680(size, code, lang, &index)) {
             float space = 0.0f;
             const Glyph& glyph = mTables[index.mLang][index.mSize][index.mPage].mGlyphs[index.mIndex];
-            width += size * (2.0f * (glyph.mLeft / 32767.0f));
-            width += size * (2.0f * (glyph.mWidth / 32767.0f));
-            width += size * (2.0f * (glyph.mRight / 32767.0f));
+            width += size * (2.0f * glyph.GetLeft());
+            width += size * (2.0f * glyph.GetWidth());
+            width += size * (2.0f * glyph.GetRight());
             width -= 2.0f * (size * space);
         } else if (code <= 0xFF) {
             width += 0.5f * size;

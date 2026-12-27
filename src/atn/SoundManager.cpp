@@ -48,6 +48,15 @@ static void UpdateFxSend(SoundCore& core) {
     core.fn_800CA3D4();
 }
 
+inline void SoundManager::StopCore(const SoundCore* core) {
+    for (int i = 0; i < SOUND_MAX; i++) {
+        if (core == &mSounds[i]) {
+            mSounds[i].mHandle.Stop(0);
+            break;
+        }
+    }
+}
+
 inline void SoundManager::SetPlayerMute(int player, int mute) {
     SoundParam* param = GetPlayerParam(player);
     if (param != 0) {
@@ -146,34 +155,34 @@ inline void SoundManager::SetPlayerParam(const SoundParam& param) {
 
 void SoundManager::OnChangePlayerParam(MindowsListener* listener, int** value) {
     const SoundParam* param = (const SoundParam*)listener;
-    if (instance_ != 0) {
-        instance_->SetPlayerMute(param->mId, param->mMute);
-        instance_->fn_800D0240(param->mId, param->mVolume, 0);
-        instance_->SetPlayerPitch(param->mId, param->mPitch);
-        instance_->SetPlayerLpf(param->mId, param->mLpf);
-        instance_->fn_800D0684(param->mId, param->mFxSend);
+    if (GetInstance() != 0) {
+        GetInstance()->SetPlayerMute(param->mId, param->mMute);
+        GetInstance()->fn_800D0240(param->mId, param->mVolume, 0);
+        GetInstance()->SetPlayerPitch(param->mId, param->mPitch);
+        GetInstance()->SetPlayerLpf(param->mId, param->mLpf);
+        GetInstance()->fn_800D0684(param->mId, param->mFxSend);
     }
 }
 
 void SoundManager::OnChangeCategoryParam(MindowsListener* listener, int** value) {
     const SoundParam* param = (const SoundParam*)listener;
-    if (instance_ != 0) {
-        instance_->SetCategoryMute(param->mId, param->mMute);
-        instance_->fn_800D03AC(param->mId, param->mVolume, 0);
-        instance_->SetCategoryPitch(param->mId, param->mPitch);
-        instance_->SetCategoryLpf(param->mId, param->mLpf);
-        instance_->SetCategoryFxSend(param->mId, param->mFxSend);
+    if (GetInstance() != 0) {
+        GetInstance()->SetCategoryMute(param->mId, param->mMute);
+        GetInstance()->fn_800D03AC(param->mId, param->mVolume, 0);
+        GetInstance()->SetCategoryPitch(param->mId, param->mPitch);
+        GetInstance()->SetCategoryLpf(param->mId, param->mLpf);
+        GetInstance()->SetCategoryFxSend(param->mId, param->mFxSend);
     }
 }
 
 void SoundManager::OnChangeScopeParam(MindowsListener* listener, int** value) {
     const SoundParam* param = (const SoundParam*)listener;
-    if (instance_ != 0) {
-        instance_->SetScopeMute(param->mId, param->mMute);
-        instance_->fn_800D0518(param->mId, param->mVolume, 0);
-        instance_->SetScopePitch(param->mId, param->mPitch);
-        instance_->SetScopeLpf(param->mId, param->mLpf);
-        instance_->SetScopeFxSend(param->mId, param->mFxSend);
+    if (GetInstance() != 0) {
+        GetInstance()->SetScopeMute(param->mId, param->mMute);
+        GetInstance()->fn_800D0518(param->mId, param->mVolume, 0);
+        GetInstance()->SetScopePitch(param->mId, param->mPitch);
+        GetInstance()->SetScopeLpf(param->mId, param->mLpf);
+        GetInstance()->SetScopeFxSend(param->mId, param->mFxSend);
     }
 }
 
@@ -327,8 +336,7 @@ static void DrawPlayBuffer(SoundCore* core, float x, float y, float z, float wid
         DrawHelper::GetInstance()->DrawFont(x + width + 5.0f, y, z, height, height, "Loading...", 0xCCFFFFFF, true, 0, 0.0f,
                                         false);
     } else {
-        int end = core->GetPlayBufferEndPositionMsec();
-        sprintf(text, "%6d / %6d\0", core->GetPlayBufferPositionMsec(), end);
+        sprintf(text, "%6d / %6d\0", core->GetPlayBufferPositionMsec(), core->GetPlayBufferEndPositionMsec());
         DrawHelper::GetInstance()->DrawFont(x + width + 5.0f + 1.0f, y + 1.0f, z, height, height, text, 0xCC000000, true, 0,
                                         0.0f, false);
         DrawHelper::GetInstance()->DrawFont(x + width + 5.0f, y, z, height, height, text, 0xCCFFFFFF, true, 0, 0.0f, false);
@@ -339,12 +347,14 @@ void SoundManager::fn_800CECF0() {
     if (DrawHelper::instance_ == 0) {
         return;
     }
+    float x = 10.0f;
+    float y = 20.0f;
     float z = -1000.0f;
     float size = 13.0f;
     char text[256];
     if (mUnk34DC == 1) {
-        float x = 10.0f;
-        float y = 20.0f;
+        x = 10.0f;
+        y = 20.0f;
         for (SoundLog* log = mUnk34E0.begin(); log != mUnk34E0.end(); ++log) {
             DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, log->mText.c_str(), 0xFFFFFFFF, true, 1, 0.0f,
                                             false);
@@ -352,8 +362,8 @@ void SoundManager::fn_800CECF0() {
         }
     }
     if (mUnk34DC == 2 || mUnk34DC == 3) {
-        float x = 10.0f;
-        float y = 20.0f;
+        x = 10.0f;
+        y = 20.0f;
         for (int i = 0; i < SOUND_MAX; i++) {
             SoundCore& core = mSounds[i];
             if (core.fn_800C8278()) {
@@ -394,8 +404,8 @@ void SoundManager::fn_800CECF0() {
         }
     }
     if (mUnk34DC == 4 || mUnk34DC == 8) {
-        float x = 10.0f;
-        float y = 20.0f;
+        x = 10.0f;
+        y = 20.0f;
         float width = 60.0f;
         for (int i = 0; i < SOUND_MAX; i++) {
             SoundCore& core = mSounds[i];
@@ -421,21 +431,23 @@ void SoundManager::fn_800CECF0() {
         }
     }
     if (mUnk34DC == 5) {
-        float x = 10.0f;
-        float y = 20.0f;
+        x = 10.0f;
+        y = 20.0f;
         char text[256];
+        unsigned int color = 0xFFFFFFFF;
         const AudioDevice* device = AudioDevice::GetInstance();
         for (unsigned int i = 0; i < device->mGroups.size(); i++) {
             sprintf(text, "%02d: %s\0", i, device->mGroups[i].mName);
-            DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, 0xFFFFFFFF, true, 1, 0.0f, false);
+            DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, color, true, 1, 0.0f, false);
             y += size;
         }
         sprintf(text, "Reverb:%d <- %d\0", AudioDevice::GetInstance()->mReverbId, AudioDevice::GetInstance()->mLastReverbId);
-        DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, 0xFFFFFFFF, true, 1, 0.0f, false);
+        DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, color, true, 1, 0.0f, false);
     }
     if (mUnk34DC == 6 || mUnk34DC == 7) {
-        float x = 10.0f;
-        float y = 20.0f;
+        x = 10.0f;
+        y = 20.0f;
+        float width = 60.0f;
         for (int i = 0; i < SOUND_MAX; i++) {
             SoundCore& core = mSounds[i];
             if (core.fn_800C8278() || !core.mHandle.IsAttachedSound() || (core.mFlags & 8) != 8) {
@@ -444,12 +456,12 @@ void SoundManager::fn_800CECF0() {
             if (mUnk34DC == 6) {
                 sprintf(text, "[%s] Vol:%.2f", core.fn_800CA834(), core.fn_800CA844());
             } else {
-                sprintf(text, "[%d] Vol:%.2f", core.mSoundId, core.fn_800CA844());
+                sprintf(text, "[%d] Vol:%.2f", core.GetSoundId(), core.fn_800CA844());
             }
             DrawHelper::GetInstance()->DrawFont(x + 1.0f, y + 1.0f, z, size, size, text, 0xCC000000, true, 1, 0.0f,
                                             false);
             DrawHelper::GetInstance()->DrawFont(x, y, z, size, size, text, 0xCCFFFFFF, true, 1, 0.0f, false);
-            DrawPlayBuffer(&core, x + 180.0f, y, z, 60.0f, size);
+            DrawPlayBuffer(&core, x + 180.0f, y, z, width, size);
             y += size;
         }
     }
@@ -568,10 +580,9 @@ SoundCore* SoundManager::fn_800D0AB0(unsigned int sound) {
     int index = mUnk2A0C;
     do {
         index = (index + 1) % SOUND_MAX;
-        SoundCore* next = &mSounds[index];
-        if (next->fn_800C8278()) {
+        if (mSounds[index].fn_800C8278()) {
             mUnk2A0C = index;
-            core = next;
+            core = &mSounds[index];
             break;
         }
     } while (index != mUnk2A0C);
@@ -598,12 +609,7 @@ int SoundManager::fn_800D0C1C(SoundCore* core, float volume) {
             for (SoundLog* log = mUnk34E0.begin(); log != mUnk34E0.end(); ++log) {
                 if (log->mSoundId == sound && log->mFrame <= mUnk34C0) {
                     if (log->mCore->mRefCount <= 0 && log->mVolume < volume) {
-                        for (int i = 0; i < SOUND_MAX; i++) {
-                            if (log->mCore == &mSounds[i]) {
-                                mSounds[i].mHandle.Stop(0);
-                                break;
-                            }
-                        }
+                        StopCore(log->mCore);
                         log->mCore = core;
                         log->mSoundId = core->mSoundId;
                         log->mFrame = 0;

@@ -58,6 +58,8 @@ public:
         memcpy(buffer, mFile + mPosition, num * sizeof(wchar_t));
         mPosition += num * sizeof(wchar_t);
     }
+    template <typename T>
+    void Read(const char* name, T& value);
     void Skip(int size) { mPosition += size; }
     LoadContext* GetContext() const { return mContext; }
 
@@ -157,7 +159,7 @@ void Read(Reader& reader, const char* name, D2A_Common& part) {
 template <typename Reader>
 void Read(Reader& reader, const char* name, D2A_Texture& texture) {
     D2A_Data* data = reader.GetContext()->mData;
-    Read(reader, "Common", (D2A_Common&)texture);
+    reader.Read("Common", (D2A_Common&)texture);
     std::string file;
     std::string mask;
     ReadString(reader, file);
@@ -181,7 +183,7 @@ void Read(Reader& reader, const char* name, D2A_Texture& texture) {
 
 template <typename Reader>
 void Read(Reader& reader, const char* name, D2A_Message& message) {
-    Read(reader, "Common", (D2A_Common&)message);
+    reader.Read("Common", (D2A_Common&)message);
     reader.Read(message.mField12C);
     reader.Read(message.mField12E);
     ReadVar(reader, message.mText);
@@ -189,17 +191,17 @@ void Read(Reader& reader, const char* name, D2A_Message& message) {
 
 template <typename Reader>
 void Read(Reader& reader, const char* name, D2A_Frame& frame) {
-    Read(reader, "Common", (D2A_Common&)frame);
+    reader.Read("Common", (D2A_Common&)frame);
 }
 
 template <typename Reader>
 void Read(Reader& reader, const char* name, D2A_Line& line) {
-    Read(reader, "Common", (D2A_Common&)line);
+    reader.Read("Common", (D2A_Common&)line);
 }
 
 template <typename Reader>
 void Read(Reader& reader, const char* name, D2A_Window& window) {
-    Read(reader, "Common", (D2A_Common&)window);
+    reader.Read("Common", (D2A_Common&)window);
     reader.Read(window.mResource);
     reader.Read(window.mScale.x);
     reader.Read(window.mScale.y);
@@ -209,7 +211,7 @@ void Read(Reader& reader, const char* name, D2A_Window& window) {
 
 template <typename Reader>
 void Read(Reader& reader, const char* name, D2A_Reference& reference) {
-    Read(reader, "Common", (D2A_Common&)reference);
+    reader.Read("Common", (D2A_Common&)reference);
     int partNum = 0;
     reader.Read(partNum);
     reference.mParts.Create(partNum, MEMORY_TAG_8);
@@ -218,6 +220,36 @@ void Read(Reader& reader, const char* name, D2A_Reference& reference) {
         reader.Read(number);
         reference.mParts[i] = (D2A_Common*)number;
     }
+}
+
+inline void ReadItem(LoadReader& reader, d2a::KeyInt& key) {
+    reader.Read(key.mFrame);
+    reader.Read(key.mValue);
+}
+
+inline void ReadItem(LoadReader& reader, d2a::KeyFloat& key) {
+    reader.Read(key.mFrame);
+    reader.Read(key.mValue);
+}
+
+inline void ReadItem(LoadReader& reader, d2a::KeyWstr& key) {
+    reader.Read(key.mFrame);
+    ReadString(reader, key.mValue);
+}
+
+inline void ReadItem(LoadReader& reader, d2a::VarFloat& variable) { ReadVar(reader, variable); }
+
+// The four lists of 0x801FFA04 have their own counter and end.
+template <typename T>
+inline void ReadArray(LoadReader& reader, T* items, int num) {
+    for (int i = 0; i < num; i++) {
+        ReadItem(reader, items[i]);
+    }
+}
+
+template <typename T>
+inline void LoadReader::Read(const char* name, T& value) {
+    atn::Read(*this, name, value);
 }
 
 }  // namespace
@@ -284,41 +316,16 @@ int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager
 
     reader.ReadBytes(data->mFormulas.GetData(), formulaSize);
 
-    int num = data->mKeyInts.size();
-    d2a::KeyInt* keyInt = data->mKeyInts.GetData();
-    for (int i = 0; i < num; i++) {
-        reader.Read(keyInt->mFrame);
-        reader.Read(keyInt->mValue);
-        keyInt++;
-    }
-    num = data->mKeyFloats.size();
-    d2a::KeyFloat* keyFloat = data->mKeyFloats.GetData();
-    for (int i = 0; i < num; i++) {
-        reader.Read(keyFloat->mFrame);
-        reader.Read(keyFloat->mValue);
-        keyFloat++;
-    }
-    num = data->mKeyStrings.size();
-    d2a::KeyWstr* keyString = data->mKeyStrings.GetData();
-    for (int i = 0; i < num; i++) {
-        reader.Read(keyString->mFrame);
-        ReadString(reader, keyString->mValue);
-        keyString++;
-    }
-
+    ReadArray(reader, data->mKeyInts.GetData(), data->mKeyInts.size());
+    ReadArray(reader, data->mKeyFloats.GetData(), data->mKeyFloats.size());
+    ReadArray(reader, data->mKeyStrings.GetData(), data->mKeyStrings.size());
     // The names are not needed.
     int nameSize = 0;
     reader.Read(nameSize);
     reader.Skip(nameSize);
     reader.Skip(nameNum * 8);
 
-    num = data->mAnims.size();
-    d2a::VarFloat* anim = data->mAnims.GetData();
-    for (int i = 0; i < num; i++) {
-        ReadVar(reader, *anim);
-        anim++;
-    }
-
+    ReadArray(reader, data->mAnims.GetData(), data->mAnims.size());
     std::vector<float*> variables;
     variables.resize(data->mAnims.size());
     for (unsigned int i = 0; i < data->mAnims.size(); i++) {
@@ -334,22 +341,22 @@ int fn_801FFA04(const char* file, unsigned int size, D2A_Data* data, D2A_Manager
         reader.Read(index);
         switch (type) {
         case PART_TEXTURE:
-            Read(reader, "Texture", *(D2A_Texture*)data->fn_801EF36C(type, index));
+            reader.Read("Texture", *(D2A_Texture*)data->fn_801EF36C(type, index));
             break;
         case PART_MESSAGE:
-            Read(reader, "Message", *(D2A_Message*)data->fn_801EF36C(type, index));
+            reader.Read("Message", *(D2A_Message*)data->fn_801EF36C(type, index));
             break;
         case PART_FRAME:
-            Read(reader, "Frame", *(D2A_Frame*)data->fn_801EF36C(type, index));
+            reader.Read("Frame", *(D2A_Frame*)data->fn_801EF36C(type, index));
             break;
         case PART_LINE:
-            Read(reader, "Line", *(D2A_Line*)data->fn_801EF36C(type, index));
+            reader.Read("Line", *(D2A_Line*)data->fn_801EF36C(type, index));
             break;
         case PART_WINDOW:
-            Read(reader, "Window", *(D2A_Window*)data->fn_801EF36C(type, index));
+            reader.Read("Window", *(D2A_Window*)data->fn_801EF36C(type, index));
             break;
         case PART_REFERENCE:
-            Read(reader, "Reference", *(D2A_Reference*)data->fn_801EF36C(type, index));
+            reader.Read("Reference", *(D2A_Reference*)data->fn_801EF36C(type, index));
             break;
         }
     }

@@ -32,19 +32,27 @@ public:
     }
 
     bool ReadStrmDataInfo(StrmDataInfo* pInfo) const {
-        return !IsAttachedSound() ? false
-                                  : mSound->mStrmPlayer.ReadStrmDataInfo(pInfo);
+        if (!IsAttachedSound()) {
+            return false;
+        }
+
+        return mSound->ReadStrmDataInfo(pInfo);
     }
 
     u32 GetPlaySamplePosition() const {
-        return !IsAttachedSound() ? -1
-                                  : mSound->mStrmPlayer.GetPlaySamplePosition();
+        if (!IsAttachedSound()) {
+            return -1;
+        }
+
+        return mSound->GetPlaySamplePosition();
     }
 
     f32 GetFilledBufferPercentage() const {
-        return !IsAttachedSound()
-                   ? 0.0f
-                   : mSound->mStrmPlayer.GetFilledBufferPercentage();
+        if (!IsAttachedSound()) {
+            return 0.0f;
+        }
+
+        return mSound->GetFilledBufferPercentage();
     }
 
 private:

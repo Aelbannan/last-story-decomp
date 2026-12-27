@@ -444,6 +444,7 @@ public:
     SurroundConfig mSurround;         // +0x454
     UIConfig mUI;                     // +0x470
     ConfigKeyInput mUnk48C;           // +0x48C
+    const ChaseConfig& GetChase() const { return mChase; }  // inlined in 0x8017F118, name descriptive
     ChaseConfig mChase;               // +0x4DC
     ChaseNpcConfig mChaseNpc;         // +0x53C
     TitleConfig mTitle;               // +0x584

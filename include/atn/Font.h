@@ -19,6 +19,14 @@ public:
     // Position and size of a character in its texture, in parts of 32767, sizeof 0x0E. The names of the types without
     // an entry in LastWorld_tools.rso are descriptive.
     struct Glyph {
+        // The names of the methods are descriptive. Inlined in 0x8006EF48.
+        float GetU() const { return mU / 32767.0f; }
+        float GetV() const { return mV / 32767.0f; }
+        float GetUWidth() const { return mUWidth / 32767.0f; }
+        float GetLeft() const { return mLeft / 32767.0f; }
+        float GetWidth() const { return mWidth / 32767.0f; }
+        float GetRight() const { return mRight / 32767.0f; }
+
         unsigned short mCode;  // +0x00: UTF-16
         short mU;              // +0x02
         short mV;              // +0x04

@@ -412,6 +412,7 @@ public:
     void SetUnk20(const GXColor& color) { mUnk20 = color; }
     int IsAlphaTest() const { return mState.mAlphaTest; }  // name descriptive, like the next one
     int IsBlend() const { return mState.mBlend; }
+    int IsCullBack() const { return mState.mCullBack; }  // inlined in 0x8009BF3C
     // Bits of mUnk48, inlined in 0x80094BD8.
     int TestUnk48(int flags) const { return mUnk48 & flags; }
     void SetUnk48(int flags) { mUnk48 |= flags; }
@@ -471,6 +472,7 @@ private:
 public:
     unsigned int mNameCrc;        // +0x00, of the name (0x80093D98)
     unsigned int mShaderCrc;      // +0x04
+    Shader* GetShader() const { return mShader; }  // seen in 0x8009C688, 0x8009C84C
     Shader* mShader;              // +0x08
     MaterialTexture* mTextures;   // +0x0C: owned, sorted by type
     MaterialAnimation* mAnimations;  // +0x10: owned
