@@ -787,9 +787,7 @@ bool BattleTask::fn_800F3B4C() {
     return result;
 }
 
-// 0x800F3D28
-void BattleTask::fn_800F3D28() {
-    fn_801011B8();
+inline void BattleTask::ClearCharaData() {
     for (int i = 0; i < CHARA_MAX; i++) {
         mHate[i].Clear();
         memset(&mUnk391E0[i], 0, sizeof(mUnk391E0[i]));
@@ -805,6 +803,12 @@ void BattleTask::fn_800F3D28() {
         mBetoModel[i].mChara = 0;
         mBetoModel[i].mUnk000 = 0;
     }
+}
+
+// 0x800F3D28
+void BattleTask::fn_800F3D28() {
+    fn_801011B8();
+    ClearCharaData();
 }
 
 // 0x800F3EF4
@@ -927,10 +931,7 @@ void BattleTask::LoopExecute() {
                 if (Config::instance_->mUnk194 != 0) {
                     isFree = true;
                 }
-                PlayerTask* leader = 0;
-                if (PlayerManager::instance_ != 0) {
-                    leader = PlayerManager::instance_->GetHead();
-                }
+                PlayerTask* leader = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
                 if (leader != 0 && leader->IsUnkD() && chara->fn_8016F3D0(leader, 1)) {
                     isLocked = leader->mUnk12A4_10;
                 }
@@ -1179,6 +1180,7 @@ void BattleTask::Draw() {
             char buffer[256];
             float size = 12.0f;
             for (int i = 0; i < mCharaNum; i++) {
+                const Unk391E0& hates = mUnk391E0[i];
                 BattleCharaTask* enemy = GetChara(i);
                 if (enemy == 0 || enemy->IsFreezeTask() || !enemy->IsUnkL()) {
                     continue;
@@ -1201,7 +1203,6 @@ void BattleTask::Draw() {
                 float x = position.x + 50.0f;
                 float y = position.y - 50.0f - num * size;
                 CharaTask* highest = fn_8010C948(enemy);
-                const Unk391E0& hates = mUnk391E0[i];
                 for (int j = 0; j < mCharaNum; j++) {
                     BattleCharaTask* other = GetChara(j);
                     if (other != 0 && !other->IsFreezeTask() && !other->IsUnkJ() && other->fn_8016F3D0(enemy, 1)) {
@@ -1279,7 +1280,7 @@ void BattleTask::Draw() {
                 side.fn_80011410(atn::RotMatrix('y', it->mSkill->mEffect.mUnk3C));
                 atn::DrawHelper::instance_->DrawLine(top + side, bottom + side, 0.0f, color);
                 if (it->mSkill->mEffect.mUnk40 > 0.0f && it->mSkill->mEffect.mUnk3C > 0.0f &&
-                    it->mUnk20 * sin(it->mSkill->mEffect.mUnk3C * 0.5f) > it->mSkill->mEffect.mUnk40) {
+                    it->mUnk20 * (float)sin(it->mSkill->mEffect.mUnk3C * 0.5f) > it->mSkill->mEffect.mUnk40) {
                     float length = it->mSkill->mEffect.mUnk40 / (float)sin(it->mSkill->mEffect.mUnk3C * 0.5f);
                     float sideAngle = asin(it->mSkill->mEffect.mUnk40 / it->mUnk20);
                     side.Set(0.0f, 0.0f, length);
@@ -2999,7 +3000,7 @@ bool BattleTask::fn_801004FC(LockOnPoint& point, const CharaTask* chara, const a
     }
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
     direction.fn_80011410(atn::RotMatrix('y', rotation.y));
-    for (int i = 0; i < target->mDamageSpheres.size(); i++) {
+    for (unsigned int i = 0; i < target->mDamageSpheres.size(); i++) {
         if ((target->mDamageSpheres[i].mUnk00 & 8) == 8) {
             continue;
         }
@@ -3015,9 +3016,7 @@ bool BattleTask::fn_801004FC(LockOnPoint& point, const CharaTask* chara, const a
                 isNear = true;
             }
         } else {
-            float height = atn::fn_80011220(diff.y) - length;
-            height = MAX(0.0f, height);
-            distance = atn::Vector3(diff.x, height, diff.z).fn_8000D3A4();
+            distance = atn::Vector3(diff.x, MAX(0.0f, atn::fn_80011220(diff.y) - length), diff.z).fn_8000D3A4();
             distance -= target->mDamageSpheres[i].mRadius;
             isNear = distance < length;
         }

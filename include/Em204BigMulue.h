@@ -69,6 +69,8 @@ public:
     void fn_802B1B08(int enable);                         // switches the capsules of the parts
     void fn_802B1B50(int fire);                           // shoots a sting at every player
 
+    void UpdateDamageColliPosition();  // inlined, the name is descriptive
+    void ShootSting(const atn::Vector3& target);  // inlined, the name is descriptive
     int mUnk14D4;                    // +0x14D4, 0x802AC3D0
     int mUnk14D8;                    // +0x14D8, 0x802AEB74, last argument of SetActionMode
     int mUnk14DC;                    // +0x14DC, 0x802AC3DC, state in which the next action starts

@@ -107,9 +107,9 @@ inline void Em316LastLaser::UpdateColliCapsule() {
     mUnk614.mCenter = mPosition + mUnk5A4;
     mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Vector3 start;
-    atn::Vector3 end(mPosition);
+    atn::Vector3 end;
+    start = end = mPosition;
     end.y += 0.1f;
-    start = mPosition;
     mColliCapsule.Set(start, end, mUnk5B0);
 }
 

@@ -22,6 +22,7 @@ public:
     void Load(atn::Csv* csv);      // 0x80360CDC, name descriptive: reads the common cells, then calls slot 5
     void UpdatePlaying();          // 0x80360EA4, name descriptive: starts or stops the sound
     void SetPlaying(int playing);  // 0x8036102C, name descriptive
+    void DrawName(const atn::Vector3& position);  // debug text at a position, inlined in the Draw functions; descriptive name
     int IsPlaying() const { return mPlaying; }  // inlined in 0x803608A8, name descriptive
     EnvSeParam* GetParam() { return mParam; }  // inlined in EnvSeLine, name descriptive
 

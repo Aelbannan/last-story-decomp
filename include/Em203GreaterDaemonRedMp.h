@@ -61,6 +61,7 @@ public:
     void fn_8029E950();                      // chooses the next action in the air
     void fn_8029F148(int force);             // chooses the next action on the ground
     bool fn_8029F3F4();                      // always true
+    void MoveToPoint();  // inlined in 0x8029F3FC, the name is descriptive
     void fn_8029F3FC();                      // mode 7 and 8: flies to mUnk1570
     void fn_8029F738();                      // mode 9: flare or damage circle
     void fn_8029FAC0();                      // mode 10: laser

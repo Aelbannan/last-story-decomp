@@ -157,6 +157,16 @@ void EnvSeBase::fn_80361100(atn::MindowsListener* listener, int** value) {
     }
 }
 
+void EnvSeBase::DrawName(const atn::Vector3& position) {
+    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
+    if (0.0f < screen.z && screen.z < 1.0f) {
+        char text[0x100];
+        sprintf(text, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mUnk4C, mParam->mName);
+        atn::DrawHelper::instance_->DrawFont(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
+                                             mPlaying ? 0xFFFFFFFF : 0xFF7F7F7F, true, 1, 0.0f, false);
+    }
+}
+
 EnvSePoint* EnvSePoint::SetTask(atn::Task* parent, int index) {
     return new (MEMORY_TAG_12, "", "", 0) EnvSePoint(parent, index);
 }
@@ -188,13 +198,7 @@ void EnvSePoint::Draw() {
     }
     atn::DrawHelper::instance_->DrawLineSphere(mParam->mPosition, 3.0f, 0.0f,
                                                mPlaying ? 0xFFFF8080 : 0xFF7F4040);
-    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mParam->mPosition);
-    if (0.0f < screen.z && screen.z < 1.0f) {
-        char text[0x100];
-        sprintf(text, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mUnk4C, mParam->mName);
-        atn::DrawHelper::instance_->DrawFont(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
-                                             mPlaying ? 0xFFFFFFFF : 0xFF7F7F7F, true, 1, 0.0f, false);
-    }
+    DrawName(mParam->mPosition);
 }
 
 EnvSeLine* EnvSeLine::SetTask(atn::Task* parent, int index) {
@@ -280,14 +284,7 @@ void EnvSeLine::Draw() {
             pos[0] = startPoint->GetParam()->mPosition;
             pos[1] = endPoint->GetParam()->mPosition;
             atn::DrawHelper::instance_->DrawLine(pos[0], pos[1], 0.0f, mPlaying ? 0xFFFFFF80 : 0xFF7F7F40);
-            atn::Vector3 center = (pos[0] + pos[1]) * 0.5f;
-            atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(center);
-            if (0.0f < screen.z && screen.z < 1.0f) {
-                char text[0x100];
-                sprintf(text, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mUnk4C, mParam->mName);
-                atn::DrawHelper::instance_->DrawFont(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
-                                                     mPlaying ? 0xFFFFFFFF : 0xFF7F7F7F, true, 1, 0.0f, false);
-            }
+            DrawName((pos[0] + pos[1]) * 0.5f);
         }
     }
 }
@@ -337,13 +334,7 @@ void EnvSeSphere::Draw() {
     }
     atn::DrawHelper::instance_->DrawLineSphere(mCenter, mRadius, 0.0f,
                                                mPlaying ? 0xFF80FF80 : 0xFF407F40);
-    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mCenter);
-    if (0.0f < screen.z && screen.z < 1.0f) {
-        char text[0x100];
-        sprintf(text, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mUnk4C, mParam->mName);
-        atn::DrawHelper::instance_->DrawFont(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
-                                             mPlaying ? 0xFFFFFFFF : 0xFF7F7F7F, true, 1, 0.0f, false);
-    }
+    DrawName(mCenter);
 }
 
 EnvSeBox* EnvSeBox::SetTask(atn::Task* parent, int index) {
@@ -414,14 +405,7 @@ void EnvSeBox::Draw() {
     }
     atn::DrawHelper::instance_->fn_800629F0(lbl_807C7030, mBox.mHalfSize, 0.0f,
                                             mPlaying ? 0xFF80FFFF : 0xFF407F7F, &mBox.mMatrix);
-    atn::Vector3 center = mBox.mMatrix.GetTranslation();
-    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(center);
-    if (0.0f < screen.z && screen.z < 1.0f) {
-        char text[0x100];
-        sprintf(text, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mUnk4C, mParam->mName);
-        atn::DrawHelper::instance_->DrawFont(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
-                                             mPlaying ? 0xFFFFFFFF : 0xFF7F7F7F, true, 1, 0.0f, false);
-    }
+    DrawName(mBox.mMatrix.GetTranslation());
 }
 
 EnvSeGlobal* EnvSeGlobal::SetTask(atn::Task* parent, int index) {
@@ -450,13 +434,7 @@ void EnvSeGlobal::Draw() {
     }
     atn::DrawHelper::instance_->DrawLineSphere(mParam->mPosition, 3.0f, 0.0f,
                                                mPlaying ? 0xFF8080FF : 0xFF40407F);
-    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mParam->mPosition);
-    if (0.0f < screen.z && screen.z < 1.0f) {
-        char text[0x100];
-        sprintf(text, "%s[%d] %s\0", sUnk8074B658[mParam->mType], mUnk4C, mParam->mName);
-        atn::DrawHelper::instance_->DrawFont(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
-                                             mPlaying ? 0xFFFFFFFF : 0xFF7F7F7F, true, 1, 0.0f, false);
-    }
+    DrawName(mParam->mPosition);
 }
 
 void EnvSeArea::Load(atn::Csv* csv) {

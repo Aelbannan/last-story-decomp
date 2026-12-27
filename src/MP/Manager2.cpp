@@ -6395,7 +6395,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                 BattleTask* battle = BattleTask::instance_;
                 if (battle != 0 && (skill->mUnkAC & 0x80000) != 0x80000 && skill->mType != 6 && skill->mType != 5 &&
                     skill->mType != 3 && skill->mId != 6004 && skill->mId != 20428) {
-                    battle->fn_80108C10(result, target->vfunc41(), attacker, 0, flags, 0);
+                    battle->fn_80108C10(result, target->GetChantCountPos(), attacker, 0, flags, 0);
                 }
             }
         }

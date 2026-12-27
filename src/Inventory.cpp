@@ -305,7 +305,7 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
                         BattleTask* battle = BattleTask::instance_;
                         if (battle != 0 && (skill->mUnkAC & 0x80000) != 0x80000 &&
                             (lbl_8087F610 == 0 || (skill->mId != 6004 && skill->mId != 20428))) {
-                            battle->fn_80108C10(result, target->vfunc41(), target, target, 0, 0);
+                            battle->fn_80108C10(result, target->GetChantCountPos(), target, target, 0, 0);
                         }
                     }
                     if (itemId != 0) {

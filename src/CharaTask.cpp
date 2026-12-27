@@ -1877,7 +1877,7 @@ void CharaTask::fn_8013CB68(float a, const atn::Vector3& direction, float moveSp
         float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
         if (distance > 450.0f * 450.0f) {
             collides = false;
-        } else if (distance > 200.0f * 200.0f && (mUnk80 + mUnk1390) % 2 != 0) {
+        } else if (distance > 200.0f * 200.0f && GetUpdateCount() % 2 != 0) {
             collides = false;
         }
     }
@@ -3340,7 +3340,7 @@ void CharaTask::Update() {
             if (mCtrlMode == 8) {
                 limit *= 15.0f;
             }
-            if (distance > limit * limit && (mUnk80 + mUnk1390) % atn::RenderConfig::instance_->mUnk220 != 0) {
+            if (distance > limit * limit && GetUpdateCount() % atn::RenderConfig::instance_->mUnk220 != 0) {
                 calculate = 0;
             }
         }
@@ -7793,8 +7793,13 @@ void CharaTask::fn_8016B8D4(const atn::Vector3& direction, int a, int b, int c) 
 }
 
 // Inlined in 0x8013CB68, descriptive name.
-void CharaTask::StartPushedAvoid(const atn::Vector3& direction, CharaTask* other) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlPushedAvoid(this, direction, other));
+void CharaTask::AddPush(const atn::Vector3& direction, CharaTask* other) {
+    if (mCtrlMode != 6 || mUnk560 == 0x68) {
+        mUnk13F8 += 2;
+        if (mUnk13F8 > 6) {
+            SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlPushedAvoid(this, direction, other));
+        }
+    }
 }
 
 // 0x8016BBCC

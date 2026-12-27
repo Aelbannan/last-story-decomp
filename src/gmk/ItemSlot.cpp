@@ -513,7 +513,7 @@ void Unk8044D710::fn_80450778() {
             DamageResult result;
             fn_8003EA3C(&result, skill, player, player, 0, &lbl_807C6B90, 0, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::GetInstance()->fn_80108C10(result, player->vfunc41(), 0, 0, 0, 1);
+                BattleTask::GetInstance()->fn_80108C10(result, player->GetChantCountPos(), 0, 0, 0, 1);
             }
         }
     } else {

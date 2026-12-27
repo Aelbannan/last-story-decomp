@@ -907,7 +907,7 @@ void Em301LShade::fn_802D4628() {
             int damage = (int)chara->mStatus.mHP + 1;
             result.mAmount = damage;
             chara->mStatus.fn_8012DF7C(damage, 0, 0);
-            BattleTask::GetInstance()->fn_80108C10(result, chara->vfunc41(), this, chara, 0, 0);
+            BattleTask::GetInstance()->fn_80108C10(result, chara->GetChantCountPos(), this, chara, 0, 0);
             BattleTask::instance_->fn_80107850(&chara->mModel);
             atn::Vector3 direction;
             direction = atn::fn_80011034(chara->mRotation) * -1.0f;

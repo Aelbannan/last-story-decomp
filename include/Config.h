@@ -349,6 +349,7 @@ public:
     static Config* GetInstance() { return instance_; }
     float GetUnk08C() const { return mUnk08C; }  // inlined in 0x8038E9B0
     int GetUnk07C() const { return mUnk07C; }  // weak at 0x8035FBF8
+    int GetDrawGameInfo() const { return mDrawGameInfo; }  // inlined in 0x8036B7F4, the name is descriptive
     const UIConfig& GetUI() const { return mUI; }              // 0x803D6F60, weak
     // Both inlined in 0x803BD79C, which copies the values twice; the names are descriptive.
     PlayerConfig GetPlayerConfig() const { return mPlayer; }

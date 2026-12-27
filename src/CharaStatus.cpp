@@ -759,7 +759,7 @@ void CharaStatus::fn_8012E540() {
                 }
                 if (result.mAmount > 0) {
                     if (BattleTask::GetInstance() != 0) {
-                        BattleTask::GetInstance()->fn_80108C10(result, mOwner->vfunc41(), 0, mOwner, 0, 0);
+                        BattleTask::GetInstance()->fn_80108C10(result, mOwner->GetChantCountPos(), 0, mOwner, 0, 0);
                     }
                     if (mOwner == 0 || !mOwner->mUnk12A7_04) {
                         fn_8012DF7C(result.mAmount, 0, 0);

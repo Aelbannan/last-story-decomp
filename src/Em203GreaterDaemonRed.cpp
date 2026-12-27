@@ -796,6 +796,12 @@ void Em203GreaterDaemonRed::fn_80296B8C(int force) {
     }
 }
 
+inline void Em203GreaterDaemonRed::MoveToPoint() {
+    mUnk152C += 1.0f / mHoverSpeed;
+    float rate = 0.5f * (1.0f + (float)sin(PI * mUnk152C - PI / 2.0f));
+    mPosition = atn::Lerp(mUnk154C, mUnk1540->mPosition, rate);
+}
+
 void Em203GreaterDaemonRed::fn_80296DB8() {
     if (mUnk14B4 == 0) {
         atn::Vector3 point(mUnk1540->GetPosition());
@@ -804,16 +810,14 @@ void Em203GreaterDaemonRed::fn_80296DB8() {
             mUnk1530 = point - mPosition;
             StartWait();
         } else {
-            mUnk152C += 1.0f / mHoverSpeed;
-            float rate = 0.5f * (1.0f + (float)sin(PI * mUnk152C - PI / 2.0f));
-            mPosition = (mUnk1540->mPosition - mUnk154C) * rate + mUnk154C;
+            MoveToPoint();
             if (mUnk152C >= 1.0f) {
                 mUnk1528 = mUnk1540->mUnk10;
             }
         }
     } else if (mUnk14B4 == 1) {
         if (mUnk14B8 <= (int)mHoverSpeed) {
-            mPosition += mUnk1530 * (1.0f / mHoverSpeed);
+            mPosition += mUnk1530 / mHoverSpeed;
         } else {
             StartWait();
         }

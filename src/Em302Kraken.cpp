@@ -492,18 +492,18 @@ void Em302Kraken::LoopExecute() {
         mUnk16A0 = 0.0f;
     }
     if (!IsUnkI()) {
-        PlayerTask* player = PlayerManager::instance_->GetHead();
+        CharaTask* player = PlayerManager::instance_->GetHead();
         if (mActionMode == 12 && mUnk14C4 > 45) {
             mUnk16A0 += 0.5f;
         }
-        for (int i = 0; i < mFootChara.size(); i++) {
+        for (unsigned int i = 0; i < mFootChara.size(); i++) {
             mUnk16A0 += mFootChara[i]->fn_802E2360();
         }
         mUnk16A0 = MIN(mUnk16A0, 1.0f);
         atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
         effect.mUnk00 = 1;
-        effect.mUnk08 = 5.0f;
         effect.mUnk0C = mUnk16A0;
+        effect.mUnk08 = 5.0f;
         if (player->GetUnk570() > 1.0f) {
             effect.mUnk0C += 0.1f;
         }

@@ -28,6 +28,7 @@ public:
     void fn_8054770C(const GimmickCommon* gimmick);  // plays the effect of the gimmick; no caller seen in this file
 
 private:
+    void ControlGimmickAction();  // inlined, the name is descriptive
     void PlayStartEffect();  // inlined at 0x805468C0
     void fn_80546B88();  // action mode 6, flies to the gimmick
     void fn_8054746C();  // lets the player use the nearest gimmick

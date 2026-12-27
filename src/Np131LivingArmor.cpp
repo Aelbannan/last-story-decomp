@@ -81,6 +81,20 @@ inline void Np131LivingArmor::PlayStartEffect() {
     atn::EffectManager::instance_->PlayEx(&mUnk14B8, -1, 5, &mModel.mUnk008, 0, 0, 1.0f, &color, 0, -1, 1);
 }
 
+void Np131LivingArmor::ControlGimmickAction() {
+    ControlAction();
+    if (mCtrlMode != 6) {
+        mActionMode = 0;
+        if (mPosition.y > 90.0f) {
+            mUnk6B8 = fn_8014052C() * 3.0f;
+        }
+        fn_8016EB48(0, 0, 0);
+        fn_8015495C(0, 1, 1, 1);
+    }
+    Update();
+    fn_8014C540();
+}
+
 void Np131LivingArmor::LoopExecute() {
     mUnk14A8_04 = 1;
     mUnk12A4_04 = 1;
@@ -92,17 +106,7 @@ void Np131LivingArmor::LoopExecute() {
         mUnk54C |= 0x2000;
         break;
     case 7:
-        ControlAction();
-        if (mCtrlMode != 6) {
-            mActionMode = 0;
-            if (mPosition.y > 90.0f) {
-                mUnk6B8 = fn_8014052C() * 3.0f;
-            }
-            fn_8016EB48(0, 0, 0);
-            fn_8015495C(0, 1, 1, 1);
-        }
-        Update();
-        fn_8014C540();
+        ControlGimmickAction();
         mUnk14A8_04 = 0;
         mUnk12A4_04 = 0;
         mUnk54C &= ~0x2000;

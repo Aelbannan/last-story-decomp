@@ -50,6 +50,13 @@ static inline float GetMirrorZ(float z) {
     return 2.0f * lbl_807C830C.z - z;
 }
 
+// Direction that a rotation looks to. The name is descriptive.
+static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
+    atn::Vector3 front(0.0f, 0.0f, 1.0f);
+    RotateY(front, rotation.y);
+    return front;
+}
+
 // Area of a skill of this type that belongs to the character. The name is descriptive.
 static inline SkillEffect* FindEffect(const CharaTask* owner, int type) {
     SkillEffect* result = 0;
@@ -258,44 +265,6 @@ bool Em005DoppelGanger::Query() {
     return false;
 }
 
-inline void Em005DoppelGanger::ControlAttackSetup() {
-    if (mModel.mMotionSets[0].mMotionNo == 325) {
-        if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            fn_80158EF0(Config::GetInstance()->mUnk080);
-        }
-    } else {
-        ControlMove();
-        if (mCtrlMode == 6 && mUnk560 == 0xC) {
-            if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsEnd()) {
-                ResetAction(1);
-                fn_801561E4(db::GetSkill(200));
-            }
-        } else {
-            ChangeAction(0);
-        }
-    }
-}
-
-inline void Em005DoppelGanger::ControlThrow() {
-    if (mAIData.mTarget != 0) {
-        atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
-        mRotation = GetRotation(difference);
-    }
-    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        ChangeAction(0);
-    } else if (fabsf(mModel.GetMotionFrame(0) - 58.0f) < FLT_EPSILON) {
-        const db::Skill* skill = db::GetSkill(1750);
-        atn::Vector3 position = mPosition;
-        if (mUnk14FC != 0) {
-            position = mUnk14FC->mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
-            position.z = GetMirrorZ(position.z);
-        }
-        atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-        RotateY(direction, mRotation.y);
-        BattleTask::GetInstance()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
-    }
-}
-
 void Em005DoppelGanger::LoopExecute() {
     if (mUnk151C != 0) {
         mUnk151C = 0;
@@ -453,7 +422,7 @@ void Em005DoppelGanger::LoopExecute() {
             mUnk14FC->fn_80179AD0(0x10, 0);
             mUnk14FC->fn_80179AD0(4, 0);
             CharaStatus* status = PlayerManager::GetInstance()->GetHead()->GetStatus();
-            if ((status->mUnk0C & 2) != 2) {
+            if (!status->fn_8013A16C(2)) {
                 status->fn_80133130(0x200000, 999999999, 1);
             }
         }
@@ -476,10 +445,7 @@ void Em005DoppelGanger::LoopExecute() {
                 case 14:
                     ChangeAction(8);
                     StartMotion(490, 1, 1.0f);
-                    if (mUnk14FC != 0) {
-                        atn::eff::nbEffGroup(0, 0);
-                        atn::EffectManager::GetInstance()->PlayEfp(mUnk14EC, &mUnk14FC->mModel, 1.0f);
-                    }
+                    PlayTargetOutEfp();
                     mNextAction.mUnk00 = 0;
                     break;
                 }
@@ -555,23 +521,10 @@ void Em005DoppelGanger::LoopExecute() {
     fn_8014C540();
     Update();
     if ((GetUnk14BC() == 2 || GetUnk14BC() == 3) && mUnk14FC != 0) {
-        mColliCapsule.Set(mUnk14FC->mColliCapsule.GetStart(), mUnk14FC->mColliCapsule.GetEnd(),
-                          mUnk14FC->mColliCapsule.GetRadius());
+        mColliCapsule.mShape = mUnk14FC->mColliCapsule.GetShape();
     }
 
-    BattleTask::HateStruct* hate = BattleTask::GetInstance()->GetHateStruct(this);
-    if (hate != 0) {
-        for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
-            int index = hate->fn_80108378(player);
-            if (index >= 0) {
-                if (mUnk14BC == 0) {
-                    hate->mUnk128[index] = player == mUnk1504 ? 1.0f : 0.0f;
-                } else {
-                    hate->mUnk128[index] = 1.0f;
-                }
-            }
-        }
-    }
+    UpdateHate();
 
     if (lbl_8087F3D8 == 0) {
         if (GameTask::GetInstance()->GetLocalFlag(234) == 0) {
@@ -682,6 +635,66 @@ void Em005DoppelGanger::SetDead() {
     }
 }
 
+void Em005DoppelGanger::ControlAttackSetup() {
+    if (mModel.mMotionSets[0].mMotionNo == 325) {
+        if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+            fn_80158EF0(Config::GetInstance()->mUnk080);
+        }
+    } else {
+        ControlMove();
+        if (mCtrlMode == 6 && mUnk560 == 0xC) {
+            if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsEnd()) {
+                ResetAction(1);
+                fn_801561E4(db::GetSkill(200));
+            }
+        } else {
+            ChangeAction(0);
+        }
+    }
+}
+
+void Em005DoppelGanger::ControlThrow() {
+    if (mAIData.mTarget != 0) {
+        atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+        mRotation = GetRotation(direction);
+    }
+    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        ChangeAction(0);
+    } else if (fabsf(mModel.GetMotionFrame(0) - 58.0f) < FLT_EPSILON) {
+        const db::Skill* skill = db::GetSkill(1750);
+        atn::Vector3 position = mPosition;
+        if (mUnk14FC != 0) {
+            position = mUnk14FC->GetModel()->GetNodeMatrix("rightwepoint")->GetTranslation();
+            position.z = GetMirrorZ(position.z);
+        }
+        atn::Vector3 direction = GetFront(mRotation);
+        BattleTask::GetInstance()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
+    }
+}
+
+void Em005DoppelGanger::PlayTargetOutEfp() {
+    if (mUnk14FC != 0) {
+        atn::eff::nbEffGroup(0, 0);
+        atn::EffectManager::GetInstance()->PlayEfp(mUnk14EC, &mUnk14FC->mModel, 1.0f);
+    }
+}
+
+void Em005DoppelGanger::UpdateHate() {
+    BattleTask::HateStruct* hate = BattleTask::GetInstance()->GetHateStruct(this);
+    if (hate != 0) {
+        for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
+            int index = hate->fn_80108378(player);
+            if (index >= 0) {
+                if (mUnk14BC == 0) {
+                    hate->mUnk128[index] = player == mUnk1504 ? 1.0f : 0.0f;
+                } else {
+                    hate->mUnk128[index] = 1.0f;
+                }
+            }
+        }
+    }
+}
+
 void Em005DoppelGanger::fn_80252E6C() {
     if (mUnk14C4 == 0) {
         mUnk14C0--;
@@ -747,8 +760,7 @@ void Em005DoppelGanger::fn_802531F4() {
         if (mUnk1504 != 0) {
             mPosition = mUnk1504->mPosition;
             mPosition.z = GetMirrorZ(mPosition.z);
-            atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-            RotateY(direction, mUnk1504->mRotation.y);
+            atn::Vector3 direction = GetFront(mUnk1504->mRotation);
             float angle = acos(-1.0f * direction.fn_801A03E8(lbl_807C8300));
             if (direction.x < 0.0f) {
                 angle *= -1.0f;

@@ -160,6 +160,12 @@ void Em204BigMulue::fn_802AC8E8(const char* text, unsigned int size) {
     } while (csv.NextLine());
 }
 
+void Em204BigMulue::UpdateDamageColliPosition() {
+    for (int i = 0; i < mDamageColli.size(); i++) {
+        mDamageColli[i].mPosition = mModel.GetNodeMatrix(mDamageColli[i].mNode.c_str())->GetTranslation();
+    }
+}
+
 void Em204BigMulue::LoopExecute() {
     if (!mUnk14E8) {
         mUnk14E8 = true;
@@ -179,9 +185,7 @@ void Em204BigMulue::LoopExecute() {
     }
     if (!GetUnk12A7_04() && mUnk1A40 && mAIData.mUnkC0 > 0) {
         fn_802AE954();
-        for (int i = 0; i < mDamageColli.size(); i++) {
-            mDamageColli[i].mPosition = mModel.GetNodeMatrix(mDamageColli[i].mNode.c_str())->GetTranslation();
-        }
+        UpdateDamageColliPosition();
     }
     fn_8014C540();
     if ((mFlags & 1) != 1 && !GetUnk12A4_02()) {
@@ -202,12 +206,10 @@ void Em204BigMulue::LoopExecute() {
                 atn::Vector3 position = mDamageSpheres[0].mPosition;
                 position.y += 18.0f;
                 mUnk1A48 = player->mPosition;
-                BattleCharaTask::NextActionCommand command;
-                command.mUnk00 = 1;
-                command.mUnk02 = 0;
-                command.mUnk04 = 5;
-                command.mUnk08 = 90;
+                BattleCharaTask::NextActionCommand command(1);
                 command.mUnk0C = mUnk1A48;
+                command.mUnk08 = 90;
+                command.mUnk04 = 5;
                 player->SetNextAction(command);
                 player->fn_801588A0(mWallSlashID, position);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
@@ -1016,6 +1018,20 @@ void Em204BigMulue::fn_802B1B08(int enable) {
     }
 }
 
+void Em204BigMulue::ShootSting(const atn::Vector3& target) {
+    Bullet* bullet = BattleTask::instance_->fn_801010A0();
+    if (bullet != 0) {
+        atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
+        atn::Vector3 direction = (target - position).GetNormalize();
+        BulletParam param;
+        param.mUnk00 = 2.0f;
+        param.mEff = &mUnk1A6C;
+        param.mUnk08 = 0;
+        param.mSkill = mStingID;
+        bullet->fn_8010EE78(param, position, direction, this, -1, 0, -1.0f);
+    }
+}
+
 void Em204BigMulue::fn_802B1B50(int fire) {
     if (mStingID == 0) {
         return;
@@ -1030,17 +1046,7 @@ void Em204BigMulue::fn_802B1B50(int fire) {
             continue;
         }
         atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
-        Bullet* bullet = BattleTask::instance_->fn_801010A0();
-        if (bullet != 0) {
-            atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
-            atn::Vector3 direction = (target - position).GetNormalize();
-            BulletParam param;
-            param.mUnk00 = 2.0f;
-            param.mEff = &mUnk1A6C;
-            param.mUnk08 = 0;
-            param.mSkill = mStingID;
-            bullet->fn_8010EE78(param, position, direction, this, -1, 0, -1.0f);
-        }
+        ShootSting(target);
     }
 }
 

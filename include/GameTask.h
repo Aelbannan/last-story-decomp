@@ -169,6 +169,8 @@ public:
     void fn_8036CA60(int pointId);        // starts the scene that was loaded
     void fn_8036CC90();                   // per-frame update of the camera
     void fn_8036CFA4();                   // hides or shows the ceiling of the map
+    void StartFinishCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
+    void StartKagenuiCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
     void fn_8036D2D0();                   // starts and ends the camera of a special attack
     int fn_8036DAF4(GameScene::HideWall* wall, const CharaTask* chara, int c, int d);
     int fn_8036DB24(GameScene::HideWall* wall, const CharaTask* chara, int from, int to,
@@ -220,6 +222,7 @@ public:
     void fn_80374710(int pointId);        // turns the camera to the player or to a point
     void fn_80374964(int state);          // 0 = a battle starts, else it ends
     void fn_803748E0(int arg1);
+    void StopMotionBlur();                 // inlined in 0x80368280, descriptive name
     void fn_80371790();                   // calculates and shows the skills that the members have learned
     void fn_80374D64();                   // tutorials for the skills that the members have learned
     void fn_80375194(int id, int no, float length);

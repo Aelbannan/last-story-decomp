@@ -237,28 +237,7 @@ void Em206EggMonster::LoopExecute() {
             isAttack = true;
             break;
         case 3:
-            if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                EndAction();
-            } else if (90.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 95.0f) {
-                mUnk14C4 = mUnk1528->mColliCapsule.mShape.mStart;
-            } else if (mModel.GetMotionFrame(0) >= 102.1f && mModel.GetMotionFrame(0) <= 103.0f) {
-                mUnk14D0 = 1;
-                CharaTask* target = mUnk1528;
-                atn::Vector3 position = mUnk14C4;
-                atn::EffectManager::instance_->GroupClear(this, 101, 1);
-                mUnk14D4 = 0;
-                mUnk14D8 = 150;
-                atn::Vector3 start = mModel.GetNodeMatrix("righthand")->GetTranslation();
-                mUnk14DC = position - start;
-                mUnk14DC *= 0.15f;
-                mUnk1524 = target;
-                atn::SetIdentity(mUnk14F4);
-                mUnk14F4.Rotate(GetDirectionRotation(mUnk14DC));
-                Scale(mUnk14F4, sWebScale);
-                SetTranslation(mUnk14F4, start);
-                atn::eff::nbEffGroup(this, 101);
-                atn::EffectManager::GetInstance()->PlayEx(&mUnk156C, -1, 5, &mUnk14F4, 0, 0, 1.0f, 0, 0, -1, 1);
-            }
+            ControlWeb();
             break;
         case 4:
             fn_802C4480();
@@ -302,16 +281,9 @@ void Em206EggMonster::LoopExecute() {
             fn_802C3EDC();
             isAttack = true;
             break;
-        case 11: {
-            if ((mUnk1584->mPosition - mPosition).GetNormalize().fn_8000D3A4() < 70.0f ||
-                mUnk1584 == PlayerManager::instance_->GetHead()) {
-                mActionMode = 0;
-                if (mCtrlMode == 6 && mUnk560 == 4) {
-                    SetControlMode(3);
-                }
-            }
+        case 11:
+            ControlEndNearTarget();
             break;
-        }
         case 0:
         default:
             if (mCtrlMode != 6) {
@@ -836,6 +808,43 @@ void Em206EggMonster::fn_802C42D4() {
     }
 }
 
+void Em206EggMonster::ControlWeb() {
+    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        EndAction();
+    } else if (90.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 95.0f) {
+        mUnk14C4 = mUnk1528->mColliCapsule.mShape.mStart;
+    } else if (mModel.GetMotionFrame(0) >= 102.1f && mModel.GetMotionFrame(0) <= 103.0f) {
+        mUnk14D0 = 1;
+        StartWeb(mUnk1528, mUnk14C4);
+    }
+}
+
+void Em206EggMonster::StartWeb(CharaTask* target, atn::Vector3 position) {
+    atn::EffectManager::instance_->GroupClear(this, 101, 1);
+    mUnk14D4 = 0;
+    mUnk14D8 = 150;
+    atn::Vector3 start = mModel.GetNodeMatrix("righthand")->GetTranslation();
+    mUnk1524 = target;
+    mUnk14DC = position - start;
+    mUnk14DC *= 0.15f;
+    atn::SetIdentity(mUnk14F4);
+    mUnk14F4.Rotate(GetDirectionRotation(mUnk14DC));
+    Scale(mUnk14F4, sWebScale);
+    SetTranslation(mUnk14F4, start);
+    atn::eff::nbEffGroup(this, 101);
+    atn::EffectManager::GetInstance()->PlayEx(&mUnk156C, -1, 5, &mUnk14F4, 0, 0, 1.0f, 0, 0, -1, 1);
+}
+
+void Em206EggMonster::ControlEndNearTarget() {
+    if ((mUnk1584->mPosition - mPosition).GetNormalize().fn_8000D3A4() < 70.0f ||
+        mUnk1584 == PlayerManager::instance_->GetHead()) {
+        mActionMode = 0;
+        if (mCtrlMode == 6 && mUnk560 == 4) {
+            SetControlMode(3);
+        }
+    }
+}
+
 void Em206EggMonster::fn_802C4480() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
@@ -1005,8 +1014,8 @@ void Em206EggMonster::fn_802C5F5C() {
         target.mRadius = mDamageSpheres[1].mRadius;
         GameUI::Unk764 mark;
         atn::ColliSegment line;
-        if (game->mCamera.mMode == game->mCamera.mPrevMode &&
-            (game->mCamera.mMode == 3 || game->mCamera.mMode == 1 || game->mCamera.mMode == 4)) {
+        if (game->mCamera.GetMode() == game->mCamera.GetPrevMode() &&
+            (game->mCamera.GetMode() == 3 || game->mCamera.GetMode() == 1 || game->mCamera.GetMode() == 4)) {
             line.mStart = game->mCamera.mCamera.GetPosition();
             line.mEnd = game->mCamera.mCamera.GetTarget();
             line.mEnd -= line.mStart;
@@ -1036,9 +1045,9 @@ void Em206EggMonster::fn_802C5F5C() {
                 GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
                 GameTask::instance_->SetLocalFlag(0xFF, 1);
                 mUnk15CC = 45;
-                GameCamera* camera = &GameTask::GetInstance()->mCamera;
+                GameCamera& camera = GameTask::GetInstance()->GetCamera();
                 atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-                camera->fn_8037F6D8(position);
+                camera.fn_8037F6D8(position);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
             }
             if (!isLockOn && distance < 800.0f) {
@@ -1049,13 +1058,13 @@ void Em206EggMonster::fn_802C5F5C() {
     }
     if (mUnk15CC >= 0) {
         mUnk15CC--;
-        GameCamera* camera = &GameTask::GetInstance()->mCamera;
+        GameCamera& camera = GameTask::GetInstance()->GetCamera();
         if (mUnk15CC < 0) {
-            camera->mUnk858 = 0;
-            camera->mUnk838 = 0;
+            camera.mUnk858 = 0;
+            camera.mUnk838 = 0;
         } else {
             atn::Vector3 position = mModel.GetNodeMatrix("neck")->GetTranslation();
-            camera->fn_8037F724(position);
+            camera.fn_8037F724(position);
         }
     }
 }
@@ -1162,7 +1171,7 @@ void Em206EggMonster::fn_802C6DF4() {
             RotateY(mUnk14F4, M_PI);
             Scale(mUnk14F4, sWebScale);
             SetTranslation(mUnk14F4, atn::Vector3(3.0f, 0.0f, 0.0f));
-            atn::Matrix3x4 matrix = *mUnk1524->mModel.GetNodeMatrix("spine");
+            atn::Matrix3x4 matrix = *mUnk1524->GetModel()->GetNodeMatrix("spine");
             PSMTXConcat(matrix.m, mUnk14F4.m, mUnk14F4.m);
         } else {
             atn::Vector3 rotation = GetDirectionRotation(mUnk14DC);

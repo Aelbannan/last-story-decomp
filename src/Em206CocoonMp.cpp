@@ -1135,7 +1135,7 @@ void Em206CocoonMp::StartDown() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotion(0, 0x16A, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 0.1f);
-    BattleTask::GetInstance()->fn_80108F38(vfunc41(), 0x4000);
+    BattleTask::GetInstance()->fn_80108F38(GetChantCountPos(), 0x4000);
 }
 
 void Em206CocoonMp::GetSyncState(SyncState* state) {
@@ -1169,7 +1169,7 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
             }
         }
         if (cocoonState->mActionMode == 15 && mActionMode != 15) {
-            BattleTask::GetInstance()->fn_80108F38(vfunc41(), 0x4000);
+            BattleTask::GetInstance()->fn_80108F38(GetChantCountPos(), 0x4000);
         }
     }
     mActionMode = cocoonState->mActionMode;

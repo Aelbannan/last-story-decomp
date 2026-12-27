@@ -82,6 +82,7 @@ public:
     void fn_8028DF34();                    // mode 13: tackle
     void fn_8028E1A0();                    // mode 15: claw
     void fn_8028E488();                    // mode 16: turn on the ground
+    void ControlTakeOff();  // inlined, the name is descriptive
     void fn_8028E800();                    // mode 18: stun
     void fn_8028EDC4();                    // mode 19: damage on the ground
     void fn_8028EF20();                    // mode 20: damage in the air
@@ -114,7 +115,6 @@ public:
     void StartTakeOff();
     void UpdateGroundWait();  // action mode 14, inlined in LoopExecute (0x80288E38), the name is descriptive
     bool IsStunEnable(int mode) const;
-    void LookAtCenter();
     bool IsWaitEnd();
 
 

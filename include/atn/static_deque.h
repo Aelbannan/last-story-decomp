@@ -14,7 +14,10 @@ public:
     public:
         iterator(static_deque* deque, unsigned int index) : mDeque(deque), mIndex(index) {}
         T& operator*() const { return (*mDeque)[mIndex]; }
-        T* operator->() const { return &(*mDeque)[mIndex]; }
+        T* operator->() const {
+            unsigned int index = (mDeque->mHead + mIndex) % N;
+            return &mDeque->mItems[index];
+        }
         iterator& operator++() {
             ++mIndex;
             return *this;

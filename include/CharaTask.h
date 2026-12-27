@@ -212,7 +212,7 @@ public:
         return false;
     }
     virtual int GetOverrideAttackBonus(int a, const CharaTask* b) const { return -1; }  // slot 40 0x80041A20
-    virtual atn::Vector3 vfunc41() { return mPosition + atn::Vector3(0.0f, 15.0f, 0.0f); }  // slot 41 0x800EF324 (GetChantCountPos)
+    virtual atn::Vector3 GetChantCountPos() const { return mPosition + atn::Vector3(0.0f, 15.0f, 0.0f); }  // slot 41 0x800EF324
     virtual bool GetWallSlashTarget(atn::Vector3& target) const { return false; }  // slot 42 0x800EF31C
     virtual boost::function<void()> GetSpecialWallSlashFunc(CharaTask* chara) {  // slot 43 0x800EF310
         return 0;
@@ -461,17 +461,10 @@ public:
     void fn_801698E4(const atn::Vector3& a);                                      // ControlFallDead
     void fn_8016A504(const atn::Vector3& position, const atn::Vector3& rotation);  // ControlGmkCoffinGetUp
     void fn_8016AB0C(GimmickCommon* gimmick, Np131LivingArmor* armor);            // ControlGmkBreakArmor
-    void StartPushedAvoid(const atn::Vector3& direction, CharaTask* other);
+    // Starts ControlPushedAvoid after several pushes. Inlined in 0x8013CB68, where the direction is a temporary that is
+    // calculated before the tests; the name is descriptive.
+    void AddPush(const atn::Vector3& direction, CharaTask* other);
     void fn_8016BBCC(const atn::Vector3& direction, int time, int motionNo);      // ControlOttotto
-    // Inlined in 0x8013CB68, where the direction is a temporary that is calculated before the tests; the name is descriptive.
-    void AddPush(const atn::Vector3& direction, CharaTask* other) {
-        if (mCtrlMode != 6 || mUnk560 == 0x68) {
-            mUnk13F8 += 2;
-            if (mUnk13F8 > 6) {
-                StartPushedAvoid(direction, other);
-            }
-        }
-    }
     void StartStool();
     void fn_8016BEDC(CharaTask* enemy, atn::Vector3 offset);               // ControlThrust
     void fn_8016C1E0(CharaTask* enemy);                                           // ControlThrustForCrab
@@ -731,6 +724,8 @@ public:
     }
     const CharaParam* GetParam() const { return mParam; }                        // 0x804D63DC
     const AiParam* GetUnk64() const { return mUnk64; }                 // inlined in 0x8001794C and 0x80014A5C
+    // Counter for work that is not done in every frame, inlined in 0x8013CB68 and 0x80145334. The name is descriptive.
+    int GetUpdateCount() const { return mUnk1390 + mUnk80; }
     int GetUnk80() const { return mUnk80; }                            // inlined in 0x8001794C
     Protector* GetUnk680(int index) const { return mUnk680[index]; }                // 0x804D63EC
     void SetIdTable(const CharaIdTable* table) { mUnk60 = table; }               // 0x804D6488

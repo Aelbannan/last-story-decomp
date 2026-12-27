@@ -111,10 +111,6 @@ inline bool Em203GreaterDaemon::IsStunEnable(int mode) const {
     return true;
 }
 
-inline void Em203GreaterDaemon::LookAtCenter() {
-    mRotation.y = GetRotation((mUnk1978 - mPosition).GetNormalize()).y;
-}
-
 inline bool Em203GreaterDaemon::IsWaitEnd() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 2.0f) {
         mRotation.y = GetRotation((mUnk1978 - mPosition).GetNormalize()).y;
@@ -353,21 +349,9 @@ void Em203GreaterDaemon::LoopExecute() {
             case 14:
                 UpdateGroundWait();
                 break;
-            case 17: {
-                float start = 24.999f;
-                float length = 20.0f;
-                float frame = mModel.GetMotionFrame(0);
-                if (frame >= start && frame < start + length) {
-                    mPosition += mUnk151C / length * atn::RenderConfig::instance_->mFrameStep;
-                    mRotation.y += mUnk1528 / length * atn::RenderConfig::instance_->GetFrameStep();
-                } else if (mModel.GetMotionFrame(0) > start + length) {
-                    LookAtCenter();
-                }
-                if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0) - 2.0f) {
-                    fn_8028F4AC();
-                }
+            case 17:
+                ControlTakeOff();
                 break;
-            }
             case 18:
                 fn_8028E800();
                 break;
@@ -1106,6 +1090,21 @@ void Em203GreaterDaemon::fn_8028E488() {
     }
     if (frame >= mModel.GetMotionEndFrame(0)) {
         fn_8028B75C(0);
+    }
+}
+
+void Em203GreaterDaemon::ControlTakeOff() {
+    float start = 24.999f;
+    float length = 20.0f;
+    float frame = mModel.GetMotionFrame(0);
+    if (frame >= start && frame < start + length) {
+        mPosition += mUnk151C / length * atn::RenderConfig::instance_->GetFrameStep();
+        mRotation.y += mUnk1528 / length * atn::RenderConfig::instance_->GetFrameStep();
+    } else if (mModel.GetMotionFrame(0) > start + length) {
+        mRotation.y = GetRotation((mUnk1978 - mPosition).GetNormalize()).y;
+    }
+    if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0) - 2.0f) {
+        fn_8028F4AC();
     }
 }
 

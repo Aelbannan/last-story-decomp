@@ -42,6 +42,9 @@ public:
     void fn_802C3EDC();
     void fn_802C42D4();
     void fn_802C4480();
+    void ControlEndNearTarget();                                // inlined in LoopExecute, descriptive name
+    void ControlWeb();                                          // inlined in LoopExecute, descriptive name
+    void StartWeb(CharaTask* target, atn::Vector3 position);    // inlined in LoopExecute, descriptive name
     void fn_802C4858();                                         // starts to throw at mUnk1584
     void fn_802C4B70();                                         // starts to die
     void fn_802C4E80(int damage, float distance, float angle);  // damages gimmicks in front of it

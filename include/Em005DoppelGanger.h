@@ -31,6 +31,11 @@ public:
     virtual void UpdateDamageSphere();              // slot 19 0x802529CC
     virtual void vfunc58();                         // slot 58 0x80253684
 
+    // These four are inlined in LoopExecute, the names are descriptive.
+    void ControlAttackSetup();
+    void ControlThrow();
+    void PlayTargetOutEfp();
+    void UpdateHate();
     void fn_80252E6C();
     void fn_802531F4();
     int GetUnk14BC() const { return mUnk14BC; }  // inlined in 0x80251344: two compares that are not joined
@@ -44,8 +49,6 @@ public:
     void ChangeState(int state);
     void PlayTargetEfp();  // inlined in 0x80252E6C
     void ControlMove();
-    void ControlAttackSetup();  // action 5, inlined in 0x80251344
-    void ControlThrow();        // action 9, inlined in 0x80251344
 
     int mUnk14B0;                   // +0x14B0, 0x80250A5C
     int mUnk14B4;                   // +0x14B4, 0x80250A60

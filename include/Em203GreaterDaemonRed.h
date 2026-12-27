@@ -61,6 +61,7 @@ public:
     void fn_802953C8();                    // turns to the target, 3 degrees per frame
     void fn_80296268();                    // chooses the next action in the air
     void fn_80296B8C(int force);           // chooses the next action on the ground
+    void MoveToPoint();  // inlined in 0x80296DB8, the name is descriptive
     void fn_80296DB8();                    // mode 6 and 7: flies to mUnk1540
     void SetUnk1530(const atn::Vector3& a) { mUnk1530 = a; }  // inlined in 0x802956D8
     void fn_80297114();                    // mode 8: flare
