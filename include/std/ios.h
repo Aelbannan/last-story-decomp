@@ -55,9 +55,10 @@ public:
 
     enum event { erase_event, imbue_event, copyfmt_event };
     // The library's own functions store and compare these as types of one or two bytes (0x8068B610, 0x8068DCF8): it was
-    // built with the smallest enums, the game was not. The members that hold them have fixed types for that reason.
-    typedef unsigned short fmtflags;
-    enum {
+    // built with the smallest enums, the game was not. The pragma gives the two enums that size in both.
+#pragma push
+#pragma enumsalwaysint off
+    enum fmtflags {
         boolalpha = 0x1,
         dec = 0x2,
         fixed = 0x4,
@@ -77,7 +78,16 @@ public:
         basefield = dec | oct | hex,
         floatfield = scientific | fixed
     };
+#pragma pop
+    friend fmtflags operator|(fmtflags a, fmtflags b) { return (fmtflags)((int)a | (int)b); }
+    friend fmtflags operator&(fmtflags a, fmtflags b) { return (fmtflags)((int)a & (int)b); }
+    friend fmtflags operator~(fmtflags a) { return (fmtflags)~(int)a; }
+    friend fmtflags& operator|=(fmtflags& a, fmtflags b) { return a = a | b; }
+    friend fmtflags& operator&=(fmtflags& a, fmtflags b) { return a = a & b; }
+#pragma push
+#pragma enumsalwaysint off
     enum iostate { goodbit = 0, badbit = 1, eofbit = 2, failbit = 4 };
+#pragma pop
     enum openmode { app = 1, ate = 2, binary = 4, in = 8, out = 0x10, trunc = 0x20 };
     friend iostate operator|(iostate a, iostate b) { return (iostate)((int)a | (int)b); }
     friend iostate operator&(iostate a, iostate b) { return (iostate)((int)a & (int)b); }
@@ -89,8 +99,8 @@ public:
 
     virtual ~ios_base();  // 0x8068B50C
 
-    iostate rdstate() const { return (iostate)mState; }
-    iostate exceptions() const { return (iostate)mExceptions; }
+    iostate rdstate() const { return mState; }
+    iostate exceptions() const { return mExceptions; }
     void exceptions(iostate mask) {  // inlined in 0x8023FD90
         mExceptions = mask;
         if (mRdbuf == 0) {
@@ -116,8 +126,7 @@ public:
 
     fmtflags setf(fmtflags value, fmtflags mask) {
         fmtflags old = flags();
-        mFlags &= ~mask;
-        mFlags |= value & mask;
+        mFlags = (mFlags & ~mask) | (value & mask);
         return old;
     }
     void unsetf(fmtflags mask) { mFlags &= ~mask; }
@@ -170,9 +179,9 @@ protected:
     void* mRdbuf;               // +0x24, ios_base does not know charT
     streamsize mPrecision;      // +0x28
     streamsize mWidth;          // +0x2C
-    unsigned short mFlags;      // +0x30
-    unsigned char mState;       // +0x32
-    unsigned char mExceptions;  // +0x33
+    fmtflags mFlags;            // +0x30
+    iostate mState;             // +0x32
+    iostate mExceptions;        // +0x33
 };
 
 // sizeof 0xC

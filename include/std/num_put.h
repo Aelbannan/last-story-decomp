@@ -419,7 +419,7 @@ inline OutputIterator put_padded(OutputIterator out, ios_base& str, charT fill, 
     if (str.width() > n) {
         pad = str.width() - n;
     }
-    unsigned int adjust = str.flags() & ios_base::adjustfield;
+    ios_base::fmtflags adjust = str.flags() & ios_base::adjustfield;
     if (adjust != ios_base::left && adjust != ios_base::internal) {
         out = put_fill(out, pad, fill);
     }
@@ -442,7 +442,7 @@ inline OutputIterator put_padded(OutputIterator out, ios_base& str, charT fill, 
     if (str.width() > prefix_size + n) {
         pad = str.width() - (prefix_size + n);
     }
-    unsigned int adjust = str.flags() & ios_base::adjustfield;
+    ios_base::fmtflags adjust = str.flags() & ios_base::adjustfield;
     if (adjust != ios_base::left && adjust != ios_base::internal) {
         out = put_fill(out, pad, fill);
     }
