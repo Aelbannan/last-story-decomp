@@ -56,7 +56,7 @@ enum DWCMatchRole {
 };
 
 // The names are those in the log messages.
-enum DWCMatchState {
+typedef enum DWCMatchState {
     DWC_MATCH_STATE_INIT = 0,
     DWC_MATCH_STATE_CL_WAITING = 1,
     DWC_MATCH_STATE_CL_SEARCH_HOST = 2,
@@ -82,7 +82,7 @@ enum DWCMatchState {
     DWC_MATCH_STATE_SEARCH_OWN = 22,
     DWC_MATCH_STATE_SV_SYN_CLOSE_WAIT = 23,
     DWC_MATCH_STATE_NUM = 24
-};
+} DWCMatchState;
 
 // NAT negotiation in progress, 0xC bytes
 typedef struct DWCNNInfo {
@@ -141,7 +141,7 @@ typedef struct DWCMatchControl {
     /* 0x660 */ DWCNodeInfo mNewNode;
     /* 0x690 */ DWCNodeInfo mNextNode;
     /* 0x6C0 */ BOOL mIsMeshMaking;
-    /* 0x6C4 */ int mMeshState; // DWCMatchState
+    /* 0x6C4 */ DWCMatchState mMeshState;
     /* 0x6C8 */ DWCNodeInfo mMeshNode;
     /* 0x6F8 */ u16 mQr2Port;
     /* 0x6FC */ u32 mQr2Ip;
@@ -157,7 +157,7 @@ typedef struct DWCMatchControl {
     /* 0x728 */ s64 mUnk728;
     /* 0x730 */ s64 mConnectTime;
     /* 0x738 */ DWCNNInfo mNNInfo;
-    /* 0x744 */ int mState; // DWCMatchState
+    /* 0x744 */ DWCMatchState mState;
     /* 0x748 */ u8 mUnk748;
     /* 0x749 */ u8 mFriendIndex;
     /* 0x74A */ u8 mUnk74A[6];
@@ -269,7 +269,7 @@ void fn_806C9CE0(const u8* message, u32 size);
 BOOL fn_806CB4C0(void); // TRUE if this console is the backup of the server
 int fn_806CB8F0(BOOL isForced); // tells the clients which consoles are alive
 BOOL fn_806CCB40(void);
-void fn_806CCB70(int state);
+void fn_806CCB70(DWCMatchState state);
 BOOL fn_806CCC70(void);
 void fn_806CCC90(void); // forgets all consoles
 int fn_806CCCB0(void); // number of consoles

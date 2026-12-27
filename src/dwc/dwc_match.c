@@ -136,7 +136,7 @@ typedef struct MatchKey {
     /* 0x8 */ const void* mValue;
 } MatchKey;
 
-static const char* DWCi_GetStateName(int state);
+static const char* DWCi_GetStateName(DWCMatchState state);
 
 static const int sSelectRates[] = { 3, 3, 2, 2, 1, 1 };
 
@@ -361,6 +361,15 @@ u32 fn_806B3C20(void) {
     }
 
     return DWCi_GetControl()->mGroupId;
+}
+
+// All consoles of the list count as alive now. The name is descriptive.
+static void DWCi_ResetAliveTimes(void) {
+    int i;
+
+    for (i = 0; i < DWCi_GetControl()->mNodeList.mNodeNum; i++) {
+        fn_806CE700(fn_806CCED0(i)->mAid);
+    }
 }
 
 BOOL fn_806B3C40(BOOL suspend, DWCSuspendCallback callback, void* param) {
@@ -604,9 +613,7 @@ void fn_806B42B0(u8 type, u8 maxNodeNum, const char* filter, DWCConnectCallback 
 }
 
 static void DWCi_CreateGroupId(void) {
-    DWCMatchControl* control = DWCi_GetControl();
-    u32 random = fn_806ABB70(10000000) + 100000000;
-    u32 groupId = control->mProfileId + random;
+    u32 groupId = DWCi_GetControl()->mProfileId + fn_806ABB70(10000000) + 100000000;
 
     fn_806A76B0(DWC_INFO, "Create New Group ID:%u\n", groupId);
     DWCi_GetControl()->mGroupId = groupId;
@@ -1037,9 +1044,7 @@ void fn_806B5860(BOOL isMatching) {
                     fn_806CB550(FALSE);
                     fn_806A76B0(DWC_INFO, "I am New Server!!\n");
                     DWCi_GetControl()->mServerPollingTime = 0;
-                    for (i = 0; i < DWCi_GetControl()->mNodeList.mNodeNum; i++) {
-                        fn_806CE700(fn_806CCED0(i)->mAid);
-                    }
+                    DWCi_ResetAliveTimes();
                     if (DWCi_GetControl()->mSuspendRequest != SUSPEND_NONE) {
                         DWCi_AutoSuspendComplete();
                     }
@@ -1554,12 +1559,27 @@ void fn_806B9820(u8 aid, u16 type, u32* message) {
     }
 }
 
-void fn_806BAC80(const u32* data) {
+// Closes the consoles that the server does not see any more. The name is descriptive.
+static void DWCi_CheckDeadAid(u32 bitmap) {
+    u32 deadBitmap;
     u8 aid;
+
+    deadBitmap = fn_806B0F80();
+    deadBitmap = deadBitmap & (deadBitmap ^ bitmap);
+    if (deadBitmap != 0) {
+        fn_806A76B0(DWC_RECV, "check dead aid: dead aidBitmap is %08x.\n", deadBitmap);
+        for (aid = 0; aid < DWC_NODE_MAX; aid++) {
+            if (deadBitmap & (1 << aid)) {
+                fn_806B1A00(aid);
+            }
+        }
+    }
+}
+
+void fn_806BAC80(const u32* data) {
     u32 profileId = DWCi_SwapEndian(data[0]);
     u32 bitmap = DWCi_SwapEndian(data[1]);
     u32 pollingId = DWCi_SwapEndian(data[2]);
-    u32 deadBitmap;
     DWCNodeInfo* server;
 
     fn_806A76B0(DWC_RECV, "Received Polling packet from pid %d(%08x).\n", profileId, bitmap);
@@ -1577,16 +1597,7 @@ void fn_806BAC80(const u32* data) {
         return;
     }
 
-    deadBitmap = fn_806B0F80();
-    deadBitmap = deadBitmap & (deadBitmap ^ bitmap);
-    if (deadBitmap != 0) {
-        fn_806A76B0(DWC_RECV, "check dead aid: dead aidBitmap is %08x.\n", deadBitmap);
-        for (aid = 0; aid < DWC_NODE_MAX; aid++) {
-            if (deadBitmap & (1 << aid)) {
-                fn_806B1A00(aid);
-            }
-        }
-    }
+    DWCi_CheckDeadAid(bitmap);
 }
 
 BOOL fn_806BAE10(int error, int code, int profileId) {
@@ -2150,7 +2161,7 @@ BOOL fn_806BCD40(u8 command, int profileId, u32 ip, u16 port, const u32* data, i
             u32 reply[DWC_COMMAND_DATA_MAX];
             DWCNodeInfo node;
             u32 matchType = DWCi_SwapEndian(data[0]);
-            u32 isGroupId;
+            BOOL isGroupId;
             u32 connectionType;
             u32 checkValue;
             BOOL isMesh;
@@ -2426,8 +2437,8 @@ BOOL fn_806BCD40(u8 command, int profileId, u32 ip, u16 port, const u32* data, i
         }
 
         case COMMAND_NEW_PID_AID: {
-            int clientProfileId;
             u8 aid;
+            int clientProfileId;
 
             if (fn_806CD150() == TRUE) {
                 fn_806CCB70(DWC_MATCH_STATE_CL_WAITING);
@@ -2631,9 +2642,7 @@ BOOL fn_806BCD40(u8 command, int profileId, u32 ip, u16 port, const u32* data, i
                 DWCi_GetControl()->mPollingTime = DWCi_GetTick();
                 if (isDown && DWCi_GetControl()->mState == DWC_MATCH_STATE_CL_SVDOWN_2) {
                     fn_806CCB70(DWC_MATCH_STATE_CL_WAITING);
-                    for (i = 0; i < DWCi_GetControl()->mNodeList.mNodeNum; i++) {
-                        fn_806CE700(fn_806CCED0(i)->mAid);
-                    }
+                    DWCi_ResetAliveTimes();
                 }
             }
             break;
@@ -2834,6 +2843,7 @@ u8 fn_806BFEA0(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGrou
                 u8* userData, BOOL isMesh) {
     u8 result;
     int connectedNum;
+    int maxNum;
 
     if (DWCi_IsServerLocked()) {
         fn_806A76B0(DWC_DEBUG, "*** this server is locked!!!\n");
@@ -2872,7 +2882,8 @@ u8 fn_806BFEA0(int profileId, u32 qr2Ip, u32 qr2Port, u32 matchType, BOOL isGrou
     }
 
     connectedNum = fn_806B0DE0();
-    if (DWCi_GetControl()->mMaxNodeNum + 1 == connectedNum) {
+    maxNum = DWCi_GetControl()->mMaxNodeNum + 1;
+    if (maxNum == connectedNum) {
         DWCi_GetControl()->mDenyReason = DENY_FULL;
         result = 3;
     } else if (DWCi_GetControl()->mState == DWC_MATCH_STATE_SEARCH_OWN) {
@@ -3290,9 +3301,7 @@ void fn_806C1AC0(int step) {
                 DWCi_GetControl()->mUnk757 = TRUE;
             }
             break;
-        case 3: {
-            int i;
-
+        case 3:
             fn_806A76B0(DWC_MATCH_NN, "Accepted connectionCompleted matching!\n");
             DWCi_GetControl()->mIsConnected = TRUE;
             DWCi_GetControl()->mUnk721 = 0;
@@ -3317,11 +3326,8 @@ void fn_806C1AC0(int step) {
             }
             DWCi_GetControl()->mClientProfileId = 0;
             DWCi_GetControl()->mIsCanceling = FALSE;
-            for (i = 0; i < DWCi_GetControl()->mNodeList.mNodeNum; i++) {
-                fn_806CE700(fn_806CCED0(i)->mAid);
-            }
+            DWCi_ResetAliveTimes();
             break;
-        }
     }
 
     if (DWCi_GetControl()->mServerBrowser != NULL) {
@@ -3398,9 +3404,10 @@ BOOL fn_806C3270(void) {
     DWCNodeInfo* node;
     u8 index;
     int dataNum = 0;
+    int nodeNum = DWCi_GetControl()->mNodeList.mNodeNum;
 
-    if (DWCi_GetControl()->mUnk748 < DWCi_GetControl()->mNodeList.mNodeNum - 1) {
-        index = DWCi_GetControl()->mNodeList.mNodeNum - 1 - DWCi_GetControl()->mUnk748;
+    if (DWCi_GetControl()->mUnk748 < nodeNum - 1) {
+        index = nodeNum - 1 - DWCi_GetControl()->mUnk748;
         fn_806A76B0(DWC_MATCH_NN, "Send client-client link request(%d).\n", index);
         fn_806CCB70(DWC_MATCH_STATE_SV_WAIT_CL_LINK);
         node = fn_806CCED0(index);
@@ -3830,9 +3837,10 @@ BOOL fn_806C50A0(int profileId, int command, int clientProfileId) {
 
                 time = DWC_TICKS_TO_MSEC(time - DWCi_GetControl()->mCancelSynTime) / 2;
                 if (time > 300) {
-                    time -= 300;
-                    if (time > DWCi_GetControl()->mUnk75A) {
-                        DWCi_GetControl()->mUnk75A = time;
+                    u64 latency = time - 300;
+
+                    if (latency > DWCi_GetControl()->mUnk75A) {
+                        DWCi_GetControl()->mUnk75A = latency;
                     }
                 }
 
@@ -3918,7 +3926,7 @@ BOOL fn_806C57F0(void) {
 
 int fn_806C5C10(int result) {
     int code;
-    int error;
+    DWCErrorType error;
 
     if (result == GP_NO_ERROR) {
         return 0;
@@ -3927,19 +3935,19 @@ int fn_806C5C10(int result) {
     fn_806A76B0(DWC_ERROR, "Match, GP error %d\n", result);
     switch (result) {
         case GP_MEMORY_ERROR:
-            error = 9;
+            error = DWC_ERROR_FATAL;
             code = -1;
             break;
         case GP_PARAMETER_ERROR:
-            error = 9;
+            error = DWC_ERROR_FATAL;
             code = -2;
             break;
         case GP_NETWORK_ERROR:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -10;
             break;
         case GP_SERVER_ERROR:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -20;
             break;
     }
@@ -3949,7 +3957,7 @@ int fn_806C5C10(int result) {
 
 int fn_806C5EB0(int result) {
     int code;
-    int error;
+    DWCErrorType error;
 
     if (result == sbe_noerror) {
         return 0;
@@ -3958,27 +3966,27 @@ int fn_806C5EB0(int result) {
     fn_806A76B0(DWC_ERROR, "Match, SB error %d\n", result);
     switch (result) {
         case sbe_socketerror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -50;
             break;
         case sbe_dnserror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -30;
             break;
         case sbe_connecterror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -20;
             break;
         case sbe_dataerror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -40;
             break;
         case sbe_allocerror:
-            error = 9;
+            error = DWC_ERROR_FATAL;
             code = -1;
             break;
         case sbe_paramerror:
-            error = 9;
+            error = DWC_ERROR_FATAL;
             code = -2;
             break;
     }
@@ -3988,7 +3996,7 @@ int fn_806C5EB0(int result) {
 
 int fn_806C6180(int result) {
     int code;
-    int error;
+    DWCErrorType error;
 
     if (result == e_qrnoerror) {
         return 0;
@@ -3997,23 +4005,23 @@ int fn_806C6180(int result) {
     fn_806A76B0(DWC_ERROR, "Match, QR2 error %d\n", result);
     switch (result) {
         case e_qrwsockerror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -50;
             break;
         case e_qrbinderror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -60;
             break;
         case e_qrdnserror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -30;
             break;
         case e_qrconnerror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -80;
             break;
         case e_qrnochallengeerror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -20;
             break;
     }
@@ -4034,7 +4042,7 @@ int fn_806C6180(int result) {
 
 int fn_806C6470(int result) {
     int code;
-    int error;
+    DWCErrorType error;
 
     if (result == GT2Success) {
         return 0;
@@ -4043,33 +4051,33 @@ int fn_806C6470(int result) {
     fn_806A76B0(DWC_ERROR, "Match, GT2 error %d\n", result);
     switch (result) {
         case GT2OutOfMemory:
-            error = 9;
+            error = DWC_ERROR_FATAL;
             code = -1;
             break;
         case GT2Rejected:
         case GT2DuplicateAddress:
-            error = 0;
+            error = DWC_ERROR_NONE;
             code = 0;
             result = 0;
             break;
         case GT2NetworkError:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -10;
             break;
         case GT2AddressError:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -30;
             break;
         case GT2TimedOut:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -70;
             break;
         case GT2NegotiationError:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -80;
             break;
     }
-    if (error != 0) {
+    if (error != DWC_ERROR_NONE) {
         fn_806B9500(error, code - 87000);
     }
     return result;
@@ -4077,7 +4085,7 @@ int fn_806C6470(int result) {
 
 static int DWCi_HandleNNError(int result) {
     int code;
-    int error;
+    DWCErrorType error;
 
     if (result == ne_noerror) {
         return 0;
@@ -4086,15 +4094,15 @@ static int DWCi_HandleNNError(int result) {
     fn_806A76B0(DWC_ERROR, "Match, NN error %d\n", result);
     switch (result) {
         case ne_allocerror:
-            error = 9;
+            error = DWC_ERROR_FATAL;
             code = -1;
             break;
         case ne_socketerror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -50;
             break;
         case ne_dnserror:
-            error = 6;
+            error = DWC_ERROR_NETWORK;
             code = -30;
             break;
     }
@@ -4577,6 +4585,8 @@ void fn_806C9810(unsigned int ip, unsigned short port, void* param) {
 }
 
 void fn_806C9880(int cookie, void* param) {
+    int result;
+
     fn_806A76B0(DWC_MATCH_NN, "Got NN request, cookie = %x.\n", cookie);
     if (!fn_806B12F0() && DWCi_GetControl()->mNextNode.mProfileId != 0) {
         fn_806A76B0(DWC_MATCH_NN, "But I'm waiting new client...\n", cookie);
@@ -4602,7 +4612,8 @@ void fn_806C9880(int cookie, void* param) {
         DWCi_GetControl()->mUnk724 = cookie;
     }
     DWCi_GetControl()->mUnk728 = 0;
-    if (DWCi_HandleNNError(fn_806BC4C0(TRUE, cookie, &DWCi_GetControl()->mNewNode)) == 0) {
+    result = fn_806BC4C0(TRUE, cookie, &DWCi_GetControl()->mNewNode);
+    if (DWCi_HandleNNError(result) == 0) {
         DWCi_GetControl()->mLastCommand.mCommand = 0xFF;
     }
 }
@@ -4692,6 +4703,9 @@ static void DWCi_StopMeshNN(void) {
 }
 
 static int DWCi_HandleNNResult(int result) {
+    DWCErrorType error;
+    int code;
+
     if (result == nr_success) {
         return 0;
     }
@@ -4699,17 +4713,18 @@ static int DWCi_HandleNNResult(int result) {
     fn_806A76B0(DWC_WARN, "Match, NN result %d\n", result);
     switch (result) {
         case nr_deadbeatpartner:
-            result = nr_deadbeatpartner;
-            break;
+            return nr_deadbeatpartner;
         case nr_inittimeout:
-            result = nr_inittimeout;
-            break;
+            return nr_inittimeout;
         case nr_pingtimeout:
-            result = nr_pingtimeout;
-            break;
+            return nr_pingtimeout;
         default:
-            fn_806B9500(6, -86009);
+            error = DWC_ERROR_NETWORK;
+            code = -9;
             break;
+    }
+    if (error != DWC_ERROR_NONE) {
+        fn_806B9500(error, code - 86000);
     }
     return result;
 }
@@ -5149,10 +5164,11 @@ BOOL fn_806CCB40(void) {
            DWCi_GetControl()->mState == DWC_MATCH_STATE_CL_SVDOWN_3;
 }
 
-void fn_806CCB70(int state) {
-    int oldState = DWCi_GetControl()->mState;
+void fn_806CCB70(DWCMatchState state) {
+    DWCMatchControl* control = DWCi_GetControl();
 
-    if (oldState != state) {
+    if (control->mState != state) {
+        DWCMatchState oldState = DWCi_GetControl()->mState;
         s64 oldTime = sStateTime;
         int time;
         int seconds;
@@ -5331,7 +5347,7 @@ BOOL fn_806CD150(void) {
     return TRUE;
 }
 
-static const char* DWCi_GetStateName(int state) {
+static const char* DWCi_GetStateName(DWCMatchState state) {
     static const char* sNames[DWC_MATCH_STATE_NUM] = {
         "DWC_MATCH_STATE_INIT",
         "DWC_MATCH_STATE_CL_WAITING",

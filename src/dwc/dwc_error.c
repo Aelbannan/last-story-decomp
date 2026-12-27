@@ -2,8 +2,6 @@
 
 // The last error of the library. It stays until fn_806A70E0 clears it, a fatal error stays for good.
 
-#define DWC_ERROR_FATAL 9
-
 static int sLastError = 0;
 static int sErrorCode = 0;
 

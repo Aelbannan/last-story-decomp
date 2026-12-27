@@ -50,6 +50,13 @@ enum DWCReportFlag {
 void fn_806A76A0(u32 flags);
 void fn_806A76B0(int flag, const char* format, ...);
 
+// Kinds of errors. 0x806CA040 shows that the variables have an enum type: a test of the constant is not folded there.
+typedef enum DWCErrorType {
+    DWC_ERROR_NONE = 0,
+    DWC_ERROR_NETWORK = 6,
+    DWC_ERROR_FATAL = 9
+} DWCErrorType;
+
 // Error state of the library: get, test, set (error, detailed code), clear.
 int fn_806A7020(int* code, int* type);
 BOOL fn_806A7110(void);
