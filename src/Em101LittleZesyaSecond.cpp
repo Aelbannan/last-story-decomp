@@ -25,13 +25,6 @@
 extern "C" {
 }
 
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline void Em101LittleZesyaSecond::ResetAction() {
     mUnk14BC = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
@@ -71,7 +64,7 @@ inline void Em101LittleZesyaSecond::StartAttack() {
     mUnk598 = 0;
     atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
     direction.fn_800F7FF0();
-    mRotation.y = GetRotation(direction).y;
+    mRotation.y = atn::fn_80011034(direction).y;
 }
 
 inline void Em101LittleZesyaSecond::PlayEfp(const atn::EfpFile& efp, int group) {
@@ -555,7 +548,7 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3& position, float& angle) {
     }
     int no = GameTask::instance_->mUnk10D8->fn_803C1560(position, 0, 0, 0, -1.0f, 1);
     position = GameTask::instance_->mUnk10D8->mUnk98[no - 1].mPosition;
-    angle = GetRotation(mUnk14B8->mPosition - position).y;
+    angle = atn::fn_80011034(mUnk14B8->mPosition - position).y;
 }
 
 int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,

@@ -30,12 +30,6 @@ extern "C" {
 bool fn_803ABE54(const atn::Vector3& start, const atn::Vector3& end, float radius);
 }
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 SpecialEnemyBase::SpecialEnemyBase(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mSetPoint(point) {
     mStatus.mUnk18 |= 0x1;
@@ -140,7 +134,7 @@ void SpecialEnemyBase::fn_805A4258() {
         atn::Vector3 move = mPointMove.mUnk58;
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         } else {
             rotation = mRotation;
         }
@@ -234,10 +228,6 @@ void SpecialEnemyBase::fn_805A4A20(const EventFlag& flag, int value) {
     }
 }
 
-static inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).fn_8000D3A4();
-}
-
 bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
     if (point.mMatrix == 0 || point.mRadius <= 0.0f || !point.mEnable) {
         return false;
@@ -255,7 +245,7 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
         target.mCenter = atn::GetTranslation(*point.mMatrix) + point.mOffset;
         target.mRadius = point.mRadius;
         atn::Sphere sphere = target;
-        float distance = GetDistance(sphere.mCenter, game->mCamera.mCamera.GetPosition());
+        float distance = sphere.mCenter.GetDistance(game->mCamera.mCamera.GetPosition());
         atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
         atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
         atn::Matrix3x4 matrix = game->mCamera.mCamera.mInverseViewMtx;

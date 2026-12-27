@@ -18,8 +18,6 @@
 
 CrossbowMenuTask* lbl_8087F120 = 0;
 
-static int sUnk8087DAA0 = 412;
-
 static CrossbowMenuTask::ArrowIcon sUnk80782900[7] = {
     { 0, atn::Color(190.0f / 255.0f, 100.0f / 255.0f, 240.0f / 255.0f, 1.0f) },
     { 1, atn::Color(1.0f, 100.0f / 255.0f, 100.0f / 255.0f, 1.0f) },
@@ -79,7 +77,7 @@ void CrossbowMenuTask::fn_801E9544() {
                 mUnk160 = 0;
             }
         }
-        mItemIds.push_back(sUnk8087DAA0);
+        mItemIds.push_back(412);
     } else {
         int found = 0;
         for (unsigned int i = 0; i < arrowSet->mUnk04.size(); i++) {

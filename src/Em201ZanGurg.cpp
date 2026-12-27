@@ -25,12 +25,6 @@ extern "C" {
 // Looks at a node of a model.
 }
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline void Em201ZanGurg::StartMotion(int motionNo, int loop) {
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -60,7 +54,7 @@ inline void Em201ZanGurg::StartChant() {
 inline void Em201ZanGurg::StartDamage(const atn::Vector3& direction) {
     mActionMode = 11;
     SetControlMode(6);
-    mRotation.y = GetRotation(direction).y;
+    mRotation.y = atn::fn_80011034(direction).y;
     StartMotion(53, 0);
 }
 
@@ -69,7 +63,7 @@ inline void Em201ZanGurg::StartGuard(const CharaTask* attacker) {
     mActionMode = 12;
     SetControlMode(6);
     mUnk560 = 10;
-    mRotation.y = GetRotation(attacker->mPosition - mPosition).y;
+    mRotation.y = atn::fn_80011034(attacker->mPosition - mPosition).y;
     StartMotion(466, 0);
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->fn_803EA77C(this, 0, 0, 1.0f, 10.0f);
@@ -83,7 +77,7 @@ inline void Em201ZanGurg::SelectAction() {
         atn::Vector3 target = mUnk14B8->GetPosition();
         atn::Vector3 direction = target - mPosition;
         float distance = direction.fn_8000D3A4();
-        atn::Vector3 rotation = GetRotation(direction.GetNormalize());
+        atn::Vector3 rotation = atn::fn_80011034(direction.GetNormalize());
         float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));  // not used
         if (mUnk14C4 == 0 && mUnk16E8 != 0) {
             if (distance < 30.0f) {
@@ -286,7 +280,7 @@ void Em201ZanGurg::fn_80263CF0() {
         atn::Vector3 move = mPointMove.mUnk58;
         speed = move.fn_8000D3A4();
         if (speed > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
         if (mUnk560 == 4) {
@@ -327,7 +321,7 @@ void Em201ZanGurg::fn_802640FC() {
         atn::Vector3 target = mUnk14B8->GetPosition();
         atn::Vector3 direction = target - mPosition;
         float distance = direction.fn_8000D3A4();
-        atn::Vector3 rotation = GetRotation(direction.GetNormalize());
+        atn::Vector3 rotation = atn::fn_80011034(direction.GetNormalize());
         float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));  // not used
         if (rand() % (100 / mUnk16E4) == 0 || distance > 30.0f) {
             mActionMode = 0;

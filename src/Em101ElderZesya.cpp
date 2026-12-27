@@ -42,20 +42,6 @@ static const int sBarrierElement[4] = {3, 0, 1, 4};
 
 static atn::Vector3 sBarrierSize(35.0f, 80.0f, 1.0f);
 
-static inline float LengthXZ(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
-
-static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
-static inline atn::Matrix3x4 RotAxisMatrix(const atn::Vector3& axis, float angle) {
-    atn::Matrix3x4 matrix;
-    PSMTXRotAxisRad(matrix.m, (const Vec*)&axis, angle);
-    return matrix;
-}
-
 static inline float GetRate(float value, float max) {
     return value / max;
 }
@@ -364,10 +350,10 @@ void Em101ElderZesya::LoopExecute() {
         offsets[0] = atn::Vector3(0.0f, 0.0f, 0.0f);
         offsets[1] = atn::Vector3(-sBarrierSize.x, 0.0f, -sBarrierSize.x);
         atn::Matrix3x4 leftMatrix = atn::RotMatrix('y', rotation.y);
-        Transform(leftMatrix, offsets[1]);
+        offsets[1].fn_80011410(leftMatrix);
         offsets[2] = atn::Vector3(sBarrierSize.x, 0.0f, -sBarrierSize.x);
         atn::Matrix3x4 rightMatrix = atn::RotMatrix('y', rotation.y);
-        Transform(rightMatrix, offsets[2]);
+        offsets[2].fn_80011410(rightMatrix);
         float angles[3];
         angles[0] = 0.0f;
         angles[1] = -(float)M_PI / 2.0f;
@@ -591,7 +577,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
         mDamageSpheres[1].mPosition.y += 30.0f;
         mDamageSpheres[1].mPosition.y += -10.0f;
         atn::Vector3 offset(0.0f, 0.0f, -1.0f);
-        Transform(atn::RotMatrix('y', barrier.mPoint->mRotationY), offset);
+        offset.fn_80011410(atn::RotMatrix('y', barrier.mPoint->mRotationY));
         mDamageSpheres[1].mPosition += offset;
         mDamageSpheres[1].mUnk00 = 0;
         if (barrier.mState == 2) {
@@ -679,7 +665,7 @@ void Em101ElderZesya::fn_80258A50() {
                     atn::Vector3 direction(forward);
                     float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
                     atn::Vector3 axis = fn_8014052C();
-                    Transform(RotAxisMatrix(axis, (float)M_PI / 4.0f * rate), direction);
+                    direction.fn_80011410(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
                     param.mTarget = control->GetUnk14();
                     if (i > 0) {
@@ -856,7 +842,7 @@ void Em101ElderZesya::fn_802598DC() {
     float minLength = 1e16f;
     int index = -1;
     for (unsigned int i = 0; i < mHighJumpAttackPoint.size(); i++) {
-        float length = LengthXZ(center - mHighJumpAttackPoint[i]);
+        float length = (center - mHighJumpAttackPoint[i]).fn_801C3910();
         if (minLength > length) {
             minLength = length;
             index = i;
@@ -873,11 +859,11 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
     position.y += -10.0f;
     atn::Vector3 rotation(0.0f, barrier.mPoint->mRotationY, 0.0f);
     atn::Vector3 leftOffset(-sBarrierSize.x, 0.0f, -sBarrierSize.x);
-    Transform(atn::RotMatrix('y', rotation.y), leftOffset);
+    leftOffset.fn_80011410(atn::RotMatrix('y', rotation.y));
     atn::Vector3 leftPosition = position + leftOffset;
     atn::Vector3 leftRotation(0.0f, barrier.mPoint->mRotationY - (float)M_PI / 2.0f, 0.0f);
     atn::Vector3 rightOffset(sBarrierSize.x, 0.0f, -sBarrierSize.x);
-    Transform(atn::RotMatrix('y', rotation.y), rightOffset);
+    rightOffset.fn_80011410(atn::RotMatrix('y', rotation.y));
     atn::Vector3 rightPosition = position + rightOffset;
     atn::Vector3 rightRotation(0.0f, barrier.mPoint->mRotationY + (float)M_PI / 2.0f, 0.0f);
     atn::EffectManager::instance_->GroupClear(&barrier, 0, 1);

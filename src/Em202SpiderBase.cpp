@@ -27,17 +27,6 @@ static const float PI = 3.1415927f;
 // Color of the body while the guard is disabled. Em202_01_BSpider uses it too (0x80270568).
 extern const atn::Color lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 
-// Functions without a declaration in the shared headers; the names are unknown.
-static inline float LengthXZ(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
-
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline int Em202SpiderBase::GetNeedleWaitFrame() const {
     return mNeedle != 0 ? mNeedle->mEffect.mUnk54 : 90;
 }
@@ -423,7 +412,7 @@ void Em202SpiderBase::fn_802847CC() {
         atn::Vector3 move(mPointMove.mUnk58);
         distance = move.fn_8000D3A4();
         if (distance > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
         const CharaTask* target = mUnk1580;
         move = target->mPosition - mPosition;
@@ -456,7 +445,7 @@ void Em202SpiderBase::fn_80284CC8() {
         }
     }
     atn::Vector3 difference = mUnk1580->mPosition - mPosition;
-    float distance = LengthXZ(difference);
+    float distance = difference.fn_801C3910();
     if (mUnk1594 < 0) {
         SetControlMode(3);
         if (distance <= mNeedleDist) {
@@ -525,7 +514,7 @@ void Em202SpiderBase::fn_80285064() {
             } else {
                 frame = mModel.GetMotionFrame(0);
                 if (frame >= 7.0f && frame < 8.0f) {
-                    atn::Vector3 rotation = GetRotation(mUnk1580->fn_80148B0C(0)->mPosition - mPosition);
+                    atn::Vector3 rotation = atn::fn_80011034(mUnk1580->fn_80148B0C(0)->mPosition - mPosition);
                     if (rotation.y - mRotation.y >= mNeedleTheta / 2.0f) {
                         rotation.y = mNeedleTheta / 2.0f;
                     } else if (rotation.y - mRotation.y <= -mNeedleTheta / 2.0f) {
@@ -581,8 +570,8 @@ void Em202SpiderBase::fn_802857B4() {
 void Em202SpiderBase::fn_80285B7C() {
     atn::Vector3 rotation;
     atn::Vector3 difference = mUnk1580->mPosition - mPosition;
-    float distance = LengthXZ(difference);
-    rotation = GetRotation(difference);
+    float distance = difference.fn_801C3910();
+    rotation = atn::fn_80011034(difference);
     float tackleDistance = GetTackleDistance();
     if (mUnk1554 >= mEscapeCount && !mBasePoints.empty()) {
         fn_802878EC(mUnk1580);
@@ -611,8 +600,8 @@ void Em202SpiderBase::fn_80285FA0() {
     float rate = 1.0f;
     atn::Vector3 rotation;
     atn::Vector3 difference = mUnk1580->mPosition - mPosition;
-    distance = LengthXZ(difference);
-    rotation = GetRotation(difference);
+    distance = difference.fn_801C3910();
+    rotation = atn::fn_80011034(difference);
     if (mUnk1554 >= mEscapeCount && !mBasePoints.empty()) {
         fn_802878EC(mUnk1580);
         return;
@@ -643,7 +632,7 @@ void Em202SpiderBase::fn_80285FA0() {
         }
         if (mUnk158C == 0) {
             distance = tackleDistance * (1.0f - distance / tackleDistance);
-            rotation = distance <= 0.0f ? mRotation : GetRotation(difference.GetNormalize());
+            rotation = distance <= 0.0f ? mRotation : atn::fn_80011034(difference.GetNormalize());
             rotation.y -= PI;
         } else if (mUnk158C == 1) {
             distance = 0.0f;
@@ -651,7 +640,7 @@ void Em202SpiderBase::fn_80285FA0() {
             distance *= distance / tackleDistance;
         }
         const CharaTask* target = mUnk1580;
-        mRotation.y = GetRotation(target->mPosition - mPosition).y;
+        mRotation.y = atn::fn_80011034(target->mPosition - mPosition).y;
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
         mUnk1590--;
     }
@@ -660,8 +649,8 @@ void Em202SpiderBase::fn_80285FA0() {
 void Em202SpiderBase::fn_802868A0() {
     atn::Vector3 rotation;
     atn::Vector3 difference = mUnk1564 - mPosition;
-    float distance = LengthXZ(difference);
-    rotation = GetRotation(difference);
+    float distance = difference.fn_801C3910();
+    rotation = atn::fn_80011034(difference);
     if (distance < 20.0f) {
         SetControlMode(3);
         mUnk1554 = 0;
@@ -710,7 +699,7 @@ void Em202SpiderBase::fn_80286CB0(CharaTask* target) {
         mUnk560 = 4;
         mUnk590 = BattleTask::instance_->GetHitId();
         atn::Vector3 position(target->mPosition);
-        mRotation = GetRotation((position - mPosition).GetNormalize());
+        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
@@ -731,7 +720,7 @@ void Em202SpiderBase::fn_8028702C(CharaTask* target) {
         SetControlMode(3);
         ResetAction();
         atn::Vector3 position(target->mPosition);
-        atn::Vector3 rotation = GetRotation((position - mPosition).GetNormalize());
+        atn::Vector3 rotation = atn::fn_80011034((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.y = rotation.y;
         mRotation.z = 0.0f;
@@ -749,7 +738,7 @@ int Em202SpiderBase::fn_80287400(CharaTask* target, int mode) {
         return 0;
     }
     mUnk1540 = mRotation.y;
-    mUnk1544 = GetRotation(target->mPosition - mPosition).y;
+    mUnk1544 = atn::fn_80011034(target->mPosition - mPosition).y;
     float angle = atn::NormalizeAngle(mUnk1544 - mUnk1540);
     if (-PI / 8.0f < angle && angle < PI / 8.0f) {
         return 0;
@@ -803,9 +792,9 @@ void Em202SpiderBase::fn_802878EC(CharaTask* target) {
     int id = -1;
     mUnk1560 = 0;
     for (int i = 0; i < mBasePoints.size(); i++) {
-        float distance = LengthXZ(mBasePoints[i]->mPosition - mPosition);
+        float distance = (mBasePoints[i]->mPosition - mPosition).fn_801C3910();
         atn::Vector3 direction = mBasePoints[i]->mPosition - mPosition;
-        float targetAngle = GetRotation(direction.GetNormalize()).y;
+        float targetAngle = atn::fn_80011034(direction.GetNormalize()).y;
         float angle = atn::NormalizeAngle(targetAngle - mRotation.y);
         if (angle > PI / 2 || angle < -PI / 2) {
             distance *= 2.0f;

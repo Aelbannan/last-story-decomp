@@ -33,18 +33,6 @@ static const atn::Vector3 lbl_807C8318(-130.0f, 0.0f, 26.81f);
 
 static int lbl_8087F3D8;  // set once per frame after the search for a copied magic area, cleared by Draw
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
-// Turns a vector around the y axis.
-static inline void RotateY(atn::Vector3& v, float angle) {
-    atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
 // Position on the other side of the mirror.
 static inline float GetMirrorZ(float z) {
     return 2.0f * lbl_807C830C.z - z;
@@ -53,7 +41,7 @@ static inline float GetMirrorZ(float z) {
 // Direction that a rotation looks to. The name is descriptive.
 static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    RotateY(front, rotation.y);
+    front.fn_80011410(atn::RotMatrix('y', rotation.y));
     return front;
 }
 
@@ -148,7 +136,7 @@ inline void Em005DoppelGanger::ControlMove() {
         atn::Vector3 move = mPointMove.mUnk58;
         speed = move.fn_8000D3A4();
         if (speed > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
         fn_8013A258();
@@ -657,7 +645,7 @@ void Em005DoppelGanger::ControlAttackSetup() {
 void Em005DoppelGanger::ControlThrow() {
     if (mAIData.mTarget != 0) {
         atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
-        mRotation = GetRotation(direction);
+        mRotation = atn::fn_80011034(direction);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ChangeAction(0);

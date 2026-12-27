@@ -24,16 +24,6 @@
 
 static const float PI = 3.1415927f;
 
-static inline float LengthXZ(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
-
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 // Is condition 19 or 24 set.
 inline bool Em202MothersSpider::IsGuardDisabled() const {
     return (mStatus.mUnk0C & 0x80000) == 0x80000 || (mStatus.mUnk0C & 0x1000000) == 0x1000000;
@@ -395,7 +385,7 @@ void Em202MothersSpider::vfunc61() {
         atn::Vector3 move(mPointMove.mUnk58);
         distance = move.fn_8000D3A4();
         if (distance > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
         const CharaTask* target = mUnk14D4;
         move = target->mPosition - mPosition;
@@ -431,7 +421,7 @@ void Em202MothersSpider::vfunc62() {
     if (mUnk14D4 != 0 && mUnk14DC >= mUnk1524) {
         if (mUnk14E0 <= 0 && (mStatus.mUnk0C & 4) != 4 && mUnk1908.empty()) {
             vfunc86();
-        } else if (LengthXZ(mUnk14D4->mPosition - mPosition) <= mUnk1504) {
+        } else if ((mUnk14D4->mPosition - mPosition).fn_801C3910() <= mUnk1504) {
             if (mUnk14E4 % 5 == 0) {
                 vfunc77();
             } else {
@@ -450,11 +440,11 @@ void Em202MothersSpider::vfunc81() {
     mModel.SetMotion(0, 328, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mUnk18EC->mPosition - mPosition;
     direction.fn_800F7FF0();
-    mRotation = GetRotation(direction);
+    mRotation = atn::fn_80011034(direction);
     mUnk18F0 = 0;
     atn::EffectManager::instance_->GroupClear(&mUnk1538[0], 103, 1);
     mUnk18EC->SetPosition(mPosition + direction * 45.0f);
-    mUnk18EC->mRotation = GetRotation(direction);
+    mUnk18EC->mRotation = atn::fn_80011034(direction);
     mUnk18EC->fn_8015C3A8(this);
     int id;
     if (mUnk18EC->mType == 0) {

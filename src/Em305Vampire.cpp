@@ -26,21 +26,6 @@ extern "C" {
 // Finds what a sphere that moves from position by velocity hits first.
 }
 
-static inline bool IsZero(const atn::Vector3& v) {
-    return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f;
-}
-
-static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 static inline atn::Vector3 Rotate(const atn::Matrix3x4& matrix, const atn::Vector3& v) {
     atn::Vector3 result(v);
     PSMTXMultVec(matrix.m, (const Vec*)&result, (Vec*)&result);
@@ -391,8 +376,8 @@ void Em305Vampire::UpdateCollision() {
         matrix->m[0][3] = 0.0f;
         matrix->m[1][3] = 0.0f;
         matrix->m[2][3] = 0.0f;
-        Transform(*matrix, startOffset);
-        Transform(*matrix, endOffset);
+        startOffset.fn_80011410(*matrix);
+        endOffset.fn_80011410(*matrix);
         start += startOffset;
         end += endOffset;
         mColliCapsule.Set(start, end, mUnk5B0);
@@ -422,7 +407,7 @@ void Em305Vampire::fn_802EA490() {
         if (distance < 0.0001f) {
             rotation = mRotation;
         } else {
-            rotation = GetRotation(direction.GetNormalize());
+            rotation = atn::fn_80011034(direction.GetNormalize());
         }
         if (mWeakenType == 1) {
             speed *= mUnk1538 * (mSpeed1st + mXxxSpeed);
@@ -497,7 +482,7 @@ void Em305Vampire::fn_802EAC70() {
     }
     if (mUnk14F4 != 0) {
         atn::Vector3 direction = mUnk14F4->mPosition - mPosition;
-        mRotation.y = GetRotation(direction.GetNormalize()).y;
+        mRotation.y = atn::fn_80011034(direction.GetNormalize()).y;
     }
 }
 
@@ -560,7 +545,7 @@ void Em305Vampire::fn_802EB1F4() {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
         } else {
-            mRotation.y += (GetRotation(distance.GetNormalize()).y - mRotation.y) * 0.2f;
+            mRotation.y += (atn::fn_80011034(distance.GetNormalize()).y - mRotation.y) * 0.2f;
         }
     } else if (mUnk14F8 == 1) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -692,12 +677,12 @@ void Em305Vampire::fn_802EBBA8() {
         mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
         mUnk1518 = mUnk14F4->GetPosition() - mPosition;
         mUnk1518.y = 0.0f;
-        if (IsZero(mUnk1518)) {
+        if (mUnk1518.IsZero()) {
             atn::Matrix3x4 matrix(atn::RotMatrix('y', mRotation.y));
             mUnk1518 = Rotate(matrix, atn::Vector3(0.0f, 0.0f, 1.0f));
         }
         mUnk1518.fn_800F7FF0();
-        mRotation = GetRotation(mUnk1518);
+        mRotation = atn::fn_80011034(mUnk1518);
         mUnk1518 *= 5.0f;
     }
 }

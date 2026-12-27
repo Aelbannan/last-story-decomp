@@ -32,16 +32,8 @@ static inline atn::Vector3 GetViewDirection(const atn::RenderManager* render) {
     return (render->mCamera.GetTarget() - render->mCamera.GetPosition()).GetNormalize();
 }
 
-static inline float Length(const atn::Vector3& v) {
-    return PSVECMag((const Vec*)&v);
-}
-
 static inline float LengthSquare(const atn::Vector3& v) {
     return PSVECSquareMag((const Vec*)&v);
-}
-
-static inline void Normalize(atn::Vector3& v) {
-    PSVECNormalize((const Vec*)&v, (Vec*)&v);
 }
 
 static inline void SetRotation(atn::Vector3& rotation, const atn::Vector3& direction) {
@@ -221,8 +213,8 @@ void ChaseManager::LoopExecute() {
         !player->GetUnk12A7_40() && !player->IsUnkM()) {
         atn::Vector3 position = player->mPosition;
         atn::Vector3 direction = mTargetPosition - position;
-        float distance = Length(direction);
-        Normalize(direction);
+        float distance = direction.fn_8000D3A4();
+        direction.fn_800F7FF0();
         if (GetDirectionType() == 1) {
             direction.y = 0.0f;
         }

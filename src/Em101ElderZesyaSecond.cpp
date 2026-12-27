@@ -27,13 +27,6 @@
 
 static const char* const sBarrierSounds[] = {"SE_SP007_001", "SE_SP007_003"};
 
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline void Em101ElderZesyaSecond::ResetAction() {
     mUnk14D4 = 0;
     mUnk14D8 = 0;
@@ -394,7 +387,7 @@ void Em101ElderZesyaSecond::fn_8025B9EC() {
         atn::Vector3 move(mPointMove.mUnk58);
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {
-            direction = GetRotation(move.GetNormalize());
+            direction = atn::fn_80011034(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
         fn_8013A258();

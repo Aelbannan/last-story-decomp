@@ -30,18 +30,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
-// Turns a vector around the y axis.
-static inline void RotateY(atn::Vector3& v, float angle) {
-    atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
 inline void Em001Necromancer::ChangeAction(int action) {
     mUnk1514 = 0;
     mUnk1518 = 0;
@@ -413,7 +401,7 @@ void Em001Necromancer::fn_80245F14() {
         atn::Vector3 move = mPointMove.mUnk58;
         speed = move.fn_8000D3A4();
         if (speed > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
         fn_8013A258();
@@ -542,7 +530,7 @@ void Em001Necromancer::fn_80246914(atn::Vector3 direction) {
     atn::Vector3 speed = direction;
     speed.y *= 0.3f;
     mUnk6B8 = speed;
-    mUnk15B0 = GetRotation(atn::Vector3(-normal.x, -normal.y, -normal.z));
+    mUnk15B0 = atn::fn_80011034(atn::Vector3(-normal.x, -normal.y, -normal.z));
     fn_800EB7A0();
 }
 
@@ -640,7 +628,8 @@ void Em001Necromancer::fn_80247258() {
             atn::Vector3 rotation = mRotation;
             atn::Vector3 offset(0.0f, 0.0f, 14.0f);
             if (count > 1) {
-                RotateY(offset, mRotation.y - 0.4f * (float)M_PI + i * (0.8f * (float)M_PI / (count - 1)));
+                offset.fn_80011410(
+                    atn::RotMatrix('y', mRotation.y - 0.4f * (float)M_PI + i * (0.8f * (float)M_PI / (count - 1))));
             }
             position += offset;
             atn::ColliEntry entry;

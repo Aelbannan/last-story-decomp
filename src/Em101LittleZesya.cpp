@@ -28,24 +28,13 @@
 extern "C" {
 }
 
-static inline float LengthXZ(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
-
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vector3& position, float& angle) {
     if (target == 0) {
         return;
     }
     int no = GameTask::instance_->mUnk10D8->fn_803C1560(target->mPosition, 0, 0, 0, -1.0f, 1);
     position = GameTask::instance_->mUnk10D8->mUnk98[no - 1].mPosition;
-    angle = GetRotation(target->mPosition - position).y;
+    angle = atn::fn_80011034(target->mPosition - position).y;
     atn::Vector3 difference = position - target->mPosition;
     difference.y = 0.0f;
     if (difference.fn_8000D3A4() > 40.0f) {
@@ -79,7 +68,7 @@ inline void Em101LittleZesya::StartAttack() {
     mUnk598 = 0;
     atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
     direction.fn_800F7FF0();
-    mRotation.y = GetRotation(direction).y;
+    mRotation.y = atn::fn_80011034(direction).y;
 }
 
 inline void Em101LittleZesya::StartSlash() {
@@ -152,7 +141,7 @@ inline int Em101LittleZesya::GetNearestPoint(const atn::Vector3& position) {
     float minLength = 1e16f;
     int index = -1;
     for (unsigned int i = 0; i < mHighJumpAttackPoint.size(); i++) {
-        float length = LengthXZ(position - mHighJumpAttackPoint[i]);
+        float length = (position - mHighJumpAttackPoint[i]).fn_801C3910();
         if (minLength > length) {
             minLength = length;
             index = i;
@@ -501,7 +490,7 @@ void Em101LittleZesya::fn_8025F07C() {
     const wchar_t* format = lbl_8087F1E4->GetText(84);
     atn::swprintf(text, format, mUnk60->mName);
     BattleTask::instance_->fn_80109828(text);
-    atn::Vector3 rotation(0.0f, GetRotation(mPosition - mUnk1590).y, 0.0f);
+    atn::Vector3 rotation(0.0f, atn::fn_80011034(mPosition - mUnk1590).y, 0.0f);
     SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlWarp(this, mUnk1590, rotation));
 }
 

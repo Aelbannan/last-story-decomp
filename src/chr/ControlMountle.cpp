@@ -16,20 +16,6 @@
 
 namespace chr {
 
-// Values of a jump for the shortest and the longest distance; the names are descriptive.
-static float sMountleMoveMin = 1.0f;
-static float sMountleMoveMax = 2.0f;
-static float sMountleSpeedMin = 1.5f;
-static float sMountleSpeedMax = 2.0f;
-static float sMountleFrameMin = 10.0f;
-static float sMountleFrameMax = 15.0f;
-static float sWallMoveMin = 1.0f;
-static float sWallMoveMax = 2.0f;
-static float sWallSpeedMin = 1.5f;
-static float sWallSpeedMax = 2.0f;
-static float sWallFrameMin = 10.0f;
-static float sWallFrameMax = 15.0f;
-
 ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& a, float b)
     : ControlBase(owner) {
     mOwner->SetUnk560(3);
@@ -335,14 +321,14 @@ bool ControlJump::fn_801C2198(atn::Vector3& move, const atn::Vector3& direction)
         ((entry.mUnk3C & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
         end = entry.mUnk04 - entry.mUnk28 * 5.0f;
         float distance = (end - start).fn_8000D3A4();
-        move.y = atn::Lerp(sMountleMoveMin, sMountleMoveMax, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
-        mUnk2C = atn::Lerp(sMountleSpeedMin, sMountleSpeedMax, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
+        move.y = atn::Lerp(1.0f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
+        mUnk2C = atn::Lerp(1.5f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
         mUnk20 = end;
         mUnk20.y = mOwner->GetPosition().y;
         mUnk08 = end - start;
         mUnk08.y = 0.0f;
         mUnk08.fn_800F7FF0();
-        mUnk38 = atn::Lerp(sMountleFrameMin, sMountleFrameMax, MIN(1.0f, MAX(0.0f, (distance - 30.0f) / 40.0f)));
+        mUnk38 = atn::Lerp(10.0f, 15.0f, MIN(1.0f, MAX(0.0f, (distance - 30.0f) / 40.0f)));
         model->SetMotionSpeed(0, 15.0f / mUnk38);
         mUnk38 = model->GetMotionEndFrame(0);
         result = true;
@@ -354,14 +340,14 @@ bool ControlJump::fn_801C2198(atn::Vector3& move, const atn::Vector3& direction)
     if (fn_801404F8()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0) != 0 &&
         ((entry.mUnk3C & 0x400) == 0x400 || Config::instance_->mPlayer.mWallMountleTest != 0)) {
         float distance = (entry.mUnk04 - start).fn_8000D3A4();
-        move.y = atn::Lerp(sWallMoveMin, sWallMoveMax, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
-        mUnk2C = atn::Lerp(sWallSpeedMin, sWallSpeedMax, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
+        move.y = atn::Lerp(1.0f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
+        mUnk2C = atn::Lerp(1.5f, 2.0f, MIN(1.0f, MAX(0.0f, (distance - 20.0f) / 40.0f)));
         mUnk20 = entry.mUnk04;
         mUnk20.y = mOwner->GetPosition().y + 10.0f;
         mUnk08 = end - start;
         mUnk08.y = 0.0f;
         mUnk08.fn_800F7FF0();
-        mUnk38 = atn::Lerp(sWallFrameMin, sWallFrameMax, MIN(1.0f, MAX(0.0f, (distance - 30.0f) / 50.0f)));
+        mUnk38 = atn::Lerp(10.0f, 15.0f, MIN(1.0f, MAX(0.0f, (distance - 30.0f) / 50.0f)));
         model->SetMotionSpeed(0, 15.0f / mUnk38);
         mUnk38 = model->GetMotionEndFrame(0);
         result = true;

@@ -79,19 +79,9 @@ static const CapsuleNode sCapsuleNodes[11] = {
 };
 
 // The next functions are inlined; their names are descriptive.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation = direction;
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
-static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
 static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
-    Transform(atn::RotMatrix('y', rotation.y), front);
+    front.fn_80011410(atn::RotMatrix('y', rotation.y));
     return front;
 }
 
@@ -230,7 +220,7 @@ inline void Em206CocoonMp::StartDash() {
     } else {
         mUnk14F8.Set(0.0f, 0.0f, 1.0f);
     }
-    mRotation = GetRotation(mUnk14F8);
+    mRotation = atn::fn_80011034(mUnk14F8);
 }
 
 inline void Em206CocoonMp::StartTurn() {
@@ -584,7 +574,7 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
     }
     newRotation.y = y;
     atn::Vector3 move(0.0f, 0.0f, 1.0f);
-    Transform(atn::RotMatrix('y', newRotation.y), move);
+    move.fn_80011410(atn::RotMatrix('y', newRotation.y));
     if (power > 1.0f / 3.0f) {
         move *= 1.0f / 3.0f * speed;
         mUnk14E8 = 1;
@@ -620,7 +610,7 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
     atn::Vector3 moved = move + (position - oldPosition);
     float angle = 0.0f;
     if (moved.GetSquareLength() > 0.001f && power > 0.001f) {
-        angle = atn::NormalizeAngle(GetRotation(moved.GetNormalize()).y - mRotation.y);
+        angle = atn::NormalizeAngle(atn::fn_80011034(moved.GetNormalize()).y - mRotation.y);
     }
     angle *= 2.0f;
     mUnk584 = MAX(MIN(mUnk584 - 0.5f * angle, (float)M_PI / 3.0f), -(float)M_PI / 3.0f);
@@ -692,7 +682,7 @@ void Em206CocoonMp::fn_802BD118() {
         } else {
             power = direction.fn_8000D3A4();
         }
-        rotation = GetRotation(direction);
+        rotation = atn::fn_80011034(direction);
     } else if (mCtrlMode == 6) {
         fn_8013A258();
         return;
@@ -870,8 +860,8 @@ void Em206CocoonMp::fn_802BE2A0() {
     if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 58.0f) {
         float time = mModel.GetMotionSpeed(0) * atn::RenderConfig::instance_->GetFrameStep();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        Transform(atn::RotMatrix('y', mRotation.y), front);
-        atn::Vector3 rotation = GetRotation(mUnk152C);
+        front.fn_80011410(atn::RotMatrix('y', mRotation.y));
+        atn::Vector3 rotation = atn::fn_80011034(mUnk152C);
         float turn = time * (0.15f * (rotation.y - mRotation.y));
         mRotation.y = atn::NormalizeAngle(mRotation.y + turn);
         if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 46.0f) {
@@ -880,7 +870,7 @@ void Em206CocoonMp::fn_802BE2A0() {
             int hitId = mUnk590;
             BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
         }
-        fn_802BC4EC(1.0f, GetRotation(front), 1.5f * (3.75f * time));
+        fn_802BC4EC(1.0f, atn::fn_80011034(front), 1.5f * (3.75f * time));
     }
 }
 
@@ -925,7 +915,7 @@ void Em206CocoonMp::fn_802BEAEC() {
 }
 
 void Em206CocoonMp::fn_802BEE44() {
-    atn::Vector3 dashRotation = GetRotation(mUnk14F8);
+    atn::Vector3 dashRotation = atn::fn_80011034(mUnk14F8);
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float rate = 1.0f;
@@ -1007,7 +997,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     } else {
         direction.fn_800F7FF0();
     }
-    atn::Vector3 targetRotation = GetRotation(direction);
+    atn::Vector3 targetRotation = atn::fn_80011034(direction);
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float rate = 1.0f;

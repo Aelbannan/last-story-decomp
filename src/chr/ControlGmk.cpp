@@ -14,8 +14,6 @@
 
 namespace chr {
 
-static float sUnk8087DA08 = -0.5f;
-
 ControlGmkCoffinOpening::ControlGmkCoffinOpening(CharaTask* owner, const atn::Vector3& position, float angle)
     : ControlBase(owner), mUnk08(0) {
     mOwner->mActionMode = 0;
@@ -120,7 +118,7 @@ int ControlGmkCoffinGetUp::VFunc01() {
         } else if (model.GetMotionFrame(0) >= 3.0f) {
             atn::Vector3 position;
             position = mOwner->GetPosition();
-            position.y = atn::Lerp(position.y, sUnk8087DA08, 0.25f);
+            position.y = atn::Lerp(position.y, -0.5f, 0.25f);
             mOwner->SetPosition(position);
         }
     }

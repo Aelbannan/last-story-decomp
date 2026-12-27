@@ -27,24 +27,10 @@
 
 static const float PI = 3.1415927f;
 
-// Angle of the breath at its start and at its end, in degrees.
-float lbl_8087DC38 = -15.0f;
-float lbl_8087DC3C = -70.0f;
-
-static inline float LengthXZ(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
-
 static inline atn::Matrix3x4 ZeroMatrix() {
     atn::Matrix3x4 result;
     memset(&result, 0, sizeof(result));
     return result;
-}
-
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
 }
 
 inline void Em203GreaterDaemon::Unk1674::Clear() {
@@ -88,7 +74,7 @@ inline void Em203GreaterDaemon::StartTakeOff() {
     int no = scene->fn_803C1560(mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
     const gs::MovePoint* point = &scene->mUnk98[no - 1];
     mUnk151C = point->mPosition - mPosition;
-    mUnk1528 = atn::NormalizeAngle(GetRotation(mUnk1978 - point->mPosition).y - mRotation.y);
+    mUnk1528 = atn::NormalizeAngle(atn::fn_80011034(mUnk1978 - point->mPosition).y - mRotation.y);
     mUnk153C = 0;
 }
 
@@ -113,7 +99,7 @@ inline bool Em203GreaterDaemon::IsStunEnable(int mode) const {
 
 inline bool Em203GreaterDaemon::IsWaitEnd() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 2.0f) {
-        mRotation.y = GetRotation((mUnk1978 - mPosition).GetNormalize()).y;
+        mRotation.y = atn::fn_80011034((mUnk1978 - mPosition).GetNormalize()).y;
         return true;
     }
     return false;
@@ -290,7 +276,7 @@ bool Em203GreaterDaemon::Query() {
 inline void Em203GreaterDaemon::UpdateGroundWait() {
     atn::Vector3 target(mUnk14B0->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    LengthXZ(distance);
+    distance.fn_801C3910();
     if ((mStatus.mUnk0C & 4) != 4) {
         if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.4f) {
             mUnk14C0 = 4;
@@ -646,8 +632,8 @@ void Em203GreaterDaemon::fn_8028AFD8(int curve) {
             arrived = true;
         }
     } else {
-        float previousLength = LengthXZ(points[0] - mPosition);
-        float length = LengthXZ(points[2] - mPosition);
+        float previousLength = (points[0] - mPosition).fn_801C3910();
+        float length = (points[2] - mPosition).fn_801C3910();
         if (length < previousLength) {
             arrived = true;
         }
@@ -809,7 +795,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
                 GameScene* scene = GameTask::GetInstance()->GetScene();
                 int end = scene->fn_803C1560(mUnk1530->mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
                 mUnk151C = scene->mUnk98[end - 1].mPosition - mPosition;
-                mUnk1528 = atn::NormalizeAngle(GetRotation(mUnk1978 - mUnk1530->mPosition).y - mRotation.y);
+                mUnk1528 = atn::NormalizeAngle(atn::fn_80011034(mUnk1978 - mUnk1530->mPosition).y - mRotation.y);
                 return;
             }
         }
@@ -818,7 +804,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
         float end = mModel.GetMotionEndFrame(0) - 2.0f;
         if (mModel.GetMotionFrame(0) >= end) {
             fn_8028F4AC();
-            mRotation.y = GetRotation((mUnk1978 - mPosition).GetNormalize()).y;
+            mRotation.y = atn::fn_80011034((mUnk1978 - mPosition).GetNormalize()).y;
             GameScene* scene = GameTask::GetInstance()->GetScene();
             int no = scene->fn_803C1560(mUnk1530->mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
             mPosition = scene->mUnk98[no - 1].mPosition;
@@ -900,7 +886,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
             float rate = (mModel.GetMotionFrame(0) - 75.0f) / 75.0f;
             atn::Vector3 direction(0.0f, -1.0f, 0.0f);
             direction.fn_80011410(
-                atn::RotMatrixX(atn::math::DegreeToRadian(atn::Lerp(lbl_8087DC38, lbl_8087DC3C, rate))));
+                atn::RotMatrixX(atn::math::DegreeToRadian(atn::Lerp(-15.0f, -70.0f, rate))));
             direction.fn_80011410(atn::EulerMatrix(mRotation));
             mUnk1580 = atn::EulerMatrix(atn::fn_80011034(direction));
             const atn::Matrix3x4* matrix = mModel.GetNodeMatrix("chin");
@@ -926,7 +912,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
 void Em203GreaterDaemon::fn_8028CFE0() {
     if (mUnk14B4 == 0) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0) - 1.0f) {
-            mRotation.y = GetRotation((mUnk1978 - mPosition).GetNormalize()).y;
+            mRotation.y = atn::fn_80011034((mUnk1978 - mPosition).GetNormalize()).y;
             atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
             fn_8028F4AC();
             return;
@@ -1050,7 +1036,7 @@ void Em203GreaterDaemon::fn_8028DF34() {
 void Em203GreaterDaemon::fn_8028E1A0() {
     atn::Vector3 target(mUnk14B0->GetPosition());
     atn::Vector3 direction(target - mPosition);
-    LengthXZ(direction);
+    direction.fn_801C3910();
     direction.fn_800F7FF0();
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartGroundWait();
@@ -1082,7 +1068,7 @@ void Em203GreaterDaemon::fn_8028E488() {
             mPosition += direction * 50.0f * 0.2f;
         }
     } else {
-        mUnk1538 = GetRotation(direction).y;
+        mUnk1538 = atn::fn_80011034(direction).y;
     }
     if (frame >= mModel.GetMotionEndFrame(0)) {
         fn_8028B75C(0);
@@ -1097,7 +1083,7 @@ void Em203GreaterDaemon::ControlTakeOff() {
         mPosition += mUnk151C / length * atn::RenderConfig::instance_->GetFrameStep();
         mRotation.y += mUnk1528 / length * atn::RenderConfig::instance_->GetFrameStep();
     } else if (mModel.GetMotionFrame(0) > start + length) {
-        mRotation.y = GetRotation((mUnk1978 - mPosition).GetNormalize()).y;
+        mRotation.y = atn::fn_80011034((mUnk1978 - mPosition).GetNormalize()).y;
     }
     if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0) - 2.0f) {
         fn_8028F4AC();
@@ -1252,7 +1238,7 @@ void Em203GreaterDaemon::fn_8028F560() {
     mUnk1504 = GameTask::GetInstance()->GetScene()->fn_803C1560(mUnk152C->mPosition, fn_80179D44(), 0, 2, -1.0f, 1);
     mUnk1508 = GameTask::GetInstance()->GetScene()->fn_803C1560(mUnk152C->mPosition, fn_80179D44(), 0, 2, -1.0f, 1);
     mUnk151C = mUnk152C->mPosition - mPosition;
-    mRotation.y = GetRotation((mUnk1978 - mPosition).GetNormalize()).y;
+    mRotation.y = atn::fn_80011034((mUnk1978 - mPosition).GetNormalize()).y;
     mUnk1528 = -PI / 2.0f;
 }
 
@@ -1347,7 +1333,7 @@ void Em203GreaterDaemon::fn_8028FDB0() {
     direction.y = 0.0f;
     direction.fn_800F7FF0();
     mUnk1534 = mRotation.y;
-    mUnk1538 = GetRotation(direction).y;
+    mUnk1538 = atn::fn_80011034(direction).y;
 }
 
 void Em203GreaterDaemon::fn_80290088() {
@@ -1357,7 +1343,7 @@ void Em203GreaterDaemon::fn_80290088() {
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
     direction.fn_800F7FF0();
-    float angle = atn::NormalizeAngle(GetRotation(direction).y - mRotation.y);
+    float angle = atn::NormalizeAngle(atn::fn_80011034(direction).y - mRotation.y);
     mModel.SetUnk34C(1);
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1367,7 +1353,7 @@ void Em203GreaterDaemon::fn_80290088() {
         mModel.SetMotion(0, 0x159, 0.0f, 0, 1, 0.1f, 1);
     }
     mUnk1534 = mRotation.y;
-    mUnk1538 = GetRotation(direction).y;
+    mUnk1538 = atn::fn_80011034(direction).y;
 }
 
 void Em203GreaterDaemon::fn_8029055C() {
@@ -1392,7 +1378,7 @@ void Em203GreaterDaemon::fn_80290674() {
     atn::Vector3 rotation;
     offset.fn_80011410(atn::EulerMatrix(mRotation));
     position = mPosition + offset;
-    rotation = GetRotation(mUnk14B0->GetPosition() - position);
+    rotation = atn::fn_80011034(mUnk14B0->GetPosition() - position);
 }
 
 void Em203GreaterDaemon::fn_80290AB4() {
@@ -1489,10 +1475,10 @@ void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int no, bool attack) {
     mUnk1674[no].mUnk00.fn_800F7FF0();
     mUnk1674[no].mUnk00 *= 30.0f;
     mUnk1674[no].mUnk0C.SetIdentity();
-    mUnk1674[no].mUnk0C.Rotate(GetRotation(mUnk1674[no].mUnk00));
+    mUnk1674[no].mUnk0C.Rotate(atn::fn_80011034(mUnk1674[no].mUnk00));
     mUnk1674[no].mUnk0C.SetTranslation(target);
     atn::Vector3 distance(target - position);
-    atn::Vector3 rotation(GetRotation(distance));
+    atn::Vector3 rotation(atn::fn_80011034(distance));
     float length = distance.fn_8000D3A4();
     mUnk1674[no].mUnk3C.SetIdentity();
     mUnk1674[no].mUnk3C.SetTranslation(position);
@@ -1535,10 +1521,10 @@ void Em203GreaterDaemon::fn_802921F8() {
         atn::Vector3 target(mUnk1674[i].mUnk70->GetModel()->GetNodeMatrix("spine1")->GetTranslation());
         mUnk1674[i].mUnk00 = target - position;
         atn::Vector3 distance(target - position);
-        atn::Vector3 rotation(GetRotation(distance));
+        atn::Vector3 rotation(atn::fn_80011034(distance));
         float length = distance.fn_8000D3A4() / 50.0f;
         mUnk1674[i].mUnk0C.SetIdentity();
-        mUnk1674[i].mUnk0C.Rotate(GetRotation(mUnk1674[i].mUnk00));
+        mUnk1674[i].mUnk0C.Rotate(atn::fn_80011034(mUnk1674[i].mUnk00));
         mUnk1674[i].mUnk0C.SetTranslation(target);
         mUnk1674[i].mUnk3C.SetIdentity();
         mUnk1674[i].mUnk3C.SetTranslation(position);
@@ -1570,7 +1556,7 @@ bool Em203GreaterDaemon::fn_80292C9C() {
     float minLength = 1e16f;
     int index = -1;
     for (unsigned int i = 0; i < mFlyPoint.size(); i++) {
-        float length = LengthXZ(mFlyPoint[i]->mPosition - mPosition);
+        float length = (mFlyPoint[i]->mPosition - mPosition).fn_801C3910();
         if (length < minLength) {
             minLength = length;
             index = i;
@@ -1595,14 +1581,14 @@ bool Em203GreaterDaemon::fn_80292DB4() {
     float maxLength = 0.0f;
     int index = -1;
     for (unsigned int i = 0; i < mHoverPoint.size(); i++) {
-        float length = LengthXZ(mHoverPoint[i]->mPosition - mPosition);
+        float length = (mHoverPoint[i]->mPosition - mPosition).fn_801C3910();
         if (length > maxLength) {
             index = i;
             maxLength = length;
         }
     }
-    atn::NormalizeAngle(GetRotation(mUnk1978 - mHoverPoint[index]->mPosition).y);
-    atn::NormalizeAngle(GetRotation(mUnk1978 - mPosition).y);
+    atn::NormalizeAngle(atn::fn_80011034(mUnk1978 - mHoverPoint[index]->mPosition).y);
+    atn::NormalizeAngle(atn::fn_80011034(mUnk1978 - mPosition).y);
     mUnk1530 = mHoverPoint[index];
     mUnk151C = mUnk1530->mPosition - mPosition;
     mUnk151C.y = 0.0f;

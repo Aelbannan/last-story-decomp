@@ -30,17 +30,6 @@ extern "C" {
 float PSVECMag(const Vec* v);
 }
 
-static inline float Length(const atn::Vector3& v) {
-    return PSVECMag((const Vec*)&v);
-}
-
-// Rotation that points along a direction. Inlined, the name is descriptive.
-static inline atn::Vector3 GetDirectionRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation = direction;
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mUnk14D8(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mSkillId(1040),
       mSwingSkillId(1041), mSpitSkillId(1042), mWaitFrame(90), mHealCircle(0), mUnk14FC(0), mHealCircleMoveHpMin(0),
@@ -376,7 +365,7 @@ void Em205Ogre::vfunc64() {
                 atn::Vector3 move = mAIData.mPointMove.mUnk58;
                 distance = move.GetSquareLength();
                 if (distance > 0.0001f) {
-                    rotation = GetDirectionRotation(move.GetNormalize());
+                    rotation = atn::fn_80011034(move.GetNormalize());
                 } else {
                     rotation = mRotation;
                 }
@@ -390,7 +379,7 @@ void Em205Ogre::vfunc64() {
     } else if (mUnk560 == 4) {
         switch (mActionMode) {
             case 9: {
-                rotation = GetDirectionRotation(mUnk14D8);
+                rotation = atn::fn_80011034(mUnk14D8);
                 if (mAction.mState >= 2) {
                     float moveSpeed = mMoveSpeed;
                     atn::Vector3 move(0.0f, 0.0f, 0.30769232f * moveSpeed);
@@ -460,7 +449,7 @@ void Em205Ogre::vfunc64() {
                 break;
             }
             case 10: {
-                rotation = GetDirectionRotation(mUnk14D8);
+                rotation = atn::fn_80011034(mUnk14D8);
                 mModel.SetMotionSpeed(0, speed);
                 if (mAction.mState == 0) {
                     if (mModel.GetMotionFrame(0) >= 20.0f) {
@@ -542,7 +531,7 @@ void Em205Ogre::fn_802B9C5C() {
         for (unsigned int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
             if (effect != 0 && effect->IsActive() && fn_8021A984(effect->mSkill) && effect->fn_80599C94(this)) {
-                float distance = Length(effect->mPosition - mPosition) - 0.75f * effect->GetRadius();
+                float distance = (effect->mPosition - mPosition).fn_8000D3A4() - 0.75f * effect->GetRadius();
                 if (distance < nearest) {
                     mHealCircle = effect;
                     nearest = distance;

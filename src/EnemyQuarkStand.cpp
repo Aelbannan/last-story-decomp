@@ -59,12 +59,6 @@ static inline float RandF(float min, float max) {
     return min + (max - min) * (rand() / 32767.0f);
 }
 
-static inline atn::Vector3 Cross(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 result;
-    PSVECCrossProduct((const Vec*)&a, (const Vec*)&b, (Vec*)&result);
-    return result;
-}
-
 // Has the motion reached a frame.
 inline bool EnemyQuarkStand::IsMotionFrame(float frame) const {
     bool result = false;
@@ -1405,9 +1399,9 @@ void EnemyQuarkStand::fn_80350BF0() {
     start.y += 5.0f;
     atn::Vector3 end = start;
     if (mUnk17F0 == 0) {
-        end = start + Cross(mUnk15DC.mDirection.GetNormalize(), atn::Vector3(0.0f, 1.0f, 0.0f)) * 20.0f;
+        end = start + mUnk15DC.mDirection.GetNormalize().fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)) * 20.0f;
     } else {
-        end = start - Cross(mUnk15DC.mDirection.GetNormalize(), atn::Vector3(0.0f, 1.0f, 0.0f)) * 20.0f;
+        end = start - mUnk15DC.mDirection.GetNormalize().fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)) * 20.0f;
     }
     if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, 0x80000000, 0, 0)) {
         mUnk17F0 = !mUnk17F0;

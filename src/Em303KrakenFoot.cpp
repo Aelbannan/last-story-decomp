@@ -20,12 +20,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline void Em303KrakenFoot::ResetAction() {
     mUnk14B8 = 0;
     mUnk14BC = 0;
@@ -378,7 +372,7 @@ void Em303KrakenFoot::fn_802E37DC() {
         atn::Vector3 move = mPointMove.mUnk58;
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
         if (mActionMode == 11) {
             atn::Vector3 diff = mUnk1504->mPosition - mPosition;
@@ -514,7 +508,7 @@ bool Em303KrakenFoot::CanCatch(CharaTask* target) {
 
 void Em303KrakenFoot::fn_802E3EE8() {
     atn::Vector3 diff(mUnk14CC->mPosition.x - mPosition.x, 0.0f, mUnk14CC->mPosition.z - mPosition.z);
-    float angle = GetRotation(diff).y;
+    float angle = atn::fn_80011034(diff).y;
     if (mUnk14D0 == 0 && mModel.GetMotionFrame(0) >= 22.0f) {
         mRotation.y = angle;
         if (CanCatch(mUnk14CC)) {
@@ -602,7 +596,7 @@ void Em303KrakenFoot::fn_802E4D6C() {
     ChangeActionMode(12);
     StartMotion(322, 0.0f, 0, 1);
     atn::Vector3 diff(mUnk14CC->mPosition.x - mPosition.x, 0.0f, mUnk14CC->mPosition.z - mPosition.z);
-    float angle = GetRotation(diff).y;
+    float angle = atn::fn_80011034(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -613,7 +607,7 @@ void Em303KrakenFoot::fn_802E500C() {
     ChangeActionMode(13);
     StartMotion(333, 0.0f, 0, 1);
     atn::Vector3 diff(mUnk14CC->mPosition.x - mPosition.x, 0.0f, mUnk14CC->mPosition.z - mPosition.z);
-    float angle = GetRotation(diff).y;
+    float angle = atn::fn_80011034(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -624,7 +618,7 @@ void Em303KrakenFoot::fn_802E52AC() {
     ChangeActionMode(14);
     StartMotion(325, 0.0f, 0, 1);
     atn::Vector3 diff(mUnk14CC->mPosition.x - mPosition.x, 0.0f, mUnk14CC->mPosition.z - mPosition.z);
-    float angle = GetRotation(diff).y;
+    float angle = atn::fn_80011034(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }

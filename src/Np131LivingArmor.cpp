@@ -27,12 +27,6 @@ extern "C" {
 // Set by the first armor of a frame that looked for the gimmick near the player.
 static int sGimmickChecked;
 
-// Color of the effect at the beginning and at the end of the countdown.
-static float sStartBrightness = 0.8f;
-static float sEndBrightness = 1.0f;
-static float sStartAlpha = 0.5f;
-static float sEndAlpha = 1.0f;
-
 // One of the usable gimmicks at random.
 static inline GimmickCommon* ChooseGimmick() {
     std::vector<GimmickCommon*> gimmicks;
@@ -117,8 +111,8 @@ void Np131LivingArmor::LoopExecute() {
             mPosition.y += 0.2f;
             mRotation.y += (float)M_PI / 10.0f;
             mScale *= 0.99f;
-            float brightness = atn::Lerp(sStartBrightness, sEndBrightness, mUnk14E8 / 60.0f);
-            float alpha = atn::Lerp(sStartAlpha, sEndAlpha, mUnk14E8 / 60.0f);
+            float brightness = atn::Lerp(0.8f, 1.0f, mUnk14E8 / 60.0f);
+            float alpha = atn::Lerp(0.5f, 1.0f, mUnk14E8 / 60.0f);
             atn::Color color(brightness, brightness, brightness, alpha);
             atn::EffectManager::instance_->fn_8023A184(&mUnk14B8, 0, &color);
             Update();

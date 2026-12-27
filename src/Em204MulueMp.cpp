@@ -45,18 +45,10 @@ static MaterialColor sMaterialColors[6] = {
      atn::Color(0.39f, 0.59f, 1.0f, 1.0f)},
 };
 
-static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
 static inline void Rotate(atn::Vector3& v, char axis, float angle) {
     atn::Matrix3x4 matrix;
     PSMTXRotRad(matrix.m, axis, angle);
-    Transform(matrix, v);
-}
-
-static inline float LengthXZ(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
+    v.fn_80011410(matrix);
 }
 
 static inline float Random(float min, float max) {
@@ -382,7 +374,7 @@ void Em204MulueMp::DamagedSub(AttackInfo& info) {
 
 void Em204MulueMp::vfunc61() {
     ResetAction();
-    if (LengthXZ(mPosition - mUnk15D4) > 130.0f) {
+    if ((mPosition - mUnk15D4).fn_801C3910() > 130.0f) {
         mPosition = mUnk15D4;
     }
 }

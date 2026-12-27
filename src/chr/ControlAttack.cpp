@@ -33,13 +33,6 @@ static const MotionRate sMotionRate[] = {
     {0.0f, 1.0f}, {0.0f, 1.1f}, {0.0f, 1.2f}, {0.0f, 1.3f}, {0.0f, 1.4f}, {0.0f, 1.5f},
 };
 
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline void ControlAttackBase::SetHitTimes() {
     atn::Model& model = *mOwner->GetModel();
     mUnk08 = fn_802097C4(model.GetMotion(model.GetMotionNo(0))->mHandle.GetName());
@@ -218,14 +211,14 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                     motion = mOwner->mUnk484[index];
                 }
             } else if (dot < -back) {
-                float angle = GetRotation(direction).y;
+                float angle = atn::fn_80011034(direction).y;
                 if (atn::NormalizeAngle(angle - rotation.y) > 0.0f) {
                     motion = 0x15A;
                 } else {
                     motion = 0x15B;
                 }
             } else {
-                float angle = GetRotation(direction).y;
+                float angle = atn::fn_80011034(direction).y;
                 if (atn::NormalizeAngle(angle - rotation.y) > 0.0f) {
                     motion = 0x158;
                 } else {
@@ -289,7 +282,7 @@ int ControlAttack::VFunc01() {
     if (VFunc07() != 0 && mUnk0C == 0) {
         mUnk0C = 1;
     }
-    mOwner->ControlActionSub(move, GetRotation(mUnk10), 1.0f, 0);
+    mOwner->ControlActionSub(move, atn::fn_80011034(mUnk10), 1.0f, 0);
     mOwner->SetUnk580(0.0f, 0.0f);
     return 0;
 }
@@ -331,14 +324,14 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
                     }
                 }
             } else if (dot < -back) {
-                float angle = GetRotation(direction).y;
+                float angle = atn::fn_80011034(direction).y;
                 if (atn::NormalizeAngle(angle - rotation.y) > 0.0f) {
                     motion = 0x15A;
                 } else {
                     motion = 0x15B;
                 }
             } else {
-                float angle = GetRotation(direction).y;
+                float angle = atn::fn_80011034(direction).y;
                 if (atn::NormalizeAngle(angle - rotation.y) > 0.0f) {
                     motion = 0x158;
                 } else {
@@ -402,7 +395,7 @@ int ControlAttackNext::VFunc01() {
     if (VFunc07() != 0 && mUnk0C == 0) {
         mUnk0C = 1;
     }
-    mOwner->ControlActionSub(move, GetRotation(mUnk10), 1.0f, 0);
+    mOwner->ControlActionSub(move, atn::fn_80011034(mUnk10), 1.0f, 0);
     mOwner->SetUnk580(0.0f, 0.0f);
     return 0;
 }
@@ -467,7 +460,7 @@ int ControlDashAttack::VFunc01() {
     if (VFunc07() != 0 && mUnk0C == 0) {
         mUnk0C = 1;
     }
-    mOwner->ControlActionSub(move, GetRotation(mUnk10), speed, 0);
+    mOwner->ControlActionSub(move, atn::fn_80011034(mUnk10), speed, 0);
     mOwner->SetUnk580(0.0f, 0.0f);
     return 0;
 }
@@ -507,7 +500,7 @@ int ControlJumpAttack::VFunc01() {
     if (VFunc07() != 0 && mUnk0C == 0) {
         mUnk0C = 1;
     }
-    mOwner->ControlActionSub(move, GetRotation(mUnk10), speed, 0);
+    mOwner->ControlActionSub(move, atn::fn_80011034(mUnk10), speed, 0);
     mOwner->SetUnk580(0.0f, 0.0f);
     return 0;
 }
@@ -566,7 +559,7 @@ int ControlJumpAttack2::VFunc01() {
     if (VFunc07() != 0 && mUnk0C == 0) {
         mUnk0C = 1;
     }
-    mOwner->ControlActionSub(move, GetRotation(mUnk10), speed, 0);
+    mOwner->ControlActionSub(move, atn::fn_80011034(mUnk10), speed, 0);
     mOwner->SetUnk580(0.0f, 0.0f);
     return 0;
 }
@@ -608,7 +601,7 @@ int ControlMultiAttack::VFunc01() {
             atn::RenderConfig::instance_->mFrameStep = 1.0f;
         }
     }
-    mOwner->ControlActionSub(0.0f, GetRotation(mUnk10), 1.0f, 0);
+    mOwner->ControlActionSub(0.0f, atn::fn_80011034(mUnk10), 1.0f, 0);
     mOwner->SetUnk580(0.0f, 0.0f);
     return 0;
 }
@@ -634,7 +627,7 @@ int ControlSideWallAttack::VFunc01() {
     atn::Model& model = mOwner->mModel;
     bool isMoving = 4.0f <= model.GetMotionFrame(0) && model.GetMotionFrame(0) < 13.0f;
     float move = isMoving ? 1.0f : 0.0f;
-    mOwner->ControlActionSub(move, GetRotation(mUnk10), 0.6f, 0);
+    mOwner->ControlActionSub(move, atn::fn_80011034(mUnk10), 0.6f, 0);
     mOwner->SetUnk580(0.0f, 0.0f);
     return 0;
 }
@@ -665,7 +658,7 @@ int ControlGuardCounter::VFunc01() {
     atn::Model* model = mOwner->GetModel();
     bool isMoving = model->GetMotionFrame(0) >= 15.0f && model->GetMotionFrame(0) <= 30.0f;
     float speed = isMoving ? 0.2f : 0.0f;
-    mOwner->ControlActionSub(1.0f, GetRotation(mUnk10), speed, 0);
+    mOwner->ControlActionSub(1.0f, atn::fn_80011034(mUnk10), speed, 0);
     mOwner->SetUnk580(0.0f, 0.0f);
     if (model->GetMotionFrame(0) >= 12.0f) {
         if (mUnk1C == 0) {
@@ -696,7 +689,7 @@ ControlHitBackBullet::ControlHitBackBullet(CharaTask* owner, const atn::Vector3&
     model.SetMotionSpeed(0, VFunc22());
     model.SetMotionFrame(0, 5.0f);
     mOwner->fn_801446F0();
-    mOwner->SetRotation(atn::Vector3(0.0f, GetRotation(direction).y, 0.0f));
+    mOwner->SetRotation(atn::Vector3(0.0f, atn::fn_80011034(direction).y, 0.0f));
     SetHitTimes();
     if (!mUnk1C.full()) {
         mUnk1C.push_back(bullet);
@@ -770,7 +763,7 @@ int ControlSwapAttack::VFunc01() {
     mUnk38 += atn::RenderConfig::instance_->GetFrameStep();
     float speed = 1.0f;
     float move = mUnk38 < 20.0f ? 1.0f : 0.0f;
-    atn::Vector3 direction(GetRotation(mUnk10));
+    atn::Vector3 direction(atn::fn_80011034(mUnk10));
     if (mUnk38 >= 23.0f && model.GetMotionNo(0) != 0x1D2) {
         model.SetMotion(0, 0x1D2, 0.0f, 0, 1, 0.05f, 1);
         model.SetMotionFrame(0, 14.0f);
@@ -798,7 +791,7 @@ int ControlSwapAttack::VFunc01() {
         }
         if (mUnk38 > 15.0f) {
             rotation = mUnk2C;
-            float angle = atn::NormalizeAngle(GetRotation(-mUnk10).y - mUnk2C.y);
+            float angle = atn::NormalizeAngle(atn::fn_80011034(-mUnk10).y - mUnk2C.y);
             rotation.y += angle * MIN(1.0f, (mUnk38 - 15.0f) / 15.0f);
             mOwner->SetRotation(rotation);
         } else {
@@ -908,7 +901,7 @@ int ControlAttackLastOne::VFunc01() {
         direction = mUnk34->GetPosition() - mOwner->GetPosition();
         direction.fn_800F7FF0();
     }
-    mOwner->ControlActionSub(move, GetRotation(direction), speed, 0);
+    mOwner->ControlActionSub(move, atn::fn_80011034(direction), speed, 0);
     mOwner->SetUnk580(0.0f, 0.0f);
     return result;
 }

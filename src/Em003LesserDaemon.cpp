@@ -36,12 +36,6 @@ static inline float DegToRad(float degree) {
     return (float)M_PI / 180.0f * degree;
 }
 
-static inline atn::Matrix3x4 RotAxisMatrix(const atn::Vector3& axis, float angle) {
-    atn::Matrix3x4 matrix;
-    PSMTXRotAxisRad(matrix.m, (const Vec*)&axis, angle);
-    return matrix;
-}
-
 static inline atn::Color ToColor(GXColor color) {
     atn::Color result;
     result.r = color.r / 255.0f;
@@ -1021,7 +1015,7 @@ void Em003LesserDaemon::fn_8024ED68() {
                     direction = forward;
                     float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
                     atn::Vector3 axis = fn_8014052C();
-                    direction.fn_80011410(RotAxisMatrix(axis, (float)M_PI / 4.0f * rate));
+                    direction.fn_80011410(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
                     param.mTarget = control->GetUnk14();
                     param.mUnk18 = rand() % 3 + 2;

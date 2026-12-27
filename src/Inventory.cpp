@@ -1094,17 +1094,12 @@ unsigned int Inventory::fn_8044909C() const {
     return flags;
 }
 
-// The name is descriptive.
-static inline bool IsSummonType(int type) {
-    return 8 <= type && type <= 10;
-}
-
 void Inventory::fn_804490E0(const db::Item* item, int no) {
     if (PlayerManager::instance_ == 0) {
         return;
     }
     int type = item->mDoping.mUnk00;
-    int isSummon = IsSummonType(type);
+    int isSummon = 8 <= type && type <= 10;
     int kind = -1;
     if (type == 11) {
         kind = type;

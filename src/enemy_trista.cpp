@@ -291,12 +291,6 @@ void EnemyTrista::LoopExecute() {
     }
 }
 
-static inline atn::Vector3 Cross(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 result;
-    PSVECCrossProduct((const Vec*)&a, (const Vec*)&b, (Vec*)&result);
-    return result;
-}
-
 // Is the target far away, with nothing between.
 inline bool EnemyTrista::IsHighJumpAttack() const {
     if (mAIData.mTarget == 0) {
@@ -349,14 +343,14 @@ void EnemyTrista::fn_8035C8CC() {
                 fn_80161880(322, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
                 mUnk12A7_20 = 0;
             } else if (mUnk14BC) {
-                atn::Vector3 side = Cross(fn_8014052C(), atn::Vector3(0.0f, 1.0f, 0.0f));
+                atn::Vector3 side = fn_8014052C().fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f));
                 atn::Vector3 start = mPosition;
                 start.y += 5.0f;
                 atn::Vector3 end = start + side * 10.0f;
                 if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
                     fn_80155790(side);
                 } else {
-                    side = Cross(fn_8014052C(), atn::Vector3(0.0f, -1.0f, 0.0f));
+                    side = fn_8014052C().fn_8013C394(atn::Vector3(0.0f, -1.0f, 0.0f));
                     end = start + side * 10.0f;
                     if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
                         fn_80155790(side);

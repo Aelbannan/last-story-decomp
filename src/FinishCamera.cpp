@@ -21,11 +21,6 @@
 #include "db/Skill.h"
 
 extern atn::ColliList* lbl_8087EE98;
-// Angle of view at the start and at the end of the zoom of two skills. Variables, not constants (.sdata).
-float lbl_8087DCE0 = 1.0f;
-float lbl_8087DCE4 = 0.3f;
-float lbl_8087DCE8 = 1.0f;
-float lbl_8087DCEC = 0.3f;
 
 // 0x80378474
 FinishCamera::FinishCamera()
@@ -350,7 +345,7 @@ void FinishCamera::fn_803792F0() {
                 }
                 if (frame > 50.0f && mUnk210->mSkill && mUnk210->mSkill->mId == 6042) {
                     float rate = MIN(1.0f, (frame - 50.0f) / 4.0f);
-                    angle *= atn::Lerp(lbl_8087DCE0, lbl_8087DCE4, rate);
+                    angle *= atn::Lerp(1.0f, 0.3f, rate);
                     position.y += 2.0f * rate;
                     target.y += 2.5f * rate;
                     atn::RenderConfig::instance_->mFrameStep = 0.5f;
@@ -445,7 +440,7 @@ void FinishCamera::fn_803792F0() {
                 }
                 if (frame < 61.0f && frame > 50.0f) {
                     float rate = MIN(1.0f, (frame - 50.0f) / 5.0f);
-                    angle *= atn::Lerp(lbl_8087DCE8, lbl_8087DCEC, rate);
+                    angle *= atn::Lerp(1.0f, 0.3f, rate);
                 }
                 fn_80378D34(position, GetPosition() + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mUnk358 > 0);
                 up.fn_80011410(atn::RotMatrixZ(atn::math::DegreeToRadian(anim->GetRotation(frame).z)));

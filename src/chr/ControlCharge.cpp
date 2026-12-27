@@ -31,13 +31,6 @@ extern TacView* lbl_8087F9F8;
 // Functions that are not decompiled yet, called through their current symbols.
 namespace chr {
 
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 // Square of the length without y.
 static inline float GetSquareLengthXZ(const atn::Vector3& v) {
     return v.x * v.x + v.z * v.z;
@@ -84,7 +77,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int
         atn::Vector3 direction(mUnk08 - mUnk14);
         direction.y = 0.0f;
         direction.fn_800F7FF0();
-        mOwner->SetRotation(GetRotation(direction));
+        mOwner->SetRotation(atn::fn_80011034(direction));
         mUnk38 = 1;
     } else {
         if (!IsTacViewWind()) {
@@ -115,7 +108,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* b, int
         if (target != 0) {
             atn::Vector3 direction(target->GetTargetPosition(1) - owner->GetPosition());
             direction.y = 0.0f;
-            mOwner->SetRotation(GetRotation(direction));
+            mOwner->SetRotation(atn::fn_80011034(direction));
         }
     }
 }
@@ -276,7 +269,7 @@ ControlChargeAttackBase::ControlChargeAttackBase(CharaTask* owner, const atn::Ve
         fn_801A4E08(mOwner, mUnk14, mUnk08);
     }
     atn::Vector3 direction(mUnk08.x - mUnk14.x, 0.0f, mUnk08.z - mUnk14.z);
-    mOwner->SetRotation(GetRotation(direction));
+    mOwner->SetRotation(atn::fn_80011034(direction));
 }
 
 atn::Vector3 ControlChargeAttackBase::VFunc04() const { return mUnk08; }
@@ -497,7 +490,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
     }
     atn::Vector3 direction(mUnk08 - mUnk14);
     if (direction.GetSquareLength() > 0.00001f) {
-        mOwner->SetRotation(atn::Vector3(0.0f, GetRotation(direction).y, 0.0f));
+        mOwner->SetRotation(atn::Vector3(0.0f, atn::fn_80011034(direction).y, 0.0f));
     }
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->fn_8010653C(mOwner, &mOwner->mModel);
@@ -603,7 +596,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
     if (direction.GetSquareLength() < 0.00001f) {
         direction = mOwner->fn_8014052C();
     }
-    atn::Vector3 rotation(0.0f, GetRotation(direction).y, 0.0f);
+    atn::Vector3 rotation(0.0f, atn::fn_80011034(direction).y, 0.0f);
     if (mOwner->mType != 0) {
         CharaTask* target = mOwner->mAIData.mTarget;
         if (target != 0) {

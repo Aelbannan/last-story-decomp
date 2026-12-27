@@ -34,12 +34,6 @@ static const char* const LEG_SE_GROUP = "GROUP_DG001";
 static const char* LEG_NODES[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                    "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 // Middle of the player and the friends that are alive. Inlined, the registers show it; the name is descriptive.
 static inline void GetPartyCenter(atn::Vector3& position) {
     int count = 1;
@@ -537,14 +531,14 @@ void Em202Spider::fn_8027EB14() {
         atn::Vector3 move(mPointMove.mUnk58);
         distance = move.fn_8000D3A4();
         if (distance > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
         const CharaTask* target = mUnk14EC;
         move = target->mPosition - mPosition;
         move.y = 0.0f;
         float targetDistance = move.fn_8000D3A4();
         if (mActionMode == 7) {
-            mRotation = GetRotation(atn::Vector3(0.0f, 0.0f, -1.0f));
+            mRotation = atn::fn_80011034(atn::Vector3(0.0f, 0.0f, -1.0f));
         } else {
             move.fn_800F7FF0();
             atn::DirectionToRotation(move);
@@ -552,7 +546,7 @@ void Em202Spider::fn_8027EB14() {
         }
         if ((mActionMode < 6 || mActionMode > 8) && targetDistance < mUnk14DC) {
             if (targetDistance < 0.8f * mUnk14DC) {
-                rotation = -GetRotation(move.GetNormalize());
+                rotation = -atn::fn_80011034(move.GetNormalize());
                 rate = 1.0f;
             } else {
                 rate = 0.0f;
@@ -809,7 +803,7 @@ void Em202Spider::fn_80281054(CharaTask* target) {
         SetControlMode(6);
         mUnk560 = 4;
         atn::Vector3 position(target->mPosition);
-        mRotation = GetRotation((position - mPosition).GetNormalize());
+        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
@@ -824,7 +818,7 @@ void Em202Spider::fn_80281344(CharaTask* target) {
         SetControlMode(6);
         mUnk560 = 4;
         atn::Vector3 position(target->mPosition);
-        mRotation = GetRotation((position - mPosition).GetNormalize());
+        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
         mModel.mUnk34C = 1;
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
@@ -839,7 +833,7 @@ void Em202Spider::fn_80281634(CharaTask* target, int next) {
     mUnk1528 = next;
     mUnk1520 = -1;
     atn::Vector3 position(target->mPosition);
-    mRotation = GetRotation((position - mPosition).GetNormalize());
+    mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -852,7 +846,7 @@ void Em202Spider::fn_80281924(CharaTask* target) {
         mActionMode = 5;
         SetControlMode(3);
         if (mUnk14E4 == 0) {
-            mRotation = GetRotation(atn::Vector3(0.0f, 0.0f, -1.0f));
+            mRotation = atn::fn_80011034(atn::Vector3(0.0f, 0.0f, -1.0f));
         } else {
             // Middle of the player and the friends that are alive.
             atn::Vector3 position;
@@ -862,7 +856,7 @@ void Em202Spider::fn_80281924(CharaTask* target) {
             } else {
                 GetPartyCenter(position);
             }
-            mRotation = GetRotation((position - mPosition).GetNormalize());
+            mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
         }
         mUnk1520 = 0;
         mUnk1530 = 0;
@@ -975,7 +969,7 @@ int Em202Spider::fn_802826A0(CharaTask* target, int next) {
         return 0;
     }
     float angle = mRotation.y;
-    float targetAngle = GetRotation(target->mPosition - mPosition).y;
+    float targetAngle = atn::fn_80011034(target->mPosition - mPosition).y;
     mUnk153C = atn::NormalizeAngle(targetAngle - angle);
     if (-PI / 8.0f < mUnk153C && mUnk153C < PI / 8.0f) {
         return 0;

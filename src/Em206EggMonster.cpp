@@ -60,36 +60,12 @@ static const EnemyGroup sEnemyGroups[3] = {
 static atn::Vector3 sWebScale(1.2f, 1.2f, 1.2f);
 
 // The next functions are inlined; their names are descriptive.
-static inline atn::Vector3 GetDirectionRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation = direction;
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
-static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
-static inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) {
-    return (a - b).fn_8000D3A4();
-}
-
 static inline float GetRate(float value, float max) {
     return value / max;
 }
 
 static inline void RotateY(atn::Matrix3x4& matrix, float angle) {
     matrix = matrix * atn::RotMatrix('y', angle);
-}
-
-static inline void Scale(atn::Matrix3x4& matrix, const atn::Vector3& scale) {
-    matrix = matrix * atn::ScaleMatrix(scale);
-}
-
-static inline void SetTranslation(atn::Matrix3x4& matrix, const atn::Vector3& v) {
-    matrix.m[0][3] = v.x;
-    matrix.m[1][3] = v.y;
-    matrix.m[2][3] = v.z;
 }
 
 static inline float Cross(const atn::Vector2& a, const atn::Vector2& b) {
@@ -533,7 +509,7 @@ void Em206EggMonster::fn_802C2BCC() {
         atn::Vector3 velocity = mPointMove.mUnk58;
         speed = velocity.fn_8000D3A4();
         if (speed > 0.0001f) {
-            rotation = GetDirectionRotation(velocity.GetNormalize());
+            rotation = atn::fn_80011034(velocity.GetNormalize());
         }
         if (mUnk1594 == 0) {
             atn::Vector2 position(mPosition.x, mPosition.z);
@@ -548,7 +524,7 @@ void Em206EggMonster::fn_802C2BCC() {
                 direction.y = 0.0f;
                 direction.fn_800F7FF0();
                 speed = 0.1f;
-                rotation = GetDirectionRotation(direction);
+                rotation = atn::fn_80011034(direction);
             }
         }
     } else if (mCtrlMode == 6) {
@@ -603,7 +579,7 @@ void Em206EggMonster::StartJump() {
     mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.025f, 1);
     CharaTask* target = mUnk1584;
     atn::Vector3 direction = target->mPosition - mPosition;
-    mRotation.y = GetDirectionRotation(direction).y;
+    mRotation.y = atn::fn_80011034(direction).y;
     mUnk15B4 = 0;
 }
 
@@ -612,7 +588,7 @@ void Em206EggMonster::SetGoal() {
     mUnk158C = -1;
     atn::Vector3 direction = position - mPosition;
     mUnk15A4 = direction.fn_8000D3A4();
-    atn::Vector3 rotation = GetDirectionRotation(direction.GetNormalize());
+    atn::Vector3 rotation = atn::fn_80011034(direction.GetNormalize());
     mUnk15A8 = rotation.y - mRotation.y;
     mUnk15A8 = atn::NormalizeDegree(180.0f / (float)M_PI * mUnk15A8);
     mUnk15B4 = 1;
@@ -685,7 +661,7 @@ int Em206EggMonster::fn_802C38E4() {
         atn::Vector3 direction = target - mPosition;
         float distance = direction.fn_8000D3A4();
         float angle = atn::NormalizeDegree(180.0f / (float)M_PI *
-                                      (GetDirectionRotation(direction.GetNormalize()).y - mRotation.y));
+                                      (atn::fn_80011034(direction.GetNormalize()).y - mRotation.y));
         atn::Vector3 start = mPosition;
         atn::Vector3 end = mUnk1584->mPosition;
         start.y += 20.0f;
@@ -775,7 +751,7 @@ void Em206EggMonster::fn_802C3EDC() {
     if (mUnk1594 != 2) {
         CharaTask* target = mUnk1584;
         atn::Vector3 direction = target->mPosition - mPosition;
-        atn::Vector3 rotation = GetDirectionRotation(direction.GetNormalize());
+        atn::Vector3 rotation = atn::fn_80011034(direction.GetNormalize());
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
         float distance = direction.GetNormalize().fn_8000D3A4();
         int time;
@@ -828,9 +804,9 @@ void Em206EggMonster::StartWeb(CharaTask* target, atn::Vector3 position) {
     mUnk14DC = position - start;
     mUnk14DC *= 0.15f;
     mUnk14F4.SetIdentity();
-    mUnk14F4.Rotate(GetDirectionRotation(mUnk14DC));
-    Scale(mUnk14F4, sWebScale);
-    SetTranslation(mUnk14F4, start);
+    mUnk14F4.Rotate(atn::fn_80011034(mUnk14DC));
+    mUnk14F4.fn_80372754(sWebScale);
+    mUnk14F4.SetTranslation(start);
     atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::GetInstance()->PlayEx(&mUnk156C, -1, 5, &mUnk14F4, 0, 0, 1.0f, 0, 0, -1, 1);
 }
@@ -850,7 +826,7 @@ void Em206EggMonster::fn_802C4480() {
         EndAction();
     } else if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 60.0f) {
         atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030), 1.5f);
-        Transform(atn::RotMatrix('y', mRotation.y), move);
+        move.fn_80011410(atn::RotMatrix('y', mRotation.y));
         atn::ColliEntry entry;
         atn::Sphere shape = fn_80176548(mPosition);
         lbl_8087EE98->fn_8004D388(&entry, shape.mCenter, move, shape.mRadius, 0x80000000, &mColliCapsule, 0);
@@ -913,7 +889,7 @@ void Em206EggMonster::fn_802C4858() {
     atn::EffectManager::instance_->PlayEfp(mUnk1578, &mModel, 1.0f);
     mUnk1528 = mUnk1584;
     atn::Vector3 direction = mUnk1528->mPosition - mPosition;
-    mRotation.y = GetDirectionRotation(direction).y;
+    mRotation.y = atn::fn_80011034(direction).y;
     mUnk15B4 = 0;
 }
 
@@ -959,7 +935,7 @@ void Em206EggMonster::fn_802C4E80(int damage, float distance, float angle) {
             if (length <= distance) {
                 diff.fn_800F7FF0();
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                Transform(atn::RotMatrix('y', mRotation.y), front);
+                front.fn_80011410(atn::RotMatrix('y', mRotation.y));
                 front.y = 0.0f;
                 if ((float)acos(diff.fn_801A03E8(front)) <= angle * 0.5f) {
                     GimmickDamageParam param;
@@ -1001,7 +977,7 @@ void Em206EggMonster::UpdateDamageSphere() {
     mDamageSpheres[1].mPosition = mModel.GetNodeMatrix("head")->GetTranslation() + mUnk5A4;
     mDamageSpheres[1].mPosition.y -= 3.0f;
     atn::Vector3 offset(0.0f, 0.0f, 7.0f);
-    Transform(atn::RotMatrix('y', mRotation.y), offset);
+    offset.fn_80011410(atn::RotMatrix('y', mRotation.y));
     mDamageSpheres[2].mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation() + mUnk5A4;
     mDamageSpheres[2].mPosition += offset;
 }
@@ -1024,15 +1000,15 @@ void Em206EggMonster::fn_802C5F5C() {
             line.mEnd += line.mStart;
             atn::Sphere sphere = target;
             sphere.mRadius *= 1.4f;
-            float distance = GetDistance(sphere.mCenter, game->mCamera.mCamera.GetPosition());
+            float distance = sphere.mCenter.GetDistance(game->mCamera.mCamera.GetPosition());
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
             atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
             atn::Matrix3x4 matrix = game->mCamera.mCamera.mInverseViewMtx;
             matrix.m[0][3] = 0.0f;
             matrix.m[1][3] = 0.0f;
             matrix.m[2][3] = 0.0f;
-            Transform(matrix, corner0);
-            Transform(matrix, corner1);
+            corner0.fn_80011410(matrix);
+            corner1.fn_80011410(matrix);
             atn::Vector3 screen0 = target.mCenter + corner0;
             screen0 = atn::RenderManager::instance_->GetScreenPosition(screen0);
             atn::Vector3 screen1 = target.mCenter + corner1;
@@ -1155,7 +1131,7 @@ void Em206EggMonster::fn_802C6DF4() {
         if (mUnk1524 != 0) {
             position = mUnk1524->mPosition;
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            Transform(atn::RotMatrix('y', mUnk1524->mRotation.y), front);
+            front.fn_80011410(atn::RotMatrix('y', mUnk1524->mRotation.y));
             position += front;
         }
         const db::Skill* skill = mUnk1700 != 0 ? db::GetSkill(0x583) : db::GetSkill(0x579);
@@ -1169,19 +1145,19 @@ void Em206EggMonster::fn_802C6DF4() {
         if (mUnk1524 != 0) {
             mUnk14F4.SetIdentity();
             RotateY(mUnk14F4, M_PI);
-            Scale(mUnk14F4, sWebScale);
-            SetTranslation(mUnk14F4, atn::Vector3(3.0f, 0.0f, 0.0f));
+            mUnk14F4.fn_80372754(sWebScale);
+            mUnk14F4.SetTranslation(atn::Vector3(3.0f, 0.0f, 0.0f));
             atn::Matrix3x4 matrix = *mUnk1524->GetModel()->GetNodeMatrix("spine");
             PSMTXConcat(matrix.m, mUnk14F4.m, mUnk14F4.m);
         } else {
-            atn::Vector3 rotation = GetDirectionRotation(mUnk14DC);
+            atn::Vector3 rotation = atn::fn_80011034(mUnk14DC);
             mUnk14F4.SetIdentity();
-            Scale(mUnk14F4, sWebScale);
-            SetTranslation(mUnk14F4, atn::Vector3(3.0f, 0.0f, 0.0f));
+            mUnk14F4.fn_80372754(sWebScale);
+            mUnk14F4.SetTranslation(atn::Vector3(3.0f, 0.0f, 0.0f));
             atn::Matrix3x4 matrix;
             matrix.SetIdentity();
             matrix.Rotate(rotation);
-            SetTranslation(matrix, mUnk14E8);
+            matrix.SetTranslation(mUnk14E8);
             PSMTXConcat(matrix.m, mUnk14F4.m, mUnk14F4.m);
         }
     } else {
@@ -1194,7 +1170,7 @@ void Em206EggMonster::fn_802C6DF4() {
                 chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
             }
             if (chara == this) {
-                SetTranslation(mUnk14F4, end);
+                mUnk14F4.SetTranslation(end);
             } else if (chara != 0) {
                 atn::Vector3 direction = mUnk14DC;
                 direction.fn_800F7FF0();
@@ -1216,11 +1192,11 @@ void Em206EggMonster::fn_802C6DF4() {
                 mUnk14D8 = 10;
                 mUnk1524 = 0;
                 mUnk14E8 = entry.mPosition;
-                atn::Vector3 rotation = GetDirectionRotation(-mUnk14DC);
+                atn::Vector3 rotation = atn::fn_80011034(-mUnk14DC);
                 BattleTask::instance_->fn_80101434(entry.mPosition, rotation, 1, 2);
             }
         } else {
-            SetTranslation(mUnk14F4, end);
+            mUnk14F4.SetTranslation(end);
         }
     }
 }

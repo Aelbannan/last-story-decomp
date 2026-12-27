@@ -20,13 +20,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : Em305Vampire(parent, point), mUnk162C(0) {
     mUnk12A5_40 = 1;
@@ -408,7 +401,7 @@ void Em305VampireMp::vfunc69() {
             if (!lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
                 atn::Vector3 direction = end - start;
                 direction.fn_800F7FF0();
-                mRotation.y = GetRotation(direction).y;
+                mRotation.y = atn::fn_80011034(direction).y;
                 fn_802EBBA8();
             }
         }

@@ -58,24 +58,6 @@ static inline float Abs(float value) {
     return value < 0.0f ? -value : value;
 }
 
-static inline float LengthXZ(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
-
-static inline bool IsZero(const atn::Vector3& v) {
-    return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f;
-}
-
-static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline void Em203GreaterDaemonRedMp::ResetAction() {
     mUnk14D8 = 0;
     mUnk14DC = 0;
@@ -448,7 +430,7 @@ void Em203GreaterDaemonRedMp::fn_8029DB58() {
 }
 
 void Em203GreaterDaemonRedMp::fn_8029DBE0(float speed) {
-    atn::Vector3 rotation(GetRotation(mUnk14D4->GetPosition() - mPosition));
+    atn::Vector3 rotation(atn::fn_80011034(mUnk14D4->GetPosition() - mPosition));
     float targetAngle = rotation.y;
     float angle = atn::NormalizeAngle(targetAngle - mRotation.y);
     float step = speed * atn::math::DegreeToRadian(3.0f);
@@ -700,7 +682,7 @@ inline void Em203GreaterDaemonRedMp::MoveToPoint() {
 void Em203GreaterDaemonRedMp::fn_8029F3FC() {
     if (mUnk14D8 == 0) {
         atn::Vector3 point(mUnk1570->GetPosition());
-        LengthXZ(point - mPosition);
+        (point - mPosition).fn_801C3910();
         if (mUnk1558 == mUnk1570->GetUnk10()) {
             mUnk1560 = point - mPosition;
             StartWait();
@@ -851,7 +833,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
 void Em203GreaterDaemonRedMp::fn_802A057C() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    LengthXZ(distance);
+    distance.fn_801C3910();
     switch (mUnk14D8) {
     case 0:
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -878,7 +860,7 @@ void Em203GreaterDaemonRedMp::fn_802A057C() {
 void Em203GreaterDaemonRedMp::fn_802A0818() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    LengthXZ(distance);
+    distance.fn_801C3910();
     distance.fn_800F7FF0();
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartGroundWait();
@@ -912,7 +894,7 @@ void Em203GreaterDaemonRedMp::fn_802A0B00() {
             mPosition += direction * -85.0f * 0.2f;
         }
     } else {
-        mUnk1578 = GetRotation(direction).y;
+        mUnk1578 = atn::fn_80011034(direction).y;
     }
     if (frame >= mModel.GetMotionEndFrame(0)) {
         if (mUnk1598 != 0) {
@@ -974,7 +956,7 @@ void Em203GreaterDaemonRedMp::fn_802A17CC() {
 void Em203GreaterDaemonRedMp::fn_802A19B0() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    LengthXZ(distance);
+    distance.fn_801C3910();
     if (mUnk1610 > mGrandTime * 30 && !(mOwnerDaemon != 0 && mOwnerDaemon->fn_802A49C8() && mOwnerDaemon->IsUnkD())) {
         mUnk14E4 = 5;
         fn_802A35B0(5);
@@ -1144,7 +1126,7 @@ void Em203GreaterDaemonRedMp::fn_802A2790() {
     direction.y = 0.0f;
     direction.fn_800F7FF0();
     mUnk1574 = mRotation.y;
-    mUnk1578 = GetRotation(direction).y;
+    mUnk1578 = atn::fn_80011034(direction).y;
 }
 
 void Em203GreaterDaemonRedMp::fn_802A2A68() {
@@ -1154,7 +1136,7 @@ void Em203GreaterDaemonRedMp::fn_802A2A68() {
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
     direction.fn_800F7FF0();
-    float angle = atn::NormalizeAngle(GetRotation(direction).y - mRotation.y);
+    float angle = atn::NormalizeAngle(atn::fn_80011034(direction).y - mRotation.y);
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1164,7 +1146,7 @@ void Em203GreaterDaemonRedMp::fn_802A2A68() {
         mModel.SetMotion(0, 0x159, 0.0f, 0, 1, 0.1f, 1);
     }
     mUnk1574 = mRotation.y;
-    mUnk1578 = GetRotation(direction).y;
+    mUnk1578 = atn::fn_80011034(direction).y;
     mUnk1594 = 0;
     mUnk1598 = 0;
 }
@@ -1180,7 +1162,7 @@ void Em203GreaterDaemonRedMp::fn_802A2F48() {
         direction.Set(0.0f, 0.0f, 1.0f);
     }
     mUnk1588 = mCenterPoint - direction * 200.0f;
-    mUnk1578 = GetRotation(-direction).y;
+    mUnk1578 = atn::fn_80011034(-direction).y;
     mUnk1594 = 1;
     mUnk1598 = 1;
 }
@@ -1198,7 +1180,7 @@ void Em203GreaterDaemonRedMp::fn_802A325C() {
     direction.y = 0.0f;
     direction.fn_800F7FF0();
     mUnk1574 = mRotation.y;
-    mUnk1578 = GetRotation(direction).y;
+    mUnk1578 = atn::fn_80011034(direction).y;
 }
 
 void Em203GreaterDaemonRedMp::fn_802A3520() {
@@ -1236,7 +1218,7 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
     if (mUnk15C4 >= 33) {
         atn::Vector3 direction(0.0f, 0.0f, 30.0f);
         atn::Matrix3x4 matrix = atn::EulerMatrix(mUnk15DC);
-        Transform(matrix, direction);
+        direction.fn_80011410(matrix);
         atn::Vector3 position(mUnk15D0 + direction * (mUnk15C4 - 33));
         BattleTask::GetInstance()->Explode(this, mBreathID, mUnk15CC, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         BreathHit hit;
@@ -1314,7 +1296,7 @@ int Em203GreaterDaemonRedMp::fn_802A4194(int arg0) {
     float minLength = 1e16f;
     int index = -1;
     for (unsigned int i = 0; i < mHighInsideHoverPoint.size(); i++) {
-        float length = LengthXZ(mHighInsideHoverPoint[i]->mPosition - mPosition);
+        float length = (mHighInsideHoverPoint[i]->mPosition - mPosition).fn_801C3910();
         if (length < minLength) {
             minLength = length;
             index = i;
@@ -1334,7 +1316,7 @@ int Em203GreaterDaemonRedMp::fn_802A42CC() {
     int index = -1;
     for (int i = 0; i < mHighInsideHoverPoint.size(); i++) {
         atn::Vector3 target(mUnk14D4->GetPosition());
-        float length = LengthXZ(mHighInsideHoverPoint[i]->mPosition - target);
+        float length = (mHighInsideHoverPoint[i]->mPosition - target).fn_801C3910();
         if (length > maxLength) {
             maxLength = length;
             index = i;

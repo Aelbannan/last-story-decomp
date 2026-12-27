@@ -50,13 +50,6 @@ static const char* const sShieldNodes[3] = {"op_03_shield1", "op_03_shield2", "o
 static const char* const sBrokenShieldNodes[5] = {"op_05_shield_dam_b1", "op_05_shield_dam_b2", "op_05_shield_dam_b3",
                                             "op_05_shield_dam_b4", "op_05_shield_dam_b5"};
 
-// Math helper that the game inlines; the name is descriptive.
-static inline atn::Vector3 Cross(const atn::Vector3& a, const atn::Vector3& b) {
-    atn::Vector3 result;
-    PSVECCrossProduct((const Vec*)&a, (const Vec*)&b, (Vec*)&result);
-    return result;
-}
-
 // Kind of weapon that breaks the shield. The name is descriptive.
 static inline bool IsShieldBreaker(const Arms* arms) {
     int number = arms->GetNumber();
@@ -1515,7 +1508,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int state) {
         start.y += 10.0f;
         atn::Vector3 end = start;
         atn::Vector3 direction = prevState == 3 ? player->fn_8014052C() : fn_8014052C();
-        atn::Vector3 side = (Cross(direction, atn::Vector3(0.0f, 1.0f, 0.0f)) - direction).GetNormalize();
+        atn::Vector3 side = (direction.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)) - direction).GetNormalize();
         end += side * 40.0f;
         mUnk1678 = end;
         if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
@@ -1633,7 +1626,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                     atn::Vector3 end = start;
                     atn::Vector3 charaDirection = chara->fn_8014052C();
                     atn::Vector3 side;
-                    side = Cross(charaDirection, atn::Vector3(0.0f, 1.0f, 0.0f)) - charaDirection;
+                    side = charaDirection.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)) - charaDirection;
                     side.fn_800F7FF0();
                     end += side * 20.0f;
                     mUnk1678 = end;

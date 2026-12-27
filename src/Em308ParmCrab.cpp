@@ -40,17 +40,6 @@ static inline void PlaySkill(SkillEffectManager* manager, const db::Skill* skill
     manager->fn_8059B670(skill, owner, target, position, rotation, scale, 0);
 }
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
-// Length without the height.
-static inline float GetXZLength(const atn::Vector3& v) {
-    return sqrt(v.x * v.x + v.z * v.z);
-}
-
 static inline bool IsHelpless(const CharaStatus& status) {
     return (status.mUnk0C & 0x80000) == 0x80000 || (status.mUnk0C & 0x1000000) == 0x1000000;
 }
@@ -470,7 +459,7 @@ void Em308ParmCrab::fn_802F8EBC() {
         atn::Vector3 move = mPointMove.mUnk58;
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
         move = mUnk15BC->GetPosition() - mPosition;
         move.y = 0.0f;
@@ -506,7 +495,7 @@ void Em308ParmCrab::fn_802F93F0() {
         }
     }
     atn::Vector3 diff = mUnk15BC->mPosition - mPosition;
-    float distance = GetXZLength(diff);
+    float distance = diff.fn_801C3910();
     if (mUnk15D4 < 0) {
         SetControlMode(3);
         if (distance <= mNeedleDist) {
@@ -576,7 +565,7 @@ void Em308ParmCrab::fn_802F97B8() {
                 mModel.mMotionSets[0].mFrame = 12.0f;
             }
         } else if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) < 8.0f) {
-            atn::Vector3 rotation = GetRotation(mUnk15BC->fn_80148B0C(0)->mPosition - mPosition);
+            atn::Vector3 rotation = atn::fn_80011034(mUnk15BC->fn_80148B0C(0)->mPosition - mPosition);
             float angle = rotation.y - mRotation.y;
             if (angle >= mNeedleTheta / 2.0f) {
                 rotation.y = mNeedleTheta / 2.0f;
@@ -630,8 +619,8 @@ void Em308ParmCrab::fn_802F9F3C() {
 void Em308ParmCrab::fn_802FA2F4() {
     atn::Vector3 rotation;
     atn::Vector3 diff = mUnk15BC->mPosition - mPosition;
-    float distance = GetXZLength(diff);
-    rotation = GetRotation(diff);
+    float distance = diff.fn_801C3910();
+    rotation = atn::fn_80011034(diff);
     float range = 30.0f;
     if (mTackleSkill != 0) {
         range = mTackleSkill->mEffect.mUnk2C;
@@ -664,8 +653,8 @@ void Em308ParmCrab::fn_802FA764() {
     float speed = 1.0f;
     atn::Vector3 rotation;
     atn::Vector3 diff = mUnk15BC->mPosition - mPosition;
-    distance = GetXZLength(diff);
-    rotation = GetRotation(diff);
+    distance = diff.fn_801C3910();
+    rotation = atn::fn_80011034(diff);
     if (mBasePoints.size() != 0 && mStatus.mHP / mStatus.mUnkE8.mUnk84 < mEscapeHpRate && mUnk15BC != 0 &&
         !mUnk15BC->GetUnk12A4_10()) {
         fn_802FC2E0(mUnk15BC);
@@ -699,14 +688,14 @@ void Em308ParmCrab::fn_802FA764() {
         }
         if (mUnk15CC == 0) {
             distance = range * (1.0f - distance / range);
-            rotation = distance <= 0.0f ? mRotation : GetRotation(diff.GetNormalize());
+            rotation = distance <= 0.0f ? mRotation : atn::fn_80011034(diff.GetNormalize());
             rotation.y -= (float)M_PI;
         } else if (mUnk15CC == 1) {
             distance = 0.0f;
         } else if (mUnk15CC == 2) {
             distance *= distance / range;
         }
-        mRotation.y = GetRotation(mUnk15BC->GetPosition() - mPosition).y;
+        mRotation.y = atn::fn_80011034(mUnk15BC->GetPosition() - mPosition).y;
         if ((mStatus.mUnk0C & 0x2000000) == 0x2000000 || (mStatus.mUnk0C & 0x8000) == 0x8000) {
             speed *= 0.5f;
         }
@@ -719,8 +708,8 @@ void Em308ParmCrab::fn_802FA764() {
 void Em308ParmCrab::fn_802FB0C4() {
     atn::Vector3 rotation;
     atn::Vector3 diff = mUnk15A0 - mPosition;
-    float distance = GetXZLength(diff);
-    rotation = GetRotation(diff);
+    float distance = diff.fn_801C3910();
+    rotation = atn::fn_80011034(diff);
     if (distance < 20.0f) {
         SetControlMode(3);
         mUnk1590 = 0;
@@ -753,7 +742,7 @@ void Em308ParmCrab::vfunc57() {
             fn_800EE360();
         }
     } else {
-        fn_8013CB68(0.0f, GetRotation(mUnk6B8), 1.0f, 0);
+        fn_8013CB68(0.0f, atn::fn_80011034(mUnk6B8), 1.0f, 0);
         mUnk1434 = 30;
     }
 }
@@ -771,7 +760,7 @@ void Em308ParmCrab::fn_802FB6AC(CharaTask* target) {
         mUnk560 = 4;
         mUnk590 = BattleTask::instance_->GetHitId();
         atn::Vector3 position = target->mPosition;
-        mRotation = GetRotation((position - mPosition).GetNormalize());
+        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
@@ -794,7 +783,7 @@ void Em308ParmCrab::fn_802FBA30(CharaTask* target) {
         SetControlMode(3);
         ResetAction();
         atn::Vector3 position = target->mPosition;
-        mRotation = GetRotation((position - mPosition).GetNormalize());
+        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mUnk15D8 = 0;
@@ -811,7 +800,7 @@ bool Em308ParmCrab::fn_802FBE00(CharaTask* target, int nextMode) {
         return false;
     }
     mUnk1544 = mRotation.y;
-    mUnk1548 = GetRotation(target->mPosition - mPosition).y;
+    mUnk1548 = atn::fn_80011034(target->mPosition - mPosition).y;
     float angle = atn::NormalizeAngle(mUnk1548 - mUnk1544);
     if (-(float)M_PI / 8.0f < angle && angle < (float)M_PI / 8.0f) {
         return false;
@@ -859,9 +848,9 @@ void Em308ParmCrab::fn_802FC2E0(CharaTask* target) {
         int id = -1;
         float maxDistance = 0.0f;
         for (unsigned int i = 0; i < mBasePoints.size(); i++) {
-            float distance = GetXZLength(mBasePoints[i]->mPosition - mPosition);
+            float distance = (mBasePoints[i]->mPosition - mPosition).fn_801C3910();
             atn::Vector3 direction = mBasePoints[i]->mPosition - mPosition;
-            float angle = atn::NormalizeAngle(GetRotation(direction.GetNormalize()).y - mRotation.y);
+            float angle = atn::NormalizeAngle(atn::fn_80011034(direction.GetNormalize()).y - mRotation.y);
             if (angle > (float)M_PI / 2.0f || angle < -(float)M_PI / 2.0f) {
                 distance *= 2.0f;
             }

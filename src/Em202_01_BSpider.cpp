@@ -34,12 +34,6 @@ static atn::Vector3 sPointPositions[6];
 // Sounds of the needle attack: charge and shot. The third one is not used here. The name is descriptive.
 static const char* const NEEDLE_SE[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 // Is condition 19 or 24 set.
 inline bool Em202_01_BSpider::IsGuardDisabled() const {
     return (mStatus.mUnk0C & 0x80000) == 0x80000 || (mStatus.mUnk0C & 0x1000000) == 0x1000000;
@@ -301,7 +295,7 @@ void Em202_01_BSpider::fn_80270B8C() {
         atn::Vector3 move(mPointMove.mUnk58);
         distance = move.fn_8000D3A4();
         if (distance > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
         const CharaTask* target = mUnk14B0;
         move = target->mPosition - mPosition;
@@ -446,7 +440,7 @@ void Em202_01_BSpider::fn_8027179C(CharaTask* target) {
         mUnk560 = 4;
         mUnk14C8++;
         atn::Vector3 position(target->mPosition);
-        mRotation = GetRotation((position - mPosition).GetNormalize());
+        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
@@ -465,7 +459,7 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
         mUnk560 = 4;
         mUnk590 = BattleTask::instance_->GetHitId();
         atn::Vector3 position(target->mPosition);
-        mRotation = GetRotation((position - mPosition).GetNormalize());
+        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
@@ -490,7 +484,7 @@ void Em202_01_BSpider::fn_80271DAC(CharaTask* target) {
         } else {
             GetPartyCenter(position);
         }
-        mRotation = GetRotation((position - mPosition).GetNormalize());
+        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mUnk14C4 = 0;
@@ -542,7 +536,7 @@ int Em202_01_BSpider::fn_8027232C(CharaTask* target, int mode) {
         return 0;
     }
     mUnk14E0 = mRotation.y;
-    mUnk14E4 = GetRotation(target->mPosition - mPosition).y;
+    mUnk14E4 = atn::fn_80011034(target->mPosition - mPosition).y;
     float angle = atn::NormalizeAngle(mUnk14E4 - mUnk14E0);
     if (-PI / 8.0f < angle && angle < PI / 8.0f) {
         return 0;

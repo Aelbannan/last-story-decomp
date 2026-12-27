@@ -17,13 +17,6 @@
 #include "db/Database.h"
 #include "gs/NpcSetPoint.h"
 
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 Em006DarkMaster::Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mUnk14D4(0) {
     mUnk54C |= 0x2000000;
@@ -271,7 +264,7 @@ void Em006DarkMaster::vfunc64() {
                         if (!(fabsf(toTarget.GetSquareLength()) < FLT_EPSILON)) {
                             PSVECNormalize((const Vec*)&toTarget, (Vec*)&toTarget);
                         }
-                        mRotation = GetRotation(toTarget);
+                        mRotation = atn::fn_80011034(toTarget);
                     }
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
                     if (BattleTask::instance_ != 0) {

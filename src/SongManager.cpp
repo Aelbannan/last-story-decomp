@@ -27,10 +27,6 @@ const Unk80763248 sUnk80763248[3] = {
     { "SE_DG063_101", 1, 0, 0 },
 };
 
-float sUnk8087E6D0 = 300.0f;
-float sUnk8087E6D4 = 0.1f;
-float sUnk8087E6D8 = 1.0f;
-
 }  // namespace
 
 SongManager* SongManager::instance_;
@@ -40,9 +36,9 @@ SongManager::SongManager(atn::Task* parent)
       mState(0),
       mUnk4C(0),
       mPosition(lbl_807C7030),
-      mUnk90(sUnk8087E6D0),
-      mUnkB0(sUnk8087E6D4),
-      mUnkD0(sUnk8087E6D8),
+      mUnk90(300.0f),
+      mUnkB0(0.1f),
+      mUnkD0(1.0f),
       mUnkF0(0),
       mFadeFrame(0),
       mBgm(0),

@@ -3,16 +3,11 @@
 #include "CrossbowMenuTask.h"
 #include "GameTask.h"
 #include "MP/Manager2.h"
+#include "atn/MatrixUtil.h"
 #include "chr/ControlExtern.h"
 #include "revolution/mtx.h"
 
 namespace chr {
-
-// Motion speed of a shot with full and with no mUnk94, in multiplayer and in the story.
-static float sSpeedMinMulti = 1.0f;
-static float sSpeedMaxMulti = 1.3f;
-static float sSpeedMin = 1.0f;
-static float sSpeedMax = 1.5f;
 
 // Motion numbers, names descriptive.
 enum { MOTION_SHOOT_FROM_25 = 0x17D, MOTION_SHOOT_FROM_26 = 0x17E };
@@ -115,9 +110,9 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     float speed = 1.0f;
     if (scaleSpeed) {
         if (lbl_8087F610 != 0) {
-            speed = sSpeedMinMulti + (1.0f - rate) * (sSpeedMaxMulti - sSpeedMinMulti);
+            speed = atn::Lerp(1.0f, 1.3f, 1.0f - rate);
         } else {
-            speed = sSpeedMin + (1.0f - rate) * (sSpeedMax - sSpeedMin);
+            speed = atn::Lerp(1.0f, 1.5f, 1.0f - rate);
         }
     }
     if (status.fn_80134168(0x43, -1) > 0) {

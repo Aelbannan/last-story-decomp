@@ -50,10 +50,6 @@ static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
     return front;
 }
 
-static inline bool IsZero(const atn::Vector3& v) {
-    return v.x == 0.0f && v.y == 0.0f && v.z == 0.0f;
-}
-
 EnemyTasha::EnemyTasha(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mPhase(0),
@@ -382,7 +378,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
             SetActionMode(2);
             fn_8015E7A0(info.mUnk28 * 6.0f, -1, 0);
         }
-    } else if (!IsZero(info.mUnk10) || mUnk1544) {
+    } else if (!info.mUnk10.IsZero() || mUnk1544) {
         mUnk1550 = 60;
         switch (mUnk14E0) {
         case 3:

@@ -25,18 +25,6 @@ static const CharaFlag lbl_807433F0[3][6] = {
     {{200, 100601}, {201, 0}, {202, 100401}, {203, 100201}, {204, 0}, {205, 101101}},
 };
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
-// Turns a vector around the y axis.
-static inline void RotateY(atn::Vector3& v, float angle) {
-    atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
 inline void Em002_01BlackSkelton::ChangeAction(int action) {
     mUnk14B0 = 0;
     mUnk14B4 = 0;
@@ -259,7 +247,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
             if (mUnk14C8 != 0 && mUnkF54 != 0) {
                 mUnk14B0 = 1;
                 atn::Vector3 position(0.0f, 0.0f, 5.0f);
-                RotateY(position, mUnk14C8->mRotation.y);
+                position.fn_80011410(atn::RotMatrix('y', mUnk14C8->mRotation.y));
                 position += mUnk14C8->mPosition;
                 fn_80170F20(position, 0, -1.0f * mUnk14C8->mRotation.y, -1.0f);
             } else {
@@ -272,7 +260,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
         atn::Vector3 velocity = mPointMove.mUnk58;
         float speed = velocity.fn_8000D3A4();
         if (speed > 1.0f) {
-            rotation = GetRotation(velocity.GetNormalize());
+            rotation = atn::fn_80011034(velocity.GetNormalize());
             ControlActionSub(speed, rotation, 1.0f, 0);
         } else {
             mColliCapsule.ClearFlags(1);
@@ -285,7 +273,7 @@ void Em002_01BlackSkelton::fn_80247FB0() {
 
 void Em002_01BlackSkelton::fn_8024845C() {
     atn::Vector3 position(0.0f, 0.0f, -50.0f);
-    RotateY(position, mUnk14C8->mRotation.y);
+    position.fn_80011410(atn::RotMatrix('y', mUnk14C8->mRotation.y));
     position += mUnk14C8->mPosition;
     atn::Vector3 move(position.x - mPosition.x, 0.0f, position.z - mPosition.z);
     float length = move.fn_8000D3A4();
@@ -295,7 +283,7 @@ void Em002_01BlackSkelton::fn_8024845C() {
             move *= 0.4f;
         }
         mPosition += move;
-        mRotation = GetRotation(move.GetNormalize());
+        mRotation = atn::fn_80011034(move.GetNormalize());
         mRotation.y += M_PI;
     } else {
         mUnkF54->mStatus.ResetHpMp();
@@ -330,7 +318,7 @@ void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick
     mUnk12A4_02 = 0;
     mStatus.ResetHpMp();
     atn::Vector3 offset(0.0f, 0.0f, 12.0f);
-    RotateY(offset, chara->mRotation.y);
+    offset.fn_80011410(atn::RotMatrix('y', chara->mRotation.y));
     mRotation = chara->mRotation;
     mRotation.y += M_PI;
     mPosition = chara->mPosition + offset;

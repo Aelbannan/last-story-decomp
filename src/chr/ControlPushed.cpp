@@ -21,10 +21,6 @@ namespace chr {
 
 static const char* const sSeNames[] = {"SE_BTCOM_041"};
 
-// Factor of the direction for the step aside, falls from the first to the second in 8 frames.
-static float sAvoidSpeedStart = 1.5f;
-static float sAvoidSpeedEnd = 0.5f;
-
 // 0x801C4738
 atn::SoundHandle fn_801C4738(int no, const atn::Vector3& position, float volume) {
     return atn::SE::Play(sSeNames[no], position, volume, 0, -1);
@@ -370,7 +366,7 @@ int ControlPushedAvoid::VFunc01() {
         } else {
             mOwner->ClearUnk580();
             float rate = MIN(1.0f, mUnk30 / 8.0f);
-            float speed = rate * (sAvoidSpeedEnd - sAvoidSpeedStart) + sAvoidSpeedStart;
+            float speed = atn::Lerp(1.5f, 0.5f, rate);
             atn::Vector3 position = mOwner->GetPosition() + mUnk08 * speed;
             mOwner->SetPosition(position);
             atn::Vector3 rotation(mOwner->GetDirection());

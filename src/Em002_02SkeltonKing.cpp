@@ -8,13 +8,6 @@
 #include "db/Database.h"
 #include "gs/NpcSetPoint.h"
 
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 // Lets go of the enemy that was going to be thrown.
 static inline void ReleaseSkelton(CharaTask*& skelton) {
     if (skelton != 0) {
@@ -156,7 +149,7 @@ void Em002_02SkeltonKing::fn_80249588() {
         if (mAIData.mTarget != 0) {
             atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
             direction.y = 0.0f;
-            mRotation = GetRotation(direction);
+            mRotation = atn::fn_80011034(direction);
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 112, 0.0f, 0, 0, 0.1f, 1);

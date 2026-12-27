@@ -31,13 +31,6 @@ extern "C" {
 // Starts chr::ControlCaught.
 }
 
-// Rotation around x and y that points along a direction.
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 // Action after it was hit: it hides at once if it holds nobody that has to be thrown away.
 inline int Em314Ivy::GetReleaseMode() const {
     if (mUnk14E4 == 0 || (mUnk14E4->IsUnkD() && mRandomPosition)) {
@@ -503,7 +496,7 @@ void Em314Ivy::vfunc64() {
                 if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
                     PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
                 }
-                rotation = GetRotation(direction);
+                rotation = atn::fn_80011034(direction);
             } else {
                 rotation = mUnk14D4;
             }

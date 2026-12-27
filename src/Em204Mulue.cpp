@@ -48,24 +48,10 @@ static inline atn::Color ToColor(GXColor color) {
     return result;
 }
 
-static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
 static inline void Rotate(atn::Vector3& v, char axis, float angle) {
     atn::Matrix3x4 matrix;
     PSMTXRotRad(matrix.m, axis, angle);
-    Transform(matrix, v);
-}
-
-static inline void Scale(atn::Matrix3x4& matrix, const atn::Vector3& scale) {
-    matrix = matrix * atn::ScaleMatrix(scale);
-}
-
-static inline void SetTranslation(atn::Matrix3x4& matrix, const atn::Vector3& v) {
-    matrix.m[0][3] = v.x;
-    matrix.m[1][3] = v.y;
-    matrix.m[2][3] = v.z;
+    v.fn_80011410(matrix);
 }
 
 static inline bool IsHelpless(const CharaStatus& status) {
@@ -557,9 +543,9 @@ void Em204Mulue::LoopExecute() {
         matrix.m[1][3] = 0.0f;
         matrix.m[2][3] = 0.0f;
         atn::Vector3 scale(1.0f / mScale.x, 1.0f / mScale.y, 1.0f / mScale.z);
-        Scale(matrix, scale);
+        matrix.fn_80372754(scale);
         mUnk1614 = matrix;
-        SetTranslation(mUnk1614, position);
+        mUnk1614.SetTranslation(position);
     }
     if (mActionMode == 23) {
         CharaTask* player = PlayerManager::instance_->GetHead();
@@ -1058,14 +1044,14 @@ void Em204Mulue::fn_802A9ADC(int aimed, int arg) {
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
             atn::Matrix3x4 matrixY;
             PSMTXRotRad(matrixY.m, 'y', Random((float)M_PI / 6.0f));
-            Transform(matrixY, direction);
+            direction.fn_80011410(matrixY);
             atn::Matrix3x4 matrixZ;
             PSMTXRotRad(matrixZ.m, 'z', Random(2.0f * (float)M_PI));
-            Transform(matrixZ, direction);
+            direction.fn_80011410(matrixZ);
             atn::Matrix3x4 matrixAngle;
             PSMTXRotRad(matrixAngle.m, 'y', angle);
-            Transform(matrixAngle, direction);
-            Transform(matrix, direction);
+            direction.fn_80011410(matrixAngle);
+            direction.fn_80011410(matrix);
             if (target != 0) {
                 atn::Vector3 flat;
                 flat = direction;

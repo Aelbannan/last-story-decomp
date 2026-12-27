@@ -17,12 +17,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline void Em303KrakenFootMp::ResetAction() {
     mUnk14DC = 0;
     mUnk14E0 = 0;
@@ -59,7 +53,7 @@ inline void Em303KrakenFootMp::StartSwing() {
     ChangeActionMode(8);
     StartMotion(322, 0.0f, 0, 1);
     atn::Vector3 diff(mUnk14F4->mPosition.x - mPosition.x, 0.0f, mUnk14F4->mPosition.z - mPosition.z);
-    float angle = GetRotation(diff).y;
+    float angle = atn::fn_80011034(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -70,7 +64,7 @@ inline void Em303KrakenFootMp::StartPound() {
     ChangeActionMode(9);
     StartMotion(333, 0.0f, 0, 1);
     atn::Vector3 diff(mUnk14F4->mPosition.x - mPosition.x, 0.0f, mUnk14F4->mPosition.z - mPosition.z);
-    float angle = GetRotation(diff).y;
+    float angle = atn::fn_80011034(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -91,7 +85,7 @@ inline void Em303KrakenFootMp::Move() {
         atn::Vector3 move = mPointMove.mUnk58;
         power = move.fn_8000D3A4();
         if (power > 0.0001f) {
-            rotation = GetRotation(move.GetNormalize());
+            rotation = atn::fn_80011034(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
         fn_8013A258();

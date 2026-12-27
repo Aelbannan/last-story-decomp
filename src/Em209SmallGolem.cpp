@@ -38,12 +38,6 @@ static atn::Color sDeadColor(0.03f, 0.08f, 0.04f, 1.0f);
 static atn::Color sFriendColor(0.14f, 0.56f, 0.7f, 1.0f);
 static atn::Color sEnemyColor(0.8f, 0.28f, 0.085f, 1.0f);
 
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 static inline atn::Color ToColor(GXColor color) {
     atn::Color result;
     result.r = color.r / 255.0f;
@@ -390,7 +384,7 @@ void Em209SmallGolem::fn_802CF054() {
         } else {
             speed = direction.fn_8000D3A4();
         }
-        rotation = GetRotation(direction);
+        rotation = atn::fn_80011034(direction);
     } else if (mCtrlMode == 9) {
         StartMotion(2, 1);
     } else if (mCtrlMode == 6) {
@@ -410,7 +404,7 @@ void Em209SmallGolem::StartAttack() {
     if (!IsZero(direction)) {
         direction.fn_800F7FF0();
     }
-    mRotation = GetRotation(direction);
+    mRotation = atn::fn_80011034(direction);
 }
 
 void Em209SmallGolem::fn_802CF3AC() {
@@ -514,7 +508,7 @@ void Em209SmallGolem::fn_802CFB24() {
     if (!IsZero(direction)) {
         direction.fn_800F7FF0();
     }
-    mRotation = GetRotation(direction);
+    mRotation = atn::fn_80011034(direction);
     const atn::Matrix3x4* hips = mUnk14B8->mModel.GetNodeMatrix("hips");
     mUnk14D8 = mUnk14B8->mPosition;
     if (hips != 0) {
