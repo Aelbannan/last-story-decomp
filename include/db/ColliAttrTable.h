@@ -2,13 +2,12 @@
 #ifndef DB_COLLIATTRTABLE_H
 #define DB_COLLIATTRTABLE_H
 
-// Record of colli_attr_table.csv, sizeof 0x80. Parser 0x8020AFF4; ColliAttrManager.cpp uses the same as
-// ColliAttrParam. The name is descriptive.
+// Record of colli_attr_table.csv, sizeof 0x80. Parser 0x8020AFF4. The name is descriptive.
 struct ColliAttrTable {
-    enum { SE_NUM = 3, NUM = 33 };
+    enum { SE_NUM = 3, EFF_NUM = 1, NUM = 33 };
 
-    char mSeNames[SE_NUM][0x20];  // +0x00, for the types of sSeTypes
-    char mEffName[0x20];          // +0x60
+    char mSeNames[SE_NUM][0x20];    // +0x00, for the types of sSeTypes
+    char mEffNames[EFF_NUM][0x20];  // +0x60, for the types of 0x8020B27C
 };
 
 extern "C" {

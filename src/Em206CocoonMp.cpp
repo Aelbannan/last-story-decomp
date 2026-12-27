@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "Config.h"
 #include "EnemyManager.h"
@@ -30,15 +31,7 @@
 #include "gs/NpcSetPoint.h"
 #include "std/vector.h"
 
-extern const atn::Vector3 lbl_807C6B90;
-
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
-                 const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-}
 
 // Nodes and radius of one damage sphere. The names are descriptive.
 struct DamageSphereNode {
@@ -172,7 +165,7 @@ inline void Em206CocoonMp::StartCall() {
 
 inline void Em206CocoonMp::ApplyRage() {
     DamageResult damage;
-    fn_8003EA3C(&damage, db::GetSkill(0x5C2), this, this, 0, lbl_807C6B90, 0, 0);
+    fn_8003EA3C(&damage, db::GetSkill(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
 }
 
 inline void Em206CocoonMp::StartRage() {

@@ -30,7 +30,7 @@ void fn_8020AFF4() {
         for (int j = 0; j < ColliAttrTable::SE_NUM; j++) {
             memset(table.mSeNames[j], 0, sizeof(table.mSeNames[j]));
         }
-        memset(table.mSeNames, 0, sizeof(table.mEffName));  // clears the first name again, not mEffName
+        memset(table.mSeNames, 0, sizeof(table.mEffNames[0]));  // clears the first name again, not mEffNames
     }
     data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
     csv.SetData(data, size);
@@ -41,7 +41,7 @@ void fn_8020AFF4() {
             continue;
         }
         ColliAttrTable& table = sColliAttrs[id];
-        strncpy(table.mEffName, csv.GetNextCell(), sizeof(table.mEffName));
+        strncpy(table.mEffNames[0], csv.GetNextCell(), sizeof(table.mEffNames[0]));
         strncpy(table.mSeNames[0], csv.GetNextCell(), sizeof(table.mSeNames[0]));
         strncpy(table.mSeNames[1], csv.GetNextCell(), sizeof(table.mSeNames[1]));
         strncpy(table.mSeNames[2], csv.GetNextCell(), sizeof(table.mSeNames[2]));

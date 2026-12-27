@@ -8,6 +8,7 @@
 #include <boost/bind.hpp>
 
 #include "AIManager.h"
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "CharaTask.h"
 #include "Config.h"
@@ -31,29 +32,7 @@
 
 class TacView;
 
-// Options of a hit, sizeof 0x18. The type name is in LastWorld_tools.rso, the members are unknown.
-struct SkillOption {
-    SkillOption() : mUnk00(1), mUnk04(1.0f), mUnk08(1.0f), mUnk0C(0), mUnk10(1.0f), mUnk14(0) {}
-
-    int mUnk00;    // +0x00
-    float mUnk04;  // +0x04
-    float mUnk08;  // +0x08
-    int mUnk0C;    // +0x0C
-    float mUnk10;  // +0x10
-    int mUnk14;    // +0x14
-};
-
-extern const SkillOption lbl_807C6B90;
 extern TacView* lbl_8087F9F8;
-
-// Functions that are not decompiled yet, called through their current symbols.
-extern "C" {
-void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                 unsigned int flags, const SkillOption* option, const atn::Vector3* position,
-                 const atn::Vector3* rotation);  // 0x8003EA3C
-void fn_8003F030(DamageResult* result, const db::Skill* skill, CharaTask* attacker, const atn::Vector3& position,
-                 const atn::Vector3& rotation, int a);  // 0x8003F030
-}
 
 namespace chr {
 

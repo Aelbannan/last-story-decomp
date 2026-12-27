@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "AIManager.h"
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "Em101LittleZesya.h"
 #include "EnemyManager.h"
@@ -29,14 +30,6 @@
 #include "db/Database.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-extern const atn::Vector3 lbl_807C6B90;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
-                 const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-}
 
 static const int sBarrierElement[4] = {3, 0, 1, 4};
 
@@ -399,7 +392,7 @@ void Em101ElderZesya::LoopExecute() {
             PlayerTask* player = PlayerManager::instance_->GetHead();
             player->fn_80166A54();
             DamageResult damage;
-            fn_8003EA3C(&damage, db::GetSkill(4010), this, player, 0, lbl_807C6B90, 0, 0);
+            fn_8003EA3C(&damage, db::GetSkill(4010), this, player, 0, &lbl_807C6B90, 0, 0);
             if ((player->mStatus.mUnk0C & 0x20) != 0x20) {
                 player->fn_8015ECC4();
             } else {

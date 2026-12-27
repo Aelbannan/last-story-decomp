@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "Arms.h"
 #include "BattleTask.h"
 #include "Config.h"
@@ -30,19 +31,6 @@
 #include "db/EquipParam.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-struct SkillOption;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Calculates what a skill does to a character.
-int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                unsigned int flags, const SkillOption* option, int, int);
-extern const SkillOption lbl_807C6B90;                             // default options
-Arms* fn_800457A4(int category, int number, int, CharaTask* owner, int);  // creates a weapon
-// Moves a sphere and finds what it touches.
-// Shows the numbers of a hit.
-}
 
 // Parts of the model. The names of the tables are descriptive.
 static const char* const sSwordNodes[4] = {"op_09_chain1", "op_09_chain2", "op_09_spike", "op_09_sword1"};

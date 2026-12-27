@@ -31,8 +31,6 @@ extern const atn::Color lbl_807C8398;
 // Sounds of the needle attack, charge and shot, and of the legs in a wall. The names are descriptive.
 static const char* const SPIDER_SE[3] = {"SE_EM202_008", "SE_EM202_002", "SE_DG001_014"};
 static const char* const LEG_SE_GROUP = "GROUP_DG001";
-static const char* LEG_NODES[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
-                                   "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
 // Middle of the player and the friends that are alive. Inlined, the registers show it; the name is descriptive.
 static inline void GetPartyCenter(atn::Vector3& position) {
@@ -47,17 +45,6 @@ static inline void GetPartyCenter(atn::Vector3& position) {
     }
     float scale = 1.0f / count;
     position *= scale;
-}
-
-// Keeps an index inside a closed path of count points.
-static inline int WrapIndex(int index, int count) {
-    if (index < 0) {
-        index = count - 1;
-    }
-    if (index >= count) {
-        index = 0;
-    }
-    return index;
 }
 
 // Is condition 19 or 24 set.
@@ -622,6 +609,9 @@ void Em202Spider::fn_8027F504() {
     }
 }
 
+static const char* LEG_NODES[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
+                                   "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
+
 void Em202Spider::fn_8027F69C() {
     bool played = false;
     for (int i = 0; i < 6; i++) {
@@ -916,7 +906,7 @@ void Em202Spider::fn_80281F88() {
     }
     // Outer point that is the nearest to the wall.
     float minLength = 1.0e16f;
-    for (int i = 0; i < mUnk14CC.size(); i++) {
+    for (unsigned int i = 0; i < mUnk14CC.size(); i++) {
         float squareLength = (wall - mUnk14CC[i]->mPosition).GetSquareLength();
         if (minLength > squareLength) {
             minLength = squareLength;
@@ -929,8 +919,20 @@ void Em202Spider::fn_80281F88() {
     int count = mUnk14C0.size();
     int needle;
     if (outer % 2 == 1) {
-        int prev = WrapIndex(outer / 2 - 1, count);
-        int next = WrapIndex(outer / 2 + 1, count);
+        int prev = outer / 2 - 1;
+        if (prev < 0) {
+            prev = count - 1;
+        }
+        if (prev >= count) {
+            prev = 0;
+        }
+        int next = outer / 2 + 1;
+        if (next < 0) {
+            next = count - 1;
+        }
+        if (next >= count) {
+            next = 0;
+        }
         float prevLength = (center - mUnk14C0[prev]->mPosition).GetSquareLength();
         float nextLength = (center - mUnk14C0[next]->mPosition).GetSquareLength();
         if (prevLength > nextLength) {
@@ -942,8 +944,20 @@ void Em202Spider::fn_80281F88() {
         needle = outer / 2;
     }
     mUnk14F4[0] = mUnk14C0[needle]->mId;
-    int prev = WrapIndex(needle - 1, count);
-    int next = WrapIndex(needle + 1, count);
+    int prev = needle - 1;
+    if (prev < 0) {
+        prev = count - 1;
+    }
+    if (prev >= count) {
+        prev = 0;
+    }
+    int next = needle + 1;
+    if (next < 0) {
+        next = count - 1;
+    }
+    if (next >= count) {
+        next = 0;
+    }
     float prevLength = (center - mUnk14C0[prev]->mPosition).GetSquareLength();
     float nextLength = (center - mUnk14C0[next]->mPosition).GetSquareLength();
     if (prevLength > nextLength) {

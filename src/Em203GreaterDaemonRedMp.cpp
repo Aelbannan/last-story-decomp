@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "EnemyManager.h"
 #include "GameBgm.h"
@@ -23,36 +24,6 @@
 
 static const float PI = 3.1415927f;
 static const float HOVER_HEIGHT = 60.0f;
-
-// What a skill does to a character, sizeof 0x20. Result of 0x8003EA3C; the name is descriptive.
-struct SkillResult {
-    SkillResult()
-        : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(0), mUnk14(-1), mUnk1C_80(0), mUnk1C_40(0),
-          mUnk1C_20(0), mUnk1C_10(0) {
-        mUnk18 = -1;
-    }
-
-    int mUnk00;                  // +0x00, kind of the result (0x8003EB6C)
-    int mUnk04;                  // +0x04
-    int mUnk08;                  // +0x08
-    int mUnk0C;                  // +0x0C
-    int mUnk10;                  // +0x10
-    int mUnk14;                  // +0x14
-    int mUnk18;                  // +0x18
-    unsigned int mUnk1C_80 : 1;  // +0x1C
-    unsigned int mUnk1C_40 : 1;
-    unsigned int mUnk1C_20 : 1;
-    unsigned int mUnk1C_10 : 1;
-};
-struct SkillOption;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Carries out the skill of one character on another one.
-int fn_8003EA3C(SkillResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, unsigned int flags,
-                const SkillOption* option, const atn::Vector3* position, const atn::Vector3* rotation);
-extern const SkillOption lbl_807C6B90;
-}
 
 static inline float Abs(float value) {
     return value < 0.0f ? -value : value;
@@ -621,7 +592,7 @@ void Em203GreaterDaemonRedMp::fn_8029E950() {
 }
 
 void Em203GreaterDaemonRedMp::fn_8029F148(int force) {
-    if (mUnk1650 == 0 && mUnk1644 == 0 && mStatus.fn_8029F3AC() < 0.6f) {
+    if (mUnk1650 == 0 && mUnk1644 == 0 && mStatus.GetHPRate() < 0.6f) {
         fn_802A3520();
         return;
     }
@@ -730,7 +701,7 @@ void Em203GreaterDaemonRedMp::fn_8029F738() {
                 mUnk12CC = 0.0f;
                 BattleTask::instance_->Throw(this, mUnk15F8, position, direction, 0, 0, 0, 0.0f, 1.0f);
             } else if (mUnk15F8 == mDamageCircleID) {
-                SkillResult result;
+                DamageResult result;
                 fn_8003EA3C(&result, mDamageCircleID, this, this, 0, &lbl_807C6B90, 0, 0);
             }
         }

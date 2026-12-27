@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "GameTask.h"
 #include "PlayerManager.h"
@@ -17,11 +18,6 @@
 #include "chr/ControlBase.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-int fn_80041A28(int a, const CharaTask* chara, const CharaTask* target);  // chooses the kind of an attack
-}
 
 static const char* const sShinganSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 static const char* const sShinganEfp = "/effect/ef_sp007a.efp";

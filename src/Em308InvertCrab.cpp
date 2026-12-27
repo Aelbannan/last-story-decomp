@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "Arms.h"
 #include "BattleTask.h"
 #include "Config.h"
@@ -25,15 +26,9 @@
 #include "Event/CommonData.h"
 #include "gs/NpcSetPoint.h"
 
-struct Unk807C6B90;  // type unknown
-
 // Functions and data without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_80040B40(DamageResult& result, const db::Skill* skill, CharaStatus* status, CharaStatus* target, int a,
-                 const Unk807C6B90& b);  // empty in this version
-
 extern const atn::Vector3 lbl_807C7030;  // zero vector
-extern const Unk807C6B90 lbl_807C6B90;
 }
 
 // The place of the empty callback on the stack at 0x802F2864 shows an inline function. The name is descriptive.
@@ -337,7 +332,7 @@ void Em308InvertCrab::LoopExecute() {
             PlaySkill(SkillEffectManager::instance_, mBuildUpSkill, this, this, mPosition, mRotation, 1.0f);
         } else {
             DamageResult result;
-            fn_80040B40(result, mBuildUpSkill, &mStatus, &mStatus, 0, lbl_807C6B90);
+            fn_80040B40(&result, mBuildUpSkill, &mStatus, &mStatus, 0, &lbl_807C6B90);
         }
     }
     fn_8014C540();

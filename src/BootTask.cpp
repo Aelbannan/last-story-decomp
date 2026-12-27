@@ -1,17 +1,13 @@
 #include "BootTask.h"
 #include "Config.h"
+#include "GameSoundControl.h"
 #include "MemoryTag.h"
 #include "SetConfig.h"
 #include "atn/AudioDevice.h"
 #include "atn/Loader.h"
 #include "atn/SequenceControl.h"
 #include "atn/SoundManager.h"
-
-extern "C" {
-
-void fn_802144A8();
-unsigned int fn_803CE148();
-}
+#include "db/Database.h"
 
 atn::Task* BootTask::Create(atn::Task* const parent) {
     if (parent != 0) {

@@ -367,7 +367,6 @@ public:
     void fn_8015A46C(const atn::Vector3& direction);                              // ControlKnockdown
     void fn_8015F568(const atn::Vector3& position, CharaTask* target, const db::Skill* skill);  // ControlChant
     void fn_80160170(const db::Skill* skill, CharaTask* target);                  // changes the skill of ControlChant
-    void fn_80164454(int skillId, CharaTask* attacker, CharaTask* target);
     void fn_80164B00(const AttractHateParam& param);                // starts to draw the hate
     void fn_80165284(CharaTask* chara);                             // reacts to a character that draws the hate
     void fn_80166544();                                             // ends condition 6
@@ -664,7 +663,7 @@ public:
     void SetUnk12A7_20(int a) { mUnk12A7_20 = a; }                     // 0x8013C460
     void SetUnk12A7_10(int a) { mUnk12A7_10 = a; }                     // 0x801C1050
     void SetUnkFC0(CharaTask* a) { mUnkFC0 = a; }                      // 0x8013C470
-    bool IsUnkM() const { return mUnk12A4_80 && mUnkC48 != 0; }        // inlined in 0x80151448 and 0x801829B4
+    bool IsUnkM() const { return GetUnk12A4_80() && mUnkC48 != 0; }    // inlined in 0x80151448 and 0x801829B4
     bool IsUnkL() const { return mType == 3; }                         // 0x80140518
     bool IsUnkN() const {
         bool result = true;

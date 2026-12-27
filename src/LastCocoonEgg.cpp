@@ -299,7 +299,7 @@ void LastCocoonEgg::LoopExecute() {
         if (mUnk1920 == 0 && mUnk1924 >= 0) {
             fn_80455D80();
         }
-        if (mUnk1980 == 0 && mStatus.fn_8029F3AC() >= 1.0f) {
+        if (mUnk1980 == 0 && mStatus.GetHPRate() >= 1.0f) {
             fn_80456F94();
         }
         mUnk14E0 = 1;
@@ -353,7 +353,7 @@ void LastCocoonEgg::LoopExecute() {
                 break;
         }
         if (mActionMode != 8) {
-            mUnk14D0 = 1.0f + mStatus.fn_8029F3AC();
+            mUnk14D0 = 1.0f + mStatus.GetHPRate();
             mUnk14D0 = floorf(2.0f * mUnk14D0) / 2.0f;
         }
         fn_80455638();

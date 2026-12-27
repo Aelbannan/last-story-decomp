@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "EnemyManager.h"
 #include "EnemyQuarkSecond.h"
@@ -29,15 +30,6 @@
 #include "db/Database.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-extern const atn::Vector3 lbl_807C6B90;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
-                 const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-// Looks at a node of a model.
-}
 
 // Looks for a free place around the target.
 inline bool EnemyQuarkFirst::FindWarpPosition() {
@@ -422,7 +414,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         SkillEffectManager::instance_->fn_8059C2AC(this, mStanceSkill[0]);
         SkillEffectManager::instance_->fn_8059C2AC(this, mStanceSkill[1]);
         DamageResult damage;
-        fn_8003EA3C(&damage, mStanceSkill[mUnk14D8], this, this, 0, lbl_807C6B90, 0, 0);
+        fn_8003EA3C(&damage, mStanceSkill[mUnk14D8], this, this, 0, &lbl_807C6B90, 0, 0);
         if (mUnk14D8 == 0) {
             NotifyEvent(mPowerHitActNotifyFlag);
         } else if (mUnk14D8 == 1) {

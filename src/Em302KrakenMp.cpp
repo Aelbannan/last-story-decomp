@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "AttackInfo.h"
 #include "BattleTask.h"
 #include "Em303KrakenFootMp.h"
@@ -26,14 +27,6 @@
 #include "db/Skill.h"
 #include "gmk/ScriptParam.h"
 #include "gs/NpcSetPoint.h"
-
-struct SkillOption;
-
-extern "C" {
-int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                unsigned int flags, const SkillOption* option, int, int);
-extern const SkillOption lbl_807C6B90;  // default options
-}
 
 // Names of the orders in the "act_command" lines.
 struct FootActionName {

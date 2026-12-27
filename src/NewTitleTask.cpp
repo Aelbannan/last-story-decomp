@@ -1210,15 +1210,15 @@ void NewTitleTask::Draw() {
             float height = 3.0f * (size + space);
             const wchar_t* title = L"Voice Select";
             float width = atn::Font::instance_->GetFontSizeUnicode(size, title, true, 1, 0.0f);
-            helper->DrawFontU(atn::GraphicsDevice::instance_->GetWidth() * 0.5f - width * 0.5f,
-                              (atn::GraphicsDevice::instance_->GetHeight() - height) * 0.5f, z, size, size, title,
-                              0x96FFFA96, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
+            float x = atn::GraphicsDevice::instance_->GetWidth() * 0.5f - width * 0.5f;
+            float y = (atn::GraphicsDevice::instance_->GetHeight() - height) * 0.5f;
+            helper->DrawFontU(x, y, z, size, size, title, 0x96FFFA96, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             for (int i = 0; i < 2; i++) {
                 wchar_t text[0x100];
                 atn::Font::instance_->ConvertUnicode(text, sVoiceLanguages[i].mName, 0x100);
                 float width = atn::Font::instance_->GetFontSizeUnicode(size, text, true, 1, 0.0f);
-                float x = atn::GraphicsDevice::instance_->GetWidth() * 0.5f - width * 0.5f;
-                float y = (i + 1) * (size + space) + (atn::GraphicsDevice::instance_->GetHeight() - height) * 0.5f;
+                x = atn::GraphicsDevice::instance_->GetWidth() * 0.5f - width * 0.5f;
+                y = (i + 1) * (size + space) + (atn::GraphicsDevice::instance_->GetHeight() - height) * 0.5f;
                 helper->DrawFontU(x, y, z, size, size, text, 0x96FFFA96, true, 1, 0.0f, false, 0, 0.0f, 0.0f,
                                   0xFF000000);
                 if (i == mUnk2B8) {

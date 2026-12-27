@@ -1,6 +1,7 @@
 #include "CharaStatus.h"
 
 #include "AIManager.h"
+#include "ApplySkill.h"
 #include "Arms.h"
 #include "BattleTask.h"
 #include "Protector.h"
@@ -18,10 +19,6 @@
 
 #include <math.h>
 #include <stdlib.h>
-
-extern "C" {
-float fn_80040588(const float* values, const CharaStatus* status, int a);
-}
 
 // Random bonus of the level of an enemy: limit of the percentage and bonus. The name is descriptive.
 static const int sLevelRates[6][2] = {{30, 0}, {50, 1}, {70, 2}, {80, 3}, {90, 4}, {100, 5}};

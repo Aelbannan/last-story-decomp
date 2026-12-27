@@ -275,9 +275,9 @@ void EnemyQuarkSecond::LoopExecute() {
             mUnk14C4->GetModel()->SetNodeVisible("op_eyepatch", 0);
         }
     }
-    if (mStatus.fn_8029F3AC() < 0.5f) {
+    if (mStatus.GetHPRate() < 0.5f) {
         mMode = 2;
-    } else if (mStatus.fn_8029F3AC() < 0.8f) {
+    } else if (mStatus.GetHPRate() < 0.8f) {
         mMode = 1;
     } else {
         mMode = 0;

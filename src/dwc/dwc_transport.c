@@ -24,7 +24,7 @@ enum MessageType {
 
 // Header of a reliable message, in little endian order.
 typedef struct ReliableHeader {
-    /* 0x00 */ u32 mSize;
+    /* 0x00 */ int mSize;
     /* 0x04 */ u16 mType;
     /* 0x06 */ char mMagic[2];
 } ReliableHeader;

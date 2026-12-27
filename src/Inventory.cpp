@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "AttackInfo.h"
 #include "BattleTask.h"
 #include "Config.h"
@@ -18,36 +19,11 @@
 #include "PlayerTask.h"
 #include "atn/StringUtil.h"
 #include "db/CharaParam.h"
+#include "db/ColorPalette.h"
+#include "db/InitSetting.h"
+#include "db/ItemRare.h"
 #include "db/MapTable.h"
 #include "db/TreasureTable.h"
-
-struct SkillOption;
-
-// The start items and the numbers for 0x80445130; 0x80210AC4 returns the only one. The names are descriptive.
-struct InventoryParam {
-    struct StartItem {
-        int mId;   // +0x00
-        int mNum;  // +0x04
-    };
-
-    StartItem mStartItems[32];  // +0x000
-    int mKindRate[10];          // +0x100, by db::Item::mUnkBC
-    float mWeaponRate;          // +0x128, in percent, like the next two
-    float mItemRate;            // +0x12C
-    float mItemRate2;           // +0x130
-};
-
-extern "C" {
-const InventoryParam* fn_80210AC4();
-const int* fn_8020C000(int no);  // eight numbers for a member of the party
-int fn_80213B78(int id, int mapType, int mapNo, int subNo);
-int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                unsigned int flags, const SkillOption* option, int, int);
-extern const SkillOption lbl_807C6B90;  // default options
-const char* fn_8020BD3C(int no);
-const char* fn_8020BD78(int no);
-const char* fn_8020BDAC(int no);
-}
 
 // Item ids with their own rules. The names are descriptive.
 enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009, REWARD_MAX = 99999, MONEY_MAX = 999999 };
@@ -110,11 +86,11 @@ Inventory::Inventory()
         }
     }
 
-    const InventoryParam* param = fn_80210AC4();
+    const db::InitSetting* param = fn_80210AC4();
     if (param != 0) {
         for (int i = 0; i < 32; i++) {
-            if (param->mStartItems[i].mId > 0) {
-                fn_804439FC(param->mStartItems[i].mId, param->mStartItems[i].mNum, 1, 0, 0, 1, 1);
+            if (param->mItems[i].mId > 0) {
+                fn_804439FC(param->mItems[i].mId, param->mItems[i].mNum, 1, 0, 0, 1, 1);
             }
         }
         if (Config::instance_->mUnk194 != 0) {
@@ -603,7 +579,7 @@ static inline float RandomPercent() {
 int Inventory::fn_80445130(int& id, int& num, int a) {
     CandidateList list;
     int sum = 0;
-    const InventoryParam* param = fn_80210AC4();
+    const db::InitSetting* param = fn_80210AC4();
     int isUnk = 0;
     int unkNum = 0;
     int found = 1;
@@ -620,7 +596,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
                     unkNum++;
                 }
             }
-            float rate = param->mWeaponRate;
+            float rate = param->mDrop.mWeaponRate;
             if (id == 10010) {
                 rate *= 5.0f;
             }
@@ -669,9 +645,9 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
                     unkNum++;
                 }
             }
-            float rate = param->mItemRate;
+            float rate = param->mDrop.mItemRate;
             if (id == 10007) {
-                rate = param->mItemRate2;
+                rate = param->mDrop.mItemRate2;
             }
             if (rate > RandomPercent()) {
                 isUnk = 1;
@@ -711,7 +687,7 @@ int Inventory::fn_80445130(int& id, int& num, int a) {
                 memset(kindRate, 0, sizeof(kindRate));
                 for (int i = 0; i < 10; i++) {
                     if (kindNum[i] > 0) {
-                        kindRate[i] = param->mKindRate[i] * 100 / kindNum[i];
+                        kindRate[i] = param->mDrop.mKindRates[i] * 100 / kindNum[i];
                     }
                 }
             } else {

@@ -1,4 +1,5 @@
 #include "Em204Mulue.h"
+#include "ApplySkill.h"
 #include "SpecialEnemyBase.h"
 
 #include <math.h>
@@ -26,18 +27,6 @@
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-struct SkillOption;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Calculates what a skill does to a character.
-int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                unsigned int flags, const SkillOption* option, int, int);
-extern const SkillOption lbl_807C6B90;  // default options
-// Shows the numbers of a hit.
-// Static function of SpecialEnemyBase.
-}
 
 static inline atn::Color ToColor(GXColor color) {
     atn::Color result;

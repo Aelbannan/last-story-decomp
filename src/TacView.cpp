@@ -32,12 +32,6 @@
 
 TacView* lbl_8087F9F8;
 
-// Functions of other files that are not decompiled yet.
-extern "C" {
-const db::Skill* fn_80219344(const CharaTask* chara, int index);  // skill of a player character by its number from 1 on
-void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* task, int icon);  // selects the icon of a command
-}
-
 // The next helpers are inlined at every use, their names are descriptive.
 static inline int PressKey(atn::Pad::Key key) {
     if (atn::Pad::instance_ == 0) {
@@ -153,13 +147,13 @@ TacView::TacView(atn::Task* parent)
     mUnk15B0.mHpFlash->SetTaskPause(1);
     mUnk15B0.mFace = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_command_face.d2a", 0);
     mUnk15B0.mFace->SetTaskPause(1);
-    mUnk15B0.mArrows[0] = atn::D2A_TaskInstanceBase<32, 8>::SetTask(this, "/data/d2anime/ui_select_4_u.d2a");
+    mUnk15B0.mArrows[0] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_select_4_u.d2a");
     mUnk15B0.mArrows[0]->SetTaskPause(1);
-    mUnk15B0.mArrows[3] = atn::D2A_TaskInstanceBase<32, 8>::SetTask(this, "/data/d2anime/ui_select_4_d.d2a");
+    mUnk15B0.mArrows[3] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_select_4_d.d2a");
     mUnk15B0.mArrows[3]->SetTaskPause(1);
-    mUnk15B0.mArrows[1] = atn::D2A_TaskInstanceBase<32, 8>::SetTask(this, "/data/d2anime/ui_select_4_l.d2a");
+    mUnk15B0.mArrows[1] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_select_4_l.d2a");
     mUnk15B0.mArrows[1]->SetTaskPause(1);
-    mUnk15B0.mArrows[2] = atn::D2A_TaskInstanceBase<32, 8>::SetTask(this, "/data/d2anime/ui_select_4_r.d2a");
+    mUnk15B0.mArrows[2] = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_select_4_r.d2a");
     mUnk15B0.mArrows[2]->SetTaskPause(1);
     for (int i = 0; i < COMMON_SKILL_NUM; i++) {
         sCommonSkill[i].mId = COMMON_SKILL_ID[i];
@@ -1459,7 +1453,7 @@ void TacView::fn_805AC75C() {
                     mUnk15B0.mArrows[i]->SetVariableFloat("iconOn", 0.0f);
                 } else {
                     mUnk15B0.mArrows[i]->SetVariableFloat("iconOn", 1.0f);
-                    fn_803DDD54(mUnk15B0.mArrows[i], mUnk54.mUnk84[i]);
+                    GameUI::fn_803DDD54(mUnk15B0.mArrows[i], mUnk54.mUnk84[i]);
                 }
                 mUnk15B0.mArrows[i]->SetVariableFloat("canSelect", mUnk54.mUnk50[i]);
                 if (mUnk15B0.mSelected == 0) {

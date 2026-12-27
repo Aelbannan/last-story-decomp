@@ -23,14 +23,9 @@
 #include "atn/StringUtil.h"
 #include "db/EquipParam.h"
 #include "db/Item.h"
+#include "db/SpText.h"
 
 extern "C" {
-
-int fn_8021150C(int id);                              // index of an item
-int fn_8021C6A4(wchar_t* text, const db::wp::SP* skill);  // text of a skill, 0 if there is none
-
-// Picture of the owner. The names are unknown.
-
 // Hide a layout and set it back to the first frame. Whether they are static members is unknown.
 void fn_80580D84(atn::D2A_Task* task);
 void fn_80580DB4(MenuCommonTask::Layout* layout);

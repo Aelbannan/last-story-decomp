@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
@@ -20,18 +21,6 @@
 #include "chr/ControlDamage.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-struct SkillOption;
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                unsigned int flags, const SkillOption* option, int, int);
-// Returns the damage of a skill.
-int fn_8003F538(const db::Skill* skill, const CharaStatus* attacker, const CharaStatus* target, unsigned int flags,
-                const SkillOption* option);
-extern const SkillOption lbl_807C6B90;  // default options
-}
 
 static inline float LerpAngle(float to, float from, float rate) {
     float difference = to - from;

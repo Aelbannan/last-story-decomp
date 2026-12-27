@@ -97,8 +97,8 @@ public:
     // Weak function in the game, name unknown: copies the whole object with memcpy.
     void fn_8052C668(const CharaStatusBase& other) { memcpy(this, &other, sizeof(CharaStatusBase)); }  // 0x8052C668
 
-    // 0x8029F3AC: mHP as a part of its maximum.
-    float fn_8029F3AC() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
+    // 0x8029F3AC: mHP as a part of its maximum. The name is descriptive.
+    float GetHPRate() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
     // Weak function in the game, name unknown: is condition 4 set.
     bool fn_8029597C() const { return (mUnk0C & 4) == 4; }  // 0x8029597C
     // Weak function in the game, name unknown: are all bits of condition set.
@@ -110,8 +110,6 @@ public:
     int GetUnk0C_20() const { return (mUnk0C >> 5) & 1; }    // 0x80139F4C
     int GetUnk0C_800() const { return (mUnk0C >> 11) & 1; }  // 0x80151188
 
-    // Inlined at 0x80246D30 and 0x80251570. The name is descriptive.
-    float GetHPRate() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
     // Inlined four times in 0x800E62AC. The name is descriptive.
     float GetUnk08Rate() const { return mUnkE8.mUnk88 > 0 ? mUnk08 / mUnkE8.mUnk88 : 0.0f; }
     // Weak functions in the game, names unknown: is one of two conditions set.

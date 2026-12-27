@@ -22,10 +22,10 @@
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
 #include "atn/StringUtil.h"
+#include "db/CharaParam.h"
 #include "db/MapTable.h"
 #include "db/Skill.h"
 
-int fn_80208748(const char* name);  // kind of an id name
 
 namespace gmk {
 

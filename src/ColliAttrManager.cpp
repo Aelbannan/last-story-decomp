@@ -10,23 +10,11 @@
 #include "atn/SoundHandle.h"
 #include "atn/SoundManager.h"
 #include "atn/Sphere.h"
+#include "db/ColliAttrTable.h"
 #include "db/MapTable.h"
 
 #include <stdio.h>
 #include <string.h>
-
-// Record of the collision attribute table, sizeof 0x80 (0x8020B1E0).
-struct ColliAttrParam {
-    char mSeNames[ColliAttrManager::SE_NUM][32];  // +0x00
-    char mEffNames[ColliAttrManager::EFF_NUM][32];  // +0x60
-};
-
-extern "C" {
-
-const ColliAttrParam* fn_8020B1E0(int attrId);
-int fn_8020B208(const char* seType);
-int fn_8020B27C(const char* effType);
-}
 
 // Appended to the sound name, indexed by the side argument of PlaySe.
 static const char* const sideNames[] = {"", "_L", "_R"};
@@ -124,7 +112,7 @@ void ColliAttrManager::CreateColliAttrListFromMapID(int mapId, int b, int c) {
 }
 
 void ColliAttrManager::LoadAttr(unsigned int index, int attrId) {
-    const ColliAttrParam* param = fn_8020B1E0(attrId);
+    const ColliAttrTable* param = fn_8020B1E0(attrId);
     if (param != 0) {
         mAttrs[index].mId = attrId;
         for (int i = 0; i < EFF_NUM; i++) {

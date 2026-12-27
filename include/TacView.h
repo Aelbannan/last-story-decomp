@@ -22,8 +22,7 @@ struct Skill;
 
 namespace atn {
 class D2A_Task;
-template <int VAR_MAX, int TEXT_MAX>
-class D2A_TaskInstanceBase;
+class D2A_TaskInstance;
 }  // namespace atn
 
 // View of the battlefield from above, in which the player gives commands. sizeof 0x16C8, vtable 0x807976EC.
@@ -100,7 +99,7 @@ public:
     struct Unk15B0 {
         Unk15B0() { memset(this, 0, sizeof(*this)); }
 
-        void SetSelected(atn::D2A_TaskInstanceBase<32, 8>* arrow) {  // inlined, descriptive
+        void SetSelected(atn::D2A_TaskInstance* arrow) {  // inlined, descriptive
             mSelected = arrow;
             mTimer = 0;
         }
@@ -108,8 +107,8 @@ public:
         atn::D2A_Task* mSelect;                         // +0x00, /data/d2anime/ui_command_select.d2a
         atn::D2A_Task* mFace;                           // +0x04, /data/d2anime/ui_command_face.d2a
         atn::D2A_Task* mHpFlash;                        // +0x08, /data/d2anime/ui_command_hp_flash.d2a
-        atn::D2A_TaskInstanceBase<32, 8>* mArrows[4];   // +0x0C, /data/d2anime/ui_select_4_u.d2a, _l, _r and _d
-        atn::D2A_TaskInstanceBase<32, 8>* mSelected;    // +0x1C, one of mArrows
+        atn::D2A_TaskInstance* mArrows[4];              // +0x0C, /data/d2anime/ui_select_4_u.d2a, _l, _r and _d
+        atn::D2A_TaskInstance* mSelected;               // +0x1C, one of mArrows
         int mTimer;                                     // +0x20, 0 to 15
     };
 

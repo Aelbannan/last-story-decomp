@@ -6,6 +6,7 @@
 
 #include <boost/bind.hpp>
 
+#include "ApplySkill.h"
 #include "Arms.h"
 #include "Bullet.h"
 #include "Em302Kraken.h"
@@ -30,15 +31,6 @@
 #include "chr/ControlExtern.h"
 #include "chr/DoubleFunction.h"
 #include "db/Database.h"
-
-struct SkillOption;
-
-extern "C" {
-void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
-                 unsigned int flags, const SkillOption* option, int a, int b);
-}
-
-extern const SkillOption lbl_807C6B90;
 
 namespace chr {
 

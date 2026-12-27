@@ -213,14 +213,14 @@ static void fn_806D3210(char* buffer, int size, int error, void* param) {
     }
 }
 
-// Scrambles the data of a request and writes it as text.
+// Scrambles the data of a request and writes it as text. The first word of the buffer is the checksum.
 static int fn_806D35F0(char* text, const u8* header, int headerSize, const u8* data, int dataSize) {
+    u8* buffer;
     u32 sum = 0;
     int size = dataSize + headerSize;
-    int length = size + 4;
-    u8* buffer = fn_806A72E0(8, length);
     int i;
 
+    buffer = fn_806A72E0(8, dataSize + headerSize + sizeof(u32));
     if (buffer == NULL) {
         return DWC_GAMESTATS_NO_MEMORY;
     }
@@ -229,7 +229,7 @@ static int fn_806D35F0(char* text, const u8* header, int headerSize, const u8* d
         buffer[i + 4] = header[i];
     }
     for (i = 0; i < dataSize; i++) {
-        buffer[headerSize + i + 4] = data[i];
+        buffer[sizeof(u32) + headerSize + i] = data[i];
     }
     for (i = 0; i < size; i++) {
         sum += buffer[i + 4];
@@ -245,9 +245,9 @@ static int fn_806D35F0(char* text, const u8* header, int headerSize, const u8* d
     buffer[1] = sum >> 16;
     buffer[2] = sum >> 8;
     buffer[3] = sum;
-    B64Encode((const char*)buffer, text, length, 2);
+    B64Encode((const char*)buffer, text, dataSize + headerSize + sizeof(u32), 2);
     fn_806A7400(8, buffer, 0);
-    text[BASE64_LENGTH((u32)length)] = '\0';
+    text[BASE64_LENGTH(dataSize + headerSize + sizeof(u32))] = '\0';
     return DWC_GAMESTATS_OK;
 }
 

@@ -23,15 +23,10 @@
 #include "atn/Pad.h"
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
+#include "atn/WordWrap.h"
 #include "db/CharaParam.h"
 #include "db/Item.h"
 #include "std/vector.h"
-
-extern "C" {
-// Breaks a text into lines that are not wider than the given width.
-void fn_800E0000(std::vector<std::wstring>& lines, const wchar_t* text, float width, bool arg3, float size, bool arg5,
-                 bool arg6, float arg7);
-}
 
 MenuCommonTask* MenuCommonTask::fn_804A29C4(atn::Task* parent) {
     if (parent != 0 && lbl_8087F580 == 0) {
@@ -378,7 +373,7 @@ void fn_804A3BD4(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor)
 void MenuCommonTask::fn_804A3C24(const wchar_t* text, int keepOpen) {
     if (text != 0) {
         std::vector<std::wstring> lines;
-        fn_800E0000(lines, text, 100000.0f, true, 16.0f, true, false, 0.0f);
+        fn_800E0000(lines, text, 100000.0f, 16.0f, true, 1, 0.0f, 0);
         while (lines.size() < HELP_LINE_MAX) {
             lines.push_back(L"");
         }

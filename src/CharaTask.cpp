@@ -7266,7 +7266,7 @@ void CharaTask::fn_80164168(int time, int skillId) {
 }
 
 // 0x80164454
-void CharaTask::fn_80164454(int skillId, CharaTask* attacker, CharaTask* target) {
+void CharaTask::fn_80164454(int skillId, CharaTask* attacker, CharaTask* target, unsigned int flags) {
     BattleTask* battle = BattleTask::GetInstance();
     if (battle != 0) {
         const db::Skill* skill = skillId > 0 ? db::GetSkill(skillId) : 0;

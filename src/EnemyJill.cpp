@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ApplySkill.h"
 #include "BattleTask.h"
 #include "GameMessageWindow.h"
 #include "GameTextMessageWindow.h"
@@ -23,11 +24,6 @@
 #include "chr/ControlBase.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-int fn_80041A28(int a, const CharaTask* chara, const CharaTask* target);  // chooses the kind of an attack
-}
 
 EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),

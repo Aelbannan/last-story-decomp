@@ -24,6 +24,7 @@
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 #include "db/Item.h"
+#include "db/SpText.h"
 
 // The third source file of CosEditProtector: input and lists of the equipment page. The name of the file is
 // descriptive.
@@ -31,11 +32,8 @@
 static const atn::Vector3 lbl_807C7D38(0.0f, -600.0f, 0.0f);  // its initializer is 0x801E7FD8; not used in this file
 
 extern "C" {
-int fn_80206D18(const ArmsParam* weapon, int playerType, int slot);  // can the player use it
-int fn_8020F0AC(const EquipParam* armor, int playerType);            // can the player use it
 const EquipPriority* fn_80218BB4(int playerType);                    // of the armor
 const EquipPriority* fn_80218BC4(int playerType);                    // of the weapons
-int fn_8021C6A4(wchar_t* text, const db::wp::SP* skill);             // text for a skill, 0 if there is none
 }
 
 extern const atn::Vector4 lbl_807C7040;  // (0, 0, 0, 0)

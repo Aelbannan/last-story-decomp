@@ -263,6 +263,8 @@ void PopupTask::Draw() {
             scale *= 2.0f;
         }
         size *= scale;
+        unsigned int color;
+        int value;
         unsigned int alpha = 0xFF000000;
         if ((text->mUnk14 & 0x40000) == 0x40000) {
             // The text stays inside a circle around the middle of the screen.
@@ -326,7 +328,7 @@ void PopupTask::Draw() {
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text->mUnk20.c_str(), true, 1, 0.0f);
             x = screen.x - width * 0.5f;
             y -= rise;
-            unsigned int color = 0x33CC00;
+            color = 0x33CC00;
             if (text->mUnk10 == 3) {
                 color = text->mUnk78 & 0xFFFFFF;
             }
@@ -365,7 +367,7 @@ void PopupTask::Draw() {
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text->mUnk20.c_str(), true, 1, 0.0f);
             x = screen.x - width * 0.5f;
             y -= rise;
-            unsigned int color = text->mUnk78 & 0xFFFFFF;
+            color = text->mUnk78 & 0xFFFFFF;
             atn::DrawHelper::instance_->DrawFontU(x + 2.0f, y + 2.0f, z, size, size, text->mUnk20.c_str(),
                                                   0xA0000000, true, 4, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             atn::DrawHelper::instance_->DrawFontU(x, y, z, size, size, text->mUnk20.c_str(), color | alpha, true,
@@ -373,7 +375,7 @@ void PopupTask::Draw() {
             break;
         }
         case 8: {
-            int value = text->mUnk78;
+            value = text->mUnk78;
             float fade = 1.0f;
             float rate = 1.0f;
             float rise = 30.0f;
@@ -395,7 +397,7 @@ void PopupTask::Draw() {
             } else {
                 y += rise;
             }
-            unsigned int color = 0xFFFFFF;
+            color = 0xFFFFFF;
             if (value <= 0) {
                 color = 0x888888;
             }
@@ -455,7 +457,8 @@ void PopupTask::Draw() {
 
         wchar_t buffer[32];
         if (text->mUnk18 != 0) {
-            unsigned int color = (text->mUnk18 > 0 ? 0x7FFF7F : 0xFF0000) | alpha;
+            color = text->mUnk18 > 0 ? 0x7FFF7F : 0xFF0000;
+            color |= alpha;
             atn::swprintf(buffer, lbl_8087F1E4->GetText(52));
             float width = atn::Font::instance_->GetFontSizeUnicode(size, buffer, true, 1, 0.0f);
             x = screen.x - width * 0.5f;

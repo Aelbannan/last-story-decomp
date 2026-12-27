@@ -28,7 +28,9 @@ class EnemyQuarkStand : public EnemyTask {
 public:
     // sizeof 0x60, constructor 0x8034585C.
     struct Unk14C8 {
-        Unk14C8();
+        Unk14C8()
+            : mUnk00(0), mUnk04(0), mUnk0C(), mUnk30(0), mUnk34(0), mUnk38(0), mUnk3C(0.0f), mUnk40(0), mUnk44(0.0f),
+              mUnk48() {}
 
         int mUnk00;                 // +0x00
         int mUnk04;                 // +0x04
@@ -46,8 +48,6 @@ public:
 
     // Way of an attack that moves, sizeof 0x30, constructor 0x803458CC. The names of the members are descriptive.
     struct Unk15DC {
-        Unk15DC() {}
-
         atn::Vector3 mTarget;     // +0x00
         atn::Vector3 mRotation;   // +0x0C, rotation towards mTarget
         atn::Vector3 mDirection;  // +0x18, unit vector towards mTarget

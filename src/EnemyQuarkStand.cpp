@@ -49,12 +49,6 @@
 #include "gmk/SparkCube.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_80276AE4(atn::EffectManager* manager, const atn::EfpFile& efp, const atn::ModelBase* model,
-                 const atn::Vector3& position, const atn::Vector3& rotation, float scale, int a, int b, int c);
-}
-
 static inline float RandF(float min, float max) {
     return min + (max - min) * (rand() / 32767.0f);
 }
@@ -113,10 +107,6 @@ EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, const gs::NpcSetPoint* point
     mUnk12AA_08 = 1;
     mUnk12A4_01 = 0;
 }
-
-EnemyQuarkStand::Unk14C8::Unk14C8()
-    : mUnk00(0), mUnk04(0), mUnk0C(), mUnk30(0), mUnk34(0), mUnk38(0), mUnk3C(0.0f), mUnk40(0), mUnk44(0.0f),
-      mUnk48() {}
 
 // Reads numbers up to the first 0.
 void EnemyQuarkStand::fn_803458EC(std::vector<int>& table, atn::Csv& csv) {
@@ -629,7 +619,7 @@ void EnemyQuarkStand::fn_80348FF4() {
         if (mModel.GetMotionFrame(0) >= 56.0f) {
             atn::EffectManager::GetInstance()->GroupClear(this, 1000, 1);
             atn::EffectManager::GetInstance()->fn_800F7FA8(this, 1000);
-            fn_80276AE4(atn::EffectManager::GetInstance(), mUnk163C, &mModel, lbl_807C7030, lbl_807C7030, 1.0f, -1, -1, 1);
+            atn::EffectManager::GetInstance()->PlayEfp(mUnk163C, &mModel, lbl_807C7030, lbl_807C7030, 1.0f, -1, -1, 1);
             mUnk14B4++;
         }
     } else if (mUnk14B4 == 1) {
@@ -859,8 +849,7 @@ void EnemyQuarkStand::fn_8034AE48() {
 
 // Strikes the player on the sword.
 void EnemyQuarkStand::fn_8034B8CC() {
-    GameTask* game = GameTask::GetInstance();
-    GameCamera* camera = &game->mCamera;
+    GameCamera* camera = &GameTask::GetInstance()->mCamera;
     if (mUnk14B4 == 0) {
         if (mUnk17E4 == 0) {
             fn_8034F41C();
@@ -882,7 +871,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 camera->mTarget = this;
                 camera->StartParamChange(param, 0.05f);
                 atn::Vector3 position = mModel.GetNodeMatrix("rightarm")->GetTranslation();
-                game->mCamera.mAttention.Start(position);
+                camera->StartAttention(position);
                 mUnk180B = true;
             } else {
                 camera->mTarget = this;
@@ -1191,8 +1180,7 @@ void EnemyQuarkStand::fn_8034EA50() {
 // Falls down with an explosion and then waits for the player to come close.
 void EnemyQuarkStand::fn_8034ECE8() {
     Fall();
-    GameTask* game = GameTask::GetInstance();
-    GameCamera* camera = &game->mCamera;
+    GameCamera* camera = &GameTask::GetInstance()->mCamera;
     if (mUnk14B4 == 0) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
             mUnk14B4++;
@@ -1215,7 +1203,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             param.mOffsetY = 8.0f;
             camera->StartParamChange(param, 0.05f);
             atn::Vector3 position = mModel.GetNodeMatrix("spine1")->GetTranslation();
-            game->mCamera.mAttention.Start(position);
+            camera->StartAttention(position);
             mUnk180B = true;
         } else {
             camera->mTarget = this;
