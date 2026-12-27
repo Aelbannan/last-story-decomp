@@ -129,9 +129,10 @@ inline void Em101ElderZesya::GetWarpPosition(atn::Vector3& position, float& angl
 Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14C8(0), mBossActPhase(0), mUnk14D0(0), mUnk14D4(0),
       mUnk14F0(0), mUnk14F4(0), mUnk14F8(0), mComboWaitTime(1), mNormalAttack(0), mHighJumpAttack(0), mUnk15EC(0),
-      mUnk15F0(0), mUnk15F4(0), mUnk1654(0.0f, 0.0f, 0.0f), mUnk1668(0.0f, 0.0f, 0.0f), mUnk1674(0.0f, 0.0f, 0.0f),
-      mUnk1684(0.0f, 0.0f, 0.0f), mUnk1690(0.0f), mUnk1694(0.0f, 0.0f, 0.0f), mUnk16AC(1), mWaitFrame(120),
-      mAttackChanceFrame(9.0f) {
+      mUnk15F0(0), mUnk15F4(0), mUnk164C(0), mUnk1650(0), mUnk1654(0.0f, 0.0f, 0.0f), mUnk1660(0),
+      mUnk1668(0.0f, 0.0f, 0.0f), mUnk1674(0.0f, 0.0f, 0.0f), mUnk1680(0), mUnk1684(0.0f, 0.0f, 0.0f), mUnk1690(0.0f),
+      mUnk1694(0.0f, 0.0f, 0.0f), mUnk16A4(0), mUnk16A8(0), mUnk16AC(1), mWaitFrame(120), mAttackChanceFrame(9.0f),
+      mDebugDisp(0) {
     mBarrierColor[0] = atn::Color(0.980392158f, 0.313725501f, 0.235294119f, 1.0f);
     mBarrierColor[1] = atn::Color(0.0784313753f, 0.117647059f, 0.941176474f, 1.0f);
     mBarrierColor[2] = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -139,13 +140,7 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
     mBarrierColor[4] = atn::Color(0.90196079f, 0.823529422f, 0.196078435f, 1.0f);
     mUnk12A5_40 = 1;
     mUnk12AA_08 = 1;
-    mUnk164C = 0;
-    mUnk1650 = 0;
-    mUnk1660 = 0;
-    mUnk1680 = 0;
-    mUnk16A4 = 0;
-    mUnk16A8 = 0;
-    mDebugDisp = 0;
+
     Event::String path("database/chara/special/");
     Event::String name("db_em101_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -219,7 +214,7 @@ bool Em101ElderZesya::Query() {
 }
 
 void Em101ElderZesya::fn_80256384() {
-    GameScene* scene = GameTask::instance_->mUnk10D8;
+    GameScene* scene = GameTask::instance_->GetScene();
     int count = 0;
     atn::Csv csv(mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     do {
@@ -379,7 +374,8 @@ void Em101ElderZesya::LoopExecute() {
         angles[2] = (float)M_PI / 2.0f;
         for (int j = 0; j < 3; j++) {
             if (barrier.mObjects[i][j] != 0) {
-                atn::Vector3 objectRotation(rotation);
+                atn::Vector3 objectRotation;
+                objectRotation = rotation;
                 objectRotation.y += angles[j];
                 atn::Vector3 objectPosition = position + offsets[j];
                 atn::SetIdentity(matrix);
@@ -677,8 +673,8 @@ void Em101ElderZesya::fn_80258A50() {
                 forward.fn_800F7FF0();
                 int count = 10;
                 for (int i = 0; i < count; i++) {
-                    float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
                     atn::Vector3 direction(forward);
+                    float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
                     atn::Vector3 axis = fn_8014052C();
                     Transform(RotAxisMatrix(axis, (float)M_PI / 4.0f * rate), direction);
                     HomingParam param;

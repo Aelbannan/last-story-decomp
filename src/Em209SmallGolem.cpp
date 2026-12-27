@@ -31,7 +31,6 @@
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
 // Sets three colors of a material.
-void ResetHpMp(CharaStatus* status);
 }
 
 // Colors of the core. The names are descriptive.
@@ -56,6 +55,80 @@ static inline atn::Color ToColor(GXColor color) {
 
 static inline bool IsZero(const atn::Vector3& v) {
     return 0.0f == v.x && 0.0f == v.y && 0.0f == v.z;
+}
+
+Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point)
+    : EnemyTask(parent, point->mCharaId),
+      mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mUnk14C8(0),
+      mStoneColor(sDeadColor),
+      mUnk150C(0), mUnk1510(0x407), mUnk1514(0x406), mUnk1518(10.0f), mUnk151C(30.0f), mUnk1520(60), mUnk1524(150),
+      mUnk1540(0), mUnk1544(0), mUnk1548(false), mUnk1549(false), mUnk154C(0),
+      mDebugDisp(0) {
+    GetStatus()->mUnkE8.fn_802660FC(0x10);
+    GetStatus()->mUnkE8.fn_802660FC(2);
+    GetStatus()->mUnkE8.fn_802660FC(8);
+    GetStatus()->mUnkE8.fn_802660FC(0x20);
+    mStatus.mUnk18 |= 0x40;
+    Event::String path("database/chara/special/");
+    Event::String name("db_last_cocoon.csv");
+    Event::String data(point->mUserData);
+    boost::tokenizer<boost::char_separator<char> > tokens(data, boost::char_separator<char>(";"));
+    for (boost::tokenizer<boost::char_separator<char> >::iterator it = tokens.begin(); it != tokens.end(); ++it) {
+        if (strncmp(it->c_str(), "db_name=", 8) == 0) {
+            name = it->c_str() + 8;
+        } else if (strcmp(it->c_str(), "enemy_reboot") == 0) {
+            mUnk1549 = true;
+        }
+    }
+    Event::String fileName = path + name;
+    mUnk14B0.VFunc01(fileName.c_str());
+    mUnk1528.LoadRequest("/effect/ef_uc058.efp");
+    mUnk1534.LoadRequest("/effect/ef_uc051a.efp");
+}
+
+Em209SmallGolem::~Em209SmallGolem() {}
+
+bool Em209SmallGolem::Query() {
+    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14B0.IsLoading() &&
+        !mUnk1528.IsLoading() && !mUnk1534.IsLoading()) {
+        atn::MindowsFolder* folder = mUnk1550.CreateFolder("Em209SmallGolem");
+        folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
+        folder->AddColorRGB("StoneColor", &mStoneColor, 0.0f, 1.0f, 0.01f, 0, 0);
+        mUnk1540 = mParam;
+        mStatus.mUnk18 |= 0xC2D8;
+        mStatus.mUnk18 |= 0x3800000;
+        if (mUnk14B0.GetBuffer() != 0) {
+            atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
+            do {
+                const char* cell = csv.GetNextCell();
+                if (strcmp(cell, "AttackSkill") == 0) {
+                    mUnk1510 = atn::atoi(csv.GetNextCell());
+                } else if (strcmp(cell, "NeedleSkill") == 0) {
+                    mUnk1514 = atn::atoi(csv.GetNextCell());
+                } else if (strcmp(cell, "AttackDistance") == 0) {
+                    mUnk1518 = atn::atof(csv.GetNextCell());
+                } else if (strcmp(cell, "NeedleDistance") == 0) {
+                    mUnk151C = atn::atof(csv.GetNextCell());
+                } else if (strcmp(cell, "AttackInterval") == 0) {
+                    mUnk1520 = atn::atoi(csv.GetNextCell());
+                } else if (strcmp(cell, "NeedleInterval") == 0) {
+                    mUnk1524 = atn::atoi(csv.GetNextCell());
+                } else if (strcmp(cell, "AIType") == 0) {
+                    mUnk150C = atn::atoi(csv.GetNextCell());
+                } else if (strcmp(cell, "FriendsParam") == 0) {
+                    mUnk1544 = db::GetCharaParam(csv.GetNextCell());
+                } else if (strcmp(cell, "NoneRevive") == 0) {
+                    mUnk1548 = atn::atoi(csv.GetNextCell()) == 0;
+                }
+            } while (csv.NextLine());
+        }
+        if (mUnk1438 != 0) {
+            mUnk1438->SetTaskPause(0);
+            mUnk1438->FreezeTask();
+        }
+        return true;
+    }
+    return false;
 }
 
 void Em209SmallGolem::StartWait() {
@@ -107,80 +180,6 @@ void Em209SmallGolem::ControlAppear() {
     } else {
         mPosition = atn::Lerp(mUnk14E4, mUnk14F0, mUnk14C0 / 60.0f);
     }
-}
-
-Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId),
-      mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0), mUnk14C8(0),
-      mStoneColor(sDeadColor),
-      mUnk150C(0), mUnk1510(0x407), mUnk1514(0x406), mUnk1518(10.0f), mUnk151C(30.0f), mUnk1520(60), mUnk1524(150),
-      mUnk1540(0), mUnk1544(0), mUnk1548(false), mUnk1549(false), mUnk154C(0),
-      mDebugDisp(0) {
-    GetStatus()->mUnkE8.fn_802660FC(0x10);
-    GetStatus()->mUnkE8.fn_802660FC(2);
-    GetStatus()->mUnkE8.fn_802660FC(8);
-    GetStatus()->mUnkE8.fn_802660FC(0x20);
-    mStatus.mUnk18 |= 0x40;
-    Event::String path("database/chara/special/");
-    Event::String name("db_last_cocoon.csv");
-    Event::String data(point->mUserData);
-    boost::char_separator<char> separator(";");
-    boost::tokenizer<boost::char_separator<char> > tokens(data, separator);
-    for (boost::tokenizer<boost::char_separator<char> >::iterator it = tokens.begin(); it != tokens.end(); ++it) {
-        if (strncmp(it->c_str(), "db_name=", 8) == 0) {
-            name = it->c_str() + 8;
-        } else if (strcmp(it->c_str(), "enemy_reboot") == 0) {
-            mUnk1549 = true;
-        }
-    }
-    mUnk14B0.VFunc01((path + name).c_str());
-    mUnk1528.LoadRequest("/effect/ef_uc058.efp");
-    mUnk1534.LoadRequest("/effect/ef_uc051a.efp");
-}
-
-Em209SmallGolem::~Em209SmallGolem() {}
-
-bool Em209SmallGolem::Query() {
-    if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk14B0.IsLoading() &&
-        !mUnk1528.IsLoading() && !mUnk1534.IsLoading()) {
-        atn::MindowsFolder* folder = mUnk1550.CreateFolder("Em209SmallGolem");
-        folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
-        folder->AddColorRGB("StoneColor", &mStoneColor, 0.0f, 1.0f, 0.01f, 0, 0);
-        mUnk1540 = mParam;
-        mStatus.mUnk18 |= 0xC2D8;
-        mStatus.mUnk18 |= 0x3800000;
-        if (mUnk14B0.GetBuffer() != 0) {
-            atn::Csv csv(mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
-            do {
-                const char* cell = csv.GetNextCell();
-                if (strcmp(cell, "AttackSkill") == 0) {
-                    mUnk1510 = atn::atoi(csv.GetNextCell());
-                } else if (strcmp(cell, "NeedleSkill") == 0) {
-                    mUnk1514 = atn::atoi(csv.GetNextCell());
-                } else if (strcmp(cell, "AttackDistance") == 0) {
-                    mUnk1518 = atn::atof(csv.GetNextCell());
-                } else if (strcmp(cell, "NeedleDistance") == 0) {
-                    mUnk151C = atn::atof(csv.GetNextCell());
-                } else if (strcmp(cell, "AttackInterval") == 0) {
-                    mUnk1520 = atn::atoi(csv.GetNextCell());
-                } else if (strcmp(cell, "NeedleInterval") == 0) {
-                    mUnk1524 = atn::atoi(csv.GetNextCell());
-                } else if (strcmp(cell, "AIType") == 0) {
-                    mUnk150C = atn::atoi(csv.GetNextCell());
-                } else if (strcmp(cell, "FriendsParam") == 0) {
-                    mUnk1544 = db::GetCharaParam(csv.GetNextCell());
-                } else if (strcmp(cell, "NoneRevive") == 0) {
-                    mUnk1548 = atn::atoi(csv.GetNextCell()) == 0;
-                }
-            } while (csv.NextLine());
-        }
-        if (mUnk1438 != 0) {
-            mUnk1438->SetTaskPause(0);
-            mUnk1438->FreezeTask();
-        }
-        return true;
-    }
-    return false;
 }
 
 void Em209SmallGolem::LoopExecute() {
@@ -470,7 +469,7 @@ void Em209SmallGolem::fn_802CF728() {
                 fn_8017A300(mUnk1544);
             }
         }
-        ResetHpMp(&mStatus);
+        mStatus.ResetHpMp();
         mStatus.mUnk224 = mStatus.mUnkE8.mUnk98;
         StartWait();
     }

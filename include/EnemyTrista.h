@@ -46,6 +46,8 @@ public:
     void SetAction(int mode, int timer);
     void EndCamera(GameCamera* camera);
     void StartEvent();
+    // The order of the temporaries in 0x8035DC58 shows this inline function; the name is descriptive.
+    void PlayEfpOnModel(const atn::EfpFile& efp);
     bool IsHighJumpAttack() const;
     bool IsInvalidSkill(const db::Skill* skill);
     void KeepEventHp();

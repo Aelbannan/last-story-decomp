@@ -114,9 +114,9 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
     mStatus.mUnk18 |= 0x1;
     mStatus.mUnk18 |= 0x4;
     mStatus.mUnk18 |= 0x4000;
-    mStatus.mUnk18 |= 0x8000;
     mUnk12A5_40 = 1;
     mStatus.mUnkE8.mUnk9C |= 0x10;
+    mStatus.mUnk18 |= 0x8000;
     mStatus.mUnk18 |= 0x1000000;
     mUnk14C0 = 1e16f;
     mUnk14C4.clear();
@@ -357,7 +357,7 @@ void Em001Necromancer::Draw() {
 }
 
 void Em001Necromancer::Damaged(AttackInfo& info, int a) {
-    if (mUnk15AC != 0 || (mActionMode >= 9 && mActionMode <= 12)) {
+    if (mUnk15AC != 0 || mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 12) {
         info.mUnk90 = 0;
         info.mUnk84 = 0;
         info.mUnk64.mAmount = 0;
@@ -487,7 +487,7 @@ void Em001Necromancer::fn_80246594() {
     } else {
         finished = 1;
     }
-    if (mPosition.y - mUnk1540.y < 12.0f) {
+    if (12.0f > mPosition.y - mUnk1540.y) {
         mPosition.y += 0.08f;
     }
     if (finished) {

@@ -38,22 +38,6 @@ static const char* const LEG_SE_GROUP = "GROUP_DG001";
 static const char* LEG_NODES[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                    "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-static inline bool IsRunning(const CharaTask* chara) {
-    return (chara->GetFlags() & 4) != 4 && (chara->GetFlags() & 1) != 1;
-}
-
-static inline bool IsAlive(const CharaTask* chara) {
-    return IsRunning(chara) && (chara->mStatus.mUnk0C & 0x20) != 0x20;
-}
-
-static inline bool IsCtrlMode(const CharaTask* chara, int mode, int subMode) {
-    return chara->mCtrlMode == mode && chara->mUnk560 == subMode;
-}
-
-static inline bool IsActive(const CharaTask* chara) {
-    return IsAlive(chara) && !IsCtrlMode(chara, 6, 0x1C);
-}
-
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     atn::Vector3 rotation(direction);
     atn::DirectionToRotation(rotation);
@@ -159,7 +143,7 @@ inline PlayerTask* Em202Spider::GetNearestPlayer() const {
     PlayerTask* nearest = 0;
     float minLength = 1.0e16f;
     for (; player != 0; player = player->GetNext()) {
-        if (IsActive(player)) {
+        if (player->IsUnkD()) {
             float squareLength = (player->mPosition - mPosition).GetSquareLength();
             if (squareLength < minLength) {
                 minLength = squareLength;
@@ -172,7 +156,7 @@ inline PlayerTask* Em202Spider::GetNearestPlayer() const {
 
 // Action 7: runs to the first needle point.
 inline void Em202Spider::RunToNeedlePoint() {
-    const gs::WarpPoint* point = GameTask::instance_->FindPoint(mUnk1504);
+    const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(mUnk1504);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -185,7 +169,7 @@ inline void Em202Spider::RunToNeedlePoint() {
 
 // Action 8: runs to an outer point and from there to two needle points.
 inline void Em202Spider::RunAway() {
-    const gs::WarpPoint* point = GameTask::instance_->FindPoint(mUnk1504);
+    const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(mUnk1504);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
@@ -497,7 +481,9 @@ void Em202Spider::DamagedSub(AttackInfo& info) {
     }
     if ((mStatus.mUnk0C & 0x20) == 0x20) {
         fn_802829DC();
-    } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
+        return;
+    }
+    if (info.mSkill != 0 && info.mSkill->mId == 6033) {
         StartStun();
     }
     switch (mUnk14E4) {
@@ -758,7 +744,7 @@ void Em202Spider::fn_80280184() {
             return;
         }
     } else {
-        const gs::WarpPoint* point = GameTask::instance_->FindPoint(mUnk1504);
+        const gs::WarpPoint* point = GameTask::GetInstance()->GetScene()->FindPoint(mUnk1504);
         atn::Vector3 difference = mPosition - point->mPosition;
         difference.y = 0.0f;
         float squareLength = difference.GetSquareLength();
@@ -924,14 +910,14 @@ void Em202Spider::fn_80281F88() {
     atn::ColliEntry frontEntry;
     atn::Vector3 end;
     end = atn::Vector3(1000.0f * -fn_8014052C().x, 0.0f, 0.0f);
-    end += mPosition;
-    int side = lbl_8087EE98->fn_8004ED34(&sideEntry, mPosition, end, 0x80000000, 0, 0);
+    end += GetPosition();
+    int side = lbl_8087EE98->fn_8004ED34(&sideEntry, GetPosition(), end, 0x80000000, 0, 0);
     if (side != 0 && (sideEntry.mOwner->GetFlags() & 4) != 4) {
         side = 0;
     }
     end = atn::Vector3(0.0f, 0.0f, 1000.0f * -fn_8014052C().z);
-    end += mPosition;
-    int front = lbl_8087EE98->fn_8004ED34(&frontEntry, mPosition, end, 0x80000000, 0, 0);
+    end += GetPosition();
+    int front = lbl_8087EE98->fn_8004ED34(&frontEntry, GetPosition(), end, 0x80000000, 0, 0);
     if (front != 0 && (frontEntry.mOwner->GetFlags() & 4) != 4) {
         front = 0;
     }
@@ -1003,7 +989,8 @@ int Em202Spider::fn_802826A0(CharaTask* target, int next) {
         return 0;
     }
     float angle = mRotation.y;
-    mUnk153C = atn::NormalizeAngle(GetRotation(target->mPosition - mPosition).y - angle);
+    float targetAngle = GetRotation(target->mPosition - mPosition).y;
+    mUnk153C = atn::NormalizeAngle(targetAngle - angle);
     if (-PI / 8.0f < mUnk153C && mUnk153C < PI / 8.0f) {
         return 0;
     }

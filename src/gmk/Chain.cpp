@@ -86,7 +86,8 @@ void Chain::fn_8043B9E0() {
             mNodes[i].mUnk1C = nodes[i].mUnk1C;
             mNodes[i].mUnk04 = mNodes[i].mUnk1C.GetTranslation();
             if (i < mNodeNum - 1) {
-                mNodes[i].mUnk58 = (nodes[i + 1].mUnk1C.GetTranslation() - nodes[i].mUnk1C.GetTranslation()).fn_8000D3A4();
+                atn::Vector3 diff = nodes[i + 1].mUnk1C.GetTranslation() - nodes[i].mUnk1C.GetTranslation();
+                mNodes[i].mUnk58 = diff.fn_8000D3A4();
             } else {
                 mNodes[i].mUnk58 = 0.0f;
             }
@@ -262,7 +263,7 @@ void Chain::fn_8043CF58() {
             }
 
             if (dot < 1.0f) {
-                float angle = acos(dot);
+                float angle = acosf(dot);
                 mtx.SetIdentity();
                 if (i == 0) {
                     mtx = mUnk330[i].mUnk1C;

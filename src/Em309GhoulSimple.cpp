@@ -253,6 +253,20 @@ void Em309GhoulSimple::vfunc61() {
     SetActionMode(6);
 }
 
+// Direction to the target, or to the front if there is none.
+inline void Em309GhoulSimple::SetAttackDirection() {
+    if (mUnk14D4 != 0) {
+        mUnk14D8 = mUnk14D4->mPosition - mPosition;
+        mUnk14D8.y = 0.0f;
+        if (!(atn::fn_80011220(mUnk14D8.GetSquareLength()) < FLT_EPSILON)) {
+            mUnk14D8.fn_800F7FF0();
+        }
+    } else {
+        mUnk14D8.Set(0.0f, 0.0f, 1.0f);
+        mUnk14D8.fn_80011410(atn::RotMatrix('y', mRotation.y));
+    }
+}
+
 void Em309GhoulSimple::SetActionMode(int mode) {
     if (mUnk12A7_04) {
         return;
@@ -287,16 +301,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
         case 10:
         case 11:
             mUnk14D4 = mAIData.mTarget;
-            if (mUnk14D4 != 0) {
-                mUnk14D8 = mUnk14D4->mPosition - mPosition;
-                mUnk14D8.y = 0.0f;
-                if (!(atn::fn_80011220(mUnk14D8.GetSquareLength()) < FLT_EPSILON)) {
-                    mUnk14D8.fn_800F7FF0();
-                }
-            } else {
-                mUnk14D8.Set(0.0f, 0.0f, 1.0f);
-                mUnk14D8.fn_80011410(atn::RotMatrix('y', mRotation.y));
-            }
+            SetAttackDirection();
             if (mActionMode == 9) {
                 fn_805A4F20(320, 1.0f, 0.0f, 0, 1);
             } else if (mActionMode == 10) {
@@ -603,10 +608,7 @@ void Em309GhoulSimple::vfunc64() {
                             const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(summon.mUnk04) : 0;
                             if (enemy != 0 && point != 0) {
                                 atn::Vector3 position(point->mPosition);
-                                atn::Vector3 direction;
-                                atn::Matrix3x4 matrix = atn::RotMatrix('y', point->mRotationY);
-                                direction = atn::Vector3(0.0f, 0.0f, 1.0f);
-                                direction.fn_80011410(matrix);
+                                atn::Vector3 direction = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrix('y', point->mRotationY);
                                 enemy->fn_80176ACC();
                                 enemy->SetTaskPause(0);
                                 enemy->mActionMode = 0;

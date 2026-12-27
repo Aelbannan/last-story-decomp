@@ -226,7 +226,7 @@ void RotaryRoom::fn_80424AD4() {
         case 4: {
             MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
             for (int i = 0; i < set->GetBuildingNum(); i++) {
-                MapLocatorInstance* building = set->GetBuildings()[i];
+                MapLocatorInstance* building = set->GetBuilding(i);
                 Unit& unit = mUnits[unitNo];
                 unit.mType = part->GetType();
                 unit.mBuilding = building;
@@ -285,9 +285,9 @@ void RotaryRoom::fn_80425498() {
             if (i == mState) {
                 mMap->fn_804A0EFC(room.mArea);
                 if (room.mIsMoved) {
-                    MapPartsArea* areas = room.mArea;
-                    for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
-                        MapArea* area = areas->mAreas[j];
+                    std::vector<MapArea*>& areas = room.mArea->mAreas;
+                    for (unsigned int j = 0; j < areas.size(); j++) {
+                        MapArea* area = areas[j];
                         for (unsigned int k = 0; k < area->mBoxes.size(); k++) {
                             atn::AABB& box = area->mBoxes[k];
                             box.mMin -= sAreaOffset;
@@ -302,9 +302,9 @@ void RotaryRoom::fn_80425498() {
                     }
                 }
             } else if (mMap->GetCurrentArea() != room.mArea && !room.mIsMoved) {
-                MapPartsArea* areas = room.mArea;
-                for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
-                    MapArea* area = areas->mAreas[j];
+                std::vector<MapArea*>& areas = room.mArea->mAreas;
+                for (unsigned int j = 0; j < areas.size(); j++) {
+                    MapArea* area = areas[j];
                     for (unsigned int k = 0; k < area->mBoxes.size(); k++) {
                         atn::AABB& box = area->mBoxes[k];
                         box.mMin += sAreaOffset;

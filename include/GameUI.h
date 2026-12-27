@@ -278,6 +278,7 @@ public:
     // Inlined in 0x803EAC3C, the names are descriptive.
     CharaTask* GetUnk2658() const { return mUnk2658; }
     void SetUnk2658(CharaTask* a) { mUnk2658 = a; }
+    float GetUnk1100() const { return mUnk1100; }  // inlined in 0x803F53E0, name descriptive
     bool IsUnk2638() const { return mUnk2638 == 0; }    // 0x803D6DE4, weak
     bool IsUnkD8C() const { return mUnkD8C == 1; }      // 0x803D71A8, weak
     // Weak functions in the game, emitted in GameTask.cpp. The names are unknown.

@@ -109,7 +109,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
             mUnk1668 = true;
         }
     }
-    GameScene* scene = GameTask::instance_->mUnk10D8;
+    GameScene* scene = GameTask::instance_->GetScene();
     const gs::WarpPoint* center = scene->FindPoint(901);
     if (center != 0) {
         mUnk1600 = center;
@@ -131,12 +131,10 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
             }
         }
     }
-    mUnk14D4 = 1101;
-    mUnk14D8 = 1102;
-    mUnk14DC = 1103;
-    mUnk14E0 = 1104;
-    mUnk14E4 = 1105;
-    mUnk14E8 = 1106;
+    id = 1101;
+    for (int i = 0; i < 6; i++) {
+        mUnk14D4[i] = id++;
+    }
     mUnk1604 = scene->FindPoint(1104);
     mUnk12A5_20 = 1;
     mUnk166C = db::GetCharaParam("em_dg010Boss");
@@ -169,7 +167,7 @@ bool Em309Ghoul::Query() {
             mUnk1438->SetTaskPause(0);
             mUnk1438->FreezeTask();
         }
-        if (GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
+        if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0) {
             mUnk1518 = mUnk150C[0];
         }
         mPointMove.mUnkA0 = 1;
@@ -647,7 +645,8 @@ void Em309Ghoul::fn_802FFFF8() {
             atn::Vector3 difference = mUnk14EC->GetPosition() - mUnk1518->mPosition;
             difference.y = 0.0f;
             targetPointDistance = difference.fn_8000D3A4();
-            pointDistance = (mPosition - mUnk1518->mPosition).fn_801C3910();
+            atn::Vector3 offset = mPosition - mUnk1518->mPosition;
+            pointDistance = offset.fn_801C3910();
         }
         if (mUnk14EC != 0) {
             atn::Vector3 difference = mUnk14EC->GetPosition() - mPosition;
@@ -977,7 +976,7 @@ void Em309Ghoul::vfunc57() {
                                 atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mUnk1688);
     matrix = mModel.mUnk008.mMtx;
     if (mUnk1684) {
-        matrix = matrix * atn::RotMatrix('y', (float)M_PI);
+        matrix.fn_80149624((float)M_PI);
     }
     position.fn_80011410(matrix);
     target.fn_80011410(matrix);
@@ -996,14 +995,14 @@ void Em309Ghoul::vfunc57() {
     float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mUnk1688));
     float aspectRate = camera.mAspectRate;
     camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
-    atn::Vector3 rotation;
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
+    atn::Vector3 rotation;
     anim->GetKeyAnimVectorValue(rotation, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_X, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y,
                                 atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z, mUnk1688);
     up.fn_80011410(atn::RotMatrix('z', atn::math::DegreeToRadian(rotation.z)));
     camera.SetUpVector(up);
     camera.CalcMatrix();
-    atn::RenderManager::instance_->SetCamera(camera);
+    atn::RenderManager::GetInstance()->SetCamera(camera);
 }
 
 void Em309Ghoul::fn_80301DDC() {
@@ -1457,7 +1456,7 @@ void Em309Ghoul::fn_80304718() {
             mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
         }
         mRotation.y += 2.0f * (float)M_PI / (1.0f + mModel.GetMotionEndFrame(0));
-        GameScene* scene = GameTask::instance_->mUnk10D8;
+        GameScene* scene = GameTask::instance_->GetScene();
         atn::Vector3 move(0.0f, 0.0f, 50.0f / mModel.GetMotionEndFrame(0));
         move.fn_80011410(atn::RotMatrix('y', scene->FindPoint(901)->mRotationY));
         mPosition -= move;

@@ -32,10 +32,6 @@ static inline float LengthXZ(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
-static inline void Transform(const atn::Matrix3x4& matrix, atn::Vector3& v) {
-    PSMTXMultVec(matrix.m, (const Vec*)&v, (Vec*)&v);
-}
-
 // Rotation around x and y that points along a direction.
 static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
     atn::Vector3 rotation(direction);
@@ -471,18 +467,12 @@ void Em101LittleZesya::fn_8025EAE4() {
     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
         atn::Vector3 position(GetModel()->GetNodeMatrix("spine")->GetTranslation());
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
-        atn::Matrix3x4 node(*GetModel()->GetNodeMatrix("spine"));
-        node.m[0][3] = 0.0f;
-        node.m[1][3] = 0.0f;
-        node.m[2][3] = 0.0f;
-        Transform(node, offset);
+        offset.fn_80011410(atn::GetRotationMatrix(*GetModel()->GetNodeMatrix("spine")));
         position += offset;
         float angle = 360.0f / PlayerManager::instance_->GetCount() * no;
         atn::Vector3 direction(6.0f, 0.0f, 3.0f);
-        atn::Matrix3x4 rotation = atn::RotMatrix('z', (float)M_PI / 180.0f * angle);
-        Transform(rotation, direction);
-        atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-        Transform(matrix, direction);
+        direction.fn_80011410(atn::RotMatrix('z', (float)M_PI / 180.0f * angle));
+        direction.fn_80011410(atn::EulerMatrix(mRotation));
         HomingParam param;
         PlayerTask* leader = PlayerManager::instance_->GetHead();
         if (leader->GetUnk12A4_10()) {

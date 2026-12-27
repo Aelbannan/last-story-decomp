@@ -607,10 +607,11 @@ void Em202SpiderBase::fn_80285B7C() {
 }
 
 void Em202SpiderBase::fn_80285FA0() {
+    float distance;
+    float rate = 1.0f;
     atn::Vector3 rotation;
     atn::Vector3 difference = mUnk1580->mPosition - mPosition;
-    float distance = LengthXZ(difference);
-    float rate = 1.0f;
+    distance = LengthXZ(difference);
     rotation = GetRotation(difference);
     if (mUnk1554 >= mEscapeCount && !mBasePoints.empty()) {
         fn_802878EC(mUnk1580);
@@ -802,11 +803,10 @@ void Em202SpiderBase::fn_802878EC(CharaTask* target) {
     int id = -1;
     mUnk1560 = 0;
     for (int i = 0; i < mBasePoints.size(); i++) {
-        atn::Vector3 difference = mBasePoints[i]->mPosition - mPosition;
-        float distance = LengthXZ(difference);
+        float distance = LengthXZ(mBasePoints[i]->mPosition - mPosition);
         atn::Vector3 direction = mBasePoints[i]->mPosition - mPosition;
-        atn::Vector3 rotation = GetRotation(direction.GetNormalize());
-        float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
+        float targetAngle = GetRotation(direction.GetNormalize()).y;
+        float angle = atn::NormalizeAngle(targetAngle - mRotation.y);
         if (angle > PI / 2 || angle < -PI / 2) {
             distance *= 2.0f;
         }

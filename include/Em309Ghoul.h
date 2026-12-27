@@ -62,12 +62,7 @@ public:
 
     unsigned char mUnk14B0[0x14];   // +0x14B0, unknown
     int mUnk14C4[2][2];             // +0x14C4, 0x802FCD8C, numbers of the points of mUnk1638
-    int mUnk14D4;                   // +0x14D4, 0x802FCE3C
-    int mUnk14D8;                   // +0x14D8, 0x802FCE48
-    int mUnk14DC;                   // +0x14DC, 0x802FCE54
-    int mUnk14E0;                   // +0x14E0, 0x802FCE5C
-    int mUnk14E4;                   // +0x14E4, 0x802FCE64
-    int mUnk14E8;                   // +0x14E8, 0x802FCE6C
+    int mUnk14D4[6];                // +0x14D4, 0x802FCE3C, numbers 1101 to 1106
     CharaTask* mUnk14EC;            // +0x14EC, 0x802FC880
     int mUnk14F0;                   // +0x14F0, 0x802FC890
     int mUnk14F4;                   // +0x14F4, 0x802FC894

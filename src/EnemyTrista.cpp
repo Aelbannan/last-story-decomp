@@ -41,6 +41,14 @@ private:
     int mUnk0C;    // +0x0C, time for fn_8035DC58
 };
 
+}  // namespace
+
+inline void EnemyTrista::PlayEfpOnModel(const atn::EfpFile& efp) {
+    atn::EffectManager::instance_->PlayEfp(efp, &mModel, 1.0f);
+}
+
+namespace {
+
 ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(owner), mUnk0C(time) {
     owner->mUnk560 = 0x2E;
     atn::Model& model = mOwner->mModel;
@@ -54,7 +62,7 @@ ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(ow
     atn::SE::Play(sShinganSounds[0], mOwner->mPosition, 1.0f, 0, -1);
     EnemyTrista* trista = static_cast<EnemyTrista*>(mOwner);
     atn::eff::nbEffGroup(0, 0);
-    atn::EffectManager::instance_->PlayEfp(trista->mUnk14F8, &trista->mModel, 1.0f);
+    trista->PlayEfpOnModel(trista->mUnk14F8);
 }
 
 int ControlShingan::VFunc01() {
@@ -219,7 +227,7 @@ void EnemyTrista::LoopExecute() {
             GameTask* game = GameTask::instance_;
             EndCamera(&game->mCamera);
         }
-        if (mUnk14DC && (mCtrlMode != 6 || mUnk560 < 0x14 || mUnk560 > 0x17)) {
+        if (mUnk14DC && !(mCtrlMode == 6 && 0x14 <= mUnk560 && mUnk560 <= 0x17)) {
             mUnk14DC = 0;
         }
         if (mUnk14E0) {
@@ -295,13 +303,13 @@ inline bool EnemyTrista::IsHighJumpAttack() const {
         return false;
     }
     bool result = false;
-    if ((mAIData.mTarget->mPosition - mPosition).fn_8000D3A4() > 65.0f) {
+    atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+    if (difference.fn_8000D3A4() > 65.0f) {
         atn::Vector3 start = mPosition;
         atn::Vector3 end = mAIData.mTarget->mPosition;
         start.y += 9.5f;
         end.y += 9.5f;
-        atn::ColliList* list = lbl_8087EE98;
-        if (!list->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
             result = true;
         }
     }
@@ -317,10 +325,9 @@ void EnemyTrista::fn_8035C8CC() {
                 mUnk598 = 0;
                 mUnk59D = 0;
                 mUnk59C = 0;
-                mPrevSkill = mSkill;
-                mSkill = mUnk14EC;
                 mUnk594 = 1;
                 mUnk59F = 1;
+                SetSkill(mUnk14EC);
                 static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
             } else if (mUnk560 == 0x27) {
                 mUnk14B8 = 0;
@@ -346,14 +353,12 @@ void EnemyTrista::fn_8035C8CC() {
                 atn::Vector3 start = mPosition;
                 start.y += 5.0f;
                 atn::Vector3 end = start + side * 10.0f;
-                atn::ColliList* list = lbl_8087EE98;
-                if (!list->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+                if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
                     fn_80155790(side);
                 } else {
                     side = Cross(fn_8014052C(), atn::Vector3(0.0f, -1.0f, 0.0f));
                     end = start + side * 10.0f;
-                    list = lbl_8087EE98;
-                    if (!list->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+                    if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
                         fn_80155790(side);
                     }
                 }
@@ -436,14 +441,17 @@ void EnemyTrista::fn_8035CF78() {
         case 7:
             if (mPointMove.mUnk2C != 0) {
                 fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
-            } else if ((mAIData.mTarget->mPosition - mPosition).fn_8000D3A4() < 25.0f) {
-                if (fn_80041A28(0, this, mAIData.mTarget) == 2) {
-                    fn_8015783C(mUnk14E8, mAIData.mTarget->mPosition, 3.0f);
-                } else {
-                    fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+            } else {
+                atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
+                if (difference.fn_8000D3A4() < 25.0f) {
+                    if (fn_80041A28(0, this, mAIData.mTarget) == 2) {
+                        fn_8015783C(mUnk14E8, mAIData.mTarget->mPosition, 3.0f);
+                    } else {
+                        fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
+                    }
+                } else if (mUnk14B8 > mChaseCancelFrame) {
+                    SetAction(6, 0);
                 }
-            } else if (mUnk14B8 > mChaseCancelFrame) {
-                SetAction(6, 0);
             }
             break;
         default:
@@ -640,14 +648,14 @@ void EnemyTrista::fn_8035DC58(int enable, float time) {
         if (!prev) {
             atn::eff::nbEffGroup(this, 5);
             atn::EffectManager::instance_->mDirector.mUnk6C = 2;
-            atn::EffectManager::instance_->PlayEfp(mUnk1504, &mModel, 1.0f);
+            PlayEfpOnModel(mUnk1504);
             atn::EffectManager::instance_->mDirector.mUnk6C = 0;
             atn::SE::Play("SE_PC006_001", mPosition, 1.0f, 0, -1);
         }
     } else if (prev) {
         atn::EffectManager::instance_->GroupClear(this, 5, 1);
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEfp(mUnk1510, &mModel, 1.0f);
+        PlayEfpOnModel(mUnk1510);
         atn::SE::Play("SE_PC006_003", mPosition, 1.0f, 0, -1);
     }
 }

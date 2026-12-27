@@ -227,13 +227,13 @@ Em302Kraken::Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point)
     mUnk1618.LoadRequest("/effect/ef_bs081b.efp");
     mUnk1624.LoadRequest("/effect/ef_bs049c.efp");
     mUnk1554.clear();
-    mUnk15BC.clear();
     mAppearPoint.clear();
     mPillarId.clear();
     mReinforcePoint.clear();
     mReinforceChara.clear();
     mFootChara.clear();
     mActCommand.clear();
+    mUnk15BC.clear();
     mUnk1698 = 0;
 }
 

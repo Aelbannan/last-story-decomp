@@ -112,7 +112,7 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (param->mState != 1 && GameTask::instance_ != 0 && GameTask::instance_->mUnk5694 != 0) {
+    if (param->mState != 1 && GameTask::instance_ != 0 && GameTask::instance_->GetUnk5694() != 0) {
         return 0;
     }
     switch (param->mState) {

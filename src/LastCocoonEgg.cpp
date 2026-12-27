@@ -366,19 +366,23 @@ void LastCocoonEgg::LoopExecute() {
     fn_8045531C();
 }
 
+inline void LastCocoonEgg::UpdateFilter() {
+    mUnk2630.mBloom.mEnabled = 1;
+    mUnk2630.mBloom.mColor[0] =
+        Lerp(mUnk2630.mBloom.mColor[0], mUnk2700[mUnk2558].mBloom.mColor[0], mUnk255C);
+    atn::RenderConfig::instance_->mBloom = mUnk2630.mBloom;
+    mUnk2630.mColor.mEnabled = 1;
+    const atn::RenderConfig::ColorMatrix& target = mUnk2700[mUnk2558].mColor;
+    mUnk2630.mColor.mRow[0] = atn::Lerp(mUnk2630.mColor.mRow[0], target.mRow[0], mUnk255C);
+    mUnk2630.mColor.mRow[1] = atn::Lerp(mUnk2630.mColor.mRow[1], target.mRow[1], mUnk255C);
+    mUnk2630.mColor.mRow[2] = atn::Lerp(mUnk2630.mColor.mRow[2], target.mRow[2], mUnk255C);
+    atn::RenderConfig::instance_->SetColorMatrix(mUnk2630.mColor);
+}
+
 void LastCocoonEgg::Draw() {
     DrawRegister();
     if (mAIData.mUnkC0 == 1) {
-        mUnk2630.mBloom.mEnabled = 1;
-        mUnk2630.mBloom.mColor[0] =
-            Lerp(mUnk2630.mBloom.mColor[0], mUnk2700[mUnk2558].mBloom.mColor[0], mUnk255C);
-        atn::RenderConfig::instance_->mBloom = mUnk2630.mBloom;
-        mUnk2630.mColor.mEnabled = 1;
-        const atn::RenderConfig::ColorMatrix& target = mUnk2700[mUnk2558].mColor;
-        mUnk2630.mColor.mRow[0] = atn::Lerp(mUnk2630.mColor.mRow[0], target.mRow[0], mUnk255C);
-        mUnk2630.mColor.mRow[1] = atn::Lerp(mUnk2630.mColor.mRow[1], target.mRow[1], mUnk255C);
-        mUnk2630.mColor.mRow[2] = atn::Lerp(mUnk2630.mColor.mRow[2], target.mRow[2], mUnk255C);
-        atn::RenderConfig::instance_->mColorMatrix = mUnk2630.mColor;
+        UpdateFilter();
     }
 }
 
@@ -598,9 +602,9 @@ void LastCocoonEgg::fn_80455F2C() {
 }
 
 void LastCocoonEgg::fn_804560A4() {
-    float radius = mUnk5B0 * mUnk14D0;
+    mUnk614.mRadius = mUnk5B0 * mUnk14D0;
     mUnk614.mCenter = mPosition + mUnk5A4;
-    mUnk614.mRadius = radius;
+    float radius = mUnk614.mRadius;
     atn::Vector3 start = mUnk614.mCenter;
     atn::Vector3 end = start;
     end.y += MAX(mUnk14D0 * mUnk5B4 - 2.0f * radius, 1.0f);

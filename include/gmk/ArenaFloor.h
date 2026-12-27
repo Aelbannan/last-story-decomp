@@ -22,6 +22,7 @@ public:
     // sizeof 0x14. Constructor 0x8041E23C.
     struct Piece {
         Piece() : mType(0), mPosition(0.0f, 0.0f, 0.0f) {}
+        atn::Model* GetModel() const { return mModel; }  // inlined in 0x8041E480, name is descriptive
 
         int mType;  // +0x00, MapPartsBase::mField48 (0, 4, or 5)
         union {

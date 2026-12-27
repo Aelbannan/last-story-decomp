@@ -104,10 +104,18 @@ Em202_01_BSpider::~Em202_01_BSpider() {}
 bool Em202_01_BSpider::Query() {
     if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk1500.IsLoading() &&
         !mUnk150C.IsLoading() && !mUnk1518.IsLoading() && !mUnk1524.IsLoading() && !mUnk1530.IsLoading()) {
-        mStatus.mUnk18 |= 0x1C0;
+        mStatus.mUnk18 |= 0x40;
+        mStatus.mUnk18 |= 0x80;
+        mStatus.mUnk18 |= 0x100;
         mStatus.mUnk18 |= 0x10000;
-        mStatus.mUnk18 |= 0xC218;
-        mStatus.mUnk18 |= 0x3800000;
+        mStatus.mUnk18 |= 0x8;
+        mStatus.mUnk18 |= 0x10;
+        mStatus.mUnk18 |= 0x200;
+        mStatus.mUnk18 |= 0x4000;
+        mStatus.mUnk18 |= 0x8000;
+        mStatus.mUnk18 |= 0x800000;
+        mStatus.mUnk18 |= 0x1000000;
+        mStatus.mUnk18 |= 0x2000000;
         mUnk500 *= 4.0f;
         mUnk14C8 = 2;
         if (mUnk1438 != 0) {
@@ -129,7 +137,7 @@ void Em202_01_BSpider::LoopExecute() {
     }
     mAIData.mTarget = mUnk14B0;
     mUnk14B4++;
-    if (mAIData.mUnkC0 == 0 || mUnk14B0 == 0) {
+    if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 2) {
             vfunc57();

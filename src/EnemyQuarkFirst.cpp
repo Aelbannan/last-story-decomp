@@ -39,35 +39,6 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
 // Looks at a node of a model.
 }
 
-// Angle between two angles, the short way round.
-static inline float LerpAngle(float from, float to, float rate) {
-    float difference = to - from;
-    if (difference > (float)M_PI) {
-        return rate * (difference - 2 * (float)M_PI) + from;
-    } else if (difference < -(float)M_PI) {
-        return rate * (2 * (float)M_PI + difference) + from;
-    }
-    return rate * difference + from;
-}
-
-// Turns to the current target; is the angle at or above the limit (degrees).
-inline bool EnemyQuarkFirst::TurnToTarget(float rate, float limit) {
-    if (mUnk14E4 != 0) {
-        atn::Vector3 direction = mUnk14E4->mPosition - mPosition;
-        if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-            PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
-        }
-        float angle = LerpAngle(mRotation.y, atn::fn_80011034(direction).y, rate);
-        float step = atn::NormalizeAngle(angle - mRotation.y);
-        mRotation.y = angle;
-        atn::NormalizeAngle(mRotation.y);
-        if (fabsf(atn::RadToDeg(step)) >= limit) {
-            return true;
-        }
-    }
-    return false;
-}
-
 // Looks for a free place around the target.
 inline bool EnemyQuarkFirst::FindWarpPosition() {
     atn::Vector3 position = mAIData.mTarget->mPosition;
@@ -108,7 +79,10 @@ inline void EnemyQuarkFirst::EndCamera(GameCamera* camera) {
 
 // Can the skill hit the target.
 inline bool EnemyQuarkFirst::IsHit(CharaTask* target, const db::Skill* skill) {
-    return target->IsUnkA() && BattleTask::instance_->fn_800FBA9C(this, target, skill, -1, 0.0f) >= 0;
+    if (target->IsUnkA() && BattleTask::instance_->fn_800FBA9C(this, target, skill, -1, 0.0f) >= 0) {
+        return true;
+    }
+    return false;
 }
 
 inline void EnemyQuarkFirst::NotifyEvent(const EventFlag& flag) {
@@ -150,8 +124,6 @@ EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point
     mUnk12AA_08 = 1;
     mUnk12A4_01 = 0;
 }
-
-EnemyQuarkFirst::~EnemyQuarkFirst() {}
 
 bool EnemyQuarkFirst::Query() {
     if (IsLoading()) {
@@ -356,6 +328,35 @@ void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
 void EnemyQuarkFirst::vfunc61() {
     SetControlMode(2);
     SetActionMode(0);
+}
+
+// Angle between two angles, the short way round. The order of the constants shows a normal function that is always inlined.
+float LerpAngle(float from, float to, float rate) {
+    float difference = to - from;
+    if (difference > (float)M_PI) {
+        return rate * (difference - 2 * (float)M_PI) + from;
+    } else if (difference < -(float)M_PI) {
+        return rate * (2 * (float)M_PI + difference) + from;
+    }
+    return rate * difference + from;
+}
+
+// Turns to the current target; is the angle at or above the limit (degrees).
+bool EnemyQuarkFirst::TurnToTarget(float rate, float limit) {
+    if (mUnk14E4 != 0) {
+        atn::Vector3 direction = mUnk14E4->mPosition - mPosition;
+        if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
+            PSVECNormalize((const Vec*)&direction, (Vec*)&direction);
+        }
+        float angle = LerpAngle(mRotation.y, atn::fn_80011034(direction).y, rate);
+        float step = atn::NormalizeAngle(angle - mRotation.y);
+        mRotation.y = angle;
+        atn::NormalizeAngle(mRotation.y);
+        if (fabsf(atn::RadToDeg(step)) >= limit) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void EnemyQuarkFirst::SetActionMode(int mode) {
@@ -676,7 +677,7 @@ void EnemyQuarkFirst::vfunc64() {
                 } else if (mModel.GetMotionFrame(0) >= 22.0f) {
                     mPosition = mUnk14EC;
                 } else if (mModel.GetMotionFrame(0) >= 20.0f) {
-                    mPosition = atn::Lerp(mUnk14F8, mUnk14EC, (mModel.GetMotionFrame(0) - 20.0f) * 0.5f);
+                    mPosition = atn::Lerp(mUnk14F8, mUnk14EC, (mModel.GetMotionFrame(0) - 20.0f) / 2.0f);
                 } else {
                     mPosition = mUnk14F8;
                     TurnToTarget(0.2f, 0.0f);
@@ -761,7 +762,6 @@ void EnemyQuarkFirst::vfunc64() {
             }
             break;
         }
-        fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
     } else {
         switch (mActionMode) {
         case 1:
@@ -791,7 +791,7 @@ void EnemyQuarkFirst::vfunc64() {
             fn_8013A258();
             break;
         case 8: {
-            GameCamera* camera = &GameTask::instance_->mCamera;
+            GameCamera* camera = &GameTask::GetInstance()->mCamera;
             if (mCtrlMode == 6) {
                 if (mUnk560 == 13) {
                 } else if (mUnk560 == 14) {
@@ -826,7 +826,9 @@ void EnemyQuarkFirst::vfunc64() {
             fn_805A4258();
             break;
         }
+        return;
     }
+    fn_8013CB68(distance, rotation, mMoveSpeed * speed, 0);
 }
 
 bool EnemyQuarkFirst::fn_803383E4() {
@@ -880,3 +882,5 @@ int EnemyQuarkFirst::GetOverrideAttackBonus(int a, const CharaTask* b) const {
     }
     return -1;
 }
+
+EnemyQuarkFirst::~EnemyQuarkFirst() {}

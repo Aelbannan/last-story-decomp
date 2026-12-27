@@ -23,7 +23,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_800CB6E4(atn::SoundHandle* sound, const atn::Vector3& position);    // moves the sound
 // Finds what a sphere that moves from position by velocity hits first.
 }
 
@@ -268,8 +267,8 @@ void Em305Vampire::LoopExecute() {
                     mUnk15A0 = atn::SE::Play("SE_EM305_001", mPosition, 1.0f, 0, -1);
                 }
             }
-            fn_800CB6E4(&mUnk15A0, mPosition);
-            fn_800CB6E4(&mUnk15A4, mPosition);
+            mUnk15A0.SetPosition(mPosition);
+            mUnk15A4.SetPosition(mPosition);
         }
         if (mUnk14F4 != 0) {
             switch (mActionMode) {
@@ -405,7 +404,8 @@ void Em305Vampire::fn_802EA490() {
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == 7) {
         mPointMove.fn_80126214();
-        atn::Vector3 direction(mPointMove.mUnk58);
+        atn::Vector3 direction;
+        direction = mPointMove.mUnk58;
         if (GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0 && mPointMove.mUnk00 > 0 &&
             mPointMove.mUnk04 > 0) {
             const gs::MovePoint& from = GameTask::instance_->mUnk10D8->mUnk98[mPointMove.mUnk00 - 1];
@@ -490,7 +490,9 @@ void Em305Vampire::fn_802EAC70() {
     }
     float frame = mModel.GetMotionFrame(0);
     if (31.0f <= frame && frame <= 33.0f) {
-        BattleTask::instance_->Attack(0, 0, this, mUnk1510, mUnk590, 0.0f, 60, 5);
+        int hitId = mUnk590;
+        const db::Skill* skill = mUnk1510;
+        BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 60, 5);
     }
     if (mUnk14F4 != 0) {
         atn::Vector3 direction = mUnk14F4->mPosition - mPosition;
@@ -575,7 +577,8 @@ void Em305Vampire::fn_802EB61C() {
     }
     float frame = mModel.GetMotionFrame(0);
     if (2.0f <= frame && frame <= 2.5f) {
-        float hpRate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
+        float hp = mStatus.mHP;
+        float hpRate = hp / mStatus.mUnkE8.mUnk84;
         if (hpRate < mUnk15F4) {
             mWeakenType = 3;
         } else if (hpRate < mUnk15F0) {
@@ -590,11 +593,12 @@ void Em305Vampire::fn_802EB61C() {
         } else if (mWeakenType == 3) {
             mUnk1524 = mTime3rd * 30;
         }
+        unsigned int i;
         unsigned int nearest = 0;
         float minDistance = 1e16f;
-        for (unsigned int i = 0; i < mWeakenRoute.size(); i++) {
-            atn::Vector3 distance;
-            distance = mPosition - mWeakenRoute[i]->mPosition;
+        for (i = 0; i < mWeakenRoute.size(); i++) {
+            atn::Vector3 difference = mPosition - mWeakenRoute[i]->mPosition;
+            atn::Vector3 distance = difference;
             if (distance.GetSquareLength() < minDistance) {
                 minDistance = distance.GetSquareLength();
                 nearest = i;
@@ -681,7 +685,7 @@ void Em305Vampire::fn_802EBBA8() {
         mModel.mMotionSets[0].mUnk20 = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
-        mUnk1518 = mUnk14F4->mPosition - mPosition;
+        mUnk1518 = mUnk14F4->GetPosition() - mPosition;
         mUnk1518.y = 0.0f;
         if (IsZero(mUnk1518)) {
             atn::Matrix3x4 matrix(atn::RotMatrix('y', mRotation.y));

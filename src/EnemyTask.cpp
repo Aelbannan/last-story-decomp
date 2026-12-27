@@ -1,11 +1,18 @@
 #include "EnemyTask.h"
 
+#include <stdlib.h>
+
+#include "ApplySkill.h"
+#include "Config.h"
 #include "EnemyManager.h"
 #include "GimmickCommon.h"
 #include "GimmickManager.h"
+#include "MP/Manager2.h"
 #include "MemoryTag.h"
 #include "SpecialEnemyBase.h"
+#include "chr/ControlDamage.h"
 #include "db/CharaParam.h"
+#include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
 EnemyTask* EnemyTask::SetTask(atn::Task* parent, const gs::NpcSetPoint* point, int a) {
@@ -77,4 +84,74 @@ EnemyTask* EnemyTask::GetPrev() {
         }
     }
     return 0;
+}
+
+int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
+    if (mUnk14A8_01 && lbl_8087F610 == 0) {
+        bool enable = false;
+        int count = 0;
+        EnemyTask* last = 0;
+        for (EnemyTask* task = EnemyManager::instance_->GetHead(); task != 0; task = task->mNext) {
+            if (task->IsUnkD() && task->mAIData.mUnkC0 == 1) {
+                last = task;
+                count++;
+            }
+        }
+        if (Config::instance_->mPlayer.mUnkEC && IsUnkD()) {
+            count = 1;
+            last = this;
+        }
+        if (count == 1 && last == this) {
+            enable = true;
+            if (mCtrlMode == 6) {
+                switch (mUnk560) {
+                case 0x17:
+                case 0x1B:
+                case 0x1C:
+                case 0x23:
+                case 0x24:
+                case 0x3B:
+                case 0x71:
+                case 0x7B:
+                case 0x7C:
+                case 0x7D:
+                case 0x7E:
+                case 0x7F:
+                case 0x8E:
+                    enable = false;
+                    break;
+                }
+            }
+            if ((mActionMode < 0 || mActionMode > 1) && mActionMode != 5) {
+                enable = false;
+            }
+            if ((mStatus.mUnk0C & 0x40) == 0x40 || (mStatus.mUnk0C & 0x80) == 0x80) {
+                enable = false;
+            }
+            if (last->mStatus.mUnk224 >= 1) {
+                enable = false;
+            }
+        }
+        if (enable) {
+            int damage = fn_8003F538(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &lbl_807C6B90);
+            if (mStatus.mHP - damage <= 0.0f || Config::instance_->mPlayer.mUnkEC) {
+                return rand() % 3 + 9;
+            }
+        }
+    }
+    return 0;
+}
+
+void EnemyTask::StartAttackedSpecialType(int type, CharaTask* attacker) {
+    atn::Vector3 direction = mPosition - attacker->mPosition;
+    direction.y = 0.0f;
+    direction.fn_800F7FF0();
+    switch (type) {
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+        SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlDamageLastOne(this, direction, type));
+        break;
+    }
 }

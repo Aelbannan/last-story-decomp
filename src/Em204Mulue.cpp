@@ -35,7 +35,6 @@ extern "C" {
 int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target,
                 unsigned int flags, const SkillOption* option, int, int);
 extern const SkillOption lbl_807C6B90;  // default options
-void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
 // Shows the numbers of a hit.
 // Static function of SpecialEnemyBase.
 }
@@ -394,11 +393,8 @@ void Em204Mulue::Move() {
             break;
     }
     fn_802A711C();
-    const atn::Vector3& colliCenter = fn_801781B0();
-    atn::Vector3 center(colliCenter);
-    atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-    Rotate(direction, 'y', mRotation.y);
-    SpecialEnemyBase::fn_805A507C(center, direction, 100, 1.2f * mUnk5B0, (float)M_PI);
+    atn::Vector3 center = fn_801781B0();
+    SpecialEnemyBase::fn_805A507C(center, fn_8014052C(), 100, 1.2f * mUnk5B0, (float)M_PI);
     fn_802A74A4();
 }
 
@@ -1120,7 +1116,7 @@ void Em204Mulue::fn_802AA1B8() {
         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
         BattleTask::GetInstance()->Explode(this, mSpinTackleID, 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
-    fn_800CB6E4(&mUnk1538, &mPosition);
+    mUnk1538.SetPosition(mPosition);
 }
 
 void Em204Mulue::fn_802AA534() {
@@ -1150,7 +1146,7 @@ void Em204Mulue::fn_802AA534() {
     if (mUnk1648 > 0 && mUnk14C0 <= 35.0f) {
         fn_802A9ADC(mUnk14C0 % 10 == 5, mUnk1648 >= 1);
     }
-    fn_800CB6E4(&mUnk1538, &mPosition);
+    mUnk1538.SetPosition(mPosition);
 }
 
 void Em204Mulue::vfunc57() {

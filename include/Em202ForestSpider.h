@@ -97,6 +97,7 @@ public:
     void fn_80277DC4();                               // lets the characters of mUnk14B0 appear again
     bool fn_8027819C() const;                         // is at most one character of mUnk14B0 alive
     int fn_8027851C(CharaTask* chara);
+    void HitThread(CharaTask* player, int index, int isTarget);  // inlined in vfunc66, the name is descriptive
     void fn_80278634(CharaTask* chara, int index, int isTarget);  // starts a thread
     void fn_802790A0(int index);                      // ends a thread
     void fn_80279054();

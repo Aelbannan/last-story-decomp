@@ -38,7 +38,6 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 extern "C" {
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
-void fn_8037D4C0(GameBgm* bgm, int number, int frames, int a, int b, float volume);
 }
 
 // Nodes and radius of one damage sphere. The names are descriptive.
@@ -96,19 +95,19 @@ static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
     return front;
 }
 
-void Em206CocoonMp::ResetAction(int action) {
+inline void Em206CocoonMp::ResetAction(int action) {
     mUnk14DC = 0;
     mUnk14E0 = 0;
     mUnk590 = BattleTask::instance_->GetHitId();
     mActionMode = action;
 }
 
-void Em206CocoonMp::EndAction() {
+inline void Em206CocoonMp::EndAction() {
     ResetAction(0);
     SetControlMode(3);
 }
 
-void Em206CocoonMp::StartDead() {
+inline void Em206CocoonMp::StartDead() {
     ResetAction(2);
     SetControlMode(6);
     mUnk560 = 0x17;
@@ -126,7 +125,7 @@ void Em206CocoonMp::StartDead() {
     mUnk1914 = 1;
 }
 
-void Em206CocoonMp::StartAction6() {
+inline void Em206CocoonMp::StartAction6() {
     ResetAction(6);
     SetControlMode(3);
     mModel.mUnk34C = 1;
@@ -135,7 +134,7 @@ void Em206CocoonMp::StartAction6() {
     mModel.SetMotion(0, 0x33, 1.0f, 0, 1, 0.025f, 1);
 }
 
-void Em206CocoonMp::StartAction7() {
+inline void Em206CocoonMp::StartAction7() {
     ResetAction(7);
     SetControlMode(3);
     mModel.mUnk34C = 1;
@@ -144,7 +143,7 @@ void Em206CocoonMp::StartAction7() {
     mModel.SetMotion(0, 0x33, 0.0f, 0, 1, 0.025f, 1);
 }
 
-void Em206CocoonMp::StartAction8(atn::Vector3 direction) {
+inline void Em206CocoonMp::StartAction8(atn::Vector3 direction) {
     ResetAction(8);
     SetControlMode(3);
     mModel.mUnk34C = 1;
@@ -154,7 +153,7 @@ void Em206CocoonMp::StartAction8(atn::Vector3 direction) {
     mUnk152C = direction;
 }
 
-void Em206CocoonMp::StartAction9(atn::Vector3 direction) {
+inline void Em206CocoonMp::StartAction9(atn::Vector3 direction) {
     ResetAction(9);
     SetControlMode(3);
     mModel.mUnk34C = 1;
@@ -164,7 +163,7 @@ void Em206CocoonMp::StartAction9(atn::Vector3 direction) {
     mUnk152C = direction;
 }
 
-void Em206CocoonMp::StartThrow() {
+inline void Em206CocoonMp::StartThrow() {
     ResetAction(10);
     SetControlMode(3);
     mModel.mUnk34C = 1;
@@ -173,7 +172,7 @@ void Em206CocoonMp::StartThrow() {
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 1, 0.025f, 1);
 }
 
-void Em206CocoonMp::StartCall() {
+inline void Em206CocoonMp::StartCall() {
     ResetAction(11);
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -181,12 +180,12 @@ void Em206CocoonMp::StartCall() {
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.025f, 1);
 }
 
-void Em206CocoonMp::ApplyRage() {
+inline void Em206CocoonMp::ApplyRage() {
     DamageResult damage;
     fn_8003EA3C(&damage, db::GetSkill(0x5C2), this, this, 0, lbl_807C6B90, 0, 0);
 }
 
-void Em206CocoonMp::StartRage() {
+inline void Em206CocoonMp::StartRage() {
     ResetAction(18);
     mUnk1908 = 1;
     mModel.mUnk34C = 1;
@@ -198,11 +197,11 @@ void Em206CocoonMp::StartRage() {
         lbl_8087F610->fn_804DA490(5);
     }
     if (GameBgm::instance_ != 0) {
-        fn_8037D4C0(GameBgm::instance_, 0x8B8, 15, 1, 0, 1.0f);
+        GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);
     }
 }
 
-void Em206CocoonMp::StartRoll() {
+inline void Em206CocoonMp::StartRoll() {
     ResetAction(12);
     mUnk14F0 = 1;
     mUnk14F4 = 0;
@@ -216,7 +215,7 @@ void Em206CocoonMp::StartRoll() {
     }
 }
 
-void Em206CocoonMp::StartDash() {
+inline void Em206CocoonMp::StartDash() {
     ResetAction(13);
     mUnk1504 = 0;
     mModel.mUnk34C = 1;
@@ -234,7 +233,7 @@ void Em206CocoonMp::StartDash() {
     mRotation = GetRotation(mUnk14F8);
 }
 
-void Em206CocoonMp::StartTurn() {
+inline void Em206CocoonMp::StartTurn() {
     ResetAction(14);
     mUnk1504 = 0;
     mModel.mUnk34C = 1;
@@ -243,7 +242,7 @@ void Em206CocoonMp::StartTurn() {
     mModel.SetMotionSpeed(0, 1.0f);
 }
 
-void Em206CocoonMp::StartDown() {
+inline void Em206CocoonMp::StartDown() {
     ResetAction(15);
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -252,7 +251,7 @@ void Em206CocoonMp::StartDown() {
     BattleTask::GetInstance()->fn_80108F38(vfunc41(), 0x4000);
 }
 
-void Em206CocoonMp::StartJump() {
+inline void Em206CocoonMp::StartJump() {
     ResetAction(16);
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -262,7 +261,7 @@ void Em206CocoonMp::StartJump() {
     mUnk1514 = GameTask::instance_->GetScene()->FindPoint(500)->mPosition;
 }
 
-void Em206CocoonMp::StartRollEnd() {
+inline void Em206CocoonMp::StartRollEnd() {
     ResetAction(17);
     mUnk14F0 = 0;
     mUnk14F4 = 0;
@@ -428,7 +427,7 @@ void Em206CocoonMp::SetActionMode(int mode) {
 void Em206CocoonMp::vfunc63() {
     mUnk14E0++;
     if (mAIData.mTarget == 0) {
-        mAIData.mTarget = PlayerManager::GetInstance()->GetHead();
+        mAIData.mTarget = PlayerManager::GetInstance()->fn_8000DCF4();
     }
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         if (mActionMode == 2) {
@@ -570,22 +569,29 @@ void Em206CocoonMp::UpdateDamageSphere() {
     }
 }
 
+// The change of mUnk6B8 in one frame, see CharaTask.cpp. The name is descriptive.
+static atn::Vector3 GetBrake(const atn::Vector3& push, float step) {
+    return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
+                        push.z * MIN(1.0f, (1.0f - 0.8f) * step));
+}
+
 void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float speed) {
     atn::Vector3 position = mPosition;
     atn::Vector3 newRotation = mRotation;
     mUnk14E8 = 0;
     float turn = atn::NormalizeAngle(rotation.y - newRotation.y);
-    float time = atn::RenderConfig::instance_->mFrameStep;
-    float turnRate = mUnk56C;
-    float angleRate = 0.75f;
-    angleRate *= fabsf(turn / (float)M_PI);
-    turnRate *= 1.0f + angleRate;
-    turn *= turnRate;
-    float newAngle = newRotation.y + turn;
-    if (turn < (float)M_PI / 180.0f * 2.0f) {
+    float time = atn::RenderConfig::instance_->GetFrameStep();
+    float y = newRotation.y;
+    float turnSpeed = mUnk56C;
+    float rate = fabsf(turn / (float)M_PI);
+    rate *= 0.75f;
+    turnSpeed *= 1.0f + rate;
+    float rotationSpeed = turn * turnSpeed;
+    y += rotationSpeed;
+    if (rotationSpeed < (float)M_PI / 180.0f * 2.0f) {
         mUnk14E8 = 1;
     }
-    newRotation.y = newAngle;
+    newRotation.y = y;
     atn::Vector3 move(0.0f, 0.0f, 1.0f);
     Transform(atn::RotMatrix('y', newRotation.y), move);
     if (power > 1.0f / 3.0f) {
@@ -601,8 +607,7 @@ void Em206CocoonMp::fn_802BC4EC(float power, const atn::Vector3& rotation, float
     move.x += mUnk6B8.x * MIN(1.0f, time);
     move.z += mUnk6B8.z * MIN(1.0f, time);
     move.y += mUnk6B8.y;
-    mUnk6B8 -= atn::Vector3(mUnk6B8.x * MIN(1.0f, (1.0f - 0.8f) * time), mUnk6B8.y * MIN(1.0f, (1.0f - 0.8f) * time),
-                            mUnk6B8.z * MIN(1.0f, (1.0f - 0.8f) * time));
+    mUnk6B8 -= GetBrake(mUnk6B8, time);
     mUnk6B8.y = 0.0f;
     if (mUnk6B8.fn_8000D3A4() < 0.1f) {
         mUnk6B8.Set(0.0f, 0.0f, 0.0f);
@@ -745,7 +750,7 @@ void Em206CocoonMp::fn_802BDA04() {
     float body;
     float rightArm;
     float leftArm;
-    leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf((float)M_PI / 180.0f * (4.0f * mUnk14EC)) + 0.5f) + 0.2f;
+    leftArm = rightArm = body = 0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(4.0f * mUnk14EC)) + 0.5f) + 0.2f;
     switch (mActionMode) {
     case 8:
         if (mModel.GetMotionFrame(0) < 20.0f) {
@@ -796,7 +801,7 @@ void Em206CocoonMp::fn_802BDA04() {
     case 6:
     case 7:
         leftArm = rightArm = body =
-            0.6f * MIN(1.0f, 0.5f * sinf((float)M_PI / 180.0f * (16.0f * mUnk14EC)) + 0.5f) + 0.2f;
+            0.6f * MIN(1.0f, 0.5f * sinf(atn::math::DegreeToRadian(16.0f * mUnk14EC)) + 0.5f) + 0.2f;
         break;
     }
     atn::Color bodyColor(body, body, body, 1.0f);
@@ -872,7 +877,7 @@ void Em206CocoonMp::fn_802BE2A0() {
         EndAction();
     }
     if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 58.0f) {
-        float time = mModel.mMotionSets[0].mSpeed * atn::RenderConfig::instance_->mFrameStep;
+        float time = mModel.GetMotionSpeed(0) * atn::RenderConfig::instance_->GetFrameStep();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         Transform(atn::RotMatrix('y', mRotation.y), front);
         atn::Vector3 rotation = GetRotation(mUnk152C);
@@ -932,10 +937,11 @@ void Em206CocoonMp::fn_802BEE44() {
     atn::Vector3 dashRotation = GetRotation(mUnk14F8);
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
-    float time = atn::RenderConfig::instance_->mFrameStep * mModel.mUnk350;
-    float speed = 2.0f * time;
-    mUnk570 *= 0.85f;
     float rate = 1.0f;
+    float speed = 2.0f;
+    float time = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetUnk350();
+    speed *= time;
+    mUnk570 *= 0.85f;
     if (mUnk570 < 0.001f) {
         mUnk570 = 0.0f;
     }
@@ -943,8 +949,7 @@ void Em206CocoonMp::fn_802BEE44() {
         rate = 1.0f;
     }
     if (rate > 0.4f) {
-        rate = rate - 0.4f;
-        rate /= 0.6f;
+        rate = (rate - 0.4f) / 0.6f;
         rate *= speed;
         if (rate < 0.0f) {
             rate = 0.0f;
@@ -1017,14 +1022,17 @@ void Em206CocoonMp::fn_802BF5C0() {
     float rate = 1.0f;
     float speed = 0.01f;
     float angle = atn::NormalizeAngle(targetRotation.y - rotation.y);
-    float time = atn::RenderConfig::instance_->mFrameStep * mModel.mUnk350;
+    float time = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetUnk350();
     speed *= time;
+    float y = rotation.y;
+    float turnSpeed = 0.1f;
+    float angleRate = fabsf(angle / (float)M_PI);
+    angleRate *= 0.75f;
+    turnSpeed *= 1.0f + angleRate;
+    float rotationSpeed = angle * turnSpeed;
+    y += rotationSpeed;
+    rotation.y = y;
     mUnk570 *= 0.0085f;
-    float turnRate = 0.1f;
-    float angleRate = 0.75f * fabsf(angle / (float)M_PI);
-    turnRate *= 1.0f + angleRate;
-    float turn = angle * turnRate;
-    rotation.y += turn;
     if (mUnk570 < 0.001f) {
         mUnk570 = 0.0f;
     }
@@ -1157,7 +1165,7 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
             lbl_8087F610->fn_804DA490(5);
             ApplyRage();
             if (GameBgm::instance_ != 0) {
-                fn_8037D4C0(GameBgm::instance_, 0x8B8, 15, 1, 0, 1.0f);
+                GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);
             }
         }
         if (cocoonState->mActionMode == 15 && mActionMode != 15) {

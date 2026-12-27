@@ -50,6 +50,16 @@ bool Leaf::Query() {
     return false;
 }
 
+inline void Leaf::UpdateInstance(int index) {
+    mPieces[index].mInstance->fn_8009EB20();
+    atn::Matrix3x4 rotation = atn::EulerMatrix(mPieces[index].mUnk10);
+    atn::Matrix3x4 scale = atn::ScaleMatrix(atn::Vector3(2.0f, 2.0f, 2.0f));
+    atn::Matrix3x4 world = rotation * scale;
+    world.SetTranslation(mPosition.x + mPieces[index].mUnk04.x, mPosition.y + mPieces[index].mUnk04.y,
+                         mPosition.z + mPieces[index].mUnk04.z);
+    mPieces[index].mInstance->fn_8009EE30(world);
+}
+
 void Leaf::LoopExecute() {
     switch (mUnkF4) {
     case 0:
@@ -76,12 +86,7 @@ void Leaf::LoopExecute() {
     for (int i = 0; i < mNumLeaf; i++) {
         static int sUnk8087DF58 = 1;
         if (sUnk8087DF58) {
-            mPieces[i].mInstance->fn_8009EB20();
-            atn::Matrix3x4 world =
-                atn::EulerMatrix(mPieces[i].mUnk10) * atn::ScaleMatrix(atn::Vector3(2.0f, 2.0f, 2.0f));
-            world.SetTranslation(mPosition.x + mPieces[i].mUnk04.x, mPosition.y + mPieces[i].mUnk04.y,
-                                 mPosition.z + mPieces[i].mUnk04.z);
-            mPieces[i].mInstance->fn_8009EE30(world);
+            UpdateInstance(i);
         }
     }
 }
@@ -317,7 +322,7 @@ void Leaf::Slot25(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
-    child->AddInt("state", &mUnkF4, 0, 99, 1, 0, 0);
+    child->AddInt("state", (int*)&mUnkF4, 0, 99, 1, 0, 0);
     child->AddVector3("pos", &mPosition, -9999.0f, 9999.0f, 0.25f, 0, 0);
     child->AddVector3Radian("rot", &mRotation, -(float)M_PI, (float)M_PI, (float)M_PI / 60.0f, 0, 0);
     child->AddVector3("scl", &mScale, -9999.0f, 9999.0f, 0.25f, 0, 0);

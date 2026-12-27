@@ -34,6 +34,8 @@ public:
         atn::Vector3 mRot;  // +0x0C
     };
 
+    void SetItem(int itemId, int num, int price);  // inlined in LoopExecute, name is descriptive
+
     static RandomMerchant* SetTask(atn::Task* parent, int id, int no);  // 0x804310B0
 
     RandomMerchant(atn::Task* parent, int id, int no);  // 0x8043119C

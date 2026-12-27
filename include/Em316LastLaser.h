@@ -68,7 +68,6 @@ public:
     void fn_8031D27C();  // clears the counters and gets a new hit id
     void fn_8031D2BC();  // back to mode 0
     void fn_8031D350();  // starts mode 8
-    atn::Vector3 GetTargetPosition() const;
     atn::Vector3 GetNodePosition(CharaTask* chara, const char* nodeName);
     float GetDistance(CharaTask* chara, const char* nodeName);
     void UpdateColliCapsule();

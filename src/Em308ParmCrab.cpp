@@ -55,11 +55,11 @@ static inline bool IsHelpless(const CharaStatus& status) {
     return (status.mUnk0C & 0x80000) == 0x80000 || (status.mUnk0C & 0x1000000) == 0x1000000;
 }
 
-int Em308ParmCrab::GetWaitTime() const {
+inline int Em308ParmCrab::GetWaitTime() const {
     return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mUnk54 : 90;
 }
 
-void Em308ParmCrab::ResetAction() {
+inline void Em308ParmCrab::ResetAction() {
     mUnk14B0 = 0;
     mUnk15CC = 0;
     mUnk15D4 = GetWaitTime();
@@ -68,17 +68,17 @@ void Em308ParmCrab::ResetAction() {
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
 }
 
-void Em308ParmCrab::ChangeActionMode(int mode) {
+inline void Em308ParmCrab::ChangeActionMode(int mode) {
     ResetAction();
     mActionMode = mode;
 }
 
-void Em308ParmCrab::StartWait() {
+inline void Em308ParmCrab::StartWait() {
     ChangeActionMode(6);
     SetControlMode(3);
 }
 
-void Em308ParmCrab::StartApproach(CharaTask* target) {
+inline void Em308ParmCrab::StartApproach(CharaTask* target) {
     if (!fn_802FBE00(target, 10)) {
         ChangeActionMode(10);
         mModel.ClearMotion(0, 0.0f);
@@ -89,7 +89,7 @@ void Em308ParmCrab::StartApproach(CharaTask* target) {
     }
 }
 
-void Em308ParmCrab::StartKeepDistance(CharaTask* target) {
+inline void Em308ParmCrab::StartKeepDistance(CharaTask* target) {
     if (!fn_802FBE00(target, 11)) {
         ChangeActionMode(11);
         mModel.ClearMotion(0, 0.0f);
@@ -101,7 +101,7 @@ void Em308ParmCrab::StartKeepDistance(CharaTask* target) {
     }
 }
 
-void Em308ParmCrab::UpdateJump() {
+inline void Em308ParmCrab::UpdateJump() {
     if (mUnk15CC == 0) {
         mUnk15D0++;
         if (mUnk15D0 >= mUnk15DC) {
@@ -116,7 +116,7 @@ void Em308ParmCrab::UpdateJump() {
 }
 
 // Cannot move for some time.
-void Em308ParmCrab::StartFreeze() {
+inline void Em308ParmCrab::StartFreeze() {
     ChangeActionMode(14);
     SetControlMode(3);
     mModel.mUnk34C = 1;
@@ -165,8 +165,7 @@ bool Em308ParmCrab::Query() {
     if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15F4.IsLoading() &&
         !mUnk1520.IsLoading() && !mUnk14DC.IsLoading() && !mUnk1600.IsLoading() && !mUnk160C.IsLoading()) {
         if (mUnk160C.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            unsigned int size = mUnk160C.GetSize();
-            atn::Csv csv((const char*)mUnk160C.GetBuffer(), size);
+            atn::Csv csv((const char*)mUnk160C.GetBuffer(), mUnk160C.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "NormalAttack") == 0) {
@@ -335,14 +334,13 @@ void Em308ParmCrab::LoopExecute() {
     }
     bool isOverWater = false;
     if ((mUnk15B8 & 8) == 8 && !IsUnkI()) {
-        atn::Vector3 end;
-        atn::Vector3 start;
-        start = mPosition;
-        start.y += 5.0f;
-        end = mPosition;
-        end.y -= 5.0f;
+        atn::ColliSegment line;
+        line.mStart = mPosition;
+        line.mStart.y += 5.0f;
+        line.mEnd = mPosition;
+        line.mEnd.y -= 5.0f;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) && entry.mTransform != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) && entry.mTransform != 0) {
             unsigned int attribute = entry.mTransform->mField00;
             if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
                 isOverWater = true;
@@ -439,7 +437,7 @@ void Em308ParmCrab::DamagedSub(AttackInfo& info) {
 }
 
 // Jumps from a by b; the jump takes as long as the motion.
-void Em308ParmCrab::StartJump(const atn::Vector3& a, const atn::Vector3& b) {
+inline void Em308ParmCrab::StartJump(const atn::Vector3& a, const atn::Vector3& b) {
     ChangeActionMode(13);
     mModel.ClearMotion(0, 0.0f);
     mModel.mUnk34C = 1;

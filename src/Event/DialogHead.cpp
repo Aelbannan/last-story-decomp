@@ -58,7 +58,8 @@ void DialogHead::fn_802254B0(float top, float bottom) {
     camera.SetLeft(-10.0f);
     camera.SetRight(10.0f);
     camera.CalcMatrix();
-    mFadeParam.mCamera = camera;
+    atn::ModelProjection& param = mFadeParam;
+    param.mCamera = camera;
     mModel.fn_80095F10(mFadeParam);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mUnk680[i];

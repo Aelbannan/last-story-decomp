@@ -95,10 +95,19 @@ void Bat::Draw() {
     }
 }
 
+inline void Bat::UpdateModel(int index) {
+    atn::Matrix3x4 matrix;
+    matrix = lbl_807C7060;
+    matrix.fn_801495E8(atn::EulerMatrix(mRotation + mUnits[index].mUnk3EC));
+    matrix.SetTranslation(mPosition + mUnits[index].mUnk3E0);
+    mUnits[index].mModel.fn_80316E38(matrix);
+    mUnits[index].mModel.UpdateMotion(1);
+    mUnits[index].mModel.fn_8000D430(0);
+}
+
 void Bat::fn_80403308() {
     mUnkF8 = 0;
     mUnk100 = mUnkFC;
-    atn::Matrix3x4 matrix;
     for (int i = 0; i < mUnkF4; i++) {
         mUnits[i].mFunc = &Bat::fn_80403BF8;
         mUnits[i].mModel.SetUnk34C(1);
@@ -110,12 +119,7 @@ void Bat::fn_80403308() {
         mUnits[i].mUnk3EC.Set(0.0f, 0.0f, 0.0f);
         mUnits[i].mUnk0C = 1;
         mUnits[i].mModel.fn_80092A4C();
-        matrix = lbl_807C7060;
-        matrix.fn_801495E8(atn::EulerMatrix(mRotation + mUnits[i].mUnk3EC));
-        matrix.SetTranslation(mPosition + mUnits[i].mUnk3E0);
-        mUnits[i].mModel.fn_80316E38(matrix);
-        mUnits[i].mModel.UpdateMotion(1);
-        mUnits[i].mModel.fn_8000D430(0);
+        UpdateModel(i);
     }
 }
 

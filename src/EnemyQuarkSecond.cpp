@@ -915,8 +915,7 @@ void EnemyQuarkSecond::fn_8033EF90() {
             mUnk14B4++;
             SetControlMode(6);
             mUnk560 = 0x1D;
-            mPrevSkill = mSkill;
-            mSkill = mSwordSkill;
+            SetSkill(mSwordSkill);
             mUnkFB8 = mUnk14B8;
             mUnkFBC = mSwordSkill->mUnkC0;
         }
@@ -952,8 +951,7 @@ void EnemyQuarkSecond::fn_8033EF90() {
                 for (int i = 0; i < 5; i++) {
                     CharaTask* target = targets[i % targets.size()];
                     atn::Vector3 direction(0.0f, 1.0f, 0.0f);
-                    atn::Vector3 rotation(0.0f, mRotation.y, (float)M_PI * ((i + 0.5f) / 5.0f) - (float)M_PI / 2.0f);
-                    direction.fn_80011410(atn::EulerMatrix(rotation));
+                    direction.fn_80011410(atn::EulerMatrix(0.0f, mRotation.y, (float)M_PI * ((i + 0.5f) / 5.0f) - (float)M_PI / 2.0f));
                     atn::Vector3 position = mModel.GetNodeMatrix("spine")->GetTranslation();
                     HomingParam param;
                     param.mTarget = target;
@@ -1222,7 +1220,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             mProtectors[0]->SetUnk3DC_80(0);
             mPosition.Set(0.0f, 0.0f, 0.0f);
             mUnk14B8 = 0;
-            mThird->mPosition = mPosition;
+            mThird->SetPosition(mPosition);
             mThird->mRotation = mRotation;
             mThird->mModel.SetMotionFrame(0, 0.0f);
             mThird->mModel.SetMotionSpeed(0, mModel.GetMotionSpeed(0));
@@ -1250,7 +1248,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             param.mOffsetY = 8.0f;
             camera->StartParamChange(param, 0.05f);
             atn::Vector3 position = mModel.GetNodeMatrix("spine1")->GetTranslation();
-            game->mCamera.fn_8026610C(position, false, 0.0f);
+            camera->StartAttention(position);
         } else {
             camera->mTarget = this;
             camera->mAttention.mPosition = mModel.GetNodeMatrix("spine1")->GetTranslation();
@@ -1604,7 +1602,8 @@ atn::Vector3 EnemyQuarkSecond::GetKagenuiTargetPosition(const CharaTask* a) cons
     atn::ColliEntry entry;
     for (unsigned int i = 0; i < 8; i++) {
         atn::Vector3 offset = direction * atn::RotMatrix('y', (float)M_PI * i / 4.0f);
-        atn::Vector3 start = position;
+        atn::Vector3 start;
+        start = position;
         start.y += 5.0f;
         atn::Vector3 end = start - offset * (5.0f + distance);
         if (!atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {

@@ -58,10 +58,9 @@ bool PassBoard::Query() {
                 for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
                     if (part->GetType() == 4) {
                         MapPartsLocatorSet* locatorSet = static_cast<MapPartsLocatorSet*>(part);
-                        atn::SimpleArray<MapLocatorInstance*>& buildings = locatorSet->GetBuildings();
                         for (int i = 0; i < entry.mCount; i++) {
                             for (int j = 0; j < locatorSet->GetBuildingNum(); j++) {
-                                MapLocatorInstance* building = buildings[j];
+                                MapLocatorInstance* building = locatorSet->GetBuilding(j);
                                 if (building->GetNameCrc() == atn::crc32(entry.mNames[i])) {
                                     mUnk864[i].mUnk00 = mUnk864[i].mUnk04 = &building->mInstance;
                                 }
@@ -82,6 +81,12 @@ void PassBoard::Slot8() {
 
     ScriptParam param(1);
     ScriptTrigger(&param);
+}
+
+inline void PassBoard::UpdateColli() {
+    atn::Vector3 colliPos(-60.0f, 0.0f, 0.0f);
+    colliPos.fn_80011410(atn::EulerMatrix(mRotation));
+    mColli.fn_800575BC(colliPos, mRotation, mUnk854);
 }
 
 void PassBoard::LoopExecute() {
@@ -116,8 +121,9 @@ void PassBoard::LoopExecute() {
 
     float alpha = 0.0f;
     if (mUnk860 == 1) {
+        float den = mUnk90C[1] - mUnk90C[0];
         float num = minY - mUnk90C[0];
-        alpha = num / (mUnk90C[1] - mUnk90C[0]);
+        alpha = num / den;
     } else if (mUnk860 == 2) {
         alpha = 1.0f;
     } else if (mUnk860 == 3) {
@@ -139,9 +145,7 @@ void PassBoard::LoopExecute() {
 
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_10);
     if (mUnk860 == 2) {
-        atn::Vector3 colliPos(-60.0f, 0.0f, 0.0f);
-        colliPos.fn_80011410(atn::EulerMatrix(mRotation));
-        mColli.fn_800575BC(colliPos, mRotation, mUnk854);
+        UpdateColli();
         mColli.SetFlags(1);
         mColli.SetAttribute(0x4000);
     } else {

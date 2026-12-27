@@ -58,6 +58,7 @@ private:
         return false;
     }
     void fn_80403308();
+    void UpdateModel(int index);  // inlined in 0x80403308, the name is descriptive
     void fn_80403BF4(int index);
     void fn_80403BF8(int index);
     void fn_80403BFC(int index);

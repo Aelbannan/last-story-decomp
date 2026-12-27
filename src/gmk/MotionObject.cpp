@@ -144,15 +144,15 @@ void MotionObject::LoopExecute() {
     }
     if (model != 0 && PlayerManager::instance_ != 0 && colli.mUnk00 != 0 && mUnk22A4[mState] != 0 &&
         model->GetMotionFrame(0) < model->GetMotionEndFrame(0)) {
-        atn::Vector3 end, start;
+        atn::ColliSegment line;
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
             atn::Vector3 pos = player->mPosition;
-            start = pos;
-            end = pos;
-            start.y += 10.0f;
-            end.y -= 10.0f;
+            line.mStart = pos;
+            line.mEnd = pos;
+            line.mStart.y += 10.0f;
+            line.mEnd.y -= 10.0f;
             atn::ColliEntry entry;
-            if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0 &&
+            if (lbl_8087EE98->fn_8004ED34(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) != 0 &&
                 entry.mOwner == colli.mUnk00) {
                 player->mPosition = entry.mUnk04;
                 player->fn_80144710();
@@ -418,11 +418,11 @@ bool MotionObject::Slot16(const atn::Vector3& position, const atn::Vector3& dire
 
 void MotionObject::Slot17(atn::Task* chara) {
     if (mUnk2160[mState].mUnk00 != 0) {
+        CharaTask* task = static_cast<CharaTask*>(chara);
         atn::Vector3 pos = mUnk2160[mState].mUnk14;
         pos.fn_80011410(mModels[mState].mUnk008.mMtx);
         atn::Vector3 rot = mRotation;
         rot.y = atn::NormalizeAngle(rot.y + mUnk2160[mState].mUnk20);
-        CharaTask* task = static_cast<CharaTask*>(chara);
         task->mPosition = pos;
         task->mRotation = rot;
         task->SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlBreakOpen(task, this));

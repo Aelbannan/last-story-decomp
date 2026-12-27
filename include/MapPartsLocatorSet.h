@@ -60,6 +60,8 @@ public:
 
     const char* GetName() const { return mName.c_str(); }  // inlined in MapTask, name descriptive
     atn::SimpleArray<MapLocatorInstance*>& GetBuildings() { return mBuildings; }  // inlined in 0x804A0614, name descriptive
+    // Inlined in 0x80424AD4 and in the queries of MapLift and PassBoard, name descriptive.
+    MapLocatorInstance* GetBuilding(int no) const { return mBuildings[no]; }
     int GetBuildingNum() const { return mBuildings.size(); }  // inlined in 0x80424AD4, signed there; name descriptive
 
 private:

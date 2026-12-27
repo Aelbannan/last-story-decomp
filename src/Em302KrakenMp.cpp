@@ -239,8 +239,8 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
     mAppearPoint.clear();
     mPillarId.clear();
     mFootChara.clear();
-    mReinforceChara.clear();
     mReinforcePoint.clear();
+    mReinforceChara.clear();
     mActCommand.clear();
     mUnk1644 = 0;
 }

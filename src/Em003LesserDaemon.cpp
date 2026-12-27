@@ -30,7 +30,6 @@
 extern "C" {
 // Moves a sphere and finds what it hits first.
 // Sets three colors of the material with this name (+0x18, +0x20 and +0x1C).
-void ResetHpMp(CharaStatus* status);
 }
 
 static inline float DegToRad(float degree) {
@@ -131,9 +130,9 @@ inline void Em003LesserDaemon::ThrowPenetrateLaser(const atn::Vector3& position,
     atn::Vector3 forward = target - position;
     forward.fn_800F7FF0();
     for (int i = 0; i < count; i++) {
-        float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
         atn::Vector3 direction;
         direction = forward;
+        float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
         direction.fn_80011410(atn::RotMatrix('y', (float)M_PI / 4.0f * rate));
         BattleTask::instance_->Throw(this, mPenetrateLaser, position, direction, 0, 0, 0, 0.0f, 1.0f);
     }
@@ -192,7 +191,7 @@ Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* p
       mUnk16EC(0) {
     mUnk14DC = 0;
     mUnk14E4 = 0;
-    for (int i = 0; i < 6; i++) {
+    for (unsigned int i = 0; i < 6; i++) {
         mWaitCount[i] = 60;
         mAngryWaitCount[i] = 30;
         mAngryCount[i] = 600;
@@ -345,7 +344,7 @@ bool Em003LesserDaemon::Query() {
     return false;
 }
 
-void Em003LesserDaemon::ClearEnemyHate() {
+inline void Em003LesserDaemon::ClearEnemyHate() {
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     if (hate != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
@@ -359,8 +358,8 @@ void Em003LesserDaemon::ClearEnemyHate() {
 
 void Em003LesserDaemon::UpdateAttack() {
     if (mModel.GetMotionFrame(0) >= 58.0f && mModel.GetMotionFrame(0) <= 68.0f) {
-        float rate = (mModel.GetMotionFrame(0) - 58.0f) / 10.0f;
-        float angle = atn::NormalizeAngle(2.0f * (float)M_PI * rate - 0.15f * (float)M_PI);
+        float angle = atn::NormalizeAngle(2.0f * (float)M_PI * ((mModel.GetMotionFrame(0) - 58.0f) / 10.0f) -
+                                          0.15f * (float)M_PI);
         BattleTask::instance_->Attack(0, 0, this, mNormalAttack, mUnk590, angle, 30, -1);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -383,7 +382,7 @@ void Em003LesserDaemon::UpdateBarrier() {
     mPosition = atn::Lerp(mUnk1600, mUnk15F4, mUnk160C);
 }
 
-void Em003LesserDaemon::UpdateApproach() {
+inline void Em003LesserDaemon::UpdateApproach() {
     switch (mCtrlMode) {
     case 6:
         break;
@@ -401,7 +400,7 @@ void Em003LesserDaemon::UpdateApproach() {
     ControlAction();
 }
 
-void Em003LesserDaemon::UpdateChildDamaged() {
+inline void Em003LesserDaemon::UpdateChildDamaged() {
     switch (mCtrlMode) {
     case 6:
     case 7:
@@ -1018,9 +1017,9 @@ void Em003LesserDaemon::fn_8024ED68() {
                 forward.fn_800F7FF0();
                 int count = 3;
                 for (int i = 0; i < count; i++) {
-                    float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
                     atn::Vector3 direction;
                     direction = forward;
+                    float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
                     atn::Vector3 axis = fn_8014052C();
                     direction.fn_80011410(RotAxisMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
@@ -1207,7 +1206,7 @@ void Em003LesserDaemon::fn_8024FE18(int explode) {
     mUnk14E4 = 0;
 }
 
-int Em003LesserDaemon::GetNearestPoint() {
+inline int Em003LesserDaemon::GetNearestPoint() {
     int result = -1;
     float min = 1e16f;
     for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
@@ -1265,7 +1264,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
     mUnk1658 = rand() % 2 ? action : -1;
     for (unsigned int i = 0; i < mChildren.size(); i++) {
         mChildren[i]->fn_80176ACC();
-        ResetHpMp(&mChildren[i]->mStatus);
+        mChildren[i]->mStatus.ResetHpMp();
         mChildren[i]->mStatus.mHP = mStatus.mHP;
         mChildren[i]->mPosition = mPosition;
         mChildren[i]->mRotation = mRotation;

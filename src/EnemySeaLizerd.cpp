@@ -15,9 +15,6 @@
 #include "gs/NpcSetPoint.h"
 
 // Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-Event::String fn_8006AF38(const char* a, const Event::String& b);  // operator+
-}
 
 inline void EnemySeaLizerd::FinishAction() {
     mActionMode = 0;
@@ -32,7 +29,7 @@ EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point)
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {
         path = name + 8;
-        path = fn_8006AF38("/database/chara/special/", path);
+        path = "/database/chara/special/" + path;
     }
     mUnk14B0.VFunc01(path.c_str());
     mModel.LoadMotion(319, "em000_apa00a_00.motion");
@@ -163,19 +160,21 @@ void EnemySeaLizerd::fn_80354EE4() {
             const db::Skill* skill = db::GetSkill(mThrowSkillId);
             const atn::Matrix3x4* head = mModel.GetNodeMatrix("head");
             atn::Vector3 position = head->GetTranslation();
-            direction = mUnk14C0->mPosition - position;
+            direction = mUnk14C0->GetPosition() - position;
             direction.y += 8.0f;
             // Speed upwards that makes the object fall onto the target.
-            float distance = sqrt(direction.x * direction.x + direction.z * direction.z);
+            float squareLength = direction.x * direction.x + direction.z * direction.z;
+            float distance = sqrt(squareLength);
             float time = distance / skill->mEffect.mUnk38;
-            float height = direction.y;
+            float gravity = -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
+            float speed = direction.y / time + -0.5f * time * gravity;
             direction.y = 0.0f;
-            int fps = Config::instance_->mUnk030;
-            float speed = -0.5f * time * (-98.1f / (fps * fps)) + height / time;
             direction.fn_800F7FF0();
             direction *= skill->mEffect.mUnk38;
             direction.y = speed;
-            direction *= 1.0f / skill->mEffect.mUnk38;
+            float power = skill->mEffect.mUnk38;
+            float scale = 1.0f / power;
+            direction *= scale;
             BattleTask::instance_->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
         }
     }
@@ -189,8 +188,8 @@ void EnemySeaLizerd::fn_80355390() {
     mUnk14D0 = 0;
     mModel.SetMotion(0, 319, 0.0f, 0, 1, 0.2f, 1);
     mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
+    mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionFrame(0, 6.0f);
     mUnk14C4 = 0;
     mUnk14E4 = mPosition;
@@ -217,7 +216,7 @@ void EnemySeaLizerd::fn_80355390() {
 void EnemySeaLizerd::vfunc8() {
     if (mActionMode == 6) {
         float rate = mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0);
-        atn::Vector3& translation = mModel.mMotionBuffers[mUnk524].mTranslation;
+        atn::Vector3& translation = mModel.GetMotionBuffers()[mUnk524].mTranslation;
         mPosition = translation + atn::Lerp(mUnk14E4, mUnk14D8, rate);
         translation.Set(0.0f, 0.0f, 0.0f);
     }
@@ -232,7 +231,7 @@ void EnemySeaLizerd::Damaged(AttackInfo& info, int a) {
 
 void EnemySeaLizerd::DamagedSub(AttackInfo& info) {
     EnemyTask::DamagedSub(info);
-    if (mUnk12A7_04) {
+    if (GetUnk12A7_04()) {
         return;
     }
     if (mUnk12A7_08) {

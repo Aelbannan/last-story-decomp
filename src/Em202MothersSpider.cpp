@@ -28,22 +28,6 @@ extern "C" {
 void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, float radius, float angle, int damage);
 }
 
-static inline bool IsRunning(const CharaTask* chara) {
-    return (chara->GetFlags() & 4) != 4 && (chara->GetFlags() & 1) != 1;
-}
-
-static inline bool IsAlive(const CharaTask* chara) {
-    return IsRunning(chara) && (chara->mStatus.mUnk0C & 0x20) != 0x20;
-}
-
-static inline bool IsCtrlMode(const CharaTask* chara, int mode, int subMode) {
-    return chara->mCtrlMode == mode && chara->mUnk560 == subMode;
-}
-
-static inline bool IsActive(const CharaTask* chara) {
-    return IsAlive(chara) && !IsCtrlMode(chara, 6, 0x1C);
-}
-
 static inline float LengthXZ(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
@@ -159,7 +143,7 @@ void Em202MothersSpider::LoopExecute() {
     vfunc60();
     if ((mStatus.mUnk0C & 4) == 4) {
         PlayerTask* player = PlayerManager::instance_->fn_8054A340(5);
-        if (player != 0 && IsActive(player)) {
+        if (player != 0 && player->IsUnkD()) {
             mStatus.fn_80133130(4, 10, 0);
         }
     }
@@ -299,9 +283,7 @@ void Em202MothersSpider::LoopExecute() {
     atn::Vector3 offset(0.0f, 24.0f, -2.0f);
     PSMTXMultVec(mUnk196C.m, (const Vec*)&offset, (Vec*)&offset);
     translation += offset;
-    mUnk196C.m[0][3] = translation.x;
-    mUnk196C.m[1][3] = translation.y;
-    mUnk196C.m[2][3] = translation.z;
+    mUnk196C.SetTranslation(translation);
 }
 
 void Em202MothersSpider::Damaged(AttackInfo& info, int a) {

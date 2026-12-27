@@ -78,6 +78,7 @@ private:
     void fn_80455D80();                         // starts the effect of the shield
     void fn_80455E20();                         // chooses the target
     void fn_80455F2C();                         // starts the next action
+    void UpdateFilter();                        // inlined in Draw, the name is descriptive
     void fn_804560A4();                         // updates the collision
     void fn_8045617C();                         // other actions
     void fn_80456194();                         // action 6

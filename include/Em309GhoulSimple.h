@@ -59,6 +59,7 @@ public:
     void fn_80306078(const char* text, unsigned int size);  // reads the csv file
 
     CharaTask* mUnk14D4;                      // +0x14D4, 0x80306BD0
+    void SetAttackDirection();   // inlined in 0x80306B40 (SetActionMode); the name is descriptive
     atn::Vector3 mUnk14D8;                    // +0x14D8, 0x80306C88
     float mAttackDistance;                    // +0x14E4, debug label "AttackDistance"
     // Names from the csv labels. The debug folders of all attacks write mAttackNormal (0x80309F70, 0x80309FDC).

@@ -98,12 +98,6 @@ static inline atn::Vector3 GetFront(const atn::Vector3& rotation) {
     return front;
 }
 
-static inline void RotateYXZ(atn::Matrix3x4& matrix, const atn::Vector3& rotation) {
-    atn::Matrix3x4 result;
-    PSMTXConcat(matrix.m, atn::EulerMatrixYXZ(rotation).m, result.m);
-    matrix = result;
-}
-
 static inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) {
     return (a - b).fn_8000D3A4();
 }
@@ -630,6 +624,12 @@ void LastCocoonImago::UpdateDamageSphere() {
     mDamageSpheres[3].mPosition = mUnk1948;
 }
 
+// The change of mUnk6B8 in one frame, see CharaTask.cpp. The name is descriptive.
+static atn::Vector3 GetBrake(const atn::Vector3& push, float step) {
+    return atn::Vector3(push.x * MIN(1.0f, (1.0f - 0.8f) * step), push.y * MIN(1.0f, (1.0f - 0.8f) * step),
+                        push.z * MIN(1.0f, (1.0f - 0.8f) * step));
+}
+
 void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, float speed) {
     if (mUnk197C) {
         power = 0.0f;
@@ -638,17 +638,18 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     atn::Vector3 newRotation = mRotation;
     mUnk14C8 = 0;
     float turn = atn::NormalizeAngle(rotation.y - newRotation.y);
-    float time = atn::RenderConfig::instance_->mFrameStep;
-    float turnRate = mUnk56C;
-    float angleRate = 0.75f;
-    angleRate *= atn::fn_80011220(turn / (float)M_PI);
-    turnRate *= 1.0f + angleRate;
-    turn *= turnRate;
-    float newAngle = newRotation.y + turn;
-    if (turn < (float)M_PI / 180.0f * 2.0f) {
+    float time = atn::RenderConfig::instance_->GetFrameStep();
+    float y = newRotation.y;
+    float turnSpeed = mUnk56C;
+    float rate = atn::fn_80011220(turn / (float)M_PI);
+    rate *= 0.75f;
+    turnSpeed *= 1.0f + rate;
+    float rotationSpeed = turn * turnSpeed;
+    y += rotationSpeed;
+    if (rotationSpeed < (float)M_PI / 180.0f * 2.0f) {
         mUnk14C8 = 1;
     }
-    newRotation.y = newAngle;
+    newRotation.y = y;
     atn::Vector3 move(0.0f, 0.0f, 1.0f);
     Transform(atn::RotMatrix('y', newRotation.y), move);
     if (power > 1.0f / 3.0f) {
@@ -664,8 +665,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     move.x += mUnk6B8.x * MIN(1.0f, time);
     move.z += mUnk6B8.z * MIN(1.0f, time);
     move.y += mUnk6B8.y;
-    mUnk6B8 -= atn::Vector3(mUnk6B8.x * MIN(1.0f, (1.0f - 0.8f) * time), mUnk6B8.y * MIN(1.0f, (1.0f - 0.8f) * time),
-                            mUnk6B8.z * MIN(1.0f, (1.0f - 0.8f) * time));
+    mUnk6B8 -= GetBrake(mUnk6B8, time);
     mUnk6B8.y = 0.0f;
     if (mUnk6B8.fn_8000D3A4() < 0.1f) {
         mUnk6B8.Set(0.0f, 0.0f, 0.0f);
@@ -979,10 +979,10 @@ void LastCocoonImago::fn_8045D3A4() {
     anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
                                     atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mModel.GetMotionFrame(0));
     atn::Matrix3x4 matrix = atn::TransMatrix(mPosition);
-    RotateYXZ(matrix, atn::Vector3(0.0f, mRotation.y, 0.0f));
+    matrix.RotateYXZ(0.0f, mRotation.y, 0.0f);
     position.fn_80011410(matrix);
     target.fn_80011410(matrix);
-    atn::Camera camera(GameTask::GetInstance()->GetCamera().mCamera);
+    atn::Camera camera(GameTask::instance_->GetCamera().mCamera);
     camera.SetPosition(position);
     camera.SetTarget(target);
     float angle = atn::math::DegreeToRadian(anim->GetKeyAnim(atn::XSCameraAnimation::ANIM_ELEMENT_ANGLE_OF_VIEW, mModel.GetMotionFrame(0)));
@@ -990,7 +990,7 @@ void LastCocoonImago::fn_8045D3A4() {
     camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
     camera.CalcMatrix();
     if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0)) {
-        atn::RenderManager::instance_->SetCamera(camera);
+        atn::RenderManager::GetInstance()->SetCamera(camera);
     } else {
         for (int i = 0; i < 11; i++) {
             mCapsules[i].ClearFlags(1);

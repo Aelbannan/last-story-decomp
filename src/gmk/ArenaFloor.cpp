@@ -65,11 +65,11 @@ bool ArenaFloor::Query() {
                 case 4: {
                     MapPartsLocatorSet* locPart = (MapPartsLocatorSet*)part;
                     for (int i = 0; i < locPart->GetBuildingNum(); i++) {
-                        atn::ModelInstance* instance = &locPart->GetBuildings()[i]->mInstance;
+                        MapLocatorInstance* building = locPart->GetBuilding(i);
                         Piece& piece = mPieces[index];
                         piece.mType = part->GetType();
-                        piece.mInstance = instance;
-                        piece.mPosition = instance->mMtx.GetTranslation() + mPosition;
+                        piece.mInstance = &building->mInstance;
+                        piece.mPosition = building->mInstance.mMtx.GetTranslation() + mPosition;
                         index++;
                     }
                     break;
@@ -140,10 +140,10 @@ void ArenaFloor::fn_8041E480(float rate) {
         Piece& piece = mPieces[i];
         switch (piece.mType) {
         case 0: {
-            atn::Matrix3x4 mtx = piece.mModel->fn_80266154();
+            atn::Matrix3x4 mtx = piece.GetModel()->fn_80266154();
             mtx.SetTranslation(piece.mPosition + mOffset * rate);
-            piece.mModel->fn_80316E38(mtx);
-            piece.mModel->fn_8000D430(0);
+            piece.GetModel()->fn_80316E38(mtx);
+            piece.GetModel()->fn_8000D430(0);
             break;
         }
         case 4: {

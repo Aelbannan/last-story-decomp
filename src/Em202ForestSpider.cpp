@@ -374,15 +374,15 @@ void Em202ForestSpider::vfunc60() {
                 mUnk14D4 = player;
             } else {
                 PlayerTask* target = 0;
-                for (; player != 0; player = player->GetNext()) {
+                for (PlayerTask* chara = player; chara != 0; chara = chara->GetNext()) {
                     if (mUnk1530 != 0) {
-                        if (player->IsUnkD() && player->mStatus.fn_80134270()) {
-                            target = player;
+                        if (chara->IsUnkD() && chara->mStatus.fn_80134270()) {
+                            target = chara;
                             break;
                         }
                     } else {
-                        if (player->IsUnkD() && player->mStatus.fn_80134290()) {
-                            target = player;
+                        if (chara->IsUnkD() && chara->mStatus.fn_80134290()) {
+                            target = chara;
                             break;
                         }
                     }
@@ -527,6 +527,22 @@ void Em202ForestSpider::vfunc65() {
     }
 }
 
+void Em202ForestSpider::HitThread(CharaTask* player, int index, int isTarget) {
+    fn_80278634(player, index, isTarget);
+    mUnk1538[index].mUnk28.SetTranslation(player->GetModel()->GetNodeMatrix("waist")->GetTranslation());
+    mUnk1538[index].mUnk04 = 1;
+    mUnk1538[index].mUnk88->fn_8015C0C0(this, mUnk1538[index].mUnk0C);
+    atn::SE::Play("SE_EM202_012", mUnk1538[index].mUnk28.GetTranslation(), 1.0f, 0, -1);
+    atn::eff::nbEffGroup(0, 0);
+    atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkA4, 0,
+                                           mUnk1538[index].mUnk28.GetTranslation(),
+                                           atn::fn_80011034(mUnk1538[index].mUnk10), 1.0f);
+    atn::eff::nbEffGroup(&mUnk1538[index], 102);
+    atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkC8, &mUnk1538[index].mUnk88->mModel, 1.0f);
+    atn::eff::nbEffGroup(&mUnk1538[index], 103);
+    atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkD4, &mUnk1538[index].mUnk88->mModel, 1.0f);
+}
+
 void Em202ForestSpider::vfunc66() {
     if (mUnk14D8 == 0) {
         atn::Vector3 direction = mUnk18E8->mPosition - mPosition;
@@ -560,7 +576,7 @@ void Em202ForestSpider::vfunc66() {
         // The first thread is for the target.
         int next = 1;
         for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() || player->mStatus.mUnk224 > 0) {
+            if (!player->IsFreezeTask() && (player->IsAlive() || player->mStatus.mUnk224 > 0)) {
                 int index = next;
                 int isTarget = 0;
                 if (player == mUnk18E8) {
@@ -568,19 +584,7 @@ void Em202ForestSpider::vfunc66() {
                     isTarget = 1;
                 }
                 if (player->IsUnkI()) {
-                    fn_80278634(player, index, isTarget);
-                    mUnk1538[index].mUnk28.SetTranslation(player->GetModel()->GetNodeMatrix("waist")->GetTranslation());
-                    mUnk1538[index].mUnk04 = 1;
-                    mUnk1538[index].mUnk88->fn_8015C0C0(this, mUnk1538[index].mUnk0C);
-                    atn::SE::Play("SE_EM202_012", mUnk1538[index].mUnk28.GetTranslation(), 1.0f, 0, -1);
-                    atn::eff::nbEffGroup(0, 0);
-                    atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkA4, 0,
-                                                           mUnk1538[index].mUnk28.GetTranslation(),
-                                                           atn::fn_80011034(mUnk1538[index].mUnk10), 1.0f);
-                    atn::eff::nbEffGroup(&mUnk1538[index], 102);
-                    atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkC8, &mUnk1538[index].mUnk88->mModel, 1.0f);
-                    atn::eff::nbEffGroup(&mUnk1538[index], 103);
-                    atn::EffectManager::instance_->PlayEfp(mUnk1538[index].mUnkD4, &mUnk1538[index].mUnk88->mModel, 1.0f);
+                    HitThread(player, index, isTarget);
                 } else {
                     fn_80278634(player, index, isTarget);
                     atn::eff::nbEffGroup(&mUnk1538[index], 100);
@@ -600,9 +604,9 @@ void Em202ForestSpider::vfunc67() {
     if (mUnk18EC->mCtrlMode == 6) {
         if (mUnk18EC->mUnk560 == 0x74) {
             mUnk14DC = 0;
-            float angle = PI / 2.0f + mUnk18EC->mRotation.y;
             atn::Vector3 direction = mUnk18EC->mPosition - mPosition;
             direction.y = 0.0f;
+            float angle = PI / 2.0f + mUnk18EC->mRotation.y;
             mUnk18F8 = atn::NormalizeAngle(atn::fn_80011034(direction).y - angle) / 10.0f;
             caught = true;
         } else if (mUnk18EC->mUnk560 == 0x75) {

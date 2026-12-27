@@ -79,7 +79,7 @@ bool QuadrupedTask::Query() {
         mStatus.mUnk18 |= 0x1C015;
         mStatus.mUnk18 |= 0x3000000;
         atn::Vector3 range((float)M_PI / 2, (float)M_PI, 0.0f);
-        mSightControl.mUnk24 = range;
+        mSightControl.SetUnk24(range);
         return true;
     }
     return false;
@@ -313,7 +313,7 @@ void QuadrupedTask::fn_80567600() {
             }
         }
     } else if (mCtrlMode == 7) {
-        if (mStatus.fn_80139F4C()) {
+        if (mStatus.GetUnk0C_20()) {
             speed = 0.0f;
             rotation = mRotation;
         } else {
@@ -344,11 +344,14 @@ void QuadrupedTask::fn_8056796C(float a, const atn::Vector3& direction, float mo
     float angle = atn::NormalizeAngle(direction.y - rotation.y);
     float step = atn::RenderConfig::instance_->mFrameStep;
     moveSpeed *= step;
-    float rate = 0.75f * fabsf(angle / (float)M_PI);
+    float y = rotation.y;
     float turnSpeed = mUnk56C;
+    float rate = fabsf(angle / (float)M_PI);
+    rate *= 0.75f;
     turnSpeed *= 1.0f + rate;
     float rotationSpeed = angle * turnSpeed;
-    rotation.y += rotationSpeed;
+    y += rotationSpeed;
+    rotation.y = y;
     mUnk570 *= 0.85f;
     if (mUnk570 < 0.001f) {
         mUnk570 = 0.0f;
@@ -385,9 +388,9 @@ void QuadrupedTask::fn_8056796C(float a, const atn::Vector3& direction, float mo
     mUnk574.z *= 0.3f;
 
     atn::Vector3 velocity;
-    velocity.x = mUnk570 * (float)sin(rotation.y);
+    velocity.x = mUnk570 * sinf(rotation.y);
     velocity.y = 0.0f;
-    velocity.z = mUnk570 * (float)cos(rotation.y);
+    velocity.z = mUnk570 * cosf(rotation.y);
     velocity *= step;
     if (mUnk570 > 1.0f) {
         velocity *= 2.0f;
@@ -397,8 +400,8 @@ void QuadrupedTask::fn_8056796C(float a, const atn::Vector3& direction, float mo
     }
     velocity += mUnk6B8;
     mUnk6B8.x *= 0.8f;
-    mUnk6B8.y = 0.0f;
     mUnk6B8.z *= 0.8f;
+    mUnk6B8.y = 0.0f;
     if (mUnk6B8.fn_8000D3A4() < 0.1f) {
         mUnk6B8.Set(0.0f, 0.0f, 0.0f);
     }
@@ -548,7 +551,8 @@ void QuadrupedTask::fn_805686F4(atn::MotionBuffer* buffers, int count) {
         const char* name = mModel.mLod[0].mChunk->mNodes[i]->mName;
         if (strcmp(name, "neck") == 0) {
             if (mUnk648 == 0) {
-                atn::Quaternion rotation = buffers[i].mRotation;
+                atn::Quaternion rotation;
+                rotation = buffers[i].mRotation;
                 rotation *= atn::RotQuaternionX(mUnk580 - 0.7f * mUnk584);
                 buffers[i].mRotation = rotation;
             }
@@ -579,7 +583,7 @@ void QuadrupedTask::fn_805688D0(atn::Matrix3x4* matrix, const atn::NodeChunk& no
         if (mCtrlMode != 8) {
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->fn_8010F668();
-            atn::Matrix3x4 rotation = atn::EulerMatrix(atn::Vector3(0.0f, mUnk14B4, 0.1f * mUnk14B4));
+            atn::Matrix3x4 rotation = atn::EulerMatrix(0.0f, mUnk14B4, 0.1f * mUnk14B4);
             PSMTXConcat(rotation.m, matrix->m, matrix->m);
             matrix->SetTranslation(translation);
         }

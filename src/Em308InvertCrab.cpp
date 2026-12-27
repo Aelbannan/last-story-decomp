@@ -53,27 +53,27 @@ static inline float GetXZLength(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
-int Em308InvertCrab::GetWaitTime() const {
+inline int Em308InvertCrab::GetWaitTime() const {
     return mNeedleSkill != 0 ? mNeedleSkill->mEffect.mUnk54 : 90;
 }
 
-void Em308InvertCrab::ResetAction() {
+inline void Em308InvertCrab::ResetAction() {
     mUnk1590 = 0;
     mUnk15A0 = GetWaitTime();
     mUnk590 = BattleTask::instance_->GetHitId();
 }
 
-void Em308InvertCrab::ChangeActionMode(int mode) {
+inline void Em308InvertCrab::ChangeActionMode(int mode) {
     ResetAction();
     mActionMode = mode;
 }
 
-void Em308InvertCrab::StartWait() {
+inline void Em308InvertCrab::StartWait() {
     ChangeActionMode(6);
     SetControlMode(3);
 }
 
-void Em308InvertCrab::StartApproach(CharaTask* target) {
+inline void Em308InvertCrab::StartApproach(CharaTask* target) {
     if (!fn_802F62A0(target, 10)) {
         ChangeActionMode(10);
         mModel.ClearMotion(0, 0.0f);
@@ -85,7 +85,7 @@ void Em308InvertCrab::StartApproach(CharaTask* target) {
     }
 }
 
-void Em308InvertCrab::StartKeepDistance(CharaTask* target) {
+inline void Em308InvertCrab::StartKeepDistance(CharaTask* target) {
     if (!fn_802F62A0(target, 11)) {
         ChangeActionMode(11);
         mModel.ClearMotion(0, 0.0f);
@@ -98,7 +98,7 @@ void Em308InvertCrab::StartKeepDistance(CharaTask* target) {
     }
 }
 
-void Em308InvertCrab::UpdateJump() {
+inline void Em308InvertCrab::UpdateJump() {
     if (mUnk1590 == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mColliCapsule.SetFlags(1);
@@ -112,7 +112,7 @@ void Em308InvertCrab::UpdateJump() {
 }
 
 // Comes back to life and walks to the water.
-void Em308InvertCrab::StartRecover() {
+inline void Em308InvertCrab::StartRecover() {
     mStatus.ClearCondition(0x20);
     mStatus.mHP = 1.0f;
     ChangeActionMode(14);
@@ -125,7 +125,7 @@ void Em308InvertCrab::StartRecover() {
 }
 
 // Lies on its back.
-void Em308InvertCrab::StartDown() {
+inline void Em308InvertCrab::StartDown() {
     ChangeActionMode(17);
     mUnk54C &= ~0x2000;
     mModel.ClearMotion(0, 0.0f);
@@ -156,8 +156,8 @@ Em308InvertCrab::Em308InvertCrab(atn::Task* parent, const gs::NpcSetPoint* point
     } while (csv.NextLine());
     Event::String fileName(path + name);
     mUnk15C4.VFunc01(fileName.c_str());
-    mColliCapsule.ClearFlags(0x80000000);
     mMoveSpeed = 0.5f;
+    mColliCapsule.ClearFlags(0x80000000);
     mTackleSkill = db::GetSkill(1016);
     mNeedleSkill = db::GetSkill(1015);
     mBuildUpSkill = db::GetSkill(1024);
@@ -174,8 +174,7 @@ bool Em308InvertCrab::Query() {
     if (!IsLoading() && (mUnk1438 == 0 || mUnk1438->IsQueriedTask()) && !mUnk15AC.IsLoading() &&
         !mUnk1518.IsLoading() && !mUnk14D8.IsLoading() && !mUnk15B8.IsLoading() && !mUnk15C4.IsLoading()) {
         if (mUnk15C4.GetBuffer() != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0) {
-            unsigned int size = mUnk15C4.GetSize();
-            atn::Csv csv((const char*)mUnk15C4.GetBuffer(), size);
+            atn::Csv csv((const char*)mUnk15C4.GetBuffer(), mUnk15C4.GetSize());
             do {
                 const char* cell = csv.GetNextCell();
                 if (strcmp(cell, "NormalAttack") == 0) {
@@ -235,8 +234,8 @@ bool Em308InvertCrab::Query() {
         mStatus.mUnk18 |= 0x10000;
         mStatus.mUnk18 |= 0x4218;
         mStatus.mUnk18 |= 0x3800000;
-        mPointMove.mUnkA0 = 2;
         mUnk159C += rand() % 60;
+        mPointMove.mUnkA0 = 2;
         atn::MindowsFolder* folder = mUnk15CC.CreateFolder("em308_ParmCrab");
         folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
         if (mUnk1438 != 0) {
@@ -470,7 +469,7 @@ void Em308InvertCrab::DamagedSub(AttackInfo& info) {
 }
 
 // Jumps from a by b; the jump takes as long as the motion.
-void Em308InvertCrab::StartJump(const atn::Vector3& a, const atn::Vector3& b) {
+inline void Em308InvertCrab::StartJump(const atn::Vector3& a, const atn::Vector3& b) {
     ChangeActionMode(13);
     mModel.ClearMotion(0, 0.0f);
     mModel.mUnk34C = 1;

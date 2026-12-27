@@ -70,6 +70,9 @@ public:
 private:
     void ResetTimer();             // inlined; time until the next wind
     void ClearUnit(Unk288& unit);  // inlined
+    // Both are inlined in LoopExecute, the names are descriptive.
+    void ClearUnits();
+    void UpdateUnits();
     void fn_804392C0();               // 0x804392C0: starts one gust and its items
     void fn_80439574(Unk288* unit);   // 0x80439574: starts one item
     void fn_8043A08C(Unk288* unit);   // 0x8043A08C: one frame of an item

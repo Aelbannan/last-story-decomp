@@ -47,36 +47,7 @@ bool CharaPathMove::Query() {
     return false;
 }
 
-void CharaPathMove::Slot8() {
-    Slot9();
-    ScriptParam param(1);
-    ScriptTrigger(&param);
-    mUnk100 = rand() % 60;
-    mUnk120 = 0;
-    if (mUnkF8 == 0) {
-        for (int i = 0; i < 1500; i++) {
-            if (mUnk120 < (int)mUnk124.size() && mUnk124[mUnk120]->mUnk04 == 0) {
-                mUnk100--;
-                if (mUnk100 < 0) {
-                    mUnk124[mUnk120]->fn_8043E770();
-                    mUnk100 = mUnkFC + rand() % 15;
-                    mUnk120++;
-                    if ((int)mUnk124.size() <= mUnk120) {
-                        mUnk120 = 0;
-                    }
-                }
-            }
-            for (unsigned int j = 0; j < mUnk124.size(); j++) {
-                mUnk124[j]->fn_8043EA64(1);
-            }
-        }
-    }
-}
-
-void CharaPathMove::LoopExecute() {
-    if (mState == 0) {
-        Slot8();
-    }
+inline void CharaPathMove::UpdateCharas(int arg) {
     if (mUnk120 < (int)mUnk124.size() && mUnk124[mUnk120]->mUnk04 == 0) {
         mUnk100--;
         if (mUnk100 < 0) {
@@ -89,8 +60,28 @@ void CharaPathMove::LoopExecute() {
         }
     }
     for (unsigned int i = 0; i < mUnk124.size(); i++) {
-        mUnk124[i]->fn_8043EA64(0);
+        mUnk124[i]->fn_8043EA64(arg);
     }
+}
+
+void CharaPathMove::Slot8() {
+    Slot9();
+    ScriptParam param(1);
+    ScriptTrigger(&param);
+    mUnk100 = rand() % 60;
+    mUnk120 = 0;
+    if (mUnkF8 == 0) {
+        for (int i = 0; i < 1500; i++) {
+            UpdateCharas(1);
+        }
+    }
+}
+
+void CharaPathMove::LoopExecute() {
+    if (mState == 0) {
+        Slot8();
+    }
+    UpdateCharas(0);
 }
 
 void CharaPathMove::Draw() {

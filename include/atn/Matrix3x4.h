@@ -95,6 +95,7 @@ public:
     void RotateX(float angle);      // inlined in 0x803FEF78, the name is descriptive
     void Rotate(const Vector3& rotation);
     void RotateYXZ(const Vector3& rotation);
+    void RotateYXZ(float x, float y, float z);
     void fn_8010F67C(const Vector3& translation);  // 0x8010F67C: translation from the right
     void fn_80372754(const Vector3& scale);  // 0x80372754: scaling from the right
     void Scale(float x, float y, float z);

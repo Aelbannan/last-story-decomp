@@ -154,13 +154,23 @@ void WindyItem::Slot8() {
     }
 }
 
+inline void WindyItem::ClearUnits() {
+    for (int i = 0; i < 8; i++) {
+        Unk288& unit = mUnk288[i];
+        ClearUnit(unit);
+    }
+}
+
+inline void WindyItem::UpdateUnits() {
+    for (int i = 0; i < 8; i++) {
+        fn_8043A08C(&mUnk288[i]);
+    }
+}
+
 void WindyItem::LoopExecute() {
     if (mState == 0) {
         if (mUnkEC8 > 0) {
-            for (int i = 0; i < 8; i++) {
-                Unk288& unit = mUnk288[i];
-                ClearUnit(unit);
-            }
+            ClearUnits();
         }
         if (mUnkEEC > 0) {
             ResetTimer();
@@ -199,9 +209,7 @@ void WindyItem::LoopExecute() {
             ResetTimer();
         }
     }
-    for (int i = 0; i < 8; i++) {
-        fn_8043A08C(&mUnk288[i]);
-    }
+    UpdateUnits();
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
     GameTask* game = GameTask::instance_;
     if (game != 0 && player != 0 && CanCatch(game->mCamera.GetMode())) {

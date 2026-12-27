@@ -16,6 +16,9 @@ struct NpcSetPoint;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em306GurgBeast : public SpecialEnemyBase {
 public:
+    // The names are descriptive. 0x802EF5FC selects between the two with a branch; plain numbers would be folded.
+    enum ActionMode { ACTION_MODE_10 = 10, ACTION_MODE_11 = 11 };
+
     Em306GurgBeast(atn::Task* parent, const gs::NpcSetPoint* point);
 
     virtual ~Em306GurgBeast();                            // slot 0  0x802EE7B8

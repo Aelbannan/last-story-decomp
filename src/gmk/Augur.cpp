@@ -108,7 +108,7 @@ void Augur::LoopExecute() {
     if (mState == 1) {
         return;
     }
-    if ((atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f && mUnkF8 == STATE_2) {
+    if ((atn::RenderManager::instance_->mCamera.mPosition - GetPosition()).GetSquareLength() > 250000.0f && mUnkF8 == STATE_2) {
         return;
     }
     switch (mUnkF8) {

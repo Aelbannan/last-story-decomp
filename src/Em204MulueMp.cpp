@@ -24,8 +24,6 @@
 
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);
-void fn_8037D4C0(GameBgm* bgm, int number, float volume, int frame, int, int);
 // Static function of SpecialEnemyBase.
 }
 
@@ -80,7 +78,7 @@ static inline void SetEnable(atn::ColliBase& colli, int enable) {
 
 static inline void ChangeBattleBgm() {
     if (GameBgm::instance_ != 0) {
-        fn_8037D4C0(GameBgm::instance_, 2232, 1.0f, 15, 1, 0);
+        GameBgm::instance_->ChangeBgm(2232, 1.0f, 15, 1, 0);
     }
 }
 
@@ -340,7 +338,7 @@ void Em204MulueMp::LoopExecute() {
         if (!mUnk1548.fn_800CB58C()) {
             mUnk1548 = atn::SE::Play("SE_EM204_003", mPosition, 1.0f, 0, -1);
         } else {
-            fn_800CB6E4(&mUnk1548, &mPosition);
+            mUnk1548.SetPosition(mPosition);
         }
     } else if (mUnk1548.fn_800CB58C()) {
         mUnk1548.Stop(0, 0);
@@ -416,7 +414,7 @@ void Em204MulueMp::UpdateSpin() {
 }
 
 // Action mode 6.
-void Em204MulueMp::Move() {
+inline void Em204MulueMp::Move() {
     switch (mCtrlMode) {
         case 6:
         case 7:
@@ -427,11 +425,8 @@ void Em204MulueMp::Move() {
             break;
     }
     fn_802B43C8();
-    atn::Vector3 center;
-    center = fn_801781B0();
-    atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-    Rotate(direction, 'y', mRotation.y);
-    fn_805A507C(center, direction, 100, 1.2f * mUnk5B0, (float)M_PI);
+    atn::Vector3 center = fn_801781B0();
+    fn_805A507C(center, fn_8014052C(), 100, 1.2f * mUnk5B0, (float)M_PI);
     fn_802B475C();
 }
 
@@ -679,9 +674,7 @@ void Em204MulueMp::fn_802B52D8() {
             StartMotion(3, 1, 1.0f);
             mUnk14DC = 1;
         } else {
-            atn::Matrix3x4 matrix;
-            PSMTXRotRad(matrix.m, 'y', GetDirection().y);
-            mPosition += matrix * atn::Vector3(0.0f, 0.0f, -0.25f);
+            mPosition += atn::Vector3(0.0f, 0.0f, -0.25f) * atn::RotMatrix('y', mRotation.y);
         }
     } else if (mUnk14DC == 1) {
         if (mUnk14E0 > 10) {
@@ -712,7 +705,7 @@ void Em204MulueMp::fn_802B55B0(int fire, int arg) {
         atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
         int num = lbl_8087F610->GetPlayerNum();
         for (int i = 0; i < num; i++) {
-            MP::PlayerInfo* player = lbl_8087F610->GetPlayer(i);
+            MP::PlayerInfo* player = MP::Manager2::Instance()->GetPlayer(i);
             if (player == 0 || player->mValid != 1 || player->mChara == 0) {
                 continue;
             }
@@ -728,7 +721,8 @@ void Em204MulueMp::fn_802B55B0(int fire, int arg) {
             param.mUnk08 = 0;
             param.mSkill = mStingID;
             bullet->fn_8010EE78(param, position, direction, this, -1, 0, -1.0f);
-        }    }
+        }
+    }
 }
 
 void Em204MulueMp::fn_802B596C() {

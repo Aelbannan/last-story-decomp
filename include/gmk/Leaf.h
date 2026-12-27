@@ -59,13 +59,14 @@ public:
     static Leaf* SetTask(atn::Task* parent, int id, int no);  // 0x80400728
 
 private:
+    void UpdateInstance(int index);  // inlined in LoopExecute, the name is descriptive
     void fn_80400D08();
     void fn_8040161C();
     void fn_80401BF0();
     void fn_80401E50(CharaTask* chara);
     void fn_804023E0();
     void fn_80402764();
-    int mUnkF4;                       // +0xF4, debug label "state", which is also the label of mState
+    unsigned int mUnkF4;              // +0xF4, compared unsigned at 0x804009D8, debug label "state", which is also the label of mState
     int mType;                        // +0xF8, debug label "type"
     atn::Vector3 mWindDir;            // +0xFC, debug label "winddir"
     float mWindVel;                   // +0x108, debug label "windvel"

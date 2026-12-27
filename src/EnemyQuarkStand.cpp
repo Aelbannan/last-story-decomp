@@ -758,8 +758,8 @@ void EnemyQuarkStand::fn_80349BA0() {
             for (int i = 0; i < 8; i++) {
                 CharaTask* target = targets[i % targets.size()];
                 atn::Vector3 direction(0.0f, 1.0f, 0.0f);
-                atn::Vector3 rotation(0.0f, mRotation.y, (float)M_PI * ((i + 0.5f) / 8.0f) - (float)M_PI / 2.0f);
-                direction.fn_80011410(atn::EulerMatrixYXZ(rotation));
+                float angle = (float)M_PI * ((i + 0.5f) / 8.0f) - (float)M_PI / 2.0f;
+                direction.fn_80011410(atn::EulerMatrixYXZ(0.0f, mRotation.y, angle));
                 atn::Vector3 position = mModel.GetNodeMatrix("spine")->GetTranslation();
                 HomingParam param;
                 param.mTarget = target;
@@ -895,7 +895,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 camera->mTarget = this;
                 camera->StartParamChange(param, 0.05f);
                 atn::Vector3 position = mModel.GetNodeMatrix("rightarm")->GetTranslation();
-                game->mCamera.fn_8026610C(position, false, 0.0f);
+                game->mCamera.mAttention.Start(position);
                 mUnk180B = true;
             } else {
                 camera->mTarget = this;
@@ -908,8 +908,9 @@ void EnemyQuarkStand::fn_8034B8CC() {
         if (mModel.GetMotionFrame(0) >= 88.0f) {
             GameTask::GetInstance()->SetShake(10, 4.0f, 5.0f);
             if (mUnk17E4 != 0 && !mUnk17EC) {
+                atn::Vector3 position = mUnk17E4->GetPosition() - fn_8014052C() * 0.5f;
                 BattleTask::GetInstance()->Explode(this, mStickSkill, BattleTask::GetInstance()->GetHitId(),
-                                               mUnk17E4->GetPosition() - fn_8014052C() * 0.5f, mRotation, 0.0f, 0, 30,
+                                               position, mRotation, 0.0f, 0, 30,
                                                -1, -1, 1.0f);
             }
             mUnk14B4++;
@@ -1134,7 +1135,7 @@ void EnemyQuarkStand::fn_8034DE90() {
         anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
                                     atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mModel.GetMotionFrame(0));
         atn::Matrix3x4 matrix = atn::TransMatrix(mUnk16F4 != 2 ? mPosition : mUnk16F0->mPosition);
-        matrix.RotateYXZ(atn::Vector3(0.0f, mRotation.y, 0.0f));
+        matrix.RotateYXZ(0.0f, mRotation.y, 0.0f);
         position.fn_80011410(matrix);
         target.fn_80011410(matrix);
         GameCamera* gameCamera = &GameTask::GetInstance()->mCamera;
@@ -1145,7 +1146,7 @@ void EnemyQuarkStand::fn_8034DE90() {
         float aspectRate = camera.mAspectRate;
         camera.SetAngleOfView(2.0f * (float)atan((float)tan(0.5f * angle) / aspectRate));
         camera.CalcMatrix();
-        atn::RenderManager::instance_->SetCamera(camera);
+        atn::RenderManager::GetInstance()->SetCamera(camera);
         if (isEnd || mModel.GetMotionFrame(0) >= anim->GetEndFrame()) {
             GameTask::GetInstance()->mCamera.fn_80392D2C(camera, 0.05f);
             mUnk1714 = false;
@@ -1227,7 +1228,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             param.mOffsetY = 8.0f;
             camera->StartParamChange(param, 0.05f);
             atn::Vector3 position = mModel.GetNodeMatrix("spine1")->GetTranslation();
-            game->mCamera.fn_8026610C(position, false, 0.0f);
+            game->mCamera.mAttention.Start(position);
             mUnk180B = true;
         } else {
             camera->mTarget = this;
@@ -1241,7 +1242,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
         }
     } else {
         fn_80353EE4();
-        PlayerTask* player = PlayerManager::GetInstance()->fn_8000DCF4();
+        CharaTask* player = PlayerManager::GetInstance()->fn_8000DCF4();
         atn::Vector3 difference(player->mPosition.x - mPosition.x, 0.0f, player->mPosition.z - mPosition.z);
         float distance = difference.fn_8000D3A4();
         if (mUnk14B8 >= 1800 && distance < 80.0f) {
@@ -1485,7 +1486,7 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
         atn::DirectionToRotation(mUnk16F8);
         atn::EffectManager::instance_->GroupClear(this, 1006, 1);
     } else {
-        fn_803524AC(kind == 0 ? 55 : 54, 0, 1.0f);
+        fn_803524AC(kind == 0 ? MOTION_55 : MOTION_54, 0, 1.0f);
         mUnk16F8 = chara->mPosition - mPosition;
         mUnk16F8.y = 0.0f;
         mUnk16F8.fn_800F7FF0();
@@ -1822,7 +1823,7 @@ void EnemyQuarkStand::fn_80354110() {
 }
 
 atn::Vector3 EnemyQuarkStand::GetMeteorCameraTargetOffset(float a) const {
-    atn::Vector3 result = mPosition + atn::Vector3(0.0f, 0.6f * mUnk5B4, 0.0f);
+    atn::Vector3 result = mPosition + atn::Vector3(0.0f, 0.6f * GetUnk5B4(), 0.0f);
     result += atn::Vector3(9.0f, 8.0f, 0.0f) * atn::RotMatrix('y', a);
     return result;
 }

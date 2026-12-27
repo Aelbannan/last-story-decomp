@@ -41,11 +41,12 @@ inline void Em101ElderZesyaSecond::ResetAction() {
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
 }
 
-inline int Em101ElderZesyaSecond::CountNearPlayers(atn::Vector3 position, float range) const {
+inline int Em101ElderZesyaSecond::CountNearPlayers(const atn::Vector3& position, float range) const {
+    atn::Vector3 center(position);
     int count = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
         if ((player->mStatus.mUnk0C & 0x20) != 0x20) {
-            if ((player->mPosition - position).GetSquareLength() < range * range) {
+            if ((player->mPosition - center).GetSquareLength() < range * range) {
                 count++;
             }
         }
@@ -135,8 +136,8 @@ bool Em101ElderZesyaSecond::Query() {
         mStatus.mUnk18 |= 0x80C000;
         mStatus.mUnk18 |= 0x3000000;
         atn::Sphere shape;
-        shape.mCenter = atn::Vector3(0.0f, -10000.0f, 0.0f);
         shape.mRadius = 20.0f;
+        shape.mCenter = atn::Vector3(0.0f, -10000.0f, 0.0f);
         mUnk1580.SetShape(shape);
         mUnk1580.SetFlags(3);
         mUnk1580.SetOwner(this);
@@ -210,7 +211,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                     mUnk1558 = 0;
                     atn::EffectManager::instance_->mDirector.mUnk6C = 2;
                     atn::eff::nbEffGroup(this, 1001);
-                    atn::EffectManager::instance_->PlayEfp(
+                    atn::EffectManager::GetInstance()->PlayEfp(
                         mUnk155C, &mModel, 0, lbl_807C7030, lbl_807C7030, 1.0f,
                         atn::Color(mUnk15D4 == 0 ? atn::Color(0.0f, 1.0f, 0.35f, 1.0f)
                                                  : atn::Color(1.0f, 0.3f, 0.0f, 1.0f)),

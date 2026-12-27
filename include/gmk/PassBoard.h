@@ -36,6 +36,8 @@ public:
     virtual void Slot25(atn::MindowsFolder* folder);
     virtual void Slot26(int state);
 
+    void UpdateColli();  // inlined in LoopExecute, name is descriptive
+
     static PassBoard* SetTask(atn::Task* parent, int id, int no);  // 0x8042D628
 
 private:

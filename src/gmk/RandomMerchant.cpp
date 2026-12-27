@@ -54,16 +54,16 @@ RandomMerchant::~RandomMerchant() {
 bool RandomMerchant::Query() {
     if (CheckCommonState() == 0 && IsChildTaskAllQueried()) {
         if (mUnk4EC == 0) {
-            Unk4F8* data = mUnk4F8;
-            for (int i = 0; i < mUnk4F4; data++, i++) {
-                data->mUnk288 = RandomMerchantChara::SetTask(this, data->mUnk00.c_str());
-                data->mUnk280 = 239;
+            for (int i = 0; i < mUnk4F4; i++) {
+                Unk4F8& data = mUnk4F8[i];
+                data.mUnk288 = RandomMerchantChara::SetTask(this, data.mUnk00.c_str());
+                data.mUnk280 = 239;
                 for (int j = 0; j < 3; j++) {
-                    data->mUnk288->mModel.LoadMotion(data->mUnk280 + j, data->mUnk100[j].c_str());
+                    data.mUnk288->mModel.LoadMotion(data.mUnk280 + j, data.mUnk100[j].c_str());
                 }
-                if (data->mUnk284 / 1000 == 10) {
-                    data->mUnk28C = GimmickCommon::SetTask(this, data->mUnk284, i);
-                    data->mUnk28C->SetTaskPause(1);
+                if (data.mUnk284 / 1000 == 10) {
+                    data.mUnk28C = GimmickCommon::SetTask(this, data.mUnk284, i);
+                    data.mUnk28C->SetTaskPause(1);
                 }
             }
             mUnk4EC = 1;
@@ -83,12 +83,14 @@ bool RandomMerchant::Query() {
             if (ready) {
                 mUnk4DC = 1;
                 for (int i = 0; i < mUnk4F4; i++) {
-                    mUnk4F8[i].mUnk288->mScale = atn::Vector3(1.0f, 1.0f, 1.0f);
-                    mUnk4F8[i].mUnk288->SetTaskPause(0);
-                    mUnk4F8[i].mUnk288->fn_801765D8();
-                    if (mUnk4F8[i].mUnk28C != 0) {
-                        mUnk4F8[i].mUnk28C->SetTaskPause(0);
-                        mUnk4F8[i].mUnk28C->FreezeTask();
+                    Unk4F8& data = mUnk4F8[i];
+                    atn::Vector3 scale(1.0f, 1.0f, 1.0f);
+                    data.mUnk288->mScale = scale;
+                    data.mUnk288->SetTaskPause(0);
+                    data.mUnk288->fn_801765D8();
+                    if (data.mUnk28C != 0) {
+                        data.mUnk28C->SetTaskPause(0);
+                        data.mUnk28C->FreezeTask();
                     }
                 }
                 return true;
@@ -101,6 +103,12 @@ bool RandomMerchant::Query() {
 void RandomMerchant::Slot8() {
     mState = 1;
     mUnk3048 = mUnk3050;
+}
+
+inline void RandomMerchant::SetItem(int itemId, int num, int price) {
+    mUnk2EB8 = itemId;
+    mUnk2EBC = num;
+    mUnk2EC0 = price;
 }
 
 void RandomMerchant::LoopExecute() {
@@ -140,9 +148,7 @@ void RandomMerchant::LoopExecute() {
                 int num;
                 int price;
                 if (fn_8021DECC(table, &itemId, &num, &price) && itemId > 0) {
-                    mUnk2EB8 = itemId;
-                    mUnk2EBC = num;
-                    mUnk2EC0 = price;
+                    SetItem(itemId, num, price);
                     if (lbl_8087F578 != 0 && lbl_8087F578->fn_804A24C4(itemId)) {
                         mUnk2EC0 = 0.2f * (mUnk2EBC * lbl_8087F578->fn_804A251C(mUnk2EB8));
                     } else {

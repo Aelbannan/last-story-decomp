@@ -153,7 +153,7 @@ bool Em401_01_WhiteLeoPard::Query() {
         mModel.fn_80091CFC("waist");
         mModel.fn_8031F2A4(boost::bind(&Em401_01_WhiteLeoPard::fn_80321724, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 2, 2 * (float)M_PI / 3, 0.0f);
-        mSightControl.mUnk24 = limit;
+        mSightControl.SetUnk24(limit);
         return true;
     }
     return false;
@@ -449,12 +449,15 @@ void Em401_01_WhiteLeoPard::fn_803209E0(float speed, const atn::Vector3& directi
     float difference = atn::NormalizeAngle(direction.y - rotation.y);
     float step = atn::RenderConfig::instance_->GetFrameStep();
     moveSpeed *= step;
-    mUnk570 *= 0.85f;
+    float y = rotation.y;
     float turnRate = mUnk56C;
-    float turnScale = fabsf(difference / (float)M_PI) * 0.75f;
+    float turnScale = fabsf(difference / (float)M_PI);
+    turnScale *= 0.75f;
     turnRate *= 1.0f + turnScale;
     float turnAngle = difference * turnRate;
-    rotation.y += turnAngle;
+    y += turnAngle;
+    rotation.y = y;
+    mUnk570 *= 0.85f;
     if (mUnk570 < 0.001f) {
         mUnk570 = 0.0f;
     }
@@ -489,9 +492,9 @@ void Em401_01_WhiteLeoPard::fn_803209E0(float speed, const atn::Vector3& directi
     mUnk574.x *= 0.3f;
     mUnk574.z *= 0.3f;
     atn::Vector3 move;
-    move.x = mUnk570 * (float)sin(rotation.y);
+    move.x = mUnk570 * sinf(rotation.y);
     move.y = 0.0f;
-    move.z = mUnk570 * (float)cos(rotation.y);
+    move.z = mUnk570 * cosf(rotation.y);
     move *= step;
     if (mUnk570 > 1.0f) {
         move *= 2.0f;

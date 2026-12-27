@@ -52,7 +52,6 @@ extern "C" {
 int fn_8003EA3C(SkillResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, unsigned int flags,
                 const SkillOption* option, const atn::Vector3* position, const atn::Vector3* rotation);
 extern const SkillOption lbl_807C6B90;
-void fn_8037D4C0(GameBgm* bgm, int number, float volume, int frame, int, int);  // probably ChangeBgm
 }
 
 static inline float Abs(float value) {
@@ -804,7 +803,8 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
                 int x = rand() % (int)(2.0f * mThunderBoltAreaRadius / step);
                 int z = rand() % (int)(2.0f * mThunderBoltAreaRadius / step);
                 atn::Vector3 center(mUnk14D4->GetPosition());
-                center += (GameTask::instance_->mCamera.mCamera.GetTarget() - center) * 0.5f;
+                atn::Vector3 difference = GameTask::GetInstance()->mCamera.mCamera.GetTarget() - center;
+                center += difference * 0.5f;
                 atn::Vector3 pos(center.x - mThunderBoltAreaRadius, 0.0f, center.z - mThunderBoltAreaRadius);
                 pos.x += step * x;
                 pos.z += step * z;
@@ -827,7 +827,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
             battle->Explode(this, mThunderBoltID, battle->GetHitId(), mUnk1600[i].mPosition, mRotation, 0.0f, 0, 30, -1, -1,
                             1.0f);
             if (i % 2 == 0) {
-                GameTask::instance_->SetShake(5, 1.0f, 3.0f);
+                GameTask::instance_->mCamera.SetShake(5, 1.0f, 3.0f);
             }
         }
     }
@@ -943,7 +943,7 @@ void Em203GreaterDaemonRedMp::fn_802A16A4() {
     if (mUnk1650 == 0 && mModel.GetMotionFrame(0) > 30.0f) {
         mUnk1650 = 1;
         if (GameBgm::instance_ != 0) {
-            fn_8037D4C0(GameBgm::instance_, 0x8B8, 1.0f, 15, 1, 0);
+            GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);
         }
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1359,7 +1359,7 @@ void Em203GreaterDaemonRedMp::SetSyncState(const SyncState* state) {
         StartDeath();
     }
     if (mUnk1650 == 0 && daemon->mUnk08 != 0 && GameBgm::instance_ != 0) {
-        fn_8037D4C0(GameBgm::instance_, 0x8B8, 1.0f, 15, 1, 0);
+        GameBgm::instance_->ChangeBgm(0x8B8, 1.0f, 15, 1, 0);
     }
     mActionMode = daemon->mActionMode;
     mActionState = daemon->mActionState;

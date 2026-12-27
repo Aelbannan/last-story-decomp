@@ -138,6 +138,9 @@ public:
     void fn_80351AB8(CharaTask* chara, int kind);
     void fn_803520D8();
     void fn_8035223C();
+    // 0x80351AB8 chooses between the two with a branch; a pair of plain numbers would be calculated. The names are
+    // descriptive.
+    enum { MOTION_54 = 54, MOTION_55 = 55 };
     void fn_803524AC(int motionNo, int loop, float speed);
     void fn_803524E4();
     void fn_803526A8();

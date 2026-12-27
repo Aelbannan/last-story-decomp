@@ -114,8 +114,8 @@ public:
 
     // Inlined in 0x803FFF40 and 0x804003E0, the name is descriptive.
     void CalcMatrices() {
-        atn::Matrix3x4* matrices = mMatrices.get();
-        if (matrices != 0) {
+        if (mMatrices.get() != 0) {
+            atn::Matrix3x4* matrices = mMatrices.get();
             const atn::ModelBase& model = mInstance.mEntry->mModel;
             const atn::Matrix3x4* nodeMatrices = &model.mUnk008.mNodeMtx[0];
             int nodeNum = model.fn_8000DD04()->mNodeCount;

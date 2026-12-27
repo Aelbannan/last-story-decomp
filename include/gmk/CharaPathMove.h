@@ -58,6 +58,8 @@ public:
     static CharaPathMove* SetTask(atn::Task* parent, int id, int no);  // 0x8043D594
 
 private:
+    void UpdateCharas(int arg);  // inlined in Slot8 and LoopExecute, name is descriptive
+
     int mUnkF4;                          // +0xF4
     int mUnkF8;                          // +0xF8
     int mUnkFC;                          // +0xFC

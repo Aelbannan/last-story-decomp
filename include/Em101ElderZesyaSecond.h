@@ -76,7 +76,7 @@ public:
 private:
     // Inlined at every use; the names are descriptive.
     void ResetAction();
-    int CountNearPlayers(atn::Vector3 position, float range) const;
+    int CountNearPlayers(const atn::Vector3& position, float range) const;
     bool IsBarrierBroken(const db::Skill* skill) const;
 };
 

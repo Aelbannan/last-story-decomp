@@ -194,7 +194,7 @@ void Em306GurgBeast::LoopExecute() {
     if (mUnk14E8 != 0) {
         // The rider plays the motions of the beast.
         mUnk14E8->fn_801765D8();
-        int count = mModel.mUnk34C;
+        int count = mModel.GetUnk34C();
         mUnk14E8->mModel.SetUnk34C(count);
         for (int i = 0; i < count; i++) {
             mUnk14E8->GetModel()->SetUnk20(i, mModel.mMotionSets[i].mUnk20);
@@ -397,11 +397,7 @@ void Em306GurgBeast::vfunc63() {
     case 8:
     case 9:
         if (mUnk14CC_80) {
-            int mode = 11;
-            if (mActionMode == 8) {
-                mode = 10;
-            }
-            SetActionMode(mode);
+            SetActionMode(mActionMode == 8 ? ACTION_MODE_10 : ACTION_MODE_11);
         }
         vfunc64();
         break;
@@ -441,9 +437,10 @@ void Em306GurgBeast::vfunc63() {
                 if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                     fn_802F1240(player);
                 }
-                GameUI::Unk764 help(6, 17);
+                GameUI::Unk764 help;
                 help.mUnk14 = 1;
-                help.mUnk18 = 0;
+                help.mUnk00 = 6;
+                help.mUnk04 = 17;
                 if (GameUI::instance_->mUnk764.mUnk14 == 0) {
                     GameUI::instance_->mUnk764 = help;
                 }
@@ -806,10 +803,9 @@ void Em306GurgBeast::fn_802F0F60() {
 }
 
 void Em306GurgBeast::fn_802F1120() {
-    if (mUnk152C != 0 && mUnk1530 != 0) {
-        if (mActionMode == 17) {
-            return;
-        }
+    if (mUnk152C == 0 || mUnk1530 == 0 || mActionMode == 17) {
+        return;
+    }
         int motionNo = 496;
         if (mUnk154C && mUnk1560 >= 4.0f) {
             motionNo = 497;
@@ -823,7 +819,6 @@ void Em306GurgBeast::fn_802F1120() {
         mUnk152C->SetPosition(mUnk1530->GetTranslation());
         mUnk152C->mRotation = mRotation;
         mUnk152C->Update();
-    }
 }
 
 void Em306GurgBeast::fn_802F1240(CharaTask* player) {

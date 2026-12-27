@@ -449,13 +449,11 @@ void Em101LittleZesyaSecond::fn_80261A50() {
             for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
                 if (player->IsUnkD()) {
                     atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
-                    atn::Vector3 direction;
-                    direction = target - position;
-                    direction.fn_800F7FF0();
+                    atn::Vector3 direction = (target - position).GetNormalize();
                     atn::Vector3 start = position + direction * 15.0f;
                     HomingParam homing;
-                    homing.mTarget = player;
                     homing.mUnk18 = 3.0f;
+                    homing.mTarget = player;
                     homing.mUnk10 = 1.2566371f;
                     BattleTask* battle = BattleTask::instance_;
                     battle->Throw(this, db::GetSkill(1511), start, direction, &homing, 0x24, 0, 0.0f, 1.0f);

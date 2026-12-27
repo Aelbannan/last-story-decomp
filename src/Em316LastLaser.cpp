@@ -21,9 +21,6 @@
 #include "gs/NpcSetPoint.h"
 
 // Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-void fn_800CB6E4(atn::SoundHandle* handle, const atn::Vector3* position);  // moves the sound
-}
 
 Em316LastLaser::Em316LastLaser(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0),
@@ -73,9 +70,10 @@ bool Em316LastLaser::Query() {
                 }
             } while (csv.NextLine());
         }
-        mUnk54C |= 0x200;
-        mStatus.mUnkE8.mUnk9C |= 0x2A;
         mStatus.mUnk18 |= 0x1C0;
+        mStatus.mUnkE8.mUnk9C |= 0x2;
+        mUnk54C |= 0x200;
+        mStatus.mUnkE8.mUnk9C |= 0x28;
         mStatus.mUnk18 |= 0x10000;
         mStatus.mUnk18 |= 0xC21D;
         mStatus.mUnk18 |= 0x3880000;
@@ -85,10 +83,6 @@ bool Em316LastLaser::Query() {
         return true;
     }
     return false;
-}
-
-inline atn::Vector3 Em316LastLaser::GetTargetPosition() const {
-    return mUnk14B8->mPosition;
 }
 
 inline atn::Vector3 Em316LastLaser::GetNodePosition(CharaTask* chara, const char* nodeName) {
@@ -112,9 +106,11 @@ inline void Em316LastLaser::UpdateColliCapsule() {
     mUnk614.mRadius = mUnk5B0;
     mUnk614.mCenter = mPosition + mUnk5A4;
     mUnk614.mCenter.y += mUnk614.mRadius;
+    atn::Vector3 start;
     atn::Vector3 end(mPosition);
     end.y += 0.1f;
-    mColliCapsule.Set(atn::Vector3(mPosition), end, mUnk5B0);
+    start = mPosition;
+    mColliCapsule.Set(start, end, mUnk5B0);
 }
 
 void Em316LastLaser::LoopExecute() {
@@ -176,7 +172,8 @@ void Em316LastLaser::LoopExecute() {
                 break;
             default:
                 if (mUnk14B8 != 0) {
-                    mRotation = atn::fn_80011034((GetTargetPosition() - mPosition).GetNormalize());
+                    atn::Vector3 position(mUnk14B8->mPosition);
+                    mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
                 }
                 if (mUnk14B8 != 0) {
                     float distance = GetDistance(mUnk14B8, "spine1");
@@ -428,7 +425,7 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& position, const atn::Vector3& n
         fn_8031E078(position);
         mLastLine = mLines.back();
     }
-    fn_800CB6E4(&mSound, &position);
+    mSound.SetPosition(position);
     mPosition = position;
     mNormal = normal;
 }

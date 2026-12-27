@@ -483,6 +483,12 @@ inline void Matrix3x4::RotateYXZ(const Vector3& rotation) {
     *this = result;
 }
 
+inline void Matrix3x4::RotateYXZ(float x, float y, float z) {
+    Matrix3x4 result;
+    PSMTXConcat(m, EulerMatrixYXZ(x, y, z).m, result.m);
+    *this = result;
+}
+
 // 0x802A7964 and 0x802A7910.
 inline float RadToDeg(float angle) {
     return 180.0f / (float)M_PI * angle;

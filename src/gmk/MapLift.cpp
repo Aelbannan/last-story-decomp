@@ -67,7 +67,7 @@ bool MapLift::Query() {
         for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
             switch (part->GetType()) {
             case 0:
-                if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetModel().GetName())) {
+                if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetName())) {
                     unitNum++;
                 }
                 break;
@@ -95,7 +95,7 @@ bool MapLift::Query() {
         for (MapPartsBase* part = map->mParts; part != 0; part = part->GetNext()) {
             switch (part->GetType()) {
             case 0:
-                if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetModel().GetName())) {
+                if (IsTargetLocator(static_cast<MapPartsModel*>(part)->GetName())) {
                     Unit& unit = mUnits[unitNo];
                     unit.mType = 0;
                     unit.mModel = &static_cast<MapPartsModel*>(part)->GetModel();
@@ -107,7 +107,7 @@ bool MapLift::Query() {
                 if (IsTargetLocator(static_cast<MapPartsLocatorSet*>(part)->GetName())) {
                     MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(part);
                     for (int i = 0; i < set->GetBuildingNum(); i++) {
-                        MapLocatorInstance* building = set->GetBuildings()[i];
+                        MapLocatorInstance* building = set->GetBuilding(i);
                         Unit& unit = mUnits[unitNo];
                         unit.mType = 1;
                         unit.mBuilding = building;

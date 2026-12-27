@@ -23,6 +23,7 @@ public:
     virtual void Slot8(atn::CsvTab& csv);                          // slot 8, 0x8049BB4C
     virtual void Slot9(unsigned int nameCrc, int visible);         // slot 9, 0x8049C7AC
 
+    const char* GetName() const { return mModel.GetName(); }  // inlined in 0x80429964, name descriptive
     atn::Model& GetModel() { return mModel; }  // inlined in MapTask, name descriptive
 
 protected:
