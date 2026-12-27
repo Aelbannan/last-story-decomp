@@ -199,7 +199,7 @@ void TextAnimation::fn_800D9960(const Text& text, int count, int index) {
             x += Font::instance_->GetFontSizeUnicode(text.mSize, drawn.c_str(), true, 1, 0.0f);
             x += charSpace * i;
             y += text.mSize * lineNo + text.mPosition.y;
-            drawn += character;
+            drawn.append(character);
 
             if (text.mFlags & FLAG_OUTLINE) {
                 DrawHelper::instance_->DrawFontU(x - outline, y - outline, -1.0f, text.mSize, text.mSize,

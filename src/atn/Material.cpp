@@ -217,7 +217,7 @@ const char* MaterialTexture::fn_8007B260(const char* file, Material* material, c
                         text = fn_8007A994(text, SEPARATORS, &length);
                         mName.Set(text, length);
                         std::string extension = FileGetExtension(mName.c_str());
-                        if (extension.compare("") != 0) {
+                        if (extension != "") {
                             mName.Set(text, length - (extension.length() + 1));
                         }
                     }
@@ -970,7 +970,7 @@ void Material::fn_80080C20(const std::string& path, const boost::function<Textur
     for (int i = 0; i < mTextureNum; i++) {
         std::string name(mTextures[i].mName.c_str());
         Texture* texture = 0;
-        if (!find.empty()) {
+        if (find != 0) {
             texture = find(name);
         }
         if (texture != 0) {

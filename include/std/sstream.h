@@ -116,7 +116,7 @@ typename basic_stringbuf<charT, traits, Allocator>::int_type basic_stringbuf<cha
     if (high < put) {
         high = put;
     }
-    mString.push_back(c);
+    mString += c;
     mString.resize(mString.capacity());
     charT* p = &mString[0];
     if (mMode & ios_base::in) {

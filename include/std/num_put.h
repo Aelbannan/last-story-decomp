@@ -292,9 +292,8 @@ int put_scientific(ios_base& str, basic_string<charT>& s, double value) {
         s.insert(s.begin() + 1, point);
         point_size = 1;
     }
-    int size = precision + point_size + 1;
-    if (size > (int)s.size()) {
-        s.append(size - s.size(), zero);
+    if (precision + point_size + 1 > (int)s.size()) {
+        s.append(precision + point_size + 1 - s.size(), zero);
     }
     s += e;
     if (exponent < 0) {
@@ -357,9 +356,7 @@ void put_general(ios_base& str, basic_string<charT>& s, double value) {
                 --first;
             }
             ++first;
-            if (first != last) {
-                s.erase(first, last);
-            }
+            s.erase(first, last);
             if (point == s[s.size() - 1]) {
                 s.pop_back();
             }
@@ -375,9 +372,7 @@ void put_general(ios_base& str, basic_string<charT>& s, double value) {
             --first;
         }
         ++first;
-        if (first != last) {
-            s.erase(first, last);
-        }
+        s.erase(first, last);
         if (e == s[2]) {
             s.erase(1, 1);
         }
@@ -481,7 +476,7 @@ template <class charT, class OutputIterator, class Integer>
 inline OutputIterator put_hex(OutputIterator out, ios_base& str, charT fill, Integer value) {
     int prefix_size = 0;
     const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());
-    charT prefix[2];
+    charT prefix[3];  // the third element is not used, the size shows in the order of the stores
     if (str.flags() & ios_base::showbase) {
         prefix[0] = ct.widen('0');
         if (str.flags() & ios_base::uppercase) {

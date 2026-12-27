@@ -523,7 +523,7 @@ void GraphicsDevice::SetDefaultState() {
     GXSetIndTexCoordScale(GX_INDTEXSTAGE3, GX_ITS_1, GX_ITS_1);
 
     const GXColor fogColor = {0, 0, 0, 0};
-    GXSetFog(GX_FOG_NONE, fogColor, 0.0f, 1.0f, 0.1f, 1.0f);
+    GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.1f, 1.0f, fogColor);
     GXSetFogRangeAdj(GX_FALSE, 0, 0);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetColorUpdate(GX_TRUE);

@@ -1555,7 +1555,7 @@ void HomeButton::calc_battery(int chan) {
 }
 
 void HomeButton::draw() {
-    GXSetFog(GX_FOG_NONE, (GXColor){0, 0, 0, 255}, 0.0f, 0.0f, 0.0f, 0.0f);
+    GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, 0.0f, 0.0f, (GXColor){0, 0, 0, 255});
 
     GXSetTexCoordScaleManually(GX_TEXCOORD0, GX_FALSE, 0, 0);
     GXSetTexCoordCylWrap(GX_TEXCOORD0, GX_FALSE, GX_FALSE);

@@ -297,7 +297,7 @@ decimal_digits::decimal_digits(double x) : mExponent(0), mKind(finite) {
     __num2dec(&form, x, &d);
     mDigits.reserve(d.sig.length);
     for (size_t i = 0; i < d.sig.length; ++i) {
-        mDigits += (char)(d.sig.text[i] - '0');
+        mDigits.push_back((char)(d.sig.text[i] - '0'));
     }
     mExponent = d.sig.length + d.exp - 1;
 }

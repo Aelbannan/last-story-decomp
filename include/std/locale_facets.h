@@ -134,22 +134,19 @@ inline void add_facet(const tr1::shared_ptr<__locale_imp>& imp, facet_id<Facet>)
     imp->insert_new(new Facet(0), facet_id<Facet>::id);
 }
 
-template <class Facet>
-inline const Facet& get_facet(const tr1::shared_ptr<__locale_imp>& imp, facet_id<Facet>) {
-    size_t index = facet_id<Facet>::id.get();
-    locale::facet* f;
-    if (index >= imp->mFacets.size() || (f = imp->mFacets[index]) == 0) {
-        imp->insert_new(new Facet(0), facet_id<Facet>::id);
-        f = imp->mFacets[index];
-    }
-    return static_cast<const Facet&>(*f);
-}
-
 }  // namespace detail
 
+// The tag is made before the lookup (0x8068E270) and is a copy of an empty object.
 template <class Facet>
 inline const Facet& use_facet(const locale& loc) {
-    return detail::get_facet(loc.mImp, detail::facet_id<Facet>());
+    detail::facet_id<Facet> facet = detail::facet_id<Facet>();
+    size_t index = detail::facet_id<Facet>::id.get();
+    locale::facet* f;
+    if (index >= loc.mImp->mFacets.size() || (f = loc.mImp->mFacets[index]) == 0) {
+        detail::add_facet(loc.mImp, facet);
+        f = loc.mImp->mFacets[index];
+    }
+    return static_cast<const Facet&>(*f);
 }
 
 // sizeof 0x18

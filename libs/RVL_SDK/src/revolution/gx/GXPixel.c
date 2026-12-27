@@ -4,8 +4,8 @@
 
 extern unsigned long __cvt_fp2unsigned(double d);
 
-void GXSetFog(GXFogType type, GXColor color, f32 start, f32 end, f32 near,
-              f32 far) {
+void GXSetFog(GXFogType type, f32 start, f32 end, f32 near,
+              f32 far, GXColor color) {
     f32 a, c;
     u32 a_bits, c_bits;
 

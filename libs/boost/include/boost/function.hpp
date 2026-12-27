@@ -612,6 +612,16 @@ protected:
     mutable detail::function::function_buffer functor;
 };
 
+// Comparison with 0, as in boost/function/function_base.hpp (0x80080C20).
+namespace detail {
+namespace function {
+struct useless_clear_type {};
+}  // namespace function
+}  // namespace detail
+
+inline bool operator==(const function_base& f, detail::function::useless_clear_type*) { return f.empty(); }
+inline bool operator!=(const function_base& f, detail::function::useless_clear_type*) { return !f.empty(); }
+
 template <typename R, typename Allocator = std::allocator<void> >
 class function0 : public function_base {
 private:

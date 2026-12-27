@@ -543,14 +543,14 @@ void RenderManager::fn_800C06B0(const RenderConfig::Fog& fog) {
         type = GX_FOG_PERSP_REVEXP2;
         break;
     }
-    GXSetFog(type, mFog.mColor.ToGXColor(), mFog.mStart, mFog.mEnd, mCamera.mNearClip, mCamera.mFarClip);
+    GXSetFog(type, mFog.mStart, mFog.mEnd, mCamera.GetNearClip(), mCamera.GetFarClip(), mFog.mColor.ToGXColor());
 }
 
 void RenderManager::fn_800C08B0() {
     if (mIsFogSet != 0) {
         mIsFogSet = 0;
         GXColor color = {0};
-        GXSetFog(GX_FOG_NONE, color, 0.0f, 0.0f, mCamera.GetNearClip(), mCamera.GetFarClip());
+        GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, mCamera.GetNearClip(), mCamera.GetFarClip(), color);
     }
 }
 

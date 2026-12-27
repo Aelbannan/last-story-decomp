@@ -139,13 +139,17 @@ template <typename T> inline void swap(T& a, T& b) {
     b = move(tmp);
 }
 
-// Inlined in 0x80242FF4.
-template <typename TIt> inline void reverse(TIt first, TIt last) {
+// Inlined in 0x80242FF4. The name of the inner function is descriptive.
+template <typename TIt> inline void __reverse(TIt first, TIt last, bidirectional_iterator_tag) {
     if (first != last) {
         for (; first < --last; ++first) {
             swap(*first, *last);
         }
     }
+}
+
+template <typename TIt> inline void reverse(TIt first, TIt last) {
+    __reverse(first, last, bidirectional_iterator_tag());
 }
 
 template <typename TIt, typename TCompare>

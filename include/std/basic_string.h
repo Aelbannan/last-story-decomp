@@ -188,14 +188,13 @@ public:
             p = rep().s.data;
         }
         traits::assign(p[0], c);
-        traits::assign(p[1], charT());
+        p[1] = charT();
         return *this;
     }
     basic_string& operator+=(const basic_string& other) { return append(other); }
     basic_string& operator+=(const charT* s) { return append(s); }
-    basic_string& operator+=(charT c) {
-        push_back(c);
-        return *this;
+    basic_string& operator+=(charT c) {  // inlined in 0x800E1E64
+        return replace(size(), 0, &c, &c + 1);
     }
 
     basic_string& assign(const basic_string& other) { return *this = other; }
@@ -225,7 +224,7 @@ public:
 
     // Inlined in 0x80476220.
     basic_string& replace(size_type pos, size_type n1, size_type n2, charT c);  // 0x800E2778
-    void push_back(charT c) { replace(size(), 0, &c, &c + 1); }  // inlined in 0x800E1E64
+    void push_back(charT c) { *this += c; }  // inlined in the constructor of decimal_digits
     void resize(size_type n, charT c = charT()) {                // inlined in 0x800E1E64
         size_type sz = size();
         if (n > sz) {
@@ -241,24 +240,27 @@ public:
     // Inlined in 0x802407CC.
     iterator erase(iterator position) {
         size_type pos = position - begin();
-        erase(pos, 1);
+        replace(pos, 1, (const charT*)0, (const charT*)0);
         return begin() + pos;
     }
+    // Without a new buffer, so first stays valid.
     iterator erase(iterator first, iterator last) {
-        size_type n = last - first;
-        size_type pos = first - begin();
-        erase(pos, n);
-        return begin() + pos;
+        if (first != last) {
+            size_type n = last - first;
+            size_type pos = first - begin();
+            replace(pos, n, (const charT*)0, (const charT*)0);
+        }
+        return first;
     }
     // Inlined in 0x802407CC. The memory stays.
     void pop_back() {
         if (!is_long()) {
-            size_type n = rep().s.size - 1;
-            rep().s.data[n] = charT();
+            size_type n = rep().s.size;
+            rep().s.data[--n] = charT();
             rep().s.size = n;
         } else {
-            size_type n = rep().l.size - 1;
-            rep().l.data[n] = charT();
+            size_type n = rep().l.size;
+            rep().l.data[--n] = charT();
             rep().l.size = n;
         }
     }
@@ -767,7 +769,7 @@ inline bool operator==(const basic_string<charT, traits, Allocator>& a, const ch
 
 template <typename charT, typename traits, typename Allocator>
 inline bool operator!=(const basic_string<charT, traits, Allocator>& a, const charT* b) {
-    return !(a == b);
+    return a.compare(b) != 0;
 }
 
 template <typename charT, typename traits, typename Allocator>
