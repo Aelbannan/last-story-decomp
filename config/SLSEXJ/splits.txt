@@ -1856,6 +1856,7 @@ Em303KrakenFootMp.cpp:
 Em305Vampire.cpp:
 	.text       start:0x802E8580 end:0x802EC670
 	.rodata     start:0x80747F58 end:0x80748238
+	.data       start:0x807873E8 end:0x80787568
 	.sdata2     start:0x808847A8 end:0x80884810
 
 Em305VampireMp.cpp:
@@ -3528,7 +3529,7 @@ TacView.cpp:
 	.ctors      start:0x8072D3E4 end:0x8072D3E8
 	.rodata     start:0x80763848 end:0x80763C28
 	.data       start:0x80797618 end:0x80797740
-	.bss        start:0x807C95B0 end:0x807C9AA0
+	.bss        start:0x807C95B0 end:0x807C9A90
 	.sdata      start:0x8087E6E0 end:0x8087E6E8
 	.sbss       start:0x8087F9F8 end:0x8087FA00
 	.sdata2     start:0x808882E8 end:0x80888368
@@ -3552,7 +3553,7 @@ THPSimple.cpp:
 	.text       start:0x805B55AC end:0x805B6C60
 	.rodata     start:0x80763DD8 end:0x80763DE8
 	.data       start:0x807977C8 end:0x807978C8
-	.bss        start:0x807C9AA0 end:0x807C9F80
+	.bss        start:0x807C9AA0 end:0x807C9F80 align:32
 	.sbss       start:0x8087FA08 end:0x8087FA20
 	.sdata2     start:0x808883D8 end:0x808883E0
 

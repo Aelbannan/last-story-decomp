@@ -1080,21 +1080,26 @@ void Em302Kraken::fn_802DC618() {
     fn_800EB7A0();
 }
 
+// Is it one of the actions of a foot that catch a character? The name is a guess.
+inline bool IsCatchMode(int mode) {
+    return mode == 8 || mode == 9 || mode == 10 || mode == 11;
+}
+
 const KrakenFootOrder* Em302Kraken::fn_802DC8B0() {
     if (mActCommand.empty()) {
         return 0;
     }
-    int attackCount = 0;
     int catchCount = 0;
+    int attackCount = 0;
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFoot* foot = mFootChara[i];
         if (!foot->fn_802E2328()) {
             attackCount++;
         }
         if (!foot->IsUnkI()) {
-            if (foot->mActionMode >= 8 && foot->mActionMode <= 11) {
+            if (IsCatchMode(foot->mActionMode)) {
                 catchCount++;
-            } else if (foot->mUnk14C4 >= 8 && foot->mUnk14C4 <= 11) {
+            } else if (IsCatchMode(foot->mUnk14C4)) {
                 catchCount++;
             }
         }

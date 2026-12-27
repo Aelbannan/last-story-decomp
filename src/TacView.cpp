@@ -954,8 +954,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                 if (length < radius * radius && length < nearest) {
                     nearest = length;
                     target.mUnk08 = 0;
-                    target.mUnk00 = 0;
-                    target.mUnk04 = enemy;
+                    target.fn_805AB1B4(enemy);
                 }
             }
             if (target.mUnk00 != 2 && target.mUnk00 != 0) {
@@ -1104,8 +1103,8 @@ void TacView::fn_805AB82C(int mode) {
             fn_805AB1DC(list, PlayerManager::GetInstance()->fn_8054A340(14));
         }
         for (PlayerTask* player = PlayerManager::GetInstance()->GetHead(); player != 0; player = player->GetNext()) {
-            for (const int* id = GUEST_ID; *id > 0; id++) {
-                if (*id == player->GetCharaId()) {
+            for (int i = 0; GUEST_ID[i] > 0; i++) {
+                if (GUEST_ID[i] == player->GetCharaId()) {
                     list.push_back(player);
                     break;
                 }

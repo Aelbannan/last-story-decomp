@@ -63,7 +63,7 @@ public:
     void fn_802EC38C();  // adds the debug folder
 
     // Inlined in 0x802EA490; the names are descriptive.
-    const DoorRoute* FindDoorRoute(int fromNo, int toNo) const;
+    const DoorRoute* FindDoorRoute(int pointA, int pointB);
     void StartDoor(const atn::Vector3& position, const DoorRoute* route);  // starts mode 8
 
     atn::LH_Binary mUnk14D4;         // +0x14D4, constructed at 0x802E85B4

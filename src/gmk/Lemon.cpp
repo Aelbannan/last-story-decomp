@@ -150,6 +150,7 @@ void Lemon::fn_80415F6C() {
     if (mState != 2) {
         return;
     }
+    int isHit = 0;
     atn::ColliSegment segment;
     segment.mStart = mPosition;
     segment.mEnd = mPosition + atn::Vector3(0.0f, mUnk188, 0.0f);
@@ -159,7 +160,8 @@ void Lemon::fn_80415F6C() {
     sphere.mCenter = mPosition;
     sphere.mCenter.y += mUnk188;
     sphere.mRadius = mUnk188;
-    if (fn_80416268(&entry, sphere.mCenter, mUnk17C, sphere.mRadius) != 0) {
+    isHit = fn_80416268(&entry, sphere.mCenter, mUnk17C, sphere.mRadius);
+    if (isHit != 0) {
         atn::Vector3 newPos = entry.mPosition - atn::Vector3(0.0f, mUnk188, 0.0f);
         atn::Vector3 normal = newPos - (mPosition + mUnk17C);
         if (normal.GetSquareLength() > 0.0f) {

@@ -168,7 +168,19 @@ void ClearDrawLists() {
     sModelMaxDepth = -999999.0f;
 }
 
+// Draws a strip that is lit: the normals are made from its center. The game tests two values that are always 0 and 1
+// here; what they stand for is not known, the names are descriptive.
+static inline void DrawLitStrip(const DrawStrip* strip, int useCenter, int useCenter2) {
+    if (RenderManager::instance_->mKind == 4) {
+        GXLoadPosMtxImm(strip->mView.m, GX_PNMTX0);
+        GXLoadNrmMtxImm(GetTranspose(GetInverse(strip->mView)).m, GX_PNMTX0);
+    }
+    fn_80236938(strip->mVertexNum, strip->mVertices, &strip->mColor, useCenter || useCenter2 ? &strip->mCenter : 0, 1);
+}
+
 extern "C" void fn_80234CD8() {
+    DrawStrip* strip;
+    DrawModel* item;
     if (sStripNum == 0 && sModelNum == 0) {
         return;
     }
@@ -177,10 +189,11 @@ extern "C" void fn_80234CD8() {
         GraphicsDevice::instance_->SetDefaultState();
         int oldValue = RenderManager::instance_->GetUnk954() != 0 && !RenderManager::instance_->mElements.full();
         RenderManager::instance_->SetUnk954(0);
+        ModelBase* model;
         for (int i = BUCKET_NUM - 1; i >= 0; i--) {
-            for (DrawModel* item = static_cast<DrawModel*>(sBuckets[i]); item != 0;
+            for (item = static_cast<DrawModel*>(sBuckets[i]); item != 0;
                  item = static_cast<DrawModel*>(item->mNext)) {
-                ModelBase* model = item->mModel;
+                model = item->mModel;
                 if (model == 0) {
                     continue;
                 }
@@ -286,16 +299,16 @@ extern "C" void fn_80234CD8() {
         int isLit = 0;
         int hasTexture2 = 0;
         for (int i = BUCKET_NUM - 1; i >= 0; i--) {
-            for (DrawStrip* item = static_cast<DrawStrip*>(sBuckets[i]); item != 0;
-                 item = static_cast<DrawStrip*>(item->mNext)) {
-                if ((item->mFlags & DRAW_WARP) == DRAW_WARP || (item->mFlags & DRAW_BLUR) == DRAW_BLUR) {
+            for (strip = static_cast<DrawStrip*>(sBuckets[i]); strip != 0;
+                 strip = static_cast<DrawStrip*>(strip->mNext)) {
+                if ((strip->mFlags & DRAW_WARP) == DRAW_WARP || (strip->mFlags & DRAW_BLUR) == DRAW_BLUR) {
                     if (sScreenNum < sScreenMax) {
-                        sScreens[sScreenNum] = item;
+                        sScreens[sScreenNum] = strip;
                         sScreenNum++;
                     }
                     continue;
                 }
-                if ((item->mFlags & DRAW_NO_LIGHT) == DRAW_NO_LIGHT) {
+                if ((strip->mFlags & DRAW_NO_LIGHT) == DRAW_NO_LIGHT) {
                     if (isLit) {
                         GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE,
                                       GX_AF_NONE);
@@ -306,7 +319,7 @@ extern "C" void fn_80234CD8() {
                         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
                         isLit = 0;
                     }
-                    if ((item->mFlags & DRAW_TEXTURE2) == DRAW_TEXTURE2) {
+                    if ((strip->mFlags & DRAW_TEXTURE2) == DRAW_TEXTURE2) {
                         if (!hasTexture2) {
                             GXSetNumTevStages(2);
                             GXSetNumTexGens(2);
@@ -317,12 +330,12 @@ extern "C" void fn_80234CD8() {
                         GXSetNumTexGens(1);
                         hasTexture2 = 0;
                     }
-                    SetDepthState(item->mFlags);
-                    SetStripBlend(item);
+                    SetDepthState(strip->mFlags);
+                    SetStripBlend(strip);
                     if (RenderManager::instance_->mKind == 4) {
-                        GXLoadPosMtxImm(item->mView.m, GX_PNMTX0);
+                        GXLoadPosMtxImm(strip->mView.m, GX_PNMTX0);
                     }
-                    fn_80236938(item->mVertexNum, item->mVertices, &item->mColor, 0, 0);
+                    fn_80236938(strip->mVertexNum, strip->mVertices, &strip->mColor, 0, 0);
                 } else {
                     if (!isLit) {
                         GXSetChanCtrl(GX_COLOR0, GX_TRUE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT0, GX_DF_CLAMP, GX_AF_NONE);
@@ -337,16 +350,12 @@ extern "C" void fn_80234CD8() {
                         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
                         isLit = 1;
                     }
-                    SetDepthState(item->mFlags);
-                    SetStripBlend(item);
-                    if (RenderManager::instance_->mKind == 4) {
-                        GXLoadPosMtxImm(item->mView.m, GX_PNMTX0);
-                        GXLoadNrmMtxImm(GetTranspose(GetInverse(item->mView)).m, GX_PNMTX0);
-                    }
-                    fn_80236938(item->mVertexNum, item->mVertices, &item->mColor, &item->mCenter, 1);
+                    SetDepthState(strip->mFlags);
+                    SetStripBlend(strip);
+                    DrawLitStrip(strip, 0, 1);
                 }
-                if ((item->mFlags & DRAW_FOG) == DRAW_FOG) {
-                    RenderManager::instance_->fn_800C06B0(item->mScene->mFog);
+                if ((strip->mFlags & DRAW_FOG) == DRAW_FOG) {
+                    RenderManager::instance_->fn_800C06B0(strip->mScene->mFog);
                 } else {
                     RenderManager::instance_->fn_800C08B0();
                 }
