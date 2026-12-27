@@ -46,6 +46,7 @@ public:
         mUnk04 = 0x20;
     }
 
+    void SetUseMutex(int use) { mUseMutex = use; }  // inlined in 0x8050D3EC, the name is descriptive
     OSMutex* GetMutex() { return mUseMutex != 0 ? &mMutex : 0; }  // inlined in 0x800832AC, the name is descriptive
 
     int mUnk00;  // +0x00: 0 normal heaps first, 1 MEM2 first

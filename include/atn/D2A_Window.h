@@ -2,10 +2,9 @@
 #define ATN_D2A_WINDOW_H
 
 #include "atn/D2A_Common.h"
+#include "atn/Vector2.h"
 
 namespace atn {
-
-struct D2AWindowResource;
 
 class D2A_Window : public D2A_Common {
 public:
@@ -13,11 +12,12 @@ public:
     virtual ~D2A_Window();
     virtual void Draw();
 
-    D2AWindowResource* mResource; // +0x12C
-    float mField130;              // +0x130
-    float mField134;              // +0x134
-    float mField138;              // +0x138
-    float mField13C;              // +0x13C
+    // 0x801FF8F0: draws the frame with the two textures of a resource
+    void fn_801FF8F0(int resource, unsigned int color, float x, float y, float z, float w, float h, int blendMode);
+
+    int mResource;    // +0x12C: first argument of D2A_Manager::fn_801F1098
+    Vector2 mScale;   // +0x130: scale of the textures
+    Vector2 mBorder;  // +0x138: size of the border
 };
 
 } // namespace atn

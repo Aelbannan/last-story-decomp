@@ -39,7 +39,6 @@ wchar_t* wcsstr(const wchar_t* text, const wchar_t* part);  // missing in wchar.
 // Menus
 void fn_80580D84(atn::D2A_Task* task);
 void fn_80580DB4(ShopUpGrade::Layout* layout);
-void fn_8058AAC0();  // deletes the records of upgraded items that nobody has
 }
 
 enum {
@@ -66,6 +65,38 @@ static const struct {
 } sMenus[4] = {{sMenuNormal, 4}, {sMenuCrossbow, 5}, {sMenuArmor, 3}, {sMenuArmor, 3}};
 
 ShopUpGrade* lbl_8087F9E0;  // the instance, the original name is unknown
+
+// Deletes the records of upgraded items that nobody has.
+static void fn_8058AAC0() {
+    for (unsigned int i = 0; i < Inventory::ITEM_MAX; i++) {
+        Inventory::ItemStruct* item = Inventory::instance_->GetItemStructForIndex(i);
+        if (item != 0 && item->mId >= EXTRA_ITEM_ID && item->mNum <= 0) {
+            int found = 0;
+            for (unsigned int j = 0; j < Inventory::PARTY_MAX; j++) {
+                Inventory::Equipment& equipment = Inventory::instance_->GetEquipment(j);
+                if (db::IsArmorItemId(item->mId)) {
+                    const EquipParam* armor = db::GetArmorByItemId(item->mId);
+                    if (armor != 0 && (equipment.mArmor[0].mNumber == armor->mNumber ||
+                                       equipment.mArmor[1].mNumber == armor->mNumber)) {
+                        found = 1;
+                        break;
+                    }
+                } else if (db::IsWeaponItemId(item->mId)) {
+                    const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
+                    if (weapon != 0 && (equipment.mWeapon[0].mNumber == weapon->mNumber ||
+                                        equipment.mWeapon[1].mNumber == weapon->mNumber)) {
+                        found = 1;
+                        break;
+                    }
+                }
+            }
+            if (!found) {
+                fn_80212714(const_cast<db::Item*>(db::GetItem(item->mId)));
+                item->mId = -1;
+            }
+        }
+    }
+}
 
 ShopUpGrade* ShopUpGrade::fn_8058ABF8(atn::Task* parent, int arg1, int arg2, int arg3) {
     if (lbl_8087F9E0 == 0) {

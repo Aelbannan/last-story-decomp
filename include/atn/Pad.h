@@ -27,6 +27,7 @@ public:
         KEY_13 = 13,
         KEY_14 = 14,
         KEY_15 = 15,
+        KEY_16 = 16,
         KEY_17 = 17,  // home button
         KEY_23 = 23,
         KEY_24 = 24,
@@ -63,12 +64,13 @@ public:
     float Analog(Port port, AnalogStick stick, int axis) const;  // 0x800A56A8; the last argument is 0 or 1
     int fn_800A5870(Port port, AnalogStick stick, float value) const;  // 0x800A5870
     // 0x800A58D0: bit 0 of WiiPad +0x3C00; the callers pick the classic controller buttons if it is set.
-    int fn_800A58D0(Port port) const;
+    unsigned int fn_800A58D0(Port port) const;
     int fn_800A58F8(Port port) const;  // 0x800A58F8
 
     int fn_800A5920(Port port, int a) const;  // 0x800A5920
     int fn_800A59F0(Port port) const;         // 0x800A59F0
     int fn_800A5AA4(Port port) const;         // 0x800A5AA4
+    void fn_800A5B30(int minutes);            // 0x800A5B30: time until the controllers turn off
     int fn_800A5B38() const;                  // 0x800A5B38: level of the batteries, 0x8046ECDC tests it for 1 or less
 
     static Pad* GetInstance() { return instance_; }  // 0x801156BC

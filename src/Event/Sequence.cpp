@@ -39,12 +39,6 @@
 #include "atn/StringUtil.h"
 #include "db/EventTable.h"
 
-extern "C" {
-// Methods of Event::Sequence in other files.
-void fn_80575FD0(Event::Sequence* sequence);  // frees the file
-void fn_8057625C(Event::Sequence* sequence);
-}
-
 namespace Event {
 
 // Attributes of a sequence in its file. The struct has the layout of ActionType::Param; the names are descriptive.
@@ -363,10 +357,10 @@ void Sequence::fn_8053F1B8() {
     case STATE_LOADING_BIN:
         if (!mFile.IsLoading()) {
             fn_8057D8C4();
-            fn_80575FD0(this);
+            fn_80575FD0();
             fn_80541F1C();
             mUnk194 = STATE_LOADED;
-            fn_8057625C(this);
+            fn_8057625C();
         }
         break;
     case STATE_LOADED:

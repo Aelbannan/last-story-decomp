@@ -1,13 +1,18 @@
 #include "atn/D2A_Window.h"
 
-extern "C" atn::D2ADrawCallback fn_801FF770(atn::D2A_Data* data);
-extern "C" unsigned int fn_801FF778(atn::Color* color);
-extern "C" unsigned int fn_800F8348(atn::Color* color);
-extern "C" void fn_801FF8F0(atn::D2A_Window* window, atn::D2AWindowResource* resource,
-                            unsigned int color, float x, float y, float z, float w, float h,
-                            int paramInt);
+#include "atn/D2A_Data.h"
+#include "atn/D2A_Manager.h"
+#include "atn/DrawHelper.h"
 
 namespace atn {
+
+D2A_Window::D2A_Window(D2A_Data* data, int index)
+    : D2A_Common(data, index) {
+    mField08 = 3;
+    mResource = 0;
+    mScale = Vector2(1.0f, 1.0f);
+    mBorder = Vector2(0.0f, 0.0f);
+}
 
 D2A_Window::~D2A_Window() {
 }
@@ -18,19 +23,19 @@ void D2A_Window::Draw() {
     }
 
     D2ARect rect;
-    D2AOutTransform outTransform;
     Color color;
     D2AParam param;
+    D2AOutTransform outTransform;
 
     fn_801ED928(&rect, &color, &param, &outTransform);
 
     Color copyColor(outTransform.mColor);
 
-    if (fn_801FF770(mData) != 0) {
+    if (mData->fn_801FF770() != 0) {
         if (mMode0E == 0) {
-            fn_801FF770(mData)(this, &color, 0);
+            mData->fn_801FF770()(this, &color, 0);
         } else {
-            fn_801FF770(mData)(this, &color, &copyColor);
+            mData->fn_801FF770()(this, &color, &copyColor);
         }
     }
 
@@ -40,51 +45,60 @@ void D2A_Window::Draw() {
 
     copyColor.a = copyColor.a * color.a;
 
-    fn_801FF8F0(this, mResource, fn_801FF778(&color), rect.mField00, rect.mField04,
+    fn_801FF8F0(mResource, color.fn_801FF778(), rect.mField00, rect.mField04,
                 rect.mField10, rect.mField08, rect.mField0C, param.mField04);
 
     if (mMode0E == 1) {
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor),
+        fn_801FF8F0(mResource, copyColor.ToArgb(),
                     rect.mField00 + outTransform.mField00, rect.mField04 + outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
     } else if (mMode0E == 2) {
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor),
+        fn_801FF8F0(mResource, copyColor.ToArgb(),
                     rect.mField00 + outTransform.mField00, rect.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor), rect.mField00,
+        fn_801FF8F0(mResource, copyColor.ToArgb(), rect.mField00,
                     rect.mField04 + outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
                     rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor),
+        fn_801FF8F0(mResource, copyColor.ToArgb(),
                     rect.mField00 - outTransform.mField00, rect.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor), rect.mField00,
+        fn_801FF8F0(mResource, copyColor.ToArgb(), rect.mField00,
                     rect.mField04 - outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
                     rect.mField0C, param.mField04);
     } else if (mMode0E == 3) {
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor),
+        fn_801FF8F0(mResource, copyColor.ToArgb(),
                     rect.mField00 + outTransform.mField00, rect.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor), rect.mField00,
+        fn_801FF8F0(mResource, copyColor.ToArgb(), rect.mField00,
                     rect.mField04 + outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
                     rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor),
+        fn_801FF8F0(mResource, copyColor.ToArgb(),
                     rect.mField00 - outTransform.mField00, rect.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor), rect.mField00,
+        fn_801FF8F0(mResource, copyColor.ToArgb(), rect.mField00,
                     rect.mField04 - outTransform.mField04, 0.001f + rect.mField10, rect.mField08,
                     rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor),
+        fn_801FF8F0(mResource, copyColor.ToArgb(),
                     rect.mField00 + outTransform.mField00, rect.mField04 + outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor),
+        fn_801FF8F0(mResource, copyColor.ToArgb(),
                     rect.mField00 + outTransform.mField00, rect.mField04 - outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor),
+        fn_801FF8F0(mResource, copyColor.ToArgb(),
                     rect.mField00 - outTransform.mField00, rect.mField04 - outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
-        fn_801FF8F0(this, mResource, fn_800F8348(&copyColor),
+        fn_801FF8F0(mResource, copyColor.ToArgb(),
                     rect.mField00 - outTransform.mField00, rect.mField04 + outTransform.mField04,
                     0.001f + rect.mField10, rect.mField08, rect.mField0C, param.mField04);
+    }
+}
+
+void D2A_Window::fn_801FF8F0(int resource, unsigned int color, float x, float y, float z, float w, float h, int blendMode) {
+    Texture* corner = D2A_Manager::instance_->fn_801F1098(resource, 0);
+    Texture* side = D2A_Manager::instance_->fn_801F1098(resource, 1);
+    DrawHelper* helper = DrawHelper::instance_;
+    if (corner != 0 && side != 0) {
+        helper->fn_80061E2C(x, y, z, w, h, mBorder.x, mBorder.y, mScale.x, mScale.y, color, corner, side, blendMode);
     }
 }
 

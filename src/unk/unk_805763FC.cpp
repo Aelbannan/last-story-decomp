@@ -12,9 +12,6 @@
 extern const atn::Vector2 lbl_807C8AB0[3];
 
 extern "C" {
-unsigned int fn_80575F10(Event::Sequence* sequence);  // size of the file
-const char* fn_80575F70(Event::Sequence* sequence);   // data of the file
-void fn_80575FD0(Event::Sequence* sequence);          // frees the file
 int fn_800696B4();
 }
 
@@ -847,7 +844,7 @@ void Sequence::fn_8057D5F8(const char* name, unsigned long direct) {
         } else {
             mUnk194 = 0;
         }
-        fn_80575FD0(this);
+        fn_80575FD0();
         fn_80541F1C();
     } else {
         mFile.VFunc01(name);
@@ -856,7 +853,7 @@ void Sequence::fn_8057D5F8(const char* name, unsigned long direct) {
 }
 
 bool Sequence::fn_8057D8C4() {
-    if (fn_80575F10(this) == 0) {
+    if (fn_80575F10() == 0) {
         return false;
     }
     if (s_Reader != 0) {
@@ -864,7 +861,7 @@ bool Sequence::fn_8057D8C4() {
     }
     s_Reader = new (MEMORY_TAG_4, "", "", 0) SequenceReader;
     s_Reader->mSequence = this;
-    ReadChunks(fn_80575F70(this), fn_80575F10(this), s_Reader);
+    ReadChunks(fn_80575F70(), fn_80575F10(), s_Reader);
     delete s_Reader;
     s_Reader = 0;
     fn_8057666C(this);

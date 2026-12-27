@@ -67,10 +67,6 @@ void fn_8010D98C();
 extern const atn::Vector2 lbl_807C7028;  // (0, 0)
 
 int fn_805A38F4(const char* name, int, int);
-void fn_80334B38(atn::Task* parent);  // creates EnemyManager::instance_
-
-// Method of Event::Sequence.
-void fn_80576034(Event::Sequence* sequence, const char* fileName, int);
 }
 
 namespace atn {
@@ -527,7 +523,7 @@ int Manager::Request(int id) {
         sprintf(fileName, "event2/%s.event", entry->mName.c_str());
         Sequence* sequence = AddSequence();
         sequence->mUnk190 = id;
-        fn_80576034(sequence, fileName, 0);
+        sequence->fn_80576034(fileName, 0);
     }
     return 1;
 }
@@ -1096,7 +1092,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             NpcManager::SetTask(this);
         }
         if (EnemyManager::instance_ == 0) {
-            fn_80334B38(this);
+            EnemyManager::SetTask(this);
         }
         if (FriendManager::instance_ == 0) {
             FriendManager::SetTask(this);

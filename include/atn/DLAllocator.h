@@ -21,6 +21,9 @@ public:
     unsigned int GetField10();  // used bytes
     unsigned int GetSize();
 
+    // Is the block in this heap. Inlined in 0x8050D5BC and 0x8050D72C, the name is descriptive.
+    bool Contains(const unsigned char* block) const { return block >= GetBegin() && block <= GetEnd(); }
+
 private:
     unsigned char* mBegin;
     unsigned int mSize;

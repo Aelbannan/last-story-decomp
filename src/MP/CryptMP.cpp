@@ -3,13 +3,11 @@
 #include "MP/ManagerMP.h"
 #include "MP/PacketPackMP.h"
 
+#include "RandomGenerator.h"
 #include "atn/MemoryManager.h"
 
-#include <boost/random.hpp>
 #include <revolution/os/OSCrc.h>
 #include <string.h>
-
-extern "C" boost::variate_generator<boost::mt19937, boost::uniform_real<> >* fn_800A2664();
 
 extern MP::PacketPackMP* lbl_8087F62C;
 
@@ -55,8 +53,7 @@ CryptMP::~CryptMP() {
 
 const char* CryptMP::processData() {
     if (mProcessedFlag == 0) {
-        boost::variate_generator<boost::mt19937, boost::uniform_real<> > rand(
-            boost::mt19937(0xFC06A148), boost::uniform_real<>());
+        RandomGenerator rand(0xFC06A148, 0.0, 1.0);
         int i = 0;
         for (; i < getBlockSize() * 2; i++) {
             mSourceBuffer[i] = (char)((int)(rand() * 93.0) + 0x21);

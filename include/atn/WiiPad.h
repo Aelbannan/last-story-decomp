@@ -19,6 +19,7 @@ public:
 
     // Bits that the update adds to those of the SDK, so that sticks can be used like buttons.
     enum {
+        KEY_FS_Z = 13,
         KEY_FS_C = 14,
         KEY_HOME = 15,
         KEY_16 = 16,  // like KEY_FS_C
@@ -32,6 +33,9 @@ public:
     };
 
     int IsConnected(int channel) const { return mConnected[channel]; }  // inlined in 0x80363DBC, name descriptive
+    // Both inlined in atn::Pad, names descriptive.
+    bool IsClassic(int channel) const { return (mFlags[channel] & FLAG_CLASSIC) == FLAG_CLASSIC; }
+    bool IsUnk2(int channel) const { return (mFlags[channel] & FLAG_UNK2) == FLAG_UNK2; }
     static WiiPad* GetInstance() { return instance_; }
     static WiiPad* instance_;  // 0x8087F018
 

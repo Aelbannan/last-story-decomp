@@ -442,6 +442,12 @@ public:
     int GetUnk98Bit16() const { return mUnk98Bit16; }
     int GetUnk98Bit24() const { return mUnk98Bit24; }
     int GetCutNum() const { return mCuts.size(); }
+    unsigned int fn_80575F10() const;                           // 0x80575F10: size of the file, 0 while it is loaded
+    const char* fn_80575F70();                                  // 0x80575F70: data of the file
+    void fn_80575FD0();                                         // 0x80575FD0: frees the file
+    // 0x80576034: reads the file with the name "event2/x.event"; direct also goes to Manager::fn_80480468.
+    void fn_80576034(const char* name, unsigned long direct);
+    void fn_8057625C();                                         // 0x8057625C: sets AutoLightFixOff of all cuts
     void fn_8057D5F8(const char* name, unsigned long direct);  // reads the file of the sequence
     bool fn_8057D8C4();                                        // makes the sequence from the loaded file
     // The texts of the state and the kind, names descriptive.

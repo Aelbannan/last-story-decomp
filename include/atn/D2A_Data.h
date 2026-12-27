@@ -28,6 +28,7 @@ public:
     // Inlined in 0x805113EC and 0x805114D8; the names are descriptive.
     void SetTextCallback(D2ADrawCallback callback) { mCallback9C = callback; }
     void SetWindowCallback(D2ADrawCallback callback) { mWindowCallback = callback; }
+    D2ADrawCallback fn_801FF770() const { return mWindowCallback; }  // weak at 0x801FF770
     void SetTextureCallback(D2ADrawCallback callback) { mTextureCallback = callback; }
 
     SimpleVector<D2A_Common*> mChildren;  // +0x04

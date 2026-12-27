@@ -117,11 +117,9 @@ extern const atn::Vector3 lbl_807C6B90;
 // Functions of other files that are not decompiled yet.
 extern "C" {
 OSCalendarTime fn_8004B20C();
-EnemyManager* fn_80334B38(atn::Task* parent);
 void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacker, CharaTask* target, int a,
                  const atn::Vector3& b, int c, int d);  // applies the damage of a skill
 void fn_802328DC(int a);
-void fn_800A5B30(atn::Pad* pad, int frame);
 const AiNumbers* fn_8021CF08(int id, int no);
 }
 
@@ -412,7 +410,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     MapManager::SetTask(this);
     PlayerManager::SetTask(this);
-    fn_80334B38(this);
+    EnemyManager::SetTask(this);
     NpcManager::SetTask(this);
     FriendManager::SetTask(this);
     BattleTask::SetTask(this);
@@ -566,7 +564,7 @@ GameTask::~GameTask() {
         HomeButtonMenu::instance_->mIsEnabled = 1;
     }
     if (atn::Pad::instance_ != 0) {
-        fn_800A5B30(atn::Pad::instance_, 5);
+        atn::Pad::instance_->fn_800A5B30(5);
     }
     VIEnableDimming(1);
     VISetTimeToDimming(0);
@@ -3544,7 +3542,7 @@ void GameTask::StartEvent() {
         }
     }
     HomeButtonMenu::instance_->mIsEnabled = 0;
-    fn_800A5B30(atn::Pad::instance_, 10);
+    atn::Pad::instance_->fn_800A5B30(10);
     VISetTimeToDimming(1);
     fn_8037177C();
 }
@@ -3570,7 +3568,7 @@ void GameTask::EndEvent() {
         GameVoice::instance_->fn_803EB4A8(0, 0);
     }
     HomeButtonMenu::instance_->mIsEnabled = 1;
-    fn_800A5B30(atn::Pad::instance_, 5);
+    atn::Pad::instance_->fn_800A5B30(5);
     VISetTimeToDimming(0);
 }
 

@@ -151,6 +151,9 @@ public:
     bool fn_803EBC04(const char* name);  // 0x803EBC04, does the sound exist
     void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
 
+    // Inlined twice in 0x805A38F4; the name is descriptive.
+    static int GetMax() { return instance_ != 0 ? instance_->mUnk10C : 1; }
+
     static GameVoice* instance_;  // 0x8087F498
 
     Voice mVoices[VOICE_MAX];                          // +0x48

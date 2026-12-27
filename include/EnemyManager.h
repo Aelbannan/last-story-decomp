@@ -9,6 +9,8 @@
 // LoopExecute, Draw and slot 5 are inherited from CharaManager<EnemyTask>.
 class EnemyManager : public CharaManager<EnemyTask> {
 public:
+    static EnemyManager* SetTask(atn::Task* parent);  // 0x80334B38; the name follows ChaseManager
+
     explicit EnemyManager(atn::Task* parent);
     virtual ~EnemyManager();  // 0x80334BCC
     virtual bool Query();     // 0x80334C5C

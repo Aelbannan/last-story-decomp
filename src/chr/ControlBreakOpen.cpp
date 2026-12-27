@@ -1,10 +1,30 @@
 #include "chr/ControlBreakOpen.h"
 
+#include <math.h>
+
+#include "GameTask.h"
 #include "GameUI.h"
 #include "GimmickCommon.h"
 #include "chr/ControlExtern.h"
 
 namespace chr {
+
+ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
+    : ControlBase(owner), mUnk08(0), mGimmick(gimmick), mUnk10(20) {
+    owner->mUnk560 = 0x81;
+    atn::Model& model = mOwner->mModel;
+    model.mUnk34C = 1;
+    model.SetUnk20(0, 1.0f);
+    model.SetMotion(0, 0x237, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotionSpeed(0, 1.0f);
+    GameCamera::FixProgramParam param;
+    param.mPosition.Set(-20.0f, 3.0f, -15.0f);
+    param.mTarget.Set(0.0f, 10.0f, 5.0f);
+    param.mAngleOfView = (float)M_PI / 4.0f;
+    param.mPlayerOffset = 1;
+    GameTask::GetInstance()->mCamera.mFixProgramParam = param;
+    GameTask::GetInstance()->mCamera.SetMode(GameCamera::MODE_18);
+}
 
 int ControlBreakOpen::VFunc01() {
     atn::Model& model = mOwner->mModel;

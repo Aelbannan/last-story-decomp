@@ -15,9 +15,8 @@ struct D2AParam {
     int mField04;   // +0x04
 };
 
+// The constructor at 0x801FF8EC is the one the compiler makes.
 struct D2AOutTransform {
-    D2AOutTransform() {}  // 0x801FF8EC
-
     float mField00; // +0x00
     float mField04; // +0x04
     Color mColor;   // +0x08

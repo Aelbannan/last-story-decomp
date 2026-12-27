@@ -50,19 +50,17 @@ public:
     VertexDescriptor(const GXVtxDescList* types, const GXVtxAttrFmtList* formats);  // 0x80070E14
     // Inlined in 0x80076C44.
     VertexDescriptor(const VertexDescriptor& other) {
-        for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
-            mFormats[i] = other.mFormats[i];
-        }
-        for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
-            mTypes[i] = other.mTypes[i];
-        }
+        SetFormats(other.mFormats);
+        SetTypes(other.mTypes);
     }
 
-    // Inlined in 0x80070E14. The name is made up.
-    void Set(const GXVtxDescList* types, const GXVtxAttrFmtList* formats) {
+    // Inlined in both constructors, the names are descriptive.
+    void SetFormats(const GXVtxAttrFmtList* formats) {
         for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
             mFormats[i] = formats[i];
         }
+    }
+    void SetTypes(const GXVtxDescList* types) {
         for (int i = 0; i < GX_VA_MAX_ATTR + 1; i++) {
             mTypes[i] = types[i];
         }

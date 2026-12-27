@@ -201,10 +201,10 @@ template <typename Reader>
 void Read(Reader& reader, const char* name, D2A_Window& window) {
     Read(reader, "Common", (D2A_Common&)window);
     reader.Read(window.mResource);
-    reader.Read(window.mField130);
-    reader.Read(window.mField134);
-    reader.Read(window.mField138);
-    reader.Read(window.mField13C);
+    reader.Read(window.mScale.x);
+    reader.Read(window.mScale.y);
+    reader.Read(window.mBorder.x);
+    reader.Read(window.mBorder.y);
 }
 
 template <typename Reader>

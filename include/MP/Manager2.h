@@ -728,7 +728,7 @@ public:
 
     // Weak functions in the game, emitted in GameUI.cpp. The names are unknown.
     int fn_803D6E1C() const { return mUnk50C; }        // 0x803D6E1C
-    bool fn_803D7060() const { return mState == 30; }  // 0x803D7060
+    int fn_803D7060() const { return mState == STATE_PLAY; }  // 0x803D7060
     void ClearResult() { mResult.Clear(); }
     MatchResult* GetResult() { return &mResult; }  // 0x8037308C
 

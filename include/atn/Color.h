@@ -60,6 +60,15 @@ public:
         return alpha << 24 | red << 16 | green << 8 | blue;
     }
 
+    // Weak at 0x801FF778, the same as ToArgb; the name is unknown.
+    unsigned int fn_801FF778() const {
+        unsigned int red = ToByte(r);
+        unsigned int green = ToByte(g);
+        unsigned int blue = ToByte(b);
+        unsigned int alpha = ToByte(a);
+        return alpha << 24 | red << 16 | green << 8 | blue;
+    }
+
     static unsigned int ToByte(float value) {
         return value >= 1.0f ? 255 : value <= 0.0f ? 0 : (unsigned int)(value * 255.0f + 0.5f);
     }
