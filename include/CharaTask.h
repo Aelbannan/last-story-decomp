@@ -637,6 +637,7 @@ public:
     int GetUnk484(int index) const { return mUnk484[index]; }          // 0x801370B8
     int GetUnk12A4_08() const { return mUnk12A4_08; }                  // 0x80139E90
     bool HasUnk1208() const { return mUnk1208 != 0; }                  // 0x80139E9C
+    gmk::Cannonball* GetUnk1208() const { return mUnk1208; }           // inlined in 0x801A10CC
     int GetUnk12A6_08() const { return mUnk12A6_08; }
     int GetUnk12A7_08() const { return mUnk12A7_08; }                  // 0x80139EB0
     int GetUnk12A5_04() const { return mUnk12A5_04; }                  // inlined in 0x8000F1EC

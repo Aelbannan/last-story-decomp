@@ -171,7 +171,7 @@ int ControlCannonThrow::VFunc01() {
                     param.mUnk14 = pos;
                     param.mUnk10 = mOwner;
                     param.mUnk04 = 50;
-                    mOwner->mUnk1208->ScriptTrigger(&param);
+                    mOwner->GetUnk1208()->ScriptTrigger(&param);
                     mOwner->mUnk1208 = 0;
                     return 0;
                 }
@@ -181,8 +181,8 @@ int ControlCannonThrow::VFunc01() {
         param.mState = 5;
         param.mUnk10 = mOwner;
         param.mUnk14 = mUnk08;
-        mOwner->mUnk1208->SetUnk520(0xFF);
-        mOwner->mUnk1208->ScriptTrigger(&param);
+        mOwner->GetUnk1208()->SetUnk520(0xFF);
+        mOwner->GetUnk1208()->ScriptTrigger(&param);
         mOwner->mUnk1208 = 0;
     } else if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         return 1;
@@ -210,7 +210,7 @@ ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(o
     model->SetMotion(0, 0x6F, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mUnk08 = mOwner->GetPosition() + mOwner->fn_8014052C() * 30.0f;
-    mUnk28 = mOwner->mUnk1208->fn_803FB830();
+    mUnk28 = mOwner->GetUnk1208()->fn_803FB830();
     mOwner->SetSkill(0);
     mOwner->mUnkF60.mUnk0C = mUnk08;
     mOwner->mUnkF60.mUnk18 = mUnk28;

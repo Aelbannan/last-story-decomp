@@ -329,9 +329,8 @@ static inline bool IsInBox(const ColliTreeNode* node, const Sphere& query) {
     return true;
 }
 
-static inline bool IsInRangeZ(float min, float max, const Sphere& query) {
-    float z = query.mCenter.z;
-    float radius = query.mRadius;
+static inline bool IsInRangeZ(float min, float max, const Vector3& center, float radius) {
+    float z = center.z;
     if (min > z + radius) {
         return false;
     }
@@ -375,7 +374,7 @@ int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTr
         }
         float middle = 0.5f * (node->mBox.mMin.z + node->mBox.mMax.z);
         int i = 0;
-        if (!IsInRangeZ(node->mBox.mMin.z, middle, query)) {
+        if (!IsInRangeZ(node->mBox.mMin.z, middle, query.mCenter, query.mRadius)) {
             i = 4;
         }
         for (; i < 8; i++) {
@@ -387,7 +386,7 @@ int fn_8005AADC(ColliEntry* entry, int count, const Sphere& query, const ColliTr
                 }
                 entry += num;
             }
-            if (i == 3 && !IsInRangeZ(middle, node->mBox.mMax.z, query)) {
+            if (i == 3 && !IsInRangeZ(middle, node->mBox.mMax.z, query.mCenter, query.mRadius)) {
                 break;
             }
         }

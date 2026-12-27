@@ -129,8 +129,8 @@ void PostFxRain::Render(RenderManager* render) {
     if (!fn_800B0A48()) {
         return;
     }
-    int screenHeight = GraphicsDevice::GetInstance()->GetHeight();
     int screenWidth = GraphicsDevice::GetInstance()->GetWidth();
+    int screenHeight = GraphicsDevice::GetInstance()->GetHeight();
     int width = screenWidth >> 1;
     int height = screenHeight >> 1;
     unsigned char* buffer = PostFxManager::GetInstance()->fn_800A96AC(screenWidth, screenHeight, GX_TF_I8);
@@ -139,7 +139,8 @@ void PostFxRain::Render(RenderManager* render) {
     GXPixModeSync();
     GXSetCopyClear(ArgbToGXColor(0x7F7F7F7F), 0xFFFFFF);
     RenderManager::instance_->fn_800C0508(1);
-    GXSetCopyClear(ArgbToGXColor(GraphicsDevice::instance_->mClearColor), 0xFFFFFF);
+    unsigned int clearColor = GraphicsDevice::instance_->mClearColor;
+    GXSetCopyClear(ArgbToGXColor(clearColor), 0xFFFFFF);
     fn_800B0CD4();
     fn_800B0A70();
     GXSetTexCopySrc(0, 0, (u16)width * 2, (u16)height * 2);

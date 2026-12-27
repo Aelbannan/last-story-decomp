@@ -35,17 +35,11 @@ struct LocatorFile {
     enum { KIND_LOCS = 'locs' };
 
     Locator* GetLocator(int index) {
-        if (mKind == KIND_LOCS) {
-            return &static_cast<LocatorEx*>(mLocators)[index];
-        }
-        return &mLocators[index];
+        return mKind == KIND_LOCS ? &static_cast<LocatorEx*>(mLocators)[index] : &mLocators[index];
     }
     // 0x80498E7C
     const Locator* GetLocator(int index) const {
-        if (mKind == KIND_LOCS) {
-            return &static_cast<const LocatorEx*>(mLocators)[index];
-        }
-        return &mLocators[index];
+        return mKind == KIND_LOCS ? &static_cast<const LocatorEx*>(mLocators)[index] : &mLocators[index];
     }
 
     unsigned int mKind;        // +0x00
