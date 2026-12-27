@@ -23,12 +23,13 @@ public:
         virtual ~SequenceUnitBase() {}                        // 0x800C3950
         virtual Task* Create(Task* parent) { return 0; }      // 0x800C37D8
 
-        int GetId() const { return mId; }                     // 0x800C3D6C
-        void SetId(int id) { mId = id; }
-        const char* GetName() const { return mName.c_str(); }
+        unsigned int GetId() const { return mId; }                     // 0x800C3D6C
+        void SetId(unsigned int id) { mId = id; }
+        const static_string<64, char>& GetName() const { return mName; }
+        bool operator==(const char* name) const { return GetName() == name; }  // inlined in 0x800C3D74
 
     private:
-        int mId;                        // +0x04: number in the holder, -1 before it is added
+        unsigned int mId;               // +0x04: number in the holder, -1 before it is added
         static_string<64, char> mName;  // +0x08
     };
 
@@ -65,11 +66,14 @@ public:
     template <typename T>
     int Add(const SequenceUnitParam1<T>& unit);
 
-    SequenceUnitBase* Find(const char* name) const;  // 0x800C3D74
-    SequenceUnitBase* Find(int id) const;            // 0x800C3E84
+    SequenceUnitBase* Find(const char* name);  // 0x800C3D74
+    SequenceUnitBase* Find(int id);            // 0x800C3E84
     SequenceUnitBase* GetAt(int index) const;        // 0x800C3FB0
 
 private:
+    // Inlined in both functions Find(), the name is descriptive.
+    template <typename P>
+    SequenceUnitBase* FindIf(P predicate);
     int AddUnit(const SequenceUnit& unit);  // 0x800C3990
     // Inlined in 0x80573450, 0x80573B18 and 0x80574178; the name is descriptive.
     int AddUnit(SequenceUnitBase* unit) {

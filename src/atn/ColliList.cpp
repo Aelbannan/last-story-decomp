@@ -205,7 +205,7 @@ void ColliList::fn_8004D124() {
     }
 }
 
-void ColliBase::GetGridPos(ColliVec*) {}
+void ColliBase::GetGridPos(const ColliVec*) {}
 
 void ColliList::fn_8004D258(int arg0, int arg1, int arg2, int arg3, int flag) {
     for (unsigned int i = 0; i < mItems.size(); i++) {

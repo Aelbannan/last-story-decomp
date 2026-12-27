@@ -100,7 +100,7 @@ public:
                          unsigned int mask, unsigned int arg4);
     // Draws the shape; the arguments go to the draw command of ColliObject and ColliTree.
     virtual void Update(int arg0, int arg1, int arg2, int arg3);
-    virtual void GetGridPos(ColliVec* vec);
+    virtual void GetGridPos(const ColliVec* vec);
 
     bool fn_80056EB0(const ColliGridPos& position) const;  // 0x80056EB0: is this object near the position
 

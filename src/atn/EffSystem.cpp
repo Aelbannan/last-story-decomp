@@ -117,7 +117,9 @@ inline bool HasCurve(const EffectSub* sub, int index, unsigned int flag) {
 }
 // Which parts of the color have curves: 0 none, 1 one half, 2 the color and the alpha.
 inline int GetColorCurves(const EffectSub* sub, int index) {
-    return (sub->mCurveFlags[index] >> 4 & 1) + (sub->mCurveFlags[index] >> 5 & 1);
+    bool hasColor = HasCurve(sub, index, 0x10);
+    bool hasAlpha = HasCurve(sub, index, 0x20);
+    return hasColor + hasAlpha;
 }
 
 inline bool IsGroup(const EfpInstance* efp, const void* key, int group) {

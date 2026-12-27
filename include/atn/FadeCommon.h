@@ -30,9 +30,11 @@ public:
         }
         float rate = (float)(mTime - mStart) / (float)mDuration;
         unsigned int color = 0;
+        unsigned int end = mColorEnd;
+        unsigned int start = mColorStart;
         for (int shift = 24; shift >= 0; shift -= 8) {
             color <<= 8;
-            color |= (unsigned int)((1.0f - rate) * (mColorStart >> shift & 0xFF) + rate * (mColorEnd >> shift & 0xFF));
+            color |= (unsigned int)((1.0f - rate) * (start >> shift & 0xFF) + rate * (end >> shift & 0xFF));
         }
         return color;
     }

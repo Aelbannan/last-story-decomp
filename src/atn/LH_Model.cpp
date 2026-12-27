@@ -14,7 +14,7 @@
 namespace atn {
 
 // Callback of the file: keeps the sections that the game uses.
-static void OnChunk(void* arg, const ChunkHeader* header, void* data) {
+static inline void OnChunk(void* arg, const ChunkHeader* header, void* data) {
     LoadModel* core = (LoadModel*)arg;
     if (header->mType == 'modl') {
         core->mUnk5C = (ModelChunk*)data;

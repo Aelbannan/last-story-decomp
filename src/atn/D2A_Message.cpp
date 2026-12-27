@@ -86,42 +86,40 @@ void D2A_Message::Draw() {
         }
     }
 
-    if (!sUnk807C7F74.empty()) {
-        for (unsigned int i = 0; i < sUnk807C7F74.size(); i++) {
-            float x = 0.0f;
-            float width = D2A_Manager::fn_801F14FC(sUnk807C7F74[i].c_str(), rect.mField08, true, mField12C, 0.0f);
-            if (mField12E == 1) {
-                x = 0.5f * -width;
-            }
-            if (mField12E == 2) {
-                x = -width;
-            }
-            x = rect.mField00 + x;
-
-            std::vector<D2A_Manager::TextPart> parts;
-            parts.clear();
-            D2A_Manager::fn_801F1658(parts, sUnk807C7F74[i]);
-
-            for (unsigned int j = 0; j < parts.size(); j++) {
-                const D2A_Manager::TextPart& part = parts[j];
-                if (part.mIconId < 0) {
-                    const wchar_t* text = part.mText.c_str();
-                    unsigned int shadowArgb = shadowColor.ToArgb();
-                    bool flag = (mField10 & 4) != 0;
-                    unsigned int argb = color.ToArgb();
-                    DrawHelper::instance_->DrawFontU(x, rect.mField04, rect.mField10, rect.mField08, rect.mField0C, text,
-                                                     argb, true, mField12C, 0.0f, flag, mMode0E,
-                                                     transform.mField00, transform.mField04, shadowArgb);
-                    x += Font::instance_->GetFontSizeUnicode(rect.mField08, text, true, mField12C, 0.0f);
-                } else {
-                    D2ARect iconRect = rect;
-                    iconRect.mField00 = x;
-                    D2A_Manager::instance_->fn_801F10E0(part.mIconId, &iconRect, 255.0f * color.a);
-                    x += D2A_Manager::fn_801F1E7C(part.mIconId, rect.mField08);
-                }
-            }
-            rect.mField04 += rect.mField0C + mField130;
+    for (unsigned int i = 0; i < sUnk807C7F74.size(); i++) {
+        float x = 0.0f;
+        float width = D2A_Manager::fn_801F14FC(sUnk807C7F74[i].c_str(), rect.mField08, true, mField12C, 0.0f);
+        if (mField12E == 1) {
+            x = 0.5f * -width;
         }
+        if (mField12E == 2) {
+            x = -width;
+        }
+        x = rect.mField00 + x;
+
+        std::vector<D2A_Manager::TextPart> parts;
+        parts.clear();
+        D2A_Manager::fn_801F1658(parts, sUnk807C7F74[i]);
+
+        for (unsigned int j = 0; j < parts.size(); j++) {
+            const D2A_Manager::TextPart& part = parts[j];
+            if (part.mIconId < 0) {
+                const wchar_t* text = part.mText.c_str();
+                unsigned int shadowArgb = shadowColor.ToArgb();
+                bool flag = mField10 & 4 ? true : false;
+                unsigned int argb = color.ToArgb();
+                DrawHelper::instance_->DrawFontU(x, rect.mField04, rect.mField10, rect.mField08, rect.mField0C, text,
+                                                 argb, true, mField12C, 0.0f, flag, mMode0E,
+                                                 transform.mField00, transform.mField04, shadowArgb);
+                x += Font::instance_->GetFontSizeUnicode(rect.mField08, text, true, mField12C, 0.0f);
+            } else {
+                D2ARect iconRect = rect;
+                iconRect.mField00 = x;
+                D2A_Manager::instance_->fn_801F10E0(part.mIconId, &iconRect, 255.0f * color.a);
+                x += D2A_Manager::fn_801F1E7C(part.mIconId, rect.mField08);
+            }
+        }
+        rect.mField04 += rect.mField0C + mField130;
     }
 }
 

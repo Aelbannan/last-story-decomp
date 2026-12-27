@@ -1,5 +1,9 @@
 #include "atn/SequenceHolder.h"
 
+#include <algorithm>
+#include <boost/lambda/bind.hpp>
+#include <boost/lambda/lambda.hpp>
+
 #include "MemoryTag.h"
 
 namespace atn {
@@ -13,6 +17,23 @@ int SequenceHolder::AddUnit(const SequenceUnit& unit) {
     copy->SetId(++mLastId);
     mUnits.push_back(copy);
     return copy->GetId();
+}
+
+template <typename P>
+inline SequenceHolder::SequenceUnitBase* SequenceHolder::FindIf(P predicate) {
+    std::vector<SequenceUnitBase*>::iterator it = std::find_if(mUnits.begin(), mUnits.end(), predicate);
+    if (it != mUnits.end()) {
+        return *it;
+    }
+    return 0;
+}
+
+SequenceHolder::SequenceUnitBase* SequenceHolder::Find(const char* name) {
+    return FindIf(*boost::lambda::_1 == name);
+}
+
+SequenceHolder::SequenceUnitBase* SequenceHolder::Find(int id) {
+    return FindIf(boost::lambda::bind(&SequenceUnitBase::GetId, boost::lambda::_1) == id);
 }
 
 SequenceHolder::SequenceUnitBase* SequenceHolder::GetAt(int index) const {

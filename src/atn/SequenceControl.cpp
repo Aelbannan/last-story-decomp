@@ -38,7 +38,7 @@ void SequenceControl::LoopExecute() {
         mNext = 0;
     }
     mCurrent = unit->Create(this);
-    mCurrentName = unit->GetName();
+    mCurrentName = unit->GetName().c_str();
     fn_800D3F28(mCurrent);
 }
 
@@ -50,7 +50,7 @@ void SequenceControl::DeleteCallBack(Task* task) {
     }
 }
 
-int SequenceControl::GetSequenceId(const char* name) const {
+int SequenceControl::GetSequenceId(const char* name) {
     SequenceHolder::SequenceUnitBase* unit = mHolder->Find(name);
     if (unit != 0) {
         return unit->GetId();

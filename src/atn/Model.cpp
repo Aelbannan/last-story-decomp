@@ -493,9 +493,8 @@ void ModelBase::fn_8008BD10() {
 
 void ModelBase::fn_8008C62C(int lodNo) {
     Lod& lod = mLod[lodNo];
-    int materialCount = mLod[0].mChunk->mMaterialCount;
     int lodMaterialCount = lod.mChunk->mMaterialCount;
-    mMaterialSet.mLodMaterialNo[lodNo].Create(materialCount, MEMORY_TAG_6);
+    mMaterialSet.mLodMaterialNo[lodNo].Create(mLod[0].mChunk->mMaterialCount, MEMORY_TAG_6);
     for (int i = 0; i < lodMaterialCount; i++) {
         const char* name = lod.mChunk->mMaterialNames[i];
         unsigned int crc = crc32(name);
@@ -2073,8 +2072,9 @@ void fn_80099010(MotionBuffer* buffer, const NodeChunk* node) {
 }
 
 void Model::fn_800991D0(int step) {
-    const ModelChunk* chunk = mLod[mUnk008.mLodNo].mChunk;
-    const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
+    int lodNo = mUnk008.mLodNo;
+    const ModelChunk* chunk = mLod[lodNo].mChunk;
+    const int* remap = mLod[lodNo].mUnk10.GetData();
     MotionBuffer buffer;
     MotionBuffer prevBuffer;
     float frameStep = RenderConfig::GetInstance()->GetFrameStep() * mUnk350;

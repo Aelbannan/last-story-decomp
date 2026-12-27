@@ -14,6 +14,7 @@ public:
         mMask = mask;
     }
 
+    virtual ~MindowsFlag() {}
     virtual void Activate();
     virtual void Draw(const MindowsDrawParam* param, int indent, int* rowCounter);
 

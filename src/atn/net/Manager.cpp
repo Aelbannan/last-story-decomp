@@ -147,7 +147,7 @@ int Manager::fn_80508DA0(const Callbacks* callbacks) {
     mState = STATE_UNK_1;
     OSInitMutex(&mMutex);
     fn_806A7150(1, "laststorywii", 'SLSE', fn_8050D504, fn_8050D5BC);
-    if (mUnkC215 != 1 || mUnkC218 != 1) {
+    if (mUnkC215 == 1 && mUnkC218 != 1) {
         fn_806A8200(0);
     }
     fn_806A76A0(0);
@@ -178,7 +178,7 @@ int Manager::fn_80508DA0(const Callbacks* callbacks) {
 
 int Manager::VFunc01() {
     lbl_8087F628->mThread.fn_8050CF20(7, 0);
-    if (mUnkC215 != 1 || mUnkC218 != 1) {
+    if (mUnkC215 == 1 && mUnkC218 != 1) {
         fn_806A8DB0();
     }
     fn_806A7250();
@@ -554,8 +554,8 @@ int Manager::fn_80509F4C() {
 // The three texts end with a second 0 in the pool.
 int Manager::fn_8050A104() {
     memset(mFilter, 0, sizeof(mFilter));
-    mUnkC210 = 0;
     mUnk026C = 0;
+    mUnkC210 = 0;
     fn_806B3220(0, lbl_80791B00, &lbl_8087E160);
     strcpy(mFilter, sDebugFilter);
     for (int i = 0; i < 8; i++) {

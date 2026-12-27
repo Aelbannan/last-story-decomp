@@ -19,24 +19,18 @@ void D2A_Frame::Draw() {
     D2ARect rect;
     D2AOutTransform outTransform;
     Color color;
-    Color copyColor;
     D2AParam param;
-    unsigned int packedColor;
-    unsigned int packedCopy;
-    Texture* white;
 
     fn_801ED928(&rect, &color, &param, &outTransform);
 
     if (color.a <= 0.0f) {
         return;
     }
-    copyColor.r = outTransform.mColor.r;
-    copyColor.g = outTransform.mColor.g;
-    copyColor.b = outTransform.mColor.b;
-    copyColor.a = outTransform.mColor.a * color.a;
-    packedColor = color.ToArgb();
-    packedCopy = copyColor.ToArgb();
-    white = &DrawHelper::instance_->mWhite;
+    Color copyColor = outTransform.mColor;
+    copyColor.a = copyColor.a * color.a;
+    unsigned int packedColor = color.ToArgb();
+    unsigned int packedCopy = copyColor.ToArgb();
+    Texture* white = &DrawHelper::instance_->mWhite;
 
     DrawHelper::instance_->fn_8005E3E4(rect.mField00, rect.mField04, rect.mField10, rect.mField08, rect.mField0C,
         0.0f, 0.0f, 1.0f, 1.0f, packedColor, white, param.mField04, 1);

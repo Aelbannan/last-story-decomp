@@ -1376,10 +1376,8 @@ void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Unk80
                 mMaterialFlags &= ~2;
             }
         } else if (flags & 0x10) {
-            int effect = TEV_EFFECT_RAMP_SHADOW;
-            if (RenderConfig::GetInstance()->mSimpleProject != 0) {
-                effect = TEV_EFFECT_SIMPLE_SHADOW;
-            }
+            int effect = RenderConfig::GetInstance()->mSimpleProject != 0 ? TEV_EFFECT_SIMPLE_SHADOW
+                                                                          : TEV_EFFECT_RAMP_SHADOW;
             if (state.CanAdd(effect)) {
                 if (effect == TEV_EFFECT_SIMPLE_SHADOW) {
                     fn_800748D8(state, mMaterialFlags);

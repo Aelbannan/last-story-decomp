@@ -97,10 +97,11 @@ public:
     }
 
     void StartRead(LoadState* state, Queue* queue) {
-        char* dest = queue->mCompressedSize != 0 ? state->mAlignedWork : queue->mBuffer + queue->mReadSize;
+        int compressedSize = queue->mCompressedSize;
+        char* dest = compressedSize != 0 ? state->mAlignedWork : queue->mBuffer + queue->mReadSize;
         unsigned int length;
-        if (queue->mCompressedSize > 0) {
-            length = MIN(queue->mCompressedSize - queue->mReadSize, mReadSize * 1024);
+        if (compressedSize > 0) {
+            length = MIN(compressedSize - queue->mReadSize, mReadSize * 1024);
         } else {
             length = queue->mSize - queue->mReadSize;
         }

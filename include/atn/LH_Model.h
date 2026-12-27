@@ -2,6 +2,7 @@
 #define ATN_LH_MODEL_H
 
 #include "atn/LoadHandle.h"
+#include "atn/LoadCore.h"
 
 namespace atn {
 

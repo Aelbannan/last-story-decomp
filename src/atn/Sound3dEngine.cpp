@@ -72,7 +72,7 @@ void Sound3dEngine::fn_800CB09C(const Sound3dParam& param, const Vector3& positi
 void Sound3dEngine::fn_800CB0A0(const Sound3dParam& param, const Vector3& position, float* volume) {
     float distance = position.GetDistance(param.mPosition);
     if (param.mDistance > 0.0f) {
-        *volume = 1.0f - nw4r::ut::Min(distance / param.mDistance, 1.0f);
+        *volume = 1.0f - MIN(distance / param.mDistance, 1.0f);
     } else {
         *volume = 1.0f;
     }
@@ -81,7 +81,7 @@ void Sound3dEngine::fn_800CB0A0(const Sound3dParam& param, const Vector3& positi
 void Sound3dEngine::fn_800CB14C(const Sound3dParam& param, const Vector3& position, float* volume) {
     float distance = position.GetDistance(param.mPosition);
     if (param.mDistance > 0.0f) {
-        *volume *= 1.0f - nw4r::ut::Min(distance / param.mDistance, 1.0f);
+        *volume *= 1.0f - MIN(distance / param.mDistance, 1.0f);
     }
 }
 

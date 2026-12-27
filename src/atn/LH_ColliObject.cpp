@@ -1,5 +1,4 @@
 #include "atn/LH_ColliObject.h"
-
 #include "atn/ColliData.h"
 #include "atn/LoadColliObject.h"
 #include "atn/Loader.h"
@@ -11,6 +10,13 @@
 extern atn::Matrix3x4 lbl_807C7060;
 
 namespace atn {
+
+LoadColliObject::LoadColliObject(const char* name) : LoadCore(name), mObjectData(0) {
+    mBound.mCenter.x = 0.0f;
+    mBound.mCenter.y = 0.0f;
+    mBound.mCenter.z = 0.0f;
+    mBound.mRadius = 0.0f;
+}
 
 LoadColliObject::~LoadColliObject() {}
 

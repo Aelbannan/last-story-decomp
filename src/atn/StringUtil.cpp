@@ -19,80 +19,66 @@ void throw_exception(const std::exception& e);
 
 namespace atn {
 
-int atoi(const char* str) {
+template <typename T>
+int fn_800DC130(const T* str) {
     if (str == 0) {
         return 0;
     }
-    while (*str == ' ') {
+    while (*str == (T)' ') {
         str++;
     }
     int i = 0;
-    if (!(*str >= '0' && *str <= '9') && *str != '-' && *str != '.') {
+    if (!(*str >= (T)'0' && *str <= (T)'9') && *str != (T)'-' && *str != (T)'.') {
         return 0;
     }
     int value = 0;
     int sign = 1;
-    if (*str == '-') {
+    if (*str == (T)'-') {
         sign = -1;
         i++;
     }
-    while (str[i] >= '0' && str[i] <= '9') {
+    while (str[i] >= (T)'0' && str[i] <= (T)'9') {
         value *= 10;
-        value += str[i++] - '0';
+        value += str[i++] - (T)'0';
     }
     return value * sign;
+}
+
+int atoi(const char* str) {
+    return fn_800DC130(str);
 }
 
 int atoi(const wchar_t* str) {
-    if (str == 0) {
-        return 0;
-    }
-    while (*str == L' ') {
-        str++;
-    }
-    int i = 0;
-    if (!(*str >= L'0' && *str <= L'9') && *str != L'-' && *str != L'.') {
-        return 0;
-    }
-    int value = 0;
-    int sign = 1;
-    if (*str == L'-') {
-        sign = -1;
-        i++;
-    }
-    while (str[i] >= L'0' && str[i] <= L'9') {
-        value *= 10;
-        value += str[i++] - L'0';
-    }
-    return value * sign;
+    return fn_800DC130(str);
 }
 
-float atof(const char* str) {
-    while (*str == ' ') {
+template <typename T>
+float fn_800DC28C(const T* str) {
+    while (*str == (T)' ') {
         str++;
     }
     int i = 0;
-    if (!(*str >= '0' && *str <= '9') && *str != '-' && *str != '.') {
+    if (!(*str >= (T)'0' && *str <= (T)'9') && *str != (T)'-' && *str != (T)'.') {
         return 0.0f;
     }
     double value = 0.0;
     double sign = 1.0;
     double scale = 1.0;
     int isFraction = 0;
-    if (*str == '-') {
+    if (*str == (T)'-') {
         sign = -1.0;
         i++;
     }
-    while ((str[i] >= '0' && str[i] <= '9') || str[i] == '.') {
-        if (str[i] == '.') {
+    while ((str[i] >= (T)'0' && str[i] <= (T)'9') || str[i] == (T)'.') {
+        if (str[i] == (T)'.') {
             isFraction = 1;
             i++;
         } else if (!isFraction) {
             value *= 10.0;
-            value += (float)(str[i++] - '0');
+            value += (float)(str[i++] - (T)'0');
         } else {
             scale *= 0.1f;
-            value += scale * (float)(str[i++] - '0');
+            value += scale * (float)(str[i++] - (T)'0');
         }
     }
     float result = value * sign;
@@ -100,6 +86,10 @@ float atof(const char* str) {
         result = 0.0f;
     }
     return result;
+}
+
+float atof(const char* str) {
+    return fn_800DC28C(str);
 }
 
 }  // namespace atn
@@ -111,38 +101,7 @@ extern "C" wchar_t* fn_800DC3C8(wchar_t* str, const wchar_t* separators, wchar_t
 namespace atn {
 
 float atof(const wchar_t* str) {
-    while (*str == L' ') {
-        str++;
-    }
-    int i = 0;
-    if (!(*str >= L'0' && *str <= L'9') && *str != L'-' && *str != L'.') {
-        return 0.0f;
-    }
-    double value = 0.0;
-    double sign = 1.0;
-    double scale = 1.0;
-    int isFraction = 0;
-    if (*str == L'-') {
-        sign = -1.0;
-        i++;
-    }
-    while ((str[i] >= L'0' && str[i] <= L'9') || str[i] == L'.') {
-        if (str[i] == L'.') {
-            isFraction = 1;
-            i++;
-        } else if (!isFraction) {
-            value *= 10.0;
-            value += (float)(str[i++] - L'0');
-        } else {
-            scale *= 0.1f;
-            value += scale * (float)(str[i++] - L'0');
-        }
-    }
-    float result = value * sign;
-    if (result == -0.0f) {
-        result = 0.0f;
-    }
-    return result;
+    return fn_800DC28C(str);
 }
 
 }  // namespace atn

@@ -77,20 +77,12 @@ void ColliSphere::Update(int arg0, int arg1, int arg2, int arg3) {
     DrawHelper::instance_->DrawLineSphere(mShape.mCenter, mShape.mRadius, 0.0f, 0xFF00FF00);
 }
 
-void ColliSphere::GetGridPos(ColliVec* vec) {
-    float width = vec->mW;
-    float scale = 1.0f / width;
+void ColliSphere::GetGridPos(const ColliVec* vec) {
     Vector3 grid = mShape.mCenter - vec->mOrigin;
-    grid *= scale;
-    int size;
-    int y;
-    int x;
-    x = (int)grid.x;
-    y = (int)grid.z;
-    size = (int)(mShape.mRadius / width);
-    mGridX = x;
-    mGridY = y;
-    mGridZ = size + 1;
+    grid /= vec->mW;
+    mGridX = (int)grid.x;
+    mGridY = (int)grid.z;
+    mGridZ = (int)(mShape.mRadius / vec->mW) + 1;
 }
 
 int ColliCapsule::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int mask,
@@ -156,12 +148,11 @@ void ColliCapsule::Update(int arg0, int arg1, int arg2, int arg3) {
     atn::DrawHelper::instance_->fn_8006471C(mShape.mStart, mShape.mEnd, mShape.mRadius, 0.0f, 0xFF00FF00);
 }
 
-void ColliCapsule::GetGridPos(ColliVec* vec) {
-    float scale = 1.0f / vec->mW;
+void ColliCapsule::GetGridPos(const ColliVec* vec) {
     Vector3 start = mShape.mStart - vec->mOrigin;
     Vector3 end = mShape.mEnd - vec->mOrigin;
     Vector3 grid = (start + end) * 0.5f;
-    grid *= scale;
+    grid /= vec->mW;
     mGridX = (int)grid.x;
     mGridY = (int)grid.z;
     mGridZ = (int)((mShape.mRadius + (end - start).fn_8000D3A4()) / vec->mW) + 1;
@@ -283,23 +274,15 @@ void ColliBox::Update(int arg0, int arg1, int arg2, int arg3) {
     DrawHelper::instance_->fn_800629F0(Vector3(0.0f, 0.0f, 0.0f), mBound.mHalfSize, 0.0f, 0xFF00FF00, &mBound.mMatrix);
 }
 
-void ColliBox::GetGridPos(ColliVec* vec) {
+void ColliBox::GetGridPos(const ColliVec* vec) {
     Sphere bound;
     bound.mCenter = mBound.mMatrix.GetTranslation();
     bound.mRadius = mBound.mHalfSize.fn_8000D3A4();
-    float width = vec->mW;
-    float scale = 1.0f / width;
     Vector3 grid = bound.mCenter - vec->mOrigin;
-    grid *= scale;
-    int size;
-    int y;
-    int x;
-    x = (int)grid.x;
-    y = (int)grid.z;
-    size = (int)(bound.mRadius / width);
-    mGridX = x;
-    mGridY = y;
-    mGridZ = size + 1;
+    grid /= vec->mW;
+    mGridX = (int)grid.x;
+    mGridY = (int)grid.z;
+    mGridZ = (int)(bound.mRadius / vec->mW) + 1;
 }
 
 ColliObject::ColliObject() : ColliBase(3), mData44(0) {
@@ -408,20 +391,12 @@ int ColliObject::fn_800584D8(int arg0, int arg1, int count, ColliNode* node, int
     return count;
 }
 
-void ColliObject::GetGridPos(ColliVec* vec) {
-    float width = vec->mW;
-    float scale = 1.0f / width;
+void ColliObject::GetGridPos(const ColliVec* vec) {
     Vector3 grid = mBound.mCenter - vec->mOrigin;
-    grid *= scale;
-    int size;
-    int y;
-    int x;
-    x = (int)grid.x;
-    y = (int)grid.z;
-    size = (int)(mBound.mRadius / width);
-    mGridX = x;
-    mGridY = y;
-    mGridZ = size + 1;
+    grid /= vec->mW;
+    mGridX = (int)grid.x;
+    mGridY = (int)grid.z;
+    mGridZ = (int)(mBound.mRadius / vec->mW) + 1;
 }
 
 void ColliObject::fn_800588FC() {

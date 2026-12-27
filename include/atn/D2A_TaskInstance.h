@@ -143,6 +143,15 @@ private:
     static_vector<Text, TEXT_MAX> mTexts;  // +0x1DC for <32, 8>
 };
 
+// The names of the big and the little one are in LastWorld_tools.rso; the sizes are inferred from them. The loops of
+// 0x803D0B20 show that the calls go through a function.
+class D2A_TaskInstanceFBig : public D2A_TaskInstanceBase<64, 8> {
+public:
+    static D2A_TaskInstanceFBig* SetTask(Task* parent, const char* name) {
+        return static_cast<D2A_TaskInstanceFBig*>(D2A_TaskInstanceBase<64, 8>::SetTask(parent, name));
+    }
+};
+
 // The usual size. The name is in LastWorld_tools.rso; there is no type information of its own because SetTask creates
 // the base class.
 class D2A_TaskInstance : public D2A_TaskInstanceBase<32, 8> {
@@ -152,19 +161,10 @@ public:
     }
 };
 
-// The names of the next two are in LastWorld_tools.rso; the sizes are inferred from them. The loops of 0x803D0B20 show
-// that the calls go through a function.
 class D2A_TaskInstanceLittle : public D2A_TaskInstanceBase<8, 2> {
 public:
     static D2A_TaskInstanceLittle* SetTask(Task* parent, const char* name) {
         return static_cast<D2A_TaskInstanceLittle*>(D2A_TaskInstanceBase<8, 2>::SetTask(parent, name));
-    }
-};
-
-class D2A_TaskInstanceFBig : public D2A_TaskInstanceBase<64, 8> {
-public:
-    static D2A_TaskInstanceFBig* SetTask(Task* parent, const char* name) {
-        return static_cast<D2A_TaskInstanceFBig*>(D2A_TaskInstanceBase<64, 8>::SetTask(parent, name));
     }
 };
 

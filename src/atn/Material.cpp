@@ -532,19 +532,17 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     case 16:
                     case 17:
-                    case 18: {
-                        int index = param - 16;
+                    case 18:
                         p += length;
                         p = fn_8007A994(p, SEPARATORS, &length);
-                        mRegColor[index].r = 255.0f * atof(p);
+                        mRegColor[param - 16].r = 255.0f * atof(p);
                         p += length;
                         p = fn_8007A994(p, SEPARATORS, &length);
-                        mRegColor[index].g = 255.0f * atof(p);
+                        mRegColor[param - 16].g = 255.0f * atof(p);
                         p += length;
                         p = fn_8007A994(p, SEPARATORS, &length);
-                        mRegColor[index].b = 255.0f * atof(p);
+                        mRegColor[param - 16].b = 255.0f * atof(p);
                         break;
-                    }
                     case 19: {
                         p += length;
                         p = fn_8007A994(p, SEPARATORS, &length);
@@ -672,7 +670,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         p += length;
                         p = fn_8007A994(p, SEPARATORS, &length);
                         std::string lighting(p, length);
-                        mLighting = lighting == "OFF" ? 0 : lighting == "ON" ? 3 : 2;
+                        mLighting = lighting == "OFF" ? LIGHTING_OFF : lighting == "ON" ? LIGHTING_ON : LIGHTING_SPECULAR;
                         break;
                     }
                     case 20:
@@ -690,8 +688,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                 }
             }
         }
-        p += length;
-        p = fn_8007A994(p, SEPARATORS, &length);
+        p = fn_8007A994(p + length, SEPARATORS, &length);
     }
 
     std::sort(textures.begin(), textures.end());

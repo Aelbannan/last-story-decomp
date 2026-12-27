@@ -400,6 +400,14 @@ inline GXColor ToGXColor(const Color& color) {
 // member names are descriptive.
 class Material {
 public:
+    // Values of mLighting; an enumeration by the code of 0x8007C46C, the names are descriptive.
+    enum Lighting {
+        LIGHTING_SHADER = -1,  // as in the shader
+        LIGHTING_OFF = 0,
+        LIGHTING_SPECULAR = 2,  // only for the channels with a specular attenuation
+        LIGHTING_ON = 3
+    };
+
     explicit Material(Shader* shader);  // 0x8007C144
     ~Material();                                // 0x8007C3F8
 
@@ -491,7 +499,7 @@ public:
     unsigned char mPass;          // +0x49: 1 opaque, 2 transparent, 4 needs the frame buffer, 8 reflection
     unsigned char mTextureNum;    // +0x4A
     unsigned char mAnimationNum;  // +0x4B
-    signed char mLighting;        // +0x4C
+    signed char mLighting;        // +0x4C, Lighting
     signed char mMode;            // +0x4D: index of a pixel engine mode name
     signed char mMatSrc;          // +0x4E: 1 for the vertex color
     signed char mSpecSrc;         // +0x4F

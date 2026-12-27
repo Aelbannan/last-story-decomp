@@ -17,6 +17,7 @@ public:
         mText[0] = 0;
     }
 
+    virtual ~MindowsFloat() {}
     virtual void ClearText();
     virtual void CommitText();
     virtual void Activate();

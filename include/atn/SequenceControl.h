@@ -22,7 +22,7 @@ public:
     virtual void Draw();                        // 0x800C37E0
     virtual void DeleteCallBack(Task* task);    // 0x800C37E4
 
-    int GetSequenceId(const char* name) const;  // 0x800C37FC, 0 if there is no such sequence
+    int GetSequenceId(const char* name);        // 0x800C37FC, 0 if there is no such sequence
     void SetNextId(int id) { mNextId = id; }
 
     static SequenceControl* m_pSequenceControl;  // 0x8087EFC0

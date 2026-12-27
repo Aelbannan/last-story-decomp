@@ -15,7 +15,7 @@ public:
     virtual int Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query,
                          unsigned int mask, unsigned int arg4);
     virtual void Update(int arg0, int arg1, int arg2, int arg3);
-    virtual void GetGridPos(ColliVec* vec);
+    virtual void GetGridPos(const ColliVec* vec);
 
     // Inlined, names unknown.
     const Vector3& GetStart() const { return mShape.mStart; }

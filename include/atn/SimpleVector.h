@@ -119,7 +119,7 @@ public:
             erase(first - begin(), last - first);
         }
     }
-    // Both are inlined in atn::d2a::VarManager (0x801FE89C); remove is descriptive, erase follows the standard library.
+    // Inlined in atn::d2a::VarManager (0x801FE89C); the name follows the standard library.
     // Returns the element behind the erased one (0x80239DAC).
     T* erase(T* position) {
         if (position == end()) {
@@ -131,14 +131,6 @@ public:
         }
         mSize--;
         return &mData[index];
-    }
-    void remove(const T& value) {
-        for (T* it = begin(); it != end(); ++it) {
-            if (*it == value) {
-                erase(it);
-                return;
-            }
-        }
     }
 
     // Keeps the memory. Inlined in 0x800BDBC8; the name is descriptive.

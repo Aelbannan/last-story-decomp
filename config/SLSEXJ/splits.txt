@@ -1155,6 +1155,7 @@ atn/D2A_Manager.cpp:
 	.ctors      start:0x8072D2F8 end:0x8072D2FC
 	.data       start:0x80782B10 end:0x80782B68
 	.bss        start:0x807C7D48 end:0x807C7F68
+	.sbss       start:0x8087F138 end:0x8087F140
 	.sdata2     start:0x80882C40 end:0x80882C58
 
 atn/D2A_Message.cpp:
@@ -1163,6 +1164,7 @@ atn/D2A_Message.cpp:
 	.rodata     start:0x8073E300 end:0x8073E380
 	.data       start:0x80782B68 end:0x80782BB0
 	.bss        start:0x807C7F68 end:0x807C7F80
+	.sbss       start:0x8087F140 end:0x8087F148
 	.sdata2     start:0x80882C58 end:0x80882C78
 
 unk/unk_801F3490.cpp:
@@ -2749,6 +2751,7 @@ atn/LH_Model.cpp:
 	.text       start:0x80474888 end:0x80476220
 	.rodata     start:0x80755D80 end:0x80755F48
 	.data       start:0x8078FDD0 end:0x8078FE28
+	.sdata2     start:0x80886F00 end:0x80886F08
 
 atn/LH_Motion.cpp:
 	.text       start:0x80476220 end:0x804768EC

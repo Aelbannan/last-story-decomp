@@ -97,6 +97,8 @@ struct VarUv : public VarBase<float, KeyFloat, KeyFloatList, 4, 2> {};          
 struct VarColor : public VarBase<float, KeyFloat, KeyFloatList, 4, 3> {};               // sizeof 0x34: a, r, g, b
 // sizeof 0x18
 struct VarString : public VarBase<std::wstring, KeyWstr, KeyWstrList, 1, 4> {
+    VarString() {}
+
     // Changes the key of that frame, if there is one. The names of the other arguments are unknown.
     void fn_801F25E0(int frame, std::wstring value, int arg2, int arg3) {  // 0x801F25E0
         mKeys[arg2].SetKeyValue(frame, value, arg3);
@@ -119,7 +121,7 @@ class VarManager {
 public:
     VarManager();                               // 0x801FDE94
     ~VarManager();                              // 0x801FDEE4
-    void fn_801FE090(const VarCounts* counts);  // 0x801FE090: reserves the memory of the lists
+    void fn_801FE090(VarCounts* counts);  // 0x801FE090: reserves the memory of the lists
 
     // Take a variable out of its list.
     void fn_801FE89C(VarFloat* variable);   // 0x801FE89C

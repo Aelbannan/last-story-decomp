@@ -12,12 +12,7 @@ class Matrix3x4;
 
 class LoadColliObject : public LoadCore {
 public:
-    explicit LoadColliObject(const char* name) : LoadCore(name), mObjectData(0) {
-        mBound.mCenter.x = 0.0f;
-        mBound.mCenter.y = 0.0f;
-        mBound.mCenter.z = 0.0f;
-        mBound.mRadius = 0.0f;
-    }
+    explicit LoadColliObject(const char* name);
     virtual ~LoadColliObject();
     virtual void VFunc01();
 
