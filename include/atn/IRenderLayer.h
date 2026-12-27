@@ -34,7 +34,7 @@ public:
     // Inlined in 0x8049ED90, 0x804A1C4C and 0x804A1D2C; the names are descriptive.
     void SetEnabled(int enabled) { mEnabled = enabled; }
     int IsEnabled() const { return mEnabled; }
-    int GetUnk0C() const { return mUnk0C; }       // 0x804ABEF8
+    unsigned int GetUnk0C() const { return mUnk0C; }  // 0x804ABEF8, flags; unsigned as in 0x8009D58C
     void SetUnk0C(int value) { mUnk0C = value; }  // 0x804ABF00
     int GetUnk10() const { return mUnk10; }       // inlined in 0x8009D58C
 

@@ -282,6 +282,7 @@ public:
         return sphere;
     }
     bool IsSceneAutomatic() const { return !TestAttribute(ATTRIBUTE_10000); }
+    unsigned int GetAttributes() const { return mAttributes; }  // inlined in 0x8009E6EC, the name is descriptive
     bool HasReflection() const { return TestAttribute(ATTRIBUTE_400) || TestAttribute(ATTRIBUTE_800); }
     bool IsReflectionEnabled() const { return GetScene()->mReflect != 0 || (mAttributes & ATTRIBUTE_1000) == ATTRIBUTE_1000; }
     bool IsReflected() const {

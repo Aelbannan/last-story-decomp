@@ -63,6 +63,14 @@ public:
     void fn_8009EB20();                         // 0x8009EB20: selects the level of detail
     void fn_8009E6EC(int arg);                  // 0x8009E6EC: queues it in the RenderManager; the argument is not read
 
+    ModelBase* GetModel() const { return &mEntry->mModel; }  // inlined in 0x8009EE30, the name is descriptive
+
+    // Parts of Render, inlined there: BeginRender lends the matrix, the level of detail, the scene and the attributes of the
+    // instance to the shared model, EndRender takes them back. The names are descriptive.
+    void BeginRender(ModelBase* pModel);
+    void EndRender(ModelBase* pModel);
+    void RenderModel(ModelBase* pModel, RenderManager* pParam);
+
     // Inlined in 0x8009E6EC and 0x8009EC2C; the name is descriptive.
     void PushScene(ModelBase& model) {
         Scene* scene = mScene;

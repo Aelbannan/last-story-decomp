@@ -614,7 +614,7 @@ void ModelDraw::fn_8009D58C(const NodeChunk* node, const NodeChunk::Mesh* nodeMe
         return;
     }
     const IRenderLayer* layer = RenderManager::instance_->GetLayer(RenderManager::instance_->mKind);
-    unsigned int pass = material->mPass;
+    unsigned char pass = material->mPass;
     if (!lbl_8087EFB0 && (pass & layer->GetUnk0C()) != pass) {
         return;
     }

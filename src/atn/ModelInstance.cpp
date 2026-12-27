@@ -55,9 +55,9 @@ void ModelInstance::fn_8009E6EC(int arg) {
     mFlag.mBit5 = 0;
     Sphere reflected;
     {
-        ModelBase& model = mEntry->mModel;
-        if (model.IsReflected() && model.TestAttribute(ModelBase::ATTRIBUTE_400)) {
-            reflected.mCenter = sphere.mCenter * model.GetScene()->mUnk124;
+        ModelInstanceEntry* entry = mEntry;
+        if (entry->mModel.IsReflected() && entry->mModel.TestAttribute(ModelBase::ATTRIBUTE_400)) {
+            reflected.mCenter = sphere.mCenter * entry->mModel.GetScene()->mUnk124;
             reflected.mRadius = sphere.mRadius;
             if (RenderManager::instance_->mCamera.mFrustum.fn_8004FF58(reflected)) {
                 mFlag.mBit5 = 1;
@@ -78,7 +78,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     {
         ModelBase& model = mEntry->mModel;
         if (model.IsReflected()) {
-            if (model.TestAttribute(ModelBase::ATTRIBUTE_400)) {
+            if ((model.GetAttributes() & ModelBase::ATTRIBUTE_400) == ModelBase::ATTRIBUTE_400) {
                 if (mFlag.mBit5 != 0) {
                     const Plane2& plane = model.GetScene()->mUnk154;
                     if (plane.mNormal.fn_801A03E8(reflected.mCenter) + plane.mDistance < reflected.mRadius) {
@@ -130,6 +130,37 @@ void ModelInstance::fn_8009EB20() {
     }
 }
 
+inline void ModelInstance::BeginRender(ModelBase* pModel) {
+    if (pModel->mLoadStep == 8) {
+        pModel->SetAttribute(mAttributes);
+        pModel->mUnk008.mMtx = mMtx;
+        pModel->mSwapParamPack = ModelBase::SwapParamPack(&fn_8009F444, &fn_8009F448, this, pModel);
+        int lodNo = mLodNo;
+        pModel->mUnk008.mLodNo = lodNo;
+        if (lodNo >= pModel->mLodNum) {
+            pModel->mUnk008.mLodNo = pModel->mLodNum - 1;
+        }
+        if (pModel == &mEntry->mModel) {
+            PushScene(*pModel);
+        }
+    }
+}
+
+inline void ModelInstance::EndRender(ModelBase* pModel) {
+    ModelBase::SwapParamPack empty;
+    pModel->mSwapParamPack = empty;
+    if (pModel == &mEntry->mModel) {
+        pModel->mScene = mPrevScene;
+    }
+    pModel->ClearAttribute(mAttributes);
+}
+
+inline void ModelInstance::RenderModel(ModelBase* pModel, RenderManager* pParam) {
+    BeginRender(pModel);
+    pModel->Render(pParam);
+    EndRender(pModel);
+}
+
 void ModelInstance::Render(RenderManager* pParam) {
     ModelBase* pModel = &mEntry->mModel;
     switch (pParam->GetKind()) {
@@ -153,27 +184,7 @@ void ModelInstance::Render(RenderManager* pParam) {
         break;
     }
 
-    if (pModel->mLoadStep == 8) {
-        pModel->SetAttribute(mAttributes);
-        pModel->mUnk008.mMtx = mMtx;
-        pModel->mSwapParamPack = ModelBase::SwapParamPack(&fn_8009F444, &fn_8009F448, this, pModel);
-        int lodNo = mLodNo;
-        pModel->mUnk008.mLodNo = lodNo;
-        if (lodNo >= pModel->mLodNum) {
-            pModel->mUnk008.mLodNo = pModel->mLodNum - 1;
-        }
-        if (pModel == &mEntry->mModel) {
-            PushScene(*pModel);
-        }
-    }
-
-    pModel->Render(pParam);
-    ModelBase::SwapParamPack empty;
-    pModel->mSwapParamPack = empty;
-    if (pModel == &mEntry->mModel) {
-        pModel->mScene = mPrevScene;
-    }
-    pModel->ClearAttribute(mAttributes);
+    RenderModel(pModel, pParam);
 }
 
 void ModelInstance::fn_8009EE30(const Matrix3x4& matrix) {
@@ -185,12 +196,12 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& matrix) {
         mSphere.mCenter = mEntry->mModel.mBoundCenter;
         mSphere.mRadius = mEntry->mModel.mBoundRadius;
         mSphere.mCenter.fn_80011410(mtx);
-        mSphere.mRadius *= maxScale * mEntry->mModel.GetUnk0AC();
+        mSphere.mRadius *= maxScale * GetModel()->GetUnk0AC();
         if (mEntry->mModel.fn_8000DD04() != 0) {
             mAABB.mMin = mEntry->mModel.fn_8000DD04()->GetMin();
             mAABB.mMax = mEntry->mModel.fn_8000DD04()->GetMax();
             mAABB = mAABB.fn_8008F5F8(mtx);
-            mAABB = mAABB.fn_80070B60(mEntry->mModel.GetUnk0AC());
+            mAABB = mAABB.fn_80070B60(GetModel()->GetUnk0AC());
         }
     }
 }
