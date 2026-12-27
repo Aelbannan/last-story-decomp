@@ -24,7 +24,6 @@ public:
     Vector3 GetTranslation() const { return mTranslation; }
     Vector3 GetRotation() const { return mRotation; }
     Vector3 GetScale() const { return mScale; }
-    Vector3 GetCenter() const { return (GetMin() + GetMax()) * 0.5f; }
     bool HasBox() const {  // the name is descriptive
         bool result = mUnk2C != 0;
         if (mUnk70 == 0) {
@@ -32,7 +31,6 @@ public:
         }
         return result;
     }
-    float GetRadius() const { return 0.5f * (GetMin() - GetMax()).fn_8000D3A4(); }
 
     unsigned char mUnk00[0x10];  // +0x00
     const char* mName;           // +0x10, compared with "head" at 0x802CFEAC (0x8010D854)

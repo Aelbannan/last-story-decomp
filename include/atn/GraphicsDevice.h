@@ -157,6 +157,8 @@ private:
     static void fn_80072E08(unsigned long count);  // 0x80072E08: called after a retrace
     static GXTexRegion* fn_80076FD4(const GXTexObj* texture, GXTexMapID map);  // 0x80076FD4: asks mTextureCache
 
+    // Inlined in 0x800713D4 (register use), the name is that of the same part of DEMOInit in the SDK.
+    void InitGX();
     void SetBlendFactors(int src, int dst);  // inlined in 0x80072914, the name is descriptive
     void SetTextureCache(ITextureCacheManager* textureCache);  // inlined in 0x80071E04, the name is descriptive
 

@@ -606,6 +606,8 @@ public:
     int fn_8050C89C(int category, int arg2, int arg3, Callback callback);   // 0x8050C89C
     int fn_8050C9D8(int category, int num, int arg3, Callback callback);    // 0x8050C9D8
     int fn_8050CB28(int category, int num, int arg3, Callback callback);    // 0x8050CB28: with the friends
+    // Inlined in 0x8050CCD4, the name is descriptive: keeps the score until the player is known.
+    int Authenticate(int category, int score, const wchar_t* name, int size);
     int fn_8050CCD4(int category, int score, const wchar_t* name, int size);  // 0x8050CCD4: sends a score
     int fn_8050CDAC();                                                      // 0x8050CDAC
 

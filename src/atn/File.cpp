@@ -48,7 +48,7 @@ std::string fn_8006AB54(const char* name) {
 }
 
 std::string FileGetExtension(const std::string& path) {
-    unsigned long pos = path.rfind('.');
+    unsigned long pos = path.find_last_of('.');
     if (pos != std::string::npos) {
         return path.substr(pos + 1);
     }
@@ -56,7 +56,7 @@ std::string FileGetExtension(const std::string& path) {
 }
 
 std::string& FileChangeExtension(std::string& path, const std::string& extension) {
-    unsigned long pos = path.rfind('.');
+    unsigned long pos = path.find_last_of('.');
     if (pos != std::string::npos) {
         path = path.substr(0, pos + 1) + extension;
     } else {
@@ -90,7 +90,7 @@ std::string FileGetLeaf(const std::string& path) {
 }
 
 std::string FileGetNameWithoutExtension(const std::string& path) {
-    unsigned long pos = path.rfind('.');
+    unsigned long pos = path.find_last_of('.');
     if (pos != std::string::npos) {
         return path.substr(0, pos);
     }

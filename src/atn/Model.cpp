@@ -296,21 +296,10 @@ int ModelBase::IsLoading() {
             }
             mLoadStep = 4;
         case 4: {
-            int loading = 0;
-            for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-                for (int j = 0; j < mMaterialSet.mMaterials[i]->mTextureNum; j++) {
-                    Texture* texture = mMaterialSet.mMaterials[i]->mTextures[j].mTexture;
-                    if (texture != 0 && texture->IsLoading()) {
-                        loading = 1;
-                    }
-                }
-            }
-            if (loading) {
+            if (mMaterialSet.IsTextureLoading()) {
                 return 1;
             }
-            for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-                mMaterialSet.mMaterials[i]->fn_80081BD0();
-            }
+            mMaterialSet.InitMaterials();
             if (mUnk20F_04) {
                 mUnk20F_04 = 0;
                 mLoadStep = 8;
@@ -796,8 +785,8 @@ void ModelBase::fn_8008EEDC(const NodeChunk* node, const Matrix3x4* matrix, cons
     while (node != 0) {
         if (node->HasBox()) {
             Sphere sphere;
-            sphere.mCenter = node->GetCenter();
-            sphere.mRadius = node->GetRadius();
+            sphere.mCenter = (node->GetMin() + node->GetMax()) * 0.5f;
+            sphere.mRadius = 0.5f * (node->GetMin() - node->GetMax()).fn_8000D3A4();
             sphere.mRadius *= mUnk0AC;
             sphere.mCenter.fn_80011410(mUnk008.mNodeMtx[node->mNodeNo]);
             if (frustum->fn_8004FF58(sphere)) {
@@ -1162,12 +1151,12 @@ void ModelBase::fn_8009303C() {
 void ModelBase::fn_80093158(Lod* lod) {
     Lod* first = &mLod[0];
     std::string leaf = FileGetLeaf(lod->mHandle.GetName());
-    leaf = leaf.substr(0, leaf.find('.'));
+    leaf = leaf.substr(0, leaf.find_first_of('.'));
     if (lod != first) {
         lod->mUnk10.Create(lod->mChunk->mNodeCount, MEMORY_TAG_6);
     }
     std::string firstLeaf = FileGetLeaf(first->mHandle.GetName());
-    firstLeaf = firstLeaf.substr(0, firstLeaf.find('.'));
+    firstLeaf = firstLeaf.substr(0, firstLeaf.find_first_of('.'));
     int rootNo = GetNodeNoByName(firstLeaf.c_str(), 0);
     for (int i = 0; i < lod->mChunk->mNodeCount; i++) {
         const NodeChunk* node = lod->mChunk->mNodes[i];
@@ -1633,18 +1622,22 @@ void Model::SetPBoneForce(Vector3& direction, float a, float b, int time) {
     mUnk3BC = time;
 }
 
+inline void Model::CreateMotionDBHandles() {
+    if (IsNotUnk1()) {
+        mMotionDBHandles.Create(mMotions.size(), MEMORY_TAG_6);
+        for (unsigned int i = 0; i < mMotions.size(); i++) {
+            mMotionDBHandles[i].fn_800A0A68(this, mMotions[i]);
+        }
+    }
+}
+
 void Model::VFunc07() {
     if (mLod[0].mChunk != 0) {
         if (IsNotUnk1()) {
             mNodeLastFrames.Create(mLod[0].mChunk->mNodeCount, MEMORY_TAG_11);
             mMotionBuffers.Create(mLod[0].mChunk->mNodeCount, MEMORY_TAG_11);
         }
-        if (IsNotUnk1()) {
-            mMotionDBHandles.Create(mMotions.size(), MEMORY_TAG_6);
-            for (unsigned int i = 0; i < mMotions.size(); i++) {
-                mMotionDBHandles[i].fn_800A0A68(this, mMotions[i]);
-            }
-        }
+        CreateMotionDBHandles();
     }
 }
 

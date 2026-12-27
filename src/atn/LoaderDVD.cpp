@@ -215,8 +215,8 @@ void LoaderDVD::fn_8046BBF0(LoadState* state) {
 
 std::list<LoaderDVD::Queue*>::iterator LoaderDVD::fn_8046BEE4() {
     std::list<Queue*>::iterator next = mQueues.begin();
-    unsigned long long nextPosition = (*next)->mDiscPosition + (*next)->mOffset;
     std::list<Queue*>::iterator it = mQueues.begin();
+    unsigned long long nextPosition = (*next)->mDiscPosition + (*next)->mOffset;
     std::list<Queue*>::iterator end = mQueues.end();
     for (++it; it != end; ++it) {
         unsigned long long position = (*it)->mDiscPosition + (*it)->mOffset;

@@ -1270,15 +1270,19 @@ int Ranking::fn_8050CB28(int category, int num, int arg3, Callback callback) {
     return result;
 }
 
-int Ranking::fn_8050CCD4(int category, int score, const wchar_t* name, int size) {
-    mKind = 3;
+inline int Ranking::Authenticate(int category, int score, const wchar_t* name, int size) {
     mUnk73C = 0;
     memset(&mUnk738, 0, sizeof(mUnk738));
     mCategory = category;
     mScore = score;
     mName = name;
     mNameSize = size;
-    int result = fn_806D4950(&name, 1, 0, 0, &mUnk738, &mUnk73C);
+    return fn_806D4950(&name, 1, 0, 0, &mUnk738, &mUnk73C);
+}
+
+int Ranking::fn_8050CCD4(int category, int score, const wchar_t* name, int size) {
+    mKind = 3;
+    int result = Authenticate(category, score, name, size);
     if (result) {
         mState = 3;
         mTimes[3] = lbl_8087F628->GetFrame();

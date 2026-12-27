@@ -180,6 +180,22 @@ GraphicsDevice::GraphicsDevice()
       mViewportHeight(0), mFrameBuffers(), mDrawBuffer(0), mDisplayBuffer(0), mMaterial(0), mMaterialFlags(0),
       mProjection(0), mDescriptor(0), mTextureCache(0), mOldCallback(0) {}
 
+inline void GraphicsDevice::InitGX() {
+    fn_80075DEC();
+
+    unsigned short lineNum = GXSetDispCopyYScale(GXGetYScaleFactor(mRenderMode.efbHeight, mRenderMode.xfbHeight));
+    GXSetDispCopySrc(0, 0, mRenderMode.fbWidth, mRenderMode.efbHeight);
+    GXSetDispCopyDst(mRenderMode.fbWidth, lineNum);
+    GXSetCopyFilter(mRenderMode.aa, mRenderMode.sample_pattern, GX_FALSE, mRenderMode.vfilter);
+    GXSetDispCopyGamma(0);
+    if (mRenderMode.aa) {
+        GXSetPixelFmt(GX_PF_RGBA565_Z16, GX_ZC_LINEAR);
+    } else {
+        GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
+    }
+    GXCopyDisp(mFrameBuffers[1], GX_TRUE);
+}
+
 int GraphicsDevice::fn_800713D4(int width, int height) {
     mWidth = width;
     mHeight = height;
@@ -264,19 +280,7 @@ int GraphicsDevice::fn_800713D4(int width, int height) {
     memset(mFrameBuffers[0], 0, size);
     memset(mFrameBuffers[1], 0, size);
     mFifo = GXInit(mFifoBuffer, 0x80000);
-    fn_80075DEC();
-
-    unsigned short lineNum = GXSetDispCopyYScale(GXGetYScaleFactor(mRenderMode.efbHeight, mRenderMode.xfbHeight));
-    GXSetDispCopySrc(0, 0, mRenderMode.fbWidth, mRenderMode.efbHeight);
-    GXSetDispCopyDst(mRenderMode.fbWidth, lineNum);
-    GXSetCopyFilter(mRenderMode.aa, mRenderMode.sample_pattern, GX_FALSE, mRenderMode.vfilter);
-    GXSetDispCopyGamma(0);
-    if (mRenderMode.aa) {
-        GXSetPixelFmt(GX_PF_RGBA565_Z16, GX_ZC_LINEAR);
-    } else {
-        GXSetPixelFmt(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
-    }
-    GXCopyDisp(mFrameBuffers[1], GX_TRUE);
+    InitGX();
 
     VIConfigure(&mRenderMode);
     VISetNextFrameBuffer(mFrameBuffers[0]);
@@ -529,7 +533,6 @@ void GraphicsDevice::SetDefaultState() {
     GXSetDither(GX_FALSE);
     GXSetDstAlpha(GX_FALSE, 0);
 
-    mChanged.mBits = (1 << STATE_TYPE_NUM) - 1;
     mState.mAlphaTest = 0;
     mState.mAlphaFunc = 7;
     mState.mAlphaRef = 0;
@@ -542,6 +545,7 @@ void GraphicsDevice::SetDefaultState() {
     mState.mDepthFunc = 2;
     mState.mDepthWrite = 1;
     mState.mUpdate = 3;
+    mChanged.mBits = (1 << STATE_TYPE_NUM) - 1;
     fn_800761A8();
 }
 
@@ -677,7 +681,7 @@ public:
         if (mFixedCoords != 0) {
             return mCalcCoordNum++ + 4;
         }
-        return mProjectedCoordNum + (mModelCoordNum + mCalcCoordNum++);
+        return mModelCoordNum + (mCalcCoordNum++ + mProjectedCoordNum);
     }
     int AddProjectedCoord() {
         if (mFixedCoords != 0) {
@@ -870,7 +874,7 @@ static void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
         toTexture.m[1][3] = 0.5f;
         toTexture.m[2][2] = 0.0f;
         toTexture.m[2][3] = 1.0f;
-        matrix = rotation * (toTexture * (scale * (translation * camera.mInverseViewMtx)));
+        matrix = rotation * (toTexture * (scale * (translation * camera.GetInverseViewMtx())));
     } else {
         Camera lightCamera;
         lightCamera.SetProjection(Camera::CAM_PROJECTION_1);
@@ -896,7 +900,7 @@ static void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
         projection.SetIdentity();
         fn_800D5E18(projection, lightCamera.GetTop(), lightCamera.GetBottom(), lightCamera.GetLeft(),
                     lightCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
-        matrix = projection * (rotation * (lightCamera.mViewMtx * camera.mInverseViewMtx));
+        matrix = projection * (rotation * (lightCamera.GetViewMtx() * camera.GetInverseViewMtx()));
     }
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
@@ -1093,10 +1097,10 @@ static void fn_800742C8(TevState& state, int flags) {
     static Matrix3x4 sNormalToRamp = ZeroMatrix();
     sNormalToRamp.m[0][2] = 1.0f;
     sNormalToRamp.m[0][3] = 1.0f;
-    Matrix3x4 inverseView = GetRotationMatrix(manager->mCamera.mInverseViewMtx);
-    Matrix3x4 lightView = GetNormalMatrix(manager->mUnk318.mViewMtx);
+    Matrix3x4 inverseView = GetRotationMatrix(manager->mCamera.GetInverseViewMtx());
+    Matrix3x4 lightView = GetNormalMatrix(manager->mUnk318.GetViewMtx());
     Matrix3x4 normalToRamp = sNormalToRamp * (lightView * inverseView);
-    Matrix3x4 toShadow = projection * (manager->mUnk318.mViewMtx * manager->mCamera.mInverseViewMtx);
+    Matrix3x4 toShadow = projection * (manager->mUnk318.GetViewMtx() * manager->mCamera.GetInverseViewMtx());
     GXLoadTexMtxImm(toShadow.m, shadowMatrix, GX_MTX_3x4);
     GXLoadTexMtxImm(normalToRamp.m, rampMatrix, GX_MTX_3x4);
 
@@ -1144,7 +1148,7 @@ static void fn_800748D8(TevState& state, int flags) {
     projection.SetIdentity();
     fn_800D5E18(projection, manager->mUnk318.GetTop(), manager->mUnk318.GetBottom(), manager->mUnk318.GetLeft(),
                 manager->mUnk318.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
-    Matrix3x4 matrix = projection * (manager->mUnk318.mViewMtx * manager->mCamera.mInverseViewMtx);
+    Matrix3x4 matrix = projection * (manager->mUnk318.GetViewMtx() * manager->mCamera.GetInverseViewMtx());
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
     int mode = RenderConfig::GetInstance()->mShadow.mUnk04;
@@ -1191,7 +1195,7 @@ static void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, in
     light.SetIdentity();
     fn_800D5E18(light, projection->mCamera.GetTop(), projection->mCamera.GetBottom(),
                 projection->mCamera.GetLeft(), projection->mCamera.GetRight(), 0.5f, -0.5f, 0.5f, 0.5f);
-    Matrix3x4 matrix = light * (projection->mCamera.mViewMtx * camera.mInverseViewMtx);
+    Matrix3x4 matrix = light * (projection->mCamera.GetViewMtx() * camera.GetInverseViewMtx());
     GXLoadTexMtxImm(matrix.m, matrixId, GX_MTX_3x4);
 
     GXSetTevOrder(stage0, coord, map, GX_COLOR0A0);

@@ -141,7 +141,7 @@ public:
 
     basic_string() { clear_rep(); }
     basic_string(const basic_string& other) {
-        if (other.is_long() == 0) {
+        if (!other.is_long()) {
             rep() = other.rep();
         } else {
             clear_rep();
@@ -333,6 +333,10 @@ public:
         }
         return npos;
     }
+    // Inlined in 0x80093158.
+    size_type find_first_of(charT c, size_type pos = 0) const { return find(c, pos); }
+    // Inlined in 0x8006AC08, 0x8006AD24 and 0x8006B2D8.
+    size_type find_last_of(charT c, size_type pos = npos) const { return rfind(c, pos); }
     // Inlined in 0x806939C8.
     size_type find_first_not_of(charT c, size_type pos = 0) const {
         const charT* p;

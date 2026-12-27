@@ -268,7 +268,7 @@ public:
 
     // Inlined in 0x8008CD60 and 0x8008D78C; the names are descriptive.
     bool IsNotUnk1() const { return !TestAttribute(ATTRIBUTE_1); }  // inlined in 0x8008D78C, descriptive
-    int IsOccluder() const { return TestAttribute(ATTRIBUTE_2) || mLod[0].mHandle.fn_80476194(); }
+    int IsOccluder() const { return TestAttribute(ATTRIBUTE_2) || mLod[0].mHandle.fn_80476194() ? 1 : 0; }
     bool IsOccluderOrInverted() const { return IsOccluder() || mLod[0].mHandle.fn_804761B0(); }
     void RenderVisible(RenderManager* pParam);  // inlined in Render, the name is descriptive
     // Bounding sphere of the model for the shadow. Inlined in 0x8008D78C and 0x8008FA24; the name is descriptive.
