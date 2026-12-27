@@ -669,6 +669,16 @@ void PopupTask::Draw() {
     }
 }
 
+// The sound of a combo gets higher by two semitones with every hit, up to one octave. Inlined in 0x8054D798, the name is
+// descriptive.
+static inline float GetComboPitch(int combo) {
+    float pitch = 1.0f;
+    for (int i = combo - 1; i > 0; i--) {
+        pitch *= 1.122462f;
+    }
+    return MIN(pitch, 2.0f);
+}
+
 // 0x8054D798
 void PopupTask::fn_8054D798(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
                             int combo, bool arg6, const CharaTask* attacker, const CharaTask* target, int arg9,
@@ -785,11 +795,8 @@ void PopupTask::fn_8054D798(int type, const wchar_t* text, const atn::Vector3& p
                 param.mUnk84 = combo;
                 param.mUnk04 = param.mUnk94->mTask->GetLastFrame();
                 atn::SoundHandle sound = atn::SE::Play("SE_UICOM_023", 1.3f, 0, -1);
-                float pitch = 1.0f;
-                for (int count = combo - 1; count > 0; count--) {
-                    pitch *= 1.122462f;
-                }
-                sound.SetPitch(MIN(pitch, 2.0f), 0);
+                float pitch = GetComboPitch(combo);
+                sound.SetPitch(pitch, 0);
             }
         }
         if ((flags & 0x200) == 0x200) {
@@ -854,12 +861,11 @@ void PopupTask::fn_8054E100(Unk50& param) {
     if (mUnk4C.full()) {
         return;
     }
-    const CharaTask* target = param.mUnk8C;
-    if (target != 0 && (target->mType == 0 || target->mType == 3) &&
-        SetConfig::GetInstance()->GetUnk58().mUnk0C == 0) {
+    if (param.mUnk8C != 0 && (param.mUnk8C->mType == 0 || param.mUnk8C->mType == 3) &&
+        SetConfig::GetInstance()->mUnk58.mUnk0C == 0) {
         return;
     }
-    if (target != 0 && target->mType == 2 && SetConfig::GetInstance()->GetUnk58().mUnk08 == 0) {
+    if (param.mUnk8C != 0 && param.mUnk8C->mType == 2 && SetConfig::GetInstance()->mUnk58.mUnk08 == 0) {
         return;
     }
     float angle = 0.0f;
