@@ -249,10 +249,6 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
 
     SetName(pRes->name);
 
-    u8 texMapNum      = ut::Min<u8>(pRes->resNum.GetTexMapNum(), GX_MAX_TEXMAP);
-    u8 texSrtNum      = ut::Min<u8>(pRes->resNum.GetTexSRTNum(), MAX_TEX_SRT);
-    u8 texCoordGenNum = ut::Min<u8>(pRes->resNum.GetTexCoordGenNum(), GX_MAX_TEXCOORD);
-
     for (int i = 0; i < TEVCOLOR_MAX; i++) {
         mTevCols[i].r = pRes->tevCols[i].r;
         mTevCols[i].g = pRes->tevCols[i].g;
@@ -261,7 +257,7 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
     }
 
     for (int i = 0; i < GX_MAX_KCOLOR; i++) {
-        mTevKCols[i] = pRes->tevKCols[i];
+        mTevKCols[i] = pRes->tevKCols[i].ToU32();
     }
 
     u32 offset = sizeof(res::Material);
@@ -279,6 +275,10 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
         reinterpret_cast<const TexCoordGen*>(reinterpret_cast<const u8*>(pRes) + offset);
     offset += pRes->resNum.GetTexCoordGenNum() * sizeof(TexCoordGen);
     // clang-format on
+
+    u8 texMapNum      = ut::Min<u8>(pRes->resNum.GetTexMapNum(), GX_MAX_TEXMAP);
+    u8 texSrtNum      = ut::Min<u8>(pRes->resNum.GetTexSRTNum(), MAX_TEX_SRT);
+    u8 texCoordGenNum = ut::Min<u8>(pRes->resNum.GetTexCoordGenNum(), GX_MAX_TEXCOORD);
 
     bool allocChanCtrl  = pRes->resNum.GetChanCtrlNum() != 0;
     bool allocMatCol    = pRes->resNum.GetMatColNum() != 0;
@@ -298,10 +298,10 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
         SetTextureNum(texMapNum);
 
         if (texMapNum > 0) {
+            TexMap* const pTexMap = GetTexMapAry();
             const res::Texture* const pTexture =
-                reinterpret_cast<const res::Texture*>(
-                    reinterpret_cast<const u8*>(rBlockSet.pTextureList) +
-                    sizeof(res::TextureList));
+                detail::ConvertOffsToPtr<res::Texture>(
+                    rBlockSet.pTextureList, sizeof(res::TextureList));
 
             for (u8 i = 0; i < mGXMemNum.texMap; i++) {
                 const char* const pName =
@@ -313,13 +313,12 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
                     static_cast<TPLPalette*>(rBlockSet.pResAccessor->GetResource(
                         ArcResourceAccessor::RES_TYPE_TEXTURE, pName, NULL));
 
-                GXTexObj* const pTexObj =
-                    reinterpret_cast<GXTexObj*>(GetTexMapAry()) + i;
-
-                detail::InitGXTexObjFromTPL(pTexObj, pTexPalette, 0);
+                detail::InitGXTexObjFromTPL(
+                    reinterpret_cast<GXTexObj*>(&GetTexMapAry()[i]),
+                    pTexPalette, 0);
 
                 GXInitTexObjWrapMode(
-                    pTexObj,
+                    reinterpret_cast<GXTexObj*>(&pTexMap[i]),
                     static_cast<GXTexWrapMode>(pResTexMap[i].wrapS),
                     static_cast<GXTexWrapMode>(pResTexMap[i].wrapT));
             }
@@ -358,8 +357,11 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
             const TevSwapMode* const pResTevSwap =
                 detail::ConvertOffsToPtr<TevSwapMode>(pRes, offset);
 
-            *GetTevSwapAry() = *pResTevSwap;
-            offset += sizeof(TevSwapMode);
+            TevSwapMode* const pTevSwap = GetTevSwapAry();
+            for (int i = 0; i < GX_MAX_TEVSWAP; i++) {
+                pTevSwap[i] = pResTevSwap[i];
+            }
+            offset += sizeof(TevSwapMode) * GX_MAX_TEVSWAP;
         }
 
         if (indTexSrtNum != 0) {
@@ -375,17 +377,9 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
         offset += pRes->resNum.GetIndTexSRTNum() * sizeof(TexSRT);
 
         if (indStageNum != 0) {
+            SetIndStageNum(indStageNum);
+
             IndirectStage* const pIndStage = GetIndirectStageAry();
-
-            for (u32 i = mGXMemNum.indStage; i < indStageNum; i++) {
-                IndirectStage& rStage = pIndStage[i];
-
-                rStage.texCoordGen = GX_TEXCOORD0;
-                rStage.texMap = GX_TEXMAP0;
-                rStage.scaleS = GX_ITS_1;
-                rStage.scaleT = GX_ITS_1;
-            }
-            mGXMemNum.indStage = indStageNum;
 
             const IndirectStage* const pResIndStage =
                 detail::ConvertOffsToPtr<IndirectStage>(pRes, offset);
@@ -397,41 +391,14 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
         offset += pRes->resNum.GetIndTexStageNum() * sizeof(IndirectStage);
 
         if (tevStageNum != 0) {
-            TevStage* const pTevStage = GetTevStageAry();
-
-            for (u32 i = mGXMemNum.tevStage; i < tevStageNum; i++) {
-                TevStage& rStage = pTevStage[i];
-
-                rStage.texCoordGen = GX_TEXCOORD_NULL;
-                rStage.colChan = GX_COLOR0A0;
-                rStage.texMap = GX_TEXMAP_NULL;
-                rStage.swapSel = GX_TEV_SWAP0;
-
-                rStage.colIn.ab = GX_CC_ZERO | GX_CC_ZERO << 4;
-                rStage.colIn.cd = GX_CC_ZERO | GX_CC_RASC << 4;
-                rStage.colIn.op = GX_TEV_ADD;
-                rStage.colIn.cl = true | GX_TEVPREV << 1 |
-                                  GX_TEV_KCSEL_K0 << 3;
-
-                rStage.alpIn.ab = GX_CA_ZERO | GX_CA_ZERO << 4;
-                rStage.alpIn.cd = GX_CA_ZERO | GX_CA_RASA << 4;
-                rStage.alpIn.op = GX_TEV_ADD;
-                rStage.alpIn.cl = true | GX_TEVPREV << 1 |
-                                  GX_TEV_KASEL_K0_R << 3;
-
-                rStage.indStage = GX_INDTEXSTAGE0;
-                rStage.indBiMt = 0;
-                rStage.indWrap = GX_ITW_OFF;
-                rStage.indFoAdUtAl = 0;
-            }
-            mGXMemNum.tevStage = tevStageNum;
+            SetTevStageNum(tevStageNum);
 
             const TevStage* const pResTevStage =
                 detail::ConvertOffsToPtr<TevStage>(pRes, offset);
 
-            TevStage* const pTevStageDst = GetTevStageAry();
+            TevStage* const pTevStage = GetTevStageAry();
             for (int i = 0; i < tevStageNum; i++) {
-                pTevStageDst[i] = pResTevStage[i];
+                pTevStage[i] = pResTevStage[i];
             }
         }
         offset += pRes->resNum.GetTevStageNum() * sizeof(TevStage);
@@ -594,6 +561,11 @@ TexCoordGen* Material::GetTexCoordGenAry() {
         mpGXMem, CalcOffsetTexCoordGenAry(mGXMemCap));
 }
 
+TexSRT* Material::GetIndTexSRTAry() {
+    return detail::ConvertOffsToPtr<TexSRT>(mpGXMem,
+                                            CalcOffsetIndTexSRTAry(mGXMemCap));
+}
+
 void Material::SetTextureNum(u8 num) {
     if (num > 0) {
         TexMap* const pTexMap = GetTexMapAry();
@@ -611,28 +583,11 @@ void Material::SetTexCoordGenNum(u8 num) {
         TexCoordGen* const pTexCoordGen = GetTexCoordGenAry();
 
         for (u32 i = mGXMemNum.texCoordGen; i < num; i++) {
-            TexCoordGen& rTexCoordGen = pTexCoordGen[i];
-
-            rTexCoordGen.texGenType = GX_TG_MTX2x4;
-            rTexCoordGen.texGenSrc = GX_TG_TEX0;
-            rTexCoordGen.texMtx = GX_IDENTITY;
-            rTexCoordGen.reserve = 0;
+            pTexCoordGen[i] = TexCoordGen();
         }
 
         mGXMemNum.texCoordGen = num;
     }
-}
-
-TexSRT* Material::GetIndTexSRTAry() {
-    return detail::ConvertOffsToPtr<TexSRT>(mpGXMem,
-                                            CalcOffsetIndTexSRTAry(mGXMemCap));
-}
-
-void Material::SetTexture(u8 idx, const GXTexObj& rTexObj) {
-    GXTexObj* const pTexObj = reinterpret_cast<GXTexObj*>(GetTexMapAry()) + idx;
-
-    *pTexObj = rTexObj;
-    GXInitTexObjUserData(pTexObj, NULL);
 }
 
 void Material::SetTextureNoWrap(u8 idx, TPLPalette* pTpl) {
@@ -643,6 +598,13 @@ void Material::SetTextureNoWrap(u8 idx, TPLPalette* pTpl) {
 
     detail::InitGXTexObjFromTPL(pTexObj, pTpl, 0);
     GXInitTexObjWrapMode(pTexObj, wrapS, wrapT);
+}
+
+void Material::SetTexture(u8 idx, const GXTexObj& rTexObj) {
+    GXTexObj* const pTexObj = reinterpret_cast<GXTexObj*>(GetTexMapAry()) + idx;
+
+    *pTexObj = rTexObj;
+    GXInitTexObjUserData(pTexObj, NULL);
 }
 
 void Material::SetColorElement(u32 idx, s16 value) {

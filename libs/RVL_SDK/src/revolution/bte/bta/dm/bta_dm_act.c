@@ -268,12 +268,23 @@ struct btm_link_quality_results_t {
 };
 
 struct bta_dm_compress_srvc_t {
-    unsigned char in_use;
-    unsigned char bd_addr[6];
-    unsigned char server_id;
-    // +0x08: unnamed in recovered sources; retail strides elements by 9
-    // (BSS holds 0x2d = 5*9, and the init memset covers 0x2d).
-    unsigned char unk8;
+    unsigned char bd_addr[6];       /* 0x00 */
+    unsigned char id;               /* 0x06 */
+    unsigned char app_id;           /* 0x07 */
+    unsigned char state;            /* 0x08 */
+};
+
+/* tBTA_DM_CONNECTED_SRVCS: the services that are connected at the moment */
+struct bta_dm_srvc_t {
+    unsigned char bd_addr[6];       /* 0x00 */
+    unsigned char id;               /* 0x06 */
+    unsigned char app_id;           /* 0x07 */
+    unsigned char state;            /* 0x08 */
+};
+
+struct bta_dm_connected_srvcs_t {
+    unsigned char count;            /* 0x00 */
+    struct bta_dm_srvc_t conn_srvc[5]; /* 0x01 */
 };
 
 /* tBTA_DM_SEC: union of the security callback payloads (retail size 0x110) */
@@ -314,7 +325,7 @@ struct bta_dm_appl_info_t {
 };
 
 extern struct bta_dm_cfg_t bta_dm_cfg;
-extern unsigned char bta_dm_conn_srvcs[];
+extern struct bta_dm_connected_srvcs_t bta_dm_conn_srvcs;
 extern struct bta_dm_compress_srvc_t bta_dm_compress_srvcs[5];
 extern const struct bta_dm_appl_info_t bta_security;
 extern const unsigned int bta_service_id_to_btm_srv_id_lkup_tbl[];
@@ -328,11 +339,21 @@ typedef struct {
 #define BTA_ALL_APP_ID 0xFF
 
 extern tBTA_DM_RM *p_bta_dm_rm_cfg;
+
+/* Compression configuration; entry 0 holds the number of entries in app_id */
+typedef struct {
+    unsigned char id;
+    unsigned char app_id;
+    unsigned char mask;
+} tBTA_DM_COMPRESS;
+
+extern tBTA_DM_COMPRESS *p_bta_dm_compress_cfg;
 extern unsigned char appl_trace_level;
 extern unsigned char bta_sys_cb[];
 extern int bdcmp(unsigned char *, unsigned char *);
 extern void LogMsg_0(unsigned short, char *);
 extern void LogMsg_1(unsigned short, char *, int);
+extern void LogMsg_3(unsigned short, char *, int, int, int);
 extern void *GKI_getpoolbuf(int);
 extern void btsnd_hcic_write_scan_enable(void *, int);
 extern void BTM_SendHciReset(void *);
@@ -409,7 +430,8 @@ extern unsigned char SDP_ServiceSearchAttributeRequest(unsigned char *, void *,
 
 void bta_dm_pinname_cback(struct btm_remote_dev_name_t *p_remote_name);
 void bta_dm_signal_strength_timer_cback(struct bta_dm_timer_t *p_tle);
-void bta_dm_compress_cback(void);
+void bta_dm_compress_cback(unsigned char status, unsigned char id, unsigned char app_id,
+                           bd_addr_t peer_addr);
 void bta_dm_rssi_cback(struct btm_rssi_results_t *p_rssi);
 void bta_dm_link_quality_cback(void *p_result);
 
@@ -491,7 +513,8 @@ unsigned char bta_dm_l2cap_server_compress_cback(
         unsigned char *p_data, unsigned int data_len, unsigned char *p_data2,
         unsigned int data_len2, unsigned char **pp_memory,
         unsigned int *p_memory_size);
-void bta_dm_compress_cback(void);
+void bta_dm_compress_cback(unsigned char status, unsigned char id, unsigned char app_id,
+                           bd_addr_t peer_addr);
 void bta_dm_rm_cback(int status, unsigned char id, unsigned char app_id,
                      bd_addr_t peer_addr);
 void bta_dm_keep_acl(struct bta_dm_msg *p_data);
@@ -510,7 +533,7 @@ void bta_dm_enable(struct bta_dm_msg *p_data) {
     unsigned char dev_class[3];
 
     memset(&bta_dm_search_cb, 0, 0x7c);
-    memset(bta_dm_conn_srvcs, 0, 0x2e);
+    memset(&bta_dm_conn_srvcs, 0, sizeof(bta_dm_conn_srvcs));
     memcpy(dev_class, bta_dm_cfg.dev_class, 3);
     BTM_SetDeviceClass(dev_class);
     bta_dm_cb.cback = p_data->enable.p_sec_cback;
@@ -523,7 +546,7 @@ void bta_dm_enable(struct bta_dm_msg *p_data) {
     bta_sys_rm_register(bta_dm_rm_cback);
     bta_sys_compress_register(bta_dm_compress_cback);
     bta_dm_init_pm();
-    memset(bta_dm_compress_srvcs, 0, 0x2d);
+    memset(bta_dm_compress_srvcs, 0, sizeof(bta_dm_compress_srvcs));
     bta_sys_compress_register(bta_dm_compress_cback);
     L2CA_RegisterCompression(bta_dm_l2cap_server_compress_cback, 0);
     WBT_ExtCreateRecord();
@@ -1457,9 +1480,7 @@ void bta_dm_acl_change(struct bta_dm_msg *p_data) {
 }
 /* The remainder of the unit: BTM callback adapters (pin/name/key/auth),
    ACL change, RSSI and link quality, the SDP walk (find_services) and the
-   role-management / compression hooks.  bta_dm_compress_cback is still a
-   stub: its BTA compression state machine was never recovered.  The rest
-   match the retail instruction stream, with any residual register-colour
+   role-management / compression hooks.  They match the retail instruction stream, with any residual register-colour
    differences recorded per function.
    === END LOST REGION === */
 
@@ -1497,7 +1518,6 @@ void bta_dm_link_quality_cback(void *p_result) {
         bta_dm_cb.cback(7, &sig_strength);
     }
 }
-// from commit 95ad18ac12e1 needle=bta_dm_l2cap_server_compress_cback
 /* L2CAP server compress callback: look up the peer and allocate compress
    memory via the co layer. Unused client/data pointers are accepted. */
 unsigned char bta_dm_l2cap_server_compress_cback(
@@ -1505,27 +1525,78 @@ unsigned char bta_dm_l2cap_server_compress_cback(
         unsigned char *p_data, unsigned int data_len, unsigned char *p_data2,
         unsigned int data_len2, unsigned char **pp_memory,
         unsigned int *p_memory_size) {
+    struct bta_dm_compress_srvc_t *p_srvc = bta_dm_compress_srvcs;
     unsigned char result = 0;
     int i;
 
-    for (i = 0; i < 5; i++) {
-        if (bta_dm_compress_srvcs[i].in_use == 1 &&
-            bdcmp(bta_dm_compress_srvcs[i].bd_addr, bd_addr) == 0) {
+    for (i = 0; i < 5; i++, p_srvc++) {
+        if (bta_dm_compress_srvcs[i].state == 1 &&
+            bdcmp(p_srvc->bd_addr, bd_addr) == 0) {
             if (appl_trace_level >= 4)
                 LogMsg_1(0x503, "bta_dm_l2cap_server_compress_cback, BTA ID %d",
-                         bta_dm_compress_srvcs[i].server_id);
+                         bta_dm_compress_srvcs[i].id);
             result = bta_dm_co_get_compress_memory(
-                bta_dm_compress_srvcs[i].server_id, pp_memory, p_memory_size);
+                bta_dm_compress_srvcs[i].id, pp_memory, p_memory_size);
             break;
         }
     }
     return result;
 }
-/* NOTE(unrecovered): retail's 0x238-byte BTA compression state machine (open/
-   close of the L2CAP compression channel per app id) is not reconstructed yet;
-   this stub also accounts for the .data (0x79 bytes of trace strings) and the
-   .sdata2 attribute pair still missing from the unit's data sections. */
-void bta_dm_compress_cback(void) {}
+/* Compression callback of the connected services: a service may use the
+   compression memory unless a service that excludes it is connected. */
+void bta_dm_compress_cback(unsigned char status, unsigned char id, unsigned char app_id,
+                           bd_addr_t peer_addr) {
+    unsigned char i;
+    unsigned char j;
+    unsigned char k;
+    unsigned char in_use;
+
+    if (status == 0) {
+        for (i = 1; i <= p_bta_dm_compress_cfg[0].app_id; i++) {
+            if ((p_bta_dm_compress_cfg[i].app_id == app_id ||
+                 p_bta_dm_compress_cfg[i].app_id == BTA_ALL_APP_ID) &&
+                p_bta_dm_compress_cfg[i].id == id && p_bta_dm_compress_cfg[i].mask == 1) {
+                in_use = 0;
+                for (j = 1; j <= p_bta_dm_compress_cfg[0].app_id; j++) {
+                    if (p_bta_dm_compress_cfg[j].mask == 2) {
+                        for (k = 0; k < bta_dm_conn_srvcs.count; k++) {
+                            if (bta_dm_conn_srvcs.conn_srvc[k].id == p_bta_dm_compress_cfg[j].id) {
+                                in_use = 1;
+                            }
+                        }
+                    }
+                }
+
+                if (!in_use) {
+                    bta_dm_compress_srvcs[i - 1].app_id = app_id;
+                    bta_dm_compress_srvcs[i - 1].id = id;
+                    bdcpy(bta_dm_compress_srvcs[i - 1].bd_addr, peer_addr);
+                    bta_dm_compress_srvcs[i - 1].state = 1;
+                    if (appl_trace_level >= 4) {
+                        LogMsg_3(0x503, "bta_dm_compress_cback open app_id %d, BTA id %d, state %d",
+                                 bta_dm_compress_srvcs[i - 1].app_id, bta_dm_compress_srvcs[i - 1].id,
+                                 bta_dm_compress_srvcs[i - 1].state);
+                    }
+                }
+                break;
+            }
+        }
+    } else if (status == 1) {
+        for (i = 1; i <= p_bta_dm_compress_cfg[0].app_id; i++) {
+            if ((p_bta_dm_compress_cfg[i].app_id == app_id ||
+                 p_bta_dm_compress_cfg[i].app_id == BTA_ALL_APP_ID) &&
+                p_bta_dm_compress_cfg[i].id == id) {
+                bta_dm_compress_srvcs[i - 1].state = 0;
+                if (appl_trace_level >= 4) {
+                    LogMsg_3(0x503, "bta_dm_compress_cback close app_id %d, BTA id %d, state %d",
+                             bta_dm_compress_srvcs[i - 1].app_id, bta_dm_compress_srvcs[i - 1].id,
+                             bta_dm_compress_srvcs[i - 1].state);
+                }
+                break;
+            }
+        }
+    }
+}
 // from commit 95ad18ac12e1 needle=bta_dm_rm_cback
 /* Role-management callback: update peer policy from the RM config table. */
 void bta_dm_rm_cback(int status, unsigned char id, unsigned char app_id,

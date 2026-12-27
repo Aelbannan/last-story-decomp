@@ -138,7 +138,7 @@ typedef struct MatchKey {
 
 static const char* DWCi_GetStateName(int state);
 
-static const int sSelectRates[] = { 6, 5, 4, 3, 2, 1 };
+static const int sSelectRates[] = { 3, 3, 2, 2, 1, 1 };
 
 static int sUnk = 5;
 static int sSearchRatio = SEARCH_RATIO_AUTO;
@@ -165,6 +165,11 @@ static inline s64 DWCi_GetTick(void) {
 // Compared as an int in the game. Its name is descriptive.
 static inline int DWCi_GetRole(void) {
     return DWCi_GetControl()->mRole;
+}
+
+// The game tests the pointer and reads the state again where the state is already known. Its name is descriptive.
+static inline int DWCi_GetState(const DWCMatchControl* control) {
+    return control != NULL ? control->mState : 0;
 }
 
 static BOOL DWCi_InsertNode(const DWCNodeInfo* node);
@@ -599,7 +604,9 @@ void fn_806B42B0(u8 type, u8 maxNodeNum, const char* filter, DWCConnectCallback 
 }
 
 static void DWCi_CreateGroupId(void) {
-    u32 groupId = DWCi_GetControl()->mProfileId + (fn_806ABB70(10000000) + 100000000);
+    DWCMatchControl* control = DWCi_GetControl();
+    u32 random = fn_806ABB70(10000000) + 100000000;
+    u32 groupId = control->mProfileId + random;
 
     fn_806A76B0(DWC_INFO, "Create New Group ID:%u\n", groupId);
     DWCi_GetControl()->mGroupId = groupId;
@@ -759,6 +766,7 @@ static void DWCi_AutoSuspendComplete(void) {
 
 void fn_806B5860(BOOL isMatching) {
     int i;
+    qr2_t qr2;
 
     if (gControl == NULL || fn_806A7110()) {
         return;
@@ -1111,8 +1119,11 @@ void fn_806B5860(BOOL isMatching) {
 
     sMustFreeNN = FALSE;
     sIsInNNCallback = TRUE;
-    if (DWCi_GetControl()->mQr2 != NULL) {
-        qr2_think(DWCi_GetControl()->mQr2);
+    qr2 = DWCi_GetControl()->mQr2;
+    if (qr2 != NULL) {
+        qr2_think(qr2);
+        // Unmatched: here the game reads qr2->userstatechangerequested and, if that is 0, control->mUnk014, and
+        // uses neither. The code that needed them is not known.
     }
     NNThink();
     sIsInNNCallback = FALSE;
@@ -4861,7 +4872,7 @@ BOOL fn_806CB4C0(void) {
     DWCNodeInfo* server = fn_806CCED0(0);
 
     if (server == NULL) {
-        fn_806A76B0(DWC_INFO, "*** DWCi_IsBackupMine. ignored(state=%d)\n", gControl != NULL ? DWCi_GetControl()->mState : 0);
+        fn_806A76B0(DWC_INFO, "*** DWCi_IsBackupMine. ignored(state=%d)\n", DWCi_GetState(gControl));
         return FALSE;
     }
     return server->mProfileId == DWCi_GetControl()->mProfileId;

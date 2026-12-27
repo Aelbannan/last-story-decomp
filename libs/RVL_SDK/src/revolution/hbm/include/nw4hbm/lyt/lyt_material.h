@@ -109,7 +109,7 @@ namespace res {
 struct Material {
     char name[NW4R_LYT_MATERIAL_NAME_LEN]; // at 0x0
     GXColorS10 tevCols[TEVCOLOR_MAX];      // at 0x14
-    GXColor tevKCols[GX_MAX_KCOLOR];       // at 0x2C
+    ut::Color tevKCols[GX_MAX_KCOLOR];     // at 0x2C
     MaterialResourceNum resNum;            // at 0x3C
 };
 
@@ -190,7 +190,7 @@ public:
             TevStage* const pTevStage = GetTevStageAry();
 
             for (u32 i = mGXMemNum.tevStage; i < num; i++) {
-                new (&pTevStage[i]) TevStage();
+                pTevStage[i] = TevStage();
             }
 
             mGXMemNum.tevStage = num;
@@ -202,7 +202,7 @@ public:
             IndirectStage* const pIndStage = GetIndirectStageAry();
 
             for (u32 i = mGXMemNum.indStage; i < num; i++) {
-                new (&pIndStage[i]) IndirectStage();
+                pIndStage[i] = IndirectStage();
             }
 
             mGXMemNum.indStage = num;

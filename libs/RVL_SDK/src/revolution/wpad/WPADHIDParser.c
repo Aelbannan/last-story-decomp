@@ -11,7 +11,11 @@
 #define WPAD_ACC_MIDDLE_1G 636
 
 #define MAKE_U16(hi, lo) ((u16)(((hi) << 8) | (lo)))
-#define MAKE_BUTTON(data) (MAKE_U16((data)[RPT_BTN1], (data)[RPT_BTN0]) & 0x9F1F)
+// All buttons of the Wii Remote
+#define HID_BUTTON_MASK 0x9F1F
+
+#define MAKE_BUTTON(data)                                                      \
+    (MAKE_U16((data)[RPT_BTN1], (data)[RPT_BTN0]) & HID_BUTTON_MASK)
 
 typedef void (*WPADReportHandler)(u8 chan, u8* data, WPADStatusEx* status);
 
@@ -176,22 +180,21 @@ void __wpadAbortInitExtension(s32 chan, s32 result) {
 void __wpadGetDevConfig(s32 chan, s32 result) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     u8* data = p->wmReadDataPtr;
+    s32 sum;
+    u8 i;
+    s32 j;
+    s32 index;
+    DPDObject obj[WPAD_MAX_DPD_OBJECTS];
     s16 defX[WPAD_MAX_DPD_OBJECTS] = {127, 896, 896, 127};
     s16 defY[WPAD_MAX_DPD_OBJECTS] = {93, 93, 674, 674};
-    DPDObject obj[WPAD_MAX_DPD_OBJECTS];
     f32 posX[WPAD_MAX_DPD_OBJECTS];
     f32 posY[WPAD_MAX_DPD_OBJECTS];
-    f32 angle[WPAD_MAX_DPD_OBJECTS];
-    f32 defAngle[WPAD_MAX_DPD_OBJECTS];
     f32 difX;
     f32 difY;
     f32 angleX;
     f32 angleY;
-    u8 i;
-    int j;
-    int k;
-    int index;
-    u32 sum;
+    f32 angle[WPAD_MAX_DPD_OBJECTS];
+    f32 defAngle[WPAD_MAX_DPD_OBJECTS];
 
     for (i = 0; i < WPAD_MAX_DPD_OBJECTS; i++) {
         p->devConfig.dpd[i].x = defX[i];
@@ -218,8 +221,8 @@ void __wpadGetDevConfig(s32 chan, s32 result) {
             index = i * WPAD_DPD_CONFIG_BLOCK_SIZE;
             sum = 0;
 
-            for (k = index; k < index + WPAD_DPD_CONFIG_BLOCK_CHECKSUM; k++) {
-                sum += data[k];
+            for (j = index; j < index + WPAD_DPD_CONFIG_BLOCK_CHECKSUM; j++) {
+                sum += data[j];
             }
 
             if ((u8)(sum + WPAD_CONFIG_BLOCK_CHECKSUM_BIAS) ==
@@ -287,8 +290,7 @@ void __wpadGetDevConfig(s32 chan, s32 result) {
         }
     }
 
-    difX = 0.0f;
-    difY = 0.0f;
+    difX = difY = 0.0f;
 
     for (i = 0; i < WPAD_MAX_DPD_OBJECTS; i++) {
         posX[i] = p->devConfig.dpd[i].x;
@@ -297,8 +299,8 @@ void __wpadGetDevConfig(s32 chan, s32 result) {
         difY += p->devConfig.dpd[i].y - defY[i];
     }
 
-    difX *= 0.25f;
-    difY *= 0.25f;
+    difX = difX / 4.0f;
+    difY = difY / 4.0f;
 
     angleX = (f32)atan((126.5f + difX) / 1332.5f) - (f32)atan(126.5f / 1332.5f);
     angleY = (f32)atan((93.0f + difY) / 1337.4f) - (f32)atan(93.0f / 1337.4f);
@@ -306,8 +308,7 @@ void __wpadGetDevConfig(s32 chan, s32 result) {
     _wpadCalibrationX[chan] = 1332.5f * (-1.0f * (f32)tan(angleX));
     _wpadCalibrationY[chan] = 1337.4f * (-1.0f * (f32)tan(angleY));
 
-    _wpadCenterX[chan] = 0.0f;
-    _wpadCenterY[chan] = 0.0f;
+    _wpadCenterX[chan] = _wpadCenterY[chan] = 0.0f;
 
     for (i = 0; i < WPAD_MAX_DPD_OBJECTS; i++) {
         posX[i] += _wpadCalibrationX[chan];
@@ -316,8 +317,8 @@ void __wpadGetDevConfig(s32 chan, s32 result) {
         _wpadCenterY[chan] += posY[i];
     }
 
-    _wpadCenterX[chan] *= 0.25f;
-    _wpadCenterY[chan] *= 0.25f;
+    _wpadCenterX[chan] = _wpadCenterX[chan] / 4.0f;
+    _wpadCenterY[chan] = _wpadCenterY[chan] / 4.0f;
     _wpadRolag[chan] = 0.0f;
 
     for (i = 0; i < WPAD_MAX_DPD_OBJECTS; i++) {
@@ -327,7 +328,7 @@ void __wpadGetDevConfig(s32 chan, s32 result) {
         _wpadRolag[chan] += angle[i] - defAngle[i];
     }
 
-    _wpadRolag[chan] *= 0.25f;
+    _wpadRolag[chan] = _wpadRolag[chan] / 4.0f;
 
     for (i = 0; i < WPAD_MAX_CONFIG_BLOCKS; i++) {
         index = i * WPAD_DEV_CONFIG_BLOCK_SIZE;
@@ -337,8 +338,8 @@ void __wpadGetDevConfig(s32 chan, s32 result) {
             index += WPAD_MAX_CONFIG_BLOCKS * WPAD_DPD_CONFIG_BLOCK_SIZE;
         }
 
-        for (k = index; k < index + WPAD_DEV_CONFIG_BLOCK_CHECKSUM; k++) {
-            sum += data[k];
+        for (j = index; j < index + WPAD_DEV_CONFIG_BLOCK_CHECKSUM; j++) {
+            sum += data[j];
         }
 
         if ((u8)(sum + WPAD_CONFIG_BLOCK_CHECKSUM_BIAS) ==
@@ -366,6 +367,7 @@ void __wpadGetDevConfig(s32 chan, s32 result) {
 static BOOL fn_80668A40(u8* data, u8 size, BOOL crc) {
     BOOL valid = FALSE;
     u32 sum = 0;
+    u32 crc32;
     u8 i;
 
     if (!crc) {
@@ -377,8 +379,12 @@ static BOOL fn_80668A40(u8* data, u8 size, BOOL crc) {
             (u8)(sum + 0xAA) == data[size + 1]) {
             valid = TRUE;
         }
-    } else if (OSCalcCRC32(data, size) == *(u32*)&data[size]) {
-        valid = TRUE;
+    } else {
+        crc32 = OSCalcCRC32(data, size);
+
+        if (crc32 == *(u32*)&data[size]) {
+            valid = TRUE;
+        }
     }
 
     return valid;
@@ -447,9 +453,9 @@ static inline void __wpadSetMPConfig(s32 chan, u8* data, BOOL slow) {
         config->degrees = 91;
     }
 
-    config->pitchScale = ((s16)((data[10] << 8) & 0xFF00) | (s16)data[11]) / 10.0f;
-    config->yawScale = ((s16)((data[6] << 8) & 0xFF00) | (s16)data[7]) / 10.0f;
-    config->rollScale = ((s16)((data[8] << 8) & 0xFF00) | (s16)data[9]) / 10.0f;
+    config->pitchScale = ((s16)((data[10] << 8) & 0xFF00) | (s16)(data[11] & 0xFF)) / 10.0f;
+    config->yawScale = ((s16)((data[6] << 8) & 0xFF00) | (s16)(data[7] & 0xFF)) / 10.0f;
+    config->rollScale = ((s16)((data[8] << 8) & 0xFF00) | (s16)(data[9] & 0xFF)) / 10.0f;
 
     config->pitchScale = config->pitchScale < 0.0f
                              ? config->pitchScale - 4000.0f
@@ -492,8 +498,7 @@ static void __wpadGetExtConfig(s32 chan, s32 result) {
 
     p->devMode = _wpadDevMode[chan];
 
-    switch (p->devType) {
-    case WPAD_DEV_FREESTYLE:
+    if (p->devType == WPAD_DEV_FREESTYLE) {
         __wpadSetDefaultFSConfig(p);
 
         if (fn_80668A40(data, 14, FALSE)) {
@@ -501,20 +506,16 @@ static void __wpadGetExtConfig(s32 chan, s32 result) {
         } else if (fn_80668A40(data + 16, 14, FALSE)) {
             __wpadSetFSConfig(chan, data + 16);
         }
-        break;
-
-    case WPAD_DEV_CLASSIC:
+    } else if (p->devType == WPAD_DEV_CLASSIC) {
         if (fn_80668A40(data, 14, FALSE)) {
             fn_80668B80(chan, data);
         } else {
             fn_80668B80(chan, data + 16);
         }
-        break;
-
-    case WPAD_DEV_MOTION_PLUS:
-    case WPAD_DEV_MPLS_PT_FS:
-    case WPAD_DEV_MPLS_PT_CLASSIC:
-    case WPAD_DEV_MPLS_PT_UNKNOWN:
+    } else if (p->devType == WPAD_DEV_MOTION_PLUS ||
+               p->devType == WPAD_DEV_MPLS_PT_FS ||
+               p->devType == WPAD_DEV_MPLS_PT_CLASSIC ||
+               p->devType == WPAD_DEV_MPLS_PT_UNKNOWN) {
         p->UNK_0x939 = 5;
 
         p->extConfig.mp.fast.pitchZero = p->extConfig.mp.fast.yawZero =
@@ -565,19 +566,14 @@ static void __wpadGetExtConfig(s32 chan, s32 result) {
 
         p->lastMpId = p->extConfig.mp.id;
         p->lastMpCrc = p->extConfig.mp.crc;
-        break;
-
-    case WPAD_DEV_BALANCE_CHECKER:
+    } else if (p->devType == WPAD_DEV_BALANCE_CHECKER) {
         if (p->wmReadLength == 1) {
             return;
         }
-        break;
-
-    case WPAD_DEV_VSM:
+    } else if (p->devType == WPAD_DEV_VSM) {
         if (p->wmReadLength != 32) {
             return;
         }
-        break;
     }
 
     if (p->extensionCB != NULL) {
@@ -677,8 +673,8 @@ static void __wpadGetExtType(s32 chan, s32 result) {
 
             case 3:
                 if (__OSInIPL) {
-                    _wpadDevMode[chan] = WPAD_DEV_MODE_CLASSIC_REDUCED;
                     _wpadDevType[chan] = WPAD_DEV_CLASSIC;
+                    _wpadDevMode[chan] = WPAD_DEV_MODE_CLASSIC_REDUCED;
                     _wpadCLCompt[chan] = TRUE;
                     break;
                 }
@@ -798,9 +794,8 @@ static void __wpadGetExtType(s32 chan, s32 result) {
         p->savedDevType = _wpadDevType[chan];
         p->extWasDetached = FALSE;
 
-        switch (_wpadDevType[chan]) {
-        case WPAD_DEV_FUTURE:
-        case WPAD_DEV_NOT_SUPPORTED:
+        if (_wpadDevType[chan] == WPAD_DEV_FUTURE ||
+            _wpadDevType[chan] == WPAD_DEV_NOT_SUPPORTED) {
             p->devType = _wpadDevType[chan];
             p->devMode = _wpadDevMode[chan];
 
@@ -808,16 +803,13 @@ static void __wpadGetExtType(s32 chan, s32 result) {
                 p->extensionCB(chan, p->devType);
             }
             return;
-
-        case WPAD_DEV_MOTION_PLUS:
-        case WPAD_DEV_MPLS_PT_FS:
-        case WPAD_DEV_MPLS_PT_CLASSIC:
-        case WPAD_DEV_MPLS_PT_UNKNOWN:
+        } else if (_wpadDevType[chan] == WPAD_DEV_MOTION_PLUS ||
+                   _wpadDevType[chan] == WPAD_DEV_MPLS_PT_FS ||
+                   _wpadDevType[chan] == WPAD_DEV_MPLS_PT_CLASSIC ||
+                   _wpadDevType[chan] == WPAD_DEV_MPLS_PT_UNKNOWN) {
             __wpadResetCertification(chan);
             p->mpVersion = data[7];
-            break;
-
-        default:
+        } else {
             if (fn_80669660(_wpadDevType[chan])) {
                 p->extState = WPAD_STATE_EXT_ENCRYPTED;
                 WPADiCreateKey(chan);
@@ -843,7 +835,6 @@ static void __wpadGetExtType(s32 chan, s32 result) {
                 WPADiSendWriteDataCmd(queue, 0xAA, WM_REG_EXTENSION_CERT_CHALLENGE,
                                       __wpadAbortInitExtension);
             }
-            break;
         }
 
         WPADiSendReadData(queue, p->wmReadDataBuf, WM_EXTENSION_CONFIG_SIZE,
@@ -859,8 +850,8 @@ static void __wpadGetExtType(s32 chan, s32 result) {
 static void __wpadGetGameInfo(s32 chan, s32 result, u8 index) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     u8* data = p->wmReadDataPtr;
-    u32 sum = 0;
     u32 i;
+    u32 sum = 0;
 
     if (result == WPAD_ERR_OK) {
         for (i = 0; i < offsetof(WPADGameInfo, checksum); i++) {
@@ -970,8 +961,9 @@ static inline void __wpadCopyLastStatus(u8 chan, WPADStatusEx* status) {
 static void __a1_20_status_report(u8 chan, u8* data, WPADStatusEx* status) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     BOOL attached = p->wpInfo.attach;
-    WPADExtensionCallback callback;
     BOOL enabled = OSDisableInterrupts();
+    WPADExtensionCallback callback;
+    u16 button;
 
     if (!p->handshakeFinished) {
         OSRestoreInterrupts(enabled);
@@ -1005,8 +997,8 @@ static void __a1_20_status_report(u8 chan, u8* data, WPADStatusEx* status) {
 
     if (p->wpInfo.attach) {
         if (!attached) {
-            callback = p->extensionCB;
             _wpadExtInitRetryCnt[chan] = 0;
+            callback = p->extensionCB;
             __wpadInitExtension(chan);
             p->devType = WPAD_DEV_UNKNOWN;
             p->devMode = WPAD_DEV_MODE_NORMAL;
@@ -1040,7 +1032,10 @@ static void __a1_20_status_report(u8 chan, u8* data, WPADStatusEx* status) {
     }
 
     __wpadCopyLastStatus(chan, status);
-    status->button = MAKE_BUTTON(data) |
+
+    button = data[RPT_BTN1] << 8;
+    button |= data[RPT_BTN0];
+    status->button = (button & HID_BUTTON_MASK) |
                      (status->button & (WPAD_BUTTON_FS_C | WPAD_BUTTON_FS_Z));
 
     if (status->dev != p->devType) {
@@ -1076,13 +1071,14 @@ static inline void __wpadGetMPExtType(s32 chan, s32 result) {
 static void __a1_21_user_data(u8 chan, u8* data, WPADStatusEx* status) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     BOOL enabled = OSDisableInterrupts();
-    u8 err = data[RPT21_SIZE_ERR] & 0x0F;
-    u8 size;
     u16 addr;
     u16 readAddr;
+    u8 err = data[RPT21_SIZE_ERR] & 0x0F;
+    u8 size;
     u16 readType;
     s16 offset;
     s32 result;
+    u16 button;
 
     if (err != 0) {
         p->wmReadHadError = -1;
@@ -1099,7 +1095,8 @@ static void __a1_21_user_data(u8 chan, u8* data, WPADStatusEx* status) {
     }
 
     size = (data[RPT21_SIZE_ERR] >> 4) + 1;
-    addr = (data[RPT21_ADDR0] << 8) | data[RPT21_ADDR1];
+    addr = data[RPT21_ADDR0] << 8;
+    addr |= data[RPT21_ADDR1];
     readAddr = p->wmReadAddress;
     readType = p->wmReadAddress >> 16;
     offset = addr - readAddr;
@@ -1171,7 +1168,10 @@ static void __a1_21_user_data(u8 chan, u8* data, WPADStatusEx* status) {
     }
 
     __wpadCopyLastStatus(chan, status);
-    status->button = MAKE_BUTTON(data) |
+
+    button = data[RPT_BTN1] << 8;
+    button |= data[RPT_BTN0];
+    status->button = (button & HID_BUTTON_MASK) |
                      (status->button & (WPAD_BUTTON_FS_C | WPAD_BUTTON_FS_Z));
 
     if (status->dev != p->devType) {
@@ -1186,9 +1186,14 @@ static void __a1_22_ack(u8 chan, u8* data, WPADStatusEx* status) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     BOOL enabled = OSDisableInterrupts();
     s32 result;
+    u8 reportID;
+    u16 button;
 
     __wpadCopyLastStatus(chan, status);
-    status->button = MAKE_BUTTON(data) |
+
+    button = data[RPT_BTN1] << 8;
+    button |= data[RPT_BTN0];
+    status->button = (button & HID_BUTTON_MASK) |
                      (status->button & (WPAD_BUTTON_FS_C | WPAD_BUTTON_FS_Z));
 
     if (status->dev != p->devType) {
@@ -1196,13 +1201,15 @@ static void __a1_22_ack(u8 chan, u8* data, WPADStatusEx* status) {
         status->err = WPAD_ERR_INVALID;
     }
 
+    reportID = data[RPT22_ACKED_RPT_ID];
+
     if (data[RPT22_ERR_CODE] == 0) {
         result = WPAD_ERR_OK;
     } else {
         result = WPAD_ERR_TRANSFER;
     }
 
-    if (p->lastReportID == data[RPT22_ACKED_RPT_ID]) {
+    if (p->lastReportID == reportID) {
         if (p->cmdBlkCB != NULL) {
             p->cmdBlkCB(chan, result);
             p->cmdBlkCB = NULL;
@@ -1262,9 +1269,9 @@ static void __parse_dpd_data(s32 chan, WPADStatusEx** status, u8 fmt, u8* data,
         }
     } else if (fmt == WPAD_DPD_BASIC) {
         for (i = 0; i < WPAD_MAX_DPD_OBJECTS; i++) {
-            x = data[i * 3 - i / 2 + 0];
-            y = data[i * 3 - i / 2 + 1];
-            xy = data[i / 2 + i * 2 + 2];
+            x = *(data + i * 3 - i / 2);
+            y = *(data + i * 3 - i / 2 + 1);
+            xy = data[i / 2 * 5 + 2];
 
             if (i % 2 == 0) {
                 (*status)->obj[i].x = (s16)(x & 0xFF) | ((xy & 0x30) << 4);
@@ -1392,8 +1399,7 @@ static void __parse_cl_data(s32 chan, WPADStatusEx** status, s32 devMode,
         (*cl)->clLStickX = (data[0] & 0x3F) << 4;
         (*cl)->clLStickY = (data[1] & 0x3F) << 4;
         (*cl)->clRStickX =
-            (s16)((s16)(data[2] >> 7) |
-                  (((data[0] >> 3) & 0x18) | ((data[1] >> 5) & 0x06)))
+            (s16)((s16)(data[2] >> 7) | ((s16)((s16)(data[0] >> 3) & 0x18) | (s16)((s16)(data[1] >> 5) & 0x06)))
             << 5;
         (*cl)->clRStickY = (data[2] & 0x1F) << 5;
         (*cl)->clTriggerL =
@@ -1542,6 +1548,7 @@ static void fn_8066B950(s32 chan, WPADStatusEx** status, u32 devMode, u8* data,
     s16 stickX;
     s16 stickY;
     u8 connected;
+    u8 index;
 
     if (p->UNK_0x939 != 0) {
         p->UNK_0x939--;
@@ -1564,7 +1571,8 @@ static void fn_8066B950(s32 chan, WPADStatusEx** status, u32 devMode, u8* data,
         }
     } else if (devMode == WPAD_DEV_MODE_MPLS_PT_FS ||
                devMode == WPAD_DEV_MODE_MPLS_PT_CLASSIC) {
-        last = (WPADMPStatus*)p->rxBufs[p->rxBufIndex == 0];
+        index = p->rxBufIndex == 0;
+        last = (WPADMPStatus*)p->rxBufs[index];
 
         if (data[5] & 0x01) {
             (*mp)->stat = 0;
@@ -1636,8 +1644,7 @@ static void fn_8066B950(s32 chan, WPADStatusEx** status, u32 devMode, u8* data,
                     (*mp)->ext.cl.clLStickX = (data[0] & 0x3E) << 4;
                     (*mp)->ext.cl.clLStickY = (data[1] & 0x3E) << 4;
                     (*mp)->ext.cl.clRStickX =
-                        (s16)((s16)(data[2] >> 7) |
-                  (((data[0] >> 3) & 0x18) | ((data[1] >> 5) & 0x06)))
+                        (s16)((s16)(data[2] >> 7) | ((s16)((s16)(data[0] >> 3) & 0x18) | (s16)((s16)(data[1] >> 5) & 0x06)))
             << 5;
                     (*mp)->ext.cl.clRStickY = (data[2] & 0x1F) << 5;
                     (*mp)->ext.cl.clTriggerL =
@@ -1840,9 +1847,9 @@ static inline void __parse_tr_data(WPADStatusEx** status, u8* data) {
 static inline void __parse_29_data(WPADStatusEx** status, u8* data) {
     WPAD29Status** st = (WPAD29Status**)status;
 
-    (*st)->at_0x2a = (s16)(data[0] & 0xFF) | ((data[2] & 0x0F) << 8);
-    (*st)->at_0x2c = (s16)(data[1] & 0xFF) | ((data[2] & 0xF0) << 4);
-    (*st)->at_0x2e = (s16)(data[3] & 0xFF) | ((data[5] & 0x0C) << 6);
+    (*st)->at_0x2a = ((data[2] & 0x0F) << 8) | (s16)(data[0] & 0xFF);
+    (*st)->at_0x2c = ((data[2] & 0xF0) << 4) | (s16)(data[1] & 0xFF);
+    (*st)->at_0x2e = ((data[5] & 0x0C) << 6) | (s16)(data[3] & 0xFF);
     (*st)->button |= (~data[5] & 0x03) << 13;
 }
 
@@ -1887,56 +1894,40 @@ static void __wpadParseExt(s32 chan, WPADStatusEx* status, u8 devMode, u8* data,
         p->extErrCount = 0;
         WPADiDecode(chan, p->lastExtData, p->lastExtSize, 0);
 
-        switch (p->devType) {
-        case WPAD_DEV_FREESTYLE:
+        if (p->devType == WPAD_DEV_FREESTYLE) {
             __parse_fs_data(chan, &status, p->lastExtData);
-            break;
-
-        case WPAD_DEV_CLASSIC:
-        case WPAD_DEV_GUITAR:
-        case WPAD_DEV_DRUM:
-        case WPAD_DEV_TAIKO:
-        case WPAD_DEV_TURNTABLE:
+        } else if (p->devType == WPAD_DEV_CLASSIC ||
+                   p->devType == WPAD_DEV_GUITAR ||
+                   p->devType == WPAD_DEV_DRUM ||
+                   p->devType == WPAD_DEV_TAIKO ||
+                   p->devType == WPAD_DEV_TURNTABLE) {
             __parse_cl_data(chan, &status, p->devMode, p->lastExtData,
                             p->lastExtSize);
-            break;
-
-        case WPAD_DEV_BULK_1:
-        case WPAD_DEV_BULK_2:
-        case WPAD_DEV_BULK_3:
-        case WPAD_DEV_BULK_4:
-        case WPAD_DEV_BULK_5:
-        case WPAD_DEV_BULK_6:
-        case WPAD_DEV_BULK_7:
-        case WPAD_DEV_BULK_8:
+        } else if (p->devType == WPAD_DEV_BULK_1 ||
+                   p->devType == WPAD_DEV_BULK_2 ||
+                   p->devType == WPAD_DEV_BULK_3 ||
+                   p->devType == WPAD_DEV_BULK_4 ||
+                   p->devType == WPAD_DEV_BULK_5 ||
+                   p->devType == WPAD_DEV_BULK_6 ||
+                   p->devType == WPAD_DEV_BULK_7 ||
+                   p->devType == WPAD_DEV_BULK_8) {
             __parse_bk_data(&status, p->lastExtData, p->lastExtSize);
-            break;
-
-        case WPAD_DEV_TRAIN:
+        } else if (p->devType == WPAD_DEV_TRAIN) {
             __parse_tr_data(&status, p->lastExtData);
-            break;
-
-        case WPAD_DEV_29:
+        } else if (p->devType == WPAD_DEV_29) {
             __parse_29_data(&status, p->lastExtData);
-            break;
-
-        case WPAD_DEV_BALANCE_CHECKER:
+        } else if (p->devType == WPAD_DEV_BALANCE_CHECKER) {
             fn_8066B6D0(chan, &status, p->devMode, p->lastExtData,
                         p->lastExtSize);
-            break;
-
-        case WPAD_DEV_VSM:
+        } else if (p->devType == WPAD_DEV_VSM) {
             __parse_vs_data(chan, &status, p->dataFormat, p->lastExtData,
                             p->lastExtSize);
-            break;
-
-        case WPAD_DEV_MOTION_PLUS:
-        case WPAD_DEV_MPLS_PT_FS:
-        case WPAD_DEV_MPLS_PT_CLASSIC:
-        case WPAD_DEV_MPLS_PT_UNKNOWN:
+        } else if (p->devType == WPAD_DEV_MOTION_PLUS ||
+                   p->devType == WPAD_DEV_MPLS_PT_FS ||
+                   p->devType == WPAD_DEV_MPLS_PT_CLASSIC ||
+                   p->devType == WPAD_DEV_MPLS_PT_UNKNOWN) {
             fn_8066B950(chan, &status, p->devMode, p->lastExtData,
                         p->lastExtSize);
-            break;
         }
     }
 

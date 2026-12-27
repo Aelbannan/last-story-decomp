@@ -82,8 +82,7 @@ typedef struct mem_pool_obj {
 
 //not present in the retail binary (dead-stripped); kept commented out for reference
 //mem_pool_obj __malloc_pool;
-static int initialized = 0;
-
+void Block_link(Block*, SubBlock*);
 static SubBlock* SubBlock_merge_prev(SubBlock*, SubBlock**);
 static void SubBlock_merge_next(SubBlock*, SubBlock**);
 
@@ -101,7 +100,13 @@ static const unsigned long fix_pool_sizes[] = {4, 12, 20, 36, 52, 68};
     *(unsigned long*)((char*)(ths) + this_size) &= ~0x4;                                                                                   \
     *(unsigned long*)((char*)(ths) + this_size - sizeof(unsigned long)) = this_size
 
+#define SubBlock_set_alloc(ths)                                                                                                            \
+    unsigned long this_size = SubBlock_size((ths));                                                                                        \
+    (ths)->size |= 0x2;                                                                                                                    \
+    *(unsigned long*)((char*)(ths) + this_size) |= 0x4
+
 #define SubBlock_is_free(ths) !((ths)->size & 2)
+#define SubBlock_is_prev_alloc(ths) ((ths)->size & 4)
 #define SubBlock_set_size(ths, sz)                                                                                                         \
     (ths)->size &= ~BLOCK_SIZE_MASK;                                                                                                            \
     (ths)->size |= (sz) & BLOCK_SIZE_MASK;                                                                                                      \
@@ -119,9 +124,106 @@ static const unsigned long fix_pool_sizes[] = {4, 12, 20, 36, 52, 68};
 
 #define Block_empty(ths) (_sb = (SubBlock*)((Block*)(ths) + 1)), SubBlock_is_free(_sb) && SubBlock_size(_sb) == Block_size((ths)) - 24
 
-//not present in the retail binary; kept commented out for reference
-//void Block_subBlock(){
-//}
+static void SubBlock_construct(SubBlock* ths, unsigned long size, Block* bp, int prev_alloc, int this_alloc) {
+    ths->block = (Block*)((unsigned long)bp | 0x1);
+    ths->size = size;
+
+    if(prev_alloc) ths->size |= 0x4;
+
+    if(this_alloc) {
+        ths->size |= 0x2;
+        *(unsigned long*)((char*)ths + size) |= 0x4;
+    } else {
+        *(unsigned long*)((char*)ths + size - sizeof(unsigned long)) = size;
+    }
+}
+
+static SubBlock* SubBlock_split(SubBlock* ths, unsigned long sz) {
+    unsigned long origsize = SubBlock_size(ths);
+    int isfree = SubBlock_is_free(ths);
+    int isprevalloc = SubBlock_is_prev_alloc(ths);
+    SubBlock* np = (SubBlock*)((char*)ths + sz);
+    Block* bp = SubBlock_block(ths);
+
+    SubBlock_construct(ths, sz, bp, isprevalloc, !isfree);
+    SubBlock_construct(np, origsize - sz, bp, !isfree, !isfree);
+
+    if(isfree) {
+        np->next = ths->next;
+        np->next->prev = np;
+        np->prev = ths;
+        ths->next = np;
+    }
+
+    return np;
+}
+
+static void Block_construct(Block* ths, unsigned long size) {
+    SubBlock* sb;
+
+    ths->size = size | 3;
+    *(unsigned long*)((char*)ths + size - 2 * sizeof(unsigned long)) = ths->size;
+
+    sb = (SubBlock*)((char*)ths + sizeof(Block));
+    SubBlock_construct(sb, size - sizeof(Block) - 2 * sizeof(unsigned long), ths, 0, 0);
+
+    ths->max_size = size - sizeof(Block) - 2 * sizeof(unsigned long);
+    Block_start(ths) = 0;
+    Block_link(ths, sb);
+}
+
+static void Block_unlink(Block* ths, SubBlock* sb) {
+    SubBlock** st;
+    SubBlock_set_alloc(sb);
+    st = &Block_start(ths);
+
+    if(*st == sb) *st = sb->next;
+
+    if(*st == sb) {
+        *st = 0;
+        ths->max_size = 0;
+    } else {
+        sb->next->prev = sb->prev;
+        sb->prev->next = sb->next;
+    }
+}
+
+static SubBlock* Block_subBlock(Block* ths, unsigned long size, unsigned long* size_received) {
+    SubBlock* st;
+    SubBlock* sb;
+    unsigned long sb_size;
+    unsigned long max_size;
+
+    st = Block_start(ths);
+    if(st == 0) {
+        ths->max_size = 0;
+        return 0;
+    }
+
+    sb = st;
+    sb_size = SubBlock_size(sb);
+    max_size = sb_size;
+
+    while(sb_size < size) {
+        sb = sb->next;
+        sb_size = SubBlock_size(sb);
+        if(max_size < sb_size) max_size = sb_size;
+
+        if(sb == st) {
+            ths->max_size = max_size;
+            if(size_received != 0) *size_received = max_size - 8;
+            return 0;
+        }
+    }
+
+    if(sb_size - size >= 80) SubBlock_split(sb, size);
+
+    Block_start(ths) = sb->next;
+    Block_unlink(ths, sb);
+
+    if(size_received != 0) *size_received = SubBlock_size(sb) - 8;
+    return sb;
+}
 
 void Block_link(Block* ths, SubBlock* sb) {
     SubBlock** st;
@@ -217,12 +319,94 @@ static Block* __unlink(__mem_pool_obj* pool_obj, Block* bp) {
     return result;
 }
 
-//not present in the retail binary; kept commented out for reference
-//void allocate_from_var_pools(){
-//}
+static inline Block* link_new_block(__mem_pool_obj* pool_obj, unsigned long size) {
+    Block* bp;
 
-//void soft_allocate_from_var_pools(){
-//}
+    size += sizeof(Block) + 2 * sizeof(unsigned long);
+    size = (size + 7) & BLOCK_SIZE_MASK;
+    if(size < 0x10000) size = 0x10000;
+
+    bp = (Block*)__sys_alloc(size);
+    if(bp == 0) return 0;
+
+    Block_construct(bp, size);
+
+    if(pool_obj->start_ != 0) {
+        bp->prev = pool_obj->start_->prev;
+        bp->prev->next = bp;
+        bp->next = pool_obj->start_;
+        pool_obj->start_->prev = bp;
+        pool_obj->start_ = bp;
+    } else {
+        pool_obj->start_ = bp;
+        bp->prev = bp;
+        bp->next = bp;
+    }
+
+    return bp;
+}
+
+static void* allocate_from_var_pools(__mem_pool_obj* pool_obj, unsigned long size, unsigned long* size_received) {
+    Block* bp;
+    SubBlock* ptr;
+
+    if(size_received != 0) *size_received = 0;
+
+    size += 8;
+    size = (size + 7) & BLOCK_SIZE_MASK;
+    if(size < 80) size = 80;
+
+    bp = pool_obj->start_ != 0 ? pool_obj->start_ : link_new_block(pool_obj, size);
+    if(bp == 0) return 0;
+
+    for(;;) {
+        if(size <= bp->max_size) {
+            ptr = Block_subBlock(bp, size, size_received);
+            if(ptr != 0) {
+                pool_obj->start_ = bp;
+                break;
+            }
+        }
+        bp = bp->next;
+        if(bp == pool_obj->start_) {
+            bp = link_new_block(pool_obj, size);
+            if(bp == 0) return 0;
+            ptr = Block_subBlock(bp, size, size_received);
+            break;
+        }
+    }
+
+    return (char*)ptr + 8;
+}
+
+static void* soft_allocate_from_var_pools(__mem_pool_obj* pool_obj, unsigned long size, unsigned long* size_received) {
+    Block* bp;
+    SubBlock* ptr;
+
+    size += 8;
+    size = (size + 7) & BLOCK_SIZE_MASK;
+    if(size < 80) size = 80;
+
+    *size_received = 0;
+
+    bp = pool_obj->start_;
+    if(bp == 0) return 0;
+
+    for(;;) {
+        if(size <= bp->max_size) {
+            ptr = Block_subBlock(bp, size, 0);
+            if(ptr != 0) {
+                pool_obj->start_ = bp;
+                break;
+            }
+        }
+        if(bp->max_size > 8 && *size_received < bp->max_size - 8) *size_received = bp->max_size - 8;
+        bp = bp->next;
+        if(bp == pool_obj->start_) return 0;
+    }
+
+    return (char*)ptr + 8;
+}
 
 static void deallocate_from_var_pools(__mem_pool_obj* pool_obj, void* ptr) {
     SubBlock* sb = SubBlock_from_pointer(ptr);
@@ -237,9 +421,35 @@ static void deallocate_from_var_pools(__mem_pool_obj* pool_obj, void* ptr) {
     }
 }
 
-//not present in the retail binary; kept commented out for reference
-//void FixBlock_construct(){
-//}
+static void FixBlock_construct(FixBlock* ths, FixBlock* prev, FixBlock* next, unsigned long index, FixSubBlock* chunk,
+                               unsigned long chunk_size) {
+    unsigned long fixSubBlock_size;
+    unsigned long n;
+    unsigned long i;
+    char* p;
+
+    ths->prev_ = prev;
+    ths->next_ = next;
+    prev->next_ = ths;
+    next->prev_ = ths;
+    ths->client_size_ = fix_pool_sizes[index];
+
+    fixSubBlock_size = fix_pool_sizes[index] + sizeof(unsigned long);
+    n = chunk_size / fixSubBlock_size;
+    p = (char*)chunk;
+
+    for(i = 0; i < n - 1; i++) {
+        char* np = p + fixSubBlock_size;
+        ((FixSubBlock*)p)->block_ = ths;
+        ((FixSubBlock*)p)->next_ = (FixSubBlock*)np;
+        p = np;
+    }
+
+    ((FixSubBlock*)p)->block_ = ths;
+    ((FixSubBlock*)p)->next_ = 0;
+    ths->start_ = chunk;
+    ths->n_allocated_ = 0;
+}
 
 static inline void __init_pool_obj(__mem_pool* pool_obj) {
     memset(pool_obj, 0, sizeof(__mem_pool_obj));
@@ -256,9 +466,79 @@ static __mem_pool* get_malloc_pool(void) {
     return &protopool;
 }
 
-//not present in the retail binary; kept commented out for reference
-//void allocate_from_fixed_pools(){
-//}
+static void* allocate_from_fixed_pools(__mem_pool_obj* pool_obj, unsigned long size, unsigned long* size_received) {
+    unsigned long i = 0;
+    FixSubBlock* p;
+    FixStart* fs;
+
+    while(size > fix_pool_sizes[i]) {
+        ++i;
+    }
+
+    fs = &pool_obj->fix_start[i];
+
+    if(fs->head_ == 0 || fs->head_->start_ == 0) {
+        FixBlock* b;
+        unsigned long max_free;
+        unsigned long size_avail;
+        unsigned long n = (0x1000 - sizeof(FixBlock)) / (fix_pool_sizes[i] + sizeof(unsigned long));
+        unsigned long save_n;
+        unsigned long chunk_size;
+
+        if(n > 256) n = 256;
+        save_n = n;
+
+        while(n >= 10) {
+            b = (FixBlock*)soft_allocate_from_var_pools(
+                pool_obj, n * (fix_pool_sizes[i] + sizeof(unsigned long)) + sizeof(FixBlock), &max_free);
+            if(b != 0) break;
+
+            if(max_free > sizeof(FixBlock)) {
+                n = (max_free - sizeof(FixBlock)) / (fix_pool_sizes[i] + sizeof(unsigned long));
+            } else {
+                n = 0;
+            }
+        }
+
+        if(b == 0) {
+            n = save_n;
+            for(;;) {
+                b = (FixBlock*)allocate_from_var_pools(
+                    pool_obj, n * (fix_pool_sizes[i] + sizeof(unsigned long)) + sizeof(FixBlock), &size_avail);
+                if(b != 0) break;
+                n = size_avail / (fix_pool_sizes[i] + sizeof(unsigned long) + sizeof(FixBlock));
+
+                if(n < 10) {
+                    if(size_received != 0) *size_received = 0;
+                    return 0;
+                }
+            }
+        }
+
+        chunk_size = __msize_inline(b);
+
+        if(fs->head_ == 0) {
+            fs->head_ = b;
+            fs->tail_ = b;
+        }
+
+        FixBlock_construct(b, fs->tail_, fs->head_, i, (FixSubBlock*)(b + 1), chunk_size - sizeof(FixBlock));
+        fs->head_ = b;
+    }
+
+    p = fs->head_->start_;
+    fs->head_->start_ = p->next_;
+    ++fs->head_->n_allocated_;
+
+    if(fs->head_->start_ == 0) {
+        fs->head_ = fs->head_->next_;
+        fs->tail_ = fs->tail_->next_;
+    }
+
+    if(size_received != 0) *size_received = fix_pool_sizes[i];
+
+    return (char*)p + sizeof(unsigned long);
+}
 
 void deallocate_from_fixed_pools(__mem_pool_obj* pool_obj, void* ptr, unsigned long size) {
     unsigned long i = 0;
@@ -316,27 +596,67 @@ void deallocate_from_fixed_pools(__mem_pool_obj* pool_obj, void* ptr, unsigned l
     }
 }
 
-//not present in the retail binary; kept commented out for reference
-//void __pool_allocate_resize(){
-//}
+static int __pool_allocate_resize(__mem_pool* pool, void* ptr, unsigned long size, unsigned long* size_received) {
+    unsigned long origsize = __msize_inline(ptr);
 
-//void __msize(){
-//}
+    if(size == origsize) {
+        if(size_received != 0) *size_received = origsize;
+        return 1;
+    }
 
-//void __pool_alloc(){
-//}
+    if(classify(ptr)) {
+        unsigned long new_size;
+        SubBlock* sb;
+        SubBlock* next;
+        unsigned long sb_size;
 
-//void __allocate_size(){
-//}
+        if(size > 0xFFFFFF7F) size = 0xFFFFFF7F;
 
-//void __allocate(){
-//}
+        new_size = (size + 8 + 7) & BLOCK_SIZE_MASK;
+        if(new_size < 80) new_size = 80;
 
-//void __allocate_resize(){
-//}
+        sb = SubBlock_from_pointer(ptr);
+        sb_size = origsize + 8;
+        next = (SubBlock*)((char*)sb + sb_size);
 
-//void __allocate_expand(){
-//}
+        if(SubBlock_is_free(next) && new_size <= sb_size + SubBlock_size(next)) {
+            Block* bp = SubBlock_block(sb);
+            SubBlock_merge_next(sb, &Block_start(bp));
+            sb_size = SubBlock_size(sb);
+        }
+
+        if(sb_size >= new_size + 80) {
+            SubBlock* np = SubBlock_split(sb, new_size);
+            Block_link(SubBlock_block(sb), np);
+            sb_size = SubBlock_size(sb);
+        }
+
+        if(size_received != 0) *size_received = sb_size - 8;
+
+        if(size > origsize) {
+            if(size_received != 0 && size > sb_size - 8 && SubBlock_is_free(next)) {
+                *size_received += SubBlock_size(next);
+            }
+            return size <= sb_size - 8;
+        }
+        return sb_size - 8 < origsize;
+    }
+
+    if(size_received != 0) *size_received = origsize;
+    return 0;
+}
+
+static inline void* __pool_alloc(__mem_pool* pool, unsigned long size) {
+    __mem_pool_obj* pool_obj = (__mem_pool_obj*)pool;
+
+    if(size > 0xFFFFFFCF) return 0;
+
+    if(size <= 68) {
+        return allocate_from_fixed_pools(pool_obj, size, 0);
+    } else {
+        return allocate_from_var_pools(pool_obj, size, 0);
+    }
+}
 
 static inline void __pool_free(__mem_pool* pool, void* ptr) {
     __mem_pool_obj* pool_obj;
@@ -356,29 +676,48 @@ static inline void __pool_free(__mem_pool* pool, void* ptr) {
     }
 }
 
-//not present in the retail binary; kept commented out for reference
-//void __pool_realloc(){
-//}
+static inline void* __pool_realloc(__mem_pool* pool, void* ptr, unsigned long size) {
+    void* new_ptr;
+    unsigned long origsize;
 
-//void __pool_alloc_clear(){
-//}
+    if(ptr == 0) return __pool_alloc(pool, size);
 
-//void malloc(){
-//}
+    if(size == 0) {
+        __pool_free(pool, ptr);
+        return 0;
+    }
+
+    origsize = __msize_inline(ptr);
+    if(__pool_allocate_resize(pool, ptr, size, 0) || size <= origsize) return ptr;
+
+    new_ptr = __pool_alloc(pool, size);
+    if(new_ptr != 0) {
+        memcpy(new_ptr, ptr, origsize);
+        __pool_free(pool, ptr);
+    }
+    return new_ptr;
+}
+
+static inline void* __pool_alloc_clear(__mem_pool* pool, unsigned long size) {
+    void* ptr = __pool_alloc(pool, size);
+
+    if(ptr != 0) memset(ptr, 0, size);
+    return ptr;
+}
+
+void* malloc(size_t size) {
+    if(size > 0) return __pool_alloc(get_malloc_pool(), size);
+    return 0;
+}
 
 void free(void* ptr) {
     __pool_free(get_malloc_pool(), ptr);
 }
 
-//not present in the retail binary; kept commented out for reference
-//void realloc(){
-//}
+void* realloc(void* ptr, size_t size) {
+    return __pool_realloc(get_malloc_pool(), ptr, size);
+}
 
-//void calloc(){
-//}
-
-//void __pool_free_all(){
-//}
-
-//void __malloc_free_all(){
-//}
+void* calloc(size_t count, size_t size) {
+    return __pool_alloc_clear(get_malloc_pool(), size * count);
+}

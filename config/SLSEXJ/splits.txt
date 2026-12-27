@@ -3977,6 +3977,10 @@ revolution/dvd/dvd_broadway.c:
 
 revolution/vi/vi.c:
 	.text       start:0x80602D30 end:0x806056D0
+	.data       start:0x807ABA10 end:0x807ABF68
+	.bss        start:0x807D14A0 end:0x807D1610
+	.sdata      start:0x8087E808 end:0x8087E828
+	.sbss       start:0x8087FDE0 end:0x8087FE90
 
 revolution/vi/i2c.c:
 	.text       start:0x806056D0 end:0x80605FE4
@@ -3985,6 +3989,10 @@ revolution/vi/i2c.c:
 
 revolution/vi/vi3in1.c:
 	.text       start:0x80605FF0 end:0x80607740
+	.data       start:0x807ABF68 end:0x807AC578
+	.bss        start:0x807D1610 end:0x807D1630
+	.sdata      start:0x8087E830 end:0x8087E840
+	.sbss       start:0x8087FE98 end:0x8087FEB0
 
 revolution/pad/Pad.c:
 	.text       start:0x80607740 end:0x8060779C
@@ -4728,7 +4736,10 @@ MetroTRK/target_options.c:
 	.sbss       start:0x80880338 end:0x80880340
 
 MSL_C/MSL_Common/alloc.c:
-	.text       start:0x8067A238 end:0x8067B46C
+	.text       start:0x8067A034 end:0x8067B46C
+	.rodata     start:0x80765240 end:0x80765258
+	.bss        start:0x80832468 end:0x808324A0
+	.sbss       start:0x80880340 end:0x80880348
 
 MSL_C/MSL_Common/ansi_files.c:
 	.text       start:0x8067B46C end:0x8067B600
@@ -5576,6 +5587,7 @@ snd/snd_AxManager.cpp:
 
 snd/snd_AxVoice.cpp:
 	.text       start:0x80705340 end:0x807080B4
+	.sdata2     start:0x80889020 end:0x80889048
 
 snd/snd_AxVoiceManager.cpp:
 	.text       start:0x807080C0 end:0x80708AE8

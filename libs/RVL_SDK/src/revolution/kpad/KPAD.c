@@ -334,10 +334,11 @@ void read_kpad_button(KPADInternal* kp, u32 dev_type, u32 count, u32 buttons,
         dev_type == WPAD_DEV_CLASSIC || dev_type == WPAD_DEV_MPLS_PT_CLASSIC) {
         u32 change;
         u32 old;
+        u32 hold;
 
+        hold = kp->ex_reset_req ? 0 : cl_buttons;
         old = kp->status.ex_status.cl.hold & 0xFFFF;
-        kp->status.ex_status.cl.hold =
-            (kp->ex_reset_req ? 0 : cl_buttons) & 0xFFFF;
+        kp->status.ex_status.cl.hold = hold & 0xFFFF;
 
         change = kp->status.ex_status.cl.hold ^ old;
         kp->status.ex_status.cl.trig = change & kp->status.ex_status.cl.hold;
@@ -910,15 +911,14 @@ void calc_dpd_variable(KPADInternal* kp, s8 valid_fg) {
         }
     }
 
-    f1 = kp->sec_nrm.x * kp->sec_nrm_hori.x + kp->sec_nrm.y * kp->sec_nrm_hori.y;
-    f2 = -kp->sec_nrm.y * kp->sec_nrm_hori.x + kp->sec_nrm.x * kp->sec_nrm_hori.y;
     pos.x = (kp->kobj_regular[0].center.x + kp->kobj_regular[1].center.x) * 0.5f;
     pos.y = (kp->kobj_regular[0].center.y + kp->kobj_regular[1].center.y) * 0.5f;
-    vec.y = f2 * pos.x + f1 * pos.y;
+    f1 = kp->sec_nrm.x * kp->sec_nrm_hori.x + kp->sec_nrm.y * kp->sec_nrm_hori.y;
+    f2 = -kp->sec_nrm.y * kp->sec_nrm_hori.x + kp->sec_nrm.x * kp->sec_nrm_hori.y;
     vec.x = f1 * pos.x - f2 * pos.y;
-
-    vec.y = (kp->center_org.y - vec.y) * kp->dpd2pos_scale;
+    vec.y = f2 * pos.x + f1 * pos.y;
     vec.x = (kp->center_org.x - vec.x) * kp->dpd2pos_scale;
+    vec.y = (kp->center_org.y - vec.y) * kp->dpd2pos_scale;
     pos.x = -kp->accXY_nrm_hori.y * vec.x + kp->accXY_nrm_hori.x * vec.y;
     pos.y = -kp->accXY_nrm_hori.x * vec.x - kp->accXY_nrm_hori.y * vec.y;
     kp->hard_pos = pos;
@@ -1015,18 +1015,18 @@ void read_kpad_dpd(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
         }
     } while (--op >= kp->kobj_sample);
 
-    op = kp->kobj_sample;
+    op2 = kp->kobj_sample;
     do {
-        if (op->error_fg == 0) {
-            op2 = op + 1;
+        if (op2->error_fg == 0) {
+            op = op2 + 1;
             do {
-                if (op2->error_fg == 0 && op->center.x == op2->center.x &&
-                    op->center.y == op2->center.y) {
-                    op2->error_fg |= 2;
+                if (op->error_fg == 0 && op2->center.x == op->center.x &&
+                    op2->center.y == op->center.y) {
+                    op->error_fg |= 2;
                 }
-            } while (++op2 <= end);
+            } while (++op <= end);
         }
-    } while (++op < end);
+    } while (++op2 < end);
 
     kp->valid_objs = 0;
     op = &kp->kobj_sample[3];
@@ -1077,15 +1077,15 @@ void read_kpad_dpd(KPADInternal* kp, KPADUnifiedWpadStatus* uwp) {
 
 select_ok:
     if (valid_fg != 0) {
-        f32 dx, dy, inv;
+        f32 dy, dx;
 
         dx = kp->kobj_regular[1].center.x - kp->kobj_regular[0].center.x;
         dy = kp->kobj_regular[1].center.y - kp->kobj_regular[0].center.y;
         f3 = (f32)sqrt(dx * dx + dy * dy);
-        inv = 1.0f / f3;
-        dx *= inv;
-        dy *= inv;
-        f1 = kp->dist_vv1 * inv;
+        f2 = 1.0f / f3;
+        dx *= f2;
+        dy *= f2;
+        f1 = kp->dist_vv1 * f2;
 
         kp->sec_length = f3;
         kp->sec_nrm.x = dx;

@@ -247,16 +247,21 @@ static void fn_8065D0E0(s32 chan, s32 result) {
 }
 
 static s32 __wpadSendDataSub(s32 chan, WPADCommand command) {
-    WPADCB* p = __rvl_p_wpadcb[chan];
-    UINT8 reportID = command.reportID;
-    u8* pCmdData = command.dataBuf;
-    UINT16 len = command.dataLength;
     BOOL enabled;
     BOOL rumble;
     s8 devHandle;
-    s32 status;
+    WPADCB* p;
+    UINT8 reportID;
     BT_HDR* pBuffer;
     u8* pRptData;
+    s32 status;
+    u8* pCmdData;
+    UINT16 len;
+
+    p = __rvl_p_wpadcb[chan];
+    reportID = command.reportID;
+    pCmdData = command.dataBuf;
+    len = command.dataLength;
 
     enabled = OSDisableInterrupts();
 
@@ -528,7 +533,7 @@ static BOOL __wpadIsControllerDataChanged(WPADCB* p, WPADStatus* pLhs,
     if ((pLhs->err == WPAD_ERR_OK || pLhs->err == WPAD_ERR_CORRUPTED) &&
         (pRhs->err == WPAD_ERR_OK || pRhs->err == WPAD_ERR_CORRUPTED)) {
 
-        changed = IsButtonChanged(pLhs->button, pRhs->button);
+        changed |= IsButtonChanged(pLhs->button, pRhs->button);
 
         changed |=
             CalcAccNoise(p, IsAnalogChanged(pLhs->accX, pRhs->accX, 12) |
@@ -886,12 +891,12 @@ static u8 __GetDpdSensitivity(void) {
 
 static u8 __GetSensorBarPosition(void) {
     u8 pos = SCGetWpadSensorBarPosition();
-    return pos == SC_SENSOR_BAR_TOP;
+    return pos == SC_SENSOR_BAR_TOP ? WPAD_SENSOR_BAR_TOP : WPAD_SENSOR_BAR_BOTTOM;
 }
 
 static u32 __GetMotorMode(void) {
     u8 mode = SCGetWpadMotorMode();
-    return mode == SC_MOTOR_ON;
+    return mode == SC_MOTOR_ON ? WPAD_MOTOR_ON : WPAD_MOTOR_OFF;
 }
 
 static u8 __ClampSpeakerVolume(u8 volume) {
@@ -933,6 +938,7 @@ static void __wpadGetScSettings(void) {
 }
 
 static BOOL __wpadProcessExtCommand(s32 chan) {
+    BOOL success = FALSE;
     WPADCB* p = __rvl_p_wpadcb[chan];
     WPADCommand command;
 
@@ -943,14 +949,14 @@ static BOOL __wpadProcessExtCommand(s32 chan) {
 
                 if (WPADiSendData(chan, command) == WPAD_ERR_OK) {
                     WPADiPopCommand(&p->extCmdQueue);
+                    success = TRUE;
                     _wpadExtCnt[chan] = 0;
-                    return TRUE;
                 }
             }
         }
     }
 
-    return FALSE;
+    return success;
 }
 
 static BOOL __wpadProcessCommand(s32 chan, BOOL success) {
@@ -990,7 +996,7 @@ static void __wpadProcessMotor(s32 chan, BOOL success) {
 
 static void __wpadManageHandler(void) {
     WPADLibStatus status;
-    s32 chan;
+    WPADChannel chan;
     BOOL success;
 
     status = WPADGetStatus();
@@ -1012,7 +1018,7 @@ static void __wpadManageHandler(void) {
     __wpadCheckAfh();
     __wpadGetScSettings();
 
-    for (chan = 0; chan < WPAD_MAX_CONTROLLERS; chan++) {
+    for (chan = WPAD_CHAN0; chan < WPAD_MAX_CONTROLLERS; chan++) {
         if (__rvl_p_wpadcb[chan]->used) {
             success = __wpadProcessExtCommand(chan);
             _wpadExtCnt[chan] =
@@ -1322,17 +1328,17 @@ static s32 WPADiGetStatus(s32 chan) {
     return status;
 }
 
-static u8 __wpadGetDevHandle(s32 chan) {
+static s8 __wpadGetDevHandle(s32 chan) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     BOOL enabled = OSDisableInterrupts();
-    u8 devHandle = p->devHandle;
+    s8 devHandle = p->devHandle;
 
     OSRestoreInterrupts(enabled);
     return devHandle;
 }
 
 void WPADGetAddress(s32 chan, BD_ADDR_PTR pAddr) {
-    u8 devHandle = __wpadGetDevHandle(chan);
+    s8 devHandle = __wpadGetDevHandle(chan);
     BD_ADDR_PTR pDevAddr = _WUDGetDevAddr(devHandle);
 
     if (pDevAddr != NULL) {
@@ -2263,8 +2269,8 @@ u16 _WPADGetStackBufferStatus(s32 chan) {
 }
 
 static BOOL __wpadIsBusyStream(s32 chan) {
-    WPADCB* p = __rvl_p_wpadcb[chan];
     BOOL enabled;
+    WPADCB* p = __rvl_p_wpadcb[chan];
     u8 radioQuality;
     u8 devType;
     u8 bufferStatus;
@@ -3353,7 +3359,9 @@ static void fn_80666CD0(s32 chan, s32 status) {
 }
 
 // Reads the next block of a number, returns TRUE when it is complete
-static BOOL __wpadReadCertParam(WPADCB* p, u32* pParam) {
+static BOOL __wpadReadCertParam(s32 chan, u32* pParam) {
+    WPADCB* p = __rvl_p_wpadcb[chan];
+
     if (p->certParamOffset < CERT_PARAM_SIZE) {
         p->certParamPtr = pParam;
         WPADiSendReadData(&p->extCmdQueue, p->wmReadDataBuf,
@@ -3372,7 +3380,7 @@ static void fn_80666E40(s32 chan) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     WPADMPCertNum num;
 
-    if (__wpadReadCertParam(p, p->certWork)) {
+    if (__wpadReadCertParam(chan, p->certWork)) {
         num = lbl_807650B8;
         num.word[1]--;
 
@@ -3402,7 +3410,7 @@ static void __wpadCertProbe(s32 chan) {
 static void __wpadCertReadParamX(s32 chan) {
     WPADCB* p = __rvl_p_wpadcb[chan];
 
-    if (__wpadReadCertParam(p, p->certParamX)) {
+    if (__wpadReadCertParam(chan, p->certParamX)) {
         if ((p->certParamX[0] > 1 || p->certParamX[1] > 1) &&
             fn_8066E080(p->certParamX, lbl_807650B8.word) == -1) {
             p->certStage = 2;
@@ -3416,7 +3424,7 @@ static void __wpadCertReadParamX(s32 chan) {
 static void __wpadCertCheckParamX(s32 chan) {
     WPADCB* p = __rvl_p_wpadcb[chan];
 
-    if (__wpadReadCertParam(p, p->certWork)) {
+    if (__wpadReadCertParam(chan, p->certWork)) {
         if ((p->certWork[0] > 1 || p->certWork[1] > 1) &&
             fn_8066E080(p->certWork, lbl_807650B8.word) == -1 &&
             fn_8066E080(p->certWork, p->certParamX) == 0) {
@@ -3444,7 +3452,7 @@ static void __wpadCertReadParamY(s32 chan) {
     WPADCB* p = __rvl_p_wpadcb[chan];
     WPADMPCertNum num;
 
-    if (__wpadReadCertParam(p, p->certParamY)) {
+    if (__wpadReadCertParam(chan, p->certParamY)) {
         num = lbl_807650B8;
         num.word[1]--;
 

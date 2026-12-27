@@ -1,21 +1,8 @@
-#pragma ipa file
 #include <nw4r/snd.h>
 #include <nw4r/ut.h>
 
 #include <cstring>
 
-// Retail .sdata2 float-pool entries shared by the AxVoice src helpers
-// (retail .sdata2 pool; values confirmed against retail). Global-scope variable
-// declarations are not mangled by MWCC; referencing the labels keeps the
-// sda21 relocs pointed at the shared pool entries instead of TU-local
-// duplicates.
-
-// Retail per-channel biquad coefficient provider objects. Indexed by the
-// raw biquad selector; NULL entries mean "no provider -> clear the filter".
-extern void* lbl_eu_80637C20[];
-extern "C" const f32 lbl_80889044;
-
-// IsNeedNextUpdate is a real const member declared in snd_AxVoice.h.
 namespace nw4r {
 namespace snd {
 namespace detail {
@@ -284,6 +271,28 @@ void AxVoice::SetPriority(u32 priority) {
     mVpb.SetVoicePriority(priority);
 }
 
+void AxVoiceParamBlock::SetVoiceType(u32 type) {
+    ut::AutoInterruptLock lock;
+
+    if (!IsAvailable()) {
+        return;
+    }
+
+    mVpb->pb.type = type;
+    mSync |= AX_PBSYNC_TYPE;
+}
+
+void AxVoiceParamBlock::SetVoiceRmtOn(u16 on) {
+    ut::AutoInterruptLock lock;
+
+    if (!IsAvailable()) {
+        return;
+    }
+
+    mVpb->pb.remote = on;
+    mSync |= AX_PBSYNC_REMOTE;
+}
+
 void AxVoice::ResetDelta() {
     ut::AutoInterruptLock lock;
 
@@ -463,6 +472,46 @@ void AxVoice::SetAdpcm(const AdpcmParam* pParam) {
     }
 
     mVpb.SetVoiceAdpcm(adpcm);
+}
+
+bool AxVoice::IsNeedNextUpdate(const MixParam& rParam) const {
+    const MixParam& rPrev = mMixPrev;
+
+    if (rPrev.vL != rParam.vL) {
+        return true;
+    }
+    if (rPrev.vR != rParam.vR) {
+        return true;
+    }
+    if (rPrev.vS != rParam.vS) {
+        return true;
+    }
+    if (rPrev.vAuxAL != rParam.vAuxAL) {
+        return true;
+    }
+    if (rPrev.vAuxAR != rParam.vAuxAR) {
+        return true;
+    }
+    if (rPrev.vAuxAS != rParam.vAuxAS) {
+        return true;
+    }
+    if (rPrev.vAuxBL != rParam.vAuxBL) {
+        return true;
+    }
+    if (rPrev.vAuxBR != rParam.vAuxBR) {
+        return true;
+    }
+    if (rPrev.vAuxBS != rParam.vAuxBS) {
+        return true;
+    }
+    if (rPrev.vAuxCL != rParam.vAuxCL) {
+        return true;
+    }
+    if (rPrev.vAuxCR != rParam.vAuxCR) {
+        return true;
+    }
+
+    return rPrev.vAuxCS != rParam.vAuxCS;
 }
 
 void AxVoice::SetAdpcmLoop(const AdpcmLoopParam* pParam) {
@@ -732,8 +781,8 @@ void AxVoice::SetVe(f32 volume, f32 initVolume) {
         return;
     }
 
-    int v = lbl_80889044 * volume;
-    int iv = lbl_80889044 * initVolume;
+    int v = 32767 * volume;
+    int iv = 32767 * initVolume;
     v = ut::Clamp(v, 0, 0xFFFF);
     iv = ut::Clamp(iv, 0, 0xFFFF);
 
@@ -762,6 +811,56 @@ void AxVoice::SetLpf(u16 freq) {
         lpf.yn1 = 0;
         AXGetLpfCoefs(freq, &lpf.a0, &lpf.b0);
         mVpb.SetVoiceLpf(lpf);
+    }
+}
+
+void AxVoice::SetBiquad(u8 biquad, f32 value) {
+    ut::AutoInterruptLock lock;
+
+    if (!mVpb.IsAvailable()) {
+        return;
+    }
+
+    const BiquadFilterCallback* pCallback =
+        AxManager::GetInstance().GetBiquadFilterCallback(biquad);
+
+    bool enable = true;
+    if (biquad == 0) {
+        enable = false;
+    }
+    if (pCallback == NULL) {
+        enable = false;
+    }
+
+    if (!enable) {
+        AXPBBIQUAD filter;
+        filter.on = 0;
+        filter.xn1 = 0;
+        filter.xn2 = 0;
+        filter.yn1 = 0;
+        filter.yn2 = 0;
+        mVpb.SetVoiceBiquad(filter);
+    } else {
+        BiquadFilterCallback::BiquadCoef coef;
+        pCallback->GetCoef(biquad, value, &coef);
+
+        if (mVpb.IsBiquadEnable()) {
+            mVpb.SetVoiceBiquadCoefs(coef.b0, coef.b1, coef.b2, coef.a1,
+                                     coef.a2);
+        } else {
+            AXPBBIQUAD filter;
+            filter.on = AX_PB_BIQUAD_ON;
+            filter.xn1 = 0;
+            filter.xn2 = 0;
+            filter.yn1 = 0;
+            filter.yn2 = 0;
+            filter.b0 = coef.b0;
+            filter.b1 = coef.b1;
+            filter.b2 = coef.b2;
+            filter.a1 = coef.a1;
+            filter.a2 = coef.a2;
+            mVpb.SetVoiceBiquad(filter);
+        }
     }
 }
 
@@ -869,9 +968,9 @@ void AxVoiceParamBlock::Sync() {
     if (nextVolume < 0) {
         mVpb->pb.ve.currentDelta =
             -mPrevVeSetting.currentVolume / AX_SAMPLES_PER_FRAME;
-    } else if (nextVolume > 32767) {
+    } else if (nextVolume > 65535) {
         mVpb->pb.ve.currentDelta =
-            (32767 - mPrevVeSetting.currentVolume) / AX_SAMPLES_PER_FRAME;
+            (65535 - mPrevVeSetting.currentVolume) / AX_SAMPLES_PER_FRAME;
     }
 
     if (mVpb->pb.ve.currentDelta == 0 && mPrevVeSetting.currentDelta == 0) {
@@ -914,17 +1013,6 @@ void AxVoiceParamBlock::Set(AXVPB* pVpb) {
 void AxVoiceParamBlock::Clear() {
     mVpb = NULL;
     mSync = 0;
-}
-
-void AxVoiceParamBlock::SetVoiceType(u32 type) {
-    ut::AutoInterruptLock lock;
-
-    if (!IsAvailable()) {
-        return;
-    }
-
-    mVpb->pb.type = type;
-    mSync |= AX_PBSYNC_TYPE;
 }
 
 void AxVoiceParamBlock::SetVoiceVe(u16 volume, u16 initVolume) {
@@ -1224,15 +1312,31 @@ void AxVoiceParamBlock::SetVoiceLpfCoefs(u16 a0, u16 b0) {
     mSync |= AX_PBSYNC_LPF_COEFS;
 }
 
-void AxVoiceParamBlock::SetVoiceRmtOn(u16 on) {
+void AxVoiceParamBlock::SetVoiceBiquad(const AXPBBIQUAD& rBiquad) {
     ut::AutoInterruptLock lock;
 
     if (!IsAvailable()) {
         return;
     }
 
-    mVpb->pb.remote = on;
-    mSync |= AX_PBSYNC_REMOTE;
+    std::memcpy(&mVpb->pb.biquad, &rBiquad, sizeof(AXPBBIQUAD));
+    mSync |= AX_PBSYNC_BIQUAD;
+}
+
+void AxVoiceParamBlock::SetVoiceBiquadCoefs(u16 b0, u16 b1, u16 b2, u16 a1,
+                                            u16 a2) {
+    ut::AutoInterruptLock lock;
+
+    if (!IsAvailable()) {
+        return;
+    }
+
+    mVpb->pb.biquad.b0 = b0;
+    mVpb->pb.biquad.b1 = b1;
+    mVpb->pb.biquad.b2 = b2;
+    mVpb->pb.biquad.a1 = a1;
+    mVpb->pb.biquad.a2 = a2;
+    mSync |= AX_PBSYNC_BIQUAD_COEFS;
 }
 
 void AxVoiceParamBlock::SetVoiceRmtMix(const AXPBRMTMIX& rMix) {
@@ -1390,201 +1494,3 @@ void AxVoiceParamBlock::UpdateDelta() {
 } // namespace detail
 } // namespace snd
 } // namespace nw4r
-
-namespace {
-
-// View of the per-voice AX structures written by SetBiquad: AxVoice keeps a
-// pointer to its DSP parameter block at offset 0x0 (voice biquad state at
-// +0xEA) and the DSP sync flag word directly at offset 0x4.
-struct AxBiquadData {
-    u8 field_0x00[0xEA];
-    u16 biquad[10];        // on,xn1,xn2,yn1,yn2,b0..a2
-};
-
-
-struct BiquadCoefs {
-    u16 b0;
-    u16 b1;
-    u16 b2;
-    u16 a1;
-    u16 a2;
-};
-
-// Full biquad filter state written to the voice parameter block.
-struct BiquadBlock {
-    u16 on;
-    u16 xn1;
-    u16 xn2;
-    u16 yn1;
-    u16 yn2;
-    u16 b0;
-    u16 b1;
-    u16 b2;
-    u16 a1;
-    u16 a2;
-};
-
-// Abstract biquad coefficient provider; GetBiquadCoefs sits at vtable slot
-// 3 (offset 0xC).
-class IBiquadProvider {
-public:
-    virtual ~IBiquadProvider();
-    virtual void GetBiquadCoefs(int biquadType, BiquadCoefs* pCoefs,
-                                f32 value);
-};
-
-} // namespace
-
-
-bool nw4r::snd::detail::AxVoice::IsNeedNextUpdate(const MixParam& rParam) const {
-    const MixParam& rPrev = mMixPrev;
-
-    if (rPrev.vL != rParam.vL) {
-        return true;
-    }
-    if (rPrev.vR != rParam.vR) {
-        return true;
-    }
-    if (rPrev.vS != rParam.vS) {
-        return true;
-    }
-    if (rPrev.vAuxAL != rParam.vAuxAL) {
-        return true;
-    }
-    if (rPrev.vAuxAR != rParam.vAuxAR) {
-        return true;
-    }
-    if (rPrev.vAuxAS != rParam.vAuxAS) {
-        return true;
-    }
-    if (rPrev.vAuxBL != rParam.vAuxBL) {
-        return true;
-    }
-    if (rPrev.vAuxBR != rParam.vAuxBR) {
-        return true;
-    }
-    if (rPrev.vAuxBS != rParam.vAuxBS) {
-        return true;
-    }
-    if (rPrev.vAuxCL != rParam.vAuxCL) {
-        return true;
-    }
-    if (rPrev.vAuxCR != rParam.vAuxCR) {
-        return true;
-    }
-
-    return rPrev.vAuxCS != rParam.vAuxCS;
-}
-
-// The voice's parameter-block pointer lives at offset 0x0 of AxVoice.
-namespace {
-AxBiquadData* GetAxPbOf(const nw4r::snd::detail::AxVoice* pVoice) {
-    return reinterpret_cast<AxBiquadData*>(
-        *reinterpret_cast<void* const*>(pVoice));
-}
-} // namespace
-
-void nw4r::snd::detail::AxVoice::SetBiquad(u8 biquad, f32 value) {
-    nw4r::ut::AutoInterruptLock lock;
-
-    if (GetAxPbOf(this) == NULL) {
-        return;
-    }
-
-    // Make sure the AX manager (which owns the provider table) is live.
-    nw4r::snd::detail::AxManager::GetInstance();
-
-    // Sequential availability checks clear the flag; either failure routes
-    // to the "filter off" path.
-    void* pProvider = lbl_eu_80637C20[biquad];
-    bool enable = true;
-    if (biquad == 0) {
-        enable = false;
-    }
-    if (pProvider == NULL) {
-        enable = false;
-    }
-
-    if (!enable) {
-        // No provider (or selector 0): silence the filter. Only the state
-        // half of the block is cleared before the bulk copy.
-        BiquadBlock clear;
-        clear.on = 0;
-        clear.xn1 = 0;
-        clear.xn2 = 0;
-        clear.yn1 = 0;
-        clear.yn2 = 0;
-
-        u32 lock = OSDisableInterrupts();
-        if (GetAxPbOf(this) == NULL) {
-            OSRestoreInterrupts(lock);
-        } else {
-            std::memcpy(GetAxPbOf(this)->biquad, &clear, sizeof(BiquadBlock));
-            mVpb.mSync |= AX_PBSYNC_BIQUAD;
-            OSRestoreInterrupts(lock);
-        }
-    } else {
-        BiquadCoefs coefs;
-        u32 lock;
-
-        static_cast<IBiquadProvider*>(pProvider)
-            ->GetBiquadCoefs(biquad, &coefs, value);
-
-        bool biquadOn =
-            GetAxPbOf(this) != NULL &&
-            GetAxPbOf(this)->biquad[0] == AX_PB_BIQUAD_ON;
-
-        if (biquadOn) {
-            // Filter already running: update only the coefficients.
-            u16 b0;
-            u16 b1;
-            u16 b2;
-            u16 a1;
-            u16 a2;
-
-            // Reverse-order evaluation matches the retail temp scheduling.
-            a2 = coefs.a2;
-            a1 = coefs.a1;
-            b2 = coefs.b2;
-            b1 = coefs.b1;
-            b0 = coefs.b0;
-
-            lock = OSDisableInterrupts();
-            if (GetAxPbOf(this) == NULL) {
-                OSRestoreInterrupts(lock);
-            } else {
-                GetAxPbOf(this)->biquad[5] = b0;
-                GetAxPbOf(this)->biquad[6] = b1;
-                GetAxPbOf(this)->biquad[7] = b2;
-                GetAxPbOf(this)->biquad[8] = a1;
-                GetAxPbOf(this)->biquad[9] = a2;
-                mVpb.mSync |= AX_PBSYNC_BIQUAD_COEFS;
-                OSRestoreInterrupts(lock);
-            }
-        } else {
-            // Cold start: reset the history registers and program the new
-            // coefficients in one block.
-            BiquadBlock iir;
-            iir.on = AX_PB_BIQUAD_ON;
-            iir.xn1 = 0;
-            iir.xn2 = 0;
-            iir.yn1 = 0;
-            iir.yn2 = 0;
-            iir.b0 = coefs.b0;
-            iir.b1 = coefs.b1;
-            iir.b2 = coefs.b2;
-            iir.a1 = coefs.a1;
-            iir.a2 = coefs.a2;
-
-            lock = OSDisableInterrupts();
-            if (GetAxPbOf(this) == NULL) {
-                OSRestoreInterrupts(lock);
-            } else {
-                std::memcpy(GetAxPbOf(this)->biquad, &iir,
-                            sizeof(BiquadBlock));
-                mVpb.mSync |= AX_PBSYNC_BIQUAD;
-                OSRestoreInterrupts(lock);
-            }
-        }
-    } // lock restores the outer interrupt level
-}

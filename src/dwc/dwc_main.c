@@ -603,23 +603,28 @@ int fn_806B0EB0(u8** aids) {
     return fn_806CCCB0();
 }
 
+// The name is descriptive.
+static u32 DWCi_GetAidBitmap(const u8* aids, int count) {
+    u32 bitmap = 0;
+    int i;
+
+    for (i = 0; i < count; i++) {
+        bitmap |= 1 << aids[i];
+    }
+
+    return bitmap;
+}
+
 u32 fn_806B0F80(void) {
-    u32 bitmap;
     u8* aids;
     int count;
-    int i;
 
     if (sControl == NULL || !DWCi_IsMatched()) {
         return 0;
     }
 
     count = fn_806B0EB0(&aids);
-    bitmap = 0;
-    for (i = 0; i < count; i++) {
-        bitmap |= 1 << aids[i];
-    }
-
-    return bitmap;
+    return DWCi_GetAidBitmap(aids, count);
 }
 
 BOOL fn_806B1170(u8 aid) {
@@ -1251,15 +1256,15 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
         if (!hasNoConnection) {
             fn_806CE660(aid);
         }
-        fn_806A76B0(DWC_DEBUG, "aid = %d (validity %d).\n", aid, isValid);
+        fn_806A76B0(DWC_DEBUG, "aid = %d (validity %d).\n", (u8)aid, isValid);
 
-        if (fn_806CCEA0() != NULL && aid == fn_806CCEA0()->mAid) {
+        if (fn_806CCEA0() != NULL && (u8)aid == fn_806CCEA0()->mAid) {
             fn_806A76B0(DWC_DEBUG, "**** SC server was dead....****\n");
             isServer = TRUE;
         }
 
         profileId = DWCi_DeleteNode(aid);
-        sControl->mMatch.mSuspendBitmap &= ~(1 << aid);
+        sControl->mMatch.mSuspendBitmap &= ~(1 << (u8)aid);
         if (sControl->mMatch.mIsSuspending != 0 && isServer && !fn_806CB4C0()) {
             sControl->mMatch.mMustRestartSuspend = 1;
         }

@@ -15,13 +15,9 @@ extern BOOLEAN l2cap_link_chk_pkt_end(void);
 
 tUUSB_CB usb;
 
-/* Retail .bss packs the fiber stacks 32-byte aligned: 0x10 gap after usb
- * (0x4C -> 0x60), matching the retail split layout. */
-u8 uusb_bss_gap_805BD99C[0x10];
-
 /* Fiber stacks for the BTE HCI message dispatcher (retail linker symbols). */
-u8 __uusb_ppc_stack1[0x1000];
-u8 __uusb_ppc_stack2[0x1000];
+u8 __uusb_ppc_stack1[0x1000] ALIGN(32);
+u8 __uusb_ppc_stack2[0x1000] ALIGN(32);
 
 /* Upper-layer wait-for-HCI flag (retail .sdata symbol; first in the .sdata
  * slice, ahead of __ntd_ios_file_descriptor and the interface names). */
@@ -429,6 +425,10 @@ u16 UUSB_Read(u8 channel, void* p_buf, u16 len) {
  * Returns the submit result (0 on queue). */
 s32 UUSB_Write(s32 type, void* data, u16 length) {
     IPCResult rc = 0;
+    BT_HDR* wbuf;
+    u8* wp;
+    u8* p;
+    BT_HDR* buf;
 
     if (usb.state != UUSB_STATE_OPEN) {
         return 0;
@@ -436,9 +436,6 @@ s32 UUSB_Write(s32 type, void* data, u16 length) {
 
     switch (type) {
     case 0: {
-        BT_HDR* buf;
-        u8* p;
-
         buf = (BT_HDR*)GKI_getpoolbuf(usb.pool_id_intr);
         if (buf == NULL) {
             return 0;
@@ -464,26 +461,23 @@ s32 UUSB_Write(s32 type, void* data, u16 length) {
         break;
     }
     case 2: {
-        BT_HDR* buf;
-        u8* p;
-
-        buf = (BT_HDR*)GKI_getpoolbuf(usb.pool_id_bulk);
-        if (buf == NULL) {
+        wbuf = (BT_HDR*)GKI_getpoolbuf(usb.pool_id_bulk);
+        if (wbuf == NULL) {
             return 0;
         }
-        p = (u8*)(((u32)buf + 0x27) & ~0x1Fu);
-        buf->len = length;
-        buf->offset = (u16)(p - ((u8*)buf + BT_HDR_SIZE));
-        memcpy(p, data, length);
+        wp = (u8*)(((u32)wbuf + 0x27) & ~0x1Fu);
+        wbuf->len = length;
+        wbuf->offset = (u16)(wp - ((u8*)wbuf + BT_HDR_SIZE));
+        memcpy(wp, data, length);
         if (usb.bulk_pending < 5 && usb.bulk_write_q.count == 0) {
-            rc = IUSB_WriteBlkMsgAsync(usb.fd, usb.field_0x10, length, p,
-                                       uusb_WriteBulkDataCB, buf);
+            rc = IUSB_WriteBlkMsgAsync(usb.fd, usb.field_0x10, length, wp,
+                                       uusb_WriteBulkDataCB, wbuf);
         } else {
-            GKI_enqueue(&usb.bulk_write_q, buf);
+            GKI_enqueue(&usb.bulk_write_q, wbuf);
             return 0;
         }
         if (rc != 0) {
-            GKI_freebuf(buf);
+            GKI_freebuf(wbuf);
         } else {
             GKI_disable();
             usb.bulk_pending += 1;
