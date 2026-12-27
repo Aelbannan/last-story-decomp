@@ -92,13 +92,15 @@ void XSCameraAnimation::fn_805BF664() {
         if (!IsAnimation(i)) {
             continue;
         }
-        int num = keys.size();
+        unsigned long num = keys.size();
         if (num == 0) {
             continue;
         }
         if (num == 1) {
-            start = std::min(keys.begin()->first, start);
-            end = std::max(keys.begin()->first, end);
+            KeyAnimMap::const_iterator first = keys.begin();
+            KeyAnimMap::const_iterator last = keys.begin();
+            start = std::min(first->first, start);
+            end = std::max(last->first, end);
         } else {
             KeyAnimMap::const_iterator last = keys.end();
             KeyAnimMap::const_iterator first = keys.begin();

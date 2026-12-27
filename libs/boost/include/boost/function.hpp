@@ -653,10 +653,7 @@ public:
 
     ~function0() { clear(); }
 
-    result_type operator()() const {
-        if (this->empty()) boost::throw_exception(bad_function_call());
-        return static_cast<vtable_type*>(vtable)->invoker(this->functor);
-    }
+    result_type operator()() const;
 
     function0& operator=(const function0& f) {
         if (&f == this) return *this;
@@ -702,6 +699,12 @@ private:
     }
 };
 
+template <typename R, typename Allocator>
+typename function0<R, Allocator>::result_type function0<R, Allocator>::operator()() const {
+    if (this->empty()) boost::throw_exception(bad_function_call());
+    return static_cast<vtable_type*>(vtable)->invoker(this->functor);
+}
+
 template <typename R, typename T0, typename Allocator = std::allocator<void> >
 class function1 : public function_base {
 private:
@@ -732,10 +735,7 @@ public:
 
     ~function1() { clear(); }
 
-    result_type operator()(T0 a0) const {
-        if (this->empty()) boost::throw_exception(bad_function_call());
-        return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0);
-    }
+    result_type operator()(T0 a0) const;
 
     function1& operator=(const function1& f) {
         if (&f == this) return *this;
@@ -781,6 +781,12 @@ private:
     }
 };
 
+template <typename R, typename T0, typename Allocator>
+typename function1<R, T0, Allocator>::result_type function1<R, T0, Allocator>::operator()(T0 a0) const {
+    if (this->empty()) boost::throw_exception(bad_function_call());
+    return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0);
+}
+
 template <typename R, typename T0, typename T1, typename Allocator = std::allocator<void> >
 class function2 : public function_base {
 private:
@@ -811,10 +817,7 @@ public:
 
     ~function2() { clear(); }
 
-    result_type operator()(T0 a0, T1 a1) const {
-        if (this->empty()) boost::throw_exception(bad_function_call());
-        return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0, a1);
-    }
+    result_type operator()(T0 a0, T1 a1) const;
 
     function2& operator=(const function2& f) {
         if (&f == this) return *this;
@@ -860,6 +863,12 @@ private:
     }
 };
 
+template <typename R, typename T0, typename T1, typename Allocator>
+typename function2<R, T0, T1, Allocator>::result_type function2<R, T0, T1, Allocator>::operator()(T0 a0, T1 a1) const {
+    if (this->empty()) boost::throw_exception(bad_function_call());
+    return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0, a1);
+}
+
 template <typename R, typename T0, typename T1, typename T2, typename Allocator = std::allocator<void> >
 class function3 : public function_base {
 private:
@@ -890,10 +899,7 @@ public:
 
     ~function3() { clear(); }
 
-    result_type operator()(T0 a0, T1 a1, T2 a2) const {
-        if (this->empty()) boost::throw_exception(bad_function_call());
-        return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0, a1, a2);
-    }
+    result_type operator()(T0 a0, T1 a1, T2 a2) const;
 
     function3& operator=(const function3& f) {
         if (&f == this) return *this;
@@ -938,6 +944,12 @@ private:
             vtable = 0;
     }
 };
+
+template <typename R, typename T0, typename T1, typename T2, typename Allocator>
+typename function3<R, T0, T1, T2, Allocator>::result_type function3<R, T0, T1, T2, Allocator>::operator()(T0 a0, T1 a1, T2 a2) const {
+    if (this->empty()) boost::throw_exception(bad_function_call());
+    return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0, a1, a2);
+}
 
 // Layout only for the other signatures: the game's uses of them are not decompiled yet.
 template <typename Signature, typename Allocator = std::allocator<void> >
@@ -1245,10 +1257,7 @@ public:
 
     ~function4() { clear(); }
 
-    result_type operator()(T0 a0, T1 a1, T2 a2, T3 a3) const {
-        if (this->empty()) boost::throw_exception(bad_function_call());
-        return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0, a1, a2, a3);
-    }
+    result_type operator()(T0 a0, T1 a1, T2 a2, T3 a3) const;
 
     function4& operator=(const function4& f) {
         if (&f == this) return *this;
@@ -1294,6 +1303,12 @@ private:
     }
 };
 
+template <typename R, typename T0, typename T1, typename T2, typename T3, typename Allocator>
+typename function4<R, T0, T1, T2, T3, Allocator>::result_type function4<R, T0, T1, T2, T3, Allocator>::operator()(T0 a0, T1 a1, T2 a2, T3 a3) const {
+    if (this->empty()) boost::throw_exception(bad_function_call());
+    return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0, a1, a2, a3);
+}
+
 template <typename R, typename T0, typename T1, typename T2, typename T3, typename T4, typename T5, typename Allocator = std::allocator<void> >
 class function6 : public function_base {
 private:
@@ -1324,10 +1339,7 @@ public:
 
     ~function6() { clear(); }
 
-    result_type operator()(T0 a0, T1 a1, T2 a2, T3 a3, T4 a4, T5 a5) const {
-        if (this->empty()) boost::throw_exception(bad_function_call());
-        return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0, a1, a2, a3, a4, a5);
-    }
+    result_type operator()(T0 a0, T1 a1, T2 a2, T3 a3, T4 a4, T5 a5) const;
 
     function6& operator=(const function6& f) {
         if (&f == this) return *this;
@@ -1372,6 +1384,12 @@ private:
             vtable = 0;
     }
 };
+
+template <typename R, typename T0, typename T1, typename T2, typename T3, typename T4, typename T5, typename Allocator>
+typename function6<R, T0, T1, T2, T3, T4, T5, Allocator>::result_type function6<R, T0, T1, T2, T3, T4, T5, Allocator>::operator()(T0 a0, T1 a1, T2 a2, T3 a3, T4 a4, T5 a5) const {
+    if (this->empty()) boost::throw_exception(bad_function_call());
+    return static_cast<vtable_type*>(vtable)->invoker(this->functor, a0, a1, a2, a3, a4, a5);
+}
 
 template <typename R, typename T0, typename T1, typename T2, typename T3, typename Allocator>
 class function<R(T0, T1, T2, T3), Allocator> : public function4<R, T0, T1, T2, T3, Allocator> {

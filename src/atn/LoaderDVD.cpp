@@ -121,7 +121,7 @@ public:
         }
     }
 
-    void Add(Queue* queue) {
+    void Add(Queue* const queue) {
         if (mActiveNum < STATE_NUM) {
             LoadState* state = GetFreeState();
             state->mQueues.push_back(queue);

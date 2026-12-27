@@ -3,6 +3,7 @@
 #define STD_VECTOR_H
 
 #include <algorithm>
+#include <limits>
 #include <memory>
 #include <msl_utility>
 #include <string.h>
@@ -128,7 +129,7 @@ public:
     bool empty() const { return mSize == 0; }
     T& back() { return mData[mSize - 1]; }
     size_type capacity() const { return mCapacity.first(); }
-    static size_type max_size() { return (size_type)-1 / sizeof(T); }
+    static size_type max_size() { return numeric_limits<size_type>::max() / sizeof(T); }
     size_type& cap() { return mCapacity.first(); }
     Allocator& alloc() { return mCapacity.second(); }
 
@@ -143,22 +144,22 @@ public:
 
     // New capacity for n more elements (0x80544654, 0x8054474C, 0x804FC8D0). Not const: push_back shares one load of the
     // capacity with it, resize (0x8032BE88) does not.
-    size_type grow_by(const size_type n) {
+    size_type grow_by(size_type n) {
         const size_type limit = max_size();
         size_type c = cap();
         if (n > limit - c) {
             __vector_length_error();
         }
         const size_type third = limit / 3;
-        size_type grown;
         if (c < third) {
-            grown = c + max((c + 1) * 3 / 5, n);
-        } else if (c < third * 2) {
-            grown = c + max((c + 1) / 2, n);
-        } else {
-            grown = limit;
+            const size_type more = (c + 1) * 3 / 5;
+            return c + max(more, n);
         }
-        return grown;
+        if (c < third * 2) {
+            const size_type more = (c + 1) / 2;
+            return c + max(more, n);
+        }
+        return limit;
     }
 
     T* end() { return mData + mSize; }  // inlined in 0x8049248C and 0x802A36B8
@@ -368,10 +369,11 @@ public:
     }
 
     // Asks for more memory behind the elements (0x8049003C). The tag says whether the allocator can do that, which it
-    // never can; it is inferred from the order of the loads in 0x8000E18C.
-    bool extend(const size_type n) { return extend(n, __vec_bool<false>()); }
-    bool extend(const size_type n, __vec_bool<false>) {
-        this->grow_by(n);
+    // never can; it is inferred from the order of the loads in 0x8000E18C. The unused capacity leaves its comparisons in
+    // 0x80484088 and 0x80542050.
+    bool extend(size_type n) { return extend(n, __vec_bool<false>()); }
+    bool extend(size_type n, __vec_bool<false>) {
+        size_type c = this->grow_by(n);
         return false;
     }
 
@@ -446,7 +448,7 @@ public:
         size_type n = last - first;
         size_type c;
         if (n > this->cap()) {
-            const size_type more = n - this->cap();
+            size_type more = n - this->cap();
             c = this->grow_by(more);
         } else {
             const T* middle = first + min(n, this->mSize);

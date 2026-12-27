@@ -517,6 +517,7 @@ unk/unk_800C5644.cpp:
 
 atn/SoftKeyboardBase.cpp:
 	.text       start:0x800C6128 end:0x800C7DC4
+	.rodata     start:0x80733FF8 end:0x80734020
 	.data       start:0x807794A8 end:0x807794F8
 	.sdata2     start:0x80881158 end:0x80881160
 

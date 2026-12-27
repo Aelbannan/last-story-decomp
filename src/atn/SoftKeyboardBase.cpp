@@ -53,8 +53,8 @@ void SoftKeyboardBase<T, N>::Execute() {
 
     // The cursor skips empty places and the other parts of a large key.
     if (fn_800C6F28()) {
+        T code = mKeys[mCursorRow][mCursorColumn].mCode;
         int row = mCursorRow;
-        T code = mKeys[row][mCursorColumn].mCode;
         do {
             mCursorRow--;
             if (mCursorRow < 0) {
@@ -71,8 +71,8 @@ void SoftKeyboardBase<T, N>::Execute() {
         }
     }
     if (fn_800C6FB4()) {
+        T code = mKeys[mCursorRow][mCursorColumn].mCode;
         int row = mCursorRow;
-        T code = mKeys[row][mCursorColumn].mCode;
         do {
             mCursorRow++;
             if (mCursorRow >= 8) {
@@ -89,8 +89,8 @@ void SoftKeyboardBase<T, N>::Execute() {
         }
     }
     if (fn_800C7040()) {
+        T code = mKeys[mCursorRow][mCursorColumn].mCode;
         int column = mCursorColumn;
-        T code = mKeys[mCursorRow][column].mCode;
         do {
             mCursorColumn--;
             if (mCursorColumn < 0) {
@@ -107,8 +107,8 @@ void SoftKeyboardBase<T, N>::Execute() {
         }
     }
     if (fn_800C70CC()) {
+        T code = mKeys[mCursorRow][mCursorColumn].mCode;
         int column = mCursorColumn;
-        T code = mKeys[mCursorRow][column].mCode;
         do {
             mCursorColumn++;
             if (mCursorColumn >= 32) {

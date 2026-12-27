@@ -23,11 +23,10 @@ static const char* const sTextFileName = "/boot/weapon_param_text_xx.u16";
 static const char* const sWeaponKinds[] = {
     "", "DAGGER", "SWORD", "S.SWORD", "G.SWORD", "AXE", "HAMMER", "X-BOLT",
 };
-static const char* const sWeaponEffectFile = "/boot/weapon_effect.csv";
 
 static ArmsParam* sWeapons;
-static unsigned int sWeaponNum;
 static wchar_t* sWeaponText;
+static unsigned int sWeaponNum;
 static WeaponEffect* sWeaponEffects;
 static unsigned int sWeaponEffectNum;
 
@@ -341,6 +340,8 @@ int fn_80206D18(const ArmsParam* weapon, int player, int slot) {
     }
     return result;
 }
+
+static const char* const sWeaponEffectFile = "/boot/weapon_effect.csv";
 
 void fn_80206F44() {
     if (sWeaponEffects != 0) {

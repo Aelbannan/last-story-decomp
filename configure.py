@@ -852,7 +852,7 @@ config.libs.append({
         Object(Matching, "db/SkillParam.cpp"),
         Object(Matching, "db/SkillBase.cpp"),
         Object(Matching, "db/ItemParam.cpp"),
-        Object(NonMatching, "db/WeaponParam.cpp"),
+        Object(Matching, "db/WeaponParam.cpp"),
         Object(Matching, "db/EquipParam.cpp"),
         Object(NonMatching, "db/CharaParam.cpp"),
         Object(Matching, "db/CharaIdTable.cpp"),

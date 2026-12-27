@@ -322,17 +322,18 @@ public:
             }
         }
         static void previous(const node_base*& position) {
-            const node_base* other = position->mLeft;
-            if (other != 0) {
+            if (position->mLeft != 0) {
+                const node_base* other = static_cast<const node*>(position)->mLeft;
                 while (other->mRight != 0) {
                     other = other->mRight;
                 }
                 position = other;
             } else {
-                while (position == (other = static_cast<const node*>(position)->mParent.pointer())->mLeft) {
-                    position = other;
+                const node_base* parent;
+                while (position == (parent = static_cast<const node*>(position)->mParent.pointer())->mLeft) {
+                    position = parent;
                 }
-                position = other;
+                position = parent;
             }
         }
     };

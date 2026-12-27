@@ -151,16 +151,6 @@ protected:
 
     void init(void* sb);  // 0x8068B610
 
-    void clear(iostate state) {
-        mState = state;
-        if (mRdbuf == 0) {
-            mState = rdstate() | badbit;
-        }
-        if (rdstate() & exceptions()) {
-            fn_8068B39C("ios_base failure in clear");
-        }
-    }
-
     struct Callback {
         event_callback function;
         int index;
@@ -206,7 +196,15 @@ class basic_ios : public ios_base {
 public:
     virtual ~basic_ios() {}  // 0x800E0AC0, 0x8068C3E8
 
-    void clear(iostate state = goodbit) { ios_base::clear(state); }
+    void clear(iostate state = goodbit) {
+        mState = state;
+        if (rdbuf() == 0) {
+            mState = rdstate() | badbit;
+        }
+        if (mState & mExceptions) {
+            fn_8068B39C("ios_base failure in clear");
+        }
+    }
     void setstate(iostate state) { clear(rdstate() | state); }  // 0x800E0A64
     bool good() const { return mState == goodbit; }
     bool fail() const { return (rdstate() & (badbit | failbit)) != 0; }

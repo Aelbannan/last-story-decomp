@@ -93,7 +93,7 @@ public:
 
     void push_back(const T& value) { insert(&mEnd.second(), value); }
     // Inlined in 0x8046C3FC.
-    void push_front(const T& value) { insert(mEnd.second().mNext, value); }
+    void push_front(const T& value) { insert(begin(), value); }
     // Inlined in Event::Manager (0x8047FCC0).
     void pop_front() { erase(begin()); }
 
