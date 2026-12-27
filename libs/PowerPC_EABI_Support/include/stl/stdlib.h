@@ -2,6 +2,7 @@
 #define MSL_STDLIB_H
 
 #include <types.h>
+#include "PowerPC_EABI_Support/MSL_C/MSL_Common/ansi_parms.h"
 #ifdef __cplusplus
 extern "C" {
 #endif //ifdef __cplusplus
@@ -13,7 +14,8 @@ extern "C" {
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/strtold.h"
 #include "PowerPC_EABI_Support/MSL_C/MSL_Common/strtoul.h"
 
-int atexit(void (*function)(void));
+// The game has no exception range around the calls in 0x806926D4.
+int atexit(void (*function)(void)) _MSL_CANT_THROW;
 
 //For functions that return 0 on a success and -1 on failure
 #ifndef EXIT_SUCCESS

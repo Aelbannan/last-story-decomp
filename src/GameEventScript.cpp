@@ -2604,9 +2604,9 @@ void GameEventScript::fn_8039DA38(ExecResult& result, const gs::ScriptCommand* c
     GameMessageWindow* window = GameUI::instance_->mUnk263C;
     if (message != 0) {
         if (window->IsOpen()) {
-            window->ChangeMessage(message, 0);
+            window->OpenNext(*message, 0);
         } else {
-            window->Open(message, 0);
+            window->Open(*message, 0);
         }
         mUnkB4 = 0;
         if ((com->mUnk0C & 1) != 1) {

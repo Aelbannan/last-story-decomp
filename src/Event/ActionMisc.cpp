@@ -511,9 +511,9 @@ int ActionMessageWindow::vfunc1(Action* action, int mode) {
             const GameMessage* text = sequence->mMessages.Find(action->GetParamInt(0));
             GameMessageWindow* window = sequence->mMessageWindow;
             if (window->IsOpen()) {
-                window->ChangeMessage(text, 0);
+                window->OpenNext(*text, 0);
             } else {
-                window->Open(text, 0);
+                window->Open(*text, 0);
             }
         }
         break;

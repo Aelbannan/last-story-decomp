@@ -177,6 +177,12 @@ public:
             cap() = 0;
         }
     }
+    // Replaces the memory by a buffer for n elements. A function of its own is inferred from the registers in 0x8052EEC0,
+    // the name is descriptive.
+    void reallocate(size_type n) {
+        deallocate();
+        allocate(n);
+    }
 
     // Moves the elements from first to last behind the last one.
     void append(T* first, T* last, __vec_bool<true>) {
@@ -447,11 +453,12 @@ public:
     void assign(const T* first, const T* last, __vec_bool<false>) {
         size_type n = last - first;
         size_type c;
+        const T* middle;  // declared before the difference: registers of 0x80220660
         if (n > this->cap()) {
             size_type more = n - this->cap();
             c = this->grow_by(more);
         } else {
-            const T* middle = first + min(n, this->mSize);
+            middle = first + min(n, this->mSize);
             std::copy(first, middle, this->mData);
             if (n < this->mSize) {
                 this->erase_at_end(this->mSize - n);
@@ -460,8 +467,7 @@ public:
             }
             return;
         }
-        this->deallocate();
-        this->allocate(c);
+        this->reallocate(c);
         append_copy(first, last);
     }
 

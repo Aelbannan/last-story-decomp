@@ -25,10 +25,10 @@ public:
 
     static GameMessageWindow* SetTask(atn::Task* parent);  // 0x803B5470
 
-    void Open(const GameMessage* message, int time);  // 0x803B5774
+    void Open(const GameMessage& message, int time);  // 0x803B5774
     void Close(int now);                              // 0x803B57B0: at once if the argument is set
     void CloseChoice();                               // 0x803B57EC
-    void ChangeMessage(const GameMessage* message, int time);  // 0x803B5830
+    void OpenNext(const GameMessage& message, int time);  // 0x803B5830, name inferred from its parameters
     void OpenChoice(int id);                          // 0x803B583C: with a message of the scene
     void OpenChoice(const GameMessage* message);      // 0x803B58D8
     int IsDecided() const;                           // 0x803B5950: open and the key to go on is pressed

@@ -274,8 +274,8 @@ void GameMessageWindow::LoopExecute() {
     mWindow->SetVariableUv("btnUvMask", uv);
 }
 
-void GameMessageWindow::Open(const GameMessage* message, int time) {
-    mMessage = message;
+void GameMessageWindow::Open(const GameMessage& message, int time) {
+    mMessage = &message;
     mState = STATE_OPENING;
     mWindow->SetTimer(0.0f);
     mWindow->SetStep(1.5f);
@@ -301,8 +301,8 @@ void GameMessageWindow::CloseChoice() {
     }
 }
 
-void GameMessageWindow::ChangeMessage(const GameMessage* message, int time) {
-    mMessage = message;
+void GameMessageWindow::OpenNext(const GameMessage& message, int time) {
+    mMessage = &message;
     mTime = time;
     SetMessage();
 }
@@ -421,7 +421,7 @@ inline void GameTextMessageWindow::Start() {
         if (window != 0 && !window->IsOpen()) {
             mUnk70 = true;
             mUnk7C.mText = sUnk8087F468;
-            window->Open(&mUnk7C, mUnk58);
+            window->Open(mUnk7C, mUnk58);
         }
     }
 }

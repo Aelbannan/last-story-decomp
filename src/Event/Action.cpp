@@ -16,13 +16,18 @@ Action::Action(Channel* channel, int index)
     fn_805377F4(channel->mUnk0C, index);
 }
 
-void Action::fn_805377F4(int type, int index) {
+// Inlined in 0x805377F4: a function of its own is inferred from the registers of the two vectors. Descriptive name.
+void Action::Clear() {
     mType = 0;
     mStartFrame = 0;
     mEndFrame = 0;
     mParams.clear();
     mForcePoints.clear();
     mWork.mInt = 0;
+}
+
+void Action::fn_805377F4(int type, int index) {
+    Clear();
 
     int count;
     ActionType::Param* params = fn_80008210(type, &count, index);

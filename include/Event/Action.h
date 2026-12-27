@@ -177,6 +177,7 @@ public:
     int GetWork() const { return mWork.mInt; }  // inlined in 0x805588F0; the name is descriptive
 
 private:
+    void Clear();
     void fn_805377F4(int type, int index);
 
 public:
