@@ -12,21 +12,6 @@
 
 SequenceRegister* SequenceRegister::instance_;
 
-SequenceRegister::SequenceRegister(atn::Task* parent) : mParent(parent) {
-    mHolder = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
-    mDebugHolder = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
-    mUnk0C = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
-    mUnk10 = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
-    atn::SequenceControl::SetTask(mParent, mHolder);
-    if (Config::instance_->mUnk1B0 == 2) {
-        mHolder->Add(atn::SequenceHolder::SequenceUnit("BootTask", BootTask::Create));
-    } else {
-        AddSequences();
-    }
-    AddDebugSequences();
-    SetNext("BootTask");
-}
-
 namespace {
 
 // A sequence that starts the game at a fixed place.
@@ -186,4 +171,21 @@ void SequenceRegister::AddDebugSequences() {
     mDebugHolder->Add(atn::SequenceHolder::SequenceUnit("Multiplayer", MP::Manager2::SetTask));
     mDebugHolder->Add(atn::SequenceHolder::SequenceUnitParam1<const GameLoadTask::Option>(
         "GameLoad", GameLoadTask::SetTask, GameLoadTask::Option("Game", 1)));
+}
+
+// Inlined in Create. Its place here, behind the functions that call Add(const SequenceUnit&), follows from the order
+// of the weak functions.
+SequenceRegister::SequenceRegister(atn::Task* parent) : mParent(parent) {
+    mHolder = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
+    mDebugHolder = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
+    mUnk0C = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
+    mUnk10 = new (MEMORY_TAG_1, "", "", 0) atn::SequenceHolder;
+    atn::SequenceControl::SetTask(mParent, mHolder);
+    if (Config::instance_->mUnk1B0 == 2) {
+        AddSequence("BootTask", BootTask::Create);
+    } else {
+        AddSequences();
+    }
+    AddDebugSequences();
+    SetNext("BootTask");
 }

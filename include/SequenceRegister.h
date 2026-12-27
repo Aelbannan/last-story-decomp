@@ -17,6 +17,12 @@ public:
 
 private:
     explicit SequenceRegister(atn::Task* parent);
+    // Inlined in the constructor. Defined in the class: the functions of boost for this creator, their guard and
+    // vtable stand in front of everything else of the file. The const is in the RTTI string at 0x807600C8, the first
+    // mention of the type. The name is descriptive.
+    void AddSequence(const char* name, atn::Task* (*creator)(atn::Task* const)) {
+        mHolder->Add(atn::SequenceHolder::SequenceUnit(name, creator));
+    }
     void AddSequences();       // 0x80572BA4
     void AddDebugSequences();  // 0x8057491C
 

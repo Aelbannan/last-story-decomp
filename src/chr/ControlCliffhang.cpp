@@ -39,8 +39,9 @@ int ControlCliffhang::VFunc01() {
         atn::Vector3 rot(mOwner->GetDirection());
         switch (mUnk7C) {
             case 0: {
+                float rate = 0.0f;  // its constant stands in front of the 2.0f
                 if (model->GetMotionFrame(0) <= model->GetMotionEndFrame(0) - 2.0f) {
-                    float rate = model->GetMotionFrame(0) / (model->GetMotionEndFrame(0) - 2.0f);
+                    rate = model->GetMotionFrame(0) / (model->GetMotionEndFrame(0) - 2.0f);
                     atn::Vector3 pos(atn::Lerp(mUnk84, mUnk14, rate));
                     mOwner->SetPosition(pos);
                     mOwner->SetRotation(atn::Vector3(0.0f, mUnk90 + mOwner->GetDirection().y, 0.0f));
