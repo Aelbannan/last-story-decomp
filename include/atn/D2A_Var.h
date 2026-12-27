@@ -20,10 +20,24 @@ struct KeyBase {
     T mValue;    // +0x04
 };
 
+// Interpolate gives the value between two keys. It is inlined in the three versions of KeyList::GetKeyValue; the name is
+// descriptive. Texts are not mixed.
 struct KeyFloat : public KeyBase<float> {
     KeyFloat() {  // 0x80201DD4
         mFrame = 0;
         mValue = 0.0f;
+    }
+
+    static void Interpolate(float& value, const KeyFloat* previous, const KeyFloat* next, int frame) {
+        value = 0.0f;
+        if (previous != 0 && next == 0) {
+            value = previous->mValue;
+        } else if (previous == 0 && next != 0) {
+            value = next->mValue;
+        } else if (previous != 0 && next != 0) {
+            float rate = (float)(frame - previous->mFrame) / (float)(next->mFrame - previous->mFrame);
+            value = previous->mValue + rate * (next->mValue - previous->mValue);
+        }
     }
 };
 struct KeyInt : public KeyBase<int> {
@@ -31,11 +45,32 @@ struct KeyInt : public KeyBase<int> {
         mFrame = 0;
         mValue = 0;
     }
+
+    static void Interpolate(int& value, const KeyInt* previous, const KeyInt* next, int frame) {
+        value = 0;
+        if (previous != 0 && next == 0) {
+            value = previous->mValue;
+        } else if (previous == 0 && next != 0) {
+            value = next->mValue;
+        } else if (previous != 0 && next != 0) {
+            float rate = (float)(frame - previous->mFrame) / (float)(next->mFrame - previous->mFrame);
+            value = previous->mValue + (int)(rate * (next->mValue - previous->mValue));
+        }
+    }
 };
 struct KeyWstr : public KeyBase<std::wstring> {
     KeyWstr() {  // 0x80201DE8
         mFrame = 0;
         mValue.clear();
+    }
+
+    static void Interpolate(std::wstring& value, const KeyWstr* previous, const KeyWstr* next, int) {
+        value.clear();
+        if (previous != 0) {
+            value = previous->mValue;
+        } else if (next != 0) {
+            value = next->mValue;
+        }
     }
 };
 

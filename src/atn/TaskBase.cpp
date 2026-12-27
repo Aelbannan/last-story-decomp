@@ -3,14 +3,13 @@
 namespace atn {
 
 // 0x807C75D0, the mark of every living task
-static unsigned long long sTaskTag = *(const unsigned long long*)"XTASKTAG";
+static const unsigned long long sTaskTag = *(const unsigned long long*)"XTASKTAG";
 
 TaskInfo gTaskInfo;
 
 TaskBase::TaskBase(int a) {
-    unsigned long long id = ++gTaskInfo.mLastId;
+    mId = ++gTaskInfo.mLastId;
     mKey = sTaskTag;
-    mId = id;
 }
 
 TaskBase::~TaskBase() {

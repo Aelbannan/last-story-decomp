@@ -477,7 +477,7 @@ private:
 };
 
 template <typename charT, typename traits, typename Allocator>
-basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::operator=(const basic_string& other) {
+inline basic_string<charT, traits, Allocator>& basic_string<charT, traits, Allocator>::operator=(const basic_string& other) {
     bool was_long = is_long();
     if (!was_long && !other.is_long()) {
         rep() = other.rep();

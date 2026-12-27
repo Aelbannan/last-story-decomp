@@ -6,40 +6,6 @@ namespace atn {
 
 namespace d2a {
 
-// Value between two keys, inlined in the three versions of GetKeyValue; the name is descriptive. Texts are not mixed.
-static inline void Interpolate(int& value, const KeyInt* previous, const KeyInt* next, int frame) {
-    value = 0;
-    if (previous != 0 && next == 0) {
-        value = previous->mValue;
-    } else if (previous == 0 && next != 0) {
-        value = next->mValue;
-    } else if (previous != 0 && next != 0) {
-        float rate = (float)(frame - previous->mFrame) / (float)(next->mFrame - previous->mFrame);
-        value = previous->mValue + (int)(rate * (next->mValue - previous->mValue));
-    }
-}
-
-static inline void Interpolate(float& value, const KeyFloat* previous, const KeyFloat* next, int frame) {
-    value = 0.0f;
-    if (previous != 0 && next == 0) {
-        value = previous->mValue;
-    } else if (previous == 0 && next != 0) {
-        value = next->mValue;
-    } else if (previous != 0 && next != 0) {
-        float rate = (float)(frame - previous->mFrame) / (float)(next->mFrame - previous->mFrame);
-        value = previous->mValue + rate * (next->mValue - previous->mValue);
-    }
-}
-
-static inline void Interpolate(std::wstring& value, const KeyWstr* previous, const KeyWstr* next, int frame) {
-    value.clear();
-    if (previous != 0) {
-        value = previous->mValue;
-    } else if (next != 0) {
-        value = next->mValue;
-    }
-}
-
 template <typename T, typename Key>
 void KeyList<T, Key>::SetKeyValue(int frame, T value, int arg2) {
     for (int i = 0; i < mSize; i++) {
@@ -75,7 +41,7 @@ T KeyList<T, Key>::GetKeyValue(int frame) {
     }
 
     T value;
-    Interpolate(value, previous, next, frame);
+    Key::Interpolate(value, previous, next, frame);
     return value;
 }
 

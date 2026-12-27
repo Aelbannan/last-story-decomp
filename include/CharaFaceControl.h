@@ -21,7 +21,7 @@ public:
 
         int mUnk00;                    // +0x00, motion id
         float mUnk04;                  // +0x04, weight, multiplied with the blend rate
-        atn::SimpleArray<int> mUnk08;  // +0x08, CRCs of the node names that it moves, empty for all
+        atn::SimpleArray<unsigned int> mUnk08;  // +0x08, CRCs of the node names that it moves, empty for all
     };
 
     // sizeof 0x20 (constructor 0x8011D2E0, destructor 0x8011D394).

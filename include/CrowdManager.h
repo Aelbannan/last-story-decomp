@@ -43,7 +43,7 @@ private:
     int mUnk78;                           // +0x78, 1
     atn::SimpleArray<CrowdType>* mTypes;  // +0x7C, owned by the scene
     int mUnk80;                           // +0x80
-    atn::SimpleArray<int> mUnk84;         // +0x84, one for every type
+    atn::SimpleArray<unsigned int> mUnk84;         // +0x84, one for every type
     int mDebug;                           // +0x8C, debug label "Debug"
     atn::MindowsScopePtr mFolder;         // +0x90
 };

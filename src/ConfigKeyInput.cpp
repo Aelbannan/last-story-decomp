@@ -159,31 +159,31 @@ int ConfigKeyInput::fn_80122C70(int id) const {
     if (mUnk14[id]) {
         return 33;
     }
-    const Config* config = Config::instance_;
+    const Config::PlayerConfig& player = Config::GetInstance()->GetPlayer();
     switch (id) {
         case 0:
             return 4;
         case 1:
             return 5;
         case 2:
-            if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
+            if (SetConfig::GetInstance()->fn_801231B8()) {
                 return 4;
             }
             return fn_80122238();
         case 3:
             return 4;
         case 4:
-            return SetConfig::instance_->mUnk24.mUnk04 == 0 ? 33 : 4;
+            return SetConfig::GetInstance()->fn_801231B8() ? 33 : 4;
         case 5:
             return 4;
         case 6:
             return 4;
         case 7:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 32 : 5;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 32 : 5;
         case 8:
-            return SetConfig::instance_->mUnk24.mUnk10 == 0 ? 6 : 9;
+            return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 6 : 9;
         case 9:
-            switch (SetConfig::instance_->mUnk20) {
+            switch (SetConfig::GetInstance()->fn_801231C8()) {
                 case 0:
                     return 4;
                 case 1:
@@ -193,7 +193,7 @@ int ConfigKeyInput::fn_80122C70(int id) const {
             }
             break;
         case 10:
-            return config->mPlayer.mUnk34 ? 33 : 14;
+            return player.mUnk34 ? 33 : 14;
         case 11:
             return 15;
         case 12:
@@ -203,25 +203,25 @@ int ConfigKeyInput::fn_80122C70(int id) const {
         case 15:
             return 1;
         case 16:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 14 : 15;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 14 : 15;
         case 17:
-            return SetConfig::instance_->mUnk24.mUnk10 == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 9 : 6;
         case 18:
-            return SetConfig::instance_->mUnk24.mUnk10 == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 9 : 6;
         case 19:
-            if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
+            if (SetConfig::GetInstance()->fn_801231B8()) {
                 return 4;
             }
             return fn_80122238();
         case 20:
             return fn_80122C70(2);
         case 21:
-            if (SetConfig::instance_->mUnk24.mUnk10 == 0) {
+            if (SetConfig::GetInstance()->fn_80122280().mUnk10 == 0) {
                 return fn_80122288() ? 9 : 33;
             }
             return fn_80122288() ? 6 : 33;
         case 22:
-            if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
+            if (SetConfig::GetInstance()->fn_801231B8()) {
                 return 4;
             }
             return fn_80122238();
@@ -236,15 +236,15 @@ int ConfigKeyInput::fn_80122C70(int id) const {
         case 27:
             return 3;
         case 28:
-            return SetConfig::instance_->mUnk24.mUnk04 ? atn::Pad::KEY_3 : atn::Pad::KEY_0;
+            return SetConfig::GetInstance()->fn_80122280().mUnk04 ? atn::Pad::KEY_3 : atn::Pad::KEY_0;
         case 29:
-            return SetConfig::instance_->mUnk24.mUnk04 ? atn::Pad::KEY_2 : atn::Pad::KEY_1;
+            return SetConfig::GetInstance()->fn_80122280().mUnk04 ? atn::Pad::KEY_2 : atn::Pad::KEY_1;
         case 30:
-            return SetConfig::instance_->mUnk24.mUnk10 == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 9 : 6;
         case 32:
-            return config->mPlayer.mUnk38 ? 4 : 33;
+            return player.mUnk38 ? 4 : 33;
         case 31:
-            return config->mPlayer.mUnk38 ? 5 : 4;
+            return player.mUnk38 ? 5 : 4;
         case 35:
             return 4;
         case 36:
@@ -258,29 +258,29 @@ int ConfigKeyInput::fn_80122C70(int id) const {
             return 4;
         case 40:
         case 42:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
         case 43:
         case 45:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 13 : 14;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 13 : 14;
         case 44:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? atn::Pad::KEY_7 : atn::Pad::KEY_0;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? atn::Pad::KEY_7 : atn::Pad::KEY_0;
         case 46:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
         case 48:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
         case 49:
-            if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
+            if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
                 return 0;
             }
-            return SetConfig::instance_->mUnk24.mUnk0C != 0;
+            return SetConfig::GetInstance()->fn_80122280().mUnk0C != 0;
         case 50:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 6 : 10;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 6 : 10;
         case 51:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 9 : 31;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 9 : 31;
         case 52:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 7 : 15;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 7 : 15;
         case 53:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 8 : 14;
+            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 8 : 14;
     }
     return 33;
 }

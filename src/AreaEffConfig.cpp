@@ -5,6 +5,8 @@
 #include "MemoryTag.h"
 #include "atn/Crc.h"
 #include "atn/Csv.h"
+#include "atn/File.h"
+#include "atn/RenderManager.h"
 #include "atn/StringUtil.h"
 #include "std/basic_string.h"
 #include "std/vector.h"

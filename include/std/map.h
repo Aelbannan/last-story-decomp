@@ -733,7 +733,7 @@ public:
 };
 
 template <class Key, class T, class Compare = less<Key>, class Allocator = allocator<pair<const Key, T> > >
-class map : private __map_imp<Key, T, Compare, Allocator> {
+class map {
     typedef __map_imp<Key, T, Compare, Allocator> base;
 
 public:
@@ -744,25 +744,30 @@ public:
 
     ~map() {}
 
-    unsigned long size() const { return base::size(); }
-    bool empty() const { return base::empty(); }
-    const_iterator begin() const { return base::begin(); }
-    const_iterator end() const { return base::end(); }
-    const_iterator lower_bound(const Key& key) const { return base::lower_bound(key); }
+    unsigned long size() const { return mImp.size(); }
+    bool empty() const { return mImp.empty(); }
+    const_iterator begin() const { return mImp.begin(); }
+    const_iterator end() const { return mImp.end(); }
+    const_iterator lower_bound(const Key& key) const { return mImp.lower_bound(key); }
     pair<iterator, bool> insert(const value_type& value) {
         // Through a pointer: a cast to a reference would convert with the constructor of pair.
-        return base::insert(*(const typename base::value_type*)&value);
+        return mImp.insert(*(const typename base::value_type*)&value);
     }
     // Inlined in 0x80047628.
-    void clear() { base::clear(); }
-    iterator begin() { return base::begin(); }
-    iterator end() { return base::end(); }
-    iterator find(const Key& key) { return base::find(key); }
+    void clear() { mImp.clear(); }
+    iterator begin() { return mImp.begin(); }
+    iterator end() { return mImp.end(); }
+    iterator find(const Key& key) { return mImp.find(key); }
     // Inlined in 0x800A1060.
-    void erase(iterator position) { base::erase(position); }
+    void erase(iterator position) { mImp.erase(position); }
     T& operator[](const Key& key) {
-        return (T&)base::template find_or_insert<typename base::value_type>(key).second;
+        return (T&)mImp.template find_or_insert<typename base::value_type>(key).second;
     }
+
+private:
+    // A member and not a base class: __sinit_ of CharaAi.cpp (0x8003E688) stores the count through the full address of the
+    // map, which the compiler only does for a member object.
+    base mImp;
 };
 
 }  // namespace std
