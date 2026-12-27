@@ -216,6 +216,7 @@ void fn_8020C5D4(db::CostumeEditInfo* info, const char* data, unsigned int size)
 }
 
 void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo* info, const CostumeEditParam* param) {
+    int maskNum;
     TextureInfo textures[32];
     unsigned int textureNum = 0;
     for (int i = 0; i < info->mColorNum; i++) {
@@ -232,7 +233,7 @@ void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo* info, const C
             texture->mName = info->mColors[i].mTexture;
         }
         MaskInfo* mask = 0;
-        int maskNum = texture->mMaskNum;
+        maskNum = texture->mMaskNum;
         for (int j = 0; j < maskNum; j++) {
             if (texture->mMasks[j].mName == info->mColors[i].mMask) {
                 mask = &texture->mMasks[j];

@@ -50,14 +50,14 @@ struct CharaIdTable {
     int mCharaId;               // +0x00, "xxNNN_NN": NNN * 100 + NN (0x80209184)
     const wchar_t* mName;       // +0x04
     const wchar_t* mShortName;  // +0x08, replaced by mName unless the language is Japanese
-    const char* mUnk0C;         // +0x0C
-    const char* mUnk10;         // +0x10
-    const char* mParamName;     // +0x14, name for db::GetCharaParam (0x8020A888)
-    const char* mUnk18;         // +0x18
-    const char* mUnk1C;         // +0x1C
-    const char* mUnk20;         // +0x20
+    char* mUnk0C;               // +0x0C
+    char* mUnk10;               // +0x10
+    char* mParamName;           // +0x14, name for db::GetCharaParam (0x8020A888)
+    char* mUnk18;               // +0x18
+    char* mUnk1C;               // +0x1C
+    char* mUnk20;               // +0x20
     int mUnk24;                 // +0x24, result of 0x805A52F8 for the text of the column
-    const char* mUnk28;         // +0x28
+    char* mUnk28;               // +0x28
     int mUnk2C;                 // +0x2C
 };
 
@@ -178,7 +178,7 @@ const db::MotionAttack* fn_802097C4(const char* motionName);     // 0 if there i
 const db::MotionSpeed* fn_802096A8(const char* motionName);      // 0 if there is none
 int fn_80208748(const char* name);                               // kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5
 int fn_802088A4(char* dest, const wchar_t* text, int size);      // converts to Shift-JIS, returns the length
-int fn_80208A3C(const char** text, const wchar_t* cell, char* buffer, int position);  // like 0x802089C4 of db/Skill.h
+int fn_80208A3C(char** text, const wchar_t* cell, char* buffer, int position);  // like 0x802089C4 of db/Skill.h
 int fn_80208B70(const char** text, const char* cell, char* buffer, int position);     // the same without converting
 void fn_80208BE0();                                              // reads /boot/chara_id_table_xx.u16
 void fn_80208BE8(const char* fileName);

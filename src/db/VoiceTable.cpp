@@ -38,6 +38,9 @@ static inline int GetNumber(const char* name) {
 }
 
 extern "C" void fn_8021F47C() {
+    int offset;
+    char* text;
+    char* voice;
     int textSize = 0;
     atn::Csv csv;
     if (sVoiceTables != 0) {
@@ -49,20 +52,20 @@ extern "C" void fn_8021F47C() {
     std::map<unsigned int, char*> texts;
     csv.SetData(data, size);
     while (csv.NextLine()) {
-        const char* cell = csv.GetNextCell();
+        char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0) {
             if (strcmp(csv.GetNextCell(), "") != 0) {
                 for (int i = 0; i < VoiceTable::VOICE_NUM; i++) {
-                    const char* voice = csv.GetNextCell();
+                    text = csv.GetNextCell();
                     bool found = false;
                     for (unsigned int j = 0; j < crcs.size(); j++) {
-                        if (crcs[j] == atn::crc32(voice)) {
+                        if (crcs[j] == atn::crc32(text)) {
                             found = true;
                             break;
                         }
                     }
                     if (!found) {
-                        textSize += strlen(voice) + 1;
+                        textSize += strlen(text) + 1;
                     }
                 }
                 sVoiceTableNum++;
@@ -73,15 +76,15 @@ extern "C" void fn_8021F47C() {
     sVoiceTables = new (MEMORY_TAG_1, "", "", 0) VoiceTable[sVoiceTableNum];
     sVoiceBuffer = new (MEMORY_TAG_1, "", "", 0) char[textSize];
 
-    int offset = 0;
+    offset = 0;
     csv.SetData(data, size);
     int index = 0;
     while (csv.NextLine()) {
-        const char* cell = csv.GetNextCell();
+        char* cell = csv.GetNextCell();
         if (cell[0] == ';' || cell[0] == '#' || strcmp(cell, "") != 0) {
             continue;
         }
-        const char* name = csv.GetNextCell();
+        char* name = csv.GetNextCell();
         if (strcmp(name, "") == 0) {
             continue;
         }
@@ -89,7 +92,7 @@ extern "C" void fn_8021F47C() {
         table->mId = GetNumber(name);
         csv.GetNextCell();
         for (int i = 0; i < VoiceTable::VOICE_NUM; i++) {
-            const char* voice = csv.GetNextCell();
+            voice = csv.GetNextCell();
             unsigned int crc = atn::crc32(voice);
             std::map<unsigned int, char*>::iterator it = texts.find(crc);
             if (it == texts.end()) {

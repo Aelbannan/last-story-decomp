@@ -42,6 +42,9 @@ private:
     static const C nullChar_;  // <wchar_t, 0>: 0x808813D0; the name is in LastWorld_tools.rso
 };
 
+template <typename C, int N>
+const C ptr_string_base<C, N>::nullChar_ = 0;
+
 }  // namespace atn
 
 #endif  // ATN_PTR_STRING_H

@@ -17,12 +17,12 @@ struct MapIdTable {
     int mUnk50;                // +0x50
     int mUnk54;                // +0x54
     int mUnk58;                // +0x58
-    const char* mUnk5C;        // +0x5C
-    const char* mUnk60;        // +0x60
+    char* mUnk5C;              // +0x5C
+    char* mUnk60;              // +0x60
     float mUnk64;              // +0x64
-    const char* mUnk68;        // +0x68
-    const char* mEfpName;      // +0x6C, ColliAttrManager loads it
-    const char* mUnk70;        // +0x70
+    char* mUnk68;              // +0x68
+    char* mEfpName;            // +0x6C, ColliAttrManager loads it
+    char* mUnk70;              // +0x70
     int mAttrIds[16];          // +0x74, for ColliAttrManager::LoadAttr
     unsigned int mCharaFlags;  // +0xB4, one bit for each of the 32 columns of map_motion_table.csv
     int* mUnkB8;               // +0xB8, numbers from map_chara_list.csv, ended by -1; 0 if there is no line

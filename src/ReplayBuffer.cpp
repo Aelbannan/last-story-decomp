@@ -398,48 +398,57 @@ void ReplayGimmick::fn_8056D610(const atn::Model& model) {
     }
 }
 
+// The next two are inlined in 0x8056D8CC, their names are descriptive.
+inline void ReplayBuffer::PlayEffects(int frame) {
+    int time = mPauseFrame + frame;
+    atn::EffectManager::instance_->mUnkD0 = 1;
+    for (unsigned int i = 0; i < mEffectList.size(); i++) {
+        const EffectEntry* entry = mEffectList[i];
+        if (entry->mFrame == time) {
+            atn::EffectManager::instance_->fn_8023B724(entry->mParam);
+        }
+    }
+    atn::eff::nbEffGroup(0, 0);
+    atn::EffectManager::instance_->fn_8023B71C(0);
+    atn::EffectManager::instance_->mUnkD0 = 0;
+}
+
+inline void ReplayBuffer::PlayBullets(int frame) {
+    int time = mPauseFrame + frame;
+    mIsReplayBullet = 1;
+    for (unsigned int i = 0; i < mBulletList.size(); i++) {
+        const BulletEntry* entry = mBulletList[i];
+        if (entry->mFrame == time) {
+            const ReplayBulletCommand& command = entry->mCommand;
+            switch (command.mType) {
+            case ReplayBulletCommand::TYPE_FIRE:
+                if (command.mOwner != 0) {
+                    command.mBullet->fn_8010EE78(command.mParam, command.mPosition, command.mDirection,
+                                                 command.mOwner, -1, 0, -1.0f);
+                } else if (command.mUnk3C != 0) {
+                    command.mBullet->fn_8010EFC8(command.mParam, command.mPosition, command.mDirection,
+                                                 command.mUnk3C, -1, 0, -1.0f);
+                }
+                break;
+            case ReplayBulletCommand::TYPE_END:
+                command.mBullet->vfunc1(1, 0);
+                break;
+            case ReplayBulletCommand::TYPE_FIRE_HOMING:
+                command.mBullet->fn_8010F26C(command.mParam);
+                break;
+            case ReplayBulletCommand::TYPE_END_HOMING:
+                command.mBullet->fn_8010F41C();
+                break;
+            }
+        }
+    }
+    mIsReplayBullet = 0;
+}
+
 void ReplayBuffer::fn_8056D8CC(int frame, int chara, int effect) {
     if (effect != 0) {
-        int time = mPauseFrame + frame;
-        atn::EffectManager::instance_->mUnkD0 = 1;
-        for (unsigned int i = 0; i < mEffectList.size(); i++) {
-            const EffectEntry* entry = mEffectList[i];
-            if (entry->mFrame == time) {
-                atn::EffectManager::instance_->fn_8023B724(entry->mParam);
-            }
-        }
-        atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->fn_8023B71C(0);
-        atn::EffectManager::instance_->mUnkD0 = 0;
-        int bulletTime = mPauseFrame + frame;
-        mIsReplayBullet = 1;
-        for (unsigned int i = 0; i < mBulletList.size(); i++) {
-            const BulletEntry* entry = mBulletList[i];
-            if (entry->mFrame == bulletTime) {
-                const ReplayBulletCommand& command = entry->mCommand;
-                switch (command.mType) {
-                case ReplayBulletCommand::TYPE_FIRE:
-                    if (command.mOwner != 0) {
-                        command.mBullet->fn_8010EE78(command.mParam, command.mPosition, command.mDirection,
-                                                     command.mOwner, -1, 0, -1.0f);
-                    } else if (command.mUnk3C != 0) {
-                        command.mBullet->fn_8010EFC8(command.mParam, command.mPosition, command.mDirection,
-                                                     command.mUnk3C, -1, 0, -1.0f);
-                    }
-                    break;
-                case ReplayBulletCommand::TYPE_END:
-                    command.mBullet->vfunc1(1, 0);
-                    break;
-                case ReplayBulletCommand::TYPE_FIRE_HOMING:
-                    command.mBullet->fn_8010F26C(command.mParam);
-                    break;
-                case ReplayBulletCommand::TYPE_END_HOMING:
-                    command.mBullet->fn_8010F41C();
-                    break;
-                }
-            }
-        }
-        mIsReplayBullet = 0;
+        PlayEffects(frame);
+        PlayBullets(frame);
         fn_8056E91C(frame);
     }
     if (chara != 0) {
@@ -864,18 +873,23 @@ void ReplayBuffer::fn_80570A68() {
     mFrameNum = 0;
 }
 
+// Inlined in the next function, the name is descriptive.
+inline void ReplayBuffer::EraseEffect(const atn::EffFile* file) {
+    for (EffectEntry** it = mEffectList.begin(); it != mEffectList.end();) {
+        if ((*it)->mParam.mEff == file) {
+            mEffectList.erase(it);
+            continue;
+        }
+        ++it;
+    }
+}
+
 void ReplayBuffer::fn_80570A78(const atn::EfpFile& efp) {
     const atn::EfpData* data = efp.mField00;
     if (data != 0) {
         for (unsigned int i = 0; i < data->mEntries.size(); i++) {
-            const atn::EffFile* file = &data->mEntries[i].mFile;
-            for (EffectEntry** it = mEffectList.begin(); it != mEffectList.end();) {
-                if ((*it)->mParam.mEff == file) {
-                    mEffectList.erase(it);
-                    continue;
-                }
-                ++it;
-            }
+            const atn::EfpData::Entry& entry = data->mEntries[i];
+            EraseEffect(&entry.mFile);
         }
     }
 }

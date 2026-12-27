@@ -144,21 +144,8 @@ void Config::DialogConfig::fn_801856B8(atn::MindowsFolder* parent) {
     dialog->AddBool("UseWaitMotion", &mUseWaitMotion, 0, 0);
     dialog->AddBool("UseLipSync", &mUseLipSync, 0, 0);
 
-    atn::MindowsFolder* left = dialog->AddFolder("Left");
-    left->AddVector2("V Pos", &mLeft.mViewPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    left->AddVector2("V Size", &mLeft.mViewSize, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    left->AddVector3("Pos", &mLeft.mPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    left->AddVector3("Cam Pos", &mLeft.mCamPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    left->AddVector3("Cam Target", &mLeft.mCamTarget, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    left->AddRadian("Cam AngleOfView", &mLeft.mCamAngleOfView, -360.0f, 360.0f, 1.0f, 0, 0);
-
-    atn::MindowsFolder* right = dialog->AddFolder("Right");
-    right->AddVector2("V Pos", &mRight.mViewPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    right->AddVector2("V Size", &mRight.mViewSize, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    right->AddVector3("Pos", &mRight.mPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    right->AddVector3("Cam Pos", &mRight.mCamPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    right->AddVector3("Cam Target", &mRight.mCamTarget, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    right->AddRadian("Cam AngleOfView", &mRight.mCamAngleOfView, -360.0f, 360.0f, 1.0f, 0, 0);
+    mLeft.AddMenu(dialog->AddFolder("Left"));
+    mRight.AddMenu(dialog->AddFolder("Right"));
 
     const char* sceneNames[2] = {"SceneLeft", "SceneRight"};
     for (int i = 0; i < 2; i++) {
@@ -180,6 +167,16 @@ void Config::DialogConfig::fn_801856B8(atn::MindowsFolder* parent) {
 
         scene.GetLight(0)->fn_80079BC8(folder->AddFolder("KeyLight"));
     }
+}
+
+// Inlined twice in 0x801856B8 like the three functions below, its own copy is not in the game. The name is unknown.
+void Config::DialogHeadConfig::AddMenu(atn::MindowsFolder* folder) {
+    folder->AddVector2("V Pos", &mViewPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    folder->AddVector2("V Size", &mViewSize, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    folder->AddVector3("Pos", &mPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    folder->AddVector3("Cam Pos", &mCamPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    folder->AddVector3("Cam Target", &mCamTarget, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    folder->AddRadian("Cam AngleOfView", &mCamAngleOfView, -360.0f, 360.0f, 1.0f, 0, 0);
 }
 
 // The three functions below are inlined in 0x80186520 and their own copies are not in the game; their strings

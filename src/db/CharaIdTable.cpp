@@ -60,10 +60,9 @@ int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int 
 }
 
 // The same for a Shift-JIS text of a wide cell.
-int fn_80208A3C(const char** text, const wchar_t* cell, char* buffer, int position) {
-    char* dest = buffer + position;
-    *text = dest;
-    fn_802088A4(dest, cell, 0x100);
+int fn_80208A3C(char** text, const wchar_t* cell, char* buffer, int position) {
+    *text = buffer + position;
+    fn_802088A4(*text, cell, 0x100);
     int length = strlen(*text) + 1;
     if (length % 2 == 1) {
         length++;

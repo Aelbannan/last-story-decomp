@@ -459,8 +459,8 @@ Inventory::ItemStruct* Inventory::GetItemStructForIndex(int index) {
     return 0;
 }
 
-int Inventory::fn_80444828(int no) const {
-    atn::static_string<8, char> name(fn_8020BD3C(no));
+// Item with this icon name. Inlined in the next three functions; the name is descriptive.
+static int FindItemId(const atn::static_string<8, char>& name) {
     for (int i = 0; i < db::GetItemNum(); i++) {
         const db::Item* item = db::GetItemByIndex(i);
         if (item != 0 && item->mUnk114 == name) {
@@ -468,28 +468,21 @@ int Inventory::fn_80444828(int no) const {
         }
     }
     return 0;
+}
+
+int Inventory::fn_80444828(int no) const {
+    atn::static_string<8, char> name(fn_8020BD3C(no));
+    return FindItemId(name);
 }
 
 int Inventory::fn_8044493C(int no) const {
     atn::static_string<8, char> name(fn_8020BD78(no));
-    for (int i = 0; i < db::GetItemNum(); i++) {
-        const db::Item* item = db::GetItemByIndex(i);
-        if (item != 0 && item->mUnk114 == name) {
-            return item->mId;
-        }
-    }
-    return 0;
+    return FindItemId(name);
 }
 
 int Inventory::fn_80444A50(int no) const {
     atn::static_string<8, char> name(fn_8020BDAC(no));
-    for (int i = 0; i < db::GetItemNum(); i++) {
-        const db::Item* item = db::GetItemByIndex(i);
-        if (item != 0 && item->mUnk114 == name) {
-            return item->mId;
-        }
-    }
-    return 0;
+    return FindItemId(name);
 }
 
 int Inventory::fn_80444B64(int id) const {

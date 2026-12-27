@@ -563,7 +563,7 @@ void CosEditBase::fn_801CEA50(int playerType, CharaTask* chara, int category, in
 // 0x801CEA98
 void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, int number, int slot, int arg6,
                               int hide, int arg8) {
-    int index = category + playerType * 4;
+    slot = category + playerType * 4;  // the caller's number is not used
     if (arg6 != 0) {
         if (mUnk210 < 0 && mUnk214 >= 0) {
             Inventory* inventory = Inventory::instance_;
@@ -584,9 +584,9 @@ void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, in
 
     if (chara != 0) {
         chara->GetStatus()->fn_80134774(category, hide);
-            CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(index);
+            CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
-                new (MEMORY_TAG_6, "", "", 0) Protector(category, number, index, chara, param, 0, hide, 1, 0);
+                new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, chara, param, 0, hide, 1, 0);
             Unk488 item = {0, protector, chara};
             mUnk484.push_back(item);
         mUnkA90 = 0;
@@ -622,9 +622,9 @@ void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, in
             continue;
         }
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
-            CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(index);
+            CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
-                new (MEMORY_TAG_6, "", "", 0) Protector(category, number, index, task, param, 0, hide, 1, 0);
+                new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
             Unk488 item = {0, protector, task};
             mUnk484.push_back(item);
         }
@@ -634,18 +634,18 @@ void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, in
             continue;
         }
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
-            CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(index);
+            CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
-                new (MEMORY_TAG_6, "", "", 0) Protector(category, number, index, task, param, 0, hide, 1, 0);
+                new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
             Unk488 item = {0, protector, task};
             mUnk484.push_back(item);
         }
     }
     for (EnemyTask* task = EnemyManager::instance_->GetHead(); task != 0; task = task->GetNext()) {
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
-            CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(index);
+            CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
-                new (MEMORY_TAG_6, "", "", 0) Protector(category, number, index, task, param, 0, hide, 1, 0);
+                new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
             Unk488 item = {0, protector, task};
             mUnk484.push_back(item);
         }

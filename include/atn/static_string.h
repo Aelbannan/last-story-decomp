@@ -32,9 +32,7 @@ public:
 
     // Inlined in 0x80444828.
     bool operator==(const static_string& other) const {
-        const C* text = other.c_str();
-        size_t length = strlen(c_str());
-        return text[length] == 0 && std::equal(c_str(), c_str() + length, text);
+        return *this == other.c_str();
     }
 
     // Inlined in 0x800E0F84.

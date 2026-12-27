@@ -174,6 +174,10 @@ void fn_8021B060() {
 }
 
 void fn_8021B2F8() {
+    const wchar_t* text;
+    int index;
+    int position;
+    int textSection;
     atn::CsvU csv;
     if (sConditionBuffer != 0) {
         return;
@@ -270,15 +274,15 @@ void fn_8021B2F8() {
     }
     sConditionBuffer = new (MEMORY_TAG_12, "", "", 0) wchar_t[length];
 
-    int index = 0;
-    int position = 0;
-    section = 0;
+    index = 0;
+    position = 0;
+    textSection = 0;
     csv.SetData((wchar_t*)data, size / 2);
     while (csv.NextLine()) {
-        if (section == 0) {
+        if (textSection == 0) {
             if (csv.GetNextCell()[0] == L'\0') {
                 if (csv.GetNextCell()[0] != L'\0') {
-                    const wchar_t* text = csv.GetNextCell();
+                    text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
                     if (index < NUM_CONDITIONS) {
                         sConditionTexts[index].mText = &sConditionBuffer[position];
@@ -287,103 +291,103 @@ void fn_8021B2F8() {
                     index++;
                 } else {
                     index = 0;
-                    section++;
+                    textSection++;
                 }
             }
-        } else if (section == 1) {
+        } else if (textSection == 1) {
             if (csv.GetNextCell()[0] == L'\0') {
                 const wchar_t* cell = csv.GetNextCell();
                 if (cell[0] != L'\0') {
                     int argument = atn::atoi(cell);
-                    const wchar_t* text = csv.GetNextCell();
+                    text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
                     sArguments1[index].mArgument = argument;
                     sArguments1[index].mText.mText = &sConditionBuffer[position];
-                    position += wcslen(text) + 1;
                     index++;
+                    position += wcslen(text) + 1;
                 } else {
                     index = 0;
-                    section++;
+                    textSection++;
                 }
             }
-        } else if (section == 2) {
+        } else if (textSection == 2) {
             if (csv.GetNextCell()[0] == L'\0') {
                 const wchar_t* cell = csv.GetNextCell();
                 if (cell[0] != L'\0') {
                     int argument = atn::atoi(cell);
-                    const wchar_t* text = csv.GetNextCell();
+                    text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
                     sArguments2[index].mArgument = argument;
                     sArguments2[index].mText.mText = &sConditionBuffer[position];
-                    position += wcslen(text) + 1;
                     index++;
+                    position += wcslen(text) + 1;
                 } else {
                     index = 0;
-                    section++;
+                    textSection++;
                 }
             }
-        } else if (section == 3) {
+        } else if (textSection == 3) {
             if (csv.GetNextCell()[0] == L'\0') {
                 const wchar_t* cell = csv.GetNextCell();
                 if (cell[0] != L'\0') {
                     int argument = atn::atoi(cell);
-                    const wchar_t* text = csv.GetNextCell();
+                    text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
                     sArguments3[index].mArgument = argument;
                     sArguments3[index].mText.mText = &sConditionBuffer[position];
-                    position += wcslen(text) + 1;
                     index++;
+                    position += wcslen(text) + 1;
                 } else {
                     index = 0;
-                    section++;
+                    textSection++;
                 }
             }
-        } else if (section == 4) {
+        } else if (textSection == 4) {
             if (csv.GetNextCell()[0] == L'\0') {
                 const wchar_t* cell = csv.GetNextCell();
                 if (cell[0] != L'\0') {
                     int argument = atn::atoi(cell);
-                    const wchar_t* text = csv.GetNextCell();
+                    text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
                     sArguments4[index].mArgument = argument;
                     sArguments4[index].mText.mText = &sConditionBuffer[position];
-                    position += wcslen(text) + 1;
                     index++;
+                    position += wcslen(text) + 1;
                 } else {
                     index = 0;
-                    section++;
+                    textSection++;
                 }
             }
-        } else if (section == 5) {
+        } else if (textSection == 5) {
             if (csv.GetNextCell()[0] == L'\0') {
                 const wchar_t* cell = csv.GetNextCell();
                 if (cell[0] != L'\0') {
                     int argument = atn::atoi(cell);
-                    const wchar_t* text = csv.GetNextCell();
+                    text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
                     sArguments5[index].mArgument = argument;
                     sArguments5[index].mText.mText = &sConditionBuffer[position];
-                    position += wcslen(text) + 1;
                     index++;
+                    position += wcslen(text) + 1;
                 } else {
                     index = 0;
-                    section++;
+                    textSection++;
                 }
             }
-        } else if (section == 6) {
+        } else if (textSection == 6) {
             if (csv.GetNextCell()[0] == L'\0') {
                 const wchar_t* cell = csv.GetNextCell();
                 if (cell[0] != L'\0') {
                     int argument = atn::atoi(cell);
-                    const wchar_t* text = csv.GetNextCell();
+                    text = csv.GetNextCell();
                     atn::swprintf(&sConditionBuffer[position], L"%s\0", text);
                     sArguments6[index].mArgument = argument;
                     sArguments6[index].mText.mText = &sConditionBuffer[position];
-                    position += wcslen(text) + 1;
                     index++;
+                    position += wcslen(text) + 1;
                 } else {
                     index = 0;
-                    section++;
+                    textSection++;
                 }
             }
         } else {

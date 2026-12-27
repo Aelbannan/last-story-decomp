@@ -59,19 +59,6 @@ static atn::SimpleVector<int> sIds;
 static atn::SimpleVector<db::MapLinkJump> sJumps;
 static atn::SimpleVector<db::MapLinkDisp> sDisps;
 
-// Index of an element, or -1.
-template <typename T>
-static inline int FindIndex(const atn::SimpleVector<T>& list, const T& value) {
-    int index = -1;
-    for (unsigned int i = 0; i < list.size(); i++) {
-        if (list[i] == value) {
-            index = i;
-            break;
-        }
-    }
-    return index;
-}
-
 // The last line whose scene is not behind sceneNo; of the lines of the same scene the one with this flag, otherwise the
 // first one.
 template <typename T>
@@ -162,7 +149,13 @@ void fn_802150F0() {
                         if (point != 0) {
                             jump.mPoint = atoi(point + 1);
                         }
-                        int no = FindIndex(sJumps, jump);
+                        int no = -1;
+                        for (unsigned int i = 0; i < sJumps.size(); i++) {
+                            if (sJumps[i] == jump) {
+                                no = i;
+                                break;
+                            }
+                        }
                         if (no < 0) {
                             no = sJumps.size();
                             sJumps.push_back(jump);
@@ -208,7 +201,13 @@ void fn_802150F0() {
                     db::MapLinkDisp disp;
                     disp.mState = atoi(cell);
                     disp.mIsBold = strstr(cell, "bold") != 0;
-                    int no = FindIndex(sDisps, disp);
+                    int no = -1;
+                    for (unsigned int i = 0; i < sDisps.size(); i++) {
+                        if (sDisps[i] == disp) {
+                            no = i;
+                            break;
+                        }
+                    }
                     if (no < 0) {
                         no = sDisps.size();
                         sDisps.push_back(disp);
@@ -235,10 +234,11 @@ void fn_802150F0() {
         csv.SetData((wchar_t*)data, size / 2);
         int index = 0;
         while (csv.NextLine()) {
-            int c = csv.GetNextCell()[0];
+            const wchar_t* cell = csv.GetNextCell();
+            int c = cell[0];
             if (c != L';' && c != L'#' && c != 0) {
                 db::MapLinkName* name = &sNames[index];
-                name->mId = atn::atoi(csv.GetCell());
+                name->mId = atn::atoi(cell);
                 wcscpy(name->mName, csv.GetNextCell());
                 csv.GetNextCell();
                 name->mUnk84 = atn::atoi(csv.GetNextCell());

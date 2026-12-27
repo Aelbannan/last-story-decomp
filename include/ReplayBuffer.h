@@ -215,6 +215,9 @@ private:
     void fn_8056D070();                                                   // 0x8056D070: frees effect entries
     void fn_8056D440(ReplayFrame* frame, const atn::Matrix3x4& inverse);  // 0x8056D440: adds the gimmicks
     void fn_8056DAD0(int frame);                                          // 0x8056DAD0: sets the models
+    void PlayEffects(int frame);  // inlined in 0x8056D8CC like the next one, the names are descriptive
+    void PlayBullets(int frame);
+    void EraseEffect(const atn::EffFile* file);  // inlined in 0x80570A78, the name is descriptive
     void fn_8056E91C(int frame);                                          // 0x8056E91C: sets the homing bullets
     void fn_8056FC28(int charaOnly);                                      // 0x8056FC28: sets mCurrent
     void fn_80570810();                                                   // 0x80570810: frees bullet entries

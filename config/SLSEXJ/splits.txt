@@ -1470,6 +1470,7 @@ db/SkillBase.cpp:
 db/SkillGrowth.cpp:
 	.text       start:0x8021AAB8 end:0x8021B060
 	.rodata     start:0x807425C0 end:0x80742600
+	.data       start:0x807830F8 end:0x80783100
 	.sbss       start:0x8087F2D8 end:0x8087F2E8
 	.sdata2     start:0x80882F78 end:0x80882F80
 

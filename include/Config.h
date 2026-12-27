@@ -316,6 +316,8 @@ public:
 
     // Where a speaking head of the dialog stands. Menu folders "Left" and "Right".
     struct DialogHeadConfig {
+        void AddMenu(atn::MindowsFolder* folder);
+
         atn::Vector2 mViewPos;    // +0x00
         atn::Vector2 mViewSize;   // +0x08
         atn::Vector3 mPos;        // +0x10
