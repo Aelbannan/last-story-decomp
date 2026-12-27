@@ -101,7 +101,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk16D0(0),
       mUnk16D4(1500),
       mUnk16D8(1502),
-      mUnk1708(0) {
+      mDebugDisp(0) {
     Event::String path("database/chara/special/");
     Event::String name("db_ch3006_02_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -419,4 +419,13 @@ void Em201ZanGurg::fn_80264C88() {
             GameTask::instance_->SetLocalFlag(102, 1);
         }
     }
+}
+
+// Removed by the linker. Reconstructed from the texts "em305", "DebugDisp", "WaitTime" and "AttackFrequicy" at
+// 0x8074444C, behind those of all other functions, and from Em302Kraken::fn_802DDBB0; the name and body are not proven.
+void Em201ZanGurg::InitMindows() {
+    atn::MindowsFolder* folder = mUnk1704.CreateFolder("em305");
+    folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
+    folder->AddInt("WaitTime", &mUnk16E0, 0, 1000, 1, 0, 0);
+    folder->AddInt("AttackFrequicy", &mUnk16E4, 1, 100, 1, 0, 0);
 }

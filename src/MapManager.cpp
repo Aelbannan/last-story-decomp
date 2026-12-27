@@ -40,6 +40,12 @@ void MapManager::RemoveMap(MapTask* map) {
     }
 }
 
+// Removed by the linker. Reconstructed from the text "vector length error" at 0x807566C5, which only a vector that grows
+// brings into this file, and from mAreas, which is read here but filled nowhere; the name and body are not proven.
+void MapManager::AddArea(MapPartsArea* area) {
+    mAreas.push_back(area);
+}
+
 atn::Scene* MapManager::fn_804914BC(atn::Sphere sphere, void* arg) {
     return static_cast<MapManager*>(arg)->FindScene(sphere);
 }

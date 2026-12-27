@@ -182,7 +182,7 @@ Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* p
       mBarrierLocalFlag(-1),
       mBarrierBreakFlag(-1),
       mIsChild(0),
-      mUnk16EC(0) {
+      mDebugDisp(0) {
     mUnk14DC = 0;
     mUnk14E4 = 0;
     for (unsigned int i = 0; i < 6; i++) {
@@ -1321,4 +1321,25 @@ int Em003LesserDaemon::fn_80250884(float distance) {
         }
     }
     return count;
+}
+
+// Removed by the linker. Reconstructed from the 15 texts from "Em003_LesserDaemon" at 0x80743982 to "BarrierHitCount3",
+// behind those of all other functions, from the members with these names and from EnemyQuarkFirst::SetMindows; the name
+// and body are not proven.
+void Em003LesserDaemon::InitMindows() {
+    atn::MindowsFolder* folder = mUnk16E8.CreateFolder("Em003_LesserDaemon");
+    folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
+    folder->AddInt("Phase", &mPhase, 0, 5, 1, 0, 0);
+    folder->AddInt("AngryCount1", &mAngryCount[0], 0, 10000, 1, 0, 0);
+    folder->AddInt("WaitCount1", &mWaitCount[0], 0, 10000, 1, 0, 0);
+    folder->AddInt("AngryWaitCount1", &mAngryWaitCount[0], 0, 10000, 1, 0, 0);
+    folder->AddInt("AngryCount2", &mAngryCount[2], 0, 10000, 1, 0, 0);
+    folder->AddInt("WaitCount2", &mWaitCount[2], 0, 10000, 1, 0, 0);
+    folder->AddInt("AngryWaitCount2", &mAngryWaitCount[2], 0, 10000, 1, 0, 0);
+    folder->AddInt("AngryCount3", &mAngryCount[4], 0, 10000, 1, 0, 0);
+    folder->AddInt("WaitCount3", &mWaitCount[4], 0, 10000, 1, 0, 0);
+    folder->AddInt("AngryWaitCount3", &mAngryWaitCount[4], 0, 10000, 1, 0, 0);
+    folder->AddInt("BarrierHitCount1", &mBarrierHitCount[0], 0, 10000, 1, 0, 0);
+    folder->AddInt("BarrierHitCount2", &mBarrierHitCount[2], 0, 10000, 1, 0, 0);
+    folder->AddInt("BarrierHitCount3", &mBarrierHitCount[4], 0, 10000, 1, 0, 0);
 }

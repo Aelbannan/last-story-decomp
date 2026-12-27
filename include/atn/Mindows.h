@@ -15,6 +15,7 @@ public:
     explicit Mindows(Task* task);  // inlined in Create
 
     static void Create(Task* task);            // 0x80089620, does nothing if there is one; the name is descriptive
+    static void SetDebugMenu();                // removed by the linker, the name is descriptive
     void DeleteParam(MindowsCommon* param);    // 0x800897D8
 
     static Mindows* instance_;  // 0x8087EF10

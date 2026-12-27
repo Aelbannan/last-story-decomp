@@ -125,7 +125,7 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::Np
       mUnk155C(0.0f), mUnk156C(0), mUnk1570(0), mUnk15C0(0), mUnk15C4(0), mUnk15C8(0), mUnk15FC(0), mUnk160C(0),
       mUnk1610(0), mUnk1614(0), mUnk1618(0), mUnk161C(0), mUnk1620(0), mUnk1630(0), mUnk1634(0), mUnk1644(0),
       mOwnerDaemon(0), mSubDaemon(0), mUnk1650(0), mUnk1654(90), mUnk1658(0), mUnk165C(0), mUnk1660(0), mUnk1664(0),
-      mUnk1674(0), mUnk1678(0), mUnk1688(0), mBulletSpeed(3.0f), mGrandTime(10), mGrandAttackTime(35),
+      mUnk1674(0), mUnk1678(0), mDebugDisp(0), mBulletSpeed(3.0f), mGrandTime(10), mGrandAttackTime(35),
       mGrandBreathTime(35) {
     mUnk12A5_40 = 1;
     Event::String path("database/chara/special/");
@@ -1179,6 +1179,15 @@ void Em203GreaterDaemonRedMp::fn_802A35B0(int next) {
     mUnk1634 = 0;
 }
 
+// Removed by the linker. Reconstructed from the place of the weak CharaManager<PlayerTask>::GetHead (0x802A36B0) before
+// its first use and from Em203GreaterDaemon::fn_80290674; the name and body are not proven.
+void Em203GreaterDaemonRedMp::AimBreath() {
+    atn::Vector3 offset(0.0f, 0.0f, 10.0f);
+    offset.fn_80011410(atn::EulerMatrix(mRotation));
+    mUnk15D0 = mPosition + offset;
+    mUnk15DC = atn::fn_80011034(PlayerManager::GetInstance()->GetHead()->GetPosition() - mUnk15D0);
+}
+
 int Em203GreaterDaemonRedMp::fn_802A36B8() {
     if (mBreathID == 0) {
         return 1;
@@ -1207,6 +1216,19 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
     }
     mUnk15C4++;
     return 0;
+}
+
+// Removed by the linker. Reconstructed from the place of the weak atn::RotMatrixZ (0x802A3D60) before its first use and
+// from Em203GreaterDaemon::fn_8029101C, which stands at the same place; the name and body are not proven.
+void Em203GreaterDaemonRedMp::ShootFlare(float angle) {
+    if (mFlareID == 0) {
+        return;
+    }
+    atn::Vector3 position(GetModel()->GetNodeMatrix("chin")->GetTranslation());
+    atn::Vector3 direction(2.0f, 0.0f, 2.0f);
+    direction.fn_80011410(atn::RotMatrixZ(angle));
+    direction.fn_80011410(atn::EulerMatrix(mRotation));
+    BattleTask::GetInstance()->Throw(this, mFlareID, position, direction, 0, 0, 0, 0.0f, 1.0f);
 }
 
 bool Em203GreaterDaemonRedMp::fn_802A3D6C(const db::Skill* skill) {
@@ -1407,7 +1429,7 @@ void Em203GreaterDaemonRedMp::vfunc63() {
         }
     }
     fn_8029DB54();
-    if (mUnk1688 != 0) {
+    if (mDebugDisp != 0) {
         if (atn::Keyboard::GetInstance()->Press(atn::Keyboard::PORT_0, 'T')) {
             fn_802A2600();
         }
@@ -1434,3 +1456,15 @@ bool Em203GreaterDaemonRedMp::fn_802A49C8() {
     return mPosition.y > 30.0f;
 }
 
+// Removed by the linker. Reconstructed from the texts from "em203_GreaterDaemon" at 0x80745EFF to "GroundBreathTime",
+// behind those of all other functions, from the members with these names and from Em302KrakenMp::fn_802E1A0C; the name
+// and body are not proven.
+void Em203GreaterDaemonRedMp::InitMindows() {
+    atn::MindowsFolder* folder = mUnk1684.CreateFolder("em203_GreaterDaemon");
+    folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
+    folder->AddInt("AttackedMax", &mAtackedMax, 0, 1000, 1, 0, 0);
+    folder->AddInt("GunPerAttack", &mGunPerAttac, 0, 1000, 1, 0, 0);
+    folder->AddInt("GroundWaitTime", &mGrandTime, 0, 1000, 1, 0, 0);
+    folder->AddInt("GroundAttackTime", &mGrandAttackTime, 0, 1000, 1, 0, 0);
+    folder->AddInt("GroundBreathTime", &mGrandBreathTime, 0, 1000, 1, 0, 0);
+}

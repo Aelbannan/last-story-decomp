@@ -48,6 +48,8 @@ public:
 
     static CrowdSimulation* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types);  // 0x801EB93C
 
+    bool LoadFile(const char* name);  // removed by the linker, the name is descriptive
+
     static CrowdSimulation* sInstance;  // 0x8087F130, name inferred from CrowdManager
 
     atn::SimpleArray<Person>& GetPersons() { return mPersons; }

@@ -27,6 +27,13 @@ ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, c
     mOwner->ClearUnk580();
 }
 
+// Removed by the linker. Reconstructed from the order of the constants from 0x80882904 on, after the test in VFunc01; the name and body are not proven.
+bool ControlSitting::IsStickFront() const {
+    float limit = (float)M_PI / 2.0f;
+    float angle = atn::NormalizeAngle(mOwner->fn_80178018().y - mOwner->GetDirection().y);
+    return fabsf(angle) < limit && mOwner->fn_80178078() > 0.4f;
+}
+
 int ControlSitting::VFunc01() {
     atn::Model* model = mOwner->GetModel();
     if (mUnk38 > 0) {

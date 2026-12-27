@@ -271,8 +271,13 @@ int Action::fn_805393FC(const ForcePoint& point) {
     return -1;
 }
 
-bool Action::fn_8053985C(const ForcePoint& a, const ForcePoint& b) {
-    return a.mRate < b.mRate;
+// Removed by the linker. Reconstructed from the texts "." and of std::string at 0x8075D960; the name and body are not proven.
+void Action::AppendParamName(std::string& path, int index) const {
+    const ActionType* type = fn_800081C0(mType);
+    if (index >= 0 && index < type->mParamCount) {
+        path += ".";
+        path += type->mParams[index].mName;
+    }
 }
 
 // Value of the force curve at a position in the action.

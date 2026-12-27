@@ -52,6 +52,7 @@ static CommonResult nwc24ScdCommonResult ALIGN(32);
 
 // Forward declarations
 static NWC24Err ExecSuspendScheduler(void);
+static NWC24Err ExecTrySuspendScheduler(u32 arg0);
 static NWC24Err ExecResumeScheduler(void);
 static NWC24Err ExecNoParamCommand(const char* pUser, s32 type,
                                    NWC24Err* pExResult);
@@ -59,9 +60,11 @@ static NWC24Err ExecNoParamCommand(const char* pUser, s32 type,
 static void InitScdMutex(void);
 
 static void LockRight(void);
+static BOOL TryLockRight(void);
 static void UnlockRight(void);
 
 static void LockCounters(void);
+static BOOL TryLockCounters(void);
 static void UnlockCounters(void);
 
 static NWC24Err CheckCallingStatus(const char* pUser, BOOL block);
@@ -160,6 +163,96 @@ s32 NWC24ResumeScheduler(void) {
     UnlockCounters();
 
     return count;
+}
+
+// The next five functions were removed by the linker. Reconstructed from the device name that the
+// file pools before the name of NWC24iSetScriptMode (0x807BC9B0) and from nwc24ScdOpenCnt, which the
+// functions that are left only read; the names and bodies are not proven. They follow the older SDK.
+static BOOL TryLockRight(void) {
+    if (!(nwc24ScdInitialized & 1)) {
+        InitScdMutex();
+    }
+
+    return OSTryLockMutex(&nwc24ScdCommandMutex);
+}
+
+static BOOL TryLockCounters(void) {
+    if (!(nwc24ScdInitialized & 1)) {
+        InitScdMutex();
+    }
+
+    return OSTryLockMutex(&nwc24ScdCounterMutex);
+}
+
+static NWC24Err ExecTrySuspendScheduler(u32 arg0) {
+    s32 fd;
+    NWC24Err result;
+    NWC24Err close;
+
+    result = CHECK_CALLING_STATUS(TRUE);
+    if (result < 0) {
+        return result;
+    }
+
+    if (!TryLockRight()) {
+        return NWC24_ERR_MUTEX;
+    }
+
+    result = NWC24_OPEN_DEVICE(NWC24i_SCHEDULER_DEVICE, &fd, IPC_OPEN_NONE);
+
+    if (result >= 0) {
+        nwc24ScdCommonBuffer.WORD_0x0 = arg0;
+
+        result = NWC24_IOCTL_DEVICE(                     //
+            fd, NWC24_IOCTL_TRY_SUSPEND_SCHEDULER,       //
+            &nwc24ScdCommonBuffer, sizeof(CommonBuffer), //
+            &nwc24ScdCommonResult, sizeof(CommonResult));
+
+        if (result >= 0) {
+            result = nwc24ScdCommonResult.result;
+        }
+
+        close = NWC24_CLOSE_DEVICE(fd);
+        if (close < 0) {
+            result = close;
+        }
+    }
+
+    UnlockRight();
+    return result;
+}
+
+NWC24Err NWC24iTrySuspendForOpenLib(void) {
+    NWC24Err result;
+
+    if (!TryLockCounters()) {
+        return NWC24_ERR_MUTEX;
+    }
+
+    result = ExecTrySuspendScheduler(0);
+    if (result >= 0) {
+        nwc24ScdOpenCnt++;
+        result = NWC24_OK;
+    }
+
+    UnlockCounters();
+    return result;
+}
+
+NWC24Err NWC24iResumeForCloseLib(void) {
+    NWC24Err result;
+
+    LockCounters();
+    {
+        result = ExecResumeScheduler();
+        if (result >= 0) {
+            nwc24ScdOpenCnt--;
+            result = NWC24_OK;
+        }
+    }
+    UnlockCounters();
+
+    return result;
 }
 
 NWC24Err NWC24iSetScriptMode(u32 mode) {

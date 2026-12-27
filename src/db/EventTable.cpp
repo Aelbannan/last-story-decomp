@@ -104,5 +104,11 @@ int Table::GetIdByFilename(const char* filename) {
     return -1;
 }
 
+// Removed by the linker. Reconstructed from the texts of std::string at 0x8073F8A7; the name and body are not proven.
+std::string Table::GetFilenameById(int id) {
+    Entry* entry = GetEntryById(id);
+    return std::string(entry != 0 ? entry->mName.c_str() : "");
+}
+
 }  // namespace Event
 }  // namespace db

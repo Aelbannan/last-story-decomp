@@ -72,6 +72,7 @@ public:
     void SetVariableString(const char* name, const wchar_t* text);
     // 0x801F60B8 <64, 8>, 0x801F8598 <32, 8>, 0x801F91DC <8, 2>: the same as D2A_Task::fn_801F4CB4
     void SetVariableNumber(const char* name, int value, int width);
+    void SetVariableNumber(const char* name, float value);  // removed by the linker, the name is descriptive
     // 0x801F6350 <64, 8>
     void SetVariableInt(const char* name, int value);
 

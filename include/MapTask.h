@@ -16,6 +16,7 @@
 #include "MapPartsLocatorSet.h"
 #include "db/MapTable.h"
 #include "std/basic_string.h"
+#include "std/vector.h"
 
 namespace gs {
 struct CameraBox;
@@ -80,6 +81,7 @@ public:
     // Freezes the parts that hide the view from the position, or melts all of them.
     void fn_804A0580(int show, const atn::Vector3& position);                        // 0x804A0580
     MapLocatorInstance* fn_804A0614(const std::string& name);               // 0x804A0614, 0 if there is none
+    void GetBuildings(std::vector<MapLocatorInstance*>& result);  // removed by the linker, see the source
     MapPartsBase* fn_804A06B4(int type, const char* fileName);                        // 0x804A06B4
     MapPartsBase* fn_804A0BCC(int type, unsigned int nameCrc);                        // 0x804A0BCC
     void fn_804A0E18(const char* name, int visible);                                  // 0x804A0E18

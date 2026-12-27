@@ -64,7 +64,6 @@ public:
     virtual ~NandManager();      // slot 0 0x800A54B0
     virtual bool Query();        // slot 1 0x800A2D60
     virtual void LoopExecute();  // slot 2 0x800A2DE0
-    virtual void Draw() {}       // slot 3 0x80043128
 
     // Whether a request is running; the argument gets the last error.
     bool IsProcessing(int& error) const;  // 0x800A4228
@@ -101,6 +100,7 @@ public:
 
     // 0x800A5218: writes a part of a file and waits for it. Creates the directory and the file.
     static int fn_800A5218(const char* name, int offset, const char* buffer, int size);
+    static int ReadFile(const char* name, int offset, char* buffer, int size);  // removed by the linker, descriptive
 
     static NandManager* instance_;  // 0x8087EF68
 

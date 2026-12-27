@@ -85,6 +85,10 @@ public:
         };
     };
 
+    // The order of the two allocation texts at 0x80793AF0 shows that the class names this vector before mForcePoints. The
+    // typedef is descriptive.
+    typedef std::vector<Param> ParamVector;
+
     // Nested type name from the RSO. One key of the curve that 0x8053A2EC evaluates.
     struct ForcePoint {
         ForcePoint() {}
@@ -133,7 +137,8 @@ public:
     Param* fn_80539334(unsigned int id);
     float fn_805393A8(int frame) const;
     int fn_805393FC(const ForcePoint& point);
-    static bool fn_8053985C(const ForcePoint& a, const ForcePoint& b);
+    static bool fn_8053985C(const ForcePoint& a, const ForcePoint& b) { return a.mRate < b.mRate; }
+    void AppendParamName(std::string& path, int index) const;  // removed by the linker, the name is descriptive
     float fn_8053A2EC(float rate) const;
 
     bool HasParam(int index) const { return index >= 0 && index < (int)mParams.size(); }
@@ -188,7 +193,7 @@ public:
     int mFadeIn;                           // +0x18: frames
     int mFadeOut;                          // +0x1C: frames
     std::vector<ForcePoint> mForcePoints;  // +0x20
-    std::vector<Param> mParams;            // +0x2C
+    ParamVector mParams;                   // +0x2C
     Work mWork;                            // +0x38
     int mUnk3C;                            // +0x3C: not set by the constructor
 };

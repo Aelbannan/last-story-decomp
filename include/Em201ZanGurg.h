@@ -14,7 +14,7 @@ struct NpcSetPoint;
 
 // sizeof 0x1710 (operator new before 0x805A5640). Constructor 0x80262938, destructor 0x80262C40, vtable 0x80784BF8.
 // The string pool of the file ends with the labels "em305", "DebugDisp", "WaitTime" and "AttackFrequicy" of a debug
-// folder; the function that created it was removed by the linker.
+// folder, see InitMindows.
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class Em201ZanGurg : public EnemyTask {
 public:
@@ -35,6 +35,8 @@ public:
     void fn_8026474C();                                     // action 9: chant
     void fn_802648CC();                                     // action 10: magic shot
     void fn_80264C88();                                     // action 12: counter
+
+    void InitMindows();  // removed by the linker, see the source
 
     // Inlined everywhere; the names are descriptive.
     void StartMotion(int motionNo, int loop);
@@ -62,7 +64,7 @@ public:
     atn::Vector3 mUnk16EC;          // +0x16EC, position of the target when the chant ends (0x80264880)
     atn::EfpFile mUnk16F8;          // +0x16F8, constructed at 0x802629B0
     atn::MindowsScopePtr mUnk1704;  // +0x1704, destroyed at 0x80262C88
-    int mUnk1708;                   // +0x1708, 0x802629C4, possibly the folder returned by CreateFolder
+    int mDebugDisp;                 // +0x1708, 0x802629C4; the member after the menu folder, as in the sister classes
     // +0x170C: tail padding or an unused member
 };
 

@@ -18,6 +18,12 @@ extern "C" void fn_8020C028() {
     }
 }
 
+// Removed by the linker. Reconstructed from the weak destructor of atn::ptr_string_base before the constructor; the name and body are not proven.
+GameTextList::~GameTextList() {
+    delete[] sBuffer;
+    sBuffer = 0;
+}
+
 GameTextList::GameTextList() {
     const wchar_t* text;
     int length;

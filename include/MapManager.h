@@ -24,6 +24,8 @@ public:
     void AddMap(MapTask* map);                      // 0x80491418
     void RemoveMap(MapTask* map);                   // 0x80491440
 
+    void AddArea(MapPartsArea* area);               // removed by the linker, see the source
+
     // Scene of the area that the sphere touches, for atn::RenderManager.
     static atn::Scene* fn_804914BC(atn::Sphere sphere, void*);  // 0x804914BC
     // Inlined in fn_804914BC (second atn::Sphere copy on the stack); the name is descriptive.

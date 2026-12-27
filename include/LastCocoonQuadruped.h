@@ -55,6 +55,7 @@ private:
     void fn_80463174();                             // starts the next action
     void fn_804635B4();                             // action 0
     void fn_80463610();                             // action 6, dies
+    void ControlThrust();                           // removed by the linker, the name is descriptive
     void fn_804638A4();                             // action 7
     void fn_80463C58();                             // action 8
     void fn_80463DCC();                             // action 9

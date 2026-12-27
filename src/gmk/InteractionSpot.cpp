@@ -99,6 +99,17 @@ void InteractionSpot::LoopExecute() {
     }
 }
 
+// Removed by the linker. Reconstructed from the constant 1.0f at 0x8088670C, which stands between those of LoopExecute
+// and 0x8042917C, and from MeetingSpot::SetCharaMotion, which stands at the same place there. That one
+// has its 0.1f behind the 1.0f, here it is missing, so the blend time is an argument. The name and body are not proven.
+void InteractionSpot::SetCharaMotion(int index, int motionNo, float frame, int loop, float blend) {
+    mUnkF8[index]->SetControlMode(9);
+    mUnkF8[index]->mModel.SetUnk34C(1);
+    mUnkF8[index]->mModel.SetUnk20(0, 1.0f);
+    mUnkF8[index]->mModel.SetMotionSpeed(0, 1.0f);
+    mUnkF8[index]->mModel.SetMotion(0, motionNo, frame, loop, 0, blend, 1);
+}
+
 CharaTask* InteractionSpot::fn_8042917C(CharaTask* exclude) {
     float bestDistSq = 2500.0f;
     CharaTask* best = 0;

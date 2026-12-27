@@ -38,6 +38,7 @@ public:
     void SetVString(const char* name, const char* text);                 // 0x801F4C14
     // 0x801F4CB4: a string variable to a number. A positive width pads it with spaces, a negative one with zeros.
     void fn_801F4CB4(const char* name, int value, int width);
+    void SetVariableNumber(const char* name, float value);  // removed by the linker, the name is descriptive
 
     // Change or read a part of the layout. The text is the path of a texture.
     void fn_801F4D80(const char* name, const char* texture);  // 0x801F4D80

@@ -37,6 +37,15 @@ inline bool IsPadOther(Pad::Key key) {
     return (pad != 0 ? pad->fn_800A5584(Pad::PORT_0, key) : 0) != 0;
 }
 
+// Removed by the linker. Reconstructed from the weak test and destructor of boost::function<void()> (0x800C61C0 and
+// 0x800C622C) before the constructor, as the keyboard calls its functions; the name and body are not proven.
+void CallCallback(const boost::function<void()>& function) {
+    if (function) {
+        boost::function<void()> callback(function);  // the function may be replaced while it runs
+        callback();
+    }
+}
+
 template <typename T, int N>
 SoftKeyboardBase<T, N>::SoftKeyboardBase()
     : mUnk2404(1), mUsePointer(1), mUseKeyboard(1), mUnk2410(0), mActive(0), mCursorRow(-1), mCursorColumn(-1),

@@ -11,6 +11,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/Keyboard.h"
 #include "atn/MatrixUtil.h"
+#include "atn/SequenceControl.h"
 #include "atn/StringUtil.h"
 #include "atn/Vector2.h"
 #include "atn/Vector3.h"
@@ -674,6 +675,12 @@ void Mindows::Create(Task* task) {
     }
     Mindows* obj = new (MEMORY_TAG_1, "", "", 0) Mindows(task);
     instance_ = obj;
+}
+
+// Removed by the linker. Reconstructed from the text "DebugMenu" at 0x8073223E, the name of a sequence; the name and body are not proven.
+void Mindows::SetDebugMenu() {
+    SequenceControl* control = SequenceControl::m_pSequenceControl;
+    control->SetNextId(control->GetSequenceId("DebugMenu"));
 }
 
 bool MindowsCommon::IsFolder() {

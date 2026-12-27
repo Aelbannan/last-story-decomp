@@ -780,3 +780,16 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
         BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x686), mUnk590, 0.0f, 30, -1);
     }
 }
+
+// Removed by the linker. Reconstructed from the texts from "em401_01_WhiteLeoPard" at 0x80749A99 to "AttackTime", behind
+// those of all other functions, from the six members after mUnk158C and from Em204BigMulue::SetMindows; the name and body
+// are not proven.
+void Em401_01_WhiteLeoPard::InitMindows() {
+    atn::MindowsFolder* folder = mUnk158C.CreateFolder("em401_01_WhiteLeoPard");
+    folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
+    folder->AddBool("DamageIgnore", &mDamageIgnore, 0, 0);
+    folder->AddFloat("ReturnEndLength", &mReturnEndLength, 0.0f, 1000.0f, 1.0f, 0, 0);
+    folder->AddInt("UpPhysicalAttack", &mUpPhysicalAttack, 0, 10000, 1, 0, 0);
+    folder->AddInt("interval", &mInterval, 0, 1000, 1, 0, 0);
+    folder->AddInt("AttackTime", &mAttackTime, 0, 1000, 1, 0, 0);
+}

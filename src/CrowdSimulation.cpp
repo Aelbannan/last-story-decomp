@@ -5,8 +5,11 @@
 #include "GameTask.h"
 #include "MemoryTag.h"
 #include "NpcTask.h"
+#include "atn/File.h"
 
+#include <revolution/OS.h>
 #include <stdlib.h>
+#include <string.h>
 
 CrowdSimulation* CrowdSimulation::sInstance;
 
@@ -107,3 +110,18 @@ void CrowdSimulation::LoopExecute() {
 }
 
 void CrowdSimulation::Draw() {}
+
+// Removed by the linker. Reconstructed from the text at 0x8073CD39 and the unused members at +0x48 and +0x4C; the name and body are not proven.
+bool CrowdSimulation::LoadFile(const char* name) {
+    unsigned int size = 0;
+    char* data = atn::FileReadBuffer(name, size, false);
+    if (data == 0 || size > sizeof(mUnk4C)) {
+        OSReport("Error reading crowd file '%s'", name);
+        atn::FileFreeBuffer(data, false);
+        return false;
+    }
+    memcpy(mUnk4C, data, size);
+    mUnk48 = size;
+    atn::FileFreeBuffer(data, false);
+    return true;
+}

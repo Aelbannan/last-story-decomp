@@ -678,6 +678,21 @@ MapLocatorInstance* MapTask::fn_804A0614(const std::string& name) {
     return 0;
 }
 
+// Removed by the linker. Reconstructed from the text "vector length error" at 0x80757053, which stands between the texts
+// of CreateParts and 0x804A06B4 and which no other function explains: a function here filled a vector. The model is
+// 0x804A0614; the name and body are not proven.
+void MapTask::GetBuildings(std::vector<MapLocatorInstance*>& result) {
+    for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
+        if (part->GetType() == 4) {
+            atn::SimpleArray<MapLocatorInstance*>& buildings =
+                static_cast<MapPartsLocatorSet*>(part)->GetBuildings();
+            for (int i = 0; i < (int)buildings.size(); i++) {
+                result.push_back(buildings[i]);
+            }
+        }
+    }
+}
+
 MapPartsBase* MapTask::fn_804A06B4(int type, const char* fileName) {
     if (type == -1) {
         return 0;

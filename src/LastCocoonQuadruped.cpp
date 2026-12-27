@@ -17,6 +17,7 @@
 #include "GimmickCommon.h"
 #include "GimmickManager.h"
 #include "MapTask.h"
+#include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "atn/ColliBase.h"
@@ -30,6 +31,7 @@
 #include "atn/RenderManager.h"
 #include "atn/SE.h"
 #include "chr/ControlBase.h"
+#include "chr/ControlStickByQuark.h"
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 #include "gmk/ScriptParam.h"
@@ -902,6 +904,15 @@ void LastCocoonQuadruped::fn_80463610() {
                 }
             }
         }
+    }
+}
+
+// Removed by the linker. Reconstructed from the texts "ef_eye" and "" at 0x8075526B, after LastCocoonImago::fn_8045DF34; the name and body are not proven.
+void LastCocoonQuadruped::ControlThrust() {
+    PlayerTask* player = PlayerManager::instance_->GetHead();
+    atn::Vector3 difference = mModel.GetNodeMatrix("ef_eye")->GetTranslation() - player->mPosition;
+    if (difference.fn_801C3910() < 30.0f && Config::instance_->mUnk48C.fn_801231D0(0) != 0) {
+        player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
     }
 }
 

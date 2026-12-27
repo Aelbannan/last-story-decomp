@@ -305,6 +305,14 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableNumber(const char* name
     SetVariableString(name, text);
 }
 
+// Removed by the linker. Reconstructed from the format at the end of the wide texts (0x80782D50); the name and body are not proven.
+template <int VAR_MAX, int TEXT_MAX>
+void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableNumber(const char* name, float value) {
+    wchar_t text[256];
+    swprintf(text, L"%f\0", value);
+    SetVariableString(name, text);
+}
+
 template <int VAR_MAX, int TEXT_MAX>
 void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::SetVariableInt(const char* name, int value) {
     Var var;

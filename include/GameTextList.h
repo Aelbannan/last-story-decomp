@@ -8,6 +8,7 @@
 class GameTextList {
 public:
     GameTextList();  // 0x8020C0BC, reads /boot/common_text_xx.u16 and /boot/shop_name_table_xx.u16
+    ~GameTextList();  // removed by the linker
 
     // Inlined at every use.
     const wchar_t* GetText(int index) const { return mTexts[index].c_str(); }

@@ -85,12 +85,16 @@ public:
     void fn_802A325C();                      // starts the breath
     void fn_802A3520();                      // starts the roar
     void fn_802A35B0(int next);              // starts to take off
+    void AimBreath();                        // removed by the linker, the name is descriptive
     int fn_802A36B8();                       // moves the breath on, 1 at the end
+    void ShootFlare(float angle);            // removed by the linker, the name is descriptive
     bool fn_802A3D6C(const db::Skill* skill);  // selects the skill that is charged
     void fn_802A3D80(int leaderOnly);        // shoots one laser at every target
     int fn_802A4194(int arg0);               // finds the hover point nearest to the enemy
     int fn_802A42CC();                       // finds the one farthest from the target; is it another one
     bool fn_802A49C8();                      // is it in the air
+
+    void InitMindows();                      // removed by the linker, see the source
 
     // Inlined at every use, names descriptive.
     void ResetAction();
@@ -168,7 +172,7 @@ public:
     int mUnk1678;                      // +0x1678, frames that the camera looks at the death
     atn::LH_Binary mUnk167C;           // +0x167C, database/chara/special/db_em203_02_00.csv or another
     atn::MindowsScopePtr mUnk1684;     // +0x1684
-    atn::MindowsFolder* mUnk1688;      // +0x1688, only cleared; the debug keys work while it is set
+    int mDebugDisp;                    // +0x1688, only cleared; the debug keys work while it is set
     float mHoverSpeed;                 // +0x168C
     float mBulletSpeed;                // +0x1690
     float mLimitAngle;                 // +0x1694, degrees

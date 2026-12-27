@@ -14,6 +14,8 @@ public:
     virtual int VFunc01();  // slot 1, 0x801C9C68
 
 private:
+    bool IsStickFront() const;  // removed by the linker, the name is descriptive
+
     atn::Vector3 mUnk08;  // +0x08
     atn::Vector3 mUnk14;  // +0x14
     atn::Vector3 mUnk20;  // +0x20

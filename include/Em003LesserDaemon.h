@@ -47,6 +47,8 @@ public:
     void fn_802506AC();              // warps to the point that is farthest from the target
     int fn_80250884(float distance);  // number of enemies within a distance
 
+    void InitMindows();  // removed by the linker, see the source
+
     // Inlined, the names are descriptive.
     bool IsAngry() const { return mUnk1624 == 0; }
     void SetAction(int mode);
@@ -130,7 +132,7 @@ public:
     atn::static_vector<Em003LesserDaemon*, 2> mChildren;    // +0x16D8, 0x8024B460
     int mIsChild;                                           // +0x16E4, 1 for a child
     atn::MindowsScopePtr mUnk16E8;                          // +0x16E8, destroyed at 0x8024AB68
-    atn::MindowsFolder* mUnk16EC;                           // +0x16EC, 0x8024A834, only cleared
+    int mDebugDisp;                                         // +0x16EC, 0x8024A834, only cleared
 };
 
 #endif  // EM003LESSERDAEMON_H

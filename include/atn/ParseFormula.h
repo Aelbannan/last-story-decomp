@@ -3,6 +3,7 @@
 #define ATN_PARSEFORMULA_H
 
 #include "atn/SimpleArray.h"
+#include "std/map.h"
 #include "std/vector.h"
 
 namespace atn {
@@ -28,6 +29,8 @@ public:
 
     // Replaces the numbers of the variables by addresses. The formulas are one after the other.
     static void Link(SimpleArray<unsigned char>* formulas, const std::vector<float*>& variables);  // 0x800A6E8C
+    // Removed by the linker, the name is descriptive. The numbers of the variables start at 1.
+    static void Unlink(SimpleArray<unsigned char>* formulas, std::map<float*, unsigned int>& numbers);
 
 private:
     static void Write(unsigned char* code, const BaseNode* node, int* position);  // 0x800A693C

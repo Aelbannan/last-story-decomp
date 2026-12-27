@@ -39,6 +39,8 @@ public:
     void fn_80322AD4();                       // 0x80322AD4: mActionMode 7
 
 
+    void InitMindows();                       // removed by the linker, see the source
+
     // Inlined at 0x80320888; the name is descriptive.
     void StartRush(CharaTask* target) {
         mActionMode = 6;
@@ -85,7 +87,7 @@ public:
     atn::Vector3 mUnk157C;          // +0x157C, 0x80322870
     float mUnk1588;                 // +0x1588, 0x803228FC
     atn::MindowsScopePtr mUnk158C;  // +0x158C, destroyed at 0x8031ECA0
-    // The names are the strings from 0x80749A99 on, which nothing uses: labels of a debug folder.
+    // The names are the labels of the debug folder, see InitMindows.
     int mDebugDisp;                 // +0x1590, 0x8031EBE4
     int mDamageIgnore;              // +0x1594, 0x8031EBE8
     float mReturnEndLength;         // +0x1598, 0x8031EBEC

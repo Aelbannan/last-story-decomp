@@ -4,6 +4,7 @@
 
 #include "atn/SimpleArray.h"
 #include "atn/static_string.h"
+#include "std/basic_string.h"
 
 namespace db {
 namespace Event {
@@ -33,6 +34,7 @@ public:
     Entry* GetEntry(int index) { return &mEntries[index]; }    // the same
     Entry* GetEntryById(int id);                  // 0x8020F71C
     int GetIdByFilename(const char* filename);    // 0x8020F75C, -1 if there is none; the name is descriptive
+    std::string GetFilenameById(int id);          // removed by the linker, the name is descriptive
 
 private:
     atn::SimpleArray<Entry> mEntries;  // +0x00

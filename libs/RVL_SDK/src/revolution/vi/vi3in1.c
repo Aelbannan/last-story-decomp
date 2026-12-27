@@ -9,12 +9,12 @@ s32 __VISendI2CData(u8 slaveAddr, u8* pData, s32 nBytes);
 void WaitMicroTime(s32 usec);
 
 // --- .sbss ---
-u32 Vdac_Flag_Changed;
-u32 __current_3in1_video_mode;
-u32 __level;
-s32 __gamma;
-s32 __type;
-s32 Vdac_Flag_Region;
+u32 Vdac_Flag_Changed = 0;
+u32 __current_3in1_video_mode = 0;
+u32 __level = 0;
+s32 __gamma = 0;
+s32 __type = 0;
+s32 Vdac_Flag_Region = 0;
 
 // --- .sdata ---
 u32 __tvType = 0xFF;
@@ -258,7 +258,23 @@ u8 VIProgressiveACPType[0x1C] = {
 	0x00, 0x00, 0x00, 0x00,
 };
 
-// The game's .data also holds the file name and a message of VISetCGMS, which the linker removed.
+// Removed by the linker. Reconstructed from the file name (0x807AC4F4) and the message of
+// VISetCGMS() (0x807AC500) after the tables, and from the bytes that __VISetCGMS sends; the name
+// and body are not proven.
+void VISetCGMS(u8 word0, u8 word1, u8 word2) {
+    if (VIGetScanMode() == VI_SCANMODE_PROG && VIGetDTVStatus() != 0 && (word2 & 0xC) != 0) {
+        OSPanic("vi3in1.c", __LINE__,
+                "VISetCGMS(): Tried to set APS Trigger bit(WORD2[3:2]) \n"
+                "when the scan is progressive in DTV mode, which is forbidden\n");
+    }
+    if (__wd0 == word0 && __wd1 == word1 && __wd2 == word2) {
+        return;
+    }
+    __wd0 = word0;
+    __wd1 = word1;
+    __wd2 = word2;
+    Vdac_Flag_Changed |= 1;
+}
 
 void __VISetYUVSEL(u32 sel) {
     u8 buf[2];

@@ -918,6 +918,31 @@ int NandManager::fn_800A5218(const char* name, int offset, const char* buffer, i
     return 1;
 }
 
+// Removed by the linker. Reconstructed from the texts at 0x8073280F; the name and body are not proven.
+int NandManager::ReadFile(const char* name, int offset, char* buffer, int size) {
+    char homeDir[64];
+    if (NANDGetHomeDir(homeDir) != NAND_RESULT_OK) {
+        return 0;
+    }
+    char path[64];
+    strcpy(path, homeDir);
+    strcat(path, "/");
+    strcat(path, name);
+
+    NANDFileInfo info;
+    if (NANDOpen(path, &info, NAND_ACCESS_READ) != NAND_RESULT_OK) {
+        OSPanic("atn_nand.cpp", __LINE__, "[NAND] Couldn't open a file.");
+    }
+    NANDSeek(&info, offset, NAND_SEEK_BEG);
+    int alignedSize = (size + 31) / 32 * 32;
+    unsigned char* data = MemoryManager::Instance()->AllocFromMem2(alignedSize, 32, MEMORY_TAG_0, "", "", 0, 0);
+    NANDRead(&info, data, alignedSize);
+    memcpy(buffer, data, size);
+    MemoryManager::Instance()->Free(data);
+    NANDClose(&info);
+    return 1;
+}
+
 NandManager::~NandManager() {}
 
 }  // namespace atn
