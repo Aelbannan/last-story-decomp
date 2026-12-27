@@ -1785,6 +1785,7 @@ Em206EggMonster.cpp:
 	.ctors      start:0x8072D338 end:0x8072D33C
 	.rodata     start:0x80746C38 end:0x80746DB0
 	.data       start:0x807866C0 end:0x80786820
+	.bss        start:0x807C83A8 end:0x807C83B8
 	.sdata2     start:0x808842A8 end:0x808843E8
 
 Em208Queen.cpp:

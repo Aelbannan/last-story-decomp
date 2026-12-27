@@ -124,15 +124,6 @@ public:
         BufferedSkill(const db::Skill* skill, const db::SkillBase* a, int b, unsigned short c, bool d, const CharaTask* chara)
             : mSkill(skill), mUnk04(a), mUnk08(b), mUnk0C(c), mUnk0E(d), mChara(chara) {}
 
-        // Inlined in 0x80045510; the name is unknown.
-        const db::SkillBase* GetSkillBase() const {
-            const db::SkillBase* skill = mSkill;
-            if (mUnk04 != 0) {
-                skill = mUnk04;
-            }
-            return skill;
-        }
-
         const db::Skill* mSkill;  // +0x00
         const db::SkillBase* mUnk04;  // +0x04, an item or a skill, used instead of mSkill if set (0x80045648)
         int mUnk08;               // +0x08

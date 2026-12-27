@@ -23,8 +23,8 @@ typedef struct DWCHttpRequest {
     struct DWCHttpRequest* mNext; // 0x1C
 } DWCHttpRequest;
 
-static DWCHttpRequest* sRequests;
-static int sInitCount;
+static DWCHttpRequest* sRequests = NULL;
+static int sInitCount = 0;
 
 static int fn_806A8030(int error);
 static void fn_806A8160(DWCHttpRequest* request);
@@ -122,6 +122,14 @@ static void fn_806A7C90(GHTTPRequest request, GHTTPState state, const char* buff
     }
 }
 
+// Inlined at both uses. Its text lies before the one of DWC_GetGHTTPDataEx, so it is a normal function at this
+// place. The name is descriptive.
+void DWCi_FailMemory(DWCHttpCompletedCallback completed, void* param) {
+    fn_806A8030(GHTTPInsufficientMemory);
+    fn_806A76B0(DWC_DEBUG, "DWC_Alloc Error\n");
+    completed(NULL, 0, GHTTPInsufficientMemory, param);
+}
+
 int DWC_GetGHTTPDataEx(const char* url, int bufferSize, BOOL freeBuffer, DWCHttpProgressCallback progress,
                        DWCHttpCompletedCallback completed, void* param) {
     fn_806A76B0(DWC_DEBUG, "DWC_GetGHTTPDataEx\n");
@@ -167,18 +175,14 @@ int fn_806A7D40(const char* url, int bufferSize, BOOL freeBuffer, const DWCHttpP
     arg.mFreeBuffer = freeBuffer;
     entry = DWCi_AddRequest(&arg);
     if (entry == NULL) {
-        fn_806A8030(GHTTPInsufficientMemory);
-        fn_806A76B0(DWC_DEBUG, "DWC_Alloc Error\n");
-        completed(NULL, 0, GHTTPInsufficientMemory, param);
+        DWCi_FailMemory(completed, param);
         return GHTTPInsufficientMemory;
     }
 
     if (bufferSize > 0) {
         buffer = fn_806A72E0(KIND_HTTP, bufferSize);
         if (buffer == NULL) {
-            fn_806A8030(GHTTPInsufficientMemory);
-            fn_806A76B0(DWC_DEBUG, "DWC_Alloc Error\n");
-            completed(NULL, 0, GHTTPInsufficientMemory, param);
+            DWCi_FailMemory(completed, param);
             fn_806A8160(entry);
             return GHTTPInsufficientMemory;
         }

@@ -383,27 +383,30 @@ void CampSaveLoad::LoopExecute() {
     }
 }
 
-// The text for the place in the story, 0 if there is none. Inlined in 0x801189B4.
+// The text for the place in the story, 0 if there is none. Inlined in 0x801189B4, the name is descriptive.
+inline const wchar_t* CampSaveLoad::FindStoryLog(int type, int story) {
+    const wchar_t* text = 0;
+    for (unsigned int i = 0; i < mUnk4C0.size(); i++) {
+        const StoryLog& log = mUnk4C0[i];
+        if (log.mStart <= story && story < log.mEnd) {
+            if (log.mUnk08 <= 0 && text == 0) {
+                text = log.mText.c_str();
+            } else if (log.mUnk08 == type) {
+                text = log.mText.c_str();
+            }
+        }
+    }
+    return text;
+}
+
+// The same for a saved game. Inlined in 0x801189B4.
 inline const wchar_t* CampSaveLoad::GetStoryLog(const GameSaveDataHeader& header) {
     bool isValid = header.IsEnable();
     if (isValid) {
         isValid = !header.fn_803BEB54();
     }
     if (isValid) {
-        const wchar_t* text = 0;
-        int type = header.mUnk7C;
-        int story = header.mSceneNo;
-        for (unsigned int i = 0; i < mUnk4C0.size(); i++) {
-            const StoryLog& log = mUnk4C0[i];
-            if (log.mStart <= story && story < log.mEnd) {
-                if (log.mUnk08 <= 0 && text == 0) {
-                    text = log.mText.c_str();
-                } else if (log.mUnk08 == type) {
-                    text = log.mText.c_str();
-                }
-            }
-        }
-        return text;
+        return FindStoryLog(header.mUnk7C, header.mSceneNo);
     }
     return 0;
 }

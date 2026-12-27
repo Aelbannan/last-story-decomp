@@ -431,7 +431,11 @@ int fn_80045510(const db::wp::SP& sp, const CharaTask* chara) {
         break;
     case 25:
         for (unsigned int i = 0; i < chara->mBufferedSkills.size(); i++) {
-            const db::SkillBase* skill = chara->mBufferedSkills[i].GetSkillBase();
+            const CharaTask::BufferedSkill& buffered = chara->mBufferedSkills[i];
+            const db::SkillBase* skill = buffered.mSkill;
+            if (buffered.mUnk04 != 0) {
+                skill = buffered.mUnk04;
+            }
             if (skill != 0 && skill->mUnk98[1] >= 50) {
                 return 1;
             }
