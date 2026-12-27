@@ -474,6 +474,95 @@ GPIBool gpiCanFreeProfile(GPIProfile* profile) {
              : GPIFalse;
 }
 
+// Removed by the linker: used by gpiRemoveFromBlockedList below, modelled on
+// gpiFixBuddyIndices in gpiBuddy.c; the name and body are not proven.
+static GPIBool gpiFixBlockIndices(GPConnection* connection, GPIProfile* profile,
+                                  void* udata) {
+  int baseIndex = (int)(unsigned long)udata;
+
+  GSI_UNUSED(connection);
+
+  if (profile->blocked && (profile->blockIndex > baseIndex))
+    profile->blockIndex--;
+
+  return GPITrue;
+}
+
+// Removed by the linker. Reconstructed from the string at 0x807C3C58
+// (\\addblock\\) and its place in the pool; the name and body are not proven.
+GPResult gpiAddToBlockedList(GPConnection* connection, int profileid) {
+  GPIProfile* profile;
+  GPIConnection* iconnection = (GPIConnection*)*connection;
+
+  // Get the profile, adding if needed.
+  /////////////////////////////////////
+  profile = gpiProfileListAdd(connection, profileid);
+  if (!profile)
+    Error(connection, GP_MEMORY_ERROR, "Out of memory.");
+
+  if (!profile->blocked) {
+    // Mark the profile as blocked.
+    ///////////////////////////////
+    profile->blocked = gsi_true;
+    profile->blockIndex = iconnection->profileList.numBlocked++;
+
+    // Send the request.
+    ////////////////////
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                            "\\addblock\\\\sesskey\\");
+    gpiAppendIntToBuffer(connection, &iconnection->outputBuffer,
+                         iconnection->sessKey);
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                            "\\profileid\\");
+    gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, profileid);
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                            "\\final\\");
+  }
+
+  return GP_NO_ERROR;
+}
+
+// Removed by the linker. Reconstructed from the string at 0x807C3C6C
+// (\\removeblock\\) and its place in the pool; the name and body are not proven.
+GPResult gpiRemoveFromBlockedList(GPConnection* connection, int profileid) {
+  GPIProfile* profile;
+  GPIConnection* iconnection = (GPIConnection*)*connection;
+  int index;
+
+  // Get the profile, there is nothing to do if it is not in the list.
+  ////////////////////////////////////////////////////////////////////
+  if (!gpiGetProfile(connection, (GPProfile)profileid, &profile))
+    return GP_NO_ERROR;
+
+  if (profile->blocked) {
+    // Need to fix up the block indexes.
+    ////////////////////////////////////
+    index = profile->blockIndex;
+    profile->blocked = gsi_false;
+    iconnection->profileList.numBlocked--;
+    gpiProfileMap(connection, gpiFixBlockIndices, (void*)(unsigned long)index);
+
+    // Send the request.
+    ////////////////////
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                            "\\removeblock\\\\sesskey\\");
+    gpiAppendIntToBuffer(connection, &iconnection->outputBuffer,
+                         iconnection->sessKey);
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                            "\\profileid\\");
+    gpiAppendIntToBuffer(connection, &iconnection->outputBuffer, profileid);
+    gpiAppendStringToBuffer(connection, &iconnection->outputBuffer,
+                            "\\final\\");
+
+    // Remove the profile object if it is not used any more.
+    ////////////////////////////////////////////////////////
+    if (gpiCanFreeProfile(profile))
+      gpiRemoveProfile(connection, profile);
+  }
+
+  return GP_NO_ERROR;
+}
+
 // Handles the blocked list that the server sends after the login. The name is
 // not known; gpi.c calls it for "\\blk\\".
 GPResult fn_806E5D70(GPConnection* connection, const char* input) {
@@ -481,7 +570,7 @@ GPResult fn_806E5D70(GPConnection* connection, const char* input) {
   int num = 0;
   int index = 0;
   char c;
-  char* str = NULL;
+  const char* str = NULL;
   char buffer[512];
   GPIProfile* profile;
   GPProfile profileid;

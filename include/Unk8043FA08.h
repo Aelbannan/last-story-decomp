@@ -3,6 +3,7 @@
 
 #include "Unk80442B50.h"
 #include "atn/ColliData.h"
+#include "std/ostream.h"
 
 // Reader of the files of ColliTree, sizeof 0x34 (0x80472CDC). It corrects the byte order and turns the offsets in the
 // buffer into pointers. The names of the members are descriptive.
@@ -10,6 +11,8 @@ class Unk8043FA08 {
 public:
     explicit Unk8043FA08(char* buffer);  // 0x8043FA08
     ~Unk8043FA08();                      // 0x8043FE90
+
+    void PrintItemNum(std::basic_ostream<char, std::char_traits<char> >& os) const;  // removed by the linker
 
     Unk80442B50 mFile;              // +0x00
     atn::ColliTreeData* mTreeData;  // +0x20

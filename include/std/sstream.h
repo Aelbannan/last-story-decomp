@@ -224,6 +224,22 @@ typename basic_stringbuf<charT, traits, Allocator>::pos_type basic_stringbuf<cha
     return pos;
 }
 
+// Its functions are not in the game, only those of its base classes (0x800E0AC0-0x800E0C8C).
+template <class charT, class traits, class Allocator>
+class basic_ostringstream : public basic_ostream<charT, traits> {
+public:
+    explicit basic_ostringstream(ios_base::openmode which = ios_base::out)
+        : basic_ostream<charT, traits>(&mBuf), mBuf(which) {}
+    virtual ~basic_ostringstream() {}
+
+    basic_string<charT, traits, Allocator> str() const { return mBuf.str(); }
+
+private:
+    basic_stringbuf<charT, traits, Allocator> mBuf;
+};
+
+typedef basic_ostringstream<char, char_traits<char>, allocator<char> > ostringstream;
+
 // sizeof 0x88
 template <class charT, class traits, class Allocator>
 class basic_stringstream : public basic_iostream<charT, traits> {

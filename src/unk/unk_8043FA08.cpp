@@ -184,3 +184,9 @@ void Unk8043FA08::fn_8044058C(atn::ColliTreeItem** items, unsigned int num) {
         Relocate(items);
     }
 }
+
+// Removed by the linker. Reconstructed from the guards of the num_put and numpunct facets in 0x804405CC, which a file only
+// gets when it writes a number to a stream; the name and body are not proven. Which number it was is unknown.
+void Unk8043FA08::PrintItemNum(std::basic_ostream<char, std::char_traits<char> >& os) const {
+    os << mItemNum;
+}

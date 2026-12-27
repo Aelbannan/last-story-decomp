@@ -451,6 +451,7 @@ public:
     void fn_80575FD0();                                         // 0x80575FD0: frees the file
     // 0x80576034: reads the file with the name "event2/x.event"; direct also goes to Manager::fn_80480468.
     void fn_80576034(const char* name, unsigned long direct);
+    std::string GetXmlName(const char* name) const;             // removed by the linker
     void fn_8057625C();                                         // 0x8057625C: sets AutoLightFixOff of all cuts
     void fn_8057D5F8(const char* name, unsigned long direct);  // reads the file of the sequence
     bool fn_8057D8C4();                                        // makes the sequence from the loaded file

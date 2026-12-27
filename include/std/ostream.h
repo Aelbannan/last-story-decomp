@@ -128,6 +128,35 @@ basic_ostream<charT, traits>& basic_ostream<charT, traits>::operator<<(int value
     return *this;
 }
 
+// Not in the game as functions: only the removed writer of 0x800E0A64 needs them. The name of put_text is descriptive.
+template <class charT, class traits>
+inline basic_ostream<charT, traits>& put_text(basic_ostream<charT, traits>& os, const charT* s, int n) {
+    typename basic_ostream<charT, traits>::sentry ok(os);
+    if (ok) {
+        ostreambuf_iterator<charT, traits> out(os.rdbuf());
+        if (detail::put_padded(out, os, os.fill(), s, n).failed()) {
+            os.setstate(ios_base::badbit | ios_base::failbit);
+        }
+    }
+    return os;
+}
+
+template <class charT, class traits>
+inline basic_ostream<charT, traits>& operator<<(basic_ostream<charT, traits>& os, charT c) {
+    return put_text(os, &c, 1);
+}
+
+template <class charT, class traits>
+inline basic_ostream<charT, traits>& operator<<(basic_ostream<charT, traits>& os, const charT* s) {
+    return put_text(os, s, traits::length(s));
+}
+
+template <class charT, class traits, class Allocator>
+inline basic_ostream<charT, traits>& operator<<(basic_ostream<charT, traits>& os,
+                                                const basic_string<charT, traits, Allocator>& s) {
+    return put_text(os, s.data(), s.size());
+}
+
 }  // namespace std
 
 #endif  // STD_OSTREAM_H

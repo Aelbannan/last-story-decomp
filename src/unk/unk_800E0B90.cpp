@@ -1,8 +1,147 @@
 #include "atn/Unk800E0CF0.h"
 
 #include "std/sstream.h"
+#include "std/vector.h"
 
 namespace atn {
+
+// Removed by the linker: the classes and functions from here to the constructor of Unk800E0CF0. Reconstructed from the
+// strings at 0x80735164 ("&lt;" "&gt;" "=\"" "\"" "\t" "<!--" "-->" "" "/>" "</" and that of a vector that grows) and the
+// weak functions 0x800E0A64-0x800E0C8C and 0x800E19AC (setstate, size() and empty() of a vector of pointers, the parts of
+// a string stream, a string copy); the names and bodies are not proven. XmlNode, XmlElement, XmlAttribute, AddAttribute,
+// AddChildNode, GetType, GetName, GetValue and GetChildNodes are names of LastWorld_tools.rso, the others are descriptive.
+class XmlNode {
+public:
+    enum Type { TYPE_ELEMENT, TYPE_COMMENT };
+
+    explicit XmlNode(Type type) : mType(type) {}
+    virtual ~XmlNode() {}
+
+    Type GetType() const { return mType; }
+
+private:
+    Type mType;
+};
+
+class XmlAttribute {
+public:
+    XmlAttribute(const char* name, const std::string& value) : mName(name), mValue(value) {}
+    virtual ~XmlAttribute() {}
+
+    const char* GetName() const { return mName.c_str(); }
+    const std::string& GetValue() const { return mValue; }
+
+private:
+    std::string mName;
+    std::string mValue;
+};
+
+class XmlComment : public XmlNode {
+public:
+    explicit XmlComment(const char* text) : XmlNode(TYPE_COMMENT), mText(text) {}
+
+    const char* GetText() const { return mText.c_str(); }
+
+private:
+    std::string mText;
+};
+
+class XmlElement : public XmlNode {
+public:
+    explicit XmlElement(const char* name) : XmlNode(TYPE_ELEMENT), mName(name) {}
+
+    const char* GetName() const { return mName.c_str(); }
+    const std::string& GetText() const { return mText; }
+    const std::vector<XmlAttribute*>& GetAttributes() const { return mAttributes; }
+    const std::vector<XmlNode*>& GetChildNodes() const { return mChildNodes; }
+    void AddAttribute(XmlAttribute* attribute);
+    void AddChildNode(XmlNode* node);
+
+private:
+    std::string mName;
+    std::string mText;
+    std::vector<XmlAttribute*> mAttributes;
+    std::vector<XmlNode*> mChildNodes;
+};
+
+// Writes the nodes as text into a string stream.
+class XmlWriter {
+public:
+    XmlWriter();
+    ~XmlWriter();
+    void Write(const XmlNode* node, int depth);
+
+private:
+    static std::string Escape(std::string text);
+    void WriteAttribute(const XmlAttribute* attribute);
+
+    std::ostringstream mStream;
+};
+
+std::string XmlWriter::Escape(std::string text) {
+    std::string result;
+    for (const char* p = text.c_str(); *p != '\0'; p++) {
+        if (*p == '<') {
+            result += "&lt;";
+        } else if (*p == '>') {
+            result += "&gt;";
+        } else {
+            result += *p;
+        }
+    }
+    return result;
+}
+
+void XmlWriter::WriteAttribute(const XmlAttribute* attribute) {
+    mStream << ' ' << attribute->GetName();
+    mStream << "=\"" << Escape(attribute->GetValue());
+    mStream << "\"";
+}
+
+void XmlWriter::Write(const XmlNode* node, int depth) {
+    for (int i = 0; i < depth; i++) {
+        mStream << "\t";
+    }
+    if (node->GetType() == XmlNode::TYPE_COMMENT) {
+        mStream << "<!--";
+        mStream << ((const XmlComment*)node)->GetText();
+        mStream << "-->";
+        mStream << '\n';
+        return;
+    }
+
+    const XmlElement* element = (const XmlElement*)node;
+    mStream << '<' << element->GetName();
+    for (unsigned int i = 0; i < element->GetAttributes().size(); i++) {
+        WriteAttribute(element->GetAttributes()[i]);
+    }
+    if (element->GetChildNodes().empty() && element->GetText() == "") {
+        mStream << "/>";
+        mStream << '\n';
+        return;
+    }
+    mStream << '>' << Escape(element->GetText()) << '\n';
+    for (unsigned int i = 0; i < element->GetChildNodes().size(); i++) {
+        Write(element->GetChildNodes()[i], depth + 1);
+    }
+    for (int i = 0; i < depth; i++) {
+        mStream << "\t";
+    }
+    mStream << "</" << element->GetName();
+    mStream << '>' << '\n';
+}
+
+XmlWriter::XmlWriter() {}
+
+XmlWriter::~XmlWriter() {}
+
+void XmlElement::AddAttribute(XmlAttribute* attribute) {
+    mAttributes.push_back(attribute);
+}
+
+void XmlElement::AddChildNode(XmlNode* node) {
+    mChildNodes.push_back(node);
+}
 
 Unk800E0CF0::Unk800E0CF0(const char* text, unsigned int size)
     : mText(text), mSize(size), mPos(0), mType(TYPE_NONE), mIsEmpty(0) {
@@ -170,15 +309,3 @@ void Unk800E0CF0::fn_800E1374() {
 }
 
 }  // namespace atn
-
-// A function of this file that wrote to a string stream was removed by the linker. The weak functions of its stream are
-// left, because GameEventScript.cpp and the stream library use them.
-namespace std {
-
-template basic_ostream<char, char_traits<char> >::sentry::~sentry();
-template basic_ostream<char, char_traits<char> >::sentry::sentry(basic_ostream<char, char_traits<char> >&);
-template basic_ostream<char, char_traits<char> >& basic_ostream<char, char_traits<char> >::flush();
-template class basic_streambuf<char, char_traits<char> >;
-template class basic_stringbuf<char, char_traits<char>, allocator<char> >;
-
-}  // namespace std

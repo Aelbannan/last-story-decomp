@@ -71,6 +71,13 @@ void Sequence::fn_80576034(const char* name, unsigned long direct) {
     mUnk2A0 = (atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)) + ".pk").c_str();
 }
 
+// Removed by the linker. Reconstructed from the string ".xml" at 0x80760D83, which stands behind the ".pk" of 0x80576034;
+// the name and body are not proven. It follows the name of the ".pk" file above.
+std::string Sequence::GetXmlName(const char* name) const {
+    std::string path(name);
+    return atn::FileGetNameWithoutExtension(atn::FileGetLeaf(path)) + ".xml";
+}
+
 void Sequence::fn_8057625C() {
     for (unsigned int i = 0; i < mCuts.size(); i++) {
         Cut* cut = mCuts[i].get();

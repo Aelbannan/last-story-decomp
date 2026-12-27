@@ -131,4 +131,7 @@ void gpiRemoveBuddyStatusInfo(GPIBuddyStatusInfo* buddyStatusInfo);
 
 GPIBool gpiCanFreeProfile(GPIProfile* profile);
 
+GPResult gpiAddToBlockedList(GPConnection* connection, int profileid);
+GPResult gpiRemoveFromBlockedList(GPConnection* connection, int profileid);
+
 void gpiSetInfoCacheFilename(const char filename[FILENAME_MAX + 1]);

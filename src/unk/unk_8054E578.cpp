@@ -15,56 +15,56 @@
 // original file is not known.
 namespace Event {
 
-// One object of every class, in the order of the classes in their headers.
-ActionEffectPlay* ActionEffectPlay::instance_;
-ActionAnimationPlay* ActionAnimationPlay::instance_;
-ActionCheck* ActionCheck::instance_;
-ActionNotify* ActionNotify::instance_;
-ActionMessageChoice* ActionMessageChoice::instance_;
-ActionMessageWindow* ActionMessageWindow::instance_;
-ActionMessagePrint* ActionMessagePrint::instance_;
-ActionSoundPlay* ActionSoundPlay::instance_;
-ActionEnvSound* ActionEnvSound::instance_;
-ActionMusicPlay* ActionMusicPlay::instance_;
-ActionAudioEffect* ActionAudioEffect::instance_;
-ActionVoicePlay* ActionVoicePlay::instance_;
-ActionMultiAudio* ActionMultiAudio::instance_;
-ActionMoviePlay* ActionMoviePlay::instance_;
-ActionGodRay* ActionGodRay::instance_;
-ActionSunLight* ActionSunLight::instance_;
-ActionAmbientLight* ActionAmbientLight::instance_;
-ActionCloudMap* ActionCloudMap::instance_;
-ActionPointLight* ActionPointLight::instance_;
-ActionSpotLight* ActionSpotLight::instance_;
-ActionLightSurround* ActionLightSurround::instance_;
-ActionBrightness* ActionBrightness::instance_;
-ActionColorMatrix* ActionColorMatrix::instance_;
-ActionColorGradation* ActionColorGradation::instance_;
-ActionCameraChange* ActionCameraChange::instance_;
-ActionLocatorHide* ActionLocatorHide::instance_;
-ActionMapReflect* ActionMapReflect::instance_;
-ActionGameSetting* ActionGameSetting::instance_;
-ActionDialogSpeaker* ActionDialogSpeaker::instance_;
-ActionDialogText* ActionDialogText::instance_;
-ActionCutAdjust* ActionCutAdjust::instance_;
-ActionCameraMode* ActionCameraMode::instance_;
-ActionCameraEffect* ActionCameraEffect::instance_;
-ActionCameraShake* ActionCameraShake::instance_;
-ActionCameraSetting* ActionCameraSetting::instance_;
-ActionCameraFocus* ActionCameraFocus::instance_;
-ActionCameraMotion* ActionCameraMotion::instance_;
-ActionCameraInertia* ActionCameraInertia::instance_;
-ActionActorBehavior* ActionActorBehavior::instance_;
-ActionActorPosition* ActionActorPosition::instance_;
-ActionActorMotion* ActionActorMotion::instance_;
-ActionActorFacial* ActionActorFacial::instance_;
-ActionActorEyes* ActionActorEyes::instance_;
-ActionActorPose* ActionActorPose::instance_;
-ActionActorHeading* ActionActorHeading::instance_;
-ActionActorNode* ActionActorNode::instance_;
-ActionActorSetting* ActionActorSetting::instance_;
-ActionActorWind* ActionActorWind::instance_;
+// One object of every class, from the last class to the first (the order in .sbss, 0x8087F8B0).
 ActionActorMaterial* ActionActorMaterial::instance_;
+ActionActorWind* ActionActorWind::instance_;
+ActionActorSetting* ActionActorSetting::instance_;
+ActionActorNode* ActionActorNode::instance_;
+ActionActorHeading* ActionActorHeading::instance_;
+ActionActorPose* ActionActorPose::instance_;
+ActionActorEyes* ActionActorEyes::instance_;
+ActionActorFacial* ActionActorFacial::instance_;
+ActionActorMotion* ActionActorMotion::instance_;
+ActionActorPosition* ActionActorPosition::instance_;
+ActionActorBehavior* ActionActorBehavior::instance_;
+ActionCameraInertia* ActionCameraInertia::instance_;
+ActionCameraMotion* ActionCameraMotion::instance_;
+ActionCameraFocus* ActionCameraFocus::instance_;
+ActionCameraSetting* ActionCameraSetting::instance_;
+ActionCameraShake* ActionCameraShake::instance_;
+ActionCameraEffect* ActionCameraEffect::instance_;
+ActionCameraMode* ActionCameraMode::instance_;
+ActionCutAdjust* ActionCutAdjust::instance_;
+ActionDialogText* ActionDialogText::instance_;
+ActionDialogSpeaker* ActionDialogSpeaker::instance_;
+ActionGameSetting* ActionGameSetting::instance_;
+ActionMapReflect* ActionMapReflect::instance_;
+ActionLocatorHide* ActionLocatorHide::instance_;
+ActionCameraChange* ActionCameraChange::instance_;
+ActionColorGradation* ActionColorGradation::instance_;
+ActionColorMatrix* ActionColorMatrix::instance_;
+ActionBrightness* ActionBrightness::instance_;
+ActionLightSurround* ActionLightSurround::instance_;
+ActionSpotLight* ActionSpotLight::instance_;
+ActionPointLight* ActionPointLight::instance_;
+ActionCloudMap* ActionCloudMap::instance_;
+ActionAmbientLight* ActionAmbientLight::instance_;
+ActionSunLight* ActionSunLight::instance_;
+ActionGodRay* ActionGodRay::instance_;
+ActionMoviePlay* ActionMoviePlay::instance_;
+ActionMultiAudio* ActionMultiAudio::instance_;
+ActionVoicePlay* ActionVoicePlay::instance_;
+ActionAudioEffect* ActionAudioEffect::instance_;
+ActionMusicPlay* ActionMusicPlay::instance_;
+ActionEnvSound* ActionEnvSound::instance_;
+ActionSoundPlay* ActionSoundPlay::instance_;
+ActionMessagePrint* ActionMessagePrint::instance_;
+ActionMessageWindow* ActionMessageWindow::instance_;
+ActionMessageChoice* ActionMessageChoice::instance_;
+ActionNotify* ActionNotify::instance_;
+ActionCheck* ActionCheck::instance_;
+ActionAnimationPlay* ActionAnimationPlay::instance_;
+ActionEffectPlay* ActionEffectPlay::instance_;
 
 // The same objects by the type of the action. Type 31 is ActionActorBehavior, whose first parameter selects the object.
 enum { ACTION_BEHAVIOR = 31, ACTION_TYPE_NUM = 55 };
@@ -308,7 +308,13 @@ void Sequence::fn_8054FBE4(int stopActions) {
                     Manager::GetInstance()->fn_8047F994(1, 1);
                 }
                 mCurrentCutIndex = mTransition.mCut;
-                Manager::GetInstance()->ResumeMultiAudio();
+                if (strlen(Manager::GetInstance()->mUnk1F38.c_str()) != 0) {
+                    if (Manager::GetInstance()->GetUnk1F5C() != 0) {
+                        Manager::GetInstance()->SetUnk1F5C(0);
+                    } else if (Manager::GetInstance()->HasSoundFlags(0x80000000)) {
+                        Manager::GetInstance()->fn_80488D6C();
+                    }
+                }
             }
             mUnk19C = mTransition.mFrame;
             mUnk198 = mTransition.mFrame;
