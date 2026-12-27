@@ -297,9 +297,9 @@ bool MapTask::Query() {
         // All rains of the areas that are mixed need the same number of drops.
         int count = 0;
         for (unsigned int i = 0; i < mAreas.size(); i++) {
-            MapPartsArea* areas = mAreas[i];
-            for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
-                MapArea* area = areas->mAreas[j];
+            const std::vector<MapArea*>& areas = mAreas[i]->GetAreas();
+            for (unsigned int j = 0; j < areas.size(); j++) {
+                MapArea* area = areas[j];
                 if (area->mRain != 0) {
                     if (area->mRain->mEnabled != 0) {
                         count = MAX(count, area->mRain->mRain.mCount);
@@ -768,34 +768,39 @@ void MapTask::fn_804A0F80() {
             mUnk10C = mAreaIndex;
         } else {
             for (unsigned int i = 0; i < current->mAreas.size(); i++) {
+                MapArea* area = current->mAreas[i];
                 const MapArea* from = mAreas[mUnk10C]->mAreas[i];
                 const MapArea* to = mAreas[mAreaIndex]->mAreas[i];
-                MapArea* area = current->mAreas[i];
-                area->mScene.mAmbient = atn::Lerp(from->mScene.mAmbient, to->mScene.mAmbient, mAreaBlend);
-                area->mScene.mUnk01C = atn::Lerp(from->mScene.mUnk01C, to->mScene.mUnk01C, mAreaBlend);
+                area->mScene.GetAmbientLight() =
+                    atn::Lerp(from->mScene.GetAmbientLight(), to->mScene.GetAmbientLight(), mAreaBlend);
+                area->mScene.fn_801856AC() =
+                    atn::Lerp(from->mScene.fn_801856AC(), to->mScene.fn_801856AC(), mAreaBlend);
                 area->mScene.GetLight(0)->mDirection =
                     atn::Lerp(from->mScene.GetLight(0)->mDirection, to->mScene.GetLight(0)->mDirection, mAreaBlend);
                 area->mScene.GetLight(0)->mColor =
                     atn::Lerp(from->mScene.GetLight(0)->mColor, to->mScene.GetLight(0)->mColor, mAreaBlend);
 
-                area->mScene.mShadow = to->mScene.mShadow;
-                area->mScene.mShadow.mDirection =
-                    atn::Lerp(from->mScene.mShadow.mDirection, to->mScene.mShadow.mDirection, mAreaBlend);
-                area->mScene.mShadow.mColor =
-                    atn::Lerp(from->mScene.mShadow.mColor, to->mScene.mShadow.mColor, mAreaBlend);
+                area->mScene.GetShadow() = to->mScene.GetShadow();
+                area->mScene.GetShadow().mDirection =
+                    atn::Lerp(from->mScene.GetShadow().mDirection, to->mScene.GetShadow().mDirection, mAreaBlend);
+                area->mScene.GetShadow().mColor =
+                    atn::Lerp(from->mScene.GetShadow().mColor, to->mScene.GetShadow().mColor, mAreaBlend);
 
-                area->mScene.mGodRay = to->mScene.mGodRay;
-                area->mScene.mGodRay.mColor =
-                    atn::Lerp(from->mScene.mGodRay.mColor, to->mScene.mGodRay.mColor, mAreaBlend);
-                area->mScene.mGodRay.mUnk38 =
-                    atn::Lerp(from->mScene.mGodRay.mUnk38, to->mScene.mGodRay.mUnk38, mAreaBlend);
-                area->mScene.mGodRay.mUnk44 =
-                    atn::Lerp(from->mScene.mGodRay.mUnk44, to->mScene.mGodRay.mUnk44, mAreaBlend);
+                area->mScene.GetGodRay() = to->mScene.GetGodRay();
+                area->mScene.GetGodRay().mColor =
+                    atn::Lerp(from->mScene.GetGodRay().mColor, to->mScene.GetGodRay().mColor, mAreaBlend);
+                area->mScene.GetGodRay().mUnk38 =
+                    atn::Lerp(from->mScene.GetGodRay().mUnk38, to->mScene.GetGodRay().mUnk38, mAreaBlend);
+                area->mScene.GetGodRay().mUnk44 =
+                    atn::Lerp(from->mScene.GetGodRay().mUnk44, to->mScene.GetGodRay().mUnk44, mAreaBlend);
 
-                area->mScene.mFog = to->mScene.mFog;
-                area->mScene.mFog.mStart = atn::Lerp(from->mScene.mFog.mStart, to->mScene.mFog.mStart, mAreaBlend);
-                area->mScene.mFog.mEnd = atn::Lerp(from->mScene.mFog.mEnd, to->mScene.mFog.mEnd, mAreaBlend);
-                area->mScene.mFog.mColor = atn::Lerp(from->mScene.mFog.mColor, to->mScene.mFog.mColor, mAreaBlend);
+                area->mScene.GetFog() = to->mScene.GetFog();
+                area->mScene.GetFog().mStart =
+                    atn::Lerp(from->mScene.GetFog().mStart, to->mScene.GetFog().mStart, mAreaBlend);
+                area->mScene.GetFog().mEnd =
+                    atn::Lerp(from->mScene.GetFog().mEnd, to->mScene.GetFog().mEnd, mAreaBlend);
+                area->mScene.GetFog().mColor =
+                    atn::Lerp(from->mScene.GetFog().mColor, to->mScene.GetFog().mColor, mAreaBlend);
 
                 for (int j = 0; j < 4; j++) {
                     area->mScene.GetColorMatrix().mRow[j] =
@@ -803,17 +808,26 @@ void MapTask::fn_804A0F80() {
                                   to->mScene.GetColorMatrix().mRow[j], mAreaBlend);
                 }
 
-                area->mScene.mUnk1E4.mUnk00 = to->mScene.mUnk1E4.mUnk00 || from->mScene.mUnk1E4.mUnk00;
-                area->mScene.mUnk1E4.mUnk0C = atn::Lerp(from->mScene.mUnk1E4.mUnk0C, to->mScene.mUnk1E4.mUnk0C, mAreaBlend);
-                area->mScene.mUnk1E4.mUnk08 = atn::Lerp(from->mScene.mUnk1E4.mUnk08, to->mScene.mUnk1E4.mUnk08, mAreaBlend);
+                area->mScene.GetRain().mUnk00 = to->mScene.GetRain().mUnk00 || from->mScene.GetRain().mUnk00;
+                area->mScene.GetRain().mUnk0C =
+                    atn::Lerp(from->mScene.GetRain().mUnk0C, to->mScene.GetRain().mUnk0C, mAreaBlend);
+                area->mScene.GetRain().mUnk08 =
+                    atn::Lerp(from->mScene.GetRain().mUnk08, to->mScene.GetRain().mUnk08, mAreaBlend);
 
-                area->mScene.mUnk1F8.mEnabled = to->mScene.mUnk1F8.mEnabled || from->mScene.mUnk1F8.mEnabled;
-                area->mScene.mUnk1F8.mWarp = atn::Lerp(from->mScene.mUnk1F8.mWarp, to->mScene.mUnk1F8.mWarp, mAreaBlend);
-                area->mScene.mUnk1F8.mScroll = atn::Lerp(from->mScene.mUnk1F8.mScroll, to->mScene.mUnk1F8.mScroll, mAreaBlend);
-                area->mScene.mUnk1F8.mScale = atn::Lerp(from->mScene.mUnk1F8.mScale, to->mScene.mUnk1F8.mScale, mAreaBlend);
-                area->mScene.mUnk1F8.mPosition = atn::Lerp(from->mScene.mUnk1F8.mPosition, to->mScene.mUnk1F8.mPosition, mAreaBlend);
-                area->mScene.mUnk1F8.mSize = atn::Lerp(from->mScene.mUnk1F8.mSize, to->mScene.mUnk1F8.mSize, mAreaBlend);
-                area->mScene.mUnk1F8.mFade = atn::Lerp(from->mScene.mUnk1F8.mFade, to->mScene.mUnk1F8.mFade, mAreaBlend);
+                area->mScene.fn_8047C848().mEnabled =
+                    to->mScene.fn_8047C848().mEnabled || from->mScene.fn_8047C848().mEnabled;
+                area->mScene.fn_8047C848().mWarp =
+                    atn::Lerp(from->mScene.fn_8047C848().mWarp, to->mScene.fn_8047C848().mWarp, mAreaBlend);
+                area->mScene.fn_8047C848().mScroll =
+                    atn::Lerp(from->mScene.fn_8047C848().mScroll, to->mScene.fn_8047C848().mScroll, mAreaBlend);
+                area->mScene.fn_8047C848().mScale =
+                    atn::Lerp(from->mScene.fn_8047C848().mScale, to->mScene.fn_8047C848().mScale, mAreaBlend);
+                area->mScene.fn_8047C848().mPosition =
+                    atn::Lerp(from->mScene.fn_8047C848().mPosition, to->mScene.fn_8047C848().mPosition, mAreaBlend);
+                area->mScene.fn_8047C848().mSize =
+                    atn::Lerp(from->mScene.fn_8047C848().mSize, to->mScene.fn_8047C848().mSize, mAreaBlend);
+                area->mScene.fn_8047C848().mFade =
+                    atn::Lerp(from->mScene.fn_8047C848().mFade, to->mScene.fn_8047C848().mFade, mAreaBlend);
 
                 for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
                     area->mModelColors[j].mColor =
@@ -824,10 +838,11 @@ void MapTask::fn_804A0F80() {
         }
         fn_8049E480();
     }
-    for (unsigned int i = 0; i < mCurrentArea->mAreas.size(); i++) {
+    const std::vector<MapArea*>& areas = mCurrentArea->GetAreas();
+    for (unsigned int i = 0; i < areas.size(); i++) {
         MapArea* from = mAreas[mUnk10C]->mAreas[i];
         MapArea* to = mAreas[mAreaIndex]->mAreas[i];
-        MapArea* area = mCurrentArea->mAreas[i];
+        MapArea* area = areas[i];
         if (area->mRain != 0) {
             area->mRain->Blend(from->mRain, to->mRain, mAreaBlend);
         }

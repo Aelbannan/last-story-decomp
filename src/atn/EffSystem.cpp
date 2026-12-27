@@ -79,9 +79,7 @@ inline Vector3 Multiply(const Vector3& a, const Vector3& b) {
 }
 
 inline void SetMatrix(Matrix3x4& matrix, const Vector3& position, const Vector3& rotation) {
-    Matrix3x4 result;
-    PSMTXConcat(TransMatrix(position).m, EulerMatrixYXZ(rotation).m, result.m);
-    matrix = result;
+    matrix = EulerMatrixYXZ(rotation).fn_8008CD50(TransMatrix(position));
 }
 
 // Limits all parts of a color to 0 to 1.
@@ -328,11 +326,11 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
     switch (locator->mType) {
         case Locator::TYPE_CAMERA: {
             Matrix3x4 base;
-            const Camera& camera = RenderManager::instance_->mCamera;
+            const Camera& camera = RenderManager::GetInstance()->GetCamera();
             if ((locator->mFlags & 1) != 0) {
-                base = TransMatrix(camera.mPosition);
+                base = TransMatrix(camera.GetPosition());
             } else {
-                SetMatrix(base, camera.mPosition, camera.mUnk2C);
+                SetMatrix(base, camera.GetPosition(), camera.fn_80116E6C());
             }
             *matrix = base * *local;
             break;

@@ -225,9 +225,9 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     if (attacker == 0 || target == 0) {
         return 0;
     }
-    bool special = BattleTask::instance_ != 0 ? BattleTask::instance_->fn_8010D770(skill) : false;
-    int mode = attacker->mCtrlMode;
-    int subMode = attacker->mUnk560;
+    bool special = BattleTask::GetInstance() != 0 ? BattleTask::GetInstance()->fn_8010D770(skill) : false;
+    int mode = attacker->GetCtrlMode();
+    int subMode = attacker->GetUnk560();
     switch (sp.mUnk08) {
     case 2:
         if ((attacker->fn_8014FCC4() && (a == 0 || special)) || (attacker->fn_8014FCE8() && (a == 1 || a == 2))) {
@@ -248,7 +248,7 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
         }
         break;
     case 4:
-        if (sp.mUnk0C > 0 && sp.mUnk0C == target->mParam->mUnk120) {
+        if (sp.mUnk0C > 0 && sp.mUnk0C == target->GetParam()->mUnk120) {
             return 1;
         }
         break;
@@ -263,10 +263,11 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
         if (fn_80044FBC(guard, a, b, flags, attacker, target, skill)) {
             break;
         }
-        if (sp.mUnk0C > 0 && sp.mUnk0C == target->mParam->mUnk122) {
+        if (sp.mUnk0C > 0 && sp.mUnk0C == target->GetParam()->mUnk122) {
             return 1;
         }
-        if ((sp.mUnk0C == 2 && target->mParam->mUnk122 == 3) || (sp.mUnk0C == 3 && target->mParam->mUnk122 == 2)) {
+        if ((sp.mUnk0C == 2 && target->GetParam()->mUnk122 == 3) ||
+            (sp.mUnk0C == 3 && target->GetParam()->mUnk122 == 2)) {
             return 1;
         }
         break;
@@ -283,10 +284,10 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
             break;
         }
         if (sp.mUnk0C > 0) {
-            if (sp.mUnk0C == target->mParam->mUnk121) {
+            if (sp.mUnk0C == target->GetParam()->mUnk121) {
                 return 1;
             }
-            if (sp.mUnk0C == 6 && target->mParam->mUnk121 == 8) {
+            if (sp.mUnk0C == 6 && target->GetParam()->mUnk121 == 8) {
                 return 1;
             }
         }
@@ -295,7 +296,7 @@ int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int
     case 7:
         switch (sp.mUnk0C) {
         case 1:
-            if (target->mCtrlMode == 6 && target->mUnk560 == 29) {
+            if (target->GetCtrlMode() == 6 && target->GetUnk560() == 29) {
                 return 1;
             }
             break;

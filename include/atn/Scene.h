@@ -82,6 +82,14 @@ public:
     RenderConfig::Haze& fn_8047C848() { return mUnk1F8; }      // 0x8047C848
     RenderConfig::Rain& GetRain() { return mUnk1E4; }      // inlined in 0x80495788, the name is descriptive
     RenderConfig::ShadowParam& GetShadow() { return mShadow; }      // 0x8047C7D4
+    // The same for a const scene, inlined in 0x804A0F80.
+    const Color& GetAmbientLight() const { return mAmbient; }
+    const Color& fn_801856AC() const { return mUnk01C; }
+    const RenderConfig::Fog& GetFog() const { return mFog; }
+    const RenderConfig::GodRay& GetGodRay() const { return mGodRay; }
+    const RenderConfig::Haze& fn_8047C848() const { return mUnk1F8; }
+    const RenderConfig::Rain& GetRain() const { return mUnk1E4; }
+    const RenderConfig::ShadowParam& GetShadow() const { return mShadow; }
     void fn_8047CB6C(int value) { mReflect = value; }  // 0x8047CB6C
     // Inlined in 0x805B739C; the names are descriptive.
     void SetShadowParams(const RenderConfig::ShadowParam& param) {
