@@ -205,8 +205,9 @@ int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& ra
         return -1;
     }
     float length = (float)sqrt(square - distance);
+    Vector3& start = nearest.mStart;
     Vector3 back = rayA.mDirection * length;
-    nearest.mStart -= back;
+    start -= back;
     int result = 0;
 
     Vector3 pointA;
@@ -215,7 +216,7 @@ int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& ra
     Vector3 endA;
     Vector3 startB;
     Vector3 endB;
-    pointA = nearest.mStart;
+    pointA = start;
     pointB = nearest.mEnd;
     startA = a.mStart;
     endA = a.mEnd;

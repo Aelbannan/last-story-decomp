@@ -19,7 +19,7 @@ namespace atn {
 namespace {
 
 // The colors of a pixel row have the opposite order in CMPR. The names of the two functions are descriptive.
-inline unsigned char SwizzleIndices(unsigned char indices) {
+inline unsigned char SwizzleIndices(const unsigned char& indices) {
     return (indices << 6 & 0xC0) | (indices << 2 & 0x30) | (indices >> 2 & 0x0C) | (indices >> 6 & 0x03);
 }
 
@@ -54,12 +54,12 @@ void fn_800D6BE0(unsigned char* dst, const unsigned char* src, int width, int he
         for (int y = 0; y < blockNumY; y++) {
             int index = y * blockNumX;
             for (int x = 0; x < blockNumX; x++) {
-                const unsigned char* block = &src[index * 8];
                 int dstY = y / 2 * 2 + x / halfNumX % 2;
                 int dstX = y % 2 * 2 + x / 2 * 4 % blockNumX;
                 dstX += x % 2;
+                int dstIndex = dstX + dstY * blockNumX;
+                SwizzleBlock(&dst[dstIndex * 8], &src[index * 8]);
                 index++;
-                SwizzleBlock(&dst[(dstX + dstY * blockNumX) * 8], block);
             }
         }
     }

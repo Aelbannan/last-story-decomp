@@ -821,6 +821,12 @@ TevState::TevState(const MaterialChunk* material, int fixedCoords)
     }
 }
 
+// Selects a texture for one of the maps. Inlined in 0x80073A6C, 0x800742C8 and 0x800748D8; the name is descriptive.
+static inline void SetTexture(int map, const GXTexObj* texture) {
+    GraphicsDevice& device = *GraphicsDevice::GetInstance();
+    device.fn_800763FC(texture, map);
+}
+
 // 0x80073194: adds the picture that a light throws on the ground, for example the shadow of the clouds.
 static void fn_80073194(TevState& state, int flags, Unk800C16C0* light) {
     if (light != 0 && 0.0f == light->mUnk0C.x && 0.0f == light->mUnk0C.y) {
@@ -983,9 +989,8 @@ static void fn_80073A6C(TevState& state, int flags) {
     GXSetTevKColor(konst, shadowColor);
     GXSetTexCoordGen2(rampCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, rampMatrix);
     GXSetTexCoordGen2(depthCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, depthMatrix);
-    GraphicsDevice::GetInstance()->fn_800763FC(&RenderManager::GetInstance()->mDepthRamp, rampMap);
-    GraphicsDevice::GetInstance()->fn_800763FC(
-        static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3])->GetDepthTexture(), depthMap);
+    SetTexture(rampMap, &RenderManager::GetInstance()->mDepthRamp);
+    SetTexture(depthMap, static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3])->GetDepthTexture());
     LayerShadow* layer = static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3]);
     GXLoadTexMtxImm(layer->GetRampMatrix().m, rampMatrix, GX_MTX_3x4);
     GXLoadTexMtxImm(layer->GetDepthMatrix().m, depthMatrix, GX_MTX_3x4);
@@ -1085,9 +1090,8 @@ static void fn_800742C8(TevState& state, int flags) {
     }
     GXSetTexCoordGen2(shadowCoord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, shadowMatrix);
     GXSetTexCoordGen2(rampCoord, GX_TG_MTX3x4, GX_TG_NRM, GX_PNMTX1, GX_FALSE, rampMatrix);
-    GraphicsDevice::GetInstance()->fn_800763FC(
-        static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3])->GetShadowTexture(), shadowMap);
-    GraphicsDevice::GetInstance()->fn_800763FC(&RenderManager::GetInstance()->mUnk530, rampMap);
+    SetTexture(shadowMap, static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3])->GetShadowTexture());
+    SetTexture(rampMap, &RenderManager::GetInstance()->mUnk530);
 
     RenderManager* manager = RenderManager::GetInstance();
     Matrix3x4 projection;
@@ -1140,8 +1144,7 @@ static void fn_800748D8(TevState& state, int flags) {
     GXTexCoordID coord = (GXTexCoordID)state.AddProjectedCoord();
     int matrixId = GX_PTTEXMTX0 + map * 3;
     GXSetTexCoordGen2(coord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, matrixId);
-    GraphicsDevice::GetInstance()->fn_800763FC(
-        static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3])->GetShadowTexture(), map);
+    SetTexture(map, static_cast<LayerShadow*>(RenderManager::GetInstance()->mLayers[3])->GetShadowTexture());
 
     RenderManager* manager = RenderManager::GetInstance();
     Matrix3x4 projection;

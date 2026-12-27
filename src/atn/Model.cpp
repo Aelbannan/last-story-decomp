@@ -1755,9 +1755,9 @@ int Model::UpdateMotion(int step) {
         float frameStep = RenderConfig::GetInstance()->GetFrameStep() * mUnk350;
         const ModelChunk* chunk = mLod[mUnk008.mLodNo].mChunk;
         const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
-        MotionSet* set = mMotionSets;
         MotionBuffer* result = sMotionBuffers[3];
-        for (int i = 0; i < mUnk34C; i++, set++) {
+        for (int i = 0; i < mUnk34C; i++) {
+            MotionSet* set = &mMotionSets[i];
             const Motion* motion = set->mMotion;
             if (motion != 0) {
                 if (step) {
@@ -1819,13 +1819,14 @@ int Model::UpdateMotion(int step) {
         if (mUnk34C != 1) {
             int first = 1;
             for (int i = 0; i < mUnk34C; i++) {
-                if (mMotionSets[i].mMotion != 0 && !(mMotionSets[i].mUnk20 <= 0.0f)) {
+                MotionSet* set = &mMotionSets[i];
+                if (set->mMotion != 0 && !(set->mUnk20 <= 0.0f)) {
                     const MotionBuffer* buffer = sMotionBuffers[i];
                     if (first) {
                         memcpy(result, buffer, mMotionBuffers.size() * sizeof(MotionBuffer));
                         first = 0;
                     } else {
-                        float rate = mMotionSets[i].mUnk20 / (mMotionSets[i].mUnk20 + mMotionSets[i - 1].mUnk20);
+                        float rate = set->mUnk20 / (set->mUnk20 + mMotionSets[i - 1].mUnk20);
                         if (i == 1) {
                             fn_80098948(result, mMotionBuffers.size(), sMotionBuffers[0], buffer, rate);
                         } else {
