@@ -108,8 +108,9 @@ static BOOL DWCi_CheckFriendKey(u64 friendKey, u32 gameCode, int version) {
     return friendKey == DWCi_MakeFriendKey(profileId, gameCode, version);
 }
 
-// The place of its text, before all others of the file, shows that this is a function of its own.
-static void DWCi_FriendKeyToText(u64 friendKey, char* text) {
+// The place of its text, before all others of the file, shows that this is a function of its
+// own, and not a static one.
+void DWCi_FriendKeyToText(u64 friendKey, char* text) {
     snprintf(text, FRIEND_KEY_LENGTH, "%012llu", friendKey);
 }
 

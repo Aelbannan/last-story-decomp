@@ -61,7 +61,7 @@ int Arms::VFunc01() {
         if (mModel.IsLoading()) {
             return 1;
         }
-        if (mEfp && mEfp->IsLoading()) {
+        if (mEfp && mEfp.get()->IsLoading()) {
             return 1;
         }
         mShotNodeNo = mModel.GetNodeNoByName("shot", 0);

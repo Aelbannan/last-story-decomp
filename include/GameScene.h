@@ -132,6 +132,10 @@ public:
 
     // Point of +0x98 by its number, which starts at 1. Weak at 0x8030C190.
     const gs::MovePoint* fn_8030C190(int no) const { return &mUnk98[no - 1]; }
+    // Points by their index. The names are descriptive; the place of the operator[] instances after Draw shows that Draw
+    // uses inline functions for these two lists.
+    gs::MovePoint& GetMovePoint(int index) { return mUnk98[index]; }
+    gs::HidePoint& GetHidePoint(int index) { return mUnkAC[index]; }
 
     // Next point on the way from one point to another one, 0 if there is none. The name is descriptive.
     const atn::SimpleArray<gs::AiArea>& GetUnkF4() const { return mUnkF4; }  // 0x804D64A0

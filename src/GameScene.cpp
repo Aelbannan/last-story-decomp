@@ -847,29 +847,30 @@ void GameScene::Draw() {
         const unsigned int colors[3] = {0xFFA55757, 0xFF5B7F00, 0xFFB79900};
         if (config.mMovePoint != 0) {
             for (unsigned int i = 0; i < mUnk98.size(); i++) {
-                if (mUnk98[i].mUnk2C != 0 &&
-                    (mUnk98[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
-                    IsSphereVisible(frustum, mUnk98[i].mPosition, mUnk98[i].mRadius)) {
+                if (GetMovePoint(i).mUnk2C != 0 &&
+                    (GetMovePoint(i).mPosition - camera.mPosition).GetSquareLength() < limit &&
+                    IsSphereVisible(frustum, GetMovePoint(i).mPosition, GetMovePoint(i).mRadius)) {
                     unsigned int color = 0xFF0000FF;
-                    if (config.mAIArea != 0 && mUnk98[i].mUnk20 > 0) {
-                        color = colors[mUnk98[i].mUnk20 % 3];
+                    if (config.mAIArea != 0 && GetMovePoint(i).mUnk20 > 0) {
+                        color = colors[GetMovePoint(i).mUnk20 % 3];
                     }
-                    atn::DrawHelper::instance_->fn_80063200(mUnk98[i].mPosition.x, mUnk98[i].mPosition.y + 0.2f,
-                                                            mUnk98[i].mPosition.z, 0.0f, mUnk98[i].mRadius, 12, color);
+                    atn::DrawHelper::instance_->fn_80063200(GetMovePoint(i).mPosition.x, GetMovePoint(i).mPosition.y + 0.2f,
+                                                            GetMovePoint(i).mPosition.z, 0.0f, GetMovePoint(i).mRadius, 12,
+                                                            color);
                 }
             }
             for (unsigned int i = 0; i < mUnkA0.size(); i++) {
                 for (unsigned int j = 0; j < mUnkA0[i].mUnk00; j++) {
-                    int from = mUnk98[i].mUnk20;
-                    int to = mUnk98[j].mUnk20;
+                    int from = GetMovePoint(i).mUnk20;
+                    int to = GetMovePoint(j).mUnk20;
                     unsigned int color = 0xFF0000FF;
                     if (config.mAIArea != 0 && from > 0 && to > 0 && from == to) {
                         color = colors[from % 3];
                     }
                     if (mUnkA0[i].fn_803CD958(j) == j + 1 &&
-                        IsBoxVisible(frustum, mUnk98[i].mPosition, mUnk98[j].mPosition)) {
-                        atn::Vector3 start = mUnk98[i].mPosition;
-                        atn::Vector3 end = mUnk98[j].mPosition;
+                        IsBoxVisible(frustum, GetMovePoint(i).mPosition, GetMovePoint(j).mPosition)) {
+                        atn::Vector3 start = GetMovePoint(i).mPosition;
+                        atn::Vector3 end = GetMovePoint(j).mPosition;
                         start.y += 1.0f;
                         end.y += 1.0f;
                         if ((start - camera.mPosition).GetSquareLength() < limit &&
@@ -882,19 +883,19 @@ void GameScene::Draw() {
         }
         if (config.mHidePoint != 0) {
             for (unsigned int i = 0; i < mUnkAC.size(); i++) {
-                if (mUnkAC[i].mUnk38 != 0 &&
-                    (mUnkAC[i].mPosition - camera.mPosition).GetSquareLength() < limit &&
-                    IsSphereVisible(frustum, mUnkAC[i].mPosition, 3.0f)) {
-                    atn::DrawHelper::instance_->fn_80063200(mUnkAC[i].mPosition.x, mUnkAC[i].mPosition.y + 1.0f,
-                                                            mUnkAC[i].mPosition.z, 0.0f, 3.0f, 8, 0xFFFF00FF);
+                if (GetHidePoint(i).mUnk38 != 0 &&
+                    (GetHidePoint(i).mPosition - camera.mPosition).GetSquareLength() < limit &&
+                    IsSphereVisible(frustum, GetHidePoint(i).mPosition, 3.0f)) {
+                    atn::DrawHelper::instance_->fn_80063200(GetHidePoint(i).mPosition.x, GetHidePoint(i).mPosition.y + 1.0f,
+                                                            GetHidePoint(i).mPosition.z, 0.0f, 3.0f, 8, 0xFFFF00FF);
                 }
             }
             for (unsigned int i = 0; i < mUnkB4.size(); i++) {
                 const gs::HidePointConnectCenter& connect = mUnkB4[i];
                 if (connect.mUnk08 != 0 &&
-                    IsBoxVisible(frustum, mUnkAC[connect.mFrom].mPosition, mUnkAC[connect.mTo].mPosition)) {
-                    atn::Vector3 start = mUnkAC[connect.mFrom].mPosition;
-                    atn::Vector3 end = mUnkAC[connect.mTo].mPosition;
+                    IsBoxVisible(frustum, GetHidePoint(connect.mFrom).mPosition, GetHidePoint(connect.mTo).mPosition)) {
+                    atn::Vector3 start = GetHidePoint(connect.mFrom).mPosition;
+                    atn::Vector3 end = GetHidePoint(connect.mTo).mPosition;
                     start.y += 1.0f;
                     end.y += 1.0f;
                     if ((start - camera.mPosition).GetSquareLength() < limit &&
@@ -906,9 +907,9 @@ void GameScene::Draw() {
             for (unsigned int i = 0; i < mUnkBC.size(); i++) {
                 const gs::HidePointConnect& connect = mUnkBC[i];
                 if (connect.mUnk08 != 0 &&
-                    IsBoxVisible(frustum, mUnkAC[connect.mFrom].mPosition, mUnkAC[connect.mTo].mPosition)) {
-                    atn::Vector3 start = mUnkAC[connect.mFrom].mPosition;
-                    atn::Vector3 end = mUnkAC[connect.mTo].mPosition;
+                    IsBoxVisible(frustum, GetHidePoint(connect.mFrom).mPosition, GetHidePoint(connect.mTo).mPosition)) {
+                    atn::Vector3 start = GetHidePoint(connect.mFrom).mPosition;
+                    atn::Vector3 end = GetHidePoint(connect.mTo).mPosition;
                     start.y += 1.0f;
                     end.y += 1.0f;
                     if ((start - camera.mPosition).GetSquareLength() < limit &&

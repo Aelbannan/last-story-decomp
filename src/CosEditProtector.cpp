@@ -42,18 +42,19 @@ static const NewCampPartsBase::PartName sBoardNames[BOARD_NUM] = {
 static const char* const sLocatorSetName = "protector_in_board";
 
 // The last two belong to the boards that appear and disappear.
+// The empty names are "\0": the game has a second empty string of its own for them in .sdata2.
 static const NewCampPartsBase::MotionName sMotionNames[BOARD_MOTION_NUM] = {
-    {"protector_in_board12", ""},
-    {"protector_in_board10", ""},
-    {"protector_in_board13", ""},
-    {"protector_in_board10", ""},
-    {"protector_in_board16", ""},
-    {"protector_in_board18", ""},
+    {"protector_in_board12", "\0"},
+    {"protector_in_board10", "\0"},
+    {"protector_in_board13", "\0"},
+    {"protector_in_board10", "\0"},
+    {"protector_in_board16", "\0"},
+    {"protector_in_board18", "\0"},
     {"protector_in_board05", "protector_in_board05_0001.motion"},
-    {"protector_in_board14", ""},
-    {"protector_in_board15", ""},
-    {"protector_in_board17", ""},
-    {"protector_in_board18", ""},
+    {"protector_in_board14", "\0"},
+    {"protector_in_board15", "\0"},
+    {"protector_in_board17", "\0"},
+    {"protector_in_board18", "\0"},
     {"protector_in_board10", "protector_in_board10_0011.motion"},
     {"protector_in_board13", "protector_in_board13_0001.motion"},
 };
