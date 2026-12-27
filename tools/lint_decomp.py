@@ -236,14 +236,10 @@ _APPROVED_LINES = {
         r"^(?:inline (?:void atomic_increment|long atomic_decrement)\(register long\* pw\) \{"
         r"|    register int a;|    asm \{)\s*$"
     ),
-    # MultiplyColors: the same paired singles with the same registers at 0x8009C05C and 0x8009C2F8. They set GQR6 and use
+    # SetSceneColors: the same paired singles with the same registers at 0x8009C05C and 0x8009C2F8. They set GQR6 and use
     # it to read and write bytes, which no C++ makes.
     "src/atn/ModelDraw.cpp": re.compile(
-        r"^(?:static inline void MultiplyColors\(register const Color\* matAmbient, register GXColor\* matColor,"
-        r"|\s+register GXColor\* outAmbient, register const Color\* color,"
-        r"|\s+register const Color\* ambient\) \{"
-        r"|    register (?:u32 gqr|float toFloat|float toByte) = [^;]+;.*"
-        r"|    asm \{)\s*$"
+        r"^    (?:register (?:const Color\*|GXColor\*|float) \w+ = [^;]+;|asm \{)\s*$"
     ),
     # Copy and fill of the network library: the counted loops load the counter (mtctr, bdnz) without a test for zero, e.g.
     # 0x80698B4C and 0x80698E68. No loop in C gave that with this compiler; with asm loops both functions match.

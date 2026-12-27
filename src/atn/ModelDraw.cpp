@@ -208,46 +208,45 @@ void fn_8009C688(const Material* material);
 void fn_8009C84C(const Material* material);
 void fn_8009DCE0(const Material* material);
 
-// Multiplies matColor by color, and the ambient light by matAmbient into outAmbient. Inline asm: the original reads and
-// writes the bytes of the colors through GQR6, the same in both copies (0x8009C05C, 0x8009C2F8). The name is descriptive.
-static inline void MultiplyColors(register const Color* matAmbient, register GXColor* matColor,
-                                  register GXColor* outAmbient, register const Color* color,
-                                  register const Color* ambient) {
+// Colors that depend on the scene and on the model: the color of the material times that of the model, the ambient light of
+// the scene times that of the material. Inline asm: the original reads and writes the bytes of the colors through GQR6, the
+// same in both copies (0x8009C05C, 0x8009C2F8).
+static inline void SetSceneColors(const Material* material, const Scene* scene, const Color& color) {
+    GXColor matColor = material->GetUnk18();
+    GXColor ambColor;
+    Color matAmbient(material->GetUnk1C());
+    register const Color* matAmb = &matAmbient;
+    register GXColor* matCol = &matColor;
+    register GXColor* ambCol = &ambColor;
+    register const Color* modelColor = &color;
+    register const Color* sceneAmb = &scene->mAmbient;
     OSSetGQR6(OS_GQR_TYPE_U8, 0);
     register float toFloat = 1.0f / 255.0f;
     register float toByte = 255.0f;
     asm {
-        psq_l f2, 0(matColor), 0, 6
-        psq_l f3, 2(matColor), 0, 6
+        psq_l f2, 0(matCol), 0, 6
+        psq_l f3, 2(matCol), 0, 6
         ps_muls0 f2, f2, toFloat
-        psq_l f4, 0(color), 0, 0
+        psq_l f4, 0(modelColor), 0, 0
         ps_muls0 f3, f3, toFloat
-        psq_l f5, 8(color), 0, 0
-        psq_l f6, 0(ambient), 0, 0
+        psq_l f5, 8(modelColor), 0, 0
+        psq_l f6, 0(sceneAmb), 0, 0
         ps_mul f2, f2, f4
-        psq_l f8, 0(matAmbient), 0, 0
+        psq_l f8, 0(matAmb), 0, 0
         ps_mul f3, f3, f5
-        psq_l f7, 8(ambient), 0, 0
-        psq_l f9, 8(matAmbient), 0, 0
+        psq_l f7, 8(sceneAmb), 0, 0
+        psq_l f9, 8(matAmb), 0, 0
         ps_mul f6, f6, f8
         ps_muls0 f2, f2, toByte
         ps_mul f7, f7, f9
         ps_muls0 f3, f3, toByte
         ps_muls0 f6, f6, toByte
         ps_muls0 f7, f7, toByte
-        psq_st f2, 0(matColor), 0, 6
-        psq_st f3, 2(matColor), 0, 6
-        psq_st f6, 0(outAmbient), 0, 6
-        psq_st f7, 2(outAmbient), 0, 6
+        psq_st f2, 0(matCol), 0, 6
+        psq_st f3, 2(matCol), 0, 6
+        psq_st f6, 0(ambCol), 0, 6
+        psq_st f7, 2(ambCol), 0, 6
     }
-}
-
-// Colors that depend on the scene and on the model.
-static inline void SetSceneColors(const Material* material, const Scene* scene, const Color& color) {
-    GXColor matColor = material->GetUnk18();
-    GXColor ambColor;
-    Color matAmbient(material->GetUnk1C());
-    MultiplyColors(&matAmbient, &matColor, &ambColor, &color, &scene->mAmbient);
     GXSetChanMatColor(GX_COLOR0A0, matColor);
     if (material->mMatSrc == 1) {
         GXSetTevKColor(GX_KCOLOR1, matColor);

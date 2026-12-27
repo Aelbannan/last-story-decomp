@@ -35,10 +35,6 @@
 
 namespace atn {
 
-static float sColorStep = 0.01f;
-static float sColorDirection = 1.0f;
-static float sColorRate;
-
 ModelMaterialSet::~ModelMaterialSet() {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
         delete mMaterials[i];
@@ -664,8 +660,10 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
             mUnk20F_40 = 0;
         } else {
             AABB screen = fn_80095300().fn_8006FEBC();
-            float size = RenderConfig::instance_->mUnk1F0;
-            if ((screen.mMax.x - screen.mMin.x) * (screen.mMax.y - screen.mMin.y) < size * size) {
+            float minArea = RenderConfig::instance_->mUnk1F0 * RenderConfig::instance_->mUnk1F0;
+            float width = screen.mMax.x - screen.mMin.x;
+            float height = screen.mMax.y - screen.mMin.y;
+            if (width * height < minArea) {
                 mUnk20F_40 = 0;
             }
         }
@@ -726,6 +724,9 @@ void ModelBase::fn_8008E818(RenderManager* pParam) {
     }
     const int* remap = lod->mUnk10.GetData();
     if (pParam->mKind == 10) {
+        static float sColorStep = 0.01f;
+        static float sColorDirection = 1.0f;
+        static float sColorRate;
         float rate = sColorStep * sColorDirection + sColorRate;
         if (rate > 1.0f || rate < 0.0f) {
             sColorDirection *= -1.0f;

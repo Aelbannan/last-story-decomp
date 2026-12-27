@@ -72,24 +72,6 @@ static inline BOOL IsQueueEmpty() {
     return sQueue.mTop == QUEUE_EMPTY;
 }
 
-static inline void Enqueue(void* writePtr, unsigned short drawToken, unsigned char* frameBuffer) {
-    BOOL enabled = OSDisableInterrupts();
-    if (sQueue.mTop == QUEUE_EMPTY) {
-        sQueue.mTop = sQueue.mBottom = 0;
-    } else {
-        sQueue.mTop = (sQueue.mTop + 1) % QUEUE_SIZE;
-        if (sQueue.mTop == sQueue.mBottom) {
-            OSPanic("atn_graphics_device.cpp", 1019, "queue overflow");
-        }
-    }
-    QueueItem& item = sQueue.mEntries[sQueue.mTop];
-    item.mWritePtr = writePtr;
-    item.mUnk04 = 0;
-    item.mFrameBuffer = frameBuffer;
-    item.mDrawToken = drawToken;
-    OSRestoreInterrupts(enabled);
-}
-
 static inline void Dequeue() {
     if (sQueue.mTop == QUEUE_EMPTY) {
         OSPanic("atn_graphics_device.cpp", 1032, "queue underflow");
@@ -332,7 +314,24 @@ void GraphicsDevice::fn_80071AFC() {
     void* writePtr;
     GXGetCPUFifo(mFifo);
     GXGetFifoPtrs(mFifo, &readPtr, &writePtr);
-    Enqueue(writePtr, sDrawToken, mDrawBuffer);
+    QueueItem item;
+    item.mWritePtr = writePtr;
+    item.mUnk04 = 0;
+    item.mDrawToken = sDrawToken;
+    item.mFrameBuffer = mDrawBuffer;
+
+    BOOL enabled = OSDisableInterrupts();
+    if (sQueue.mTop == QUEUE_EMPTY) {
+        sQueue.mTop = sQueue.mBottom = 0;
+    } else {
+        sQueue.mTop = (sQueue.mTop + 1) % QUEUE_SIZE;
+        if (sQueue.mTop == sQueue.mBottom) {
+            OSPanic("atn_graphics_device.cpp", 1019, "queue overflow");
+        }
+    }
+    sQueue.mEntries[sQueue.mTop] = item;
+    OSRestoreInterrupts(enabled);
+
     if (!sBreakPointSet) {
         sBreakPointSet = true;
         GXEnableBreakPt(writePtr);
@@ -354,7 +353,7 @@ void GraphicsDevice::fn_80071AFC() {
     mDrawBuffer = mDrawBuffer == mFrameBuffers[0] ? mFrameBuffers[1] : mFrameBuffers[0];
     GXResetOverflowCount();
 
-    BOOL enabled = OSDisableInterrupts();
+    enabled = OSDisableInterrupts();
     while (GetQueueLength() > 1) {
         OSRestoreInterrupts(enabled);
         OSSleepThread(&sWaitingThreads);
