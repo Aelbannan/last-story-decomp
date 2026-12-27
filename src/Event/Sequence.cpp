@@ -818,9 +818,9 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
             lineNum++;
         }
     }
-    float offset = lineNum > 1 ? 20.0f * -(lineNum - 1) * 0.5f : 0.0f;
-    atn::Color textColor((1.0f / 255.0f) * ((color >> 16) & 0xFF), (1.0f / 255.0f) * ((color >> 8) & 0xFF),
-                         (1.0f / 255.0f) * (color & 0xFF), alpha);
+    float offset = lineNum > 1 ? 20.0f * -(lineNum - 1) / 2.0f : 0.0f;
+    atn::Color textColor(color);
+    textColor.a = alpha;
     int shadowAlpha = 255.0f * alpha;
     wchar_t* next;
     int i = 0;
@@ -829,13 +829,13 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
         float left;
         switch (align) {
         case 0:
-            left = x * width - 0.5f * atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
+            left = width * x - 0.5f * atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
             break;
         case 1:
-            left = x * width;
+            left = width * x;
             break;
         case 2:
-            left = x * width - atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
+            left = width * x - atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
             break;
         }
         float lineTop = 20.0f * i++;

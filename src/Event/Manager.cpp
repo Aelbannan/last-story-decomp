@@ -1274,11 +1274,20 @@ void Manager::fn_80481A20() {
 
 // Functions for MapManager::fn_80491528. The second argument is the data of the caller.
 
+inline Manager::AreaBackup::AreaBackup(MapArea* area) {
+    Get(&area->mScene);
+    mArea = area->mNameCrc;
+}
+
+// Name descriptive.
+static inline Manager::AreaBackup GetAreaBackup(MapArea* area) {
+    Manager::AreaBackup backup(area);
+    return backup;
+}
+
 static void fn_80481B9C(MapArea* area, void* data) {
-    Manager::AreaBackup backup;
     Manager::Unk1AB0* backups = (Manager::Unk1AB0*)data;
-    backup.mBackup.Get(&area->mScene);
-    backup.mArea = area->mNameCrc;
+    Manager::AreaBackup backup = GetAreaBackup(area);
     backups->mUnk110.push_back(backup);
 }
 
@@ -1299,9 +1308,9 @@ static void fn_804827D8(MapArea* area, void* data) {
     for (unsigned int i = 0; i < restore->mBackups->mUnk110.size(); i++) {
         if (area->mNameCrc == restore->mBackups->mUnk110[i].mArea) {
             if (restore->mLerp) {
-                restore->mBackups->mUnk110[i].mBackup.SetLerp(&area->mScene, restore->mRate);
+                restore->mBackups->mUnk110[i].SetLerp(&area->mScene, restore->mRate);
             } else {
-                restore->mBackups->mUnk110[i].mBackup.Set(&area->mScene);
+                restore->mBackups->mUnk110[i].Set(&area->mScene);
             }
             return;
         }
@@ -1366,7 +1375,7 @@ static void fn_80482E28(MapArea* area, void* data) {
 static void fn_80482E4C(MapArea* area, void* data) {
     AreaRestore* restore = (AreaRestore*)data;
     if (restore->mIndex < (int)restore->mBackups->mUnk110.size()) {
-        atn::Color color = restore->mBackups->mUnk110[restore->mIndex].mBackup.mUnk02C;
+        atn::Color color = restore->mBackups->mUnk110[restore->mIndex].mUnk02C;
         area->mScene.mUnk01C = color;
         restore->mIndex++;
     }
@@ -1491,7 +1500,7 @@ atn::RenderConfig::ColorMatrix* Manager::fn_80483F70() {
 void Manager::fn_80484088(atn::RenderConfig::ColorMatrix& param, float rate) {
     ColorMatrixBlend blend(param, rate);
     for (int i = 0; i < (int)mUnk1AB0.mUnk110.size(); i++) {
-        blend.mAreas.push_back(mUnk1AB0.mUnk110[i].mBackup.mUnk0BC);
+        blend.mAreas.push_back(mUnk1AB0.mUnk110[i].mUnk0BC);
     }
     MapManager::instance_->fn_80491528(fn_80482B54, &blend);
 }
@@ -2630,7 +2639,7 @@ static void fn_8048F1DC(MapArea* area, void* data) {
         for (unsigned int i = 0; i < turn->mBackups->mUnk110.size(); i++) {
             if (area->mNameCrc == turn->mBackups->mUnk110[i].mArea) {
                 atn::Vector3 direction = fn_8047C1D8(turn->mCamera->GetDirection(),
-                                                     turn->mBackups->mUnk110[i].mBackup.mLight.GetDirection(), turn->mRate);
+                                                     turn->mBackups->mUnk110[i].mLight.GetDirection(), turn->mRate);
                 area->mScene.GetLight(0)->SetDirection(direction);
                 break;
             }
@@ -2655,11 +2664,11 @@ static void fn_8048F844(MapArea* area, void* data) {
     for (unsigned int i = 0; i < scale->mBackups->mUnk110.size(); i++) {
         if (area->mNameCrc == scale->mBackups->mUnk110[i].mArea) {
             if (scale->mOff.mUnk00 == 0 && scale->mOff.mUnk01 == 0 && scale->mOff.mUnk02 == 0) {
-                atn::Color color = scale->mBackups->mUnk110[i].mBackup.mLight.GetColor() * scale->mLight;
+                atn::Color color = scale->mBackups->mUnk110[i].mLight.GetColor() * scale->mLight;
                 area->mScene.GetLight(0)->SetColor(color);
             }
             if (scale->mOff.mUnk03 == 0) {
-                area->mScene.mAmbient = scale->mBackups->mUnk110[i].mBackup.mAmbient * scale->mAmbient;
+                area->mScene.mAmbient = scale->mBackups->mUnk110[i].mAmbient * scale->mAmbient;
             }
             break;
         }

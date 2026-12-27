@@ -770,6 +770,8 @@ public:
     const atn::SimpleVector<DamageSphere>& GetDamageSpheres() const { return mDamageSpheres; }  // 0x803D6EB8
     bool HasUnk648() const { return mUnk648 != 0; }                                          // 0x803D7028
     float GetUnkFB8() const { return mUnkFB8; }                                              // 0x803D707C
+    void SetUnkFB8(float a) { mUnkFB8 = a; }                                                 // inlined in 0x804CF640
+    void SetUnkFBC(float a) { mUnkFBC = a; }                                                 // inlined in 0x804CF640
     float GetUnkFBC() const { return mUnkFBC; }                                              // 0x803D7074
     int GetUnk12A4_04() const { return mUnk12A4_04; }                                        // 0x803D6EAC
     int GetUnk1374_80() const { return (mUnk1374 >> 7) & 1; }                                // 0x803D719C

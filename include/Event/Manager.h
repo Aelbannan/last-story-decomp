@@ -33,6 +33,7 @@ class GameBgm;
 class GameScene;
 class MapManager;
 class MapTask;
+struct MapArea;
 class NewStaffRoll;
 
 namespace atn {
@@ -93,8 +94,9 @@ public:
     };
 
     // SceneBackup of one map area, sizeof 0x194.
-    struct AreaBackup {
-        SceneBackup mBackup;  // +0x000
+    struct AreaBackup : public SceneBackup {
+        explicit AreaBackup(MapArea* area);  // inlined in 0x80481B9C
+
         unsigned int mArea;   // +0x190: MapArea::mUnk24
     };
 

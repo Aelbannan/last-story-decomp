@@ -204,6 +204,21 @@ void D2AMpMenuLobby::ShowModeButton(int mode) {
     }
 }
 
+// Whether no player wants a map. Name descriptive.
+static inline int HasNoVotes() {
+    int noVotes = 1;
+    for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
+        PlayerInfo* member = lbl_8087F610->FindPlayer(lbl_8087F628->GetMemberId(i));
+        if (member != 0 && member->mValid == 1) {
+            if (member->mMapVote != lbl_8087F610->fn_804EA5E0(lbl_8087F610->GetMode())) {
+                noVotes = 0;
+                break;
+            }
+        }
+    }
+    return noVotes;
+}
+
 void D2AMpMenuLobby::fn_804BC628(int state) {
     if (mState != state && state >= 0) {
         PlayerInfo* player = lbl_8087F610->fn_804EB874();
@@ -314,17 +329,7 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
         case 7: {
             lbl_8087F588->fn_804ACAF8();
             lbl_8087F588->fn_804ACDBC();
-            int noVotes = 1;
-            for (int i = 0; i < lbl_8087F628->GetMemberNum(); i++) {
-                PlayerInfo* member = lbl_8087F610->FindPlayer(lbl_8087F628->GetMemberId(i));
-                if (member != 0 && member->mValid == 1) {
-                    if (member->mMapVote != lbl_8087F610->fn_804EA5E0(lbl_8087F610->GetMode())) {
-                        noVotes = 0;
-                        break;
-                    }
-                }
-            }
-            mNoVotes = noVotes;
+            mNoVotes = HasNoVotes();
             mMapDecided = 0;
             fn_804C23E4();
             atn::D2A_Task::Play(mMapLogo, 1.0f, 0);

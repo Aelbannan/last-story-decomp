@@ -249,22 +249,21 @@ void fn_804CF198(const MotionPacket* packet, atn::Model* model, int set) {
     float frame = packet->mFrame / 63.0f;
     float speed = packet->mSpeed / 12.7f;
     if (packet->mMotionNo != motionNo ||
-        (packet->mLoop == 0 && fabsf(frame - model->mMotionSets[set].mFrame) > 8.0f * speed)) {
-        model->mMotionSets[set].mFrame = frame;
+        (packet->mLoop == 0 && fabsf(frame - model->GetMotionFrame(set)) > 8.0f * speed)) {
+        model->SetMotionFrame(set, frame);
     } else if (packet->mLoop == 0) {
-        float difference = frame - model->mMotionSets[set].mFrame;
-        if (fabsf(difference) > 4.0f * speed) {
-            if (difference > 4.0f * speed) {
-                model->mMotionSets[set].mFrame += 2.0f * speed;
+        if (fabsf(frame - model->GetMotionFrame(set)) > 4.0f * speed) {
+            if (frame - model->GetMotionFrame(set) > 4.0f * speed) {
+                model->SetMotionFrame(set, model->GetMotionFrame(set) + 2.0f * speed);
             } else {
-                model->mMotionSets[set].mFrame -= 2.0f * speed;
+                model->SetMotionFrame(set, model->GetMotionFrame(set) - 2.0f * speed);
             }
         }
     }
-    model->mMotionSets[set].mSpeed = speed;
-    model->mMotionSets[set].mBlend = packet->mBlend / 255.0f;
+    model->SetMotionSpeed(set, speed);
+    model->SetMotionBlend(set, packet->mBlend / 255.0f);
     model->mMotionSets[set].mBlendSpeed = packet->mBlendSpeed / 255.0f;
-    model->mMotionSets[set].mUnk20 = packet->mUnk06 / 255.0f;
+    model->SetUnk20(set, packet->mUnk06 / 255.0f);
 }
 
 void fn_804CF374(MotionPacket* packet, const atn::Model* model, int set) {
@@ -334,8 +333,8 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
     }
     chara->SetControlMode(packet->mCtrlMode);
     chara->mUnk560 = packet->mUnk06;
-    chara->mUnkFB8 = packet->mUnk08;
-    chara->mUnkFBC = packet->mUnk0A;
+    chara->SetUnkFB8(packet->mUnk08);
+    chara->SetUnkFBC(packet->mUnk0A);
     const db::Skill* skill = packet->mSkill > 0 ? db::GetSkill(packet->mSkill) : 0;
     chara->mPrevSkill = chara->mSkill;
     chara->mSkill = skill;
