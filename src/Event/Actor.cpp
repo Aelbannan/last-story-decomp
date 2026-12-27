@@ -818,7 +818,7 @@ atn::Vector3 Actor::fn_80010B68() const {
 }
 
 void Actor::fn_8001122C(const atn::Matrix3x4* parent, int useTranslation, int useRotation,
-                        const atn::Matrix3x4& local) {
+                        atn::Matrix3x4& local) {
     switch (mState) {
     case 7:
     case 1:

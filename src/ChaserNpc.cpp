@@ -20,8 +20,6 @@
 #include "gs/NpcSetPoint.h"
 
 // Functions without a declaration in the shared headers; the names are unknown.
-static const char* sStateNames[] = {"START", "STAY", "WALK", "RUN", "CAUGHT", "END"};
-
 static inline void PlayMotion(atn::Model& model, int motionNo, int loop, float speed) {
     model.SetUnk34C(1);
     model.SetUnk20(0, 1.0f);
@@ -118,9 +116,10 @@ void ChaserNpc::fn_80180AE0() {
     atn::Vector3 screen =
         atn::RenderManager::instance_->GetScreenPosition(mPosition + atn::Vector3(0.0f, 25.0f, 0.0f));
     if (screen.z > 0.0f && screen.z < 1.0f) {
+        static const char* stateNames[] = {"START", "STAY", "WALK", "RUN", "CAUGHT", "END"};
         char text[0x100];
         float y = screen.y - 12.0f;
-        sprintf(text, "%s", sStateNames[mState]);
+        sprintf(text, "%s", stateNames[mState]);
         atn::DrawHelper::instance_->DrawFont(screen.x, y, 0.0f, 12.0f, 12.0f, text,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb(), true, 1, 0.0f, false);
         sprintf(text, "W %d, V %f", mPointIndex >= 0 ? mPoints[mPointIndex] : -1, mUnk14C4 / 1.32f);

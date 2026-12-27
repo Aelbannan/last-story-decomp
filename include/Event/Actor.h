@@ -89,7 +89,7 @@ public:
     void fn_80010490(const atn::Vector3& rotation);  // sets the rotation
     atn::Vector3 fn_80010B68() const;                // rotation
     // Hangs it on the matrix of a node.
-    void fn_8001122C(const atn::Matrix3x4* parent, int useTranslation, int useRotation, const atn::Matrix3x4& local);
+    void fn_8001122C(const atn::Matrix3x4* parent, int useTranslation, int useRotation, atn::Matrix3x4& local);
     atn::Vector3 fn_800112E0() const;    // direction
     void fn_80011420(float angle);       // sets the rotation about y
     float fn_80011964() const;           // rotation about y

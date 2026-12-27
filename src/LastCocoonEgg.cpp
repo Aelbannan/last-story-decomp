@@ -445,7 +445,8 @@ void LastCocoonEgg::fn_80454F08() {
         if (mUnk14C8 >= 240) {
             mUnk14C8 = 0;
         }
-        float y = sinf(2.0f * (float)M_PI * (mUnk14C8 / 240.0f));
+        float rate = mUnk14C8 / 240.0f;
+        float y = sinf(2.0f * (float)M_PI * rate);
         y *= 3.0f;
         const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(601);
         if (point != 0) {

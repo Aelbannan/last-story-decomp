@@ -50,7 +50,7 @@ public:
     void fn_802C4E80(int damage, float distance, float angle);  // damages gimmicks in front of it
     void fn_802C5F5C();                                         // lock-on of the weak point
     void fn_802C653C();                                         // sends the next group of enemies
-    void fn_802C6878(CharaTask* chara, const atn::Vector3& position);  // brings an enemy back at a position
+    void fn_802C6878(CharaTask* chara, atn::Vector3& position);  // brings an enemy back at a position
     bool fn_802C69BC();                                         // is it between the two lines
     void fn_802C6DF4();                                         // moves the thrown object
 

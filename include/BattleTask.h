@@ -424,7 +424,7 @@ public:
     void fn_8010A868();  // 0x8010A868
     bool fn_8010B180(const CharaTask* a, const CharaTask* b);  // 0x8010B180
     float fn_8010B250(int power, const AttackInfo* info);  // 0x8010B250
-    bool fn_8010B398(const AttackInfo& info);  // 0x8010B398
+    bool fn_8010B398(AttackInfo& info);  // 0x8010B398
     void fn_8010C00C(CharaTask* chara);  // 0x8010C00C
     void fn_8010C3E4();  // 0x8010C3E4
     float fn_8010CA3C(const CharaTask* chara, float speed);  // 0x8010CA3C

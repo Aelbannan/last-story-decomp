@@ -381,23 +381,6 @@ bool Em204Mulue::Query() {
     return false;
 }
 
-// Action mode 6.
-void Em204Mulue::Move() {
-    switch (mCtrlMode) {
-        case 6:
-        case 7:
-            break;
-        default:
-            SetControlMode(3);
-            fn_80170A20(mUnk14B0, -1.0f, 0);
-            break;
-    }
-    fn_802A711C();
-    atn::Vector3 center = fn_801781B0();
-    SpecialEnemyBase::fn_805A507C(center, fn_8014052C(), 100, 1.2f * mUnk5B0, (float)M_PI);
-    fn_802A74A4();
-}
-
 void Em204Mulue::LoopExecute() {
     fn_8014C0B4(27, 20);
     fn_8014C0B4(28, 455);
@@ -801,6 +784,23 @@ void Em204Mulue::StartAttackedSpecialType(int type, CharaTask* attacker) {
     if (type == 2 && mActionMode != 24) {
         StartThrust();
     }
+}
+
+// Action mode 6.
+void Em204Mulue::Move() {
+    switch (mCtrlMode) {
+        case 6:
+        case 7:
+            break;
+        default:
+            SetControlMode(3);
+            fn_80170A20(mUnk14B0, -1.0f, 0);
+            break;
+    }
+    fn_802A711C();
+    atn::Vector3 center = fn_801781B0();
+    SpecialEnemyBase::fn_805A507C(center, fn_8014052C(), 100, 1.2f * mUnk5B0, (float)M_PI);
+    fn_802A74A4();
 }
 
 void Em204Mulue::fn_802A820C() {

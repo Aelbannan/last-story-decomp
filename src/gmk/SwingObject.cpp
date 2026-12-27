@@ -29,6 +29,81 @@ const char* GetFileName(int id) {
     return buffer;
 }
 
+// Constants of these helpers come before those of the constructor, so they are normal functions in front of it. Update
+// is only inlined by the compiler if it is made of two parts.
+// Both are inlined in 0x803FEF78, the names are descriptive.
+void RotateAxis(atn::Matrix3x4& matrix, int axis, float angle) {
+    switch (axis) {
+    case 0:
+        matrix.RotateX(angle);
+        break;
+    case 1:
+        matrix.fn_80149624(angle);
+        break;
+    case 2:
+        matrix.fn_80144ED4(angle);
+        break;
+    case 3:
+        matrix.RotateX(-angle);
+        break;
+    case 4:
+        matrix.fn_80149624(-angle);
+        break;
+    case 5:
+        matrix.fn_80144ED4(-angle);
+        break;
+    }
+}
+
+atn::Matrix3x4 MakeAxisRotation(int axis, float angle) {
+    switch (axis) {
+    case 0:
+        return atn::RotMatrix('x', angle);
+    case 1:
+        return atn::RotMatrix('y', angle);
+    case 2:
+        return atn::RotMatrix('z', angle);
+    case 3:
+        return atn::RotMatrix('x', -angle);
+    case 4:
+        return atn::RotMatrix('y', -angle);
+    case 5:
+        return atn::RotMatrix('z', -angle);
+    }
+    return atn::Matrix3x4::fn_80551E54();
+}
+
+// The two parts of Update, the names are descriptive.
+void SwingObject::Work::UpdateAngles(const Swing& swing) {
+    float range = swing.mDegreeMax - swing.mDegreeMin;
+    float degree = range / mUnk0C * (swing.mWindPower + mUnk10);
+    if (swing.mWindPower + mUnk10 > mUnk0C) {
+        degree = range;
+    }
+    mUnk18 = atn::math::DegreeToRadian((swing.mDegreeMin + degree) / (100.0f / swing.mMiddleBottom)) *
+             sinf(mTime + swing.mNodeTimeLag);
+    mUnk1C = atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime));
+    mUnk20 = swing.mTwistPower * atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime + mUnk14));
+    mUnk30 = (swing.mWindPower + mUnk10) * atn::math::DegreeToRadian(swing.mDegreeMax / 20.0f);
+    if (mUnk30 >= atn::math::DegreeToRadian(90.0f)) {
+        mUnk30 = mUnk0C * atn::math::DegreeToRadian(2.0f);
+    }
+}
+
+void SwingObject::Work::UpdateWind(const Swing& swing) {
+    if (swing.mWindPower > 0.0f) {
+        mUnk10 = 0.5f * swing.mWindPower + swing.mWindPowerRand * (1.0f - cosf(mTime / (6.0f - 0.03f * swing.mWindPower)));
+    } else {
+        mUnk10 = 0.0f;
+    }
+    mTime += swing.mTimeSpeed + (swing.mWindPower + mUnk10) / (300.0f - 2.0f * swing.mWindPower);
+}
+
+void SwingObject::Work::Update(const Swing& swing) {
+    UpdateAngles(swing);
+    UpdateWind(swing);
+}
+
 // Number of an axis like "X" or "-Z", see SwingObject::Work::mAxis1. Inlined in 0x803FDFC0, the name is descriptive.
 inline int GetAxis(const char* name) {
     int axis = 0;
@@ -135,28 +210,6 @@ bool SwingObject::Query() {
     return false;
 }
 
-inline void SwingObject::Work::Update(const Swing& swing) {
-    float range = swing.mDegreeMax - swing.mDegreeMin;
-    float degree = range / mUnk0C * (swing.mWindPower + mUnk10);
-    if (swing.mWindPower + mUnk10 > mUnk0C) {
-        degree = range;
-    }
-    mUnk18 = atn::math::DegreeToRadian((swing.mDegreeMin + degree) / (100.0f / swing.mMiddleBottom)) *
-             sinf(mTime + swing.mNodeTimeLag);
-    mUnk1C = atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime));
-    mUnk20 = swing.mTwistPower * atn::math::DegreeToRadian((swing.mDegreeMin + degree) * sinf(mTime + mUnk14));
-    mUnk30 = (swing.mWindPower + mUnk10) * atn::math::DegreeToRadian(swing.mDegreeMax / 20.0f);
-    if (mUnk30 >= atn::math::DegreeToRadian(90.0f)) {
-        mUnk30 = mUnk0C * atn::math::DegreeToRadian(2.0f);
-    }
-    if (swing.mWindPower > 0.0f) {
-        mUnk10 = 0.5f * swing.mWindPower + swing.mWindPowerRand * (1.0f - cosf(mTime / (6.0f - 0.03f * swing.mWindPower)));
-    } else {
-        mUnk10 = 0.0f;
-    }
-    mTime += swing.mTimeSpeed + (swing.mWindPower + mUnk10) / (300.0f - 2.0f * swing.mWindPower);
-}
-
 void SwingObject::LoopExecute() {
     if (mId != 10042 &&
         (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 300.0f * 300.0f) {
@@ -177,48 +230,6 @@ void SwingObject::LoopExecute() {
         mModel.fn_800902C0(0, 0);
         mUnk394 = true;
     }
-}
-
-// Both are inlined in 0x803FEF78, the names are descriptive.
-inline void RotateAxis(atn::Matrix3x4& matrix, int axis, float angle) {
-    switch (axis) {
-    case 0:
-        matrix.RotateX(angle);
-        break;
-    case 1:
-        matrix.fn_80149624(angle);
-        break;
-    case 2:
-        matrix.fn_80144ED4(angle);
-        break;
-    case 3:
-        matrix.RotateX(-angle);
-        break;
-    case 4:
-        matrix.fn_80149624(-angle);
-        break;
-    case 5:
-        matrix.fn_80144ED4(-angle);
-        break;
-    }
-}
-
-inline atn::Matrix3x4 MakeAxisRotation(int axis, float angle) {
-    switch (axis) {
-    case 0:
-        return atn::RotMatrix('x', angle);
-    case 1:
-        return atn::RotMatrix('y', angle);
-    case 2:
-        return atn::RotMatrix('z', angle);
-    case 3:
-        return atn::RotMatrix('x', -angle);
-    case 4:
-        return atn::RotMatrix('y', -angle);
-    case 5:
-        return atn::RotMatrix('z', -angle);
-    }
-    return atn::Matrix3x4::fn_80551E54();
 }
 
 // Inlined three times in 0x803FEF78, where the caller takes the address of the rows of the second matrix. The name is

@@ -341,22 +341,6 @@ bool LastCocoonImago::Query() {
     return false;
 }
 
-void LastCocoonImago::ControlThrow() {
-    if (mUnk14BC == 0) {
-        if (mModel.GetMotionFrame(0) >= 104.0f) {
-            mUnk14BC = 1;
-            mUnk12CC = 0.4f;
-            atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
-            atn::Vector3 target = mUnk14FC->mModel.GetNodeMatrix("hips")->GetTranslation();
-            atn::Vector3 direction = (target - position).GetNormalize();
-            BattleTask::GetInstance()->Throw(this, db::GetSkill(0x5B7), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
-        }
-    } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        SetAttribute(0);
-        EndAction();
-    }
-}
-
 void LastCocoonImago::LoopExecute() {
     if (mUnk18F8 == 0) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
@@ -1142,6 +1126,22 @@ void LastCocoonImago::fn_8045E780() {
             fn_80144710();
             BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         }
+    }
+}
+
+void LastCocoonImago::ControlThrow() {
+    if (mUnk14BC == 0) {
+        if (mModel.GetMotionFrame(0) >= 104.0f) {
+            mUnk14BC = 1;
+            mUnk12CC = 0.4f;
+            atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
+            atn::Vector3 target = mUnk14FC->mModel.GetNodeMatrix("hips")->GetTranslation();
+            atn::Vector3 direction = (target - position).GetNormalize();
+            BattleTask::GetInstance()->Throw(this, db::GetSkill(0x5B7), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
+        }
+    } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        SetAttribute(0);
+        EndAction();
     }
 }
 

@@ -855,6 +855,12 @@ void Em403WarLion::fn_803267E8() {
     }
 }
 
+// Finds the ground below the position. Inlined in 0x80328270 and 0x8032853C, the name is descriptive.
+int Em403WarLion::FindGround(atn::ColliEntry* entry, const atn::Vector3& position) {
+    atn::Vector3 down(0.0f, -100.0f, 0.0f);
+    return lbl_8087EE98->fn_8004ED34(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
+}
+
 void Em403WarLion::fn_80326E60(int a) {
     ResetAction(8);
     mModel.mUnk34C = 1;
@@ -980,8 +986,7 @@ void Em403WarLion::fn_80328270() {
                 position = point->mPosition;
             }
             mPosition = position;
-            if (lbl_8087EE98->fn_8004ED34(&entry, position, atn::Vector3(0.0f, -100.0f, 0.0f) + position, 0x80000000,
-                                          &mColliCapsule, 0)) {
+            if (FindGround(&entry, position)) {
                 mPosition = entry.mPosition;
             }
         }
@@ -1014,8 +1019,7 @@ void Em403WarLion::fn_8032853C() {
                 position = point->mPosition;
             }
             mPosition = position;
-            if (lbl_8087EE98->fn_8004ED34(&entry, position, atn::Vector3(0.0f, -100.0f, 0.0f) + position, 0x80000000,
-                                          &mColliCapsule, 0)) {
+            if (FindGround(&entry, position)) {
                 mPosition = entry.mPosition;
             }
         }

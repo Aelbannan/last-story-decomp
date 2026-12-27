@@ -423,6 +423,32 @@ bool EnemyJill::fn_8032F314() {
     return result;
 }
 
+// Angle between two angles, the short way round.
+float EnemyJill::LerpAngle(float from, float to, float rate) {
+    float difference = to - from;
+    if (difference > (float)M_PI) {
+        return rate * (difference - 2 * (float)M_PI) + from;
+    } else if (difference < -(float)M_PI) {
+        return rate * (2 * (float)M_PI + difference) + from;
+    }
+    return rate * difference + from;
+}
+
+void EnemyJill::TurnToTarget(float rate) {
+    if (mAIData.mTarget == 0) {
+        return;
+    }
+    atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
+    if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
+        direction.fn_800F7FF0();
+    }
+    float target = atn::fn_80011034(direction).y;
+    float angle = LerpAngle(mRotation.y, target, rate);
+    float step = atn::NormalizeAngle(angle - mRotation.y);
+    mRotation.y = angle;
+    atn::NormalizeAngle(mRotation.y);
+}
+
 bool EnemyJill::fn_8032F608() {
     float distance = (mAIData.mTarget->mPosition - mPosition).fn_8000D3A4();
     if (mCtrlMode == 6) {
@@ -605,32 +631,6 @@ inline void EnemyJill::SetAttackHit() {
     } else {
         mUnk1590 = 0;
     }
-}
-
-// Angle between two angles, the short way round.
-static inline float LerpAngle(float from, float to, float rate) {
-    float difference = to - from;
-    if (difference > (float)M_PI) {
-        return rate * (difference - 2 * (float)M_PI) + from;
-    } else if (difference < -(float)M_PI) {
-        return rate * (2 * (float)M_PI + difference) + from;
-    }
-    return rate * difference + from;
-}
-
-inline void EnemyJill::TurnToTarget(float rate) {
-    if (mAIData.mTarget == 0) {
-        return;
-    }
-    atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
-    if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-        direction.fn_800F7FF0();
-    }
-    float target = atn::fn_80011034(direction).y;
-    float angle = LerpAngle(mRotation.y, target, rate);
-    float step = atn::NormalizeAngle(angle - mRotation.y);
-    mRotation.y = angle;
-    atn::NormalizeAngle(mRotation.y);
 }
 
 inline void EnemyJill::StartNormalAttack() {

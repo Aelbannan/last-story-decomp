@@ -561,10 +561,10 @@ int fn_8022D790(Vector4* rect, const EffectEntry* entry, int time, int life, int
             break;
         case 3:
             rate *= 2.0f;
-            rate = 0.5f * (1.0f + (float)cos((float)M_PI * (1.0f + rate)));
+            rate = 0.5f * (1.0f + cosf((float)M_PI * (1.0f + rate)));
             break;
         case 1:
-            rate = 0.5f * (1.0f + (float)cos((float)M_PI * (1.0f + rate)));
+            rate = 0.5f * (1.0f + cosf((float)M_PI * (1.0f + rate)));
             break;
         default:
             rate = 1.0f - rate;

@@ -107,6 +107,17 @@ inline void Em203GreaterDaemonRedMp::StartGroundWait() {
     mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
 }
 
+inline void Em203GreaterDaemonRedMp::StartArrival() {
+    mActionMode = 19;
+    ResetAction();
+    mModel.mUnk34C = 1;
+    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.SetMotionSpeed(0, 1.0f);
+    mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
+    mUnk157C = mPosition;
+    mUnk1588 = mHighInsideHoverPoint[0]->GetPosition();
+}
+
 inline void Em203GreaterDaemonRedMp::StartLaser() {
     mActionMode = 10;
     ResetAction();
@@ -545,14 +556,7 @@ atn::Vector3 Em203GreaterDaemonRedMp::GetTargetPosition(int a) const {
 
 void Em203GreaterDaemonRedMp::fn_8029E950() {
     if (mUnk165C == 0 && mUnk1644 != 0) {
-        mActionMode = 19;
-        ResetAction();
-        mModel.mUnk34C = 1;
-        mModel.mMotionSets[0].mUnk20 = 1.0f;
-        mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
-        mUnk157C = mPosition;
-        mUnk1588 = mHighInsideHoverPoint[0]->GetPosition();
+        StartArrival();
         return;
     }
     if (mUnk14D4 == 0) {

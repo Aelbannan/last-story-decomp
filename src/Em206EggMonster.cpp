@@ -1107,7 +1107,7 @@ void Em206EggMonster::fn_802C653C() {
     mUnk15C8++;
 }
 
-void Em206EggMonster::fn_802C6878(CharaTask* chara, const atn::Vector3& position) {
+void Em206EggMonster::fn_802C6878(CharaTask* chara, atn::Vector3& position) {
     if (chara != 0 && ((chara->mStatus.mUnk0C & 0x20) == 0x20 || chara->mAIData.mUnkC0 == 0)) {
         chara->mUnk12A6_80 = 0;
         chara->MeltTask();

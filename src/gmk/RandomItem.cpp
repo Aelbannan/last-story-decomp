@@ -53,7 +53,8 @@ static inline bool IsVisible(const atn::Vector3& start, const atn::Vector3& end,
 
 // Does the camera show what the player looks at?
 static inline bool CanCatch(const GameCamera& camera) {
-    return camera.GetMode() == 1 || camera.GetMode() == 3 || camera.GetMode() == 4;
+    int mode = camera.GetMode();
+    return mode == 1 || mode == 3 || mode == 4;
 }
 
 

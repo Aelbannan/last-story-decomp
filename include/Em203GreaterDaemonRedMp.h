@@ -96,6 +96,7 @@ public:
     void ResetAction();
     void StartWait();
     void StartGroundWait();
+    void StartArrival();
     void StartLaser();
     void StartDeath();
     bool IsChargeEnd();

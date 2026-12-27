@@ -201,7 +201,7 @@ void Em401_01_WhiteLeoPard::Draw() {
     float rate = mUnk155C / 120.0f;
     atn::Material* material = mModel.GetMaterialVariation("em405_efc");
     atn::Color a = ToColor(material->mUnk18);
-    a.a = 0.5f * (1.0f + (float)sin(2 * (float)M_PI * rate));
+    a.a = 0.5f * (1.0f + sinf(2 * (float)M_PI * rate));
     mModel.fn_80094958("em405_efc", a, ToColor(material->mUnk20), ToColor(material->mUnk1C));
     if (Config::instance_->mDrawCharaColli) {
         atn::DrawHelper::instance_->fn_80063484(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);

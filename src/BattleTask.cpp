@@ -5555,7 +5555,7 @@ float BattleTask::fn_8010B250(int power, const AttackInfo* info) {
 }
 
 // 0x8010B398
-bool BattleTask::fn_8010B398(const AttackInfo& info) {
+bool BattleTask::fn_8010B398(AttackInfo& info) {
     bool result = false;
     CharaTask* attacker = info.mAttacker;
     CharaTask* target = info.mTarget;

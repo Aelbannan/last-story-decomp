@@ -76,6 +76,7 @@ public:
     void EndCamera(GameCamera* camera);
     void AddVoice(int voice);
     void SetAttackHit();
+    float LerpAngle(float from, float to, float rate);
     void TurnToTarget(float rate);
     void StartNormalAttack();
     void StartAbsorb();

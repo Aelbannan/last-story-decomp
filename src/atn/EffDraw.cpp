@@ -157,6 +157,17 @@ static inline void SetStripBlend(const DrawStrip* strip) {
     }
 }
 
+// Inlined in 0x802368B0; its constants stand in front of those of 0x80235BF8. The name is descriptive.
+void ClearDrawLists() {
+    sStripNum = 0;
+    sModelNum = 0;
+    sVertexNum = 0;
+    sStripMinDepth = 999999.0f;
+    sStripMaxDepth = -999999.0f;
+    sModelMinDepth = 999999.0f;
+    sModelMaxDepth = -999999.0f;
+}
+
 extern "C" void fn_80234CD8() {
     if (sStripNum == 0 && sModelNum == 0) {
         return;
@@ -497,13 +508,7 @@ extern "C" void fn_8023686C(NB_EFF_DIRECTOR* director, float step) {
 
 extern "C" void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1) {
     GraphicsDevice::instance_->fn_80072914(0);
-    sStripNum = 0;
-    sModelNum = 0;
-    sVertexNum = 0;
-    sStripMinDepth = 999999.0f;
-    sStripMaxDepth = -999999.0f;
-    sModelMinDepth = 999999.0f;
-    sModelMaxDepth = -999999.0f;
+    ClearDrawLists();
     director->fn_8022D478(arg1);
     fn_80234CD8();
     fn_80235BF8();

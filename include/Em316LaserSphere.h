@@ -58,7 +58,7 @@ public:
     void StartMove();                                           // mode 7
     void StartCharge();                                         // mode 8, before the laser
     void StartStagger();                                        // mode 12, after some skills
-    bool Move(float speed);
+    bool Move();  // inlined in 0x80319384
     void SetLaserWait();
     int GetTurnSide(CharaTask* chara);
     atn::Vector3 GetMovePosition(CharaTask* chara);

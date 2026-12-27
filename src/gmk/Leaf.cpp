@@ -142,6 +142,7 @@ void Leaf::Slot6() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char modelName[256];
     memset(modelName, 0, sizeof(modelName));
+    int i;
 
     do {
         char* token = csv.GetNextCell();
@@ -165,7 +166,7 @@ void Leaf::Slot6() {
     } while (csv.NextLine());
 
     mPieces.Create(mNumLeaf);
-    for (int i = 0; i < mNumLeaf; i++) {
+    for (i = 0; i < mNumLeaf; i++) {
         mPieces[i].mInstance =
             new (MEMORY_TAG_12, "", "", 0) atn::ModelInstance(atn::ModelInstanceEntry::fn_8009F788(modelName));
     }

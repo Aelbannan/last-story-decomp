@@ -148,18 +148,6 @@ void Em209SmallGolem::StartRevive(CharaTask* chara) {
     mUnk154C = chara;
 }
 
-void Em209SmallGolem::ControlNeedle() {
-    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        StartWait();
-    }
-    if (fabsf(mModel.GetMotionFrame(0) - 28.0f) < FLT_EPSILON) {
-        atn::Vector3 position = mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
-        mUnk14CC = (mUnk14D8 - position).GetNormalize();
-        BattleTask* battle = BattleTask::instance_;
-        battle->Throw(this, db::GetSkill(mUnk1514), position, mUnk14CC, 0, 0, 0, 0.0f, 1.0f);
-    }
-}
-
 inline void Em209SmallGolem::ControlAppear() {
     if (mUnk14C0 >= 60) {
         mPosition = mUnk14F0;
@@ -441,6 +429,18 @@ void Em209SmallGolem::fn_802CF3AC() {
         } else if (mUnk150C == 1 && mUnk14C0 > mUnk1524) {
             fn_802CFB24();
         }
+    }
+}
+
+void Em209SmallGolem::ControlNeedle() {
+    if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        StartWait();
+    }
+    if (fabsf(mModel.GetMotionFrame(0) - 28.0f) < FLT_EPSILON) {
+        atn::Vector3 position = mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
+        mUnk14CC = (mUnk14D8 - position).GetNormalize();
+        BattleTask* battle = BattleTask::instance_;
+        battle->Throw(this, db::GetSkill(mUnk1514), position, mUnk14CC, 0, 0, 0, 0.0f, 1.0f);
     }
 }
 

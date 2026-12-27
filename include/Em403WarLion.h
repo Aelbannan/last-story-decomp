@@ -46,6 +46,7 @@ private:
     void fn_803256F8(atn::MotionBuffer* buffers, int count);                              // motion callback
     void fn_803258D4(atn::Matrix3x4* matrix, const atn::NodeChunk& node);                 // node callback
     void fn_803267E8();       // starts the next action
+    int FindGround(atn::ColliEntry* entry, const atn::Vector3& position);  // inlined in 0x80328270 and 0x8032853C
     void fn_80326E60(int a);  // starts action 8
     void fn_80326F0C();       // starts action 9
     void fn_80327018();       // starts action 10

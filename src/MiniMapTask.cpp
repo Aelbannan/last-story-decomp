@@ -87,7 +87,7 @@ void MiniMapTask::LoopExecute() {
 }
 
 // Fades one material of the map.
-static void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alpha) {
+void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alpha) {
     atn::Material* material = model.fn_80092954(name);
     if (material != 0) {
         atn::Color color(material->GetUnk18());

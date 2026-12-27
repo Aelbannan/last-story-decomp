@@ -375,6 +375,21 @@ void Em316LaserSphere::fn_80318594() {
     mColliCapsule.Set(start, end, mUnk5B0);
 }
 
+// Moves from mUnk1504 to mUnk1510. Returns true at the end.
+bool Em316LaserSphere::Move() {
+    float speed = 0.34f;
+    if (mStatus.fn_80316F74() || (mStatus.mUnk0C & 0x800000) == 0x800000) {
+        speed *= 0.1f;
+    }
+    if ((mStatus.mUnk0C & 0x1000000) == 0x1000000) {
+        speed *= 0.01f;
+    }
+    mUnk151C += speed * atn::RenderConfig::instance_->GetFrameStep();
+    float rate = MIN(mUnk151C, 1.0f);
+    mPosition = atn::Lerp(mUnk1504, mUnk1510, rate);
+    return mUnk151C >= 1.0f;
+}
+
 atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
     const atn::Matrix3x4* node = chara->GetModel()->GetNodeMatrix("spine1");
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
@@ -514,22 +529,8 @@ void Em316LaserSphere::fn_803191FC() {
     }
 }
 
-// Moves from mUnk1504 to mUnk1510. Returns true at the end.
-inline bool Em316LaserSphere::Move(float speed) {
-    if (mStatus.fn_80316F74() || (mStatus.mUnk0C & 0x800000) == 0x800000) {
-        speed *= 0.1f;
-    }
-    if ((mStatus.mUnk0C & 0x1000000) == 0x1000000) {
-        speed *= 0.01f;
-    }
-    mUnk151C += speed * atn::RenderConfig::instance_->GetFrameStep();
-    float rate = MIN(mUnk151C, 1.0f);
-    mPosition = atn::Lerp(mUnk1504, mUnk1510, rate);
-    return mUnk151C >= 1.0f;
-}
-
 void Em316LaserSphere::fn_80319384() {
-    if (Move(0.34f)) {
+    if (Move()) {
         if (mActionMode == 12) {
             ClearCounter();
             mActionMode = 11;

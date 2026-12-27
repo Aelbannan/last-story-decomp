@@ -486,7 +486,8 @@ void Em001Necromancer::fn_80246594() {
     } else {
         finished = 1;
     }
-    if (12.0f > mPosition.y - mUnk1540.y) {
+    float maxHeight = 12.0f;
+    if (mPosition.y - mUnk1540.y < maxHeight) {
         mPosition.y += 0.08f;
     }
     if (finished) {

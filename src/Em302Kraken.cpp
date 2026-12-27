@@ -786,11 +786,12 @@ void Em302Kraken::fn_802DAA38() {
         atn::EffectManager::instance_->GroupClear(this, 102, 0);
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk1548, &mModel, 1.0f);
+        CharaTask* chara;
         int total = 0;
         DamageResult result;
         result.mKind = 1;
         for (unsigned int i = 0; i < mUnk1554.size(); i++) {
-            CharaTask* chara = mUnk1554[i].mUnk00;
+            chara = mUnk1554[i].mUnk00;
             total -= (int)(mAbsorbRate * chara->mStatus.mHP) + 1;
             int damage = (int)chara->mStatus.mHP + 1;
             result.mAmount = damage;
