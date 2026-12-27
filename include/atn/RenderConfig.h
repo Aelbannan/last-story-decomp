@@ -148,6 +148,8 @@ public:
     struct GammaSettings {
         GammaSettings();  // 0x800BC2E0
 
+        void AddParams(MindowsFolder* folder);  // only inlined, in the constructor of RenderConfig; the name is descriptive
+
         void fn_800BC328(CsvTab& csv);  // 0x800BC328: reads the values from the map file
 
         int mUnk00;        // +0x00

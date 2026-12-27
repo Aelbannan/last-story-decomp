@@ -133,17 +133,7 @@ RenderConfig::RenderConfig()
     MindowsFolder* colorMatrixFolder = effectFolder->AddFolder("ColorMatrix");
     mColorMatrix.AddParams(colorMatrixFolder);
 
-    MindowsFolder* gammaFolder = effectFolder->AddFolder("Gamma");
-    gammaFolder->AddBool("Enabled", &mGamma.mEnabled, 0, 0);
-    gammaFolder->AddBool("Debug", &mGamma.mUnk00, 0, 0);
-    gammaFolder->AddFloat("Priority", &mGamma.mUnk08, -10000.0f, 10000.0f, 0.01f, 0, 0);
-    gammaFolder->AddFloat("LUT Scale", &mGamma.mUnk2C, -10000.0f, 10000.0f, 0.01f, 0, 0);
-    gammaFolder->AddFloat("Gamma Scale", &mGamma.mUnk30, -10000.0f, 10000.0f, 0.01f, 0, 0);
-    for (int i = 0; i < 8; i++) {
-        char name[256];
-        sprintf(name, "Gamma %d", i);
-        gammaFolder->AddFloat(name, &mGamma.mUnk0C[i], -10.0f, 10.0f, 0.01f, 0, 0);
-    }
+    mGamma.AddParams(effectFolder->AddFolder("Gamma"));
 
     MindowsFolder* godRayFolder = effectFolder->AddFolder("GodRay");
     mGodRay.AddParams(godRayFolder);
@@ -438,6 +428,19 @@ void RenderConfig::ColorMatrix::AddParams(MindowsFolder* folder) {
     folder->AddVector4("Row 3", &mRow[3], -0.5f, 0.5f, 0.01f, 0, 0);
     folder->AddBool("MonoEnable", &mUnk48, 0, 0);
     folder->AddFloat("MonoRate", &mUnk4C, 0.0f, 4.0f, 0.01f, 0, 0);
+}
+
+void RenderConfig::GammaSettings::AddParams(MindowsFolder* folder) {
+    folder->AddBool("Enabled", &mEnabled, 0, 0);
+    folder->AddBool("Debug", &mUnk00, 0, 0);
+    folder->AddFloat("Priority", &mUnk08, -10000.0f, 10000.0f, 0.01f, 0, 0);
+    folder->AddFloat("LUT Scale", &mUnk2C, -10000.0f, 10000.0f, 0.01f, 0, 0);
+    folder->AddFloat("Gamma Scale", &mUnk30, -10000.0f, 10000.0f, 0.01f, 0, 0);
+    for (int i = 0; i < 8; i++) {
+        char name[256];
+        sprintf(name, "Gamma %d", i);
+        folder->AddFloat(name, &mUnk0C[i], -10.0f, 10.0f, 0.01f, 0, 0);
+    }
 }
 
 RenderConfig::GammaSettings::GammaSettings() : mUnk00(0), mEnabled(0), mUnk08(0.0f), mUnk2C(0.08f), mUnk30(1.0f) {

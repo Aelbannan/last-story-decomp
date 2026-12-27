@@ -70,6 +70,8 @@ public:
     void BeginRender(ModelBase* pModel);
     void EndRender(ModelBase* pModel);
     void RenderModel(ModelBase* pModel, RenderManager* pParam);
+    // Copies the saved node matrices back to the model; inlined in 0x8009F448. The name is descriptive.
+    void RestoreNodeMatrices(ModelBase* pModel);
 
     // Inlined in 0x8009E6EC and 0x8009EC2C; the name is descriptive.
     void PushScene(ModelBase& model) {

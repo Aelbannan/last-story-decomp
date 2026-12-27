@@ -337,7 +337,4 @@ void DialogHead::VFunc05() {
     GetModel()->VFunc05();
 }
 
-// 0x80227FC0
-DialogHead::~DialogHead() {}
-
 }  // namespace Event

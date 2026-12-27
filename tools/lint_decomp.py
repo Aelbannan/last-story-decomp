@@ -192,10 +192,13 @@ _VECTOR_COPY_HEADERS = {
     "include/atn/Matrix4x4.h",
 }
 _RE_VECTOR_COPY_LINE = re.compile(
-    r"^\s*(?:asm \{|register (?:const )?(?:Vector[234]|Matrix[34]x4|Quaternion)\* (?:src = &other|dst = this);"
+    r"^\s*(?:asm \{|register (?:const )?(?:Vector[234]|Quaternion)\* (?:src = &other|dst = this);"
     # Vector3 and Vector4: pointers to the first coordinate. With them 14 functions like 0x802BC240 match, not with the
     # pointers to the class.
-    r"|register const float\* src = &other\.x;|register float\* dst = &x;)\s*$"
+    r"|register const float\* src = &other\.x;|register float\* dst = &x;"
+    # Matrix3x4 and Matrix4x4: pointers to float too. With them 0x80513EC8, 0x80090C58, 0x800910D4 and 0x80091C10 match, not
+    # with the pointers to the class.
+    r"|register const float\* src = \(const float\*\)&other;|register float\* dst = \(float\*\)this;)\s*$"
 )
 
 # Lines that one file needs because the original has them too. Both were checked in the game's code and approved.

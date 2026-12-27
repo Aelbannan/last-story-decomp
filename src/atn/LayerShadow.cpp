@@ -91,11 +91,11 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
     Matrix3x4 view;
     C_MTXLookAt(view.m, (const Vec*)&position, (const Vec*)&up, (const Vec*)&target);
     AABB viewBox = box.fn_8008F5F8(view);
-    float move = -viewBox.mMax.z;
     camera.SetTop(viewBox.mMax.y);
     camera.SetBottom(viewBox.mMin.y);
     camera.SetLeft(viewBox.mMin.x);
     camera.SetRight(viewBox.mMax.x);
+    float move = -viewBox.mMax.z;
     Vector3 movedPosition = position + camera.GetDirection() * move;
     camera.SetPosition(movedPosition);
     float nearClip = 0.0f;

@@ -212,12 +212,16 @@ extern "C" void fn_8009F444(atn::ModelInstance* pInstance, atn::ModelBase* pMode
     fn_8009F4AC(pInstance, pModel);
 }
 
-extern "C" void fn_8009F448(atn::ModelInstance* pInstance, atn::ModelBase* pModel) {
-    (void)pInstance;
-    atn::Matrix3x4* nodeMtx = pModel->mUnk008.mNodeMtx.GetData();
+// Inlined in 0x8009F448 (register use), like 0x8009F444 calls 0x8009F4AC. The name is descriptive.
+inline void atn::ModelInstance::RestoreNodeMatrices(ModelBase* pModel) {
+    Matrix3x4* nodeMtx = pModel->mUnk008.mNodeMtx.GetData();
     for (int i = 0; i < pModel->mUnk008.mNodeMtx.size(); i++) {
         nodeMtx[i] = lbl_8087EF40[i];
     }
+}
+
+extern "C" void fn_8009F448(atn::ModelInstance* pInstance, atn::ModelBase* pModel) {
+    pInstance->RestoreNodeMatrices(pModel);
 }
 
 extern "C" void fn_8009F4AC(atn::ModelInstance* pInstance, atn::ModelBase* pModel) {

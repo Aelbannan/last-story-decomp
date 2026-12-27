@@ -75,7 +75,6 @@ inline void MaxVector(register Vector3* out, register const Vector3* a, register
 class AABB {
 public:
     AABB() {}
-    AABB(const Vector3& min, const Vector3& max) : mMin(min), mMax(max) {}  // inlined in 0x8008F5F8
     AABB(const AABB& other) { *this = other; }  // inlined in 0x804AA490
 
     // Do the two boxes touch. Inlined in 0x800500FC, the name is descriptive.
@@ -131,7 +130,10 @@ inline AABB AABB::fn_8008F5F8(const Matrix3x4& matrix) const {
     MinMax(&min, &max, &corners[5], &min, &max);
     MinMax(&min, &max, &corners[6], &min, &max);
     MinMax(&min, &max, &corners[7], &min, &max);
-    return AABB(min, max);
+    AABB result;
+    result.mMin = min;
+    result.mMax = max;
+    return result;
 }
 
 }  // namespace atn

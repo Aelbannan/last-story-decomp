@@ -257,7 +257,7 @@ inline void RenderManager::CalcTextureMatrices() {
 }
 
 void RenderManager::fn_800BDBC8() {
-    GraphicsDevice* device = GraphicsDevice::instance_;
+    GraphicsDevice* device = GraphicsDevice::GetInstance();
 
     {
         SimpleVector<RenderNode*> nodes;
@@ -282,9 +282,9 @@ void RenderManager::fn_800BDBC8() {
     }
 
     if (RenderConfig::instance_->mUnk01C != 0 && device->mIsWide != 0) {
+        float wide = 514.2857f;
         float width = 640.0f;
         float height = 448.0f;
-        float wide = 514.2857f;
         float left = (width - wide) * 0.5f;
         float right = width - (width - wide) * 0.5f;
         float top = 0.0f;

@@ -23,7 +23,7 @@ public:
     static DialogHead* SetTask(atn::Task* parent, const CharaTask* chara);
 
     DialogHead(atn::Task* parent, const CharaTask* chara);
-    virtual ~DialogHead();       // slot 0, 0x80227FC0
+    // The destructor (slot 0, 0x80227FC0) is not written out: it stands behind the weak functions.
     virtual bool Query();        // slot 1, 0x8022589C
     virtual void LoopExecute();  // slot 2, 0x80225DDC
     virtual void Draw();         // slot 3, 0x802262B8
@@ -44,7 +44,7 @@ public:
 private:
     // Inlined everywhere, the name is descriptive.
     const Config::DialogHeadConfig& GetSettings() const {
-        return mSettings != 0 ? *mSettings : Config::instance_->mDialog.mLeft;
+        return mSettings != 0 ? *mSettings : Config::GetInstance()->mDialog.mLeft;
     }
     void fn_802254B0(float top, float bottom);  // 0x802254B0: gives the camera of the fading to all models
     void fn_80225C80(int isRight);              // 0x80225C80: position and camera for this side
