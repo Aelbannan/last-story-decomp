@@ -59,14 +59,6 @@ public:
     char* mUnk1C;                // +0x1C
 };
 
-// Turn the byte order of a word. The game has two forms in the readers: unsigned numbers use atn::SwapEndian(), all other
-// types this one. The name is descriptive.
-inline unsigned int ReverseBytes(unsigned int value) {
-    value = __rlwinm(value, 8, 24, 31) | __rlwinm(value, 24, 0, 7) | __rlwinm(value, 24, 16, 23) |
-            __rlwinm(value, 8, 8, 15);
-    return value;
-}
-
 // Write a number with the other byte order; inlined in the readers of all chunk files. The names are descriptive.
 inline void WriteSwapped(unsigned int value, unsigned int* result) {
     *result = atn::SwapEndian(value);
@@ -74,7 +66,7 @@ inline void WriteSwapped(unsigned int value, unsigned int* result) {
 
 template <class T>
 inline void WriteSwapped(T value, T* result) {
-    *(unsigned int*)result = ReverseBytes(*(unsigned int*)&value);
+    *(unsigned int*)result = atn::ReverseBytes(*(unsigned int*)&value);
 }
 
 #endif  // UNK80442B50_H

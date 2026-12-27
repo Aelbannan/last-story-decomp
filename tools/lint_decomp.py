@@ -261,6 +261,12 @@ _APPROVED_LINES = {
         r"|static inline float ReadValue\(register const short\* value\) \{"
         r"|    register float result;|    asm \{)\s*$"
     ),
+    # Points with fixed point numbers: OSSetGQR6 sets the scale (0x800B4824, 0x800B4948) and psq_l with GQR6 reads the values
+    # (0x800B495C and eight more), which no C++ makes. The same helper as in ChunkFile.cpp.
+    "src/atn/LayerOcclusionCPU.cpp": re.compile(
+        r"^(?:static inline float ReadValue\(register const short\* value\) \{"
+        r"|    register float result;|    asm \{)\s*$"
+    ),
     # Sums of weighted matrices: whole functions with whole matrices loaded by psq_lux and psq_lu and scaled by ps_muls0
     # (0x80099F74, 0x8009A018), which no C++ makes.
     "src/unk/unk_80099F74.cpp": re.compile(

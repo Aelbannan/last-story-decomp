@@ -532,17 +532,19 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     case 16:
                     case 17:
-                    case 18:
+                    case 18: {
+                        RegColorNo index = (RegColorNo)(param - 16);
                         p += length;
                         p = fn_8007A994(p, SEPARATORS, &length);
-                        mRegColor[param - 16].r = 255.0f * atof(p);
+                        mRegColor[index].r = 255.0f * atof(p);
                         p += length;
                         p = fn_8007A994(p, SEPARATORS, &length);
-                        mRegColor[param - 16].g = 255.0f * atof(p);
+                        mRegColor[index].g = 255.0f * atof(p);
                         p += length;
                         p = fn_8007A994(p, SEPARATORS, &length);
-                        mRegColor[param - 16].b = 255.0f * atof(p);
+                        mRegColor[index].b = 255.0f * atof(p);
                         break;
+                    }
                     case 19: {
                         p += length;
                         p = fn_8007A994(p, SEPARATORS, &length);
@@ -701,8 +703,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
     mAnimations = mAnimationNum == 0 ? 0 : new (MEMORY_TAG_6, "", "", 0) MaterialAnimation[mAnimationNum];
     for (int i = 0; i < mAnimationNum; i++) {
         mAnimations[i] = animations[i];
-        int type = mAnimations[i].mType;
-        mAnimations[i].mTexture = FindTexture(type);
+        mAnimations[i].mTexture = FindTexture(mAnimations[i].mType);
     }
     fn_80081080(shader);
     fn_80081D00();
@@ -932,22 +933,13 @@ void Material::fn_80080584(const Material* other) {
     mTextureNum = other->mTextureNum;
     mTextures = new (MEMORY_TAG_6, "", "", 0) MaterialTexture[mTextureNum];
     for (int i = 0; i < mTextureNum; i++) {
-        const MaterialTexture& from = other->mTextures[i];
-        MaterialTexture& to = mTextures[i];
-        to.mName = from.mName;
-        to.mType = from.mType;
-        to.CopyMatrices(from);
-        to.mWrapS = from.mWrapS;
-        to.mWrapT = from.mWrapT;
-        to.mMinFilter = from.mMinFilter;
-        to.mMagFilter = from.mMagFilter;
+        mTextures[i].CopyData(*other->GetTexture(i));
     }
     mAnimationNum = other->mAnimationNum;
     mAnimations = mAnimationNum == 0 ? 0 : new (MEMORY_TAG_6, "", "", 0) MaterialAnimation[mAnimationNum];
     for (int i = 0; i < mAnimationNum; i++) {
         mAnimations[i] = other->mAnimations[i];
-        int type = mAnimations[i].mType;
-        mAnimations[i].mTexture = FindTexture(type);
+        mAnimations[i].mTexture = FindTexture(mAnimations[i].mType);
     }
     mReflectivity = other->mReflectivity;
     mChannel = other->mChannel;

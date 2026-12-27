@@ -755,7 +755,7 @@ config.libs.append({
         Object(Matching, "atn/LH_MotionCommandData.cpp"),
         Object(Matching, "atn/LH_MotionSet.cpp"),
         Object(Matching, "atn/LH_Effect.cpp"),
-        Object(NonMatching, "atn/Material.cpp"),
+        Object(Matching, "atn/Material.cpp"),
         Object(Matching, "unk/unk_80081DC8.cpp"),
         Object(Matching, "atn/LipSyncControl.cpp"),
         Object(Matching, "atn/MotionSetRefHolder.cpp"),

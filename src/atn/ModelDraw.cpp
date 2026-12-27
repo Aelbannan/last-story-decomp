@@ -105,36 +105,22 @@ void ModelDraw::fn_8009B93C() {
     fn_8009E448(mChunk->mNodes[0]);
 }
 
-// Loads the matrices of a part of a mesh for positions, normals and texture coordinates, those that are not loaded
-// already. Inlined in 0x8009B9E8, the name is descriptive.
-static inline void LoadSubMeshMatrices(const SubMeshChunk* subMesh, const Matrix3x4* matrices, int* loaded) {
-    for (int i = 0; i < 10; i++) {
-        int no = subMesh->mMatrixNo[i];
-        if (no == -1) {
-            break;
-        }
-        if (no != loaded[i]) {
-            loaded[i] = no;
-            GXLoadPosMtxImm(matrices[no].m, i * 3);
-            Matrix3x4 normal;
-            PSMTXInvXpose(matrices[no].m, normal.m);
-            normal.fn_8010F668();
-            GXLoadNrmMtxImm(normal.m, i * 3);
-            GXLoadTexMtxImm(normal.m, i * 3 + GX_TEXMTX0, GX_MTX_3x4);
-        }
-    }
+// Loads a matrix for positions and its inverse transpose for normals, which the caller loads once more. Inlined twice in
+// 0x8009B9E8, the name is descriptive.
+static inline void LoadMatrix(const Matrix3x4* matrices, int no, Matrix3x4& normal, unsigned int id) {
+    const Matrix3x4& matrix = matrices[no];
+    GXLoadPosMtxImm(matrix.m, id);
+    PSMTXInvXpose(matrix.m, normal.m);
+    normal.fn_8010F668();
+    GXLoadNrmMtxImm(normal.m, id);
 }
 
 // Loads the matrices of a part of a mesh, those that are not loaded already.
 void fn_8009B9E8(const Material* material, const MeshChunk* mesh, const SubMeshChunk* subMesh,
                         const Matrix3x4* matrices, int* loaded) {
     if (mesh->mMatrixNo != -1) {
-        matrices += mesh->mMatrixNo;
-        GXLoadPosMtxImm(matrices->m, GX_PNMTX0);
         Matrix3x4 normal;
-        PSMTXInvXpose(matrices->m, normal.m);
-        normal.fn_8010F668();
-        GXLoadNrmMtxImm(normal.m, GX_PNMTX0);
+        LoadMatrix(matrices, mesh->mMatrixNo, normal, GX_PNMTX0);
         GXLoadPosMtxImm(normal.m, GX_PNMTX1);
         GXSetCurrentMtx(GX_PNMTX0);
     } else if ((!sShadowAlphaTest && lbl_8087EFB0) || RenderConfig::instance_->mShowMips) {
@@ -149,7 +135,18 @@ void fn_8009B9E8(const Material* material, const MeshChunk* mesh, const SubMeshC
             }
         }
     } else {
-        LoadSubMeshMatrices(subMesh, matrices, loaded);
+        for (int i = 0; i < 10; i++) {
+            int no = subMesh->mMatrixNo[i];
+            if (no == -1) {
+                break;
+            }
+            if (no != loaded[i]) {
+                loaded[i] = no;
+                Matrix3x4 normal;
+                LoadMatrix(matrices, no, normal, i * 3);
+                GXLoadTexMtxImm(normal.m, i * 3 + GX_TEXMTX0, GX_MTX_3x4);
+            }
+        }
     }
 }
 

@@ -5,12 +5,19 @@ extern "C" int fn_8006969C();
 
 namespace atn {
 
-// Descriptive names.
+// Turn the byte order of a number in memory. The compiler makes stwbrx and sthbrx out of it. The names are descriptive.
 static inline void SwapInPlace(unsigned int* value) {
-    __stwbrx(*value, value, 0);
+    *value = SwapEndian(*value);
 }
 static inline void SwapInPlace(unsigned short* value) {
-    __sthbrx(*value, value, 0);
+    *value = ((*value >> 8) & 0xFF) | ((*value << 8) & 0xFF00);
+}
+
+// Turn the byte order of the start of a block; the name is descriptive.
+static inline void SwapBlock(XSFBlock* block) {
+    SwapInPlace(&block->mSize);
+    SwapInPlace(&block->mDepth);
+    SwapInPlace(&block->mFlags);
 }
 
 static const char sMagic[] = "XSF@";
@@ -40,13 +47,9 @@ void XSFFile::fn_805BEB58() {
         mIsValid = 1;
         mIsSwapped = 1;
         char* position = mBuffer + 4;
-        XSFBlock* block = (XSFBlock*)position;
-        while (block->mSize != 0) {
-            SwapInPlace(&block->mSize);
-            SwapInPlace(&block->mDepth);
-            SwapInPlace(&block->mFlags);
-            position += block->mSize;
-            block = (XSFBlock*)position;
+        while (((const XSFBlock*)position)->mSize != 0) {
+            SwapBlock((XSFBlock*)position);
+            position += ((const XSFBlock*)position)->mSize;
         }
     } else {
         mIsValid = 0;

@@ -655,7 +655,7 @@ public:
                        mCalcCoordNum + sTevUsages[effect].mCalcCoordNum <= 2 &&
                        mProjectedCoordNum + sTevUsages[effect].mProjectedCoordNum <= 2;
             }
-            return mTexMapNum + sTevUsages[effect].mModelCoordNum + sTevUsages[effect].mCalcCoordNum +
+            return mTexMapNum + sTevUsages[effect].mCalcCoordNum + sTevUsages[effect].mModelCoordNum +
                        sTevUsages[effect].mProjectedCoordNum <=
                    GX_MAX_TEXCOORD;
         }

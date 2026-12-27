@@ -37,8 +37,15 @@ static inline void ReadStringSwapped(const XSFBlock* block, std::string& result)
     delete[] buffer;
 }
 
+// Write a float with the other byte order. The name is descriptive.
 static inline void SwapEndian(float value, float* result) {
-    __stwbrx(*(unsigned int*)&value, result, 0);
+    *(unsigned int*)result = ReverseBytes(*(unsigned int*)&value);
+}
+
+// Round a size down to whole words. The name is descriptive.
+static inline unsigned int AlignDown(unsigned int size) {
+    size &= ~3;
+    return size;
 }
 
 // 0x805BD4BC
@@ -222,9 +229,9 @@ XSCameraAnimation* XSCAObject::fn_805BE380(Instance& instance, const std::string
 void XSCAObject::fn_805BE900(const char* data, XSCameraAnimation* animation, int element) {
     unsigned int num = SwapEndian(((const unsigned int*)data)[0]);
     unsigned int size = SwapEndian(((const unsigned int*)data)[1]);
-    const float* key = (const float*)(data + 8);
-    unsigned int step = size / 4;
+    const char* position = data + 8;
     for (unsigned int i = 0; i < num; i++) {
+        const float* key = (const float*)position;
         float data0 = key[0];
         float data1 = key[1];
         float frame;
@@ -248,7 +255,7 @@ void XSCAObject::fn_805BE900(const char* data, XSCameraAnimation* animation, int
         } else {
             animation->fn_805BF594((XSCameraAnimation::AnimElement)element, frame, value);
         }
-        key += step;
+        position += AlignDown(size);
     }
 }
 

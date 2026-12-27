@@ -251,6 +251,7 @@ public:
     }
     ~MaterialTexture();  // 0x8007AA64
     MaterialTexture& operator=(const MaterialTexture& other);
+    Type GetType() const { return (Type)mType; }
     // For the sort in 0x8007C46C, the textures of a material are in the order of their types.
     bool operator<(const MaterialTexture& other) const { return mType < other.mType; }
 
@@ -348,6 +349,16 @@ public:
         DeleteTexture();
         mTexture = texture;
     }
+    // Everything but the texture. The name is descriptive; inlined in 0x80080584.
+    void CopyData(const MaterialTexture& other) {
+        mName = other.mName;
+        mType = other.mType;
+        CopyMatrices(other);
+        mWrapS = other.mWrapS;
+        mWrapT = other.mWrapT;
+        mMinFilter = other.mMinFilter;
+        mMagFilter = other.mMagFilter;
+    }
     // Deletes the matrices and copies those of the other one.
     void CopyMatrices(const MaterialTexture& other);
 
@@ -409,6 +420,10 @@ public:
         LIGHTING_ON = 3
     };
 
+    // Index of mRegColor, "RegColor1" to "RegColor3" in the text file; an enumeration by the code of 0x8007C46C, the
+    // names are descriptive.
+    enum RegColorNo { REG_COLOR_1, REG_COLOR_2, REG_COLOR_3 };
+
     explicit Material(Shader* shader);  // 0x8007C144
     ~Material();                                // 0x8007C3F8
 
@@ -454,8 +469,7 @@ public:
 private:
     MaterialTexture* FindTexture(int type) {
         for (int i = 0; i < mTextureNum; i++) {
-            int textureType = mTextures[i].mType;
-            if (textureType == type) {
+            if (mTextures[i].GetType() == type) {
                 return &mTextures[i];
             }
         }

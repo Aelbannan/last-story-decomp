@@ -66,6 +66,14 @@ inline unsigned int SwapEndian(unsigned int value) {
     return result;
 }
 
+// The other form: the readers of the xsf and chunk files use it for all types but unsigned numbers (0x8043F5C4,
+// 0x805BE900). The compiler makes stwbrx out of it when the result is stored.
+inline unsigned int ReverseBytes(unsigned int value) {
+    value = __rlwinm(value, 8, 24, 31) | __rlwinm(value, 24, 0, 7) | __rlwinm(value, 24, 16, 23) |
+            __rlwinm(value, 8, 8, 15);
+    return value;
+}
+
 }  // namespace atn
 
 #endif  // ATN_XSFFILE_H

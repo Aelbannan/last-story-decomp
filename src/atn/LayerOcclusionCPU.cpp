@@ -17,6 +17,7 @@
 #include <math.h>
 #include <nw4r/math.h>
 #include <revolution/GX.h>
+#include <revolution/OS.h>
 #include <types.h>
 
 extern "C" {
@@ -199,11 +200,20 @@ void LayerOcclusionCPU::fn_800B4694(const ModelBase* model, const OccluderChunk*
     }
 }
 
-// Reads a point of three fixed point numbers. The game uses a quantized load (GQR6). The name is descriptive.
-static inline void LoadPoint(Vector3& point, const short* source, float scale) {
-    point.x = source[0] * scale;
-    point.y = source[1] * scale;
-    point.z = source[2] * scale;
+// Reads a value with the scale in GQR6. Inline asm: C++ cannot use that register. The name is descriptive.
+static inline float ReadValue(register const short* value) {
+    register float result;
+    asm {
+        psq_l result, 0(value), 1, 6
+    }
+    return result;
+}
+
+// Reads a point of three fixed point numbers. The name is descriptive.
+static inline void LoadPoint(Vector3& point, const short* source) {
+    point.x = ReadValue(&source[0]);
+    point.y = ReadValue(&source[1]);
+    point.z = ReadValue(&source[2]);
 }
 
 // Tells which side of a triangle the camera sees, negative for the back. The name is descriptive.
@@ -231,16 +241,16 @@ void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, in
     points[0] = (Vector3*)0xE0000000;
     points[1] = (Vector3*)0xE00000C0;
     mSpans = (Span*)0xE0000180;
-    float scale = 1.0f / (1 << fraction);
+    OSSetGQR6(OS_GQR_TYPE_S16, fraction);
     for (int i = 0; i < 16; i++) {
         sCachedIndices[i] = 0xFFFF;
     }
 
     int triangleCount = count / 3;
     for (int i = 0; i < triangleCount; i++) {
-        unsigned short index0 = *indices++;
-        unsigned short index1 = *indices++;
-        unsigned short index2 = *indices++;
+        const unsigned short index0 = *indices++;
+        const unsigned short index1 = *indices++;
+        const unsigned short index2 = *indices++;
         Vector3 vertex0;
         Vector3 vertex1;
         Vector3 vertex2;
@@ -250,10 +260,11 @@ void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, in
             vertex1 = source[index1];
             vertex2 = source[index2];
         } else if (type == VertexFormat::TYPE_S16) {
+            OSSetGQR6(OS_GQR_TYPE_S16, fraction);
             const short* source = (const short*)vertices;
-            LoadPoint(vertex0, &source[index0 * 3], scale);
-            LoadPoint(vertex1, &source[index1 * 3], scale);
-            LoadPoint(vertex2, &source[index2 * 3], scale);
+            LoadPoint(vertex0, &source[index0 * 3]);
+            LoadPoint(vertex1, &source[index1 * 3]);
+            LoadPoint(vertex2, &source[index2 * 3]);
         }
         if (matrix != 0) {
             vertex0.fn_80011410(*matrix);
@@ -261,8 +272,8 @@ void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, in
             vertex2.fn_80011410(*matrix);
         }
 
-        RenderManager* manager = RenderManager::instance_;
-        if (GetFacing(vertex0, vertex1, vertex2, manager->mCamera.GetPosition()) < 0.0f) {
+        const Camera& camera = RenderManager::instance_->mCamera;
+        if (GetFacing(vertex0, vertex1, vertex2, camera.GetPosition()) < 0.0f) {
             if (RenderConfig::instance_->mOcclusionDebugModel != 0) {
                 DrawTriangle(vertex0, vertex1, vertex2, Color(0.0f, 1.0f, 0.0f, 1.0f));
             }
@@ -280,7 +291,7 @@ void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, in
         if (isClipped != 0) {
             for (int j = 0; j < 6 && pointCount >= 3; j++) {
                 int num = 0;
-                fn_800B4390(manager->mCamera.mFrustum.mWorldPlanes[j], points[j % 2], pointCount, points[(j + 1) % 2],
+                fn_800B4390(camera.mFrustum.mWorldPlanes[j], points[j % 2], pointCount, points[(j + 1) % 2],
                             &num);
                 pointCount = num;
             }
