@@ -85,6 +85,8 @@ private:
         mAttrs.Destroy();
     }
 
+    void SetSeName(unsigned int index, int seNo, const char* name) { mAttrs[index].mSeNames[seNo] = name; }
+
     const char* GetSeName(int attrId, int seNo) {
         for (unsigned int i = 0; i < mAttrs.size(); i++) {
             if (attrId == mAttrs[i].mId) {

@@ -322,10 +322,10 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         mUnk520 = 0xFF;
         if (mDropItem != 0 && mDropItem->Slot22()) {
             mDropItem->FreezeTask();
-            EventHookList::Instance().SetEnabled(0);
+            EventHookList::GetInstance()->SetEnabled(0);
             ScriptParam dropParam(6);
             mDropItem->ScriptTrigger(&dropParam);
-            EventHookList::Instance().SetEnabled(1);
+            EventHookList::GetInstance()->SetEnabled(1);
         }
         break;
     case 2: {
@@ -419,7 +419,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
     if (param->mUnk0C != 1 && mState == 3) {
         param->mUnk14 = mPosition;
     }
-    EventHookList::Instance().Call(11, this, param);
+    EventHookList::GetInstance()->Call(11, this, param);
     return mState;
 }
 
@@ -483,10 +483,10 @@ void Cannonball::fn_803FB870(const atn::Vector3& pos, CharaTask* attacker, int a
         mDropItem->MeltTask();
         mDropItem->SetPosition(pos - mUnk4E4);
         mDropItem->SetRotation(mRotation);
-        EventHookList::Instance().SetEnabled(0);
+        EventHookList::GetInstance()->SetEnabled(0);
         ScriptParam param(3);
         mDropItem->ScriptTrigger(&param);
-        EventHookList::Instance().SetEnabled(1);
+        EventHookList::GetInstance()->SetEnabled(1);
     }
 }
 

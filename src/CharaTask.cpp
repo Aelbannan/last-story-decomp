@@ -5130,7 +5130,7 @@ void CharaTask::fn_8014F698(int kind, int id, int notify) {
     }
     mUnk12A9_20 = 1;
     if (notify) {
-        EventHookList::Instance().Call(9, this, &id);
+        EventHookList::GetInstance()->Call(9, this, &id);
     }
 }
 
@@ -5147,7 +5147,7 @@ void CharaTask::fn_8014F960(int notify) {
             ChangeArms(0, 0, 0);
         }
         if (notify) {
-            EventHookList::Instance().Call(9, this, (int*)0);
+            EventHookList::GetInstance()->Call(9, this, (int*)0);
         }
     }
 }
@@ -5400,7 +5400,7 @@ void CharaTask::fn_8015076C(int a, const atn::Vector3& direction, const atn::Vec
         event.mDirection = info->mUnk28 * 5.0f;
         event.mFlags |= 0x10000;
     }
-    EventHookList::Instance().Call(14, this, &event);
+    EventHookList::GetInstance()->Call(14, this, &event);
     if (HasUnkF54()) {
         fn_80175A38();
     }

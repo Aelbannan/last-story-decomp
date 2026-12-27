@@ -44,7 +44,7 @@ int ControlCannonLift::VFunc01() {
                     param.mState = 2;
                     param.mUnk10 = mOwner;
                     param.mUnk08 = -1;
-                    EventHookList::Instance().Call(11, mUnk08, &param);
+                    EventHookList::GetInstance()->Call(11, mUnk08, &param);
                     mUnk08->SetUnk520(lbl_8087F628->GetMyId());
                 } else {
                     fail = true;
@@ -137,10 +137,10 @@ void ControlCannonLift::VFunc05() {
         param.mUnk08 = -1;
         param.mUnk14 = mUnk08->GetPosition();
         param.mUnk14.y += 2.0f;
-        int enabled = EventHookList::Instance().GetEnabled();
-        EventHookList::Instance().SetEnabled(1);
-        EventHookList::Instance().Call(11, mUnk08, &param);
-        EventHookList::Instance().SetEnabled(enabled);
+        int enabled = EventHookList::GetInstance()->GetEnabled();
+        EventHookList::GetInstance()->SetEnabled(1);
+        EventHookList::GetInstance()->Call(11, mUnk08, &param);
+        EventHookList::GetInstance()->SetEnabled(enabled);
     }
 }
 

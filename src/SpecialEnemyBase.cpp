@@ -303,7 +303,7 @@ void SpecialEnemyBase::SetSyncState(const SyncState* state) {
 }
 
 void SpecialEnemyBase::vfunc68(AttackInfo& info) {
-    EventHookList::Instance().Call(8, this, &info);
+    EventHookList::GetInstance()->Call(8, this, &info);
     if ((mStatus.mUnk0C & 0x20) == 0x20) {
         SetDead();
     }

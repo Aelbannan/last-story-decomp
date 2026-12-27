@@ -1923,7 +1923,7 @@ void BattleTask::fn_800FB1BC(CharaTask* attacker, const db::Skill* skill, const 
     param.mPosition = position;
     param.mRotation = rotation;
     param.mUnk1C = a;
-    EventHookList::Instance().Call(15, attacker, &param);
+    EventHookList::GetInstance()->Call(15, attacker, &param);
 }
 
 // 0x800FB4B0

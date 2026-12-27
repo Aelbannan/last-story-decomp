@@ -2,6 +2,7 @@
 #ifndef EVENTHOOKLIST_H
 #define EVENTHOOKLIST_H
 
+#include "atn/Singleton.h"
 #include "std/vector.h"
 
 class GimmickCommon;
@@ -10,8 +11,9 @@ struct ScriptParam;
 }
 
 // Functions called when a game event happens. sizeof 0x10, object 0x807C6BB8 (guard 0x8087EE74),
-// destructor 0x8003EFB0. No symbol names this class: every name here is descriptive.
-class EventHookList {
+// destructor 0x8003EFB0. No symbol names this class: every name here is descriptive. The base is inferred: the object lies
+// behind the globals of ApplySkill.cpp, so its function was made at the first use, like that of a template.
+class EventHookList : public atn::Singleton<EventHookList> {
 public:
     // Typed for event 11, a gimmick state change. Other events pass other objects (type 8 a character and its
     // AttackInfo at 0x805A4F84, type 9 at 0x8014F960, type 15 at 0x800FB1BC), so the real parameter types are more
@@ -28,11 +30,6 @@ public:
     struct HookVector : public std::vector<Hook> {};
 
     EventHookList() : mEnabled(1) {}
-
-    static EventHookList& Instance() {
-        static EventHookList sInstance;
-        return sInstance;
-    }
 
     template <typename Target, typename Param>
     void Call(int type, Target* target, Param* param) const {

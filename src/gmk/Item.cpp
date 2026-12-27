@@ -94,7 +94,7 @@ int Item::ScriptTrigger(ScriptParam* param) {
         mTimer = mPoint->mIntParams[2];
         break;
     }
-    EventHookList::Instance().Call(11, this, param);
+    EventHookList::GetInstance()->Call(11, this, param);
     return param->mState;
 }
 

@@ -135,7 +135,7 @@ void ColliAttrManager::LoadAttr(unsigned int index, int attrId) {
             }
         }
         for (int i = 0; i < SE_NUM; i++) {
-            mAttrs[index].mSeNames[i] = param->mSeNames[i];
+            SetSeName(index, i, param->mSeNames[i]);
         }
     }
 }

@@ -172,7 +172,7 @@ void ReinforcePoint::LoopExecute() {
         if (GameUI::instance_ != 0 && mState == 3) {
             GameUI::instance_->fn_803E598C(1, 30, 0);
         }
-        EventHookList::Instance().Call(10, this, mUnkF8);
+        EventHookList::GetInstance()->Call(10, this, mUnkF8);
     }
 }
 

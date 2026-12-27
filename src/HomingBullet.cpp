@@ -44,7 +44,7 @@ void HomingBullet::vfunc8(const BulletParam& param, const atn::Vector3& position
     event.mDirection = direction;
     event.mFlags = flags;
     event.mHoming = &mHoming;
-    EventHookList::Instance().Call(12, this, &event);
+    EventHookList::GetInstance()->Call(12, this, &event);
 }
 
 void HomingBullet::vfunc1(int arg0, int arg1) {

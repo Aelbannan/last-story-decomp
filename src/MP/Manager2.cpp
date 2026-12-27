@@ -677,8 +677,8 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     memset(mUnk972C, 0, sizeof(mUnk972C));
     memset(mSlotIds, 0, sizeof(mSlotIds));
     memset(mSlotCharas, PLAYER_ID_NONE, sizeof(mSlotCharas));
-    EventHookList::Instance().Clear();
-    EventHookList::Instance().Add(-1, fn_804EB938);
+    EventHookList::GetInstance()->Clear();
+    EventHookList::GetInstance()->Add(-1, fn_804EB938);
 
     atn::MindowsFolder* folder = mMindows.CreateFolder("Multiplayer");
     folder->AddInt("MatchGroup", &mMatchGroup, 2, 999, 1, 0, 0);
@@ -777,7 +777,7 @@ Manager2::~Manager2() {
     ManagerMP::DeleteInstance();
     lbl_8087F628 = 0;
     lbl_8087F62C = 0;
-    EventHookList::Instance().Clear();
+    EventHookList::GetInstance()->Clear();
     lbl_8087F610 = 0;
     if (mUnk9974 != 0) {
         mUnk9974 = 0;
@@ -3868,9 +3868,9 @@ void Manager2::fn_804E4EB4() {
             } else if (player->mChara->mType == 0) {
                 const db::Skill* skill = db::GetSkill(10001);
                 DamageResult result;
-                EventHookList::Instance().SetEnabled(0);
+                EventHookList::GetInstance()->SetEnabled(0);
                 fn_8003EA3C(&result, skill, player->mChara, player->mChara, 0, &lbl_807C6B90, 0, 0);
-                EventHookList::Instance().SetEnabled(1);
+                EventHookList::GetInstance()->SetEnabled(1);
                 player->mChara->fn_8015EFAC(10);
                 player->mChara->AddUnk54C(4);
                 player->mChara->fn_8014EEC4(0);
@@ -4539,23 +4539,23 @@ void Manager2::fn_804E9364() {
                                 param.mUnk14.y += 2.0f;
                                 param.mUnk0C = 1;
                                 ball->SetUnk520(0xFF);
-                                int enabled = EventHookList::Instance().GetEnabled();
-                                EventHookList::Instance().SetEnabled(1);
+                                int enabled = EventHookList::GetInstance()->GetEnabled();
+                                EventHookList::GetInstance()->SetEnabled(1);
                                 ball->ScriptTrigger(&param);
-                                EventHookList::Instance().SetEnabled(enabled);
+                                EventHookList::GetInstance()->SetEnabled(enabled);
                             }
                         } else if (gimmick->mKind == 8) {
                             gmk::Item* item = (gmk::Item*)gimmick;
                             if (item->GetDropItem() != 0 && i == item->GetDropItem()->mUnk29C) {
-                                int enabled = EventHookList::Instance().GetEnabled();
-                                EventHookList::Instance().SetEnabled(1);
+                                int enabled = EventHookList::GetInstance()->GetEnabled();
+                                EventHookList::GetInstance()->SetEnabled(1);
                                 gmk::ScriptParam dropParam(6);
                                 item->GetDropItem()->ScriptTrigger(&dropParam);
                                 item->GetDropItem()->mUnk29C = 0xFF;
                                 gmk::ScriptParam param(1);
                                 item->ScriptTrigger(&param);
                                 item->fn_803FC65C();
-                                EventHookList::Instance().SetEnabled(enabled);
+                                EventHookList::GetInstance()->SetEnabled(enabled);
                             }
                         }
                     }
@@ -4581,24 +4581,24 @@ void Manager2::fn_804E9364() {
                         param.mUnk14.y += 2.0f;
                         param.mUnk0C = 1;
                         ball->SetUnk520(0xFF);
-                        int enabled = EventHookList::Instance().GetEnabled();
-                        EventHookList::Instance().SetEnabled(1);
+                        int enabled = EventHookList::GetInstance()->GetEnabled();
+                        EventHookList::GetInstance()->SetEnabled(1);
                         ball->ScriptTrigger(&param);
-                        EventHookList::Instance().SetEnabled(enabled);
+                        EventHookList::GetInstance()->SetEnabled(enabled);
                     }
                 } else if (gimmick->mKind == 8) {
                     gmk::Item* item = (gmk::Item*)gimmick;
                     item->fn_803FC65C();
                     if (item->GetDropItem() != 0 && item->GetDropItem()->mUnk29C != 0xFF && item->mState == 2 &&
                         item->GetDropItem()->mState >= 5) {
-                        int enabled = EventHookList::Instance().GetEnabled();
-                        EventHookList::Instance().SetEnabled(1);
+                        int enabled = EventHookList::GetInstance()->GetEnabled();
+                        EventHookList::GetInstance()->SetEnabled(1);
                         gmk::ScriptParam dropParam(6);
                         item->GetDropItem()->ScriptTrigger(&dropParam);
                         item->GetDropItem()->mUnk29C = 0xFF;
                         gmk::ScriptParam param(1);
                         item->ScriptTrigger(&param);
-                        EventHookList::Instance().SetEnabled(enabled);
+                        EventHookList::GetInstance()->SetEnabled(enabled);
                     }
                 }
             }
@@ -5986,9 +5986,9 @@ void fn_804EEB38() {
     if (bullet == 0) {
         return;
     }
-    EventHookList::Instance().SetEnabled(0);
+    EventHookList::GetInstance()->SetEnabled(0);
     bullet->fn_8010EE78(param, data->mPosition, data->mDirection, owner, -1, data->mFlags | 0x80, -1.0f);
-    EventHookList::Instance().SetEnabled(1);
+    EventHookList::GetInstance()->SetEnabled(1);
 }
 
 // The same with a target.
@@ -5998,7 +5998,7 @@ void fn_804EED80() {
     }
     const HomingBulletData* data = (const HomingBulletData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
     CharaTask* owner = MP::Manager2::Instance()->GetTarget(data->mOwner);
-    EventHookList::Instance().SetEnabled(0);
+    EventHookList::GetInstance()->SetEnabled(0);
     const db::Skill* skill = db::GetSkill(data->mSkill);
     if (skill == 0) {
         return;
@@ -6017,7 +6017,7 @@ void fn_804EED80() {
     HomingBullet* bullet = BattleTask::instance_->fn_801010E8();
     if (bullet != 0) {
         bullet->vfunc8(param, data->mPosition, data->mDirection, owner, homing, data->mFlags | 0x80);
-        EventHookList::Instance().SetEnabled(1);
+        EventHookList::GetInstance()->SetEnabled(1);
     }
 }
 
@@ -6032,7 +6032,7 @@ void fn_804EF0F4(unsigned int id) {
             continue;
         }
         gimmick->MeltTask();
-        EventHookList::Instance().SetEnabled(0);
+        EventHookList::GetInstance()->SetEnabled(0);
         gmk::ScriptParam param(data->mState);
         param.mUnk04 = data->mUnk04;
         param.mUnk08 = data->mUnk08;
@@ -6062,9 +6062,9 @@ void fn_804EF0F4(unsigned int id) {
                             if (ball != 0 && id == ball->GetUnk520()) {
                                 ball->SetUnk520(0xFF);
                                 param.mUnk08 = 0;
-                                EventHookList::Instance().SetEnabled(1);
+                                EventHookList::GetInstance()->SetEnabled(1);
                                 gimmick->ScriptTrigger(&param);
-                                EventHookList::Instance().SetEnabled(0);
+                                EventHookList::GetInstance()->SetEnabled(0);
                                 param.mUnk08 = -1;
                             }
                         }
@@ -6135,7 +6135,7 @@ void fn_804EF0F4(unsigned int id) {
                 }
             }
         }
-        EventHookList::Instance().SetEnabled(1);
+        EventHookList::GetInstance()->SetEnabled(1);
         break;
     }
 }
@@ -6165,9 +6165,9 @@ void fn_804EF9B8() {
             flags |= 0x400;
         }
     }
-    EventHookList::Instance().SetEnabled(0);
+    EventHookList::GetInstance()->SetEnabled(0);
     chara->fn_8015076C(data->mUnk1C, data->mUnk00, data->mUnk0C, data->mUnk20, flags, 0);
-    EventHookList::Instance().SetEnabled(1);
+    EventHookList::GetInstance()->SetEnabled(1);
     if (ball != 0 && chara->mUnk1208 == 0) {
         gmk::ScriptParam param;
         param.mState = 3;
@@ -6189,9 +6189,9 @@ void fn_804EFC98() {
     if (skill == 0) {
         return;
     }
-    EventHookList::Instance().SetEnabled(0);
+    EventHookList::GetInstance()->SetEnabled(0);
     BattleTask::GetInstance()->fn_800FB1BC(chara, skill, data->mPosition, data->mDirection, 0, data->mUnk1C_8000, 1.0f);
-    EventHookList::Instance().SetEnabled(1);
+    EventHookList::GetInstance()->SetEnabled(1);
 }
 
 // Message 0x1030.
@@ -6237,7 +6237,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
         BattleTask::instance_->fn_80102EAC(target, attacker, 90, -1);
         BattleTask::instance_->fn_801031D0(attacker, target, 0);
     }
-    EventHookList::Instance().SetEnabled(0);
+    EventHookList::GetInstance()->SetEnabled(0);
     if (attacker != 0) {
         attacker->mStatus.mUnk304.clear();
         for (int i = 0; i < MP::Manager2::Instance()->fn_804F1064(); i++) {
@@ -6265,9 +6265,9 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
             }
             if ((skill->mUnkAC & 0x8000) == 0x8000 && (target->mUnk54C & 0x1000000) != 0x1000000) {
                 if (target->mUnk1208 != 0) {
-                    EventHookList::Instance().SetEnabled(1);
+                    EventHookList::GetInstance()->SetEnabled(1);
                     target->fn_801750FC();
-                    EventHookList::Instance().SetEnabled(0);
+                    EventHookList::GetInstance()->SetEnabled(0);
                 }
                 target->fn_8016D0A0(1);
             }
@@ -6351,7 +6351,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
             fn_8003F1E4(&result, item, attacker, target, data->mFlags);
         }
     }
-    EventHookList::Instance().SetEnabled(1);
+    EventHookList::GetInstance()->SetEnabled(1);
     if (target->mStatus.fn_8013A16C(0x20)) {
         if (!(target->mCtrlMode == 6 && (target->mUnk560 == 23 || target->mUnk560 == 59))) {
             target->fn_8015E7A0(atn::Vector3(0.0f, 0.1f, 0.0f), -1, 0);

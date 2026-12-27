@@ -505,7 +505,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         mUnkA94.mIsActive = 0;
         break;
     }
-    EventHookList::Instance().Call(11, this, param);
+    EventHookList::GetInstance()->Call(11, this, param);
     return mState;
 }
 

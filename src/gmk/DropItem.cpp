@@ -245,10 +245,10 @@ void DropItem::LoopExecute() {
     }
     case 5:
         if (Config::instance_->mDropItemType == 0 || mUnk19C.fn_8044EEC0()) {
-            EventHookList::Instance().SetEnabled(0);
+            EventHookList::GetInstance()->SetEnabled(0);
             ScriptParam param(6);
             ScriptTrigger(&param);
-            EventHookList::Instance().SetEnabled(1);
+            EventHookList::GetInstance()->SetEnabled(1);
         }
         break;
     case 6:
@@ -501,7 +501,7 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
     param->mUnk04 = mUnk158;
     param->mUnk08 = mUnk15C;
     param->mUnk14 = mPosition;
-    EventHookList::Instance().Call(11, this, param);
+    EventHookList::GetInstance()->Call(11, this, param);
     return mState;
 }
 

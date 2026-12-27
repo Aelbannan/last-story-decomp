@@ -112,7 +112,7 @@ int fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attacke
     event.mTarget = target;
     event.mUnk14 = option->mUnk04;
     event.mDefeated = result->mUnk1C_80;
-    EventHookList::Instance().Call(7, attacker, &event);
+    EventHookList::GetInstance()->Call(7, attacker, &event);
     return result->mKind;
 }
 
@@ -151,7 +151,7 @@ int fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker,
     event.mAttacker = attacker;
     event.mTarget = target;
     event.mDefeated = result->mUnk1C_80;
-    EventHookList::Instance().Call(6, attacker, &event);
+    EventHookList::GetInstance()->Call(6, attacker, &event);
     return result->mKind;
 }
 

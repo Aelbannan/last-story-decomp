@@ -60,7 +60,7 @@ void Bullet::fn_8010EE78(const BulletParam& param, const atn::Vector3& position,
     event.mDirection = direction;
     event.mFlags = flags;
     event.mHoming = 0;
-    EventHookList::Instance().Call(12, this, &event);
+    EventHookList::GetInstance()->Call(12, this, &event);
 }
 
 void Bullet::fn_8010EFC8(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,

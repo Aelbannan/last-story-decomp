@@ -7,11 +7,11 @@ extern "C" {
 
 void fn_805010C4(MP::CharaSlot* slot) {
     if (slot->mChara != 0) {
-        EventHookList::Instance().SetEnabled(0);
+        EventHookList::GetInstance()->SetEnabled(0);
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_800FDE60(0, slot->mChara, atn::Vector3(0.0f, 1.0f, 0.0f));
         }
-        EventHookList::Instance().SetEnabled(1);
+        EventHookList::GetInstance()->SetEnabled(1);
     }
 }
 
