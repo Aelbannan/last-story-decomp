@@ -593,6 +593,7 @@ public:
     const atn::Vector3& GetUnkF6C() const { return mUnkF60.mUnk0C; }  // inlined in 0x80387548 and 0x8038BD78
     const UnkF60& GetUnkF60() const { return mUnkF60; }  // 0x803D6FDC, weak; also inlined in 0x80387548
     float GetUnk570() const { return mUnk570; }  // inlined in 0x803CB044; the name is descriptive
+    void SetUnk6B8(const atn::Vector3& a) { mUnk6B8 = a; }  // inlined in the constructor of ControlJump; the name is descriptive
     void SetUnk570(float a) { mUnk570 = a; }     // inlined in 0x801A90E4; the name is descriptive
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
     int GetUnk58() const { return mUnk58; }                        // inlined in 0x8054A0A0 and 0x803EE45C; the name is descriptive

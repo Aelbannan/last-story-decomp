@@ -129,7 +129,9 @@ void ConfigKeyInput::fn_80122330(int isReset) {
     } else {
         // The direction is kept for a while after the camera turned.
         float direction = offset + atn::RenderManager::GetInstance()->GetCamera().fn_80116E6C().y;
-        if (mUnk10 <= 0 || !(atn::fn_80122560(atn::NormalizeAngle(direction - mUnk0C)) > (float)M_PI / 4)) {
+        if (mUnk10 > 0 && atn::fn_80122560(atn::NormalizeAngle(direction - mUnk0C)) > (float)M_PI / 4) {
+            direction = mUnk0C;
+        } else {
             mUnk0C = direction;
             mUnk10--;
         }
@@ -234,9 +236,9 @@ int ConfigKeyInput::fn_80122C70(int id) const {
         case 27:
             return 3;
         case 28:
-            return SetConfig::instance_->mUnk24.mUnk04 == 0 ? 0 : 3;
+            return SetConfig::instance_->mUnk24.mUnk04 ? atn::Pad::KEY_3 : atn::Pad::KEY_0;
         case 29:
-            return SetConfig::instance_->mUnk24.mUnk04 == 0 ? 1 : 2;
+            return SetConfig::instance_->mUnk24.mUnk04 ? atn::Pad::KEY_2 : atn::Pad::KEY_1;
         case 30:
             return SetConfig::instance_->mUnk24.mUnk10 == 0 ? 9 : 6;
         case 32:
@@ -261,7 +263,7 @@ int ConfigKeyInput::fn_80122C70(int id) const {
         case 45:
             return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 13 : 14;
         case 44:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 7 : 0;
+            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? atn::Pad::KEY_7 : atn::Pad::KEY_0;
         case 46:
             return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
         case 48:

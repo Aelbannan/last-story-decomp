@@ -46,6 +46,7 @@ public:
     void Restart();                                         // 0x80183948
 
     // The names of these are descriptive, the values are read by ChaserGuard and ChaserNpc.
+    int GetDirectionType() const { return mDirectionType; }
     State GetState() const { return mState; }
     int GetFrame() const { return mFrame; }
     // Inlined in 0x803A5A8C, the names are descriptive.

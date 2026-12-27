@@ -71,6 +71,12 @@ public:
 
 private:
     int AddUnit(const SequenceUnit& unit);  // 0x800C3990
+    // Inlined in 0x80573450, 0x80573B18 and 0x80574178; the name is descriptive.
+    int AddUnit(SequenceUnitBase* unit) {
+        unit->SetId(++mLastId);
+        mUnits.push_back(unit);
+        return unit->GetId();
+    }
 
     int mLastId;                            // +0x00
     std::vector<SequenceUnitBase*> mUnits;  // +0x04
@@ -79,9 +85,7 @@ private:
 template <typename T>
 int SequenceHolder::Add(const SequenceUnitParam1<T>& unit) {
     SequenceUnitBase* copy = new (MEMORY_TAG_1, "", "", 0) SequenceUnitParam1<T>(unit);
-    copy->SetId(++mLastId);
-    mUnits.push_back(copy);
-    return copy->GetId();
+    return AddUnit(copy);
 }
 
 }  // namespace atn

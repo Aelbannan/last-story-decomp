@@ -439,9 +439,9 @@ void ShopBuySell::fn_80586220() {
         mUnkAC[i]->SetVariableRect("basePos", rect);
         int index = i + mUnk25B0C;
         if (index < (int)mUnkF8.size()) {
+            int icon;
             const UnkFC* shopItem = &mUnkF8[index];
             const db::Item* item = db::GetItem(shopItem->mUnk00);
-            int icon;
             if (shopItem->mUnk54 != 0) {
                 std::wstring itemName(item->mName);
                 if (shopItem->mUnk08[0] != 0) {
@@ -498,7 +498,7 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
     const CharaIdTable* chara = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
     atn::D2A_Task* base = mUnk25B6C;
     atn::D2A_Task* list = mUnk25B70[row];
-    Inventory::Equipment* equip = &Inventory::instance_->mEquipment[playerType];
+    Inventory::Equipment& equip = Inventory::GetInstance()->GetEquipment(playerType);
 
     list->MeltTask();
     sprintf(name, "list_point%d", row + 1);
@@ -524,7 +524,7 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
         const ArmsParam* weapon = db::GetWeaponByItemId(itemId);
         if (weapon != 0 && fn_80206D18(weapon, playerType, weapon->mCategory == 1)) {
             list->GetVars().SetVariableFloat("cantEquip", 0.0f);
-            current = fn_80206B14(weapon->mCategory, equip->mWeapon[weapon->mCategory == 1].mNumber);
+            current = fn_80206B14(weapon->mCategory, equip.mWeapon[weapon->mCategory == 1].mNumber);
             target = weapon;
             showDiff = 1;
         } else {
@@ -546,7 +546,7 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
         float bonusMdef = 0.0f;
         if (armor != 0) {
             int category = armor->mCategory;
-            int number = equip->mArmor[category].mNumber;
+            int number = equip.mArmor[category].mNumber;
             target = armor;
             showDiff = 1;
             const EquipParam* equipParam = db::GetEquipParam(category, number);

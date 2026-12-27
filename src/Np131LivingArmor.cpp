@@ -113,8 +113,8 @@ void Np131LivingArmor::LoopExecute() {
             mPosition.y += 0.2f;
             mRotation.y += (float)M_PI / 10.0f;
             mScale *= 0.99f;
-            float brightness = sStartBrightness + mUnk14E8 / 60.0f * (sEndBrightness - sStartBrightness);
-            float alpha = sStartAlpha + mUnk14E8 / 60.0f * (sEndAlpha - sStartAlpha);
+            float brightness = atn::Lerp(sStartBrightness, sEndBrightness, mUnk14E8 / 60.0f);
+            float alpha = atn::Lerp(sStartAlpha, sEndAlpha, mUnk14E8 / 60.0f);
             atn::Color color(brightness, brightness, brightness, alpha);
             atn::EffectManager::instance_->fn_8023A184(&mUnk14B8, 0, &color);
             Update();

@@ -31,15 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern "C" {
-int fn_80097E80(atn::Model* model, int a);  // updates the motions; have the nodes changed
-void fn_8037529C(GameTask* game, int a, int color, int b, int c, int frame);  // starts a fade
-}
-
 static const char* const sPageSound = "SE_UICOM_022";
-
-// Movies that exist once for every language.
-static const char* sLanguageMovies[] = { "tt005", "tt006", "tt007", "tt007b", "tt009" };
 
 // Motions of the pages in the model of the character.
 enum { MOTION_TUTORIAL = 0xEA };
@@ -232,7 +224,7 @@ void TutorialTask::LoopExecute() {
             mChara->GetModel()->fn_80316E38(world);
             mChara->GetModel()->SetMotion(0, mPage + MOTION_TUTORIAL, 0.0f, 1, 0, 0.1f, 1);
             mChara->GetModel()->SetMotionFrame(0, page.mMotionFrame);
-            fn_80097E80(mChara->GetModel(), 1);
+            mChara->GetModel()->UpdateMotion(1);
             mChara->GetModel()->fn_8000D430(0);
             mChara->fn_80148B38(10.0f);
         } else if (mTimer < 15.0f) {
@@ -344,7 +336,7 @@ void TutorialTask::LoopExecute() {
         if (mUnk5B8 != 0) {
             mUnk5B8->VFunc01(-1, 0xFFFFFF, 0, 0, 15);
         } else {
-            fn_8037529C(GameTask::GetInstance(), -1, 0xFFFFFF, 0, 0, 15);
+            GameTask::GetInstance()->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         }
         fn_805BBD80();
         break;
@@ -369,6 +361,9 @@ void TutorialTask::Draw() {
         }
     }
 }
+
+// Movies that exist once for every language.
+static const char* sLanguageMovies[] = { "tt005", "tt006", "tt007", "tt007b", "tt009" };
 
 // 0x805BB658
 void TutorialTask::fn_805BB658() {
@@ -564,7 +559,7 @@ bool TutorialPopup::Query() {
             mUnkB0->SetLoop(0);
             mUnkB0->SetTimer(0.0f);
             mUnkB0->GetVars().SetVariablePos("basePoint", y, 1);
-            atn::Font* font = atn::Font::instance_;
+            atn::Font* font = atn::Font::GetInstance();
             float width = font->GetFontSizeUnicode(15.0f, fn_80116FC0(0, 0x895472), true, 1, 0.0f);
             mUnkB0->GetVars().SetVariablePos("pos0011(1)", 445.0f - width, 0);
             mUnkB0->GetVars().SetVariablePos("pos0002(1)", 404.0f - width, 0);

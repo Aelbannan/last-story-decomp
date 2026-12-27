@@ -74,6 +74,7 @@ public:
     // Inlined in 0x80184548; the name is descriptive.
     float GetRandomPitch() const { return 1.0f + (mUnk34CC * ((rand() % 1001) / 1000.0f) - 0.5f * mUnk34CC); }
 
+    const Sound3dListener& GetListener() const { return mListener; }  // inlined in 0x8036103C; the name is descriptive
     static SoundManager* GetInstance() { return instance_; }  // weak at 0x80116E64
     // Weak at 0x80116E74.
     void fn_80116E74(const Vector3& position, const Vector3& rotation) { mListener.fn_800C7F08(position, rotation); }

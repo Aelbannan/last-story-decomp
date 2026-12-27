@@ -254,7 +254,8 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                 if (type == 1) {
                     float power = BattleTask::instance_->fn_8010B250(
                         mParam.mSkill->mEffect.mUnk28 - chara->mStatus.mUnkE8.mUnk34, 0);
-                    chara->fn_8015D8C0(direction * power * 5.0f, mOwner, 0.1f);
+                    atn::Vector3 speed = direction * power * 5.0f;
+                    chara->fn_8015D8C0(speed, mOwner, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", position, 2.0f, 0, -1);
                 }
             }

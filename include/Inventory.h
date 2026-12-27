@@ -86,6 +86,7 @@ public:
     static void fn_80442F10();  // 0x80442F10: creates instance_
     static void fn_80442F68();  // 0x80442F68: deletes it
     // Weak functions, the names are descriptive.
+    const atn::static_vector<Unk6020, 8>& GetUnk601C() const { return mUnk601C; }  // inlined in 0x800F0D14; the name is descriptive
     static Inventory* GetInstance() { return instance_; }              // 0x801D80B4
     const Unk6020& GetUnkDF30() const { return mUnkDF30; }
     Equipment& GetEquipment(int no) { return mEquipment[no]; }         // 0x801D80A0

@@ -240,7 +240,7 @@ void ChaserNpc::SetState(int state) {
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
         front.fn_80011410(atn::RotMatrixY(player->mRotation.y));
         mUnk14D4 = ScaleMatrix(mScale);
-        PSMTXConcat(atn::EulerMatrix(player->mRotation).m, mUnk14D4.m, mUnk14D4.m);
+        mUnk14D4.fn_801495E8(atn::EulerMatrix(player->mRotation));
         mUnk14D4.SetTranslation(player->mPosition - front * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
         fn_801598B4(player, -1, 0x96);
         player->fn_80159BA4(this);

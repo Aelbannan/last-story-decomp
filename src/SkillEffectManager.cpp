@@ -579,11 +579,14 @@ void SkillEffectManager::fn_8059D26C(int a) {
 
 // 0x8059D310
 int SkillEffectManager::fn_8059D310(const CharaTask* chara) const {
+    int i;
     int count = 0;
-    for (int i = 0; i < 32; i++) {
-        if (mEffects[i].mOwner != 0 && mEffects[i].mOwner->fn_8016F3D0(chara, 1) && mEffects[i].mSkill != 0 &&
-            fn_8021A984(mEffects[i].GetSkill())) {
-            count++;
+    for (i = 0; i < 32; i++) {
+        if (mEffects[i].mOwner != 0 && mEffects[i].mOwner->fn_8016F3D0(chara, 1) && mEffects[i].mSkill != 0) {
+            const db::SkillBase* skill = mEffects[i].GetSkill();
+            if (fn_8021A984(skill)) {
+                count++;
+            }
         }
     }
     return count;

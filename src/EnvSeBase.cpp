@@ -143,7 +143,7 @@ bool EnvSeBase::vfunc6() {
         if (mParam->mUnk40 == 1 && Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0) {
             return false;
         }
-        if (atn::SoundManager::instance_->mListener.mPosition.GetSquareDistance(mParam->mPosition) <=
+        if (atn::SoundManager::instance_->GetListener().mPosition.GetSquareDistance(mParam->mPosition) <=
             mParam->mDistance * mParam->mDistance) {
             return true;
         }

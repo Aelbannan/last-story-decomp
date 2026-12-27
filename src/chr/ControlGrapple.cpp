@@ -148,8 +148,9 @@ int ControlGrappleThrown::VFunc01() {
         atn::Sphere sphere = mOwner->fn_80176548(mOwner->GetPosition());
         fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000,
                                    mOwner->GetColliCapsule(), 0);
-        atn::Vector3 position(entry.mPosition);
-        position -= mOwner->mUnk5A4;
+        atn::Vector3 position;
+        position = entry.mPosition;
+        position -= mOwner->GetUnk5A4();
         position.y -= sphere.mRadius;
         mOwner->SetPosition(position);
     }

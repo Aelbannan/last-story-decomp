@@ -13,17 +13,6 @@
 #include "db/Database.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-Event::String fn_8006AF38(const char* a, const Event::String& b);  // operator+
-}
-
-static inline atn::Vector3 GetRotation(const atn::Vector3& direction) {
-    atn::Vector3 rotation(direction);
-    atn::DirectionToRotation(rotation);
-    return rotation;
-}
-
 inline void EnemyLizerdBlade::FinishAction() {
     mActionMode = 0;
     fn_8015495C(0, 1, 1, 1);
@@ -38,7 +27,7 @@ EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* poi
     const char* name = strstr(point->mUserData, "db_name=");
     if (name != 0) {
         path = name + 8;
-        path = fn_8006AF38("/database/chara/special/", path);
+        path = "/database/chara/special/" + path;
     }
     mUnk14B0.VFunc01(path.c_str());
     mModel.LoadMotion(319, "na000_skd02_00.motion");
@@ -146,7 +135,7 @@ void EnemyLizerdBlade::fn_80333D68() {
     }
     mUnk12A7_20 = 0;
     if (mUnk14B8 == 0) {
-        atn::Vector3 direction = mUnk14D8->mPosition - mPosition;
+        atn::Vector3 direction = mUnk14D8->GetPosition() - mPosition;
         direction.y = 0.0f;
         atn::DirectionToRotation(direction);
         float angle = atn::NormalizeAngle(direction.y - mRotation.y);
@@ -220,16 +209,17 @@ void EnemyLizerdBlade::fn_80334460() {
     mUnk12A7_20 = 0;
     if (mUnk14B8 == 0) {
         if (mModel.GetMotionFrame(0) < 25.0f) {
-            atn::Vector3 direction = mUnk14D8->mPosition - mPosition;
+            atn::Vector3 direction = mUnk14D8->GetPosition() - mPosition;
             direction.y = 0.0f;
             if (direction.GetSquareLength() > 0.0001f) {
                 direction.fn_800F7FF0();
             }
-            float angle = atn::NormalizeAngle(GetRotation(direction).y - mRotation.y);
+            float y = atn::fn_80011034(direction).y;
+            float angle = atn::NormalizeAngle(y - mRotation.y);
             angle *= 0.3f;
             mRotation.y = atn::NormalizeAngle(mRotation.y + angle);
-            mUnk14DC = mPosition;
-            mUnk14E8 = mUnk14D8->mPosition - direction * 3.0f;
+            mUnk14DC = GetPosition();
+            mUnk14E8 = mUnk14D8->GetPosition() - direction * 3.0f;
             atn::Vector3 start = mUnk14E8;
             atn::Vector3 end = mUnk14E8;
             start.y += 5.0f;

@@ -397,7 +397,7 @@ void GameVoice::fn_803EA77C(CharaTask* chara, int voice, int arg2, float arg3, f
         (Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0)) {
         return;
     }
-    if (GameTask::instance_ != 0 && GameTask::instance_->mNextSceneInfo.mUnk2C != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mUnk2C != 0) {
         return;
     }
     if (!IsTextNearer(arg4)) {
@@ -453,7 +453,7 @@ void GameVoice::fn_803EA77C(CharaTask* chara, int voice, int arg2, float arg3, f
 
 void GameVoice::fn_803EAA7C(CharaTask* chara, int voice, float arg2) {
     atn::SoundHandle handle;
-    if (GameTask::instance_ != 0 && GameTask::instance_->mNextSceneInfo.mUnk2C != 0) {
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mUnk2C != 0) {
         return;
     }
     if (!IsTextNearer(arg2)) {
@@ -488,8 +488,8 @@ CharaTask* GameVoice::fn_803EAC20() {
 }
 
 void GameVoice::fn_803EAC3C(CharaTask* chara) {
-    if (GameUI::instance_ != 0 && (GameUI::instance_->mUnk2658 == chara || chara == 0)) {
-        GameUI::GetInstance()->mUnk2658 = 0;
+    if (GameUI::instance_ != 0 && (GameUI::instance_->GetUnk2658() == chara || chara == 0)) {
+        GameUI::instance_->SetUnk2658(0);
     }
     for (Command* command = mCommands.begin(); command != mCommands.end();) {
         if (command->mChara == chara) {

@@ -340,7 +340,7 @@ void CosEditProtector::fn_801D6390() {
         UnkCF8* icon = GetCursorIcon();
         if (icon != 0) {
             if (icon->mUnk0C != 0) {
-                int playerType = fn_801CF334()->mUnk4C;
+                int playerType = fn_801CF334()->GetPlayerType();
                 CharaTask* chara = fn_801CF334()->mUnk48;
                 if (icon->mUnk08 == 31) {
                     SetEffect(playerType, chara, 0);
@@ -402,25 +402,25 @@ void CosEditProtector::fn_801D6560() {
 
 // 0x801D6754: takes off the armor
 void CosEditProtector::fn_801D6754() {
-    atn::Pad* pad = atn::Pad::instance_;
+    atn::Pad* pad = atn::Pad::GetInstance();
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        int playerType = fn_801CF334()->mUnk4C;
-        CharaTask* chara = fn_801CF334()->mUnk48;
+        int playerType = fn_801CF334()->GetPlayerType();
+        CharaTask* chara = fn_801CF334()->GetChara();
         int isPossible = 0;
         switch (mUnk1BC0) {
             case 0:
-                if (Inventory::instance_->GetUnk80444A50Num(0) > 0) {
+                if (Inventory::GetInstance()->GetUnk80444A50Num(0) > 0) {
                     isPossible = 1;
                 }
                 break;
             case 1:
-                if (Inventory::instance_->GetUnk80444A50Num(1) > 0) {
+                if (Inventory::GetInstance()->GetUnk80444A50Num(1) > 0) {
                     isPossible = 1;
                 }
                 break;
             case 2:
-                if (Inventory::instance_->GetUnk80444A50Num(0) > 0 &&
-                    Inventory::instance_->GetUnk80444A50Num(1) > 0) {
+                if (Inventory::GetInstance()->GetUnk80444A50Num(0) > 0 &&
+                    Inventory::GetInstance()->GetUnk80444A50Num(1) > 0) {
                     isPossible = 1;
                 }
                 break;

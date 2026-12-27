@@ -334,7 +334,7 @@ void CharaAIData::fn_8011CAE4(CharaTask* chara, float distance) {
     }
     const gs::NpcSetPoint* point = 0;
     for (unsigned int i = 0; i < points->size(); i++) {
-        if ((*points)[i].mId == chara->mUnk58) {
+        if ((*points)[i].mId == chara->GetUnk58()) {
             point = &(*points)[i];
             break;
         }
@@ -473,7 +473,7 @@ void CharaPickData::fn_8011CD84(BattleCharaTask* chara, int state) {
                 chara->fn_8016EB48(0, 0, 0);
             }
             chara->mUnk14A8_04 = 1;
-            if ((mFlags & 2) == 2) {
+            if ((GetFlags() & 2) == 2) {
                 mFlags |= 4;
             } else {
                 mFlags &= ~4;

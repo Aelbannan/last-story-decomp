@@ -184,8 +184,9 @@ int ControlGuardMountle::VFunc01() {
         unsigned int mask = mOwner->fn_80179D44();
         int isHit = fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, mask,
                                                mOwner->GetColliCapsule(), 0);
-        atn::Vector3 position(entry.mPosition);
-        position -= mOwner->mUnk5A4;
+        atn::Vector3 position;
+        position = entry.mPosition;
+        position -= mOwner->GetUnk5A4();
         position.y -= sphere.mRadius;
         mOwner->SetPosition(position);
         if (isHit != 0 && before.y - position.y < 0.95f * -move.y) {
@@ -311,8 +312,8 @@ ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& a, const atn::Vec
     }
     mUnk30 = isWall;
     if (!mUnk30) {
-        mOwner->mUnk570 = mUnk2C;
-        mOwner->mUnk6B8 = move;
+        mOwner->SetUnk570(mUnk2C);
+        mOwner->SetUnk6B8(move);
     } else {
         mOwner->mUnk570 = 1.0f;
     }

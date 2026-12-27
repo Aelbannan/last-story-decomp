@@ -49,26 +49,6 @@ static inline void SetRotation(atn::Vector3& rotation, const atn::Vector3& direc
     atn::DirectionToRotation(rotation);
 }
 
-static inline bool IsRunning(const CharaTask* chara) {
-    return (chara->GetFlags() & 4) != 4 && (chara->GetFlags() & 1) != 1;
-}
-
-static inline bool IsAlive(const CharaTask* chara) {
-    return IsRunning(chara) && (chara->mStatus.mUnk0C & 0x20) != 0x20;
-}
-
-static inline bool IsCtrlMode(const CharaTask* chara, int mode, int subMode) {
-    return chara->mCtrlMode == mode && chara->mUnk560 == subMode;
-}
-
-static inline bool IsActive(const CharaTask* chara) {
-    return IsAlive(chara) && !IsCtrlMode(chara, 6, 0x1C);
-}
-
-static inline bool IsHidden(CharaTask* chara) {
-    return chara->mUnk12A4_80 && chara->mUnkC48 != 0;
-}
-
 inline void ChaseManager::StopDirectionEff() {
     atn::EffectManager::instance_->GroupClear(this, 0, 0);
 }
@@ -214,7 +194,7 @@ void ChaseManager::LoopExecute() {
         mUnk50 = 0;
         mUnk4C = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
-            if (IsActive(enemy) && enemy->mUnk60->mUnk24 == 0x35) {
+            if (enemy->IsUnkD() && enemy->mUnk60->mUnk24 == 0x35) {
                 switch (((ChaserGuard*)enemy)->mState) {
                 case 3:
                     mUnk54++;
@@ -238,12 +218,12 @@ void ChaseManager::LoopExecute() {
 
     PlayerTask* player = PlayerManager::instance_->GetHead();
     if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 0 && mTargetPointId > 0 &&
-        !player->mUnk12A7_40 && !IsHidden(player)) {
+        !player->GetUnk12A7_40() && !player->IsUnkM()) {
         atn::Vector3 position = player->mPosition;
         atn::Vector3 direction = mTargetPosition - position;
         float distance = Length(direction);
         Normalize(direction);
-        if (mDirectionType == 1) {
+        if (GetDirectionType() == 1) {
             direction.y = 0.0f;
         }
         atn::Vector3 offset = Config::instance_->mChase.mUnk50;
@@ -252,9 +232,8 @@ void ChaseManager::LoopExecute() {
         atn::Vector3 offsetRotation;
         SetRotation(offsetRotation, direction);
         atn::Matrix3x4 axisMatrix;
-        atn::Matrix3x4 offsetMatrix;
-        PSMTXRotRad(offsetMatrix.m, 'y', offsetRotation.y);
-        PSMTXMultVec(offsetMatrix.m, (const Vec*)&offset, (Vec*)&offset);
+        atn::Matrix3x4 offsetMatrix = atn::RotMatrixY(offsetRotation.y);
+        offset.fn_80011410(offsetMatrix);
         position += offset;
 
         SetRotation(rotation, direction);

@@ -5,6 +5,7 @@
 #include <revolution/nand/nand.h>
 
 #include "atn/LH_Binary.h"
+#include "boost/array.h"
 #include "atn/Task.h"
 
 class GameSaveBackground;
@@ -30,7 +31,7 @@ public:
     atn::LH_Binary mUnk50;           // +0x50, constructed at 0x803B90BC
     atn::LH_Binary mUnk58;           // +0x58, constructed at 0x803B90D4
     atn::LH_Binary mUnk60[8];        // +0x60, array built at 0x803B90F8, 0x8-byte elements
-    int mUnkA0[8];                   // +0xA0, speeds of the icons
+    boost::array<int, 8> mUnkA0;                   // +0xA0, speeds of the icons
     int mUnkC0;                      // +0xC0, number of icons
     wchar_t mUnkC4[32];              // +0xC4, text, cleared by the constructor
     wchar_t mUnk104[32];             // +0x104, text, cleared by the constructor

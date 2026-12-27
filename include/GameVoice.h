@@ -152,7 +152,8 @@ public:
     void fn_803EBBCC(CharaTask* chara);  // 0x803EBBCC, called when the character is destroyed
 
     // Inlined twice in 0x805A38F4; the name is descriptive.
-    static int GetMax() { return instance_ != 0 ? instance_->mUnk10C : 1; }
+    int GetUnk10C() const { return mUnk10C; }  // inlined in 0x805A38F4; the name is descriptive
+    static int GetMax() { return instance_ != 0 ? instance_->GetUnk10C() : 1; }
 
     static GameVoice* instance_;  // 0x8087F498
 
