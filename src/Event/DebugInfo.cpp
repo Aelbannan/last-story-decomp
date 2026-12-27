@@ -207,25 +207,6 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
     Config::instance_->mDrawSystemInfo = 2;
 }
 
-static inline const char* GetCameraName(int index) {
-    const char* name = "error";
-    switch (index) {
-    case 0:
-        name = "main";
-        break;
-    case 1:
-        name = "sub1";
-        break;
-    case 2:
-        name = "sub2";
-        break;
-    case 3:
-        name = "sub3";
-        break;
-    }
-    return name;
-}
-
 void DebugInfo::DrawSequence(DebugInfo* info) {
     Sequence* sequence = Manager::GetInstance()->fn_80112F54();
     if (sequence == 0) {
@@ -233,7 +214,21 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
     }
     char text[256];
     int row = 1;
-    const char* cameraName = GetCameraName(Manager::s_Instance->mActiveCamera);
+    const char* cameraName = "error";
+    switch (Manager::s_Instance->mActiveCamera) {
+    case 0:
+        cameraName = "main";
+        break;
+    case 1:
+        cameraName = "sub1";
+        break;
+    case 2:
+        cameraName = "sub2";
+        break;
+    case 3:
+        cameraName = "sub3";
+        break;
+    }
     int memory = sequence->mUnk288 / 1024;
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, "Event Info:", 0xFFFFFFFF, true);

@@ -712,7 +712,7 @@ void CosEditProtector::fn_801D7560(int playerType, CharaStatus* status, LayoutPa
     if (part == 0 || anime == 0 || anime->GetModel() == 0) {
         return;
     }
-    SetColorIcons(&Inventory::instance_->mUnkD380[playerType], mUnkB94, part, anime, -1);
+    fn_801D77A0(&Inventory::instance_->mUnkD380[playerType], mUnkB94, part, anime, -1);
     mUnkB94[8]->SetVisible(0);
 
     char name[0x40];
@@ -737,12 +737,6 @@ void CosEditProtector::fn_801D7560(int playerType, CharaStatus* status, LayoutPa
             mUnk1378->GetModel()->SetVariableFloat("unlock", 0.0f);
         }
     }
-}
-
-// 0x801D77A0
-void CosEditProtector::fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
-                                   atn::D3AnimeInstance* anime, int playerType) {
-    SetColorIcons(colors, icons, part, anime, playerType);
 }
 
 template <class T>
@@ -781,6 +775,19 @@ void CosEditProtector::SetColorIcons(Inventory::UnkD380* colors, atn::D3AnimeIns
         }
     }
     icons[8]->SetVisible(0);
+}
+
+// 0x801D77A0
+void CosEditProtector::fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+                                   atn::D3AnimeInstance* anime, int playerType) {
+    SetColorIcons(colors, icons, part, anime, playerType);
+}
+
+// The same for the other kind of layout. Inlined in 0x801D7560 and removed by the linker; the place of the two template
+// functions after 0x801D77A0 shows that it is here.
+void CosEditProtector::fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
+                                   atn::D3Anime* anime, int playerType) {
+    SetColorIcons(colors, icons, part, anime, playerType);
 }
 
 // 0x801D7DE8

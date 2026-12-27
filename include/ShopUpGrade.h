@@ -3,6 +3,7 @@
 #define SHOPUPGRADE_H
 
 #include "CharaTask.h"
+#include "Inventory.h"
 #include "ShopBase.h"
 #include "atn/static_vector.h"
 #include "db/EquipParam.h"
@@ -69,6 +70,7 @@ private:
     void AddExtraItem(const db::Item* item, int& newId);
     int fn_8058D998(Entry* entry, int addItem);         // 0x8058D998: pays, returns the id of the new item
     void fn_8058DB14();                                       // 0x8058DB14: makes the list
+    void AddArmor(const int& playerType, const Inventory::Equipment* equipment, unsigned int slot);  // inlined
     void fn_805969D8(int id, int playerType, int slot, int isKnown);  // 0x805969D8: adds an entry
     void fn_8059709C(int id, int playerType, int category);   // 0x8059709C: moves the cursor to an entry
     void fn_80597168(const Entry& entry, int& cursor, int& scroll);  // 0x80597168: finds it after sorting

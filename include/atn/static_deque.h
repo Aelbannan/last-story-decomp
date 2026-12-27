@@ -2,6 +2,8 @@
 #ifndef ATN_STATIC_DEQUE_H
 #define ATN_STATIC_DEQUE_H
 
+#include <boost/iterator/iterator_facade.hpp>
+
 namespace atn {
 
 // Fixed-capacity ring buffer: the count, N elements in place, then the index of the first element.
@@ -9,27 +11,18 @@ namespace atn {
 template <typename T, int N>
 class static_deque {
 public:
-    // Inlined in BattleTask::LoopExecute (0x800F3EF4) and 0x8047EA34.
-    class iterator {
+    // Inlined in BattleTask::LoopExecute (0x800F3EF4) and 0x8047EA34, where the code shows the casts of the facade.
+    class iterator : public boost::iterator_facade<iterator, T> {
     public:
         iterator(static_deque* deque, unsigned int index) : mDeque(deque), mIndex(index) {}
-        T& operator*() const { return (*mDeque)[mIndex]; }
-        T* operator->() const {
-            unsigned int index = (mDeque->mHead + mIndex) % N;
-            return &mDeque->mItems[index];
-        }
-        iterator& operator++() {
-            ++mIndex;
-            return *this;
-        }
-        iterator operator++(int) {
-            return iterator(mDeque, mIndex++);
-        }
-        bool operator==(const iterator& other) const { return mIndex == other.mIndex; }
-        bool operator!=(const iterator& other) const { return !(*this == other); }
 
     private:
+        friend class boost::iterator_core_access;
         friend class static_deque;
+        T& dereference() const { return (*mDeque)[mIndex]; }
+        void increment() { ++mIndex; }
+        bool equal(const iterator& other) const { return mIndex == other.mIndex; }
+
         static_deque* mDeque;
         unsigned int mIndex;
     };

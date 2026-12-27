@@ -196,6 +196,12 @@ struct WeaponNameLess {
     }
 };
 
+// Is the player wearing a dress, which covers the legs too. Inlined in both places; the name is descriptive. The weak
+// functions of Inventory at 0x801D80A0 show a function at this place that the linker removed.
+static int IsWearingDress(int playerType) {
+    return db::IsArmorDress(db::GetEquipParam(0, Inventory::GetInstance()->GetEquipment(playerType).mArmor[0].mNumber));
+}
+
 // 0x801D80BC
 void CosEditProtector::fn_801D80BC() {
     switch (mUnk1B98) {
@@ -239,7 +245,7 @@ void CosEditProtector::fn_801D80BC() {
             int playerType = fn_801CF334()->GetPlayerType();
             const ArmsParam* weapon = fn_801CFA5C(playerType, slot);
             fn_801E07A4(playerType, slot);
-            if (mUnkB4C.size() != 0) {
+            if (!mUnkB4C.empty()) {
                 if (weapon == 0) {
                     fn_80117228(11);
                     if (GameTask::instance_ != 0) {
@@ -285,22 +291,6 @@ void CosEditProtector::fn_801D80BC() {
         fn_80510D68(1, 3);
         if (old != mUnk80) {
             mUnk1B98 = mUnk80;
-        }
-    }
-}
-
-// The armor version of fn_801E7098, inlined in both places. The name is descriptive.
-inline void CosEditProtector::SelectArmor(const ArmorItem& item, int category, int& cursor, int& top) {
-    int row = cursor - top;
-    for (int i = 0; i < (int)mUnkB34[category].size(); i++) {
-        const ArmorItem& line = mUnkB34[category][i];
-        if (line.mCharaId == item.mCharaId && line.mNumber == item.mNumber) {
-            cursor = i;
-            top = i - row > 0 ? i - row : 0;
-            if (mUnkB34[category].size() < 10) {
-                top = 0;
-            }
-            return;
         }
     }
 }
@@ -548,7 +538,7 @@ void CosEditProtector::fn_801D9388() {
         fn_801DCF60(playerType, chara, 1, 1);
     }
     fn_801DC42C(playerType, chara, fn_801DCE88(playerType, 0, 1), 1, 1);
-    if (!db::IsArmorDress(db::GetEquipParam(0, Inventory::GetInstance()->GetEquipment(playerType).mArmor[0].mNumber))) {
+    if (!IsWearingDress(playerType)) {
         fn_801DC42C(playerType, chara, fn_801DCE88(playerType, 1, 1), 1, 1);
     }
     VFunc11(0);
@@ -774,7 +764,7 @@ void CosEditProtector::fn_801D94D0() {
             fn_801DCF60(playerType, chara, 1, 0);
         }
         fn_801DC42C(playerType, chara, fn_801DCE88(playerType, 0, 0), 0, 1);
-        if (!db::IsArmorDress(db::GetEquipParam(0, Inventory::GetInstance()->GetEquipment(playerType).mArmor[0].mNumber))) {
+        if (!IsWearingDress(playerType)) {
             fn_801DC42C(playerType, chara, fn_801DCE88(playerType, 1, 0), 0, 1);
         }
         mUnk1C54.push_back(member);
@@ -1485,6 +1475,23 @@ void CosEditProtector::fn_801E6EF0(int playerType, int category, int& cursor, in
                 top = 0;
             }
             break;
+        }
+    }
+}
+
+// The armor version of fn_801E7098, inlined in both places. The name is descriptive. The order of the weak functions
+// after 0x801D8560 shows that it is defined later in the file.
+void CosEditProtector::SelectArmor(const ArmorItem& item, int category, int& cursor, int& top) {
+    int row = cursor - top;
+    for (int i = 0; i < (int)mUnkB34[category].size(); i++) {
+        const ArmorItem& line = mUnkB34[category][i];
+        if (line.mCharaId == item.mCharaId && line.mNumber == item.mNumber) {
+            cursor = i;
+            top = i - row > 0 ? i - row : 0;
+            if (mUnkB34[category].size() < 10) {
+                top = 0;
+            }
+            return;
         }
     }
 }

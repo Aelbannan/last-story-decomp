@@ -126,6 +126,8 @@ public:
     void fn_801D7560(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);  // 0x801D7560
     void fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part,
                      atn::D3AnimeInstance* anime, int playerType);  // 0x801D77A0
+    void fn_801D77A0(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part, atn::D3Anime* anime,
+                     int playerType);
     // The same for both kinds of layout, 0x801D77A4 and 0x801D7AC0. The name is descriptive.
     template <class T>
     void SetColorIcons(Inventory::UnkD380* colors, atn::D3AnimeInstance** icons, LayoutPart* part, T* anime,
@@ -157,7 +159,7 @@ public:
     WeaponItem* fn_801DD12C(const NewCampTask::Member* member, int slot);  // 0x801DD12C: swaps with another member
     // Move the cursor to the line of an equipped item, the second to a given line.
     void fn_801E6EF0(int playerType, int category, int& cursor, int& top, int reset);
-    // The armor version of fn_801E7098, inlined; the name is descriptive.
+    // The armor version of fn_801E7098, always inlined; the name is descriptive.
     void SelectArmor(const ArmorItem& item, int category, int& cursor, int& top);
     void fn_801E6FC8(int playerType, int slot, int& cursor, int& top, int reset);
     void fn_801E7098(const WeaponItem& item, int slot, int& cursor, int& top);

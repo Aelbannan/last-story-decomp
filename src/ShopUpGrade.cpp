@@ -1028,8 +1028,16 @@ static bool IsShopArmor(int shopType, const EquipParam* armor) {
     return result;
 }
 
+// Adds an equipped armor to the list if this shop upgrades it. Inlined, the name is descriptive.
+inline void ShopUpGrade::AddArmor(const int& playerType, const Inventory::Equipment* equipment, unsigned int slot) {
+    const EquipParam* armor = db::GetEquipParam(slot, equipment->mArmor[slot].mNumber);
+    if (armor != 0 && IsShopArmor(mUnk25B68, armor)) {
+        fn_805969D8(db::GetItemIdByArmor(armor), playerType, slot, 1);
+    }
+}
+
 void ShopUpGrade::fn_8058DB14() {
-    Inventory* inventory = Inventory::instance_;
+    Inventory* inventory = Inventory::GetInstance();
     mUnk260A4.clear();
 
     atn::static_vector<int, 8> members;
@@ -1070,13 +1078,11 @@ void ShopUpGrade::fn_8058DB14() {
             }
         }
     } else if (mUnk26088 == CATEGORY_ARMOR) {
-        for (unsigned int i = 0; i < members.size(); i++) {
-            const Inventory::Equipment* equipment = &Inventory::instance_->mEquipment[members[i]];
+        for (int i = 0; i < members.size(); i++) {
+            const int& member = members[i];
+            const Inventory::Equipment* equipment = &Inventory::GetInstance()->GetEquipment(member);
             for (int j = 0; j < 2; j++) {
-                const EquipParam* armor = db::GetEquipParam(j, equipment->mArmor[j].mNumber);
-                if (armor != 0 && IsShopArmor(mUnk25B68, armor)) {
-                    fn_805969D8(db::GetItemIdByArmor(armor), members[i], j, 1);
-                }
+                AddArmor(member, equipment, j);
             }
         }
         for (int i = 0; i < Inventory::ITEM_MAX; i++) {
