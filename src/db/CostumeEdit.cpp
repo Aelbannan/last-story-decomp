@@ -67,17 +67,25 @@ struct TextureInfo {
     int mMaskNum;                        // +0x248
 };
 
-// Index of the part whose node name begins the name, or -1. The name is descriptive.
-static inline int FindPart(const db::CostumeEditInfo* info, const char* name) {
-    int num = info->mOptionNum;
-    int no = -1;
-    for (int i = 0; i < num; i++) {
-        if (info->mOptions[i].mParts == name) {
-            no = i;
+// Reads a line "hide" or "base_hide": the material and the names of the parts that hide it, up to the first that is not a
+// part. Inlined twice in 0x8020C5D4; the name is descriptive.
+static inline void ReadHideInfo(db::CostumeEditInfo::HideInfo& hide, const db::CostumeEditInfo* info, atn::Csv& csv) {
+    hide.mMaterial = csv.GetNextCell();
+    hide.mOptionNum = 0;
+    while (true) {
+        const char* name = csv.GetNextCell();
+        int no = -1;
+        for (int i = 0; i < info->mOptionNum; i++) {
+            if (info->mOptions[i].mParts == name) {
+                no = i;
+                break;
+            }
+        }
+        if (no < 0) {
             break;
         }
+        hide.mOptionNo[hide.mOptionNum++] = no;
     }
-    return no;
 }
 
 // The name is descriptive.
@@ -188,28 +196,10 @@ void fn_8020C5D4(db::CostumeEditInfo* info, const char* data, unsigned int size)
             }
             info->mColorNum++;
         } else if (strcmp(cell, "hide") == 0) {
-            db::CostumeEditInfo::HideInfo& hide = info->mHides[info->mHideNum];
-            hide.mMaterial = csv.GetNextCell();
-            hide.mOptionNum = 0;
-            while (true) {
-                int no = FindPart(info, csv.GetNextCell());
-                if (no < 0) {
-                    break;
-                }
-                hide.mOptionNo[hide.mOptionNum++] = no;
-            }
+            ReadHideInfo(info->mHides[info->mHideNum], info, csv);
             info->mHideNum++;
         } else if (strcmp(cell, "base_hide") == 0) {
-            db::CostumeEditInfo::HideInfo& hide = info->mBodyHides[info->mBodyHideNum];
-            hide.mMaterial = csv.GetNextCell();
-            hide.mOptionNum = 0;
-            while (true) {
-                int no = FindPart(info, csv.GetNextCell());
-                if (no < 0) {
-                    break;
-                }
-                hide.mOptionNo[hide.mOptionNum++] = no;
-            }
+            ReadHideInfo(info->mBodyHides[info->mBodyHideNum], info, csv);
             info->mBodyHideNum++;
         }
     } while (csv.NextLine());

@@ -114,9 +114,9 @@ Actor::Actor(Sequence* owner, const char* name, int id) : CommonData(owner, name
     memset(&mEyeMotion, 0, sizeof(mEyeMotion));
     mCharaPuppeteer = 0;
     mUnk18 = 0;
-    mMotionActions[0] = 0;
-    mMotionActions[1] = 0;
-    mMotionActions[2] = 0;
+    for (int i = 0; i < 3; i++) {
+        mMotionActions[i] = 0;
+    }
     mUnkC4 = lbl_807C7030;
     mUnkD0 = lbl_807C7030;
     mUnkDC = lbl_807C7030;
@@ -379,9 +379,9 @@ void Actor::load() {
         fn_8000E7B8(owner, id);
         break;
     }
-    mMotionActions[0] = 0;
-    mMotionActions[1] = 0;
-    mMotionActions[2] = 0;
+    for (int i = 0; i < 3; i++) {
+        mMotionActions[i] = 0;
+    }
 }
 
 void Actor::release() {
@@ -512,9 +512,9 @@ void Actor::fn_8000F1EC() {
     if (mIsSaved == 1) {
         return;
     }
-    mMotionActions[0] = 0;
-    mMotionActions[1] = 0;
-    mMotionActions[2] = 0;
+    for (int i = 0; i < 3; i++) {
+        mMotionActions[i] = 0;
+    }
     mUnkC4 = lbl_807C7030;
     mUnkDC = lbl_807C7030;
     mUnkE8 = lbl_807C7030;
@@ -537,7 +537,7 @@ void Actor::fn_8000F1EC() {
                       (mCharaPuppeteer->GetObject()->mColliCapsule.GetFlags() & 1);
         mUnk18Bit11 = mCharaPuppeteer->GetObject()->mStatus.mUnkE8.fn_801404E0(1);
         mUnk18Bit10 = mCharaPuppeteer->GetObject()->GetUnk12A5_04() != 0;
-        mUnk18Bit9 = mCharaPuppeteer->GetObject()->mMotionCommand.mUnk10 != 0;
+        mUnk18Bit9 = mCharaPuppeteer->GetObject()->mMotionCommand.GetUnk10() != 0;
         mUnk24.mNodeVars = mCharaPuppeteer->GetObject()->mModel.mNodeVariations;
         mUnk24.mUnk0C = mCharaPuppeteer->GetObject()->mUnk674;
         mUnk24.mUnk10 = mCharaPuppeteer->GetObject()->mPosition;

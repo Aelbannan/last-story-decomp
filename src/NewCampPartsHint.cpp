@@ -178,12 +178,12 @@ void NewCampPartsHint::Draw() {
                             "reference");
             }
         }
-        int state = mUnkD4;
-        if (state == STATE_LIST || state == STATE_TUTORIAL) {
+        if (mUnkD4 == STATE_LIST || mUnkD4 == STATE_TUTORIAL) {
+            int isTutorial = mUnkD4 != STATE_LIST;
             int row = mUnkEC - mUnkF0;
             sprintf(name, "item_cursor%d", row + 1);
             rect = mUnk11C->GetModel()->GetRect(name);
-            fn_805119CC(mUnkF4[row]->GetModel(), 0, list, &rect, state != STATE_LIST);
+            fn_805119CC(mUnkF4[row]->GetModel(), 0, list, &rect, isTutorial);
         }
         if (mUnk124->GetModel() != 0) {
             sprintf(name, "scroll_point");

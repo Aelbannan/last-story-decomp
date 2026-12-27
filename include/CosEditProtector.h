@@ -158,7 +158,7 @@ public:
     // Move the cursor to the line of an equipped item, the second to a given line.
     void fn_801E6EF0(int playerType, int category, int& cursor, int& top, int reset);
     // The armor version of fn_801E7098, inlined; the name is descriptive.
-    void SelectArmor(int category, int number, int charaId, int& cursor, int& top);
+    void SelectArmor(const ArmorItem& item, int category, int& cursor, int& top);
     void fn_801E6FC8(int playerType, int slot, int& cursor, int& top, int reset);
     void fn_801E7098(const WeaponItem& item, int slot, int& cursor, int& top);
     // Show the skills of a weapon or an armor.

@@ -290,11 +290,11 @@ void CosEditProtector::fn_801D80BC() {
 }
 
 // The armor version of fn_801E7098, inlined in both places. The name is descriptive.
-inline void CosEditProtector::SelectArmor(int category, int number, int charaId, int& cursor, int& top) {
+inline void CosEditProtector::SelectArmor(const ArmorItem& item, int category, int& cursor, int& top) {
     int row = cursor - top;
     for (int i = 0; i < (int)mUnkB34[category].size(); i++) {
         const ArmorItem& line = mUnkB34[category][i];
-        if (line.mCharaId == charaId && line.mNumber == number) {
+        if (line.mCharaId == item.mCharaId && line.mNumber == item.mNumber) {
             cursor = i;
             top = i - row > 0 ? i - row : 0;
             if (mUnkB34[category].size() < 10) {
@@ -389,28 +389,22 @@ void CosEditProtector::fn_801D8560() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13) && mUnkB34[mUnk1E4].size() != 0) {
         fn_80117228(18);
         mUnkB7C = 1;
-        int number = -1;
-        int charaId = -1;
+        ArmorItem item;
         if (mUnkB34[mUnk1E4].size() != 0) {
-            const ArmorItem& item = mUnkB34[mUnk1E4][mUnk80];
-            number = item.mNumber;
-            charaId = item.mCharaId;
+            item = mUnkB34[mUnk1E4][mUnk80];
         }
         fn_801DD26C(fn_801CF334()->GetPlayerType());
-        SelectArmor(mUnk1E4, number, charaId, mUnk80, mUnk88);
+        SelectArmor(item, mUnk1E4, mUnk80, mUnk88);
         fn_801E6714();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12) && mUnkB34[mUnk1E4].size() != 0) {
         fn_80117228(18);
         mUnkB7C = 0;
-        int number = -1;
-        int charaId = -1;
+        ArmorItem item;
         if (mUnkB34[mUnk1E4].size() != 0) {
-            const ArmorItem& item = mUnkB34[mUnk1E4][mUnk80];
-            number = item.mNumber;
-            charaId = item.mCharaId;
+            item = mUnkB34[mUnk1E4][mUnk80];
         }
         fn_801DD26C(fn_801CF334()->GetPlayerType());
-        SelectArmor(mUnk1E4, number, charaId, mUnk80, mUnk88);
+        SelectArmor(item, mUnk1E4, mUnk80, mUnk88);
         fn_801E6714();
     } else {
         int old = mUnk80;

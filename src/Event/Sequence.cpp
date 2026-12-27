@@ -511,7 +511,7 @@ void Sequence::fn_8053F81C() {
     mPaths.Load();
     mActors.Load();
     if (!mUnk68.empty()) {
-        int position = mUnk68.rfind('_');
+        int position = mUnk68.find_last_of('_');
         if (position == std::string::npos) {
             mUnk68 = atn::FileGetNameWithoutExtension(mUnk68) + "_xx.u16";
         } else if (mUnk68.substr(position).size() == 7) {

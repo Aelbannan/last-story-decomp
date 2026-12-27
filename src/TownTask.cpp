@@ -16,8 +16,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* fileName);  // creates the task of the small map
-
 TownTask* TownTask::instance_;
 
 // Not in the game, because 0x8049D704 creates the task itself; the name is in LastWorld_tools.rso.
@@ -35,7 +33,7 @@ TownTask::TownTask(atn::Task* parent, int type, int id, int subId)
       mBlockY(0), mUnk250(3), mUnk254(3) {
     instance_ = this;
     mUnk0F8 = 1;
-    mMiniMap = fn_804A7EA4(this, "boot/minimap_town.csv");
+    mMiniMap = MiniMapTask::fn_804A7EA4(this, "boot/minimap_town.csv");
 }
 
 // 0x805B6EB0
@@ -281,9 +279,9 @@ TownTask::VisibleSet TownTask::fn_805B8280(int x, int y, int first) {
         if (difference.GetSquareLength() < 900.0f) {
             set.mCells[0] = 1 * mWidth + 4;
             set.mCells[1] = 1 * mWidth + 3;
-            set.mCells[2] = 1 * mWidth + 5;
-            set.mCells[3] = 2 * mWidth + 3;
-            set.mCells[4] = 2 * mWidth + 4;
+            set.mCells[2] = 2 * mWidth + 3;
+            set.mCells[3] = 2 * mWidth + 4;
+            set.mCells[4] = 1 * mWidth + 5;
             set.mCells[5] = 2 * mWidth + 5;
             set.mCells[6] = -1;
             set.mCells[7] = -1;
