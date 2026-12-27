@@ -1459,6 +1459,3 @@ bool Em403WarLion::vfunc55() {
     return false;
 }
 
-float Em403WarLion::GetConditionEffScale() const {
-    return 3.6f;
-}

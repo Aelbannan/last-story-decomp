@@ -26,7 +26,7 @@ public:
 
     EnemyTrista(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~EnemyTrista();                               // slot 0  0x8035DE10
+    virtual ~EnemyTrista() {}                            // slot 0  0x8035DE10
     virtual bool Query();                                 // slot 1  0x8035C0E4
     virtual void LoopExecute();                           // slot 2  0x8035C47C
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8035D7D4

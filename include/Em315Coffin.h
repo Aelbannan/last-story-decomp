@@ -125,7 +125,7 @@ public:
     virtual void vfunc8();                                // slot 8  0x80313FC0
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80316034
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80313FE8
-    virtual float vfunc38();                              // slot 38 0x803161F0
+    virtual float vfunc38() { return atn::math::DegreeToRadian(210.0f); }  // slot 38 0x803161F0
     virtual void vfunc61();                               // slot 61 0x803140C0
     virtual void SetActionMode(int mode);                 // slot 62 0x80314130
     virtual void vfunc63();                               // slot 63 0x80314384
@@ -136,7 +136,6 @@ public:
     void fn_80315654();                                     // moves the collision capsule
     void fn_80315964();                                     // starts the effects of the ray
     void fn_80315FE0();                                     // stops them
-
 
     AiParam mUnk14D4;               // +0x14D4, copy of the parameters of its type (0x80313690)
     atn::EfpFile mUnk1564;          // +0x1564, constructed at 0x80313578

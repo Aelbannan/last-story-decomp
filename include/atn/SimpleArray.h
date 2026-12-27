@@ -107,6 +107,7 @@ public:
         return *this;
     }
 
+    const T* GetData() const { return mData; }
     T* GetData() { return mData; }  // 0x803C7D18 where it is not inlined; the name is descriptive
 
     T& operator[](unsigned int index) { return mData[index]; }

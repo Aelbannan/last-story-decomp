@@ -1463,4 +1463,3 @@ bool Em203GreaterDaemonRedMp::fn_802A49C8() {
     return mPosition.y > 30.0f;
 }
 
-Em203GreaterDaemonRedMp::~Em203GreaterDaemonRedMp() {}

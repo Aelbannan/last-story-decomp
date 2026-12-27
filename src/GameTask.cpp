@@ -126,7 +126,6 @@ const AiNumbers* fn_8021CF08(int id, int no);
 // Instances of other classes. The original names are unknown.
 extern int lbl_8087DD64;
 extern atn::PostFxManager* lbl_8087EF8C;
-extern int lbl_8087F438;  // the time of the start is stored
 extern GameSaveData* lbl_8087F460;  // save data for the next GameTask
 extern int lbl_8087F470;
 extern ShopBuySell* lbl_8087F9C8;
@@ -589,9 +588,10 @@ static const CharaParam* GetPlayerParam(int playerType) {
 
 // 0x80366E54
 bool GameTask::Query() {
-    if (lbl_8087F438 == 0) {
-        lbl_8087F438 = 1;
-        lbl_8087F534->mUnk60.Start();
+    static int isStarted = 0;  // 0x8087F438, the time of the start is stored
+    if (isStarted == 0) {
+        isStarted = 1;
+        lbl_8087F534->StartLoad();
     }
     atn::Loader::sInstance->SetNowLoading(1);
     if (mUnk10DC == 0) {
@@ -737,8 +737,8 @@ bool GameTask::Query() {
             mFadeColor->mActive = 1;
             mFadeState = 2;
             mUnk5760 = 4;
-            lbl_8087F534->mUnk60.End();
-            lbl_8087F438 = 0;
+            lbl_8087F534->EndLoad();
+            isStarted = 0;
             if (stageSelectData_.mEnable != 0) {
                 stageSelectData_.mEnable = 0;
             }
@@ -746,7 +746,7 @@ bool GameTask::Query() {
                 HomeButtonMenu::instance_->mIsEnabled = 1;
             }
             if (IsFinishedDungeon(mOption.mMapType, mOption.mMapId, mOption.mMapSubId)) {
-                PlayerTask* player = PlayerManager::instance_->GetHead();
+                CharaTask* player = PlayerManager::instance_->GetHead();
                 if (player != 0) {
                     const MapIdTable* table =
                         db::GetMapIdTableFromId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
@@ -912,7 +912,7 @@ void GameTask::LoopExecute() {
             if (mFadeCapture->mActive == 0) {
                 mFadeCapture->mActive = 1;
             }
-            lbl_8087F534->mUnk60.Start();
+            lbl_8087F534->StartLoad();
             char name[0x100];
             MapTask::GetMapNameFromId(name, mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId);
             char path[0x100];
@@ -1239,7 +1239,7 @@ void GameTask::LoopExecute() {
                 }
             }
             if (IsFinishedDungeon(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId, mNextSceneInfo.mMapSubId)) {
-                PlayerTask* player = PlayerManager::instance_->GetHead();
+                CharaTask* player = PlayerManager::instance_->GetHead();
                 if (player != 0) {
                     const MapIdTable* table =
                         db::GetMapIdTableFromId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
@@ -1313,7 +1313,7 @@ void GameTask::LoopExecute() {
                 GameBgm::instance_->fn_8037D3E8(0, 16, 45);
             }
             HomeButtonMenu::instance_->mIsEnabled = 1;
-            lbl_8087F534->mUnk60.End();
+            lbl_8087F534->EndLoad();
             break;
         }
         }
@@ -2051,7 +2051,7 @@ void GameTask::fn_8036CC90() {
         float length = mCamera.mCamera.mUnk4C;
         if (length < 25.0f) {
             float rate = length / 25.0f;
-            render.mUnk1C = rate * (GetCurrentMap()->mUnk0F0 - 1.0f) + 1.0f;
+            render.mUnk1C = atn::Lerp(1.0f, GetCurrentMap()->mUnk0F0, rate);
         }
         atn::RenderConfig::instance_->SetDof(render);
     }

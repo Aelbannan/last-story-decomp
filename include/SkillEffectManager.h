@@ -63,6 +63,7 @@ public:
     void fn_8059D01C(CharaTask* chara);  // group 18
     void fn_8059D070(CharaTask* chara);  // group 19
     void fn_8059D0C4(CharaTask* chara);  // group 20
+    int CountType4(const CharaTask* player);  // the same for the skill type 4, inlined
     void fn_8059D17C();
     void fn_8059D26C(int a);
     void fn_8059D3B4(CharaTask* chara);

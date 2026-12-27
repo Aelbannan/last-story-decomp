@@ -38,7 +38,7 @@ public:
 
     Em203GreaterDaemonRedMp(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~Em203GreaterDaemonRedMp();                   // slot 0  0x802A4A04
+    virtual ~Em203GreaterDaemonRedMp() {}                 // slot 0  0x802A4A04
     virtual bool Query();                                 // slot 1  0x8029CF00
     virtual void LoopExecute();                           // slot 2  0x8029D7AC
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8029DEF8

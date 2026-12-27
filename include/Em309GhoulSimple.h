@@ -37,7 +37,7 @@ public:
 
     Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~Em309GhoulSimple();                          // slot 0  0x8030A07C
+    virtual ~Em309GhoulSimple() {}                        // slot 0  0x8030A07C
     virtual bool Query();                                 // slot 1  0x80305EDC
     virtual void LoopExecute();                           // slot 2  0x8030646C
     virtual void Draw();                                  // slot 3  0x803066F0
@@ -47,7 +47,7 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x80308E6C
     virtual void UpdateDamageSphere();                    // slot 19 0x80309698
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x80309704
-    virtual float GetConditionEffScale() const;           // slot 34 0x8030A074
+    virtual float GetConditionEffScale() const { return 3.0f; }  // slot 34 0x8030A074
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x803097AC
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x803098D0
     virtual void vfunc61();                               // slot 61 0x80306AF8

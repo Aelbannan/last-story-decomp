@@ -57,13 +57,13 @@ public:
     virtual void UpdateDamageSphere();                    // slot 19 0x8028A5D4
     virtual atn::Vector3 vfunc20();                       // slot 20 0x80291440
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x8028A97C
-    virtual float GetConditionEffScale() const;           // slot 34 0x80293730
+    virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x80293730
     virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48 0x802936B4
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x80293368
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x8029350C
-    virtual float GetMeteorCameraAddScale() const;        // slot 51 0x802936AC
+    virtual float GetMeteorCameraAddScale() const { return -6.0f; }  // slot 51 0x802936AC
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x8029358C
-    virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x802936A4
+    virtual float GetKagenuiCameraAddScale() const { return 0.4f; }  // slot 53 0x802936A4
     virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;  // slot 54 0x80293694
     virtual bool vfunc55();                               // slot 55 0x80289F98
 
@@ -116,7 +116,6 @@ public:
     void UpdateGroundWait();  // action mode 14, inlined in LoopExecute (0x80288E38), the name is descriptive
     bool IsStunEnable(int mode) const;
     bool IsWaitEnd();
-
 
     CharaTask* mUnk14B0;               // +0x14B0, target
     int mUnk14B4;                      // +0x14B4, step of the action

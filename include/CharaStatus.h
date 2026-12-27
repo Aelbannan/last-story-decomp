@@ -100,7 +100,7 @@ public:
     // 0x8029F3AC: mHP as a part of its maximum.
     float fn_8029F3AC() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
     // Weak function in the game, name unknown: is condition 4 set.
-    bool fn_8029597C() const { return (mUnk0C >> 2) & 1; }  // 0x8029597C
+    bool fn_8029597C() const { return (mUnk0C & 4) == 4; }  // 0x8029597C
     // Weak function in the game, name unknown: are all bits of condition set.
     bool fn_8013A16C(unsigned int condition) const { return (mUnk0C & condition) == condition; }  // 0x8013A16C
 
@@ -121,7 +121,6 @@ public:
     bool IsUnkA() const {
         return fn_80316F74() || (mUnk0C & 0x800000) == 0x800000 || (mUnk0C & 0x1000000) == 0x1000000;
     }
-
 
     float mHP;                 // +0x04, debug label "HP"
     float mUnk08;              // +0x08

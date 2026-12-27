@@ -254,6 +254,9 @@ public:
     void Update();                                       // 0x80145334, per-frame part of every LoopExecute, 118 calls
     void fn_80148B38(float a);  // a is not used
     DamageSphere* fn_80148B0C(int index);                // one of mDamageSpheres, 0 out of range
+    bool IsShieldShown();                                // inlined in DrawRegister, the name is descriptive
+    void UpdateDamageInfos();                            // this and the next are inlined in Update, names descriptive
+    void UpdateDissolve();
     void DrawRegister();                                 // 0x80149A30, the common part of every Draw, 59 calls
     void fn_8014C0B4(int index, int motionNo);           // sets an entry of mUnk484 and its speed
     void fn_8014FD30();                                  // called after the common motions are set
@@ -674,8 +677,7 @@ public:
     bool IsUnkP() const { return mCharaId == 700023; }
     // Inlined in 0x80149A30, the name is descriptive.
     bool IsPartVisible(int kind) const {
-        unsigned int mask = 1 << kind;
-        return (mUnk6A0 & mask) == mask;
+        return (mUnk6A0 & (1u << kind)) == (1u << kind);
     }
     int GetUnk12A7_04() const { return mUnk12A7_04; }                  // 0x80148334
     int GetUnk12A4_40() const { return mUnk12A4_40; }                  // 0x8014969C

@@ -20,7 +20,7 @@ class Em206EggMonster : public EnemyTask {
 public:
     Em206EggMonster(atn::Task* parent, int charaId);
 
-    virtual ~Em206EggMonster();                           // slot 0  0x802C7AA8
+    virtual ~Em206EggMonster() {}                         // slot 0  0x802C7AA8
     virtual bool Query();                                 // slot 1  0x802C0F28
     virtual void LoopExecute();                           // slot 2  0x802C1208
     virtual void ControlMotion();                         // slot 7  0x802C2B68
@@ -29,7 +29,7 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x802C5068
     virtual void UpdateDamageSphere();                    // slot 19 0x802C5D4C
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802C3DF8
-    virtual float GetConditionEffScale() const;           // slot 34 0x802C7AA0
+    virtual float GetConditionEffScale() const { return 4.0f; }  // slot 34 0x802C7AA0
     virtual bool HasWeakPoint(wchar_t* name) const;       // slot 44 0x802C2AE8
     virtual bool vfunc55();                               // slot 55 0x802C7A60
     virtual void vfunc57();                               // slot 57 0x802C46BC

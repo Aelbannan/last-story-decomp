@@ -31,7 +31,7 @@ public:
 
     Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~Em204MulueMp();                              // slot 0  0x802B73FC
+    virtual ~Em204MulueMp() {}                            // slot 0  0x802B73FC
     virtual bool Query();                                 // slot 1  0x802B28BC
     virtual void LoopExecute();                           // slot 2  0x802B2F64
     virtual void Draw();                                  // slot 3  0x802B3248

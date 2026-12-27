@@ -653,5 +653,3 @@ void EnemyTrista::fn_8035DC58(int enable, float time) {
         atn::SE::Play("SE_PC006_003", mPosition, 1.0f, 0, -1);
     }
 }
-
-EnemyTrista::~EnemyTrista() {}

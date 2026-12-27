@@ -1234,6 +1234,3 @@ void Em202ForestSpider::fn_802797DC() {
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
 }
 
-float Em202ForestSpider::GetConditionEffScale() const {
-    return 5.0f;
-}

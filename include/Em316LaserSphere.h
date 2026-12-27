@@ -23,7 +23,8 @@ class Em316LaserSphere : public EnemyTask {
 public:
     Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~Em316LaserSphere();                          // slot 0  0x8031AF88
+    // The destructor (slot 0, 0x8031AF88) is not declared: it stands behind vector<unsigned long>::insert, where
+    // the compiler puts one that it makes itself; one written in the class would come before it.
     virtual bool Query();                                 // slot 1  0x803165EC
     virtual void LoopExecute();                           // slot 2  0x80316A68
     virtual void Draw();                                  // slot 3  0x80317040

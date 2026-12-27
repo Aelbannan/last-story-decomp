@@ -568,4 +568,3 @@ int Em101LittleZesyaSecond::GetOverrideAttackBonus(int a, const CharaTask* b) co
     return -1;
 }
 
-Em101LittleZesyaSecond::~Em101LittleZesyaSecond() {}

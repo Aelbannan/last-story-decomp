@@ -63,10 +63,7 @@ void PickTask::LoopExecute() {
     bool playerFlag = player->GetUnk12A4_80() == 1;
     memset(mFlags, 0, sizeof(mFlags));
 
-    int charaNum = BattleTask::instance_->mCharaNum;
-    if (charaNum >= CHARA_MAX) {
-        charaNum = CHARA_MAX;
-    }
+    int charaNum = MIN(BattleTask::instance_->GetCharaNum(), CHARA_MAX);
 
     int activeCount = 0;
     for (int i = 0; i < charaNum; i++) {
@@ -146,13 +143,14 @@ void PickTask::LoopExecute() {
                 for (unsigned int j = 0; j < scene->mUnkF4.size(); j++) {
                     const gs::AiArea& area = scene->mUnkF4[j];
                     if (area.mUnk24 == pick.mSafeAreaId || area.mUnk24 == pick.mUnsafeAreaId) {
+                        const atn::Sphere& sphere = chara->mUnk614;
                         atn::ColliBoxBound box;
                         box.mMatrix.SetIdentity();
                         box.mMatrix.fn_80149624(area.mRotationY);
                         box.mMatrix.SetTranslation(area.mPosition + atn::Vector3(0.0f, area.mSize.y, 0.0f));
                         box.mHalfSize = area.mSize;
                         box.mHalfSize.y += 10.0f;
-                        if (atn::fn_80051CD8(chara->mUnk614, box)) {
+                        if (atn::fn_80051CD8(sphere, box)) {
                             if (area.mUnk24 == pick.mSafeAreaId) {
                                 inSafe = 1;
                                 break;
@@ -209,15 +207,15 @@ void PickTask::LoopExecute() {
             toPlayer.fn_800F7FF0();
         }
 
-        float nearRadius = 5.0f + (chara->mUnk5B0 + player->mUnk5B0);
+        float nearRadius = 5.0f + (chara->GetUnk5B0() + player->GetUnk5B0());
         int isInactive = pick.fn_8011D21C() == 1;
         bool isAlertState = 4 <= pick.mState && pick.mState <= 6;
         bool isState4Or5 = 4 <= pick.mState && pick.mState <= 5;
         bool inNear = playerDistSq < nearRadius * nearRadius;
         bool inDetect = playerDistSq < pick.mDetectRadius * pick.mDetectRadius;
+        int seesPlayer = mFlags[i][playerIndex] & 1;
         int spottedByAlly = 0;
         int spottedPlayer = 0;
-        int seesPlayer = mFlags[i][playerIndex] & 1;
 
         if (player->mCtrlMode == 6 && (player->GetUnk560() == 6 || player->GetUnk560() == 7)) {
             playerFlag = true;

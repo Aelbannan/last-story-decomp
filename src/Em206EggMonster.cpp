@@ -1208,8 +1208,3 @@ bool Em206EggMonster::vfunc55() {
     return false;
 }
 
-float Em206EggMonster::GetConditionEffScale() const {
-    return 4.0f;
-}
-
-Em206EggMonster::~Em206EggMonster() {}

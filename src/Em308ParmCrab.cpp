@@ -869,10 +869,3 @@ void Em308ParmCrab::fn_802FC2E0(CharaTask* target) {
     }
 }
 
-float Em308ParmCrab::GetConditionEffScale() const {
-    return 3.5f;
-}
-
-float Em308ParmCrab::vfunc22() {
-    return 8.0f;
-}

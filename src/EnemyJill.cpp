@@ -922,5 +922,3 @@ void EnemyJill::fn_803333BC() {
     atn::EffectManager::instance_->PlayEfp(mUnk17A4, &mModel, 1.0f);
 }
 
-EnemyJill::~EnemyJill() {
-}

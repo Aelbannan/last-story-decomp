@@ -149,6 +149,20 @@ int SkillEffectManager::IsLoading() {
     return loading;
 }
 
+// Number of effects of the skill type 4 on the side of the character, like fn_8059D310 for type 5. Inlined in LoopExecute,
+// the name is descriptive.
+inline int SkillEffectManager::CountType4(const CharaTask* player) {
+    int count = 0;
+    for (int j = 0; j < 32; j++) {
+        if (mEffects[j].mOwner != 0 && mEffects[j].mOwner->fn_8016F3D0(player, 1)) {
+            if (mEffects[j].mSkill != 0 && fn_8021A960(mEffects[j].GetSkill())) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
 // 0x8059B32C
 void SkillEffectManager::LoopExecute() {
     SkillEffect* effects = mEffects;
@@ -169,21 +183,7 @@ void SkillEffectManager::LoopExecute() {
         fn_8059D26C(0);
     }
     if (GameTask::instance_ != 0 && player != 0) {
-        int count = 0;
-        for (int j = 0; j < 32; j++) {
-            if (mEffects[j].mOwner != 0 && mEffects[j].mOwner->fn_8016F3D0(player, 1)) {
-                const db::SkillBase* skill = mEffects[j].mSkill;
-                if (skill != 0) {
-                    if (mEffects[j].fn_8059A268()) {
-                        skill = mEffects[j].GetUnk080();
-                    }
-                    if (fn_8021A960(skill)) {
-                        count++;
-                    }
-                }
-            }
-        }
-        GameTask::instance_->SetGlobalFlag(199, count, 0);
+        GameTask::instance_->SetGlobalFlag(199, CountType4(player), 0);
     }
 }
 

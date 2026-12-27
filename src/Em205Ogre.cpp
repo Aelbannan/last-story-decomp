@@ -579,4 +579,3 @@ boost::function<void()> Em205Ogre::GetSpecialWallSlashFunc(CharaTask* chara) {
                        new (MEMORY_TAG_0, "", "", 0) chr::ControlWallSlash(chara, target, &direction));
 }
 
-Em205Ogre::~Em205Ogre() {}

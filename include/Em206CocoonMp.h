@@ -19,7 +19,7 @@ class Em206CocoonMp : public SpecialEnemyBase {
 public:
     Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~Em206CocoonMp();                             // slot 0  0x802C0B68
+    virtual ~Em206CocoonMp() {}                           // slot 0  0x802C0B68
     virtual bool Query();                                 // slot 1  0x802BABCC
     virtual void LoopExecute();                           // slot 2  0x802BADB0
     virtual void UpdateCollision();                       // slot 6  0x802BCE84
@@ -30,7 +30,7 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x802BBCDC
     virtual void UpdateDamageSphere();                    // slot 19 0x802BC240
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x802BB368
-    virtual float GetConditionEffScale() const;           // slot 34 0x802C0B60
+    virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x802C0B60
     virtual bool vfunc55();                               // slot 55 0x802C0B20
     virtual void vfunc57();                               // slot 57 0x802BDFF8
     virtual void vfunc61();                               // slot 61 0x802BB3B8

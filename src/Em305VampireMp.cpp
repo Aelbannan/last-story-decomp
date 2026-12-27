@@ -423,4 +423,3 @@ void Em305VampireMp::vfunc69() {
     }
 }
 
-void Em305VampireMp::vfunc64() {}

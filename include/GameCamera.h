@@ -436,7 +436,6 @@ public:
     }
 
     const atn::Vector3& GetUnk8A4() const { return mUnk8A4; }   // inlined in 0x803903E0
-    const atn::Vector3& GetUnk8BC() const { return mUnk8BC; }   // inlined in 0x80390A88
     float GetUnk8A0() const { return mUnk8A0; }                  // inlined in 0x80387DE4
     int GetMode() const { return mMode; }                        // 0x803D6F70, weak
     const atn::Camera& GetCamera() const { return mCamera; }  // 0x803D6EEC, weak

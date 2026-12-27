@@ -17,7 +17,7 @@ class Em101LittleZesyaSecond : public EnemyTask {
 public:
     Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~Em101LittleZesyaSecond();                    // slot 0  0x80262840
+    virtual ~Em101LittleZesyaSecond() {}                  // slot 0  0x80262840
     virtual bool Query();                                 // slot 1  0x80260218
     virtual void LoopExecute();                           // slot 2  0x802604E0
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80260EBC

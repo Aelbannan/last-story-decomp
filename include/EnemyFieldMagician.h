@@ -20,7 +20,7 @@ class EnemyFieldMagician : public EnemyTask {
 public:
     EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~EnemyFieldMagician();                  // slot 0  0x8032DDD0
+    virtual ~EnemyFieldMagician() {}                // slot 0  0x8032DDD0
     virtual bool Query();                           // slot 1  0x8032C850
     virtual void LoopExecute();                     // slot 2  0x8032CBFC
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8032D5EC

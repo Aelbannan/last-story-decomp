@@ -601,6 +601,3 @@ void Em315Coffin::SetMindows(atn::MindowsFolder* folder) {
     rayFolder->AddInt("Frame", &mFrame, 0, 99999, 1, 0, 0);
 }
 
-float Em315Coffin::vfunc38() {
-    return atn::math::DegreeToRadian(210.0f);
-}

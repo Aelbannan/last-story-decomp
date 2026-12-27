@@ -32,7 +32,7 @@ public:
 
     EnemyTasha(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~EnemyTasha();                                // slot 0  0x8035B42C
+    virtual ~EnemyTasha() {}                              // slot 0  0x8035B42C
     virtual bool Query();                                 // slot 1  0x80355C98
     virtual void LoopExecute();                           // slot 2  0x803563E4
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x8035B034

@@ -20,7 +20,7 @@ class Em205Ogre : public SpecialEnemyBase {
 public:
     Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~Em205Ogre();                                 // slot 0  0x802BA898
+    virtual ~Em205Ogre() {}                               // slot 0  0x802BA898
     virtual bool Query();                                 // slot 1  0x802B7970
     virtual void LoopExecute();                           // slot 2  0x802B7CE0
     virtual void Draw();                                  // slot 3  0x802B7DE8

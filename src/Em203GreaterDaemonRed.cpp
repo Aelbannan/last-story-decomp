@@ -537,8 +537,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 0x16 || mActionMode == 2 || mActionMode == 0x17) {
         return;
     }
-    unsigned int condition = mStatus.mUnk0C & 4;
-    bool down = condition == 4;
+    bool down = mStatus.fn_8029597C();
     info.mUnk10 = lbl_807C7030;
     info.mUnk50 |= 0x10;
     fn_80151448(info);
@@ -558,7 +557,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
                 SetUnk1530(atn::Vector3(0.0f, -80.0f, 0.0f));
                 atn::EffectManager::instance_->GroupClear(this, -2, 1);
             }
-        } else if (!down && (mStatus.mUnk0C & 4) == 4) {
+        } else if (!down && mStatus.fn_8029597C()) {
             ResetAction();
             mActionMode = 0x13;
             SetControlMode(3);
@@ -1530,18 +1529,3 @@ float Em203GreaterDaemonRed::GetKagenuiTargetRotate(const atn::Vector3& a) const
     return 0.9424779f + mRotation.y;
 }
 
-float Em203GreaterDaemonRed::GetKagenuiCameraAddScale() const {
-    return 0.7f;
-}
-
-float Em203GreaterDaemonRed::GetMeteorCameraAddScale() const {
-    return -7.0f;
-}
-
-float Em203GreaterDaemonRed::GetConditionEffScale() const {
-    return 4.0f;
-}
-
-float Em203GreaterDaemonRed::GetSpecialAttackLimit() {
-    return 100.0f;
-}

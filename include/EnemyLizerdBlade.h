@@ -16,7 +16,7 @@ class EnemyLizerdBlade : public EnemyTask {
 public:
     EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~EnemyLizerdBlade();                    // slot 0  0x80334ACC
+    virtual ~EnemyLizerdBlade() {}                  // slot 0  0x80334ACC
     virtual bool Query();                           // slot 1  0x8033385C
     virtual void LoopExecute();                     // slot 2  0x80333A6C
     virtual void ControlMotion();                   // slot 7  0x803349D8

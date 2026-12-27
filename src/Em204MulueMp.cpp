@@ -1058,4 +1058,3 @@ void Em204MulueMp::SetSyncState(const SyncState* state) {
     }
 }
 
-Em204MulueMp::~Em204MulueMp() {}

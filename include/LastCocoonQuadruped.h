@@ -22,7 +22,7 @@ class LastCocoonQuadruped : public EnemyTask {
 public:
     LastCocoonQuadruped(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~LastCocoonQuadruped();                       // slot 0, 0x80468D48
+    virtual ~LastCocoonQuadruped() {}                     // slot 0, 0x80468D48
     virtual bool Query();                                 // slot 1, 0x8045FE70
     virtual void LoopExecute();                           // slot 2, 0x80460458
     virtual void Draw();                                  // slot 3, 0x80460A90
@@ -33,7 +33,7 @@ public:
     virtual void InitDamageSphere();                      // slot 18, 0x80460F18
     virtual void UpdateDamageSphere();                    // slot 19, 0x80461398
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23, 0x80460EF0
-    virtual float GetConditionEffScale() const;           // slot 34, 0x80468D40
+    virtual float GetConditionEffScale() const { return 3.0f; }  // slot 34, 0x80468D40
     virtual bool vfunc55();                               // slot 55, 0x80468D18
 
 private:

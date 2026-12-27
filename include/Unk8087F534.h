@@ -29,6 +29,9 @@ public:
     };
 
     Unk8087F534();              // 0x805A6B58
+    // The start of the game, inlined in 0x80366E54 and GameTask::LoopExecute; the names are descriptive.
+    void StartLoad() { mUnk60.Start(); }
+    void EndLoad() { mUnk60.End(); }
     void fn_805A6BD8();         // empty, called at the start of a frame
     void fn_805A6BDC();         // converts the times, called at the end of a frame
     float fn_805A6D14() const;  // frames in one second

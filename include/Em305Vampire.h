@@ -37,10 +37,10 @@ public:
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x802E9DEC
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802E9FC8
     virtual void vfunc57();                         // slot 57 0x802EB9F8
-    virtual void vfunc61();                         // slot 61 0x802EC66C
-    virtual void SetActionMode(int mode);           // slot 62 0x802EC668
-    virtual void vfunc63();                         // slot 63 0x802EC664
-    virtual void vfunc64();                         // slot 64 0x802EC660
+    virtual void vfunc61() {}                       // slot 61 0x802EC66C
+    virtual void SetActionMode(int mode) {}         // slot 62 0x802EC668
+    virtual void vfunc63() {}                       // slot 63 0x802EC664
+    virtual void vfunc64() {}                       // slot 64 0x802EC660
     virtual void vfunc69();                         // slot 69 0x802EA994, new
 
     // Names unknown. The mode is mActionMode.

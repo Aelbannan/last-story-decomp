@@ -821,6 +821,32 @@ void BattleTask::fn_800F3D28() {
     ClearCharaData();
 }
 
+// Inlined in LoopExecute, the names are descriptive.
+inline void BattleTask::UpdateBullets() {
+    for (unsigned int i = 0; i < BULLET_MAX; i++) {
+        mBullet[i].ClearUnk2000000();
+        if (mBullet[i].IsUsed()) {
+            mBullet[i].vfunc2();
+        }
+    }
+    for (unsigned int i = 0; i < HOMING_BULLET_MAX; i++) {
+        if (mHomingBullet[i].IsUsed()) {
+            mHomingBullet[i].vfunc2();
+        }
+    }
+}
+
+inline void BattleTask::UpdateUnkCBAC() {
+    for (UnkCBB0* it = mUnkCBAC.begin(); it != mUnkCBAC.end();) {
+        it->mUnk04--;
+        if (it->mUnk04 <= 0) {
+            mUnkCBAC.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
 // 0x800F3EF4
 void BattleTask::LoopExecute() {
     if (PlayerManager::instance_ == 0 || EnemyManager::instance_ == 0) {
@@ -995,25 +1021,8 @@ void BattleTask::LoopExecute() {
         fn_80103600(PlayerManager::instance_->GetHead());
         PlayerManager::instance_->GetHead()->fn_80154488();
     }
-    for (unsigned int i = 0; i < BULLET_MAX; i++) {
-        mBullet[i].ClearUnk2000000();
-        if (mBullet[i].IsUsed()) {
-            mBullet[i].vfunc2();
-        }
-    }
-    for (unsigned int i = 0; i < HOMING_BULLET_MAX; i++) {
-        if (mHomingBullet[i].IsUsed()) {
-            mHomingBullet[i].vfunc2();
-        }
-    }
-    for (UnkCBB0* it = mUnkCBAC.begin(); it != mUnkCBAC.end();) {
-        it->mUnk04--;
-        if (it->mUnk04 <= 0) {
-            mUnkCBAC.erase(it);
-        } else {
-            ++it;
-        }
-    }
+    UpdateBullets();
+    UpdateUnkCBAC();
     fn_80103FD4();
     fn_801055A8(0);
     fn_80109F7C();
@@ -4058,8 +4067,8 @@ void BattleTask::fn_80103FD4() {
                 }
                 hate.mUnk80C[j] = 0;
                 if (hate.mChara->mType == 3) {
-                    const AiTarget* aiTarget = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_800185B4(hate.mChara, 0) : 0;
-                    const AiTarget* aiTarget2 = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_80018394(target) : 0;
+                    const AiTarget* aiTarget = AIManager::Instance() != 0 ? AIManager::Instance()->fn_800185B4(hate.mChara, 0) : 0;
+                    const AiTarget* aiTarget2 = AIManager::Instance() != 0 ? AIManager::Instance()->fn_80018394(target) : 0;
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
                     if (aiTarget != 0 && aiTarget->mType == 0 && aiTarget->mChara == target) {
                         hate.mUnk80C[j] += 2000;

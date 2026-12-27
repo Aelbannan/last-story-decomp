@@ -1440,8 +1440,3 @@ bool LastCocoonQuadruped::vfunc55() {
     return mActionMode == 16 && mUnk14BC == 1;
 }
 
-float LastCocoonQuadruped::GetConditionEffScale() const {
-    return 3.0f;
-}
-
-LastCocoonQuadruped::~LastCocoonQuadruped() {}

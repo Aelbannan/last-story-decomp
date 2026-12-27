@@ -34,7 +34,7 @@ public:
 
     EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point);
 
-    virtual ~EnemyJill();                                 // slot 0  0x803334D0
+    virtual ~EnemyJill() {}                               // slot 0  0x803334D0
     virtual bool Query();                                 // slot 1  0x8032E2D4
     virtual void LoopExecute();                           // slot 2  0x8032E938
     virtual void Draw();                                  // slot 3  0x8032ECB8

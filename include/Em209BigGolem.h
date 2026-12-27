@@ -18,7 +18,7 @@ public:
     virtual void UpdateCollision();                 // slot 6  0x802CCD48
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x802CCBD4
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802CCC24
-    virtual float GetConditionEffScale() const;     // slot 34 0x802CCFD0
+    virtual float GetConditionEffScale() const { return 3.0f; }  // slot 34 0x802CCFD0
     virtual void vfunc57();                         // slot 57 0x802CCE94
 
 };

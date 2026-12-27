@@ -273,4 +273,3 @@ bool EnemyLizerdBlade::IsEnableKyoro() const {
     return EnemyTask::IsEnableKyoro();
 }
 
-EnemyLizerdBlade::~EnemyLizerdBlade() {}

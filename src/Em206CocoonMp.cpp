@@ -1178,8 +1178,3 @@ bool Em206CocoonMp::vfunc55() {
     return false;
 }
 
-float Em206CocoonMp::GetConditionEffScale() const {
-    return 5.0f;
-}
-
-Em206CocoonMp::~Em206CocoonMp() {}

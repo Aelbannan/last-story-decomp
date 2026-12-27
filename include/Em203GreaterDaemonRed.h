@@ -44,14 +44,15 @@ public:
     virtual atn::Vector3 GetTargetPosition(int a) const;  // slot 23 0x80296160
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x8029A564
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x8029A580
-    virtual float GetSpecialAttackLimit();                // slot 26 0x8029CA7C
-    virtual float GetConditionEffScale() const;           // slot 34 0x8029CA74
+    // This one first: weak functions are written in reverse order at the end of the file.
     virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48 0x8029CA84
+    virtual float GetSpecialAttackLimit() { return 100.0f; }  // slot 26 0x8029CA7C
+    virtual float GetConditionEffScale() const { return 4.0f; }  // slot 34 0x8029CA74
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& a) const;  // slot 49 0x8029C728
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float a) const;  // slot 50 0x8029C8CC
-    virtual float GetMeteorCameraAddScale() const;        // slot 51 0x8029CA6C
+    virtual float GetMeteorCameraAddScale() const { return -7.0f; }  // slot 51 0x8029CA6C
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* a) const;  // slot 52 0x8029C94C
-    virtual float GetKagenuiCameraAddScale() const;       // slot 53 0x8029CA64
+    virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53 0x8029CA64
     virtual float GetKagenuiTargetRotate(const atn::Vector3& a) const;  // slot 54 0x8029CA54
     virtual bool vfunc55();                               // slot 55 0x8029C69C
     virtual void vfunc57();                               // slot 57 0x80299EF8

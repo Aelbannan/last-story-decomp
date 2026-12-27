@@ -394,4 +394,3 @@ bool EnemyFieldMagician::IsEnableKyoro() const {
     return false;
 }
 
-EnemyFieldMagician::~EnemyFieldMagician() {}

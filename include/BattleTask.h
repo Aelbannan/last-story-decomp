@@ -425,6 +425,8 @@ public:
     void fn_80108A5C(CharaTask* chara, const atn::Vector3& rotation);  // 0x80108A5C
     atn::Vector3 fn_80109950(CharaTask* chara);  // 0x80109950
     void fn_80109F7C();  // 0x80109F7C
+    void UpdateBullets();
+    void UpdateUnkCBAC();
     void fn_8010A308(const atn::Vector3& start, const atn::Vector3& end, float radius);  // 0x8010A308
     void fn_8010A4A8(CharaTask* chara);  // 0x8010A4A8
     void fn_8010A868();  // 0x8010A868

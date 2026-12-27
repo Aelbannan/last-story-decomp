@@ -787,6 +787,7 @@ public:
     s64 mStartTime;                                             // +0x05B8, OSGetTime at the start of the match
     int mUnk5C0;                                                // +0x05C0
     int mRespawnTime;                                           // +0x05C4, "Respawn time"
+    float GetCharaSpeedInterpK() const { return mCharaSpeedInterpK; }  // the name is descriptive
     float mCharaSpeedInterpK;                                   // +0x05C8, "CharaSpeedInterpK"
     int mFrame;                                                 // +0x05CC
     int mLobbyUpdateTimer;                                      // +0x05D0, "Lobby update timer"

@@ -3061,10 +3061,9 @@ void CharaTask::fn_80144F4C(float top, float bottom, int a, const atn::Texture* 
     }
 }
 
-// 0x80145334
-// How much of a timer has run, not less than 0.01.
+// How much of a timer has run.
 static float GetTimerRate(const int& time, const int& max) {
-    return MAX(1.0f - (float)time / (float)max, 0.01f);
+    return 1.0f - (float)time / (float)max;
 }
 
 // Is the map one in which the models always stay loaded? Descriptive name.
@@ -3079,6 +3078,47 @@ static bool IsUnkMap() {
     return false;
 }
 
+// Removes the entries whose time has run out.
+// Inlined in Update like the next one, the names are descriptive.
+inline void CharaTask::UpdateDamageInfos() {
+    for (DamageInfo* info = mDamageInfos.begin(); info != mDamageInfos.end();) {
+        info->mUnk04--;
+        if (info->mUnk04 <= 0) {
+            mDamageInfos.erase(info);
+        } else {
+            info++;
+        }
+    }
+}
+
+// Draws only the part of the models above or below a height that moves with a timer.
+inline void CharaTask::UpdateDissolve() {
+    if (mStatus.fn_8013A16C(0x40) || mUnk12A5_80) {
+        float height = mUnk1420;
+        if (mUnkF94 > 0) {
+            height *= MIN(0.75f, MAX(GetTimerRate(mUnkF94, mUnkF98), 0.01f));
+        }
+        fn_80144F4C(mPosition.y + height, mPosition.y, 0, 0);
+    } else if (mUnk12A6_01) {
+        float height = 50.0f;
+        height *= MAX(GetTimerRate(mUnkF9C, mUnkFA0), 0.01f);
+        fn_80144F4C(mPosition.y, mPosition.y + height, 3, 0);
+    } else if (mUnk12AB_02) {
+        float height = 60.0f;
+        float top = 20.0f + mPosition.y;
+        fn_80144F4C(top, top + height, 1, &atn::DrawHelper::instance_->mUnk70);
+    } else {
+        mModel.mAttributes &= ~0x80000;
+        for (unsigned int i = 0; i < 8; i++) {
+            Protector* part = mUnk680[i];
+            if (part != 0) {
+                part->mModel.mAttributes &= ~0x80000;
+            }
+        }
+    }
+}
+
+// 0x80145334
 void CharaTask::Update() {
     float forward = 0.0f;
     float push = 10.0f;
@@ -3187,14 +3227,7 @@ void CharaTask::Update() {
             EnablePartsShadow();
         }
     }
-    for (DamageInfo* info = mDamageInfos.begin(); info != mDamageInfos.end();) {
-        info->mUnk04--;
-        if (info->mUnk04 <= 0) {
-            mDamageInfos.erase(info);
-        } else {
-            info++;
-        }
-    }
+    UpdateDamageInfos();
     if (mUnk12A7_20) {
         mUnkF58++;
         mUnkF5C = 0;
@@ -3202,29 +3235,7 @@ void CharaTask::Update() {
         mUnkF5C++;
         mUnkF58 = 0;
     }
-    if (mStatus.fn_8013A16C(0x40) || mUnk12A5_80) {
-        float height = mUnk1420;
-        if (mUnkF94 > 0) {
-            height *= MIN(0.75f, GetTimerRate(mUnkF94, mUnkF98));
-        }
-        fn_80144F4C(mPosition.y + height, mPosition.y, 0, 0);
-    } else if (mUnk12A6_01) {
-        float height = 50.0f;
-        height *= GetTimerRate(mUnkF9C, mUnkFA0);
-        fn_80144F4C(mPosition.y, mPosition.y + height, 3, 0);
-    } else if (mUnk12AB_02) {
-        float height = 60.0f;
-        float top = 20.0f + mPosition.y;
-        fn_80144F4C(top, top + height, 1, &atn::DrawHelper::instance_->mUnk70);
-    } else {
-        mModel.mAttributes &= ~0x80000;
-        for (unsigned int i = 0; i < 8; i++) {
-            Protector* part = mUnk680[i];
-            if (part != 0) {
-                part->mModel.mAttributes &= ~0x80000;
-            }
-        }
-    }
+    UpdateDissolve();
     if (mUnk12A7_80) {
         mUnk12A7_80 = 0;
         mModel.mMotionSets[0].mBlend = 1.0f;
@@ -3260,10 +3271,10 @@ void CharaTask::Update() {
     if (mUnk12A7_04 && lbl_8087F610 != 0) {
         if (!mUnk12A7_02) {
             mPosition += mUnk13D8;
-            mUnk13D8 *= lbl_8087F610->mCharaSpeedInterpK;
+            mUnk13D8 *= lbl_8087F610->GetCharaSpeedInterpK();
             mRotation.y += MIN(MAX(mUnk13E4, -(float)M_PI / 12.0f), (float)M_PI / 12.0f);
             mRotation.y = atn::NormalizeAngle(mRotation.y);
-            mUnk13E4 *= lbl_8087F610->mCharaSpeedInterpK;
+            mUnk13E4 *= lbl_8087F610->GetCharaSpeedInterpK();
             mUnk13E4 = atn::NormalizeAngle(mUnk13E4);
         } else {
             mUnk12A7_02 = 0;
@@ -4011,8 +4022,26 @@ static bool IsShadowLimited(const CharaTask* chara) {
     return false;
 }
 
+// The shield on the arm is hidden while the motion or the weapon needs both hands.
+// Inlined in DrawRegister, the name is descriptive.
+inline bool CharaTask::IsShieldShown() {
+    bool shield = !HasUnk1208();
+    if (shield) {
+        unsigned int motion = mModel.GetMotionNo(0);
+        shield = motion - 108 > 4;
+    }
+    if (shield) {
+        bool shieldArms = HasUnk648();
+        if (shieldArms) {
+            shieldArms = GetUnk648()->GetCategory() == 1;
+        }
+        shield = !shieldArms;
+    }
+    return shield;
+}
+
 void CharaTask::DrawRegister() {
-    if (!Config::instance_->mDrawChara) {
+    if (!Config::instance_->GetDrawChara()) {
         return;
     }
     if (!IsVisible()) {
@@ -4208,20 +4237,10 @@ void CharaTask::DrawRegister() {
         }
     }
 
-    bool shield = !HasUnk1208();
-    if (shield) {
-        unsigned int motion = mModel.GetMotionNo(0);
-        shield = motion - 108 > 4;
-    }
-    if (shield) {
-        bool shieldArms = HasUnk648();
-        if (shieldArms) {
-            shieldArms = GetUnk648()->GetCategory() == 1;
-        }
-        shield = !shieldArms;
-    }
+    bool shield = IsShieldShown();
+    boost::array<Protector*, 8>& parts = mUnk680;
     for (unsigned int i = 0; i < 8; i++) {
-        Protector*& part = mUnk680[i];
+        Protector* part = parts[i];
         if (part != 0 && IsPartVisible(i)) {
             if (part->mKind == 4 && mStatus.fn_8013A16C(0x80000)) {
                 continue;
@@ -4233,8 +4252,8 @@ void CharaTask::DrawRegister() {
                     part->mModel.mAttributes &= ~4;
                 }
             }
-            if (part->mKind != 4 || shield) {
-                part->fn_80565F38();
+            if (parts[i]->mKind != 4 || shield) {
+                parts[i]->fn_80565F38();
             }
         }
     }

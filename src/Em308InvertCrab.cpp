@@ -962,10 +962,3 @@ void Em308InvertCrab::fn_802F693C(CharaTask* target) {
     }
 }
 
-float Em308InvertCrab::GetConditionEffScale() const {
-    return 3.5f;
-}
-
-float Em308InvertCrab::vfunc22() {
-    return 8.0f;
-}

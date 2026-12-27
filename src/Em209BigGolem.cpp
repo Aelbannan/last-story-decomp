@@ -61,4 +61,3 @@ void Em209BigGolem::vfunc57() {
     }
 }
 
-float Em209BigGolem::GetConditionEffScale() const { return 3.0f; }

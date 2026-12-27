@@ -260,4 +260,3 @@ bool EnemySeaLizerd::vfunc55() {
     return EnemyTask::vfunc55();
 }
 
-EnemySeaLizerd::~EnemySeaLizerd() {}

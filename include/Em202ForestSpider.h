@@ -55,7 +55,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802744BC
     virtual void UpdateDamageSphere();              // slot 19 0x80274518
     virtual void StartGuarded(int a);               // slot 29 0x80274508
-    virtual float GetConditionEffScale() const;     // slot 34 0x80279858
+    virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x80279858
     virtual void vfunc57();                         // slot 57 0x80274F54
     virtual void vfunc60();                         // slot 60 0x802745A0, new
     virtual void vfunc61();                         // slot 61 0x802747D0, new

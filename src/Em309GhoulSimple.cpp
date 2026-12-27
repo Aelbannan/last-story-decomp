@@ -726,8 +726,3 @@ void Em309GhoulSimple::SetMindows(atn::MindowsFolder* folder) {
     root->AddInt("SometimeAttackLong", &mSometimeAttackLong, 0, 999, 1, 0, 0);
 }
 
-float Em309GhoulSimple::GetConditionEffScale() const {
-    return 3.0f;
-}
-
-Em309GhoulSimple::~Em309GhoulSimple() {}

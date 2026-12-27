@@ -3477,7 +3477,7 @@ void GameCamera::fn_80390A88() {
             maximum *= 2.0f;
         }
         int enable = 1;
-        atn::Vector3 center = GetUnk8BC();
+        atn::Vector3 center = mUnk8BC;
         const TacView::Unk15D8& area = TacView::GetInstance()->GetUnk15D8();
         if (area.mUnk00 == 1) {
             if (!TacView::GetInstance()->IsUnk15A8()) {
@@ -3489,7 +3489,7 @@ void GameCamera::fn_80390A88() {
             }
         }
         if (enable) {
-            atn::Vector3 next = GetUnk8A4();
+            atn::Vector3 next = mUnk8A4;
             atn::Vector3 direction = move;
             atn::Vector3 offset = next + move;
             offset -= center;

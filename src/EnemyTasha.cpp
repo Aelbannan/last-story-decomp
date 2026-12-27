@@ -1116,4 +1116,3 @@ void EnemyTasha::StartAttackedSpecialType(int type, CharaTask* attacker) {
     }
 }
 
-EnemyTasha::~EnemyTasha() {}

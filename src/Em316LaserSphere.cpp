@@ -71,8 +71,6 @@ Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* poi
     mUnk12A5_20 = 1;
 }
 
-Em316LaserSphere::~Em316LaserSphere() {}
-
 bool Em316LaserSphere::Query() {
     for (int i = 0; i < 3; i++) {
         if (mUnk1648[i].IsLoading()) {

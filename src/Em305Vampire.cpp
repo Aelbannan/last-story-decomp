@@ -776,10 +776,3 @@ void Em305Vampire::fn_802EC38C() {
     folder->AddFloat("xxxSpeed", &mXxxSpeed, 0.0f, 100.0f, 1.0f, 0, 0);
 }
 
-void Em305Vampire::vfunc64() {}
-
-void Em305Vampire::vfunc63() {}
-
-void Em305Vampire::SetActionMode(int mode) {}
-
-void Em305Vampire::vfunc61() {}
