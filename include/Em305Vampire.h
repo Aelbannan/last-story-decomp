@@ -50,6 +50,7 @@ public:
     void fn_802EAF68();  // mode 7
     void fn_802EB1F4();  // mode 8
     void fn_802EB61C();  // mode 13
+    unsigned int GetNearestWeakenRoute() const;  // inlined in 0x802EB61C
     void fn_802EB814();  // mode 14
     void fn_802EB97C();  // mode 15
     void fn_802EBABC();  // starts mode 0

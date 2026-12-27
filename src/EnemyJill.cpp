@@ -85,7 +85,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
 bool EnemyJill::Query() {
     if (!IsLoading() && !mUnk14B0.IsLoading() && !mUnk17A4.IsLoading() && !mUnk17B0.IsLoading()) {
         mActionMode = 6;
-        mUnk1660[0] = atn::RenderConfig::GetInstance()->mColorMatrix;
+        mUnk1660[0] = atn::RenderConfig::GetInstance()->GetColorMatrix();
         mUnk17A0 = &mUnk1660[0];
         fn_8032E3DC();
         mStatus.mUnk18 |= 0x140;
@@ -798,13 +798,12 @@ void EnemyJill::fn_803317F4() {
 void EnemyJill::fn_80331898() {
     if (mCtrlMode == 6) {
         if (mModel.GetMotionFrame(0) >= 10.0f) {
-            atn::RenderConfig::ColorMatrix& matrix = atn::RenderConfig::instance_->mColorMatrix;
-            atn::RenderConfig::ColorMatrix param = matrix;
-            param.mRow[0] = (mUnk1660[mUnk1574].mRow[0] - param.mRow[0]) * 0.1f + param.mRow[0];
-            param.mRow[1] = (mUnk1660[mUnk1574].mRow[1] - param.mRow[1]) * 0.1f + param.mRow[1];
-            param.mRow[2] = (mUnk1660[mUnk1574].mRow[2] - param.mRow[2]) * 0.1f + param.mRow[2];
-            param.mRow[3] = (mUnk1660[mUnk1574].mRow[3] - param.mRow[3]) * 0.1f + param.mRow[3];
-            matrix = param;
+            atn::RenderConfig::ColorMatrix param = atn::RenderConfig::GetInstance()->GetColorMatrix();
+            param.mRow[0] = atn::Lerp(param.mRow[0], mUnk1660[mUnk1574].mRow[0], 0.1f);
+            param.mRow[1] = atn::Lerp(param.mRow[1], mUnk1660[mUnk1574].mRow[1], 0.1f);
+            param.mRow[2] = atn::Lerp(param.mRow[2], mUnk1660[mUnk1574].mRow[2], 0.1f);
+            param.mRow[3] = atn::Lerp(param.mRow[3], mUnk1660[mUnk1574].mRow[3], 0.1f);
+            atn::RenderConfig::GetInstance()->SetColorMatrix(param);
         }
     } else {
         atn::EffectManager::instance_->GroupClear(this, 1000, 1);

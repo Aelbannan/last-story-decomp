@@ -85,8 +85,9 @@ int ControlUseSkill::VFunc01() {
             }
         }
     } else if (frame >= model.GetMotionEndFrame(0)) {
-        if (mOwner->mAIData.mUnkDC != 0 && (mOwner->IsUnkG() || mOwner->IsUnkL())) {
-            mOwner->mAIData.mUnkE0_4000 = 1;
+        CharaTask* owner = mOwner;
+        if (owner->mAIData.mUnkDC != 0 && (owner->IsUnkG() || owner->IsUnkL())) {
+            owner->mAIData.mUnkE0_4000 = 1;
         }
         result = 1;
     }

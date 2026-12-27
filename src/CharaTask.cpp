@@ -4664,9 +4664,9 @@ void CharaTask::fn_8014C540() {
     }
     if (mType == 0) {
         if ((mStatus.mUnk0C & 1) == 1) {
-            atn::RenderConfig::ColorMatrix param = atn::RenderConfig::instance_->mColorMatrix;
+            atn::RenderConfig::ColorMatrix param = atn::RenderConfig::instance_->GetColorMatrix();
             param.mUnk4C = 1.0f - mStatus.fn_801333A4(1) / 900.0f;
-            atn::RenderConfig::instance_->mColorMatrix = param;
+            atn::RenderConfig::instance_->SetColorMatrix(param);
         }
         if (mUnkF84 > 0) {
             mUnkF84--;
@@ -7531,7 +7531,7 @@ void CharaTask::fn_80167F1C() {
         param.mEnabled = 1;
         param.mUnk48 = 1;
         param.mUnk4C = 0.0f;
-        atn::RenderConfig::instance_->mColorMatrix = param;
+        atn::RenderConfig::instance_->SetColorMatrix(param);
     }
 }
 
@@ -7542,12 +7542,11 @@ void CharaTask::fn_80168048() {
     }
     if (mUnk12A5_10 && mType == 0) {
         mUnk12A5_10 = 0;
-        atn::RenderConfig* config = atn::RenderConfig::instance_;
-        atn::RenderConfig::ColorMatrix param = config->mColorMatrix;
+        atn::RenderConfig::ColorMatrix param = atn::RenderConfig::instance_->GetColorMatrix();
         param.mEnabled = mUnk12A5_08;
         param.mUnk48 = 0;
         param.mUnk4C = 0.0f;
-        config->mColorMatrix = param;
+        atn::RenderConfig::instance_->SetColorMatrix(param);
     }
 }
 

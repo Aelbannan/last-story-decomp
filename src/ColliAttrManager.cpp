@@ -187,7 +187,11 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
 
 void ColliAttrManager::PlaySe(const char* name, const CharaTask* chara, int useNode, unsigned int nodeCrc,
                               const atn::Vector3& offset, int side, float volume) {
-    int seNo = fn_8020B208(name);
+    PlaySe(fn_8020B208(name), chara, useNode, nodeCrc, offset, side, volume);
+}
+
+void ColliAttrManager::PlaySe(int seNo, const CharaTask* chara, int useNode, unsigned int nodeCrc,
+                              const atn::Vector3& offset, int side, float volume) {
     if (mEnableSe == 0) {
         return;
     }
@@ -196,8 +200,12 @@ void ColliAttrManager::PlaySe(const char* name, const CharaTask* chara, int useN
     if (attrId < 0) {
         return;
     }
-    atn::Vector3 groundPosition = result.mPosition + offset;
-    atn::Vector3 position = groundPosition;
+    atn::Vector3 position;
+    position = result.mPosition + offset;
+    PlaySe(attrId, seNo, position, side, volume);
+}
+
+void ColliAttrManager::PlaySe(int attrId, int seNo, const atn::Vector3& position, int side, float volume) {
     if (mLoading == 0) {
         const char* seName = GetSeName(attrId, seNo);
         if (seName == 0) {

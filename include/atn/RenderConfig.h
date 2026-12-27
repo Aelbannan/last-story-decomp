@@ -83,9 +83,11 @@ public:
     // sizeof 0x28.
     struct ShadowParam {
         ShadowParam()
-            : mEnabled(1), mUnk04(0), mUnk08(250.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f),
-              mDirection(Vector3(1.0f, -1.0f, 1.0f).GetNormalize()) {
+            : mEnabled(1), mUnk04(0), mUnk08(250.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f) {
+            SetDirection(Vector3(1.0f, -1.0f, 1.0f).GetNormalize());
         }
+
+        void SetDirection(const Vector3& direction) { mDirection = direction; }  // the name is descriptive
 
         void fn_800BBD90(CsvTab& csv);  // 0x800BBD90: reads the values from the map file
         void AddParams(MindowsFolder* folder);  // 0x800BBEFC, the name is descriptive

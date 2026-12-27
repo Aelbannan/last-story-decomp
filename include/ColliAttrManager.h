@@ -54,6 +54,10 @@ public:
     // 0x80184548; side is 0, 1 (left) or 2 (right).
     void PlaySe(const char* name, const CharaTask* chara, int useNode, unsigned int nodeCrc,
                 const atn::Vector3& offset, int side, float volume);
+    // Both inlined in 0x80184548.
+    void PlaySe(int seNo, const CharaTask* chara, int useNode, unsigned int nodeCrc, const atn::Vector3& offset,
+                int side, float volume);
+    void PlaySe(int attrId, int seNo, const atn::Vector3& position, int side, float volume);
 
     // 0x801847C0
     void PlayMapEfp(const CharaTask* chara);

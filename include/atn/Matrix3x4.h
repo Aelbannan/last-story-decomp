@@ -10,7 +10,25 @@ namespace atn {
 class Matrix3x4 {
 public:
     Matrix3x4() {}
-    Matrix3x4(const Matrix3x4& other) { *this = other; }
+    // Inline asm like the one of operator=; the game's copies do not go through that function.
+    Matrix3x4(const Matrix3x4& other) {
+        register const Matrix3x4* src = &other;
+        register Matrix3x4* dst = this;
+        asm {
+            psq_l f1, 0(src), 0, 0
+            psq_l f2, 8(src), 0, 0
+            psq_l f3, 16(src), 0, 0
+            psq_l f4, 24(src), 0, 0
+            psq_l f5, 32(src), 0, 0
+            psq_l f6, 40(src), 0, 0
+            psq_st f1, 0(dst), 0, 0
+            psq_st f2, 8(dst), 0, 0
+            psq_st f3, 16(dst), 0, 0
+            psq_st f4, 24(dst), 0, 0
+            psq_st f5, 32(dst), 0, 0
+            psq_st f6, 40(dst), 0, 0
+        }
+    }
     // Inlined in 0x800909B0 and 0x80094F98: the values are calculated from the last to the first, like arguments.
     Matrix3x4(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20,
               float m21, float m22, float m23) {

@@ -239,8 +239,6 @@ struct Emitter : NB_LINK {
         }
     }
 
-    Vector3 GetPosition() const { return mPosition; }  // inlined in 0x802328EC, the name is descriptive
-
     Locator mLocator;           // +0x08
     unsigned short mFlags;      // +0x18
     unsigned char mUnk1A;       // +0x1A: bits 0 to 6 while it still makes particles

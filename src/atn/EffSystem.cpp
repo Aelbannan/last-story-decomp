@@ -1558,7 +1558,7 @@ void NB_EFF_DIRECTOR::fn_802328EC(Emitter* emitter, int num) {
         return;
     }
     for (int i = 0; i < num; i++) {
-        Vector3 position = emitter->GetPosition();
+        Vector3 position = emitter->mPosition;
         fn_8022C9C8(&emitter->mLocator, &emitter->mMatrix, &sMatrix, &emitter->mPosition, emitter->mParam->mFlags);
         position = position - emitter->mPosition;
         fn_802301EC(emitter, emitter->mParam, &sMatrix);

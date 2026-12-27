@@ -537,7 +537,7 @@ inline void fn_804D0164() {
     matrix.mRow[3].y = 0.0f;
     matrix.mRow[3].z = 0.0f;
     matrix.mRow[3].w = 0.0f;
-    atn::RenderConfig::GetInstance()->mColorMatrix = matrix;
+    atn::RenderConfig::GetInstance()->SetColorMatrix(matrix);
     atn::RenderConfig::GetInstance()->mDof.mEnabled = 0;
     atn::RenderConfig::GetInstance()->mBloom.mEnabled = 0;
     fn_804D0304(atn::RenderConfig::GetInstance(), atn::Color(0.8627f, 0.8627f, 0.8627f, 1.0f));

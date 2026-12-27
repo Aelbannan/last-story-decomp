@@ -3979,8 +3979,8 @@ void GameTask::fn_803731E8() {
         ArenaTask::instance_->fn_80043D58(2);
     }
 
-    atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 1;
-    atn::RenderConfig::ColorMatrix color = atn::RenderConfig::GetInstance()->mColorMatrix;
+    atn::RenderConfig::GetInstance()->GetMotionBlur().mUnk00 = 1;
+    atn::RenderConfig::ColorMatrix color = atn::RenderConfig::instance_->GetColorMatrix();
     mUnk55C4 = color;
     color.mEnabled = 1;
     color.mUnk48 = 1;

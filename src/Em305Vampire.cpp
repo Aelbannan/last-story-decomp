@@ -571,6 +571,21 @@ void Em305Vampire::fn_802EB1F4() {
     }
 }
 
+// The name is descriptive.
+inline unsigned int Em305Vampire::GetNearestWeakenRoute() const {
+    unsigned int nearest = 0;
+    float minDistance = 1e16f;
+    for (unsigned int i = 0; i < mWeakenRoute.size(); i++) {
+        atn::Vector3 distance;
+        distance = mPosition - mWeakenRoute[i]->mPosition;
+        if (distance.GetSquareLength() < minDistance) {
+            minDistance = distance.GetSquareLength();
+            nearest = i;
+        }
+    }
+    return nearest;
+}
+
 void Em305Vampire::fn_802EB61C() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         fn_802EBABC();
@@ -594,18 +609,7 @@ void Em305Vampire::fn_802EB61C() {
         } else if (mWeakenType == 3) {
             mUnk1524 = mTime3rd * 30;
         }
-        unsigned int i;
-        unsigned int nearest = 0;
-        float minDistance = 1e16f;
-        for (i = 0; i < mWeakenRoute.size(); i++) {
-            atn::Vector3 difference = mPosition - mWeakenRoute[i]->mPosition;
-            atn::Vector3 distance = difference;
-            if (distance.GetSquareLength() < minDistance) {
-                minDistance = distance.GetSquareLength();
-                nearest = i;
-            }
-        }
-        mUnk1560 = nearest;
+        mUnk1560 = GetNearestWeakenRoute();
         mUnk1500 = 1;
     }
 }

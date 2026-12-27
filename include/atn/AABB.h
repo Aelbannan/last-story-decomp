@@ -76,6 +76,7 @@ class AABB {
 public:
     AABB() {}
     AABB(const Vector3& min, const Vector3& max) : mMin(min), mMax(max) {}  // inlined in 0x8008F5F8
+    AABB(const AABB& other) { *this = other; }  // inlined in 0x804AA490
 
     // Do the two boxes touch. Inlined in 0x800500FC, the name is descriptive.
     bool IsCrossing(const AABB& box) const {

@@ -641,7 +641,7 @@ void NewCampTask::Unk468::fn_8052E1A4() {
     mClearColor = atn::RenderConfig::GetInstance()->mClearColor;
     mBloom = atn::RenderConfig::GetInstance()->mBloom;
     mDof = atn::RenderConfig::GetInstance()->mDof;
-    mColorMatrix = atn::RenderConfig::GetInstance()->mColorMatrix;
+    mColorMatrix = atn::RenderConfig::GetInstance()->GetColorMatrix();
     mGamma = atn::RenderConfig::GetInstance()->mGamma;
 }
 

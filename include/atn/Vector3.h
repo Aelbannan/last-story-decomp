@@ -21,7 +21,17 @@ public:
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
     // Inlined in 0x80058EE4: three floats of a file, read in the order x, y, z.
     explicit Vector3(const float* v) : x(v[0]), y(v[1]), z(v[2]) {}
-    Vector3(const Vector3& other) { *this = other; }
+    // Inline asm like the one of operator=; the game's copies do not go through that function.
+    Vector3(const Vector3& other) {
+        register const float* src = &other.x;
+        register float* dst = &x;
+        asm {
+            psq_l f1, 0(src), 0, 0
+            lfs f2, 8(src)
+            psq_st f1, 0(dst), 0, 0
+            stfs f2, 8(dst)
+        }
+    }
 
     // Inline asm: copies in the game use these fixed registers whatever code surrounds them.
     Vector3& operator=(const Vector3& other) {

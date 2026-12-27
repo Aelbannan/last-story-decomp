@@ -9,7 +9,17 @@ class Vector4 {
 public:
     Vector4() {}
     Vector4(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
-    Vector4(const Vector4& other) { *this = other; }
+    // Inline asm like the one of operator=; the game's copies do not go through that function.
+    Vector4(const Vector4& other) {
+        register const float* src = &other.x;
+        register float* dst = &x;
+        asm {
+            psq_l f1, 0(src), 0, 0
+            psq_l f2, 8(src), 0, 0
+            psq_st f1, 0(dst), 0, 0
+            psq_st f2, 8(dst), 0, 0
+        }
+    }
 
     // Inline asm: copies in the game use these fixed registers whatever code surrounds them.
     Vector4& operator=(const Vector4& other) {

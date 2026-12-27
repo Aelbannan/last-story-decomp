@@ -1139,11 +1139,11 @@ void NewTitleTask::LoopExecute() {
         position = atn::Lerp(position, mUnk3E8->mPos, mUnk3E8->mLerpRate);
         target = atn::Lerp(target, mUnk3E8->mTgt, mUnk3E8->mLerpRate);
         float angle = atn::Lerp(mUnk64.GetAngleOfView(), mUnk3E8->mAng, mUnk3E8->mLerpRate);
-        mUnk64.mPosition = position;
-        mUnk64.mTarget = target;
+        mUnk64.SetPosition(position);
+        mUnk64.SetTarget(target);
         mUnk64.SetAngleOfView(angle);
         // The effect is only on while the camera moves.
-        atn::RenderConfig::MotionBlur blur = atn::RenderConfig::instance_->mMotionBlur;
+        atn::RenderConfig::MotionBlur blur = atn::RenderConfig::GetInstance()->GetMotionBlur();
         if ((lastPosition - position).GetSquareLength() < 0.01f && mState != STATE_LOAD && mState != STATE_END) {
             blur.mUnk00 = 0;
         } else {
