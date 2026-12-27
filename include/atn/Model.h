@@ -55,7 +55,8 @@ public:
 
     // Calculates the node matrices from the current motions: ModelBase::fn_800902C0 with mMotionBuffers.
     int UpdateMotion(int step);  // 0x80097E80: calculates the motion buffers; 0 does not move the motions on
-    void fn_8000D430(const NodeCallback& callback);  // 0x8000D430
+    // The same for this model, weak at 0x8000D430. Both are called CalcMatrixStack in LastWorld_tools.rso.
+    void fn_8000D430(NodeCallback callback) { fn_800902C0(mMotionBuffers.GetData(), callback); }
 
     void LoadMotion(int motionNo, const char* name);  // 0x80097A88
     void fn_80097A20(int motionNo);                   // 0x80097A20: releases it

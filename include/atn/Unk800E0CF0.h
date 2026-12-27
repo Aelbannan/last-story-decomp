@@ -4,6 +4,7 @@
 
 #include "atn/static_string.h"
 #include "std/basic_string.h"
+#include "std/ios_base/Init.h"
 
 namespace atn {
 

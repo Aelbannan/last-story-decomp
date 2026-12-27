@@ -295,8 +295,13 @@ public:
     void fn_801368A8() { mUnk208.reset(new (MEMORY_TAG_6, "", "", 0) Unk208); }  // inlined there, name unknown
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
-    // Also out of line at 0x800132EC; the name is descriptive. Null if the model has no such node.
+    // Weak at 0x803FAE38; the name is descriptive. Null if the model has no such node.
     const Matrix3x4* GetNodeMatrix(const char* name) const {
+        int nodeNo = GetNodeNoByName(name, 0);
+        return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
+    }
+    // Non-const overload, weak at 0x800132EC.
+    Matrix3x4* GetNodeMatrix(const char* name) {
         int nodeNo = GetNodeNoByName(name, 0);
         return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
     }

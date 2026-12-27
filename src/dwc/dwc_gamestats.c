@@ -1,5 +1,6 @@
 #include "dwc/dwc_gamestats.h"
 
+#include "dwc/dwc_auth_interface.h"
 #include "dwc/dwc_common.h"
 #include "dwc/dwc_hash.h"
 #include "dwc/dwc_http.h"
@@ -408,4 +409,8 @@ int fn_806D4050(const char* path, int profileId, const void* data, int size, DWC
 
 int fn_806D42D0(const char* path, int profileId, const void* data, int size, DWCGamestatsCallback callback) {
     return fn_806D4050(path, profileId, data, size, callback, FALSE);
+}
+
+int fn_806D42E0(void) {
+    return fn_806D16A0();
 }

@@ -13,9 +13,13 @@ public:
     SoundHandle();                                     // 0x800CB360
     SoundHandle(const SoundHandle& other);             // 0x800CB36C
     ~SoundHandle();                                    // 0x800CB3A0, decrements the count at +0xA4 of the core
-    void operator=(const SoundHandle& other);         // 0x800CB440
+    SoundHandle& operator=(const SoundHandle& other) {  // weak at 0x803FAE08
+        Set(other);
+        return *this;
+    }
 
     void Set(SoundCore* core);                // 0x800CB404
+    void Set(const SoundHandle& other);       // 0x800CB440, name descriptive (Copy in the RSO takes no const)
     void Release();                           // 0x800CB480, name descriptive: drops the core
     bool fn_800CB4C4() const;                 // 0x800CB4C4: is the word at +0xA0 of the core set
     int fn_800CB4EC();                        // 0x800CB4EC

@@ -131,7 +131,8 @@ typename basic_stringbuf<charT, traits, Allocator>::int_type basic_stringbuf<cha
 template <class charT, class traits, class Allocator>
 typename basic_stringbuf<charT, traits, Allocator>::pos_type basic_stringbuf<charT, traits, Allocator>::seekoff(
     off_type off, ios_base::seekdir way, ios_base::openmode which) {
-    if (((which & (ios_base::in | ios_base::out)) == (ios_base::in | ios_base::out) && way == ios_base::cur) ||
+    const ios_base::openmode both = ios_base::in | ios_base::out;
+    if (((which & both) == both && way == ios_base::cur) ||
         (which & (ios_base::in | ios_base::out)) == 0) {
         return pos_type(-1);
     }

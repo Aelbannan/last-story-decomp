@@ -44,6 +44,7 @@ char* fn_806D4030(int* size); // body of the answer
 int fn_806D4050(const char* path, int profileId, const void* data, int size, DWCGamestatsCallback callback,
                 BOOL hasToken);
 int fn_806D42D0(const char* path, int profileId, const void* data, int size, DWCGamestatsCallback callback);
+int fn_806D42E0(void); // the same as fn_806D16A0
 
 #ifdef __cplusplus
 }

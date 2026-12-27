@@ -2,6 +2,8 @@
 
 #include <string.h>
 
+#include "std/ostream.h"
+
 #include "MemoryTag.h"
 #include "atn/EffDraw.h"
 #include "atn/EffFile.h"
@@ -505,3 +507,11 @@ unsigned int EffectManager::fn_8023B724(const EffectManagerCallback::Param& para
 }
 
 }  // namespace atn
+
+// A function of this file that wrote a number to a stream was removed by the linker. The weak functions behind it are
+// left; the only calls are in GameEventScript.cpp.
+namespace std {
+
+template basic_ostream<char, char_traits<char> >& basic_ostream<char, char_traits<char> >::operator<<(int);
+
+}  // namespace std

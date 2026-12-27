@@ -24,7 +24,7 @@ void SoundHandle::Set(SoundCore* core) {
     }
 }
 
-void SoundHandle::operator=(const SoundHandle& other) {
+void SoundHandle::Set(const SoundHandle& other) {
     Release();
     mCore = other.mCore;
     if (mCore != 0) {

@@ -991,4 +991,8 @@ void DummyData::release() {}
 
 void DummyData::load() {}
 
+// Only mActors.Add is still called; the function that added a path was removed by the linker, but the vector functions
+// of the paths are left, because the parser (0x8057AD7C) uses them.
+template Path* DataManager<Path>::Add(const char*, int);
+
 }  // namespace Event

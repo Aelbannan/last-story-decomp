@@ -503,7 +503,6 @@ config.libs.append({
     "cflags": cflags_game,
     "progress_category": "game",
     "objects": [
-        Object(NonMatching, "std/num_put.cpp"),
         Object(NonMatching, "AI/Script/CharaAi.cpp"),
         Object(Matching, "AiTarget.cpp"),
         Object(NonMatching, "Arms.cpp"),
@@ -952,7 +951,7 @@ config.libs.append({
         Object(NonMatching, "gmk/Brazier.cpp"),
         Object(Matching, "gmk/BulletPoint.cpp"),
         Object(Matching, "gmk/Cannon.cpp"),
-        Object(NonMatching, "gmk/Cannonball.cpp"),
+        Object(Matching, "gmk/Cannonball.cpp"),
         Object(NonMatching, "gmk/Chain.cpp"),
         Object(Matching, "gmk/CharaLight.cpp"),
         Object(Matching, "gmk/CharaPathMove.cpp"),
@@ -1675,6 +1674,7 @@ config.libs.append({
         Object(Matching, "MetroTRK/string_TRK.c", mw_version="Wii/1.0a", cflags=cflags_trk),
         Object(Matching, "MetroTRK/target_options.c", mw_version="Wii/1.0a", cflags=cflags_trk),
         Object(Matching, "MetroTRK/targsupp.s", mw_version="Wii/1.0a", cflags=cflags_trk),
+        Object(Matching, "MetroTRK/__exception.s", mw_version="Wii/1.0a", cflags=cflags_trk),
         Object(Matching, "MSL_C/MSL_Common/arith.c"),
         Object(Matching, "MSL_C/MSL_Common/direct_io.c"),
         Object(Matching, "MSL_C/MSL_Common/extras.c"),
@@ -1717,6 +1717,7 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "common/gsUdpEngine.c"),
+        Object(Matching, "common/gsXML.c"),
         Object(Matching, "hashtable.c"),
         Object(Matching, "darray.c"),
         Object(Matching, "md5c.c"),

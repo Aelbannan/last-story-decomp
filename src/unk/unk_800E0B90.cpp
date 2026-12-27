@@ -1,6 +1,6 @@
 #include "atn/Unk800E0CF0.h"
 
-#include "std/ios_base/Init.h"
+#include "std/sstream.h"
 
 namespace atn {
 
@@ -170,3 +170,15 @@ void Unk800E0CF0::fn_800E1374() {
 }
 
 }  // namespace atn
+
+// A function of this file that wrote to a string stream was removed by the linker. The weak functions of its stream are
+// left, because GameEventScript.cpp and the stream library use them.
+namespace std {
+
+template basic_ostream<char, char_traits<char> >::sentry::~sentry();
+template basic_ostream<char, char_traits<char> >::sentry::sentry(basic_ostream<char, char_traits<char> >&);
+template basic_ostream<char, char_traits<char> >& basic_ostream<char, char_traits<char> >::flush();
+template class basic_streambuf<char, char_traits<char> >;
+template class basic_stringbuf<char, char_traits<char>, allocator<char> >;
+
+}  // namespace std
