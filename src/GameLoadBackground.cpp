@@ -26,7 +26,7 @@ void GameLoadBackground::LoopExecute() {
     fn_803B8270();
 }
 
-void GameLoadBackground::Start(const char* name, signed char* buffer, unsigned int size, int a) {
+void GameLoadBackground::Start(const char* name, char* buffer, unsigned int size, int a) {
     int value;
 
     mBuffer = buffer;

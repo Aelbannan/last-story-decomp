@@ -25,7 +25,7 @@ void GameSaveLoadBackgroundCommon::fn_803B8160(int slot) {
     if (atn::NandManager::instance_ != 0) {
         int error;
         fn_803B8200(1);
-        atn::NandManager::instance_->SaveRequest(name, (const signed char*)mUnk150, sizeof(GameSaveWriteBuffer), offset, error);
+        atn::NandManager::instance_->SaveRequest(name, (const char*)mUnk150, sizeof(GameSaveWriteBuffer), offset, error);
     }
 }
 

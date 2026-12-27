@@ -38,7 +38,7 @@ public:
     unsigned char mUnkDB2[0x2];       // +0xDB2, unknown
     GameSaveDataHeader mUnkDB4[17];   // +0xDB4, constructed at 0x803B293C
     unsigned char mUnk19EC[0x14];     // +0x19EC, unknown
-    signed char mUnk1A00[0x13560];    // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData (0x803B2DFC)
+    char mUnk1A00[0x13560];           // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData (0x803B2DFC)
     GameLoadBackground* mUnk14F60;    // +0x14F60, 0x803B2958
     unsigned char mUnk14F64[0x1C];    // +0x14F64, unknown
 };

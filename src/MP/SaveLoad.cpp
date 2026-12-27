@@ -48,14 +48,14 @@ void SaveLoad::LoopExecute() {
                 char name[0x100];
                 int offset;
                 GameSaveLoadCommon::fn_803B8454(name, offset);
-                mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) signed char[(request.mSize + 31) & ~31]);
+                mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) char[(request.mSize + 31) & ~31]);
                 mLoad->Start(name, mTransferBuffer.get(), (request.mSize + 31) & ~31, offset);
                 mState = STATE_LOAD;
             } else if (request.mType == REQUEST_SAVE) {
                 char name[0x100];
                 int offset;
                 GameSaveLoadCommon::fn_803B8454(name, offset);
-                mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) signed char[(request.mSize + 31) & ~31]);
+                mTransferBuffer.reset(new (MEMORY_TAG_1, "", "", 0) char[(request.mSize + 31) & ~31]);
                 memcpy(mTransferBuffer.get(), request.mBuffer, request.mSize);
                 mSave->Start(name, mTransferBuffer.get(), request.mSize, offset, 1);
                 mState = STATE_SAVE;

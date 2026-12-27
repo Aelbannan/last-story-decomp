@@ -60,7 +60,7 @@ bool GameSaveBanner::Query() {
         char name[0x100];
         int error;
         GameSaveLoadCommon::GetSaveBannerFilename(name);
-        atn::NandManager::instance_->LoadRequest(name, (signed char*)&mUnkF200, GetSize(), 0, error);
+        atn::NandManager::instance_->LoadRequest(name, (char*)&mUnkF200, GetSize(), 0, error);
         mUnk4C = 1;
     }
     case 1: {
@@ -158,7 +158,7 @@ void GameSaveBanner::fn_803B9638() {
     if (isChanged) {
         char name[0x40];
         GameSaveLoadCommon::GetSaveBannerFilename(name);
-        mUnk48->Start(name, (const signed char*)&mUnk160, size, 0, 1);
+        mUnk48->Start(name, (const char*)&mUnk160, size, 0, 1);
     }
 }
 

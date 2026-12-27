@@ -48,7 +48,7 @@ void GameSaveBackground::LoopExecute() {
 
         mWriteInfo = false;
         GameSaveLoadCommon::GetSaveFilename(name, offset, -1);
-        Start(name, (const signed char*)&mInfo, sizeof(mInfo), offset, 0);
+        Start(name, (const char*)&mInfo, sizeof(mInfo), offset, 0);
     }
 
     if (mSlot >= 0) {
@@ -75,10 +75,10 @@ void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int 
     mSlot = slot;
     mInfo.fn_803CE408();
     mInfo.fn_803CE448();
-    Start(name, (const signed char*)&buffer, sizeof(buffer), offset, a);
+    Start(name, (const char*)&buffer, sizeof(buffer), offset, a);
 }
 
-void GameSaveBackground::Start(const char* name, const signed char* buffer, unsigned int size, int offset, int a) {
+void GameSaveBackground::Start(const char* name, const char* buffer, unsigned int size, int offset, int a) {
     int error;
 
     if (a != 0 && atn::Loader::sInstance->mUnk3EF4 != 0) {

@@ -74,7 +74,7 @@ public:
     int mUnkC88;                     // +0xC88, cleared by the constructor
     int mUnkC8C;                     // +0xC8C, cleared by the constructor
     unsigned char mUnkC90[0x10];     // +0xC90, unknown
-    signed char mUnkCA0[0xC0];       // +0xCA0, buffer for one header, cleared at 0x803B87F4
+    char mUnkCA0[0xC0];              // +0xCA0, buffer for one header, cleared at 0x803B87F4
     int mUnkD60;                     // +0xD60, cleared by the constructor
     int mUnkD64;                     // +0xD64, set to 1 by the constructor
 };

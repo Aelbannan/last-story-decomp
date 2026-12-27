@@ -869,7 +869,9 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
         atn::Sphere shape = fn_80176548(mPosition);
         shape.mCenter += mRotation * shape.mRadius;
         shape.mRadius *= 0.5f;
-        float angle = atn::NormalizeAngle(0.5f * ((float)M_PI * i) + mRotation.y);
+        float angle = mRotation.y;
+        angle += (float)M_PI * i * 0.5f;
+        angle = atn::NormalizeAngle(angle);
         atn::Vector3 hit;
         atn::Vector3 start;
         atn::Vector3 direction(0.0f, 0.0f, 300.0f);

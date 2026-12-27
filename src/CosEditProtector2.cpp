@@ -48,6 +48,14 @@ inline void CosEditProtector::SetColor(int playerType, CharaTask* chara, int ind
     }
 }
 
+inline void CosEditProtector::ApplyColor(int color, CharaTask* chara, int playerType) {
+    int index = fn_80117214(mUnk1BB8);
+    const Inventory::UnkD380& colors = Inventory::instance_->GetUnkD380(playerType);
+    if (index < 0 || color != colors.mUnk00[index]) {
+        SetColor(playerType, chara, index, color, -1, 0);
+    }
+}
+
 inline void CosEditProtector::SetEffect(int playerType, CharaTask* chara, unsigned char effect) {
     if (chara != 0) {
         chara->mStatus.mUnk231 = effect;
@@ -312,14 +320,7 @@ void CosEditProtector::fn_801D6188() {
         UnkCF8* icon = GetCursorIcon();
         if (icon != 0) {
             if (icon->mUnk0C != 0) {
-                int playerType = fn_801CF334()->mUnk4C;
-                CharaTask* chara = fn_801CF334()->mUnk48;
-                int color = icon->mUnk08;
-                int index = fn_80117214(mUnk1BB8);
-                Inventory::UnkD380& colors = Inventory::instance_->mUnkD380[playerType];
-                if (index < 0 || color != colors.mUnk00[index]) {
-                    SetColor(playerType, chara, index, color, -1, 0);
-                }
+                ApplyColor(icon->mUnk08, fn_801CF334()->GetChara(), fn_801CF334()->GetPlayerType());
                 fn_80117228(15);
             } else {
                 fn_80117228(11);

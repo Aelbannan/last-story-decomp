@@ -121,6 +121,7 @@ public:
     UnkCF8* GetCursorIcon();  // color or effect under the cursor
     // Dyes the whole armor, the arguments as in mUnk210 to mUnk21C.
     void SetColor(int playerType, CharaTask* chara, int index, int color, int set, int isOther);
+    void ApplyColor(int color, CharaTask* chara, int playerType);  // the chosen color, if it is a new one
     void SetEffect(int playerType, CharaTask* chara, unsigned char effect);
     // Icons of the chosen colors.
     void fn_801D7560(int playerType, CharaStatus* status, LayoutPart* part, atn::D3Anime* anime);  // 0x801D7560

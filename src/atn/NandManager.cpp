@@ -82,7 +82,7 @@ static void OnMoveEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2C0C
     manager->fn_800A500C(result, NandManager::STATE_MOVE_END);
 }
 
-inline void NandManager::SetFile(const char* name, signed char* buffer, int size, int offset) {
+inline void NandManager::SetFile(const char* name, char* buffer, int size, int offset) {
     mName = name;
     mBuffer = buffer;
     mSize = size;
@@ -133,13 +133,13 @@ inline int NandManager::SeekAsync(int offset) {
     return GetError(NANDSeekAsync(&mFileInfo, offset, NAND_SEEK_BEG, OnSeekEnd, &mBlock));
 }
 
-inline int NandManager::ReadAsync(signed char* buffer, int size) {
+inline int NandManager::ReadAsync(char* buffer, int size) {
     mState = STATE_READ;
     NANDSetUserData(&mBlock, this);
     return GetError(NANDReadAsync(&mFileInfo, buffer, size, OnReadEnd, &mBlock));
 }
 
-inline int NandManager::WriteAsync(const signed char* buffer, int size) {
+inline int NandManager::WriteAsync(const char* buffer, int size) {
     mState = STATE_WRITE;
     NANDSetUserData(&mBlock, this);
     return GetError(NANDWriteAsync(&mFileInfo, buffer, size, OnWriteEnd, &mBlock));
@@ -316,7 +316,7 @@ void NandManager::LoopExecute() {
             if (mError == 0) {
                 switch (mRequest) {
                     case REQUEST_CREATE_FILE:
-                        mBuffer = (signed char*)MemoryManager::Instance()->fn_800838B8(ROUND_UP(mSize, 32), 32, MEMORY_TAG_1, "", "", 0);
+                        mBuffer = (char*)MemoryManager::Instance()->fn_800838B8(ROUND_UP(mSize, 32), 32, MEMORY_TAG_1, "", "", 0);
                         memset(mBuffer, 0, ROUND_UP(mSize, 32));
                         mError = WriteAsync(mBuffer, mSize);
                         if (mError != 0) {
@@ -664,21 +664,21 @@ int NandManager::CreateFileRequest(const char* name, int size, int& error) {
     return 1;
 }
 
-int NandManager::SaveRequest(const char* name, const signed char* buffer, int size, int offset, int& error) {
+int NandManager::SaveRequest(const char* name, const char* buffer, int size, int offset, int& error) {
     mLastError = 0;
     if (ExistFileOrDirectory(name, mError, 1, 0)) {
         mRequest = REQUEST_SAVE;
     } else {
         mRequest = REQUEST_SAVE_NEW;
     }
-    SetFile(name, (signed char*)buffer, size, offset);
+    SetFile(name, (char*)buffer, size, offset);
     mWait = 5;
     mState = STATE_WAIT;
     fn_800A4244();
     return 1;
 }
 
-int NandManager::LoadRequest(const char* name, signed char* buffer, int size, int offset, int& error) {
+int NandManager::LoadRequest(const char* name, char* buffer, int size, int offset, int& error) {
     mLastError = 0;
     mRequest = REQUEST_LOAD;
     SetFile(name, buffer, size, offset);
@@ -720,7 +720,7 @@ int NandManager::fn_800A4BE4(const char* name, int& error) {
     return 1;
 }
 
-int NandManager::fn_800A4D00(signed char* buffer, int size, int offset, int& error) {
+int NandManager::fn_800A4D00(char* buffer, int size, int offset, int& error) {
     mLastError = 0;
     mRequest = REQUEST_READ;
     SetFile("", buffer, size, offset);
@@ -846,7 +846,7 @@ void NandManager::fn_800A500C(int result, int state) {
     }
 }
 
-int NandManager::fn_800A5218(const char* name, int offset, const signed char* buffer, int size) {
+int NandManager::fn_800A5218(const char* name, int offset, const char* buffer, int size) {
     char currentDir[64];
     if (NANDGetCurrentDir(currentDir) != NAND_RESULT_OK) {
         return 0;

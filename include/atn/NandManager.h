@@ -89,18 +89,18 @@ public:
     // They start a request and return 1, or 0 and the error.
     int CreateFileRequest(const char* name, int size, int& error);  // 0x800A4794
     // Both start a request and return 1. The last argument is not used by the first one.
-    int SaveRequest(const char* name, const signed char* buffer, int size, int offset, int& error);  // 0x800A48B8
-    int LoadRequest(const char* name, signed char* buffer, int size, int offset, int& error);        // 0x800A49C4
+    int SaveRequest(const char* name, const char* buffer, int size, int offset, int& error);  // 0x800A48B8
+    int LoadRequest(const char* name, char* buffer, int size, int offset, int& error);        // 0x800A49C4
     int fn_800A4AD4(int size, int fileNum, int& error);                       // 0x800A4AD4: looks for free space
     int fn_800A4BE4(const char* name, int& error);                            // 0x800A4BE4: opens a file
-    int fn_800A4D00(signed char* buffer, int size, int offset, int& error);  // 0x800A4D00: reads the open file
+    int fn_800A4D00(char* buffer, int size, int offset, int& error);  // 0x800A4D00: reads the open file
     int fn_800A4E08(int& error);                                              // 0x800A4E08: closes it
     int DeleteRequest(const char* name, int& error);                          // 0x800A4F0C
 
     void fn_800A500C(int result, int state);  // 0x800A500C: end of an operation, called by the callbacks
 
     // 0x800A5218: writes a part of a file and waits for it. Creates the directory and the file.
-    static int fn_800A5218(const char* name, int offset, const signed char* buffer, int size);
+    static int fn_800A5218(const char* name, int offset, const char* buffer, int size);
 
     static NandManager* instance_;  // 0x8087EF68
 
@@ -108,7 +108,7 @@ private:
     // Inlined everywhere, the names are descriptive except GetFileName.
     int GetFileName(char* path, const char* name, int& error);
     void GetTempFileName(char* path, const char* name, int& error);
-    void SetFile(const char* name, signed char* buffer, int size, int offset);
+    void SetFile(const char* name, char* buffer, int size, int offset);
     void SetErrorCode();
     void StartSave();
     int CheckAsync(int size, int fileNum);
@@ -117,8 +117,8 @@ private:
     int SafeOpenAsync(const char* name, int access);
     int OpenAsync(const char* name, int access);
     int SeekAsync(int offset);
-    int ReadAsync(signed char* buffer, int size);
-    int WriteAsync(const signed char* buffer, int size);
+    int ReadAsync(char* buffer, int size);
+    int WriteAsync(const char* buffer, int size);
     int SafeCloseAsync();
     int CloseAsync();
     int SafeCancelAsync();
@@ -128,7 +128,7 @@ private:
 public:
     int mRequest;                     // +0x048
     static_string<256, char> mName;   // +0x04C: file name of the request
-    signed char* mBuffer;             // +0x14C
+    char* mBuffer;             // +0x14C
     int mSize;                        // +0x150
     int mOffset;                      // +0x154
     int mError;                       // +0x158: error of the last operation

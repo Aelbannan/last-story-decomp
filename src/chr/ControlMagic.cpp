@@ -111,9 +111,9 @@ ControlChant::~ControlChant() { mUnk30.Stop(5, 0); }
 
 int ControlChant::VFunc01() {
     CharaTask* owner = mOwner;
-    int result = 0;
     atn::Model& model = owner->mModel;
     const db::Skill* skill;
+    int result = 0;
     float rate = BattleTask::instance_->fn_8010CB2C(owner, mUnk40);
     if (lbl_8087F9F8 != 0 && lbl_8087F9F8->fn_805ADCC4(mOwner, mOwner->mSkill, 0) != 0) {
         if (!IsSkillUnkAC_40000(mOwner->mSkill)) {
@@ -123,11 +123,8 @@ int ControlChant::VFunc01() {
     }
     if (mOwner->mType == 0) {
         rate *= 2.0f;
-        const db::Skill* baseSkill = mUnk3C;
         int isCancel = 0;
-        if (baseSkill->mUnkC8 > 0) {
-            baseSkill = db::GetSkill(baseSkill->mUnkC8);
-        }
+        const db::Skill* baseSkill = GetBaseSkill();
         const db::Skill* fullSkill = mUnk3C;
         mOwner->SetSkill(mUnk2C >= mUnk38 ? fullSkill : baseSkill);
         if (lbl_8087F610 != 0) {

@@ -27,6 +27,15 @@ public:
     void SetTime(int time) { mUnk38 = time; }
 
 private:
+    // The skill that is used if the chant is cut short; inlined in 0x801BC97C, the name is descriptive.
+    const db::Skill* GetBaseSkill() const {
+        const db::Skill* skill = mUnk3C;
+        if (skill->mUnkC8 > 0) {
+            skill = db::GetSkill(skill->mUnkC8);
+        }
+        return skill;
+    }
+
     float mUnk28;             // +0x28, range of the magic, mUnk58 of the skill
     float mUnk2C;             // +0x2C, time of the chant
     atn::SoundHandle mUnk30;  // +0x30

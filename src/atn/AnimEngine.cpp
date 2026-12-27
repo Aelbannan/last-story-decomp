@@ -203,17 +203,15 @@ label2:
                 q = (q - 1.0f) * (r - 1.0f) * (s - 1.0f);
             }
             // adjust the sign
-            test = p > 0.0;
-            if (test) {
+            if (p > 0.0) {
                 q = -q;
-            }
-            if (!test) {
+            } else {
                 p = -p;
             }
             // check if the interpolation is acceptable
             s = e;
             e = d;
-            if (2.0 * p < 3.0 * m * q - fabsf(del * q) && p < __fabs(0.5 * s * q)) {
+            if (2.0 * p < 3.0 * m * q - fabsf(del * q) && p < fabs(0.5 * s * q)) {
                 d = p / q;
             } else {
                 d = m;
@@ -231,8 +229,7 @@ label2:
             b -= del;
         }
         fb = ag_horner1(pars->p, pars->deg, b);
-        s = fc / fabsf(fc);
-        test = fb * s > 0.0;
+        test = fb * (fc / fabsf(fc)) > 0.0;
         if (test) {
             goto label1;
         } else {

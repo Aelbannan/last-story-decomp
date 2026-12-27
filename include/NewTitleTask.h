@@ -180,7 +180,7 @@ public:
     atn::MotionSetRefHolder mUnk6A0; // +0x6A0, preload/title%02d.pk; the class is used for all .pk files
     int mStopTime;                   // +0x6A4, debug label "StopTime"
     unsigned char mUnk6A8[0x18];     // +0x6A8, unknown
-    signed char mUnk6C0[0x20];       // +0x6C0, start of a save file, read by 0x803CE448 (see GameSaveBackground +0x180)
+    char mUnk6C0[0x20];              // +0x6C0, start of a save file, read by 0x803CE448 (see GameSaveBackground +0x180)
     GameLoadBackground* mUnk6E0;     // +0x6E0, 0x805321F8
     GameLoadTask* mUnk6E4;           // +0x6E4, 0x80532B4C
     GameSaveBackground* mUnk6E8;     // +0x6E8, 0x805321FC

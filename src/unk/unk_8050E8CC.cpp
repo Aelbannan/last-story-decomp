@@ -93,9 +93,9 @@ int UserData::fn_8050EB8C() {
 void UserData::Save() {
     if (fn_806CFE90(&mUserData)) {
         fn_806CFEA0(&mUserData);
-        atn::NandManager::fn_800A5218("online/playerinfo7", 0, (const signed char*)&mUserData, sizeof(mUserData));
+        atn::NandManager::fn_800A5218("online/playerinfo7", 0, (const char*)&mUserData, sizeof(mUserData));
     }
-    atn::NandManager::fn_800A5218("online/playerinfo7", sizeof(mUserData), (const signed char*)mFriends, 0x9B0);
+    atn::NandManager::fn_800A5218("online/playerinfo7", sizeof(mUserData), (const char*)mFriends, 0x9B0);
 }
 
 inline int UserData::HasFriend(const DWCAccount* account) const {
