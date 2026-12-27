@@ -558,7 +558,7 @@ void fn_806B42B0(u8 type, u8 maxNodeNum, const char* filter, DWCConnectCallback 
     if (filter != NULL) {
         char searchFilter[FILTER_SIZE];
         int length;
-        int size;
+        u32 size;
 
         // the longest text that the library adds
         DWCi_MakeSearchFilter(searchFilter, -1, DWC_NODE_MAX, 3, 3);
@@ -4568,10 +4568,7 @@ void fn_806C97A0(qr2_error_t error, char* message, void* param) {
 }
 
 void fn_806C9810(unsigned int ip, unsigned short port, void* param) {
-    struct in_addr address;
-
-    address.s_addr = ip;
-    fn_806A76B0(DWC_MATCH_NN, "Got my query IP %s & port %d.\n", inet_ntoa(address), port);
+    fn_806A76B0(DWC_MATCH_NN, "Got my query IP %s & port %d.\n", inet_ntoa(*(struct in_addr*)&ip), port);
     DWCi_GetControl()->mQr2Ip = ip;
     DWCi_GetControl()->mQr2Port = port;
 }

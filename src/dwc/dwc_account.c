@@ -408,26 +408,22 @@ static inline BOOL DWCi_HasProfileFlags(const DWCAccount* account) {
 void fn_806D05A0(const DWCUserData* userData, const DWCAccount* account) {
     char loginId[LOGIN_ID_LENGTH];
     char friendKey[13];
+    u32 type = DWCi_GetType(account);
 
-    switch (DWCi_GetType(account)) {
-        case DWC_ACCOUNT_GS_PROFILE:
-            if (DWCi_HasProfileFlags(account)) {
-                fn_806A76B0(DWC_DEBUG, " GS_ID : %d (ok)\n", account->mProfile.mProfileId);
-            } else {
-                fn_806A76B0(DWC_DEBUG, " GS_ID : %d\n", account->mProfile.mProfileId);
-            }
-            break;
-        case DWC_ACCOUNT_FRIEND_KEY:
-            snprintf(friendKey, sizeof(friendKey), "%012llu", fn_806D0030(account));
-            fn_806A76B0(DWC_DEBUG, " F_KEY : %s\n", friendKey);
-            break;
-        case DWC_ACCOUNT_LOGIN_ID:
-            fn_806CF570(account, userData->mGameCode, loginId);
-            fn_806A76B0(DWC_DEBUG, " LN_ID : %s\n", loginId);
-            break;
-        default:
-            fn_806A76B0(DWC_DEBUG, " NO_DATA \n");
-            break;
+    if (type == DWC_ACCOUNT_GS_PROFILE) {
+        if (DWCi_HasProfileFlags(account)) {
+            fn_806A76B0(DWC_DEBUG, " GS_ID : %d (ok)\n", account->mProfile.mProfileId);
+        } else {
+            fn_806A76B0(DWC_DEBUG, " GS_ID : %d\n", account->mProfile.mProfileId);
+        }
+    } else if (type == DWC_ACCOUNT_FRIEND_KEY) {
+        snprintf(friendKey, sizeof(friendKey), "%012llu", fn_806D0030(account));
+        fn_806A76B0(DWC_DEBUG, " F_KEY : %s\n", friendKey);
+    } else if (type == DWC_ACCOUNT_LOGIN_ID) {
+        fn_806CF570(account, userData->mGameCode, loginId);
+        fn_806A76B0(DWC_DEBUG, " LN_ID : %s\n", loginId);
+    } else {
+        fn_806A76B0(DWC_DEBUG, " NO_DATA \n");
     }
 }
 

@@ -1259,8 +1259,8 @@ void fn_806B2600(GT2Connection connection, int reason, BOOL hasNoConnection, int
         fn_806A76B0(DWC_DEBUG, "aid = %d (validity %d).\n", (u8)aid, isValid);
 
         if (fn_806CCEA0() != NULL && (u8)aid == fn_806CCEA0()->mAid) {
-            fn_806A76B0(DWC_DEBUG, "**** SC server was dead....****\n");
             isServer = TRUE;
+            fn_806A76B0(DWC_DEBUG, "**** SC server was dead....****\n");
         }
 
         profileId = DWCi_DeleteNode(aid);

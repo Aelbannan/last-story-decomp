@@ -184,6 +184,7 @@ static void* fn_806D16C0(u32 size, int align);
 static void fn_806D16E0(void* buffer);
 static void fn_806D1700(s32 result, NANDCommandBlock* block);
 static void fn_806D1720(int type, const wchar_t* playerName, const char* playerId, u64 userId);
+static char* DWCi_Auth_GetHost(void);
 static void fn_806D2270(int error, NHTTPResponse* response, void* param);
 static void fn_806D2BD0(void);
 static void fn_806D2C40(int nextState, int retryState, int noExistsState, int accessState);
@@ -591,23 +592,6 @@ static void fn_806D1700(s32 result, NANDCommandBlock* block) {
         ADD_POST_DATA(request, name, string, strlen(string), buffer);                                                \
     }
 
-// Host of the server's address
-static char* DWCi_Auth_GetHost(void) {
-    static char host[256];
-    char* begin;
-    char* end;
-
-    if (sWork->mRequestType != REQUEST_PROF) {
-        begin = strstr(sAuthUrls[sServer], "//");
-    } else {
-        begin = strstr(sProfUrls[sServer], "//");
-    }
-    strcpy(host, begin + 2);
-    end = strstr(host, "/");
-    *end = '\0';
-    return host;
-}
-
 static void fn_806D1720(int type, const wchar_t* playerName, const char* playerId, u64 userId) {
     char text[256];
     char homeDir[64];
@@ -752,6 +736,23 @@ static void fn_806D1720(int type, const wchar_t* playerName, const char* playerI
 
     sWork->mRequestId = fn_806A059C(request);
     sAuthResult.mResult = RESULT_NONE;
+}
+
+// Host of the server's address
+static char* DWCi_Auth_GetHost(void) {
+    static char host[256];
+    char* begin;
+    char* end;
+
+    if (sWork->mRequestType != REQUEST_PROF) {
+        begin = strstr(sAuthUrls[sServer], "//");
+    } else {
+        begin = strstr(sProfUrls[sServer], "//");
+    }
+    strcpy(host, begin + 2);
+    end = strstr(host, "/");
+    *end = '\0';
+    return host;
 }
 
 // An answer consists of "name=value" with the value in base 64.

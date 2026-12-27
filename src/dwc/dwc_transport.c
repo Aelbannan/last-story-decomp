@@ -366,13 +366,62 @@ void fn_806CE1E0(GT2Connection connection, int latency) {
     }
 }
 
+// Tells the game that nothing was received from a console for too long. Its name is descriptive.
+static void DWCi_CheckRecvTimeout(u8 aid) {
+    if (fn_806B1170(aid)) {
+        s64 now = OSGetTime();
+        DWCTransportConnection* connection = &sTransport->mConnections[aid];
+
+        if (sTransport->mRecvTimeoutCallback != NULL && connection->mRecvTimeout != 0) {
+            u32 timeout = connection->mRecvTimeout;
+            u32 elapsed = DWC_TICKS_TO_MSEC(now - connection->mRecvTime);
+
+            if (elapsed > timeout) {
+                fn_806A76B0(DWC_RECV, "DWCi_TransportProcess:timeout aid=%d,time=%d[ms],timeout time=%d[ms]\n",
+                            aid, elapsed, timeout);
+                sTransport->mRecvTimeoutCallback(aid, sTransport->mRecvTimeoutParam);
+                connection->mRecvTime = now;
+            }
+        }
+    }
+}
+
+// Sends the next part of a long message. Its name is descriptive.
+static void DWCi_ContinueSend(u8 aid) {
+    if (aid != fn_806B0E30()) {
+        DWCTransportConnection* connection = &sTransport->mConnections[aid];
+
+        if (DWCi_GetSendState(aid) == DWC_SEND_STATE_BUSY) {
+            int size = connection->mSendSize - connection->mSendOffset;
+            int freeSpace;
+
+            if (size > sTransport->mSendSplitMax) {
+                size = sTransport->mSendSplitMax;
+            }
+
+            freeSpace = DWCi_GetFreeSpace(aid);
+            if (freeSpace < size) {
+                fn_806A76B0(DWC_SEND, "DWCi_TransportProcess:freeSpace < sendSize:aid:%d, %d < %d\n", aid, freeSpace,
+                            size);
+                return;
+            }
+
+            DWCi_SendReliable(fn_806B14D0(aid), connection->mSendBuffer + connection->mSendOffset, size);
+
+            connection->mSendOffset += size;
+            if (connection->mSendOffset == connection->mSendSize) {
+                DWCi_EndSend(connection, aid, MESSAGE_USER);
+            }
+        }
+    }
+}
+
 void fn_806CE250(void) {
     u8* aids;
     int count;
     int i;
     s64 now;
     u32 timeout;
-    u8 aid;
 
     if (sTransport == NULL) {
         return;
@@ -387,8 +436,8 @@ void fn_806CE250(void) {
         for (i = 0; i < count; i++) {
             u32 elapsed;
             s64 lastAlive;
+            u8 aid = aids[i];
 
-            aid = aids[i];
             if (aid == fn_806B0E30()) {
                 continue;
             }
@@ -404,7 +453,8 @@ void fn_806CE250(void) {
             }
         }
     } else {
-        aid = fn_806B30A0();
+        u8 aid = fn_806B30A0();
+
         if (aid != 0xFF && aid != fn_806B0E30()) {
             s64 lastAlive = sTransport->mConnections[aid].mLastAlive;
             u32 elapsed = DWC_TICKS_TO_MSEC(now - lastAlive);
@@ -418,52 +468,11 @@ void fn_806CE250(void) {
     }
 
     for (i = 0; i < count; i++) {
-        aid = aids[i];
+        u8 aid = aids[i];
+
         fn_806CD610();
-
-        if (fn_806B1170(aid)) {
-            s64 now = OSGetTime();
-            DWCTransportConnection* connection = &sTransport->mConnections[aid];
-
-            if (sTransport->mRecvTimeoutCallback != NULL && connection->mRecvTimeout != 0) {
-                u32 timeout = connection->mRecvTimeout;
-                u32 elapsed = DWC_TICKS_TO_MSEC(now - connection->mRecvTime);
-
-                if (elapsed > timeout) {
-                    fn_806A76B0(DWC_RECV, "DWCi_TransportProcess:timeout aid=%d,time=%d[ms],timeout time=%d[ms]\n",
-                                aid, elapsed, timeout);
-                    sTransport->mRecvTimeoutCallback(aid, sTransport->mRecvTimeoutParam);
-                    connection->mRecvTime = now;
-                }
-            }
-        }
-
-        if (aid != fn_806B0E30()) {
-            DWCTransportConnection* connection = &sTransport->mConnections[aid];
-
-            if (DWCi_GetSendState(aid) == DWC_SEND_STATE_BUSY) {
-                int size = connection->mSendSize - connection->mSendOffset;
-                int freeSpace;
-
-                if (size > sTransport->mSendSplitMax) {
-                    size = sTransport->mSendSplitMax;
-                }
-
-                freeSpace = DWCi_GetFreeSpace(aid);
-                if (freeSpace < size) {
-                    fn_806A76B0(DWC_SEND, "DWCi_TransportProcess:freeSpace < sendSize:aid:%d, %d < %d\n", aid, freeSpace,
-                                size);
-                    continue;
-                }
-
-                DWCi_SendReliable(fn_806B14D0(aid), connection->mSendBuffer + connection->mSendOffset, size);
-
-                connection->mSendOffset += size;
-                if (connection->mSendOffset == connection->mSendSize) {
-                    DWCi_EndSend(connection, aid, MESSAGE_USER);
-                }
-            }
-        }
+        DWCi_CheckRecvTimeout(aid);
+        DWCi_ContinueSend(aid);
     }
 }
 

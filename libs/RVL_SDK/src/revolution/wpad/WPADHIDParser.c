@@ -10,7 +10,7 @@
 #define WPAD_ACC_MIDDLE_0G 530
 #define WPAD_ACC_MIDDLE_1G 636
 
-#define MAKE_U16(hi, lo) ((u16)(((hi) << 8) | (lo)))
+#define MAKE_U16(hi, lo) (((u16)((hi) << 8) & 0xFF00) | ((u16)(lo) & 0xFF))
 // All buttons of the Wii Remote
 #define HID_BUTTON_MASK 0x9F1F
 
@@ -2074,7 +2074,8 @@ static void __a1_3e_data_type(u8 chan, u8* data, WPADStatusEx* status) {
         memset(st, 0, RX_BUFFER_SIZE);
     }
 
-    st->button = MAKE_BUTTON(data);
+    st->button =
+        ((data[RPT_BTN1] << 8) | data[RPT_BTN0]) & HID_BUTTON_MASK;
     p->wpInfo.nearempty = FALSE;
     __parse_acc_data_3e(chan, st, data);
 
@@ -2103,7 +2104,8 @@ static void __a1_3f_data_type(u8 chan, u8* data, WPADStatusEx* status) {
         memset(st, 0, RX_BUFFER_SIZE);
     }
 
-    st->button = MAKE_BUTTON(data);
+    st->button =
+        ((data[RPT_BTN1] << 8) | data[RPT_BTN0]) & HID_BUTTON_MASK;
     p->wpInfo.nearempty = FALSE;
     __parse_acc_data_3f(chan, st, data);
 

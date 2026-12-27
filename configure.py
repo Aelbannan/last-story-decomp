@@ -1109,7 +1109,7 @@ config.libs.append({
         Object(NonMatching, "dwc/dwc_transport.c"),
         Object(Matching, "dwc/unk_806CF030.c"),
         Object(NonMatching, "dwc/dwc_account.c"),
-        Object(NonMatching, "dwc/dwc_auth_interface.c"),
+        Object(Matching, "dwc/dwc_auth_interface.c"),
         Object(NonMatching, "dwc/dwc_gamestats.c"),
         Object(Matching, "dwc/dwc_prof.c"),
         Object(Matching, "dwc/dwc_ranksession.c"),
