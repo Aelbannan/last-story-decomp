@@ -1135,7 +1135,7 @@ config.libs.append({
         Object(Matching, "revoex/net_startup.c"),
         Object(Matching, "revoex/net_mem.c"),
         Object(Matching, "revoex/net_md5.c"),
-        Object(NonMatching, "revoex/net_aes.c"),
+        Object(Matching, "revoex/net_aes.c"),
         Object(Matching, "revoex/net_crc.c"),
     ],
 })

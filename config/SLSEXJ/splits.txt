@@ -4675,6 +4675,9 @@ revolution/kpad/KZMplsTestSub.c:
 
 revolution/usb/usb.c:
 	.text       start:0x8065B8E0 end:0x8065CE30
+	.data       start:0x807B8A98 end:0x807B92C8
+	.sdata      start:0x8087EBA8 end:0x8087EBB8
+	.sbss       start:0x808801F0 end:0x80880200
 
 revolution/wpad/WPAD.c:
 	.text       start:0x8065CE30 end:0x80667E40

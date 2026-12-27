@@ -15,7 +15,7 @@ typedef struct AESMode {
 
 typedef struct AESContext {
     u32 iv[4];            // +0x000
-    u32 key[15][4];       // +0x010, round keys
+    u32 key[15 * 4];      // +0x010, round keys
     u32 rounds : 8;       // +0x100
     u32 isEncryptKey : 1;  // the round keys are not yet prepared for decryption
     u32 : 23;
@@ -149,36 +149,36 @@ static const AESMode sCbcMode = {fn_80699FA0, fn_8069A03C};
 #define B1(x) (((x) >> 16) & 0xFF)
 #define B2(x) (((x) >> 8) & 0xFF)
 #define B3(x) ((x) & 0xFF)
-#define ROTL(x, n) (((x) << (n)) | ((x) >> (32 - (n))))
+#define ROTL(x, n) __rlwinm(x, n, 0, 31)
 #define MUL2(x) (((x) & 0x7F7F7F7F) << 1) ^ ((((x) & 0x80808080) >> 7) * 0x1B)
 
 // 0x80699610
 static void fn_80699610(AESContext* context, u32* out, const u32* in) {
-    const u32* key = context->key[0];
+    const u32* key = context->key;
     u32 round = context->rounds;
-    u32 s0 = in[0] ^ key[0];
-    u32 s1 = in[1] ^ key[1];
-    u32 s2 = in[2] ^ key[2];
-    u32 s3 = in[3] ^ key[3];
+    u32 s0 = in[0];
+    u32 s1 = in[1];
+    u32 s2 = in[2];
+    u32 s3 = in[3];
     u32 t0;
     u32 t1;
     u32 t2;
     u32 t3;
 
+    s0 ^= key[0];
+    s1 ^= key[1];
+    s2 ^= key[2];
+    s3 ^= key[3];
     key += 4;
     while (--round != 0) {
-        t0 = ROTL(sEncryptTable[B0(s0)], 24) ^ ROTL(sEncryptTable[B1(s1)], 16);
-        t0 ^= ROTL(sEncryptTable[B2(s2)], 8);
-        t0 ^= sEncryptTable[B3(s3)];
-        t1 = ROTL(sEncryptTable[B0(s1)], 24) ^ ROTL(sEncryptTable[B1(s2)], 16);
-        t1 ^= ROTL(sEncryptTable[B2(s3)], 8);
-        t1 ^= sEncryptTable[B3(s0)];
-        t2 = ROTL(sEncryptTable[B0(s2)], 24) ^ ROTL(sEncryptTable[B1(s3)], 16);
-        t2 ^= ROTL(sEncryptTable[B2(s0)], 8);
-        t2 ^= sEncryptTable[B3(s1)];
-        t3 = ROTL(sEncryptTable[B0(s3)], 24) ^ ROTL(sEncryptTable[B1(s0)], 16);
-        t3 ^= ROTL(sEncryptTable[B2(s1)], 8);
-        t3 ^= sEncryptTable[B3(s2)];
+        t0 = ROTL(sEncryptTable[B0(s0)], 24) ^ ROTL(sEncryptTable[B1(s1)], 16) ^
+             ROTL(sEncryptTable[B2(s2)], 8) ^ sEncryptTable[B3(s3)];
+        t1 = ROTL(sEncryptTable[B0(s1)], 24) ^ ROTL(sEncryptTable[B1(s2)], 16) ^
+             ROTL(sEncryptTable[B2(s3)], 8) ^ sEncryptTable[B3(s0)];
+        t2 = ROTL(sEncryptTable[B0(s2)], 24) ^ ROTL(sEncryptTable[B1(s3)], 16) ^
+             ROTL(sEncryptTable[B2(s0)], 8) ^ sEncryptTable[B3(s1)];
+        t3 = ROTL(sEncryptTable[B0(s3)], 24) ^ ROTL(sEncryptTable[B1(s0)], 16) ^
+             ROTL(sEncryptTable[B2(s1)], 8) ^ sEncryptTable[B3(s2)];
         s0 = t0 ^ key[0];
         s1 = t1 ^ key[1];
         s2 = t2 ^ key[2];
@@ -192,28 +192,25 @@ static void fn_80699610(AESContext* context, u32* out, const u32* in) {
 }
 
 // Undoes the mixing of the columns of a round key
-static inline void InvMixColumns(u32* column) {
-    int i;
+static inline void InvMixColumns(AESContext* context, u32 round) {
+    u32 i;
 
     for (i = 0; i < 4; i++) {
-        u32 x = column[i];
+        u32 x = context->key[round * 4 + i];
         u32 x2 = MUL2(x);
         u32 x4 = MUL2(x2);
         u32 t = x ^ MUL2(x4);
 
-        x4 ^= ROTL(t, 8);
-        t ^= x4;
-        x2 ^= ROTL(t, 8);
-        t ^= x2;
-        x ^= ROTL(t, 8);
-        t ^= x;
-        column[i] = t;
+        t ^= x4 ^ ROTL(t, 8);
+        t ^= x2 ^ ROTL(t, 8);
+        t ^= x ^ ROTL(t, 8);
+        context->key[round * 4 + i] = t;
     }
 }
 
 // 0x80699888
 static void fn_80699888(AESContext* context, u32* out, const u32* in) {
-    const u32* key = context->key[0];
+    const u32* key = context->key;
     u32 round = context->rounds;
     u32 s0;
     u32 s1;
@@ -229,7 +226,7 @@ static void fn_80699888(AESContext* context, u32* out, const u32* in) {
         u32 i;
 
         for (i = 1; i < context->rounds; i++) {
-            InvMixColumns(context->key[i]);
+            InvMixColumns(context, i);
         }
         context->isEncryptKey = 0;
     }
@@ -240,18 +237,14 @@ static void fn_80699888(AESContext* context, u32* out, const u32* in) {
     s3 = in[3] ^ key[3];
     key -= 4;
     while (--round != 0) {
-        t0 = ROTL(sDecryptTable[B0(s0)], 24) ^ ROTL(sDecryptTable[B1(s3)], 16);
-        t0 ^= ROTL(sDecryptTable[B2(s2)], 8);
-        t0 ^= sDecryptTable[B3(s1)];
-        t1 = ROTL(sDecryptTable[B0(s1)], 24) ^ ROTL(sDecryptTable[B1(s0)], 16);
-        t1 ^= ROTL(sDecryptTable[B2(s3)], 8);
-        t1 ^= sDecryptTable[B3(s2)];
-        t2 = ROTL(sDecryptTable[B0(s2)], 24) ^ ROTL(sDecryptTable[B1(s1)], 16);
-        t2 ^= ROTL(sDecryptTable[B2(s0)], 8);
-        t2 ^= sDecryptTable[B3(s3)];
-        t3 = ROTL(sDecryptTable[B0(s3)], 24) ^ ROTL(sDecryptTable[B1(s2)], 16);
-        t3 ^= ROTL(sDecryptTable[B2(s1)], 8);
-        t3 ^= sDecryptTable[B3(s0)];
+        t0 = ROTL(sDecryptTable[B0(s0)], 24) ^ ROTL(sDecryptTable[B1(s3)], 16) ^
+             ROTL(sDecryptTable[B2(s2)], 8) ^ sDecryptTable[B3(s1)];
+        t1 = ROTL(sDecryptTable[B0(s1)], 24) ^ ROTL(sDecryptTable[B1(s0)], 16) ^
+             ROTL(sDecryptTable[B2(s3)], 8) ^ sDecryptTable[B3(s2)];
+        t2 = ROTL(sDecryptTable[B0(s2)], 24) ^ ROTL(sDecryptTable[B1(s1)], 16) ^
+             ROTL(sDecryptTable[B2(s0)], 8) ^ sDecryptTable[B3(s3)];
+        t3 = ROTL(sDecryptTable[B0(s3)], 24) ^ ROTL(sDecryptTable[B1(s2)], 16) ^
+             ROTL(sDecryptTable[B2(s1)], 8) ^ sDecryptTable[B3(s0)];
         s0 = t0 ^ key[0];
         s1 = t1 ^ key[1];
         s2 = t2 ^ key[2];
@@ -281,7 +274,7 @@ BOOL NETAESCreateEx(AESContext* context, const u8* key, u32 keySize, const u8* i
         context->rounds = keySize * 8 / 32 + 6;
         context->mode = mode;
         memcpy(context->iv, iv, sizeof(context->iv));
-        keys = context->key[0];
+        keys = context->key;
         words = keySize / 4;
         memcpy(keys, key, keySize);
         next = keys + words;

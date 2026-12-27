@@ -1031,10 +1031,10 @@ static inline PlayerTask* FindCharaById(FriendManager* manager, int id) {
 
 // The names of the inline functions are descriptive.
 static inline void Warp(CharaTask* chara, const gs::WarpPoint* point) {
-    if (chara->mUnk12A4_80) {
+    if (chara->GetUnk12A4_80()) {
         chara->fn_801539E0();
     }
-    if (chara->mUnk12A5_04) {
+    if (chara->GetUnk12A5_04()) {
         chara->StopModelEfp(0);
         chara->PlayModelEfp();
     }

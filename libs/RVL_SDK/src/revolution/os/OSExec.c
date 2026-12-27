@@ -45,8 +45,9 @@ void __OSGetExecParams(OSExecParams* out) {
     }
 }
 
-//unused
-void __OSSetExecParams(){
+void __OSSetExecParams(const OSExecParams* params, OSExecParams* addr) {
+    memcpy(addr, params, sizeof(OSExecParams));
+    OS_DOL_EXEC_PARAMS = addr;
 }
 
 /**
@@ -739,8 +740,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
             &appLoaderInit, &appLoaderMain, &appLoaderClose);
 
         paramsWork = (OSExecParams*)OSAllocFromMEM1ArenaLo(sizeof(OSExecParams), 1);
-        memcpy(paramsWork, params, sizeof(OSExecParams));
-        OS_DOL_EXEC_PARAMS = paramsWork;
+        __OSSetExecParams(params, paramsWork);
         appLoaderInit(OSReport);
         OSSetArenaLo(paramsWork);
 
@@ -751,8 +751,7 @@ void __OSBootDolSimple(u32 doloffset, u32 restartCode, void* regionStart,
         *(u32*)0x80003180 = *(u32*)0x80000000;
         *(u8*)0x80003184 = 0x80;
         paramsWork = (OSExecParams*)OSAllocFromMEM1ArenaLo(sizeof(OSExecParams), 1);
-        memcpy(paramsWork, params, sizeof(OSExecParams));
-        OS_DOL_EXEC_PARAMS = paramsWork;
+        __OSSetExecParams(params, paramsWork);
         *(u32*)0xCC003024 = 7;
         OSDisableInterrupts();
         Run((void*)entry);
