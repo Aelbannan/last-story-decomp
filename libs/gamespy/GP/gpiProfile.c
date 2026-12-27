@@ -480,7 +480,7 @@ GPResult fn_806E5D70(GPConnection* connection, const char* input) {
   int i = 0, j = 0;
   int num = 0;
   int index = 0;
-  int c;
+  char c;
   char* str = NULL;
   char buffer[512];
   GPIProfile* profile;
@@ -542,8 +542,7 @@ GPResult fn_806E5D70(GPConnection* connection, const char* input) {
     // Mark the profile as blocked.
     ///////////////////////////////
     profile->blocked = gsi_true;
-    profile->blockIndex = iconnection->profileList.numBlocked;
-    iconnection->profileList.numBlocked++;
+    profile->blockIndex = iconnection->profileList.numBlocked++;
     gpiSetProfileFlag(connection, profileid, GPITrue);
   }
 

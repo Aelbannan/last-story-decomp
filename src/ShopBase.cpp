@@ -837,12 +837,12 @@ struct SellItemLess {
         // The names without the number of upgrades
         wchar_t textA[64];
         wchar_t textB[64];
-        atn::swprintf(textA, L"%s", nameA);
+        atn::swprintf(textA, L"%s\0", nameA);
         wchar_t* plusA = wcschr(textA, L'+');
         if (plusA != 0) {
             *plusA = 0;
         }
-        atn::swprintf(textB, L"%s", nameB);
+        atn::swprintf(textB, L"%s\0", nameB);
         wchar_t* plusB = wcschr(textB, L'+');
         if (plusB != 0) {
             *plusB = 0;

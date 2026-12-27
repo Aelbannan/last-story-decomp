@@ -79,6 +79,7 @@ ArenaTask.cpp:
 	.text       start:0x8004318C end:0x80043EAC
 	.rodata     start:0x80730D48 end:0x80730E28
 	.data       start:0x80777358 end:0x807773A8
+	.sbss       start:0x8087EE78 end:0x8087EE80
 	.sdata2     start:0x80880838 end:0x80880858
 
 Arms.cpp:
@@ -1762,13 +1763,13 @@ Em204MulueMp.cpp:
 
 Em205Ogre.cpp:
 	.text       start:0x802B77AC end:0x802BA92C
-	.rodata     start:0x80746808 end:0x80746930
+	.rodata     start:0x80746808 end:0x80746938
 	.data       start:0x80786360 end:0x80786510
 	.sdata2     start:0x80884100 end:0x80884178
 
 Em206CocoonMp.cpp:
 	.text       start:0x802BA92C end:0x802C0C38
-	.rodata     start:0x80746930 end:0x80746C38
+	.rodata     start:0x80746938 end:0x80746C38
 	.data       start:0x80786510 end:0x807866C0
 	.sdata2     start:0x80884178 end:0x808842A8
 

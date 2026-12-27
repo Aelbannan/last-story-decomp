@@ -387,44 +387,6 @@ void Em204MulueMp::vfunc61() {
     }
 }
 
-// Action mode 10.
-void Em204MulueMp::UpdateSpin() {
-    atn::Vector3 difference = mUnk15D4 - mPosition;
-    float distance = difference.fn_8000D3A4();
-    if (difference.GetSquareLength() < 100.0f) {
-        if (mUnk14E0 > 35.0f) {
-            StartSpinEnd();
-            return;
-        }
-    } else {
-        atn::Vector3 direction = difference.GetNormalize();
-        direction.y = 0.0f;
-        mPosition += direction * 10.0f;
-        atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
-        BattleTask::GetInstance()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
-    }
-    if (mUnk14E0 <= 35.0f) {
-        fn_802B55B0(mUnk14E0 % 10 == 0, 0);
-    }
-}
-
-// Action mode 6.
-inline void Em204MulueMp::Move() {
-    switch (mCtrlMode) {
-        case 6:
-        case 7:
-            break;
-        default:
-            SetControlMode(3);
-            fn_80170A20(mUnk14D4, -1.0f, 0);
-            break;
-    }
-    fn_802B43C8();
-    atn::Vector3 center = fn_801781B0();
-    fn_805A507C(center, fn_8014052C(), 100, 1.2f * mUnk5B0, (float)M_PI);
-    fn_802B475C();
-}
-
 void Em204MulueMp::vfunc63() {
     if (mAIData.mTarget == 0) {
         mAIData.mTarget = PlayerManager::instance_->GetHead();
@@ -543,6 +505,44 @@ void Em204MulueMp::vfunc63() {
         }
     }
     mUnk15F8++;
+}
+
+// Action mode 10.
+void Em204MulueMp::UpdateSpin() {
+    atn::Vector3 difference = mUnk15D4 - mPosition;
+    float distance = difference.fn_8000D3A4();
+    if (difference.GetSquareLength() < 100.0f) {
+        if (mUnk14E0 > 35.0f) {
+            StartSpinEnd();
+            return;
+        }
+    } else {
+        atn::Vector3 direction = difference.GetNormalize();
+        direction.y = 0.0f;
+        mPosition += direction * 10.0f;
+        atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
+        BattleTask::GetInstance()->Explode(this, db::GetSkill(1205), 1000, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
+    }
+    if (mUnk14E0 <= 35.0f) {
+        fn_802B55B0(mUnk14E0 % 10 == 0, 0);
+    }
+}
+
+// Action mode 6.
+void Em204MulueMp::Move() {
+    switch (mCtrlMode) {
+        case 6:
+        case 7:
+            break;
+        default:
+            SetControlMode(3);
+            fn_80170A20(mUnk14D4, -1.0f, 0);
+            break;
+    }
+    fn_802B43C8();
+    atn::Vector3 center = fn_801781B0();
+    fn_805A507C(center, fn_8014052C(), 100, 1.2f * mUnk5B0, (float)M_PI);
+    fn_802B475C();
 }
 
 void Em204MulueMp::SetActionMode(int mode) {}

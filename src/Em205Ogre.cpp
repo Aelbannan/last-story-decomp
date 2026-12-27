@@ -539,7 +539,7 @@ void Em205Ogre::fn_802B98B0() {
 
 void Em205Ogre::SetMindows(atn::MindowsFolder* folder) {
     char name[0x100];
-    sprintf(name, "Em205 Ogre[%d]", mUnk58);
+    sprintf(name, "Em205 Ogre[%d]\0", mUnk58);
     fn_805A5224(mUnk1508.CreateFolder(folder, name));
 }
 

@@ -116,7 +116,7 @@ void ArenaTask::Draw() {
         float rate = MIN((float)mFlashTimer / 5.0f, 1.0f);
         float fontSize = 36.0f * (1.0f + rate);
         wchar_t text[256];
-        swprintf(text, 256, L"%d - %d", mUnk2A8, mUnk2AC);
+        swprintf(text, 256, L"%d - %d\0", mUnk2A8, mUnk2AC);
         float width = atn::Font::instance_->GetFontSizeUnicode(fontSize, text, true, 1, 0.0f);
         atn::DrawHelper::instance_->DrawFontU(320.0f - width / 2.0f, 50.0f, 0.0f, fontSize, fontSize, text,
                                               0xFFFFFFAA, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);

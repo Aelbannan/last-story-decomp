@@ -4,8 +4,6 @@
 
 #define MY_EPSILON 1e-5f
 
-DECOMP_FORCELITERAL(quat_c, MY_EPSILON, 1.0f, 0.0f);
-
 void PSQUATMultiply(register const Quaternion* a, register const Quaternion* b,
                     register Quaternion* prod) {
     register f32 axy, azw;

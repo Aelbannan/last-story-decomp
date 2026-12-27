@@ -242,15 +242,6 @@ inline void Em206CocoonMp::StartTurn() {
     mModel.SetMotionSpeed(0, 1.0f);
 }
 
-inline void Em206CocoonMp::StartDown() {
-    ResetAction(15);
-    mModel.mUnk34C = 1;
-    mModel.mMotionSets[0].mUnk20 = 1.0f;
-    mModel.SetMotion(0, 0x16A, 0.0f, 0, 0, 0.025f, 1);
-    mModel.SetMotionSpeed(0, 0.1f);
-    BattleTask::GetInstance()->fn_80108F38(vfunc41(), 0x4000);
-}
-
 inline void Em206CocoonMp::StartJump() {
     ResetAction(16);
     mModel.mUnk34C = 1;
@@ -1136,6 +1127,15 @@ void Em206CocoonMp::fn_802C0738() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     }
+}
+
+void Em206CocoonMp::StartDown() {
+    ResetAction(15);
+    mModel.mUnk34C = 1;
+    mModel.mMotionSets[0].mUnk20 = 1.0f;
+    mModel.SetMotion(0, 0x16A, 0.0f, 0, 0, 0.025f, 1);
+    mModel.SetMotionSpeed(0, 0.1f);
+    BattleTask::GetInstance()->fn_80108F38(vfunc41(), 0x4000);
 }
 
 void Em206CocoonMp::GetSyncState(SyncState* state) {

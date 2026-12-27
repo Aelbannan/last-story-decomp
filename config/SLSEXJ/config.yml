@@ -28,6 +28,9 @@ block_relocations:
 - target: .bss:0x80868085
 - target: .bss:0x80868309
 - target: .bss:0x80877B48
+# The number 0x80004000 in OSInit (start of the free memory), not the function that stands at this address.
+- source: .text:0x805EB77C
+- source: .text:0x805EB7E4
 add_relocations:
 # The compiler keeps the address of two vtables on the stack here, so that the pairs of lis and addi are far apart.
 - source: .text:0x8009A618

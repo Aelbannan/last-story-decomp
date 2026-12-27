@@ -46,27 +46,6 @@ inline int Em314Ivy::GetReleaseMode() const {
     return 13;
 }
 
-// While it hides nothing can hit it.
-inline void Em314Ivy::StoreDamageSpheres() {
-    if (!mDamageSpheres.empty()) {
-        mUnk1510.clear();
-        for (unsigned int i = 0; i < mDamageSpheres.size(); i++) {
-            mUnk1510.push_back(mDamageSpheres[i]);
-        }
-        mDamageSpheres.clear();
-    }
-}
-
-inline void Em314Ivy::RestoreDamageSpheres() {
-    if (!mUnk1510.empty()) {
-        mDamageSpheres.clear();
-        for (unsigned int i = 0; i < mUnk1510.size(); i++) {
-            mDamageSpheres.push_back(mUnk1510[i]);
-        }
-        mUnk1510.clear();
-    }
-}
-
 inline void Em314Ivy::UpdateColliCapsule(const char* nodeName) {
     atn::Vector3 position = mPosition;
     const atn::Matrix3x4* reference = mModel.GetNodeMatrix(nodeName);
@@ -264,6 +243,27 @@ void Em314Ivy::DamagedSub(AttackInfo& info) {
     if ((mStatus.mUnk0C & 0x20) == 0x20) {
         mStatus.ResetHpMp();
         mUnk54C |= 0x2000;
+    }
+}
+
+// While it hides nothing can hit it.
+void Em314Ivy::StoreDamageSpheres() {
+    if (!mDamageSpheres.empty()) {
+        mUnk1510.clear();
+        for (unsigned int i = 0; i < mDamageSpheres.size(); i++) {
+            mUnk1510.push_back(mDamageSpheres[i]);
+        }
+        mDamageSpheres.clear();
+    }
+}
+
+void Em314Ivy::RestoreDamageSpheres() {
+    if (!mUnk1510.empty()) {
+        mDamageSpheres.clear();
+        for (unsigned int i = 0; i < mUnk1510.size(); i++) {
+            mDamageSpheres.push_back(mUnk1510[i]);
+        }
+        mUnk1510.clear();
     }
 }
 
