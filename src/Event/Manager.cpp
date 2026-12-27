@@ -1409,7 +1409,7 @@ void Manager::fn_80482ED8() {
     if (manager != 0) {
         GetUnk1AB0().mBloom = config->GetBloom();
         GetUnk1AB0().mDof = config->GetDof();
-        GetUnk1AB0().mMotionBlur = config->GetMotionBlur();
+        GetUnk1AB0().mMotionBlur = config->mMotionBlur;
         GetUnk1AB0().mUnk0DC = config->GetUnk374();
         config->SetUnk374(atn::RenderConfig::Unk374());
         GetUnk1AB0().mUnk100 = config->mRain;

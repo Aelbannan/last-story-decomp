@@ -82,26 +82,31 @@ const PlayerSkillParam* fn_80219160(int playerType, int level) {
     return result;
 }
 
-int fn_8021921C(const CharaTask* chara, int index) {
-    if (chara == 0) {
-        return 0;
-    }
-    const PlayerSkillParam* param = fn_80219074(chara);
+// The number for one of the skills at a level, like db::GetPlayerSkill. Inlined in 0x8021921C, the name is descriptive.
+static inline int GetPlayerSkillNumber(int playerType, int level, int index) {
+    const PlayerSkillParam* param = fn_80219160(playerType, level);
     if (param != 0) {
         return fn_8021AF98(param->mSkills[index]);
     }
     return 0;
 }
 
+int fn_8021921C(const CharaTask* chara, int index) {
+    if (chara == 0) {
+        return 0;
+    }
+    int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
+    int level = chara->mStatus.mUnk28.mUnk78;
+    return GetPlayerSkillNumber(playerType, level, index);
+}
+
 const db::Skill* fn_80219344(const CharaTask* chara, int index) {
     if (chara == 0) {
         return 0;
     }
-    const PlayerSkillParam* param = fn_80219074(chara);
-    if (param != 0) {
-        return fn_8021AFF4(param->mSkills[index]);
-    }
-    return 0;
+    int playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
+    int level = chara->mStatus.mUnk28.mUnk78;
+    return db::GetPlayerSkill(playerType, level, index);
 }
 
 namespace db {

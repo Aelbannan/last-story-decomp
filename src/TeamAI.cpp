@@ -279,10 +279,10 @@ int TeamAI::fn_805AEC50(CharaTask** list, int count) const {
         }
     }
     if (mUnk04 != 0) {
-        count = mUnk04->fn_805AEC50(list, count);
+        count = static_cast<TeamAI*>(mUnk04)->fn_805AEC50(list, count);
     }
     if (!TeamAIManager::instance_->fn_805B38A0(this) && mNext != 0) {
-        count = mNext->fn_805AEC50(list, count);
+        count = static_cast<TeamAI*>(mNext)->fn_805AEC50(list, count);
     }
     return count;
 }

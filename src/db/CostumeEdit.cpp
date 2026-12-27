@@ -374,6 +374,16 @@ void fn_8020DB58() {
     }
 }
 
+// Shows the parts of a level of an armor. Inlined in 0x8020DE0C, the name is descriptive.
+static inline void SetLevelParts(db::CostumeEditInfo* info, int level, int type, int place) {
+    const bool* visible = GetLevelParts(level, type, place);
+    if (visible != 0) {
+        for (int i = 0; i < info->mOptionNum; i++) {
+            info->mOptions[i].mVisible = *visible++;
+        }
+    }
+}
+
 void fn_8020DE0C(db::CostumeEditInfo* info, const char* name) {
     int length = strlen(name);
     int level = -1;
@@ -398,12 +408,7 @@ void fn_8020DE0C(db::CostumeEditInfo* info, const char* name) {
     if (length >= 15) {
         level = atn::atoi(name + 15);
     }
-    const bool* visible = GetLevelParts(level, type, place);
-    if (visible != 0) {
-        for (int i = 0; i < info->mOptionNum; i++) {
-            info->mOptions[i].mVisible = *visible++;
-        }
-    }
+    SetLevelParts(info, level, type, place);
 }
 
 }  // extern "C"

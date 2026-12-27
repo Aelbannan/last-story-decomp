@@ -126,16 +126,8 @@ void TeamAIManager::fn_805B3658() {
         return;
     }
     mTeams.Create(total, MEMORY_TAG_3);
-    TeamNode* root = &mRoot;
     for (int i = 0; i < total; i++) {
-        TeamAI* team = &mTeams[i];
-        team->mUnk00 = root;
-        team->mPrev = 0;
-        team->mNext = root->mUnk04;
-        if (root->mUnk04 != 0) {
-            root->mUnk04->mPrev = team;
-        }
-        root->mUnk04 = team;
+        AddChild(&mTeams[i], 0);
     }
     for (int i = 0; i < (int)scene->mUnk148.size(); i++) {
         mTeams[i].fn_805AE270(3, &scene->mUnk148[i]);
@@ -151,8 +143,8 @@ TeamAI::TeamAI()
       mUnk245(2), mUnk248(0), mUnk24C(0) {}
 
 void TeamAIManager::LoopExecute() {
-    for (TeamAI* team = mRoot.mUnk04; team != 0; team = team->mNext) {
-        team->fn_805B2564();
+    for (TeamNode* team = mRoot.mUnk04; team != 0; team = team->mNext) {
+        static_cast<TeamAI*>(team)->fn_805B2564();
     }
 }
 
@@ -248,17 +240,7 @@ void TeamAIManager::fn_805B3CE0(const gs::ScriptCommand* command) {
     if (team->mNext != 0) {
         team->mNext->mPrev = team->mPrev;
     }
-    TeamNode* parent = target;
-    if (parent == 0) {
-        parent = &mRoot;
-    }
-    team->mUnk00 = parent;
-    team->mPrev = 0;
-    team->mNext = parent->mUnk04;
-    if (parent->mUnk04 != 0) {
-        parent->mUnk04->mPrev = team;
-    }
-    parent->mUnk04 = team;
+    AddChild(team, target);
     team->fn_805AE3C8();
     target->fn_805AE3C8();
 }

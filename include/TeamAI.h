@@ -20,9 +20,9 @@ struct TeamNode {
     }
 
     TeamNode* mUnk00;  // +0x00: parent node
-    TeamAI* mUnk04;    // +0x04: first child
-    TeamAI* mPrev;     // +0x08
-    TeamAI* mNext;     // +0x0C
+    TeamNode* mUnk04;  // +0x04: first child
+    TeamNode* mPrev;   // +0x08
+    TeamNode* mNext;   // +0x0C
 };
 
 // Characters of a scene that act together: runs the team commands of the event scripts one after the other. sizeof

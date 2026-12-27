@@ -47,6 +47,21 @@ public:
     const Team& GetTeam(unsigned int index) const { return mTeams[index]; }
 
 private:
+    // Makes a team the first child of a node, or of the list without one. Inlined in 0x805B3658 and 0x805B3CE0, the name
+    // is descriptive.
+    void AddChild(TeamNode* team, TeamNode* parent) {
+        if (parent == 0) {
+            parent = &mRoot;
+        }
+        team->mUnk00 = parent;
+        team->mPrev = 0;
+        team->mNext = parent->mUnk04;
+        if (parent->mUnk04 != 0) {
+            parent->mUnk04->mPrev = team;
+        }
+        parent->mUnk04 = team;
+    }
+
     static int mUnk8087FA04;  // cleared by the constructor
 
     atn::SimpleArray<TeamAI> mTeams;  // +0x48

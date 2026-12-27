@@ -486,14 +486,15 @@ public:
 
     // Inlined in 0x800A1060.
     void erase(iterator position) {
-        node* erased = static_cast<node*>(position.mNode);
+        node_base* erased = position.mNode;
         if (erased == this->mFirst.first()) {
             ++position;
             this->mFirst.first() = position.mNode;
         }
-        __red_black_tree<__tree_link*>::balance_erase(erased, this->root());
-        erased->mValue.~T();
-        this->mAnchor.first().deallocate(erased, 1);
+        __red_black_tree<__tree_link*>::balance_erase(static_cast<__tree_link*>(erased), this->root());
+        node* last = static_cast<node*>(erased);
+        last->mValue.~T();
+        this->mAnchor.first().deallocate(last, 1);
         --this->mSize;
     }
 
