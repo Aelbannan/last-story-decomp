@@ -723,7 +723,7 @@ config.libs.append({
         Object(Matching, "atn/D2A_VarManager.cpp"),
         Object(NonMatching, "atn/RenderConfig.cpp"),
         Object(NonMatching, "atn/Light.cpp"),
-        Object(NonMatching, "unk/unk_80079ECC.cpp"),
+        Object(Matching, "unk/unk_80079ECC.cpp"),
         Object(NonMatching, "atn/Shader.cpp"),
         Object(NonMatching, "atn/RenderManager.cpp"),
         Object(NonMatching, "atn/Scene.cpp"),
