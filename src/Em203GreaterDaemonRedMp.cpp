@@ -341,11 +341,11 @@ bool Em203GreaterDaemonRedMp::Query() {
                     }
                 } else if (strcmp(cell, "OwnerDaemon") == 0) {
                     mUnk1644 = 1;
-                    int id = ::atoi(csv.GetNextCell());
-                    mOwnerDaemon = static_cast<Em203GreaterDaemonRedMp*>(EnemyManager::GetInstance()->FindByField58(id));
+                    mOwnerDaemon = static_cast<Em203GreaterDaemonRedMp*>(
+                        EnemyManager::GetInstance()->FindByField58(::atoi(csv.GetNextCell())));
                 } else if (strcmp(cell, "SubDaemon") == 0) {
-                    int id = ::atoi(csv.GetNextCell());
-                    mSubDaemon = static_cast<Em203GreaterDaemonRedMp*>(EnemyManager::GetInstance()->FindByField58(id));
+                    mSubDaemon = static_cast<Em203GreaterDaemonRedMp*>(
+                        EnemyManager::GetInstance()->FindByField58(::atoi(csv.GetNextCell())));
                 }
             } while (csv.NextLine());
         }

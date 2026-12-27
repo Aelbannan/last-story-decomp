@@ -604,44 +604,40 @@ void Em203GreaterDaemon::fn_8028AFD8(int curve) {
     } else {
         step = 1.0f / mHoverSpeed;
     }
-    int previous;
-    int from;
-    int to;
-    int next;
+    int route[4];  // numbers of the points: the last one, the start, the end, the next one
     if (mActionMode == 7) {
         int start = GameTask::GetInstance()->GetScene()->fn_803C1560(mUnk152C->mPosition, fn_80179D44(), 0, 2, -1.0f, 1);
         int end = GameTask::GetInstance()->GetScene()->fn_803C1560(mUnk1530->mPosition, fn_80179D44(), 0, 2, -1.0f, 1);
-        from = mUnk1504;
-        previous = mUnk1508;
-        to = GameTask::GetInstance()->GetScene()->GetNextPoint(from, end);
-        if (to == 0) {
-            to = GameTask::GetInstance()->GetScene()->GetNextPoint(from, start);
+        route[1] = mUnk1504;
+        route[0] = mUnk1508;
+        route[2] = GameTask::GetInstance()->GetScene()->GetNextPoint(route[1], end);
+        if (route[2] == 0) {
+            route[2] = GameTask::GetInstance()->GetScene()->GetNextPoint(route[1], start);
         }
-        mUnk150C = to;
-        next = GameTask::GetInstance()->GetScene()->GetNextPoint(to, end);
-        if (next == 0) {
-            next = GameTask::GetInstance()->GetScene()->GetNextPoint(from, start);
+        mUnk150C = route[2];
+        route[3] = GameTask::GetInstance()->GetScene()->GetNextPoint(route[2], end);
+        if (route[3] == 0) {
+            route[3] = GameTask::GetInstance()->GetScene()->GetNextPoint(route[1], start);
         }
     } else if (mActionMode == 8) {
         int start = GameTask::GetInstance()->GetScene()->fn_803C1560(mUnk152C->mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
         int end = GameTask::GetInstance()->GetScene()->fn_803C1560(mUnk1530->mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
-        from = mUnk1504;
-        previous = mUnk1508;
-        to = GameTask::GetInstance()->GetScene()->GetNextPoint(from, end);
-        if (to == 0) {
-            to = start;
+        route[1] = mUnk1504;
+        route[0] = mUnk1508;
+        route[2] = GameTask::GetInstance()->GetScene()->GetNextPoint(route[1], end);
+        if (route[2] == 0) {
+            route[2] = start;
         }
-        mUnk150C = to;
-        next = GameTask::GetInstance()->GetScene()->GetNextPoint(to, end);
-        if (next == 0) {
-            next = start;
+        mUnk150C = route[2];
+        route[3] = GameTask::GetInstance()->GetScene()->GetNextPoint(route[2], end);
+        if (route[3] == 0) {
+            route[3] = start;
         }
     }
     atn::Vector3 points[4];
-    points[0] = GameTask::GetInstance()->GetScene()->mUnk98[previous - 1].mPosition;
-    points[1] = GameTask::GetInstance()->GetScene()->mUnk98[from - 1].mPosition;
-    points[2] = GameTask::GetInstance()->GetScene()->mUnk98[to - 1].mPosition;
-    points[3] = GameTask::GetInstance()->GetScene()->mUnk98[next - 1].mPosition;
+    for (int i = 0; i < 4; i++) {
+        points[i] = GameTask::GetInstance()->GetScene()->mUnk98[route[i] - 1].mPosition;
+    }
     if (curve != 0) {
         (points[2] - points[1]).fn_8000D3A4();
         mUnk1510 += step;
@@ -658,7 +654,7 @@ void Em203GreaterDaemon::fn_8028AFD8(int curve) {
     }
     if (arrived) {
         mUnk1508 = mUnk1504;
-        mUnk1504 = to;
+        mUnk1504 = route[2];
         mUnk1510 = 0.0f;
     }
     if (mUnk1990 != 0) {

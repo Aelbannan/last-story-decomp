@@ -80,9 +80,7 @@ private:
     bool fn_8032A9F4(Unk8032AF90* path, int id, int* lastId);  // path from a point over the next one
     bool fn_8032C3CC(int* count, int id);  // counts up until the jumps end at a point of the other kind
 
-    float mUnk14B0;                 // +0x14B0, 0x80322C90
-    float mUnk14B4;                 // +0x14B4, 0x80322CA0
-    float mUnk14B8;                 // +0x14B8, 0x80322CA4
+    atn::Vector3 mUnk14B0;          // +0x14B0, 0x80322C90: y is the turn of a node
     CharaTask* mUnk14BC;            // +0x14BC, 0x80322CA8
     int mUnk14C0;                   // +0x14C0, 0x80322CAC
     int mUnk14C4;                   // +0x14C4, 0x80322CB0

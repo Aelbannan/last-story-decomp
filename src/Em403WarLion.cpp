@@ -115,7 +115,7 @@ inline void Em403WarLion::StartAction18(float speed) {
 }
 
 Em403WarLion::Em403WarLion(atn::Task* parent, int charaId)
-    : EnemyTask(parent, charaId), mUnk14B0(0.0f), mUnk14B4(0.0f), mUnk14B8(0.0f), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0),
+    : EnemyTask(parent, charaId), mUnk14B0(0.0f, 0.0f, 0.0f), mUnk14BC(0), mUnk14C0(0), mUnk14C4(0),
       mUnk14C8(0), mUnk14CC(0), mUnk14D0(0), mUnk14D4(0), mUnk14DC(0.0f, 0.0f, 0.0f), mUnk14E8(0.0f, 0.0f, 0.0f),
       mUnk14F4(0), mUnk1598(0), mUnk15CC(0), mUnk15D0(0), mUnk15D4(0), mUnk15D8(0), mUnk15DC(0), mUnk15E0(0),
       mUnk15E4(0), mUnk15E8(0), mUnk15EC(0), mUnk15F0(0), mUnk15F4(0), mDebugDisp(0) {
@@ -298,13 +298,13 @@ void Em403WarLion::LoopExecute() {
             }
         }
     }
-    mUnk14B4 *= 0.8f;
-    float angle = rotation.y + mUnk14B4 - mRotation.y;
+    mUnk14B0.y *= 0.8f;
+    float angle = rotation.y + mUnk14B0.y - mRotation.y;
     float limit = atn::math::DegreeToRadian(50.0f);
     if (atn::fn_80011220(angle) > limit) {
         angle = limit * (angle / atn::fn_80011220(angle));
     }
-    mUnk14B4 = angle;
+    mUnk14B0.y = angle;
     fn_8014C540();
     Update();
     mUnk15EC--;
@@ -695,7 +695,7 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* matrix, const atn::NodeChunk& nod
         if (mCtrlMode != 8) {
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->fn_8010F668();
-            Rotate(*matrix, atn::EulerMatrix(0.0f, mUnk14B4, 0.1f * mUnk14B4));
+            Rotate(*matrix, atn::EulerMatrix(0.0f, mUnk14B0.y, 0.1f * mUnk14B0.y));
             matrix->SetTranslation(translation);
         }
     }

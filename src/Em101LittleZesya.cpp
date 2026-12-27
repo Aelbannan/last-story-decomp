@@ -469,25 +469,24 @@ void Em101LittleZesya::fn_8025EAE4() {
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
         offset.fn_80011410(atn::GetRotationMatrix(*GetModel()->GetNodeMatrix("spine")));
         position += offset;
-        float angle = 360.0f / PlayerManager::instance_->GetCount() * no;
+        float step = 360.0f / PlayerManager::instance_->GetCount();
         atn::Vector3 direction(6.0f, 0.0f, 3.0f);
-        direction.fn_80011410(atn::RotMatrix('z', (float)M_PI / 180.0f * angle));
+        direction.fn_80011410(atn::RotMatrix('z', (float)M_PI / 180.0f * (step * no)));
         direction.fn_80011410(atn::EulerMatrix(mRotation));
         HomingParam param;
-        PlayerTask* leader = PlayerManager::instance_->GetHead();
-        if (leader->GetUnk12A4_10()) {
-            if (player != leader) {
+        if (PlayerManager::instance_->GetHead()->GetUnk12A4_10()) {
+            if (player != PlayerManager::instance_->GetHead()) {
                 continue;
             }
-            param.mTarget = leader;
+            param.mTarget = PlayerManager::instance_->GetHead();
         } else {
-            param.mTarget = player->IsUnkD() ? player : leader;
+            param.mTarget = player->IsUnkD() ? player : PlayerManager::instance_->GetHead();
         }
         param.mUnk18 = 10.0f;
         param.mUnk04 = 0.3f;
         param.mUnk0C = 2.5f;
-        param.mUnk10 = (float)M_PI / 6.0f;
         param.mUnk14 = mLightSword->mEffect.mUnk48;
+        param.mUnk10 = (float)M_PI / 6.0f;
         BattleTask::instance_->Throw(this, mLightSword, position, direction, &param, 0x24, 30, 0.0f, 1.0f);
         no++;
     }

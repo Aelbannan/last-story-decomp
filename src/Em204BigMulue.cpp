@@ -66,29 +66,28 @@ bool Em204BigMulue::Query() {
     if (mUnk1A6C.IsLoading() || mUnk1A60.IsLoading() || mUnk1A78.IsLoading()) {
         return false;
     }
-    unsigned int size = mUnk14B4.GetSize();
-    fn_802AC8E8((const char*)mUnk14B4.GetBuffer(), size);
+    fn_802AC8E8((const char*)mUnk14B4.GetBuffer(), mUnk14B4.GetSize());
     if (mUnk1A9C != 0) {
         atn::MindowsFolder* folder = mUnk1A9C->AddFolder("PartsColli");
-        for (int i = 0; i < mPartsColli.size(); i++) {
+        for (unsigned int i = 0; i < mPartsColli.size(); i++) {
             char name[0x100];
             sprintf(name, "%s-%s\0", mPartsColli[i].mStartNode.c_str(), mPartsColli[i].mEndNode.c_str());
             folder->AddFloat(name, &mPartsColli[i].mRadius, 0.0f, 9999.0f, 1.0f, 0, 0);
         }
         atn::MindowsFolder* damageFolder = mUnk1A9C->AddFolder("DamageColli");
-        for (int i = 0; i < mDamageColli.size(); i++) {
+        for (unsigned int i = 0; i < mDamageColli.size(); i++) {
             char name[0x100];
             sprintf(name, "%s\0", mDamageColli[i].mNode.c_str());
             damageFolder->AddFloat(name, &mDamageColli[i].mRadius, 0.0f, 9999.0f, 1.0f, 0, 0);
         }
     }
-    mColliCapsule.ClearFlags(0x80000000);
     mStatus.mUnk18 |= 0x1C0;
     mStatus.mUnk18 |= 0x10000;
     mStatus.mUnk18 |= 0xC219;
     mStatus.mUnk18 |= 0x1800000;
     mStatus.mUnk18 |= 0x4;
     mStatus.mUnk18 &= ~0x2000000;
+    mColliCapsule.ClearFlags(0x80000000);
     UpdateCollision();
     for (int i = 0; i < mPartsColli.size(); i++) {
         mUnk1564[i].ClearFlags(1);

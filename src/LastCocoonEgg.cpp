@@ -372,10 +372,9 @@ inline void LastCocoonEgg::UpdateFilter() {
         Lerp(mUnk2630.mBloom.mColor[0], mUnk2700[mUnk2558].mBloom.mColor[0], mUnk255C);
     atn::RenderConfig::instance_->mBloom = mUnk2630.mBloom;
     mUnk2630.mColor.mEnabled = 1;
-    const atn::RenderConfig::ColorMatrix& target = mUnk2700[mUnk2558].mColor;
-    mUnk2630.mColor.mRow[0] = atn::Lerp(mUnk2630.mColor.mRow[0], target.mRow[0], mUnk255C);
-    mUnk2630.mColor.mRow[1] = atn::Lerp(mUnk2630.mColor.mRow[1], target.mRow[1], mUnk255C);
-    mUnk2630.mColor.mRow[2] = atn::Lerp(mUnk2630.mColor.mRow[2], target.mRow[2], mUnk255C);
+    mUnk2630.mColor.mRow[0] = atn::Lerp(mUnk2630.mColor.mRow[0], mUnk2700[mUnk2558].mColor.mRow[0], mUnk255C);
+    mUnk2630.mColor.mRow[1] = atn::Lerp(mUnk2630.mColor.mRow[1], mUnk2700[mUnk2558].mColor.mRow[1], mUnk255C);
+    mUnk2630.mColor.mRow[2] = atn::Lerp(mUnk2630.mColor.mRow[2], mUnk2700[mUnk2558].mColor.mRow[2], mUnk255C);
     atn::RenderConfig::instance_->SetColorMatrix(mUnk2630.mColor);
 }
 

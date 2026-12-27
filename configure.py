@@ -554,7 +554,7 @@ config.libs.append({
         Object(NonMatching, "NewCampPartsOption.cpp"),
         Object(NonMatching, "SkillEffectManager.cpp"),
         Object(Matching, "LastCocoonChrysalis.cpp"),
-        Object(NonMatching, "LastCocoonEgg.cpp"),
+        Object(Matching, "LastCocoonEgg.cpp"),
         Object(NonMatching, "LastCocoonImago.cpp"),
         Object(NonMatching, "LastCocoonQuadruped.cpp"),
         Object(Matching, "LibraryTask.cpp"),
