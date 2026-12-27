@@ -1305,8 +1305,8 @@ void BattleTask::Draw() {
                 side.fn_80011410(atn::RotMatrix('y', it->mSkill->mEffect.mUnk3C));
                 atn::DrawHelper::instance_->DrawLine(top + side, bottom + side, 0.0f, color);
                 if (it->mSkill->mEffect.mUnk40 > 0.0f && it->mSkill->mEffect.mUnk3C > 0.0f &&
-                    it->mUnk20 * (float)sin(it->mSkill->mEffect.mUnk3C * 0.5f) > it->mSkill->mEffect.mUnk40) {
-                    float length = it->mSkill->mEffect.mUnk40 / (float)sin(it->mSkill->mEffect.mUnk3C * 0.5f);
+                    it->mUnk20 * sinf(it->mSkill->mEffect.mUnk3C * 0.5f) > it->mSkill->mEffect.mUnk40) {
+                    float length = it->mSkill->mEffect.mUnk40 / sinf(it->mSkill->mEffect.mUnk3C * 0.5f);
                     float sideAngle = asin(it->mSkill->mEffect.mUnk40 / it->mUnk20);
                     side.Set(0.0f, 0.0f, length);
                     side.fn_80011410(atn::RotMatrix('y', it->mRotation.y - it->mSkill->mEffect.mUnk3C * 0.5f));

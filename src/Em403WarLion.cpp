@@ -484,11 +484,14 @@ void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float
     float difference = atn::NormalizeAngle(direction.y - rotation.y);
     float step = atn::RenderConfig::instance_->GetFrameStep();
     moveSpeed *= step;
+    float y = rotation.y;
     float turnRate = mUnk56C;
-    float turnScale = (float)__fabs(difference / (float)M_PI) * 0.75f;
+    float turnScale = fabsf(difference / (float)M_PI);
+    turnScale *= 0.75f;
     turnRate *= 1.0f + turnScale;
     float turnAngle = difference * turnRate;
-    rotation.y += turnAngle;
+    y += turnAngle;
+    rotation.y = y;
     mUnk570 *= 0.85f;
     if (mUnk570 < 0.001f) {
         mUnk570 = 0.0f;

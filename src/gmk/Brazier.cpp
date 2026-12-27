@@ -89,7 +89,10 @@ inline bool Brazier::CheckCrush() {
     if (lbl_8087EE98->fn_8004D314(0, start, lbl_807C7030, 0.5f * mUnk954, 0x80000000, 0, 0) != 0) {
         return true;
     }
-    return lbl_8087EE98->fn_8004D314(0, mPosition, lbl_807C7030, 2.5f * mUnk954, 0x40000000, 0, 0) != 0;
+    if (lbl_8087EE98->fn_8004D314(0, mPosition, lbl_807C7030, 2.5f * mUnk954, 0x40000000, 0, 0) != 0) {
+        return true;
+    }
+    return false;
 }
 
 void Brazier::LoopExecute() {

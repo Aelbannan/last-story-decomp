@@ -1017,18 +1017,19 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
         if (release) {
             mUnkFC0 = 0;
         }
-        if (mCtrlMode != 6) {
+        if (mCtrlMode == 6) {
+            switch (mUnk560) {
+            case 4:
+            case 5:
+            case 9:
+                break;
+            default:
+                return;
+            }
+        } else {
             return;
         }
-        switch (mUnk560) {
-        default:
-            return;
-        case 4:
-        case 5:
-        case 9:
-            canCharge = mModel.GetMotionFrame(0) >= config->mPlayer.mBtnAtkChargeStart;
-            break;
-        }
+        canCharge = mModel.GetMotionFrame(0) >= config->mPlayer.mBtnAtkChargeStart;
     } else {
         if (mUnk1424 > 0) {
             mUnk1424--;

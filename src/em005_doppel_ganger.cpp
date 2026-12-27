@@ -562,30 +562,31 @@ void Em005DoppelGanger::Draw() {
 
 void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
     if (mUnk14BC == 0) {
-        if (info.mAttacker != mUnk1504) {
+        if (info.mAttacker == mUnk1504) {
+            if (mActionMode == 11 || mActionMode == 10 || mActionMode == 6) {
+                if (info.mUnk10.GetSquareLength() > 0.0001f) {
+                    info.mUnk10.fn_800F7FF0();
+                }
+                info.mUnk10 *= 8.0f;
+                if (GameTask::instance_->GetLocalFlag(233) == 0) {
+                    GameTask::instance_->SetLocalFlag(233, 1);
+                }
+            } else if (info.mSkill != 0) {
+                if (info.mSkill->mId == 200) {
+                    ResetAction(1);
+                    fn_8015DEC0(info.mUnk10);
+                    static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
+                    info.mAttacker->StartGuarded(1);
+                    info.mUnk90 = 0;
+                    info.mUnk84 = 2;
+                    return;
+                }
+                if (info.mSkill->mId != 208 && info.mSkill->mId != 10000) {
+                    return;
+                }
+            }
+        } else {
             return;
-        }
-        if (mActionMode == 11 || mActionMode == 10 || mActionMode == 6) {
-            if (info.mUnk10.GetSquareLength() > 0.0001f) {
-                info.mUnk10.fn_800F7FF0();
-            }
-            info.mUnk10 *= 8.0f;
-            if (GameTask::instance_->GetLocalFlag(233) == 0) {
-                GameTask::instance_->SetLocalFlag(233, 1);
-            }
-        } else if (info.mSkill != 0) {
-            if (info.mSkill->mId == 200) {
-                ResetAction(1);
-                fn_8015DEC0(info.mUnk10);
-                static_cast<chr::ControlGuardCounter*>(mControl.get())->SetUnk1C(1);
-                info.mAttacker->StartGuarded(1);
-                info.mUnk90 = 0;
-                info.mUnk84 = 2;
-                return;
-            }
-            if (info.mSkill->mId != 208 && info.mSkill->mId != 10000) {
-                return;
-            }
         }
     } else if (mUnk14BC == 2 && mActionMode == 8) {
         return;

@@ -361,7 +361,7 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
     float speed = 0.0f;
     float rate = 1.0f;
     float distance = 1e16f;
-    GameScene* scene = GameTask::instance_->mUnk10D8;
+    GameScene* scene = GameTask::GetInstance()->GetScene();
     atn::Vector3 rotation = mRotation;
     atn::Vector3 difference = lbl_807C7030;
     if (mAIData.mTarget != 0) {
