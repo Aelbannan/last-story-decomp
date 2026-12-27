@@ -4435,6 +4435,10 @@ revolution/bte/bta/sys/utl.c:
 
 revolution/bte/bta/dm/bta_dm_act.c:
 	.text       start:0x8062A634 end:0x8062C970
+	.rodata     start:0x80764CF8 end:0x80764DA0
+	.data       start:0x807B3358 end:0x807B3498
+	.bss        start:0x8081FC08 end:0x8081FC38
+	.sdata2     start:0x80888858 end:0x80888860
 
 revolution/bte/bta/dm/bta_dm_api.c:
 	.text       start:0x8062C970 end:0x8062CDDC

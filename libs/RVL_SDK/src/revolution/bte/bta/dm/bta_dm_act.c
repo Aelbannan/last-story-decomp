@@ -350,7 +350,7 @@ typedef struct {
 extern tBTA_DM_COMPRESS *p_bta_dm_compress_cfg;
 extern unsigned char appl_trace_level;
 extern unsigned char bta_sys_cb[];
-extern int bdcmp(unsigned char *, unsigned char *);
+extern int bdcmp(const unsigned char *, const unsigned char *);
 extern void LogMsg_0(unsigned short, char *);
 extern void LogMsg_1(unsigned short, char *, int);
 extern void LogMsg_3(unsigned short, char *, int, int, int);
@@ -445,7 +445,7 @@ void *SDP_FindServiceInDb(void *, unsigned short, void *);
 void *SDP_FindAttributeInRec(void *, unsigned short);
 void *BTM_SecReadDevName(unsigned char *);
 int BTM_ReadRemoteDeviceName(unsigned char *, void *);
-void bdcpy(unsigned char *, unsigned char *);
+void bdcpy(unsigned char *, const unsigned char *);
 void bta_sys_start_timer(struct bta_dm_timer_t *, unsigned short, int);
 void bta_sys_stop_timer(struct bta_dm_timer_t *);
 void bta_sys_sendmsg(void *);
@@ -1525,13 +1525,12 @@ unsigned char bta_dm_l2cap_server_compress_cback(
         unsigned char *p_data, unsigned int data_len, unsigned char *p_data2,
         unsigned int data_len2, unsigned char **pp_memory,
         unsigned int *p_memory_size) {
-    struct bta_dm_compress_srvc_t *p_srvc = bta_dm_compress_srvcs;
     unsigned char result = 0;
     int i;
 
-    for (i = 0; i < 5; i++, p_srvc++) {
+    for (i = 0; i < 5; i++) {
         if (bta_dm_compress_srvcs[i].state == 1 &&
-            bdcmp(p_srvc->bd_addr, bd_addr) == 0) {
+            bdcmp(bta_dm_compress_srvcs[i].bd_addr, bd_addr) == 0) {
             if (appl_trace_level >= 4)
                 LogMsg_1(0x503, "bta_dm_l2cap_server_compress_cback, BTA ID %d",
                          bta_dm_compress_srvcs[i].id);

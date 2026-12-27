@@ -199,6 +199,7 @@ s32 NCDiGetEnabledConfigList(u32* wired, u32* wireless, u32* wirelessType1) {
     u32 wirelessBits = 0;
     u32 type1Bits = 0;
     NCDConfig* current;
+    u8 flags;
     int i;
 
     NCDInit();
@@ -208,8 +209,9 @@ s32 NCDiGetEnabledConfigList(u32* wired, u32* wireless, u32* wirelessType1) {
         for (i = 0; i < NCD_PROFILE_NUM; i++) {
             NCDProfile* profile = &current->mProfiles[i];
 
-            if (profile->mFlags & NCD_PROFILE_ENABLED) {
-                if (profile->mFlags & NCD_PROFILE_WIRED) {
+            flags = profile->mFlags;
+            if (flags & NCD_PROFILE_ENABLED) {
+                if (flags & NCD_PROFILE_WIRED) {
                     wiredBits |= 1 << i;
                 } else {
                     if (profile->mNetif.mWireless.mConfigMethod != 1) {

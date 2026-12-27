@@ -1123,7 +1123,7 @@ config.libs.append({
     "cflags": [*cflags_rvl_sdk, "-lang=c99"],
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "ncdsystem.c"),
+        Object(Matching, "ncdsystem.c"),
     ],
 })
 config.libs.append({
@@ -1405,7 +1405,7 @@ config.libs.append({
         Object(Matching, "revolution/wenc/wenc.c", mw_version="GC/3.0a5.2"),
         Object(Matching, "revolution/arc/arc.c"),
         Object(NonMatching, "revolution/bte/hci/uusb_ppc.c"),
-        Object(NonMatching, "revolution/bte/bta/dm/bta_dm_act.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
+        Object(Matching, "revolution/bte/bta/dm/bta_dm_act.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/bta/dm/bta_dm_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/bta/dm/bta_dm_pm.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa off", "-fp_contract off", "-func_align 4"]),
         Object(NonMatching, "revolution/bte/stack/btm/btm_sco.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
