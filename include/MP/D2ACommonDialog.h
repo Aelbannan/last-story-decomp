@@ -5,11 +5,18 @@
 #include "atn/D2A_Task.h"
 
 namespace MP {
+class D2ACommonDialog;
+}
+
+extern MP::D2ACommonDialog* lbl_8087F588;
+
+namespace MP {
 
 // Common notice and yes/no dialog for multiplayer menus. sizeof 0x78 (0x804AC430),
 // constructor 0x804AC488, vtable 0x80790888.
 class D2ACommonDialog : public atn::Task {
 public:
+    static D2ACommonDialog* GetInstance() { return lbl_8087F588; }  // 0x804D16E0, weak
     static D2ACommonDialog* fn_804AC430(atn::Task* parent);  // 0x804AC430, creates lbl_8087F588
 
     explicit D2ACommonDialog(atn::Task* parent);  // 0x804AC488
@@ -43,7 +50,5 @@ public:
 };
 
 }  // namespace MP
-
-extern MP::D2ACommonDialog* lbl_8087F588;
 
 #endif  // MP_D2ACOMMONDIALOG_H

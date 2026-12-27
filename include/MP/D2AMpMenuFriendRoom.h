@@ -7,11 +7,18 @@
 #include "std/vector.h"
 
 namespace MP {
+class D2AMpMenuFriendRoom;
+}
+
+extern MP::D2AMpMenuFriendRoom* lbl_8087F5B8;
+
+namespace MP {
 
 // List of the rooms of the friends: opens an own room or enters one. sizeof 0x110 (0x804B9D44). The class name is from
 // RTTI; member names are descriptive, method names are unknown and keep their address.
 class D2AMpMenuFriendRoom : public atn::Task {
 public:
+    static D2AMpMenuFriendRoom* GetInstance() { return lbl_8087F5B8; }  // 0x804D5FBC, weak
     static D2AMpMenuFriendRoom* fn_804B9D44(atn::Task* parent);  // 0x804B9D44: creates the instance when needed
 
     explicit D2AMpMenuFriendRoom(atn::Task* parent);  // 0x804B9DAC
@@ -81,7 +88,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::D2AMpMenuFriendRoom* lbl_8087F5B8;
 
 #endif  // MP_D2AMPMENUFRIENDROOM_H

@@ -6,12 +6,19 @@
 #include "atn/TaskGroup.h"
 
 namespace MP {
+class D2AMpMenuMessageList;
+}
+
+extern MP::D2AMpMenuMessageList* lbl_8087F5D4;
+
+namespace MP {
 
 // List of the voice messages on the buttons, from which one is sent in the lobby or in a match. sizeof 0xB8
 // (0x804C2FF8). The class name is from RTTI; member names are descriptive, method names are unknown and keep their
 // address.
 class D2AMpMenuMessageList : public atn::Task {
 public:
+    static D2AMpMenuMessageList* GetInstance() { return lbl_8087F5D4; }  // 0x804D5FCC, weak
     static D2AMpMenuMessageList* fn_804C2FF8(atn::Task* parent);  // 0x804C2FF8: creates the instance when needed
 
     explicit D2AMpMenuMessageList(atn::Task* parent);  // 0x804C3060
@@ -57,7 +64,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::D2AMpMenuMessageList* lbl_8087F5D4;
 
 #endif  // MP_D2AMPMENUMESSAGELIST_H

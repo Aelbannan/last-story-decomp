@@ -9,12 +9,19 @@
 #include "atn/TaskGroup.h"
 
 namespace MP {
+class D2AMpMenu;
+}
+
+extern MP::D2AMpMenu* lbl_8087F59C;
+
+namespace MP {
 
 // Main menu of the online game: title, choice of the match, choice of the rules and the ranking. sizeof 0x29B0
 // (0x804AE820), constructor 0x804AE888, vtable 0x80790AB0. The names of this class and of the RANKING_DATA_LIST
 // classes are from RTTI; member names are descriptive, method names are unknown and keep their address.
 class D2AMpMenu : public atn::Task {
 public:
+    static D2AMpMenu* GetInstance() { return lbl_8087F59C; }  // 0x804D16D0, weak
     static D2AMpMenu* fn_804AE820(atn::Task* parent);  // 0x804AE820: creates the instance when needed
 
     explicit D2AMpMenu(atn::Task* parent);  // 0x804AE888
@@ -273,7 +280,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::D2AMpMenu* lbl_8087F59C;
 
 #endif  // MP_D2AMPMENU_H

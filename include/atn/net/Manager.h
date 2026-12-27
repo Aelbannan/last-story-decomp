@@ -534,6 +534,7 @@ protected:
 // Rankings of the server, sizeof 0x754. The name is descriptive.
 class Ranking {
 public:
+    static Ranking* GetInstance() { return lbl_8087F5A4; }  // 0x804D6684, weak
     struct Entry {
         // The better one comes first, inlined in std::sort (0x804F62DC).
         bool operator<(const Entry& other) const {

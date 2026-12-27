@@ -9,11 +9,18 @@
 #include "std/vector.h"
 
 namespace MP {
+class D2AMpMenuLobby;
+}
+
+extern MP::D2AMpMenuLobby* lbl_8087F5C4;
+
+namespace MP {
 
 // Online lobby: the six players, their characters and the choice of the map, sizeof 0xF98. The class name is from RTTI.
 // Member names are descriptive; method names are unknown and keep their address.
 class D2AMpMenuLobby : public atn::Task {
 public:
+    static D2AMpMenuLobby* GetInstance() { return lbl_8087F5C4; }  // 0x804D5FC4, weak
     static D2AMpMenuLobby* fn_804BBBA0(atn::Task* parent, int arg1, int mode);
 
     D2AMpMenuLobby(atn::Task* parent, int arg1, int mode);
@@ -169,7 +176,6 @@ private:
 
 }  // namespace MP
 
-extern MP::D2AMpMenuLobby* lbl_8087F5C4;
 extern int lbl_8087F5C8;  // counts the frames of the map choice
 
 #endif  // MP_D2AMPMENULOBBY_H

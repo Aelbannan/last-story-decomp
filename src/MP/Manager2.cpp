@@ -84,7 +84,6 @@
 #include "gmk/Item.h"
 #include "std/ios_base/Init.h"
 
-
 namespace MP {
 
 int lbl_8087E160 = 1;  // version, sent as lbl_80791B00 when the consoles look for each other
@@ -112,7 +111,6 @@ void fn_8003EA3C(DamageResult* result, const db::Skill* skill, CharaTask* attack
                  unsigned int flags, const SkillOption* option, int, int);  // applies the damage of a skill
 void fn_8003F1E4(DamageResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
                  unsigned int flags);  // applies the effect of an item
-
 
 int fn_80698828(int type);
 
@@ -216,19 +214,6 @@ struct CharaPacket {
 };
 
 #pragma pack(pop)
-
-// Instances, used by the larger functions through these inline functions.
-inline D2AMpMenu* fn_804D16D0() { return lbl_8087F59C; }
-inline D2AMpMenuCockpit* fn_804D16D8() { return lbl_8087F5A8; }
-inline D2ACommonDialog* fn_804D16E0() { return lbl_8087F588; }
-inline D2AMpMenuFriend* fn_804D5FB4() { return lbl_8087F5B0; }
-inline D2AMpMenuFriendRoom* fn_804D5FBC() { return lbl_8087F5B8; }
-inline D2AMpMenuLobby* fn_804D5FC4() { return lbl_8087F5C4; }
-inline D2AMpMenuMessageList* fn_804D5FCC() { return lbl_8087F5D4; }
-inline D2AMpMenuResult* fn_804D5FD4() { return lbl_8087F5E4; }
-inline D2AMpMenuSetRule* fn_804D5FDC() { return lbl_8087F5F0; }
-inline Popup* fn_804D640C() { return lbl_8087F840; }
-inline Ranking* fn_804D6684() { return lbl_8087F5A4; }
 
 enum { FRIEND_LIST_SAVE_SIZE = 0x9F0 };  // the part of UserData that is saved
 
@@ -1016,7 +1001,7 @@ void Manager2::LoopExecute() {
     fn_804D5F6C();
     fn_804F5FD0();
     ManagerMP::Instance()->fn_80509300();
-    fn_804D6684()->fn_8050C2F8();
+    Ranking::GetInstance()->fn_8050C2F8();
     if (ManagerMP::Instance()->IsConnected() == 1) {
         if (mUnk9978[0] == 0 && MP::Manager2::Instance()->fn_804DC688() == 1) {
             mUnk9978[0] = 1;
@@ -1026,7 +1011,7 @@ void Manager2::LoopExecute() {
     } else {
         mUnk9978[0] = 0;
     }
-    if ((ManagerMP::Instance()->GetUnkC8() == 3 || fn_804D6684()->GetState() == 2) && mState.GetState() != -1 &&
+    if ((ManagerMP::Instance()->GetUnkC8() == 3 || Ranking::GetInstance()->GetState() == 2) && mState.GetState() != -1 &&
         mState.GetState() != STATE_ERROR && mState.GetState() != -2 && mState.GetState() != -3) {
         fn_804FB474(-2, 22);
     }
@@ -1047,7 +1032,7 @@ void Manager2::LoopExecute() {
             fn_804FAD4C(mErrorMessage);
         }
         mErrorMessage = -1;
-        fn_804D16D0()->fn_804AF520(22);
+        D2AMpMenu::GetInstance()->fn_804AF520(22);
         bool lost = false;
         int error = ManagerMP::Instance()->fn_8050C0B8();
         if (error == 2 || error == 3) {
@@ -1057,26 +1042,26 @@ void Manager2::LoopExecute() {
             }
         }
         if (mErrorNextState == 22) {
-            if (fn_804D16D8() != 0) {
-                fn_804D16D8()->fn_804B6944();
+            if (D2AMpMenuCockpit::GetInstance() != 0) {
+                D2AMpMenuCockpit::GetInstance()->fn_804B6944();
             }
-            if (fn_804D5FB4() != 0) {
-                fn_804D5FB4()->fn_804B9D40();
+            if (D2AMpMenuFriend::GetInstance() != 0) {
+                D2AMpMenuFriend::GetInstance()->fn_804B9D40();
             }
-            if (fn_804D5FBC() != 0) {
-                fn_804D5FBC()->fn_804BBB60();
+            if (D2AMpMenuFriendRoom::GetInstance() != 0) {
+                D2AMpMenuFriendRoom::GetInstance()->fn_804BBB60();
             }
-            if (fn_804D5FC4() != 0) {
-                fn_804D5FC4()->fn_804C2F98();
+            if (D2AMpMenuLobby::GetInstance() != 0) {
+                D2AMpMenuLobby::GetInstance()->fn_804C2F98();
             }
-            if (fn_804D5FCC() != 0) {
-                fn_804D5FCC()->fn_804C5638();
+            if (D2AMpMenuMessageList::GetInstance() != 0) {
+                D2AMpMenuMessageList::GetInstance()->fn_804C5638();
             }
-            if (fn_804D5FD4() != 0) {
-                fn_804D5FD4()->fn_804C8740();
+            if (D2AMpMenuResult::GetInstance() != 0) {
+                D2AMpMenuResult::GetInstance()->fn_804C8740();
             }
-            if (fn_804D5FDC() != 0) {
-                fn_804D5FDC()->fn_804CF190();
+            if (D2AMpMenuSetRule::GetInstance() != 0) {
+                D2AMpMenuSetRule::GetInstance()->fn_804CF190();
             }
         }
         if (ManagerMP::Instance()->GetNetThread() != 0) {
@@ -1100,8 +1085,8 @@ void Manager2::LoopExecute() {
     }
     case -1: {
         bool closed = false;
-        if (!fn_804D16E0()->IsClosed()) {
-            if (fn_804D16E0()->fn_804AC734()) {
+        if (!D2ACommonDialog::GetInstance()->IsClosed()) {
+            if (D2ACommonDialog::GetInstance()->fn_804AC734()) {
                 closed = true;
             }
         } else {
@@ -1121,7 +1106,7 @@ void Manager2::LoopExecute() {
     }
     case -3:
         mState = STATE_MENU;
-        fn_804D16D0()->fn_804AF520(mErrorNextState);
+        D2AMpMenu::GetInstance()->fn_804AF520(mErrorNextState);
         mErrorNextState = -1;
         fn_804FB678();
         break;
@@ -1130,12 +1115,12 @@ void Manager2::LoopExecute() {
             mState = 7;
             mErrorNextState = -1;
             if (mUnk9750 == 139) {
-                fn_804D16D0()->fn_804AF520(5);
+                D2AMpMenu::GetInstance()->fn_804AF520(5);
             } else {
-                fn_804D16D0()->fn_804AF520(2);
+                D2AMpMenu::GetInstance()->fn_804AF520(2);
                 fn_804FB678();
             }
-            fn_804D16D0()->fn_804D6018();
+            D2AMpMenu::GetInstance()->fn_804D6018();
         }
         break;
     case STATE_INIT:
@@ -1241,11 +1226,11 @@ void Manager2::LoopExecute() {
             mUnk2B50.Release();
             mState = 7;
             if (wcslen(ManagerMP::Instance()->GetUserData()->GetName())) {
-                fn_804D16D0()->fn_804AF520(2);
+                D2AMpMenu::GetInstance()->fn_804AF520(2);
             } else {
-                fn_804D16D0()->fn_804AF520(5);
+                D2AMpMenu::GetInstance()->fn_804AF520(5);
             }
-            fn_804D16D0()->fn_804D60F0(15);
+            D2AMpMenu::GetInstance()->fn_804D60F0(15);
             mUnk9770->SetTaskPause(0);
             atn::EffectManager::GetInstance()->PlayEfp(mUnk9968, 0, 1);
             if (mSaveLoad->GetSaveData() != 0) {
@@ -1266,9 +1251,9 @@ void Manager2::LoopExecute() {
         break;
     }
     case 7:
-        if (fn_804D16D0()->GetUnkBC() == 7) {
+        if (D2AMpMenu::GetInstance()->GetUnkBC() == 7) {
             SetState(8);
-        } else if (fn_804D16D0()->IsUnkBC14()) {
+        } else if (D2AMpMenu::GetInstance()->IsUnkBC14()) {
             fn_804D0304(atn::RenderConfig::GetInstance(), atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
             DeleteTask();
         }
@@ -1283,7 +1268,7 @@ void Manager2::LoopExecute() {
             mState = STATE_MENU;
             mUnk53C = 0;
             ManagerMP::Instance()->SetUnkC(0);
-            fn_804D16D0()->fn_804AF520(9);
+            D2AMpMenu::GetInstance()->fn_804AF520(9);
         }
         break;
     case STATE_MENU:
@@ -1338,9 +1323,9 @@ void Manager2::LoopExecute() {
                     if (ManagerMP::Instance()->IsOnline() == 1) {
                         ManagerMP::Instance()->fn_8050BDC8();
                     }
-                    fn_804D16D0()->fn_804AF520(13);
-                } else if (fn_804D16D0()->GetUnkBC() == 12) {
-                    fn_804D16D0()->fn_804AF520(13);
+                    D2AMpMenu::GetInstance()->fn_804AF520(13);
+                } else if (D2AMpMenu::GetInstance()->GetUnkBC() == 12) {
+                    D2AMpMenu::GetInstance()->fn_804AF520(13);
                 }
                 mFrame = 0;
             }
@@ -1355,9 +1340,9 @@ void Manager2::LoopExecute() {
                 if (MP::Manager2::Instance()->fn_804EAA54() == 1) {
                     friends = true;
                 } else {
-                    fn_804D16D0()->fn_804AF520(10);
+                    D2AMpMenu::GetInstance()->fn_804AF520(10);
                 }
-                fn_804D16D0()->fn_804D6018();
+                D2AMpMenu::GetInstance()->fn_804D6018();
                 atn::SE::Play("SE_UICOM_002", 1.0f, 0, -1);
                 fn_804DBD0C(0);
                 mState = STATE_MENU;
@@ -1366,9 +1351,9 @@ void Manager2::LoopExecute() {
         }
         if (leave && ManagerMP::Instance()->GetUnk25C() == 1) {
             if (friends) {
-                fn_804D5FBC()->fn_804BA350(1);
+                D2AMpMenuFriendRoom::GetInstance()->fn_804BA350(1);
             } else {
-                fn_804D5FBC()->fn_804BA350(9);
+                D2AMpMenuFriendRoom::GetInstance()->fn_804BA350(9);
             }
         }
         break;
@@ -1406,20 +1391,20 @@ void Manager2::LoopExecute() {
                 }
             }
             if (ManagerMP::Instance()->GetUnkC8() == 13) {
-                if (fn_804D5FC4() != 0) {
-                    if (fn_804D5FC4()->fn_804D62E8()) {
+                if (D2AMpMenuLobby::GetInstance() != 0) {
+                    if (D2AMpMenuLobby::GetInstance()->fn_804D62E8()) {
                         mState = 14;
                         mUnk99A0 = 120;
                         fn_804DC454(3);
                         break;
                     }
-                    fn_804D5FC4()->SetMapDecided(1);
+                    D2AMpMenuLobby::GetInstance()->SetMapDecided(1);
                 }
             } else if (ManagerMP::Instance()->IsHost(player->mId) == 1) {
                 int num = ManagerMP::Instance()->GetMemberNum();
                 if (num != mUnk504) {
                     if (num <= 1) {
-                        if (!ManagerMP::Instance()->fn_804D634C() && fn_804D5FC4() != 0 && fn_804D5FC4()->GetState() >= 7) {
+                        if (!ManagerMP::Instance()->fn_804D634C() && D2AMpMenuLobby::GetInstance() != 0 && D2AMpMenuLobby::GetInstance()->GetState() >= 7) {
                             fn_804FB474(158, 9);
                         }
                         mUnk508 = -1;
@@ -1434,20 +1419,20 @@ void Manager2::LoopExecute() {
                 }
                 mUnk504 = num;
             }
-            if (fn_804D5FC4() != 0) {
+            if (D2AMpMenuLobby::GetInstance() != 0) {
                 int time = mUnk508;
                 if (time != -1) {
-                    fn_804D5FC4()->fn_804C2268(time / 30);
+                    D2AMpMenuLobby::GetInstance()->fn_804C2268(time / 30);
                 }
             }
-            if (!ManagerMP::Instance()->fn_804D6360() && ((fn_804D5FC4() != 0 && fn_804D5FC4()->fn_804C2F9C()) ||
+            if (!ManagerMP::Instance()->fn_804D6360() && ((D2AMpMenuLobby::GetInstance() != 0 && D2AMpMenuLobby::GetInstance()->fn_804C2F9C()) ||
                                                   (mUnk508 >= 0 && mUnk508 < 900))) {
                 mUnk53C = 1;
             } else {
                 mUnk53C = 0;
             }
             if (ManagerMP::Instance()->IsHost(player->mId) == 1 && ManagerMP::Instance()->GetUnk25C() == 1) {
-                int screen = fn_804D5FC4() != 0 ? fn_804D5FC4()->GetState() : 0;
+                int screen = D2AMpMenuLobby::GetInstance() != 0 ? D2AMpMenuLobby::GetInstance()->GetState() : 0;
                 if (screen != 8 && screen != 9 && ManagerMP::Instance()->IsOnline() == 1) {
                     fn_804DC378(mUnk53C == 1 ? 5 : 1);
                 }
@@ -1471,15 +1456,15 @@ void Manager2::LoopExecute() {
                     }
                 }
                 if (mUnk508 < 900) {
-                    int state = fn_804D5FDC()->GetState();
+                    int state = D2AMpMenuSetRule::GetInstance()->GetState();
                     if (state != 4 && state != 5) {
-                        fn_804D5FDC()->fn_804CDE1C(4);
+                        D2AMpMenuSetRule::GetInstance()->fn_804CDE1C(4);
                     }
                 }
             } else if (mUnk508 == 0) {
                 if (MP::Manager2::Instance()->fn_804EB1B0() && lbl_8087F614 == 1) {
-                    if (fn_804D5FC4()->GetState() < 6) {
-                        fn_804D5FC4()->fn_804BC628(6);
+                    if (D2AMpMenuLobby::GetInstance()->GetState() < 6) {
+                        D2AMpMenuLobby::GetInstance()->fn_804BC628(6);
                     }
                     lbl_8087F614 = 0;
                 }
@@ -1495,8 +1480,8 @@ void Manager2::LoopExecute() {
         break;
     }
     case 14:
-        if (fn_804D5FC4() != 0) {
-            fn_804D5FC4()->GetFade()->SetHold(fn_804D5FC4()->GetFade()->GetHold() + 1);
+        if (D2AMpMenuLobby::GetInstance() != 0) {
+            D2AMpMenuLobby::GetInstance()->GetFade()->SetHold(D2AMpMenuLobby::GetInstance()->GetFade()->GetHold() + 1);
         }
         fn_804DA2D4(1);
         fn_804E9364();
@@ -1507,8 +1492,8 @@ void Manager2::LoopExecute() {
         }
         break;
     case 15:
-        if (fn_804D5FC4() != 0) {
-            fn_804D5FC4()->GetFade()->SetHold(fn_804D5FC4()->GetFade()->GetHold() + 1);
+        if (D2AMpMenuLobby::GetInstance() != 0) {
+            D2AMpMenuLobby::GetInstance()->GetFade()->SetHold(D2AMpMenuLobby::GetInstance()->GetFade()->GetHold() + 1);
         }
         fn_804DA2D4(1);
         fn_804E9364();
@@ -1520,8 +1505,8 @@ void Manager2::LoopExecute() {
         }
         break;
     case 16:
-        if (fn_804D5FC4() != 0) {
-            fn_804D5FC4()->GetFade()->SetHold(fn_804D5FC4()->GetFade()->GetHold() + 1);
+        if (D2AMpMenuLobby::GetInstance() != 0) {
+            D2AMpMenuLobby::GetInstance()->GetFade()->SetHold(D2AMpMenuLobby::GetInstance()->GetFade()->GetHold() + 1);
         }
         fn_804DA2D4(1);
         fn_804E9364();
@@ -1533,8 +1518,8 @@ void Manager2::LoopExecute() {
         }
         break;
     case 17:
-        if (fn_804D5FC4() != 0) {
-            fn_804D5FC4()->GetFade()->SetHold(fn_804D5FC4()->GetFade()->GetHold() + 1);
+        if (D2AMpMenuLobby::GetInstance() != 0) {
+            D2AMpMenuLobby::GetInstance()->GetFade()->SetHold(D2AMpMenuLobby::GetInstance()->GetFade()->GetHold() + 1);
         }
         fn_804DA2D4(1);
         fn_804E9364();
@@ -1550,8 +1535,8 @@ void Manager2::LoopExecute() {
         }
         break;
     case 13:
-        if (fn_804D5FC4() != 0) {
-            fn_804D5FC4()->GetFade()->SetHold(fn_804D5FC4()->GetFade()->GetHold() + 1);
+        if (D2AMpMenuLobby::GetInstance() != 0) {
+            D2AMpMenuLobby::GetInstance()->GetFade()->SetHold(D2AMpMenuLobby::GetInstance()->GetFade()->GetHold() + 1);
         }
         if (fn_804DA2D4(0) == 1) {
             atn::Loader::GetInstance()->SetNowLoading(0);
@@ -1577,7 +1562,7 @@ void Manager2::LoopExecute() {
             }
             if (mState.GetState() != STATE_ERROR) {
                 mState = 19;
-                fn_804D16D0()->fn_804AF520(21);
+                D2AMpMenu::GetInstance()->fn_804AF520(21);
                 SetUnk99B8(1800);
             }
         }
@@ -1633,8 +1618,8 @@ void Manager2::LoopExecute() {
                     GameBgm::GetInstance()->ChangeBgm(2221, 0.7f, 0, 1, 0);
                 }
             }
-            if (fn_804D640C() != 0) {
-                fn_804D640C()->SetTaskPause(0);
+            if (Popup::GetInstance() != 0) {
+                Popup::GetInstance()->SetTaskPause(0);
             }
             mState = 26;
             FuncPacketBase packet(0x1010);
@@ -1647,7 +1632,7 @@ void Manager2::LoopExecute() {
         break;
     case 26:
         atn::Loader::GetInstance()->SetNowLoading(0);
-        fn_804D16D0()->fn_804AF520(15);
+        D2AMpMenu::GetInstance()->fn_804AF520(15);
         fn_804E9364();
         fn_804E651C();
         if (IsUnk99B8Over() == 1) {
@@ -1683,10 +1668,10 @@ void Manager2::LoopExecute() {
             }
             if (num == ready) {
                 mState = 29;
-                fn_804D16D0()->fn_804AF520(16);
-                fn_804D16D8()->SetTaskPause(0);
-                fn_804D16D8()->fn_804B50C0(1);
-                fn_804D16D8()->fn_804B6204(mRule.mUnk564);
+                D2AMpMenu::GetInstance()->fn_804AF520(16);
+                D2AMpMenuCockpit::GetInstance()->SetTaskPause(0);
+                D2AMpMenuCockpit::GetInstance()->fn_804B50C0(1);
+                D2AMpMenuCockpit::GetInstance()->fn_804B6204(mRule.mUnk564);
                 ManagerMP::Instance()->GetPacketPack()->fn_8050E098(-1, 0x1045, 0, 1);
                 ManagerMP::Instance()->GetPacketPack()->fn_8050DDE0(-1, 1);
             }
@@ -1864,8 +1849,8 @@ void Manager2::LoopExecute() {
             }
             break;
         case 1:
-            if (fn_8036635C() != 0 && !fn_8036635C()->IsFreezeTask()) {
-                fn_8036635C()->FreezeTask();
+            if (PopupTask::GetInstance() != 0 && !PopupTask::GetInstance()->IsFreezeTask()) {
+                PopupTask::GetInstance()->FreezeTask();
             }
             if (!player->mPlayEnd) {
                 fn_804EA8BC(0);
@@ -1934,18 +1919,18 @@ void Manager2::LoopExecute() {
             if (mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM) {
                 mUnk997C = 1;
                 SetUnk50C(4);
-                fn_804D5FD4()->SetUnk104(1);
+                D2AMpMenuResult::GetInstance()->SetUnk104(1);
                 mUnk99A0 = 900;
             } else if (mMode540 == GAME_MODE_RAID) {
                 mUnk997C = 1;
                 SetUnk50C(4);
-                fn_804D5FD4()->SetUnk104(1);
+                D2AMpMenuResult::GetInstance()->SetUnk104(1);
                 mUnk99A0 = 450;
-                fn_804D16D8()->fn_804B50C0(3);
+                D2AMpMenuCockpit::GetInstance()->fn_804B50C0(3);
             }
             fn_804DA39C();
-            if (fn_804D5FCC() != 0 && !fn_804D5FCC()->fn_804D65B0()) {
-                fn_804D5FCC()->fn_804C35F0(3);
+            if (D2AMpMenuMessageList::GetInstance() != 0 && !D2AMpMenuMessageList::GetInstance()->fn_804D65B0()) {
+                D2AMpMenuMessageList::GetInstance()->fn_804C35F0(3);
             }
             SetUnk99B8(150);
             break;
@@ -1968,21 +1953,21 @@ void Manager2::LoopExecute() {
                             GameBgm::GetInstance()->ChangeBgm(502, 0.8f, 15, 1, 8700);
                         }
                     }
-                    fn_804D5FD4()->fn_804C5E1C();
-                    fn_804D5FD4()->fn_804C6888(mUnk99A0 / 30 + 1);
+                    D2AMpMenuResult::GetInstance()->fn_804C5E1C();
+                    D2AMpMenuResult::GetInstance()->fn_804C6888(mUnk99A0 / 30 + 1);
                 }
                 SetUnk50C(5);
             }
             break;
         case 5:
             MP::Manager2::Instance()->mUnk999C = 0;
-            if (fn_804D5FD4()->fn_804C8204() == 1) {
-                int screen = fn_804D5FD4()->GetUnkE4();
+            if (D2AMpMenuResult::GetInstance()->fn_804C8204() == 1) {
+                int screen = D2AMpMenuResult::GetInstance()->GetUnkE4();
                 mUnk99A0--;
-                fn_804D5FD4()->fn_804C6888(mUnk99A0 / 30 + 1);
+                D2AMpMenuResult::GetInstance()->fn_804C6888(mUnk99A0 / 30 + 1);
                 if (mUnk99A0 < 750) {
                     if (screen != 7 && (screen == 5 || screen == 6)) {
-                        fn_804D5FD4()->SetUnk104(0);
+                        D2AMpMenuResult::GetInstance()->SetUnk104(0);
                         bool next = false;
                         if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                             next = true;
@@ -1991,48 +1976,48 @@ void Manager2::LoopExecute() {
                         }
                         if (next == true) {
                             mUnk99A0 = 450;
-                            fn_804D5FD4()->fn_804C5E9C(7);
-                            fn_804D5FD4()->SetUnk104(1);
+                            D2AMpMenuResult::GetInstance()->fn_804C5E9C(7);
+                            D2AMpMenuResult::GetInstance()->SetUnk104(1);
                         }
                     } else if (mUnk99A0 < 360) {
-                        if ((fn_804D5FCC() == 0 || fn_804D5FCC()->fn_804D65B0()) && screen != 6 && screen != 5 &&
+                        if ((D2AMpMenuMessageList::GetInstance() == 0 || D2AMpMenuMessageList::GetInstance()->fn_804D65B0()) && screen != 6 && screen != 5 &&
                             (mUnk99A0 <= 0 ||
                              atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4))) {
                             MatchResult* result = GetResult();
                             if (result->mUnk9688 != 0) {
                                 SetUnk50C(6);
                                 fn_804D9BF8(result->mUnk9680, result->mUnk968C, result->mUnk9690);
-                                fn_804D5FD4()->fn_804C5E9C(8);
-                                fn_804D5FD4()->fn_804C7C34(result->mUnk9680, -1, 0);
+                                D2AMpMenuResult::GetInstance()->fn_804C5E9C(8);
+                                D2AMpMenuResult::GetInstance()->fn_804C7C34(result->mUnk9680, -1, 0);
                             } else {
                                 SetUnk50C(7);
                                 fn_804E49A8();
-                                fn_804D5FD4()->fn_804C5E9C(9);
+                                D2AMpMenuResult::GetInstance()->fn_804C5E9C(9);
                             }
                         }
-                        fn_804D5FD4()->SetUnk104(0);
+                        D2AMpMenuResult::GetInstance()->SetUnk104(0);
                     }
                 }
             }
             break;
         case 6:
-            if (fn_804D5FD4()->fn_804D65CC() == 1) {
+            if (D2AMpMenuResult::GetInstance()->fn_804D65CC() == 1) {
                 SetUnk50C(7);
                 fn_804E49A8();
-                fn_804D5FD4()->fn_804C5E9C(9);
+                D2AMpMenuResult::GetInstance()->fn_804C5E9C(9);
             }
             break;
         case 7:
             if (!mSaveLoad->fn_8050284C()) {
-                int screen = fn_804D5FD4()->GetUnkE4();
+                int screen = D2AMpMenuResult::GetInstance()->GetUnkE4();
                 if (screen == 9) {
-                    fn_804D5FD4()->fn_804C5E9C(10);
+                    D2AMpMenuResult::GetInstance()->fn_804C5E9C(10);
                 } else if (screen == 12) {
                     mState = 31;
                     mUnk99E8 = 1;
                     SetUnk50C(0);
-                    if (fn_804D5FD4() != 0) {
-                        fn_804D5FD4()->DeleteTask();
+                    if (D2AMpMenuResult::GetInstance() != 0) {
+                        D2AMpMenuResult::GetInstance()->DeleteTask();
                     }
                 }
             }
@@ -2044,9 +2029,9 @@ void Manager2::LoopExecute() {
     }
     case 31:
         mState = 33;
-        fn_804D16D8()->fn_804B50C0(4);
-        fn_804D16D8()->fn_804B691C();
-        fn_804D16D8()->SetTaskPause(1);
+        D2AMpMenuCockpit::GetInstance()->fn_804B50C0(4);
+        D2AMpMenuCockpit::GetInstance()->fn_804B691C();
+        D2AMpMenuCockpit::GetInstance()->SetTaskPause(1);
         break;
     case 33:
         if (mUnk9974 != 0) {
@@ -2076,16 +2061,16 @@ void Manager2::LoopExecute() {
             int nextState;
             if (mUnk99E8 == 0) {
                 fn_804DC454(0);
-                fn_804D16D0()->fn_804AF520(9);
-                fn_804D16D0()->fn_804D6018();
-                fn_804D16D0()->fn_804D60F0(15);
+                D2AMpMenu::GetInstance()->fn_804AF520(9);
+                D2AMpMenu::GetInstance()->fn_804D6018();
+                D2AMpMenu::GetInstance()->fn_804D60F0(15);
                 nextState = STATE_MENU;
             } else {
                 nextState = STATE_LOBBY;
                 SetUnk50C(0);
                 fn_804DC35C();
-                fn_804D16D0()->fn_804D6018();
-                fn_804D16D0()->fn_804D60F0(15);
+                D2AMpMenu::GetInstance()->fn_804D6018();
+                D2AMpMenu::GetInstance()->fn_804D60F0(15);
                 for (int i = 0; i < sizeof(mUnk9A74) / sizeof(mUnk9A74[0]); i++) {
                     mUnk9A74[i] = 0;
                 }
@@ -2119,7 +2104,7 @@ void Manager2::LoopExecute() {
                 memset(mSlotIds, 0, sizeof(mSlotIds));
                 memset(mSlotCharas, PLAYER_ID_NONE, sizeof(mSlotCharas));
                 ManagerMP::Instance()->fn_8050A3D4(0);
-                fn_804D16D0()->fn_804AF520(13);
+                D2AMpMenu::GetInstance()->fn_804AF520(13);
             }
             mCamera.SetPosition(atn::Vector3(0.0f, -99500.0f, 0.0f));
             mCamera.SetTarget(atn::Vector3(0.0f, -99500.0f, 10.0f));
@@ -2129,13 +2114,13 @@ void Manager2::LoopExecute() {
             }
             if ((mUnk99F0 == 0 || mUnk99F1 == 0 || mUnk99F2 == 0) && fn_804EAFD4() > 1) {
                 fn_804FB474(157, 22);
-                if (fn_804D16D0() != 0) {
-                    fn_804D16D0()->SetUnkE8(4);
+                if (D2AMpMenu::GetInstance() != 0) {
+                    D2AMpMenu::GetInstance()->SetUnkE8(4);
                 }
             } else if (mUnk99F3 != 0) {
                 fn_804FB474(159, 22);
-                if (fn_804D16D0() != 0) {
-                    fn_804D16D0()->SetUnkE8(4);
+                if (D2AMpMenu::GetInstance() != 0) {
+                    D2AMpMenu::GetInstance()->SetUnkE8(4);
                 }
             } else {
                 mState = nextState;
@@ -2144,26 +2129,26 @@ void Manager2::LoopExecute() {
         fn_804E9364();
         break;
     case 35:
-        if (fn_804D6684()->fn_8050C844(3) == 1) {
+        if (Ranking::GetInstance()->fn_8050C844(3) == 1) {
             atn::net::UserData* list = ManagerMP::Instance()->GetUserData();
             const atn::net::UserSetting& record = *list->GetSetting();
-            fn_804D6684()->fn_8050CCD4(0, record.mExp, list->GetName(), 32);
+            Ranking::GetInstance()->fn_8050CCD4(0, record.mExp, list->GetName(), 32);
         } else {
-            fn_804D6684()->SetState(5);
+            Ranking::GetInstance()->SetState(5);
         }
         mState = 36;
         break;
     case 36:
-        if (fn_804D6684()->GetState() == 5) {
+        if (Ranking::GetInstance()->GetState() == 5) {
             mState = 37;
         }
         break;
     case 37:
         mState = 39;
-        if (fn_804D16D0() != 0) {
-            if (fn_804D16D0()->GetUnkC8() == 0) {
+        if (D2AMpMenu::GetInstance() != 0) {
+            if (D2AMpMenu::GetInstance()->GetUnkC8() == 0) {
                 mState = 39;
-            } else if (fn_804D16D0()->GetUnkC8() == 2) {
+            } else if (D2AMpMenu::GetInstance()->GetUnkC8() == 2) {
                 mState = 40;
             } else {
                 mState = 38;
@@ -2174,18 +2159,18 @@ void Manager2::LoopExecute() {
     case 39:
     case 40:
         if (mState == 38) {
-            fn_804D6684()->fn_8050C89C(mUnk974C, 30, 0, fn_804F60E4);
+            Ranking::GetInstance()->fn_8050C89C(mUnk974C, 30, 0, fn_804F60E4);
         } else if (mState == 40) {
-            fn_804D6684()->fn_8050CB28(mUnk974C, 65, 0, fn_804F60E4);
+            Ranking::GetInstance()->fn_8050CB28(mUnk974C, 65, 0, fn_804F60E4);
         } else {
-            fn_804D6684()->fn_8050C9D8(mUnk974C, 30, 0, fn_804F60E4);
+            Ranking::GetInstance()->fn_8050C9D8(mUnk974C, 30, 0, fn_804F60E4);
         }
         mState = 41;
         break;
     case 41:
-        if (fn_804D6684()->GetState() == 8) {
+        if (Ranking::GetInstance()->GetState() == 8) {
             mState = 42;
-            fn_804D16D0()->fn_804AF520(18);
+            D2AMpMenu::GetInstance()->fn_804AF520(18);
         }
         break;
     }
@@ -2199,7 +2184,7 @@ void Manager2::LoopExecute() {
     }
     if (mFrame % 300 == 0 && GameBgm::GetInstance() != 0 && !GameBgm::GetInstance()->GetNumber()) {
         if ((mState.GetState() >= 7 && mState.GetState() <= 11) ||
-            (mState.GetState() == STATE_LOBBY && fn_804D5FC4() != 0 && fn_804D5FC4()->GetState() < 7) ||
+            (mState.GetState() == STATE_LOBBY && D2AMpMenuLobby::GetInstance() != 0 && D2AMpMenuLobby::GetInstance()->GetState() < 7) ||
             (mState.GetState() >= 35 && mState.GetState() <= 42)) {
             GameBgm::GetInstance()->ChangeBgm(1352, 0.7f, 30, 1, 0);
         } else if (mState.GetState() == STATE_PLAY && GetMode() != GAME_MODE_RAID) {

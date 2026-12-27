@@ -8,11 +8,18 @@
 #include "std/vector.h"
 
 namespace MP {
+class D2AMpMenuFriend;
+}
+
+extern MP::D2AMpMenuFriend* lbl_8087F5B0;
+
+namespace MP {
 
 // List of the friends: adds one by the key and deletes one. sizeof 0x3B8 (0x804B6988). The class name is from RTTI;
 // member names are descriptive, method names are unknown and keep their address.
 class D2AMpMenuFriend : public atn::Task {
 public:
+    static D2AMpMenuFriend* GetInstance() { return lbl_8087F5B0; }  // 0x804D5FB4, weak
     static D2AMpMenuFriend* fn_804B6988(atn::Task* parent);  // 0x804B6988: creates the instance when needed
 
     explicit D2AMpMenuFriend(atn::Task* parent);  // 0x804B69F0
@@ -91,7 +98,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::D2AMpMenuFriend* lbl_8087F5B0;
 
 #endif  // MP_D2AMPMENUFRIEND_H

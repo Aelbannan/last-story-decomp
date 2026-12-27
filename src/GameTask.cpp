@@ -3873,7 +3873,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     GameUI::GetInstance()->fn_8036E428()->Close(1);
     GameUI::GetInstance()->fn_8036EE04()->Close(1);
     BattleTask::GetInstance()->fn_80371664();
-    fn_8036635C()->fn_8054E520();
+    PopupTask::GetInstance()->fn_8054E520();
     atn::RenderConfig::GetInstance()->fn_80366DF8(0);
     atn::RenderConfig::ColorMatrix color = atn::RenderConfig::GetInstance()->GetColorMatrix();
     color.mUnk48 = 0;

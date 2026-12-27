@@ -6,12 +6,19 @@
 #include "atn/TaskGroup.h"
 
 namespace MP {
+class D2AMpMenuCockpit;
+}
+
+extern MP::D2AMpMenuCockpit* lbl_8087F5A8;
+
+namespace MP {
 
 // Display of an online match: start signal, time and points, crowns, names of the team and notices. sizeof 0x110
 // (0x804B4C50). The class name is from RTTI; member names are descriptive, method names are unknown and keep their
 // address.
 class D2AMpMenuCockpit : public atn::Task {
 public:
+    static D2AMpMenuCockpit* GetInstance() { return lbl_8087F5A8; }  // 0x804D16D8, weak
     static D2AMpMenuCockpit* fn_804B4C50(atn::Task* parent);  // 0x804B4C50: creates the instance when needed
 
     explicit D2AMpMenuCockpit(atn::Task* parent);  // 0x804B4CB8
@@ -62,7 +69,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::D2AMpMenuCockpit* lbl_8087F5A8;
 
 #endif  // MP_D2AMPMENUCOCKPIT_H

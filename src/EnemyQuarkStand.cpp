@@ -49,11 +49,8 @@
 #include "gmk/SparkCube.h"
 #include "gs/NpcSetPoint.h"
 
-
 // Functions without a declaration in the shared headers; the names are unknown.
 extern "C" {
-// Keeps the model above the ground by the height of a node.
-void fn_80192FB4(chr::ControlBase* control);
 void fn_80276AE4(atn::EffectManager* manager, const atn::EfpFile& efp, const atn::ModelBase* model,
                  const atn::Vector3& position, const atn::Vector3& rotation, float scale, int a, int b, int c);
 }
@@ -877,7 +874,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
             if (!(mUnk17E4->mCtrlMode == 6 && mUnk17E4->mUnk560 == 0x53)) {
                 mUnk17E4->fn_8016C7D8(this);
             }
-            fn_80192FB4(mUnk17E4->mControl.get());
+            static_cast<chr::ControlStickByQuark*>(mUnk17E4->mControl.get())->fn_80192FB4();
             mUnk14B4++;
         }
     } else if (mUnk14B4 == 1) {

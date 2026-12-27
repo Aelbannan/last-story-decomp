@@ -6,11 +6,18 @@
 #include "atn/TaskGroup.h"
 
 namespace MP {
+class D2AMpMenuSetRule;
+}
+
+extern MP::D2AMpMenuSetRule* lbl_8087F5F0;
+
+namespace MP {
 
 // Online rule settings menu, sizeof 0xA0 (0x804CD97C). The class name is from RTTI.
 // Member names are descriptive; method names are unknown and keep their address.
 class D2AMpMenuSetRule : public atn::Task {
 public:
+    static D2AMpMenuSetRule* GetInstance() { return lbl_8087F5F0; }  // 0x804D5FDC, weak
     static D2AMpMenuSetRule* fn_804CD97C(atn::Task* parent);
 
     explicit D2AMpMenuSetRule(atn::Task* parent);
@@ -53,7 +60,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::D2AMpMenuSetRule* lbl_8087F5F0;
 
 #endif  // MP_D2AMPMENUSETRULE_H

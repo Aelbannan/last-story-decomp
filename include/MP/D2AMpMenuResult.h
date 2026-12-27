@@ -6,12 +6,19 @@
 #include "atn/TaskGroup.h"
 
 namespace MP {
+class D2AMpMenuResult;
+}
+
+extern MP::D2AMpMenuResult* lbl_8087F5E4;
+
+namespace MP {
 
 // Result of a match. sizeof 0x1A8. Creator 0x804C566C, constructor 0x804C56D4, destructor 0x804C5CE8, vtable
 // 0x80790EB0. The class name is from RTTI; member names are descriptive, method names are unknown and keep their
 // address.
 class D2AMpMenuResult : public atn::Task {
 public:
+    static D2AMpMenuResult* GetInstance() { return lbl_8087F5E4; }  // 0x804D5FD4, weak
     enum State {
         STATE_NONE = 0,
         STATE_TIMEUP = 1,        // "time up", only a pause in some matches
@@ -95,7 +102,5 @@ private:
 };
 
 }  // namespace MP
-
-extern MP::D2AMpMenuResult* lbl_8087F5E4;
 
 #endif  // MP_D2AMPMENURESULT_H

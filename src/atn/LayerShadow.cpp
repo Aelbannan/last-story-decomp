@@ -205,7 +205,9 @@ void LayerShadow::vfunc2(RenderNode* list) {
     if (RenderConfig::instance_->mShadowDebug != 0) {
         mBounds.fn_8006FE08(0xFFFFFF00);
         DrawHelper::instance_->DrawLine(mUnk268.GetPosition(), mUnk268.GetTarget(), 0.0f, 0xFFFF0000);
-        DrawHelper::instance_->fn_800638B0(mUnk268.GetPosition(), mUnk268.GetPosition() + (mUnk268.GetTarget() - mUnk268.GetPosition()) * 0.25f, 0xFFFF0000, 0.0f, 2.0f);
+        DrawHelper::instance_->fn_800638B0(mUnk268.GetPosition(),
+                                           mUnk268.GetPosition() + (mUnk268.GetTarget() - mUnk268.GetPosition()) * 0.25f,
+                                           0.0f, 2.0f, 0xFFFF0000);
 
         DrawFrustum(mUnk268, 1.0f, 0xFF00FF00);
     }

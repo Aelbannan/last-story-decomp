@@ -10,11 +10,18 @@ class DropItem;
 }
 
 namespace MP {
+class Popup;
+}
+
+extern MP::Popup* lbl_8087F840;
+
+namespace MP {
 
 // sizeof 0x90. Creator 0x805012C8 with the constructor inlined in it, destructor 0x80501434, vtable 0x80792A70.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
 class Popup : public atn::Task {
 public:
+    static Popup* GetInstance() { return lbl_8087F840; }  // 0x804D640C, weak
     // sizeof 0xC.
     struct Unk5C {
         Unk5C() : mUnk00(0), mUnk04(1e16f), mUnk08(0.0f) {}
@@ -38,7 +45,5 @@ public:
 };
 
 }  // namespace MP
-
-extern MP::Popup* lbl_8087F840;
 
 #endif  // MP_POPUP_H
