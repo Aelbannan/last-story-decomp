@@ -17,6 +17,14 @@ public:
     virtual ~basic_istream() {}                                                                 // 0x8068C440
 };
 
+// sizeof 0x14 without basic_ios
+template <class charT, class traits>
+class basic_iostream : public basic_istream<charT, traits>, public basic_ostream<charT, traits> {
+public:
+    explicit basic_iostream(basic_streambuf<charT, traits>* sb) : basic_istream<charT, traits>(sb) {}  // in 0x80393BEC
+    virtual ~basic_iostream() {}                                                                       // 0x803940E8
+};
+
 }  // namespace std
 
 #endif  // STD_ISTREAM_H

@@ -2,7 +2,7 @@
 #ifndef STD_SSTREAM_H
 #define STD_SSTREAM_H
 
-#include "std/ostream.h"
+#include "std/istream.h"
 
 namespace std {
 
@@ -14,8 +14,19 @@ public:
     typedef fpos<int> pos_type;
     typedef streamoff off_type;
 
-    explicit basic_stringbuf(int which) : mMode(which), mHigh(0) {}
+    explicit basic_stringbuf(ios_base::openmode which) : mMode(which) {  // inlined in 0x80393BEC
+        charT* p = &mString[0];
+        mHigh = p;
+        if (mMode & ios_base::out) {
+            this->setp(p, p);
+        }
+        if (mMode & ios_base::in) {
+            this->setg(p, p, p);
+        }
+    }
     virtual ~basic_stringbuf() {}  // 0x800E0B90
+
+    basic_string<charT, traits, Allocator> str() const;  // 0x803AD668
 
 protected:
     virtual int_type underflow();                                               // 0x800E1D88
@@ -28,9 +39,20 @@ private:
     typedef basic_string<charT, traits, Allocator> string_type;
 
     unsigned char mMode;  // +0x24
-    charT* mHigh;         // +0x28, end of the characters written so far
+    mutable charT* mHigh;         // +0x28, end of the characters written so far
     string_type mString;  // +0x2C
 };
+
+template <class charT, class traits, class Allocator>
+basic_string<charT, traits, Allocator> basic_stringbuf<charT, traits, Allocator>::str() const {
+    if (mMode & ios_base::out) {
+        if (mHigh < this->pptr()) {
+            mHigh = this->pptr();
+        }
+        return string_type(this->pbase(), mHigh);
+    }
+    return string_type(this->eback(), this->egptr());
+}
 
 template <class charT, class traits, class Allocator>
 typename basic_stringbuf<charT, traits, Allocator>::int_type basic_stringbuf<charT, traits, Allocator>::underflow() {
@@ -200,6 +222,20 @@ typename basic_stringbuf<charT, traits, Allocator>::pos_type basic_stringbuf<cha
     }
     return pos;
 }
+
+// sizeof 0x88
+template <class charT, class traits, class Allocator>
+class basic_stringstream : public basic_iostream<charT, traits> {
+public:
+    explicit basic_stringstream(ios_base::openmode which = ios_base::out | ios_base::in)
+        : basic_iostream<charT, traits>(&mBuf), mBuf(which) {}
+    virtual ~basic_stringstream() {}  // 0x80394208
+
+    basic_string<charT, traits, Allocator> str() const { return mBuf.str(); }  // 0x80394318
+
+private:
+    basic_stringbuf<charT, traits, Allocator> mBuf;  // +0x14
+};
 
 }  // namespace std
 

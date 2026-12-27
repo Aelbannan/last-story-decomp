@@ -53,7 +53,7 @@ Cut* Action::fn_805381BC() {
     return mChannel->mSection->mCut;
 }
 
-Sequence* Action::fn_805381CC() {
+Sequence* Action::fn_805381CC() const {
     return mChannel->mSection->mCut->mSequence;
 }
 
@@ -71,9 +71,9 @@ atn::Vector3 Action::fn_805381F4(int index) {
 }
 
 // Position relative to an actor: the actor, then the offset.
-atn::Vector3 Action::fn_805382C0(int index) {
+atn::Vector3 Action::fn_805382C0(int index) const {
     Sequence* sequence = fn_805381CC();
-    Actor* actor = sequence->mActors.Find(GetParamInt(index));
+    Actor* actor = sequence->fn_80551D24().Find(GetParamInt(index));
     atn::Vector3 offset;
     offset.x = GetParamFloat(index + 1);
     offset.y = GetParamFloat(index + 2);
@@ -91,7 +91,7 @@ atn::Vector3 Action::fn_805382C0(int index) {
 
 atn::Vector3 Action::fn_805384D0(int index) {
     Sequence* sequence = fn_805381CC();
-    Actor* actor = sequence->mActors.Find(GetParamInt(index));
+    Actor* actor = sequence->fn_80551D24().Find(GetParamInt(index));
     atn::Vector3 offset;
     offset.x = GetParamFloat(index + 2);
     offset.y = GetParamFloat(index + 3);
@@ -122,11 +122,12 @@ atn::Vector3 Action::fn_805384D0(int index) {
 }
 
 // Matrix of a node of an actor: the actor, then the node.
-const atn::Matrix3x4* Action::fn_805389BC(int index) {
+const atn::Matrix3x4* Action::fn_805389BC(int index) const {
     Sequence* sequence = fn_805381CC();
-    Actor* actor = sequence->mActors.Find(GetParamInt(index));
+    Actor* actor = sequence->fn_80551D24().Find(GetParamInt(index));
     const atn::Matrix3x4* result = 0;
-    atn::Vector3 position = lbl_807C7030;
+    atn::Vector3 position;
+    position = lbl_807C7030;
     const atn::ModelBase* model = actor->fn_80012A1C();
     if (model != 0) {
         result = model->fn_80012C3C(GetParamInt(index + 1));
@@ -183,7 +184,7 @@ void Action::fn_80538FD8(int index) {
 
 // Index of the parameter with this ID in the description of the action, -1 if there is none.
 int Action::fn_805391E8(unsigned int id) {
-    ActionType* type = fn_800081C0(mType);
+    const ActionType* type = fn_800081C0(mType);
     ActionType::Param* params = type->mParams;
     for (int i = 0; i < type->mParamCount; i++) {
         if (type->mSelector >= 0 && i >= type->mSelector) {
@@ -217,7 +218,7 @@ Action::Param* Action::fn_80539334(unsigned int id) {
 }
 
 // Position of a frame in the action, 0 at the start and 1 at the end.
-float Action::fn_805393A8(int frame) {
+float Action::fn_805393A8(int frame) const {
     int length = mEndFrame - mStartFrame;
     int elapsed = frame - mStartFrame;
     return (float)elapsed / (float)length;
@@ -271,7 +272,7 @@ bool Action::fn_8053985C(const ForcePoint& a, const ForcePoint& b) {
 }
 
 // Value of the force curve at a position in the action.
-float Action::fn_8053A2EC(float rate) {
+float Action::fn_8053A2EC(float rate) const {
     int count = mForcePoints.size();
     if (count == 0) {
         return 1.0f;
@@ -284,12 +285,10 @@ float Action::fn_8053A2EC(float rate) {
     }
     for (int i = 0; i < count - 1; i++) {
         if (rate <= mForcePoints[i + 1].mRate) {
-            float rate0 = mForcePoints[i].mRate;
-            float rate1 = mForcePoints[i + 1].mRate;
-            if (rate0 == rate1) {
+            if (mForcePoints[i].mRate == mForcePoints[i + 1].mRate) {
                 return 0.5f * (mForcePoints[i].mForce + mForcePoints[i + 1].mForce);
             }
-            return (rate - rate0) / (rate1 - rate0) * (mForcePoints[i + 1].mForce - mForcePoints[i].mForce) +
+            return (rate - mForcePoints[i].mRate) / (mForcePoints[i + 1].mRate - mForcePoints[i].mRate) * (mForcePoints[i + 1].mForce - mForcePoints[i].mForce) +
                    mForcePoints[i].mForce;
         }
     }

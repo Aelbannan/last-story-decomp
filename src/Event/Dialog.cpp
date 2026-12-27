@@ -63,8 +63,9 @@ inline unsigned int Dialog::MakeKey(const Actor* actor, int expression) {
 }
 
 inline Dialog::Head* Dialog::FindHead(const Actor* actor, int expression) {
+    int i;
     unsigned int key = MakeKey(actor, expression);
-    for (int i = 0; i < 16; i++) {
+    for (i = 0; i < 16; i++) {
         if (key == mHeads[i].mKey) {
             return &mHeads[i];
         }
@@ -74,6 +75,14 @@ inline Dialog::Head* Dialog::FindHead(const Actor* actor, int expression) {
 }
 
 // 0x802280B4
+inline void Dialog::SetPlaces() {
+    float width = atn::GraphicsDevice::instance_->GetWidth();
+    float height = atn::GraphicsDevice::instance_->GetHeight();
+    for (int i = 0; i < 4; i++) {
+        mPlaces[i].mPos.Set(width * sUnk80742E58[i].mX, height * sUnk80742E58[i].mY);
+    }
+}
+
 Dialog::Dialog(atn::Task* parent)
     : atn::Task(parent), mUnk110(0), mUnk114(-1), mUnk118(0), mUnk11C(-1), mFilterFrame(-1), mUnk198(0), mUnk199(0) {
     for (int i = 0; i < 4; i++) {
@@ -83,12 +92,7 @@ Dialog::Dialog(atn::Task* parent)
     for (int i = 0; i < 16; i++) {
         mHeads[i].mTask = 0;
     }
-    float width = atn::GraphicsDevice::instance_->GetWidth();
-    float height = atn::GraphicsDevice::instance_->GetHeight();
-    for (int i = 0; i < 4; i++) {
-        mPlaces[i].mPos.x = width * sUnk80742E58[i].mX;
-        mPlaces[i].mPos.y = height * sUnk80742E58[i].mY;
-    }
+    SetPlaces();
     mUnk198 = 0;
     mHeadNum = 0;
 
@@ -107,7 +111,7 @@ Dialog::Dialog(atn::Task* parent)
                 }
                 for (int l = 0; l < channel->GetActionCount(); l++) {
                     Action* action = channel->GetAction(l);
-                    const Actor* actor = sequence->mActors.Find(action->GetParamInt(0));
+                    const Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(0));
                     if (actor == 0) {
                         continue;
                     }
@@ -257,8 +261,8 @@ void Dialog::fn_80228CA0(int section, const wchar_t* text, int effect, int sizeT
 // 0x80228FD8
 void Dialog::fn_80228FD8() {
     Sequence* sequence = (Sequence*)mParent;
-    for (int i = 0; i < sequence->mActors.GetCount(); i++) {
-        Actor* actor = &sequence->mActors[i];
+    for (int i = 0; i < sequence->fn_80551D24().GetCount(); i++) {
+        Actor* actor = &sequence->fn_80551D24()[i];
         if (actor->IsChara()) {
             if (actor->GetChara()->mCtrlMode == 6) {
                 actor->GetChara()->fn_8016EB48(0, 0, 0);
@@ -324,12 +328,7 @@ void Dialog::fn_802292AC(int hideHeads) {
             }
         }
     }
-    float width = atn::GraphicsDevice::instance_->GetWidth();
-    float height = atn::GraphicsDevice::instance_->GetHeight();
-    for (int i = 0; i < 4; i++) {
-        mPlaces[i].mPos.x = width * sUnk80742E58[i].mX;
-        mPlaces[i].mPos.y = height * sUnk80742E58[i].mY;
-    }
+    SetPlaces();
     mUnk198 = 0;
     mButton->SetTimerStep(-1.0f);
     mButton->MeltTask();
@@ -375,7 +374,7 @@ void Dialog::fn_80229414() {
         mUnk114 = 2;
         mUnk198 = 1;
     }
-    if (mUnk110 == 0 && Manager::s_Instance->mSequence != 0 && Manager::s_Instance->mSequence->GetState() == 10) {
+    if (mUnk110 == 0 && Manager::GetInstance()->fn_80112F54() != 0 && Manager::GetInstance()->fn_80112F54()->GetState() == 10) {
         mUnk110 = 1;
     }
     if (mUnk110 == 2) {

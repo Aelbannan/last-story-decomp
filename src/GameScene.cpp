@@ -57,6 +57,7 @@
 #include <math.h>
 #include <revolution/MTX.h>
 #include <stdio.h>
+#include <boost/lexical_cast.hpp>
 #include <stdlib.h>
 #include <string.h>
 
@@ -64,7 +65,6 @@
 extern "C" {
 int fn_803CE160(int type, int id, int subId);
 }
-std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
 
 inline int gs::PointCondition::Check() const {
     int result = 1;
@@ -174,7 +174,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
             for (unsigned int i = 1; i < 3; i++) {
                 std::string name = atn::FileGetNameWithoutExtension(path);
                 name += "_sub";
-                name += fn_80393BEC(i + 1);
+                name += boost::lexical_cast<std::string>(i + 1);
                 name += ".gs";
                 if (atn::FileExist(name.c_str())) {
                     mUnk4C[i].VFunc01(name.c_str());

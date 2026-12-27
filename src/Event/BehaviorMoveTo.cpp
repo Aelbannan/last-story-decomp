@@ -9,20 +9,13 @@
 
 using atn::Vector3;
 
-// Rotation around x and y that points along a direction.
-inline Vector3 GetHeading(const Vector3& direction) {
-    Vector3 normal = direction;
-    PSVECNormalize((const Vec*)&normal, (Vec*)&normal);
-    return atn::fn_80011034(normal);
-}
-
 namespace Event {
 
 // The actor whose section runs the action.
 inline Actor* FindActor(Action* action) {
     Section* section = action->fn_805381A4();
     Sequence* sequence = action->fn_805381CC();
-    return sequence->mActors.Find(section->fn_80224618());
+    return sequence->fn_80551D24().Find(section->fn_80224618());
 }
 
 int BehaviorMoveTo::vfunc1(Action* action, int mode) {
@@ -36,13 +29,13 @@ int BehaviorMoveTo::vfunc1(Action* action, int mode) {
             pointMove->fn_80128A30(vec, actor->GetChara()->mPosition, 0.0f, 8);
             pointMove->mUnk28 = velocity;
             pointMove->fn_801255C8();
-            actor->mUnk18Bit29 = 0;
+            actor->SetUnk18Bit29(0);
         }
         break;
     }
     case 6: {
         Sequence* sequence = action->fn_805381CC();
-        Actor* actor = sequence->mActors.Find(action->GetParamInt(1));
+        Actor* actor = sequence->fn_80551D24().Find(action->GetParam(1)->fn_80551D70());
         if (actor->GetState() == 6) {
             action->fn_80538DC8(2);
         }
@@ -56,23 +49,23 @@ int BehaviorMoveTo::vfunc0(Action* action) {
     Actor* actor = FindActor(action);
     CharaTask* chara = actor->GetChara();
     if (chara == 0) {
-        actor->mUnk18Bit29 = 1;
+        actor->SetUnk18Bit29(1);
         return 0;
     }
     Vector3 localVec = chara->mRotation;
     float scale = 0.0f;
     CharaPointMove* pointMove = &chara->mAIData.mPointMove;
-    if (pointMove->mUnk2C != 0 || actor->mUnk18Bit29 == 1) {
-        actor->mUnk18Bit29 = 1;
+    if (pointMove->mUnk2C != 0 || actor->GetUnk18Bit29() == 1) {
+        actor->SetUnk18Bit29(1);
     } else {
         pointMove->fn_80126214();
         Vector3 cur = pointMove->mUnk58;
-        scale = PSVECMag((const Vec*)&cur);
+        scale = cur.fn_8000D3A4();
         if (scale > 1.0f) {
             scale = 1.0f;
         }
         if (scale > 0.10000000149011612f) {
-            localVec = GetHeading(cur);
+            localVec = atn::fn_80011034(cur.GetNormalize());
         }
     }
     float factor = (action->GetParamInt(6) == 0) ? 0.5f : 1.0f;

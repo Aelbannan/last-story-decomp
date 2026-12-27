@@ -119,6 +119,18 @@ struct GameSaveData {
         void fn_803BAD6C();  // 0x803BAD6C: loads the ones that are in the scene
         // 0x803BAE54: which part of an armor is shown; false if the character is no member
         bool fn_803BAE54(MP::EquipData& data, int charaId, int slot) const;
+        // Loads the members, inlined in 0x803BE590. The name is descriptive.
+        void Load() const {
+            if (Inventory::instance_ != 0) {
+                for (unsigned int i = 0; i < Inventory::PARTY_MAX; i++) {
+                    if ((mUnkFC0 & (1 << i)) == 1 << i) {
+                        Inventory::instance_->GetStatus(i).fn_8052C668(mStatus[i]);
+                        Inventory::instance_->GetStatus(i).SetOwner(0);
+                        Inventory::instance_->GetStatus(i).ClearUnk380();
+                    }
+                }
+            }
+        }
         // 0x804D6114, weak, the name is descriptive.
         CharaStatusBase* GetStatus(int index) {
             if ((mUnkFC0 & (1U << index)) == 1U << index) {
@@ -236,6 +248,8 @@ struct GameSaveData {
         int fn_803BD49C(int itemId) const;     // 0x803BD49C: number of an item with all its upgrades and the equipped ones
         void fn_803BD6C0(int type);            // 0x803BD6C0: type 2: takes the items away that a new game does not have
 
+        enum { UNK94B4_NUM = 19 };
+
         int mMoney;                            // +0x0000
         Inventory::UnkD380 mUnk0004[16];       // +0x0004
         OldItem mOldItems2[OLD_ITEM2_MAX];     // +0x0404, items 0x400 to 0x4FF before version 10
@@ -247,8 +261,7 @@ struct GameSaveData {
         };
         Inventory::Equipment mEquipment[7];    // +0x90F4
         unsigned short mUnk92B4[0x100];        // +0x92B4, ids of the items that could not be added, minus 100000
-        signed char mUnk94B4[18];              // +0x94B4, Inventory::mUnk64A0
-        signed char mUnk94C6;                  // +0x94C6, its last element
+        signed char mUnk94B4[UNK94B4_NUM];     // +0x94B4, Inventory::mUnk64A0
         int mUnk94C8;                          // +0x94C8, GameTask::mUnk5744
         unsigned char mUnk94CC[0x7C];          // +0x94CC, unknown
     };
@@ -293,6 +306,17 @@ struct GameSaveData {
 
     Unk539C* GetUnk539C() { return &mUnk539C; }  // 0x804D6140, weak, the name is descriptive
     Unk9E60* GetUnk9E60() { return &mUnk9E60; }  // inlined in 0x804E46E4
+
+    // Inlined in 0x803BDEE4, the name is descriptive.
+    void InitNewGame(int type) {
+        mMap.fn_803BA120(type);
+        mUnk4F5C.InitNewGame(type);
+        mUnk539C.InitNewGame(type);
+        mUnk6360.InitNewGame(type);
+        mUnk6E60.InitNewGame(type);
+        mUnk9E60.fn_803BD6C0(type);
+        mUnk133A8.InitNewGame(type);
+    }
 
     int mUnk0000;                    // +0x0000, 1 when the game was saved
     MapInfo mMap;                    // +0x0004

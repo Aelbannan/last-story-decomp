@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <boost/lexical_cast.hpp>
+
 #include "AIManager.h"
 #include "ArenaTask.h"
 #include "AttackInfo.h"
@@ -88,7 +90,6 @@ EventTable* fn_8020F130();
 const EventInfo* fn_8020F71C(const EventTable* table, int id);
 }
 
-std::string fn_80393BEC(const int& value);  // boost::lexical_cast<std::string>
 extern "C" TacView* lbl_8087F9F8;               // instance pointer
 extern const SkillOption lbl_807C6B90;  // default options of 0x8003EA3C
 
@@ -1124,10 +1125,14 @@ CharaTask* GameEventScript::FindCharaOfType(int type, int id) const {
 
 template <typename T>
 bool GameEventScript::HasPage(const T& place) {
-    for (int i = 0; i < place.mPages.size(); i++) {
+    for (unsigned int i = 0; i < place.mPages.size(); i++) {
         gs::EventScript* page = fn_8039CC24(place.mPages[i]);
-        if (page != 0 && fn_80398530(page)) {
-            return true;
+        const GameTask* game = GameTask::instance_;
+        if (page != 0) {
+            int scene = game->mSceneNo;
+            if (page->IsForScene(scene)) {
+                return true;
+            }
         }
     }
     return false;
@@ -1135,8 +1140,8 @@ bool GameEventScript::HasPage(const T& place) {
 // The pages of a character also need their conditions for global flags, if a flag of the character asks for it.
 template <>
 bool GameEventScript::HasPage(const gs::NpcSetPoint& point) {
-    bool onlyChapter = (point.mFlags & 0x800) != 0x800;
-    for (int i = 0; i < point.mPages.size(); i++) {
+    int onlyChapter = (point.mFlags & 0x800) != 0x800;
+    for (unsigned int i = 0; i < point.mPages.size(); i++) {
         gs::EventScript* page = fn_8039CC24(point.mPages[i]);
         if (page != 0) {
             if ((onlyChapter && fn_80398530(page)) || (!onlyChapter && fn_80398590(page, 1))) {
@@ -1209,7 +1214,7 @@ GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType
         for (int i = 1; i < 3; i++) {
             std::string path = atn::FileGetNameWithoutExtension(name);
             path += "_sub";
-            path += fn_80393BEC(i);
+            path += boost::lexical_cast<std::string>(i);
             path += ".sc";
             if (atn::FileExist(path.c_str())) {
                 mFiles[i].VFunc01(path.c_str());
@@ -3399,6 +3404,7 @@ bool fn_803A11D8(int id, int arg1, int pointId, const EventInfo* info) {
                 atn::Vector3 direction = enemy->mPosition - player->mPosition;
                 if (direction.GetSquareLength() > 0.01f) {
                     atn::DirectionToRotation(direction);
+                    direction.x = 0.0f;
                     float side = rand() % 2 == 0 ? 1.0f : -1.0f;
                     direction.y = atn::NormalizeAngle((float)M_PI / 5.0f * side + direction.y);
                     PlayerManager::instance_->GetHead()->SetRotation(direction);
@@ -3425,7 +3431,8 @@ bool fn_803A11D8(int id, int arg1, int pointId, const EventInfo* info) {
         }
     }
     Event::Manager::s_Instance->Play(id, position, rotationY, arg1);
-    Event::Manager::s_Instance->mAutoLightFix = info->mAutoLightFix;
+    Event::Manager::s_Instance->SetAutoLightFix(info->mAutoLightFix.mType, info->mAutoLightFix.mRatio);
+    Event::Manager::s_Instance->SetAutoLightFixIntensity(info->mAutoLightFix.mKeyIntensity, info->mAutoLightFix.mAmbientIntensity);
     if (info->mStartType == 2) {
         StartBlend(&Event::Manager::s_Instance->mCameras[Event::Manager::s_Instance->mActiveCamera], GameTask::GetInstance()->mCamera.mCamera, 30.0f);
     }
@@ -4361,8 +4368,8 @@ void GameEventScript::fn_803A4A7C(ExecResult& result, const gs::ScriptCommand* c
             }
             break;
         default: {
-            const atn::EfpFile* efp1 = fn_800EFBC4(com->mSkillId);
             const atn::EfpFile* efp2 = fn_800EFC64(com->mSkillId);
+            const atn::EfpFile* efp1 = fn_800EFBC4(com->mSkillId);
             const atn::EfpFile* efp3 = fn_800EFDA0(com->mSkillId);
             if (efp1 != 0 || efp2 != 0 || efp3 != 0) {
                 CharaTask** members = team->mUnk250;
@@ -6286,8 +6293,9 @@ bool GameEventScript::fn_803AC978(const CharaTask* chara) {
         return false;
     }
     if (chara->IsUnkF()) {
-        for (unsigned int i = 0; i < mScene->mUnk80.size(); i++) {
-            const gs::NpcSetPoint& point = mScene->mUnk80[i];
+        const atn::SimpleArray<gs::NpcSetPoint>& points = mScene->mUnk80;
+        for (unsigned int i = 0; i < points.size(); i++) {
+            const gs::NpcSetPoint& point = points[i];
             if (point.mId == chara->mUnk58) {
                 int no = mNpcs[i].mPage;
                 if (no >= 0 && no < (int)point.mPages.size()) {
@@ -6301,8 +6309,9 @@ bool GameEventScript::fn_803AC978(const CharaTask* chara) {
         }
     }
     if (chara->IsUnkG()) {
-        for (unsigned int i = 0; i < mScene->mUnk88.size(); i++) {
-            const gs::NpcSetPoint& point = mScene->mUnk88[i];
+        const atn::SimpleArray<gs::NpcSetPoint>& points = mScene->mUnk88;
+        for (unsigned int i = 0; i < points.size(); i++) {
+            const gs::NpcSetPoint& point = points[i];
             if (point.mId == chara->mUnk58) {
                 int no = mEnemies[i].mPage;
                 if (no >= 0 && no < (int)point.mPages.size()) {
@@ -6476,8 +6485,7 @@ int GameEventScript::CountPlaces(const atn::SimpleArray<T>& places, atn::SimpleA
             gs::EventScript* page = fn_8039CC24(places[no].mPages[info.mPage]);
             if (page != 0 && page->mTrigger == gs::EventScript::TRIGGER_LOOK_MARK && !(page->mUnkB8 & ignore)) {
                 atn::Vector3 direction = place.mPosition - position;
-                float distance = NormalizeIfNotZero(direction);
-                if (distance < length * length) {
+                if (NormalizeIfNotZero(direction) < length * length) {
                     float offset = 5.0f;
                     if (player != 0 && !player->mUnk12A4_80) {
                         offset = 2.0f;
@@ -6570,7 +6578,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
     if (mUnkF8 <= 0) {
         // The characters that the camera points at; the nearest one counts.
         atn::static_vector<LookPage, 8> pages;
-        for (int i = 0; i < points.size(); i++) {
+        for (unsigned int i = 0; i < points.size(); i++) {
             const gs::NpcSetPoint& point = points[i];
             if (infos[i].mPage >= 0) {
                 typename CharaOf<Manager>::Type* chara;
@@ -6611,7 +6619,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
             }
         }
     }
-    for (int i = 0; i < points.size(); i++) {
+    for (unsigned int i = 0; i < points.size(); i++) {
         const gs::NpcSetPoint& point = points[i];
         bool end = false;
         mUnkA0 = point.mId;

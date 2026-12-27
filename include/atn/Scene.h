@@ -113,6 +113,8 @@ public:
     }
     // Changes the matrix that is used now. Inlined in 0x80561BD4, the name is descriptive.
     void ChangeColorMatrix(const RenderConfig::ColorMatrix& matrix) { GetColorMatrix() = matrix; }
+    // The same for the haze, inlined in 0x8055BCAC; the name is descriptive.
+    void ChangeHaze(const RenderConfig::Haze& haze) { mUnk1F8 = haze; }
     void SetColorMatrix(const RenderConfig::ColorMatrix& matrix) {
         mUnk260 = 1;
         mColorMatrix = matrix;

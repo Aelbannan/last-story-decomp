@@ -66,6 +66,7 @@ private:
         DialogHead* mHead;       // +0x0C: 0
     };
 
+    void SetPlaces();  // inlined in 0x802280B4 and 0x802292AC, descriptive
     static std::string fn_80228928(const Actor* actor, int expression);  // 0x80228928
     // Inlined in 0x802280B4 and 0x80228AF8, the names are descriptive.
     static unsigned int MakeKey(const Actor* actor, int expression);

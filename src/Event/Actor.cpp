@@ -335,15 +335,13 @@ void Actor::load() {
         }
         return;
     }
-    int secondChar = mName[1];
-    int firstChar = mName[0];
-    unsigned short prefix = (firstChar << 8) | secondChar;
+    unsigned short prefix = (mName[0] << 8) | mName[1];
     char idText[0x20];
     char subIdText[0x20];
     memset(idText, 0, 0x20);
     memset(subIdText, 0, 0x20);
-    char* dst = idText;
     int dstIndex = 0;
+    char* dst = idText;
     for (int i = 2; i < (int)mName.length(); i++) {
         if (mName[i] >= '0' && mName[i] <= '9') {
             dst[dstIndex++] = mName[i];
@@ -519,7 +517,7 @@ void Actor::fn_8000F1EC() {
     switch (mState) {
     case 7:
     case 1: {
-        if (mUnk18Bit24 == 1) {
+        if (GetUnk18Bit24() == 1) {
             break;
         }
         mSavedCtrlMode = mCharaPuppeteer->mObject->mCtrlMode;
@@ -1005,11 +1003,7 @@ void Actor::fn_80012294(int part, int motionNo, int blend) {
             model->SetUnk20(0, 1.0f);
             model->SetMotionSpeed(0, 1.0f);
             model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
-            int nextNo = 2;
-            if (mUnk58 != -1) {
-                nextNo = mUnk58;
-            }
-            model->SetMotion(0, nextNo, 0.0f, 1, 1, 0.1f, 1);
+            model->SetMotion(0, mUnk58 != -1 ? mUnk58 : 2, 0.0f, 1, 1, 0.1f, 1);
         }
         break;
     }

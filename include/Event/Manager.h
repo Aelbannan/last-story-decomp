@@ -192,6 +192,7 @@ public:
     // Inlined in 0x8056248C, descriptive.
     void SetColorMatrix(const atn::RenderConfig::ColorMatrix& matrix) { mColorMatrix = matrix; }
     Unk1AB0& GetUnk1AB0() { return mUnk1AB0; }      // inlined in 0x80482ED8, descriptive
+    Camera* GetCamera(int index) { return &mCameras[index]; }  // inlined in 0x8055A4A0, descriptive
     float GetFrameStep() const { return mFrameStep; }  // inlined in 0x8047F730, descriptive
     int GetUnk1A3C() const { return mUnk1A3C; }  // inlined at 0x80222D24, descriptive
     float GetUnk1EB4() const { return mUnk1EB4; }  // inlined at 0x802228CC, descriptive
@@ -234,7 +235,7 @@ public:
     void fn_80489C98();                       // 0x80489C98: goes to the end of the current cut
     int fn_8048B048(int type);                // 0x8048B048: adds a curve to mUnk23A0, returns its number
     int fn_8048B3B8(int type);                // 0x8048B3B8: adds a curve to mUnk2394
-    float fn_8048B720(const MoveCurve& curve, float rate);  // 0x8048B720: way at a rate of the time
+    float fn_8048B720(MoveCurve& curve, float rate);  // 0x8048B720: way at a rate of the time
     float fn_8048BD04(int id, float rate);    // 0x8048BD04: value of a curve in mUnk2394
     void fn_8048BD64(int id);                 // 0x8048BD64: removes a curve of mUnk23A0
     void fn_8048C884(int id);                 // 0x8048C884: removes a curve of mUnk2394
@@ -417,6 +418,15 @@ public:
     unsigned char mUnk2405Bit7 : 1;      // +0x2405: RenderConfig::mUnk3AC before the movie
     unsigned char mUnk2405Rest : 7;
     int mUnk2408;                        // +0x2408: RenderConfig::mUnk034 before the movie
+    // Both inlined in 0x803A11D8, the names are descriptive.
+    void SetAutoLightFix(int type, float ratio) {
+        mAutoLightFix.mType = type;
+        mAutoLightFix.mRatio = ratio;
+    }
+    void SetAutoLightFixIntensity(float key, float ambient) {
+        mAutoLightFix.mKeyIntensity = key;
+        mAutoLightFix.mAmbientIntensity = ambient;
+    }
     AutoLightFix mAutoLightFix;          // +0x240C
     atn::D2A_Task* mSeek;                // +0x241C: ui_seek
     int mUnk2420;                        // +0x2420

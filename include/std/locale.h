@@ -38,7 +38,7 @@ private:
 class locale::facet {
 public:
     // Descriptive names, always inlined.
-    void add_ref() { ++mRefs; }
+    void add_ref() const { ++mRefs; }
     facet* release_ref() { return --mRefs == 0 ? this : 0; }
 
 protected:
@@ -48,7 +48,8 @@ protected:
     friend class __locale_imp;
 
 private:
-    size_t mRefs;  // +0x4
+    // Mutable: the facets read their members again after every store (0x80692A10, 0x8024069C).
+    mutable size_t mRefs;  // +0x4
 };
 
 // Index of a facet in a locale; it is given out at the first use.

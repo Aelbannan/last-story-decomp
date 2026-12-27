@@ -84,7 +84,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
             sequence->SetContinueEffect(slot, effectId, (int)action);
         }
         EffectData* effect = sequence->mEffects.Find(effectId);
-        Actor* actor = sequence->mActors.Find(actorId);
+        Actor* actor = sequence->fn_80551D24().Find(actorId);
         if (actor->GetState() == 6) {
             offset = sequence->fn_80541BDC(offset);
         }
@@ -138,7 +138,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
     }
     case MODE_IMPORT: {
         Sequence* sequence = action->fn_805381CC();
-        Actor* actor = sequence->mActors.Find(action->GetParamInt(1));
+        Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(1));
         if (actor->GetState() == 6) {
             action->fn_80538DC8(3);
         }
@@ -240,7 +240,7 @@ int ActionCheck::vfunc1(Action* action, int mode) {
     case MODE_IMPORT:
         if (action->GetParamInt(0) == 1) {
             Sequence* sequence = action->fn_805381CC();
-            Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
+            Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(2));
             if (actor->GetState() == 6) {
                 action->fn_80538DC8(4);
             }
@@ -566,7 +566,8 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
 }
 
 int ActionEnvSound::vfunc1(Action* action, int mode) {
-    if (mode == MODE_START) {
+    switch (mode) {
+    case MODE_START: {
         Sequence* sequence = action->fn_805381CC();
         int type = action->GetParamInt(0);
         if (type == 0) {
@@ -611,6 +612,8 @@ int ActionEnvSound::vfunc1(Action* action, int mode) {
                 lbl_8087F0A0->mUnk48 = value;
             }
         }
+        break;
+    }
     }
     return 0;
 }
@@ -627,7 +630,7 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
         if (Manager::s_Instance->mSkip == 0) {
             action->fn_805381A4();
             Sequence* sequence = action->fn_805381CC();
-            StringData* name = sequence->mSounds.Find(action->GetParamInt(0));
+            StringData* name = sequence->GetSounds().Find(action->GetParamInt(0));
             int hasPosition = action->GetParamInt(1);
             atn::Vector3 position = action->fn_805384D0(2);
             float volume = action->GetParamFloat(7);
@@ -702,7 +705,7 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
         break;
     case MODE_IMPORT: {
         Sequence* sequence = action->fn_805381CC();
-        Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
+        Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(2));
         if (actor->GetState() == 6) {
             action->fn_80538DC8(4);
         }
@@ -810,7 +813,7 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
             volume = 0.0f;
         }
         atn::SoundHandle sound;
-        Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
+        Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(2));
         CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
         if (sequence->mUnk98Bit23 == 1) {
             chara = sequence->mDialog->fn_8022960C(actor);
@@ -1001,7 +1004,7 @@ atn::Vector2 ActionCloudMap::fn_80560FEC(Action* action) {
     int nodeId = action->GetParamInt(1);
     atn::Vector3 offset = action->fn_805381F4(2);
     float scale = action->GetParamFloat(5);
-    Actor* actor = sequence->mActors.Find(id);
+    Actor* actor = sequence->fn_80551D24().Find(id);
     if (actor == 0) {
         return atn::Vector2(0.0f, 0.0f);
     }
@@ -1072,7 +1075,7 @@ int ActionPointLight::vfunc1(Action* action, int mode) {
     case MODE_IMPORT: {
         Sequence* sequence = action->fn_805381CC();
         int id = action->GetParamInt(1);
-        Actor* actor = sequence->mActors.Find(id);
+        Actor* actor = sequence->fn_80551D24().Find(id);
         if (actor->GetState() == 6) {
             action->fn_80538DC8(3);
         }
@@ -1095,7 +1098,7 @@ int ActionSpotLight::vfunc1(Action* action, int mode) {
     case MODE_IMPORT: {
         Sequence* sequence = action->fn_805381CC();
         int id = action->GetParamInt(0);
-        Actor* actor = sequence->mActors.Find(id);
+        Actor* actor = sequence->fn_80551D24().Find(id);
         if (actor->GetState() == 6) {
             action->fn_80538DC8(2);
         }
@@ -1399,16 +1402,17 @@ int ActionGameSetting::vfunc1(Action* action, int mode) {
 }
 
 int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
-    if (mode == MODE_START) {
+    switch (mode) {
+    case MODE_START: {
         Section* section = action->fn_805381A4();
         Sequence* sequence = action->fn_805381CC();
-        Dialog* dialog = sequence->mDialog;
-        if (dialog != 0) {
+        if (sequence->mDialog != 0) {
+            Dialog* dialog = sequence->mDialog;
             int id = action->GetParamInt(0);
             int param1 = action->GetParamInt(1);
             int animated = action->GetParamInt(2);
             int param3 = action->GetParamInt(3);
-            Actor* actor = sequence->mActors.Find(id);
+            Actor* actor = sequence->fn_80551D24().Find(id);
             if (actor != 0) {
                 int param4 = action->GetParamInt(4);
                 if (animated != 0) {
@@ -1418,6 +1422,8 @@ int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
                 }
             }
         }
+        break;
+    }
     }
     return 0;
 }

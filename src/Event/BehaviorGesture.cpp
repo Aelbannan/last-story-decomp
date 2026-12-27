@@ -13,7 +13,7 @@ namespace Event {
 inline Actor* FindActor(Action* action) {
     Section* section = action->fn_805381A4();
     Sequence* sequence = action->fn_805381CC();
-    return sequence->mActors.Find(section->fn_80224618());
+    return sequence->fn_80551D24().Find(section->fn_80224618());
 }
 
 int BehaviorGesture::vfunc0(Action* action) {

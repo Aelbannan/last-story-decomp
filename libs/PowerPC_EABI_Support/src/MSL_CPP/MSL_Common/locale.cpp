@@ -66,10 +66,11 @@ void __locale_imp::insert(locale::facet* f, size_t index) {
             throw;
         }
     }
-    if (mFacets[index] != 0) {
-        delete mFacets[index]->release_ref();
+    locale::facet*& slot = mFacets[index];
+    if (slot != 0) {
+        delete slot->release_ref();
     }
-    mFacets[index] = f;
+    slot = f;
 }
 
 const locale& locale::classic() throw() {

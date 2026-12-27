@@ -88,8 +88,8 @@ public:
             return index;
         }
         int GetIndex(const T* element) const {
-            unsigned int index = element - mData;
-            if (index < SIZE) {
+            int index = ((unsigned int)element - (unsigned int)mData) / sizeof(T);
+            if (index >= 0 && index < SIZE) {
                 return index;
             }
             return -1;
@@ -103,7 +103,7 @@ public:
                 return 0;
             }
             index = GetPrevIndex(index);
-            if (mFront == index) {
+            if (index == mFront) {
                 return 0;
             }
             return &mData[index];

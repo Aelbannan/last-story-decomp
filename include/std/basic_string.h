@@ -163,6 +163,17 @@ public:
         clear_rep();
         init(s, n);
     }
+    template <class InputIterator>
+    basic_string(InputIterator first, InputIterator last) {
+        clear_rep();
+        init(first, last);
+    }
+    // For the constructor from a range (0x803AD668), descriptive name.
+    template <class InputIterator>
+    void init(InputIterator first, InputIterator last) {
+        reserve(last - first);
+        do_replace(0, 0, first, last, random_access_iterator_tag());
+    }
     ~basic_string() {
         if (is_long()) {
             Allocator().deallocate(rep().l.data, rep().l.capacity);
@@ -191,6 +202,7 @@ public:
         return *this;
     }
 
+    basic_string& assign(const basic_string& other) { return *this = other; }
     basic_string& assign(const charT* s) { return replace(0, size(), s); }
     basic_string& assign(const charT* first, const charT* last) { return replace(0, size(), first, last); }
     basic_string& assign(const_iterator first, const_iterator last) { return assign(first.base(), last.base()); }

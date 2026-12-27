@@ -46,12 +46,17 @@ public:
     allocator() {}
 
     pointer allocate(size_type n) {
+#ifndef _MSL_NO_EXCEPTIONS
+        // The library itself was built with exceptions: operator new throws (0x806920C0, 0x80694790).
+        return (pointer)::operator new(n * sizeof(T));
+#else
         pointer p = (pointer)::operator new(n * sizeof(T));
         if (p == 0) {
             fprintf(stderr, "Memory allocation failure");
             abort();
         }
         return p;
+#endif
     }
 
     void deallocate(pointer p, size_type) { ::operator delete(p); }

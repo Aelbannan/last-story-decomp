@@ -136,6 +136,11 @@ public:
     CharaTask* GetCharaObject() const;
     // Inlined in 0x8000FAE8; the names are descriptive.
     unsigned int GetSavedFreeze() const { return mSavedFreeze; }
+    // Inlined in 0x8010DD34, which reads the word again for each one; the names are descriptive.
+    unsigned int GetUnk18Bit29() const { return mUnk18Bit29; }
+    void SetUnk18Bit29(unsigned int value) { mUnk18Bit29 = value; }
+    // Inlined in 0x8000F1EC, which reads the word again after it; the name is descriptive.
+    unsigned int GetUnk18Bit24() const { return mUnk18Bit24; }
     unsigned int GetUnk18Bit9() const { return mUnk18Bit9; }
     // Its object is a CharaTask. Inlined in 0x804881B8 and 0x80488534; the name is descriptive.
     bool IsChara() const { return mState == 1 || mState == 7; }

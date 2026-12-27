@@ -20,6 +20,10 @@ public:
     basic_ostream& flush();  // 0x800E1A48
 
     basic_ostream& operator<<(int value);  // 0x8023BA10
+
+protected:
+    // For basic_iostream, whose basic_istream has set up basic_ios (inlined in 0x80393BEC).
+    basic_ostream() {}
 };
 
 template <class charT, class traits>

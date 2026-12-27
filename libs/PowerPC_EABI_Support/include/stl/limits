@@ -5,13 +5,25 @@
 
 namespace std {
 
-// Only what the library's own sources use.
+// Only what the library's own sources and boost::lexical_cast use.
 template <class T>
-class numeric_limits;
+class numeric_limits {
+public:
+    static const bool is_specialized = false;
+    static const int digits10 = 0;
+};
+
+template <>
+class numeric_limits<int> {
+public:
+    static const bool is_specialized = true;
+    static const int digits10 = 9;
+};
 
 template <>
 class numeric_limits<wchar_t> {
 public:
+    static const bool is_specialized = true;
     static wchar_t min() throw() { return WCHAR_MIN; }
     static wchar_t max() throw() { return WCHAR_MAX; }
 };

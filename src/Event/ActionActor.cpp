@@ -1383,7 +1383,7 @@ int ActionActorMaterial::vfunc0(Action* action) {
     int start = action->fn_802239F8();
     int fadeIn = action->fn_80223EB8();
     int length = action->fn_8000D3A4();
-    int fadeOut = action->mFadeOut;
+    int fadeOut = action->fn_80223EC0();
     atn::ModelBase* model = actor->fn_8001296C();
     atn::ModelChunk* chunk = model->fn_8000DD04();
     int materialNo = model->fn_8009290C(action->GetParamInt(0));

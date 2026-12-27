@@ -1405,7 +1405,7 @@ static ActionType::Param s_ActorWindParams[] = {
     {"pow_max", fn_800DC880("pow_max", 0), 1, 0.0f},
 };
 
-static ActionType s_ActionTypes[] = {
+static const ActionType s_ActionTypes[] = {
     {7, "Effect play", "effect.play", fn_800DC880("effect.play", 789456), 1, 15, s_EffectPlayParams, -1, 0, 0},
     {15, "Animation play", "anim.play", fn_800DC880("anim.play", 789456), 1, 4, s_AnimPlayParams, -1, 0, 0},
     {10, "Message choice", "message.choice", fn_800DC880("message.choice", 789456), 1, 5, s_MessageChoiceParams, -1, 0, 0},
@@ -1458,7 +1458,7 @@ static ActionType s_ActionTypes[] = {
 };
 static int s_ActionTypeCount = sizeof(s_ActionTypes) / sizeof(s_ActionTypes[0]);
 
-ActionType* fn_800081C0(int type) {
+const ActionType* fn_800081C0(int type) {
     for (int i = 0; i < s_ActionTypeCount; i++) {
         if (type == s_ActionTypes[i].mType) {
             return &s_ActionTypes[i];

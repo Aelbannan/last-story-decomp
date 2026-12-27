@@ -109,8 +109,8 @@ public:
     locale getloc() const { return *mLocale; }  // 0x800E1D5C, weak
 
     fmtflags setf(fmtflags mask) {  // 0x8068BA5C, weak
-        fmtflags old = flags();
-        mFlags = old | mask;
+        fmtflags old = mFlags;
+        mFlags |= mask;
         return old;
     }
 
@@ -120,6 +120,7 @@ public:
         mFlags |= value & mask;
         return old;
     }
+    void unsetf(fmtflags mask) { mFlags &= ~mask; }
     streamsize precision() const { return mPrecision; }
     streamsize precision(streamsize value) {
         streamsize old = mPrecision;
@@ -198,7 +199,7 @@ public:
 
     void clear(iostate state = goodbit) { ios_base::clear(state); }
     void setstate(iostate state) { clear(rdstate() | state); }  // 0x800E0A64
-    bool good() const { return rdstate() == goodbit; }
+    bool good() const { return mState == goodbit; }
     bool fail() const { return (rdstate() & (badbit | failbit)) != 0; }
 
     basic_ostream<charT, traits>* tie() const { return mTie; }

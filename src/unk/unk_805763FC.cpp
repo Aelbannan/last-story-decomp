@@ -762,7 +762,7 @@ static int fn_8057D41C(unsigned int id, unsigned int size, const char* data, Seq
     if (param != 0) {
         param->mInt = chunk.mValue;
         // The type of the value depends on another parameter.
-        ActionType* type = fn_800081C0(action->mChannel->mUnk0C);
+        const ActionType* type = fn_800081C0(action->mChannel->mUnk0C);
         if (type->mSelector >= 0) {
             int variant = action->GetParamInt(type->mSelector);
             int index = action->fn_805391E8(chunk.mId);

@@ -201,12 +201,9 @@ void GameSaveData::MapInfo::fn_803B9D78() {
 
     GameScene* scene = task->mUnk10D8;
     GameEventScript* script = scene->mEventScript;
-    std::map<int, bool>& pages = script->mUnk138;
-    pages.clear();
-    if (mEventNum > 0) {
-        for (int i = 0; i < mEventNum; i++) {
-            pages[mEvents[i]] = true;
-        }
+    script->GetPages().clear();
+    for (int i = 0; i < mEventNum; i++) {
+        script->GetPages()[mEvents[i]] = true;
     }
 
     if (mPlayerId != -1 && PlayerManager::instance_->FindByField58(mPlayerId) != 0) {
@@ -374,49 +371,44 @@ void GameSaveData::Unk4F5C::fn_803BA620() {
             continue;
         }
 
-        Player& data = mPlayers[index];
-        player->mPosition = data.mPosition;
-        player->mRotation = data.mRotation;
-        player->mAIData.mUnkC0 = data.mUnk02;
-        player->mAIData.mUnkB4 = data.mUnk20;
+        player->mPosition = mPlayers[index].mPosition;
+        player->mRotation = mPlayers[index].mRotation;
+        player->mAIData.mUnkC0 = mPlayers[index].mUnk02;
+        player->mAIData.mUnkB4 = mPlayers[index].mUnk20;
         player->mActionMode = 0;
-        if ((data.mFlags & FLAG_DEAD) == FLAG_DEAD) {
+        if ((mPlayers[index].mFlags & FLAG_DEAD) == FLAG_DEAD) {
             player->SetDead();
-            atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-            atn::Matrix3x4 matrix;
-            PSMTXRotRad(matrix.m, 'y', player->mRotation.y);
-            PSMTXMultVec(matrix.m, (const Vec*)&direction, (Vec*)&direction);
-            player->fn_8015E7A0(-direction, -1, 0);
+            player->fn_8015E7A0(-player->fn_8014052C(), -1, 0);
         }
-        if (data.mArms >= 0) {
-            player->ChangeArms(player->mCharaId == 1 ? 0 : data.mArms, 0, 0);
+        if (mPlayers[index].mArms >= 0) {
+            player->ChangeArms(player->mCharaId == 1 ? 0 : mPlayers[index].mArms, 0, 0);
         } else {
             player->fn_8014EEC4(0);
         }
-        if ((data.mFlags & FLAG_HIDE) == FLAG_HIDE) {
+        if ((mPlayers[index].mFlags & FLAG_HIDE) == FLAG_HIDE) {
             player->Update();
             GameScene::HideWall wall;
             if (GameTask::instance_->fn_8036DAF4(&wall, player, 1, 0)) {
                 player->fn_80153698(wall, 0);
             }
         }
-        if ((data.mFlags & FLAG_UNK8) == FLAG_UNK8) {
+        if ((mPlayers[index].mFlags & FLAG_UNK8) == FLAG_UNK8) {
             player->mUnk54C |= 0x2000;
         }
-        if ((data.mFlags & FLAG_POINT_MOVE) == FLAG_POINT_MOVE) {
-            switch (data.mMoveType) {
+        if ((mPlayers[index].mFlags & FLAG_POINT_MOVE) == FLAG_POINT_MOVE) {
+            switch (mPlayers[index].mMoveType) {
             case 0:
-                player->fn_8016F824(data.mMoveId, data.mMoveFlags);
+                player->fn_8016F824(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
             case 1:
-                player->fn_8016FDCC(data.mMoveId, data.mMoveFlags);
+                player->fn_8016FDCC(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
             case 3:
-                player->fn_8017039C(data.mMoveId, data.mMoveFlags);
+                player->fn_8017039C(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
             case 6:
-                player->fn_80171420(PlayerManager::instance_->FindByField58(data.mMoveId), data.mMoveFlags,
-                                    data.mMoveDistance);
+                player->fn_80171420(PlayerManager::instance_->FindByField58(mPlayers[index].mMoveId),
+                                    mPlayers[index].mMoveFlags, mPlayers[index].mMoveDistance);
                 break;
             }
         }
@@ -472,8 +464,9 @@ bool GameSaveData::Unk539C::fn_803BAE54(MP::EquipData& data, int charaId, int sl
     if (data.mBase.mUnk04_8000) {
         int no = db::GetPlayerTypeFromCharaId(charaId);
         if (0 <= no && no < Inventory::PARTY_MAX) {
-            data.mBase.mUnk04_4000 = (mStatus[no].mUnk230 & (1 << slot)) == 1 << slot;
-            data.mBase.mUnk04_3FC0 = mStatus[no].mUnk231;
+            const CharaStatusBase& status = mStatus[no];
+            data.mBase.mUnk04_4000 = (status.mUnk230 & (1 << slot)) == 1 << slot;
+            data.mBase.mUnk04_3FC0 = status.mUnk231;
             return true;
         }
     }
@@ -624,12 +617,9 @@ void GameSaveData::Unk9E60::fn_803BB584() {
     for (int i = 0; i < 0x100; i++) {
         mUnk92B4[i] = inventory->fn_8044D530(i) - 100000;
     }
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 6; j++) {
-            mUnk94B4[i * 6 + j] = inventory->mUnk64A0[i * 6 + j];
-        }
+    for (int i = 0; i < UNK94B4_NUM; i++) {
+        mUnk94B4[i] = inventory->mUnk64A0[i];
     }
-    mUnk94C6 = inventory->mUnk64A0[18];
     if (GameTask::instance_ != 0) {
         mUnk94C8 = GameTask::instance_->mUnk5744;
     }
@@ -657,12 +647,12 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
     if (lbl_8087DD64 < 10) {
         for (int i = 0; i < OLD_ITEM_MAX + OLD_ITEM2_MAX; i++) {
             if (i < OLD_ITEM_MAX) {
-                const OldItem& data = mOldItems[i];
-                Inventory::ItemStruct* item = inventory->fn_80444744(data.mId);
+                const OldItem* items = mOldItems;
+                Inventory::ItemStruct* item = inventory->fn_80444744(items[i].mId);
                 if (item != 0) {
-                    item->mNum = data.mNum;
-                    item->mOrder = data.mOrder;
-                    item->mFlags = data.mFlags;
+                    item->mNum = items[i].mNum;
+                    item->mOrder = items[i].mOrder;
+                    item->mFlags = items[i].mFlags;
                 }
             } else {
                 const OldItem& data = mOldItems2[i - OLD_ITEM_MAX];
@@ -737,13 +727,9 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
     for (int i = 0; i < 0x100; i++) {
         inventory->fn_8044D404(mUnk92B4[i] + 100000);
     }
-    for (int i = 0; i < 3; i++) {
-        const signed char* data = &mUnk94B4[i * 6];
-        for (int j = 0; j < 6; j++) {
-            inventory->mUnk64A0[i * 6 + j] = data[j];
-        }
+    for (int i = 0; i < UNK94B4_NUM; i++) {
+        inventory->mUnk64A0[i] = mUnk94B4[i];
     }
-    inventory->mUnk64A0[18] = mUnk94C6;
     if (GameTask::instance_ != 0) {
         GameTask::instance_->mUnk5744 = mUnk94C8;
     }
@@ -867,9 +853,9 @@ void GameSaveData::Unk9E60::fn_803BD6C0(int type) {
 // 0x803BD79C
 void GameSaveData::Unk133A8::fn_803BD79C() {
     if (lbl_8087DD64 >= 7) {
-        Config::PlayerConfig player = Config::instance_->mPlayer;
+        Config::PlayerConfig player = Config::instance_->GetPlayerConfig();
         player.mAlwaysBirdview = (mFlags & FLAG_ALWAYS_BIRDVIEW) == FLAG_ALWAYS_BIRDVIEW;
-        Config::instance_->mPlayer = player;
+        Config::instance_->SetPlayerConfig(player);
         SetConfig::instance_->mUnk24 = mUnk08;
         SetConfig::instance_->mUnk40 = mUnk24;
         SetConfig::instance_->mUnk58 = mUnk3C;
@@ -938,14 +924,7 @@ void GameSaveData::fn_803BDEE4() {
     mUnk9E60.fn_803BB584();
     mUnk133A8.Save();
 
-    int type = mMap.mGlobalFlag[913];
-    mMap.fn_803BA120(type);
-    mUnk4F5C.InitNewGame(type);
-    mUnk539C.InitNewGame(type);
-    mUnk6360.InitNewGame(type);
-    mUnk6E60.InitNewGame(type);
-    mUnk9E60.fn_803BD6C0(type);
-    mUnk133A8.InitNewGame(type);
+    InitNewGame(mMap.mGlobalFlag[913]);
     mCrc = CalcCrc();
 }
 
@@ -957,15 +936,7 @@ void GameSaveData::fn_803BE550() {
 // 0x803BE590
 void GameSaveData::fn_803BE590() {
     mUnk9E60.fn_803BC2D4();
-    if (Inventory::instance_ != 0) {
-        for (unsigned int i = 0; i < Inventory::PARTY_MAX; i++) {
-            if ((mUnk539C.mUnkFC0 & (1 << i)) == 1 << i) {
-                Inventory::instance_->GetStatus(i).fn_8052C668(mUnk539C.mStatus[i]);
-                Inventory::instance_->GetStatus(i).SetOwner(0);
-                Inventory::instance_->GetStatus(i).ClearUnk380();
-            }
-        }
-    }
+    mUnk539C.Load();
     mMap.fn_803B9C98();
     mUnk133A8.fn_803BD79C();
     if (GameTimer::instance_ != 0) {

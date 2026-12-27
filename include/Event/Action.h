@@ -116,12 +116,12 @@ public:
     Section* fn_805381A4();
     Section* fn_805381B0();
     Cut* fn_805381BC();
-    Sequence* fn_805381CC();
+    Sequence* fn_805381CC() const;
     Sequence* fn_805381E0();
     atn::Vector3 fn_805381F4(int index);
-    atn::Vector3 fn_805382C0(int index);
+    atn::Vector3 fn_805382C0(int index) const;
     atn::Vector3 fn_805384D0(int index);
-    const atn::Matrix3x4* fn_805389BC(int index);
+    const atn::Matrix3x4* fn_805389BC(int index) const;
     atn::Vector3 fn_80538B1C(int index);
     atn::Vector3 fn_80538C18(int index);
     void fn_80538CE4(int index, const atn::Vector3& value);
@@ -131,10 +131,10 @@ public:
     Param* fn_805392C0(unsigned int id);
     Param* fn_802245C0(const char* name) { return fn_805392C0(fn_800DC880(name, 0)); }  // weak at 0x802245C0
     Param* fn_80539334(unsigned int id);
-    float fn_805393A8(int frame);
+    float fn_805393A8(int frame) const;
     int fn_805393FC(const ForcePoint& point);
     static bool fn_8053985C(const ForcePoint& a, const ForcePoint& b);
-    float fn_8053A2EC(float rate);
+    float fn_8053A2EC(float rate) const;
 
     bool HasParam(int index) const { return index >= 0 && index < (int)mParams.size(); }
     Param* GetParam(int index) {
@@ -144,6 +144,7 @@ public:
     Param* fn_80551D34(int index) {
         return HasParam(index) ? &mParams[index] : 0;
     }
+    int GetLength() const { return mEndFrame - mStartFrame; }  // inlined in 0x8055A4A0, descriptive
     int GetParamInt(int index) { return GetParam(index)->fn_80551D2C(); }
     float GetParamFloat(int index) { return GetParam(index)->fn_80224600(); }
     // The same for a const action (0x8055BB0C).
@@ -242,7 +243,7 @@ struct ActionType {
     Param** mVariants;   // +0x24: descriptions of the parameters from mSelector on
 };
 
-extern "C" ActionType* fn_800081C0(int type);
+extern "C" const ActionType* fn_800081C0(int type);
 // Parameters of a type of action, or of one of its variants if that is not negative.
 extern "C" ActionType::Param* fn_80008210(int type, int* paramCount, int variant);
 

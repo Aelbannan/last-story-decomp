@@ -505,6 +505,8 @@ public:
     int GetUnk54() const { return mUnk54; }
     atn::Vector3 GetUnk9C() const { return mUnk9C; }
     atn::Vector3 GetUnkA8() const { return mUnkA8; }
+    DataManager<Path>& GetPaths() { return mPaths; }           // inlined in 0x8055A4A0, descriptive
+    DataManager<StringData>& GetSounds() { return mSounds; }  // inlined in 0x8055F690, descriptive
     DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24
     atn::SoundHandle* GetEnvSound(unsigned int index) { return index <= 3 ? &mEnvSounds[index] : 0; }
 

@@ -1275,8 +1275,8 @@ void Manager::fn_80481A20() {
 // Functions for MapManager::fn_80491528. The second argument is the data of the caller.
 
 static void fn_80481B9C(MapArea* area, void* data) {
-    Manager::Unk1AB0* backups = (Manager::Unk1AB0*)data;
     Manager::AreaBackup backup;
+    Manager::Unk1AB0* backups = (Manager::Unk1AB0*)data;
     backup.mBackup.Get(&area->mScene);
     backup.mArea = area->mNameCrc;
     backups->mUnk110.push_back(backup);
@@ -1939,15 +1939,15 @@ void Manager::fn_804881B8(Sequence* sequence, const char* name, float volume, in
     }
     if ((flags & 8) == 0 && actors != 0) {
         bool ready = true;
-        for (int i = 0; i < sequence->mActors.GetCount(); i++) {
-            if (sequence->mActors[i].GetState() == 0) {
+        for (int i = 0; i < sequence->fn_80551D24().GetCount(); i++) {
+            if (sequence->fn_80551D24()[i].GetState() == 0) {
                 ready = false;
                 break;
             }
         }
         if (ready) {
-            for (int i = 0; i < sequence->mActors.GetCount(); i++) {
-                Actor& actor = sequence->mActors[i];
+            for (int i = 0; i < sequence->fn_80551D24().GetCount(); i++) {
+                Actor& actor = sequence->fn_80551D24()[i];
                 if (actor.IsChara()) {
                     actor.fn_80012774(0);
                 }
@@ -2001,8 +2001,8 @@ void Manager::fn_80488534(Sequence* sequence, int frame) {
         if (ColliAttrManager::instance_ != 0) {
             ColliAttrManager::instance_->mEnableSe = 1;
         }
-        for (int i = 0; i < sequence->mActors.GetCount(); i++) {
-            Actor& actor = sequence->mActors[i];
+        for (int i = 0; i < sequence->fn_80551D24().GetCount(); i++) {
+            Actor& actor = sequence->fn_80551D24()[i];
             if (actor.IsChara()) {
                 actor.fn_80012774(1);
             }
@@ -2335,7 +2335,7 @@ int Manager::fn_8048B3B8(int type) {
     return id;
 }
 
-float Manager::fn_8048B720(const MoveCurve& curve, float rate) {
+float Manager::fn_8048B720(MoveCurve& curve, float rate) {
     float result = rate;
     if (curve.mCurve != 0) {
         result = curve.mCurve->GetArea(0.0f, rate);

@@ -485,6 +485,8 @@ public:
     atn::SimpleArray<EventPageInfo> mEnemies;          // +0x11C
     atn::SimpleArray<EventPageInfo> mFriends;          // +0x124
     std::vector<PointMoveInfo> mPointMoves;            // +0x12C
+    // Inlined in 0x803B9D78, the name is descriptive.
+    std::map<int, bool>& GetPages() { return mUnk138; }
     std::map<int, bool> mUnk138;                       // +0x138, numbers of the pages that were run
     atn::SimpleArray<atn::SimpleVector<int> > mUnk144;  // +0x144, for each box the boxes that belong to it
     atn::SimpleArray<atn::SimpleVector<int> > mUnk14C;  // +0x14C, the same for the spheres

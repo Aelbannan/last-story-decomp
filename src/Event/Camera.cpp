@@ -46,9 +46,7 @@ static inline float Step(const float& from, const float& to, float count) {
 }
 
 static inline float GetDistanceXZ(const atn::Vector3& a, const atn::Vector3& b) {
-    float x = a.x - b.x;
-    float z = a.z - b.z;
-    return sqrt(x * x + z * z);
+    return sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
 }
 
 static inline atn::Vector3 Step(const atn::Vector3& from, const atn::Vector3& to, float count) {
@@ -178,7 +176,7 @@ atn::Vector3 Camera::Place::GetPosition(float rate) const {
 
 // 0x80112B64
 void Camera::fn_80112B64(atn::Vector3 position, Path path, int keep) {
-    Sequence* sequence = Manager::s_Instance->mSequence;
+    Sequence* sequence = Manager::GetInstance()->fn_80112F54();
     if (sequence == 0) {
         return;
     }
@@ -370,7 +368,7 @@ void Camera::fn_801146A4() {
         mCurrentShakeSpeed[i] = Max(0.0f, Min(mShakeSpeed[i], mCurrentShakeSpeed[i]));
         float width = mCurrentShakeWidth[i];
         float speed = mCurrentShakeSpeed[i];
-        offset[i] = width * sinf(mShakeTime * speed * Manager::s_Instance->mFrameStep);
+        offset[i] = width * sinf(mShakeTime * speed * Manager::GetInstance()->GetFrameStep());
     }
     x = atn::GetRow(mViewMtx, 0) * offset.x;
     y = atn::GetRow(mViewMtx, 1) * offset.y;
@@ -383,7 +381,7 @@ void Camera::fn_801146A4() {
 
 // 0x80114AB4
 void Camera::fn_80114AB4() {
-    if (mAnimation.mFile != 0 && 0.0f != Manager::s_Instance->mFrameStep) {
+    if (mAnimation.mFile != 0 && 0.0f != Manager::GetInstance()->GetFrameStep()) {
         float positionScale = mAnimation.mPositionScale;
         float rotationScale = mAnimation.mRotationScale;
         if (mAnimation.mBlendFrames > 0.0f) {
@@ -395,7 +393,7 @@ void Camera::fn_80114AB4() {
             positionScale *= rate;
             rotationScale *= rate;
         }
-        mAnimation.mBlendTime += Manager::s_Instance->mFrameStep * mAnimation.mSpeed;
+        mAnimation.mBlendTime += Manager::GetInstance()->GetFrameStep() * mAnimation.mSpeed;
         if (mAnimation.mBlendTime > fabsf(mAnimation.mBlendFrames)) {
             mAnimation.mBlendFrames = 0.0f;
         }
@@ -426,7 +424,7 @@ void Camera::fn_80114AB4() {
         }
         mPosition = position;
         mTarget = target;
-        mAnimation.mFrame += Manager::s_Instance->mFrameStep * mAnimation.mSpeed;
+        mAnimation.mFrame += Manager::GetInstance()->GetFrameStep() * mAnimation.mSpeed;
     }
 }
 
@@ -518,7 +516,7 @@ void Camera::fn_80115704() {
 
 // 0x801157DC
 void Camera::fn_801157DC() {
-    if (Manager::s_Instance->mFrameStep <= 0.0f) {
+    if (Manager::GetInstance()->GetFrameStep() <= 0.0f) {
         return;
     }
     if (mUnk1F8Bit31) {
@@ -541,8 +539,8 @@ void Camera::fn_801157DC() {
         // Not used, but the function computes and compares it.
         pathRate = Manager::s_Instance->fn_8048BCA4(mPathCurve, pathRate);
         float pathCount = frames - pathRate * frames;
-        count /= Manager::s_Instance->mFrameStep;
-        pathCount /= Manager::s_Instance->mFrameStep;
+        count /= Manager::GetInstance()->GetFrameStep();
+        pathCount /= Manager::GetInstance()->GetFrameStep();
         if (count <= 1.0f) {
             count = 0.0f;
         }
@@ -595,7 +593,7 @@ void Camera::fn_801157DC() {
         }
         mPosition = position;
         mRotation.z = Step(mRotation.z, mNewRoll, count);
-        mInterpolationTime += Manager::s_Instance->mFrameStep;
+        mInterpolationTime += Manager::GetInstance()->GetFrameStep();
     }
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 direction = mTarget - mPosition;

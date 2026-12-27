@@ -446,7 +446,7 @@ void Sequence::Draw() {
             if (mTexts[i].mMessage != 0) {
                 float frame = mUnk198;
                 float start = mTexts[i].mStart;
-                float end = start + mTexts[i].mLength;
+                float end = mTexts[i].mLength + mTexts[i].mStart;
                 if ((frame < start || end < frame) && !(mTexts[i].mFlags & 0x01000000)) {
                     mTexts[i].Clear();
                 } else {
@@ -829,13 +829,13 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
         float left;
         switch (align) {
         case 0:
-            left = width * x - 0.5f * atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
+            left = x * width - 0.5f * atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
             break;
         case 1:
-            left = width * x;
+            left = x * width;
             break;
         case 2:
-            left = width * x - atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
+            left = x * width - atn::Font::instance_->GetFontSizeUnicode(20.0f, line, true, 1, 0.0f);
             break;
         }
         float lineTop = 20.0f * i++;

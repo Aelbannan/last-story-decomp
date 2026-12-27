@@ -65,8 +65,8 @@ public:
     typedef basic_string<charT> string_type;
 
     explicit numpunct(size_t refs = 0) : locale::facet(refs), mDecimalPoint('.'), mThousandsSep(',') {
-        mTrueName = detail::fn_80243514("true", (charT*)0);
-        mFalseName = detail::fn_80243514("false", (charT*)0);
+        mTrueName.assign(detail::fn_80243514("true", (charT*)0));
+        mFalseName.assign(detail::fn_80243514("false", (charT*)0));
     }
 
     char_type decimal_point() const { return do_decimal_point(); }
@@ -382,6 +382,20 @@ void put_general(ios_base& str, basic_string<charT>& s, double value) {
     }
 }
 
+// Text of infinity or of a value that is not a number. Inlined in 0x8023F5E0.
+template <class charT>
+inline void put_nonfinite(ios_base& str, basic_string<charT>& s, double value) {
+    if (isnan(value)) {
+        s.assign(fn_80243514("nan", (charT*)0));
+    } else {
+        s.assign(fn_80243514("inf", (charT*)0));
+    }
+    if (str.flags() & ios_base::uppercase) {
+        const ctype<charT>& ct = use_facet<ctype<charT> >(str.getloc());
+        ct.toupper(&s[0], &s[0] + s.size());
+    }
+}
+
 template <class charT, class OutputIterator>
 inline OutputIterator put_fill(OutputIterator out, int n, charT c) {
     for (int i = 0; i < n; ++i) {
@@ -405,7 +419,7 @@ inline OutputIterator put_padded(OutputIterator out, ios_base& str, charT fill, 
     if (str.width() > n) {
         pad = str.width() - n;
     }
-    ios_base::fmtflags adjust = str.flags() & ios_base::adjustfield;
+    unsigned int adjust = str.flags() & ios_base::adjustfield;
     if (adjust != ios_base::left && adjust != ios_base::internal) {
         out = put_fill(out, pad, fill);
     }
@@ -428,7 +442,7 @@ inline OutputIterator put_padded(OutputIterator out, ios_base& str, charT fill, 
     if (str.width() > prefix_size + n) {
         pad = str.width() - (prefix_size + n);
     }
-    ios_base::fmtflags adjust = str.flags() & ios_base::adjustfield;
+    unsigned int adjust = str.flags() & ios_base::adjustfield;
     if (adjust != ios_base::left && adjust != ios_base::internal) {
         out = put_fill(out, pad, fill);
     }
@@ -497,8 +511,8 @@ inline OutputIterator put_signed(OutputIterator out, ios_base& str, charT fill, 
         sign[0] = ct.widen('+');
         sign_size = 1;
     } else if (value < 0) {
-        sign[0] = ct.widen('-');
         sign_size = 1;
+        sign[0] = ct.widen('-');
         value = -value;
     }
     charT buffer[2 * 20];
@@ -607,11 +621,11 @@ OutputIterator num_put<charT, OutputIterator>::do_put(iter_type out, ios_base& s
     int sign_size = 0;
     bool negative = signbit(value) != 0;
     if (!negative && (str.flags() & ios_base::showpos)) {
+        sign_size = 1;
         sign[0] = ct.widen('+');
-        sign_size = 1;
     } else if (negative) {
-        sign[0] = ct.widen('-');
         sign_size = 1;
+        sign[0] = ct.widen('-');
         value = -value;
     }
     basic_string<charT> s;
@@ -628,15 +642,7 @@ OutputIterator num_put<charT, OutputIterator>::do_put(iter_type out, ios_base& s
                 break;
         }
     } else {
-        if (isnan(value)) {
-            s = detail::fn_80243514("nan", (charT*)0);
-        } else {
-            s = detail::fn_80243514("inf", (charT*)0);
-        }
-        if (str.flags() & ios_base::uppercase) {
-            const ctype<charT>& upper = use_facet<ctype<charT> >(str.getloc());
-            upper.toupper(&s[0], &s[0] + s.size());
-        }
+        detail::put_nonfinite(str, s, value);
     }
     return detail::put_padded(out, str, fill, sign, sign_size, s.c_str(), s.size());
 }
