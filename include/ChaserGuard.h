@@ -12,6 +12,9 @@
 // The method names are descriptive.
 class ChaserGuard : public EnemyTask {
 public:
+    // Named after the texts of the debug display in 0x8017D13C.
+    enum State { STATE_START, STATE_CHASE, STATE_DETECT, STATE_CAUGHT, STATE_LOST, STATE_SEARCH, STATE_CLEAR };
+
     ChaserGuard(atn::Task* parent, const gs::NpcSetPoint* point);  // 0x8017CB9C
 
     virtual ~ChaserGuard();      // slot 0, 0x8017D000
@@ -23,13 +26,15 @@ public:
     void fn_8017E9D8();          // state 3
     void fn_8017F118();          // state 4
     void fn_8017F348();          // state 5
-    void SetState(int state);    // 0x8017F4A0
+    void SetState(State state);  // 0x8017F4A0
     bool CheckPlayer();          // 0x8017FBEC, true while a player is seen; keeps his position
     void fn_8017FED0();          // moves along the path, the speed depends on the state
     bool IsHearing() const;      // inlined at 0x8017DE50, 0x8017E088 and 0x80180138: is the player near enough
     void TurnHead();             // inlined at 0x8017F234, 0x8017F2B4 and 0x8017F408
 
-    int mState;                  // +0x14B0; ChaseManager counts the guards in states 1 to 4
+    State GetState() const { return mState; }  // inlined in 0x801829B4
+
+    State mState;                // +0x14B0; ChaseManager counts the guards in states 1 to 4
     PlayerTask* mTarget;         // +0x14B4, result of ChaseManager::GetTargetPlayer (0x8017E650)
     atn::Vector3 mUnk14B8;       // +0x14B8, where the player was last seen
     atn::Vector3 mUnk14C4;       // +0x14C4, mPosition - mUnk14B8 at that time; not set by the constructor

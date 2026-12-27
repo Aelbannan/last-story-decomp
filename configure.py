@@ -549,7 +549,7 @@ config.libs.append({
         Object(NonMatching, "NewCampPartsHint.cpp"),
         Object(Matching, "NewCampPartsStatus.cpp"),
         Object(Matching, "NewCampPartsTop.cpp"),
-        Object(NonMatching, "ShopIdentify.cpp"),
+        Object(Matching, "ShopIdentify.cpp"),
         Object(NonMatching, "NewCampPartsItem.cpp"),
         Object(NonMatching, "NewCampPartsOption.cpp"),
         Object(NonMatching, "SkillEffectManager.cpp"),

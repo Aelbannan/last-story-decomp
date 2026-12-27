@@ -104,6 +104,9 @@ public:
     void Translate(float x, float y, float z);
     // Inlined in 0x8004B378; the name is descriptive.
     void SetLookAt(const Vector3& position, const Vector3& target, const Vector3& up);
+    // Weak at 0x8008CD50: first this matrix and then the other one. Probably the real operator* of the game, because the
+    // vectors are written in front of the matrix too.
+    Matrix3x4 fn_8008CD50(const Matrix3x4& other) const;
     Matrix3x4& operator*=(const Matrix3x4& other);
     void fn_80149624(float angle);  // 0x80149624: turns it around the y axis
     void fn_8010F668() {            // 0x8010F668: clears the translation

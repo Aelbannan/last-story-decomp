@@ -822,6 +822,15 @@ int ShopUpGrade::fn_8058D7FC(Entry* entry) {
     return 0;
 }
 
+inline void ShopUpGrade::AddExtraItem(const db::Item* item, int& newId) {
+    fn_8058AAC0();
+    int id = fn_80211940(item, 1);
+    if (id >= 0) {
+        Inventory::instance_->fn_804439FC(id, 1, 1, 0, 0, 1, 1);
+        newId = id;
+    }
+}
+
 int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
     int newId = 0;
     const db::Item* item = db::GetItem(entry->mItemId);
@@ -832,12 +841,7 @@ int ShopUpGrade::fn_8058D998(Entry* entry, int addItem) {
             Inventory::instance_->fn_8044441C(MATERIAL_EXTRA, 1);
             Inventory::instance_->fn_8044D6AC(entry->mPrice);
             if (addItem != 0) {
-                fn_8058AAC0();
-                int id = fn_80211940(item, 1);
-                if (id >= 0) {
-                    Inventory::instance_->fn_804439FC(id, 1, 1, 0, 0, 1, 1);
-                    newId = id;
-                }
+                AddExtraItem(item, newId);
             }
         } else {
             for (int i = 0; i < MATERIAL_MAX; i++) {

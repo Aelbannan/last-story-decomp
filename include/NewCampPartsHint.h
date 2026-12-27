@@ -55,6 +55,7 @@ public:
     void fn_80516410();        // STATE_LIST
     void fn_80516548();        // sets the texts of the rows
     void MakeList();           // inlined in 0x8051531C, 0x80515ACC and 0x80516008, name descriptive
+    void ResetList();          // makes the list again from its start; inlined in 0x80516008, name descriptive
 
     int mUnkD4;                        // +0xD4, State
     int mUnkD8;                        // +0xD8, 0x805147F0

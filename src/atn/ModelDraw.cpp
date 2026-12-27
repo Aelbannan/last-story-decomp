@@ -105,6 +105,26 @@ void ModelDraw::fn_8009B93C() {
     fn_8009E448(mChunk->mNodes[0]);
 }
 
+// Loads the matrices of a part of a mesh for positions, normals and texture coordinates, those that are not loaded
+// already. Inlined in 0x8009B9E8, the name is descriptive.
+static inline void LoadSubMeshMatrices(const SubMeshChunk* subMesh, const Matrix3x4* matrices, int* loaded) {
+    for (int i = 0; i < 10; i++) {
+        int no = subMesh->mMatrixNo[i];
+        if (no == -1) {
+            break;
+        }
+        if (no != loaded[i]) {
+            loaded[i] = no;
+            GXLoadPosMtxImm(matrices[no].m, i * 3);
+            Matrix3x4 normal;
+            PSMTXInvXpose(matrices[no].m, normal.m);
+            normal.fn_8010F668();
+            GXLoadNrmMtxImm(normal.m, i * 3);
+            GXLoadTexMtxImm(normal.m, i * 3 + GX_TEXMTX0, GX_MTX_3x4);
+        }
+    }
+}
+
 // Loads the matrices of a part of a mesh, those that are not loaded already.
 void fn_8009B9E8(const Material* material, const MeshChunk* mesh, const SubMeshChunk* subMesh,
                         const Matrix3x4* matrices, int* loaded) {
@@ -129,21 +149,7 @@ void fn_8009B9E8(const Material* material, const MeshChunk* mesh, const SubMeshC
             }
         }
     } else {
-        for (int i = 0; i < 10; i++) {
-            int no = subMesh->mMatrixNo[i];
-            if (no == -1) {
-                break;
-            }
-            if (no != loaded[i]) {
-                loaded[i] = no;
-                GXLoadPosMtxImm(matrices[no].m, i * 3);
-                Matrix3x4 normal;
-                PSMTXInvXpose(matrices[no].m, normal.m);
-                normal.fn_8010F668();
-                GXLoadNrmMtxImm(normal.m, i * 3);
-                GXLoadTexMtxImm(normal.m, i * 3 + GX_TEXMTX0, GX_MTX_3x4);
-            }
-        }
+        LoadSubMeshMatrices(subMesh, matrices, loaded);
     }
 }
 

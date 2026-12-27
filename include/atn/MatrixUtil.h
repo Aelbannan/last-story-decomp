@@ -119,11 +119,9 @@ inline Matrix3x4 operator*(const Matrix3x4& a, const Matrix3x4& b) {
     return result;
 }
 
-// Weak at 0x8008CD50: the product with the arguments the other way round, first a and then b. Probably the real operator*
-// of the game, because the vectors are written in front of the matrix too; the operator above is ours.
-inline Matrix3x4 fn_8008CD50(const Matrix3x4& a, const Matrix3x4& b) {
+inline Matrix3x4 Matrix3x4::fn_8008CD50(const Matrix3x4& other) const {
     Matrix3x4 result;
-    PSMTXConcat(b.m, a.m, result.m);
+    PSMTXConcat(other.m, m, result.m);
     return result;
 }
 

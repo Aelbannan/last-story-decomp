@@ -134,10 +134,14 @@ public:
     int fn_805201F0(int* id);     // number of the place where the player is
     void fn_80520638();           // reads mUnk19C4
     void fn_80520B08();           // fills mUnk3ED0
+    // Adds the way to another board to mUnk3ED0; inlined in 0x80520B08, the name is descriptive.
+    void AddWay(int no, int sceneNo);
     int fn_80521014();            // true while the places are not ready
     void fn_805212C0();           // moves the cursor
     void fn_8052190C(int reset);  // sets the backgrounds back
     void fn_80521A04(int board);  // starts the effects at the ways to the other boards
+    void UpdateClose();           // STATE_CLOSE; inlined in 0x8051F7D4, the name is descriptive
+    void UpdateConfirm();         // STATE_CONFIRM; inlined in 0x8051F7D4, the name is descriptive
 
     // Inlined everywhere; the names are descriptive.
     Unk19D0* FindParam(int id) {

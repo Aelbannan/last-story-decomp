@@ -141,6 +141,8 @@ public:
     void fn_80525804();                         // 0x80525804: STATE_PAGE
     void fn_80525A0C(int num, int first);       // 0x80525A0C: moves through the items of a page and changes them
     void fn_80525F0C();                         // 0x80525F0C: STATE_COMMAND
+    void UpdateDefault();                       // STATE_DEFAULT; inlined in 0x80524E84, the name is descriptive
+    void CheckDefault();                        // asks for the defaults; inlined in 0x80524E84, the name is descriptive
 
 private:
     // Inlined; the names are descriptive.

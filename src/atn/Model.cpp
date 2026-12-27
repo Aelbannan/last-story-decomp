@@ -948,13 +948,13 @@ void ModelBase::fn_80091684(const Matrix3x4& view, const int* remap) {
         if (remap != 0) {
             fn_8009A504(work, inverseBind, nodeMtx, remap, lod->mChunk->mNodeCount, &mUnk060);
             for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = fn_8008CD50(nodeMtx[remap[palette->mRigids[i].mNodeNo]], mUnk060);
+                *out = nodeMtx[remap[palette->mRigids[i].mNodeNo]].fn_8008CD50(mUnk060);
                 out++;
             }
         } else {
             fn_8009A490(work, inverseBind, nodeMtx, pose.mNodeMtx.size(), &mUnk060);
             for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = fn_8008CD50(nodeMtx[palette->mRigids[i].mNodeNo], mUnk060);
+                *out = nodeMtx[palette->mRigids[i].mNodeNo].fn_8008CD50(mUnk060);
                 out++;
             }
         }
@@ -969,13 +969,13 @@ void ModelBase::fn_80091684(const Matrix3x4& view, const int* remap) {
         if (remap != 0) {
             fn_80090834(work, inverseBind, nodeMtx, remap, lod->mChunk->mNodeCount, mUnk060);
             for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = fn_8008CD50(nodeMtx[remap[palette->mRigids[i].mNodeNo]], mUnk060);
+                *out = nodeMtx[remap[palette->mRigids[i].mNodeNo]].fn_8008CD50(mUnk060);
                 out++;
             }
         } else {
             fn_800908FC(work, inverseBind, nodeMtx, pose.mNodeMtx.size(), mUnk060);
             for (int i = 0; i < palette->mRigidCount; i++) {
-                *out = fn_8008CD50(nodeMtx[palette->mRigids[i].mNodeNo], mUnk060);
+                *out = nodeMtx[palette->mRigids[i].mNodeNo].fn_8008CD50(mUnk060);
                 out++;
             }
         }
@@ -1442,18 +1442,18 @@ AABB ModelBase::fn_80095300() const {
         const Matrix3x4* inverseBind = mLod[0].mHandle.fn_80476130();
         if (mUnk0B4 >= 0) {
             int nodeNo = mUnk0B0;
-            Matrix3x4 matrix0 = fn_8008CD50(inverseBind[nodeNo], pose.mNodeMtx[nodeNo]);
+            Matrix3x4 matrix0 = inverseBind[nodeNo].fn_8008CD50(pose.mNodeMtx[nodeNo]);
             AABB box0 = box.fn_80070B60(mUnk0AC);
             box0 = box0.fn_8008F5F8(matrix0);
             nodeNo = mUnk0B4;
-            Matrix3x4 matrix1 = fn_8008CD50(inverseBind[nodeNo], pose.mNodeMtx[nodeNo]);
+            Matrix3x4 matrix1 = inverseBind[nodeNo].fn_8008CD50(pose.mNodeMtx[nodeNo]);
             AABB box1 = box.fn_80070B60(mUnk0AC);
             box1 = box1.fn_8008F5F8(matrix1);
             box = box0.fn_80070C98(box1);
             return box;
         }
         int nodeNo = mUnk0B0;
-        matrix = fn_8008CD50(inverseBind[nodeNo], pose.mNodeMtx[nodeNo]);
+        matrix = inverseBind[nodeNo].fn_8008CD50(pose.mNodeMtx[nodeNo]);
     }
     box = box.fn_80070B60(mUnk0AC);
     box = box.fn_8008F5F8(matrix);

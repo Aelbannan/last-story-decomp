@@ -8,7 +8,6 @@
 #include "atn/Color.h"
 #include "atn/DrawHelper.h"
 #include "atn/SE.h"
-#include "atn/ptr_string.h"
 #include "std/basic_string.h"
 
 LogMessageTask* LogMessageTask::instance_ = 0;
@@ -144,9 +143,8 @@ void LogMessageTask::fn_8047961C(const wchar_t* text, int color, int b, int c) {
     }
 
     if ((b & 2U) == 2U && mUnk94C > 0.25f) {
-        if (!mUnk48.empty() &&
-            atn::ptr_string_base<wchar_t, 0>::Equals(atn::static_string<64, wchar_t>(text).c_str(),
-                                                     mUnk48.back().mUnk04.c_str())) {
+        bool isSame = !mUnk48.empty() && mUnk48.back().IsSameText(text);
+        if (isSame) {
             return;
         }
     }

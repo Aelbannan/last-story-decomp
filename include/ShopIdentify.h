@@ -45,6 +45,9 @@ private:
     int fn_805892D0(int& index, int takeItem);       // 0x805892D0: sells an identified item, returns the next state
     void fn_80589450();                              // 0x80589450: state 4, choice of the category
     void fn_805895B8();                              // 0x805895B8: state 7, choice of the item
+    // Removes the item from the inventory and closes the gap in the indices of the list; inlined in 0x805897D8, the
+    // name is descriptive.
+    void RemoveUnidentified(const Entry& entry);
     void fn_805897D8();                              // 0x805897D8: state 8, shows the identified item
     void fn_8058995C();                              // 0x8058995C: draws the states 2 and 3
     void fn_80589AF8();                              // 0x80589AF8: draws the list

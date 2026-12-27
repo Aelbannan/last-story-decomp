@@ -6,6 +6,8 @@
 #include <string.h>
 #include <std/basic_string.h>
 
+#include "atn/ptr_string.h"
+
 namespace atn {
 
 // Character buffer of N elements; the default constructor writes only the first one (0x80042740).
@@ -50,6 +52,8 @@ public:
         return text[length] == 0 && std::equal(mText, mText + length, text);
     }
 
+    // Inlined in 0x8047961C; the name is descriptive.
+    bool IsSame(const C* text) const { return ptr_string_base<C, 0>::Equals(c_str(), text); }
 
     C& operator[](unsigned int index) { return mText[index]; }  // inlined in 0x800C6E60
 

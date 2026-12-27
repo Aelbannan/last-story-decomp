@@ -777,6 +777,39 @@ void NewCampPartsMapSelect::VFunc08() {
     }
 }
 
+inline void NewCampPartsMapSelect::UpdateClose() {
+    if (mUnk19B8 <= 0.0f) {
+        switch (mUnk19A8) {
+            case 0:
+                if (mUnk19B0 == 1) {
+                    mUnk19A4 = 501;
+                } else {
+                    mUnk19A4 = 503;
+                }
+                break;
+            case 1:
+                mUnk19A4 = 500;
+                break;
+            case 2:
+                mUnk19A4 = 502;
+                break;
+        }
+        mUnk19A8 = mUnk19B0;
+        SetCursor(mUnk19A4);
+        fn_8051FB80(STATE_OPEN);
+    }
+}
+
+inline void NewCampPartsMapSelect::UpdateConfirm() {
+    if (lbl_8087F580->mUnk68 == 0) {
+        fn_80117228(1);
+        fn_8051FB80(STATE_LEAVE);
+    } else {
+        fn_80117228(2);
+        fn_8051FB80(mUnk199C);
+    }
+}
+
 void NewCampPartsMapSelect::VFunc09() {
     if (fn_80521014()) {
         return;
@@ -792,26 +825,7 @@ void NewCampPartsMapSelect::VFunc09() {
             }
             break;
         case STATE_CLOSE:
-            if (mUnk19B8 <= 0.0f) {
-                switch (mUnk19A8) {
-                    case 0:
-                        if (mUnk19B0 == 1) {
-                            mUnk19A4 = 501;
-                        } else {
-                            mUnk19A4 = 503;
-                        }
-                        break;
-                    case 1:
-                        mUnk19A4 = 500;
-                        break;
-                    case 2:
-                        mUnk19A4 = 502;
-                        break;
-                }
-                mUnk19A8 = mUnk19B0;
-                SetCursor(mUnk19A4);
-                fn_8051FB80(STATE_OPEN);
-            }
+            UpdateClose();
             break;
         case STATE_NORMAL:
             fn_8051FD24();
@@ -829,13 +843,7 @@ void NewCampPartsMapSelect::VFunc09() {
             }
             break;
         case STATE_CONFIRM:
-            if (lbl_8087F580->mUnk68 == 0) {
-                fn_80117228(1);
-                fn_8051FB80(STATE_LEAVE);
-            } else {
-                fn_80117228(2);
-                fn_8051FB80(mUnk199C);
-            }
+            UpdateConfirm();
             break;
         case STATE_LEAVE:
             mUnk19C0 += 1.0f;
@@ -1081,6 +1089,22 @@ void NewCampPartsMapSelect::fn_80520638() {
     mUnk19C4.Release();
 }
 
+inline void NewCampPartsMapSelect::AddWay(int no, int sceneNo) {
+    int id = AREA_MAP_ID + no;
+    Unk19D0* param = FindParam(id);
+    if (sWayRanges[no].mSceneMin <= sceneNo && sWayRanges[no].mSceneMax > sceneNo) {
+        Unk3ED4 place;
+        place.mUnk00 = param;
+        place.mUnk04 = id;
+        place.mUnk08 = 2;
+        place.mUnk0C = sceneNo;
+        place.mUnk10 = sceneNo;
+        place.mUnk14 = sceneNo;
+        place.mUnk18 = sceneNo;
+        mUnk3ED0.push_back(place);
+    }
+}
+
 void NewCampPartsMapSelect::fn_80520B08() {
     mUnk3ED0.clear();
     int sceneNo = 0;
@@ -1170,19 +1194,7 @@ void NewCampPartsMapSelect::fn_80520B08() {
     }
 
     for (int i = 0; i < AREA_MAP_NUM; i++) {
-        int id = AREA_MAP_ID + i;
-        Unk19D0* param = FindParam(id);
-        if (sWayRanges[i].mSceneMin <= sceneNo && sWayRanges[i].mSceneMax > sceneNo) {
-            Unk3ED4 place;
-            place.mUnk00 = param;
-            place.mUnk04 = id;
-            place.mUnk08 = 2;
-            place.mUnk0C = sceneNo;
-            place.mUnk10 = sceneNo;
-            place.mUnk14 = sceneNo;
-            place.mUnk18 = sceneNo;
-            mUnk3ED0.push_back(place);
-        }
+        AddWay(i, sceneNo);
     }
 
     for (Unk3ED4* place = mUnk3ED0.begin(); place != mUnk3ED0.end();) {

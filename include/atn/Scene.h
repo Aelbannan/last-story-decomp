@@ -88,6 +88,7 @@ public:
         mUnk234 = 1;
         mShadow = param;
     }
+    void SetFog(const RenderConfig::Fog& fog) { mFog = fog; }  // inlined in 0x80530DB8; the name is descriptive
     void SetGodRay(const RenderConfig::GodRay& godRay) {
         mUnk194 = 1;
         mGodRay = godRay;

@@ -798,6 +798,8 @@ void NewCampTask::fn_80530DB8() {
     mUnk11E0->VFunc16();
     mUnk11E4->VFunc16();
     mUnk11E8->VFunc16();
-    mUnk460->GetCurrentArea()->mAreas[0]->mScene.mFog.mColor =
-        atn::Color(174.0f / 255.0f, 185.0f / 255.0f, 196.0f / 255.0f, 1.0f);
+    atn::Scene& scene = mUnk460->GetCurrentArea()->mAreas[0]->mScene;
+    atn::RenderConfig::Fog& fog = scene.GetFog();
+    fog.mColor = atn::Color(174.0f / 255.0f, 185.0f / 255.0f, 196.0f / 255.0f, 1.0f);
+    scene.SetFog(fog);
 }

@@ -219,7 +219,7 @@ void TutorialTask::LoopExecute() {
             atn::RenderManager::GetInstance()->SetCamera(mNextCamera);
 
             atn::Matrix3x4 world = atn::TransMatrix(position);
-            world = atn::fn_8008CD50(matrix, world);
+            world = matrix.fn_8008CD50(world);
             world.fn_80372754(mChara->fn_803727D4());
             mChara->GetModel()->fn_80316E38(world);
             mChara->GetModel()->SetMotion(0, mPage + MOTION_TUTORIAL, 0.0f, 1, 0, 0.1f, 1);

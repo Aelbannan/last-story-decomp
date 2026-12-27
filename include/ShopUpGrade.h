@@ -65,6 +65,8 @@ private:
     void fn_8058D45C();                                       // 0x8058D45C: draws state 8
     void fn_8058D6DC();                                       // 0x8058D6DC: draws the states 2 and 3
     int fn_8058D7FC(Entry* entry);                      // 0x8058D7FC: message why it is not possible, or 0
+    // Makes an extra item of the item and adds it; inlined in 0x8058D998, the name is descriptive.
+    void AddExtraItem(const db::Item* item, int& newId);
     int fn_8058D998(Entry* entry, int addItem);         // 0x8058D998: pays, returns the id of the new item
     void fn_8058DB14();                                       // 0x8058DB14: makes the list
     void fn_805969D8(int id, int playerType, int slot, int isKnown);  // 0x805969D8: adds an entry

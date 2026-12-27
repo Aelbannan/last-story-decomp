@@ -1257,7 +1257,7 @@ void fn_80231508(NB_PTCL* particle) {
         if (0.0f != particle->mUnkD0.x || 0.0f != particle->mUnkD0.y || 0.0f != particle->mUnkD0.z) {
             if (0.0f != particle->mUnkD0.x || 0.0f != particle->mUnkD0.y) {
                 if (0.0f != particle->mUnkD0.x) {
-                    matrix = fn_8008CD50(RotMatrix('x', particle->mUnkD0.x), RotMatrix('y', particle->mUnkD0.y));
+                    matrix = RotMatrix('x', particle->mUnkD0.x).fn_8008CD50(RotMatrix('y', particle->mUnkD0.y));
                 } else {
                     matrix = RotMatrix('y', particle->mUnkD0.y);
                 }

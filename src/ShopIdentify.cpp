@@ -374,19 +374,22 @@ void ShopIdentify::fn_805895B8() {
     }
 }
 
+inline void ShopIdentify::RemoveUnidentified(const Entry& entry) {
+    for (unsigned int i = 0; i < mUnk25C28.size(); i++) {
+        if (mUnk25C28[i].mIndex > entry.mIndex) {
+            mUnk25C28[i].mIndex--;
+        }
+    }
+    Inventory::instance_->fn_8044D56C(entry.mIndex);
+}
+
 void ShopIdentify::fn_805897D8() {
     if (mUnk25B9C->IsFinished()) {
         atn::Pad* pad = atn::Pad::instance_;
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
             mUnk25C28[mUnk25C20].mIsIdentified = 1;
             int num = Inventory::instance_->fn_80444564(mUnk25C28[mUnk25C20].mItemId);
-            Entry& entry = mUnk25C28[mUnk25C20];
-            for (unsigned int i = 0; i < mUnk25C28.size(); i++) {
-                if (mUnk25C28[i].mIndex > entry.mIndex) {
-                    mUnk25C28[i].mIndex--;
-                }
-            }
-            Inventory::instance_->fn_8044D56C(entry.mIndex);
+            RemoveUnidentified(mUnk25C28[mUnk25C20]);
             fn_80117228(1);
             if (num >= 10) {
                 fn_80581820(1, 17, 0);

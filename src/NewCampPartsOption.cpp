@@ -775,6 +775,26 @@ void NewCampPartsOption::VFunc10() {
     fn_8052549C();
 }
 
+inline void NewCampPartsOption::UpdateDefault() {
+    if (lbl_8087F580->mUnk68 == 0) {
+        SetConfig::instance_->fn_8057EF44();
+        fn_8052549C();
+        fn_8052293C();
+        fn_80117228(1);
+        SetState(STATE_PAGE, 0);
+    } else {
+        fn_80117228(2);
+        SetState(STATE_PAGE, 0);
+    }
+}
+
+inline void NewCampPartsOption::CheckDefault() {
+    if (mUnkD8 == STATE_PAGE && mUnk58 > 0.0f && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+        SetState(STATE_DEFAULT, 0);
+        fn_80117228(1);
+    }
+}
+
 void NewCampPartsOption::VFunc09() {
     mUnk58 = 1.0f;
     mUnk95 = false;
@@ -834,22 +854,10 @@ void NewCampPartsOption::VFunc09() {
             break;
         }
         case STATE_DEFAULT:
-            if (lbl_8087F580->mUnk68 == 0) {
-                SetConfig::instance_->fn_8057EF44();
-                fn_8052549C();
-                fn_8052293C();
-                fn_80117228(1);
-                SetState(STATE_PAGE, 0);
-            } else {
-                fn_80117228(2);
-                SetState(STATE_PAGE, 0);
-            }
+            UpdateDefault();
             break;
     }
-    if (mUnkD8 == STATE_PAGE && mUnk58 > 0.0f && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
-        SetState(STATE_DEFAULT, 0);
-        fn_80117228(1);
-    }
+    CheckDefault();
 }
 
 void NewCampPartsOption::fn_805251D0() {

@@ -20,7 +20,10 @@ extern "C" void fn_8020C028() {
 
 GameTextList::GameTextList() {
     const wchar_t* text;
+    int length;
     int position;
+    int index;
+
     unsigned int size = 0;
     char* data = atn::FileReadBuffer("/boot/common_text_xx.u16", size, false);
     unsigned int shopSize = 0;
@@ -28,7 +31,7 @@ GameTextList::GameTextList() {
     atn::CsvU csv((wchar_t*)data, size / 2);
     atn::CsvU shopCsv((wchar_t*)shopData, shopSize / 2);
 
-    int length = 0;
+    length = 0;
     do {
         const wchar_t* cell = csv.GetNextCell();
         if (cell[0] != L'#' && cell[0] != L'\0') {
@@ -46,7 +49,7 @@ GameTextList::GameTextList() {
     csv.SetData((wchar_t*)data, size / 2);
     shopCsv.SetData((wchar_t*)shopData, shopSize / 2);
 
-    int index = 0;
+    index = 0;
     position = 0;
     do {
         const wchar_t* cell = csv.GetNextCell();

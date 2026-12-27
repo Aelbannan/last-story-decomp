@@ -195,16 +195,16 @@ void ChaseManager::LoopExecute() {
         mUnk4C = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy->IsUnkD() && enemy->mUnk60->mUnk24 == 0x35) {
-                switch (((ChaserGuard*)enemy)->mState) {
-                case 3:
+                switch (((ChaserGuard*)enemy)->GetState()) {
+                case ChaserGuard::STATE_CAUGHT:
                     mUnk54++;
                     mUnk50++;
                     break;
-                case 1:
-                case 2:
+                case ChaserGuard::STATE_CHASE:
+                case ChaserGuard::STATE_DETECT:
                     mUnk50++;
                     break;
-                case 4:
+                case ChaserGuard::STATE_LOST:
                     mUnk4C++;
                     break;
                 }
@@ -217,7 +217,7 @@ void ChaseManager::LoopExecute() {
     }
 
     PlayerTask* player = PlayerManager::instance_->GetHead();
-    if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetUnk54E4() == 0 && mTargetPointId > 0 &&
+    if (mDirectionDraw != 0 && GameTask::instance_ != 0 && GameTask::instance_->GetUnk54E4() == 0 && GetTargetPointId() > 0 &&
         !player->GetUnk12A7_40() && !player->IsUnkM()) {
         atn::Vector3 position = player->mPosition;
         atn::Vector3 direction = mTargetPosition - position;
@@ -249,19 +249,8 @@ void ChaseManager::LoopExecute() {
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         PSVECCrossProduct((const Vec*)&view, (const Vec*)&up, (Vec*)&axis);
         PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mChase.mUnk5C);
-        atn::Matrix3x4 matrix144;
-        atn::Matrix3x4 transMatrix144;
-        PSMTXTrans(transMatrix144.m, position.x, position.y, position.z);
-        PSMTXConcat(transMatrix144.m, axisMatrix.m, matrix144.m);
-        mUnk144 = matrix144;
-        atn::Matrix3x4 matrix;
-        atn::Matrix3x4 rotationMatrix;
-        atn::Matrix3x4 eulerMatrix = atn::EulerMatrix(rotation);
-        atn::Matrix3x4 transMatrix;
-        PSMTXTrans(transMatrix.m, position.x, position.y, position.z);
-        PSMTXConcat(axisMatrix.m, eulerMatrix.m, rotationMatrix.m);
-        PSMTXConcat(transMatrix.m, rotationMatrix.m, matrix.m);
-        mUnk174 = matrix;
+        mUnk144 = axisMatrix.fn_8008CD50(atn::TransMatrix(position));
+        mUnk174 = atn::EulerMatrix(rotation).fn_8008CD50(axisMatrix).fn_8008CD50(atn::TransMatrix(position));
 
         atn::EffectManager::instance_->GroupClrFlag(this, 0, 2);
         if (distance < 15.0f) {

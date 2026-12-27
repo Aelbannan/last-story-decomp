@@ -384,13 +384,17 @@ void NewCampPartsHint::SetState(int state) {
     }
 }
 
+inline void NewCampPartsHint::ResetList() {
+    mUnkF0 = 0;
+    mUnkEC = 0;
+    MakeList();
+}
+
 void NewCampPartsHint::fn_80516008() {
     int category = mUnkE8;
     fn_804A436C(&mUnkE8, CATEGORY_NUM, 7, 1, 4);
     if (category != mUnkE8) {
-        mUnkF0 = 0;
-        mUnkEC = 0;
-        MakeList();
+        ResetList();
     }
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
