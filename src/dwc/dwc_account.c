@@ -12,6 +12,7 @@
 #define USER_ID_BITS 43
 #define PLAYER_ID_BITS 32
 #define LOGIN_ID_LENGTH 21
+#define FRIEND_KEY_LENGTH 13
 
 #define CRC8_POLYNOMIAL 7
 #define CRC32_POLYNOMIAL 0xEDB88320
@@ -105,6 +106,11 @@ static BOOL DWCi_CheckFriendKey(u64 friendKey, u32 gameCode, int version) {
     }
 
     return friendKey == DWCi_MakeFriendKey(profileId, gameCode, version);
+}
+
+// The place of its text, before all others of the file, shows that this is a function of its own.
+static void DWCi_FriendKeyToText(u64 friendKey, char* text) {
+    snprintf(text, FRIEND_KEY_LENGTH, "%012llu", friendKey);
 }
 
 u64 fn_806CF090(const DWCAccount* account) {
@@ -393,12 +399,11 @@ BOOL fn_806D04E0(const DWCAccount* a, const DWCAccount* b) {
     return FALSE;
 }
 
-// TRUE if both flags of a GameSpy profile id are set.
+// TRUE if the entry is a GameSpy profile id with both of its flags.
 static inline BOOL DWCi_HasProfileFlags(const DWCAccount* account) {
-    u32 flags = DWCi_GetFlags(account);
-
-    if ((flags & DWC_ACCOUNT_ESTABLISHED) == DWC_ACCOUNT_ESTABLISHED &&
-        (flags & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08) {
+    if (DWCi_GetType(account) == DWC_ACCOUNT_GS_PROFILE &&
+        (DWCi_GetFlags(account) & DWC_ACCOUNT_ESTABLISHED) == DWC_ACCOUNT_ESTABLISHED &&
+        (DWCi_GetFlags(account) & DWC_ACCOUNT_FLAG_08) == DWC_ACCOUNT_FLAG_08) {
         return TRUE;
     }
 
@@ -407,7 +412,7 @@ static inline BOOL DWCi_HasProfileFlags(const DWCAccount* account) {
 
 void fn_806D05A0(const DWCUserData* userData, const DWCAccount* account) {
     char loginId[LOGIN_ID_LENGTH];
-    char friendKey[13];
+    char friendKey[FRIEND_KEY_LENGTH];
     u32 type = DWCi_GetType(account);
 
     if (type == DWC_ACCOUNT_GS_PROFILE) {
@@ -417,7 +422,7 @@ void fn_806D05A0(const DWCUserData* userData, const DWCAccount* account) {
             fn_806A76B0(DWC_DEBUG, " GS_ID : %d\n", account->mProfile.mProfileId);
         }
     } else if (type == DWC_ACCOUNT_FRIEND_KEY) {
-        snprintf(friendKey, sizeof(friendKey), "%012llu", fn_806D0030(account));
+        DWCi_FriendKeyToText(DWCi_GetFriendKey(account), friendKey);
         fn_806A76B0(DWC_DEBUG, " F_KEY : %s\n", friendKey);
     } else if (type == DWC_ACCOUNT_LOGIN_ID) {
         fn_806CF570(account, userData->mGameCode, loginId);

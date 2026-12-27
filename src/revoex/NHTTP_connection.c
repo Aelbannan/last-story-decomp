@@ -20,8 +20,8 @@ typedef struct NHTTPWaitInfo {
 
 static NHTTPWaitInfo sWait;
 static NHTTPContext sContext;
-static NHTTPConnection* sConnections;
 static NHTTPContext* sContextPointer;
+static NHTTPConnection* sConnections;
 
 // 0x806A0B48: tells the waiting threads that the connection has ended
 void fn_806A0B48(NHTTPConnection* connection) {
@@ -87,15 +87,12 @@ NHTTPConnection* fn_806A0BC4(NHTTPMutexInfo* mutexInfo, void* handle, u32 mode) 
 
 // 0x806A0CD4
 int fn_806A0CD4(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
-    if (fn_806A0BC4(mutexInfo, connection, LIST_ADD) != NULL) {
-        return 0;
-    }
-    return -1;
+    return fn_806A0BC4(mutexInfo, connection, LIST_ADD) != NULL ? 0 : -1;
 }
 
 // 0x806A0D04
 int fn_806A0D04(NHTTPMutexInfo* mutexInfo, NHTTPConnection* connection) {
-    return fn_806A0BC4(mutexInfo, connection, LIST_REMOVE) == NULL ? -1 : 0;
+    return fn_806A0BC4(mutexInfo, connection, LIST_REMOVE) != NULL ? 0 : -1;
 }
 
 // 0x806A0D34: request of a connection

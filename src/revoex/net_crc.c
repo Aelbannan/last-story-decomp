@@ -1,9 +1,10 @@
 #include <types.h>
 
-// Checksums with a table. The name of the file is descriptive.
+// Checksums with a table, built like the ones of the older Nintendo libraries: a context that is started, updated and
+// read. The names are descriptive.
 
 // 0x806A243C: table for CRC-8, highest bit first
-void fn_806A243C(u8* table, u32 polynomial) {
+void fn_806A243C(u8* table, u8 polynomial) {
     u32 i;
     u32 j;
 
@@ -40,28 +41,62 @@ void fn_806A24DC(u32* table, u32 polynomial) {
     }
 }
 
+static inline void InitCRC8(u8* context) {
+    *context = 0;
+}
+
+static inline void UpdateCRC8(const u8* table, u8* context, const void* input, u32 length) {
+    u32 value;
+    u32 i;
+    const u8* data = (const u8*)input;
+
+    value = *context;
+    for (i = 0; i < length; i++) {
+        value = table[(value ^ *data) & 0xFF];
+        data++;
+    }
+    *context = value;
+}
+
+static inline u8 GetCRC8(const u8* context) {
+    return *context;
+}
+
+static inline void InitCRC32(u32* context) {
+    *context = 0xFFFFFFFF;
+}
+
+static inline void UpdateCRC32(const u32* table, u32* context, const void* input, u32 length) {
+    u32 value;
+    u32 i;
+    const u8* data = (const u8*)input;
+
+    value = *context;
+    for (i = 0; i < length; i++) {
+        value = (value >> 8) ^ table[(value ^ *data) & 0xFF];
+        data++;
+    }
+    *context = value;
+}
+
+static inline u32 GetCRC32(const u32* context) {
+    return ~*context;
+}
+
 // 0x806A257C: CRC-8 of a buffer
 u8 fn_806A257C(const u8* table, const void* data, u32 size) {
-    const u8* p = data;
-    u32 i;
-    u32 crc = 0;
+    u8 context;
 
-    for (i = 0; i < size; i++) {
-        crc = table[(crc ^ *p++) & 0xFF];
-    }
-
-    return crc;
+    InitCRC8(&context);
+    UpdateCRC8(table, &context, data, size);
+    return GetCRC8(&context);
 }
 
 // 0x806A264C: CRC-32 of a buffer
 u32 fn_806A264C(const u32* table, const void* data, u32 size) {
-    const u8* p = data;
-    u32 crc = 0xFFFFFFFF;
-    u32 i;
+    u32 context;
 
-    for (i = 0; i < size; i++) {
-        crc = (crc >> 8) ^ table[(crc ^ *p++) & 0xFF];
-    }
-
-    return ~crc;
+    InitCRC32(&context);
+    UpdateCRC32(table, &context, data, size);
+    return GetCRC32(&context);
 }

@@ -22,7 +22,7 @@ void fn_8069A0D0(NHTTPBgnEndInfo* info) {
 void* fn_8069A100(u32 size, int align) {
     NHTTPContext* context = fn_806A11D4();
 
-    if (context->bgnEndInfo.alloc != NULL) {
+    if (context->bgnEndInfo.alloc) {
         return context->bgnEndInfo.alloc(size, align);
     }
     return NULL;
@@ -32,7 +32,7 @@ void* fn_8069A100(u32 size, int align) {
 void fn_8069A15C(void* block) {
     NHTTPContext* context = fn_806A11D4();
 
-    if (context->bgnEndInfo.free != NULL) {
+    if (context->bgnEndInfo.free) {
         context->bgnEndInfo.free(block);
     }
 }
@@ -75,11 +75,11 @@ BOOL fn_8069A1B8(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc free
     fn_806A1288();
     info->socket = -1;
     libContext = fn_806A11D4();
-    if (libContext->bgnEndInfo.alloc != NULL) {
+    if (libContext->bgnEndInfo.alloc) {
         stack = (u8*)libContext->bgnEndInfo.alloc(0x2000, 8);
     }
     info->threadStack = stack;
-    if (stack == NULL) {
+    if (!stack) {
         info->error = NHTTP_ERROR_ALLOC;
         fn_8069AA04();
         return FALSE;
@@ -113,7 +113,7 @@ void fn_8069A348(NHTTPContext* context, NHTTPCallback callback) {
     info->threadStack = NULL;
     fn_8069AA04();
     info->isStarted = FALSE;
-    if (callback != NULL) {
+    if (callback) {
         callback();
     }
     count = fn_806A0E44();

@@ -4,6 +4,10 @@
 
 // Private parts of the NHTTP library of RevoEX. The names of the types and members are descriptive.
 
+// Null is a pointer in this library, as in DWC: only that gives the compares of NHTTP_connection.c.
+#undef NULL
+#define NULL ((void*)0)
+
 int printf(const char* format, ...);
 
 typedef void* (*NHTTPAllocFunc)(u32 size, int align);

@@ -1136,7 +1136,7 @@ config.libs.append({
         Object(Matching, "revoex/net_mem.c"),
         Object(Matching, "revoex/net_md5.c"),
         Object(NonMatching, "revoex/net_aes.c"),
-        Object(NonMatching, "revoex/net_crc.c"),
+        Object(Matching, "revoex/net_crc.c"),
     ],
 })
 config.libs.append({
@@ -1155,7 +1155,7 @@ config.libs.append({
         Object(Matching, "revoex/NHTTP_session.c"),
         Object(Matching, "revoex/NHTTP_thread.c"),
         Object(NonMatching, "revoex/d_nhttp.c"),
-        Object(NonMatching, "revoex/NHTTP_connection.c"),
+        Object(Matching, "revoex/NHTTP_connection.c"),
         Object(Matching, "revoex/NWC24UserId.c"),
         Object(NonMatching, "revoex/NWC24UserIdCheck.c"),
     ],
