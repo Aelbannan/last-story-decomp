@@ -1915,7 +1915,7 @@ void Manager::fn_804881B8(Sequence* sequence, const char* name, float volume, in
     }
     if ((flags & 0x80000000) == 0) {
         mUnk1E78 = 1;
-        mUnk1E7C = name;
+        mUnk1E7C.assign(name);
         flags |= 0x80000000;
         mUnk1E88 = mUnk1E8C = 0.0f;
     }

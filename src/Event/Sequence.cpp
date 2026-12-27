@@ -929,7 +929,7 @@ void Sequence::fn_80541F1C() {
         for (int j = 0; j < cut->GetSectionCount(); j++) {
             Section* section = cut->GetSection(j);
             if (section->mUnk0C == 3) {
-                Actor* actor = mActors.Find(section->mUnk10);
+                Actor* actor = fn_80551D24().Find(section->mUnk10);
                 if (actor != 0) {
                     actor->mUnk18Bit24 = 0;
                 }

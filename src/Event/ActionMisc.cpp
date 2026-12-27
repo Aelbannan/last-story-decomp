@@ -565,59 +565,6 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
     return 0;
 }
 
-int ActionEnvSound::vfunc1(Action* action, int mode) {
-    switch (mode) {
-    case MODE_START: {
-        Sequence* sequence = action->fn_805381CC();
-        int type = action->GetParamInt(0);
-        if (type == 0) {
-            if (Manager::s_Instance->mSkip == 0) {
-                int slot = action->GetParamInt(1);
-                StringData* name = sequence->mSounds.Find(action->GetParamInt(2));
-                float volume = action->GetParamFloat(3);
-                float param4 = action->GetParamFloat(4);
-                float pitch = action->GetParamFloat(5);
-                atn::SoundHandle* sound = sequence->GetEnvSound(slot);
-                if (name != 0 && sound != 0) {
-                    sound->Stop(0, 0);
-                    atn::SoundManager::instance_->mUnk34D0 = 3;
-                    atn::SoundManager::instance_->mUnk34C8 = 0;
-                    *sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
-                    atn::SoundManager::instance_->mUnk34C8 = 1;
-                    atn::SoundManager::instance_->mUnk34D0 = 0;
-                    if (action->mFadeIn > 0) {
-                        sound->FadeIn(action->mFadeIn);
-                    }
-                    sound->SetPitch(pitch, 0);
-                }
-            }
-        } else if (type == 1) {
-            atn::SoundHandle* sound = sequence->GetEnvSound(action->GetParamInt(1));
-            if (sound != 0) {
-                sound->Stop(action->mFadeOut, 0);
-            }
-        } else if (type == 2) {
-            int id = action->GetParamInt(1);
-            if (EnvSeManager::instance_ != 0) {
-                EnvSeManager::instance_->fn_80360780(id, 4, action->mFadeIn + action->mFadeOut);
-            }
-        } else if (type == 3) {
-            int id = action->GetParamInt(1);
-            if (EnvSeManager::instance_ != 0) {
-                EnvSeManager::instance_->fn_803606CC(id, 4, action->mFadeIn + action->mFadeOut);
-            }
-        } else if (type == 4) {
-            int value = action->GetParamInt(1);
-            if (lbl_8087F0A0 != 0) {
-                lbl_8087F0A0->mUnk48 = value;
-            }
-        }
-        break;
-    }
-    }
-    return 0;
-}
-
 // A sound that fades out at the end of the action.
 static inline bool HasFadeOut(Action* action) {
     return action->GetParamInt(10) == 0 && action->mWork.mSound != 0;
@@ -727,6 +674,59 @@ int ActionSoundPlay::vfunc0(Action* action) {
     return 0;
 }
 
+int ActionEnvSound::vfunc1(Action* action, int mode) {
+    switch (mode) {
+    case MODE_START: {
+        Sequence* sequence = action->fn_805381CC();
+        int type = action->GetParamInt(0);
+        if (type == 0) {
+            if (Manager::s_Instance->mSkip == 0) {
+                int slot = action->GetParamInt(1);
+                StringData* name = sequence->mSounds.Find(action->GetParamInt(2));
+                float volume = action->GetParamFloat(3);
+                float param4 = action->GetParamFloat(4);
+                float pitch = action->GetParamFloat(5);
+                atn::SoundHandle* sound = sequence->GetEnvSound(slot);
+                if (name != 0 && sound != 0) {
+                    sound->Stop(0, 0);
+                    atn::SoundManager::instance_->mUnk34D0 = 3;
+                    atn::SoundManager::instance_->mUnk34C8 = 0;
+                    *sound = atn::SE::Play(name->GetName().c_str(), volume, 0, -1);
+                    atn::SoundManager::instance_->mUnk34C8 = 1;
+                    atn::SoundManager::instance_->mUnk34D0 = 0;
+                    if (action->mFadeIn > 0) {
+                        sound->FadeIn(action->mFadeIn);
+                    }
+                    sound->SetPitch(pitch, 0);
+                }
+            }
+        } else if (type == 1) {
+            atn::SoundHandle* sound = sequence->GetEnvSound(action->GetParamInt(1));
+            if (sound != 0) {
+                sound->Stop(action->mFadeOut, 0);
+            }
+        } else if (type == 2) {
+            int id = action->GetParamInt(1);
+            if (EnvSeManager::instance_ != 0) {
+                EnvSeManager::instance_->fn_80360780(id, 4, action->mFadeIn + action->mFadeOut);
+            }
+        } else if (type == 3) {
+            int id = action->GetParamInt(1);
+            if (EnvSeManager::instance_ != 0) {
+                EnvSeManager::instance_->fn_803606CC(id, 4, action->mFadeIn + action->mFadeOut);
+            }
+        } else if (type == 4) {
+            int value = action->GetParamInt(1);
+            if (lbl_8087F0A0 != 0) {
+                lbl_8087F0A0->mUnk48 = value;
+            }
+        }
+        break;
+    }
+    }
+    return 0;
+}
+
 int ActionMusicPlay::vfunc1(Action* action, int mode) {
     if (mode == MODE_UNK5 || mode == MODE_START) {
         action->fn_805381A4();
@@ -756,33 +756,6 @@ int ActionAudioEffect::vfunc1(Action* action, int mode) {
         if (EnvSeManager::instance_ != 0) {
             EnvSeManager::instance_->fn_803601E4(number, 1.0f);
         }
-    }
-    return 0;
-}
-
-int ActionMultiAudio::vfunc1(Action* action, int mode) {
-    switch (mode) {
-    case MODE_START:
-        if (action->GetParamInt(0) == 0) {
-            action->fn_805381A4();
-            Sequence* sequence = action->fn_805381CC();
-            int id = action->GetParamInt(1);
-            float volume = action->GetParamFloat(2);
-            StringData* name = sequence->mSounds.Find(id);
-            if (name != 0) {
-                Manager::s_Instance->fn_80488050(sequence, action);
-                int frame = action->mFadeIn > 0 ? action->mFadeIn : 60;
-                if (Manager::s_Instance->mSkip == 0) {
-                    Manager::s_Instance->fn_80488A74(name->GetName().c_str(), frame, volume);
-                }
-            }
-        }
-        break;
-    case MODE_END:
-        if (action->GetParamInt(0) != 0) {
-            Manager::s_Instance->StopMultiAudio(action->mFadeOut);
-        }
-        break;
     }
     return 0;
 }
@@ -857,6 +830,33 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         }
         break;
     }
+    }
+    return 0;
+}
+
+int ActionMultiAudio::vfunc1(Action* action, int mode) {
+    switch (mode) {
+    case MODE_START:
+        if (action->GetParamInt(0) == 0) {
+            action->fn_805381A4();
+            Sequence* sequence = action->fn_805381CC();
+            int id = action->GetParamInt(1);
+            float volume = action->GetParamFloat(2);
+            StringData* name = sequence->mSounds.Find(id);
+            if (name != 0) {
+                Manager::s_Instance->fn_80488050(sequence, action);
+                int frame = action->mFadeIn > 0 ? action->mFadeIn : 60;
+                if (Manager::s_Instance->mSkip == 0) {
+                    Manager::s_Instance->fn_80488A74(name->GetName().c_str(), frame, volume);
+                }
+            }
+        }
+        break;
+    case MODE_END:
+        if (action->GetParamInt(0) != 0) {
+            Manager::s_Instance->StopMultiAudio(action->mFadeOut);
+        }
+        break;
     }
     return 0;
 }

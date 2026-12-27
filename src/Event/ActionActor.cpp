@@ -108,7 +108,8 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
     int type = action->fn_80551D34(0)->fn_80551D2C();
     if (type == 0) {
         // Position relative to an actor or one of its nodes.
-        Event::Actor* target = sequence->fn_80551D24().Find(action->fn_80551D34(1)->fn_80551D70());
+        int targetId = action->fn_80551D34(1)->fn_80551D70();
+        Event::Actor* target = sequence->fn_80551D24().Find(targetId);
         atn::Vector3 offset = action->fn_805381F4(3);
         int isWorldOffset = action->fn_80551D34(6)->fn_80224610();
         int isWorldAngle = action->fn_80551D34(10)->fn_80224610();
@@ -228,7 +229,8 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
         motion = action->fn_80551D34(4)->fn_802245B8();
     } else if (type == 2) {
         // Position without a rotation.
-        Event::Actor* target = sequence->fn_80551D24().Find(action->fn_80551D34(1)->fn_80551D70());
+        int targetId = action->fn_80551D34(1)->fn_80551D70();
+        Event::Actor* target = sequence->fn_80551D24().Find(targetId);
         atn::Vector3 position = target->fn_80010374();
         atn::Vector3 offset = action->fn_805381F4(3);
         if (target->fn_80551D78()) {
@@ -266,7 +268,8 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
         motion = action->fn_80551D34(9)->fn_802245B8();
     } else if (type == 3) {
         // Rotation without a position.
-        Event::Actor* target = sequence->fn_80551D24().Find(action->fn_80551D34(1)->fn_80551D70());
+        int targetId = action->fn_80551D34(1)->fn_80551D70();
+        Event::Actor* target = sequence->fn_80551D24().Find(targetId);
         const atn::Matrix3x4* matrix = action->fn_805389BC(1);
         int isWorldAngle = action->fn_80551D34(6)->fn_80224610();
         atn::Vector3 rotation = action->fn_80538C18(3);

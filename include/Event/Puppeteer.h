@@ -26,6 +26,7 @@ public:
     }
 
     T* GetObject() { return mObject; }  // 0x8000DE3C, the name is descriptive
+    void SetVisible(int visible) { mVisible = visible ? 1 : 0; }  // inlined in 0x8001256C, the name is descriptive
     void SetLocalMatrix(atn::Matrix3x4 matrix) { mLocalMatrix = matrix; }  // copied twice at 0x8001122C
 
     // Hangs the object on a matrix for one frame.

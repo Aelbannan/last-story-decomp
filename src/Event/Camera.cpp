@@ -310,12 +310,18 @@ void Camera::fn_801144A8() {
             rate = 1.0f;
         }
         atn::RenderConfig::Dof& dof = atn::RenderConfig::instance_->mDof;
-        float d = atn::Lerp(dof.mUnk1C, mFocus.mUnk10, rate);
-        float b = atn::Lerp(dof.mUnk14, mFocus.mUnk08, rate);
-        float a = atn::Lerp(dof.mUnk10, mFocus.mUnk04, rate);
-        float c = atn::Lerp(dof.mUnk18, mFocus.mUnk0C, rate);
-        float e = atn::Lerp(dof.mUnk2C, mFocus.mUnk14, rate);
-        float f = atn::Lerp(dof.mUnk28, mFocus.mUnk18, rate);
+        float a = dof.mUnk10;
+        float b = dof.mUnk14;
+        float c = dof.mUnk18;
+        float d = dof.mUnk1C;
+        float e = dof.mUnk2C;
+        float f = dof.mUnk28;
+        a = atn::Lerp(a, mFocus.mUnk04, rate);
+        b = atn::Lerp(b, mFocus.mUnk08, rate);
+        c = atn::Lerp(c, mFocus.mUnk0C, rate);
+        d = atn::Lerp(d, mFocus.mUnk10, rate);
+        e = atn::Lerp(e, mFocus.mUnk14, rate);
+        f = atn::Lerp(f, mFocus.mUnk18, rate);
         float nearClip = mNearClip;
         float farClip = mFarClip;
         d = Max(nearClip, Min(farClip, d));
@@ -707,7 +713,8 @@ void Camera::fn_801162A4(int active) {
         rotation.y = atn::NormalizeAngle(rotation.y + angle.y);
         target = position + atn::Vector3(0.0f, 0.0f, length).fn_8010F6FC(atn::EulerMatrix(rotation));
         SetTarget(target);
-        fn_80116BB8(GetAngleOfView() * (1.0f - 0.5f * mUnk644.z));
+        float angleOfView = GetAngleOfView();
+        fn_80116BB8(angleOfView * (1.0f - 0.5f * mUnk644.z));
     }
     if (mUnk638 < mUnk63C && mUnk63C > 0.0f) {
         mUnk638 += 1.0f;

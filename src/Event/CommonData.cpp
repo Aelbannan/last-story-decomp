@@ -176,9 +176,10 @@ MovieTask::MovieTask(atn::Task* parent, const String& name) : atn::Task(parent),
     if (atn::FileExist(name.c_str())) {
         mSubObj = new (MEMORY_TAG_6, "", "", 0) atn::VideoTHP(name.c_str());
         if (name.find("RTMV") != std::string::npos) {
-            mSubObj->mUnk04 = name.find("ev5407") != std::string::npos ? 3 : 2;
+            mSubObj->mUnk04 =
+                name.find("ev5407") != std::string::npos ? atn::Video::LAYOUT_FULL : atn::Video::LAYOUT_FIT;
         } else {
-            mSubObj->mUnk04 = 0;
+            mSubObj->mUnk04 = atn::Video::LAYOUT_LETTERBOX;
         }
     }
 }

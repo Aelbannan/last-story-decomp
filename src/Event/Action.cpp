@@ -280,8 +280,9 @@ float Action::fn_8053A2EC(float rate) const {
     if (rate <= mForcePoints[0].mRate) {
         return mForcePoints[0].mForce;
     }
-    if (rate >= mForcePoints[count - 1].mRate) {
-        return mForcePoints[count - 1].mForce;
+    const ForcePoint& last = mForcePoints[count - 1];
+    if (rate >= last.mRate) {
+        return last.mForce;
     }
     for (int i = 0; i < count - 1; i++) {
         if (rate <= mForcePoints[i + 1].mRate) {

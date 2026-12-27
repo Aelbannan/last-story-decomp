@@ -403,7 +403,7 @@ public:
     // Inlined there, the name is descriptive.
     void SetSectionActor(const Section* section) {
         if (section->mUnk0C == 3) {
-            mUnk1BC = mActors.Find(section->mUnk10);
+            mUnk1BC = fn_80551D24().Find(section->mUnk10);
         } else {
             mUnk1BC = 0;
         }

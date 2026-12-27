@@ -506,8 +506,7 @@ void Sequence::fn_80550258() {
                     if (mDialog != 0) {
                         mDialog->fn_802297AC();
                     }
-                    int id = current->fn_80221E00();
-                    if (id != current->fn_8053B02C()) {
+                    if (current->fn_8053B02C() != current->fn_80221E00()) {
                         fn_80550258();
                     }
                 } else if (Config::GetInstance()->mUnk194 != 0 && mUnk190 == 413) {
