@@ -349,7 +349,7 @@ void Brazier::fn_80407D24() {
 }
 
 bool Brazier::fn_80407E8C() {
-    if (GameTask::instance_ == 0) {
+    if (GameTask::GetInstance() == 0) {
         return false;
     }
     if (mUnk95C <= 0) {
@@ -363,7 +363,7 @@ bool Brazier::fn_80407E8C() {
     atn::Vector3 pos(mPosition);
     atn::Vector3 pointPos(mPoint->mPosition);
     float dist = 10.0f;
-    const atn::Frustum& frustum = GameTask::instance_->mCamera.mCamera.mFrustum;
+    const atn::Frustum& frustum = GameTask::GetInstance()->mCamera.mCamera.mFrustum;
     sphere.mCenter = pos;
     sphere.mRadius = dist;
     if (frustum.fn_8004FF58(sphere) != 0) {

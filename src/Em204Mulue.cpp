@@ -876,8 +876,13 @@ void Em204Mulue::fn_802A8BBC() {
                 continue;
             }
             atn::Vector3 difference = player->mPosition - mPosition;
-            float angle = atn::NormalizeDegree(
-                atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - mRotation.y));
+            float angle = fmod(atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - mRotation.y), 360.0);
+            if (angle > 180.0f) {
+                angle -= 360.0f;
+            }
+            if (angle < -180.0f) {
+                angle += 360.0f;
+            }
             float distance = difference.GetSquareLength();
             if (-50.0f < angle && angle < 50.0f && distance < 2500.0f) {
                 if (player == mUnk14B0) {

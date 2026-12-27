@@ -54,15 +54,6 @@ static inline float GetMotionLength(const atn::Model& model, int motionNo) {
     return motion != 0 ? motion->fn_800A08D4() : 30.0f;
 }
 
-static inline float Clamp(float value, float low, float high) {
-    if (value < low) {
-        value = low;
-    } else if (value > high) {
-        value = high;
-    }
-    return value;
-}
-
 static inline atn::Quaternion RotQuaternionX(float angle) {
     atn::Quaternion result;
     atn::Vector3 axis(1.0f, 0.0f, 0.0f);
@@ -644,18 +635,33 @@ void Em403WarLion::ControlMotion() {
         }
     } else {
         mModel.mUnk34C = 3;
-        float weight = Clamp(1.0f - blend, 0.0f, 1.0f);
+        float idleWeight = 1.0f - blend;
+        if (idleWeight < 0.0f) {
+            idleWeight = 0.0f;
+        } else if (idleWeight > 1.0f) {
+            idleWeight = 1.0f;
+        }
         mModel.SetMotion(0, mUnk484[0], 0.0f, 1, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mUnk20 = weight;
+        mModel.mMotionSets[0].mUnk20 = idleWeight;
         mModel.SetMotionSpeed(0, 1.0f);
-        weight = Clamp(1.0f - (float)__fabs(1.0f - blend), 0.0f, 1.0f);
+        float walkWeight = 1.0f - fabsf(1.0f - blend);
+        if (walkWeight < 0.0f) {
+            walkWeight = 0.0f;
+        } else if (walkWeight > 1.0f) {
+            walkWeight = 1.0f;
+        }
         mModel.SetMotion(1, mUnk484[1], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
-        mModel.mMotionSets[1].mUnk20 = weight;
-        weight = Clamp(blend - 1.0f, 0.0f, 1.0f);
+        mModel.mMotionSets[1].mUnk20 = walkWeight;
+        float runWeight = blend - 1.0f;
+        if (runWeight < 0.0f) {
+            runWeight = 0.0f;
+        } else if (runWeight > 1.0f) {
+            runWeight = 1.0f;
+        }
         mModel.SetMotion(2, mUnk484[3], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
-        mModel.mMotionSets[2].mUnk20 = weight;
+        mModel.mMotionSets[2].mUnk20 = runWeight;
     }
 }
 
