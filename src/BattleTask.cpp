@@ -3252,7 +3252,7 @@ void BattleTask::fn_80101524(const atn::Vector3& position, const atn::Vector3& r
         }
         if ((ended & 0x1800000) && chara != 0) {
             atn::eff::nbEffGroup(this, 0);
-            atn::EffectManager::instance_->PlayEfp((ended & 0x80000) ? mUnk365C4 : mUnk365B8, &chara->mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp((ended & 0x80000) ? mUnk365C4 : mUnk365B8, chara->GetModel(), 1.0f);
         }
         ended &= ~0x1A01820;
         started &= ~0x1A01820;
@@ -5571,8 +5571,8 @@ bool BattleTask::fn_8010B398(const AttackInfo& info) {
         return false;
     }
     const db::Skill* skill = info.mSkill;
-    CharaStatus* status = &attacker->mStatus;
-    const CharaStatus* targetStatus = &target->mStatus;
+    CharaStatus* status = attacker->GetStatus();
+    const CharaStatus* targetStatus = target->GetStatus();
     if (mUnk3E398 != 0) {
         attacker = mUnk3E398;
         arms = GetAttackArms(attacker);

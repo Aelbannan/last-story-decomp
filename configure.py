@@ -1037,7 +1037,7 @@ config.libs.append({
         Object(Matching, "EnemyQuarkFirst.cpp"),
         Object(Matching, "EnemyManager.cpp"),
         Object(NonMatching, "EnemyQuarkStand.cpp"),
-        Object(NonMatching, "GameBgm.cpp"),
+        Object(Matching, "GameBgm.cpp"),
         Object(NonMatching, "EnvSeBase.cpp"),
         Object(NonMatching, "EnvSeManager.cpp"),
         Object(NonMatching, "Em203GreaterDaemonRedMp.cpp"),

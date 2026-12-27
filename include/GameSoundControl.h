@@ -33,6 +33,7 @@ public:
     int fn_803CE074(unsigned int sound) const;            // 0x803CE074, saved position in ms, or -1
     int fn_803CE0B4(unsigned int sound, int position);    // 0x803CE0B4, saves position of up to 4 pieces of music
 
+    static GameSoundControl* GetInstance() { return instance_; }
     static GameSoundControl* instance_;  // 0x8087F480, name as in the other task singletons
 
     atn::MindowsScopePtr mUnk48;                // +0x48, destroyed at 0x803CDAA8

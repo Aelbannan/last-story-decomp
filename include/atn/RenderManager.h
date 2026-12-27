@@ -19,7 +19,6 @@
 
 #include <boost/function.hpp>
 
-class MapManager;
 class Unk800C16C0;
 
 namespace atn {
@@ -207,7 +206,10 @@ private:
 public:
     // Finds the scene of an object; the second argument is mUnk314. The name is descriptive.
     typedef boost::function<Scene*(Sphere, void*)> SceneCallback;
-    void fn_8049103C(const SceneCallback& callback, void*);  // 0x8049103C: sets mSceneCallback and mUnk314
+    void fn_8049103C(SceneCallback callback, void* arg) {  // weak at 0x8049103C
+        mSceneCallback = callback;
+        mUnk314 = arg;
+    }
 
     static RenderManager* instance_;  // 0x8087EFB4
     static Scene* sMainScene;         // 0x8087EFB8, the name is descriptive
@@ -223,7 +225,7 @@ public:
     int mKind;                     // +0x2F8: index of the layer being drawn
     Scene* mScene;                 // +0x2FC: scene used when the model has none
     SceneCallback mSceneCallback;  // +0x300
-    MapManager* mUnk314;           // +0x314: second argument for mSceneCallback
+    void* mUnk314;                 // +0x314: second argument for mSceneCallback
     Camera mUnk318;                // +0x318: LayerShadow copies its second camera here
     GXTexObj mDepthRamp;           // +0x50C: depth to brightness (0x800BC618)
     unsigned short* mDepthRampBuffer;  // +0x52C

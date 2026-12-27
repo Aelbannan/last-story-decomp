@@ -43,7 +43,7 @@ static const char* fn_8037C71C(int number) {
         }
     }
     if (GameTask::instance_) {
-        int scene = GameTask::instance_->mSceneNo;
+        int scene = GameTask::instance_->GetSceneNo();
         if (0 <= scene && scene < 400000) {
             if (number == 401) {
                 name = fn_80207EE8(402);
@@ -67,6 +67,8 @@ static const char* fn_8037C71C(int number) {
     return name;
 }
 
+GameBgm* GameBgm::instance_;
+
 GameBgm* GameBgm::SetTask(atn::Task* parent) {
     if (parent != 0 && instance_ == 0) {
         instance_ = new (MEMORY_TAG_10, "", "", 0) GameBgm(parent);
@@ -75,8 +77,9 @@ GameBgm* GameBgm::SetTask(atn::Task* parent) {
 }
 
 GameBgm::GameBgm(atn::Task* parent) : atn::Task(parent), mState(0), mUnk7C(1), mUnk80(0), mUnk84(0), mUnk88(0), mUnkE0(0.0f) {
-    mUnk74[1] = &mPlayers[0];
-    mUnk74[0] = &mPlayers[1];
+    for (unsigned int i = 0; i < 2; i++) {
+        mUnk74[(i + 1) % 2] = &mPlayers[i];
+    }
 }
 
 GameBgm::~GameBgm() {
@@ -104,8 +107,7 @@ inline void GameBgm::StopPlayer(atn::Bgm* player, int frame) {
         if (position > player->mUnk08.GetCore()->GetPlayBufferEndPositionMsec()) {
             position -= player->mUnk08.GetCore()->GetPlayBufferEndPositionMsec();
         }
-        GameSoundControl* positions = GameSoundControl::instance_;
-        positions->fn_803CE0B4(player->mUnk08.fn_800CB6F8(), position);
+        GameSoundControl::GetInstance()->fn_803CE0B4(player->mUnk08.fn_800CB6F8(), position);
     }
     player->Stop(frame);
 }
@@ -132,12 +134,11 @@ void GameBgm::LoopExecute() {
                 mState = 2;
             }
         } else {
-            if (mCurrent.mNumber <= 0 && EnvSeManager::instance_ != 0 && mUnk80 != 0) {
+            if (mCurrent.mNumber <= 0 && EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mUnk080 != 0) {
                 EnvSeManager::instance_->fn_80360848(1, 2, mCurrent.mFrame);
             }
-            EnvSeManager* envSe = EnvSeManager::instance_;
             bool changing = false;
-            if (envSe != 0 && envSe->mAreaId > 0 && envSe->IsMusicChanging()) {
+            if (EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mAreaId > 0 && EnvSeManager::instance_->IsMusicChanging()) {
                 changing = true;
             }
             if (changing) {
@@ -150,19 +151,15 @@ void GameBgm::LoopExecute() {
             mState = 3;
             if (mCurrent.mNumber <= 0 && fn_803CE160(0, 0, 0) == 0 &&
                 (fn_803CE278(0, 0, 0) != 0 || mPrevious.mNumber == 103) && lbl_8087F610 == 0 &&
-                EnvSeManager::instance_ != 0) {
-                EnvSeManager::instance_->RestoreVolume(mCurrent.mFrame);
+                EnvSeManager::instance_ != 0 && EnvSeManager::instance_->mUnk18C != 0) {
+                EnvSeManager::instance_->RestoreVolumeNow(mCurrent.mFrame);
             }
         }
     } else if (mState == 2) {
         if (mUnk74[0]->fn_8004B0E4() == 0 && mUnk80 != 0) {
             mUnk74[0]->Start(mCurrent.mVolume, mCurrent.mFrame);
             if (mCurrent.mCrossFade != 0) {
-                int frame = 15;
-                if (mCurrent.mFrame > 15) {
-                    frame = mCurrent.mFrame;
-                }
-                StopPlayer(mUnk74[1], frame);
+                StopPlayer(mUnk74[1], mCurrent.mFrame > 15 ? mCurrent.mFrame : 15);
                 if (mUnk74[1]->HasFlag(1)) {
                     mUnk74[1]->ClearFlag(1);
                 }
@@ -176,7 +173,9 @@ void GameBgm::LoopExecute() {
                     EnvSeManager::instance_->fn_80360848(0, 2, mCurrent.mFrame);
                 } else {
                     EnvSeManager::instance_->fn_80360848(1, 2, mCurrent.mFrame);
-                    EnvSeManager::instance_->ReduceVolume(mCurrent.mFrame);
+                    if (EnvSeManager::instance_->mUnk18C == 0) {
+                        EnvSeManager::instance_->ReduceVolumeNow(mCurrent.mFrame);
+                    }
                 }
             }
         }
@@ -216,7 +215,9 @@ void GameBgm::LoopExecute() {
                 }
             } else if (EnvSeManager::instance_->mUnk080 != 0) {
                 EnvSeManager::instance_->fn_80360848(1, 2, mCurrent.mFrame);
-                EnvSeManager::instance_->ReduceVolume(mCurrent.mFrame);
+                if (EnvSeManager::instance_->mUnk18C == 0) {
+                    EnvSeManager::instance_->ReduceVolumeNow(mCurrent.mFrame);
+                }
             }
         }
     }
@@ -224,6 +225,7 @@ void GameBgm::LoopExecute() {
 
 void GameBgm::fn_8037D274(atn::Bgm* player, const char* name) {
     if (player != 0) {
+        int previous;
         int startTime = 0;
         if (mCurrent.mStartTime > 0) {
             startTime = mCurrent.mStartTime;
@@ -235,7 +237,7 @@ void GameBgm::fn_8037D274(atn::Bgm* player, const char* name) {
                 startTime = 0;
             }
         }
-        int previous = atn::SoundManager::instance_->mUnk34D4;
+        previous = atn::SoundManager::instance_->mUnk34D4;
         atn::SoundManager::instance_->mUnk34D0 = 1;
         atn::SoundManager::instance_->mUnk34D4 = 1;
         atn::SoundManager::instance_->mUnk34C8 = 0;

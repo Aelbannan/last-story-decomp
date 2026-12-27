@@ -1680,6 +1680,21 @@ int CharaTask::fn_8013A4E8(float* length, atn::Vector3* rotation, float* speed) 
     return 1;
 }
 
+// The registers of the two points in ControlActionSub show an inline function; its name is descriptive.
+inline void CharaTask::CheckFloor() {
+    atn::ColliEntry entry;
+    atn::Vector3 start = mPosition;
+    start.y += 5.0f;
+    atn::Vector3 end = mPosition;
+    end.y -= 5.0f;
+    if (fn_801404F8()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+        mUnk12A7_08 = entry.IsAttribute(0x1A) && !fn_8013C404(0x4000000);
+        if (mUnk12A7_08) {
+            fn_801539E0();
+        }
+    }
+}
+
 // 0x8013C564
 void CharaTask::ControlActionSub(float a, const atn::Vector3& b, float c, int d) {
     atn::Vector3 position = mPosition;
@@ -1704,18 +1719,7 @@ void CharaTask::ControlActionSub(float a, const atn::Vector3& b, float c, int d)
     if (GetUnk12A4_80()) {
         mUnk13AC = 0;
         if (mUnkC48 != 0) {
-            atn::ColliEntry entry;
-            atn::Vector3 end;
-            atn::Vector3 start = mPosition;
-            start.y += 5.0f;
-            end = mPosition;
-            end.y -= 5.0f;
-            if (fn_801404F8()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
-                mUnk12A7_08 = entry.mTransform != 0 && entry.mTransform->mField00 == 0x1A && (mUnk54C & 0x4000000) != 0x4000000;
-                if (mUnk12A7_08) {
-                    fn_801539E0();
-                }
-            }
+            CheckFloor();
         } else if (mCtrlMode == 6) {
             fn_8013CB68(a, b, c, 0);
         } else {

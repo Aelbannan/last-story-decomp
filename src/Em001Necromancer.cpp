@@ -155,8 +155,7 @@ bool Em001Necromancer::Query() {
         if (!mUnk14B0.IsLoading()) {
             atn::static_string<256, char> effectName("/effect/ef_sk036e.efp");
             if (mUnk14B0.GetBuffer() != 0 && GameTask::GetInstance() != 0 && GameTask::GetInstance()->GetScene() != 0) {
-                unsigned int size = mUnk14B0.GetSize();
-                atn::Csv csv((const char*)mUnk14B0.GetBuffer(), size);
+                atn::Csv csv((const char*)mUnk14B0.GetBuffer(), mUnk14B0.GetSize());
                 do {
                     const char* cell = csv.GetNextCell();
                     if (strcmp(cell, "warp_count") == 0) {

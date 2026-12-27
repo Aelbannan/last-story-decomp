@@ -379,10 +379,12 @@ _RECORD_VOID_POINTERS = {
         r"^\s*(?:void\* (?:mWritePtr|readPtr|writePtr);|static inline void Enqueue\(void\* writePtr,)"
     ),
     # Callbacks that main sets for a frame. The type information gives their exact type (0x80756168): void (*)(void *).
+    # mSceneCallback is atn::Scene *(*)(atn::Sphere, void *) (0x807901D8); fn_8049103C stores the void* for it (+0x314).
     "include/atn/RenderManager.h": re.compile(
         r"^\s*(?:typedef boost::function<void\(void\*\)> Function;"
         r"|FrameCallback\(Function function = Function\(\), void\* arg = 0\);|void\* mArg;"
-        r"|void fn_80(?:479EA0|47A158)\(FrameCallback::Function function, void\* arg\) \{)"
+        r"|void fn_80(?:479EA0|47A158)\(FrameCallback::Function function, void\* arg\) \{"
+        r"|void fn_8049103C\(SceneCallback callback, void\* arg\) \{|void\* mUnk314;)"
     ),
     "src/atn/RenderManager.cpp": re.compile(
         r"^RenderManager::FrameCallback::FrameCallback\(Function function, void\* arg\) :"

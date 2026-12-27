@@ -2874,13 +2874,7 @@ void Manager2::fn_804DCA58() {
     int healerNum0 = 0;
     if (num > 0) {
         int teamNum[3];
-        memset(teamNum, 0, sizeof(teamNum));
-        for (int i = 0; i < lbl_8087F610->GetPlayerNum(); i++) {
-            PlayerInfo* player = lbl_8087F610->GetPlayer(i);
-            if (player->mValid == 1) {
-                teamNum[player->mTeam]++;
-            }
-        }
+        CountTeams(teamNum);
         for (int i = 0; i < num; i++) {
             bool second;
             if (teamNum[1] < teamNum[2]) {

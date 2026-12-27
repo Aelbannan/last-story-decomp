@@ -138,12 +138,12 @@ public:
     // 0x80276AE4
     void PlayEfp(const EfpFile& efp, const ModelBase* model, const Vector3& position, const Vector3& rotation,
                  float scale, int arg7 = -1, int arg8 = -1, int arg9 = 1) {
-        PlayEfp(efp, model, 0, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), arg7, arg8, arg9);
+        PlayEfp(efp, model, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), arg7, arg8, arg9);
     }
     // Inlined at 0x80599580 and 0x80599608, where the manager is loaded before the color.
     void PlayEfp(const EfpFile& efp, const ModelBase* model, const Vector3& position, const Vector3& rotation,
-                 float scale, const Color& color) {
-        PlayEfp(efp, model, 0, position, rotation, scale, color, -1, -1, 1);
+                 float scale, const Color& color, int arg7 = -1, int arg8 = -1, int arg9 = 1) {
+        PlayEfp(efp, model, 0, position, rotation, scale, color, arg7, arg8, arg9);
     }
     // Inlined at 0x803FFF40, where the manager is loaded before the color.
     void PlayEfp(const EfpFile& efp, const ModelInstance* instance, const Vector3& position, const Vector3& rotation,

@@ -276,6 +276,7 @@ public:
     // Is the hit with this id and skill to be ignored: already counted, invincible, or in a mode that takes no damage.
     bool fn_801533C8(int id, const db::Skill* skill) const;
     void fn_801539E0();
+    void CheckFloor();  // inlined in 0x8013C564
     void fn_80150460(CharaTask* attacker, int count);  // stores the attacker of a combo
     void fn_80153698(const GameScene::HideWall& edge, int a);  // hides at an edge
     bool HasAiTarget() const;  // inlined in 0x80154C08, name descriptive
