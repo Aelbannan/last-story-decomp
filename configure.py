@@ -800,7 +800,7 @@ config.libs.append({
         Object(Matching, "atn/WordWrap.cpp"),
         Object(NonMatching, "unk/unk_800E0B90.cpp"),
         Object(NonMatching, "atn/NandManager.cpp"),
-        Object(NonMatching, "atn/Pad.cpp"),
+        Object(Matching, "atn/Pad.cpp"),
         Object(NonMatching, "atn/ParseTree.cpp"),
         Object(NonMatching, "atn/ColliList.cpp"),
         Object(NonMatching, "atn/Frustum.cpp"),

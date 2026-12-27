@@ -112,7 +112,7 @@ TextAnimation::Param TextAnimation::fn_800D993C(float rate) {
     return param;
 }
 
-void TextAnimation::fn_800D9960(const Text& text, int count, int index) {
+void TextAnimation::fn_800D9960(const Text& text, int count, int index) const {
     float outline;
     float bold = 0.0f;
     if (text.mFlags & FLAG_BOLD) {

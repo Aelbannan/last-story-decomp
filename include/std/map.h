@@ -355,10 +355,10 @@ public:
 
     node_base* end_node() { return (node_base*)&mAnchor.second(); }
     node* root() { return static_cast<node*>(mAnchor.second().mRoot); }
-    // compressed_pair_imp has no access for a const object.
-    const node_base* end_node() const { return const_cast<__tree_deleter*>(this)->end_node(); }
-    const node* root() const { return const_cast<__tree_deleter*>(this)->root(); }
+    const node_base* end_node() const { return (const node_base*)&mAnchor.second(); }
+    const node* root() const { return static_cast<const node*>(mAnchor.second().mRoot); }
     node_base* first_node() { return mFirst.first(); }
+    // compressed_pair_imp has no first() for a const object.
     const node_base* first_node() const { return const_cast<__tree_deleter*>(this)->mFirst.first(); }
     unsigned long size() const { return mSize; }
     bool empty() const { return mSize == 0; }

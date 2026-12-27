@@ -452,7 +452,7 @@ void LayerOcclusionCPU::fn_800B5528(const Vector3* points, int count) {
     }
 }
 
-int LayerOcclusionCPU::fn_800B5994(const AABB& box) const {
+int LayerOcclusionCPU::fn_800B5994(const AABB& box) {
     if (mUnk2C == 0) {
         return 0;
     }
@@ -513,7 +513,7 @@ int LayerOcclusionCPU::fn_800B5994(const AABB& box) const {
     return 0;
 }
 
-float LayerOcclusionCPU::fn_800B6218(const AABB& box) const {
+float LayerOcclusionCPU::fn_800B6218(const AABB& box) {
     AABB screen = box.fn_8006FEBC();
     float screenWidth = GraphicsDevice::instance_->mWidth;
     float screenHeight = GraphicsDevice::instance_->mHeight;
@@ -530,7 +530,7 @@ float LayerOcclusionCPU::fn_800B6218(const AABB& box) const {
     return fn_800B65B4(x0, y0, x1, y1, screen.mMin.z);
 }
 
-int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth) const {
+int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth) {
     int left = x0 >> level;
     int right = x1 >> level;
     int bottom = y1 >> level;
@@ -552,13 +552,13 @@ int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, int level, fl
     return 1;
 }
 
-float LayerOcclusionCPU::fn_800B65B4(int x0, int y0, int x1, int y1, float depth) const {
+float LayerOcclusionCPU::fn_800B65B4(int x0, int y0, int x1, int y1, float depth) {
+    const float* map = mDepth[0];
     float bias = RenderConfig::instance_->mOcclusionZBias;
     int hidden = 0;
     for (int y = y0; y <= y1; y++) {
-        const float* row = &mDepth[0][y * 32];
         for (int x = x0; x <= x1; x++) {
-            float occluder = row[x];
+            float occluder = map[y * 32 + x];
             occluder += bias;
             if (depth > occluder) {
                 hidden++;

@@ -87,7 +87,7 @@ void RenderManager::fn_800BC618(GXTexObj* texture, int bias) {
         // The high byte is the column and the low byte the row, in blocks of 4 x 4 pixels.
         int x = (depth & 0xFF00) >> 8;
         int y = depth & 0xFF;
-        buffer[(x >> 2) * 16 + (x & 3) + ((y >> 2) * 1024 + (y & 3) * 4)] = i;
+        buffer[((y & 3) << 2) + ((y >> 2) << 10) + (((x >> 2) << 4) + (x & 3))] = i;
     }
     GXInitTexObj(texture, buffer, 256, 256, GX_TF_IA8, GX_CLAMP, GX_REPEAT, GX_FALSE);
     GXInitTexObjLOD(texture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);

@@ -201,10 +201,10 @@ void WiiPad::fn_800DDD18() {
                     }
                 }
             }
-            mPressure[i][KEY_16] = fn_800DEF54(i, KEY_16) ? 1.0f : 0.0f;
-            mPressure[i][KEY_17] = fn_800DEF54(i, KEY_17) ? 1.0f : 0.0f;
-            mPressure[i][KEY_18] = fn_800DEF54(i, KEY_18) ? 1.0f : 0.0f;
-            mPressure[i][KEY_19] = fn_800DEF54(i, KEY_19) ? 1.0f : 0.0f;
+            mPressure[i][KEY_16] = fn_800DEF54((Channel)i, KEY_16) ? 1.0f : 0.0f;
+            mPressure[i][KEY_17] = fn_800DEF54((Channel)i, KEY_17) ? 1.0f : 0.0f;
+            mPressure[i][KEY_18] = fn_800DEF54((Channel)i, KEY_18) ? 1.0f : 0.0f;
+            mPressure[i][KEY_19] = fn_800DEF54((Channel)i, KEY_19) ? 1.0f : 0.0f;
             if (mPressure[i][KEY_16] > 0.5f) {
                 Press(i, KEY_16);
                 Press(i, KEY_FS_C);
@@ -255,8 +255,8 @@ void WiiPad::fn_800DDD18() {
                     Release(i, KEY_HOME);
                 }
             }
-            mPressure[i][9] = fn_800DEF54(i, 9) ? 1.0f : 0.0f;
-            mPressure[i][8] = fn_800DEF54(i, 8) ? 1.0f : 0.0f;
+            mPressure[i][9] = fn_800DEF54((Channel)i, 9) ? 1.0f : 0.0f;
+            mPressure[i][8] = fn_800DEF54((Channel)i, 8) ? 1.0f : 0.0f;
         }
 
         // The sticks have a dead zone.
@@ -316,35 +316,35 @@ void WiiPad::fn_800DEB04(int channel, int axis, int negativeKey, int positiveKey
     }
 }
 
-int WiiPad::fn_800DEEDC(int channel, int key) const {
+int WiiPad::fn_800DEEDC(Channel channel, int key) const {
     unsigned int bit = 1 << key;
     return (mTrigger[channel] & bit) == bit;
 }
 
-int WiiPad::fn_800DEF04(int channel, int key) const {
+int WiiPad::fn_800DEF04(Channel channel, int key) const {
     unsigned int bit = 1 << key;
     return (mRelease[channel] & bit) == bit;
 }
 
-int WiiPad::fn_800DEF2C(int channel, int key) const {
+int WiiPad::fn_800DEF2C(Channel channel, int key) const {
     unsigned int bit = 1 << key;
     return (mRepeat[channel] & bit) == bit;
 }
 
-int WiiPad::fn_800DEF54(int channel, int key) const {
+int WiiPad::fn_800DEF54(Channel channel, int key) const {
     unsigned int bit = 1 << key;
     return (mHold[channel] & bit) == bit;
 }
 
-float WiiPad::fn_800DEF7C(int channel, int key) const {
+float WiiPad::fn_800DEF7C(Channel channel, int key) const {
     return mPressure[channel][key];
 }
 
-float WiiPad::fn_800DEF94(int channel, int axis) const {
+float WiiPad::fn_800DEF94(Channel channel, int axis) const {
     return mAnalog[channel][axis];
 }
 
-int WiiPad::fn_800DEFAC(int channel, int axis, float limit) const {
+int WiiPad::fn_800DEFAC(Channel channel, int axis, float limit) const {
     if (0 <= axis && axis <= 3) {
         // Both axes of the stick together.
         float scale = 3.0f;

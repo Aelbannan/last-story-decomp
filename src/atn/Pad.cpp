@@ -6,7 +6,12 @@
 namespace atn {
 
 // Channels of the ports.
-static const int sUnk80732898[] = {0, 1, 2, 3};
+static const WiiPad::Channel sUnk80732898[] = {
+    WiiPad::CHANNEL_0,
+    WiiPad::CHANNEL_1,
+    WiiPad::CHANNEL_2,
+    WiiPad::CHANNEL_3,
+};
 
 // WiiPad numbers of the keys.
 static const int sUnk807328A8[] = {

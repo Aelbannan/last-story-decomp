@@ -68,7 +68,7 @@ private:
     static Param fn_800D9918(float rate);  // 0x800D9918: from the right
     static Param fn_800D993C(float rate);  // 0x800D993C: from below
 
-    void fn_800D9960(const Text& text, int count, int index);  // 0x800D9960: draws the first characters of a text
+    void fn_800D9960(const Text& text, int count, int index) const;  // 0x800D9960: draws the first characters of a text
 
     // The next six have one element for each text.
     std::vector<Text> mTexts;                   // +0x48

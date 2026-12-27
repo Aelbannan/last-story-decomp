@@ -35,6 +35,7 @@ public:
 
     T1& first() { return *this; }
     T2& second() { return mSecond; }
+    const T2& second() const { return mSecond; }
 
 private:
     T2 mSecond;  // +0x00

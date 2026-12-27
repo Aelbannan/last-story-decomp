@@ -12,7 +12,8 @@ namespace atn {
 // descriptive.
 class WiiPad {
 public:
-    enum { CHANNEL_MAX = 4, SAMPLE_MAX = 16, KEY_MAX = 25, ANALOG_MAX = 11, PRESSURE_MAX = 20 };
+    enum Channel { CHANNEL_0, CHANNEL_1, CHANNEL_2, CHANNEL_3, CHANNEL_MAX };
+    enum { SAMPLE_MAX = 16, KEY_MAX = 25, ANALOG_MAX = 11, PRESSURE_MAX = 20 };
 
     // Bits of the channels.
     enum { FLAG_CLASSIC = 1 << 0, FLAG_UNK2 = 1 << 1 };
@@ -33,9 +34,10 @@ public:
     };
 
     int IsConnected(int channel) const { return mConnected[channel]; }  // inlined in 0x80363DBC, name descriptive
-    // Both inlined in atn::Pad, names descriptive.
-    bool IsClassic(int channel) const { return (mFlags[channel] & FLAG_CLASSIC) == FLAG_CLASSIC; }
-    bool IsUnk2(int channel) const { return (mFlags[channel] & FLAG_UNK2) == FLAG_UNK2; }
+    // Both inlined in atn::Pad, names descriptive. The table of Pad has the channels as enumerators: with an int the
+    // registers of 0x800A58D0 and 0x800A58F8 differ.
+    bool IsClassic(Channel channel) const { return (mFlags[channel] & FLAG_CLASSIC) == FLAG_CLASSIC; }
+    bool IsUnk2(Channel channel) const { return (mFlags[channel] & FLAG_UNK2) == FLAG_UNK2; }
     static WiiPad* GetInstance() { return instance_; }
     static WiiPad* instance_;  // 0x8087F018
 
@@ -44,13 +46,13 @@ public:
     WiiPad();
     void fn_800DDD18();                                                         // reads the controllers
     void fn_800DEB04(int channel, int axis, int negativeKey, int positiveKey);  // makes buttons of an axis
-    int fn_800DEEDC(int channel, int key) const;                                // is it down since this frame
-    int fn_800DEF04(int channel, int key) const;                                // is it up since this frame
-    int fn_800DEF2C(int channel, int key) const;                                // the first one, or repeating
-    int fn_800DEF54(int channel, int key) const;                                // is it down
-    float fn_800DEF7C(int channel, int key) const;                              // how far it is down, 0 to 1
-    float fn_800DEF94(int channel, int axis) const;
-    int fn_800DEFAC(int channel, int axis, float limit) const;  // did the axis move by more than the limit
+    int fn_800DEEDC(Channel channel, int key) const;                                // is it down since this frame
+    int fn_800DEF04(Channel channel, int key) const;                                // is it up since this frame
+    int fn_800DEF2C(Channel channel, int key) const;                                // the first one, or repeating
+    int fn_800DEF54(Channel channel, int key) const;                                // is it down
+    float fn_800DEF7C(Channel channel, int key) const;                              // how far it is down, 0 to 1
+    float fn_800DEF94(Channel channel, int axis) const;
+    int fn_800DEFAC(Channel channel, int axis, float limit) const;  // did the axis move by more than the limit
     void fn_800DF0F0(int enable);                               // turns the pointer on or off
     Vector2 fn_800DF154(int channel) const;                     // position of the pointer
     void fn_800DF16C(int minutes);                              // sets the time until the controllers turn off

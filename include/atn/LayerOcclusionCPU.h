@@ -22,8 +22,8 @@ public:
     virtual void vfunc5();                  // slot 5 0x800B4054
     virtual void vfunc6();                  // slot 6 0x800B4134
 
-    int fn_800B5994(const AABB& box) const;           // 0x800B5994: is the box hidden
-    float fn_800B6218(const AABB& box) const;   // 0x800B6218: which part of the box is hidden, 0 to 1
+    int fn_800B5994(const AABB& box);           // 0x800B5994: is the box hidden
+    float fn_800B6218(const AABB& box);   // 0x800B6218: which part of the box is hidden, 0 to 1
 
 private:
     // First and last cell that a polygon covers in one line of the depth map. The name is descriptive.
@@ -41,8 +41,8 @@ private:
     // 0x800B543C: enters an edge into mSpans, offset is 1 to leave the first line out.
     void fn_800B543C(int x0, int y0, int x1, int y1, int isStart, int offset);
     void fn_800B5528(const Vector3* points, int count);  // 0x800B5528: draws a convex polygon
-    int fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth) const;  // 0x800B64DC: is all of it hidden
-    float fn_800B65B4(int x0, int y0, int x1, int y1, float depth) const;  // 0x800B65B4: which part of it is hidden
+    int fn_800B64DC(int x0, int y0, int x1, int y1, int level, float depth);  // 0x800B64DC: is all of it hidden
+    float fn_800B65B4(int x0, int y0, int x1, int y1, float depth);  // 0x800B65B4: which part of it is hidden
 
     float* mDepth[5];  // +0x14, square depth maps with sides 32, 16, 8, 4 and 2, filled with 1.0f
     Span* mSpans;      // +0x28, 32 of them in the locked cache (0x800B47AC)
