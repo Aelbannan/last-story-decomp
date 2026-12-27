@@ -392,7 +392,7 @@ public:
     float fn_80541CF4(float angle) const;   // 0x80541CF4: angle in the world
     int fn_80541D00(int kind, int id);      // 0x80541D00: has it an actor of a character; 1 npc, 2 enemy, 3 friend
     void fn_80541F1C();                     // 0x80541F1C: marks the actors without a section
-    void AddCurve(int id, const BezierCurve* curve);  // 0x80542050
+    void AddCurve(int id, const BezierCurve& curve);  // 0x80542050
     BezierCurve* FindCurve(int id);                   // 0x80543064
     void SetContinueEffect(unsigned int index, int effectId, int group);  // 0x805430A4
     int GetContinueEffect(unsigned int index, int effectId);              // 0x805430C0: -1 if it has another effect

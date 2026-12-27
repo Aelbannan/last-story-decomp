@@ -2082,10 +2082,9 @@ void Manager::PrepareMultiAudio(Sequence* sequence, const char* name, int frame,
 }
 
 void Manager::fn_80488A74(const char* name, int frame, float volume) {
-    atn::AudioDevice* device;
     if (mMultiAudio.mUnk08.GetCore() == 0 ||
-        ((device = atn::AudioDevice::GetInstance()) != 0 &&
-         device->fn_80049B74(name) != mMultiAudio.mUnk08.fn_800CB6F8())) {
+        (atn::AudioDevice::GetInstance() != 0 &&
+         mMultiAudio.GetSound() != atn::AudioDevice::GetInstance()->fn_80049B74(name))) {
         PrepareMultiAudio(mSequence, name, frame, 0);
     }
     mMultiAudio.Start(1.0f, 0);
@@ -2513,15 +2512,13 @@ void Manager::fn_8048E9E0() {
         case 1421:
         case 1510:
         case 9901: {
-            int value = atn::RenderConfig::instance_->mUnk034;
-            int next = value + 1;
-            atn::RenderConfig::instance_->mUnk034 = MAX(value, MIN(next, 11));
+            atn::RenderConfig::instance_->SetGammaValue(MAX(atn::RenderConfig::instance_->GetGammaValue(),
+                                                            MIN(atn::RenderConfig::instance_->GetGammaValue() + 1, 11)));
             break;
         }
         case 2004: {
-            int value = atn::RenderConfig::instance_->mUnk034;
-            int next = value + 2;
-            atn::RenderConfig::instance_->mUnk034 = MAX(value, MIN(next, 12));
+            atn::RenderConfig::instance_->SetGammaValue(MAX(atn::RenderConfig::instance_->GetGammaValue(),
+                                                            MIN(atn::RenderConfig::instance_->GetGammaValue() + 2, 12)));
             break;
         }
         }

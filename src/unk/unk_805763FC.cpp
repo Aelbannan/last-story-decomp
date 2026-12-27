@@ -554,7 +554,7 @@ static int fn_8057C384(unsigned int id, unsigned int size, const char* data, Seq
     memcpy(&number, data, sizeof(number));
     Event::Sequence* sequence = s_Reader->mSequence;
     Event::Sequence::BezierCurve curve;
-    sequence->AddCurve(number, &curve);
+    sequence->AddCurve(number, curve);
     s_Reader->mCurve = sequence->FindCurve(number);
     return sizeof(number);
 }

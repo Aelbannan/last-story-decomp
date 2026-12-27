@@ -938,11 +938,11 @@ void Sequence::fn_80541F1C() {
     }
 }
 
-void Sequence::AddCurve(int id, const BezierCurve* curve) {
+void Sequence::AddCurve(int id, const BezierCurve& curve) {
     Unk184 entry;
     std::vector<atn::Vector3> points;
-    for (int i = 0; i < curve->GetCount(); i++) {
-        points.push_back(curve->GetPoint(i));
+    for (int i = 0; i < curve.GetCount(); i++) {
+        points.push_back(curve.GetPoint(i));
     }
     if (!points.empty()) {
         entry.mCurve.SetPoints(points);

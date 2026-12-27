@@ -37,6 +37,8 @@ public:
 
     // Arguments of one 0x8014F4FC call (nested type name from the RSO).
     struct Equipment {
+        Equipment(const Equipment& other) : mUnk00(other.mUnk00), mUnk04(other.mUnk04) {}  // inlined in 0x80543F64
+
         int mUnk00;  // +0x00
         int mUnk04;  // +0x04
     };

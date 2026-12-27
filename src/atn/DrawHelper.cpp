@@ -681,23 +681,23 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     if (command == 0) {
         return;
     }
-    float width = w - 2.0f * marginX;
-    float height = h - 2.0f * marginY;
+    w -= 2.0f * marginX;
+    h -= 2.0f * marginY;
     x += marginX;
     y += marginY;
     float textureWidth = (int)GXGetTexObjWidth(&corner->mTexObj);
     float textureHeight = (int)GXGetTexObjHeight(&corner->mTexObj);
     // The corners are never larger than half of the window.
-    float cornerWidth = width / fabsf(width) * Min(fabsf(width / 2.0f), textureWidth * scaleX);
-    float cornerHeight = height / fabsf(height) * Min(fabsf(height / 2.0f), textureHeight * scaleY);
-    float sideWidth = width - 2.0f * cornerWidth;
-    float sideHeight = height - 2.0f * cornerHeight;
+    float cornerWidth = w / fabsf(w) * Min(fabsf(w / 2.0f), textureWidth * scaleX);
+    float cornerHeight = h / fabsf(h) * Min(fabsf(h / 2.0f), textureHeight * scaleY);
+    float sideWidth = w - 2.0f * cornerWidth;
+    float sideHeight = h - 2.0f * cornerHeight;
 
     Vector2 cornerPos[4];
     cornerPos[0].Set(x, y);
-    cornerPos[1].Set(x + (width - cornerWidth), y);
-    cornerPos[2].Set(x + (width - cornerWidth), y + (height - cornerHeight));
-    cornerPos[3].Set(x, y + (height - cornerHeight));
+    cornerPos[1].Set(x + (w - cornerWidth), y);
+    cornerPos[2].Set(x + (w - cornerWidth), y + (h - cornerHeight));
+    cornerPos[3].Set(x, y + (h - cornerHeight));
     Vector4 cornerUv[4];
     cornerUv[0] = Vector4(0.0f, 0.0f, 1.0f, 1.0f);
     cornerUv[1] = Vector4(1.0f, 0.0f, 0.0f, 1.0f);
@@ -727,12 +727,12 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
     sidePos[0].y = y + 0.5f * cornerHeight;
     sideSize[0].x = sideWidth + 2.0f * (0.001f * cornerWidth);
     sideSize[0].y = cornerHeight;
-    sidePos[1].x = x + (width - cornerWidth) + 0.5f * cornerWidth;
+    sidePos[1].x = x + (w - cornerWidth) + 0.5f * cornerWidth;
     sidePos[1].y = y + cornerHeight + 0.5f * sideHeight;
     sideSize[1].x = sideHeight + 2.0f * (0.001f * cornerHeight);
     sideSize[1].y = cornerWidth;
     sidePos[2].x = x + cornerWidth + 0.5f * sideWidth;
-    sidePos[2].y = y + (height - cornerHeight) + 0.5f * cornerHeight;
+    sidePos[2].y = y + (h - cornerHeight) + 0.5f * cornerHeight;
     sideSize[2].x = sideWidth + 2.0f * (0.001f * cornerWidth);
     sideSize[2].y = cornerHeight;
     sidePos[3].x = x + 0.5f * cornerWidth;

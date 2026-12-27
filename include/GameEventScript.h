@@ -244,6 +244,7 @@ public:
     void fn_803A98EC(ExecResult& result, const gs::ScriptCommand* command);  // 96, wait
     void fn_803A9C40(ExecResult& result, const gs::ScriptCommand* command);  // 97
     void fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* command);  // 97, wait
+    int GetEventBoxId() const;  // descriptive name, inlined in 0x803A9DBC
     void fn_803AA5E4(ExecResult& result, const gs::ScriptCommand* command);  // 98
     void fn_803AA82C(ExecResult& result, const gs::ScriptCommand* command);  // 99
     void fn_803AA954(ExecResult& result, const gs::ScriptCommand* command);  // 100

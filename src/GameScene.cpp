@@ -1813,13 +1813,15 @@ void GameScene::fn_803CA0F4() {
     int no = 0;
     int count = 0;
     for (unsigned int i = 0; i < mUnk170.size(); i++) {
-        if (CheckBits(mUnk170[i].mUnk9C)) {
+        int mode = mUnk170[i].mUnk9C;
+        if (CheckBits(mode)) {
             count++;
         }
     }
     mUnk148.Create(count, MEMORY_TAG_3, "");
     for (unsigned int i = 0; i < mUnk170.size(); i++) {
-        if (CheckBits(mUnk170[i].mUnk9C)) {
+        int mode = mUnk170[i].mUnk9C;
+        if (CheckBits(mode)) {
             const gs::CharaPointGroup<gs::NpcSetPoint>& group = mUnk170[i];
             gs::CharaTeam& team = mUnk148[no];
             team.mType = 3;
@@ -1857,13 +1859,15 @@ void GameScene::fn_803CA0F4() {
     no = 0;
     count = 0;
     for (unsigned int i = 0; i < mUnk178.size(); i++) {
-        if (CheckBits(mUnk178[i].mUnk9C)) {
+        int mode = mUnk178[i].mUnk9C;
+        if (CheckBits(mode)) {
             count++;
         }
     }
     mUnk150.Create(count, MEMORY_TAG_3, "");
     for (unsigned int i = 0; i < mUnk178.size(); i++) {
-        if (CheckBits(mUnk178[i].mUnk9C)) {
+        int mode = mUnk178[i].mUnk9C;
+        if (CheckBits(mode)) {
             const gs::CharaPointGroup<gs::NpcSetPoint>& group = mUnk178[i];
             gs::CharaTeam& team = mUnk150[no];
             team.mType = 2;

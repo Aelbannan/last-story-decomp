@@ -293,6 +293,10 @@ public:
     int mDisableLightMap;          // +0x028
     int mUnk02C;                   // +0x02C "Disable Fog", turns all fog off (0x800C06B0)
     int mUnk030;                   // +0x030 "Gamma"
+    // Inlined in 0x8048E9E0; the names are descriptive.
+    int GetGammaValue() const { return mUnk034; }
+    void SetGammaValue(int value) { mUnk034 = value; }
+
     int mUnk034;                   // +0x034 "Gamma" (1 to 30), raised during some movies (0x8048E9E0)
     int mScreenShot;               // +0x038
     Color mClearColor;             // +0x03C

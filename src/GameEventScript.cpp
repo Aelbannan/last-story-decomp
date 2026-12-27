@@ -5790,11 +5790,16 @@ void GameEventScript::fn_803A9C40(ExecResult& result, const gs::ScriptCommand* c
     fn_803A9DBC(result, command);
 }
 
+// Number of the box that started the page, -1 if something else did.
+inline int GameEventScript::GetEventBoxId() const {
+    return mUnk9C == TRIGGER_EVENT_BOX ? mUnkA0 : -1;
+}
+
 // 0x803A9DBC: command 97, wait
 void GameEventScript::fn_803A9DBC(ExecResult& result, const gs::ScriptCommand* command) {
     const Com097* com = static_cast<const Com097*>(command);
     CharaTask* chara = fn_803AD05C(com->mCharaType, com->mCharaId);
-    const gs::EventBox* box = mScene->FindEventBox(mUnk9C == TRIGGER_EVENT_BOX ? mUnkA0 : -1);
+    const gs::EventBox* box = mScene->FindEventBox(GetEventBoxId());
     if ((box == 0 || box->mHasTreasure == 0 || box->mTreasureNo <= 0) && (com->mFlags & 0x10) != 0x10) {
         box = mScene->FindEventBox(com->mNo);
     }
