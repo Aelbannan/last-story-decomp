@@ -12,7 +12,15 @@ public:
     Vector2() {}
     Vector2(float x_, float y_) : x(x_), y(y_) {}
 
-    Vector2(const Vector2& other) { *this = other; }
+    // Inline asm like the one of operator=, not a call of it: 0x80482400 copies four of them with one node less each.
+    Vector2(const Vector2& other) {
+        register const float* src = &other.x;
+        register float* dst = &x;
+        asm {
+            psq_l f1, 0(src), 0, 0
+            psq_st f1, 0(dst), 0, 0
+        }
+    }
 
     // Inline asm: copies in the game use these fixed registers whatever code surrounds them.
     Vector2& operator=(const Vector2& other) {

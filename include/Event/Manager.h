@@ -75,7 +75,7 @@ public:
         Event::Sequence::BezierCurve* mPoints;  // +0x0C: used without mCurve
     };
 
-    // Values of a scene, sizeof 0x190. The name is in LastWorld_tools.rso.
+    // Values of a scene, sizeof 0x194. The name is in LastWorld_tools.rso, also as the element of the vector below.
     struct SceneBackup {
         void Get(atn::Scene* scene);                // inlined, name descriptive
         void Set(atn::Scene* scene);                // 0x8047C88C, name descriptive
@@ -91,13 +91,7 @@ public:
         atn::RenderConfig::Haze mUnk10C;       // +0x10C
         int mUnk148;                      // +0x148
         atn::Light mLight;                // +0x14C
-    };
-
-    // SceneBackup of one map area, sizeof 0x194.
-    struct AreaBackup : public SceneBackup {
-        explicit AreaBackup(MapArea* area);  // inlined in 0x80481B9C
-
-        unsigned int mArea;   // +0x190: MapArea::mUnk24
+        unsigned int mArea;               // +0x190: MapArea::mUnk24, not set for the main scene
     };
 
     // Values of the renderer. sizeof 0x2C0.
@@ -110,10 +104,9 @@ public:
         atn::RenderConfig::MotionBlur mMotionBlur;  // +0x0B8
         atn::RenderConfig::Unk374 mUnk0DC;  // +0x0DC
         atn::RenderConfig::Rain mUnk100;  // +0x100
-        std::vector<AreaBackup> mUnk110;   // +0x110
+        std::vector<SceneBackup> mUnk110;  // +0x110: of the map areas
         Unk800C16C0* mUnk11C;              // +0x11C
         SceneBackup mUnk120;               // +0x120: of the main scene
-        unsigned char mUnk2B0[4];          // +0x2B0
         int mUnk2B4;                       // +0x2B4: number of the music
         float mUnk2B8;                     // +0x2B8: its volume
         int mUnk2BC;                       // +0x2BC: brightness of the map
