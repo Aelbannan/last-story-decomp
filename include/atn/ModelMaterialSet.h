@@ -11,6 +11,7 @@ namespace atn {
 // that it names this type is inferred from ModelBase::GetMaterialSet.
 class ModelMaterialSet {
 public:
+    ModelMaterialSet() {}
     ~ModelMaterialSet();  // 0x800899DC
 
     void fn_80089AD4();       // 0x80089AD4: frees the textures

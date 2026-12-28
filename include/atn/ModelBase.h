@@ -87,11 +87,11 @@ public:
         ATTRIBUTE_2000000 = 0x2000000,
     };
 
-    // One level of detail, sizeof 0x18 (constructor 0x80089C28, destructor 0x80089CE4).
+    // One level of detail, sizeof 0x18.
     class Lod {
     public:
-        Lod() : mChunk(0), mUnk0C(0.0f) {}
-        ~Lod() { mHandle.Release(); }
+        Lod();   // 0x80089C28
+        ~Lod();  // 0x80089CE4
 
         // Inlined in 0x80092EC8 and 0x80092F1C, the name is descriptive.
         void LoadRequest(const char* name, float distance) {
@@ -139,7 +139,7 @@ public:
     virtual void Render(RenderManager* pParam);      // slot 2, 0x8008E304
     virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);  // slot 3, 0x8008FA24
     virtual void VFunc04(RenderManager* pParam);     // slot 4, 0x8008D6C0
-    virtual void VFunc05() {}                      // slot 5, 0x800902BC
+    virtual void VFunc05();                        // slot 5, 0x800902BC
     virtual int VFunc06();                         // slot 6, 0x8008B96C: returns 0; Model: is a motion loading
     virtual void VFunc07();                        // slot 7, 0x8008B974: empty; Model: allocates motion buffers
 
@@ -237,6 +237,11 @@ public:
     void fn_80094D88(int mode, int a, int b, int c, int d);    // 0x80094D88: changes the materials
     void fn_80094E2C(int a);                                   // 0x80094E2C: sets mUnk34 of all materials
     void fn_80094F14(float a, float b);                        // 0x80094F14: for all materials
+    // The next four are removed by the linker, see Model.cpp.
+    ModelMaterialSet* CreateOutlineMaterialSet(const char* shaderName) const;
+    void SetOutline(const Color& color);
+    void AddAttributesToMindows(MindowsFolder* parent);  // name from LastWorld_tools.rso
+    void GetTextures(std::vector<Texture*>& textures) const;
     Sphere fn_80094F98() const;                                // 0x80094F98: bounding sphere
     const Unk008& fn_800952F8() const { return mUnk008; }      // 0x800952F8
     Unk008& fn_8008D784() { return mUnk008; }                  // 0x8008D784
@@ -252,20 +257,12 @@ public:
     bool TestAttribute(ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
     void SetAttribute(unsigned int flags) { mAttributes |= flags; }
     void ClearAttribute(ATTRIBUTE_FLAG flags) { mAttributes &= ~flags; }
-    // Matrix that the bounding sphere and the bounding box belong to. Inlined in 0x80094F98, the name is descriptive.
-    Matrix3x4 CalcBoundMatrix() const {
-        Matrix3x4 matrix = mUnk008.mMtx;
-        if (mUnk0B0 >= 0) {
-            if (mUnk0B4 >= 0) {
-                matrix = (mUnk008.mNodeMtx[mUnk0B0] + mUnk008.mNodeMtx[mUnk0B4]) * 0.5f;
-            } else {
-                matrix = mUnk008.mNodeMtx[mUnk0B0];
-            }
-        }
-        return matrix;
-    }
-    // The stack of 0x80094F98 shows that a second function is between it and the calculation.
-    Matrix3x4 GetBoundMatrix() const { return CalcBoundMatrix(); }
+    // Matrix that the bounding sphere and the bounding box belong to. Both are inlined in 0x80094F98, whose stack shows that
+    // one function is between it and the calculation; the names are descriptive.
+    Matrix3x4 CalcBoundMatrix() const;
+    Matrix3x4 GetBoundMatrix() const;
+    Matrix3x4 GetSkinMatrix(int nodeNo);  // removed by the linker, see Model.cpp
+    void CopyNodeMatrices(const ModelBase& model);  // removed by the linker, see Model.cpp
 
     // Inlined in 0x8008CD60 and 0x8008D78C; the names are descriptive.
     bool IsNotUnk1() const { return !TestAttribute(ATTRIBUTE_1); }  // inlined in 0x8008D78C, descriptive
@@ -315,6 +312,23 @@ public:
     // Non-const overload, inlined in 0x8043CF58.
     Matrix3x4* GetNodeMatrix(int nodeNo) { return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo]; }
 
+    // Is another level of detail or the model for the shadow loading. Inlined in 0x8008B140, the name is descriptive.
+    int IsLodLoading() {
+        int loading = 0;
+        for (int i = 1; i < mLodNum; i++) {
+            if (mLod[i].mHandle.IsLoading()) {
+                loading = 1;
+            }
+        }
+        if (mUnk20F_20) {
+            int shadowLoading = mUnk1C4.mHandle.IsLoading();
+            loading = loading || shadowLoading;
+            if (!shadowLoading && mUnk1C4.mHandle.GetState() == 4) {
+                mUnk20F_20 = 0;
+            }
+        }
+        return loading;
+    }
     int GetLodNum() const { return mLodNum; }                // inlined in 0x803FEC54, the name is descriptive
     int GetLodNo() const { return mUnk008.mLodNo; }          // inlined in 0x80145334, the name is descriptive
     float GetUnk0AC() const { return mUnk0AC; }            // inlined in 0x8009EE30, the name is descriptive

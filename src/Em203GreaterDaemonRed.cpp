@@ -169,7 +169,7 @@ Em203GreaterDaemonRed::Em203GreaterDaemonRed(atn::Task* parent, const gs::NpcSet
       mUnk14C8(0), mLevelOfsBefore(0), mLevelOfsAfter(0), mUnk151C(0), mUnk1520(0), mUnk1524(0), mUnk152C(0.0f),
       mUnk153C(0), mUnk1540(0), mCenterPoint(0.0f, 0.0f, 0.0f), mUnk157C(0), mUnk1580(0), mUnk1584(0), mUnk15B8(0),
       mUnk15E0(0), mUnk15FC(0), mUnk1600(0), mUnk1604(0), mUnk1608(0), mUnk160C(0), mUnk1638(0),
-      mUnk163C(0.0f, 0.0f, 0.0f), mUnk1648(0.0f, 0.0f, 0.0f), mUnk166C(0), mBulletSpeed(3.0f), mGrandTime(10),
+      mUnk163C(0.0f, 0.0f, 0.0f), mUnk1648(0.0f, 0.0f, 0.0f), mDebugDisp(0), mBulletSpeed(3.0f), mGrandTime(10),
       mGrandAttackTime(35), mGrandBreathTime(35), mPlayerHateValueSky(100), mPlayerHateValueGrand(100),
       mPlayerHateRatioSky(1.0f), mPlayerHateRatioGrand(1.0f), mUnk16C0(0.2f, 0.0f, 0.0f, 1.0f) {
     mUnk12A5_40 = 1;
@@ -1523,6 +1523,21 @@ atn::Vector3 Em203GreaterDaemonRed::GetKagenuiTargetPosition(const CharaTask* a)
     position.y += 10.0f;
     position += fn_8014052C() * 10.0f;
     return position;
+}
+
+// Removed by the linker. Reconstructed from the texts from "em203_GreaterDaemon" to "PlayerHateRatioGround" behind those
+// of GetMeteorShootPositions, from the 100.0f before the constant of GetKagenuiTargetRotate, from the members with these
+// names and from Em203GreaterDaemonRedMp::InitMindows; the name and body are not proven.
+void Em203GreaterDaemonRed::SetMindows() {
+    atn::MindowsFolder* folder = mUnk1668.CreateFolder("em203_GreaterDaemon");
+    folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
+    folder->AddColorRGB("LvDownColor", &mUnk16C0, 0.0f, 1.0f, 0.01f, 0, 0);
+    folder->AddInt("GroundWaitTime", &mGrandTime, 0, 1000, 1, 0, 0);
+    folder->AddInt("GroundAttackTime", &mGrandAttackTime, 0, 1000, 1, 0, 0);
+    folder->AddInt("GroundBreathTime", &mGrandBreathTime, 0, 1000, 1, 0, 0);
+    folder->AddInt("PlayerHateValueGround", &mPlayerHateValueGrand, 0, 1000, 1, 0, 0);
+    folder->AddInt("PlayerHateValueGAttHate", &mPlayerHateValueAttHate, 0, 1000, 1, 0, 0);
+    folder->AddFloat("PlayerHateRatioGround", &mPlayerHateRatioGrand, 0.0f, 100.0f, 0.1f, 0, 0);
 }
 
 float Em203GreaterDaemonRed::GetKagenuiTargetRotate(const atn::Vector3& a) const {

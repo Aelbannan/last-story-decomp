@@ -63,6 +63,12 @@ int ModelMaterialSet::fn_80089B5C() const {
     return 0;
 }
 
+ModelBase::Lod::Lod() : mChunk(0), mUnk0C(0.0f) {}
+
+ModelBase::Lod::~Lod() {
+    mHandle.Release();
+}
+
 void ModelNodeVariation::Set(const char* name, const Vector3& a, const Vector3& b, const Vector3& c, unsigned int d) {
     mNameCrc = crc32(name);
     mUnk08 = a;
@@ -108,6 +114,23 @@ void ModelNodeVariationList::fn_8008A00C(const char* text, unsigned int size) {
             mVariations.push_back(variation);
         }
     } while (csv.NextLine());
+}
+
+// Buffers for the motion sets that are blended, and one for the result.
+static MotionBuffer* sMotionBuffers;  // 4 times 256
+
+// The buffer of one motion set, 3 is the result. Inlined in 0x80097E80, the name is descriptive.
+static inline MotionBuffer* GetSharedBuffer(int no) {
+    MotionBuffer* buffer = &sMotionBuffers[no * 256];
+    return buffer;
+}
+
+// Inlined in the constructor of Model. It stands here because the empty string of the allocation (0x80732372) and the
+// constructor of MotionBuffer (0x8008A4B0) come before LoadRequest and the constructor of ModelBase; the name is descriptive.
+void Model::CreateSharedBuffers() {
+    if (sMotionBuffers == 0) {
+        sMotionBuffers = new (MEMORY_TAG_6, "", "", 0) MotionBuffer[4 * 256];
+    }
 }
 
 ModelBase::ModelBase(unsigned int attributes)
@@ -195,20 +218,7 @@ int ModelBase::IsLoading() {
                 break;
             }
         case 5: {
-            int loading = 0;
-            for (int i = 1; i < mLodNum; i++) {
-                if (mLod[i].mHandle.IsLoading()) {
-                    loading = 1;
-                }
-            }
-            if (mUnk20F_20) {
-                int shadowLoading = mUnk1C4.mHandle.IsLoading();
-                loading = loading || shadowLoading;
-                if (!shadowLoading && mUnk1C4.mHandle.GetState() == 4) {
-                    mUnk20F_20 = 0;
-                }
-            }
-            if (loading) {
+            if (IsLodLoading()) {
                 return 1;
             }
             fn_8009303C();
@@ -241,7 +251,7 @@ int ModelBase::IsLoading() {
                         loading = 1;
                     }
                 }
-                if (loading || RenderManager::instance_->mLists[1] != 0) {
+                if (loading || RenderManager::GetInstance()->mLists[1] != 0) {
                     return 1;
                 }
                 for (unsigned int i = 0; i < mTextureOverrides.size(); i++) {
@@ -320,19 +330,19 @@ int ModelBase::VFunc06() {
 
 void ModelBase::VFunc07() {}
 
-inline void ModelBase::LoadTextures() {
-    std::string path = FileGetBranchPath(GetName());
-    for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-        mMaterialSet.mMaterials[i]->fn_80080C20(path, boost::bind(&ModelBase::fn_80095B08, this, _1));
-    }
-}
-
 void ModelBase::fn_8008B978(int skipTextures) {
     mUnk20F_08 = skipTextures;
     if (!mUnk20F_08) {
         LoadTextures();
         mLoadStep = 4;
         mUnk20F_04 = 1;
+    }
+}
+
+void ModelBase::LoadTextures() {
+    std::string path = FileGetBranchPath(GetName());
+    for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
+        mMaterialSet.mMaterials[i]->fn_80080C20(path, boost::bind(&ModelBase::fn_80095B08, this, _1));
     }
 }
 
@@ -563,6 +573,17 @@ void ModelBase::fn_8008C950() {
     fn_800902C0(0, 0);
 }
 
+// Removed by the linker. Reconstructed from mUnk090, which 0x8008C950 sets and which nothing else reads, and from the weak
+// copy constructor and operator= of Matrix3x4 and 0x8008CD50, which stand here and which 0x8008C950 does not use. The model
+// is the same calculation in 0x80095300; the name and body are not proven.
+Matrix3x4 ModelBase::GetSkinMatrix(int nodeNo) {
+    Matrix3x4 matrix = mUnk008.mMtx;
+    if (nodeNo >= 0) {
+        matrix = mUnk090[nodeNo].fn_8008CD50(mUnk008.mNodeMtx[nodeNo]);
+    }
+    return matrix;
+}
+
 void ModelBase::DrawRegister() {
     if (mLod[0].mHandle.fn_804761B0()) {
         RenderManager::instance_->AddRender(this, 0, mUnk098);
@@ -623,7 +644,7 @@ void ModelBase::VFunc04(RenderManager* pParam) {
     if (mLoadStep == 8) {
         fn_8008D78C(pParam);
         if (mUnk20F_40) {
-            fn_80091684(pParam->mCamera.mViewMtx, mLod[mUnk008.mLodNo].mUnk10.GetData());
+            fn_80091684(pParam->mCamera.mViewMtx, mLod[fn_8008D784().mLodNo].mUnk10.GetData());
         }
         if (mUnk20F_01) {
             fn_80095CD0();
@@ -644,7 +665,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
         }
     }
     if (mUnk20F_40 && !IsOccluderOrInverted()) {
-        if (RenderConfig::instance_->mUnk1D0 != 0 && pParam->mKind != 0 &&
+        if (RenderConfig::instance_->mUnk1D0 != 0 && pParam->GetKind() != 0 &&
             (mAttributes & ATTRIBUTE_2000000) != ATTRIBUTE_2000000) {
             AABB box;
             if (IsNotUnk1()) {
@@ -839,6 +860,8 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
     return 1;
 }
 
+void ModelBase::VFunc05() {}
+
 void ModelBase::fn_800902C0(MotionBuffer* buffer, NodeCallback callback) {
     Unk008& pose = fn_8008D784();
     const ModelChunk* chunk = mLod[pose.mLodNo].mChunk;
@@ -864,6 +887,10 @@ NodeMatrixParam::NodeMatrixParam(const ModelChunk* chunk, Matrix3x4* nodeMtx, co
                                  ModelBase::NodeCallback callback, const unsigned int* nodes, unsigned int nodeNum)
     : mChunk(chunk), mNodeMtx(nodeMtx), mRemap(remap), mVariationNo(0), mVariations(0), mVariationNum(0),
       mNodeCallback(callback), mNodes(nodes), mNodeNum(nodeNum), mUnk48(0) {}
+
+void NodeMatrixParam::fn_80090584(ModelBase::NodeCallback callback) {
+    mUnk2C = callback;
+}
 
 void ModelBase::fn_8009076C(const Matrix3x4& matrix) {
     Unk008& pose = fn_8008D784();
@@ -1004,6 +1031,15 @@ void ModelBase::fn_80091A90(const Matrix3x4& view) {
         } else {
             PSMTXConcat(change.m, drawMtx->m, drawMtx->m);
         }
+    }
+}
+
+// Removed by the linker. Reconstructed from the weak operator[] const of the node matrices, which stands here (0x80091C00)
+// although 0x80091A90 does not use it: a function here read the matrices of a const model. The model is the next function;
+// the name and body are not proven.
+void ModelBase::CopyNodeMatrices(const ModelBase& model) {
+    for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
+        mUnk008.mNodeMtx[i] = model.mUnk008.mNodeMtx[i];
     }
 }
 
@@ -1423,6 +1459,36 @@ void ModelBase::fn_80094F14(float a, float b) {
     }
 }
 
+// Removed by the linker. Reconstructed from the texts "color" and "outline_LS" at 0x80732529, the names of two shaders, and
+// from mUnk160, mUnk15C and ATTRIBUTE_4000, which DrawRegister and 0x8008E818 use for the layers 5 and 10 and which nothing
+// else sets; the names and bodies are not proven. Layer 10 changes the color of the first material only, so the set has one
+// material for the whole model.
+ModelMaterialSet* ModelBase::CreateOutlineMaterialSet(const char* shaderName) const {
+    ModelMaterialSet* set = new (MEMORY_TAG_6, "", "", 0) ModelMaterialSet;
+    ShaderLod* shader = lbl_8087EFE0->fn_800C5F5C(shaderName);
+    shader->mRefCount++;
+    set->mMaterials.Create(1, MEMORY_TAG_6);
+    shader->fn_800C4F38(&set->mMaterials[0]);
+    for (int i = 0; i < mLodNum; i++) {
+        set->mLodMaterialNo[i].Create(mMaterialSet.mLodMaterialNo[i].size(), MEMORY_TAG_6);
+        for (unsigned int j = 0; j < set->mLodMaterialNo[i].size(); j++) {
+            set->mLodMaterialNo[i][j] = 0;
+        }
+    }
+    return set;
+}
+
+void ModelBase::SetOutline(const Color& color) {
+    mUnk14C = color;
+    if (mUnk160 == 0) {
+        mUnk160 = CreateOutlineMaterialSet("color");
+    }
+    if (mUnk15C == 0) {
+        mUnk15C = CreateOutlineMaterialSet("outline_LS");
+    }
+    SetAttribute(ATTRIBUTE_4000);
+}
+
 Sphere ModelBase::fn_80094F98() const {
     Matrix3x4 matrix = GetBoundMatrix();
     float scale = mUnk054 * mUnk0AC;
@@ -1430,6 +1496,22 @@ Sphere ModelBase::fn_80094F98() const {
     sphere.mCenter = matrix * mBoundCenter;
     sphere.mRadius = mBoundRadius * scale;
     return sphere;
+}
+
+Matrix3x4 ModelBase::CalcBoundMatrix() const {
+    Matrix3x4 matrix = fn_800952F8().mMtx;
+    if (mUnk0B0 >= 0) {
+        if (mUnk0B4 >= 0) {
+            matrix = (mUnk008.mNodeMtx[mUnk0B0] + mUnk008.mNodeMtx[mUnk0B4]) * 0.5f;
+        } else {
+            matrix = mUnk008.mNodeMtx[mUnk0B0];
+        }
+    }
+    return matrix;
+}
+
+Matrix3x4 ModelBase::GetBoundMatrix() const {
+    return CalcBoundMatrix();
 }
 
 AABB ModelBase::fn_80095300() const {
@@ -1546,15 +1628,42 @@ void ModelBase::fn_80096218(SimpleVector<unsigned int>& models, SimpleVector<Com
     }
 }
 
-// Buffers for the motion sets that are blended, and one for the result.
-static MotionBuffer (*sMotionBuffers)[256];
+// Removed by the linker. Reconstructed from the texts "Flags" to "Shadow Proj" at 0x8073253A; the name and the parameter are
+// in LastWorld_tools.rso, the body is not proven. The masks are the attributes that the drawing tests for these meanings:
+// ATTRIBUTE_80 turns the culling around in the layer of the occluders (0x8008E818).
+void ModelBase::AddAttributesToMindows(MindowsFolder* parent) {
+    MindowsFolder* folder = parent->AddFolder("Flags");
+    folder->AddFlag("Shadow Caster", &mAttributes, ATTRIBUTE_4, 0, 0);
+    folder->AddFlag("Shadow Receiver", &mAttributes, ATTRIBUTE_8, 0, 0);
+    folder->AddFlag("Coverage Receiver", &mAttributes, ATTRIBUTE_100, 0, 0);
+    folder->AddFlag("Reflect", &mAttributes, ATTRIBUTE_400, 0, 0);
+    folder->AddFlag("Refract", &mAttributes, ATTRIBUTE_800, 0, 0);
+    folder->AddFlag("Force Reflect/Refract", &mAttributes, ATTRIBUTE_1000, 0, 0);
+    folder->AddFlag("Occluder", &mAttributes, ATTRIBUTE_2, 0, 0);
+    folder->AddFlag("Inverted", &mAttributes, ATTRIBUTE_80, 0, 0);
+    folder->AddFlag("Shadow Proj", &mAttributes, ATTRIBUTE_8000, 0, 0);
+}
+
+// Removed by the linker. Reconstructed from the texts "vector length error" at 0x807325AC and "tree::insert length error" at
+// 0x807325DA: a function here filled a vector and a map. The map from textures to bool is in LastWorld_tools.rso, the model
+// is 0x80096218; the name and body are not proven.
+void ModelBase::GetTextures(std::vector<Texture*>& textures) const {
+    std::map<Texture*, bool> found;
+    for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
+        for (int j = 0; j < mMaterialSet.mMaterials[i]->mTextureNum; j++) {
+            Texture* texture = mMaterialSet.mMaterials[i]->mTextures[j].mTexture;
+            if (texture != 0 && !found[texture]) {
+                found[texture] = true;
+                textures.push_back(texture);
+            }
+        }
+    }
+}
 
 Model::Model(unsigned int attributes, unsigned int motionNum)
     : ModelBase(attributes), mUnk34C(1), mUnk350(1.0f), mPBoneForceDir(0.0f, 0.0f, 0.0f), mUnk3B4(0.0f),
       mUnk3B8(0.0f), mUnk3BC(0), mHipsNodeNo(-1), mHipsOffset(0.0f) {
-    if (sMotionBuffers == 0) {
-        sMotionBuffers = new (MEMORY_TAG_6, "", "", 0) MotionBuffer[4][256];
-    }
+    CreateSharedBuffers();
     for (int i = 0; i < 6; i++) {
         mMotionSets[i].mMotionNo = -1;
         mMotionSets[i].mFrame = 0.0f;
@@ -1622,15 +1731,6 @@ void Model::SetPBoneForce(Vector3& direction, float a, float b, int time) {
     mUnk3BC = time;
 }
 
-inline void Model::CreateMotionDBHandles() {
-    if (IsNotUnk1()) {
-        mMotionDBHandles.Create(mMotions.size(), MEMORY_TAG_6);
-        for (unsigned int i = 0; i < mMotions.size(); i++) {
-            mMotionDBHandles[i].fn_800A0A68(this, mMotions[i]);
-        }
-    }
-}
-
 void Model::VFunc07() {
     if (mLod[0].mChunk != 0) {
         if (IsNotUnk1()) {
@@ -1676,6 +1776,15 @@ int Model::VFunc06() {
         }
     }
     return loading;
+}
+
+void Model::CreateMotionDBHandles() {
+    if (IsNotUnk1()) {
+        mMotionDBHandles.Create(mMotions.size(), MEMORY_TAG_6);
+        for (unsigned int i = 0; i < mMotions.size(); i++) {
+            mMotionDBHandles[i].fn_800A0A68(this, mMotions[i]);
+        }
+    }
 }
 
 void Model::SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6) {
@@ -1754,13 +1863,16 @@ int Model::UpdateMotion(int step) {
     unsigned int leftEye = crc32("eye_L");
     unsigned int rightEye = crc32("eye_R");
     if (mMotionSets[0].mMotion != 0) {
+        const Motion* motion;
+        MotionSet* sets = mMotionSets;
+        MotionBuffer* result = GetSharedBuffer(3);
         float frameStep = RenderConfig::GetInstance()->GetFrameStep() * mUnk350;
-        const ModelChunk* chunk = mLod[mUnk008.mLodNo].mChunk;
-        const int* remap = mLod[mUnk008.mLodNo].mUnk10.GetData();
-        MotionBuffer* result = sMotionBuffers[3];
+        int lodNo = mUnk008.mLodNo;
+        const ModelChunk* chunk = mLod[lodNo].mChunk;
+        const int* remap = mLod[lodNo].mUnk10.GetData();
         for (int i = 0; i < mUnk34C; i++) {
-            MotionSet* set = &mMotionSets[i];
-            const Motion* motion = set->mMotion;
+            MotionSet* set = &sets[i];
+            motion = set->mMotion;
             if (motion != 0) {
                 if (step) {
                     set->mBlend += set->mBlendSpeed * frameStep;
@@ -1789,7 +1901,7 @@ int Model::UpdateMotion(int step) {
                         }
                     }
                 } else {
-                    MotionBuffer* buffer = sMotionBuffers[i];
+                    MotionBuffer* buffer = GetSharedBuffer(i);
                     if (set->mUnk20 > 0.0f) {
                         memset(buffer, 0, mMotionBuffers.size() * sizeof(MotionBuffer));
                         for (int j = 0; j < chunk->mNodeCount; j++) {
@@ -1821,16 +1933,16 @@ int Model::UpdateMotion(int step) {
         if (mUnk34C != 1) {
             int first = 1;
             for (int i = 0; i < mUnk34C; i++) {
-                MotionSet* set = &mMotionSets[i];
+                MotionSet* set = &sets[i];
                 if (set->mMotion != 0 && !(set->mUnk20 <= 0.0f)) {
-                    const MotionBuffer* buffer = sMotionBuffers[i];
+                    const MotionBuffer* buffer = GetSharedBuffer(i);
                     if (first) {
                         memcpy(result, buffer, mMotionBuffers.size() * sizeof(MotionBuffer));
                         first = 0;
                     } else {
-                        float rate = set->mUnk20 / (set->mUnk20 + mMotionSets[i - 1].mUnk20);
+                        float rate = set->mUnk20 / (set->mUnk20 + GetUnk20(i - 1));
                         if (i == 1) {
-                            fn_80098948(result, mMotionBuffers.size(), sMotionBuffers[0], buffer, rate);
+                            fn_80098948(result, mMotionBuffers.size(), GetSharedBuffer(0), buffer, rate);
                         } else {
                             fn_80098948(result, mMotionBuffers.size(), result, buffer, rate);
                         }

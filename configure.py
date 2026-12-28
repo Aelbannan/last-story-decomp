@@ -766,7 +766,7 @@ config.libs.append({
         Object(NonMatching, "atn/LoaderDVD.cpp"),
         Object(NonMatching, "atn/PackFile.cpp"),
         Object(Matching, "atn/MindowsCommon.cpp"),
-        Object(NonMatching, "atn/Model.cpp"),
+        Object(Matching, "atn/Model.cpp"),
         Object(Matching, "unk/unk_80099F74.cpp"),
         Object(NonMatching, "atn/ModelDraw.cpp"),
         Object(Matching, "atn/ModelInstance.cpp"),

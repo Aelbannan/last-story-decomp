@@ -88,6 +88,7 @@ public:
     int fn_8029B704();                     // moves the breath on, 1 at the end
     void fn_8029BE7C();                    // shoots one laser at every player
     int fn_8029C564(int arg0);             // finds the hover point nearest to the enemy
+    void SetMindows();                     // removed by the linker, see the source
 
     // Inlined at every use, names descriptive.
     void ResetAction();
@@ -161,7 +162,7 @@ public:
     atn::Vector3 mUnk1654;           // +0x1654, position of point 600, or 0
     atn::LH_Binary mUnk1660;         // +0x1660, database/chara/special/db_em203_00_00.csv or another
     atn::MindowsScopePtr mUnk1668;   // +0x1668
-    atn::MindowsFolder* mUnk166C;    // +0x166C, only cleared
+    int mDebugDisp;                  // +0x166C, only cleared; the member after the menu folder, as in the sister classes
     float mHoverSpeed;               // +0x1670
     float mBulletSpeed;              // +0x1674
     float mLimitAngle;               // +0x1678, degrees

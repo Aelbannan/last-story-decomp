@@ -26,7 +26,7 @@ struct NodeMatrixParam {
         mVariationNum = num;
         mVariationNo = variationNo;
     }
-    void fn_80090584(ModelBase::NodeCallback callback) { mUnk2C = callback; }
+    void fn_80090584(ModelBase::NodeCallback callback);
 
     // Inlined in 0x8009A5CC and 0x8009ADA4, the names are descriptive.
     int GetMatrixNo(const NodeChunk* node) const { return mRemap != 0 ? mRemap[node->mNodeNo] : node->mNodeNo; }

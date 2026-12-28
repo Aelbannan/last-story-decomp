@@ -52,6 +52,7 @@ public:
     virtual ~Model();        // slot 0, 0x800971D4
     virtual int VFunc06();   // slot 6, 0x80097B74
     virtual void VFunc07();  // slot 7, 0x800977F0
+    static void CreateSharedBuffers();  // inlined in the constructor, descriptive
     void CreateMotionDBHandles();  // inlined in 0x800977F0, descriptive
 
     // Calculates the node matrices from the current motions: ModelBase::fn_800902C0 with mMotionBuffers.
