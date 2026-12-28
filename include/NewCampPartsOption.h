@@ -73,6 +73,9 @@ public:
             return false;
         }
         atn::D3AnimeInstance* GetAnime() const { return mAnime; }  // inlined in 0x80524C00, name descriptive
+        // The registers of Draw (0x805243A0) show two getters; the names are descriptive.
+        int IsEnabled() const { return mIsEnabled; }
+        int IsShown() const { return mIsShown; }
         int IsMoving() const;
         void SetNames(int value);
         void SetBar(int value);

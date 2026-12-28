@@ -422,7 +422,8 @@ void NewCampPartsOption::Draw() {
                         "reference");
             for (int j = 0; j < mUnkF0[i].mNum; j++) {
                 Item* item = &mUnkF0[i].mItems[j];
-                fn_805112AC(&mUnk50[part], item->mAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                atn::D3AnimeInstance* anime = item->mAnime;
+                fn_805112AC(&mUnk50[part], anime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                             "reference");
                 item->Update(IsCurrentItem(i, j), mUnkF0[i].mAnime);
             }
@@ -568,7 +569,7 @@ void NewCampPartsOption::Draw() {
                 case ITEM_SELECT9:
                     sprintf(name, "cursor_point");
                     rect = item->mAnime->GetModel()->GetRect(name);
-                    if (item->mIsEnabled == 0 || item->mIsShown == 0) {
+                    if (!item->IsEnabled() || !item->IsShown()) {
                         fn_805119CC(item->mAnime->GetModel(), "dummy", &mUnk50[PART_PAGE], &rect, 0);
                     } else {
                         fn_805119CC(item->mAnime->GetModel(), 0, &mUnk50[PART_PAGE], &rect, 0);
@@ -581,7 +582,7 @@ void NewCampPartsOption::Draw() {
                     rect.mField08 = 2.1f;
                     rect.mField0C = 0.2f;
                     rect.mField10 = 0.0f;
-                    if (item->mIsEnabled == 0 || item->mIsShown == 0) {
+                    if (!item->IsEnabled() || !item->IsShown()) {
                         fn_805119CC(item->mAnime->GetModel(), "dummy", &mUnk50[PART_PAGE], &rect, 0);
                     } else {
                         fn_805119CC(item->mAnime->GetModel(), 0, &mUnk50[PART_PAGE], &rect, 0);
@@ -1022,11 +1023,11 @@ void NewCampPartsOption::fn_80525A0C(int num, int first) {
     mUnk80 = value;
     mUnk84 = item->mNum;
     if (item->IsBar()) {
-        fn_80510E98(0, item->mIsEnabled == 0 ? 11 : 3);
+        fn_80510E98(0, !item->IsEnabled() ? 11 : 3);
     } else {
-        fn_80510E98(1, item->mIsEnabled == 0 ? 11 : 19);
+        fn_80510E98(1, !item->IsEnabled() ? 11 : 19);
     }
-    if (item->mIsEnabled) {
+    if (item->IsEnabled()) {
         item->mValue = mUnk80;
     }
     if (value != item->mValue) {
@@ -1193,11 +1194,11 @@ void NewCampPartsOption::Item::Update(int isSelected, atn::D3Anime* page) {
         if (model != 0 && mNames != 0) {
             model->SetVariableFloat("arrowR", 0.0f);
             model->SetVariableFloat("arrowL", 0.0f);
-            if (isSelected && mIsEnabled != 0) {
+            if (isSelected && IsEnabled()) {
                 model->SetVariableFloat("arrowL", 1.0f);
                 model->SetVariableFloat("arrowR", 1.0f);
             }
-            model->SetVariableFloat("show", mIsShown != 0 ? 1.0f : 0.0f);
+            model->SetVariableFloat("show", IsShown() ? 1.0f : 0.0f);
         }
     }
 }
