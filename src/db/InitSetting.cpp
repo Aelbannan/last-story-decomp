@@ -16,8 +16,6 @@ static const char* const sFileName = "/boot/init_setting.csv";
 
 static db::InitSetting* sSetting;
 
-extern "C" {
-
 void fn_80210244() {
     atn::Csv csv;
     if (sSetting != 0) {
@@ -145,5 +143,3 @@ void fn_80210244() {
 }
 
 const db::InitSetting* fn_80210AC4() { return sSetting; }
-
-}  // extern "C"

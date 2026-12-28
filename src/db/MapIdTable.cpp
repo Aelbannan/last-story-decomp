@@ -76,7 +76,7 @@ int GetMapIdFromName(const char* name, int& mapType, int& mapNo, int& subNo) {
 
 }  // namespace db
 
-extern "C" void fn_80216CD0() {
+void fn_80216CD0() {
     int size = 0;
     char* data;
     int textSize = 0;
@@ -195,7 +195,7 @@ extern "C" void fn_80216CD0() {
     fn_802174F4();
 }
 
-extern "C" void fn_802174F4() {
+void fn_802174F4() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile(sCharaFileName, &size, 0x20);
     atn::Csv csv(data, size);

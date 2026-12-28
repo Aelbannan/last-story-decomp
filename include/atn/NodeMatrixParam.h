@@ -53,7 +53,6 @@ struct NodeMatrixParam {
     unsigned int mUnk48;                                      // +0x48: number of nodes of mNodes that are done
 };
 
-extern "C" {
 // Matrices that are made from two or three others with weights (MatrixPalette). The second function moves *palette.
 void fn_8009A0F8(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count);
 void fn_8009A2C0(Matrix3x4** palette, const Matrix3x4* matrices, const MatrixBlend<3>* blends, int count);
@@ -70,7 +69,6 @@ void fn_8009A5A8(NodeMatrixParam* param, const Matrix3x4* matrix, const MotionBu
 void fn_8009A5CC(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, const Matrix3x4* parentScale);
 void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer, const Matrix3x4* parent,
                  const Matrix3x4* parentScale);
-}
 
 } // namespace atn
 

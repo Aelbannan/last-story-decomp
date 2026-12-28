@@ -3879,7 +3879,7 @@ revolution/thp/THPDec.c:
 	.data       start:0x8079BCC8 end:0x8079BD10
 	.bss        start:0x807CAE00 end:0x807CAF4C
 	.sdata      start:0x8087E718 end:0x8087E71C
-	.sbss       start:0x8087FA40 end:0x8087FB64
+	.sbss       start:0x8087FA40 end:0x8087FB64 align:32
 	.sdata2     start:0x808884C8 end:0x808884E4
 
 revolution/thp/THPAudio.c:
@@ -3919,7 +3919,7 @@ revolution/base/PPCArch.c:
 revolution/os/OS.c:
 	.text       start:0x805EABA0 end:0x805EC080
 	.data       start:0x8079BE98 end:0x8079C2A4
-	.bss        start:0x807CB240 end:0x807CB2B0
+	.bss        start:0x807CB240 end:0x807CB2B0 align:32
 	.sdata      start:0x8087E730 end:0x8087E75C
 	.sbss       start:0x8087FB98 end:0x8087FBE0
 	.sdata2     start:0x808884F0 end:0x808884F8
@@ -3960,7 +3960,7 @@ revolution/os/OSError.c:
 revolution/os/OSExec.c:
 	.text       start:0x805EE820 end:0x805EFF70 align:16
 	.data       start:0x8079C958 end:0x8079CCA1
-	.bss        start:0x807CB300 end:0x807CB320
+	.bss        start:0x807CB300 end:0x807CB320 align:32
 	.sdata      start:0x8087E778 end:0x8087E783
 	.sbss       start:0x8087FBF8 end:0x8087FC0C
 
@@ -4007,7 +4007,7 @@ revolution/os/OSReset.c:
 
 revolution/os/OSRtc.c:
 	.text       start:0x805F3DF0 end:0x805F48A0
-	.bss        start:0x807CB600 end:0x807CB654
+	.bss        start:0x807CB600 end:0x807CB654 align:32
 
 revolution/os/OSSync.c:
 	.text       start:0x805F48A0 end:0x805F4920
@@ -4115,7 +4115,7 @@ revolution/dvd/dvd.c:
 	.data       start:0x807A9D68 end:0x807AA174
 	.bss        start:0x807CC380 end:0x807D1030 align:32
 	.sdata      start:0x8087E7D0 end:0x8087E7E8
-	.sbss       start:0x8087FD00 end:0x8087FD98
+	.sbss       start:0x8087FD00 end:0x8087FD98 align:32
 
 revolution/dvd/dvdqueue.c:
 	.text       start:0x805FF4F0 end:0x805FF770
@@ -4124,7 +4124,7 @@ revolution/dvd/dvdqueue.c:
 revolution/dvd/dvderror.c:
 	.text       start:0x805FF770 end:0x80600190
 	.data       start:0x807AA178 end:0x807AA1A3
-	.bss        start:0x807D1060 end:0x807D12C0
+	.bss        start:0x807D1060 end:0x807D12C0 align:32
 	.sbss       start:0x8087FD98 end:0x8087FDA4
 
 revolution/dvd/dvdidutils.c:
@@ -4196,7 +4196,7 @@ revolution/ax/AXAlloc.c:
 
 revolution/ax/AXAux.c:
 	.text       start:0x806082D0 end:0x80608B70
-	.bss        start:0x807D1740 end:0x807D48C0
+	.bss        start:0x807D1740 end:0x807D48C0 align:32
 	.sbss       start:0x8087FF08 end:0x8087FF50
 
 revolution/ax/AXCL.c:
@@ -4217,7 +4217,7 @@ revolution/ax/AXSPB.c:
 revolution/ax/AXVPB.c:
 	.text       start:0x8060A2E0 end:0x8060B090
 	.data       start:0x807AC608 end:0x807AC698
-	.bss        start:0x807D5840 end:0x807E6F40
+	.bss        start:0x807D5840 end:0x807E6F40 align:32
 	.sbss       start:0x80880008 end:0x80880024
 	.sdata2     start:0x808885A0 end:0x808885C0
 
@@ -4392,7 +4392,7 @@ revolution/ipc/ipcMain.c:
 
 revolution/ipc/ipcclt.c:
 	.text       start:0x8061BD90 end:0x8061D7F0
-	.bss        start:0x807E7640 end:0x807E7780
+	.bss        start:0x807E7640 end:0x807E7780 align:32
 	.sdata      start:0x8087E8D0 end:0x8087E8D8
 	.sbss       start:0x80880100 end:0x80880110
 
@@ -4497,7 +4497,7 @@ revolution/bte/hci/hcisu_h2.c:
 
 revolution/bte/hci/uusb_ppc.c:
 	.text       start:0x806289D0 end:0x80629650 align:16
-	.bss        start:0x8081C280 end:0x8081E2E0
+	.bss        start:0x8081C280 end:0x8081E2E0 align:32
 	.sdata      start:0x8087EA78 end:0x8087EA88
 	.sbss       start:0x80880158 end:0x80880170
 
@@ -4528,7 +4528,7 @@ revolution/bte/main/bte_logmsg.c:
 
 revolution/bte/main/bte_main.c:
 	.text       start:0x806298F0 end:0x80629A60
-	.bss        start:0x8081EAC0 end:0x8081FAF0
+	.bss        start:0x8081EAC0 end:0x8081FAF0 align:32
 	.sdata      start:0x8087EAC0 end:0x8087EAC8
 	.sbss       start:0x80880178 end:0x80880180
 
@@ -5303,7 +5303,7 @@ Runtime/Gecko_ExceptionPPC.cp:
 ncdsystem.c:
 	.text       start:0x80697D34 end:0x806985B0
 	.data       start:0x807BC010 end:0x807BC0FA
-	.bss        start:0x808330E0 end:0x80833140
+	.bss        start:0x808330E0 end:0x80833140 align:32
 	.sdata      start:0x8087ED38 end:0x8087ED3C
 	.sbss       start:0x808803E0 end:0x808803E8
 
@@ -5830,7 +5830,7 @@ serverbrowsing/sb_serverlist.c:
 snd/snd_AxManager.cpp:
 	.text       start:0x80703D00 end:0x80705340
 	.ctors      start:0x8072D404 end:0x8072D408
-	.bss        start:0x80862B20 end:0x80862F30
+	.bss        start:0x80862B20 end:0x80862F30 align:32
 	.sbss       start:0x80880488 end:0x808804A0
 	.sdata2     start:0x80889008 end:0x80889020
 
@@ -6030,7 +6030,7 @@ snd/snd_SoundSystem.cpp:
 	.text       start:0x807184F0 end:0x807187D0
 	.ctors      start:0x8072D414 end:0x8072D418
 	.data       start:0x807C6338 end:0x807C6380
-	.bss        start:0x808638E0 end:0x80879200
+	.bss        start:0x808638E0 end:0x80879200 align:32
 	.sdata      start:0x8087EE28 end:0x8087EE2C
 	.sbss       start:0x808804E8 end:0x808804F0
 
@@ -6048,7 +6048,7 @@ snd/snd_StrmFile.cpp:
 snd/snd_StrmPlayer.cpp:
 	.text       start:0x80719AA0 end:0x8071C8E0
 	.data       start:0x807C6380 end:0x807C63F8
-	.bss        start:0x808795C0 end:0x8087D5D8
+	.bss        start:0x808795C0 end:0x8087D5D8 align:32
 	.sbss       start:0x808804F8 end:0x808804F9
 	.sdata2     start:0x80889268 end:0x8088928C
 

@@ -19,7 +19,6 @@
 #include "atn/StringUtil.h"
 #include "std/basic_string.h"
 
-// Functions that are not decompiled yet, called through their current symbols.
 namespace MP {
 
 D2AMpMenuFriendRoom* D2AMpMenuFriendRoom::fn_804B9D44(atn::Task* parent) {

@@ -25,8 +25,6 @@ static inline int GetType(const char* name) {
     return 2;
 }
 
-extern "C" {
-
 void fn_8021CCC4() {
     atn::Csv csv;
     if (sTable != 0) {
@@ -77,5 +75,3 @@ const StrategyAi* fn_8021CF08(int no, int type) {
     }
     return 0;
 }
-
-}  // extern "C"

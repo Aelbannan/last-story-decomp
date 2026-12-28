@@ -11,7 +11,7 @@
 
 struct ParamCommon;
 
-extern "C" int fn_80117214(int index);  // index in Inventory::UnkD380 for a place of the palette
+int fn_80117214(int index);  // index in Inventory::UnkD380 for a place of the palette
 
 namespace atn {
 class D2A_Task;

@@ -14,7 +14,7 @@ static const char* const sFileName = "/boot/hate_param.csv";
 static HateParam* sHateParams;
 static int sHateParamNum;
 
-extern "C" void fn_8020FDEC() {
+void fn_8020FDEC() {
     atn::Csv csv;
     if (sHateParams != 0) {
         return;

@@ -28,10 +28,6 @@
 #include <revolution/vi/vi3in1.h>
 #include <string.h>
 
-extern "C" {
-unsigned long GXResetOverflowCount();
-}
-
 namespace atn {
 
 static TextureCacheManager8x32 sTextureCache8x32;    // 0x807C6C08

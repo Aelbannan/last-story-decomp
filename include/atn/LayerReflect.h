@@ -18,8 +18,7 @@ public:
     Texture& GetTexture() { return mTexture; }  // inlined in 0x8049D974, name descriptive
 
 private:
-    // +0x5C, "ReflectionTexture", half the size of the frame buffer. The texture class (constructor 0x800D5738,
-    // GXTexObj at its start) has no known name; FadeCapture.h has it under a placeholder name.
+    // +0x5C, "ReflectionTexture", half the size of the frame buffer.
     Texture mTexture;
 };
 

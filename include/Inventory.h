@@ -15,7 +15,7 @@
 class CharaTask;
 class PlayerTask;
 
-extern "C" int fn_8021150C(int id);  // index of an item, -1 if there is none
+int fn_8021150C(int id);  // index of an item, -1 if there is none
 
 // Items, equipment and saved state of the party, sizeof 0xDFC4. The class name and the two method names are in
 // LastWorld_tools.rso; member names are descriptive.
@@ -94,7 +94,7 @@ public:
     int IsLoading();             // 0x8044386C: is mFile still loading
     void fn_804438E0(int id);    // 0x804438E0: makes the item the newest one
     // 0x804439FC: adds num items and returns the number added. force: a weapon always succeeds; upgrade: the chance of
-    // a weapon comes from its upgrade; limit: never more than ten of a weapon or armor. Names descriptive.
+    // a weapon comes from its upgrade; limit: never more than ten of a weapon or armor. The names of the parameters are descriptive.
     int AddItem(int id, int num, int force, int upgrade, int* success, int limit, int newest);
     int SubItem(int id, int num);                  // 0x8044441C: takes up to num items away, returns the number
     int GetItemNum(int id) const;                  // 0x804444E8, -1 if there is no such item

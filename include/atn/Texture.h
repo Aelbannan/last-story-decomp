@@ -9,7 +9,7 @@ namespace atn {
 
 // A texture file or a render target, sizeof 0x30 (stride in PostFxGamma and LensFlare).
 // The class and method names are in LastWorld_tools.rso, which also lists IsValid(), GetName() const and
-// operator=(const Texture&); their out-of-line copies are not identified yet.
+// operator=(const Texture&). The game has a copy of the last one at 0x8052E8D8 and none of the other two.
 class Texture {
 public:
     Texture();                      // 0x800D5738

@@ -82,11 +82,11 @@ public:
 };
 
 // Conditions of the special abilities; the parameters are those of the methods of Arms.
-extern "C" int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags,
+int fn_80044FBC(const db::wp::SP& sp, int a, const atn::Vector3& b, unsigned int flags,
                            const CharaTask* attacker, const CharaTask* target, const db::Skill* skill);
-extern "C" int fn_80045510(const db::wp::SP& sp, const CharaTask* chara);
+int fn_80045510(const db::wp::SP& sp, const CharaTask* chara);
 
 // Creates the Sword or Gun of a category, 0 if there is no such weapon.
-extern "C" Arms* fn_800457A4(int category, int number, int c, CharaTask* owner, int e);
+Arms* fn_800457A4(int category, int number, int c, CharaTask* owner, int e);
 
 #endif  // ARMS_H

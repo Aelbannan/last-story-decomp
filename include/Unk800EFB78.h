@@ -56,7 +56,6 @@ struct Unk800EFB78 {
 
 // id is db::BattleEffSe::mId, for example SkillBase::mUnkB0. All of them return 0 without a record; those for files
 // also while the file is loading or if there is none.
-extern "C" {
 void fn_800EF588(int mapType, int mapId);     // creates the table and requests the files for the map
 void fn_800EF8DC();                           // deletes the table
 int fn_800EF91C();                            // are files of the table loading
@@ -65,7 +64,6 @@ Unk800EFB78* fn_800EFB78(int id);
 const char* fn_800EFE3C(int id);              // db::BattleEffSe::mUnk084, name of a sound
 const char* fn_800EFEA0(int id);              // db::BattleEffSe::mUnk0A4
 const char* fn_800EFF04(int id);              // db::BattleEffSe::mUnk0C4, name of the sound of a shot
-}
 
 // The names are in LastWorld_tools.rso.
 class BattleEffSe {

@@ -94,7 +94,7 @@ void ReinforcePoint::LoopExecute() {
         mUnkF8->GetModel()->fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         if (mState == 3) {
             if (!mUnkF8->fn_8013C404(0x10000000)) {
-                mUnkF8->fn_803396EC(0x10000000);
+                mUnkF8->AddUnk54C(0x10000000);
                 mUnkF8->mStatus.mGrowth.mUnk08 += 8.0f;
                 changed = true;
             }

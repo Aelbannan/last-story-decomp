@@ -22,7 +22,7 @@
 
 #define MINDOWS_KEY(code) atn::Keyboard::Order()->Repeat(atn::Keyboard::PORT_0, code)
 
-extern "C" void fn_8008510C(char* buf);
+void fn_8008510C(char* buf);
 
 #define MINDOWS_APPEND_CHAR(buf, c, code2)                                                     \
     do {                                                                                       \
@@ -87,7 +87,7 @@ void MindowsInt::Activate() {
 
 }  // namespace atn
 
-extern "C" void fn_8008510C(char* buf) {
+void fn_8008510C(char* buf) {
     MINDOWS_APPEND_CHAR(buf, '0', 0xF130);
     MINDOWS_APPEND_CHAR(buf, '1', 0xF131);
     MINDOWS_APPEND_CHAR(buf, '2', 0xF132);

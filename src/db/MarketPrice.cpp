@@ -11,8 +11,6 @@ static const char* const sFileName = "/boot/market_price.csv";
 
 static MarketPrice* sPrices;
 
-extern "C" {
-
 void fn_80217778() {
     atn::Csv csv;
     int size;
@@ -41,5 +39,3 @@ float fn_802179BC(int column, int line) {
     }
     return 1.0f;
 }
-
-}  // extern "C"

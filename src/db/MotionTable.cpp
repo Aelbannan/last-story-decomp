@@ -108,8 +108,6 @@ static inline void ClearMotions(int first, int last) {
     }
 }
 
-extern "C" {
-
 void fn_80217E18() {
     sMotionCrcs = new (MEMORY_TAG_11, "", "", 0) unsigned int[NUM_MOTIONS];
     sIsMotionUsed = new (MEMORY_TAG_11, "", "", 0) unsigned char[NUM_MOTIONS];
@@ -139,8 +137,6 @@ void fn_80217E18() {
     } while (csv.NextLine());
 }
 
-}  // extern "C"
-
 int db::GetMotionIdFromMotionName(const char* name) {
     unsigned int crc = atn::crc32(name);
     for (int i = 0; i < NUM_MOTIONS; i++) {
@@ -165,8 +161,6 @@ const char* db::GetMotionNameFromMotionId(int no) {
     }
     return sMotionNames[no];
 }
-
-extern "C" {
 
 const char* fn_8021823C(int no) {
     if (no < 0 || no >= NUM_GIMMICK_MOTIONS) {
@@ -240,5 +234,3 @@ int fn_802185FC(const char* name) {
     }
     return strstr(name, "_ev") == 0;
 }
-
-}  // extern "C"

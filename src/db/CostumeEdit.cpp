@@ -19,8 +19,6 @@
 
 // Colours and parts of the armors that can be edited. The file name is descriptive.
 
-// 0x80095750: uses the compositor for the texture with this name.
-
 enum { NUM_COLOR_CATEGORIES = 8, NUM_ARMOR_TYPES = 11, NUM_PLACES = 4, NUM_PARTS = 16, NUM_LEVELS = 10 };
 
 static const char sArmorTypes[] = "abdfgjlmwxy";
@@ -111,8 +109,6 @@ static inline const bool* GetLevelParts(int level, int type, int place) {
     }
     return sLevels->mVisible[level][type][place];
 }
-
-extern "C" {
 
 void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo& info, CostumeEditParam* param) {
     if (param == 0) {
@@ -410,5 +406,3 @@ void fn_8020DE0C(db::CostumeEditInfo& info, const char* name) {
     }
     SetLevelParts(info, level, type, place);
 }
-
-}  // extern "C"

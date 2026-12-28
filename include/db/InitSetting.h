@@ -42,9 +42,7 @@ struct InitSetting {
 
 }  // namespace db
 
-extern "C" {
 void fn_80210244();                       // reads the file
 const db::InitSetting* fn_80210AC4();
-}
 
 #endif  // DB_INITSETTING_H

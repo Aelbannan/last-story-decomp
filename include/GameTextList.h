@@ -24,8 +24,8 @@ inline GameTextList* GameTextList::GetInstance() { return lbl_8087F1E4; }
 
 // Menu text by number: list 1 is lbl_8087F1E4, list 0 the texts of the D2A_Common object (0x801F3E20). The name is
 // unknown.
-extern "C" const wchar_t* fn_80116FC0(int list, int index);
+const wchar_t* fn_80116FC0(int list, int index);
 
-extern "C" void fn_8020C028();  // creates lbl_8087F1E4
+void fn_8020C028();  // creates lbl_8087F1E4
 
 #endif  // GAMETEXTLIST_H

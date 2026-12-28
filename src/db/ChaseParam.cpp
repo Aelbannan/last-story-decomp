@@ -8,7 +8,7 @@
 #include "atn/StringUtil.h"
 
 // Reads /boot/chase_param.csv into Config. The file name is descriptive.
-extern "C" void fn_8020A90C() {
+void fn_8020A90C() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile("/boot/chase_param.csv", &size, 0x20);
     atn::Csv csv(data, size);

@@ -21,8 +21,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Function without a declaration in the shared headers; the name is unknown.
-
 Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mFrame(90), mStableStart(0), mAlpha(0.0f) {
     char name[0x100];

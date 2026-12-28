@@ -15,8 +15,6 @@ static const char* const sFileName = "/boot/colli_attr_table.csv";
 
 static ColliAttrTable* sColliAttrs;
 
-extern "C" {
-
 void fn_8020AFF4() {
     int size = 0;
     char* data;
@@ -73,5 +71,3 @@ int fn_8020B27C(const char* effType) {
     }
     return 0;
 }
-
-}  // extern "C"

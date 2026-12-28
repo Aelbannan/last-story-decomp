@@ -46,7 +46,7 @@ int GetNumber(const char* name) {
     return atoi(text.c_str());
 }
 
-extern "C" void fn_80204958() {
+void fn_80204958() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
     atn::Csv csv(data, size);

@@ -14,8 +14,6 @@ static const char* const sFileName = "/boot/arrow_set.csv";
 static ArrowSet* sArrowSets;
 static int sArrowSetNum;
 
-extern "C" {
-
 void fn_80207310() {
     if (sArrowSets != 0) {
         return;
@@ -65,5 +63,3 @@ const ArrowSet* fn_8020787C(int id) {
     }
     return 0;
 }
-
-}  // extern "C"

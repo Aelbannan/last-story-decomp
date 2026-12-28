@@ -10,9 +10,7 @@ struct StrategyAi {
     int mUnk08[6];   // +0x08, index is CharaTask::fn_8015487C
 };
 
-extern "C" {
 void fn_8021CCC4();                               // reads the file
 const StrategyAi* fn_8021CF08(int no, int type);  // 0 if there is none
-}
 
 #endif  // DB_STRATEGYAITABLE_H

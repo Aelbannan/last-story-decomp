@@ -67,7 +67,7 @@ void LoadEffect::VFunc01() {
             std::string directory = FileGetBranchPath(GetName());
             for (unsigned int i = 0; i < mSub.mCount; i++) {
                 EffectEntry* entry = &mSub.mEntries[i];
-                fn_8022D754(entry);
+                eff::fn_8022D754(entry);
                 std::string path = directory + "/" + entry->mName;
                 if (entry->mType104 == 1) {
                     ModelBase* model = new (MEMORY_TAG_7, "", "", 0) ModelBase(ModelBase::ATTRIBUTE_2000000 | ModelBase::ATTRIBUTE_1);

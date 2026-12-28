@@ -245,8 +245,8 @@ inline int ToParamDefault(T value) {
     return bits.mBits;
 }
 
-extern "C" const ActionType* fn_800081C0(int type);
+const ActionType* fn_800081C0(int type);
 // Parameters of a type of action, or of one of its variants if that is not negative.
-extern "C" const ActionType::Param* fn_80008210(int type, int* paramCount, int variant);
+const ActionType::Param* fn_80008210(int type, int* paramCount, int variant);
 
 #endif  // EVENT_ACTION_H

@@ -46,11 +46,9 @@ public:
     atn::static_vector<BgmPosition, 4> mUnk64;  // +0x64, 0x803CDA38
 };
 
-extern "C" {
 unsigned int fn_803CE148();
 unsigned int fn_803CE154();
 int fn_803CE160(int mapType, int mapId, int mapSubId);
 int fn_803CE278(int mapType, int mapId, int mapSubId);
-}
 
 #endif  // GAMESOUNDCONTROL_H

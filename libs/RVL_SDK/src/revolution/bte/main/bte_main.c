@@ -23,7 +23,8 @@ extern void btu_task_msg_handler(void);
 // Defined here to reproduce the retail .bss/.sbss/.sdata allocations.
 tBTE_APP_INFO_CB _bte_app_info;
 volatile u32 bte_target_mode;
-char __BTUInterruptHandlerStack[0x1000];
+// 32-byte alignment as for the stacks of uusb_ppc.c: the .bss in front ends at 0x8081EAB0, this one starts at 0x8081EAC0.
+char __BTUInterruptHandlerStack[0x1000] ALIGN(32);
 
 // retail .sdata symbol bte_hcisu_h2_cfg is 8 bytes; the header type tHCI_CFG
 // is only 4, so back the symbol with an 8-byte array and alias the 4-byte view.

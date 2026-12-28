@@ -52,6 +52,6 @@ public:
     unsigned char mUnk164[0x4];  // +0x164, unknown
 };
 
-extern "C" CrossbowMenuTask* lbl_8087F120;  // set by SetTask, cleared by the destructor
+extern CrossbowMenuTask* lbl_8087F120;  // set by SetTask, cleared by the destructor
 
 #endif  // CROSSBOWMENUTASK_H

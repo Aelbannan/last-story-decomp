@@ -18,6 +18,6 @@ private:
     boost::variate_generator<boost::mt19937, boost::uniform_real<> > mGenerator;  // +0x00
 };
 
-extern "C" RandomGenerator* fn_800A2664();  // 0x800A2664: the generator of the whole game
+RandomGenerator* fn_800A2664();  // 0x800A2664: the generator of the whole game
 
 #endif  // RANDOM_GENERATOR_H

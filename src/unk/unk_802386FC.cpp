@@ -127,7 +127,7 @@ inline T* GetSwappedPointer(T* offset, const EffectFile* file) {
 }  // namespace
 
 // 0x802386FC
-extern "C" int fn_802386FC(const EffectSub* sub, int frame) {
+int fn_802386FC(const EffectSub* sub, int frame) {
     const EffectParam* param;
     unsigned int result = 0;
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
@@ -154,7 +154,7 @@ extern "C" int fn_802386FC(const EffectSub* sub, int frame) {
 }
 
 // 0x80238808: angles to radians and colors to 0 to 1
-extern "C" void fn_80238808(EffectSub* sub) {
+void fn_80238808(EffectSub* sub) {
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
         EffectParam* param = &sub->mParams[i];
         fn_80243EF8(param->mRotation);
@@ -203,7 +203,7 @@ extern "C" void fn_80238808(EffectSub* sub) {
 }
 
 // 0x80238CA0: finds the values that never change
-extern "C" void fn_80238CA0(EffectFile* file, EffectSub* sub) {
+void fn_80238CA0(EffectFile* file, EffectSub* sub) {
     if (file->mVersion <= 35) {
         sub->mFixedFlags = new (MEMORY_TAG_7, "", "", 0) unsigned int[sub->mParamNum];
         for (unsigned int i = 0; i < sub->mParamNum; i++) {
@@ -249,7 +249,7 @@ extern "C" void fn_80238CA0(EffectFile* file, EffectSub* sub) {
 }
 
 // 0x80239030
-extern "C" int fn_80239030(EffectFile* file, EffectSub* sub) {
+int fn_80239030(EffectFile* file, EffectSub* sub) {
     fn_802371BC((char*)file, sFileFormat);
     if (file->mVersion < 34) {
         return 0;
@@ -383,7 +383,7 @@ extern "C" int fn_80239030(EffectFile* file, EffectSub* sub) {
 }
 
 // 0x802396A0
-extern "C" void fn_802396A0(EffectSub* sub) {
+void fn_802396A0(EffectSub* sub) {
     if (sub->mVersion <= 35) {
         for (unsigned int i = 0; i < sub->mParamNum; i++) {
             for (unsigned int j = 0; j < CURVE_NUM; j++) {

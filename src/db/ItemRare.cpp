@@ -17,8 +17,6 @@ static const char* const sFileName = "/boot/item_rare.csv";
 static db::ItemRare* sTable;
 static int sTableNum;
 
-extern "C" {
-
 int fn_80212F68(const char* name, int& type, int& kind, int& no) {
     if (name == 0) {
         return 0;
@@ -108,8 +106,6 @@ const db::ItemRare* fn_80213B08(int mapType, int mapNo, int subNo) {
 int fn_80213B78(int id, int mapType, int mapNo, int subNo) {
     return db::IsRareItem(db::GetItem(id), mapType, mapNo, subNo);
 }
-
-}  // extern "C"
 
 int db::IsRareItem(const Item* item, int mapType, int mapNo, int subNo) {
     if (item == 0) {

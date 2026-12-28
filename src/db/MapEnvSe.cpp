@@ -21,8 +21,6 @@ static int sMapTableNum;
 static db::LoadingEnvSe* sLoadingTable;
 static int sLoadingTableNum;
 
-extern "C" {
-
 void fn_802144A8() {
     if (atn::AudioDevice::Order() == 0 || !atn::AudioDevice::Order()->IsOpen()) {
         return;
@@ -148,5 +146,3 @@ int fn_80215084(const db::LoadingEnvSe* se, char* dest) {
     }
     return 0;
 }
-
-}  // extern "C"

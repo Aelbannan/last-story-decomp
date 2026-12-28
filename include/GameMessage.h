@@ -38,6 +38,6 @@ public:
 
 // Puts values into a text: $V[n] number, $I[n] name of an item, $T[n] content of a treasure box. An L or a G before n
 // takes n from a local or a global flag. Always returns true.
-extern "C" bool fn_803B3D2C(std::wstring& text);
+bool fn_803B3D2C(std::wstring& text);
 
 #endif  // GAMEMESSAGE_H

@@ -16,8 +16,6 @@ static const char* const sDemoFileName = "/boot/tutorial_table_demo_xx.u16";
 static db::TutorialInfo* sTable;
 static int sTableNum;
 
-extern "C" {
-
 void fn_8021ED08() {
     if (sTable != 0) {
         return;
@@ -55,8 +53,6 @@ void fn_8021ED08() {
 
 int fn_8021F094() { return sTableNum; }
 
-}  // extern "C"
-
 namespace db {
 
 const TutorialInfo* GetTutorialInfo(int no) {
@@ -72,13 +68,9 @@ const TutorialInfo* GetTutorialInfo(int no) {
 
 }  // namespace db
 
-extern "C" {
-
 const db::TutorialInfo* fn_8021F0D4(int index) {
     if (0 <= index && index < sTableNum) {
         return &sTable[index];
     }
     return 0;
 }
-
-}  // extern "C"

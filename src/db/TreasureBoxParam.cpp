@@ -21,7 +21,7 @@ static TreasureItem* sTreasureItems;
 static int sTreasureBoxParamNum;
 static int sTreasureItemNum;
 
-extern "C" void fn_8021E0B0() {
+void fn_8021E0B0() {
     atn::Csv csv;
     if (sTreasureBoxParams != 0) {
         return;

@@ -14,8 +14,6 @@ static const char* const sCampFileName = "/boot/member_camp_list.csv";
 static db::MemberTable* sMembers;
 static int sMemberTableNum;
 
-extern "C" {
-
 void fn_802179FC() {
     atn::Csv csv;
     if (sMembers != 0) {
@@ -75,8 +73,6 @@ void fn_802179FC() {
     }
     atn::Loader::sInstance->FreeFile(data);
 }
-
-}  // extern "C"
 
 db::MemberTable* db::GetMember(int chapter) {
     const db::MemberTable* last = &sMembers[sMemberTableNum - 1];

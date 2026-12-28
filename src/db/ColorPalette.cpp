@@ -61,8 +61,6 @@ static PresetTable* sPresets;
 static ColorOrder* sColorOrder;
 static EffectOrder* sEffectOrder;
 
-extern "C" {
-
 void fn_8020B2BC() {
     if (sColorOrder == 0) {
         sColorOrder = new (MEMORY_TAG_1, "", "", 0) ColorOrder;
@@ -253,16 +251,12 @@ const char* fn_8020BD78(int no) {
     return sEffectNames[NUM_EFFECTS];
 }
 
-}  // extern "C"
-
 const char* db::GetInvisibleName(int no) {
     if (0 <= no && no < NUM_INVISIBLES) {
         return sInvisibleNames[no];
     }
     return sEffectNames[NUM_EFFECTS];
 }
-
-extern "C" {
 
 int fn_8020BDE0(int position) {
     if (sColorOrder != 0 && 0 <= position && position < NUM_COLORS) {
@@ -302,5 +296,3 @@ const int* fn_8020C000(int no) {
     }
     return 0;
 }
-
-}  // extern "C"

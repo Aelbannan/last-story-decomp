@@ -10,7 +10,7 @@
 #include <math.h>
 #include <revolution/GX.h>
 
-extern "C" void fn_800A981C(const GXTexObj* source, unsigned char* destination, int width, int height, int format,
+void fn_800A981C(const GXTexObj* source, unsigned char* destination, int width, int height, int format,
                             float x, float y, const float* kernel, int isOneSided) {
     float defaultKernel[5] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     GXInvalidateTexAll();

@@ -94,8 +94,6 @@ const T* FindMapLinkLine(int sceneNo, int flag, const T* lines, int num) {
     return 0;
 }
 
-extern "C" {
-
 void fn_802150F0() {
     atn::Csv csv;
     int size;
@@ -311,5 +309,3 @@ int fn_80216954(int index) {
 }
 
 int fn_80216988() { return sIds.size(); }
-
-}  // extern "C"

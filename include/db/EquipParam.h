@@ -102,7 +102,6 @@ EquipParam* GetArmorByItemId(int id);                 // 0x8020EFEC, 0 if there 
 }  // namespace db
 
 // Counterparts for weapons that have no name in LastWorld_tools.rso.
-extern "C" {
 void fn_80204E54();                                // reads weapon_param.csv and its texts
 void fn_8020689C();                                // reads the texts alone
 int fn_80206D18(const ArmsParam* weapon, int player, int slot);  // can this player type use it
@@ -115,6 +114,5 @@ ArmsParam* fn_80206B14(int category, int number);  // 0 if there is none
 int fn_80206BE4(const ArmsParam* weapon);          // id of its item, 0 without a weapon
 void fn_80206F44();                                // reads weapon_effect.csv
 WeaponEffect* fn_802072AC(int category, int number);  // 0 if the weapon has none
-}
 
 #endif  // DB_EQUIPPARAM_H

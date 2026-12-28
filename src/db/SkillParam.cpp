@@ -20,7 +20,7 @@ static wchar_t* sSkillText;
 
 }  // namespace db
 
-extern "C" void fn_8021996C() {
+void fn_8021996C() {
     unsigned int size = 0;
     char* data = atn::FileReadBuffer("/boot/skill_param.csv", size, false);
     atn::Csv csv(data, size);
@@ -68,7 +68,7 @@ extern "C" void fn_8021996C() {
     fn_80219C30();
 }
 
-extern "C" void fn_80219C30() {
+void fn_80219C30() {
     if (db::sSkills == 0) {
         return;
     }

@@ -149,7 +149,6 @@ public:
     // Inlined in 0x80183618. The name is descriptive.
     const gs::WarpPoint* FindPoint(int id) { return mUnk10D8->FindPoint(id); }
 
-    GameCamera& fn_80122550() { return mCamera; }  // 0x80122550, weak, name unknown
     void SetShake(int frame, float x, float y) { mCamera.SetShake(frame, x, y); }
 
     void SetUnk8A0(CharaTask* chara) { mCamera.mTarget = chara; }
@@ -250,7 +249,7 @@ public:
     bool IsBattle() const;                // mUnk5638 == 0; 28 callers
     void fn_80371320(PlayerTask* player);         // passes the value to the GamePauseTask
     bool fn_8036DAA8(CharaTask* chara);   // sets mUnk56D8 if nothing else is running
-    void fn_8037177C();                   // clears mUnk5768, mUnk5774 and mUnk5770
+    void fn_8037177C();                   // clears mUnk5768 and mUnk5770
     bool fn_803754C4() const;             // the camp menu exists and is not frozen
     bool fn_80376150() const;              // the map exists, flag 4 is 0 and the area of the map is not 1
     const StrategyAi* fn_80375254() const;              // looks up mUnk5644 and mUnk5640, then 0 and mUnk5640

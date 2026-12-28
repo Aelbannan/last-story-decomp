@@ -28,8 +28,6 @@ static Unk8010DB88 sBehaviors[BEHAVIOR_NUM];
 
 using namespace Event;
 
-extern "C" {
-
 // 0x8010D98C
 void fn_8010D98C() {
     for (int i = 0; i < BEHAVIOR_NUM; i++) {
@@ -43,6 +41,4 @@ void fn_8010D98C() {
 // 0x8010DB54
 ActionProcessor* fn_8010DB54(int type) {
     return sBehaviors[type];
-}
-
 }

@@ -9,9 +9,7 @@ struct LevelEquip {
     int mCrossbowId;      // +0x20
 };
 
-extern "C" {
 void fn_8021414C();                                  // reads the file
-}
 
 namespace db {
 int GetLevelWeaponIdByLevel(int level, int type);           // 0x80214394: 0 if there is none

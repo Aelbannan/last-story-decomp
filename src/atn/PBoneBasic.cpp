@@ -8,7 +8,7 @@
 #include "Unk80081DC8.h"
 
 // The game also computes the rotation of dir with the general helper and never reads it.
-extern "C" void fn_800A73A4(atn::Vector3& out, atn::Vector3& dir) {
+void fn_800A73A4(atn::Vector3& out, atn::Vector3& dir) {
     if (atn::fn_80011220(dir.x) < FLT_EPSILON) {
         out.y = dir.z > 0.0f ? M_PI / 2 : -M_PI / 2;
         out.z = 0.0f;

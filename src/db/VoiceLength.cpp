@@ -37,8 +37,6 @@ static inline const VoiceLength* FindVoiceLength(const char* name) {
     return 0;
 }
 
-extern "C" {
-
 void fn_8021F100() {
     atn::Csv csv;
     if (sTable != 0) {
@@ -72,8 +70,6 @@ void fn_8021F100() {
     }
     atn::Loader::sInstance->FreeFile(data);
 }
-
-}  // extern "C"
 
 int db::GetVoiceLength(const char* name) {
     const VoiceLength* length = FindVoiceLength(name);

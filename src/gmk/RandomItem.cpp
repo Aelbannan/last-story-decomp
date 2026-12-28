@@ -30,7 +30,6 @@
 #include "db/TreasureBoxParam.h"
 #include "gmk/Visibility.h"
 
-// Functions that are not decompiled yet, called through their current symbols.
 namespace gmk {
 
 static const char* const SE_NAMES[] = {"SE_UICOM_011", "SE_UICOM_008"};

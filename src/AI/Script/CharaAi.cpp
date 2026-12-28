@@ -8,7 +8,6 @@
 
 #include <stdlib.h>
 
-extern "C" {
 int fn_8001FB08();
 int fn_800209F0();
 int fn_80023C84();
@@ -28,7 +27,6 @@ int fn_8003D298(int guardHp, int waitHp);
 int fn_8003D3F8();
 int fn_8003D6E8();
 int fn_8003DBA4();
-}
 
 ScriptInput lbl_807C68C0;
 ScriptOutput lbl_807C6A40;

@@ -15,8 +15,6 @@ static const char* const sNoName = "";
 static BgmIdTable* sBgmIds;
 static int sBgmIdNum;
 
-extern "C" {
-
 void fn_80207CC0() {
     atn::Csv csv;
     if (sBgmIds != 0) {
@@ -67,5 +65,3 @@ int fn_80207F34(int id) {
     }
     return 0;
 }
-
-}  // extern "C"

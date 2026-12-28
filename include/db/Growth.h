@@ -58,10 +58,8 @@ const Skill* GetPlayerSkill(int playerType, int level, int index);   // 0x802194
 
 }  // namespace db
 
-extern "C" {
 void fn_8021AAB8();                          // reads /boot/skill_growth.csv and skill_growth_text_xx.u16
 int fn_8021AF98(int growthId);               // id of the skill of a SkillGrowth, 0 if there is none
 const db::Skill* fn_8021AFF4(int growthId);  // the skill of a SkillGrowth, 0 if there is none
-}
 
 #endif  // DB_GROWTH_H

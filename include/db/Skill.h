@@ -100,7 +100,6 @@ const Skill* GetSkill(int id);   // 0x80219E6C, 0 if there is none
 
 // Tests of SkillBase::mType, false for a null pointer. One of them is db::IsMagicSkill
 // (LastWorld_tools.rso), but which one is not proven.
-extern "C" {
 void fn_8021996C();                           // reads skill_param.csv and its texts
 void fn_80219C30();                           // reads the texts alone
 int fn_8021A684(const db::SkillBase* skill);  // 0 or 1
@@ -114,6 +113,5 @@ int fn_8021A984(const db::SkillBase* skill);  // 5
 int fn_8021A9A8(const db::SkillBase* skill);  // 6
 int fn_8021A9CC(const db::SkillBase* skill);  // 4 to 6
 int fn_8021AA48(const db::SkillBase* skill);  // 2 or 5, with the flag 0x20 of mUnkAC
-}
 
 #endif  // DB_SKILL_H

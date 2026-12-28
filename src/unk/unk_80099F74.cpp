@@ -9,8 +9,6 @@
 
 namespace atn {
 
-extern "C" {
-
 // Sums of two or three weighted matrices. Inline asm: the original loads whole matrices as pairs with the update forms
 // and scales them with ps_muls0, which the compiler does not make from C++.
 // 0x80099F74
@@ -124,8 +122,6 @@ loop:
     blr
 }
 
-}
-
 // Reads the blends through two buffers in the locked cache: one is filled while the other is in use.
 template <int Num>
 class BlendReader {
@@ -166,8 +162,6 @@ private:
     MatrixBlend<Num>* mBuffers[2];
     int mOffsets[2];
 };
-
-extern "C" {
 
 // 0x8009A0F8
 void fn_8009A0F8(Matrix3x4* palette, const Matrix3x4* matrices, const MatrixBlend<2>* blends, int count) {
@@ -253,8 +247,6 @@ void fn_8009A5A8(NodeMatrixParam* param, const Matrix3x4* matrix, const MotionBu
     }
 }
 
-}
-
 // ModelNodeVariation::mUnk04
 enum VariationFlag {
     VARIATION_TRANSLATION = 1,
@@ -280,8 +272,6 @@ static inline Matrix3x4 MakeMatrix(const Quaternion& rotation, const Vector3& tr
     matrix.SetTranslation(translation);
     return matrix;
 }
-
-extern "C" {
 
 // 0x8009A5CC
 void fn_8009A5CC(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, const Matrix3x4* parentScale) {
@@ -453,8 +443,6 @@ void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer,
         }
         nodeNo = node->mNextNo;
     }
-}
-
 }
 
 }  // namespace atn

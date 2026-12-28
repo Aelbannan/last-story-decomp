@@ -17,8 +17,6 @@ enum { NUM_PLAYER_TYPES = 7, NUM_ENTRIES = 30 };
 static PlayerPriority* sProtectorPriorities;
 static PlayerPriority* sWeaponPriorities;
 
-extern "C" {
-
 void fn_802188B4(atn::Csv* csv, PlayerPriority* priority) {
     priority->mPlayerType = atn::atoi(csv->GetNextCell());
     const char* cell;
@@ -75,5 +73,3 @@ void fn_802189EC() {
 const PlayerPriority* fn_80218BB4(int playerType) { return &sProtectorPriorities[playerType]; }
 
 const PlayerPriority* fn_80218BC4(int playerType) { return &sWeaponPriorities[playerType]; }
-
-}  // extern "C"

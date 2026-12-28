@@ -427,14 +427,12 @@ void NewCampPartsBase::VFunc14(atn::MindowsFolder* folder) {
     pageFolder->AddVector3("BasePos", &mBasePos, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
 }
 
-extern "C" {
 void fn_80511668(int type);
 
 // Called before the parts of a layout are drawn; they color the texts that the cursor marks.
 void fn_8051166C(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
 void fn_80511708(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
 void fn_80511710(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
-}
 
 void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step) {
     if (anime != 0) {

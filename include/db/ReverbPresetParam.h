@@ -20,6 +20,6 @@ struct ReverbPresetParam {
 
 }  // namespace db
 
-extern "C" void fn_802196D0();  // reads /boot/reverb_preset_param.csv
+void fn_802196D0();  // reads /boot/reverb_preset_param.csv
 
 #endif  // DB_REVERBPRESETPARAM_H

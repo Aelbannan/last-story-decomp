@@ -57,7 +57,6 @@ struct MerchantItemTable {
     float mRates[NUM_MERCHANT_ITEMS];   // +0x0C8
 };
 
-extern "C" {
 void fn_8021CF8C();  // reads /boot/random_item_table.csv
 void fn_8021DBEC();  // reads /boot/marchant_item_table.csv
 
@@ -69,6 +68,5 @@ const MerchantItemTable* fn_8021DE88(int chapter);          // 0 if there is non
 int fn_8021D770(const RandomItemTable* table, int* itemId, char* name, int level);  // name may be 0
 int fn_8021D9D4(const WindyItemTable* table, int* itemId, char* name, int level);
 int fn_8021DECC(const MerchantItemTable* table, int* itemId, int* value48, int* value88);
-}
 
 #endif  // DB_RANDOMITEMTABLE_H

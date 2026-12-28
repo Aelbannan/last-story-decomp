@@ -56,7 +56,7 @@ public:
         int mUnk54;           // +0x54, EffectManager::mUnkEC
         unsigned int mUnk58;  // +0x58, result of 0x802346B4
         int mUnk5C;           // +0x5C
-        int mUnk60;           // +0x60, EffectManager::mUnkB8
+        int mUnk60;           // +0x60, for EffectManager::SetUnkB8
     };
 
     virtual void VFunc00(const Param& param) = 0;  // slot 0, name unknown
@@ -166,8 +166,6 @@ public:
     void PlayEx(const EffFile* eff, const Vector3* position, const Vector3* rotation, float scale) {
         PlayEx(eff, -1, 0, 0, position, rotation, scale, 0, 0, -1, 1);
     }
-
-    void fn_800F84D0(int a) { mDirector.mUnk6C = a; }  // 0x800F84D0, weak, name unknown
 
     void ClearUnkEC(int flags) { mUnkEC &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
     // 0x8026607C; the last argument of the call above is given by the caller.

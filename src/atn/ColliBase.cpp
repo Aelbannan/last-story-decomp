@@ -15,7 +15,7 @@
 
 // Starts at the constructor of ColliBase (0x80056DB8). The classes share one source file: their dtors are
 // emitted together at the end (0x800593F4-0x80059660) and their vtables sit in reverse class
-// order at 0x80777588-0x807776C8. Functions that are not written yet are left out.
+// order at 0x80777588-0x807776C8.
 namespace atn {
 
 ColliBase::ColliBase(int type)

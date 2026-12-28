@@ -8,7 +8,7 @@ static inline NB_LINK* GetItem(NB_LINK* items, int size, int index) {
 }
 
 // 0x8023793C
-extern "C" void fn_8023793C(NB_LINK** used, NB_LINK** free, NB_LINK* items, int size, int num) {
+void fn_8023793C(NB_LINK** used, NB_LINK** free, NB_LINK* items, int size, int num) {
     *used = 0;
     *free = items;
     items->mPrev = 0;
@@ -25,7 +25,7 @@ extern "C" void fn_8023793C(NB_LINK** used, NB_LINK** free, NB_LINK* items, int 
 }
 
 // 0x80237B20
-extern "C" NB_LINK* fn_80237B20(NB_LINK** list, NB_LINK* node, int atEnd) {
+NB_LINK* fn_80237B20(NB_LINK** list, NB_LINK* node, int atEnd) {
     NB_LINK* other = *list;
     if (other == 0) {
         node->mPrev = 0;
@@ -67,7 +67,7 @@ static inline void Remove(NB_LINK** list, NB_LINK* node) {
 }
 
 // 0x80237B8C
-extern "C" NB_LINK* fn_80237B8C(NB_LINK** used, NB_LINK** free, int steal) {
+NB_LINK* fn_80237B8C(NB_LINK** used, NB_LINK** free, int steal) {
     NB_LINK* node = *free;
     if (node != 0) {
         Remove(free, node);
@@ -83,7 +83,7 @@ extern "C" NB_LINK* fn_80237B8C(NB_LINK** used, NB_LINK** free, int steal) {
 }
 
 // 0x80237C88
-extern "C" void fn_80237C88(NB_LINK** from, NB_LINK** to, NB_LINK* node) {
+void fn_80237C88(NB_LINK** from, NB_LINK** to, NB_LINK* node) {
     Remove(from, node);
     fn_80237B20(to, node, 0);
 }

@@ -6,8 +6,6 @@
 #include "EnemyTask.h"
 #include "EventHookList.h"
 
-// Shows or hides the weapon; looks like a method of CharaTask or BattleCharaTask (not written yet).
-
 namespace MP {
 
 // Character that is controlled by another console. The only instance is that for EnemyTask, created in 0x804DE888

@@ -15,8 +15,6 @@ static const char* const sFileName = "/boot/level_equip_table.csv";
 static LevelEquip* sTable;
 static int sTableNum;
 
-extern "C" {
-
 void fn_8021414C() {
     atn::Csv csv;
     if (sTable != 0) {
@@ -66,8 +64,6 @@ void fn_8021414C() {
     }
     atn::Loader::sInstance->FreeFile(data);
 }
-
-}  // extern "C"
 
 namespace db {
 

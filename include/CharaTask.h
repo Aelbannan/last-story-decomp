@@ -650,12 +650,10 @@ public:
     int GetUnk12A7_20() const { return mUnk12A7_20; }                  // 0x80139ED0
     int GetUnk12A7_10() const { return mUnk12A7_10; }                  // 0x80139EDC
     int GetUnk54C_40() const { return (mUnk54C >> 6) & 1; }            // 0x80139EE8
-    int GetUnk54C_2000() const { return (mUnk54C >> 13) & 1; }         // 0x803D6EA0
     bool fn_80139F04() const { return mUnk1400.size() >= 2; }          // 0x80139F04
     int GetUnkC54() const { return mUnkC54; }                          // 0x80139EFC
     int GetPrevCtrlMode() const { return mPrevCtrlMode; }              // 0x8013A150
     bool fn_8013C404(unsigned int mask) const { return (mUnk54C & mask) == mask; }  // 0x8013C404
-    void fn_803396EC(unsigned int mask) { mUnk54C |= mask; }           // 0x803396EC
     void ClearUnk54C(unsigned int mask) { mUnk54C &= ~mask; }          // inlined in 0x803F9624, name descriptive
     float GetUnk5B0() const { return mUnk5B0; }                        // 0x8013C42C
     float GetUnk5B4() const { return mUnk5B4; }                        // inlined in 0x8017C4C4, name descriptive

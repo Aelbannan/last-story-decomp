@@ -26,7 +26,6 @@
 #include "db/Skill.h"
 #include "db/VoiceTable.h"
 
-// Functions that are not decompiled yet, called through their current symbols.
 namespace chr {
 
 // Square of the length without y.

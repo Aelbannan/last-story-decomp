@@ -14,8 +14,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-
 inline void EnemySeaLizerd::FinishAction() {
     mActionMode = 0;
     fn_8015495C(0, 1, 1, 1);

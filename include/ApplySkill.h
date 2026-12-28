@@ -60,7 +60,6 @@ int ApplySkillGround(ApplyResult* result, const db::Skill* skill, CharaTask* att
 
 }  // namespace Battle
 
-extern "C" {
 // The same for an item.
 int fn_8003F1E4(Battle::ApplyResult* result, const db::Item* item, CharaTask* attacker, CharaTask* target,
                 unsigned int flags);
@@ -88,6 +87,5 @@ int fn_80040B44(Battle::ApplyResult* result, const db::SkillBase* skill, CharaSt
 int fn_800413EC(int kind, const CharaTask* attacker, const CharaTask* target);  // of a player character
 int fn_800417E8(int kind, const CharaTask* attacker, const CharaTask* target);  // of the others
 int fn_80041A28(int kind, const CharaTask* attacker, const CharaTask* target);
-}
 
 #endif  // APPLYSKILL_H

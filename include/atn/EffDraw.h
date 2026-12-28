@@ -74,33 +74,30 @@ struct DrawModel : DrawItem {
     Scene* mScene;        // +0x58
 };
 
-}  // namespace eff
-}  // namespace atn
-
 // Drawing lists of the effects. The names are unknown.
-extern "C" {
 // Creates the lists. The number of the vertices is eight for every strip if it is negative.
 void fn_80234A8C(int stripNum, int modelNum, int screenNum, int vertexNum);
 // Reserves vertices, 0 if there are not enough left.
-atn::eff::Vertex* fn_80234C84(int num);
+Vertex* fn_80234C84(int num);
 // Draws the models and the strips.
 void fn_80234CD8();
 // Draws the strips that change the picture behind them.
 void fn_80235BF8();
 // Advances the effects.
-void fn_8023686C(atn::eff::NB_EFF_DIRECTOR* director, float step);
+void fn_8023686C(NB_EFF_DIRECTOR* director, float step);
 // Draws the effects.
-void fn_802368B0(atn::eff::NB_EFF_DIRECTOR* director, int arg1);
+void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1);
 // Sends a strip to GX. A normal, if wanted, lies between the direction to the camera and the one away from the center.
-void fn_80236938(int num, const atn::eff::Vertex* vertices, const atn::Color* color, const atn::Vector3* center,
-                 int hasNormal);
+void fn_80236938(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal);
 // Adds a strip of vertices.
-void fn_80236B84(int num, const atn::eff::Vertex* vertices, const atn::Texture* texture, const atn::Texture* texture2,
-                 const atn::Color* color, unsigned int flags, float arg6, int billboard, const atn::Matrix3x4* view,
-                 const atn::Scene* scene);
+void fn_80236B84(int num, const Vertex* vertices, const Texture* texture, const Texture* texture2,
+                 const Color* color, unsigned int flags, float arg6, int billboard, const Matrix3x4* view,
+                 const Scene* scene);
 // Adds a model.
-void fn_80236FFC(const atn::Matrix3x4* matrix, atn::ModelBase* model, const atn::Color* color, unsigned int flags,
-                 const float* arg4, const atn::Matrix3x4* view, atn::Scene* scene);
-}
+void fn_80236FFC(const Matrix3x4* matrix, ModelBase* model, const Color* color, unsigned int flags,
+                 const float* arg4, const Matrix3x4* view, Scene* scene);
+
+}  // namespace eff
+}  // namespace atn
 
 #endif  // ATN_EFFDRAW_H

@@ -59,7 +59,7 @@ static inline int FindItemUser(const char* name) {
     return 0;
 }
 
-extern "C" void fn_80210ACC() {
+void fn_80210ACC() {
     unsigned int size = 0;
     char* data = atn::FileReadBuffer("/boot/item_param.csv", size, false);
     atn::Csv csv(data, size);
@@ -154,7 +154,7 @@ extern "C" void fn_80210ACC() {
     fn_80211244();
 }
 
-extern "C" void fn_80211244() {
+void fn_80211244() {
     if (db::sItems == 0) {
         return;
     }
@@ -211,7 +211,7 @@ Item* GetItemByIndex(int index) {
 
 }  // namespace db
 
-extern "C" int fn_8021150C(int id) {
+int fn_8021150C(int id) {
     for (int i = 0; i < db::sItemNum; i++) {
         if (id == db::sItems[i].mId) {
             return i;
@@ -234,8 +234,6 @@ Item::Item()
 }
 
 }  // namespace db
-
-extern "C" {
 
 int fn_80211648(const db::Item* item) {
     if (item->mUnkBC == 0 || item->mUnkBC == 8) {
@@ -435,5 +433,4 @@ void fn_80212C34(EquipParam* result, const EquipParam* armor, int num) {
         result->mUnk08 += points * rate;
         result->mUnk0C += points * (1.0f - rate);
     }
-}
 }

@@ -27,7 +27,7 @@ static inline int GetFusedMode(const char* name) {
     return -1;
 }
 
-extern "C" void fn_802196D0() {
+void fn_802196D0() {
     atn::Csv csv;
     if (sPresets != 0) {
         return;

@@ -32,8 +32,6 @@
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
-// Functions without a declaration in the shared headers; the names are unknown.
-
 static atn::Color sLightColor(0.8f, 0.8f, 0.8f, 1.0f);
 
 // Inlined; the name is descriptive.

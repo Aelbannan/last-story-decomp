@@ -26,7 +26,7 @@ private:
 
 } // namespace atn
 
-extern "C" atn::Unk8087EE94* lbl_8087EE94;
+extern atn::Unk8087EE94* lbl_8087EE94;
 
 namespace atn {
 

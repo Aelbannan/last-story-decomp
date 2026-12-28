@@ -48,12 +48,10 @@ int IsRareItem(const Item* item, int mapType, int mapNo, int subNo);
 
 }  // namespace db
 
-extern "C" {
 // Splits a name like "ws001"; 0 without a name.
 int fn_80212F68(const char* name, int& type, int& kind, int& no);
 void fn_802130BC();                                                     // reads the file
 const db::ItemRare* fn_80213B08(int mapType, int mapNo, int subNo);     // 0 if there is none
 int fn_80213B78(int id, int mapType, int mapNo, int subNo);             // the same as db::IsRareItem for an item id
-}
 
 #endif  // DB_ITEMRARE_H

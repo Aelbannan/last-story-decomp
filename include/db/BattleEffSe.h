@@ -22,11 +22,9 @@ struct BattleEffSe {
 
 }  // namespace db
 
-extern "C" {
 void fn_802078C4();                                             // reads /boot/battle_eff_se_table.csv
 int fn_80207C00();                                              // number of records
 const db::BattleEffSe* fn_80207C08(int index);                  // 0 if there is none
 int fn_80207C34(const db::BattleEffSe* record, int number);     // does the record count for the number
-}
 
 #endif  // DB_BATTLEEFFSE_H

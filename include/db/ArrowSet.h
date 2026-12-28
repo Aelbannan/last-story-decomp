@@ -10,9 +10,7 @@ struct ArrowSet {
     atn::SimpleArray<int> mUnk04;  // +0x04, the numbers from column 3 on
 };
 
-extern "C" {
 void fn_80207310();                      // reads /boot/arrow_set.csv
 const ArrowSet* fn_8020787C(int id);     // 0 if there is none
-}
 
 #endif  // DB_ARROWSET_H

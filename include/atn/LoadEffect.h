@@ -18,7 +18,7 @@ struct EffectEntry {
     char mName80[0x84];          // +0x80: second file: material of the model or second texture
     unsigned int mType104;       // +0x104: 1 model, 2 two textures, otherwise one texture
     int mFrameNum;               // +0x108: frames of the texture animation (0x8022D790)
-    float mUnk10C;               // +0x10C: mFrameNum * mTexSize.x (0x8022D754)
+    float mUnk10C;               // +0x10C: mFrameNum * mTexRect[2] (0x8022D754)
     float mCenter[2];            // +0x110: center of the rectangle, 0 to 1 (0x8022DF04)
     float mTexRect[4];           // +0x118: position and size of the first frame
     unsigned int mRandomFrame;   // +0x128: 1 to begin with a random frame (0x80230808)
@@ -96,12 +96,12 @@ struct EffectParam {
     Color mColorAdd;              // +0x1B4
     Color mColorScale;            // +0x1C4
     Color mColorRandom;           // +0x1D4
-    float mUnk1E4;                // +0x1E4: for Particle::mUnkCC
+    float mUnk1E4;                // +0x1E4: for eff::NB_PTCL::mUnkCC
     unsigned char mUnk1E8[4];     // +0x1E8
     float mUnk1EC;                // +0x1EC
     float mUnk1F0;                // +0x1F0
     float mUnk1F4;                // +0x1F4
-    Vector3 mUnk1F8;              // +0x1F8: for Particle::mUnkD0
+    Vector3 mUnk1F8;              // +0x1F8: for eff::NB_PTCL::mUnkD0
     unsigned char mUnk204[0xC];   // +0x204
     Vector3 mUnk210;              // +0x210
     Vector3 mUnk21C;              // +0x21C
@@ -193,17 +193,18 @@ public:
     int mUnkA0;      // +0xA0
 };
 
+namespace eff {
+// Prepares the texture animation of an element.
+void fn_8022D754(EffectEntry* entry);
+} // namespace eff
+
 } // namespace atn
 
-extern "C" {
 // Last frame of an effect, 0 if it does not end. The particles are made for frame frames if that is not 0.
 int fn_802386FC(const atn::EffectSub* sub, int frame);
 // Turns the byte order of a file and fills sub with it; 0 if the version is too old.
 int fn_80239030(atn::EffectFile* file, atn::EffectSub* sub);
 // Frees what 0x80239030 has allocated.
 void fn_802396A0(atn::EffectSub* sub);
-// Prepares the texture animation of an element.
-void fn_8022D754(atn::EffectEntry* entry);
-}
 
 #endif // ATN_LOADEFFECT_H

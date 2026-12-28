@@ -13,8 +13,6 @@ static const char* const sFileName = "/boot/battle_eff_se_table.csv";
 static db::BattleEffSe* sBattleEffSes;
 static int sBattleEffSeNum;
 
-extern "C" {
-
 void fn_802078C4() {
     int size = 0;
     char* data = atn::Loader::sInstance->ReadFile(sFileName, &size, 0x20);
@@ -80,5 +78,3 @@ int fn_80207C34(const db::BattleEffSe* record, int number) {
     }
     return result;
 }
-
-}  // extern "C"

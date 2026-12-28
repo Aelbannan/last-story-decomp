@@ -34,7 +34,6 @@ private:
 extern CharaTask* lbl_8087EE60;            // the character whose script runs
 extern TeamAIManager::Team* lbl_8087EE64;  // its team
 
-extern "C" {
 void fn_800142C4(CharaTask* chara);
 void fn_800142CC(TeamAIManager::Team* team);
 // Frames that are added to a waiting time while the character is slow, for a friend and for an enemy.
@@ -91,6 +90,5 @@ void fn_8001C1B4();                  // makes the scripts
 void fn_8001C1B8();                  // deletes them
 void fn_8001C1BC();
 void fn_8001C1C0(const char* name);  // runs the script with this name
-}
 
 #endif  // AI_SCRIPT_SCRIPTLIBRARY_H

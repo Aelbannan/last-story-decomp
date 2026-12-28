@@ -56,7 +56,7 @@ private:
     PairMap mPairs;  // +0x10
 };
 
-extern "C" void fn_800A09D0(short* curveNos, const Model* model, const Motion& motion) {
+void fn_800A09D0(short* curveNos, const Model* model, const Motion& motion) {
     const ModelChunk* chunk = model->mLod[0].mChunk;
     int nodeCount = chunk->mNodeCount;
     const ModelChunk::NodeName* names = chunk->mNodeNames;

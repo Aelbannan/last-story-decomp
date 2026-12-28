@@ -17,9 +17,7 @@ struct VoiceTable {
     int mUnk15C[UNK_NUM];                              // +0x15C
 };
 
-extern "C" {
 void fn_8021F47C();                               // reads /boot/voice_table.csv
 const VoiceTable* fn_8021FC00(const char* name);  // by the number in the name, 0 if there is none
-}
 
 #endif  // DB_VOICETABLE_H

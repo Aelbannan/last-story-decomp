@@ -22,8 +22,6 @@ static int sWindyTableNum;
 static MerchantItemTable* sMerchantTables;
 static int sMerchantTableNum;
 
-extern "C" {
-
 void fn_8021CF8C() {
     atn::Csv csv;
     if (sRandomTables != 0) {
@@ -264,5 +262,3 @@ int fn_8021DECC(const MerchantItemTable* table, int* itemId, int* value48, int* 
     }
     return 0;
 }
-
-}  // extern "C"

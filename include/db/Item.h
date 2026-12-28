@@ -40,7 +40,6 @@ Item* GetItemByIndex(int index);  // 0x802114E0
 struct ArmsParam;
 struct EquipParam;
 
-extern "C" {
 void fn_80210ACC();                                 // reads item_param.csv and its texts
 void fn_80211244();                                 // reads the texts alone
 int fn_80211648(const db::Item* item);
@@ -53,6 +52,5 @@ void fn_80212714(db::Item* item);                   // gives the record of an up
 void fn_80212790();                                 // gives all of them back
 void fn_80212840(ArmsParam* result, const ArmsParam* weapon, int num);     // makes a weapon with num more upgrades
 void fn_80212C34(EquipParam* result, const EquipParam* armor, int num);    // the same for armor
-}
 
 #endif  // DB_ITEM_H

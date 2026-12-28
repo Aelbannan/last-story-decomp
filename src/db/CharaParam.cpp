@@ -26,7 +26,7 @@ static CharaParam* sCharaParams;
 static int sCharaParamNum;
 
 // Index of the text in the list, 0 if it is not there.
-extern "C" int fn_802098E0(const char* text, const char* const* words, int num) {
+int fn_802098E0(const char* text, const char* const* words, int num) {
     for (int i = 0; i < num; i++) {
         if (strcmp(text, words[i]) == 0) {
             return i;
@@ -35,7 +35,7 @@ extern "C" int fn_802098E0(const char* text, const char* const* words, int num) 
     return 0;
 }
 
-extern "C" void fn_80209960() {
+void fn_80209960() {
     int size = 0;
     atn::Csv csv;
     if (sCharaParams != 0) {

@@ -30,7 +30,6 @@ struct OptionList {
 
 }  // namespace db
 
-extern "C" {
 // Colours of the parts from eight palette numbers, one per category.
 void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo& info, CostumeEditParam* param);
 void fn_8020C5D4(db::CostumeEditInfo& info, const char* data, unsigned int size);  // reads the text file
@@ -41,6 +40,5 @@ void fn_8020D688();                                 // reads database/cosedit/op
 db::OptionList* fn_8020DB18(int category, int place);
 void fn_8020DB58();                                 // reads database/cosedit/option/pc_set_%c_level.csv
 void fn_8020DE0C(db::CostumeEditInfo& info, const char* name);  // shows the parts of the level in the name
-}
 
 #endif  // DB_COSTUMEEDIT_H

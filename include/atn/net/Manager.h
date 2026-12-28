@@ -25,7 +25,7 @@ class PacketPack;
 
 // The session and its messages, set by the constructor of MP::Manager2. They have the types of the base classes: the
 // slots 1 and 3 of MP::ManagerMP come with its vtable (0x804FC26C, 0x804FC294), so no caller names them.
-extern "C" atn::net::Manager* lbl_8087F628;
+extern atn::net::Manager* lbl_8087F628;
 extern atn::net::PacketPack* lbl_8087F62C;
 
 namespace atn {
@@ -262,7 +262,7 @@ public:
     // One console of the session, sizeof 0x34. It is also the contents of message 6. The names of the nested types are
     // descriptive.
     struct Player : FuncMessagePayload {
-        Player() : mId(0xFF), mUnk04(0), mUnk08(0), mFlags(0), mUnk30(0) { wcscpy(mName, L"<none>"); }  // 0x804D0428
+        Player() : mId(0xFF), mUnk04(0), mUnk08(0), mFlags(0), mUnk30(0) { wcscpy(mName, L"<none>"); }  // inlined at 0x804D0428
 
         unsigned char mId;  // +0x00: 0xFF if there is none
         int mUnk04;         // +0x04

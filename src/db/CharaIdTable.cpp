@@ -20,8 +20,6 @@ static unsigned int sCharaIdNum;
 static wchar_t* sTextBuffer;
 static char* sNameBuffer;
 
-extern "C" {
-
 // Kind of an id name, 0 for a player character.
 int fn_80208748(const char* name) {
     if (strncmp(name, "np", 2) == 0 || strncmp(name, "an", 2) == 0) {
@@ -176,8 +174,6 @@ int fn_80209184(const wchar_t* name) {
     return id;
 }
 
-}  // extern "C"
-
 const CharaIdTable* fn_802091E8(int playerType) {
     return db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
 }
@@ -202,7 +198,7 @@ const CharaIdTable* GetCharaIdTableFromIndex(int index) {
 
 }  // namespace db
 
-extern "C" bool fn_802092C0(char* path, const char* name) {
+bool fn_802092C0(char* path, const char* name) {
     sprintf(path, "/data/character/%s.chr", name);
     return true;
 }

@@ -22,20 +22,14 @@
 #include <string.h>
 
 // The sound library reads these; their names are unknown.
-extern "C" {
 int lbl_8087EE80;                  // 0x8087EE80: a read of nw4r::snd::DvdSoundArchive has ended
 int lbl_8087EE84;                  // 0x8087EE84: its result
 unsigned int* lbl_8087EE88;        // 0x8087EE88: one bit for each sound that has the third column of the table
 char* lbl_8087EE8C;                // 0x8087EE8C: "stream"
-}
 
-namespace atn {
+atn::AudioDevice* atn::AudioDevice::instance_;
 
-AudioDevice* AudioDevice::instance_;
-
-extern "C" {
-Unk8087EE94* lbl_8087EE94;
-}
+atn::Unk8087EE94* lbl_8087EE94;
 
 // 0x80046220
 static void OnSpeakerSetup(s32, s32) {}
@@ -44,7 +38,7 @@ static void OnSpeakerSetup(s32, s32) {}
 static void OnSpeakerShutdown(s32, s32) {}
 
 // 0x80046228: called by nw4r::snd::DvdSoundArchive while it waits for a read
-extern "C" void fn_80046228() {
+void fn_80046228() {
     if (lbl_8087EE94 != 0) {
         lbl_8087EE94->CallAll();
     }
@@ -52,10 +46,12 @@ extern "C" void fn_80046228() {
 }
 
 // 0x80046398
-extern "C" void fn_80046398(s32 result, DVDFileInfo*) {
+void fn_80046398(s32 result, DVDFileInfo*) {
     lbl_8087EE80 = 1;
     lbl_8087EE84 = result;
 }
+
+namespace atn {
 
 // 0x800463A8
 void AudioDevice::Create() {

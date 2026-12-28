@@ -106,9 +106,8 @@ public:
               mUnk20(-3.0f), mUnk24(1.0f), mColor(0.75f, 0.75f, 0.75f, 1.0f), mUnk38(0.0f, 1.0f, 0.0f), mUnk44(100.0f) {
         }
 
-        void AddParams(MindowsFolder* folder);  // 0x800BB4FC, the name is descriptive
+        void AddParams(MindowsFolder* folder);  // 0x800BB4FC: adds the values to a debug folder, the name is descriptive
         void fn_800BB6C0(CsvTab& csv);  // 0x800BB6C0: reads the values from the map file
-        void fn_800BB4FC(MindowsFolder* folder);  // 0x800BB4FC: adds the values to a debug folder
 
         int mEnabled;    // +0x00
         int mUnk04;      // +0x04
@@ -125,7 +124,7 @@ public:
         float mUnk44;    // +0x44
     };
 
-    // sizeof 0x50. Event::ColorMatrixParam has the same layout.
+    // sizeof 0x50.
     struct ColorMatrix {
         ColorMatrix() : mEnabled(0), mUnk44(0), mUnk48(0), mUnk4C(1.0f) {
             mRow[0] = Vector4(1.0f, 0.0f, 0.0f, 0.0f);

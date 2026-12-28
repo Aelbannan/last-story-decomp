@@ -36,13 +36,11 @@ struct LoadingEnvSe {
 
 }  // namespace db
 
-extern "C" {
 void fn_802144A8();  // reads both files
 const db::LoadingEnvSe* fn_80214ED4(int mapType, int mapNo, int subNo, int no);
 const db::LoadingEnvSe* fn_80214F38(unsigned int soundId);                // 0 if there is none
 unsigned int fn_80214F80(int mapType, int mapNo, int subNo, int no);      // sound of the map, the first one by default
 int fn_80215018(const db::LoadingEnvSe* se, char* dest);                  // name of the group; 0 without a name
 int fn_80215084(const db::LoadingEnvSe* se, char* dest);                  // name of the sound; 0 without a name
-}
 
 #endif  // DB_MAPENVSE_H

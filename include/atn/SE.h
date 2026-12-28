@@ -31,6 +31,6 @@ void fn_800C31EC();                 // 0x800C31EC: releases it
 }  // namespace atn
 
 // Plays a menu sound by its number (name table at 0x807368F8). The original name is unknown.
-extern "C" atn::SoundHandle fn_80117228(int sound);
+atn::SoundHandle fn_80117228(int sound);
 
 #endif  // ATN_SE_H

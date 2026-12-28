@@ -7,9 +7,8 @@
 
 struct GameSaveWriteBuffer;
 
-// sizeof 0x1A0. Constructor 0x803B8C6C, destructor 0x803B8FE8, vtable 0x8078B5A8.
+// sizeof 0x1A0. Constructor inlined in SetTask (0x803B8C6C), destructor 0x803B8FE8, vtable 0x8078B5A8.
 // A member typed int that is only cleared or tested may be a pointer or a flag; addresses name one access.
-
 class GameSaveBackground : public GameSaveLoadBackgroundCommon {
 public:
     explicit GameSaveBackground(atn::Task* parent)

@@ -37,7 +37,7 @@ static inline int GetNumber(const char* name) {
     return atoi(text.c_str());
 }
 
-extern "C" void fn_8021F47C() {
+void fn_8021F47C() {
     int offset;
     char* text;
     char* voice;

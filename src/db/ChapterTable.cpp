@@ -15,7 +15,7 @@ static ChapterTable* sChapters;
 static int sChapterNum;
 
 // Splits a map name: "dgNN__NN" of a dungeon or "twNN" of a town.
-extern "C" void fn_8020805C(const char* name, int* mapType, int* mapNo, int* subNo) {
+void fn_8020805C(const char* name, int* mapType, int* mapNo, int* subNo) {
     if (name == 0 || strlen(name) < 2 || mapType == 0 || mapNo == 0 || subNo == 0) {
         return;
     }
@@ -32,7 +32,7 @@ extern "C" void fn_8020805C(const char* name, int* mapType, int* mapNo, int* sub
     }
 }
 
-extern "C" void fn_80208144() {
+void fn_80208144() {
     if (sChapters != 0) {
         return;
     }

@@ -16,7 +16,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
 
-extern "C" void fn_800AB774(const GXTexObj* source, unsigned char* destination, int width, int height, int format,
+void fn_800AB774(const GXTexObj* source, unsigned char* destination, int width, int height, int format,
                             float angle, float zoom, const float* kernel = 0) {
     float defaultKernel[5] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     GXInvalidateTexAll();

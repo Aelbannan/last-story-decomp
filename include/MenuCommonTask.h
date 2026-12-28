@@ -24,7 +24,7 @@ class D2A_TaskInstanceBase;
 }  // namespace atn
 
 // Warnings, dialogs, cursors, the help line and the button hints that all menus share. sizeof 0x200 (0x804A29C4),
-// constructor 0x804A2A34, vtable 0x807907E0.
+// constructor 0x804A2A34, vtable 0x807907DC.
 class MenuCommonTask : public atn::Task {
 public:
     typedef atn::D2A_TaskInstanceBase<32, 8> Layout;
@@ -131,7 +131,6 @@ public:
 extern MenuCommonTask* lbl_8087F580;  // the instance, the original name is unknown
 
 // Helpers of the menus. Whether they are static members is unknown.
-extern "C" {
 // Start a layout; the second argument is not used. The first two also color the marked texts.
 void fn_804A39EC(atn::D2A_Task* task, float timer, int arg, float step, int loop);
 void fn_804A3A68(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);
@@ -153,7 +152,6 @@ void fn_804A4934(MenuCommonTask::Layout* task, int index, int num, int rowNum);
 // Choose the face of a character from a texture with so many columns and rows.
 void fn_804A4AEC(atn::D2A_Task* task, const CharaIdTable* chara, int columnNum, int rowNum);
 void fn_804A4CE4(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum);
-}
 
 inline MenuCommonTask* MenuCommonTask::GetInstance() {
     return lbl_8087F580;

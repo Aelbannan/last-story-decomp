@@ -201,13 +201,13 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
                 if (command.mType == TYPE_EFP_PLAY || command.mPlayed == 0) {
                     atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
                     if (command.mType == TYPE_EFP_LOOP) {
-                        atn::EffectManager::instance_->fn_800F84D0(1);
+                        atn::EffectManager::instance_->SetUnkB8(1);
                     }
                     atn::eff::nbEffGroup(this, motionNo);
                     atn::EffectManager::instance_->PlayEfp(mEfps[command.mIndex], model, command.mOffset, rotation,
                                                            command.mScale);
                     if (command.mType == TYPE_EFP_LOOP) {
-                        atn::EffectManager::instance_->fn_800F84D0(0);
+                        atn::EffectManager::instance_->SetUnkB8(0);
                     }
                     command.mPlayed = 1;
                 }

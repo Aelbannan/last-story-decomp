@@ -1266,7 +1266,6 @@ void Manager::fn_80481A20() {
 }
 
 // Functions for MapManager::fn_80491528. The second argument is the data of the caller.
-
 static void fn_80481B9C(MapArea* area, void* data) {
     Manager::Unk1AB0* backups = (Manager::Unk1AB0*)data;
     Manager::SceneBackup backup;

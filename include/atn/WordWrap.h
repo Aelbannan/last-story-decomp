@@ -17,7 +17,7 @@ typedef float (*WordWrapWidthCallback)(wchar_t c, const wchar_t** text, float si
 std::wstring fn_800DFB40(const wchar_t* text, float width, float size, bool proportional, int arg4, float spacing,
                          atn::WordWrapWidthCallback callback, bool oneCharacter);
 // The same with one string for each line.
-extern "C" void fn_800E0000(std::vector<std::wstring>& lines, const wchar_t* text, float width, float size,
+void fn_800E0000(std::vector<std::wstring>& lines, const wchar_t* text, float width, float size,
                             bool proportional, int arg5, float spacing, atn::WordWrapWidthCallback callback);
 
 #endif  // ATN_WORDWRAP_H

@@ -92,6 +92,6 @@ private:
 
 }  // namespace atn
 
-extern "C" atn::Unk8087EFE0* lbl_8087EFE0;
+extern atn::Unk8087EFE0* lbl_8087EFE0;
 
 #endif  // ATN_SHADER_H

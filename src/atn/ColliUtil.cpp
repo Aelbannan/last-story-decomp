@@ -9,7 +9,6 @@
 
 // Distances and tests between the collision shapes, 0x80050900-0x80056DB8. The file name is descriptive. It has
 // its own constant pool, and ColliObject calls the small tests here instead of inlining them.
-// Functions that are not written yet are left out.
 namespace atn {
 
 int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& rayA, const ColliSegment& b,

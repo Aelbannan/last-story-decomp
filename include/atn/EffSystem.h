@@ -389,16 +389,15 @@ public:
     int mTrailNum;             // +0x58
     int mVertexNum;            // +0x5C
     int mModelNum;             // +0x60
-    unsigned int mUnk64;       // +0x64: layers that have something to draw, EffectManager::mFlagsB0
+    unsigned int mUnk64;       // +0x64: layers that have something to draw
     int mUnk68;                // +0x68: steps so far
-    int mUnk6C;                // +0x6C: for Emitter::mUnk34, EffectManager::mUnkB8
+    int mUnk6C;                // +0x6C: for Emitter::mUnk34, set by EffectManager::SetUnkB8
     int mUnk70;                // +0x70: for Emitter::mUnk38
-    volatile int mBusy;        // +0x74: EffectManager::mFieldC0
+    volatile int mBusy;        // +0x74: 1 while a function works on the lists of the effects
     int mUnk78;                // +0x78: new emitters get flag 0x20
     int mUnk7C;                // +0x7C: new emitters get flag 0x100
 };
 
-extern "C" {
 void fn_8022C3F0(NB_EFF_DIRECTOR* director);  // 0x8022C3F0: removes what has ended and counts what is left
 void fn_802328DC(int steps);                  // 0x802328DC: steps that a new emitter does at once
 // The next five set and return what the effects that are started next belong to.
@@ -407,7 +406,6 @@ const void* fn_80232B88();
 int fn_80232B90();
 void fn_802346AC(unsigned int id);
 unsigned int fn_802346B4();
-}
 
 // Places a matrix with a locator (0x8022C9C8). Flag 0x40 takes over the largest scale of a matrix.
 void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matrix, Vector3* position,
@@ -417,7 +415,6 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
 }  // namespace atn
 
 // Lists of the effects. A list is the pointer to its first element.
-extern "C" {
 // Puts num elements of the given size into the second list and clears the first.
 void fn_8023793C(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, atn::eff::NB_LINK* items, int size, int num);
 // Adds an element at the front or at the end of a list.
@@ -426,6 +423,5 @@ atn::eff::NB_LINK* fn_80237B20(atn::eff::NB_LINK** list, atn::eff::NB_LINK* node
 atn::eff::NB_LINK* fn_80237B8C(atn::eff::NB_LINK** used, atn::eff::NB_LINK** free, int steal);
 // Moves an element from one list to the front of another.
 void fn_80237C88(atn::eff::NB_LINK** from, atn::eff::NB_LINK** to, atn::eff::NB_LINK* node);
-}
 
 #endif  // ATN_EFFSYSTEM_H

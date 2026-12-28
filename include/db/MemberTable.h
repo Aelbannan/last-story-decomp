@@ -21,9 +21,7 @@ struct MemberTable {
 
 }  // namespace db
 
-extern "C" {
 void fn_802179FC();                              // reads the two files
-}
 
 namespace db {
 MemberTable* GetMember(int chapter);  // 0x80217D9C

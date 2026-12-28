@@ -3,7 +3,7 @@
 using namespace atn;
 
 // 0x802371BC
-extern "C" int fn_802371BC(char* data, const SwapFormat* format) {
+int fn_802371BC(char* data, const SwapFormat* format) {
     int size = 0;
     if (format != 0) {
         while (format->mType != SwapFormat::TYPE_END) {

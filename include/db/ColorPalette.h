@@ -17,7 +17,6 @@ struct ColorPalette {
 
 }  // namespace db
 
-extern "C" {
 void fn_8020B2BC();                                 // reads the four tables of database/cosedit/palette
 void fn_8020BB0C();                                 // reads database/cosedit/preset/edit_preset.csv
 const db::ColorPalette* fn_8020BCEC(int no);        // 0 if there is none, probably db::GetColorPalette
@@ -29,7 +28,6 @@ int fn_8020BE10(int position);                      // the same for the effects
 int fn_8020BE40(int no);                            // position of a colour
 int fn_8020BF20(int no);                            // the same for the effects
 const int* fn_8020C000(int no);                     // eight colours for a member of the party
-}
 
 namespace db {
 const char* GetInvisibleName(int no);  // 0x8020BDAC: "inv_up" or "inv_low"

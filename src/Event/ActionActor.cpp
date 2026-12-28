@@ -19,13 +19,6 @@
 #include "atn/RenderManager.h"
 #include "std/ios_base/Init.h"
 
-extern "C" {
-
-
-// Methods of atn::ModelBase.
-// Sets three colors of the material with this name (+0x18, +0x20 and +0x1C).
-}
-
 // Distance of two points, weak at 0x805523E0.
 inline float fn_805523E0(const atn::Vector3& a, const atn::Vector3& b) {
     return (b - a).fn_8000D3A4();
@@ -61,7 +54,7 @@ inline void Event::Actor::fn_805521DC(const atn::Vector3& direction) {
 }
 
 // Turns a displacement that takes some frames into a velocity.
-extern "C" void fn_8055110C(atn::Vector3* displacement, float frames) {
+void fn_8055110C(atn::Vector3* displacement, float frames) {
     float length = displacement->fn_8000D3A4();
     if (length > 0.0f) {
         float velocity = length / frames;
@@ -73,7 +66,7 @@ extern "C" void fn_8055110C(atn::Vector3* displacement, float frames) {
 }
 
 // Moves the actor of an ActionActorPosition; rest is the number of frames until the fade in is over.
-extern "C" void fn_80551198(Event::Action* action, float rest) {
+void fn_80551198(Event::Action* action, float rest) {
     Event::Section* section = action->fn_805381A4();
     Event::Sequence* sequence = action->fn_805381CC();
     Event::Actor* actor = sequence->fn_80551D24().Find(section->fn_80224618());
@@ -448,7 +441,7 @@ int ActionActorFacial::vfunc1(Action* action, int mode) {
 }  // namespace Event
 
 // Lets the eyes of the actor tremble around a node of another one.
-extern "C" void fn_80553A78(Event::Action* action, float frame) {
+void fn_80553A78(Event::Action* action, float frame) {
     Event::Section* section = action->fn_805381A4();
     Event::Sequence* sequence = action->fn_805381CC();
     Event::Actor* actor = sequence->fn_80551D24().Find(section->fn_80224618());
@@ -476,7 +469,7 @@ extern "C" void fn_80553A78(Event::Action* action, float frame) {
 }
 
 // Moves the eyes a part of the way to the next random direction.
-extern "C" void fn_80553DCC(Event::Action* action, atn::Vector3* offset, const atn::Vector3* goal, int isAngle,
+void fn_80553DCC(Event::Action* action, atn::Vector3* offset, const atn::Vector3* goal, int isAngle,
                             float frames) {
     Event::Section* section = action->fn_805381A4();
     Event::Sequence* sequence = action->fn_805381CC();
@@ -501,7 +494,7 @@ extern "C" void fn_80553DCC(Event::Action* action, atn::Vector3* offset, const a
 }
 
 // Turns the eyes while the action fades in and after it.
-extern "C" void fn_8055408C(Event::Action* action, int length, const atn::Vector3* start, int isAngle, float rest,
+void fn_8055408C(Event::Action* action, int length, const atn::Vector3* start, int isAngle, float rest,
                             float frame) {
     Event::Section* section = action->fn_805381A4();
     Event::Sequence* sequence = action->fn_805381CC();

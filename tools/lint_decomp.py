@@ -482,7 +482,7 @@ _AREA_CALLBACK_LINES = {
 _EFFECT_POINTER_LINE = re.compile(
     r"^(?:.*\b(?:Locator|SetKey|IsGroup|fn_8022FAC4|nbEffGroup|fn_80232B98|fn_80232BEC|fn_80232D04|fn_80232FF4|"
     r"fn_802330A4|fn_80233158|fn_802331B0|fn_80233260)\([^()]*const void\* (?:key|source),.*|"
-    r"    const void\* (?:mKey|mSource);\s*|static const void\* sKey;\s*|extern \"C\" const void\* fn_80232B88\(\) \{\s*|const void\* fn_80232B88\(\);\s*)$"
+    r"    const void\* (?:mKey|mSource);\s*|static const void\* sKey;\s*|const void\* fn_80232B88\(\) \{\s*|const void\* fn_80232B88\(\);\s*)$"
 )
 _EFFECT_POINTER_FILES = ("include/atn/EffSystem.h", "src/atn/EffSystem.cpp")
 

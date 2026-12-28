@@ -194,7 +194,6 @@ public:
 };
 
 // Helpers of the camp menu. Whether they are static members is unknown.
-extern "C" {
 // Start a layout. The arguments are visible, first frame, loop and speed.
 void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
 void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
@@ -202,6 +201,5 @@ void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float 
 // Show level, HP, experience and tension of a character; isFull: the HP are those of the level.
 void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int isFull);
 void fn_80511DA0(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int playerType, int isFull);
-}
 
 #endif  // NEWCAMPPARTSBASE_H

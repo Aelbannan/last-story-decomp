@@ -91,7 +91,7 @@ public:
         atn::RenderConfig::Haze mUnk10C;       // +0x10C
         int mUnk148;                      // +0x148
         atn::Light mLight;                // +0x14C
-        unsigned int mArea;               // +0x190: MapArea::mUnk24, not set for the main scene
+        unsigned int mArea;               // +0x190: MapArea::mNameCrc, not set for the main scene
     };
 
     // Values of the renderer. sizeof 0x2C0.

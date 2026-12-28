@@ -168,7 +168,6 @@ int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if 
 
 }  // namespace db
 
-extern "C" {
 // Copies at most 0x100 characters to buffer + position, stores the address and returns the next position.
 int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);
 void fn_80204958();                                              // reads /boot/ai_table.csv
@@ -195,6 +194,5 @@ int fn_8021921C(const CharaTask* chara, int index);              // id of Player
 void fn_80218BD4();                                              // reads /boot/player_param.csv
 void fn_8020FDEC();                                              // reads /boot/hate_param.csv
 const db::Skill* fn_80219344(const CharaTask* chara, int index);  // of PlayerSkillParam::mSkills at its level, or 0
-}
 
 #endif  // DB_CHARAPARAM_H

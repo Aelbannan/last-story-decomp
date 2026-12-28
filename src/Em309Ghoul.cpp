@@ -32,7 +32,7 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Rotation around y, then x, then z; atn::SetEuler has the other order.
+// Rotation around y, then x, then z; atn::EulerMatrix has the other order.
 static inline void SetEulerYXZ(atn::Matrix3x4& result, const atn::Vector3& rotation) {
     result.SetIdentity();
     if (0.0f != rotation.z) {

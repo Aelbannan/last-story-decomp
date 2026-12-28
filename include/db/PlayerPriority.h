@@ -15,10 +15,8 @@ struct PlayerPriority {
     Entry mEntries[30];  // +0x04
 };
 
-extern "C" {
 void fn_802189EC();  // reads /boot/player_weapon_priority.csv and player_protector_priority.csv
 const PlayerPriority* fn_80218BB4(int playerType);  // for the armor
 const PlayerPriority* fn_80218BC4(int playerType);  // for the weapons
-}
 
 #endif  // DB_PLAYERPRIORITY_H

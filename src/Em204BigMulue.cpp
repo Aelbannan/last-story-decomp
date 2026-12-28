@@ -28,7 +28,6 @@
 #include "gmk/ScriptParam.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
 // Descriptive name. The register use in 0x802AEB08, 0x802B07F0 and 0x802B17AC shows a function with a reference.
 static inline float Abs(const float& value) { return fabsf(value); }
 

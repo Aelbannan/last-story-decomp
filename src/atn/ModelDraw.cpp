@@ -20,10 +20,6 @@
 #include "atn/Shader.h"
 #include "atn/Unk800D5C84.h"
 
-extern "C" {
-extern unsigned char lbl_8087EFB0;  // set while the shadow is drawn
-}
-
 namespace atn {
 
 static unsigned char sShadowAlphaTest;  // 0x8087EF28: the shadow of the material needs its texture

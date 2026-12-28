@@ -40,6 +40,6 @@ public:
 
 }  // namespace atn
 
-extern "C" atn::LightList* lbl_8087EEF8;
+extern atn::LightList* lbl_8087EEF8;
 
 #endif  // ATN_LIGHTLIST_H

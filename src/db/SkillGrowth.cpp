@@ -21,7 +21,7 @@ static wchar_t* sSkillGrowthText;
 
 }  // namespace db
 
-extern "C" void fn_8021AAB8() {
+void fn_8021AAB8() {
     atn::Csv csv;
     atn::CsvU textCsv;
     if (db::sSkillGrowths != 0) {

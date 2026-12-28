@@ -19,8 +19,6 @@ static unsigned int sMotionSpeedNum;
 static db::MotionAttack* sMotionAttacks;
 static unsigned int sMotionAttackNum;
 
-extern "C" {
-
 void fn_80209300() {
     unsigned int size = 0;
     char* data = atn::FileReadBuffer(sFileName, size, false);
@@ -125,5 +123,3 @@ const db::MotionAttack* fn_802097C4(const char* motionName) {
     }
     return 0;
 }
-
-}  // extern "C"

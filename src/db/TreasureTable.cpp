@@ -13,8 +13,6 @@ static const char* const sFileName = "/boot/treasure_list.csv";
 static db::TreasureTable* sTable;
 static int sTableNum;
 
-extern "C" {
-
 void fn_8021EB04() {
     atn::Csv csv;
     if (sTable != 0) {
@@ -45,8 +43,6 @@ void fn_8021EB04() {
     }
     atn::Loader::Order()->FreeFile(data);
 }
-
-}  // extern "C"
 
 const db::TreasureTable* db::GetTreasureTable(int id) {
     const db::TreasureTable* param = sTable;

@@ -8,10 +8,8 @@
 
 #include "atn/File.h"
 
-extern "C" {
 wchar_t* fn_800DD1EC(wchar_t* spec, wchar_t* text);
 wchar_t* fn_800DD2A8(wchar_t* spec, wchar_t* text);
-}
 
 namespace {
 

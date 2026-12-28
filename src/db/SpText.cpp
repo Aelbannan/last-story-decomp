@@ -141,8 +141,6 @@ static inline ArgumentFormat GetArgumentFormat(int type) {
     }
 }
 
-extern "C" {
-
 void fn_8021B060() {
     const wchar_t* text;
     int position;
@@ -566,8 +564,6 @@ void fn_8021C3F4() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-}  // extern "C"
-
 static inline int GetConditionText(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
         return fn_8021BFA0(text, sp->mUnk08, sp->mUnk0C);
@@ -595,7 +591,7 @@ int GetCombinedText(wchar_t* text, const db::wp::SP* sp) {
     return 0;
 }
 
-extern "C" int fn_8021C6A4(wchar_t* text, const db::wp::SP* sp) {
+int fn_8021C6A4(wchar_t* text, const db::wp::SP* sp) {
     if (sp != 0) {
         const SkillText* skill = GetSkillText(sp->mUnk00, sp->mUnk08, sp->mUnk0C);
         if (skill != 0 && skill->mText[0] != L'\0') {

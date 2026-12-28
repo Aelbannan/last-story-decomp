@@ -43,7 +43,7 @@ static Vertex* sVertices;               // 0x8087F3A8
 static int sNextVertex;                 // 0x8087F3AC
 static int sVertexNum;                  // 0x8087F3B0, vertices of this frame
 
-extern "C" void fn_80234A8C(int stripNum, int modelNum, int screenNum, int vertexNum) {
+void fn_80234A8C(int stripNum, int modelNum, int screenNum, int vertexNum) {
     sStripMax = stripNum;
     sModelMax = modelNum;
     sScreenMax = screenNum;
@@ -67,7 +67,7 @@ extern "C" void fn_80234A8C(int stripNum, int modelNum, int screenNum, int verte
     }
 }
 
-extern "C" Vertex* fn_80234C84(int num) {
+Vertex* fn_80234C84(int num) {
     if (sNextVertex + num >= sVertexMax) {
         sNextVertex = 0;
     }
@@ -169,7 +169,7 @@ static inline void DrawLitStrip(const DrawStrip* strip, int useCenter, int useCe
     fn_80236938(strip->mVertexNum, strip->mVertices, &strip->mColor, useCenter || useCenter2 ? &strip->mCenter : 0, 1);
 }
 
-extern "C" void fn_80234CD8() {
+void fn_80234CD8() {
     DrawStrip* strip;
     DrawModel* item;
     if (sStripNum == 0 && sModelNum == 0) {
@@ -356,7 +356,7 @@ extern "C" void fn_80234CD8() {
     }
 }
 
-extern "C" void fn_80235BF8() {
+void fn_80235BF8() {
     if (sScreenNum == 0) {
         return;
     }
@@ -501,12 +501,12 @@ extern "C" void fn_80235BF8() {
     sScreenNum = 0;
 }
 
-extern "C" void fn_8023686C(NB_EFF_DIRECTOR* director, float step) {
+void fn_8023686C(NB_EFF_DIRECTOR* director, float step) {
     director->fn_8022D078(step);
     director->fn_802380D4(step);
 }
 
-extern "C" void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1) {
+void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1) {
     GraphicsDevice::instance_->fn_80072914(0);
     ClearDrawLists();
     director->fn_8022D478(arg1);
@@ -515,7 +515,7 @@ extern "C" void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1) {
     GraphicsDevice::instance_->fn_80072914(0);
 }
 
-extern "C" void fn_80236938(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal) {
+void fn_80236938(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal) {
     Vector3 camera;
     if (hasNormal) {
         camera = RenderManager::instance_->GetCamera().GetPosition();
@@ -536,7 +536,7 @@ extern "C" void fn_80236938(int num, const Vertex* vertices, const Color* color,
     }
 }
 
-extern "C" void fn_80236B84(int num, const Vertex* vertices, const Texture* texture, const Texture* texture2,
+void fn_80236B84(int num, const Vertex* vertices, const Texture* texture, const Texture* texture2,
                             const Color* color, unsigned int flags, float arg6, int billboard, const Matrix3x4* view,
                             const Scene* scene) {
     if (sStripNum >= sStripMax) {
@@ -592,7 +592,7 @@ extern "C" void fn_80236B84(int num, const Vertex* vertices, const Texture* text
     sStripNum++;
 }
 
-extern "C" void fn_80236FFC(const Matrix3x4* matrix, ModelBase* model, const Color* color, unsigned int flags,
+void fn_80236FFC(const Matrix3x4* matrix, ModelBase* model, const Color* color, unsigned int flags,
                             const float* arg4, const Matrix3x4* view, Scene* scene) {
     if (sModelNum >= sModelMax) {
         return;

@@ -195,7 +195,7 @@ void NB_EFF_DIRECTOR::fn_8022C2A0() {
 }
 
 // 0x8022C3F0: removes what has ended and counts what is left for drawing.
-extern "C" void fn_8022C3F0(NB_EFF_DIRECTOR* director) {
+void fn_8022C3F0(NB_EFF_DIRECTOR* director) {
     director->mUsedEmitterNum = 0;
     director->mUsedParticleNum = 0;
     director->mTrailNum = 0;
@@ -525,7 +525,7 @@ void NB_EFF_DIRECTOR::fn_8022D478(int arg1) {
 }
 
 // 0x8022D754
-extern "C" void fn_8022D754(EffectEntry* entry) {
+void fn_8022D754(EffectEntry* entry) {
     entry->mUnk10C = entry->mFrameNum * entry->mTexRect[2];
 }
 
@@ -1543,7 +1543,7 @@ int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* parti
 }
 
 // 0x802328DC
-extern "C" void fn_802328DC(int steps) {
+void fn_802328DC(int steps) {
     sSkipSteps = sSkipStepsBase + steps;
 }
 
@@ -1572,7 +1572,7 @@ void NB_EFF_DIRECTOR::fn_802328EC(Emitter* emitter, int num) {
 }
 
 // 0x80232AC4
-extern "C" void fn_80232AC4(const EffFile* file) {
+void fn_80232AC4(const EffFile* file) {
     sFile = file;
 }
 
@@ -1600,12 +1600,12 @@ void nbEffGroup(const void* key, int group) {
 }
 
 // 0x80232B88
-extern "C" const void* fn_80232B88() {
+const void* fn_80232B88() {
     return sKey;
 }
 
 // 0x80232B90
-extern "C" int fn_80232B90() {
+int fn_80232B90() {
     return sGroup;
 }
 
@@ -2072,12 +2072,12 @@ void fn_80233D74(NB_PTCL* particle, const EffectParam* param) {
 }
 
 // 0x802346AC
-extern "C" void fn_802346AC(unsigned int arg0) {
+void fn_802346AC(unsigned int arg0) {
     sUnk2C = arg0;
 }
 
 // 0x802346B4
-extern "C" unsigned int fn_802346B4() {
+unsigned int fn_802346B4() {
     return sUnk2C;
 }
 
