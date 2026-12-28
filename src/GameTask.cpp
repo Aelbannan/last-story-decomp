@@ -353,7 +353,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
       mReplayReady(0), mReplayFrame(0), mUnk55B0(0), mReplaySkill(0), mBattleViewButtonTime(0), mUnk55BC(0),
       mHateArrowMode(2), mBirdViewHateArrowMode(2), mFadeColor(0), mFadeCapture(0),
       mPlayerStatusSave(new (MEMORY_TAG_1, "", "", 0) PlayerStatusSaveData), mBattleState(BATTLE_END),
-      mFadeCaptureType(-1), mStrategyAiNo(0), mStrategyAiId(0), mUnk5648(0), mPlayerUnlockTime(0), mEventFrame(0),
+      mFadeCaptureType(-1), mStrategyAiType(0), mStrategyAiNo(0), mUnk5648(0), mPlayerUnlockTime(0), mEventFrame(0),
       mEventSkipTime(0), mEventDelay(0.0f), mEventSkipRequest(0), mIsChased(0), mUpdateCamera(1), mIsArenaReturn(0),
       mGameOverRequest(0), mUnk5670(0), mChargeEnabled(1), mCampTask(0), mPrevState(STATE_PLAY), mOpenMenuRequest(0),
       mMenuPage(-1), mMenuPageParam(-1), mIsDungeonFinished(0), mUnk5698(0), mMotionBlurDelay(0), mUnk56A0(0),
@@ -2371,13 +2371,13 @@ int GameTask::FindNextHideWall(GameScene::HideWall* wall, const CharaTask* chara
 }
 
 // 0x8036DB3C
-int GameTask::FindHideWay(atn::Vector3* position, int* id, CharaTask* chara) {
+int GameTask::FindHideWay(atn::Vector3* position, int* pointNo, CharaTask* chara) {
     if (mScene == 0) {
         return 0;
     }
     GameScene::HideWall wall;
     if (mScene->FindHideWay(&wall, chara) != 0) {
-        *id = wall.mStartNo;
+        *pointNo = wall.mStartNo;
         *position = wall.mStart;
         return 1;
     }
@@ -4510,22 +4510,22 @@ bool GameTask::IsBattle() const {
 }
 
 // 0x80375194
-void GameTask::SetStrategyAi(int id, int no, float length) {
-    mStrategyAiId = id;
+void GameTask::SetStrategyAi(int no, int type, float length) {
     mStrategyAiNo = no;
+    mStrategyAiType = type;
     PlayerTask* leader = PlayerManager::instance_->GetCharaTop();
     for (PlayerTask* player = leader; player != 0; player = player->GetNext()) {
         if (!player->IsFreezeTask() && !player->IsUntargetable() && player->mAiNo != 0) {
-            player->ResetStrategyAi(mStrategyAiNo, leader->GetPosition(), length);
+            player->ResetStrategyAi(mStrategyAiType, leader->GetPosition(), length);
         }
     }
 }
 
 // 0x80375254
 const StrategyAi* GameTask::GetStrategyAi() const {
-    const StrategyAi* result = FindStrategyAi(mStrategyAiId, mStrategyAiNo);
+    const StrategyAi* result = FindStrategyAi(mStrategyAiNo, mStrategyAiType);
     if (result == 0) {
-        result = FindStrategyAi(0, mStrategyAiNo);
+        result = FindStrategyAi(0, mStrategyAiType);
     }
     return result;
 }

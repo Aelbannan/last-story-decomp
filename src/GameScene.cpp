@@ -96,44 +96,44 @@ inline bool CheckConditions(const gs::PointCondition& condition, const gs::Point
     return condition.Check() && sub.Check();
 }
 
-GameScene* GameScene::SetTask(atn::Task* parent, int map, int sub, int point) {
+GameScene* GameScene::SetTask(atn::Task* parent, int mapType, int mapId, int mapSubId) {
     if (parent != 0) {
-        return new (MEMORY_TAG_3, "", "", 0) GameScene(parent, map, sub, point);
+        return new (MEMORY_TAG_3, "", "", 0) GameScene(parent, mapType, mapId, mapSubId);
     }
     return 0;
 }
 
 // Inlined in the constructor, the names are descriptive.
-static int GetSceneFileName(char* path, int map, int sub, int point) {
+static int GetSceneFileName(char* path, int mapType, int mapId, int mapSubId) {
     char name[0x100];
-    if (MapTask::GetMapNameFromId(name, map, sub, point)) {
+    if (MapTask::GetMapNameFromId(name, mapType, mapId, mapSubId)) {
         sprintf(path, "/game_scene/%s.gs", name);
         return 1;
     }
     return 0;
 }
 
-static int GetMessageFileName(char* path, int map, int sub, int point) {
+static int GetMessageFileName(char* path, int mapType, int mapId, int mapSubId) {
     char name[0x100];
-    if (MapTask::GetMapNameFromId(name, map, sub, point)) {
+    if (MapTask::GetMapNameFromId(name, mapType, mapId, mapSubId)) {
         sprintf(path, "/game_message/%s_xx.u16", name);
         return 1;
     }
     return 0;
 }
 
-GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
+GameScene::GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId)
     : Task(parent), mQueryState(0), mNpcNum(0), mEnemyNum(0), mPlayerStartPoint(0), mMovePointNum(0), mHidePointNum(0),
       mUnk138(-1), mUnk13C(1.0f), mBgmBox(0), mMapIdTable(0), mSaveData(0) {
     char mapName[0x20];
-    if (MapTask::GetMapNameFromId(mapName, map, sub, point)) {
+    if (MapTask::GetMapNameFromId(mapName, mapType, mapId, mapSubId)) {
         if (ErrorManager::instance_ != 0) {
             ErrorManager::instance_->SetLoading(1);
         }
         char path[0x100];
         sprintf(path, "levels/%s.pk", mapName);
-        if (atn::FileExist(path) && (Config::instance_->mLoadDiscFiles == 0 || map == 1)) {
-            mMotionSet.Load(path, map != 1, 1, 1);
+        if (atn::FileExist(path) && (Config::instance_->mLoadDiscFiles == 0 || mapType == 1)) {
+            mMotionSet.Load(path, mapType != 1, 1, 1);
         }
         for (unsigned int i = 0; i < 6; i++) {
             if (i == 0) {
@@ -146,7 +146,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
             }
             mTmpMotionSets[i].Load(path, 0, 1, 1);
         }
-        if (map == 1 && atn::FileExist("levels/town_sp.pk")) {
+        if (mapType == 1 && atn::FileExist("levels/town_sp.pk")) {
             mTmpMotionSets[5].Load("levels/town_sp.pk", 0, 1, 1);
         }
         if (ErrorManager::instance_ != 0) {
@@ -155,11 +155,11 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
     }
 
     char path[0x100];
-    if (GetSceneFileName(path, map, sub, point)) {
+    if (GetSceneFileName(path, mapType, mapId, mapSubId)) {
         mSceneFiles[0].LoadRequest(path);
-        if (map == 1 && Config::instance_->mLoadTownSubScript != 0) {
+        if (mapType == 1 && Config::instance_->mLoadTownSubScript != 0) {
             std::string name("/game_scene/tw_subquest.gs");
-            if (atn::FileExist(name.c_str()) && sub != 3) {
+            if (atn::FileExist(name.c_str()) && mapId != 3) {
                 mSceneFiles[1].LoadRequest(name.c_str());
             }
             name = "/game_scene/tw_hintnpc.gs";
@@ -179,7 +179,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
         }
         std::string script(path);
         atn::FileChangeExtension(script, "sc");
-        mEventScript = GameEventScript::SetTask(this, script.c_str(), map, sub);
+        mEventScript = GameEventScript::SetTask(this, script.c_str(), mapType, mapId);
         mEventScript->SetTaskPause(1);
         std::string sound(path);
         atn::FileChangeExtension(sound, "envse");
@@ -187,20 +187,20 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
             EnvSeManager::instance_->LoadRequest(sound.c_str());
         }
     }
-    if (GetMessageFileName(path, map, sub, point)) {
+    if (GetMessageFileName(path, mapType, mapId, mapSubId)) {
         mMessages.LoadRequest(path);
     }
 
-    mMap = MapTask::SetTask(this, map, sub, point);
+    mMap = MapTask::SetTask(this, mapType, mapId, mapSubId);
     if (TownTask::instance_ != 0) {
         TownTask::instance_->mIsWaiting = 1;
     }
     if (ColliAttrManager::instance_ != 0) {
-        ColliAttrManager::instance_->CreateColliAttrListFromMapID(map, sub, point);
+        ColliAttrManager::instance_->CreateColliAttrListFromMapID(mapType, mapId, mapSubId);
     }
-    if (IsTownLikeMap(map, sub, point) && map == 1) {
+    if (IsTownLikeMap(mapType, mapId, mapSubId) && mapType == 1) {
         int scene = GameTask::instance_ != 0 ? GameTask::instance_->mSceneNo : 0;
-        if (sub == 3) {
+        if (mapId == 3) {
             atn::SE::LoadBank("GROUP_TWBGM004");
         } else if (0 <= scene && scene < 400000) {
             atn::SE::LoadBank("GROUP_TWBGM001");
@@ -210,21 +210,21 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
             atn::SE::LoadBank("GROUP_TWBGM003");
         }
     }
-    mMapIdTable = db::GetMapIdTableFromId(map, sub, point);
+    mMapIdTable = db::GetMapIdTableFromId(mapType, mapId, mapSubId);
     if (mMapIdTable != 0 && !atn::SE::IsLoadedBank(mMapIdTable->mSoundBank)) {
         atn::SE::LoadBank(mMapIdTable->mSoundBank);
     }
     if (GameVoice::instance_ != 0 && gManager2 == 0) {
-        if (map == 1) {
+        if (mapType == 1) {
             GameVoice::instance_->mVoiceNum = 2;
         } else {
             GameVoice::instance_->mVoiceNum = 1;
         }
     }
-    if (ArenaTask::IsArenaScene(map, sub, point)) {
+    if (ArenaTask::IsArenaScene(mapType, mapId, mapSubId)) {
         ArenaTask::SetTask(this);
     }
-    if (GameTask::instance_ != 0 && SongManager::IsSongScene(map, sub, point)) {
+    if (GameTask::instance_ != 0 && SongManager::IsSongScene(mapType, mapId, mapSubId)) {
         SongManager::SetTask(GameTask::instance_);
     }
     mComEvFreezeParams.clear();
@@ -1262,8 +1262,8 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                             mNpcAiList[i].mAiNo = atoi(csv.GetNextCell());
                             mNpcAiList[i].mNum = atoi(csv.GetNextCell());
                             mNpcAiList[i].mMoveSpeed = atn::atof(csv.GetNextCell());
-                            mNpcAiList[i].mId = atoi(csv.GetNextCell());
                             mNpcAiList[i].mCharaId = atoi(csv.GetNextCell());
+                            mNpcAiList[i].mAreaID = atoi(csv.GetNextCell());
                             mNpcAiList[i].mSceneMin = atoi(csv.GetNextCell());
                             mNpcAiList[i].mSceneMax = atoi(csv.GetNextCell());
                         }
@@ -2298,16 +2298,16 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                     if (from.mKind == gs::InteractionPoint::KIND_ALLEY_WAY) {
                         chara->StartAlleyWay(start, end);
                     } else if (from.mKind == gs::InteractionPoint::KIND_CONSTRICT) {
-                        float width = 0.5f;
+                        float speed = 0.5f;
                         if (mMap != 0 && mMap->GetMapType() == MapTask::MAP_TYPE_DUNGEON &&
                             mMap->GetMapId() == db::DUNGEON_LIZARD_CAVE && mMap->GetMapSubId() == 1) {
                             if ((start - atn::Vector3(1260.05f, 0.04f, 205.73f)).GetSquareLength() < 1.0f) {
                                 start.Set(1259.11f, 0.1f, 204.26f);
-                                width = 0.7f;
+                                speed = 0.7f;
                                 end.Set(1277.34f, 0.1f, 194.88f);
                             }
                         }
-                        chara->StartConstrict(start, end, width);
+                        chara->StartConstrict(start, end, speed);
                     } else if (from.mKind == gs::InteractionPoint::KIND_BUMP_HEAD) {
                         chara->StartBumpHead(start, end);
                     } else if (from.mKind == gs::InteractionPoint::KIND_STEP_ON) {

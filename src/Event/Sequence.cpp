@@ -519,8 +519,8 @@ void Sequence::LoadResources() {
                                     Action* action = channel->GetAction(l);
                                     if (action->GetParamInt(0) == ActionActorSetting::TYPE_EQUIP) {
                                         Actor* actor = mActors.Find(section->mId);
-                                        int number = action->GetParam(1)->mShort[1];
-                                        actor->HasEquipment(number, action->GetParam(1)->mShort[0]);
+                                        int category = action->GetParam(1)->mShort[1];
+                                        actor->HasEquipment(category, action->GetParam(1)->mShort[0]);
                                     }
                                 }
                             }

@@ -73,13 +73,13 @@ public:
         int mEndNo;               // +0x3C
     };
 
-    GameScene(atn::Task* parent, int map, int sub, int point);
+    GameScene(atn::Task* parent, int mapType, int mapId, int mapSubId);
     virtual ~GameScene();        // slot 0, 0x803BF9D4
     virtual bool Query();        // slot 1, 0x803C01C0
     virtual void Execute();  // slot 2, 0x803C1950
     virtual void Draw();         // slot 3, 0x803C221C
 
-    static GameScene* SetTask(atn::Task* parent, int map, int sub, int point);  // 0x803BEBAC
+    static GameScene* SetTask(atn::Task* parent, int mapType, int mapId, int mapSubId);  // 0x803BEBAC
 
     void LoadScene(const char* text, unsigned int size, int no);  // 0x803C3894
     inline void LoadFiles(atn::LH_Binary* files);

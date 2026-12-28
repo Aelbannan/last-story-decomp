@@ -32,7 +32,7 @@ public:
     virtual void UpdateCollision();                       // slot 6  0x80321BCC
     virtual void ControlMotion();                         // slot 7  0x8032130C
     // slot 11 0x803209D0
-    virtual void ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara);
+    virtual void ControlActionSub(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);
     virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x8031FBFC
     virtual void InitDamageSphere();                      // slot 18 0x80321E20
     virtual void UpdateDamageSphere();                    // slot 19 0x8032268C

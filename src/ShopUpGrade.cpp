@@ -400,20 +400,20 @@ void ShopUpGrade::ChangeState(int state) {
 
 void ShopUpGrade::ChangeProtector(int playerType, const EquipParam* armor, int number) {
     int charaId = db::GetCharaIdFromPlayerType(playerType);
-    int slot = armor->mCategory + playerType * 4;
+    int colorNo = armor->mCategory + playerType * 4;
     PlayerTask* player = PlayerManager::instance_->GetPlayerByType(playerType);
     if (player != 0) {
-        CostumeEditParam* color = Inventory::instance_->GetProtectorEditParam(slot);
+        CostumeEditParam* color = Inventory::instance_->GetProtectorEditParam(colorNo);
         bool hidden = Inventory::instance_->mStatus[playerType].IsHiddenArmor(armor->mCategory);
         Protector* protector = new (MEMORY_TAG_6, "", "", 0)
-            Protector(armor->mCategory, number, slot, player, color, 0, hidden, 1, 1);
+            Protector(armor->mCategory, number, colorNo, player, color, 0, hidden, 1, 1);
         Loading loading;
         loading.mType = 0;
         loading.mProtector = protector;
         loading.mChara = player;
         mLoadings.push_back(loading);
     }
-    Inventory::instance_->EquipProtector(armor->mCategory, number, slot, charaId);
+    Inventory::instance_->EquipProtector(armor->mCategory, number, colorNo, charaId);
 }
 
 void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon) {

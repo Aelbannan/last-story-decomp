@@ -15,7 +15,7 @@ struct StrategyAi {
         AI_KIND_ATTACK_HEAL_MAGIC = 5,  // 「攻撃＆回復魔法」
         AI_KIND_NUM = 6
     };
-    int mNo;            // +0x00, column 2, compared with GameTask::mStrategyAiId
+    int mNo;            // +0x00, column 2, compared with GameTask::mStrategyAiNo
     int mType;          // +0x04, column 「作戦タイプ」, 0 "ATTACK", 1 "GUARD", 2 all others
     int mAiNumbers[AI_KIND_NUM];  // +0x08, index is CharaTask::GetAiKind
 };

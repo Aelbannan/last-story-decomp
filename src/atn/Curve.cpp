@@ -15,6 +15,7 @@ Curve* SinusCurve::Integral() {
 }
 
 Curve* SinusCurve::Derivative() {
+    // BUG: mAmplitude is left out.
     mDerivative.reset(new (MEMORY_TAG_1, "", "", 0) CosinusCurve(mFrequency, mFrequency, mPhase));
     return mDerivative.get();
 }
@@ -26,6 +27,7 @@ Curve* CosinusCurve::Integral() {
 }
 
 Curve* CosinusCurve::Derivative() {
+    // BUG: mAmplitude is left out.
     mDerivative.reset(new (MEMORY_TAG_1, "", "", 0) SinusCurve(-mFrequency, mFrequency, mPhase));
     return mDerivative.get();
 }
@@ -54,12 +56,13 @@ Curve* Polynomial1Curve::Derivative() {
 
 
 Curve* Polynomial2Curve::Integral() {
+    // There is no curve of the third degree.
     mIntegral.reset(new (MEMORY_TAG_1, "", "", 0) ConstantCurve(0.0f));
     return mIntegral.get();
 }
 
 Curve* Polynomial2Curve::Derivative() {
-    mDerivative.reset(new (MEMORY_TAG_1, "", "", 0) Polynomial1Curve(mA / 2.0f, mB));
+    mDerivative.reset(new (MEMORY_TAG_1, "", "", 0) Polynomial1Curve(mA / 2.0f, mB));  // BUG: 2 * mA was meant
     return mDerivative.get();
 }
 

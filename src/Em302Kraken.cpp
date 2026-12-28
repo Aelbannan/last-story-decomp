@@ -681,7 +681,7 @@ void Em302Kraken::UpdatePhase() {
         break;
     case 2:
         if (mBattleStateTimer == 0) {
-            int no = mCallKind + 1;
+            int no = mCallKind + 1;  // always 0 in the end, there is only one kind
             if (no >= 1) {
                 no = 0;
             }
@@ -811,6 +811,7 @@ void Em302Kraken::UpdateAbsorb() {
                                                0, 0);
             BattleTask::instance_->StopBetrayEfp(&chara->mModel);
             atn::Vector3 direction;
+            // BUG: takes the rotation of the character for a direction and the result for one too.
             direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;
             direction.y = 0.0f;
             direction.Normalize();

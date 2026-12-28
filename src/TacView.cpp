@@ -216,7 +216,7 @@ inline void TacView::CancelCommand(BattleCharaTask* chara) {
             if (mCommands.back().mLastSkillTarget != 0 || mCommands.back().mLastSkill != 0) {
                 chara->ChangeChantSkill(mCommands.back().mLastSkill, mCommands.back().mLastSkillTarget);
             }
-            chara->SetAiTargetTable(mCommands.back().mLastMotion);
+            chara->SetAiTargetTable(mCommands.back().mLastAiTargetTableNo);
             if (mCommands.back().mLastAiTarget.mType != 4) {
                 AIManager::Instance()->AddTarget(mCommands.back().mLastAiTarget);
             }
@@ -557,7 +557,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         mCommand.mLastSkillTarget = chara->mSkillTarget;
         mCommand.mLastSkill = chara->mSkill;
     }
-    mCommand.mLastMotion = chara->GetAiTargetTableNo();
+    mCommand.mLastAiTargetTableNo = chara->GetAiTargetTableNo();
     if (AIManager::Instance() != 0 && AIManager::Instance()->FindTarget(chara, 0) != 0) {
         mCommand.mLastAiTarget = *AIManager::Instance()->FindTarget(chara, 0);
     } else {
@@ -653,7 +653,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         return;
     }
     if (mCommand.mCanStart != 0) {
-        StartCommandMotion(owner, kind);
+        SetCommandAiTargetTable(owner, kind);
     }
     owner->mStatus.SetPlayerSkills();
     if (skill->mEffect.mLinkSkillId > 0) {
@@ -730,7 +730,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     }
 }
 
-void TacView::StartCommandMotion(CharaTask* chara, int kind) {
+void TacView::SetCommandAiTargetTable(CharaTask* chara, int kind) {
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case db::PLAYER_TYPE_KANAN:
         case db::PLAYER_TYPE_MANAMIA:
@@ -812,47 +812,47 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
     chara->mStatus.SetPlayerSkills();
 }
 
-int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
-    int motion = chara->GetAiTargetTableNo();
+int TacView::GetAiTargetDirection(const BattleCharaTask* chara) const {
+    int tableNo = chara->GetAiTargetTableNo();
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case db::PLAYER_TYPE_KANAN:
         case db::PLAYER_TYPE_MANAMIA:
         case db::PLAYER_TYPE_AL:
         case db::PLAYER_TYPE_KANAN_TORN_DRESS:
-            if (motion == 9103) {
+            if (tableNo == 9103) {
                 return 2;
-            } else if (motion == 10213 || motion == 10214) {
+            } else if (tableNo == 10213 || tableNo == 10214) {
                 return 3;
             }
             return 1;
         case db::PLAYER_TYPE_QUARK:
         case db::PLAYER_TYPE_SEIREN:
-            if (motion == 9106) {
+            if (tableNo == 9106) {
                 return 2;
-            } else if (motion == 10213 || motion == 10214) {
+            } else if (tableNo == 10213 || tableNo == 10214) {
                 return 3;
             }
             return 1;
         case db::PLAYER_TYPE_YURIS:
-            if (motion == 9104) {
+            if (tableNo == 9104) {
                 return 2;
-            } else if (motion == 10213 || motion == 10214) {
+            } else if (tableNo == 10213 || tableNo == 10214) {
                 return 3;
             }
             return 1;
         case db::PLAYER_TYPE_JACKAL:
-            if (motion == 9001) {
+            if (tableNo == 9001) {
                 return 2;
-            } else if (motion == 10213 || motion == 10214) {
+            } else if (tableNo == 10213 || tableNo == 10214) {
                 return 3;
             }
             return 1;
         case db::PLAYER_TYPE_LOTTA:
             return 1;
         case db::PLAYER_TYPE_LOTTA_DG019:
-            if (motion == 9102) {
+            if (tableNo == 9102) {
                 return 2;
-            } else if (motion == 10213 || motion == 10214) {
+            } else if (tableNo == 10213 || tableNo == 10214) {
                 return 3;
             }
             return 1;
@@ -1214,7 +1214,7 @@ void TacView::FindCommands() {
     if (chara->mStatus.mTension < 1.0f) {
         mCommand.mCanSelect[0] = false;
     }
-    mCommand.mCurrentDirection = GetMotionDirection(chara);
+    mCommand.mCurrentDirection = GetAiTargetDirection(chara);
     switch (type) {
         case db::PLAYER_TYPE_ELZA:
             mCommand.mKinds[1] = Command::KIND_POWER_HIT;
@@ -1666,7 +1666,7 @@ void TacView::Command::Init() {
     mCurrentDirection = 1;
     mLastSkillTarget = 0;
     mLastSkill = 0;
-    mLastMotion = 0;
+    mLastAiTargetTableNo = 0;
     mLastAiTarget.Clear();
     mDirection = -1;
     memset(mSkills, 0, sizeof(mSkills));

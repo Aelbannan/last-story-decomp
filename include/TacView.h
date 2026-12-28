@@ -91,7 +91,7 @@ public:
         int mCurrentDirection;        // +0x08, direction of the current command of the character (0x805AA394)
         CharaTask* mLastSkillTarget;  // +0x0C, CharaTask::mSkillTarget before the command
         const db::Skill* mLastSkill;  // +0x10, CharaTask::mSkill before the command
-        int mLastMotion;              // +0x14, number of the motion before the command
+        int mLastAiTargetTableNo;     // +0x14, CharaTask::GetAiTargetTableNo before the command
         AiTarget mLastAiTarget;       // +0x18, target of the AI before the command
         int mDirection;               // +0x4C, selected direction, -1 without one
         bool mCanSelect[4];           // +0x50, can it be selected, layout variable "canSelect"
@@ -179,10 +179,10 @@ public:
 
     // 0x805A96D8, name descriptive: gives the command of a direction
     void SetCommand(BattleCharaTask* chara, int direction);
-    // 0x805AA018, name descriptive: starts the motion for a kind of command
-    void StartCommandMotion(CharaTask* chara, int kind);
-    // 0x805AA394, name descriptive: direction of the current motion
-    int GetMotionDirection(const BattleCharaTask* chara) const;
+    // 0x805AA018, name descriptive: sets the target table of the AI for a kind of command
+    void SetCommandAiTargetTable(CharaTask* chara, int kind);
+    // 0x805AA394, name descriptive: direction of the current target table of the AI
+    int GetAiTargetDirection(const BattleCharaTask* chara) const;
     // 0x805AA4CC, name descriptive: callback of a skill effect, bound at 0x80779AD8
     void EndProvoke(SkillEffect* effect);
     void Open();                                              // 0x805AA4E8, name descriptive: opens the view

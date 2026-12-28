@@ -105,19 +105,19 @@ void ControlMountleQuadruped::UpdateAttack() {
     }
 }
 
-ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& position) : ControlBase(owner) {
+ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& direction) : ControlBase(owner) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP);
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
     mOwner->SetGuardStance(0);
     mOwner->StopMove();
-    mDirection = position;
-    float dot = mOwner->GetDirection().Dot(position);
+    mDirection = direction;
+    float dot = mOwner->GetDirection().Dot(direction);
     if (dot > atn::math::Cos((float)M_PI / 4.0f)) {
         model->SetMotion(0, 0x43, 0.0f, 0, 0, 0.1f, 1);
         mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
     } else if (dot > atn::math::Cos((float)M_PI * 3.0f / 4.0f)) {
-        float angle = atn::GetRotationFromDirection(position).y;
+        float angle = atn::GetRotationFromDirection(direction).y;
         if (atn::NormalizeAngle(angle - mOwner->GetRotation().y) > 0.0f) {
             model->SetMotion(0, 0x41, 0.0f, 0, 0, 0.1f, 1);
             mOwner->SetRotation(atn::GetRotationFromDirection(mDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f))));

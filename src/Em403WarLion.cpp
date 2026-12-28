@@ -1293,9 +1293,9 @@ bool Em403WarLion::FindEscapePosition(int* count, atn::Vector3* position, float*
                 }
             }
         } else if (player->GetCtrlModeSub() == CTRL_SUB_CHARGE_ATTACK) {
-            atn::Vector3 direction = player->GetControlDirection();
-            if (BattleTask::instance_->FindExplodeHitSphere(player, this, player->mSkill, -1, direction, 1, -1) >= 0) {
-                attackPosition = direction;
+            atn::Vector3 goal = player->GetControlDirection();
+            if (BattleTask::instance_->FindExplodeHitSphere(player, this, player->mSkill, -1, goal, 1, -1) >= 0) {
+                attackPosition = goal;
                 attackRotation = player->mRotation.y;
                 isAttacked = true;
                 break;

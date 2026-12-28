@@ -226,8 +226,8 @@ public:
     virtual void UpdateMotionCallback() {}  // slot 8 0x800EF3DC, name in LastWorld_tools.rso
     virtual void AnalyzePointUserData(const char* data, const GameScene* scene);  // slot 9  0x801388B8
     virtual void SetMindows(atn::MindowsFolder* folder);                    // slot 10 0x8014BDB0
-    // slot 11 0x8013C564
-    virtual void ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara);
+    // slot 11 0x8013C564: speed is how far the stick is pushed, up to 0.4 the character stands
+    virtual void ControlActionSub(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);
     virtual void SetEnableExtraColli(int enable) {}  // slot 12 0x800EF3D8
     virtual void Damaged(AttackInfo& info, int unused);                     // slot 13 0x801513D0
     virtual void DamagedSub(AttackInfo& info);                              // slot 14 0x80152A20
@@ -471,15 +471,15 @@ public:
     void CalcMatrixStackCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node,
                                  const atn::ModelNodeCallbackContext& context);
     int IsLoading();                                     // 0x8013655C, not 0 while loading; Query is its negation
-    // 0x8013CB68, name descriptive: moves in the direction it looks and turns mRotation to `direction`
-    void MoveWithTurn(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara);
+    // 0x8013CB68, name descriptive: moves in the direction it looks and turns mRotation to `targetRotation`
+    void MoveWithTurn(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);
     // The same movement while mLookTarget is set: the direction of the steps and the rotation are separate.
-    void MoveLockOn(float speed, const atn::Vector3& direction, float moveSpeed);  // 0x80140588, name descriptive
+    void MoveLockOn(float speed, const atn::Vector3& targetRotation, float moveSpeed);  // 0x80140588, name descriptive
     void StopMove();  // 0x801446F0, name descriptive
     // 0x80141674, name descriptive
-    void MoveAlongHideWall(float speed, const atn::Vector3& direction, float moveSpeed);
-    // 0x801426A4, name descriptive: moves in `direction` at once and leaves mRotation as it is
-    void MoveWithoutTurn(float speed, const atn::Vector3& direction, float moveSpeed);
+    void MoveAlongHideWall(float speed, const atn::Vector3& targetRotation, float moveSpeed);
+    // 0x801426A4, name descriptive: moves in `targetRotation` at once and leaves mRotation as it is
+    void MoveWithoutTurn(float speed, const atn::Vector3& targetRotation, float moveSpeed);
     // 0x80144710, name in LastWorld_tools.rso, likely this one: position and rotation to the matrix of mModel
     void CalcBaseMatrix();
     // 0x80144F4C, name descriptive
@@ -525,7 +525,7 @@ public:
     bool SetHideSide(int side);  // 0x80153FD8, name descriptive: stores mHideSide and starts its motion
     void UpdateAiHideSide();  // 0x80154488, name descriptive
     // 0x801546F4, name descriptive: the arguments are not used
-    void ResetStrategyAi(int strategyNo, atn::Vector3 position, float unused);
+    void ResetStrategyAi(int strategyType, atn::Vector3 position, float unused);
     void StartAttackFront(const db::Skill* skill);  // 0x801561E4, name descriptive
     // Attacks towards a point, with a jump if jumpKind is 1 or 2.
     // 0x801562A0, name descriptive
@@ -817,7 +817,7 @@ public:
     // 0x80167344, name descriptive: the same, for condition 0x10000
     void StartCharm(int team);
     // 0x8016939C, name descriptive: ControlCliffhang
-    void StartCliffhang(int pointId, float rate, int flags);
+    void StartCliffhang(int pointId, float angle, int flags);
     // 0x801698E4, name descriptive: ControlFallDead
     void StartFallDead(const atn::Vector3& rotation);
     // 0x8016A504, name descriptive: ControlGmkCoffinGetUp

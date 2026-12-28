@@ -12,15 +12,16 @@ class NpcTask;
 // One kind of people in the crowd of a scene, sizeof 0x20. The name and the members are descriptive.
 // The names of the members are descriptive, unless a comment says something else.
 struct CrowdType {
-    CrowdType() : mId(0), mAiNo(0), mNum(0), mUnk0C(0.0f), mMoveSpeed(0.0f), mCharaId(0), mSceneMin(0), mSceneMax(0) {}
+    CrowdType()
+        : mCharaId(0), mAiNo(0), mNum(0), mUnk0C(0.0f), mMoveSpeed(0.0f), mAreaID(0), mSceneMin(0), mSceneMax(0) {}
 
-    int mId;                  // +0x00
+    int mCharaId;             // +0x00, the debug text calls it "Chara"
     int mAiNo;                // +0x04, number in the scene file
     unsigned int mNum;        // +0x08, number of people
     float mUnk0C;             // +0x0C, only set by the constructor
     float mMoveSpeed;         // +0x10, speed of the walk
-    int mCharaId;             // +0x14, given to 0x80016C10
-    int mSceneMin;            // +0x18, first value of GameTask +0x10D0 that shows this kind, negative for always
+    int mAreaID;              // +0x14, area in which they walk, becomes CharaAIData::mAreaID
+    int mSceneMin;            // +0x18, first GameTask::mSceneNo that shows this kind, negative for always
     int mSceneMax;            // +0x1C, last one
 };
 

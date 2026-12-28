@@ -467,7 +467,7 @@ public:
                        const atn::Vector3& rotation, unsigned int flags, int useOwnSkill, float scale);
     // 0x800FB4B0, name descriptive
     bool ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
-                           int damageHitId, int time, int unused, int effect);
+                           int flag, int time, int unused, int effect);
     // 0x800FBA30, name descriptive
     int ExplodeWithSPAttacker(CharaTask* attacker, CharaTask* owner, const db::Skill* skill, int hitId,
                               const atn::Vector3& position, const atn::Vector3& rotation);

@@ -1905,7 +1905,7 @@ void BattleTask::PlayExplosion(CharaTask* attacker, const db::Skill* skill, cons
 
 // 0x800FB4B0
 bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
-                                   int damageHitId, int time, int unused, int effect) {
+                                   int flag, int time, int unused, int effect) {
     if (skill == 0 || attacker == 0) {
         return false;
     }
@@ -1930,7 +1930,8 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
                     hit = true;
                 }
             } else {
-                hit |= ApplySkillHit(attacker, player, skill, damageHitId, hitId, time);
+                // BUG: flag and hitId are swapped, ApplySkillHit takes hitId first.
+                hit |= ApplySkillHit(attacker, player, skill, flag, hitId, time);
                 if (effect != 0) {
                     const atn::Model* model = player->GetModel();
                     PlayExplodeEfp(skill->mEffectId, 0, 0, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,
@@ -1958,7 +1959,8 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
                     hit = true;
                 }
             } else {
-                hit |= ApplySkillHit(attacker, enemy, skill, damageHitId, hitId, time);
+                // BUG: flag and hitId are swapped, ApplySkillHit takes hitId first.
+                hit |= ApplySkillHit(attacker, enemy, skill, flag, hitId, time);
                 if (effect != 0) {
                     const atn::Model* model = enemy->GetModel();
                     PlayExplodeEfp(skill->mEffectId, 0, 0, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO,

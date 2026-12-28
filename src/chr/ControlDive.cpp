@@ -40,11 +40,10 @@ int ControlDive::Execute() {
     model.SetMotionSpeed(0, speed / 1.5f);
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         if (mOwner->mPrevCtrlMode == CharaTask::CONTROL_MODE_AI) {
-            // compared with +0x20 of a MovePoint in 0x803C1560; the name is descriptive
-            int group = mOwner->mAIData.mAreaID;
+            int areaId = mOwner->mAIData.mAreaID;
             GameScene* scene = GameTask::Order()->GetCurrentScene();
             mOwner->mAIData.mPointMove.mNow =
-                scene->FindMovePoint(mOwner->GetPosition(), mOwner->GetColliMask(), group,
+                scene->FindMovePoint(mOwner->GetPosition(), mOwner->GetColliMask(), areaId,
                                      mOwner->mAIData.mPointMove.GetMovePointType(), -1.0f, 1);
         }
         result = 1;
@@ -141,8 +140,8 @@ ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
 
 int ControlStool::Execute() { return --mTimer <= 0; }
 
-ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
-    : ControlBase(owner), mDirection(position), mTurnState(0) {
+ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& direction)
+    : ControlBase(owner), mDirection(direction), mTurnState(0) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SWAP_POS;
     CharaTask* chara = mOwner;
     atn::Model& model = chara->mModel;

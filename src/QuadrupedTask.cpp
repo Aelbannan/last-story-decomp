@@ -345,8 +345,9 @@ void QuadrupedTask::UpdateMove() {
     ControlActionSub(speed, rotation, motionSpeed, 0);
 }
 
-void QuadrupedTask::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
-    TurnAndMove(speed, direction, mMoveSpeed * moveSpeed, 0);
+void QuadrupedTask::ControlActionSub(float speed, const atn::Vector3& targetRotation, float moveSpeed,
+                                     int ignoreChara) {
+    TurnAndMove(speed, targetRotation, mMoveSpeed * moveSpeed, 0);
 }
 
 void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara) {

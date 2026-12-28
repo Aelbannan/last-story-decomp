@@ -186,14 +186,14 @@ void ControlWallDown::Cancel() {
     mOwner->SetPosition(mGoalPosition);
 }
 
-ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* goal)
-    : ControlBase(owner), mTimer(26.0f), mHitDone(0), mHasReturnPosition(goal != 0) {
+ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* returnPosition)
+    : ControlBase(owner), mTimer(26.0f), mHitDone(0), mHasReturnPosition(returnPosition != 0) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_WALL_SLASH);
     atn::Model* model = mOwner->GetModel();
     mStartPosition = mOwner->GetPosition();
     mTargetPosition = target;
-    if (goal != 0) {
-        mReturnPosition = *goal;
+    if (returnPosition != 0) {
+        mReturnPosition = *returnPosition;
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);

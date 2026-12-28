@@ -38,7 +38,7 @@ public:
 // Vtable 0x80781A08.
 class ControlGuardMountle : public ControlBase {
 public:
-    ControlGuardMountle(CharaTask* owner, const atn::Vector3& position);  // 0x801C0D80
+    ControlGuardMountle(CharaTask* owner, const atn::Vector3& direction);  // 0x801C0D80
     virtual int Execute();  // slot 1, 0x801C1084
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801C1518
 

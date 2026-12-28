@@ -573,6 +573,7 @@ void Em202SpiderBase::UpdateApproach() {
     }
     if (distance < tackleDistance) {
         SetControlMode(CONTROL_MODE_ACTION);
+        // The game makes the same call twice.
         if (!StartTurn(mTarget, 11) && !StartTurn(mTarget, 11)) {
             StartKeepDistance();
         }

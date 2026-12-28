@@ -259,8 +259,8 @@ int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
                 if (type == 1) {
                     float power = BattleTask::instance_->CalcForce(
                         mParam.mSkill->mEffect.mKnockBackPower - chara->mStatus.mBaseParam.mKnockBackResist, 0);
-                    atn::Vector3 speed = direction * power * 5.0f;
-                    chara->StartControlGuard(speed, mOwner, 0.1f);
+                    atn::Vector3 move = direction * power * 5.0f;
+                    chara->StartControlGuard(move, mOwner, 0.1f);
                     atn::SE::Play("SE_BTCOM_015", position, 2.0f, 0, -1);
                 }
             }

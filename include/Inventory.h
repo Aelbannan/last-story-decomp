@@ -111,7 +111,7 @@ public:
     // 0x801D80B4, name in LastWorld_tools.rso, assigned by elimination
     static Inventory* Order() { return instance_; }
     const CharaExpData& GetLearnResult() const { return mLearnResult; }
-    PlayerEquipInfo& GetEquipInfo(int no) { return mEquipInfos[no]; }  // 0x801D80A0
+    PlayerEquipInfo& GetEquipInfo(int playerType) { return mEquipInfos[playerType]; }  // 0x801D80A0
 
     int IsLoading();             // 0x8044386C: is mFile still loading
     void SetNewestItem(int id);  // 0x804438E0, name descriptive: makes the item the newest one
@@ -183,9 +183,9 @@ public:
     CostumeEditParam* GetProtectorEditParam(int index);  // 0x8044D034: from mCostumeEditParams, 0 if there is none
     // The equipment of a member, by the id of the character or by the number no of the member.
     void EquipProtector(int slot, int number, int colorNo, int charaId);  // 0x8044D060: sets an armor
-    void EquipProtectorByPlayerType(int slot, int number, int colorNo, int no);  // 0x8044D0DC: the same
+    void EquipProtectorByPlayerType(int slot, int number, int colorNo, int playerType);  // 0x8044D0DC: the same
     void EquipWeapon(int slot, int number, int color, int charaId);  // 0x8044D104: sets a weapon
-    void EquipWeaponByPlayerType(int slot, int number, int color, int no);  // 0x8044D184: the same
+    void EquipWeaponByPlayerType(int slot, int number, int color, int playerType);  // 0x8044D184: the same
     // 0x8044D1A4, name descriptive: PlayerEquipInfo::Param::mColorNo of an armor, -1 for another character
     int GetEquipProtectorColor(int slot, int charaId) const;
     int GetEquipProtector(int slot, int charaId);  // 0x8044D208, name descriptive: number of an armor

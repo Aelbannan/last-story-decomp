@@ -832,7 +832,7 @@ struct VoiceData : atn::net::FuncMessagePayload {
     int mStartOffset;  // +0x04, start of the voice
 };
 struct VoiceNoData : atn::net::FuncMessagePayload {
-    unsigned short mChara;  // +0x00
+    unsigned short mChara;  // +0x00, from 22 on the kind of a message, see ShowMessage
     unsigned short mNo;     // +0x02
 };
 
@@ -7257,6 +7257,7 @@ void OnEnterSetting(unsigned int id) {
 // both players are in no.
 int Manager2::ShowMessage(PlayerInfo* player, unsigned short chara, unsigned short no) {
     if (mState.mState != STATE_LOBBY) {
+        // BUG: chara is unsigned, the comparison is never true. Probably 0xFFFF of SayMenuText was meant.
         if (chara == -1 || player == 0) {
             return 0;
         }

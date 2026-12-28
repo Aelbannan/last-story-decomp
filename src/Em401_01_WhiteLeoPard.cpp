@@ -394,9 +394,9 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
     ControlActionSub(speed, rotation, rate, 0);
 }
 
-void Em401_01_WhiteLeoPard::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed,
+void Em401_01_WhiteLeoPard::ControlActionSub(float speed, const atn::Vector3& targetRotation, float moveSpeed,
                                              int ignoreChara) {
-    TurnAndMove(speed, direction, mMoveSpeed * moveSpeed, 0);
+    TurnAndMove(speed, targetRotation, mMoveSpeed * moveSpeed, 0);
 }
 
 // CharaTask::MoveWithTurn for this enemy.

@@ -45,7 +45,7 @@ void ShakeCamera::Execute() {
     if (mState == STATE_ON) {
         if (--mTimer < 0) {
             mTimer = mWaitFrameMin + rand() % mWaitFrame;
-            float rate = GetRandom(mRateMax, mRateMin);
+            float rate = GetRandom(mRateMax, mRateMin);  // the limits are swapped, the range is the same
             float x = mShakeX * rate;
             float y = mShakeY * rate;
             GameTask::instance_->mCamera.SetShake(mShakeFrame, x, y);

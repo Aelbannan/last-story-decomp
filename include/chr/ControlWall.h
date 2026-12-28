@@ -62,7 +62,7 @@ private:
 // Vtable 0x80782318.
 class ControlWallSlash : public ControlBase {
 public:
-    ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* goal);  // 0x801CB434
+    ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* returnPosition);  // 0x801CB434
     virtual int Execute();  // slot 1, 0x801CB76C
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801CBB34
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801CBAD8

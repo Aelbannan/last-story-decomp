@@ -39,7 +39,7 @@ public:
     void SetEndFlag();                          // 0x803B78E8, name descriptive: sets the flag that waits for the end
 
     // Inlined in 0x803A5804, the name is descriptive.
-    bool IsReady(float time) const { return mState == 0 || time <= mPriority; }
+    bool IsReady(float priority) const { return mState == 0 || priority <= mPriority; }
     int GetState() const { return mState; }  // the same
 
 private:

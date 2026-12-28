@@ -213,7 +213,7 @@ public:
     int FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo);
     int FindNextHideWall(GameScene::HideWall* wall, const CharaTask* chara, int from, int to,
                          const atn::Vector3* move);  // 0x8036DB24, name descriptive: move is not used
-    int FindHideWay(atn::Vector3* position, int* id, CharaTask* chara);  // 0x8036DB3C, name descriptive
+    int FindHideWay(atn::Vector3* position, int* pointNo, CharaTask* chara);  // 0x8036DB3C, name descriptive
     // 0x8036DBC0, name descriptive: an interaction, else a door in front of chara
     int UseFrontObject(const atn::Vector3& position, const atn::Vector3& direction, CharaTask* chara);
     PlayerTask* FindFrontFriend();        // 0x8036DDD4, name descriptive: friend in front of the player, or 0
@@ -273,7 +273,7 @@ public:
     void StartLevelUpView();
     // 0x80374D64, name descriptive: tutorials for the skills that the members have learned
     void AddSkillTutorials();
-    void SetStrategyAi(int id, int no, float length);  // 0x80375194, name descriptive
+    void SetStrategyAi(int no, int type, float length);  // 0x80375194, name descriptive
     // 0x8037529C; the name and the arguments are from LastWorld_tools.rso.
     void StartFadeCapture(unsigned int colorStart, unsigned int colorEnd, int start, int hold, int duration);
     // 0x803752F4, name descriptive: is the dungeon finished; true for other maps
@@ -307,7 +307,7 @@ public:
     bool IsOpenCampMenu() const;     // 0x803754C4, name descriptive: the camp menu exists and is not frozen
     // 0x80376150, name descriptive: GLOBAL_FLAG_MARK_EFFECT_OFF is 0 and the map is no town
     bool IsMarkEffectEnabled() const;
-    // 0x80375254, name descriptive: looks up mStrategyAiId and mStrategyAiNo, then 0 and mStrategyAiNo
+    // 0x80375254, name descriptive: looks up mStrategyAiNo and mStrategyAiType, then 0 and mStrategyAiType
     const StrategyAi* GetStrategyAi() const;
     void SetMarkEffectEnabled(int enable);  // 0x80376194, name descriptive: flag 4 = !enable
     bool IsChargeEnabled() const;             // 0x803761AC, name descriptive: flag 6 is 0
@@ -406,8 +406,8 @@ public:
     GameSaveBackground* mGameSaveBackground;  // +0x5634
     int mBattleState;                       // +0x5638, 1
     int mFadeCaptureType;                   // +0x563C, -1
-    int mStrategyAiNo;                      // +0x5640, second argument of 0x8021CF08
-    int mStrategyAiId;                      // +0x5644, first argument of 0x8021CF08
+    int mStrategyAiType;                    // +0x5640, StrategyAi::mType of the current strategy
+    int mStrategyAiNo;                      // +0x5644, StrategyAi::mNo of the current strategy
     int mUnk5648;                           // +0x5648, only set by the constructor
     int mPlayerUnlockTime;                  // +0x564C, frames until the player can be controlled again
     int mEventFrame;                        // +0x5650

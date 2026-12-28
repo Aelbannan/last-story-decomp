@@ -127,8 +127,8 @@ void PlayerManager::SetLeader(PlayerTask* player, int swapScriptId) {
     mCount++;
 }
 
-PlayerTask* PlayerManager::GetPlayerByType(int no) {
-    int charaId = db::GetCharaIdFromPlayerType(no);
+PlayerTask* PlayerManager::GetPlayerByType(int playerType) {
+    int charaId = db::GetCharaIdFromPlayerType(playerType);
     PlayerTask* task = mHead;
     while (task != 0) {
         if (charaId == task->mCharaId) {

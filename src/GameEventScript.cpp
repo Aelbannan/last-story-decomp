@@ -369,7 +369,7 @@ struct Com045 : gs::Command {  // 地形インタラクション
     int mType;  // +0x08
     int mId;  // +0x0C
     unsigned int mFlags;  // +0x10
-    float mRate;   // +0x14, second argument of StartCliffhang
+    float mAngle;  // +0x14, rotation about y at a cliff
 };
 struct Com046 : gs::Command {  // バードビュー
     int mType;  // +0x08
@@ -404,9 +404,9 @@ struct Com051 : gs::Command {  // 仲間の作戦
     int mUnk08;  // +0x08, never used
     int mUnk0C;  // +0x0C, never used
     int mUnk10;  // +0x10, never used
-    int mNo;     // +0x14
+    int mType;   // +0x14, StrategyAi::mType
     float mLength;  // +0x18
-    int mId;  // +0x1C
+    int mNo;  // +0x1C, StrategyAi::mNo
 };
 struct Com052 : gs::Command {  // アイテム情報取得
     int mItemId;  // +0x08
@@ -716,7 +716,7 @@ struct Com098 : gs::Command {  // モデルコンストレイン
     char mNodeName[0x20];  // +0x10
     int mModelId;  // +0x30
     int mRelease;  // +0x34
-    atn::Vector3 mOffset;  // +0x38
+    atn::Vector3 mRotation;  // +0x38
 };
 struct Com099 : gs::Command {  // キャラクター読み込み
     int mCharaType;  // +0x08
@@ -4216,7 +4216,7 @@ void GameEventScript::ExecComTerrainInteraction(ExecResult& result, const gs::Co
         if ((com->mFlags & Com045::FLAG_END) != Com045::FLAG_END) {
             switch (com->mType) {
             case gs::InteractionPoint::KIND_CLIFFHANG:
-                player->StartCliffhang(com->mId, com->mRate, com->mFlags);
+                player->StartCliffhang(com->mId, com->mAngle, com->mFlags);
                 break;
             case gs::InteractionPoint::KIND_LADDER: {
                 const gs::InteractionPoint* place = mScene->FindInteractionPoint(com->mId);
@@ -4421,7 +4421,7 @@ void GameEventScript::ExecComControlItem(ExecResult& result, const gs::Command* 
 void GameEventScript::ExecComFriendTactics(ExecResult& result, const gs::Command* command) {
     const Com051* com = static_cast<const Com051*>(command);
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->SetStrategyAi(com->mId, com->mNo, com->mLength);
+        GameTask::instance_->SetStrategyAi(com->mNo, com->mType, com->mLength);
     }
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
@@ -6183,7 +6183,7 @@ void GameEventScript::ExecComConstrainModel(ExecResult& result, const gs::Comman
                 model->mVisible = !chara->IsFreezeTask();
                 model->mTask = chara;
                 model->mMatrix = charaModel->GetNodeMatrix(nodeNo);
-                model->mRotation = com->mOffset;
+                model->mRotation = com->mRotation;
             } else {
                 model->mVisible = 0;
                 model->mTask = 0;

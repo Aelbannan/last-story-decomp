@@ -96,7 +96,7 @@ void NewStaffRoll::ParseFile() {
             continue;
         }
         mLines[index].mPos = y + atn::atof(csv.GetNextCell()) * 3.0f;
-        mLines[index].mFontSize = wcscmp(csv.GetNextCell(), L"SML") == 0 ? 16.0f : 16.0f;
+        mLines[index].mFontSize = wcscmp(csv.GetNextCell(), L"SML") == 0 ? 16.0f : 16.0f;  // the same size for all
         mLines[index].mAlign = GetAlign(csv.GetNextCell());
         mLines[index].mText = csv.GetNextCell();
         y = mLines[index].mPos;

@@ -94,36 +94,36 @@ inline int PointDistance(int point, CharaTask* chara) {
 }
 
 inline int SelectHidePoint() {
-    int skill;
-    if (HasTarget() && (skill = FindHidePointForScript(gScriptInput.mSelf)) > 0) {
-        gScriptInput.mSkillId = skill;
+    int point;
+    if (HasTarget() && (point = FindHidePointForScript(gScriptInput.mSelf)) > 0) {
+        gScriptInput.mSkillId = point;
         return 1;
     }
     return 0;
 }
 
 inline int SelectHidePointToTarget() {
-    int skill;
-    if (HasTarget() && (skill = FindHidePointToTarget(gScriptInput.mSelf)) > 0) {
-        gScriptInput.mSkillId = skill;
+    int point;
+    if (HasTarget() && (point = FindHidePointToTarget(gScriptInput.mSelf)) > 0) {
+        gScriptInput.mSkillId = point;
         return 1;
     }
     return 0;
 }
 
 inline int SelectHidePointBeside() {
-    int skill;
-    if (HasTarget() && (skill = FindHidePointBeside(gScriptInput.mSelf)) > 0) {
-        gScriptInput.mSkillId = skill;
+    int point;
+    if (HasTarget() && (point = FindHidePointBeside(gScriptInput.mSelf)) > 0) {
+        gScriptInput.mSkillId = point;
         return 1;
     }
     return 0;
 }
 
 inline int SelectHidePointAway() {
-    int skill;
-    if (HasTarget() && (skill = FindHidePointAway(gScriptInput.mSelf)) > 0) {
-        gScriptInput.mSkillId = skill;
+    int point;
+    if (HasTarget() && (point = FindHidePointAway(gScriptInput.mSelf)) > 0) {
+        gScriptInput.mSkillId = point;
         return 1;
     }
     return 0;

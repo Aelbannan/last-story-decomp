@@ -26,16 +26,16 @@ public:
     void Init(CharaTask* owner);  // 0x801298EC, name descriptive
     // Each stores what the head looks at: type 2, 3,
     // 1 (a node of a model or, without a name, the model) and 0 (nothing).
-    void SetTargetPosition(const atn::Vector3& offset, float speed);  // 0x80129930, name descriptive
-    void SetTargetRotation(const atn::Vector3& offset, float speed);  // 0x80129954, name descriptive
+    void SetTargetPosition(const atn::Vector3& position, float speed);  // 0x80129930, name descriptive
+    void SetTargetRotation(const atn::Vector3& rotation, float speed);  // 0x80129954, name descriptive
     // 0x80129978, name descriptive
     void SetTargetNode(atn::ModelBase* model, const char* node, const atn::Vector3& offset, float speed);
     void ClearTarget(float speed);  // 0x80129A48, name descriptive
     void Update();  // 0x80129A6C, name descriptive: per-frame update
     int TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x8012A288, name descriptive
     // The same for the eyes: type 3, 2, 1 and 0. The first one sets mSpeed and not mEyeSpeed.
-    void SetEyeRotation(const atn::Vector3& offset, float speed);  // 0x8012ABD0, name descriptive
-    void SetEyeTargetPoint(const atn::Vector3& offset, float speed);  // 0x8012ABF4, or 0x8012ABD0 has this name
+    void SetEyeRotation(const atn::Vector3& rotation, float speed);  // 0x8012ABD0, name descriptive
+    void SetEyeTargetPoint(const atn::Vector3& position, float speed);  // 0x8012ABF4, or 0x8012ABD0 has this name
     // 0x8012AC18, name descriptive
     void SetEyeNode(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed);
     void ClearEyeTarget(float speed);                                 // 0x8012AC40
@@ -45,7 +45,7 @@ public:
     CharaTask* mOwner;        // +0x00
     int mType;                // +0x04
     const atn::Matrix3x4* mTargetMtx;  // +0x08, what type 1 looks at
-    atn::Vector3 mOffset;     // +0x0C
+    atn::Vector3 mOffset;     // +0x0C, position, rotation or offset from the node, see mType
     atn::Vector3 mRotation;   // +0x18
     void SetMaxAngle(const atn::Vector3& limit) { mMaxAngle = limit; }  // inlined in 0x8045FE70, name descriptive
     atn::Vector3 mMaxAngle;       // +0x24, 36 and 45 degrees
@@ -60,7 +60,7 @@ public:
     float mSpineRate;             // +0x48, share of the second spine node
     int mEyeType;                 // +0x4C
     const atn::Matrix3x4* mEyeTargetMtx;  // +0x50, what type 1 looks at
-    atn::Vector3 mEyeOffset;        // +0x54
+    atn::Vector3 mEyeOffset;        // +0x54, the same for mEyeType
     atn::Vector3 mEyeRotations[2];  // +0x60, indexed
     float mEyeSpeed;                // +0x78
 };

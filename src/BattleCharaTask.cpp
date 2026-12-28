@@ -532,10 +532,10 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                             }
                             int action = -1;
                             atn::Vector3 move;
-                            int moveKind;
+                            int hidePointNo;
                             if ((side == 2 && angle > M_PI / 4 && angle < M_PI * 3 / 4) ||
                                 (side == 1 && angle < -M_PI / 4 && angle > -M_PI * 3 / 4)) {
-                                if (task->FindHideWay(&move, &moveKind, this) != 0) {
+                                if (task->FindHideWay(&move, &hidePointNo, this) != 0) {
                                     action = 3;
                                 } else if (mCarriedChara == 0) {
                                     action = 2;
@@ -565,7 +565,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                                     } else if (action == 2) {
                                         StartDive(FindHideSide() == 1 ? -mHideDirection : mHideDirection);
                                     } else if (action == 3) {
-                                        StartSwatTurn(move, moveKind);
+                                        StartSwatTurn(move, hidePointNo);
                                         mHideSideWait = 8;
                                     }
                                     done = true;

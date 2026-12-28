@@ -36,12 +36,12 @@ void Light::SetPoint(const Vector3& position, float radius, const Color& color) 
     mDistAttnFn = GX_DA_MEDIUM;
 }
 
-void Light::SetSpot(const Vector3& position, const Vector3& direction, float length, float angle,
+void Light::SetSpot(const Vector3& position, const Vector3& direction, float radius, float angle,
                     const Color& color) {
     mType = 2;
     mPosition = position;
     mDirection = direction;
-    mRadius = length;
+    mRadius = radius;
     mRefBrightness = 0.02f;
     mRadius2 = mRadius;
     mAngle = angle;

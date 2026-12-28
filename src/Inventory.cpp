@@ -1283,9 +1283,9 @@ void Inventory::EquipProtector(int slot, int number, int colorNo, int charaId) {
     }
 }
 
-void Inventory::EquipProtectorByPlayerType(int slot, int number, int colorNo, int no) {
-    mEquipInfos[no].mArmor[slot].mNumber = number;
-    mEquipInfos[no].mArmor[slot].mColorNo = no * 4 + slot;
+void Inventory::EquipProtectorByPlayerType(int slot, int number, int colorNo, int playerType) {
+    mEquipInfos[playerType].mArmor[slot].mNumber = number;
+    mEquipInfos[playerType].mArmor[slot].mColorNo = playerType * 4 + slot;
 }
 
 void Inventory::EquipWeapon(int slot, int number, int color, int charaId) {
@@ -1296,9 +1296,9 @@ void Inventory::EquipWeapon(int slot, int number, int color, int charaId) {
     }
 }
 
-void Inventory::EquipWeaponByPlayerType(int slot, int number, int color, int no) {
-    mEquipInfos[no].mWeapon[slot].mNumber = number;
-    mEquipInfos[no].mWeapon[slot].mColorNo = color;
+void Inventory::EquipWeaponByPlayerType(int slot, int number, int color, int playerType) {
+    mEquipInfos[playerType].mWeapon[slot].mNumber = number;
+    mEquipInfos[playerType].mWeapon[slot].mColorNo = color;
 }
 
 int Inventory::GetEquipProtectorColor(int slot, int charaId) const {

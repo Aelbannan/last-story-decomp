@@ -20,7 +20,8 @@ public:
     virtual int Execute() = 0;                      // slot 1, per-frame update; non-zero when finished
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x80192758: what the owner does next
     virtual atn::Vector3 GetPosition() const;             // slot 3, 0x80192578: the owner's position
-    virtual atn::Vector3 GetDirection() const;            // slot 4, 0x80192590: the owner's direction
+    virtual atn::Vector3 GetDirection() const;            // slot 4, 0x80192590: the owner's direction; the charge and
+                                                          // the wall slash return their goal here
     virtual void Cancel() {}                        // slot 5, 0x800E70A8
     virtual float GetHitEndFrame() { return 0.0f; }  // slot 6, 0x80158C9C
     virtual int IsHitFrame() { return false; }     // slot 7, 0x80158D58

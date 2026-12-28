@@ -44,15 +44,15 @@ void CharaSightControl::Init(CharaTask* owner) {
 }
 
 // 0x80129930
-void CharaSightControl::SetTargetPosition(const atn::Vector3& offset, float speed) {
-    mOffset = offset;
+void CharaSightControl::SetTargetPosition(const atn::Vector3& position, float speed) {
+    mOffset = position;
     mType = TYPE_POSITION;
     mSpeed = speed;
 }
 
 // 0x80129954
-void CharaSightControl::SetTargetRotation(const atn::Vector3& offset, float speed) {
-    mOffset = offset;
+void CharaSightControl::SetTargetRotation(const atn::Vector3& rotation, float speed) {
+    mOffset = rotation;
     mType = TYPE_ROTATION;
     mSpeed = speed;
 }
@@ -287,15 +287,15 @@ int CharaSightControl::TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& no
 }
 
 // 0x8012ABD0
-void CharaSightControl::SetEyeRotation(const atn::Vector3& offset, float speed) {
-    mEyeOffset = offset;
+void CharaSightControl::SetEyeRotation(const atn::Vector3& rotation, float speed) {
+    mEyeOffset = rotation;
     mEyeType = 3;
     mSpeed = speed;
 }
 
 // 0x8012ABF4
-void CharaSightControl::SetEyeTargetPoint(const atn::Vector3& offset, float speed) {
-    mEyeOffset = offset;
+void CharaSightControl::SetEyeTargetPoint(const atn::Vector3& position, float speed) {
+    mEyeOffset = position;
     mEyeType = 2;
     mEyeSpeed = speed;
 }

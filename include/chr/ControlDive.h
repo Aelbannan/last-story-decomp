@@ -57,7 +57,7 @@ private:
 // Vtable 0x80780428.
 class ControlSwapPos : public ControlBase {
 public:
-    ControlSwapPos(CharaTask* owner, const atn::Vector3& position);  // 0x801B19E4
+    ControlSwapPos(CharaTask* owner, const atn::Vector3& direction);  // 0x801B19E4
     virtual int Execute();  // slot 1, 0x801B1AAC
 
 private:

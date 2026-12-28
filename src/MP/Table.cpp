@@ -97,8 +97,8 @@ const ItemTable::Group* ItemTable::GetGroup(int no) const {
 static inline int GetItemNum(const GameSaveData* save, int id, int levels) {
     int num = save->mInventoryInfo.GetItemNumAll(id);
     if (db::IsWeaponItemId(id)) {
-        for (int level = id + 1; level <= id + levels; level++) {
-            num += save->mInventoryInfo.GetItemNumAll(level);
+        for (int levelId = id + 1; levelId <= id + levels; levelId++) {
+            num += save->mInventoryInfo.GetItemNumAll(levelId);
         }
     }
     return num;

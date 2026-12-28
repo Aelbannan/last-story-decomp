@@ -1003,14 +1003,14 @@ void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
         if (target->mOwner == chara) {
             if (skill == 0) {
                 if (gTacView != 0) {
-                    gTacView->StartCommandMotion(target->mOwner, 6);
+                    gTacView->SetCommandAiTargetTable(target->mOwner, 6);
                 }
                 mCharaTargets.erase(target);
             } else {
                 const db::Skill* baseSkill = skill->mWeakSkillId > 0 ? db::GetSkill(skill->mWeakSkillId) : 0;
                 if (target->mSkill == skill || (baseSkill != 0 && target->mSkill == baseSkill)) {
                     if (gTacView != 0) {
-                        gTacView->StartCommandMotion(target->mOwner, 6);
+                        gTacView->SetCommandAiTargetTable(target->mOwner, 6);
                     }
                     mCharaTargets.erase(target);
                 } else {
@@ -1063,7 +1063,7 @@ void AIManager::UpdateTargets() {
         if (remove) {
             if (target->mOwner != 0) {
                 if (gTacView != 0) {
-                    gTacView->StartCommandMotion(target->mOwner, 6);
+                    gTacView->SetCommandAiTargetTable(target->mOwner, 6);
                 }
                 mCharaTargets.erase(target);
             } else {

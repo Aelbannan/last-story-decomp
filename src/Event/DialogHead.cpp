@@ -263,9 +263,9 @@ static int GetFaceMotionNo(int mood, int moodId) {
 
 // 0x80227434
 void DialogHead::SetFace(int mood, int moodId, int isRight) {
-    float frame = Config::instance_->mDialog.mUseWaitMotion ? 0.0f : 1.0f;
+    float blend = Config::instance_->mDialog.mUseWaitMotion ? 0.0f : 1.0f;
     if (mFaces[mood][moodId][isRight]) {
-        mFaceControl.SetMotionParts(mFaces[mood][moodId][isRight]->GetMotionParts(), true, true, 1.0f, frame);
+        mFaceControl.SetMotionParts(mFaces[mood][moodId][isRight]->GetMotionParts(), true, true, 1.0f, blend);
         mFaceControl.SetNodeVariationList(mFaces[mood][moodId][isRight]->GetNodeVariationList());
     } else {
         int motionNo = GetFaceMotionNo(mood, moodId);
@@ -275,7 +275,7 @@ void DialogHead::SetFace(int mood, int moodId, int isRight) {
         if (mChara->mCharaId == db::CHARA_ID_ELZA && motionNo == 163) {
             motionNo = 166;
         }
-        mFaceControl.SetMotion(motionNo, true, true, true, 1.0f, frame);
+        mFaceControl.SetMotion(motionNo, true, true, true, 1.0f, blend);
     }
     SetSide(isRight);
 }

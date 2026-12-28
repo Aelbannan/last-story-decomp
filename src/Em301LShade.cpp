@@ -908,6 +908,7 @@ void Em301LShade::UpdateAbsorb() {
             BattleTask::Order()->PopupDamage(result, chara->GetPopupDefaultPos(), this, chara, 0, 0);
             BattleTask::instance_->StopBetrayEfp(&chara->mModel);
             atn::Vector3 direction;
+            // BUG: takes the rotation of the character for a direction and the result for one too.
             direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;
             direction.y = 0.0f;
             direction.Normalize();

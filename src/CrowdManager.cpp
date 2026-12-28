@@ -160,7 +160,7 @@ void CrowdManager::Draw() {
                                                           0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
 
                     y += 12.0f;
-                    sprintf(buf, "Unit %d, Chara %d", person.mTypeNo, (*mTypes)[person.mTypeNo].mId);
+                    sprintf(buf, "Unit %d, Chara %d", person.mTypeNo, (*mTypes)[person.mTypeNo].mCharaId);
                     atn::Font::instance_->ConvertUnicode(wbuf, buf, 256);
                     atn::DrawHelper::instance_->DrawFontU(screen.x, y, 0.0f, 12.0f, 12.0f, wbuf, 0xAFFFFFFF, true, 1,
                                                           0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -216,11 +216,11 @@ void CrowdManager::AddNpc() {
     if (candidates.size() != 0) {
         CrowdSimulation::Person* person = candidates[rand() % candidates.size()];
         int typeNo = person->mTypeNo;
-        NpcTask* npc = NpcTask::SetTask(this, (*mTypes)[typeNo].mId);
+        NpcTask* npc = NpcTask::SetTask(this, (*mTypes)[typeNo].mCharaId);
         npc->SetTaskPause(1);
         npc->SetAITable(npc->mAiType, (*mTypes)[typeNo].mAiNo);
         npc->SetMoveSpeed((*mTypes)[typeNo].mMoveSpeed);
-        npc->mAIData.mAreaID = (*mTypes)[typeNo].mCharaId;
+        npc->mAIData.mAreaID = (*mTypes)[typeNo].mAreaID;
         npc->mCrowdTypeNo = typeNo;
         mTypeNums[typeNo]++;
         mNpcNum++;

@@ -25,7 +25,7 @@ public:
 
     // 0x800791B4, name descriptive: point light
     void SetPoint(const Vector3& position, float radius, const Color& color);
-    void SetSpot(const Vector3& position, const Vector3& direction, float length, float angle,
+    void SetSpot(const Vector3& position, const Vector3& direction, float radius, float angle,
                  const Color& color);  // 0x80079210, name descriptive: spot light
     void SetFrame(float frame);  // 0x80079280, name descriptive: takes the values at a frame from the scene file
 

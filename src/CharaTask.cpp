@@ -1675,7 +1675,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
 }
 
 // 0x8013C564
-void CharaTask::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
+void CharaTask::ControlActionSub(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     if (BattleTask::instance_ != 0 && !mHide) {
@@ -1700,31 +1700,31 @@ void CharaTask::ControlActionSub(float speed, const atn::Vector3& direction, flo
         if (mHideSide != 0) {
             CheckFloor();
         } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
-            MoveWithTurn(speed, direction, moveSpeed, 0);
+            MoveWithTurn(speed, targetRotation, moveSpeed, 0);
         } else {
-            MoveAlongHideWall(speed, direction, moveSpeed);
+            MoveAlongHideWall(speed, targetRotation, moveSpeed);
         }
     } else if (mInWater || mCannonball != 0) {
         mWallRunCount = 0;
         moveSpeed = MIN(0.52f, moveSpeed);
-        MoveWithTurn(speed, direction, MAX(0.52f, mMoveSpeed * moveSpeed), 0);
+        MoveWithTurn(speed, targetRotation, MAX(0.52f, mMoveSpeed * moveSpeed), 0);
     } else if (mDragTarget != 0) {
         moveSpeed = 0.6f;
-        MoveWithTurn(speed, direction, MAX(0.6f, mMoveSpeed * moveSpeed), 0);
+        MoveWithTurn(speed, targetRotation, MAX(0.6f, mMoveSpeed * moveSpeed), 0);
     } else if (mGuard || mGuardStance) {
         mWallRunCount = 0;
         if (mCtrlMode == CONTROL_MODE_PROGRAM) {
-            MoveWithTurn(speed, direction, moveSpeed, ignoreChara);
+            MoveWithTurn(speed, targetRotation, moveSpeed, ignoreChara);
         } else {
             moveSpeed *= 0.675f;
             if (mLookTarget != 0) {
-                MoveLockOn(speed, direction, moveSpeed);
+                MoveLockOn(speed, targetRotation, moveSpeed);
             } else {
-                MoveWithoutTurn(speed, direction, moveSpeed);
+                MoveWithoutTurn(speed, targetRotation, moveSpeed);
             }
         }
     } else {
-        MoveWithTurn(speed, direction, moveSpeed, ignoreChara);
+        MoveWithTurn(speed, targetRotation, moveSpeed, ignoreChara);
     }
     if (mCtrlMode != CONTROL_MODE_PROGRAM) {
         UseFrontObject(mPosition, mVelocity);
@@ -1759,7 +1759,7 @@ static bool IsFallingPerson(const CharaTask* chara) {
     return false;
 }
 
-void CharaTask::MoveWithTurn(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
+void CharaTask::MoveWithTurn(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara) {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_DIVE) {
         mCharaFlags &= ~(CHARA_FLAG_STEEP | CHARA_FLAG_EDGE);
     }
@@ -1771,7 +1771,7 @@ void CharaTask::MoveWithTurn(float speed, const atn::Vector3& direction, float m
     if (mDragTarget != 0) {
         rotation.y += (float)M_PI;
     }
-    float angle = atn::NormalizeAngle(direction.y - rotation.y);
+    float angle = atn::NormalizeAngle(targetRotation.y - rotation.y);
     float step = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetModelMotionSpeed();
     moveSpeed *= step;
     float y = rotation.y;
@@ -2181,11 +2181,11 @@ void CharaTask::CheckFloor() {
 }
 
 // 0x80140588
-void CharaTask::MoveLockOn(float speed, const atn::Vector3& direction, float moveSpeed) {
+void CharaTask::MoveLockOn(float speed, const atn::Vector3& targetRotation, float moveSpeed) {
     float step = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetModelMotionSpeed();
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
-    atn::NormalizeAngle(direction.y - rotation.y);
+    atn::NormalizeAngle(targetRotation.y - rotation.y);  // the result is not used
     mInertia *= 0.85f;
     if (mInertia < 0.001f) {
         mInertia = 0.0f;
@@ -2201,9 +2201,9 @@ void CharaTask::MoveLockOn(float speed, const atn::Vector3& direction, float mov
         speed = 0.0f;
     }
     atn::Vector3 velocity;
-    velocity.x = speed * (float)sin(direction.y);
+    velocity.x = speed * (float)sin(targetRotation.y);
     velocity.y = 0.0f;
-    velocity.z = speed * (float)cos(direction.y);
+    velocity.z = speed * (float)cos(targetRotation.y);
     velocity *= step;
     mInertia += 0.26f * speed - 0.125f * mInertia;
     ControlMotion();
@@ -2368,10 +2368,10 @@ void CharaTask::MoveLockOn(float speed, const atn::Vector3& direction, float mov
 }
 
 // 0x80141674
-void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& direction, float moveSpeed) {
+void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& targetRotation, float moveSpeed) {
     float step = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetModelMotionSpeed();
     atn::Vector3 move(0.0f, 0.0f, 1.0f);
-    move.Transform(atn::RotMatrixY(direction.y));
+    move.Transform(atn::RotMatrixY(targetRotation.y));
     float dot = move.Dot(mHideDirection);
     atn::Vector3 side = mHideDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
     atn::Vector3 position = mPosition;
@@ -2526,12 +2526,12 @@ void CharaTask::MoveAlongHideWall(float speed, const atn::Vector3& direction, fl
 }
 
 // 0x801426A4
-void CharaTask::MoveWithoutTurn(float speed, const atn::Vector3& direction, float moveSpeed) {
+void CharaTask::MoveWithoutTurn(float speed, const atn::Vector3& targetRotation, float moveSpeed) {
     float step = atn::RenderConfig::instance_->GetFrameStep() * mModel.GetModelMotionSpeed();
     float angle = 0.0f;
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
-    rotation.y = direction.y;
+    rotation.y = targetRotation.y;
     mInertia *= 0.85f;
     if (mInertia < 0.001f) {
         mInertia = 0.0f;
@@ -6510,7 +6510,7 @@ void CharaTask::SetAITable(int aiType, int aiNo) {
 }
 
 // 0x801546F4
-void CharaTask::ResetStrategyAi(int strategyNo, atn::Vector3 position, float unused) {
+void CharaTask::ResetStrategyAi(int strategyType, atn::Vector3 position, float unused) {
     int kind = GetAiKind();
     if (kind != StrategyAi::AI_KIND_NUM && GameTask::instance_ != 0) {
         int idKind = GetIdNameType();
@@ -7830,9 +7830,9 @@ void CharaTask::StartBombDead() {
 }
 
 // 0x8016939C
-void CharaTask::StartCliffhang(int pointId, float rate, int flags) {
+void CharaTask::StartCliffhang(int pointId, float angle, int flags) {
     ClearChant();
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCliffhang(this, pointId, flags, rate));
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCliffhang(this, pointId, flags, angle));
 }
 
 // 0x801696E0

@@ -311,7 +311,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             }
         }
         if (target->FindBuffSP(db::wp::SP_TYPE_BARRIERX) != 0) {
-            // The value is not used.
+            // BUG: rate is not used, it was probably meant in the calculation of the damage below.
             int rate = target->CalcBuffSPTotal(db::wp::SP_TYPE_BARRIERX, -1);
             if ((flags & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED) {
                 rate = target->CalcBuffSPTotal(db::wp::SP_TYPE_BARRIERX, db::wp::SP_COND_GUARD);

@@ -664,6 +664,7 @@ void Em001Necromancer::CallReinforce() {
             chara->mRotation = rotation;
             chara->Update();
             chara->mAIData.mBattleMode = 1;
+            // BUG: the second argument of StartAppear is the move during the appearance, not a rotation.
             chara->StartAppear(position, rotation);
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mReinforceEfp, &chara->mModel, 1.0f);

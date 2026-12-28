@@ -968,7 +968,7 @@ void Em309Ghoul::ControlDead() {
     if (gColliList->FindSegmentHit(&entry, target, position,
                                    atn::ColliAttribute::FLAG_PASS_CAMERA | atn::ColliList::QUERY_NO_CHARA, 0, 0)) {
         position = entry.mContact;
-    } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {
+    } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {  // BUG: never true, the camera is not slowed down
         float step = atn::RenderConfig::instance_->mFrameSpeed;
         mCameraFrame += 0.5f * step;
     } else {
