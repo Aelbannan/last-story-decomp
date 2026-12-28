@@ -44,6 +44,15 @@ typedef struct RelayHeader {
 
 static DWCTransportInfo* sTransport;
 
+// The same as in dwc_match.c
+static inline s64 DWCi_GetTick(void) {
+    return OSGetTime();
+}
+
+static DWCTransportConnection* DWCs_GetTransConnection(u8 aid) {
+    return &sTransport->mConnections[aid];
+}
+
 static void DWCs_HandleReliableMessage(GT2Connection connection, GT2Byte* message, int size);
 static void DWCs_HandleUnreliableMessage(GT2Connection connection, GT2Byte* message, int size);
 static void DWCs_RecvDataHeader(u8 aid, GT2Byte* message, int size);
@@ -105,7 +114,9 @@ static u16 DWCi_GetHeaderType(const GT2Byte* message) {
 }
 
 // Sends a reliable message, or queues it if older ones are still waiting.
-static void DWCs_Send(GT2Connection connection, const void* data, int size) {
+static void DWCs_Send(u8 aid, const void* data, int size) {
+    GT2Connection connection = DWCi_GetGT2Connection(aid);
+
     if (DWCi_ProcessReliableQueue()) {
         GT2Result result = gt2Send(connection, data, size, GT2True);
 
@@ -182,7 +193,7 @@ BOOL DWCi_SendReliable(u16 type, u8 aid, const void* buffer, int size) {
     connection->mSendSize = size;
 
     DWCi_MakeHeader(&header, type, size);
-    DWCs_Send(DWCi_GetGT2Connection(aid), &header, sizeof(header));
+    DWCs_Send(aid, &header, sizeof(header));
 
     if (size > sTransport->mSendSplitMax) {
         size = sTransport->mSendSplitMax;
@@ -191,7 +202,7 @@ BOOL DWCi_SendReliable(u16 type, u8 aid, const void* buffer, int size) {
         return TRUE;
     }
 
-    DWCs_Send(DWCi_GetGT2Connection(aid), buffer, size);
+    DWCs_Send(aid, buffer, size);
 
     connection->mSendOffset += size;
     if (connection->mSendOffset == connection->mSendSize) {
@@ -366,56 +377,7 @@ void DWCi_PingCallback(GT2Connection connection, int latency) {
     }
 }
 
-// Tells the game that nothing was received from a console for too long. Its name is descriptive.
-static void DWCi_CheckRecvTimeout(u8 aid) {
-    if (DWC_IsValidAID(aid)) {
-        s64 now = OSGetTime();
-        DWCTransportConnection* connection = &sTransport->mConnections[aid];
-
-        if (sTransport->mRecvTimeoutCallback != NULL && connection->mRecvTimeout != 0) {
-            u32 timeout = connection->mRecvTimeout;
-            u32 elapsed = DWC_TICKS_TO_MSEC(now - connection->mRecvTime);
-
-            if (elapsed > timeout) {
-                DWC_Printf(DWC_RECV, "DWCi_TransportProcess:timeout aid=%d,time=%d[ms],timeout time=%d[ms]\n",
-                            aid, elapsed, timeout);
-                sTransport->mRecvTimeoutCallback(aid, sTransport->mRecvTimeoutParam);
-                connection->mRecvTime = now;
-            }
-        }
-    }
-}
-
-// Sends the next part of a long message. Its name is descriptive.
-static void DWCi_ContinueSend(u8 aid) {
-    if (aid != DWC_GetMyAID()) {
-        DWCTransportConnection* connection = &sTransport->mConnections[aid];
-
-        if (DWCi_GetSendState(aid) == DWC_SEND_STATE_BUSY) {
-            int size = connection->mSendSize - connection->mSendOffset;
-            int freeSpace;
-
-            if (size > sTransport->mSendSplitMax) {
-                size = sTransport->mSendSplitMax;
-            }
-
-            freeSpace = DWCi_GetFreeSpace(aid);
-            if (freeSpace < size) {
-                DWC_Printf(DWC_SEND, "DWCi_TransportProcess:freeSpace < sendSize:aid:%d, %d < %d\n", aid, freeSpace,
-                            size);
-                return;
-            }
-
-            DWCs_Send(DWCi_GetGT2Connection(aid), connection->mSendBuffer + connection->mSendOffset, size);
-
-            connection->mSendOffset += size;
-            if (connection->mSendOffset == connection->mSendSize) {
-                DWCi_EndSend(connection, aid, MESSAGE_USER);
-            }
-        }
-    }
-}
-
+// Follows the public decompilation yannicksuter/mscharged-decomp (CC0).
 void DWCi_TransportProcess(void) {
     u8* aids;
     int count;
@@ -428,7 +390,7 @@ void DWCi_TransportProcess(void) {
     }
 
     count = DWC_GetAIDList(&aids);
-    now = OSGetTime();
+    now = DWCi_GetTick();
     timeout = DWCi_GetAliveTimeout();
 
     // close the connections that are silent for too long
@@ -471,8 +433,49 @@ void DWCi_TransportProcess(void) {
         u8 aid = aids[i];
 
         DWCi_ProcessReliableQueue();
-        DWCi_CheckRecvTimeout(aid);
-        DWCi_ContinueSend(aid);
+
+        if (DWC_IsValidAID(aid)) {
+            s64 recvTime = DWCi_GetTick();
+            DWCTransportConnection* connection = DWCs_GetTransConnection(aid);
+
+            if (sTransport->mRecvTimeoutCallback != NULL && connection->mRecvTimeout > 0) {
+                u32 elapsed = DWC_TICKS_TO_MSEC(recvTime - connection->mRecvTime);
+
+                if (elapsed > connection->mRecvTimeout) {
+                    DWC_Printf(DWC_RECV, "DWCi_TransportProcess:timeout aid=%d,time=%d[ms],timeout time=%d[ms]\n",
+                               aid, elapsed, connection->mRecvTimeout);
+                    sTransport->mRecvTimeoutCallback(aid, sTransport->mRecvTimeoutParam);
+                    connection->mRecvTime = recvTime;
+                }
+            }
+        }
+
+        if (aid != DWC_GetMyAID() && DWCi_GetSendState(aid) == DWC_SEND_STATE_BUSY) {
+            int rest;
+            int size;
+            int freeSpace;
+            DWCTransportConnection* connection = DWCs_GetTransConnection(aid);
+
+            rest = connection->mSendSize - connection->mSendOffset;
+            if (rest > sTransport->mSendSplitMax) {
+                size = sTransport->mSendSplitMax;
+            } else {
+                size = rest;
+            }
+
+            freeSpace = DWCi_GetFreeSpace(aid);
+            if (freeSpace < size) {
+                DWC_Printf(DWC_SEND, "DWCi_TransportProcess:freeSpace < sendSize:aid:%d, %d < %d\n", aid, freeSpace,
+                           size);
+                continue;
+            }
+
+            DWCs_Send(aid, connection->mSendBuffer + connection->mSendOffset, size);
+            connection->mSendOffset += size;
+            if (connection->mSendOffset == connection->mSendSize) {
+                DWCi_EndSend(connection, aid, MESSAGE_USER);
+            }
+        }
     }
 }
 

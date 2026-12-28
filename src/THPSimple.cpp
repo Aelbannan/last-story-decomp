@@ -425,6 +425,16 @@ static BOOL VideoDecode(u8* videoFrame) {
     return FALSE;
 }
 
+// Follows checkPrefetch of the public decompilation yannicksuter/mscharged-decomp (CC0).
+static inline void CheckPrefetch(void) {
+    BOOL enabled = OSDisableInterrupts();
+    if (!SimpleControl.readBuffer[SimpleControl.readIndex].isValid && !SimpleControl.readProgress &&
+        !SimpleControl.dvdError && SimpleControl.preFetchState == TRUE) {
+        ReadFrameAsync();
+    }
+    OSRestoreInterrupts(enabled);
+}
+
 s32 THPSimpleDecode(s32 audioTrack) {
     u32 i;
     u8* compDataPtr;
@@ -486,12 +496,7 @@ s32 THPSimpleDecode(s32 audioTrack) {
         SimpleControl.readBuffer[SimpleControl.nextDecodeIndex].isValid = FALSE;
         SimpleControl.nextDecodeIndex = SimpleControl.nextDecodeIndex + 1 >= READ_BUFFER_NUM ? 0 : SimpleControl.nextDecodeIndex + 1;
 
-        enabled = OSDisableInterrupts();
-        if (!SimpleControl.readBuffer[SimpleControl.readIndex].isValid && !SimpleControl.readProgress &&
-            !SimpleControl.dvdError && SimpleControl.preFetchState == TRUE) {
-            ReadFrameAsync();
-        }
-        OSRestoreInterrupts(enabled);
+        CheckPrefetch();
         return 0;
     }
     return 2;

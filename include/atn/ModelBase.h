@@ -125,6 +125,12 @@ public:
             mColor.Set(1.0f, 1.0f, 1.0f, 1.0f);
         }
 
+        // Null if there is no such node. The index by reference is needed by 0x8033EF90 (const, by name)
+        // and by 0x8043C508 (non-const, by number).
+        // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+        const Matrix3x4* GetNodeMatrix(const int& nodeNo) const { return nodeNo < 0 ? 0 : &mNodeMtx[nodeNo]; }
+        Matrix3x4* GetNodeMatrix(const int& nodeNo) { return nodeNo < 0 ? 0 : &mNodeMtx[nodeNo]; }
+
         Matrix3x4 mMtx;                  // +0x00
         SimpleArray<Matrix3x4> mNodeMtx; // +0x30: one matrix per node (0x8008C950)
         Color mColor;                    // +0x38
@@ -145,14 +151,12 @@ public:
 
     // Out of line at 0x80551D94.
     Matrix3x4* GetNodeMtx(unsigned int nodeId) {
-        int nodeNo = fn_800928B0(nodeId, 0);
-        return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
+        return mUnk008.GetNodeMatrix(fn_800928B0(nodeId, 0));
     }
 
     // Out of line at 0x80012C3C, the name is unknown.
     const Matrix3x4* fn_80012C3C(unsigned int nodeId) const {
-        int nodeNo = fn_800928B0(nodeId, 0);
-        return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo];
+        return mUnk008.GetNodeMatrix(fn_800928B0(nodeId, 0));
     }
 
     void SetUnk200(AABBTree::Handle handle) { mUnk200 = handle; }  // inlined in 0x8049C688, name unknown
@@ -298,19 +302,17 @@ public:
 
     // Weak at 0x803FAE38; the name is descriptive. Null if the model has no such node.
     const Matrix3x4* GetNodeMatrix(const char* name) const {
-        int nodeNo = GetNodeNoByName(name, 0);
-        return nodeNo < 0 ? 0 : mUnk008.mNodeMtx.GetData() + nodeNo;
+        return mUnk008.GetNodeMatrix(GetNodeNoByName(name, 0));
     }
     // Non-const overload, weak at 0x800132EC.
     Matrix3x4* GetNodeMatrix(const char* name) {
-        int nodeNo = GetNodeNoByName(name, 0);
-        return nodeNo < 0 ? 0 : mUnk008.mNodeMtx.GetData() + nodeNo;
+        return mUnk008.GetNodeMatrix(GetNodeNoByName(name, 0));
     }
 
     // The same by number, inlined in 0x80147B04.
     const Matrix3x4* GetNodeMatrix(int nodeNo) const { return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo]; }
     // Non-const overload, inlined in 0x8043CF58.
-    Matrix3x4* GetNodeMatrix(int nodeNo) { return nodeNo < 0 ? 0 : &mUnk008.mNodeMtx[nodeNo]; }
+    Matrix3x4* GetNodeMatrix(int nodeNo) { return mUnk008.GetNodeMatrix(nodeNo); }
 
     // Is another level of detail or the model for the shadow loading. Inlined in 0x8008B140, the name is descriptive.
     int IsLodLoading() {

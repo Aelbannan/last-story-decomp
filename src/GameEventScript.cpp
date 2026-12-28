@@ -5949,7 +5949,7 @@ void GameEventScript::fn_803AA5E4(ExecResult& result, const gs::ScriptCommand* c
         char name[0x100];
         if (model != 0) {
             if (com->mRelease == 0) {
-                atn::Model* charaModel = chara->GetModel();
+                const atn::Model* charaModel = chara->GetModel();
                 memset(name, 0, sizeof(name));
                 memcpy(name, com->mNodeName, sizeof(com->mNodeName));
                 int nodeNo = charaModel->GetNodeNoByName(name, 0);

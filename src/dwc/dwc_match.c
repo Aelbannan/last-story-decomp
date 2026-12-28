@@ -878,9 +878,27 @@ static void DWCi_AutoSuspendComplete(void) {
     DWCi_GetControl()->mIsSuspending = FALSE;
 }
 
-void DWCi_MatchProcess(BOOL isMatching) {
-    qr2_t qr2;
+// Follows the two versions of the function in the public decompilation yannicksuter/mscharged-decomp (CC0).
+static void DWCi_SendStateChanged(qr2_t qr2) {
+    if (qr2 == NULL) {
+        return;
+    }
 
+    qr2_think(qr2);
+    if (qr2->userstatechangerequested) {
+        return;
+    }
+
+    // Older versions send the change here, depending on the type and the state; this one still reads the type.
+    switch (DWCi_GetControl()->mUnk014) {
+    case DWC_MATCH_TYPE_ANYBODY:
+    case DWC_MATCH_TYPE_FRIENDS:
+    case DWC_MATCH_TYPE_SERVER:
+        break;
+    }
+}
+
+void DWCi_MatchProcess(BOOL isMatching) {
     if (gControl == NULL || DWCi_IsError()) {
         return;
     }
@@ -1233,12 +1251,7 @@ void DWCi_MatchProcess(BOOL isMatching) {
 
     sMustFreeNN = FALSE;
     sIsInNNCallback = TRUE;
-    qr2 = DWCi_GetControl()->mQr2;
-    if (qr2 != NULL) {
-        qr2_think(qr2);
-        // Unmatched: here the game reads qr2->userstatechangerequested and, if that is 0, control->mUnk014, and
-        // uses neither. The code that needed them is not known.
-    }
+    DWCi_SendStateChanged(DWCi_GetControl()->mQr2);
     NNThink();
     sIsInNNCallback = FALSE;
     if (sMustFreeNN == TRUE) {

@@ -47,17 +47,17 @@ enum {
 }  // namespace
 
 // Is the character there, and is it no enemy that cannot move. Always inlined, the names are descriptive.
-static inline bool CanMove(const CharaTask* chara) {
-    bool canMove = true;
-    if (chara->mType == 2 && chara->IsUnkI()) {
-        canMove = false;
-    }
-    return canMove;
-}
 static inline bool IsPresent(const CharaTask* chara) {
+    bool canMove;
     bool present = false;
-    if (!chara->IsFreezeTask() && CanMove(chara)) {
-        present = true;
+    if (!chara->IsFreezeTask()) {
+        canMove = true;
+        if (chara->mType == 2 && chara->IsUnkI()) {
+            canMove = false;
+        }
+        if (canMove) {
+            present = true;
+        }
     }
     return present;
 }

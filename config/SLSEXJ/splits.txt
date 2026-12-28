@@ -2676,9 +2676,9 @@ gmk/LottaSummon.cpp:
 
 gmk/Chain.cpp:
 	.text       start:0x8043B778 end:0x8043D594
-	.rodata     start:0x807542E8 end:0x807543A0
-	.data       start:0x8078F0A0 end:0x8078F178
-	.sdata2     start:0x80886990 end:0x808869C8
+	.rodata     start:0x807542E8 end:0x8075439C
+	.data       start:0x8078F0A0 end:0x8078F172
+	.sdata2     start:0x80886990 end:0x808869C4
 
 gmk/CharaPathMove.cpp:
 	.text       start:0x8043D594 end:0x8043F028
@@ -3611,7 +3611,7 @@ TeamAI.cpp:
 	.text       start:0x805AE270 end:0x805B3424
 	.rodata     start:0x80763C28 end:0x80763C98
 	.data       start:0x80797740 end:0x80797790
-	.sdata      start:0x8087E6E8 end:0x8087E6F0
+	.sdata      start:0x8087E6E8 end:0x8087E6EA
 	.sdata2     start:0x80888368 end:0x80888390
 
 TeamAIManager.cpp:
@@ -3629,7 +3629,7 @@ THPDraw.cpp:
 
 THPSimple.cpp:
 	.text       start:0x805B55AC end:0x805B6C60
-	.rodata     start:0x80763DD8 end:0x80763DE8
+	.rodata     start:0x80763DD8 end:0x80763DE4
 	.data       start:0x807977C8 end:0x807978C8
 	.bss        start:0x807C9AA0 end:0x807C9F80 align:32
 	.sbss       start:0x8087FA08 end:0x8087FA20
@@ -5562,7 +5562,7 @@ dwc/dwc_match.c:
 	.text       start:0x806B3160 end:0x806CD540 align:16
 	.rodata     start:0x8076B620 end:0x8076B638
 	.data       start:0x807BE9D0 end:0x807C1750
-	.bss        start:0x80860140 end:0x808608A0
+	.bss        start:0x80860140 end:0x8086089C
 
 dwc/dwc_queue.c:
 	.text       start:0x806CD540 end:0x806CD870 align:16
@@ -5572,7 +5572,7 @@ dwc/dwc_queue.c:
 dwc/dwc_transport.c:
 	.text       start:0x806CD870 end:0x806CF030 align:16
 	.data       start:0x807C1788 end:0x807C1CB8
-	.bss        start:0x808608A8 end:0x808608B0
+	.bss        start:0x808608A8 end:0x808608AC
 
 dwc/unk_806CF030.c:
 	.text       start:0x806CF030 end:0x806CF090 align:16
