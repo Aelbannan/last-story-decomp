@@ -17,24 +17,10 @@ public:
     void fn_80089AD4();       // 0x80089AD4: frees the textures
     int fn_80089B5C() const;  // 0x80089B5C: is a texture still loading
 
-    // Both inlined in ModelBase::IsLoading, the names are descriptive.
-    int IsTextureLoading() const {
-        int loading = 0;
-        for (unsigned int i = 0; i < mMaterials.size(); i++) {
-            for (int j = 0; j < mMaterials[i]->mTextureNum; j++) {
-                Texture* texture = mMaterials[i]->mTextures[j].mTexture;
-                if (texture != 0 && texture->IsLoading()) {
-                    loading = 1;
-                }
-            }
-        }
-        return loading;
-    }
-    void InitMaterials() {
-        for (unsigned int i = 0; i < mMaterials.size(); i++) {
-            mMaterials[i]->fn_80081BD0();
-        }
-    }
+    // Both inlined in ModelBase::IsLoading, the functions themselves were removed by the linker. They stand in Model.cpp:
+    // 0x804ABF84 would otherwise not be the first to mention SimpleArray<Material*>::operator[]. The names are descriptive.
+    int IsTextureLoading() const;
+    void InitMaterials();
 
     SimpleArray<Material*> mMaterials;  // +0x00
     SimpleArray<int> mLodMaterialNo[4]; // +0x08: per LOD, material number -> index in mMaterials (0x8008C62C)

@@ -11,6 +11,14 @@ inline T Clamp(const T& value, const T& min, const T& max) {
     return value < min ? min : value > max ? max : value;
 }
 
+// The value between a and b. One template without `inline` for all types: the game emits its instances (0x800F7260 Vector3,
+// 0x800F84D8 Vector2, 0x800F8524 float) behind the inline functions that the same code mentions later, and the float one
+// has references as well.
+template <typename T>
+T Lerp(const T& a, const T& b, float rate) {
+    return (b - a) * rate + a;
+}
+
 }  // namespace atn
 
 #endif  // ATN_MATHUTIL_H

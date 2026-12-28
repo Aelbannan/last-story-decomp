@@ -2,6 +2,8 @@
 #ifndef ATN_VECTOR4_H
 #define ATN_VECTOR4_H
 
+#include "atn/MathUtil.h"
+
 namespace atn {
 
 // sizeof 0x10, 4-byte aligned.
@@ -59,11 +61,6 @@ public:
     float z;  // +0x08
     float w;  // +0x0C
 };
-
-// Inlined in 0x804A0F80, like the one of Vector3 in atn/MatrixUtil.h.
-inline Vector4 Lerp(const Vector4& a, const Vector4& b, float rate) {
-    return (b - a) * rate + a;
-}
 
 }  // namespace atn
 

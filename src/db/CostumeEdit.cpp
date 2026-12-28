@@ -69,14 +69,14 @@ struct TextureInfo {
 
 // Reads a line "hide" or "base_hide": the material and the names of the parts that hide it, up to the first that is not a
 // part. Inlined twice in 0x8020C5D4; the name is descriptive.
-static inline void ReadHideInfo(db::CostumeEditInfo::HideInfo& hide, const db::CostumeEditInfo* info, atn::Csv& csv) {
+static inline void ReadHideInfo(db::CostumeEditInfo::HideInfo& hide, const db::CostumeEditInfo& info, atn::Csv& csv) {
     hide.mMaterial = csv.GetNextCell();
     hide.mOptionNum = 0;
     while (true) {
         const char* name = csv.GetNextCell();
         int no = -1;
-        for (int i = 0; i < info->mOptionNum; i++) {
-            if (info->mOptions[i].mParts == name) {
+        for (int i = 0; i < info.mOptionNum; i++) {
+            if (info.mOptions[i].mParts == name) {
                 no = i;
                 break;
             }
@@ -114,18 +114,18 @@ static inline const bool* GetLevelParts(int level, int type, int place) {
 
 extern "C" {
 
-void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo* info, CostumeEditParam* param) {
+void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo& info, CostumeEditParam* param) {
     if (param == 0) {
         return;
     }
     for (int category = 0; category < NUM_COLOR_CATEGORIES; category++) {
-        for (int i = 0; i < info->mColorNum; i++) {
-            if (category == info->mColors[i].mCategory) {
+        for (int i = 0; i < info.mColorNum; i++) {
+            if (category == info.mColors[i].mCategory) {
                 atn::Color color;
                 int effectNo;
                 const db::ColorPalette* palette = fn_8020BCEC(colors->mUnk00[category]);
                 if (palette == 0) {
-                    color = info->mColors[i].mColor;
+                    color = info.mColors[i].mColor;
                     effectNo = 0;
                 } else {
                     color = palette->mColor;
@@ -141,11 +141,11 @@ void fn_8020C4C8(const Inventory::UnkD380* colors, const db::CostumeEditInfo* in
     }
 }
 
-void fn_8020C5D4(db::CostumeEditInfo* info, const char* data, unsigned int size) {
-    info->mColorNum = 0;
-    info->mOptionNum = 0;
-    info->mHideNum = 0;
-    info->mBodyHideNum = 0;
+void fn_8020C5D4(db::CostumeEditInfo& info, const char* data, unsigned int size) {
+    info.mColorNum = 0;
+    info.mOptionNum = 0;
+    info.mHideNum = 0;
+    info.mBodyHideNum = 0;
     if (data == 0 || size == 0) {
         return;
     }
@@ -156,63 +156,63 @@ void fn_8020C5D4(db::CostumeEditInfo* info, const char* data, unsigned int size)
             continue;
         }
         if (strcmp(cell, "option") == 0) {
-            info->mOptions[info->mOptionNum].mName = csv.GetNextCell();
-            info->mOptions[info->mOptionNum].mParts = csv.GetNextCell();
-            info->mOptions[info->mOptionNum].mVisible = atoi(csv.GetNextCell());
-            info->mOptionNum++;
+            info.mOptions[info.mOptionNum].mName = csv.GetNextCell();
+            info.mOptions[info.mOptionNum].mParts = csv.GetNextCell();
+            info.mOptions[info.mOptionNum].mVisible = atoi(csv.GetNextCell());
+            info.mOptionNum++;
         } else if (strcmp(cell, "color") == 0) {
             csv.GetNextCell();
             csv.GetNextCell();
-            info->mColors[info->mColorNum].mTexture = csv.GetNextCell();
-            info->mColors[info->mColorNum].mMask = csv.GetNextCell();
+            info.mColors[info.mColorNum].mTexture = csv.GetNextCell();
+            info.mColors[info.mColorNum].mMask = csv.GetNextCell();
             const char* channel = csv.GetNextCell();
             if (channel[0] == 'R') {
-                info->mColors[info->mColorNum].mChannel = 0;
+                info.mColors[info.mColorNum].mChannel = 0;
             } else if (channel[0] == 'G') {
-                info->mColors[info->mColorNum].mChannel = 1;
+                info.mColors[info.mColorNum].mChannel = 1;
             } else {
-                info->mColors[info->mColorNum].mChannel = 2;
+                info.mColors[info.mColorNum].mChannel = 2;
             }
-            info->mColors[info->mColorNum].mColor.r = atn::atof(csv.GetNextCell());
-            info->mColors[info->mColorNum].mColor.g = atn::atof(csv.GetNextCell());
-            info->mColors[info->mColorNum].mColor.b = atn::atof(csv.GetNextCell());
-            info->mColors[info->mColorNum].mColor.a = 0.0f;
+            info.mColors[info.mColorNum].mColor.r = atn::atof(csv.GetNextCell());
+            info.mColors[info.mColorNum].mColor.g = atn::atof(csv.GetNextCell());
+            info.mColors[info.mColorNum].mColor.b = atn::atof(csv.GetNextCell());
+            info.mColors[info.mColorNum].mColor.a = 0.0f;
             const char* category = csv.GetNextCell();
-            info->mColors[info->mColorNum].mCategory = -1;
+            info.mColors[info.mColorNum].mCategory = -1;
             for (int i = 0; i < NUM_COLOR_CATEGORIES; i++) {
                 if (category[0] == sColorCategories[i][0]) {
-                    info->mColors[info->mColorNum].mCategory = i;
+                    info.mColors[info.mColorNum].mCategory = i;
                     break;
                 }
             }
-            info->mColors[info->mColorNum].mEnabled = atoi(csv.GetNextCell()) != 0;
+            info.mColors[info.mColorNum].mEnabled = atoi(csv.GetNextCell()) != 0;
             const char* type = csv.GetNextCell();
             if (type[0] == '1') {
-                info->mColors[info->mColorNum].mUnk52 = 1;
+                info.mColors[info.mColorNum].mUnk52 = 1;
             } else if (type[0] == '2') {
-                info->mColors[info->mColorNum].mUnk52 = 2;
+                info.mColors[info.mColorNum].mUnk52 = 2;
             } else {
-                info->mColors[info->mColorNum].mUnk52 = 0;
+                info.mColors[info.mColorNum].mUnk52 = 0;
             }
-            info->mColorNum++;
+            info.mColorNum++;
         } else if (strcmp(cell, "hide") == 0) {
-            ReadHideInfo(info->mHides[info->mHideNum], info, csv);
-            info->mHideNum++;
+            ReadHideInfo(info.mHides[info.mHideNum], info, csv);
+            info.mHideNum++;
         } else if (strcmp(cell, "base_hide") == 0) {
-            ReadHideInfo(info->mBodyHides[info->mBodyHideNum], info, csv);
-            info->mBodyHideNum++;
+            ReadHideInfo(info.mBodyHides[info.mBodyHideNum], info, csv);
+            info.mBodyHideNum++;
         }
     } while (csv.NextLine());
 }
 
-void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo* info, const CostumeEditParam* param) {
+void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo& info, const CostumeEditParam* param) {
     int maskNum;
     TextureInfo textures[32];
     unsigned int textureNum = 0;
-    for (int i = 0; i < info->mColorNum; i++) {
+    for (int i = 0; i < info.mColorNum; i++) {
         TextureInfo* texture = 0;
         for (unsigned int j = 0; j < 6; j++) {
-            if (info->mColors[i].mTexture == textures[j].mName) {
+            if (info.mColors[i].mTexture == textures[j].mName) {
                 texture = &textures[j];
                 break;
             }
@@ -220,12 +220,12 @@ void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo* info, const C
         if (texture == 0) {
             texture = &textures[textureNum];
             textureNum++;
-            texture->mName = info->mColors[i].mTexture;
+            texture->mName = info.mColors[i].mTexture;
         }
         MaskInfo* mask = 0;
         maskNum = texture->mMaskNum;
         for (int j = 0; j < maskNum; j++) {
-            if (texture->mMasks[j].mName == info->mColors[i].mMask) {
+            if (texture->mMasks[j].mName == info.mColors[i].mMask) {
                 mask = &texture->mMasks[j];
                 break;
             }
@@ -233,14 +233,14 @@ void fn_8020CC64(atn::ModelBase* model, const db::CostumeEditInfo* info, const C
         if (mask == 0) {
             mask = &texture->mMasks[maskNum];
             texture->mMaskNum++;
-            mask->mName = info->mColors[i].mMask;
+            mask->mName = info.mColors[i].mMask;
         }
         if (param == 0 || param->mColors[i].mColorNo < 0) {
-            mask->mEnabled[info->mColors[i].mChannel] = info->mColors[i].mEnabled;
-            mask->mColors[info->mColors[i].mChannel] = info->mColors[i].mColor;
+            mask->mEnabled[info.mColors[i].mChannel] = info.mColors[i].mEnabled;
+            mask->mColors[info.mColors[i].mChannel] = info.mColors[i].mColor;
         } else {
-            mask->mEnabled[info->mColors[i].mChannel] = param->mColors[i].mColorNo >= 0;
-            mask->mColors[info->mColors[i].mChannel] = param->mColors[i].mColor;
+            mask->mEnabled[info.mColors[i].mChannel] = param->mColors[i].mColorNo >= 0;
+            mask->mColors[info.mColors[i].mChannel] = param->mColors[i].mColor;
         }
     }
 
@@ -375,16 +375,16 @@ void fn_8020DB58() {
 }
 
 // Shows the parts of a level of an armor. Inlined in 0x8020DE0C, the name is descriptive.
-static inline void SetLevelParts(db::CostumeEditInfo* info, int level, int type, int place) {
+static inline void SetLevelParts(db::CostumeEditInfo& info, int level, int type, int place) {
     const bool* visible = GetLevelParts(level, type, place);
     if (visible != 0) {
-        for (int i = 0; i < info->mOptionNum; i++) {
-            info->mOptions[i].mVisible = *visible++;
+        for (int i = 0; i < info.mOptionNum; i++) {
+            info.mOptions[i].mVisible = *visible++;
         }
     }
 }
 
-void fn_8020DE0C(db::CostumeEditInfo* info, const char* name) {
+void fn_8020DE0C(db::CostumeEditInfo& info, const char* name) {
     int length = strlen(name);
     int level = -1;
     int type = -1;

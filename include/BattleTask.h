@@ -63,9 +63,9 @@ public:
         SITUATION_DISADVANTAGE = 3
     };
 
-    // sizeof 0x21C, constructor 0x8010D808, destructor 0x800F1F38 (both inline). The model is ef_neb01o.model.
+    // sizeof 0x21C, inline destructor 0x800F1F38. The model is ef_neb01o.model.
     struct BetoModel {
-        BetoModel() : mUnk000(0), mModel(0x505), mChara(0) {}
+        BetoModel();  // 0x8010D808
 
         // Scales the nodes of the model around the same nodes of the character. The name is descriptive.
         void fn_8010D854(atn::Matrix3x4* matrix, const atn::NodeChunk& node,

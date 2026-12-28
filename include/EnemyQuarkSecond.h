@@ -28,10 +28,9 @@ class Csv;
 // A member typed int that is only ever cleared or tested may be a pointer or a flag; addresses name one access.
 class EnemyQuarkSecond : public EnemyTask {
 public:
-    // Way of an attack that moves, sizeof 0x30, constructor 0x80338D04. The names of the members are descriptive.
+    // Way of an attack that moves, sizeof 0x30. The constructor 0x80338D04 is made by the compiler. The
+    // names of the members are descriptive.
     struct Unk1568 {
-        Unk1568() {}
-
         atn::Vector3 mTarget;     // +0x00
         atn::Vector3 mRotation;   // +0x0C, rotation towards mTarget
         atn::Vector3 mDirection;  // +0x18, unit vector towards mTarget

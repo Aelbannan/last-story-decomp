@@ -102,7 +102,7 @@ public:
 
     Vector3 GetNormalize() const {
         Vector3 result(*this);
-        PSVECNormalize((const Vec*)&result, (Vec*)&result);
+        result.fn_800F7FF0();
         return result;
     }
 

@@ -374,7 +374,7 @@ public:
     void fn_803903E0(const atn::Vector3& target, float rotationY, int arg2);  // moves the target of the bird view
     void SetMode(int mode);      // 0x80389838, the name is descriptive
     void fn_80389884(int mode);  // sets mUnk804 and swaps the values of the RenderConfig
-    void fn_80390374();          // SetMode(mUnk804)
+    void fn_80390374() { SetMode(mUnk804); }  // 0x80390374, weak
     void fn_8038F52C(const CharaTask* player);  // chooses the mode by the action of the player
     void fn_8038EF94(const Param& param, int mode);  // replaces the parameters of a mode
 

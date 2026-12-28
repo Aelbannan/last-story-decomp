@@ -2,6 +2,7 @@
 #ifndef ATN_MATRIXUTIL_H
 #define ATN_MATRIXUTIL_H
 
+#include "atn/MathUtil.h"
 #include "atn/Matrix3x4.h"
 #include "atn/Matrix4x4.h"
 #include "atn/Quaternion.h"
@@ -564,11 +565,6 @@ inline float NormalizeAngle(float angle) {
     return angle;
 }
 
-// Inlined in 0x80196548.
-inline Vector3 Lerp(const Vector3& a, const Vector3& b, float rate) {
-    return (b - a) * rate + a;
-}
-
 // Point of the Catmull-Rom curve through the four points, between b and c. Weak at 0x8028AC70, name unknown.
 inline Vector3 fn_8028AC70(const Vector3& a, const Vector3& b, const Vector3& c, const Vector3& d, float t) {
     float t2 = t * t;
@@ -581,11 +577,6 @@ inline Vector3 fn_8028AC70(const Vector3& a, const Vector3& b, const Vector3& c,
 // Inlined in 0x80482B54 and Event::ActionColorMatrix::vfunc0 (0x80561BD4), the name is descriptive.
 inline float Blend(float a, float b, float rateA) {
     return a * rateA + b * (1.0f - rateA);
-}
-
-// 0x800F8524.
-inline float Lerp(const float& a, const float& b, float rate) {
-    return (b - a) * rate + a;
 }
 
 }  // namespace atn

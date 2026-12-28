@@ -1202,6 +1202,15 @@ void NewCampPartsOption::Item::Update(int isSelected, atn::D3Anime* page) {
     }
 }
 
+// 0x80526660
+NewCampPartsOption::Page::Page() : mAnime(0), mNum(0) {
+    mItems.reset();
+}
+
+// 0x80526694
+NewCampPartsOption::Item::Item()
+    : mType(0), mIndex(0), mValue(0), mNum(0), mIsEnabled(1), mIsShown(1), mAnime(0), mNames(0) {}
+
 void NewCampPartsOption::Page::SetItem(int index, int type, atn::Task* parent) {
     Item* item = &mItems[index];
     item->mType = type;

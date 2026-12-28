@@ -81,7 +81,9 @@ void LogMessageTask::Draw() {
                 x += 640.0f * ((float)(10 - time) / 10.0f);
             }
             float rate = (float)(6 - mUnk950) / 6.0f > 0.0f ? (float)(6 - mUnk950) / 6.0f : 0.0f;
-            float y = 30.0f + 14.0f * (float)(maxLine - i) + 14.0f * rate;
+            // A const variable: the game places 30.0f before 14.0f. The name is descriptive.
+            const float lineHeight = 14.0f;
+            float y = 30.0f + lineHeight * (float)(maxLine - i) + lineHeight * rate;
             atn::Color color(0xFFCCCCCC);
 
             if ((msg.mUnk88 & 1) != 1) {

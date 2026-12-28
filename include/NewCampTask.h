@@ -48,10 +48,8 @@ public:
         int mUnk10;  // +0x10, starts as -1
     };
 
-    // Camera, scene and render settings of one map, sizeof 0x6B4, constructor 0x8052ACDC.
+    // Camera, scene and render settings of one map, sizeof 0x6B4. The constructor 0x8052ACDC is made by the compiler.
     struct Unk468 {
-        Unk468() {}
-
         void fn_8052E1A4();  // saves the current settings
         void fn_8052FA48();  // sets the saved ones
 

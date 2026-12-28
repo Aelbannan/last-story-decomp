@@ -188,7 +188,7 @@ void BattleResult::Draw() {
     float rate = mCountFrame / 15.0f;
     for (unsigned int i = 0; i < mExpCounts.size(); i++) {
         const ExpCount& count = mExpCounts[i];
-        int exp = atn::Lerp(count.mStart, count.mEnd, rate);
+        int exp = atn::Lerp<float>(count.mStart, count.mEnd, rate);
         float expRate = atn::Lerp(count.mStartRate, count.mEndRate, rate);
         if (mExp[i] != 0) {
             mExp[i]->SetVariableNumber("nowExp", exp, 0);

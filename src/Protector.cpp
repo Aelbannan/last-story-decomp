@@ -261,23 +261,23 @@ void Protector::fn_80564344() {
 
     if (mKind < 4) {
         mEditInfo.reset(new (MEMORY_TAG_6, "", "", 0) db::CostumeEditInfo);
-        fn_8020C5D4(mEditInfo.get(), mDatabaseFile.GetBuffer(), mDatabaseFile.GetSize());
+        fn_8020C5D4(*mEditInfo, mDatabaseFile.GetBuffer(), mDatabaseFile.GetSize());
         int type = db::GetPlayerTypeFromCharaId(mOwner->mCharaId);
         if (mColor && type < Inventory::PARTY_MAX && mEditParam != 0 && !mHidden && !mCovered && !mDress) {
             std::string name(mDatabaseFile.GetName());
             name = atn::FileGetNameWithoutExtension(atn::FileGetLeaf(name));
-            fn_8020DE0C(mEditInfo.get(), name.c_str());
+            fn_8020DE0C(*mEditInfo, name.c_str());
             if (Inventory::instance_ != 0) {
                 if (lbl_8087F610 != 0) {
                     MP::Equip* info = lbl_8087F610->fn_804EB654(mOwner, mKind);
                     mEditParam->mOptions = info->mOptions;
-                    fn_8020C4C8(&info->mUnk0C, mEditInfo.get(), mEditParam);
+                    fn_8020C4C8(&info->mUnk0C, *mEditInfo, mEditParam);
                 } else {
-                    fn_8020C4C8(&Inventory::instance_->mUnkD380[type], mEditInfo.get(), mEditParam);
+                    fn_8020C4C8(&Inventory::instance_->mUnkD380[type], *mEditInfo, mEditParam);
                 }
             }
         }
-        fn_8020CC64(&mModel, mEditInfo.get(), mEditParam);
+        fn_8020CC64(&mModel, *mEditInfo, mEditParam);
     }
 }
 

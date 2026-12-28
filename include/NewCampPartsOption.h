@@ -61,7 +61,7 @@ public:
 
     // One setting, sizeof 0x20, constructor 0x80526694.
     struct Item {
-        Item() : mType(0), mIndex(0), mValue(0), mNum(0), mIsEnabled(1), mIsShown(1), mAnime(0), mNames(0) {}
+        Item();
 
         // Inlined everywhere; the names are descriptive.
         bool IsBar() const {
@@ -92,7 +92,7 @@ public:
 
     // sizeof 0xC, constructor 0x80526660, destructor 0x805226A8.
     struct Page {
-        Page() : mAnime(0), mNum(0) { mItems.reset(); }
+        Page();
 
         // Inlined everywhere; the names are descriptive.
         int IsLoading() const;

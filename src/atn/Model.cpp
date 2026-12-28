@@ -63,6 +63,26 @@ int ModelMaterialSet::fn_80089B5C() const {
     return 0;
 }
 
+// Inlined in ModelBase::IsLoading, removed by the linker. The names of the two are descriptive.
+int ModelMaterialSet::IsTextureLoading() const {
+    int loading = 0;
+    for (unsigned int i = 0; i < mMaterials.size(); i++) {
+        for (int j = 0; j < mMaterials[i]->mTextureNum; j++) {
+            Texture* texture = mMaterials[i]->mTextures[j].mTexture;
+            if (texture != 0 && texture->IsLoading()) {
+                loading = 1;
+            }
+        }
+    }
+    return loading;
+}
+
+void ModelMaterialSet::InitMaterials() {
+    for (unsigned int i = 0; i < mMaterials.size(); i++) {
+        mMaterials[i]->fn_80081BD0();
+    }
+}
+
 ModelBase::Lod::Lod() : mChunk(0), mUnk0C(0.0f) {}
 
 ModelBase::Lod::~Lod() {

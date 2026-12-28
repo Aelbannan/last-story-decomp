@@ -2,6 +2,8 @@
 #ifndef ATN_COLOR_H
 #define ATN_COLOR_H
 
+#include "atn/MathUtil.h"
+
 #include <revolution/GX.h>
 
 namespace atn {
@@ -78,11 +80,6 @@ public:
     float b;  // +0x08
     float a;  // +0x0C
 };
-
-// Inlined in 0x802B3248, like the one of Vector3 in atn/MatrixUtil.h.
-inline Color Lerp(const Color& a, const Color& b, float rate) {
-    return (b - a) * rate + a;
-}
 
 }  // namespace atn
 

@@ -755,24 +755,6 @@ bool BattleTask::fn_800F3B4C() {
     return result;
 }
 
-inline void BattleTask::ClearCharaData() {
-    for (int i = 0; i < CHARA_MAX; i++) {
-        mHate[i].Clear();
-        memset(&mUnk391E0[i], 0, sizeof(mUnk391E0[i]));
-        HateLine& line = mHateLine[i];
-        line.mUnk70 = 0;
-        line.mUnk76 = 0;
-        line.mUnk74 = 0;
-    }
-    mCharaNum = 0;
-    fn_80371664();
-    mUnk3E314.clear();
-    for (int i = 0; i < 8; i++) {
-        mBetoModel[i].mChara = 0;
-        mBetoModel[i].mUnk000 = 0;
-    }
-}
-
 // 0x800F3D28
 void BattleTask::fn_800F3D28() {
     fn_801011B8();
@@ -846,7 +828,7 @@ void BattleTask::LoopExecute() {
         if (enemy->mCtrlMode != 7) {
             HateStruct& hate = mHate[GetCharaIndex(enemy)];
             if (player->mUnk12A4_80) {
-                if ((enemy->mStatus.mUnk0C & 0x800) == 0x800 && hate.mUnk804 <= 0 && !hate.mUnk92C &&
+                if ((enemy->GetStatus()->mUnk0C & 0x800) == 0x800 && hate.mUnk804 <= 0 && !hate.mUnk92C &&
                     hate.mChara->IsEnableKyoro()) {
                     hate.mUnk92C = true;
                     if ((enemy->mPosition - player->mPosition).GetSquareLength() < 80.0f * 80.0f) {
@@ -878,8 +860,8 @@ void BattleTask::LoopExecute() {
         float nearest = 1e16f;
         atn::Vector3 diff = player->mPosition - chara->mPosition;
         if (diff.fn_8000D3A4() < 150.0f) {
-            if (!chara->fn_8016F3D0(player, 1) || (player->mStatus.mUnk0C & 0x200000) == 0x200000 ||
-                Config::instance_->mUnk0CC != 0) {
+            if (!chara->fn_8016F3D0(player, 1) || (player->GetStatus()->mUnk0C & 0x200000) == 0x200000 ||
+                Config::GetInstance()->mUnk0CC != 0) {
                 AddTarget(chara);
             }
             isNear = true;
@@ -911,38 +893,38 @@ void BattleTask::LoopExecute() {
         }
         fn_80103E60(chara);
         fn_80103600(chara);
-        if (Config::instance_->mUnk098 != 0) {
+        if (Config::GetInstance()->mUnk098 != 0) {
             if (chara->fn_8016E484()) {
                 bool isLocked = false;
                 bool hasTarget = false;
                 bool hasMorale = false;
                 bool isFree = !GameTask::instance_->fn_803761BC();
-                if ((chara->mStatus.mUnk0C & 2) == 2 || (chara->mStatus.mUnk0C & 0x100) == 0x100 ||
-                    (chara->mStatus.mUnk0C & 0x10000) == 0x10000) {
+                if ((chara->GetStatus()->mUnk0C & 2) == 2 || (chara->GetStatus()->mUnk0C & 0x100) == 0x100 ||
+                    (chara->GetStatus()->mUnk0C & 0x10000) == 0x10000) {
                     isFree = true;
                 }
-                if (Config::instance_->mUnk194 != 0) {
+                if (Config::GetInstance()->mUnk194 != 0) {
                     isFree = true;
                 }
                 PlayerTask* leader = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
                 if (leader != 0 && leader->IsUnkD() && chara->fn_8016F3D0(leader, 1)) {
-                    isLocked = leader->mUnk12A4_10;
+                    isLocked = leader->GetUnk12A4_10();
                 }
                 if (lbl_8087EE68->GetUnk7D8() != 0) {
                     hasTarget = lbl_8087EE68->GetTargetNum() != 0;
                 }
-                if (Config::instance_->mUnk090 != 0) {
+                if (Config::GetInstance()->mUnk090 != 0) {
                     float morale = instance_->mMorale;
                     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
                     case 2:
-                        if (chara->mAIData.mUnkE0_1000) {
+                        if (chara->GetAIData()->mUnkE0_1000) {
                             hasMorale = morale >= 100.0f;
                         } else {
                             hasMorale = morale >= 50.0f;
                         }
                         break;
                     case 3:
-                        if (chara->mAIData.mUnkE0_1000) {
+                        if (chara->GetAIData()->mUnkE0_1000) {
                             hasMorale = morale >= 50.0f;
                         } else {
                             hasMorale = morale >= 10.0f;
@@ -950,7 +932,7 @@ void BattleTask::LoopExecute() {
                         break;
                     case 6:
                         hasTarget = false;
-                        if (chara->mAIData.mUnkE0_1000) {
+                        if (chara->GetAIData()->mUnkE0_1000) {
                             hasMorale = morale >= 80.0f;
                         } else {
                             hasMorale = morale >= 50.0f;
@@ -959,18 +941,18 @@ void BattleTask::LoopExecute() {
                     }
                 }
                 if (isFree) {
-                    chara->mAIData.mUnkE0_1000 = 0;
+                    chara->GetAIData()->mUnkE0_1000 = 0;
                 } else {
-                    chara->mAIData.mUnkE0_1000 = !isLocked && !hasTarget && !hasMorale;
+                    chara->GetAIData()->mUnkE0_1000 = !isLocked && !hasTarget && !hasMorale;
                 }
                 if (GameTask::instance_->GetGlobalFlag(905) == 1) {
-                    chara->mAIData.mUnkE0_1000 = 1;
+                    chara->GetAIData()->mUnkE0_1000 = 1;
                 }
             } else {
-                chara->mAIData.mUnkE0_1000 = 0;
+                chara->GetAIData()->mUnkE0_1000 = 0;
             }
         } else {
-            chara->mAIData.mUnkE0_1000 = 0;
+            chara->GetAIData()->mUnkE0_1000 = 0;
         }
         chara->fn_80154488();
     }
@@ -986,7 +968,7 @@ void BattleTask::LoopExecute() {
     fn_80109F7C();
     if (GameTask::instance_->fn_80375184() && HasActiveEnemy()) {
         const PlayerTask* leader = PlayerManager::instance_->GetHead();
-        mMorale = MAX(mMorale - mUnk38A10 * (leader->mUnk12A4_10 ? mUnk38A3C : 1.0f), 0.0f);
+        mMorale = MAX(mMorale - mUnk38A10 * (leader->GetUnk12A4_10() ? mUnk38A3C : 1.0f), 0.0f);
     }
     fn_8010ACCC();
     fn_8010AEF4();
@@ -1062,11 +1044,11 @@ void BattleTask::Draw() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 0 && mUnk38A08 != 0) {
         float width = 580.0f;
         float height = 15.0f;
-        atn::DrawHelper::instance_->DrawD2Rect(30.0f, 30.0f, 20.0f, width, height, 0xFFFF0033);
-        atn::DrawHelper::instance_->DrawD2Rect(30.0f, 30.0f, 20.0f, width * mMorale / mMoraleMax, height, 0xFF0066FF);
+        atn::DrawHelper::GetInstance()->DrawD2Rect(30.0f, 30.0f, 20.0f, width, height, 0xFFFF0033);
+        atn::DrawHelper::GetInstance()->DrawD2Rect(30.0f, 30.0f, 20.0f, width * mMorale / mMoraleMax, height, 0xFF0066FF);
         char text[32];
         sprintf(text, "%.2f\0", mMorale);
-        atn::DrawHelper::instance_->DrawFont(width * mMorale / mMoraleMax + 32.0f, 30.0f, 20.0f, 14.0f, 14.0f, text,
+        atn::DrawHelper::GetInstance()->DrawFont(width * mMorale / mMoraleMax + 32.0f, 30.0f, 20.0f, 14.0f, 14.0f, text,
                                              0xFFFFFFFF, true, 1, 0.0f, false);
     }
 
@@ -1088,7 +1070,7 @@ void BattleTask::Draw() {
         wchar_t text[32];
         swprintf(text, sizeof(text) / sizeof(text[0]), L"%2d/%2d", targetNum, num);
         float width = atn::Font::instance_->GetFontSizeUnicode(12.0f, text, true, 1, 0.0f);
-        atn::DrawHelper::instance_->DrawFontU(position.x - width * 0.5f, position.y, 10.0f, 12.0f, 12.0f, text, 0xFFFFFFFF,
+        atn::DrawHelper::GetInstance()->DrawFontU(position.x - width * 0.5f, position.y, 10.0f, 12.0f, 12.0f, text, 0xFFFFFFFF,
                                               true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
     }
 
@@ -1103,7 +1085,7 @@ void BattleTask::Draw() {
                 if (hate.mChara == 0 || !hate.mChara->IsUnkA()) {
                     continue;
                 }
-                if ((atn::RenderManager::instance_->mCamera.GetPosition() - hate.mChara->GetPosition()).GetSquareLength() >
+                if ((atn::RenderManager::instance_->GetCamera().GetPosition() - hate.mChara->GetPosition()).GetSquareLength() >
                     300.0f * 300.0f) {
                     continue;
                 }
@@ -1123,7 +1105,7 @@ void BattleTask::Draw() {
                 if (hateInfo == 1) {
                     sprintf(buffer, "Timer:%d/%d\0", hate.mUnk6DC, hate.mUnk6E0);
                     atn::Font::instance_->ConvertUnicode(text, buffer, 256);
-                    atn::DrawHelper::instance_->DrawFontU(x + 60.0f, y, 0.0f, size, size, text, 0xAFFFFFFF, true, 1, 0.0f,
+                    atn::DrawHelper::GetInstance()->DrawFontU(x + 60.0f, y, 0.0f, size, size, text, 0xAFFFFFFF, true, 1, 0.0f,
                                                           false, 0, 0.0f, 0.0f, 0xFF000000);
                     y += size;
                     for (int j = 0; j < mCharaNum; j++) {
@@ -1134,11 +1116,11 @@ void BattleTask::Draw() {
                                 color = 0xAFAFFFAF;
                             }
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", fn_80103484(hate.mChara, other.mChara));
-                            atn::DrawHelper::instance_->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f,
+                            atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f,
                                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
                             sprintf(buffer, "[%d: %s]", other.mChara->mUnk58, other.mChara->mUnk60->mUnk0C);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
-                            atn::DrawHelper::instance_->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true, 1,
+                            atn::DrawHelper::GetInstance()->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true, 1,
                                                                   0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
                             y += size;
                         }
@@ -1152,11 +1134,11 @@ void BattleTask::Draw() {
                                 color = 0xAFFFAFAF;
                             }
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", fn_80103484(other.mChara, hate.mChara));
-                            atn::DrawHelper::instance_->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f,
+                            atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f,
                                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
                             sprintf(buffer, "[%d: %s]", other.mChara->mUnk58, other.mChara->mUnk60->mUnk0C);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
-                            atn::DrawHelper::instance_->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true, 1,
+                            atn::DrawHelper::GetInstance()->DrawFontU(x + 30.0f, y, 0.0f, size, size, text, color, true, 1,
                                                                   0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
                             y += size;
                         }
@@ -1173,7 +1155,7 @@ void BattleTask::Draw() {
                 if (enemy == 0 || enemy->IsFreezeTask() || !enemy->IsUnkL()) {
                     continue;
                 }
-                if ((atn::RenderManager::instance_->mCamera.GetPosition() - enemy->mPosition).GetSquareLength() >
+                if ((atn::RenderManager::instance_->GetCamera().GetPosition() - enemy->mPosition).GetSquareLength() >
                     300.0f * 300.0f) {
                     continue;
                 }
@@ -1202,11 +1184,11 @@ void BattleTask::Draw() {
                                 color = 0xAFFFAFAF;
                             }
                             swprintf(text, sizeof(text) / sizeof(text[0]), L"%d", hates.mUnk00[j]);
-                            atn::DrawHelper::instance_->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f, false,
+                            atn::DrawHelper::GetInstance()->DrawFontU(x, y, 0.0f, size, size, text, color, true, 1, 0.0f, false,
                                                                   0, 0.0f, 0.0f, 0xFF000000);
                             sprintf(buffer, "[%d: %s]", other->mUnk58, other->mUnk60->mUnk0C);
                             atn::Font::instance_->ConvertUnicode(text, buffer, 256);
-                            atn::DrawHelper::instance_->DrawFontU(x + 60.0f, y, 0.0f, size, size, text, color, true, 1, 0.0f,
+                            atn::DrawHelper::GetInstance()->DrawFontU(x + 60.0f, y, 0.0f, size, size, text, color, true, 1, 0.0f,
                                                                   false, 0, 0.0f, 0.0f, 0xFF000000);
                             y += size;
                         }
@@ -1222,7 +1204,7 @@ void BattleTask::Draw() {
         PlayerTask* leader = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetHead() : 0;
         if (leader != 0) {
             atn::Vector3 center = leader->mPosition;
-            atn::DrawHelper::instance_->fn_80062C8C(center.x, center.y, center.z, 0.0f, mHateAttRange, 20.0f, 32,
+            atn::DrawHelper::GetInstance()->fn_80062C8C(center.x, center.y, center.z, 0.0f, mHateAttRange, 20.0f, 32,
                                                     0x2288AAFF);
             atn::Vector3 position =
                 atn::RenderManager::instance_->GetScreenPosition(center + atn::Vector3(0.0f, 10.0f, 0.0f));
@@ -1231,7 +1213,7 @@ void BattleTask::Draw() {
             } else {
                 sprintf(text, "Range: Infinity\0");
             }
-            atn::DrawHelper::instance_->DrawFont(position.x + 15.0f, position.y, 0.0f, fontSize, fontSize, text, 0xFFFFFFFF, true, 1,
+            atn::DrawHelper::GetInstance()->DrawFont(position.x + 15.0f, position.y, 0.0f, fontSize, fontSize, text, 0xFFFFFFFF, true, 1,
                                                  0.0f, false);
         }
         for (int i = 0; i < mCharaNum; i++) {
@@ -1241,7 +1223,7 @@ void BattleTask::Draw() {
                     hate.mChara->mPosition + atn::Vector3(0.0f, 10.0f, 0.0f));
                 if (!(position.z < 0.0f) && !(1.0f < position.z)) {
                     sprintf(text, "HateAtt: Lv%d\0", hate.mChara->mStatus.mUnk430);
-                    atn::DrawHelper::instance_->DrawFont(position.x + 15.0f, position.y, 0.0f, fontSize, fontSize, text, 0xFFFFFFFF,
+                    atn::DrawHelper::GetInstance()->DrawFont(position.x + 15.0f, position.y, 0.0f, fontSize, fontSize, text, 0xFFFFFFFF,
                                                          true, 1, 0.0f, false);
                 }
             }
@@ -1261,16 +1243,16 @@ void BattleTask::Draw() {
                 atn::Vector3 bottom = it->mPosition;
                 top.y += it->mUnk20;
                 bottom.y -= it->mUnk20;
-                atn::DrawHelper::instance_->fn_80063484(top.x, top.y, top.z, it->mRotation.y, 0.0f, it->mUnk20,
+                atn::DrawHelper::GetInstance()->fn_80063484(top.x, top.y, top.z, it->mRotation.y, 0.0f, it->mUnk20,
                                                         it->mSkill->mEffect.mUnk3C, 16, color);
-                atn::DrawHelper::instance_->fn_80063484(bottom.x, bottom.y, bottom.z, it->mRotation.y, 0.0f, it->mUnk20,
+                atn::DrawHelper::GetInstance()->fn_80063484(bottom.x, bottom.y, bottom.z, it->mRotation.y, 0.0f, it->mUnk20,
                                                         it->mSkill->mEffect.mUnk3C, 16, color);
-                atn::DrawHelper::instance_->DrawLine(top, bottom, 0.0f, color);
+                atn::DrawHelper::GetInstance()->DrawLine(top, bottom, 0.0f, color);
                 atn::Vector3 side(0.0f, 0.0f, it->mUnk20);
                 side.fn_80011410(atn::RotMatrix('y', it->mRotation.y - it->mSkill->mEffect.mUnk3C * 0.5f));
-                atn::DrawHelper::instance_->DrawLine(top + side, bottom + side, 0.0f, color);
+                atn::DrawHelper::GetInstance()->DrawLine(top + side, bottom + side, 0.0f, color);
                 side.fn_80011410(atn::RotMatrix('y', it->mSkill->mEffect.mUnk3C));
-                atn::DrawHelper::instance_->DrawLine(top + side, bottom + side, 0.0f, color);
+                atn::DrawHelper::GetInstance()->DrawLine(top + side, bottom + side, 0.0f, color);
                 if (it->mSkill->mEffect.mUnk40 > 0.0f && it->mSkill->mEffect.mUnk3C > 0.0f &&
                     it->mUnk20 * sinf(it->mSkill->mEffect.mUnk3C * 0.5f) > it->mSkill->mEffect.mUnk40) {
                     float length = it->mSkill->mEffect.mUnk40 / sinf(it->mSkill->mEffect.mUnk3C * 0.5f);
@@ -1281,25 +1263,25 @@ void BattleTask::Draw() {
                     side.Set(0.0f, 0.0f, it->mUnk20);
                     side.fn_80011410(atn::RotMatrix('y', it->mRotation.y - sideAngle));
                     atn::Vector3 farSide = side;
-                    atn::DrawHelper::instance_->DrawLine(nearSide + top, farSide + top, 0.0f, color);
-                    atn::DrawHelper::instance_->DrawLine(nearSide + bottom, farSide + bottom, 0.0f, color);
-                    atn::DrawHelper::instance_->DrawLine(nearSide + top, nearSide + bottom, 0.0f, color);
-                    atn::DrawHelper::instance_->DrawLine(farSide + top, farSide + bottom, 0.0f, color);
+                    atn::DrawHelper::GetInstance()->DrawLine(nearSide + top, farSide + top, 0.0f, color);
+                    atn::DrawHelper::GetInstance()->DrawLine(nearSide + bottom, farSide + bottom, 0.0f, color);
+                    atn::DrawHelper::GetInstance()->DrawLine(nearSide + top, nearSide + bottom, 0.0f, color);
+                    atn::DrawHelper::GetInstance()->DrawLine(farSide + top, farSide + bottom, 0.0f, color);
                     nearSide.fn_80011410(atn::RotMatrix('y', it->mSkill->mEffect.mUnk3C));
                     farSide.fn_80011410(atn::RotMatrix('y', sideAngle * 2.0f));
-                    atn::DrawHelper::instance_->DrawLine(nearSide + top, farSide + top, 0.0f, color);
-                    atn::DrawHelper::instance_->DrawLine(nearSide + bottom, farSide + bottom, 0.0f, color);
-                    atn::DrawHelper::instance_->DrawLine(nearSide + top, nearSide + bottom, 0.0f, color);
-                    atn::DrawHelper::instance_->DrawLine(farSide + top, farSide + bottom, 0.0f, color);
+                    atn::DrawHelper::GetInstance()->DrawLine(nearSide + top, farSide + top, 0.0f, color);
+                    atn::DrawHelper::GetInstance()->DrawLine(nearSide + bottom, farSide + bottom, 0.0f, color);
+                    atn::DrawHelper::GetInstance()->DrawLine(nearSide + top, nearSide + bottom, 0.0f, color);
+                    atn::DrawHelper::GetInstance()->DrawLine(farSide + top, farSide + bottom, 0.0f, color);
                 }
             } else if (it->mType == 1) {
-                atn::DrawHelper::instance_->DrawLineSphere(it->mPosition, it->mUnk20, 0.0f, alpha | 0xFFFF);
+                atn::DrawHelper::GetInstance()->DrawLineSphere(it->mPosition, it->mUnk20, 0.0f, alpha | 0xFFFF);
             }
             atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(it->mPosition);
             if (0.0f <= position.z && position.z <= 1.0f) {
                 wchar_t text[256];
                 atn::swprintf(text, L"%d: %s\0", it->mSkill->mId, it->mSkill->mName);
-                atn::DrawHelper::instance_->DrawFontU(position.x, position.y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1,
+                atn::DrawHelper::GetInstance()->DrawFontU(position.x, position.y, 0.0f, 14.0f, 14.0f, text, 0xFFFFFFFF, true, 1,
                                                       0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
         }
@@ -3160,6 +3142,26 @@ void BattleTask::fn_80101138() {
         if (mBullet[i].IsUsed()) {
             mBullet[i].vfunc3(0);
         }
+    }
+}
+
+// Inlined in 0x800F3D28; the name is descriptive. It does not stand in front of it: boost::array<HateLine, 72>::operator[]
+// (0x800F8538) comes behind 0x800F72F4 in the game.
+inline void BattleTask::ClearCharaData() {
+    for (int i = 0; i < CHARA_MAX; i++) {
+        mHate[i].Clear();
+        memset(&mUnk391E0[i], 0, sizeof(mUnk391E0[i]));
+        HateLine& line = mHateLine[i];
+        line.mUnk70 = 0;
+        line.mUnk76 = 0;
+        line.mUnk74 = 0;
+    }
+    mCharaNum = 0;
+    fn_80371664();
+    mUnk3E314.clear();
+    for (int i = 0; i < 8; i++) {
+        mBetoModel[i].mChara = 0;
+        mBetoModel[i].mUnk000 = 0;
     }
 }
 
@@ -6090,6 +6092,9 @@ bool BattleTask::fn_8010D7B4(const db::Skill* skill) {
     }
     return false;
 }
+
+// 0x8010D808
+BattleTask::BetoModel::BetoModel() : mUnk000(0), mModel(0x505), mChara(0) {}
 
 // 0x8010D854
 void BattleTask::BetoModel::fn_8010D854(atn::Matrix3x4* matrix, const atn::NodeChunk& node,

@@ -311,7 +311,7 @@ void GameCamera::fn_8037DD00() {
     mUnk8F4 = 0;
     mUnk8FC = 1.0f;
     mUnk8F8 = 0.0f;
-    mUnk424.mState = 0;
+    mUnk424.End();
 }
 
 // 0x8037E12C
@@ -391,10 +391,10 @@ void GameCamera::fn_8037E12C(const char* data, unsigned int size, int id, int fr
             if (GameTask::instance_ && !GameTask::instance_->mUnk54EC) {
                 frame = 0;
             }
-            mUnk424.mState = 0;
+            mUnk424.End();
         }
         if (mMode != mode) {
-            mUnk424.mState = 0;
+            mUnk424.End();
         }
     }
 
@@ -615,15 +615,15 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
     if (mMode == MODE_CHASE) {
         param = &mChaseParam;
     }
-    if (mUnk424.mState) {
+    if (mUnk424.IsActive()) {
         mUnk424.Update();
         mUnk3E8.Lerp(*param, mUnk424.mParam, mUnk424.mRate);
         param = &mUnk3E8;
         if (mUnk424.mRate < mUnk424.mStep) {
-            mUnk424.mState = 0;
+            mUnk424.End();
         }
     }
-    if (mUnk46C.mState) {
+    if (mUnk46C.IsActive()) {
         mUnk46C.Update();
         mUnk3E8.Lerp(mUnk46C.mParam, *param, mUnk46C.mRate);
         param = &mUnk3E8;
@@ -2158,7 +2158,7 @@ void GameCamera::fn_80389A00(const CharaTask* player) {
         mTarget = 0;
         mAttention.mTime = mAttention.mDuration;
         fn_80392964();
-    } else if (mPrevMode != MODE_FIX || !mUnk424.mState) {
+    } else if (mPrevMode != MODE_FIX || !mUnk424.IsActive()) {
         if (!(mPrevMode >= MODE_13 && mPrevMode <= MODE_15) && !(mPrevMode >= MODE_FIX && mPrevMode <= MODE_FIX_ROT_Y) &&
             mPrevMode != MODE_HIDE) {
             StartRollBack(player, 1, 1, -1.0f);
@@ -2179,7 +2179,7 @@ void GameCamera::fn_80389A00(const CharaTask* player) {
         mUnk424.Update();
         float rate = 1.0f - mUnk424.mRate;
         if (mUnk424.mRate < mUnk424.mStep) {
-            mUnk424.mState = 0;
+            mUnk424.End();
         }
 
         // Moves at once if the two directions differ by more than 45 degrees.
@@ -2194,7 +2194,7 @@ void GameCamera::fn_80389A00(const CharaTask* player) {
             backupDirection.fn_800F7FF0();
         }
         if (direction.fn_801A03E8(backupDirection) < 0.70710677f) {
-            mUnk424.mState = 0;
+            mUnk424.End();
             rate = 1.0f;
         }
         mCamera.SetPosition(atn::Lerp(mBackupParam.mPosition, mCamera.GetPosition(), rate));
@@ -2378,7 +2378,7 @@ void GameCamera::fn_8038B148(const CharaTask* player) {
 
         float x = -mShootParam.mOffsetX;
         float y = mShootParam.mOffsetY;
-        if (player->mUnkC48 == 2 || (player->mUnkC48 == 3 && player->mUnk12A4_20)) {
+        if (player->GetUnkC48() == 2 || (player->GetUnkC48() == 3 && player->mUnk12A4_20)) {
             x = -x - 0.5f;
         }
         mUnk874 = x;
@@ -2667,11 +2667,11 @@ void GameCamera::fn_8038C928(const CharaTask* player) {
     mBackupParam.mUnk24 = mCamera.GetAngleOfView();
 
     float rate = 1.0f;
-    if (mUnk424.mState) {
+    if (mUnk424.IsActive()) {
         mUnk424.Update();
         rate = 1.0f - mUnk424.mRate;
         if (mUnk424.mRate < mUnk424.mStep) {
-            mUnk424.mState = 0;
+            mUnk424.End();
         }
     }
 
@@ -2731,11 +2731,11 @@ void GameCamera::fn_8038CD94(const CharaTask* player) {
     atn::Vector3 position = target + direction * mFixRotYParam.mLength;
 
     float rate = 1.0f;
-    if (mUnk424.mState) {
+    if (mUnk424.IsActive()) {
         mUnk424.Update();
         rate = (1.0f - cosf((float)M_PI * (1.0f - mUnk424.mRate))) / 2.0f;
         if (mUnk424.mRate < mUnk424.mStep) {
-            mUnk424.mState = 0;
+            mUnk424.End();
         }
     }
     mCamera.SetPosition(atn::Lerp(mBackupParam.mPosition, position, rate));
@@ -3372,11 +3372,6 @@ void GameCamera::fn_8038F52C(const CharaTask* player) {
     }
 }
 
-// 0x80390374
-void GameCamera::fn_80390374() {
-    SetMode(mUnk804);
-}
-
 // 0x803903E0
 void GameCamera::fn_803903E0(const atn::Vector3& target, float rotationY, int arg2) {
     mUnk8A4 = target;
@@ -3753,7 +3748,7 @@ void GameCamera::fn_803933A4() {
     mAttention.mTime = 0;
     mUnk858 = 0;
     mUnk838 = 0;
-    mUnk46C.mState = 0;
+    mUnk46C.End();
     SetShake(0, 0.0f, 0.0f);
     mUnkC20 = 0;
     mUnkC84 = 0;

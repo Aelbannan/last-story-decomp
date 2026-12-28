@@ -2,6 +2,8 @@
 #ifndef ATN_VECTOR2_H
 #define ATN_VECTOR2_H
 
+#include "atn/MathUtil.h"
+
 #include <math.h>
 
 namespace atn {
@@ -74,11 +76,6 @@ public:
     float x;  // +0x00
     float y;  // +0x04
 };
-
-// 0x800F84D8, like the one of Vector3 in atn/MatrixUtil.h.
-inline Vector2 Lerp(const Vector2& a, const Vector2& b, float rate) {
-    return (b - a) * rate + a;
-}
 
 }  // namespace atn
 
