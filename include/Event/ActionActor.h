@@ -10,7 +10,7 @@ namespace Event {
 
 class ActionActorPosition : public ActionProcessor, public atn::SingletonNoStatic<ActionActorPosition> {
 public:
-    // Values of the third parameter of a path, the turn. Names from the texts of s_ActorPositionFacings in
+    // Values of the parameter "facing" of a path. Names from the texts of s_ActorPositionFacings in
     // Event/ActionType.cpp, in this order.
     enum { FACING_NONE = 0, FACING_HORIZONTAL = 1, FACING_3D = 2 };
     // Values of the first parameter, the type. Names from the texts of s_ActorPositionTypes in Event/ActionType.cpp, in

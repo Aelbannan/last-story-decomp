@@ -47,7 +47,7 @@ bool Puppeteer<CharaTask>::Query() {
 template <>
 void Puppeteer<CharaTask>::Execute() {
     Sequence* sequence = mSequence;
-    if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12()) &&
+    if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsPaused()) &&
         mObject != 0 &&
         mObject->GetCtrlMode() == CharaTask::CONTROL_MODE_EVENT && mObject->IsFreezeTask()) {
         if (mParentMatrix != 0) {
@@ -77,7 +77,7 @@ void Puppeteer<CharaTask>::Execute() {
 template <>
 void Puppeteer<CharaTask>::Draw() {
     Sequence* sequence = mSequence;
-    if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12()) &&
+    if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsPaused()) &&
         mObject != 0 &&
         mObject->GetCtrlMode() == CharaTask::CONTROL_MODE_EVENT && mObject->IsFreezeTask()) {
         mObject->DrawRegister();
@@ -92,7 +92,7 @@ bool Puppeteer<atn::Model>::Query() {
 template <>
 void Puppeteer<atn::Model>::Execute() {
     Sequence* sequence = mSequence;
-    if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12())) {
+    if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsPaused())) {
         if (mParentMatrix != 0) {
             GetObject()->SetMatrix(*mParentMatrix * GetObject()->GetMatrix());
         }
@@ -106,7 +106,7 @@ template <>
 void Puppeteer<atn::Model>::Draw() {
     if (mVisible == 1) {
         Sequence* sequence = mSequence;
-        if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12())) {
+        if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsPaused())) {
             GetObject()->DrawRegister();
         }
     }
@@ -389,11 +389,11 @@ void Actor::load() {
 }
 
 void Actor::release() {
-    int flag = mOwner->mFlag.mDeleteTasks;
+    int deleteTasks = mOwner->mFlag.mDeleteTasks;
     switch (mState) {
     case STATE_PLAYER:
     case STATE_CHARA:
-        if (flag != 0) {
+        if (deleteTasks != 0) {
             for (int i = 0; i < (int)mEquipment.size(); i++) {
                 mData.mCharaPuppeteer->GetObject()->RemoveArmsById(mEquipment[i].mCategory, mEquipment[i].mNumber);
             }
@@ -402,7 +402,7 @@ void Actor::release() {
         }
         break;
     case STATE_MODEL:
-        if (flag != 0) {
+        if (deleteTasks != 0) {
             mData.mModelPuppeteer->DeleteTask();
             mData.mModelPuppeteer = 0;
         }
@@ -547,7 +547,7 @@ void Actor::SaveState() {
         mFlag.mSavedVisible = mData.mCharaPuppeteer->GetObject()->IsVisible() ? 1 : 0;
         mFlag.mSavedColli = !mData.mCharaPuppeteer->GetObject()->IsFreezeTask() &&
                       (mData.mCharaPuppeteer->GetObject()->GetColliCapsule()->GetFlags() & atn::ColliBase::FLAG_ACTIVE);
-        mFlag.mSavedParamFlag =
+        mFlag.mSavedNoGravity =
             mData.mCharaPuppeteer->GetObject()->GetStatus()->mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_GRAVITY);
         mFlag.mSavedModelEffect = mData.mCharaPuppeteer->GetObject()->GetModelEfpPlaying() != 0;
         mFlag.mSavedMotionEffect = mData.mCharaPuppeteer->GetObject()->mMotionCommand.IsEnabled() != 0;
@@ -639,7 +639,7 @@ void Actor::RestoreState() {
         mData.mCharaPuppeteer->GetObject()->SetVisible(mFlag.mSavedVisible);
         mData.mCharaPuppeteer->GetObject()->GetColliCapsule()->SetFlag(atn::ColliBase::FLAG_ACTIVE,
                                                                   mFlag.mSavedColli == 1);
-        if (mFlag.mSavedParamFlag == 1) {
+        if (mFlag.mSavedNoGravity == 1) {
             mData.mCharaPuppeteer->GetObject()->GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GRAVITY);
         } else {
             mData.mCharaPuppeteer->GetObject()->GetStatus()->mBaseParam.ClearFlag(1);
@@ -1145,6 +1145,7 @@ int Actor::HasEquipment(int category, int number) const {
     }
     atn::static_vector<Arms*, 8>& arms = mData.mCharaPuppeteer->GetObject()->GetArmsList();
     for (int i = 0; i < (int)arms.size(); i++) {
+        // BUG: the number is not compared.
         if (category == arms[i]->GetCategory()) {
             return 1;
         }

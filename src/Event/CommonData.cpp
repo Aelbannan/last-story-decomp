@@ -48,9 +48,9 @@ void AnimationData::load() {
 }
 
 void AnimationData::release() {
-    bool flag = mOwner->mFlag.mDeleteTasks;
+    bool deleteTasks = mOwner->mFlag.mDeleteTasks;
     if (mObject != 0) {
-        if (flag && mType == 1) {
+        if (deleteTasks && mType == 1) {
             mObject->DeleteTask();
             mObject = 0;
         }
@@ -177,33 +177,33 @@ MovieTask* MovieTask::SetTask(atn::Task* parent, const String& name) {
     return parent != 0 ? new (MEMORY_TAG_1, "", "", 0) MovieTask(parent, name) : 0;
 }
 
-MovieTask::MovieTask(atn::Task* parent, const String& name) : atn::Task(parent), mType(2), mSubObj(0) {
+MovieTask::MovieTask(atn::Task* parent, const String& name) : atn::Task(parent), mQueryWait(2), mVideo(0) {
     mName = atn::FileGetLeaf(name).c_str();
     if (atn::FileExist(name.c_str())) {
-        mSubObj = new (MEMORY_TAG_6, "", "", 0) atn::VideoTHP(name.c_str());
+        mVideo = new (MEMORY_TAG_6, "", "", 0) atn::VideoTHP(name.c_str());
         if (name.find("RTMV") != std::string::npos) {
-            mSubObj->mLayout =
+            mVideo->mLayout =
                 name.find("ev5407") != std::string::npos ? atn::Video::LAYOUT_FULL : atn::Video::LAYOUT_FIT;
         } else {
-            mSubObj->mLayout = atn::Video::LAYOUT_LETTERBOX;
+            mVideo->mLayout = atn::Video::LAYOUT_LETTERBOX;
         }
     }
 }
 
 MovieTask::~MovieTask() {
-    if (mSubObj != 0) {
-        delete mSubObj;
+    if (mVideo != 0) {
+        delete mVideo;
     }
 }
 
 bool MovieTask::Query() {
-    return --mType <= 0;
+    return --mQueryWait <= 0;
 }
 
 void MovieTask::Draw() {
-    if (mSubObj != 0) {
-        if (mSubObj->mState != atn::Video::STATE_CLOSED) {
-            mSubObj->DrawRegister();
+    if (mVideo != 0) {
+        if (mVideo->mState != atn::Video::STATE_CLOSED) {
+            mVideo->DrawRegister();
         }
     } else {
         char text[0x100];
@@ -222,9 +222,9 @@ void MovieData::load() {
 }
 
 void MovieData::release() {
-    bool flag = mOwner->mFlag.mDeleteTasks;
+    bool deleteTasks = mOwner->mFlag.mDeleteTasks;
     if (mObject != 0) {
-        if (flag) {
+        if (deleteTasks) {
             mObject->DeleteTask();
         }
         mObject = 0;

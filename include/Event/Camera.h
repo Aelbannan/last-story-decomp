@@ -50,7 +50,7 @@ public:
     // Change to a new position. The name is in LastWorld_tools.rso; the size of its record is that of two members
     // "type" and "frames".
     struct Transition {
-        short mType;    // +0x00: 0 straight, 2 and 3 around the target
+        short mType;    // +0x00: 0 none, 1 linear, 2 keeps the distance to the target, 3 around it
         short mFrames;  // +0x02
     };
 
@@ -113,7 +113,7 @@ public:
     void FollowTarget(const atn::Vector3& target);
     // 0x80112974, name descriptive: follows the target only partly
     void SetInertia(float accel, float decel, int enable);
-    void SetGameplayMode();        // 0x801129B4, name descriptive: stands still
+    void SetGameplayMode();        // 0x801129B4, name descriptive: the camera of the event is not used
     void SetPathRate(float rate);  // 0x801129C0, name descriptive: place on the way, 0 to 1
     // 0x80112B64, name descriptive: adds a point to a copy of a path
     void AddPathPoint(atn::Vector3 position, Path path, int keep);

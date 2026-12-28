@@ -13,8 +13,8 @@ static const ActionType::Param s_ChannelParams[] = {
 
 Channel::Channel(Section* section) : mSection(section), mType(0), mEnabled(1) {}
 
-Action* Channel::AddAction(int index) {
-    mActions.push_back(boost::shared_ptr<Action>(new (MEMORY_TAG_4, "", "", 0) Action(this, index)));
+Action* Channel::AddAction(int variant) {
+    mActions.push_back(boost::shared_ptr<Action>(new (MEMORY_TAG_4, "", "", 0) Action(this, variant)));
     return mActions.back().get();
 }
 

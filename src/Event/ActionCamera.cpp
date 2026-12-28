@@ -571,6 +571,7 @@ int ActionCameraMotion::Notify(Action* action, int mode) {
         Section* section = action->GetSection();
         Sequence* sequence = action->GetSequence();
         float frame = sequence->mFrame;
+        // BUG: this should be GetFadeOut().
         float frames = action->GetFadeIn() + (action->GetEndFrame() - action->GetFadeOut() - frame);
         Manager::s_Instance->mCameras[section->GetId()].SetMotionFade(-frames);
         break;

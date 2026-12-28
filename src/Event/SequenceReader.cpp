@@ -31,7 +31,7 @@ struct NodeList {
 struct SequenceReader {
     SequenceReader()
         : mSequence(0), mCut(0), mLabel(0), mSection(0), mChannel(0), mAction(0), mParam(0), mMotion(0),
-          mAnimation(0), mEffect(0), mModel(0), mDummy(0), mSound(0), mCamera(0), mPose(0), mMovie(0), mPath(0),
+          mAnimation(0), mEffect(0), mModel(0), mDummy(0), mString(0), mCamera(0), mPose(0), mMovie(0), mPath(0),
           mActor(0), mCurve(0) {}
 
     NodeList mNodes;                         // +0x00
@@ -47,7 +47,7 @@ struct SequenceReader {
     Event::EffectData* mEffect;              // +0x34
     Event::ModelData* mModel;                // +0x38
     Event::DummyData* mDummy;                // +0x3C
-    Event::StringData* mSound;               // +0x40
+    Event::StringData* mString;              // +0x40
     Event::CameraData* mCamera;              // +0x44
     Event::PoseData* mPose;                  // +0x48
     Event::MovieData* mMovie;                // +0x4C
@@ -97,8 +97,8 @@ static int ReadPathName(unsigned int id, unsigned int size, const char* data, Se
 static int ReadPathPoint(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 static int ReadActorId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 static int ReadActorName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int ReadSoundId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
-static int ReadSoundName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadStringId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
+static int ReadStringName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 static int ReadCurve(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 static int ReadCurvePoint(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
 static int ReadCut(unsigned int id, unsigned int size, const char* data, SequenceReader* reader);
@@ -156,8 +156,8 @@ static const ChunkEntry sChunkEntries[] = {
     {'ACID', ReadActorId},
     {'ACNA', ReadActorName},
     {'STGR', ReadGroup},
-    {'STID', ReadSoundId},
-    {'STNA', ReadSoundName},
+    {'STID', ReadStringId},
+    {'STNA', ReadStringName},
     {'CUT ', ReadCut},
     {'CUFA', ReadCutFades},
     {'CUNA', ReadCutName},
@@ -257,7 +257,8 @@ static int ReadCategory(unsigned int id, unsigned int size, const char* data, Se
     return sizeof(category);
 }
 
-// SEQU, SEQ2: the sequence. The older form has fewer kinds, so its flags start four bits lower.
+// SEQU, SEQ2: the sequence. The flags of the older form start four bits lower and overlap the wait mode. Only SEQ2
+// is in sChunkEntries, so the older form is never read.
 static int ReadSequence(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     struct SequenceChunk {
         unsigned int mFlags;     // +0x00
@@ -525,23 +526,23 @@ static int ReadActorName(unsigned int id, unsigned int size, const char* data, S
     return size;
 }
 
-// STID: number of a sound.
-static int ReadSoundId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+// STID: number of a string, the name of a sound or of a locator.
+static int ReadStringId(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    if (sequence->mSounds.Find(number) == 0) {
-        s_Reader->mSound = sequence->mSounds.Add("", number);
+    if (sequence->mStrings.Find(number) == 0) {
+        s_Reader->mString = sequence->mStrings.Add("", number);
     } else {
-        s_Reader->mSound = 0;
+        s_Reader->mString = 0;
     }
     return sizeof(number);
 }
 
-// STNA: name of the sound.
-static int ReadSoundName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
-    if (s_Reader->mSound != 0) {
-        s_Reader->mSound->SetName(data);
+// STNA: the text of the string.
+static int ReadStringName(unsigned int id, unsigned int size, const char* data, SequenceReader* reader) {
+    if (s_Reader->mString != 0) {
+        s_Reader->mString->SetName(data);
     }
     return size;
 }

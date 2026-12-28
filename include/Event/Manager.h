@@ -94,8 +94,9 @@ public:
         atn::BezierCubicCurve* mPoints;  // +0x0C: used without mCurve
     };
 
-    // The mark of a place where a button starts an event, sizeof 0x1C. The name is in LastWorld_tools.rso, whose debug
-    // symbols have it before the vector of the sequences; which members belong to it is inferred.
+    // The mark that is shown once when the player has found the target of a "check" action, sizeof 0x1C. The name is
+    // in LastWorld_tools.rso, whose debug symbols have it before the vector of the sequences; which members belong
+    // to it is inferred.
     struct EventAcceptAnimeSet {
         atn::D2A_Task* mAnime;         // +0x00: ui_aspect_event
         atn::Vector3 mTargetPosition;  // +0x04, "target"
@@ -136,7 +137,7 @@ public:
     struct BackupData {
         unsigned char mIsSaved;                     // +0x000: 0, set while the values are saved
         unsigned char mIsBlending;                  // +0x001: 0, set while the values come back step by step
-        float mBlendRate;                           // +0x004: rate of 0x8047CB74
+        float mBlendRate;                           // +0x004: rate of SetLerp
         atn::RenderConfig::Bloom mBloom;            // +0x008
         atn::RenderConfig::Dof mDof;                // +0x088
         atn::RenderConfig::MBlur mMotionBlur;       // +0x0B8
@@ -181,7 +182,7 @@ public:
     int Request(int id);                      // 0x8047E5DC: loads a sequence, 0 if there is no such event
     int Prepare(int id, int wait);            // 0x8047E964: prepares a sequence, now or in the next update
     int Play(int id, atn::Vector3 position, float rotation, int notifyFlag);  // 0x8047EA34
-    int Stop(int id, int skip);               // 0x8047EFD8
+    int Stop(int id, int keepActors);         // 0x8047EFD8
     int IsPrepared(int id);                   // 0x8047F268
     int IsPlaying(int id);                    // 0x8047F2EC, name descriptive: is it in state 10
     int IsFinished(int id);                   // 0x8047F364
@@ -213,7 +214,7 @@ public:
     void CreateMap(Sequence* sequence, unsigned int flags);
     void UpdateBlackMask();                   // 0x804814F8, name descriptive: updates the black mask
     int IsBlackMaskActive();                  // 0x80481654, name descriptive: is the black mask running
-    int IsBlackMaskClosing();                 // 0x80481668, name descriptive: is it closing
+    int IsBlackMaskShown();                   // 0x80481668, name descriptive: is it running and not going away
     void EndBlackMask(int now);               // 0x8048169C, name descriptive: ends the black mask
     void StartFlash();                        // 0x804816F4, name descriptive: starts the flash of the event start
     void EndFlash();                          // 0x804817D4, name descriptive: ends it
@@ -301,7 +302,6 @@ public:
     void DeleteTransCurve(int index);  // 0x8048DE54, name descriptive: frees an element of mTransCurves
 
     static Manager* GetInstance() { return s_Instance; }  // weak at 0x8000DB1C
-    // Inlined in 0x80221FA4: the times of the multi audio and of the event that its delay is made from.
     Sequence* GetCurrentSequence() const { return mSequence; }  // weak at 0x80112F54, name descriptive
     int IsSkipping() const { return mSkip; }                               // weak at 0x801130F4, name descriptive
     std::string GetPlayingAudioName() const { return mPlayingAudioName; }  // weak at 0x80222A38, name descriptive
@@ -379,7 +379,7 @@ public:
     GameScene* mScene;                    // +0x1A6C
     std::vector<CharaTask*> mCharas;      // +0x1A70, "charaNum": characters of the event
     atn::D2A_Task* mBlackMask;            // +0x1A7C, "ui_c_black_mask": ui_c_black_mask
-    atn::D2A_Task* mStartFlash;           // +0x1A80, "ui_event_start_flash": ui_event_start_fade
+    atn::D2A_Task* mStartFlash;           // +0x1A80, "ui_event_start_flash": ui_event_start_flash
     float mFlashEndFrame;                 // +0x1A84: 0
     int mFlashEndState;                   // +0x1A88: 0
     int mBlackMaskDelay;                  // +0x1A8C: 5

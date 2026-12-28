@@ -266,6 +266,7 @@ int ActionCheck::Update(Action* action) {
         toTop.z = 0.0f;
         float size = toTop.GetLength();
         atn::Vector3 toBottom = center - bottom;
+        // BUG: this should be toBottom.
         toTop.z = 0.0f;
         if (size > toBottom.GetLength()) {
             size = toBottom.GetLength();
@@ -569,7 +570,7 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
         if (Manager::s_Instance->IsSkipping() == 0) {
             action->GetSection();
             Sequence* sequence = action->GetSequence();
-            StringData* name = sequence->GetSounds().Find(action->GetParamInt(0));
+            StringData* name = sequence->GetStrings().Find(action->GetParamInt(0));
             int is3D = action->GetParamInt(1);
             atn::Vector3 position = action->GetNodePosition(2);
             float volume = action->GetParamFloat(7);
@@ -674,7 +675,7 @@ int ActionEnvSound::Notify(Action* action, int mode) {
         if (type == TYPE_EVENT_PLAY) {
             if (Manager::s_Instance->IsSkipping() == 0) {
                 int slot = action->GetParamInt(1);
-                StringData* name = sequence->mSounds.Find(action->GetParamInt(2));
+                StringData* name = sequence->mStrings.Find(action->GetParamInt(2));
                 float volume = action->GetParamFloat(3);
                 float reverb = action->GetParamFloat(4);
                 float pitch = action->GetParamFloat(5);
@@ -757,7 +758,7 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
     case MODE_START: {
         action->GetSection();
         Sequence* sequence = action->GetSequence();
-        StringData* name = sequence->mSounds.Find(action->GetParamInt(0));
+        StringData* name = sequence->mStrings.Find(action->GetParamInt(0));
         if (name == 0 || name->GetName().length() == 0) {
             break;
         }
@@ -835,7 +836,7 @@ int ActionMultiAudio::Notify(Action* action, int mode) {
             Sequence* sequence = action->GetSequence();
             int id = action->GetParamInt(1);
             float volume = action->GetParamFloat(2);
-            StringData* name = sequence->mSounds.Find(id);
+            StringData* name = sequence->mStrings.Find(id);
             if (name != 0) {
                 Manager::s_Instance->PauseSoundsForAction(sequence, action);
                 int frame = action->GetFadeIn() > 0 ? action->GetFadeIn() : 60;
@@ -1136,6 +1137,7 @@ int ActionCameraChange::Update(Action* action) {
                 }
             }
             selected++;
+            // BUG: with fewer than four cameras this also takes the empty entry behind the last one.
             if (selected > count) {
                 selected = 0;
             }
@@ -1331,7 +1333,7 @@ int ActionLocatorHide::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         MapTask* map = Manager::s_Instance->GetMap();
         for (int i = 0; i < 12; i++) {
-            StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
+            StringData* name = sequence->mStrings.Find(action->GetParamInt(i));
             if (name != 0) {
                 MapLocatorInstance* locator = map->FindLocator(name->GetName());
                 if (locator != 0) {
@@ -1346,7 +1348,7 @@ int ActionLocatorHide::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         MapTask* map = Manager::s_Instance->GetMap();
         for (int i = 0; i < 12; i++) {
-            StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
+            StringData* name = sequence->mStrings.Find(action->GetParamInt(i));
             if (name != 0) {
                 MapLocatorInstance* locator = map->FindLocator(name->GetName());
                 if (locator != 0) {

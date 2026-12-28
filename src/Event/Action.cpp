@@ -12,9 +12,9 @@
 
 namespace Event {
 
-Action::Action(Channel* channel, int index)
+Action::Action(Channel* channel, int variant)
     : mChannel(channel), mType(0), mStartFrame(0), mEndFrame(0), mFadeIn(0), mFadeOut(0) {
-    Init(channel->mType, index);
+    Init(channel->mType, variant);
 }
 
 // Inlined in 0x805377F4: a function of its own is inferred from the registers of the two vectors. Descriptive name.
@@ -27,11 +27,11 @@ void Action::Clear() {
     mWork.mInt = 0;
 }
 
-void Action::Init(int type, int index) {
+void Action::Init(int type, int variant) {
     Clear();
 
     int count;
-    const ActionType::Param* params = GetActionTypeParams(type, &count, index);
+    const ActionType::Param* params = GetActionTypeParams(type, &count, variant);
     if (params == 0 || count == 0) {
         return;
     }
@@ -138,7 +138,7 @@ const atn::Matrix3x4* Action::GetNodeMatrix(int index) const {
     return result;
 }
 
-// Direction in the space of the sequence.
+// Three parameters as a direction, turned from the space of the sequence into the world.
 atn::Vector3 Action::GetWorldDirection(int index) {
     atn::Vector3 direction;
     direction.x = GetParamFloat(index);

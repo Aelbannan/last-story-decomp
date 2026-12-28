@@ -448,7 +448,7 @@ void Dialog::Update() {
             dof.mNearStart = atn::Lerp(mDof.mNearStart, 30.0f, rate);
             dof.mNearEnd = atn::Lerp(mDof.mNearEnd, 10.0f, rate);
             dof.mBlurWidth = atn::Lerp(mDof.mBlurWidth, 0.8f, rate);
-            // The game reads mBlurWidth here too (0x80229974).
+            // BUG: starts from mBlurWidth instead of mBlurHeight.
             dof.mBlurHeight = atn::Lerp(mDof.mBlurWidth, 0.8f, rate);
             atn::RenderConfig::instance_->SetDof(dof);
 

@@ -178,6 +178,7 @@ atn::Vector3 Camera::Localisation::GetPosition(float rate) const {
 }
 
 // 0x80112B64
+// BUG: the path is a copy, so mPositionPath and mTargetPath never change.
 void Camera::AddPathPoint(atn::Vector3 position, Path path, int keep) {
     Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
@@ -315,25 +316,25 @@ void Camera::UpdateFocus() {
             rate = 1.0f;
         }
         atn::RenderConfig::Dof& dof = atn::RenderConfig::instance_->mDof;
-        float a = atn::Interpolate(dof.mStart, mFocus.mFarStart, rate);
-        float b = atn::Interpolate(dof.mEnd, mFocus.mFarEnd, rate);
-        float c = atn::Interpolate(dof.mNearStart, mFocus.mNearStart, rate);
-        float d = atn::Interpolate(dof.mNearEnd, mFocus.mNearEnd, rate);
-        float e = atn::Interpolate(dof.mBlurHeight, mFocus.mBlurHeight, rate);
-        float f = atn::Interpolate(dof.mBlurWidth, mFocus.mBlurWidth, rate);
+        float farStart = atn::Interpolate(dof.mStart, mFocus.mFarStart, rate);
+        float farEnd = atn::Interpolate(dof.mEnd, mFocus.mFarEnd, rate);
+        float nearStart = atn::Interpolate(dof.mNearStart, mFocus.mNearStart, rate);
+        float nearEnd = atn::Interpolate(dof.mNearEnd, mFocus.mNearEnd, rate);
+        float blurHeight = atn::Interpolate(dof.mBlurHeight, mFocus.mBlurHeight, rate);
+        float blurWidth = atn::Interpolate(dof.mBlurWidth, mFocus.mBlurWidth, rate);
         float nearClip = GetNearClip();
         float farClip = GetFarClip();
-        d = atn::Max(nearClip, atn::Min(farClip, d));
-        c = atn::Max(nearClip, atn::Min(farClip, c));
-        a = atn::Max(nearClip, atn::Min(farClip, a));
-        b = atn::Max(nearClip, atn::Min(farClip, b));
+        nearEnd = atn::Max(nearClip, atn::Min(farClip, nearEnd));
+        nearStart = atn::Max(nearClip, atn::Min(farClip, nearStart));
+        farStart = atn::Max(nearClip, atn::Min(farClip, farStart));
+        farEnd = atn::Max(nearClip, atn::Min(farClip, farEnd));
         dof.mEnabled = 1;
-        dof.mStart = a;
-        dof.mEnd = b;
-        dof.mNearStart = c;
-        dof.mNearEnd = d;
-        dof.mBlurHeight = e;
-        dof.mBlurWidth = f;
+        dof.mStart = farStart;
+        dof.mEnd = farEnd;
+        dof.mNearStart = nearStart;
+        dof.mNearEnd = nearEnd;
+        dof.mBlurHeight = blurHeight;
+        dof.mBlurWidth = blurWidth;
         dof.mClearFar = mFocus.mClearFar;
     }
 }

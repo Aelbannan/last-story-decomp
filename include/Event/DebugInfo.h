@@ -58,7 +58,7 @@ private:
     static void DrawMotions(DebugInfo* info);       // 0x80224184
     static void DrawCharaMotions(DebugInfo* info);  // 0x80224638
 
-    bool IsNewAction(const Action* action, unsigned int id, int page) const;  // 0x802238D0
+    bool IsNewAction(const Action* action, unsigned int id, int list) const;  // 0x802238D0
     // 0x80223F50
     void AddMotion(const Action* action, int motionNo, float speed, int startFrame, int isLoop, int isUpper);
 

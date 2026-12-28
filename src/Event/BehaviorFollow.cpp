@@ -17,10 +17,10 @@ int BehaviorFollow::Notify(Action* action, int mode) {
     case MODE_START: {
         Actor* actor = FindActor(action);
         if (actor->GetChara() != 0) {
-            Vector3 vec = action->GetActorPosition(1);
+            Vector3 goal = action->GetActorPosition(1);
             float distance = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->GetAIData()->mPointMove;
-            pointMove->SetPosition(vec, vec, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
+            pointMove->SetPosition(goal, goal, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
             pointMove->mGoalDistance = distance;
             pointMove->Start();
             actor->SetHasArrived(0);
@@ -50,16 +50,16 @@ int BehaviorFollow::Update(Action* action) {
     }
     CharaPointMove* pointMove = &chara->GetAIData()->mPointMove;
     if (actor->GetHasArrived() == 1) {
-        Vector3 vec = action->GetActorPosition(1);
+        Vector3 goal = action->GetActorPosition(1);
         float distance = action->GetParamFloat(5);
-        if ((vec - actor->GetPosition()).GetSquareLength() > distance * distance) {
-            pointMove->SetPosition(vec, vec, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
+        if ((goal - actor->GetPosition()).GetSquareLength() > distance * distance) {
+            pointMove->SetPosition(goal, goal, 0.0f, CharaPointMove::FLAG_ANY_ROTATION);
             pointMove->mGoalDistance = distance;
             pointMove->Start();
             actor->SetHasArrived(0);
         }
     }
-    Vector3 localVec = chara->GetRotation();
+    Vector3 rotation = chara->GetRotation();
     float scale = 0.0f;
     if (actor->GetHasArrived() != 1) {
         if (pointMove->IsStopped() != 0) {
@@ -67,23 +67,23 @@ int BehaviorFollow::Update(Action* action) {
         }
         pointMove->mTargetPosition = action->GetActorPosition(1);
         pointMove->Update();
-        Vector3 cur = pointMove->GetMoveVector();
-        scale = cur.GetLength();
+        Vector3 move = pointMove->GetMoveVector();
+        scale = move.GetLength();
         if (scale > 1.0f) {
             scale = 1.0f;
         }
         if (scale > 0.10000000149011612f) {
-            localVec = atn::GetRotationFromDirection(cur.GetNormalize());
+            rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
     } else {
         Vector3 diff = pointMove->mTargetPosition - chara->GetPosition();
         if (!(atn::Abs(diff.GetSquareLength()) < FLT_EPSILON)) {
-            localVec = atn::GetRotationFromDirection(diff.GetNormalize());
+            rotation = atn::GetRotationFromDirection(diff.GetNormalize());
         }
     }
     float factor = (action->GetParamInt(6) == ActionActorBehavior::PACE_WALK) ? 0.5f : 1.0f;
     scale *= factor;
-    chara->MoveWithTurn(scale, localVec, 1.0f, 0);
+    chara->MoveWithTurn(scale, rotation, 1.0f, 0);
     return 0;
 }
 

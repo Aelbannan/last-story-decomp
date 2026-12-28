@@ -344,6 +344,7 @@ void Manager::SceneBackup::SetLerp(atn::Scene* scene, float rate) {
     }
     scene->GetHaze() = mHaze;
     scene->SetReflect(mReflect);
+    // BUG: turns the direction of the scene towards the saved one; the colors go the other way.
     scene->GetLight(0)->SetDirection(
         TurnDirection(mLight.GetDirection(), scene->GetLight(0)->GetDirection(), rate));
     scene->GetLight(0)->SetColor(atn::Lerp(mLight.GetColor(), scene->GetLight(0)->GetColor(), rate));
@@ -617,7 +618,7 @@ int Manager::Play(int id, atn::Vector3 position, float rotation, int notifyFlag)
     return 1;
 }
 
-int Manager::Stop(int id, int skip) {
+int Manager::Stop(int id, int keepActors) {
     Sequence* sequence = GetSequence(id);
     if (sequence == 0) {
         return 0;
@@ -626,7 +627,7 @@ int Manager::Stop(int id, int skip) {
         mSequence = 0;
         mCommands.clear();
         if (mSequence == 0) {
-            if (!skip) {
+            if (!keepActors) {
                 if (mHasMultiAudio != 0 || mPausedSounds != 0) {
                     if (mPausedSounds & PAUSED_BY_ACTION) {
                         ResumeSounds(sequence, 60);
@@ -643,7 +644,7 @@ int Manager::Stop(int id, int skip) {
     } else {
         RemoveRunningSequence(sequence);
     }
-    if (skip) {
+    if (keepActors) {
         int id = sequence->GetId();
         Sequence* found = GetSequence(id);
         if (found != 0 &&
@@ -651,9 +652,9 @@ int Manager::Stop(int id, int skip) {
             mStoppedId = id;
         }
     }
-    sequence->Stop(skip);
+    sequence->Stop(keepActors);
     sequence->Execute();
-    sequence->RequestRelease(skip);
+    sequence->RequestRelease(keepActors);
     return 1;
 }
 
@@ -1190,7 +1191,7 @@ int Manager::IsBlackMaskActive() {
     return !mBlackMask->IsFreezeTask();
 }
 
-int Manager::IsBlackMaskClosing() {
+int Manager::IsBlackMaskShown() {
     return !mBlackMask->IsFreezeTask() && mBlackMask->GetTimerStep() >= 0.0f;
 }
 
@@ -1568,6 +1569,7 @@ void Manager::UpdateCloudMap(atn::Vector2 size, atn::Vector2 center) {
     } else if (mCloudMap.mSize.x > 0.0f && mCloudMap.mSize.y > 0.0f) {
         mCloudMap.mSize -= size * mCloudMapRate;
     } else {
+        // BUG: takes nothing away, the size stays below 0.
         mCloudMap.mSize -= size * 0.0f;
     }
 }
@@ -1874,7 +1876,7 @@ void PostSequence::Execute() {
         Manager::s_Instance->mCameras[Manager::s_Instance->mOverrideCameraIndex].Update(1);
     }
     Sequence* sequence = Manager::s_Instance->GetCurrentSequence();
-    if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsState11Or12())) {
+    if (sequence != 0 && (sequence->GetState() == Event::Sequence::STATE_PLAYING || sequence->IsPaused())) {
         for (int i = 0; i < 4; i++) {
             Manager::s_Instance->mCameras[i].Update(i == Manager::s_Instance->mActiveCamera);
         }
@@ -1916,7 +1918,7 @@ void Manager::PauseSoundsForAction(Sequence* sequence, Action* action) {
     int stop2d = action->GetParamInt(4);
     int stop3d = action->GetParamInt(5);
     int stopStep = action->GetParamInt(6);
-    StringData* name = sequence->mSounds.Find(id);
+    StringData* name = sequence->mStrings.Find(id);
     if (name != 0) {
         int frame = action->GetFadeIn();
         PauseSounds(sequence, name->GetName().c_str(), volume, frame, stopBgm, stop2d, stop3d, stopStep, 0,
@@ -2073,7 +2075,7 @@ void Manager::PrepareMultiAudio(Sequence* sequence, const char* name, int frame,
         if (action == 0) {
             return;
         }
-        StringData* data = sequence->mSounds.Find(action->GetParamInt(1));
+        StringData* data = sequence->mStrings.Find(action->GetParamInt(1));
         if (data == 0) {
             return;
         }
@@ -2172,7 +2174,7 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
                     if (channel->mEnabled != 0 && channel->mType == ActionType::TYPE_AUDIO_VOICE) {
                         for (int k = 0; k < channel->GetActionCount(); k++) {
                             Action* action = channel->GetAction(k);
-                            const StringData* name = sequence->GetSounds().Find(action->GetParamInt(0));
+                            const StringData* name = sequence->GetStrings().Find(action->GetParamInt(0));
                             if (name == 0 || name->GetName().empty()) {
                                 continue;
                             }
@@ -2181,7 +2183,7 @@ void Manager::CreateVoiceList(const Sequence* sequence) {
                                 continue;
                             }
                             if (!mVoiceActions.empty() && sequence->GetId() == db::EVENT_SEIREN_TRAPPED) {
-                                const StringData* last = sequence->GetSounds().Find(
+                                const StringData* last = sequence->GetStrings().Find(
                                     mVoiceActions.back().mAction->GetParamInt(0));
                                 if (name->GetName() == last->GetName()) {
                                     continue;
@@ -2245,7 +2247,7 @@ void Manager::PreloadNextVoice(Action* action, int now) {
     }
     if (next != 0) {
         int id = next->GetParamInt(0);
-        const StringData* name = next->GetSequence()->mSounds.Find(id);
+        const StringData* name = next->GetSequence()->mStrings.Find(id);
         if (name != 0 && CanPlaySound(name->GetName().c_str(), 8, 0) != 0 && GameVoice::instance_ != 0 &&
             GameVoice::instance_->HasPreparedVoice() == 0 &&
             GameVoice::instance_->PrepareVoice(name->GetName().c_str(), 0) != 0) {

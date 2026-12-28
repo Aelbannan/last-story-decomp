@@ -61,7 +61,7 @@ private:
     struct Head {
         Head() : mKey(0) {}
 
-        unsigned int mKey;   // +0x00: made of the character and of the costume by 0x802280B4
+        unsigned int mKey;   // +0x00: made of the character and of the mood by 0x802280B4
         DialogHead* mTask;   // +0x04
     };
 

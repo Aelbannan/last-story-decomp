@@ -202,8 +202,8 @@ public:
 
 class ActionColorMatrix : public ActionProcessor, public atn::SingletonNoStatic<ActionColorMatrix> {
 public:
-    // Values of the first parameter, the preset; the numbers behind the first four of sColorMatrices. Names from the
-    // texts of s_ColorMatrixPresets in Event/ActionType.cpp, in this order.
+    // Values of the first parameter, the preset; 1 to 4 are the first four of sColorMatrices. Names from the texts of
+    // s_ColorMatrixPresets in Event/ActionType.cpp, in this order.
     enum { PRESET_CUSTOM = 0, PRESET_DEFAULT = 1, PRESET_GRAYSCALE = 2, PRESET_SEPIA = 3, PRESET_NEGATIVE = 4 };
     // 0x80561B54, name descriptive
     void SetAreaColorMatrix(MapArea* area, void* param);

@@ -49,7 +49,7 @@ public:
     enum { SKIP_NONE = 0, SKIP_NEXT = 1, SKIP_ALL = 2, SKIP_FAST = 3 };
     Cut(Sequence* sequence, int id);  // 0x8053AFBC
     int GetNextCutId() const;              // 0x8053B02C, name descriptive: number of the next cut, -1 if there is none
-    Label* AddLabel(int id);               // adds a label, -1 takes the next free number
+    Label* AddLabel(int id);               // 0x8053B034: adds a label, -1 takes the next free number
     Section* AddSection(int type);         // 0x8053B82C, name descriptive: adds a section
     const char* GetSkipTypeName(int type) const;  // 0x8053C128, name descriptive: name of a kind of skipping
 
@@ -68,7 +68,7 @@ public:
     Sequence* mSequence;     // +0x08
     int mId;                 // +0x0C, "id"
     int mSkip;               // +0x10, "skip": 0 to 3, what a skip does (0x8047FCC0)
-    int mCinematic;          // +0x14, "cinematic": hides the black mask (0x804814F8)
+    int mCinematic;          // +0x14, "cinematic": shows the black mask (0x804814F8)
     int mInEffect;           // +0x18, "in_effect"
     int mInDuration;         // +0x1C, "in_duration"
     int mOutEffect;          // +0x20, "out_effect"
@@ -306,7 +306,7 @@ public:
         DATA_EFFECT,
         DATA_MODEL,
         DATA_DUMMY,
-        DATA_SOUND,
+        DATA_STRING,
         DATA_CAMERA,
         DATA_POSE,
         DATA_MOVIE,
@@ -331,7 +331,7 @@ public:
     void LoadResources();                   // 0x8053F81C, name descriptive: requests them
     int IsPrepareComplete();                // 0x80540120: are all of them ready
     void RequestRelease(int keepActors);    // 0x80540668, name descriptive: releases them in the next Draw
-    void RequestActorRelease();             // 0x805406A4, name descriptive: keeps the actors
+    void RequestActorRelease();             // 0x805406A4, name descriptive: releases the kept actors in the next Draw
     void ReleaseResources(int deleteTasks);  // 0x805406C0, name descriptive: releases the resources
     Cut* AddCut();                          // 0x80540A0C
     void ReserveData(DataKind kind, int count);  // removed by the linker: asks for the memory of the resources
@@ -393,7 +393,7 @@ public:
     bool IsFinished() const { return GetState() == 13 || GetState() == 14; }
 
     // Inlined in 0x80487C3C; the name is descriptive.
-    bool IsState11Or12() const { return GetState() == 11 || GetState() == 12; }
+    bool IsPaused() const { return GetState() == 11 || GetState() == 12; }
 
     // The first cut of a sequence that may be missing. Inlined in 0x8047BFF4, 0x8048871C and 0x80488B5C; the name is
     // descriptive.
@@ -501,7 +501,7 @@ public:
     DataManager<EffectData> mEffects;            // +0x0E4
     DataManager<ModelData> mModels;              // +0x0F4
     DataManager<DummyData> mDummies;             // +0x104
-    DataManager<StringData> mSounds;               // +0x114: names of sounds
+    DataManager<StringData> mStrings;            // +0x114: names of sounds and of locators
     DataManager<CameraData> mCameras;            // +0x124
     DataManager<PoseData> mPoses;                // +0x134
     DataManager<MovieData> mMovies;                // +0x144
@@ -538,8 +538,8 @@ public:
     int mDemoEndFrames;                          // +0x2C4: frames of the fade after it
 
     DataManager<Path>& GetPaths() { return mPaths; }           // inlined in 0x8055A4A0, descriptive
-    const DataManager<StringData>& GetSounds() const { return mSounds; }  // inlined in 0x80488E00, descriptive
-    DataManager<StringData>& GetSounds() { return mSounds; }  // inlined in 0x8055F690, descriptive
+    const DataManager<StringData>& GetStrings() const { return mStrings; }  // inlined in 0x80488E00, descriptive
+    DataManager<StringData>& GetStrings() { return mStrings; }  // inlined in 0x8055F690, descriptive
     // Two weak functions: DebugInfo.cpp has the const one, which calls the const DataManager::Find.
     const DataManager<Actor>& GetActors() const { return mActors; }  // 0x80224620
     DataManager<Actor>& GetActors() { return mActors; }  // 0x80551D24, name descriptive

@@ -169,17 +169,17 @@ void DialogHead::Execute() {
     float bottom = GetSettings().mPos.y;
     SetFadeCamera(bottom + height, bottom);
     mFadeRate += 1.0f / sFadeFrame;
-    int kind = mFadeRate >= 0.9f ? 1 : 4;
-    mModel.SetPixelMode(kind);
+    int pixelMode = mFadeRate >= 0.9f ? 1 : 4;
+    mModel.SetPixelMode(pixelMode);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
         if (part != 0 && part->mKind < 4) {
-            part->GetModel()->SetPixelMode(kind);
+            part->GetModel()->SetPixelMode(pixelMode);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
         if (mProtectors[i]->IsVisible()) {
-            mProtectors[i]->GetModel()->SetPixelMode(kind);
+            mProtectors[i]->GetModel()->SetPixelMode(pixelMode);
         }
     }
 }

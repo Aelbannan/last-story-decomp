@@ -326,7 +326,7 @@ void Sequence::Execute() {
     for (int i = 0; i < mActors.GetCount(); i++) {
         mActors[i].Update();
     }
-    if (mDialog != 0 && GetState() >= STATE_UNPREPARED && !IsState11Or12()) {
+    if (mDialog != 0 && GetState() >= STATE_UNPREPARED && !IsPaused()) {
         mDialog->Update();
     }
 }
@@ -704,8 +704,8 @@ void Sequence::ReserveData(DataKind kind, int count) {
     case DATA_DUMMY:
         mDummies.Reserve(count);
         break;
-    case DATA_SOUND:
-        mSounds.Reserve(count);
+    case DATA_STRING:
+        mStrings.Reserve(count);
         break;
     case DATA_CAMERA:
         mCameras.Reserve(count);

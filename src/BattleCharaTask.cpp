@@ -285,7 +285,7 @@ void BattleCharaTask::ExecuteChara() {
         }
     }
     UpdateStatus();
-    if (Event::Manager::s_Instance == 0 || Event::Manager::s_Instance->IsBlackMaskClosing() == 0) {
+    if (Event::Manager::s_Instance == 0 || Event::Manager::s_Instance->IsBlackMaskShown() == 0) {
         UpdateArmsEfp(mMainArms);
         if (mSubArms != 0) {
             UpdateArmsEfp(mSubArms);

@@ -1717,7 +1717,7 @@ void GameTask::Execute() {
     }
     if (mTutorialPopup != 0) {
         if (mTutorialPopup->IsPausedTask()) {
-            if (Event::Manager::s_Instance->IsBlackMaskClosing() == 0) {
+            if (Event::Manager::s_Instance->IsBlackMaskShown() == 0) {
                 mTutorialPopup->SetTaskPause(0);
             }
         } else if (mTutorialPopup->mState == TutorialPopup::STATE_END) {
@@ -2503,7 +2503,7 @@ bool GameTask::CanOpenMenu() {
     if (mFadeColor != 0 && mFadeColor->mActive != 0 && mFadeColor->IsEnd() == 0) {
         return false;
     }
-    if (Event::Manager::s_Instance->IsBlackMaskClosing() != 0) {
+    if (Event::Manager::s_Instance->IsBlackMaskShown() != 0) {
         return false;
     }
     if (mGlobalFlag[108] != 0 || gManager2 != 0) {
@@ -4773,7 +4773,7 @@ void GameTask::StartTutorial(int no) {
             if (no == TUTORIAL_AUTO_SAVE && GetGlobalFlag(no) > 1) {
                 mTutorialPopup->mTimerStep = 3.0f;
             }
-            if (Event::Manager::s_Instance->IsBlackMaskClosing() != 0) {
+            if (Event::Manager::s_Instance->IsBlackMaskShown() != 0) {
                 mTutorialPopup->SetTaskPause(1);
             }
         }

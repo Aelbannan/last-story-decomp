@@ -78,7 +78,7 @@ public:
             unsigned int mSavedPause : 1;
             unsigned int mSavedVisible : 1;
             unsigned int mSavedColli : 1;
-            unsigned int mSavedParamFlag : 1;   // bit 1 of CharaParamBase::mFlags
+            unsigned int mSavedNoGravity : 1;   // CharaParamBase::FLAG_NO_GRAVITY
             unsigned int mSavedModelEffect : 1;  // CharaTask::mModelEfpPlaying
             unsigned int mSavedMotionEffect : 1;  // CharaMotionCommand::mEnabled
             unsigned int mUnk18Rest1 : 9;
@@ -121,7 +121,7 @@ public:
     virtual void release();      // 0x8000ECC8
     virtual int check() const;   // 0x8000EDA8
 
-    // Each makes mObject for one kind of name (0x8000E820).
+    // Each sets mData for one kind of name (0x8000E820).
     // 0x8000DB24, name descriptive: character of the map with this number
     void SetMapChara(Sequence* owner, int type, int no);
     void SetEventChara(Sequence* owner, int type, int charaId);  // 0x8000E474, name descriptive: character "ev"

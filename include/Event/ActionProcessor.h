@@ -17,7 +17,7 @@ public:
         MODE_END = 3,
         MODE_STOP = 4,
         MODE_SKIP = 5,
-        MODE_IMPORT = 6,  // the positions of the action are converted once
+        MODE_IMPORT = 6,  // converts the positions of the action once; the game never sends it
     };
 
     ~ActionProcessor() {}  // not virtual, but 0x8054F384 tests the pointer again before it frees an object

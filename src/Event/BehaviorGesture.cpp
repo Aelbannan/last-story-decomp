@@ -13,6 +13,7 @@ int BehaviorGesture::Update(Action* action) {
     Actor* actor = FindActor(action);
     int keys[4];
     int motions[4];
+    // BUG: parameter 0 is the type, so keys and motions are read one place too early.
     keys[0] = action->GetParamInt(0);
     motions[0] = action->GetParamInt(1);
     keys[1] = action->GetParamInt(2);

@@ -25,8 +25,8 @@ class Channel : public Node {
 public:
     explicit Channel(Section* section);  // 0x8053A4E0
 
-    // 0x8053A514, name descriptive: adds an action; index is the one of the constructor of Action
-    Action* AddAction(int index);
+    // 0x8053A514, name descriptive: adds an action; variant is the one of its type, "sub_type"
+    Action* AddAction(int variant);
 
     // Inlined everywhere, like the ones of Section and Cut; the names are descriptive.
     int GetActionCount() const { return mActions.size(); }
@@ -121,7 +121,7 @@ public:
         CheckState mCheck;
     };
 
-    Action(Channel* channel, int index);
+    Action(Channel* channel, int variant);
     virtual ~Action();
     virtual void SetParamInt(int index, int value);  // slot 1, 0x8053A3D0, name descriptive
 
@@ -190,7 +190,7 @@ public:
 
 private:
     void Clear();
-    void Init(int type, int index);  // 0x805377F4, name descriptive
+    void Init(int type, int variant);  // 0x805377F4, name descriptive
 
 public:
     Channel* mChannel;                     // +0x08
@@ -228,15 +228,15 @@ struct ActionType {
     };
     // One text of a parameter that is a selection.
     struct Selection {
-        const char* mName;   // +0x00
-        const char* mLabel;  // +0x04
+        const char* mTitle;  // +0x00: text for the editor
+        const char* mName;   // +0x04: value in the event files
     };
 
     // One parameter, sizeof 0x18.
     struct Param {
         const char* mName;            // +0x00
         unsigned int mId;             // +0x04: CRC of the name
-        int mType;                    // +0x08: as in Event::Action::Param
+        int mType;                    // +0x08: as in Event::Param
         int mDefault;                 // +0x0C: bits of the value
         int mSelectionCount;          // +0x10
         const Selection* mSelection;  // +0x14
@@ -251,7 +251,7 @@ struct ActionType {
     const Param* mParams;     // +0x18
     int mSelector;       // +0x1C: parameter that selects the variant, negative if there is none
     int mVariantCount;   // +0x20
-    const Param** mVariants;  // +0x24: descriptions of the parameters from mSelector on
+    const Param** mVariants;  // +0x24: all parameters of each variant, also those before mSelector
 };
 
 // Default value of a parameter as it is kept in ActionType::Param, for the tables. The start-up code of the tables

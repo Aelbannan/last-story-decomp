@@ -31,6 +31,7 @@ void DebugTable::Init(const Column* columns, int columnNum, int maxLineNum) {
     mColumns = columns;
     mColumnNum = columnNum;
     mLines.clear();
+    // BUG: this should be maxLineNum.
     mLines.reserve(columnNum);
     mMaxLineNum = maxLineNum;
 }
@@ -309,6 +310,7 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mY + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
     sprintf(text, " Frame: cur=%.2f ", sequence->mFrame);
+    // BUG: info->mX instead of info->mY; both are 30.
     atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mX + info->mSize * row++, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
     int isPlaying0 = sequence->mEnvSounds[0].GetCore() != 0;
@@ -351,6 +353,7 @@ void DebugInfo::DrawCuts(DebugInfo* info) {
     for (int i = first; i < last; i++) {
         if (i == sequence->mCurrentCutIndex) {
             sprintf(text, ">");
+            // BUG: info->mX instead of info->mY; both are 30.
             atn::DrawHelper::GetInstance()->DrawFont(info->mX, info->mX + info->mSize * row, -1000000.0f, info->mSize,
                                              info->mSize, text, 0xFFFFFFFF, true);
         }
@@ -364,12 +367,13 @@ void DebugInfo::DrawCuts(DebugInfo* info) {
             sprintf(text, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, cut->GetId(), cut->GetName(),
                     cut->GetNextCutId(), cut->GetLength(), cut->GetSkipName(), start);
         }
+        // BUG: info->mX instead of info->mY; both are 30.
         atn::DrawHelper::GetInstance()->DrawFont(info->mX + info->mSize, info->mX + info->mSize * row++, -1000000.0f,
                                                  info->mSize, info->mSize, text, 0xFFFFFFFF, true);
     }
 }
 
-bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int page) const {
+bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int list) const {
     const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return false;
@@ -382,7 +386,7 @@ bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int page) con
     }
     float frame = sequence->mFrame;
     if (start <= frame && end >= frame) {
-        switch (page) {
+        switch (list) {
         case 0:
             if (mActions.Contains(id)) {
                 return false;

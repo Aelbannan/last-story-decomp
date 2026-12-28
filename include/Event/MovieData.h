@@ -17,8 +17,8 @@ public:
     virtual void Execute();
     virtual void Draw();
 
-    int mType;
-    atn::VideoTHP* mSubObj;
+    int mQueryWait;
+    atn::VideoTHP* mVideo;
     atn::static_string<32, char> mName;
 };
 
@@ -30,7 +30,7 @@ public:
     virtual void release();
     virtual int check() const;
 
-    atn::VideoTHP* GetPlayer() const { return mObject->mSubObj; }
+    atn::VideoTHP* GetPlayer() const { return mObject->mVideo; }
 
 private:
     MovieTask* mObject;

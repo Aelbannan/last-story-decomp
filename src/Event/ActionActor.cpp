@@ -688,6 +688,7 @@ int ActionActorEyes::Notify(Action* action, int mode) {
             actor->mEyesBlur.mStart = angle;
         }
     }
+    // BUG: the break is missing, the position is converted a second time.
     case MODE_IMPORT: {
         Sequence* sequence = action->GetSequence();
         int targetId = action->GetParamInt(0);
@@ -951,6 +952,7 @@ int ActionActorNode::Update(Action* action) {
             rotation = oldRotation + rate * turn;
         }
     } else if (frame >= length - fadeOut && fadeOut >= 1) {
+        // BUG: compares the frame of the sequence with the length instead of the end.
         rate = 1.0f - (frame - (end - fadeOut)) / fadeOut;
         translation *= rate;
         rotation *= rate;
@@ -1010,6 +1012,7 @@ int ActionActorNode::Notify(Action* action, int mode) {
 }
 
 // Does this moving part belong to the hair of the player with this number. The name is descriptive.
+// BUG: the breaks are missing, so a player also gets the names of the cases below.
 int ActionActorSetting::IsHair(int player, const char* name) {
     switch (player) {
     case 0:
@@ -1039,6 +1042,7 @@ int ActionActorSetting::IsHair(int player, const char* name) {
 }
 
 // The same for the earrings, the waist cloth and the bust. The names are descriptive.
+// BUG: the break is missing, so player 0 also gets the right earring.
 int ActionActorSetting::IsEarring(int player, const char* name) {
     switch (player) {
     case 0:
@@ -1054,6 +1058,7 @@ int ActionActorSetting::IsEarring(int player, const char* name) {
     return 0;
 }
 
+// BUG: the break is missing, so players 0, 1 and 3 also get the names of player 5.
 int ActionActorSetting::IsWaistcloth(int player, const char* name) {
     switch (player) {
     case 0:
@@ -1484,6 +1489,7 @@ int ActionActorMaterial::Notify(Action* action, int mode) {
                             atn::Color(material->GetAmbColor()));
                 model->SetMaterialVisible(chunk->mMaterialNames[materialNo], actor->mOriginalVisibles[materialNo]);
                 actor->mStartColors[materialNo] = atn::Color(color);
+                // BUG: stores the color as the visibility.
                 actor->mStartVisibles[materialNo] = color.ToArgb();
                 isReset = 1;
             }
