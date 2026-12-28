@@ -7,7 +7,7 @@
 #include "atn/AudioDevice.h"
 #include "atn/SoundManager.h"
 
-int fn_805A38F4(const char* name, int category, int active) {
+int CanPlaySound(const char* name, int category, int active) {
     if (name == 0) {
         return 1;
     }
@@ -18,17 +18,17 @@ int fn_805A38F4(const char* name, int category, int active) {
         (Event::Manager::s_Instance == 0 || Event::Manager::s_Instance->mSequence == 0)) {
         return 1;
     }
-    unsigned int sound = atn::AudioDevice::instance_->fn_80049B74(name);
-    if (sound == 0 || !atn::AudioDevice::instance_->fn_80049B2C(sound)) {
+    unsigned int sound = atn::AudioDevice::instance_->GetSoundId(name);
+    if (sound == 0 || !atn::AudioDevice::instance_->IsStreamSound(sound)) {
         return 1;
     }
 
     int num[9];
     for (int i = 0; i < 9; i++) {
         if (i == 1) {
-            num[i] = atn::SoundManager::instance_->fn_800D089C(i, 1);
+            num[i] = atn::SoundManager::instance_->GetStreamSoundNum(i, 1);
         } else {
-            num[i] = atn::SoundManager::instance_->fn_800D089C(i, 0);
+            num[i] = atn::SoundManager::instance_->GetStreamSoundNum(i, 0);
         }
     }
 

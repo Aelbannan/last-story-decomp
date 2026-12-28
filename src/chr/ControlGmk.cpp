@@ -82,7 +82,7 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector
     mOwner->SetRotation(rotation);
     mOwner->Update();
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0xE, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0xE, 0, 1.0f, 10.0f);
     }
 }
 
@@ -109,7 +109,7 @@ int ControlGmkCoffinGetUp::VFunc01() {
             model2.SetMotionSpeed(0, 1.0f);
             atn::Vector3 offset(-16.0f, 0.0f, -18.0f);
             atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
-            offset.fn_80011410(matrix);
+            offset.Transform(matrix);
             atn::Vector3 position = mOwner->GetPosition() + offset;
             mOwner->SetPosition(position);
             mOwner->Update();
@@ -147,8 +147,8 @@ boost::function<void()> ControlGmkTrapBat::VFunc02() const {
     if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
-        direction.fn_80011410(matrix);
-        return boost::bind(&CharaTask::fn_8015E7A0, mOwner, direction, -1, false);
+        direction.Transform(matrix);
+        return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);
     }
     return ControlBase::VFunc02();
 }
@@ -161,7 +161,7 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimm
         atn::Vector3 direction = mGimmick->GetPosition() - mOwner->GetPosition();
         atn::Vector3 rotation;
         rotation = mOwner->GetDirection();
-        rotation.y = atn::fn_80011034(direction).y;
+        rotation.y = atn::GetRotationFromDirection(direction).y;
         mOwner->SetRotation(rotation);
     }
     if (mOwner->mUnk12A4_80) {

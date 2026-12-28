@@ -69,13 +69,13 @@ void PostFxColorMatrix::fn_800AAE20() {
 }
 
 void PostFxColorMatrix::Render(RenderManager* render) {
-    RenderManager::instance_->fn_800C0508(1);
+    RenderManager::instance_->CopyFrameBuffer(1);
     GXInvalidateTexAll();
     GXSetNumTexGens(1);
     GXSetNumChans(0);
     GXSetNumTevStages(4);
     GXSetNumIndStages(0);
-    GraphicsDevice::instance_->fn_800763FC(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 
     float alpha = 0.0f;
@@ -170,7 +170,7 @@ void PostFxColorMatrix::Render(RenderManager* render) {
     GXSetTevDirect(GX_TEVSTAGE3);
 
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
-    RenderManager::instance_->fn_800BFB70();
+    RenderManager::instance_->DrawFullScreen();
 
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);

@@ -319,9 +319,9 @@ void MapPartsGimmickLoc::fn_804985E4() {
                 mSwings[i] =
                     new (MEMORY_TAG_6, "", "", 0) gmk::SwingObjectInstance(id, no, locator, swings[i].second);
                 atn::Matrix3x4 matrix = atn::ScaleMatrix(locator->mScale);
-                matrix.fn_801495E8(atn::EulerMatrix(rotation));
-                matrix.fn_801495E8(atn::TransMatrix(locator->mPosition + mPosition));
-                mSwings[i]->GetInstance()->fn_8009EE30(matrix);
+                matrix.PreMultiply(atn::EulerMatrix(rotation));
+                matrix.PreMultiply(atn::TransMatrix(locator->mPosition + mPosition));
+                mSwings[i]->GetInstance()->SetMatrix(matrix);
                 mSwings[i]->SetLightMap(&mTexture);
                 const atn::LocatorParam* param = locator->mParam;
                 mSwings[i]->GetInstance()->SetLightMapRect(param->mLightMapOffset, param->mLightMapScale);
@@ -373,7 +373,7 @@ void MapPartsGimmickLoc::SetAreaEffConfig() {
 void MapPartsGimmickLoc::fn_8049994C(const atn::Vector3& offset, const atn::Vector3& rotation) {
     for (unsigned int i = 0; i < mBeInfos.size(); i++) {
         mBeInfos[i].mPosition += offset;
-        mBeInfos[i].mPosition.fn_80011410(atn::EulerMatrix(rotation));
+        mBeInfos[i].mPosition.Transform(atn::EulerMatrix(rotation));
         mBeInfos[i].mRotation += rotation;
     }
 }
@@ -412,7 +412,7 @@ void MapPartsGimmickLoc::fn_80499D60(MapPartsArea* areas) {
         if (area != 0) {
             mSwings[i]->SetScene(&area->mScene);
         } else {
-            mSwings[i]->SetScene(atn::RenderManager::instance_->fn_800C16B4());
+            mSwings[i]->SetScene(atn::RenderManager::instance_->GetMainScene());
         }
     }
 }

@@ -89,10 +89,10 @@ WindyItem::~WindyItem() {}
 
 inline void WindyItem::WindBox::Update() {
     mDirection.Set(0.0f, 0.0f, 1.0f);
-    mDirection.fn_80011410(atn::RotMatrix('y', mRotation));
+    mDirection.Transform(atn::RotMatrix('y', mRotation));
     mBound.mHalfSize.Set(mWidth / 2.0f, mHeight / 2.0f, mDepth / 2.0f);
     mBound.mMatrix.SetIdentity();
-    mBound.mMatrix.fn_80149624(mRotation);
+    mBound.mMatrix.RotateY(mRotation);
     mBound.mMatrix.SetTranslation(mPosition + mDirection * mDepth / 2.0f + atn::Vector3(0.0f, mHeight / 2.0f, 0.0f));
 }
 
@@ -154,7 +154,7 @@ void WindyItem::LoopExecute() {
     atn::Sphere playerSphere = GetPlayerSphere();
     for (unsigned int i = 0; i < mUnkF4.size(); i++) {
         WindBox& box = mUnkF4[i];
-        if (atn::fn_80051CD8(playerSphere, box.mBound)) {
+        if (atn::IsOverlap(playerSphere, box.mBound)) {
             mUnkEF8 = &box;
             break;
         }
@@ -187,7 +187,7 @@ void WindyItem::LoopExecute() {
     GameTask* game = GameTask::instance_;
     if (game != 0 && player != 0 && CanCatch(game->mCamera.GetMode())) {
         float range = 600.0f;
-        if (mUnkEF8 != 0 && mUnkEF8->mDirection.fn_801A03E8(player->fn_8014052C()) < 0.0f) {
+        if (mUnkEF8 != 0 && mUnkEF8->mDirection.Dot(player->GetFront()) < 0.0f) {
             range = 200.0f;
         }
         for (int i = 0; i < 8; i++) {
@@ -199,7 +199,7 @@ void WindyItem::LoopExecute() {
             line.mStart = game->mCamera.mCamera.GetPosition();
             line.mEnd = game->mCamera.mCamera.GetTarget();
             line.mEnd -= line.mStart;
-            line.mEnd.fn_800F7FF0();
+            line.mEnd.Normalize();
             line.mEnd *= range;
             line.mEnd += line.mStart;
             atn::Sphere target;
@@ -210,20 +210,20 @@ void WindyItem::LoopExecute() {
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
             atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
             atn::Matrix3x4 matrix = atn::GetRotationMatrix(game->mCamera.mCamera.mInverseViewMtx);
-            corner0.fn_80011410(matrix);
-            corner1.fn_80011410(matrix);
+            corner0.Transform(matrix);
+            corner1.Transform(matrix);
             atn::Vector3 screen0 = target.mCenter + corner0;
             screen0 = atn::RenderManager::instance_->GetScreenPosition(screen0);
             atn::Vector3 screen1 = target.mCenter + corner1;
             screen1 = atn::RenderManager::instance_->GetScreenPosition(screen1);
             atn::Vector2 center(0.5f * (screen0.x + screen1.x), 0.5f * (screen0.y + screen1.y));
-            atn::Vector2 size(0.5f * atn::fn_80011220(screen0.x - screen1.x), 0.5f * atn::fn_80011220(screen0.y - screen1.y));
+            atn::Vector2 size(0.5f * atn::Abs(screen0.x - screen1.x), 0.5f * atn::Abs(screen0.y - screen1.y));
             size.x += 12.0f;
             size.y += 12.0f;
             if (mUnkEEC <= 0) {
                 continue;
             }
-            if (mUnkED0 == 2 && atn::fn_80051B70(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
+            if (mUnkED0 == 2 && atn::IsOverlap(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 mUnkED0 = 0;
                 mUnkED4 = i;
                 player->mModel.SetMotion(3, 100, 0.0f, 0, 0, 0.1f, 1);
@@ -325,8 +325,8 @@ void WindyItem::Draw() {
         }
     }
     for (unsigned int i = 0; i < mUnkF4.size(); i++) {
-        atn::DrawHelper::instance_->fn_800629F0(atn::constant::VEC3_ZERO, mUnkF4[i].mBound.mHalfSize, 0.0f, 0xFFFFFF00,
-                                                &mUnkF4[i].mBound.mMatrix);
+        atn::DrawHelper::instance_->DrawBox(atn::constant::VEC3_ZERO, mUnkF4[i].mBound.mHalfSize, 0.0f, 0xFFFFFF00,
+                                            &mUnkF4[i].mBound.mMatrix);
     }
 }
 
@@ -406,7 +406,7 @@ void WindyItem::fn_804392C0() {
     }
     for (int i = 1; i <= 16; i++) {
         Leaf* leaf = static_cast<Leaf*>(
-            GimmickManager::instance_ != 0 ? GimmickManager::instance_->fn_803EEE10(11001, i) : 0);
+            GimmickManager::instance_ != 0 ? GimmickManager::instance_->FindGimmick(11001, i) : 0);
         if (leaf != 0) {
             leaf->SetGust(7.0f, 0.8f * mUnkED8);
         }
@@ -454,7 +454,7 @@ void WindyItem::fn_80439574(Unk288* unit) {
     for (int i = 0; i < count; i++) {
         points[i] = start + mUnkEF8->mDirection * (1000.0f / count) * i;
         atn::Vector3 offset(width * RANDOM_RATE() - 0.5f * width, height * RANDOM_RATE() + 5.0f, 0.0f);
-        offset.fn_80011410(matrix);
+        offset.Transform(matrix);
         points[i] += offset;
     }
     unit->mPath.fn_8032AF90(count, points);
@@ -523,7 +523,7 @@ int WindyItem::fn_8043A530() const {
     if (player == 0) {
         return 0;
     }
-    atn::Vector3 position = player->fn_801781B0();
+    atn::Vector3 position = player->GetCapsuleCenter();
     int num = 0;
     for (int i = 0; i < 8; i++) {
         const Unk288& unit = mUnk288[i];

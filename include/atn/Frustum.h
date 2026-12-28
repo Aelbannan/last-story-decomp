@@ -30,9 +30,9 @@ public:
     void Set(const Vector3& point0, const Vector3& point1, const Vector3& point2) {
         Vector3 edge1 = point1 - point0;
         Vector3 edge2 = point2 - point0;
-        Vector3 normal = edge1.fn_8013C394(edge2);
+        Vector3 normal = edge1.Cross(edge2);
         mNormal = normal.GetNormalize();
-        mDistance = -mNormal.fn_801A03E8(point0);
+        mDistance = -mNormal.Dot(point0);
     }
 
     // Distance of the point from the plane, negative behind it. The name is descriptive.
@@ -57,7 +57,7 @@ public:
     void fn_8004F5B8(const Matrix3x4& matrix, int isOrtho, float top, float bottom, float left, float right, float near,
                      float far, float farScale);  // 0x8004F5B8
     // Is the shape at least partly inside. The third returns 2 if all of the box is inside and 1 for a part.
-    int fn_8004FF58(const Sphere& sphere) const;  // 0x8004FF58
+    int IsInside(const Sphere& sphere) const;     // 0x8004FF58, name descriptive
     int fn_800500FC(const AABB& box) const;       // 0x800500FC
     int fn_800502A8(const AABB& box) const;       // 0x800502A8
     // 0x80050420: cuts the line at the planes, false if nothing is left of it.

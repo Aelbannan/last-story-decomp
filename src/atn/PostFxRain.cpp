@@ -48,7 +48,7 @@ void PostFxRain::fn_800B0A70() {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GraphicsDevice::instance_->fn_800763FC(&mDropWarp.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&mDropWarp.mTexObj, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     for (unsigned int i = 0; i < mDrops.size(); i++) {
         const Drop& drop = mDrops[i];
@@ -57,11 +57,11 @@ void PostFxRain::fn_800B0A70() {
             int y = drop.mPosition.y;
             int width = drop.mSize.x;
             int height = drop.mSize.y;
-            GraphicsDevice::instance_->fn_80075F58(x, y, width, height);
+            GraphicsDevice::instance_->SetViewport(x, y, width, height);
             RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, Color(1.0f, 1.0f, 1.0f, drop.mAlpha * mRain.mUnk08));
         }
     }
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->ResetViewport();
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
 }
 
@@ -90,7 +90,7 @@ void PostFxRain::fn_800B0CD4() {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA, GX_CA_ZERO);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
-    GraphicsDevice::instance_->fn_800763FC(&mHeatWaves.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&mHeatWaves.mTexObj, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
     const RenderConfig::Haze* settings = mHazeSettings;
     Color colors[4] = {
@@ -99,11 +99,11 @@ void PostFxRain::fn_800B0CD4() {
         Color(1.0f, 1.0f, 1.0f, mHaze.mWarp * settings->mFade.z),
         Color(1.0f, 1.0f, 1.0f, mHaze.mWarp * settings->mFade.w),
     };
-    GraphicsDevice::instance_->fn_80075F58(settings->mPosition.x, settings->mPosition.y, settings->mSize.x,
+    GraphicsDevice::instance_->SetViewport(settings->mPosition.x, settings->mPosition.y, settings->mSize.x,
                                            settings->mSize.y);
     RenderManager::instance_->fn_800BFCB4(0.0f, 0.0f, colors[0], colors[1], colors[2], colors[3],
                                           GraphicsDevice::Order()->GetWidth(), GraphicsDevice::Order()->GetHeight());
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->ResetViewport();
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
 }
 
@@ -115,12 +115,12 @@ void PostFxRain::Render(RenderManager* render) {
     int screenHeight = GraphicsDevice::Order()->GetHeight();
     int width = screenWidth >> 1;
     int height = screenHeight >> 1;
-    unsigned char* buffer = PostFxManager::GetInstance()->fn_800A96AC(screenWidth, screenHeight, GX_TF_I8);
+    unsigned char* buffer = PostFxManager::GetInstance()->AllocTextureBuffer(screenWidth, screenHeight, GX_TF_I8);
     GXInitTexObj(&mWarpTexture, buffer, width, height, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mWarpTexture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXPixModeSync();
     GXSetCopyClear(ArgbToGXColor(0x7F7F7F7F), 0xFFFFFF);
-    RenderManager::instance_->fn_800C0508(1);
+    RenderManager::instance_->CopyFrameBuffer(1);
     unsigned int clearColor = GraphicsDevice::instance_->mClearColor;
     GXSetCopyClear(ArgbToGXColor(clearColor), 0xFFFFFF);
     fn_800B0CD4();
@@ -149,8 +149,8 @@ void PostFxRain::Render(RenderManager* render) {
     GXLoadTexMtxImm(matrix.m, GX_TEXMTX0, GX_MTX_2x4);
     GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD1, GX_TEXMAP1);
     GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_1, GX_ITS_1);
-    GraphicsDevice::instance_->fn_800763FC(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
-    GraphicsDevice::instance_->fn_800763FC(&mWarpTexture, 1);
+    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&mWarpTexture, 1);
     GXSetTevIndWarp(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_TRUE, GX_FALSE, GX_ITM_0);
     float indMatrix[2][3];
     indMatrix[0][0] = 1.0f;
@@ -185,8 +185,8 @@ void PostFxRain::Render(RenderManager* render) {
         }
     } while (isScaled);
     GXSetIndTexMtx(GX_ITM_0, indMatrix, scale);
-    GraphicsDevice::instance_->fn_80075DEC();
-    RenderManager::instance_->fn_800BFB70();
+    GraphicsDevice::instance_->ResetViewport();
+    RenderManager::instance_->DrawFullScreen();
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
 
     if (RenderConfig::instance_->mRain.mUnk04 != 0 || RenderConfig::instance_->mHaze.mDebug != 0) {

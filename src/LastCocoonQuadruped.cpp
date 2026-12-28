@@ -138,11 +138,11 @@ inline void LastCocoonQuadruped::StartAction18() {
     ResetAction(18);
     SetMotion(0x141, 0.0f, 0);
     atn::Vector3 direction(0.0f, -140.0f, 40.0f);
-    direction.fn_80011410(atn::RotMatrixY(mRotation.y));
+    direction.Transform(atn::RotMatrixY(mRotation.y));
     mUnk15BC = direction / 45.0f;
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
-    mRotation = atn::fn_80011034(direction);
+    direction.Normalize();
+    mRotation = atn::GetRotationFromDirection(direction);
     mUnk1800 = 0;
 }
 
@@ -203,9 +203,9 @@ bool LastCocoonQuadruped::Query() {
         mUnk17A8.SetFlags(2);
         mUnk17A8.SetOwner(this);
         mModel.SetNodeCallback(boost::bind(&LastCocoonQuadruped::fn_80462CCC, this, _1, _2));
-        mModel.fn_80091CFC("neck");
-        mModel.fn_80091CFC("waist");
-        mModel.fn_80091CFC("spine");
+        mModel.AddCallbackNode("neck");
+        mModel.AddCallbackNode("waist");
+        mModel.AddCallbackNode("spine");
         atn::Vector3 range((float)M_PI / 4, (float)M_PI / 5, 0.0f);
         mSightControl.SetUnk24(range);
         return true;
@@ -230,7 +230,7 @@ void LastCocoonQuadruped::LoopExecute() {
                 if (mUnk14C8 > 5) {
                     mUnk14D4 = fn_804687B0(&mUnk14F4, 0, 1);
                     atn::Vector3 next = fn_80468A08(mUnk14F4, 0);
-                    mUnk14E0 = atn::fn_80011034(next - mUnk14D4);
+                    mUnk14E0 = atn::GetRotationFromDirection(next - mUnk14D4);
                     mUnk14C4 = 1;
                     mUnk14EC = 0;
                     mUnk14F0 = (rand() % 3) * 2 + 4;
@@ -301,9 +301,9 @@ void LastCocoonQuadruped::LoopExecute() {
             }
             mUnk12A4_01 = 0;
             if (isSightOff) {
-                mSightControl.fn_80129A48(0.3f);
+                mSightControl.ClearTarget(0.3f);
             } else {
-                mSightControl.fn_80129978(mUnk14B8->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
+                mSightControl.SetTargetNode(mUnk14B8->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
             }
             MapTask* map = GameTask::Order()->GetCurrentMap();
             GameCamera& camera = GameTask::Order()->GetCamera();
@@ -311,7 +311,7 @@ void LastCocoonQuadruped::LoopExecute() {
                 case 6:
                     if (mModel.GetMotionNo(0) == 0x14A) {
                         if (map->GetUnk0E0() != 0) {
-                            map->fn_804A04AC(0, 15, -1, 0);
+                            map->SetCameraLevel(0, 15, -1, 0);
                             map->SetUnk0E8(0);
                         }
                     } else {
@@ -325,7 +325,7 @@ void LastCocoonQuadruped::LoopExecute() {
                             camera.fn_80266164().mPosition = target;
                         }
                         if (map->GetUnk0E0() != 2) {
-                            map->fn_804A04AC(2, 150, -1, 0);
+                            map->SetCameraLevel(2, 150, -1, 0);
                             map->SetUnk0E8(2);
                         }
                     }
@@ -333,25 +333,25 @@ void LastCocoonQuadruped::LoopExecute() {
                 case 15:
                 case 16:
                     if (map->GetUnk0E0() != 2) {
-                        map->fn_804A04AC(2, 30, -1, 0);
+                        map->SetCameraLevel(2, 30, -1, 0);
                         map->SetUnk0E8(2);
                     }
                     break;
                 case 17:
                     if (map->GetUnk0E0() != 0) {
-                        map->fn_804A04AC(0, 30, -1, 0);
+                        map->SetCameraLevel(0, 30, -1, 0);
                         map->SetUnk0E8(0);
                     }
                     break;
                 case 18:
                     if (map->GetUnk0E0() != 0) {
-                        map->fn_804A04AC(0, 60, -1, 0);
+                        map->SetCameraLevel(0, 60, -1, 0);
                         map->SetUnk0E8(0);
                     }
                     break;
                 default:
                     if (map->GetUnk0E0() != 0) {
-                        map->fn_804A04AC(0, 15, -1, 0);
+                        map->SetCameraLevel(0, 15, -1, 0);
                         map->SetUnk0E8(0);
                     }
                     break;
@@ -360,17 +360,17 @@ void LastCocoonQuadruped::LoopExecute() {
     }
     mUnk15CC.y *= 0.8f;
     float angle = rotation.y + mUnk15CC.y - mRotation.y;
-    if (atn::fn_80011220(angle) > sTurnMax) {
-        angle = sTurnMax * (angle / atn::fn_80011220(angle));
+    if (atn::Abs(angle) > sTurnMax) {
+        angle = sTurnMax * (angle / atn::Abs(angle));
     }
     mUnk15CC.y = angle;
     fn_8014C540();
     Update();
     atn::Vector3 center(0.0f, 0.0f, 0.0f);
-    mUnk1578 = mModel.fn_80266154();
+    mUnk1578 = mModel.GetMatrix();
     center += mUnk1578.GetTranslation();
-    mUnk1578.fn_8010F668();
-    mUnk1578.fn_801495E8(atn::RotMatrixY((float)M_PI));
+    mUnk1578.ClearTranslation();
+    mUnk1578.PreMultiply(atn::RotMatrixY((float)M_PI));
     mUnk1578.SetTranslation(center);
     mUnk148C = mModel.GetNodeMatrix("neck")->GetTranslation();
     mUnk1498 = 5.0f;
@@ -504,34 +504,34 @@ void LastCocoonQuadruped::fn_80461838() {
     } else if (mCtrlMode == 1) {
         rotation = mRotation;
     } else if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 direction = mPointMove.mUnk58;
-        speed = direction.fn_8000D3A4();
+        speed = direction.GetLength();
         if (speed > 0.0001f) {
-            rotation = atn::fn_80011034(direction.GetNormalize());
+            rotation = atn::GetRotationFromDirection(direction.GetNormalize());
         } else {
             rotation = mRotation;
         }
     } else if (mCtrlMode == 3) {
         if (mUnk14C4 == 0) {
             atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
-            float distance = direction.fn_8000D3A4();
+            float distance = direction.GetLength();
             if (distance < 0.00001f) {
                 rotation = mRotation;
                 speed = 0.0f;
             } else {
-                direction.fn_800F7FF0();
+                direction.Normalize();
                 if (distance < 30.0f) {
                     speed = 0.0f;
-                    float angle = atn::NormalizeAngle(atn::fn_80011034(direction).y - mRotation.y);
-                    if (atn::fn_80011220(angle) >= atn::math::DegreeToRadian(75.0f)) {
+                    float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - mRotation.y);
+                    if (atn::Abs(angle) >= atn::math::DegreeToRadian(75.0f)) {
                         fn_8016D454(angle);
                         return;
                     }
                 } else {
                     speed = 0.6f;
-                    atn::Vector3 difference = mAIData.fn_8011BF3C(0) - mPosition;
-                    rotation = atn::fn_80011034(difference);
+                    atn::Vector3 difference = mAIData.GetTargetPosition(0) - mPosition;
+                    rotation = atn::GetRotationFromDirection(difference);
                     rotation.y -= atn::math::DegreeToRadian(9.0f);
                 }
             }
@@ -600,13 +600,13 @@ void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation,
     if (mUnk570 > 1.0f) {
         velocity *= 2.0f;
     }
-    if (!mStatus.mUnkE8.fn_801404E0(1)) {
+    if (!mStatus.mUnkE8.CheckParamFlag(1)) {
         mUnk574.y += step * (-98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030));
     }
     velocity += mUnk6B8;
     mUnk6B8 *= 0.8f;
     mUnk6B8.y = 0.0f;
-    if (mUnk6B8.fn_8000D3A4() < 0.1f) {
+    if (mUnk6B8.GetLength() < 0.1f) {
         mUnk6B8.Set(0.0f, 0.0f, 0.0f);
     }
     velocity += mUnk574;
@@ -626,7 +626,7 @@ void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation,
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = lbl_8087EE98->fn_8004D388(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
+    int hit = lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, velocity, sphere.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mUnk5A4;
     position.y -= sphere.mRadius;
@@ -637,7 +637,7 @@ void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation,
     atn::Vector3 move = velocity + (position - oldPosition);
     float turn = 0.0f;
     if (move.GetSquareLength() > 0.001f && speed > 0.001f) {
-        turn = atn::NormalizeAngle(atn::fn_80011034(move.GetNormalize()).y - mRotation.y);
+        turn = atn::NormalizeAngle(atn::GetRotationFromDirection(move.GetNormalize()).y - mRotation.y);
     }
     turn *= 2.0f;
     mUnk584 = MAX(MIN(mUnk584 - 0.5f * turn, (float)M_PI / 3), -(float)M_PI / 3);
@@ -668,13 +668,13 @@ void LastCocoonQuadruped::ControlMotion() {
         return;
     }
     float step = atn::RenderConfig::instance_->mFrameStep;
-    atn::Motion* walkMotion = mModel.GetMotion(mUnk484[1]);
-    float walkEnd = walkMotion != 0 ? walkMotion->fn_800A08D4() : 30.0f;
+    const atn::Motion* walkMotion = mModel.GetMotion(mUnk484[1]);
+    float walkEnd = walkMotion != 0 ? walkMotion->GetLastFrame() : 30.0f;
     if (0.0f == walkEnd) {
         walkEnd = 30.0f;
     }
-    atn::Motion* runMotion = mModel.GetMotion(mUnk484[3]);
-    float runEnd = runMotion != 0 ? runMotion->fn_800A08D4() : 30.0f;
+    const atn::Motion* runMotion = mModel.GetMotion(mUnk484[3]);
+    float runEnd = runMotion != 0 ? runMotion->GetLastFrame() : 30.0f;
     if (0.0f == runEnd) {
         runEnd = 30.0f;
     }
@@ -752,7 +752,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* matrix, const atn::NodeChu
     if (strcmp(name, "neck") == 0) {
         if (mUnk648 == 0) {
             atn::Vector3 translation = matrix->GetTranslation();
-            matrix->fn_8010F668();
+            matrix->ClearTranslation();
             atn::Matrix3x4 rotation = atn::RotMatrixZ(mUnk580 - 0.7f * mUnk584);
             PSMTXConcat(rotation.m, matrix->m, matrix->m);
             matrix->SetTranslation(translation);
@@ -760,7 +760,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* matrix, const atn::NodeChu
     } else if (strcmp(name, "waist") == 0) {
         if (mCtrlMode != 8) {
             atn::Vector3 translation = matrix->GetTranslation();
-            matrix->fn_8010F668();
+            matrix->ClearTranslation();
             atn::Matrix3x4 rotation = atn::EulerMatrix(mUnk15CC.y, 0.0f, 0.1f * mUnk15CC.y);
             PSMTXConcat(rotation.m, matrix->m, matrix->m);
             matrix->SetTranslation(translation);
@@ -768,7 +768,7 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* matrix, const atn::NodeChu
     } else if (strcmp(name, "spine") == 0) {
         if (mCtrlMode != 8) {
             atn::Vector3 translation = matrix->GetTranslation();
-            matrix->fn_8010F668();
+            matrix->ClearTranslation();
             atn::Matrix3x4 rotation = atn::EulerMatrix(0.0f, 0.0f, 0.3f * mUnk15CC.y);
             PSMTXConcat(rotation.m, matrix->m, matrix->m);
             matrix->SetTranslation(translation);
@@ -782,7 +782,7 @@ void LastCocoonQuadruped::fn_80463174() {
     }
     atn::Vector3 target = mUnk14B8->GetPosition();
     atn::Vector3 difference = target - mPosition;
-    float distance = difference.fn_8000D3A4();
+    float distance = difference.GetLength();
     if (mUnk14C4 == 0) {
         if (mUnk14C0 > 60 && distance < 35.0f) {
             fn_80466AE4();
@@ -804,9 +804,9 @@ void LastCocoonQuadruped::fn_80463174() {
                             position = gimmick->GetPosition();
                             no = gimmick->GetNo();
                             atn::Vector3 direction = position - mPosition;
-                            float length = direction.fn_8000D3A4();
-                            float angle = atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(direction.GetNormalize()).y - GetDirection().y));
-                            if (atn::fn_80011220(angle) <= 360.0f && length < 100.0f) {
+                            float length = direction.GetLength();
+                            float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetDirection().y));
+                            if (atn::Abs(angle) <= 360.0f && length < 100.0f) {
                                 isFound = true;
                                 break;
                             }
@@ -839,14 +839,15 @@ void LastCocoonQuadruped::fn_80463174() {
             fn_80466974();
         }
         atn::Vector3 direction = mUnk1554->GetPosition() - mPosition;
-        float length = difference.fn_8000D3A4();
-        float angle = atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(direction.GetNormalize()).y - GetDirection().y));
-        if (atn::fn_80011220(angle) <= 45.0f && length < 100.0f) {
+        float length = difference.GetLength();
+        float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetDirection().y));
+        if (atn::Abs(angle) <= 45.0f && length < 100.0f) {
             atn::Vector3 start = mPosition;
             start.y += 10.0f;
             atn::Vector3 end = target;
             end.y += 10.0f;
-            if (atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, 0x80000080, &mColliCapsule, 0) == 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000080, &mColliCapsule,
+                                                                      0) == 0) {
                 mUnk14C4 = 5;
                 fn_804678F4();
             }
@@ -863,14 +864,14 @@ void LastCocoonQuadruped::fn_80463174() {
 
 void LastCocoonQuadruped::fn_804635B4() {
     if (mUnk14C4 == 4 && (mCtrlMode < 6 || mCtrlMode > 7)) {
-        fn_80170A20(mUnk1554, -1.0f, 0);
+        MoveToChara(mUnk1554, -1.0f, 0);
     }
     fn_80461838();
 }
 
 void LastCocoonQuadruped::fn_80463610() {
     if (mModel.GetMotionNo(0) == 0x14A) {
-        if (atn::fn_80011220(mModel.GetMotionFrame(0) - 3.0f) < FLT_EPSILON) {
+        if (atn::Abs(mModel.GetMotionFrame(0) - 3.0f) < FLT_EPSILON) {
             GameTask::instance_->SetShake(60, 0.3f, 0.3f);
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -879,7 +880,7 @@ void LastCocoonQuadruped::fn_80463610() {
             atn::SE::Play("SE_EM206_027", mPosition, 1.0f, 0, -1);
         }
     } else {
-        if (atn::fn_80011220(mModel.GetMotionFrame(0) - 50.0f) < FLT_EPSILON) {
+        if (atn::Abs(mModel.GetMotionFrame(0) - 50.0f) < FLT_EPSILON) {
             GameTask::instance_->SetLocalFlag(91, 1);
         } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mUnk12A4_02 = 1;
@@ -889,11 +890,11 @@ void LastCocoonQuadruped::fn_80463610() {
             }
             mUnk17A8.ClearFlags(1);
             mUnk12A6_80 = 1;
-            fn_801765D8();
+            Deactivate();
             for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->mNext) {
                 if (enemy->mUnk60->mUnk24 == 59) {
                     atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                    front.fn_80011410(atn::RotMatrixY(mRotation.y));
+                    front.Transform(atn::RotMatrixY(mRotation.y));
                     enemy->StartAppear(mPosition, front);
                 }
             }
@@ -905,7 +906,7 @@ void LastCocoonQuadruped::fn_80463610() {
 void LastCocoonQuadruped::ControlThrust() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 difference = mModel.GetNodeMatrix("ef_eye")->GetTranslation() - player->mPosition;
-    if (difference.fn_801C3910() < 30.0f && Config::instance_->mUnk48C.fn_801231D0(0) != 0) {
+    if (difference.GetLengthXZ() < 30.0f && Config::instance_->mUnk48C.Press(0) != 0) {
         player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
     }
 }
@@ -918,16 +919,16 @@ void LastCocoonQuadruped::fn_804638A4() {
     if (mModel.GetMotionFrame(0) < 20.0f) {
         atn::Vector3 direction = mUnk14B8->GetPosition() - mPosition;
         float angle = atn::NormalizeDegree(
-            atn::RadToDeg(atn::fn_80011034(direction.GetNormalize()).y - mRotation.y));
+            atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - mRotation.y));
         // The limit is in radians, the angle is not.
-        float absAngle = atn::fn_80011220(angle);
+        float absAngle = atn::Abs(angle);
         if (absAngle > atn::math::DegreeToRadian(2.0f)) {
             angle = angle / absAngle * atn::math::DegreeToRadian(2.0f);
         }
         mRotation.y += angle;
     }
     if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 26.0f) {
-        fn_80144710();
+        CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x5B4), mUnk590, 0.0f, 30, -1);
     }
 }
@@ -938,7 +939,7 @@ void LastCocoonQuadruped::fn_80463C58() {
         atn::ColliEntry entry;
         mPosition = mUnk14D4;
         atn::Vector3 down(0.0f, -1000.0f, 0.0f);
-        if (lbl_8087EE98->fn_8004ED34(&entry, mUnk14D4, down + mUnk14D4, 0x20000000, &mColliCapsule, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, mUnk14D4, down + mUnk14D4, 0x20000000, &mColliCapsule, 0)) {
             mPosition = entry.mPosition;
         }
         mRotation = mUnk14E0;
@@ -963,8 +964,8 @@ void LastCocoonQuadruped::fn_80463F20() {
     }
     mPosition = mUnk1504.GetPosition(1.0f / 45.0f * mUnk14C0);
     atn::Vector3 previous = mUnk1504.GetPosition(1.0f / 45.0f * (mUnk14C0 - 1));
-    mRotation = atn::fn_80011034(mPosition - previous);
-    fn_80144710();
+    mRotation = atn::GetRotationFromDirection(mPosition - previous);
+    CalcBaseMatrix();
     const db::Skill* skill = db::GetSkill(0x5B4);
     BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
     if (mDebugDisp != 0) {
@@ -979,8 +980,8 @@ void LastCocoonQuadruped::fn_80464608() {
     }
     mPosition = mUnk1504.GetPosition(1.0f / 45.0f * mUnk14C0);
     atn::Vector3 previous = mUnk1504.GetPosition(1.0f / 45.0f * (mUnk14C0 - 1));
-    mRotation = atn::fn_80011034(mPosition - previous);
-    fn_80144710();
+    mRotation = atn::GetRotationFromDirection(mPosition - previous);
+    CalcBaseMatrix();
     const db::Skill* skill = db::GetSkill(0x5B4);
     BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
     if (mDebugDisp != 0) {
@@ -1005,12 +1006,12 @@ void LastCocoonQuadruped::fn_80464CF0() {
         atn::Sphere sphere = fn_80176548(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        lbl_8087EE98->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
+        lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
         mPosition = entry.mPosition;
         mPosition -= mUnk5A4;
         mPosition.y -= sphere.mRadius;
     } else if (mUnk14C0 == 24) {
-        fn_80144710();
+        CalcBaseMatrix();
         mUnk1574 = 0;
         float rotationY = mRotation.y;
         int hitId = BattleTask::instance_->GetHitId();
@@ -1018,12 +1019,12 @@ void LastCocoonQuadruped::fn_80464CF0() {
     } else {
         atn::ColliEntry entry;
         atn::Vector3 move(0.0f, -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030), 1.0f);
-        move.fn_80011410(atn::EulerMatrix(mRotation));
+        move.Transform(atn::EulerMatrix(mRotation));
         atn::ColliEntry wallEntry;  // not used
         atn::Sphere sphere = fn_80176548(mPosition);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        lbl_8087EE98->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
+        lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, &mColliCapsule, 0);
         mPosition = entry.mPosition;
         mPosition -= mUnk5A4;
         mPosition.y -= sphere.mRadius;
@@ -1038,14 +1039,14 @@ void LastCocoonQuadruped::fn_80465294() {
         Battle::ApplyResult result;
         result.mAmount = amount;
         result.mKind = 1;
-        mUnk1574->mStatus.fn_8012DF7C(result.mAmount, 0, 0);
-        BattleTask::instance_->fn_80108C10(result, mUnk1574->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this,
+        mUnk1574->mStatus.ApplyDamage(result.mAmount, 0, 0);
+        BattleTask::instance_->PopupDamage(result, mUnk1574->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this,
                                            mUnk1574, 0, 0);
         result.mAmount /= -1;
-        atn::Vector3 position = fn_80148B0C(0)->mPosition;
+        atn::Vector3 position = GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
-        mStatus.fn_8012DF7C(result.mAmount, 0, 0);
-        BattleTask::instance_->fn_80108C10(result, position, this, this, 0, 0);
+        mStatus.ApplyDamage(result.mAmount, 0, 0);
+        BattleTask::instance_->PopupDamage(result, position, this, this, 0, 0);
     }
 }
 
@@ -1071,17 +1072,17 @@ void LastCocoonQuadruped::fn_804655AC() {
             const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(600);
             if (point != 0) {
                 atn::Vector3 direction = point->mPosition - mPosition;
-                float angle = atn::NormalizeAngle(atn::fn_80011034(direction).y - mRotation.y);
+                float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - mRotation.y);
                 mRotation.y += 0.3f * angle;
             }
         } else {
-            mRotation.y = atn::fn_80011034(mUnk15BC).y;
+            mRotation.y = atn::GetRotationFromDirection(mUnk15BC).y;
         }
     }
 }
 
 void LastCocoonQuadruped::fn_80465B88() {
-    GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(1109, mUnk15AC);
+    GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(1109, mUnk15AC);
     if (gimmick->Slot21() == 0 || mUnk18E8 != 0) {
         if (mUnk18E8 != 0 && gimmick->Slot21() != 0) {
             gmk::ScriptParam param(4);
@@ -1101,8 +1102,8 @@ void LastCocoonQuadruped::fn_80465B88() {
             atn::Vector3 target = mUnk14B8->GetPosition();
             target.y += 5.0f;
             atn::Vector3 direction = target - position;
-            float distance = direction.fn_8000D3A4();
-            direction.fn_800F7FF0();
+            float distance = direction.GetLength();
+            direction.Normalize();
             const db::Skill* skill = db::GetSkill(0x5BA);
             HomingParam homing;
             homing.mTarget = mUnk14B8;
@@ -1147,8 +1148,8 @@ void LastCocoonQuadruped::fn_80466370() {
     }
     atn::Vector3 direction = mUnk15BC;
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
-    mRotation = atn::fn_80011034(direction);
+    direction.Normalize();
+    mRotation = atn::GetRotationFromDirection(direction);
 }
 
 void LastCocoonQuadruped::fn_804666D8() {
@@ -1176,7 +1177,7 @@ void LastCocoonQuadruped::fn_804666D8() {
 }
 
 void LastCocoonQuadruped::fn_80466868() {
-    if (atn::fn_80011220(mModel.GetMotionFrame(0) - 3.0f) < FLT_EPSILON) {
+    if (atn::Abs(mModel.GetMotionFrame(0) - 3.0f) < FLT_EPSILON) {
         GameTask::instance_->SetShake(60, 0.3f, 0.3f);
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1217,13 +1218,13 @@ void LastCocoonQuadruped::fn_80466B8C() {
 void LastCocoonQuadruped::fn_80466CA4() {
     ResetAction(10);
     SetMotion(0x21, 0.0f, 1);
-    mRotation = atn::fn_80011034(mUnk1504.GetPosition(1.0f / 45.0f) - mUnk1504.GetPosition(0.0f));
+    mRotation = atn::GetRotationFromDirection(mUnk1504.GetPosition(1.0f / 45.0f) - mUnk1504.GetPosition(0.0f));
 }
 
 void LastCocoonQuadruped::fn_804672CC() {
     ResetAction(11);
     SetMotion(0x21, 0.0f, 1);
-    mRotation = atn::fn_80011034(mUnk1504.GetPosition(1.0f / 45.0f) - mUnk1504.GetPosition(0.0f));
+    mRotation = atn::GetRotationFromDirection(mUnk1504.GetPosition(1.0f / 45.0f) - mUnk1504.GetPosition(0.0f));
 }
 
 void LastCocoonQuadruped::fn_804678F4() {
@@ -1233,7 +1234,7 @@ void LastCocoonQuadruped::fn_804678F4() {
     mUnk1568 = mUnk155C - mPosition;
     mUnk1568.y = 0.0f;
     mUnk1568 *= 1.0f / 30.0f;
-    mRotation = atn::fn_80011034(mUnk1568.GetNormalize());
+    mRotation = atn::GetRotationFromDirection(mUnk1568.GetNormalize());
 }
 
 void LastCocoonQuadruped::fn_80467C18(int no, atn::Vector3 position) {
@@ -1245,8 +1246,8 @@ void LastCocoonQuadruped::fn_80467C18(int no, atn::Vector3 position) {
     mUnk15BC.y = 140.0f / 30.0f;
     atn::Vector3 direction = mUnk15BC;
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
-    mRotation = atn::fn_80011034(direction);
+    direction.Normalize();
+    mRotation = atn::GetRotationFromDirection(direction);
 }
 
 void LastCocoonQuadruped::fn_80467F50() {
@@ -1284,10 +1285,10 @@ bool LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* position, float*
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
                 atn::ColliEntry entry;
-                if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0, &player->mColliCapsule, 0) &&
+                if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
                     (entry.mOwner->GetFlags() & 2) == 2 && entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
-                    attackRotation = atn::fn_80011034(direction).y;
+                    attackRotation = atn::GetRotationFromDirection(direction).y;
                     length = 40.0f;
                     isAttacked = true;
                     break;
@@ -1327,7 +1328,7 @@ void LastCocoonQuadruped::fn_80468534(atn::Vector3* position, float* rotationY, 
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        lbl_8087EE98->fn_8004D388(&entry, start, end, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0);
+        lbl_8087EE98->FindSphereHit(&entry, start, end, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0);
         end = entry.mPosition;
         float distance = (end - start).GetSquareLength();
         if (distance > maxDistance) {

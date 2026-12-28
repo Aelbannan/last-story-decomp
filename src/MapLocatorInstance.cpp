@@ -15,9 +15,9 @@ MapLocatorInstance::MapLocatorInstance(const char* name, const atn::Locator& loc
                           atn::math::DegreeToRadian(locator.mRotation.y),
                           atn::math::DegreeToRadian(locator.mRotation.z));
     atn::Matrix3x4 matrix = atn::ScaleMatrix(locator.mScale);
-    matrix.fn_801495E8(atn::EulerMatrix(rotation));
-    matrix.fn_801495E8(atn::TransMatrix(locator.mPosition));
-    mInstance.fn_8009EE30(matrix);
+    matrix.PreMultiply(atn::EulerMatrix(rotation));
+    matrix.PreMultiply(atn::TransMatrix(locator.mPosition));
+    mInstance.SetMatrix(matrix);
     const atn::LocatorParam* param = locator.mParam;
     mInstance.SetLightMapRect(param->mLightMapOffset, param->mLightMapScale);
     mNameCrc = atn::crc32(locator.mName);
@@ -38,10 +38,10 @@ MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorEx& l
     shear.m[0][1] = locator.mShear.x;
     shear.m[0][2] = locator.mShear.y;
     shear.m[1][2] = locator.mShear.z;
-    matrix.fn_801495E8(shear);
-    matrix.fn_801495E8(atn::EulerMatrix(rotation));
-    matrix.fn_801495E8(atn::TransMatrix(locator.mPosition));
-    mInstance.fn_8009EE30(matrix);
+    matrix.PreMultiply(shear);
+    matrix.PreMultiply(atn::EulerMatrix(rotation));
+    matrix.PreMultiply(atn::TransMatrix(locator.mPosition));
+    mInstance.SetMatrix(matrix);
     const atn::LocatorParam* param = locator.mParam;
     mInstance.SetLightMapRect(param->mLightMapOffset, param->mLightMapScale);
     mNameCrc = atn::crc32(locator.mName);
@@ -51,7 +51,7 @@ bool MapLocatorInstance::Query() {
     if (mInstance.mEntry->fn_8009FFCC()) {
         return false;
     }
-    mInstance.fn_8009EE30(mInstance.mMtx);
+    mInstance.SetMatrix(mInstance.mMtx);
     return true;
 }
 

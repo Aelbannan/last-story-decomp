@@ -162,20 +162,20 @@ public:
                     const ColliGridPos& position);  // 0x8004CD5C
     int fn_8004CF3C(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask, const ColliBase* ignore,
                     int arg5, const ColliGridPos& position);  // 0x8004CF3C
-    void fn_8004D124();  // 0x8004D124: collects the active objects again
+    void UpdateActives();  // 0x8004D124, name descriptive: collects the active objects again
     // Draws the objects, either all with the flag 0x20 or all without it.
     void fn_8004D258(int arg0, int arg1, int arg2, int arg3, int flag);  // 0x8004D258
 
     // Moves a sphere from start by move and finds where it stops. The results may be null.
-    int fn_8004D314(Vector3* hit, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
-                    const ColliBase* ignore, int flag);  // 0x8004D314
-    int fn_8004D388(ColliEntry* result, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
-                    const ColliBase* ignore, int flag);  // 0x8004D388
+    int FindSphereHitPosition(Vector3* hit, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
+                              const ColliBase* ignore, int flag);  // 0x8004D314, name descriptive
+    int FindSphereHit(ColliEntry* result, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
+                      const ColliBase* ignore, int flag);  // 0x8004D388, name descriptive
     // Finds what the line from start to end hits first. The results may be null.
-    int fn_8004ECC0(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask, const ColliBase* ignore,
-                    int flag);  // 0x8004ECC0
-    int fn_8004ED34(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
-                    const ColliBase* ignore, int flag);  // 0x8004ED34
+    int FindSegmentHitPosition(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask,
+                               const ColliBase* ignore, int flag);  // 0x8004ECC0, name descriptive
+    int FindSegmentHit(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
+                       const ColliBase* ignore, int flag);  // 0x8004ED34, name descriptive
 
     void SetUnk9034(int a) { mUnk9034 = a; }  // inlined in 0x80365C94, name descriptive
     ColliEntry* GetEntries() { return mEntries; }  // inlined in 0x80416268, name descriptive

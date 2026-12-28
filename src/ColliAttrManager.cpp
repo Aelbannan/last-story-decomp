@@ -29,7 +29,7 @@ static inline void PlayEffFile(const atn::Task* owner, const atn::EffFile& eff, 
 
 // Position of a model node, found by the CRC of its name.
 static inline const atn::Matrix3x4* GetNodeMatrix(const atn::ModelBase& model, unsigned int nodeCrc) {
-    int nodeNo = model.fn_800928B0(nodeCrc, 0);
+    int nodeNo = model.GetNodeNoByCrc(nodeCrc, 0);
     return model.GetNodeMatrix(nodeNo);
 }
 
@@ -84,7 +84,7 @@ void ColliAttrManager::CreateColliAttrListFromMapID(int mapId, int b, int c) {
         DestroyAttrs();
         mEfp.Destroy();
         mAttrs.Create(16);
-        const MapIdTable* param = db::GetMapIdTableFromId(mapId, b, c);
+        const db::MapIDTable* param = db::GetMapIdTableFromId(mapId, b, c);
         if (param != 0) {
             for (unsigned int i = 0; i < mAttrs.size(); i++) {
                 LoadAttr(i, param->mAttrIds[i]);
@@ -138,7 +138,7 @@ void ColliAttrManager::PlayEff(int effNo, const CharaTask* chara, int useNode, u
     atn::Vector3 position;
     atn::Vector3 rotation = chara->mRotation;
     atn::RenderManager* render = atn::RenderManager::instance_;
-    const atn::Scene* scene = render->fn_800C122C(chara->mModel.fn_80094F98());
+    const atn::Scene* scene = render->FindScene(chara->mModel.GetBoundSphere());
     unsigned int argb = scene->mUnk02C.ToArgb();
 
     atn::ColliEntry result;
@@ -236,7 +236,7 @@ int ColliAttrManager::CheckAttr(atn::ColliEntry* result, const CharaTask* chara,
         return mForceAttrId;
     }
     atn::ColliList* colliList = lbl_8087EE98;
-    if (colliList->fn_8004ED34(result, start, end, chara->fn_80179D44(), &chara->mColliCapsule, 0)) {
+    if (colliList->FindSegmentHit(result, start, end, chara->GetColliMask(), &chara->mColliCapsule, 0)) {
         if (result->mTransform != 0) {
             return result->mTransform->mField00;
         }

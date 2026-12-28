@@ -39,7 +39,7 @@ public:
 
     // Calls a function for every area; its second argument is the second one here.
     typedef boost::function<void(MapArea*, void*)> AreaCallback;
-    void fn_80491528(const AreaCallback& callback, void*);  // 0x80491528
+    void ForEachArea(const AreaCallback& callback, void*);  // 0x80491528, name descriptive
 
     MapArea* FindArea(atn::Sphere sphere);  // 0x804918A4
     atn::Color fn_80491D50(const atn::Sphere& sphere);        // 0x80491D50: value 2 of the area, or ones

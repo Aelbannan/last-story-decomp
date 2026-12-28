@@ -80,11 +80,11 @@ public:
     // Starts a motion in one of the sets.
     void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6);  // 0x80097C08
     void ClearMotion(int set, float blendSpeed);      // 0x80097CCC
-    Motion* GetMotion(int motionNo) const;            // 0x80097D40, 0 if the motion is not loaded
+    const Motion* GetMotion(int motionNo) const;      // 0x80097D40, 0 if the motion is not loaded
     // These two are inlined, the names are descriptive.
     float GetMotionLength(int motionNo) const {
-        Motion* motion = GetMotion(motionNo);
-        return motion != 0 ? motion->fn_800A08D4() : 30.0f;
+        const Motion* motion = GetMotion(motionNo);
+        return motion != 0 ? motion->GetLastFrame() : 30.0f;
     }
     void PlayMotion(int motionNo, int loop, float speed) {
         SetUnk34C(1);
@@ -141,9 +141,9 @@ public:
 };
 
 // Blends two poses, the second one with the given weight.
-void fn_80098948(MotionBuffer* out, unsigned int count, const MotionBuffer* a, const MotionBuffer* b, float rate);
+void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer* a, const MotionBuffer* b, float rate);  // 0x80098948, name descriptive
 // Fills what the motion has not set from the node of the model file.
-void fn_80099010(MotionBuffer* buffer, const NodeChunk* node);
+void CompleteMotionBuffer(MotionBuffer* buffer, const NodeChunk* node);  // 0x80099010, name descriptive
 
 }  // namespace atn
 

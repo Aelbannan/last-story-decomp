@@ -72,7 +72,7 @@ void Em002_01BlackSkelton::LoopExecute() {
     int visible = 0;
     if (mAIData.mUnkC0 == 0) {
         mPosition = atn::Vector3(0.0f, 1000.0f, 0.0f);
-        fn_80144710();
+        CalcBaseMatrix();
         mActionMode = 0;
         SetControlMode(0);
         mUnk14BC.clear();
@@ -201,7 +201,7 @@ void Em002_01BlackSkelton::fn_80247C68(CharaTask* chara) {
 
 void Em002_01BlackSkelton::fn_80247DA4() {
     mPosition = atn::Vector3(0.0f, 1000.0f, 0.0f);
-    fn_80144710();
+    CalcBaseMatrix();
     if (mUnk14CC > 0) {
         mUnk14CC--;
         return;
@@ -247,20 +247,20 @@ void Em002_01BlackSkelton::fn_80247FB0() {
             if (mUnk14C8 != 0 && mUnkF54 != 0) {
                 mUnk14B0 = 1;
                 atn::Vector3 position(0.0f, 0.0f, 5.0f);
-                position.fn_80011410(atn::RotMatrix('y', mUnk14C8->mRotation.y));
+                position.Transform(atn::RotMatrix('y', mUnk14C8->mRotation.y));
                 position += mUnk14C8->mPosition;
-                fn_80170F20(position, 0, -1.0f * mUnk14C8->mRotation.y, -1.0f);
+                MoveToPosition(position, 0, -1.0f * mUnk14C8->mRotation.y, -1.0f);
             } else {
                 fn_80248A4C(0);
             }
         }
     } else if (mUnk14B0 == 1) {
         atn::Vector3 rotation = mRotation;
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 velocity = mPointMove.mUnk58;
-        float speed = velocity.fn_8000D3A4();
+        float speed = velocity.GetLength();
         if (speed > 1.0f) {
-            rotation = atn::fn_80011034(velocity.GetNormalize());
+            rotation = atn::GetRotationFromDirection(velocity.GetNormalize());
             ControlActionSub(speed, rotation, 1.0f, 0);
         } else {
             mColliCapsule.ClearFlags(1);
@@ -273,17 +273,17 @@ void Em002_01BlackSkelton::fn_80247FB0() {
 
 void Em002_01BlackSkelton::fn_8024845C() {
     atn::Vector3 position(0.0f, 0.0f, -50.0f);
-    position.fn_80011410(atn::RotMatrix('y', mUnk14C8->mRotation.y));
+    position.Transform(atn::RotMatrix('y', mUnk14C8->mRotation.y));
     position += mUnk14C8->mPosition;
     atn::Vector3 move(position.x - mPosition.x, 0.0f, position.z - mPosition.z);
-    float length = move.fn_8000D3A4();
+    float length = move.GetLength();
     if (length > 0.0001f) {
         if (length > 0.4f) {
-            move.fn_800F7FF0();
+            move.Normalize();
             move *= 0.4f;
         }
         mPosition += move;
-        mRotation = atn::fn_80011034(move.GetNormalize());
+        mRotation = atn::GetRotationFromDirection(move.GetNormalize());
         mRotation.y += M_PI;
     } else {
         mUnkF54->mStatus.ResetHpMp();
@@ -318,7 +318,7 @@ void Em002_01BlackSkelton::fn_80248854(PlayerTask* chara, GimmickCommon* gimmick
     mUnk12A4_02 = 0;
     mStatus.ResetHpMp();
     atn::Vector3 offset(0.0f, 0.0f, 12.0f);
-    offset.fn_80011410(atn::RotMatrix('y', chara->mRotation.y));
+    offset.Transform(atn::RotMatrix('y', chara->mRotation.y));
     mRotation = chara->mRotation;
     mRotation.y += M_PI;
     mPosition = chara->mPosition + offset;
@@ -341,7 +341,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int damaged) {
     mUnkFC0 = 0;
     mUnk1434 = 30;
     if (damaged && GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
-        BattleTask::instance_->fn_801092C8(6, this, 0, 0);
+        BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
     if (mUnkF54 != 0) {
         fn_80175A38();

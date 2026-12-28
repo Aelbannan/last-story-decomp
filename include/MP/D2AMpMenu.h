@@ -18,7 +18,7 @@ namespace MP {
 
 // Main menu of the online game: title, choice of the match, choice of the rules and the ranking. sizeof 0x29B0
 // (0x804AE820), constructor 0x804AE888, vtable 0x80790AB0. The names of this class and of the RANKING_DATA_LIST
-// classes are from RTTI; member names are descriptive, method names are unknown and keep their address.
+// classes are from RTTI; member names are descriptive, method names are descriptive or keep their address.
 class D2AMpMenu : public atn::Task {
 public:
     static D2AMpMenu* GetInstance() { return lbl_8087F59C; }  // 0x804D16D0, weak
@@ -195,7 +195,7 @@ public:
         int mUnk10;     // +0x10, never used here
     };
 
-    void fn_804AF520(int state);   // 0x804AF520: next state
+    void SetState(int state);      // 0x804AF520, name descriptive: next state
     void ShowProfile();            // inlined in 0x804AF520, descriptive name: own name and experience
     void fn_804B0A78();            // 0x804B0A78: ends the previous state
     void fn_804B12F8();            // 0x804B12F8: input of the title

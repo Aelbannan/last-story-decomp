@@ -51,7 +51,7 @@ int ControlTurnQuadruped::VFunc01() {
         move.z = 1.0f;
     }
     move *= rate;
-    move.fn_80011410(atn::EulerMatrix(mUnk10));
+    move.Transform(atn::EulerMatrix(mUnk10));
 
     float gravity = -98.1f / (float)(Config::instance_->mUnk030 * Config::instance_->mUnk030);
     float frameStep = atn::RenderConfig::instance_->mFrameStep;
@@ -60,7 +60,7 @@ int ControlTurnQuadruped::VFunc01() {
 
     atn::ColliEntry entry;
     atn::Sphere sphere = mOwner->fn_80176548(mOwner->mPosition);
-    lbl_8087EE98->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, mOwner->GetColliCapsule(), 0);
+    lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000080, mOwner->GetColliCapsule(), 0);
     CharaTask* owner = mOwner;
     entry.mPosition -= owner->mUnk5A4;
     entry.mPosition.y -= sphere.mRadius;

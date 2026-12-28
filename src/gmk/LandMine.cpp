@@ -46,7 +46,7 @@ void LandMine::Slot6() {
                 mWaitEfp.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "MODEL") == 0) {
                 mModel.LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(&mModel, &csv);
+                ReadModelAttributes(&mModel, &csv);
                 mHasModel = 1;
             } else if (strcmp(token, "COLLI_RADIUS") == 0) {
                 mColliRadius = atn::atof(csv.GetNextCell());
@@ -117,7 +117,7 @@ void LandMine::LoopExecute() {
 void LandMine::Draw() {
     if (mState == 2 && Config::instance_->mUnk018 != 0 && mHasModel != 0) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }

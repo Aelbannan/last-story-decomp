@@ -19,18 +19,18 @@ static const ActionType::Selection s_FadeSelection[] = {
 
 // Attributes of a cut in the file of the sequence.
 static const ActionType::Param s_CutParams[] = {
-    {"name", fn_800DC880("name", 0), 28, ToParamDefault("")},
-    {"id", fn_800DC880("id", 0), 0, ToParamDefault(0)},
-    {"skip", fn_800DC880("skip", 0), 31, ToParamDefault(3), 4, s_SkipSelection},
-    {"cinematic", fn_800DC880("cinematic", 0), 2, ToParamDefault(1)},
-    {"next_cut", fn_800DC880("next_cut", 0), 26, ToParamDefault(-1)},
-    {"in_effect", fn_800DC880("in_effect", 0), 31, ToParamDefault(0), 4, s_FadeSelection},
-    {"in_duration", fn_800DC880("in_duration", 0), 0, ToParamDefault(0)},
-    {"out_effect", fn_800DC880("out_effect", 0), 31, ToParamDefault(0), 4, s_FadeSelection},
-    {"out_duration", fn_800DC880("out_duration", 0), 0, ToParamDefault(0)},
-    {"label_num", fn_800DC880("label_num", 0), 0, ToParamDefault(0)},
-    {"section_num", fn_800DC880("section_num", 0), 0, ToParamDefault(0)},
-    {"length", fn_800DC880("length", 0), 0, ToParamDefault(0)},
+    {"name", CalcCrc32("name", 0), 28, ToParamDefault("")},
+    {"id", CalcCrc32("id", 0), 0, ToParamDefault(0)},
+    {"skip", CalcCrc32("skip", 0), 31, ToParamDefault(3), 4, s_SkipSelection},
+    {"cinematic", CalcCrc32("cinematic", 0), 2, ToParamDefault(1)},
+    {"next_cut", CalcCrc32("next_cut", 0), 26, ToParamDefault(-1)},
+    {"in_effect", CalcCrc32("in_effect", 0), 31, ToParamDefault(0), 4, s_FadeSelection},
+    {"in_duration", CalcCrc32("in_duration", 0), 0, ToParamDefault(0)},
+    {"out_effect", CalcCrc32("out_effect", 0), 31, ToParamDefault(0), 4, s_FadeSelection},
+    {"out_duration", CalcCrc32("out_duration", 0), 0, ToParamDefault(0)},
+    {"label_num", CalcCrc32("label_num", 0), 0, ToParamDefault(0)},
+    {"section_num", CalcCrc32("section_num", 0), 0, ToParamDefault(0)},
+    {"length", CalcCrc32("length", 0), 0, ToParamDefault(0)},
 };
 
 Cut::Cut(Sequence* sequence, int id)
@@ -39,7 +39,7 @@ Cut::Cut(Sequence* sequence, int id)
     mUnk0C = id;
 }
 
-int Cut::fn_8053B02C() const {
+int Cut::GetNextCutId() const {
     return mUnk28;
 }
 

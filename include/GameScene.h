@@ -21,12 +21,14 @@ class MapTask;
 struct CrowdType;
 struct GameMessage;
 struct GameSaveData;
-struct MapIdTable;
 
 namespace atn {
 class Csv;
 struct ColliSegment;
 }  // namespace atn
+namespace db {
+struct MapIDTable;
+}
 
 // First element with the id, 0 if there is none; inlined in 0x803A2DD8. The name is descriptive.
 template <typename T>
@@ -130,8 +132,8 @@ public:
         return FindPointById(mUnkFC, id);
     }
 
-    // Point of +0x98 by its number, which starts at 1. Weak at 0x8030C190.
-    const gs::MovePoint* fn_8030C190(int no) const { return &mUnk98[no - 1]; }
+    // Point of +0x98 by its number, which starts at 1. Weak at 0x8030C190, name descriptive.
+    const gs::MovePoint* GetMovePointByNo(int no) const { return &mUnk98[no - 1]; }
     // Points by their index. The names are descriptive; the place of the operator[] instances after Draw shows that Draw
     // uses inline functions for these two lists.
     gs::MovePoint& GetMovePoint(int index) { return mUnk98[index]; }
@@ -150,8 +152,8 @@ public:
     atn::Vector3 fn_803C11A4(int no) const;  // 0x803C11A4: random position in a MovePoint, 0 for the number 0
     // 0x803C1338: the same, but on the side of the direction
     atn::Vector3 fn_803C1338(int no, const atn::Vector3& direction) const;
-    // 0x803C1560: number of the nearest MovePoint; b and c are its +0x20 and +0x28, e tests the way to it
-    int fn_803C1560(const atn::Vector3& position, int a, int b, int c, float d, int e) const;
+    // 0x803C1560, name descriptive: number of the nearest MovePoint; b and c are its +0x20 and +0x28, e tests the way to it
+    int FindMovePoint(const atn::Vector3& position, int a, int b, int c, float d, int e) const;
     int fn_803C17FC(int id) const;  // 0x803C17FC: number of the MovePoint with this id, 0 if there is none
     int fn_803C1840(int id) const;  // 0x803C1840: number of the HidePoint with this id, 0 if there is none
     const gs::AiArea* fn_803C1884(int id) const;  // 0x803C1884: 0 if there is none
@@ -165,7 +167,7 @@ public:
     const gs::CameraBox* fn_803C2090(const atn::SimpleArray<gs::CameraBox>& list, const CharaTask* chara);
 
     // Parts of LoadScene.
-    void fn_803C3724(gs::BaseLocation& location, atn::Csv& csv);        // 0x803C3724
+    void ReadLocation(gs::BaseLocation& location, atn::Csv& csv);       // 0x803C3724, name descriptive
     void fn_803C3798(gs::PointCondition& condition, atn::Csv& csv);     // 0x803C3798
     void fn_803C380C(gs::PointConditionSub& condition, atn::Csv& csv);  // 0x803C380C
     // The names of the four templates are descriptive; that they are templates follows from their place in the binary,
@@ -201,7 +203,7 @@ public:
     int fn_803CC3BC(const atn::Vector3& position, const atn::Vector3& direction, const CharaTask* chara) const;
 
     int fn_803CC5E4(int type, int id) const;  // 0x803CC5E4: number of the character model of a NpcSetPoint, or -1
-    const GameMessage* fn_803CC6B4(int id);  // 0x803CC6B4: text of the scene, from the number 10000 of the game
+    const GameMessage* GetMessage(int id);  // 0x803CC6B4, name descriptive: text of the scene, from the number 10000 of the game
     gs::ConstrainModel* fn_803CC6D0(int id);  // 0x803CC6D0: 0 if there is none
     void fn_803CC718(const atn::Task* chara, int a);  // stores a in the entry of mUnkDC with that character
     atn::Vector3 fn_803CC754(int index) const;  // 0x803CC754: position of a NpcSetPoint of mUnk80
@@ -259,7 +261,7 @@ public:
     int mUnk138;                                        // +0x138, -1
     float mUnk13C;                                      // +0x13C, 1
     const gs::BgmBox* mUnk140;                          // +0x140, box that has set the music
-    const MapIdTable* mUnk144;                          // +0x144
+    const db::MapIDTable* mUnk144;                      // +0x144
     atn::SimpleArray<gs::CharaTeam> mUnk148;            // +0x148, teams of the friends
     atn::SimpleArray<gs::CharaTeam> mUnk150;            // +0x150, teams of the enemies
     atn::SimpleArray<gs::PointGroup<gs::MovePoint> > mUnk158;  // +0x158

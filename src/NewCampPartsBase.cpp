@@ -96,7 +96,7 @@ void NewCampPartsBase::fn_8050FC8C(int num, LayoutPart* parts, int arg3) {
     }
 }
 
-bool NewCampPartsBase::fn_8050FD24() {
+bool NewCampPartsBase::IsActivePage() {
     return mUnk48->mUnk11F0 == this;
 }
 
@@ -185,17 +185,17 @@ void NewCampPartsBase::VFunc18(LayoutPart* part, atn::ModelBase* model, const ch
         const atn::Vector3& scale = mLocatorScl;
         atn::Vector3 offset = position - base;
         offset *= scale;
-        matrix.fn_8010F668();
+        matrix.ClearTranslation();
         position = offset + base;
-        matrix.fn_80372754(atn::Vector3(mOffsetScl.x * scale.x, mOffsetScl.y * scale.y, mOffsetScl.z * scale.z));
+        matrix.Scale(atn::Vector3(mOffsetScl.x * scale.x, mOffsetScl.y * scale.y, mOffsetScl.z * scale.z));
         matrix.SetTranslation(position);
-        part->FindInstance()->fn_8009EE30(matrix);
+        part->FindInstance()->SetMatrix(matrix);
     }
     if (part->mUnk08 != 0 && part->FindInstance() != 0 && model != 0) {
         const atn::Matrix3x4& view = atn::RenderManager::instance_->GetCamera().mViewMtx;
         atn::Vector3 position = part->FindInstance()->mMtx.GetTranslation();
-        position.fn_80011410(part->mUnk08->mInstance.mMtx);
-        position.fn_80011410(view);
+        position.Transform(part->mUnk08->mInstance.mMtx);
+        position.Transform(view);
         model->mUnk098 = -position.z;
         if (part->mAnime != 0) {
             atn::Matrix3x4 matrix;
@@ -228,7 +228,7 @@ void NewCampPartsBase::VFunc20(LayoutPart* part, const char* name) {
         part->FindModel()->GetNodeMatrix(name) != 0) {
         atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix(name));
         PSMTXConcat(part->mUnk08->mInstance.mMtx.m, matrix.m, matrix.m);
-        matrix.fn_8010F668();
+        matrix.ClearTranslation();
         atn::Vector3 scale = atn::GetScale(matrix);
         matrix.Scale(1.0f / scale.x, 1.0f / scale.y, 1.0f / scale.z);
         if (part->mUnk04 == 1) {
@@ -251,8 +251,8 @@ void NewCampPartsBase::VFunc22(LayoutPart* part, Unk54* motion, unsigned int fla
         atn::Vector3 scale(1.0f, 1.0f, 1.0f);
         if (motion->mUnk00.IsLoaded()) {
             motion->mUnk50 += step;
-            if (motion->mUnk50 >= motion->mUnk00.fn_800A08D4()) {
-                motion->mUnk50 = motion->mUnk00.fn_800A08D4();
+            if (motion->mUnk50 >= motion->mUnk00.GetLastFrame()) {
+                motion->mUnk50 = motion->mUnk00.GetLastFrame();
             }
             if (motion->mUnk50 <= 0.0f) {
                 motion->mUnk50 = 0.0f;
@@ -261,16 +261,16 @@ void NewCampPartsBase::VFunc22(LayoutPart* part, Unk54* motion, unsigned int fla
             atn::Matrix3x4 matrix;
             matrix.SetIdentity();
             if ((flags & 2) == 2 && 0.0f != motion->mUnk10.mRotation.w) {
-                matrix = atn::fn_80147A08(motion->mUnk10.mRotation);
+                matrix = atn::QuatMatrix(motion->mUnk10.mRotation);
             }
             if ((flags & 4) == 4) {
-                matrix.fn_80372754(motion->mUnk10.mScale);
+                matrix.Scale(motion->mUnk10.mScale);
             }
             if ((flags & 1) == 1) {
                 matrix.SetTranslation(motion->mUnk10.mTranslation);
             }
             matrix = part->mUnk0C * matrix;
-            part->FindInstance()->fn_8009EE30(matrix);
+            part->FindInstance()->SetMatrix(matrix);
             if (part->mAnime != 0) {
                 if (part->mUnk04 == 1) {
                     part->mAnimeInstance->SetScale(motion->mUnk10.mScale);
@@ -280,7 +280,7 @@ void NewCampPartsBase::VFunc22(LayoutPart* part, Unk54* motion, unsigned int fla
             }
         }
     } else {
-        part->GetInstance()->fn_8009EE30(part->mUnk0C);
+        part->GetInstance()->SetMatrix(part->mUnk0C);
     }
 }
 
@@ -319,7 +319,7 @@ void NewCampPartsBase::fn_80510D68(int loop, int sound) {
         }
     }
     if (mUnk80 != cursor) {
-        fn_80117228(sound);
+        PlaySystemSe(sound);
     }
 }
 
@@ -346,7 +346,7 @@ void NewCampPartsBase::fn_80510E98(int loop, int sound) {
         }
     }
     if (mUnk80 != cursor) {
-        fn_80117228(sound);
+        PlaySystemSe(sound);
     }
 }
 
@@ -398,7 +398,7 @@ void NewCampPartsBase::fn_80510FBC(int loop, int sound) {
     }
     mUnk88 = mUnk80 / mUnk8C * mUnk8C;
     if (mUnk80 != cursor) {
-        fn_80117228(sound);
+        PlaySystemSe(sound);
     }
 }
 
@@ -410,13 +410,13 @@ void NewCampPartsBase::VFunc13(int visible) {
     }
 }
 
-void NewCampPartsBase::fn_8051125C(LayoutPart* part, atn::D3Anime* anime, atn::Vector3 offset,
-                                   atn::Vector3 scale, const char* locator) {
+void NewCampPartsBase::PlaceAnime(LayoutPart* part, atn::D3Anime* anime, atn::Vector3 offset,
+                                  atn::Vector3 scale, const char* locator) {
     SetAnimePlace(part, anime, offset, scale, locator);
 }
 
-void NewCampPartsBase::fn_805112AC(LayoutPart* part, atn::D3AnimeInstance* anime, atn::Vector3 offset,
-                                   atn::Vector3 scale, const char* locator) {
+void NewCampPartsBase::PlaceAnime(LayoutPart* part, atn::D3AnimeInstance* anime, atn::Vector3 offset,
+                                  atn::Vector3 scale, const char* locator) {
     SetAnimePlace(part, anime, offset, scale, locator);
 }
 
@@ -435,7 +435,7 @@ void fn_8051166C(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor)
 void fn_80511708(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
 void fn_80511710(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
 
-void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step) {
+void StartLayoutAnime(atn::D3Anime* anime, int visible, float timer, int loop, float step) {
     if (anime != 0) {
         anime->SetTaskPause(0);
         anime->SetVisible(visible);
@@ -450,7 +450,7 @@ void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float 
     }
 }
 
-void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step) {
+void StartLayoutAnime(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step) {
     if (anime != 0) {
         anime->SetTaskPause(0);
         anime->SetVisible(visible);
@@ -465,7 +465,7 @@ void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop
     }
 }
 
-void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step) {
+void StartLayoutAnime(atn::D2A_Task* task, int visible, float timer, int loop, float step) {
     if (task != 0) {
         task->SetTaskPause(0);
         task->SetLoop(loop);
@@ -530,8 +530,8 @@ void NewCampPartsBase::fn_805118B8(atn::D2A_Task* task, const char* name, Layout
                               rect->mField10, isDecided);
 }
 
-void NewCampPartsBase::fn_805119CC(atn::D2A_TaskInstanceBase<32, 8>* task, const char* name, LayoutPart* part,
-                                   const atn::D2ARect* rect, int isDecided) {
+void NewCampPartsBase::SetPartCursor(atn::D2A_TaskInstanceBase<32, 8>* task, const char* name, LayoutPart* part,
+                                     const atn::D2ARect* rect, int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
     PSMTXConcat(part->GetInstance()->mMtx.m, matrix.m, matrix.m);
     lbl_8087F580->fn_804A5160(task, name, matrix, rect->mField00, rect->mField04, rect->mField08, rect->mField0C,
@@ -546,13 +546,13 @@ void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int i
             expRate = 0.0f;
         }
         if (isFull) {
-            task->fn_801F4CB4("nowHP", param.mUnk84, 0);
+            task->SetVInt("nowHP", param.mUnk84, 0);
             task->SetVariableFloat("hpRate", 1.0f);
         } else {
-            task->fn_801F4CB4("nowHP", (int)status->mHP, 0);
+            task->SetVInt("nowHP", (int)status->mHP, 0);
             task->SetVariableFloat("hpRate", status->mHP / MAX(1.0f, (float)param.mUnk84));
         }
-        task->fn_801F4CB4("nowLv", param.mUnk78, 0);
+        task->SetVInt("nowLv", param.mUnk78, 0);
         task->SetVariableFloat("expRate", expRate);
         task->SetVariableFloat("tpRate", MIN(1.0f, MAX(0.0f, status->mUnk228)));
         const db::Skill* skill = db::GetPlayerSkill(playerType, status->mUnk28.mUnk78, 5);
@@ -601,7 +601,7 @@ void NewCampPartsBase::SetAnimePlace(LayoutPart* part, T* anime, atn::Vector3 of
     anime->MeltTask();
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix(locator));
     PSMTXConcat(part->mUnk08->mInstance.mMtx.m, matrix.m, matrix.m);
-    matrix.fn_8010F668();
+    matrix.ClearTranslation();
     atn::Vector3 nodeScale = atn::GetScale(matrix);
     matrix.Scale(1.0f / nodeScale.x, 1.0f / nodeScale.y, 1.0f / nodeScale.z);
     anime->SetRotation(matrix);

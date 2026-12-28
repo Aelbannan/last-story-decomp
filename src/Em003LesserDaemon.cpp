@@ -44,7 +44,7 @@ inline void Em003LesserDaemon::StartWait() {
 
 inline void Em003LesserDaemon::TurnTo(const atn::Vector3& position) {
     atn::Vector3 direction = position - mPosition;
-    float angle = atn::fn_80011034(direction).y;
+    float angle = atn::GetRotationFromDirection(direction).y;
     float move = atn::NormalizeAngle(angle - mRotation.y);
     move *= 0.3f;
     mRotation.y += move;
@@ -107,12 +107,12 @@ inline int Em003LesserDaemon::GetFarthestPoint() {
 inline void Em003LesserDaemon::ThrowPenetrateLaser(const atn::Vector3& position, const atn::Vector3& target,
                                                    int count) {
     atn::Vector3 forward = target - position;
-    forward.fn_800F7FF0();
+    forward.Normalize();
     for (int i = 0; i < count; i++) {
         atn::Vector3 direction;
         direction = forward;
         float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
-        direction.fn_80011410(atn::RotMatrix('y', (float)M_PI / 4.0f * rate));
+        direction.Transform(atn::RotMatrix('y', (float)M_PI / 4.0f * rate));
         BattleTask::instance_->Throw(this, mPenetrateLaser, position, direction, 0, 0, 0, 0.0f, 1.0f);
     }
 }
@@ -327,7 +327,7 @@ inline void Em003LesserDaemon::ClearEnemyHate() {
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     if (hate != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            int index = hate->fn_80108378(enemy);
+            int index = hate->GetCharaIndex(enemy);
             if (index >= 0) {
                 hate->mUnk128[index] = 0.0f;
             }
@@ -366,7 +366,7 @@ inline void Em003LesserDaemon::UpdateApproach() {
     case 6:
         break;
     case 7:
-        if ((mUnk15F4 - mPosition).fn_8000D3A4() < 20.0f || mUnk14BC > 600) {
+        if ((mUnk15F4 - mPosition).GetLength() < 20.0f || mUnk14BC > 600) {
             SetControlMode(3);
             StartWait();
         }
@@ -386,7 +386,7 @@ inline void Em003LesserDaemon::UpdateChildDamaged() {
         break;
     default:
         SetControlMode(3);
-        fn_80170A20(mUnk14B0, -1.0f, 0);
+        MoveToChara(mUnk14B0, -1.0f, 0);
         break;
     }
     mUnk12A7_10 = 1;
@@ -514,7 +514,8 @@ void Em003LesserDaemon::fn_8024BE94() {
     for (unsigned int i = 0; i < 6; i++) {
         const atn::Material* material = mModel.GetMaterialVariation(skinNames[i]);
         atn::Color color(mUnk1648, mUnk1648, mUnk1648, 1.0f);
-        mModel.fn_80094958(skinNames[i], color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
+        mModel.SetMaterialColor(skinNames[i], color, atn::Color(material->GetUnk20()),
+                                atn::Color(material->GetUnk1C()));
     }
 
     float light;
@@ -536,7 +537,7 @@ void Em003LesserDaemon::fn_8024BE94() {
     }
     const atn::Material* material = mModel.GetMaterialVariation(lightName);
     atn::Color color(light, light, light, 1.0f);
-    mModel.fn_80094958(lightName, color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
+    mModel.SetMaterialColor(lightName, color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
 
     if (mActionMode == 1 || mActionMode == 12) {
         mUnk16C8 += 0.02f;
@@ -546,7 +547,7 @@ void Em003LesserDaemon::fn_8024BE94() {
     mUnk16C8 = MAX(0.0f, MIN(1.0f, mUnk16C8));
     material = mModel.GetMaterialVariation(weaponLightName);
     atn::Color weaponColor(mUnk16C8, mUnk16C8, mUnk16C8, 1.0f);
-    mModel.fn_80094958(weaponLightName, weaponColor, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
+    mModel.SetMaterialColor(weaponLightName, weaponColor, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
 }
 
 void Em003LesserDaemon::Draw() {
@@ -560,7 +561,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
     if (mUnk1624 != 0) {
         mUnk14E4 = info.mAttacker;
         atn::Vector3 difference = mUnk14E4->mPosition - mPosition;
-        if (difference.fn_8000D3A4() < mAttackRange) {
+        if (difference.GetLength() < mAttackRange) {
             mUnk14E8 = 1;
         } else {
             mUnk14E8 = 6;
@@ -576,7 +577,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             }
             if (info.mSkill != 0) {
                 bool isStrong = false;
-                if (info.mAttacker != 0 && info.mAttacker->mStatus.fn_80133EE8(63) != 0) {
+                if (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(63) != 0) {
                     db::wp::SP* skills = info.mAttacker->mStatus.mUnk304.begin();
                     for (unsigned int i = 0; i < info.mAttacker->mStatus.mUnk304.size(); i++) {
                         if (skills[i].mUnk00 == 63 && skills[i].mUnk04 == 7) {
@@ -592,7 +593,7 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
             mUnk1624 -= damage;
         }
         atn::Vector3 position = info.mUnk1C;
-        atn::Vector3 rotation = atn::fn_80011034(info.mUnk28);
+        atn::Vector3 rotation = atn::GetRotationFromDirection(info.mUnk28);
         if (mUnk1624 <= 0) {
             mUnk1624 = 0;
             DamageInfo damageInfo;
@@ -648,14 +649,14 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
     }
     float force = info.mUnk10.GetSquareLength();
     if (!(fabsf(force) < FLT_EPSILON) && force >= 25.0f) {
-        info.mUnk10.fn_800F7FF0();
+        info.mUnk10.Normalize();
         info.mUnk10 *= 4.9f;
     }
     if (mIsChild != 0) {
         SetAction(12);
         mUnk14BC = 0;
-        fn_80170A20(mUnk14B0, -1.0f, 0);
-        mStatus.fn_80133130(0x80000000, 100, 0);
+        MoveToChara(mUnk14B0, -1.0f, 0);
+        mStatus.SetConditionWithTime(0x80000000, 100, 0);
         return;
     }
     fn_80151448(info);
@@ -669,7 +670,7 @@ void Em003LesserDaemon::DamagedSub(AttackInfo& info) {
     }
     if (mCtrlMode == 6 && (mUnk560 == 0x16 || mUnk560 == 0x17 || mUnk560 == 0x36)) {
         if (mUnk560 == 0x17) {
-            fn_8015E4B0(mUnk6B8, -1);
+            StartDamageReaction(mUnk6B8, -1);
         }
         mUnk14BC += 30;
         StartWait();
@@ -682,20 +683,20 @@ void Em003LesserDaemon::ControlMotion() {
     }
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
-    float speed = mUnk574.fn_8000D3A4();
+    float speed = mUnk574.GetLength();
     if (mUnk570 <= 0.01f || speed <= 0.01f) {
         mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         return;
     }
-    atn::Vector3 forward = fn_8014052C();
+    atn::Vector3 forward = GetFront();
     atn::Vector3 direction = mUnk574;
-    direction.fn_800F7FF0();
-    float dot = forward.fn_801A03E8(direction);
+    direction.Normalize();
+    float dot = forward.Dot(direction);
     if (dot > (float)cos((float)M_PI / 4.0f)) {
         mModel.SetMotion(0, 0x1C6, 0.0f, 1, 0, 0.1f, 1);
     } else if (dot > (float)cos(3.0f * (float)M_PI / 4.0f)) {
-        float angle = atn::fn_80011034(direction).y;
+        float angle = atn::GetRotationFromDirection(direction).y;
         if (atn::NormalizeAngle(angle - mRotation.y) > 0.0f) {
             mModel.SetMotion(0, 0x1C8, 0.0f, 1, 0, 0.1f, 1);
         } else {
@@ -718,7 +719,7 @@ void Em003LesserDaemon::fn_8024D120() {
         mUnk14B0 = mUnk14E4;
     }
     atn::Vector3 targetPosition = mUnk14B0->GetPosition();
-    float distance = (targetPosition - mPosition).fn_8000D3A4();
+    float distance = (targetPosition - mPosition).GetLength();
     if (mUnk1654 != 11 && mUnk14E4 != 0) {
         mUnk14DC = mUnk14E4;
         mUnk14E0 = mUnk14E8;
@@ -770,7 +771,7 @@ void Em003LesserDaemon::fn_8024D120() {
                     StartAttack();
                 } else if (distance < mApproachRange) {
                     if (mCtrlMode != 7 || mUnk14B4 != 0) {
-                        fn_80170A20(mUnk14B0, -1.0f, 0);
+                        MoveToChara(mUnk14B0, -1.0f, 0);
                     }
                 } else {
                     int count = 1;
@@ -800,7 +801,7 @@ void Em003LesserDaemon::fn_8024D120() {
                 StartAttack();
             } else if (distance < mApproachRange) {
                 if (mCtrlMode != 7 || mUnk14B4 != 0) {
-                    fn_80170A20(mUnk14B0, -1.0f, 0);
+                    MoveToChara(mUnk14B0, -1.0f, 0);
                 }
             } else if (distance < mArrowRange) {
                 int count = 2;
@@ -840,7 +841,7 @@ void Em003LesserDaemon::fn_8024D120() {
                 StartAttack();
             } else if (distance < mApproachRange) {
                 if (mCtrlMode != 7 || mUnk14B4 != 0) {
-                    fn_80170A20(mUnk14B0, -1.0f, 0);
+                    MoveToChara(mUnk14B0, -1.0f, 0);
                 }
             } else {
                 int count = 2;
@@ -895,7 +896,7 @@ void Em003LesserDaemon::fn_8024E1C0() {
 void Em003LesserDaemon::vfunc57() {
     if (mIsChild != 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            fn_801765D8();
+            Deactivate();
         }
         return;
     }
@@ -910,7 +911,7 @@ void Em003LesserDaemon::vfunc57() {
             }
         } else {
             mUnk12A6_80 = 1;
-            fn_801765D8();
+            Deactivate();
             fn_800EE360();
         }
     } else {
@@ -925,7 +926,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
             atn::Vector3 target;
             target = mUnk15F4;
             atn::Vector3 direction = target - mPosition;
-            float angle = atn::fn_80011034(direction).y;
+            float angle = atn::GetRotationFromDirection(direction).y;
             float move = atn::NormalizeAngle(angle - mRotation.y);
             move *= 0.3f;
             mRotation.y += move;
@@ -941,19 +942,19 @@ void Em003LesserDaemon::fn_8024E7E4() {
         atn::Vector3 target;
         target = mUnk15F4;
         atn::Vector3 move = target - mPosition;
-        float distance = move.fn_8000D3A4();
+        float distance = move.GetLength();
         if (distance < 3.0f || mUnk14BC >= 90) {
             mModel.SetMotion(0, 0x14C, 1.0f, 0, 0, 0.1f, 1);
             mUnk14B8 = 2;
             return;
         }
-        move.fn_800F7FF0();
+        move.Normalize();
         move.x *= MIN(distance, 5.0f);
         move.y *= MIN(distance, 5.0f);
         move.z *= MIN(distance, 5.0f);
         atn::ColliEntry entry;
         atn::Sphere sphere = fn_80176548(mPosition);
-        atn::ColliList::GetInstance()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, &mColliCapsule, 0);
+        atn::ColliList::GetInstance()->FindSphereHit(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, &mColliCapsule, 0);
         atn::Vector3 position;
         position = entry.mPosition;
         position -= mUnk5A4;
@@ -991,16 +992,16 @@ void Em003LesserDaemon::fn_8024ED68() {
                 control->SetUnk1D(true);
                 atn::Vector3 position(mPosition);
                 position.y += 30.0f;
-                atn::Vector3 forward = fn_8014052C();
+                atn::Vector3 forward = GetFront();
                 forward.y += 1.0f;
-                forward.fn_800F7FF0();
+                forward.Normalize();
                 int count = 3;
                 for (int i = 0; i < count; i++) {
                     atn::Vector3 direction;
                     direction = forward;
                     float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
-                    atn::Vector3 axis = fn_8014052C();
-                    direction.fn_80011410(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
+                    atn::Vector3 axis = GetFront();
+                    direction.Transform(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
                     param.mTarget = control->GetUnk14();
                     param.mUnk18 = rand() % 3 + 2;
@@ -1035,7 +1036,7 @@ void Em003LesserDaemon::fn_8024F1DC() {
             atn::Vector3 position = mModel.GetNodeMatrix("lefthand")->GetTranslation();
             atn::Vector3 target = (mUnk14B0->mColliCapsule.GetStart() + mUnk14B0->mColliCapsule.GetEnd()) * 0.5f;
             atn::Vector3 direction = target - position;
-            atn::Vector3 rotation = atn::fn_80011034(direction);
+            atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
             rotation.x = MAX(-0.1f * (float)M_PI, MIN(0.1f * (float)M_PI, rotation.x));
             float startFrame = mModel.GetMotionEndFrame(0) - 32.0f;
             if (!(mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 18.0f)) {
@@ -1101,21 +1102,21 @@ bool Em003LesserDaemon::fn_8024F9B8() {
     start.y += 10.0f;
     end.y = start.y;
     atn::Vector3 direction = end - start;
-    if (direction.fn_8000D3A4() < mDashRange) {
+    if (direction.GetLength() < mDashRange) {
         return false;
     }
-    direction.fn_800F7FF0();
+    direction.Normalize();
     end -= direction * 8.0f;
     atn::ColliEntry entry;
-    if (!atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         start = end;
         start.y += 5.0f;
         end.y -= 20.0f;
-        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0) &&
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0) &&
             fabsf(entry.mUnk04.y - mPosition.y) < 5.0f) {
             start = entry.mUnk04;
             start.y += 0.5f + mUnk614.mRadius;
-            int isHit = atn::ColliList::GetInstance()->fn_8004D388(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), mUnk614.mRadius, fn_80179D44() | 0x80000000, 0, 0);
+            int isHit = atn::ColliList::GetInstance()->FindSphereHit(&entry, start, atn::Vector3(0.0f, 0.0f, 0.0f), mUnk614.mRadius, GetColliMask() | 0x80000000, 0, 0);
             atn::Vector3 position = entry.mPosition;
             position.y -= 0.5f + mUnk614.mRadius;
             if (!isHit) {
@@ -1126,7 +1127,7 @@ bool Em003LesserDaemon::fn_8024F9B8() {
             end = position;
             start.y += 10.0f;
             end.y += 10.0f;
-            if (!atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+            if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
                 mUnk15F4 = position;
                 return true;
             }
@@ -1150,7 +1151,7 @@ void Em003LesserDaemon::fn_8024FCDC() {
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
     atn::EffectManager::instance_->GroupClear(&mUnk1504, 0, 0);
-    fn_800EB7A0();
+    AddDefeatExp();
     for (unsigned int i = 0; i < mChildren.size(); i++) {
         if (mChildren[i]->mActionMode != 2) {
             mChildren[i]->fn_8024FE18(0);
@@ -1217,9 +1218,9 @@ void Em003LesserDaemon::fn_8024FFE8() {
     // The three change places in a triangle. Everyone gets a goal and then a point to dash to.
     int no = rand() % 3;
     int action = mUnk1654;
-    atn::Vector3 forward = fn_8014052C();
+    atn::Vector3 forward = GetFront();
     atn::Vector3 side(20.0f, 0.0f, 0.0f);
-    side.fn_80011410(atn::RotMatrix('y', mRotation.y));
+    side.Transform(atn::RotMatrix('y', mRotation.y));
     atn::Vector3 position[3];
     position[no] = mUnk1600;
     position[(no + 1) % 3] = mUnk1600 + side + forward;
@@ -1242,7 +1243,7 @@ void Em003LesserDaemon::fn_8024FFE8() {
     mUnk1654 = 11;
     mUnk1658 = rand() % 2 ? action : -1;
     for (unsigned int i = 0; i < mChildren.size(); i++) {
-        mChildren[i]->fn_80176ACC();
+        mChildren[i]->Activate();
         mChildren[i]->mStatus.ResetHpMp();
         mChildren[i]->mStatus.mHP = mStatus.mHP;
         mChildren[i]->mPosition = mPosition;
@@ -1272,7 +1273,7 @@ void Em003LesserDaemon::fn_802506AC() {
     int farthest = 0;
     if (mUnk14B0 != 0) {
         for (unsigned int i = 0; i < mWarpPoint.size(); i++) {
-            float distance = (mWarpPoint[i] - mUnk14B0->mPosition).fn_8000D3A4();
+            float distance = (mWarpPoint[i] - mUnk14B0->mPosition).GetLength();
             if (distance > max) {
                 farthest = i;
                 max = distance;
@@ -1300,7 +1301,7 @@ int Em003LesserDaemon::fn_80250884(float distance) {
         }
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (!enemy->IsUnkI() && !enemy->fn_8016F3D0(this, 1) &&
+        if (!enemy->IsUnkI() && !enemy->IsSameSide(this, 1) &&
             (enemy->mPosition - position).GetSquareLength() < distance * distance) {
             count++;
         }

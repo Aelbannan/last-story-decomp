@@ -25,7 +25,7 @@ Em312DarkServant::Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* poi
     // Both literals are followed by a second zero in the string pool (0x807490C7, 0x807490F3).
     char name[0x100];
     char path[0x100];
-    if (fn_805A3D6C(name, point->mUserData)) {
+    if (GetDbName(name, point->mUserData)) {
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em312_00_00.csv\0");
@@ -168,7 +168,7 @@ int Em312DarkServant::vfunc65(AttackInfo& info) {
             // fall through
         default:
             if (info.mUnk10.GetSquareLength() > 0.2f) {
-                info.mUnk10.fn_800F7FF0();
+                info.mUnk10.Normalize();
                 info.mUnk10 *= 0.2f;
             }
             break;
@@ -251,15 +251,15 @@ void Em312DarkServant::SetActionMode(int mode) {
             mAction.mUnk10_40 = 1;
             break;
         case 8:
-            mAIData.mPointMove.fn_80128930(mAIData.mTarget, mPosition, 0);
-            mAIData.mPointMove.fn_801255C8();
+            mAIData.mPointMove.SetTarget(mAIData.mTarget, mPosition, 0);
+            mAIData.mPointMove.Start();
             mAction.mUnk10_40 = 1;
             break;
         case 9:
         case 10:
         case 11:
         case 12:
-            fn_805A4F20(mUnk152C[mode - 9].mUnk00, 1.0f, 0.0f, 0, 1);
+            PlayMotion(mUnk152C[mode - 9].mUnk00, 1.0f, 0.0f, 0, 1);
             mUnk14EC[mActionMode - 9].mUnk0C = mUnk14EC[mActionMode - 9].mCoolTime;
             if (mActionMode == 11) {
                 fn_8030E5C8();
@@ -274,7 +274,7 @@ void Em312DarkServant::SetActionMode(int mode) {
             mAction.mUnk10_40 = 0;
             break;
         case 13:
-            fn_805A4F20(481, 1.0f, 0.0f, 0, 1);
+            PlayMotion(481, 1.0f, 0.0f, 0, 1);
             mAction.mUnk10_40 = 0;
             if (mUnk14D8 != 0 && !IsUnkJ()) {
                 mUnk14A8_04 = 0;
@@ -471,9 +471,9 @@ void Em312DarkServant::vfunc64() {
                     } else {
                         direction = mPosition - mUnk14D4->GetPosition();
                     }
-                    float length = direction.fn_8000D3A4();
+                    float length = direction.GetLength();
                     if (length > 0.0f) {
-                        direction.fn_800F7FF0();
+                        direction.Normalize();
                     }
                     float radius = length / 2.0f;
                     if (radius > nearRadius) {
@@ -482,33 +482,33 @@ void Em312DarkServant::vfunc64() {
                     atn::Vector3 destination = mUnk14D4->GetPosition() + direction * radius;
                     destination.y = mPosition.y;
                     atn::Vector3 move = destination - mPosition;
-                    distance = move.fn_8000D3A4();
+                    distance = move.GetLength();
                     if (distance > 0.0f) {
-                        move.fn_800F7FF0();
+                        move.Normalize();
                     }
                     if (distance < 0.1f) {
                         distance = 0.0f;
                         rotation = mRotation;
                     } else if (distance < 10.0f) {
                         distance = 0.0f;
-                        rotation = atn::fn_80011034(move);
+                        rotation = atn::GetRotationFromDirection(move);
                     } else if (distance < 40.0f) {
-                        rotation = atn::fn_80011034(move);
+                        rotation = atn::GetRotationFromDirection(move);
                     } else if (distance < 70.0f) {
-                        rotation = atn::fn_80011034(move);
+                        rotation = atn::GetRotationFromDirection(move);
                         moveRate = 3.0f;
                     } else {
                         mAction.mState = 1;
-                        mAIData.mPointMove.fn_80128930(mUnk14D4, mPosition, 0);
-                        mAIData.mPointMove.fn_801255C8();
+                        mAIData.mPointMove.SetTarget(mUnk14D4, mPosition, 0);
+                        mAIData.mPointMove.Start();
                     }
                 } else if (mAction.mState == 1) {
-                    mAIData.mPointMove.fn_80126214();
+                    mAIData.mPointMove.Update();
                     atn::Vector3 move(mAIData.mPointMove.GetUnk58());
                     if (move.GetSquareLength() > 0.0f) {
-                        distance = move.fn_8000D3A4();
-                        move.fn_800F7FF0();
-                        rotation = atn::fn_80011034(move);
+                        distance = move.GetLength();
+                        move.Normalize();
+                        rotation = atn::GetRotationFromDirection(move);
                     }
                     if (mAIData.mPointMove.GetUnk2C() ||
                         (mPosition - mAIData.mUnkF8).GetSquareLength() < farRadius * farRadius) {
@@ -523,11 +523,11 @@ void Em312DarkServant::vfunc64() {
                 break;
             }
             case 8: {
-                mAIData.mPointMove.fn_80126214();
+                mAIData.mPointMove.Update();
                 atn::Vector3 move(mAIData.mPointMove.GetUnk58());
-                distance = move.fn_8000D3A4();
+                distance = move.GetLength();
                 if (distance > 0.0001f) {
-                    rotation = atn::fn_80011034(move.GetNormalize());
+                    rotation = atn::GetRotationFromDirection(move.GetNormalize());
                 }
                 if (mAIData.mPointMove.GetUnk2C()) {
                     mAction.mUnk10_80 = 1;
@@ -542,15 +542,15 @@ void Em312DarkServant::vfunc64() {
                     const Unk14EC& attack = mUnk14EC[mActionMode - 9];
                     const Unk152C& motion = mUnk152C[mActionMode - 9];
                     atn::Vector3 direction = mAIData.mTarget->GetPosition() - mPosition;
-                    if (!(atn::fn_80011220(direction.GetSquareLength()) < FLT_EPSILON)) {
-                        direction.fn_800F7FF0();
+                    if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
+                        direction.Normalize();
                     }
                     if (motion.mUnk0C == 0 || mAction.mTimer < 15) {
-                        rotation = atn::fn_80011034(direction);
+                        rotation = atn::GetRotationFromDirection(direction);
                     }
                     if (mAction.mState == 0) {
                         if (motion.mUnk0C == 1) {
-                            rotation = atn::fn_80011034(direction);
+                            rotation = atn::GetRotationFromDirection(direction);
                         }
                         if (frame >= motion.mUnk04) {
                             int hitId = motion.mUnk08 >= 0 ? motion.mUnk08
@@ -574,18 +574,18 @@ void Em312DarkServant::vfunc64() {
                 if (mAIData.mTarget != 0) {
                     // The game drops this difference and goes on with the unset vector (0x8030FAEC).
                     mAIData.mTarget->GetPosition() - mPosition;
-                    if (!(atn::fn_80011220(direction.GetSquareLength()) < FLT_EPSILON)) {
-                        direction.fn_800F7FF0();
+                    if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
+                        direction.Normalize();
                     }
                 } else {
-                    direction = fn_8014052C();
+                    direction = GetFront();
                 }
                 if (motion.mUnk0C == 0 || mAction.mTimer < 15) {
-                    rotation = atn::fn_80011034(direction);
+                    rotation = atn::GetRotationFromDirection(direction);
                 }
                 if (mAction.mState == 0) {
                     if (motion.mUnk0C == 1) {
-                        rotation = atn::fn_80011034(direction);
+                        rotation = atn::GetRotationFromDirection(direction);
                     }
                     if (frame >= mModel.GetMotionEndFrame(0)) {
                         mAction.mState++;
@@ -594,7 +594,7 @@ void Em312DarkServant::vfunc64() {
                     }
                 } else if (mAction.mState == 1) {
                     if (motion.mUnk0C == 1) {
-                        rotation = atn::fn_80011034(direction);
+                        rotation = atn::GetRotationFromDirection(direction);
                     }
                     mAction.mUnk14++;
                     if (mAction.mUnk14 >= 60) {
@@ -604,7 +604,7 @@ void Em312DarkServant::vfunc64() {
                     }
                 } else if (mAction.mState == 2) {
                     if (motion.mUnk0C == 1) {
-                        rotation = atn::fn_80011034(direction);
+                        rotation = atn::GetRotationFromDirection(direction);
                     }
                     if (frame >= motion.mUnk04) {
                         int hitId = motion.mUnk08 >= 0 ? motion.mUnk08
@@ -651,7 +651,7 @@ void Em312DarkServant::vfunc64() {
 int Em312DarkServant::fn_8030FEAC(float radius) {
     int count = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (!fn_8016F3D0(player, 1)) {
+        if (!IsSameSide(player, 1)) {
             atn::Vector3 difference = player->mPosition - mPosition;
             if (difference.GetSquareLength() < radius * radius) {
                 count++;
@@ -659,7 +659,7 @@ int Em312DarkServant::fn_8030FEAC(float radius) {
         }
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (!fn_8016F3D0(enemy, 1)) {
+        if (!IsSameSide(enemy, 1)) {
             atn::Vector3 difference = enemy->mPosition - mPosition;
             if (difference.GetSquareLength() < radius * radius) {
                 count++;

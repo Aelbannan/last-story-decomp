@@ -38,8 +38,8 @@ Cannon::~Cannon() {}
 
 bool Cannon::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
-        fn_803EDB18(&mUnk4C4);
+        ApplyLightMap(&mModel);
+        ApplyLightMap(&mUnk4C4);
         return true;
     }
     return false;
@@ -64,7 +64,7 @@ void Cannon::LoopExecute() {
     switch (mState) {
     case 3:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             ScriptParam param(4);
@@ -82,7 +82,7 @@ void Cannon::LoopExecute() {
         break;
     case 5:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             ScriptParam param(4);
@@ -99,7 +99,7 @@ void Cannon::LoopExecute() {
 
 void Cannon::Draw() {
     if (GetCurrentModel() != 0) {
-        fn_803ED774(GetCurrentModel());
+        DrawModel(GetCurrentModel());
     }
 }
 
@@ -170,7 +170,7 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
     switch (param->mState) {
     case 1:
         mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        fn_803ED5D0(&mModel);
+        UpdateMotion(&mModel);
         mModel.SetMotionFrame(0, 0.0f);
         break;
     case 3:

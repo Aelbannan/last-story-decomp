@@ -44,7 +44,7 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
     atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y - 1.5707964f);
     atn::Vector3 direction;
     direction = atn::Vector3(0.0f, 0.0f, 0.25f);
-    direction.fn_80011410(matrix);
+    direction.Transform(matrix);
     mUnk14 = direction;
     mUnk14.y = 0.0f;
     mOwner->mModel.SetMotionSpeed(0, 0.0f);
@@ -61,7 +61,7 @@ int ControlCdnStone::VFunc01() {
             mUnk20 -= 14;
             if (mUnk14.y <= 0.0f) {
                 atn::Matrix3x4 matrix = atn::RotMatrix('y', (float)M_PI);
-                mUnk14.fn_80011410(matrix);
+                mUnk14.Transform(matrix);
                 mUnk14.y = 6.0f;
                 BattleTask::instance_->fn_80107860(&model, &model);
             }
@@ -102,7 +102,7 @@ boost::function<void()> ControlCdnStone::VFunc02() const {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
-        direction.fn_80011410(matrix);
+        direction.Transform(matrix);
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlKnockdown(mOwner, direction, -1, 0));
     }
@@ -175,7 +175,7 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int a, int b) : ControlBase
     if (mUnk0C != 0) {
         mOwner->mUnk560 = 0x35;
         if (mOwner->mType == 2 && TownTask::instance_ == 0) {
-            mOwner->mStatus.fn_80133130(0x10000, 450, 0);
+            mOwner->mStatus.SetConditionWithTime(0x10000, 450, 0);
         } else {
             mOwner->mStatus.SetCondition(0x10000, 0);
         }
@@ -186,7 +186,7 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int a, int b) : ControlBase
     mOwner->fn_8016DA4C();
     wchar_t buffer[64];
     atn::swprintf(buffer, lbl_8087F1E4->GetText(27), mOwner->GetIdTable()->mName);
-    BattleTask::instance_->fn_80109828(buffer);
+    BattleTask::instance_->AddLogMessage(buffer);
     atn::Model& model = mOwner->mModel;
     model.mUnk34C = 1;
     model.mMotionSets[0].mUnk20 = 1.0f;
@@ -238,9 +238,9 @@ boost::function<void()> ControlCdnBetray::VFunc02() const {
 void ControlCdnBetray::VFunc05() {
     if (mOwner != 0) {
         mOwner->fn_8015495C(0, 1, 1, 1);
-        if (!mOwner->GetStatus()->fn_8013A16C(0x20) &&
-            ((mUnk0C != 0 && mOwner->GetStatus()->fn_8013A16C(0x10000)) ||
-             (mUnk0C == 0 && mOwner->GetStatus()->fn_8013A16C(0x100)))) {
+        if (!mOwner->GetStatus()->CheckCondition(0x20) &&
+            ((mUnk0C != 0 && mOwner->GetStatus()->CheckCondition(0x10000)) ||
+             (mUnk0C == 0 && mOwner->GetStatus()->CheckCondition(0x100)))) {
             mOwner->mAIData.mTarget = 0;
             mOwner->SetUnkF14(mUnk08);
         }
@@ -331,12 +331,12 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
     model.SetMotion(0, b != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk14 = direction;
-    if (!(atn::fn_80011220(direction.GetSquareLength()) < FLT_EPSILON)) {
-        mUnk20 = atn::fn_80011034(-direction);
-        mUnk14.fn_800F7FF0();
+    if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
+        mUnk20 = atn::GetRotationFromDirection(-direction);
+        mUnk14.Normalize();
     } else {
         mUnk20 = mOwner->mRotation;
-        mUnk14 = -mOwner->fn_8014052C();
+        mUnk14 = -mOwner->GetFront();
     }
     if (mUnk0C <= 0.0f) {
         mUnk0C = mUnk10 != 0 ? PIYO_TIME_LONG : PIYO_TIME;

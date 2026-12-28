@@ -40,7 +40,7 @@ RoomLight* RoomLight::SetTask(atn::Task* parent, int id, int no) {
 }
 
 RoomLight::~RoomLight() {
-    atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(0);
+    atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
 }
 
 bool RoomLight::Query() {
@@ -52,9 +52,9 @@ bool RoomLight::Query() {
 }
 
 void RoomLight::Slot8() {
-    atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(&mUnkFC.mLight);
-    atn::RenderManager::instance_->fn_800C16B4()->mUnk0C8 = mUnkFC.mUnk50;
-    MapManager::instance_->fn_80491528(fn_8041FED8, &mUnkFC);
+    atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mUnkFC.mLight);
+    atn::RenderManager::instance_->GetMainScene()->mUnk0C8 = mUnkFC.mUnk50;
+    MapManager::instance_->ForEachArea(fn_8041FED8, &mUnkFC);
     if (mUnk58 == 0) {
         mUnkF8 = 0;
     } else {

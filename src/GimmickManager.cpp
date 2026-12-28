@@ -182,7 +182,7 @@ void GimmickManager::LoadSeTable(int arg0, int arg1, int arg2) {
     }
 }
 
-GimmickCommon* GimmickManager::fn_803EEE10(int id, int no) {
+GimmickCommon* GimmickManager::FindGimmick(int id, int no) {
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
         if (id == p->mId && no == p->mNo) {
             return p;

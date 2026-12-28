@@ -62,7 +62,7 @@ void Gun::VFunc03() {
     if (boltVisible && mUnk2A8 && mUnk2A8->mLod[0].mChunk != 0) {
         atn::Matrix3x4 matrix = mModel.mUnk008.mMtx;
         matrix.Translate(0.0f, 0.5f, 3.7f);
-        mUnk2A8->fn_80316E38(matrix);
+        mUnk2A8->SetMatrix(matrix);
         mUnk2A8->CalcMatrixStack(0, 0);
         mUnk2A8->DrawRegister();
     }

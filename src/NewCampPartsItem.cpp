@@ -185,7 +185,7 @@ void NewCampPartsItem::LoopExecute() {
 
 void NewCampPartsItem::Draw() {
     int isActive = 0;
-    if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1) {
+    if (IsActivePage() && mUnk48->GetUnk11F8() != 1) {
         isActive = 1;
     }
     VFunc13(isActive);
@@ -199,7 +199,7 @@ void NewCampPartsItem::Draw() {
             atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
             atn::Vector3 position = matrix.GetTranslation() + mUnk128;
             matrix.SetTranslation(position);
-            part->GetInstance()->fn_8009EE30(matrix);
+            part->GetInstance()->SetMatrix(matrix);
         }
         VFunc20(part, "reference");
         VFunc19(part, "reference");
@@ -226,27 +226,27 @@ void NewCampPartsItem::Draw() {
         }
     }
 
-    fn_8051125C(&mUnk50[PART_ALL], mUnk11C, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
-                "reference");
-    fn_8051125C(&mUnk50[PART_ALL], mUnk120, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
-                "reference");
-    fn_805112AC(&mUnk50[PART_ALL], mUnk124, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
-                "reference");
+    PlaceAnime(&mUnk50[PART_ALL], mUnk11C, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+               "reference");
+    PlaceAnime(&mUnk50[PART_ALL], mUnk120, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+               "reference");
+    PlaceAnime(&mUnk50[PART_ALL], mUnk124, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+               "reference");
     if (mUnk11C->GetModel() != 0) {
         for (int i = 0; i < ROW_NUM; i++) {
             if (mUnkF4[i]->GetModel() != 0) {
                 sprintf(name, "item_list%d", i + 1);
                 rect = mUnk11C->GetModel()->GetRect(name);
                 mUnkF4[i]->GetModel()->SetVariableRect("base_point", rect);
-                fn_805112AC(&mUnk50[PART_ALL], mUnkF4[i], atn::Vector3(0.0f, 0.0f, 0.0f),
-                            atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                PlaceAnime(&mUnk50[PART_ALL], mUnkF4[i], atn::Vector3(0.0f, 0.0f, 0.0f),
+                           atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             }
         }
         if (mUnk7C == STATE_LIST) {
             int row = mUnkE4 - mUnkE8;
             sprintf(name, "item_cursor%d", row + 1);
             rect = mUnk11C->GetModel()->GetRect(name);
-            fn_805119CC(mUnkF4[row]->GetModel(), 0, &mUnk50[PART_ALL], &rect, 0);
+            SetPartCursor(mUnkF4[row]->GetModel(), 0, &mUnk50[PART_ALL], &rect, 0);
         }
         if (mUnk124->GetModel() != 0) {
             sprintf(name, "scroll_point");
@@ -264,9 +264,9 @@ void NewCampPartsItem::Draw() {
             rect.mField00 = 515.0f;
             rect.mField04 = 360.0f;
             rect.mField08 = rect.mField0C = 1.0f;
-            mUnkF0->fn_801F4728("basePos", rect);
-            mUnkF0->GetVars().SetVariableString("sortMainName", fn_80116FC0(0, 406));
-            mUnkF0->GetVars().SetVariableString("sortSubName", fn_80116FC0(0, 407));
+            mUnkF0->SetVRect("basePos", rect);
+            mUnkF0->GetVars().SetVariableString("sortMainName", GetMenuText(0, 406));
+            mUnkF0->GetVars().SetVariableString("sortSubName", GetMenuText(0, 407));
             if (mUnkEC == 0) {
                 mUnkF0->GetVars().SetVariableFloat("sortID", 1.0f);
                 mUnkF0->GetVars().SetVariableFloat("sortSub", 0.0f);
@@ -305,15 +305,15 @@ void NewCampPartsItem::VFunc06() {
     }
 
     for (int i = 0; i < mUnk4C; i++) {
-        fn_805113EC(mUnk50[i].mAnime, 1, 0.0f, 0, 1.0f);
+        StartLayoutAnime(mUnk50[i].mAnime, 1, 0.0f, 0, 1.0f);
     }
-    fn_805113EC(mUnk11C, 1, 0.0f, 0, 1.0f);
-    fn_805113EC(mUnk120, 0, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnk11C, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnk120, 0, 0.0f, 0, 1.0f);
     for (int i = 0; i < ROW_NUM; i++) {
-        fn_805114D8(mUnkF4[i], 0, 0.0f, 0, 1.0f);
+        StartLayoutAnime(mUnkF4[i], 0, 0.0f, 0, 1.0f);
     }
-    fn_805114D8(mUnk124, 1, 0.0f, 0, 1.0f);
-    fn_805115D4(mUnkF0, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnk124, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnkF0, 1, 0.0f, 0, 1.0f);
     for (int i = 0; i < CATEGORY_NUM; i++) {
         LayoutPart* part = &mUnk50[i + PART_CATEGORY];
         if (part->mAnime->GetModel() != 0) {
@@ -323,7 +323,7 @@ void NewCampPartsItem::VFunc06() {
         }
     }
     if (mUnk120->GetModel() != 0) {
-        mUnk120->GetModel()->SetVariableString("message", fn_80116FC0(0, 10049));
+        mUnk120->GetModel()->SetVariableString("message", GetMenuText(0, 10049));
     }
     fn_80517B40();
     fn_8051B168();
@@ -400,7 +400,7 @@ void NewCampPartsItem::fn_80517B40() {
                 entry.mIsOwned = 1;
                 entry.mIndex = -1;
                 entry.mItem = item;
-                entry.mItemIndex = fn_8021150C(entry.mItemId);
+                entry.mItemIndex = GetItemIndex(entry.mItemId);
                 mUnkD4.push_back(entry);
                 if (entry.mOrder > lastOrder) {
                     lastOrder = entry.mOrder;
@@ -417,7 +417,7 @@ void NewCampPartsItem::fn_80517B40() {
             entry.mIsOwned = 0;
             entry.mIndex = i;
             entry.mItem = db::GetItem(entry.mItemId);
-            entry.mItemIndex = fn_8021150C(entry.mItemId);
+            entry.mItemIndex = GetItemIndex(entry.mItemId);
             mUnkD4.push_back(entry);
         }
     }
@@ -449,16 +449,16 @@ void NewCampPartsItem::fn_8051B168() {
                             model->SetVariableNumber("num", Inventory::instance_->GetItemNum(item->mId), 0);
                         }
                         model->SetVariableString("item", item->mName);
-                        icon = Inventory::instance_->fn_80444BE8(item);
+                        icon = Inventory::instance_->GetIconCell(item);
                         // The game does not use this one.
-                        atn::Vector4 uv = Inventory::instance_->fn_80444C50(icon);
+                        atn::Vector4 uv = Inventory::instance_->GetIconUv(icon);
                     } else {
                         const ArmsParam* weapon = db::GetWeaponByItemId(item->mId);
                         model->SetVariableString("num", L"1");
                         model->SetVariableString("item", lbl_8087F1E4->GetText(weapon->mUnkB8 + 235));
                         icon = Inventory::instance_->fn_80444C48();
                     }
-                    atn::Vector4 uv = Inventory::instance_->fn_80444C50(icon);
+                    atn::Vector4 uv = Inventory::instance_->GetIconUv(icon);
                     model->SetVariableUv("iconUv", uv);
                     isVisible = 1;
                 }
@@ -497,7 +497,7 @@ void NewCampPartsItem::fn_8051B368(const Entry& entry, int* cursor, int* top) {
 void NewCampPartsItem::fn_8051B440() {
     atn::Pad* pad = atn::Pad::instance_;
     int category = mUnkE0;
-    fn_804A436C(&mUnkE0, CATEGORY_NUM, CATEGORY_NUM, 1, 4);
+    MoveListCursor(&mUnkE0, CATEGORY_NUM, CATEGORY_NUM, 1, 4);
     if (category != mUnkE0) {
         mUnkE8 = 0;
         mUnkE4 = 0;
@@ -507,11 +507,11 @@ void NewCampPartsItem::fn_8051B440() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mUnkD4.size() != 0) {
             SetState(STATE_LIST);
-            fn_80117228(1);
+            PlaySystemSe(1);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        mUnk48->fn_8052DEF0(0);
-        fn_80117228(8);
+        mUnk48->ChangePage(0);
+        PlaySystemSe(8);
     }
 }
 
@@ -526,16 +526,16 @@ void NewCampPartsItem::fn_8051B548() {
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         SetState(STATE_CATEGORY);
-        fn_80117228(2);
+        PlaySystemSe(2);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
-        fn_80117228(18);
+        PlaySystemSe(18);
         mUnkEC = 0;
         Entry entry = mUnkD4[mUnkE4];
         fn_80517B40();
         fn_8051B368(entry, &mUnkE4, &mUnkE8);
         fn_8051B168();
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
-        fn_80117228(18);
+        PlaySystemSe(18);
         mUnkEC = 1;
         Entry entry = mUnkD4[mUnkE4];
         fn_80517B40();
@@ -547,10 +547,10 @@ void NewCampPartsItem::fn_8051B548() {
         if (entry.mIsOwned != 0) {
             const db::Item* item = db::GetItem(entry.mItemId);
             if (item != 0) {
-                lbl_8087F580->fn_804A3C24(item->mHelp, 0);
+                lbl_8087F580->SetHelp(item->mHelp, 0);
             }
         } else {
-            MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(1, 347), 0);
+            MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
         }
         if (Config::Order()->mUI.mUnk18 != 0) {
             lbl_8087F580->fn_804A7DD4(entry.mItemId);

@@ -11,7 +11,7 @@
 // Reads /boot/chapter_list.csv (0x80208144). The file name is descriptive.
 static const char* const sFileName = "/boot/chapter_list.csv";
 
-static ChapterTable* sChapters;
+static db::ChapterTable* sChapters;
 static int sChapterNum;
 
 // Splits a map name: "dgNN__NN" of a dungeon or "twNN" of a town.
@@ -55,8 +55,8 @@ void fn_80208144() {
     } while (csv.NextLine());
 
     sChapterNum++;
-    sChapters = new (MEMORY_TAG_1, "", "", 0) ChapterTable[sChapterNum];
-    ChapterTable& debug = sChapters[0];
+    sChapters = new (MEMORY_TAG_1, "", "", 0) db::ChapterTable[sChapterNum];
+    db::ChapterTable& debug = sChapters[0];
     debug.mUnk00 = 0;
     debug.mChapter = 0;
     debug.mMapType = 0;
@@ -74,7 +74,7 @@ void fn_80208144() {
     do {
         const char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0 && strcmp(csv.GetNextCell(), "") != 0) {
-            ChapterTable table;
+            db::ChapterTable table;
             table.mUnk00 = atoi(csv.GetCell());
             table.mChapter = atoi(csv.GetNextCell());
             fn_8020805C(csv.GetNextCell(), &table.mMapType, &table.mMapNo, &table.mSubNo);
@@ -90,7 +90,7 @@ void fn_80208144() {
     atn::Loader::sInstance->FreeFile(data);
 
     for (int i = 1; i < sChapterNum; i++) {
-        ChapterTable& table = sChapters[i];
+        db::ChapterTable& table = sChapters[i];
         if (i > 1) {
             table.mPrev = &sChapters[i - 1];
         }
@@ -112,9 +112,9 @@ const ChapterTable* GetChapterTable(int mapType, int mapNo) {
     return sChapters;
 }
 
-const ChapterTable* GetChapterTableInSubId(int mapType, int mapNo, int subNo) {
+const db::ChapterTable* GetChapterTableInSubId(int mapType, int mapNo, int subNo) {
     for (int i = 0; i < sChapterNum; i++) {
-        const ChapterTable& table = sChapters[i];
+        const db::ChapterTable& table = sChapters[i];
         if (table.mMapType == mapType && table.mMapNo == mapNo && table.mSubNo == subNo) {
             return &sChapters[i];
         }
@@ -122,8 +122,8 @@ const ChapterTable* GetChapterTableInSubId(int mapType, int mapNo, int subNo) {
     return sChapters;
 }
 
-const ChapterTable* GetChapterTableByChapter(int chapter) {
-    const ChapterTable* last = &sChapters[sChapterNum - 1];
+const db::ChapterTable* GetChapterTableByChapter(int chapter) {
+    const db::ChapterTable* last = &sChapters[sChapterNum - 1];
     int firstChapter = sChapters->mChapter;
     int lastChapter = last->mChapter;
     if (chapter <= firstChapter) {
@@ -140,7 +140,7 @@ const ChapterTable* GetChapterTableByChapter(int chapter) {
     return sChapters;
 }
 
-const ChapterTable* GetChapterTableByIndex(int index) {
+const db::ChapterTable* GetChapterTableByIndex(int index) {
     if (index < 0 || sChapterNum <= index) {
         return 0;
     }

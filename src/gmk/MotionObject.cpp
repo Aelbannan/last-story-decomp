@@ -41,7 +41,7 @@ bool MotionObject::Query() {
     if (CheckCommonState() == 0) {
         for (int i = 0; i < 8; i++) {
             if (mUnk1F7C[i] != 0) {
-                fn_803EDB18(&mModels[i]);
+                ApplyLightMap(&mModels[i]);
                 if (mUnk2284.size() != 0 && mModels[i].mUnk0B0 < 0) {
                     mModels[i].fn_80095D44(mModels[i].GetNodeNoByName(mUnk2284.c_str(), 0), -1);
                 }
@@ -121,7 +121,7 @@ void MotionObject::LoopExecute() {
         mUnkF8 = 0;
     }
     if (GetCurrentModel() != 0) {
-        fn_803ED5D0(GetCurrentModel());
+        UpdateMotion(GetCurrentModel());
     }
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
@@ -151,10 +151,10 @@ void MotionObject::LoopExecute() {
             line.mStart.y += 10.0f;
             line.mEnd.y -= 10.0f;
             atn::ColliEntry entry;
-            if (lbl_8087EE98->fn_8004ED34(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) != 0 &&
+            if (lbl_8087EE98->FindSegmentHit(&entry, line.mStart, line.mEnd, 0x80000000, 0, 0) != 0 &&
                 entry.mOwner == colli.mUnk00) {
                 player->mPosition = entry.mUnk04;
-                player->fn_80144710();
+                player->CalcBaseMatrix();
                 player->mModel.CalcMatrixStack(0);
                 player->fn_80148B38(0.0f);
             }
@@ -184,7 +184,7 @@ void MotionObject::fn_804137F4() {
     if (target != 0) {
         atn::Vector3 pos = model != 0 ? model->mUnk008.mMtx.GetTranslation() : lbl_807C7060.GetTranslation();
         atn::Sphere sphere;
-        sphere.mCenter = pos + target->mBase.mCenter.fn_8010F6FC(atn::RotMatrixY(mRotation.y));
+        sphere.mCenter = pos + target->mBase.mCenter.GetTransformed(atn::RotMatrixY(mRotation.y));
         sphere.mRadius = target->mBase.mRadius;
         target->mColli.SetShape(sphere);
     }
@@ -208,7 +208,7 @@ void MotionObject::fn_804139D8() {
 void MotionObject::Draw() {
     if (Config::instance_->mUnk018 != 0) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -250,11 +250,11 @@ void MotionObject::Slot6() {
             }
             state++;
             mModels[state].LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModels[state], &csv);
+            ReadModelAttributes(&mModels[state], &csv);
             mUnk1F7C[state] = 1;
         } else if (strcmp(token, "MODEL_LOD") == 0) {
             strcpy(name, csv.GetNextCell());
-            mModels[state].fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+            mModels[state].AddLod(name, 0, atn::atof(csv.GetNextCell()));
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
             mUnk1F9C[state].mUnk00 = db::GetMotionIdFromMotionName(csv.GetNextCell());
@@ -400,7 +400,7 @@ void MotionObject::Slot26(int state) {
     if (model != 0 && !model->mMotionSets[0].mLoop && model->mMotionSets[0].mMotion != 0) {
         model->SetMotionFrame(0, model->GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
@@ -418,7 +418,7 @@ bool MotionObject::Slot16(const atn::Vector3& position, const atn::Vector3& dire
 void MotionObject::Slot17(CharaTask* chara) {
     if (mUnk2160[mState].mUnk00 != 0) {
         atn::Vector3 pos = mUnk2160[mState].mUnk14;
-        pos.fn_80011410(mModels[mState].mUnk008.mMtx);
+        pos.Transform(mModels[mState].mUnk008.mMtx);
         atn::Vector3 rot = mRotation;
         rot.y = atn::NormalizeAngle(rot.y + mUnk2160[mState].mUnk20);
         chara->mPosition = pos;

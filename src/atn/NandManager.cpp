@@ -18,62 +18,62 @@ NandManager* NandManager::instance_;
 
 static void OnCheckEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2978
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_CHECK_END);
+    manager->FinishOperation(result, NandManager::STATE_CHECK_END);
 }
 
 static void OnCreateEnd(s32 result, NANDCommandBlock* block) {  // 0x800A29B4
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_CREATE_END);
+    manager->FinishOperation(result, NandManager::STATE_CREATE_END);
 }
 
 static void OnSafeOpenEnd(s32 result, NANDCommandBlock* block) {  // 0x800A29F0
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_SAFE_OPEN_END);
+    manager->FinishOperation(result, NandManager::STATE_SAFE_OPEN_END);
 }
 
 static void OnOpenEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2A2C
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_OPEN_END);
+    manager->FinishOperation(result, NandManager::STATE_OPEN_END);
 }
 
 static void OnReadEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2A68
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_READ_END);
+    manager->FinishOperation(result, NandManager::STATE_READ_END);
 }
 
 static void OnWriteEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2AA4
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_WRITE_END);
+    manager->FinishOperation(result, NandManager::STATE_WRITE_END);
 }
 
 static void OnSafeCloseEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2AE0
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_SAFE_CLOSE_END);
+    manager->FinishOperation(result, NandManager::STATE_SAFE_CLOSE_END);
 }
 
 static void OnCloseEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2B1C
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_CLOSE_END);
+    manager->FinishOperation(result, NandManager::STATE_CLOSE_END);
 }
 
 static void OnSeekEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2B58
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_SEEK_END);
+    manager->FinishOperation(result, NandManager::STATE_SEEK_END);
 }
 
 static void OnSafeCancelEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2B94
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_SAFE_CANCEL_END);
+    manager->FinishOperation(result, NandManager::STATE_SAFE_CANCEL_END);
 }
 
 static void OnDeleteEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2BD0
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_DELETE_END);
+    manager->FinishOperation(result, NandManager::STATE_DELETE_END);
 }
 
 static void OnMoveEnd(s32 result, NANDCommandBlock* block) {  // 0x800A2C0C
     NandManager* manager = (NandManager*)NANDGetUserData(block);
-    manager->fn_800A500C(result, NandManager::STATE_MOVE_END);
+    manager->FinishOperation(result, NandManager::STATE_MOVE_END);
 }
 
 inline void NandManager::SetFile(const char* name, char* buffer, int size, int offset) {
@@ -310,7 +310,7 @@ void NandManager::LoopExecute() {
             if (mError == 0) {
                 switch (mRequest) {
                     case REQUEST_CREATE_FILE:
-                        mBuffer = (char*)MemoryManager::Instance()->fn_800838B8(ROUND_UP(mSize, 32), 32, MEMORY_TAG_1, "", "", 0);
+                        mBuffer = (char*)MemoryManager::Instance()->Alloc(ROUND_UP(mSize, 32), 32, MEMORY_TAG_1, "", "", 0);
                         memset(mBuffer, 0, ROUND_UP(mSize, 32));
                         mError = WriteAsync(mBuffer, mSize);
                         if (mError != 0) {
@@ -756,7 +756,7 @@ int NandManager::DeleteRequest(const char* name, int& error) {
     return 1;
 }
 
-void NandManager::fn_800A500C(int result, int state) {
+void NandManager::FinishOperation(int result, int state) {
     mState = state;
     switch (state) {
         case STATE_CHECK_END:

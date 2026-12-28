@@ -100,7 +100,7 @@ bool MapLift::Query() {
                     Unit& unit = mUnits[unitNum];
                     unit.mType = 0;
                     unit.mModel = model;
-                    unit.mBasePos = model->fn_80266154().GetTranslation();
+                    unit.mBasePos = model->GetMatrix().GetTranslation();
                     unitNum++;
                 }
                 break;
@@ -181,7 +181,7 @@ void MapLift::LoopExecute() {
     if (mState != mPrevState) {
         int motionIdx = GetMotionIndex(mState);
         if (0 <= motionIdx && motionIdx < MOTION_NUM && mMotionSpeeds[motionIdx] < 0.0f) {
-            mFrame = mMotions[motionIdx].fn_800A08D4();
+            mFrame = mMotions[motionIdx].GetLastFrame();
         } else {
             mFrame = 0.0f;
         }
@@ -194,17 +194,17 @@ void MapLift::LoopExecute() {
     int motionIdx = GetMotionIndex(mState);
     if (0 <= motionIdx && motionIdx < MOTION_NUM) {
         mFrame += mMotionSpeeds[motionIdx];
-        if (mMotions[motionIdx].fn_800A08D4() <= mFrame) {
+        if (mMotions[motionIdx].GetLastFrame() <= mFrame) {
             if (mMotionLoops[motionIdx] != 0) {
-                mFrame -= mMotions[motionIdx].fn_800A08D4();
+                mFrame -= mMotions[motionIdx].GetLastFrame();
             } else {
-                mFrame = mMotions[motionIdx].fn_800A08D4();
+                mFrame = mMotions[motionIdx].GetLastFrame();
                 ScriptParam param(mState + 1);
                 ScriptTrigger(&param);
             }
         } else if (mFrame < 0.0f) {
             if (mMotionLoops[motionIdx] != 0) {
-                mFrame += mMotions[motionIdx].fn_800A08D4();
+                mFrame += mMotions[motionIdx].GetLastFrame();
             } else {
                 mFrame = 0.0f;
                 ScriptParam param(mState + 1);
@@ -296,13 +296,13 @@ void MapLift::Slot26(int state) {
 void MapLift::fn_8042AB58(atn::Vector3& pos, atn::Vector3& prevPos) {
     for (unsigned int i = 0; i < mUnits.size(); i++) {
         if (mUnits[i].mType == 0) {
-            atn::Matrix3x4 mtx = mUnits[i].mModel->fn_80266154();
+            atn::Matrix3x4 mtx = mUnits[i].mModel->GetMatrix();
             mtx.SetTranslation(mUnits[i].mBasePos + pos);
-            mUnits[i].mModel->fn_80316E38(mtx);
+            mUnits[i].mModel->SetMatrix(mtx);
         } else if (mUnits[i].mType == 1) {
             atn::Matrix3x4 mtx = mUnits[i].mBuilding->mInstance.mMtx;
             mtx.SetTranslation(mUnits[i].mBasePos + pos);
-            mUnits[i].mBuilding->mInstance.fn_8009EE30(mtx);
+            mUnits[i].mBuilding->mInstance.SetMatrix(mtx);
         } else if (mUnits[i].mType == 2) {
             mUnits[i].mGimmick->SetPosition(mUnits[i].mBasePos + pos);
         } else if (mUnits[i].mType == 3) {
@@ -322,19 +322,19 @@ void MapLift::fn_8042AE60(int state) {
         mPrevOffset = mCurrentOffset;
         break;
     case 3:
-        mMotions[0].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[0].fn_800A08D4());
+        mMotions[0].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[0].GetLastFrame());
         mCurrentOffset = mMotionBuffer.mTranslation;
         fn_8042AB58(mCurrentOffset, mPrevOffset);
         mPrevOffset = mCurrentOffset;
         break;
     case 5:
-        mMotions[1].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[1].fn_800A08D4());
+        mMotions[1].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[1].GetLastFrame());
         mCurrentOffset = mMotionBuffer.mTranslation;
         fn_8042AB58(mCurrentOffset, mPrevOffset);
         mPrevOffset = mCurrentOffset;
         break;
     case 9:
-        mMotions[4].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[4].fn_800A08D4());
+        mMotions[4].fn_800A04A0(&mMotionBuffer, mMotionNode, mLastFrame, mMotions[4].GetLastFrame());
         mCurrentOffset = mMotionBuffer.mTranslation;
         fn_8042AB58(mCurrentOffset, mPrevOffset);
         mPrevOffset = mCurrentOffset;

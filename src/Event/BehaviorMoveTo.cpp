@@ -19,18 +19,18 @@ int BehaviorMoveTo::vfunc1(Action* action, int mode) {
             Vector3 vec = action->fn_805382C0(1);
             float velocity = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
-            pointMove->fn_80128A30(vec, actor->GetChara()->mPosition, 0.0f, 8);
+            pointMove->SetPosition(vec, actor->GetChara()->mPosition, 0.0f, 8);
             pointMove->mUnk28 = velocity;
-            pointMove->fn_801255C8();
+            pointMove->Start();
             actor->SetUnk18Bit29(0);
         }
         break;
     }
     case 6: {
-        Sequence* sequence = action->fn_805381CC();
-        Actor* actor = sequence->fn_80551D24().Find(action->GetParam(1)->fn_80551D70());
+        Sequence* sequence = action->GetSequence();
+        Actor* actor = sequence->GetActors().Find(action->GetParam(1)->GetActorId());
         if (actor->GetState() == 6) {
-            action->fn_80538DC8(2);
+            action->ParamToWorld(2);
         }
         break;
     }
@@ -51,14 +51,14 @@ int BehaviorMoveTo::vfunc0(Action* action) {
     if (pointMove->mUnk2C != 0 || actor->GetUnk18Bit29() == 1) {
         actor->SetUnk18Bit29(1);
     } else {
-        pointMove->fn_80126214();
+        pointMove->Update();
         Vector3 cur = pointMove->mUnk58;
-        scale = cur.fn_8000D3A4();
+        scale = cur.GetLength();
         if (scale > 1.0f) {
             scale = 1.0f;
         }
         if (scale > 0.10000000149011612f) {
-            localVec = atn::fn_80011034(cur.GetNormalize());
+            localVec = atn::GetRotationFromDirection(cur.GetNormalize());
         }
     }
     float factor = (action->GetParamInt(6) == 0) ? 0.5f : 1.0f;

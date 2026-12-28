@@ -30,7 +30,7 @@ inline void EnemyFieldMagician::SetFieldColli(bool field, bool weak) {
 // Plays an effect of the field in front of the magician.
 inline void EnemyFieldMagician::PlayFieldEfp(int index) {
     atn::Vector3 position = mPosition;
-    position += fn_8014052C() * 10.0f;
+    position += GetFront() * 10.0f;
     position.y += 15.0f;
     atn::eff::nbEffGroup(mUnk15C0, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk15C0[index], position, mRotation, 1.0f);
@@ -174,7 +174,7 @@ void EnemyFieldMagician::LoopExecute() {
         case 7:
             mUnk1610++;
             if (mUnk1610 >= 600) {
-                GameTask::instance_->fn_803750E4(247);
+                GameTask::instance_->SetGlobalFlagOnce(247);
             }
             Update();
             fn_8014C540();
@@ -330,8 +330,8 @@ void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
         } else if (info.mUnk44 == 2) {
             atn::Vector3 direction = info.mUnk28;
             direction.y = 0.0f;
-            direction.fn_800F7FF0();
-            if (direction.fn_801A03E8(-fn_8014052C()) >= 0.0f) {
+            direction.Normalize();
+            if (direction.Dot(-GetFront()) >= 0.0f) {
                 bool weak = mUnk160C > 0;
                 bool damage = false;
                 if (info.mSkill->mType == 1 && info.mSkill->mUnk74[2] < 0.1f) {
@@ -367,13 +367,13 @@ void EnemyFieldMagician::DamagedSub(AttackInfo& info) {
             if (mActionMode == 7 && mCtrlMode == 6 && mUnk560 == 22) {
                 if (info.mUnk10.GetSquareLength() < 16.0f) {
                     if (info.mUnk10.GetSquareLength() < 0.00001f) {
-                        info.mUnk10 = -fn_8014052C();
+                        info.mUnk10 = -GetFront();
                     } else {
-                        info.mUnk10.fn_800F7FF0();
+                        info.mUnk10.Normalize();
                     }
                     info.mUnk10 *= 4.0f;
                 }
-                fn_8015E7A0(info.mUnk10, -1, 0);
+                StartKnockdown(info.mUnk10, -1, 0);
             }
             mActionMode = 0;
         }

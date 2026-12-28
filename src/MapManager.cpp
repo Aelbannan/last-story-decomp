@@ -50,7 +50,7 @@ atn::Scene* MapManager::fn_804914BC(atn::Sphere sphere, void* arg) {
     return static_cast<MapManager*>(arg)->FindScene(sphere);
 }
 
-void MapManager::fn_80491528(const AreaCallback& callback, void* arg) {
+void MapManager::ForEachArea(const AreaCallback& callback, void* arg) {
     for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
         MapTask* map = *it;
         if (mUnk14C == 0 && map->mType == 6) {

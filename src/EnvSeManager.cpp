@@ -88,7 +88,7 @@ bool EnvSeManager::Query() {
 }
 
 void EnvSeManager::LoopExecute() {
-    if (mUnk19C != 0 && !mUnk194.fn_800CB58C()) {
+    if (mUnk19C != 0 && !mUnk194.IsAttachedSound()) {
         mUnk194.Release();
         atn::SE::fn_800C31EC();
         mUnk19C = 0;
@@ -102,8 +102,8 @@ void EnvSeManager::Draw() {
         for (unsigned int i = 0; i < mAreas.size(); i++) {
             EnvSeArea& area = mAreas[i];
             int current = mAreaId == area.mId;
-            atn::DrawHelper::instance_->fn_800629F0(atn::constant::VEC3_ZERO, area.mBox.mHalfSize, 0.0f,
-                                                    current ? 0xFFFF80FF : 0xFF7F407F, &area.mBox.mMatrix);
+            atn::DrawHelper::instance_->DrawBox(atn::constant::VEC3_ZERO, area.mBox.mHalfSize, 0.0f,
+                                                current ? 0xFFFF80FF : 0xFF7F407F, &area.mBox.mMatrix);
             atn::Vector3 screen =
                 atn::RenderManager::instance_->GetScreenPosition(area.mBox.mMatrix.GetTranslation());
             if (0.0f < screen.z && screen.z < 1.0f) {
@@ -202,7 +202,7 @@ void EnvSeManager::fn_8035EA2C() {
                 float distance = offset.GetSquareLength();
                 if (nearestDistance > distance) {
                     atn::Sphere sphere(position, 2.5f);
-                    if (atn::fn_80051CD8(sphere, area.mBox)) {
+                    if (atn::IsOverlap(sphere, area.mBox)) {
                         nearestDistance = distance;
                         nearest = &area;
                     }
@@ -223,7 +223,7 @@ void EnvSeManager::fn_8035ECCC() {
     if (mUnk180 == 1) {
         if (mCurrent.mSoundId != mNext.mSoundId) {
             if (mNext.mSoundId > 0 && mNext.mCrossFade != 0 && mUnk07C == 0) {
-                if (fn_805A38F4(mNext.mName, 2, 1) != 0) {
+                if (CanPlaySound(mNext.mName, 2, 1) != 0) {
                     mUnk180 = 2;
                     atn::SoundManager::instance_->mUnk34D0 = 2;
                     mUnk0B8->Load(mNext.mName, 0);
@@ -260,7 +260,7 @@ void EnvSeManager::fn_8035ECCC() {
         if (mUnk0B4->mUnk08.GetCore() == 0 || !mUnk0B4->mUnk08.fn_800CB538()) {
             mUnk0B4->mUnk08.Release();
             if (mNext.mSoundId > 0 && mUnk07C == 0) {
-                if (fn_805A38F4(mNext.mName, 2, 0) != 0) {
+                if (CanPlaySound(mNext.mName, 2, 0) != 0) {
                     mUnk180 = 2;
                     atn::SoundManager::instance_->mUnk34D0 = 2;
                     mUnk0B8->Load(mNext.mName, 0);
@@ -440,7 +440,7 @@ void EnvSeManager::fn_8035F3D4() {
                             entry.CreateMindows(mFolder);
                         }
                         if (atn::AudioDevice::Order() != 0) {
-                            entry.mSoundId = atn::AudioDevice::Order()->fn_80049B74(entry.mParam.mName);
+                            entry.mSoundId = atn::AudioDevice::Order()->GetSoundId(entry.mParam.mName);
                         } else {
                             entry.mSoundId = 0;
                         }
@@ -489,7 +489,7 @@ void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
         sprintf(mNext.mName, "%s\0", area->mParam.mName);
         mNext.mSoundId = area->mSoundId;
         if (mUnk07C != 0 || (mUnk080 != 0 && atn::AudioDevice::Order() != 0 &&
-                             atn::AudioDevice::Order()->fn_80049B2C(area->mSoundId))) {
+                             atn::AudioDevice::Order()->IsStreamSound(area->mSoundId))) {
             mNext.mSoundId = 0;
         }
         mNext.mVolume = area->mParam.mVolume;
@@ -523,14 +523,14 @@ inline int EnvSeManager::CanPlay(EnvSe& slot) {
     if (atn::AudioDevice::Order() == 0 || atn::SoundManager::instance_ == 0) {
         return 0;
     }
-    if (!atn::AudioDevice::Order()->fn_80049B2C(slot.mParam.mSoundId)) {
+    if (!atn::AudioDevice::Order()->IsStreamSound(slot.mParam.mSoundId)) {
         return 1;
     }
     if (slot.mParam.mUnk40 == 1) {
-        return fn_805A38F4(slot.mParam.mName, 8, 0);
+        return CanPlaySound(slot.mParam.mName, 8, 0);
     }
     if (mUnk0B4->mUnk08.GetCore() == 0 && mUnk0B8->mUnk08.GetCore() == 0) {
-        return fn_805A38F4(slot.mParam.mName, 2, 0);
+        return CanPlaySound(slot.mParam.mName, 2, 0);
     }
     return 0;
 }
@@ -551,7 +551,7 @@ int EnvSeManager::Play(int index) {
         }
         sound.FadeIn(60);
         atn::SoundManager::instance_->mUnk34D0 = 0;
-    } else if (fn_805A38F4(slot.mParam.mName, 8, 0) != 0) {
+    } else if (CanPlaySound(slot.mParam.mName, 8, 0) != 0) {
         if (slot.mParam.mType != EnvSeParam::ENV_SE_TYPE_GLOBAL) {
             GameVoice* voice = GameVoice::instance_;
             sound = voice->fn_803E907C(slot.mParam.mName, slot.mParam.mPosition, slot.mParam.mVolume,
@@ -605,7 +605,7 @@ void EnvSeManager::fn_803605EC(float volume, int frame) {
     if (frame < 60) {
         frame = 60;
     }
-    atn::SoundManager::instance_->fn_800D03AC(2, mUnk184, frame);
+    atn::SoundManager::instance_->SetCategoryVolume(2, mUnk184, frame);
 }
 
 void EnvSeManager::fn_803606CC(int clear, unsigned int bits, int frame) {
@@ -662,14 +662,14 @@ void EnvSeManager::fn_803608A8() {
     if (GameTask::instance_ != 0) {
         unsigned int number = 0;
         if (mUnk0B4 != 0 && mUnk0B4->mUnk08.GetCore() != 0) {
-            number = mUnk0B4->mUnk08.fn_800CB6F8();
+            number = mUnk0B4->mUnk08.GetSoundId();
         }
         if (number == 0) {
             for (unsigned int i = 0; i < mSounds.size(); i++) {
                 EnvSe& slot = mSounds[i];
                 if (slot.mParam.mType == EnvSeParam::ENV_SE_TYPE_GLOBAL && slot.mSound.GetCore() != 0 &&
                     slot.mTask != 0 && slot.mTask->IsPlaying()) {
-                    number = slot.mSound.fn_800CB6F8();
+                    number = slot.mSound.GetSoundId();
                     break;
                 }
             }

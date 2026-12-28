@@ -35,7 +35,7 @@ void ModelDraw::fn_8009E448(const NodeChunk* node) {
     if ((TestAttribute(ModelBase::ATTRIBUTE_8) && RenderConfig::instance_->mShadow.mEnabled) ||
         RenderConfig::instance_->mSelfShadow) {
         // Outside of the frustum of the shadow.
-        if (RenderConfig::instance_->mCullShadowShaders && !RenderManager::instance_->mUnk318.mFrustum.fn_8004FF58(mSphere)) {
+        if (RenderConfig::instance_->mCullShadowShaders && !RenderManager::instance_->mUnk318.mFrustum.IsInside(mSphere)) {
             hasShadow = 0;
         }
     }

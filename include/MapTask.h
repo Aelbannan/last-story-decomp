@@ -21,9 +21,11 @@
 namespace gs {
 struct CameraBox;
 }
-struct MapIdTable;
 class MapPartsArea;
 class MapPartsBase;
+namespace db {
+struct MapIDTable;
+}
 
 // One loaded map. sizeof 0x120 (allocations in 0x8049D68C and 0x8049D704), primary vtable 0x80790740.
 // 0x8049D704 creates a TownTask instead for maps of type 1.
@@ -77,7 +79,7 @@ public:
     void fn_8049E480();  // 0x8049E480: gives the parts the scenes of the current area
     void fn_8049ED90();  // 0x8049ED90: sets the render settings back and reads the map file
     // Loads the camera settings of a level; a negative second argument keeps the last one.
-    void fn_804A04AC(int level, int a, int b, const gs::CameraBox* box);
+    void SetCameraLevel(int level, int a, int b, const gs::CameraBox* box);  // 0x804A04AC, name descriptive
     // Freezes the parts that hide the view from the position, or melts all of them.
     void fn_804A0580(int show, const atn::Vector3& position);                        // 0x804A0580
     MapLocatorInstance* fn_804A0614(const std::string& name);               // 0x804A0614, 0 if there is none
@@ -109,7 +111,7 @@ public:
     int mType;                                       // +0x048: 0 wd, 1 tw, 2 dg, 3 and 4 mp
     int mId;                                         // +0x04C
     int mSubId;                                      // +0x050
-    const MapIdTable* mConfig;                       // +0x054: 0 if there is none
+    const db::MapIDTable* mConfig;                   // +0x054: 0 if there is none
     atn::LH_Binary mMapFile;                         // +0x058: /database/map/%s.map or .twn
     atn::LH_Binary mCameraFile;                      // +0x060: /database/camera/%s.csv
     atn::LH_Xsca mAmbientCamera;                     // +0x068: /camera/ambient/%s.xsca

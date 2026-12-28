@@ -53,12 +53,12 @@ static inline bool IsMagicFull(const CharaTask* chara) {
 }
 
 static inline bool CanUseMagic(const CharaTask* chara) {
-    return !chara->mStatus.fn_8013A16C(4) && IsMagicFull(chara);
+    return !chara->mStatus.CheckCondition(4) && IsMagicFull(chara);
 }
 
 // Sector of 45 degrees that a direction points into, 0 to 7.
 int fn_805A6D24(const atn::Vector3 direction) {
-    atn::Vector3 rotation = atn::fn_80011034(direction);
+    atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
     float angle = atn::NormalizeAngle(rotation.y);
     float step = (float)M_PI / 8.0f;
     int sector = 8;
@@ -84,7 +84,7 @@ int fn_805A6D24(const atn::Vector3 direction) {
     return sector;
 }
 
-atn::SoundHandle fn_805A70D8(int no, float volume) {
+atn::SoundHandle PlayTacViewSe(int no, float volume) {  // 0x805A70D8, name descriptive
     static const char* const NAMES[] = {
         "SE_UICOM_004", "SE_UICOM_001", "SE_UICOM_002", "SE_UICOM_045", "SE_UICOM_027",
         "SE_UICOM_013", "SE_UICOM_030", "SE_UICOM_032", "SE_UICOM_033", "SE_UICOM_024",
@@ -195,7 +195,7 @@ bool TacView::Query() {
 inline void TacView::CancelCommand(BattleCharaTask* chara) {
     if (!mCommands.empty()) {
         if (mCommands.back().mUnk4C >= 0) {
-            AIManager::Instance()->fn_80018608(chara, 0);
+            AIManager::Instance()->RemoveTarget(chara, 0);
             chara->mNextAction.mUnk00 = 0;
             fn_805ADF54(chara);
             if (mCommands.back().mUnk0C != 0 || mCommands.back().mUnk10 != 0) {
@@ -252,7 +252,7 @@ void TacView::LoopExecute() {
                 } else {
                     SelectTarget(0);
                 }
-                fn_805A70D8(8, 1.0f);
+                PlayTacViewSe(8, 1.0f);
             } else {
                 NextCommand();
             }
@@ -302,10 +302,10 @@ void TacView::LoopExecute() {
                 mUnk15B0.SetSelected(direction >= 0 ? mUnk15B0.mArrows[direction] : 0);
                 if (mUnk15B0.mSelected != 0) {
                     mUnkA84 = 15;
-                    fn_805A70D8(1, 1.0f);
+                    PlayTacViewSe(1, 1.0f);
                 } else {
                     mUnkA84 = 1;
-                    fn_805A70D8(4, 1.0f);
+                    PlayTacViewSe(4, 1.0f);
                 }
             } else if (isCanceled) {
                 if (--mUnk158C >= 0) {
@@ -321,35 +321,35 @@ void TacView::LoopExecute() {
                 } else {
                     fn_805AA738();
                 }
-                fn_805A70D8(2, 1.0f);
+                PlayTacViewSe(2, 1.0f);
             }
             float offset = 0.0f;
             if (GameUI::instance_ != 0) {
                 offset = 60.0f * GameUI::instance_->fn_803E4A48();
             }
-            lbl_8087F580->fn_804A5E40(10, atn::Vector3(0.0f, -offset, 0.0f), 0);
-            lbl_8087F580->fn_804A5E40(11, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            lbl_8087F580->AddButtonHint(10, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            lbl_8087F580->AddButtonHint(11, atn::Vector3(0.0f, -offset, 0.0f), 0);
         }
     } else if (mMode == 1) {
         camera.fn_80390A88();
-        if (mUnk1598 == 0 && (mUnk159C - camera.mUnk8A4).fn_801C3910() > 2.0f && !IsUnk15A8()) {
+        if (mUnk1598 == 0 && (mUnk159C - camera.mUnk8A4).GetLengthXZ() > 2.0f && !IsUnk15A8()) {
             mUnk1598 = 1;
         }
         GameCamera::Param param = camera.mBirdViewParam;
         camera.mUnk4B4.End();
         camera.Update();
-        if (Config::instance_->mUnk48C.fn_801231D0(0)) {
+        if (Config::instance_->mUnk48C.Press(0)) {
             AIManager::Instance()->fn_800183E0(mUnk54.mUnk00, mUnk48.mUnk04, mUnk54.mUnk54[mUnk54.mUnk4C], 0);
             mUnk15D8.mUnk00 = 0;
             NextCommand();
-            fn_805A70D8(1, 1.0f);
-        } else if (Config::instance_->mUnk48C.fn_801231D0(1)) {
+            PlayTacViewSe(1, 1.0f);
+        } else if (Config::instance_->mUnk48C.Press(1)) {
             mUnk15D8.mUnk00 = 0;
             SetMode(0);
             SelectTarget(mUnk158C);
             CancelCommand(mUnk48.mUnk04);
             mUnk15B0.SetSelected(0);
-            fn_805A70D8(2, 1.0f);
+            PlayTacViewSe(2, 1.0f);
         }
     } else if (mMode == 4) {
         camera.fn_80390A88();
@@ -358,31 +358,31 @@ void TacView::LoopExecute() {
         camera.mUnk4B4.End();
         camera.Update();
         if (mUnk1598 != 0 && mUnk16C0.GetCore() == 0) {
-            mUnk16C0 = fn_805A70D8(6, 1.0f);
+            mUnk16C0 = PlayTacViewSe(6, 1.0f);
         }
         float offset = 0.0f;
         if (GameUI::instance_ != 0) {
             offset = 60.0f * GameUI::instance_->fn_803E4A48();
         }
         if (mUnk48.mUnk04 == 0) {
-            lbl_8087F580->fn_804A5E40(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
+            lbl_8087F580->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
         } else {
             const db::Skill* skill = mUnk54.GetSkill();
             switch (db::GetPlayerTypeFromCharaId(mUnk48.mUnk04->mCharaId)) {
                 case 0:
-                    lbl_8087F580->fn_804A5E40(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                    lbl_8087F580->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     break;
                 case 2:
                 case 3:
                     if (skill == 0 || fn_8021A77C(skill)) {
-                        lbl_8087F580->fn_804A5E40(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                        lbl_8087F580->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     } else {
-                        lbl_8087F580->fn_804A5E40(13, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                        lbl_8087F580->AddButtonHint(13, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     }
                     break;
                 case 4:
                 case 6:
-                    lbl_8087F580->fn_804A5E40(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
+                    lbl_8087F580->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     break;
             }
         }
@@ -392,10 +392,10 @@ void TacView::LoopExecute() {
                 isDecided = IsAreaReleased() || IsAreaPressed();
                 break;
             case 1:
-                isDecided = IsAreaMoved() && Config::instance_->mUnk48C.fn_801231D0(0);
+                isDecided = IsAreaMoved() && Config::instance_->mUnk48C.Press(0);
                 break;
             case 2:
-                isDecided = Config::instance_->mUnk48C.fn_801231D0(0);
+                isDecided = Config::instance_->mUnk48C.Press(0);
                 break;
         }
         if (isDecided) {
@@ -407,7 +407,7 @@ void TacView::LoopExecute() {
                 command.mUnk0C.y = player->mPosition.y;
                 player->mNextAction = command;
                 fn_805AA738();
-                fn_805A70D8(5, 1.0f);
+                PlayTacViewSe(5, 1.0f);
                 mUnk1594++;
             } else {
                 const db::Skill* skill = mUnk54.GetSkill();
@@ -432,11 +432,11 @@ void TacView::LoopExecute() {
                 }
                 mUnk48.mUnk04->SetNextAction(command);
                 mUnk15D8.mUnk00 = 0;
-                fn_805A70D8(1, 1.0f);
+                PlayTacViewSe(1, 1.0f);
                 NextCommand();
             }
             mUnk159C = camera.mUnk8A4;
-        } else if (Config::instance_->mUnk48C.fn_801231D0(1)) {
+        } else if (Config::instance_->mUnk48C.Press(1)) {
             if (!mUnk15D8.mUnk14) {
                 fn_805AA738();
                 GameTask::Order()->mUnk5674 = 0;
@@ -445,7 +445,7 @@ void TacView::LoopExecute() {
                 SetMode(0);
                 SelectTarget(mUnk158C);
                 mUnk15B0.SetSelected(0);
-                fn_805A70D8(2, 1.0f);
+                PlayTacViewSe(2, 1.0f);
                 mUnk159C = camera.mUnk8A4;
             }
         }
@@ -459,7 +459,7 @@ void TacView::LoopExecute() {
         }
         if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
             mUnkA7C = 20;
-            fn_805A70D8(3, 1.0f);
+            PlayTacViewSe(3, 1.0f);
             mUnk1594++;
             fn_805ADDD8(0);
             int hasCommand = 0;
@@ -476,12 +476,12 @@ void TacView::LoopExecute() {
                     if (command.mUnk94 != 0 && SkillEffectManager::instance_ != 0) {
                         for (int j = 0; j < 4; j++) {
                             if (command.mUnk64[j] == 4 && command.mUnk54[j] != 0) {
-                                SkillEffectManager::GetInstance()->fn_8059C2AC(command.mUnk00, command.mUnk54[j]);
+                                SkillEffectManager::GetInstance()->Stop(command.mUnk00, command.mUnk54[j]);
                             }
                         }
                         for (int j = 0; j < COMMON_SKILL_NUM; j++) {
                             if (COMMON_SKILL_ID[j] > 0) {
-                                SkillEffectManager::GetInstance()->fn_8059C2AC(command.mUnk00, db::GetSkill(COMMON_SKILL_ID[j]));
+                                SkillEffectManager::GetInstance()->Stop(command.mUnk00, db::GetSkill(COMMON_SKILL_ID[j]));
                             }
                         }
                     }
@@ -499,10 +499,10 @@ void TacView::LoopExecute() {
             }
             SelectTarget(mUnk158C);
             CancelCommand(mUnk48.mUnk04);
-            fn_805A70D8(2, 1.0f);
+            PlayTacViewSe(2, 1.0f);
         }
     }
-    if (Config::instance_->mUnk48C.fn_801231D0(46)) {
+    if (Config::instance_->mUnk48C.Press(46)) {
         mUnk1590 = (mUnk1590 + 1) % 2;
         GameUI::instance_->fn_803D8344();
     }
@@ -538,8 +538,8 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
         mUnk54.mUnk10 = chara->mSkill;
     }
     mUnk54.mUnk14 = chara->fn_8017AC08();
-    if (AIManager::Instance() != 0 && AIManager::Instance()->fn_800185B4(chara, 0) != 0) {
-        mUnk54.mUnk18 = *AIManager::Instance()->fn_800185B4(chara, 0);
+    if (AIManager::Instance() != 0 && AIManager::Instance()->FindTarget(chara, 0) != 0) {
+        mUnk54.mUnk18 = *AIManager::Instance()->FindTarget(chara, 0);
     } else {
         mUnk54.mUnk18.fn_8003E918();
     }
@@ -611,12 +611,12 @@ void TacView::fn_805A96D8(BattleCharaTask* chara, int direction) {
     } else {
         int no = kind - 6;
         if (no == 0 || no == 1) {
-            AIManager::Instance()->fn_80018608(owner, 0);
+            AIManager::Instance()->RemoveTarget(owner, 0);
             BattleCharaTask::NextActionCommand command(7);
             command.mUnk18 = skill->mId;
             chara->SetNextAction(command);
         } else if (no == 2) {
-            AiTarget* aiTarget = AIManager::Instance() != 0 ? AIManager::Instance()->fn_800185B4(owner, 0) : 0;
+            AiTarget* aiTarget = AIManager::Instance() != 0 ? AIManager::Instance()->FindTarget(owner, 0) : 0;
             if (aiTarget != 0 && aiTarget->mSkill != 0 && aiTarget->mSkill->mId == 20413) {
                 mUnk54.mUnk94 = 0;
             }
@@ -838,7 +838,7 @@ int TacView::fn_805AA394(const BattleCharaTask* chara) const {
 void TacView::fn_805AA4CC(SkillEffect* effect) {
     CharaTask* chara = effect->mTarget;
     chara->mUnk12A9_01 = 0;
-    chara->fn_80178864(effect->mSkill, chara);
+    chara->RemoveBufferedSkill(effect->mSkill, chara);
 }
 
 void TacView::fn_805AA4E8() {
@@ -866,8 +866,8 @@ void TacView::fn_805AA4E8() {
     SelectTarget(mUnk158C);
     fn_805ADDD8(0);
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->fn_803750E4(187);
-        GameTask::instance_->fn_803750E4(188);
+        GameTask::instance_->SetGlobalFlagOnce(187);
+        GameTask::instance_->SetGlobalFlagOnce(188);
     }
     if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_0) ||
         atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_1) ||
@@ -905,7 +905,7 @@ void TacView::fn_805AA830(atn::Vector3& position) {
     if (move.GetSquareLength() > 4.0f) {
         move *= 0.3f;
         if (move.GetSquareLength() < 4.0f) {
-            move.fn_800F7FF0();
+            move.Normalize();
             move *= 2.0f;
         }
     } else {
@@ -1001,9 +1001,9 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
             if (direction.GetSquareLength() < 0.09f) {
                 direction *= 0.0f;
             } else {
-                direction.fn_800F7FF0();
+                direction.Normalize();
             }
-            direction.fn_80011410(atn::RotMatrixY(-GameTask::instance_->mCamera.mUnk8A0));
+            direction.Transform(atn::RotMatrixY(-GameTask::instance_->mCamera.mUnk8A0));
             int sector = fn_805A6D24(direction);
             if (sector == 8) {
                 return;
@@ -1020,13 +1020,13 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                     if (target.mUnk00 == 2) {
                         continue;
                     }
-                    if (mMode == 1 && target.mUnk00 == 0 && mUnk54.mUnk00->fn_8016F3D0(target.mUnk04, 1)) {
+                    if (mMode == 1 && target.mUnk00 == 0 && mUnk54.mUnk00->IsSameSide(target.mUnk04, 1)) {
                         continue;
                     }
                     atn::Vector3 offset = target.fn_805AE13C() - position;
                     float length = offset.GetSquareLengthXZ();
                     if (length > 0.0f) {
-                        offset.fn_800F7FF0();
+                        offset.Normalize();
                     }
                     int no = fn_805A6D24(offset);
                     if (no != 8 && length < lengths[no]) {
@@ -1037,7 +1037,7 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                 if (targets[sector] != 0) {
                     mUnk48 = *targets[sector];
                     mUnkA80 = 10;
-                    fn_805A70D8(8, 1.0f);
+                    PlayTacViewSe(8, 1.0f);
                 }
             } else {
                 for (unsigned int i = 0; i < mTargets.size(); i++) {
@@ -1049,12 +1049,12 @@ void TacView::fn_805AA950(const atn::Vector3& position, const atn::Vector3& move
                             if (next == 0) {
                                 continue;
                             }
-                            if (mMode == 1 && next->mUnk00 == 0 && mUnk54.mUnk00->fn_8016F3D0(next->mUnk04, 1)) {
+                            if (mMode == 1 && next->mUnk00 == 0 && mUnk54.mUnk00->IsSameSide(next->mUnk04, 1)) {
                                 continue;
                             }
                             mUnk48 = *next;
                             mUnkA80 = 10;
-                            fn_805A70D8(8, 1.0f);
+                            PlayTacViewSe(8, 1.0f);
                             return;
                         }
                         return;
@@ -1082,17 +1082,17 @@ void TacView::fn_805AB82C(int mode) {
         atn::SimpleVector<BattleCharaTask*> list;
         if (PlayerManager::Order() != 0) {
             list.push_back(leader);
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(0));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(2));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(3));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(6));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(1));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(9));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(10));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(4));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(5));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(11));
-            fn_805AB1DC(list, PlayerManager::Order()->fn_8054A340(14));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(0));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(2));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(3));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(6));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(1));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(9));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(10));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(4));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(5));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(11));
+            fn_805AB1DC(list, PlayerManager::Order()->GetPlayerByType(14));
         }
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             for (int i = 0; GUEST_ID[i] > 0; i++) {
@@ -1106,8 +1106,8 @@ void TacView::fn_805AB82C(int mode) {
             BattleCharaTask* chara = list[i];
             if (chara != 0 && !chara->IsFreezeTask() && !chara->IsUnkJ() && chara->GetUnkC54() &&
                 (!chara->GetStatus()->GetUnk0C_20() || chara->GetStatus()->mUnk224 > 0) &&
-                !chara->GetStatus()->fn_8013A16C(0x100) && !chara->GetStatus()->fn_8013A16C(0x10000) &&
-                (!chara->GetStatus()->fn_8013A16C(0x40) || chara->GetUnkF94()) &&
+                !chara->GetStatus()->CheckCondition(0x100) && !chara->GetStatus()->CheckCondition(0x10000) &&
+                (!chara->GetStatus()->CheckCondition(0x40) || chara->GetUnkF94()) &&
                 (leader == 0 || leader->GetAIData()->mUnkB4 <= 0 || chara->GetAIData()->mUnkB4 <= 0 ||
                  leader->GetAIData()->mUnkB4 == chara->GetAIData()->mUnkB4)) {
                 UnkA8C target;
@@ -1139,7 +1139,7 @@ void TacView::fn_805AB82C(int mode) {
             atn::Vector3 offset = other.fn_805AE13C() - target.fn_805AE13C();
             float length = offset.GetSquareLengthXZ();
             if (length > 0.0f) {
-                offset.fn_800F7FF0();
+                offset.Normalize();
             }
             int sector = fn_805A6D24(offset);
             if (sector != 8 && length < lengths[sector]) {
@@ -1196,8 +1196,8 @@ void TacView::fn_805ABE78() {
             if (mUnk54.mUnk50[0]) {
                 mUnk54.mUnk50[0] = CanUseMagic(chara);
             }
-            mUnk54.mUnk50[1] = !chara->mStatus.fn_8013A16C(4);
-            mUnk54.mUnk50[2] = !chara->mStatus.fn_8013A16C(4);
+            mUnk54.mUnk50[1] = !chara->mStatus.CheckCondition(4);
+            mUnk54.mUnk50[2] = !chara->mStatus.CheckCondition(4);
             mUnk54.mUnk84[0] = 2;
             mUnk54.mUnk84[1] = 9;
             mUnk54.mUnk84[2] = 3;
@@ -1220,8 +1220,8 @@ void TacView::fn_805ABE78() {
             if (mUnk54.mUnk50[0]) {
                 mUnk54.mUnk50[0] = CanUseMagic(chara);
             }
-            mUnk54.mUnk50[1] = !chara->mStatus.fn_8013A16C(4);
-            mUnk54.mUnk50[2] = !chara->mStatus.fn_8013A16C(4);
+            mUnk54.mUnk50[1] = !chara->mStatus.CheckCondition(4);
+            mUnk54.mUnk50[2] = !chara->mStatus.CheckCondition(4);
             mUnk54.mUnk84[0] = 5;
             mUnk54.mUnk84[1] = 5;
             mUnk54.mUnk84[2] = 4;
@@ -1232,8 +1232,8 @@ void TacView::fn_805ABE78() {
             if (mUnk54.mUnk50[0]) {
                 mUnk54.mUnk50[0] = CanUseMagic(chara);
             }
-            mUnk54.mUnk50[1] = !chara->mStatus.fn_8013A16C(4);
-            mUnk54.mUnk50[2] = !chara->mStatus.fn_8013A16C(4);
+            mUnk54.mUnk50[1] = !chara->mStatus.CheckCondition(4);
+            mUnk54.mUnk50[2] = !chara->mStatus.CheckCondition(4);
             mUnk54.mUnk84[0] = 3;
             mUnk54.mUnk84[1] = 3;
             mUnk54.mUnk84[2] = 7;
@@ -1244,7 +1244,7 @@ void TacView::fn_805ABE78() {
             if (mUnk54.mUnk50[0]) {
                 mUnk54.mUnk50[0] = CanUseMagic(chara);
             }
-            mUnk54.mUnk50[1] = !chara->mStatus.fn_8013A16C(4);
+            mUnk54.mUnk50[1] = !chara->mStatus.CheckCondition(4);
             mUnk54.mUnk84[0] = 6;
             mUnk54.mUnk84[1] = 6;
             mUnk54.mUnk84[2] = 0;
@@ -1264,7 +1264,7 @@ void TacView::fn_805ABE78() {
                 case 2: {
                     mUnk54.mUnk64[1] = 1;
                     mUnk54.mUnk74[1] = 0;
-                    mUnk54.mUnk50[1] = !chara->mStatus.fn_8013A16C(4);
+                    mUnk54.mUnk50[1] = !chara->mStatus.CheckCondition(4);
                     const db::Skill* skill = db::GetSkill(chara->mStatus.mUnk2CC[0].mUnk00[0]);
                     if (skill != 0 && skill->mUnk74[1] > 0.0f) {
                         mUnk54.mUnk84[1] = 6;
@@ -1277,7 +1277,7 @@ void TacView::fn_805ABE78() {
                 case 3:
                     mUnk54.mUnk64[1] = 3;
                     mUnk54.mUnk74[1] = 0;
-                    mUnk54.mUnk50[1] = !chara->mStatus.fn_8013A16C(4);
+                    mUnk54.mUnk50[1] = !chara->mStatus.CheckCondition(4);
                     mUnk54.mUnk84[1] = 3;
                     mUnk54.mUnk50[2] = false;
                     break;
@@ -1322,7 +1322,7 @@ void TacView::fn_805ABE78() {
                     int id = chara->mStatus.mUnk2CC[mUnk54.mUnk74[i]].mUnk00[0];
                     mUnk54.mUnk54[i] = id > 0 ? db::GetSkill(id) : 0;
                 } else {
-                    mUnk54.mUnk54[i] = fn_80219344(chara, kind);
+                    mUnk54.mUnk54[i] = GetCharaSkill(chara, kind);
                 }
             } else {
                 if (mUnk54.mUnk74[i] >= 0) {
@@ -1378,7 +1378,7 @@ void TacView::fn_805AC75C() {
                 mUnk15B0.mHpFlash->GetVars().SetVariableFloat("fade", fade);
             }
 
-            const CharaIdTable* table = chara->GetIdTable();
+            const db::CharaIdTable* table = chara->GetIdTable();
             if (table != 0) {
                 mUnk15B0.mFace->MeltTask();
                 mUnk15B0.mFace->GetVars().SetVariableString("chara_name", table->mShortName);
@@ -1389,7 +1389,7 @@ void TacView::fn_805AC75C() {
             float rate = chara->mStatus.mHP / chara->mStatus.mUnkE8.mUnk84;
             int life = chara->mStatus.mUnk224;
             int count = chara->mStatus.GetUnk300();
-            mUnk15B0.mSelect->fn_801F4CB4("nowHP", hp, 0);
+            mUnk15B0.mSelect->SetVInt("nowHP", hp, 0);
             mUnk15B0.mSelect->GetVars().SetVariableFloat("hpRate", rate);
             if (rate < 0.3f) {
                 mUnk15B0.mHpFlash->MeltTask();
@@ -1596,16 +1596,16 @@ void TacView::fn_805AE038(SkillEffect* effect) {
         const Unk48& current = mUnk15D8.GetUnk18();
         if (!current.fn_805AB1C4() || (current.mUnk00 == 1 && current.mUnk08 != effect)) {
             if (effect->mOwner->mType == 2) {
-                fn_805A70D8(8, 1.0f);
+                PlayTacViewSe(8, 1.0f);
             } else {
-                fn_805A70D8(7, 1.0f);
+                PlayTacViewSe(7, 1.0f);
             }
         }
         mUnk15D8.mUnk18.mUnk00 = 1;
         mUnk15D8.mUnk18.mUnk08 = effect;
     } else {
         if (mUnk15D8.mUnk18.mUnk00 != 2) {
-            fn_805A70D8(9, 1.0f);
+            PlayTacViewSe(9, 1.0f);
         }
         mUnk15D8.mUnk18.Clear();
     }
@@ -1613,7 +1613,7 @@ void TacView::fn_805AE038(SkillEffect* effect) {
 
 atn::Vector3 TacView::Unk48::fn_805AE13C() const {
     if (mUnk00 == 0) {
-        return mUnk04->fn_801781B0();
+        return mUnk04->GetCapsuleCenter();
     }
     if (mUnk00 == 1) {
         return mUnk08->mPosition;

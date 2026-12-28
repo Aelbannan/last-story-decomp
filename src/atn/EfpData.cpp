@@ -43,7 +43,7 @@ int EfpData::fn_80243814(char* buffer, unsigned int size) {
 }
 
 // 0x802438C4
-EfpData::Entry& EfpData::fn_802438C4(unsigned int no) {
+EfpData::Entry& EfpData::GetEntry(unsigned int no) {
     return mEntries[no];
 }
 
@@ -64,46 +64,46 @@ void EfpData::fn_802438D4(const char* text, unsigned int size) {
             switch (state) {
                 case STATE_SEQUENCE:
                     if (name == "EffectSequencer") {
-                        version = atoi(reader.fn_800E114C(0).c_str());
+                        version = atoi(reader.GetAttribute(0).c_str());
                     } else if (name == "EffectLine") {
-                        mEntries.Create(atoi(reader.fn_800E114C(0).c_str()), MEMORY_TAG_7, "EffectLine");
+                        mEntries.Create(atoi(reader.GetAttribute(0).c_str()), MEMORY_TAG_7, "EffectLine");
                     } else if (name == "Effect") {
                         char path[256];
-                        sprintf(path, "%s", reader.fn_800E114C(0).c_str());
-                        fn_802438C4(no).mFile.LoadRequest(path);
-                        fn_802438C4(no).mUnk00 = atoi(reader.fn_800E114C(1).c_str());
+                        sprintf(path, "%s", reader.GetAttribute(0).c_str());
+                        GetEntry(no).mFile.LoadRequest(path);
+                        GetEntry(no).mUnk00 = atoi(reader.GetAttribute(1).c_str());
                         state = STATE_EFFECT;
                     }
                     break;
                 case STATE_EFFECT:
                     if (name == "Frame") {
-                        fn_802438C4(no).mStart = atoi(reader.fn_800E114C(0).c_str());
-                        fn_802438C4(no).mEnd = atoi(reader.fn_800E114C(1).c_str());
-                        mUnk10 = mUnk10 > fn_802438C4(no).mEnd ? mUnk10 : fn_802438C4(no).mEnd;
+                        GetEntry(no).mStart = atoi(reader.GetAttribute(0).c_str());
+                        GetEntry(no).mEnd = atoi(reader.GetAttribute(1).c_str());
+                        mUnk10 = mUnk10 > GetEntry(no).mEnd ? mUnk10 : GetEntry(no).mEnd;
                     } else if (name == "Pos") {
-                        fn_802438C4(no).mPosition.x = atof(reader.fn_800E114C(0).c_str());
-                        fn_802438C4(no).mPosition.y = atof(reader.fn_800E114C(1).c_str());
-                        fn_802438C4(no).mPosition.z = atof(reader.fn_800E114C(2).c_str());
+                        GetEntry(no).mPosition.x = atof(reader.GetAttribute(0).c_str());
+                        GetEntry(no).mPosition.y = atof(reader.GetAttribute(1).c_str());
+                        GetEntry(no).mPosition.z = atof(reader.GetAttribute(2).c_str());
                     } else if (name == "Rot") {
-                        fn_802438C4(no).mRotation.x = atof(reader.fn_800E114C(0).c_str());
-                        fn_802438C4(no).mRotation.y = atof(reader.fn_800E114C(1).c_str());
-                        fn_802438C4(no).mRotation.z = atof(reader.fn_800E114C(2).c_str());
-                        fn_80243EF8(fn_802438C4(no).mRotation);
+                        GetEntry(no).mRotation.x = atof(reader.GetAttribute(0).c_str());
+                        GetEntry(no).mRotation.y = atof(reader.GetAttribute(1).c_str());
+                        GetEntry(no).mRotation.z = atof(reader.GetAttribute(2).c_str());
+                        DegreeToRadian(GetEntry(no).mRotation);
                     } else if (name == "Scl") {
-                        fn_802438C4(no).mScale = atof(reader.fn_800E114C(0).c_str());
+                        GetEntry(no).mScale = atof(reader.GetAttribute(0).c_str());
                     } else if (name == "Color") {
-                        fn_802438C4(no).mColor.a = atof(reader.fn_800E114C(0).c_str());
-                        fn_802438C4(no).mColor.r = atof(reader.fn_800E114C(1).c_str());
-                        fn_802438C4(no).mColor.g = atof(reader.fn_800E114C(2).c_str());
-                        fn_802438C4(no).mColor.b = atof(reader.fn_800E114C(3).c_str());
+                        GetEntry(no).mColor.a = atof(reader.GetAttribute(0).c_str());
+                        GetEntry(no).mColor.r = atof(reader.GetAttribute(1).c_str());
+                        GetEntry(no).mColor.g = atof(reader.GetAttribute(2).c_str());
+                        GetEntry(no).mColor.b = atof(reader.GetAttribute(3).c_str());
                     } else if (name == "Parent") {
-                        fn_802438C4(no).mType = atoi(reader.fn_800E114C(0).c_str());
-                        std::string node = reader.fn_800E114C(1);
-                        fn_802438C4(no).mNodeId = crc32(node.c_str());
-                        fn_802438C4(no).mUnk40 = atoi(reader.fn_800E114C(3).c_str());
-                        fn_802438C4(no).mUnk44 = atoi(reader.fn_800E114C(4).c_str());
-                        if (version < 2 && fn_802438C4(no).mUnk44 == 0) {
-                            fn_802438C4(no).mUnk44 = -1;
+                        GetEntry(no).mType = atoi(reader.GetAttribute(0).c_str());
+                        std::string node = reader.GetAttribute(1);
+                        GetEntry(no).mNodeId = crc32(node.c_str());
+                        GetEntry(no).mUnk40 = atoi(reader.GetAttribute(3).c_str());
+                        GetEntry(no).mUnk44 = atoi(reader.GetAttribute(4).c_str());
+                        if (version < 2 && GetEntry(no).mUnk44 == 0) {
+                            GetEntry(no).mUnk44 = -1;
                         }
                     } else if (name == "Throw") {
                         state = STATE_THROW;

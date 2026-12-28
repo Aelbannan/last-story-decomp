@@ -16,7 +16,7 @@ extern MP::D2AMpMenuFriend* lbl_8087F5B0;
 namespace MP {
 
 // List of the friends: adds one by the key and deletes one. sizeof 0x3B8 (0x804B6988). The class name is from RTTI;
-// member names are descriptive, method names are unknown and keep their address.
+// member names are descriptive, method names are descriptive or keep their address.
 class D2AMpMenuFriend : public atn::Task {
 public:
     static D2AMpMenuFriend* GetInstance() { return lbl_8087F5B0; }  // 0x804D5FB4, weak
@@ -41,7 +41,7 @@ public:
         STATE_END = 6
     };
 
-    void fn_804B6F08(int state);          // 0x804B6F08: next state
+    void SetState(int state);             // 0x804B6F08, name descriptive: next state
     void fn_804B76F4();                   // 0x804B76F4: ends the previous state
     void fn_804B79F4();                   // 0x804B79F4: input of the list
     void fn_804B7F88();                   // 0x804B7F88: input of the question

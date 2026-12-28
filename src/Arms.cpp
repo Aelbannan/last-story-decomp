@@ -23,7 +23,7 @@ Arms::Arms(int category, int number, int c, CharaTask* owner, int e)
       mScale(1.0f, 1.0f, 1.0f), mOwner(owner), mShotNodeNo(-1), mState(3), mUnk288(-1), mUnk28C(0), mEfpPlaying(0),
       mEffect(0) {
     mMtx.SetIdentity();
-    mParam = fn_80206B14(mCategory, mNumber);
+    mParam = GetArmsParam(mCategory, mNumber);
     mEffect = fn_802072AC(mCategory, mNumber);
     if (mParam->mUnk8C.size() != 0) {
         std::string name = atn::FileGetNameWithoutExtension(mParam->mUnk8C.c_str());
@@ -38,7 +38,7 @@ Arms::Arms(int category, int number, int c, CharaTask* owner, int e)
 }
 
 Arms::~Arms() {
-    fn_80044E0C(0);
+    StopEfp(0);
 }
 
 int Arms::VFunc01() {
@@ -88,9 +88,9 @@ void Arms::fn_8004439C() {
         } else if (strcmp(cell, "MODEL_LOD") == 0) {
             strcpy(name, csv.GetNextCell());
             if (strcmp(material, "") == 0) {
-                mModel.fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+                mModel.AddLod(name, 0, atn::atof(csv.GetNextCell()));
             } else {
-                mModel.fn_80092F1C(name, material, atn::atof(csv.GetNextCell()));
+                mModel.AddLod(name, material, atn::atof(csv.GetNextCell()));
             }
         } else if (strcmp(cell, "ROTATION") == 0) {
             mRotation.x = atn::atof(csv.GetNextCell());
@@ -125,8 +125,8 @@ void Arms::VFunc02() {
     atn::Matrix3x4 matrix = mParentMtx != 0 ? *mParentMtx : lbl_807C7060;
     matrix = matrix * mMtx;
     matrix.RotateYXZ(mRotation);
-    matrix.fn_80372754(mScale);
-    mModel.fn_80316E38(matrix);
+    matrix.Scale(mScale);
+    mModel.SetMatrix(matrix);
     if (mModel.mLod[0].mChunk != 0) {
         mModel.CalcMatrixStack(0, 0);
     }
@@ -164,7 +164,7 @@ int Arms::fn_80044C50(const CharaTask* chara) const {
     return result;
 }
 
-void Arms::fn_80044CCC() {
+void Arms::PlayEfp() {
     if (mEfp && !mEfpPlaying && atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->mDirector.mUnk6C = 2;
         // The key is only compared; here it is the model, although the declaration says atn::Task.
@@ -175,7 +175,7 @@ void Arms::fn_80044CCC() {
     }
 }
 
-void Arms::fn_80044E0C(unsigned int a) {
+void Arms::StopEfp(unsigned int a) {
     if (mEfpPlaying && atn::EffectManager::instance_ != 0) {
         atn::EffectManager::instance_->mDirector.mUnk6C = 2;
         atn::EffectManager::instance_->GroupClear(&mModel, 0, a);

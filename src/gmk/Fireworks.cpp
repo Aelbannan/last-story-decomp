@@ -51,9 +51,9 @@ Fireworks::Fireworks(atn::Task* parent, int id, int no)
 }
 
 Fireworks::~Fireworks() {
-    atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(0);
+    atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
     if (MapManager::instance_ != 0) {
-        MapManager::instance_->fn_80491528(fn_8041CD24, 0);
+        MapManager::instance_->ForEachArea(fn_8041CD24, 0);
     }
 }
 
@@ -66,10 +66,10 @@ bool Fireworks::Query() {
 }
 
 void Fireworks::Slot8() {
-    atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(&mLight);
-    atn::Scene* scene = atn::RenderManager::instance_->fn_800C16B4();
+    atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLight);
+    atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
     scene->mUnk0C8 = -1;
-    MapManager::instance_->fn_80491528(fn_8041CD24, &mLight);
+    MapManager::instance_->ForEachArea(fn_8041CD24, &mLight);
     ScriptParam param(mUnk58 + 1);
     ScriptTrigger(&param);
 }
@@ -78,7 +78,7 @@ void Fireworks::LoopExecute() {
     if (mState == 0) {
         Slot8();
     }
-    MapManager::instance_->fn_80491528(fn_8041CD24, &mLight);
+    MapManager::instance_->ForEachArea(fn_8041CD24, &mLight);
 
     float lightSize = 0.0f;
     for (int i = mUnk278.size() - 1; i >= 0; i--) {

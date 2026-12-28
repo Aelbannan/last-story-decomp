@@ -114,7 +114,7 @@ public:
     virtual void Draw();         // slot 3, 0x805363F8
 
     int fn_80533A2C(int num, int direction);  // 0x80533A2C: moves the cursor, up and down or (1) left and right
-    void fn_80533BE0(int state);              // 0x80533BE0: changes the state
+    void SetState(int state);                 // 0x80533BE0, name descriptive: changes the state
     void SetButtonUv();                       // inlined in 0x80534074, the name is descriptive
     void fn_80536CAC();                       // 0x80536CAC: reads title_param%02d.csv
 

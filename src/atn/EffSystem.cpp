@@ -494,21 +494,21 @@ void NB_EFF_DIRECTOR::fn_8022D478(int arg1) {
         Scene* scene = RenderManager::instance_->mScene;
         Sphere sceneSphere;
         if (RenderManager::instance_->mKind == 4) {
-            scene = RenderManager::instance_->fn_800C122C(sceneSphere);
+            scene = RenderManager::instance_->FindScene(sceneSphere);
             if (scene == 0) {
                 scene = RenderManager::instance_->mScene;
             }
             sceneSphere = sphere;
-            sphere.mCenter.fn_80011410(scene->mUnk124);
+            sphere.mCenter.Transform(scene->mUnk124);
         }
-        if (!camera.mFrustum.fn_8004FF58(sphere)) {
+        if (!camera.mFrustum.IsInside(sphere)) {
             continue;
         }
         if (RenderManager::instance_->mKind == 4) {
             view = camera.mViewMtx * scene->mUnk124;
             inverseView = GetInverse(view);
         } else if ((emitter->mParam->mFlags & 4) == 4) {
-            scene = RenderManager::instance_->fn_800C122C(sceneSphere);
+            scene = RenderManager::instance_->FindScene(sceneSphere);
             if (scene == 0) {
                 scene = RenderManager::instance_->mScene;
             }
@@ -597,7 +597,7 @@ int NB_EFF_DIRECTOR::fn_8022DA70(const EffectSub* sub, Emitter* emitter, const E
     particle->mTime = 0.0f;
     particle->mFlags = 0;
     fn_8022C9C8(&sLocator, 0, &particle->mMatrix, &particle->mUnk74, param->mFlags);
-    particle->mMatrix.fn_8010F668();
+    particle->mMatrix.ClearTranslation();
     particle->mUnk8C.Set(0.0f, 0.0f, 0.0f);
     particle->mUnk68.Set(0.0f, 0.0f, 0.0f);
     if (!fn_80230780(sub, emitter, param, particle, time)) {
@@ -623,7 +623,7 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
     const EffectParam* param = emitter->mParam;
     if ((param->mUnk25C & 2) != 0) {
         Vector3 distance = GetTranslation(*inverseView) - particle->mPosition;
-        if (distance.fn_8000D3A4() > param->mUnk260 + param->mUnk264) {
+        if (distance.GetLength() > param->mUnk260 + param->mUnk264) {
             return;
         }
     }
@@ -649,7 +649,7 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
     Vector3 position;
     if (0.0f != param->mUnk60) {
         Vector3 direction = GetTranslation(*inverseView) - particle->mPosition;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         position = direction * param->mUnk60;
         position += particle->mPosition;
     } else {
@@ -675,13 +675,13 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
             rotation = EulerMatrixYXZ(particle->mRotation);
         }
         if ((param->mFlags & 0x800) != 0) {
-            Vector3 direction = fn_80011034(particle->mDirection);
+            Vector3 direction = GetRotationFromDirection(particle->mDirection);
             Matrix3x4 directionMatrix = EulerMatrixYXZ(direction);
-            rotation.fn_801495E8(directionMatrix);
+            rotation.PreMultiply(directionMatrix);
         }
         if (param->mGround != 0) {
             Matrix3x4 roll = RotMatrix(particle->mRollAxis, particle->mRollAngle);
-            rotation.fn_801495E8(roll);
+            rotation.PreMultiply(roll);
         }
         matrix = particle->mMatrix * rotation;
         matrix.SetTranslation(position.x, position.y, position.z);
@@ -718,8 +718,8 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
         billboard = 1;
     }
     if (entry->mType104 == 1) {
-        matrix.fn_8010F668();
-        matrix.fn_80372754(particle->mScale * entry->mRadius);
+        matrix.ClearTranslation();
+        matrix.Scale(particle->mScale * entry->mRadius);
         matrix.SetTranslation(position.x, position.y, position.z);
         fn_80236FFC(&matrix, particle->mModel, &color, particle->mUnk10, &particle->mUnkDC, view, scene);
     } else if ((param->mFlags & 0x20000) == 0x20000) {
@@ -776,16 +776,16 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
                         oldPosition = center;
                         if ((param->mFlags & 1) != 0) {
                             axis = side;
-                            side = side.fn_8013C394(Vector3(0.0f, 1.0f, 0.0f));
+                            side = side.Cross(Vector3(0.0f, 1.0f, 0.0f));
                             if (!axis.IsZero()) {
-                                side.fn_80011410(RotMatrix(axis, angle));
+                                side.Transform(RotMatrix(axis, angle));
                             }
                         } else {
                             axis = GetTranslation(*inverseView) - center;
-                            side = axis.fn_8013C394(side);
+                            side = axis.Cross(side);
                         }
                         if (side.GetSquareLength() > 0.0f) {
-                            side.fn_800F7FF0();
+                            side.Normalize();
                         }
                         vertices[num].mPosition.Set(size * side.x + center.x, size * side.y + center.y,
                                                     size * side.z + center.z);
@@ -826,10 +826,10 @@ void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, con
             vertices[2].mV = rect.y + rect.w;
             vertices[3].mU = rect.x;
             vertices[3].mV = rect.y;
-            vertices[0].mPosition.fn_80011410(matrix);
-            vertices[1].mPosition.fn_80011410(matrix);
-            vertices[2].mPosition.fn_80011410(matrix);
-            vertices[3].mPosition.fn_80011410(matrix);
+            vertices[0].mPosition.Transform(matrix);
+            vertices[1].mPosition.Transform(matrix);
+            vertices[2].mPosition.Transform(matrix);
+            vertices[3].mPosition.Transform(matrix);
             fn_80236B84(4, vertices, particle->mTexture, particle->mTexture2, &color, particle->mUnk10, param->mUnk68,
                         billboard, view, scene);
         }
@@ -946,7 +946,7 @@ void NB_EFF_DIRECTOR::fn_80230034(const Emitter* emitter, const EffectParam* par
     int newNum = *num;
     if ((param->mUnk25C & 1) != 0 && param->mUnk260 > 0.0f) {
         float rate = 1.0f;
-        float distance = (RenderManager::instance_->mCamera.mPosition - GetTranslation(*matrix)).fn_8000D3A4();
+        float distance = (RenderManager::instance_->mCamera.mPosition - GetTranslation(*matrix)).GetLength();
         if (distance > param->mUnk260) {
             float value = (distance - param->mUnk260) / param->mUnk264;
             if (value > 1.0f) {
@@ -1008,15 +1008,15 @@ void NB_EFF_DIRECTOR::fn_802301EC(Emitter* emitter, const EffectParam* param, co
         move.z = fn_8023329C(CURVE_POSITION + 2, index, emitter->mSub, rate, 0.0f, 0) -
                  fn_8023329C(CURVE_POSITION + 2, index, emitter->mSub, 0.0f, 0.0f, 0);
         move *= emitter->mScale;
-        move.fn_80011410(rotation);
+        move.Transform(rotation);
         move += GetTranslation(emitter->mMatrix);
         emitter->mMatrix.SetTranslation(move.x, move.y, move.z);
     } else {
         Matrix3x4 rotation = emitter->mStartMatrix;
         Vector3 move = param->mEmitterSpeed;
         move *= emitter->mScale;
-        rotation.fn_8010F668();
-        move.fn_80011410(rotation);
+        rotation.ClearTranslation();
+        move.Transform(rotation);
         move = move * sStep;
         move += GetTranslation(emitter->mMatrix);
         emitter->mMatrix.SetTranslation(move.x, move.y, move.z);
@@ -1203,7 +1203,7 @@ void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle) {
         float scale = EFF_MAX_ABS(particle->mScale);
         scale *= entry->mRadius;
         float size = scale * model->mBoundRadius;
-        size += scale * model->mBoundCenter.fn_8000D3A4();
+        size += scale * model->mBoundCenter.GetLength();
         switch (emitter->mLocator.mType) {
             case Locator::TYPE_NODE:
                 if ((emitter->mLocator.mFlags & 1) != 1) {
@@ -1220,14 +1220,14 @@ void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle) {
                 }
                 break;
         }
-        radius = (particle->mPosition - emitter->mPosition).fn_8000D3A4() + fn_80011220(size);
+        radius = (particle->mPosition - emitter->mPosition).GetLength() + Abs(size);
     } else if ((param->mFlags & 0x20000) != 0) {
         radius = 0.0f;
         for (unsigned int i = 0; i < particle->mTrail.mCount; i++) {
             const EffTraceInfo& point = particle->mTrail[i];
             float size = point.mSize;
             size *= particle->mEntry->mRadius;
-            float distance = (point.mPosition - emitter->mPosition).fn_8000D3A4() + fn_80011220(size);
+            float distance = (point.mPosition - emitter->mPosition).GetLength() + Abs(size);
             if (distance > radius) {
                 radius = distance;
             }
@@ -1235,7 +1235,7 @@ void fn_80230F3C(Emitter* emitter, const NB_PTCL* particle) {
     } else {
         float scale = EFF_MAX_ABS(particle->mScale);
         float size = scale * entry->mRadius;
-        radius = (particle->mPosition - emitter->mPosition).fn_8000D3A4() + fn_80011220(size);
+        radius = (particle->mPosition - emitter->mPosition).GetLength() + Abs(size);
     }
     radius = EFF_MAX(0.01f, radius);
     if (radius > emitter->mUnkC8) {
@@ -1258,7 +1258,7 @@ void fn_80231508(NB_PTCL* particle) {
                 matrix.SetIdentity();
             }
             if (0.0f != particle->mUnkD0.z) {
-                matrix.fn_801495E8(RotMatrix('z', particle->mUnkD0.z));
+                matrix.PreMultiply(RotMatrix('z', particle->mUnkD0.z));
             }
             PSMTXConcat(particle->mMatrix.m, matrix.m, matrix.m);
         } else {
@@ -1275,7 +1275,7 @@ void fn_80231754(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matrix) {
         Vector3 oldPosition = particle->mPosition;
         if (param->mUnk238 < 0 || particle->mTime < param->mUnk238) {
             fn_8022C9C8(&sLocator, 0, &particle->mMatrix, &particle->mUnk74, param->mFlags);
-            particle->mMatrix.fn_8010F668();
+            particle->mMatrix.ClearTranslation();
             particle->mUnk74 += particle->mUnk68 * particle->mMatrix;
             particle->mPosition = particle->mUnk74 + particle->mUnk8C;
             fn_80231508(particle);
@@ -1430,7 +1430,7 @@ int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* parti
                 particle->mPosition.y = ground + (radius + bounce);
                 Vector3 direction(particle->mVelocity.x, 0.0f, particle->mVelocity.z);
                 if (0.0f != direction.x && 0.0f != direction.y && 0.0f != direction.z) {
-                    direction.fn_800F7FF0();
+                    direction.Normalize();
                 }
                 if (0.0f == bounce) {
                     particle->mVelocity.x -= sStep * (direction.x * param->mFriction);
@@ -1455,9 +1455,9 @@ int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* parti
                 if (0.0f != roll.x || 0.0f != roll.z) {
                     float circumference = 2.0f * radius * (float)M_PI;
                     particle->mRollAngle +=
-                        param->mRollSpeed * (2.0f * (float)M_PI * (roll.fn_8000D3A4() / circumference));
-                    particle->mRollAxis = roll.fn_8013C394(Vector3(0.0f, -1.0f, 0.0f));
-                    particle->mRollAxis.fn_800F7FF0();
+                        param->mRollSpeed * (2.0f * (float)M_PI * (roll.GetLength() / circumference));
+                    particle->mRollAxis = roll.Cross(Vector3(0.0f, -1.0f, 0.0f));
+                    particle->mRollAxis.Normalize();
                 }
             }
         }
@@ -1537,7 +1537,7 @@ int fn_8023193C(const Emitter* emitter, const EffectParam* param, NB_PTCL* parti
     }
     if ((param->mFlags & 0x800) != 0 && particle->mPosition != *oldPosition) {
         particle->mDirection = particle->mPosition - *oldPosition;
-        particle->mDirection.fn_800F7FF0();
+        particle->mDirection.Normalize();
     }
     return 0;
 }

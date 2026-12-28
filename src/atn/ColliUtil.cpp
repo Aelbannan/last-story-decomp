@@ -19,9 +19,9 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
                 const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
                 const Vector3& normal, const Vector3& center, float radius);
 
-float fn_80050900(const Vector3& point, const ColliRay& ray, Vector3* nearest) {
+float GetSquareDistance(const Vector3& point, const ColliRay& ray, Vector3* nearest) {
     Vector3 diff = point - ray.mOrigin;
-    diff -= ray.mDirection * ray.mDirection.fn_801A03E8(diff);
+    diff -= ray.mDirection * ray.mDirection.Dot(diff);
     float distance = diff.GetSquareLength();
     if (nearest != 0) {
         *nearest = point - diff;
@@ -29,10 +29,10 @@ float fn_80050900(const Vector3& point, const ColliRay& ray, Vector3* nearest) {
     return distance;
 }
 
-float fn_80050A1C(const Vector3& point, const ColliSegment& segment, Vector3* nearest) {
+float GetSquareDistance(const Vector3& point, const ColliSegment& segment, Vector3* nearest) {
     Vector3 direction = segment.mEnd - segment.mStart;
     Vector3 fromStart = point - segment.mStart;
-    if (direction.fn_801A03E8(fromStart) < 0.0f) {
+    if (direction.Dot(fromStart) < 0.0f) {
         float distance = fromStart.GetSquareLength();
         if (nearest != 0) {
             *nearest = segment.mStart;
@@ -41,8 +41,8 @@ float fn_80050A1C(const Vector3& point, const ColliSegment& segment, Vector3* ne
     }
     Vector3 back = segment.mStart - segment.mEnd;
     Vector3 fromEnd = point - segment.mEnd;
-    back.fn_800F7FF0();
-    float length = back.fn_801A03E8(fromEnd);
+    back.Normalize();
+    float length = back.Dot(fromEnd);
     if (length < 0.0f) {
         float distance = fromEnd.GetSquareLength();
         if (nearest != 0) {
@@ -58,11 +58,11 @@ float fn_80050A1C(const Vector3& point, const ColliSegment& segment, Vector3* ne
     return distance;
 }
 
-float fn_80050C38(const ColliRay& a, const ColliRay& b, ColliSegment* nearest) {
+float GetSquareDistance(const ColliRay& a, const ColliRay& b, ColliSegment* nearest) {
     Vector3 diff = b.mOrigin - a.mOrigin;
-    float cosine = a.mDirection.fn_801A03E8(b.mDirection);
-    float dotA = diff.fn_801A03E8(a.mDirection);
-    float dotB = diff.fn_801A03E8(b.mDirection);
+    float cosine = a.mDirection.Dot(b.mDirection);
+    float dotA = diff.Dot(a.mDirection);
+    float dotB = diff.Dot(b.mDirection);
     float lengthA;
     float lengthB;
     if (1.0f == cosine || -1.0f == cosine) {
@@ -83,17 +83,18 @@ float fn_80050C38(const ColliRay& a, const ColliRay& b, ColliSegment* nearest) {
     return distance;
 }
 
-float fn_80050E18(const ColliSegment& a, const ColliSegment& b, ColliSegment* nearest, ColliSegment* lineNearest) {
+float GetSquareDistance(const ColliSegment& a, const ColliSegment& b, ColliSegment* nearest,
+                        ColliSegment* lineNearest) {
     Vector3 directionA = a.mEnd - a.mStart;
     Vector3 directionB = b.mEnd - b.mStart;
-    float sizeA = directionA.fn_8000D3A4();
-    float sizeB = directionB.fn_8000D3A4();
-    directionA.fn_800F7FF0();
-    directionB.fn_800F7FF0();
+    float sizeA = directionA.GetLength();
+    float sizeB = directionB.GetLength();
+    directionA.Normalize();
+    directionB.Normalize();
     Vector3 between = b.mStart - a.mStart;
-    float cosine = directionA.fn_801A03E8(directionB);
-    float dotA = between.fn_801A03E8(directionA);
-    float dotB = between.fn_801A03E8(directionB);
+    float cosine = directionA.Dot(directionB);
+    float dotA = between.Dot(directionA);
+    float dotB = between.Dot(directionB);
     float lengthA;
     float lengthB;
     int outside = 0;  // 1: the nearest point of line a is not on the segment, 2: that of line b
@@ -137,12 +138,12 @@ float fn_80050E18(const ColliSegment& a, const ColliSegment& b, ColliSegment* ne
         distance = diff.GetSquareLength();
     } else if (outside == 1) {
         diff = pointA - b.mStart;
-        diff -= directionB * directionB.fn_801A03E8(diff);
+        diff -= directionB * directionB.Dot(diff);
         pointB = pointA - diff;
         distance = diff.GetSquareLength();
     } else if (outside == 2) {
         diff = pointB - a.mStart;
-        diff -= directionA * directionA.fn_801A03E8(diff);
+        diff -= directionA * directionA.Dot(diff);
         pointA = pointB - diff;
         distance = diff.GetSquareLength();
     } else {
@@ -150,18 +151,18 @@ float fn_80050E18(const ColliSegment& a, const ColliSegment& b, ColliSegment* ne
         float distanceEnds = ends.GetSquareLength();
 
         Vector3 toB = pointA - b.mStart;
-        toB -= directionB * directionB.fn_801A03E8(toB);
+        toB -= directionB * directionB.Dot(toB);
         float distanceB = toB.GetSquareLength();
         Vector3 onB = pointA - toB;
-        if ((onB - b.mStart).fn_801A03E8(onB - b.mEnd) > 0.0f) {
+        if ((onB - b.mStart).Dot(onB - b.mEnd) > 0.0f) {
             distanceB = 1e16f;
         }
 
         Vector3 toA = pointB - a.mStart;
-        toA -= directionA * directionA.fn_801A03E8(toA);
+        toA -= directionA * directionA.Dot(toA);
         float distanceA = toA.GetSquareLength();
         Vector3 onA = pointB - toA;
-        if ((onA - a.mStart).fn_801A03E8(onA - a.mEnd) > 0.0f) {
+        if ((onA - a.mStart).Dot(onA - a.mEnd) > 0.0f) {
             distanceA = 1e16f;
         }
 
@@ -186,8 +187,8 @@ float fn_80050E18(const ColliSegment& a, const ColliSegment& b, ColliSegment* ne
 // because FLT_EPSILON (0x80880950) comes behind the constants of 0x80050E18 and before the 1e-5f of 0x80051684.
 Vector3 Plane2::GetIntersection(const Vector3& start, const Vector3& end) const {
     Vector3 normal(mNormal.x, mNormal.y, mNormal.z);
-    float startSide = normal.fn_801A03E8(start);
-    float endSide = normal.fn_801A03E8(end);
+    float startSide = normal.Dot(start);
+    float endSide = normal.Dot(end);
     float distance = startSide - endSide;
     if (fabsf(distance) < FLT_EPSILON) {
         unsigned int infinity = 0x7F800000;
@@ -206,7 +207,7 @@ int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& ra
                 const ColliRay& rayB, float radius) {
     Vector3 directionA = rayA.mDirection;
     Vector3 directionB = rayB.mDirection;
-    float cosine = directionA.fn_801A03E8(directionB);
+    float cosine = directionA.Dot(directionB);
     if (cosine < 0.0f) {
         directionB = -directionB;
         cosine = -cosine;
@@ -216,7 +217,7 @@ int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& ra
     }
     Vector3 originA = rayA.mOrigin;
     Vector3 originB = rayB.mOrigin;
-    float distance = fn_80050E18(a, b, &nearest, 0);
+    float distance = GetSquareDistance(a, b, &nearest, 0);
     float square = radius * radius;
     if (distance > square) {
         return -1;
@@ -245,10 +246,10 @@ int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& ra
     Vector3 startToB = pointB - startA;
     Vector3 endToB = pointB - endA;
     Vector3 moveB = endB - startB;
-    float dotA = moveA.fn_801A03E8(startToA);
-    float dotB = moveB.fn_801A03E8(startToB);
-    moveA.fn_801A03E8(endToA);
-    moveB.fn_801A03E8(endToB);
+    float dotA = moveA.Dot(startToA);
+    float dotB = moveB.Dot(startToB);
+    moveA.Dot(endToA);
+    moveB.Dot(endToB);
     if (dotA * dotA > 0.0f) {
         if (dotA > 0.0f) {
             result |= 1;
@@ -266,41 +267,41 @@ int fn_80051684(ColliSegment& nearest, const ColliSegment& a, const ColliRay& ra
     return result;
 }
 
-bool fn_80051A88(const Sphere& a, const Sphere& b) {
+bool IsOverlap(const Sphere& a, const Sphere& b) {
     float distance = (a.mCenter - b.mCenter).GetSquareLength();
     float radius = a.mRadius + b.mRadius;
     return distance <= radius * radius;
 }
 
-bool fn_80051B14(const Sphere& sphere, const ColliCapsuleShape& capsule) {
-    float distance = fn_80050A1C(sphere.mCenter, capsule, 0);
+bool IsOverlap(const Sphere& sphere, const ColliCapsuleShape& capsule) {
+    float distance = GetSquareDistance(sphere.mCenter, capsule, 0);
     float radius = sphere.mRadius + capsule.mRadius;
     return distance <= radius * radius;
 }
 
-bool fn_80051B70(const ColliSegment& segment, const Sphere& sphere) {
-    float distance = fn_80050A1C(sphere.mCenter, segment, 0);
+bool IsOverlap(const ColliSegment& segment, const Sphere& sphere) {
+    float distance = GetSquareDistance(sphere.mCenter, segment, 0);
     return distance <= sphere.mRadius * sphere.mRadius;
 }
 
-bool fn_80051BC4(const ColliSegment& segment, const ColliCapsuleShape& capsule) {
-    float distance = fn_80050E18(segment, capsule, 0, 0);
+bool IsOverlap(const ColliSegment& segment, const ColliCapsuleShape& capsule) {
+    float distance = GetSquareDistance(segment, capsule, 0, 0);
     return distance <= capsule.mRadius * capsule.mRadius;
 }
 
-bool fn_80051C10(const ColliCapsuleShape& capsule, const Sphere& sphere) {
-    float distance = fn_80050A1C(sphere.mCenter, capsule, 0);
+bool IsOverlap(const ColliCapsuleShape& capsule, const Sphere& sphere) {
+    float distance = GetSquareDistance(sphere.mCenter, capsule, 0);
     float radius = capsule.mRadius + sphere.mRadius;
     return !(distance > radius * radius);
 }
 
-bool fn_80051C78(const ColliCapsuleShape& a, const ColliCapsuleShape& b) {
-    float distance = fn_80050E18(a, b, 0, 0);
+bool IsOverlap(const ColliCapsuleShape& a, const ColliCapsuleShape& b) {
+    float distance = GetSquareDistance(a, b, 0, 0);
     float radius = a.mRadius + b.mRadius;
     return distance <= radius * radius;
 }
 
-bool fn_80051CD8(const Sphere& sphere, const ColliBoxBound& box) {
+bool IsOverlap(const Sphere& sphere, const ColliBoxBound& box) {
     Sphere local;
     local.mRadius = sphere.mRadius;
     local.mCenter = GetInverse(box.mMatrix) * sphere.mCenter;
@@ -328,7 +329,7 @@ bool fn_80051CD8(const Sphere& sphere, const ColliBoxBound& box) {
     return true;
 }
 
-bool fn_80051E90(const ColliSegment& segment, const ColliBoxBound& box) {
+bool IsOverlap(const ColliSegment& segment, const ColliBoxBound& box) {
     ColliSegment local;
     local.mStart = GetInverse(box.mMatrix) * segment.mStart;
     local.mEnd = GetInverse(box.mMatrix) * segment.mEnd;
@@ -356,7 +357,7 @@ bool fn_80051E90(const ColliSegment& segment, const ColliBoxBound& box) {
     return true;
 }
 
-bool fn_800520F0(const ColliCapsuleShape& capsule, const ColliBoxBound& box) {
+bool IsOverlap(const ColliCapsuleShape& capsule, const ColliBoxBound& box) {
     ColliCapsuleShape local;
     local.mRadius = capsule.mRadius;
     local.mStart = GetInverse(box.mMatrix) * capsule.mStart;
@@ -417,7 +418,7 @@ bool fn_8005256C(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShap
         entry->mUnk00 = 0;
     }
     Vector3 nearest;
-    float distance = fn_80050A1C(sphere.mCenter, capsule, &nearest);
+    float distance = GetSquareDistance(sphere.mCenter, capsule, &nearest);
     float radius = sphere.mRadius + capsule.mRadius;
     if (distance > radius * radius) {
         return false;
@@ -426,7 +427,7 @@ bool fn_8005256C(ColliEntry* entry, const Sphere& sphere, const ColliCapsuleShap
         entry->mUnk00 = 1;
         Vector3 diff = sphere.mCenter - nearest;
         if (!(fabsf(diff.GetSquareLength()) < FLT_EPSILON)) {
-            diff.fn_800F7FF0();
+            diff.Normalize();
         } else {
             diff.Set(0.0f, 0.0f, 1.0f);
         }
@@ -460,13 +461,13 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
     PSVECCrossProduct((const Vec*)&foot0, (const Vec*)&foot1, (Vec*)&cross01);
     PSVECCrossProduct((const Vec*)&foot1, (const Vec*)&foot2, (Vec*)&cross12);
     PSVECCrossProduct((const Vec*)&foot2, (const Vec*)&foot0, (Vec*)&cross20);
-    if (normal.fn_801A03E8(cross01) < 0.0f) {
+    if (normal.Dot(cross01) < 0.0f) {
         side = 0;
     }
-    if (normal.fn_801A03E8(cross12) < 0.0f) {
+    if (normal.Dot(cross12) < 0.0f) {
         side = 1;
     }
-    if (normal.fn_801A03E8(cross20) < 0.0f) {
+    if (normal.Dot(cross20) < 0.0f) {
         side = 2;
     }
     if (side < 0) {
@@ -486,12 +487,12 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
     switch (side) {
     case 0: {
         Vector3 direction = edge01.GetNormalize();
-        float length = direction.fn_801A03E8(from0);
+        float length = direction.Dot(from0);
         Vector3 diff = from0 - direction * length;
         if (diff.GetSquareLength() > squareRadius) {
             return false;
         }
-        if (length >= 0.0f && edge10.fn_801A03E8(from1) >= 0.0f) {
+        if (length >= 0.0f && edge10.Dot(from1) >= 0.0f) {
             if (entry != 0) {
                 entry->mUnk00 = 2;
                 Vector3 edgeNormal = diff.GetNormalize();
@@ -507,12 +508,12 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
     }
     case 1: {
         Vector3 direction = edge12.GetNormalize();
-        float length = direction.fn_801A03E8(from1);
+        float length = direction.Dot(from1);
         Vector3 diff = from1 - direction * length;
         if (diff.GetSquareLength() > squareRadius) {
             return false;
         }
-        if (length >= 0.0f && edge21.fn_801A03E8(from2) >= 0.0f) {
+        if (length >= 0.0f && edge21.Dot(from2) >= 0.0f) {
             if (entry != 0) {
                 entry->mUnk00 = 2;
                 Vector3 edgeNormal = diff.GetNormalize();
@@ -528,12 +529,12 @@ bool fn_80052760(ColliEntry* entry, const Vector3& center, const Vector3& vertex
     }
     case 2: {
         Vector3 direction = edge20.GetNormalize();
-        float length = direction.fn_801A03E8(from2);
+        float length = direction.Dot(from2);
         Vector3 diff = from2 - direction * length;
         if (diff.GetSquareLength() > squareRadius) {
             return false;
         }
-        if (length >= 0.0f && edge02.fn_801A03E8(from0) >= 0.0f) {
+        if (length >= 0.0f && edge02.Dot(from0) >= 0.0f) {
             if (entry != 0) {
                 entry->mUnk00 = 2;
                 Vector3 edgeNormal = diff.GetNormalize();
@@ -594,7 +595,7 @@ bool fn_80053254(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
         return false;
     }
     const Vector3& normal = triangle.mNormal;
-    float distance = -normal.fn_801A03E8(diff);
+    float distance = -normal.Dot(diff);
     if (distance * distance > sphereRadius * sphereRadius) {
         return false;
     }
@@ -631,17 +632,17 @@ bool fn_8005339C(ColliEntry* entry, const Sphere& sphere, const ColliTriangle& t
     rotation.m[1][3] = 0.0f;
     rotation.m[2][3] = 0.0f;
     Vector3 normal = rotation * triangle.mNormal;
-    normal.fn_800F7FF0();
-    float distance = normal.fn_801A03E8(sphere.mCenter - center);
+    normal.Normalize();
+    float distance = normal.Dot(sphere.mCenter - center);
     if (distance * distance > sphereRadius * sphereRadius) {
         return false;
     }
     Vector3 vertex0 = triangle.mVertex0;
     Vector3 vertex1 = triangle.mVertex1;
     Vector3 vertex2 = triangle.mVertex2;
-    vertex0.fn_80011410(matrix);
-    vertex1.fn_80011410(matrix);
-    vertex2.fn_80011410(matrix);
+    vertex0.Transform(matrix);
+    vertex1.Transform(matrix);
+    vertex2.Transform(matrix);
     if (fn_80052760(entry, sphere.mCenter, vertex0, vertex1, vertex2, normal, sphereRadius, distance)) {
         if (entry != 0) {
             entry->mUnk28 = normal;
@@ -679,12 +680,12 @@ int fn_8005361C(ColliEntry* entry, const ColliSegment& segment, const Sphere& sp
     }
     Vector3 move = segment.mEnd - segment.mStart;
     Vector3 fromStart = sphere.mCenter - segment.mStart;
-    if (move.fn_801A03E8(fromStart) < 0.0f) {
+    if (move.Dot(fromStart) < 0.0f) {
         return 0;
     }
     Vector3 back = (segment.mStart - segment.mEnd).GetNormalize();
     Vector3 fromEnd = sphere.mCenter - segment.mEnd;
-    float length = back.fn_801A03E8(fromEnd);
+    float length = back.Dot(fromEnd);
     Vector3 diff;
     if (length < 0.0f) {
         if (fromEnd.GetSquareLength() > radius * radius) {
@@ -719,7 +720,7 @@ int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsu
     }
     float radius = capsule.mRadius;
     Vector3 nearest;
-    float distance = fn_80050A1C(segment.mStart, capsule, &nearest);
+    float distance = GetSquareDistance(segment.mStart, capsule, &nearest);
     if (distance < radius * radius) {
         if (entry != 0) {
             entry->mUnk00 = 1;
@@ -734,7 +735,7 @@ int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsu
     }
     ColliSegment lineNearest;
     ColliSegment segmentNearest;
-    if (fn_80050E18(segment, capsule, &segmentNearest, &lineNearest) > radius * radius) {
+    if (GetSquareDistance(segment, capsule, &segmentNearest, &lineNearest) > radius * radius) {
         return 0;
     }
     if (entry != 0) {
@@ -752,7 +753,7 @@ int fn_80053BD0(ColliEntry* entry, const ColliSegment& segment, const ColliCapsu
             return 1;
         }
         Sphere end;
-        if (ray.mDirection.fn_801A03E8(capsuleRay.mDirection) > 0.0f) {
+        if (ray.mDirection.Dot(capsuleRay.mDirection) > 0.0f) {
             end.mRadius = capsule.mRadius;
             end.mCenter = capsule.mStart;
             if (fn_8005361C(entry, segment, end)) {
@@ -784,8 +785,8 @@ bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTria
     }
     const Vector3& normal = triangle.mNormal;
     const Vector3& end = segment.mEnd;
-    float startSide = normal.fn_801A03E8(segment.mStart - triangle.mCenter);
-    float endSide = normal.fn_801A03E8(end - triangle.mCenter);
+    float startSide = normal.Dot(segment.mStart - triangle.mCenter);
+    float endSide = normal.Dot(end - triangle.mCenter);
     if (startSide * endSide > 0.0f) {
         return false;
     }
@@ -793,11 +794,11 @@ bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTria
     Vector3 direction = move.GetNormalize();
     float radius = triangle.mRadius;
     Vector3 toCenter = triangle.mCenter - segment.mStart;
-    Vector3 diff = toCenter - direction * direction.fn_801A03E8(toCenter);
+    Vector3 diff = toCenter - direction * direction.Dot(toCenter);
     if (diff.GetSquareLength() > radius * radius) {
         return false;
     }
-    if (move.fn_801A03E8(normal) > 0.0f) {
+    if (move.Dot(normal) > 0.0f) {
         return false;
     }
     Plane2 plane(normal, triangle.mCenter);
@@ -815,13 +816,13 @@ bool fn_80054038(ColliEntry* entry, const ColliSegment& segment, const ColliTria
     PSVECCrossProduct((const Vec*)&from0, (const Vec*)&from1, (Vec*)&cross01);
     PSVECCrossProduct((const Vec*)&from1, (const Vec*)&from2, (Vec*)&cross12);
     PSVECCrossProduct((const Vec*)&from2, (const Vec*)&from0, (Vec*)&cross20);
-    if (normal.fn_801A03E8(cross01) < 0.0f) {
+    if (normal.Dot(cross01) < 0.0f) {
         side = 0;
     }
-    if (normal.fn_801A03E8(cross12) < 0.0f) {
+    if (normal.Dot(cross12) < 0.0f) {
         side = 1;
     }
-    if (normal.fn_801A03E8(cross20) < 0.0f) {
+    if (normal.Dot(cross20) < 0.0f) {
         side = 2;
     }
     if (side >= 0) {
@@ -861,7 +862,7 @@ inline bool IsSegmentInAABB(const ColliSegment& segment, const AABB& bounds) {
 
 inline float IntersectAxisPlane(const ColliRay& ray, int axis, float pos, float sign, Vector3* hit) {
     Vector3 normal(axis == 0 ? sign : 0.0f, axis == 1 ? sign : 0.0f, axis == 2 ? sign : 0.0f);
-    float dot = -ray.mDirection.fn_801A03E8(normal);
+    float dot = -ray.mDirection.Dot(normal);
     if (dot <= 0.0f) {
         return -1.0f;
     }
@@ -887,7 +888,7 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
         return false;
     }
     Vector3 direction = local.mEnd - local.mStart;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     ColliRay ray;
     ray.mOrigin = local.mStart;
     ray.mDirection = direction;
@@ -896,7 +897,7 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
         IntersectAxisPlane(ray, 0, bounds.mMin.x, -1.0f, &hit);
         if (hit.y > bounds.mMin.y && hit.y < bounds.mMax.y && hit.z > bounds.mMin.z && hit.z < bounds.mMax.z) {
             if (entry != 0) {
-                hit.fn_80011410(box.mMatrix);
+                hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(-1.0f, 0.0f, 0.0f);
                 entry->mUnk00 = 1;
                 entry->mUnk1C = normal;
@@ -910,7 +911,7 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
         IntersectAxisPlane(ray, 0, bounds.mMax.x, 1.0f, &hit);
         if (hit.y > bounds.mMin.y && hit.y < bounds.mMax.y && hit.z > bounds.mMin.z && hit.z < bounds.mMax.z) {
             if (entry != 0) {
-                hit.fn_80011410(box.mMatrix);
+                hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(1.0f, 0.0f, 0.0f);
                 entry->mUnk00 = 1;
                 entry->mUnk1C = normal;
@@ -924,7 +925,7 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
         IntersectAxisPlane(ray, 1, bounds.mMin.y, -1.0f, &hit);
         if (hit.x > bounds.mMin.x && hit.x < bounds.mMax.x && hit.z > bounds.mMin.z && hit.z < bounds.mMax.z) {
             if (entry != 0) {
-                hit.fn_80011410(box.mMatrix);
+                hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, -1.0f, 0.0f);
                 entry->mUnk00 = 1;
                 entry->mUnk1C = normal;
@@ -938,7 +939,7 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
         IntersectAxisPlane(ray, 1, bounds.mMax.y, 1.0f, &hit);
         if (hit.x > bounds.mMin.x && hit.x < bounds.mMax.x && hit.z > bounds.mMin.z && hit.z < bounds.mMax.z) {
             if (entry != 0) {
-                hit.fn_80011410(box.mMatrix);
+                hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, 1.0f, 0.0f);
                 entry->mUnk00 = 1;
                 entry->mUnk1C = normal;
@@ -952,7 +953,7 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
         IntersectAxisPlane(ray, 2, bounds.mMin.z, -1.0f, &hit);
         if (hit.y > bounds.mMin.y && hit.y < bounds.mMax.y && hit.x > bounds.mMin.x && hit.x < bounds.mMax.x) {
             if (entry != 0) {
-                hit.fn_80011410(box.mMatrix);
+                hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, 0.0f, -1.0f);
                 entry->mUnk00 = 1;
                 entry->mUnk1C = normal;
@@ -966,7 +967,7 @@ bool fn_8005454C(ColliEntry* entry, const ColliSegment& segment, const ColliBoxB
         IntersectAxisPlane(ray, 2, bounds.mMax.z, 1.0f, &hit);
         if (hit.y > bounds.mMin.y && hit.y < bounds.mMax.y && hit.x > bounds.mMin.x && hit.x < bounds.mMax.x) {
             if (entry != 0) {
-                hit.fn_80011410(box.mMatrix);
+                hit.Transform(box.mMatrix);
                 Vector3 normal = box.mMatrix * Vector3(0.0f, 0.0f, 1.0f);
                 entry->mUnk00 = 1;
                 entry->mUnk1C = normal;
@@ -1001,12 +1002,12 @@ int fn_800551BC(ColliEntry* entry, const ColliCapsuleShape& capsule, const Spher
     }
     Vector3 move = capsule.mEnd - start;
     Vector3 toCenter = sphere.mCenter - start;
-    if (move.fn_801A03E8(toCenter) < 0.0f) {
+    if (move.Dot(toCenter) < 0.0f) {
         return 0;
     }
     Vector3 back = (start - capsule.mEnd).GetNormalize();
     Vector3 fromEnd = sphere.mCenter - capsule.mEnd;
-    float length = back.fn_801A03E8(fromEnd);
+    float length = back.Dot(fromEnd);
     Vector3 diff;
     if (length < 0.0f) {
         if (fromEnd.GetSquareLength() > radius * radius) {
@@ -1039,13 +1040,13 @@ bool fn_80055810(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsu
     }
     float radius = a.mRadius + b.mRadius;
     ColliSegment lineNearest;
-    if (fn_80050E18(a, b, 0, &lineNearest) > radius * radius) {
+    if (GetSquareDistance(a, b, 0, &lineNearest) > radius * radius) {
         return false;
     }
     if (entry != 0) {
         entry->mUnk00 = 1;
         Vector3 nearest;
-        if (fn_80050A1C(a.mStart, b, &nearest) <= radius * radius) {
+        if (GetSquareDistance(a.mStart, b, &nearest) <= radius * radius) {
             entry->mUnk00 = 1;
             entry->mUnk1C = (a.mStart - nearest).GetNormalize();
             entry->mUnk04 = nearest + entry->mUnk1C * b.mRadius;
@@ -1081,14 +1082,14 @@ bool fn_80055810(ColliEntry* entry, const ColliCapsuleShape& a, const ColliCapsu
 int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, const Vector3& move,
                 const Vector3& direction, const Vector3& vertex0, const Vector3& vertex1, const Vector3& vertex2,
                 const Vector3& normal, const Vector3& center, float radius) {
-    float dist = normal.fn_801A03E8(start - center);
+    float dist = normal.Dot(start - center);
     if (dist * dist <= radius * radius) {
         if (fn_80052760(entry, start, vertex0, vertex1, vertex2, normal, radius, dist)) {
             return 1;
         }
     }
-    float startSide = normal.fn_801A03E8(start - center);
-    float endSide = normal.fn_801A03E8(end - center);
+    float startSide = normal.Dot(start - center);
+    float endSide = normal.Dot(end - center);
     if (startSide * endSide > 0.0f) {
         if (startSide > radius && endSide > radius) {
             return 0;
@@ -1101,10 +1102,10 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
         Plane2 plane(normal, center);
         Vector3 hit = plane.GetIntersection(start, end);
         if (!hit.IsInfinite()) {
-            Vector3 pos = hit + direction * (radius / normal.fn_801A03E8(direction));
+            Vector3 pos = hit + direction * (radius / normal.Dot(direction));
             Vector3 fromStart = pos - start;
             Vector3 fromEnd = pos - end;
-            if (fromStart.fn_801A03E8(fromEnd) > 0.0f) {
+            if (fromStart.Dot(fromEnd) > 0.0f) {
                 return 0;
             }
             Vector3 foot = pos - normal * radius;
@@ -1118,13 +1119,13 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
             PSVECCrossProduct((const Vec*)&foot0, (const Vec*)&foot1, (Vec*)&cross01);
             PSVECCrossProduct((const Vec*)&foot1, (const Vec*)&foot2, (Vec*)&cross12);
             PSVECCrossProduct((const Vec*)&foot2, (const Vec*)&foot0, (Vec*)&cross20);
-            if (normal.fn_801A03E8(cross01) < 0.0f) {
+            if (normal.Dot(cross01) < 0.0f) {
                 side = 0;
             }
-            if (normal.fn_801A03E8(cross12) < 0.0f) {
+            if (normal.Dot(cross12) < 0.0f) {
                 side = 1;
             }
-            if (normal.fn_801A03E8(cross20) < 0.0f) {
+            if (normal.Dot(cross20) < 0.0f) {
                 side = 2;
             }
             if (side < 0) {
@@ -1175,7 +1176,7 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
             edgeDir = edgeVec2;
             break;
         }
-        if (fn_80050E18(capsuleSeg, edges[i], 0, &lineNearest) <= radius) {
+        if (GetSquareDistance(capsuleSeg, edges[i], 0, &lineNearest) <= radius) {
             hitAny = 1;
             rayA.mOrigin = lineNearest.mStart;
             rayB.mOrigin = lineNearest.mEnd;
@@ -1211,8 +1212,8 @@ int fn_80055C40(ColliEntry* entry, const Vector3& start, const Vector3& end, con
     }
 
     for (int i = 0; i < 3; i++) {
-        cornerDist[i][0] = fn_80050A1C(edges[i].mStart, capsuleSeg, &cornerNearest[i][0]);
-        cornerDist[i][1] = fn_80050A1C(edges[i].mEnd, capsuleSeg, &cornerNearest[i][1]);
+        cornerDist[i][0] = GetSquareDistance(edges[i].mStart, capsuleSeg, &cornerNearest[i][0]);
+        cornerDist[i][1] = GetSquareDistance(edges[i].mEnd, capsuleSeg, &cornerNearest[i][1]);
     }
     float minDist = 1e16f;
     int minI = -1;
@@ -1262,7 +1263,7 @@ bool fn_8005691C(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
     Vector3 move = end - capsule.mStart;
     Vector3 direction = move.GetNormalize();
     Vector3 toCenter = center - capsule.mStart;
-    Vector3 diff = toCenter - direction * direction.fn_801A03E8(toCenter);
+    Vector3 diff = toCenter - direction * direction.Dot(toCenter);
     float square = diff.GetSquareLength();
     float radius = capsuleRadius + triangleRadius;
     if (square > radius * radius) {
@@ -1291,7 +1292,7 @@ bool fn_80056AE8(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
     Vector3 move = end - capsule.mStart;
     Vector3 direction = move.GetNormalize();
     Vector3 toCenter = center - capsule.mStart;
-    Vector3 diff = toCenter - direction * direction.fn_801A03E8(toCenter);
+    Vector3 diff = toCenter - direction * direction.Dot(toCenter);
     float square = diff.GetSquareLength();
     float radius = capsuleRadius + triangleRadius;
     if (square > radius * radius) {
@@ -1302,7 +1303,7 @@ bool fn_80056AE8(ColliEntry* entry, const ColliCapsuleShape& capsule, const Coll
     rotation.m[1][3] = 0.0f;
     rotation.m[2][3] = 0.0f;
     Vector3 normal = rotation * triangle.mNormal;
-    normal.fn_800F7FF0();
+    normal.Normalize();
     Vector3 vertex0 = matrix * triangle.mVertex0;
     Vector3 vertex1 = matrix * triangle.mVertex1;
     Vector3 vertex2 = matrix * triangle.mVertex2;

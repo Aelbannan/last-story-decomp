@@ -93,7 +93,7 @@ void Cannonball::Slot6() {
             } else if (strcmp(token, "MODEL_LOD") == 0) {
                 char name[256];
                 strcpy(name, csv.GetNextCell());
-                mModel.fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+                mModel.AddLod(name, 0, atn::atof(csv.GetNextCell()));
             } else if (strcmp(token, "EFP") == 0) {
                 char* efp1 = csv.GetNextCell();
                 if (efp1[0] != '\0') {
@@ -152,7 +152,7 @@ void Cannonball::LoopExecute() {
     }
     if (mState == 8 && mVisible == 0 && mDropItem == 0) {
         mUnk4D0--;
-        if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->fn_804EB1B0() == 0) {
+        if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsHost() == 0) {
             mUnk4D0 = mUnk4D0 > 2 ? mUnk4D0 : 2;
         }
         if (mUnk4D0 <= 0) {
@@ -199,9 +199,9 @@ void Cannonball::LoopExecute() {
     if (mUnk4C8 != 0) {
         const CharaTask* chara = mUnk4C8;
         atn::Matrix3x4 mtx(*chara->GetModel()->GetNodeMatrix("rightwepoint"));
-        mtx.fn_80144ED4(-1.5707964f);
-        mModel.fn_80316E38(mtx);
-        mPosition = mModel.fn_80266154().GetTranslation();
+        mtx.RotateZ(-1.5707964f);
+        mModel.SetMatrix(mtx);
+        mPosition = mModel.GetMatrix().GetTranslation();
     } else {
         if (mState == 3) {
             mUnk4D4 += Config::Order()->GetGravity();
@@ -209,7 +209,7 @@ void Cannonball::LoopExecute() {
             atn::Vector3 start(mPosition);
             start.y += 10.0f;
             atn::Vector3 hit;
-            if (atn::ColliList::GetInstance()->fn_8004ECC0(&hit, start, mPosition, 0x80000020, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, mPosition, 0x80000020, 0, 0) != 0) {
                 mState = 4;
                 SetUnk520(0xFF);
                 mPosition = hit;
@@ -225,10 +225,10 @@ void Cannonball::LoopExecute() {
                 mask |= 0x80000000;
             }
             atn::ColliEntry entry;
-            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, prevPos, mPosition, mask, mUnk4CC, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, prevPos, mPosition, mask, mUnk4CC, 0) != 0) {
                 if (mPoint->mIntParams[0] == 1) {
-                    if (entry.mUnk28.fn_801A03E8(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
-                        atn::Vector3 n = entry.mUnk28.fn_801A03E8(mUnk4E4) * entry.mUnk28;
+                    if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
+                        atn::Vector3 n = entry.mUnk28.Dot(mUnk4E4) * entry.mUnk28;
                         atn::Vector3 t = mUnk4E4 - n;
                         mUnk4E4 = (-n) * 0.5f + t * 0.2f;
                         mPosition = entry.mUnk04 + entry.mUnk28;
@@ -246,13 +246,13 @@ void Cannonball::LoopExecute() {
                 return;
             }
             mUnk4CC = 0;
-            mRotation = atn::fn_80011034(mUnk4E4.GetNormalize());
+            mRotation = atn::GetRotationFromDirection(mUnk4E4.GetNormalize());
             mRotation.x += 1.5707964f;
         } else if (mState == 6) {
             atn::Vector3 prevPos(mPosition);
             mPosition += mUnk4E4;
             mUnk4E4.y += Config::Order()->GetGravity() * 1.5f;
-            mRotation = atn::fn_80011034(mUnk4E4.GetNormalize());
+            mRotation = atn::GetRotationFromDirection(mUnk4E4.GetNormalize());
             mRotation.x += 1.5707964f;
         } else if (mState == 7) {
             if (MP::Manager2::Instance() == 0 || MP::Manager2::fn_803FAEB4()) {
@@ -282,7 +282,7 @@ void Cannonball::LoopExecute() {
         }
         atn::Matrix3x4 mtx = atn::TransMatrix(mPosition);
         mtx.Rotate(mRotation);
-        mModel.fn_80316E38(mtx);
+        mModel.SetMatrix(mtx);
     }
     mModel.CalcMatrixStack(0);
 }
@@ -295,7 +295,7 @@ void Cannonball::Draw() {
         return;
     }
     if (GetCurrentModel() != 0) {
-        fn_803ED774(GetCurrentModel());
+        DrawModel(GetCurrentModel());
     }
 }
 
@@ -306,7 +306,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
     if (param->mUnk0C == 1 && param->mState == 5 && param->mState == mState) {
         return 0;
     }
-    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->fn_804EB1B0() == 0 && param->mState == 1) {
+    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->IsHost() == 0 && param->mState == 1) {
         mVisible = 1;
     }
     mState = param->mState;
@@ -346,9 +346,9 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         }
         if (mId % 1000 != 1 && GameTask::instance_ != 0) {
             if (mId % 1000 == 3) {
-                GameTask::instance_->fn_803750E4(244);
+                GameTask::instance_->SetGlobalFlagOnce(244);
             } else {
-                GameTask::instance_->fn_803750E4(148);
+                GameTask::instance_->SetGlobalFlagOnce(148);
             }
         }
         mUnk4CC = mUnk4C8 != 0 ? &mUnk4C8->mColliCapsule : 0;
@@ -375,13 +375,13 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         mUnk4D8 = param->mUnk14;
         atn::Vector3 dir = mUnk4D8 - mPosition;
         dir.y = 0.0f;
-        float dist = dir.fn_8000D3A4();
+        float dist = dir.GetLength();
         float speed = 5.0f;
         float time = dist / speed;
         float dy = mPosition.y - mUnk4D8.y;
         float g = Config::instance_->GetGravity();
         float vy = time * (-0.5f * g) - dy / time;
-        dir.fn_800F7FF0();
+        dir.Normalize();
         dir.x *= speed;
         dir.y = vy;
         dir.z *= speed;
@@ -507,7 +507,7 @@ bool Cannonball::Slot16(const atn::Vector3& position, const atn::Vector3& direct
             if (diff.GetSquareLength() > 625.0f) {
                 return false;
             }
-            return !(diff.GetNormalize().fn_801A03E8(direction) < 0.25881904f);
+            return !(diff.GetNormalize().Dot(direction) < 0.25881904f);
         }
     }
     return false;

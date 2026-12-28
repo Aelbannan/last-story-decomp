@@ -66,7 +66,7 @@ inline int GetRate(int kind, const CharaTask* chara) {
     return rate;
 }
 
-int fn_8001A444(int flag) {
+int GetScriptGlobalFlag(int flag) {
     if (GameTask::instance_ != 0) {
         return GameTask::instance_->GetGlobalFlag(flag);
     }
@@ -89,7 +89,7 @@ void fn_8001A510(CharaTask** list) {
     const BattleTask::HateStruct* hate = BattleTask::instance_->mHate;
     for (int i = 0; i < BattleTask::instance_->mCharaNum; i++) {
         CharaTask* chara = hate[i].mChara;
-        if (chara != 0 && chara->IsUnkA() && self->fn_8016F3D0(chara, 1)) {
+        if (chara != 0 && chara->IsUnkA() && self->IsSameSide(chara, 1)) {
             if (self->mAIData.mUnkB4 > 0 && chara->mAIData.mUnkB4 > 0 &&
                 self->mAIData.mUnkB4 != chara->mAIData.mUnkB4) {
                 continue;
@@ -119,7 +119,7 @@ void fn_8001A65C(CharaTask** list) {
 void fn_8001A788(CharaTask** list) {
     for (int i = 0; i < LIST_MAX; i++) {
         bool isLeader = false;
-        if (lbl_8087EE60 != 0 && !lbl_8087EE60->mStatus.fn_8013A16C(0x800)) {
+        if (lbl_8087EE60 != 0 && !lbl_8087EE60->mStatus.CheckCondition(0x800)) {
             const atn::SimpleArray<TeamAI>& teams = TeamAIManager::instance_->GetTeams();
             for (int j = 0; j < (int)teams.size(); j++) {
                 if (list[i] == teams[j].GetLeader()) {
@@ -187,7 +187,7 @@ int fn_8001AC54(CharaTask** list) {
 float fn_8001AD80(const CharaTask* a, const CharaTask* b) {
     float distance = 0.0f;
     if (a != 0 && b != 0) {
-        distance = (a->mPosition - b->mPosition).fn_8000D3A4();
+        distance = (a->mPosition - b->mPosition).GetLength();
     }
     return distance;
 }
@@ -197,7 +197,7 @@ float fn_8001ADE8(int point, const CharaTask* chara) {
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
     const gs::WarpPoint* warpPoint = scene != 0 ? scene->FindPoint(point) : 0;
     if (warpPoint != 0 && chara != 0) {
-        distance = (chara->mPosition - warpPoint->mPosition).fn_8000D3A4();
+        distance = (chara->mPosition - warpPoint->mPosition).GetLength();
     }
     return distance;
 }
@@ -226,7 +226,7 @@ void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d
             if (status->fn_80134270() || status->fn_80134290() || status->fn_801342B0()) {
                 time += status->GetUnk0C_800() ? 60 : 0;
             }
-            if (status->fn_80134134(26) != 0) {
+            if (status->FindBuffSP(26) != 0) {
                 time = MAX((int)(1.5f * time), 60);
             }
             data->fn_8011C2D4(self, time);
@@ -252,7 +252,7 @@ void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d
             } else if (self->mType == 2) {
                 time = MAX(time + fn_800143E8(self), 30);
             }
-            if (self->mStatus.fn_80134134(26) != 0) {
+            if (self->mStatus.FindBuffSP(26) != 0) {
                 time = MAX((int)(1.5f * time), 60);
             }
             data->fn_8011C46C(self, time);
@@ -327,17 +327,17 @@ int fn_8001B4A4() { return 100.0f * lbl_8087EE60->GetMoveSpeed(); }
 
 void fn_8001B4CC(int speed) { lbl_8087EE60->mMoveSpeed = speed / 100.0f; }
 
-void fn_8001B508(const char* name, const CharaTask* chara) {
+void PlayScriptMotion(const char* name, const CharaTask* chara) {
     if (chara != 0) {
         const atn::Matrix3x4* matrix = chara->GetModel()->GetNodeMatrix("neck");
-        lbl_8087EE60->fn_80161880(db::GetMotionIdFromMotionName(name), matrix, 0);
+        lbl_8087EE60->StartOneMotionTarget(db::GetMotionIdFromMotionName(name), matrix, 0);
     } else {
-        lbl_8087EE60->fn_80161570(db::GetMotionIdFromMotionName(name), 0, 0, -1.0f, -1.0f);
+        lbl_8087EE60->StartOneMotion(db::GetMotionIdFromMotionName(name), 0, 0, -1.0f, -1.0f);
     }
 }
 
 int fn_8001B5B4(const atn::Vector3* position, int b) {
-    return GameTask::instance_->mUnk10D8->fn_803C1560(*position, 0, b, 0, -1.0f, 1);
+    return GameTask::instance_->mUnk10D8->FindMovePoint(*position, 0, b, 0, -1.0f, 1);
 }
 
 int fn_8001B5DC(const CharaTask* chara) {
@@ -352,7 +352,7 @@ int fn_8001B634(const CharaTask* chara) {
     atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->mPosition : chara->mPosition;
     atn::Vector3 direction = target - chara->mPosition;
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-        direction.fn_800F7FF0();
+        direction.Normalize();
     }
     return lbl_8087EE68->fn_800197A4(&position, &a, chara, direction, 30.0f, 0);
 }
@@ -363,7 +363,7 @@ int fn_8001B714(const CharaTask* chara) {
     atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->mPosition : chara->mPosition;
     atn::Vector3 direction = target - chara->mPosition;
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-        direction.fn_800F7FF0();
+        direction.Normalize();
     }
     atn::Vector3 side = atn::Vector3(0.0f, 1.0f, 0.0f).CrossProduct(direction);
     float sign = 2.0f * (rand() % 2) - 1.0f;
@@ -383,7 +383,7 @@ int fn_8001B984(const CharaTask* chara) {
     atn::Vector3 target = chara->mAIData.mTarget != 0 ? chara->mAIData.mTarget->mPosition : chara->mPosition;
     atn::Vector3 direction = target - chara->mPosition;
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-        direction.fn_800F7FF0();
+        direction.Normalize();
     }
     return lbl_8087EE68->fn_800197A4(&position, &a, chara, -direction, 60.0f, 0);
 }
@@ -413,7 +413,7 @@ void fn_8001BADC(CharaTask* chara, int bit) {
 int fn_8001BB04(const CharaTask* chara, int slot, const CharaTask* target) {
     int result = 1;
     if (chara != 0 && target != 0 && slot < 4) {
-        float distance = (target->mPosition - chara->mPosition).fn_8000D3A4();
+        float distance = (target->mPosition - chara->mPosition).GetLength();
         const SkillPack& pack = chara->mStatus.mUnk2CC[slot];
         for (int i = 0; i < 2; i++) {
             int id = pack.mUnk00[i];
@@ -433,7 +433,7 @@ int fn_8001BB04(const CharaTask* chara, int slot, const CharaTask* target) {
     return result;
 }
 
-int fn_8001BC38(const CharaTask* chara, int slot) {
+int HasEnoughMp(const CharaTask* chara, int slot) {
     int result = 0;
     if (chara != 0 && slot < 4) {
         result = fn_8003F440(chara, &chara->mStatus.mUnk2CC[slot]);

@@ -94,12 +94,12 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     atn::Vector3 end(mOwner->GetPosition());
     start.y += 5.0f;
     end.y -= 60.0f;
-    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
         mUnk14 = entry.mUnk04;
     }
     GameUI::instance_->fn_803E2110(0, mOwner);
     if (GameVoice::instance_ != 0 && mOwner->mType == 3 && (time > 90 || IsSkillUnkAC_40000(mUnk3C))) {
-        GameVoice::instance_->fn_803EA77C(owner, 0x15, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(owner, 0x15, 0, 1.0f, 10.0f);
     }
 }
 
@@ -131,7 +131,7 @@ int ControlChant::VFunc01() {
             mUnk28 = skill->mEffect.mUnk44;
             if (skill->mUnk02 == 4) {
                 mUnk34 = mOwner;
-                mUnk08 = mOwner->GetPosition() + mOwner->fn_8014052C() * 0.1f;
+                mUnk08 = mOwner->GetPosition() + mOwner->GetFront() * 0.1f;
             } else {
                 mUnk34 = 0;
             }
@@ -139,14 +139,14 @@ int ControlChant::VFunc01() {
             mUnk28 = 1.0f;
             mUnk34 = 0;
         }
-        if (Config::instance_->GetKeyInput().fn_801240B4(5) != 0) {
+        if (Config::instance_->GetKeyInput().On(5) != 0) {
             mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep * mOwner->mModel.GetUnk350();
             fn_801C3458(0, baseSkill->mEffect.mUnk44, 1000.0f, 2.0f * (float)M_PI);
             if (mUnk34 != 0) {
                 mUnk08 = mUnk34->GetPosition();
             }
             if (skill->mUnk02 == 3 || skill->mUnk02 == 4) {
-                mUnk08 = mUnk14 + mOwner->fn_8014052C() * 0.1f;
+                mUnk08 = mUnk14 + mOwner->GetFront() * 0.1f;
             }
         } else if (mUnk2C >= mUnk38 || (skill != 0 && mUnk2C >= skill->mUnkC0)) {
             mUnk44 = true;
@@ -167,7 +167,7 @@ int ControlChant::VFunc01() {
         mUnk28 = skill != 0 ? skill->mEffect.mUnk44 : 1.0f;
         if (!mUnk47) {
             if (mUnk34 == 0 || !mUnk34->IsUnkD()) {
-                mUnk08 = mOwner->mAIData.fn_8011BF3C(2);
+                mUnk08 = mOwner->mAIData.GetTargetPosition(2);
             } else {
                 mUnk08 = mUnk34->GetPosition();
             }
@@ -191,23 +191,23 @@ int ControlChant::VFunc01() {
                     start.y += 20.0f;
                     atn::Vector3 end(mUnk08);
                     atn::Vector3 direction(end - start);
-                    float length = direction.fn_8000D3A4();
-                    direction.fn_800F7FF0();
+                    float length = direction.GetLength();
+                    direction.Normalize();
                     unsigned int mask = 0x80000002;
                     float range = skill != 0 ? skill->mEffect.mUnk44 : 1.0f;
                     end -= direction * range * 0.8f;
-                    if (length > range && atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, 0x80000002, 0, 0) != 0) {
-                        atn::Vector3 side(direction.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)));
+                    if (length > range && atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000002, 0, 0) != 0) {
+                        atn::Vector3 side(direction.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)));
                         end = mUnk08 - side * range * 0.8f;
                         direction = end - start;
-                        direction.fn_800F7FF0();
+                        direction.Normalize();
                         end -= direction;
-                        if (atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, mask, 0, 0) != 0) {
+                        if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, mask, 0, 0) != 0) {
                             end = mUnk08 + side * range * 0.8f;
                             direction = end - start;
-                            direction.fn_800F7FF0();
+                            direction.Normalize();
                             end -= direction;
-                            if (atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, mask, 0, 0) != 0) {
+                            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, mask, 0, 0) != 0) {
                                 isClear = 0;
                             } else {
                                 mUnk08 = end + direction;
@@ -229,16 +229,16 @@ int ControlChant::VFunc01() {
         mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep;
     }
     atn::Vector3 way(mUnk08 - mOwner->GetPosition());
-    if (atn::fn_80011220(way.GetSquareLength()) < FLT_EPSILON) {
+    if (atn::Abs(way.GetSquareLength()) < FLT_EPSILON) {
         CharaTask* target = mOwner->mAIData.mTarget;
         if (target != 0) {
             way = target->GetPosition() - mOwner->GetPosition();
         }
     }
-    if (mOwner->mType != 0 && !(atn::fn_80011220(way.GetSquareLength()) < FLT_EPSILON)) {
-        way.fn_800F7FF0();
+    if (mOwner->mType != 0 && !(atn::Abs(way.GetSquareLength()) < FLT_EPSILON)) {
+        way.Normalize();
         atn::Vector3 rotation(mOwner->GetDirection());
-        rotation.y = atn::fn_80011034(way).y;
+        rotation.y = atn::GetRotationFromDirection(way).y;
         mOwner->SetRotation(rotation);
     }
     float height = 12.0f;
@@ -259,7 +259,7 @@ int ControlChant::VFunc01() {
         BattleTask::instance_->fn_80105B4C(mOwner, &model, color);
     }
     if (mOwner->mType == 3 && skill != 0 && mUnk34 != 0 && !mUnk34->IsUnkD() && mOwner->mAIData.mTarget != 0 &&
-        mOwner->fn_8016F3D0(mUnk34, 1) == 0) {
+        mOwner->IsSameSide(mUnk34, 1) == 0) {
         mUnk34 = mOwner->mAIData.mTarget;
     }
     mOwner->mUnkF60.mUnk0C = mUnk08;
@@ -314,8 +314,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     BattleTask::instance_->fn_80105B3C(mOwner);
                     mUnk1F = true;
                     if (skill->mUnkB0 != 0) {
-                        BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
-                                                           atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::instance_->PlayApplyEfp(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
+                                                            atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     }
                     break;
                 case 1:
@@ -328,8 +328,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     }
                     mUnk1F = true;
                     if (skill->mUnkB0 != 0) {
-                        BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
-                                                           atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::instance_->PlayApplyEfp(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
+                                                            atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     }
                     break;
                 default:
@@ -363,10 +363,10 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
             atn::SE::Play(name, 1.0f, 0, -1);
         }
         if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->fn_803EA77C(mOwner, voice, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(mOwner, voice, 0, 1.0f, 10.0f);
         }
     } else if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0x19, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0x19, 0, 1.0f, 10.0f);
     }
 }
 
@@ -422,16 +422,16 @@ int ControlMagic::VFunc01() {
                 GameTask::instance_->SetGlobalFlag(910, 1, 0);
                 mOwner->mStatus.mUnk228 = 0.0f;
             }
-            if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mOwner, skill) != 0) {
-                lbl_8087EE68->fn_80018608(mOwner, skill);
+            if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
+                lbl_8087EE68->RemoveTarget(mOwner, skill);
             }
             return 1;
         }
         atn::Vector3 start(mOwner->GetPosition());
         start.y += 20.0f;
         atn::Vector3 direction(mUnk08 - start);
-        float length = direction.fn_8000D3A4();
-        direction.fn_800F7FF0();
+        float length = direction.GetLength();
+        direction.Normalize();
         if (skill->mUnk02 == 2 || skill->mUnk02 == 1 || skill->mUnk02 == 6 || skill->mUnk02 == 9) {
             switch (skill->mId) {
                 case 6042: {
@@ -446,32 +446,32 @@ int ControlMagic::VFunc01() {
                 case 6046: {
                     atn::Vector3 positions[4];
                     atn::Vector3 flat(direction.x, 0.0f, direction.z);
-                    if (!(atn::fn_80011220(flat.GetSquareLength()) < FLT_EPSILON)) {
-                        flat.fn_800F7FF0();
+                    if (!(atn::Abs(flat.GetSquareLength()) < FLT_EPSILON)) {
+                        flat.Normalize();
                     }
-                    float angle = atn::NormalizeAngle((float)M_PI + atn::fn_80011034(flat).y);
+                    float angle = atn::NormalizeAngle((float)M_PI + atn::GetRotationFromDirection(flat).y);
                     if (mUnk1E) {
                         positions[3] = mUnk08;
                         positions[0] = positions[3] - flat * 30.0f +
                                        atn::Vector3(0.0f, 0.0f, 10.0f * RANDOM_RATE() + 20.0f)
-                                           .fn_8010F6FC(atn::RotMatrixY(angle + atn::math::DegreeToRadian(150.0f) -
+                                           .GetTransformed(atn::RotMatrixY(angle + atn::math::DegreeToRadian(150.0f) -
                                                                 atn::math::DegreeToRadian(80.0f) * RANDOM_RATE()));
                         positions[1] = positions[3] - flat * 30.0f +
                                        atn::Vector3(0.0f, 0.0f, 10.0f * RANDOM_RATE() + 20.0f)
-                                           .fn_8010F6FC(atn::RotMatrixY(angle + atn::math::DegreeToRadian(40.0f) -
+                                           .GetTransformed(atn::RotMatrixY(angle + atn::math::DegreeToRadian(40.0f) -
                                                                 atn::math::DegreeToRadian(80.0f) * RANDOM_RATE()));
                         positions[2] = positions[3] - flat * 30.0f +
                                        atn::Vector3(0.0f, 0.0f, 10.0f * RANDOM_RATE() + 20.0f)
-                                           .fn_8010F6FC(atn::RotMatrixY(angle - atn::math::DegreeToRadian(70.0f) -
+                                           .GetTransformed(atn::RotMatrixY(angle - atn::math::DegreeToRadian(70.0f) -
                                                                 atn::math::DegreeToRadian(80.0f) * RANDOM_RATE()));
                     } else {
                         mUnk14->GetMeteorShootPositions(positions, direction);
                     }
                     for (int i = 0; i < 4; i++) {
                         atn::Vector3 way(positions[i] - start);
-                        float distance = way.fn_8000D3A4();
+                        float distance = way.GetLength();
                         if (distance > 0.0f) {
-                            way.fn_800F7FF0();
+                            way.Normalize();
                         }
                         unsigned int flags = 0x2002;
                         if (i < 3) {
@@ -505,9 +505,9 @@ int ControlMagic::VFunc01() {
                         }
                     }
                 }
-                atn::Vector3 front(mOwner->fn_8014052C());
+                atn::Vector3 front(mOwner->GetFront());
                 front.y += 3.0f;
-                front.fn_800F7FF0();
+                front.Normalize();
                 int num = skill->mId == 6042 ? 6 : 4;
                 const char* nodes[] = {"neck", "leftarm", "rightarm", "hips", "leftleg", "rightleg"};
                 for (int i = 0; i < num; i++) {
@@ -518,7 +518,7 @@ int ControlMagic::VFunc01() {
                     atn::Vector3 way;
                     way = front;
                     float rate = (i - 0.5f * (num - 1)) / (0.5f * (num - 1));
-                    way.fn_80011410(atn::RotMatrix(mOwner->fn_8014052C(), (float)M_PI / 4.0f * rate));
+                    way.Transform(atn::RotMatrix(mOwner->GetFront(), (float)M_PI / 4.0f * rate));
                     homing.mUnk18 = rand() % 5 + 15;
                     homing.mUnk1C = atn::crc32(nodes[i]);
                     BattleTask::instance_->Throw(mOwner, skill, start, way, &homing, 2, 0, 0.0f, 1.0f);
@@ -544,9 +544,9 @@ int ControlMagic::VFunc01() {
                 Battle::ApplyResult result;
                 Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
                 if (skill->mUnkB0 != 0) {
-                    BattleTask::instance_->fn_80107168(skill->mUnkB0, 0, 0, &player->mModel, atn::constant::VEC3_ZERO,
-                                                       atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                    BattleTask::instance_->fn_80107208(skill->mUnkB0, mOwner->GetPosition(), 1.0f);
+                    BattleTask::instance_->PlayExplodeEfp(skill->mUnkB0, 0, 0, &player->mModel,
+                                                          atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                    BattleTask::instance_->PlayExplodeSe(skill->mUnkB0, mOwner->GetPosition(), 1.0f);
                 }
                 player->mStatus.mUnk08 = player->mStatus.mUnkE8.mUnk88;
             } else {
@@ -560,55 +560,55 @@ int ControlMagic::VFunc01() {
                     } else {
                         Battle::ApplySkillChara(&result, skill, mOwner, mUnk14, 0, Battle::gNullFactor, 0, 0);
                     }
-                    BattleTask::instance_->fn_80108C10(result, mUnk14->GetPosition() + atn::Vector3(0.0f, 15.0f, 0.0f),
+                    BattleTask::instance_->PopupDamage(result, mUnk14->GetPosition() + atn::Vector3(0.0f, 15.0f, 0.0f),
                                                        mOwner, mUnk14, 0, 1);
                 } else {
                     Battle::ApplySkillGround(&result, skill, mOwner, mUnk08, mOwner->GetDirection(), 0);
                 }
                 if (skill->mUnkB0 != 0) {
-                    BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, 0, mOwner->GetPosition(),
-                                                       mOwner->GetDirection(), 1.0f,
-                                                       atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                    BattleTask::instance_->fn_80107208(skill->mUnkB0, mOwner->GetPosition(), 1.0f);
+                    BattleTask::instance_->PlayApplyEfp(skill->mUnkB0, 0, 0, 0, mOwner->GetPosition(),
+                                                        mOwner->GetDirection(), 1.0f,
+                                                        atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                    BattleTask::instance_->PlayExplodeSe(skill->mUnkB0, mOwner->GetPosition(), 1.0f);
                 }
             }
             if ((mOwner->mType == 0 || mOwner->mType == 3) && fn_8021A984(skill) &&
                 GameTask::instance_->GetGlobalFlag(1090) >= 7) {
-                GameTask::instance_->fn_803750E4(156);
+                GameTask::instance_->SetGlobalFlagOnce(156);
             }
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761AC() &&
-            fn_80219344(PlayerManager::instance_->fn_8054A340(0), 1) != 0 && mOwner != 0 &&
+            GetCharaSkill(PlayerManager::instance_->GetPlayerByType(0), 1) != 0 && mOwner != 0 &&
             (mOwner->mType == 0 || mOwner->mType == 3)) {
             switch (db::GetPlayerTypeFromCharaId(mOwner->mCharaId)) {
                 case 1:
                 case 9:
                 case 10:
                     if (fn_8021A888(skill)) {
-                        GameTask::instance_->fn_803750E4(224);
+                        GameTask::instance_->SetGlobalFlagOnce(224);
                     }
                     break;
                 case 6:
                     if (fn_8021A888(skill)) {
-                        GameTask::instance_->fn_803750E4(245);
+                        GameTask::instance_->SetGlobalFlagOnce(245);
                     }
                     break;
                 case 4:
                     if (fn_8021A888(skill) && GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 204000) {
-                        GameTask::instance_->fn_803750E4(450);
+                        GameTask::instance_->SetGlobalFlagOnce(450);
                     }
                     break;
             }
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
             if (mOwner->mType == 2) {
-                BattleTask::instance_->fn_801092C8(12, mOwner, skill->mId, 0);
+                BattleTask::instance_->AddLogEvent(12, mOwner, skill->mId, 0);
             } else {
-                BattleTask::instance_->fn_801092C8(13, mOwner, skill->mId, 0);
+                BattleTask::instance_->AddLogEvent(13, mOwner, skill->mId, 0);
             }
         }
         if (GameVoice::instance_ != 0 && (fn_8021A8D0(skill) || fn_8021A918(skill)) && mOwner->mType == 2) {
-            GameVoice::instance_->fn_803EA77C(0, 0x1E, 0x1E, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(0, 0x1E, 0x1E, 1.0f, 10.0f);
         }
         if ((fn_8021A8D0(skill) || fn_8021A918(skill)) && BattleTask::instance_ != 0) {
             CharaTask* owner = mOwner;
@@ -616,8 +616,8 @@ int ControlMagic::VFunc01() {
         }
         if (IsSkillUnkAC_40000(skill)) {
             mOwner->mStatus.mUnk228 = 0.0f;
-            if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mOwner, skill) != 0) {
-                lbl_8087EE68->fn_80018608(mOwner, skill);
+            if (lbl_8087EE68 != 0 && lbl_8087EE68->FindTarget(mOwner, skill) != 0) {
+                lbl_8087EE68->RemoveTarget(mOwner, skill);
             }
         }
         mOwner->mUnk12AA_04 = 0;
@@ -672,7 +672,7 @@ atn::Vector3 ControlMagic::VFunc04() const {
     atn::Vector3 start(mOwner->GetPosition());
     start.y += 20.0f;
     atn::Vector3 direction(mUnk08 - start);
-    direction.fn_800F7FF0();
+    direction.Normalize();
     return direction;
 }
 

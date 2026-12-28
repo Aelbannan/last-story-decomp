@@ -158,9 +158,9 @@ int fn_802386FC(const EffectSub* sub, int frame) {
 void fn_80238808(EffectSub* sub) {
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
         EffectParam* param = &sub->mParams[i];
-        fn_80243EF8(param->mRotation);
-        fn_80243EF8(param->mRotationRandom);
-        fn_80243EF8(param->mRotationAdd);
+        DegreeToRadian(param->mRotation);
+        DegreeToRadian(param->mRotationRandom);
+        DegreeToRadian(param->mRotationAdd);
         for (unsigned int j = CURVE_ROTATION; j <= CURVE_ROTATION + 2; j++) {
             const EffectCurve& curve = sub->mCurves[i].mCurves[j];
             EffectCurveKey* keys = curve.mKeys;
@@ -169,9 +169,9 @@ void fn_80238808(EffectSub* sub) {
                 keys[k].mValue = math::DegreeToRadian(keys[k].mValue);
             }
         }
-        fn_80243EF8(param->mUnk1F8);
-        fn_80243EF8(param->mUnk228);
-        fn_80243EF8(param->mUnk210);
+        DegreeToRadian(param->mUnk1F8);
+        DegreeToRadian(param->mUnk228);
+        DegreeToRadian(param->mUnk210);
         for (unsigned int j = CURVE_19; j <= CURVE_19 + 2; j++) {
             const EffectCurve& curve = sub->mCurves[i].mCurves[j];
             EffectCurveKey* keys = curve.mKeys;
@@ -251,7 +251,7 @@ void fn_80238CA0(EffectFile* file, EffectSub* sub) {
 
 // 0x80239030
 int fn_80239030(EffectFile* file, EffectSub* sub) {
-    fn_802371BC((char*)file, sFileFormat);
+    SwapStruct((char*)file, sFileFormat);
     if (file->mVersion < 34) {
         return 0;
     }
@@ -277,13 +277,13 @@ int fn_80239030(EffectFile* file, EffectSub* sub) {
 
     sub->mParams = params;
     for (unsigned int i = 0; i < file->mParamNum; i++) {
-        fn_802371BC((char*)&sub->mParams[i], sParamFormat);
+        SwapStruct((char*)&sub->mParams[i], sParamFormat);
     }
     sub->mParamNum = file->mParamNum;
 
     sub->mEntries = entries;
     for (unsigned int i = 0; i < file->mEntryNum; i++) {
-        fn_802371BC((char*)&sub->mEntries[i], sEntryFormat);
+        SwapStruct((char*)&sub->mEntries[i], sEntryFormat);
         if (file->mVersion <= 34) {
             sub->mEntries[i].mName80[0] = '\0';
         }
@@ -292,13 +292,13 @@ int fn_80239030(EffectFile* file, EffectSub* sub) {
 
     sub->mEfps = efps;
     for (unsigned int i = 0; i < file->mEfpNum; i++) {
-        fn_802371BC((char*)&sub->mEfps[i], sEfpFormat);
+        SwapStruct((char*)&sub->mEfps[i], sEfpFormat);
     }
     sub->mEfpNum = file->mEfpNum;
 
     sub->mCurveFlags = file->mCurveFlags;
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
-        fn_802371BC((char*)&sub->mCurveFlags[i], sFlagFormat);
+        SwapStruct((char*)&sub->mCurveFlags[i], sFlagFormat);
     }
     if (sub->mVersion <= 35) {
         const unsigned int* position = (const unsigned int*)file->mCurves;
@@ -311,7 +311,7 @@ int fn_80239030(EffectFile* file, EffectSub* sub) {
                 curve.mKeys = new (MEMORY_TAG_7, "", "", 0) EffectCurveKey[curve.mNum];
                 memcpy(curve.mKeys, position, curve.mNum * sizeof(EffectCurveKey));
                 for (unsigned int k = 0; k < curve.mNum; k++) {
-                    fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
+                    SwapStruct((char*)&curve.mKeys[k], sCurveKeyFormat);
                 }
                 position += curve.mNum * 2;
             }
@@ -324,7 +324,7 @@ int fn_80239030(EffectFile* file, EffectSub* sub) {
                 curve.mNum = SwapEndian(curve.mNum);
                 curve.mKeys = GetSwappedPointer(curve.mKeys, file);
                 for (unsigned int k = 0; k < curve.mNum; k++) {
-                    fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
+                    SwapStruct((char*)&curve.mKeys[k], sCurveKeyFormat);
                 }
             }
         }
@@ -332,7 +332,7 @@ int fn_80239030(EffectFile* file, EffectSub* sub) {
 
     sub->mEfpCurveFlags = file->mEfpCurveFlags;
     for (unsigned int i = 0; i < sub->mEfpNum; i++) {
-        fn_802371BC((char*)&sub->mEfpCurveFlags[i], sFlagFormat);
+        SwapStruct((char*)&sub->mEfpCurveFlags[i], sFlagFormat);
     }
     if (sub->mVersion <= 35) {
         const unsigned int* position = (const unsigned int*)file->mEfpCurves;
@@ -345,7 +345,7 @@ int fn_80239030(EffectFile* file, EffectSub* sub) {
                 curve.mKeys = new (MEMORY_TAG_7, "", "", 0) EffectCurveKey[curve.mNum];
                 memcpy(curve.mKeys, position, curve.mNum * sizeof(EffectCurveKey));
                 for (unsigned int k = 0; k < curve.mNum; k++) {
-                    fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
+                    SwapStruct((char*)&curve.mKeys[k], sCurveKeyFormat);
                 }
                 position += curve.mNum * 2;
             }
@@ -358,7 +358,7 @@ int fn_80239030(EffectFile* file, EffectSub* sub) {
                 curve.mNum = SwapEndian(curve.mNum);
                 curve.mKeys = GetSwappedPointer(curve.mKeys, file);
                 for (unsigned int k = 0; k < curve.mNum; k++) {
-                    fn_802371BC((char*)&curve.mKeys[k], sCurveKeyFormat);
+                    SwapStruct((char*)&curve.mKeys[k], sCurveKeyFormat);
                 }
             }
         }

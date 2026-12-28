@@ -89,14 +89,14 @@ static inline bool IsPointVisible(const atn::Vector3& start, const atn::Vector3&
     atn::ColliSegment segment;
     segment.mStart = start;
     segment.mEnd = center;
-    float length = (segment.mEnd - segment.mStart).fn_8000D3A4();
+    float length = (segment.mEnd - segment.mStart).GetLength();
     if (!(fabsf(length) < FLT_EPSILON)) {
         segment.mEnd -= segment.mStart;
-        segment.mEnd.fn_800F7FF0();
+        segment.mEnd.Normalize();
         segment.mEnd *= length - radius;
         segment.mEnd += segment.mStart;
     }
-    return lbl_8087EE98->fn_8004ECC0(0, segment.mStart, segment.mEnd, 0x80000000, 0, 0) == 0;
+    return lbl_8087EE98->FindSegmentHitPosition(0, segment.mStart, segment.mEnd, 0x80000000, 0, 0) == 0;
 }
 
 inline void LastCocoonImago::ResetAction(int action) {
@@ -139,7 +139,7 @@ inline void LastCocoonImago::StartAction7(atn::Vector3 direction) {
     atn::Vector3 push = direction;
     push.y *= 0.3f;
     mUnk6B8 = push;
-    mUnk14E0 = atn::fn_80011034(-back);
+    mUnk14E0 = atn::GetRotationFromDirection(-back);
 }
 
 inline void LastCocoonImago::StartAction8(atn::Vector3 direction) {
@@ -150,7 +150,7 @@ inline void LastCocoonImago::StartAction8(atn::Vector3 direction) {
     atn::Vector3 push = direction;
     push.y *= 0.3f;
     mUnk6B8 = push;
-    mUnk14E0 = atn::fn_80011034(-back);
+    mUnk14E0 = atn::GetRotationFromDirection(-back);
 }
 
 inline void LastCocoonImago::StartAction9(atn::Vector3 direction) {
@@ -208,12 +208,12 @@ inline void LastCocoonImago::ControlAppear() {
 }
 
 inline void LastCocoonImago::ControlAction9() {
-    mModel.SetMotionSpeed(0, mStatus.fn_8012DB04());
+    mModel.SetMotionSpeed(0, mStatus.GetMotionSpeedRate());
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     } else if (mModel.GetMotionFrame(0) >= 57.0f && mModel.GetMotionFrame(0) <= 65.0f) {
         const db::Skill* skill = db::GetSkill(0x5B8);
-        fn_80144710();
+        CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(
@@ -388,7 +388,7 @@ void LastCocoonImago::LoopExecute() {
                 default:
                     if (mCtrlMode != 6) {
                         SetControlMode(3);
-                        fn_80170A20(mUnk14B8, -1.0f, 0);
+                        MoveToChara(mUnk14B8, -1.0f, 0);
                     }
                     fn_8045B82C();
                     if (mCtrlMode != 6) {
@@ -436,7 +436,7 @@ void LastCocoonImago::Damaged(AttackInfo& info, int a) {
             if (mUnk1958 > 3) {
                 gmk::ScriptParam param;
                 atn::Vector3 difference = mPosition - mUnk1948;
-                if (difference.fn_801C3910() < 30.0f) {
+                if (difference.GetLengthXZ() < 30.0f) {
                     param.mState = 3;
                     StartAction14();
                 } else {
@@ -490,7 +490,7 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
             SetFlagOnce(207);
             direction = mUnk18F4->mPosition - mPosition;
             direction.y = 0.0f;
-            direction.fn_800F7FF0();
+            direction.Normalize();
             direction *= 0.5f;
         }
         if (!mUnk197C) {
@@ -595,7 +595,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     float time = atn::RenderConfig::instance_->GetFrameStep();
     float y = newRotation.y;
     float turnSpeed = mUnk56C;
-    float rate = atn::fn_80011220(turn / (float)M_PI);
+    float rate = atn::Abs(turn / (float)M_PI);
     rate *= 0.75f;
     turnSpeed *= 1.0f + rate;
     float rotationSpeed = turn * turnSpeed;
@@ -605,7 +605,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     }
     newRotation.y = y;
     atn::Vector3 move(0.0f, 0.0f, 1.0f);
-    move.fn_80011410(atn::RotMatrix('y', newRotation.y));
+    move.Transform(atn::RotMatrix('y', newRotation.y));
     if (power > 1.0f / 3.0f) {
         move *= 1.0f / 3.0f * speed;
         mUnk14C8 = 1;
@@ -621,7 +621,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     move.y += mUnk6B8.y;
     mUnk6B8 -= GetBrake(mUnk6B8, time);
     mUnk6B8.y = 0.0f;
-    if (mUnk6B8.fn_8000D3A4() < 0.1f) {
+    if (mUnk6B8.GetLength() < 0.1f) {
         mUnk6B8.Set(0.0f, 0.0f, 0.0f);
     }
     if (move.y < -12.0f) {
@@ -632,8 +632,8 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     atn::Sphere shape;
     shape = mUnk614;
     unsigned int mask = 0x80000000;
-    mask |= fn_80179D44();
-    lbl_8087EE98->fn_8004D388(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    mask |= GetColliMask();
+    lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mUnk5A4;
     position.y -= shape.mRadius;
@@ -641,7 +641,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& rotation, float power, flo
     atn::Vector3 moved = move + (position - oldPosition);
     float angle = 0.0f;
     if (moved.GetSquareLength() > 0.001f && power > 0.001f) {
-        angle = atn::NormalizeAngle(atn::fn_80011034(moved.GetNormalize()).y - mRotation.y);
+        angle = atn::NormalizeAngle(atn::GetRotationFromDirection(moved.GetNormalize()).y - mRotation.y);
     }
     angle *= 2.0f;
     mUnk584 = MAX(MIN(mUnk584 - 0.5f * angle, (float)M_PI / 3.0f), -(float)M_PI / 3.0f);
@@ -708,28 +708,28 @@ void LastCocoonImago::fn_8045B82C() {
             toTarget.y = 0.0f;
             if (toPoint.GetSquareLength() < toTarget.GetSquareLength()) {
                 if (toPoint.GetSquareLength() > 5.0f * 5.0f) {
-                    toPoint.fn_800F7FF0();
-                    toTarget.fn_800F7FF0();
-                    if (toPoint.fn_801A03E8(toTarget) > 0.70710677f) {
+                    toPoint.Normalize();
+                    toTarget.Normalize();
+                    if (toPoint.Dot(toTarget) > 0.70710677f) {
                         isPoint = true;
                         power = 1.0f;
-                        rotation = atn::fn_80011034(toPoint);
+                        rotation = atn::GetRotationFromDirection(toPoint);
                     }
                 } else {
                     power = 0.0f;
-                    rotation = atn::fn_80011034(toPoint);
+                    rotation = atn::GetRotationFromDirection(toPoint);
                     isPoint = true;
                 }
             }
         }
         if (!isPoint) {
             atn::Vector3 direction = (mUnk14B8->GetPosition() - mPosition).GetNormalize();
-            if ((mUnk14B8->GetPosition() - mPosition).fn_8000D3A4() < 60.0f) {
+            if ((mUnk14B8->GetPosition() - mPosition).GetLength() < 60.0f) {
                 power = 0.0f;
             } else {
                 power = 1.0f;
             }
-            rotation = atn::fn_80011034(direction);
+            rotation = atn::GetRotationFromDirection(direction);
         }
     } else if (mCtrlMode == 6) {
         fn_8013A258();
@@ -774,11 +774,11 @@ void LastCocoonImago::fn_8045BFFC() {
     } else {
         atn::Vector3 target = mUnk14B8->GetPosition();
         atn::Vector3 direction = target - mPosition;
-        float distance = direction.fn_8000D3A4();
-        direction.fn_800F7FF0();
+        float distance = direction.GetLength();
+        direction.Normalize();
         atn::Vector3 front = atn::GetFront(mRotation);
         // The angle is not converted to radians.
-        if (front.fn_801A03E8(direction) >= (float)cos(60.0)) {
+        if (front.Dot(direction) >= (float)cos(60.0)) {
             if (distance < 60.0f) {
                 StartAction9(direction);
                 mUnk14D0++;
@@ -801,8 +801,8 @@ inline void LastCocoonImago::Appear(const atn::Vector3& a, const atn::Vector3& b
     mModel.SetMotion(0, 2, 1.0f, 0, 1, 0.025f, 1);
     mModel.SetMotionFrame(0, 0.0f);
     mPosition = a;
-    mRotation = atn::fn_80011034(b);
-    fn_80144710();
+    mRotation = atn::GetRotationFromDirection(b);
+    CalcBaseMatrix();
     mModel.CalcMatrixStack(0);
 }
 
@@ -890,10 +890,10 @@ void LastCocoonImago::fn_8045CB24() {
     atn::Color rightArmColor(rightArm, rightArm, rightArm, 1.0f);
     atn::Color leftArmColor(leftArm, leftArm, leftArm, 1.0f);
     atn::Color white(1.0f, 1.0f, 1.0f, 1.0f);
-    mModel.fn_80094958("em206_body_l", bodyColor, white, white);
-    mModel.fn_80094958("em206_tail_l", bodyColor, white, white);
-    mModel.fn_80094958("em206_rarm_l", rightArmColor, white, white);
-    mModel.fn_80094958("em206_larm_l", leftArmColor, white, white);
+    mModel.SetMaterialColor("em206_body_l", bodyColor, white, white);
+    mModel.SetMaterialColor("em206_tail_l", bodyColor, white, white);
+    mModel.SetMaterialColor("em206_rarm_l", rightArmColor, white, white);
+    mModel.SetMaterialColor("em206_larm_l", leftArmColor, white, white);
     mUnk1978++;
 }
 
@@ -934,8 +934,8 @@ void LastCocoonImago::fn_8045D3A4() {
                                     atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mModel.GetMotionFrame(0));
     atn::Matrix3x4 matrix = atn::TransMatrix(mPosition);
     matrix.RotateYXZ(0.0f, mRotation.y, 0.0f);
-    position.fn_80011410(matrix);
-    target.fn_80011410(matrix);
+    position.Transform(matrix);
+    target.Transform(matrix);
     atn::Camera camera(GameTask::instance_->GetCamera().mCamera);
     camera.SetPosition(position);
     camera.SetTarget(target);
@@ -1028,13 +1028,13 @@ void LastCocoonImago::fn_8045DF34() {
         mUnk18F8->GetCurrentModel()->SetMotionFrame(0, mUnk18F8->GetCurrentModel()->GetMotionEndFrame(0));
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
         atn::Vector3 difference(player->mPosition.x - mPosition.x, 0.0f, player->mPosition.z - mPosition.z);
-        if (difference.fn_8000D3A4() < 80.0f) {
+        if (difference.GetLength() < 80.0f) {
             int enable = player->fn_8016DDB0(0);
             if (player->mCtrlMode == 6 && player->mUnk560 == 4) {
                 enable = 1;
             }
-            difference.fn_800F7FF0();
-            if (difference.fn_801A03E8(atn::GetFront(mRotation)) < 0.0f) {
+            difference.Normalize();
+            if (difference.Dot(atn::GetFront(mRotation)) < 0.0f) {
                 enable = 0;
             }
             if (enable != 0) {
@@ -1043,11 +1043,11 @@ void LastCocoonImago::fn_8045DF34() {
                     help.mUnk18 = 1;
                     GameUI::instance_->mUnk764 = help;
                 }
-                if (Config::instance_->mUnk48C.fn_801231D0(0) != 0) {
+                if (Config::instance_->mUnk48C.Press(0) != 0) {
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
                     fn_8045ECC4();
                     if (GameUI::instance_ != 0) {
-                        GameUI::instance_->fn_803E3384();
+                        GameUI::instance_->ClearButtonHelp();
                     }
                 }
             }
@@ -1081,7 +1081,7 @@ void LastCocoonImago::fn_8045E548() {
 }
 
 void LastCocoonImago::fn_8045E780() {
-    mModel.SetMotionSpeed(0, mStatus.fn_8012DB04());
+    mModel.SetMotionSpeed(0, mStatus.GetMotionSpeedRate());
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         EndAction();
     }
@@ -1089,11 +1089,11 @@ void LastCocoonImago::fn_8045E780() {
         float time = mModel.mMotionSets[0].mSpeed * atn::RenderConfig::instance_->mFrameStep;
         atn::Vector3 front = atn::GetFront(mRotation);
         mPosition += front * 3.75f * time;
-        float turn = time * (0.15f * (atn::fn_80011034(mUnk14D4).y - mRotation.y));
+        float turn = time * (0.15f * (atn::GetRotationFromDirection(mUnk14D4).y - mRotation.y));
         mRotation.y = atn::NormalizeAngle(mRotation.y + turn);
         if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 46.0f) {
             const db::Skill* skill = db::GetSkill(0x5B6);
-            fn_80144710();
+            CalcBaseMatrix();
             BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         }
     }
@@ -1171,7 +1171,7 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         line.mStart = game->mCamera.mCamera.GetPosition();
         line.mEnd = game->mCamera.mCamera.GetTarget();
         line.mEnd -= line.mStart;
-        line.mEnd.fn_800F7FF0();
+        line.mEnd.Normalize();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         atn::Sphere sphere = target;
@@ -1183,20 +1183,20 @@ void LastCocoonImago::fn_8045EDEC(int index) {
         matrix.m[0][3] = 0.0f;
         matrix.m[1][3] = 0.0f;
         matrix.m[2][3] = 0.0f;
-        corner0.fn_80011410(matrix);
-        corner1.fn_80011410(matrix);
+        corner0.Transform(matrix);
+        corner1.Transform(matrix);
         atn::Vector3 screen0 = target.mCenter + corner0;
         screen0 = atn::RenderManager::instance_->GetScreenPosition(screen0);
         atn::Vector3 screen1 = target.mCenter + corner1;
         screen1 = atn::RenderManager::instance_->GetScreenPosition(screen1);
         atn::Vector2 center((screen0.x + screen1.x) * 0.5f, (screen0.y + screen1.y) * 0.5f);
-        atn::Vector2 size(atn::fn_80011220(screen0.x - screen1.x) * 0.5f, atn::fn_80011220(screen0.y - screen1.y) * 0.5f);
+        atn::Vector2 size(atn::Abs(screen0.x - screen1.x) * 0.5f, atn::Abs(screen0.y - screen1.y) * 0.5f);
         bool isLockOn = false;
-        if (atn::fn_80051B70(line, sphere) && IsPointVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
+        if (atn::IsOverlap(line, sphere) && IsPointVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
             isLockOn = true;
             atn::Vector3 screen(center.x, center.y, screen0.z);
             GameUI::instance_->fn_803E3050(target.mCenter, screen, size, distance);
-            int button = Config::instance_->mUnk0B0 != 0 ? Config::instance_->mUnk48C.fn_801240B4(0x24) : 1;
+            int button = Config::instance_->mUnk0B0 != 0 ? Config::instance_->mUnk48C.On(0x24) : 1;
             if (button != 0 && mUnk18D0 == 0 && index < 3) {
                 GameTask::instance_->SetLocalFlag(sDamageSphereNodes[index].mFlag, 1);
                 mUnk18D0 = 1;
@@ -1217,15 +1217,15 @@ void LastCocoonImago::fn_8045F4CC() {
                 bool isHit = false;
                 atn::Sphere sphere = colli->GetShape();
                 atn::ColliCapsuleShape capsule = mColliCapsule.mShape;
-                if (atn::fn_80051B14(sphere, capsule)) {
+                if (atn::IsOverlap(sphere, capsule)) {
                     isHit = true;
                 }
                 capsule = mCapsules[6].mShape;
-                if (atn::fn_80051B14(sphere, capsule)) {
+                if (atn::IsOverlap(sphere, capsule)) {
                     isHit = true;
                 }
                 capsule = mCapsules[8].mShape;
-                if (atn::fn_80051B14(sphere, capsule)) {
+                if (atn::IsOverlap(sphere, capsule)) {
                     isHit = true;
                 }
                 if (isHit) {

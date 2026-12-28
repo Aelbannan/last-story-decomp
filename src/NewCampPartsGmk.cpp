@@ -119,7 +119,7 @@ void NewCampPartsGmk::fn_80512C94(int pageNo) {
     if (part->FindModel() != 0) {
         atn::Matrix3x4 rot = atn::GetRotationMatrix(part->mUnk0C);
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        dir.fn_80011410(rot);
+        dir.Transform(rot);
         atn::DirectionToRotation(dir);
         atn::EffectManager::instance_->PlayEfp(mUnkD8[0], mUnkD4[pageNo].mUnk0C.GetTranslation(), dir, 1.0f);
     }

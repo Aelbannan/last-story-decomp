@@ -55,8 +55,8 @@ public:
     int mUnk14;                                          // +0x14: 0 if the channels are not run
     std::vector<boost::shared_ptr<Channel> > mChannels;  // +0x18
 
-    int fn_802249E4() const { return mUnk0C; }  // weak at 0x802249E4
-    int fn_80224618() const { return mUnk10; }  // weak at 0x80224618
+    int GetUnk0C() const { return mUnk0C; }     // weak at 0x802249E4, name descriptive
+    int GetUnk10() const { return mUnk10; }     // weak at 0x80224618, name descriptive
 };
 
 // One command of an event sequence, sizeof 0x40 (allocated at 0x8053A514, constructor 0x8053770C).
@@ -70,15 +70,15 @@ public:
 
         Param() : mType(40), mInt(0) {}
 
-        // Weak functions with the same code, one for each kind of value. The names are unknown.
-        int fn_80551D2C() const { return mInt; }           // a selection
-        int fn_80551D70() const { return mInt; }           // number of an actor
-        unsigned int fn_80551D8C() const { return mInt; }  // CRC of the name of a node
+        // Weak functions with the same code, one for each kind of value. The names are unknown or descriptive.
+        int GetInt() const { return mInt; }                // 0x80551D2C, name descriptive: a selection
+        int GetActorId() const { return mInt; }            // 0x80551D70, name descriptive: number of an actor
+        unsigned int GetNodeId() const { return mInt; }    // 0x80551D8C, name descriptive: CRC of the name of a node
         int fn_80552028() const { return mInt; }           // number of a path
-        Flag fn_80224610() const { return mFlag; }         // a flag
-        float fn_80224600() const { return mFloat; }
-        int fn_80224608() const { return mInt; }           // a frame
-        int fn_802245B8() const { return mInt; }           // number of a motion
+        Flag GetFlag() const { return mFlag; }             // 0x80224610, name descriptive: a flag
+        float GetFloat() const { return mFloat; }  // 0x80224600, name descriptive
+        int GetFrame() const { return mInt; }              // 0x80224608, name descriptive: a frame
+        int GetMotionNo() const { return mInt; }           // 0x802245B8, name descriptive: number of a motion
 
         int mType;  // +0x00
         union {
@@ -121,10 +121,10 @@ public:
     virtual ~Action();
     virtual void vfunc1(int index, int value);
 
-    Section* fn_805381A4();
+    Section* GetSection();  // 0x805381A4, name descriptive
     Section* fn_805381B0();
-    Cut* fn_805381BC();
-    Sequence* fn_805381CC() const;
+    Cut* GetCut();  // 0x805381BC, name descriptive
+    Sequence* GetSequence() const;  // 0x805381CC, name descriptive
     Sequence* fn_805381E0();
     atn::Vector3 fn_805381F4(int index);
     atn::Vector3 fn_805382C0(int index) const;
@@ -133,11 +133,11 @@ public:
     atn::Vector3 fn_80538B1C(int index);
     atn::Vector3 fn_80538C18(int index);
     void fn_80538CE4(int index, const atn::Vector3& value);
-    void fn_80538DC8(int index);
+    void ParamToWorld(int index);  // 0x80538DC8, name descriptive
     void fn_80538FD8(int index);
     int fn_805391E8(unsigned int id);
-    Param* fn_805392C0(unsigned int id);
-    Param* fn_802245C0(const char* name) { return fn_805392C0(fn_800DC880(name, 0)); }  // weak at 0x802245C0
+    Param* FindParam(unsigned int id);  // 0x805392C0, name descriptive
+    Param* FindParam(const char* name) { return FindParam(CalcCrc32(name, 0)); }  // weak at 0x802245C0, name descriptive
     Param* fn_80539334(unsigned int id);
     float fn_805393A8(int frame) const;
     int fn_805393FC(const ForcePoint& point);
@@ -153,8 +153,8 @@ public:
         return HasParam(index) ? &mParams[index] : 0;
     }
     int GetLength() const { return mEndFrame - mStartFrame; }  // inlined in 0x8055A4A0, descriptive
-    int GetParamInt(int index) { return GetParam(index)->fn_80551D2C(); }
-    float GetParamFloat(int index) { return GetParam(index)->fn_80224600(); }
+    int GetParamInt(int index) { return GetParam(index)->GetInt(); }
+    float GetParamFloat(int index) { return GetParam(index)->GetFloat(); }
     // The same for a const action (0x8055BB0C).
     const Param* GetParam(int index) const { return HasParam(index) ? &mParams[index] : 0; }
     int GetParamInt(int index) const { return GetParam(index)->mInt; }
@@ -176,12 +176,11 @@ public:
         }
         return 1.0f;
     }
-    int fn_8000D3A4() const { return mEndFrame - mStartFrame; }
-    int fn_802239F8() const { return mStartFrame; }  // weak at 0x802239F8
-    int fn_80223A00() const { return mEndFrame; }    // weak at 0x80223A00
-    int fn_80223A08() const { return mType; }        // weak at 0x80223A08
-    int fn_80223EC0() const { return mFadeOut; }     // weak at 0x80223EC0
-    int fn_80223EB8() const { return mFadeIn; }  // weak at 0x80223EB8
+    int GetStartFrame() const { return mStartFrame; }  // weak at 0x802239F8, name descriptive
+    int GetEndFrame() const { return mEndFrame; }    // weak at 0x80223A00, name descriptive
+    int GetType() const { return mType; }            // weak at 0x80223A08, name descriptive
+    int GetFadeOut() const { return mFadeOut; }      // weak at 0x80223EC0, name descriptive
+    int GetFadeIn() const { return mFadeIn; }  // weak at 0x80223EB8, name descriptive
     int GetWork() const { return mWork.mInt; }  // inlined in 0x805588F0; the name is descriptive
 
 private:

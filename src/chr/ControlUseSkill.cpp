@@ -41,13 +41,13 @@ int ControlUseSkill::VFunc01() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     atn::Vector3 direction(mUnk0C->GetPosition() - mOwner->GetPosition());
-    if (!(atn::fn_80011220(direction.GetSquareLength()) < FLT_EPSILON)) {
-        rotation = atn::fn_80011034(direction.GetNormalize());
+    if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
+        rotation = atn::GetRotationFromDirection(direction.GetNormalize());
     } else {
         rotation = mOwner->mRotation;
     }
     float frame = model.GetMotionFrame(0);
-    if (atn::fn_80011220(frame - mUnk14) < FLT_EPSILON) {
+    if (atn::Abs(frame - mUnk14) < FLT_EPSILON) {
         const db::Skill* skill = mUnk08;
         if (skill != 0) {
             if (skill->mUnk02 == 2 || skill->mUnk02 == 6 || skill->mUnk02 == 1) {
@@ -56,8 +56,8 @@ int ControlUseSkill::VFunc01() {
                     start = atn::GetTranslation(*mUnk18);
                 }
                 atn::Vector3 dir(direction);
-                if (!(atn::fn_80011220(dir.GetSquareLength()) < FLT_EPSILON)) {
-                    dir.fn_800F7FF0();
+                if (!(atn::Abs(dir.GetSquareLength()) < FLT_EPSILON)) {
+                    dir.Normalize();
                 }
                 BattleTask::instance_->Throw(mOwner, skill, start, dir, 0, 0, 0, 0.0f, 1.0f);
             } else if (skill->mType == 0) {
@@ -72,9 +72,9 @@ int ControlUseSkill::VFunc01() {
             if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
                 if (skill->mId == mOwner->mStatus.mUnk2CC[3].mUnk00[0]) {
                     if (mOwner->mType == 2) {
-                        BattleTask::instance_->fn_801092C8(12, mOwner, skill->mId, 0);
+                        BattleTask::instance_->AddLogEvent(12, mOwner, skill->mId, 0);
                     } else {
-                        BattleTask::instance_->fn_801092C8(13, mOwner, skill->mId, 0);
+                        BattleTask::instance_->AddLogEvent(13, mOwner, skill->mId, 0);
                     }
                 }
             }

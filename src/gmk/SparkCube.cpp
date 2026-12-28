@@ -49,8 +49,8 @@ SparkCube::~SparkCube() {}
 
 bool SparkCube::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
-        fn_803EDB18(&mModelSpark);
+        ApplyLightMap(&mModel);
+        ApplyLightMap(&mModelSpark);
         mColli.SetOwner(this);
         mColli.SetFlags(8);
         if (mId == 48000) {
@@ -103,7 +103,7 @@ void SparkCube::LoopExecute() {
         Slot26(nextState);
     }
     if (GetCurrentModel() != 0) {
-        fn_803ED5D0(GetCurrentModel());
+        UpdateMotion(GetCurrentModel());
     }
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
@@ -134,7 +134,7 @@ void SparkCube::Draw() {
             return;
         }
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -164,15 +164,15 @@ void SparkCube::Slot6() {
         }
         if (strcmp(token, "MODEL") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel, &csv);
+            ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "MODEL_SPARK") == 0) {
             mModelSpark.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModelSpark, &csv);
+            ReadModelAttributes(&mModelSpark, &csv);
             mHasSparkModel = 1;
         } else if (strcmp(token, "MODEL_LOD") == 0) {
             strcpy(name, csv.GetNextCell());
             float distance = atn::atof(csv.GetNextCell());
-            mModel.fn_80092F1C(name, 0, distance);
+            mModel.AddLod(name, 0, distance);
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
             int motionId = db::GetMotionIdFromMotionName(csv.GetNextCell());
@@ -335,7 +335,7 @@ atn::Vector3 SparkCube::Slot19() const {
 }
 
 float SparkCube::Slot20() const {
-    return mModel.fn_80094F98().mRadius;
+    return mModel.GetBoundSphere().mRadius;
 }
 
 int SparkCube::Slot21() const {

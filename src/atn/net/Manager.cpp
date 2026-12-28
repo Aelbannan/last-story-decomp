@@ -302,8 +302,8 @@ int Manager::fn_80509B24(s64 value) {
 inline int Manager::Open(int send) {
     if (mUnk01F8_7 == 1) {
         if (send) {
-            lbl_8087F62C->fn_8050E098(-1, 20, 0, 1);
-            lbl_8087F62C->fn_8050DDE0(-1, 1);
+            lbl_8087F62C->AddMessage(-1, 20, 0, 1);
+            lbl_8087F62C->Flush(-1, 1);
         }
         if (mUnk01F8_9 == 0) {
             return 0;
@@ -333,8 +333,8 @@ inline int Manager::Close(int send) {
     }
     if (mUnk01F8_7 == 1) {
         if (send) {
-            lbl_8087F62C->fn_8050E098(-1, 19, 0, 1);
-            lbl_8087F62C->fn_8050DDE0(-1, 1);
+            lbl_8087F62C->AddMessage(-1, 19, 0, 1);
+            lbl_8087F62C->Flush(-1, 1);
         }
         if (mUnk01F8_9 == 0) {
             return 0;
@@ -363,8 +363,8 @@ int Manager::fn_80509B50(s64 value) {
     mUnk00D0 = value;
     Close(1);
     if (mUnk01F8_7 == 1) {
-        lbl_8087F62C->fn_8050E098(-1, 8, 0, 1);
-        lbl_8087F62C->fn_8050DDE0(-1, 1);
+        lbl_8087F62C->AddMessage(-1, 8, 0, 1);
+        lbl_8087F62C->Flush(-1, 1);
         mState = STATE_PLAY;
     }
     return 1;
@@ -652,7 +652,7 @@ void Manager::fn_8050AB5C(int error, int profile) {
 
 inline void Manager::SaveFriends() {
     if (lbl_8087F628->mCallbacks.mSaveFriends != 0) {
-        lbl_8087F628->mUserData.fn_8050EAEC();
+        lbl_8087F628->mUserData.UpdateCheckSum();
         lbl_8087F628->mCallbacks.mSaveFriends(&lbl_8087F628->mUserData, 0x9F0);
     }
 }
@@ -695,8 +695,8 @@ void Manager::fn_8050B01C(u8 id, void* param) {
         Packet<ClientTimeout> packet;
         packet.mId = 16;
         packet.mData.mId = id;
-        lbl_8087F62C->fn_8050E098(-1, 16, &packet.mData, 1);
-        lbl_8087F62C->fn_8050DDE0(-1, 1);
+        lbl_8087F62C->AddMessage(-1, 16, &packet.mData, 1);
+        lbl_8087F62C->Flush(-1, 1);
     }
 }
 
@@ -936,7 +936,7 @@ int Manager::fn_8050BDC8() {
     packet.mId = 6;
     packet.mData = *player;
     packet.mData.mIsMe = 0;
-    lbl_8087F62C->fn_8050E098(-1, 6, &packet.mData, 0);
+    lbl_8087F62C->AddMessage(-1, 6, &packet.mData, 0);
     return 1;
 }
 
@@ -1222,7 +1222,7 @@ int Ranking::fn_8050CDAC() {
 }
 
 bool SessionThread::fn_8050CDD4(OSThreadFunc function, int priority) {
-    mStack = atn::MemoryManager::Instance()->fn_800838B8(STACK_SIZE, 4, MEMORY_TAG_5, "", "", 0);
+    mStack = atn::MemoryManager::Instance()->Alloc(STACK_SIZE, 4, MEMORY_TAG_5, "", "", 0);
     if (mStack == 0) {
         return false;
     }

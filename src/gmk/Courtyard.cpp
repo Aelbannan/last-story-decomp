@@ -23,7 +23,7 @@ Courtyard::~Courtyard() {}
 bool Courtyard::Query() {
     if (CheckCommonState() == 0) {
         mState = 1;
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         return true;
     }
     return false;
@@ -68,13 +68,13 @@ void Courtyard::LoopExecute() {
     case 1:
         if (mModel.GetMotion(1) != 0) {
             if (GetCurrentModel() != 0) {
-                fn_803ED5D0(GetCurrentModel());
+                UpdateMotion(GetCurrentModel());
             }
         }
         break;
     case 3:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             ScriptParam param(4);
@@ -83,7 +83,7 @@ void Courtyard::LoopExecute() {
         break;
     case 5:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) <= 0.0f) {
             ScriptParam param(1);
@@ -96,7 +96,7 @@ void Courtyard::LoopExecute() {
 void Courtyard::Draw() {
     if (Config::instance_->mUnk018 != 0) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -120,11 +120,11 @@ void Courtyard::Slot6() {
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
                 mModel.LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(&mModel, &csv);
+                ReadModelAttributes(&mModel, &csv);
             } else if (strcmp(token, "MODEL_LOD") == 0) {
                 strcpy(name, csv.GetNextCell());
                 float distance = atn::atof(csv.GetNextCell());
-                mModel.fn_80092F1C(name, 0, distance);
+                mModel.AddLod(name, 0, distance);
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
                 int motionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
@@ -162,7 +162,7 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
             Update(*GetCurrentModel(), 1);
         }
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         break;
     case 2:
@@ -181,7 +181,7 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
             Update(*GetCurrentModel(), 1);
         }
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         break;
     case 5:

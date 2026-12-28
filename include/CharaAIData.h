@@ -29,11 +29,11 @@ struct CharaPickData {
           mSightRadius(0.0f),
           mFlags(0) {}
 
-    void fn_8011CD84(BattleCharaTask* chara, int state);  // starts a state
+    void SetState(BattleCharaTask* chara, int state);  // 0x8011CD84, name descriptive: starts a state
     unsigned int GetFlags() const { return mFlags; }  // inlined in 0x8011CD84; the name is descriptive
     int fn_8013A144() const { return mFlags & 1; }  // weak function in the game, name unknown
     bool IsUnkFlag2() const { return (mFlags & 2) == 2; }  // inline in 0x80548E74, name descriptive
-    bool fn_8011D1FC() const;
+    bool HasState() const;     // 0x8011D1FC, name descriptive
     bool fn_8011D21C() const;  // is it in state 1, or in none
 
     signed char mState;       // +0x00, 0 to 6
@@ -66,12 +66,12 @@ public:
     }
     void fn_8011BE54();        // clears the tables from +0x140
     void fn_8011BEB8(int a);   // no action and no destination; a also drops the gimmick
-    atn::Vector3 fn_8011BF3C(int a) const;  // position of the gimmick or the target, (0, 0, 0) without one
+    atn::Vector3 GetTargetPosition(int a) const;  // 0x8011BF3C, name descriptive: position of the gimmick or the target, (0, 0, 0) without one
     void fn_8011BF94();        // drops everything
-    void fn_8011C044(int action);
+    void SetAction(int action);  // 0x8011C044, name descriptive
 
     // Starts an action: the first one is common to all, the others are the commands of the AI script (0x8001AEDC).
-    void fn_8011C074(CharaTask* chara, int action);
+    void StartAction(CharaTask* chara, int action);  // 0x8011C074, name descriptive
     void fn_8011C2D4(CharaTask* chara, int time);                  // action 0
     void fn_8011C314(CharaTask* chara, int no);                    // action 1, goes to a point of GameScene::mUnk98
     void fn_8011C378(CharaTask* chara, int no);                    // action 2, goes to a point of GameScene::mUnkAC

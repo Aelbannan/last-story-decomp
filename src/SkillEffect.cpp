@@ -125,7 +125,7 @@ void SkillEffect::fn_805989A8(const db::SkillBase* skill, CharaTask* owner, Char
 }
 
 // 0x805991E4
-void SkillEffect::fn_805991E4() {
+void SkillEffect::Finish() {
     if (mUnk68) {
         mUnk68(this);
     }
@@ -136,7 +136,7 @@ void SkillEffect::fn_805991E4() {
     if (mOwner != 0) {
         mOwner->fn_801763E0(this);
         if (mSkill->mId == 6004) {
-            mOwner->fn_80178864(mSkill, mOwner);
+            mOwner->RemoveBufferedSkill(mSkill, mOwner);
         }
     }
     mOwner = 0;
@@ -180,7 +180,7 @@ void SkillEffect::fn_80599458(int a) {
             case 5: {
                 bool fail = !fn_8059A29C(mPosition, mRotation, mSkill->mUnk02 == 5);
                 if (fail) {
-                    fn_805991E4();
+                    Finish();
                     return;
                 }
                 if (effect != 0) {
@@ -227,8 +227,9 @@ void SkillEffect::fn_80599458(int a) {
                 }
             }
             if (mSkill->mUnk02 == 5 || mSkill->mUnk02 == 3) {
-                if (lbl_8087EE98->fn_8004ECC0(0, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
-                                              mPosition + atn::Vector3(0.0f, -12.0f, 0.0f), 0x80000000, 0, 0) == 0) {
+                if (lbl_8087EE98->FindSegmentHitPosition(0, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
+                                                         mPosition + atn::Vector3(0.0f, -12.0f,
+                                                                                  0.0f), 0x80000000, 0, 0) == 0) {
                     mState = 2;
                 }
             }
@@ -244,7 +245,7 @@ void SkillEffect::fn_80599458(int a) {
             }
         }
     } else if (mState == 2) {
-        fn_805991E4();
+        Finish();
         return;
     }
 
@@ -269,11 +270,11 @@ bool SkillEffect::fn_80599C94(const CharaTask* chara) const {
             return false;
         }
     } else if (skill->mEffect.mUnk50 >= 1 && skill->mEffect.mUnk50 <= 2) {
-        if (!chara->fn_8016F3D0(mOwner, 0)) {
+        if (!chara->IsSameSide(mOwner, 0)) {
             return false;
         }
     } else if (skill->mEffect.mUnk50 >= 3 && skill->mEffect.mUnk50 <= 4) {
-        if (chara->fn_8016F3D0(mOwner, 1)) {
+        if (chara->IsSameSide(mOwner, 1)) {
             return false;
         }
     }
@@ -294,8 +295,8 @@ bool SkillEffect::fn_80599D64(const CharaTask* chara, int checkSide) const {
     }
     if ((skill->mUnkAC & 0x100000) == 0x100000) {
         const CharaStatus& status = mOwner->mStatus;
-        if (status.fn_8013A16C(0x20) || status.fn_8013A16C(0x10) || status.fn_8013A16C(0x40) || status.fn_8013A16C(0x80) ||
-            status.fn_8013A16C(0x100) || status.fn_8013A16C(0x4000) || status.fn_8013A16C(0x10000)) {
+        if (status.CheckCondition(0x20) || status.CheckCondition(0x10) || status.CheckCondition(0x40) || status.CheckCondition(0x80) ||
+            status.CheckCondition(0x100) || status.CheckCondition(0x4000) || status.CheckCondition(0x10000)) {
             return false;
         }
     }
@@ -387,24 +388,24 @@ bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int flag) {
 
     unsigned int mask = 0x80080000;
     atn::ColliEntry entry;
-    if (lbl_8087EE98->fn_8004ED34(&entry, start, end, mask, 0, 0) != 0) {
-        if (flag != 0 && entry.mUnk28.fn_801A03E8(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, mask, 0, 0) != 0) {
+        if (flag != 0 && entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {
             fail = 1;
         } else {
             if (flag == 0) {
                 float minCos = (float)cos(atn::math::DegreeToRadian(50.0f));
-                if (entry.mUnk28.fn_801A03E8(atn::Vector3(0.0f, 1.0f, 0.0f)) < minCos) {
+                if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) < minCos) {
                     entry.mUnk28 = atn::Vector3(0.0f, 1.0f, 0.0f);
                     entry.mPosition.y += 2.0f;
                 }
             }
             int isAttr20 = entry.IsAttribute(20);
             position = entry.mPosition;
-            rotation = atn::fn_80011034(entry.mUnk28);
+            rotation = atn::GetRotationFromDirection(entry.mUnk28);
             rotation.x += (float)(M_PI / 2);
 
             float flatCos = (float)cos(atn::math::DegreeToRadian(5.0f));
-            if (entry.mUnk28.fn_801A03E8(atn::Vector3(0.0f, 1.0f, 0.0f)) >= flatCos) {
+            if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) >= flatCos) {
                 atn::Vector3 p3;
                 atn::Vector3 p4;
                 atn::Vector3 offset(0.0f, 0.0f, 15.0f);
@@ -412,15 +413,15 @@ bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int flag) {
                 for (int i = 0; i < 4; i++) {
                     atn::Vector3 p1 = position + atn::Vector3(0.0f, 1.0f, 0.0f);
                     atn::Vector3 p2 = position + offset + atn::Vector3(0.0f, 1.0f, 0.0f);
-                    if (lbl_8087EE98->fn_8004ED34(&entry, p1, p2, mask, 0, 0) != 0) {
+                    if (lbl_8087EE98->FindSegmentHit(&entry, p1, p2, mask, 0, 0) != 0) {
                         p2 = entry.mPosition;
                         p2 += entry.mUnk28 * 2.0f;
                     }
                     p3 = p2;
                     p4 = p2 + atn::Vector3(0.0f, -25.0f, 0.0f);
-                    if (lbl_8087EE98->fn_8004ED34(&entry, p3, p4, mask, 0, 0) != 0) {
+                    if (lbl_8087EE98->FindSegmentHit(&entry, p3, p4, mask, 0, 0) != 0) {
                         float stepCos = (float)cos(atn::math::DegreeToRadian(5.0f));
-                        if (entry.mUnk28.fn_801A03E8(atn::Vector3(0.0f, 1.0f, 0.0f)) >= stepCos) {
+                        if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) >= stepCos) {
                             if (entry.mPosition.y < minY) {
                                 minY = entry.mPosition.y;
                                 if (entry.mPosition.y < position.y) {
@@ -429,7 +430,7 @@ bool fn_8059A29C(atn::Vector3& position, atn::Vector3& rotation, int flag) {
                             }
                         }
                     }
-                    offset.fn_80011410(atn::RotMatrixY((float)(M_PI / 2)));
+                    offset.Transform(atn::RotMatrixY((float)(M_PI / 2)));
                 }
                 if (minY < position.y) {
                     position.y = minY;

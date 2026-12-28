@@ -47,12 +47,12 @@ void Augur::Slot8() {
     mPosition = mPoint->mPosition;
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
     atn::Vector3 offset(-7.0f, 0.0f, 6.0f);
-    offset.fn_80011410(atn::RotMatrixY(mRotation.y));
+    offset.Transform(atn::RotMatrixY(mRotation.y));
     GameScene* scene = GameTask::Order()->GetScene();
     mUnk104 = mPosition + offset;
     mUnk110 = mRotation;
     mUnk110.y = atn::NormalizeAngle(mUnk110.y + (float)M_PI / 2.0f);
-    mUnk100 = scene->fn_803C1560(mUnk104, 0, 0, 0, -1.0f, 1);
+    mUnk100 = scene->FindMovePoint(mUnk104, 0, 0, 0, -1.0f, 1);
     mUnk120 = 0;
     mUnk124 = 0;
     mUnk128 = 0;
@@ -74,7 +74,7 @@ void Augur::fn_8041EE28() {
         mUnk11C->mPosition = mPosition;
         mUnk11C->mRotation = mRotation;
         fn_8041F6A4(STATE_2);
-        mUnk11C->fn_80144710();
+        mUnk11C->CalcBaseMatrix();
         mUnk11C->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
         mUnk11C->mModel.SetMotionBlend(0, 1.0f);
         mUnk11C->mModel.UpdateMotion(1);
@@ -249,7 +249,7 @@ void Augur::fn_8041F6A4(int state) {
         }
         break;
     case STATE_3:
-        mUnk120->fn_80170F20(mUnk104, 0, mUnk110.y, -1.0f);
+        mUnk120->MoveToPosition(mUnk104, 0, mUnk110.y, -1.0f);
         mUnk120->mAIData.mUnkE0_8000 = 1;
         break;
     case STATE_4: {
@@ -280,7 +280,7 @@ void Augur::fn_8041F6A4(int state) {
         SetMotion(mUnk11C->GetModel(), 0x97, 0);
         SetMotion(mUnk120->GetModel(), 0x9A, 0);
         atn::Vector3 offset(7.0f, 0.0f, 17.0f);
-        offset.fn_80011410(atn::RotMatrixY(mRotation.y));
+        offset.Transform(atn::RotMatrixY(mRotation.y));
         mUnk12C = offset;
         mUnk12C *= 1.0f / mUnk120->GetModel()->GetMotionEndFrame(0);
         mUnk138.Set(0.0f, (float)M_PI / 2.0f, 0.0f);
@@ -292,7 +292,7 @@ void Augur::fn_8041F6A4(int state) {
         SetMotion(mUnk11C->GetModel(), 0x98, 0);
         SetMotion(mUnk120->GetModel(), 0x9B, 0);
         atn::Vector3 offset(9.0f, 0.0f, 11.0f);
-        offset.fn_80011410(atn::RotMatrixY(mRotation.y));
+        offset.Transform(atn::RotMatrixY(mRotation.y));
         mUnk12C = offset;
         mUnk12C *= 1.0f / mUnk120->GetModel()->GetMotionEndFrame(0);
         mUnk138.Set(0.0f, (float)M_PI / 2.0f, 0.0f);

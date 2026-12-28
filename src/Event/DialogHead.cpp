@@ -145,8 +145,8 @@ void DialogHead::fn_80225C80(int isRight) {
 // 0x80225DDC
 void DialogHead::LoopExecute() {
     mModel.SetMotionSpeed(0, Config::instance_->mDialog.mUseWaitMotion ? 1.0f : 0.0f);
-    mModel.fn_80316E38(atn::TransMatrix(GetSettings().mPos));
-    for (int i = 0; i < mModel.fn_8000DD04()->mNodeCount; i++) {
+    mModel.SetMatrix(atn::TransMatrix(GetSettings().mPos));
+    for (int i = 0; i < mModel.GetChunk()->mNodeCount; i++) {
         mModel.GetMotionBuffers()[i].mUnk00 = 0;
     }
     mLipSyncControl.fn_8007A7BC(&mModel);
@@ -282,7 +282,7 @@ void DialogHead::fn_80227434(int expression, int number, int isRight) {
 // 0x80227A94
 bool DialogHead::fn_80227A94(char* path, int expression, int number, int isRight) const {
     std::string chara = "";
-    if (mChara != 0 && mChara->GetModel()->fn_8000DD04() != 0) {
+    if (mChara != 0 && mChara->GetModel()->GetChunk() != 0) {
         chara = atn::FileGetLeaf(mChara->GetModel()->GetName()).substr(0, 5);
     }
     const char* expressionName = "";

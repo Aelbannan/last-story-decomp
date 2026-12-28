@@ -157,7 +157,7 @@ void fn_80209960() {
 
 namespace db {
 
-const CharaParam* GetCharaParam(const char* name) {
+CharaParam* GetCharaParam(const char* name) {
     if (name != 0) {
         unsigned int crc = atn::crc32(name);
         for (int i = 0; i < sCharaParamNum; i++) {
@@ -171,8 +171,8 @@ const CharaParam* GetCharaParam(const char* name) {
 
 }  // namespace db
 
-const CharaParam* fn_8020A888(int playerType) {
-    const CharaIdTable* chara = fn_802091E8(playerType);
+CharaParam* fn_8020A888(int playerType) {
+    const db::CharaIdTable* chara = fn_802091E8(playerType);
     if (chara != 0) {
         return db::GetCharaParam(chara->mParamName);
     }

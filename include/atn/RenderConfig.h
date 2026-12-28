@@ -300,7 +300,7 @@ public:
     const Unk374& GetUnk374() const { return mUnk374; }                  // 0x80366DA4
     void SetUnk374(Unk374 param) { mUnk374 = param; }                    // 0x80366DAC
     void fn_80366DF8(int enable) { mMotionBlur.mUnk00 = enable; }                  // 0x80366DF8
-    void fn_80366E00(float frameStep) { mFrameStep = frameStep; }          // 0x80366E00
+    void SetFrameStep(float frameStep) { mFrameStep = frameStep; }  // 0x80366E00, name descriptive
     ColorMatrix& GetColorMatrix() { return mColorMatrix; }  // 0x80373100, the name is descriptive
     MotionBlur& GetMotionBlur() { return mMotionBlur; }
     void SetMotionBlur(const MotionBlur& param) { mMotionBlur = param; }

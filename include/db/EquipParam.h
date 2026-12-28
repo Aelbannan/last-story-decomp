@@ -49,7 +49,10 @@ struct ArmsParam : public ParamCommon {
     unsigned int mUnk12C;     // +0x12C, bit flags; 0x2: refused by 0x80211648
 };
 
-// Record of /boot/weapon_effect.csv, sizeof 0x20. Loader 0x80206F44. The name is descriptive.
+namespace db {
+
+// Record of /boot/weapon_effect.csv, sizeof 0x20. Loader 0x80206F44. LastWorld_tools.rso has the class name with
+// its namespace.
 struct WeaponEffect {
     WeaponEffect() : mCategory(-1), mNumber(0), mUnk08(0) {}  // 0x80207250
 
@@ -59,6 +62,8 @@ struct WeaponEffect {
     int mUnk0C;     // +0x0C, argument of the condition; the loader does not set it
     atn::static_string<16, char> mName;  // +0x10, name of the .efp file, column 4
 };
+
+}  // namespace db
 
 // Record of equip_param.csv, sizeof 0x10C. Parser 0x8020DF88, constructor 0x8020E990.
 struct EquipParam : public ParamCommon {
@@ -110,9 +115,9 @@ void fn_8020EB0C();                                // reads the texts alone
 int fn_8020EE8C(const char* name);                 // number of a slot "up", "lo", "ga", "wa" or "qs", -1 if there is none
 int fn_8020F064(const char* name);                 // index of its first letter in "ABDFGJLMWXY", -1 if there is none
 int fn_8020F0AC(const EquipParam* armor, int player);  // can this player type wear it
-ArmsParam* fn_80206B14(int category, int number);  // 0 if there is none
-int fn_80206BE4(const ArmsParam* weapon);          // id of its item, 0 without a weapon
+ArmsParam* GetArmsParam(int category, int number);  // 0x80206B14, name descriptive: 0 if there is none
+int GetItemIdByWeapon(const ArmsParam* weapon);    // 0x80206BE4, name descriptive: id of its item, 0 without a weapon
 void fn_80206F44();                                // reads weapon_effect.csv
-WeaponEffect* fn_802072AC(int category, int number);  // 0 if the weapon has none
+db::WeaponEffect* fn_802072AC(int category, int number);  // 0 if the weapon has none
 
 #endif  // DB_EQUIPPARAM_H

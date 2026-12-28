@@ -19,18 +19,18 @@ int BehaviorFollow::vfunc1(Action* action, int mode) {
             Vector3 vec = action->fn_805382C0(1);
             float velocity = action->GetParamFloat(5);
             CharaPointMove* pointMove = &actor->GetChara()->mAIData.mPointMove;
-            pointMove->fn_80128A30(vec, vec, 0.0f, 8);
+            pointMove->SetPosition(vec, vec, 0.0f, 8);
             pointMove->mUnk28 = velocity;
-            pointMove->fn_801255C8();
+            pointMove->Start();
             actor->SetUnk18Bit29(0);
         }
         break;
     }
     case 6: {
-        Sequence* sequence = action->fn_805381CC();
-        Actor* actor = sequence->fn_80551D24().Find(action->GetParam(1)->fn_80551D70());
+        Sequence* sequence = action->GetSequence();
+        Actor* actor = sequence->GetActors().Find(action->GetParam(1)->GetActorId());
         if (actor->GetState() == 6) {
-            action->fn_80538DC8(2);
+            action->ParamToWorld(2);
         }
         break;
     }
@@ -51,10 +51,10 @@ int BehaviorFollow::vfunc0(Action* action) {
     if (actor->GetUnk18Bit29() == 1) {
         Vector3 vec = action->fn_805382C0(1);
         float dist = action->GetParamFloat(5);
-        if ((vec - actor->fn_80010374()).GetSquareLength() > dist * dist) {
-            pointMove->fn_80128A30(vec, vec, 0.0f, 8);
+        if ((vec - actor->GetPosition()).GetSquareLength() > dist * dist) {
+            pointMove->SetPosition(vec, vec, 0.0f, 8);
             pointMove->mUnk28 = dist;
-            pointMove->fn_801255C8();
+            pointMove->Start();
             actor->SetUnk18Bit29(0);
         }
     }
@@ -65,19 +65,19 @@ int BehaviorFollow::vfunc0(Action* action) {
             actor->SetUnk18Bit29(1);
         }
         pointMove->mUnk30 = action->fn_805382C0(1);
-        pointMove->fn_80126214();
+        pointMove->Update();
         Vector3 cur = pointMove->mUnk58;
-        scale = cur.fn_8000D3A4();
+        scale = cur.GetLength();
         if (scale > 1.0f) {
             scale = 1.0f;
         }
         if (scale > 0.10000000149011612f) {
-            localVec = atn::fn_80011034(cur.GetNormalize());
+            localVec = atn::GetRotationFromDirection(cur.GetNormalize());
         }
     } else {
         Vector3 diff = pointMove->mUnk30 - chara->mPosition;
-        if (!(atn::fn_80011220(diff.GetSquareLength()) < FLT_EPSILON)) {
-            localVec = atn::fn_80011034(diff.GetNormalize());
+        if (!(atn::Abs(diff.GetSquareLength()) < FLT_EPSILON)) {
+            localVec = atn::GetRotationFromDirection(diff.GetNormalize());
         }
     }
     float factor = (action->GetParamInt(6) == 0) ? 0.5f : 1.0f;

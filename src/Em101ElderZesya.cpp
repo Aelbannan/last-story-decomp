@@ -339,10 +339,10 @@ void Em101ElderZesya::LoopExecute() {
         offsets[0] = atn::Vector3(0.0f, 0.0f, 0.0f);
         offsets[1] = atn::Vector3(-sBarrierSize.x, 0.0f, -sBarrierSize.x);
         atn::Matrix3x4 leftMatrix = atn::RotMatrix('y', rotation.y);
-        offsets[1].fn_80011410(leftMatrix);
+        offsets[1].Transform(leftMatrix);
         offsets[2] = atn::Vector3(sBarrierSize.x, 0.0f, -sBarrierSize.x);
         atn::Matrix3x4 rightMatrix = atn::RotMatrix('y', rotation.y);
-        offsets[2].fn_80011410(rightMatrix);
+        offsets[2].Transform(rightMatrix);
         float angles[3];
         angles[0] = 0.0f;
         angles[1] = -(float)M_PI / 2.0f;
@@ -370,7 +370,7 @@ void Em101ElderZesya::LoopExecute() {
     }
     if (mAIData.mUnkC0 != 0 && mAIData.mTarget != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            AiTarget* target = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_800185B4(player, 0) : 0;
+            AiTarget* target = lbl_8087EE68 != 0 ? lbl_8087EE68->FindTarget(player, 0) : 0;
             if (target != 0 && target->mType == 0 && target->mChara == this) {
                 BattleTask::instance_->fn_801028E4(player, this, 200000);
             } else {
@@ -390,9 +390,9 @@ void Em101ElderZesya::LoopExecute() {
             Battle::ApplyResult damage;
             Battle::ApplySkillChara(&damage, db::GetSkill(4010), this, player, 0, Battle::gNullFactor, 0, 0);
             if ((player->mStatus.mUnk0C & 0x20) != 0x20) {
-                player->fn_8015ECC4();
+                player->StartGetUp();
             } else {
-                player->fn_8015E7A0(-player->fn_8014052C(), -1, 0);
+                player->StartKnockdown(-player->GetFront(), -1, 0);
                 player->SetDead();
             }
         }
@@ -523,7 +523,7 @@ int Em101ElderZesya::GetMagicGuardType(CharaTask* attacker, const db::Skill* ski
     if (barrier.mState != 2 && barrier.mPoint != 0) {
         atn::Vector3 difference = a - barrier.mPoint->mPosition;
         difference.y = 0.0f;
-        if (difference.fn_8000D3A4() < sBarrierSize.x && skill->mUnk74[barrier.mElement] < 0.5f) {
+        if (difference.GetLength() < sBarrierSize.x && skill->mUnk74[barrier.mElement] < 0.5f) {
             return 4;
         }
     }
@@ -566,7 +566,7 @@ void Em101ElderZesya::UpdateDamageSphere() {
         mDamageSpheres[1].mPosition.y += 30.0f;
         mDamageSpheres[1].mPosition.y += -10.0f;
         atn::Vector3 offset(0.0f, 0.0f, -1.0f);
-        offset.fn_80011410(atn::RotMatrix('y', barrier.mPoint->mRotationY));
+        offset.Transform(atn::RotMatrix('y', barrier.mPoint->mRotationY));
         mDamageSpheres[1].mPosition += offset;
         mDamageSpheres[1].mUnk00 = 0;
         if (barrier.mState == 2) {
@@ -583,7 +583,7 @@ inline void Em101ElderZesya::StartHighJump() {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(79);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
     fn_802598DC();
     StartCharge(mHighJumpAttack, 0, &mUnk1694);
     Em101LittleZesya::Reservation reservation;
@@ -604,7 +604,7 @@ void Em101ElderZesya::fn_80258574() {
         mUnk16AC = 0;
     }
     atn::Vector3 target(mAIData.mTarget->GetPosition());
-    float length = (target - mPosition).fn_8000D3A4();
+    float length = (target - mPosition).GetLength();
     switch (mBossActPhase) {
         case 0:
             StartWarp();
@@ -647,15 +647,15 @@ void Em101ElderZesya::fn_80258A50() {
                 control->SetUnk1D(true);
                 atn::Vector3 position(mPosition);
                 position.y += 30.0f;
-                atn::Vector3 forward = fn_8014052C();
+                atn::Vector3 forward = GetFront();
                 forward.y += 1.0f;
-                forward.fn_800F7FF0();
+                forward.Normalize();
                 int count = 10;
                 for (int i = 0; i < count; i++) {
                     atn::Vector3 direction(forward);
                     float rate = (i - 0.5f * (count - 1)) / (0.5f * (count - 1));
-                    atn::Vector3 axis = fn_8014052C();
-                    direction.fn_80011410(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
+                    atn::Vector3 axis = GetFront();
+                    direction.Transform(atn::RotMatrix(axis, (float)M_PI / 4.0f * rate));
                     HomingParam param;
                     param.mTarget = control->GetUnk14();
                     if (i > 0) {
@@ -703,7 +703,7 @@ void Em101ElderZesya::fn_80258F1C() {
         atn::Vector3 start = mUnk1674 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mUnk1674 + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
             mUnk1674 = entry.mPosition;
         }
         mUnk1674 += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -760,7 +760,7 @@ void Em101ElderZesya::fn_8025941C() {
     atn::ColliEntry entry;
     mPosition = mUnk1684;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mUnk1684;
-    if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1684, end, 0x80000000, &mColliCapsule, 0)) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1684, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mUnk1690;
@@ -816,7 +816,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
     if (mCtrlMode == 6) {
         if (mUnk560 == 22 || mUnk560 == 23 || mUnk560 == 20) {
             if (mUnk560 == 23) {
-                fn_8015E4B0(mUnk6B8, -1);
+                StartDamageReaction(mUnk6B8, -1);
             }
             mActionMode = 0;
             ResetAction();
@@ -834,7 +834,7 @@ void Em101ElderZesya::fn_802598DC() {
     float minLength = 1e16f;
     int index = -1;
     for (unsigned int i = 0; i < mHighJumpAttackPoint.size(); i++) {
-        float length = (center - mHighJumpAttackPoint[i]).fn_801C3910();
+        float length = (center - mHighJumpAttackPoint[i]).GetLengthXZ();
         if (minLength > length) {
             minLength = length;
             index = i;
@@ -851,11 +851,11 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
     position.y += -10.0f;
     atn::Vector3 rotation(0.0f, barrier.mPoint->mRotationY, 0.0f);
     atn::Vector3 leftOffset(-sBarrierSize.x, 0.0f, -sBarrierSize.x);
-    leftOffset.fn_80011410(atn::RotMatrix('y', rotation.y));
+    leftOffset.Transform(atn::RotMatrix('y', rotation.y));
     atn::Vector3 leftPosition = position + leftOffset;
     atn::Vector3 leftRotation(0.0f, barrier.mPoint->mRotationY - (float)M_PI / 2.0f, 0.0f);
     atn::Vector3 rightOffset(sBarrierSize.x, 0.0f, -sBarrierSize.x);
-    rightOffset.fn_80011410(atn::RotMatrix('y', rotation.y));
+    rightOffset.Transform(atn::RotMatrix('y', rotation.y));
     atn::Vector3 rightPosition = position + rightOffset;
     atn::Vector3 rightRotation(0.0f, barrier.mPoint->mRotationY + (float)M_PI / 2.0f, 0.0f);
     atn::EffectManager::instance_->GroupClear(&barrier, 0, 1);

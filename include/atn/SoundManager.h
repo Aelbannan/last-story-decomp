@@ -52,22 +52,22 @@ public:
     void StopAll(int fadeFrames, int keep);                               // 0x800CF45C
     void StopCategory(int category, int fadeFrames, int keep);            // 0x800CF680
     void SetPauseAll(int pause, unsigned int flags, int fadeFrames);      // 0x800CF7DC
-    void fn_800CFA28(int player, int pause, unsigned int flags, int fadeFrames);    // 0x800CFA28
-    void fn_800CFBA0(int category, int pause, unsigned int flags, int fadeFrames);  // 0x800CFBA0
+    void SetPausePlayer(int player, int pause, unsigned int flags, int fadeFrames);  // 0x800CFA28, name descriptive
+    void SetPauseCategory(int category, int pause, unsigned int flags, int fadeFrames);  // 0x800CFBA0, name descriptive
     void fn_800CFD18(const void* owner, int fadeFrames);                  // 0x800CFD18: stops the sounds of one owner
 
     const SoundParam* GetPlayerParam(int player) const;  // 0x800CFDA0
     const SoundParam* fn_800CFDC8(int category) const;  // 0x800CFDC8
     void fn_800CFDF0(const SoundParam& param);        // 0x800CFDF0: sets the parameters of the category param.mId
     void fn_800CFFB8(const SoundParam& param);        // 0x800CFFB8: the same for a scope
-    void fn_800D0240(int player, float volume, int fadeFrames);    // 0x800D0240
-    void fn_800D03AC(int category, float volume, int fadeFrames);  // 0x800D03AC
-    void fn_800D0518(int scope, float volume, int fadeFrames);     // 0x800D0518
+    void SetPlayerVolume(int player, float volume, int fadeFrames);  // 0x800D0240, name descriptive
+    void SetCategoryVolume(int category, float volume, int fadeFrames);  // 0x800D03AC, name descriptive
+    void SetScopeVolume(int scope, float volume, int fadeFrames);  // 0x800D0518, name descriptive
     void fn_800D0684(int player, float fxSend);                    // 0x800D0684
 
-    int fn_800D089C(int category, int active) const;           // 0x800D089C: number of stream sounds
+    int GetStreamSoundNum(int category, int active) const;     // 0x800D089C, name descriptive: number of stream sounds
     void StopSoundStream(int category, int fadeFrames);        // 0x800D0974
-    SoundCore* GetEmptySoundBuffer(unsigned int sound);        // 0x800D0AB0: new core for AudioDevice::fn_80049B74
+    SoundCore* GetEmptySoundBuffer(unsigned int sound);        // 0x800D0AB0: new core for AudioDevice::GetSoundId
     int fn_800D0C1C(SoundCore* core, float volume);            // 0x800D0C1C: 0 if the sound shall not start
     void fn_800D19FC(SoundCore* core, float volume);           // 0x800D19FC: adds it to the log
 

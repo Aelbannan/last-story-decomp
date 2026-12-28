@@ -68,7 +68,7 @@ D2AMpMenuFriendRoom::~D2AMpMenuFriendRoom() {
 bool D2AMpMenuFriendRoom::Query() {
     if (IsChildTaskAllQueried()) {
         mCanceled = 0;
-        fn_804BA350(STATE_WAIT);
+        SetState(STATE_WAIT);
         mLayouts.SetTaskPause(0);
         mScrollBar->SetFlag4();
         mInfoBack->SetFlag4();
@@ -98,7 +98,7 @@ inline void D2AMpMenuFriendRoom::LeaveState() {
     }
 }
 
-void D2AMpMenuFriendRoom::fn_804BA350(int state) {
+void D2AMpMenuFriendRoom::SetState(int state) {
     if (mState != state && state >= 0) {
         mCursor = 0;
         mPrevState = mState;
@@ -163,12 +163,12 @@ void D2AMpMenuFriendRoom::Slot6() {
 void D2AMpMenuFriendRoom::UpdateStart() {
     fn_804BB2CC(1);
     if (mBase->GetTimer() >= 10.0f) {
-        fn_804BA350(STATE_LIST);
+        SetState(STATE_LIST);
     }
     atn::D2ARect rect;
     rect = mBase->GetRect("sb_null_0001");
     rect.mField0C = 1.0f;
-    mScrollBar->fn_801F4728("basePos", rect);
+    mScrollBar->SetVRect("basePos", rect);
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 197.0f);
 }
 
@@ -182,7 +182,7 @@ void D2AMpMenuFriendRoom::LoopExecute() {
         break;
     case STATE_CLOSE:
         if (mBase->GetTimer() <= 0.0f) {
-            fn_804BA350(STATE_END);
+            SetState(STATE_END);
         }
         break;
     }
@@ -192,12 +192,12 @@ void D2AMpMenuFriendRoom::LoopExecute() {
 inline int D2AMpMenuFriendRoom::GetInput(int count) {
     atn::Pad* pad = atn::Pad::GetInstance();
     int result = 0;
-    fn_804A436C(&mCursor, count, count, 1, 3);
+    MoveListCursor(&mCursor, count, count, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        fn_80117228(1);
+        PlaySystemSe(1);
         result = 1;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         result = 2;
     }
     return result;
@@ -212,8 +212,8 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         mUpdateTime = 150;
     }
     if (!lbl_8087F588->IsClosed()) {
-        if (lbl_8087F588->fn_804AC734()) {
-            lbl_8087F588->fn_804ACAF8();
+        if (lbl_8087F588->IsAnswered()) {
+            lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
         }
         return;
@@ -276,7 +276,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         fn_804BB2CC(0);
     }
     if (mCursor != cursor || top != mTop) {
-        fn_80117228(3);
+        PlaySystemSe(3);
     }
     if (input == 1) {
         bool isStart = false;
@@ -304,17 +304,17 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         if (isStart == true) {
             lbl_8087F59C->fn_804B4150(lbl_8087F59C->mUnkC4);
             lbl_8087F610->fn_804DB478();
-            fn_804BA350(STATE_CONNECT);
+            SetState(STATE_CONNECT);
         }
     } else if (input == 2) {
         mCanceled = 1;
-        fn_804BA350(STATE_CLOSE);
-        lbl_8087F610->fn_804DC454(0);
+        SetState(STATE_CLOSE);
+        lbl_8087F610->SendStatus(0);
     }
     atn::D2ARect rect;
     rect = mBase->GetRect("sb_null_0001");
     rect.mField0C = 1.0f;
-    mScrollBar->fn_801F4728("basePos", rect);
+    mScrollBar->SetVRect("basePos", rect);
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 197.0f);
 }
 
@@ -353,7 +353,7 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
             char name[64];
             sprintf(name, "cursor_%04d", mCursor + 1);
             atn::D2ARect rect = mBase->GetRect(name);
-            lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+            lbl_8087F580->SetCursor(0, 0, &rect, 0);
         }
         mLogo->ClearFlag4();
         mBase->ClearFlag4();
@@ -408,7 +408,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int isUpdate) {
         int index = i + mTop;
         sprintf(name, "null_00%02d(1)", points[i]);
         rect = mBase->GetRect(name);
-        mList[i]->fn_801F4728("pos0030(1)(1)", rect);
+        mList[i]->SetVRect("pos0030(1)(1)", rect);
         if (index < mFriends.size()) {
             int state = lbl_8087F610->fn_804DC118(mFriends[index]);
             float frame = 10.0f;

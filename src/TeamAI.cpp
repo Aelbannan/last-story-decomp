@@ -176,7 +176,7 @@ void TeamAI::fn_805AE868(int value) {
         chara->mStatus.mHP = value * chara->mStatus.mUnkE8.mUnk84 / 100.0f;
         chara->mStatus.fn_801333E4();
         if (value <= 0 && BattleTask::instance_ != 0) {
-            BattleTask::instance_->fn_800FDE60(0, chara, -chara->fn_8014052C());
+            BattleTask::instance_->ExecDeadDamage(0, chara, -chara->GetFront());
         }
     }
 }
@@ -405,7 +405,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
             continue;
         }
         float length = line.GetSquareLength();
-        float key = -line.fn_801A03E8(end - chara->mPosition) / length;
+        float key = -line.Dot(end - chara->mPosition) / length;
         if (charas.find(key) != charas.end()) {
             key += 0.001f * (rand() % 1001 / 1000.0f);
         }
@@ -413,7 +413,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
     }
     for (int i = 0; i < pointCount; i++) {
         float length = line.GetSquareLength();
-        float key = -line.fn_801A03E8(end - group->mPoints[i]->mPosition) / length;
+        float key = -line.Dot(end - group->mPoints[i]->mPosition) / length;
         if (points.find(key) != points.end()) {
             key += 0.001f * (rand() % 1001 / 1000.0f);
         }
@@ -433,7 +433,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
         } else if (pointType == 1) {
             chara->second->fn_8016FDCC(point->second, 0);
         } else if (pointType == 2) {
-            chara->second->fn_8017039C(point->second, 0);
+            chara->second->MoveToWarpPoint(point->second, 0);
         }
         ++chara;
         ++point;
@@ -470,7 +470,7 @@ void TeamAI::fn_805AED78(MoveCommand& command) {
                         chara->fn_8016FDCC(SelectPoint(i, command.mHidePoints->mPoints, SELECT_NEAREST), 0);
                         break;
                     case 2:
-                        chara->fn_8017039C(SelectPoint(i, command.mWarpPoints->mPoints, SELECT_NEAREST), 0);
+                        chara->MoveToWarpPoint(SelectPoint(i, command.mWarpPoints->mPoints, SELECT_NEAREST), 0);
                         break;
                     default:
                         return;

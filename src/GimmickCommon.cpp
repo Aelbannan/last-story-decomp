@@ -82,7 +82,7 @@
 namespace gmk {
 
 void MaterialAlphaRow::fn_803EBC44(atn::CsvTab* csv, atn::Model* model) {
-    mMaterial = model->fn_80092954(csv->GetNextCell());
+    mMaterial = model->FindMaterial(csv->GetNextCell());
     if (mMaterial != 0) {
         mStart = atoi(csv->GetNextCell());
         mDuration = atoi(csv->GetNextCell());
@@ -93,7 +93,7 @@ void MaterialAlphaRow::fn_803EBC44(atn::CsvTab* csv, atn::Model* model) {
 }
 
 void MaterialAlphaRow::fn_803EBD6C(atn::Model* model, const char* name, int start, int duration, float alpha) {
-    mMaterial = model->fn_80092954(name);
+    mMaterial = model->FindMaterial(name);
     if (mMaterial != 0) {
         mStart = start;
         mDuration = duration;
@@ -121,11 +121,11 @@ void MaterialAlphaRow::fn_803EBE74(atn::Model* model) {
         color.a = alpha;
         mMaterial->SetUnk18(atn::fn_80316FC0(color));
         if (rate > 0.0f) {
-            mMaterial->fn_8007FAF0(3);
-            model->fn_804A893C(atn::ModelBase::ATTRIBUTE_10);
+            mMaterial->SetPixelMode(3);
+            model->AddAttribute(atn::ModelBase::ATTRIBUTE_10);
         } else {
-            mMaterial->fn_8007FAF0(mUnk14);
-            model->fn_802D8540(atn::ModelBase::ATTRIBUTE_10);
+            mMaterial->SetPixelMode(mUnk14);
+            model->RemoveAttribute(atn::ModelBase::ATTRIBUTE_10);
         }
     }
 }
@@ -411,28 +411,28 @@ void GimmickCommon::MakeNameKey(char* buf) {
     sprintf(buf, "gm%03d_%03d_%04d\0", mId / 1000, mId % 1000, mNo);
 }
 
-void GimmickCommon::fn_803EC7A0(atn::ModelBase* model, atn::CsvTab* csv) {
+void GimmickCommon::ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv) {
     const char* cell = csv->GetNextCell();
     while (cell != 0 && strcmp("", cell) != 0) {
         if (strcmp(cell, "REFLECT") == 0) {
             mUnkA4 = 1;
         } else if (strcmp(cell, "REFRACT") == 0) {
-            model->fn_804A893C(atn::ModelBase::ATTRIBUTE_800 | atn::ModelBase::ATTRIBUTE_1000);
+            model->AddAttribute(atn::ModelBase::ATTRIBUTE_800 | atn::ModelBase::ATTRIBUTE_1000);
         } else if (strcmp(cell, "SHADOW_CASTER") == 0) {
-            model->fn_804A893C(atn::ModelBase::ATTRIBUTE_4);
+            model->AddAttribute(atn::ModelBase::ATTRIBUTE_4);
         } else if (strcmp(cell, "SHADOW_CASTER_OFF") == 0) {
-            model->fn_802D8540(atn::ModelBase::ATTRIBUTE_4);
+            model->RemoveAttribute(atn::ModelBase::ATTRIBUTE_4);
         } else if (strcmp(cell, "SHADOW_RECEIVER") == 0) {
-            model->fn_804A893C(8);
+            model->AddAttribute(8);
         } else if (strcmp(cell, "SHADOW_RECEIVER_OFF") == 0) {
-            model->fn_802D8540(8);
+            model->RemoveAttribute(8);
         } else if (strcmp(cell, "CLOUDMAP") == 0) {
-            model->fn_804A893C(0x100000);
+            model->AddAttribute(0x100000);
         }
         cell = csv->GetNextCell();
     }
     if (mUnkA4 != 0) {
-        model->fn_804A893C(atn::ModelBase::ATTRIBUTE_400 | atn::ModelBase::ATTRIBUTE_1000);
+        model->AddAttribute(atn::ModelBase::ATTRIBUTE_400 | atn::ModelBase::ATTRIBUTE_1000);
     }
 }
 
@@ -529,36 +529,36 @@ void GimmickCommon::Slot7() {
 }
 
 void GimmickCommon::fn_803ECBD4(atn::ModelBase& model, int calcMatrix) {
-    model.fn_80092A4C();
+    model.UpdateLod();
     atn::Matrix3x4 matrix;
     matrix = lbl_807C7060;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
-    matrix.fn_801495E8(atn::ScaleMatrix(mScale));
-    matrix.fn_801495E8(rotation);
-    matrix.fn_801495E8(atn::EulerMatrix(mUnk84));
+    matrix.PreMultiply(atn::ScaleMatrix(mScale));
+    matrix.PreMultiply(rotation);
+    matrix.PreMultiply(atn::EulerMatrix(mUnk84));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
-    model.fn_80316E38(matrix);
+    model.SetMatrix(matrix);
     if (calcMatrix) {
         model.CalcMatrixStack(0, 0);
     }
 }
 
 void GimmickCommon::Update(atn::Model& model, int calcMatrix) {
-    model.fn_80092A4C();
+    model.UpdateLod();
     atn::Matrix3x4 matrix;
     matrix = lbl_807C7060;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
-    matrix.fn_801495E8(atn::ScaleMatrix(mScale));
-    matrix.fn_801495E8(rotation);
-    matrix.fn_801495E8(atn::EulerMatrix(mUnk84));
+    matrix.PreMultiply(atn::ScaleMatrix(mScale));
+    matrix.PreMultiply(rotation);
+    matrix.PreMultiply(atn::EulerMatrix(mUnk84));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
-    model.fn_80316E38(matrix);
+    model.SetMatrix(matrix);
     if (calcMatrix) {
         model.CalcMatrixStack(0);
     }
 }
 
-void GimmickCommon::fn_803ED5D0(atn::Model* model) {
+void GimmickCommon::UpdateMotion(atn::Model* model) {
     mMotionCommand.fn_803F0764(this);
     model->UpdateMotion(1);
 }
@@ -572,7 +572,7 @@ void GimmickCommon::fn_803ED610(atn::ModelBase* model) {
     }
 }
 
-void GimmickCommon::fn_803ED774(atn::Model* model) {
+void GimmickCommon::DrawModel(atn::Model* model) {
     fn_803ED610(model);
 }
 
@@ -621,7 +621,7 @@ void GimmickCommon::fn_803EDB0C(atn::Texture* lightMap, const atn::Locator* loca
     mLocator = locator;
 }
 
-void GimmickCommon::fn_803EDB18(atn::ModelBase* model) {
+void GimmickCommon::ApplyLightMap(atn::ModelBase* model) {
     if (mLightMap != 0 && mLightMap->IsValid()) {
         if (mLocator == 0 || model->GetName() == 0) {
             return;
@@ -662,8 +662,8 @@ bool GimmickCommon::Slot16(const atn::Vector3& position, const atn::Vector3& dir
         if (difference.GetSquareLength() > 20.0f * 20.0f) {
             return false;
         }
-        difference.fn_800F7FF0();
-        return difference.fn_801A03E8(direction) > 0.5f;
+        difference.Normalize();
+        return difference.Dot(direction) > 0.5f;
     }
     return false;
 }

@@ -56,7 +56,7 @@ Protector::Protector(int kind, int number, int slot, CharaTask* owner, CostumeEd
         if (chara != 0) {
             type = db::GetPlayerTypeFromCharaId(chara->mCharaId);
         }
-        if (owner->fn_8016E484() && !mDress) {
+        if (owner->IsMainChara() && !mDress) {
             file[4] = '1';
         }
         char path[256];
@@ -248,9 +248,9 @@ void Protector::fn_80564344() {
         } else if (strcmp(cell, "MODEL_LOD") == 0) {
             model = csv.GetNextCell();
             if (strcmp(material.c_str(), "") == 0) {
-                mModel.fn_80092F1C(model.c_str(), 0, atn::atof(csv.GetNextCell()));
+                mModel.AddLod(model.c_str(), 0, atn::atof(csv.GetNextCell()));
             } else {
-                mModel.fn_80092F1C(model.c_str(), material.c_str(), atn::atof(csv.GetNextCell()));
+                mModel.AddLod(model.c_str(), material.c_str(), atn::atof(csv.GetNextCell()));
             }
         } else if (strcmp(cell, "SCALE") == 0) {
             mScale.x = atn::atof(csv.GetNextCell());
@@ -412,7 +412,7 @@ void Protector::fn_80565B9C() {
         case 1:
         case 2:
         case 3:
-            mModel.fn_80316E38(mOwner->mModel.fn_80266154());
+            mModel.SetMatrix(mOwner->mModel.GetMatrix());
             mModel.fn_80091C10(mOwner->mModel, mNodeNo.GetData(), 0);
             if (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->fn_80481668()) {
                 fn_805660E0();
@@ -425,7 +425,7 @@ void Protector::fn_80565B9C() {
             atn::Matrix3x4 matrix = *mParentMtx;
             atn::Matrix3x4 scaleMatrix = atn::ScaleMatrix(mScale);
             matrix = matrix * scaleMatrix;
-            mModel.fn_80316E38(matrix);
+            mModel.SetMatrix(matrix);
             mModel.CalcMatrixStack(0);
             break;
         }
@@ -441,7 +441,7 @@ void Protector::fn_80565F38() {
         mModel.mScene = mOwner->mModel.GetScene();
         if (mModel.GetScene() != 0) {
             const atn::ModelBase* model = &mOwner->mModel;
-            mModel.mUnk1E0 = mModel.GetScene()->fn_800C258C(model->fn_80094F98());
+            mModel.mUnk1E0 = mModel.GetScene()->fn_800C258C(model->GetBoundSphere());
         }
     } else {
         mModel.mAttributes &= ~0x10000;
@@ -459,7 +459,7 @@ void Protector::CreateMatrixMap() {
     mNodeNo.Create(nodeCount, MEMORY_TAG_6, "");
     const atn::Model& model = mOwner->mModel;
     for (int i = 0; i < nodeCount; i++) {
-        int nodeNo = model.fn_800928B0(mModel.mLod[0].mChunk->mNodes[i]->mNameCrc, 0);
+        int nodeNo = model.GetNodeNoByCrc(mModel.mLod[0].mChunk->mNodes[i]->mNameCrc, 0);
         mNodeNo[i] = nodeNo;
     }
 }

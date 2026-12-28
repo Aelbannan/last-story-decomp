@@ -62,8 +62,8 @@ public:
     virtual CharaTask* vfunc7();                    // slot 7 0x80110760, target of a homing bullet
 
     // Fires the bullet. The speed is taken from the skill if it is not above 0.
-    void fn_8010EE78(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
-                     CharaTask* owner, int hitId, unsigned int flags, float speed);  // 0x8010EE78
+    void Shoot(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
+               CharaTask* owner, int hitId, unsigned int flags, float speed);  // 0x8010EE78, name descriptive
     // The same for a skill effect in place of the owner.
     void fn_8010EFC8(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                      SkillEffect* effect, int hitId, unsigned int flags, float speed);  // 0x8010EFC8
@@ -104,7 +104,7 @@ protected:
     // The part shared with HomingBullet. A new hit id is taken if hitId is negative.
     void fn_8010F018(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction, int hitId,
                      unsigned int flags, int arg5, float speed);  // 0x8010F018
-    void fn_8010F4BC();                                           // 0x8010F4BC, updates mMatrix
+    void UpdateMatrix();                                          // 0x8010F4BC, name descriptive, updates mMatrix
 
     // The attack around position when a bullet with mUnk08 ends or hits.
     void Explode(const atn::Vector3& position, const atn::Vector3& direction);

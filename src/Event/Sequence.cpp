@@ -59,33 +59,33 @@ static const ActionType::Selection s_MapTypeSelection[] = {
 
 // Attributes of a sequence in its file.
 static const ActionType::Param s_Params[] = {
-    {"name", fn_800DC880("name", 0), 28, ToParamDefault(""), 0, 0},
-    {"type", fn_800DC880("type", 0), 31, ToParamDefault(1), 4, s_TypeSelection},
-    {"wait_mode", fn_800DC880("wait_mode", 0), 31, ToParamDefault(0), 3, s_WaitModeSelection},
-    {"map_type", fn_800DC880("map_type", 0), 36, ToParamDefault(2), 5, s_MapTypeSelection},
-    {"map_id", fn_800DC880("map_id", 0), 37, ToParamDefault(0), 0, 0},
-    {"map_sub", fn_800DC880("map_sub", 0), 38, ToParamDefault(0), 0, 0},
-    {"msg_file", fn_800DC880("msg_file", 0), 35, ToParamDefault(""), 0, 0},
-    {"start_cut", fn_800DC880("start_cut", 0), 26, ToParamDefault(0), 0, 0},
-    {"hands", fn_800DC880("hands", 0), 2, ToParamDefault(1), 0, 0},
-    {"fov", fn_800DC880("fov", 0), 2, ToParamDefault(1), 0, 0},
-    {"origin_x", fn_800DC880("origin_x", 0), 4, ToParamDefault(0.0f), 0, 0},
-    {"origin_y", fn_800DC880("origin_y", 0), 5, ToParamDefault(0.0f), 0, 0},
-    {"origin_z", fn_800DC880("origin_z", 0), 6, ToParamDefault(0.0f), 0, 0},
-    {"pos_x", fn_800DC880("pos_x", 0), 4, ToParamDefault(0.0f), 0, 0},
-    {"pos_y", fn_800DC880("pos_y", 0), 5, ToParamDefault(0.0f), 0, 0},
-    {"pos_z", fn_800DC880("pos_z", 0), 6, ToParamDefault(0.0f), 0, 0},
-    {"angle_y", fn_800DC880("angle_y", 0), 3, ToParamDefault(0.0f), 0, 0},
-    {"cut_num", fn_800DC880("cut_num", 0), 0, ToParamDefault(0), 0, 0},
-    {"cam_pos_x", fn_800DC880("cam_pos_x", 0), 4, ToParamDefault(0.0f), 0, 0},
-    {"cam_pos_y", fn_800DC880("cam_pos_y", 0), 5, ToParamDefault(0.0f), 0, 0},
-    {"cam_pos_z", fn_800DC880("cam_pos_z", 0), 6, ToParamDefault(0.0f), 0, 0},
-    {"cam_tar_x", fn_800DC880("cam_tar_x", 0), 4, ToParamDefault(0.0f), 0, 0},
-    {"cam_tar_y", fn_800DC880("cam_tar_y", 0), 5, ToParamDefault(0.0f), 0, 0},
-    {"cam_tar_z", fn_800DC880("cam_tar_z", 0), 6, ToParamDefault(0.0f), 0, 0},
-    {"bgm", fn_800DC880("bgm", 0), 2, ToParamDefault(1), 0, 0},
-    {"c-event", fn_800DC880("c-event", 0), 2, ToParamDefault(0), 0, 0},
-    {"backup_loc", fn_800DC880("backup_loc", 0), 2, ToParamDefault(0), 0, 0},
+    {"name", CalcCrc32("name", 0), 28, ToParamDefault(""), 0, 0},
+    {"type", CalcCrc32("type", 0), 31, ToParamDefault(1), 4, s_TypeSelection},
+    {"wait_mode", CalcCrc32("wait_mode", 0), 31, ToParamDefault(0), 3, s_WaitModeSelection},
+    {"map_type", CalcCrc32("map_type", 0), 36, ToParamDefault(2), 5, s_MapTypeSelection},
+    {"map_id", CalcCrc32("map_id", 0), 37, ToParamDefault(0), 0, 0},
+    {"map_sub", CalcCrc32("map_sub", 0), 38, ToParamDefault(0), 0, 0},
+    {"msg_file", CalcCrc32("msg_file", 0), 35, ToParamDefault(""), 0, 0},
+    {"start_cut", CalcCrc32("start_cut", 0), 26, ToParamDefault(0), 0, 0},
+    {"hands", CalcCrc32("hands", 0), 2, ToParamDefault(1), 0, 0},
+    {"fov", CalcCrc32("fov", 0), 2, ToParamDefault(1), 0, 0},
+    {"origin_x", CalcCrc32("origin_x", 0), 4, ToParamDefault(0.0f), 0, 0},
+    {"origin_y", CalcCrc32("origin_y", 0), 5, ToParamDefault(0.0f), 0, 0},
+    {"origin_z", CalcCrc32("origin_z", 0), 6, ToParamDefault(0.0f), 0, 0},
+    {"pos_x", CalcCrc32("pos_x", 0), 4, ToParamDefault(0.0f), 0, 0},
+    {"pos_y", CalcCrc32("pos_y", 0), 5, ToParamDefault(0.0f), 0, 0},
+    {"pos_z", CalcCrc32("pos_z", 0), 6, ToParamDefault(0.0f), 0, 0},
+    {"angle_y", CalcCrc32("angle_y", 0), 3, ToParamDefault(0.0f), 0, 0},
+    {"cut_num", CalcCrc32("cut_num", 0), 0, ToParamDefault(0), 0, 0},
+    {"cam_pos_x", CalcCrc32("cam_pos_x", 0), 4, ToParamDefault(0.0f), 0, 0},
+    {"cam_pos_y", CalcCrc32("cam_pos_y", 0), 5, ToParamDefault(0.0f), 0, 0},
+    {"cam_pos_z", CalcCrc32("cam_pos_z", 0), 6, ToParamDefault(0.0f), 0, 0},
+    {"cam_tar_x", CalcCrc32("cam_tar_x", 0), 4, ToParamDefault(0.0f), 0, 0},
+    {"cam_tar_y", CalcCrc32("cam_tar_y", 0), 5, ToParamDefault(0.0f), 0, 0},
+    {"cam_tar_z", CalcCrc32("cam_tar_z", 0), 6, ToParamDefault(0.0f), 0, 0},
+    {"bgm", CalcCrc32("bgm", 0), 2, ToParamDefault(1), 0, 0},
+    {"c-event", CalcCrc32("c-event", 0), 2, ToParamDefault(0), 0, 0},
+    {"backup_loc", CalcCrc32("backup_loc", 0), 2, ToParamDefault(0), 0, 0},
 };
 
 static GameScene* GetGameScene() {
@@ -167,7 +167,7 @@ void Sequence::fn_8053E8D4() {
                     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                         if (!enemy->IsFreezeTask()) {
                             GameTask::instance_->GetScene()->fn_803CCC84(2, enemy->mUnk58);
-                            enemy->fn_8016E4C4(0);
+                            enemy->SetVisible(0);
                         }
                     }
                 }
@@ -348,7 +348,7 @@ void Sequence::fn_8053F1B8() {
                 mUnk98Bit19 = 0;
             }
         } else if (IsPrepareComplete()) {
-            mUnk29C.fn_80470528();
+            mUnk29C.Release();
             if (IsUnk98Bit20()) {
                 mUnk194 = STATE_PLAY;
                 mUnk98Bit20 = 0;
@@ -389,7 +389,7 @@ void Sequence::fn_8053F1B8() {
                 }
             } else {
                 mUnk2C0->SetTaskPause(0);
-                if (mUnk2C0->IsFinished() && Config::instance_->mUnk48C.fn_801231D0(0)) {
+                if (mUnk2C0->IsFinished() && Config::instance_->mUnk48C.Press(0)) {
                     mUnk2C0->SetTimerStep(-1.5f);
                     mUnk2C4 = 30;
                     atn::FadeColor* fade = atn::FadeColor::fn_8006A250(this, 30, 0xFFFFFFFF, 0xFF000000);
@@ -453,7 +453,7 @@ void Sequence::fn_8053F6F0() {
         char path[256];
         sprintf(path, "/eventpacks/%s", mUnk2A0.c_str());
         if (atn::FileExist(path)) {
-            mUnk29C.fn_80470364(path, 0, 1, 0);
+            mUnk29C.Load(path, 0, 1, 0);
             mUnk98Bit19 = 1;
         } else {
             fn_8053F81C();
@@ -624,7 +624,7 @@ void Sequence::fn_805406C0(int deleteTasks) {
         return;
     }
     mUnk98Bit26 = deleteTasks != 0;
-    mUnk29C.fn_80470528();
+    mUnk29C.Release();
     mMotions.Release();
     mAnimations.Release();
     mEffects.Release();
@@ -872,12 +872,12 @@ void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int 
     }
 }
 
-atn::Vector3 Sequence::fn_80541BDC(const atn::Vector3& position) const {
+atn::Vector3 Sequence::ToWorldPosition(const atn::Vector3& position) const {
     atn::Vector3 result = position;
     float angle = mUnkB4;
     result -= mUnk9C;
     atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
-    result.fn_80011410(matrix);
+    result.Transform(matrix);
     result += mUnkA8;
     return result;
 }
@@ -886,7 +886,7 @@ atn::Vector3 Sequence::fn_80541C98(const atn::Vector3& direction) const {
     float angle = mUnkB4;
     atn::Vector3 result = direction;
     atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
-    result.fn_80011410(matrix);
+    result.Transform(matrix);
     return result;
 }
 
@@ -940,7 +940,7 @@ void Sequence::fn_80541F1C() {
         for (int j = 0; j < cut->GetSectionCount(); j++) {
             Section* section = cut->GetSection(j);
             if (section->mUnk0C == 3) {
-                Actor* actor = fn_80551D24().Find(section->mUnk10);
+                Actor* actor = GetActors().Find(section->mUnk10);
                 if (actor != 0) {
                     actor->mUnk18Bit24 = 0;
                 }

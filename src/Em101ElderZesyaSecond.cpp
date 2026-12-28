@@ -159,7 +159,7 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(82);
         atn::swprintf(text, format, mUnk60->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
     } else if (frame >= mModel.GetMotionEndFrame(0)) {
         mUnkFB8 = 0.0f;
         ResetAction();
@@ -196,7 +196,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
                     mUnk12A4_02 = 1;
                     mColliCapsule.ClearFlags(1);
                     mUnk12A6_80 = 1;
-                    fn_801765D8();
+                    Deactivate();
                     fn_800EE360();
                 }
                 break;
@@ -268,7 +268,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
         if (player->mType != 0 && player->IsUnkD()) {
             BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(player);
             if (hate != 0) {
-                int index = hate->fn_80108378(this);
+                int index = hate->GetCharaIndex(this);
                 if (index >= 0) {
                     hate->mUnk128[index] = 100.0f;
                 }
@@ -342,14 +342,14 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
     if (mCtrlMode == 6) {
         if (mUnk560 == 22 || mUnk560 == 23) {
             if (mUnk560 == 23) {
-                fn_8015E4B0(mUnk6B8, -1);
+                StartDamageReaction(mUnk6B8, -1);
             }
             mActionMode = 0;
             ResetAction();
             mUnk1504 = mUnk14B8;
         }
         if (mUnk560 == 30 && info.mAttacker != 0 && info.mAttacker->mType == 0) {
-            fn_8015E4B0(info.mUnk28 * 2.0f, -1);
+            StartDamageReaction(info.mUnk28 * 2.0f, -1);
         }
     }
     if ((mStatus.mUnk0C & 0x20) == 0x20) {
@@ -363,11 +363,11 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
             mModel.mMotionSets[0].mUnk20 = 1.0f;
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
-            fn_800EB7A0();
+            AddDefeatExp();
         } else {
             mStatus.ClearCondition(0x20);
             mStatus.mHP = 1.0f;
-            fn_8015E4B0(info.mUnk28 * 2.0f, -1);
+            StartDamageReaction(info.mUnk28 * 2.0f, -1);
         }
     }
 }
@@ -378,13 +378,13 @@ void Em101ElderZesyaSecond::fn_8025B9EC() {
     float speed = 1.0f;
     atn::Vector3 target(mUnk14D0->GetPosition());
     atn::Vector3 distance = target - mPosition;
-    distance.fn_8000D3A4();
+    distance.GetLength();
     if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 move(mPointMove.mUnk58);
-        power = move.fn_8000D3A4();
+        power = move.GetLength();
         if (power > 0.0001f) {
-            direction = atn::fn_80011034(move.GetNormalize());
+            direction = atn::GetRotationFromDirection(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
         fn_8013A258();
@@ -450,7 +450,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         atn::Vector3 start = mUnk14E4 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 end = mUnk14E4 + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
             mUnk14E4 = entry.mPosition;
         }
         mUnk14E4 += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -461,7 +461,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         wchar_t text[256];
                     memset(text, 0, sizeof(text));
         atn::swprintf(text, lbl_8087F1E4->GetText(81), mUnk60->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
         BattleTask::instance_->Explode(this, mSkill, mUnk590, mUnk14E4, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     }
 }
@@ -499,7 +499,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     atn::ColliEntry entry;
     mPosition = mUnk1508;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mUnk1508;
-    if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1508, end, 0x80000000, &mColliCapsule, 0)) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1508, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mUnk1514;

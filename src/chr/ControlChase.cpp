@@ -34,7 +34,7 @@ int ControlChaseCaught::VFunc01() {
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         result = 1;
     }
-    atn::Vector3 position(mUnk08->GetPosition() + mUnk08->fn_8014052C() * 5.0f);
+    atn::Vector3 position(mUnk08->GetPosition() + mUnk08->GetFront() * 5.0f);
     mOwner->SetPosition(atn::Lerp(mOwner->GetPosition(), position, 0.2f));
     atn::Vector3 rotation(0.0f, atn::NormalizeAngle(mUnk08->GetDirection().y - mOwner->GetDirection().y), 0.0f);
     mOwner->SetRotation(mOwner->GetDirection() + rotation * 0.2f);
@@ -61,7 +61,7 @@ ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int a, i
 }
 
 int ControlChaseHeld::VFunc01() {
-    mOwner->SetPosition(mUnk08->GetPosition() + mUnk08->fn_8014052C() * 5.0f);
+    mOwner->SetPosition(mUnk08->GetPosition() + mUnk08->GetFront() * 5.0f);
     mOwner->SetRotation(mUnk08->GetDirection());
     if (mOwner->IsPlayer() || mOwner->IsUnkL()) {
         if (mUnk0C > 0) {
@@ -80,7 +80,7 @@ int ControlChaseHeld::VFunc01() {
     int interval = GameTask::Order()->GetGlobalFlag(0xD4) ? 18 : 12;
     if (mUnk10 % interval == 0 && !mOwner->IsUnkG()) {
         CharaStatus* status = mOwner->GetStatus();
-        status->fn_8012DF7C(status->mUnkE8.mUnk84 * Config::Order()->mChase.mCatchDamage, 0, 0);
+        status->ApplyDamage(status->mUnkE8.mUnk84 * Config::Order()->mChase.mCatchDamage, 0, 0);
     }
     return 0;
 }
@@ -122,7 +122,7 @@ int ControlChaseAssist::VFunc01() {
     }
     if (!mUnk08) {
         atn::Vector3 position(player->GetPosition() +
-                              player->fn_8014052C().fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)) * 8.0f);
+                              player->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * 8.0f);
         atn::Vector3 direction(position - mOwner->GetPosition());
         float squareLength = direction.GetSquareLength();
         mUnk0C++;
@@ -135,9 +135,9 @@ int ControlChaseAssist::VFunc01() {
             model->SetMotionSpeed(0, 1.0f);
             direction = player->GetPosition() - mOwner->GetPosition();
             direction.y = 0.0f;
-            mOwner->SetRotation(atn::fn_80011034(direction));
+            mOwner->SetRotation(atn::GetRotationFromDirection(direction));
         } else {
-            atn::Vector3 rotation(atn::fn_80011034(direction));
+            atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
             model->SetUnk34C(1);
             model->SetUnk20(0, 1.0f);
             model->SetMotion(0, mOwner->GetUnk484(3), 0.0f, 1, 0, 0.1f, 1);
@@ -175,22 +175,22 @@ int ControlChaseFollow::VFunc01() {
     CharaTask* owner = mOwner;
     if (squareLength <= stopLength) {
         mOwner->fn_80198514(-direction.GetNormalize() * 0.2f);
-        atn::Vector3 rotation(atn::fn_80011034(direction));
+        atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
         mOwner->ControlActionSub(0.0f, rotation, 0.0f, 0);
     } else if (squareLength <= walkLength) {
         owner->SetUnk570(player->GetUnk570());
-        atn::Vector3 rotation(atn::fn_80011034(direction));
+        atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
         mOwner->ControlActionSub(0.0f, rotation, 0.0f, 0);
     } else if (squareLength >= runLength) {
         float speed = 1.0f + ((float)sqrt(squareLength) - 14.0f) / 50.0f;
         speed = MIN(speed, 2.0f);
-        atn::Vector3 rotation(atn::fn_80011034(direction));
+        atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
         mOwner->ControlActionSub(1.0f, rotation, speed, 0);
     } else {
         runLength = sqrt(runLength);
         float rate = (float)sqrt(squareLength) / runLength;
         mOwner->SetUnk570(MAX(rate, player->GetUnk570()));
-        atn::Vector3 rotation(atn::fn_80011034(direction));
+        atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
         mOwner->ControlActionSub(0.0f, rotation, 1.0f, 0);
     }
     return 0;
@@ -210,13 +210,13 @@ int ControlChaseCatch::VFunc01() {
     int result = 0;
     atn::Model* model = mOwner->GetModel();
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-    direction.fn_80011410(atn::RotMatrix('y', mOwner->GetDirection().y));
+    direction.Transform(atn::RotMatrix('y', mOwner->GetDirection().y));
     atn::Matrix3x4 matrix(atn::ScaleMatrix(mUnk08->fn_803727D4()));
-    matrix.fn_801495E8(atn::EulerMatrix(mOwner->GetDirection()));
+    matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
     matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
     if (mUnk08->GetUnkF1C() != 0) {
         // The matrix that carries the caught character is moved here, although the owner of it is not known.
-        *const_cast<atn::Matrix3x4*>(mUnk08->GetUnkF1C()) = matrix;
+        *mUnk08->GetUnkF1C() = matrix;
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         result = 1;
@@ -235,13 +235,13 @@ int ControlChaseHold::VFunc01() {
         result = 1;
     } else {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-        direction.fn_80011410(atn::RotMatrix('y', mOwner->GetDirection().y));
+        direction.Transform(atn::RotMatrix('y', mOwner->GetDirection().y));
         atn::Matrix3x4 matrix(atn::ScaleMatrix(mUnk08->fn_803727D4()));
-        matrix.fn_801495E8(atn::EulerMatrix(mOwner->GetDirection()));
+        matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
         matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
         if (mUnk08->GetUnkF1C() != 0) {
             // The matrix that carries the caught character is moved here, although the owner of it is not known.
-            *const_cast<atn::Matrix3x4*>(mUnk08->GetUnkF1C()) = matrix;
+            *mUnk08->GetUnkF1C() = matrix;
         }
     }
     return result;

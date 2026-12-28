@@ -70,7 +70,7 @@ WaitObject::~WaitObject() {
 
 bool WaitObject::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         for (int i = 0; i < 7; i++) {
             if (mUnk51C[i].mColli != 0) {
                 mUnk51C[i].mColli->SetFlags(8);
@@ -131,7 +131,7 @@ void WaitObject::LoopExecute() {
         mRotation = mUnk808;
     }
     if (GetCurrentModel() != 0) {
-        fn_803ED5D0(GetCurrentModel());
+        UpdateMotion(GetCurrentModel());
     }
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
@@ -151,7 +151,7 @@ void WaitObject::Draw() {
     }
     if (Config::instance_->mUnk018 != 0 && (mUnk51C[mState].mFlags & Unk51C::FLAG_DRAWOFF) != Unk51C::FLAG_DRAWOFF) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -181,10 +181,10 @@ void WaitObject::Slot6() {
         char name[256];
         if (strcmp(token, "MODEL") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel, &csv);
+            ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "MODEL_LOD") == 0) {
             strcpy(name, csv.GetNextCell());
-            mModel.fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+            mModel.AddLod(name, 0, atn::atof(csv.GetNextCell()));
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
             mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
@@ -213,7 +213,7 @@ void WaitObject::Slot6() {
                     center.x = atn::atof(csv.GetNextCell());
                     center.y = atn::atof(csv.GetNextCell());
                     center.z = atn::atof(csv.GetNextCell());
-                    center.fn_80011410(atn::RotMatrixY(mRotation.y));
+                    center.Transform(atn::RotMatrixY(mRotation.y));
                     center += mPosition;
                     atn::Sphere sphere;
                     sphere.mCenter = center;
@@ -232,14 +232,14 @@ void WaitObject::Slot6() {
                     row.mMove.y = atn::atof(csv.GetNextCell());
                     row.mMove.z = atn::atof(csv.GetNextCell());
                     row.mMoveTime = atn::atof(csv.GetNextCell());
-                    row.mMove.fn_80011410(atn::RotMatrixY(mRotation.y));
+                    row.mMove.Transform(atn::RotMatrixY(mRotation.y));
                     row.mFlags |= Unk51C::FLAG_TRANS;
                 } else if (strcmp(option, "TRANSINV") == 0) {
                     row.mMove.x = atn::atof(csv.GetNextCell());
                     row.mMove.y = atn::atof(csv.GetNextCell());
                     row.mMove.z = atn::atof(csv.GetNextCell());
                     row.mMoveTime = atn::atof(csv.GetNextCell());
-                    row.mMove.fn_80011410(atn::RotMatrixY(mRotation.y));
+                    row.mMove.Transform(atn::RotMatrixY(mRotation.y));
                     row.mFlags |= Unk51C::FLAG_TRANSINV;
                 } else if (strcmp(option, "PLAYERONLY") == 0) {
                     row.mFlags |= Unk51C::FLAG_PLAYERONLY;
@@ -400,7 +400,7 @@ bool WaitObject::fn_8041B28C(CharaManager<T>* manager, const Unk638& row) const 
     if (manager == 0) {
         return false;
     }
-    atn::Vector3 front = atn::Vector3(0.0f, 0.0f, 1.0f).fn_8010F6FC(atn::RotMatrixY(mRotation.y));
+    atn::Vector3 front = atn::Vector3(0.0f, 0.0f, 1.0f).GetTransformed(atn::RotMatrixY(mRotation.y));
     float distance = row.mValues[0];
     float speed = row.mValues[1];
     float angle = atn::math::DegreeToRadian(row.mValues[2]);
@@ -412,11 +412,11 @@ bool WaitObject::fn_8041B28C(CharaManager<T>* manager, const Unk638& row) const 
             atn::Vector3 direction = mPosition - chara->mPosition;
             float squareDistance = direction.GetSquareLength();
             if (squareDistance > 0.0f) {
-                direction.fn_800F7FF0();
+                direction.Normalize();
             }
             if (squareDistance < distance * distance) {
                 float limit = cos(angle);
-                if (front.fn_801A03E8(direction) >= limit &&
+                if (front.Dot(direction) >= limit &&
                     (row.mType != Unk638::TYPE_NEAR_2 || chara->mUnk570 > speed)) {
                     return true;
                 }
@@ -452,13 +452,13 @@ bool WaitObject::Slot16(const atn::Vector3& position, const atn::Vector3& direct
         atn::Vector3 difference = mPosition - position;
         float squareDistance = difference.GetSquareLength();
         if (squareDistance > 0.0f) {
-            difference.fn_800F7FF0();
+            difference.Normalize();
         }
         for (unsigned int i = 0; i < mUnk634.size(); i++) {
             const Unk638& row = mUnk634[i];
             if (row.mState == mState && row.mType == Unk638::TYPE_TOUCH &&
                 squareDistance < row.mValues[0] * row.mValues[0]) {
-                return difference.fn_801A03E8(direction) > 0.5f;
+                return difference.Dot(direction) > 0.5f;
             }
         }
     }

@@ -38,8 +38,8 @@ public:
     atn::Vector3 fn_80044BD4() const;      // 0x80044BD4: position of the node "shot", else of the weapon
     const db::Skill* fn_80044C30(int index) const;  // 0x80044C30: one of mSkills, 0 for a negative index
     int fn_80044C50(const CharaTask* chara) const;  // 0x80044C50: does the character meet the condition of mEffect
-    void fn_80044CCC();                    // 0x80044CCC: starts the effect of the weapon
-    void fn_80044E0C(unsigned int a);      // 0x80044E0C: stops it; the argument goes to GroupClear
+    void PlayEfp();                        // 0x80044CCC, name descriptive: starts the effect of the weapon
+    void StopEfp(unsigned int a);          // 0x80044E0C, name descriptive: stops it; the argument goes to GroupClear
     // Is the condition of the special ability met when attacker hits target.
     int fn_80044E98(int index, int a, const atn::Vector3& b, unsigned int flags, const CharaTask* attacker,
                     const CharaTask* target, const db::Skill* skill) const;  // 0x80044E98
@@ -55,8 +55,8 @@ public:
     atn::ModelBase* GetModel() { return &mModel; }
     void SetMtx(const atn::Matrix3x4& mtx) { mMtx = mtx; }
 
-    // Weak functions in the game, names unknown.
-    const atn::ModelBase* fn_8026615C() const { return &mModel; }  // 0x8026615C
+    // Weak functions in the game, names unknown or descriptive.
+    const atn::ModelBase* GetModelBase() const { return &mModel; }  // 0x8026615C, name descriptive
     void SetParam(ArmsParam* param) { mParam = param; }            // 0x804D63E4
     const ArmsParam* fn_80266FAC() const { return mParam; }        // 0x80266FAC
 
@@ -78,7 +78,7 @@ public:
     const db::Skill* mSkills[3];           // +0x290, ArmsParam::mUnkAC
     boost::scoped_ptr<atn::EfpFile> mEfp;  // +0x29C
     int mEfpPlaying;                       // +0x2A0
-    WeaponEffect* mEffect;                 // +0x2A4, 0 if the weapon has none
+    db::WeaponEffect* mEffect;             // +0x2A4, 0 if the weapon has none
 };
 
 // Conditions of the special abilities; the parameters are those of the methods of Arms.

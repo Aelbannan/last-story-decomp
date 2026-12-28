@@ -72,13 +72,13 @@ void Bat::LoopExecute() {
         ScriptTrigger(0);
     }
     for (int j = 0; j < mUnkF4; j++) {
-        mUnits[j].mModel.fn_80092A4C();
+        mUnits[j].mModel.UpdateLod();
         if (mUnits[j].mUnk0C != 1) {
             atn::Matrix3x4 matrix;
             matrix = lbl_807C7060;
-            matrix.fn_801495E8(atn::EulerMatrix(mRotation + mUnits[j].mUnk3EC));
+            matrix.PreMultiply(atn::EulerMatrix(mRotation + mUnits[j].mUnk3EC));
             matrix.SetTranslation(mPosition + mUnits[j].mUnk3E0);
-            mUnits[j].mModel.fn_80316E38(matrix);
+            mUnits[j].mModel.SetMatrix(matrix);
             mUnits[j].mModel.UpdateMotion(1);
             mUnits[j].mModel.CalcMatrixStack(0);
         }
@@ -89,7 +89,7 @@ void Bat::Draw() {
     for (int i = 0; i < mUnkF4; i++) {
         Unit& unit = mUnits[i];
         if (unit.mUnk0C != 4 && Config::instance_->mUnk018 != 0) {
-            fn_803ED774(&unit.mModel);
+            DrawModel(&unit.mModel);
         }
     }
 }
@@ -97,9 +97,9 @@ void Bat::Draw() {
 inline void Bat::UpdateModel(int index) {
     atn::Matrix3x4 matrix;
     matrix = lbl_807C7060;
-    matrix.fn_801495E8(atn::EulerMatrix(mRotation + mUnits[index].mUnk3EC));
+    matrix.PreMultiply(atn::EulerMatrix(mRotation + mUnits[index].mUnk3EC));
     matrix.SetTranslation(mPosition + mUnits[index].mUnk3E0);
-    mUnits[index].mModel.fn_80316E38(matrix);
+    mUnits[index].mModel.SetMatrix(matrix);
     mUnits[index].mModel.UpdateMotion(1);
     mUnits[index].mModel.CalcMatrixStack(0);
 }
@@ -117,7 +117,7 @@ void Bat::fn_80403308() {
         mUnits[i].mUnk3E0.Set(40.0f * RANDOM_RATE() - 20.0f, 0.0f, 40.0f * RANDOM_RATE() - 20.0f);
         mUnits[i].mUnk3EC.Set(0.0f, 0.0f, 0.0f);
         mUnits[i].mUnk0C = 1;
-        mUnits[i].mModel.fn_80092A4C();
+        mUnits[i].mModel.UpdateLod();
         UpdateModel(i);
     }
 }
@@ -175,7 +175,7 @@ inline void Bat::StartNext(int index) {
     mUnits[index].mUnk410 = mUnits[index].mUnk404 - mUnits[index].mUnk410;
     mUnits[index].mUnk410.x *= 0.6f + 0.8f * RANDOM_RATE();
     mUnits[index].mUnk410.z *= 0.6f + 0.8f * RANDOM_RATE();
-    mUnits[index].mUnk410.fn_800F7FF0();
+    mUnits[index].mUnk410.Normalize();
     mUnits[index].mUnk410 *= 80.0f;
     mUnits[index].mUnk410.y += 50.0f;
     mUnits[index].mUnk404 = mUnits[index].mUnk410 * 2.0f;
@@ -183,12 +183,12 @@ inline void Bat::StartNext(int index) {
     mUnits[index].mUnk428 = 0.0f;
     mUnits[index].mUnk0C = 3;
     mUnits[index].mFunc = &Bat::fn_80404064;
-    mUnits[index].mUnk424 = 2.5f / mUnits[index].mUnk404.fn_8000D3A4();
+    mUnits[index].mUnk424 = 2.5f / mUnits[index].mUnk404.GetLength();
     mUnits[index].mModel.SetMotion(0, 1, 1.0f, 1, 0, 0.1f, 1);
 }
 
 void Bat::fn_80403BFC(int index) {
-    mUnits[index].mUnk424 = 2.5f / mUnits[index].mUnk404.fn_8000D3A4();
+    mUnits[index].mUnk424 = 2.5f / mUnits[index].mUnk404.GetLength();
     atn::Vector3 p0 = mUnits[index].mUnk3F8;
     atn::Vector3 p1 = mUnits[index].mUnk3F8 + mUnits[index].mUnk410;
     atn::Vector3 p2 = mUnits[index].mUnk3F8 + mUnits[index].mUnk404;
@@ -201,7 +201,7 @@ void Bat::fn_80403BFC(int index) {
 }
 
 void Bat::fn_80404064(int index) {
-    mUnits[index].mUnk424 = 2.5f / mUnits[index].mUnk404.fn_8000D3A4();
+    mUnits[index].mUnk424 = 2.5f / mUnits[index].mUnk404.GetLength();
     atn::Vector3 p0 = mUnits[index].mUnk3F8;
     atn::Vector3 p1 = mUnits[index].mUnk3F8 + mUnits[index].mUnk410;
     atn::Vector3 p2 = mUnits[index].mUnk3F8 + mUnits[index].mUnk404;
@@ -230,8 +230,8 @@ void Bat::fn_80404290(int index) {
     mUnits[index].mUnk410.y += height / 2.5f + mUnits[index].mUnk41C;
     mUnits[index].mUnk410.z += 3.0f * mUnits[index].mUnk420;
 
-    atn::Vector2 dir(atn::math::fn_803D6E7C(mRotation.y), atn::math::fn_801C1060(mRotation.y));
-    float len = mUnits[index].mUnk410.fn_8000D3A4();
+    atn::Vector2 dir(atn::math::Sin(mRotation.y), atn::math::Cos(mRotation.y));
+    float len = mUnits[index].mUnk410.GetLength();
     mUnits[index].mUnk410.x = 0.5f * mUnits[index].mUnk410.x + 0.5f * (dir.x * len);
     mUnits[index].mUnk410.z = 0.5f * mUnits[index].mUnk410.z + 0.5f * (dir.y * len);
 
@@ -240,11 +240,11 @@ void Bat::fn_80404290(int index) {
     mUnits[index].mUnk404 = pos - (mPosition + mUnits[index].mUnk3F8);
 
     mUnits[index].mUnk404.x =
-        mUnits[index].mUnk404.x * atn::math::fn_801C1060(mUnits[index].mUnk420) -
-        mUnits[index].mUnk404.z * atn::math::fn_803D6E7C(mUnits[index].mUnk420);
+        mUnits[index].mUnk404.x * atn::math::Cos(mUnits[index].mUnk420) -
+        mUnits[index].mUnk404.z * atn::math::Sin(mUnits[index].mUnk420);
     mUnits[index].mUnk404.z =
-        mUnits[index].mUnk404.z * atn::math::fn_801C1060(mUnits[index].mUnk420) +
-        mUnits[index].mUnk404.x * atn::math::fn_803D6E7C(mUnits[index].mUnk420);
+        mUnits[index].mUnk404.z * atn::math::Cos(mUnits[index].mUnk420) +
+        mUnits[index].mUnk404.x * atn::math::Sin(mUnits[index].mUnk420);
 
     dir.Set(mUnits[index].mUnk404.x, mUnits[index].mUnk404.z);
     if (dir.x * dir.x + dir.y * dir.y < 0.1f) {
@@ -258,7 +258,7 @@ void Bat::fn_80404290(int index) {
     mUnits[index].mUnk404.x += 10.0f * dir.x;
     mUnits[index].mUnk404.z += 10.0f * dir.y;
 
-    atn::Vector2 forward(atn::math::fn_803D6E7C(mRotation.y), atn::math::fn_801C1060(mRotation.y));
+    atn::Vector2 forward(atn::math::Sin(mRotation.y), atn::math::Cos(mRotation.y));
     if (dir.Dot(forward) < 0.0f) {
         mUnits[index].mUnk404.x *= -1.0f;
         mUnits[index].mUnk404.z *= -1.0f;

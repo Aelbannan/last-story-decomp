@@ -83,40 +83,40 @@ public:
 
     // All of these draw a part of a texture: position and size, then the place and size of the part. The command they
     // queue tells them apart: ComDrawTextureMono has no colors, ComDrawTextureMask a second texture. The three values before the part are the center and the angle of a rotation, blend is the blend mode.
-    void fn_8005E3E4(float x, float y, float z, float w, float h, float u, float v, float uw, float vh,
-                     unsigned int color, Texture* texture, int blendMode, bool blend);  // 0x8005E3E4
+    void DrawD2UV(float x, float y, float z, float w, float h, float u, float v, float uw, float vh,
+                  unsigned int color, Texture* texture, int blendMode, bool blend);  // 0x8005E3E4, name descriptive
     void fn_8005E40C(float x, float y, float z, float w, float h, float left, float top, float right, float bottom,
                      unsigned int color, GXTexObj* texture, int blendMode, bool blend);  // 0x8005E40C
     void fn_8005E7F4(float x, float y, float z, float w, float h, float left, float top, float right, float bottom,
                      unsigned int color, Texture* texture, Texture* mask);  // 0x8005E7F4: with a whole mask
-    void fn_8005E838(float x, float y, float z, float w, float h, float u, float v, float uw, float vh, float maskU,
-                     float maskV, float maskW, float maskH, unsigned int color, Texture* texture, Texture* mask,
-                     int blend);  // 0x8005E838
+    void DrawD2UVMask(float x, float y, float z, float w, float h, float u, float v, float uw, float vh, float maskU,
+                      float maskV, float maskW, float maskH, unsigned int color, Texture* texture, Texture* mask,
+                      int blend);  // 0x8005E838, name descriptive
     // The next two turn the texture around its center.
     void fn_8005EDF0(float x, float y, float z, float w, float h, float angle, float left, float top, float right,
                      float bottom, unsigned int color, Texture* texture, int blendMode, bool blend);  // 0x8005EDF0
     void fn_8005EE38(float x, float y, float z, float w, float h, float angle, float left, float top, float right,
                      float bottom, float maskLeft, float maskTop, float maskRight, float maskBottom,
                      unsigned int color, Texture* texture, Texture* mask, int blendMode);  // 0x8005EE38
-    void fn_8005EEA0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
-                     float v, float uw, float vh, unsigned int color, Texture* texture, int blendMode,
-                     bool blend);  // 0x8005EEA0
+    void DrawD2UVRotate(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
+                        float v, float uw, float vh, unsigned int color, Texture* texture, int blendMode,
+                        bool blend);  // 0x8005EEA0, name descriptive
     void fn_8005EEE0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
                      float left, float top, float right, float bottom, unsigned int color, GXTexObj* texture,
                      int blendMode, bool blend);  // 0x8005EEE0
-    void fn_8005F36C(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
-                     float v, float uw, float vh, float maskU, float maskV, float maskW, float maskH,
-                     unsigned int color, Texture* texture, Texture* mask, int blend);  // 0x8005F36C
+    void DrawD2UVRotateMask(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
+                            float u, float v, float uw, float vh, float maskU, float maskV, float maskW, float maskH,
+                            unsigned int color, Texture* texture, Texture* mask, int blend);  // 0x8005F36C, name descriptive
     void DrawD2MonoUV(float x, float y, float z, float w, float h, float u, float v, float uw, float vh,
                       unsigned int color, Texture* texture);  // 0x8005F90C
-    void fn_8005FD80(float x, float y, float z, float w, float h, float u, float v, float uw, float vh, float maskU,
-                     float maskV, float maskW, float maskH, unsigned int color, Texture* texture,
-                     Texture* mask);  // 0x8005FD80
-    void fn_800602E8(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
-                     float v, float uw, float vh, unsigned int color, Texture* texture);  // 0x800602E8
-    void fn_800607C0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle, float u,
-                     float v, float uw, float vh, float maskU, float maskV, float maskW, float maskH,
-                     unsigned int color, Texture* texture, Texture* mask);  // 0x800607C0
+    void DrawD2MonoUVMask(float x, float y, float z, float w, float h, float u, float v, float uw, float vh,
+                          float maskU, float maskV, float maskW, float maskH, unsigned int color, Texture* texture,
+                          Texture* mask);  // 0x8005FD80, name descriptive
+    void DrawD2MonoUVRotate(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
+                            float u, float v, float uw, float vh, unsigned int color, Texture* texture);  // 0x800602E8, name descriptive
+    void DrawD2MonoUVRotateMask(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
+                                float u, float v, float uw, float vh, float maskU, float maskV, float maskW, float maskH,
+                                unsigned int color, Texture* texture, Texture* mask);  // 0x800607C0, name descriptive
 
     // Outline of a rectangle.
     void DrawD2LineRect(float x, float y, float z, float w, float h, unsigned int color);  // 0x800610A4
@@ -130,8 +130,8 @@ public:
     void fn_80062908(ColliObject* object, int arg1, int arg2, int arg3, int arg4, float depth);  // 0x80062908
     void fn_8006297C(ColliTree* tree, int arg1, int arg2, int arg3, int arg4, float depth);      // 0x8006297C
 
-    void fn_800629F0(const Vector3& center, const Vector3& size, float arg2, unsigned int color,
-                     const Matrix3x4* matrix);  // 0x800629F0: box, turned by the matrix if there is one
+    void DrawBox(const Vector3& center, const Vector3& size, float arg2, unsigned int color,
+                 const Matrix3x4* matrix);  // 0x800629F0, name descriptive: box, turned by the matrix if there is one
 
     // Vertex of the shapes with a texture, sizeof 0x18. The names are descriptive.
     struct Vertex {
@@ -157,17 +157,17 @@ public:
 
     static DrawHelper* GetInstance() { return instance_; }  // 0x800F7250, name descriptive
     // 0x80062C8C: the wall of a cylinder around a point. The names are descriptive.
-    void fn_80062C8C(float x, float y, float z, float depth, float radius, float height,
-                     unsigned int num, unsigned int color);
+    void DrawCylinder(float x, float y, float z, float depth, float radius, float height,
+                      unsigned int num, unsigned int color);
     // 0x80062F7C: the same with an arrow on the ground that shows a direction. 0x80063200: circle on the ground.
     void fn_80062F7C(float x, float y, float z, float depth, float radius, float height, float rotationY,
                      unsigned int num, unsigned int color);
     void fn_80063200(float x, float y, float z, float depth, float radius, unsigned int num, unsigned int color);
     // 0x80063484: sector of a circle with its center direction and angle. The names are descriptive.
-    void fn_80063484(float x, float y, float z, float rotationY, float depth, float radius, float angle,
-                     unsigned int num, unsigned int color);
-    // 0x800638B0: line with an arrow head at its end; a length of 0 or less gives a part of that of the line.
-    void fn_800638B0(const Vector3& start, const Vector3& end, float depth, float headLength, unsigned int color);
+    void DrawFan(float x, float y, float z, float rotationY, float depth, float radius, float angle,
+                 unsigned int num, unsigned int color);
+    // 0x800638B0, name descriptive: line with an arrow head at its end; a length of 0 or less gives a part of that of the line.
+    void DrawArrow(const Vector3& start, const Vector3& end, float depth, float headLength, unsigned int color);
     void DrawLineSphere(const Vector3& center, float radius, float z, unsigned int color);  // 0x80063D3C
     void DrawLineSphere(const Sphere& sphere, float z, unsigned int color) { DrawLineSphere(sphere.mCenter, sphere.mRadius, z, color); }
     // 0x800641CC: cone around a direction, the angle is in degrees.

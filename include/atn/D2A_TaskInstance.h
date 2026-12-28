@@ -70,7 +70,7 @@ public:
     void SetVariableColor(const char* name, Color color);
     // 0x801F5E9C <64, 8>, 0x801F837C <32, 8>
     void SetVariableString(const char* name, const wchar_t* text);
-    // 0x801F60B8 <64, 8>, 0x801F8598 <32, 8>, 0x801F91DC <8, 2>: the same as D2A_Task::fn_801F4CB4
+    // 0x801F60B8 <64, 8>, 0x801F8598 <32, 8>, 0x801F91DC <8, 2>: the same as D2A_Task::SetVInt
     void SetVariableNumber(const char* name, int value, int width);
     void SetVariableNumber(const char* name, float value);  // removed by the linker, the name is descriptive
     // 0x801F6350 <64, 8>
@@ -85,8 +85,8 @@ public:
     void SetStep(float step) { mStep = step; }
     void SetLoop(int loop) { mLoop = loop != 0; }      // 0x803D2148, weak
     void SetPlaying(int playing) { mPlaying = playing != 0; }  // inlined in 0x8044E1BC, name descriptive
-    void fn_803D2A60() { mTimer = 0.0f; }              // 0x803D2A60, weak
-    void fn_803D215C() { mTimer = GetLastFrame(); }   // 0x803D215C, weak: goes to the end
+    void ResetTimer() { mTimer = 0.0f; }  // 0x803D2A60, name descriptive, weak
+    void SetTimerEnd() { mTimer = GetLastFrame(); }  // 0x803D215C, name descriptive, weak: goes to the end
     bool IsFinished() const {  // inlined in 0x805231F4, like D2A_Task::IsFinished
         float last = GetLastFrame();
         return mTimer >= last;

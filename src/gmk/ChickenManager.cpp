@@ -45,7 +45,7 @@ ChickenManager::Unit* ChickenManager::FindNear(const Unit* unit) {
     for (int i = 0; i < mUnitNum; i++) {
         mUnk614 = mUnits[i].GetPosition();
         if (!(position == mUnk614)) {
-            if ((mUnk614 - position).fn_8000D3A4() < 6.0f) {
+            if ((mUnk614 - position).GetLength() < 6.0f) {
                 return &mUnits[i];
             }
         }
@@ -95,7 +95,7 @@ void ChickenManager::Unit::fn_8040B668() {
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_40);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
-    mModel.fn_80092A4C();
+    mModel.UpdateLod();
     int calculate = 1;
     float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength();
     const atn::RenderConfig* config = atn::RenderConfig::instance_;
@@ -107,12 +107,12 @@ void ChickenManager::Unit::fn_8040B668() {
         }
     }
     if (calculate || mState == STATE_FLY) {
-        mModel.fn_80316E38(matrix);
+        mModel.SetMatrix(matrix);
         mModel.UpdateMotion(1);
         mModel.CalcMatrixStack(0);
     } else {
         atn::Matrix3x4 inverse = atn::GetInverse(mModel.mUnk008.mMtx);
-        mModel.fn_80316E38(matrix);
+        mModel.SetMatrix(matrix);
         mModel.fn_8009076C(inverse);
     }
 }
@@ -125,7 +125,7 @@ void ChickenManager::Unit::fn_8040BC38() {
     mPosition.z = mArea.mCenter.z + (2.0f * range * (rand() % 1001 / 1000.0f) - range);
     mRotation.y = atn::math::DegreeToRadian(rand() % 360);
     UpdateDirection();
-    mDirection.fn_800F7FF0();
+    mDirection.Normalize();
     mModel.SetUnk34C(1);
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -187,7 +187,7 @@ void ChickenManager::Unit::fn_8040C058() {
         atn::Vector3 direction;
         direction = near->GetPosition() - mPosition;
         direction.y = 0.0f;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         float dot = mDirection.x * direction.x + mDirection.z * direction.z;
         if (dot > cosf((float)M_PI / 4.0f)) {
             Turn(5);
@@ -230,7 +230,7 @@ void ChickenManager::Unit::fn_8040C610() {
         atn::Vector3 direction;
         direction = near->GetPosition() - mPosition;
         direction.y = 0.0f;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         float dot = mDirection.x * direction.x + mDirection.z * direction.z;
         if (dot > cosf((float)M_PI / 4.0f)) {
             Turn(5);
@@ -241,7 +241,7 @@ void ChickenManager::Unit::fn_8040C610() {
     fn_8040CD2C(player);
     atn::Vector3 direction = player->mPosition - mPosition;
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     float dot = mDirection.x * direction.x + mDirection.z * direction.z;
     if (dot > cosf((float)M_PI / 4.0f)) {
         Turn(10);
@@ -291,8 +291,8 @@ void ChickenManager::Unit::fn_8040CD2C(const CharaTask* chara) {
         mSpeed = 0.3f;
         mState = STATE_RUN;
         difference.y = 0.0f;
-        difference.fn_800F7FF0();
-        atn::Vector3 rotation = atn::fn_80011034(difference);
+        difference.Normalize();
+        atn::Vector3 rotation = atn::GetRotationFromDirection(difference);
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
         if (fabsf(angle) > atn::math::DegreeToRadian(5.0f)) {
             if (angle > 0.0f) {
@@ -303,7 +303,7 @@ void ChickenManager::Unit::fn_8040CD2C(const CharaTask* chara) {
                 angle = -atn::math::DegreeToRadian(5.0f);
             }
         }
-        mDirection.fn_80011410(atn::RotMatrixY(angle));
+        mDirection.Transform(atn::RotMatrixY(angle));
         mRotation.y = atan2f(mDirection.x, mDirection.z);
         mUnk42C++;
     }
@@ -423,7 +423,7 @@ void ChickenManager::LoopExecute() {
         Reset();
         mState2 = STATE_ACTIVE;
     }
-    float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mArea.mCenter).fn_8000D3A4();
+    float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mArea.mCenter).GetLength();
     switch (mState2) {
     case STATE_ACTIVE:
         if (distance > 300.0f) {

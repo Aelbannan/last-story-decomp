@@ -74,7 +74,7 @@ OnOff::~OnOff() {}
 bool OnOff::Query() {
     if (CheckCommonState() == 0) {
         if (mUnk4C4 != 0) {
-            fn_803EDB18(&mModel);
+            ApplyLightMap(&mModel);
         }
         if (mUnk968 != 0) {
             for (MapPartsBase* part = mUnk968->mParts; part != 0; part = part->GetNext()) {
@@ -82,10 +82,10 @@ bool OnOff::Query() {
                 case 0: {
                     MapPartsModel* modelPart = static_cast<MapPartsModel*>(part);
                     atn::Model& model = modelPart->GetModel();
-                    atn::Matrix3x4 mtx = model.fn_80266154();
-                    mtx.fn_801495E8(atn::EulerMatrix(mRotation));
+                    atn::Matrix3x4 mtx = model.GetMatrix();
+                    mtx.PreMultiply(atn::EulerMatrix(mRotation));
                     mtx.SetTranslation(mtx.GetTranslation() + mPosition);
-                    model.fn_80316E38(mtx);
+                    model.SetMatrix(mtx);
                     model.CalcMatrixStack(0);
                     break;
                 }
@@ -94,9 +94,9 @@ bool OnOff::Query() {
                     for (int i = 0; i < locSet->GetBuildingNum(); i++) {
                         MapLocatorInstance* building = locSet->GetBuildings()[i];
                         atn::Matrix3x4 mtx = building->mInstance.mMtx;
-                        mtx.fn_801495E8(atn::EulerMatrix(mRotation));
+                        mtx.PreMultiply(atn::EulerMatrix(mRotation));
                         mtx.SetTranslation(mtx.GetTranslation() + mPosition);
-                        building->mInstance.fn_8009EE30(mtx);
+                        building->mInstance.SetMatrix(mtx);
                     }
                     break;
                 }
@@ -153,7 +153,7 @@ void OnOff::LoopExecute() {
     }
     if (mUnk96C != 0 || (mUnk9AC & 0x80) == 0x80) {
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
     }
     if (mUnk4C4 != 0) {
@@ -171,8 +171,8 @@ void OnOff::LoopExecute() {
     if (mUnk96C != 0) {
         mUnk938 = lbl_807C7060;
         atn::Matrix3x4 rot = atn::EulerMatrix(mRotation);
-        mUnk938.fn_801495E8(atn::ScaleMatrix(mScale));
-        mUnk938.fn_801495E8(rot);
+        mUnk938.PreMultiply(atn::ScaleMatrix(mScale));
+        mUnk938.PreMultiply(rot);
         mUnk938.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     }
 }
@@ -181,9 +181,9 @@ void OnOff::fn_803F8324() {
     if (mUnk8CC != 0) {
         atn::Matrix3x4 mtx = mUnk938;
         atn::Vector3 pos = mtx.GetTranslation();
-        mtx.fn_8010F668();
+        mtx.ClearTranslation();
         pos += mUnk974 * mtx;
-        mtx.fn_801495E8(atn::EulerMatrix(mUnk980));
+        mtx.PreMultiply(atn::EulerMatrix(mUnk980));
         mtx.SetTranslation(pos.x, pos.y, pos.z);
         atn::ColliBoxBound bound;
         bound.mMatrix = mtx;
@@ -195,7 +195,7 @@ void OnOff::fn_803F8324() {
     }
     if (mUnk550 != 0) {
         if (mUnk4C4 != 0) {
-            mUnk4C8.SetMatrix(mModel.fn_80266154());
+            mUnk4C8.SetMatrix(mModel.GetMatrix());
         } else {
             mUnk4C8.SetMatrix(mUnk938);
         }
@@ -210,7 +210,7 @@ void OnOff::Draw() {
         if (mUnk4C4 != 0) {
             if (mUnk96C != 0 || (mUnk9AC & 1) == 1) {
                 if (GetCurrentModel() != 0) {
-                    fn_803ED774(GetCurrentModel());
+                    DrawModel(GetCurrentModel());
                 }
             }
         }
@@ -250,12 +250,12 @@ void OnOff::Slot6() {
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
                 mModel.LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(&mModel, &csv);
+                ReadModelAttributes(&mModel, &csv);
                 mUnk4C4 = 1;
             } else if (strcmp(token, "MODEL_LOD") == 0) {
                 strcpy(name, csv.GetNextCell());
                 float distance = atn::atof(csv.GetNextCell());
-                mModel.fn_80092F1C(name, 0, distance);
+                mModel.AddLod(name, 0, distance);
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
                 mUnk970 = db::GetMotionIdFromMotionName(csv.GetNextCell());

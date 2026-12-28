@@ -110,15 +110,15 @@ void SongManager::LoopExecute() {
         }
 
         atn::Vector3 diff = mBgm->mUnk08.fn_800CB6C4() - player->mPosition;
-        float dist = diff.fn_801C3910();
+        float dist = diff.GetLengthXZ();
         if (dist > 0.0f) {
-            diff.fn_800F7FF0();
+            diff.Normalize();
         }
 
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
         atn::Matrix3x4 rot = atn::RotMatrixY(player->mRotation.y);
-        dir.fn_80011410(rot);
-        float dot = diff.fn_801A03E8(dir);
+        dir.Transform(rot);
+        float dot = diff.Dot(dir);
 
         float rate = MIN(MAX(dist / mUnk90.mValue, 0.0f), 1.0f);
         float volume = (1.0f - rate) * (mUnkD0.mValue - mUnkB0.mValue) + mUnkB0.mValue;
@@ -191,7 +191,7 @@ void SongManager::fn_805A32CC(int value) {
     mUnk4C = value;
     if (mState == 1 && prev != mUnk4C) {
         int startTime = 0;
-        if (mBgm != 0 && mBgm->mUnk08.GetCore() != 0 && mBgm->mUnk08.fn_800CB58C()) {
+        if (mBgm != 0 && mBgm->mUnk08.GetCore() != 0 && mBgm->mUnk08.IsAttachedSound()) {
             startTime = mBgm->GetHandle().GetCore()->GetPlayBufferPositionMsec() + 133;
             mBgm->Stop(GetFadeFrame());
         }

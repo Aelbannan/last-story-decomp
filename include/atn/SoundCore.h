@@ -143,7 +143,7 @@ public:
     SoundCore();           // 0x800C8078
     virtual ~SoundCore();  // 0x800C81CC
 
-    bool fn_800C8278() const;                        // 0x800C8278: is it free
+    bool IsFree() const;                             // 0x800C8278, name descriptive: is it free
     void fn_800C82A0(bool release);                  // 0x800C82A0
     void fn_800C82FC();                              // 0x800C82FC: each frame
     void fn_800C8780(const char* name);              // 0x800C8780: starts the sound with this name

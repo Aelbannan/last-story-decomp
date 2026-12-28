@@ -212,7 +212,7 @@ void EnemyTrista::LoopExecute() {
                     mUnk14B8 = mWaitFrame - 15;
                 }
             } else {
-                atn::Vector3 position = mAIData.mTarget->mPosition + mAIData.mTarget->fn_8014052C();
+                atn::Vector3 position = mAIData.mTarget->mPosition + mAIData.mTarget->GetFront();
                 BattleTask* battle = BattleTask::instance_;
                 battle->fn_800FB4B0(this, mUnk14F4, battle->GetHitId(), position, 0, 30, -1, 1);
             }
@@ -294,12 +294,12 @@ inline bool EnemyTrista::IsHighJumpAttack() const {
     }
     bool result = false;
     atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
-    if (difference.fn_8000D3A4() > 65.0f) {
+    if (difference.GetLength() > 65.0f) {
         atn::Vector3 start = mPosition;
         atn::Vector3 end = mAIData.mTarget->mPosition;
         start.y += 9.5f;
         end.y += 9.5f;
-        if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0, 0)) {
             result = true;
         }
     }
@@ -326,7 +326,7 @@ void EnemyTrista::fn_8035C8CC() {
         case 7:
             SetControlMode(3);
             if (mUnk14BC) {
-                fn_80155790(fn_8014052C());
+                StartDive(GetFront());
                 mUnk14BC = 0;
                 mUnk14B8 += 500;
             }
@@ -336,20 +336,21 @@ void EnemyTrista::fn_8035C8CC() {
             mUnk12A7_20 = 1;
             if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI()) {
                 SetAction(6, 0);
-                fn_80161880(322, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
+                StartOneMotionTarget(322, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
                 mUnk12A7_20 = 0;
             } else if (mUnk14BC) {
-                atn::Vector3 side = fn_8014052C().fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f));
+                atn::Vector3 side = GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 atn::Vector3 start = mPosition;
                 start.y += 5.0f;
                 atn::Vector3 end = start + side * 10.0f;
-                if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
-                    fn_80155790(side);
+                if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0, 0)) {
+                    StartDive(side);
                 } else {
-                    side = fn_8014052C().fn_8013C394(atn::Vector3(0.0f, -1.0f, 0.0f));
+                    side = GetFront().Cross(atn::Vector3(0.0f, -1.0f, 0.0f));
                     end = start + side * 10.0f;
-                    if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
-                        fn_80155790(side);
+                    if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0,
+                                                                       0)) {
+                        StartDive(side);
                     }
                 }
                 mUnk14BC = 0;
@@ -385,7 +386,7 @@ void EnemyTrista::fn_8035CE58() {
     mUnk594 = 1;
     mUnk598 = 0;
     atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
-    float distance = difference.fn_8000D3A4();
+    float distance = difference.GetLength();
     if (distance < 25.0f) {
         mUnk12A7_20 = 0;
         int side = fn_80041A28(0, this, mAIData.mTarget);
@@ -395,7 +396,7 @@ void EnemyTrista::fn_8035CE58() {
             fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
         }
     } else {
-        fn_80170A20(mAIData.mTarget, 20.0f, 0);
+        MoveToChara(mAIData.mTarget, 20.0f, 0);
     }
 }
 
@@ -414,7 +415,7 @@ void EnemyTrista::fn_8035CF78() {
                         mUnk590 = BattleTask::instance_->GetHitId();
                     }
                     if (mUnk594 != 0) {
-                        fn_80144710();
+                        CalcBaseMatrix();
                         int hit = BattleTask::instance_->Attack(0, 0, this, mSkill, mUnk590, 0.0f, 30, mUnk594);
                         if (mUnk594 > 0) {
                             mUnk594 -= hit;
@@ -433,7 +434,7 @@ void EnemyTrista::fn_8035CF78() {
                 fn_801562A0(mUnk14E8, mAIData.mTarget->mPosition, 0, 3.0f, 0, 0, 0);
             } else {
                 atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
-                if (difference.fn_8000D3A4() < 25.0f) {
+                if (difference.GetLength() < 25.0f) {
                     if (fn_80041A28(0, this, mAIData.mTarget) == 2) {
                         fn_8015783C(mUnk14E8, mAIData.mTarget->mPosition, 3.0f);
                     } else {
@@ -502,13 +503,13 @@ bool EnemyTrista::fn_8035D4E0(const AttackInfo& info) {
     end.y += 4.0f;
     atn::ColliEntry entry;
     atn::ColliList* list = lbl_8087EE98;
-    if (!list->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (!list->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mUnk14C4 = end;
         mUnk14C4.y -= 4.0f;
         return true;
     }
     atn::Vector3 difference = entry.mUnk04 - start;
-    if (difference.fn_8000D3A4() > 10.0f) {
+    if (difference.GetLength() > 10.0f) {
         mUnk14C4 = entry.mUnk04;
         mUnk14C4.y -= 4.0f;
         return true;
@@ -573,7 +574,7 @@ void EnemyTrista::Damaged(AttackInfo& info, int a) {
             if (fn_8035D4E0(info)) {
                 SetAction(9, 0);
                 mUnk12A7_20 = 0;
-                fn_80155A88(mUnk14C4, 0);
+                StartBackStep(mUnk14C4, 0);
                 mDamageInfos.push_back(DamageInfo(info.mUnk34, info.mUnk38));
                 info.mUnk88 = -1;
                 return;
@@ -614,7 +615,7 @@ bool EnemyTrista::fn_8035DA94() {
     if (skill == 0) {
         return false;
     }
-    float distance = (mAIData.mTarget->mPosition - mPosition).fn_8000D3A4();
+    float distance = (mAIData.mTarget->mPosition - mPosition).GetLength();
     float range =
         mAIData.mTarget->mUnk560 == 14 ? skill->mEffect.mUnk44 : skill->mEffect.mUnk2C + mAIData.mTarget->mStatus.mUnkE8.mUnk28;
     if (distance > 8.0f + range) {

@@ -140,8 +140,8 @@ void Camera::FollowTarget(const atn::Vector3& target) {
         atn::Vector3 from = GetTarget();
         atn::Vector3 to = target;
         atn::Vector3 direction = to - from;
-        float length = direction.fn_8000D3A4();
-        direction.fn_800F7FF0();
+        float length = direction.GetLength();
+        direction.Normalize();
         direction *= length * mFollowTarget;
         SetTarget(from + direction);
     } else {
@@ -173,21 +173,21 @@ atn::Vector3 Camera::Place::GetPosition(float rate) const {
         return mPath->fn_80548570(rate);
     }
     const atn::Model* model = mActor->fn_80012A1C();
-    const atn::Matrix3x4* matrix = model != 0 ? model->fn_80012C3C(mNodeId) : 0;
+    const atn::Matrix3x4* matrix = model != 0 ? model->GetNodeMatrixByCrc(mNodeId) : 0;
     atn::Vector3 position;
     if (matrix != 0) {
         position = atn::GetTranslation(*matrix);
     } else {
-        position = mActor->fn_80010374();
+        position = mActor->GetPosition();
     }
     atn::Vector3 offset = mOffset;
-    offset.fn_80011410(atn::RotMatrix('y', mActor->fn_80010B68().y));
+    offset.Transform(atn::RotMatrix('y', mActor->fn_80010B68().y));
     return position + offset;
 }
 
 // 0x80112B64
 void Camera::fn_80112B64(atn::Vector3 position, Path path, int keep) {
-    Sequence* sequence = Manager::GetInstance()->fn_80112F54();
+    Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
     }
@@ -422,18 +422,18 @@ void Camera::fn_80114AB4() {
         }
         if (mAnimation.mIsAbsolute) {
             atn::Vector3 rotation = animation->GetRotation(mAnimation.mFrame);
-            atn::fn_80243EF8(rotation);
+            atn::DegreeToRadian(rotation);
             rotation *= rotationScale;
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-            direction.fn_80011410(atn::EulerMatrix(rotation.x, rotation.y, rotation.z));
+            direction.Transform(atn::EulerMatrix(rotation.x, rotation.y, rotation.z));
             target = position + direction;
             position = animation->GetPosition(mAnimation.mFrame) * positionScale;
         } else {
             atn::Vector3 rotation = animation->GetRotation(mAnimation.mFrame);
-            atn::fn_80243EF8(rotation);
+            atn::DegreeToRadian(rotation);
             rotation *= rotationScale;
             atn::Vector3 direction = target - position;
-            direction.fn_80011410(atn::EulerMatrix(rotation.x, rotation.y, rotation.z));
+            direction.Transform(atn::EulerMatrix(rotation.x, rotation.y, rotation.z));
             target = position + direction;
             atn::Vector3 last = animation->GetPosition(mAnimation.mFrame >= 1.0f ? mAnimation.mFrame - 1.0f : 0.0f);
             position += (animation->GetPosition(mAnimation.mFrame) - last) * positionScale;
@@ -447,7 +447,7 @@ void Camera::fn_80114AB4() {
 // 0x801151A4
 void Camera::fn_801151A4() {
     float stick = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
-    if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
+    if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156CC()) {
@@ -471,7 +471,7 @@ void Camera::fn_801151A4() {
     }
 
     stick = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
-    if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
+    if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156F8()) {
@@ -497,20 +497,20 @@ void Camera::fn_801151A4() {
     // The picture swings a little.
     atn::Vector3 front = mUnk274;
     front.y = 0.0f;
-    front.fn_800F7FF0();
+    front.Normalize();
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
-    atn::Vector3 side = up.fn_8013C394(front);
+    atn::Vector3 side = up.Cross(front);
     float swing = sinf(3.0f * atn::math::DegreeToRadian(Manager::s_Instance->mUnk1EAC % 360 - 180));
     atn::Quaternion pitch = atn::RotQuaternion(side, mRotation.x + 0.01f * swing);
     atn::Quaternion yaw = atn::RotQuaternion(up, mRotation.y);
     atn::Quaternion rotation = pitch * yaw;
-    atn::Matrix3x4 matrix = atn::fn_80147A08(rotation);
+    atn::Matrix3x4 matrix = atn::QuatMatrix(rotation);
     matrix.m[0][3] = atn::constant::VEC3_ZERO.x;
     matrix.m[1][3] = atn::constant::VEC3_ZERO.y;
     matrix.m[2][3] = atn::constant::VEC3_ZERO.z;
     atn::Vector3 direction = mUnk274;
-    direction.fn_80011410(matrix);
-    direction.fn_800F7FF0();
+    direction.Transform(matrix);
+    direction.Normalize();
     direction *= 50.0f;
     direction += mNewPosition;
     mNewTarget = direction;
@@ -573,10 +573,10 @@ void Camera::fn_801157DC() {
             float length = Step(oldLength, newLength, count);
             atn::Vector3 from = mPosition - mTarget;
             from.y = 0.0f;
-            from.fn_800F7FF0();
+            from.Normalize();
             atn::Vector3 to = mNewPosition - mNewTarget;
             to.y = 0.0f;
-            to.fn_800F7FF0();
+            to.Normalize();
             float oldAngle = atan2f(from.z, from.x);
             float newAngle = atan2f(to.z, to.x);
             float angle = Step(oldAngle, newAngle, count);
@@ -598,7 +598,7 @@ void Camera::fn_801157DC() {
                             mNewTarget + (mNewPosition - mNewTarget).GetNormalize(), count);
             position = position - target;
             position.y = 0.0f;
-            position.fn_800F7FF0();
+            position.Normalize();
             position.x *= length;
             position.z *= length;
             position.y = height;
@@ -614,7 +614,7 @@ void Camera::fn_801157DC() {
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 direction = mTarget - mPosition;
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-        up.fn_80011410(atn::RotMatrix(direction, mRotation.z));
+        up.Transform(atn::RotMatrix(direction, mRotation.z));
     }
     mUpVector = up;
 }
@@ -622,7 +622,7 @@ void Camera::fn_801157DC() {
 // 0x801162A4
 void Camera::fn_801162A4(int active) {
     int isFree = 0;
-    if (Manager::GetInstance()->fn_80112F54() && Manager::GetInstance()->fn_80112F54()->fn_80116B98()) {
+    if (Manager::GetInstance()->GetCurrentSequence() && Manager::GetInstance()->GetCurrentSequence()->fn_80116B98()) {
         isFree = 1;
     }
     switch (mMode) {
@@ -669,14 +669,14 @@ void Camera::fn_801162A4(int active) {
     float oldAngle = GetAngleOfView();
     float sign;
     float x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
-    if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
+    if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         x += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156F8()) {
         x *= -1.0f;
     }
     x = MIN(1.0f, MAX(-1.0f, x));
-    if (atn::fn_80011220(x) > 0.2f) {
+    if (atn::Abs(x) > 0.2f) {
         fn_80112220(x, x, sign);
         x = (x - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
@@ -685,14 +685,14 @@ void Camera::fn_801162A4(int active) {
         x *= sign;
     }
     float y = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
-    if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
+    if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         y += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156CC()) {
         y *= -1.0f;
     }
     y = MIN(1.0f, MAX(-1.0f, y));
-    if (atn::fn_80011220(y) > 0.2f) {
+    if (atn::Abs(y) > 0.2f) {
         fn_80112220(y, y, sign);
         y = (y - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
@@ -701,7 +701,7 @@ void Camera::fn_801162A4(int active) {
         y *= sign;
     }
     float zoom = 0.0f;
-    if (Config::Order()->GetKeyInput().fn_801240B4(7)) {
+    if (Config::Order()->GetKeyInput().On(7)) {
         zoom = 1.0f;
     }
     mUnk644.x += 0.075f * (x - mUnk644.x);
@@ -717,11 +717,11 @@ void Camera::fn_801162A4(int active) {
         atn::Vector3 position(GetPosition());
         atn::Vector3 target(GetTarget());
         atn::Vector3 direction = target - position;
-        float length = direction.fn_8000D3A4();
-        atn::Vector3 rotation = atn::fn_80011034(direction);
+        float length = direction.GetLength();
+        atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
         rotation.x = MAX(-0.99f * ((float)M_PI / 2.0f), MIN(0.99f * ((float)M_PI / 2.0f), atn::NormalizeAngle(rotation.x + angle.x)));
         rotation.y = atn::NormalizeAngle(rotation.y + angle.y);
-        target = position + atn::Vector3(0.0f, 0.0f, length).fn_8010F6FC(atn::EulerMatrix(rotation));
+        target = position + atn::Vector3(0.0f, 0.0f, length).GetTransformed(atn::EulerMatrix(rotation));
         SetTarget(target);
         float angleOfView = GetAngleOfView();
         fn_80116BB8(angleOfView * (1.0f - 0.5f * mUnk644.z));

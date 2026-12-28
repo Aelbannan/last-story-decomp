@@ -150,7 +150,7 @@ inline GimmickCommon* Em302KrakenMp::BreakPillar(int no) {
     if (mPillarId.empty()) {
         return 0;
     }
-    GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(28118, mPillarId[no]);
+    GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(28118, mPillarId[no]);
     if (gimmick != 0) {
         gmk::ScriptParam param(1);
         gimmick->ScriptTrigger(&param);
@@ -162,7 +162,7 @@ inline GimmickCommon* Em302KrakenMp::BreakPillar(int no) {
 // Repairs all pillars but one.
 inline void Em302KrakenMp::RepairPillars(int no) {
     for (unsigned int i = 0; i < mPillarId.size(); i++) {
-        GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(28118, mPillarId[i]);
+        GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(28118, mPillarId[i]);
         if (gimmick != 0) {
             int state = gimmick->mState;
             if (i != no && state == 1) {
@@ -346,7 +346,7 @@ bool Em302KrakenMp::Query() {
             }
             fn_802E1A0C();
             mUnk14D4 = 1;
-            mModel.fn_802D8540(4);
+            mModel.RemoveAttribute(4);
         }
     } else if (mUnk14D4 == 1) {
         if (!mAngerEfp.IsLoading()) {
@@ -713,7 +713,7 @@ void Em302KrakenMp::fn_802E094C() {
         atn::Vector3 end = mUnk1504;
         end.y -= 100.0f;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1504, end, 0, &mAIData.mTarget->mColliCapsule, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1504, end, 0, &mAIData.mTarget->mColliCapsule, 0)) {
             mUnk1504 = entry.mPosition;
         }
         mUnk1504.x += 0.3f;
@@ -787,7 +787,7 @@ void Em302KrakenMp::vfunc57() {
         mColliCapsule.ClearFlags(1);
         fn_800EE360();
         mUnk12A6_80 = 1;
-        fn_801765D8();
+        Deactivate();
     }
 }
 
@@ -854,7 +854,7 @@ void Em302KrakenMp::fn_802E1414() {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(155);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
 }
 
 void Em302KrakenMp::fn_802E1624() {
@@ -899,10 +899,10 @@ void Em302KrakenMp::fn_802E177C() {
     atn::EffectManager::instance_->PlayEfp(mUnk15CC, &mModel, 1.0f);
     StopCharge();
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
-        BattleTask::instance_->fn_801092C8(6, this, 0, 0);
+        BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
     atn::SE::Play("SE_EM302_020", 1.0f, 0, -1);
-    fn_800EB7A0();
+    AddDefeatExp();
 }
 
 void Em302KrakenMp::fn_802E1A0C() {

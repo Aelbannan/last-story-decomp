@@ -175,8 +175,8 @@ public:
     virtual void VFunc05();  // slot 5, 0x80197518
 
 private:
-    const atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
-    int mUnk0C;                    // +0x0C, button presses left until the owner gets free
+    atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
+    int mUnk0C;              // +0x0C, button presses left until the owner gets free
 };
 
 // Vtable 0x8077E7E0.
@@ -192,14 +192,14 @@ private:
 // Vtable 0x8077E768.
 class ControlMatHold : public ControlBase {
 public:
-    ControlMatHold(CharaTask* owner, const atn::Matrix3x4* node);  // 0x801978C0
+    ControlMatHold(CharaTask* owner, atn::Matrix3x4* node);  // 0x801978C0
     virtual int VFunc01();  // slot 1, 0x80197994
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80197A68
     virtual void VFunc05();  // slot 5, 0x80197DC8
 
 private:
-    const atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
-    int mUnk0C;                    // +0x0C, button presses left until the owner gets free
+    atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
+    int mUnk0C;              // +0x0C, button presses left until the owner gets free
 };
 
 // Vtable 0x8077E6F0.
@@ -235,27 +235,27 @@ private:
 // Vtable 0x8077E588.
 class ControlThrownAway : public ControlBase {
 public:
-    ControlThrownAway(CharaTask* owner, const atn::Matrix3x4* a, int b);  // 0x80199348
+    ControlThrownAway(CharaTask* owner, atn::Matrix3x4* a, int b);  // 0x80199348
     virtual ~ControlThrownAway();  // slot 0, 0x801993EC
     virtual int VFunc01();  // slot 1, 0x80199450
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80199760
 
 private:
-    const atn::Matrix3x4* mUnk08;  // +0x08, stored in the owner while thrown
-    int mUnk0C;                 // +0x0C
+    atn::Matrix3x4* mUnk08;  // +0x08, stored in the owner while thrown
+    int mUnk0C;              // +0x0C
 };
 
 // Vtable 0x8077E510.
 class ControlThrownAvoid : public ControlBase {
 public:
-    ControlThrownAvoid(CharaTask* owner, const atn::Matrix3x4* node, const atn::Vector3& a);  // 0x80199788
+    ControlThrownAvoid(CharaTask* owner, atn::Matrix3x4* node, const atn::Vector3& a);  // 0x80199788
     virtual int VFunc01();  // slot 1, 0x80199AFC
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019A0C4
     virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019A020
 
 private:
-    const atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
-    atn::Vector3 mUnk0C;           // +0x0C
+    atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner
+    atn::Vector3 mUnk0C;     // +0x0C
 };
 
 // Vtable 0x8077E498.

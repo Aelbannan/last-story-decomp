@@ -45,7 +45,7 @@ int ControlAttractHateCharge::VFunc01() {
     if (mUnk08 <= 0.0f) {
         if (mOwner->fn_8016DCD4()) {
             Config* config = Config::instance_;
-            const HateParam* param = fn_80210220(config->mAttractHate.mParamIndex);
+            const HateParam* param = GetHateParam(config->mAttractHate.mParamIndex);
             atn::SE::Play(sUnk8073B1B0[1], mOwner->GetPosition(), 1.0f, 0, -1);
             mOwner->mUnk12A4_08 = 0;
             if (param->mUnk1C > 0) {
@@ -107,8 +107,8 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
         mUnk0D = true;
         const db::Skill* skill = db::GetSkill(mSkillId);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->fn_801070C8(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
-                                               atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+            BattleTask::instance_->PlayApplyEfp(skill->mUnkB0, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
+                                                atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
     }
     if (mOwner->mUnk7C != 0 && mOwner->mUnk7C->fn_8021FD7C(0x24) != 0) {
@@ -118,7 +118,7 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
         atn::SE::Play(buf, 1.0f, 0, -1);
     }
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0x24, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0x24, 0, 1.0f, 10.0f);
     }
     mOwner->SetSkill(db::GetSkill(mSkillId));
 }
@@ -137,15 +137,15 @@ int ControlOverdrive::VFunc01() {
         const db::Skill* skill = db::GetSkill(mSkillId);
         mOwner->SetSkill(skill);
         float rate = 1.0f;
-        rate += (float)mOwner->mStatus.fn_80134168(0x36, -1) / 100.0f;
+        rate += (float)mOwner->mStatus.CalcBuffSPTotal(0x36, -1) / 100.0f;
         int time = (int)((float)skill->mEffect.mUnk48 * rate);
         mOwner->mStatus.mUnk2F4 = (float)time;
         mOwner->mStatus.mUnk2F8 = (float)time;
         BattleTask::Order()->fn_800FB4B0(mOwner, skill, BattleTask::Order()->GetHitId(), mOwner->mPosition,
                                                0, 30, -1, 0);
         mOwner->mStatus.mUnk228 = 0.0f;
-        if (AIManager::Instance() != 0 && AIManager::Instance()->fn_800185B4(mOwner, skill) != 0) {
-            AIManager::Instance()->fn_80018608(mOwner, skill);
+        if (AIManager::Instance() != 0 && AIManager::Instance()->FindTarget(mOwner, skill) != 0) {
+            AIManager::Instance()->RemoveTarget(mOwner, skill);
         }
         if (Config::instance_->mPlayer.mOverdriveExplosion != 0) {
             BattleTask::Order()->Explode(mOwner, db::GetSkill(0x1F6), BattleTask::Order()->GetHitId(),

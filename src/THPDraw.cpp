@@ -120,15 +120,15 @@ void THPGXYuv2RgbDraw(u8* yData, u8* uData, u8* vData, s16 x, s16 y, s16 texture
 
     GXInitTexObj(&textureY, yData, textureWidth, textureHeight, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&textureY, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    atn::GraphicsDevice::instance_->fn_800763FC(&textureY, GX_TEXMAP0);
+    atn::GraphicsDevice::instance_->LoadTexObj(&textureY, GX_TEXMAP0);
 
     GXInitTexObj(&textureU, uData, textureWidth >> 1, textureHeight >> 1, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&textureU, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    atn::GraphicsDevice::instance_->fn_800763FC(&textureU, GX_TEXMAP1);
+    atn::GraphicsDevice::instance_->LoadTexObj(&textureU, GX_TEXMAP1);
 
     GXInitTexObj(&textureV, vData, textureWidth >> 1, textureHeight >> 1, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&textureV, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    atn::GraphicsDevice::instance_->fn_800763FC(&textureV, GX_TEXMAP2);
+    atn::GraphicsDevice::instance_->LoadTexObj(&textureV, GX_TEXMAP2);
 
     GXBegin(GX_QUADS, GX_VTXFMT7, 4);
     GXPosition3s16(x, y, 0);

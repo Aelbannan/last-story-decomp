@@ -93,10 +93,10 @@ public:
     // 0x80049B08: only prepares the sound
     int fn_80049B08(nw4r::snd::SoundHandle* handle, unsigned int sound,
                     const nw4r::snd::SoundStartable::StartInfo* info);
-    bool fn_80049B2C(unsigned int sound);  // 0x80049B2C: whether the sound is a stream
+    bool IsStreamSound(unsigned int sound);  // 0x80049B2C, name descriptive: whether the sound is a stream
 
-    // One more than the number of a sound, or 0 if there is none with this name. The name is unknown.
-    unsigned int fn_80049B74(const char* name);
+    // One more than the number of a sound, or 0 if there is none with this name. The name is descriptive.
+    unsigned int GetSoundId(const char* name);  // 0x80049B74
     int fn_80049C3C(const char* name);              // 0x80049C3C: last column of the table
     const char* GetSoundName(unsigned int sound) const;  // 0x80049CDC: name of a sound
     unsigned int fn_80049D74(const char* name);     // 0x80049D74: like 0x80049B74 for a group
@@ -113,7 +113,7 @@ public:
     void fn_8004A660();                             // 0x8004A660: empty
 
     // Inlined in 0x80488E00; the name is descriptive.
-    bool HasSound(const char* name) { return fn_80049B74(name) - 1 != -1; }
+    bool HasSound(const char* name) { return GetSoundId(name) - 1 != -1; }
 
     // The same for a group, inlined in 0x800C3094, 0x800C3124 and 0x800C3184; the name is descriptive.
     bool HasGroup(const char* name) { return fn_80049D74(name) - 1 != -1; }

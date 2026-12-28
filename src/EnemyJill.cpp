@@ -201,7 +201,7 @@ void EnemyJill::LoopExecute() {
                         if (mUnk14E8 != 0) {
                             BattleTask::Order()->Explode(
                                 this, mUnk14E8, BattleTask::Order()->GetHitId(),
-                                mAIData.mTarget->GetPosition() + mAIData.mTarget->fn_8014052C(), GetDirection(), 0.0f,
+                                mAIData.mTarget->GetPosition() + mAIData.mTarget->GetFront(), GetDirection(), 0.0f,
                                 0, 30, -1, -1, 1.0f);
                         }
                     }
@@ -334,7 +334,7 @@ void EnemyJill::fn_8032EF38() {
                 }
             } else if (!fn_8032F0EC()) {
                 SetAction(7);
-                fn_80170A20(mAIData.mTarget, 30.0f, 0);
+                MoveToChara(mAIData.mTarget, 30.0f, 0);
             }
         } else {
             fn_80332628();
@@ -343,7 +343,7 @@ void EnemyJill::fn_8032EF38() {
 }
 
 bool EnemyJill::fn_8032F0EC() {
-    float distance = (mAIData.mTarget->GetPosition() - mPosition).fn_8000D3A4();
+    float distance = (mAIData.mTarget->GetPosition() - mPosition).GetLength();
     if (distance < 30.0f) {
         if (mUnk15A0 >= mWaitFrame) {
             if (mUnk1598) {
@@ -372,12 +372,12 @@ bool EnemyJill::fn_8032F204() {
     }
     bool result = false;
     atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
-    if (difference.fn_8000D3A4() > 45.0f) {
+    if (difference.GetLength() > 45.0f) {
         atn::Vector3 start = mPosition;
         atn::Vector3 end = mAIData.mTarget->mPosition;
         start.y += 10.0f;
         end.y += 10.0f;
-        if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0, 0)) {
             result = true;
         }
     }
@@ -397,19 +397,19 @@ bool EnemyJill::fn_8032F314() {
         toTarget.y = 0.0f;
         toTarget.z = 1.0f;
     } else {
-        toTarget.fn_800F7FF0();
+        toTarget.Normalize();
     }
     for (unsigned int i = 0; i < 8; i++) {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-        direction.fn_80011410(atn::RotMatrix('y', (float)M_PI / 4 * i + angle));
-        if (direction.fn_801A03E8(toTarget) > 0.8660254f) {
+        direction.Transform(atn::RotMatrix('y', (float)M_PI / 4 * i + angle));
+        if (direction.Dot(toTarget) > 0.8660254f) {
             continue;
         }
         atn::Vector3 start = mPosition;
         atn::Vector3 end = mPosition + direction * 50.0f;
         start.y += 10.0f;
         end.y += 10.0f;
-        if (!atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (!atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
             mUnk14C0 = end;
             mUnk14C0.y -= 10.0f;
             result = true;
@@ -436,9 +436,9 @@ void EnemyJill::TurnToTarget(float rate) {
     }
     atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-        direction.fn_800F7FF0();
+        direction.Normalize();
     }
-    float target = atn::fn_80011034(direction).y;
+    float target = atn::GetRotationFromDirection(direction).y;
     float angle = LerpAngle(mRotation.y, target, rate);
     // The game computes this and does not use it. That it is in degrees follows from the constant order.
     float step = atn::RadToDeg(atn::NormalizeAngle(angle - mRotation.y));
@@ -447,7 +447,7 @@ void EnemyJill::TurnToTarget(float rate) {
 }
 
 bool EnemyJill::fn_8032F608() {
-    float distance = (mAIData.mTarget->mPosition - mPosition).fn_8000D3A4();
+    float distance = (mAIData.mTarget->mPosition - mPosition).GetLength();
     if (mCtrlMode == 6) {
         return false;
     }
@@ -476,7 +476,7 @@ void EnemyJill::fn_8032F6A8() {
             play = false;
         }
     }
-    if (play && (mUnk15B0.GetCore() == 0 || !mUnk15B0.fn_800CB58C())) {
+    if (play && (mUnk15B0.GetCore() == 0 || !mUnk15B0.IsAttachedSound())) {
         mUnk15B0 = GameVoice::instance_->fn_803EA09C(this, mUnk1614[mUnk15B4[0]].c_str(), 0, 1, 0, 1.0f);
         mUnk15B4.pop_front();
     }
@@ -591,7 +591,7 @@ void EnemyJill::fn_8032FDE8() {
                     mUnk15A0 = 0;
                     SetAction(11);
                     mUnk12A7_20 = 0;
-                    fn_80155A88(mUnk14C0, 0);
+                    StartBackStep(mUnk14C0, 0);
                 } else {
                     mUnk15A0 = mUnk15A0 > mWaitFrame + 1 ? mUnk15A0 : mWaitFrame + 1;
                     mUnk17C0 = 1;
@@ -661,7 +661,7 @@ void EnemyJill::fn_80330218() {
                         mUnk590 = BattleTask::instance_->GetHitId();
                     }
                     if (mUnk594 != 0) {
-                        fn_80144710();
+                        CalcBaseMatrix();
                         int hit = BattleTask::instance_->Attack(0, 0, this, mSkill, mUnk590, 0.0f, 30, mUnk594);
                         if (hit != 0) {
                             SetAttackHit();
@@ -686,7 +686,7 @@ void EnemyJill::fn_80330218() {
                 StartNormalAttack();
             } else {
                 atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
-                if (difference.fn_8000D3A4() < 25.0f) {
+                if (difference.GetLength() < 25.0f) {
                     StartNormalAttack();
                 } else if (mUnk14BC > 120) {
                     fn_80332628();
@@ -762,7 +762,7 @@ void EnemyJill::fn_80331094() {
 
 void EnemyJill::fn_8033135C() {
     atn::Vector3 move(0.0f, 0.0f, 5.0f / mModel.GetMotionEndFrame(0));
-    move.fn_80011410(atn::EulerMatrix(mRotation));
+    move.Transform(atn::EulerMatrix(mRotation));
     mPosition += move;
     if (mCtrlMode == 6) {
         if (mUnk560 == 0x16) {
@@ -811,7 +811,7 @@ void EnemyJill::fn_80331898() {
 inline void EnemyJill::StartAbsorb() {
     SetAction(16);
     mUnk12A7_20 = 0;
-    fn_80161570(0x143, 1, 0, -1.0f, -1.0f);
+    StartOneMotion(0x143, 1, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mUnk17A4, &mModel, 1.0f);
 }
@@ -819,7 +819,7 @@ inline void EnemyJill::StartAbsorb() {
 inline void EnemyJill::EndAbsorb() {
     SetAction(17);
     mUnk12A7_20 = 0;
-    fn_80161570(0x144, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(0x144, 0, 0, -1.0f, -1.0f);
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
 }
 
@@ -833,9 +833,9 @@ void EnemyJill::fn_80331DAC() {
             }
         } else if (fabsf(mModel.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
             atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
-            atn::Vector3 rotation = atn::fn_80011034(difference.GetNormalize());
+            atn::Vector3 rotation = atn::GetRotationFromDirection(difference.GetNormalize());
             float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));
-            float distance = difference.fn_8000D3A4();
+            float distance = difference.GetLength();
             if (-25.0f < angle && angle < 25.0f && distance < 40.0f) {
                 mAIData.mTarget->fn_8015C988(this, mUnk14E4);
             }
@@ -876,11 +876,11 @@ void EnemyJill::fn_80332628() {
 
 void EnemyJill::fn_803326C0() {
     SetAction(8);
-    if ((mAIData.mTarget->mPosition - mPosition).fn_8000D3A4() < 25.0f) {
+    if ((mAIData.mTarget->mPosition - mPosition).GetLength() < 25.0f) {
         mUnk12A7_20 = 0;
         StartNormalAttack();
     } else {
-        fn_80170A20(mAIData.mTarget, 30.0f, 0);
+        MoveToChara(mAIData.mTarget, 30.0f, 0);
     }
 }
 
@@ -894,13 +894,13 @@ void EnemyJill::fn_80332BE0() {
     TurnToTarget(1.0f);
     SetAction(12);
     mUnk12A7_20 = 0;
-    fn_80161570(0x145, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(0x145, 0, 0, -1.0f, -1.0f);
 }
 
 void EnemyJill::fn_80332F78() {
     SetAction(14);
     mUnk12A7_20 = 0;
-    fn_80161570(0x140, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
     mModel.SetMotionSpeed(0, 0.9f);
 }
 
@@ -908,13 +908,13 @@ void EnemyJill::fn_80333024() {
     TurnToTarget(1.0f);
     SetAction(15);
     mUnk12A7_20 = 0;
-    fn_80161570(0x142, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(0x142, 0, 0, -1.0f, -1.0f);
 }
 
 void EnemyJill::fn_803333BC() {
     SetAction(18);
     mUnk12A7_20 = 0;
-    fn_80161570(0x140, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mUnk17A4, &mModel, 1.0f);
 }

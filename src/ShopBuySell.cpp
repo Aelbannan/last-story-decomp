@@ -105,7 +105,7 @@ bool ShopBuySell::Query() {
         fn_8057F8FC();
         VFunc12(mUnk58.GetBuffer(), mUnk58.GetSize());
 
-        fn_804A39EC(mUnk25B68, 0.0f, 1, 1.0f, 0);
+        StartTextLayout(mUnk25B68, 0.0f, 1, 1.0f, 0);
         mUnk25B68->FreezeTask();
         mUnk25B6C->SetTaskPause(0);
         mUnk25B6C->SetLoop(0);
@@ -181,9 +181,9 @@ void ShopBuySell::LoopExecute() {
 void ShopBuySell::Draw() {
     fn_80580DE4();
     mUnk25B68->FreezeTask();
-    fn_80580D84(mUnk25B6C);
+    HideLayout(mUnk25B6C);
     for (int i = 0; i < MEMBER_MAX; i++) {
-        fn_80580D84(mUnk25B70[i]);
+        HideLayout(mUnk25B70[i]);
     }
     for (int i = 0; i < MEMBER_MAX; i++) {
         for (int j = 0; j < PARAM_MAX; j++) {
@@ -274,8 +274,8 @@ void ShopBuySell::VFunc05(int state) {
             mUnk25C94 = 0;
         }
         if (mUnkF8.size() == 0) {
-            fn_80117228(11);
-            fn_80581820(1, 9, 0);
+            PlaySystemSe(11);
+            ShowMessage(1, 9, 0);
             mUnkE4 = 4;
             VFunc05(2);
         }
@@ -292,8 +292,8 @@ void ShopBuySell::VFunc05(int state) {
             mUnkE0 = 0;
         }
         if (mUnk32FC.size() == 0) {
-            fn_80117228(11);
-            fn_80581820(1, 10, 0);
+            PlaySystemSe(11);
+            ShowMessage(1, 10, 0);
             mUnkE4 = 4;
             VFunc05(2);
         }
@@ -321,7 +321,7 @@ void ShopBuySell::VFunc06(int state) {
     if (state == 5) {
         fn_80584D7C(&mUnk32FC[mUnkDC], mUnk25B24);
         fn_80581FDC();
-        fn_80117228(25);
+        PlaySystemSe(25);
         VFunc05(5);
     } else {
         VFunc05(4);
@@ -339,20 +339,20 @@ void ShopBuySell::fn_80585D0C() {
         }
         switch (cursor) {
         case 0:
-            fn_80117228(1);
+            PlaySystemSe(1);
             VFunc05(7);
             break;
         case 1:
-            fn_80117228(1);
+            PlaySystemSe(1);
             VFunc05(5);
             break;
         case 2:
-            fn_80117228(2);
+            PlaySystemSe(2);
             VFunc05(1);
             break;
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         VFunc05(1);
     }
 }
@@ -365,15 +365,15 @@ void ShopBuySell::fn_80585E84() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int message = fn_80584830(&mUnkF8[mUnk25C90]);
         if (message == 0) {
-            fn_80117228(1);
+            PlaySystemSe(1);
             VFunc05(8);
         } else {
-            fn_80117228(11);
-            fn_80581820(1, message, 0);
+            PlaySystemSe(11);
+            ShowMessage(1, message, 0);
             VFunc05(2);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         VFunc05(4);
     }
 }
@@ -384,10 +384,10 @@ void ShopBuySell::fn_80585FD8() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         fn_805849EC(&mUnkF8[mUnk25C90], mUnk25B24);
         VFunc12(mUnk58.GetBuffer(), mUnk58.GetSize());
-        fn_80117228(25);
+        PlaySystemSe(25);
         VFunc05(7);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         VFunc05(7);
     }
 }
@@ -422,9 +422,9 @@ void ShopBuySell::fn_80586220() {
     Inventory* inventory = Inventory::instance_;
     mUnkA8->MeltTask();
     mUnkD4->MeltTask();
-    mUnkD4->fn_801F4CB4("myMoney", Inventory::instance_->mMoney, 0);
+    mUnkD4->SetVInt("myMoney", Inventory::instance_->mMoney, 0);
     if (mUnk25C90 < (int)mUnkF8.size()) {
-        mUnkD4->fn_801F4CB4("itemNum", inventory->fn_80444564(mUnkF8[mUnk25C90].mItemId), 0);
+        mUnkD4->SetVInt("itemNum", inventory->GetTotalItemNum(mUnkF8[mUnk25C90].mItemId), 0);
     }
     fn_80584754(mUnkA8, mUnk25B0C, mUnkF8.size(), 10);
 
@@ -444,8 +444,8 @@ void ShopBuySell::fn_80586220() {
                     itemName += shopItem->mName;
                 }
                 mUnkAC[i]->SetVariableString("itemName", itemName.c_str());
-                mUnkAC[i]->SetVariableNumber("num", inventory->fn_80444564(shopItem->mItemId), 0);
-                icon = Inventory::instance_->fn_80444BE8(item);
+                mUnkAC[i]->SetVariableNumber("num", inventory->GetTotalItemNum(shopItem->mItemId), 0);
+                icon = Inventory::instance_->GetIconCell(item);
             } else {
                 const ArmsParam* weapon = db::GetWeaponByItemId(shopItem->mItemId);
                 if (weapon != 0) {
@@ -464,7 +464,7 @@ void ShopBuySell::fn_80586220() {
             mUnkAC[i]->SetVariableFloat("nonePrice", 0.0f);
             mUnkAC[i]->SetVariableFloat("showPrice", 1.0f);
             mUnkAC[i]->SetVariableNumber("price", shopItem->mPrice, 0);
-            atn::Vector4 uv = Inventory::instance_->fn_80444C50(icon);
+            atn::Vector4 uv = Inventory::instance_->GetIconUv(icon);
             mUnkAC[i]->SetVariableUv("iconUv", uv);
             mUnkAC[i]->MeltTask();
         }
@@ -491,7 +491,7 @@ void ShopBuySell::fn_80586624(int itemId) {
 void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
     char name[64];
     atn::D2ARect rect;
-    const CharaIdTable* chara = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
+    const db::CharaIdTable* chara = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
     atn::D2A_Task* base = mUnk25B6C;
     atn::D2A_Task* list = mUnk25B70[row];
     Inventory::Equipment& equip = Inventory::Order()->GetEquipment(playerType);
@@ -499,7 +499,7 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
     list->MeltTask();
     sprintf(name, "list_point%d", row + 1);
     rect = base->GetRect(name);
-    list->fn_801F4728("basePos", rect);
+    list->SetVRect("basePos", rect);
     list->GetVars().SetVariableString("name", chara->mShortName);
 
     if (chara->mUnk2C > 0) {
@@ -520,7 +520,7 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
         const ArmsParam* weapon = db::GetWeaponByItemId(itemId);
         if (weapon != 0 && fn_80206D18(weapon, playerType, weapon->mCategory == 1)) {
             list->GetVars().SetVariableFloat("cantEquip", 0.0f);
-            current = fn_80206B14(weapon->mCategory, equip.mWeapon[weapon->mCategory == 1].mNumber);
+            current = GetArmsParam(weapon->mCategory, equip.mWeapon[weapon->mCategory == 1].mNumber);
             target = weapon;
             showDiff = 1;
         } else {
@@ -533,7 +533,7 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
         }
         for (int i = 0; i < PARAM_MAX; i++) {
             sprintf(name, "param%02d", i);
-            base->GetVars().SetVariableString(name, fn_80116FC0(0, sUnk80761670[sUnk80761684[i]]));
+            base->GetVars().SetVariableString(name, GetMenuText(0, sUnk80761670[sUnk80761684[i]]));
         }
     } else if (db::IsArmorItemId(itemId)) {
         list->GetVars().SetVariableFloat("cantEquip", 0.0f);
@@ -570,7 +570,7 @@ void ShopBuySell::fn_805866F8(int itemId, int playerType, int row) {
         }
         for (int i = 0; i < PARAM_MAX; i++) {
             sprintf(name, "param%02d", i);
-            base->GetVars().SetVariableString(name, fn_80116FC0(0, sUnk80761670[sUnk80761690[i]]));
+            base->GetVars().SetVariableString(name, GetMenuText(0, sUnk80761670[sUnk80761690[i]]));
         }
     } else {
         list->GetVars().SetVariableFloat("cantEquip", 0.0f);

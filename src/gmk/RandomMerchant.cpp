@@ -84,7 +84,7 @@ bool RandomMerchant::Query() {
                     atn::Vector3 scale(1.0f, 1.0f, 1.0f);
                     data.mUnk288->mScale = scale;
                     data.mUnk288->SetTaskPause(0);
-                    data.mUnk288->fn_801765D8();
+                    data.mUnk288->Deactivate();
                     if (data.mUnk28C != 0) {
                         data.mUnk28C->SetTaskPause(0);
                         data.mUnk28C->FreezeTask();
@@ -112,7 +112,7 @@ void RandomMerchant::LoopExecute() {
     if (mUnk4DC >= 2) {
         if (mUnk4F8[mUnk4F0].mUnk28C != 0) {
             atn::Vector3 offset(0.0f, 0.0f, -3.0f);
-            offset.fn_80011410(atn::EulerMatrix(mRotation));
+            offset.Transform(atn::EulerMatrix(mRotation));
             mUnk4F8[mUnk4F0].mUnk28C->mPosition = mUnk4F8[mUnk4F0].mUnk288->GetPosition() + offset;
             mUnk4F8[mUnk4F0].mUnk28C->mRotation = mUnk4F8[mUnk4F0].mUnk288->mRotation;
         }
@@ -132,7 +132,7 @@ void RandomMerchant::LoopExecute() {
     if (mUnk4DC == 1) {
         for (int i = 0; i < mUnk4F4; i++) {
             if (mUnk4F8[i].mUnk288 != 0 && !mUnk4F8[i].mUnk288->IsFreezeTask()) {
-                mUnk4F8[i].mUnk288->fn_801765D8();
+                mUnk4F8[i].mUnk288->Deactivate();
             }
             if (mUnk4F8[i].mUnk28C != 0 && !mUnk4F8[i].mUnk28C->IsFreezeTask()) {
                 mUnk4F8[i].mUnk28C->FreezeTask();
@@ -179,7 +179,7 @@ void RandomMerchant::LoopExecute() {
             mPosition = mUnk2EC4[posIdx].mPos;
             mRotation = mUnk2EC4[posIdx].mRot;
             mUnk4E0.Set(0.0f, 0.0f, 1.0f);
-            mUnk4E0.fn_80011410(atn::RotMatrixY(mRotation.y));
+            mUnk4E0.Transform(atn::RotMatrixY(mRotation.y));
 
             Unk4F8& data = mUnk4F8[mUnk4F0];
             RandomMerchantChara* chara = data.mUnk288;
@@ -188,12 +188,12 @@ void RandomMerchant::LoopExecute() {
             chara->mModel.SetUnk34C(1);
             chara->mModel.SetMotion(0, data.mUnk280, 0.0f, 1, 0, 0.1f, 1);
             chara->mModel.SetMotionSpeed(0, 1.0f);
-            chara->fn_80176ACC();
+            chara->Activate();
 
             if (data.mUnk28C != 0) {
                 data.mUnk28C->MeltTask();
                 atn::Vector3 offset(0.0f, 0.0f, -3.0f);
-                offset.fn_80011410(atn::EulerMatrix(mRotation));
+                offset.Transform(atn::EulerMatrix(mRotation));
                 data.mUnk28C->SetPosition(chara->GetPosition() + offset);
                 data.mUnk28C->mRotation = chara->mRotation;
             }
@@ -210,7 +210,7 @@ void RandomMerchant::LoopExecute() {
                 atn::ErrorMessage::instance_->AddError(err);
             }
 
-            const GameMessage* msg = GameTask::instance_->mUnk10D8->fn_803CC6B4(mUnk4F8[mUnk4F0].mUnk290);
+            const GameMessage* msg = GameTask::instance_->mUnk10D8->GetMessage(mUnk4F8[mUnk4F0].mUnk290);
             wchar_t numBuf[64] = {};
             wchar_t priceBuf[64] = {};
             fn_8068B2A0(mUnk2EBC, numBuf, 10);
@@ -221,10 +221,10 @@ void RandomMerchant::LoopExecute() {
             mMessage.mUnk30 = msg->mUnk30;
             mMessage.mId = msg->mId;
             mMessage.mUnk0C = msg->mUnk0C;
-            GameUI::instance_->fn_803E3BE8(&mMessage, mMessage.mUnk34, 7.5f);
+            GameUI::instance_->OpenMessage(&mMessage, mMessage.mUnk34, 7.5f);
 
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->fn_803750E4(220);
+                GameTask::instance_->SetGlobalFlagOnce(220);
             }
             mState = 1;
             mUnk4DC = 2;
@@ -353,7 +353,7 @@ int RandomMerchant::ScriptTrigger(ScriptParam* param) {
             Inventory::instance_->fn_8044D6AC(mUnk2EC0);
             Inventory::instance_->AddItem(mUnk2EB8, mUnk2EBC, 0, 0, 0, 1, 1);
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->fn_801092C8(1, 0, mUnk2EB8, mUnk2EBC);
+                BattleTask::instance_->AddLogEvent(1, 0, mUnk2EB8, mUnk2EBC);
             }
             GameUI::instance_->StartItemGet(mUnk2EB8, mUnk2EBC, 1);
             atn::SE::Play("SE_UICOM_008", 1.0f, 0, -1);
@@ -382,10 +382,10 @@ bool RandomMerchant::Slot16(const atn::Vector3& position, const atn::Vector3& di
         atn::Vector3 diff = mPosition - position;
         float distSq = diff.GetSquareLength();
         if (distSq > 0.0f) {
-            diff.fn_800F7FF0();
+            diff.Normalize();
         }
         if (distSq < 324.0f) {
-            return direction.fn_801A03E8(diff) >= 0.5f;
+            return direction.Dot(diff) >= 0.5f;
         }
     }
     return false;

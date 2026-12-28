@@ -19,7 +19,7 @@ bool Bgm::Load(const char* name, int startTime) {
     if (!AudioDevice::Order()->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return false;
     }
-    SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(AudioDevice::Order()->fn_80049B74(name));
+    SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(AudioDevice::Order()->GetSoundId(name));
     if (core == 0) {
         return false;
     }
@@ -39,7 +39,7 @@ bool Bgm::fn_8004AFAC(const char* name, const Vector3& position, int startTime) 
     if (!AudioDevice::Order()->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return false;
     }
-    SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(AudioDevice::Order()->fn_80049B74(name));
+    SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(AudioDevice::Order()->GetSoundId(name));
     if (core == 0) {
         return false;
     }

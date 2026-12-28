@@ -40,7 +40,7 @@ void Rain::fn_800B1C44(RenderManager* render) {
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetZMode(1, 2, false);
     device->SetRenderState(STATE_TYPE_6, 0);
-    device->fn_800761A8();
+    device->ApplyRenderStates();
 
     GXClearVtxDesc();
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
@@ -123,7 +123,7 @@ void Rain::fn_800B257C(Unk08* drop, bool init) {
     Vector3 start = Vector3(x, y, z) - mDirection * 250.0f;
     Vector3 end = Vector3(x, y, z) + mDirection * 1000.0f;
     Vector3 hit;
-    if (lbl_8087EE98->fn_8004ECC0(&hit, start, end, 0x80000000, 0, 0) == 0) {
+    if (lbl_8087EE98->FindSegmentHitPosition(&hit, start, end, 0x80000000, 0, 0) == 0) {
         drop->mUnk10 = mBox.mMin.y;
     } else {
         drop->mUnk10 = Max(hit.y, mBox.mMin.y);

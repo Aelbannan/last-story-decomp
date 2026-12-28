@@ -126,7 +126,7 @@ void D2A_Common::fn_801ED928(D2ARect* rect, Color* color, D2AParam* param, D2AOu
 
         Vector3 pos(rect->mField00, rect->mField04, 0.0f);
         Matrix3x4 matrix = RotMatrix('z', math::DegreeToRadian(parentParam.mField00));
-        pos.fn_80011410(matrix);
+        pos.Transform(matrix);
         rect->mField00 = pos.x;
         rect->mField04 = pos.y;
         rect->mField00 = rect->mField00 + parentRect.mField00;

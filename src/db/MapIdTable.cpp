@@ -18,14 +18,14 @@ static const char* const sMotionFileName = "/boot/map_motion_table.csv";
 static const char* const sCharaFileName = "/boot/map_chara_list.csv";
 static const char* const sSubFileName = "/boot/map_sub_id_table.csv";
 
-static MapIdTable* sMapIds;
+static db::MapIDTable* sMapIds;
 static unsigned int sMapIdNum;
 static int* sMapCharas;
 static char* sMapIdText;
 
 // Search by the file name, inlined in 0x80216CD0 and 0x802174F4. The name is descriptive.
-static MapIdTable* FindMapId(const char* name) {
-    MapIdTable* map = sMapIds;
+static db::MapIDTable* FindMapId(const char* name) {
+    db::MapIDTable* map = sMapIds;
     for (unsigned int i = 0; i < sMapIdNum; map++, i++) {
         if (strcmp(map->mFileName, name) == 0) {
             return map;
@@ -110,7 +110,7 @@ void fn_80216CD0() {
         textSize += strlen(text) + 2;
         sMapIdNum++;
     }
-    sMapIds = new (MEMORY_TAG_1, "", "", 0) MapIdTable[sMapIdNum];
+    sMapIds = new (MEMORY_TAG_1, "", "", 0) db::MapIDTable[sMapIdNum];
     sMapIdText = new (MEMORY_TAG_3, "", "", 0) char[textSize];
 
     int position = 0;
@@ -124,7 +124,7 @@ void fn_80216CD0() {
         if (strcmp(text, "") == 0) {
             continue;
         }
-        MapIdTable& map = sMapIds[index];
+        db::MapIDTable& map = sMapIds[index];
         position = fn_80208B70(&map.mFileName, text, sMapIdText, position);
         db::GetMapIdFromName(map.mFileName, map.mMapType, map.mMapNo, map.mSubNo);
         wcsncpy(map.mName, csv.GetNextCell(), 0x20);
@@ -132,12 +132,12 @@ void fn_80216CD0() {
         map.mUnk50 = atn::atoi(csv.GetNextCell());
         map.mUnk54 = atn::atoi(csv.GetNextCell());
         map.mUnk58 = atn::atoi(csv.GetNextCell());
-        position = fn_80208A3C(&map.mUnk5C, csv.GetNextCell(), sMapIdText, position);
-        position = fn_80208A3C(&map.mUnk60, csv.GetNextCell(), sMapIdText, position);
+        position = ReadSjisCell(&map.mUnk5C, csv.GetNextCell(), sMapIdText, position);
+        position = ReadSjisCell(&map.mUnk60, csv.GetNextCell(), sMapIdText, position);
         map.mUnk64 = atn::atof(csv.GetNextCell());
-        position = fn_80208A3C(&map.mUnk68, csv.GetNextCell(), sMapIdText, position);
-        position = fn_80208A3C(&map.mEfpName, csv.GetNextCell(), sMapIdText, position);
-        position = fn_80208A3C(&map.mUnk70, csv.GetNextCell(), sMapIdText, position);
+        position = ReadSjisCell(&map.mUnk68, csv.GetNextCell(), sMapIdText, position);
+        position = ReadSjisCell(&map.mEfpName, csv.GetNextCell(), sMapIdText, position);
+        position = ReadSjisCell(&map.mUnk70, csv.GetNextCell(), sMapIdText, position);
         for (int i = 0; i < 16; i++) {
             map.mAttrIds[i] = atn::atoi(csv.GetNextCell());
         }
@@ -157,7 +157,7 @@ void fn_80216CD0() {
             char name[0x20];
             strncpy(name, subCsv.GetNextCell(), sizeof(name));
             subCsv.GetNextCell();
-            MapIdTable* map = FindMapId(name);
+            db::MapIDTable* map = FindMapId(name);
             if (map != 0) {
                 map->mUnkBC = atn::atoi(subCsv.GetNextCell());
                 map->mUnkC4 = atn::atof(subCsv.GetNextCell());
@@ -180,7 +180,7 @@ void fn_80216CD0() {
             int mapNo;
             int subNo;
             db::GetMapIdFromName(name, mapType, mapNo, subNo);
-            MapIdTable* map = db::GetMapIdTableFromId(mapType, mapNo, subNo);
+            db::MapIDTable* map = db::GetMapIdTableFromId(mapType, mapNo, subNo);
             if (map != 0) {
                 motionCsv.GetNextCell();
                 for (int i = 0; i < 32; i++) {
@@ -214,7 +214,7 @@ void fn_802174F4() {
     csv.SetData(data, size);
     int index = 0;
     while (csv.NextLine()) {
-        MapIdTable* map = FindMapId(csv.GetNextCell());
+        db::MapIDTable* map = FindMapId(csv.GetNextCell());
         if (map == 0) {
             return;
         }
@@ -233,12 +233,12 @@ void fn_802174F4() {
 
 namespace db {
 
-MapIdTable* GetMapIdTableFromId(int mapType, int mapNo, int subNo) {
+MapIDTable* GetMapIdTableFromId(int mapType, int mapNo, int subNo) {
     if (mapType == 4) {
         mapType = 3;
     }
     for (unsigned int i = 0; i < sMapIdNum; i++) {
-        MapIdTable* map = &sMapIds[i];
+        MapIDTable* map = &sMapIds[i];
         if (map->mMapType == mapType && map->mMapNo == mapNo && map->mSubNo == subNo) {
             return map;
         }

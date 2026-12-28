@@ -305,7 +305,7 @@ public:
     // Reads the parameters of one camera of a map from a csv file. The data stays valid after the call.
     void fn_8037E12C(const char* data, unsigned int size, int id, int frame);
     void fn_8037E9E0();  // debug menu
-    void fn_8037ECF0(const char* name, atn::MindowsFolder* parent, Param* param);
+    void AddParamFolder(const char* name, atn::MindowsFolder* parent, Param* param);  // 0x8037ECF0, name descriptive
 
     // Turns the camera behind the player. The names are in LastWorld_tools.rso. A negative speed is the one of the
     // SetConfig; immediate moves the camera at once.
@@ -379,7 +379,7 @@ public:
     void fn_8038EF94(const Param& param, int mode);  // replaces the parameters of a mode
 
     // Applies the effects to mCamera and passes the result to the RenderManager.
-    void fn_80392964(int swing = 1, int shake = 1, int attention = 1, int move = 1);
+    void ApplyEffects(int swing = 1, int shake = 1, int attention = 1, int move = 1);  // 0x80392964, name descriptive
     void fn_803918EC();                       // swing (mUnk8F4)
     void fn_803920C8();                       // mShake
     void fn_80392510();                       // mAttention
@@ -404,7 +404,7 @@ public:
         mCamera.SetAngleOfView(angle);
         mCamera.SetTarget(target);
         mCamera.CalcMatrix();
-        fn_80392964(1, 1, 0, 0);
+        ApplyEffects(1, 1, 0, 0);
     }
 
     // Inlined in 52 places, for example gmk::ShakeCamera; the name is descriptive.

@@ -48,15 +48,15 @@ void fn_8056A850(float angle, atn::Matrix3x4* matrix, const atn::NodeChunk& node
             angle = angle > 0.0f ? limit : -limit;
         }
         atn::Vector3 position = matrix->GetTranslation();
-        matrix->fn_8010F668();
-        matrix->fn_801495E8(atn::RotMatrix('y', angle));
+        matrix->ClearTranslation();
+        matrix->PreMultiply(atn::RotMatrix('y', angle));
         matrix->SetTranslation(position);
     } else if (strcmp(name, "hips") == 0) {
         if (fabsf(angle) > limit) {
             angle = angle > 0.0f ? angle - limit : limit + angle;
             atn::Vector3 position = matrix->GetTranslation();
-            matrix->fn_8010F668();
-            matrix->fn_801495E8(atn::RotMatrix('y', angle));
+            matrix->ClearTranslation();
+            matrix->PreMultiply(atn::RotMatrix('y', angle));
             matrix->SetTranslation(position);
         }
     }
@@ -73,7 +73,7 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
         model->SetNodeCallback(0);
     }
     model->fn_8031F2A4(0);
-    model->fn_80316E38(matrix);
+    model->SetMatrix(matrix);
     for (int i = 0; i < num; i++) {
         const ReplayMotion& motion = motions[i];
         atn::Model::MotionSet set;
@@ -125,7 +125,7 @@ inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     if (entry.mArmsNo >= 0) {
         entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
     } else {
-        entry.mChara->fn_8014EEC4(1);
+        entry.mChara->RemoveArms(1);
     }
     entry.mChara->fn_80148B38(distance);
 }
@@ -148,7 +148,7 @@ void Unk558C::fn_8056B3D8() {
         if (chara->IsFreezeTask() || (chara->mType == 2 && chara->IsUnkQ())) {
             continue;
         }
-        if (chara->fn_8016E484()) {
+        if (chara->IsMainChara()) {
             fn_8056B55C(chara, inverse);
         }
     }
@@ -168,7 +168,7 @@ void Unk558C::fn_8056B55C(CharaTask* chara, const atn::Matrix3x4& inverse) {
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
         entry.mUnk86 = reference.mUnk00;
-        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::fn_80011034(chara->mUnkFA4).y - chara->mRotation.y));
+        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mUnkFA4).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsUnkM();
         mCharaNum++;
     }
@@ -207,7 +207,7 @@ inline void ReplayFrame::SetBullets() {
         if (bullet.GetUnk20().IsZero()) {
             entry.mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
         } else {
-            entry.mRotation = atn::fn_80011034(bullet.GetUnk20().GetNormalize());
+            entry.mRotation = atn::GetRotationFromDirection(bullet.GetUnk20().GetNormalize());
         }
     }
 }
@@ -278,7 +278,7 @@ void ReplayFrame::fn_8056CB24(CharaTask* chara, const atn::Matrix3x4& inverse) {
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
         entry.mUnk86 = reference.mUnk00;
-        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::fn_80011034(chara->mUnkFA4).y - chara->mRotation.y));
+        entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mUnkFA4).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsUnkM();
         mCharaNum++;
     }
@@ -419,8 +419,8 @@ inline void ReplayBuffer::PlayBullets(int frame) {
             switch (command.mType) {
             case ReplayBulletCommand::TYPE_FIRE:
                 if (command.mOwner != 0) {
-                    command.mBullet->fn_8010EE78(command.mParam, command.mPosition, command.mDirection,
-                                                 command.mOwner, -1, 0, -1.0f);
+                    command.mBullet->Shoot(command.mParam, command.mPosition, command.mDirection,
+                                           command.mOwner, -1, 0, -1.0f);
                 } else if (command.mUnk3C != 0) {
                     command.mBullet->fn_8010EFC8(command.mParam, command.mPosition, command.mDirection,
                                                  command.mUnk3C, -1, 0, -1.0f);
@@ -479,7 +479,7 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
             if (entry.mArmsNo >= 0) {
                 entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
             } else {
-                entry.mChara->fn_8014EEC4(1);
+                entry.mChara->RemoveArms(1);
             }
             entry.mChara->fn_80148B38(distance);
         }
@@ -531,7 +531,7 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
             if (entry.mArmsNo >= 0) {
                 entry.mChara->ChangeArms(entry.mArmsNo, 1, 0);
             } else {
-                entry.mChara->fn_8014EEC4(1);
+                entry.mChara->RemoveArms(1);
             }
             entry.mChara->fn_80148B38(distance);
         }
@@ -720,8 +720,8 @@ void ReplayBuffer::fn_80570258(int frame) {
                 switch (command.mType) {
                 case ReplayBulletCommand::TYPE_FIRE:
                     if (command.mOwner != 0) {
-                        command.mBullet->fn_8010EE78(command.mParam, command.mPosition, command.mDirection,
-                                                     command.mOwner, -1, 0, -1.0f);
+                        command.mBullet->Shoot(command.mParam, command.mPosition, command.mDirection,
+                                               command.mOwner, -1, 0, -1.0f);
                     } else if (command.mUnk3C != 0) {
                         command.mBullet->fn_8010EFC8(command.mParam, command.mPosition, command.mDirection,
                                                      command.mUnk3C, -1, 0, -1.0f);
@@ -771,8 +771,8 @@ void ReplayBuffer::fn_805704B0() {
                 switch (command.mType) {
                 case ReplayBulletCommand::TYPE_FIRE:
                     if (command.mOwner != 0) {
-                        command.mBullet->fn_8010EE78(command.mParam, command.mPosition, command.mDirection,
-                                                     command.mOwner, -1, 0, -1.0f);
+                        command.mBullet->Shoot(command.mParam, command.mPosition, command.mDirection,
+                                               command.mOwner, -1, 0, -1.0f);
                     } else if (command.mUnk3C != 0) {
                         command.mBullet->fn_8010EFC8(command.mParam, command.mPosition, command.mDirection,
                                                      command.mUnk3C, -1, 0, -1.0f);

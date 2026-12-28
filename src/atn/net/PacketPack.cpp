@@ -66,7 +66,7 @@ int PacketPack::fn_8050DC5C(int reliable, int id) {
     return result;
 }
 
-void PacketPack::fn_8050DDE0(int id, int reliable) {
+void PacketPack::Flush(int id, int reliable) {
     while (fn_8050DC5C(reliable, id) != 0) {
     }
 }
@@ -152,7 +152,7 @@ inline int PacketPack::FindMessage(PPDATA* data, int size, FuncMessage* message,
     return cursor - data->GetBuffer();
 }
 
-int PacketPack::fn_8050E098(int id, int messageId, const FuncMessagePayload* payload, int reliable) {
+int PacketPack::AddMessage(int id, int messageId, const FuncMessagePayload* payload, int reliable) {
     FuncMessage* message = GetMessage(GetMessageIndex(messageId));
     if (message == 0) {
         return 0;
@@ -173,7 +173,7 @@ int PacketPack::fn_8050E098(int id, int messageId, const FuncMessagePayload* pay
             message->GetMessageId();
             int payloadSize = message->GetPayloadSize();
             if (size + payloadSize + 5 >= 0x3DF) {
-                fn_8050DDE0(it->mId, reliable);
+                Flush(it->mId, reliable);
                 size = 0;
             }
             char* dest = data->GetBuffer() + size;

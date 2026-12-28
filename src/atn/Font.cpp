@@ -26,7 +26,7 @@ Font* Font::instance_;  // 0x8087EEC8
 // Name of a texture. The Japanese files depend on the language of the game.
 static void fn_8006C6A0(char* name, int lang, int size, int page, bool town) {
     if (lang == 1) {
-        if (fn_8006BA30() == 0) {
+        if (GetLangType() == 0) {
             if (size == 0) {
                 sprintf(name, "font_%02d_%02d%s_jp.texture", lang + 1, page + 1, town ? "_town" : "");
             } else {
@@ -118,7 +118,7 @@ void Font::fn_8006D0C8(int town) {
         char fileName[0x40];
         for (int size = 0; size < SIZE_NUM; size++) {
             for (int page = 1; page < PAGE_NUM; page++) {
-                mTextures[1][size][page].fn_800D58A4();
+                mTextures[1][size][page].Release();
                 mTables[1][size][page].Release();
                 fn_8006C6A0(fileName, 1, size, page, false);
                 name = "data/texture/";
@@ -233,7 +233,7 @@ int Font::fn_8006D680(float size, wchar_t code, int lang, GlyphIndex* result) {
 // Draws the characters in the buffer. Inlined four times in 0x8006D7B0; the name is descriptive.
 inline void Font::DrawVertices(int num, Texture* texture, unsigned int flags) {
     if ((flags & DRAW_3D) == DRAW_3D) {
-        GraphicsDevice::instance_->fn_800763C0(0, texture);
+        GraphicsDevice::instance_->SetTexture(0, texture);
         GXBegin(GX_QUADS, GX_VTXFMT0, num * 4);
         for (int i = 0; i < num; i++) {
             for (int j = 0; j < 4; j++) {
@@ -244,7 +244,7 @@ inline void Font::DrawVertices(int num, Texture* texture, unsigned int flags) {
         }
         GXEnd();
     } else {
-        GraphicsDevice::instance_->fn_800763C0(0, texture);
+        GraphicsDevice::instance_->SetTexture(0, texture);
         GXBegin(GX_QUADS, GX_VTXFMT0, num * 4);
         for (int i = 0; i < num; i++) {
             for (int j = 0; j < 4; j++) {
@@ -319,10 +319,10 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
                 float y1 = y0 + height;
                 Vector3 positions[4];
                 if ((flags & DRAW_SHADOW) == DRAW_SHADOW && pass == 0) {
-                    positions[0] = Vector3(x0 + offsetX, y0 + offsetY, 0.0f).fn_8010F6FC(mMatrix);
-                    positions[1] = Vector3(x1 + offsetX, y0 + offsetY, 0.0f).fn_8010F6FC(mMatrix);
-                    positions[2] = Vector3(x1 + offsetX, y1 + offsetY, 0.0f).fn_8010F6FC(mMatrix);
-                    positions[3] = Vector3(x0 + offsetX, y1 + offsetY, 0.0f).fn_8010F6FC(mMatrix);
+                    positions[0] = Vector3(x0 + offsetX, y0 + offsetY, 0.0f).GetTransformed(mMatrix);
+                    positions[1] = Vector3(x1 + offsetX, y0 + offsetY, 0.0f).GetTransformed(mMatrix);
+                    positions[2] = Vector3(x1 + offsetX, y1 + offsetY, 0.0f).GetTransformed(mMatrix);
+                    positions[3] = Vector3(x0 + offsetX, y1 + offsetY, 0.0f).GetTransformed(mMatrix);
                     mVertices[num][0].Set(positions[0], offsetColor, Vector4(u0, v0, 0.0f, 0.0f));
                     mVertices[num][1].Set(positions[1], offsetColor, Vector4(u1, v0, 1.0f, 0.0f));
                     mVertices[num][2].Set(positions[2], offsetColor, Vector4(u1, v1, 1.0f, 1.0f));
@@ -336,10 +336,10 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
                         }
                         float dx = j == 0 ? -offsetX : j == 1 ? offsetX : 0.0f;
                         float dy = j == 2 ? -offsetY : j == 3 ? offsetY : 0.0f;
-                        positions[0] = Vector3(x0 + dx, y0 + dy, 0.0f).fn_8010F6FC(mMatrix);
-                        positions[1] = Vector3(x1 + dx, y0 + dy, 0.0f).fn_8010F6FC(mMatrix);
-                        positions[2] = Vector3(x1 + dx, y1 + dy, 0.0f).fn_8010F6FC(mMatrix);
-                        positions[3] = Vector3(x0 + dx, y1 + dy, 0.0f).fn_8010F6FC(mMatrix);
+                        positions[0] = Vector3(x0 + dx, y0 + dy, 0.0f).GetTransformed(mMatrix);
+                        positions[1] = Vector3(x1 + dx, y0 + dy, 0.0f).GetTransformed(mMatrix);
+                        positions[2] = Vector3(x1 + dx, y1 + dy, 0.0f).GetTransformed(mMatrix);
+                        positions[3] = Vector3(x0 + dx, y1 + dy, 0.0f).GetTransformed(mMatrix);
                         mVertices[num][0].Set(positions[0], offsetColor, Vector4(u0, v0, 0.0f, 0.0f));
                         mVertices[num][1].Set(positions[1], offsetColor, Vector4(u1, v0, 1.0f, 0.0f));
                         mVertices[num][2].Set(positions[2], offsetColor, Vector4(u1, v1, 1.0f, 1.0f));
@@ -359,10 +359,10 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
                         float dy = (j == 0 || j == 3 || j == 5)   ? -offsetY
                                    : (j == 2 || j == 4 || j == 7) ? offsetY
                                                                   : 0.0f;
-                        positions[0] = Vector3(x0 + dx, y0 + dy, 0.0f).fn_8010F6FC(mMatrix);
-                        positions[1] = Vector3(x1 + dx, y0 + dy, 0.0f).fn_8010F6FC(mMatrix);
-                        positions[2] = Vector3(x1 + dx, y1 + dy, 0.0f).fn_8010F6FC(mMatrix);
-                        positions[3] = Vector3(x0 + dx, y1 + dy, 0.0f).fn_8010F6FC(mMatrix);
+                        positions[0] = Vector3(x0 + dx, y0 + dy, 0.0f).GetTransformed(mMatrix);
+                        positions[1] = Vector3(x1 + dx, y0 + dy, 0.0f).GetTransformed(mMatrix);
+                        positions[2] = Vector3(x1 + dx, y1 + dy, 0.0f).GetTransformed(mMatrix);
+                        positions[3] = Vector3(x0 + dx, y1 + dy, 0.0f).GetTransformed(mMatrix);
                         mVertices[num][0].Set(positions[0], offsetColor, Vector4(u0, v0, 0.0f, 0.0f));
                         mVertices[num][1].Set(positions[1], offsetColor, Vector4(u1, v0, 1.0f, 0.0f));
                         mVertices[num][2].Set(positions[2], offsetColor, Vector4(u1, v1, 1.0f, 1.0f));
@@ -370,10 +370,10 @@ void Font::fn_8006D7B0(RenderManager* manager, float x, float y, float width, fl
                         num++;
                     }
                 } else {
-                    positions[0] = Vector3(x0, y0, 0.0f).fn_8010F6FC(mMatrix);
-                    positions[1] = Vector3(x1, y0, 0.0f).fn_8010F6FC(mMatrix);
-                    positions[2] = Vector3(x1, y1, 0.0f).fn_8010F6FC(mMatrix);
-                    positions[3] = Vector3(x0, y1, 0.0f).fn_8010F6FC(mMatrix);
+                    positions[0] = Vector3(x0, y0, 0.0f).GetTransformed(mMatrix);
+                    positions[1] = Vector3(x1, y0, 0.0f).GetTransformed(mMatrix);
+                    positions[2] = Vector3(x1, y1, 0.0f).GetTransformed(mMatrix);
+                    positions[3] = Vector3(x0, y1, 0.0f).GetTransformed(mMatrix);
                     mVertices[num][0].Set(positions[0], color, Vector4(u0, v0, 0.0f, 0.0f));
                     mVertices[num][1].Set(positions[1], color, Vector4(u1, v0, 1.0f, 0.0f));
                     mVertices[num][2].Set(positions[2], color, Vector4(u1, v1, 1.0f, 1.0f));

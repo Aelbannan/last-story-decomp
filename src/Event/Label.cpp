@@ -5,9 +5,9 @@ namespace Event {
 
 // Attributes of a label in the file of the sequence.
 static const ActionType::Param s_LabelParams[] = {
-    {"name", fn_800DC880("name", 0), 28, ToParamDefault("")},
-    {"id", fn_800DC880("id", 0), 0, ToParamDefault(0)},
-    {"frame", fn_800DC880("frame", 0), 0, ToParamDefault(0)},
+    {"name", CalcCrc32("name", 0), 28, ToParamDefault("")},
+    {"id", CalcCrc32("id", 0), 0, ToParamDefault(0)},
+    {"frame", CalcCrc32("frame", 0), 0, ToParamDefault(0)},
 };
 
 Label::Label(Cut* cut, int id) : mCut(cut), mUnk10(0) {

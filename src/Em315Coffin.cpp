@@ -25,7 +25,7 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mFrame(90), mStableStart(0), mAlpha(0.0f) {
     char name[0x100];
     char path[0x100];
-    if (fn_805A3D6C(name, point->mUserData)) {
+    if (GetDbName(name, point->mUserData)) {
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em315_00_00.csv\0");
@@ -99,11 +99,11 @@ void Em315Coffin::fn_80313AAC(const char* data, unsigned int size) {
         } else if (strcmp(cell, "BattleMoveRange") == 0) {
             mUnk14D4.mUnk30 = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "CatchNotifyFlag") == 0) {
-            fn_805A4984(mCatchNotifyFlag, csv);
+            ReadEventFlag(mCatchNotifyFlag, csv);
         } else if (strcmp(cell, "StableStart") == 0) {
             mStableStart = atoi(csv.GetNextCell());
             if (mStableStart != 0) {
-                mUnk1658 = mModel.fn_80092954("em315_02");
+                mUnk1658 = mModel.FindMaterial("em315_02");
                 if (mUnk1658 != 0) {
                     atn::Color color = atn::Color(mUnk1658->GetUnk18());
                     color.a = 0.0f;
@@ -181,9 +181,9 @@ void Em315Coffin::SetActionMode(int mode) {
         mAction.mUnk10_40 = 1;
         break;
     case 7:
-        mAIData.mPointMove.fn_80128930(mAIData.mTarget, mPosition, 0);
+        mAIData.mPointMove.SetTarget(mAIData.mTarget, mPosition, 0);
         mAIData.mPointMove.mUnk28 = mUnk64->mUnk30;
-        mAIData.mPointMove.fn_801255C8();
+        mAIData.mPointMove.Start();
         mAction.mUnk10_40 = 1;
         break;
     case 8:
@@ -191,7 +191,7 @@ void Em315Coffin::SetActionMode(int mode) {
         mAction.mUnk10_40 = 1;
         break;
     case 9:
-        fn_805A4F20(322, 1.0f, 0.0f, 0, 1);
+        PlayMotion(322, 1.0f, 0.0f, 0, 1);
         mAction.mUnk10_40 = 0;
         mAction.mUnk0C = BattleTask::instance_->GetHitId();
         mWideAttack.fn_803140B4();
@@ -201,7 +201,7 @@ void Em315Coffin::SetActionMode(int mode) {
         mUnk1604.Set(0.0f, 0.0f, 0.0f);
         break;
     case 10:
-        fn_805A4F20(325, 1.0f, 0.0f, 0, 1);
+        PlayMotion(325, 1.0f, 0.0f, 0, 1);
         mAction.mUnk10_40 = 0;
         mRayAttack.fn_803140B4();
         break;
@@ -209,18 +209,18 @@ void Em315Coffin::SetActionMode(int mode) {
         mAction.mUnk10_40 = 1;
         break;
     case 12:
-        fn_805A4F20(43, 0.0f, 0.0f, 0, 1);
+        PlayMotion(43, 0.0f, 0.0f, 0, 1);
         mAction.mUnk10_40 = 0;
         break;
     case 13:
-        fn_805A4F20(43, 1.0f, 0.0f, 0, 1);
+        PlayMotion(43, 1.0f, 0.0f, 0, 1);
         mAction.mUnk10_40 = 0;
         break;
     case 2:
         if (IsUnkI() && previousMode != 2) {
             SetDead();
         }
-        fn_805A4F20(46, 1.0f, 0.0f, 0, 1);
+        PlayMotion(46, 1.0f, 0.0f, 0, 1);
         mAction.mUnk10_40 = 0;
         break;
     }
@@ -281,14 +281,14 @@ void Em315Coffin::vfunc63() {
         } else if (mRayAttack.mTimer <= 0 && mAIData.mTarget->mUnk12A6_04 && mAIData.mTarget->mStatus.mUnk0C == 0) {
             if (mAIData.mTarget->mCtrlMode != 6 || mAIData.mTarget->mUnk560 != 0x7A) {
                 mAIData.mTarget->fn_80164168(mFrame, mRayAttack.mSkillId);
-                fn_805A4A20(mCatchNotifyFlag, mAIData.mTarget->mType == 0 ? -1 : mAIData.mTarget->mUnk58);
+                SetEventFlag(mCatchNotifyFlag, mAIData.mTarget->mType == 0 ? -1 : mAIData.mTarget->mUnk58);
             }
-            mAIData.mTarget->fn_8016F530(this);
+            mAIData.mTarget->AddAttacker(this);
             SetActionMode(10);
         } else if (mDrainAttack.mTimer <= 0 &&
                    (mAIData.mTarget->GetSurroundCharas().size() < 2 || mAIData.mTarget->mStatus.mUnk0C != 0)) {
-            if (mAIData.mTarget->fn_8016F4D8(this) ? true : mAIData.mTarget->fn_8016F530(0) != 0) {
-                mAIData.mTarget->fn_8016F530(this);
+            if (mAIData.mTarget->HasAttacker(this) ? true : mAIData.mTarget->AddAttacker(0) != 0) {
+                mAIData.mTarget->AddAttacker(this);
                 SetActionMode(9);
             }
         }
@@ -341,11 +341,11 @@ void Em315Coffin::vfunc64() {
             mAction.mUnk10_80 = 1;
             break;
         case 7: {
-            mAIData.mPointMove.fn_80126214();
+            mAIData.mPointMove.Update();
             atn::Vector3 direction = mAIData.mPointMove.GetUnk58();
-            speed = direction.fn_8000D3A4();
+            speed = direction.GetLength();
             if (speed > 0.0001f) {
-                rotation = atn::fn_80011034(direction.GetNormalize());
+                rotation = atn::GetRotationFromDirection(direction.GetNormalize());
             }
             if (mAIData.mPointMove.GetUnk2C()) {
                 mAction.mUnk10_80 = 1;
@@ -356,70 +356,72 @@ void Em315Coffin::vfunc64() {
             if (mAIData.mTarget != 0) {
                 isLookAtTarget = true;
                 atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
-                speed = difference.fn_8000D3A4();
+                speed = difference.GetLength();
                 if (speed < 0.0001f) {
                     speed = 0.0f;
                     rotation = mRotation;
                 } else {
-                    difference.fn_800F7FF0();
+                    difference.Normalize();
                     if (speed < 0.8f * mUnk64->mUnk30) {
                         speed = speed < 20.0f ? 1.0f : 0.5f;
-                        rotation = atn::fn_80011034(-difference);
+                        rotation = atn::GetRotationFromDirection(-difference);
                     } else if (speed > 1.2f * mUnk64->mUnk30) {
                         speed = 1.0f;
-                        rotation = atn::fn_80011034(difference);
+                        rotation = atn::GetRotationFromDirection(difference);
                     } else if (Config::Order()->GetSurround().mEnabled) {
                         atn::Vector3 goal = BattleTask::Order()->fn_80109950(this);
                         atn::Vector3 toGoal = goal - mPosition;
-                        speed = toGoal.fn_8000D3A4();
+                        speed = toGoal.GetLength();
                         if (speed > 0.0f) {
-                            toGoal.fn_800F7FF0();
+                            toGoal.Normalize();
                         }
                         if (speed < 3.0f) {
                             if (speed > 0.0f) {
-                                rotation = atn::fn_80011034(toGoal);
+                                rotation = atn::GetRotationFromDirection(toGoal);
                             } else {
                                 rotation = mRotation;
                             }
                             speed = 0.0f;
                         } else if (speed > 10.0f) {
-                            if (difference.fn_8013C394(toGoal).y >= 0.0f) {
-                                rotation = atn::fn_80011034(atn::Vector3(0.0f, 1.0f, 0.0f).fn_8013C394(difference));
+                            if (difference.Cross(toGoal).y >= 0.0f) {
+                                rotation = atn::GetRotationFromDirection(atn::Vector3(0.0f, 1.0f,
+                                                                                      0.0f).Cross(difference));
                             } else {
-                                rotation = atn::fn_80011034(difference.fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f)));
+                                rotation = atn::GetRotationFromDirection(difference.Cross(atn::Vector3(0.0f, 1.0f,
+                                                                                                       0.0f)));
                             }
                         } else {
-                            rotation = atn::fn_80011034(toGoal);
+                            rotation = atn::GetRotationFromDirection(toGoal);
                         }
                         speedRate = Config::Order()->GetSurround().mMoveSpeedRatio;
                     } else {
                         speed = 0.0f;
-                        rotation = atn::fn_80011034(difference);
+                        rotation = atn::GetRotationFromDirection(difference);
                     }
                 }
             }
             break;
         case 9: {
-            mModel.SetMotionSpeed(0, GetStatus()->fn_8012DB04());
+            mModel.SetMotionSpeed(0, GetStatus()->GetMotionSpeedRate());
             float frame = mModel.GetMotionFrame(0);
             if (mAction.mState == 0) {
                 atn::Vector3 hips = mModel.GetNodeMatrix("hips")->GetTranslation();
-                mUnk15F8 = mUnk161C->GetPosition() - fn_8014052C() * 10.0f;
+                mUnk15F8 = mUnk161C->GetPosition() - GetFront() * 10.0f;
                 atn::ColliEntry entry;
                 atn::Vector3 start = mUnk15F8;
                 start.y += 1.0f;
                 atn::Vector3 end = start;
                 end.y -= 20.0f;
-                if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+                if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                     mUnk15F8.y = entry.mUnk04.y;
                 }
                 if (mUnk15F8.y - mPosition.y >= 35.0f) {
                     mAction.mUnk10_80 = 1;
                 } else {
                     atn::Vector3 direction = mUnk15F8 - hips;
-                    mUnk1604 = atn::fn_80011034(direction);
+                    mUnk1604 = atn::GetRotationFromDirection(direction);
                     mUnk1604.x -= (float)M_PI / 2;
-                    float step = atn::RenderConfig::Order()->GetFrameStep() * GetStatus()->fn_8012DB04();
+                    float step = atn::RenderConfig::Order()->GetFrameStep() * GetStatus()->GetMotionSpeedRate();
                     mPosition.y += step;
                     mRotation.y = mUnk1604.y;
                     mRotation.x += step * (0.15f * atn::NormalizeAngle(mUnk1604.x - mRotation.x));
@@ -455,10 +457,10 @@ void Em315Coffin::vfunc64() {
         case 10:
             if (mAIData.mTarget != 0) {
                 atn::Vector3 difference = mAIData.mTarget->GetPosition() - mPosition;
-                if (!(atn::fn_80011220(difference.GetSquareLength()) < FLT_EPSILON)) {
-                    difference.fn_800F7FF0();
+                if (!(atn::Abs(difference.GetSquareLength()) < FLT_EPSILON)) {
+                    difference.Normalize();
                 }
-                rotation = atn::fn_80011034(difference);
+                rotation = atn::GetRotationFromDirection(difference);
                 float frame = mModel.GetMotionFrame(0);
                 if (mAction.mState == 0) {
                     if (frame >= mModel.GetMotionEndFrame(0)) {
@@ -481,16 +483,16 @@ void Em315Coffin::vfunc64() {
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
                     mAction.mUnk10_80 = 1;
-                    mAIData.mTarget->fn_8016F5EC(this);
+                    mAIData.mTarget->RemoveAttacker(this);
                 }
             }
             break;
         case 11: {
-            mAIData.mPointMove.fn_80126214();
+            mAIData.mPointMove.Update();
             atn::Vector3 direction = mAIData.mPointMove.GetUnk58();
-            speed = direction.fn_8000D3A4();
+            speed = direction.GetLength();
             if (speed > 0.0001f) {
-                rotation = atn::fn_80011034(direction.GetNormalize());
+                rotation = atn::GetRotationFromDirection(direction.GetNormalize());
             }
             if (mAIData.mPointMove.GetUnk2C()) {
                 mAction.mUnk10_80 = 1;
@@ -510,7 +512,7 @@ void Em315Coffin::vfunc64() {
             float frame = mModel.GetMotionFrame(0);
             if (frame >= mModel.GetMotionEndFrame(0)) {
                 atn::EffectManager::GetInstance()->fn_8031564C(1);
-                atn::EffectManager::GetInstance()->fn_800F7FA8(0, 0);
+                atn::EffectManager::GetInstance()->SetGroup(0, 0);
                 atn::EffectManager::GetInstance()->PlayEfp(mUnk1620, 0, mPosition, mRotation, 3.0f);
                 atn::EffectManager::GetInstance()->fn_8031564C(0);
                 atn::SE::Play("SE_BTCOM_023", mPosition, 1.0f, 0, -1);
@@ -543,7 +545,7 @@ void Em315Coffin::fn_80315654() {
     end = start;
     atn::Vector3 offset(0.0f, mUnk5B4 - 2.0f * mUnk614.mRadius, 0.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-    offset.fn_80011410(matrix);
+    offset.Transform(matrix);
     end += offset;
     mColliCapsule.Set(start, end, mUnk614.mRadius);
     mColliCapsule.SetAttribute(0x80);
@@ -554,15 +556,15 @@ void Em315Coffin::fn_80315964() {
     atn::Vector3 start = mColliCapsule.GetEnd();
     atn::Vector3 end = mAIData.mTarget->mColliCapsule.GetEnd();
     atn::Vector3 direction = end - start;
-    float length = direction.fn_8000D3A4();
-    if (!(atn::fn_80011220(length) < FLT_EPSILON)) {
-        direction.fn_800F7FF0();
+    float length = direction.GetLength();
+    if (!(atn::Abs(length) < FLT_EPSILON)) {
+        direction.Normalize();
     }
     atn::eff::nbEffGroup(this, 0);
     atn::EffectManager::instance_->PlayEfp(mUnk1564, &mModel, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mUnk157C, &mAIData.mTarget->mModel, 1.0f);
     mUnk1588 = atn::TransMatrix(start);
-    mUnk1588.Rotate(atn::fn_80011034(direction));
+    mUnk1588.Rotate(atn::GetRotationFromDirection(direction));
     mUnk1588.Scale(1.0f, 1.0f, length / 20.0f);
     atn::EffectManager::instance_->PlayEx(&mUnk1570, -1, 5, &mUnk1588, 0, 0, 1.0f, 0, 0, -1, 1);
 }

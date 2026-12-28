@@ -45,7 +45,7 @@ class Section;
 class Cut : public Node {
 public:
     Cut(Sequence* sequence, int id);  // 0x8053AFBC
-    int fn_8053B02C() const;               // number of the next cut, -1 if there is none
+    int GetNextCutId() const;              // 0x8053B02C, name descriptive: number of the next cut, -1 if there is none
     Label* fn_8053B034(int id);            // adds a label, -1 takes the next free number
     Section* fn_8053B82C(int type);        // adds a section
     const char* fn_8053C128(int type) const;  // name of a kind of skipping
@@ -420,7 +420,7 @@ public:
                  float start, float length, float x, float y);  // 0x8054154C
     void DrawText(const wchar_t* text, float x, float y, float alpha, int arg4, int align, unsigned int color,
                   unsigned int flags);                      // 0x8054158C
-    atn::Vector3 fn_80541BDC(const atn::Vector3& position) const;   // 0x80541BDC: position in the world
+    atn::Vector3 ToWorldPosition(const atn::Vector3& position) const;  // 0x80541BDC, name descriptive: position in the world
     atn::Vector3 fn_80541C98(const atn::Vector3& direction) const;  // 0x80541C98: direction in the world
     float fn_80541CF4(float angle) const;   // 0x80541CF4: angle in the world
     int fn_80541D00(int kind, int id);      // 0x80541D00: has it an actor of a character; 1 npc, 2 enemy, 3 friend
@@ -621,14 +621,14 @@ public:
     DataManager<Path>& GetPaths() { return mPaths; }           // inlined in 0x8055A4A0, descriptive
     const DataManager<StringData>& GetSounds() const { return mSounds; }  // inlined in 0x80488E00, descriptive
     DataManager<StringData>& GetSounds() { return mSounds; }  // inlined in 0x8055F690, descriptive
-    DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24
+    DataManager<Actor>& GetActors() { return mActors; }  // weak at 0x80551D24, name descriptive
 };
 
 // The actor whose section runs the action. Inlined in three behaviors, the name is descriptive.
 inline Actor* FindActor(Action* action) {
-    Section* section = action->fn_805381A4();
-    Sequence* sequence = action->fn_805381CC();
-    return sequence->fn_80551D24().Find(section->fn_80224618());
+    Section* section = action->GetSection();
+    Sequence* sequence = action->GetSequence();
+    return sequence->GetActors().Find(section->GetUnk10());
 }
 
 }  // namespace Event

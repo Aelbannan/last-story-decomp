@@ -34,10 +34,10 @@ public:
     static MeetingSpot* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FC8D8
 
 private:
-    // Inlined into fn_803FD328; the name is descriptive.
+    // Inlined into SetState; the name is descriptive.
     void SetCharaMotion(int index, int motionNo, float frame, int loop);
     CharaTask* fn_803FD0A0(CharaTask* exclude);  // 0x803FD0A0
-    void fn_803FD328(int state);                 // 0x803FD328
+    void SetState(int state);                    // 0x803FD328, name descriptive
 
     const gs::GimmickPoint* mPoint;  // +0xF4
     CharaTask* mUnkF8[2];            // +0xF8

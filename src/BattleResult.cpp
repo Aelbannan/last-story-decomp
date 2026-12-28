@@ -297,12 +297,12 @@ void BattleResult::fn_800F0D14(int type) {
             int id;
             int num;
             int success = 1;
-            if (Inventory::instance_->fn_80444020(mTreasures[i], 1, -1, 0, 0, &id, &num, &success)) {
+            if (Inventory::instance_->AddTreasureBoxItem(mTreasures[i], 1, -1, 0, 0, &id, &num, &success)) {
                 char name[16];
                 sprintf(name, "item%02d", i);
                 wchar_t text[64];
                 memset(text, 0, sizeof(text));
-                Inventory::fn_80444CF8(text, id, num, success);
+                Inventory::GetItemMessage(text, id, num, success);
                 mItem->SetVariableString(name, text);
                 mItemLoop->SetVariableString(name, text);
                 if (itemCount >= 1) {
@@ -321,7 +321,7 @@ void BattleResult::fn_800F0D14(int type) {
         Inventory::instance_->AddItem(323, 5, 1, 0, 0, 1, 1);
         wchar_t text[64];
         memset(text, 0, sizeof(text));
-        Inventory::fn_80444CF8(text, 323, 5, 1);
+        Inventory::GetItemMessage(text, 323, 5, 1);
         mItem->SetVariableString("item01", text);
         mItemLoop->SetVariableString("item01", text);
         itemCount++;

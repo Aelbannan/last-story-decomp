@@ -64,8 +64,8 @@ bool SelectMember::Query() {
         mUnk68->SetLoop(0);
         mUnk68->FreezeTask();
 
-        fn_80571C68(0);
-        fn_80117228(30);
+        SetState(0);
+        PlaySystemSe(30);
         return true;
     }
     return false;
@@ -75,7 +75,7 @@ void SelectMember::LoopExecute() {
     switch (mUnkBC) {
         case 0:
             fn_80572294();
-            fn_80571C68(2);
+            SetState(2);
             break;
         case 2:
             fn_80571DBC();
@@ -89,7 +89,7 @@ void SelectMember::LoopExecute() {
         case 5:
             if (MenuSaveTask::instance_ != 0 && MenuSaveTask::instance_->mUnk13C == CampSaveLoad::STATE_CLOSE) {
                 MenuSaveTask::instance_->DeleteTask();
-                fn_80571C68(1);
+                SetState(1);
             }
             break;
     }
@@ -115,7 +115,7 @@ void SelectMember::Draw() {
                 sprintf(name, "cursur_point%d", mUnkAC);
             }
             atn::D2ARect rect = mUnk48->GetRect(name);
-            lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+            lbl_8087F580->SetCursor(0, 0, &rect, 0);
             break;
         }
         case 3: {
@@ -124,7 +124,7 @@ void SelectMember::Draw() {
             char name[0x40];
             sprintf(name, "cursor_point%d", mUnkC4 + 1);
             atn::D2ARect rect = mUnk68->GetRect(name);
-            lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+            lbl_8087F580->SetCursor(0, 0, &rect, 0);
             break;
         }
         case 4: {
@@ -133,20 +133,20 @@ void SelectMember::Draw() {
             char name[0x40];
             sprintf(name, "cursor_point%d", mUnkC4 + 1);
             atn::D2ARect rect = mUnk68->GetRect(name);
-            lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+            lbl_8087F580->SetCursor(0, 0, &rect, 0);
             break;
         }
     }
 }
 
-void SelectMember::fn_80571C68(int state) {
+void SelectMember::SetState(int state) {
     mUnkC0 = mUnkBC;
     mUnkBC = state;
     switch (state) {
         case 3:
             mUnkC4 = 0;
             if (mUnkB8 == 0x13A) {
-                mUnk68->GetVars().SetVariableString("check_msg", fn_80116FC0(0, 9000152));
+                mUnk68->GetVars().SetVariableString("check_msg", GetMenuText(0, 9000152));
             } else {
                 mUnk68->GetVars().SetVariableString("check_msg", lbl_8087F1E4->GetText(440));
             }
@@ -166,10 +166,10 @@ void SelectMember::fn_80571C68(int state) {
 
 void SelectMember::fn_80571DBC() {
     atn::Pad* pad = atn::Pad::instance_;
-    fn_804A436C(&mUnkAC, mUnk6C.size() + 1, mUnk6C.size() + 1, 1, 3);
+    MoveListCursor(&mUnkAC, mUnk6C.size() + 1, mUnk6C.size() + 1, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80571C68(1);
-        fn_80117228(2);
+        SetState(1);
+        PlaySystemSe(2);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int count = 0;
         for (unsigned int i = 0; i < mUnk6C.size(); i++) {
@@ -179,21 +179,21 @@ void SelectMember::fn_80571DBC() {
         }
         if (mUnkAC >= (int)mUnk6C.size()) {
             if (mUnkA8 <= count || (int)mUnk6C.size() <= count) {
-                fn_80571C68(3);
-                fn_80117228(1);
+                SetState(3);
+                PlaySystemSe(1);
                 mUnk68->SetTimerStep(1.0f);
             } else {
-                fn_80117228(11);
+                PlaySystemSe(11);
             }
         } else {
             if (mUnk6C[mUnkAC].mUnk05) {
-                fn_80117228(11);
+                PlaySystemSe(11);
             } else if (!mUnk6C[mUnkAC].mUnk04) {
                 if (mUnkA8 <= count || (int)mUnk6C.size() <= count) {
-                    fn_80117228(11);
+                    PlaySystemSe(11);
                 } else {
                     mUnk6C[mUnkAC].mUnk04 = 1;
-                    fn_80117228(1);
+                    PlaySystemSe(1);
                     if (mUnkA8 <= count + 1 || (int)mUnk6C.size() <= count + 1) {
                         mUnkAC = mUnk6C.size();
                         mUnkC4 = mUnk6C.size();
@@ -201,7 +201,7 @@ void SelectMember::fn_80571DBC() {
                 }
             } else {
                 mUnk6C[mUnkAC].mUnk04 = 0;
-                fn_80117228(1);
+                PlaySystemSe(1);
             }
         }
     }
@@ -209,10 +209,10 @@ void SelectMember::fn_80571DBC() {
 
 void SelectMember::fn_80571FDC() {
     atn::Pad* pad = atn::Pad::instance_;
-    fn_804A436C(&mUnkC4, 2, 2, 1, 3);
+    MoveListCursor(&mUnkC4, 2, 2, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80571C68(2);
-        fn_80117228(2);
+        SetState(2);
+        PlaySystemSe(2);
         mUnk48->SetTimerStep(1.0f);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mUnkC4 == 0) {
@@ -237,14 +237,14 @@ void SelectMember::fn_80571FDC() {
             }
             mUnkB0 = 1;
             if (mUnkB4) {
-                fn_80571C68(4);
+                SetState(4);
             } else {
-                fn_80571C68(1);
+                SetState(1);
             }
-            fn_80117228(1);
+            PlaySystemSe(1);
         } else {
-            fn_80571C68(2);
-            fn_80117228(2);
+            SetState(2);
+            PlaySystemSe(2);
             mUnk48->SetTimerStep(1.0f);
         }
     }
@@ -252,17 +252,17 @@ void SelectMember::fn_80571FDC() {
 
 void SelectMember::fn_80572198() {
     atn::Pad* pad = atn::Pad::instance_;
-    fn_804A436C(&mUnkC4, 2, 2, 1, 3);
+    MoveListCursor(&mUnkC4, 2, 2, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80571C68(1);
-        fn_80117228(2);
+        SetState(1);
+        PlaySystemSe(2);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mUnkC4 == 0) {
-            fn_80571C68(5);
-            fn_80117228(1);
+            SetState(5);
+            PlaySystemSe(1);
         } else {
-            fn_80571C68(1);
-            fn_80117228(2);
+            SetState(1);
+            PlaySystemSe(2);
         }
     }
 }
@@ -290,7 +290,7 @@ void SelectMember::fn_80572294() {
 
     const db::MapLinkJump* jump = fn_80216544(mUnkB8, sceneNo, flag);
     if (jump != 0) {
-        const MapIdTable* table = db::GetMapIdTableFromId(jump->mMapType, jump->mMapNo, jump->mSubNo);
+        const db::MapIDTable* table = db::GetMapIdTableFromId(jump->mMapType, jump->mMapNo, jump->mSubNo);
         if (table != 0) {
             mUnkA8 = table->mUnk54;
         }
@@ -307,8 +307,8 @@ void SelectMember::fn_80572454() {
         }
     }
 
-    mUnk48->fn_801F4CB4("memberNum(1)", count, 0);
-    mUnk48->fn_801F4CB4("memberMax(1)", mUnkA8, 0);
+    mUnk48->SetVInt("memberNum(1)", count, 0);
+    mUnk48->SetVInt("memberMax(1)", mUnkA8, 0);
     if (count >= mUnkA8) {
         mUnk48->SetVColorRGB("memberNumCol", 20.0f, 100.0f, 200.0f);
         mUnk48->SetTimer(10.0f);
@@ -326,11 +326,11 @@ void SelectMember::fn_80572454() {
             mUnk4C[i]->SetVariableRect("base_pos", rect);
 
             const Unk70& member = mUnk6C[i];
-            const CharaIdTable* table = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member.mUnk00));
+            const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member.mUnk00));
             mUnk4C[i]->MeltTask();
             mUnk4C[i]->SetVariableString("name(1)", table->mShortName);
 
-            PlayerTask* player = PlayerManager::instance_->fn_8054A340(member.mUnk00);
+            PlayerTask* player = PlayerManager::instance_->GetPlayerByType(member.mUnk00);
             CharaStatus* status = player != 0 ? &player->mStatus : &Inventory::instance_->mStatus[member.mUnk00];
 
             CharaParamBase param = status->fn_80134800(member.mUnk00, 0, 0, 0, 0, 0, 0);

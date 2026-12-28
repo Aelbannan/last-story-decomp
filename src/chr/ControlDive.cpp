@@ -29,7 +29,7 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
         mOwner->mUnk570 = 1.2f;
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0, 0, 1.0f, 10.0f);
     }
 }
 
@@ -44,13 +44,13 @@ int ControlDive::VFunc01() {
             int group = mOwner->mAIData.mUnkB4;
             GameScene* scene = GameTask::Order()->GetScene();
             mOwner->mAIData.mPointMove.mUnk00 =
-                scene->fn_803C1560(mOwner->GetPosition(), mOwner->fn_80179D44(), group,
-                                   mOwner->mAIData.mPointMove.GetUnkA0(), -1.0f, 1);
+                scene->FindMovePoint(mOwner->GetPosition(), mOwner->GetColliMask(), group,
+                                     mOwner->mAIData.mPointMove.GetUnkA0(), -1.0f, 1);
         }
         result = 1;
         mOwner->mStatus.mUnk18 &= ~0x20000;
     }
-    mOwner->fn_8013CB68(1.0f, atn::fn_80011034(mUnk08), speed, 0);
+    mOwner->fn_8013CB68(1.0f, atn::GetRotationFromDirection(mUnk08), speed, 0);
     return result;
 }
 
@@ -69,8 +69,8 @@ ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& a, int b)
 int ControlSwatTurn::VFunc01() {
     int result = 0;
     atn::Vector3 diff = mUnk08 - mOwner->GetPosition();
-    atn::Vector3 rotation = atn::fn_80011034(diff);
-    float dist = diff.fn_8000D3A4();
+    atn::Vector3 rotation = atn::GetRotationFromDirection(diff);
+    float dist = diff.GetLength();
     float speed = 1.0f;
     if (dist > 16.0f) {
         speed *= 1.5f;
@@ -111,15 +111,15 @@ int ControlCoverSlip::VFunc01() {
     int result = 0;
     if (++mUnk14 < 7) {
         atn::Vector3 prevRot = mOwner->mRotation;
-        mOwner->mRotation = atn::fn_80011034(mUnk08);
+        mOwner->mRotation = atn::GetRotationFromDirection(mUnk08);
         mOwner->fn_8013CB68(1.0f, mOwner->mRotation, 1.5f, 0);
         mOwner->mRotation = prevRot;
         return 0;
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         if (mOwner->mPrevCtrlMode == 2) {
-            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->fn_803C1560(
-                mOwner->GetPosition(), mOwner->fn_80179D44(), mOwner->mAIData.mUnkB4,
+            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->FindMovePoint(
+                mOwner->GetPosition(), mOwner->GetColliMask(), mOwner->mAIData.mUnkB4,
                 mOwner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
         }
         result = 1;
@@ -151,19 +151,19 @@ ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
     model.SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 12, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
     }
 }
 
 int ControlSwapPos::VFunc01() {
     atn::Model& model = mOwner->mModel;
     float rate = 1.0f;
-    atn::Vector3 rotation = atn::fn_80011034(mUnk08);
+    atn::Vector3 rotation = atn::GetRotationFromDirection(mUnk08);
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
         CharaTask* owner = mOwner;
         if (owner->mPrevCtrlMode == 2) {
-            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->fn_803C1560(
-                owner->mPosition, owner->fn_80179D44(), owner->mAIData.mUnkB4,
+            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->FindMovePoint(
+                owner->mPosition, owner->GetColliMask(), owner->mAIData.mUnkB4,
                 owner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
         }
     } else {
@@ -179,7 +179,7 @@ int ControlSwapPos::VFunc01() {
             pos.y += 9.0f / 19.0f;
             vel.y = 0.0f;
         } else if (mUnk14 == 0) {
-            if (mOwner->mType != 0 || Config::instance_->mUnk48C.fn_801240B4(7)) {
+            if (mOwner->mType != 0 || Config::instance_->mUnk48C.On(7)) {
                 mUnk14 = 1;
             } else {
                 mUnk14 = 2;
@@ -221,10 +221,10 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& a, int b)
     diff = -diff;
     diff.y = 0.0f;
     if (diff.GetSquareLength() > 0.00001f) {
-        mOwner->mRotation = atn::fn_80011034(diff);
+        mOwner->mRotation = atn::GetRotationFromDirection(diff);
     }
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 12, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
     }
 }
 
@@ -239,8 +239,8 @@ int ControlBackStep::VFunc01() {
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         if (mOwner->mPrevCtrlMode == 2) {
-            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->fn_803C1560(
-                mOwner->GetPosition(), mOwner->fn_80179D44(), mOwner->mAIData.mUnkB4,
+            mOwner->mAIData.mPointMove.mUnk00 = GameTask::Order()->GetScene()->FindMovePoint(
+                mOwner->GetPosition(), mOwner->GetColliMask(), mOwner->mAIData.mUnkB4,
                 mOwner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
         }
         result = 1;
@@ -289,7 +289,7 @@ int ControlWarp::VFunc01() {
             if (owner->mPrevCtrlMode == 2) {
                 GameScene* scene = GameTask::instance_->mUnk10D8;
                 mOwner->mAIData.mPointMove.mUnk00 =
-                    scene->fn_803C1560(owner->mPosition, owner->fn_80179D44(), owner->mAIData.mUnkB4,
+                    scene->FindMovePoint(owner->mPosition, owner->GetColliMask(), owner->mAIData.mUnkB4,
                                 owner->mAIData.mPointMove.mUnkA0, -1.0f, 1);
             }
             if (BattleTask::instance_ != 0) {

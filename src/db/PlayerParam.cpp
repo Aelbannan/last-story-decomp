@@ -100,7 +100,7 @@ int fn_8021921C(const CharaTask* chara, int index) {
     return GetPlayerSkillNumber(playerType, level, index);
 }
 
-const db::Skill* fn_80219344(const CharaTask* chara, int index) {
+const db::Skill* GetCharaSkill(const CharaTask* chara, int index) {
     if (chara == 0) {
         return 0;
     }

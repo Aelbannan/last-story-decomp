@@ -38,15 +38,15 @@ int ControlInteractionBase::VFunc01() {
 
 void ControlInteractionBase::Init(const atn::Vector3& a, const atn::Vector3& b, float speed) {
     atn::Vector3 dir = b - a;
-    dir.fn_8000D3A4();
-    dir.fn_800F7FF0();
+    dir.GetLength();
+    dir.Normalize();
     mUnk18 = mOwner->mPosition;
     mUnk0C = a;
     mUnk30 = b;
     mUnk24 = dir;
     mUnk3C = speed;
     mUnk08 = 3;
-    mOwner->mRotation = atn::fn_80011034(mUnk24);
+    mOwner->mRotation = atn::GetRotationFromDirection(mUnk24);
     mOwner->fn_801446F0();
 }
 
@@ -58,11 +58,11 @@ int ControlDuckUnderA::VFunc01() {
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         result = 1;
     }
-    if (mOwner->fn_8013C404(0x08000000)) {
+    if (mOwner->CheckFlag(0x08000000)) {
         mOwner->mUnk54C |= 0x200;
     }
     mOwner->fn_8013CB68(1.0f, mOwner->mRotation, 1.0f, 1);
-    if (mOwner->fn_8013C404(0x08000000)) {
+    if (mOwner->CheckFlag(0x08000000)) {
         mOwner->mUnk54C &= ~0x200;
     }
     return result;
@@ -70,25 +70,25 @@ int ControlDuckUnderA::VFunc01() {
 
 ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& a, const atn::Vector3& b)
     : ControlInteractionBase(owner, 0x19, 0x4A) {
-    mUnk24 = mOwner->fn_8014052C();
+    mUnk24 = mOwner->GetFront();
     mUnk3C = 0.5f;
     mUnk08 = 3;
     mUnk18 = mOwner->mPosition;
     atn::ColliSegment segment;
     segment.mStart = a;
     segment.mEnd = b;
-    atn::fn_80050A1C(mUnk18, segment, &mUnk0C);
+    atn::GetSquareDistance(mUnk18, segment, &mUnk0C);
     mUnk0C += mUnk24 * -5.0f;
     mOwner->fn_801446F0();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 12, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
     }
 }
 
 ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& a)
     : ControlInteractionBase(owner, 0x1A, 0x200) {
     mOwner->mRotation = a;
-    mUnk24 = mOwner->fn_8014052C();
+    mUnk24 = mOwner->GetFront();
     mUnk3C = 0.5f;
     mUnk08 = 0;
     mOwner->fn_801446F0();
@@ -98,7 +98,7 @@ ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& a, cons
     : ControlInteractionBase(owner, 0x29, 0x4E) {
     Init(a, b, c);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 12, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
     }
 }
 
@@ -106,10 +106,10 @@ ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& a, const 
     : ControlInteractionBase(owner, 0x2A, 0x4F) {
     Init(a, b, 0.52f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0x11, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0x12, 0x2D, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0x12, 0x2D, 1.0f, 10.0f);
     }
     if (mOwner->mType == 0 && GameTask::instance_ != 0) {
         int val = GameTask::instance_->GetGlobalFlag(0xF8) + 1 < 999
@@ -151,10 +151,10 @@ ControlDiveIntoWater::ControlDiveIntoWater(CharaTask* owner, const atn::Vector3&
     : ControlInteractionBase(owner, 0x02, 0x5F) {
     mUnk24 = b - a;
     mUnk24.y = 0.0f;
-    if (!(atn::fn_80011220(mUnk24.GetSquareLength()) < FLT_EPSILON)) {
-        mUnk24.fn_800F7FF0();
+    if (!(atn::Abs(mUnk24.GetSquareLength()) < FLT_EPSILON)) {
+        mUnk24.Normalize();
     }
-    mOwner->mRotation = atn::Vector3(mOwner->mRotation.x, atn::fn_80011034(mUnk24).y, mOwner->mRotation.z);
+    mOwner->mRotation = atn::Vector3(mOwner->mRotation.x, atn::GetRotationFromDirection(mUnk24).y, mOwner->mRotation.z);
     mUnk18 = GetBodyPos();
 }
 

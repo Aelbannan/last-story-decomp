@@ -164,11 +164,11 @@ void ChaserGuard::fn_8017D13C() {
         atn::DrawHelper::instance_->DrawLine(mPosition + atn::Vector3(0.0f, 5.0f, 0.0f),
                                              mUnk14B8 + atn::Vector3(0.0f, 5.0f, 0.0f), 0.0f,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
-        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
         break;
     case STATE_CAUGHT:
         color = atn::Color(1.0f, 0.0f, 0.0f, 1.0f);
-        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mCatchDistance, 10.0f, 12, color.ToArgb());
         break;
     case STATE_LOST:
         color = atn::Color(0.0f, 0.0f, 1.0f, 1.0f);
@@ -177,21 +177,21 @@ void ChaserGuard::fn_8017D13C() {
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
         atn::DrawHelper::instance_->DrawLine(
             mPosition + atn::Vector3(0.0f, 5.0f, 0.0f),
-            GameTask::instance_->mUnk10D8->fn_8030C190(mAIData.mPointMove.mUnk08)->mPosition +
+            GameTask::instance_->mUnk10D8->GetMovePointByNo(mAIData.mPointMove.mUnk08)->mPosition +
                 atn::Vector3(0.0f, 5.0f, 0.0f),
             0.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
-        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, atn::Color(0.5f, 0.5f, 0.0f, 1.0f).ToArgb());
-        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12, atn::Color(0.1f, 0.1f, 0.0f, 1.0f).ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, atn::Color(0.5f, 0.5f, 0.0f, 1.0f).ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12, atn::Color(0.1f, 0.1f, 0.0f, 1.0f).ToArgb());
         break;
     case STATE_SEARCH:
         color = atn::Color(0.0f, 1.0f, 0.0f, 1.0f);
-        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.5f, 0.5f, 0.0f, 1.0f)).ToArgb());
-        atn::DrawHelper::instance_->fn_80062C8C(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12, (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.1f, 0.1f, 0.0f, 1.0f)).ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearWalk, 10.0f, 12, (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.5f, 0.5f, 0.0f, 1.0f)).ToArgb());
+        atn::DrawHelper::instance_->DrawCylinder(mPosition.x, mPosition.y, mPosition.z, 0.0f, Config::instance_->mChase.mHearRun, 10.0f, 12, (IsHearing() ? atn::Color(1.0f, 0.5f, 0.0f, 1.0f) : atn::Color(0.1f, 0.1f, 0.0f, 1.0f)).ToArgb());
         break;
     }
     float direction = mRotation.y;
     float sight = direction + mSightControl.mUnk18.y;
-    atn::DrawHelper::instance_->fn_80063484(mPosition.x, 15.0f + mPosition.y, mPosition.z, sight, 0.0f, distance, Config::instance_->mChase.mVisAngle, 12, color.ToArgb());
+    atn::DrawHelper::instance_->DrawFan(mPosition.x, 15.0f + mPosition.y, mPosition.z, sight, 0.0f, distance, Config::instance_->mChase.mVisAngle, 12, color.ToArgb());
     atn::Vector3 screen =
         atn::RenderManager::instance_->GetScreenPosition(mPosition + atn::Vector3(0.0f, 25.0f, 0.0f));
     if (screen.z > 0.0f && screen.z < 1.0f) {
@@ -213,7 +213,7 @@ void ChaserGuard::fn_8017E650() {
             atn::Vector3 direction =
                 player != 0 ? (mPosition - player->mPosition).GetNormalize() : atn::Vector3(0.0f, 0.0f, 1.0f);
             direction *= 3.0f;
-            fn_8015E7A0(direction, 0x38, 0);
+            StartKnockdown(direction, 0x38, 0);
             mModel.SetMotionSpeed(0, 0.5f);
             mTarget = 0;
         } else {
@@ -248,8 +248,8 @@ void ChaserGuard::fn_8017E650() {
             }
         }
     }
-    mAIData.mPointMove.fn_80128A30(mUnk14B8, mPosition, 0.0f, 8);
-    mAIData.mPointMove.fn_801255C8();
+    mAIData.mPointMove.SetPosition(mUnk14B8, mPosition, 0.0f, 8);
+    mAIData.mPointMove.Start();
     fn_8017FED0();
 }
 
@@ -272,7 +272,7 @@ void ChaserGuard::fn_8017E9D8() {
                         }
                     } else {
                         mPosition += direction.GetNormalize() * 3.0f;
-                        mRotation.y = atn::fn_80011034(direction).y;
+                        mRotation.y = atn::GetRotationFromDirection(direction).y;
                     }
                 }
             } else if (mModel.GetMotionNo(0) == 0x87 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -284,18 +284,18 @@ void ChaserGuard::fn_8017E9D8() {
                 ChaseManager::sInstance->ResetFound();
             }
             if (mModel.GetMotionNo(0) == 0x88) {
-                fn_80161570(0x89, 0, 0, -1.0f, -1.0f);
+                StartOneMotion(0x89, 0, 0, -1.0f, -1.0f);
                 mModel.SetMotionSpeed(0, 0.7f);
             } else if (ChaseManager::sInstance->GetTargetPlayer(mPosition) != 0) {
                 atn::Vector3 direction =
                     mPosition - ChaseManager::sInstance->GetTargetPlayer(mPosition)->mPosition;
                 if (direction.GetSquareLength() > 0.01f) {
-                    direction.fn_800F7FF0();
+                    direction.Normalize();
                     direction *= 3.0f;
                 } else {
                     direction.Set(0.0f, 0.0f, 1.0f);
                 }
-                fn_8015E7A0(direction, 0x38, 0);
+                StartKnockdown(direction, 0x38, 0);
                 mModel.SetMotionSpeed(0, 0.5f);
             }
         }
@@ -361,8 +361,8 @@ void ChaserGuard::fn_8017F348() {
     if (mAIData.mPointMove.mUnk2C != 0 && mPoints.size() != 0) {
         mUnk14FC = 0;
         mPointIndex = (mPointIndex + 1) % mPoints.size();
-        mAIData.mPointMove.fn_80128508(mPoints[mPointIndex], mPosition, 8);
-        mAIData.mPointMove.fn_801255C8();
+        mAIData.mPointMove.SetPoint(mPoints[mPointIndex], mPosition, 8);
+        mAIData.mPointMove.Start();
     }
     TurnHead();
     fn_8017FED0();
@@ -372,31 +372,31 @@ void ChaserGuard::SetState(State state) {
     mTarget = 0;
     mUnk14D0 = 0;
     mUnk14D4 = 0;
-    mSightControl.fn_80129A48(0.3f);
+    mSightControl.ClearTarget(0.3f);
     switch (state) {
     case STATE_LOST: {
-        mAIData.mPointMove.fn_80128A30(mUnk14B8, mPosition, 0.0f, 8);
-        mAIData.mPointMove.fn_801255C8();
+        mAIData.mPointMove.SetPosition(mUnk14B8, mPosition, 0.0f, 8);
+        mAIData.mPointMove.Start();
         mAIData.mUnkC0 = 0;
         if (ChaseManager::sInstance->GetTargetPlayer(mPosition) != 0) {
             ChaseManager::sInstance->GetTargetPlayer(mPosition)->mAIData.mUnkC0--;
         }
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {
-            ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10004), 0, 10.0f);
+            ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10004), 0, 10.0f);
         }
         break;
     }
     case STATE_SEARCH: {
         if (mPoints.size() != 0) {
-            mAIData.mPointMove.fn_80128508(mPoints[mPointIndex], mPosition, 8);
+            mAIData.mPointMove.SetPoint(mPoints[mPointIndex], mPosition, 8);
         } else {
-            mAIData.mPointMove.fn_80128A30(mStartPosition, mPosition, mStartRotation, 8);
+            mAIData.mPointMove.SetPosition(mStartPosition, mPosition, mStartRotation, 8);
         }
-        mAIData.mPointMove.fn_801255C8();
+        mAIData.mPointMove.Start();
         GameUI* ui = GameUI::instance_;
         if (ui != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0 && mState == STATE_LOST) {
-            ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10005), 0, 10.0f);
+            ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10005), 0, 10.0f);
         }
         break;
     }
@@ -408,15 +408,15 @@ void ChaserGuard::SetState(State state) {
             mUnk580 = 0.0f;
             mUnk584 = 0.0f;
             GameUI* ui = GameUI::instance_;
-            ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10007), 0, 10.0f);
+            ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10007), 0, 10.0f);
         } else {
             mUnk150C = found;
             mUnk1510 = mPosition;
             if (mUnk150C != 0) {
                 float angle = 2.0f * (float)M_PI * (ChaseManager::sInstance->GetGuardCount() - 2) / 8.0f;
                 for (int i = 0; i < 8; i++) {
-                    atn::Vector3 direction = -mUnk150C->fn_8014052C();
-                    direction.fn_80011410(atn::RotMatrixY(angle + 2.0f * (float)M_PI * i / 9.0f));
+                    atn::Vector3 direction = -mUnk150C->GetFront();
+                    direction.Transform(atn::RotMatrixY(angle + 2.0f * (float)M_PI * i / 9.0f));
                     atn::Vector3 position = mUnk150C->mPosition + direction * 20.0f;
                     atn::Vector3 start;
                     atn::Vector3 end;
@@ -425,7 +425,7 @@ void ChaserGuard::SetState(State state) {
                     start.y += 5.0f;
                     end.y += 5.0f;
                     atn::ColliEntry entry;
-                    if (!lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+                    if (!lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                         mUnk1510 = position - direction * 5.0f;
                         break;
                     }
@@ -441,7 +441,7 @@ void ChaserGuard::SetState(State state) {
             }
         }
         if (player != 0) {
-            mSightControl.fn_80129978(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+            mSightControl.SetTargetNode(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
         break;
     }
@@ -450,7 +450,7 @@ void ChaserGuard::SetState(State state) {
         atn::SE::Play("SE_UI001_020", 1.0f, 0, -1);
         PlayerTask* player = ChaseManager::sInstance->GetTargetPlayer(mPosition);
         if (player != 0) {
-            mSightControl.fn_80129978(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+            mSightControl.SetTargetNode(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
         mModel.PlayMotion(2, 1, 1.0f);
         mUnk1508 = 0;
@@ -465,16 +465,16 @@ void ChaserGuard::SetState(State state) {
         PlayerTask* player = ChaseManager::sInstance->GetTargetPlayer(mPosition);
         if (player != 0) {
             player->mAIData.mUnkC0++;
-            mSightControl.fn_80129978(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+            mSightControl.SetTargetNode(&player->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
-        mAIData.mPointMove.fn_80128A30(mUnk14B8, mPosition, 0.0f, 8);
-        mAIData.mPointMove.fn_801255C8();
+        mAIData.mPointMove.SetPosition(mUnk14B8, mPosition, 0.0f, 8);
+        mAIData.mPointMove.Start();
         GameUI* ui = GameUI::instance_;
         if (ui != 0) {
             if (mState == STATE_CAUGHT) {
-                ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10002), 0, 10.0f);
+                ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10002), 0, 10.0f);
             } else {
-                ui->fn_803E3BE8(GameTask::instance_->mUnk10D8->fn_803CC6B4(10001), 0, 10.0f);
+                ui->OpenMessage(GameTask::instance_->mUnk10D8->GetMessage(10001), 0, 10.0f);
             }
         }
         break;
@@ -500,10 +500,10 @@ bool ChaserGuard::CheckPlayer() {
         atn::Vector3 end = player->mPosition + offset;
         atn::Vector3 direction = (end - start).GetNormalize();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        front.fn_80011410(atn::RotMatrixY(mRotation.y + mSightControl.mUnk18.y));
-        if ((float)acos(front.GetNormalize().fn_801A03E8(direction)) < 0.5f * Config::instance_->mChase.mVisAngle) {
+        front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mUnk18.y));
+        if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * Config::instance_->mChase.mVisAngle) {
             atn::ColliEntry entry;
-            result = !lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0);
+            result = !lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
             if (Config::instance_->mChase.mUnk00 != 0) {
                 if (!result) {
                     atn::DrawHelper::instance_->DrawLine(start, entry.mUnk04, 0.0f, 0xFFFFFF00);
@@ -524,14 +524,14 @@ bool ChaserGuard::CheckPlayer() {
 
 void ChaserGuard::fn_8017FED0() {
     CharaPointMove* pointMove = &mAIData.mPointMove;
-    pointMove->fn_80126214();
+    pointMove->Update();
     atn::Vector3 direction = pointMove->GetUnk58();
     atn::Vector3 rotation = mRotation;
     float speed = 1.0f;
     if (mAIData.mPointMove.mUnk2C == 0) {
         if (direction.GetSquareLength() > 0.01f) {
-            direction.fn_800F7FF0();
-            rotation = atn::fn_80011034(direction);
+            direction.Normalize();
+            rotation = atn::GetRotationFromDirection(direction);
         }
     } else {
         speed = 0.0f;
@@ -539,7 +539,7 @@ void ChaserGuard::fn_8017FED0() {
     if ((mState == STATE_LOST || mState == STATE_SEARCH) && IsHearing()) {
         if (ChaseManager::sInstance->GetTargetPlayer(mPosition) != 0) {
             atn::Vector3 target = GetTargetDirection(GetPosition());
-            rotation = atn::fn_80011034(target);
+            rotation = atn::GetRotationFromDirection(target);
         }
     }
     float moveSpeed = Config::instance_->mChase.mRunSpeed;

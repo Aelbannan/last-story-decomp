@@ -9,13 +9,13 @@
 
 namespace atn {
 
-void MotionSetRefHolder::fn_80470364(const char* name, int inPlace, int temporary, int wait) {
-    fn_80470528();
+void MotionSetRefHolder::Load(const char* name, int inPlace, int temporary, int wait) {
+    Release();
     mPtr = Loader::sInstance->fn_8046F460(name);
     if (mPtr == 0 && temporary != 0) {
         char headerName[0x100];
         sprintf(headerName, "%sh", name);
-        mPtr = Loader::sInstance->fn_8046EF08(name, headerName, wait);
+        mPtr = Loader::sInstance->LoadPreloadPack(name, headerName, wait);
     }
     if (mPtr != 0) {
         mPtr->fn_804701F8();
@@ -27,12 +27,12 @@ void MotionSetRefHolder::fn_80470364(const char* name, int inPlace, int temporar
 }
 
 void MotionSetRefHolder::fn_8047043C(const char* name, int inPlace, int temporary) {
-    fn_80470528();
+    Release();
     mPtr = Loader::sInstance->fn_8046F460(name);
     if (mPtr == 0 && temporary != 0) {
         char headerName[0x100];
         sprintf(headerName, "%sh", name);
-        mPtr = Loader::sInstance->fn_8046EF08(name, headerName, 1);
+        mPtr = Loader::sInstance->LoadPreloadPack(name, headerName, 1);
     }
     if (mPtr != 0) {
         mPtr->fn_80470198();
@@ -43,7 +43,7 @@ void MotionSetRefHolder::fn_8047043C(const char* name, int inPlace, int temporar
     }
 }
 
-void MotionSetRefHolder::fn_80470528() {
+void MotionSetRefHolder::Release() {
     if (mPtr != 0) {
         mPtr->mRefCount--;
     }

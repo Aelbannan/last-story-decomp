@@ -28,7 +28,7 @@ WaterLevel::~WaterLevel() {}
 
 bool WaterLevel::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         mColli.SetOwner(this);
         mColli.SetAttributeId(26);
         return true;
@@ -51,7 +51,7 @@ void WaterLevel::LoopExecute() {
         Slot8();
     }
     if (GetCurrentModel() != 0) {
-        fn_803ED5D0(GetCurrentModel());
+        UpdateMotion(GetCurrentModel());
     }
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
@@ -60,7 +60,7 @@ void WaterLevel::LoopExecute() {
     UpdateColli();
 
     if (mUnk878 != 0 && mUnk87C != -1) {
-        atn::Scene* scene = atn::RenderManager::Order()->fn_800C122C(mModel.fn_80094F98());
+        atn::Scene* scene = atn::RenderManager::Order()->FindScene(mModel.GetBoundSphere());
         if (scene != 0) {
             atn::Plane2 plane;
             plane.mNormal = mUnk880;
@@ -68,15 +68,15 @@ void WaterLevel::LoopExecute() {
             const atn::Matrix3x4* nodeMtx = mModel.GetNodeMatrix(mUnk87C);
             atn::Matrix3x4 invTrans = atn::GetInverse(*nodeMtx);
             invTrans.fn_80551E98();
-            if (!(atn::fn_80011220(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
-                plane.mNormal.fn_800F7FF0();
+            if (!(atn::Abs(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
+                plane.mNormal.Normalize();
             }
-            plane.mNormal.fn_80011410(invTrans);
-            if (!(atn::fn_80011220(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
-                plane.mNormal.fn_800F7FF0();
+            plane.mNormal.Transform(invTrans);
+            if (!(atn::Abs(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
+                plane.mNormal.Normalize();
             }
             atn::Vector3 trans = nodeMtx->GetTranslation();
-            plane.mDistance = -plane.mNormal.fn_801A03E8(trans);
+            plane.mDistance = -plane.mNormal.Dot(trans);
             scene->mReflect = 0;
             scene->fn_800C2C20(plane);
         }
@@ -86,7 +86,7 @@ void WaterLevel::LoopExecute() {
 void WaterLevel::Draw() {
     if (Config::instance_->mUnk018 != 0) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -107,10 +107,10 @@ void WaterLevel::Slot6() {
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
                 mModel.LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(&mModel, &csv);
+                ReadModelAttributes(&mModel, &csv);
             } else if (strcmp(token, "MODEL_LOD") == 0) {
                 strcpy(name, csv.GetNextCell());
-                mModel.fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+                mModel.AddLod(name, 0, atn::atof(csv.GetNextCell()));
             } else if (strcmp(token, "EFP") == 0) {
                 mUnk86C.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "MOTION") == 0) {

@@ -27,7 +27,7 @@ static const char* const sWeaponKinds[] = {
 static ArmsParam* sWeapons;
 static wchar_t* sWeaponText;
 static unsigned int sWeaponNum;
-static WeaponEffect* sWeaponEffects;
+static db::WeaponEffect* sWeaponEffects;
 static unsigned int sWeaponEffectNum;
 
 enum {
@@ -238,7 +238,7 @@ void fn_8020689C() {
     atn::FileFreeBuffer(data, false);
 }
 
-ArmsParam* fn_80206B14(int category, int number) {
+ArmsParam* GetArmsParam(int category, int number) {
     for (unsigned int i = 0; i < sWeaponNum; i++) {
         if (category == sWeapons[i].mCategory && number == sWeapons[i].mNumber) {
             return &sWeapons[i];
@@ -262,7 +262,7 @@ int IsWeaponItemId(int id) { return id / 100000 % 10 == 1; }
 
 }  // namespace db
 
-int fn_80206BE4(const ArmsParam* weapon) {
+int GetItemIdByWeapon(const ArmsParam* weapon) {
     if (weapon == 0) {
         return 0;
     }
@@ -279,7 +279,7 @@ ArmsParam* GetWeaponByItemId(int id) {
     id -= WEAPON_ITEM_ID;
     int category = id / 1000 % 10;
     int number = id % 1000 + id / 1000000 * 1000;
-    return fn_80206B14(category, number);
+    return GetArmsParam(category, number);
 }
 
 }  // namespace db
@@ -297,7 +297,7 @@ int fn_80206D18(const ArmsParam* weapon, int player, int slot) {
                 if (weapon->mCategory != 1) {
                     result = 1;
                 }
-                fn_80206B14(0, Inventory::instance_->mEquipment[0].mWeapon[slot].mNumber);
+                GetArmsParam(0, Inventory::instance_->mEquipment[0].mWeapon[slot].mNumber);
                 if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(917) &&
                     GameTask::instance_->GetGlobalFlag(918)) {
                     result = 0;
@@ -360,7 +360,7 @@ void fn_80206F44() {
             }
         }
     }
-    sWeaponEffects = new (MEMORY_TAG_3, "", "", 0) WeaponEffect[num];
+    sWeaponEffects = new (MEMORY_TAG_3, "", "", 0) db::WeaponEffect[num];
     sWeaponEffectNum = num;
     csv.SetData(text, size);
     int i = 0;
@@ -368,7 +368,7 @@ void fn_80206F44() {
         if (*csv.GetNextCell() != 0) {
             continue;
         }
-        WeaponEffect effect;
+        db::WeaponEffect effect;
         ParseWeaponName(csv.GetNextCell(), effect.mCategory, effect.mNumber);
         csv.GetNextCell();
         effect.mUnk08 = atoi(csv.GetNextCell());
@@ -383,10 +383,10 @@ void fn_80206F44() {
     atn::Loader::sInstance->FreeFile(text);
 }
 
-WeaponEffect* fn_802072AC(int category, int number) {
+db::WeaponEffect* fn_802072AC(int category, int number) {
     number %= 1000;
     for (unsigned int i = 0; i < sWeaponEffectNum; i++) {
-        WeaponEffect& effect = sWeaponEffects[i];
+        db::WeaponEffect& effect = sWeaponEffects[i];
         if (effect.mCategory == category && effect.mNumber == number) {
             return &effect;
         }

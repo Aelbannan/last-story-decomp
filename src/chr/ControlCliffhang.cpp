@@ -73,7 +73,7 @@ int ControlCliffhang::VFunc01() {
                         mUnk0C = 1;
                     }
                 } else {
-                    float step = mUnk6C / (mUnk14 - mUnk20).fn_8000D3A4();
+                    float step = mUnk6C / (mUnk14 - mUnk20).GetLength();
                     float endFrame = model->GetMotionEndFrame(0) - 1.0f;
                     if (endFrame > 0.0f) {
                         float delta = (model->GetMotionSpeed(0) * atn::RenderConfig::instance_->GetFrameStep()) / endFrame;
@@ -124,7 +124,7 @@ int ControlCliffhang::VFunc01() {
                     float speed = model->GetMotionSpeed(0);
                     float rate = (speed * step) / model->GetMotionEndFrame(0);
                     atn::Vector3 pos(mOwner->GetPosition());
-                    pos += (mOwner->fn_8014052C() * 4.0f) * rate;
+                    pos += (mOwner->GetFront() * 4.0f) * rate;
                     mOwner->SetPosition(pos);
                 }
                 if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -153,7 +153,7 @@ void ControlCliffhang::fn_801AB6B8(int pointId, int useAngle, float angle) {
             model->SetMotionSpeed(0, 1.0f);
             mUnk84 = mOwner->GetPosition();
             if (GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
-                GameVoice::instance_->fn_803EA77C(mOwner, 0xF, 0, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(mOwner, 0xF, 0, 1.0f, 10.0f);
             }
         } else {
             mUnk0C = 1;
@@ -175,7 +175,7 @@ void ControlCliffhang::fn_801AB6B8(int pointId, int useAngle, float angle) {
             float diffY = atn::NormalizeAngle(rot.y - mOwner->GetDirection().y);
             mUnk90 = diffY / (model->GetMotionEndFrame(0) - 2.0f);
             if (mUnk98 != 0 && GameVoice::instance_ != 0 && (mOwner->GetType() == 0 || rand() % 2 == 0)) {
-                GameVoice::instance_->fn_803EA77C(mOwner, 0xC, 0, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(mOwner, 0xC, 0, 1.0f, 10.0f);
             }
             break;
         }
@@ -219,28 +219,29 @@ int ControlCliffhang::fn_801AB9E4(int pointId) {
     atn::Vector3 normal;
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     if (to.mPosition.y > from.mPosition.y) {
-        if (up.fn_801A03E8((to.mPosition - from.mPosition).GetNormalize()) > 0.70710677f) {
+        if (up.Dot((to.mPosition - from.mPosition).GetNormalize()) > 0.70710677f) {
             mUnk40 = 0;
         }
     } else {
-        if (up.fn_801A03E8((from.mPosition - to.mPosition).GetNormalize()) > 0.70710677f) {
+        if (up.Dot((from.mPosition - to.mPosition).GetNormalize()) > 0.70710677f) {
             mUnk40 = 0;
         }
     }
 
     if (mUnk40 != 0) {
         atn::Vector3 dir(to.mPosition - from.mPosition);
-        if (!(fabsf(dir.fn_8000D3A4()) < FLT_EPSILON)) {
-            dir.fn_800F7FF0();
+        if (!(fabsf(dir.GetLength()) < FLT_EPSILON)) {
+            dir.Normalize();
         }
         atn::Vector3 side = dir.CrossProduct(atn::Vector3(0.0f, 1.0f, 0.0f));
         if (fabsf(side.GetSquareLength()) < FLT_EPSILON) {
             side = dir.CrossProduct(atn::Vector3(0.0f, 0.0f, -1.0f));
         }
         if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
-            side.fn_800F7FF0();
+            side.Normalize();
         }
-        if (lbl_8087EE98->fn_8004ECC0(0, from.mPosition, from.mPosition + side * 5.0f, 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->FindSegmentHitPosition(0, from.mPosition, from.mPosition + side * 5.0f, 0x80000000, 0,
+                                                 0) != 0) {
             normal = side;
         } else {
             normal = -side;
@@ -258,7 +259,7 @@ int ControlCliffhang::fn_801AB9E4(int pointId) {
         }
     }
 
-    mUnk34 = atn::fn_80011034(normal);
+    mUnk34 = atn::GetRotationFromDirection(normal);
 
     switch (from.mUnk18) {
         case 0:

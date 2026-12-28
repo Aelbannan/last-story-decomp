@@ -92,10 +92,10 @@ void RandomItem::Slot8() {
                 const Unk08& box = area.mUnk08[j];
                 atn::ColliBoxBound bound;
                 bound.mMatrix.SetIdentity();
-                bound.mMatrix.fn_80149624(box.mRotation);
+                bound.mMatrix.RotateY(box.mRotation);
                 bound.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
                 bound.mHalfSize = box.mHalfSize;
-                if (atn::fn_80051CD8(sphere, bound)) {
+                if (atn::IsOverlap(sphere, bound)) {
                     area.mUnk14.push_back(&point);
                     break;
                 }
@@ -108,7 +108,7 @@ void RandomItem::LoopExecute() {
     if (mState == 0) {
         mUnk118 = 0;
         if (mUnk11C != 0) {
-            fn_80435684(0);
+            SetState(0);
         }
         return;
     }
@@ -133,9 +133,9 @@ void RandomItem::Draw() {
             Unk08& box = area.mUnk08[j];
             atn::Matrix3x4 matrix;
             matrix.SetIdentity();
-            matrix.fn_80149624(box.mRotation);
+            matrix.RotateY(box.mRotation);
             matrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
-            atn::DrawHelper::instance_->fn_800629F0(atn::constant::VEC3_ZERO, box.mHalfSize, 0.0f, color, &matrix);
+            atn::DrawHelper::instance_->DrawBox(atn::constant::VEC3_ZERO, box.mHalfSize, 0.0f, color, &matrix);
         }
     }
 }
@@ -226,10 +226,10 @@ void RandomItem::fn_8043465C() {
             const Unk08& box = area.mUnk08[j];
             atn::ColliBoxBound bound;
             bound.mMatrix.SetIdentity();
-            bound.mMatrix.fn_80149624(box.mRotation);
+            bound.mMatrix.RotateY(box.mRotation);
             bound.mMatrix.SetTranslation(box.mPosition + atn::Vector3(0.0f, box.mHalfSize.y, 0.0f));
             bound.mHalfSize = box.mHalfSize;
-            if (atn::fn_80051CD8(sphere, bound)) {
+            if (atn::IsOverlap(sphere, bound)) {
                 mUnk144 = &area;
                 break;
             }
@@ -243,17 +243,17 @@ void RandomItem::fn_8043465C() {
     }
     if (mUnk144 != 0) {
         if (mUnk11C != 4) {
-            fn_80435684(1);
+            SetState(1);
         }
     } else if (mUnk11C != 0) {
-        fn_80435684(0);
+        SetState(0);
     }
 }
 
 void RandomItem::fn_804348C4() {
     if (mUnk144 == 0 || mState == 0) {
         if (mUnk11C != 0) {
-            fn_80435684(0);
+            SetState(0);
         }
         return;
     }
@@ -266,12 +266,12 @@ void RandomItem::fn_804348C4() {
     case 1:
         mUnk148--;
         if (mUnk148 <= 0) {
-            fn_80435684(2);
+            SetState(2);
         }
         break;
     case 2:
         if (mUnk168 == 0) {
-            fn_80435684(2);
+            SetState(2);
             break;
         }
         if (CanCatch(camera)) {
@@ -279,7 +279,7 @@ void RandomItem::fn_804348C4() {
             line.mStart = camera.mCamera.GetPosition();
             line.mEnd = camera.mCamera.GetTarget();
             line.mEnd -= line.mStart;
-            line.mEnd.fn_800F7FF0();
+            line.mEnd.Normalize();
             line.mEnd *= 800.0f;
             line.mEnd += line.mStart;
             atn::Sphere target;
@@ -290,24 +290,24 @@ void RandomItem::fn_804348C4() {
             atn::Vector3 corner0(-target.mRadius, -target.mRadius, 0.0f);
             atn::Vector3 corner1(target.mRadius, target.mRadius, 0.0f);
             atn::Matrix3x4 matrix = atn::GetRotationMatrix(camera.mCamera.mInverseViewMtx);
-            corner0.fn_80011410(matrix);
-            corner1.fn_80011410(matrix);
+            corner0.Transform(matrix);
+            corner1.Transform(matrix);
             atn::Vector3 screen0 = target.mCenter + corner0;
             screen0 = atn::RenderManager::instance_->GetScreenPosition(screen0);
             atn::Vector3 screen1 = target.mCenter + corner1;
             screen1 = atn::RenderManager::instance_->GetScreenPosition(screen1);
             atn::Vector2 center(0.5f * (screen0.x + screen1.x), 0.5f * (screen0.y + screen1.y));
-            atn::Vector2 size(0.5f * atn::fn_80011220(screen0.x - screen1.x), 0.5f * atn::fn_80011220(screen0.y - screen1.y));
+            atn::Vector2 size(0.5f * atn::Abs(screen0.x - screen1.x), 0.5f * atn::Abs(screen0.y - screen1.y));
             size.x += 12.0f;
             size.y += 12.0f;
             bool isFound = false;
-            if (atn::fn_80051B70(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
+            if (atn::IsOverlap(line, sphere) && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 isFound = true;
                 GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
-                GameUI::Order()->fn_803E3BE8(GameTask::instance_->GetScene()->fn_803CC6B4(mUnk124 + rand() % 4), 0, 0.0f);
+                GameUI::Order()->OpenMessage(GameTask::instance_->GetScene()->GetMessage(mUnk124 + rand() % 4), 0, 0.0f);
                 atn::SE::Play(SE_NAMES[0], 1.0f, 0, -1);
                 camera.fn_8037F6D8(mUnk154);
-                fn_80435684(3);
+                SetState(3);
             }
             if (!isFound && distance < 800.0f && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 atn::Vector3 screen(center.x, center.y, screen0.z);
@@ -316,7 +316,7 @@ void RandomItem::fn_804348C4() {
         }
         mUnk14C--;
         if (mUnk14C <= 0) {
-            fn_80435684(4);
+            SetState(4);
         }
         break;
     case 3:
@@ -375,15 +375,15 @@ void RandomItem::fn_804348C4() {
                     }
                 }
                 if (mUnk160 < mUnk164) {
-                    fn_80435684(2);
+                    SetState(2);
                 } else {
-                    fn_80435684(4);
+                    SetState(4);
                 }
             }
         }
         mUnk150--;
         if (mUnk150 <= 0) {
-            fn_80435684(4);
+            SetState(4);
         }
         break;
     }
@@ -406,7 +406,7 @@ void RandomItem::fn_804348C4() {
     mUnk118 = camera.mMode;
 }
 
-void RandomItem::fn_80435684(int state) {
+void RandomItem::SetState(int state) {
     switch (state) {
     case 0:
         mUnk11C = state;

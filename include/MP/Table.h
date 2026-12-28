@@ -144,7 +144,7 @@ public:
     };
 
     void fn_80507314(const char* data, unsigned int size);      // reads the file
-    const Rank* fn_805075C8(int point) const;                   // rank with this many points
+    const Rank* FindRankByPoint(int point) const;               // 0x805075C8, name descriptive: rank with this many points
     const Rank* fn_80507614(int point) const;                   // 0 below the end of the first rank
     int fn_80507658(int before, int after) const;               // 1 if the rank changes
     int fn_805076FC(int mode, int index, int place) const;

@@ -25,7 +25,7 @@ public:
     bool fn_800E0D54() const;                       // 0x800E0D54: is there text left
     void fn_800E0D70();                             // 0x800E0D70: goes to the next part
     const std::string& fn_800E0F84();               // 0x800E0F84: name of the element
-    const std::string& fn_800E114C(int no);         // 0x800E114C: value of an attribute, empty if it is no start tag
+    const std::string& GetAttribute(int no);        // 0x800E114C, name descriptive: value of an attribute, empty if it is no start tag
     Type GetType() const { return mType; }          // 0x80243EF0, weak
 
 private:

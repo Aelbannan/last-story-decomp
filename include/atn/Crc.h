@@ -11,9 +11,9 @@ unsigned int crc32(const char* text);
 
 // CRC-32 with polynomial 0x04C11DB7, most significant bit first, no final inversion. All 939 callers pass 0 as the
 // second argument, which is not read.
-extern "C" unsigned int fn_800DC880(const char* text, int unused);
+extern "C" unsigned int CalcCrc32(const char* text, int unused);  // 0x800DC880, name descriptive
 
 // The checksum of crc32 for data that is no text.
-extern "C" unsigned int fn_800DC500(const char* data, unsigned int size);
+extern "C" unsigned int CalcCrc32Data(const char* data, unsigned int size);  // 0x800DC500, name descriptive
 
 #endif  // ATN_CRC_H

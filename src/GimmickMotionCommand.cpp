@@ -181,7 +181,7 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
             (frame >= 0.0f && frame - step < 0.0f && (endFrame + (frame - step) < command.mFrame || command.mFrame < frame))) {
             switch (command.mType) {
             case TYPE_EFF_PLAY: {
-                const atn::Matrix3x4* matrix = model->fn_80012C3C(command.mNodeCrc);
+                const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
                 if (matrix != 0) {
                     atn::eff::nbEffGroup(this, motionNo);
                     atn::EffectManager::GetInstance()->PlayEx(&mEffs[command.mIndex], -1, 5, matrix, &command.mOffset, 0,
@@ -217,14 +217,14 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
                 if (mUnk30 != 0 && atn::SoundManager::instance_ != 0 &&
                     (command.mType == TYPE_SE_PLAY || command.mPlayed == 0)) {
                     atn::Vector3 position = command.mOffset;
-                    position.fn_80011410(atn::RotMatrixY(gimmick->mRotation.y));
-                    const atn::Matrix3x4* matrix = model->fn_80012C3C(command.mNodeCrc);
+                    position.Transform(atn::RotMatrixY(gimmick->mRotation.y));
+                    const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
                     if (matrix != 0) {
                         position += matrix->GetTranslation();
                     } else {
                         position += gimmick->mPosition;
                     }
-                    if (fn_805A38F4(mNames[command.mIndex].c_str(), 7, 0) != 0) {
+                    if (CanPlaySound(mNames[command.mIndex].c_str(), 7, 0) != 0) {
                         atn::SoundManager::instance_->mUnk34D0 = 7;
                         atn::SoundHandle handle =
                             atn::SE::Play(mNames[command.mIndex].c_str(), position, command.mScale, 0, -1);
@@ -239,8 +239,8 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
             case TYPE_CAM_SHAKE:
                 if (GameTask::instance_ != 0 && PlayerManager::instance_ != 0) {
                     atn::Vector3 position = command.mOffset;
-                    position.fn_80011410(atn::RotMatrixY(gimmick->mRotation.y));
-                    const atn::Matrix3x4* matrix = model->fn_80012C3C(command.mNodeCrc);
+                    position.Transform(atn::RotMatrixY(gimmick->mRotation.y));
+                    const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
                     if (matrix != 0) {
                         position += matrix->GetTranslation();
                     } else {
@@ -248,7 +248,7 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
                     }
                     atn::Vector3 playerPosition = PlayerManager::instance_->GetCharaTop()->mPosition;
                     int shakeFrame = command.mOffset.z;
-                    float distance = (position - playerPosition).fn_8000D3A4();
+                    float distance = (position - playerPosition).GetLength();
                     // Weaker the farther the player is away.
                     float rate = command.mScale > 0.0f ? 1.0f - MIN(MAX(distance / command.mScale, 0.0f), 1.0f) : 1.0f;
                     if (rate > 0.0f) {
@@ -259,8 +259,8 @@ void GimmickMotionCommand::fn_803F0764(GimmickCommon* gimmick) {
                 break;
             case TYPE_EXPLODE: {
                 atn::Vector3 position = command.mOffset;
-                position.fn_80011410(atn::RotMatrixY(gimmick->mRotation.y));
-                const atn::Matrix3x4* matrix = model->fn_80012C3C(command.mNodeCrc);
+                position.Transform(atn::RotMatrixY(gimmick->mRotation.y));
+                const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
                 if (matrix != 0) {
                     position += matrix->GetTranslation();
                 } else {
@@ -371,7 +371,7 @@ void GimmickStateCommand::LoopExecute() {
         const gmk::SeTable* table = command->mSeTable;
         if (mUnk54 != 0 && atn::SoundManager::instance_ != 0 && table != 0 && table->mFrame <= command->mFrame) {
             atn::SoundHandle handle;
-            if (fn_805A38F4(table->mName.c_str(), 7, 0) != 0) {
+            if (CanPlaySound(table->mName.c_str(), 7, 0) != 0) {
                 // The sound of the last state goes on.
                 for (Command* other = mCommands.begin(); other != mCommands.end(); ++other) {
                     if (command != other && (other->mSeTable->mFlags & gmk::SeTable::FLAG_KEEP) == gmk::SeTable::FLAG_KEEP) {
@@ -389,10 +389,10 @@ void GimmickStateCommand::LoopExecute() {
                     atn::SoundManager::instance_->mUnk34D0 = 7;
                     if ((table->mFlags & gmk::SeTable::FLAG_2D) != gmk::SeTable::FLAG_2D) {
                         atn::Vector3 position = table->mOffset;
-                        position.fn_80011410(atn::RotMatrixY(mGimmick->mRotation.y));
+                        position.Transform(atn::RotMatrixY(mGimmick->mRotation.y));
                         const atn::Matrix3x4* matrix = 0;
                         if (mGimmick->GetCurrentModel() != 0) {
-                            matrix = mGimmick->GetCurrentModel()->fn_80012C3C(table->mNodeCrc);
+                            matrix = mGimmick->GetCurrentModel()->GetNodeMatrixByCrc(table->mNodeCrc);
                         }
                         if (matrix != 0) {
                             position += matrix->GetTranslation();

@@ -138,7 +138,7 @@ inline GimmickCommon* Em302Kraken::BreakPillar(int no) {
     if (mPillarId.empty()) {
         return 0;
     }
-    GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(28118, mPillarId[no]);
+    GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(28118, mPillarId[no]);
     if (gimmick != 0) {
         gmk::ScriptParam param(1);
         gimmick->ScriptTrigger(&param);
@@ -150,7 +150,7 @@ inline GimmickCommon* Em302Kraken::BreakPillar(int no) {
 // Repairs all pillars but one.
 inline void Em302Kraken::RepairPillars(int no) {
     for (unsigned int i = 0; i < mPillarId.size(); i++) {
-        GimmickCommon* gimmick = GimmickManager::instance_->fn_803EEE10(28118, mPillarId[i]);
+        GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(28118, mPillarId[i]);
         if (gimmick != 0) {
             int state = gimmick->mState;
             if (i != no && state == 1) {
@@ -342,7 +342,7 @@ bool Em302Kraken::Query() {
                         mExplodeCenter.y = atn::atof(csv.GetNextCell());
                         mExplodeCenter.z = atn::atof(csv.GetNextCell());
                     } else if (strcmp(cell, "week_param") == 0) {
-                        const db::CharaParam* param = db::GetCharaParam(csv.GetNextCell());
+                        CharaParam* param = db::GetCharaParam(csv.GetNextCell());
                         if (param != 0) {
                             mWeekParam = param;
                         }
@@ -360,7 +360,7 @@ bool Em302Kraken::Query() {
             }
             fn_802DDBB0();
             mUnk14B0 = 1;
-            mModel.fn_802D8540(4);
+            mModel.RemoveAttribute(4);
         }
     } else if (mUnk14B0 == 1) {
         if (!mAngerEfp.IsLoading()) {
@@ -735,7 +735,7 @@ void Em302Kraken::fn_802DA718() {
         atn::Vector3 end = mUnk14FC;
         end.y -= 100.0f;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004ED34(&entry, mUnk14FC, end, 0, &mUnk1630->mColliCapsule, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, mUnk14FC, end, 0, &mUnk1630->mColliCapsule, 0)) {
             mUnk14FC = entry.mPosition;
         }
         mUnk14FC.x += 0.3f;
@@ -774,7 +774,7 @@ void Em302Kraken::fn_802DAA38() {
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(150);
         atn::swprintf(text, format, mUnk60->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
     }
     if (20 < mUnk14C4 && mUnk14C4 <= 90) {
         float rate = (mUnk14C4 - 20) / 70.0f;
@@ -796,28 +796,28 @@ void Em302Kraken::fn_802DAA38() {
             total -= (int)(mAbsorbRate * chara->mStatus.mHP) + 1;
             int damage = (int)chara->mStatus.mHP + 1;
             result.mAmount = damage;
-            chara->mStatus.fn_8012DF7C(damage, 0, 0);
-            BattleTask::instance_->fn_80108C10(result, chara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, chara, 0,
+            chara->mStatus.ApplyDamage(damage, 0, 0);
+            BattleTask::instance_->PopupDamage(result, chara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this, chara, 0,
                                                0);
             BattleTask::instance_->fn_80107850(&chara->mModel);
             atn::Vector3 direction;
-            direction = atn::fn_80011034(chara->mRotation) * -1.0f;
+            direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;
             direction.y = 0.0f;
-            direction.fn_800F7FF0();
+            direction.Normalize();
             direction *= 0.01f;
-            chara->fn_8015E7A0(direction, -1, 0);
+            chara->StartKnockdown(direction, -1, 0);
         }
         if (total < 0) {
             result.mAmount = total;
-            atn::Vector3 position = fn_80148B0C(0)->mPosition;
+            atn::Vector3 position = GetDamageSphere(0)->mPosition;
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
-            mStatus.fn_8012DF7C(total, 0, 0);
-            BattleTask::instance_->fn_80108C10(result, position, 0, this, 0, 0);
+            mStatus.ApplyDamage(total, 0, 0);
+            BattleTask::instance_->PopupDamage(result, position, 0, this, 0, 0);
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             const wchar_t* format = lbl_8087F1E4->GetText(151);
             atn::swprintf(text, format, mUnk60->mName);
-            BattleTask::instance_->fn_80109828(text);
+            BattleTask::instance_->AddLogMessage(text);
         }
         EndAction();
     }
@@ -955,7 +955,7 @@ void Em302Kraken::vfunc57() {
         mColliCapsule.ClearFlags(1);
         fn_800EE360();
         mUnk12A6_80 = 1;
-        fn_801765D8();
+        Deactivate();
     }
 }
 
@@ -1000,7 +1000,7 @@ void Em302Kraken::fn_802DC014() {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(154);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
 }
 
 void Em302Kraken::fn_802DC1C0() {
@@ -1021,7 +1021,7 @@ void Em302Kraken::fn_802DC1C0() {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(155);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
 }
 
 void Em302Kraken::fn_802DC3D0() {
@@ -1070,14 +1070,14 @@ void Em302Kraken::fn_802DC618() {
     atn::EffectManager::instance_->PlayEfp(mUnk15E8, &mModel, 1.0f);
     StopCharge();
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
-        BattleTask::instance_->fn_801092C8(6, this, 0, 0);
+        BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
     atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
     effect.mUnk00 = 0;
     effect.mUnk0C = mUnk16A0;
     atn::RenderConfig::instance_->mRain = effect;
     atn::SE::Play("SE_EM302_020", 1.0f, 0, -1);
-    fn_800EB7A0();
+    AddDefeatExp();
 }
 
 // Is it one of the actions of a foot that catch a character? The name is a guess.
@@ -1159,17 +1159,17 @@ void Em302Kraken::fn_802DCA34(int type, int count) {
         }
         const wchar_t* format = lbl_8087F1E4->GetText(156);
         atn::swprintf(text, format, mUnk60->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
         break;
     }
     case 0: {
         for (unsigned int i = 0; i < targets.size(); i++) {
-            targets[i]->mStatus.fn_80133130(1, 900, 0);
+            targets[i]->mStatus.SetConditionWithTime(1, 900, 0);
             targets[i]->fn_80167F1C();
         }
         const wchar_t* format = lbl_8087F1E4->GetText(157);
         atn::swprintf(text, format, mUnk60->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
         break;
     }
     case 3:
@@ -1235,7 +1235,7 @@ void Em302Kraken::fn_802DD1B4(int phase) {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(158);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
 }
 
 void Em302Kraken::fn_802DDA90() {
@@ -1255,7 +1255,7 @@ void Em302Kraken::fn_802DDA90() {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(159);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
 }
 
 void Em302Kraken::fn_802DDBB0() {

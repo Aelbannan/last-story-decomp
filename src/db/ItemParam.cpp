@@ -193,7 +193,7 @@ void fn_80211244() {
 namespace db {
 
 Item* GetItem(int id) {
-    int index = fn_8021150C(id);
+    int index = GetItemIndex(id);
     if (index >= 0) {
         return &sItems[index];
     }
@@ -211,7 +211,7 @@ Item* GetItemByIndex(int index) {
 
 }  // namespace db
 
-int fn_8021150C(int id) {
+int GetItemIndex(int id) {
     for (int i = 0; i < db::sItemNum; i++) {
         if (id == db::sItems[i].mId) {
             return i;
@@ -403,7 +403,7 @@ void fn_80212790() {
 }
 
 void fn_80212840(ArmsParam* result, const ArmsParam* weapon, int num) {
-    const ArmsParam* source = fn_80206B14(weapon->mCategory, weapon->mNumber % 1000);
+    const ArmsParam* source = GetArmsParam(weapon->mCategory, weapon->mNumber % 1000);
     num += weapon->mNumber / 1000;
     *result = *source;
     result->mNumber = source->mNumber + num * 1000;

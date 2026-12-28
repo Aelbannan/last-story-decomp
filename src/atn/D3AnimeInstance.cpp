@@ -83,7 +83,7 @@ void D3AnimeInstance::Draw() {
 
     mMtx = mRotMtx;
     mMtx.SetTranslation(mTrans);
-    mMtx.fn_80372754(mScale);
+    mMtx.Scale(mScale);
 
     if (mModel != 0) {
         mModel->AdvanceTimer();
@@ -99,7 +99,7 @@ void D3AnimeInstance::Draw() {
     Sphere sphere;
     sphere.mCenter = center;
     sphere.mRadius = (float)sqrt(180000.0);
-    bool outside = frustum.fn_8004FF58(sphere) == 0;
+    bool outside = frustum.IsInside(sphere) == 0;
     if (!outside) {
         fn_80203328();
     }
@@ -109,19 +109,19 @@ void D3AnimeInstance::fn_8020303C(const Matrix3x4& matrix) {
     mScale = GetScale(matrix);
     mTrans = GetTranslation(matrix);
     mRotMtx = matrix;
-    mRotMtx.fn_8010F668();
+    mRotMtx.ClearTranslation();
 
     Vector3 invScale;
     invScale.x = fabsf(mScale.x) < FLT_EPSILON ? 0.0f : 1.0f / mScale.x;
     invScale.y = fabsf(mScale.y) < FLT_EPSILON ? 0.0f : 1.0f / mScale.y;
     invScale.z = fabsf(mScale.z) < FLT_EPSILON ? 0.0f : 1.0f / mScale.z;
-    mRotMtx.fn_80372754(invScale);
+    mRotMtx.Scale(invScale);
 }
 
 void D3AnimeInstance::fn_80203260() {
     mMtx = mRotMtx;
     mMtx.SetTranslation(mTrans);
-    mMtx.fn_80372754(mScale);
+    mMtx.Scale(mScale);
 }
 
 void D3AnimeInstance::fn_80203328() {
@@ -142,7 +142,7 @@ void D3AnimeInstance::fn_80203328() {
     } else {
         mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
     }
-    mat.fn_801495E8(mMtx);
+    mat.PreMultiply(mMtx);
 
     if (mWord104.bits.mFlag9 != 0) {
         mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
@@ -150,7 +150,7 @@ void D3AnimeInstance::fn_80203328() {
     } else {
         mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
     }
-    mat.fn_801495E8(mMtx);
+    mat.PreMultiply(mMtx);
 
     Vector3 verts[4];
     verts[0] = Vector3(0.0f, 0.0f, 0.0f) * mat;

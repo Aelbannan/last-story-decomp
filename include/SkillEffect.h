@@ -54,7 +54,7 @@ struct SkillEffect {
     // Starts the effect.
     void fn_805989A8(const db::SkillBase* skill, CharaTask* owner, CharaTask* target, const atn::Vector3& position,
                      const atn::Vector3& rotation, float scale, boost::function<void(SkillEffect*)> callback);
-    void fn_805991E4();                                             // ends the effect
+    void Finish();                                                  // 0x805991E4, name descriptive: ends the effect
     void fn_80599458(int a);                                        // called for every effect in every frame
     void fn_80599C70();                                             // called by SkillEffectManager::Draw, does nothing
     bool fn_80599C94(const CharaTask* chara) const;                 // does it apply to the character
@@ -79,7 +79,7 @@ struct SkillEffect {
     float mRadius;                                 // +0x05C: copied from Skill +0x58
     int mUnk60;                                    // +0x060
     atn::SoundHandle mSound;                       // +0x064
-    boost::function<void(SkillEffect*)> mUnk68;    // +0x068: last argument of 0x805989A8, called with this by fn_805991E4
+    boost::function<void(SkillEffect*)> mUnk68;    // +0x068: last argument of 0x805989A8, called with this by Finish
     int mUnk7C;                                    // +0x07C
     db::SkillBase mUnk080;                         // +0x080: a changed copy of the skill
     int mUnk13C;                                   // +0x13C

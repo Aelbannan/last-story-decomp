@@ -90,7 +90,7 @@ public:
     void fn_8000FAE8();  // puts the saved state back
 
     void fn_8001011C(const atn::Vector3& position);  // sets the position
-    atn::Vector3 fn_80010374() const;                // position
+    atn::Vector3 GetPosition() const;                // 0x80010374, name descriptive: position
     void fn_80010490(const atn::Vector3& rotation);  // sets the rotation
     atn::Vector3 fn_80010B68() const;                // rotation
     // Hangs it on the matrix of a node.
@@ -121,7 +121,7 @@ public:
     void ChangeProtector(int kind, const char* name);  // not in the game; the name is descriptive
     CharaTask* GetChara();                          // 0x800128FC, the name is in LastWorld_tools.rso
     const CharaTask* fn_80012934() const;            // the same
-    atn::Model* fn_8001296C();
+    atn::Model* GetModel();  // 0x8001296C, name descriptive
     const atn::Model* fn_80012A1C() const;
     const atn::Matrix3x4* fn_80012AC4(unsigned int nodeId) const;  // 0 is the actor itself
 

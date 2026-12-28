@@ -54,7 +54,7 @@ SoundHandle Play(const char* name, float volume, int startOffset, int player) {
     if (!AudioDevice::instance_->IsOpen() || SoundManager::instance_ == 0 || !IsNotEmpty(name)) {
         return handle;
     }
-    return Play(AudioDevice::instance_->fn_80049B74(name), volume, startOffset, -1);
+    return Play(AudioDevice::instance_->GetSoundId(name), volume, startOffset, -1);
 }
 
 SoundHandle Play(unsigned int sound, float volume, int startOffset, int player) {
@@ -93,7 +93,7 @@ SoundHandle Play(const char* name, const Vector3& position, float volume, int st
         if (!IsNotEmpty(name)) {
             return handle;
         }
-        SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(AudioDevice::instance_->fn_80049B74(name));
+        SoundCore* core = SoundManager::instance_->GetEmptySoundBuffer(AudioDevice::instance_->GetSoundId(name));
         if (core == 0) {
             return handle;
         }

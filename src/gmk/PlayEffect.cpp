@@ -87,7 +87,7 @@ void PlayEffect::Slot6() {
             if (strcmp(token, "MODEL") == 0) {
                 mModel = new (MEMORY_TAG_12, "", "", 0) atn::Model(8, 0x20);
                 mModel->LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(mModel, &csv);
+                ReadModelAttributes(mModel, &csv);
             } else if (strcmp(token, "EFF") == 0) {
                 for (int i = 0; i < 2; i++) {
                     if (strlen(csv.GetNextCell()) != 0) {

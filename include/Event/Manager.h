@@ -172,7 +172,7 @@ public:
     void fn_804805B4();                       // 0x804805B4
     void fn_804805F0(Sequence* sequence, unsigned int flags);  // 0x804805F0: creates the map and the characters
     void fn_804814F8();                       // 0x804814F8: updates the black mask
-    int fn_80481654();                        // 0x80481654: is the black mask running
+    int IsBlackMaskActive();                  // 0x80481654, name descriptive: is the black mask running
     int fn_80481668();                        // 0x80481668: is it closing
     void fn_8048169C(int now);                // 0x8048169C: ends the black mask
     void fn_804816F4();                       // 0x804816F4: starts the flash of the event start
@@ -252,7 +252,7 @@ public:
 
     static Manager* GetInstance() { return s_Instance; }  // weak at 0x8000DB1C
     // Inlined in 0x80221FA4: the times of the multi audio and of the event that its delay is made from.
-    Sequence* fn_80112F54() const { return mSequence; }   // weak at 0x80112F54
+    Sequence* GetCurrentSequence() const { return mSequence; }  // weak at 0x80112F54, name descriptive
     int fn_801130F4() const { return mSkip; }             // weak at 0x801130F4
     std::string fn_80222A38() const { return mUnk1E7C; }  // weak at 0x80222A38
 

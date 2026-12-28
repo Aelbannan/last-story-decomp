@@ -481,7 +481,7 @@ int fn_8021BFA0(wchar_t* text, int condition, int argument) {
             if (argument == 0) {
                 atn::swprintf(text, format, name);
             } else {
-                const ArmsParam* weapon = fn_80206B14(0, argument + 300);
+                const ArmsParam* weapon = GetArmsParam(0, argument + 300);
                 if (weapon == 0) {
                     break;
                 }
@@ -495,7 +495,7 @@ int fn_8021BFA0(wchar_t* text, int condition, int argument) {
             atn::swprintf(text, format, GetArgumentText(sArguments6, argument));
             return 1;
         case 20: {
-            const CharaIdTable* table = 0;
+            const db::CharaIdTable* table = 0;
             for (unsigned int i = 0; i < db::GetCharaIdTableSize(); i++) {
                 table = db::GetCharaIdTableFromIndex(i);
                 if (strlen(table->mUnk10) >= 13) {
@@ -622,7 +622,7 @@ int fn_8021C6A4(wchar_t* text, const db::wp::SP* sp) {
                     break;
             }
             if (skill->mShowsRate != 0) {
-                if (atn::fn_8006BA30() == 2 || atn::fn_8006BA30() == 3) {
+                if (atn::GetLangType() == 2 || atn::GetLangType() == 3) {
                     atn::swprintf(text, L"%s(%d %%)", text, sp->mUnk10);
                 } else {
                     atn::swprintf(text, L"%s(%d%%)", text, sp->mUnk10);

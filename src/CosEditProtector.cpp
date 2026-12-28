@@ -249,7 +249,7 @@ void CosEditProtector::VFunc05(MapTask* map) {
         LayoutPart* part = &mUnk50[i];
         if (part->mAnime != 0) {
             part->mAnime->SetTaskPause(0);
-            fn_805113EC(part->mAnime, 1, sBoardParams[i].mUnk00, 0, 0.0f);
+            StartLayoutAnime(part->mAnime, 1, sBoardParams[i].mUnk00, 0, 0.0f);
         }
     }
 
@@ -320,57 +320,57 @@ void CosEditProtector::VFunc05(MapTask* map) {
         mUnkAF8[i]->SetVisible(0);
     }
 
-    fn_805113EC(mUnkACC, 1, 4.0f, 0, 0.0f);
-    fn_805113EC(mUnkAD0, 1, 4.0f, 0, 0.0f);
-    fn_805113EC(mUnkAD4, 1, 0.0f, 0, 0.0f);
-    fn_805113EC(mUnkAD8, 1, 0.0f, 0, 0.0f);
-    fn_805113EC(mUnkADC, 1, 0.0f, 0, 0.0f);
-    fn_805113EC(mUnkAE0, 1, 0.0f, 0, 0.0f);
-    fn_805113EC(mUnkB0C, 1, 0.0f, 0, 0.0f);
-    fn_805113EC(mUnkB10, 1, 0.0f, 0, 0.0f);
-    fn_805115D4(mUnkB84, 1, 0.0f, 0, 1.0f);
-    fn_805113EC(mUnkB18, 1, 0.0f, 0, 1.0f);
-    fn_805115D4(mUnkB1C, 1, 0.0f, 0, 1.0f);
-    fn_805115D4(mUnkB20, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnkACC, 1, 4.0f, 0, 0.0f);
+    StartLayoutAnime(mUnkAD0, 1, 4.0f, 0, 0.0f);
+    StartLayoutAnime(mUnkAD4, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mUnkAD8, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mUnkADC, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mUnkAE0, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mUnkB0C, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mUnkB10, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mUnkB84, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnkB18, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnkB1C, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnkB20, 1, 0.0f, 0, 1.0f);
     for (int i = 0; i < 3; i++) {
         if (mUnk108[i].mUnk34 != 0) {
-            fn_805113EC(mUnk108[i].mUnk34, 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mUnk108[i].mUnk34, 1, 0.0f, 0, 0.0f);
         }
         if (mUnk108[i].mUnk38 != 0) {
-            fn_805114D8(mUnk108[i].mUnk38, 1, 100.0f, 0, 0.0f);
+            StartLayoutAnime(mUnk108[i].mUnk38, 1, 100.0f, 0, 0.0f);
         }
         for (int j = 0; j < 13; j++) {
-            fn_805114D8(mUnk108[i].mUnk00[j], 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mUnk108[i].mUnk00[j], 1, 0.0f, 0, 0.0f);
         }
     }
-    fn_805113EC(mUnkB90, 1, 0.0f, 1, 1.0f);
+    StartLayoutAnime(mUnkB90, 1, 0.0f, 1, 1.0f);
     for (int i = 0; i < 9; i++) {
-        fn_805114D8(mUnkB94[i], 1, 0.0f, 0, 0.0f);
+        StartLayoutAnime(mUnkB94[i], 1, 0.0f, 0, 0.0f);
     }
     for (int i = 0; i < 10; i++) {
         for (int j = 0; j < 8; j++) {
-            fn_805114D8(mUnkBB8[i][j], 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mUnkBB8[i][j], 1, 0.0f, 0, 0.0f);
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
-            fn_805114D8(mUnkCF8[i][j].mUnk00, 1, 0.0f, 0, 0.0f);
-            fn_805114D8(mUnkCF8[i][j].mUnk04, 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mUnkCF8[i][j].mUnk00, 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mUnkCF8[i][j].mUnk04, 1, 0.0f, 0, 0.0f);
         }
     }
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 4; j++) {
-            fn_805114D8(mUnk10F8[i][j].mUnk00, 1, 0.0f, 0, 0.0f);
-            fn_805114D8(mUnk10F8[i][j].mUnk04, 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mUnk10F8[i][j].mUnk00, 1, 0.0f, 0, 0.0f);
+            StartLayoutAnime(mUnk10F8[i][j].mUnk04, 1, 0.0f, 0, 0.0f);
         }
     }
     for (int i = 0; i < 32; i++) {
-        fn_805114D8(mUnk12F8[i], 1, 0.0f, 0, 0.0f);
+        StartLayoutAnime(mUnk12F8[i], 1, 0.0f, 0, 0.0f);
     }
-    fn_805114D8(mUnk1378, 1, 0.0f, 0, 0.0f);
-    fn_805113EC(mUnkB24, 1, 0.0f, 0, -1.0f);
-    fn_805115D4(mUnkB2C, 1, 0.0f, 0, -1.0f);
-    fn_805115D4(mUnkB30, 1, 0.0f, 0, -1.0f);
+    StartLayoutAnime(mUnk1378, 1, 0.0f, 0, 0.0f);
+    StartLayoutAnime(mUnkB24, 1, 0.0f, 0, -1.0f);
+    StartLayoutAnime(mUnkB2C, 1, 0.0f, 0, -1.0f);
+    StartLayoutAnime(mUnkB30, 1, 0.0f, 0, -1.0f);
 
     mUnkE8 = &mUnk54[11];
     mUnkEC = &mUnk54[12];
@@ -639,7 +639,7 @@ void CosEditProtector::VFunc23() {
                 fn_801D463C(part, mUnk108, mUnk1E8, 9, 12);
                 motion = mUnkEC;
             }
-        } else if (sBoardParams[i].mUnk0C != 0 && fn_8050FD24() && mUnk48->mUnk458 >= 25.0f) {
+        } else if (sBoardParams[i].mUnk0C != 0 && IsActivePage() && mUnk48->mUnk458 >= 25.0f) {
             step = 1.0f;
         }
         VFunc22(part, motion, 7, step);
@@ -648,7 +648,7 @@ void CosEditProtector::VFunc23() {
             position += mUnk1B84;
             atn::Matrix3x4 matrix(part->FindInstance()->mMtx);
             matrix.SetTranslation(position);
-            part->FindInstance()->fn_8009EE30(matrix);
+            part->FindInstance()->SetMatrix(matrix);
         }
         VFunc20(part, "reference");
         VFunc19(part, "reference");
@@ -684,9 +684,9 @@ void CosEditProtector::VFunc23() {
         }
     }
 
-    fn_8051125C(&mUnk50[3], mUnkB0C, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    fn_8051125C(&mUnk50[3], mUnkB10, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    fn_8051125C(&mUnk50[10], mUnkB18, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(&mUnk50[3], mUnkB0C, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(&mUnk50[3], mUnkB10, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(&mUnk50[10], mUnkB18, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
     fn_801D3DF4();
 
     if (mUnkADC != 0 && mUnkADC->GetModel() != 0) {
@@ -715,8 +715,8 @@ void CosEditProtector::VFunc23() {
             int id = Inventory::instance_->fn_8044493C(icon->mUnk08);
             const db::Item* item = db::GetItem(id);
             if (icon->mUnk08 == 31) {
-                mUnkAE0->GetModel()->SetVariableString("colorName", fn_80116FC0(0, 10048));
-                mUnkAE0->GetModel()->SetVariableString("colorNameSub", fn_80116FC0(0, 10048));
+                mUnkAE0->GetModel()->SetVariableString("colorName", GetMenuText(0, 10048));
+                mUnkAE0->GetModel()->SetVariableString("colorNameSub", GetMenuText(0, 10048));
                 mUnkAE0->GetModel()->SetVariableString("itemName00", L"");
                 mUnkAE0->GetModel()->SetVariableString("itemName01", L"");
             } else if (color != 0 && item != 0 && Inventory::instance_->GetItemNum(id) > 0) {
@@ -741,13 +741,13 @@ void CosEditProtector::VFunc23() {
                     if (icon->mUnk0C != 0) {
                         icon->mUnk00->SetVisible(1);
                         icon->mUnk04->SetVisible(0);
-                        fn_805112AC(&mUnk50[mUnkB8C], icon->mUnk00, atn::Vector3(0.0f, 0.0f, 0.0f),
-                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk00, atn::Vector3(0.0f, 0.0f, 0.0f),
+                                   atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     } else {
                         icon->mUnk00->SetVisible(0);
                         icon->mUnk04->SetVisible(1);
-                        fn_805112AC(&mUnk50[mUnkB8C], icon->mUnk04, atn::Vector3(0.0f, 0.0f, 0.0f),
-                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk04, atn::Vector3(0.0f, 0.0f, 0.0f),
+                                   atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     }
                 } else {
                     icon->mUnk00->SetVisible(0);
@@ -764,15 +764,15 @@ void CosEditProtector::VFunc23() {
                     if (icon->mUnk0C != 0) {
                         icon->mUnk00->SetVisible(1);
                         icon->mUnk04->SetVisible(1);
-                        fn_805112AC(&mUnk50[mUnkB8C], icon->mUnk00, atn::Vector3(0.0f, 0.0f, 0.0f),
-                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-                        fn_805112AC(&mUnk50[mUnkB8C], icon->mUnk04, atn::Vector3(0.0f, 0.0f, 0.0f),
-                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk00, atn::Vector3(0.0f, 0.0f, 0.0f),
+                                   atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk04, atn::Vector3(0.0f, 0.0f, 0.0f),
+                                   atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     } else {
                         icon->mUnk00->SetVisible(0);
                         icon->mUnk04->SetVisible(1);
-                        fn_805112AC(&mUnk50[mUnkB8C], icon->mUnk04, atn::Vector3(0.0f, 0.0f, 0.0f),
-                                    atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                        PlaceAnime(&mUnk50[mUnkB8C], icon->mUnk04, atn::Vector3(0.0f, 0.0f, 0.0f),
+                                   atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     }
                 } else {
                     icon->mUnk00->SetVisible(0);
@@ -782,8 +782,8 @@ void CosEditProtector::VFunc23() {
         }
     }
 
-    int playerType = fn_801CF334() != 0 ? fn_801CF334()->mUnk4C : -1;
-    CharaTask* chara = fn_801CF334() != 0 ? fn_801CF334()->mUnk48 : 0;
+    int playerType = GetEditChara() != 0 ? GetEditChara()->mUnk4C : -1;
+    CharaTask* chara = GetEditChara() != 0 ? GetEditChara()->mUnk48 : 0;
     if (chara == 0 && playerType < 0) {
         chara = PlayerManager::instance_->GetCharaTop();
         playerType = db::GetPlayerTypeFromCharaId(chara->mCharaId);
@@ -794,12 +794,12 @@ void CosEditProtector::VFunc23() {
         if (statusTask != 0) {
             atn::D2ARect rect;
             rect = statusTask->GetRect("null_status");
-            mUnkB10->GetModel()->fn_801F4728("basePos", rect);
+            mUnkB10->GetModel()->SetVRect("basePos", rect);
         }
         if (mUnk484.size() == 0 && mUnkA88 <= 0 && !fn_801CE4CC()) {
             fn_80511AE0(mUnkB10->GetModel(), status, playerType, HasOwnStatus(chara) ? 0 : 1);
             fn_801E714C(playerType, mUnkACC->GetModel());
-            const CharaIdTable* name = fn_802091E8(playerType);
+            const db::CharaIdTable* name = fn_802091E8(playerType);
             if (name != 0 && mUnkB0C != 0 && mUnkB0C->GetModel() != 0) {
                 mUnkB0C->GetModel()->SetVariableString("nowName", name->mShortName);
                 mUnkB0C->GetModel()->SetVariableString("nowNameSub", name->mShortName);
@@ -829,8 +829,8 @@ void CosEditProtector::VFunc23() {
         if (palette != 0) {
             for (int i = 0; i < 9; i++) {
                 mUnkB94[i]->SetVisible(1);
-                fn_805112AC(&mUnk50[mUnkB8C], mUnkB94[i], atn::Vector3(0.0f, 0.0f, 0.0f),
-                            atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                PlaceAnime(&mUnk50[mUnkB8C], mUnkB94[i], atn::Vector3(0.0f, 0.0f, 0.0f),
+                           atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                 if (mUnkAD8 != 0 && mUnkAD8->GetModel() != 0) {
                     atn::D2A_Task* task = mUnkAD8->GetModel();
                     char name[0x40];
@@ -858,12 +858,12 @@ void CosEditProtector::VFunc23() {
     }
     mUnkB18->SetVisible(mUnk7C == 6);
     if (mUnkB8C >= 0 && (mUnk7C == 6 || mUnk7C == 7)) {
-        fn_8051125C(&mUnk50[mUnkB8C], mUnkB18, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
-                    "reference");
+        PlaceAnime(&mUnk50[mUnkB8C], mUnkB18, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                   "reference");
         char name[0x20];
         sprintf(name, "sort_null");
         atn::D2ARect rect = mUnk108[1].mUnk34->GetModel()->GetRect(name);
-        mUnkB18->GetModel()->fn_801F4728("basePos", rect);
+        mUnkB18->GetModel()->SetVRect("basePos", rect);
         mUnkB18->GetModel()->SetVariableFloat("titleType", 4.0f);
         mUnkB18->GetModel()->SetVariableString("string0001(1)(1)", lbl_8087F1E4->GetText(418));
         mUnkB18->GetModel()->SetVariableString("sortMainName", lbl_8087F1E4->GetText(419));
@@ -943,7 +943,7 @@ void CosEditProtector::VFunc23() {
     }
 
     if (mUnkB84 != 0) {
-        int type = fn_801CF334() != 0 ? fn_801CF334()->mUnk4C : -1;
+        int type = GetEditChara() != 0 ? GetEditChara()->mUnk4C : -1;
         mUnkB84->FreezeTask();
         if (mUnk7C == 2 || mUnk7C == 3) {
             atn::D2ARect rect;
@@ -951,7 +951,7 @@ void CosEditProtector::VFunc23() {
             rect.mField04 = 360.0f;
             rect.mField0C = 1.0f;
             rect.mField08 = 1.0f;
-            mUnkB84->fn_801F4728("basePos", rect);
+            mUnkB84->SetVRect("basePos", rect);
             if (mUnk7C == 3) {
                 int num = mUnkB4C.size();
                 if (num != 0 && mUnk80 < num) {
@@ -963,15 +963,15 @@ void CosEditProtector::VFunc23() {
                         case 2:
                         case 3:
                         case 6:
-                            mUnkB84->GetVars().SetVariableString("sortMainName", fn_80116FC0(0, 401));
+                            mUnkB84->GetVars().SetVariableString("sortMainName", GetMenuText(0, 401));
                             break;
                         case 1:
                         case 4:
                         case 5:
-                            mUnkB84->GetVars().SetVariableString("sortMainName", fn_80116FC0(0, 403));
+                            mUnkB84->GetVars().SetVariableString("sortMainName", GetMenuText(0, 403));
                             break;
                     }
-                    mUnkB84->GetVars().SetVariableString("sortSubName", fn_80116FC0(0, 406));
+                    mUnkB84->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
                     if (mUnkB80 == 1) {
                         mUnkB84->GetVars().SetVariableFloat("sortID", 0.0f);
                         mUnkB84->GetVars().SetVariableFloat("sortSub", 1.0f);
@@ -991,15 +991,15 @@ void CosEditProtector::VFunc23() {
                         case 2:
                         case 3:
                         case 6:
-                            mUnkB84->GetVars().SetVariableString("sortMainName", fn_80116FC0(0, 402));
+                            mUnkB84->GetVars().SetVariableString("sortMainName", GetMenuText(0, 402));
                             break;
                         case 1:
                         case 4:
                         case 5:
-                            mUnkB84->GetVars().SetVariableString("sortMainName", fn_80116FC0(0, 404));
+                            mUnkB84->GetVars().SetVariableString("sortMainName", GetMenuText(0, 404));
                             break;
                     }
-                    mUnkB84->GetVars().SetVariableString("sortSubName", fn_80116FC0(0, 406));
+                    mUnkB84->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
                     if (mUnkB7C == 1) {
                         mUnkB84->GetVars().SetVariableFloat("sortID", 0.0f);
                         mUnkB84->GetVars().SetVariableFloat("sortSub", 1.0f);
@@ -1015,9 +1015,9 @@ void CosEditProtector::VFunc23() {
     if (fn_801D0BAC()) {
         lbl_8087F580->fn_804A65A0(lbl_8087F1E4->GetText(269));
     }
-    if (fn_8050FD24() && mUnk48->mUnk458 >= 25.0f && fn_801CF334() != 0 && fn_801CF334()->mUnk48 != 0) {
+    if (IsActivePage() && mUnk48->mUnk458 >= 25.0f && GetEditChara() != 0 && GetEditChara()->mUnk48 != 0) {
         float offset = 60.0f * lbl_8087F580->fn_804A4280();
-        lbl_8087F580->fn_804A5E40(16, atn::Vector3(0.0f, -offset, 0.0f), 0);
+        lbl_8087F580->AddButtonHint(16, atn::Vector3(0.0f, -offset, 0.0f), 0);
     }
 }
 
@@ -1049,7 +1049,7 @@ void CosEditProtector::fn_801D3DF4() {
                     bar->SetVariableFloat("s_hightMax", 210.0f);
                     fn_804A4930(bar, mUnk88, mUnk84, mUnk8C);
                 }
-                fn_805119CC(mUnk108[0].mUnk00[mUnk80 - mUnk88]->GetModel(), 0, &mUnk50[1], &rect, 0);
+                SetPartCursor(mUnk108[0].mUnk00[mUnk80 - mUnk88]->GetModel(), 0, &mUnk50[1], &rect, 0);
             } else {
                 atn::D2A_TaskInstanceBase<32, 8>* bar = mUnk108[0].mUnk38->GetModel();
                 if (bar != 0) {
@@ -1067,7 +1067,7 @@ void CosEditProtector::fn_801D3DF4() {
                     bar->SetVariableFloat("s_hightMax", 270.0f);
                     fn_804A4930(bar, mUnk88, mUnk84, mUnk8C);
                 }
-                fn_805119CC(mUnk108[2].mUnk00[mUnk80 - mUnk88]->GetModel(), 0, &mUnk50[8], &rect, 0);
+                SetPartCursor(mUnk108[2].mUnk00[mUnk80 - mUnk88]->GetModel(), 0, &mUnk50[8], &rect, 0);
             } else {
                 atn::D2A_TaskInstanceBase<32, 8>* bar = mUnk108[2].mUnk38->GetModel();
                 if (bar != 0) {
@@ -1085,13 +1085,13 @@ void CosEditProtector::fn_801D3DF4() {
             int index = mUnk1BB0 == 1 ? mUnk1BA8 : mUnk1BA4;
             sprintf(name, "select_cursor%d", index + 1);
             rect = mUnk108[1].mUnk34->GetModel()->GetRect(name);
-            fn_805119CC(mUnk108[1].mUnk00[index]->GetModel(), 0, &mUnk50[8], &rect, 0);
+            SetPartCursor(mUnk108[1].mUnk00[index]->GetModel(), 0, &mUnk50[8], &rect, 0);
             break;
         }
         case 7:
             sprintf(name, "select_cursor%d", mUnk1BAC + 1);
             rect = mUnk108[1].mUnk34->GetModel()->GetRect(name);
-            fn_805119CC(mUnk108[1].mUnk00[mUnk1BAC]->GetModel(), 0, &mUnk50[8], &rect, 0);
+            SetPartCursor(mUnk108[1].mUnk00[mUnk1BAC]->GetModel(), 0, &mUnk50[8], &rect, 0);
             break;
         case 5:
             cursorType = 2;
@@ -1114,20 +1114,20 @@ void CosEditProtector::fn_801D3DF4() {
         case 11:
             sprintf(name, "list_cursor%d", mUnk1BBC + 1);
             rect = mUnkB2C->GetRect(name);
-            lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+            lbl_8087F580->SetCursor(0, 0, &rect, 0);
             break;
         case 14:
             sprintf(name, "list_cursor%d", mUnk1BC0 + 1);
             rect = mUnkB30->GetRect(name);
-            lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+            lbl_8087F580->SetCursor(0, 0, &rect, 0);
             break;
     }
     if (cursorType == 2 && part != 0 && anime != 0 && mUnkB8C >= 0) {
         mUnkB90->SetVisible(1);
-        fn_8051125C(part, mUnkB90, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+        PlaceAnime(part, mUnkB90, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         if (anime != 0 && anime->GetModel() != 0) {
             atn::D2ARect cursor = anime->GetModel()->GetRect(name);
-            mUnkB90->GetModel()->fn_801F4728("base_pos", cursor);
+            mUnkB90->GetModel()->SetVRect("base_pos", cursor);
         }
     }
 }
@@ -1182,7 +1182,7 @@ void CosEditProtector::VFunc09() {
                     move = 1;
                 }
             } else if (mUnk7C != 13) {
-                if (pad->fn_800A58D0(atn::Pad::PORT_0)) {
+                if (pad->IsClassicController(atn::Pad::PORT_0)) {
                     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_10)) {
                         move = -1;
                     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_11)) {
@@ -1196,7 +1196,7 @@ void CosEditProtector::VFunc09() {
                 NewCampTask::Member* chara = fn_801CDD9C(move);
                 if (chara != 0 && chara->mPlayerType != mUnkD4->mUnk4C) {
                     fn_801CDE14(chara, move);
-                    fn_80117228(10);
+                    PlaySystemSe(10);
                 }
             }
         }
@@ -1255,8 +1255,8 @@ void CosEditProtector::VFunc11(int value) {
         case 1:
             fn_801CE5B0(0, 0);
             mUnkFC = 1;
-            mUnk48->fn_8052DEF0(0);
-            fn_80117228(8);
+            mUnk48->ChangePage(0);
+            PlaySystemSe(8);
             mUnk58 = -1.0f;
             break;
         case 0:
@@ -1270,15 +1270,15 @@ void CosEditProtector::VFunc11(int value) {
         case 2:
             fn_801CE5B0(2, 1);
             mUnkFC = 0;
-            fn_801DD26C(fn_801CF334()->mUnk4C);
-            fn_801E6EF0(fn_801CF334()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
+            fn_801DD26C(GetEditChara()->mUnk4C);
+            fn_801E6EF0(GetEditChara()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
             fn_801E6714();
             break;
         case 3:
             fn_801CE5B0(3, 1);
             mUnkFC = 0;
-            fn_801E07A4(fn_801CF334()->mUnk4C, mUnk1E4);
-            fn_801E6FC8(fn_801CF334()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
+            fn_801E07A4(GetEditChara()->mUnk4C, mUnk1E4);
+            fn_801E6FC8(GetEditChara()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
             fn_801E6B10();
             break;
         case 4:
@@ -1318,7 +1318,7 @@ void CosEditProtector::VFunc11(int value) {
             break;
         case 10:
             if (GameTask::instance_ != 0) {
-                GameTask::instance_->fn_803750E4(231);
+                GameTask::instance_->SetGlobalFlagOnce(231);
             }
             fn_801CE5B0(6, 1);
             mUnkFC = 0;
@@ -1330,7 +1330,7 @@ void CosEditProtector::VFunc11(int value) {
             break;
         case 8: {
             fn_801CE5B0(7, 1);
-            int playerType = fn_801CF334()->mUnk4C;
+            int playerType = GetEditChara()->mUnk4C;
             Inventory::UnkD380* colors = &Inventory::instance_->mUnkD380[playerType];
             int index = fn_8020BE40(colors->mUnk00[fn_80117214(mUnk1BB8)]);
             mUnk1F8 = index % 8;
@@ -1345,10 +1345,10 @@ void CosEditProtector::VFunc11(int value) {
             mUnkFC = 1;
             mUnk88 = 0;
             CharaStatus* status;
-            if (fn_801CF334()->mUnk48 != 0) {
-                status = &fn_801CF334()->mUnk48->mStatus;
+            if (GetEditChara()->mUnk48 != 0) {
+                status = &GetEditChara()->mUnk48->mStatus;
             } else {
-                int playerType = fn_801CF334()->mUnk4C;
+                int playerType = GetEditChara()->mUnk4C;
                 status = &Inventory::instance_->mStatus[playerType];
             }
             int index = fn_8020BF20(status->mUnk231 - 1);
@@ -1385,11 +1385,11 @@ void CosEditProtector::fn_801D4E74(int playerType, atn::D2A_Task* task, int slot
     atn::Vector4 uv;
     std::wstring text;
     if (slot == 0 || slot == 1) {
-        const ArmsParam* weapon = fn_801CFA5C(playerType, slot);
+        const ArmsParam* weapon = GetEquippedWeapon(playerType, slot);
         if (weapon != 0) {
-            const db::Item* item = db::GetItem(fn_80206BE4(weapon));
-            int cell = Inventory::instance_->fn_80444BE8(item);
-            uv = Inventory::instance_->fn_80444C50(cell);
+            const db::Item* item = db::GetItem(GetItemIdByWeapon(weapon));
+            int cell = Inventory::instance_->GetIconCell(item);
+            uv = Inventory::instance_->GetIconUv(cell);
             if (item != 0) {
                 text = item->mName;
             }
@@ -1400,14 +1400,14 @@ void CosEditProtector::fn_801D4E74(int playerType, atn::D2A_Task* task, int slot
         }
     } else if (slot == 2 || slot == 3) {
         int armorSlot = slot - 2;
-        const EquipParam* armor = fn_801CFAA8(playerType, armorSlot);
-        if (armorSlot == 1 && db::IsArmorDress(fn_801CFAA8(playerType, 0))) {
-            armor = fn_801CFAA8(playerType, 0);
+        const EquipParam* armor = GetEquippedArmor(playerType, armorSlot);
+        if (armorSlot == 1 && db::IsArmorDress(GetEquippedArmor(playerType, 0))) {
+            armor = GetEquippedArmor(playerType, 0);
         }
         int id = db::GetItemIdByArmor(armor);
         const db::Item* item = db::GetItem(id);
         int cell = Inventory::instance_->fn_80444B64(id);
-        uv = Inventory::instance_->fn_80444C50(cell);
+        uv = Inventory::instance_->GetIconUv(cell);
         if (item != 0) {
             text = item->mName;
         }
@@ -1415,10 +1415,10 @@ void CosEditProtector::fn_801D4E74(int playerType, atn::D2A_Task* task, int slot
         uv = atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f);
         text = L"\x2015\x2015\x2015\x2015";
     } else {
-        int id = db::GetItemIdByArmor(fn_801CFAA8(playerType, 2));
+        int id = db::GetItemIdByArmor(GetEquippedArmor(playerType, 2));
         const db::Item* item = db::GetItem(id);
         int cell = Inventory::instance_->fn_80444B64(id);
-        uv = Inventory::instance_->fn_80444C50(cell);
+        uv = Inventory::instance_->GetIconUv(cell);
         if (item != 0) {
             text = item->mName;
         }
@@ -1430,13 +1430,13 @@ void CosEditProtector::fn_801D4E74(int playerType, atn::D2A_Task* task, int slot
 void CosEditProtector::VFunc25() {
     switch (mUnk7C) {
         case 2:
-            fn_801DD26C(fn_801CF334()->mUnk4C);
-            fn_801E6EF0(fn_801CF334()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
+            fn_801DD26C(GetEditChara()->mUnk4C);
+            fn_801E6EF0(GetEditChara()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
             fn_801E6714();
             break;
         case 3:
-            fn_801E07A4(fn_801CF334()->mUnk4C, mUnk1E4);
-            fn_801E6FC8(fn_801CF334()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
+            fn_801E07A4(GetEditChara()->mUnk4C, mUnk1E4);
+            fn_801E6FC8(GetEditChara()->mUnk4C, mUnk1E4, mUnk80, mUnk88, 1);
             fn_801E6B10();
             break;
         case 5:

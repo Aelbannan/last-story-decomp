@@ -44,7 +44,7 @@ public:
     void fn_802FB0C4();                                  // flees to a base point
     void fn_802FB6AC(CharaTask* target);                 // starts to tackle
     void fn_802FBA30(CharaTask* target);                 // starts to shoot needles
-    bool fn_802FBE00(CharaTask* target, int nextMode);   // starts to turn; false if it faces the target already
+    bool StartTurn(CharaTask* target, int nextMode);     // 0x802FBE00, name descriptive: starts to turn; false if it faces the target already
     void fn_802FC188();                                  // dies
     void fn_802FC2E0(CharaTask* target);                 // starts to flee
 

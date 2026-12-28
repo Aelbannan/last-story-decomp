@@ -51,7 +51,7 @@ LemonBucket::LemonBucket(atn::Task* parent, const gs::GimmickPoint* point)
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     mUnkF8.Set(0.0f, 0.0f, 1.0f);
-    mUnkF8.fn_80011410(atn::RotMatrixY(mRotation.y));
+    mUnkF8.Transform(atn::RotMatrixY(mRotation.y));
 }
 
 bool LemonBucket::Query() {
@@ -113,7 +113,7 @@ void LemonBucket::LoopExecute() {
     }
     if (mState == 3) {
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         UpdateAnime();
         if (mUnk8CC == 0 && mUnk4D4.GetMotionFrame(0) >= mUnk8D0) {
@@ -150,7 +150,7 @@ void LemonBucket::fn_8042FDBC() {
         rot.z = mRotationRand * RANDOM_RATE() - mRotationRand / 2.0f;
         float speed = mSpeedBase + mSpeedRand * RANDOM_RATE() - mSpeedRand / 2.0f;
         atn::Vector3 vel = mUnkF8 * speed;
-        vel.fn_80011410(atn::EulerMatrix(rot));
+        vel.Transform(atn::EulerMatrix(rot));
         mLemons[i]->ScriptTrigger(&param);
         mLemons[i]->SetPosition(pos);
         mLemons[i]->SetUnk17C(vel);
@@ -165,7 +165,7 @@ void LemonBucket::Draw() {
             return;
         }
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -188,10 +188,10 @@ void LemonBucket::Slot6() {
         }
         if (strcmp(token, "MODEL_BEFORE") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel, &csv);
+            ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "MODEL_AFTER") == 0) {
             mUnk4D4.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mUnk4D4, &csv);
+            ReadModelAttributes(&mUnk4D4, &csv);
         } else if (strcmp(token, "MOTION") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
@@ -242,7 +242,7 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
     switch (mState) {
     case 1:
         mUnk4D4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        fn_803ED5D0(&mUnk4D4);
+        UpdateMotion(&mUnk4D4);
         mUnk4D4.SetMotionFrame(0, 0.0f);
         Update(mModel, 1);
         Update(mUnk4D4, 1);
@@ -259,7 +259,7 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
         mUnk4D4.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
         mUnk4D4.SetMotionFrame(0, mUnk4D4.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
@@ -287,7 +287,7 @@ bool LemonBucket::Slot16(const atn::Vector3& position, const atn::Vector3& direc
         }
         float distSq = diff.GetSquareLength();
         if (distSq > 0.0f) {
-            diff.fn_800F7FF0();
+            diff.Normalize();
         }
         if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
             if (distSq < 400.0f) {
@@ -297,9 +297,9 @@ bool LemonBucket::Slot16(const atn::Vector3& position, const atn::Vector3& direc
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (distSq < 144.0f && player != 0) {
                 atn::Vector3 playerDir(0.0f, 0.0f, 1.0f);
-                playerDir.fn_80011410(atn::RotMatrixY(player->mRotation.y));
-                if (playerDir.fn_801A03E8(diff) >= 0.70710677f) {
-                    return mUnkF8.fn_801A03E8(-diff) < 0.9659258f;
+                playerDir.Transform(atn::RotMatrixY(player->mRotation.y));
+                if (playerDir.Dot(diff) >= 0.70710677f) {
+                    return mUnkF8.Dot(-diff) < 0.9659258f;
                 }
             }
         }

@@ -101,8 +101,8 @@ void MapPartsModel::Slot8(atn::CsvTab& csv) {
 
     atn::Matrix3x4 mtx = atn::TransMatrix(position);
     mtx.Rotate(rotation);
-    mtx.fn_80372754(scale);
-    mModel.fn_80316E38(mtx);
+    mtx.Scale(scale);
+    mModel.SetMatrix(mtx);
     mModel.CalcMatrixStack(0);
 }
 
@@ -124,12 +124,12 @@ void MapPartsModel::Draw() {
     }
 
     if (mCenterCamera != 0) {
-        atn::Matrix3x4 mtx = mModel.fn_80266154();
+        atn::Matrix3x4 mtx = mModel.GetMatrix();
         const atn::Vector3& pos = atn::RenderManager::instance_->GetCamera().GetTarget();
         mtx.m[0][3] = pos.x;
         mtx.m[1][3] = pos.y;
         mtx.m[2][3] = pos.z;
-        mModel.fn_80316E38(mtx);
+        mModel.SetMatrix(mtx);
         mModel.CalcMatrixStack(0);
     }
 
@@ -140,7 +140,7 @@ void MapPartsModel::Draw() {
 
 atn::AABB MapPartsModel::Slot7(atn::AABBTree* tree) {
     atn::AABB box;
-    atn::ModelChunk* chunk = mModel.fn_8000DD04();
+    atn::ModelChunk* chunk = mModel.GetChunk();
     if (chunk != 0) {
         box.mMin = chunk->GetMin();
         box.mMax = chunk->GetMax();

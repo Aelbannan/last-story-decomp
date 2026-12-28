@@ -86,7 +86,7 @@ void PassBoard::Slot8() {
 
 inline void PassBoard::UpdateColli() {
     atn::Vector3 colliPos(-60.0f, 0.0f, 0.0f);
-    colliPos.fn_80011410(atn::EulerMatrix(mRotation));
+    colliPos.Transform(atn::EulerMatrix(mRotation));
     mColli.fn_800575BC(colliPos, mRotation, mUnk854);
 }
 
@@ -103,7 +103,7 @@ void PassBoard::LoopExecute() {
     for (int i = 0; i < 5; i++) {
         if (mUnk864[i].mUnk04 != 0 && mUnk864[i].mUnk00 != 0) {
             atn::Vector3 pos = atn::GetTranslation(mUnk864[i].mUnk00->mMtx);
-            pos.fn_80011410(mUnk864[i].mUnk04->mMtx);
+            pos.Transform(mUnk864[i].mUnk04->mMtx);
             if (fabsf(pos.y) < fabsf(minY)) {
                 minY = pos.y;
             }
@@ -117,7 +117,7 @@ void PassBoard::LoopExecute() {
             mUnk860 = i;
             if (prevState != i && i == 2) {
                 atn::Vector3 sePos(-60.0f, 0.0f, 0.0f);
-                sePos.fn_80011410(atn::EulerMatrix(mRotation));
+                sePos.Transform(atn::EulerMatrix(mRotation));
                 PlaySE(sePos);
             }
             break;
@@ -139,12 +139,12 @@ void PassBoard::LoopExecute() {
     alpha = MIN(MAX(alpha, 0.0f), 1.0f);
 
     for (int i = 0; i < 2; i++) {
-        atn::Material* mat = mModel.fn_80092954(mUnk88C[i]);
+        atn::Material* mat = mModel.FindMaterial(mUnk88C[i]);
         if (mat != 0) {
             atn::Color color(mat->GetUnk18());
             color.a = alpha;
             mat->SetUnk18(color);
-            mat->fn_8007FAF0(3);
+            mat->SetPixelMode(3);
         }
     }
 
@@ -164,7 +164,7 @@ void PassBoard::LoopExecute() {
 
 void PassBoard::Draw() {
     if (GetCurrentModel() != 0) {
-        fn_803ED774(GetCurrentModel());
+        DrawModel(GetCurrentModel());
     }
 }
 
@@ -181,7 +181,7 @@ void PassBoard::Slot6() {
         }
         if (strcmp(token, "MODEL") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel, &csv);
+            ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "COLLI_BOX") == 0) {
             mUnk83C = atn::atof(csv.GetNextCell());
             mUnk840 = atn::atof(csv.GetNextCell());

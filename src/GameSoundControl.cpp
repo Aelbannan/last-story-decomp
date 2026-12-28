@@ -96,7 +96,7 @@ void GameSoundControl::LoopExecute() {
         if (!game->IsQueriedTask() || game->mNextSceneInfo.mUnk2C != 0) {
             mute = 1;
         }
-        if (Config::instance_->mUnk48C.fn_80124B60() != 0) {
+        if (Config::instance_->mUnk48C.IsPadDisable() != 0) {
             atn::FadeColor* fadeColor = GameTask::instance_->GetFadeColor();
             if (fadeColor->mActive != 0 && (fadeColor->mDepth < -1.0f || isSpecialMap != 0)) {
                 if ((fadeColor->IsFadeIn() && fadeColor->mTime - fadeColor->mStart <= 0) ||
@@ -118,7 +118,7 @@ void GameSoundControl::LoopExecute() {
                 case 7:
                     continue;
                 }
-                atn::SoundManager::instance_->fn_800D03AC(i, 0.0f, 5);
+                atn::SoundManager::instance_->SetCategoryVolume(i, 0.0f, 5);
             }
         } else {
             for (int i = 0; i < 9; i++) {
@@ -130,7 +130,7 @@ void GameSoundControl::LoopExecute() {
                 case 7:
                     continue;
                 }
-                atn::SoundManager::instance_->fn_800D03AC(i, 1.0f, 5);
+                atn::SoundManager::instance_->SetCategoryVolume(i, 1.0f, 5);
             }
         }
     }

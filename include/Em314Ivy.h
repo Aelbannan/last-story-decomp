@@ -45,7 +45,7 @@ public:
     atn::Vector3 mUnk14D4;         // +0x14D4, rotation of the set point (0x80310378)
     float mUnk14E0;                // +0x14E0, square of the distance to the target (0x80312734)
     CharaTask* mUnk14E4;           // +0x14E4, caught character (0x803131AC)
-    const atn::Matrix3x4* mUnk14E8;  // +0x14E8, node "catch_point" that holds it (0x803131F4)
+    atn::Matrix3x4* mUnk14E8;        // +0x14E8, node "catch_point" that holds it (0x803131F4)
     int mSkillId;                  // +0x14EC, "SkillId"
     int mHideWaitFrame;            // +0x14F0, "HideWaitFrame"
     int mReleaseWaitFrame;         // +0x14F4, "ReleaseWaitFrame"

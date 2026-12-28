@@ -67,10 +67,10 @@ inline void LastCocoonEgg::ReleaseChara() {
         if (mUnk1908->IsUnkD()) {
             atn::Vector3 direction = mUnk1908->mPosition - mPosition;
             direction.y = 0.0f;
-            direction.fn_800F7FF0();
+            direction.Normalize();
             direction *= 8.0f;
             mUnk1908->mUnk6B8 = direction;
-            mUnk1908->fn_8015AC48(-1);
+            mUnk1908->StartRelease(-1);
         } else {
             mUnk1908->SetUnkF1C(0);
         }
@@ -99,9 +99,9 @@ inline void LastCocoonEgg::SetCaughtChara(CharaTask* chara) {
     if (chara != 0 && mUnk1904 != 0) {
         atn::Vector3 direction = chara->mPosition - mPosition;
         direction.y = 0.0f;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         mUnk18EC = mUnk1908->GetPosition() - direction * 30.0f;
-        mUnk18F8 = atn::fn_80011034(direction);
+        mUnk18F8 = atn::GetRotationFromDirection(direction);
         mUnk18BC = atn::TransMatrix(mUnk18EC);
         RotateYXZ(mUnk18BC, mUnk18F8);
         mUnk1914 = mUnk1908->mPosition;
@@ -121,10 +121,10 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk190C(0), mUnk1910(0), mUnk1914(0.0f, 0.0f, 0.0f), mUnk194C(2), mUnk1980(0), mUnk1984(0),
       mUnk2558(0), mUnk255C(0.1f), mDebugDisp(0), mThrowPower(40.0f), mGrowScaling(1) {
     mUnk12A5_40 = 1;
-    GetStatus()->mUnkE8.fn_802660FC(0x10);
-    GetStatus()->mUnkE8.fn_802660FC(2);
-    GetStatus()->mUnkE8.fn_802660FC(8);
-    GetStatus()->mUnkE8.fn_802660FC(0x20);
+    GetStatus()->mUnkE8.SetParamFlag(0x10);
+    GetStatus()->mUnkE8.SetParamFlag(2);
+    GetStatus()->mUnkE8.SetParamFlag(8);
+    GetStatus()->mUnkE8.SetParamFlag(0x20);
     Event::String path("database/chara/special/");
     Event::String name("db_last_cocoon.csv");
     Event::String text(point->mUserData);
@@ -388,9 +388,9 @@ void LastCocoonEgg::DamagedSub(AttackInfo& info) {
     mUnk1924--;
     if (mUnk1924 < 0) {
         fn_80456F94();
-        atn::Vector3 position = fn_80148B0C(0)->mPosition;
+        atn::Vector3 position = GetDamageSphere(0)->mPosition;
         position += atn::Vector3(0.0f, 15.0f, 0.0f);
-        lbl_8087F8A8->fn_8054D798(0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
+        lbl_8087F8A8->AddPopup(0, L"Shield Break!!", position, 0, 0, 1, 0, 0, 0, 1, -1, -1);
     } else {
         PlayGuardEffect();
         info.mUnk64.mAmount = 0;
@@ -412,7 +412,7 @@ atn::Vector3 LastCocoonEgg::GetTargetPosition(int a) const {
 
 void LastCocoonEgg::fn_80454D4C() {
     if (mUnk14E4 != 0) {
-        mUnk14EC.fn_80316E38(mUnk18BC);
+        mUnk14EC.SetMatrix(mUnk18BC);
         mUnk14EC.ResetLodNo();
         mUnk14EC.UpdateMotion(1);
         mUnk14EC.CalcMatrixStack(0);
@@ -443,7 +443,7 @@ void LastCocoonEgg::fn_80454F08() {
             mScale = atn::Lerp(mScale, scale, mUnk14D4);
         }
     }
-    fn_80144710();
+    CalcBaseMatrix();
     mModel.ResetLodNo();
     mModel.CalcMatrixStack(0);
 }
@@ -466,7 +466,7 @@ void LastCocoonEgg::fn_8045531C() {
             }
             color.a = 1.0f;
         }
-        mModel.fn_80094958("light", color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
+        mModel.SetMaterialColor("light", color, atn::Color(material->GetUnk20()), atn::Color(material->GetUnk1C()));
     }
 }
 
@@ -493,8 +493,8 @@ void LastCocoonEgg::fn_80455638() {
                     float amount = MIN(50.0f * state.mCount, state.mChara->mStatus.mHP - 1.0f);
                     result.mKind = 1;
                     result.mAmount = amount;
-                    state.mChara->mStatus.fn_8012DF7C(result.mAmount, 0, 0);
-                    BattleTask::instance_->fn_80108C10(result,
+                    state.mChara->mStatus.ApplyDamage(result.mAmount, 0, 0);
+                    BattleTask::instance_->PopupDamage(result,
                                                        state.mChara->mPosition + atn::Vector3(0.0f, 15.0f, 0.0f), this,
                                                        state.mChara, 0, 0);
                     atn::EffectManager::instance_->PlayEfp(mUnk1988, &state.mChara->mModel, 1.0f);
@@ -518,11 +518,11 @@ void LastCocoonEgg::fn_80455638() {
             DrainEffect* effect = &mDrainEffects[i];
             atn::Vector3 move = effect->mTarget - effect->mStart;
             move.y = 0.0f;
-            move.fn_800F7FF0();
+            move.Normalize();
             atn::Vector3 rest = effect->mTarget - effect->mPosition;
             rest.y = 0.0f;
             if (rest.GetSquareLength() < 1.5f * 1.5f) {
-                move *= rest.fn_8000D3A4();
+                move *= rest.GetLength();
             } else {
                 move *= 1.5f;
             }
@@ -535,10 +535,10 @@ void LastCocoonEgg::fn_80455638() {
                 Battle::ApplyResult result;
                 result.mKind = 1;
                 result.mAmount = -effect->mAmount;
-                atn::Vector3 position = fn_80148B0C(0)->mPosition;
+                atn::Vector3 position = GetDamageSphere(0)->mPosition;
                 position += atn::Vector3(0.0f, 15.0f, 0.0f);
-                mStatus.fn_8012DF7C(result.mAmount, 0, 0);
-                BattleTask::instance_->fn_80108C10(result, position, this, this, 0, 0);
+                mStatus.ApplyDamage(result.mAmount, 0, 0);
+                BattleTask::instance_->PopupDamage(result, position, this, this, 0, 0);
                 effect->mUsed = 0;
             }
         }
@@ -558,7 +558,7 @@ void LastCocoonEgg::fn_80455E20() {
     for (unsigned int i = 0; i < mPlayerStates.size(); i++) {
         float length = (mPlayerStates[i].mChara->mPosition - mPosition).GetSquareLength();
         if (length > maxLength) {
-            if (!mPlayerStates[i].mChara->mStatus.fn_8013A16C(0x20000)) {
+            if (!mPlayerStates[i].mChara->mStatus.CheckCondition(0x20000)) {
                 maxLength = length;
                 target = mPlayerStates[i].mChara;
             }
@@ -655,15 +655,15 @@ void LastCocoonEgg::fn_804562E4() {
         for (int i = 0; i < 6; i++) {
             float angle = 2.0f * (float)M_PI * i / 6.0f;
             atn::Vector3 front = atn::GetFront(mRotation);
-            front.fn_80011410(atn::RotMatrixY(angle));
-            atn::Matrix3x4 matrix = atn::EulerMatrix(atn::fn_80011034(front));
+            front.Transform(atn::RotMatrixY(angle));
+            atn::Matrix3x4 matrix = atn::EulerMatrix(atn::GetRotationFromDirection(front));
             const db::Skill* skill = db::GetSkill(0x5AC);
             for (int j = 0; j < skill->mEffect.mUnk34; j++) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-                direction.fn_80011410(
+                direction.Transform(
                     atn::RotMatrixY(atn::math::DegreeToRadian(mStatus.mUnkE8.mUnk2C) * RANDOM_RATE()));
-                direction.fn_80011410(atn::RotMatrixZ(2.0f * (float)M_PI * RANDOM_RATE()));
-                direction.fn_80011410(matrix);
+                direction.Transform(atn::RotMatrixZ(2.0f * (float)M_PI * RANDOM_RATE()));
+                direction.Transform(matrix);
                 atn::Vector3 position = GetCenter();
                 atn::ColliEntry entry;
                 atn::ColliSegment segment;
@@ -768,10 +768,10 @@ void LastCocoonEgg::fn_80457E98() {
             mUnk14E8 = 0;
             mUnk14E4 = 0;
         }
-        if (atn::fn_80011220(mUnk14EC.GetMotionFrame(0) - 24.0f) < FLT_EPSILON && mUnk1908 != 0) {
+        if (atn::Abs(mUnk14EC.GetMotionFrame(0) - 24.0f) < FLT_EPSILON && mUnk1908 != 0) {
             atn::Vector3 direction = atn::GetFront(mRotation) * mThrowPower;
-            mUnk1908->fn_8015AC48(-1);
-            mUnk1908->fn_8015E7A0(direction, 0x39, 0);
+            mUnk1908->StartRelease(-1);
+            mUnk1908->StartKnockdown(direction, 0x39, 0);
             mUnk1908 = 0;
         }
     }

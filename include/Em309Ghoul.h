@@ -114,8 +114,8 @@ public:
     bool mUnk1668;                  // +0x1668, 0x802FC950
     bool mUnk1669;                  // +0x1669, 0x802FC954
     bool mUnk166A;                  // +0x166A, 0x802FC958
-    const CharaParam* mUnk166C;     // +0x166C, "em_dg010Boss" (0x802FCECC)
-    const CharaParam* mUnk1670;     // +0x1670, "em_dg010Boss_B" (0x802FCEE0)
+    CharaParam* mUnk166C;           // +0x166C, "em_dg010Boss" (0x802FCECC)
+    CharaParam* mUnk1670;           // +0x1670, "em_dg010Boss_B" (0x802FCEE0)
     atn::LH_Xsca mUnk1674[2];       // +0x1674, array built at 0x802FC95C
     bool mUnk1684;                  // +0x1684, 0x802FE51C
     float mUnk1688;                 // +0x1688, 0x802FE528

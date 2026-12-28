@@ -88,24 +88,24 @@ public:
     void fn_80071D80(Texture* texture);                      // 0x80071D80: copies the frame buffer to a texture
     void SetDefaultState();  // 0x80071E04: the name is in LastWorld_tools.rso
 
-    void fn_80072914(int blend);  // 0x80072914: name of the argument descriptive
+    void SetBlendMode(int blend);  // 0x80072914, the names are descriptive
     // 0x80074EC8: sets the texture coordinates and the TEV stages of a material. The flags add stages for shadows (2
     // and 0x10), the texture of a light (4 and 8) and a projected texture (0x20); 1 keeps the numbers of the
     // coordinates fixed.
     void fn_80074EC8(const MaterialChunk* material, int flags, CoverageMap* light0, CoverageMap* light1,
                      const ModelBase::Unk208* projection);
 
-    // Sets the viewport and the scissor box to the whole screen. The name is unknown.
-    void fn_80075DEC();                                         // 0x80075DEC
-    void fn_80075F58(int x, int y, int width, int height);      // 0x80075F58: the same for a part of the screen
+    // Sets the viewport and the scissor box to the whole screen. The name is descriptive.
+    void ResetViewport();                                       // 0x80075DEC
+    void SetViewport(int x, int y, int width, int height);      // 0x80075F58, name descriptive: the same for a part of the screen
     void fn_800760BC(int x, int y, int width, int height);      // 0x800760BC: sets the scissor box
     void fn_800760D0();                                         // 0x800760D0: sets it back to the viewport
     static int fn_800760E8(int numVertices, int primitive);     // 0x800760E8: number of primitives
     void fn_80076174(int enable);                               // 0x80076174: vertical filter of the copies
-    void fn_800761A8();                                         // 0x800761A8: applies the states that have changed
-    void fn_800763C0(int map, const Texture* texture);          // 0x800763C0
-    // Loads a texture unless it is already in that map. The name is unknown.
-    void fn_800763FC(const GXTexObj* texture, int map);         // 0x800763FC
+    void ApplyRenderStates();                                   // 0x800761A8, name descriptive: applies the states that have changed
+    void SetTexture(int map, const Texture* texture);           // 0x800763C0, name descriptive
+    // Loads a texture unless it is already in that map. The name is descriptive.
+    void LoadTexObj(const GXTexObj* texture, int map);          // 0x800763FC
     void fn_8007642C(int index, const Light* light);            // 0x8007642C: loads a light, with a highlight for 0
     void SetRenderState(StateType type, int value);             // 0x80076760
     void fn_80076A28(const RenderState& state);                 // 0x80076A28: sets all states at once

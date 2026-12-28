@@ -4,8 +4,10 @@
 
 #include "atn/ptr_string.h"
 
+namespace db {
+
 // Voices of one character (/boot/voice_table.csv, parser 0x8021F47C). sizeof 0x17C. A character keeps its
-// record at +0x7C. The type name is descriptive.
+// record at +0x7C. LastWorld_tools.rso has the class name with its namespace.
 struct VoiceTable {
     enum { VOICE_NUM = 43, UNK_NUM = 8 };
 
@@ -17,7 +19,9 @@ struct VoiceTable {
     int mUnk15C[UNK_NUM];                              // +0x15C
 };
 
+}  // namespace db
+
 void fn_8021F47C();                               // reads /boot/voice_table.csv
-const VoiceTable* fn_8021FC00(const char* name);  // by the number in the name, 0 if there is none
+const db::VoiceTable* fn_8021FC00(const char* name);  // by the number in the name, 0 if there is none
 
 #endif  // DB_VOICETABLE_H

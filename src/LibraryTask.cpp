@@ -80,11 +80,11 @@ bool LibraryTask::Query() {
         return false;
     }
     LoadTable(mTable.GetBuffer(), mTable.GetSize(), 0);
-    fn_804A39EC(mLogo, 0.0f, 1, 1.0f, 0);
+    StartTextLayout(mLogo, 0.0f, 1, 1.0f, 0);
     mLogo->FreezeTask();
-    fn_804A39EC(mListBase, 0.0f, 1, 1.0f, 0);
-    fn_804A39EC(mArrowL, 0.0f, 1, -1.0f, 0);
-    fn_804A39EC(mArrowR, 0.0f, 1, -1.0f, 0);
+    StartTextLayout(mListBase, 0.0f, 1, 1.0f, 0);
+    StartTextLayout(mArrowL, 0.0f, 1, -1.0f, 0);
+    StartTextLayout(mArrowR, 0.0f, 1, -1.0f, 0);
     fn_804A3A68(mScrollBar, 0.0f, 1, 1.0f, 0);
     mListBase->FreezeTask();
     for (int i = 0; i < ROW_MAX; i++) {
@@ -112,7 +112,7 @@ void LibraryTask::LoopExecute() {
                 atn::SE::Play(sSoundNames[0], 1.0f, 0, -1);
                 ChangeState(STATE_BOOK);
             } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-                fn_80117228(2);
+                PlaySystemSe(2);
                 ChangeState(STATE_CLOSE);
             }
             break;
@@ -323,13 +323,13 @@ bool BookTask::Query() {
             return false;
         }
         LoadPages(mFile.GetBuffer(), mFile.GetSize());
-        fn_804A39EC(mBase, 0.0f, 1, 1.0f, 0);
+        StartTextLayout(mBase, 0.0f, 1, 1.0f, 0);
         mBase->GetVars().SetVariableFloat("fade", 0.0f);
         mBase->FreezeTask();
         for (int i = 0; i < LAYOUT_MAX; i++) {
-            fn_804A39EC(mLeft[i], 0.0f, 1, 1.0f, 0);
+            StartTextLayout(mLeft[i], 0.0f, 1, 1.0f, 0);
             mLeft[i]->FreezeTask();
-            fn_804A39EC(mRight[i], 0.0f, 1, 1.0f, 0);
+            StartTextLayout(mRight[i], 0.0f, 1, 1.0f, 0);
             mRight[i]->FreezeTask();
         }
         mLoadState = 1;
@@ -376,11 +376,11 @@ void BookTask::ChangeState(int state) {
     switch (state) {
         case STATE_NEXT:
             mFlashR = 10;
-            mBase->fn_803D2A54();
+            mBase->ResetTimer();
             break;
         case STATE_PREVIOUS:
             mFlashL = 10;
-            mBase->fn_803D213C();
+            mBase->SetTimerEnd();
             break;
     }
 }
@@ -388,7 +388,7 @@ void BookTask::ChangeState(int state) {
 void BookTask::UpdateState() {
     switch (mState) {
         case STATE_FADE_IN:
-            mBase->fn_803D213C();
+            mBase->SetTimerEnd();
             mBase->SetTimerStep(0.0f);
             mFade = 1.0f < mFade + 0.1f ? 1.0f : mFade + 0.1f;
             if (mFade >= 1.0f) {
@@ -396,7 +396,7 @@ void BookTask::UpdateState() {
             }
             break;
         case STATE_FADE_OUT:
-            mBase->fn_803D213C();
+            mBase->SetTimerEnd();
             mBase->SetTimerStep(0.0f);
             mFade = 0.0f > mFade - 0.1f ? 0.0f : mFade - 0.1f;
             if (mFade <= 0.0f) {
@@ -404,7 +404,7 @@ void BookTask::UpdateState() {
             }
             break;
         case STATE_READ:
-            mBase->fn_803D213C();
+            mBase->SetTimerEnd();
             mBase->SetTimerStep(0.0f);
             mFade = 1.0f;
             break;
@@ -480,10 +480,10 @@ void BookTask::DrawPages() {
     mBase->GetVars().SetVariableFloat("strLength", length);
     mBase->GetVars().SetVariableFloat("fade", mFade);
     mBase->GetVars().SetVariableString("bookName", mName.c_str());
-    mBase->fn_801F4CB4("page", mPage + 1, 0);
-    mBase->fn_801F4CB4("pageSdw", mPage + 1, 0);
-    mBase->fn_801F4CB4("pageMax", mPages.size(), 0);
-    mBase->fn_801F4CB4("pageMaxSdw", mPages.size(), 0);
+    mBase->SetVInt("page", mPage + 1, 0);
+    mBase->SetVInt("pageSdw", mPage + 1, 0);
+    mBase->SetVInt("pageMax", mPages.size(), 0);
+    mBase->SetVInt("pageMaxSdw", mPages.size(), 0);
 
     atn::D2ARect leftRect;
     atn::D2ARect rightRect;
@@ -491,9 +491,9 @@ void BookTask::DrawPages() {
     rightRect = mBase->GetRect("page_r");
     for (int i = 0; i < LAYOUT_MAX; i++) {
         mLeft[i]->GetVars().SetVariableFloat("fade", mTextFade);
-        mLeft[i]->fn_801F4728("basePos", leftRect);
+        mLeft[i]->SetVRect("basePos", leftRect);
         mRight[i]->GetVars().SetVariableFloat("fade", mTextFade);
-        mRight[i]->fn_801F4728("basePos", rightRect);
+        mRight[i]->SetVRect("basePos", rightRect);
     }
     Page& page = mPages[mPage];
     mLeft[page.mLeftLayout]->MeltTask();

@@ -62,7 +62,7 @@ bool Chain::Query() {
 }
 
 void Chain::fn_8043B9E0() {
-    mModel.fn_80316E38(atn::TransMatrix(mPosition.x, mPosition.y - 1.4f, mPosition.z));
+    mModel.SetMatrix(atn::TransMatrix(mPosition.x, mPosition.y - 1.4f, mPosition.z));
     mModel.CalcMatrixStack(0, 0);
 
     Node node;
@@ -87,7 +87,7 @@ void Chain::fn_8043B9E0() {
             mNodes[i].mUnk04 = mNodes[i].mUnk1C.GetTranslation();
             if (i < mNodeNum - 1) {
                 atn::Vector3 diff = nodes[i + 1].mUnk1C.GetTranslation() - nodes[i].mUnk1C.GetTranslation();
-                mNodes[i].mUnk58 = diff.fn_8000D3A4();
+                mNodes[i].mUnk58 = diff.GetLength();
             } else {
                 mNodes[i].mUnk58 = 0.0f;
             }
@@ -161,14 +161,14 @@ void Chain::fn_8043C508() {
     pos1 = mtx.GetTranslation();
     atn::Vector3 diff;
     diff = pos1 - pos0;
-    if (diff.fn_8000D3A4() > 0.00001f) {
+    if (diff.GetLength() > 0.00001f) {
         float angle = -atan2f(diff.z, diff.x);
         angle = (float)(M_PI / 2.0) + angle;
         atn::Matrix3x4 modelMtx;
         modelMtx.SetIdentity();
         modelMtx.Translate(mPosition.x, mPosition.y - 1.4f, mPosition.z);
-        modelMtx.fn_80149624(angle);
-        mModel.fn_80316E38(modelMtx);
+        modelMtx.RotateY(angle);
+        mModel.SetMatrix(modelMtx);
         mModel.CalcMatrixStack(0, 0);
         for (int i = 0; i < mNodeNum; i++) {
             mUnk330[i].mUnk1C = *mModel.GetNodeMatrix(mUnk330[i].mUnk00);
@@ -200,9 +200,9 @@ void Chain::fn_8043CA58() {
             Node* n1 = &nodes[i + 1];
             atn::Vector3 diff;
             diff = n1->mUnk04 - n0->mUnk04;
-            float len = diff.fn_8000D3A4();
+            float len = diff.GetLength();
             float delta = 0.9f * (n0->mUnk58 * mUnk33C - len);
-            diff.fn_800F7FF0();
+            diff.Normalize();
             diff *= delta;
             n0->mUnk04 -= diff;
             n1->mUnk04 += diff;
@@ -236,7 +236,7 @@ void Chain::fn_8043CF58() {
     for (int i = 0; i < mNodeNum - 1; i++) {
         atn::Vector3 dir;
         dir = mNodes[i + 1].mUnk04 - mNodes[i].mUnk04;
-        if (dir.fn_8000D3A4() > 0.00001f) {
+        if (dir.GetLength() > 0.00001f) {
             atn::Quaternion qBase;
             atn::Quaternion qResult;
             atn::Quaternion qRot;
@@ -248,14 +248,14 @@ void Chain::fn_8043CF58() {
             } else {
                 prevDir = mNodes[i].mUnk04 - mNodes[i - 1].mUnk04;
             }
-            prevDir.fn_800F7FF0();
-            curDir.fn_800F7FF0();
+            prevDir.Normalize();
+            curDir.Normalize();
 
             atn::Vector3 axis;
             axis = prevDir.CrossProduct(curDir);
-            axis.fn_800F7FF0();
+            axis.Normalize();
 
-            float dot = prevDir.fn_801A03E8(curDir);
+            float dot = prevDir.Dot(curDir);
             if (dot > 1.0f) {
                 dot = 1.0f;
             } else if (dot < -1.0f) {
@@ -270,10 +270,10 @@ void Chain::fn_8043CF58() {
                 } else {
                     mtx = mNodes[i - 1].mUnk1C;
                 }
-                mtx.fn_8010F668();
+                mtx.ClearTranslation();
 
                 qBase = atn::MatrixToQuaternion(mtx);
-                if (axis.fn_8000D3A4() > 0.0f) {
+                if (axis.GetLength() > 0.0f) {
                     qRot = atn::RotQuaternion(axis, angle);
                 } else {
                     qRot.x = 0.0f;
@@ -283,7 +283,7 @@ void Chain::fn_8043CF58() {
                 }
 
                 qResult = qBase * qRot;
-                mtx = atn::fn_80147A08(qResult);
+                mtx = atn::QuatMatrix(qResult);
                 mtx.SetTranslation(mNodes[i].mUnk04);
                 mNodes[i].mUnk1C = mtx;
             } else {

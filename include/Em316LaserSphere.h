@@ -39,7 +39,7 @@ public:
     void fn_80317EA0();  // selects the target
     void fn_80317EF8();  // decides the next action
     void fn_80318594();  // updates the collision capsule
-    atn::Vector3 fn_80318648(CharaTask* chara);  // position of the node "spine1"
+    atn::Vector3 GetSpinePosition(CharaTask* chara);  // 0x80318648, name descriptive: position of the node "spine1"
     void fn_80318720();                          // turns to the target
     PlayerTask* fn_80318A30();                   // first player that attacks the sphere; it moves away from him
     bool fn_80318AA4(PlayerTask* player);        // does this player attack the sphere

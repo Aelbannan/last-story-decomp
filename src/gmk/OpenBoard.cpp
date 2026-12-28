@@ -25,7 +25,7 @@ OpenBoard::~OpenBoard() {}
 
 bool OpenBoard::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         mColli.SetOwner(this);
         return true;
     }
@@ -61,15 +61,15 @@ void OpenBoard::LoopExecute() {
 
     atn::Vector3 max;
     atn::Vector3 min;
-    min = mModel.fn_8000DD04()->GetMin();
-    max = mModel.fn_8000DD04()->GetMax();
+    min = mModel.GetChunk()->GetMin();
+    max = mModel.GetChunk()->GetMax();
     float dx = max.x - min.x;
     if (dx < 0.0f) {
         dx = -dx;
     }
     float halfWidth = dx / 2.0f;
 
-    atn::Matrix3x4 invMtx = atn::GetInverse(mModel.fn_80266154());
+    atn::Matrix3x4 invMtx = atn::GetInverse(mModel.GetMatrix());
     float minDist = mUnk558;
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -107,7 +107,7 @@ void OpenBoard::LoopExecute() {
     mModel.SetMotionFrame(0, mUnk55C.mValue);
 
     if (GetCurrentModel() != 0) {
-        fn_803ED5D0(GetCurrentModel());
+        UpdateMotion(GetCurrentModel());
     }
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
@@ -121,7 +121,7 @@ void OpenBoard::LoopExecute() {
 void OpenBoard::Draw() {
     if (Config::instance_->mUnk018 != 0) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -145,10 +145,10 @@ void OpenBoard::Slot6() {
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
                 mModel.LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(&mModel, &csv);
+                ReadModelAttributes(&mModel, &csv);
             } else if (strcmp(token, "MODEL_LOD") == 0) {
                 strcpy(name, csv.GetNextCell());
-                mModel.fn_80092F1C(name, 0, atn::atof(csv.GetNextCell()));
+                mModel.AddLod(name, 0, atn::atof(csv.GetNextCell()));
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
                 mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);

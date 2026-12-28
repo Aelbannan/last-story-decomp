@@ -59,7 +59,7 @@ inline void Em001Necromancer::StartDead() {
         mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
     } else {
         mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
-        fn_800EB7A0();
+        AddDefeatExp();
     }
 }
 
@@ -250,7 +250,7 @@ void Em001Necromancer::LoopExecute() {
                 } else {
                     SetDead();
                     mUnk12A6_80 = 1;
-                    fn_801765D8();
+                    Deactivate();
                     if (mUnk14B8 != 2) {
                         fn_800EE360();
                     }
@@ -263,8 +263,8 @@ void Em001Necromancer::LoopExecute() {
         case 8:
             mSkill = mUnk1520[mUnk152C];
             if (fabsf(mModel.GetMotionFrame(0) - 30.0f) < FLT_EPSILON) {
-                SkillEffectManager::instance_->fn_8059B670(mSkill, this, 0, mUnk1534, mRotation, 1.0f,
-                                                           0);
+                SkillEffectManager::instance_->Play(mSkill, this, 0, mUnk1534, mRotation, 1.0f,
+                                                    0);
                 if (mUnk152C == 1) {
                     mUnk1550 = 900;
                 }
@@ -366,7 +366,7 @@ void Em001Necromancer::DamagedSub(AttackInfo& info) {
     }
     mUnk1570 = 1;
     if (mUnk14B8 == 2) {
-        if (info.mAttacker != 0 && (info.mAttacker->mPosition - mPosition).fn_8000D3A4() < 30.0f) {
+        if (info.mAttacker != 0 && (info.mAttacker->mPosition - mPosition).GetLength() < 30.0f) {
             atn::Vector3 position = mPosition;
             position.y += 8.0f;
             BattleTask* battle = BattleTask::instance_;
@@ -395,13 +395,13 @@ void Em001Necromancer::fn_80245F14() {
     atn::Vector3 rotation = mRotation;
     atn::Vector3 target = mUnk1510->mPosition;
     atn::Vector3 diff = target - mPosition;
-    float distance = diff.fn_8000D3A4();
+    float distance = diff.GetLength();
     if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 move = mPointMove.mUnk58;
-        speed = move.fn_8000D3A4();
+        speed = move.GetLength();
         if (speed > 0.0001f) {
-            rotation = atn::fn_80011034(move.GetNormalize());
+            rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
         fn_8013A258();
@@ -443,7 +443,7 @@ int Em001Necromancer::GetAttackedSpecialType(CharaTask* attacker) {
 void Em001Necromancer::StartAttackedSpecialType(int type, CharaTask* attacker) {
     atn::Vector3 direction = mPosition - attacker->mPosition;
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     if (type == 9) {
         fn_80246914(direction);
     }
@@ -454,7 +454,7 @@ void Em001Necromancer::vfunc57() {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
         mUnk12A6_80 = 1;
-        fn_801765D8();
+        Deactivate();
         if (mUnk14B8 != 2) {
             fn_800EE360();
         }
@@ -530,8 +530,8 @@ void Em001Necromancer::fn_80246914(atn::Vector3 direction) {
     atn::Vector3 speed = direction;
     speed.y *= 0.3f;
     mUnk6B8 = speed;
-    mUnk15B0 = atn::fn_80011034(atn::Vector3(-normal.x, -normal.y, -normal.z));
-    fn_800EB7A0();
+    mUnk15B0 = atn::GetRotationFromDirection(atn::Vector3(-normal.x, -normal.y, -normal.z));
+    AddDefeatExp();
 }
 
 void Em001Necromancer::fn_80246C30(int a) {
@@ -543,7 +543,7 @@ void Em001Necromancer::fn_80246C30(int a) {
         for (unsigned int i = 0; i < mUnk14E8.size(); i++) {
             Em001Necromancer* chara = mUnk14E8[i];
             chara->mUnk12A6_80 = 0;
-            chara->fn_80176ACC();
+            chara->Activate();
             chara->SetTaskPause(0);
             if (chara->GetUnk12A4_02()) {
                 chara->mUnk12A4_02 = 0;
@@ -581,7 +581,7 @@ void Em001Necromancer::fn_80246E48() {
     atn::ColliEntry entry;
     mPosition = mUnk155C;
     atn::Vector3 end = atn::Vector3(0.0f, -100.0f, 0.0f) + mUnk155C;
-    if (lbl_8087EE98->fn_8004ED34(&entry, mUnk155C, end, 0x80000000, &mColliCapsule, 0)) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, mUnk155C, end, 0x80000000, &mColliCapsule, 0)) {
         mPosition = entry.mPosition;
     }
     mRotation.y = mUnk1568;
@@ -628,7 +628,7 @@ void Em001Necromancer::fn_80247258() {
             atn::Vector3 rotation = mRotation;
             atn::Vector3 offset(0.0f, 0.0f, 14.0f);
             if (count > 1) {
-                offset.fn_80011410(
+                offset.Transform(
                     atn::RotMatrix('y', mRotation.y - 0.4f * (float)M_PI + i * (0.8f * (float)M_PI / (count - 1))));
             }
             position += offset;
@@ -637,11 +637,11 @@ void Em001Necromancer::fn_80247258() {
             start.y += 10.0f;
             atn::Vector3 end = position;
             end.y -= 10.0f;
-            if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                 position = entry.mUnk04;
             }
             chara->mUnk12A6_80 = 0;
-            chara->fn_80176ACC();
+            chara->Activate();
             chara->SetTaskPause(0);
             if (chara->GetUnk12A4_02()) {
                 chara->mUnk12A4_02 = 0;
@@ -665,8 +665,8 @@ void Em001Necromancer::fn_80247258() {
     }
     if (nameCount > 1) {
         wchar_t text[32];
-        const CharaIdTable* firstTable = first->mUnk60;
+        const db::CharaIdTable* firstTable = first->mUnk60;
         atn::swprintf(text, lbl_8087F1E4->GetText(73), mUnk60->mName, firstTable->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
     }
 }

@@ -48,7 +48,7 @@ static inline int IsPressDelete() {
     if (atn::Pad::instance_ == 0) {
         return 0;
     }
-    return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) ? atn::Pad::IsPress(atn::Pad::KEY_14) : atn::Pad::IsPress(atn::Pad::KEY_15);
+    return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) ? atn::Pad::IsPress(atn::Pad::KEY_14) : atn::Pad::IsPress(atn::Pad::KEY_15);
 }
 
 static inline bool IsRepeatUp() {
@@ -165,7 +165,7 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
       mUnk174(0),
       mUnk4B0(0),
       mUnk4B4(0) {
-    mUnk4AC.fn_80470364("/preload/saveload.pk", 0, 0, 1);
+    mUnk4AC.Load("/preload/saveload.pk", 0, 0, 1);
     mUnk130 = 0;
     mUnk12C = 0;
     mUnk134 = 0;
@@ -222,7 +222,7 @@ bool CampSaveLoad::Query() {
             for (int i = 0; i < SLOT_NUM; i++) {
                 const GameSaveDataHeader& header = GetHeader(i);
                 if (header.IsEnable()) {
-                    const MapIdTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
+                    const db::MapIDTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
                     if (map != 0 && strcmp(map->mUnk70, "\0") != 0) {
                         std::string name = "data/texture/";
                         name += map->mUnk70;
@@ -235,31 +235,31 @@ bool CampSaveLoad::Query() {
         }
     } else if (IsChildTaskAllQueried() && !mUnk4B8.IsLoading()) {
         fn_8011B8D4((const wchar_t*)mUnk4B8.GetBuffer(), mUnk4B8.GetSize() / sizeof(wchar_t));
-        fn_804A3AF0(mUnk70, 0.0f, 1, 1.0f, 0);
+        StartLayout(mUnk70, 0.0f, 1, 1.0f, 0);
         mUnk70->GetVars().SetVariableFloat("arrowR", 0.0f);
         mUnk70->GetVars().SetVariableFloat("arrowL", 0.0f);
         mUnk70->GetVars().SetVariableFloat("frameOn", 0.0f);
         for (int i = 0; i < 2; i++) {
-            fn_804A3AF0(mUnk118[i].mUnk00, 0.0f, 1, 1.0f, 0);
+            StartLayout(mUnk118[i].mUnk00, 0.0f, 1, 1.0f, 0);
         }
-        fn_804A3AF0(mUnk58, 0.0f, 1, 1.0f, 1);
-        fn_804A3AF0(mUnk5C, 0.0f, 1, -2.0f, 0);
-        fn_804A3AF0(mUnk60, 0.0f, 1, -2.0f, 0);
-        fn_804A3AF0(mUnk64, 0.0f, 1, -2.0f, 0);
-        fn_804A3AF0(mUnk68, 0.0f, 1, -2.0f, 0);
+        StartLayout(mUnk58, 0.0f, 1, 1.0f, 1);
+        StartLayout(mUnk5C, 0.0f, 1, -2.0f, 0);
+        StartLayout(mUnk60, 0.0f, 1, -2.0f, 0);
+        StartLayout(mUnk64, 0.0f, 1, -2.0f, 0);
+        StartLayout(mUnk68, 0.0f, 1, -2.0f, 0);
         mUnk64->GetVars().SetVariableFloat("frameOn", 0.0f);
         mUnk68->GetVars().SetVariableFloat("frameOn", 0.0f);
-        fn_804A3AF0(mUnk6C, 0.0f, 1, 1.0f, 1);
+        StartLayout(mUnk6C, 0.0f, 1, 1.0f, 1);
         for (int i = 0; i < PAGE_SLOT_NUM; i++) {
-            fn_804A3AF0(mUnk94[i], 0.0f, 1, 0.0f, 0);
-            fn_804A3AF0(mUnkB4[i], 0.0f, 1, 0.0f, 0);
+            StartLayout(mUnk94[i], 0.0f, 1, 0.0f, 0);
+            StartLayout(mUnkB4[i], 0.0f, 1, 0.0f, 0);
             fn_804A3B60(mUnkF4[i], 0.0f, 1, 0.0f, 0);
             mUnk94[i]->FreezeTask();
             mUnkB4[i]->FreezeTask();
             mUnkF4[i]->FreezeTask();
         }
-        fn_804A3AF0(mUnk114, 0.0f, 1, 0.0f, 0);
-        fn_80119030(STATE_OPEN, 0);
+        StartLayout(mUnk114, 0.0f, 1, 0.0f, 0);
+        SetState(STATE_OPEN, 0);
         mUnk138 = 1;
         mUnk4C8 = 0.0f;
         if (mUnk128 < 0) {
@@ -275,7 +275,7 @@ bool CampSaveLoad::Query() {
             int slot = i + mUnk134 * PAGE_SLOT_NUM;
             fn_8011B018(slot, GetHeader(slot));
         }
-        mUnk4AC.fn_80470528();
+        mUnk4AC.Release();
         return true;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x391) > 0) {
@@ -330,7 +330,7 @@ void CampSaveLoad::LoopExecute() {
     switch (mUnk13C) {
     case STATE_OPEN:
         if (mUnk70->GetTimer() >= 15.0f) {
-            fn_80119030(STATE_SELECT, 0);
+            SetState(STATE_SELECT, 0);
         }
         break;
     case STATE_SELECT:
@@ -347,13 +347,13 @@ void CampSaveLoad::LoopExecute() {
         break;
     case STATE_SAVED:
         if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
-            fn_80119030(STATE_CLOSE, 0);
+            SetState(STATE_CLOSE, 0);
         }
         break;
     case STATE_DELETED:
         if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
-            fn_80117228(1);
-            fn_80119030(STATE_SELECT, 0);
+            PlaySystemSe(1);
+            SetState(STATE_SELECT, 0);
         }
         break;
     }
@@ -443,13 +443,13 @@ void CampSaveLoad::Draw() {
 }
 
 // 0x80119030
-void CampSaveLoad::fn_80119030(int state, int arg) {
+void CampSaveLoad::SetState(int state, int arg) {
     mUnk140 = mUnk13C;
     mUnk13C = state;
     mUnk144 = arg;
     switch (state) {
     case STATE_OPEN:
-        fn_80117228(31);
+        PlaySystemSe(31);
         VFunc05();
         break;
     case STATE_CONFIRM:
@@ -494,45 +494,45 @@ void CampSaveLoad::fn_801191A8() {
     if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
         if (mUnk48 == 1) {
             if (!mUnk50->mUnk4C[mUnk128].IsEnable()) {
-                fn_80117228(11);
+                PlaySystemSe(11);
             } else {
                 mUnk16C = 0;
-                fn_80117228(1);
-                fn_80119030(STATE_CONFIRM, 0);
+                PlaySystemSe(1);
+                SetState(STATE_CONFIRM, 0);
             }
         } else {
             mUnk16C = 0;
-            fn_80117228(1);
-            fn_80119030(STATE_CONFIRM, 0);
+            PlaySystemSe(1);
+            SetState(STATE_CONFIRM, 0);
         }
     } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
         if (GameTask::instance_ != 0) {
             if (GameTask::instance_->GetGlobalFlag(0x391) > 0) {
                 mUnk16C = 2;
-                fn_80117228(2);
-                fn_80119030(STATE_CONFIRM, 0);
+                PlaySystemSe(2);
+                SetState(STATE_CONFIRM, 0);
             } else {
-                fn_80117228(32);
-                fn_80119030(STATE_CLOSE, 0);
+                PlaySystemSe(32);
+                SetState(STATE_CLOSE, 0);
             }
         } else {
-            fn_80117228(32);
-            fn_80119030(STATE_CLOSE, 0);
+            PlaySystemSe(32);
+            SetState(STATE_CLOSE, 0);
         }
     } else if (IsPressDelete()) {
         if (!GetHeader(mUnk128).IsEnable()) {
-            fn_80117228(11);
+            PlaySystemSe(11);
         } else if (mUnk128 == 0) {
-            fn_80119030(STATE_WARNING, 1);
-            fn_80117228(11);
+            SetState(STATE_WARNING, 1);
+            PlaySystemSe(11);
             if (mUnk60 != 0) {
-                mUnk60->GetVars().SetVariableString("warning_msg", fn_80116FC0(1, 282));
+                mUnk60->GetVars().SetVariableString("warning_msg", GetMenuText(1, 282));
             }
             mUnk170 = 1;
         } else {
             mUnk16C = 1;
-            fn_80117228(1);
-            fn_80119030(STATE_CONFIRM, 0);
+            PlaySystemSe(1);
+            SetState(STATE_CONFIRM, 0);
         }
     } else {
         int oldPage = mUnk134;
@@ -571,12 +571,12 @@ void CampSaveLoad::fn_801191A8() {
 void CampSaveLoad::fn_8011968C() {
     if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
         if (mUnk128 == 0 || mUnk48 != 1 || mUnk16C != 0 || mUnk170 != 2) {
-            fn_80119030(STATE_SELECT, 0);
-            fn_80117228(2);
+            SetState(STATE_SELECT, 0);
+            PlaySystemSe(2);
         } else {
             mUnk16C = 1;
-            fn_80117228(1);
-            fn_80119030(STATE_CONFIRM, 0);
+            PlaySystemSe(1);
+            SetState(STATE_CONFIRM, 0);
         }
         mUnk170 = 0;
     }
@@ -595,27 +595,27 @@ void CampSaveLoad::fn_8011979C() {
                 } else {
                     mUnk50->fn_803B3270(mUnk128);
                 }
-                fn_80119030(STATE_ACCESS, 0);
-                fn_80117228(1);
+                SetState(STATE_ACCESS, 0);
+                PlaySystemSe(1);
             } else if (mUnk16C == 2) {
-                fn_80119030(STATE_CLOSE, 0);
-                fn_80117228(1);
+                SetState(STATE_CLOSE, 0);
+                PlaySystemSe(1);
             } else {
                 if (mUnk48 == 0) {
                     mUnk4C->fn_803B807C(mUnk128);
                 } else {
                     mUnk50->fn_803B3310(mUnk128);
                 }
-                fn_80119030(STATE_ACCESS, 0);
-                fn_80117228(1);
+                SetState(STATE_ACCESS, 0);
+                PlaySystemSe(1);
             }
         } else {
-            fn_80119030(STATE_SELECT, 0);
-            fn_80117228(2);
+            SetState(STATE_SELECT, 0);
+            PlaySystemSe(2);
         }
     } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
-        fn_80119030(STATE_SELECT, 0);
-        fn_80117228(2);
+        SetState(STATE_SELECT, 0);
+        PlaySystemSe(2);
     } else {
         mUnk154 = mUnk148;
         mUnk158 = 2;
@@ -633,13 +633,13 @@ void CampSaveLoad::fn_8011999C() {
             if (!background->mUnk154) {
                 if (background->GetLastError() == 0) {
                     fn_8011B018(mUnk128, mUnk4C->mUnk4C[mUnk128]);
-                    fn_80119030(STATE_SAVED, 0);
-                    fn_80117228(12);
+                    SetState(STATE_SAVED, 0);
+                    PlaySystemSe(12);
                 } else {
-                    fn_80119030(STATE_WARNING, 1);
-                    fn_80117228(11);
+                    SetState(STATE_WARNING, 1);
+                    PlaySystemSe(11);
                     if (mUnk60 != 0) {
-                        mUnk60->GetVars().SetVariableString("warning_msg", fn_80116FC0(1, 284));
+                        mUnk60->GetVars().SetVariableString("warning_msg", GetMenuText(1, 284));
                     }
                     mUnk170 = 1;
                 }
@@ -648,21 +648,21 @@ void CampSaveLoad::fn_8011999C() {
             GameLoadBackground* background = mUnk50->mUnk14F60;
             if (!background->mUnk154) {
                 if (background->GetLastError() != 0) {
-                    fn_80119030(STATE_WARNING, 1);
-                    fn_80117228(11);
+                    SetState(STATE_WARNING, 1);
+                    PlaySystemSe(11);
                     if (mUnk60 != 0) {
-                        mUnk60->GetVars().SetVariableString("warning_msg", fn_80116FC0(1, 286));
+                        mUnk60->GetVars().SetVariableString("warning_msg", GetMenuText(1, 286));
                     }
                     mUnk170 = 1;
                 } else {
                     mUnk50->fn_803B2FBC(mUnk128);
                     if (GetHeader(mUnk128).fn_803BEB54() || GameLoadTask::saveData_->fn_803BE854()) {
-                        fn_80119030(STATE_WARNING, 1);
-                        fn_80117228(11);
+                        SetState(STATE_WARNING, 1);
+                        PlaySystemSe(11);
                         if (mUnk64 != 0) {
                             mUnk64->GetVars().SetVariableFloat("ynOn", 0.0f);
                             mUnk64->GetVars().SetVariableFloat("checkSubType", 0.0f);
-                            mUnk64->GetVars().SetVariableString("check_msg", fn_80116FC0(1, 283));
+                            mUnk64->GetVars().SetVariableString("check_msg", GetMenuText(1, 283));
                         }
                         if (GameLoadTask::saveData_ != 0) {
                             delete GameLoadTask::saveData_;
@@ -670,8 +670,8 @@ void CampSaveLoad::fn_8011999C() {
                         }
                         mUnk170 = 2;
                     } else {
-                        fn_80119030(STATE_LOADED, 0);
-                        fn_80117228(12);
+                        SetState(STATE_LOADED, 0);
+                        PlaySystemSe(12);
                     }
                 }
             }
@@ -682,13 +682,13 @@ void CampSaveLoad::fn_8011999C() {
             if (!background->mUnk154) {
                 if (background->GetLastError() == 0) {
                     fn_8011B018(mUnk128, mUnk4C->mUnk4C[mUnk128]);
-                    fn_80119030(STATE_DELETED, 0);
-                    fn_80117228(12);
+                    SetState(STATE_DELETED, 0);
+                    PlaySystemSe(12);
                 } else {
-                    fn_80119030(STATE_WARNING, 1);
-                    fn_80117228(11);
+                    SetState(STATE_WARNING, 1);
+                    PlaySystemSe(11);
                     if (mUnk60 != 0) {
-                        mUnk60->GetVars().SetVariableString("warning_msg", fn_80116FC0(1, 288));
+                        mUnk60->GetVars().SetVariableString("warning_msg", GetMenuText(1, 288));
                     }
                     mUnk170 = 1;
                 }
@@ -698,13 +698,13 @@ void CampSaveLoad::fn_8011999C() {
             if (!background->mUnk154) {
                 if (background->GetLastError() == 0) {
                     fn_8011B018(mUnk128, mUnk50->mUnk4C[mUnk128]);
-                    fn_80119030(STATE_DELETED, 0);
-                    fn_80117228(12);
+                    SetState(STATE_DELETED, 0);
+                    PlaySystemSe(12);
                 } else {
-                    fn_80119030(STATE_WARNING, 1);
-                    fn_80117228(11);
+                    SetState(STATE_WARNING, 1);
+                    PlaySystemSe(11);
                     if (mUnk60 != 0) {
-                        mUnk60->GetVars().SetVariableString("warning_msg", fn_80116FC0(1, 288));
+                        mUnk60->GetVars().SetVariableString("warning_msg", GetMenuText(1, 288));
                     }
                     mUnk170 = 1;
                 }
@@ -722,10 +722,10 @@ void CampSaveLoad::fn_80119F0C() {
     if (header.IsEnable()) {
         if (!header.fn_803BEB54()) {
             mUnk5C->SetTimerStep(2.0f);
-            const MapIdTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
+            const db::MapIDTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
             if (map != 0) {
                 mUnk5C->GetVars().SetVariableString("mapName", map->mName);
-                mUnk5C->fn_801F4CB4("act", header.mSceneNo / 100000, 0);
+                mUnk5C->SetVInt("act", header.mSceneNo / 100000, 0);
                 atn::d2a::VarString* text = mUnk5C->GetVars().GetVariableString("string0017_01(1)");
                 if (text != 0) {
                     float width = atn::Font::instance_->GetFontSizeUnicode(16.0f, text->GetValue(0, 0).c_str(), true, 4,
@@ -740,15 +740,15 @@ void CampSaveLoad::fn_80119F0C() {
                     break;
                 }
             }
-            mUnk5C->fn_801F4CB4("level", level, 0);
+            mUnk5C->SetVInt("level", level, 0);
             if (mUnk48 == 1) {
-                mUnk5C->GetVars().SetVariableString("saveloadType", fn_80116FC0(0, 10103));
+                mUnk5C->GetVars().SetVariableString("saveloadType", GetMenuText(0, 10103));
             } else {
-                mUnk5C->GetVars().SetVariableString("saveloadType", fn_80116FC0(0, 10102));
+                mUnk5C->GetVars().SetVariableString("saveloadType", GetMenuText(0, 10102));
             }
             wchar_t text[0x100];
             wchar_t date[0x100];
-            switch (atn::fn_8006BA30()) {
+            switch (atn::GetLangType()) {
             case 2:
                 atn::swprintf(date, L"%d.%d.%d", header.mTime.mday, header.mTime.month + 1, header.mTime.year);
                 break;
@@ -772,12 +772,12 @@ void CampSaveLoad::fn_80119F0C() {
         } else {
             mUnk5C->SetTimerStep(2.0f);
             mUnk5C->GetVars().SetVariableString("mapName", L"");
-            mUnk5C->fn_801F4CB4("act", 0, 0);
-            mUnk5C->fn_801F4CB4("level", 0, 0);
+            mUnk5C->SetVInt("act", 0, 0);
+            mUnk5C->SetVInt("level", 0, 0);
             if (mUnk48 == 1) {
-                mUnk5C->GetVars().SetVariableString("saveloadType", fn_80116FC0(0, 10103));
+                mUnk5C->GetVars().SetVariableString("saveloadType", GetMenuText(0, 10103));
             } else {
-                mUnk5C->GetVars().SetVariableString("saveloadType", fn_80116FC0(0, 10102));
+                mUnk5C->GetVars().SetVariableString("saveloadType", GetMenuText(0, 10102));
             }
             mUnk5C->GetVars().SetVariableString("day", L"");
             mUnk5C->GetVars().SetVariableString("time", L"0:00");
@@ -799,8 +799,8 @@ void CampSaveLoad::fn_8011A4D0() {
     mUnk6C->FreezeTask();
     mUnk58->GetVars().SetVariableString("string0001(1)", L"");
     mUnk58->GetVars().SetVariableString("string0002(1)", L"");
-    mUnk58->SetVariableUv("btnUv", Config::instance_->mUnk48C.fn_80124C6C(0));
-    mUnk58->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.fn_80124C6C(0));
+    mUnk58->SetVariableUv("btnUv", Config::instance_->mUnk48C.GetButtonUv(0));
+    mUnk58->SetVariableUv("btnUvMask", Config::instance_->mUnk48C.GetButtonUv(0));
     mUnk58->GetVars().SetVariablePos("pos0001(2)", 12.0f, 2);
     mUnk58->GetVars().SetVariablePos("pos0007(2)", -101.0f, 4);
     mUnk58->GetVars().SetVariablePos("pos0007(2)", 320.0f, 0);
@@ -811,17 +811,17 @@ void CampSaveLoad::fn_8011A4D0() {
             if (mUnk48 == 1) {
                 isOlder = fn_8011BBD0(mUnk128);
                 if (!isOlder) {
-                    mUnk64->GetVars().SetVariableString("check_msg", fn_80116FC0(1, 285));
+                    mUnk64->GetVars().SetVariableString("check_msg", GetMenuText(1, 285));
                 }
             } else if (header.IsEnable()) {
-                mUnk64->GetVars().SetVariableString("check_msg", fn_80116FC0(1, 276));
+                mUnk64->GetVars().SetVariableString("check_msg", GetMenuText(1, 276));
             } else {
-                mUnk64->GetVars().SetVariableString("check_msg", fn_80116FC0(1, 277));
+                mUnk64->GetVars().SetVariableString("check_msg", GetMenuText(1, 277));
             }
         } else if (mUnk16C == 2) {
-            mUnk64->GetVars().SetVariableString("check_msg", fn_80116FC0(1, 281));
+            mUnk64->GetVars().SetVariableString("check_msg", GetMenuText(1, 281));
         } else {
-            mUnk64->GetVars().SetVariableString("check_msg", fn_80116FC0(1, 278));
+            mUnk64->GetVars().SetVariableString("check_msg", GetMenuText(1, 278));
         }
         atn::D2A_Task* task = mUnk64;
         if (isOlder) {
@@ -853,18 +853,18 @@ void CampSaveLoad::fn_8011A4D0() {
         std::wstring text;
         if (mUnk16C == 0) {
             if (mUnk48 == 0) {
-                text = fn_80116FC0(0, 200);
+                text = GetMenuText(0, 200);
             } else {
-                text = fn_80116FC0(0, 201);
+                text = GetMenuText(0, 201);
             }
         } else {
-            text = fn_80116FC0(0, 202);
+            text = GetMenuText(0, 202);
         }
         mUnk64->GetVars().SetVariableFloat("ynOn", 0.0f);
         mUnk64->GetVars().SetVariableFloat("checkSubType", 0.0f);
         mUnk64->GetVars().SetVariableString("check_msg", text.c_str());
     } else if (mUnk13C == STATE_SAVED) {
-        mUnk64->GetVars().SetVariableString("check_msg", fn_80116FC0(1, 280));
+        mUnk64->GetVars().SetVariableString("check_msg", GetMenuText(1, 280));
         mUnk64->SetTimerStep(2.0f);
         mUnk64->GetVars().SetVariableFloat("ynOn", 0.0f);
         mUnk64->GetVars().SetVariableFloat("checkSubType", 0.0f);
@@ -872,7 +872,7 @@ void CampSaveLoad::fn_8011A4D0() {
             mUnk58->MeltTask();
         }
     } else if (mUnk13C == STATE_DELETED) {
-        mUnk64->GetVars().SetVariableString("check_msg", fn_80116FC0(1, 287));
+        mUnk64->GetVars().SetVariableString("check_msg", GetMenuText(1, 287));
         mUnk64->SetTimerStep(2.0f);
         mUnk64->GetVars().SetVariableFloat("ynOn", 0.0f);
         mUnk64->GetVars().SetVariableFloat("checkSubType", 0.0f);
@@ -894,7 +894,7 @@ void CampSaveLoad::fn_8011AD38() {
         atn::D2ARect rect = base->GetRect(name);
         rect.mField08 = 1.0f;
         rect.mField0C = 1.0f;
-        mUnk74[i]->fn_801F4728("basePoint", rect);
+        mUnk74[i]->SetVRect("basePoint", rect);
         mUnkF4[i]->SetVariableRect("basePoint", rect);
         float last = mUnk74[i]->GetLastFrame();
         float timer = mUnk74[i]->GetTimer();
@@ -927,13 +927,13 @@ void CampSaveLoad::fn_8011B018(int slot, const GameSaveDataHeader& header) {
     int index = slot == 0 ? 0 : (slot - 1) % PAGE_SLOT_NUM;
     if (header.IsEnable()) {
         atn::D2A_Task* task = slot == 0 ? mUnk114 : mUnk94[index];
-        task->fn_801F4CB4("indexStr", slot, -2);
+        task->SetVInt("indexStr", slot, -2);
         wchar_t text[0x100];
         int seconds = header.mUnk70 / 30;
         int minutes = seconds / 60;
         atn::swprintf(text, L"%d:%02d:%02d", minutes / 60, minutes % 60, seconds % 60);
         task->SetVariableString("dayStr", text);
-        const MapIdTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
+        const db::MapIDTable* map = db::GetMapIdTableFromId(header.mMapNo.mType, header.mMapNo.mId, header.mMapNo.mSubId);
         if (map != 0 && strcmp(map->mUnk70, "\0") != 0) {
             std::string name = "data/texture/";
             name += map->mUnk70;
@@ -952,7 +952,7 @@ void CampSaveLoad::fn_8011B018(int slot, const GameSaveDataHeader& header) {
             }
         }
     } else {
-        mUnkB4[index]->fn_801F4CB4("indexStr", slot, -2);
+        mUnkB4[index]->SetVInt("indexStr", slot, -2);
         mUnk74[index] = mUnkB4[index];
         mUnk94[index]->FreezeTask();
         mUnkB4[index]->MeltTask();
@@ -979,7 +979,7 @@ void CampSaveLoad::fn_8011B3D8(int loop) {
                 mUnk154 = 0;
             }
         }
-        fn_80117228(3);
+        PlaySystemSe(3);
     } else if (IsRepeatDown()) {
         mUnk154++;
         if (mUnk154 >= mUnk158) {
@@ -989,7 +989,7 @@ void CampSaveLoad::fn_8011B3D8(int loop) {
                 mUnk154 = mUnk158 - 1;
             }
         }
-        fn_80117228(3);
+        PlaySystemSe(3);
     }
 }
 
@@ -1005,13 +1005,13 @@ void CampSaveLoad::fn_8011B570() {
         if (mUnk130 < 0) {
             mUnk130 += 2;
         }
-        fn_80117228(3);
+        PlaySystemSe(3);
     } else if (IsRepeatDown()) {
         mUnk130++;
         if (mUnk130 >= 2) {
             mUnk130 -= 2;
         }
-        fn_80117228(3);
+        PlaySystemSe(3);
     } else if (IsRepeatRight()) {
         mUnk12C++;
         int columns = IsLastPage() ? 1 : COLUMN_NUM;
@@ -1019,7 +1019,7 @@ void CampSaveLoad::fn_8011B570() {
             mUnk134 = (mUnk134 + 1) % GetPageNum();
             mUnk12C = 0;
         }
-        fn_80117228(3);
+        PlaySystemSe(3);
     } else if (IsRepeatLeft()) {
         mUnk12C--;
         if (mUnk12C < 0) {
@@ -1030,7 +1030,7 @@ void CampSaveLoad::fn_8011B570() {
             mUnk134 = page;
             mUnk12C = IsLastPage() ? 0 : COLUMN_NUM - 1;
         }
-        fn_80117228(3);
+        PlaySystemSe(3);
     }
     if (mUnk48 == 1 && mUnk134 == 2) {
         mUnk12C = 0;

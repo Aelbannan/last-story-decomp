@@ -121,21 +121,21 @@ void CrowdManager::LoopExecute() {
 
 void CrowdManager::Draw() {
     if (mDebug != 0) {
-        atn::DrawHelper::instance_->fn_80062C8C(mUnk48.x, mUnk48.y, mUnk48.z, 0.0f, mInner, 100.0f, 16, 0x6600FF00);
-        atn::DrawHelper::instance_->fn_80062C8C(mUnk48.x, mUnk48.y, mUnk48.z, 0.0f, mOuter, 100.0f, 16, 0x66FFFF00);
-        atn::DrawHelper::instance_->fn_80062C8C(mUnk48.x, mUnk48.y, mUnk48.z, 0.0f, mKill, 100.0f, 16, 0x66FF0000);
+        atn::DrawHelper::instance_->DrawCylinder(mUnk48.x, mUnk48.y, mUnk48.z, 0.0f, mInner, 100.0f, 16, 0x6600FF00);
+        atn::DrawHelper::instance_->DrawCylinder(mUnk48.x, mUnk48.y, mUnk48.z, 0.0f, mOuter, 100.0f, 16, 0x66FFFF00);
+        atn::DrawHelper::instance_->DrawCylinder(mUnk48.x, mUnk48.y, mUnk48.z, 0.0f, mKill, 100.0f, 16, 0x66FF0000);
 
         for (int i = 0; i < CrowdSimulation::sInstance->GetPersonNum(); i++) {
             CrowdSimulation::Person& person = CrowdSimulation::sInstance->GetPersons()[i];
             if (person.mUnk30 == 0) {
-                atn::DrawHelper::instance_->fn_80062C8C(
+                atn::DrawHelper::instance_->DrawCylinder(
                     person.mUnk0C.x, person.mUnk0C.y, person.mUnk0C.z, 0.0f, 5.0f, 10.0f, 16,
                     person.mUnk04 == person.mUnk08 ? 0x66FFFF00 : 0x6600FF00);
                 atn::DrawHelper::instance_->DrawLine(person.mUnk0C, person.mUnk18, 0.0f, 0xFFFFFFFF);
                 atn::DrawHelper::instance_->DrawLine(person.mUnk0C, person.mUnk0C + person.mUnk24 * 10.0f, 0.0f,
                                                      0xFF0000FF);
             } else {
-                atn::DrawHelper::instance_->fn_80062C8C(
+                atn::DrawHelper::instance_->DrawCylinder(
                     person.mUnk0C.x, person.mUnk0C.y, person.mUnk0C.z, 0.0f, 5.0f, 10.0f, 16,
                     atn::Color(1.0f, 0.0f, 0.0f, 1.0f).ToArgb());
             }
@@ -226,17 +226,18 @@ void CrowdManager::fn_801EB188() {
         atn::Vector3 start = pos;
         start.y += 18.0f;
         atn::Vector3 hit;
-        if (atn::ColliList::GetInstance()->fn_8004ECC0(&hit, start, end, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, end, npc->GetColliMask() | 0x80000000, 0,
+                                                                  0) != 0) {
             pos.y = hit.y;
         } else {
             start.y += 18.0f;
-            if (atn::ColliList::GetInstance()->fn_8004ECC0(&hit, start, end, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHitPosition(&hit, start, end, npc->GetColliMask() | 0x80000000, 0, 0) != 0) {
                 pos.y = hit.y;
             }
         }
         npc->mPosition = pos;
 
-        lbl_8087EE68->fn_80017064(npc);
+        lbl_8087EE68->ExecuteScript(npc);
         npc->mAIData.mUnk08 = npc->mAIData.mPointMove.mUnk00;
         npc->SetControlMode(2);
         npc->mUnk54C |= 0x20;
@@ -252,7 +253,7 @@ void CrowdManager::fn_801EB7C4(CrowdSimulation::Person* person) {
     mUnk64--;
     mUnk84[npc->mUnk142C]--;
 
-    int point = GameTask::Order()->GetScene()->fn_803C1560(npc->mPosition, npc->fn_80179D44(), 0, 0, -1.0f, 1);
+    int point = GameTask::Order()->GetScene()->FindMovePoint(npc->mPosition, npc->GetColliMask(), 0, 0, -1.0f, 1);
     person->mUnk04 = point;
     person->mUnk08 = point;
     person->mUnk30 = 0;
@@ -275,9 +276,9 @@ void CrowdManager::fn_801EB8C0(int enable) {
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
         if (npc->GetParent() == this) {
             if (enable != 0) {
-                npc->fn_80176ACC();
+                npc->Activate();
             } else {
-                npc->fn_801765D8();
+                npc->Deactivate();
             }
         }
     }

@@ -71,17 +71,17 @@ void CompositeIntensityTint::Composite() {
     mUnk008 = 1;
     if (mComposited == 0) {
         Texture* result = mResult.fn_800D8808();
-        result->fn_800D5B58(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_CMPR, mTexture.GetNumMipLevels(),
-                            "CompositeTexture");
+        result->Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_CMPR, mTexture.GetNumMipLevels(),
+                       "CompositeTexture");
 
-        mIntensityTexture.fn_800D5B58(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I8, mTexture.GetNumMipLevels(),
-                                      "BaseTextureIntensity");
+        mIntensityTexture.Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I8, mTexture.GetNumMipLevels(),
+                                 "BaseTextureIntensity");
         mIntensityComposite.Setup(&mIntensityTexture, GX_TF_I8);
         mIntensityComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
                                            TextureCompositeCopy(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));
 
-        mAlphaTexture.fn_800D5B58(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I4, mTexture.GetNumMipLevels(),
-                                  "BaseTextureIntensity");
+        mAlphaTexture.Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I4, mTexture.GetNumMipLevels(),
+                             "BaseTextureIntensity");
         mAlphaComposite.Setup(&mAlphaTexture, GX_CTF_R4);
         mAlphaComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
                                        TextureCompositeCopyAlpha(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));
@@ -143,17 +143,17 @@ void CompositeIntensityTintMulti::Composite() {
     mUnk008 = 1;
     if (mComposited == 0) {
         Texture* result = mResult.fn_800D8808();
-        result->fn_800D5B58(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_CMPR, mTexture.GetNumMipLevels(),
-                            "CompositeTexture");
+        result->Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_CMPR, mTexture.GetNumMipLevels(),
+                       "CompositeTexture");
 
-        mIntensityTexture.fn_800D5B58(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I8, mTexture.GetNumMipLevels(),
-                                      "BaseTextureIntensity");
+        mIntensityTexture.Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I8, mTexture.GetNumMipLevels(),
+                                 "BaseTextureIntensity");
         mIntensityComposite.Setup(&mIntensityTexture, GX_TF_I8);
         mIntensityComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
                                            TextureCompositeCopy(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));
 
-        mSecondTexture.fn_800D5B58(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I4, mTexture.GetNumMipLevels(),
-                                   "BaseTextureIntensity");
+        mSecondTexture.Create(mTexture.GetWidth(), mTexture.GetHeight(), GX_TF_I4, mTexture.GetNumMipLevels(),
+                              "BaseTextureIntensity");
         mSecondComposite.Setup(&mSecondTexture, GX_CTF_R4);
         mSecondComposite.AddCommand(new (MEMORY_TAG_6, "", "", 0)
                                         TextureCompositeCopyAlpha(&mTexture, Color(1.0f, 1.0f, 1.0f, 1.0f)));

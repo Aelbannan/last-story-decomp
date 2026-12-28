@@ -55,12 +55,12 @@ inline void Em202_01_BSpider::StartStun() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mUnk1530, &mModel, 1.0f);
-    BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
+    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
 }
 
 inline float Em202_01_BSpider::GetDistance(const CharaTask* target) const {
     atn::Vector3 position(target->mPosition);
-    return (position - mPosition).fn_8000D3A4();
+    return (position - mPosition).GetLength();
 }
 
 
@@ -133,7 +133,7 @@ void Em202_01_BSpider::LoopExecute() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     StartWait();
                 } else if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 22.0f) {
-                    fn_80144710();
+                    CalcBaseMatrix();
                     int hitId = mUnk590;
                     const db::Skill* skill = db::GetSkill(1011);
                     BattleTask::instance_->Attack(0, 0, this, skill, hitId, 0.0f, 30, -1);
@@ -207,7 +207,7 @@ void Em202_01_BSpider::LoopExecute() {
                                 break;
                             }
                             mCtrlMode = 3;
-                            fn_80170A20(mUnk14B0, -1.0f, 0);
+                            MoveToChara(mUnk14B0, -1.0f, 0);
                         }
                     }
                     fn_80270B8C();
@@ -225,8 +225,8 @@ void Em202_01_BSpider::Draw() {
         color = lbl_807C8398;
     }
     mUnk14F0 = Lerp(mUnk14F0, color, 0.15f);
-    mModel.fn_80092954("em202_body")->SetUnk18(atn::ToGXColor(mUnk14F0));
-    mModel.fn_80092954("em202_tail")->SetUnk18(atn::ToGXColor(mUnk14F0));
+    mModel.FindMaterial("em202_body")->SetUnk18(atn::ToGXColor(mUnk14F0));
+    mModel.FindMaterial("em202_tail")->SetUnk18(atn::ToGXColor(mUnk14F0));
     DrawRegister();
 }
 
@@ -236,7 +236,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
     }
     if (!mStatus.fn_80267B30() && mActionMode != 13 && info.mSkill->mType != 1) {
         bool guard = false;
-        float dot = (info.mUnk1C - mPosition).fn_801A03E8(fn_8014052C());
+        float dot = (info.mUnk1C - mPosition).Dot(GetFront());
         // The angle is in degrees here, but cos takes radians.
         if (mActionMode >= 9 && mActionMode <= 10) {
             if (dot < -(float)cos(90.0)) {
@@ -255,7 +255,7 @@ void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
     }
     float squareLength = info.mUnk10.GetSquareLength();
     if (!(fabsf(squareLength) < FLT_EPSILON) && squareLength >= 25.0f) {
-        info.mUnk10.fn_800F7FF0();
+        info.mUnk10.Normalize();
         info.mUnk10 *= 4.9f;
     }
     fn_80151448(info);
@@ -280,15 +280,15 @@ void Em202_01_BSpider::fn_80270B8C() {
     float rate = 1.0f;
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 move(mPointMove.mUnk58);
-        distance = move.fn_8000D3A4();
+        distance = move.GetLength();
         if (distance > 0.0001f) {
-            rotation = atn::fn_80011034(move.GetNormalize());
+            rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
         move = mUnk14B0->GetPosition() - mPosition;
         move.y = 0.0f;
-        move.fn_800F7FF0();
+        move.Normalize();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
         fn_801426A4(distance, rotation, mMoveSpeed * rate);
@@ -349,7 +349,7 @@ void Em202_01_BSpider::fn_80271104() {
                 }
             } else if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) <= 9.0f) {
                 atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
-                atn::Vector3 direction = fn_8014052C();
+                atn::Vector3 direction = GetFront();
                 BattleTask::Order()->Throw(this, db::GetSkill(1010), position, direction, 0, 0, 0, 0.0f, 1.0f);
             }
             break;
@@ -412,7 +412,7 @@ void Em202_01_BSpider::vfunc57() {
             }
         } else {
             mUnk12A6_80 = 1;
-            fn_801765D8();
+            Deactivate();
             fn_800EE360();
         }
     } else {
@@ -428,7 +428,7 @@ void Em202_01_BSpider::fn_8027179C(CharaTask* target) {
         mUnk560 = 4;
         mUnk14C8++;
         atn::Vector3 position(target->mPosition);
-        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
+        mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
@@ -447,7 +447,7 @@ void Em202_01_BSpider::fn_80271AA4(CharaTask* target) {
         mUnk560 = 4;
         mUnk590 = BattleTask::instance_->GetHitId();
         atn::Vector3 position(target->mPosition);
-        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
+        mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
@@ -472,7 +472,7 @@ void Em202_01_BSpider::fn_80271DAC(CharaTask* target) {
         } else {
             GetPartyCenter(position);
         }
-        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
+        mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mUnk14C4 = 0;
@@ -524,7 +524,7 @@ int Em202_01_BSpider::fn_8027232C(CharaTask* target, int mode) {
         return 0;
     }
     mUnk14E0 = mRotation.y;
-    mUnk14E4 = atn::fn_80011034(target->mPosition - mPosition).y;
+    mUnk14E4 = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
     float angle = atn::NormalizeAngle(mUnk14E4 - mUnk14E0);
     if (-PI / 8.0f < angle && angle < PI / 8.0f) {
         return 0;
@@ -556,5 +556,5 @@ void Em202_01_BSpider::fn_80272660() {
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
-    fn_800EB7A0();
+    AddDefeatExp();
 }

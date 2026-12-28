@@ -6,9 +6,9 @@ namespace Event {
 
 // Attributes of a channel in the file of the sequence.
 static const ActionType::Param s_ChannelParams[] = {
-    {"name", fn_800DC880("name", 0), 28, ToParamDefault("")},
-    {"type", fn_800DC880("type", 0), 32, ToParamDefault(0)},
-    {"action_num", fn_800DC880("action_num", 0), 0, ToParamDefault(0)},
+    {"name", CalcCrc32("name", 0), 28, ToParamDefault("")},
+    {"type", CalcCrc32("type", 0), 32, ToParamDefault(0)},
+    {"action_num", CalcCrc32("action_num", 0), 0, ToParamDefault(0)},
 };
 
 Channel::Channel(Section* section) : mSection(section), mUnk0C(0), mUnk10(1) {}

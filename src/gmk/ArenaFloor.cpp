@@ -58,7 +58,7 @@ bool ArenaFloor::Query() {
                     Piece& piece = mPieces[index];
                     piece.mType = part->GetType();
                     piece.mModel = model;
-                    piece.mPosition = model->fn_80266154().GetTranslation() + mPosition;
+                    piece.mPosition = model->GetMatrix().GetTranslation() + mPosition;
                     index++;
                     break;
                 }
@@ -140,16 +140,16 @@ void ArenaFloor::fn_8041E480(float rate) {
         Piece& piece = mPieces[i];
         switch (piece.mType) {
         case 0: {
-            atn::Matrix3x4 mtx = piece.GetModel()->fn_80266154();
+            atn::Matrix3x4 mtx = piece.GetModel()->GetMatrix();
             mtx.SetTranslation(piece.mPosition + mOffset * rate);
-            piece.GetModel()->fn_80316E38(mtx);
+            piece.GetModel()->SetMatrix(mtx);
             piece.GetModel()->CalcMatrixStack(0);
             break;
         }
         case 4: {
             atn::Matrix3x4 mtx = piece.mInstance->mMtx;
             mtx.SetTranslation(piece.mPosition + mOffset * rate);
-            piece.mInstance->fn_8009EE30(mtx);
+            piece.mInstance->SetMatrix(mtx);
             break;
         }
         case 5:

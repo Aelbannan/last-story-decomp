@@ -52,8 +52,8 @@ void MeetingSpot::Slot8() {
     if (mPoint->mIntParams[3] == 1 || mPoint->mIntParams[3] == 4) {
         mRotation.y = atn::NormalizeAngle((float)M_PI + mRotation.y);
     }
-    mUnk10C = GameTask::instance_->mUnk10D8->fn_803C1560(mPosition, 0, 0, 0, -1.0f, 1);
-    fn_803FD328(0);
+    mUnk10C = GameTask::instance_->mUnk10D8->FindMovePoint(mPosition, 0, 0, 0, -1.0f, 1);
+    SetState(0);
 }
 
 void MeetingSpot::LoopExecute() {
@@ -72,7 +72,7 @@ void MeetingSpot::LoopExecute() {
     }
     if (cancel) {
         if (mUnk108 != 0) {
-            fn_803FD328(10);
+            SetState(10);
         }
         return;
     }
@@ -83,20 +83,20 @@ void MeetingSpot::LoopExecute() {
                 switch (mUnk108) {
                 case 3:
                 case 4:
-                    fn_803FD328(10);
+                    SetState(10);
                     return;
                 case 5:
                     if (i == 0) {
-                        fn_803FD328(10);
+                        SetState(10);
                     }
                     return;
                 case 6:
                 case 7:
-                    fn_803FD328(10);
+                    SetState(10);
                     return;
                 case 8:
                 case 9:
-                    fn_803FD328(10);
+                    SetState(10);
                     return;
                 }
             }
@@ -107,7 +107,7 @@ void MeetingSpot::LoopExecute() {
     case 0:
         mUnk110++;
         if (mPoint->mUnk7C != 0 && mUnk110 > mPoint->mIntParams[0]) {
-            fn_803FD328(1);
+            SetState(1);
         }
         break;
     case 1:
@@ -115,20 +115,20 @@ void MeetingSpot::LoopExecute() {
             mUnkF8[0] = fn_803FD0A0(0);
         }
         if (mUnkF8[0] != 0) {
-            mUnkF8[0]->fn_80170F20(mPosition, 0, mRotation.y, -1.0f);
+            mUnkF8[0]->MoveToPosition(mPosition, 0, mRotation.y, -1.0f);
             mUnkF8[0]->mAIData.mUnkE0_8000 = 1;
-            fn_803FD328(2);
+            SetState(2);
         }
         break;
     case 2:
         if (mUnkF8[0]->mPointMove.mUnk2C != 0) {
-            fn_803FD328(3);
+            SetState(3);
         }
         break;
     case 3: {
         atn::Model* model = mUnkF8[0]->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            fn_803FD328(4);
+            SetState(4);
         }
         break;
     }
@@ -158,31 +158,31 @@ void MeetingSpot::LoopExecute() {
                 rotY = atn::NormalizeAngle((float)M_PI + mRotation.y);
                 break;
             }
-            offset.fn_80011410(atn::RotMatrixY(mRotation.y));
-            mUnkF8[1]->fn_80170F20(mPosition + offset, 0, rotY, -1.0f);
+            offset.Transform(atn::RotMatrixY(mRotation.y));
+            mUnkF8[1]->MoveToPosition(mPosition + offset, 0, rotY, -1.0f);
             mUnkF8[1]->mAIData.mUnkE0_8000 = 1;
-            fn_803FD328(5);
+            SetState(5);
         } else {
             mUnk110++;
             if (mUnk110 > 900) {
-                fn_803FD328(9);
+                SetState(9);
             }
         }
         break;
     case 5:
         if (mUnkF8[1]->mPointMove.mUnk2C != 0) {
-            fn_803FD328(6);
+            SetState(6);
         } else {
             mUnk110++;
             if (mUnk110 > 900) {
-                fn_803FD328(9);
+                SetState(9);
             }
         }
         break;
     case 6: {
         atn::Model* model = mUnkF8[1]->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            fn_803FD328(7);
+            SetState(7);
         }
         break;
     }
@@ -190,21 +190,21 @@ void MeetingSpot::LoopExecute() {
         mUnk110++;
         if (mUnk110 > mPoint->mIntParams[1]) {
             if (mPoint->mIntParams[1] != 0 || mUnk110 > 300) {
-                fn_803FD328(8);
+                SetState(8);
             }
         }
         break;
     case 8: {
         atn::Model* model = mUnkF8[1]->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            fn_803FD328(9);
+            SetState(9);
         }
         break;
     }
     case 9: {
         atn::Model* model = mUnkF8[0]->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            fn_803FD328(10);
+            SetState(10);
         }
         break;
     }
@@ -273,7 +273,7 @@ CharaTask* MeetingSpot::fn_803FD0A0(CharaTask* exclude) {
     return best;
 }
 
-void MeetingSpot::fn_803FD328(int state) {
+void MeetingSpot::SetState(int state) {
     mUnk108 = state;
     mUnk110 = 0;
 
@@ -282,7 +282,7 @@ void MeetingSpot::fn_803FD328(int state) {
         switch (mPoint->mIntParams[3]) {
         case 0:
         case 2:
-            fn_803FD328(4);
+            SetState(4);
             break;
         case 1:
             SetCharaMotion(0, MOTION_78, 0.0f, 0);
@@ -325,7 +325,7 @@ void MeetingSpot::fn_803FD328(int state) {
             }
             }
         } else {
-            fn_803FD328(7);
+            SetState(7);
         }
         break;
     case 6:
@@ -333,7 +333,7 @@ void MeetingSpot::fn_803FD328(int state) {
         case 0:
         case 2:
         case 4:
-            fn_803FD328(7);
+            SetState(7);
             break;
         case 1:
             SetCharaMotion(1, MOTION_78, 0.0f, 0);
@@ -383,7 +383,7 @@ void MeetingSpot::fn_803FD328(int state) {
             case 0:
             case 2:
             case 4:
-                fn_803FD328(9);
+                SetState(9);
                 break;
             case 1:
                 SetCharaMotion(1, MOTION_7A, 0.0f, 0);
@@ -393,7 +393,7 @@ void MeetingSpot::fn_803FD328(int state) {
                 break;
             }
         } else {
-            fn_803FD328(9);
+            SetState(9);
         }
         break;
     case 9:
@@ -401,7 +401,7 @@ void MeetingSpot::fn_803FD328(int state) {
             switch (mPoint->mIntParams[3]) {
             case 0:
             case 2:
-                fn_803FD328(10);
+                SetState(10);
                 break;
             case 1:
                 SetCharaMotion(0, MOTION_7A, 0.0f, 0);
@@ -414,7 +414,7 @@ void MeetingSpot::fn_803FD328(int state) {
                 break;
             }
         } else {
-            fn_803FD328(10);
+            SetState(10);
         }
         break;
     case 10:
@@ -435,7 +435,7 @@ void MeetingSpot::fn_803FD328(int state) {
             mUnk100[i] = mUnkF8[i];
             mUnkF8[i] = 0;
         }
-        fn_803FD328(0);
+        SetState(0);
         break;
     }
 }

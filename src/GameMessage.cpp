@@ -195,7 +195,7 @@ bool fn_803B3D2C(std::wstring& text) {
                 if (item.mItemId == ITEM_MONEY || item.mItemId == ITEM_MONEY_2) {
                     num = item.mUnk04;
                 }
-                if (Inventory::fn_80444CF8(name, item.mItemId, num, 1)) {
+                if (Inventory::GetItemMessage(name, item.mItemId, num, 1)) {
                     word += name;
                 }
             }

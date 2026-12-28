@@ -83,7 +83,7 @@ void BulletPoint::LoopExecute() {
         target = charas[rand() % charas.size()]->mPosition;
     }
     atn::Vector3 offset(0.0f, 0.0f, mPoint->mFloatParams[0] * RANDOM_RATE());
-    offset.fn_80011410(atn::RotMatrix('y', 2.0f * (float)M_PI * RANDOM_RATE()));
+    offset.Transform(atn::RotMatrix('y', 2.0f * (float)M_PI * RANDOM_RATE()));
     target += offset;
     float speed = skill->mEffect.mUnk38;
     atn::Vector3 direction;
@@ -91,18 +91,18 @@ void BulletPoint::LoopExecute() {
         // Thrown: the bullet falls on the target.
         direction = target - mPoint->mPosition;
         direction.y = 0.0f;
-        float time = direction.fn_8000D3A4() / speed;
+        float time = direction.GetLength() / speed;
         float height = mPoint->mPosition.y - target.y;
         float y = time * (-0.5f * Config::instance_->GetGravity()) - height / time;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         direction.x *= speed;
         direction.y = y;
         direction.z *= speed;
-        speed = direction.fn_8000D3A4();
-        direction.fn_800F7FF0();
+        speed = direction.GetLength();
+        direction.Normalize();
     } else {
         direction = target - mPoint->mPosition;
-        direction.fn_800F7FF0();
+        direction.Normalize();
     }
     BulletParam param;
     param.mUnk00 = 0.1f;

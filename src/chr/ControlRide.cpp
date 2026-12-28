@@ -53,9 +53,9 @@ int ControlRideBeast::VFunc01() {
             rate = model.GetMotionFrame(0) / model.GetMotionEndFrame(0);
         }
         atn::Vector3 diff = mUnk1C - mUnk10;
-        float dist = diff.fn_8000D3A4();
+        float dist = diff.GetLength();
         dist *= rate;
-        diff.fn_800F7FF0();
+        diff.Normalize();
         mUnk08->SetPosition(mUnk10 + diff * dist);
         atn::Vector3 rot = mUnk34 - mUnk28;
         rot *= rate;

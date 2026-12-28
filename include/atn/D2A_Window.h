@@ -12,8 +12,8 @@ public:
     virtual ~D2A_Window();
     virtual void Draw();
 
-    // 0x801FF8F0: draws the frame with the two textures of a resource
-    void fn_801FF8F0(int resource, unsigned int color, float x, float y, float z, float w, float h, int blendMode);
+    // 0x801FF8F0, name descriptive: draws the frame with the two textures of a resource
+    void DrawFrame(int resource, unsigned int color, float x, float y, float z, float w, float h, int blendMode);
 
     int mResource;    // +0x12C: first argument of D2A_Manager::fn_801F1098
     Vector2 mScale;   // +0x130: scale of the textures

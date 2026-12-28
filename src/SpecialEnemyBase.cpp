@@ -40,7 +40,7 @@ SpecialEnemyBase::SpecialEnemyBase(atn::Task* parent, const gs::NpcSetPoint* poi
 
 SpecialEnemyBase::~SpecialEnemyBase() {}
 
-int SpecialEnemyBase::fn_805A3D6C(char* name, const char* userData) {
+int SpecialEnemyBase::GetDbName(char* name, const char* userData) {
     if (userData == 0 || userData[0] == '\0') {
         return 0;
     }
@@ -106,12 +106,12 @@ void SpecialEnemyBase::fn_805A40BC() {
 void SpecialEnemyBase::fn_805A418C(AttackInfo& info) {
     if ((mStatus.mUnk0C & 0x40) != 0x40 && !mAIData.mPick.fn_8011D21C()) {
         if (info.mAttacker != 0 && info.mAttacker->mUnk12A4_10) {
-            mAIData.mPick.fn_8011CD84(this, 1);
+            mAIData.mPick.SetState(this, 1);
         } else if (mAIData.mPick.mWarpPointId >= 0 && mAIData.mPick.mState >= 2) {
             if (info.mUnk44 == 1) {
-                mAIData.mPick.fn_8011CD84(this, 4);
+                mAIData.mPick.SetState(this, 4);
             } else {
-                mAIData.mPick.fn_8011CD84(this, 1);
+                mAIData.mPick.SetState(this, 1);
             }
         }
     }
@@ -126,11 +126,11 @@ void SpecialEnemyBase::fn_805A4258() {
             fn_8017B434();
         }
     } else if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 move = mPointMove.mUnk58;
-        power = move.fn_8000D3A4();
+        power = move.GetLength();
         if (power > 0.0001f) {
-            rotation = atn::fn_80011034(move.GetNormalize());
+            rotation = atn::GetRotationFromDirection(move.GetNormalize());
         } else {
             rotation = mRotation;
         }
@@ -154,22 +154,22 @@ void SpecialEnemyBase::fn_805A4258() {
 
 int SpecialEnemyBase::fn_805A45FC(float distance, float angle, float rotation) {
     int count = 0;
-    atn::Vector3 direction = fn_8014052C();
+    atn::Vector3 direction = GetFront();
     atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
-    direction.fn_80011410(matrix);
+    direction.Transform(matrix);
     float limit = cos(0.017453292f * angle);
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() && (player->mUnk54C & 0x2000) != 0x2000 && !player->fn_8016F3D0(this, 1)) {
+            if (player->IsUnkD() && (player->mUnk54C & 0x2000) != 0x2000 && !player->IsSameSide(this, 1)) {
                 atn::Vector3 diff = player->mPosition - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {
-                    diff.fn_800F7FF0();
+                    diff.Normalize();
                 }
                 if (length > distance * distance) {
                     continue;
                 }
-                bool outside = direction.fn_801A03E8(diff) < limit;
+                bool outside = direction.Dot(diff) < limit;
                 if (!outside) {
                     count++;
                 }
@@ -178,16 +178,16 @@ int SpecialEnemyBase::fn_805A45FC(float distance, float angle, float rotation) {
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && (enemy->mUnk54C & 0x2000) != 0x2000 && !enemy->fn_8016F3D0(this, 1)) {
+            if (enemy->IsUnkD() && (enemy->mUnk54C & 0x2000) != 0x2000 && !enemy->IsSameSide(this, 1)) {
                 atn::Vector3 diff = enemy->mPosition - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {
-                    diff.fn_800F7FF0();
+                    diff.Normalize();
                 }
                 if (length > distance * distance) {
                     continue;
                 }
-                bool outside = direction.fn_801A03E8(diff) < limit;
+                bool outside = direction.Dot(diff) < limit;
                 if (!outside) {
                     count++;
                 }
@@ -197,12 +197,12 @@ int SpecialEnemyBase::fn_805A45FC(float distance, float angle, float rotation) {
     return count;
 }
 
-void SpecialEnemyBase::fn_805A4984(EventFlag& flag, atn::CsvBase<char, ',', '\r', '"'>& csv) {
+void SpecialEnemyBase::ReadEventFlag(EventFlag& flag, atn::CsvBase<char, ',', '\r', '"'>& csv) {
     flag.mUnk00 = csv.GetNextCell()[0] == 'G';
     flag.mUnk04 = atoi(csv.GetNextCell());
 }
 
-int SpecialEnemyBase::fn_805A49E8(const EventFlag& flag) const {
+int SpecialEnemyBase::GetEventFlag(const EventFlag& flag) const {
     if (GameTask::instance_ != 0) {
         if (flag.mUnk00 == 0) {
             return GameTask::instance_->GetLocalFlag(flag.mUnk04);
@@ -214,7 +214,7 @@ int SpecialEnemyBase::fn_805A49E8(const EventFlag& flag) const {
     return -1;
 }
 
-void SpecialEnemyBase::fn_805A4A20(const EventFlag& flag, int value) {
+void SpecialEnemyBase::SetEventFlag(const EventFlag& flag, int value) {
     if (GameTask::instance_ != 0) {
         if (flag.mUnk00 == 0) {
             GameTask::instance_->SetLocalFlag(flag.mUnk04, value);
@@ -234,7 +234,7 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
         line.mStart = game->mCamera.mCamera.GetPosition();
         line.mEnd = game->mCamera.mCamera.GetTarget();
         line.mEnd -= line.mStart;
-        line.mEnd.fn_800F7FF0();
+        line.mEnd.Normalize();
         line.mEnd *= 800.0f;
         line.mEnd += line.mStart;
         atn::Sphere target;
@@ -248,8 +248,8 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
         matrix.m[0][3] = 0.0f;
         matrix.m[1][3] = 0.0f;
         matrix.m[2][3] = 0.0f;
-        corner0.fn_80011410(matrix);
-        corner1.fn_80011410(matrix);
+        corner0.Transform(matrix);
+        corner1.Transform(matrix);
         atn::Vector3 screen0 = target.mCenter + corner0;
         screen0 = atn::RenderManager::instance_->GetScreenPosition(screen0);
         atn::Vector3 screen1 = target.mCenter + corner1;
@@ -258,7 +258,7 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
         atn::Vector2 size(fabsf(screen0.x - screen1.x) * 0.5f, fabsf(screen0.y - screen1.y) * 0.5f);
         size.x += 12.0f;
         size.y += 12.0f;
-        if (atn::fn_80051B70(line, sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
+        if (atn::IsOverlap(line, sphere) && fn_803ABE54(line.mStart, sphere.mCenter, sphere.mRadius)) {
             GameUI::instance_->fn_803E6ADC(target.mCenter + corner0, target.mCenter + corner1);
             atn::SE::Play(SE_LOCK_ON, 1.0f, 0, -1);
             return true;
@@ -271,7 +271,7 @@ bool SpecialEnemyBase::fn_805A4A58(const TargetPoint& point) {
     return false;
 }
 
-void SpecialEnemyBase::fn_805A4F20(int motionNo, float speed, float frame, int loop, int force) {
+void SpecialEnemyBase::PlayMotion(int motionNo, float speed, float frame, int loop, int force) {
     mModel.SetMotionSpeed(0, speed);
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -301,16 +301,16 @@ void SpecialEnemyBase::fn_805A507C(atn::Vector3 position, atn::Vector3 direction
         if (gimmick->mKind == 1) {
             atn::Vector3 target = gimmick->Slot19();
             atn::Vector3 diff(target.x - position.x, 0.0f, target.z - position.z);
-            float length = diff.fn_8000D3A4();
+            float length = diff.GetLength();
             const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
             if (colli != 0) {
                 length -= colli->GetRadius();
             }
             if (length <= distance) {
-                diff.fn_800F7FF0();
+                diff.Normalize();
                 atn::Vector3 front = direction;
                 front.y = 0.0f;
-                if ((float)acos(diff.fn_801A03E8(front)) <= angle * 0.5f) {
+                if ((float)acos(diff.Dot(front)) <= angle * 0.5f) {
                     GimmickDamageParam param;
                     memset(&param, 0, sizeof(param));
                     param.mUnk00 = damage;

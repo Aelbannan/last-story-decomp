@@ -28,16 +28,16 @@ inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vect
     if (target == 0) {
         return;
     }
-    int no = GameTask::instance_->mUnk10D8->fn_803C1560(target->mPosition, 0, 0, 0, -1.0f, 1);
+    int no = GameTask::instance_->mUnk10D8->FindMovePoint(target->mPosition, 0, 0, 0, -1.0f, 1);
     position = GameTask::instance_->mUnk10D8->mUnk98[no - 1].mPosition;
-    angle = atn::fn_80011034(target->mPosition - position).y;
+    angle = atn::GetRotationFromDirection(target->mPosition - position).y;
     atn::Vector3 difference = position - target->mPosition;
     difference.y = 0.0f;
-    if (difference.fn_8000D3A4() > 40.0f) {
+    if (difference.GetLength() > 40.0f) {
         position = target->mPosition + difference.GetNormalize() * 40.0f;
         atn::ColliEntry entry;
         atn::Vector3 end = atn::Vector3(0.0f, -500.0f, 0.0f) + position;
-        if (lbl_8087EE98->fn_8004ED34(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
             position = entry.mPosition;
         }
     }
@@ -63,8 +63,8 @@ inline void Em101LittleZesya::StartAttack() {
     fn_801561E4(db::GetSkill(200));
     mUnk598 = 0;
     atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
-    direction.fn_800F7FF0();
-    mRotation.y = atn::fn_80011034(direction).y;
+    direction.Normalize();
+    mRotation.y = atn::GetRotationFromDirection(direction).y;
 }
 
 inline void Em101LittleZesya::StartSlash() {
@@ -137,7 +137,7 @@ inline int Em101LittleZesya::GetNearestPoint(const atn::Vector3& position) {
     float minLength = 1e16f;
     int index = -1;
     for (unsigned int i = 0; i < mHighJumpAttackPoint.size(); i++) {
-        float length = (position - mHighJumpAttackPoint[i]).fn_801C3910();
+        float length = (position - mHighJumpAttackPoint[i]).GetLengthXZ();
         if (minLength > length) {
             minLength = length;
             index = i;
@@ -182,7 +182,7 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* poi
     } while (csv.NextLine());
     Event::String fileName(path + name);
     mUnk14B0.VFunc01(fileName.c_str());
-    const_cast<CharaParam*>(mParam)->mUnk9C |= 0x1000;
+    mParam->mUnk9C |= 0x1000;
     atn::MindowsFolder* folder = mUnk15C8.CreateFolder("Em101LittleZesya");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);
@@ -342,7 +342,7 @@ void Em101LittleZesya::fn_8025D7B0() {
 
 void Em101LittleZesya::fn_8025D90C() {
     atn::Vector3 target(mUnk14B8->GetPosition());
-    float length = (target - mPosition).fn_8000D3A4();
+    float length = (target - mPosition).GetLength();
     if (mNormalAttack == 0) {
         return;
     }
@@ -386,7 +386,7 @@ void Em101LittleZesya::fn_8025DE7C() {
                 mUnk594 = 1;
                 mUnk590 = BattleTask::instance_->GetHitId();
             }
-            fn_80144710();
+            CalcBaseMatrix();
             BattleTask::instance_->Attack(0, 0, this, mSkill, mUnk590, 0.0f, 30, -1);
         }
     }
@@ -455,12 +455,12 @@ void Em101LittleZesya::fn_8025EAE4() {
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         atn::Vector3 position(GetModel()->GetNodeMatrix("spine")->GetTranslation());
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
-        offset.fn_80011410(atn::GetRotationMatrix(*GetModel()->GetNodeMatrix("spine")));
+        offset.Transform(atn::GetRotationMatrix(*GetModel()->GetNodeMatrix("spine")));
         position += offset;
         float step = 360.0f / PlayerManager::instance_->GetCount();
         atn::Vector3 direction(6.0f, 0.0f, 3.0f);
-        direction.fn_80011410(atn::RotMatrix('z', (float)M_PI / 180.0f * (step * no)));
-        direction.fn_80011410(atn::EulerMatrix(mRotation));
+        direction.Transform(atn::RotMatrix('z', (float)M_PI / 180.0f * (step * no)));
+        direction.Transform(atn::EulerMatrix(mRotation));
         HomingParam param;
         if (PlayerManager::instance_->GetCharaTop()->GetUnk12A4_10()) {
             if (player != PlayerManager::instance_->GetCharaTop()) {
@@ -488,8 +488,8 @@ void Em101LittleZesya::fn_8025F07C() {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(84);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
-    atn::Vector3 rotation(0.0f, atn::fn_80011034(mPosition - mUnk1590).y, 0.0f);
+    BattleTask::instance_->AddLogMessage(text);
+    atn::Vector3 rotation(0.0f, atn::GetRotationFromDirection(mPosition - mUnk1590).y, 0.0f);
     SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlWarp(this, mUnk1590, rotation));
 }
 
@@ -519,7 +519,7 @@ void Em101LittleZesya::fn_8025F45C() {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(85);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
     SetJumpPoint();
     StartCharge(mHighJumpAttack, 0, &mUnk1590);
 }
@@ -556,7 +556,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
     if (mCtrlMode == 6) {
         if (mUnk560 == 22 || mUnk560 == 23 || mUnk560 == 20) {
             if (mUnk560 == 23) {
-                fn_8015E4B0(mUnk6B8, -1);
+                StartDamageReaction(mUnk6B8, -1);
             }
             mActionMode = 0;
             mUnk14D0 = 0;
@@ -582,7 +582,7 @@ void Em101LittleZesya::DamagedSub(AttackInfo& info) {
     }
     if ((mStatus.mUnk0C & 0x20) == 0x20) {
         mStatus.ClearCondition(0x20);
-        fn_8015E4B0(info.mUnk28 * 2.0f, -1);
+        StartDamageReaction(info.mUnk28 * 2.0f, -1);
     }
 }
 

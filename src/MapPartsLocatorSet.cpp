@@ -136,7 +136,7 @@ void MapPartsLocatorSet::LoopExecute() {
         return;
     }
     if (mHasMergedModel) {
-        mMergedModel->fn_80092A4C();
+        mMergedModel->UpdateLod();
         mMergedModel->CalcMatrixStack(0, 0);
     } else {
         for (unsigned int i = 0; i < mBuildings.size(); i++) {
@@ -176,16 +176,16 @@ atn::AABB MapPartsLocatorSet::Slot7(atn::AABBTree* tree) {
     box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
     box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
     for (unsigned int i = 0; i < mBuildings.size(); i++) {
-        if (mBuildings[i]->mInstance.mEntry->mModel.fn_8000DD04() != 0) {
+        if (mBuildings[i]->mInstance.mEntry->mModel.GetChunk() != 0) {
             atn::AABB aabb;
-            aabb.mMin = mBuildings[i]->mInstance.mEntry->mModel.fn_8000DD04()->GetMin();
-            aabb.mMax = mBuildings[i]->mInstance.mEntry->mModel.fn_8000DD04()->GetMax();
+            aabb.mMin = mBuildings[i]->mInstance.mEntry->mModel.GetChunk()->GetMin();
+            aabb.mMax = mBuildings[i]->mInstance.mEntry->mModel.GetChunk()->GetMax();
             aabb = aabb.fn_8008F5F8(mBuildings[i]->mInstance.mMtx);
             box = box.fn_80070C98(aabb);
         }
     }
     if (mHasMergedModel) {
-        box = box.fn_80070C98(mMergedModel->fn_80095300());
+        box = box.fn_80070C98(mMergedModel->GetBoundBox());
     }
     return box;
 }
@@ -254,7 +254,7 @@ void MapPartsLocatorSet::fn_8049B7CC(MapPartsArea* area) {
         if (found != 0) {
             mBuildings[i]->mInstance.mScene = &found->mScene;
         } else {
-            atn::Scene* scene = atn::RenderManager::instance_->fn_800C16B4();
+            atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
             mBuildings[i]->mInstance.mScene = scene;
         }
     }

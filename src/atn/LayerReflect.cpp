@@ -9,8 +9,8 @@
 namespace atn {
 
 LayerReflect::LayerReflect() : Layer3D("Reflect", 3, -0x1B, 1) {
-    mTexture.fn_800D5B58(GraphicsDevice::instance_->mWidth / 2, GraphicsDevice::instance_->mHeight / 2, GX_TF_RGB565, 0,
-                         "ReflectionTexture");
+    mTexture.Create(GraphicsDevice::instance_->mWidth / 2, GraphicsDevice::instance_->mHeight / 2, GX_TF_RGB565, 0,
+                    "ReflectionTexture");
     GXInitTexObjLOD(&mTexture.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 }
 
@@ -19,7 +19,7 @@ void LayerReflect::vfunc5() {
     Layer3D::vfunc5();
     int height = GXGetTexObjHeight(&mTexture.mTexObj);
     int width = GXGetTexObjWidth(&mTexture.mTexObj);
-    device->fn_80075F58(0, 0, width, height);
+    device->SetViewport(0, 0, width, height);
 }
 
 void LayerReflect::vfunc6() {
@@ -34,7 +34,7 @@ void LayerReflect::vfunc6() {
     GXCopyTex(buffer, GX_TRUE);
     GXPixModeSync();
     Layer3D::vfunc6();
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->ResetViewport();
     if (RenderConfig::instance_->mViewReflection != 0) {
         DrawHelper::instance_->DrawD2(
             32.0f, (float)(GraphicsDevice::instance_->mHeight - GraphicsDevice::instance_->mHeight / 4) - 16.0f, 0.0f,

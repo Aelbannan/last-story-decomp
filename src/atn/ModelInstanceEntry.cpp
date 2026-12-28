@@ -112,7 +112,7 @@ void ModelInstanceEntry::fn_800A005C() {
             const char* second = csv.GetNextCell();
             char secondPath[256];
             sprintf(secondPath, "%s/%s", folder.c_str(), second);
-            mModel.fn_80092F1C(path, secondPath, 0.6f * atof(csv.GetNextCell()));
+            mModel.AddLod(path, secondPath, 0.6f * atof(csv.GetNextCell()));
         }
     } while (csv.NextLine());
 }

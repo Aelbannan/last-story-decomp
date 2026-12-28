@@ -66,7 +66,7 @@ bool SoundHandle::fn_800CB538() const {
     return mCore != 0 ? mCore->mHandle.GetRemainingFadeFrames() > 0 : false;
 }
 
-bool SoundHandle::fn_800CB58C() const {
+bool SoundHandle::IsAttachedSound() const {
     return mCore != 0 ? mCore->mHandle.IsAttachedSound() : false;
 }
 
@@ -131,7 +131,7 @@ void SoundHandle::SetPosition(const Vector3& position) {
     }
 }
 
-unsigned int SoundHandle::fn_800CB6F8() const {
+unsigned int SoundHandle::GetSoundId() const {
     return mCore != 0 ? mCore->mSoundId : 0;
 }
 

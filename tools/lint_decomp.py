@@ -349,9 +349,10 @@ _RECORD_VOID_POINTERS = {
         r"^\s*(?:static (?:void|int) fn_8050(?:AA70|AA9C|AAE0|AAE4|ADA8|ADF4|AE40|B01C|B1A8|B1AC|B1E0|B228|B674|B760|B780)"
         r"|typedef int \(\*(?:EvaluateFunc|AcceptFunc)\))\([^()]*, void\* param\);\s*$"
     ),
-    # The two functions of the game for EvaluateFunc and AcceptFunc.
+    # The two functions of the game for EvaluateFunc and AcceptFunc, and the one for EventHookList::Func (see below).
     "src/MP/Manager2.cpp": re.compile(
         r"^int fn_804ED(?:B10\(int server|CD0\(const unsigned char\* data), void\* param\)(?:;| \{)\s*$"
+        r"|^void Manager2::fn_804EB938\(int type, void\* target, void\* param\) \{"
     ),
     # Allocators for the libraries, which give the types: DWCAllocEx and DWCFreeEx of dwc/dwc_memfunc.h (0x80508DA0)
     # and the alloc and free of SOLibraryConfig in revolution/SO.h (0x80508FB0).
@@ -389,7 +390,7 @@ _RECORD_VOID_POINTERS = {
         r"int fn_80502874\(RequestType type, void\* buffer, int size\);)"
     ),
     "src/MP/SaveLoad.cpp": re.compile(r"^int SaveLoad::fn_80502874\(RequestType type, void\* buffer, int size\) \{"),
-    # Callbacks of the actions for MapManager::fn_80491528 (see _AREA_CALLBACK_LINES). The type information gives their
+    # Callbacks of the actions for MapManager::ForEachArea (see _AREA_CALLBACK_LINES). The type information gives their
     # exact types (0x8075ECA8, 0x8075ED68, 0x8075F068, 0x8075F12C), for example
     # boost::_mfi::mf2<void, Event::ActionCameraEffect, MapArea*, const void*>.
     "include/Event/ActionCamera.h": re.compile(_ACTION_AREA_CALLBACK % ("", ";")),
@@ -397,10 +398,10 @@ _RECORD_VOID_POINTERS = {
     "src/Event/ActionCamera.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"ActionCameraEffect::", r" \{")),
     "src/Event/ActionMisc.cpp": re.compile(_ACTION_AREA_CALLBACK % (r"(?:ActionColorMatrix|ActionMapReflect)::", r" \{")),
     # Callback for atn::RenderManager, whose type information gives its exact type (0x807901D8, string 0x80756690):
-    # atn::Scene *(*)(atn::Sphere, void *). fn_80491528 hands its last argument on to the callbacks of _AREA_CALLBACK_LINES.
+    # atn::Scene *(*)(atn::Sphere, void *). ForEachArea hands its last argument on to the callbacks of _AREA_CALLBACK_LINES.
     "src/MapManager.cpp": re.compile(
         r"^(?:atn::Scene\* MapManager::fn_804914BC\(atn::Sphere sphere, void\* arg\)"
-        r"|void MapManager::fn_80491528\(const AreaCallback& callback, void\* arg\)) \{"
+        r"|void MapManager::ForEachArea\(const AreaCallback& callback, void\* arg\)) \{"
     ),
     # Callback of ChunkFile. The type information of LoadModel gives its exact type (0x80755D80):
     # void (*)(void *, const atn::ChunkHeader *, void *). fn_804714B0 hands its last argument on as the first void*.
@@ -437,8 +438,13 @@ _RECORD_VOID_POINTERS = {
         r"^(?:void ErrorManager::LoadFontTexture\(void\* texture\) \{|\s*void\* texture;)\s*$"
     ),
     # Object and parameters of an event, which depend on its number. The game has one copy of this function (0x8014F860),
-    # called for event 9 with an int (0x8014F960) and for event 14 with a DamageEvent; others pass a GimmickCommon.
-    "include/EventHookList.h": re.compile(r"^\s*void Call\(int type, void\* target, void\* param\) const \{"),
+    # called for event 9 with an int (0x8014F698) and for event 14 with a DamageEvent; others pass a GimmickCommon.
+    # It hands both on to the functions of the list; the only one is 0x804EB938, which reads them by the event.
+    "include/EventHookList.h": re.compile(
+        r"^\s*(?:void Call\(int type, void\* target, void\* param\) const \{"
+        r"|typedef void \(\*Func\)\(int type, void\* target, void\* param\);)"
+    ),
+    "include/MP/Manager2.h": re.compile(r"^\s*static void fn_804EB938\(int type, void\* target, void\* param\);"),
     "src/Inventory.cpp": re.compile(r"^static inline void AddCandidate\([^()]*, const void\* param\) \{"),
     # Copies of the arguments of PlayEx (0x8023A680) and GroupClear (0x80239DAC), see _EFFECT_POINTER_LINE.
     "include/atn/EffectManager.h": re.compile(r"^\s*const void\* (?:mUnk10|mKey);"),
@@ -459,7 +465,7 @@ _BYTE_STEP_LINES = {
     ),
 }
 
-# Functions for MapManager::fn_80491528, which calls them for every area of all maps and passes the second argument on
+# Functions for MapManager::ForEachArea, which calls them for every area of all maps and passes the second argument on
 # unchanged. The eleven functions of Event::Manager get objects of nine types that have nothing in common (Unk1AB0,
 # AreaRestore, ColorMatrixBlend, atn::Light, GodRay, atn::Color, atn::CoverageMap, ...).
 _AREA_CALLBACK_LINES = {

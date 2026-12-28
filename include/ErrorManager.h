@@ -12,10 +12,11 @@ class FadeColor;
 
 // Shows the messages for errors of the disc drive, of the Wii Remote and of the save data, and pauses the game while one
 // is visible. sizeof 0x4C (0x80363CE4). The class name is in the boost::bind types at 0x807561AC (0x8047A4C8 binds
-// 0x80363DBC and 0x803646C4 to the instance), the names of the methods are unknown.
+// 0x80363DBC and 0x803646C4 to the instance), the names of the methods are unknown or
+// descriptive.
 class ErrorManager {
 public:
-    // Numbers of the messages in the table. 1 to 6 are found by fn_80363DBC, the others are shown with fn_80364E7C. The
+    // Numbers of the messages in the table. 1 to 6 are found by fn_80363DBC, the others are shown with ShowSaveError. The
     // names are descriptive.
     enum Error {
         ERROR_NONE = 0,
@@ -37,7 +38,7 @@ public:
     void fn_803646C4();         // 0x803646C4: draws the message if the layouts cannot be used
     void fn_80364BE8();         // 0x80364BE8: loads the font of the console and prepares GX for it
     void fn_80364DB4(int x, int y, int u, int v);  // 0x80364DB4: draws one character
-    void fn_80364E7C(int error);  // 0x80364E7C: opens a message about the save data
+    void ShowSaveError(int error);  // 0x80364E7C, name descriptive: opens a message about the save data
     void fn_8036503C();           // 0x8036503C: moves the cursor of a message with a choice
     void fn_80365320();           // 0x80365320: closes the message
 
@@ -71,7 +72,7 @@ public:
     int mUnk1C;                 // +0x1C, the same
     int mUnk20;                 // +0x20, 1 turns fn_80363DBC off
     atn::D2A_Task* mUnk24;      // +0x24, layout for the errors that are found
-    atn::D2A_Task* mUnk28;      // +0x28, layout for a message of fn_80364E7C
+    atn::D2A_Task* mUnk28;      // +0x28, layout for a message of ShowSaveError
     atn::D2A_Task* mUnk2C;      // +0x2C, layout with a choice
     atn::D2A_Task* mUnk30;      // +0x30, cursor
     int mUnk34;                 // +0x34, 1 when the layouts are ready

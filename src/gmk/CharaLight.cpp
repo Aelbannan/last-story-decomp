@@ -47,9 +47,9 @@ CharaLight::CharaLight(atn::Task* parent, const gs::GimmickPoint* point)
 }
 
 CharaLight::~CharaLight() {
-    atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(0);
+    atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
     if (MapManager::instance_ != 0) {
-        MapManager::instance_->fn_80491528(fn_804225E0, 0);
+        MapManager::instance_->ForEachArea(fn_804225E0, 0);
     }
 }
 
@@ -62,10 +62,10 @@ bool CharaLight::Query() {
 }
 
 void CharaLight::Slot8() {
-    atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(&mLight);
-    atn::Scene* scene = atn::RenderManager::instance_->fn_800C16B4();
+    atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLight);
+    atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
     scene->mUnk0C8 = -1;
-    MapManager::instance_->fn_80491528(fn_804225E0, &mLight);
+    MapManager::instance_->ForEachArea(fn_804225E0, &mLight);
     switch (mPoint->mIntParams[0]) {
     case 0:
         mUnk148 = PlayerManager::instance_->GetCharaTop();
@@ -93,7 +93,7 @@ void CharaLight::LoopExecute() {
     if (mState == 0) {
         Slot8();
     }
-    MapManager::instance_->fn_80491528(fn_804225E0, &mLight);
+    MapManager::instance_->ForEachArea(fn_804225E0, &mLight);
     mUnk150 += atn::math::DegreeToRadian(5.0f);
     mUnk150 = atn::NormalizeAngle(mUnk150);
     if (mState == 1) {
@@ -111,8 +111,8 @@ void CharaLight::LoopExecute() {
                 rate = 1.0f;
             }
             mLight.mUnk0C = atn::Lerp(mUnk190, mSize, rate);
-            mLight.mUnk0C.x = MAX(1.0f, mLight.mUnk0C.x + 10.0f * atn::math::fn_803D6E7C(mUnk150));
-            mLight.mUnk0C.y = MAX(1.0f, mLight.mUnk0C.y + 10.0f * atn::math::fn_803D6E7C(mUnk150));
+            mLight.mUnk0C.x = MAX(1.0f, mLight.mUnk0C.x + 10.0f * atn::math::Sin(mUnk150));
+            mLight.mUnk0C.y = MAX(1.0f, mLight.mUnk0C.y + 10.0f * atn::math::Sin(mUnk150));
         }
     }
     if (mUnk148 != 0) {

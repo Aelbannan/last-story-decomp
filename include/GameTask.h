@@ -28,7 +28,6 @@
 
 struct StrategyAi;
 class CharaTask;
-struct ChapterTable;
 class GameEventScript;
 class GamePauseTask;
 class GameSaveBackground;
@@ -44,6 +43,7 @@ class TutorialTask;
 class Unk558C;
 
 namespace db {
+struct ChapterTable;
 struct SkillBase;
 }
 
@@ -200,7 +200,7 @@ public:
     bool fn_8036FD4C();                   // is the next scene still loading
     void fn_8036FE74(atn::Vector3& position, atn::Vector3& rotation);  // where the player starts
     void fn_80370094(int no);             // sets mSceneNo; reports numbers that go back or are out of range
-    void fn_80370B78(int color, int duration, int start, float depth);  // fades to a color
+    void StartFadeColor(int color, int duration, int start, float depth);  // 0x80370B78, name descriptive: fades to a color
     void fn_80370BD0(int duration, int start, float depth);             // fades in again
     bool fn_80370C2C() const;             // is the fade finished
     void fn_80370C6C();                   // starts to pause the game, except in the areas 3 and 4
@@ -244,7 +244,7 @@ public:
     void fn_80376730();                   // starts the automatic save
     bool fn_8036823C() const;             // area 1, or area 2 with map 0x44 and sub number 1
     void fn_80373164(CharaTask* chara, const atn::Vector3& position, int arg2);  // passes a hit to mUnkD18
-    void fn_803750E4(int index);          // sets a global flag to 1 if it is 0
+    void SetGlobalFlagOnce(int index);  // 0x803750E4, name descriptive: sets a global flag to 1 if it is 0
     // Lets the character use what is in front of it (0x8036DBC0).
     bool IsBattle() const;                // mUnk5638 == 0; 28 callers
     void fn_80371320(PlayerTask* player);         // passes the value to the GamePauseTask
@@ -302,7 +302,7 @@ public:
     GameCamera mCamera;                     // +0x006C
     FinishCamera mUnkD18;                   // +0x0D18
     int mSceneNo;                           // +0x10D0, chapter number; may only grow (0x80366190)
-    const ChapterTable* mChapter;           // +0x10D4, entry found by area and map (0x802085E0)
+    const db::ChapterTable* mChapter;       // +0x10D4, entry found by area and map (0x802085E0)
     GameScene* mUnk10D8;                      // +0x10D8, current scene
     int mUnk10DC;                           // +0x10DC
     GamePauseTask* mGamePauseTask;          // +0x10E0, null in area 3 and 4

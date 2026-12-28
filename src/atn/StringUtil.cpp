@@ -154,7 +154,7 @@ const unsigned int sCrcTable[256] = {
 
 }  // namespace
 
-extern "C" unsigned int fn_800DC500(const char* data, unsigned int size) {
+extern "C" unsigned int CalcCrc32Data(const char* data, unsigned int size) {
     unsigned int crc = 0xFFFFFFFF;
     for (unsigned int i = 0; i < size; i++) {
         unsigned int index = (crc >> 24 ^ data[i]) & 0xFF;
@@ -167,12 +167,12 @@ extern "C" unsigned int fn_800DC500(const char* data, unsigned int size) {
 namespace atn {
 
 unsigned int crc32(const char* text) {
-    return fn_800DC500(text, strlen(text));
+    return CalcCrc32Data(text, strlen(text));
 }
 
 }  // namespace atn
 
-extern "C" unsigned int fn_800DC880(const char* text, int unused) {
+extern "C" unsigned int CalcCrc32(const char* text, int unused) {
     int length = strlen(text);
     unsigned int crc = 0xFFFFFFFF;
     for (int i = 0; i < length; i++) {

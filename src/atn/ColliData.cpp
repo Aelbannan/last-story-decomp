@@ -12,7 +12,7 @@ int fn_80059660(ColliEntry* entry, int count, const Sphere& query, ColliMesh* me
     if (mesh->mTriangles == 0) {
         return fn_800523A0(entry, query, bound) != 0;
     }
-    if (!fn_80051A88(query, bound)) {
+    if (!IsOverlap(query, bound)) {
         return 0;
     }
     int hits = 0;
@@ -47,7 +47,7 @@ static inline const ColliTriangle& TransformTriangle(const ColliTriangle& triang
     result.mVertex2 = triangle.mVertex2 * matrix;
     result.mCenter = triangle.mCenter * matrix;
     Vector3 normal = triangle.mNormal * GetRotationMatrix(matrix);
-    normal.fn_800F7FF0();
+    normal.Normalize();
     result.mNormal = normal;
     result.mRadius = triangle.mRadius * scale;
     return result;
@@ -58,7 +58,7 @@ int fn_80059784(ColliEntry* entry, int count, const ColliSegment& query, ColliMe
     if (mesh->mTriangles == 0) {
         return fn_8005361C(entry, query, bound) != 0;
     }
-    if (!fn_80051B70(query, bound)) {
+    if (!IsOverlap(query, bound)) {
         return 0;
     }
     int hits = 0;
@@ -88,7 +88,7 @@ int fn_80059A40(ColliEntry* entry, int count, const ColliCapsuleShape& query, Co
     if (mesh->mTriangles == 0) {
         return fn_800551BC(entry, query, bound) != 0;
     }
-    if (!fn_80051C10(query, bound)) {
+    if (!IsOverlap(query, bound)) {
         return 0;
     }
     int hits = 0;
@@ -121,7 +121,7 @@ static inline int CollideMesh(ColliEntry* entry, int count, const Sphere& query,
     center.x = mesh->mCenter[0];
     center.y = mesh->mCenter[1];
     center.z = mesh->mCenter[2];
-    center.fn_80011410(matrix);
+    center.Transform(matrix);
     bound.mCenter = center;
     bound.mRadius = mesh->mRadius * scale;
     return fn_80059660(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
@@ -158,7 +158,7 @@ int fn_80059BAC(ColliEntry* entry, int count, const Sphere& query, const ColliNo
         }
         if (node->mMesh != 0) {
             // The length of (1, 1, 1) is the square root of 3; the sphere is a little larger than needed.
-            float size = 1.01f * (0.57735027f * nodeScale.fn_8000D3A4());
+            float size = 1.01f * (0.57735027f * nodeScale.GetLength());
             int num = CollideMesh(entry, count - hits, query, node->mMesh, nodeMatrix, size, mask, attribute);
             hits += num;
             if (hits >= count) {
@@ -185,7 +185,7 @@ static inline int CollideMesh(ColliEntry* entry, int count, const ColliSegment& 
     center.x = mesh->mCenter[0];
     center.y = mesh->mCenter[1];
     center.z = mesh->mCenter[2];
-    center.fn_80011410(matrix);
+    center.Transform(matrix);
     bound.mCenter = center;
     bound.mRadius = mesh->mRadius * scale;
     return fn_80059784(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
@@ -222,7 +222,7 @@ int fn_8005A0D4(ColliEntry* entry, int count, const ColliSegment& query, const C
         }
         if (node->mMesh != 0) {
             // The length of (1, 1, 1) is the square root of 3; the sphere is a little larger than needed.
-            float size = 1.01f * (0.57735027f * nodeScale.fn_8000D3A4());
+            float size = 1.01f * (0.57735027f * nodeScale.GetLength());
             int num = CollideMesh(entry, count - hits, query, node->mMesh, nodeMatrix, size, mask, attribute);
             hits += num;
             if (hits >= count) {
@@ -249,7 +249,7 @@ static inline int CollideMesh(ColliEntry* entry, int count, const ColliCapsuleSh
     center.x = mesh->mCenter[0];
     center.y = mesh->mCenter[1];
     center.z = mesh->mCenter[2];
-    center.fn_80011410(matrix);
+    center.Transform(matrix);
     bound.mCenter = center;
     bound.mRadius = mesh->mRadius * scale;
     return fn_80059A40(entry, count, query, mesh, matrix, bound, mask, attribute, scale);
@@ -286,7 +286,7 @@ int fn_8005A5FC(ColliEntry* entry, int count, const ColliCapsuleShape& query, co
         }
         if (node->mMesh != 0) {
             // The length of (1, 1, 1) is the square root of 3; the sphere is a little larger than needed.
-            float size = 1.01f * (0.57735027f * nodeScale.fn_8000D3A4());
+            float size = 1.01f * (0.57735027f * nodeScale.GetLength());
             int num = CollideMesh(entry, count - hits, query, node->mMesh, nodeMatrix, size, mask, attribute);
             hits += num;
             if (hits >= count) {

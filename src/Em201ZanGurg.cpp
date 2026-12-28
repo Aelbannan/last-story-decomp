@@ -48,7 +48,7 @@ inline void Em201ZanGurg::StartChant() {
 inline void Em201ZanGurg::StartDamage(const atn::Vector3& direction) {
     mActionMode = 11;
     SetControlMode(6);
-    mRotation.y = atn::fn_80011034(direction).y;
+    mRotation.y = atn::GetRotationFromDirection(direction).y;
     StartMotion(53, 0);
 }
 
@@ -57,10 +57,10 @@ inline void Em201ZanGurg::StartGuard(const CharaTask* attacker) {
     mActionMode = 12;
     SetControlMode(6);
     mUnk560 = 10;
-    mRotation.y = atn::fn_80011034(attacker->mPosition - mPosition).y;
+    mRotation.y = atn::GetRotationFromDirection(attacker->mPosition - mPosition).y;
     StartMotion(466, 0);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EA77C(this, 0, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(this, 0, 0, 1.0f, 10.0f);
     }
 }
 
@@ -70,8 +70,8 @@ inline void Em201ZanGurg::SelectAction() {
     if (mUnk14B8 != 0) {
         atn::Vector3 target = mUnk14B8->GetPosition();
         atn::Vector3 direction = target - mPosition;
-        float distance = direction.fn_8000D3A4();
-        atn::Vector3 rotation = atn::fn_80011034(direction.GetNormalize());
+        float distance = direction.GetLength();
+        atn::Vector3 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
         float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));  // not used
         if (mUnk14C4 == 0 && mUnk16E8 != 0) {
             if (distance < 30.0f) {
@@ -129,7 +129,7 @@ bool Em201ZanGurg::Query() {
         mStatus.mUnk18 |= 0x3800000;
         mUnk56C = 0.1f;
         mUnk12A4_01 = 0;
-        mModel.fn_80094958("em201_arm_l", atn::Color(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
+        mModel.SetMaterialColor("em201_arm_l", atn::Color(0.49803925f, 0.49803925f, 0.49803925f, 0.0f),
                     atn::Color(1.0f, 1.0f, 1.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 0.0f));
         if (mUnk16CC == 1) {
             mUnk16E0 = 60;
@@ -161,7 +161,7 @@ void Em201ZanGurg::fn_80262E6C(const char* data, unsigned int size) {
 
 void Em201ZanGurg::LoopExecute() {
     mUnk14B8 = PlayerManager::instance_->GetCharaTop();
-    mSightControl.fn_80129978(&mUnk14B8->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+    mSightControl.SetTargetNode(&mUnk14B8->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     mUnk14C0++;
     if (mAIData.mUnkC0 == 0 || mUnk14B8 == 0) {
         SetControlMode(3);
@@ -180,7 +180,7 @@ void Em201ZanGurg::LoopExecute() {
                 mColliCapsule.ClearFlags(1);
                 mUnk12A4_02 = 1;
                 mUnk12A6_80 = 1;
-                fn_801765D8();
+                Deactivate();
                 fn_800EE360();
             }
             break;
@@ -259,7 +259,7 @@ void Em201ZanGurg::DamagedSub(AttackInfo& info) {
         fn_8016DA4C();
         mActionMode = 2;
         StartMotion(46, 0);
-        fn_800EB7A0();
+        AddDefeatExp();
     }
 }
 
@@ -268,13 +268,13 @@ void Em201ZanGurg::fn_80263CF0() {
     atn::Vector3 rotation = mRotation;
     atn::Vector3 target = mUnk14B8->mPosition;
     atn::Vector3 direction = target - mPosition;
-    float distance = direction.fn_8000D3A4();  // not used
+    float distance = direction.GetLength();  // not used
     if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 move = mPointMove.mUnk58;
-        speed = move.fn_8000D3A4();
+        speed = move.GetLength();
         if (speed > 0.0001f) {
-            rotation = atn::fn_80011034(move.GetNormalize());
+            rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
     } else if (mCtrlMode == 6) {
         if (mUnk560 == 4) {
@@ -314,8 +314,8 @@ void Em201ZanGurg::fn_802640FC() {
     if (mUnk16DC < 0) {
         atn::Vector3 target = mUnk14B8->GetPosition();
         atn::Vector3 direction = target - mPosition;
-        float distance = direction.fn_8000D3A4();
-        atn::Vector3 rotation = atn::fn_80011034(direction.GetNormalize());
+        float distance = direction.GetLength();
+        atn::Vector3 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
         float angle = atn::NormalizeDegree(atn::RadToDeg(rotation.y - mRotation.y));  // not used
         if (rand() % (100 / mUnk16E4) == 0 || distance > 30.0f) {
             mActionMode = 0;
@@ -337,12 +337,12 @@ void Em201ZanGurg::fn_8026442C() {
     }
     if (mModel.GetMotionFrame(0) >= 15.0f && mModel.GetMotionFrame(0) <= 18.0f) {
         const db::Skill* skill = db::GetSkill(mUnk16D4);
-        fn_80144710();
+        CalcBaseMatrix();
         BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     }
     if (mModel.GetMotionFrame(0) >= 1.0f && mModel.GetMotionFrame(0) <= 14.0f) {
         atn::Vector3 rotation = mUnk14B8->mPosition - mPosition;
-        rotation.fn_800F7FF0();
+        rotation.Normalize();
         atn::DirectionToRotation(rotation);
         mRotation.y = atn::NormalizeAngle(mRotation.y + (rotation.y - mRotation.y) * 0.1f);
     }
@@ -366,7 +366,7 @@ void Em201ZanGurg::fn_8026474C() {
             mUnk16EC = mUnk14B8->mPosition;
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
             if (GameVoice::instance_ != 0) {
-                GameVoice::instance_->fn_803EA77C(this, 25, 0, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(this, 25, 0, 1.0f, 10.0f);
             }
         }
     }
@@ -377,14 +377,14 @@ void Em201ZanGurg::fn_802648CC() {
     if (mModel.GetMotionFrame(0) >= 30.0f && mModel.GetMotionFrame(0) <= 37.0f) {
         mModel.SetMotionSpeed(0, 1.0f);
         atn::Vector3 rotation = mUnk16EC - mPosition;
-        rotation.fn_800F7FF0();
+        rotation.Normalize();
         atn::DirectionToRotation(rotation);
         mRotation.y = atn::NormalizeAngle(mRotation.y + (rotation.y - mRotation.y) * 0.3f);
     }
     if (mUnkFB8 > 0.0f && mModel.GetMotionFrame(0) >= 32.0f) {
         atn::Vector3 position = mModel.GetNodeMatrix("rightwepoint")->GetTranslation();
         atn::Vector3 direction = mUnk16EC - position;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         BattleTask::instance_->Throw(this, mSkill, position, direction, 0, 0, 0, 0.0f, 1.0f);
         mUnkFB8 = 0.0f;
     }
@@ -402,7 +402,7 @@ void Em201ZanGurg::fn_80264C88() {
         SetControlMode(3);
     } else if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 21.0f) {
         const db::Skill* skill = db::GetSkill(mUnk16D4);
-        fn_80144710();
+        CalcBaseMatrix();
         mUnk59F = 1;
         BattleTask::instance_->Attack(0, 0, this, skill, mUnk590, 0.0f, 30, -1);
         mUnk59F = 0;

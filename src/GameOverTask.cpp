@@ -73,7 +73,7 @@ bool GameOverTask::Query() {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mUnk54, 0, 1.0f);
 
-        fn_804A39EC(mUnk48, 0.0f, 1, 1.0f, 0);
+        StartTextLayout(mUnk48, 0.0f, 1, 1.0f, 0);
 
         mUnk4C->SetTaskPause(0);
         mUnk4C->SetFlag4();
@@ -237,14 +237,14 @@ void GameOverTask::LoopExecute() {
             if (mUnk78 < 0) {
                 mUnk78 = mUnk7C.size() - 1;
             }
-            fn_80117228(3);
+            PlaySystemSe(3);
         } else if (atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) ||
                    atn::Pad::instance_->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
             mUnk78++;
             if (mUnk78 >= (int)mUnk7C.size()) {
                 mUnk78 = 0;
             }
-            fn_80117228(3);
+            PlaySystemSe(3);
         } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             if (mUnk7C[mUnk78] == 0 || mUnk7C[mUnk78] == 3) {
                 if (mUnk64 != 0) {
@@ -256,14 +256,14 @@ void GameOverTask::LoopExecute() {
                     }
                     mUnk70 = 3;
                 }
-                fn_80117228(1);
+                PlaySystemSe(1);
                 return;
             } else if (mUnk7C[mUnk78] == 1) {
                 SetState(2);
-                fn_80117228(1);
+                PlaySystemSe(1);
                 return;
             } else {
-                fn_80117228(1);
+                PlaySystemSe(1);
                 fadeOut = true;
             }
         }
@@ -315,14 +315,14 @@ void GameOverTask::LoopExecute() {
             lbl_8087F580->fn_804A2F98();
             lbl_8087F580->fn_804A4300(lbl_8087F1E4->GetText(283));
             SetState(4);
-            fn_80117228(11);
+            PlaySystemSe(11);
         }
     } else if (mUnk70 == 4) {
         if (lbl_8087F580->mUnk54 == 0) {
             lbl_8087F580->fn_804A313C();
             lbl_8087F580->fn_804A2FBC();
             SetState(1);
-            fn_80117228(1);
+            PlaySystemSe(1);
         }
     }
 
@@ -349,7 +349,7 @@ void GameOverTask::LoopExecute() {
             msgId = sUnk8074DE78[i];
             break;
         }
-        const wchar_t* text = fn_80116FC0(0, msgId);
+        const wchar_t* text = GetMenuText(0, msgId);
         float width = atn::Font::instance_->GetFontSizeUnicode(14.0f, text, true, 1, 0.0f);
         sprintf(varName, "msgLen%02d", i);
         mUnk48->GetVars().SetVariableFloat(varName, width);

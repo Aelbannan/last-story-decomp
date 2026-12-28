@@ -55,7 +55,7 @@ AutomaticDoor::~AutomaticDoor() {
 
 bool AutomaticDoor::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         if (mUnk6A0.IsValid()) {
             mModel.fn_801368A8();
         }
@@ -72,8 +72,8 @@ void AutomaticDoor::Slot8() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.fn_80266154());
-    mUnk54C.SetMatrix(mModel.fn_80266154());
+    mColli.SetMatrix(mModel.GetMatrix());
+    mUnk54C.SetMatrix(mModel.GetMatrix());
     mColli.SetFlag(1, mUnk5DC);
     mUnk54C.ClearFlags(1);
     if (mUnk58 == 0) {
@@ -113,10 +113,10 @@ void AutomaticDoor::LoopExecute() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
-    mColli.SetMatrix(mModel.fn_80266154());
-    mUnk54C.SetMatrix(mModel.fn_80266154());
+    mColli.SetMatrix(mModel.GetMatrix());
+    mUnk54C.SetMatrix(mModel.GetMatrix());
     if (mUnk5E4 != 0 && GetCurrentModel() != 0) {
-        fn_803ED5D0(GetCurrentModel());
+        UpdateMotion(GetCurrentModel());
     }
     fn_803F53E0();
     if (mUnk60C != 0) {
@@ -169,7 +169,7 @@ void AutomaticDoor::LoopExecute() {
         }
     }
     if (mUnk5F0 != 0 && mUnk5F4 != -1) {
-        atn::Scene* scene = atn::RenderManager::Order()->fn_800C122C(mModel.fn_80094F98());
+        atn::Scene* scene = atn::RenderManager::Order()->FindScene(mModel.GetBoundSphere());
         if (scene != 0) {
             static int sUnk8087DF50 = 1;
             if (sUnk8087DF50 != 0) {
@@ -179,15 +179,15 @@ void AutomaticDoor::LoopExecute() {
                 const atn::Matrix3x4* nodeMtx = mModel.GetNodeMatrix(mUnk5F4);
                 atn::Matrix3x4 invTrans = atn::GetInverse(*nodeMtx);
                 invTrans.fn_80551E98();
-                if (!(atn::fn_80011220(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
-                    plane.mNormal.fn_800F7FF0();
+                if (!(atn::Abs(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
+                    plane.mNormal.Normalize();
                 }
-                plane.mNormal.fn_80011410(invTrans);
-                if (!(atn::fn_80011220(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
-                    plane.mNormal.fn_800F7FF0();
+                plane.mNormal.Transform(invTrans);
+                if (!(atn::Abs(plane.mNormal.GetSquareLength()) < FLT_EPSILON)) {
+                    plane.mNormal.Normalize();
                 }
                 atn::Vector3 trans = nodeMtx->GetTranslation();
-                plane.mDistance = -plane.mNormal.fn_801A03E8(trans);
+                plane.mDistance = -plane.mNormal.Dot(trans);
                 scene->mReflect = 1;
                 scene->fn_800C2C20(plane);
             }
@@ -210,9 +210,9 @@ void AutomaticDoor::fn_803F53E0() {
         atn::Vector3 camDir = atn::RenderManager::Order()->GetCamera().GetDirection();
         atn::Vector3 pos = mPosition;
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-        dir.fn_80011410(atn::RotMatrixY(mRotation.y));
+        dir.Transform(atn::RotMatrixY(mRotation.y));
         pos += dir * 11.5f;
-        float dot = -dir.fn_801A03E8(camDir);
+        float dot = -dir.Dot(camDir);
         if (dot < 0.2f) {
             mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
             return;
@@ -228,7 +228,7 @@ void AutomaticDoor::fn_803F53E0() {
             mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);
             return;
         }
-        float diff = atn::fn_80011220(p1.y - p0.y);
+        float diff = atn::Abs(p1.y - p0.y);
         float scale = 0.00001f;
         if (diff > 0.0f) {
             scale = GameUI::Order()->GetUnk1100() / diff;
@@ -258,7 +258,7 @@ void AutomaticDoor::fn_803F53E0() {
 void AutomaticDoor::Draw() {
     if (Config::instance_->mUnk018 != 0) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -292,7 +292,7 @@ void AutomaticDoor::Slot6() {
         }
         if (strcmp(cell, "MODEL") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel, &csv);
+            ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(cell, "MOTION") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
@@ -434,7 +434,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 mModel.SetMotionFrame(0, 0.0f);
                 mModel.SetMotionSpeed(0, 0.0f);
                 if (GetCurrentModel() != 0) {
-                    fn_803ED5D0(GetCurrentModel());
+                    UpdateMotion(GetCurrentModel());
                 }
                 mUnk5E4 = 0;
             }
@@ -451,7 +451,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
                 mModel.SetMotionSpeed(0, 1.0f);
                 if (GetCurrentModel() != 0) {
-                    fn_803ED5D0(GetCurrentModel());
+                    UpdateMotion(GetCurrentModel());
                 }
                 mUnk5E4 = 0;
             }
@@ -465,7 +465,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
                 mModel.SetMotionSpeed(0, 1.0f);
                 if (GetCurrentModel() != 0) {
-                    fn_803ED5D0(GetCurrentModel());
+                    UpdateMotion(GetCurrentModel());
                 }
                 mUnk5E4 = 0;
             }

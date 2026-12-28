@@ -77,7 +77,7 @@ inline void EnemySeaLizerd::ControlAppear() {
         mUnk570 = 0.0f;
         mUnk574.Set(0.0f, 0.0f, 0.0f);
         mUnk6B8.Set(0.0f, 0.0f, 0.0f);
-        fn_80161570(320, 0, 0, -1.0f, -1.0f);
+        StartOneMotion(320, 0, 0, -1.0f, -1.0f);
         const db::Skill* skill = db::GetSkill(mAppearSkillId);
         atn::Vector3 position = mPosition;
         position.y += 5.0f;
@@ -134,7 +134,7 @@ void EnemySeaLizerd::fn_80354DA4() {
     atn::Vector3 end = mAIData.mTarget->mPosition;
     end.y += 11.0f;
     atn::ColliEntry entry;
-    if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000006, 0, 0)) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000006, 0, 0)) {
         mUnk14B8 -= 30;
     } else {
         mActionMode = 7;
@@ -171,7 +171,7 @@ void EnemySeaLizerd::fn_80354EE4() {
             float gravity = -98.1f / (Config::instance_->mUnk030 * Config::instance_->mUnk030);
             float speed = direction.y / time + -0.5f * time * gravity;
             direction.y = 0.0f;
-            direction.fn_800F7FF0();
+            direction.Normalize();
             direction *= skill->mEffect.mUnk38;
             direction.y = speed;
             float power = skill->mEffect.mUnk38;
@@ -195,14 +195,14 @@ void EnemySeaLizerd::fn_80355390() {
     mModel.SetMotionFrame(0, 6.0f);
     mUnk14C4 = 0;
     mUnk14E4 = mPosition;
-    mUnk14D8 = mAIData.mTarget->mPosition + mAIData.mTarget->fn_8014052C();
+    mUnk14D8 = mAIData.mTarget->mPosition + mAIData.mTarget->GetFront();
     atn::Vector3 start = mUnk14D8;
     start.y += 5.0f;
     atn::Vector3 end = mUnk14D8;
     end.y -= 20.0f;
     atn::ColliEntry entry;
     atn::ColliList* list = lbl_8087EE98;
-    if (list->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (list->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mUnk14D8 = entry.mUnk04;
     }
     atn::Vector3 direction = mUnk14D8 - mPosition;

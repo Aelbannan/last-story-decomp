@@ -49,7 +49,7 @@ public:
     int fn_800DEEDC(Channel channel, int key) const;                                // is it down since this frame
     int fn_800DEF04(Channel channel, int key) const;                                // is it up since this frame
     int fn_800DEF2C(Channel channel, int key) const;                                // the first one, or repeating
-    int fn_800DEF54(Channel channel, int key) const;                                // is it down
+    int On(Channel channel, int key) const;                                         // 0x800DEF54, name descriptive: is it down
     float fn_800DEF7C(Channel channel, int key) const;                              // how far it is down, 0 to 1
     float fn_800DEF94(Channel channel, int axis) const;
     int fn_800DEFAC(Channel channel, int axis, float limit) const;  // did the axis move by more than the limit

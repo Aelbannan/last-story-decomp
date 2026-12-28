@@ -12,7 +12,7 @@ namespace atn {
 // Language of the text and texture files: _jp, _en, _de, _fr, _es, _it.
 enum { LANG_NUM = 6 };
 
-int fn_8006BA30();              // 0x8006BA30: language number
+int GetLangType();              // 0x8006BA30, name descriptive: language number
 void fn_8006BA54(int lang);     // 0x8006BA54: sets it, ignores numbers out of range
 int fn_8006BA6C();              // 0x8006BA6C: the second language number (voices or fallback, not known)
 void fn_8006BA74(int lang);     // 0x8006BA74: sets it

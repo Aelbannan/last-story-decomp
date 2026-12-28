@@ -52,7 +52,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
     if (mUnk44[mUnk5C == 0].size() == 0 && mUnk44[mUnk5C].size() == 0) {
         return;
     }
-    const atn::ModelChunk* chunk = mModel->fn_8000DD04();
+    const atn::ModelChunk* chunk = mModel->GetChunk();
     atn::static_vector<atn::ModelNodeVariation, 32> variations;
     for (unsigned int i = 0; i < mUnk44[mUnk5C == 0].size(); i++) {
         atn::ModelNodeVariation variation = mUnk44[mUnk5C == 0][i];
@@ -87,7 +87,7 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* buffers, int count) {
         for (unsigned int j = 0; j < variations.size(); j++) {
             if (node->mNameCrc == variations[j].mNameCrc) {
                 buffers[nodeNo].mUnk00 = 0;
-                fn_80099010(&buffers[nodeNo], node);
+                CompleteMotionBuffer(&buffers[nodeNo], node);
                 buffers[nodeNo].mTranslation += variations[j].mUnk08;
                 buffers[nodeNo].mRotation.Rotate(variations[j].mUnk14);
                 buffers[nodeNo].mScale *= variations[j].mUnk20;
@@ -108,7 +108,7 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
     }
     atn::MotionBuffer* buffers = mModel->mMotionBuffers.GetData();
     atn::MotionBuffer buffer;
-    const atn::ModelChunk* chunk = mModel->fn_8000DD04();
+    const atn::ModelChunk* chunk = mModel->GetChunk();
     unsigned int head = atn::crc32("head");
     unsigned int neck = atn::crc32("neck");
     unsigned int leftEye = atn::crc32("eye_L");
@@ -179,22 +179,22 @@ void CharaFaceControl::fn_8011E200(MotionSet& set, const atn::SimpleVector<atn::
             if (isFull) {
                 if (!motion->fn_800A0548(&buffers[nodeNo], node->mNameCrc, lastFrame, set.mUnk00)) {
                     if (node->mNameCrc == neck || node->mNameCrc == head) {
-                        fn_80099010(&buffers[nodeNo], node);
-                        fn_80099010(&buffer, node);
-                        fn_80098948(&buffers[nodeNo], 1, &buffers[nodeNo], &buffer, blend);
+                        CompleteMotionBuffer(&buffers[nodeNo], node);
+                        CompleteMotionBuffer(&buffer, node);
+                        BlendMotionBuffer(&buffers[nodeNo], 1, &buffers[nodeNo], &buffer, blend);
                     }
                 }
             } else {
                 bool isHead = node->mNameCrc == neck || node->mNameCrc == head;
                 float nodeBlend = isHead ? blend * mUnk7C : blend;
                 if (motion->fn_800A0548(&buffer, node->mNameCrc, lastFrame, set.mUnk00)) {
-                    fn_80099010(&buffers[nodeNo], node);
-                    fn_80099010(&buffer, node);
-                    fn_80098948(&buffers[nodeNo], 1, &buffers[nodeNo], &buffer, nodeBlend);
+                    CompleteMotionBuffer(&buffers[nodeNo], node);
+                    CompleteMotionBuffer(&buffer, node);
+                    BlendMotionBuffer(&buffers[nodeNo], 1, &buffers[nodeNo], &buffer, nodeBlend);
                 } else if (node->mNameCrc == neck || node->mNameCrc == head) {
-                    fn_80099010(&buffers[nodeNo], node);
-                    fn_80099010(&buffer, node);
-                    fn_80098948(&buffers[nodeNo], 1, &buffers[nodeNo], &buffer, nodeBlend);
+                    CompleteMotionBuffer(&buffers[nodeNo], node);
+                    CompleteMotionBuffer(&buffer, node);
+                    BlendMotionBuffer(&buffers[nodeNo], 1, &buffers[nodeNo], &buffer, nodeBlend);
                 }
             }
         }

@@ -114,8 +114,8 @@ bool Em403WarLion::Query() {
         mUnk500.x = 0.8f;
         mUnk500.z = 1.0f;
         mModel.SetNodeCallback(boost::bind(&Em403WarLion::fn_803258D4, this, _1, _2));
-        mModel.fn_80091CFC("neck");
-        mModel.fn_80091CFC("waist");
+        mModel.AddCallbackNode("neck");
+        mModel.AddCallbackNode("waist");
         mModel.fn_8031F2A4(boost::bind(&Em403WarLion::fn_803256F8, this, _1, _2));
         atn::Vector3 limit((float)M_PI / 4, (float)M_PI / 5, 0.0f);
         mSightControl.SetUnk24(limit);
@@ -160,7 +160,7 @@ void Em403WarLion::LoopExecute() {
                 if (mUnk14D0 >= 8) {
                     mUnk14DC = fn_8032A650(&mUnk14FC, 0, 1);
                     atn::Vector3 next = fn_8032A894(mUnk14FC, 0);
-                    mUnk14E8 = atn::fn_80011034(next - mUnk14DC);
+                    mUnk14E8 = atn::GetRotationFromDirection(next - mUnk14DC);
                     mUnk14CC = 1;
                     mUnk14F8 = rand() % 3 + 4;
                     fn_8032C3CC(&mUnk14F8, mUnk14FC);
@@ -245,9 +245,9 @@ void Em403WarLion::LoopExecute() {
             }
             mUnk12A4_01 = 0;
             if ((mActionMode >= 8 && mActionMode <= 15) || (mActionMode >= 20 && mActionMode <= 21) || mActionMode == 2) {
-                mSightControl.fn_80129A48(0.3f);
+                mSightControl.ClearTarget(0.3f);
             } else {
-                mSightControl.fn_80129978(mUnk14BC->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
+                mSightControl.SetTargetNode(mUnk14BC->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
             }
             SetUnk14A8_04(mActionMode != 20);
         }
@@ -255,7 +255,7 @@ void Em403WarLion::LoopExecute() {
     for (PlayerTask* player = FriendManager::GetInstance()->GetFriendTop(); player != 0; player = player->GetNext()) {
         BattleTask::HateStruct* hate = BattleTask::Order()->GetHateStruct(player);
         if (hate != 0) {
-            int index = hate->fn_80108378(this);
+            int index = hate->GetCharaIndex(this);
             if (index >= 0) {
                 if (mUnk14CC == 1 || mUnk14CC == 2) {
                     hate->mUnk128[index] = 0.0f;
@@ -268,8 +268,8 @@ void Em403WarLion::LoopExecute() {
     mUnk14B0.y *= 0.8f;
     float angle = rotation.y + mUnk14B0.y - mRotation.y;
     float limit = atn::math::DegreeToRadian(50.0f);
-    if (atn::fn_80011220(angle) > limit) {
-        angle = limit * (angle / atn::fn_80011220(angle));
+    if (atn::Abs(angle) > limit) {
+        angle = limit * (angle / atn::Abs(angle));
     }
     mUnk14B0.y = angle;
     fn_8014C540();
@@ -279,14 +279,14 @@ void Em403WarLion::LoopExecute() {
         mUnk15D4 = 1;
     }
     mUnk159C = atn::TransMatrix(0.0f, 0.0f, 10.0f);
-    mUnk159C.fn_80149624((float)M_PI);
-    mUnk159C.fn_801495E8(mModel.fn_80266154());
+    mUnk159C.RotateY((float)M_PI);
+    mUnk159C.PreMultiply(mModel.GetMatrix());
 }
 
 void Em403WarLion::Draw() {
     DrawRegister();
     if (Config::instance_->mDrawCharaColli) {
-        atn::DrawHelper::instance_->fn_80063484(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2, 20, 0xFFFF0000);
     }
 }
 
@@ -344,15 +344,15 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
         mActionMode = 6;
     }
     if (mCtrlMode == 6 && mUnk560 == 0x17) {
-        fn_8015E4B0(mUnk6B8, -1);
+        StartDamageReaction(mUnk6B8, -1);
     }
     if ((info.mSkill->mCondition.mUnk00 & 0x1000000) == 0x1000000) {
-        mStatus.fn_80133130(0x4000, 10, 0);
+        mStatus.SetConditionWithTime(0x4000, 10, 0);
         mStatus.ClearCondition(0x1000000);
     }
     if ((mStatus.mUnk0C & 0x4000) == 0x4000 &&
         ((info.mSkill->mCondition.mUnk00 & 0x4000u) == 0x4000 || (info.mSkill->mCondition.mUnk00 & 0x1000000) == 0x1000000 ||
-         (info.mAttacker != 0 && info.mAttacker->mStatus.fn_80133EE8(24) != 0))) {
+         (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(24) != 0))) {
         ResetAction(20);
         mStatus.ClearCondition(0x4000);
         mModel.mUnk34C = 1;
@@ -377,13 +377,13 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
         if (mUnk1598 != 0) {
             mUnk1598->fn_8016EB48(0, 0, 0);
         }
-        fn_800EB7A0();
+        AddDefeatExp();
     }
 }
 
 atn::Vector3 Em403WarLion::GetConditionEffOffset() const {
     atn::Vector3 offset(0.0f, 0.0f, -7.0f);
-    offset.fn_80011410(atn::RotMatrix('y', mRotation.y));
+    offset.Transform(atn::RotMatrix('y', mRotation.y));
     return offset;
 }
 
@@ -400,11 +400,11 @@ void Em403WarLion::fn_803241E8() {
             speed = 0.0f;
             rotation = mRotation;
         } else {
-            mPointMove.fn_80126214();
+            mPointMove.Update();
             atn::Vector3 direction = mPointMove.mUnk58;
-            speed = direction.fn_8000D3A4();
+            speed = direction.GetLength();
             if (speed > 0.0001f) {
-                rotation = atn::fn_80011034(direction.GetNormalize());
+                rotation = atn::GetRotationFromDirection(direction.GetNormalize());
             } else {
                 rotation = mRotation;
             }
@@ -412,25 +412,25 @@ void Em403WarLion::fn_803241E8() {
     } else if (mCtrlMode == 3) {
         if (mUnk14CC == 0) {
             atn::Vector3 direction = mUnk14BC->GetPosition() - mPosition;
-            float distance = direction.fn_8000D3A4();
+            float distance = direction.GetLength();
             if (distance < 0.00001f) {
                 rotation = mRotation;
                 speed = 0.0f;
             } else {
-                direction.fn_800F7FF0();
+                direction.Normalize();
                 if (distance < 40.0f) {
                     speed = 0.0f;
                 } else if (distance > 55.0f) {
                     speed = 0.6f;
-                    atn::Vector3 difference = mAIData.fn_8011BF3C(0) - mPosition;
-                    rotation = atn::fn_80011034(difference);
+                    atn::Vector3 difference = mAIData.GetTargetPosition(0) - mPosition;
+                    rotation = atn::GetRotationFromDirection(difference);
                     rotation.y -= (float)M_PI / 4;
                 } else {
                     speed = 0.6f;
-                    rotation = atn::fn_80011034(direction);
+                    rotation = atn::GetRotationFromDirection(direction);
                     rotation.y -= (float)M_PI / 2;
                     float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
-                    if (atn::fn_80011220(angle) >= atn::math::DegreeToRadian(75.0f)) {
+                    if (atn::Abs(angle) >= atn::math::DegreeToRadian(75.0f)) {
                         fn_8016D454(angle);
                         return;
                     }
@@ -508,7 +508,7 @@ void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float
     mUnk6B8.x *= 0.8f;
     mUnk6B8.z *= 0.8f;
     mUnk6B8.y = 0.0f;
-    if (mUnk6B8.fn_8000D3A4() < 0.1f) {
+    if (mUnk6B8.GetLength() < 0.1f) {
         mUnk6B8.Set(0.0f, 0.0f, 0.0f);
     }
     move += mUnk574;
@@ -527,7 +527,7 @@ void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = lbl_8087EE98->fn_8004D388(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
+    int hit = lbl_8087EE98->FindSphereHit(&entry, shape.mCenter, move, shape.mRadius, mask, &mColliCapsule, 0);
     position = entry.mPosition;
     position -= mUnk5A4;
     position.y -= shape.mRadius;
@@ -538,7 +538,7 @@ void Em403WarLion::fn_80324A38(float speed, const atn::Vector3& direction, float
     atn::Vector3 actual = move + (position - prevPosition);
     float angle = 0.0f;
     if (actual.GetSquareLength() > 0.001f && speed > 0.001f) {
-        angle = atn::NormalizeAngle(atn::fn_80011034(actual.GetNormalize()).y - mRotation.y);
+        angle = atn::NormalizeAngle(atn::GetRotationFromDirection(actual.GetNormalize()).y - mRotation.y);
     }
     angle *= 2.0f;
     mUnk584 = MAX(MIN(mUnk584 - 0.5f * angle, (float)M_PI / 3), -(float)M_PI / 3);
@@ -672,15 +672,15 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* matrix, const atn::NodeChunk& nod
     if (strcmp(name, "neck") == 0) {
         if (mUnk648 == 0) {
             atn::Vector3 translation = matrix->GetTranslation();
-            matrix->fn_8010F668();
-            matrix->fn_801495E8(atn::RotMatrix('y', mUnk580 - 0.7f * mUnk584));
+            matrix->ClearTranslation();
+            matrix->PreMultiply(atn::RotMatrix('y', mUnk580 - 0.7f * mUnk584));
             matrix->SetTranslation(translation);
         }
     } else if (strcmp(name, "waist") == 0) {
         if (mCtrlMode != 8) {
             atn::Vector3 translation = matrix->GetTranslation();
-            matrix->fn_8010F668();
-            matrix->fn_801495E8(atn::EulerMatrix(0.0f, mUnk14B0.y, 0.1f * mUnk14B0.y));
+            matrix->ClearTranslation();
+            matrix->PreMultiply(atn::EulerMatrix(0.0f, mUnk14B0.y, 0.1f * mUnk14B0.y));
             matrix->SetTranslation(translation);
         }
     }
@@ -690,7 +690,7 @@ void Em403WarLion::UpdateCollision() {
     mUnk614.mRadius = mUnk5B0;
     mUnk614.mRadius *= 2.0f;
     atn::Vector3 offset(0.0f, 0.0f, -10.0f);
-    offset.fn_80011410(atn::EulerMatrix(mRotation));
+    offset.Transform(atn::EulerMatrix(mRotation));
     mUnk614.mCenter = mPosition + mUnk5A4 + offset;
     mUnk614.mCenter.y += mUnk614.mRadius;
     atn::Vector3 start(mPosition.x, mPosition.y + mUnk614.mRadius, mPosition.z);
@@ -743,7 +743,7 @@ void Em403WarLion::fn_803267E8() {
     } else if (mUnk14BC != 0) {
         atn::Vector3 target = mUnk14BC->GetPosition();
         atn::Vector3 difference = target - mPosition;
-        float distance = difference.fn_8000D3A4();
+        float distance = difference.GetLength();
         if (mUnk14CC == 0) {
             if (mUnk14C8 > (fn_80323C18() ? 30 : 180)) {
                 if (distance < 40.0f) {
@@ -756,12 +756,12 @@ void Em403WarLion::fn_803267E8() {
                         atn::Vector3 start = mPosition;
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
-                        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+                        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                             entry.mUnk04 -= difference.GetNormalize() * mUnk614.mRadius;
-                            if ((entry.mUnk04 - start).fn_8000D3A4() > 80.0f) {
+                            if ((entry.mUnk04 - start).GetLength() > 80.0f) {
                                 mUnk1500 = entry.mUnk04;
                                 mUnk1500.y = mPosition.y;
-                                mUnk1518.Set(0.0f, atn::fn_80011034(difference).y, 0.0f);
+                                mUnk1518.Set(0.0f, atn::GetRotationFromDirection(difference).y, 0.0f);
                                 fn_803279D4();
                                 isJump = true;
                             }
@@ -776,12 +776,12 @@ void Em403WarLion::fn_803267E8() {
                         atn::Vector3 start = mPosition;
                         start.y += 10.0f;
                         atn::Vector3 end = start + difference.GetNormalize() * 500.0f;
-                        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+                        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
                             entry.mUnk04 -= difference.GetNormalize() * mUnk614.mRadius;
-                            if ((entry.mUnk04 - start).fn_8000D3A4() > 60.0f) {
+                            if ((entry.mUnk04 - start).GetLength() > 60.0f) {
                                 mUnk1500 = entry.mUnk04;
                                 mUnk1500.y = mPosition.y;
-                                mUnk1518.Set(0.0f, atn::fn_80011034(difference).y, 0.0f);
+                                mUnk1518.Set(0.0f, atn::GetRotationFromDirection(difference).y, 0.0f);
                                 fn_803279D4();
                             }
                         }
@@ -805,7 +805,7 @@ void Em403WarLion::fn_803267E8() {
             if (mUnk14F8 <= 0) {
                 mUnk14CC = 0;
                 mUnk1500 = fn_8032A894(mUnk14FC, &mUnk14FC);
-                mUnk1518 = atn::fn_80011034(mUnk1500 - mPosition);
+                mUnk1518 = atn::GetRotationFromDirection(mUnk1500 - mPosition);
                 fn_803278B4();
             } else {
                 mUnk14F8--;
@@ -818,17 +818,18 @@ void Em403WarLion::fn_803267E8() {
         } else if (mUnk14CC == 2) {
             mUnk14CC = 3;
             mUnk1500 = fn_8032A894(mUnk14FC, &mUnk14FC);
-            mUnk1518 = atn::fn_80011034(mUnk1500 - mPosition);
+            mUnk1518 = atn::GetRotationFromDirection(mUnk1500 - mPosition);
             fn_803278B4();
         } else if (mUnk14CC == 3) {
             float angle =
-                atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(difference.GetNormalize()).y - GetDirection().y));
-            if (atn::fn_80011220(angle) <= 60.0f && distance < 200.0f) {
+                atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(difference.GetNormalize()).y - GetDirection().y));
+            if (atn::Abs(angle) <= 60.0f && distance < 200.0f) {
                 atn::Vector3 start = mPosition;
                 start.y += 10.0f;
                 atn::Vector3 end = target;
                 end.y += 10.0f;
-                if (atn::ColliList::GetInstance()->fn_8004ECC0(0, start, end, 0x80000000, &mColliCapsule, 0) == 0) {
+                if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000000, &mColliCapsule,
+                                                                          0) == 0) {
                     mUnk14CC = 4;
                     fn_80327A64();
                 }
@@ -843,7 +844,7 @@ void Em403WarLion::fn_803267E8() {
 // Finds the ground below the position. Inlined in 0x80328270 and 0x8032853C, the name is descriptive.
 int Em403WarLion::FindGround(atn::ColliEntry* entry, const atn::Vector3& position) {
     atn::Vector3 down(0.0f, -100.0f, 0.0f);
-    return lbl_8087EE98->fn_8004ED34(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
+    return lbl_8087EE98->FindSegmentHit(entry, position, down + position, 0x80000000, &mColliCapsule, 0);
 }
 
 void Em403WarLion::fn_80326E60(int a) {
@@ -884,7 +885,7 @@ void Em403WarLion::fn_803271A4() {
 void Em403WarLion::fn_803272A8() {
     ResetAction(13);
     SetMotion(0x142, 0.0f, 0, 1);
-    mRotation = atn::fn_80011034(mUnk1524.GetPosition(1.0f / 27.0f) - mUnk1524.GetPosition(0.0f));
+    mRotation = atn::GetRotationFromDirection(mUnk1524.GetPosition(1.0f / 27.0f) - mUnk1524.GetPosition(0.0f));
 }
 
 void Em403WarLion::fn_803278B4() {
@@ -914,7 +915,7 @@ void Em403WarLion::fn_80327A64() {
     atn::Vector3 direction = mUnk1580 - mPosition;
     direction.y = 0.0f;
     mUnk1580 -= direction.GetNormalize() * 10.0f;
-    mRotation = atn::fn_80011034(direction.GetNormalize());
+    mRotation = atn::GetRotationFromDirection(direction.GetNormalize());
     GameTask::instance_->SetLocalFlag(93, 2);
     mUnk1598 = mUnk14BC;
     if (mUnk1598 != 0) {
@@ -924,7 +925,7 @@ void Em403WarLion::fn_80327A64() {
 
 void Em403WarLion::fn_80327E1C() {
     if (mUnk14CC == 3 && (mCtrlMode < 6 || mCtrlMode > 7)) {
-        fn_80170A20(mUnk14BC, -1.0f, 0);
+        MoveToChara(mUnk14BC, -1.0f, 0);
     }
     fn_803241E8();
 }
@@ -945,16 +946,16 @@ void Em403WarLion::fn_80327EF0() {
     if (mModel.GetMotionFrame(0) < 20.0f) {
         atn::Vector3 direction = mUnk14BC->GetPosition() - mPosition;
         float angle = atn::NormalizeDegree(
-            atn::RadToDeg(atn::fn_80011034(direction.GetNormalize()).y - mRotation.y));
+            atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - mRotation.y));
         // The limit is in radians, the angle is not.
-        float absAngle = atn::fn_80011220(angle);
+        float absAngle = atn::Abs(angle);
         if (absAngle > atn::math::DegreeToRadian(2.0f)) {
             angle = angle / absAngle * atn::math::DegreeToRadian(2.0f);
         }
         mRotation.y += angle;
     }
     if (mModel.GetMotionFrame(0) >= 19.0f && mModel.GetMotionFrame(0) <= 26.0f) {
-        fn_80144710();
+        CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x672), mUnk590, 0.0f, 30, -1);
     }
 }
@@ -980,7 +981,7 @@ void Em403WarLion::fn_80328270() {
             mUnk14C4 = 2;
             SetMotion(0x14A, 0.0f, 0, 0);
         } else if (mModel.GetMotionFrame(0) <= 10.0f) {
-            fn_80144710();
+            CalcBaseMatrix();
             const db::Skill* skill = db::GetSkill(0x673);
             BattleTask::instance_->Explode(this, skill, mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
@@ -1013,7 +1014,7 @@ void Em403WarLion::fn_8032853C() {
             mUnk14C4 = 2;
             SetMotion(0x14D, 0.0f, 0, 0);
         } else if (mModel.GetMotionFrame(0) <= 10.0f) {
-            fn_80144710();
+            CalcBaseMatrix();
             const db::Skill* skill = db::GetSkill(0x673);
             BattleTask::instance_->Explode(this, skill, mUnk590, mPosition, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         }
@@ -1065,7 +1066,7 @@ void Em403WarLion::fn_803289EC() {
         atn::ColliEntry entry;
         mPosition = mUnk14DC;
         atn::Vector3 down(0.0f, -100.0f, 0.0f);
-        if (lbl_8087EE98->fn_8004ED34(&entry, mUnk14DC, down + mUnk14DC, 0x80000000, &mColliCapsule, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, mUnk14DC, down + mUnk14DC, 0x80000000, &mColliCapsule, 0)) {
             mPosition = entry.mPosition;
         }
         mRotation = mUnk14E8;
@@ -1090,9 +1091,9 @@ void Em403WarLion::fn_80328C6C() {
     }
     mPosition = mUnk1524.GetPosition(1.0f / 27.0f * mUnk14C8);
     atn::Vector3 previous = mUnk1524.GetPosition(1.0f / 27.0f * (mUnk14C8 - 1));
-    mRotation = atn::fn_80011034(mPosition - previous);
+    mRotation = atn::GetRotationFromDirection(mPosition - previous);
     if (mModel.GetMotionFrame(0) >= 5.0f && mModel.GetMotionFrame(0) <= 25.0f) {
-        fn_80144710();
+        CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x674), mUnk15F8, 0.0f, 30, -1);
     }
 }
@@ -1104,7 +1105,7 @@ void Em403WarLion::fn_8032932C() {
     }
     mPosition += mUnk150C;
     if (mModel.GetMotionFrame(0) >= 5.0f && mModel.GetMotionFrame(0) <= 25.0f) {
-        fn_80144710();
+        CalcBaseMatrix();
         BattleTask::instance_->Attack(0, 0, this, db::GetSkill(0x674), mUnk590, 0.0f, 30, -1);
     }
 }
@@ -1127,12 +1128,12 @@ void Em403WarLion::fn_8032943C() {
         }
         return;
     }
-    if ((mPosition - mUnk1500).fn_8000D3A4() < 10.0f) {
+    if ((mPosition - mUnk1500).GetLength() < 10.0f) {
         ResetAction(6);
         return;
     }
     mPosition += mUnk150C;
-    fn_80144710();
+    CalcBaseMatrix();
     const db::Skill* skill = db::GetSkill(0x674);
     BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
     atn::Vector3 hit;
@@ -1140,7 +1141,7 @@ void Em403WarLion::fn_8032943C() {
     start.y += 15.0f;
     atn::Vector3 end = mPosition;
     end.y -= 15.0f;
-    if (lbl_8087EE98->fn_8004ECC0(&hit, start, end, 0x80000000, 0, 0)) {
+    if (lbl_8087EE98->FindSegmentHitPosition(&hit, start, end, 0x80000000, 0, 0)) {
         mPosition.y = hit.y;
     }
 }
@@ -1262,10 +1263,10 @@ bool Em403WarLion::fn_80329ED8(int* count, atn::Vector3* position, float* rotati
                 start.y += 20.0f;
                 atn::Vector3 end = start + direction * 1000.0f;
                 atn::ColliEntry entry;
-                if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0, &player->mColliCapsule, 0) &&
+                if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0, &player->mColliCapsule, 0) &&
                     (entry.mOwner->GetFlags() & 2) == 2 && entry.mOwner->GetOwner() == this) {
                     attackPosition = mPosition;
-                    attackRotation = atn::fn_80011034(direction).y;
+                    attackRotation = atn::GetRotationFromDirection(direction).y;
                     length = 40.0f;
                     isAttacked = true;
                     break;
@@ -1305,7 +1306,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* position, float* rotationY, const a
     for (int i = 0; i < 2; i++) {
         float side = (float)M_PI * i + angle - (float)M_PI / 2;
         atn::Vector3 end = atn::RotMatrixY(side) * move;
-        lbl_8087EE98->fn_8004D388(&entry, start, end, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0);
+        lbl_8087EE98->FindSphereHit(&entry, start, end, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0);
         end = entry.mPosition;
         float distance = (end - start).GetSquareLength();
         if (distance > maxDistance) {

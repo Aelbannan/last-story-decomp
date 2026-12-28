@@ -154,7 +154,7 @@ int SkillEffectManager::IsLoading() {
 inline int SkillEffectManager::CountType4(const CharaTask* player) {
     int count = 0;
     for (int j = 0; j < 32; j++) {
-        if (mEffects[j].mOwner != 0 && mEffects[j].mOwner->fn_8016F3D0(player, 1)) {
+        if (mEffects[j].mOwner != 0 && mEffects[j].mOwner->IsSameSide(player, 1)) {
             if (mEffects[j].mSkill != 0 && fn_8021A960(mEffects[j].GetSkill())) {
                 count++;
             }
@@ -198,9 +198,9 @@ void SkillEffectManager::Draw() {
 }
 
 // 0x8059B670
-SkillEffect* SkillEffectManager::fn_8059B670(const db::SkillBase* skill, CharaTask* owner, CharaTask* target,
-                                             const atn::Vector3& position, const atn::Vector3& rotation, float scale,
-                                             const boost::function<void(SkillEffect*)>& callback) {
+SkillEffect* SkillEffectManager::Play(const db::SkillBase* skill, CharaTask* owner, CharaTask* target,
+                                      const atn::Vector3& position, const atn::Vector3& rotation, float scale,
+                                      const boost::function<void(SkillEffect*)>& callback) {
     if (skill->mUnk02 == 7) {
         fn_8059B8AC(skill, owner, position, rotation);
     } else {
@@ -220,12 +220,12 @@ SkillEffect* SkillEffectManager::fn_8059B670(const db::SkillBase* skill, CharaTa
 static inline void ClearSkill(const db::Skill* skill, const CharaTask* chara) {
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* p = PlayerManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {
-            p->fn_80178864(skill, chara);
+            p->RemoveBufferedSkill(skill, chara);
         }
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* e = EnemyManager::instance_->GetCharaTop(); e != 0; e = e->GetNext()) {
-            e->fn_80178864(skill, chara);
+            e->RemoveBufferedSkill(skill, chara);
         }
     }
 }
@@ -247,7 +247,7 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
             float range = effect->GetRadius() + 0.3f * skill->mEffect.mUnk44;
             if (diff.GetSquareLength() < range * range) {
                 int flag = 1;
-                if (effect->mOwner->fn_8016F3D0(owner, 1)) {
+                if (effect->mOwner->IsSameSide(owner, 1)) {
                     flag = 0;
                     const db::Skill* nextSkill =
                         effectSkill->mEffect.mUnk5C > 0 ? db::GetSkill(effectSkill->mEffect.mUnk5C) : 0;
@@ -274,7 +274,7 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
                         list3.push_back(std::make_pair(effect, nextSkill));
                     }
                 }
-                effect->fn_805991E4();
+                effect->Finish();
             }
         }
     }
@@ -283,9 +283,9 @@ void SkillEffectManager::fn_8059B8AC(const db::SkillBase* skill, CharaTask* owne
             BattleTask* battle = BattleTask::instance_;
             battle->fn_800FB4B0(list2[i].second, list2[i].first, battle->GetHitId(), position, 1, 30, -1, 0);
             if (list2[i].first != 0 && owner != 0) {
-                BattleTask::instance_->fn_801070C8(list2[i].first->mUnkB0, 0, 0, 0, owner->mPosition, owner->mRotation,
-                                                   1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                BattleTask::instance_->fn_80107208(list2[i].first->mUnkB0, owner->mPosition, 1.0f);
+                BattleTask::instance_->PlayApplyEfp(list2[i].first->mUnkB0, 0, 0, 0, owner->mPosition, owner->mRotation,
+                                                    1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                BattleTask::instance_->PlayExplodeSe(list2[i].first->mUnkB0, owner->mPosition, 1.0f);
             }
         }
         if (GameUI::instance_ != 0) {
@@ -365,11 +365,11 @@ void SkillEffectManager::fn_8059C088(CharaTask* chara) {
 }
 
 // 0x8059C2AC
-void SkillEffectManager::fn_8059C2AC(const CharaTask* chara, const db::Skill* skill) {
+void SkillEffectManager::Stop(const CharaTask* chara, const db::Skill* skill) {
     SkillEffect* effect = mEffects;
     for (int i = 0; i < 32; i++, effect++) {
         if (effect->mTarget == chara && (skill == 0 || effect->mSkill == skill)) {
-            effect->fn_805991E4();
+            effect->Finish();
         }
     }
 }
@@ -382,7 +382,7 @@ void SkillEffectManager::fn_8059C330(int clearCallback) {
             if (clearCallback != 0) {
                 effect->fn_8059C3F8(0);
             }
-            effect->fn_805991E4();
+            effect->Finish();
         }
     }
 }
@@ -503,7 +503,7 @@ void SkillEffectManager::fn_8059CCB0(CharaTask* chara, int group, const atn::Eff
         pos.y += -9.0f * scale;
     }
     atn::eff::nbEffGroup(chara, group);
-    atn::EffectManager::GetInstance()->PlayEx(eff, -1, 3, chara->mUnk648->fn_8026615C(), &pos, 0, scale, 0, 0, -1, 1);
+    atn::EffectManager::GetInstance()->PlayEx(eff, -1, 3, chara->mUnk648->GetModelBase(), &pos, 0, scale, 0, 0, -1, 1);
     if (chara->mUnk64C != 0) {
         float scale2 = chara->mUnk64C->mParam->mUnkB8 == 1 ? 0.5f : 1.0f;
         pos = offset * scale2;
@@ -571,8 +571,7 @@ void SkillEffectManager::fn_8059D17C() {
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
         if (effect != 0 && effect->IsActive() && (effect->mOwner->mType == 3 || effect->mOwner->mType == 0) &&
-            fn_8021A984(!effect->fn_8059A268() ? static_cast<const db::SkillBase*>(effect->mSkill)
-                                               : static_cast<const db::SkillBase*>(&effect->mUnk080))) {
+            fn_8021A984(!effect->fn_8059A268() ? effect->mSkill : &effect->mUnk080)) {
             effect->fn_8059A0B8(&mUnk28A0);
         }
     }
@@ -592,7 +591,7 @@ void SkillEffectManager::fn_8059D26C(int a) {
 int SkillEffectManager::fn_8059D310(const CharaTask* chara) const {
     int count = 0;
     for (int i = 0; i < 32; i++) {
-        if (mEffects[i].mOwner != 0 && mEffects[i].mOwner->fn_8016F3D0(chara, 1)) {
+        if (mEffects[i].mOwner != 0 && mEffects[i].mOwner->IsSameSide(chara, 1)) {
             const db::SkillBase* skill = mEffects[i].mSkill;
             if (skill != 0) {
                 if (mEffects[i].fn_8059A268()) {
@@ -617,7 +616,7 @@ void SkillEffectManager::fn_8059D3B4(CharaTask* chara) {
         if (!effect->IsActive()) {
             continue;
         }
-        if (effect->mOwner == 0 || effect->mOwner->fn_8016F3D0(chara, 1)) {
+        if (effect->mOwner == 0 || effect->mOwner->IsSameSide(chara, 1)) {
             continue;
         }
         if (effect->fn_8059A268()) {

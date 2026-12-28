@@ -46,7 +46,7 @@ namespace Event {
 int ActionEffectPlay::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         int effectId = action->GetParamInt(0);
         int actorId = action->GetParamInt(1);
         unsigned int nodeId = action->GetParamInt(2);
@@ -69,14 +69,14 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
             sequence->SetContinueEffect(slot, effectId, (int)action);
         }
         EffectData* effect = sequence->mEffects.Find(effectId);
-        Actor* actor = sequence->fn_80551D24().Find(actorId);
+        Actor* actor = sequence->GetActors().Find(actorId);
         if (actor->GetState() == 6) {
-            offset = sequence->fn_80541BDC(offset);
+            offset = sequence->ToWorldPosition(offset);
         }
-        atn::Vector3 position = actor->fn_80010374() + offset;
+        atn::Vector3 position = actor->GetPosition() + offset;
         atn::Vector3 rotation = atn::constant::VEC3_ZERO;
         rotation += angle;
-        atn::ModelBase* model = actor->fn_8001296C();
+        atn::ModelBase* model = actor->GetModel();
         const atn::Matrix3x4* matrix = actor->fn_80012AC4(nodeId);
         atn::crc32("[weapon]");  // the game does not use the result
         atn::EffectManager::instance_->mDirector.mUnk6C = 4;
@@ -99,7 +99,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
     }
     case MODE_END:
     case MODE_STOP: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         int group = (int)action;
         int useSlot = action->GetParamInt(12);
         int param13 = action->GetParamInt(13);
@@ -113,7 +113,7 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
                 break;
             }
         }
-        if ((action->fn_8000D3A4() > 0 && useSlot == 0) || (useSlot != 0 && param13 == 1)) {
+        if ((action->GetLength() > 0 && useSlot == 0) || (useSlot != 0 && param13 == 1)) {
             int param11 = action->GetParamInt(11);
             atn::EffectManager::instance_->mDirector.mUnk6C = 4;
             atn::EffectManager::instance_->GroupClear(sequence, group, param11 == 0);
@@ -122,10 +122,10 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
         break;
     }
     case MODE_IMPORT: {
-        Sequence* sequence = action->fn_805381CC();
-        Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(1));
+        Sequence* sequence = action->GetSequence();
+        Actor* actor = sequence->GetActors().Find(action->GetParamInt(1));
         if (actor->GetState() == 6) {
-            action->fn_80538DC8(3);
+            action->ParamToWorld(3);
         }
         break;
     }
@@ -134,14 +134,14 @@ int ActionEffectPlay::vfunc1(Action* action, int mode) {
 }
 
 int ActionAnimationPlay::vfunc0(Action* action) {
-    action->fn_805381A4();
-    Sequence* sequence = action->fn_805381CC();
+    action->GetSection();
+    Sequence* sequence = action->GetSequence();
     int id = action->GetParamInt(0);
     AnimationData* data = sequence->mAnimations.Find(id);
     if (data->GetType() == 1) {
         atn::D2A_Task* object = data->GetObject();
         if (atn::Pad::instance_ != 0) {
-            int classic = atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0);
+            int classic = atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0);
             const char* name = "contorolClassic";
             atn::d2a::VarManager* vars = &object->mData.mVars;
             float value = classic != 0 ? 1.0f : 0.0f;
@@ -154,8 +154,8 @@ int ActionAnimationPlay::vfunc0(Action* action) {
 int ActionAnimationPlay::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        action->GetSection();
+        Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(0);
         float rate = action->GetParamFloat(1);
         int loop = action->GetParamInt(2);
@@ -177,8 +177,8 @@ int ActionAnimationPlay::vfunc1(Action* action, int mode) {
     }
     case MODE_END:
     case MODE_STOP: {
-        action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        action->GetSection();
+        Sequence* sequence = action->GetSequence();
         AnimationData* data = sequence->mAnimations.Find(action->GetParamInt(0));
         if (data->GetType() == 1) {
             atn::D2A_Task* object = data->GetObject();
@@ -198,7 +198,7 @@ int ActionCheck::vfunc1(Action* action, int mode) {
         action->mWork.mInt = 0;
         break;
     case MODE_UNK5: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         if (action->GetParamInt(0) == 0) {
             sequence->fn_80541370(action->GetParamInt(1));
             return 1;
@@ -211,7 +211,7 @@ int ActionCheck::vfunc1(Action* action, int mode) {
             Action::CheckState state = action->mWork.mCheck;
             if (action->GetParamInt(6) != 0 && !state.mDone) {
                 int cut = action->GetParamInt(5);
-                Sequence* sequence = action->fn_805381CC();
+                Sequence* sequence = action->GetSequence();
                 sequence->fn_80541370(cut);
                 return 1;
             }
@@ -224,10 +224,10 @@ int ActionCheck::vfunc1(Action* action, int mode) {
     }
     case MODE_IMPORT:
         if (action->GetParamInt(0) == 1) {
-            Sequence* sequence = action->fn_805381CC();
-            Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(2));
+            Sequence* sequence = action->GetSequence();
+            Actor* actor = sequence->GetActors().Find(action->GetParamInt(2));
             if (actor->GetState() == 6) {
-                action->fn_80538DC8(4);
+                action->ParamToWorld(4);
             }
         }
         break;
@@ -240,8 +240,8 @@ int ActionCheck::vfunc0(Action* action) {
     static atn::Pad::AnalogStick sTurnSticks[6] = {atn::Pad::ANALOG_STICK_4, atn::Pad::ANALOG_STICK_5,
                                                          atn::Pad::ANALOG_STICK_6, atn::Pad::ANALOG_STICK_7,
                                                          atn::Pad::ANALOG_STICK_8, atn::Pad::ANALOG_STICK_9};
-    action->fn_805381A4();
-    Sequence* sequence = action->fn_805381CC();
+    action->GetSection();
+    Sequence* sequence = action->GetSequence();
     int type = action->GetParamInt(0);
     switch (type) {
     case 0:
@@ -260,11 +260,11 @@ int ActionCheck::vfunc0(Action* action) {
             atn::RenderManager::instance_->GetScreenPosition(sphere.mCenter + atn::Vector3(0.0f, -sphere.mRadius, 0.0f));
         atn::Vector3 toTop = center - top;
         toTop.z = 0.0f;
-        float size = toTop.fn_8000D3A4();
+        float size = toTop.GetLength();
         atn::Vector3 toBottom = center - bottom;
         toTop.z = 0.0f;
-        if (size > toBottom.fn_8000D3A4()) {
-            size = toBottom.fn_8000D3A4();
+        if (size > toBottom.GetLength()) {
+            size = toBottom.GetLength();
         }
         float radius = 50.0f * sphere.mRadius / size;
         sphere.mRadius = atn::Lerp(sphere.mRadius, radius, 0.8f);
@@ -276,10 +276,10 @@ int ActionCheck::vfunc0(Action* action) {
         segment.mStart = Manager::s_Instance->fn_80484074()->mPosition;
         segment.mEnd = Manager::s_Instance->fn_80484074()->mTarget;
         segment.mEnd -= segment.mStart;
-        segment.mEnd.fn_800F7FF0();
+        segment.mEnd.Normalize();
         segment.mEnd *= 800.0f;
         segment.mEnd += segment.mStart;
-        if (!atn::fn_80051B70(segment, sphere) && Manager::s_Instance->mUnk2448 == 0) {
+        if (!atn::IsOverlap(segment, sphere) && Manager::s_Instance->mUnk2448 == 0) {
             break;
         }
         Manager::s_Instance->mUnk1EA8 = 1;
@@ -422,7 +422,7 @@ int ActionNotify::vfunc1(Action* action, int mode) {
         if (GameTask::instance_ == 0) {
             return 2;
         }
-        int index = action->fn_805381CC()->mUnk1AC;
+        int index = action->GetSequence()->mUnk1AC;
         if (index == -1) {
             return 2;
         }
@@ -449,16 +449,16 @@ int ActionMessageChoice::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START:
         if (Manager::s_Instance->mDraw2DMode <= 0) {
-            action->fn_805381A4();
-            Sequence* sequence = action->fn_805381CC();
+            action->GetSection();
+            Sequence* sequence = action->GetSequence();
             const GameMessage* text = sequence->mMessages.GetMessage(action->GetParamInt(0));
             sequence->mMessageWindow->OpenChoice(text);
         }
         break;
     case MODE_END:
     case MODE_STOP: {
-        action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        action->GetSection();
+        Sequence* sequence = action->GetSequence();
         sequence->fn_80541370(action->GetParamInt(4));
         sequence->mMessageWindow->CloseChoice();
         break;
@@ -468,9 +468,9 @@ int ActionMessageChoice::vfunc1(Action* action, int mode) {
 }
 
 int ActionMessageChoice::vfunc0(Action* action) {
-    action->fn_805381A4();
+    action->GetSection();
     GameMessageWindow* window;
-    Sequence* sequence = action->fn_805381CC();
+    Sequence* sequence = action->GetSequence();
     window = sequence->mMessageWindow;
     if (window->GetChoice()->IsAnswered()) {
         int cuts[3];
@@ -490,8 +490,8 @@ int ActionMessageWindow::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START:
         if (Manager::s_Instance->mDraw2DMode <= 0) {
-            action->fn_805381A4();
-            Sequence* sequence = action->fn_805381CC();
+            action->GetSection();
+            Sequence* sequence = action->GetSequence();
             const GameMessage* text = sequence->mMessages.GetMessage(action->GetParamInt(0));
             GameMessageWindow* window = sequence->mMessageWindow;
             if (window->IsOpen()) {
@@ -503,8 +503,8 @@ int ActionMessageWindow::vfunc1(Action* action, int mode) {
         break;
     case MODE_END:
     case MODE_STOP: {
-        action->fn_805381A4();
-        GameMessageWindow* window = action->fn_805381CC()->mMessageWindow;
+        action->GetSection();
+        GameMessageWindow* window = action->GetSequence()->mMessageWindow;
         if (action->GetParamInt(1) == 0 && window->IsOpen()) {
             window->Close(0);
         }
@@ -520,8 +520,8 @@ int ActionMessagePrint::vfunc0(Action* action) {
 
 int ActionMessagePrint::vfunc1(Action* action, int mode) {
     if (mode == MODE_START && Manager::s_Instance->mDraw2DMode <= 0) {
-        action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        action->GetSection();
+        Sequence* sequence = action->GetSequence();
         int param0 = action->GetParamInt(0);
         int id = action->GetParamInt(1);
         int place = action->GetParamInt(4);
@@ -536,14 +536,14 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
         }
         const GameMessage* text = sequence->mMessages.GetMessage(id);
         if (place == 0 && param5 == 0 && sequence->mUnk50 == 3 && GameUI::instance_ != 0 && GameUI::instance_->mUnk2640 != 0) {
-            GameUI::instance_->fn_803E3BE8(text, action->fn_8000D3A4(), 0.0f);
+            GameUI::instance_->OpenMessage(text, action->GetLength(), 0.0f);
         } else {
             int flags = 1;
             if (param7 != 0) {
                 flags |= 0x1000000;
             }
-            float start = action->fn_802239F8();
-            float length = action->fn_8000D3A4();
+            float start = action->GetStartFrame();
+            float length = action->GetLength();
             sequence->SetText(param0, text, place, param5, param6, flags, start, length, x, y);
         }
     }
@@ -552,7 +552,7 @@ int ActionMessagePrint::vfunc1(Action* action, int mode) {
 
 // A sound that fades out at the end of the action.
 static inline bool HasFadeOut(Action* action) {
-    int keep = action->GetParam(10)->fn_80224610();
+    int keep = action->GetParam(10)->GetFlag();
     return keep == 0 && action->mWork.mSound != 0;
 }
 
@@ -562,8 +562,8 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
         Action::Work work;
         work.mSound = 0;
         if (Manager::s_Instance->mSkip == 0) {
-            action->fn_805381A4();
-            Sequence* sequence = action->fn_805381CC();
+            action->GetSection();
+            Sequence* sequence = action->GetSequence();
             StringData* name = sequence->GetSounds().Find(action->GetParamInt(0));
             int hasPosition = action->GetParamInt(1);
             atn::Vector3 position = action->fn_805384D0(2);
@@ -589,15 +589,15 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
                     work.mSound = 0;
                 } else {
                     atn::AudioDevice* device = atn::AudioDevice::Order();
-                    unsigned int number = device != 0 ? device->fn_80049B74(name->GetName().c_str()) : 0;
-                    if (number != 0 && (number == atn::AudioDevice::Order()->fn_80049B74("SE_EV0605_001") ||
-                                        number == atn::AudioDevice::Order()->fn_80049B74("SE_EV2527_001"))) {
+                    unsigned int number = device != 0 ? device->GetSoundId(name->GetName().c_str()) : 0;
+                    if (number != 0 && (number == atn::AudioDevice::Order()->GetSoundId("SE_EV0605_001") ||
+                                        number == atn::AudioDevice::Order()->GetSoundId("SE_EV2527_001"))) {
                         atn::SoundManager::instance_->mUnk34D0 = 5;
                     } else {
                         atn::SoundManager::instance_->mUnk34D0 = 3;
                     }
                     atn::SoundHandle sound;
-                    if (fn_805A38F4(name->GetName().c_str(), 3, 0) != 0) {
+                    if (CanPlaySound(name->GetName().c_str(), 3, 0) != 0) {
                         if (hasPosition != 0) {
                             sound = atn::SE::Play(name->GetName().c_str(), position, volume, 0, -1);
                             sound.SetFxSend(param8, 0.0f, 0.0f);
@@ -638,10 +638,10 @@ int ActionSoundPlay::vfunc1(Action* action, int mode) {
         }
         break;
     case MODE_IMPORT: {
-        Sequence* sequence = action->fn_805381CC();
-        Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(2));
+        Sequence* sequence = action->GetSequence();
+        Actor* actor = sequence->GetActors().Find(action->GetParamInt(2));
         if (actor->GetState() == 6) {
-            action->fn_80538DC8(4);
+            action->ParamToWorld(4);
         }
         break;
     }
@@ -654,7 +654,7 @@ int ActionSoundPlay::vfunc0(Action* action) {
         atn::SoundHandle sound;
         sound.Set(action->mWork.mSound);
         sound.GetCore()->mRefCount--;
-        int frame = action->fn_805381CC()->mUnk198;
+        int frame = action->GetSequence()->mUnk198;
         float volume = action->GetParamFloat(7);
         sound.SetVolume(volume * action->fn_8053A2EC(action->fn_805393A8(frame)), 0);
     }
@@ -664,7 +664,7 @@ int ActionSoundPlay::vfunc0(Action* action) {
 int ActionEnvSound::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         int type = action->GetParamInt(0);
         if (type == 0) {
             if (Manager::s_Instance->mSkip == 0) {
@@ -716,8 +716,8 @@ int ActionEnvSound::vfunc1(Action* action, int mode) {
 
 int ActionMusicPlay::vfunc1(Action* action, int mode) {
     if (mode == MODE_UNK5 || mode == MODE_START) {
-        action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        action->GetSection();
+        Sequence* sequence = action->GetSequence();
         int number = action->GetParamInt(0);
         float volume = action->GetParamFloat(1);
         int frame = action->mFadeIn + action->mFadeOut;
@@ -737,8 +737,8 @@ int ActionMusicPlay::vfunc1(Action* action, int mode) {
 
 int ActionAudioEffect::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        action->fn_805381A4();
-        action->fn_805381CC();
+        action->GetSection();
+        action->GetSequence();
         int number = action->GetParamInt(0);
         if (EnvSeManager::instance_ != 0) {
             EnvSeManager::instance_->fn_803601E4(number, 1.0f);
@@ -750,8 +750,8 @@ int ActionAudioEffect::vfunc1(Action* action, int mode) {
 int ActionVoicePlay::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        action->GetSection();
+        Sequence* sequence = action->GetSequence();
         StringData* name = sequence->mSounds.Find(action->GetParamInt(0));
         if (name == 0 || name->GetName().length() == 0) {
             break;
@@ -811,10 +811,10 @@ int ActionVoicePlay::vfunc1(Action* action, int mode) {
         }
         break;
     case MODE_IMPORT: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
         if (actor->GetState() == 6) {
-            action->fn_80538DC8(4);
+            action->ParamToWorld(4);
         }
         break;
     }
@@ -826,8 +826,8 @@ int ActionMultiAudio::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START:
         if (action->GetParamInt(0) == 0) {
-            action->fn_805381A4();
-            Sequence* sequence = action->fn_805381CC();
+            action->GetSection();
+            Sequence* sequence = action->GetSequence();
             int id = action->GetParamInt(1);
             float volume = action->GetParamFloat(2);
             StringData* name = sequence->mSounds.Find(id);
@@ -861,7 +861,7 @@ int ActionMultiAudio::vfunc0(Action* action) {
 int ActionMoviePlay::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(0);
         int param2 = action->GetParamInt(2);
         float volume = action->GetParamFloat(3);
@@ -900,7 +900,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
     }
     case MODE_FADE_OUT:
         if (action->mFadeOut > 0) {
-            Sequence* sequence = action->fn_805381CC();
+            Sequence* sequence = action->GetSequence();
             MovieData* data = sequence->mMovies.Find(action->GetParamInt(0));
             if (data != 0) {
                 atn::VideoTHP* player = data->GetPlayer();
@@ -914,7 +914,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
     case MODE_END:
     case MODE_STOP:
     case MODE_UNK5: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         MovieData* data = sequence->mMovies.Find(action->GetParamInt(0));
         if (data != 0) {
             atn::VideoTHP* player = data->GetPlayer();
@@ -924,7 +924,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
         }
         Manager::s_Instance->fn_8048EC7C();
         if (Config::instance_->mUnk194 != 0 && sequence->mUnk190 == 0x19D) {
-            GameTask::instance_->fn_80370B78(-1, 0, 0, 0.0f);
+            GameTask::instance_->StartFadeColor(-1, 0, 0, 0.0f);
             sequence->SetState(11);
         } else {
             sequence->SetState(13);
@@ -936,7 +936,7 @@ int ActionMoviePlay::vfunc1(Action* action, int mode) {
 }
 
 int ActionMoviePlay::vfunc0(Action* action) {
-    Sequence* sequence = action->fn_805381CC();
+    Sequence* sequence = action->GetSequence();
     int id = action->GetParamInt(0);
     MovieData* data = sequence->mMovies.Find(id);
     if (!Manager::s_Instance->mUnk2404Bit7) {
@@ -966,7 +966,7 @@ int ActionGodRay::vfunc1(Action* action, int mode) {
 int ActionSunLight::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        action->fn_805381CC();
+        action->GetSequence();
         atn::Vector3 direction = action->fn_80538B1C(2);
         Manager::s_Instance->fn_804846FC(direction, action->GetParamInt(5));
         break;
@@ -987,20 +987,20 @@ int ActionAmbientLight::vfunc1(Action* action, int mode) {
 
 // Position of an actor or one of its nodes with an offset, seen from above.
 atn::Vector2 ActionCloudMap::fn_80560FEC(Action* action) {
-    Sequence* sequence = action->fn_805381CC();
+    Sequence* sequence = action->GetSequence();
     int id = action->GetParamInt(0);
     int nodeId = action->GetParamInt(1);
     atn::Vector3 offset = action->fn_805381F4(2);
     float scale = action->GetParamFloat(5);
-    Actor* actor = sequence->fn_80551D24().Find(id);
+    Actor* actor = sequence->GetActors().Find(id);
     if (actor == 0) {
         return atn::Vector2(0.0f, 0.0f);
     }
-    atn::Vector3 position = actor->fn_80010374();
+    atn::Vector3 position = actor->GetPosition();
     if (actor->GetState() == 6) {
-        offset = sequence->fn_80541BDC(offset);
+        offset = sequence->ToWorldPosition(offset);
     }
-    atn::ModelBase* model = actor->fn_8001296C();
+    atn::ModelBase* model = actor->GetModel();
     if (model != 0) {
         atn::Matrix3x4* mtx = model->GetNodeMtx(nodeId);
         if (mtx != 0) {
@@ -1061,11 +1061,11 @@ int ActionPointLight::vfunc1(Action* action, int mode) {
         break;
     }
     case MODE_IMPORT: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(1);
-        Actor* actor = sequence->fn_80551D24().Find(id);
+        Actor* actor = sequence->GetActors().Find(id);
         if (actor->GetState() == 6) {
-            action->fn_80538DC8(3);
+            action->ParamToWorld(3);
         }
         break;
     }
@@ -1084,11 +1084,11 @@ int ActionSpotLight::vfunc1(Action* action, int mode) {
         break;
     }
     case MODE_IMPORT: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(0);
-        Actor* actor = sequence->fn_80551D24().Find(id);
+        Actor* actor = sequence->GetActors().Find(id);
         if (actor->GetState() == 6) {
-            action->fn_80538DC8(2);
+            action->ParamToWorld(2);
         }
         break;
     }
@@ -1147,7 +1147,7 @@ int ActionCameraChange::vfunc0(Action* action) {
                     break;
                 }
                 Camera* camera = &Manager::s_Instance->mCameras[number - 1];
-                float distance = (camera->mTarget - camera->mPosition).fn_8000D3A4();
+                float distance = (camera->mTarget - camera->mPosition).GetLength();
                 if (distance < nearest) {
                     nearest = distance;
                     selected = number - 1;
@@ -1176,8 +1176,10 @@ int ActionCameraChange::vfunc0(Action* action) {
                     ignored = camera->mTargetPlace.mActor->fn_8001260C();
                 }
                 atn::Vector3 hit;
-                int hitFront = lbl_8087EE98->fn_8004ECC0(&hit, camera->mPosition, camera->mTarget, 0, ignored, 0);
-                int hitBack = lbl_8087EE98->fn_8004ECC0(&hit, camera->mTarget, camera->mPosition, 0, ignored, 0);
+                int hitFront = lbl_8087EE98->FindSegmentHitPosition(&hit, camera->mPosition, camera->mTarget, 0,
+                                                                    ignored, 0);
+                int hitBack = lbl_8087EE98->FindSegmentHitPosition(&hit, camera->mTarget, camera->mPosition, 0, ignored,
+                                                                   0);
                 if (hitFront == 0 && hitBack == 0) {
                     selected = number - 1;
                     break;
@@ -1249,11 +1251,11 @@ void ActionColorMatrix::fn_80561B54(MapArea* area, void* param) {
 }
 
 int ActionColorMatrix::vfunc0(Action* action) {
-    Sequence* sequence = action->fn_805381CC();
+    Sequence* sequence = action->GetSequence();
     if (sequence == 0) {
         return 0;
     }
-    float rate = action->GetFadeRate(sequence->mUnk198, action->fn_802239F8(), action->fn_80223A00());
+    float rate = action->GetFadeRate(sequence->mUnk198, action->GetStartFrame(), action->GetEndFrame());
     atn::RenderConfig::ColorMatrix param;
     param.mEnabled = 1;
     atn::RenderConfig::ColorMatrix last;
@@ -1284,8 +1286,8 @@ int ActionColorMatrix::vfunc0(Action* action) {
         param.mRow[i].z = atn::Blend(param.mRow[i].z, last.mRow[i].z, rate);
         param.mRow[i].w = atn::Blend(param.mRow[i].w, last.mRow[i].w, rate);
     }
-    atn::RenderManager::instance_->fn_800C16B4()->ChangeColorMatrix(param);
-    MapManager::instance_->fn_80491528(boost::bind(&ActionColorMatrix::fn_80561B54, this, _1, _2), &param);
+    atn::RenderManager::instance_->GetMainScene()->ChangeColorMatrix(param);
+    MapManager::instance_->ForEachArea(boost::bind(&ActionColorMatrix::fn_80561B54, this, _1, _2), &param);
     return 0;
 }
 
@@ -1321,7 +1323,7 @@ int ActionColorGradation::vfunc1(Action* action, int mode) {
 int ActionLocatorHide::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         MapTask* map = Manager::s_Instance->fn_80480438();
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
@@ -1336,7 +1338,7 @@ int ActionLocatorHide::vfunc1(Action* action, int mode) {
     }
     case MODE_END:
     case MODE_STOP: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         MapTask* map = Manager::s_Instance->fn_80480438();
         for (int i = 0; i < 12; i++) {
             StringData* name = sequence->mSounds.Find(action->GetParamInt(i));
@@ -1359,9 +1361,9 @@ void ActionMapReflect::fn_805628BC(MapArea* area, const void* action) {
 
 int ActionMapReflect::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        atn::Scene* scene = atn::RenderManager::instance_->fn_800C16B4();
+        atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
         scene->mReflect = action->GetParamInt(0);
-        MapManager::instance_->fn_80491528(boost::bind(&ActionMapReflect::fn_805628BC, this, _1, _2), action);
+        MapManager::instance_->ForEachArea(boost::bind(&ActionMapReflect::fn_805628BC, this, _1, _2), action);
     }
     return 0;
 }
@@ -1392,21 +1394,21 @@ int ActionGameSetting::vfunc1(Action* action, int mode) {
 int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        Section* section = action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        Section* section = action->GetSection();
+        Sequence* sequence = action->GetSequence();
         if (sequence->mDialog != 0) {
             Dialog* dialog = sequence->mDialog;
             int id = action->GetParamInt(0);
             int param1 = action->GetParamInt(1);
             int animated = action->GetParamInt(2);
             int param3 = action->GetParamInt(3);
-            Actor* actor = sequence->fn_80551D24().Find(id);
+            Actor* actor = sequence->GetActors().Find(id);
             if (actor != 0) {
                 int param4 = action->GetParamInt(4);
                 if (animated != 0) {
-                    dialog->fn_80228AF8(section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
+                    dialog->fn_80228AF8(section->mUnk10, actor, param1, param3, action->GetLength(), param4);
                 } else {
-                    dialog->fn_80228AF4(section->mUnk10, actor, param1, param3, action->fn_8000D3A4(), param4);
+                    dialog->fn_80228AF4(section->mUnk10, actor, param1, param3, action->GetLength(), param4);
                 }
             }
         }
@@ -1418,8 +1420,8 @@ int ActionDialogSpeaker::vfunc1(Action* action, int mode) {
 
 int ActionDialogText::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        Section* section = action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        Section* section = action->GetSection();
+        Sequence* sequence = action->GetSequence();
         Dialog* dialog = sequence->mDialog;
         if (dialog != 0) {
             int id = action->GetParamInt(0);
@@ -1445,7 +1447,7 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
                 wchar_t* line = fn_800DC3C8(text, L"\n", &next);
                 while (line != 0) {
                     dialog->fn_80228CA0(section->mUnk10, line, param1, param2, param3, param4, param5,
-                                action->fn_8000D3A4(), scale, number);
+                                action->GetLength(), scale, number);
                     param5 = 0;
                     wchar_t copy[256];
                     wcscpy(copy, line);
@@ -1463,12 +1465,12 @@ int ActionDialogText::vfunc1(Action* action, int mode) {
 
 int ActionCutAdjust::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
-        action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        action->GetSection();
+        Sequence* sequence = action->GetSequence();
         int start = action->mStartFrame;
         int length = action->mEndFrame - start;
         if (length == 0) {
-            int id = sequence->GetCurrentCut()->fn_8053B02C();
+            int id = sequence->GetCurrentCut()->GetNextCutId();
             sequence->fn_80541524(sequence->GetCutIndex(sequence->FindCut(id)), 0);
             return 1;
         }

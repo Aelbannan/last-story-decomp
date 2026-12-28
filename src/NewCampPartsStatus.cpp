@@ -126,7 +126,7 @@ void NewCampPartsStatus::LoopExecute() {
 
 void NewCampPartsStatus::Draw() {
     int isActive = 0;
-    if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1) {
+    if (IsActivePage() && mUnk48->GetUnk11F8() != 1) {
         isActive = 1;
     }
     VFunc13(isActive);
@@ -144,7 +144,7 @@ void NewCampPartsStatus::Draw() {
                 position += offset;
             }
             matrix.SetTranslation(position);
-            part->GetInstance()->fn_8009EE30(matrix);
+            part->GetInstance()->SetMatrix(matrix);
         }
         VFunc20(part, "reference");
         VFunc19(part, "reference");
@@ -154,7 +154,7 @@ void NewCampPartsStatus::Draw() {
     if (mUnk7C == STATE_SKILL && mUnk5D8 >= 0) {
         Member* member = &mUnk11C[mUnk118];
         if (mUnk5D8 < (int)member->mSkills.size() && member->mSkills[mUnk5D8].mHelp != 0) {
-            lbl_8087F580->fn_804A3C24(member->mSkills[mUnk5D8].mHelp, 0);
+            lbl_8087F580->SetHelp(member->mSkills[mUnk5D8].mHelp, 0);
         }
     }
 
@@ -226,13 +226,13 @@ void NewCampPartsStatus::VFunc06() {
     }
 
     for (int i = 0; i < mUnk4C; i++) {
-        fn_805113EC(mUnk50[i].mAnime, 1, 0.0f, 0, 1.0f);
+        StartLayoutAnime(mUnk50[i].mAnime, 1, 0.0f, 0, 1.0f);
     }
     for (int i = 0; i < MEMBER_NUM; i++) {
-        fn_805113EC(mUnkD4[i].mAnime, 1, 1000.0f, 0, 0.0f);
-        fn_805114D8(mUnkD4[i].mAnimeInstance, 1, 0.0f, 0, 0.0f);
+        StartLayoutAnime(mUnkD4[i].mAnime, 1, 1000.0f, 0, 0.0f);
+        StartLayoutAnime(mUnkD4[i].mAnimeInstance, 1, 0.0f, 0, 0.0f);
     }
-    fn_805115D4(mUnk10C, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnk10C, 1, 0.0f, 0, 1.0f);
     if (mUnk48->mUnk11F0 != this) {
         VFunc13(0);
     }
@@ -285,9 +285,9 @@ void NewCampPartsStatus::VFunc09() {
     switch (mUnk7C) {
         case STATE_MEMBER:
             fn_805289AC();
-            if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1 && mUnk118 >= 0 && mUnk118 < mUnk11C.size() &&
+            if (IsActivePage() && mUnk48->GetUnk11F8() != 1 && mUnk118 >= 0 && mUnk118 < mUnk11C.size() &&
                 !mUnk11C[mUnk118].mSkills.empty()) {
-                lbl_8087F580->fn_804A5E40(15, atn::constant::VEC3_ZERO, 0);
+                lbl_8087F580->AddButtonHint(15, atn::constant::VEC3_ZERO, 0);
             }
             break;
         case STATE_SKILL:
@@ -318,7 +318,7 @@ void NewCampPartsStatus::VFunc10() {
 }
 
 void NewCampPartsStatus::fn_8052793C() {
-    CharaTask* leader = PlayerManager::Order()->fn_8054A340(0);
+    CharaTask* leader = PlayerManager::Order()->GetPlayerByType(0);
     CharaStatus* leaderStatus = leader != 0 ? leader->GetStatus() : &Inventory::Order()->GetStatus(0);
     for (unsigned int i = 0; i < mUnk11C.size(); i++) {
         Member* member = &mUnk11C[i];
@@ -328,10 +328,10 @@ void NewCampPartsStatus::fn_8052793C() {
         if (task == 0 || instance == 0) {
             continue;
         }
-        CharaTask* chara = PlayerManager::Order()->fn_8054A340(member->mPlayerType);
+        CharaTask* chara = PlayerManager::Order()->GetPlayerByType(member->mPlayerType);
         CharaStatus* status =
             chara != 0 ? chara->GetStatus() : &Inventory::Order()->GetStatus(member->mPlayerType);
-        const CharaIdTable* id = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member->mPlayerType));
+        const db::CharaIdTable* id = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member->mPlayerType));
         Inventory::Order()->GetEquipment(member->mPlayerType);
         GameUI::fn_803DD160(task, db::GetCharaParam(id->mParamName));
         task->SetVariableString("name", id->mShortName);
@@ -362,95 +362,95 @@ void NewCampPartsStatus::fn_8052793C() {
         status->fn_8012CE4C(member->mPlayerType);
         switch (member->mPlayerType) {
             case 0:
-                if (leaderStatus->fn_801346C8(9, 0)) {
+                if (leaderStatus->IsLearnedSkill(9, 0)) {
                     fn_80528458(task, &num, member);
                 }
-                fn_80528314(task, status, 10, &num, member, 147);
-                if (status->fn_801346C8(63, 0)) {
-                    fn_80528314(task, status, 63, &num, member, 334);
+                AddSkill(task, status, 10, &num, member, 147);
+                if (status->IsLearnedSkill(63, 0)) {
+                    AddSkill(task, status, 63, &num, member, 334);
                 }
-                fn_80528314(task, status, 13, &num, member, 147);
-                fn_80528314(task, status, 9, &num, member, 338);
-                fn_80528314(task, status, 14, &num, member, 157);
-                fn_80528314(task, status, 15, &num, member, 164);
-                fn_80528314(task, status, 16, &num, member, 225);
-                fn_80528314(task, status, 2, &num, member, 190);
+                AddSkill(task, status, 13, &num, member, 147);
+                AddSkill(task, status, 9, &num, member, 338);
+                AddSkill(task, status, 14, &num, member, 157);
+                AddSkill(task, status, 15, &num, member, 164);
+                AddSkill(task, status, 16, &num, member, 225);
+                AddSkill(task, status, 2, &num, member, 190);
                 tension = 28;
                 tutorial = 167;
                 break;
             case 1:
-                if (status->fn_801346C8(50, 0)) {
-                    fn_80528314(task, status, 50, &num, member, -1);
-                } else if (status->fn_801346C8(49, 0)) {
-                    fn_80528314(task, status, 49, &num, member, -1);
+                if (status->IsLearnedSkill(50, 0)) {
+                    AddSkill(task, status, 50, &num, member, -1);
+                } else if (status->IsLearnedSkill(49, 0)) {
+                    AddSkill(task, status, 49, &num, member, -1);
                 }
-                if (status->fn_801346C8(26, 0)) {
-                    fn_80528314(task, status, 26, &num, member, -1);
-                } else if (status->fn_801346C8(25, 0)) {
-                    fn_80528314(task, status, 25, &num, member, -1);
+                if (status->IsLearnedSkill(26, 0)) {
+                    AddSkill(task, status, 26, &num, member, -1);
+                } else if (status->IsLearnedSkill(25, 0)) {
+                    AddSkill(task, status, 25, &num, member, -1);
                 }
                 tension = 60;
                 tutorial = 197;
                 break;
             case 2:
-                if (leaderStatus->fn_801346C8(9, 0)) {
+                if (leaderStatus->IsLearnedSkill(9, 0)) {
                     fn_80528458(task, &num, member);
                 }
-                if (status->fn_801346C8(34, 0)) {
-                    fn_80528314(task, status, 34, &num, member, -1);
+                if (status->IsLearnedSkill(34, 0)) {
+                    AddSkill(task, status, 34, &num, member, -1);
                 } else {
-                    fn_80528314(task, status, 54, &num, member, -1);
+                    AddSkill(task, status, 54, &num, member, -1);
                 }
-                fn_80528314(task, status, 3, &num, member, -1);
+                AddSkill(task, status, 3, &num, member, -1);
                 tension = 36;
                 tutorial = 192;
                 break;
             case 3:
-                if (leaderStatus->fn_801346C8(9, 0)) {
+                if (leaderStatus->IsLearnedSkill(9, 0)) {
                     fn_80528578(task, &num, member);
                 }
-                fn_80528314(task, status, 54, &num, member, -1);
-                fn_80528314(task, status, 3, &num, member, -1);
+                AddSkill(task, status, 54, &num, member, -1);
+                AddSkill(task, status, 3, &num, member, -1);
                 tension = 53;
                 tutorial = 195;
                 break;
             case 4:
-                if (status->fn_801346C8(19, 0)) {
-                    fn_80528314(task, status, 19, &num, member, -1);
-                } else if (status->fn_801346C8(18, 0)) {
-                    fn_80528314(task, status, 18, &num, member, -1);
+                if (status->IsLearnedSkill(19, 0)) {
+                    AddSkill(task, status, 19, &num, member, -1);
+                } else if (status->IsLearnedSkill(18, 0)) {
+                    AddSkill(task, status, 18, &num, member, -1);
                 }
-                fn_80528314(task, status, 59, &num, member, -1);
+                AddSkill(task, status, 59, &num, member, -1);
                 tension = 41;
                 tutorial = 193;
                 break;
             case 5:
-                if (status->fn_801346C8(26, 0)) {
-                    fn_80528314(task, status, 26, &num, member, -1);
-                } else if (status->fn_801346C8(25, 0)) {
-                    fn_80528314(task, status, 25, &num, member, -1);
+                if (status->IsLearnedSkill(26, 0)) {
+                    AddSkill(task, status, 26, &num, member, -1);
+                } else if (status->IsLearnedSkill(25, 0)) {
+                    AddSkill(task, status, 25, &num, member, -1);
                 }
-                if (status->fn_801346C8(57, 0)) {
-                    fn_80528314(task, status, 57, &num, member, -1);
-                } else if (status->fn_801346C8(56, 0)) {
-                    fn_80528314(task, status, 56, &num, member, -1);
+                if (status->IsLearnedSkill(57, 0)) {
+                    AddSkill(task, status, 57, &num, member, -1);
+                } else if (status->IsLearnedSkill(56, 0)) {
+                    AddSkill(task, status, 56, &num, member, -1);
                 }
                 tension = 1;
                 tutorial = 194;
                 break;
             case 6:
-                if (status->fn_801346C8(23, 0)) {
-                    fn_80528314(task, status, 23, &num, member, -1);
-                } else if (status->fn_801346C8(22, 0)) {
-                    fn_80528314(task, status, 22, &num, member, -1);
+                if (status->IsLearnedSkill(23, 0)) {
+                    AddSkill(task, status, 23, &num, member, -1);
+                } else if (status->IsLearnedSkill(22, 0)) {
+                    AddSkill(task, status, 22, &num, member, -1);
                 }
-                fn_80528314(task, status, 44, &num, member, -1);
-                fn_80528314(task, status, 3, &num, member, -1);
+                AddSkill(task, status, 44, &num, member, -1);
+                AddSkill(task, status, 3, &num, member, -1);
                 tension = 39;
                 tutorial = 196;
                 break;
         }
-        if (status->fn_801346C8(tension, 0)) {
+        if (status->IsLearnedSkill(tension, 0)) {
             const db::SkillGrowth* skill = db::GetSkillGrowth(tension);
             task->SetVariableString("skill_tension", skill->mName.c_str());
             task->SetVariableFloat("tensionSkillOn", 1.0f);
@@ -467,9 +467,9 @@ void NewCampPartsStatus::fn_8052793C() {
     }
 }
 
-void NewCampPartsStatus::fn_80528314(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member,
-                                     int tutorial) {
-    if (status->fn_801346C8(skill, 0)) {
+void NewCampPartsStatus::AddSkill(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member,
+                                  int tutorial) {
+    if (status->IsLearnedSkill(skill, 0)) {
         char name[0x20];
         sprintf(name, "skillOn%02d", *num);
         task->GetVars().SetVariableFloat(name, 1.0f);
@@ -491,10 +491,10 @@ void NewCampPartsStatus::fn_80528458(atn::D2A_Task* task, int* num, Member* memb
     sprintf(name, "skillOn%02d", *num);
     task->GetVars().SetVariableFloat(name, 1.0f);
     sprintf(name, "skill%02d", *num);
-    task->GetVars().SetVariableString(name, fn_80116FC0(1, 309));
+    task->GetVars().SetVariableString(name, GetMenuText(1, 309));
     SkillLine line;
     line.mNo = *num;
-    line.mHelp = fn_80116FC0(1, 317);
+    line.mHelp = GetMenuText(1, 317);
     line.mIsTension = 0;
     line.mTutorial = -1;
     member->mSkills.push_back(line);
@@ -506,10 +506,10 @@ void NewCampPartsStatus::fn_80528578(atn::D2A_Task* task, int* num, Member* memb
     sprintf(name, "skillOn%02d", *num);
     task->GetVars().SetVariableFloat(name, 1.0f);
     sprintf(name, "skill%02d", *num);
-    task->GetVars().SetVariableString(name, fn_80116FC0(1, 310));
+    task->GetVars().SetVariableString(name, GetMenuText(1, 310));
     SkillLine line;
     line.mNo = *num;
-    line.mHelp = fn_80116FC0(1, 318);
+    line.mHelp = GetMenuText(1, 318);
     line.mIsTension = 0;
     line.mTutorial = -1;
     member->mSkills.push_back(line);
@@ -531,18 +531,18 @@ void NewCampPartsStatus::fn_80528698() {
             mUnk5D4 = 1.0f;
             mUnk110 = 1.0f;
         }
-    } else if (pad->fn_800A58D0(atn::Pad::PORT_0)) {
+    } else if (pad->IsClassicController(atn::Pad::PORT_0)) {
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_11)) {
             mUnk118 = (mUnk118 + 1) % mUnk84;
             if (mUnk118 != member) {
-                fn_80117228(17);
+                PlaySystemSe(17);
                 mUnk5D4 = 1.0f;
                 mUnk110 = 1.0f;
             }
         } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_10)) {
             mUnk118 = (mUnk84 + mUnk118 - 1) % mUnk84;
             if (mUnk118 != member) {
-                fn_80117228(17);
+                PlaySystemSe(17);
                 mUnk5D4 = -1.0f;
                 mUnk110 = -1.0f;
             }
@@ -550,7 +550,7 @@ void NewCampPartsStatus::fn_80528698() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
         mUnk118 = (mUnk118 + 1) % mUnk84;
         if (mUnk118 != member) {
-            fn_80117228(17);
+            PlaySystemSe(17);
             mUnk5D4 = 1.0f;
             mUnk110 = 1.0f;
         }
@@ -590,14 +590,14 @@ void NewCampPartsStatus::fn_805289AC() {
     fn_80528698();
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        mUnk48->fn_8052DEF0(0);
-        fn_80117228(8);
+        mUnk48->ChangePage(0);
+        PlaySystemSe(8);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mUnk11C[mUnk118].mSkills.empty()) {
-            fn_80117228(11);
+            PlaySystemSe(11);
         } else {
             SetState(STATE_SKILL);
-            fn_80117228(1);
+            PlaySystemSe(1);
         }
     }
 }
@@ -610,19 +610,19 @@ void NewCampPartsStatus::fn_80528A94() {
     mUnk5D8 = mUnk80;
     const db::TutorialInfo* info = db::GetTutorialInfo(mUnk11C[mUnk118].mSkills[mUnk5D8].mTutorial);
     if (info != 0) {
-        lbl_8087F580->fn_804A5E40(8, atn::constant::VEC3_ZERO, 0);
+        lbl_8087F580->AddButtonHint(8, atn::constant::VEC3_ZERO, 0);
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (info != 0) {
             SetState(STATE_TUTORIAL);
-            fn_80117228(1);
+            PlaySystemSe(1);
         } else {
-            fn_80117228(11);
+            PlaySystemSe(11);
         }
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         SetState(STATE_MEMBER);
-        fn_80117228(2);
+        PlaySystemSe(2);
     }
 }
 
@@ -657,10 +657,10 @@ void NewCampPartsStatus::fn_80528BF4() {
         if (mUnkD4[i].mAnimeInstance->GetModel() != 0) {
             mUnkD4[i].mAnimeInstance->GetModel()->SetVariableRect("basePos", rect);
         }
-        fn_8051125C(part, mUnkD4[i].mAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
-                    "reference");
-        fn_805112AC(part, mUnkD4[i].mAnimeInstance, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
-                    "reference");
+        PlaceAnime(part, mUnkD4[i].mAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                   "reference");
+        PlaceAnime(part, mUnkD4[i].mAnimeInstance, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                   "reference");
     }
 }
 

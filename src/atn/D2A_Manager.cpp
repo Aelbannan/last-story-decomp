@@ -239,7 +239,7 @@ Texture* D2A_Manager::fn_801F1098(int arg0, int arg1) {
 
 void D2A_Manager::fn_801F10E0(int iconId, const D2ARect* rect, float alpha) {
     int layoutIdx = sInlineIcons[iconId].mLayoutIdx;
-    if (layoutIdx == 8 && Pad::GetInstance()->fn_800A58D0(Pad::PORT_0)) {
+    if (layoutIdx == 8 && Pad::GetInstance()->IsClassicController(Pad::PORT_0)) {
         layoutIdx = 9;
     }
     if (0 <= iconId && iconId < 96 && 0 <= layoutIdx && layoutIdx < 10 && mLayouts[layoutIdx] != 0) {
@@ -251,14 +251,14 @@ void D2A_Manager::fn_801F10E0(int iconId, const D2ARect* rect, float alpha) {
         mLayouts[layoutIdx]->GetVars().SetVariablePos("BasePos", rect->mField10, 4);
         mLayouts[layoutIdx]->GetVars().SetVariableColor("BaseCol", alpha, 0);
         mLayouts[layoutIdx]->GetVars().SetVariableFloat("BaseRot", sInlineIcons[iconId].mRot);
-        if (!Pad::GetInstance()->fn_800A58D0(Pad::PORT_0)) {
+        if (!Pad::GetInstance()->IsClassicController(Pad::PORT_0)) {
             mLayouts[layoutIdx]->SetVariableUv("iconUv", GetIconUv(iconId).mUv);
             mLayouts[layoutIdx]->SetVariableUv("iconUvMask", GetIconUv(iconId).mMaskUv);
         } else {
             mLayouts[layoutIdx]->SetVariableUv("iconUv", GetClassicIconUv(iconId).mUv);
             mLayouts[layoutIdx]->SetVariableUv("iconUvMask", GetClassicIconUv(iconId).mMaskUv);
         }
-        mLayouts[layoutIdx]->fn_801F465C(0);
+        mLayouts[layoutIdx]->DrawLayout(0);
     }
 }
 

@@ -53,7 +53,7 @@ void ReinforcePoint::Slot8() {
 
 void ReinforcePoint::LoopExecute() {
     if (mUnkF8 == 0 || mUnkF8->mUnk12A7_04 || !Slot22()) {
-        if (mUnkF8 != 0 && mUnkF8->fn_8013C404(0x80000)) {
+        if (mUnkF8 != 0 && mUnkF8->CheckFlag(0x80000)) {
             mUnkF8->mUnk54C &= ~0x80000;
         }
         return;
@@ -93,20 +93,20 @@ void ReinforcePoint::LoopExecute() {
         mUnkF8->mUnk12A6_80 = 0;
         mUnkF8->GetModel()->fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         if (mState == 3) {
-            if (!mUnkF8->fn_8013C404(0x10000000)) {
+            if (!mUnkF8->CheckFlag(0x10000000)) {
                 mUnkF8->AddUnk54C(0x10000000);
                 mUnkF8->mStatus.mGrowth.mUnk08 += 8.0f;
                 changed = true;
             }
         } else {
-            if (mUnkF8->fn_8013C404(0x10000000)) {
+            if (mUnkF8->CheckFlag(0x10000000)) {
                 mUnkF8->ClearUnk54C(0x10000000);
                 mUnkF8->mStatus.mGrowth.mUnk08 -= 8.0f;
                 changed = true;
             }
         }
         if (Config::instance_->mCurrentLevel == 3 && mUnkF8->fn_8017CB2C()) {
-            if (!mUnkF8->fn_8013C404(0x800000)) {
+            if (!mUnkF8->CheckFlag(0x800000)) {
                 mUnkF8->mUnk54C |= 0x800000;
                 mUnkF8->mStatus.mGrowth.mUnk08 += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
                 mUnkF8->mStatus.mGrowth.mUnk10 += 1000.0f;
@@ -114,7 +114,7 @@ void ReinforcePoint::LoopExecute() {
                 changed = true;
             }
         } else {
-            if (mUnkF8->fn_8013C404(0x800000)) {
+            if (mUnkF8->CheckFlag(0x800000)) {
                 mUnkF8->mUnk54C &= ~0x800000;
                 mUnkF8->mStatus.mGrowth.mUnk08 -= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
                 mUnkF8->mStatus.mGrowth.mUnk10 -= 1000.0f;
@@ -126,7 +126,7 @@ void ReinforcePoint::LoopExecute() {
             mUnkF8->mStatus.CalcNakedParam();
             mUnkF8->mStatus.CalcBaseParam();
         }
-        mUnkF8->fn_80176ACC();
+        mUnkF8->Activate();
         mUnkF8->SetTaskPause(0);
         if (mUnkF8->GetUnk12A4_02()) {
             mUnkF8->mUnk12A4_02 = 0;
@@ -137,7 +137,7 @@ void ReinforcePoint::LoopExecute() {
         mUnkF8->fn_8015495C(0, 1, 1, 1);
         mUnkF8->mAIData.fn_8011BE54();
         atn::Vector3 offset(0.0f, 0.0f, mPoint->mFloatParams[0]);
-        offset.fn_80011410(atn::RotMatrixY(mPoint->mRotationY));
+        offset.Transform(atn::RotMatrixY(mPoint->mRotationY));
         mUnkF8->mPosition = mPoint->mPosition - offset;
         mUnkF8->mRotation = atn::Vector3(0.0f, mPoint->mRotationY, 0.0f);
         if (mPoint->mIntParams[4] == 0) {

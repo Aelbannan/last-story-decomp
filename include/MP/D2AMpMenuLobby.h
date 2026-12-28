@@ -17,7 +17,7 @@ extern MP::D2AMpMenuLobby* lbl_8087F5C4;
 namespace MP {
 
 // Online lobby: the six players, their characters and the choice of the map, sizeof 0xF98. The class name is from RTTI.
-// Member names are descriptive; method names are unknown and keep their address.
+// Member names are descriptive; method names are descriptive or keep their address.
 class D2AMpMenuLobby : public atn::Task {
 public:
     static D2AMpMenuLobby* GetInstance() { return lbl_8087F5C4; }  // 0x804D5FC4, weak
@@ -31,7 +31,7 @@ public:
     virtual void Slot5();
     virtual void Slot6();
 
-    void fn_804BC628(int state);
+    void SetState(int state);  // 0x804BC628, name descriptive
     void fn_804BD9B8();
     int fn_804BE330(int count);
     void fn_804BE4A4();
@@ -91,16 +91,16 @@ private:
         void SetPosition(const atn::D2ARect& position) {
             atn::D2ARect rect = position;
             if (mEmpty) {
-                mWait->fn_801F4728("pos0111(1)", rect);
+                mWait->SetVRect("pos0111(1)", rect);
             } else {
-                mProfile->fn_801F4728("pos0001(1)(1)", rect);
+                mProfile->SetVRect("pos0001(1)(1)", rect);
                 rect = mProfile->GetRect("rank_null");
-                mFace->fn_801F4728("pos0026(1)", rect);
+                mFace->SetVRect("pos0026(1)", rect);
                 rect = mProfile->GetRect("fukidasi_null");
-                mBalloon->fn_801F4728("basePos", rect);
-                mBalloon2->fn_801F4728("basePos", rect);
+                mBalloon->SetVRect("basePos", rect);
+                mBalloon2->SetVRect("basePos", rect);
                 rect = position;
-                mReady->fn_801F4728("pos0001(1)(1)", rect);
+                mReady->SetVRect("pos0001(1)(1)", rect);
             }
         }
 

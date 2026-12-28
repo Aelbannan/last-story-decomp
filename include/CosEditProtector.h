@@ -135,8 +135,8 @@ public:
 
 
     // CosEditProtector3.cpp
-    // 0x801DC42C: equips an armor; returns 0 if nothing changed. The last two as for fn_801CF3C0.
-    int fn_801DC42C(int playerType, CharaTask* chara, const ArmorItem* item, int giveBack, int take);
+    // 0x801DC42C, name descriptive: equips an armor; returns 0 if nothing changed. The last two as for EquipWeapon.
+    int EquipArmor(int playerType, CharaTask* chara, const ArmorItem* item, int giveBack, int take);
     void fn_801DC8C8(int playerType, int category, int number);
     // Return the better one of two.
     const EquipParam* fn_801DC9A4(const PlayerPriority* priority, const EquipParam* a, const EquipParam* b);

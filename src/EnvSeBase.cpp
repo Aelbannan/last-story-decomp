@@ -42,7 +42,7 @@ static const char* const sUnk8074B658[] = {
 void EnvSeParam::Load(atn::Csv* csv) {
     strncpy(mName, csv->GetNextCell(), sizeof(mName));
     if (atn::AudioDevice::instance_ != 0) {
-        mSoundId = atn::AudioDevice::instance_->fn_80049B74(mName);
+        mSoundId = atn::AudioDevice::instance_->GetSoundId(mName);
     }
     mVolume = atn::atof(csv->GetNextCell());
     mDistance = atn::atof(csv->GetNextCell());
@@ -301,7 +301,7 @@ void EnvSeSphere::LoopExecute() {
     atn::Vector3 diff = listener - mCenter;
     if (diff.GetSquareLength() > mRadius * mRadius) {
         if (!(fabsf(diff.GetSquareLength()) < FLT_EPSILON)) {
-            diff.fn_800F7FF0();
+            diff.Normalize();
         }
         diff *= mRadius;
         mParam->mPosition = mCenter + diff;
@@ -341,7 +341,7 @@ void EnvSeBox::vfunc5(atn::Csv* csv) {
     pos.y += mBox.mHalfSize.y;
     mBox.mMatrix = atn::RotMatrixY(rotY);
     mBox.mMatrix.SetTranslation(pos);
-    mUnkA0 = mBox.mHalfSize.fn_8000D3A4();
+    mUnkA0 = mBox.mHalfSize.GetLength();
 }
 
 bool EnvSeBox::Query() {
@@ -359,11 +359,11 @@ void EnvSeBox::LoopExecute() {
         atn::Sphere sphere;
         sphere.mCenter = listener;
         sphere.mRadius = 0.0f;
-        if (atn::fn_80051CD8(sphere, mBox)) {
+        if (atn::IsOverlap(sphere, mBox)) {
             mParam->mPosition = listener;
         } else {
             if (!(fabsf(diff.GetSquareLength()) < FLT_EPSILON)) {
-                diff.fn_800F7FF0();
+                diff.Normalize();
             }
             diff *= mUnkA0;
             atn::ColliSegment segment;
@@ -389,8 +389,8 @@ void EnvSeBox::Draw() {
     if (EnvSeManager::instance_->mDebugLevel < 1) {
         return;
     }
-    atn::DrawHelper::instance_->fn_800629F0(atn::constant::VEC3_ZERO, mBox.mHalfSize, 0.0f,
-                                            mPlaying ? 0xFF80FFFF : 0xFF407F7F, &mBox.mMatrix);
+    atn::DrawHelper::instance_->DrawBox(atn::constant::VEC3_ZERO, mBox.mHalfSize, 0.0f,
+                                        mPlaying ? 0xFF80FFFF : 0xFF407F7F, &mBox.mMatrix);
     DrawName(mBox.mMatrix.GetTranslation());
 }
 

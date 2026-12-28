@@ -45,7 +45,7 @@ public:
         float mUnk08;         // +0x08, 0x8054B1E8
         int mUnk0C;           // +0x0C, 0x8054B1F0
         int mUnk10;           // +0x10, 0x8054B1F8
-        unsigned int mUnk14;  // +0x14, 0x8054B200: flags, see fn_8054D798
+        unsigned int mUnk14;  // +0x14, 0x8054B200: flags, see AddPopup
         int mUnk18;           // +0x18, 0x8054B208
         int mUnk1C;           // +0x1C, 0x8054B210
         atn::static_string<32, wchar_t> mUnk20;  // +0x20, text
@@ -78,8 +78,8 @@ public:
     void fn_8054A9AC();  // 0x8054A9AC, loads the layouts
     void fn_8054AF0C();  // 0x8054AF0C, deletes them
     // Adds a text of a type. flags select the layouts, combo is the number of hits, element 0 to 6 or -1.
-    void fn_8054D798(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
-                     int combo, bool arg6, CharaTask* attacker, CharaTask* target, int arg9, int element, int arg11);
+    void AddPopup(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
+                  int combo, bool arg6, CharaTask* attacker, CharaTask* target, int arg9, int element, int arg11);  // 0x8054D798, name descriptive
     void fn_8054E100(Unk50& param);  // 0x8054E100, adds a text
     void fn_8054E520();              // 0x8054E520, removes all texts
     Layout* fn_8054E52C(const CharaTask* target, int combo);  // 0x8054E52C, takes the layout of the combo from the texts of a target

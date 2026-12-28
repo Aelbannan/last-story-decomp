@@ -62,10 +62,10 @@ int UserData::fn_8050EAE8() {
 }
 
 inline unsigned int UserData::CalcCheckSum() const {
-    return fn_800DC500((const char*)this, (const char*)&mCheckSum - (const char*)this);
+    return CalcCrc32Data((const char*)this, (const char*)&mCheckSum - (const char*)this);
 }
 
-int UserData::fn_8050EAEC() {
+int UserData::UpdateCheckSum() {
     mUnk1E0 = 1;
     mCheckSum = CalcCheckSum();
     return 1;

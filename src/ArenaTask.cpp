@@ -258,14 +258,14 @@ void ArenaTask::fn_80043D58(int index) {
         return;
     }
     const MessageRange* range = &list[rand() % list.size()];
-    const GameMessage* message = scene->fn_803CC6B4(range->mFirst);
+    const GameMessage* message = scene->GetMessage(range->mFirst);
     if (message != 0) {
         window->Open(*message, 0, 6.0f);
     }
     window->mUnkB4.clear();
     if (range->mLast > 0) {
         for (int id = range->mFirst + 1; id <= range->mLast; id++) {
-            const GameMessage* next = scene->fn_803CC6B4(id);
+            const GameMessage* next = scene->GetMessage(id);
             if (next != 0) {
                 window->PushNext(*next);
             }

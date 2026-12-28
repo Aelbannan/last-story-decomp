@@ -5,20 +5,15 @@
 #include "atn/Singleton.h"
 #include "std/vector.h"
 
-class GimmickCommon;
-namespace gmk {
-struct ScriptParam;
-}
-
 // Functions called when a game event happens. sizeof 0x10, object 0x807C6BB8 (guard 0x8087EE74),
 // destructor 0x8003EFB0. No symbol names this class: every name here is descriptive. The base is inferred: the object lies
 // behind the globals of ApplySkill.cpp, so its function was made at the first use, like that of a template.
 class EventHookList : public atn::Singleton<EventHookList> {
 public:
-    // Typed for event 11, a gimmick state change. Other events pass other objects (type 8 a character and its
-    // AttackInfo at 0x805A4F84, type 9 at 0x8014F960, type 15 at 0x800FB1BC), so the real parameter types are more
-    // general.
-    typedef void (*Func)(int type, GimmickCommon* gimmick, gmk::ScriptParam* param);
+    // The event decides what the pointers are: a gimmick and its gmk::ScriptParam for event 11, a character and its
+    // AttackInfo for event 8 (0x805A4F84), a character and an int for event 9 (0x8014F698), a Bullet and its BulletEvent
+    // for event 12. These classes have no common base.
+    typedef void (*Func)(int type, void* target, void* param);
 
     struct Hook {
         int mType;   // +0x00, -1 for every event
@@ -37,7 +32,7 @@ public:
             for (int i = 0; i < (int)mHooks.size(); i++) {
                 const Hook& hook = mHooks[i];
                 if (hook.mType == -1 || type == hook.mType) {
-                    hook.mFunc(type, (GimmickCommon*)target, (gmk::ScriptParam*)param);
+                    hook.mFunc(type, target, param);
                 }
             }
         }

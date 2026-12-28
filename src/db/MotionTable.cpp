@@ -175,7 +175,7 @@ void fn_80218268(int mapType, int mapNo, int subNo) {
     for (int i = 0; i < NUM_MOTIONS; i++) {
         sIsMotionUsed[i] = 1;
     }
-    const MapIdTable* table = db::GetMapIdTableFromId(mapType, mapNo, subNo);
+    const db::MapIDTable* table = db::GetMapIdTableFromId(mapType, mapNo, subNo);
     if (table == 0) {
         return;
     }

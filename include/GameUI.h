@@ -341,10 +341,10 @@ public:
     // 0x803E3050: adds a mark for a target.
     void fn_803E3050(atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& scale, float distance);
     void fn_803E32EC();                                                  // 0x803E32EC, keeps the help of the last frame
-    void fn_803E3384();                                                  // 0x803E3384, takes over the button help and clears it
+    void ClearButtonHelp();                                              // 0x803E3384, name descriptive, takes over the button help and clears it
     // 0x803E3468: writes a button help.
     void fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help, int a);
-    void fn_803E3BE8(const GameMessage* message, int a, float time);     // 0x803E3BE8, opens the window for texts
+    void OpenMessage(const GameMessage* message, int a, float time);     // 0x803E3BE8, name descriptive, opens the window for texts
     void fn_803E3C78(const AccessPoint& point);                          // 0x803E3C78, adds a mark
     void fn_803E4100();                                                  // 0x803E4100, clears the help of a reaction
     void fn_803E41AC(CharaTask* chara);                                  // 0x803E41AC, starts the message of a new level

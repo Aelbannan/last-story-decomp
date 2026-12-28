@@ -37,7 +37,7 @@ public:
     void fn_805B3F24(const gs::ScriptCommand* command);     // 0x805B3F24: command 33, aim gimmick
     void fn_805B3FD4(const gs::ScriptCommand* command);     // 0x805B3FD4: command 34, aim chara
     void fn_805B40F8(const gs::ScriptCommand* command);     // 0x805B40F8: command 36, set info
-    TeamAI* fn_805B4D94(int side, int id);                  // 0x805B4D94: finds a team by side and id
+    TeamAI* FindTeam(int side, int id);                     // 0x805B4D94, name descriptive: finds a team by side and id
     const atn::SimpleArray<TeamAI>& GetTeams() const { return mTeams; }  // inlined in 0x805B27A4, descriptive
 
     static TeamAIManager* instance_;  // 0x8087FA00

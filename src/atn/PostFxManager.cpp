@@ -66,7 +66,7 @@ void PostFxManager::fn_800A9558() {
     mAllocator.Clear();
 }
 
-unsigned char* PostFxManager::fn_800A96AC(int width, int height, int format) {
+unsigned char* PostFxManager::AllocTextureBuffer(int width, int height, int format) {
     unsigned long size = GXGetTexBufferSize(width, height, format, GX_FALSE, 0);
     unsigned char* buffer = mAllocator.Alloc(size, 0x20, MEMORY_TAG_6, "TempPostFxTexture");
     DCInvalidateRange(buffer, size);

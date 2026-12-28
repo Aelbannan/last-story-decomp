@@ -272,8 +272,8 @@ void PopupTask::Draw() {
             float radius = atn::GraphicsDevice::instance_->GetWidth() * 0.9f * 0.5f;
             float width = atn::Font::instance_->GetFontSizeUnicode(size, text->mUnk20.c_str(), true, 1, 0.0f);
             atn::Vector3 direction = screen - center;
-            if (direction.fn_8000D3A4() > radius) {
-                direction.fn_800F7FF0();
+            if (direction.GetLength() > radius) {
+                direction.Normalize();
                 screen = direction * radius + center;
             }
             if (screen.x < 30.0f + width) {
@@ -417,7 +417,7 @@ void PopupTask::Draw() {
             text->mUnkA4->mTask->GetVars().SetVariablePos("basePoint", z, 4);
             text->mUnkA4->mTask->GetVars().SetVariableFloat("data", (unsigned int)text->mUnk78);
             text->mUnkA4->mTask->AdvanceTimer();
-            text->mUnkA4->mTask->fn_801F465C(1);
+            text->mUnkA4->mTask->DrawLayout(1);
             y -= 20.0f * scale;
         }
 
@@ -435,7 +435,7 @@ void PopupTask::Draw() {
             text->mUnk9C->mTask->GetVars().SetVariableString("damage", text->mUnk20.c_str());
             text->mUnk9C->mTask->GetVars().SetVariableString("damageSub", text->mUnk20.c_str());
             text->mUnk9C->mTask->AdvanceTimer();
-            text->mUnk9C->mTask->fn_801F465C(1);
+            text->mUnk9C->mTask->DrawLayout(1);
             y -= 20.0f * scale;
         }
 
@@ -450,7 +450,7 @@ void PopupTask::Draw() {
             float width = atn::Font::instance_->GetFontSizeUnicode(20.0f, text->mUnk20.c_str(), true, 4, 0.0f);
             text->mUnkA0->mTask->GetVars().SetVariableFloat("ofs", width);
             text->mUnkA0->mTask->AdvanceTimer();
-            text->mUnkA0->mTask->fn_801F465C(1);
+            text->mUnkA0->mTask->DrawLayout(1);
             y -= 20.0f * scale;
         }
 
@@ -496,7 +496,7 @@ void PopupTask::Draw() {
                 text->mUnk94->mTask->GetVars().SetVariableFloat("ofsX", 0.0f);
             }
             text->mUnk94->mTask->AdvanceTimer();
-            text->mUnk94->mTask->fn_801F465C(1);
+            text->mUnk94->mTask->DrawLayout(1);
             y -= 20.0f;
         }
 
@@ -546,7 +546,7 @@ void PopupTask::Draw() {
                 break;
             }
             text->mUnkA8->mTask->AdvanceTimer();
-            text->mUnkA8->mTask->fn_801F465C(1);
+            text->mUnkA8->mTask->DrawLayout(1);
             y -= 20.0f * scale;
         }
 
@@ -559,7 +559,7 @@ void PopupTask::Draw() {
             text->mUnk90->mTask->GetVars().SetVariablePos("basePoint", 1.5f * scale, 3);
             text->mUnk90->mTask->GetVars().SetVariablePos("basePoint", z, 4);
             text->mUnk90->mTask->AdvanceTimer();
-            text->mUnk90->mTask->fn_801F465C(1);
+            text->mUnk90->mTask->DrawLayout(1);
             y -= 20.0f * scale;
         }
 
@@ -586,7 +586,7 @@ void PopupTask::Draw() {
             text->mUnk98->mTask->GetVars().SetVariablePos("pos00010", 20.0f / width, 2);
             text->mUnk98->mTask->GetVars().SetVariablePos("pos00011", 40.0f / width, 2);
             text->mUnk98->mTask->AdvanceTimer();
-            text->mUnk98->mTask->fn_801F465C(1);
+            text->mUnk98->mTask->DrawLayout(1);
             y -= 20.0f;
         }
 
@@ -597,7 +597,7 @@ void PopupTask::Draw() {
             text->mUnkAC->mTask->GetVars().SetVariablePos("basePoint", y, 1);
             text->mUnkAC->mTask->GetVars().SetVariablePos("basePoint", z, 4);
             text->mUnkAC->mTask->AdvanceTimer();
-            text->mUnkAC->mTask->fn_801F465C(1);
+            text->mUnkAC->mTask->DrawLayout(1);
             y -= 20.0f;
         }
 
@@ -682,9 +682,9 @@ static inline float GetComboPitch(int combo) {
 }
 
 // 0x8054D798
-void PopupTask::fn_8054D798(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
-                            int combo, bool arg6, CharaTask* attacker, CharaTask* target, int arg9, int element,
-                            int arg11) {
+void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
+                         int combo, bool arg6, CharaTask* attacker, CharaTask* target, int arg9, int element,
+                         int arg11) {
     if (mUnk4C.full()) {
         return;
     }
@@ -872,7 +872,7 @@ void PopupTask::fn_8054E100(Unk50& param) {
     }
     float angle = 0.0f;
     for (unsigned int i = 0; i < mUnk4C.size(); i++) {
-        if (mUnk4C[i].mUnk00 == 0 && (mUnk4C[i].mUnk60 - param.mUnk60).fn_8000D3A4() < 1.0f) {
+        if (mUnk4C[i].mUnk00 == 0 && (mUnk4C[i].mUnk60 - param.mUnk60).GetLength() < 1.0f) {
             if (mUnk4C[i].mUnk8C != 0 && (mUnk4C[i].mUnk8C->mType == 0 || mUnk4C[i].mUnk8C->mType == 3)) {
                 float frames = 1.0f;
                 param.mUnk08 += frames;
@@ -886,7 +886,7 @@ void PopupTask::fn_8054E100(Unk50& param) {
             }
             float step = 0.5f * (float)M_PI;
             atn::Vector3 offset(-20.0f, 0.0f, 0.0f);
-            offset.fn_80011410(atn::RotMatrixZ(angle + step * (rand() % 1001 / 1000.0f)));
+            offset.Transform(atn::RotMatrixZ(angle + step * (rand() % 1001 / 1000.0f)));
             angle += step;
             param.mUnk6C = offset;
         }

@@ -66,7 +66,7 @@ void Em002_02SkeltonKing::LoopExecute() {
                     float length = toSkelton.GetSquareLength();
                     if (length < toTarget.GetSquareLength()) {
                         mActionMode = 6;
-                        fn_80170A20(mUnk14FC, -1.0f, 0);
+                        MoveToChara(mUnk14FC, -1.0f, 0);
                         mUnk1504 = 0;
                         mUnk1500 = 0;
                         Update();
@@ -149,7 +149,7 @@ void Em002_02SkeltonKing::fn_80249588() {
         if (mAIData.mTarget != 0) {
             atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
             direction.y = 0.0f;
-            mRotation = atn::fn_80011034(direction);
+            mRotation = atn::GetRotationFromDirection(direction);
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 112, 0.0f, 0, 0, 0.1f, 1);
@@ -157,7 +157,7 @@ void Em002_02SkeltonKing::fn_80249588() {
     } else if (mModel.mMotionSets[0].mMotionNo == 112) {
         if (mModel.GetMotionFrame(0) >= 10.0f && mUnk14FC != 0) {
             atn::Vector3 target =
-                mAIData.mTarget != 0 ? mAIData.mTarget->mPosition : mPosition + fn_8014052C() * 10.0f;
+                mAIData.mTarget != 0 ? mAIData.mTarget->mPosition : mPosition + GetFront() * 10.0f;
             target.y += 4.0f;
             if (mUnk14FC != 0) {
                 mUnk14FC->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrownSkelton(
@@ -186,7 +186,7 @@ void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
     DamagedSub(info);
     if ((mStatus.mUnk0C & 0x20) == 0x20) {
         if (mCtrlMode != 6 || mUnk560 != 0x17) {
-            fn_8015E7A0(knockBack, -1, 0);
+            StartKnockdown(knockBack, -1, 0);
         }
         SetDead();
         ReleaseSkelton(mUnk14FC);

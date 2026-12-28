@@ -97,7 +97,7 @@ inline void Em301LShade::UpdateSwing() {
     }
     if ((65.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 80.0f) ||
         (115.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 130.0f)) {
-        fn_80144710();
+        CalcBaseMatrix();
         atn::Vector3 position = mPosition;
         position.y += 13.0f * mScale.x;
         BattleTask::Order()->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
@@ -244,19 +244,19 @@ bool Em301LShade::Query() {
                 } else if (strcmp(cell, "damaged_count_max") == 0) {
                     mDamagedCountMax = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "head_objectlock_notify_flag") == 0) {
-                    fn_805A4984(mHeadPoint.mUnk14, csv);
+                    ReadEventFlag(mHeadPoint.mUnk14, csv);
                 } else if (strcmp(cell, "disappear_notify_flag") == 0) {
-                    fn_805A4984(mDisappearNotifyFlag, csv);
+                    ReadEventFlag(mDisappearNotifyFlag, csv);
                 } else if (strcmp(cell, "hit_magic_notify_flag") == 0) {
-                    fn_805A4984(mHitMagicNotifyFlag, csv);
+                    ReadEventFlag(mHitMagicNotifyFlag, csv);
                 } else if (strcmp(cell, "attack_miss_notify_flag") == 0) {
-                    fn_805A4984(mAttackMissNotifyFlag, csv);
+                    ReadEventFlag(mAttackMissNotifyFlag, csv);
                 } else if (strcmp(cell, "friend_shade_notify_flag") == 0) {
-                    fn_805A4984(mFriendShadeNotifyFlag, csv);
+                    ReadEventFlag(mFriendShadeNotifyFlag, csv);
                 } else if (strcmp(cell, "absorb_notify_flag") == 0) {
-                    fn_805A4984(mAbsorbNotifyFlag, csv);
+                    ReadEventFlag(mAbsorbNotifyFlag, csv);
                 } else if (strcmp(cell, "reinforce_notify_flag") == 0) {
-                    fn_805A4984(mReinforceNotifyFlag, csv);
+                    ReadEventFlag(mReinforceNotifyFlag, csv);
                 } else if (strcmp(cell, "big_shade") == 0) {
                     mBigShade = atn::atoi(csv.GetNextCell());
                 } else if (strcmp(cell, "dead_type") == 0) {
@@ -343,7 +343,7 @@ void Em301LShade::LoopExecute() {
         if (map != 0) {
             int level = mUnk14E0 == 3 ? 0 : 1;
             if (level != map->GetUnk0E0()) {
-                map->fn_804A04AC(level, 20, -1, 0);
+                map->SetCameraLevel(level, 20, -1, 0);
                 map->mUnk0E8 = level;
             }
         }
@@ -361,44 +361,44 @@ void Em301LShade::LoopExecute() {
             mUnk1508 = 1;
         }
         // The color of the body moves to that of the magic: type 0 is red, type 1 green.
-        atn::Color color = atn::Color(mModel.fn_80092954("em301_inner")->GetUnk18());
+        atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetUnk18());
         int type = mUnk15E4;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.fn_80092954("em301_inner")->mUnk18 = atn::ToGXColor(color);
-        mModel.fn_80092954("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
-        color = atn::Color(mModel.fn_80092954("em301_outer")->GetUnk18());
+        mModel.FindMaterial("em301_inner")->mUnk18 = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
+        color = atn::Color(mModel.FindMaterial("em301_outer")->GetUnk18());
         type = mUnk15E4;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.fn_80092954("em301_outer")->mUnk18 = atn::ToGXColor(color);
-        mModel.fn_80092954("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
+        mModel.FindMaterial("em301_outer")->mUnk18 = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
     } else if (mActionMode == 2) {
-        atn::Color color = atn::Color(mModel.fn_80092954("em301_inner")->GetUnk18());
+        atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetUnk18());
         int type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.fn_80092954("em301_inner")->mUnk18 = atn::ToGXColor(color);
-        mModel.fn_80092954("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
-        color = atn::Color(mModel.fn_80092954("em301_outer")->GetUnk18());
+        mModel.FindMaterial("em301_inner")->mUnk18 = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
+        color = atn::Color(mModel.FindMaterial("em301_outer")->GetUnk18());
         type = mDeadType;
         color.r = type == 0 ? MIN(1.0f, 0.02f + color.r) : MIN(0.05f, 0.005f + color.r);
         color.g = type == 0 ? MIN(0.5f, 0.01f + color.g) : MIN(0.2f, 0.01f + color.g);
-        mModel.fn_80092954("em301_outer")->mUnk18 = atn::ToGXColor(color);
-        mModel.fn_80092954("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
+        mModel.FindMaterial("em301_outer")->mUnk18 = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
     } else {
-        atn::Color color = atn::Color(mModel.fn_80092954("em301_inner")->GetUnk18());
+        atn::Color color = atn::Color(mModel.FindMaterial("em301_inner")->GetUnk18());
         int type = mUnk15E4;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);
-        mModel.fn_80092954("em301_inner")->mUnk18 = atn::ToGXColor(color);
-        mModel.fn_80092954("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
-        color = atn::Color(mModel.fn_80092954("em301_outer")->GetUnk18());
+        mModel.FindMaterial("em301_inner")->mUnk18 = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_inner")->mUnk1C = atn::ToGXColor(color * 0.5f);
+        color = atn::Color(mModel.FindMaterial("em301_outer")->GetUnk18());
         type = mUnk15E4;
         color.r = type == 0 ? MAX(0.0f, color.r - 0.02f) : MAX(0.0f, color.r - 0.005f);
         color.g = type == 0 ? MAX(0.0f, color.g - 0.01f) : MAX(0.0f, color.g - 0.01f);
-        mModel.fn_80092954("em301_outer")->mUnk18 = atn::ToGXColor(color);
-        mModel.fn_80092954("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
+        mModel.FindMaterial("em301_outer")->mUnk18 = atn::ToGXColor(color);
+        mModel.FindMaterial("em301_outer")->mUnk1C = atn::ToGXColor(color * 0.5f);
         if (mActionMode != 6 && mActionMode != 7 && mActionMode != 9) {
             mUnk14F4++;
             if (mUnk14F4 >= mUnk14F8) {
@@ -416,7 +416,7 @@ void Em301LShade::LoopExecute() {
     if (mUnk1620 != 0) {
         atn::Vector3 direction = mUnk1620->mPosition - mPosition;
         direction.y = 0.0f;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         atn::DirectionToRotation(direction);
         const float speed = (float)M_PI / 36.0f;
         float angle = atn::NormalizeAngle(direction.y - mRotation.y);
@@ -434,15 +434,15 @@ void Em301LShade::LoopExecute() {
     Update();
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        int index = hate->fn_80108378(player);
-        if (!player->fn_8016E484()) {
+        int index = hate->GetCharaIndex(player);
+        if (!player->IsMainChara()) {
             hate->mUnk128[index] = 0.0f;
         } else {
             hate->mUnk128[index] = 1.0f;
         }
     }
     if (fn_805A4A58(mHeadPoint)) {
-        fn_805A4A20(mHeadPoint.mUnk14, 1);
+        SetEventFlag(mHeadPoint.mUnk14, 1);
         mHeadPoint.mEnable = false;
     }
     mUnk150C--;
@@ -475,8 +475,8 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
             atn::eff::nbEffGroup(mUnk15F0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk15F0[mUnk15E4], &mModel, 1.0f);
             mUnk15EC = 300;
-            if (mHitMagicNotifyFlag.mUnk00 >= 0 && fn_805A49E8(mHitMagicNotifyFlag) == 0) {
-                fn_805A4A20(mHitMagicNotifyFlag, 1);
+            if (mHitMagicNotifyFlag.mUnk00 >= 0 && GetEventFlag(mHitMagicNotifyFlag) == 0) {
+                SetEventFlag(mHitMagicNotifyFlag, 1);
             }
         }
         mUnk15E8 = 450;
@@ -488,8 +488,8 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
             atn::eff::nbEffGroup(mUnk15F0, 0);
             atn::EffectManager::instance_->PlayEfp(mUnk15F0[mUnk15E4], &mModel, 1.0f);
             mUnk15EC = 300;
-            if (mHitMagicNotifyFlag.mUnk00 >= 0 && fn_805A49E8(mHitMagicNotifyFlag) == 0) {
-                fn_805A4A20(mHitMagicNotifyFlag, 1);
+            if (mHitMagicNotifyFlag.mUnk00 >= 0 && GetEventFlag(mHitMagicNotifyFlag) == 0) {
+                SetEventFlag(mHitMagicNotifyFlag, 1);
             }
         }
         mUnk15E8 = 450;
@@ -522,8 +522,8 @@ void Em301LShade::Damaged(AttackInfo& info, int a) {
         info.mUnk90 = 1;
         info.mUnk84 = 2;
         info.mUnk8C = 0;
-        if (mAttackMissNotifyFlag.mUnk00 >= 0 && fn_805A49E8(mAttackMissNotifyFlag) == 0) {
-            fn_805A4A20(mAttackMissNotifyFlag, 1);
+        if (mAttackMissNotifyFlag.mUnk00 >= 0 && GetEventFlag(mAttackMissNotifyFlag) == 0) {
+            SetEventFlag(mAttackMissNotifyFlag, 1);
         }
     } else {
         atn::Vector3 position = info.mUnk1C;
@@ -767,7 +767,7 @@ int Em301LShade::fn_802D3C74() {
                 memset(text, 0, sizeof(text));
                 const wchar_t* format = lbl_8087F1E4->GetText(145);
                 atn::swprintf(text, format, mUnk60->mName);
-                BattleTask::instance_->fn_80109828(text);
+                BattleTask::instance_->AddLogMessage(text);
             } else {
                 StartShades();
             }
@@ -797,7 +797,7 @@ int Em301LShade::fn_802D404C() {
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(144);
         atn::swprintf(text, format, mUnk60->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
     }
     if (mUnk14E4 < 390 && fn_802D7058()) {
         mUnk14E4 = 390;
@@ -819,7 +819,7 @@ void Em301LShade::fn_802D4238() {
         for (int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
             if (effect->IsActive() && (effect->mOwner == 0 || effect->mOwner->mType != 2)) {
-                effect->fn_805991E4();
+                effect->Finish();
             }
         }
         mUnk15C8 = 1;
@@ -828,7 +828,7 @@ void Em301LShade::fn_802D4238() {
         mUnk14D8 = -1;
         SetAction(0);
         if (mDisappearNotifyFlag.mUnk00 >= 0) {
-            fn_805A4A20(mDisappearNotifyFlag, 1);
+            SetEventFlag(mDisappearNotifyFlag, 1);
         }
     }
 }
@@ -846,10 +846,10 @@ void Em301LShade::fn_802D4378() {
         atn::Vector3 end = mUnk153C;
         end.y -= 100.0f;
         atn::ColliEntry entry;
-        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, mUnk153C, end, 0x80000000, 0, 0)) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mUnk153C, end, 0x80000000, 0, 0)) {
             mUnk153C = entry.mPosition;
         }
-        mUnk153C += mUnk1620->fn_8014052C();
+        mUnk153C += mUnk1620->GetFront();
         atn::eff::nbEffGroup(this, 10);
         atn::EffectManager::instance_->PlayEfp(mUnk1554, mUnk153C, atn::constant::VEC3_ZERO, 1.0f);
     }
@@ -857,7 +857,7 @@ void Em301LShade::fn_802D4378() {
         BattleTask::instance_->Explode(this, skill, mUnk590, mUnk153C, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         const wchar_t* format = lbl_8087F1E4->GetText(138);
         atn::swprintf(text, format, mUnk60->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
         atn::SE::Play("SE_EM301_002", mUnk153C, 1.0f, 0, -1);
     }
 }
@@ -895,28 +895,28 @@ void Em301LShade::fn_802D4628() {
             total -= (int)(chara->mStatus.mHP * rate) + 1;
             int damage = (int)chara->mStatus.mHP + 1;
             result.mAmount = damage;
-            chara->mStatus.fn_8012DF7C(damage, 0, 0);
-            BattleTask::Order()->fn_80108C10(result, chara->GetChantCountPos(), this, chara, 0, 0);
+            chara->mStatus.ApplyDamage(damage, 0, 0);
+            BattleTask::Order()->PopupDamage(result, chara->GetChantCountPos(), this, chara, 0, 0);
             BattleTask::instance_->fn_80107850(&chara->mModel);
             atn::Vector3 direction;
-            direction = atn::fn_80011034(chara->mRotation) * -1.0f;
+            direction = atn::GetRotationFromDirection(chara->mRotation) * -1.0f;
             direction.y = 0.0f;
-            direction.fn_800F7FF0();
+            direction.Normalize();
             direction *= 0.01f;
-            chara->fn_8015E7A0(direction, -1, 0);
+            chara->StartKnockdown(direction, -1, 0);
             chara->mUnk13B0 = this;
         }
         if (total < 0) {
             result.mAmount = total;
-            atn::Vector3 position = fn_80148B0C(0)->mPosition;
+            atn::Vector3 position = GetDamageSphere(0)->mPosition;
             position += atn::Vector3(0.0f, 15.0f, 0.0f);
-            mStatus.fn_8012DF7C(total, 0, 0);
-            BattleTask::instance_->fn_80108C10(result, position, 0, this, 0, 0);
+            mStatus.ApplyDamage(total, 0, 0);
+            BattleTask::instance_->PopupDamage(result, position, 0, this, 0, 0);
             mUnk1560++;
         }
         SetAction(0);
         if (mAbsorbNotifyFlag.mUnk00 >= 0) {
-            fn_805A4A20(mAbsorbNotifyFlag, 1);
+            SetEventFlag(mAbsorbNotifyFlag, 1);
         }
         if (mUnk1538 != 0) {
             GameTask::instance_->SetLocalFlag(50, 2);
@@ -944,7 +944,7 @@ void Em301LShade::fn_802D4E9C() {
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(141);
         atn::swprintf(text, format, mUnk60->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
     }
 }
 
@@ -957,7 +957,7 @@ void Em301LShade::fn_802D5020() {
         memset(text, 0, sizeof(text));
         const wchar_t* format = lbl_8087F1E4->GetText(142);
         atn::swprintf(text, format, mUnk60->mName);
-        BattleTask::instance_->fn_80109828(text);
+        BattleTask::instance_->AddLogMessage(text);
     }
     if (mUnk14E8 == 80) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
@@ -969,7 +969,7 @@ void Em301LShade::fn_802D5020() {
         if (mUnk152C == 0) {
             fn_802D67F8(3.0f * (1.0f - mStatus.mHP / mStatus.mUnkE8.mUnk84));
             if (mUnk1510 == 3 && mReinforceNotifyFlag.mUnk00 >= 0) {
-                fn_805A4A20(mReinforceNotifyFlag, 1);
+                SetEventFlag(mReinforceNotifyFlag, 1);
             }
         }
         fn_802D5D18(mUnk1510);
@@ -987,14 +987,14 @@ void Em301LShade::vfunc57() {
     GameTask::Order()->mCamera.mFixProgramParam = param;
     atn::Vector3 direction = mDeadCamera - mPosition;
     direction.y = 0.0f;
-    mRotation.y = atn::fn_80011034(direction).y;
+    mRotation.y = atn::GetRotationFromDirection(direction).y;
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
         GameTask::instance_->SetGlobalFlag(208, 0, 0);
         fn_800EE360();
         mUnk12A6_80 = 1;
-        fn_801765D8();
+        Deactivate();
         GameCamera& camera = GameTask::instance_->mCamera;
         camera.SetMode(camera.mUnk804);
         atn::RenderConfig::MotionBlur effect = atn::RenderConfig::instance_->mMotionBlur;
@@ -1018,7 +1018,7 @@ void Em301LShade::fn_802D5674(int no) {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(143);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
     mUnk1504 = 0;
     mUnk1508 = 0;
     mUnk15E8 = 0;
@@ -1045,9 +1045,9 @@ void Em301LShade::fn_802D57B8() {
         atn::EffectManager::instance_->PlayEfp(mUnk1608, &mModel, offset, atn::constant::VEC3_ZERO, mScale.x);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
-        BattleTask::instance_->fn_801092C8(6, this, 0, 0);
+        BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
-    fn_800EB7A0();
+    AddDefeatExp();
     mUnk15E8 = 0;
     mUnk15EC = 0;
     GameCamera::FixProgramParam param;
@@ -1065,7 +1065,7 @@ void Em301LShade::fn_802D57B8() {
     GameTask::instance_->SetGlobalFlag(208, 1, 0);
     atn::Vector3 direction = param.mTarget - mPosition;
     direction.y = 0.0f;
-    mRotation.y = atn::fn_80011034(direction).y;
+    mRotation.y = atn::GetRotationFromDirection(direction).y;
 }
 
 void Em301LShade::fn_802D5D18(int a) {
@@ -1087,7 +1087,7 @@ void Em301LShade::fn_802D5D18(int a) {
         atn::static_vector<CharaTask*, 16> charas;
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
             if ((chara->mStatus.mUnk0C & 0x100) != 0x100 && (chara->mStatus.mUnk0C & 0x40) != 0x40 &&
-                chara->IsAlive() && chara->fn_8016E484() &&
+                chara->IsAlive() && chara->IsMainChara() &&
                 (mBigShade == 0 || db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2 || chara->mStatus.mUnk224 > 1)) {
                 charas.push_back(chara);
             }
@@ -1109,7 +1109,7 @@ void Em301LShade::fn_802D5D18(int a) {
     }
     }
     if (result != 0 && mFriendShadeNotifyFlag.mUnk00 >= 0) {
-        fn_805A4A20(mFriendShadeNotifyFlag, 1);
+        SetEventFlag(mFriendShadeNotifyFlag, 1);
     }
 }
 
@@ -1174,7 +1174,7 @@ void Em301LShade::fn_802D67F8(int phase) {
         atn::eff::nbEffGroup(chara, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk1520, &chara->mModel, 1.0f);
         chara->mUnk12A6_80 = 0;
-        chara->fn_80176ACC();
+        chara->Activate();
         chara->ResumeTask();
         chara->mStatus.ResetHpMp();
         chara->mActionMode = 0;
@@ -1188,7 +1188,7 @@ void Em301LShade::fn_802D67F8(int phase) {
     memset(text, 0, sizeof(text));
     const wchar_t* format = lbl_8087F1E4->GetText(147);
     atn::swprintf(text, format, mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
 }
 
 int Em301LShade::fn_802D7058() {

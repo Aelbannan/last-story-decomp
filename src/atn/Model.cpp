@@ -47,7 +47,7 @@ void ModelMaterialSet::fn_80089AD4() {
         for (int j = 0; j < mMaterials[i]->mTextureNum; j++) {
             Texture* texture = mMaterials[i]->mTextures[j].mTexture;
             if (texture != 0) {
-                texture->fn_800D58A4();
+                texture->Release();
             }
         }
     }
@@ -581,7 +581,7 @@ void ModelBase::fn_8008C950() {
         ErrorMessage::instance_->AddError(text);
     }
     unsigned int drawMtxSize = (lod.mChunk->mPalette->mMatrixCount * sizeof(Matrix3x4) + 31) & ~31;
-    mDrawMtx = (Matrix3x4*)MemoryManager::Instance()->fn_800838B8(drawMtxSize, 32, MEMORY_TAG_9, "", "", 0);
+    mDrawMtx = (Matrix3x4*)MemoryManager::Instance()->Alloc(drawMtxSize, 32, MEMORY_TAG_9, "", "", 0);
     mNodeVariationNo.Create(lod.mChunk->mNodeCount, MEMORY_TAG_6);
     mNodeVisible.Create(lod.mChunk->mNodeCount, MEMORY_TAG_6);
     for (int i = 0; i < lod.mChunk->mNodeCount; i++) {
@@ -590,7 +590,7 @@ void ModelBase::fn_8008C950() {
     }
     mUnk090 = lod.mHandle.fn_80476130();
     mBoundCenter = (lod.mChunk->GetMax() + lod.mChunk->GetMin()) * 0.5f;
-    mBoundRadius = 0.5f * (lod.mChunk->GetMax() - lod.mChunk->GetMin()).fn_8000D3A4();
+    mBoundRadius = 0.5f * (lod.mChunk->GetMax() - lod.mChunk->GetMin()).GetLength();
     CalcMatrixStack(0, 0);
 }
 
@@ -615,7 +615,7 @@ void ModelBase::DrawRegister() {
     }
     RenderManager::instance_->AddRender(this, 2, 0.0f);
     if (IsSceneAutomatic()) {
-        mScene = RenderManager::instance_->fn_800C122C(fn_80094F98());
+        mScene = RenderManager::instance_->FindScene(GetBoundSphere());
     }
     if (TestAttribute(ATTRIBUTE_400000)) {
         RenderManager::instance_->AddRender(this, 16, mUnk098);
@@ -656,7 +656,7 @@ void ModelBase::DrawRegister() {
         }
     }
     if (RenderConfig::instance_->mDebugParam.mUnk010 != 0) {
-        Sphere sphere = fn_80094F98();
+        Sphere sphere = GetBoundSphere();
         DrawHelper::instance_->DrawLineSphere(sphere.mCenter, sphere.mRadius, mUnk098, -1);
     }
 }
@@ -674,13 +674,13 @@ void ModelBase::VFunc04(RenderManager* pParam) {
 }
 
 void ModelBase::fn_8008D78C(RenderManager* pParam) {
-    Sphere sphere = fn_80094F98();
+    Sphere sphere = GetBoundSphere();
     mUnk20F_40 = mUnk200.mTree != 0 && mUnk200.mNode != 0 ? mUnk200.mTree->IsVisible(mUnk200.mNode) : 1;
-    if (mUnk20F_40 && !pParam->mCamera.mFrustum.fn_8004FF58(sphere)) {
+    if (mUnk20F_40 && !pParam->mCamera.mFrustum.IsInside(sphere)) {
         mUnk20F_40 = 0;
         if (mUnk20F_20 && mUnk20F_10) {
             Sphere shadowSphere = GetShadowSphere();
-            if (pParam->mCamera.mFrustum.fn_8004FF58(shadowSphere)) {
+            if (pParam->mCamera.mFrustum.IsInside(shadowSphere)) {
                 mUnk20F_40 = 1;
             }
         }
@@ -693,7 +693,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
                 box.mMin = sphere.mCenter - Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
                 box.mMax = sphere.mCenter + Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
             } else {
-                box = fn_80095300();
+                box = GetBoundBox();
             }
             mUnk20F_40 = RenderManager::instance_->fn_800C0A50(box);
         }
@@ -701,7 +701,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
         if (pParam->mCamera.mPosition.GetDistance(sphere.mCenter) - sphere.mRadius > RenderConfig::instance_->mUnk1EC) {
             mUnk20F_40 = 0;
         } else {
-            AABB screen = fn_80095300().fn_8006FEBC();
+            AABB screen = GetBoundBox().fn_8006FEBC();
             float minArea = RenderConfig::instance_->mUnk1F0 * RenderConfig::instance_->mUnk1F0;
             float width = screen.mMax.x - screen.mMin.x;
             float height = screen.mMax.y - screen.mMin.y;
@@ -714,7 +714,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
         Sphere reflected;
         reflected.mCenter = sphere.mCenter * GetScene()->mUnk124;
         reflected.mRadius = sphere.mRadius;
-        if (pParam->mCamera.mFrustum.fn_8004FF58(reflected)) {
+        if (pParam->mCamera.mFrustum.IsInside(reflected)) {
             mUnk20F_40 = 1;
         }
     }
@@ -728,7 +728,7 @@ void ModelBase::fn_8008D78C(RenderManager* pParam) {
 
 inline void ModelBase::RenderVisible(RenderManager* pParam) {
     int lodNo = mUnk008.mLodNo;
-    Sphere sphere = fn_80094F98();
+    Sphere sphere = GetBoundSphere();
     if (pParam->GetKind() == 3 || pParam->GetKind() == 4) {
         int lodBias = RenderConfig::instance_->mUnk178;
         mUnk008.mLodNo += lodBias;
@@ -791,7 +791,7 @@ void ModelBase::fn_8008E818(RenderManager* pParam) {
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
     ModelDraw draw(&lod->mHandle, &pose.mMtx, mDrawMtx, pose.mNodeMtx.GetData(), &pose.mColor, materialSet, materialNo,
-                   fn_80094F98(), remap, mAttributes, GetScene(), mUnk208.get(), mSwapParamPack);
+                   GetBoundSphere(), remap, mAttributes, GetScene(), mUnk208.get(), mSwapParamPack);
     draw.SetNodeVisible(mNodeVisible.GetData(), mUnk20F_80);
     if (mUnk20F_20 && mUnk20F_10 && RenderManager::instance_->mKind == 3) {
         draw.mMaterialVisible = 0;
@@ -828,10 +828,10 @@ void ModelBase::fn_8008EEDC(const NodeChunk* node, const Matrix3x4* matrix, cons
         if (node->HasBox()) {
             Sphere sphere;
             sphere.mCenter = (node->GetMin() + node->GetMax()) * 0.5f;
-            sphere.mRadius = 0.5f * (node->GetMin() - node->GetMax()).fn_8000D3A4();
+            sphere.mRadius = 0.5f * (node->GetMin() - node->GetMax()).GetLength();
             sphere.mRadius *= mUnk0AC;
-            sphere.mCenter.fn_80011410(mUnk008.mNodeMtx[node->mNodeNo]);
-            if (frustum->fn_8004FF58(sphere)) {
+            sphere.mCenter.Transform(mUnk008.mNodeMtx[node->mNodeNo]);
+            if (frustum->IsInside(sphere)) {
                 AABB nodeBox;
                 nodeBox.mMin = node->GetMin();
                 nodeBox.mMax = node->GetMax();
@@ -857,9 +857,9 @@ int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const F
     if (mUnk20F_20 && mUnk20F_10 && RenderManager::instance_->mKind == 3) {
         sphere = GetShadowSphere();
     } else {
-        sphere = fn_80094F98();
+        sphere = GetBoundSphere();
     }
-    if (!frustum->fn_8004FF58(sphere)) {
+    if (!frustum->IsInside(sphere)) {
         return 0;
     }
     if (position->GetDistance(sphere.mCenter) > RenderConfig::instance_->mShadow.mUnk08) {
@@ -1079,12 +1079,12 @@ void ModelBase::fn_80091C10(const ModelBase& model, const int* nodes, int identi
     }
 }
 
-void ModelBase::fn_80091CFC(const char* name) {
-    fn_800920B8(crc32(name));
+void ModelBase::AddCallbackNode(const char* name) {
+    AddCallbackNodeByCrc(crc32(name));
 }
 
-void ModelBase::fn_800920B8(unsigned int crc) {
-    int nodeNo = fn_800928B0(crc, 0);
+void ModelBase::AddCallbackNodeByCrc(unsigned int crc) {
+    int nodeNo = GetNodeNoByCrc(crc, 0);
     if (nodeNo >= 0) {
         for (unsigned int i = 0; i < mUnk0CC.size(); i++) {
             if (nodeNo == mUnk0CC[i]) {
@@ -1098,10 +1098,10 @@ void ModelBase::fn_800920B8(unsigned int crc) {
 }
 
 int ModelBase::GetNodeNoByName(const char* name, int lodNo) const {
-    return fn_800928B0(crc32(name), lodNo);
+    return GetNodeNoByCrc(crc32(name), lodNo);
 }
 
-int ModelBase::fn_800928B0(unsigned int crc, int lodNo) const {
+int ModelBase::GetNodeNoByCrc(unsigned int crc, int lodNo) const {
     if (mLod[lodNo].mChunk == 0) {
         return -1;
     }
@@ -1122,11 +1122,11 @@ int ModelBase::fn_8009290C(unsigned int crc) const {
     return -1;
 }
 
-Material* ModelBase::fn_80092954(const char* name) const {
-    return fn_800929C0(crc32(name));
+Material* ModelBase::FindMaterial(const char* name) const {
+    return FindMaterialByCrc(crc32(name));
 }
 
-Material* ModelBase::fn_800929C0(unsigned int crc) const {
+Material* ModelBase::FindMaterialByCrc(unsigned int crc) const {
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
         Material* material = mMaterialSet.mMaterials[i];
         if (crc == material->mNameCrc) {
@@ -1142,11 +1142,11 @@ void ModelBase::fn_80092A00(float alpha) {
     }
 }
 
-void ModelBase::fn_80092A4C() {
+void ModelBase::UpdateLod() {
     if (mLodNum > 1) {
-        Sphere sphere = fn_80094F98();
+        Sphere sphere = GetBoundSphere();
         const Camera& camera = RenderManager::instance_->mCamera;
-        float distance = (sphere.mCenter - camera.mPosition).fn_8000D3A4() - sphere.mRadius;
+        float distance = (sphere.mCenter - camera.mPosition).GetLength() - sphere.mRadius;
         mUnk20E = mUnk008.mLodNo;
         distance = 0.0f > distance ? 0.0f : distance;
         float scale = tanf(camera.mAngleOfView) / tanf((float)M_PI / 3.0f);
@@ -1169,7 +1169,7 @@ void ModelBase::fn_80092EC8(const char* name) {
     mUnk1C4.LoadRequest(name, 0.0f);
 }
 
-void ModelBase::fn_80092F1C(const char* name, const char* arg1, float distance) {
+void ModelBase::AddLod(const char* name, const char* arg1, float distance) {
     mLod[mLodNum++].LoadRequest(name, distance);
 }
 
@@ -1242,14 +1242,14 @@ void ModelBase::SetNodeVisible(const char* name, int visible) {
 }
 
 void ModelBase::fn_800937E8(unsigned int crc, int visible) {
-    int nodeNo = fn_800928B0(crc, 0);
+    int nodeNo = GetNodeNoByCrc(crc, 0);
     if (nodeNo >= 0) {
         mNodeVisible[nodeNo] = visible != 0;
     }
 }
 
 void ModelBase::fn_8009385C(unsigned int crc, int visible, int children, int siblings) {
-    fn_80093A1C(fn_800928B0(crc, 0), visible, children, siblings);
+    fn_80093A1C(GetNodeNoByCrc(crc, 0), visible, children, siblings);
 }
 
 void ModelBase::fn_80093A1C(int nodeNo, int visible, int children, int siblings) {
@@ -1271,7 +1271,7 @@ void ModelBase::ClearNodeVisible(const char* name) {
 }
 
 void ModelBase::fn_80093C20(unsigned int crc) {
-    int nodeNo = fn_800928B0(crc, 0);
+    int nodeNo = GetNodeNoByCrc(crc, 0);
     if (nodeNo >= 0) {
         mNodeVisible[nodeNo] = true;
     }
@@ -1282,7 +1282,7 @@ int ModelBase::GetNodeVisible(const char* name) const {
 }
 
 int ModelBase::fn_80093D28(unsigned int crc) const {
-    int nodeNo = fn_800928B0(crc, 0);
+    int nodeNo = GetNodeNoByCrc(crc, 0);
     if (nodeNo >= 0) {
         return mNodeVisible[nodeNo];
     }
@@ -1385,7 +1385,7 @@ const ModelNodeVariation* ModelBase::GetNodeVariation(const char* name) const {
     return 0;
 }
 
-void ModelBase::fn_80094958(const char* name, const Color& a, const Color& b, const Color& c) {
+void ModelBase::SetMaterialColor(const char* name, const Color& a, const Color& b, const Color& c) {
     unsigned int crc = crc32(name);
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
         Material* material = mMaterialSet.mMaterials[i];
@@ -1414,12 +1414,12 @@ void ModelBase::fn_80094BD8(int a) {
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
             if (material->IsAlphaTest() == 1) {
-                material->fn_8007FAF0(7);
+                material->SetPixelMode(7);
                 material->SetUnk48(2);
             } else if (material->IsBlend() == 1) {
                 material->mSortPriority = -1;
             } else {
-                material->fn_8007FAF0(a);
+                material->SetPixelMode(a);
                 material->SetUnk48(2);
             }
         }
@@ -1428,7 +1428,7 @@ void ModelBase::fn_80094BD8(int a) {
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
             if (material->IsAlphaTest() == 1) {
-                material->fn_8007FAF0(8);
+                material->SetPixelMode(8);
                 material->ClearUnk48(2);
             }
         }
@@ -1437,12 +1437,12 @@ void ModelBase::fn_80094BD8(int a) {
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
             if (material->IsAlphaTest() == 1) {
-                material->fn_8007FAF0(8);
+                material->SetPixelMode(8);
                 material->ClearUnk48(2);
             } else if (!material->TestUnk48(~2)) {
                 material->mSortPriority = -1;
             } else {
-                material->fn_8007FAF0(1);
+                material->SetPixelMode(1);
                 material->ClearUnk48(2);
             }
         }
@@ -1454,7 +1454,7 @@ void ModelBase::fn_80094D88(int mode, int a, int b, int c, int d) {
     unsigned int count = mMaterialSet.mMaterials.size();
     for (unsigned int i = 0; i < count; i++) {
         Material* material = mMaterialSet.mMaterials[i];
-        material->fn_8007FAF0(mode);
+        material->SetPixelMode(mode);
         unsigned char value = 3;
         if (a) {
             value = 0;
@@ -1510,7 +1510,7 @@ void ModelBase::SetOutline(const Color& color) {
     SetAttribute(ATTRIBUTE_4000);
 }
 
-Sphere ModelBase::fn_80094F98() const {
+Sphere ModelBase::GetBoundSphere() const {
     Matrix3x4 matrix = GetBoundMatrix();
     float scale = mUnk054 * mUnk0AC;
     Sphere sphere;
@@ -1535,10 +1535,10 @@ Matrix3x4 ModelBase::GetBoundMatrix() const {
     return CalcBoundMatrix();
 }
 
-AABB ModelBase::fn_80095300() const {
+AABB ModelBase::GetBoundBox() const {
     AABB box;
-    box.mMin = fn_8000DD04()->GetMin();
-    box.mMax = fn_8000DD04()->GetMax();
+    box.mMin = GetChunk()->GetMin();
+    box.mMax = GetChunk()->GetMax();
     const Unk008& pose = fn_800952F8();
     Matrix3x4 matrix(pose.mMtx);
     if (mUnk0B0 >= 0) {
@@ -1738,7 +1738,7 @@ void Model::fn_8009757C() {
             Vector3 force = mPBoneForceDir;
             force *= GetRandomFloat(mUnk3B8, mUnk3B4);
             Matrix3x4 matrix = RotMatrixY(0.08726646f * ((rand() % 1001) / 1000.0f));
-            force.fn_80011410(matrix);
+            force.Transform(matrix);
             mPBones[i]->SetForce(force);
         }
         mPBones[i]->Update();
@@ -1848,26 +1848,26 @@ void Model::ClearMotion(int set, float blendSpeed) {
     }
 }
 
-Motion* Model::GetMotion(int motionNo) const {
+const Motion* Model::GetMotion(int motionNo) const {
     if (motionNo < 0 || motionNo >= GetMotionMax()) {
         return 0;
     }
     if (mMotions[motionNo].mChunk == 0) {
         return 0;
     }
-    return const_cast<Motion*>(&mMotions[motionNo]);
+    return &mMotions[motionNo];
 }
 
 float Model::GetMotionEndFrame(int set) const {
     if (mMotionSets[set].mMotion != 0) {
-        return mMotionSets[set].mMotion->fn_800A08D4();
+        return mMotionSets[set].mMotion->GetLastFrame();
     }
     return 0.0f;
 }
 
 void Model::fn_80097D9C(const Model* model) {
     for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
-        int nodeNo = model->fn_800928B0(mLod[0].mChunk->mNodes[i]->mNameCrc, 0);
+        int nodeNo = model->GetNodeNoByCrc(mLod[0].mChunk->mNodes[i]->mNameCrc, 0);
         if (nodeNo >= 0) {
             mMotionBuffers[i] = model->mMotionBuffers[nodeNo];
         }
@@ -1944,11 +1944,11 @@ int Model::UpdateMotion(int step) {
                 if (step) {
                     set->mFrame += set->mSpeed * frameStep;
                 }
-                while (set->mLoop && set->mFrame >= motion->fn_800A08D4() && set->mSpeed > 0.0f) {
-                    set->mFrame -= motion->fn_800A08D4();
+                while (set->mLoop && set->mFrame >= motion->GetLastFrame() && set->mSpeed > 0.0f) {
+                    set->mFrame -= motion->GetLastFrame();
                 }
                 while (set->mLoop && set->mFrame < 0.0f && set->mSpeed < 0.0f) {
-                    set->mFrame += motion->fn_800A08D4();
+                    set->mFrame += motion->GetLastFrame();
                 }
             }
         }
@@ -1964,9 +1964,9 @@ int Model::UpdateMotion(int step) {
                     } else {
                         float rate = set->mUnk20 / (set->mUnk20 + GetUnk20(i - 1));
                         if (i == 1) {
-                            fn_80098948(result, mMotionBuffers.size(), GetSharedBuffer(0), buffer, rate);
+                            BlendMotionBuffer(result, mMotionBuffers.size(), GetSharedBuffer(0), buffer, rate);
                         } else {
-                            fn_80098948(result, mMotionBuffers.size(), result, buffer, rate);
+                            BlendMotionBuffer(result, mMotionBuffers.size(), result, buffer, rate);
                         }
                     }
                 }
@@ -1977,8 +1977,8 @@ int Model::UpdateMotion(int step) {
                 memcpy(mMotionBuffers.GetData(), result, mMotionBuffers.size() * sizeof(MotionBuffer));
             }
         } else {
-            fn_80098948(mMotionBuffers.GetData(), mMotionBuffers.size(), mMotionBuffers.GetData(), result,
-                        mMotionSets[0].mBlend);
+            BlendMotionBuffer(mMotionBuffers.GetData(), mMotionBuffers.size(), mMotionBuffers.GetData(), result,
+                              mMotionSets[0].mBlend);
         }
     }
     fn_80098DD8(step);
@@ -2001,11 +2001,11 @@ void Model::fn_80098698() {
                 set->mBlend = set->mBlendMax;
             }
             set->mFrame += set->mSpeed * frameStep;
-            if (set->mLoop && set->mFrame >= motion->fn_800A08D4() && set->mSpeed > 0.0f) {
-                set->mFrame -= motion->fn_800A08D4();
+            if (set->mLoop && set->mFrame >= motion->GetLastFrame() && set->mSpeed > 0.0f) {
+                set->mFrame -= motion->GetLastFrame();
             }
             if (set->mLoop && set->mFrame < 0.0f && set->mSpeed < 0.0f) {
-                set->mFrame += motion->fn_800A08D4();
+                set->mFrame += motion->GetLastFrame();
             }
         }
     }
@@ -2026,8 +2026,8 @@ void Model::fn_80098698() {
             upper->mBlend = upper->mBlendMax;
         }
         upper->mFrame += upper->mSpeed * frameStep;
-        if (upper->mLoop && upper->mFrame >= motion->fn_800A08D4()) {
-            upper->mFrame -= motion->fn_800A08D4();
+        if (upper->mLoop && upper->mFrame >= motion->GetLastFrame()) {
+            upper->mFrame -= motion->GetLastFrame();
         }
     }
     for (int i = 4; i <= 5; i++) {
@@ -2039,14 +2039,15 @@ void Model::fn_80098698() {
                 set->mBlend = set->mBlendMax;
             }
             set->mFrame += set->mSpeed * frameStep;
-            if (set->mLoop && set->mFrame >= motion->fn_800A08D4()) {
-                set->mFrame -= motion->fn_800A08D4();
+            if (set->mLoop && set->mFrame >= motion->GetLastFrame()) {
+                set->mFrame -= motion->GetLastFrame();
             }
         }
     }
 }
 
-void fn_80098948(MotionBuffer* out, unsigned int count, const MotionBuffer* a, const MotionBuffer* b, float rate) {
+void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer* a, const MotionBuffer* b,
+                       float rate) {
     float rest = 1.0f - rate;
     for (unsigned int i = 0; i < count; i++) {
         if (a->mUnk00 & 1) {
@@ -2129,7 +2130,7 @@ void Model::fn_80098C90(int nodeNo, int siblings, int overwrite, const ModelChun
                 set->mMotion->fn_800A05FC(&mMotionBuffers[bufferNo], curveNo, mNodeLastFrames[bufferNo].mUnk00, set->mFrame);
             } else {
                 set->mMotion->fn_800A05FC(&buffer, curveNo, mNodeLastFrames[bufferNo].mUnk00, set->mFrame);
-                fn_80098948(&mMotionBuffers[bufferNo], 1, &mMotionBuffers[bufferNo], &buffer, set->mBlend);
+                BlendMotionBuffer(&mMotionBuffers[bufferNo], 1, &mMotionBuffers[bufferNo], &buffer, set->mBlend);
             }
         }
         if (node->mChildNo >= 0) {
@@ -2179,18 +2180,18 @@ void Model::fn_80098DD8(int step) {
     if (step) {
         set->mFrame += set->mSpeed * frameStep;
     }
-    if (set->mLoop && set->mFrame >= motion->fn_800A08D4()) {
-        set->mFrame -= motion->fn_800A08D4();
+    if (set->mLoop && set->mFrame >= motion->GetLastFrame()) {
+        set->mFrame -= motion->GetLastFrame();
     }
 }
 
-void fn_80099010(MotionBuffer* buffer, const NodeChunk* node) {
+void CompleteMotionBuffer(MotionBuffer* buffer, const NodeChunk* node) {
     if ((buffer->mUnk00 & 1) != 1) {
         buffer->mTranslation = node->GetTranslation();
         buffer->mUnk00 |= 1;
     }
     if ((buffer->mUnk00 & 2) != 2) {
-        buffer->mRotation = fn_801498F0(node->GetRotation());
+        buffer->mRotation = RotQuaternion(node->GetRotation());
         buffer->mUnk00 |= 2;
     }
     if ((buffer->mUnk00 & 4) != 4) {
@@ -2232,26 +2233,26 @@ void Model::fn_800991D0(int step) {
                 } else {
                     buffer.mUnk00 = 0;
                     if (motion->fn_800A0548(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00, set->mFrame)) {
-                        fn_80099010(&mMotionBuffers[nodeNo], node);
-                        fn_80099010(&buffer, node);
+                        CompleteMotionBuffer(&mMotionBuffers[nodeNo], node);
+                        CompleteMotionBuffer(&buffer, node);
                         if (set->mPrevMotion != 0 && set->mPrevBlend > 0.0f) {
                             prevBuffer.mUnk00 = 0;
                             if (set->mPrevMotion->fn_800A0548(&prevBuffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00,
                                                               set->mPrevFrame)) {
-                                fn_80099010(&prevBuffer, node);
-                                fn_80098948(&mMotionBuffers[nodeNo], 1, &mMotionBuffers[nodeNo], &prevBuffer,
-                                            set->mPrevBlend);
+                                CompleteMotionBuffer(&prevBuffer, node);
+                                BlendMotionBuffer(&mMotionBuffers[nodeNo], 1, &mMotionBuffers[nodeNo], &prevBuffer,
+                                                  set->mPrevBlend);
                             }
                         }
-                        fn_80098948(&mMotionBuffers[nodeNo], 1, &mMotionBuffers[nodeNo], &buffer, set->mBlend);
+                        BlendMotionBuffer(&mMotionBuffers[nodeNo], 1, &mMotionBuffers[nodeNo], &buffer, set->mBlend);
                     }
                 }
             }
             if (step) {
                 set->mFrame += set->mSpeed * frameStep;
             }
-            if (set->mLoop && set->mFrame >= motion->fn_800A08D4()) {
-                set->mFrame -= motion->fn_800A08D4();
+            if (set->mLoop && set->mFrame >= motion->GetLastFrame()) {
+                set->mFrame -= motion->GetLastFrame();
             }
         } else if (set->mPrevMotion != 0) {
             if (step) {
@@ -2268,9 +2269,9 @@ void Model::fn_800991D0(int step) {
                 buffer.mUnk00 = 0;
                 if (set->mPrevMotion->fn_800A0548(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00,
                                                   set->mPrevFrame)) {
-                    fn_80099010(&mMotionBuffers[nodeNo], node);
-                    fn_80099010(&buffer, node);
-                    fn_80098948(&mMotionBuffers[nodeNo], 1, &mMotionBuffers[nodeNo], &buffer, set->mPrevBlend);
+                    CompleteMotionBuffer(&mMotionBuffers[nodeNo], node);
+                    CompleteMotionBuffer(&buffer, node);
+                    BlendMotionBuffer(&mMotionBuffers[nodeNo], 1, &mMotionBuffers[nodeNo], &buffer, set->mPrevBlend);
                 }
             }
         }

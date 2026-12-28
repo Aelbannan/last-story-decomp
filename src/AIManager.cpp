@@ -438,40 +438,40 @@ void AIManager::Draw() {
 
             if (data->mPointMove.mUnk00 > 0 && data->mPointMove.mUnk00 <= scene->mUnk74) {
                 const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mUnk00 - 1];
-                helper->fn_80062C8C(point.mPosition.x, 4.0f + point.mPosition.y, point.mPosition.z, 0.0f, point.mRadius,
-                                    1.0f, 12, 0xFF99FF99);
+                helper->DrawCylinder(point.mPosition.x, 4.0f + point.mPosition.y, point.mPosition.z, 0.0f,
+                                     point.mRadius, 1.0f, 12, 0xFF99FF99);
             }
             if (data->mPointMove.mUnk04 > 0 && data->mPointMove.mUnk04 <= scene->mUnk74) {
                 const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mUnk04 - 1];
-                helper->fn_80062C8C(point.mPosition.x, 3.0f + point.mPosition.y, point.mPosition.z, 0.0f, point.mRadius,
-                                    1.0f, 12, 0xFF9999FF);
+                helper->DrawCylinder(point.mPosition.x, 3.0f + point.mPosition.y, point.mPosition.z, 0.0f,
+                                     point.mRadius, 1.0f, 12, 0xFF9999FF);
             }
             if (data->mPointMove.mUnk08 > 0 && data->mPointMove.mUnk08 <= scene->mUnk74) {
                 const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mUnk08 - 1];
-                helper->fn_80062C8C(point.mPosition.x, 2.0f + point.mPosition.y, point.mPosition.z, 0.0f, point.mRadius,
-                                    1.0f, 12, 0xFFFF9999);
+                helper->DrawCylinder(point.mPosition.x, 2.0f + point.mPosition.y, point.mPosition.z, 0.0f,
+                                     point.mRadius, 1.0f, 12, 0xFFFF9999);
             }
             if (data->mPointMove.mUnk0C > 0 && data->mPointMove.mUnk0C <= scene->mUnkA8) {
                 const gs::HidePoint& point = scene->mUnkAC[data->mPointMove.mUnk0C - 1];
-                helper->fn_80062C8C(point.mPosition.x, 2.0f + point.mPosition.y, point.mPosition.z, 0.0f, 3.0f, 1.0f, 12,
-                                    0xFFFFFF99);
+                helper->DrawCylinder(point.mPosition.x, 2.0f + point.mPosition.y, point.mPosition.z, 0.0f, 3.0f, 1.0f, 12,
+                                     0xFFFFFF99);
             }
 
             atn::Vector3 head = chara->mPosition;
             float offsetY = 17.0f;
             head.y += offsetY;
-            helper->fn_800638B0(head + atn::Vector3(0.0f, 15.0f, 0.0f), head, 0.0f, 7.0f, 0xFF00FFFF);
+            helper->DrawArrow(head + atn::Vector3(0.0f, 15.0f, 0.0f), head, 0.0f, 7.0f, 0xFF00FFFF);
 
             if (param != 0 && aiParam != 0) {
                 atn::Vector3 position = chara->mPosition;
                 atn::Vector3 rotation = chara->mRotation;
-                helper->fn_80063484(position.x, position.y + 3.0f, position.z, rotation.y, z, aiParam->mUnk4C,
-                                    atn::math::DegreeToRadian(aiParam->mUnk50), 12, 0xFFFFFF00);
+                helper->DrawFan(position.x, position.y + 3.0f, position.z, rotation.y, z, aiParam->mUnk4C,
+                                atn::math::DegreeToRadian(aiParam->mUnk50), 12, 0xFFFFFF00);
                 helper->fn_80063200(position.x, 3.0f + position.y, position.z, z, aiParam->mUnk58, 12, 0xFFFF9900);
             }
             if (data->mPointMove.mUnk0C > 0) {
                 const atn::Vector3& target = data->mPointMove.mUnk10;
-                helper->fn_80062C8C(target.x, target.y, target.z, 0.0f, 1.0f, 10.0f, 12, 0xFF88FFFF);
+                helper->DrawCylinder(target.x, target.y, target.z, 0.0f, 1.0f, 10.0f, 12, 0xFF88FFFF);
             }
 
             if (mUnk54 != 0) {
@@ -488,7 +488,7 @@ void AIManager::Draw() {
                         const CharaTask* other = hates[i].mChara;
                         if (other->IsUnkD() && (other->mType == 0 || other->mAIData.mUnkC0 != 0)) {
                             unsigned int color = 0xFFFFFFFF;
-                            if (chara->fn_8016F3D0(hates[i].mChara, 1)) {
+                            if (chara->IsSameSide(hates[i].mChara, 1)) {
                                 color = 0x80FFFFFF;
                             }
                             if (data->mTarget == other) {
@@ -533,23 +533,23 @@ void AIManager::Draw() {
 void AIManager::fn_80016888() {
     TeamAIManager::instance_->fn_805B3658();
     mUnk98 = 1;
-    fn_80017064(PlayerManager::instance_->GetCharaTop());
+    ExecuteScript(PlayerManager::instance_->GetCharaTop());
     for (PlayerTask* player = FriendManager::instance_->GetFriendTop(); player != 0; player = player->GetNext()) {
         if (!player->mAIData.mUnkE0_8000) {
             fn_80016A94(player, 0);
         }
-        fn_80017064(player);
+        ExecuteScript(player);
         player->mAIData.mUnk08 = player->mAIData.mPointMove.mUnk00;
     }
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
-        fn_80017064(npc);
+        ExecuteScript(npc);
         npc->mAIData.mUnk08 = npc->mAIData.mPointMove.mUnk00;
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (!enemy->mAIData.mUnkE0_8000) {
             fn_80016A94(enemy, 0);
         }
-        fn_80017064(enemy);
+        ExecuteScript(enemy);
         enemy->mAIData.mUnk08 = enemy->mAIData.mPointMove.mUnk00;
     }
     fn_8001C1BC();
@@ -588,7 +588,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
     if (area > 0) {
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             if (scene->mUnk98[no - 1].mUnk2C != 0) {
-                const gs::MovePoint& point = *scene->fn_8030C190(no);
+                const gs::MovePoint& point = *scene->GetMovePointByNo(no);
                 weights[no - 1] = 0;
                 if (function.empty()) {
                     if (area == point.mUnk20) {
@@ -602,7 +602,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
     } else {
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             if (scene->mUnk98[no - 1].mUnk2C != 0) {
-                const gs::MovePoint& point = *scene->fn_8030C190(no);
+                const gs::MovePoint& point = *scene->GetMovePointByNo(no);
                 if (function.empty() || function(point)) {
                     weights[no - 1] = (int)point.mRadius + (point.mUnk1C < 100 ? point.mUnk1C : 100) * 5;
                 }
@@ -654,7 +654,7 @@ void AIManager::fn_80016FB4() {
 
 void AIManager::fn_80017060() { fn_80016FB4(); }
 
-int AIManager::fn_80017064(CharaTask* chara) {
+int AIManager::ExecuteScript(CharaTask* chara) {
     if (chara->mCtrlMode != 2) {
         return 0;
     }
@@ -683,11 +683,11 @@ int AIManager::fn_80017128(CharaTask* chara) {
     int oldState = data->mUnk00;
     float targetDistance = 9999.0f;
     if (data->mTarget != 0) {
-        targetDistance = (chara->mPosition - data->mTarget->mPosition).fn_8000D3A4() - data->mTarget->mUnk5B0;
+        targetDistance = (chara->mPosition - data->mTarget->mPosition).GetLength() - data->mTarget->mUnk5B0;
     }
     float distance = 9999.0f;
     if (data->mUnkCC != 0) {
-        distance = (chara->mPosition - data->mUnkCC->mPosition).fn_8000D3A4();
+        distance = (chara->mPosition - data->mUnkCC->mPosition).GetLength();
     }
     float hp = 0.0f;
     float mp = 0.0f;
@@ -701,7 +701,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
     }
     if (data->mUnk00 == 0) {
         int region = data->mPointMove.mUnkA0;
-        data->mPointMove.mUnk00 = scene->fn_803C1560(chara->mPosition, chara->fn_80179D44(), data->mUnkB4,
+        data->mPointMove.mUnk00 = scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), data->mUnkB4,
                                                     region, -1.0f, 1);
     }
 
@@ -765,7 +765,7 @@ int AIManager::fn_80017128(CharaTask* chara) {
                     chara->ChangeArms(output->mUnk0C, 0, 0);
                 }
             } else {
-                chara->fn_8014EEC4(0);
+                chara->RemoveArms(0);
             }
         }
         data->mUnkC0 = output->mUnk10;
@@ -806,7 +806,7 @@ int AIManager::fn_8001794C(CharaTask* chara) {
     int oldState = data->mUnk00;
     if (data->mUnk00 == 0) {
         int region = data->mPointMove.mUnkA0;
-        data->mPointMove.mUnk00 = scene->fn_803C1560(chara->mPosition, chara->fn_80179D44(), data->mUnkB4,
+        data->mPointMove.mUnk00 = scene->FindMovePoint(chara->mPosition, chara->GetColliMask(), data->mUnkB4,
                                                     region, -1.0f, 1);
     }
 
@@ -922,7 +922,7 @@ int AIManager::fn_80018078(const CharaTask* chara) {
                 atn::Vector3 center = area.mPosition;
                 center.y += area.mSize.y;
                 box.mMatrix.SetTranslation(center);
-                if (atn::fn_80051E90(segment, box)) {
+                if (atn::IsOverlap(segment, box)) {
                     result = 0;
                     break;
                 }
@@ -973,11 +973,11 @@ void AIManager::fn_800183E0(CharaTask* chara, CharaTask* target, const db::Skill
 }
 
 void AIManager::fn_800184F4(const AiTarget& target) {
-    fn_80018608(target.mOwner, 0);
+    RemoveTarget(target.mOwner, 0);
     mUnk48C.push_back(target);
 }
 
-AiTarget* AIManager::fn_800185B4(const CharaTask* chara, const db::Skill* skill) {
+AiTarget* AIManager::FindTarget(const CharaTask* chara, const db::Skill* skill) {
     for (AiTarget* target = mUnk48C.begin(); target != mUnk48C.end(); target++) {
         if (target->mOwner == chara && (skill == 0 || target->mSkill == skill)) {
             return target;
@@ -986,7 +986,7 @@ AiTarget* AIManager::fn_800185B4(const CharaTask* chara, const db::Skill* skill)
     return 0;
 }
 
-void AIManager::fn_80018608(CharaTask* chara, const db::Skill* skill) {
+void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
     AiTarget* target = mUnk48C.begin();
     while (target != mUnk48C.end()) {
         if (target->mOwner == chara) {
@@ -1081,7 +1081,7 @@ int AIManager::fn_80018C80(const CharaTask* chara, float angle, float minLength,
             b = chara->mAIData.mUnkB8;
         }
         return fn_80018D5C(chara->mPosition, chara->mRotation.y, chara->mAIData.mUnkB4, angle, minLength, maxLength, b, c,
-                           d, chara->fn_80179D44(), 1);
+                           d, chara->GetColliMask(), 1);
     }
     return 0;
 }
@@ -1091,12 +1091,12 @@ int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a,
     GameScene* scene = GameTask::instance_->GetScene();
     int result = 0;
     if (scene != 0) {
-        int start = scene->fn_803C1560(position, colliMask, 0, 0, -1.0f, e);
+        int start = scene->FindMovePoint(position, colliMask, 0, 0, -1.0f, e);
         atn::Vector3 center = scene->mUnk98[start - 1].mPosition;
         atn::Matrix3x4 matrix = atn::RotMatrixY(rotationY);
         atn::Vector3 direction;
         direction = atn::Vector3(0.0f, 0.0f, 1.0f);
-        direction.fn_80011410(matrix);
+        direction.Transform(matrix);
         float minDot = cos(atn::math::DegreeToRadian(0.5f * angle));
 
         // Without any weight all points have the same chance.
@@ -1142,14 +1142,14 @@ int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a,
             atn::Vector3 pointDirection;
             pointDirection = point.mPosition - center;
             float length = pointDirection.GetSquareLength();
-            pointDirection.fn_800F7FF0();
+            pointDirection.Normalize();
             if (length < minLength * minLength) {
                 continue;
             }
             if (maxLength * maxLength < length) {
                 continue;
             }
-            if (pointDirection.fn_801A03E8(direction) >= minDot && count < 255) {
+            if (pointDirection.Dot(direction) >= minDot && count < 255) {
                 points[count++] = no;
             }
         }
@@ -1183,13 +1183,13 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
     int result = 0;
     if (scene != 0) {
         if (start == 0) {
-            start = scene->fn_803C1560(position, 0, 0, 0, -1.0f, 0);
+            start = scene->FindMovePoint(position, 0, 0, 0, -1.0f, 0);
         }
         atn::Vector3 center = scene->mUnk98[start - 1].mPosition;
         atn::Matrix3x4 matrix = atn::RotMatrixY(rotationY);
         atn::Vector3 direction;
         direction = atn::Vector3(0.0f, 0.0f, 1.0f);
-        direction.fn_80011410(matrix);
+        direction.Transform(matrix);
         float minDot = cos(atn::math::DegreeToRadian(0.5f * angle));
 
         int weight = 0;
@@ -1233,7 +1233,7 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
             atn::Vector3 pointDirection;
             pointDirection = point.mPosition - center;
             float length = pointDirection.GetSquareLength();
-            pointDirection.fn_800F7FF0();
+            pointDirection.Normalize();
             if (maxLength * maxLength < length) {
                 continue;
             }
@@ -1243,7 +1243,7 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
             if (length < minLength * minLength) {
                 continue;
             }
-            if (pointDirection.fn_801A03E8(direction) >= minDot && count < 255) {
+            if (pointDirection.Dot(direction) >= minDot && count < 255) {
                 points[count++] = no;
             }
         }
@@ -1307,7 +1307,7 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
     atn::Vector3 targetDirection = target - start;
     float targetLength = targetDirection.GetSquareLength();
     if (!(fabsf(targetLength) < 1.1920929e-07f)) {
-        targetDirection.fn_800F7FF0();
+        targetDirection.Normalize();
     }
 
     memset(sTestedPoints, 0, sizeof(sTestedPoints));
@@ -1328,19 +1328,19 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
         atn::Vector3 wall = points[1]->mPosition - points[0]->mPosition;
         float wallLength = wall.GetSquareLength();
         if (!(fabsf(wall.GetSquareLength()) < 1.1920929e-07f)) {
-            wall.fn_800F7FF0();
+            wall.Normalize();
         }
         if (ignoreTarget == 0) {
             // The wall must stand between the point and the target.
             atn::Vector3 view = target - connect.mCenter;
             if (!(fabsf(view.GetSquareLength()) < 1.1920929e-07f)) {
-                view.fn_800F7FF0();
+                view.Normalize();
             }
             atn::Vector3 side = atn::Vector3(0.0f, 1.0f, 0.0f).CrossProduct(view);
             if (!(fabsf(side.GetSquareLength()) < 1.1920929e-07f)) {
-                side.fn_800F7FF0();
+                side.Normalize();
             }
-            if (side.fn_801A03E8(wall) < 0.707106769f) {
+            if (side.Dot(wall) < 0.707106769f) {
                 continue;
             }
         }
@@ -1375,23 +1375,23 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
             atn::Vector3 pointDirection = points[j]->mPosition - start;
             float length = pointDirection.GetSquareLength();
             if (length > 0.0f) {
-                pointDirection.fn_800F7FF0();
+                pointDirection.Normalize();
             }
             if ((chara->mAIData.mUnkD8 & 4) != 4 && length < 100.0f) {
                 continue;
             }
-            if (length > 400.0f && pointDirection.fn_801A03E8(direction) < minDot) {
+            if (length > 400.0f && pointDirection.Dot(direction) < minDot) {
                 continue;
             }
             if (ignoreTarget == 0) {
                 atn::Vector3 startDirection = target - start;
                 if (startDirection.GetSquareLength() > 0.0f) {
-                    startDirection.fn_800F7FF0();
+                    startDirection.Normalize();
                 }
                 atn::Vector3 view = target - points[j]->mPosition;
                 float viewLength = view.GetSquareLength();
                 if (viewLength > 0.0f) {
-                    view.fn_800F7FF0();
+                    view.Normalize();
                 }
                 if (viewLength < 900.0f && targetLength > viewLength) {
                     continue;
@@ -1399,7 +1399,7 @@ int AIManager::fn_800197A4(atn::Vector3* position, int* a, const CharaTask* char
                 if (targetLength > 6400.0f && 2.0f * (2.0f * targetLength) < viewLength) {
                     continue;
                 }
-                if (targetDirection.fn_801A03E8(view) < 0.0f) {
+                if (targetDirection.Dot(view) < 0.0f) {
                     continue;
                 }
             }
@@ -1440,9 +1440,9 @@ int AIManager::fn_80019E88(atn::Vector3* position, int* a, int no,
         return 0;
     }
     atn::Vector3 direction = to.mPosition - from.mPosition;
-    float length = direction.fn_8000D3A4();
+    float length = direction.GetLength();
     if (length > 0.0f) {
-        direction.fn_800F7FF0();
+        direction.Normalize();
     }
     const gs::HidePoint& point = scene->mUnkAC[no - 1];
     if (point.mUnk14 == 1 || point.mUnk14 == 2) {

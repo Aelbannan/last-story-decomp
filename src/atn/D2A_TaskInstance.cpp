@@ -146,7 +146,7 @@ void D2A_TaskInstanceBase<VAR_MAX, TEXT_MAX>::DrawTask() {
         D2A_Manager::instance_->mUnk1AC = this;
     }
     Apply();
-    mTask->fn_801F465C(1);
+    mTask->DrawLayout(1);
     if (D2A_Manager::instance_ != 0) {
         D2A_Manager::instance_->mUnk1AC = 0;
     }

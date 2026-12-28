@@ -36,19 +36,19 @@ void RotateAxis(atn::Matrix3x4& matrix, int axis, float angle) {
         matrix.RotateX(angle);
         break;
     case 1:
-        matrix.fn_80149624(angle);
+        matrix.RotateY(angle);
         break;
     case 2:
-        matrix.fn_80144ED4(angle);
+        matrix.RotateZ(angle);
         break;
     case 3:
         matrix.RotateX(-angle);
         break;
     case 4:
-        matrix.fn_80149624(-angle);
+        matrix.RotateY(-angle);
         break;
     case 5:
-        matrix.fn_80144ED4(-angle);
+        matrix.RotateZ(-angle);
         break;
     }
 }
@@ -180,9 +180,9 @@ bool SwingObject::Query() {
         mNodeMatrices[2] = mModel.GetNodeMtx(mWork.mNodes[2]);
         if (mNodeMatrices[0] != 0 && mNodeMatrices[1] != 0 && mNodeMatrices[2] != 0) {
             mModel.SetNodeCallback(boost::bind(&SwingObject::fn_803FEF78, this, _1, _2));
-            mModel.fn_800920B8(mWork.mNodes[0]);
-            mModel.fn_800920B8(mWork.mNodes[1]);
-            mModel.fn_800920B8(mWork.mNodes[2]);
+            mModel.AddCallbackNodeByCrc(mWork.mNodes[0]);
+            mModel.AddCallbackNodeByCrc(mWork.mNodes[1]);
+            mModel.AddCallbackNodeByCrc(mWork.mNodes[2]);
         }
         if ((mUnk58 & 2) != 2) {
             atn::eff::nbEffGroup(this, 1);
@@ -192,7 +192,7 @@ bool SwingObject::Query() {
         }
         mState = 1;
         mSwing = &mSwings[0];
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         fn_803ECBD4(mModel, 1);
         return true;
     }
@@ -337,13 +337,13 @@ int SwingObjectInstance::fn_803FFF40() {
             return 0;
         }
         mUnk90 = 2;
-        mInstance.fn_8009EE30(mInstance.mMtx);
+        mInstance.SetMatrix(mInstance.mMtx);
         if ((mFlags & 1) != 1 || (mFlags & 2) != 2) {
-            int nodeNum = mInstance.mEntry->mModel.fn_8000DD04()->mNodeCount;
+            int nodeNum = mInstance.mEntry->mModel.GetChunk()->mNodeCount;
             mMatrices.reset(new (MEMORY_TAG_6, "", "", 0) atn::Matrix3x4[nodeNum]);
-            mUnk9C = mMatrices.get() + mInstance.mEntry->mModel.fn_800928B0(mWork.mNodes[0], 0);
-            mUnkA0 = mMatrices.get() + mInstance.mEntry->mModel.fn_800928B0(mWork.mNodes[1], 0);
-            mUnkA4 = mMatrices.get() + mInstance.mEntry->mModel.fn_800928B0(mWork.mNodes[2], 0);
+            mUnk9C = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[0], 0);
+            mUnkA0 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[1], 0);
+            mUnkA4 = mMatrices.get() + mInstance.mEntry->mModel.GetNodeNoByCrc(mWork.mNodes[2], 0);
             mInstance.mUnk80 = mMatrices.get();
         }
         if ((mFlags & 2) != 2) {

@@ -50,7 +50,7 @@ int ControlDropDown::VFunc01() {
         if (mOwner->mUnk574.y > -0.01f) {
             model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
             if (!mOwner->mUnk12A7_08 && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
-                GameVoice::instance_->fn_803EA77C(mOwner, 14, 0, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(mOwner, 14, 0, 1.0f, 10.0f);
             }
         } else {
             atn::Vector3 v(mOwner->mUnk574);
@@ -67,7 +67,7 @@ int ControlDropDown::VFunc01() {
                 if (MP::Manager2::Instance() != 0) {
                     model.SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
                     if (!mOwner->mUnk12A7_08 && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
-                        GameVoice::instance_->fn_803EA77C(mOwner, 14, 0, 1.0f, 10.0f);
+                        GameVoice::instance_->PlayBattleVoice(mOwner, 14, 0, 1.0f, 10.0f);
                     }
                     mUnk2D = true;
                 } else {
@@ -80,15 +80,15 @@ int ControlDropDown::VFunc01() {
                 atn::Vector3 end;
                 end = start = mOwner->mPosition;
                 end.y -= 500.0f;
-                if (!atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0,
-                                                                0)) {
+                if (!atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, mOwner->GetColliMask() | 0x80000000,
+                                                                   0, 0)) {
                     fell = true;
                     for (int i = 0; i < 4; i++) {
                         atn::Matrix3x4 mtx = atn::RotMatrixY(((float)M_PI / 2.0f) * i);
                         end = start = mOwner->mPosition + mtx * atn::Vector3(0.0f, 0.0f, 2.0f);
                         end.y -= 500.0f;
-                        if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end,
-                                                                       mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
+                        if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end,
+                                                                          mOwner->GetColliMask() | 0x80000000, 0, 0)) {
                             fell = false;
                             break;
                         }
@@ -105,44 +105,44 @@ int ControlDropDown::VFunc01() {
                     if (player != 0) {
                         atn::Matrix3x4 randRot =
                             atn::RotMatrixY((2.0f * (float)M_PI) * ((float)(rand() % 1001) / 1000.0f));
-                        mOwner->SetPosition(player->mPosition + (player->fn_8014052C().fn_8010F6FC(randRot)) * 5.0f);
+                        mOwner->SetPosition(player->mPosition + (player->GetFront().GetTransformed(randRot)) * 5.0f);
                     }
                 } else {
                     if (lbl_8087EE98 != 0) {
-                        atn::Vector3 forward = mOwner->fn_8014052C();
+                        atn::Vector3 forward = mOwner->GetFront();
                         atn::Vector3 up(0.0f, 1.0f, 0.0f);
                         atn::Vector3 side = up.CrossProduct(forward);
                         if (!(fabsf(side.GetSquareLength()) < FLT_EPSILON)) {
-                            side.fn_800F7FF0();
+                            side.Normalize();
                         }
                         atn::ColliEntry entry;
                         for (int i = 0; i < 4; i++) {
                             float dist = 30.0f * (i + 1);
-                            if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1C + up * dist,
-                                                          mUnk1C + forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
-                                                          0) &&
-                                entry.mUnk28.fn_801A03E8(up) >= 0.8660254f) {
+                            if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
+                                                             mUnk1C + forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                             0) &&
+                                entry.mUnk28.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1C + up * dist,
-                                                          mUnk1C - forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
-                                                          0) &&
-                                entry.mUnk28.fn_801A03E8(up) >= 0.8660254f) {
+                            if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
+                                                             mUnk1C - forward * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                             0) &&
+                                entry.mUnk28.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1C + up * dist,
-                                                          mUnk1C + side * dist - (up * dist) * 2.0f, 0x80000000, 0,
-                                                          0) &&
-                                entry.mUnk28.fn_801A03E8(up) >= 0.8660254f) {
+                            if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
+                                                             mUnk1C + side * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                             0) &&
+                                entry.mUnk28.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
-                            if (lbl_8087EE98->fn_8004ED34(&entry, mUnk1C + up * dist,
-                                                          mUnk1C - side * dist - (up * dist) * 2.0f, 0x80000000, 0,
-                                                          0) &&
-                                entry.mUnk28.fn_801A03E8(up) >= 0.8660254f) {
+                            if (lbl_8087EE98->FindSegmentHit(&entry, mUnk1C + up * dist,
+                                                             mUnk1C - side * dist - (up * dist) * 2.0f, 0x80000000, 0,
+                                                             0) &&
+                                entry.mUnk28.Dot(up) >= 0.8660254f) {
                                 mOwner->SetPosition(entry.mPosition);
                                 break;
                             }
@@ -151,7 +151,7 @@ int ControlDropDown::VFunc01() {
 
                     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
                     if (scene != 0) {
-                        int pointNo = scene->fn_803C1560(mOwner->mPosition, 0, 0, 0, -1.0f, 0);
+                        int pointNo = scene->FindMovePoint(mOwner->mPosition, 0, 0, 0, -1.0f, 0);
                         if (pointNo > 0) {
                             mOwner->SetPosition(scene->fn_803C11A4(pointNo));
                         }
@@ -164,7 +164,7 @@ int ControlDropDown::VFunc01() {
         if (model.GetMotion(105) == 0 || model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
             done = true;
         }
-        if (mOwner->mType == 0 && mOwner->fn_80178078() > 0.6f) {
+        if (mOwner->mType == 0 && mOwner->GetStickLength() > 0.6f) {
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 5.0f) {
                 done = true;
             }
@@ -178,7 +178,7 @@ int ControlDropDown::VFunc01() {
             }
             return 1;
         }
-        a = 0.3f * mUnk0C.fn_8000D3A4();
+        a = 0.3f * mUnk0C.GetLength();
     }
 
     atn::Vector3 prevPos(mOwner->mPosition);

@@ -47,9 +47,9 @@ public:
         : mUnk78(1), mUnk7C(0), mUnk80(0), mUnk84(0), mUnk88(0),
           mUnk8C(0.0f), mUnk90(0.0f), mUnk94(0), mUnk98(0), mUnk9C(0) {}
 
-    // Weak function in the game, name unknown.
-    bool fn_801404E0(unsigned int mask) const { return (mUnk9C & mask) == mask; }  // 0x801404E0
-    void fn_802660FC(unsigned int flags) { mUnk9C |= flags; }  // 0x802660FC
+    // Weak function in the game, name descriptive.
+    bool CheckParamFlag(unsigned int mask) const { return (mUnk9C & mask) == mask; }  // 0x801404E0
+    void SetParamFlag(unsigned int flags) { mUnk9C |= flags; }  // 0x802660FC, name descriptive
     void fn_802660EC(unsigned int flags) { mUnk9C &= ~flags; }  // 0x802660EC
 
     int mUnk78;        // +0x78

@@ -104,7 +104,7 @@ inline void GameBgm::StopPlayer(atn::Bgm* player, int frame) {
         if (position > player->mUnk08.GetCore()->GetPlayBufferEndPositionMsec()) {
             position -= player->mUnk08.GetCore()->GetPlayBufferEndPositionMsec();
         }
-        GameSoundControl::GetInstance()->fn_803CE0B4(player->mUnk08.fn_800CB6F8(), position);
+        GameSoundControl::GetInstance()->fn_803CE0B4(player->mUnk08.GetSoundId(), position);
     }
     player->Stop(frame);
 }
@@ -125,7 +125,7 @@ void GameBgm::LoopExecute() {
             mCurrent = mNext;
         }
         if (mCurrent.mCrossFade != 0) {
-            if (fn_805A38F4(mCurrent.mName, 1, 1) != 0) {
+            if (CanPlaySound(mCurrent.mName, 1, 1) != 0) {
                 mUnk74[0]->mUnk10 |= mCurrent.mUnk18 != 0;
                 fn_8037D274(mUnk74[0], mCurrent.mName);
                 mState = 2;
@@ -181,7 +181,7 @@ void GameBgm::LoopExecute() {
             mUnk74[1]->mUnk08.Release();
             if (mCurrent.mNumber > 0) {
                 const char* name = mCurrent.mName;
-                if (fn_805A38F4(name, 1, 1) != 0) {
+                if (CanPlaySound(name, 1, 1) != 0) {
                     mUnk74[0]->mUnk10 |= mCurrent.mUnk18 != 0;
                     fn_8037D274(mUnk74[0], name);
                     mState = 2;
@@ -200,7 +200,7 @@ void GameBgm::LoopExecute() {
             mState = 6;
         }
     } else if (mState == 6) {
-        if (mUnk74[0]->mUnk08.fn_800CB58C() == 0) {
+        if (mUnk74[0]->mUnk08.IsAttachedSound() == 0) {
             ChangeBgm(0, 1.0f, 0, 0, 0);
             mUnk80 = 0;
         }
@@ -227,7 +227,7 @@ void GameBgm::fn_8037D274(atn::Bgm* player, const char* name) {
         if (mCurrent.mStartTime > 0) {
             startTime = mCurrent.mStartTime;
         }
-        unsigned int sound = atn::AudioDevice::Order()->fn_80049B74(name);
+        unsigned int sound = atn::AudioDevice::Order()->GetSoundId(name);
         if (GameSoundControl::instance_ != 0 && player->HasFlag(1)) {
             startTime = GameSoundControl::instance_->fn_803CE074(sound);
             if (startTime < 0) {
@@ -246,20 +246,20 @@ void GameBgm::fn_8037D274(atn::Bgm* player, const char* name) {
 }
 
 bool GameBgm::fn_8037D34C() const {
-    if (mUnk74[0] != 0 && mUnk74[0]->mUnk08.fn_800CB58C() != 0 && mUnk74[0]->mUnk08.IsPaused() != 0) {
+    if (mUnk74[0] != 0 && mUnk74[0]->mUnk08.IsAttachedSound() != 0 && mUnk74[0]->mUnk08.IsPaused() != 0) {
         return true;
     }
-    if (mUnk74[1] != 0 && mUnk74[1]->mUnk08.fn_800CB58C() != 0 && mUnk74[1]->mUnk08.IsPaused() != 0) {
+    if (mUnk74[1] != 0 && mUnk74[1]->mUnk08.IsAttachedSound() != 0 && mUnk74[1]->mUnk08.IsPaused() != 0) {
         return true;
     }
     return false;
 }
 
 void GameBgm::fn_8037D3E8(int pause, unsigned int arg1, int arg2) {
-    if (mUnk74[0] != 0 && mUnk74[0]->mUnk08.fn_800CB58C() != 0) {
+    if (mUnk74[0] != 0 && mUnk74[0]->mUnk08.IsAttachedSound() != 0) {
         mUnk74[0]->mUnk08.SetPause(pause, arg1, arg2);
     }
-    if (mUnk74[1] != 0 && mUnk74[1]->mUnk08.fn_800CB58C() != 0) {
+    if (mUnk74[1] != 0 && mUnk74[1]->mUnk08.IsAttachedSound() != 0) {
         mUnk74[1]->mUnk08.SetPause(pause, arg1, arg2);
     }
 }
@@ -280,10 +280,10 @@ int GameBgm::ChangeBgm(int number, float volume, int frame, int crossFade, int s
     unsigned int next = 0;
     if (atn::AudioDevice::Order() != 0 && atn::SoundManager::instance_ != 0) {
         if (atn::IsNotEmpty(mCurrent.mName)) {
-            current = atn::AudioDevice::Order()->fn_80049B74(mCurrent.mName);
+            current = atn::AudioDevice::Order()->GetSoundId(mCurrent.mName);
         }
         if (atn::IsNotEmpty(fn_8037C71C(number))) {
-            next = atn::AudioDevice::Order()->fn_80049B74(fn_8037C71C(number));
+            next = atn::AudioDevice::Order()->GetSoundId(fn_8037C71C(number));
         }
     }
     if (current != next) {

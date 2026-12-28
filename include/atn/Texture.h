@@ -18,11 +18,11 @@ public:
     void fn_800D594C(const char* name);  // 0x800D594C: loads as well, meaning of the difference unknown
     int IsLoading();                // 0x800D59B8: builds the texture object once the file is there
     int CreateResolveTexture();     // 0x800D5A3C: allocates a buffer of the screen size, returns 1
-    // 0x800D5B58: allocates a buffer, returns 1. The name is not used.
-    int fn_800D5B58(int width, int height, int format, int mipLevelNum, const char* name);
+    // 0x800D5B58, name descriptive: allocates a buffer, returns 1. The name is not used.
+    int Create(int width, int height, int format, int mipLevelNum, const char* name);
 
-    // Frees the file and the buffer; the destructor has the same code. The name is unknown.
-    void fn_800D58A4();             // 0x800D58A4
+    // Frees the file and the buffer; the destructor has the same code. The name is descriptive.
+    void Release();  // 0x800D58A4
     GXTexObj* fn_804ABF40() { return &mTexObj; }  // 0x804ABF40
 
     // Both are inlined in 0x8007B100, IsValid also in 0x8005E838. IsValid is in LastWorld_tools.rso, the other name is descriptive.

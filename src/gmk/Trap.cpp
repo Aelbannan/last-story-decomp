@@ -35,11 +35,11 @@ void Trap::Slot6() {
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
                 mModel.LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(&mModel, &csv);
+                ReadModelAttributes(&mModel, &csv);
             } else if (strcmp(token, "MODEL_LOD") == 0) {
                 strcpy(name, csv.GetNextCell());
                 float distance = atn::atof(csv.GetNextCell());
-                mModel.fn_80092F1C(name, 0, distance);
+                mModel.AddLod(name, 0, distance);
             } else if (strcmp(token, "MOTION") == 0) {
                 strcpy(name, csv.GetNextCell());
                 int motionNo = db::GetMotionIdFromMotionName(csv.GetNextCell());
@@ -80,7 +80,7 @@ void Trap::LoopExecute() {
     switch (mState) {
     case 2:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             ScriptParam param(3);
@@ -90,7 +90,7 @@ void Trap::LoopExecute() {
     case 3:
         GameUI::instance_->mUnk728 = 1;
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (Config::instance_->mUnk48C.fn_8012476C(0x22) != 0) {
             mTimer--;
@@ -106,7 +106,7 @@ void Trap::LoopExecute() {
     case 4:
     case 5:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             ScriptParam param(6);
@@ -121,7 +121,7 @@ void Trap::Draw() {
         return;
     }
     if (GetCurrentModel() != 0) {
-        fn_803ED774(GetCurrentModel());
+        DrawModel(GetCurrentModel());
     }
 }
 

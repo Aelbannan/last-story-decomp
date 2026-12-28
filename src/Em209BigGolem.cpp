@@ -44,7 +44,7 @@ void Em209BigGolem::vfunc57() {
         if (!mUnk1548) {
             if (mUnk1434 > 0) {
                 if (mUnk1434 == 30) {
-                    fn_800EB7A0();
+                    AddDefeatExp();
                 } else if (mUnk1434 == 15) {
                     atn::EffectManager::instance_->PlayEfp(mUnk1528, &mModel, 1.0f);
                     StopModelEfp(1);
@@ -52,7 +52,7 @@ void Em209BigGolem::vfunc57() {
                 mUnk1434--;
             } else {
                 mUnk12A6_80 = 1;
-                fn_801765D8();
+                Deactivate();
                 fn_800EE360();
             }
         }

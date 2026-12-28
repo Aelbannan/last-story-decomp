@@ -96,12 +96,12 @@ public:
 
     Vector3 GetNormalize() const {
         Vector3 result(*this);
-        result.fn_800F7FF0();
+        result.Normalize();
         return result;
     }
 
     // Inlined in 0x8008D78C; the name is descriptive.
-    float GetDistance(const Vector3& other) const { return (*this - other).fn_8000D3A4(); }
+    float GetDistance(const Vector3& other) const { return (*this - other).GetLength(); }
     // Inlined in 0x803CB618; the name is descriptive.
     Vector3 CrossProduct(const Vector3& other) const {
         Vector3 result;
@@ -119,13 +119,13 @@ public:
     float GetSquareDistance(const Vector3& other) const { return (*this - other).GetSquareLength(); }  // inlined in 0x80416268, descriptive
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.
-    float fn_8000D3A4() const { return PSVECMag((const Vec*)this); }                          // 0x8000D3A4: length
-    void fn_800F7FF0() { PSVECNormalize((const Vec*)this, (Vec*)this); }                      // 0x800F7FF0: normalizes
-    float fn_801A03E8(const Vector3& other) const {                                           // 0x801A03E8: dot product
+    float GetLength() const { return PSVECMag((const Vec*)this); }                            // 0x8000D3A4, name descriptive: length
+    void Normalize() { PSVECNormalize((const Vec*)this, (Vec*)this); }                        // 0x800F7FF0, name descriptive: normalizes
+    float Dot(const Vector3& other) const {                                                   // 0x801A03E8, name descriptive: dot product
         return PSVECDotProduct((const Vec*)this, (const Vec*)&other);
     }
 
-    Vector3 fn_8013C394(const Vector3& other) const {                                          // 0x8013C394: cross product
+    Vector3 Cross(const Vector3& other) const {  // 0x8013C394, name descriptive: cross product
         Vector3 result;
         PSVECCrossProduct((const Vec*)this, (const Vec*)&other, (Vec*)&result);
         return result;
@@ -142,12 +142,12 @@ public:
     float& operator[](int index) { return (&x)[index]; }
     const float& operator[](int index) const { return (&x)[index]; }
 
-    float fn_801C3910() const;                  // 0x801C3910: length without y; the body is in atn/MatrixUtil.h
+    float GetLengthXZ() const;  // 0x801C3910: length without y; the body is in atn/MatrixUtil.h
     // 0x8010F6FC: transformed as a point. The game writes it behind the other weak functions of its first user (0x8010F4BC),
     // like the instance of a template; that the parameter is the type of the matrix is an inference.
     template <typename Matrix>
-    Vector3 fn_8010F6FC(const Matrix& matrix) const;
-    void fn_80011410(const Matrix3x4& matrix);  // 0x80011410: transforms in place as a point (PSMTXMultVec)
+    Vector3 GetTransformed(const Matrix& matrix) const;
+    void Transform(const Matrix3x4& matrix);  // 0x80011410: transforms in place as a point (PSMTXMultVec)
 
     float x;  // +0x00
     float y;  // +0x04

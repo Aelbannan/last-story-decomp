@@ -82,8 +82,8 @@ static void fn_800AE568(GXTexObj* source, unsigned char* destination, int width,
     radialMatrix.SetTranslation(0.5f - x * scale, 0.5f - y * scale, 0.0f);
     GXLoadTexMtxImm(matrix.m, GX_TEXMTX0, GX_MTX_2x4);
     GXLoadTexMtxImm(radialMatrix.m, GX_TEXMTX1, GX_MTX_2x4);
-    GraphicsDevice::instance_->fn_800763FC(source, 0);
-    GraphicsDevice::instance_->fn_800763FC(&sRadial.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(source, 0);
+    GraphicsDevice::instance_->LoadTexObj(&sRadial.mTexObj, 1);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GXColor quarter = {0x3F, 0x3F, 0x3F, 0x3F};
     GXSetTevKColor(GX_KCOLOR0, quarter);
@@ -110,8 +110,8 @@ static void fn_800AE568(GXTexObj* source, unsigned char* destination, int width,
     GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
-    GraphicsDevice::instance_->fn_80075F58(0, 0, width, height);
-    RenderManager::instance_->fn_800BFB70();
+    GraphicsDevice::instance_->SetViewport(0, 0, width, height);
+    RenderManager::instance_->DrawFullScreen();
     GXSetTexCopySrc(0, 0, width, height);
     GXSetTexCopyDst(width, height, (GXTexFmt)format, GX_FALSE);
     GXCopyTex(destination, GX_FALSE);
@@ -143,7 +143,7 @@ static void fn_800AECD4(Texture* texture, float) {
 
 PostFxGodRay::PostFxGodRay()
     : mSettings(0), mColor(0.0f, 0.0f, 0.0f, 0.0f), mUnk68(0.0f), mPosition(0.5f, 0.5f), mStrength(0.0f) {
-    mDofDepthRamp.fn_800D5B58(256, 256, GX_TF_I8, 1, "DoFDepthRamp");
+    mDofDepthRamp.Create(256, 256, GX_TF_I8, 1, "DoFDepthRamp");
     fn_800AECD4(&mDofDepthRamp, mUnk68);
     mSettings = &RenderConfig::instance_->mGodRay;
 }
@@ -183,11 +183,11 @@ void PostFxGodRay::fn_800AEF68() {
         mPosition = screenPosition;
         Vector3 toLight;
         toLight = position - RenderManager::Order()->GetCamera().GetPosition();
-        toLight.fn_800F7FF0();
+        toLight.Normalize();
         Vector3 view;
         view = RenderManager::Order()->GetCamera().GetDirection();
-        view.fn_800F7FF0();
-        float dot = toLight.fn_801A03E8(view);
+        view.Normalize();
+        float dot = toLight.Dot(view);
         if (dot < 0.01) {
             mStrength = 0.0f;
         } else {
@@ -208,7 +208,7 @@ void PostFxGodRay::fn_800AEF68() {
         if (direction.IsZero()) {
             direction = Vector3(0.0f, 1.0f, 0.0f);
         }
-        direction.fn_800F7FF0();
+        direction.Normalize();
         Matrix3x4 matrix = GetRotationMatrix(RenderManager::Order()->GetCamera().mViewMtx);
         PSMTXInverse(matrix.m, matrix.m);
         matrix.fn_80551E98();
@@ -249,22 +249,22 @@ void PostFxGodRay::Render(RenderManager* render) {
         format = GX_TF_RGB565;
         copyFormat = GX_TF_RGB565;
     }
-    buffer0 = PostFxManager::GetInstance()->fn_800A96AC(width, height, format);
+    buffer0 = PostFxManager::GetInstance()->AllocTextureBuffer(width, height, format);
     GXInitTexObj(&mUnk08, buffer0, width, height, (GXTexFmt)format, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mUnk08, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    unsigned char* buffer1 = PostFxManager::GetInstance()->fn_800A96AC(width, height, format);
+    unsigned char* buffer1 = PostFxManager::GetInstance()->AllocTextureBuffer(width, height, format);
     GXTexObj texture1;
     GXInitTexObj(&texture1, buffer1, width, height, (GXTexFmt)format, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&texture1, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 
     // The parts of the picture that are far away.
-    RenderManager::instance_->fn_800C0508(1);
+    RenderManager::instance_->CopyFrameBuffer(1);
     if (settings->mUnk14 != 0) {
         GXSetNumTevStages(2);
         GXSetNumTexGens(3);
         GXSetNumChans(1);
         GXSetNumIndStages(1);
-        GraphicsDevice::instance_->fn_800763FC(&RenderManager::instance_->mFrameBuffer.mTexObj, 2);
+        GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 2);
         GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     } else {
         GXSetNumTevStages(1);
@@ -273,8 +273,8 @@ void PostFxGodRay::Render(RenderManager* render) {
         GXSetNumIndStages(1);
     }
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GraphicsDevice::instance_->fn_800763FC(&mDofDepthRamp.mTexObj, 0);
-    GraphicsDevice::instance_->fn_800763FC(&RenderManager::instance_->mDepthTexture, 1);
+    GraphicsDevice::instance_->LoadTexObj(&mDofDepthRamp.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mDepthTexture, 1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD1, GX_TEXMAP1);
@@ -300,11 +300,11 @@ void PostFxGodRay::Render(RenderManager* render) {
     }
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
     if (settings->mUnk08 > 0) {
-        GraphicsDevice::instance_->fn_80075F58(0, 0, width << 1, height << 1);
+        GraphicsDevice::instance_->SetViewport(0, 0, width << 1, height << 1);
     } else {
-        GraphicsDevice::instance_->fn_80075F58(0, 0, width, height);
+        GraphicsDevice::instance_->SetViewport(0, 0, width, height);
     }
-    RenderManager::instance_->fn_800BFB70();
+    RenderManager::instance_->DrawFullScreen();
     if (settings->mUnk08 > 0) {
         GXSetTexCopySrc(0, 0, (u16)width * 2, (u16)height * 2);
         GXSetTexCopyDst(width, height, (GXTexFmt)copyFormat, GX_TRUE);
@@ -314,7 +314,7 @@ void PostFxGodRay::Render(RenderManager* render) {
     }
     GXCopyTex(buffer0, GX_TRUE);
     GXPixModeSync();
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->ResetViewport();
 
     fn_800A981C(&mUnk08, buffer1, width, height, copyFormat, 1.0f, 0.0f);
     fn_800A981C(&texture1, buffer0, width, height, copyFormat, 0.0f, 1.0f);
@@ -373,11 +373,11 @@ void PostFxGodRay::Render(RenderManager* render) {
     GXSetTevDirect(GX_TEVSTAGE1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
-    GraphicsDevice::instance_->fn_800763FC(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
-    GraphicsDevice::instance_->fn_800763FC(&mUnk08, 1);
+    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&mUnk08, 1);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
-    GraphicsDevice::instance_->fn_80075F58(0, 0, screenWidth, screenHeight);
-    RenderManager::instance_->fn_800BFB70();
+    GraphicsDevice::instance_->SetViewport(0, 0, screenWidth, screenHeight);
+    RenderManager::instance_->DrawFullScreen();
 
     if (RenderConfig::instance_->mGodRay.mUnk04 != 0) {
         DrawHelper::instance_->DrawD2(16.0f, 16.0f, 0.0f, screenWidth / 3.0f, screenHeight / 3.0f, 0xFFFFFFFF,

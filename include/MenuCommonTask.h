@@ -11,7 +11,6 @@
 #include "atn/Vector3.h"
 #include "atn/static_vector.h"
 
-struct CharaIdTable;
 
 namespace atn {
 class Color;
@@ -22,6 +21,9 @@ class Matrix3x4;
 template <int VAR_MAX, int TEXT_MAX>
 class D2A_TaskInstanceBase;
 }  // namespace atn
+namespace db {
+struct CharaIdTable;
+}
 
 // Warnings, dialogs, cursors, the help line and the button hints that all menus share. sizeof 0x200 (0x804A29C4),
 // constructor 0x804A2A34, vtable 0x807907DC.
@@ -58,14 +60,14 @@ public:
     void fn_804A313C();  // 0x804A313C: the same without the cursors
 
     // Help line.
-    void fn_804A3C24(const wchar_t* text, int keepOpen);  // 0x804A3C24: breaks the text into lines
+    void SetHelp(const wchar_t* text, int keepOpen);      // 0x804A3C24, name descriptive: breaks the text into lines
     float fn_804A4264();                                  // 0x804A4264: how far the line is below its place
     float fn_804A4280();                                  // 0x804A4280: how far it has opened, 0 to 1
     void fn_804A5CD8(float offset);                       // 0x804A5CD8
     void fn_804A5D34(int id, const wchar_t* line0, const wchar_t* line1, const wchar_t* line2);  // 0x804A5D34
 
     // Messages, closed by a button.
-    void fn_804A4294(const wchar_t* text);  // 0x804A4294: camp_info.d2a
+    void OpenMessage(const wchar_t* text);  // 0x804A4294, name descriptive: camp_info.d2a
     void fn_804A4300(const wchar_t* text);  // 0x804A4300: camp_info6.d2a
     void fn_804A65A0(const wchar_t* text);  // 0x804A65A0: camp_info.d2a, shown for one frame
     void fn_804A62C8(int no, int isYes);    // 0x804A62C8: question; isYes: the cursor starts on yes
@@ -75,7 +77,7 @@ public:
                      float height, float z, int isDecided);  // 0x804A4EEC, in the 3D camp menu
     void fn_804A5160(Layout* task, const char* name, const atn::Matrix3x4& matrix, float x, float y, float width,
                      float height, float z, int isDecided);  // 0x804A5160
-    void fn_804A53D4(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect, int isDecided);  // 0x804A53D4
+    void SetCursor(atn::D2A_Task* task, const char* name, const atn::D2ARect* rect, int isDecided);    // 0x804A53D4, name descriptive
     void fn_804A55FC(Layout* task, const char* name, const atn::D2ARect* rect, int isDecided);         // 0x804A55FC
     void fn_804A5824(atn::D2A_Task* task, const char* name, int isDecided);  // 0x804A5824: as wide as the text
     void fn_804A5B9C(atn::D2A_Task* task, const char* name);                 // 0x804A5B9C: only marks the text
@@ -91,7 +93,7 @@ public:
         mUnk9C.push_back(target);
     }
 
-    void fn_804A5E40(int no, atn::Vector3 offset, int isPressed);  // 0x804A5E40: button hint for this frame
+    void AddButtonHint(int no, atn::Vector3 offset, int isPressed);  // 0x804A5E40, name descriptive: button hint for this frame
 
     // Color of the marked texts, called by fn_804A3BD4 while a layout is drawn.
     void fn_804A660C(atn::Task* task, atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
@@ -132,15 +134,15 @@ extern MenuCommonTask* lbl_8087F580;  // the instance, the original name is unkn
 
 // Helpers of the menus. Whether they are static members is unknown.
 // Start a layout; the second argument is not used. The first two also color the marked texts.
-void fn_804A39EC(atn::D2A_Task* task, float timer, int arg, float step, int loop);
+void StartTextLayout(atn::D2A_Task* task, float timer, int arg, float step, int loop);  // 0x804A39EC, name descriptive
 void fn_804A3A68(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);
-void fn_804A3AF0(atn::D2A_Task* task, float timer, int arg, float step, int loop);
+void StartLayout(atn::D2A_Task* task, float timer, int arg, float step, int loop);  // 0x804A3AF0, name descriptive
 void fn_804A3B60(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);
 void fn_804A3BD4(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);
 
 // Move a cursor with the cross and the stick; the sound is played when it moves. The third argument of the first and
 // the fifth of the second are not used.
-void fn_804A436C(int* cursor, int num, int rowNum, int isLoop, int sound);
+void MoveListCursor(int* cursor, int num, int rowNum, int isLoop, int sound);  // 0x804A436C, name descriptive
 void fn_804A4494(int* cursor, int* scroll, int num, int rowNum, int isLoop, int sound);
 
 // Place the scroll bar.
@@ -150,7 +152,7 @@ void fn_804A4930(MenuCommonTask::Layout* task, int index, int num, int rowNum);
 void fn_804A4934(MenuCommonTask::Layout* task, int index, int num, int rowNum);
 
 // Choose the face of a character from a texture with so many columns and rows.
-void fn_804A4AEC(atn::D2A_Task* task, const CharaIdTable* chara, int columnNum, int rowNum);
+void fn_804A4AEC(atn::D2A_Task* task, const db::CharaIdTable* chara, int columnNum, int rowNum);
 void fn_804A4CE4(MenuCommonTask::Layout* task, int playerType, int columnNum, int rowNum);
 
 inline MenuCommonTask* MenuCommonTask::GetInstance() {

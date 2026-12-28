@@ -71,7 +71,7 @@ inline atn::D2A_TaskInstance* ItemSlot::GetItemPop() const {
 
 inline void ItemSlot::MakeText(wchar_t* text) const {
     if (mItem != 0) {
-        Inventory::fn_80444CF8(text, mItem->mId, mNum, mUnkEC_40);
+        Inventory::GetItemMessage(text, mItem->mId, mNum, mUnkEC_40);
     }
 }
 
@@ -199,7 +199,7 @@ void ItemSlot::fn_8044E644() {
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 105000 && GameTask::instance_->GetCurrentMap() != 0 &&
         GameTask::instance_->GetCurrentMap()->GetMapType() == 2) {
-        GameTask::instance_->fn_803750E4(186);
+        GameTask::instance_->SetGlobalFlagOnce(186);
     }
 }
 
@@ -210,7 +210,7 @@ void ItemSlot::fn_8044E88C() {
     mUnk04 = 4;
     mUnk18 = 0;
     TakeAnime();
-    mAnime->mBase->fn_803D215C();
+    mAnime->mBase->SetTimerEnd();
     for (int i = 0; i < 3; i++) {
         atn::D2A_TaskInstance* slot = mAnime->mSlotL[i];
         slot->SetTimer(3.0f * i + 2.0f);
@@ -242,7 +242,7 @@ void ItemSlot::fn_8044EA34(int skip) {
             atn::SE::Play("SE_UICOM_020", mUnk08, 1.0f, 0, -1);
         }
     } else {
-        mAnime->mBase->fn_803D215C();
+        mAnime->mBase->SetTimerEnd();
         mAnime->mSlotOk.SetTimer(10.0f);
         mAnime->mSlotOk.SetStep(0.35f);
         if (atn::SoundManager::instance_ != 0) {
@@ -497,7 +497,7 @@ void ItemSlot::fn_80450778() {
     if (mItem->mId == ITEM_MONEY || mItem->mId == ITEM_MONEY_2) {
         Inventory::instance_->AddMoney(mNum);
         if (BattleTask::instance_ != 0) {
-            BattleTask::instance_->fn_801092C8(3, 0, mNum, 0);
+            BattleTask::instance_->AddLogEvent(3, 0, mNum, 0);
         }
     } else if ((mItem != 0 && mItem->mUnkC0 == 3) || (mItem->mUnkAC & 0x100) == 0x100) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -506,16 +506,16 @@ void ItemSlot::fn_80450778() {
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, skill, player, player, 0, Battle::gNullFactor, 0, 0);
             if (BattleTask::instance_ != 0) {
-                BattleTask::Order()->fn_80108C10(result, player->GetChantCountPos(), 0, 0, 0, 1);
+                BattleTask::Order()->PopupDamage(result, player->GetChantCountPos(), 0, 0, 0, 1);
             }
         }
     } else {
         Inventory::instance_->AddItem(mItem->mId, mNum, mUnkEC_40, 0, 0, 1, 1);
         if (BattleTask::instance_ != 0) {
             if (db::IsWeaponItemId(mItem->mId) && !mUnkEC_40) {
-                BattleTask::instance_->fn_801092C8(2, 0, mItem->mId, mNum);
+                BattleTask::instance_->AddLogEvent(2, 0, mItem->mId, mNum);
             } else if (mItem->mUnkBC != 6) {
-                BattleTask::instance_->fn_801092C8(1, 0, mItem->mId, mNum);
+                BattleTask::instance_->AddLogEvent(1, 0, mItem->mId, mNum);
             }
         }
     }
@@ -619,7 +619,7 @@ int ItemSlot::fn_804515A8(wchar_t* text) {
                 for (unsigned int i = 0; i < list.size(); i++) {
                     const Inventory::IdWait& candidate = list[i];
                     if (value < candidate.mRate) {
-                        Inventory::fn_80444CF8(text, candidate.mId, candidate.mNum, mUnkEC_40);
+                        Inventory::GetItemMessage(text, candidate.mId, candidate.mNum, mUnkEC_40);
                         break;
                     }
                     value -= candidate.mRate;
@@ -636,7 +636,7 @@ int ItemSlot::fn_804515A8(wchar_t* text) {
         if (!mUnkEC_40) {
             rand();
         }
-        Inventory::fn_80444CF8(text, fn_80206BE4(weapon), 1, mUnkEC_40);
+        Inventory::GetItemMessage(text, GetItemIdByWeapon(weapon), 1, mUnkEC_40);
     } else if (db::IsArmorItemId(mItem->mId)) {
         const EquipParam* armor = db::GetEquipParamByIndex(rand() % db::GetEquipParamNumber());
         if (armor->mCategory == 2) {
@@ -644,15 +644,15 @@ int ItemSlot::fn_804515A8(wchar_t* text) {
         } else if (armor->mCategory == 3) {
             armor = db::GetEquipParam(1, armor->mNumber);
         }
-        Inventory::fn_80444CF8(text, db::GetItemIdByArmor(armor), 1, 1);
+        Inventory::GetItemMessage(text, db::GetItemIdByArmor(armor), 1, 1);
     } else if (mItem->mId == ITEM_MONEY) {
         int num = MAX(mNum * (rand() % 5 - 2), 1);
-        Inventory::fn_80444CF8(text, mItem->mId, rand() % num, 1);
+        Inventory::GetItemMessage(text, mItem->mId, rand() % num, 1);
     } else if (mItem->mId == ITEM_MONEY_2) {
-        Inventory::fn_80444CF8(text, mItem->mId, mNum, 1);
+        Inventory::GetItemMessage(text, mItem->mId, mNum, 1);
     } else {
         const db::Item* item = db::GetItemByIndex(rand() % db::GetItemNum());
-        Inventory::fn_80444CF8(text, item->mId, rand() % (mNum * 5), 1);
+        Inventory::GetItemMessage(text, item->mId, rand() % (mNum * 5), 1);
     }
     return 1;
 }

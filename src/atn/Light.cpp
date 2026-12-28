@@ -138,7 +138,7 @@ void Light::fn_80079994(GXLightObj* object, const Matrix3x4& view) const {
     if (mType == 1) {
         position = -mDirection * 1000000.0f;
     }
-    position.fn_80011410(view);
+    position.Transform(view);
     GXInitLightPos(object, position.x, position.y, position.z);
     switch (mType) {
         case 3:

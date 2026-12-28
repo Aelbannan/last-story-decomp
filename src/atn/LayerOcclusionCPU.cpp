@@ -108,7 +108,7 @@ void LayerOcclusionCPU::vfunc5() {
     for (int i = 0; i < 32 * 32; i++) {
         map[i] = 1.0f;
     }
-    GraphicsDevice::instance_->fn_80075F58(0, 0, 32, 32);
+    GraphicsDevice::instance_->SetViewport(0, 0, 32, 32);
     mUnk2C = 0;
 }
 
@@ -116,7 +116,7 @@ void LayerOcclusionCPU::vfunc6() {
     for (int i = 0; i < 4; i++) {
         fn_800B3978(mDepth[i + 1], mDepth[i], 32 >> i, 32 >> i);
     }
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->ResetViewport();
 
     if (RenderConfig::instance_->mOcclusionDebug != 0) {
         static bool isCreated = false;
@@ -286,7 +286,7 @@ static inline float GetFacing(const Vector3& point0, const Vector3& point1, cons
     Vector3 edge1 = point1 - point0;
     Vector3 edge2 = point2 - point0;
     Vector3 normal = edge1.CrossProduct(edge2);
-    return normal.fn_801A03E8(view);
+    return normal.Dot(view);
 }
 
 void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, int type, int fraction,
@@ -322,9 +322,9 @@ void LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, in
             LoadPoint(vertex2, &source[index2 * 3]);
         }
         if (matrix != 0) {
-            vertex0.fn_80011410(*matrix);
-            vertex1.fn_80011410(*matrix);
-            vertex2.fn_80011410(*matrix);
+            vertex0.Transform(*matrix);
+            vertex1.Transform(*matrix);
+            vertex2.Transform(*matrix);
         }
 
         const Camera& camera = RenderManager::instance_->mCamera;

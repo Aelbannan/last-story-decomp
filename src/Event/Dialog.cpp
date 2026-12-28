@@ -102,7 +102,7 @@ Dialog::Dialog(atn::Task* parent)
                 }
                 for (int l = 0; l < channel->GetActionCount(); l++) {
                     Action* action = channel->GetAction(l);
-                    const Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(0));
+                    const Actor* actor = sequence->GetActors().Find(action->GetParamInt(0));
                     if (actor == 0) {
                         continue;
                     }
@@ -153,7 +153,7 @@ std::string Dialog::fn_80228928(const Actor* actor, int expression) {
     if (chara == 0) {
         return std::string("");
     }
-    if (chara->mModel.fn_8000DD04() == 0) {
+    if (chara->mModel.GetChunk() == 0) {
         return std::string("");
     }
     std::string name(chara->mModel.GetName());
@@ -252,8 +252,8 @@ void Dialog::fn_80228CA0(int section, const wchar_t* text, int effect, int sizeT
 // 0x80228FD8
 void Dialog::fn_80228FD8() {
     Sequence* sequence = (Sequence*)mParent;
-    for (int i = 0; i < sequence->fn_80551D24().GetCount(); i++) {
-        Actor* actor = &sequence->fn_80551D24()[i];
+    for (int i = 0; i < sequence->GetActors().GetCount(); i++) {
+        Actor* actor = &sequence->GetActors()[i];
         if (actor->IsChara()) {
             if (actor->GetChara()->mCtrlMode == 6) {
                 actor->GetChara()->fn_8016EB48(0, 0, 0);
@@ -365,7 +365,7 @@ void Dialog::fn_80229414() {
         mUnk114 = 2;
         mUnk198 = 1;
     }
-    if (mUnk110 == 0 && Manager::GetInstance()->fn_80112F54() != 0 && Manager::GetInstance()->fn_80112F54()->GetState() == 10) {
+    if (mUnk110 == 0 && Manager::GetInstance()->GetCurrentSequence() != 0 && Manager::GetInstance()->GetCurrentSequence()->GetState() == 10) {
         mUnk110 = 1;
     }
     if (mUnk110 == 2) {
@@ -421,14 +421,14 @@ void Dialog::fn_802297AC() {
         mButton->FreezeTask();
     }
     if (Config::Order() != 0) {
-        atn::Vector4 uv = Config::Order()->GetKeyInput().fn_80124C6C(0);
+        atn::Vector4 uv = Config::Order()->GetKeyInput().GetButtonUv(0);
         mButton->SetVariableUv("btnUv", uv);
         mButton->SetVariableUv("btnUvMask", uv);
     }
     fn_80229414();
     atn::TextAnimation::instance_->fn_800D9560();
     if (Config::Order() != 0) {
-        Config::Order()->GetKeyInput().fn_80122330(0);
+        Config::Order()->GetKeyInput().Update(0);
     }
     if (mFilterFrame >= 0) {
         mFilterFrame++;

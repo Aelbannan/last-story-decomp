@@ -132,10 +132,10 @@ bool RotaryRoom::Query() {
                 unit.mMatrix.SetTranslation(position + mPosition);
                 switch (unit.mType) {
                 case 0:
-                    unit.mModel->fn_80316E38(unit.mMatrix);
+                    unit.mModel->SetMatrix(unit.mMatrix);
                     break;
                 case 4:
-                    unit.mBuilding->mInstance.fn_8009EE30(unit.mMatrix);
+                    unit.mBuilding->mInstance.SetMatrix(unit.mMatrix);
                     break;
                 case 5:
                     unit.mGimmick->SetPosition(unit.mGimmick->GetPosition() + mPosition);
@@ -218,7 +218,7 @@ void RotaryRoom::fn_80424AD4() {
             unit.mType = part->GetType();
             atn::Model* model = &static_cast<MapPartsModel*>(part)->GetModel();
             unit.mModel = model;
-            unit.mMatrix = model->fn_80266154();
+            unit.mMatrix = model->GetMatrix();
             unitNo++;
             break;
         }
@@ -259,15 +259,15 @@ void RotaryRoom::fn_80424FB4(float rate) {
         Unit& unit = mUnits[i];
         atn::Matrix3x4 matrix = unit.mMatrix;
         matrix.SetTranslation(matrix.GetTranslation() - mPosition);
-        matrix.fn_801495E8(atn::EulerMatrix(mUnk104 * rate));
+        matrix.PreMultiply(atn::EulerMatrix(mUnk104 * rate));
         matrix.SetTranslation(matrix.GetTranslation() + mPosition);
         switch (unit.mType) {
         case 0:
-            unit.mModel->fn_80316E38(matrix);
+            unit.mModel->SetMatrix(matrix);
             unit.mModel->CalcMatrixStack(0);
             break;
         case 4:
-            unit.mBuilding->mInstance.fn_8009EE30(matrix);
+            unit.mBuilding->mInstance.SetMatrix(matrix);
             break;
         case 5:
             unit.mGimmick->mPosition = matrix.GetTranslation();

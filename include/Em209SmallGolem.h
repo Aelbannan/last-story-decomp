@@ -90,8 +90,8 @@ public:
     int mUnk1524;                   // +0x1524, "NeedleInterval"
     atn::EfpFile mUnk1528;          // +0x1528, constructed at 0x802CD098
     atn::EfpFile mUnk1534;          // +0x1534, constructed at 0x802CD0A0
-    const CharaParam* mUnk1540;     // +0x1540, mParam at the start (0x802CD4A8)
-    const CharaParam* mUnk1544;     // +0x1544, "FriendsParam", used when a player wakes it up
+    CharaParam* mUnk1540;           // +0x1540, mParam at the start (0x802CD4A8)
+    CharaParam* mUnk1544;           // +0x1544, "FriendsParam", used when a player wakes it up
     bool mUnk1548;                  // +0x1548, can be woken up; cleared by "NoneRevive"
     bool mUnk1549;                  // +0x1549, "enemy_reboot" in the user data of the point
     CharaTask* mUnk154C;            // +0x154C, player that wakes it up, 0 if nobody does

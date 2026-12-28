@@ -102,7 +102,7 @@ void Coffin::Slot6() {
                 char name[256];
                 strcpy(name, csv.GetNextCell());
                 float distance = atn::atof(csv.GetNextCell());
-                mModel.fn_80092F1C(name, 0, distance);
+                mModel.AddLod(name, 0, distance);
             } else if (strcmp(token, "MOTION") == 0) {
                 char name[256];
                 strcpy(name, csv.GetNextCell());
@@ -134,7 +134,7 @@ void Coffin::Slot7() {
 
 bool Coffin::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         return true;
     }
     return false;
@@ -189,13 +189,13 @@ void Coffin::LoopExecute() {
             ScriptTrigger(&param);
         }
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         break;
     }
     case 4: {
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mUnk694 == 0 && mUnk688 > 0) {
             if (--mUnk688 == 0) {
@@ -247,7 +247,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         mModel.mMotionSets[0].mFrame = 0.0f;
         mModel.mMotionSets[0].mSpeed = 0.0f;
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         break;
     case 3: {
@@ -256,7 +256,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             return 0;
         }
         atn::Vector3 dir = (player->mPosition - mPosition).GetNormalize();
-        float diff = atn::NormalizeAngle(atn::fn_80011034(dir).y - mRotation.y);
+        float diff = atn::NormalizeAngle(atn::GetRotationFromDirection(dir).y - mRotation.y);
         if (diff < 0.0f) {
             mUnk68C = 0;
         } else {
@@ -270,7 +270,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         } else {
             angle += (float)(M_PI / 2.0);
         }
-        offset.fn_80011410(atn::RotMatrixY(angle));
+        offset.Transform(atn::RotMatrixY(angle));
         player->fn_801539E0();
         player->fn_80169F04(mPosition + offset, angle - (float)M_PI);
         mUnk690 = 4;
@@ -289,7 +289,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         } else {
             angle += (float)(M_PI / 2.0);
         }
-        offset.fn_80011410(atn::RotMatrixY(angle));
+        offset.Transform(atn::RotMatrixY(angle));
         player->fn_8016A20C(mPosition + offset, angle - (float)M_PI, mUnk694 == 1);
 
         if (mUnk68C == 0) {
@@ -318,7 +318,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
             mModel.mMotionSets[0].mSpeed = 1.0f;
             if (GetCurrentModel() != 0) {
-                fn_803ED5D0(GetCurrentModel());
+                UpdateMotion(GetCurrentModel());
             }
         }
         break;
@@ -329,7 +329,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
             mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
             mModel.mMotionSets[0].mSpeed = 1.0f;
             if (GetCurrentModel() != 0) {
-                fn_803ED5D0(GetCurrentModel());
+                UpdateMotion(GetCurrentModel());
             }
         }
         break;

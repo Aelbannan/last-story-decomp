@@ -77,22 +77,22 @@ void MiniMapTask::LoopExecute() {
             mIcons[iconNo].mVisible = 0;
         }
     }
-    mModel.fn_80316E38(lbl_807C7060);
+    mModel.SetMatrix(lbl_807C7060);
     mModel.CalcMatrixStack(0);
 }
 
 // Fades one material of the map.
 void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alpha) {
-    atn::Material* material = model.fn_80092954(name);
+    atn::Material* material = model.FindMaterial(name);
     if (material != 0) {
         atn::Color color(material->GetUnk18());
         color.a = alpha;
         material->SetUnk18(color);
         if (alpha < 0.99f) {
-            material->fn_8007FAF0(3);
-            model.fn_804A893C(0x10);
+            material->SetPixelMode(3);
+            model.AddAttribute(0x10);
         } else {
-            material->fn_8007FAF0(1);
+            material->SetPixelMode(1);
         }
     }
 }
@@ -141,13 +141,13 @@ void MiniMapTask::Draw() {
         angle = PlayerManager::instance_->GetCharaTop()->mRotation.y - M_PI;
         break;
     case 2: {
-        angle = -atn::fn_80011034(atn::RenderManager::Order()->GetCamera().GetDirection()).y - M_PI;
+        angle = -atn::GetRotationFromDirection(atn::RenderManager::Order()->GetCamera().GetDirection()).y - M_PI;
         break;
     }
     }
     atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
     atn::Vector3 front(0.0f, 0.0f, -1.0f);
-    front.fn_80011410(matrix);
+    front.Transform(matrix);
     atn::Vector3 rotation(front.x, 0.0f, -front.z);
     atn::DirectionToRotation(rotation);
 
@@ -164,11 +164,11 @@ void MiniMapTask::Draw() {
             atn::Vector3 distance = iconPosition - position;
             // Nobody reads this. The original calculates the length; the comparison is inferred from the circle.
             bool isInCircle = false;
-            if (distance.fn_8000D3A4() < mParam.mRange) {
+            if (distance.GetLength() < mParam.mRange) {
                 isInCircle = true;
             }
             atn::Vector3 point = distance / mParam.mRange * radius;
-            point.fn_80011410(matrix);
+            point.Transform(matrix);
             bool inside = false;
             if (point.x > 0.5f * -mParam.mWidth + 3.0f && point.x < 0.5f * mParam.mWidth - 3.0f &&
                 point.z > 0.5f * -mParam.mHeight + 3.0f && point.z < 0.5f * mParam.mHeight - 3.0f) {
@@ -181,7 +181,7 @@ void MiniMapTask::Draw() {
                 point.x = MAX(0.5f * -mParam.mWidth + 3.0f, MIN(0.5f * mParam.mWidth - 3.0f, point.x));
                 point.z = MAX(0.5f * -mParam.mHeight + 3.0f, MIN(0.5f * mParam.mHeight - 3.0f, point.z));
                 atn::Vector3 edge = distance.GetNormalize() * radius;
-                edge.fn_80011410(matrix);
+                edge.Transform(matrix);
                 atn::Vector3 arrow(edge.x, 0.0f, -edge.z);
                 atn::DirectionToRotation(arrow);
                 float arrowAngle = arrow.y;
@@ -194,11 +194,11 @@ void MiniMapTask::Draw() {
                                                         arrowAngle, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f,
                                                         icon.mColor.ToArgb(), &mArrowTexture, &mArrowMask, 0);
             } else {
-                atn::DrawHelper::instance_->fn_8005E3E4(center.x + point.x - 0.5f * pointShineSize * icon.mScale,
-                                                        center.y + point.z - 0.5f * pointShineSize * icon.mScale,
-                                                        10.0f, pointShineSize * icon.mScale,
-                                                        pointShineSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
-                                                        mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
+                atn::DrawHelper::instance_->DrawD2UV(center.x + point.x - 0.5f * pointShineSize * icon.mScale,
+                                                     center.y + point.z - 0.5f * pointShineSize * icon.mScale,
+                                                     10.0f, pointShineSize * icon.mScale,
+                                                     pointShineSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
+                                                     mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
                 atn::DrawHelper::instance_->fn_8005E7F4(center.x + point.x - 0.5f * pointSize * icon.mScale,
                                                         center.y + point.z - 0.5f * pointSize * icon.mScale,
                                                         10.0f, pointSize * icon.mScale,
@@ -251,7 +251,7 @@ void MiniMapTask::fn_804A9EB4() {
     rect.mField08 = 1.0f;
     rect.mField0C = 1.0f;
     rect.mField10 = 10.0f;
-    mLayout->fn_801F4728("basePos", rect);
+    mLayout->SetVRect("basePos", rect);
     mLayout->GetVars().SetVariableFloat("rot01", atn::RadToDeg(-rotation));
     mLayout->GetVars().SetVariableFloat("rot02", atn::RadToDeg(-rotation));
     mLayout->GetVars().SetVariableFloat("rot03", atn::RadToDeg(-rotation));
@@ -267,11 +267,11 @@ void MiniMapTask::fn_804A9EB4() {
             point *= scale;
             point.x = 0.5f * atn::GraphicsDevice::instance_->mWidth + point.x;
             point.z = 0.5f * atn::GraphicsDevice::instance_->mHeight + point.z;
-            atn::DrawHelper::instance_->fn_8005E3E4(point.x - 0.5f * mParam.mPointShineSize * icon.mScale,
-                                                    point.z - 0.5f * mParam.mPointShineSize * icon.mScale, 10.0f,
-                                                    mParam.mPointShineSize * icon.mScale,
-                                                    mParam.mPointShineSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
-                                                    mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
+            atn::DrawHelper::instance_->DrawD2UV(point.x - 0.5f * mParam.mPointShineSize * icon.mScale,
+                                                 point.z - 0.5f * mParam.mPointShineSize * icon.mScale, 10.0f,
+                                                 mParam.mPointShineSize * icon.mScale,
+                                                 mParam.mPointShineSize * icon.mScale, 0.0f, 0.0f, 1.0f, 1.0f,
+                                                 mParam.mPointColor.ToArgb(), &mPointShine, 1, 1);
             atn::DrawHelper::instance_->fn_8005E7F4(point.x - 0.5f * mParam.mPointSize * icon.mScale,
                                                     point.z - 0.5f * mParam.mPointSize * icon.mScale, 10.0f,
                                                     mParam.mPointSize * icon.mScale, mParam.mPointSize * icon.mScale,
@@ -417,7 +417,7 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     int height = atn::GraphicsDevice::Order()->GetHeight();
     atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
     int flags = layer->GetUnk0C();
-    pParam->fn_800C0508(1);
+    pParam->CopyFrameBuffer(1);
     atn::GraphicsDevice::Order()->fn_800760BC((width - 0x100) / 2, (height - 0x100) / 2, 0x100, 0x100);
     layer->SetUnk0C(flags & ~2);
     mModel.Render(pParam);
@@ -425,11 +425,11 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
         layer->SetUnk0C(flags & ~1);
         mModel.Render(pParam);
     }
-    atn::GraphicsDevice::Order()->fn_80075DEC();
+    atn::GraphicsDevice::Order()->ResetViewport();
     atn::GraphicsDevice::Order()->fn_800760D0();
 
     atn::PostFxManager::GetInstance()->fn_804ABF14();
-    unsigned char* buffer = atn::PostFxManager::GetInstance()->fn_800A96AC(0x100, 0x100, GX_TF_RGB565);
+    unsigned char* buffer = atn::PostFxManager::GetInstance()->AllocTextureBuffer(0x100, 0x100, GX_TF_RGB565);
     GXTexObj texObj;
     GXInitTexObj(&texObj, buffer, 0x100, 0x100, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&texObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
@@ -447,8 +447,8 @@ void MiniMapTask::Render(atn::RenderManager* pParam) {
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    atn::GraphicsDevice::Order()->fn_800763FC(pParam->fn_804ABF44().fn_804ABF40(), 0);
-    pParam->fn_800BFB70();
+    atn::GraphicsDevice::Order()->LoadTexObj(pParam->fn_804ABF44().fn_804ABF40(), 0);
+    pParam->DrawFullScreen();
 
     atn::DrawHelper::TextureVertex vertices[4];
     float min = 0.0f;
@@ -500,13 +500,13 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
     atn::IRenderLayer* layer = atn::RenderManager::Order()->GetLayer(0x10);
     int flags = layer->GetUnk0C();
     layer->SetUnk0C(flags & ~1);
-    mModel.fn_804A893C(0x10);
+    mModel.AddAttribute(0x10);
     for (unsigned int i = 0; i < mModel.GetMaterialSet().mMaterials.size(); i++) {
         atn::Material* material = mModel.GetMaterialSet().mMaterials[i];
         atn::Color color(material->GetUnk18());
         color.a *= 0.6f;
         material->SetUnk18(color);
-        material->fn_8007FAF0(5);
+        material->SetPixelMode(5);
     }
     mModel.SetMaterialVisible("m_house_alpha", 0);
     mModel.SetMaterialVisible("m_line_alpha", 0);
@@ -529,10 +529,10 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
         atn::Color color(material->GetUnk18());
         color.a = 1.0f;
         material->SetUnk18(color);
-        material->fn_8007FAF0(1);
+        material->SetPixelMode(1);
         mModel.fn_80093E30(material->GetNameCrc(), 1);
     }
-    atn::GraphicsDevice::Order()->fn_80075DEC();
+    atn::GraphicsDevice::Order()->ResetViewport();
     atn::GraphicsDevice::Order()->fn_800760D0();
     layer->SetUnk0C(flags);
     manager->SetCamera(oldCamera);

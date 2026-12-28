@@ -66,7 +66,7 @@ public:
     void fn_8026A8E4();                     // action 23
     void fn_8026A9A0();                     // action 24: throws the sword
     void fn_8026AC8C();                     // action 25
-    void fn_8026AF24();                     // resets the counters of an action
+    void ResetAction();                     // 0x8026AF24, name descriptive: resets the counters of an action
     void fn_8026AF78();                     // starts action 6, the default action
     void fn_8026B008();                     // starts action 8
     void fn_8026B118();                     // starts action 9

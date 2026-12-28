@@ -204,7 +204,7 @@ void Em309Ghoul::LoopExecute() {
                     mUnk15F0++;
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
-                    fn_80144710();
+                    CalcBaseMatrix();
                     const db::Skill* skill = db::GetSkill(1610);
                     BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
                 }
@@ -225,7 +225,7 @@ void Em309Ghoul::LoopExecute() {
                     mUnk15F0++;
                 }
                 if (mModel.GetMotionFrame(0) >= 35.0f && mModel.GetMotionFrame(0) <= 38.0f) {
-                    fn_80144710();
+                    CalcBaseMatrix();
                     const db::Skill* skill = db::GetSkill(1611);
                     BattleTask::instance_->Attack(this, skill, mUnk590, 0.0f, 30, -1);
                 }
@@ -302,7 +302,7 @@ void Em309Ghoul::LoopExecute() {
             memset(text, 0, sizeof(text));
             const wchar_t* format = lbl_8087F1E4->GetText(161);
             atn::swprintf(text, format, mUnk60->mName);
-            BattleTask::instance_->fn_80109828(text);
+            BattleTask::instance_->AddLogMessage(text);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'J')) {
             mUnk14F0 = 0;
@@ -319,7 +319,7 @@ void Em309Ghoul::LoopExecute() {
             memset(text, 0, sizeof(text));
             const wchar_t* format = lbl_8087F1E4->GetText(162);
             atn::swprintf(text, format, mUnk60->mName);
-            BattleTask::instance_->fn_80109828(text);
+            BattleTask::instance_->AddLogMessage(text);
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'H')) {
             const gs::WarpPoint* point = mUnk150C[0];
@@ -350,7 +350,7 @@ void Em309Ghoul::LoopExecute() {
         }
         atn::DrawHelper::instance_->DrawLineSphere(mUnk1618, 10.0f, 1000.0f, 0xFFFFFFFF);
         atn::Vector3 end = mUnk1618 + mUnk15F4;
-        atn::DrawHelper::instance_->fn_800638B0(mUnk1618, end, 1000.0f, -1.0f, 0xFFFFFFFF);
+        atn::DrawHelper::instance_->DrawArrow(mUnk1618, end, 1000.0f, -1.0f, 0xFFFFFFFF);
         if (mUnk1668) {
             atn::DrawHelper::instance_->DrawLineSphere(mUnk1518->mPosition, mBaseRadius, 10000.0f, 0xFF000000);
         }
@@ -378,19 +378,19 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
         if (mActionMode != 10 && mActionMode != 11 && mActionMode != 12) {
             atn::Vector3 direction = mPosition - info.mAttacker->mPosition;
             direction.y = 0.0f;
-            direction.fn_800F7FF0();
+            direction.Normalize();
             if (mUnk1518 != 0) {
                 // Turns the direction towards the line between the current point and the centre.
                 atn::Vector3 line = mUnk1608 - mUnk1518->mPosition;
                 line.y = 0.0f;
-                line.fn_800F7FF0();
-                float dot = line.fn_801A03E8(direction);
-                if (atn::fn_80011220(dot) < 0.70710677f) {
+                line.Normalize();
+                float dot = line.Dot(direction);
+                if (atn::Abs(dot) < 0.70710677f) {
                     direction = direction * 1.2f + line * (dot >= 0.0f ? 1.0f : -1.0f);
-                    direction.fn_800F7FF0();
+                    direction.Normalize();
                 }
             }
-            mUnk15CC = atn::fn_80011034(direction);
+            mUnk15CC = atn::GetRotationFromDirection(direction);
             mUnk15CC.x = 0.0f;
             mUnk15CC.z = 0.0f;
             mUnk15CC.y = atn::NormalizeAngle(mUnk15CC.y);
@@ -438,7 +438,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mUnk1688 = 0.0f;
             GameTask::instance_->SetGlobalFlag(0xD0, 1, 0);
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
-            fn_800EB7A0();
+            AddDefeatExp();
         } else {
             atn::EffectManager::instance_->GroupClear(this, 0x190, 1);
             SetDead();
@@ -455,7 +455,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mUnk1684 = false;
             mUnk1688 = 0.0f;
             GameTask::instance_->SetGlobalFlag(0xD0, 1, 0);
-            fn_800EB7A0();
+            AddDefeatExp();
         }
     }
 }
@@ -522,7 +522,7 @@ void Em309Ghoul::SetDead() {
     mUnk1434 = 80;
     mUnk15B0 = 30;
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == 2) {
-        BattleTask::instance_->fn_801092C8(6, this, 0, 0);
+        BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
 }
 
@@ -554,7 +554,7 @@ void Em309Ghoul::fn_802FF6C4() {
     }
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        int index = hate->fn_80108378(player);
+        int index = hate->GetCharaIndex(player);
         if (index >= 0) {
             if (mUnk1524 >= mUnk16F8) {
                 hate->mUnk128[index] = player == leader ? 1.0f : 0.0f;
@@ -575,11 +575,11 @@ void Em309Ghoul::fn_802FF800() {
     atn::Vector3 target;
     target = mUnk14EC->mPosition;
     atn::Vector3 difference = target - mPosition;
-    float distance = difference.fn_8000D3A4();
+    float distance = difference.GetLength();
     if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 move(mPointMove.GetUnk58());
-        speed = move.fn_8000D3A4();
+        speed = move.GetLength();
         if (speed > 0.0001f) {
             float limit = -100.0f;
             if (mUnk14F8 == 2) {
@@ -587,11 +587,11 @@ void Em309Ghoul::fn_802FF800() {
             }
             if (distance < limit) {
                 speed = 0.0f;
-                rotation = atn::fn_80011034(difference.GetNormalize());
-                mPointMove.fn_80127D8C(0, 0, 0);
+                rotation = atn::GetRotationFromDirection(difference.GetNormalize());
+                mPointMove.Stop(0, 0, 0);
             } else {
-                rotation = atn::fn_80011034(move.GetNormalize());
-                if (atn::fn_80011220(rotation.y - mRotation.y) > (float)M_PI / 10.0f && speed < 0.0001f) {
+                rotation = atn::GetRotationFromDirection(move.GetNormalize());
+                if (atn::Abs(rotation.y - mRotation.y) > (float)M_PI / 10.0f && speed < 0.0001f) {
                     speed = 1.0f;
                     isTurn = 1;
                 }
@@ -601,8 +601,8 @@ void Em309Ghoul::fn_802FF800() {
         }
     } else if (mCtrlMode == 3) {
         if (mActionMode == 0) {
-            rotation = atn::fn_80011034(difference.GetNormalize());
-            if (atn::fn_80011220(rotation.y - mRotation.y) > (float)M_PI / 10.0f && speed < 0.0001f) {
+            rotation = atn::GetRotationFromDirection(difference.GetNormalize());
+            if (atn::Abs(rotation.y - mRotation.y) > (float)M_PI / 10.0f && speed < 0.0001f) {
                 speed = 1.0f;
                 isTurn = 1;
             }
@@ -633,19 +633,19 @@ void Em309Ghoul::fn_802FFFF8() {
         if (mUnk1518 != 0) {
             atn::Vector3 difference = mUnk14EC->GetPosition() - mUnk1518->mPosition;
             difference.y = 0.0f;
-            targetPointDistance = difference.fn_8000D3A4();
+            targetPointDistance = difference.GetLength();
             atn::Vector3 offset = mPosition - mUnk1518->mPosition;
-            pointDistance = offset.fn_801C3910();
+            pointDistance = offset.GetLengthXZ();
         }
         if (mUnk14EC != 0) {
             atn::Vector3 difference = mUnk14EC->GetPosition() - mPosition;
-            targetDistance = difference.fn_801C3910();
-            targetAngle = atn::NormalizeAngle(atn::fn_80011034(difference).y - mRotation.y);
+            targetDistance = difference.GetLengthXZ();
+            targetAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(difference).y - mRotation.y);
         }
         if (leader != 0) {
             atn::Vector3 difference = leader->GetPosition() - mPosition;
-            leaderDistance = difference.fn_801C3910();
-            leaderAngle = atn::NormalizeAngle(atn::fn_80011034(difference).y - mRotation.y);
+            leaderDistance = difference.GetLengthXZ();
+            leaderAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(difference).y - mRotation.y);
         }
     }
     if (mUnk14F8 == 0) {
@@ -670,8 +670,8 @@ void Em309Ghoul::fn_802FFFF8() {
         }
     } else if (mUnk14F8 == 1) {
         int isSame = 0;
-        float distance1 = (mUnk150C[1]->mPosition - mUnk14EC->GetPosition()).fn_8000D3A4();
-        float distance2 = (mUnk150C[2]->mPosition - mUnk14EC->GetPosition()).fn_8000D3A4();
+        float distance1 = (mUnk150C[1]->mPosition - mUnk14EC->GetPosition()).GetLength();
+        float distance2 = (mUnk150C[2]->mPosition - mUnk14EC->GetPosition()).GetLength();
         if (distance1 < distance2) {
             if (mUnk1518->mId == mUnk150C[1]->mId && pointDistance < 70.0f) {
                 isSame = 1;
@@ -705,45 +705,45 @@ void Em309Ghoul::fn_802FFFF8() {
         if (mUnk14F4 > mWaitTime && pointDistance < 20.0f) {
             if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mUnk44) {
                 attack = 1;
-            } else if (atn::fn_80013404(targetAngle)) {
+            } else if (atn::Fabs(targetAngle)) {
                 attack = 3;
             }
         }
     } else if (fn_80304B40()) {
         if (mUnk14EC == leader) {
-            if (leaderDistance < 40.0f && atn::fn_80013404(leaderAngle) < atn::math::DegreeToRadian(60.0f)) {
+            if (leaderDistance < 40.0f && atn::Fabs(leaderAngle) < atn::math::DegreeToRadian(60.0f)) {
                 attack = 2;
             }
-        } else if (leaderDistance < 50.0f && atn::fn_80013404(leaderAngle) < atn::math::DegreeToRadian(60.0f)) {
+        } else if (leaderDistance < 50.0f && atn::Fabs(leaderAngle) < atn::math::DegreeToRadian(60.0f)) {
             attack = 2;
         } else if (targetPointDistance < mBaseRadius) {
             if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mUnk44 &&
-                atn::fn_80013404(targetAngle) < db::GetSkill(1610)->mEffect.mUnk3C) {
+                atn::Fabs(targetAngle) < db::GetSkill(1610)->mEffect.mUnk3C) {
                 attack = 1;
             }
-        } else if (atn::fn_80013404(targetAngle) < atn::math::DegreeToRadian(30.0f)) {
+        } else if (atn::Fabs(targetAngle) < atn::math::DegreeToRadian(30.0f)) {
             attack = 3;
         }
     } else if (mUnk14F4 > mWaitTime) {
         if (targetPointDistance < mBaseRadius) {
             if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mUnk44 &&
-                atn::fn_80013404(targetAngle) < db::GetSkill(1610)->mEffect.mUnk3C) {
+                atn::Fabs(targetAngle) < db::GetSkill(1610)->mEffect.mUnk3C) {
                 attack = 1;
             }
-        } else if (atn::fn_80013404(targetAngle) < atn::math::DegreeToRadian(30.0f)) {
+        } else if (atn::Fabs(targetAngle) < atn::math::DegreeToRadian(30.0f)) {
             attack = 3;
         }
     }
 
     if (attack == 0 && (mCtrlMode < 6 || mCtrlMode > 7)) {
         if (move == 0) {
-            mPointMove.fn_80127D8C(0, 0, 0);
+            mPointMove.Stop(0, 0, 0);
         } else if (move == 1) {
-            fn_80170A20(mUnk14EC, -1.0f, 0);
+            MoveToChara(mUnk14EC, -1.0f, 0);
         } else if (move == 2) {
-            fn_8017039C(mUnk1518->mId, 0);
+            MoveToWarpPoint(mUnk1518->mId, 0);
         } else if (move == 3) {
-            fn_8017039C(mUnk1518->mId, 0);
+            MoveToWarpPoint(mUnk1518->mId, 0);
         }
     }
     if (attack > 0) {
@@ -772,7 +772,7 @@ void Em309Ghoul::fn_80300654() {
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(160), mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
 }
 
 void Em309Ghoul::fn_8030073C() {
@@ -787,7 +787,7 @@ void Em309Ghoul::fn_8030073C() {
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     if (mUnk14EC != 0) {
-        mRotation = atn::fn_80011034(mUnk14EC->mPosition - mPosition);
+        mRotation = atn::GetRotationFromDirection(mUnk14EC->mPosition - mPosition);
     }
 }
 
@@ -805,7 +805,7 @@ void Em309Ghoul::fn_803009F4() {
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(162), mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
 }
 
 void Em309Ghoul::fn_80300AD8() {
@@ -821,14 +821,14 @@ void Em309Ghoul::fn_80300AD8() {
     mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
     mUnk15D8.Set(0.0f, 0.0f, mDamageRollingSpeed);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mUnk15CC);
-    mUnk15D8.fn_80011410(matrix);
+    mUnk15D8.Transform(matrix);
     mRotation = mUnk15CC;
     mUnk15C8 = 1;
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(163), mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
     if (mUnk12A5_40) {
         GameTask::instance_->SetLocalFlag(0xA7, 1);
     }
@@ -849,7 +849,7 @@ void Em309Ghoul::fn_80300DF4() {
     mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
     mUnk15D8.Set(0.0f, 0.0f, 0.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-    mUnk15D8.fn_80011410(matrix);
+    mUnk15D8.Transform(matrix);
     mUnk15CC = mRotation;
     mUnk15C8 = 0;
     mUnk15C4 = false;
@@ -874,9 +874,9 @@ void Em309Ghoul::fn_803010BC() {
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, lbl_8087F1E4->GetText(164), mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
     atn::swprintf(text, lbl_8087F1E4->GetText(165), mUnk60->mName);
-    BattleTask::instance_->fn_80109828(text);
+    BattleTask::instance_->AddLogMessage(text);
     if (mUnk12A5_40) {
         GameTask::instance_->SetLocalFlag(0xA8, 1);
     }
@@ -911,13 +911,13 @@ void Em309Ghoul::vfunc57() {
                     BattleTask::instance_->GetHitId();
                 }
             } else if (mUnk1434 == 50) {
-                fn_8016E4C4(0);
+                SetVisible(0);
             }
         } else {
             GameTask::instance_->SetGlobalFlag(0xD0, 0, 0);
             atn::RenderConfig::instance_->mFrameStep = 1.0f;
             mUnk12A6_80 = 1;
-            fn_801765D8();
+            Deactivate();
             fn_800EE360();
         }
     } else {
@@ -949,7 +949,7 @@ void Em309Ghoul::vfunc57() {
             }
             mRotation.x = 0.0f;
             mRotation.z = 0.0f;
-            fn_80144710();
+            CalcBaseMatrix();
         }
     }
 
@@ -965,12 +965,12 @@ void Em309Ghoul::vfunc57() {
                                 atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mUnk1688);
     matrix = mModel.mUnk008.mMtx;
     if (mUnk1684) {
-        matrix.fn_80149624((float)M_PI);
+        matrix.RotateY((float)M_PI);
     }
-    position.fn_80011410(matrix);
-    target.fn_80011410(matrix);
+    position.Transform(matrix);
+    target.Transform(matrix);
     atn::ColliEntry entry;
-    if (lbl_8087EE98->fn_8004ED34(&entry, target, position, 0x80000008, 0, 0)) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
         position = entry.mUnk04;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {
         float step = atn::RenderConfig::instance_->mFrameStep;
@@ -988,7 +988,7 @@ void Em309Ghoul::vfunc57() {
     atn::Vector3 rotation;
     anim->GetKeyAnimVectorValue(rotation, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_X, atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Y,
                                 atn::XSCameraAnimation::ANIM_ELEMENT_ROTATION_Z, mUnk1688);
-    up.fn_80011410(atn::RotMatrix('z', atn::math::DegreeToRadian(rotation.z)));
+    up.Transform(atn::RotMatrix('z', atn::math::DegreeToRadian(rotation.z)));
     camera.SetUpVector(up);
     camera.CalcMatrix();
     atn::RenderManager::Order()->SetCamera(camera);
@@ -1010,7 +1010,7 @@ void Em309Ghoul::fn_80301DDC() {
             wchar_t text[0x100];
             memset(text, 0, sizeof(text));
             atn::swprintf(text, lbl_8087F1E4->GetText(166), mUnk60->mName);
-            BattleTask::instance_->fn_80109828(text);
+            BattleTask::instance_->AddLogMessage(text);
         }
         if (mModel.mMotionSets[0].mMotionNo == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetUnk34C(1);
@@ -1033,11 +1033,11 @@ void Em309Ghoul::fn_80301DDC() {
         }
         if (mDebugDisp != 0) {
             atn::Vector3 left(0.0f, 0.0f, mShakeLength);
-            left.fn_80011410(atn::EulerMatrix(mRotation));
-            left.fn_80011410(atn::RotMatrix('y', atn::math::DegreeToRadian(-mShakeRot / 2.0f)));
+            left.Transform(atn::EulerMatrix(mRotation));
+            left.Transform(atn::RotMatrix('y', atn::math::DegreeToRadian(-mShakeRot / 2.0f)));
             atn::Vector3 right(0.0f, 0.0f, mShakeLength);
-            right.fn_80011410(atn::EulerMatrix(mRotation));
-            right.fn_80011410(atn::RotMatrix('y', atn::math::DegreeToRadian(mShakeRot / 2.0f)));
+            right.Transform(atn::EulerMatrix(mRotation));
+            right.Transform(atn::RotMatrix('y', atn::math::DegreeToRadian(mShakeRot / 2.0f)));
             atn::DrawHelper::instance_->DrawLine(mPosition, left + mPosition, 100.0f,
                                                  atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
             atn::DrawHelper::instance_->DrawLine(mPosition, right + mPosition, 100.0f,
@@ -1065,7 +1065,7 @@ void Em309Ghoul::fn_803026F0() {
     } else if (mUnk14F0 == 1) {
         atn::Vector3 direction(0.0f, 0.0f, 5.0f);
         atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-        direction.fn_80011410(matrix);
+        direction.Transform(matrix);
         if ((float)mUnk14F4 > 30.0f) {
             mUnk14F4 = 0;
             atn::EffectManager::instance_->GroupClear(this, mUnk15B4, 0);
@@ -1102,18 +1102,18 @@ void Em309Ghoul::fn_80302B84() {
         atn::Vector3 hand = mModel.GetNodeMatrix("righthand")->GetTranslation();
         hand.y -= mJumpTgtOfsetY;
         atn::Vector3 difference = hand - PlayerManager::instance_->GetCharaTop()->mPosition;
-        float distance = difference.fn_801C3910();
+        float distance = difference.GetLengthXZ();
         atn::Vector3 rotation(PlayerManager::instance_->GetCharaTop()->mRotation);
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
         atn::Vector3 offset(0.0f, 0.0f, 0.0f);
-        if (atn::fn_80011220(angle) > (float)M_PI / 2.0f) {
+        if (atn::Abs(angle) > (float)M_PI / 2.0f) {
             offset.x = 5.0f;
         } else {
             offset.x = -5.0f;
         }
         atn::Matrix3x4 matrix;
         SetEulerYXZ(matrix, rotation);
-        offset.fn_80011410(matrix);
+        offset.Transform(matrix);
         if (distance < 20.0f) {
             BattleTask* battle = BattleTask::instance_;
             battle->Explode(this, db::GetSkill(1614), 1000, PlayerManager::instance_->GetCharaTop()->mPosition + offset,
@@ -1141,7 +1141,7 @@ void Em309Ghoul::fn_80302F94() {
             mUnk15D8.y = 0.0f;
             mUnk15D8.z = speed;
             atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-            mUnk15D8.fn_80011410(matrix);
+            mUnk15D8.Transform(matrix);
             mUnk14F0 = 0;
             mModel.SetUnk34C(1);
             mModel.SetUnk20(0, 1.0f);
@@ -1183,7 +1183,7 @@ void Em309Ghoul::fn_80302F94() {
         rotation.y = mRotation.y;
         rotation.z = 0.0f;
         atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
-        mUnk15D8.fn_80011410(matrix);
+        mUnk15D8.Transform(matrix);
 
         int isHit = 0;
         atn::ColliEntry entry;
@@ -1191,33 +1191,33 @@ void Em309Ghoul::fn_80302F94() {
         sphere.mCenter = mPosition;
         sphere.mCenter.y += 16.0f * (1.0f - rate);
         sphere.mRadius = mColliRadius;
-        if (lbl_8087EE98->fn_8004D388(&entry, sphere.mCenter, mUnk15D8, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
+        if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mUnk15D8, sphere.mRadius, 0x80000000, &mColliCapsule, 0) &&
             (entry.mUnk3C & 0x20) == 0x20) {
             // Bounces off a wall, more and more towards the centre.
             atn::SE::Play("SE_EM309_016", entry.mPosition, 1.0f, 0, -1);
             atn::Vector3 direction;
             atn::Vector3 end = sphere.mCenter + mUnk15D8.GetNormalize() * 50.0f;
             atn::ColliEntry wall;
-            if (lbl_8087EE98->fn_8004ED34(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->FindSegmentHit(&wall, sphere.mCenter, end, 0x80000000, 0, 0)) {
                 direction = mUnk15D8;
                 direction.y = 0.0f;
-                direction.fn_80011410(atn::RotMatrix(wall.mUnk28, (float)M_PI));
+                direction.Transform(atn::RotMatrix(wall.mUnk28, (float)M_PI));
                 direction = -direction;
-                direction.fn_800F7FF0();
+                direction.Normalize();
             } else {
                 atn::Vector3 next = sphere.mCenter + mUnk15D8;
                 direction = entry.mPosition - next;
                 direction.y = 0.0f;
-                direction.fn_800F7FF0();
+                direction.Normalize();
             }
             mPosition = entry.mPosition;
             mPosition.y -= 16.0f * (1.0f - rate);
             isHit = 1;
             atn::Vector3 homing = mUnk1608 - mPosition;
             homing.y = 0.0f;
-            homing.fn_800F7FF0();
+            homing.Normalize();
             if (mUnk15E4 >= 5) {
-                float dot = homing.fn_801A03E8(direction);
+                float dot = homing.Dot(direction);
                 if (dot > 0.9659258f) {
                     direction = homing;
                 } else if (dot < 0.0f) {
@@ -1226,7 +1226,7 @@ void Em309Ghoul::fn_80302F94() {
                     direction = atn::Lerp(direction, homing, (mUnk15E4 - 5) / 5.0f);
                 }
             }
-            mUnk15CC.y = atn::fn_80011034(direction).y;
+            mUnk15CC.y = atn::GetRotationFromDirection(direction).y;
             mRotation = mUnk15CC;
             mUnk15CC.y = mRotation.y;
             atn::Vector3 rotation;
@@ -1237,7 +1237,7 @@ void Em309Ghoul::fn_80302F94() {
             mUnk15D8.x = 0.0f;
             mUnk15D8.y = 0.0f;
             mUnk15D8.z = 25.0f + speed;
-            mUnk15D8.fn_80011410(matrix);
+            mUnk15D8.Transform(matrix);
             mUnk1618 = entry.mPosition;
             mUnk15F4 = mUnk15D8;
             GameTask::Order()->GetCamera().SetShake(1, 0.5f, 0.5f);
@@ -1245,7 +1245,7 @@ void Em309Ghoul::fn_80302F94() {
         }
         if (mUnk15E4 > 5 && isHoming) {
             atn::Vector3 difference = mUnk1608 - mPosition;
-            float distance = difference.fn_801C3910();
+            float distance = difference.GetLengthXZ();
             if (distance < 30.0f) {
                 mUnk14F4 = 0;
                 atn::Vector3 target;
@@ -1305,8 +1305,8 @@ void Em309Ghoul::fn_803041C8() {
     if (mUnk1604 != 0) {
         target = mUnk1604->mPosition;
     }
-    atn::Vector3 toTarget = atn::fn_80011034((target - mUnk1608).GetNormalize());
-    atn::Vector3 toCenter = atn::fn_80011034((mUnk1608 - target).GetNormalize());
+    atn::Vector3 toTarget = atn::GetRotationFromDirection((target - mUnk1608).GetNormalize());
+    atn::Vector3 toCenter = atn::GetRotationFromDirection((mUnk1608 - target).GetNormalize());
     if (mUnk14F0 == 0) {
         mRotation.y = mUnk1600->mRotationY;
         float rate;
@@ -1321,15 +1321,15 @@ void Em309Ghoul::fn_803041C8() {
             mModel.SetUnk20(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
-            atn::Vector3 rotation1 = atn::fn_80011034((target - mPosition).GetNormalize());
-            atn::Vector3 rotation2 = atn::fn_80011034((mUnk1608 - mPosition).GetNormalize());
+            atn::Vector3 rotation1 = atn::GetRotationFromDirection((target - mPosition).GetNormalize());
+            atn::Vector3 rotation2 = atn::GetRotationFromDirection((mUnk1608 - mPosition).GetNormalize());
             mUnk1624 = 2;
             mRotation.y = rotation1.y;
             atn::Vector3 rotation(mRotation);
             rotation.x = 0.0f;
             mUnk15D8.Set(0.0f, 0.0f, mAttackRollingSpeed);
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
-            mUnk15D8.fn_80011410(matrix);
+            mUnk15D8.Transform(matrix);
             mUnk1518 = mUnk150C[mUnk1628];
             if (mUnk1628 == 1) {
                 mUnk1628 = 2;
@@ -1347,7 +1347,7 @@ void Em309Ghoul::fn_803041C8() {
         mRotation.x += atn::math::DegreeToRadian(rollingRot);
         if (mUnk1624 == 0) {
             atn::Vector3 difference = mUnk1518->mPosition - mPosition;
-            if (difference.fn_801C3910() < 20.0f) {
+            if (difference.GetLengthXZ() < 20.0f) {
                 mPosition = mUnk1518->mPosition;
                 mRotation.x = 0.0f;
                 fn_80301200();
@@ -1356,7 +1356,7 @@ void Em309Ghoul::fn_803041C8() {
             }
         } else if (mUnk1624 == 1) {
             atn::Vector3 difference = mUnk1608 - mPosition;
-            if (difference.fn_801C3910() < 20.0f) {
+            if (difference.GetLengthXZ() < 20.0f) {
                 mRotation.y = toTarget.y;
                 mPosition = mUnk1608;
                 mUnk1624 = 2;
@@ -1365,7 +1365,7 @@ void Em309Ghoul::fn_803041C8() {
             }
         } else if (mUnk1624 == 2) {
             atn::Vector3 difference = target - mPosition;
-            if (difference.fn_801C3910() < 20.0f) {
+            if (difference.GetLengthXZ() < 20.0f) {
                 mRotation.y = toCenter.y;
                 mPosition = target;
                 mUnk1624 = 1;
@@ -1375,7 +1375,7 @@ void Em309Ghoul::fn_803041C8() {
         }
         if (mUnk15E4 > 2) {
             atn::Vector3 difference = mUnk1518->mPosition - mPosition;
-            mRotation.y = atn::fn_80011034(difference.GetNormalize()).y;
+            mRotation.y = atn::GetRotationFromDirection(difference.GetNormalize()).y;
             isHit = 1;
             mUnk1624 = 0;
             mUnk15E4 = 0;
@@ -1386,7 +1386,7 @@ void Em309Ghoul::fn_803041C8() {
             rotation.x = 0.0f;
             mUnk15D8.Set(0.0f, 0.0f, mAttackRollingSpeed);
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
-            mUnk15D8.fn_80011410(matrix);
+            mUnk15D8.Transform(matrix);
             mUnk15D8.y = 0.0f;
             GameTask::Order()->GetCamera().SetShake(1, 0.5f, 0.5f);
         }
@@ -1447,7 +1447,7 @@ void Em309Ghoul::fn_80304718() {
         mRotation.y += 2.0f * (float)M_PI / (1.0f + mModel.GetMotionEndFrame(0));
         GameScene* scene = GameTask::instance_->GetScene();
         atn::Vector3 move(0.0f, 0.0f, 50.0f / mModel.GetMotionEndFrame(0));
-        move.fn_80011410(atn::RotMatrix('y', scene->FindPoint(901)->mRotationY));
+        move.Transform(atn::RotMatrix('y', scene->FindPoint(901)->mRotationY));
         mPosition -= move;
     }
 }
@@ -1497,15 +1497,15 @@ void Em309Ghoul::fn_80304FC0() {
         atn::Vector3 left(0.0f, 0.0f, 10.0f);
         atn::Vector3 right(0.0f, 0.0f, 10.0f);
         atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-        center.fn_80011410(matrix);
+        center.Transform(matrix);
         atn::Vector3 leftRotation(mRotation);
         leftRotation.y += (float)M_PI / 24.0f;
         atn::Matrix3x4 leftMatrix = atn::EulerMatrix(leftRotation);
-        left.fn_80011410(leftMatrix);
+        left.Transform(leftMatrix);
         atn::Vector3 rightRotation(mRotation);
         rightRotation.y += -(float)M_PI / 24.0f;
         atn::Matrix3x4 rightMatrix = atn::EulerMatrix(rightRotation);
-        right.fn_80011410(rightMatrix);
+        right.Transform(rightMatrix);
         center = center * mUnk15BC;
         left = center * mUnk15BC;
         right = center * mUnk15BC;
@@ -1559,7 +1559,7 @@ void Em309Ghoul::Draw() {
     BattleCharaTask::Draw();
     if (mDebugDisp != 0) {
         atn::Vector3 end = mUnk15D8 * 100.0f + mPosition;
-        atn::DrawHelper::instance_->fn_800638B0(mPosition, end, 1000.0f, -1.0f, 0xFF0000FF);
+        atn::DrawHelper::instance_->DrawArrow(mPosition, end, 1000.0f, -1.0f, 0xFF0000FF);
         atn::DrawHelper::instance_->DrawLineSphere(mUnk1608, mColliRadius, 1000.0f, 0xFFFFFFFF);
     }
 }

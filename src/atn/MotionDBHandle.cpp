@@ -110,7 +110,7 @@ MotionDB::Result MotionDB::fn_800A130C(Model* model, Motion& motion) {
         int nodeCount = model->mLod[0].mChunk->mNodeCount;
         fn_800A09D0(curveNos, model, motion);
         int size = nodeCount * sizeof(short);
-        unsigned int crc = fn_800DC500((const char*)curveNos, size);
+        unsigned int crc = CalcCrc32Data((const char*)curveNos, size);
         Key listKey = (Key)GetHash((const char*)curveNos, size) << 32 | crc;
         ListMap::iterator list = mLists.find(listKey);
         if (list == mLists.end()) {

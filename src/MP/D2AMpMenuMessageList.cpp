@@ -71,13 +71,13 @@ bool D2AMpMenuMessageList::Query() {
             }
         }
         mCursorMark->SetLoop(1);
-        fn_804C35F0(STATE_END);
+        SetState(STATE_END);
         return true;
     }
     return false;
 }
 
-void D2AMpMenuMessageList::fn_804C35F0(int state) {
+void D2AMpMenuMessageList::SetState(int state) {
     if (mState != state && state >= 0) {
         mPrevState = mState;
         mState = state;
@@ -134,7 +134,7 @@ void D2AMpMenuMessageList::LoopExecute() {
     case STATE_START:
         SkipLobby();
         if (mBase->GetTimer() >= 10.0f) {
-            fn_804C35F0(STATE_SELECT);
+            SetState(STATE_SELECT);
         }
         break;
     case STATE_SELECT:
@@ -142,7 +142,7 @@ void D2AMpMenuMessageList::LoopExecute() {
         fn_804C4530();
         break;
     case STATE_CLOSE:
-        fn_804C35F0(STATE_END);
+        SetState(STATE_END);
         break;
     }
 }
@@ -221,15 +221,15 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
         Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_3, 1);
     }
     if (cursor != mCursor || page != lbl_8087F5D8) {
-        fn_80117228(3);
+        PlaySystemSe(3);
         mScrollTimer = 0.0f;
     }
     if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
-        fn_80117228(1);
+        PlaySystemSe(1);
         Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_4, 1);
         result = 1;
     } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         Config::instance_->GetKeyInput().fn_80124BFC(atn::Pad::KEY_5, 1);
         result = 2;
     }
@@ -240,7 +240,7 @@ void D2AMpMenuMessageList::fn_804C4530() {
     // The match starts soon.
     if (lbl_8087F628 != 0 && lbl_8087F628->GetMemberNum() > 1 && lbl_8087F610->mState != STATE_PLAY &&
         lbl_8087F610->GetUnk508() < 90) {
-        fn_804C35F0(STATE_CLOSE);
+        SetState(STATE_CLOSE);
         return;
     }
     int input = fn_804C4150(atn::net::UserSetting::PAGE_SIZE);
@@ -250,15 +250,15 @@ void D2AMpMenuMessageList::fn_804C4530() {
     if (input == 1 || input == 2) {
         if (input == 1) {
             if (lbl_8087F610->fn_804E82C8(mCursor)) {
-                fn_804C35F0(STATE_CLOSE);
+                SetState(STATE_CLOSE);
             }
         } else {
-            fn_804C35F0(STATE_CLOSE);
+            SetState(STATE_CLOSE);
         }
     }
-    if (Config::instance_->GetKeyInput().fn_801231D0(0x34)) {
-        fn_80117228(2);
-        fn_804C35F0(STATE_CLOSE);
+    if (Config::instance_->GetKeyInput().Press(0x34)) {
+        PlaySystemSe(2);
+        SetState(STATE_CLOSE);
     }
 }
 
@@ -284,7 +284,7 @@ void D2AMpMenuMessageList::fn_804C50C0() {
     float width = 220.0f;
 
     mBase->ClearFlag4();
-    mBase->fn_801F4CB4("page", lbl_8087F5D8 + 1, 0);
+    mBase->SetVInt("page", lbl_8087F5D8 + 1, 0);
     if (mBase->GetTimer() < 2.0f) {
         return;
     }
@@ -293,7 +293,7 @@ void D2AMpMenuMessageList::fn_804C50C0() {
     rect.mField08 = 2.56f;
     rect.mField0C = 0.24f;
     rect.mField10 = -19.0f;
-    mCursorMark->fn_801F4728("cursor_pos", rect);
+    mCursorMark->SetVRect("cursor_pos", rect);
     mCursorMark->ClearFlag4();
     mScrollTimer += 1.0f;
     scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;

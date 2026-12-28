@@ -73,9 +73,9 @@ void Frustum::fn_8004F5B8(const Matrix3x4& matrix, int isOrtho, float top, float
         mViewPlanes[3].Set(origin, corners[3], corners[2]);
     }
     for (int i = 0; i < 8; i++) {
-        corners[i].fn_80011410(inverse);
+        corners[i].Transform(inverse);
     }
-    origin.fn_80011410(inverse);
+    origin.Transform(inverse);
     mBounds.fn_8004F45C(corners, 8);
     mWorldPlanes[0].Set(origin, corners[0], corners[3]);
     mWorldPlanes[1].Set(origin, corners[2], corners[1]);
@@ -85,9 +85,9 @@ void Frustum::fn_8004F5B8(const Matrix3x4& matrix, int isOrtho, float top, float
     mWorldPlanes[5].Set(origin, corners[3], corners[2]);
 }
 
-int Frustum::fn_8004FF58(const Sphere& sphere) const {
+int Frustum::IsInside(const Sphere& sphere) const {
     Vector3 center = sphere.mCenter;
-    center.fn_80011410(mMtx);
+    center.Transform(mMtx);
     if (center.z - sphere.mRadius > mNear) {
         return 0;
     }
@@ -135,7 +135,7 @@ int Frustum::fn_800500FC(const AABB& box) const {
         for (int j = 0; j < 8 && (inside == 0 || outside == 0); j++) {
             Vector3 corner((j & 1) ? box.mMin.x : box.mMax.x, (j & 2) ? box.mMin.y : box.mMax.y,
                            (j & 4) ? box.mMin.z : box.mMax.z);
-            bool isOutside = mWorldPlanes[i].mNormal.fn_801A03E8(corner) + mWorldPlanes[i].mDistance > 0.0f;
+            bool isOutside = mWorldPlanes[i].mNormal.Dot(corner) + mWorldPlanes[i].mDistance > 0.0f;
             if (isOutside) {
                 outside++;
             }
@@ -163,7 +163,7 @@ int Frustum::fn_800502A8(const AABB& box) const {
         corner.x = mWorldPlanes[i].mNormal.x >= 0.0f ? box.mMin.x : box.mMax.x;
         corner.y = mWorldPlanes[i].mNormal.y >= 0.0f ? box.mMin.y : box.mMax.y;
         corner.z = mWorldPlanes[i].mNormal.z >= 0.0f ? box.mMin.z : box.mMax.z;
-        if (mWorldPlanes[i].mNormal.fn_801A03E8(corner) + mWorldPlanes[i].mDistance > 0.0f) {
+        if (mWorldPlanes[i].mNormal.Dot(corner) + mWorldPlanes[i].mDistance > 0.0f) {
             return 0;
         }
     }
@@ -198,7 +198,7 @@ static inline bool CutLine(const Plane2& plane, const ColliSegment& line, ColliS
     const Vector3* points[2] = {&line.mStart, &line.mEnd};
     float sides[2];
     for (int i = 0; i < 2; i++) {
-        sides[i] = points[i]->fn_801A03E8(plane.mNormal) + plane.mDistance;
+        sides[i] = points[i]->Dot(plane.mNormal) + plane.mDistance;
     }
     bool isStartOutside = sides[0] > 0.0f;
     bool isEndOutside = sides[1] > 0.0f;

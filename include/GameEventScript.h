@@ -117,10 +117,10 @@ public:
     void fn_8039B2BC();              // shows the marks of the boxes
     void fn_8039B7B0();              // shows the marks of the spheres
     void fn_8039BDB4(int index, const ScriptFile* file, unsigned int size);  // adds the addresses of a file to mAddresses
-    bool fn_8039BF04(int type, int index, int op, int valueType, int value);  // changes a flag
+    bool ChangeFlag(int type, int index, int op, int valueType, int value);   // 0x8039BF04, name descriptive: changes a flag
     bool fn_8039C7F0(int type, int index, int op, int valueType, int value);  // tests a flag
-    gs::EventScript* fn_8039CC24(int id);                                       // page with this number, 0 if none
-    const gs::ScriptCommand* fn_8039CCB4(const gs::ScriptCommand* command) const;  // the command behind it
+    gs::EventScript* FindPage(int id);  // 0x8039CC24, name descriptive: page with this number, 0 if none
+    const gs::ScriptCommand* GetNextCommand(const gs::ScriptCommand* command) const;  // 0x8039CCB4, name descriptive: the command behind it
     bool fn_8039CCD0(const gs::ScriptCommand* command);  // is it a message again
     bool ContinueCommand();  // the command that waited in the last frame; true if the page has ended
     // Runs the page from a command; false if it goes on in the next frame.
@@ -282,7 +282,7 @@ public:
     bool fn_803ACE18(int index, const atn::Sphere& sphere, int linked);
     bool fn_803ACF88(int index, const atn::Sphere& sphere, int linked);
     bool fn_803ACD50(int id);        // has the page a condition of the type -2
-    CharaTask* fn_803AD05C(int type, int id);  // the character that a command names
+    CharaTask* GetChara(int type, int id);  // 0x803AD05C, name descriptive: the character that a command names
 
     void fn_803957F0(int id);  // clears FLAG_UNK2 of the character with this id
     // Are the conditions of the page true, or only those for global flags.
@@ -379,7 +379,7 @@ public:
         unsigned int count = page->GetCommandCount();
         const gs::ScriptCommand* command = page->GetCommands();
         for (unsigned int i = 0; i < count; i++) {
-            command = fn_8039CCB4(command);
+            command = GetNextCommand(command);
         }
         return command;
     }
@@ -388,7 +388,7 @@ public:
     const gs::ScriptCommand* FindEnd(const gs::ScriptCommand* command) const {
         const gs::ScriptCommand* end = GetEnd(mUnk94);
         int depth = 0;
-        command = fn_8039CCB4(command);
+        command = GetNextCommand(command);
         while (command != end) {
             if (!command->IsSkipped()) {
                 if (command->mId == 68) {
@@ -400,7 +400,7 @@ public:
                     depth--;
                 }
             }
-            command = fn_8039CCB4(command);
+            command = GetNextCommand(command);
         }
         return command;
     }

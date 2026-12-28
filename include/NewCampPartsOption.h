@@ -15,7 +15,7 @@ class D3AnimeInstance;
 
 // Reference to a menu text. The names are descriptive.
 struct MenuTextId {
-    int mList;   // +0x00, 0 or 1, see fn_80116FC0
+    int mList;   // +0x00, 0 or 1, see GetMenuText
     int mIndex;  // +0x04, -1 for none
 };
 

@@ -76,7 +76,7 @@ bool D2AMpMenuFriend::Query() {
     if (IsChildTaskAllQueried()) {
         mLayouts.SetTaskPause(0);
         mScrollBar->SetFlag4();
-        fn_804B6F08(STATE_START);
+        SetState(STATE_START);
         if (lbl_8087F628->IsConnected()) {
             mBase->GetVars().SetVariableString("string0001(1)", L"");
             mBase->GetVars().SetVariableString("string0002(1)", L"");
@@ -109,7 +109,7 @@ inline const wchar_t* D2AMpMenuFriend::GetFriendName(atn::net::UserData* user, i
     return lbl_8087F86C->GetText(288);
 }
 
-void D2AMpMenuFriend::fn_804B6F08(int state) {
+void D2AMpMenuFriend::SetState(int state) {
     if (mState != state && state >= 0) {
         int cursor = mCursor;
         mPrevState = mState;
@@ -122,9 +122,9 @@ void D2AMpMenuFriend::fn_804B6F08(int state) {
             ReadFriends();
             fn_804B9014();
             if (lbl_8087F628->GetUserData()->GetKey() == 0 && mPrevState != STATE_INPUT) {
-                lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+                lbl_8087F588->OpenNotice(0, 1.0f, 1);
                 lbl_8087F588->fn_804ACD10();
-                lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(247));
+                lbl_8087F588->SetText(lbl_8087F86C->GetText(247));
             }
             if (lbl_8087F628->IsConnected()) {
                 mBase->GetVars().SetVariableColor("col0068", 153.0f, 1);
@@ -154,7 +154,7 @@ void D2AMpMenuFriend::fn_804B6F08(int state) {
             int index = mSelected + mTop - 1;
             const wchar_t* name = GetFriendName(user, index);
             atn::swprintf(text, lbl_8087F86C->GetText(238), name);
-            lbl_8087F588->fn_804AD000(text, 0);
+            lbl_8087F588->SetTextLine(text, 0);
             break;
         }
         case STATE_INPUT:
@@ -203,7 +203,7 @@ void D2AMpMenuFriend::fn_804B76F4() {
         }
         break;
     case STATE_DELETE:
-        lbl_8087F588->fn_804ACAF8();
+        lbl_8087F588->Close();
         lbl_8087F588->fn_804ACDBC();
         break;
     case STATE_INPUT:
@@ -226,7 +226,7 @@ void D2AMpMenuFriend::LoopExecute() {
     }
     switch (mState) {
     case STATE_START:
-        fn_804B6F08(STATE_LIST);
+        SetState(STATE_LIST);
         mMyself->SetTimerStep(0.0f);
         fn_804B9694();
         mMyself->SetTimer(10.0f);
@@ -242,7 +242,7 @@ void D2AMpMenuFriend::LoopExecute() {
         break;
     case STATE_CLOSE:
         if (mBase->GetTimer() <= 0.0f) {
-            fn_804B6F08(STATE_END);
+            SetState(STATE_END);
         }
         break;
     }
@@ -252,12 +252,12 @@ void D2AMpMenuFriend::LoopExecute() {
 inline int D2AMpMenuFriend::GetInput(int count) {
     atn::Pad* pad = atn::Pad::GetInstance();
     int result = 0;
-    fn_804A436C(&mCursor, count, count, 1, 3);
+    MoveListCursor(&mCursor, count, count, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        fn_80117228(1);
+        PlaySystemSe(1);
         result = 1;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         result = 2;
     }
     return result;
@@ -272,8 +272,8 @@ void D2AMpMenuFriend::fn_804B79F4() {
         mUpdateTime = 150;
     }
     if (!lbl_8087F588->IsClosed()) {
-        if (lbl_8087F588->fn_804AC734()) {
-            lbl_8087F588->fn_804ACAF8();
+        if (lbl_8087F588->IsAnswered()) {
+            lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
         }
         return;
@@ -337,33 +337,33 @@ void D2AMpMenuFriend::fn_804B79F4() {
         fn_804B9014();
     }
     if (mCursor != cursor || top != mTop) {
-        fn_80117228(3);
+        PlaySystemSe(3);
     }
     if (input == 1) {
         if (mCursor == 0) {
             if (lbl_8087F628->IsConnected()) {
-                lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+                lbl_8087F588->OpenNotice(0, 1.0f, 1);
                 lbl_8087F588->fn_804ACD10();
-                lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(246));
+                lbl_8087F588->SetText(lbl_8087F86C->GetText(246));
             } else if (lbl_8087F628->GetUserData()->IsFriendListFull()) {
-                lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+                lbl_8087F588->OpenNotice(0, 1.0f, 1);
                 lbl_8087F588->fn_804ACD10();
-                lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(234));
+                lbl_8087F588->SetText(lbl_8087F86C->GetText(234));
             } else {
-                fn_804B6F08(STATE_INPUT);
+                SetState(STATE_INPUT);
             }
         }
     } else if (input == 2) {
-        fn_804B6F08(STATE_CLOSE);
+        SetState(STATE_CLOSE);
     }
-    if (Config::instance_->mUnk48C.fn_801231D0(0x34) && mCursor != 0 && !lbl_8087F628->IsConnected()) {
-        fn_80117228(1);
-        fn_804B6F08(STATE_DELETE);
+    if (Config::instance_->mUnk48C.Press(0x34) && mCursor != 0 && !lbl_8087F628->IsConnected()) {
+        PlaySystemSe(1);
+        SetState(STATE_DELETE);
     }
     atn::D2ARect rect;
     rect = mBase->GetRect("sb_null_0001");
     rect.mField0C = 1.0f;
-    mScrollBar->fn_801F4728("basePos", rect);
+    mScrollBar->SetVRect("basePos", rect);
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 197.0f);
 }
 
@@ -374,7 +374,7 @@ void D2AMpMenuFriend::fn_804B7F88() {
                 if (fn_804B9B68(mMessage) == true) {
                     mSaving = true;
                 } else {
-                    fn_804B6F08(STATE_LIST);
+                    SetState(STATE_LIST);
                 }
                 ReadFriends();
                 if (mTop > 0 && mTop + ROW_NUM >= mFriends.size()) {
@@ -388,18 +388,18 @@ void D2AMpMenuFriend::fn_804B7F88() {
                     mCursor = mFriends.size();
                 }
             } else if (lbl_8087F588->fn_804AC7EC()) {
-                fn_804B6F08(STATE_LIST);
+                SetState(STATE_LIST);
                 mCursor = mSelected;
                 mSelected = -1;
             }
         }
     } else if (mMessage[0] == 0 || lbl_8087F610->mSaveLoad == 0 || !lbl_8087F610->mSaveLoad->fn_8050284C()) {
-        fn_80117228(12);
-        fn_804B6F08(STATE_LIST);
+        PlaySystemSe(12);
+        SetState(STATE_LIST);
         if (mMessage[0] != 0) {
-            lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+            lbl_8087F588->OpenNotice(0, 1.0f, 1);
             lbl_8087F588->fn_804ACD10();
-            lbl_8087F588->fn_804AD1EC(mMessage);
+            lbl_8087F588->SetText(mMessage);
         }
         mSaving = false;
     }
@@ -407,11 +407,11 @@ void D2AMpMenuFriend::fn_804B7F88() {
 
 void D2AMpMenuFriend::fn_804B83F4() {
     if (!lbl_8087F588->IsClosed()) {
-        if (lbl_8087F588->fn_804AC734()) {
-            lbl_8087F588->fn_804ACAF8();
+        if (lbl_8087F588->IsAnswered()) {
+            lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
             if (lbl_8087F628->GetUserData()->GetError() == 0) {
-                fn_804B6F08(STATE_START);
+                SetState(STATE_START);
             }
         }
         return;
@@ -425,7 +425,7 @@ void D2AMpMenuFriend::fn_804B83F4() {
                 mDigits[mDigit] = 0;
             }
             mArrowTimes[0] = 0;
-            fn_80117228(3);
+            PlaySystemSe(3);
         } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_25) ||
                    pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
             mDigits[mDigit]--;
@@ -433,7 +433,7 @@ void D2AMpMenuFriend::fn_804B83F4() {
                 mDigits[mDigit] = 9;
             }
             mArrowTimes[1] = 0;
-            fn_80117228(3);
+            PlaySystemSe(3);
         } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_23) ||
                    pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
             if (--digit < 0) {
@@ -446,7 +446,7 @@ void D2AMpMenuFriend::fn_804B83F4() {
             }
         }
         if (digit != mDigit) {
-            fn_80117228(3);
+            PlaySystemSe(3);
             mDigit = digit;
         }
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
@@ -458,38 +458,38 @@ void D2AMpMenuFriend::fn_804B83F4() {
             atn::net::UserData* user = lbl_8087F628->GetUserData();
             int result = user->GetError();
             if (result == 0) {
-                user->fn_8050EAEC();
+                user->UpdateCheckSum();
                 fn_804F7EF4(lbl_8087F628->GetUserData(), 0x9F0);
                 mSaving = true;
                 fn_804B9694();
-                fn_80117228(1);
+                PlaySystemSe(1);
             } else {
-                lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+                lbl_8087F588->OpenNotice(0, 1.0f, 1);
                 lbl_8087F588->fn_804ACD10();
                 if (result == 3) {
-                    lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(236));
-                    fn_80117228(11);
+                    lbl_8087F588->SetText(lbl_8087F86C->GetText(236));
+                    PlaySystemSe(11);
                 } else if (result == 1) {
-                    lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(237));
-                    fn_80117228(11);
+                    lbl_8087F588->SetText(lbl_8087F86C->GetText(237));
+                    PlaySystemSe(11);
                 } else if (result == 2) {
-                    lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(245));
-                    fn_80117228(11);
+                    lbl_8087F588->SetText(lbl_8087F86C->GetText(245));
+                    PlaySystemSe(11);
                 }
             }
         } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
             for (int i = 0; i < DIGIT_NUM; i++) {
                 mDigits[i] = 0;
             }
-            fn_80117228(2);
-            fn_804B6F08(STATE_START);
+            PlaySystemSe(2);
+            SetState(STATE_START);
         }
         fn_804B9960();
     } else if (lbl_8087F610->mSaveLoad == 0 || !lbl_8087F610->mSaveLoad->fn_8050284C()) {
-        lbl_8087F588->fn_804AC83C(0, 1.0f, 1);
+        lbl_8087F588->OpenNotice(0, 1.0f, 1);
         lbl_8087F588->fn_804ACD10();
-        lbl_8087F588->fn_804AD1EC(lbl_8087F86C->GetText(235));
-        fn_80117228(12);
+        lbl_8087F588->SetText(lbl_8087F86C->GetText(235));
+        PlaySystemSe(12);
         mSaving = false;
     }
     // The arrows of the digit flash after they were used.
@@ -550,7 +550,7 @@ void D2AMpMenuFriend::fn_804B8C54() {
             char name[64];
             sprintf(name, "cursor_%04d", mCursor + 1);
             atn::D2ARect rect = mBase->GetRect(name);
-            lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+            lbl_8087F580->SetCursor(0, 0, &rect, 0);
         }
         mLogo->ClearFlag4();
         mBase->ClearFlag4();
@@ -591,13 +591,13 @@ void D2AMpMenuFriend::fn_804B9014() {
     int points[ROW_NUM] = {12, 20, 25, 30, 35, 40, 45, 50, 55, 61};
 
     rect = mBase->GetRect("basePoint");
-    mMyself->fn_801F4728("pos0030(1)", rect);
+    mMyself->SetVRect("pos0030(1)", rect);
     mMyself->GetVars().SetVariableString("string0028(1)", user->GetName());
     u64 myKey = user->GetKey();
     if (myKey != 0) {
-        mMyself->fn_801F4CB4("code_first", myKey % 10000, -4);
-        mMyself->fn_801F4CB4("code_second", myKey / 10000 % 10000, -4);
-        mMyself->fn_801F4CB4("code_third", myKey / 10000 / 10000 % 10000, -4);
+        mMyself->SetVInt("code_first", myKey % 10000, -4);
+        mMyself->SetVInt("code_second", myKey / 10000 % 10000, -4);
+        mMyself->SetVInt("code_third", myKey / 10000 / 10000 % 10000, -4);
         mMyself->GetVars().SetVariableFloat("showError", 0.0f);
     } else {
         mMyself->GetVars().SetVariableFloat("showError", 1.0f);
@@ -609,7 +609,7 @@ void D2AMpMenuFriend::fn_804B9014() {
         int index = i + mTop;
         sprintf(name, "null_00%02d(1)", points[i]);
         rect = mBase->GetRect(name);
-        mList[i]->fn_801F4728("pos0030(1)", rect);
+        mList[i]->SetVRect("pos0030(1)", rect);
         if (index < mFriends.size()) {
             u64 key = user->fn_8050F768(mFriends[index]);
             if (!user->fn_8050F86C(mFriends[index])) {
@@ -619,9 +619,9 @@ void D2AMpMenuFriend::fn_804B9014() {
                                                       GetNameText(user->fn_8050F728(mFriends[index])));
             }
             mList[i]->GetVars().SetVariableFloat("showList", 1.0f);
-            mList[i]->fn_801F4CB4("code_first", key % 10000, -4);
-            mList[i]->fn_801F4CB4("code_second", key / 10000 % 10000, -4);
-            mList[i]->fn_801F4CB4("code_third", key / 10000 / 10000 % 10000, -4);
+            mList[i]->SetVInt("code_first", key % 10000, -4);
+            mList[i]->SetVInt("code_second", key / 10000 % 10000, -4);
+            mList[i]->SetVInt("code_third", key / 10000 / 10000 % 10000, -4);
             mList[i]->GetVars().SetVariableFloat("showError", 0.0f);
             if (lbl_8087F628->IsConnected()) {
                 mList[i]->GetVars().SetVariableString("string0027(1)",
@@ -696,11 +696,11 @@ void D2AMpMenuFriend::fn_804B9960() {
     for (int i = 0; i < DIGIT_NUM; i++) {
         sprintf(name, "null_00%02d(1)", points[i]);
         rect = mInputBase->GetRect(name);
-        mInputDigits[i]->fn_801F4728("pos0003(1)", rect);
+        mInputDigits[i]->SetVRect("pos0003(1)", rect);
         fn_8068B2A0(mDigits[i], text, 10);
         mInputDigits[i]->GetVars().SetVariableString("num", text);
         if (i == mDigit) {
-            mInputCursor->fn_801F4728("pos0003(1)", rect);
+            mInputCursor->SetVRect("pos0003(1)", rect);
             mInputCursor->GetVars().SetVariableString("num", text);
         }
     }
@@ -722,7 +722,7 @@ bool D2AMpMenuFriend::fn_804B9B68(wchar_t* message) {
     u64 key = user->fn_8050F768(mFriends[index]);
     const wchar_t* name = GetFriendName(user, index);
     int isDeleted = user->fn_8050EF18(mFriends[index], 0);
-    user->fn_8050EAEC();
+    user->UpdateCheckSum();
     fn_804F7EF4(user, 0x9F0);
     {
         std::wstring code = atn::net::UserData::fn_8050F474(key);

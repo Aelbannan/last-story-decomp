@@ -111,7 +111,7 @@ private:
     atn::Matrix3x4 mUnk18BC;        // +0x18BC: matrix of that model
     atn::Vector3 mUnk18EC;          // +0x18EC: 0, position of that model
     atn::Vector3 mUnk18F8;          // +0x18F8: 0, rotation of that model
-    const atn::Matrix3x4* mUnk1904;  // +0x1904: 0, node "catch_point"
+    atn::Matrix3x4* mUnk1904;        // +0x1904: 0, node "catch_point"
     CharaTask* mUnk1908;            // +0x1908: 0, character that is caught
     CharaTask* mUnk190C;            // +0x190C: 0, character that was caught last
     int mUnk1910;                   // +0x1910: 0, frames until mUnk190C is cleared

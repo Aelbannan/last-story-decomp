@@ -58,7 +58,7 @@ public:
 private:
     void fn_8043465C();           // 0x8043465C: looks for the area that the player is in
     void fn_804348C4();           // 0x804348C4: one frame of the item
-    void fn_80435684(int state);  // 0x80435684: sets mUnk11C
+    void SetState(int state);     // 0x80435684, name descriptive: sets mUnk11C
     int fn_80435908();            // 0x80435908: chooses the point of the item, 0 if there is none
 
     atn::EfpFile mUnkF4;                // +0xF4, EFP

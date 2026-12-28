@@ -157,7 +157,7 @@ void DropItem::LoopExecute() {
                 if (bullet.IsUnk200000()) {
                     continue;
                 }
-                if (atn::fn_80011220(bullet.GetUnk20().GetSquareLength()) < FLT_EPSILON) {
+                if (atn::Abs(bullet.GetUnk20().GetSquareLength()) < FLT_EPSILON) {
                     continue;
                 }
                 atn::ColliSegment line;
@@ -167,7 +167,7 @@ void DropItem::LoopExecute() {
                 capsule.mRadius = 3.5f;
                 capsule.mStart = mPosition + atn::Vector3(0.0f, 3.5f, 0.0f);
                 capsule.mEnd = mPosition + atn::Vector3(0.0f, 11.0f, 0.0f);
-                if (atn::fn_80051BC4(line, capsule)) {
+                if (atn::IsOverlap(line, capsule)) {
                     isTaken = 1;
                 }
             }
@@ -182,7 +182,7 @@ void DropItem::LoopExecute() {
                 fn_8040B200();
             } else {
                 if (mUnk190 != 0) {
-                    player->fn_80161570(492, 0, 0, -1.0f, -1.0f);
+                    player->StartOneMotion(492, 0, 0, -1.0f, -1.0f);
                     player->mModel.SetMotionSpeed(0, 0.4f);
                 }
                 if (mUnk29C == 0xFF) {
@@ -286,7 +286,7 @@ void DropItem::LoopExecute() {
         }
         if (isDone == true) {
             mState = 8;
-            lbl_8087F610->fn_804F5CA0(mUnk2A0);
+            lbl_8087F610->ReleasePending(mUnk2A0);
         }
         break;
     }
@@ -310,7 +310,7 @@ void DropItem::Draw() {
         mUnk19C.fn_8044F96C();
     }
     if (GetCurrentModel() != 0) {
-        fn_803ED774(GetCurrentModel());
+        DrawModel(GetCurrentModel());
     }
     mUnk290.FreezeTask();
     mUnk290.SetTimer(10.0f);
@@ -320,7 +320,7 @@ void DropItem::Draw() {
     }
     if (mUnk164 > 0.0f) {
         const atn::Camera& camera = GameTask::instance_->mCamera.mCamera;
-        float distance = (mPosition - camera.GetPosition()).fn_8000D3A4();
+        float distance = (mPosition - camera.GetPosition()).GetLength();
         atn::Vector3 position = mPosition + mUnk184;
         atn::Vector3 rotation(0.0f, camera.fn_80116E6C().y, 0.0f);
         unsigned int color = mColor.ToArgb();
@@ -332,7 +332,7 @@ void DropItem::Draw() {
         } else if (mUnk19C.IsUnkB()) {
             atn::swprintf(text, L"\0");
         } else {
-            Inventory::fn_80444CF8(text, mUnk158, mUnk15C, mUnk17C);
+            Inventory::GetItemMessage(text, mUnk158, mUnk15C, mUnk17C);
         }
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
         if (0.0f <= screen.z && screen.z <= 1.0f) {
@@ -442,8 +442,8 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
         }
         if (mUnk180 != 0) {
             atn::Vector3 hit;
-            if (lbl_8087EE98->fn_8004ECC0(&hit, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
-                                          mPosition + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->FindSegmentHitPosition(&hit, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
+                                                     mPosition + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0)) {
                 mPosition = hit;
                 mPosition.y += 0.5f;
             }

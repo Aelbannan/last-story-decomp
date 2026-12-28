@@ -9,18 +9,18 @@
 
 // The game also computes the rotation of dir with the general helper and never reads it.
 void fn_800A73A4(atn::Vector3& out, atn::Vector3& dir) {
-    if (atn::fn_80011220(dir.x) < FLT_EPSILON) {
+    if (atn::Abs(dir.x) < FLT_EPSILON) {
         out.y = dir.z > 0.0f ? M_PI / 2 : -M_PI / 2;
         out.z = 0.0f;
     } else if (dir.x < 0.0f) {
         out.y = -atan2f(dir.z, -dir.x);
         atn::Vector3 v = dir * atn::RotMatrixY(out.y);
-        atn::Vector3 rotation = atn::fn_80011034(dir);
+        atn::Vector3 rotation = atn::GetRotationFromDirection(dir);
         out.z = atan2f(v.y, v.x);
     } else {
         out.y = -atan2f(dir.z, dir.x);
         atn::Vector3 v = dir * atn::RotMatrixY(-out.y);
-        atn::Vector3 rotation = atn::fn_80011034(dir);
+        atn::Vector3 rotation = atn::GetRotationFromDirection(dir);
         out.z = atan2f(v.y, v.x);
     }
     out.x = 0.0f;
@@ -44,7 +44,7 @@ void PBoneBasic::ResetLength() {
     Vector3 pos1;
     pos0 = mModel->GetNodeMatrix(mNodeNo)->GetTranslation();
     pos1 = mModel->GetNodeMatrix(mChildNodeNo)->GetTranslation();
-    mLength = (pos1 - pos0).fn_8000D3A4();
+    mLength = (pos1 - pos0).GetLength();
     mDirection = (pos1 - pos0).GetNormalize();
     ResetDirection();
 }
@@ -71,7 +71,7 @@ void PBoneBasic::Update() {
 
     Vector3 rot(0.0f, 0.0f, 0.0f);
     Vector3 localDir = mDirection.GetNormalize();
-    localDir.fn_80011410(invRotMtx);
+    localDir.Transform(invRotMtx);
     fn_800A73A4(rot, localDir);
 
     if (rot.y < mMinAngle.y) {
@@ -89,14 +89,14 @@ void PBoneBasic::Update() {
 
     Vector3 axis(1.0f, 0.0f, 0.0f);  // not used, but the game stores it
     mDirection = Vector3(1.0f, 0.0f, 0.0f);
-    mDirection.fn_80011410(EulerMatrix(rot));
-    mDirection.fn_80011410(rotMtx);
+    mDirection.Transform(EulerMatrix(rot));
+    mDirection.Transform(rotMtx);
     mDirection *= mLength;
 
     Matrix3x4 boneRot;
     boneRot.SetIdentity();
-    boneRot.fn_80149624(rot.y);
-    boneRot.fn_80144ED4(rot.z);
+    boneRot.RotateY(rot.y);
+    boneRot.RotateZ(rot.z);
     *nodeMtx = *nodeMtx * boneRot;
     nodeMtx->SetTranslation(pos);
 
@@ -120,13 +120,13 @@ void PBoneBasic::UpdateForce() {
 
     float gravity = 0.0333f * (9.8f * (0.1f * mWeight));
     Vector3 dir = mDirection + mVelocity;
-    dir.fn_800F7FF0();
+    dir.Normalize();
 
     Vector3 cross = dir.CrossProduct(Vector3(0.0f, -1.0f, 0.0f));
     if (cross.GetSquareLength() > 0.0001f) {
         Vector3 tangent = cross.CrossProduct(dir);
         Vector3 tangentNorm = tangent.GetNormalize();
-        float dot = Vector3(0.0f, -1.0f, 0.0f).fn_801A03E8(tangentNorm);
+        float dot = Vector3(0.0f, -1.0f, 0.0f).Dot(tangentNorm);
         Vector3 add = tangentNorm * (gravity * dot);
         mVelocity += add;
     }
@@ -172,19 +172,19 @@ void PBoneBasic::DebugDraw() {
     DrawHelper::instance_->DrawLineSphere(childMtx->GetTranslation(), 0.1f, 0.0f, 0xFFFFFFFF);
 
     Vector3 axis(1.0f, 0.0f, 0.0f);
-    axis.fn_80011410(rotMtx);
-    DrawHelper::instance_->fn_800638B0(nodeMtx->GetTranslation(), nodeMtx->GetTranslation() + axis * 3.0f, 0.0f, 1.0f,
-                                       0xFFFF0000);
+    axis.Transform(rotMtx);
+    DrawHelper::instance_->DrawArrow(nodeMtx->GetTranslation(), nodeMtx->GetTranslation() + axis * 3.0f, 0.0f, 1.0f,
+                                     0xFFFF0000);
 
     axis.Set(0.0f, 1.0f, 0.0f);
-    axis.fn_80011410(rotMtx);
-    DrawHelper::instance_->fn_800638B0(nodeMtx->GetTranslation(), nodeMtx->GetTranslation() + axis * 3.0f, 0.0f, 1.0f,
-                                       0xFF00FF00);
+    axis.Transform(rotMtx);
+    DrawHelper::instance_->DrawArrow(nodeMtx->GetTranslation(), nodeMtx->GetTranslation() + axis * 3.0f, 0.0f, 1.0f,
+                                     0xFF00FF00);
 
     axis.Set(0.0f, 0.0f, 1.0f);
-    axis.fn_80011410(rotMtx);
-    DrawHelper::instance_->fn_800638B0(nodeMtx->GetTranslation(), nodeMtx->GetTranslation() + axis * 3.0f, 0.0f, 1.0f,
-                                       0xFF0000FF);
+    axis.Transform(rotMtx);
+    DrawHelper::instance_->DrawArrow(nodeMtx->GetTranslation(), nodeMtx->GetTranslation() + axis * 3.0f, 0.0f, 1.0f,
+                                     0xFF0000FF);
 }
 
 void PBoneBasic::SetMindows(MindowsFolder* folder) {
@@ -217,17 +217,17 @@ void PBoneOutForce::UpdateForce() {
 
     float gravity = 0.0333f * (9.8f * (0.1f * mWeight));
     Vector3 dir = mDirection + mVelocity;
-    dir.fn_800F7FF0();
+    dir.Normalize();
 
     Vector3 boneDir = (childMtx->GetTranslation() - nodeMtx->GetTranslation()).GetNormalize();
-    boneDir.fn_800F7FF0();
+    boneDir.Normalize();
 
     Vector3 cross = dir.CrossProduct(boneDir);
     cross = cross.CrossProduct(dir);
     if (!cross.IsZero()) {
-        cross.fn_800F7FF0();
+        cross.Normalize();
     }
-    float dot = boneDir.fn_801A03E8(cross);
+    float dot = boneDir.Dot(cross);
     cross *= gravity * dot;
     mVelocity += cross;
     mVelocity *= 0.9f;

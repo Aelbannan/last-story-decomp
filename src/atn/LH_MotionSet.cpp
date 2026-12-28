@@ -34,7 +34,7 @@ void LoadMotionSet::VFunc01() {
                     }
                 }
                 if (ok) {
-                    mRefHolder.fn_80470528();
+                    mRefHolder.Release();
                     SetState(3);
                 }
             }
@@ -60,7 +60,7 @@ void LoadMotionSet::fn_80476ED4() {
                 }
             } else if (strcmp(cell, "PACK") == 0) {
                 if (mUnk70 == 0) {
-                    mRefHolder.fn_80470364(csv.GetNextCell(), 0, 0, 1);
+                    mRefHolder.Load(csv.GetNextCell(), 0, 0, 1);
                 }
             }
         }

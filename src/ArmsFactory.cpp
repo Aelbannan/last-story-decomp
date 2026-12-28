@@ -6,7 +6,7 @@
 // The file name is descriptive.
 
 Arms* fn_800457A4(int category, int number, int c, CharaTask* owner, int e) {
-    if (category < 3 && fn_80206B14(category, number) == 0) {
+    if (category < 3 && GetArmsParam(category, number) == 0) {
         return 0;
     }
     Arms* arms = 0;

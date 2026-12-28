@@ -23,20 +23,20 @@ public:
 
     CharaPointMove();
 
-    void fn_8012539C();                 // back to no destination
+    void Reset();                       // 0x8012539C, name descriptive: back to no destination
     bool fn_80125474() const;           // is the destination usable
-    int fn_801255C8();                  // starts the way to the destination that was set
-    void fn_80126214();                 // per-frame update
-    void fn_80127D8C(int a, int b, int c);  // stops; the arguments go to CharaTask::fn_8016EB48
+    int Start();                        // 0x801255C8, name descriptive: starts the way to the destination that was set
+    void Update();                      // 0x80126214, name descriptive: per-frame update
+    void Stop(int a, int b, int c);  // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::fn_8016EB48
     float fn_801279E8() const;          // distance to the destination
     bool fn_80127EF4();                 // stops unless bit 0 of mUnk48 is set
     void fn_80128090();                 // sets the same destination again
     // Each sets a destination. position is the present position, flags goes to mUnk48.
-    void fn_80128508(int no, const atn::Vector3& position, int flags);           // point of GameScene::mUnk98, from 1
+    void SetPoint(int no, const atn::Vector3& position, int flags);              // 0x80128508, name descriptive: point of GameScene::mUnk98, from 1
     void fn_801286F0(int no, const atn::Vector3& position, int flags);           // point of GameScene::mUnkAC, from 1
-    void fn_80128818(int id, const atn::Vector3& position, int flags);           // gs::WarpPoint by id
-    void fn_80128930(CharaTask* target, const atn::Vector3& position, int flags);
-    void fn_80128A30(const atn::Vector3& target, const atn::Vector3& position, float a, int flags);
+    void SetWarpPoint(int id, const atn::Vector3& position, int flags);          // 0x80128818, name descriptive: gs::WarpPoint by id
+    void SetTarget(CharaTask* target, const atn::Vector3& position, int flags);  // 0x80128930, name descriptive
+    void SetPosition(const atn::Vector3& target, const atn::Vector3& position, float a, int flags);  // 0x80128A30, name descriptive
     void fn_80128B20(CharaTask* target, const atn::Vector3& position, float distance, int flags);
     void fn_80128C08(CharaTask* target, const atn::Vector3& position, float a, int flags);
     bool fn_80128CF8() const;           // can the owner walk to the destination in a straight line
@@ -46,7 +46,7 @@ public:
     // Position of the point no for the owner. Inlined at every use; the name is descriptive.
     atn::Vector3 GetPointPosition(int no) const;
 
-    // Inlined at every use, like CharaTask::fn_8013C404; the name is descriptive.
+    // Inlined at every use, like CharaTask::CheckFlag; the name is descriptive.
     bool HasFlag(unsigned int mask) const { return (mUnk48 & mask) == mask; }
 
     // Weak functions in the game, names unknown.

@@ -47,7 +47,7 @@ inline void Em303KrakenFoot::ReleaseTarget() {
         atn::Vector3 start = mPosition;
         start.y = end.y;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0)) {
             entry.mPosition += entry.mUnk28;
             mUnk14D0->mPosition = entry.mPosition;
         }
@@ -60,7 +60,7 @@ inline void Em303KrakenFoot::StartStagger() {
     StartMotion(51, 0.0f, 0, 1);
     if (mUnk14D0 != 0) {
         if (mUnk14D0->IsUnkD()) {
-            mUnk14D0->fn_8015AC48(-1);
+            mUnk14D0->StartRelease(-1);
         }
         ReleaseTarget();
     }
@@ -99,7 +99,7 @@ bool Em303KrakenFoot::fn_802E2328() const {
 
 float Em303KrakenFoot::fn_802E2360() {
     float shake = 0.0f;
-    float rate = (60.0f - (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).fn_8000D3A4()) / 60.0f;
+    float rate = (60.0f - (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength()) / 60.0f;
     if (rate > 0.0f) {
         if (mActionMode == 2 && mModel.mMotionSets[0].mMotionNo == 47 && 10.0f < mModel.GetMotionFrame(0) &&
             mModel.GetMotionFrame(0) < 20.0f) {
@@ -248,11 +248,11 @@ void Em303KrakenFoot::LoopExecute() {
                 } else {
                     switch (mUnk14C0) {
                     case 1:
-                        fn_80170A20(mUnk14CC, -1.0f, 0);
+                        MoveToChara(mUnk14CC, -1.0f, 0);
                         break;
                     case 3:
                         if (mBasePoint != 0) {
-                            fn_8017039C(mBasePoint->mId, 0);
+                            MoveToWarpPoint(mBasePoint->mId, 0);
                         }
                         break;
                     }
@@ -320,7 +320,7 @@ void Em303KrakenFoot::UpdateDamageSphere() {
     DamageSphere sphere;
     sphere.mRadius = mUnk5B0;
     sphere.mPosition = mPosition + mUnk5A4;
-    if (mStatus.mUnkE8.fn_801404E0(0x40)) {
+    if (mStatus.mUnkE8.CheckParamFlag(0x40)) {
         sphere.mPosition.y -= sphere.mRadius;
     } else {
         sphere.mPosition.y += sphere.mRadius;
@@ -368,16 +368,16 @@ void Em303KrakenFoot::fn_802E37DC() {
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 move = mPointMove.mUnk58;
-        power = move.fn_8000D3A4();
+        power = move.GetLength();
         if (power > 0.0001f) {
-            rotation = atn::fn_80011034(move.GetNormalize());
+            rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
         if (mActionMode == 11) {
             atn::Vector3 diff = mUnk1504->mPosition - mPosition;
             diff.y = 0.0f;
-            if (diff.fn_8000D3A4() < 70.0f) {
+            if (diff.GetLength() < 70.0f) {
                 power = 0.0f;
                 speed = 0.0f;
                 rotation = mRotation;
@@ -410,7 +410,7 @@ void Em303KrakenFoot::fn_802E3B24() {
         if (isFree && mUnk14BC > 30) {
             atn::Vector3 diff = mUnk14CC->GetPosition() - mPosition;
             diff.y = 0.0f;
-            if (diff.fn_8000D3A4() < 30.0f) {
+            if (diff.GetLength() < 30.0f) {
                 fn_802E4D6C();
             }
         }
@@ -418,7 +418,7 @@ void Em303KrakenFoot::fn_802E3B24() {
     }
     case 1:
         if (mUnk14CC != 0) {
-            float distance = (mUnk14CC->GetPosition() - mPosition).fn_8000D3A4();
+            float distance = (mUnk14CC->GetPosition() - mPosition).GetLength();
             switch (mUnk14C4) {
             case 12:
                 if (distance < 60.0f) {
@@ -454,7 +454,7 @@ void Em303KrakenFoot::fn_802E3B24() {
         if (mBasePoint != 0) {
             atn::Vector3 diff = mBasePoint->mPosition - mPosition;
             diff.y = 0.0f;
-            if (diff.fn_8000D3A4() < 5.0f) {
+            if (diff.GetLength() < 5.0f) {
                 fn_802E554C(5);
                 mUnk14C0 = 0;
             }
@@ -468,7 +468,7 @@ void Em303KrakenFoot::fn_802E3B24() {
 
 void Em303KrakenFoot::fn_802E3D60() {
     ChangeActionMode(7);
-    fn_8016E4C4(1);
+    SetVisible(1);
     mColliCapsule.SetFlags(1);
     PlayModelEfp();
     if (mBasePoint != 0) {
@@ -508,7 +508,7 @@ bool Em303KrakenFoot::CanCatch(CharaTask* target) {
 
 void Em303KrakenFoot::fn_802E3EE8() {
     atn::Vector3 diff(mUnk14CC->mPosition.x - mPosition.x, 0.0f, mUnk14CC->mPosition.z - mPosition.z);
-    float angle = atn::fn_80011034(diff).y;
+    float angle = atn::GetRotationFromDirection(diff).y;
     if (mUnk14D0 == 0 && mModel.GetMotionFrame(0) >= 22.0f) {
         mRotation.y = angle;
         if (CanCatch(mUnk14CC)) {
@@ -526,7 +526,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
                     }
                 }
                 if (GameVoice::instance_ != 0) {
-                    GameVoice::instance_->fn_803EA77C(mUnk14D0, 42, 0, 1.0f, 10.0f);
+                    GameVoice::instance_->PlayBattleVoice(mUnk14D0, 42, 0, 1.0f, 10.0f);
                 }
             }
         } else {
@@ -543,7 +543,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
         if (!mUnk14D0->IsUnkI()) {
             StartStagger();
         } else {
-            mUnk14D0->fn_8015E7A0(-fn_8014052C(), -1, 0);
+            mUnk14D0->StartKnockdown(-GetFront(), -1, 0);
             StartHoldEnd();
         }
     }
@@ -569,21 +569,21 @@ void Em303KrakenFoot::fn_802E470C() {
     } else {
         atn::Vector3 diff = mUnk1504->mPosition - mPosition;
         diff.y = 0.0f;
-        float distance = diff.fn_8000D3A4() - 70.0f;
-        diff.fn_800F7FF0();
+        float distance = diff.GetLength() - 70.0f;
+        diff.Normalize();
         if (distance > 0.0001f) {
             if (distance > 2.0f) {
                 distance = 2.0f;
             }
             mPosition += diff * distance;
         }
-        atn::Vector3 direction = fn_8014052C();
+        atn::Vector3 direction = GetFront();
         direction.y = 0.0f;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         atn::Vector3 back = atn::RotMatrix('y', M_PI) * diff.GetNormalize();
         float limit = cos(10.0f * (float)M_PI / 180.0f);
-        if (direction.fn_801A03E8(back) < limit) {
-            if (atn::NormalizeAngle(acos(direction.fn_801A03E8(back))) < 0.0f) {
+        if (direction.Dot(back) < limit) {
+            if (atn::NormalizeAngle(acos(direction.Dot(back))) < 0.0f) {
                 mRotation.y += 10.0f * (float)M_PI / 180.0f;
             } else {
                 mRotation.y -= 10.0f * (float)M_PI / 180.0f;
@@ -596,7 +596,7 @@ void Em303KrakenFoot::fn_802E4D6C() {
     ChangeActionMode(12);
     StartMotion(322, 0.0f, 0, 1);
     atn::Vector3 diff(mUnk14CC->mPosition.x - mPosition.x, 0.0f, mUnk14CC->mPosition.z - mPosition.z);
-    float angle = atn::fn_80011034(diff).y;
+    float angle = atn::GetRotationFromDirection(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -607,7 +607,7 @@ void Em303KrakenFoot::fn_802E500C() {
     ChangeActionMode(13);
     StartMotion(333, 0.0f, 0, 1);
     atn::Vector3 diff(mUnk14CC->mPosition.x - mPosition.x, 0.0f, mUnk14CC->mPosition.z - mPosition.z);
-    float angle = atn::fn_80011034(diff).y;
+    float angle = atn::GetRotationFromDirection(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -618,7 +618,7 @@ void Em303KrakenFoot::fn_802E52AC() {
     ChangeActionMode(14);
     StartMotion(325, 0.0f, 0, 1);
     atn::Vector3 diff(mUnk14CC->mPosition.x - mPosition.x, 0.0f, mUnk14CC->mPosition.z - mPosition.z);
-    float angle = atn::fn_80011034(diff).y;
+    float angle = atn::GetRotationFromDirection(diff).y;
     if (mModel.GetMotionFrame(0) < 10.0f) {
         return;
     }
@@ -657,7 +657,7 @@ void Em303KrakenFoot::fn_802E55B0(int type) {
     }
     if (mUnk14D0 != 0) {
         if (mUnk14D0->IsUnkD()) {
-            mUnk14D0->fn_8015AC48(-1);
+            mUnk14D0->StartRelease(-1);
         }
         ReleaseTarget();
     }
@@ -671,7 +671,7 @@ void Em303KrakenFoot::vfunc57() {
             mUnk1434--;
         } else {
             mUnk12A6_80 = 1;
-            fn_801765D8();
+            Deactivate();
             fn_800EE360();
         }
     } else {

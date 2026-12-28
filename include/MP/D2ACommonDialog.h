@@ -25,17 +25,17 @@ public:
     virtual void LoopExecute();                   // 0x804AD8CC
     virtual void Draw();                          // 0x804ADB60
 
-    bool fn_804AC734() const;                                     // 0x804AC734, was the dialog answered
+    bool IsAnswered() const;                                      // 0x804AC734, name descriptive, was the dialog answered
     bool fn_804AC79C() const;                                     // 0x804AC79C
     bool fn_804AC7EC() const;                                     // 0x804AC7EC
-    void fn_804AC83C(int loop, float step, int type);             // 0x804AC83C, opens the notice
+    void OpenNotice(int loop, float step, int type);              // 0x804AC83C, name descriptive, opens the notice
     void fn_804AC96C(int loop, float step, int cursor, int type);  // 0x804AC96C, opens the yes/no dialog
-    void fn_804ACAF8();                                           // 0x804ACAF8
+    void Close();                                                 // 0x804ACAF8, name descriptive
     void fn_804ACD10();                                           // 0x804ACD10
     void fn_804ACDBC();                                           // 0x804ACDBC
     void fn_804ACE68();                                           // 0x804ACE68, clears the texts
-    void fn_804AD000(const wchar_t* text, int line);              // 0x804AD000, sets one line of its text
-    void fn_804AD1EC(const wchar_t* text);                        // 0x804AD1EC
+    void SetTextLine(const wchar_t* text, int line);              // 0x804AD000, name descriptive, sets one line of its text
+    void SetText(const wchar_t* text);                            // 0x804AD1EC, name descriptive
     void fn_804AD738();                                           // 0x804AD738
 
     bool IsClosed() const { return mUnk4C == 0; }  // 0x804D6000

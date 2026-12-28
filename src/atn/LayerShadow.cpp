@@ -74,9 +74,9 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
     Vector3 position = center + (2.0f * distance) * direction;
     Vector3 target = center;
     Vector3 up(0.0f, 1.0f, 0.0f);
-    if (fabsf(direction.fn_801A03E8(Vector3(0.0f, 1.0f, 0.0f))) > 0.99f) {
+    if (fabsf(direction.Dot(Vector3(0.0f, 1.0f, 0.0f))) > 0.99f) {
         up = Vector3(0.0f, 0.0f, 1.0f);
-        if (fabsf(direction.fn_801A03E8(Vector3(0.0f, 0.0f, 1.0f))) > 0.99f) {
+        if (fabsf(direction.Dot(Vector3(0.0f, 0.0f, 1.0f))) > 0.99f) {
             up = Vector3(1.0f, 0.0f, 0.0f);
         }
     }
@@ -115,7 +115,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
     if (direction.IsZero()) {
         direction = Vector3(1.0f, -1.0f, 1.0f).GetNormalize();
     }
-    direction.fn_800F7FF0();
+    direction.Normalize();
 
     AABB bounds;
     bounds.mMin = Vector3(1e16f, 1e16f, 1e16f);
@@ -165,9 +165,9 @@ void LayerShadow::vfunc2(RenderNode* list) {
     if (RenderConfig::instance_->mShadowDebug != 0) {
         mBounds.fn_8006FE08(0xFFFFFF00);
         DrawHelper::instance_->DrawLine(mUnk268.GetPosition(), mUnk268.GetTarget(), 0.0f, 0xFFFF0000);
-        DrawHelper::instance_->fn_800638B0(mUnk268.GetPosition(),
-                                           mUnk268.GetPosition() + (mUnk268.GetTarget() - mUnk268.GetPosition()) * 0.25f,
-                                           0.0f, 2.0f, 0xFFFF0000);
+        DrawHelper::instance_->DrawArrow(mUnk268.GetPosition(),
+                                         mUnk268.GetPosition() + (mUnk268.GetTarget() - mUnk268.GetPosition()) * 0.25f,
+                                         0.0f, 2.0f, 0xFFFF0000);
 
         // The edges of the volume that the camera sees. farScale is the size of the far plane in relation to the near
         // one, like in Frustum::fn_8004F5B8.
@@ -204,7 +204,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
         corners[7].y = farScale * bottom;
         corners[7].z = -farClip;
         for (int i = 0; i < 8; i++) {
-            corners[i].fn_80011410(mUnk268.GetInverseViewMtx());
+            corners[i].Transform(mUnk268.GetInverseViewMtx());
         }
         DrawHelper::instance_->DrawLine(corners[0], corners[1], 0.0f, 0xFF00FF00);
         DrawHelper::instance_->DrawLine(corners[1], corners[2], 0.0f, 0xFF00FF00);
@@ -225,7 +225,7 @@ void LayerShadow::vfunc5() {
     int width = RenderConfig::Order()->GetMapWidth();
     int height = RenderConfig::Order()->GetMapHeight();
     lbl_8087EFB0 = 1;
-    mUnk45C = PostFxManager::GetInstance()->fn_800A96AC(width, height, GX_TF_RGB565);
+    mUnk45C = PostFxManager::GetInstance()->AllocTextureBuffer(width, height, GX_TF_RGB565);
     GXInitTexObj(&mUnk460, mUnk45C, width, height, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mUnk460, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXInitTexObj(&mUnk480, RenderManager::Order()->mDepthBuffer, width, height, GX_TF_IA8, GX_CLAMP, GX_CLAMP,
@@ -282,7 +282,7 @@ void LayerShadow::vfunc6() {
     GXInitTexObj(&mUnk460, mUnk45C, width / 2, height / 2, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXPixModeSync();
     lbl_8087EFB0 = 0;
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->ResetViewport();
     GXSetColorUpdate(GX_TRUE);
     RenderManager::Order()->SetCamera(mUnk074);
 

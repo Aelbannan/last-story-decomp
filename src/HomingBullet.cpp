@@ -93,19 +93,19 @@ void HomingBullet::vfunc2() {
                 }
             }
             atn::Vector3 to = goal - mPosition;
-            float distance = to.fn_8000D3A4();
-            to.fn_800F7FF0();
+            float distance = to.GetLength();
+            to.Normalize();
             atn::Vector3 direction = mVelocity;
-            float speed = direction.fn_8000D3A4();
-            direction.fn_800F7FF0();
-            float dot = direction.fn_801A03E8(to);
+            float speed = direction.GetLength();
+            direction.Normalize();
+            float dot = direction.Dot(to);
             if (dot >= cosf(mUnkC4)) {
                 mVelocity = to * mSpeed;
                 mUnkC4 = 0.0f;
             } else {
-                atn::Vector3 axis = to.fn_8013C394(direction);
+                atn::Vector3 axis = to.Cross(direction);
                 if (!axis.IsZero()) {
-                    direction.fn_80011410(atn::RotMatrix(axis, -mUnkC4));
+                    direction.Transform(atn::RotMatrix(axis, -mUnkC4));
                 }
                 mVelocity = direction * mSpeed;
                 mUnkC4 = MIN(mHoming.mUnk10, mUnkC4 + mHoming.mUnk10 * 0.1f);
@@ -122,7 +122,7 @@ void HomingBullet::vfunc2() {
             mSpeed = limit;
         }
     }
-    fn_8010F4BC();
+    UpdateMatrix();
     if ((mFlags & 0x200000) != 0x200000) {
         if (mUnk84 == 0) {
             if (mParam.mSkill->mUnk02 == 6) {
@@ -153,19 +153,19 @@ void HomingBullet::fn_80441E8C(const atn::Vector3& direction, CharaTask* owner, 
     mHoming.mUnk14 = 300.0f;
     mHoming.mUnk18 = 5.0f;
     mFlags &= ~0x200000;
-    fn_8010F4BC();
+    UpdateMatrix();
 }
 
 int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
     if ((mFlags & 0x100) == 0x100 && chara->IsUnkD() && (chara->mUnk12A7_20 || chara->mType != 0)) {
         atn::Vector3 direction = mVelocity;
         direction.y = 0.0f;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         int type = chara->GetMagicGuardType(mOwner, mParam.mSkill, position, direction);
         if (type != 0) {
             atn::Vector3 textPosition;
-            if (chara->fn_80148B0C(0) != 0) {
-                textPosition = chara->fn_80148B0C(0)->mPosition;
+            if (chara->GetDamageSphere(0) != 0) {
+                textPosition = chara->GetDamageSphere(0)->mPosition;
             } else {
                 textPosition = chara->mPosition;
             }
@@ -173,7 +173,7 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
             unsigned int flags = 0x80008;
             Battle::ApplyResult result;
             result.mKind = 1;
-            BattleTask::instance_->fn_80108C10(result, textPosition, mOwner, chara, flags, 0);
+            BattleTask::instance_->PopupDamage(result, textPosition, mOwner, chara, flags, 0);
             if (type == 2) {
                 int condition = 0x2F;
                 if (chara->IsPlayer()) {
@@ -182,10 +182,10 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                 BattleTask::instance_->fn_8010CF28(condition, chara, mOwner);
                 chara->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlHitBackBullet(chara, -mVelocity, this));
                 mVelocity.Set(0.0f, 0.55f, 0.0f);
-                mPosition = chara->mPosition + chara->fn_8014052C() * 8.0f;
+                mPosition = chara->mPosition + chara->GetFront() * 8.0f;
                 mPosition.y += 13.0f;
                 mHoming.mUnk14 = 0.0f;
-                fn_8010F4BC();
+                UpdateMatrix();
                 mFlags |= 0x200000;
             } else if (type == 4) {
                 CharaTask* target = mOwner;
@@ -195,10 +195,10 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                 if (target != 0) {
                     atn::Vector3 back = mVelocity;
                     back.y = 0.0f;
-                    back.fn_800F7FF0();
-                    back.fn_80011410(atn::RotMatrixY((float)M_PI));
+                    back.Normalize();
+                    back.Transform(atn::RotMatrixY((float)M_PI));
                     back.y = 0.3f;
-                    back.fn_800F7FF0();
+                    back.Normalize();
                     mHoming.mSpeed = 1.5f;
                     mHoming.mUnk18 = 0.0f;
                     mHoming.mUnk04 = 0.18f;
@@ -213,8 +213,8 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                             mHoming.mTarget = mOwner;
                         }
                         atn::Vector3 way(5.0f, 0.0f, 1.0f);
-                        way.fn_80011410(atn::RotMatrixZ(atn::math::DegreeToRadian(angle * i)));
-                        way.fn_80011410(atn::EulerMatrix(atn::fn_80011034(back)));
+                        way.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(angle * i)));
+                        way.Transform(atn::EulerMatrix(atn::GetRotationFromDirection(back)));
                         atn::Vector3 start = position + back * 5.0f;
                         int skillId = 1517;
                         if (mParam.mSkill->mUnk74[0] > 0.5f) {
@@ -241,17 +241,17 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                 }
                 BattleTask::instance_->fn_8010CF28(condition, chara, mOwner);
                 atn::Vector3 back = mVelocity;
-                back.fn_800F7FF0();
+                back.Normalize();
                 back.x *= -1.0f;
                 back.z *= -1.0f;
                 back.y = type == 3 ? 0.01f : 1.0f;
-                back.fn_800F7FF0();
-                back *= mVelocity.fn_8000D3A4();
+                back.Normalize();
+                back *= mVelocity.GetLength();
                 mVelocity = back;
                 mPosition = position;
                 mFlags |= 0x200;
                 mHoming.mUnk14 = 0.0f;
-                fn_8010F4BC();
+                UpdateMatrix();
                 if (type == 1) {
                     float power = BattleTask::instance_->fn_8010B250(
                         mParam.mSkill->mEffect.mUnk28 - chara->mStatus.mUnkE8.mUnk34, 0);

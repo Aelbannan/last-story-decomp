@@ -14,7 +14,7 @@ extern MP::D2AMpMenuResult* lbl_8087F5E4;
 namespace MP {
 
 // Result of a match. sizeof 0x1A8. Creator 0x804C566C, constructor 0x804C56D4, destructor 0x804C5CE8, vtable
-// 0x80790EB0. The class name is from RTTI; member names are descriptive, method names are unknown and keep their
+// 0x80790EB0. The class name is from RTTI; member names are descriptive, method names are descriptive or keep their
 // address.
 class D2AMpMenuResult : public atn::Task {
 public:
@@ -46,7 +46,7 @@ public:
     virtual void Slot6();        // slot 6, 0x804C66CC
 
     void fn_804C5E1C();                 // 0x804C5E1C: starts
-    void fn_804C5E9C(int state);        // 0x804C5E9C: next state
+    void SetState(int state);           // 0x804C5E9C, name descriptive: next state
     void fn_804C6888(int seconds);      // 0x804C6888: clears a text, the argument is not used
     void fn_804C7C34(int exp, int, int);  // 0x804C7C34: texts of a new title
     bool fn_804C8204() const;           // 0x804C8204: nothing to wait for

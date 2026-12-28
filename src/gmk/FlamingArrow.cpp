@@ -141,23 +141,23 @@ void FlamingArrow::LoopExecute() {
             atn::Vector3 start(mArrows[i].mUnk3D4);
             atn::Vector3 end(mArrows[i].mUnk3D4 + mArrows[i].mUnk3E0);
             atn::ColliEntry entry;
-            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000004, 0, 0) != 0) {
+            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000004, 0, 0) != 0) {
                 mArrows[i].mUnk3D4 = entry.mUnk04;
                 mArrows[i].mUnk3D0 = 2;
                 mArrows[i].mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
                 mArrows[i].mModel.SetMotionSpeed(0, 1.0f);
                 atn::Vector3 hitPos(entry.mUnk04);
-                atn::Vector3 hitRot(0.0f, atn::fn_80011034(entry.mUnk28).y, 0.0f);
+                atn::Vector3 hitRot(0.0f, atn::GetRotationFromDirection(entry.mUnk28).y, 0.0f);
                 int type = 1;
                 if (entry.mOwner != 0 && entry.mOwner->fn_801A03F4() != 0) {
                     type = 2;
-                } else if (entry.mUnk28.fn_801A03E8(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
+                } else if (entry.mUnk28.Dot(atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.8660254f) {
                     type = 0;
                 }
                 atn::EffectManager::GetInstance()->GroupClear(&mArrows[i].mModel, 0, 1);
-                atn::EffectManager::GetInstance()->fn_800F7FA8(&mArrows[i].mModel, 1);
+                atn::EffectManager::GetInstance()->SetGroup(&mArrows[i].mModel, 1);
                 atn::EffectManager::GetInstance()->PlayEfp(mUnk2444[type], &mArrows[i].mModel, 1);
-                atn::EffectManager::GetInstance()->fn_800F7FA8(&mArrows[i].mModel, 2);
+                atn::EffectManager::GetInstance()->SetGroup(&mArrows[i].mModel, 2);
                 atn::EffectManager::GetInstance()->PlayEfp(mUnk2468[type], 0, hitPos, hitRot, 1.0f, -1, -1, 1);
                 static const char* const sUnk80752F18[3] = {
                     "SE_DG013_001_1",
@@ -171,10 +171,10 @@ void FlamingArrow::LoopExecute() {
             } else {
                 mArrows[i].mUnk3D4 = end;
             }
-            atn::Vector3 rot = atn::fn_80011034(mArrows[i].mUnk3E0);
+            atn::Vector3 rot = atn::GetRotationFromDirection(mArrows[i].mUnk3E0);
             atn::Matrix3x4 mtx = atn::TransMatrix(mArrows[i].mUnk3D4);
             mtx.Rotate(rot);
-            mArrows[i].mModel.fn_80316E38(mtx);
+            mArrows[i].mModel.SetMatrix(mtx);
             mArrows[i].mModel.CalcMatrixStack(0);
         } else if (mArrows[i].mUnk3D0 == 2) {
             mArrows[i].mModel.UpdateMotion(1);
@@ -221,24 +221,24 @@ void FlamingArrow::LoopExecute() {
         target = charas[rand() % charas.size()]->GetPosition();
     }
     atn::Vector3 offset(0.0f, 0.0f, mPoint->mFloatParams[0] * RANDOM_RATE());
-    offset.fn_80011410(atn::RotMatrixY(2.0f * (float)M_PI * RANDOM_RATE()));
+    offset.Transform(atn::RotMatrixY(2.0f * (float)M_PI * RANDOM_RATE()));
     target += offset;
     atn::Vector3 direction;
     float speed = skill->mEffect.mUnk38;
     if (skill->mUnk02 == 1) {
         direction = target - mPoint->mPosition;
         direction.y = 0.0f;
-        float time = direction.fn_8000D3A4() / speed;
+        float time = direction.GetLength() / speed;
         float height = mPoint->mPosition.y - target.y;
         float y = time * (-0.5f * Config::Order()->GetGravity()) - height / time;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         direction *= speed;
         direction.y = y;
-        speed = direction.fn_8000D3A4();
-        direction.fn_800F7FF0();
+        speed = direction.GetLength();
+        direction.Normalize();
     } else {
         direction = target - mPoint->mPosition;
-        direction.fn_800F7FF0();
+        direction.Normalize();
     }
     arrow->mUnk3D0 = 1;
     arrow->mUnk3D4 = mPoint->mPosition;
@@ -246,13 +246,13 @@ void FlamingArrow::LoopExecute() {
     arrow->mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
     arrow->mModel.SetMotionSpeed(0, 0.0f);
     arrow->mModel.UpdateMotion(1);
-    atn::Vector3 rot = atn::fn_80011034(arrow->mUnk3E0);
+    atn::Vector3 rot = atn::GetRotationFromDirection(arrow->mUnk3E0);
     atn::Matrix3x4 mtx = atn::TransMatrix(arrow->mUnk3D4);
     mtx.Rotate(rot);
-    arrow->mModel.fn_80316E38(mtx);
+    arrow->mModel.SetMatrix(mtx);
     arrow->mModel.CalcMatrixStack(0);
     arrow->mModel.fn_80417F1C(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-    atn::EffectManager::GetInstance()->fn_800F7FA8(&arrow->mModel, 0);
+    atn::EffectManager::GetInstance()->SetGroup(&arrow->mModel, 0);
     atn::EffectManager::GetInstance()->PlayEfp(mUnk2438, &arrow->mModel, 1);
 }
 

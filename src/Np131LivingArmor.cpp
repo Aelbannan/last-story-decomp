@@ -76,7 +76,7 @@ void Np131LivingArmor::ControlGimmickAction() {
     if (mCtrlMode != 6) {
         mActionMode = 0;
         if (mPosition.y > 90.0f) {
-            mUnk6B8 = fn_8014052C() * 3.0f;
+            mUnk6B8 = GetFront() * 3.0f;
         }
         fn_8016EB48(0, 0, 0);
         fn_8015495C(0, 1, 1, 1);
@@ -134,12 +134,12 @@ void Np131LivingArmor::LoopExecute() {
         } else {
             BattleTask::instance_->fn_80105BD8(&mModel);
             GimmickCommon* gimmick = ChooseGimmick();
-            fn_8016E4C4(0);
+            SetVisible(0);
             mUnk14DC = gimmick;
             mActionMode = 6;
             PlayStartEffect();
             mPosition.y += 4.0f;
-            fn_80144710();
+            CalcBaseMatrix();
             mStatus.ResetHpMp();
             mStatus.mHP = mUnk14EC;
             mAIData.mUnkC0 = 1;
@@ -166,7 +166,7 @@ void Np131LivingArmor::Draw() {
     sGimmickChecked = 0;
     DrawRegister();
     if (Config::instance_->mDrawCharaColli != 0) {
-        atn::DrawHelper::instance_->fn_80063484(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2.0f, 20, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawFan(mPosition.x, 3.0f + mPosition.y, mPosition.z, mRotation.y, 0.0f, 12.0f, (float)M_PI / 2.0f, 20, 0xFFFF0000);
     }
 }
 
@@ -204,7 +204,7 @@ void Np131LivingArmor::fn_80546B88() {
     if (squareLength > 625.0f) {
         direction.y = 0.0f;
     }
-    if (direction.fn_8000D3A4() < 4.0f) {
+    if (direction.GetLength() < 4.0f) {
         atn::EffectManager::instance_->GroupClear(&mUnk14B8, 0, 1);
         mUnk14DC->Slot26(1);
         mPosition = mUnk14DC->mPosition;
@@ -215,9 +215,9 @@ void Np131LivingArmor::fn_80546B88() {
         mColliCapsule.SetFlags(1);
         fn_8015495C(0, 1, 1, 1);
         mAIData.mUnkC0 = 1;
-        fn_80161570(2, 0, 0, -1.0f, -1.0f);
+        StartOneMotion(2, 0, 0, -1.0f, -1.0f);
         mModel.mMotionSets[0].mBlend = 1.0f;
-        fn_8016E4C4(1);
+        SetVisible(1);
         mUnk12A4_02 = 0;
         Update();
         atn::eff::nbEffGroup(0, 0);
@@ -225,11 +225,11 @@ void Np131LivingArmor::fn_80546B88() {
         mUnk14E4++;
         Update();
     } else {
-        direction.fn_800F7FF0();
+        direction.Normalize();
         float speed = mUnk14F0 > 30 ? 1.2f : 0.8f;
-        mPosition += direction * (speed * mStatus.fn_8012DB04());
-        mRotation = atn::fn_80011034(direction);
-        fn_80144710();
+        mPosition += direction * (speed * mStatus.GetMotionSpeedRate());
+        mRotation = atn::GetRotationFromDirection(direction);
+        CalcBaseMatrix();
         Update();
         atn::ColliCapsuleShape shape;
         shape.mStart = mPosition;
@@ -266,8 +266,8 @@ void Np131LivingArmor::fn_8054746C() {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mId == 5009 && gimmick->mState == 2) {
             atn::Vector3 difference = player->mPosition - gimmick->mPosition;
-            if (difference.fn_8000D3A4() < nearestDistance) {
-                nearestDistance = difference.fn_8000D3A4();
+            if (difference.GetLength() < nearestDistance) {
+                nearestDistance = difference.GetLength();
                 nearest = gimmick;
             }
         }
@@ -278,7 +278,7 @@ void Np131LivingArmor::fn_8054746C() {
     int usable = 0;
     atn::Vector3 direction = nearest->mPosition - player->mPosition;
     direction.y = 0.0f;
-    if (nearestDistance < 30.0f && direction.fn_801A03E8(player->fn_8014052C()) > cosf((float)M_PI / 4.0f)) {
+    if (nearestDistance < 30.0f && direction.Dot(player->GetFront()) > cosf((float)M_PI / 4.0f)) {
         if (player->mCtrlMode == 6) {
             if (player->mUnk560 == 4) {
                 usable = 1;
@@ -303,7 +303,7 @@ void Np131LivingArmor::fn_8054746C() {
             nearest->Slot26(3);
             atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->fn_803E3384();
+                GameUI::instance_->ClearButtonHelp();
             }
         }
     }

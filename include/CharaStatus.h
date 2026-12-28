@@ -10,7 +10,8 @@
 class CharaTask;
 
 // What a character has got by experience and items, sizeof 0x7C, cleared as one block (0x8012AE50). Inventory uses the
-// same type for the growth of a member, which 0x8013354C fills. The name is descriptive.
+// same type for the growth of a member, which 0x8013354C fills. The name is in LastWorld_tools.rso, and so are LearnSkill,
+// ForgetSkill and IsLearnedSkill.
 struct CharaGrowth {
     CharaGrowth() { memset(this, 0, sizeof(*this)); }
 
@@ -31,15 +32,15 @@ struct CharaGrowth {
         return *this;
     }
 
-    // Bit of mUnk44. Inlined in GameTask.cpp, the name is descriptive.
-    bool IsLearned(int no) const {
+    // Bit of mUnk44. Inlined in GameTask.cpp.
+    bool IsLearnedSkill(int no) const {
         return (mUnk44[no / 32] & GetMask(no)) == GetMask(no);
     }
 
-    // Inlined in 0x803701E0, the names are descriptive.
+    // Inlined in 0x803701E0; the name of GetMask is descriptive.
     static unsigned int GetMask(int no) { return 1 << (no % 32); }
-    void Learn(int no) { mUnk44[no / 32] |= GetMask(no); }
-    void Forget(int no) { mUnk44[no / 32] &= ~GetMask(no); }
+    void LearnSkill(int no) { mUnk44[no / 32] |= GetMask(no); }
+    void ForgetSkill(int no) { mUnk44[no / 32] &= ~GetMask(no); }
 
     int mUnk00;               // +0x00, all experience
     int mUnk04;               // +0x04, experience since the last level
@@ -101,8 +102,8 @@ public:
     float GetHPRate() const { return mUnkE8.mUnk84 > 0 ? mHP / mUnkE8.mUnk84 : 0.0f; }
     // Weak function in the game, name unknown: is condition 4 set.
     bool fn_8029597C() const { return (mUnk0C & 4) == 4; }  // 0x8029597C
-    // Weak function in the game, name unknown: are all bits of condition set.
-    bool fn_8013A16C(unsigned int condition) const { return (mUnk0C & condition) == condition; }  // 0x8013A16C
+    // Weak function in the game, name descriptive: are all bits of condition set.
+    bool CheckCondition(unsigned int condition) const { return (mUnk0C & condition) == condition; }  // 0x8013A16C
 
     // Inlined in 0x804FB96C, the name is descriptive.
     bool HasUnk18(unsigned int flags) const { return (mUnk18 & flags) == flags; }
@@ -203,16 +204,16 @@ public:
             mUnk304.push_back(sp);
         }
     }
-    float fn_8012DB04() const;       // speed of the motions, 1.0f is normal
+    float GetMotionSpeedRate() const;  // 0x8012DB04, name descriptive: speed of the motions, 1.0f is normal
     void fn_8012DD70();              // the HP are used up
-    void fn_8012DF7C(int a, unsigned int b, const db::SkillBase* skill);
+    void ApplyDamage(int a, unsigned int b, const db::SkillBase* skill);  // 0x8012DF7C, name descriptive
     void fn_8012E244(const db::SkillBase* skill);
     bool fn_8012E534() const;        // condition 0x1000
     void fn_8012E540();              // one frame: HP and MP, timers of the conditions and the buffs
     void fn_8012F188(float rate);    // adds to mUnk42C
     float GetUnk42C() const { return mUnk42C; }  // inlined in 0x80149A30
     int fn_8012F3D8() const;         // stage of mUnk42C, 0 to 3
-    void fn_80133130(unsigned int condition, int time, int a);
+    void SetConditionWithTime(unsigned int condition, int time, int a);  // 0x80133130, name descriptive
     int fn_801333A4(unsigned int condition) const;  // mUnk24C of the condition, -1 if there is none
     void fn_801333E4();              // keeps HP and MP between 0 and the maximum
     int fn_8013354C(int exp, CharaGrowth* growth);  // adds experience, returns the number of new levels
@@ -225,15 +226,15 @@ public:
             mUnk304.push_back(sp);
         }
     }
-    void fn_80133E24(int id, int a);       // removes one entry of mUnk304
-    db::wp::SP* fn_80133EE8(int id);       // element of mUnk304 with this id or null
-    int fn_80133F18(int id, int a) const;   // sum of mUnk04 in mUnk304
-    int fn_80133F6C(int id, int a) const;   // number of entries in mUnk304
+    void RemoveWeaponSP(int id, int a);    // 0x80133E24, name descriptive: removes one entry of mUnk304
+    db::wp::SP* FindWeaponSP(int id);      // 0x80133EE8, name descriptive: element of mUnk304 with this id or null
+    int CalcWeaponSPTotal(int id, int a) const;  // 0x80133F18, name descriptive: sum of mUnk04 in mUnk304
+    int GetWeaponSPNum(int id, int a) const;  // 0x80133F6C, name descriptive: number of entries in mUnk304
     db::wp::BuffSP* FindBuff(int id, unsigned int a);
-    void fn_80133FBC(const db::wp::BuffSP& buff, int merge);
+    void AddBuffSP(const db::wp::BuffSP& buff, int merge);  // 0x80133FBC, name descriptive
     void fn_8013407C();                    // removes the buffs of the owner
-    const db::wp::BuffSP* fn_80134134(int id) const;   // element of mUnk380 with this id or null
-    int fn_80134168(int id, int a) const;   // sum of mUnk04 in mUnk380
+    const db::wp::BuffSP* FindBuffSP(int id) const;  // 0x80134134, name descriptive: element of mUnk380 with this id or null
+    int CalcBuffSPTotal(int id, int a) const;  // 0x80134168, name descriptive: sum of mUnk04 in mUnk380
     int fn_801341B8(int id, int a) const;   // sum of mUnk10 in mUnk380
     // Tests of CharaParam::mUnk122 and mUnk11C of the owner.
     bool fn_80134208() const;  // 0 or 1
@@ -249,12 +250,12 @@ public:
         if (0 > no || no >= 128) {
             return;
         }
-        if (fn_801346C8(no, 0)) {
-            mGrowth.Forget(no);
+        if (IsLearnedSkill(no, 0)) {
+            mGrowth.ForgetSkill(no);
         }
     }
-    void fn_80134674(int no);             // sets a bit of mUnk1EC
-    bool fn_801346C8(int no, int a) const;  // tests a bit of mUnk1EC; all callers pass 0 for a
+    void LearnSkill(int no);  // 0x80134674, name descriptive: sets a bit of mUnk1EC
+    bool IsLearnedSkill(int no, int a) const;  // 0x801346C8, name descriptive: tests a bit of mUnk1EC; all callers pass 0 for a
     void fn_80134724(int add);
     void fn_80134774(int no, int on);     // stores a bit of mUnk230
     bool fn_801347C8(int no) const;       // tests a bit of mUnk230

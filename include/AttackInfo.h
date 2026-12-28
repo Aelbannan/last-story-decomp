@@ -12,7 +12,7 @@ struct Skill;
 
 namespace Battle {
 
-// A damage or a recovery, shown by BattleTask::fn_80108C10, sizeof 0x20. AttackInfo has one, which its constructor sets
+// A damage or a recovery, shown by BattleTask::PopupDamage, sizeof 0x20. AttackInfo has one, which its constructor sets
 // before 0x800E2A24 clears the whole object (0x804F2B8C). The type name is in LastWorld_tools.rso
 // (ApplySkillChara__6BattleFPQ26Battle11ApplyResult...), the member names are descriptive.
 struct ApplyResult {

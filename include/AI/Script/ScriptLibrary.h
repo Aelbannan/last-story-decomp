@@ -40,7 +40,7 @@ void fn_800142CC(TeamAIManager::Team* team);
 int fn_800142D4(const CharaTask* chara);
 int fn_800143E8(const CharaTask* chara);
 
-int fn_8001A444(int flag);  // global flag of GameTask
+int GetScriptGlobalFlag(int flag);  // 0x8001A444, name descriptive: global flag of GameTask
 
 // Lists of 16 characters; the unused places at the end are 0.
 void fn_8001A464(CharaTask** list);                       // the members of the team
@@ -56,8 +56,8 @@ CharaTask* fn_8001AEBC(int no);                                // the npc with t
 void fn_8001AEDC(int command, ScriptArg a, ScriptArg b, ScriptArg c, ScriptArg d);  // starts an action of CharaAIData
 int fn_8001B4A4();                                             // movement speed in percent
 void fn_8001B4CC(int speed);
-void fn_8001B508(const char* name, const CharaTask* chara);    // plays a motion, at the neck of the other character
-int fn_8001B5B4(const atn::Vector3* position, int b);          // GameScene::fn_803C1560
+void PlayScriptMotion(const char* name, const CharaTask* chara);  // 0x8001B508, name descriptive: plays a motion, at the neck of the other character
+int fn_8001B5B4(const atn::Vector3* position, int b);          // GameScene::FindMovePoint
 
 // Each looks for a HidePoint: anywhere, towards the target, beside it and away from it.
 int fn_8001B5DC(const CharaTask* chara);
@@ -69,7 +69,7 @@ int fn_8001BA88(const CharaTask* chara, int point, float angle, float minLength,
 int fn_8001BAA4(const CharaTask* chara, int bit);  // bit of CharaAIData::mUnkD8
 void fn_8001BADC(CharaTask* chara, int bit);
 int fn_8001BB04(const CharaTask* chara, int slot, const CharaTask* target);  // is the target too far for the skills of the slot
-int fn_8001BC38(const CharaTask* chara, int slot);  // has it enough MP
+int HasEnoughMp(const CharaTask* chara, int slot);  // 0x8001BC38, name descriptive: has it enough MP
 int fn_8001BC80(const CharaTask* chara, int slot);
 int fn_8001BCB4(const CharaTask* chara, int slot);  // is there a skill
 float fn_8001BD14(const CharaTask* chara);          // AiParam::mUnk30 to mUnk38 for its weapon

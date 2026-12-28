@@ -448,7 +448,7 @@ public:
     void SetChannel(MaterialChannel channel) { mChannel = channel; }
 
     const char* fn_8007C46C(const char* file, const char* text, int size);  // 0x8007C46C: reads a text file
-    void fn_8007FAF0(int mode);                                            // 0x8007FAF0: sets the pixel engine mode
+    void SetPixelMode(int mode);                                           // 0x8007FAF0, name descriptive: sets the pixel engine mode
     void fn_8007FE5C(const MaterialChunk* chunk);                          // 0x8007FE5C: the same from a model file
     void fn_80080048(float time);                                          // 0x80080048: plays the animations
     int fn_800804D0(int type) const;                // 0x800804D0: number of the texture with this type, or -1

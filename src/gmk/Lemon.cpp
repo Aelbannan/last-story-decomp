@@ -68,11 +68,11 @@ void Lemon::LoopExecute() {
     atn::Matrix3x4 matrix;
     matrix = lbl_807C7060;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
-    matrix.fn_801495E8(atn::ScaleMatrix(mScale));
-    matrix.fn_801495E8(rotation);
-    matrix.fn_801495E8(atn::EulerMatrix(mUnk84));
+    matrix.PreMultiply(atn::ScaleMatrix(mScale));
+    matrix.PreMultiply(rotation);
+    matrix.PreMultiply(atn::EulerMatrix(mUnk84));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
-    mModel.fn_8009EE30(matrix);
+    mModel.SetMatrix(matrix);
     mPosition.y -= 0.5f;
     if (mState == 2) {
         fn_80415F6C();
@@ -116,11 +116,11 @@ void Lemon::Slot8() {
     atn::Matrix3x4 matrix;
     matrix = lbl_807C7060;
     atn::Matrix3x4 rotation = atn::EulerMatrix(mRotation);
-    matrix.fn_801495E8(atn::ScaleMatrix(mScale));
-    matrix.fn_801495E8(rotation);
-    matrix.fn_801495E8(atn::EulerMatrix(mUnk84));
+    matrix.PreMultiply(atn::ScaleMatrix(mScale));
+    matrix.PreMultiply(rotation);
+    matrix.PreMultiply(atn::EulerMatrix(mUnk84));
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
-    mModel.fn_8009EE30(matrix);
+    mModel.SetMatrix(matrix);
 }
 
 int Lemon::ScriptTrigger(ScriptParam* param) {
@@ -165,9 +165,9 @@ void Lemon::fn_80415F6C() {
         atn::Vector3 newPos = entry.mPosition - atn::Vector3(0.0f, mUnk188, 0.0f);
         atn::Vector3 normal = newPos - (mPosition + mUnk17C);
         if (normal.GetSquareLength() > 0.0f) {
-            normal.fn_800F7FF0();
+            normal.Normalize();
         }
-        atn::Vector3 vn = normal.fn_801A03E8(mUnk17C) * normal;
+        atn::Vector3 vn = normal.Dot(mUnk17C) * normal;
         atn::Vector3 vt = mUnk17C - vn;
         mUnk17C = (-vn) * mUnk18C + vt * mUnk190;
         mPosition = newPos;
@@ -191,7 +191,7 @@ int Lemon::fn_80416268(atn::ColliEntry* result, const atn::Vector3& start, const
     if (velocity.GetSquareLength() > 0.25f * (radius * radius)) {
         atn::ColliEntry entry;
         atn::Vector3 end = velocity + start;
-        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0xE, 0, 0) != 0) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0xE, 0, 0) != 0) {
             velocity = entry.mUnk04 - start;
             velocity += (entry.mUnk1C * radius) * 0.5f;
         }
@@ -222,7 +222,7 @@ int Lemon::fn_80416268(atn::ColliEntry* result, const atn::Vector3& start, const
         velocity = sphere.mCenter - entries[index].mPosition;
         atn::Vector3 offset = entries[index].mUnk1C * 0.001f;
         sphere.mCenter = entries[index].mPosition + offset;
-        float dot = velocity.fn_801A03E8(entries[index].mUnk1C);
+        float dot = velocity.Dot(entries[index].mUnk1C);
         atn::Vector3 proj = entries[index].mUnk1C * dot;
         velocity -= proj;
     }

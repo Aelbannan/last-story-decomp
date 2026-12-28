@@ -54,7 +54,7 @@ void fn_802144A8() {
                     }
                     db::MapEnvSe::Sound sound;
                     sound.mNo = atoi(cell);
-                    sound.mSoundId = atn::AudioDevice::Order()->fn_80049B74(csv.GetNextCell());
+                    sound.mSoundId = atn::AudioDevice::Order()->GetSoundId(csv.GetNextCell());
                     se->mSounds.push_back(sound);
                 }
                 index++;
@@ -68,7 +68,7 @@ void fn_802144A8() {
         csv.SetData(data, size);
         while (csv.NextLine()) {
             if (csv.GetNextCell()[0] == 0) {
-                if (atn::AudioDevice::Order()->fn_80049B74(csv.GetNextCell()) != 0) {
+                if (atn::AudioDevice::Order()->GetSoundId(csv.GetNextCell()) != 0) {
                     num++;
                 }
             }
@@ -80,7 +80,7 @@ void fn_802144A8() {
         int index = 0;
         while (csv.NextLine()) {
             if (csv.GetNextCell()[0] == 0) {
-                unsigned int soundId = atn::AudioDevice::Order()->fn_80049B74(csv.GetNextCell());
+                unsigned int soundId = atn::AudioDevice::Order()->GetSoundId(csv.GetNextCell());
                 if (soundId != 0) {
                     db::LoadingEnvSe* se = &sLoadingTable[index];
                     se->mSoundId = soundId;

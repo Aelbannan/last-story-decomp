@@ -86,7 +86,7 @@ public:
     int fn_801CE4CC();                                        // 0x801CE4CC: does the character still load its equipment
     void fn_801CE518();                                       // 0x801CE518: deletes the characters
     void fn_801CE5B0(int kind, int isMove);                   // 0x801CE5B0: changes mUnk1E8
-    CostumeEditChara* fn_801CF334();                          // 0x801CF334: the one that belongs to mUnk104
+    CostumeEditChara* GetEditChara();                         // 0x801CF334, name descriptive: the one that belongs to mUnk104
 
     // The armor of the character that belongs to mUnk104, by EquipParam::mCategory.
     Protector* fn_801CE648(int category);               // 0x801CE648, 0 if there is no character
@@ -99,10 +99,10 @@ public:
     void fn_801CEA98(int playerType, CharaTask* chara, int category, int number, int arg5, int arg6, int hide,
                      int arg8);                                   // 0x801CEA98
     // Equips a weapon. giveBack: the old one goes back to the inventory; take: the new one comes from it.
-    int fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item, int slot, int giveBack,
-                    int take);                                    // 0x801CF3C0
-    const ArmsParam* fn_801CFA5C(int playerType, int slot);       // 0x801CFA5C, the equipped weapon or 0
-    const EquipParam* fn_801CFAA8(int playerType, int category);  // 0x801CFAA8, the equipped armor or 0
+    int EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item, int slot, int giveBack,
+                    int take);                                    // 0x801CF3C0, name descriptive
+    const ArmsParam* GetEquippedWeapon(int playerType, int slot);  // 0x801CFA5C, name descriptive, the equipped weapon or 0
+    const EquipParam* GetEquippedArmor(int playerType, int category);  // 0x801CFAA8, name descriptive, the equipped armor or 0
 
     CostumeEditChara* GetUnkD4() const { return mUnkD4; }  // inlined in 0x801CE148, descriptive name
 

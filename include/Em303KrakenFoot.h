@@ -68,7 +68,7 @@ public:
     float mYOffset;                 // +0x14C8, "YOffset" in the csv file
     CharaTask* mUnk14CC;            // +0x14CC, 0x802E2190
     CharaTask* mUnk14D0;            // +0x14D0, 0x802E2194, caught character
-    const atn::Matrix3x4* mUnk14D4; // +0x14D4, 0x802E25EC, matrix of "catch_point"
+    atn::Matrix3x4* mUnk14D4;       // +0x14D4, 0x802E25EC, matrix of "catch_point"
     const db::Skill* mSwingSkill;   // +0x14D8, "SwingSkillId"
     const db::Skill* mPoundSkill;   // +0x14DC, "PoundSkillId"
     int mHoldDamageInterval;        // +0x14E0, "HoldDamageInterval"

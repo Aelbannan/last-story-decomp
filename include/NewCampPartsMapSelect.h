@@ -128,7 +128,7 @@ public:
     virtual void VFunc16();                            // slot 16, 0x80521D48
     virtual int VFunc17();                             // slot 17, 0x8051C754
 
-    void fn_8051FB80(int state);  // changes the state
+    void SetState(int state);     // 0x8051FB80, name descriptive: changes the state
     void fn_8051FD24();           // STATE_NORMAL
     void fn_8052009C();           // goes to the selected map
     int fn_805201F0(int* id);     // number of the place where the player is

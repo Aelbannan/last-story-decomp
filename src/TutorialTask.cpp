@@ -101,9 +101,9 @@ bool TutorialTask::Query() {
                     page.mLayout->SetVString("comment", mInfo->mComment.c_str());
                     if (page.mVideo != 0) {
                         page.mLayout->GetVars().SetVariableString("string0009(1)(1)",
-                                                                       fn_80116FC0(0, page.mUnk44));
+                                                                       GetMenuText(0, page.mUnk44));
                         page.mLayout->GetVars().SetVariableString("string0009(1)",
-                                                                       fn_80116FC0(0, page.mUnk48));
+                                                                       GetMenuText(0, page.mUnk48));
                     }
                     if (page.mMovieLayout != 0) {
                         page.mMovieLayout->FreezeTask();
@@ -173,7 +173,7 @@ void TutorialTask::fn_805BA938() {
         mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mField00, 0);
         mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mField04, 1);
         mPages[mPage].mMovieLayout->GetVars().SetVariablePos("basePoint", rect.mField10, 4);
-        if (atn::SoundManager::instance_ != 0 && atn::SoundManager::instance_->fn_800D089C(1, 0) > 0 &&
+        if (atn::SoundManager::instance_ != 0 && atn::SoundManager::instance_->GetStreamSoundNum(1, 0) > 0 &&
             EnvSeManager::instance_ != 0) {
             EnvSeManager::instance_->fn_803606CC(0, 8, 15);
             EnvSeManager::instance_->fn_80360780(0, 8, 15);
@@ -197,18 +197,18 @@ void TutorialTask::LoopExecute() {
             atn::Quaternion oldRotation = atn::fn_805BB510(mRotation.y);
             atn::Quaternion newRotation = atn::fn_805BB510(mNextRotation.y);
             atn::Quaternion rotation = atn::fn_805BB548(oldRotation, newRotation, 1.0f < 1.5f * rate ? 1.0f : 1.5f * rate);
-            atn::Matrix3x4 matrix = atn::fn_80147A08(rotation);
-            atn::Matrix3x4 newMatrix = atn::fn_80147A08(newRotation);
-            cameraPosition.fn_80011410(newMatrix);
-            cameraTarget.fn_80011410(newMatrix);
+            atn::Matrix3x4 matrix = atn::QuatMatrix(rotation);
+            atn::Matrix3x4 newMatrix = atn::QuatMatrix(newRotation);
+            cameraPosition.Transform(newMatrix);
+            cameraTarget.Transform(newMatrix);
             atn::Vector3 oldDirection = mCamera.GetTarget() - mCamera.GetPosition();
             atn::Vector3 newDirection = cameraTarget - cameraPosition;
-            atn::Quaternion oldAngle = atn::fn_801498F0(atn::fn_80011034(oldDirection));
-            atn::Quaternion newAngle = atn::fn_801498F0(atn::fn_80011034(newDirection));
+            atn::Quaternion oldAngle = atn::RotQuaternion(atn::GetRotationFromDirection(oldDirection));
+            atn::Quaternion newAngle = atn::RotQuaternion(atn::GetRotationFromDirection(newDirection));
             atn::Quaternion angle = atn::fn_805BB548(oldAngle, newAngle, rate);
             atn::Vector3 direction(0.0f, 0.0f,
-                                   atn::Lerp(oldDirection.fn_8000D3A4(), newDirection.fn_8000D3A4(), rate));
-            direction.fn_80011410(atn::fn_80147A08(angle));
+                                   atn::Lerp(oldDirection.GetLength(), newDirection.GetLength(), rate));
+            direction.Transform(atn::QuatMatrix(angle));
             cameraTarget = atn::Lerp(mCamera.GetTarget(), position + cameraTarget, rate);
             cameraPosition = cameraTarget - direction;
             float angleOfView = atn::Lerp(mCamera.GetAngleOfView(), page.mAngleOfView, rate);
@@ -220,8 +220,8 @@ void TutorialTask::LoopExecute() {
 
             atn::Matrix3x4 world = atn::TransMatrix(position);
             world = matrix.fn_8008CD50(world);
-            world.fn_80372754(mChara->fn_803727D4());
-            mChara->GetModel()->fn_80316E38(world);
+            world.Scale(mChara->fn_803727D4());
+            mChara->GetModel()->SetMatrix(world);
             mChara->GetModel()->SetMotion(0, mPage + MOTION_TUTORIAL, 0.0f, 1, 0, 0.1f, 1);
             mChara->GetModel()->SetMotionFrame(0, page.mMotionFrame);
             mChara->GetModel()->UpdateMotion(1);
@@ -268,10 +268,10 @@ void TutorialTask::LoopExecute() {
             }
             if (finished != 0) {
                 if (mPages[mPage].mType == 1) {
-                    if (Config::Order()->GetKeyInput().fn_801231D0(0x25)) {
+                    if (Config::Order()->GetKeyInput().Press(0x25)) {
                         SetConfig::GetInstance()->fn_80122280().mUnk04 = 0;
                     }
-                    if (Config::Order()->GetKeyInput().fn_801231D0(0x26)) {
+                    if (Config::Order()->GetKeyInput().Press(0x26)) {
                         SetConfig::GetInstance()->fn_80122280().mUnk04 = 1;
                     }
                     mUnk5B4 = !SetConfig::GetInstance()->fn_801231B8();
@@ -279,7 +279,7 @@ void TutorialTask::LoopExecute() {
                 int close = 0;
                 if (page.mVideo != 0) {
                     if (mUnk5BC == 0) {
-                        if (Config::Order()->GetKeyInput().fn_801231D0(0x29)) {
+                        if (Config::Order()->GetKeyInput().Press(0x29)) {
                             mUnk5BC = 1;
                         }
                         if (atn::Keyboard::Order() != 0 &&
@@ -287,18 +287,18 @@ void TutorialTask::LoopExecute() {
                             mUnk5BC = 1;
                         }
                     } else {
-                        if (Config::Order()->GetKeyInput().fn_801231D0(0x2A)) {
+                        if (Config::Order()->GetKeyInput().Press(0x2A)) {
                             close = 1;
                         }
                         if (atn::Keyboard::Order() != 0 &&
                             atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
                             close = 1;
-                        } else if (Config::Order()->GetKeyInput().fn_801231D0(1)) {
+                        } else if (Config::Order()->GetKeyInput().Press(1)) {
                             mUnk5BC = 0;
                         }
                     }
                 } else {
-                    if (Config::Order()->GetKeyInput().fn_801231D0(0)) {
+                    if (Config::Order()->GetKeyInput().Press(0)) {
                         close = 1;
                     }
                     if (atn::Keyboard::Order() != 0 &&
@@ -311,9 +311,9 @@ void TutorialTask::LoopExecute() {
                 }
                 if (mUnk5BC != 0 && MenuCommonTask::GetInstance() != 0) {
                     if (page.mVideo != 0) {
-                        MenuCommonTask::GetInstance()->fn_804A5E40(7, atn::constant::VEC3_ZERO, 0);
+                        MenuCommonTask::GetInstance()->AddButtonHint(7, atn::constant::VEC3_ZERO, 0);
                     } else {
-                        MenuCommonTask::GetInstance()->fn_804A5E40(6, atn::constant::VEC3_ZERO, 0);
+                        MenuCommonTask::GetInstance()->AddButtonHint(6, atn::constant::VEC3_ZERO, 0);
                     }
                 }
                 if (close != 0) {
@@ -393,7 +393,7 @@ void TutorialTask::fn_805BB658() {
             if (strcmp(csv.GetNextCell(), "") != 0) {
                 std::string name = csv.GetCell();
                 std::string path = "movie/" + name;
-                if (atn::fn_8006BA30() != 0 && atn::fn_8006BA30() != 1) {
+                if (atn::GetLangType() != 0 && atn::GetLangType() != 1) {
                     std::string movie = atn::FileGetNameWithoutExtension(name);
                     Transform(movie.begin(), movie.end(), &movie[0], ToLower());
                     for (unsigned int i = 0; i < 5; i++) {
@@ -476,22 +476,22 @@ static inline float NormalizeAngle(float angle) {
 void TutorialTask::fn_805BC1C4() {
     if (GameTask::instance_ != 0 && mChara != 0) {
         GameScene* scene = GameTask::instance_->mUnk10D8;
-        int no = scene->fn_803C1560(mPosition, mChara->fn_80179D44(), 0, 0, -1.0f, 1);
-        atn::Vector3 position = scene->fn_8030C190(no)->mPosition;
+        int no = scene->FindMovePoint(mPosition, mChara->GetColliMask(), 0, 0, -1.0f, 1);
+        atn::Vector3 position = scene->GetMovePointByNo(no)->mPosition;
         atn::Vector3 rotation = mRotation;
         atn::Vector3 cameraPosition = mPages[mPage].mCameraPosition;
         atn::Vector3 cameraTarget = mPages[mPage].mCameraTarget;
-        float angle = -atn::fn_80011034(cameraTarget - cameraPosition).y;
+        float angle = -atn::GetRotationFromDirection(cameraTarget - cameraPosition).y;
         // The camera needs 20 units of free space in front of the character: first at the place where it is, then at
         // the nearest MovePoint in four directions.
         for (int i = -1; i < 4; i++) {
-            position = i == -1 ? mPosition : scene->fn_8030C190(no)->mPosition;
+            position = i == -1 ? mPosition : scene->GetMovePointByNo(no)->mPosition;
             atn::Vector3 point = position;
             point.y += 5.0f;
             atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            front.fn_80011410(atn::RotMatrix('y', rotation.y + angle));
+            front.Transform(atn::RotMatrix('y', rotation.y + angle));
             atn::Vector3 end = point + front * 20.0f;
-            if (!atn::ColliList::GetInstance()->fn_8004ED34(0, point, end, 0x80000008, 0, 0)) {
+            if (!atn::ColliList::GetInstance()->FindSegmentHit(0, point, end, 0x80000008, 0, 0)) {
                 break;
             }
             if (i >= 0) {
@@ -560,7 +560,7 @@ bool TutorialPopup::Query() {
             mUnkB0->SetTimer(0.0f);
             mUnkB0->GetVars().SetVariablePos("basePoint", y, 1);
             atn::Font* font = atn::Font::Order();
-            float width = font->GetFontSizeUnicode(15.0f, fn_80116FC0(0, 0x895472), true, 1, 0.0f);
+            float width = font->GetFontSizeUnicode(15.0f, GetMenuText(0, 0x895472), true, 1, 0.0f);
             mUnkB0->GetVars().SetVariablePos("pos0011(1)", 445.0f - width, 0);
             mUnkB0->GetVars().SetVariablePos("pos0002(1)", 404.0f - width, 0);
         }
@@ -608,7 +608,7 @@ void TutorialPopup::LoopExecute() {
         if (atn::Keyboard::instance_ != 0 && atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
             mTimer = page.mFrame;
         }
-        if (atn::Pad::instance_ != 0 && Config::instance_->mUnk48C.fn_801231D0(0x2B)) {
+        if (atn::Pad::instance_ != 0 && Config::instance_->mUnk48C.Press(0x2B)) {
             mTimer = page.mFrame;
         }
         if (mTimer >= page.mFrame || IsWaiting()) {

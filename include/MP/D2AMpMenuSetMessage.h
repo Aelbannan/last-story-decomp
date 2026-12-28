@@ -11,7 +11,7 @@ namespace MP {
 
 // Menu that puts the voice messages on the buttons: slot, category, group and message are selected one after the
 // other. sizeof 0x218 (0x804C8778). The class name is from RTTI; member names are descriptive, method names are
-// unknown and keep their address.
+// descriptive or keep their address.
 class D2AMpMenuSetMessage : public atn::Task {
 public:
     static D2AMpMenuSetMessage* fn_804C8778(atn::Task* parent);
@@ -24,7 +24,7 @@ public:
     virtual void Slot5();                             // slot 5, 0x804C9358
     virtual void Slot6();                             // slot 6, 0x804C935C
 
-    void fn_804C8D80(int state);             // 0x804C8D80: next state
+    void SetState(int state);                // 0x804C8D80, name descriptive: next state
     void fn_804C9360();                      // 0x804C9360: ends the previous state
     int fn_804C9C88(int columns, int rows);  // 0x804C9C88: moves the cursor, 1 for the A button, 2 for B
     void fn_804C9EF8();                      // 0x804C9EF8: input of the slots

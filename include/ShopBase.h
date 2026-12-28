@@ -102,8 +102,8 @@ public:
     void fn_80581664(int row);                       // 0x80581664: shows the number in this line
     void fn_80581678();                              // 0x80581678: draws it
     // 0x80581820 and 0x80581968: show or hide a message and a question; no: number of the text
-    void fn_80581820(int show, int no, const wchar_t* name);
-    void fn_80581968(int show, int no, int cancel);
+    void ShowMessage(int show, int no, const wchar_t* name);  // 0x80581820, name descriptive
+    void ShowQuestion(int show, int no, int cancel);  // 0x80581968, name descriptive
     void fn_80581FDC();                              // 0x80581FDC
     void fn_805846C4(atn::D2A_Task* base, atn::D2A_TaskInstanceBase<32, 8>* list, int cursor, int scroll, int arg);
     void fn_80584754(atn::D2A_Task* base, int scroll, int num, int rowNum);  // 0x80584754: scroll bar
@@ -179,7 +179,7 @@ public:
 };
 
 // Hide a layout and set it back to the first frame. Whether they are static members is unknown.
-void fn_80580D84(atn::D2A_Task* task);
-void fn_80580DB4(atn::D2A_TaskInstanceBase<32, 8>* layout);
+void HideLayout(atn::D2A_Task* task);  // 0x80580D84, name descriptive
+void HideLayout(atn::D2A_TaskInstanceBase<32, 8>* layout);  // 0x80580DB4, name descriptive
 
 #endif  // SHOPBASE_H

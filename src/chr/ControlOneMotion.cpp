@@ -63,9 +63,9 @@ int ControlOneMotionTarget::VFunc01() {
     atn::Vector3 targetPos = atn::GetTranslation(*mUnk08);
     atn::Vector3 dir = targetPos - pos;
     dir.y = 0.0f;
-    dir.fn_800F7FF0();
+    dir.Normalize();
     atn::Vector3 rot(mOwner->GetDirection());
-    atn::Vector3 targetRot = atn::fn_80011034(dir);
+    atn::Vector3 targetRot = atn::GetRotationFromDirection(dir);
     float angle = atn::NormalizeAngle(targetRot.y - rot.y);
     if (fabsf(angle) > (float)M_PI / 10.0f) {
         angle = (angle > 0.0f ? 1.0f : -1.0f) * fabsf(angle);

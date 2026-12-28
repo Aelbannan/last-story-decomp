@@ -96,7 +96,7 @@ public:
     int fn_800A4E08(int& error);                                              // 0x800A4E08: closes it
     int DeleteRequest(const char* name, int& error);                          // 0x800A4F0C
 
-    void fn_800A500C(int result, int state);  // 0x800A500C: end of an operation, called by the callbacks
+    void FinishOperation(int result, int state);  // 0x800A500C, name descriptive: end of an operation, called by the callbacks
 
     // 0x800A5218: writes a part of a file and waits for it. Creates the directory and the file.
     static int fn_800A5218(const char* name, int offset, const char* buffer, int size);

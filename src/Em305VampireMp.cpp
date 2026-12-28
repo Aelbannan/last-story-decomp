@@ -168,12 +168,12 @@ void Em305VampireMp::LoopExecute() {
     } else {
         if (mActionMode == 7 && mUnk14F8 == 1) {
             mUnk15A0.Stop(5, 0);
-            if (!mUnk15A4.fn_800CB58C()) {
+            if (!mUnk15A4.IsAttachedSound()) {
                 mUnk15A4 = atn::SE::Play("SE_EM305_002", mPosition, 1.0f, 0, -1);
             }
         } else {
             mUnk15A4.Stop(5, 0);
-            if (!mUnk15A0.fn_800CB58C()) {
+            if (!mUnk15A0.IsAttachedSound()) {
                 mUnk15A0 = atn::SE::Play("SE_EM305_001", mPosition, 1.0f, 0, -1);
             }
         }
@@ -249,7 +249,7 @@ void Em305VampireMp::SetActionMode(int mode) {
     if (mAIData.mTarget != 0) {
         atn::Vector3 target = mAIData.mTarget->mPosition;
         atn::Vector3 direction = target - mPosition;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         switch (mActionMode) {
             case 6:
                 fn_802EBB14();
@@ -287,11 +287,11 @@ void Em305VampireMp::Draw() {
         mModel.SetNodeVisible("op_02_cloud", 1);
         if (mStatus.mHP / mStatus.mUnkE8.mUnk84 < 0.5f) {
             atn::Color color(1.0f, 0.1f, 0.1f, 1.0f);
-            if (mModel.fn_80092954("em305_body") != 0) {
-                mModel.fn_80092954("em305_body")->SetUnk18(atn::ToGXColor(color));
+            if (mModel.FindMaterial("em305_body") != 0) {
+                mModel.FindMaterial("em305_body")->SetUnk18(atn::ToGXColor(color));
             }
-            if (mModel.fn_80092954("em305_option") != 0) {
-                mModel.fn_80092954("em305_option")->SetUnk18(atn::ToGXColor(color));
+            if (mModel.FindMaterial("em305_option") != 0) {
+                mModel.FindMaterial("em305_option")->SetUnk18(atn::ToGXColor(color));
             }
         }
     }
@@ -369,7 +369,7 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
     if (vampireState->mActionMode == 15 && mActionMode != 15) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
-        BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
+        BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
     }
     if (vampireState->mActionMode != 15 && mActionMode == 15) {
         atn::EffectManager::instance_->GroupClear(this, 100, 0);
@@ -390,7 +390,7 @@ void Em305VampireMp::vfunc69() {
         atn::Vector3 target = mUnk14F4->mPosition;
         atn::Vector3 distance = target - mPosition;
         distance.y = 0.0f;
-        if (distance.fn_8000D3A4() < 40.0f) {
+        if (distance.GetLength() < 40.0f) {
             fn_802EBB14();
         } else {
             atn::Vector3 start = mPosition;
@@ -398,10 +398,10 @@ void Em305VampireMp::vfunc69() {
             start.y += 3.0f;
             end.y += 3.0f;
             atn::ColliEntry entry;
-            if (!lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
+            if (!lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, &mColliCapsule, 0)) {
                 atn::Vector3 direction = end - start;
-                direction.fn_800F7FF0();
-                mRotation.y = atn::fn_80011034(direction).y;
+                direction.Normalize();
+                mRotation.y = atn::GetRotationFromDirection(direction).y;
                 fn_802EBBA8();
             }
         }
@@ -417,7 +417,7 @@ void Em305VampireMp::vfunc69() {
                 if (mUnk1560 >= (int)mWeakenRoute.size()) {
                     mUnk1560 = 0;
                 }
-                fn_8017039C(mWeakenRoute[mUnk1560]->mId, 0);
+                MoveToWarpPoint(mWeakenRoute[mUnk1560]->mId, 0);
             }
         }
     }

@@ -145,7 +145,7 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
 void EnemyTask::StartAttackedSpecialType(int type, CharaTask* attacker) {
     atn::Vector3 direction = mPosition - attacker->mPosition;
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     switch (type) {
     case 9:
     case 10:

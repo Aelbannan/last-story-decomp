@@ -32,7 +32,7 @@ Ocean* Ocean::GetInstance() {
 
 bool Ocean::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
@@ -51,7 +51,7 @@ void Ocean::LoopExecute() {
 
 void Ocean::Draw() {
     if (GetCurrentModel() != 0) {
-        fn_803ED774(GetCurrentModel());
+        DrawModel(GetCurrentModel());
     }
 }
 
@@ -70,7 +70,7 @@ void Ocean::Slot6() {
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
                 mModel.LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(&mModel, &csv);
+                ReadModelAttributes(&mModel, &csv);
             } else if (strcmp(token, "WAVE") == 0) {
                 int state = atn::atoi(csv.GetNextCell());
                 int wave = atn::atoi(csv.GetNextCell());
@@ -103,7 +103,7 @@ void Ocean::fn_804186D8() {
         if (joint[i] > -1) {
             atn::Matrix3x4* mtx = &mModel.mUnk008.mNodeMtx[joint[i]];
             *mtx = atn::TransMatrix(0.0f, offset[i], 0.0f);
-            mtx->fn_801495E8(mModel.mUnk008.mMtx);
+            mtx->PreMultiply(mModel.mUnk008.mMtx);
         }
     }
 

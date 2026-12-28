@@ -43,11 +43,11 @@ public:
 
     void fn_80355DD8(const char* buffer, unsigned int size);  // reads the text file
     void fn_80357330();                                       // takes the player as the target
-    bool fn_8035738C(float rate, float limit);  // turns to the target, true if the step was at least limit degrees
+    bool TurnToTarget(float rate, float limit);  // 0x8035738C, name descriptive: turns to the target, true if the step was at least limit degrees
     void fn_803576F8(float radius);             // chooses mUnk1534, a point around the target
     bool fn_8035A9F4();                         // prepares the attack after a warp
     bool fn_8035AB78();                         // is the HP low enough for the next event
-    void fn_8035ACB8(int motionNo, int loop, float speed);  // starts a motion
+    void StartMotion(int motionNo, int loop, float speed);  // 0x8035ACB8, name descriptive: starts a motion
     void fn_8035ACF0(int actionMode);                       // starts the effect of an action
 
     // Inlined wherever an action ends; the name is descriptive.
@@ -94,7 +94,7 @@ public:
 
     // Is there a wall between two points? Inlined at 0x80358360 and 0x80358870.
     int IsWall(const atn::Vector3& start, const atn::Vector3& end) const {
-        return atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, fn_80179D44() | 0x80000000, 0, 0);
+        return atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, GetColliMask() | 0x80000000, 0, 0);
     }
 
     int mPhase;                               // +0x14D4, debug label "Phase"

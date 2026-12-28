@@ -116,7 +116,7 @@ void NewCampPartsHint::VFunc05(MapTask* map) {
 
 void NewCampPartsHint::LoopExecute() {
     VFunc06();
-    if (fn_8050FD24()) {
+    if (IsActivePage()) {
         mUnk140 = atn::Lerp(mUnk140, 0.0f, 0.2f);
     } else {
         mUnk140 = atn::Lerp(mUnk140, 1.0f, 0.2f);
@@ -125,7 +125,7 @@ void NewCampPartsHint::LoopExecute() {
 
 void NewCampPartsHint::Draw() {
     int isActive = 0;
-    if (fn_8050FD24() && mUnk48->GetUnk11F8() != 1) {
+    if (IsActivePage() && mUnk48->GetUnk11F8() != 1) {
         isActive = 1;
     }
     VFunc13(isActive);
@@ -138,7 +138,7 @@ void NewCampPartsHint::Draw() {
         atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
         atn::Vector3 position = matrix.GetTranslation() + offset;
         matrix.SetTranslation(position);
-        part->GetInstance()->fn_8009EE30(matrix);
+        part->GetInstance()->SetMatrix(matrix);
         VFunc20(part, "reference");
         VFunc19(part, "reference");
         VFunc21(part);
@@ -165,17 +165,17 @@ void NewCampPartsHint::Draw() {
     }
 
     LayoutPart* list = &mUnk50[PART_LIST];
-    fn_8051125C(list, mUnk11C, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    fn_8051125C(list, mUnk120, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-    fn_805112AC(list, mUnk124, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(list, mUnk11C, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(list, mUnk120, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+    PlaceAnime(list, mUnk124, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
     if (mUnk11C->GetModel() != 0) {
         for (int i = 0; i < ROW_NUM; i++) {
             if (mUnkF4[i]->GetModel() != 0) {
                 sprintf(name, "item_list%d", i + 1);
                 rect = mUnk11C->GetModel()->GetRect(name);
                 mUnkF4[i]->GetModel()->SetVariableRect("base_point", rect);
-                fn_805112AC(list, mUnkF4[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
-                            "reference");
+                PlaceAnime(list, mUnkF4[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
+                           "reference");
             }
         }
         if (mUnkD4 == STATE_LIST || mUnkD4 == STATE_TUTORIAL) {
@@ -183,7 +183,7 @@ void NewCampPartsHint::Draw() {
             int row = mUnkEC - mUnkF0;
             sprintf(name, "item_cursor%d", row + 1);
             rect = mUnk11C->GetModel()->GetRect(name);
-            fn_805119CC(mUnkF4[row]->GetModel(), 0, list, &rect, isTutorial);
+            SetPartCursor(mUnkF4[row]->GetModel(), 0, list, &rect, isTutorial);
         }
         if (mUnk124->GetModel() != 0) {
             sprintf(name, "scroll_point");
@@ -237,14 +237,14 @@ void NewCampPartsHint::VFunc06() {
     }
 
     for (int i = 0; i < mUnk4C; i++) {
-        fn_805113EC(mUnk50[i].mAnime, 1, 0.0f, 0, 0.0f);
+        StartLayoutAnime(mUnk50[i].mAnime, 1, 0.0f, 0, 0.0f);
     }
-    fn_805113EC(mUnk11C, 1, 0.0f, 0, 1.0f);
-    fn_805113EC(mUnk120, 0, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnk11C, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnk120, 0, 0.0f, 0, 1.0f);
     for (int i = 0; i < ROW_NUM; i++) {
-        fn_805114D8(mUnkF4[i], 0, 0.0f, 0, 1.0f);
+        StartLayoutAnime(mUnkF4[i], 0, 0.0f, 0, 1.0f);
     }
-    fn_805114D8(mUnk124, 1, 0.0f, 0, 1.0f);
+    StartLayoutAnime(mUnk124, 1, 0.0f, 0, 1.0f);
     for (int i = 0; i < CATEGORY_NUM; i++) {
         LayoutPart* part = &mUnk50[i + PART_CATEGORY];
         if (part->mAnime->GetModel() != 0) {
@@ -255,10 +255,10 @@ void NewCampPartsHint::VFunc06() {
         }
     }
     if (mUnk120->GetModel() != 0) {
-        const wchar_t* text = fn_80116FC0(0, 10050);
+        const wchar_t* text = GetMenuText(0, 10050);
         mUnk120->GetModel()->SetVariableString("message", text);
     }
-    if (fn_8050FD24()) {
+    if (IsActivePage()) {
         VFunc13(0);
     }
     MakeList();
@@ -392,20 +392,20 @@ inline void NewCampPartsHint::ResetList() {
 
 void NewCampPartsHint::fn_80516008() {
     int category = mUnkE8;
-    fn_804A436C(&mUnkE8, CATEGORY_NUM, 7, 1, 4);
+    MoveListCursor(&mUnkE8, CATEGORY_NUM, 7, 1, 4);
     if (category != mUnkE8) {
         ResetList();
     }
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(8);
-        mUnk48->fn_8052DEF0(0);
+        PlaySystemSe(8);
+        mUnk48->ChangePage(0);
         mUnk58 = -1.0f;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mUnk12C.empty()) {
-            fn_80117228(11);
+            PlaySystemSe(11);
         } else {
-            fn_80117228(1);
+            PlaySystemSe(1);
             SetState(STATE_LIST);
         }
     }
@@ -419,15 +419,15 @@ void NewCampPartsHint::fn_80516410() {
         fn_80516548();
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         SetState(STATE_CATEGORY);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mUnkEC < (int)mUnk12C.size()) {
             if (GameTask::instance_->GetGlobalFlag(mUnk12C[mUnkEC]->mNo) >= 1) {
-                fn_80117228(1);
+                PlaySystemSe(1);
                 SetState(STATE_TUTORIAL);
             } else {
-                fn_80117228(11);
+                PlaySystemSe(11);
             }
         }
     }

@@ -78,7 +78,7 @@ public:
     Color& fn_8047C778() { return mUnk02C; }       // 0x8047C778
     RenderConfig::Fog& GetFog() { return mFog; }                 // 0x8047C770
     RenderConfig::GodRay& GetGodRay() { return mGodRay; }      // 0x8047C780
-    RenderConfig::Haze& fn_8047C848() { return mUnk1F8; }      // 0x8047C848
+    RenderConfig::Haze& GetHaze() { return mUnk1F8; }          // 0x8047C848, name descriptive
     RenderConfig::Rain& GetRain() { return mUnk1E4; }      // inlined in 0x80495788, the name is descriptive
     RenderConfig::ShadowParam& GetShadow() { return mShadow; }      // 0x8047C7D4
     // The same for a const scene, inlined in 0x804A0F80.
@@ -86,7 +86,7 @@ public:
     const Color& fn_801856AC() const { return mUnk01C; }
     const RenderConfig::Fog& GetFog() const { return mFog; }
     const RenderConfig::GodRay& GetGodRay() const { return mGodRay; }
-    const RenderConfig::Haze& fn_8047C848() const { return mUnk1F8; }
+    const RenderConfig::Haze& GetHaze() const { return mUnk1F8; }
     const RenderConfig::Rain& GetRain() const { return mUnk1E4; }
     const RenderConfig::ShadowParam& GetShadow() const { return mShadow; }
     void fn_8047CB6C(int value) { mReflect = value; }  // 0x8047CB6C

@@ -615,7 +615,7 @@ int AudioDevice::fn_80049B08(nw4r::snd::SoundHandle* handle, unsigned int sound,
 }
 
 // 0x80049B2C
-bool AudioDevice::fn_80049B2C(unsigned int sound) {
+bool AudioDevice::IsStreamSound(unsigned int sound) {
     if (mIsOpen != 0) {
         return mArchive.GetSoundType(sound - 1) == nw4r::snd::SOUND_TYPE_STRM;
     }
@@ -623,7 +623,7 @@ bool AudioDevice::fn_80049B2C(unsigned int sound) {
 }
 
 // 0x80049B74
-unsigned int AudioDevice::fn_80049B74(const char* name) {
+unsigned int AudioDevice::GetSoundId(const char* name) {
     if (mHasSoundRows != 0) {
         SoundRowMap::iterator it = mSoundRows.find(crc32(name));
         if (it != mSoundRows.end()) {

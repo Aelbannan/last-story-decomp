@@ -200,7 +200,7 @@ void Scene::fn_800C2E30(MindowsFolder* folder) {
 
 void Scene::fn_800C2EE0(void* listener, void* value) {
     Scene* scene = (Scene*)listener;
-    scene->mUnk154.mNormal.fn_800F7FF0();
+    scene->mUnk154.mNormal.Normalize();
     scene->fn_800C2C20(scene->mUnk154);
 }
 

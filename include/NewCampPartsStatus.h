@@ -71,7 +71,7 @@ public:
 
     void fn_8052793C();  // sets the texts and the skills of all members
     // Adds a skill to the list of a member if the character has learned it.
-    void fn_80528314(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member, int tutorial);
+    void AddSkill(atn::D2A_Task* task, CharaStatus* status, int skill, int* num, Member* member, int tutorial);  // 0x80528314, name descriptive
     // Add the lines that the skill 9 of the leader gives to two of the members.
     void fn_80528458(atn::D2A_Task* task, int* num, Member* member);
     void fn_80528578(atn::D2A_Task* task, int* num, Member* member);

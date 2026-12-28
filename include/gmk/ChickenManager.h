@@ -40,7 +40,7 @@ public:
         }
         atn::Vector3 GetPosition() const { return mPosition; }
         int GetState() const { return mState; }
-        float GetDistance(const atn::Vector3& position) const { return (position - mArea.mCenter).fn_8000D3A4(); }
+        float GetDistance(const atn::Vector3& position) const { return (position - mArea.mCenter).GetLength(); }
 
         ChickenManager* mManager;  // +0x00
         atn::Model mModel;         // +0x04

@@ -35,7 +35,7 @@ Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
     // Both literals are followed by a second zero in the string pool (0x80746837, 0x80746863).
     char name[0x100];
     char path[0x100];
-    if (fn_805A3D6C(name, point->mUserData)) {
+    if (GetDbName(name, point->mUserData)) {
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em205_00_00.csv\0");
@@ -156,12 +156,12 @@ inline void Em205Ogre::SetAttackDirection() {
         mUnk14D8 = mUnk14D4->mPosition - mPosition;
         mUnk14D8.y = 0.0f;
         if (!(fabsf(mUnk14D8.GetSquareLength()) < FLT_EPSILON)) {
-            mUnk14D8.fn_800F7FF0();
+            mUnk14D8.Normalize();
         }
     } else {
         mUnk14D8.Set(0.0f, 0.0f, 1.0f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mRotation.y);
-        mUnk14D8.fn_80011410(matrix);
+        mUnk14D8.Transform(matrix);
     }
 }
 
@@ -182,33 +182,33 @@ void Em205Ogre::SetActionMode(int mode) {
             break;
         case 8: {
             mUnk14D4 = mAIData.mTarget;
-            mAIData.mPointMove.fn_80128930(mUnk14D4, mPosition, 0);
+            mAIData.mPointMove.SetTarget(mUnk14D4, mPosition, 0);
             float distance = MAX(3.0f * mUnk5B0, mAttackDistance);
             mAIData.mPointMove.mUnk28 = 0.8f * distance;
-            mAIData.mPointMove.fn_801255C8();
+            mAIData.mPointMove.Start();
             mAction.mUnk10_40 = 1;
             SetControlMode(2);
             break;
         }
         case 9:
             SetAttackDirection();
-            fn_805A4F20(348, 1.0f, 0.0f, 0, 1);
+            PlayMotion(348, 1.0f, 0.0f, 0, 1);
             mAction.mUnk10_40 = 0;
             SetControlMode(6);
             mUnk560 = 4;
             break;
         case 10:
             SetAttackDirection();
-            fn_805A4F20(319, 1.0f, 0.0f, 0, 1);
+            PlayMotion(319, 1.0f, 0.0f, 0, 1);
             mAction.mUnk10_40 = 0;
             SetControlMode(6);
             mUnk560 = 4;
             break;
         case 11:
             if (mHealCircle != 0) {
-                mAIData.mPointMove.fn_80128A30(mHealCircle->mPosition, mPosition, 0.0f, 8);
+                mAIData.mPointMove.SetPosition(mHealCircle->mPosition, mPosition, 0.0f, 8);
                 mAIData.mPointMove.mUnk28 = 0.75f * mHealCircle->GetRadius();
-                mAIData.mPointMove.fn_801255C8();
+                mAIData.mPointMove.Start();
                 mUnk14FC = 1;
             } else {
                 SetActionMode(6);
@@ -221,7 +221,7 @@ void Em205Ogre::SetActionMode(int mode) {
             if ((mStatus.mUnk0C & 0x20) == 0x20 && prevMode != 2) {
                 SetDead();
             }
-            fn_805A4F20(46, 1.0f, 0.0f, 0, 1);
+            PlayMotion(46, 1.0f, 0.0f, 0, 1);
             mAction.mUnk10_40 = 0;
             SetControlMode(2);
             break;
@@ -342,7 +342,7 @@ void Em205Ogre::vfunc64() {
     atn::Vector3 rotation = mRotation;
     float distance = 0.0f;
     float moveRate = 1.0f;
-    float speed = MAX(mStatus.fn_8012DB04(), 0.5f);
+    float speed = MAX(mStatus.GetMotionSpeedRate(), 0.5f);
     if (mCtrlMode == 2) {
         switch (mActionMode) {
             case 6:
@@ -355,33 +355,33 @@ void Em205Ogre::vfunc64() {
                 break;
             case 8:
             case 11: {
-                mAIData.mPointMove.fn_80126214();
+                mAIData.mPointMove.Update();
                 if (mAIData.mPointMove.mUnk2C != 0) {
                     mAction.mUnk10_80 = 1;
                 }
                 atn::Vector3 move = mAIData.mPointMove.mUnk58;
                 distance = move.GetSquareLength();
                 if (distance > 0.0001f) {
-                    rotation = atn::fn_80011034(move.GetNormalize());
+                    rotation = atn::GetRotationFromDirection(move.GetNormalize());
                 } else {
                     rotation = mRotation;
                 }
                 if (mActionMode == 11) {
                     moveRate = 1.25f;
                 }
-                moveRate *= mStatus.fn_8012DB04();
+                moveRate *= mStatus.GetMotionSpeedRate();
                 break;
             }
         }
     } else if (mUnk560 == 4) {
         switch (mActionMode) {
             case 9: {
-                rotation = atn::fn_80011034(mUnk14D8);
+                rotation = atn::GetRotationFromDirection(mUnk14D8);
                 if (mAction.mState >= 2) {
                     float moveSpeed = mMoveSpeed;
                     atn::Vector3 move(0.0f, 0.0f, 0.30769232f * moveSpeed);
                     atn::Matrix3x4 matrix = atn::RotMatrix('y', mRotation.y);
-                    move.fn_80011410(matrix);
+                    move.Transform(matrix);
                     float motionRate = mModel.mUnk350;
                     float step = atn::RenderConfig::instance_->mFrameStep * motionRate;
                     step *= speed;
@@ -396,7 +396,7 @@ void Em205Ogre::vfunc64() {
                                                       -1);
                         if (mUnk1514) {
                             GimmickCommon* gimmick =
-                                GimmickManager::instance_ != 0 ? GimmickManager::instance_->fn_803EEE10(1051, 1) : 0;
+                                GimmickManager::instance_ != 0 ? GimmickManager::instance_->FindGimmick(1051, 1) : 0;
                             if (gimmick != 0) {
                                 atn::Vector3 position = gimmick->Slot19();
                                 position.y = gimmick->mPosition.y;
@@ -445,7 +445,7 @@ void Em205Ogre::vfunc64() {
                 break;
             }
             case 10: {
-                rotation = atn::fn_80011034(mUnk14D8);
+                rotation = atn::GetRotationFromDirection(mUnk14D8);
                 mModel.SetMotionSpeed(0, speed);
                 if (mAction.mState == 0) {
                     if (mModel.GetMotionFrame(0) >= 20.0f) {
@@ -460,7 +460,7 @@ void Em205Ogre::vfunc64() {
                         if (mUnk14D4 != 0) {
                             throwDirection = mUnk14D4->mColliCapsule.GetEnd() - position;
                             if (!(fabsf(throwDirection.GetSquareLength()) < FLT_EPSILON)) {
-                                throwDirection.fn_800F7FF0();
+                                throwDirection.Normalize();
                             }
                         }
                         BattleTask::instance_->Throw(this, skill, position, throwDirection, 0, 0, 0, 0.0f, 1.0f);
@@ -527,7 +527,7 @@ void Em205Ogre::fn_802B9C5C() {
         for (unsigned int i = 0; i < 32; i++) {
             SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);
             if (effect != 0 && effect->IsActive() && fn_8021A984(effect->mSkill) && effect->fn_80599C94(this)) {
-                float distance = (effect->mPosition - mPosition).fn_8000D3A4() - 0.75f * effect->GetRadius();
+                float distance = (effect->mPosition - mPosition).GetLength() - 0.75f * effect->GetRadius();
                 if (distance < nearest) {
                     mHealCircle = effect;
                     nearest = distance;

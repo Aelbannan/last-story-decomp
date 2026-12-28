@@ -11,7 +11,7 @@
 
 namespace chr {
 
-ControlCaught::ControlCaught(CharaTask* owner, const atn::Matrix3x4* node, int a, int motionNo, int b)
+ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int a, int motionNo, int b)
     : ControlBase(owner), mUnk0C(a), mUnk10(motionNo), mUnk14(b), mUnk18(true), mUnk19(true), mUnk1A(true) {
     if (mUnk10 < 0) {
         mUnk10 = 0x20C;
@@ -73,7 +73,7 @@ boost::function<void()> ControlCaught::VFunc02() const {
         mOwner->SetDead();
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
-        direction.fn_80011410(matrix);
+        direction.Transform(matrix);
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlKnockdown(mOwner, direction, -1, 0));
     }

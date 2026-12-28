@@ -18,8 +18,8 @@ namespace Event {
 int ActionCameraMode::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
-        Section* section = action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        Section* section = action->GetSection();
+        Sequence* sequence = action->GetSequence();
         int type = action->GetParamInt(0);
         int param1 = action->GetParamInt(1);
         int param2 = action->GetParamInt(2);
@@ -29,39 +29,39 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
             Manager::s_Instance->fn_80481818();
         }
         if (type == 0) {
-            Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(3));
+            Actor* actor = sequence->GetActors().Find(action->GetParamInt(3));
             int node = action->GetParamInt(4);
             atn::Vector3 position;
             position.x = action->GetParamFloat(5);
             position.y = action->GetParamFloat(6);
             position.z = action->GetParamFloat(7);
             if (actor->mState == 6) {
-                position = sequence->fn_80541BDC(position);
+                position = sequence->ToWorldPosition(position);
             }
-            Actor* targetActor = sequence->fn_80551D24().Find(action->GetParamInt(8));
+            Actor* targetActor = sequence->GetActors().Find(action->GetParamInt(8));
             int targetNode = action->GetParamInt(9);
             atn::Vector3 target;
             target.x = action->GetParamFloat(10);
             target.y = action->GetParamFloat(11);
             target.z = action->GetParamFloat(12);
             if (targetActor->mState == 6) {
-                target = sequence->fn_80541BDC(target);
+                target = sequence->ToWorldPosition(target);
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(13));
             int param14 = action->GetParamInt(14);
             int curve = action->GetParamInt(15);
-            bool isFading = action->fn_80223EB8() > 0;
+            bool isFading = action->GetFadeIn() > 0;
             camera->fn_80112F5C(Camera::Place(actor, node, position, 0),
                         Camera::Place(targetActor, targetNode, target, 0), param14 == 0, isFading, curve, angle);
         } else if (type == 1) {
-            Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(3));
+            Actor* actor = sequence->GetActors().Find(action->GetParamInt(3));
             int node = action->GetParamInt(4);
             atn::Vector3 position;
             position.x = action->GetParamFloat(5);
             position.y = action->GetParamFloat(6);
             position.z = action->GetParamFloat(7);
             if (actor->mState == 6) {
-                position = sequence->fn_80541BDC(position);
+                position = sequence->ToWorldPosition(position);
             }
             float angleX = atn::math::DegreeToRadian(action->GetParamFloat(8));
             float angleY = atn::math::DegreeToRadian(action->GetParamFloat(9));
@@ -73,7 +73,7 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
             camera->mUnk640 = isHead;
             if (isHead) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-                direction.fn_80011410(atn::GetRotationMatrix(*actor->fn_8001296C()->GetNodeMatrix("head")));
+                direction.Transform(atn::GetRotationMatrix(*actor->GetModel()->GetNodeMatrix("head")));
                 camera->SetUnk274(direction);
             } else {
                 camera->SetUnk274(actor->fn_800112E0());
@@ -82,14 +82,14 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
                 Manager::s_Instance->fn_804816F4();
             }
         } else if (type == 2) {
-            Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(3));
+            Actor* actor = sequence->GetActors().Find(action->GetParamInt(3));
             int node = action->GetParamInt(4);
             atn::Vector3 position;
             position.x = action->GetParamFloat(5);
             position.y = action->GetParamFloat(6);
             position.z = action->GetParamFloat(7);
             if (actor->mState == 6) {
-                position = sequence->fn_80541BDC(position);
+                position = sequence->ToWorldPosition(position);
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(8));
             float distance = action->GetParamFloat(9);
@@ -109,14 +109,14 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
             if (targetPath == 0) {
                 break;
             }
-            Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(5));
+            Actor* actor = sequence->GetActors().Find(action->GetParamInt(5));
             int node = action->GetParamInt(6);
             atn::Vector3 position;
             position.x = action->GetParamFloat(7);
             position.y = action->GetParamFloat(8);
             position.z = action->GetParamFloat(9);
             if (actor->mState == 6) {
-                position = sequence->fn_80541BDC(position);
+                position = sequence->ToWorldPosition(position);
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(10));
             int curve = action->GetParamInt(11);
@@ -132,14 +132,14 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
             if (targetPath == 0) {
                 break;
             }
-            Actor* actor = sequence->fn_80551D24().Find(action->GetParamInt(5));
+            Actor* actor = sequence->GetActors().Find(action->GetParamInt(5));
             int node = action->GetParamInt(6);
             atn::Vector3 position;
             position.x = action->GetParamFloat(7);
             position.y = action->GetParamFloat(8);
             position.z = action->GetParamFloat(9);
             if (actor->mState == 6) {
-                position = sequence->fn_80541BDC(position);
+                position = sequence->ToWorldPosition(position);
             }
             float angle = atn::math::DegreeToRadian(action->GetParamFloat(10));
             int curve = action->GetParamInt(11);
@@ -153,7 +153,7 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
     }
     case MODE_END:
     case MODE_STOP: {
-        Section* section = action->fn_805381A4();
+        Section* section = action->GetSection();
         Camera& camera = Manager::s_Instance->mCameras[section->mUnk10];
         Manager::s_Instance->fn_8048C884(camera.mInterpolationCurve);
         int type = action->GetParamInt(0);
@@ -167,22 +167,22 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
         break;
     }
     case MODE_IMPORT: {
-        Sequence* sequence = action->fn_805381CC();
+        Sequence* sequence = action->GetSequence();
         int type = action->GetParamInt(0);
         if (type == 0) {
-            if (sequence->fn_80551D24().Find(action->GetParamInt(3))->mState == 6) {
-                action->fn_80538DC8(5);
+            if (sequence->GetActors().Find(action->GetParamInt(3))->mState == 6) {
+                action->ParamToWorld(5);
             }
-            if (sequence->fn_80551D24().Find(action->GetParamInt(8))->mState == 6) {
-                action->fn_80538DC8(10);
+            if (sequence->GetActors().Find(action->GetParamInt(8))->mState == 6) {
+                action->ParamToWorld(10);
             }
         } else if (type == 1) {
-            if (sequence->fn_80551D24().Find(action->GetParamInt(3))->mState == 6) {
-                action->fn_80538DC8(5);
+            if (sequence->GetActors().Find(action->GetParamInt(3))->mState == 6) {
+                action->ParamToWorld(5);
             }
         } else if (type == 2) {
-            if (sequence->fn_80551D24().Find(action->GetParamInt(3))->mState == 6) {
-                action->fn_80538DC8(5);
+            if (sequence->GetActors().Find(action->GetParamInt(3))->mState == 6) {
+                action->ParamToWorld(5);
             }
         }
         break;
@@ -192,8 +192,8 @@ int ActionCameraMode::vfunc1(Action* action, int mode) {
 }
 
 int ActionCameraMode::vfunc0(Action* action) {
-    Sequence* sequence = action->fn_805381CC();
-    Section* section = action->fn_805381A4();
+    Sequence* sequence = action->GetSequence();
+    Section* section = action->GetSection();
     float frame = sequence->mUnk198;
     int start = action->mStartFrame;
     int type = action->GetParamInt(0);
@@ -218,8 +218,8 @@ int ActionCameraShake::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         Manager::s_Instance->fn_80481818();
-        Section* section = action->fn_805381A4();
-        action->fn_805381CC();
+        Section* section = action->GetSection();
+        action->GetSequence();
         atn::Vector3 position;
         position.x = action->GetParamFloat(0);
         position.y = action->GetParamFloat(1);
@@ -235,7 +235,7 @@ int ActionCameraShake::vfunc1(Action* action, int mode) {
     }
     case MODE_END:
     case MODE_STOP: {
-        Section* section = action->fn_805381A4();
+        Section* section = action->GetSection();
         Manager::s_Instance->mCameras[section->mUnk10].fn_8011462C(0, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0.0f, 0.0f);
         break;
     }
@@ -246,7 +246,7 @@ int ActionCameraShake::vfunc1(Action* action, int mode) {
 int ActionCameraSetting::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         Manager::s_Instance->fn_80481818();
-        Section* section = action->fn_805381A4();
+        Section* section = action->GetSection();
         if (action->GetParamInt(0) != 0) {
             Manager::s_Instance->mCameras[section->mUnk10].fn_80112840();
         }
@@ -255,8 +255,8 @@ int ActionCameraSetting::vfunc1(Action* action, int mode) {
 }
 
 int ActionCameraSetting::vfunc0(Action* action) {
-    Section* section = action->fn_805381A4();
-    Sequence* sequence = action->fn_805381CC();
+    Section* section = action->GetSection();
+    Sequence* sequence = action->GetSequence();
     float frame = sequence->mUnk198;
     float remaining = action->mStartFrame + action->mFadeIn - frame;
     float rate;
@@ -316,21 +316,21 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START:
         Manager::s_Instance->fn_80481818();
-        action->fn_805381A4();
-        switch (action->GetParam(0)->fn_80551D2C()) {
+        action->GetSection();
+        switch (action->GetParam(0)->GetInt()) {
         case 1: {
-            int enabled = action->GetParam(1)->fn_80224610();
+            int enabled = action->GetParam(1)->GetFlag();
             if (enabled != 0) {
                 atn::RenderConfig::Bloom bloom = atn::RenderConfig::instance_->mBloom;
                 bloom.mEnabled = enabled;
-                bloom.mColor[0] = atn::Color((unsigned int)action->GetParam(2)->fn_80551D2C());
+                bloom.mColor[0] = atn::Color((unsigned int)action->GetParam(2)->GetInt());
                 for (int i = 0; i < 3; i++) {
-                    bloom.mBias[i] = action->GetParam(i + 3)->fn_80551D2C();
+                    bloom.mBias[i] = action->GetParam(i + 3)->GetInt();
                 }
                 for (int i = 0; i < 3; i++) {
-                    bloom.mScale[i] = action->GetParam(i + 6)->fn_80551D2C();
+                    bloom.mScale[i] = action->GetParam(i + 6)->GetInt();
                 }
-                bloom.mStrength = action->GetParam(9)->fn_80551D2C();
+                bloom.mStrength = action->GetParam(9)->GetInt();
                 if (bloom.mStrength < 0) {
                     bloom.mStrength = 0;
                 }
@@ -344,9 +344,9 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
             break;
         }
         case 2: {
-            atn::Scene* scene = atn::RenderManager::instance_->fn_800C16B4();
+            atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
             SetFog(scene, action);
-            MapManager::instance_->fn_80491528(boost::bind(&ActionCameraEffect::fn_8055BB0C, this, _1, _2), action);
+            MapManager::instance_->ForEachArea(boost::bind(&ActionCameraEffect::fn_8055BB0C, this, _1, _2), action);
             break;
         }
         case 3:
@@ -355,7 +355,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         case 4: {
             atn::RenderConfig::Unk374 param;
             param.mEnabled = 1;
-            param.mColor = atn::Color((unsigned int)action->GetParam(1)->fn_80551D2C());
+            param.mColor = atn::Color((unsigned int)action->GetParam(1)->GetInt());
             param.mAngle = action->GetParamFloat(2);
             param.mScale = action->GetParamFloat(3);
             param.mZoom = MIN(MAX(action->GetParamFloat(4), -1.0f), 0.05f);
@@ -364,7 +364,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         }
         case 5: {
             atn::RenderConfig::Rain param;
-            param.mUnk00 = action->GetParam(1)->fn_80551D2C();
+            param.mUnk00 = action->GetParam(1)->GetInt();
             param.mUnk0C = action->GetParamFloat(2);
             param.mUnk08 = action->GetParamFloat(3);
             atn::RenderConfig::instance_->mRain = param;
@@ -372,7 +372,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         }
         case 6: {
             atn::RenderConfig::Haze param;
-            param.mEnabled = action->GetParam(1)->fn_80551D2C();
+            param.mEnabled = action->GetParam(1)->GetInt();
             param.mWarp = action->GetParamFloat(2);
             atn::Vector2 value;
             value.x = action->GetParamFloat(3);
@@ -399,16 +399,16 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
             rect.z = action->GetParamFloat(13);
             rect.w = action->GetParamFloat(14);
             param.mFade = rect;
-            atn::RenderManager::instance_->fn_800C16B4()->ChangeHaze(param);
-            MapManager::instance_->fn_80491528(boost::bind(&ActionCameraEffect::fn_8055BC60, this, _1, _2), &param);
+            atn::RenderManager::instance_->GetMainScene()->ChangeHaze(param);
+            MapManager::instance_->ForEachArea(boost::bind(&ActionCameraEffect::fn_8055BC60, this, _1, _2), &param);
             break;
         }
         case 7: {
             action->mWork.mInt = 0;
-            unsigned int color = action->GetParam(1)->fn_80551D2C();
+            unsigned int color = action->GetParam(1)->GetInt();
             Manager::s_Instance->fn_8047F8A4(-1.0f);
             Manager::s_Instance->fn_8047F850(action->mFadeIn, color & 0x00FFFFFF, color | 0xFF000000);
-            if (action->fn_805381CC()->mUnk190 == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
+            if (action->GetSequence()->mUnk190 == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->SetPauseAll(1, 4, action->mFadeIn - 30);
             }
             break;
@@ -416,14 +416,14 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
         }
         break;
     case MODE_FADE_OUT:
-        if (action->GetParam(0)->fn_80551D2C() == 7) {
-            unsigned int color = action->GetParam(1)->fn_80551D2C();
+        if (action->GetParam(0)->GetInt() == 7) {
+            unsigned int color = action->GetParam(1)->GetInt();
             Manager::s_Instance->fn_8047F8A4(-1.0f);
             Manager::s_Instance->fn_8047F850(action->mFadeOut, color | 0xFF000000, color & 0x00FFFFFF);
         }
         break;
     case MODE_END:
-        switch (action->GetParam(0)->fn_80551D2C()) {
+        switch (action->GetParam(0)->GetInt()) {
         case 0:
             Manager::s_Instance->SaveMotionBlur();
             break;
@@ -434,13 +434,13 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
             break;
         }
         case 7: {
-            Sequence* sequence = action->fn_805381CC();
+            Sequence* sequence = action->GetSequence();
             if (sequence == 0 || (sequence->mUnk190 != 3207 &&
                                   (sequence->mUnk190 != 4021 || sequence->GetCurrentCut() == 0 ||
                                    sequence->GetCurrentCut()->mUnk0C != 14))) {
                 Manager::s_Instance->fn_8047F8A4(-100.0f);
             }
-            if (action->fn_805381CC()->mUnk190 == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
+            if (action->GetSequence()->mUnk190 == 5406 && action->mFadeIn > 0 && atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->StopAll(0, 0);
             }
             break;
@@ -452,12 +452,12 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
 }
 
 int ActionCameraEffect::vfunc0(Action* action) {
-    Sequence* sequence = action->fn_805381CC();
+    Sequence* sequence = action->GetSequence();
     float frame = sequence->mUnk198;
-    int fadeIn = action->fn_80223EB8();
-    int fadeOut = action->fn_80223EC0();
-    int start = action->fn_802239F8();
-    int end = action->fn_80223A00();
+    int fadeIn = action->GetFadeIn();
+    int fadeOut = action->GetFadeOut();
+    int start = action->GetStartFrame();
+    int end = action->GetEndFrame();
     switch (action->GetParamInt(0)) {
     case 0: {
         const atn::RenderConfig::MotionBlur& last = Manager::s_Instance->mUnk1DC0;
@@ -522,7 +522,7 @@ static FocusType sFocusTypes[5] = {
 int ActionCameraFocus::vfunc1(Action* action, int mode) {
     if (mode == MODE_START) {
         Manager::s_Instance->fn_80481818();
-        Section* section = action->fn_805381A4();
+        Section* section = action->GetSection();
         if (action->GetParamInt(0) != 0) {
             float param1 = action->GetParamFloat(1);
             float param2 = action->GetParamFloat(2);
@@ -545,8 +545,8 @@ int ActionCameraMotion::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         Manager::s_Instance->fn_80481818();
-        Section* section = action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        Section* section = action->GetSection();
+        Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(0);
         float param1 = action->GetParamFloat(1);
         float param2 = action->GetParamFloat(2);
@@ -559,8 +559,8 @@ int ActionCameraMotion::vfunc1(Action* action, int mode) {
         break;
     }
     case MODE_FADE_OUT: {
-        Section* section = action->fn_805381A4();
-        Sequence* sequence = action->fn_805381CC();
+        Section* section = action->GetSection();
+        Sequence* sequence = action->GetSequence();
         float frame = sequence->mUnk198;
         float frames = action->mFadeIn + (action->mEndFrame - action->mFadeOut - frame);
         Manager::s_Instance->mCameras[section->mUnk10].SetMotionFade(-frames);
@@ -568,7 +568,7 @@ int ActionCameraMotion::vfunc1(Action* action, int mode) {
     }
     case MODE_END:
     case MODE_STOP: {
-        Section* section = action->fn_805381A4();
+        Section* section = action->GetSection();
         Manager::s_Instance->mCameras[section->mUnk10].SetMotion(0, 1.0f, 1.0f, 1.0f, 0.0f);
         break;
     }
@@ -580,7 +580,7 @@ int ActionCameraInertia::vfunc1(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         Manager::s_Instance->fn_80481818();
-        Section* section = action->fn_805381A4();
+        Section* section = action->GetSection();
         float param0 = action->GetParamFloat(0);
         float param1 = action->GetParamFloat(1);
         Manager::s_Instance->mCameras[section->mUnk10].fn_80112974(param0, param1, 1);
@@ -588,7 +588,7 @@ int ActionCameraInertia::vfunc1(Action* action, int mode) {
     }
     case MODE_END:
     case MODE_STOP: {
-        Section* section = action->fn_805381A4();
+        Section* section = action->GetSection();
         Manager::s_Instance->mCameras[section->mUnk10].fn_80112974(1.0f, 1.0f, 0);
         break;
     }

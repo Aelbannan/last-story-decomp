@@ -414,7 +414,7 @@ void Loader::fn_8046EED8() {
     mUnk3EF0 = 0;
 }
 
-PackFile* Loader::fn_8046EF08(const char* name, const char* headerName, int wait) {
+PackFile* Loader::LoadPreloadPack(const char* name, const char* headerName, int wait) {
     int flags = PackFile::FLAG_PRELOAD;
     if (!wait) {
         flags |= PackFile::FLAG_ASYNC;
@@ -435,24 +435,24 @@ void Loader::LoadFileSystem() {
 }
 
 void Loader::fn_8046F2C4() {
-    fn_8046EF08("preload/boot.pk", "preload/boot.pkh", 1);
-    fn_8046EF08("preload/camp.pk", "preload/camp.pkh", 1);
-    fn_8046EF08("preload/change_dg.pk", "preload/change_dg.pkh", 1);
-    fn_8046EF08("preload/change_dg_cache.pk", "preload/change_dg_cache.pkh", 1);
-    fn_8046EF08("preload/game_start_dg.pk", "preload/game_start_dg.pkh", 1);
-    fn_8046EF08("preload/na000_00.pk", "preload/na000_00.pkh", 1);
-    fn_8046EF08("preload/na000_00_town.pk", "preload/na000_00_town.pkh", 1);
-    fn_8046EF08("preload/saveload.pk", "preload/saveload.pkh", 1);
-    fn_8046EF08("preload/shop.pk", "preload/shop.pkh", 1);
-    fn_8046EF08("preload/title00.pk", "preload/title00.pkh", 1);
-    fn_8046EF08("preload/title01.pk", "preload/title01.pkh", 1);
-    fn_8046EF08("preload/title02.pk", "preload/title02.pkh", 1);
-    fn_8046EF08("preload/title03.pk", "preload/title03.pkh", 1);
-    fn_8046EF08("preload/title04.pk", "preload/title04.pkh", 1);
-    fn_8046EF08("preload/title05.pk", "preload/title05.pkh", 1);
-    fn_8046EF08("preload/title06.pk", "preload/title06.pkh", 1);
-    fn_8046EF08("preload/title07.pk", "preload/title07.pkh", 1);
-    fn_8046EF08("preload/title08.pk", "preload/title08.pkh", 1);
+    LoadPreloadPack("preload/boot.pk", "preload/boot.pkh", 1);
+    LoadPreloadPack("preload/camp.pk", "preload/camp.pkh", 1);
+    LoadPreloadPack("preload/change_dg.pk", "preload/change_dg.pkh", 1);
+    LoadPreloadPack("preload/change_dg_cache.pk", "preload/change_dg_cache.pkh", 1);
+    LoadPreloadPack("preload/game_start_dg.pk", "preload/game_start_dg.pkh", 1);
+    LoadPreloadPack("preload/na000_00.pk", "preload/na000_00.pkh", 1);
+    LoadPreloadPack("preload/na000_00_town.pk", "preload/na000_00_town.pkh", 1);
+    LoadPreloadPack("preload/saveload.pk", "preload/saveload.pkh", 1);
+    LoadPreloadPack("preload/shop.pk", "preload/shop.pkh", 1);
+    LoadPreloadPack("preload/title00.pk", "preload/title00.pkh", 1);
+    LoadPreloadPack("preload/title01.pk", "preload/title01.pkh", 1);
+    LoadPreloadPack("preload/title02.pk", "preload/title02.pkh", 1);
+    LoadPreloadPack("preload/title03.pk", "preload/title03.pkh", 1);
+    LoadPreloadPack("preload/title04.pk", "preload/title04.pkh", 1);
+    LoadPreloadPack("preload/title05.pk", "preload/title05.pkh", 1);
+    LoadPreloadPack("preload/title06.pk", "preload/title06.pkh", 1);
+    LoadPreloadPack("preload/title07.pk", "preload/title07.pkh", 1);
+    LoadPreloadPack("preload/title08.pk", "preload/title08.pkh", 1);
 }
 
 PackFile* Loader::fn_8046F460(const char* name) {

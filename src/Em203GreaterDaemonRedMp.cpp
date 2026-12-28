@@ -375,7 +375,7 @@ void Em203GreaterDaemonRedMp::LoopExecute() {
     if (map != 0 && mUnk1644 == 0) {
         int level = fabsf(mUnk14D4->mPosition.y - mPosition.y) < 20.0f ? 1 : 2;
         if (level != map->mUnk0E0) {
-            map->fn_804A04AC(level, 15, -1, 0);
+            map->SetCameraLevel(level, 15, -1, 0);
             map->mUnk0E8 = level;
         }
     }
@@ -401,7 +401,7 @@ void Em203GreaterDaemonRedMp::fn_8029DB58() {
 }
 
 void Em203GreaterDaemonRedMp::fn_8029DBE0(float speed) {
-    atn::Vector3 rotation(atn::fn_80011034(mUnk14D4->GetPosition() - mPosition));
+    atn::Vector3 rotation(atn::GetRotationFromDirection(mUnk14D4->GetPosition() - mPosition));
     float targetAngle = rotation.y;
     float angle = atn::NormalizeAngle(targetAngle - mRotation.y);
     float step = speed * atn::math::DegreeToRadian(3.0f);
@@ -517,7 +517,7 @@ void Em203GreaterDaemonRedMp::fn_8029E950() {
     }
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    distance.fn_8000D3A4();
+    distance.GetLength();
     if (mUnk14E4 == 0) {
         if (fn_802A42CC()) {
             fn_802A239C(0);
@@ -605,16 +605,16 @@ void Em203GreaterDaemonRedMp::fn_8029F148(int force) {
     atn::Vector3 position(mModel.GetNodeMatrix("spine")->GetTranslation());
     atn::Vector3 direction(target - position);
     direction.y = 0.0f;
-    float length = direction.fn_8000D3A4();
+    float length = direction.GetLength();
     if (length < 0.00001f) {
         direction.Set(0.0f, 0.0f, 1.0f);
         length = 0.1f;
     } else {
-        direction.fn_800F7FF0();
+        direction.Normalize();
     }
     float limit = mActionMode == 16 ? 0.0f : 0.5f;
-    atn::Vector3 front(fn_8014052C());
-    if (direction.fn_801A03E8(front) > limit) {
+    atn::Vector3 front(GetFront());
+    if (direction.Dot(front) > limit) {
         if (length <= 40.0f + mClawID->mEffect.mUnk2C) {
             if (force == 0 || mUnk14DC > mGrandAttackTime) {
                 if (mUnk1630 >= 3) {
@@ -653,7 +653,7 @@ inline void Em203GreaterDaemonRedMp::MoveToPoint() {
 void Em203GreaterDaemonRedMp::fn_8029F3FC() {
     if (mUnk14D8 == 0) {
         atn::Vector3 point(mUnk1570->GetPosition());
-        (point - mPosition).fn_801C3910();
+        (point - mPosition).GetLengthXZ();
         if (mUnk1558 == mUnk1570->GetUnk10()) {
             mUnk1560 = point - mPosition;
             StartWait();
@@ -804,7 +804,7 @@ void Em203GreaterDaemonRedMp::fn_8029FD34() {
 void Em203GreaterDaemonRedMp::fn_802A057C() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    distance.fn_801C3910();
+    distance.GetLengthXZ();
     switch (mUnk14D8) {
     case 0:
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -831,8 +831,8 @@ void Em203GreaterDaemonRedMp::fn_802A057C() {
 void Em203GreaterDaemonRedMp::fn_802A0818() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    distance.fn_801C3910();
-    distance.fn_800F7FF0();
+    distance.GetLengthXZ();
+    distance.Normalize();
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartGroundWait();
         return;
@@ -843,7 +843,7 @@ void Em203GreaterDaemonRedMp::fn_802A0818() {
     if ((mModel.GetMotionFrame(0) > 36.0f && mModel.GetMotionFrame(0) < 40.0f) ||
         (mModel.GetMotionFrame(0) > 56.0f && mModel.GetMotionFrame(0) < 60.0f)) {
         atn::Vector3 position(mModel.GetNodeMatrix("spine")->GetTranslation());
-        position += fn_8014052C() * 35.0f;
+        position += GetFront() * 35.0f;
         BattleTask::instance_->Attack(0, 0, this, mClawID, mUnk590, 0.0f, 30, -1);
     } else {
         mUnk590 = BattleTask::instance_->GetHitId();
@@ -854,8 +854,8 @@ void Em203GreaterDaemonRedMp::fn_802A0B00() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
-    float length = direction.fn_8000D3A4();
-    direction.fn_800F7FF0();
+    float length = direction.GetLength();
+    direction.Normalize();
     float frame = mModel.GetMotionFrame(0);
     if (frame > 21.0f && frame <= 38.0f) {
         mRotation.y += atn::NormalizeAngle(mUnk1578 - mUnk1574) / 17.0f;
@@ -865,7 +865,7 @@ void Em203GreaterDaemonRedMp::fn_802A0B00() {
             mPosition += direction * -85.0f * 0.2f;
         }
     } else {
-        mUnk1578 = atn::fn_80011034(direction).y;
+        mUnk1578 = atn::GetRotationFromDirection(direction).y;
     }
     if (frame >= mModel.GetMotionEndFrame(0)) {
         if (mUnk1598 != 0) {
@@ -880,7 +880,7 @@ void Em203GreaterDaemonRedMp::fn_802A118C() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartGroundWait();
         return;
@@ -893,7 +893,7 @@ void Em203GreaterDaemonRedMp::fn_802A118C() {
         mUnk15C4 = 33;
         mUnk15CC = BattleTask::instance_->GetHitId();
         atn::Vector3 position(mModel.GetNodeMatrix("chin")->GetTranslation());
-        position += fn_8014052C() * 20.0f;
+        position += GetFront() * 20.0f;
         position.y = 0.0f;
         mUnk15D0 = position;
         mUnk15DC = mRotation;
@@ -927,7 +927,7 @@ void Em203GreaterDaemonRedMp::fn_802A17CC() {
 void Em203GreaterDaemonRedMp::fn_802A19B0() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 distance(target - mPosition);
-    distance.fn_801C3910();
+    distance.GetLengthXZ();
     if (mUnk1610 > mGrandTime * 30 && !(mOwnerDaemon != 0 && mOwnerDaemon->fn_802A49C8() && mOwnerDaemon->IsUnkD())) {
         mUnk14E4 = 5;
         fn_802A35B0(5);
@@ -1007,7 +1007,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
             mUnk12A4_02 = 1;
             mUnk12A6_80 = 1;
             SetTaskPause(1);
-            fn_801765D8();
+            Deactivate();
             GameTask* game = GameTask::instance_;
             if (mUnk1554 != 0) {
                 game->mCamera.EndAttention();
@@ -1078,7 +1078,7 @@ void Em203GreaterDaemonRedMp::fn_802A2600() {
     target.y = 0.0f;
     mUnk1560 = target - mPosition;
     atn::Vector3 direction(mUnk1560.x, 0.0f, mUnk1560.z);
-    direction.fn_800F7FF0();
+    direction.Normalize();
     mUnk1560 -= direction * 85.0f;
 }
 
@@ -1095,9 +1095,9 @@ void Em203GreaterDaemonRedMp::fn_802A2790() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     mUnk1574 = mRotation.y;
-    mUnk1578 = atn::fn_80011034(direction).y;
+    mUnk1578 = atn::GetRotationFromDirection(direction).y;
 }
 
 void Em203GreaterDaemonRedMp::fn_802A2A68() {
@@ -1106,8 +1106,8 @@ void Em203GreaterDaemonRedMp::fn_802A2A68() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
-    float angle = atn::NormalizeAngle(atn::fn_80011034(direction).y - mRotation.y);
+    direction.Normalize();
+    float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - mRotation.y);
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -1117,7 +1117,7 @@ void Em203GreaterDaemonRedMp::fn_802A2A68() {
         mModel.SetMotion(0, 0x159, 0.0f, 0, 1, 0.1f, 1);
     }
     mUnk1574 = mRotation.y;
-    mUnk1578 = atn::fn_80011034(direction).y;
+    mUnk1578 = atn::GetRotationFromDirection(direction).y;
     mUnk1594 = 0;
     mUnk1598 = 0;
 }
@@ -1128,12 +1128,12 @@ void Em203GreaterDaemonRedMp::fn_802A2F48() {
     atn::Vector3 direction(mUnk14D4->GetPosition() - mCenterPoint);
     direction.y = 0.0f;
     if (direction.GetSquareLength() > 0.000001f) {
-        direction.fn_800F7FF0();
+        direction.Normalize();
     } else {
         direction.Set(0.0f, 0.0f, 1.0f);
     }
     mUnk1588 = mCenterPoint - direction * 200.0f;
-    mUnk1578 = atn::fn_80011034(-direction).y;
+    mUnk1578 = atn::GetRotationFromDirection(-direction).y;
     mUnk1594 = 1;
     mUnk1598 = 1;
 }
@@ -1149,9 +1149,9 @@ void Em203GreaterDaemonRedMp::fn_802A325C() {
     atn::Vector3 target(mUnk14D4->GetPosition());
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     mUnk1574 = mRotation.y;
-    mUnk1578 = atn::fn_80011034(direction).y;
+    mUnk1578 = atn::GetRotationFromDirection(direction).y;
 }
 
 void Em203GreaterDaemonRedMp::fn_802A3520() {
@@ -1183,9 +1183,9 @@ void Em203GreaterDaemonRedMp::fn_802A35B0(int next) {
 // its first use and from Em203GreaterDaemon::fn_80290674; the name and body are not proven.
 void Em203GreaterDaemonRedMp::AimBreath() {
     atn::Vector3 offset(0.0f, 0.0f, 10.0f);
-    offset.fn_80011410(atn::EulerMatrix(mRotation));
+    offset.Transform(atn::EulerMatrix(mRotation));
     mUnk15D0 = mPosition + offset;
-    mUnk15DC = atn::fn_80011034(PlayerManager::Order()->GetCharaTop()->GetPosition() - mUnk15D0);
+    mUnk15DC = atn::GetRotationFromDirection(PlayerManager::Order()->GetCharaTop()->GetPosition() - mUnk15D0);
 }
 
 int Em203GreaterDaemonRedMp::fn_802A36B8() {
@@ -1198,7 +1198,7 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
     if (mUnk15C4 >= 33) {
         atn::Vector3 direction(0.0f, 0.0f, 30.0f);
         atn::Matrix3x4 matrix = atn::EulerMatrix(mUnk15DC);
-        direction.fn_80011410(matrix);
+        direction.Transform(matrix);
         atn::Vector3 position(mUnk15D0 + direction * (mUnk15C4 - 33));
         BattleTask::Order()->Explode(this, mBreathID, mUnk15CC, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         BreathHit hit;
@@ -1226,8 +1226,8 @@ void Em203GreaterDaemonRedMp::ShootFlare(float angle) {
     }
     atn::Vector3 position(GetModel()->GetNodeMatrix("chin")->GetTranslation());
     atn::Vector3 direction(2.0f, 0.0f, 2.0f);
-    direction.fn_80011410(atn::RotMatrixZ(angle));
-    direction.fn_80011410(atn::EulerMatrix(mRotation));
+    direction.Transform(atn::RotMatrixZ(angle));
+    direction.Transform(atn::EulerMatrix(mRotation));
     BattleTask::Order()->Throw(this, mFlareID, position, direction, 0, 0, 0, 0.0f, 1.0f);
 }
 
@@ -1253,7 +1253,7 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int leaderOnly) {
         }
         for (CharaTask* chara = EnemyManager::Order()->GetCharaTop(); chara != 0;
              chara = static_cast<EnemyTask*>(chara)->GetNext()) {
-            if (chara->IsUnkD() && !chara->fn_8016F3D0(this, 1) && static_cast<EnemyTask*>(chara)->GetUnk14A8_02()) {
+            if (chara->IsUnkD() && !chara->IsSameSide(this, 1) && static_cast<EnemyTask*>(chara)->GetUnk14A8_02()) {
                 targets.push_back(chara);
             }
         }
@@ -1263,14 +1263,14 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int leaderOnly) {
         CharaTask* target = targets[i];
         atn::Vector3 position(GetModel()->GetNodeMatrix("spine")->GetTranslation());
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
-        offset.fn_80011410(atn::EulerMatrix(mRotation));
-        offset.fn_80011410(atn::GetRotationMatrix(*GetModel()->GetNodeMatrix("spine")));
+        offset.Transform(atn::EulerMatrix(mRotation));
+        offset.Transform(atn::GetRotationMatrix(*GetModel()->GetNodeMatrix("spine")));
         position += offset;
         float angle = GetRandomFloat(0.0f, 180.0f);
         atn::Vector3 direction(0.0f, 0.0f, 10.0f);
-        direction.fn_80011410(atn::RotMatrixY(atn::math::DegreeToRadian(90.0f)));
-        direction.fn_80011410(atn::RotMatrixZ(atn::math::DegreeToRadian(angle)));
-        direction.fn_80011410(atn::EulerMatrix(mRotation));
+        direction.Transform(atn::RotMatrixY(atn::math::DegreeToRadian(90.0f)));
+        direction.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(angle)));
+        direction.Transform(atn::EulerMatrix(mRotation));
         HomingParam param;
         param.mTarget = target;
         param.mUnk18 = 10.0f;
@@ -1289,14 +1289,14 @@ int Em203GreaterDaemonRedMp::fn_802A4194(int arg0) {
     float minLength = 1e16f;
     int index = -1;
     for (unsigned int i = 0; i < mHighInsideHoverPoint.size(); i++) {
-        float length = (mHighInsideHoverPoint[i]->mPosition - mPosition).fn_801C3910();
+        float length = (mHighInsideHoverPoint[i]->mPosition - mPosition).GetLengthXZ();
         if (length < minLength) {
             minLength = length;
             index = i;
         }
     }
     GameScene* scene = GameTask::instance_->GetScene();
-    int no = scene->fn_803C1560(mHighInsideHoverPoint[index]->mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
+    int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
     mUnk156C = &scene->mUnk98[no - 1];
     return 1;
 }
@@ -1309,7 +1309,7 @@ int Em203GreaterDaemonRedMp::fn_802A42CC() {
     int index = -1;
     for (int i = 0; i < mHighInsideHoverPoint.size(); i++) {
         atn::Vector3 target(mUnk14D4->GetPosition());
-        float length = (mHighInsideHoverPoint[i]->mPosition - target).fn_801C3910();
+        float length = (mHighInsideHoverPoint[i]->mPosition - target).GetLengthXZ();
         if (length > maxLength) {
             maxLength = length;
             index = i;
@@ -1320,7 +1320,7 @@ int Em203GreaterDaemonRedMp::fn_802A42CC() {
     }
     fn_802A4194(1);
     GameScene* scene = GameTask::instance_->GetScene();
-    int no = scene->fn_803C1560(mHighInsideHoverPoint[index]->mPosition, fn_80179D44(), 0, 1, -1.0f, 1);
+    int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
     mUnk1570 = &scene->mUnk98[no - 1];
     if (mUnk156C == 0 || mUnk1570 == 0) {
         return 0;

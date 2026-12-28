@@ -90,7 +90,7 @@ public:
     void fn_8052C9C8();  // starts to close the menu, or closes it
     void fn_8052CA70();  // closes the menu
     void fn_8052D46C();  // moves the camera
-    void fn_8052DEF0(int page);  // changes the current page
+    void ChangePage(int page);  // 0x8052DEF0, name descriptive: changes the current page
     void fn_80530178();  // back to the first page
     void fn_80530330(atn::Vector3 a, atn::Vector3 b);  // sets mUnk12D4 and mUnk12E0 at once
     const Member& fn_80530388(int playerType) const;

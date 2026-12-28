@@ -39,8 +39,8 @@ FloatingBox::~FloatingBox() {}
 bool FloatingBox::Query() {
     if (CheckCommonState() == 0) {
         atn::AABB box;
-        box.mMin = mModel.fn_8000DD04()->GetMin();
-        box.mMax = mModel.fn_8000DD04()->GetMax();
+        box.mMin = mModel.GetChunk()->GetMin();
+        box.mMax = mModel.GetChunk()->GetMax();
         atn::Vector3 halfSize;
         float dx = box.mMax.x - box.mMin.x;
         if (dx < 0.0f) {
@@ -58,7 +58,7 @@ bool FloatingBox::Query() {
         }
         halfSize.z = dz / 2.0f;
 
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         mColli.SetOwner(this);
         mColli.fn_800575BC(mPosition, mRotation, halfSize);
         return true;
@@ -89,8 +89,8 @@ void FloatingBox::LoopExecute() {
     }
 
     atn::AABB box;
-    box.mMin = mModel.fn_8000DD04()->GetMin();
-    box.mMax = mModel.fn_8000DD04()->GetMax();
+    box.mMin = mModel.GetChunk()->GetMin();
+    box.mMax = mModel.GetChunk()->GetMax();
     atn::Vector3 halfSize;
     float dx = box.mMax.x - box.mMin.x;
     if (dx < 0.0f) {
@@ -119,7 +119,7 @@ void FloatingBox::LoopExecute() {
         if (diff.GetSquareLength() < 1.5f * (halfSize.z * halfSize.z)) {
             atn::Sphere sphere = player->fn_80176548(player->GetPosition());
             sphere.mCenter.y -= 5.0f;
-            if (atn::fn_80051CD8(sphere, mColli.GetBound())) {
+            if (atn::IsOverlap(sphere, mColli.GetBound())) {
                 hit = true;
             }
         }
@@ -148,11 +148,11 @@ void FloatingBox::LoopExecute() {
         mUnk850 = 0.0f;
     }
     mPosition = mUnk83C;
-    mPosition.y += mUnk84C * atn::math::fn_803D6E7C(mUnk850);
+    mPosition.y += mUnk84C * atn::math::Sin(mUnk850);
     mColli.fn_800575BC(mPosition, mRotation, halfSize);
 
     if (GetCurrentModel() != 0) {
-        fn_803ED5D0(GetCurrentModel());
+        UpdateMotion(GetCurrentModel());
     }
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
@@ -168,7 +168,7 @@ void FloatingBox::LoopExecute() {
 void FloatingBox::Draw() {
     if (Config::instance_->mUnk018 != 0) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -187,11 +187,11 @@ void FloatingBox::Slot6() {
         char name[256];
         if (strcmp(token, "MODEL") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel, &csv);
+            ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "MODEL_LOD") == 0) {
             strcpy(name, csv.GetNextCell());
             float dist = atn::atof(csv.GetNextCell());
-            mModel.fn_80092F1C(name, 0, dist);
+            mModel.AddLod(name, 0, dist);
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
             int motionId = db::GetMotionIdFromMotionName(csv.GetNextCell());

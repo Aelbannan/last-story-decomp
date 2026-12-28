@@ -194,10 +194,10 @@ void WiiPad::fn_800DDD18() {
                     }
                 }
             }
-            mPressure[i][KEY_16] = fn_800DEF54((Channel)i, KEY_16) ? 1.0f : 0.0f;
-            mPressure[i][KEY_17] = fn_800DEF54((Channel)i, KEY_17) ? 1.0f : 0.0f;
-            mPressure[i][KEY_18] = fn_800DEF54((Channel)i, KEY_18) ? 1.0f : 0.0f;
-            mPressure[i][KEY_19] = fn_800DEF54((Channel)i, KEY_19) ? 1.0f : 0.0f;
+            mPressure[i][KEY_16] = On((Channel)i, KEY_16) ? 1.0f : 0.0f;
+            mPressure[i][KEY_17] = On((Channel)i, KEY_17) ? 1.0f : 0.0f;
+            mPressure[i][KEY_18] = On((Channel)i, KEY_18) ? 1.0f : 0.0f;
+            mPressure[i][KEY_19] = On((Channel)i, KEY_19) ? 1.0f : 0.0f;
             if (mPressure[i][KEY_16] > 0.5f) {
                 Press(i, KEY_16);
                 Press(i, KEY_FS_C);
@@ -248,8 +248,8 @@ void WiiPad::fn_800DDD18() {
                     Release(i, KEY_HOME);
                 }
             }
-            mPressure[i][9] = fn_800DEF54((Channel)i, 9) ? 1.0f : 0.0f;
-            mPressure[i][8] = fn_800DEF54((Channel)i, 8) ? 1.0f : 0.0f;
+            mPressure[i][9] = On((Channel)i, 9) ? 1.0f : 0.0f;
+            mPressure[i][8] = On((Channel)i, 8) ? 1.0f : 0.0f;
         }
 
         // The sticks have a dead zone.
@@ -324,7 +324,7 @@ int WiiPad::fn_800DEF2C(Channel channel, int key) const {
     return (mRepeat[channel] & bit) == bit;
 }
 
-int WiiPad::fn_800DEF54(Channel channel, int key) const {
+int WiiPad::On(Channel channel, int key) const {
     unsigned int bit = 1 << key;
     return (mHold[channel] & bit) == bit;
 }

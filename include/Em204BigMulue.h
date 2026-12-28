@@ -63,8 +63,8 @@ public:
     int fn_802B0D90(atn::Vector3* offset);                // way to the centre between the walls; 0 if a wall is missing
     // Turns to a position, or to the target if there is none; is the angle left above the limit (degrees).
     bool fn_802B12D8(const atn::Vector3* target, float rate, float limit, float maxStep);
-    void fn_802B1744(int motionNo, int loop, float speed, float blendSpeed);  // starts a motion, 0: usual speed
-    void fn_802B17AC(float distance, float frame, float speed);  // moves the part of one frame straight ahead
+    void StartMotion(int motionNo, int loop, float speed, float blendSpeed);  // 0x802B1744, name descriptive: starts a motion, 0: usual speed
+    void MoveForward(float distance, float frame, float speed);  // 0x802B17AC, name descriptive: moves the part of one frame straight ahead
     void fn_802B19EC(int mode);                           // plays the effect of an action
     void fn_802B1B08(int enable);                         // switches the capsules of the parts
     void fn_802B1B50(int fire);                           // shoots a sting at every player

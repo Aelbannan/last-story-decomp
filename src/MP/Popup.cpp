@@ -56,17 +56,17 @@ void Popup::LoopExecute() {
     if (lbl_8087F610 == 0 || !lbl_8087F610->IsUnkA()) {
         return;
     }
-    if (lbl_8087F610->fn_804EB874() == 0) {
+    if (lbl_8087F610->GetMyPlayerInfo() == 0) {
         return;
     }
-    if (lbl_8087F610->fn_804EB874()->mChara == 0) {
+    if (lbl_8087F610->GetMyPlayerInfo()->mChara == 0) {
         return;
     }
     if (GameTask::instance_ == 0 || !GameTask::instance_->IsQueriedTask()) {
         return;
     }
 
-    CharaTask* chara = lbl_8087F610->fn_804EB874()->mChara;
+    CharaTask* chara = lbl_8087F610->GetMyPlayerInfo()->mChara;
     GimmickCommon* gimmick = GimmickManager::instance_ != 0 ? GimmickManager::instance_->GetHead() : 0;
     while (gimmick != 0) {
         if (gimmick->GetKind() == 18 && gimmick->Slot22()) {
@@ -75,7 +75,7 @@ void Popup::LoopExecute() {
                 atn::Vector3 diff = gimmick->GetPosition() - chara->GetPosition();
                 float sqDist = diff.GetSquareLength();
                 if (!(fabsf(sqDist) < FLT_EPSILON)) {
-                    diff.fn_800F7FF0();
+                    diff.Normalize();
                 }
 
                 int slot = -1;
@@ -95,7 +95,7 @@ void Popup::LoopExecute() {
                 if (sqDist < maxDist && slot >= 0) {
                     mUnk5C[slot].mUnk00 = item;
                     mUnk5C[slot].mUnk04 = sqDist;
-                    mUnk5C[slot].mUnk08 = diff.fn_801A03E8(chara->fn_8014052C());
+                    mUnk5C[slot].mUnk08 = diff.Dot(chara->GetFront());
                 }
             }
         }
@@ -131,8 +131,8 @@ void Popup::LoopExecute() {
 
             if (atkDiff > 0) {
                 task->GetVars().SetVariableString("string0006(1)", L"+");
-                task->fn_801F4CB4("string0001(1)", atkDiff, 0);
-                task->GetVars().SetVariableString("stringUd0", fn_80116FC0(0, 121));
+                task->SetVInt("string0001(1)", atkDiff, 0);
+                task->GetVars().SetVariableString("stringUd0", GetMenuText(0, 121));
                 task->SetVColorRGB("col0006", 20.0f + add, 100.0f + add, 200.0f + add);
                 task->SetVColorRGB("col0001", 20.0f + add, 100.0f + add, 200.0f + add);
                 task->SetVColorRGB("colorUd0", 20.0f + add, 100.0f + add, 200.0f + add);
@@ -142,8 +142,8 @@ void Popup::LoopExecute() {
                 task->GetVars().SetVariableFloat("atkUp", 0.0f);
             } else if (atkDiff < 0) {
                 task->GetVars().SetVariableString("string0006(1)", L"-");
-                task->fn_801F4CB4("string0001(1)", -atkDiff, 0);
-                task->GetVars().SetVariableString("stringUd0", fn_80116FC0(0, 114));
+                task->SetVInt("string0001(1)", -atkDiff, 0);
+                task->GetVars().SetVariableString("stringUd0", GetMenuText(0, 114));
                 task->SetVColorRGB("col0006", 205.0f, 90.0f, 90.0f);
                 task->SetVColorRGB("col0001", 205.0f, 90.0f, 90.0f);
                 task->SetVColorRGB("colorUd0", 205.0f, 90.0f, 90.0f);
@@ -153,7 +153,7 @@ void Popup::LoopExecute() {
                 task->GetVars().SetVariableFloat("atkUp", 1.0f);
             } else {
                 task->GetVars().SetVariableString("string0006(1)", L"");
-                task->fn_801F4CB4("string0001(1)", 0, 0);
+                task->SetVInt("string0001(1)", 0, 0);
                 task->GetVars().SetVariableString("stringUd0", L"\x2015\x2015");
                 task->SetVColorRGB("col0006", 150.0f, 150.0f, 150.0f);
                 task->SetVColorRGB("col0001", 150.0f, 150.0f, 150.0f);
@@ -166,8 +166,8 @@ void Popup::LoopExecute() {
 
             if (matkDiff > 0) {
                 task->GetVars().SetVariableString("string0013(1)", L"+");
-                task->fn_801F4CB4("string0007(1)", matkDiff, 0);
-                task->GetVars().SetVariableString("stringUd1", fn_80116FC0(0, 121));
+                task->SetVInt("string0007(1)", matkDiff, 0);
+                task->GetVars().SetVariableString("stringUd1", GetMenuText(0, 121));
                 task->SetVColorRGB("col0013", 20.0f + add, 100.0f + add, 200.0f + add);
                 task->SetVColorRGB("col0007", 20.0f + add, 100.0f + add, 200.0f + add);
                 task->SetVColorRGB("colorUd1", 20.0f + add, 100.0f + add, 200.0f + add);
@@ -177,8 +177,8 @@ void Popup::LoopExecute() {
                 task->GetVars().SetVariableFloat("matkUp", 0.0f);
             } else if (matkDiff < 0) {
                 task->GetVars().SetVariableString("string0013(1)", L"-");
-                task->fn_801F4CB4("string0007(1)", -matkDiff, 0);
-                task->GetVars().SetVariableString("stringUd1", fn_80116FC0(0, 114));
+                task->SetVInt("string0007(1)", -matkDiff, 0);
+                task->GetVars().SetVariableString("stringUd1", GetMenuText(0, 114));
                 task->SetVColorRGB("col0013", 205.0f, 90.0f, 90.0f);
                 task->SetVColorRGB("col0007", 205.0f, 90.0f, 90.0f);
                 task->SetVColorRGB("colorUd1", 205.0f, 90.0f, 90.0f);
@@ -188,7 +188,7 @@ void Popup::LoopExecute() {
                 task->GetVars().SetVariableFloat("matkUp", 1.0f);
             } else {
                 task->GetVars().SetVariableString("string0013(1)", L"");
-                task->fn_801F4CB4("string0007(1)", 0, 0);
+                task->SetVInt("string0007(1)", 0, 0);
                 task->GetVars().SetVariableString("stringUd1", L"\x2015\x2015");
                 task->SetVColorRGB("col0013", 150.0f, 150.0f, 150.0f);
                 task->SetVColorRGB("col0007", 150.0f, 150.0f, 150.0f);

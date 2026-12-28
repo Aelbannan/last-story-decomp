@@ -71,7 +71,7 @@ void fn_8020FDEC() {
 
 HateParam::HateParam() {}
 
-const HateParam* fn_80210220(int number) {
+const HateParam* GetHateParam(int number) {
     if (number < sHateParamNum) {
         return &sHateParams[number];
     }

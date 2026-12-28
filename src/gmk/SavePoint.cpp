@@ -117,7 +117,7 @@ void SavePoint::LoopExecute() {
         if (mState == 0) {
             if (sqDist < 8.0f * 8.0f) {
                 if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle()) {
-                    GameTask::instance_->fn_803750E4(0x145);
+                    GameTask::instance_->SetGlobalFlagOnce(0x145);
                 }
             }
         } else if (mState >= 1) {
@@ -183,7 +183,7 @@ void SavePoint::Slot6() {
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
                 mModel.LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(&mModel, &csv);
+                ReadModelAttributes(&mModel, &csv);
             } else if (strcmp(token, "EFP") == 0) {
                 if (efpIndex < 3) {
                     mUnk308[efpIndex++].LoadRequest(csv.GetNextCell());

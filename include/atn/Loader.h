@@ -109,7 +109,7 @@ public:
     void SetNowLoading(int showBattery);
 
     // Archives.
-    PackFile* fn_8046EF08(const char* name, const char* headerName, int wait);  // 0x8046EF08: adds one to mPreloadPacks
+    PackFile* LoadPreloadPack(const char* name, const char* headerName, int wait);  // 0x8046EF08, name descriptive: adds one to mPreloadPacks
     void AddFileSystemPack(const char* name, const char* headerName);  // inlined in 0x8046F014, name descriptive
     void LoadFileSystem();                         // 0x8046F014; the name is in LastWorld_tools.rso
     void fn_8046F2C4();                            // 0x8046F2C4: adds the ones of the directory "preload"

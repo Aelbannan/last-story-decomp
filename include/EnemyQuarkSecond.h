@@ -75,8 +75,8 @@ public:
     void fn_8034100C();                            // is down
     void fn_803412AC();                            // end of the battle
     void fn_80341BEC();                            // barrier
-    void fn_80341E14();                            // clears the state of the action
-    void fn_80341EE4();                            // waits for the next action
+    void ResetAction();                            // 0x80341E14, name descriptive: clears the state of the action
+    void StartWait();                              // 0x80341EE4, name descriptive: waits for the next action
     void fn_80342004();                            // these start the actions 6 to 10 and 14 to 16 and 11
     void fn_8034228C();
     void fn_80342674();
@@ -87,7 +87,7 @@ public:
     void fn_80343B0C();
     void fn_80344060();
     void fn_803441AC();                            // the shock wave grows
-    void fn_8034441C(int motionNo, int loop, float speed);
+    void StartMotion(int motionNo, int loop, float speed);  // 0x8034441C, name descriptive
     void fn_80344454(int damage, float range, float angle, int isBreak);  // damages the gimmicks near this character
     bool fn_803446BC(const atn::Vector3& position) const;  // is the position far from the middle of the room
     void fn_8034472C(int flag, int value);         // sets a local flag that is not set

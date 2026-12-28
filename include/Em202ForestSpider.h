@@ -90,7 +90,7 @@ public:
     virtual const gs::WarpPoint* vfunc90();      // slot 90 0x80278330, new
     virtual CharaTask* vfunc91();                   // slot 91 0x80276D58, new
 
-    void fn_8027688C();                                // starts an action: clears two counters, takes a hit id
+    void ResetAction();  // 0x8027688C, name descriptive: starts an action: clears two counters, takes a hit id
     int fn_80277B84(const CharaTask* chara) const;
     void fn_80277BC0();
     void fn_80278218(atn::Vector3& result);           // middle of the player and the friends that are alive

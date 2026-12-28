@@ -164,7 +164,7 @@ int ColliList::FindHits(ColliEntry* entry, int count, ColliSegment* query, unsig
     Vector3 start = query->mStart - mGrid.mOrigin;
     Vector3 end = query->mEnd - mGrid.mOrigin;
     Vector3 place = (end + start) * 0.5f;
-    float length = 0.5f * (query->mStart - query->mEnd).fn_8000D3A4();
+    float length = 0.5f * (query->mStart - query->mEnd).GetLength();
     float width = mGrid.mW;
     float scale = 1.0f / width;
     place *= scale;
@@ -182,7 +182,7 @@ int ColliBase::Collide3(ColliEntry*, int, ColliCapsuleShape*, unsigned int, unsi
     return 0;
 }
 
-void ColliList::fn_8004D124() {
+void ColliList::UpdateActives() {
     mGrid.mIsEnabled = 0;
     for (unsigned int i = 0; i < mItems.size(); i++) {
         ColliBase* colli = mItems[i];
@@ -224,10 +224,10 @@ void ColliList::fn_8004D258(int arg0, int arg1, int arg2, int arg3, int flag) {
 
 void ColliBase::Update(int, int, int, int) {}
 
-int ColliList::fn_8004D314(Vector3* hit, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
-                           const ColliBase* ignore, int flag) {
+int ColliList::FindSphereHitPosition(Vector3* hit, const Vector3& start, const Vector3& move, float radius,
+                                     unsigned int mask, const ColliBase* ignore, int flag) {
     ColliEntry entry;
-    if (fn_8004D388(&entry, start, move, radius, mask, ignore, flag) != 0) {
+    if (FindSphereHit(&entry, start, move, radius, mask, ignore, flag) != 0) {
         if (hit != 0) {
             *hit = entry.mPosition;
         }
@@ -252,7 +252,7 @@ static inline unsigned int GetSurfaceFlags(const ColliEntry& entry, int isUnk903
             if (isUnk9034) {
                 flags |= 1;
             }
-            if (entry.mUnk28.fn_801A03E8(direction) < -0.8660254f) {
+            if (entry.mUnk28.Dot(direction) < -0.8660254f) {
                 flags |= 8;
             }
         }
@@ -281,8 +281,8 @@ static inline unsigned int GetSurfaceFlags(const ColliEntry& entry, int isUnk903
     return flags;
 }
 
-int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vector3& move, float radius,
-                           unsigned int mask, const ColliBase* ignore, int flag) {
+int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vector3& move, float radius,
+                             unsigned int mask, const ColliBase* ignore, int flag) {
     if (radius <= 0.0f) {
         return 0;
     }
@@ -306,20 +306,20 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
     if (moveLength > 0.25f * (radius * radius)) {
         ColliEntry entry;
         Vector3 end = velocity + start;
-        if (fn_8004ED34(&entry, start, end, mask | 0x800000, ignore, flag)) {
+        if (FindSegmentHit(&entry, start, end, mask | 0x800000, ignore, flag)) {
             velocity = entry.mUnk04 - start;
-            float length = velocity.fn_8000D3A4();
+            float length = velocity.GetLength();
             if (length > 0.01f) {
                 velocity -= velocity.GetNormalize() * MIN(0.5f * radius, 0.95f * length);
             }
-            if (entry.mUnk28.fn_801A03E8(up) > 0.70710677f) {
+            if (entry.mUnk28.Dot(up) > 0.70710677f) {
                 if (entry.mTransform != 0) {
                     transform = entry.mTransform;
                 }
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 1;
                 }
-            } else if (entry.mUnk28.fn_801A03E8(up) < -0.70710677f) {
+            } else if (entry.mUnk28.Dot(up) < -0.70710677f) {
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 0x100;
                 }
@@ -339,7 +339,7 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
         maxHits = 8;
     }
     if ((mask & 0x01000000) == 0x01000000) {
-        steps = MIN(8, MAX(1, (int)(velocity.fn_8000D3A4() / (0.2f * radius))));
+        steps = MIN(8, MAX(1, (int)(velocity.GetLength() / (0.2f * radius))));
     } else {
         steps = 1;
     }
@@ -393,8 +393,8 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
                     continue;
                 }
                 float distance = GetSquareDistance(last, entries[i].mUnk04);
-                if (secondNearest > distance && entries[i].mUnk28.fn_801A03E8(up) < 0.25881904f) {
-                    float dot = entries[index].mUnk28.fn_801A03E8(entries[i].mUnk28);
+                if (secondNearest > distance && entries[i].mUnk28.Dot(up) < 0.25881904f) {
+                    float dot = entries[index].mUnk28.Dot(entries[i].mUnk28);
                     if (dot > -0.9659258f && dot < 0.9659258f) {
                         secondNearest = distance;
                         second = i;
@@ -403,7 +403,7 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
                 }
             }
 
-            float upDot = entries[index].mUnk28.fn_801A03E8(up);
+            float upDot = entries[index].mUnk28.Dot(up);
             hits[num] = entries[index];
             int found = -1;
             for (int i = 0; i < num; i++) {
@@ -418,8 +418,8 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
                         int other = -1;
                         for (int i = 0; i < num; i++) {
                             if (hits[i].mUnk00 == 1 && hits[i].mUnk40 != entries[index].mUnk40 &&
-                                hits[i].mUnk28.fn_801A03E8(up) < 0.25881904f) {
-                                float dot = entries[index].mUnk28.fn_801A03E8(hits[i].mUnk28);
+                                hits[i].mUnk28.Dot(up) < 0.25881904f) {
+                                float dot = entries[index].mUnk28.Dot(hits[i].mUnk28);
                                 if (dot > -0.9659258f && dot < 0.9659258f) {
                                     cosine = dot;
                                     other = i;
@@ -446,28 +446,28 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
                 float halfCosine = (float)cos(0.5f * (float)acos(cosine));
                 Vector3 middle = entries[index].mUnk28 + entries[second].mUnk28;
                 if (middle.GetSquareLength() > 1e-05f) {
-                    middle.fn_800F7FF0();
+                    middle.Normalize();
                     Vector3 flat(direction.x, 0.0f, direction.z);
                     if (isOldWall || (flat.GetSquareLength() > 1e-05f &&
-                                      flat.GetNormalize().fn_801A03E8(-middle) >= halfCosine)) {
+                                      flat.GetNormalize().Dot(-middle) >= halfCosine)) {
                         ColliRay wall;
                         wall.mOrigin = entries[index].mUnk04;
                         wall.mOrigin.y = 0.0f;
-                        wall.mDirection = entries[index].mUnk28.fn_8013C394(up);
+                        wall.mDirection = entries[index].mUnk28.Cross(up);
                         ColliRay otherWall;
                         otherWall.mOrigin = entries[second].mUnk04;
                         otherWall.mOrigin.y = 0.0f;
-                        otherWall.mDirection = entries[second].mUnk28.fn_8013C394(up);
+                        otherWall.mDirection = entries[second].mUnk28.Cross(up);
                         Vector3 position = entries[index].mPosition;
                         position.y = 0.0f;
-                        if (fn_80050900(position, otherWall, 0) < sphere.mRadius * sphere.mRadius) {
+                        if (GetSquareDistance(position, otherWall, 0) < sphere.mRadius * sphere.mRadius) {
                             ColliSegment line;
-                            fn_80050C38(wall, otherWall, &line);
+                            GetSquareDistance(wall, otherWall, &line);
                             Vector3 corner = (line.mStart + line.mEnd) * 0.5f;
                             Vector3 toWall = wall.mOrigin - corner;
                             Vector3 toOtherWall = otherWall.mOrigin - corner;
                             Vector3 toMiddle = toWall + toOtherWall;
-                            if (toMiddle.GetSquareLength() > 1e-05f && toMiddle.fn_801A03E8(middle) > 0.0f) {
+                            if (toMiddle.GetSquareLength() > 1e-05f && toMiddle.Dot(middle) > 0.0f) {
                                 Vector3 center = middle * ((0.01f + sphere.mRadius) / halfCosine) + corner;
                                 center.y = sphere.mCenter.y;
                                 if ((sphere.mCenter - center).GetSquareLength() < sphere.mRadius * sphere.mRadius) {
@@ -497,7 +497,7 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
                     velocity = sphere.mCenter - entries[index].mPosition;
                     Vector3 offset = entries[index].mUnk1C * 0.001f;
                     sphere.mCenter = entries[index].mPosition + offset;
-                    Vector3 blocked = entries[index].mUnk1C * velocity.fn_801A03E8(entries[index].mUnk1C);
+                    Vector3 blocked = entries[index].mUnk1C * velocity.Dot(entries[index].mUnk1C);
                     velocity -= blocked;
                 }
             }
@@ -528,19 +528,19 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
     int isMoved = 0;
     Vector3 way = sphere.mCenter - start;
     if (way.GetSquareLength() > 0.25f * (radius * radius)) {
-        way.fn_800F7FF0();
+        way.Normalize();
         ColliEntry entry;
         Vector3 end = sphere.mCenter + way * radius;
-        if (fn_8004ED34(&entry, start, end, mask | 0x80000000, ignore, flag)) {
+        if (FindSegmentHit(&entry, start, end, mask | 0x80000000, ignore, flag)) {
             sphere.mCenter = entry.mUnk04 + entry.mUnk1C * radius;
-            if (entry.mUnk28.fn_801A03E8(up) > 0.70710677f) {
+            if (entry.mUnk28.Dot(up) > 0.70710677f) {
                 if (entry.mTransform != 0) {
                     transform = entry.mTransform;
                 }
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 1;
                 }
-            } else if (entry.mUnk28.fn_801A03E8(up) < -0.70710677f) {
+            } else if (entry.mUnk28.Dot(up) < -0.70710677f) {
                 if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) != 2) {
                     state |= 0x100;
                 }
@@ -580,7 +580,7 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
         if ((mask & 0x02000000) == 0x02000000 && (mask & 0x01000000) != 0x01000000) {
             velocity = sphere.mCenter - start;
             if (velocity.GetSquareLength() > 0.04f * (radius * radius)) {
-                fn_8004D388(result, start, velocity, radius, mask | 0x81000000, ignore, flag);
+                FindSphereHit(result, start, velocity, radius, mask | 0x81000000, ignore, flag);
                 result->mTransform = transform;
                 result->mUnk3C = state;
                 result->mOwner = owner;
@@ -591,10 +591,10 @@ int ColliList::fn_8004D388(ColliEntry* result, const Vector3& start, const Vecto
     return isHit;
 }
 
-int ColliList::fn_8004ECC0(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask,
-                           const ColliBase* ignore, int flag) {
+int ColliList::FindSegmentHitPosition(Vector3* hit, const Vector3& start, const Vector3& end, unsigned int mask,
+                                      const ColliBase* ignore, int flag) {
     ColliEntry entry;
-    if (fn_8004ED34(&entry, start, end, mask, ignore, flag) != 0) {
+    if (FindSegmentHit(&entry, start, end, mask, ignore, flag) != 0) {
         if (hit != 0) {
             *hit = entry.mPosition;
         }
@@ -603,8 +603,8 @@ int ColliList::fn_8004ECC0(Vector3* hit, const Vector3& start, const Vector3& en
     return 0;
 }
 
-int ColliList::fn_8004ED34(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
-                           const ColliBase* ignore, int flag) {
+int ColliList::FindSegmentHit(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
+                              const ColliBase* ignore, int flag) {
     ColliEntry* entries = mEntries;
     ColliSegment segment;
     segment.mStart = start;
@@ -614,10 +614,10 @@ int ColliList::fn_8004ED34(ColliEntry* result, const Vector3& start, const Vecto
     if (squareLength < 1e-07f) {
         return 0;
     }
-    direction.fn_800F7FF0();
+    direction.Normalize();
     // Long lines are tested in parts.
     while (true) {
-        float length = (segment.mEnd - segment.mStart).fn_8000D3A4();
+        float length = (segment.mEnd - segment.mStart).GetLength();
         if (fabsf(length) < FLT_EPSILON) {
             return 0;
         }
@@ -642,7 +642,7 @@ int ColliList::fn_8004ED34(ColliEntry* result, const Vector3& start, const Vecto
             if (index != -1) {
                 if (result != 0) {
                     *result = entries[index];
-                    float dot = entries[index].mUnk28.fn_801A03E8(Vector3(0.0f, 1.0f, 0.0f));
+                    float dot = entries[index].mUnk28.Dot(Vector3(0.0f, 1.0f, 0.0f));
                     if (dot > 0.70710677f) {
                         if (entries[index].mOwner != 0 && (entries[index].mOwner->GetFlags() & 2) != 2) {
                             result->mUnk3C |= 1;

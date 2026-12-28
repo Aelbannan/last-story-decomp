@@ -39,7 +39,7 @@ inline void Em101LittleZesyaSecond::EndCamera(GameTask* game) {
 inline void Em101LittleZesyaSecond::UpdateDash() {
     const db::Skill* skill = db::GetSkill(1507);
     float rate = (mModel.GetMotionFrame(0) - 17.0f) / 8.0f;
-    atn::Vector3 position = mPosition + fn_8014052C() * 120.0f * rate;
+    atn::Vector3 position = mPosition + GetFront() * 120.0f * rate;
     BattleTask::instance_->Explode(this, skill, mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
     if (mUnk14C4 == 0) {
         atn::eff::nbEffGroup(0, 0);
@@ -59,8 +59,8 @@ inline void Em101LittleZesyaSecond::StartAttack() {
     }
     mUnk598 = 0;
     atn::Vector3 direction = mUnk14B8->mPosition - mPosition;
-    direction.fn_800F7FF0();
-    mRotation.y = atn::fn_80011034(direction).y;
+    direction.Normalize();
+    mRotation.y = atn::GetRotationFromDirection(direction).y;
 }
 
 inline void Em101LittleZesyaSecond::PlayEfp(const atn::EfpFile& efp, int group) {
@@ -120,8 +120,8 @@ bool Em101LittleZesyaSecond::Query() {
         mStatus.mUnk18 |= 0x10000;
         mStatus.mUnk18 |= 0xC21D;
         mStatus.mUnk18 |= 0x3800000;
-        mStatus.fn_80134674(2);
-        mStatus.fn_80134674(3);
+        mStatus.LearnSkill(2);
+        mStatus.LearnSkill(3);
         return true;
     }
     return false;
@@ -180,7 +180,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
                             mUnk594 = 1;
                             mUnk590 = BattleTask::instance_->GetHitId();
                         }
-                        fn_80144710();
+                        CalcBaseMatrix();
                         BattleTask::instance_->Attack(0, 0, this, mSkill, mUnk590, 0.0f, 30, -1);
                     }
                 }
@@ -274,9 +274,9 @@ void Em101LittleZesyaSecond::LoopExecute() {
                 break;
         }
         if (mStatus.fn_80267B30()) {
-            fn_8014C0B4(25, mUnk484[0]);
+            SetBaseMotion(25, mUnk484[0]);
         } else {
-            fn_8014C0B4(25, 0x1C4);
+            SetBaseMotion(25, 0x1C4);
         }
         if (mActionMode != 11) {
             GameTask* game = GameTask::instance_;
@@ -300,8 +300,8 @@ void Em101LittleZesyaSecond::Damaged(AttackInfo& info, int a) {
         case 8:
             return;
     }
-    mStatus.fn_80134674(2);
-    mStatus.fn_80134674(3);
+    mStatus.LearnSkill(2);
+    mStatus.LearnSkill(3);
     fn_80151448(info);
     DamagedSub(info);
 }
@@ -310,7 +310,7 @@ void Em101LittleZesyaSecond::DamagedSub(AttackInfo& info) {
     if (mCtrlMode == 6) {
         if (mUnk560 == 22 || mUnk560 == 23 || mUnk560 == 20) {
             if (mUnk560 == 23) {
-                fn_8015E4B0(mUnk6B8 * 0.5f, -1);
+                StartDamageReaction(mUnk6B8 * 0.5f, -1);
             }
             mActionMode = 0;
             ResetAction();
@@ -324,7 +324,7 @@ void Em101LittleZesyaSecond::DamagedSub(AttackInfo& info) {
 
 void Em101LittleZesyaSecond::fn_80261078() {
     atn::Vector3 target(mUnk14B8->GetPosition());
-    float length = (target - mPosition).fn_8000D3A4();
+    float length = (target - mPosition).GetLength();
     float range = mUnk14C8->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28 - 8.0f;
     mUnk14D4 = mStatus.fn_80316F74() ? 40 : 20;
     mUnk14D8 = 90;
@@ -527,30 +527,30 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3& position, float& angle) {
         return;
     }
     atn::Vector3 direction = mUnk14B8->mPosition - mUnk14FC;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     if (mUnk14E8 == 1) {
         position = mUnk14B8->mPosition + -direction * (mUnk14C8->mEffect.mUnk2C + mStatus.mUnkE8.mUnk28) * 0.75f;
         position.y += 100.0f;
     } else {
         direction = mPosition - mUnk14FC;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         position = mUnk14FC + -direction * 60.0f;
         position.y += 100.0f;
     }
     atn::ColliEntry entry;
     atn::Vector3 end = atn::Vector3(0.0f, -200.0f, 0.0f) + position;
-    if (lbl_8087EE98->fn_8004ED34(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, position, end, 0x80000000, &mColliCapsule, 0)) {
         position = entry.mPosition;
     }
-    int no = GameTask::instance_->mUnk10D8->fn_803C1560(position, 0, 0, 0, -1.0f, 1);
+    int no = GameTask::instance_->mUnk10D8->FindMovePoint(position, 0, 0, 0, -1.0f, 1);
     position = GameTask::instance_->mUnk10D8->mUnk98[no - 1].mPosition;
-    angle = atn::fn_80011034(mUnk14B8->mPosition - position).y;
+    angle = atn::GetRotationFromDirection(mUnk14B8->mPosition - position).y;
 }
 
 int Em101LittleZesyaSecond::GetMagicGuardType(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& a,
                                               const atn::Vector3& b) const {
     if (mUnk12A7_20 && !mStatus.fn_80267B30()) {
-        if (b.fn_801A03E8(-fn_8014052C()) > -0.5f) {
+        if (b.Dot(-GetFront()) > -0.5f) {
             return mCtrlMode != 6 ? 2 : 1;
         }
     }

@@ -38,10 +38,10 @@ struct PacketPackEntry {
     }
 
     void Allocate(int messageNum) {
-        mSendSequence = (unsigned short*)atn::MemoryManager::Instance()->fn_800838B8(
+        mSendSequence = (unsigned short*)atn::MemoryManager::Instance()->Alloc(
             messageNum * sizeof(unsigned short), 1, MEMORY_TAG_5, "", "", 0);
         memset(mSendSequence, 0, messageNum * sizeof(unsigned short));
-        mReceiveSequence = (unsigned short*)atn::MemoryManager::Instance()->fn_800838B8(
+        mReceiveSequence = (unsigned short*)atn::MemoryManager::Instance()->Alloc(
             messageNum * sizeof(unsigned short), 1, MEMORY_TAG_5, "", "", 0);
         memset(mReceiveSequence, 0, messageNum * sizeof(unsigned short));
         mMessageNum = messageNum;
@@ -60,13 +60,13 @@ public:
     PacketPack() : mCrypt(0) {}
     int fn_8050D7F0(unsigned int id);              // 0x8050D7F0: adds a console, returns 1
     int fn_8050DC5C(int reliable, int id);         // 0x8050DC5C: sends what is due, 0 if there was nothing, 1 if it is sent
-    void fn_8050DDE0(int id, int reliable);        // 0x8050DDE0: sends everything now, id -1 for all consoles
+    void Flush(int id, int reliable);              // 0x8050DDE0, name descriptive: sends everything now, id -1 for all consoles
     void fn_8050DE38();                            // 0x8050DE38: drops everything that waits
     void fn_8050DE60();                            // 0x8050DE60: update of every frame
     void fn_8050DEAC();                            // 0x8050DEAC: adds and removes consoles as in the session
-    // 0x8050E098: adds a message for one console or, with the id -1, for all. An unreliable one of the same kind is
+    // 0x8050E098, name descriptive: adds a message for one console or, with the id -1, for all. An unreliable one of the same kind is
     // replaced if the message allows it. Returns 0 if there is no such message.
-    int fn_8050E098(int id, int messageId, const FuncMessagePayload* payload, int reliable);
+    int AddMessage(int id, int messageId, const FuncMessagePayload* payload, int reliable);
     unsigned char fn_8050E414(char** cursor, unsigned int mode);  // 0x8050E414: reads a message, returns its number
     int fn_8050E514(Crypt* crypt);                                // 0x8050E514
     char* fn_8050E534(const unsigned char* data, int size);       // 0x8050E534: decrypts, 0 if it is damaged
@@ -77,7 +77,7 @@ public:
     unsigned char* GetBuffer() {
         static unsigned char* sBuffer = 0;  // 0x8087F600
         if (sBuffer == 0) {
-            sBuffer = atn::MemoryManager::Instance()->fn_800838B8(0x1000, 4, MEMORY_TAG_5, "", "", 0);
+            sBuffer = atn::MemoryManager::Instance()->Alloc(0x1000, 4, MEMORY_TAG_5, "", "", 0);
         }
         return sBuffer;
     }

@@ -75,7 +75,7 @@ int ControlCannonLift::VFunc01() {
                     }
                 }
                 if (release == true) {
-                    lbl_8087F610->fn_804F5CA0(mUnk08->mUnk524);
+                    lbl_8087F610->ReleasePending(mUnk08->mUnk524);
                     mUnk0E = false;
                 }
             }
@@ -99,7 +99,7 @@ int ControlCannonLift::VFunc01() {
             mUnk08->ScriptTrigger(&param);
         }
     } else {
-        if (mOwner->IsPlayer() && Config::Order()->GetKeyInput().fn_801240B4(0x20)) {
+        if (mOwner->IsPlayer() && Config::Order()->GetKeyInput().On(0x20)) {
             mUnk0C = true;
         } else {
             mUnk0C = false;
@@ -128,7 +128,7 @@ boost::function<void()> ControlCannonLift::VFunc02() const {
 void ControlCannonLift::VFunc05() {
     if (lbl_8087F610 != 0 && mOwner->mUnk1208 == 0) {
         if (mUnk0E == true) {
-            lbl_8087F610->fn_804F5CA0(mUnk08->mUnk524);
+            lbl_8087F610->ReleasePending(mUnk08->mUnk524);
             mUnk0E = false;
         }
         gmk::ScriptParam param;
@@ -164,8 +164,8 @@ int ControlCannonThrow::VFunc01() {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
             if (queen != 0 && queen->fn_802CCA0C()) {
                 atn::Vector3 pos =
-                    queen->GetPosition() + sUnk807C7BD0.fn_8010F6FC(atn::RotMatrixY(queen->GetDirection().y));
-                if ((pos - mUnk08).fn_8000D3A4() < mUnk14) {
+                    queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
+                if ((pos - mUnk08).GetLength() < mUnk14) {
                     gmk::ScriptParam param;
                     param.mState = 6;
                     param.mUnk14 = pos;
@@ -193,8 +193,8 @@ int ControlCannonThrow::VFunc01() {
         Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
         if (queen != 0 && queen->fn_802CCA0C()) {
             atn::Vector3 pos =
-                queen->GetPosition() + sUnk807C7BD0.fn_8010F6FC(atn::RotMatrixY(queen->GetDirection().y));
-            if ((pos - mUnk08).fn_8000D3A4() < mUnk14) {
+                queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
+            if ((pos - mUnk08).GetLength() < mUnk14) {
                 queen->mUnk1544 = 1;
             }
         }
@@ -209,7 +209,7 @@ ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(o
     model->SetUnk20(0, 1.0f);
     model->SetMotion(0, 0x6F, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
-    mUnk08 = mOwner->GetPosition() + mOwner->fn_8014052C() * 30.0f;
+    mUnk08 = mOwner->GetPosition() + mOwner->GetFront() * 30.0f;
     mUnk28 = mOwner->GetUnk1208()->fn_803FB830();
     mOwner->SetSkill(0);
     mOwner->mUnkF60.mUnk0C = mUnk08;
@@ -243,16 +243,16 @@ int ControlCannonTarget::VFunc01() {
             Em208Queen* queen = (Em208Queen*)EnemyManager::Order()->FindByField58(4);
             if (queen != 0 && queen->fn_802CCA0C()) {
                 atn::Vector3 pos =
-                    queen->GetPosition() + sUnk807C7BD0.fn_8010F6FC(atn::RotMatrixY(queen->GetDirection().y));
-                if ((pos - mUnk08).fn_8000D3A4() < mUnk28) {
+                    queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
+                if ((pos - mUnk08).GetLength() < mUnk28) {
                     queen->mUnk1544 = 1;
                 }
             }
         }
-        if (Config::Order()->GetKeyInput().fn_801231D0(0x21)) {
+        if (Config::Order()->GetKeyInput().Press(0x21)) {
             mUnk2C = 1;
             result = 1;
-        } else if (Config::Order()->GetKeyInput().fn_801231D0(0x1F)) {
+        } else if (Config::Order()->GetKeyInput().Press(0x1F)) {
             mOwner->fn_801750FC();
             result = 1;
         }

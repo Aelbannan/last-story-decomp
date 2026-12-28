@@ -4,7 +4,7 @@
 using namespace atn;
 
 // 0x802371BC
-int fn_802371BC(char* data, const SwapFormat* format) {
+int SwapStruct(char* data, const SwapFormat* format) {
     int size = 0;
     if (format != 0) {
         while (format->mType != SwapFormat::TYPE_END) {
@@ -37,7 +37,7 @@ int fn_802371BC(char* data, const SwapFormat* format) {
                     break;
                 case SwapFormat::TYPE_STRUCT:
                     for (int i = 0; i < num; i++) {
-                        int structSize = fn_802371BC(data, format->mStruct);
+                        int structSize = SwapStruct(data, format->mStruct);
                         data += structSize;
                         size += structSize;
                     }

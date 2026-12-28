@@ -47,7 +47,7 @@ void Action::fn_805377F4(int type, int index) {
     mForcePoints.push_back(ForcePoint(1.0f, 1.0f));
 }
 
-Section* Action::fn_805381A4() {
+Section* Action::GetSection() {
     return mChannel->mSection;
 }
 
@@ -55,11 +55,11 @@ Section* Action::fn_805381B0() {
     return mChannel->mSection;
 }
 
-Cut* Action::fn_805381BC() {
+Cut* Action::GetCut() {
     return mChannel->mSection->mCut;
 }
 
-Sequence* Action::fn_805381CC() const {
+Sequence* Action::GetSequence() const {
     return mChannel->mSection->mCut->mSequence;
 }
 
@@ -78,62 +78,62 @@ atn::Vector3 Action::fn_805381F4(int index) {
 
 // Position relative to an actor: the actor, then the offset.
 atn::Vector3 Action::fn_805382C0(int index) const {
-    Sequence* sequence = fn_805381CC();
-    Actor* actor = sequence->fn_80551D24().Find(GetParamInt(index));
+    Sequence* sequence = GetSequence();
+    Actor* actor = sequence->GetActors().Find(GetParamInt(index));
     atn::Vector3 offset;
     offset.x = GetParamFloat(index + 1);
     offset.y = GetParamFloat(index + 2);
     offset.z = GetParamFloat(index + 3);
     if (actor->GetState() == 6) {
-        return sequence->fn_80541BDC(offset);
+        return sequence->ToWorldPosition(offset);
     }
     float rotation = actor->fn_80011964();
     atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
-    offset.fn_80011410(matrix);
-    offset += actor->fn_80010374();
+    offset.Transform(matrix);
+    offset += actor->GetPosition();
     return offset;
 }
 
 atn::Vector3 Action::fn_805384D0(int index) {
-    Sequence* sequence = fn_805381CC();
-    Actor* actor = sequence->fn_80551D24().Find(GetParamInt(index));
+    Sequence* sequence = GetSequence();
+    Actor* actor = sequence->GetActors().Find(GetParamInt(index));
     atn::Vector3 offset;
     offset.x = GetParamFloat(index + 2);
     offset.y = GetParamFloat(index + 3);
     offset.z = GetParamFloat(index + 4);
     if (actor->GetState() == 6) {
-        return sequence->fn_80541BDC(offset);
+        return sequence->ToWorldPosition(offset);
     }
     const atn::ModelBase* model = actor->fn_80012A1C();
     int nodeId = GetParamInt(index + 1);
     if (model != 0 && nodeId != 0) {
-        const atn::Matrix3x4* mtx = model->fn_80012C3C(nodeId);
+        const atn::Matrix3x4* mtx = model->GetNodeMatrixByCrc(nodeId);
         if (mtx != 0) {
-            atn::Vector3 rotation = atn::fn_80011034(atn::GetRow(*mtx, 2));
+            atn::Vector3 rotation = atn::GetRotationFromDirection(atn::GetRow(*mtx, 2));
             float angle = rotation.y;
             atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
-            offset.fn_80011410(matrix);
+            offset.Transform(matrix);
             offset += atn::GetTranslation(*mtx);
         }
     } else {
         float rotation = actor->fn_80011964();
         atn::Matrix3x4 matrix = atn::RotMatrix('y', rotation);
-        offset.fn_80011410(matrix);
-        offset += actor->fn_80010374();
+        offset.Transform(matrix);
+        offset += actor->GetPosition();
     }
     return offset;
 }
 
 // Matrix of a node of an actor: the actor, then the node.
 const atn::Matrix3x4* Action::fn_805389BC(int index) const {
-    Sequence* sequence = fn_805381CC();
-    Actor* actor = sequence->fn_80551D24().Find(GetParamInt(index));
+    Sequence* sequence = GetSequence();
+    Actor* actor = sequence->GetActors().Find(GetParamInt(index));
     const atn::Matrix3x4* result = 0;
     atn::Vector3 position;
     position = atn::constant::VEC3_ZERO;
     const atn::ModelBase* model = actor->fn_80012A1C();
     if (model != 0) {
-        result = model->fn_80012C3C(GetParamInt(index + 1));
+        result = model->GetNodeMatrixByCrc(GetParamInt(index + 1));
     }
     return result;
 }
@@ -144,7 +144,7 @@ atn::Vector3 Action::fn_80538B1C(int index) {
     direction.x = GetParamFloat(index);
     direction.y = GetParamFloat(index + 1);
     direction.z = GetParamFloat(index + 2);
-    return fn_805381CC()->fn_80541C98(direction);
+    return GetSequence()->fn_80541C98(direction);
 }
 
 atn::Vector3 Action::fn_80538C18(int index) {
@@ -162,12 +162,12 @@ void Action::fn_80538CE4(int index, const atn::Vector3& value) {
 }
 
 // Turns a position given in the space of the sequence into a world position.
-void Action::fn_80538DC8(int index) {
+void Action::ParamToWorld(int index) {
     atn::Vector3 position;
     position.x = GetParamFloat(index);
     position.y = GetParamFloat(index + 1);
     position.z = GetParamFloat(index + 2);
-    position = fn_805381CC()->fn_80541BDC(position);
+    position = GetSequence()->ToWorldPosition(position);
     SetParam(index, 4, position.x);
     SetParam(index + 1, 5, position.y);
     SetParam(index + 2, 6, position.z);
@@ -179,7 +179,7 @@ void Action::fn_80538FD8(int index) {
     direction.x = GetParamFloat(index);
     direction.y = GetParamFloat(index + 1);
     direction.z = GetParamFloat(index + 2);
-    direction = fn_805381CC()->fn_80541C98(direction);
+    direction = GetSequence()->fn_80541C98(direction);
     SetParam(index, 1, direction.x);
     SetParam(index + 1, 1, direction.y);
     SetParam(index + 2, 1, direction.z);
@@ -204,7 +204,7 @@ int Action::fn_805391E8(unsigned int id) {
     return -1;
 }
 
-Action::Param* Action::fn_805392C0(unsigned int id) {
+Action::Param* Action::FindParam(unsigned int id) {
     int index = fn_805391E8(id);
     if (index != -1) {
         return GetParam(index);

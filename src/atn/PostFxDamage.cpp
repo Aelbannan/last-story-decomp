@@ -20,7 +20,7 @@ void fn_800AB774(const GXTexObj* source, unsigned char* destination, int width, 
                             float angle, float zoom, const float* kernel = 0) {
     float defaultKernel[5] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     GXInvalidateTexAll();
-    atn::GraphicsDevice::instance_->fn_80075F58(0, 0, width, height);
+    atn::GraphicsDevice::instance_->SetViewport(0, 0, width, height);
     if (kernel == 0) {
         kernel = defaultKernel;
     }
@@ -80,7 +80,7 @@ void fn_800AB774(const GXTexObj* source, unsigned char* destination, int width, 
     GXLoadTexMtxImm(matrix3.m, GX_TEXMTX3, GX_MTX_2x4);
     GXLoadTexMtxImm(matrix4.m, GX_TEXMTX4, GX_MTX_2x4);
 
-    atn::GraphicsDevice::instance_->fn_800763FC(source, 0);
+    atn::GraphicsDevice::instance_->LoadTexObj(source, 0);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     for (int i = 0; i < 5; i++) {
         if (i > 0) {
@@ -96,7 +96,7 @@ void fn_800AB774(const GXTexObj* source, unsigned char* destination, int width, 
     }
 
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
-    atn::RenderManager::instance_->fn_800BFB70();
+    atn::RenderManager::instance_->DrawFullScreen();
     GXSetTexCopySrc(0, 0, width, height);
     GXSetTexCopyDst(width, height, (GXTexFmt)format, GX_FALSE);
     GXCopyTex(destination, GX_FALSE);
@@ -123,16 +123,17 @@ void PostFxDamage::Render(RenderManager* render) {
     int blurWidth = width / 8;
     int blurHeight = height / 8;
 
-    buffer0 = PostFxManager::GetInstance()->fn_800A96AC(blurWidth, blurHeight, GX_TF_RGBA8);
+    buffer0 = PostFxManager::GetInstance()->AllocTextureBuffer(blurWidth, blurHeight, GX_TF_RGBA8);
     GXInitTexObj(&blurTexture, buffer0, blurWidth, blurHeight, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&blurTexture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 
-    unsigned char* halfBuffer = PostFxManager::GetInstance()->fn_800A96AC(width / 2, height / 2, GX_TF_RGBA8);
+    unsigned char* halfBuffer = PostFxManager::GetInstance()->AllocTextureBuffer(width / 2, height / 2, GX_TF_RGBA8);
     GXTexObj halfTexture;
     GXInitTexObj(&halfTexture, halfBuffer, width / 2, height / 2, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&halfTexture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
 
-    unsigned char* saveBuffer = PostFxManager::GetInstance()->fn_800A96AC(blurWidth * 2, blurHeight * 2, GX_TF_RGBA8);
+    unsigned char* saveBuffer = PostFxManager::GetInstance()->AllocTextureBuffer(blurWidth * 2, blurHeight * 2,
+                                                                                 GX_TF_RGBA8);
     GXTexObj saveTexture;
     GXInitTexObj(&saveTexture, saveBuffer, blurWidth * 2, blurHeight * 2, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
 
@@ -150,12 +151,12 @@ void PostFxDamage::Render(RenderManager* render) {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
-    GraphicsDevice::instance_->fn_800763FC(&halfTexture, 0);
+    GraphicsDevice::instance_->LoadTexObj(&halfTexture, 0);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
-    GraphicsDevice::instance_->fn_80075F58(0, 0, blurWidth * 2, blurHeight * 2);
-    RenderManager::instance_->fn_800BFB70();
+    GraphicsDevice::instance_->SetViewport(0, 0, blurWidth * 2, blurHeight * 2);
+    RenderManager::instance_->DrawFullScreen();
     GXSetTexCopySrc(0, 0, (u16)blurWidth * 2, (u16)blurHeight * 2);
     GXSetTexCopyDst(blurWidth, blurHeight, GX_TF_RGBA8, GX_TRUE);
     GXCopyTex(buffer0, GX_TRUE);
@@ -169,14 +170,14 @@ void PostFxDamage::Render(RenderManager* render) {
     GXSetNumTexGens(1);
     GXSetNumChans(1);
     GXSetNumTevStages(1);
-    GraphicsDevice::instance_->fn_800763FC(&saveTexture, 0);
+    GraphicsDevice::instance_->LoadTexObj(&saveTexture, 0);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_MODULATE);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT0, GX_DF_NONE, GX_AF_NONE);
     GXSetTevDirect(GX_TEVSTAGE0);
-    GraphicsDevice::instance_->fn_80075F58(0, 0, blurWidth * 2, blurHeight * 2);
-    RenderManager::instance_->fn_800BFB70();
+    GraphicsDevice::instance_->SetViewport(0, 0, blurWidth * 2, blurHeight * 2);
+    RenderManager::instance_->DrawFullScreen();
 
     GXSetNumTexGens(2);
     GXSetNumChans(0);
@@ -184,8 +185,8 @@ void PostFxDamage::Render(RenderManager* render) {
     GXSetNumIndStages(0);
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
-    GraphicsDevice::instance_->fn_800763FC(&edgeTexture.mTexObj, 0);
-    GraphicsDevice::instance_->fn_800763FC(&blurTexture, 1);
+    GraphicsDevice::instance_->LoadTexObj(&edgeTexture.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&blurTexture, 1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
 
@@ -226,8 +227,8 @@ void PostFxDamage::Render(RenderManager* render) {
     GXSetTevDirect(GX_TEVSTAGE1);
 
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
-    GraphicsDevice::instance_->fn_80075DEC();
-    RenderManager::instance_->fn_800BFB70();
+    GraphicsDevice::instance_->ResetViewport();
+    RenderManager::instance_->DrawFullScreen();
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
 
     if (RenderConfig::instance_->mUnk374.mUnk04) {

@@ -254,7 +254,7 @@ struct CharaSlot {
     CharaSlot() : mChara(0) {}
 
     CharaTask* mChara;     // +0x00
-    CharaIdTable mUnk004;  // +0x04
+    db::CharaIdTable mUnk004;  // +0x04
     PlayerStatus mStatus;  // +0x34
 };
 
@@ -383,11 +383,11 @@ public:
     // 0x804F1064, the number of support powers in the message of a hit. Its class is a guess: the game does not inline it,
     // as every static function that is called through Instance().
     static unsigned int fn_804F1064() { return 6; }
-    static bool fn_803FAEB4() { return Instance() != 0 && Instance()->fn_804EB1B0() != 0; }  // weak at 0x803FAEB4
+    static bool fn_803FAEB4() { return Instance() != 0 && Instance()->IsHost() != 0; }  // weak at 0x803FAEB4
     static Manager2* SetTask(atn::Task* parent);  // 0x80572EDC, inline (it is among the weak functions there)
 
     explicit Manager2(atn::Task* parent);
-    static void fn_804EB938(int type, GimmickCommon* gimmick, gmk::ScriptParam* param);  // EventHookList::Func
+    static void fn_804EB938(int type, void* target, void* param);  // EventHookList::Func
     static void fn_804F60D8(void* listener, void* value);
     static void fn_804F60DC(void* listener, void* value);
     static void fn_804F60E0(void* listener, void* value);
@@ -418,14 +418,14 @@ public:
     int fn_804DB478();
     int fn_804DB3B8() const;
     int fn_804DB40C() const;
-    PlayerInfo* fn_804DD15C(unsigned int id);
+    PlayerInfo* FindPlayerById(unsigned int id);  // 0x804DD15C, name descriptive
     int fn_804DBD0C(int a);
     int fn_804DBE28(char* text, char** fields);
     int fn_804DBECC(int no, char* text, char** fields, int* state);
     int fn_804DC118(int no);
     int fn_804DC35C();
     int fn_804DC378(int status);
-    int fn_804DC454(int status);
+    int SendStatus(int status);  // 0x804DC454, name descriptive
     bool fn_804DC688();
     int fn_804DC7C4(int no);
     int fn_804DC810(int no);
@@ -446,7 +446,7 @@ public:
     int fn_804DE000();
     int fn_804DE2FC(int type);
     int fn_804DE564(int* num, unsigned char* found);
-    void fn_804E9364();
+    void RemoveLeftPlayers();  // 0x804E9364, name descriptive
     void fn_804E9C68();
     int fn_804DE888();
     void fn_804DF120(bool a);
@@ -487,22 +487,22 @@ public:
     void fn_804EAA60(int value);
     void fn_804EAA6C(int num);
     void fn_804EAA88(CharaTask* chara, int fixed, int random);  // puts a character on a start position
-    TargetId fn_804EAEE4(const CharaTask* chara);
+    TargetId GetTargetId(const CharaTask* chara);  // 0x804EAEE4, name descriptive
     int fn_804EAFD4();
     int fn_804EB014(const CharaTask* chara);
-    int fn_804EB1B0();
+    int IsHost();  // 0x804EB1B0, name descriptive
     int fn_804EB270(int* num);
     int fn_804EB2DC();
-    int fn_804EB3D0(int index);
+    int IsComPlayerIndex(int index);  // 0x804EB3D0, name descriptive
     int fn_804EB404(const CharaTask* chara);
-    int fn_804EB484(const PlayerInfo* player);
-    int fn_804EB4B0(const PlayerInfo* player);
+    int IsComPlayer(const PlayerInfo* player);  // 0x804EB484, name descriptive
+    int IsOwnComPlayer(const PlayerInfo* player);  // 0x804EB4B0, name descriptive
     int fn_804EB5DC();
     Equip* fn_804EB654(const CharaTask* chara, int slot);
     int fn_804EB754(const CharaTask* chara, int slot);
-    PlayerInfo* fn_804EB7C8(const CharaTask* chara);  // player of a character, 0 if none
-    ListEntry* fn_804EB818(const CharaTask* chara);   // entry of the second list, 0 if none
-    PlayerInfo* fn_804EB874();                        // player of this console
+    PlayerInfo* FindPlayerByChara(const CharaTask* chara);  // 0x804EB7C8, name descriptive: player of a character, 0 if none
+    ListEntry* FindEntryByChara(const CharaTask* chara);  // 0x804EB818, name descriptive: entry of the second list, 0 if none
+    PlayerInfo* GetMyPlayerInfo();                    // 0x804EB874, name descriptive: player of this console
     void fn_804F5A98();
     const wchar_t* fn_804FA7CC(int mode, int no);
     const wchar_t* fn_804FA890(int exp);
@@ -517,7 +517,7 @@ public:
     bool fn_804FB96C(PlayerTask* player) const;
     int fn_804FC014();
     void fn_804FC0D8(int a);
-    void fn_804FB474(int message, int nextState);
+    void SetError(int message, int nextState);  // 0x804FB474, name descriptive
     void fn_804FB534();
     void fn_804FB554();
     int fn_804FB624(int mode);
@@ -551,8 +551,8 @@ public:
     short GetUnk508() const { return mUnk508; }
 
     // Inlined in the menus.
-    unsigned int CheckLocalPlayer(int arg) { return fn_804D9C18(fn_804EB874(), arg); }
-    void SendLocalPlayer(int arg) { fn_804D8250(fn_804EB874(), arg); }
+    unsigned int CheckLocalPlayer(int arg) { return fn_804D9C18(GetMyPlayerInfo(), arg); }
+    void SendLocalPlayer(int arg) { fn_804D8250(GetMyPlayerInfo(), arg); }
 
     unsigned char GetUnk5A8() const { return mRule.mUnk5A8; }
     int GetUnk50C() const { return mUnk50C; }              // 0x803D6E1C
@@ -585,14 +585,14 @@ public:
 
     // Team of the own player and of the others, 3 for none.
     unsigned int GetMyTeam() {
-        PlayerInfo* player = fn_804EB874();
+        PlayerInfo* player = GetMyPlayerInfo();
         return player != 0 ? player->mTeam : 3;
     }
     unsigned int GetOtherTeam() {
         if (mMode540 != GAME_MODE_TEAM) {
             return GetMyTeam();
         }
-        PlayerInfo* own = fn_804EB874();
+        PlayerInfo* own = GetMyPlayerInfo();
         if (own != 0) {
             for (int i = 0; i < (int)mPlayers.size(); i++) {
                 PlayerInfo* player = &mPlayers[i];
@@ -672,7 +672,7 @@ public:
     bool IsEnemy(const PlayerInfo* player) {
         bool enemy = false;
         if (mMode540 != GAME_MODE_RAID) {
-            enemy = fn_804EB874() != 0 && player != 0 && fn_804EB874()->mTeam != player->mTeam;
+            enemy = GetMyPlayerInfo() != 0 && player != 0 && GetMyPlayerInfo()->mTeam != player->mTeam;
         }
         return enemy;
     }
@@ -681,7 +681,7 @@ public:
         if (mMode540 == GAME_MODE_PLAYER) {
             return 1;
         }
-        PlayerInfo* player = fn_804EB7C8(chara);
+        PlayerInfo* player = FindPlayerByChara(chara);
         if (player == 0) {
             return 0;
         }
@@ -693,7 +693,7 @@ public:
     // Messages that wait for their answer.
     unsigned int fn_804F5A9C(unsigned char player, int time, unsigned char sequence);  // adds one, 0 if there is no place
     int* fn_804F5B0C(unsigned char sequence);                                 // data that came with the answer
-    int fn_804F5CA0(unsigned char sequence);                                  // releases one
+    int ReleasePending(unsigned char sequence);                               // 0x804F5CA0, name descriptive: releases one
     int fn_804F5E3C(unsigned char sequence);                                  // PendingMessage::mState
     void fn_804F5FD0();                                                       // counts the time down
     PendingMessage* FindPending(unsigned char sequence) {

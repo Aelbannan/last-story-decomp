@@ -17,7 +17,7 @@
 #include "std/algorithm_more.h"
 #include "atn/StateConvert.h"
 
-extern "C" const char* fn_8007A994(const char* text, const char* delimiters, int* length) {
+extern "C" const char* FindToken(const char* text, const char* delimiters, int* length) {
     int count = 0;
     const char* start = text;
     while (*start != 0 && strchr(delimiters, *start) != 0) {
@@ -200,11 +200,11 @@ const char* MaterialTexture::fn_8007B260(const char* file, Material* material, c
     int wrapV = 0;
     int mirrorU = 0;
     int mirrorV = 0;
-    text = fn_8007A994(text, SEPARATORS, &length);
+    text = FindToken(text, SEPARATORS, &length);
     while (text[0] == '\t' && text[1] == '\t') {
         if (text[2] == 'M' && text[3] == 'B' && text[4] == '_') {
             text += length;
-            text = fn_8007A994(text, SEPARATORS, &length);
+            text = FindToken(text, SEPARATORS, &length);
         } else {
             switch (FindName(TEXTURE_PARAM_NAMES, text, length)) {
                 case 0:
@@ -212,7 +212,7 @@ const char* MaterialTexture::fn_8007B260(const char* file, Material* material, c
                         mName.Set("");
                     } else {
                         text += length;
-                        text = fn_8007A994(text, SEPARATORS, &length);
+                        text = FindToken(text, SEPARATORS, &length);
                         mName.Set(text, length);
                         std::string extension = FileGetExtension(mName.c_str());
                         if (extension != "") {
@@ -222,79 +222,79 @@ const char* MaterialTexture::fn_8007B260(const char* file, Material* material, c
                     break;
                 case 1:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetScaleX(atof(text));
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetScaleY(atof(text));
                     break;
                 case 2:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetRotate(atof(text));
                     break;
                 case 3:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetTransX(atof(text));
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetTransY(atof(text));
                     break;
                 case 4:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     wrapU = atoi(text) == 1;
                     break;
                 case 5:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     wrapV = atoi(text) == 1;
                     break;
                 case 6:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     mirrorU = atoi(text) == 1;
                     break;
                 case 7:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     mirrorV = atoi(text) == 1;
                     break;
                 case 8:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetIndScaleX(atof(text));
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetIndScaleY(atof(text));
                     break;
                 case 9:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetIndRotate(atof(text));
                     break;
                 case 10:
                 case 11:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetIndTransX(atof(text));
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     SetIndTransY(atof(text));
                     break;
                 case 12:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     break;
                 case 13:
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     material->mReflectivity = 255.0f * atof(text);
                     break;
                 case 14: {
                     text += length;
-                    text = fn_8007A994(text, SEPARATORS, &length);
+                    text = FindToken(text, SEPARATORS, &length);
                     MaterialChannel channel;
                     channel = material->GetChannel();
                     if (length == 1) {
@@ -320,7 +320,7 @@ const char* MaterialTexture::fn_8007B260(const char* file, Material* material, c
             }
         }
         text += length;
-        text = fn_8007A994(text, SEPARATORS, &length);
+        text = FindToken(text, SEPARATORS, &length);
     }
 
     mWrapS = 0;
@@ -412,9 +412,9 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
     SimpleVector<MaterialTexture> textures;
     SimpleVector<MaterialAnimation> animations;
 
-    const char* p = fn_8007A994(text, SPACES, &length);
+    const char* p = FindToken(text, SPACES, &length);
     p += length;
-    p = fn_8007A994(p, SEPARATORS, &length);
+    p = FindToken(p, SEPARATORS, &length);
     while (p != 0 && p - text < size && *p == '\t') {
         if (p[1] == 'M' && p[2] == 'B' && p[3] == '_') {
             while (p[length] != '\n') {
@@ -440,7 +440,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                             strcpy(name, "");
                         } else {
                             p += length;
-                            p = fn_8007A994(p, SEPARATORS, &length);
+                            p = FindToken(p, SEPARATORS, &length);
                             memcpy(name, p, length);
                             name[length] = 0;
                             mNameCrc = crc32(name);
@@ -451,7 +451,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                             strcpy(shader, "");
                         } else {
                             p += length;
-                            p = fn_8007A994(p, SEPARATORS, &length);
+                            p = FindToken(p, SEPARATORS, &length);
                             memcpy(shader, p, length);
                             shader[length] = 0;
                             mShaderCrc = crc32(shader);
@@ -459,7 +459,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                         break;
                     case 4: {
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
                         if (source == 0) {
                             mMatSrc = 1;
@@ -470,7 +470,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                     }
                     case 5: {
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
                         if (source == 0) {
                             mSpecSrc = 1;
@@ -481,7 +481,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                     }
                     case 6: {
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
                         if (source == 0) {
                             mAmbSrc = 1;
@@ -494,38 +494,38 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                     }
                     case 2:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk18.r = 255.0f * atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk18.g = 255.0f * atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk18.b = 255.0f * atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk18.a = 255.0f * atof(p);
                         break;
                     case 3:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk1C.r = 255.0f * atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk1C.g = 255.0f * atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk1C.b = 255.0f * atof(p);
                         break;
                     case 7:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk20.r = 255.0f * atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk20.g = 255.0f * atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mUnk20.b = 255.0f * atof(p);
                         break;
                     case 16:
@@ -533,72 +533,72 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                     case 18: {
                         RegColorNo index = (RegColorNo)(param - 16);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mRegColor[index].r = 255.0f * atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mRegColor[index].g = 255.0f * atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mRegColor[index].b = 255.0f * atof(p);
                         break;
                     }
                     case 19: {
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         MaterialAnimation animation;
                         animation.mType = FindName(TEXTURE_NAMES, p, length);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mScaleX = atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mScaleY = atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mRotate = atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mTransX = atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mTransY = atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mIndScaleX = atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mIndScaleY = atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mIndRotate = atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mIndTransX = atof(p);
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         animation.mIndTransY = atof(p);
                         animation.mHasInd = 0.0f != animation.mIndScaleX || 0.0f != animation.mIndScaleY ||
                                             0.0f != animation.mIndRotate || 0.0f != animation.mIndTransX ||
                                             0.0f != animation.mIndTransY;
                         if (p[length] == ',') {
                             p += length;
-                            p = fn_8007A994(p, SEPARATORS, &length);
+                            p = FindToken(p, SEPARATORS, &length);
                             animation.mWaveX.x = atof(p);
                             p += length;
-                            p = fn_8007A994(p, SEPARATORS, &length);
+                            p = FindToken(p, SEPARATORS, &length);
                             animation.mWaveX.y = atof(p);
                             p += length;
-                            p = fn_8007A994(p, SEPARATORS, &length);
+                            p = FindToken(p, SEPARATORS, &length);
                             animation.mWaveX.z = atof(p);
                             p += length;
-                            p = fn_8007A994(p, SEPARATORS, &length);
+                            p = FindToken(p, SEPARATORS, &length);
                             animation.mWaveY.x = atof(p);
                             p += length;
-                            p = fn_8007A994(p, SEPARATORS, &length);
+                            p = FindToken(p, SEPARATORS, &length);
                             animation.mWaveY.y = atof(p);
                             p += length;
-                            p = fn_8007A994(p, SEPARATORS, &length);
+                            p = FindToken(p, SEPARATORS, &length);
                             animation.mWaveY.z = atof(p);
                             animation.mHasWave = 0.0f != animation.mWaveX.x || 0.0f != animation.mWaveX.y ||
                                                  0.0f != animation.mWaveX.z || 0.0f != animation.mWaveY.x ||
@@ -609,12 +609,12 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                     }
                     case 8:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mSpecPower = atof(p);
                         break;
                     case 15: {
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         float brightness = atof(p);
                         mBrightness = 0;
                         if (brightness < 1.0f) {
@@ -630,25 +630,25 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                     }
                     case 9:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mState.mFog = std::string("ON") == std::string(p, length);
                         break;
                     case 10:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         SetCullBack(std::string("front") == std::string(p, length));
                         break;
                     case 11:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         break;
                     case 12:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         break;
                     case 13: {
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         int mode = FindName(MODE_NAMES, p, length);
                         if (mode == 4 || mode == 7) {
                             mUnk48 |= 2;
@@ -663,32 +663,32 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
                             ErrorMessage::instance_->AddError(message);
                         }
                         mMode = mode;
-                        fn_8007FAF0(mMode);
+                        SetPixelMode(mMode);
                         break;
                     }
                     case 14: {
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         std::string lighting(p, length);
                         mLighting = lighting == "OFF" ? LIGHTING_OFF : lighting == "ON" ? LIGHTING_ON : LIGHTING_SPECULAR;
                         break;
                     }
                     case 20:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         if (std::string("Project") == std::string(p, length)) {
                             mUnk48 |= 1;
                         }
                         break;
                     case 21:
                         p += length;
-                        p = fn_8007A994(p, SEPARATORS, &length);
+                        p = FindToken(p, SEPARATORS, &length);
                         mSortPriority = atoi(p);
                         break;
                 }
             }
         }
-        p = fn_8007A994(p + length, SEPARATORS, &length);
+        p = FindToken(p + length, SEPARATORS, &length);
     }
 
     std::sort(textures.begin(), textures.end());
@@ -708,7 +708,7 @@ const char* Material::fn_8007C46C(const char* file, const char* text, int size) 
     return p;
 }
 
-void Material::fn_8007FAF0(int mode) {
+void Material::SetPixelMode(int mode) {
     switch (mode) {
         case 0:
             break;

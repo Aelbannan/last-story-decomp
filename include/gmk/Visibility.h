@@ -16,13 +16,13 @@ inline bool IsVisible(const atn::Vector3& start, const atn::Vector3& end, float 
     line.mStart = start;
     line.mEnd = end;
     float length = line.mEnd.GetDistance(line.mStart);
-    if (!(atn::fn_80011220(length) < FLT_EPSILON)) {
+    if (!(atn::Abs(length) < FLT_EPSILON)) {
         line.mEnd -= line.mStart;
-        line.mEnd.fn_800F7FF0();
+        line.mEnd.Normalize();
         line.mEnd *= length - radius;
         line.mEnd += line.mStart;
     }
-    return lbl_8087EE98->fn_8004ECC0(0, line.mStart, line.mEnd, 0x80000010, 0, 0) == 0;
+    return lbl_8087EE98->FindSegmentHitPosition(0, line.mStart, line.mEnd, 0x80000010, 0, 0) == 0;
 }
 
 }  // namespace gmk

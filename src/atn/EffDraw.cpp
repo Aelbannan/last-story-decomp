@@ -141,10 +141,10 @@ static inline void SetStripBlend(const DrawStrip* strip) {
         blend = 0;
         break;
     }
-    GraphicsDevice::instance_->fn_80072914(blend);
-    GraphicsDevice::instance_->fn_800763C0(0, strip->mTexture);
+    GraphicsDevice::instance_->SetBlendMode(blend);
+    GraphicsDevice::instance_->SetTexture(0, strip->mTexture);
     if ((strip->mFlags & DRAW_TEXTURE2) == DRAW_TEXTURE2 && strip->mTexture2 != 0) {
-        GraphicsDevice::instance_->fn_800763C0(1, strip->mTexture2);
+        GraphicsDevice::instance_->SetTexture(1, strip->mTexture2);
     }
 }
 
@@ -189,7 +189,7 @@ void fn_80234CD8() {
                     continue;
                 }
                 model->fn_80094F14(item->mUnk50[0], item->mUnk50[1]);
-                model->fn_80316E38(item->mMatrix);
+                model->SetMatrix(item->mMatrix);
                 model->CalcMatrixStack(0, 0);
                 model->mUnk008.mColor = item->mColor;
                 int mode;
@@ -360,8 +360,8 @@ void fn_80235BF8() {
     if (sScreenNum == 0) {
         return;
     }
-    GraphicsDevice::instance_->fn_80072914(0);
-    RenderManager::instance_->fn_800C0508(0);
+    GraphicsDevice::instance_->SetBlendMode(0);
+    RenderManager::instance_->CopyFrameBuffer(0);
     GXSetNumChans(1);
     GXSetNumTexGens(2);
     GXSetNumTevStages(1);
@@ -399,7 +399,7 @@ void fn_80235BF8() {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
-    GraphicsDevice::instance_->fn_800763C0(0, &RenderManager::instance_->mFrameBuffer);
+    GraphicsDevice::instance_->SetTexture(0, &RenderManager::instance_->mFrameBuffer);
     float width = GraphicsDevice::instance_->mWidth;
     float height = GraphicsDevice::instance_->mHeight;
     float indMtx[2][3] = {{0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}};
@@ -410,9 +410,9 @@ void fn_80235BF8() {
             continue;
         }
         SetDepthState(item->mFlags);
-        GraphicsDevice::instance_->fn_800763C0(1, item->mTexture);
+        GraphicsDevice::instance_->SetTexture(1, item->mTexture);
         if ((item->mFlags & DRAW_TEXTURE2) == DRAW_TEXTURE2 && item->mTexture2 != 0) {
-            GraphicsDevice::instance_->fn_800763C0(2, item->mTexture2);
+            GraphicsDevice::instance_->SetTexture(2, item->mTexture2);
             GXSetNumTevStages(2);
         } else {
             GXSetNumTevStages(1);
@@ -421,7 +421,7 @@ void fn_80235BF8() {
         indMtx[0][0] = 0.2f * item->mColor.r;
         indMtx[1][1] = 0.2f * item->mColor.r;
         GXSetIndTexMtx(GX_ITM_0, indMtx, 1);
-        GraphicsDevice::instance_->fn_800761A8();
+        GraphicsDevice::instance_->ApplyRenderStates();
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, item->mVertexNum);
         for (int j = 0; j < item->mVertexNum; j++) {
             Vector3 screen = RenderManager::instance_->GetScreenPosition(
@@ -479,10 +479,10 @@ void fn_80235BF8() {
         }
         SetDepthState(item->mFlags);
         GXSetChanMatColor(GX_COLOR0A0, (GXColor)item->mColor);
-        GraphicsDevice::instance_->fn_800763C0(1, item->mTexture2 != 0 ? item->mTexture2 : item->mTexture);
+        GraphicsDevice::instance_->SetTexture(1, item->mTexture2 != 0 ? item->mTexture2 : item->mTexture);
         Vector3 centerPosition = RenderManager::instance_->GetScreenPosition(item->mCenter);
         Vector2 center(centerPosition.x / width, centerPosition.y / height);
-        GraphicsDevice::instance_->fn_800761A8();
+        GraphicsDevice::instance_->ApplyRenderStates();
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, item->mVertexNum);
         for (int j = 0; j < item->mVertexNum; j++) {
             Vector3 position = RenderManager::instance_->GetScreenPosition(
@@ -507,12 +507,12 @@ void fn_8023686C(NB_EFF_DIRECTOR* director, float step) {
 }
 
 void fn_802368B0(NB_EFF_DIRECTOR* director, int arg1) {
-    GraphicsDevice::instance_->fn_80072914(0);
+    GraphicsDevice::instance_->SetBlendMode(0);
     ClearDrawLists();
     director->fn_8022D478(arg1);
     fn_80234CD8();
     fn_80235BF8();
-    GraphicsDevice::instance_->fn_80072914(0);
+    GraphicsDevice::instance_->SetBlendMode(0);
 }
 
 void fn_80236938(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal) {
@@ -521,7 +521,7 @@ void fn_80236938(int num, const Vertex* vertices, const Color* color, const Vect
         camera = RenderManager::instance_->GetCamera().GetPosition();
     }
     GXSetChanMatColor(GX_COLOR0A0, *color);
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, num);
     for (int i = 0; i < num; i++) {
         GXPosition3f32(vertices[i].mPosition.x, vertices[i].mPosition.y, vertices[i].mPosition.z);
@@ -598,7 +598,7 @@ void fn_80236FFC(const Matrix3x4* matrix, ModelBase* model, const Color* color, 
         return;
     }
     Vector3 position = matrix->GetTranslation();
-    position.fn_80011410(*view);
+    position.Transform(*view);
     float depth = position.z;
     float fadeNear = (flags & DRAW_FADE_FAR) == DRAW_FADE_FAR ? 6.0f * sFadeNear : sFadeNear;
     if ((flags & DRAW_FADE_NEAR) == DRAW_FADE_NEAR && depth >= fadeNear) {

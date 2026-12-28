@@ -50,7 +50,7 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point)
     mUnk54C |= 0x2000;
     mUnk14BC.LoadRequest("/effect/ef_bu016.efp");
     mUnk14C8.LoadRequest("/effect/ef_bu017.efp");
-    const CharaIdTable* table = db::GetCharaIdTableFromCharaId(point->mCharaId);
+    const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(point->mCharaId);
     std::string path("/database/chara/motion/");
     path += table->mUnk18;
     atn::FileChangeExtension(path, "mchr");
@@ -87,12 +87,12 @@ void CopyRobotTask::LoopExecute() {
                 ChangeArms(mUnk14B4->mUnk674, 0, 0);
             }
             mUnk54C |= 0x2000;
-            mModel.fn_80316E38(mUnk14B4->mModel.fn_80266154());
+            mModel.SetMatrix(mUnk14B4->mModel.GetMatrix());
             mPosition = mUnk14B4->mPosition;
             mRotation = mUnk14B4->mRotation;
             mModel.SetMotion(0, mUnk14B4->mModel.GetMotionNo(0), 0.0f, 1, 0, 0.1f, 1);
             memcpy(mModel.GetMotionBuffers(), mUnk14B4->mModel.GetMotionBuffers(),
-                   mModel.fn_8000DD04()->mNodeCount * sizeof(atn::MotionBuffer));
+                   mModel.GetChunk()->mNodeCount * sizeof(atn::MotionBuffer));
             mModel.CalcMatrixStack(0);
             fn_80148B38((atn::RenderManager::instance_->GetCamera().GetPosition() - mPosition).GetSquareLength());
             UpdateCollision();
@@ -118,14 +118,14 @@ void CopyRobotTask::LoopExecute() {
             mPosition = mUnk14B8->mPosition;
             mPosition.z = 2.0f * sUnk807C7CAC.z - mPosition.z;
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            dir.fn_80011410(atn::RotMatrixY(mUnk14B8->mRotation.y));
-            float angle = (float)acos(-1.0f * dir.fn_801A03E8(sUnk807C7CA0));
+            dir.Transform(atn::RotMatrixY(mUnk14B8->mRotation.y));
+            float angle = (float)acos(-1.0f * dir.Dot(sUnk807C7CA0));
             if (dir.x < 0.0f) {
                 angle *= -1.0f;
             }
             atn::Matrix3x4 rot = atn::RotMatrixY(angle);
             dir = atn::Vector3(0.0f, 0.0f, 1.0f) * rot;
-            mRotation = atn::fn_80011034(dir);
+            mRotation = atn::GetRotationFromDirection(dir);
             Update();
             mColliCapsule.ClearFlags(1);
         }
@@ -158,8 +158,8 @@ void CopyRobotTask::LoopExecute() {
 void CopyRobotTask::Draw() {
     DrawRegister();
     if (Config::instance_->mDrawCharaColli != 0) {
-        atn::DrawHelper::instance_->fn_80063484(mPosition.x, mPosition.y + 3.0f, mPosition.z, mRotation.y, 0.0f, 12.0f,
-                                                (float)(M_PI / 2), 20, 0xFFFF0000);
+        atn::DrawHelper::instance_->DrawFan(mPosition.x, mPosition.y + 3.0f, mPosition.z, mRotation.y, 0.0f, 12.0f,
+                                            (float)(M_PI / 2), 20, 0xFFFF0000);
     }
 }
 

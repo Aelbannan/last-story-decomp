@@ -150,12 +150,12 @@ public:
 
     // Out of line at 0x80551D94.
     Matrix3x4* GetNodeMtx(unsigned int nodeId) {
-        return mUnk008.GetNodeMatrix(fn_800928B0(nodeId, 0));
+        return mUnk008.GetNodeMatrix(GetNodeNoByCrc(nodeId, 0));
     }
 
-    // Out of line at 0x80012C3C, the name is unknown.
-    const Matrix3x4* fn_80012C3C(unsigned int nodeId) const {
-        return mUnk008.GetNodeMatrix(fn_800928B0(nodeId, 0));
+    // Out of line at 0x80012C3C, the name is descriptive.
+    const Matrix3x4* GetNodeMatrixByCrc(unsigned int nodeId) const {
+        return mUnk008.GetNodeMatrix(GetNodeNoByCrc(nodeId, 0));
     }
 
     void SetUnk200(AABBTree::Handle handle) { mUnk200 = handle; }  // inlined in 0x8049C688, name unknown
@@ -169,7 +169,7 @@ public:
     int IsLoading();                                        // 0x8008B140
     int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
     void LoadTextures();  // inlined in 0x8008B978, the name is descriptive
-    int fn_800928B0(unsigned int crc, int lodNo) const;      // 0x800928B0: the same by CRC
+    int GetNodeNoByCrc(unsigned int crc, int lodNo) const;   // 0x800928B0, name descriptive: the same by CRC
     void SetNodeVisible(const char* name, int visible);      // 0x8009373C
     void fn_800937E8(unsigned int crc, int visible);         // 0x800937E8: the same by CRC
     void ClearNodeVisible(const char* name);                 // 0x80093B88: makes the node visible again
@@ -180,18 +180,18 @@ public:
     void fn_80093E30(unsigned int crc, int visible);         // 0x80093E30: the same by CRC
     void fn_80093EEC(int visible);                           // 0x80093EEC: all materials
     int fn_8009290C(unsigned int crc) const;                 // 0x8009290C: index of the material, -1 if there is none
-    void fn_80091CFC(const char* nodeName);                 // 0x80091CFC: the callback is called for this node
+    void AddCallbackNode(const char* nodeName);  // 0x80091CFC, name descriptive: the callback is called for this node
     // Weak at 0x800F29D0. The name is descriptive.
     void SetNodeCallback(NodeCallback callback) { mUnk0B8 = callback; }
-    // Material whose name has this CRC in mMaterialSet, null if there is none. The name is unknown.
-    Material* fn_80092954(const char* name) const;     // 0x80092954
+    // Material whose name has this CRC in mMaterialSet, null if there is none. The name is descriptive.
+    Material* FindMaterial(const char* name) const;  // 0x80092954
     // The same by CRC.
-    Material* fn_800929C0(unsigned int crc) const;          // 0x800929C0
+    Material* FindMaterialByCrc(unsigned int crc) const;    // 0x800929C0, name descriptive
     int IsMaterialVisible(unsigned int crc) const;          // 0x80093E90
-    ModelChunk* fn_8000DD04() const { return mLod[0].mChunk; }  // 0x8000DD04
+    ModelChunk* GetChunk() const { return mLod[0].mChunk; }  // 0x8000DD04, name descriptive
     int GetNodeNum() const { return mLod[0].mChunk->mNodeCount; }  // inlined in 0x804003E0; the name is descriptive
     // Adds a level of detail that is used from this distance on.
-    void fn_80092F1C(const char* name, const char* arg1, float distance);  // 0x80092F1C
+    void AddLod(const char* name, const char* arg1, float distance);  // 0x80092F1C, name descriptive
     // Uses this scene instead of the RenderManager's. Inlined in 0x803ED9B0, for example; the name is descriptive.
     void SetScene(Scene* scene) {
         mAttributes |= 0x10000;
@@ -210,8 +210,8 @@ public:
     void fn_80094778(const char* name);                        // 0x80094778: removes the one of the node
     void ClearNodeVariationAll();                              // only inlined in 0x80094420
     const ModelNodeVariation* GetNodeVariation(const char* name) const;  // 0x800948F0: null if there is none
-    // 0x80094958: colors of all materials with this name
-    void fn_80094958(const char* name, const Color& a, const Color& b, const Color& c);
+    // 0x80094958, name descriptive: colors of all materials with this name
+    void SetMaterialColor(const char* name, const Color& a, const Color& b, const Color& c);
     Material* GetMaterialVariation(const char* name) const;    // 0x80094B6C
 
     void fn_8008AA90();                                        // 0x8008AA90: frees everything
@@ -229,9 +229,9 @@ public:
     void fn_80091684(const Matrix3x4& view, const int* remap);  // 0x80091684: calculates mDrawMtx
     void fn_80091A90(const Matrix3x4& view);                   // 0x80091A90: the same if the view has changed
     void fn_80091C10(const ModelBase& model, const int* nodes, int identity);  // 0x80091C10: copies the node matrices
-    void fn_800920B8(unsigned int crc);                        // 0x800920B8: the same by CRC
+    void AddCallbackNodeByCrc(unsigned int crc);               // 0x800920B8, name descriptive: the same by CRC
     void fn_80092A00(float alpha);                             // 0x80092A00: sets the alpha of all materials
-    void fn_80092A4C();                                        // 0x80092A4C: selects the level of detail
+    void UpdateLod();                                          // 0x80092A4C, name descriptive: selects the level of detail
     void fn_80092EC8(const char* name);                        // 0x80092EC8: loads the model for the shadow
     void fn_80092F90();                                        // 0x80092F90: removes all but the first level of detail
     void fn_80093014(int keepFirst);                           // 0x80093014: loads the levels of detail again
@@ -245,10 +245,10 @@ public:
     void SetOutline(const Color& color);
     void AddAttributesToMindows(MindowsFolder* parent);  // name from LastWorld_tools.rso
     void GetTextureNames(std::vector<std::string>& names) const;
-    Sphere fn_80094F98() const;                                // 0x80094F98: bounding sphere
+    Sphere GetBoundSphere() const;                             // 0x80094F98, name descriptive: bounding sphere
     const Unk008& fn_800952F8() const { return mUnk008; }      // 0x800952F8
     Unk008& fn_8008D784() { return mUnk008; }                  // 0x8008D784
-    AABB fn_80095300() const;                                  // 0x80095300: bounding box
+    AABB GetBoundBox() const;                                  // 0x80095300, name descriptive: bounding box
     // 0x800954DC: texture that is projected onto the materials
     void fn_800954DC(Texture* texture, Vector2 position, float scale);
     void fn_80095750(const char* name, CompositeIntensityTintMulti* compositor);  // 0x80095750: adds a texture
@@ -278,7 +278,7 @@ public:
     Sphere GetShadowSphere() const {
         Sphere sphere;
         sphere.mCenter = (mUnk1C4.mChunk->GetMax() + mUnk1C4.mChunk->GetMin()) * 0.5f;
-        sphere.mRadius = 0.5f * (mUnk1C4.mChunk->GetMax() - mUnk1C4.mChunk->GetMin()).fn_8000D3A4();
+        sphere.mRadius = 0.5f * (mUnk1C4.mChunk->GetMax() - mUnk1C4.mChunk->GetMin()).GetLength();
         Matrix3x4 matrix = GetBoundMatrix();
         sphere.mCenter = matrix * sphere.mCenter;
         return sphere;
@@ -339,19 +339,19 @@ public:
         mUnk008.mLodNo = lodNo;
     }
     int GetUnk20F_20() const { return mUnk20F_20; }  // inlined in 0x80145334
-    const Matrix3x4& fn_80266154() const { return mUnk008.mMtx; }  // weak at 0x80266154, name unknown
+    const Matrix3x4& GetMatrix() const { return mUnk008.mMtx; }  // weak at 0x80266154, name descriptive
     const Color& fn_80417F14() const { return mUnk008.mColor; }  // weak at 0x80417F14, name unknown
     void fn_80417F1C(const Color& color) { mUnk008.mColor = color; }  // weak at 0x80417F1C, name unknown
     void SetScale(float scale) { mUnk054 = scale; }  // the name is descriptive, inlined in 0x80316E38
-    // Sets the matrix and the scale that belongs to it. Weak at 0x80316E38, inlined in about 60 functions.
-    void fn_80316E38(const Matrix3x4& matrix) {
+    // Sets the matrix and the scale that belongs to it. Weak at 0x80316E38, name descriptive, inlined in about 60 functions.
+    void SetMatrix(const Matrix3x4& matrix) {
         mUnk008.mMtx = matrix;
         Vector3 scale = GetScale(matrix);
         SetScale(MAX(scale.x, MAX(scale.y, scale.z)));
     }
 
-    void fn_802D8540(unsigned int value) { mAttributes &= ~value; }    // 0x802D8540, weak, name unknown
-    void fn_804A893C(unsigned int value) { mAttributes |= value; }     // 0x804A893C
+    void RemoveAttribute(unsigned int value) { mAttributes &= ~value; }  // 0x802D8540, name descriptive, weak
+    void AddAttribute(unsigned int value) { mAttributes |= value; }    // 0x804A893C, name descriptive
     bool IsUnk004_10() const { return (mAttributes & 0x10) == 0x10; }  // 0x804ABF08
     const ModelMaterialSet& GetMaterialSet() const { return mMaterialSet; }  // 0x804AC3C8
 

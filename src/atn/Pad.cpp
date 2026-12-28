@@ -49,11 +49,11 @@ int Pad::Repeat(Port port, Key key) const {
 }
 
 int Pad::On(Port port, Key key) const {
-    return WiiPad::instance_->fn_800DEF54(sUnk80732898[port], sUnk807328A8[key]);
+    return WiiPad::instance_->On(sUnk80732898[port], sUnk807328A8[key]);
 }
 
 int Pad::fn_800A55FC(Port port, Key key) const {
-    return !WiiPad::instance_->fn_800DEF54(sUnk80732898[port], sUnk807328A8[key]);
+    return !WiiPad::instance_->On(sUnk80732898[port], sUnk807328A8[key]);
 }
 
 float Pad::fn_800A5648(Port port, Key key) const {
@@ -67,17 +67,17 @@ float Pad::Analog(Port port, AnalogStick stick, int axis) const {
     switch (stick) {
         case ANALOG_STICK_0:
         case ANALOG_STICK_1:
-            if (fn_800A58D0(port) == 1) {
+            if (IsClassicController(port) == 1) {
                 value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732958[stick]);
-            } else if (!axis || !WiiPad::instance_->fn_800DEF54(sUnk80732898[port], WiiPad::KEY_FS_Z)) {
+            } else if (!axis || !WiiPad::instance_->On(sUnk80732898[port], WiiPad::KEY_FS_Z)) {
                 value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732930[stick]);
             }
             break;
         case ANALOG_STICK_2:
         case ANALOG_STICK_3:
-            if (fn_800A58D0(port) == 1) {
+            if (IsClassicController(port) == 1) {
                 value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732958[stick]);
-            } else if (axis && WiiPad::instance_->fn_800DEF54(sUnk80732898[port], WiiPad::KEY_FS_Z)) {
+            } else if (axis && WiiPad::instance_->On(sUnk80732898[port], WiiPad::KEY_FS_Z)) {
                 value += WiiPad::instance_->fn_800DEF94(sUnk80732898[port], sUnk80732930[stick]);
             }
             break;
@@ -101,7 +101,7 @@ int Pad::fn_800A5870(Port port, AnalogStick stick, float value) const {
     return result;
 }
 
-unsigned int Pad::fn_800A58D0(Port port) const {
+unsigned int Pad::IsClassicController(Port port) const {
     return WiiPad::instance_->IsClassic(sUnk80732898[port]);
 }
 

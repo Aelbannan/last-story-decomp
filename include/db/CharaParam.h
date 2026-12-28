@@ -49,8 +49,10 @@ struct CharaParam : public CharaParamBase {
     float mUnk138;               // +0x138, 1.0f by default
 };
 
-// Record of chara_id_table_xx.u16, sizeof 0x30. Parser 0x80208BE8. The name is inferred from
-// db::GetCharaIdTableFromCharaId.
+namespace db {
+
+// Record of chara_id_table_xx.u16, sizeof 0x30. Parser 0x80208BE8. LastWorld_tools.rso has the class
+// name with its namespace.
 struct CharaIdTable {
     int mCharaId;               // +0x00, "xxNNN_NN": NNN * 100 + NN (0x80209184)
     const wchar_t* mName;       // +0x04
@@ -65,6 +67,8 @@ struct CharaIdTable {
     char* mUnk28;               // +0x28
     int mUnk2C;                 // +0x2C
 };
+
+}  // namespace db
 
 // Record of player_param.csv, sizeof 0x88: what one player character has learned at one level.
 // Constructor 0x80219018, parser 0x80218BD4. The table has 32 levels for each of 7 characters. The name is descriptive.
@@ -140,7 +144,7 @@ struct AiParam {
 
 namespace db {
 
-const CharaParam* GetCharaParam(const char* name);         // 0x8020A81C, the first record if there is none
+CharaParam* GetCharaParam(const char* name);               // 0x8020A81C, the first record if there is none
 
 const CharaIdTable* GetCharaIdTableFromCharaId(int id);    // 0x8020924C, 0 if there is none
 const CharaIdTable* GetCharaIdTableFromIndex(int index);   // 0x80209294
@@ -175,24 +179,24 @@ void fn_80209300();                                              // reads /boot/
 const db::MotionAttack* fn_802097C4(const char* motionName);     // 0 if there is none
 const db::MotionSpeed* fn_802096A8(const char* motionName);      // 0 if there is none
 int fn_80208748(const char* name);                               // kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5
-int fn_802088A4(char* dest, const wchar_t* text, int size);      // converts to Shift-JIS, returns the length
-int fn_80208A3C(char** text, const wchar_t* cell, char* buffer, int position);  // like 0x802089C4
+int ConvertToSjis(char* dest, const wchar_t* text, int size);    // 0x802088A4, name descriptive: converts to Shift-JIS, returns the length
+int ReadSjisCell(char** text, const wchar_t* cell, char* buffer, int position);  // 0x80208A3C, name descriptive: like 0x802089C4
 int fn_80208B70(const char** text, const char* cell, char* buffer, int position);     // the same without converting
 void fn_80208BE0();                                              // reads /boot/chara_id_table_xx.u16
 void fn_80208BE8(const char* fileName);
 int fn_80209120(const char* name);                               // id of "xxNNN_NN": NNN * 100 + NN
 int fn_80209184(const wchar_t* name);
 bool fn_802092C0(char* path, const char* name);                  // path of the character file
-const CharaIdTable* fn_802091E8(int playerType);                 // 0 if there is none
+const db::CharaIdTable* fn_802091E8(int playerType);             // 0 if there is none
 void fn_80209960();                                              // reads /boot/chara_param.csv
-const CharaParam* fn_8020A888(int playerType);                   // 0 if there is none
-const HateParam* fn_80210220(int number);                        // the first record if there is none
+CharaParam* fn_8020A888(int playerType);                         // 0 if there is none
+const HateParam* GetHateParam(int number);                       // 0x80210220, name descriptive: the first record if there is none
 const AiParam* fn_80204E04(int category, int number);            // 0 if there is none
 const PlayerSkillParam* fn_80219160(int playerType, int level);  // 0 if there is none
 const PlayerSkillParam* fn_80219074(const CharaTask* chara);     // the same for the type and level of the character
 int fn_8021921C(const CharaTask* chara, int index);              // id of PlayerSkillParam::mSkills at its level, or 0
 void fn_80218BD4();                                              // reads /boot/player_param.csv
 void fn_8020FDEC();                                              // reads /boot/hate_param.csv
-const db::Skill* fn_80219344(const CharaTask* chara, int index);  // of PlayerSkillParam::mSkills at its level, or 0
+const db::Skill* GetCharaSkill(const CharaTask* chara, int index);  // 0x80219344, name descriptive: of PlayerSkillParam::mSkills at its level, or 0
 
 #endif  // DB_CHARAPARAM_H

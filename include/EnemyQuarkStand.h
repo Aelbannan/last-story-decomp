@@ -123,8 +123,8 @@ public:
     void fn_8034E898();
     void fn_8034EA50();
     void fn_8034ECE8();
-    void fn_8034F384();
-    void fn_8034F41C();
+    void ResetAction();  // 0x8034F384, name descriptive
+    void StartWait();    // 0x8034F41C, name descriptive
     void fn_8034F53C();
     void fn_8034F788();
     void fn_8034FB50();
@@ -141,7 +141,7 @@ public:
     // 0x80351AB8 chooses between the two with a branch; a pair of plain numbers would be calculated. The names are
     // descriptive.
     enum { MOTION_54 = 54, MOTION_55 = 55 };
-    void fn_803524AC(int motionNo, int loop, float speed);
+    void StartMotion(int motionNo, int loop, float speed);  // 0x803524AC, name descriptive
     void fn_803524E4();
     void fn_803526A8();
     void fn_80352938(float rate);

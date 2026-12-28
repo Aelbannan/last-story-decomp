@@ -29,8 +29,8 @@ public:
     virtual void Draw();
 
     void fn_800A9558();  // 0x800A9558: adds the effects that are enabled to the layers
-    // 0x800A96AC: temporary buffer for a texture. All of them are freed at once.
-    unsigned char* fn_800A96AC(int width, int height, int format);
+    // 0x800A96AC, name descriptive: temporary buffer for a texture. All of them are freed at once.
+    unsigned char* AllocTextureBuffer(int width, int height, int format);
     void fn_800A9788();  // 0x800A9788: frees the temporary buffers
     void fn_800A9794();  // 0x800A9794: the same, updates sUnk8087EF88 before
     void fn_800A97C4();  // 0x800A97C4: called by the camp menu

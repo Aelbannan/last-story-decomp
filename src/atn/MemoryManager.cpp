@@ -34,7 +34,7 @@ static const SmallAllocator<6>::BlockSize sBlockSizes2[] = {
 
 // Functions of the allocators for the SDK. The names are descriptive.
 static void* AllocMem1(MEMAllocator* allocator, u32 size) {
-    return MemoryManager::Instance()->fn_800838B8(size, 0x20, MEMORY_TAG_0, "", "", 0);
+    return MemoryManager::Instance()->Alloc(size, 0x20, MEMORY_TAG_0, "", "", 0);
 }
 
 static void FreeBlock(MEMAllocator* allocator, void* block) {
@@ -163,8 +163,8 @@ unsigned char* MemoryManager::fn_800838AC(unsigned long size, MemoryTag tag, con
     return fn_800832AC(size, mUnk04, tag);
 }
 
-unsigned char* MemoryManager::fn_800838B8(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
-                                          const char* func, int line) {
+unsigned char* MemoryManager::Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
+                                    const char* func, int line) {
     MutexLock lock(GetMutex());
     unsigned char* block;
     if (tag == MEMORY_TAG_9) {

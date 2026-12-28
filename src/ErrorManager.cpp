@@ -40,7 +40,7 @@ ErrorManager* ErrorManager::instance_;
 // Converts a message for the current language, returns the number of characters. The text of the other languages is
 // Windows-1252 and not UTF-8.
 unsigned int fn_80363C28(wchar_t* dest, const char* text, unsigned long size) {
-    if (atn::fn_8006BA30() == 0) {
+    if (atn::GetLangType() == 0) {
         return atn::Font::instance_->ConvertUnicode(dest, text, size);
     }
     if (dest == 0 || text == 0) {
@@ -550,7 +550,7 @@ void ErrorManager::fn_80363DBC() {
             mUnk38 = 0;
             for (int i = 0; i < 4; i++) {
                 wchar_t text[0x100];
-                fn_80363C28(text, sUnk8074CCD0[atn::fn_8006BA30()][mUnk00][i], 0x100);
+                fn_80363C28(text, sUnk8074CCD0[atn::GetLangType()][mUnk00][i], 0x100);
                 mUnk24->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
             }
             mUnk24->SetTimerStep(1.0f);
@@ -672,7 +672,7 @@ void ErrorManager::fn_803646C4() {
             float size = 20.0f;
             for (unsigned int i = 0; i < 4; i++) {
                 wchar_t text[0x100];
-                fn_80363C28(text, sUnk8074CCD0[atn::fn_8006BA30()][mUnk00][i], 0x100);
+                fn_80363C28(text, sUnk8074CCD0[atn::GetLangType()][mUnk00][i], 0x100);
                 atn::DrawHelper::instance_->DrawFontU(80.0f, 80.0f + 1.1f * size * i, -100000.0f, size, size, text,
                                                       0xFFFFFFFF, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
             }
@@ -682,9 +682,9 @@ void ErrorManager::fn_803646C4() {
             atn::GraphicsDevice* device = atn::GraphicsDevice::Order();
             device->mClearColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f).ToArgb();
             device->fn_8007192C();
-            device->fn_80075DEC();
+            device->ResetViewport();
             for (unsigned int i = 0; i < 4; i++) {
-                DrawString(50, i * 30 + 50, sUnk8074CCD0[atn::fn_8006BA30()][mUnk00][i]);
+                DrawString(50, i * 30 + 50, sUnk8074CCD0[atn::GetLangType()][mUnk00][i]);
             }
             device->fn_80071AFC();
             device->fn_80071D60(1);
@@ -744,14 +744,14 @@ void ErrorManager::fn_80364DB4(int x, int y, int u, int v) {
     GXEnd();
 }
 
-void ErrorManager::fn_80364E7C(int error) {
+void ErrorManager::ShowSaveError(int error) {
     if (!mUnk34) {
         return;
     }
     if (error == ERROR_NAND_BROKEN2 || error == ERROR_NAND_BROKEN || error == ERROR_OPEN_DATA_MANAGER) {
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
-            fn_80363C28(text, sUnk8074CCD0[atn::fn_8006BA30()][error][i], 0x100);
+            fn_80363C28(text, sUnk8074CCD0[atn::GetLangType()][error][i], 0x100);
             mUnk2C->mData.mVars.SetVariableString(sUnk80789EC0[i], text);
         }
         mUnk2C->SetTimerStep(1.0f);
@@ -765,7 +765,7 @@ void ErrorManager::fn_80364E7C(int error) {
     } else {
         for (int i = 0; i < 4; i++) {
             wchar_t text[0x100];
-            fn_80363C28(text, sUnk8074CCD0[atn::fn_8006BA30()][error][i], 0x100);
+            fn_80363C28(text, sUnk8074CCD0[atn::GetLangType()][error][i], 0x100);
             mUnk28->mData.mVars.SetVariableString(sUnk80789EB0[i], text);
         }
         mUnk28->SetTimerStep(1.0f);

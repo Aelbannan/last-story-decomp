@@ -64,7 +64,7 @@ bool TownTask::Query() {
     if (MapTask::Query()) {
         for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
             if (part->GetType() == 4) {
-                static_cast<MapPartsLocatorSet*>(part)->SetScene(atn::RenderManager::instance_->fn_800C16B4());
+                static_cast<MapPartsLocatorSet*>(part)->SetScene(atn::RenderManager::instance_->GetMainScene());
             }
         }
         return true;
@@ -137,8 +137,8 @@ void TownTask::LoopExecute() {
         }
     }
     if (atn::RenderManager::instance_->mScene->mUnk074 == 0) {
-        if (atn::RenderManager::instance_->fn_800C16B4()->GetUnk074() != 0) {
-            atn::RenderManager::instance_->fn_800C16B4()->GetUnk074()->fn_800C18BC();
+        if (atn::RenderManager::instance_->GetMainScene()->GetUnk074() != 0) {
+            atn::RenderManager::instance_->GetMainScene()->GetUnk074()->fn_800C18BC();
         }
     }
 }

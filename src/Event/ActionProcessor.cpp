@@ -439,7 +439,7 @@ void Sequence::fn_80550258() {
             Section* section = cut->GetSection(i);
             if (section->mUnk14 != 0) {
                 if (section->mUnk0C == 3) {
-                    mUnk1BC = fn_80551D24().Find(section->mUnk10);
+                    mUnk1BC = GetActors().Find(section->mUnk10);
                 } else {
                     mUnk1BC = 0;
                 }
@@ -500,8 +500,8 @@ void Sequence::fn_80550258() {
         if (current != 0 && mUnk198 > (float)current->mUnk2C) {
             mUnk198 = current->mUnk2C;
             if (mUnk98Bit23 != 1 || (mDialog != 0 && !mDialog->fn_802291BC())) {
-                if (current->fn_8053B02C() != -1) {
-                    fn_80541524(GetCutIndex(FindCut(current->fn_8053B02C())), 0);
+                if (current->GetNextCutId() != -1) {
+                    fn_80541524(GetCutIndex(FindCut(current->GetNextCutId())), 0);
                     if (mUnk50 == 1 || mUnk50 == 3) {
                         Manager::GetInstance()->fn_80484FBC();
                         Manager::GetInstance()->fn_804870F4();
@@ -513,11 +513,11 @@ void Sequence::fn_80550258() {
                     if (mDialog != 0) {
                         mDialog->fn_802297AC();
                     }
-                    if (current->fn_8053B02C() != current->fn_80221E00()) {
+                    if (current->GetNextCutId() != current->fn_80221E00()) {
                         fn_80550258();
                     }
                 } else if (Config::Order()->mUnk194 != 0 && mUnk190 == 413) {
-                    GameTask::Order()->fn_80370B78(-1, 0, 0, 0.0f);
+                    GameTask::Order()->StartFadeColor(-1, 0, 0, 0.0f);
                     SetState(STATE_PAUSE);
                 } else {
                     SetState(STATE_FINISH);
@@ -539,7 +539,7 @@ void Sequence::fn_80550A7C() {
             return;
         }
         if (section->mUnk0C == 3) {
-            mUnk1BC = fn_80551D24().Find(section->mUnk10);
+            mUnk1BC = GetActors().Find(section->mUnk10);
         } else {
             mUnk1BC = 0;
         }
@@ -574,7 +574,7 @@ void Sequence::fn_80550CE4() {
                 return;
             }
             if (section->mUnk0C == 3) {
-                mUnk1BC = fn_80551D24().Find(section->mUnk10);
+                mUnk1BC = GetActors().Find(section->mUnk10);
             } else {
                 mUnk1BC = 0;
             }
@@ -597,8 +597,8 @@ void Sequence::fn_80550CE4() {
                 }
             }
         }
-        if (cut->fn_8053B02C() != -1) {
-            fn_80541524(GetCutIndex(FindCut(cut->fn_8053B02C())), 0);
+        if (cut->GetNextCutId() != -1) {
+            fn_80541524(GetCutIndex(FindCut(cut->GetNextCutId())), 0);
         }
         if (mTransition.mType != 0) {
             if (mTransition.mType == 1) {

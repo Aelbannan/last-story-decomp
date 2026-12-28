@@ -146,7 +146,7 @@ bool D2AMpMenu::Query() {
     if (IsChildTaskAllQueried()) {
         mLayouts.SetTaskPause(0);
         mReady = 1;
-        fn_804AF520(STATE_START);
+        SetState(STATE_START);
         mInfoBack->GetVars().SetVariablePos("pos0007", -110.0f, 4);
         mInfoBack->GetVars().SetVariablePos("pos0017", -110.0f, 4);
         atn::d2a::VarString* text = mInfoBack->GetVariableString("string0007(1)");
@@ -200,7 +200,7 @@ inline void D2AMpMenu::ReadRanking() {
     mUnkDC = 1;
 }
 
-void D2AMpMenu::fn_804AF520(int state) {
+void D2AMpMenu::SetState(int state) {
     if (mReady && mState != state && state >= 0) {
         if (mState >= 0 && mState < STATE_NUM) {
             mCursors[mState] = mCursor;
@@ -225,9 +225,9 @@ void D2AMpMenu::fn_804AF520(int state) {
                 lbl_8087F628->fn_80509AFC();
                 lbl_8087F610->mUnk9750 = -1;
                 lbl_8087F610->SetState(-2);
-                lbl_8087F588->fn_804AC83C(0, 1.0f, 0);
+                lbl_8087F588->OpenNotice(0, 1.0f, 0);
                 lbl_8087F588->fn_804ACD10();
-                lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(230), 0);
+                lbl_8087F588->SetTextLine(lbl_8087F86C->GetText(230), 0);
             } else {
                 FitCursor(mTitleBase, "cmd01", "cursorPos1(1)");
                 FitCursor(mTitleBase, "cmd01(1)", "cursorPos1(1)(1)");
@@ -247,7 +247,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             break;
         case STATE_QUIT:
             lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
-            lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(231), 0);
+            lbl_8087F588->SetTextLine(lbl_8087F86C->GetText(231), 0);
             lbl_8087F588->fn_804ACD10();
             lbl_8087F588->FreezeTask();
             mCursor = cursor;
@@ -262,7 +262,7 @@ void D2AMpMenu::fn_804AF520(int state) {
                 if (user->GetSetting()->mExp > 0) {
                     mNameState = 1;
                     lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 1);
-                    lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(461), 0);
+                    lbl_8087F588->SetTextLine(lbl_8087F1E4->GetText(461), 0);
                     lbl_8087F588->fn_804ACD10();
                 } else {
                     mNameState = 3;
@@ -270,8 +270,8 @@ void D2AMpMenu::fn_804AF520(int state) {
                 }
             } else {
                 mNameState = 0;
-                lbl_8087F588->fn_804AC83C(0, 1.0f, 0);
-                lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(460), 0);
+                lbl_8087F588->OpenNotice(0, 1.0f, 0);
+                lbl_8087F588->SetTextLine(lbl_8087F1E4->GetText(460), 0);
                 lbl_8087F588->fn_804ACD10();
             }
             break;
@@ -294,7 +294,7 @@ void D2AMpMenu::fn_804AF520(int state) {
         }
         case STATE_DISCONNECT:
             lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
-            lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(232), 0);
+            lbl_8087F588->SetTextLine(lbl_8087F86C->GetText(232), 0);
             lbl_8087F588->fn_804ACD10();
             lbl_8087F588->FreezeTask();
             mCursor = cursor;
@@ -304,9 +304,9 @@ void D2AMpMenu::fn_804AF520(int state) {
             lbl_8087F580->SetTaskPause(0);
             lbl_8087F580->fn_804A2F98();
             if (mPrevState == STATE_CONNECT) {
-                lbl_8087F588->fn_804AC83C(0, 1.0f, 0);
+                lbl_8087F588->OpenNotice(0, 1.0f, 0);
                 lbl_8087F588->fn_804ACD10();
-                lbl_8087F588->fn_804AD000(lbl_8087F86C->GetText(233), 0);
+                lbl_8087F588->SetTextLine(lbl_8087F86C->GetText(233), 0);
             } else {
                 atn::D2A_Task::Play(mMatchBase, 1.0f, 0);
                 atn::D2A_Task::Play(mMatchLogo, 1.0f, 0);
@@ -359,8 +359,8 @@ void D2AMpMenu::fn_804AF520(int state) {
             mCancelTime = 0;
             break;
         case STATE_FRIEND_ROOM:
-            lbl_8087F5B8->fn_804BA350(1);
-            lbl_8087F610->fn_804DC454(4);
+            lbl_8087F5B8->SetState(1);
+            lbl_8087F610->SendStatus(4);
             break;
         case STATE_LOBBY:
             if (lbl_8087F610 != 0) {
@@ -377,7 +377,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             atn::D2A_Task::Play(mRankingLogo, 1.0f, 0);
             atn::D2A_Task::Play(mScrollBar, 1.0f, 0);
             mRankingSelect->SetTimer(0.0f);
-            mRankingSelect->GetVars().SetVariableString("conf_before", fn_80116FC0(0, 9000059));
+            mRankingSelect->GetVars().SetVariableString("conf_before", GetMenuText(0, 9000059));
             fn_804B3EFC(-1, 0, RANKING_ROW_NUM);
             if (mPrevState != STATE_RANKING) {
                 mSideSelect->SetTimer(0.0f);
@@ -426,7 +426,7 @@ void D2AMpMenu::Slot5() {}
 
 void D2AMpMenu::Slot6() {}
 
-// Removed by the linker. Reconstructed from the registers and the strings of fn_804AF520, where it is inlined; the name
+// Removed by the linker. Reconstructed from the registers and the strings of SetState, where it is inlined; the name
 // and body are not proven.
 void D2AMpMenu::ShowProfile() {
     wchar_t text[64] = {0};
@@ -443,7 +443,7 @@ void D2AMpMenu::fn_804B0A78() {
     case STATE_QUIT:
     case STATE_DISCONNECT:
         if (lbl_8087F610->mState != STATE_ERROR && lbl_8087F610->mState != -1) {
-            lbl_8087F588->fn_804ACAF8();
+            lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
         }
         lbl_8087F5A0->fn_804B4770(-1);
@@ -478,7 +478,7 @@ void D2AMpMenu::fn_804B0A78() {
                 if (wcsncmp(user->GetName(), lbl_8087F860->GetText(), 8) != 0) {
                     user->fn_8050EFD0(lbl_8087F860->GetText(), 0);
                     user->GetSetting()->mExp = 0;
-                    user->fn_8050EAEC();
+                    user->UpdateCheckSum();
                     fn_804F7EF4(user, 0x9F0);
                 }
             }
@@ -534,15 +534,15 @@ void D2AMpMenu::LoopExecute() {
     case STATE_QUIT:
         if (!lbl_8087F588->IsClosed()) {
             if (lbl_8087F588->fn_804AC79C()) {
-                fn_804AF520(STATE_FADE_OUT);
+                SetState(STATE_FADE_OUT);
             } else if (lbl_8087F588->fn_804AC7EC()) {
-                fn_804AF520(STATE_TITLE);
+                SetState(STATE_TITLE);
             }
         }
         break;
     case STATE_SET_MESSAGE:
         if (lbl_8087F5EC->GetState() == 8) {
-            fn_804AF520(STATE_TITLE);
+            SetState(STATE_TITLE);
         } else if (lbl_8087F5EC->GetState() == 1) {
             atn::D2A_Task::Play(mInfoBack, 1.0f, 0);
         } else if (lbl_8087F5EC->GetState() == 7) {
@@ -554,16 +554,16 @@ void D2AMpMenu::LoopExecute() {
         break;
     case STATE_FRIEND:
         if (lbl_8087F5B0->GetState() == D2AMpMenuFriend::STATE_END) {
-            fn_804AF520(mPrevState);
+            SetState(mPrevState);
         }
         break;
     case STATE_DISCONNECT:
         if (!lbl_8087F588->IsClosed()) {
             if (lbl_8087F588->fn_804AC79C()) {
                 ClearCursors();
-                fn_804AF520(STATE_TITLE);
+                SetState(STATE_TITLE);
             } else if (lbl_8087F588->fn_804AC7EC()) {
-                fn_804AF520(STATE_MATCH);
+                SetState(STATE_MATCH);
             }
         }
         break;
@@ -571,10 +571,10 @@ void D2AMpMenu::LoopExecute() {
         fn_804B1528();
         break;
     case STATE_PLAY:
-        if (Config::instance_->GetKeyInput().fn_801231D0(52) && lbl_8087F610->fn_804EA524() && lbl_8087F5D4 != 0 &&
+        if (Config::instance_->GetKeyInput().Press(52) && lbl_8087F610->fn_804EA524() && lbl_8087F5D4 != 0 &&
             lbl_8087F5D4->fn_804D65B0() && (lbl_8087F610->mState != MP::STATE_PLAY || lbl_8087F610->GetUnk50C() == 0)) {
-            fn_80117228(10);
-            lbl_8087F5D4->fn_804C35F0(1);
+            PlaySystemSe(10);
+            lbl_8087F5D4->SetState(1);
         }
         break;
     case STATE_RANKING_LOAD:
@@ -588,8 +588,8 @@ void D2AMpMenu::LoopExecute() {
         break;
     case STATE_FRIEND_ROOM:
         if (lbl_8087F5B8->GetState() == 5 && lbl_8087F5B8->IsCanceled()) {
-            lbl_8087F5B8->fn_804BA350(6);
-            fn_804AF520(STATE_GAME);
+            lbl_8087F5B8->SetState(6);
+            SetState(STATE_GAME);
         }
         break;
     case STATE_LOBBY:
@@ -598,15 +598,15 @@ void D2AMpMenu::LoopExecute() {
                 lbl_8087F5C4->DeleteTask();
             }
             if (lbl_8087F610->fn_804EAA54() == 1) {
-                fn_804AF520(STATE_FRIEND_ROOM);
+                SetState(STATE_FRIEND_ROOM);
             } else {
-                fn_804AF520(STATE_GAME);
+                SetState(STATE_GAME);
             }
         }
         break;
     case STATE_FADE_OUT:
         if (mFade.IsEnd()) {
-            fn_804AF520(STATE_END);
+            SetState(STATE_END);
         }
         break;
     }
@@ -617,12 +617,12 @@ void D2AMpMenu::LoopExecute() {
 int D2AMpMenu::GetInput(int count) {
     atn::Pad* pad = atn::Pad::GetInstance();
     int result = 0;
-    fn_804A436C(&mCursor, count, count, 1, 3);
+    MoveListCursor(&mCursor, count, count, 1, 3);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        fn_80117228(1);
+        PlaySystemSe(1);
         result = 1;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         result = 2;
     }
     return result;
@@ -636,8 +636,8 @@ void D2AMpMenu::fn_804B12F8() {
         return;
     }
     if (!lbl_8087F588->IsClosed()) {
-        if (lbl_8087F588->fn_804AC734()) {
-            lbl_8087F588->fn_804ACAF8();
+        if (lbl_8087F588->IsAnswered()) {
+            lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
             atn::D2A_Task::Play(mTitleBase, 1.0f, 0);
             atn::D2A_Task::Play(mTitleLogo, 1.0f, 0);
@@ -649,26 +649,26 @@ void D2AMpMenu::fn_804B12F8() {
         int input = GetInput(5);
         if (input == 1) {
             if (mCursor == 0) {
-                fn_804AF520(STATE_CONNECT);
+                SetState(STATE_CONNECT);
             } else if (mCursor == 1) {
-                fn_804AF520(STATE_SET_MESSAGE);
+                SetState(STATE_SET_MESSAGE);
             } else if (mCursor == 2) {
-                fn_804AF520(STATE_NAME);
+                SetState(STATE_NAME);
             } else if (mCursor == 3) {
-                fn_804AF520(STATE_FRIEND);
+                SetState(STATE_FRIEND);
             } else if (mCursor == 4) {
-                fn_804AF520(STATE_QUIT);
+                SetState(STATE_QUIT);
             }
         } else if (input == 2) {
-            fn_804AF520(STATE_QUIT);
+            SetState(STATE_QUIT);
         }
     }
 }
 
 void D2AMpMenu::fn_804B1528() {
     if (!lbl_8087F588->IsClosed()) {
-        if (lbl_8087F588->fn_804AC734()) {
-            lbl_8087F588->fn_804ACAF8();
+        if (lbl_8087F588->IsAnswered()) {
+            lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
             FitCursor(mMatchBase, "cmd01", "cursorPos1(1)");
             FitCursor(mMatchBase, "string0006(1)", "pos0003(1)");
@@ -704,26 +704,26 @@ void D2AMpMenu::fn_804B1528() {
     }
     atn::Pad* pad = atn::Pad::GetInstance();
     do {
-        fn_804A436C(&mCursor, 5, 5, 1, 3);
+        MoveListCursor(&mCursor, 5, 5, 1, 3);
     } while (mCursor == 1 && !mHasFriend);
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        fn_80117228(1);
+        PlaySystemSe(1);
         if (mCursor == 0) {
             lbl_8087F610->fn_804EAA60(0);
-            fn_804AF520(STATE_GAME);
+            SetState(STATE_GAME);
         } else if (mCursor == 1) {
             lbl_8087F610->fn_804EAA60(1);
-            fn_804AF520(STATE_GAME);
+            SetState(STATE_GAME);
         } else if (mCursor == 2) {
-            fn_804AF520(STATE_RANKING_LOAD);
+            SetState(STATE_RANKING_LOAD);
         } else if (mCursor == 3) {
-            fn_804AF520(STATE_FRIEND);
+            SetState(STATE_FRIEND);
         } else if (mCursor == 4) {
-            fn_804AF520(STATE_DISCONNECT);
+            SetState(STATE_DISCONNECT);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
-        fn_804AF520(STATE_DISCONNECT);
+        PlaySystemSe(2);
+        SetState(STATE_DISCONNECT);
     }
 }
 
@@ -759,12 +759,12 @@ void D2AMpMenu::fn_804B1C88() {
         mUnkDC = lbl_8087F610->fn_804E4DD8(mTab, mUnkE0 != 0);
         mUnkE0 = 0;
         if (mUnkDC == 0) {
-            fn_804AF520(STATE_RANKING);
+            SetState(STATE_RANKING);
             lbl_8087F610->SetState(42);
         }
         atn::D2ARect rect = mRankingBase->GetRect("sb_null_0003(1)");
         rect.mField0C = 1.0f;
-        mScrollBar->fn_801F4728("basePos", rect);
+        mScrollBar->SetVRect("basePos", rect);
         mScrollBar->GetVars().SetVariableFloat("s_hightMax", 170.0f);
     }
 }
@@ -776,13 +776,13 @@ void D2AMpMenu::fn_804B1E48() {
     for (int i = 0; i < RANKING_ROW_NUM; i++) {
         sprintf(name, "ranking_list%02d", i + 1);
         rect = mRankingBase->GetRect(name);
-        mRankingList[i]->fn_801F4728("pos0030(1)(1)(1)", rect);
+        mRankingList[i]->SetVRect("pos0030(1)(1)(1)", rect);
     }
     int input = GetInput(1);
     if (input == 1) {
-        fn_804AF520(STATE_MATCH);
+        SetState(STATE_MATCH);
     } else if (input == 2) {
-        fn_804AF520(STATE_MATCH);
+        SetState(STATE_MATCH);
     }
     // The arrows of the ranking flash after they were used.
     for (int i = 0; i < 2; i++) {
@@ -829,9 +829,9 @@ void D2AMpMenu::fn_804B1E48() {
         changed = true;
     }
     if (changed) {
-        fn_80117228(3);
+        PlaySystemSe(3);
         if (Ranking::instance_->fn_8050C844(mTab)) {
-            fn_804AF520(STATE_RANKING_LOAD);
+            SetState(STATE_RANKING_LOAD);
         } else {
             mUnkDC = 0;
             fn_804B3EFC(-1, 0, RANKING_ROW_NUM);
@@ -851,7 +851,7 @@ void D2AMpMenu::fn_804B1E48() {
         }
         if (top != mRankings[mTab]->mTop) {
             fn_804B3EFC(mTab, mRankings[mTab]->mTop, RANKING_ROW_NUM);
-            fn_80117228(3);
+            PlaySystemSe(3);
         }
     }
 
@@ -863,7 +863,7 @@ void D2AMpMenu::fn_804B1E48() {
     }
     rect = mRankingBase->GetRect("sb_null_0003(1)");
     rect.mField0C = 1.0f;
-    mScrollBar->fn_801F4728("basePos", rect);
+    mScrollBar->SetVRect("basePos", rect);
     mScrollBar->GetVars().SetVariableFloat("s_hightMax", 170.0f);
 }
 
@@ -889,22 +889,22 @@ void D2AMpMenu::fn_804B274C() {
         }
         if (mCursor == 0) {
             SetMode(3, GAME_MODE_PLAYER);
-            fn_804AF520(state);
+            SetState(state);
         } else if (mCursor == 1) {
             SetMode(2, GAME_MODE_RAID);
-            fn_804AF520(state);
+            SetState(state);
         } else if (mCursor == 2) {
-            fn_804AF520(STATE_MATCH);
+            SetState(STATE_MATCH);
         }
     } else if (input == 2) {
-        fn_804AF520(STATE_MATCH);
+        SetState(STATE_MATCH);
     }
 }
 
 void D2AMpMenu::fn_804B2934() {
     switch (mNameState) {
     case 0:
-        if (!lbl_8087F588->IsClosed() && lbl_8087F588->fn_804AC734()) {
+        if (!lbl_8087F588->IsClosed() && lbl_8087F588->IsAnswered()) {
             ClearCursors();
             StartKeyboard();
             mUnkDC = 0;
@@ -915,11 +915,11 @@ void D2AMpMenu::fn_804B2934() {
         if (!lbl_8087F588->IsClosed()) {
             if (lbl_8087F588->fn_804AC79C()) {
                 lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
-                lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(462), 0);
+                lbl_8087F588->SetTextLine(lbl_8087F1E4->GetText(462), 0);
                 lbl_8087F588->fn_804ACD10();
                 mNameState = 2;
             } else if (lbl_8087F588->fn_804AC7EC()) {
-                fn_804AF520(STATE_TITLE);
+                SetState(STATE_TITLE);
             }
         }
         break;
@@ -931,14 +931,14 @@ void D2AMpMenu::fn_804B2934() {
                 mUnkDC = 0;
                 mNameState = 3;
             } else if (lbl_8087F588->fn_804AC7EC()) {
-                fn_804AF520(STATE_TITLE);
+                SetState(STATE_TITLE);
             }
         }
         break;
     case 3:
         if (lbl_8087F860->mState == MP::SoftKeyboard::STATE_CLOSED) {
             mNameState = 1;
-            fn_804AF520(STATE_TITLE);
+            SetState(STATE_TITLE);
         }
         break;
     }
@@ -950,10 +950,10 @@ void D2AMpMenu::DrawCursor(atn::D2A_Task* task) {
         char name[64];
         sprintf(name, "top_cursor%d", mCursor + 1);
         atn::D2ARect rect = task->GetRect(name);
-        lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+        lbl_8087F580->SetCursor(0, 0, &rect, 0);
         const wchar_t* text = fn_804B424C(mState, mCursor);
         if (wcscmp(text, L"") != 0) {
-            lbl_8087F580->fn_804A3C24(text, 0);
+            lbl_8087F580->SetHelp(text, 0);
         }
     }
 }
@@ -1111,7 +1111,7 @@ void D2AMpMenu::fn_804B3494() {
             if (lbl_8087F610->fn_804DCA50(i, 1) || lbl_8087F610->fn_804DCA50(i, 0) || lbl_8087F610->fn_804DCA50(i, 2)) {
                 mFriendOn[0]->ClearFlag4();
                 atn::D2ARect rect = mMatchBase->GetRect("friend_online");
-                mFriendOn[0]->fn_801F4728("pos0009(1)", rect);
+                mFriendOn[0]->SetVRect("pos0009(1)", rect);
                 break;
             }
         }
@@ -1136,7 +1136,7 @@ void D2AMpMenu::fn_804B3838() {
         for (int i = 0; i < RANKING_ROW_NUM; i++) {
             mRankingList[i]->ClearFlag4();
         }
-        lbl_8087F580->fn_804A3C24(lbl_8087F86C->GetText(mTab + 173), 0);
+        lbl_8087F580->SetHelp(lbl_8087F86C->GetText(mTab + 173), 0);
         fn_804A4738(mScrollBar, mRankings[mTab]->mTop, mRankings[mTab]->mNum, RANKING_ROW_NUM);
     }
 }
@@ -1152,18 +1152,18 @@ void D2AMpMenu::fn_804B39F8() {
                 if (lbl_8087F610->fn_804DCA50(i, 2)) {
                     mFriendOn[0]->ClearFlag4();
                     atn::D2ARect rect = mGameBase->GetRect("friend_online1");
-                    mFriendOn[0]->fn_801F4728("pos0009(1)", rect);
+                    mFriendOn[0]->SetVRect("pos0009(1)", rect);
                 }
                 if (lbl_8087F610->fn_804DCA50(i, 0)) {
                     mFriendOn[1]->ClearFlag4();
                     atn::D2ARect rect = mGameBase->GetRect("friend_online2");
-                    mFriendOn[1]->fn_801F4728("pos0009(1)", rect);
+                    mFriendOn[1]->SetVRect("pos0009(1)", rect);
                 }
             }
         }
-        mGameLogo->GetVars().SetVariableString("title", fn_80116FC0(0, 358));
+        mGameLogo->GetVars().SetVariableString("title", GetMenuText(0, 358));
     } else {
-        mGameLogo->GetVars().SetVariableString("title", fn_80116FC0(0, 356));
+        mGameLogo->GetVars().SetVariableString("title", GetMenuText(0, 356));
     }
 }
 
@@ -1172,18 +1172,18 @@ void D2AMpMenu::fn_804B3C78(int before, int after, int direction) {
     wchar_t afterText[256] = {0};
 
     if (before == 0) {
-        atn::swprintf(beforeText, fn_80116FC0(0, 9000059));
+        atn::swprintf(beforeText, GetMenuText(0, 9000059));
     } else if (before == 2) {
-        atn::swprintf(beforeText, fn_80116FC0(0, 9000060));
+        atn::swprintf(beforeText, GetMenuText(0, 9000060));
     } else if (before == 1) {
-        atn::swprintf(beforeText, fn_80116FC0(0, 9000151));
+        atn::swprintf(beforeText, GetMenuText(0, 9000151));
     }
     if (after == 0) {
-        atn::swprintf(afterText, fn_80116FC0(0, 9000059));
+        atn::swprintf(afterText, GetMenuText(0, 9000059));
     } else if (after == 2) {
-        atn::swprintf(afterText, fn_80116FC0(0, 9000060));
+        atn::swprintf(afterText, GetMenuText(0, 9000060));
     } else if (after == 1) {
-        atn::swprintf(afterText, fn_80116FC0(0, 9000151));
+        atn::swprintf(afterText, GetMenuText(0, 9000151));
     }
     if (direction == 0) {
         mRankingSelect->GetVars().SetVariableString("conf_before", beforeText);
@@ -1204,16 +1204,16 @@ void D2AMpMenu::fn_804B3EFC(int tab, int top, int num) {
     for (int i = top; i < top + num; i++, row++) {
         if (tab >= 0 && mRankings[tab]->getEntry(i)->mValid) {
             RANKING_ENTRY* entry = mRankings[tab]->getEntry(i);
-            mRankingList[row]->fn_801F4CB4("string0006(1)", entry->mPlace, 0);
+            mRankingList[row]->SetVInt("string0006(1)", entry->mPlace, 0);
             mRankingList[row]->GetVars().SetVariableString("string0028(1)", entry->mName);
             mRankingList[row]->GetVars().SetVariableString("string0029(1)", lbl_8087F610->fn_804FA8EC(entry->mScore));
-            mRankingList[row]->fn_801F4CB4("string0027(1)", entry->mScore, 0);
+            mRankingList[row]->SetVInt("string0027(1)", entry->mScore, 0);
             atn::D2A_Task::Play(mRankingList[row], 1.0f, 0);
             if (entry->mPlayer == lbl_8087F628->GetUnkE38()) {
                 mOwnRow = row;
             }
         } else {
-            mRankingList[row]->fn_801F4CB4("string0006(1)", i + 1, 0);
+            mRankingList[row]->SetVInt("string0006(1)", i + 1, 0);
             mRankingList[row]->GetVars().SetVariableString("string0028(1)", L"");
             mRankingList[row]->GetVars().SetVariableString("string0029(1)", L"");
             mRankingList[row]->GetVars().SetVariableString("string0027(1)", L"");
@@ -1356,7 +1356,7 @@ void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
     if (exp < 0) {
         exp = lbl_8087F628->GetUserData()->GetSetting()->mExp;
     }
-    unsigned int rank = lbl_8087F610->mRankMarkTable.fn_805075C8(exp)->mNo;
+    unsigned int rank = lbl_8087F610->mRankMarkTable.FindRankByPoint(exp)->mNo;
     char name[64] = {0};
     if (index > MARK_NUM) {
         index = MARK_NUM;
@@ -1377,11 +1377,11 @@ void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
 }
 
 void D2AMpMenuRankMark::fn_804B49C0(atn::D2ARect rect, int index) {
-    mMarks[index]->fn_801F4728("pos0026(1)", rect);
+    mMarks[index]->SetVRect("pos0026(1)", rect);
 }
 
 void D2AMpMenuRankMark::fn_804B49E0(int exp, int index) {
-    unsigned int rank = lbl_8087F610->mRankMarkTable.fn_805075C8(exp)->mNo;
+    unsigned int rank = lbl_8087F610->mRankMarkTable.FindRankByPoint(exp)->mNo;
     if (rank >= mRanks.size()) {
         rank = mRanks.size() - 1;
     }

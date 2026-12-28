@@ -90,7 +90,7 @@ public:
             mUnk92F = false;
             Reset();
         }
-        int fn_80108378(const CharaTask* chara);  // number of the character in the BattleTask, -1 if there is none
+        int GetCharaIndex(const CharaTask* chara);  // 0x80108378, name descriptive: number of the character in the BattleTask, -1 if there is none
         void fn_801088B8(int index, int hate);
         void fn_8010895C(int index, int all);  // removes the entry of the character, or all of them
         int fn_801083D8(int index) const;         // hate of that character with the modifiers applied
@@ -264,8 +264,9 @@ public:
         return Attack(0, 0, attacker, skill, hitId, arg6, arg7, arg8);
     }
 
-    // Hits the target with the skill 10000 (0x800FDF14).
-    int fn_800FDE60(CharaTask* attacker, CharaTask* target, const atn::Vector3& direction);
+    // Hits the target with the skill 10000 (0x800FDF14). The name is from LastWorld_tools.rso, whose parameters (two
+    // characters and a vector by value) no other function of the class has.
+    int ExecDeadDamage(CharaTask* attacker, CharaTask* target, const atn::Vector3 direction);
     int fn_800FDF14(AttackInfo& info);             // carries out one hit
     void fn_80103600(BattleCharaTask* chara);  // 0x80103600
     static float GetWeakenedHate(float hate);
@@ -297,14 +298,14 @@ public:
     void fn_80107574();
     // Pops up the amount of a damage or a recovery at a position. flags go to the PopupTask; with skipZero an empty
     // damage shows nothing.
-    void fn_80108C10(Battle::ApplyResult& result, const atn::Vector3& position, CharaTask* attacker,
-                     CharaTask* target, unsigned int flags, int skipZero);
+    void PopupDamage(Battle::ApplyResult& result, const atn::Vector3& position, CharaTask* attacker,
+                     CharaTask* target, unsigned int flags, int skipZero);  // 0x80108C10, name descriptive
     // Adds the line of an event of the battle to the LogMessageTask. The kind selects the text and its arguments: a
     // number of an item, a weapon, a skill or a text, or plain numbers.
-    void fn_801092C8(int kind, const CharaTask* chara, int a, int b);
-    void fn_80109828(const wchar_t* text);           // adds a line to the LogMessageTask
+    void AddLogEvent(int kind, const CharaTask* chara, int a, int b);  // 0x801092C8, name descriptive
+    void AddLogMessage(const wchar_t* text);  // 0x80109828, name descriptive: adds a line to the LogMessageTask
     void fn_80109864(const db::wp::SP* sp, const CharaTask* chara);  // line about a special effect of a weapon
-    void fn_80108F38(const atn::Vector3& position, unsigned int condition);  // pops up the text of a condition flag
+    void PopupCondition(const atn::Vector3& position, unsigned int condition);  // 0x80108F38, name descriptive: pops up the text of a condition flag
     CharaTask* fn_8010C948(const CharaTask* chara);  // the character with the highest value in its row of mUnk391E0
     float fn_8010CCD8(const CharaTask* chara);
     void fn_8010AB34();
@@ -352,11 +353,11 @@ public:
     void fn_80106680(const CharaTask* chara, const atn::ModelBase* model);
     void fn_80106728(const atn::ModelBase* key, const atn::ModelBase* model);
     void fn_801067D0(const CharaTask* chara, const atn::ModelBase* model);
-    void fn_801070C8(int id, const CharaTask* key, int group, const atn::ModelBase* model,
-                     const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);
-    void fn_80107168(int id, const CharaTask* key, int group, const atn::ModelBase* model,
-                     const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);
-    void fn_80107208(int id, const atn::Vector3& position, float volume);
+    void PlayApplyEfp(int id, const CharaTask* key, int group, const atn::ModelBase* model,
+                      const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);  // 0x801070C8, name descriptive
+    void PlayExplodeEfp(int id, const CharaTask* key, int group, const atn::ModelBase* model,
+                        const atn::Vector3& position, const atn::Vector3& rotation, float scale, const atn::Color& color);  // 0x80107168, name descriptive
+    void PlayExplodeSe(int id, const atn::Vector3& position, float volume);  // 0x80107208, name descriptive
     bool fn_80107274(CharaTask* chara);
     void fn_80107380(const CharaTask* chara);
     void fn_801076D0(const atn::ModelBase* key, const atn::ModelBase* model);

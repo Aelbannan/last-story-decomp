@@ -227,7 +227,7 @@ const std::string& XmlReader::fn_800E0F84() {
     return mResult;
 }
 
-const std::string& XmlReader::fn_800E114C(int no) {
+const std::string& XmlReader::GetAttribute(int no) {
     mBuffer.clear();
     if (mType != TYPE_ELEMENT) {
         mResult.clear();

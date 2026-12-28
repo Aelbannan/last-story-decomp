@@ -63,7 +63,7 @@ void SoundManager::OnChangePlayerParam(void* listener, void* value) {
     const SoundParam* param = (const SoundParam*)listener;
     if (Order() != 0) {
         Order()->SetPlayerMute(param->mId, param->mMute);
-        Order()->fn_800D0240(param->mId, param->mVolume, 0);
+        Order()->SetPlayerVolume(param->mId, param->mVolume, 0);
         Order()->SetPlayerPitch(param->mId, param->mPitch);
         Order()->SetPlayerLpf(param->mId, param->mLpf);
         Order()->fn_800D0684(param->mId, param->mFxSend);
@@ -74,7 +74,7 @@ void SoundManager::OnChangeCategoryParam(void* listener, void* value) {
     const SoundParam* param = (const SoundParam*)listener;
     if (Order() != 0) {
         Order()->SetCategoryMute(param->mId, param->mMute);
-        Order()->fn_800D03AC(param->mId, param->mVolume, 0);
+        Order()->SetCategoryVolume(param->mId, param->mVolume, 0);
         Order()->SetCategoryPitch(param->mId, param->mPitch);
         Order()->SetCategoryLpf(param->mId, param->mLpf);
         Order()->SetCategoryFxSend(param->mId, param->mFxSend);
@@ -85,7 +85,7 @@ void SoundManager::OnChangeScopeParam(void* listener, void* value) {
     const SoundParam* param = (const SoundParam*)listener;
     if (Order() != 0) {
         Order()->SetScopeMute(param->mId, param->mMute);
-        Order()->fn_800D0518(param->mId, param->mVolume, 0);
+        Order()->SetScopeVolume(param->mId, param->mVolume, 0);
         Order()->SetScopePitch(param->mId, param->mPitch);
         Order()->SetScopeLpf(param->mId, param->mLpf);
         Order()->SetScopeFxSend(param->mId, param->mFxSend);
@@ -185,7 +185,7 @@ void SoundManager::fn_800CE6E0() {
     for (int i = 0; i < SOUND_MAX; i++) {
         SoundCore& core = mSounds[i];
         core.fn_800C82FC();
-        if (!core.fn_800C8278() && core.mRefCount <= 0 && core.mUnkE8 == 0 && core.fn_800CA844() < mUnk34C4) {
+        if (!core.IsFree() && core.mRefCount <= 0 && core.mUnkE8 == 0 && core.fn_800CA844() < mUnk34C4) {
             core.mHandle.Stop(0);
         }
     }
@@ -196,7 +196,7 @@ void SoundManager::fn_800CE6E0() {
         log->mVolume = log->mCore->fn_800CA844();
         if (log->mFrame >= 120) {
             mUnk34E0.erase(log);
-        } else if (log->mCore != 0 && (log->mCore->fn_800C8278() || log->mSoundId != log->mCore->mSoundId)) {
+        } else if (log->mCore != 0 && (log->mCore->IsFree() || log->mSoundId != log->mCore->mSoundId)) {
             mUnk34E0.erase(log);
         } else {
             ++log;
@@ -211,7 +211,7 @@ void SoundManager::fn_800CE6E0() {
 // Bar with the fill level of the play buffer and the position in the sound. The name is descriptive.
 static void DrawPlayBuffer(SoundCore* core, float x, float y, float z, float width, float height) {
     char text[256];
-    if (core->fn_800C8278() || !core->mHandle.IsAttachedSound()) {
+    if (core->IsFree() || !core->mHandle.IsAttachedSound()) {
         return;
     }
     unsigned int color = 0x66FF8800;
@@ -272,7 +272,7 @@ void SoundManager::fn_800CECF0() {
         y = 20.0f;
         for (int i = 0; i < SOUND_MAX; i++) {
             SoundCore& core = mSounds[i];
-            if (core.fn_800C8278()) {
+            if (core.IsFree()) {
                 continue;
             }
             if ((core.mFlags & 2) == 2) {
@@ -290,7 +290,7 @@ void SoundManager::fn_800CECF0() {
         float fontSize = 12.0f;
         for (int i = 0; i < SOUND_MAX; i++) {
             SoundCore& core = mSounds[i];
-            if (core.fn_800C8278() || (core.mFlags & 2) != 2) {
+            if (core.IsFree() || (core.mFlags & 2) != 2) {
                 continue;
             }
             Vector3 screen = RenderManager::Order()->GetScreenPosition(core.mActor.GetPosition());
@@ -317,7 +317,7 @@ void SoundManager::fn_800CECF0() {
         for (int i = 0; i < SOUND_MAX; i++) {
             SoundCore& core = mSounds[i];
             unsigned int color;
-            if (core.fn_800C8278()) {
+            if (core.IsFree()) {
                 sprintf(text, "%02d: None\0", i);
                 color = 0xCC7F7F7F;
             } else {
@@ -359,7 +359,7 @@ void SoundManager::fn_800CECF0() {
         float width = 60.0f;
         for (int i = 0; i < SOUND_MAX; i++) {
             SoundCore& core = mSounds[i];
-            if (core.fn_800C8278() || !core.mHandle.IsAttachedSound() || (core.mFlags & 8) != 8) {
+            if (core.IsFree() || !core.mHandle.IsAttachedSound() || (core.mFlags & 8) != 8) {
                 continue;
             }
             if (mUnk34DC == 6) {
@@ -388,11 +388,11 @@ void SoundManager::SetPauseAll(int pause, unsigned int flags, int fadeFrames) {
     fn_800D123C(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), -1, -1, -1);
 }
 
-void SoundManager::fn_800CFA28(int player, int pause, unsigned int flags, int fadeFrames) {
+void SoundManager::SetPausePlayer(int player, int pause, unsigned int flags, int fadeFrames) {
     fn_800D0DB0(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), player);
 }
 
-void SoundManager::fn_800CFBA0(int category, int pause, unsigned int flags, int fadeFrames) {
+void SoundManager::SetPauseCategory(int category, int pause, unsigned int flags, int fadeFrames) {
     fn_800D0F34(boost::bind(SetPauseSound, _1, pause, flags, fadeFrames), category);
 }
 
@@ -417,7 +417,7 @@ inline void SoundManager::SetPlayerParam(const SoundParam& param) {
     SoundParam* player = FindPlayerParam(param.mId);
     if (player != 0) {
         *player = param;
-        fn_800D0240(param.mId, param.mVolume, 0);
+        SetPlayerVolume(param.mId, param.mVolume, 0);
     }
 }
 
@@ -425,7 +425,7 @@ void SoundManager::fn_800CFDF0(const SoundParam& param) {
     SoundParam* category = GetCategoryParam(param.mId);
     if (category != 0) {
         *category = param;
-        fn_800D03AC(param.mId, param.mVolume, 0);
+        SetCategoryVolume(param.mId, param.mVolume, 0);
     }
 }
 
@@ -433,7 +433,7 @@ void SoundManager::fn_800CFFB8(const SoundParam& param) {
     SoundParam* scope = GetScopeParam(param.mId);
     if (scope != 0) {
         *scope = param;
-        fn_800D0518(param.mId, param.mVolume, 0);
+        SetScopeVolume(param.mId, param.mVolume, 0);
     }
 }
 
@@ -461,7 +461,7 @@ inline void SoundManager::SetScopeMute(int scope, int mute) {
     }
 }
 
-void SoundManager::fn_800D0240(int player, float volume, int fadeFrames) {
+void SoundManager::SetPlayerVolume(int player, float volume, int fadeFrames) {
     SoundParam* param = FindPlayerParam(player);
     if (param != 0) {
         param->mVolume = volume;
@@ -469,7 +469,7 @@ void SoundManager::fn_800D0240(int player, float volume, int fadeFrames) {
     }
 }
 
-void SoundManager::fn_800D03AC(int category, float volume, int fadeFrames) {
+void SoundManager::SetCategoryVolume(int category, float volume, int fadeFrames) {
     SoundParam* param = GetCategoryParam(category);
     if (param != 0) {
         param->mVolume = volume;
@@ -477,7 +477,7 @@ void SoundManager::fn_800D03AC(int category, float volume, int fadeFrames) {
     }
 }
 
-void SoundManager::fn_800D0518(int scope, float volume, int fadeFrames) {
+void SoundManager::SetScopeVolume(int scope, float volume, int fadeFrames) {
     SoundParam* param = GetScopeParam(scope);
     if (param != 0) {
         param->mVolume = volume;
@@ -557,7 +557,7 @@ inline void SoundManager::SetScopeFxSend(int scope, float fxSend) {
     }
 }
 
-int SoundManager::fn_800D089C(int category, int active) const {
+int SoundManager::GetStreamSoundNum(int category, int active) const {
     const SoundParam* param = GetCategoryParam(category);
     int count = 0;
     for (int i = 0; i < SOUND_MAX; i++) {
@@ -578,14 +578,14 @@ SoundCore* SoundManager::GetEmptySoundBuffer(unsigned int sound) {
     if (!AudioDevice::Order()->IsOpen() || mUnk3498 == 0) {
         return 0;
     }
-    if (mUnk349C == 0 && AudioDevice::Order()->fn_80049B2C(sound)) {
+    if (mUnk349C == 0 && AudioDevice::Order()->IsStreamSound(sound)) {
         return 0;
     }
     SoundCore* core = 0;
     int index = mUnk2A0C;
     do {
         index = (index + 1) % SOUND_MAX;
-        if (mSounds[index].fn_800C8278()) {
+        if (mSounds[index].IsFree()) {
             mUnk2A0C = index;
             core = &mSounds[index];
             break;
@@ -621,7 +621,7 @@ int SoundManager::fn_800D0C1C(SoundCore* core, float volume) {
                         log->mVolume = volume;
                         return 1;
                     }
-                    if (log->mCore != 0 && !log->mCore->fn_800C8278() && sound == log->mCore->mSoundId) {
+                    if (log->mCore != 0 && !log->mCore->IsFree() && sound == log->mCore->mSoundId) {
                         return 0;
                     }
                 }

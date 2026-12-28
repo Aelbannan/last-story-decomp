@@ -86,10 +86,12 @@ inline bool Brazier::CheckCrush() {
     dir.y = 0.0f;
     atn::Vector3 start = mPosition + dir * mUnk954;
     start.y += mUnk954;
-    if (lbl_8087EE98->fn_8004D314(0, start, atn::constant::VEC3_ZERO, 0.5f * mUnk954, 0x80000000, 0, 0) != 0) {
+    if (lbl_8087EE98->FindSphereHitPosition(0, start, atn::constant::VEC3_ZERO, 0.5f * mUnk954, 0x80000000, 0,
+                                            0) != 0) {
         return true;
     }
-    if (lbl_8087EE98->fn_8004D314(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mUnk954, 0x40000000, 0, 0) != 0) {
+    if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, atn::constant::VEC3_ZERO, 2.5f * mUnk954, 0x40000000, 0,
+                                            0) != 0) {
         return true;
     }
     return false;
@@ -126,7 +128,7 @@ void Brazier::LoopExecute() {
     case 3:
     case 4: {
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mUnk940.GetCore() != 0) {
             mUnk940.SetPosition(mPosition);
@@ -143,7 +145,7 @@ void Brazier::LoopExecute() {
     }
     case 5:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (fn_80407E8C()) {
             Slot8();
@@ -158,7 +160,7 @@ void Brazier::Draw() {
         return;
     }
     if (GetCurrentModel() != 0) {
-        fn_803ED774(GetCurrentModel());
+        DrawModel(GetCurrentModel());
     }
     if (Config::instance_->mDrawCollision != 0) {
         atn::Vector3 pos(mPosition);
@@ -244,8 +246,8 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         mUnk4C4.SetMotion(0, 2, 1.0f, 0, 1, 0.1f, 1);
         Update(mModel, 1);
         Update(mUnk4C4, 1);
-        fn_803ED5D0(&mModel);
-        fn_803ED5D0(&mUnk4C4);
+        UpdateMotion(&mModel);
+        UpdateMotion(&mUnk4C4);
         mModel.SetMotionFrame(0, 0.0f);
         mUnk4C4.SetMotionFrame(0, 0.0f);
         mColli.SetMatrix(mModel.mUnk008.mMtx);
@@ -259,12 +261,12 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
     case 3:
     case 4: {
         mUnk944 = param->mUnk14;
-        if (!(atn::fn_80011220(mUnk944.GetSquareLength()) < FLT_EPSILON)) {
-            mUnk944.fn_800F7FF0();
+        if (!(atn::Abs(mUnk944.GetSquareLength()) < FLT_EPSILON)) {
+            mUnk944.Normalize();
         } else {
             mUnk944.Set(0.0f, 0.0f, 1.0f);
         }
-        mRotation.y = atn::fn_80011034(mUnk944).y;
+        mRotation.y = atn::GetRotationFromDirection(mUnk944).y;
         if (param->mState == 3) {
             mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
         } else {
@@ -317,7 +319,7 @@ int Brazier::Slot15(GimmickDamageParam* param) {
     }
     atn::Vector3 dir(param->mUnk1C);
     dir.y = 0.0f;
-    if (!(atn::fn_80011220(dir.GetSquareLength()) < FLT_EPSILON) && mState < 5) {
+    if (!(atn::Abs(dir.GetSquareLength()) < FLT_EPSILON) && mState < 5) {
         ScriptParam scriptParam(3);
         scriptParam.mUnk14 = dir;
         ScriptTrigger(&scriptParam);
@@ -336,7 +338,7 @@ void Brazier::fn_80407D24() {
     sphere.mCenter = mPosition;
     sphere.mCenter.y += mUnk954;
     sphere.mRadius = mUnk954;
-    if (lbl_8087EE98->fn_8004D388(&entry, sphere.mCenter, mUnk944, sphere.mRadius, 0, 0, 0) != 0) {
+    if (lbl_8087EE98->FindSphereHit(&entry, sphere.mCenter, mUnk944, sphere.mRadius, 0, 0, 0) != 0) {
         mUnk944.y = 0.0f;
     } else {
         mUnk944.y += Config::instance_->GetGravity();
@@ -366,12 +368,12 @@ bool Brazier::fn_80407E8C() {
     const atn::Frustum& frustum = GameTask::Order()->mCamera.mCamera.mFrustum;
     sphere.mCenter = pos;
     sphere.mRadius = dist;
-    if (frustum.fn_8004FF58(sphere) != 0) {
+    if (frustum.IsInside(sphere) != 0) {
         return false;
     }
     sphere.mCenter = pointPos;
     sphere.mRadius = dist;
-    if (frustum.fn_8004FF58(sphere) != 0) {
+    if (frustum.IsInside(sphere) != 0) {
         return false;
     }
     if (PlayerManager::instance_ != 0) {

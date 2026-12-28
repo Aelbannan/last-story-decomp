@@ -45,7 +45,7 @@ public:
     void fn_803786FC(int frame);  // starts; the other camera is left within this number of frames
     void fn_80378CAC();           // saves the mode of the GameCamera
     void fn_80378CCC();           // stops
-    void fn_803792F0();           // moves the camera, every frame
+    void Update();                // 0x803792F0, name descriptive: moves the camera, every frame
     void fn_8037C690(atn::XSCAObject* a, atn::XSCAObject* b);
     void fn_8037C69C();  // draws the characters
 

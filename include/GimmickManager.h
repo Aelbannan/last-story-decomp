@@ -70,7 +70,7 @@ public:
     void fn_803EE560();                                    // 0x803EE560, calls Slot11 on every gimmick
     void LoadSeTable(int arg0, int arg1, int arg2);        // 0x803EE5AC
     void fn_803EE7FC(const gmk::SeTable& data) { mSeTable.push_back(data); }  // 0x803EE7FC, callback of LoadSeTable
-    GimmickCommon* fn_803EEE10(int id, int no);            // 0x803EEE10, finds a gimmick
+    GimmickCommon* FindGimmick(int id, int no);            // 0x803EEE10, name descriptive, finds a gimmick
     atn::MindowsFolder* fn_803EEE44(int kind);             // 0x803EEE44, debug-menu folder of a gimmick kind
 
     static GimmickManager* Order() { return instance_; }  // 0x80279790, name in LastWorld_tools.rso, assigned by elimination

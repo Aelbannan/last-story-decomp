@@ -146,7 +146,7 @@ void CosEditBase::LoopExecute() {
             }
             atn::Loader::sInstance->fn_8046EED8();
             if (mUnkA8C >= 0) {
-                fn_80117228(mUnkA8C);
+                PlaySystemSe(mUnkA8C);
                 mUnkA8C = -1;
             }
         }
@@ -232,7 +232,7 @@ void CosEditBase::fn_801CD648() {
         }
     } else {
         if (mUnkD4 != 0) {
-            if (fn_8050FD24() && mUnk48->mUnk458 >= 25.0f) {
+            if (IsActivePage() && mUnk48->mUnk458 >= 25.0f) {
                 mUnkD4->mUnk478 = 1;
             } else {
                 mUnkD4->mUnk478 = 0;
@@ -292,10 +292,10 @@ void CosEditBase::fn_801CDA00(Unk108* anime) {
             atn::D2ARect rect;
             atn::D3AnimeInstance* scrollBar = anime->mUnk38;
             base->SetVisible(1);
-            fn_8051125C(part, base, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+            PlaceAnime(part, base, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             if (scrollBar != 0) {
                 scrollBar->SetVisible(1);
-                fn_805112AC(part, scrollBar, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                PlaceAnime(part, scrollBar, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                 if (scrollBar->GetModel() != 0) {
                     sprintf(name, "scroll_point");
                     rect = base->GetModel()->GetRect(name);
@@ -306,7 +306,7 @@ void CosEditBase::fn_801CDA00(Unk108* anime) {
                 if (i < anime->mUnk44) {
                     atn::D3AnimeInstance* item = anime->mUnk00[i];
                     item->SetVisible(1);
-                    fn_805112AC(part, item, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+                    PlaceAnime(part, item, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                     if (item->GetModel() != 0) {
                         sprintf(name, "camp_list%d", i + 1);
                         rect = base->GetModel()->GetRect(name);
@@ -531,23 +531,23 @@ void CosEditBase::VFunc27(int arg1, int arg2) {
 
 // 0x801CE648
 Protector* CosEditBase::fn_801CE648(int category) {
-    if (fn_801CF334() == 0 || fn_801CF334()->mUnk48 == 0) {
+    if (GetEditChara() == 0 || GetEditChara()->mUnk48 == 0) {
         return 0;
     }
-    return fn_801CF334()->mUnk48->GetUnk680(category);
+    return GetEditChara()->mUnk48->GetUnk680(category);
 }
 
 // 0x801CE7E8
 db::CostumeEditInfo* CosEditBase::fn_801CE7E8(int category) {
-    return fn_801CF334()->mUnk48->GetUnk680(category)->mEditInfo.get();
+    return GetEditChara()->mUnk48->GetUnk680(category)->mEditInfo.get();
 }
 
 // 0x801CE87C
 CostumeEditParam* CosEditBase::fn_801CE87C(int category) {
-    if (fn_801CF334() == 0 || fn_801CF334()->mUnk48 == 0) {
+    if (GetEditChara() == 0 || GetEditChara()->mUnk48 == 0) {
         return 0;
     }
-    int playerType = db::GetPlayerTypeFromCharaId(fn_801CF334()->mUnk48->mCharaId);
+    int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mUnk48->mCharaId);
     return Inventory::instance_->GetProtectorEditParam(category + playerType * 4);
 }
 
@@ -653,7 +653,7 @@ void CosEditBase::fn_801CEA98(int playerType, CharaTask* chara, int category, in
 }
 
 // 0x801CF334
-CostumeEditChara* CosEditBase::fn_801CF334() {
+CostumeEditChara* CosEditBase::GetEditChara() {
     if (mUnkF4 != 0) {
         if (mUnkD4 != 0 && mUnk104->mPlayerType == mUnkD4->GetPlayerType()) {
             return mUnkD4;
@@ -669,18 +669,18 @@ CostumeEditChara* CosEditBase::fn_801CF334() {
 }
 
 // 0x801CF3C0
-int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item, int slot, int giveBack,
+int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item, int slot, int giveBack,
                              int take) {
     const ArmsParam* weapon = db::GetWeaponByItemId(item->mItemId);
     if (weapon == 0) {
         return 0;
     }
-    const ArmsParam* old = fn_801CFA5C(playerType, slot);
+    const ArmsParam* old = GetEquippedWeapon(playerType, slot);
     if (old != 0 && old == weapon) {
         return 0;
     }
     if (giveBack != 0 && old != 0) {
-        int id = fn_80206BE4(old);
+        int id = GetItemIdByWeapon(old);
         if (id > 0) {
             Inventory::instance_->AddItem(id, 1, 1, 0, 0, 0, 0);
         }
@@ -689,7 +689,7 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item,
     if (chara != 0) {
         if (chara->mType == 0 || chara->mType == 3) {
             int arms = chara->GetArms();
-            chara->fn_8014EEC4(1);
+            chara->RemoveArms(1);
             chara->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
             if (arms >= 0) {
                 chara->ChangeArms(arms, 0, 1);
@@ -741,7 +741,7 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item,
     for (PlayerTask* task = PlayerManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
             int arms = task->GetArms();
-            task->fn_8014EEC4(1);
+            task->RemoveArms(1);
             task->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
             if (arms >= 0) {
                 task->ChangeArms(arms, 0, 1);
@@ -756,7 +756,7 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item,
     for (EnemyTask* task = EnemyManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
             int arms = task->GetArms();
-            task->fn_8014EEC4(1);
+            task->RemoveArms(1);
             task->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
             if (arms >= 0) {
                 task->ChangeArms(arms, 0, 1);
@@ -772,16 +772,16 @@ int CosEditBase::fn_801CF3C0(int playerType, CharaTask* chara, WeaponItem* item,
 }
 
 // 0x801CFA5C
-const ArmsParam* CosEditBase::fn_801CFA5C(int playerType, int slot) {
+const ArmsParam* CosEditBase::GetEquippedWeapon(int playerType, int slot) {
     const Inventory::Equipment& equipment = Inventory::instance_->mEquipment[playerType];
     if (playerType == 0 && slot == 1) {
-        return fn_80206B14(1, equipment.mWeapon[slot].mNumber);
+        return GetArmsParam(1, equipment.mWeapon[slot].mNumber);
     }
-    return fn_80206B14(0, equipment.mWeapon[slot].mNumber);
+    return GetArmsParam(0, equipment.mWeapon[slot].mNumber);
 }
 
 // 0x801CFAA8
-const EquipParam* CosEditBase::fn_801CFAA8(int playerType, int category) {
+const EquipParam* CosEditBase::GetEquippedArmor(int playerType, int category) {
     return db::GetEquipParam(category, Inventory::instance_->mEquipment[playerType].mArmor[category].mNumber);
 }
 

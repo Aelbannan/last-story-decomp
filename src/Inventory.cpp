@@ -134,7 +134,7 @@ Inventory::Inventory()
         if (numbers != 0) {
             for (int j = 0; j < 8; j++) {
                 mUnkD380[i].mUnk00[j] = numbers[j];
-                int index = fn_8021150C(fn_80444828(numbers[j]));
+                int index = GetItemIndex(fn_80444828(numbers[j]));
                 if (0 <= index && index < ITEM_MAX) {
                     mItems[index].mNum = 1;
                 }
@@ -156,7 +156,7 @@ int Inventory::IsLoading() {
 }
 
 void Inventory::fn_804438E0(int id) {
-    ItemStruct& item = mItems[fn_8021150C(id)];
+    ItemStruct& item = mItems[GetItemIndex(id)];
     if (item.mOrder != 0) {
         for (int i = 0; i < ITEM_MAX; i++) {
             mItems[i].mOrder++;
@@ -167,7 +167,7 @@ void Inventory::fn_804438E0(int id) {
 
 int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, int limit, int newest) {
     CheckRandomDropItem(id, num, 0);
-    int index = fn_8021150C(id);
+    int index = GetItemIndex(id);
     if (index < 0 || ITEM_MAX <= index) {
         return 0;
     }
@@ -189,8 +189,8 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
     }
     if (db::IsWeaponItemId(id) || db::IsArmorItemId(id)) {
         if (limit && added) {
-            if (num + fn_80444564(id) > 10) {
-                num = 10 - fn_80444564(id);
+            if (num + GetTotalItemNum(id) > 10) {
+                num = 10 - GetTotalItemNum(id);
             }
         }
     } else if (item->mUnkBC == 6) {
@@ -216,7 +216,7 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
             AddLostItem(id);
         }
         if (GameTask::instance_ != 0) {
-            GameTask::instance_->fn_803750E4(161);
+            GameTask::instance_->SetGlobalFlagOnce(161);
         }
     }
     if (success != 0) {
@@ -224,25 +224,25 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
     }
     if (GameTask::instance_ != 0) {
         if (id == 116) {
-            GameTask::instance_->fn_803750E4(145);
+            GameTask::instance_->SetGlobalFlagOnce(145);
         }
         if (id == 323) {
-            GameTask::instance_->fn_803750E4(440);
+            GameTask::instance_->SetGlobalFlagOnce(440);
         }
         if ((db::IsWeaponItemId(id) || db::IsArmorItemId(id)) && GameTask::instance_->mSceneNo >= 108000) {
-            GameTask::instance_->fn_803750E4(328);
+            GameTask::instance_->SetGlobalFlagOnce(328);
         }
         if (item->mUnkBC == 6 && item->mDoping.mUnk00 == 5) {
-            GameTask::instance_->fn_803750E4(326);
+            GameTask::instance_->SetGlobalFlagOnce(326);
         }
         if (db::IsWeaponItemId(id) && db::GetWeaponByItemId(id)->mUnkF0 != 0 &&
             GameTask::instance_->mSceneNo >= 108000) {
-            GameTask::instance_->fn_803750E4(337);
+            GameTask::instance_->SetGlobalFlagOnce(337);
         }
         if (db::IsArmorItemId(id)) {
             if ((db::GetArmorByItemId(id)->mCategory == 0 && db::GetArmorByItemId(id)->mUnkE0 >= 6) ||
                 (db::GetArmorByItemId(id)->mCategory == 1 && db::GetArmorByItemId(id)->mUnkE0 >= 7)) {
-                GameTask::instance_->fn_803750E4(431);
+                GameTask::instance_->SetGlobalFlagOnce(431);
             }
         }
         if (db::IsWeaponItemId(id)) {
@@ -250,15 +250,15 @@ int Inventory::AddItem(int id, int num, int force, int upgrade, int* success, in
             if ((weapon->mUnkC4[0].mUnk00 == 63 && weapon->mUnkC4[0].mUnk04 == 7) ||
                 (weapon->mUnkC4[1].mUnk00 == 63 && weapon->mUnkC4[1].mUnk04 == 7) ||
                 (weapon->mCategory == 0 && 399 <= weapon->mNumber && weapon->mNumber <= 405)) {
-                GameTask::instance_->fn_803750E4(436);
+                GameTask::instance_->SetGlobalFlagOnce(436);
             }
         }
     }
     return num;
 }
 
-int Inventory::fn_80444020(int treasureId, int showMessage, int index, const PlayerTask* player, int force,
-                           int* itemId, int* num, int* success) {
+int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, const PlayerTask* player, int force,
+                                  int* itemId, int* num, int* success) {
     const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(treasureId);
     if (boxParam == 0) {
         return 0;
@@ -289,7 +289,7 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
                         BattleTask* battle = BattleTask::instance_;
                         if (battle != 0 && (skill->mUnkAC & 0x80000) != 0x80000 &&
                             (lbl_8087F610 == 0 || (skill->mId != 6004 && skill->mId != 20428))) {
-                            battle->fn_80108C10(result, target->GetChantCountPos(), target, target, 0, 0);
+                            battle->PopupDamage(result, target->GetChantCountPos(), target, target, 0, 0);
                         }
                     }
                     if (itemId != 0) {
@@ -308,9 +308,9 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
                         instance_->AddItem(id, itemNum, force, 1, &added, 1, 1);
                         if (showMessage) {
                             if (db::IsWeaponItemId(id) && !added) {
-                                BattleTask::instance_->fn_801092C8(2, 0, id, itemNum);
+                                BattleTask::instance_->AddLogEvent(2, 0, id, itemNum);
                             } else if (item->mUnkBC != 6) {
-                                BattleTask::instance_->fn_801092C8(1, 0, id, itemNum);
+                                BattleTask::instance_->AddLogEvent(1, 0, id, itemNum);
                             }
                         }
                         if (itemId != 0) {
@@ -329,7 +329,7 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
                         }
                         instance_->AddMoney(money);
                         if (showMessage) {
-                            BattleTask::instance_->fn_801092C8(3, 0, money, 0);
+                            BattleTask::instance_->AddLogEvent(3, 0, money, 0);
                         }
                         if (itemId != 0) {
                             *itemId = id;
@@ -350,7 +350,7 @@ int Inventory::fn_80444020(int treasureId, int showMessage, int index, const Pla
 }
 
 int Inventory::SubItem(int id, int num) {
-    int index = fn_8021150C(id);
+    int index = GetItemIndex(id);
     if (index < 0 || ITEM_MAX <= index) {
         return 0;
     }
@@ -369,7 +369,7 @@ int Inventory::SubItem(int id, int num) {
 }
 
 int Inventory::GetItemNum(int id) const {
-    int index = fn_8021150C(id);
+    int index = GetItemIndex(id);
     if (index < 0 || ITEM_MAX <= index) {
         return -1;
     }
@@ -383,17 +383,17 @@ int Inventory::GetItemNumByIndex(int index) const {
     return mItems[index].mNum;
 }
 
-int Inventory::fn_80444564(int id) const {
+int Inventory::GetTotalItemNum(int id) const {
     int num = GetItemNum(id);
     if (db::IsWeaponItemId(id)) {
         for (unsigned int i = 0; i < PARTY_MAX; i++) {
             const Equipment& equipment = instance_->GetEquipment(i);
             for (int j = 0; j < 2; j++) {
-                const ArmsParam* weapon = fn_80206B14(0, equipment.mWeapon[j].mNumber);
+                const ArmsParam* weapon = GetArmsParam(0, equipment.mWeapon[j].mNumber);
                 if (i == 0 && j == 1) {
-                    weapon = fn_80206B14(1, equipment.mWeapon[j].mNumber);
+                    weapon = GetArmsParam(1, equipment.mWeapon[j].mNumber);
                 }
-                if (weapon != 0 && id == fn_80206BE4(weapon)) {
+                if (weapon != 0 && id == GetItemIdByWeapon(weapon)) {
                     num++;
                 }
             }
@@ -470,11 +470,11 @@ int Inventory::fn_80444A50(int no) const {
 }
 
 int Inventory::fn_80444B64(int id) const {
-    return fn_80444BE8(db::GetItem(id));
+    return GetIconCell(db::GetItem(id));
 }
 
 // The number in the last column of item_param.csv is 100 times the row and the column, both from 1.
-int Inventory::fn_80444BE8(const db::Item* item) const {
+int Inventory::GetIconCell(const db::Item* item) const {
     int cell = 0;
     if (item == 0) {
         return 0;
@@ -489,7 +489,7 @@ int Inventory::fn_80444C48() const {
     return 88;
 }
 
-atn::Vector4 Inventory::fn_80444C50(int cell) const {
+atn::Vector4 Inventory::GetIconUv(int cell) const {
     // The whole texture; all four values are replaced. The 1.0f is in .sdata2 in front of the 0.0625f.
     atn::Vector4 uv(0.0f, 0.0f, 1.0f, 1.0f);
     int x = cell % 16;
@@ -502,7 +502,7 @@ atn::Vector4 Inventory::fn_80444C50(int cell) const {
     return uv;
 }
 
-int Inventory::fn_80444CF8(wchar_t* text, int id, int num, int showName) {
+int Inventory::GetItemMessage(wchar_t* text, int id, int num, int showName) {
     const db::Item* item = db::GetItem(id);
     if (item == 0 || text == 0 || lbl_8087F1E4 == 0 || item->mName == 0) {
         return 0;
@@ -540,14 +540,14 @@ int Inventory::GetRandomGold(const CharaTask* player) {
     } else if (GameTask::instance_ != 0 && GameTask::instance_->mChapter != 0) {
         level = GameTask::instance_->mChapter->mUnk58;
     } else if (instance_ != 0 && instance_->mUnkDB14 != 0 && instance_->mMapType == 2) {
-        const ChapterTable* table = db::GetChapterTable(2, instance_->mMapNo);
+        const db::ChapterTable* table = db::GetChapterTable(2, instance_->mMapNo);
         level = table != 0 ? table->mUnk58 : 0;
     }
     float rate = 1.0f;
     if (GameTask::instance_ != 0) {
         chapter = MIN(MAX(GameTask::instance_->mSceneNo, 0), 600000);
     } else if (instance_->mUnkDB14 != 0 && instance_->mMapType == 2) {
-        const ChapterTable* table = db::GetChapterTable(2, instance_->mMapNo);
+        const db::ChapterTable* table = db::GetChapterTable(2, instance_->mMapNo);
         if (table != 0) {
             chapter = MIN(MAX(table->mChapter, 0), 600000);
         }
@@ -820,9 +820,9 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
                 if (!fn_80448B80(weapon->mUnkF4.c_str(), weapon->mUnk104.c_str())) {
                     continue;
                 }
-                if (IsUnkItem(fn_80206BE4(weapon)) &&
+                if (IsUnkItem(GetItemIdByWeapon(weapon)) &&
                     !(weapon->mCategory == 0 && 617 <= weapon->mNumber && weapon->mNumber <= 620)) {
-                    int ownedNum = fn_80444564(fn_80206BE4(weapon));
+                    int ownedNum = GetTotalItemNum(GetItemIdByWeapon(weapon));
                     int limit = 2;
                     if (weapon->mCategory == 0 && 434 <= weapon->mNumber && weapon->mNumber <= 461) {
                         limit = 1;
@@ -832,7 +832,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
                         continue;
                     }
                 }
-                AddCandidate(list, fn_80206BE4(weapon), 1, weapon);
+                AddCandidate(list, GetItemIdByWeapon(weapon), 1, weapon);
             }
             if (id == 10008) {
                 int upgradeNum = 0;
@@ -1000,8 +1000,8 @@ int Inventory::fn_80448B80(const char* from, const char* to) {
             if (GameTask::instance_ != 0 && GameTask::instance_->fn_803752F4(from)) {
                 result = 1;
             } else if (mUnkDB14 != 0 && strncmp(from, "dg", 2) == 0 && mMapType == 2) {
-                const ChapterTable* fromTable = db::GetChapterTable(2, atoi(from + 2));
-                const ChapterTable* table = db::GetChapterTable(2, mMapNo);
+                const db::ChapterTable* fromTable = db::GetChapterTable(2, atoi(from + 2));
+                const db::ChapterTable* table = db::GetChapterTable(2, mMapNo);
                 result = fromTable <= table;
             }
         } else if (strncmp(from, "dg", 2) == 0 && strncmp(to, "to_dg", 5) == 0) {
@@ -1017,7 +1017,7 @@ int Inventory::fn_80448B80(const char* from, const char* to) {
             }
             int isInside = 0;
             for (int i = 0; i < db::GetChapterTableSize(); i++) {
-                const ChapterTable* table = db::GetChapterTableByIndex(i);
+                const db::ChapterTable* table = db::GetChapterTableByIndex(i);
                 if (table->mMapType == 2 && table->mMapNo == fromNo && (fromSubNo <= 0 || table->mSubNo == fromSubNo)) {
                     isInside = 1;
                     continue;
@@ -1099,7 +1099,7 @@ void Inventory::fn_804490E0(const db::Item* item, int no) {
                 break;
         }
     }
-    PlayerTask* player = PlayerManager::instance_->fn_8054A340(no);
+    PlayerTask* player = PlayerManager::instance_->GetPlayerByType(no);
     CharaStatus* status = player != 0 ? &player->mStatus : &mStatus[no];
     status->fn_801342D0(item, kind);
     status->CalcBaseParam();
@@ -1187,7 +1187,7 @@ void Inventory::fn_80449ABC(const CharaTask* attacker, int level) {
     members.clear();
     Unk6020 member;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-        if (player->IsUnkA() && !player->IsUnkJ() && player->mUnkC54 != 0 && player->fn_8016E484() &&
+        if (player->IsUnkA() && !player->IsUnkJ() && player->mUnkC54 != 0 && player->IsMainChara() &&
             !members.full()) {
             member.mPlayer = player;
             members.push_back(member);
@@ -1377,12 +1377,12 @@ void Inventory::FinishAppraise(int index) {
     if (index < 0 || index >= (int)mUnkDB2C.size()) {
         return;
     }
-    int itemIndex = fn_8021150C(mUnkDB2C[index]);
+    int itemIndex = GetItemIndex(mUnkDB2C[index]);
     if (itemIndex < 0 || ITEM_MAX <= itemIndex) {
         return;
     }
     AddItem(mUnkDB2C[index], 1, 1, 0, 0, 1, 1);
-    itemIndex = fn_8021150C(mUnkDB2C[index]);
+    itemIndex = GetItemIndex(mUnkDB2C[index]);
     if (0 <= itemIndex && itemIndex < ITEM_MAX) {
         mItems[itemIndex].mFlags = 1;
     }

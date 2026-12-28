@@ -40,7 +40,7 @@ void Camera::CalcMatrix() {
             mViewMtx.SetLookAt(mPosition, mTarget, mUpVector);
             mUnk2C = -GetDirection();
             DirectionToRotation(mUnk2C);
-            mUnk4C = (mTarget - mPosition).fn_8000D3A4();
+            mUnk4C = (mTarget - mPosition).GetLength();
             break;
         }
         case CAM_TYPE_2: {
@@ -64,8 +64,8 @@ void Camera::CalcMatrix() {
                 SetRow(mViewMtx, 2, back);
             } else {
                 Vector3 side(back.z, 0.0f, -back.x);
-                back.fn_800F7FF0();
-                side.fn_800F7FF0();
+                back.Normalize();
+                side.Normalize();
                 Vector3 up;
                 up = back.CrossProduct(side);
                 float c = cosf(mUnk38);
@@ -78,8 +78,8 @@ void Camera::CalcMatrix() {
                 newUp.x = c * up.x - s * side.x;
                 newUp.y = c * up.y;
                 newUp.z = c * up.z - s * side.z;
-                mViewMtx.SetTranslation(-mPosition.fn_801A03E8(newSide), -mPosition.fn_801A03E8(newUp),
-                                        -mPosition.fn_801A03E8(back));
+                mViewMtx.SetTranslation(-mPosition.Dot(newSide), -mPosition.Dot(newUp),
+                                        -mPosition.Dot(back));
                 SetRow(mViewMtx, 0, newSide);
                 SetRow(mViewMtx, 1, newUp);
                 SetRow(mViewMtx, 2, back);
@@ -88,13 +88,13 @@ void Camera::CalcMatrix() {
         }
         case CAM_TYPE_1: {
             mViewMtx = TransMatrix(mPosition);
-            mViewMtx.fn_801495E8(EulerMatrix(mUnk2C));
+            mViewMtx.PreMultiply(EulerMatrix(mUnk2C));
             mUpVector.Set(0.0f, 1.0f, 0.0f);
             Matrix3x4 matrix = RotMatrix('z', mUnk2C.z);
-            mUpVector.fn_80011410(matrix);
+            mUpVector.Transform(matrix);
             mTarget.Set(0.0f, 0.0f, mUnk4C);
             matrix = fn_8030CA38(mUnk2C.x, mUnk2C.y, 0.0f);
-            mTarget.fn_80011410(matrix);
+            mTarget.Transform(matrix);
             break;
         }
     }
@@ -133,7 +133,7 @@ int Camera::PadControl(float moveSpeed, float rotateSpeed) {
 
     Pad::Key upKey = Pad::KEY_31;
     Pad::Key downKey = Pad::KEY_32;
-    if (Pad::instance_->fn_800A58D0(Pad::PORT_0) == 0) {
+    if (Pad::instance_->IsClassicController(Pad::PORT_0) == 0) {
         upKey = Pad::KEY_12;
         downKey = Pad::KEY_13;
     } else if (Pad::instance_->fn_800A58F8(Pad::PORT_0) != 0) {
@@ -169,7 +169,7 @@ int Camera::PadControl(float moveSpeed, float rotateSpeed) {
         }
     }
 
-    Vector3 rotation = fn_80011034(direction);
+    Vector3 rotation = GetRotationFromDirection(direction);
 
     float value = Pad::instance_->Analog(Pad::PORT_0, Pad::ANALOG_STICK_2, 1);
     if (fabsf(value) > 0.1f) {
@@ -189,7 +189,7 @@ int Camera::PadControl(float moveSpeed, float rotateSpeed) {
     if (front.GetSquareLength() < 0.01f) {
         front.Set(0.0f, 0.0f, 1.0f);
     } else {
-        front.fn_800F7FF0();
+        front.Normalize();
     }
 
     Vector3 move(0.0f, 0.0f, 0.0f);

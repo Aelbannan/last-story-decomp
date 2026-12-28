@@ -58,7 +58,7 @@ public:
     int mUnk1524;                              // +0x1524, 0x802EE680
     int mUnk1528;                              // +0x1528, 0x802EE684
     CharaTask* mUnk152C;                       // +0x152C, 0x802EE6C4, player that rides the beast
-    const atn::Matrix3x4* mUnk1530;            // +0x1530, 0x802EE688, matrix of the node "seatpoint"
+    atn::Matrix3x4* mUnk1530;                  // +0x1530, 0x802EE688, matrix of the node "seatpoint"
     int mUnk1534;                              // +0x1534, 0x802EE68C
     int mUnk1538;                              // +0x1538, 0x802EE690
     int mUnk153C;                              // +0x153C, 0x802EE694

@@ -8,22 +8,22 @@
 namespace atn {
 
 // Squared distances. The nearest points are stored if the pointer is not null.
-float fn_80050900(const Vector3& point, const ColliRay& ray, Vector3* nearest);            // 0x80050900
-float fn_80050A1C(const Vector3& point, const ColliSegment& segment, Vector3* nearest);    // 0x80050A1C
-float fn_80050C38(const ColliRay& a, const ColliRay& b, ColliSegment* nearest);            // 0x80050C38
+float GetSquareDistance(const Vector3& point, const ColliRay& ray, Vector3* nearest);      // 0x80050900, name descriptive
+float GetSquareDistance(const Vector3& point, const ColliSegment& segment, Vector3* nearest);  // 0x80050A1C, name descriptive
+float GetSquareDistance(const ColliRay& a, const ColliRay& b, ColliSegment* nearest);      // 0x80050C38, name descriptive
 // The last pointer gets the nearest points of the two endless lines.
-float fn_80050E18(const ColliSegment& a, const ColliSegment& b, ColliSegment* nearest, ColliSegment* lineNearest);  // 0x80050E18
+float GetSquareDistance(const ColliSegment& a, const ColliSegment& b, ColliSegment* nearest, ColliSegment* lineNearest);  // 0x80050E18, name descriptive
 
 // Do the two shapes touch.
-bool fn_80051A88(const Sphere& a, const Sphere& b);                // 0x80051A88
-bool fn_80051B14(const Sphere& sphere, const ColliCapsuleShape& capsule);  // 0x80051B14
-bool fn_80051B70(const ColliSegment& segment, const Sphere& sphere);   // 0x80051B70
-bool fn_80051BC4(const ColliSegment& segment, const ColliCapsuleShape& capsule);  // 0x80051BC4
-bool fn_80051C10(const ColliCapsuleShape& capsule, const Sphere& sphere);  // 0x80051C10
-bool fn_80051C78(const ColliCapsuleShape& a, const ColliCapsuleShape& b);  // 0x80051C78
-bool fn_80051CD8(const Sphere& sphere, const ColliBoxBound& box);          // 0x80051CD8
-bool fn_80051E90(const ColliSegment& segment, const ColliBoxBound& box);       // 0x80051E90
-bool fn_800520F0(const ColliCapsuleShape& capsule, const ColliBoxBound& box);  // 0x800520F0
+bool IsOverlap(const Sphere& a, const Sphere& b);  // 0x80051A88, name descriptive
+bool IsOverlap(const Sphere& sphere, const ColliCapsuleShape& capsule);  // 0x80051B14, name descriptive
+bool IsOverlap(const ColliSegment& segment, const Sphere& sphere);  // 0x80051B70, name descriptive
+bool IsOverlap(const ColliSegment& segment, const ColliCapsuleShape& capsule);  // 0x80051BC4, name descriptive
+bool IsOverlap(const ColliCapsuleShape& capsule, const Sphere& sphere);    // 0x80051C10, name descriptive
+bool IsOverlap(const ColliCapsuleShape& a, const ColliCapsuleShape& b);    // 0x80051C78, name descriptive
+bool IsOverlap(const Sphere& sphere, const ColliBoxBound& box);            // 0x80051CD8, name descriptive
+bool IsOverlap(const ColliSegment& segment, const ColliBoxBound& box);         // 0x80051E90, name descriptive
+bool IsOverlap(const ColliCapsuleShape& capsule, const ColliBoxBound& box);    // 0x800520F0, name descriptive
 
 // Tests with a result, which may be null. The first shape is the one that moves.
 bool fn_800523A0(ColliEntry* entry, const Sphere& sphere, const Sphere& other);             // 0x800523A0

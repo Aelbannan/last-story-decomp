@@ -73,7 +73,7 @@ int main() {
         lbl_8087F534->mUnk18.Start();
         if (!HomeButtonMenu::instance_->IsOpen()) {
             lbl_8087F530->fn_800D2494();
-            lbl_8087EE98->fn_8004D124();
+            lbl_8087EE98->UpdateActives();
         }
         lbl_8087F534->mUnk18.End();
 
@@ -196,6 +196,6 @@ void fn_8047A4C8() {
     atn::NandManager::SetTask(lbl_8087F530);
     HomeButtonMenu::fn_804405F8(lbl_8087F530);
     db::Create();
-    bootPack.fn_80470528();
+    bootPack.Release();
     ErrorManager::instance_->SetLoading(0);
 }

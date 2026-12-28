@@ -29,7 +29,7 @@ public:
     }
     int IsLoading();  // 0x800A0448: sets mChunk once the file is loaded
     bool IsLoaded() const { return mChunk != 0; }  // 0x805BA924, the name is descriptive
-    float fn_800A08D4() const;  // 0x800A08D4: last frame
+    float GetLastFrame() const;  // 0x800A08D4, name descriptive: last frame
 
     // Writes what the motion says about one node, by the number of the curve (0x800A05FC) or by the CRC of the name of
     // the node (0x800A0548: 0 if there is none).

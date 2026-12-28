@@ -93,7 +93,7 @@ void CrowdSimulation::LoopExecute() {
                     person.mUnk24 = (person.mUnk18 - person.mUnk0C).GetNormalize();
                 }
             } else {
-                float radius = scene->fn_8030C190(person.mUnk08)->mRadius;
+                float radius = scene->GetMovePointByNo(person.mUnk08)->mRadius;
                 float radiusSq = radius * radius;
                 if ((person.mUnk18 - person.mUnk0C).GetSquareLength() < radiusSq) {
                     person.mUnk04 = scene->GetNextPoint(person.mUnk04, person.mUnk08);

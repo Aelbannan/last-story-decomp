@@ -7,7 +7,7 @@
 
 PlayerTask* PlayerTask::SetTask(atn::Task* parent, int type, int charaId) {
     if (parent != 0) {
-        const CharaIdTable* record = db::GetCharaIdTableFromCharaId(charaId);
+        const db::CharaIdTable* record = db::GetCharaIdTableFromCharaId(charaId);
         if (record != 0 && record->mUnk24 == 0x42) {
             return new (MEMORY_TAG_3, "", "", 0) FriendArganan(parent, type, charaId);
         }

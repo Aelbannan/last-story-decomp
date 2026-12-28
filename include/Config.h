@@ -9,25 +9,27 @@
 #include "atn/static_string.h"
 
 // Input of the player: turns an action of the game (0 to 0x35) into the button that the settings and the controller
-// give it. ConfigKeyInput.cpp. The class name is unknown, this one is descriptive. sizeof 0x50.
-struct ConfigKeyInput {
+// give it. ConfigKeyInput.cpp. The class name is in LastWorld_tools.rso, which imports the four methods Update(int),
+// On(int) const, Press(int) const and IsPadDisable() const of it from the game; they are the only ones with these
+// signatures and meanings here. sizeof 0x50.
+struct CharaPadData {
     enum { ACTION_NUM = 0x36 };
 
-    ConfigKeyInput();  // 0x801222D4
-    void fn_80122330(int isReset);        // 0x80122330: counts how long buttons are held, each frame
+    CharaPadData();  // 0x801222D4
+    void Update(int isReset);             // 0x80122330, name in LastWorld_tools.rso: counts how long buttons are held, each frame
     void fn_8012256C();                   // 0x8012256C: frees the locked actions whose button is no longer held
-    int fn_80122C70(int id) const;        // 0x80122C70: button (atn::Pad::Key) of an action, KEY_33 for none
-    int fn_801237F0(int id) const;        // 0x801237F0: button pressed or repeating
+    int GetKey(int id) const;             // 0x80122C70, name descriptive: button (atn::Pad::Key) of an action, KEY_33 for none
+    int Repeat(int id) const;             // 0x801237F0, name descriptive: button pressed or repeating
     int fn_80123C7C(int id) const;        // 0x80123C7C: the same with atn::Pad::fn_800A5584
     int fn_8012476C(int id) const;        // 0x8012476C: a stick is moved far, only for the action 0x22
-    int fn_80124B60() const;              // 0x80124B60: is a menu of the player open
+    int IsPadDisable() const;             // 0x80124B60, name in LastWorld_tools.rso: is a menu of the player open
     void fn_80124BFC(int key, int lock);  // 0x80124BFC: locks the actions of a button
     // 0x801248DC: how far the stick is moved; the rotation that it points to is stored if the pointer is not null.
     float fn_801248DC(atn::Vector3* rotation) const;
-    int fn_801231D0(int id) const;  // 0x801231D0: button pressed since this frame
-    int fn_801240B4(int id) const;  // 0x801240B4: button held down
+    int Press(int id) const;        // 0x801231D0, name in LastWorld_tools.rso: button pressed since this frame
+    int On(int id) const;           // 0x801240B4, name in LastWorld_tools.rso: button held down
     void fn_80124BE4();  // 0x80124BE4: takes over a float of the RenderManager and clears mUnk10
-    atn::Vector4 fn_80124C6C(int id) const;  // 0x80124C6C: place of a button in the texture, depends on the controller
+    atn::Vector4 GetButtonUv(int id) const;  // 0x80124C6C, name descriptive: place of a button in the texture, depends on the controller
 
     int mUnk00;                   // +0x00, frames that the button of the action 0x11 is held
     int mUnk04;                   // +0x04, frames that the button of the action 8 is held
@@ -358,7 +360,7 @@ public:
     PlayerConfig GetPlayerConfig() const { return mPlayer; }
     void SetPlayerConfig(const PlayerConfig& player) { mPlayer = player; }
     PlayerConfig& GetPlayer() { return mPlayer; }              // 0x801231B0, weak
-    ConfigKeyInput& GetKeyInput() { return mUnk48C; }  // 0x80116BAC
+    CharaPadData& GetKeyInput() { return mUnk48C; }  // 0x80116BAC
     const HateConfig& GetHateConfig() const { return mHate; }  // 0x800F8098, the name is descriptive
     float GetGravity() const { return -98.1f / (mUnk030 * mUnk030); }  // change of the speed in one frame
     int GetUnk418() const { return mSteering.mUnk00; }             // 0x8013C41C
@@ -450,7 +452,7 @@ public:
     SteeringConfig mSteering;         // +0x418
     SurroundConfig mSurround;         // +0x454
     UIConfig mUI;                     // +0x470
-    ConfigKeyInput mUnk48C;           // +0x48C
+    CharaPadData mUnk48C;             // +0x48C
     const ChaseConfig& GetChase() const { return mChase; }  // inlined in 0x8017F118, name descriptive
     // Inlined in 0x8020A90C, the names are descriptive.
     ChaseConfig& GetChase() { return mChase; }

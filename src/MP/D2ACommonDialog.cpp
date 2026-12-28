@@ -54,7 +54,7 @@ bool D2ACommonDialog::Query() {
     return false;
 }
 
-bool D2ACommonDialog::fn_804AC734() const {
+bool D2ACommonDialog::IsAnswered() const {
     if (mUnk54[5]->GetTimer() != 0.0f || mUnk54[3]->GetTimer() != 0.0f || mUnk54[4]->GetTimer() != 0.0f) {
         return false;
     }
@@ -75,7 +75,7 @@ bool D2ACommonDialog::fn_804AC7EC() const {
     return mUnk4C == 5;
 }
 
-void D2ACommonDialog::fn_804AC83C(int loop, float step, int type) {
+void D2ACommonDialog::OpenNotice(int loop, float step, int type) {
     if (type == 0) {
         atn::D2A_Task::Play(mUnk54[0], step, loop);
     } else if (type == 1) {
@@ -109,7 +109,7 @@ void D2ACommonDialog::fn_804AC96C(int loop, float step, int cursor, int type) {
     mUnk6C = 2;
 }
 
-void D2ACommonDialog::fn_804ACAF8() {
+void D2ACommonDialog::Close() {
     atn::D2A_Task::Stop(mUnk54[0]);
     atn::D2A_Task::Stop(mUnk54[1]);
     atn::D2A_Task::Stop(mUnk54[2]);
@@ -178,7 +178,7 @@ void D2ACommonDialog::fn_804ACE68() {
     mUnk54[2]->GetVars().SetVariableString("string0010(1)", L"");
 }
 
-void D2ACommonDialog::fn_804AD000(const wchar_t* text, int line) {
+void D2ACommonDialog::SetTextLine(const wchar_t* text, int line) {
     char name[256] = {0};
     if (mUnk4C == 1 || mUnk4C == 2) {
         if (mUnk50 == 0) {
@@ -207,14 +207,14 @@ void D2ACommonDialog::fn_804AD000(const wchar_t* text, int line) {
     }
 }
 
-void D2ACommonDialog::fn_804AD1EC(const wchar_t* text) {
+void D2ACommonDialog::SetText(const wchar_t* text) {
     std::vector<std::wstring> lines;
     fn_800E0000(lines, text, 100000.0f, 16.0f, true, 1, 0.0f, 0);
     while (lines.size() < 6) {
         lines.push_back(L"\0");
     }
     for (int i = 0; i < 6; i++) {
-        fn_804AD000(lines[i].c_str(), i);
+        SetTextLine(lines[i].c_str(), i);
     }
 }
 
@@ -224,10 +224,10 @@ void D2ACommonDialog::fn_804AD738() {
     }
     if (mUnk4C == 1) {
         mUnk4C = 2;
-        fn_80117228(1);
+        PlaySystemSe(1);
     } else if (mUnk4C == 3) {
         mUnk4C = 5;
-        fn_80117228(2);
+        PlaySystemSe(2);
     }
     atn::D2A_Task::Play(mUnk54[0], -1.0f, 0);
     atn::D2A_Task::Play(mUnk54[1], -1.0f, 0);
@@ -248,7 +248,7 @@ void D2ACommonDialog::LoopExecute() {
         return;
     }
     atn::Pad* pad = atn::Pad::instance_;
-    fn_804A436C(&mUnk48, mUnk6C, mUnk70, 1, 3);
+    MoveListCursor(&mUnk48, mUnk6C, mUnk70, 1, 3);
     bool decided = false;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mUnk4C == 1) {
@@ -267,9 +267,9 @@ void D2ACommonDialog::LoopExecute() {
     }
     if (decided) {
         if (mUnk4C == 5) {
-            fn_80117228(2);
+            PlaySystemSe(2);
         } else {
-            fn_80117228(1);
+            PlaySystemSe(1);
         }
         atn::D2A_Task::Play(mUnk54[0], -1.0f, 0);
         atn::D2A_Task::Play(mUnk54[1], -1.0f, 0);
@@ -291,7 +291,7 @@ void D2ACommonDialog::Draw() {
             sprintf(name, "cursor_point%d", mUnk48);
             rect = mUnk54[4]->GetRect(name);
         }
-        lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+        lbl_8087F580->SetCursor(0, 0, &rect, 0);
     }
 }
 

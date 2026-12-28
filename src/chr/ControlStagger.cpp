@@ -49,7 +49,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
         if (v > z) {
             motionNo = 0x48;
             loop = 0;
-        } else if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+        } else if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
             motionNo = 0x51;
             loop = 0;
             mUnk0C = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
@@ -66,7 +66,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
         motionNo = 0x11;
         loop = 1;
     } else if (a == 2) {
-        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
             motionNo = 0x51;
             loop = 0;
             mUnk0C = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
@@ -76,7 +76,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
             loop = 0;
         }
     } else if (a == 3) {
-        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) != 0) {
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) != 0) {
             motionNo = 0x51;
             loop = 0;
             mUnk0C = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->mRotation.y);
@@ -94,9 +94,9 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int a)
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
         if (a == 2) {
-            GameVoice::instance_->fn_803EA77C(mOwner, 0x11, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
         } else if (a == 3) {
-            GameVoice::instance_->fn_803EA77C(mOwner, 0x10, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(mOwner, 0x10, 0, 1.0f, 10.0f);
         }
     }
 }
@@ -140,12 +140,12 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mUnk14(a
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    mUnk08 = mOwner->fn_8014052C();
+    mUnk08 = mOwner->GetFront();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0x11, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0x11, 0, 1.0f, 10.0f);
     }
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0x12, 0x2D, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0x12, 0x2D, 1.0f, 10.0f);
     }
     if (mOwner->IsPlayer() && GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlag(
@@ -180,7 +180,7 @@ int ControlSlip::VFunc01() {
         }
     }
     if (mUnk14 == 0 || !mOwner->IsUnkF()) {
-        mOwner->ControlActionSub(a, atn::fn_80011034(mUnk08), b, 0);
+        mOwner->ControlActionSub(a, atn::GetRotationFromDirection(mUnk08), b, 0);
     }
     return 0;
 }

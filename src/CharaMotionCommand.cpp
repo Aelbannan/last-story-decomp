@@ -289,7 +289,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
             case atn::MotionCommandSub::TYPE_EFF:
                 atn::eff::nbEffGroup(this, mUnk04);
                 if (command.mUseNode != 0) {
-                    const atn::Matrix3x4* matrix = model->fn_80012C3C(command.mNodeCrc);
+                    const atn::Matrix3x4* matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
                     if (matrix != 0) {
                         atn::EffectManager::GetInstance()->PlayEx(&data->mEffs[command.mIndex], -1, 5, matrix, &command.mOffset, 0,
                                                               command.mScale, 0, 0, -1, 1);
@@ -384,7 +384,7 @@ int CharaMotionCommand::fn_8012133C(const atn::MotionCommandSub* data, int* foun
                             }
                         }
                         if (command.mUseNode != 0) {
-                            matrix = model->fn_80012C3C(command.mNodeCrc);
+                            matrix = model->GetNodeMatrixByCrc(command.mNodeCrc);
                             if (matrix != 0) {
                                 handle = atn::SE::Play(name, matrix->GetTranslation(), command.mScale, 0, -1);
                             }

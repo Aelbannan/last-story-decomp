@@ -33,11 +33,11 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     velocity.y *= 0.3f;
     mOwner->fn_80198514(velocity);
     int fromBehind = 0;
-    if (normal.fn_801A03E8(mOwner->fn_8014052C()) > cosf((float)M_PI / 6.0f)) {
-        mUnk08 = atn::fn_80011034(normal);
+    if (normal.Dot(mOwner->GetFront()) > cosf((float)M_PI / 6.0f)) {
+        mUnk08 = atn::GetRotationFromDirection(normal);
         fromBehind = 1;
     } else {
-        mUnk08 = atn::fn_80011034(-normal);
+        mUnk08 = atn::GetRotationFromDirection(-normal);
     }
     if (mOwner->mUnk12A4_80) {
         mOwner->fn_801539E0();
@@ -72,7 +72,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     }
     mUnk14 = 2.0f * model.GetMotionEndFrame(0);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 6, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 6, 0, 1.0f, 10.0f);
     }
 }
 
@@ -97,7 +97,7 @@ ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, Char
     mOwner->fn_80198514(velocity);
     mOwner->fn_801446F0();
     if (direction.GetSquareLength() > 0.0001f) {
-        mUnk08 = atn::fn_80011034((-direction).GetNormalize());
+        mUnk08 = atn::GetRotationFromDirection((-direction).GetNormalize());
     } else {
         mUnk08 = mOwner->mRotation;
     }
@@ -125,16 +125,16 @@ ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : Co
     atn::Model& model = mOwner->mModel;
     mOwner->fn_801446F0();
     if (direction.GetSquareLength() > 0.0001f) {
-        mUnk08 = atn::fn_80011034((-direction).GetNormalize());
+        mUnk08 = atn::GetRotationFromDirection((-direction).GetNormalize());
     } else {
-        mUnk08 = mOwner->fn_8014052C();
+        mUnk08 = mOwner->GetFront();
     }
     model.mUnk34C = 1;
     model.SetUnk20(0, 1.0f);
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0xC, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0xC, 0, 1.0f, 10.0f);
     }
 }
 
@@ -158,7 +158,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     atn::Vector3 velocity(direction);
     velocity.y *= 0.3f;
     mOwner->fn_80198514(velocity);
-    mUnk08 = atn::fn_80011034((-velocity).GetNormalize());
+    mUnk08 = atn::GetRotationFromDirection((-velocity).GetNormalize());
     if (mOwner->mUnk12A4_80) {
         mOwner->fn_801539E0();
     }
@@ -212,12 +212,12 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     }
     if (GameVoice::instance_ != 0 && !mOwner->mUnk12A7_04) {
         if ((mOwner->mStatus.mUnk0C & 0x20) == 0x20) {
-            GameVoice::instance_->fn_803EA77C(owner, 0xA, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(owner, 0xA, 0, 1.0f, 10.0f);
             if (mOwner->mType == 0 && GameTask::instance_ != 0 && !GameTask::instance_->GetGlobalFlag(0xB6)) {
                 GameTask::instance_->SetGlobalFlag(0xB6, 1, 0);
             }
         } else if (rand() % 2 == 0) {
-            GameVoice::instance_->fn_803EA77C(owner, 8, 0, 1.0f, 10.0f);
+            GameVoice::instance_->PlayBattleVoice(owner, 8, 0, 1.0f, 10.0f);
         }
     }
 }
@@ -239,11 +239,11 @@ int ControlKnockdown::VFunc01() {
             start.y += mOwner->mUnk614.mRadius;
             atn::Vector3 end(0.0f, 0.0f, 2.0f + mOwner->mUnk614.mRadius);
             atn::Matrix3x4 matrix = atn::RotMatrix('y', 3.1415927f + mUnk08.y);
-            end.fn_80011410(matrix);
+            end.Transform(matrix);
             end += start;
             atn::ColliEntry entry;
-            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,
-                                                          mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                          mOwner->GetColliMask() | 0x80000000, 0, 0)) {
                 if ((entry.mOwner->GetFlags() & 8) == 8 && mUnk20 != 0) {
                     GimmickCommon* gimmick = static_cast<GimmickCommon*>(entry.mOwner->GetOwner());
                     if (gimmick->mKind == 1 && gimmick->Slot21() != 0) {
@@ -282,7 +282,8 @@ int ControlKnockdown::VFunc01() {
             atn::Vector3 end(mOwner->mPosition);
             start.y += 3.0f;
             end.y -= 3.0f;
-            if (atn::ColliList::GetInstance()->fn_8004ED34(0, start, end, mOwner->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (atn::ColliList::GetInstance()->FindSegmentHit(0, start, end, mOwner->GetColliMask() | 0x80000000, 0,
+                                                              0)) {
                 model.SetMotion(0, 0x3D, 0.0f, 1, 0, 0.1f, 1);
                 mUnk14 = 0;
                 mUnk18 = 3;
@@ -328,8 +329,8 @@ int ControlKnockdown::VFunc01() {
                 end.y -= 3.0f;
             }
             atn::ColliEntry entry;
-            if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,
-                                                          mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
+            if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                          mOwner->GetColliMask() | 0x80000000, 0, 0) &&
                 entry.mTransform != 0) {
                 if ((entry.mTransform->mField00 >= 20 && entry.mTransform->mField00 <= 21) ||
                     (entry.mTransform->mField00 >= 28 && entry.mTransform->mField00 <= 29)) {
@@ -338,9 +339,9 @@ int ControlKnockdown::VFunc01() {
                         position.y = -mOwner->mModel.GetScene()->mUnk154.mDistance *
                                          mOwner->mModel.GetScene()->mUnk154.mNormal.y + 0.01f;
                     }
-                    BattleTask::instance_->fn_801070C8(0x7D7, 0, 0, 0, entry.mPosition, mOwner->mRotation, 1.0f,
-                                                       atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                    BattleTask::instance_->fn_80107208(0x7D7, entry.mPosition, 1.0f);
+                    BattleTask::instance_->PlayApplyEfp(0x7D7, 0, 0, 0, entry.mPosition, mOwner->mRotation, 1.0f,
+                                                        atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                    BattleTask::instance_->PlayExplodeSe(0x7D7, entry.mPosition, 1.0f);
                 }
             }
         }
@@ -367,7 +368,7 @@ boost::function<void()> ControlKnockdown::VFunc02() const {
     if (mUnk24) {
         return mUnk24;
     }
-    return boost::bind(&CharaTask::fn_8015ECC4, mOwner);
+    return boost::bind(&CharaTask::StartGetUp, mOwner);
 }
 
 void ControlKnockdown::VFunc05() {
@@ -424,9 +425,9 @@ int ControlRevival::VFunc01() {
 boost::function<void()> ControlRevival::VFunc02() const {
     if (mOwner->mType != 0 && mOwner->mPrevCtrlMode != 7) {
         return DoubleFunction(boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false),
-                              boost::bind(&CharaTask::fn_8015ECC4, mOwner));
+                              boost::bind(&CharaTask::StartGetUp, mOwner));
     }
-    return boost::bind(&CharaTask::fn_8015ECC4, mOwner);
+    return boost::bind(&CharaTask::StartGetUp, mOwner);
 }
 
 void ControlRevival::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
@@ -466,7 +467,7 @@ ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& a) : Cont
     atn::Model& model = mOwner->mModel;
     mUnk0C = 45;
     mUnk10.Set(0.0f, 0.0f, 1.0f);
-    mUnk10.fn_80011410(atn::RotMatrixY(a.y));
+    mUnk10.Transform(atn::RotMatrixY(a.y));
     model.mUnk34C = 1;
     model.SetUnk20(0, 1.0f);
     if (fabsf(atn::NormalizeAngle(a.y - mOwner->mRotation.y)) < (float)M_PI / 2.0f) {
@@ -482,7 +483,7 @@ ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& a) : Cont
     mUnk08 = 0;
     mUnk1C = mOwner->mColliCapsule.GetEnd();
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 0xA, 0xF, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 0xA, 0xF, 1.0f, 10.0f);
     }
 }
 
@@ -495,8 +496,8 @@ int ControlFallDead::VFunc01() {
         end.y -= mOwner->mColliCapsule.mShape.mRadius;
         end.y += mOwner->mUnk574.y;
         atn::ColliEntry entry;
-        if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end,
-                                                          mOwner->fn_80179D44() | 0x80000000, 0, 0) &&
+        if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
+                                                          mOwner->GetColliMask() | 0x80000000, 0, 0) &&
             (mOwner->mUnk54C & 0x400) == 0x400 && entry.mTransform != 0 && entry.mTransform->mField00 == 0x1A) {
             mOwner->fn_8015495C(0, 1, 1, 1);
             return 1;
@@ -518,7 +519,7 @@ int ControlFallDead::VFunc01() {
         mUnk0C--;
         if (landed || mUnk0C <= 0) {
             if (BattleTask::instance_ != 0) {
-                BattleTask::instance_->fn_800FDE60(0, mOwner, atn::Vector3(0.0f, -1.0f, 0.0f));
+                BattleTask::instance_->ExecDeadDamage(0, mOwner, atn::Vector3(0.0f, -1.0f, 0.0f));
             }
             model.SetMotion(0, 0x1D6, 0.0f, 0, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
@@ -574,7 +575,7 @@ int ControlGuarded::VFunc01() {
         result = 1;
     }
     if (mUnk08 == 0 && model.GetMotionFrame(0) < 25.0f) {
-        atn::Vector3 back = -mOwner->fn_8014052C();
+        atn::Vector3 back = -mOwner->GetFront();
         mOwner->fn_80198514(back * 0.33f);
     }
     mOwner->fn_8013CB68(0.0f, mOwner->mRotation, mOwner->mMoveSpeed, 0);
@@ -589,10 +590,10 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     atn::Vector3 velocity(direction);
     velocity.y *= 0.3f;
     mOwner->fn_80198514(velocity);
-    mUnk14 = atn::fn_80011034(-normal);
+    mUnk14 = atn::GetRotationFromDirection(-normal);
     mOwner->fn_8016DA4C();
     if (mOwner->mUnk12A4_10 && GameTask::instance_ != 0) {
-        GameTask::instance_->fn_803750E4(0xB5);
+        GameTask::instance_->SetGlobalFlagOnce(0xB5);
     }
     mOwner->fn_80164DCC(1);
     if (mOwner->mUnk12A4_80) {
@@ -615,14 +616,14 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     case 11:
         model.SetMotion(0, 0x172, 0.0f, 0, 1, 0.1f, 1);
         mUnk08.Set(-10.0f, 0.0f, -25.0f);
-        mUnk08.fn_80011410(atn::RotMatrixY(mUnk14.y));
+        mUnk08.Transform(atn::RotMatrixY(mUnk14.y));
         float scale = 0.04f;
         mUnk08 *= scale;
         break;
     }
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
-        GameVoice::instance_->fn_803EA77C(mOwner, 6, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mOwner, 6, 0, 1.0f, 10.0f);
     }
 }
 
@@ -643,8 +644,8 @@ int ControlDamageLastOne::VFunc01() {
         } else if (model.mMotionSets[0].mMotionNo == 0x1DD) {
             if (model.GetMotionFrame(0) >= 23.0f) {
                 model.SetMotion(0, 0x30, 0.0f, 0, 1, 0.2f, 1);
-                atn::Vector3 velocity = mOwner->fn_8014052C().fn_8013C394(atn::Vector3(0.0f, 1.0f, 0.0f));
-                velocity = -mOwner->fn_8014052C() * 6.0f - velocity * 2.0f;
+                atn::Vector3 velocity = mOwner->GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
+                velocity = -mOwner->GetFront() * 6.0f - velocity * 2.0f;
                 mOwner->fn_80198514(velocity);
             }
         }
@@ -669,7 +670,7 @@ int ControlDamageLastOne::fn_801B0260() const {
 }
 
 boost::function<void()> ControlDamageLastOne::VFunc02() const {
-    return boost::bind(&CharaTask::fn_8015ECC4, mOwner);
+    return boost::bind(&CharaTask::StartGetUp, mOwner);
 }
 
 }  // namespace chr

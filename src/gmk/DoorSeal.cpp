@@ -27,8 +27,8 @@ bool DoorSeal::Query() {
         mModel4C4.mAttributes &= ~0x100;
         mModel4C4.mAttributes &= ~0x8;
         mModel4C4.mAttributes |= 0x100000;
-        fn_803EDB18(&mModel);
-        fn_803EDB18(&mModel4C4);
+        ApplyLightMap(&mModel);
+        ApplyLightMap(&mModel4C4);
         return true;
     }
     return false;
@@ -64,7 +64,7 @@ void DoorSeal::LoopExecute() {
     switch (mState) {
     case 3:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel4C4.GetMotionFrame(0) >= mModel4C4.GetMotionEndFrame(0)) {
             ScriptParam param(4);
@@ -73,7 +73,7 @@ void DoorSeal::LoopExecute() {
         break;
     case 5:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel4C4.GetMotionFrame(0) <= 0.0f) {
             ScriptParam param(1);
@@ -86,7 +86,7 @@ void DoorSeal::LoopExecute() {
 void DoorSeal::Draw() {
     if (Config::instance_->mUnk018 != 0) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -110,10 +110,10 @@ void DoorSeal::Slot6() {
         }
         if (strcmp(token, "MODEL_BEFORE") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel, &csv);
+            ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "MODEL_AFTER") == 0) {
             mModel4C4.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel4C4, &csv);
+            ReadModelAttributes(&mModel4C4, &csv);
         } else if (strcmp(token, "MOTION") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
@@ -158,7 +158,7 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
             Update(*GetCurrentModel(), 1);
         }
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         break;
     case 5:

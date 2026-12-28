@@ -11,8 +11,8 @@ class Crypt {
 public:
     // Inlined in 0x804D0328, like the constructors of the derived classes.
     Crypt() : mField04(0x1000) {
-        mBufferA = (char*)MemoryManager::Instance()->fn_800838B8(0x1000, 32, MEMORY_TAG_5, "", "", 0);
-        mBufferB = (char*)MemoryManager::Instance()->fn_800838B8(0x1000, 32, MEMORY_TAG_5, "", "", 0);
+        mBufferA = (char*)MemoryManager::Instance()->Alloc(0x1000, 32, MEMORY_TAG_5, "", "", 0);
+        mBufferB = (char*)MemoryManager::Instance()->Alloc(0x1000, 32, MEMORY_TAG_5, "", "", 0);
     }
     virtual ~Crypt() {
         char* bufferA = mBufferA;

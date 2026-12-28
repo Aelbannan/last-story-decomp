@@ -99,16 +99,17 @@ public:
         m[0][0] = m[1][1] = m[2][2] = 1.0f;
     }
 
-    // Weak functions in the game, names unknown. The bodies of the first four are in atn/MatrixUtil.h.
-    Matrix3x4& fn_801495E8(const Matrix3x4& other);  // 0x801495E8: other * this
+    // Weak functions in the game, names unknown or descriptive. The bodies of the first four are in
+    // atn/MatrixUtil.h.
+    Matrix3x4& PreMultiply(const Matrix3x4& other);  // 0x801495E8, name descriptive: other * this
     void fn_801496A8(float x, float y, float z);     // 0x801496A8: turns it around x, y and z
-    void fn_80144ED4(float angle);  // 0x80144ED4: turns it around the z axis
+    void RotateZ(float angle);      // 0x80144ED4, name descriptive: turns it around the z axis
     void RotateX(float angle);      // inlined in 0x803FEF78, the name is descriptive
     void Rotate(const Vector3& rotation);
     void RotateYXZ(const Vector3& rotation);
     void RotateYXZ(float x, float y, float z);
     void fn_8010F67C(const Vector3& translation);  // 0x8010F67C: translation from the right
-    void fn_80372754(const Vector3& scale);  // 0x80372754: scaling from the right
+    void Scale(const Vector3& scale);  // 0x80372754, name descriptive: scaling from the right
     void Scale(float x, float y, float z);
     // Inlined in CharaTask::Update (0x80146508); the offset is copied, so it is passed by value. The name is descriptive.
     void AddTranslation(Vector3 offset) { SetTranslation(GetTranslation() + offset); }
@@ -119,8 +120,8 @@ public:
     // vectors are written in front of the matrix too.
     Matrix3x4 fn_8008CD50(const Matrix3x4& other) const;
     Matrix3x4& operator*=(const Matrix3x4& other);
-    void fn_80149624(float angle);  // 0x80149624: turns it around the y axis
-    void fn_8010F668() {            // 0x8010F668: clears the translation
+    void RotateY(float angle);      // 0x80149624, name descriptive: turns it around the y axis
+    void ClearTranslation() {       // 0x8010F668, name descriptive: clears the translation
         m[0][3] = 0.0f;
         m[1][3] = 0.0f;
         m[2][3] = 0.0f;

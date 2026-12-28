@@ -42,7 +42,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     mEntry->mModel.SetAttribute(mAttributes);
 
     mFlag.mBit7 = 1;
-    if (!RenderManager::instance_->mCamera.mFrustum.fn_8004FF58(sphere)) {
+    if (!RenderManager::instance_->mCamera.mFrustum.IsInside(sphere)) {
         mFlag.mBit7 = 0;
     }
 
@@ -53,7 +53,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
         if (entry->mModel.IsReflected() && entry->mModel.TestAttribute(ModelBase::ATTRIBUTE_400)) {
             reflected.mCenter = sphere.mCenter * entry->mModel.GetScene()->mUnk124;
             reflected.mRadius = sphere.mRadius;
-            if (RenderManager::instance_->mCamera.mFrustum.fn_8004FF58(reflected)) {
+            if (RenderManager::instance_->mCamera.mFrustum.IsInside(reflected)) {
                 mFlag.mBit5 = 1;
             }
         }
@@ -75,7 +75,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
             if ((model.GetAttributes() & ModelBase::ATTRIBUTE_400) == ModelBase::ATTRIBUTE_400) {
                 if (mFlag.mBit5 != 0) {
                     const Plane2& plane = model.GetScene()->mUnk154;
-                    if (plane.mNormal.fn_801A03E8(reflected.mCenter) + plane.mDistance < reflected.mRadius) {
+                    if (plane.mNormal.Dot(reflected.mCenter) + plane.mDistance < reflected.mRadius) {
                         RenderManager::instance_->AddRender(this, 4, mEntry->mModel.mUnk098);
                     }
                 }
@@ -110,7 +110,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
 void ModelInstance::fn_8009EB20() {
     if (mEntry->mModel.mLodNum > 1) {
         const Camera& camera = RenderManager::instance_->mCamera;
-        float distance = (mSphere.mCenter - camera.mPosition).fn_8000D3A4() - mSphere.mRadius;
+        float distance = (mSphere.mCenter - camera.mPosition).GetLength() - mSphere.mRadius;
         distance = MAX(0.0f, distance);
         for (mLodNo = mEntry->mModel.mLodNum - 1; mLodNo != 0; mLodNo--) {
             float lodDistance = mEntry->mModel.mLod[mLodNo].mUnk0C;
@@ -181,7 +181,7 @@ void ModelInstance::Render(RenderManager* pParam) {
     RenderModel(pModel, pParam);
 }
 
-void ModelInstance::fn_8009EE30(const Matrix3x4& matrix) {
+void ModelInstance::SetMatrix(const Matrix3x4& matrix) {
     Matrix3x4& mtx = mMtx;
     mtx = matrix;
     Vector3 scale = GetScale(mtx);
@@ -189,11 +189,11 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& matrix) {
     if (!mEntry->fn_8009FFCC()) {
         mSphere.mCenter = mEntry->mModel.mBoundCenter;
         mSphere.mRadius = mEntry->mModel.mBoundRadius;
-        mSphere.mCenter.fn_80011410(mtx);
+        mSphere.mCenter.Transform(mtx);
         mSphere.mRadius *= maxScale * GetModel()->GetUnk0AC();
-        if (mEntry->mModel.fn_8000DD04() != 0) {
-            mAABB.mMin = mEntry->mModel.fn_8000DD04()->GetMin();
-            mAABB.mMax = mEntry->mModel.fn_8000DD04()->GetMax();
+        if (mEntry->mModel.GetChunk() != 0) {
+            mAABB.mMin = mEntry->mModel.GetChunk()->GetMin();
+            mAABB.mMax = mEntry->mModel.GetChunk()->GetMax();
             mAABB = mAABB.fn_8008F5F8(mtx);
             mAABB = mAABB.fn_80070B60(GetModel()->GetUnk0AC());
         }

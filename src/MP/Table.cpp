@@ -267,7 +267,7 @@ void PlayMessageTable::fn_80506D98(const char* data, unsigned int size) {
         PlayMessage voice;
         char name[0x100];
         atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
-        voice.mSound = atn::AudioDevice::Order()->fn_80049B74(name);
+        voice.mSound = atn::AudioDevice::Order()->GetSoundId(name);
         int category = atn::atoi(csv.GetNextCell()) - 1;
         voice.mInfo.mSpeaker = category;
         if (0 > category || CATEGORY_ALL <= category) {
@@ -347,7 +347,7 @@ void RankMarkTable::fn_80507314(const char* data, unsigned int size) {
     }
 }
 
-const RankMarkTable::Rank* RankMarkTable::fn_805075C8(int point) const {
+const RankMarkTable::Rank* RankMarkTable::FindRankByPoint(int point) const {
     for (unsigned int i = 0; i < mRanks.size() - 1; i++) {
         const Rank& rank = mRanks[i];
         if (point < rank.mPoint) {
@@ -369,8 +369,8 @@ const RankMarkTable::Rank* RankMarkTable::fn_80507614(int point) const {
 }
 
 int RankMarkTable::fn_80507658(int before, int after) const {
-    const Rank* rankBefore = fn_805075C8(before);
-    const Rank* rankAfter = fn_805075C8(after);
+    const Rank* rankBefore = FindRankByPoint(before);
+    const Rank* rankAfter = FindRankByPoint(after);
     return rankBefore != 0 && rankAfter != 0 && rankBefore != rankAfter;
 }
 

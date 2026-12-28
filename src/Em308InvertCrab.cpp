@@ -48,7 +48,7 @@ inline void Em308InvertCrab::StartWait() {
 }
 
 inline void Em308InvertCrab::StartApproach(CharaTask* target) {
-    if (!fn_802F62A0(target, 10)) {
+    if (!StartTurn(target, 10)) {
         ChangeActionMode(10);
         mModel.ClearMotion(0, 0.0f);
         mModel.mUnk34C = 1;
@@ -60,7 +60,7 @@ inline void Em308InvertCrab::StartApproach(CharaTask* target) {
 }
 
 inline void Em308InvertCrab::StartKeepDistance(CharaTask* target) {
-    if (!fn_802F62A0(target, 11)) {
+    if (!StartTurn(target, 11)) {
         ChangeActionMode(11);
         mModel.ClearMotion(0, 0.0f);
         mModel.mUnk34C = 1;
@@ -184,7 +184,7 @@ bool Em308InvertCrab::Query() {
                     mEscapeSpeed = atn::atof(csv.GetNextCell());
                 } else if (strcmp(cell, "GuardTheta") == 0) {
                     mGuardTheta = atn::atof(csv.GetNextCell());
-                    if (atn::fn_80011220(mGuardTheta - 180.0f) < FLT_EPSILON) {
+                    if (atn::Abs(mGuardTheta - 180.0f) < FLT_EPSILON) {
                         mGuardTheta = 179.0f;
                     }
                 } else if (strcmp(cell, "NeedleTheta") == 0) {
@@ -243,7 +243,7 @@ void Em308InvertCrab::LoopExecute() {
                 StartWait();
             }
             if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
-                fn_80144710();
+                CalcBaseMatrix();
                 BattleTask::instance_->Attack(0, 0, this, mTackleSkill, mUnk590, 0.0f, 30, -1);
             }
             break;
@@ -273,7 +273,7 @@ void Em308InvertCrab::LoopExecute() {
                 if (GameTask::instance_->FindPoint(601) != 0) {
                     if (mCtrlMode != 7) {
                         mCtrlMode = 3;
-                        fn_8017039C(601, mUnk15A8);
+                        MoveToWarpPoint(601, mUnk15A8);
                     }
                     fn_802F33A0();
                 } else {
@@ -309,7 +309,7 @@ void Em308InvertCrab::LoopExecute() {
         default:
             if (mCtrlMode < 6 || mCtrlMode > 7) {
                 mCtrlMode = 3;
-                fn_80170A20(mUnk1580, -1.0f, mUnk15A8);
+                MoveToChara(mUnk1580, -1.0f, mUnk15A8);
             }
             fn_802F33A0();
             fn_802F389C();
@@ -329,7 +329,7 @@ void Em308InvertCrab::LoopExecute() {
     Update();
     if (mActionMode == 17) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if ((mPosition - player->mPosition).fn_8000D3A4() < 40.0f && !player->GetUnk12A7_40() &&
+        if ((mPosition - player->mPosition).GetLength() < 40.0f && !player->GetUnk12A7_40() &&
             !player->GetUnk12A4_80() && (player->mCtrlMode != 6 || player->mUnk560 == 4)) {
             if (GameUI::instance_ != 0) {
                 GameUI::Unk764 help(6, 17);
@@ -358,7 +358,7 @@ void Em308InvertCrab::UpdateCollision() {
     atn::Vector3 position = mPosition;
     atn::Vector3 offset(0.0f, 0.0f, 0.0f);
     if (mActionMode == 8) {
-        offset = fn_8014052C() * 10.0f;
+        offset = GetFront() * 10.0f;
     }
     position += offset;
     mUnk614.mCenter = position;
@@ -378,7 +378,7 @@ bool Em308InvertCrab::fn_802F2C50() {
     end = mPosition;
     end.y -= 100.0f;
     atn::ColliEntry entry;
-    if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x20000000, 0, 0) && entry.mTransform != 0) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x20000000, 0, 0) && entry.mTransform != 0) {
         unsigned int attribute = entry.mTransform->mField00;
         if (attribute == 20 || attribute == 21 || (attribute >= 26 && attribute <= 29)) {
             result = true;
@@ -400,13 +400,13 @@ void Em308InvertCrab::Damaged(AttackInfo& info, int a) {
         if (mActionMode == 8) {
             info.mUnk10 = atn::constant::VEC3_ZERO;
         }
-        if (!(atn::fn_80011220(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != 209) {
+        if (!(atn::Abs(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != 209) {
             atn::Vector3 direction = (info.mUnk1C - mPosition).GetNormalize();
             if (mActionMode == 8) {
                 direction *= -1.0f;
             }
             if (info.mSkill->mType != 1) {
-                float cosine = direction.fn_801A03E8(fn_8014052C());
+                float cosine = direction.Dot(GetFront());
                 if (cosine < (float)cos((float)M_PI / 180.0f * (mGuardTheta / 2.0f))) {
                     info.mUnk48 = 1;
                     info.mUnk10 = atn::constant::VEC3_ZERO;
@@ -473,15 +473,15 @@ void Em308InvertCrab::fn_802F33A0() {
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
     if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 move = mPointMove.mUnk58;
-        power = move.fn_8000D3A4();
+        power = move.GetLength();
         if (power > 0.0001f) {
-            rotation = atn::fn_80011034(move.GetNormalize());
+            rotation = atn::GetRotationFromDirection(move.GetNormalize());
         }
         move = mUnk1580->GetPosition() - mPosition;
         move.y = 0.0f;
-        move.fn_800F7FF0();
+        move.Normalize();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
         if (mActionMode == 12) {
@@ -505,16 +505,16 @@ void Em308InvertCrab::fn_802F389C() {
     if (mUnk1580 != mUnk1584) {
         SetControlMode(3);
         mUnk15A0 = GetWaitTime();
-        if (fn_802F62A0(mUnk1580, 6)) {
+        if (StartTurn(mUnk1580, 6)) {
             return;
         }
     }
     atn::Vector3 diff = mUnk1580->mPosition - mPosition;
-    float distance = diff.fn_801C3910();
+    float distance = diff.GetLengthXZ();
     if (mUnk15A0 < 0) {
         SetControlMode(3);
         if (distance <= mNeedleDist) {
-            if (!fn_802F62A0(mUnk1580, 8)) {
+            if (!StartTurn(mUnk1580, 8)) {
                 fn_802F5F20(mUnk1580);
             }
         } else {
@@ -522,7 +522,7 @@ void Em308InvertCrab::fn_802F389C() {
         }
     } else {
         atn::Vector3 move(0.0f, -3.0f, 0.0f);
-        if (lbl_8087EE98->fn_8004D314(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->FindSphereHitPosition(0, mPosition, move, 3.0f, 0x80000000, 0, 0)) {
             float range = 30.0f;
             if (mTackleSkill != 0) {
                 range = mTackleSkill->mEffect.mUnk2C;
@@ -572,7 +572,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             StartWait();
         } else if (mModel.GetMotionFrame(0) >= 7.0f && mModel.GetMotionFrame(0) < 8.0f) {
             atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
-            atn::Vector3 rotation = atn::fn_80011034(mUnk1580->fn_80148B0C(0)->mPosition - position);
+            atn::Vector3 rotation = atn::GetRotationFromDirection(mUnk1580->GetDamageSphere(0)->mPosition - position);
             float angle = rotation.y - mRotation.y;
             if (angle >= mNeedleTheta / 2.0f) {
                 rotation.y = mNeedleTheta / 2.0f;
@@ -581,7 +581,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             }
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-            direction.fn_80011410(matrix);
+            direction.Transform(matrix);
             if (mNeedleSkill != 0) {
                 BattleTask::instance_->Throw(this, mNeedleSkill, position, direction, 0, 0, 0, 0.0f, 1.0f);
             }
@@ -626,8 +626,8 @@ void Em308InvertCrab::fn_802F42CC() {
 void Em308InvertCrab::fn_802F469C() {
     atn::Vector3 rotation;
     atn::Vector3 diff = mUnk1580->mPosition - mPosition;
-    float distance = diff.fn_801C3910();
-    rotation = atn::fn_80011034(diff);
+    float distance = diff.GetLengthXZ();
+    rotation = atn::GetRotationFromDirection(diff);
     float range = 30.0f;
     if (mTackleSkill != 0) {
         range = mTackleSkill->mEffect.mUnk2C;
@@ -637,18 +637,18 @@ void Em308InvertCrab::fn_802F469C() {
     }
     if (distance < range) {
         SetControlMode(3);
-        if (!fn_802F62A0(mUnk1580, 11)) {
+        if (!StartTurn(mUnk1580, 11)) {
             StartKeepDistance(mUnk1580);
         }
     } else if (distance > mAttackDist) {
         SetControlMode(3);
-        if (!fn_802F62A0(mUnk1580, 8)) {
+        if (!StartTurn(mUnk1580, 8)) {
             fn_802F5F20(mUnk1580);
         }
     } else {
         if (mCtrlMode < 6 || mCtrlMode > 7) {
             mCtrlMode = 3;
-            fn_80170A20(mUnk1580, -1.0f, mUnk15A8);
+            MoveToChara(mUnk1580, -1.0f, mUnk15A8);
         }
         fn_802F33A0();
     }
@@ -659,25 +659,25 @@ void Em308InvertCrab::fn_802F4A98() {
     float speed = 1.0f;
     atn::Vector3 rotation;
     atn::Vector3 diff = mUnk1580->mPosition - mPosition;
-    distance = diff.fn_801C3910();
-    rotation = atn::fn_80011034(diff);
+    distance = diff.GetLengthXZ();
+    rotation = atn::GetRotationFromDirection(diff);
     if (mUnk1554 >= mEscapeCount && mBasePoints.size() != 0) {
         fn_802F693C(mUnk1580);
         return;
     }
     if (distance > mAttackDist) {
         SetControlMode(3);
-        if (!fn_802F62A0(mUnk1580, 8)) {
+        if (!StartTurn(mUnk1580, 8)) {
             fn_802F5F20(mUnk1580);
         }
     } else if (distance > 0.8f * mAttackDist) {
         SetControlMode(3);
-        if (!fn_802F62A0(mUnk1580, 10)) {
+        if (!StartTurn(mUnk1580, 10)) {
             StartApproach(mUnk1580);
         }
     } else if (mUnk159C < 0) {
         SetControlMode(3);
-        if (!fn_802F62A0(mUnk1580, 7)) {
+        if (!StartTurn(mUnk1580, 7)) {
             fn_802F5BCC(mUnk1580);
         }
     } else {
@@ -694,14 +694,14 @@ void Em308InvertCrab::fn_802F4A98() {
         }
         if (mUnk1590 == 0) {
             distance = range * (1.0f - distance / range);
-            rotation = distance <= 0.0f ? mRotation : atn::fn_80011034(diff.GetNormalize());
+            rotation = distance <= 0.0f ? mRotation : atn::GetRotationFromDirection(diff.GetNormalize());
             rotation.y -= (float)M_PI;
         } else if (mUnk1590 == 1) {
             distance = 0.0f;
         } else if (mUnk1590 == 2) {
             distance *= distance / range;
         }
-        mRotation.y = atn::fn_80011034(mUnk1580->GetPosition() - mPosition).y;
+        mRotation.y = atn::GetRotationFromDirection(mUnk1580->GetPosition() - mPosition).y;
         fn_801426A4(distance, rotation, mMoveSpeed * speed);
         mUnk159C--;
     }
@@ -710,18 +710,18 @@ void Em308InvertCrab::fn_802F4A98() {
 void Em308InvertCrab::fn_802F5370() {
     atn::Vector3 rotation;
     atn::Vector3 diff = mUnk1564 - mPosition;
-    float distance = diff.fn_801C3910();
-    rotation = atn::fn_80011034(diff);
+    float distance = diff.GetLengthXZ();
+    rotation = atn::GetRotationFromDirection(diff);
     if (distance < 20.0f) {
         SetControlMode(3);
         mUnk1554 = 0;
-        if (!fn_802F62A0(mUnk1580, 8)) {
+        if (!StartTurn(mUnk1580, 8)) {
             fn_802F5F20(mUnk1580);
         }
     } else {
         if (mCtrlMode < 6 || mCtrlMode > 7) {
             mCtrlMode = 3;
-            fn_8017039C(mUnk1560->mId, mUnk15A8);
+            MoveToWarpPoint(mUnk1560->mId, mUnk15A8);
         }
         fn_802F33A0();
         if (mDebugDisp != 0) {
@@ -768,11 +768,11 @@ void Em308InvertCrab::fn_802F58A0() {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk15AC, &mModel, 1.0f);
                 StopModelEfp(1);
-                fn_800EB7A0();
+                AddDefeatExp();
             }
         } else {
             mUnk12A6_80 = 1;
-            fn_801765D8();
+            Deactivate();
         }
     } else {
         mUnk1434 = 30;
@@ -789,11 +789,11 @@ void Em308InvertCrab::vfunc57() {
                 atn::eff::nbEffGroup(0, 0);
                 atn::EffectManager::instance_->PlayEfp(mUnk15AC, &mModel, 1.0f);
                 StopModelEfp(1);
-                fn_800EB7A0();
+                AddDefeatExp();
             }
         } else {
             mUnk12A6_80 = 1;
-            fn_801765D8();
+            Deactivate();
             fn_800EE360();
         }
     } else if (mUnk1594 == 0) {
@@ -805,18 +805,18 @@ void Em308InvertCrab::vfunc57() {
 
 void Em308InvertCrab::fn_802F5BCC(CharaTask* target) {
     if ((mUnk157C & 2) != 2) {
-        if (!fn_802F62A0(target, 8)) {
+        if (!StartTurn(target, 8)) {
             fn_802F5F20(mUnk1580);
         }
         return;
     }
-    if (!fn_802F62A0(target, 7)) {
+    if (!StartTurn(target, 7)) {
         ChangeActionMode(7);
         SetControlMode(6);
         mUnk560 = 4;
         mUnk590 = BattleTask::instance_->GetHitId();
         atn::Vector3 position = target->mPosition;
-        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
+        mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
@@ -829,17 +829,17 @@ void Em308InvertCrab::fn_802F5BCC(CharaTask* target) {
 
 void Em308InvertCrab::fn_802F5F20(CharaTask* target) {
     if ((mUnk157C & 4) != 4) {
-        if (!fn_802F62A0(target, 6)) {
+        if (!StartTurn(target, 6)) {
             StartWait();
         }
         return;
     }
-    if (!fn_802F62A0(target, 8)) {
+    if (!StartTurn(target, 8)) {
         mActionMode = 8;
         SetControlMode(3);
         ResetAction();
         atn::Vector3 position = target->mPosition;
-        mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
+        mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mUnk15A4 = 0;
@@ -851,12 +851,12 @@ void Em308InvertCrab::fn_802F5F20(CharaTask* target) {
     }
 }
 
-bool Em308InvertCrab::fn_802F62A0(CharaTask* target, int nextMode) {
+bool Em308InvertCrab::StartTurn(CharaTask* target, int nextMode) {
     if (mActionMode == 9) {
         return false;
     }
     mUnk1538 = mRotation.y;
-    mUnk153C = atn::fn_80011034(target->mPosition - mPosition).y;
+    mUnk153C = atn::GetRotationFromDirection(target->mPosition - mPosition).y;
     float angle = atn::NormalizeAngle(mUnk153C - mUnk1538);
     if (-(float)M_PI / 8.0f < angle && angle < (float)M_PI / 8.0f) {
         return false;
@@ -866,7 +866,7 @@ bool Em308InvertCrab::fn_802F62A0(CharaTask* target, int nextMode) {
     mUnk1588 = target;
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     if (hate != 0) {
-        int index = hate->fn_80108378(target);
+        int index = hate->GetCharaIndex(target);
         for (int i = 0; i < BattleTask::CHARA_MAX; i++) {
             if (i != index) {
                 hate->mUnk128[i] = 0.0f;
@@ -914,7 +914,7 @@ void Em308InvertCrab::fn_802F66CC() {
 }
 
 void Em308InvertCrab::fn_802F693C(CharaTask* target) {
-    if (!fn_802F62A0(target, 12)) {
+    if (!StartTurn(target, 12)) {
         ChangeActionMode(12);
         mModel.ClearMotion(0, 0.0f);
         mModel.mUnk34C = 1;
@@ -926,9 +926,9 @@ void Em308InvertCrab::fn_802F693C(CharaTask* target) {
         int id = -1;
         float maxDistance = 0.0f;
         for (unsigned int i = 0; i < mBasePoints.size(); i++) {
-            float distance = (mBasePoints[i]->mPosition - mPosition).fn_801C3910();
+            float distance = (mBasePoints[i]->mPosition - mPosition).GetLengthXZ();
             atn::Vector3 direction = mBasePoints[i]->mPosition - mPosition;
-            float angle = atn::NormalizeAngle(atn::fn_80011034(direction.GetNormalize()).y - mRotation.y);
+            float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction.GetNormalize()).y - mRotation.y);
             if (angle > (float)M_PI / 2.0f || angle < -(float)M_PI / 2.0f) {
                 distance *= 2.0f;
             }
@@ -940,7 +940,7 @@ void Em308InvertCrab::fn_802F693C(CharaTask* target) {
             }
         }
         if (mUnk1560 != 0) {
-            fn_8017039C(id, mUnk15A8);
+            MoveToWarpPoint(id, mUnk15A8);
         } else {
             StartWait();
         }

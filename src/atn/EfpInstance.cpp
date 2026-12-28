@@ -205,7 +205,7 @@ void EfpInstance::fn_80238588(Vector3* position, float* scale, Color* color) {
     fn_8022C9C8(&mLocator, &mMatrix, &matrix, &origin, 0);
     // Written behind the matrix: the translation is not in a fourth row, so it stays and is added twice.
     matrix.m[3][0] = matrix.m[3][1] = matrix.m[3][2] = 0.0f;
-    position->fn_80011410(matrix);
+    position->Transform(matrix);
     *position += origin;
     *scale *= mScale;
     color->a /= 255.0f;

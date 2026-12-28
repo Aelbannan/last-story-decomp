@@ -92,7 +92,7 @@ void PostFxMotionBlur::Render(RenderManager* render) {
         }
     }
 
-    RenderManager::instance_->fn_800C0508(1);
+    RenderManager::instance_->CopyFrameBuffer(1);
     int screenWidth = GraphicsDevice::Order()->GetWidth();
     int screenHeight = GraphicsDevice::Order()->GetHeight();
     int frameNo = (mFrameNo + 1) % 4;
@@ -106,10 +106,10 @@ void PostFxMotionBlur::Render(RenderManager* render) {
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevDirect(GX_TEVSTAGE0);
-    GraphicsDevice::instance_->fn_800763FC(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
-    GraphicsDevice::instance_->fn_80075F58(0, 0, width, height);
-    RenderManager::instance_->fn_800BFB70();
+    GraphicsDevice::instance_->SetViewport(0, 0, width, height);
+    RenderManager::instance_->DrawFullScreen();
     GXSetTexCopySrc(0, 0, width, height);
     GXSetTexCopyDst(width, height, GX_TF_RGB565, GX_FALSE);
     GXCopyTex(mBuffers[frameNo], GX_TRUE);
@@ -123,8 +123,8 @@ void PostFxMotionBlur::Render(RenderManager* render) {
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevDirect(GX_TEVSTAGE0);
-    GraphicsDevice::instance_->fn_800763FC(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->ResetViewport();
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ZERO, GX_LO_COPY);
     Color color(weights[0], weights[0], weights[0], 1.0f);
     RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, color);
@@ -133,7 +133,7 @@ void PostFxMotionBlur::Render(RenderManager* render) {
         color.r = weights[i + 1];
         color.g = weights[i + 1];
         color.b = weights[i + 1];
-        GraphicsDevice::instance_->fn_800763FC(&mFrames[(mFrameNo - i + 4) % 4], 0);
+        GraphicsDevice::instance_->LoadTexObj(&mFrames[(mFrameNo - i + 4) % 4], 0);
         RenderManager::instance_->fn_800BFC18(0.0f, 0.0f, color);
     }
 

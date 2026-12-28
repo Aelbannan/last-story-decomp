@@ -413,7 +413,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                                 source = &info->mInstance->mMtx;
                                 type = eff::Locator::TYPE_MATRIX;
                             } else if (type == eff::Locator::TYPE_KEEP) {
-                                int nodeNo = info->mInstance->mEntry->mModel.fn_800928B0(entry.mNodeId, 0);
+                                int nodeNo = info->mInstance->mEntry->mModel.GetNodeNoByCrc(entry.mNodeId, 0);
                                 if (nodeNo >= 0 && info->mInstance->mUnk80 != 0) {
                                     source = &info->mInstance->mUnk80[nodeNo];
                                     type = eff::Locator::TYPE_MATRIX;
@@ -422,7 +422,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                                 }
                             }
                         } else if (type == eff::Locator::TYPE_KEEP) {
-                            const Matrix3x4* matrix = info->mModel->fn_80012C3C(entry.mNodeId);
+                            const Matrix3x4* matrix = info->mModel->GetNodeMatrixByCrc(entry.mNodeId);
                             if (matrix != 0) {
                                 source = matrix;
                                 type = eff::Locator::TYPE_MATRIX;
@@ -437,7 +437,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                     Vector3 rotation = entry.mRotation;
                     float scale = entry.mScale;
                     Color color = entry.mColor * info->mColor;
-                    position.fn_80011410(EulerMatrix(info->mRotation));
+                    position.Transform(EulerMatrix(info->mRotation));
                     position *= info->mScale;
                     position += info->mPosition;
                     rotation += info->mRotation;

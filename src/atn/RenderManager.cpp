@@ -189,7 +189,7 @@ void RenderManager::fn_800BD9C0(int nodeSize, const std::string&) {
     int height = GraphicsDevice::instance_->mHeight;
     u32 size = GXGetTexBufferSize(width, height, GX_TF_Z16, GX_FALSE, 0);
     mDepthBuffer = MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
-    mFrameBuffer.fn_800D5B58(width, height, GX_TF_RGBA8, 1, "FrameBuffer");
+    mFrameBuffer.Create(width, height, GX_TF_RGBA8, 1, "FrameBuffer");
     GXInitTexObjLOD(&mFrameBuffer.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     fn_800BC468(&mUnk530);
     fn_800BC618(&mDepthRamp, RenderConfig::instance_->mUnk154);
@@ -249,9 +249,9 @@ inline void RenderManager::CalcTextureMatrices() {
     mTextureMatrices[2] = fn_800D5F68(1, -1, -1, 0);
     if (mUnk554 != 0) {
         Matrix3x4 inverse = mCamera.mInverseViewMtx;
-        inverse.fn_8010F668();
+        inverse.ClearTranslation();
         Matrix3x4 view = mUnk558.mViewMtx;
-        view.fn_8010F668();
+        view.ClearTranslation();
         mTextureMatrices[2] = mTextureMatrices[2] * (view * inverse);
     }
     mTextureMatrices[0] = fn_800D5F68(2, -1, -1, 0);
@@ -346,7 +346,7 @@ void RenderManager::fn_800BDBC8() {
     fn_800BDB40(0);
     mUnk8B0();
     mUnk0FC = Vector2(0.0f, 0.0f);
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->ResetViewport();
     if (RenderConfig::instance_->mDebugParam.mUnk004 != 0) {
         lbl_8087EEF8->fn_8007A4CC();
     }
@@ -424,12 +424,12 @@ Vector3 RenderManager::GetScreenPosition(const Vector3& position) const {
     float viewport[6];
     GXGetViewportv(viewport);
     Vector3 result;
-    GXProject(position.x, position.y, position.z, const_cast<float(*)[4]>(mCamera.mViewMtx.m), projection, viewport, &result.x, &result.y,
+    GXProject(position.x, position.y, position.z, mCamera.mViewMtx.m, projection, viewport, &result.x, &result.y,
               &result.z);
     return result;
 }
 
-void RenderManager::fn_800BFB70() {
+void RenderManager::DrawFullScreen() {
     fn_800BFC18(0.0f, 0.0f, Color(1.0f, 1.0f, 1.0f, 1.0f));
 }
 
@@ -448,7 +448,7 @@ void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight,
     device->SetRenderState((StateType)8, 1);
     device->SetRenderState((StateType)9, GX_ALWAYS);
     device->SetRenderState((StateType)10, 0);
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
 
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -487,7 +487,7 @@ void RenderManager::fn_800BFCB4(float x, float y, Color topLeft, Color topRight,
     GraphicsDevice::instance_->fn_80076A28(state);
 }
 
-void RenderManager::fn_800C0508(int clear) {
+void RenderManager::CopyFrameBuffer(int clear) {
     int width = GraphicsDevice::instance_->mWidth;
     int height = GraphicsDevice::instance_->mHeight;
     GXSetTexCopySrc(0, 0, width, height);
@@ -741,7 +741,7 @@ int fn_800C0FBC(unsigned char* data, int format, unsigned int width, unsigned in
     return 1;
 }
 
-Scene* RenderManager::fn_800C122C(Sphere sphere) const {
+Scene* RenderManager::FindScene(Sphere sphere) const {
     if (mSceneCallback) {
         Scene* scene = mSceneCallback(sphere, mUnk314);
         if (scene != 0) {
@@ -755,7 +755,7 @@ Scene* RenderManager::fn_800C1424() const {
     Sphere sphere;
     sphere.mCenter = mUnk54964 != 0 ? mCamera.mPosition : mCamera.mTarget;
     sphere.mRadius = 1.0f;
-    return fn_800C122C(sphere);
+    return FindScene(sphere);
 }
 
 void RenderManager::AddResolveTexture(Texture* texture, int layer) {
@@ -770,7 +770,7 @@ float RenderManager::fn_800C169C(const AABB& box) const {
     return 0.0f;
 }
 
-Scene* RenderManager::fn_800C16B4() const {
+Scene* RenderManager::GetMainScene() const {
     return sMainScene;
 }
 

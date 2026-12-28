@@ -12,10 +12,10 @@ Texture::Texture() : mBuffer(0), mIsCreated(0), mUnk2D(GX_CLAMP), mUnk2E(GX_CLAM
 }
 
 Texture::~Texture() {
-    fn_800D58A4();
+    Release();
 }
 
-void Texture::fn_800D58A4() {
+void Texture::Release() {
     mHandle.Release();
     mIsCreated = 0;
     if (mBuffer != 0) {
@@ -52,12 +52,12 @@ int Texture::IsLoading() {
 int Texture::CreateResolveTexture() {
     int width = GraphicsDevice::instance_->GetWidth();
     int height = GraphicsDevice::instance_->GetHeight();
-    return fn_800D5B58(width, height, GX_TF_RGB565, 0, "");
+    return Create(width, height, GX_TF_RGB565, 0, "");
 }
 
-int Texture::fn_800D5B58(int width, int height, int format, int mipLevelNum, const char* name) {
+int Texture::Create(int width, int height, int format, int mipLevelNum, const char* name) {
     if (mBuffer != 0) {
-        fn_800D58A4();
+        Release();
     }
     mUnk2F = mipLevelNum;
     unsigned int size = GXGetTexBufferSize(width, height, format, mipLevelNum > 1, mipLevelNum);

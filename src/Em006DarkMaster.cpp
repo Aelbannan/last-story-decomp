@@ -23,7 +23,7 @@ Em006DarkMaster::Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point
     char name[0x100];
     char path[0x100];
     // Both texts end with two zeros in the pool, here and in the same constructor of the other special enemies.
-    if (fn_805A3D6C(name, point->mUserData)) {
+    if (GetDbName(name, point->mUserData)) {
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em006_00_00.csv\0");
@@ -106,8 +106,8 @@ int Em006DarkMaster::vfunc65(AttackInfo& info) {
     }
     if (info.mSkill != 0) {
         if ((info.mSkill->mCondition.mUnk00 & 4u) == 4 ||
-            (info.mAttacker != 0 && info.mAttacker->mStatus.fn_80133EE8(25) != 0)) {
-            mStatus.fn_8012DF7C(0, 4, info.mSkill);
+            (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(25) != 0)) {
+            mStatus.ApplyDamage(0, 4, info.mSkill);
         }
     }
     info.mUnk10 = atn::constant::VEC3_ZERO;
@@ -165,24 +165,24 @@ void Em006DarkMaster::SetActionMode(int mode) {
         mAction.mUnk10_40 = 1;
         break;
     case 7:
-        fn_805A4F20(102, 1.0f, 0.0f, 1, 1);
+        PlayMotion(102, 1.0f, 0.0f, 1, 1);
         mAction.mUnk10_40 = 0;
         break;
     case 8: {
-        fn_805A4F20(490, 1.0f, 0.0f, 0, 1);
+        PlayMotion(490, 1.0f, 0.0f, 0, 1);
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->fn_8010653C(this, &mModel);
         }
         const GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
         int no = AIManager::Instance()->fn_80018D5C(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 240.0f, 100.0f,
-                                                    200.0f, 0, -1, 0, fn_80179D44(), 1);
+                                                    200.0f, 0, -1, 0, GetColliMask(), 1);
         if (no <= 0) {
             no = AIManager::Instance()->fn_80018D5C(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 240.0f, 30.0f,
-                                                    200.0f, 0, -1, 0, fn_80179D44(), 1);
+                                                    200.0f, 0, -1, 0, GetColliMask(), 1);
         }
         if (no <= 0) {
             no = AIManager::Instance()->fn_80018D5C(mPosition, (float)M_PI + mRotation.y, mAIData.mUnkB4, 360.0f, 30.0f,
-                                                    100.0f, 0, -1, 0, fn_80179D44(), 1);
+                                                    100.0f, 0, -1, 0, GetColliMask(), 1);
         }
         if (no > 0) {
             mUnk14FC = scene->fn_803C11A4(no);
@@ -193,7 +193,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
         break;
     }
     case 9:
-        fn_805A4F20(481, 1.0f, 0.0f, 0, 1);
+        PlayMotion(481, 1.0f, 0.0f, 0, 1);
         mAction.mUnk10_40 = 0;
         break;
     case 2:
@@ -262,9 +262,9 @@ void Em006DarkMaster::vfunc64() {
                     if (mAIData.mTarget != 0) {
                         atn::Vector3 toTarget = mAIData.mTarget->mPosition - mPosition;
                         if (!(fabsf(toTarget.GetSquareLength()) < FLT_EPSILON)) {
-                            toTarget.fn_800F7FF0();
+                            toTarget.Normalize();
                         }
-                        mRotation = atn::fn_80011034(toTarget);
+                        mRotation = atn::GetRotationFromDirection(toTarget);
                     }
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
                     if (BattleTask::instance_ != 0) {

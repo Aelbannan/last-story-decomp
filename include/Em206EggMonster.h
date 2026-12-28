@@ -113,8 +113,8 @@ public:
     atn::Matrix3x4 mUnk16C4;        // +0x16C4, identity, matrix of the effect mUnk16F4 (0x802C27D0)
     atn::EffFile mUnk16F4;          // +0x16F4, constructed at 0x802C0D08
     int mUnk1700;                   // +0x1700, 0x802C0D20
-    const CharaParam* mUnk1704;     // +0x1704, copy of mParam (0x802C0EEC)
-    const CharaParam* mUnk1708;     // +0x1708, "em_dg004Boss_B", used while the weak point is hit (0x802C2660)
+    CharaParam* mUnk1704;           // +0x1704, copy of mParam (0x802C0EEC)
+    CharaParam* mUnk1708;           // +0x1708, "em_dg004Boss_B", used while the weak point is hit (0x802C2660)
     atn::MindowsScopePtr mUnk170C;  // +0x170C, destroyed at 0x802C7AF0
     int mDebugDisp;                 // +0x1710, debug label "DebugDisp"
     // +0x1714: tail padding or an unused member

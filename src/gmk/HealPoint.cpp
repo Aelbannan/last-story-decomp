@@ -32,7 +32,7 @@ HealPoint::~HealPoint() {}
 
 bool HealPoint::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         return true;
     }
     return false;
@@ -74,7 +74,7 @@ void HealPoint::LoopExecute() {
 
 void HealPoint::Draw() {
     if (GetCurrentModel() != 0) {
-        fn_803ED774(GetCurrentModel());
+        DrawModel(GetCurrentModel());
     }
 }
 
@@ -97,11 +97,11 @@ void HealPoint::Slot6() {
         if (token[0] != ';') {
             if (strcmp(token, "MODEL") == 0) {
                 mModel.LoadRequest(csv.GetNextCell(), 0);
-                fn_803EC7A0(&mModel, &csv);
+                ReadModelAttributes(&mModel, &csv);
             } else if (strcmp(token, "MODEL_LOD") == 0) {
                 strcpy(name, csv.GetNextCell());
                 float distance = atn::atof(csv.GetNextCell());
-                mModel.fn_80092F1C(name, 0, distance);
+                mModel.AddLod(name, 0, distance);
             } else if (strcmp(token, "COLLI_OBJECT") == 0) {
                 mColli.LoadRequest(csv.GetNextCell());
             } else if (strcmp(token, "EFP") == 0) {
@@ -143,7 +143,7 @@ inline void HealPoint::StartSkillEffect() {
     if (Slot22() && mUnk55C == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0 && mSkill != 0 && SkillEffectManager::instance_ != 0) {
-            mUnk55C = SkillEffectManager::instance_->fn_8059B670(
+            mUnk55C = SkillEffectManager::instance_->Play(
                 mSkill, player, player, mPosition, mRotation, 1.0f,
                 boost::bind(&HealPoint::fn_8040FAA4, this, _1));
         }
@@ -153,7 +153,7 @@ inline void HealPoint::StartSkillEffect() {
 inline void HealPoint::StopSkillEffect() {
     mUnk560 = 0;
     if (mUnk55C != 0) {
-        mUnk55C->fn_805991E4();
+        mUnk55C->Finish();
     }
 }
 

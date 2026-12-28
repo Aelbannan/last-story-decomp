@@ -57,7 +57,7 @@ static const int sUnk807369C0[] = {5, 7, 2, 4, 6, 0, 1, 3};
 
 // Category of the items in a menu, sizeof 0x1C. The names are descriptive.
 struct ItemCategory {
-    int mText;      // +0x00, for list 0 of fn_80116FC0
+    int mText;      // +0x00, for list 0 of GetMenuText
     int mIsAll;     // +0x04
     int mOrder;     // +0x08
     int mKinds[4];  // +0x0C, db::Item::mUnkBC, -1 for none
@@ -83,10 +83,10 @@ static wchar_t sUnk807C78F0[0x100];
 static const wchar_t* const sUnk8088171C = L"";
 
 const wchar_t* fn_80116EB8(const MenuTextId* text) {
-    return fn_80116FC0(text->mList, text->mIndex);
+    return GetMenuText(text->mList, text->mIndex);
 }
 
-const wchar_t* fn_80116FC0(int list, int index) {
+const wchar_t* GetMenuText(int list, int index) {
     sText = L"";
     if (list == 0) {
         atn::D2A_Manager::TextTable* texts = &atn::D2A_Manager::instance_->mTexts;
@@ -106,7 +106,7 @@ const wchar_t* fn_80116FC0(int list, int index) {
 
 const wchar_t* fn_801170C8(int list, int index, const wchar_t* argument) {
     memset(sUnk807C78F0, 0, sizeof(sUnk807C78F0));
-    atn::swprintf(sUnk807C78F0, fn_80116FC0(list, index), argument);
+    atn::swprintf(sUnk807C78F0, GetMenuText(list, index), argument);
     return sUnk807C78F0;
 }
 
@@ -118,7 +118,7 @@ int fn_80117214(int index) {
     return sUnk807369C0[index];
 }
 
-atn::SoundHandle fn_80117228(int sound) {
+atn::SoundHandle PlaySystemSe(int sound) {
     if (atn::SoundManager::instance_ != 0) {
         atn::SoundManager::instance_->mUnk34D0 = 5;
     }
@@ -172,7 +172,7 @@ int fn_801173A8(const db::Item* item) {
 
 const wchar_t* fn_8011745C(int category) {
     if (category < 0 || 7 <= category) {
-        return fn_80116FC0(0, 800);
+        return GetMenuText(0, 800);
     }
-    return fn_80116FC0(0, sItemCategories[category].mText);
+    return GetMenuText(0, sItemCategories[category].mText);
 }

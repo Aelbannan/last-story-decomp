@@ -1,5 +1,5 @@
-// The name of the original file is not known. The callback of ChunkFile and fn_8047202C are in one file: the weak function
-// of the callback (0x80472340) follows fn_8047202C, and its constant (0x8078FBE0) stands before the one of fn_80471FD0.
+// The name of the original file is not known. The callback of ChunkFile and CalcCurveValue are in one file: the weak function
+// of the callback (0x80472340) follows CalcCurveValue, and its constant (0x8078FBE0) stands before the one of fn_80471FD0.
 #include "atn/ChunkFile.h"
 
 #include "atn/ModelChunk.h"
@@ -264,7 +264,7 @@ asm float fn_80471FD0(register const short* start, register const short* end, re
     blr
 }
 
-float fn_8047202C(const MotionCurve* curve, short* lastKey, float frame) {
+float CalcCurveValue(const MotionCurve* curve, short* lastKey, float frame) {
     if (curve->mType == 0) {
         return curve->mValues[0];
     }

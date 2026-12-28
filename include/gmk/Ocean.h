@@ -16,7 +16,7 @@ public:
         // Inlined in 0x804186D8, the name is descriptive.
         float Calc(float time) const {
             float angle = atn::NormalizeAngle(mPeriod * time + mPhase);
-            return mAmplitude * atn::math::fn_803D6E7C(angle);
+            return mAmplitude * atn::math::Sin(angle);
         }
 
         float mAmplitude;  // +0x00, debug label "Amplitude", 0

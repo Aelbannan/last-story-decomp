@@ -226,7 +226,7 @@ MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
         int oldWidth = texture.GetWidth();
         int oldHeight = texture.GetHeight();
         if (oldWidth != width || oldHeight != height) {
-            texture.fn_800D5B58(width, height, GX_TF_RGB565, 0, "ReflectionTexture");
+            texture.Create(width, height, GX_TF_RGB565, 0, "ReflectionTexture");
             GXInitTexObjLOD(&texture.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
         }
     }
@@ -271,7 +271,7 @@ bool MapTask::Query() {
         if (GameTask::instance_ != 0 && (TownTask::instance_ == 0 || TownTask::instance_ == this) && mType != 5 &&
             mType != 6) {
             GameTask::instance_->GetCamera().fn_8037DD00();
-            fn_804A04AC(0, 0, -1, 0);
+            SetCameraLevel(0, 0, -1, 0);
             float rate = mConfig != 0 ? mConfig->mUnk64 : 1.0f;
             atn::XSCAObject* xsca = mAmbientCamera.GetXsca();
             GameCamera& camera = GameTask::instance_->GetCamera();
@@ -391,8 +391,8 @@ void MapTask::LoopExecute() {
         atn::ModelInstanceEntry::UpdateInstances();
     }
     if (TownTask::instance_ == 0 && atn::RenderManager::instance_->mScene->mUnk074 == 0) {
-        if (atn::RenderManager::instance_->fn_800C16B4()->GetUnk074() != 0) {
-            atn::RenderManager::instance_->fn_800C16B4()->GetUnk074()->fn_800C18BC();
+        if (atn::RenderManager::instance_->GetMainScene()->GetUnk074() != 0) {
+            atn::RenderManager::instance_->GetMainScene()->GetUnk074()->fn_800C18BC();
         }
     }
 }
@@ -423,8 +423,8 @@ static int GetRenderConfigUnk398(int type, int id, int subId) {
 void MapTask::fn_8049ED90() {
     atn::CsvTab csv(mMapFile.GetBuffer(), mMapFile.GetSize());
     if (GetUnk0F4() == 0) {
-        atn::RenderManager::instance_->fn_800C16B4()->SetUnk074(0);
-        atn::RenderManager::instance_->fn_800C16B4()->fn_800C289C(0);
+        atn::RenderManager::instance_->GetMainScene()->SetUnk074(0);
+        atn::RenderManager::instance_->GetMainScene()->fn_800C289C(0);
         atn::RenderConfig::instance_->ResetEffects();
         atn::RenderConfig::instance_->mGamma.mEnabled = 0;
         atn::RenderConfig::instance_->ResetShadow();
@@ -632,7 +632,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
     } while (csv.NextLine());
 }
 
-void MapTask::fn_804A04AC(int level, int a, int b, const gs::CameraBox* box) {
+void MapTask::SetCameraLevel(int level, int a, int b, const gs::CameraBox* box) {
     mUnk0E0 = level;
     if (a >= 0) {
         mUnk0E4 = a;
@@ -829,20 +829,20 @@ void MapTask::fn_804A0F80() {
                 area->mScene.GetRain().mUnk08 =
                     atn::Lerp(from->mScene.GetRain().mUnk08, to->mScene.GetRain().mUnk08, mAreaBlend);
 
-                area->mScene.fn_8047C848().mEnabled =
-                    to->mScene.fn_8047C848().mEnabled || from->mScene.fn_8047C848().mEnabled;
-                area->mScene.fn_8047C848().mWarp =
-                    atn::Lerp(from->mScene.fn_8047C848().mWarp, to->mScene.fn_8047C848().mWarp, mAreaBlend);
-                area->mScene.fn_8047C848().mScroll =
-                    atn::Lerp(from->mScene.fn_8047C848().mScroll, to->mScene.fn_8047C848().mScroll, mAreaBlend);
-                area->mScene.fn_8047C848().mScale =
-                    atn::Lerp(from->mScene.fn_8047C848().mScale, to->mScene.fn_8047C848().mScale, mAreaBlend);
-                area->mScene.fn_8047C848().mPosition =
-                    atn::Lerp(from->mScene.fn_8047C848().mPosition, to->mScene.fn_8047C848().mPosition, mAreaBlend);
-                area->mScene.fn_8047C848().mSize =
-                    atn::Lerp(from->mScene.fn_8047C848().mSize, to->mScene.fn_8047C848().mSize, mAreaBlend);
-                area->mScene.fn_8047C848().mFade =
-                    atn::Lerp(from->mScene.fn_8047C848().mFade, to->mScene.fn_8047C848().mFade, mAreaBlend);
+                area->mScene.GetHaze().mEnabled =
+                    to->mScene.GetHaze().mEnabled || from->mScene.GetHaze().mEnabled;
+                area->mScene.GetHaze().mWarp =
+                    atn::Lerp(from->mScene.GetHaze().mWarp, to->mScene.GetHaze().mWarp, mAreaBlend);
+                area->mScene.GetHaze().mScroll =
+                    atn::Lerp(from->mScene.GetHaze().mScroll, to->mScene.GetHaze().mScroll, mAreaBlend);
+                area->mScene.GetHaze().mScale =
+                    atn::Lerp(from->mScene.GetHaze().mScale, to->mScene.GetHaze().mScale, mAreaBlend);
+                area->mScene.GetHaze().mPosition =
+                    atn::Lerp(from->mScene.GetHaze().mPosition, to->mScene.GetHaze().mPosition, mAreaBlend);
+                area->mScene.GetHaze().mSize =
+                    atn::Lerp(from->mScene.GetHaze().mSize, to->mScene.GetHaze().mSize, mAreaBlend);
+                area->mScene.GetHaze().mFade =
+                    atn::Lerp(from->mScene.GetHaze().mFade, to->mScene.GetHaze().mFade, mAreaBlend);
 
                 for (unsigned int j = 0; j < area->mModelColors.size(); j++) {
                     area->mModelColors[j].mColor =

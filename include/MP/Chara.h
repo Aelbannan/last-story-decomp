@@ -27,7 +27,7 @@ public:
     virtual bool Query() { return IsLoading() == 0; }  // slot 1, 0x804FC584
     virtual void LoopExecute() {                       // slot 2, 0x804FC5AC
         if (mUnk14B0 == 0) {
-            fn_80176ACC();
+            Activate();
             mUnk14B0 = 1;
         }
         if (IsDeletedTask()) {

@@ -137,27 +137,27 @@ void CrossbowMenuTask::Draw() {
         return;
     }
     if (mUnk15C == 2) {
-        fn_801E9ECC(-1, 0);
+        MoveSelection(-1, 0);
         fn_801E9B84(mUnk150, 1);
-        fn_801E9ECC(1, 0);
+        MoveSelection(1, 0);
         fn_801E9B84(mUnk150, 2);
-        fn_801E9ECC(1, 0);
+        MoveSelection(1, 0);
         fn_801E9B84(mUnk150, 3);
-        fn_801E9ECC(1, 0);
+        MoveSelection(1, 0);
         fn_801E9B84(mUnk150, 4);
-        fn_801E9ECC(-1, 0);
-        fn_801E9ECC(-1, 0);
+        MoveSelection(-1, 0);
+        MoveSelection(-1, 0);
     } else {
-        fn_801E9ECC(-1, 0);
-        fn_801E9ECC(-1, 0);
+        MoveSelection(-1, 0);
+        MoveSelection(-1, 0);
         fn_801E9B84(mUnk150, 1);
-        fn_801E9ECC(1, 0);
+        MoveSelection(1, 0);
         fn_801E9B84(mUnk150, 2);
-        fn_801E9ECC(1, 0);
+        MoveSelection(1, 0);
         fn_801E9B84(mUnk150, 3);
-        fn_801E9ECC(1, 0);
+        MoveSelection(1, 0);
         fn_801E9B84(mUnk150, 4);
-        fn_801E9ECC(-1, 0);
+        MoveSelection(-1, 0);
     }
     if (mUnk160 != 0) {
         mUnk48->GetVars().SetVariableFloat("multiArrow", 0.0f);
@@ -228,7 +228,7 @@ void CrossbowMenuTask::fn_801E9EA4() {
     mUnk15C = 1;
 }
 
-void CrossbowMenuTask::fn_801E9ECC(int step, int animate) {
+void CrossbowMenuTask::MoveSelection(int step, int animate) {
     if (animate != 0 && mUnk160 != 0) {
         return;
     }

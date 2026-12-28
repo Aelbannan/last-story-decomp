@@ -47,7 +47,7 @@ bool CostumeEditChara::Query() {
             mUnk48->mModel.SetUnk20(0, 1.0f);
             mUnk48->mModel.SetMotionSpeed(0, 1.0f);
             mUnk48->mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
-            mUnk48->mModel.fn_80316E38(mUnk50);
+            mUnk48->mModel.SetMatrix(mUnk50);
             mUnk48->mModel.UpdateMotion(1);
             mUnk48->fn_80148B38(
                 (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mUnk50))
@@ -56,7 +56,7 @@ bool CostumeEditChara::Query() {
             mUnk48->fn_80147A18(0);
             mUnk48->ClearUnk12BC();
             mUnk48->ClearUnk580();
-            mUnk48->mSightControl.fn_80129A48(1.0f);
+            mUnk48->mSightControl.ClearTarget(1.0f);
             mUnk48->mSightControl.fn_80129A6C();
         }
         if (mUnk474 != 0) {
@@ -78,15 +78,15 @@ void CostumeEditChara::LoopExecute() {
     if (mUnk48 != 0) {
         mUnk50 = atn::TransMatrix(mUnk80);
         mUnk50.RotateYXZ(mUnk8C);
-        mUnk50.fn_80372754(mUnk98);
-        mUnk48->mModel.fn_80316E38(mUnk50);
+        mUnk50.Scale(mUnk98);
+        mUnk48->mModel.SetMatrix(mUnk50);
         mUnk48->mModel.ResetLodNo();
         mUnk48->mModel.UpdateMotion(1);
         mUnk48->mModel.CalcMatrixStack(0);
         mUnk48->fn_80148B38(
             (atn::RenderManager::instance_->GetCamera().GetPosition() - atn::GetTranslation(mUnk50)).GetSquareLength());
         if (!mUnkA4.IsLoading()) {
-            mUnkA4.fn_80316E38(mUnk50);
+            mUnkA4.SetMatrix(mUnk50);
             mUnkA4.CalcMatrixStack(0);
         }
         if (!fn_801E91B4() || mUnk478 == 0) {
@@ -112,7 +112,7 @@ void CostumeEditChara::LoopExecute() {
             atn::Matrix3x4 mtx;
             mtx.SetIdentity();
             mtx.SetTranslation(mUnk47C);
-            mUnkA4.fn_80316E38(mtx);
+            mUnkA4.SetMatrix(mtx);
             mUnkA4.CalcMatrixStack(0);
         }
     }

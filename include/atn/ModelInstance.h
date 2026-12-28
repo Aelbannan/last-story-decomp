@@ -58,7 +58,7 @@ public:
 
     explicit ModelInstance(ModelInstanceEntry* entry);  // 0x8009E5A0
 
-    void fn_8009EE30(const Matrix3x4& matrix);  // 0x8009EE30: sets the matrix and the world bounds
+    void SetMatrix(const Matrix3x4& matrix);  // 0x8009EE30, name descriptive: sets the matrix and the world bounds
 
     void fn_8009EB20();                         // 0x8009EB20: selects the level of detail
     void fn_8009E6EC(int arg);                  // 0x8009E6EC: queues it in the RenderManager; the argument is not read
@@ -82,7 +82,7 @@ public:
         Scene* scene = mScene;
         mPrevScene = model.GetScene();
         if (scene == 0) {
-            scene = RenderManager::instance_->fn_800C122C(mSphere);
+            scene = RenderManager::instance_->FindScene(mSphere);
             mScene = scene;
         }
         model.mScene = scene;

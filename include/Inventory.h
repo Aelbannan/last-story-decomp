@@ -15,7 +15,7 @@
 class CharaTask;
 class PlayerTask;
 
-int fn_8021150C(int id);  // index of an item, -1 if there is none
+int GetItemIndex(int id);  // 0x8021150C, name descriptive: index of an item, -1 if there is none
 
 // Items, equipment and saved state of the party, sizeof 0xDFC4. The class name and the two method names are in
 // LastWorld_tools.rso; member names are descriptive.
@@ -99,7 +99,7 @@ public:
     int SubItem(int id, int num);                  // 0x8044441C: takes up to num items away, returns the number
     int GetItemNum(int id) const;                  // 0x804444E8, -1 if there is no such item
     int GetItemNumByIndex(int index) const;        // 0x8044453C: the same by index
-    int fn_80444564(int id) const;                 // 0x80444564: the same with the equipped ones
+    int GetTotalItemNum(int id) const;             // 0x80444564, name descriptive: the same with the equipped ones
     ItemStruct* fn_80444744(int id);               // 0x80444744
     ItemStruct* GetItemStructForIndex(int index);  // 0x80444804
     // 0x80445130: replaces the ids 10001 to 10010 by an item that is drawn from a list. Returns 0 for all other ids.
@@ -109,10 +109,10 @@ public:
     // 0x80448B80: is the current map between two maps ("dg001_02", "to_dg003" or "any"). The names are descriptive.
     int fn_80448B80(const char* from, const char* to);
     int fn_80448F9C(int id) const;                 // 0x80448F9C: chance in percent to get a weapon
-    // 0x80444020: gives the contents of a treasure box; index -1 draws one. player: who opens it. The other pointers
+    // 0x80444020, name descriptive: gives the contents of a treasure box; index -1 draws one. player: who opens it. The other pointers
     // return the item, its number and if it could be added.
-    int fn_80444020(int treasureId, int showMessage, int index, const PlayerTask* player, int force, int* itemId,
-                    int* num, int* success);
+    int AddTreasureBoxItem(int treasureId, int showMessage, int index, const PlayerTask* player, int force, int* itemId,
+                           int* num, int* success);
     int fn_804446BC(int kind, int value) const;    // 0x804446BC: id of the item with these mUnkBC and mUnkC4, or 0
     int fn_80444828(int no) const;                 // 0x80444828: id of the item with the name db 0x8020BD3C gives
     int fn_8044493C(int no) const;                 // 0x8044493C: the same with 0x8020BD78
@@ -120,12 +120,12 @@ public:
     // Inlined in 0x801D19F0; the name is descriptive.
     int GetUnk80444A50Num(int no) { return GetItemNum(fn_80444A50(no)); }
     int fn_80444B64(int id) const;                 // 0x80444B64: cell of the item in the icon texture
-    int fn_80444BE8(const db::Item* item) const;   // 0x80444BE8: the same
+    int GetIconCell(const db::Item* item) const;   // 0x80444BE8, name descriptive: the same
     int fn_80444C48() const;                       // 0x80444C48: cell of an unknown item
-    atn::Vector4 fn_80444C50(int cell) const;      // 0x80444C50: texture coordinates of the cell
+    atn::Vector4 GetIconUv(int cell) const;        // 0x80444C50, name descriptive: texture coordinates of the cell
     // Inlined in 0x804439FC. The names are descriptive.
     unsigned int GetItemFlags(int id) const {
-        int index = fn_8021150C(id);
+        int index = GetItemIndex(id);
         if (index < 0 || ITEM_MAX <= index) {
             return 0;
         }
@@ -139,7 +139,7 @@ public:
         }
     }
 
-    static int fn_80444CF8(wchar_t* text, int id, int num, int showName);  // 0x80444CF8: message for a found item
+    static int GetItemMessage(wchar_t* text, int id, int num, int showName);  // 0x80444CF8, name descriptive: message for a found item
     static int GetRandomGold(const CharaTask* player);                     // 0x80444EFC: money in a treasure box
     unsigned int GetTreasureBoxItemPatternFlag() const;  // 0x8044909C: flags for db::TreasureBoxParam::CalcPatternIndex
     void fn_804490E0(const db::Item* item, int no);  // 0x804490E0: uses a learned item on member no

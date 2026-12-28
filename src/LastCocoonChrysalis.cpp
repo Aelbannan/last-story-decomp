@@ -78,27 +78,27 @@ void LastCocoonChrysalis::LoopExecute() {
     }
     if (GameTask::Order()->GetLocalFlag(230) == 1) {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
-        player->fn_8016DF3C(0);
+        player->SetType(0);
         player->fn_80154654(player->mUnkC50, 1);
         player->fn_8015495C(0, 1, 1, 1);
         player->mAIData.mTarget = 0;
-        player->fn_8016DF3C(3);
+        player->SetType(3);
         GameTask::Order()->SetLocalFlag(230, 0);
     } else if (GameTask::Order()->GetLocalFlag(230) == 2) {
         PlayerTask* player = PlayerManager::Order()->GetCharaTop();
         player->fn_8015495C(0, 1, 1, 1);
         player->mAIData.mTarget = 0;
-        player->fn_8016DF3C(0);
+        player->SetType(0);
         GameTask::Order()->SetLocalFlag(230, 0);
     }
     if (GameTask::Order()->GetLocalFlag(231) == 1) {
-        mUnk14CC->fn_8016E4C4(1);
+        mUnk14CC->SetVisible(1);
         mUnk14CC->mUnk14B8 = mUnk14DC;
         mUnk14CC->fn_801CCD00(2);
         mUnk14DC->mUnk54C |= 8;
         GameTask::Order()->SetLocalFlag(231, 2);
     } else if (GameTask::Order()->GetLocalFlag(231) == 2) {
-        mUnk14DC->fn_80178668(db::GetSkill(5013), 0, 2, mUnk14DC, 0);
+        mUnk14DC->AddBufferedSkill(db::GetSkill(5013), 0, 2, mUnk14DC, 0);
         atn::Vector3 pos = mUnk14DC->fn_80178164();
         const wchar_t* text = lbl_8087F1E4->GetText(63);
         float fontSize = 12.0f;
@@ -117,7 +117,7 @@ void LastCocoonChrysalis::LoopExecute() {
             GameTask::Order()->SetLocalFlag(75, 1);
         }
     } else if (GameTask::Order()->GetLocalFlag(231) == 3) {
-        mUnk14DC->fn_80178668(db::GetSkill(5013), 0, 2, mUnk14DC, 0);
+        mUnk14DC->AddBufferedSkill(db::GetSkill(5013), 0, 2, mUnk14DC, 0);
         if (PlayerManager::Order()->GetCharaTop()->fn_80158BB4()) {
             GameTask::Order()->SetLocalFlag(91, 1);
         }

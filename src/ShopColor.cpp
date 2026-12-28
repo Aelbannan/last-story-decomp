@@ -57,7 +57,7 @@ bool ShopColor::Query() {
         fn_8057F8FC();
         VFunc12(mUnk58.GetBuffer(), mUnk58.GetSize());
 
-        fn_804A39EC(mUnk25B6C, 0.0f, 1, 1.0f, 0);
+        StartTextLayout(mUnk25B6C, 0.0f, 1, 1.0f, 0);
         mUnk25B6C->FreezeTask();
         mUnk25B70->SetTaskPause(0);
         mUnk25B70->SetLoop(0);
@@ -65,7 +65,7 @@ bool ShopColor::Query() {
         mUnk25B68->SetTaskPause(0);
         mUnk25B68->SetLoop(0);
         mUnk25B68->SetTimerStep(-1.0f);
-        fn_804A39EC(mUnk25B74, 0.0f, 1, 0.0f, 0);
+        StartTextLayout(mUnk25B74, 0.0f, 1, 0.0f, 0);
         for (int i = 0; i < ROW_MAX; i++) {
             fn_804A3A68(mUnk25B78[i], 0.0f, 1, 1.0f, 0);
             mUnk25B78[i]->FreezeTask();
@@ -104,7 +104,7 @@ void ShopColor::LoopExecute() {
     case 8: {
         atn::Pad* pad = atn::Pad::instance_;
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-            fn_80117228(2);
+            PlaySystemSe(2);
             VFunc05(7);
         }
         break;
@@ -121,13 +121,13 @@ void ShopColor::LoopExecute() {
 void ShopColor::Draw() {
     fn_80580DE4();
     mUnk25B6C->FreezeTask();
-    fn_80580D84(mUnk25B70);
+    HideLayout(mUnk25B70);
     mUnk25B74->FreezeTask();
     for (int i = 0; i < ROW_MAX; i++) {
-        fn_80580DB4(mUnk25B78[i]);
+        HideLayout(mUnk25B78[i]);
     }
     for (int i = 0; i < NEED_MAX; i++) {
-        fn_80580DB4(mUnk25BA0[i]);
+        HideLayout(mUnk25BA0[i]);
     }
 
     switch (mUnkE4) {
@@ -244,10 +244,10 @@ void ShopColor::VFunc06(int state) {
     if (state == 5) {
         fn_80584D7C(&mUnk32FC[mUnkDC], mUnk25B24);
         fn_80581FDC();
-        fn_80117228(25);
+        PlaySystemSe(25);
         VFunc05(5);
     } else {
-        fn_80117228(2);
+        PlaySystemSe(2);
         VFunc05(7);
     }
 }
@@ -259,16 +259,16 @@ void ShopColor::fn_80587D14() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         switch (mUnk25BB0) {
         case 0:
-            fn_80117228(1);
+            PlaySystemSe(1);
             VFunc05(7);
             break;
         case 1:
-            fn_80117228(2);
+            PlaySystemSe(2);
             VFunc05(1);
             break;
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         VFunc05(1);
     }
 }
@@ -288,15 +288,15 @@ void ShopColor::fn_80587E40() {
                 atn::swprintf(text, lbl_8087F1E4->GetText(425), item->mName);
                 mUnk25B68->GetVars().SetVariableString("warning_msg", text);
             }
-            fn_80117228(25);
+            PlaySystemSe(25);
             VFunc05(8);
         } else {
-            fn_80117228(11);
-            fn_80581820(1, message, 0);
+            PlaySystemSe(11);
+            ShowMessage(1, message, 0);
             VFunc05(2);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         VFunc05(4);
     }
 }
@@ -342,7 +342,7 @@ void ShopColor::fn_805880F4() {
                 mUnk25B78[i]->SetVariableFloat("showNum2", 0.0f);
                 mUnk25B78[i]->SetVariableNumber("needNum", num, 0);
                 mUnk25B78[i]->SetVariableFloat("faceOn", 0.0f);
-                atn::Vector4 uv = Inventory::instance_->fn_80444C50(Inventory::instance_->fn_80444BE8(item));
+                atn::Vector4 uv = Inventory::instance_->GetIconUv(Inventory::instance_->GetIconCell(item));
                 mUnk25B78[i]->SetVariableUv("iconUv", uv);
                 if (num == 0) {
                     mUnk25B78[i]->SetVariableFloat("colorOn", 0.0f);
@@ -367,7 +367,7 @@ void ShopColor::fn_805883DC(Unk25BBC* entry) {
     Inventory* inventory = Inventory::instance_;
     const db::Item* item = db::GetItem(entry->mItemId);
     if (item != 0) {
-        lbl_8087F580->fn_804A3C24(item->mHelp, 0);
+        lbl_8087F580->SetHelp(item->mHelp, 0);
     }
     atn::D2ARect rect;
     for (int i = 0; i < NEED_MAX; i++) {

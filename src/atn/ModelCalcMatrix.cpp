@@ -292,7 +292,7 @@ void fn_8009A5CC(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, co
                 parentMtx = parentMtx * *parentScale;
             }
         } else if (parentScale != 0) {
-            translation.fn_80011410(*parentScale);
+            translation.Transform(*parentScale);
         }
 
         Vector3 angles = node->GetRotation();
@@ -300,10 +300,10 @@ void fn_8009A5CC(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent, co
         if (angles.IsZero()) {
             rotation = lbl_807C7050;
         } else {
-            rotation = fn_801498F0(angles);
+            rotation = RotQuaternion(angles);
         }
         if (variation != 0 && HasFlag(variation->mUnk04, VARIATION_ROTATION)) {
-            rotation *= fn_801498F0(variation->mUnk14);
+            rotation *= RotQuaternion(variation->mUnk14);
         }
 
         Matrix3x4 matrix = parentMtx * MakeMatrix(rotation, translation);
@@ -367,7 +367,7 @@ void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer,
                 parentMtx = parentMtx * *parentScale;
             }
         } else if (parentScale != 0) {
-            translation.fn_80011410(*parentScale);
+            translation.Transform(*parentScale);
         }
 
         Quaternion rotation;
@@ -379,11 +379,11 @@ void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer,
                 if (angles.IsZero()) {
                     rotation = lbl_807C7050;
                 } else {
-                    rotation = fn_801498F0(angles);
+                    rotation = RotQuaternion(angles);
                 }
             }
             if (HasFlag(variation->mUnk04, VARIATION_ROTATION)) {
-                rotation *= fn_801498F0(variation->mUnk14);
+                rotation *= RotQuaternion(variation->mUnk14);
             }
         } else if (HasFlag(pose->mUnk00, MOTION_ROTATION)) {
             rotation = pose->mRotation;
@@ -392,7 +392,7 @@ void fn_8009ADA4(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buffer,
             if (angles.IsZero()) {
                 rotation = lbl_807C7050;
             } else {
-                rotation = fn_801498F0(angles);
+                rotation = RotQuaternion(angles);
             }
         }
 

@@ -30,8 +30,8 @@ ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, c
 // Removed by the linker. Reconstructed from the order of the constants from 0x80882904 on, after the test in VFunc01; the name and body are not proven.
 bool ControlSitting::IsStickFront() const {
     float limit = (float)M_PI / 2.0f;
-    float angle = atn::NormalizeAngle(mOwner->fn_80178018().y - mOwner->GetDirection().y);
-    return fabsf(angle) < limit && mOwner->fn_80178078() > 0.4f;
+    float angle = atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetDirection().y);
+    return fabsf(angle) < limit && mOwner->GetStickLength() > 0.4f;
 }
 
 int ControlSitting::VFunc01() {
@@ -52,8 +52,8 @@ int ControlSitting::VFunc01() {
             mOwner->SetRotation(mUnk2C);
         }
     } else if (model->GetMotionNo(0) == 0x79) {
-        if (mOwner->IsPlayer() && mOwner->fn_80178078() > 0.4f) {
-            if (fabsf(atn::NormalizeAngle(mOwner->fn_80178018().y - mOwner->GetDirection().y)) < (float)M_PI / 2.0f) {
+        if (mOwner->IsPlayer() && mOwner->GetStickLength() > 0.4f) {
+            if (fabsf(atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetDirection().y)) < (float)M_PI / 2.0f) {
                 model->SetMotion(0, 0x7A, 0.0f, 0, 0, 0.1f, 1);
             }
         }

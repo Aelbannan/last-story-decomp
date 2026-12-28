@@ -32,7 +32,7 @@ bool PlayerManager::Query() {
 void PlayerManager::fn_80549F18(int mapType) {
     if (mapType == 3 || mapType == 4) {
         int charaId = 700000;
-        MP::PlayerInfo* info = lbl_8087F610->fn_804EB874();
+        MP::PlayerInfo* info = lbl_8087F610->GetMyPlayerInfo();
         if (info != 0) {
             charaId += info->mSetting.mChara;
         }
@@ -58,13 +58,13 @@ void PlayerManager::VFunc05() {
     PlayerTask* player = mHead;
     while (player != 0) {
         if (mHead == player) {
-            player->fn_8016DF3C(0);
+            player->SetType(0);
         } else {
-            player->fn_8016DF3C(3);
+            player->SetType(3);
         }
         player->fn_8016EB48(0, 0, 0);
         player->SetTaskPause(0);
-        player->fn_80176ACC();
+        player->Activate();
         player = player->GetNext();
     }
 }
@@ -73,10 +73,10 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
     if (mHead == player) {
         return;
     }
-    mHead->fn_8016DF3C(3);
-    player->fn_8016DF3C(0);
+    mHead->SetType(3);
+    player->SetType(0);
     if (player->IsFreezeTask()) {
-        player->fn_80176ACC();
+        player->Activate();
     }
     if (GameTask::instance_ != 0) {
         GameTask::instance_->fn_80371320(player);
@@ -111,13 +111,13 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
     if (mHead->mCharaId == 1) {
         mHead->fn_801546F4(0, atn::constant::VEC3_ZERO, 0.0f);
         if (arg1 == 0) {
-            mHead->fn_801765D8();
+            mHead->Deactivate();
         }
     }
     if (player->mCharaId == 1) {
         player->mUnk58 = -1;
         if (arg1 == 0) {
-            player->fn_80176ACC();
+            player->Activate();
         }
     }
     RemoveChara(player);
@@ -126,7 +126,7 @@ void PlayerManager::SetLeader(PlayerTask* player, int arg1) {
     mCount++;
 }
 
-PlayerTask* PlayerManager::fn_8054A340(int no) {
+PlayerTask* PlayerManager::GetPlayerByType(int no) {
     int charaId = db::GetCharaIdFromPlayerType(no);
     PlayerTask* task = mHead;
     while (task != 0) {

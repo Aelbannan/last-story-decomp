@@ -62,7 +62,7 @@ public:
         mItems[index] = value;
         mSize++;
     }
-    // Closes the gap (inlined in CharaStatus::fn_80133E24 and fn_8013407C).
+    // Closes the gap (inlined in CharaStatus::RemoveWeaponSP and fn_8013407C).
     void erase(T* position) {
         int index = position - begin();
         for (int i = index; i < mSize - 1; i++) {

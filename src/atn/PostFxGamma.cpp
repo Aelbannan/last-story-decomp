@@ -57,16 +57,16 @@ static inline int GetLog2(int value) {
 }
 
 PostFxGamma::PostFxGamma() : mLumFrameNum(0), mLumFrameNo(0) {
-    mAverageLum.fn_800D5B58(1, 1, GX_TF_I8, 1, "AverageLum");
+    mAverageLum.Create(1, 1, GX_TF_I8, 1, "AverageLum");
     GXInitTexObjLOD(&mAverageLum.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     for (int i = 0; i < 8; i++) {
-        mLumFrame[i].fn_800D5B58(1, 1, GX_TF_I8, 1, "LumFrame");
+        mLumFrame[i].Create(1, 1, GX_TF_I8, 1, "LumFrame");
         GXInitTexObjLOD(&mLumFrame[i].mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE,
                         GX_ANISO_1);
     }
-    mGammaLut.fn_800D5B58(64, 1, GX_TF_I8, 1, "GammaLut");
+    mGammaLut.Create(64, 1, GX_TF_I8, 1, "GammaLut");
     GXInitTexObjLOD(&mGammaLut.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-    mGammaRamp.fn_800D5B58(64, 8, GX_TF_I8, 1, "GammaRamp");
+    mGammaRamp.Create(64, 8, GX_TF_I8, 1, "GammaRamp");
     GXInitTexObjLOD(&mGammaRamp.mTexObj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     mSettings = RenderConfig::instance_->mGamma;
     fn_800AD484();
@@ -105,7 +105,7 @@ void PostFxGamma::fn_800AD648() {
     GXSetNumIndStages(0);
     GXSetTevKColor(GX_KCOLOR0, Color(0.125f, 0.125f, 0.125f, 0.125f));
     for (int i = 0; i < 8; i++) {
-        GraphicsDevice::instance_->fn_800763FC(&mLumFrame[(i + mLumFrameNo) % 8].mTexObj, i);
+        GraphicsDevice::instance_->LoadTexObj(&mLumFrame[(i + mLumFrameNo) % 8].mTexObj, i);
         if (i > 0) {
             GXSetTevColorIn((GXTevStageID)i, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXC, GX_CC_CPREV);
         } else {
@@ -116,8 +116,8 @@ void PostFxGamma::fn_800AD648() {
         GXSetTevOrder((GXTevStageID)i, GX_TEXCOORD0, (GXTexMapID)i, GX_COLOR_NULL);
         GXSetTevDirect((GXTevStageID)i);
     }
-    GraphicsDevice::instance_->fn_80075F58(0, 0, 1, 1);
-    RenderManager::instance_->fn_800BFB70();
+    GraphicsDevice::instance_->SetViewport(0, 0, 1, 1);
+    RenderManager::instance_->DrawFullScreen();
     GXPixModeSync();
     GXSetTexCopySrc(0, 0, 1, 1);
     GXSetTexCopyDst(1, 1, GX_CTF_R8, GX_FALSE);
@@ -129,7 +129,7 @@ void PostFxGamma::Render(RenderManager* render) {
         return;
     }
     GXPixModeSync();
-    RenderManager::instance_->fn_800C0508(0);
+    RenderManager::instance_->CopyFrameBuffer(0);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GXSetTevSwapModeTable(GX_TEV_SWAP2, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
@@ -155,14 +155,14 @@ void PostFxGamma::Render(RenderManager* render) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
         GXSetTevDirect(GX_TEVSTAGE0);
-        GraphicsDevice::instance_->fn_800763FC(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
-        GraphicsDevice::instance_->fn_80075F58(0, 0, width << 1, height << 1);
-        RenderManager::instance_->fn_800BFB70();
+        GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+        GraphicsDevice::instance_->SetViewport(0, 0, width << 1, height << 1);
+        RenderManager::instance_->DrawFullScreen();
         GXPixModeSync();
     }
     GXSetTexCopySrc(0, 0, (u16)width * 2, (u16)height * 2);
     GXSetTexCopyDst(width, height, GX_TF_I8, GX_TRUE);
-    buffers[textureNum] = PostFxManager::GetInstance()->fn_800A96AC(width, height, GX_TF_I8);
+    buffers[textureNum] = PostFxManager::GetInstance()->AllocTextureBuffer(width, height, GX_TF_I8);
     GXInitTexObj(&mUnk38[textureNum], buffers[textureNum], width, height, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
     GXInitTexObjLOD(&mUnk38[textureNum], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     GXCopyTex(buffers[textureNum], GX_TRUE);
@@ -182,8 +182,8 @@ void PostFxGamma::Render(RenderManager* render) {
         GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
         GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
         GXSetTevDirect(GX_TEVSTAGE0);
-        GraphicsDevice::instance_->fn_80075F58(0, 0, size << 1, sizeY << 1);
-        RenderManager::instance_->fn_800BFB70();
+        GraphicsDevice::instance_->SetViewport(0, 0, size << 1, sizeY << 1);
+        RenderManager::instance_->DrawFullScreen();
         GXPixModeSync();
         GXSetTexCopySrc(0, 0, (u16)size * 2, (u16)sizeY * 2);
         GXSetTexCopyDst(size, sizeY, GX_CTF_R8, GX_TRUE);
@@ -193,12 +193,12 @@ void PostFxGamma::Render(RenderManager* render) {
             mLumFrameNo %= 8;
             break;
         }
-        buffers[textureNum] = PostFxManager::GetInstance()->fn_800A96AC(size, sizeY, GX_TF_I8);
+        buffers[textureNum] = PostFxManager::GetInstance()->AllocTextureBuffer(size, sizeY, GX_TF_I8);
         GXCopyTex(buffers[textureNum], GX_TRUE);
         GXTexObj* texture = &mUnk38[textureNum];
         GXInitTexObj(texture, buffers[textureNum], size, sizeY, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
         GXInitTexObjLOD(texture, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
-        GraphicsDevice::instance_->fn_800763FC(texture, 0);
+        GraphicsDevice::instance_->LoadTexObj(texture, 0);
         size >>= 2;
         sizeY >>= 2;
         sizeX = size < 1 ? 1 : size;
@@ -213,8 +213,8 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
-    GraphicsDevice::instance_->fn_800763FC(&mGammaRamp.mTexObj, 0);
-    GraphicsDevice::instance_->fn_800763FC(&mAverageLum.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(&mGammaRamp.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&mAverageLum.mTexObj, 1);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTevOp(GX_TEVSTAGE0, GX_REPLACE);
@@ -238,8 +238,8 @@ void PostFxGamma::Render(RenderManager* render) {
     int scale = 0;
     fn_800ACFC8(indMatrix, &scale);
     GXSetIndTexMtx(GX_ITM_0, indMatrix, scale);
-    GraphicsDevice::instance_->fn_80075F58(0, 0, 64, 1);
-    RenderManager::instance_->fn_800BFB70();
+    GraphicsDevice::instance_->SetViewport(0, 0, 64, 1);
+    RenderManager::instance_->DrawFullScreen();
     GXPixModeSync();
     GXSetTexCopySrc(0, 0, 64, 1);
     GXSetTexCopyDst(64, 1, GX_CTF_R8, GX_FALSE);
@@ -252,9 +252,9 @@ void PostFxGamma::Render(RenderManager* render) {
     GXSetNumChans(0);
     GXSetNumTevStages(2);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
-    GraphicsDevice::instance_->fn_800763FC(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
-    GraphicsDevice::instance_->fn_800763FC(&mGammaLut.mTexObj, 1);
-    GraphicsDevice::instance_->fn_800763FC(&mUnk38[0], 2);
+    GraphicsDevice::instance_->LoadTexObj(&RenderManager::instance_->mFrameBuffer.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&mGammaLut.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(&mUnk38[0], 2);
     GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
     GXSetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GXSetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY);
@@ -284,9 +284,9 @@ void PostFxGamma::Render(RenderManager* render) {
     int lutScale = 0;
     fn_800ACFC8(lutIndMatrix, &lutScale);
     GXSetIndTexMtx(GX_ITM_0, lutIndMatrix, lutScale);
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->ResetViewport();
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
-    RenderManager::instance_->fn_800BFB70();
+    RenderManager::instance_->DrawFullScreen();
 
     if (RenderConfig::instance_->mGamma.mUnk00 != 0) {
         float x = 8.0f;

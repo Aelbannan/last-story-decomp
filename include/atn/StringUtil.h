@@ -26,8 +26,8 @@ inline bool IsNotEmpty(const char* str) { return str != 0 && strlen(str) != 0; }
 }  // namespace atn
 
 // First token of text: skips the characters in delimiters, returns the start and stores the length, null at the end
-// of the text. The name is unknown.
-extern "C" const char* fn_8007A994(const char* text, const char* delimiters, int* length);
+// of the text. The name is descriptive.
+extern "C" const char* FindToken(const char* text, const char* delimiters, int* length);  // 0x8007A994
 
 // Wrappers of functions of the C library, their names are unknown.
 extern "C" {

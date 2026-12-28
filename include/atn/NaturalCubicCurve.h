@@ -112,7 +112,7 @@ public:
             position.x = mUnk20[index].Calc(t);
             position.y = mUnk2C[index].Calc(t);
             position.z = mUnk38[index].Calc(t);
-            length += (position - previous).fn_8000D3A4();
+            length += (position - previous).GetLength();
             previous = position;
         }
         return length;

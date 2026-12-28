@@ -232,12 +232,12 @@ void Em305Vampire::LoopExecute() {
         if ((mStatus.mUnk0C & 0x20) != 0x20) {
             if (mActionMode == 7 && mUnk14F8 == 1) {
                 mUnk15A0.Stop(5, 0);
-                if (!mUnk15A4.fn_800CB58C()) {
+                if (!mUnk15A4.IsAttachedSound()) {
                     mUnk15A4 = atn::SE::Play("SE_EM305_002", mPosition, 1.0f, 0, -1);
                 }
             } else {
                 mUnk15A4.Stop(5, 0);
-                if (!mUnk15A0.fn_800CB58C()) {
+                if (!mUnk15A0.IsAttachedSound()) {
                     mUnk15A0 = atn::SE::Play("SE_EM305_001", mPosition, 1.0f, 0, -1);
                 }
             }
@@ -360,9 +360,9 @@ void Em305Vampire::UpdateCollision() {
         atn::Vector3 start(matrix->GetTranslation());
         atn::Vector3 endOffset(0.0f, 5.0f, 0.0f);
         atn::Vector3 end(matrix->GetTranslation());
-        matrix->fn_8010F668();
-        startOffset.fn_80011410(*matrix);
-        endOffset.fn_80011410(*matrix);
+        matrix->ClearTranslation();
+        startOffset.Transform(*matrix);
+        endOffset.Transform(*matrix);
         start += startOffset;
         end += endOffset;
         mColliCapsule.Set(start, end, mUnk5B0);
@@ -375,27 +375,27 @@ void Em305Vampire::fn_802EA490() {
     float speed = 1.0f;
     atn::Vector3 rotation(mRotation);
     if (mCtrlMode == 7) {
-        mPointMove.fn_80126214();
+        mPointMove.Update();
         atn::Vector3 direction;
         direction = mPointMove.mUnk58;
         if (GameTask::instance_ != 0 && GameTask::instance_->mUnk10D8 != 0 && mPointMove.mUnk00 > 0 &&
             mPointMove.mUnk04 > 0) {
             const GameScene* scene = GameTask::instance_->mUnk10D8;
-            int pointA = scene->fn_8030C190(mPointMove.mUnk00)->mId;
-            int pointB = scene->fn_8030C190(mPointMove.mUnk04)->mId;
+            int pointA = scene->GetMovePointByNo(mPointMove.mUnk00)->mId;
+            int pointB = scene->GetMovePointByNo(mPointMove.mUnk04)->mId;
             const DoorRoute* route = FindDoorRoute(pointA, pointB);
             if (route != 0) {
-                const gs::MovePoint& to = *scene->fn_8030C190(mPointMove.mUnk04);
+                const gs::MovePoint& to = *scene->GetMovePointByNo(mPointMove.mUnk04);
                 atn::Vector3 position(to.mPosition);
                 StartDoor(position, route);
                 return;
             }
         }
-        distance = direction.fn_8000D3A4();
+        distance = direction.GetLength();
         if (distance < 0.0001f) {
             rotation = mRotation;
         } else {
-            rotation = atn::fn_80011034(direction.GetNormalize());
+            rotation = atn::GetRotationFromDirection(direction.GetNormalize());
         }
         if (mWeakenType == 1) {
             speed *= mUnk1538 * (mSpeed1st + mXxxSpeed);
@@ -407,7 +407,7 @@ void Em305Vampire::fn_802EA490() {
             speed *= mUnk15D4;
         }
         if (mWeakenType != 0) {
-            speed *= mStatus.fn_8012DB04();
+            speed *= mStatus.GetMotionSpeedRate();
         }
     } else if (mCtrlMode == 6) {
         fn_8013A258();
@@ -424,7 +424,7 @@ void Em305Vampire::vfunc69() {
         atn::Vector3 target = mUnk14F4->mPosition;
         atn::Vector3 distance = target - mPosition;
         distance.y = 0.0f;
-        if (distance.fn_8000D3A4() < 40.0f) {
+        if (distance.GetLength() < 40.0f) {
             fn_802EBB14();
         }
     }
@@ -439,7 +439,7 @@ void Em305Vampire::vfunc69() {
                 if (mUnk1560 >= (int)mWeakenRoute.size()) {
                     mUnk1560 = 0;
                 }
-                fn_8017039C(mWeakenRoute[mUnk1560]->mId, 0);
+                MoveToWarpPoint(mWeakenRoute[mUnk1560]->mId, 0);
             }
         }
     }
@@ -449,9 +449,9 @@ void Em305Vampire::fn_802EABE4() {
     if (mCtrlMode < 6 || mCtrlMode > 7) {
         SetControlMode(3);
         if (mUnk1500 == 1) {
-            fn_8017039C(mWeakenRoute[mUnk1560]->mId, 0);
+            MoveToWarpPoint(mWeakenRoute[mUnk1560]->mId, 0);
         } else {
-            fn_80170A20(mUnk14F4, -1.0f, 0);
+            MoveToChara(mUnk14F4, -1.0f, 0);
         }
     }
     fn_802EA490();
@@ -468,7 +468,7 @@ void Em305Vampire::fn_802EAC70() {
     }
     if (mUnk14F4 != 0) {
         atn::Vector3 direction = mUnk14F4->mPosition - mPosition;
-        mRotation.y = atn::fn_80011034(direction.GetNormalize()).y;
+        mRotation.y = atn::GetRotationFromDirection(direction.GetNormalize()).y;
     }
 }
 
@@ -487,10 +487,10 @@ void Em305Vampire::fn_802EAF68() {
     } else if (mUnk14F8 == 1) {
         bool isHit = false;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004D388(&entry, mUnk614.mCenter, mUnk1518, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0)) {
+        if (lbl_8087EE98->FindSphereHit(&entry, mUnk614.mCenter, mUnk1518, mUnk614.mRadius, 0x80000000, &mColliCapsule, 0)) {
             isHit = true;
         }
-        fn_80144710();
+        CalcBaseMatrix();
         if (BattleTask::instance_->Attack(0, 0, this, mUnk150C, mUnk590, 0.0f, 10, 5)) {
             isHit = true;
         }
@@ -531,13 +531,13 @@ void Em305Vampire::fn_802EB1F4() {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
         } else {
-            mRotation.y += (atn::fn_80011034(distance.GetNormalize()).y - mRotation.y) * 0.2f;
+            mRotation.y += (atn::GetRotationFromDirection(distance.GetNormalize()).y - mRotation.y) * 0.2f;
         }
     } else if (mUnk14F8 == 1) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             fn_802EBABC();
         }
-        float speed = distance.fn_8000D3A4() / mModel.GetMotionEndFrame(0);
+        float speed = distance.GetLength() / mModel.GetMotionEndFrame(0);
         mPosition += distance.GetNormalize() * speed;
     }
 }
@@ -619,7 +619,7 @@ void Em305Vampire::vfunc57() {
             mUnk1434--;
         } else {
             mUnk12A6_80 = 1;
-            fn_801765D8();
+            Deactivate();
             fn_800EE360();
         }
     } else {
@@ -666,8 +666,8 @@ void Em305Vampire::fn_802EBBA8() {
             atn::Matrix3x4 matrix(atn::RotMatrix('y', mRotation.y));
             mUnk1518 = atn::Vector3(0.0f, 0.0f, 1.0f) * matrix;
         }
-        mUnk1518.fn_800F7FF0();
-        mRotation = atn::fn_80011034(mUnk1518);
+        mUnk1518.Normalize();
+        mRotation = atn::GetRotationFromDirection(mUnk1518);
         mUnk1518 *= 5.0f;
     }
 }
@@ -717,7 +717,7 @@ void Em305Vampire::fn_802EC160() {
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 100);
     atn::EffectManager::instance_->PlayEfp(mUnk1594, &mModel, 1.0f);
-    BattleTask::Order()->fn_80108F38(fn_801781B0(), 0x80);
+    BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
 }
 
 void Em305Vampire::fn_802EC280() {
@@ -737,7 +737,7 @@ void Em305Vampire::fn_802EC280() {
     atn::EffectManager::instance_->GroupClear(this, 101, 1);
     mUnk15A0.Stop(5, 0);
     mUnk15A4.Stop(5, 0);
-    fn_800EB7A0();
+    AddDefeatExp();
 }
 
 void Em305Vampire::fn_802EC38C() {

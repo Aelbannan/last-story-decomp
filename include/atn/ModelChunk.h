@@ -102,7 +102,7 @@ public:
     Vector3 GetMax() const { return mMax; }  // 0x8008CCC0
     Vector3 GetMin() const { return mMin; }  // 0x8008CCD4
     Vector3 GetCenter() const { return (GetMax() + GetMin()) * 0.5f; }
-    float GetRadius() const { return 0.5f * (GetMax() - GetMin()).fn_8000D3A4(); }
+    float GetRadius() const { return 0.5f * (GetMax() - GetMin()).GetLength(); }
 
     // Node with the CRC of its name.
     struct NodeName {

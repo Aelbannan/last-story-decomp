@@ -56,7 +56,7 @@ void TreasureBox::LoopExecute() {
         break;
     case 3:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             if (mUnk560.fn_8044E610()) {
@@ -73,7 +73,7 @@ void TreasureBox::LoopExecute() {
         break;
     case 5:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mModel.GetMotion(1) != 0) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -105,7 +105,7 @@ void TreasureBox::LoopExecute() {
 void TreasureBox::Draw() {
     if (mState != 6) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -128,7 +128,7 @@ void TreasureBox::Slot6() {
         char name[256];
         if (strcmp(token, "MODEL") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel, &csv);
+            ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "MOTION") == 0) {
             strcpy(name, csv.GetNextCell());
             mModel.LoadMotion(db::GetMotionIdFromMotionName(csv.GetNextCell()), name);
@@ -178,7 +178,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         }
         mModel.SetMotionSpeed(0, 1.0f);
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         break;
     case 3: {
@@ -227,7 +227,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         mModel.SetMotionSpeed(0, 1.0f);
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         break;
     case 5:

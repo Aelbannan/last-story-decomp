@@ -144,7 +144,7 @@ std::string fn_8006B594(const std::string& path) {
     return result;
 }
 
-int fn_8006BA30() {
+int GetLangType() {
     return s_lang;
 }
 

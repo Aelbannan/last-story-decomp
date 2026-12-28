@@ -27,7 +27,7 @@ ChaserNpc* ChaserNpc::GetInstance() {
 
 // Distance to the player.
 inline float ChaserNpc::GetPlayerDistance() const {
-    return (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).fn_8000D3A4();
+    return (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength();
 }
 
 ChaserNpc::ChaserNpc(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -120,7 +120,7 @@ void ChaserNpc::fn_80180AE0() {
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb(), true, 1, 0.0f, false);
         y += 12.0f;
         sprintf(text, "S %d, R %d, D %f", mUnk14C8, mUnk14D0,
-                (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).fn_8000D3A4());
+                (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength());
         atn::DrawHelper::instance_->DrawFont(screen.x, y, 0.0f, 12.0f, 12.0f, text,
                                              atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb(), true, 1, 0.0f, false);
     }
@@ -128,10 +128,10 @@ void ChaserNpc::fn_80180AE0() {
 
 void ChaserNpc::Start() {
     SetState(1);
-    PlayerManager::instance_->GetCharaTop()->fn_8014C0B4(3, 31);
-    PlayerManager::instance_->GetCharaTop()->fn_8014C0B4(2, 25);
-    fn_8014C0B4(3, 31);
-    fn_8014C0B4(2, 25);
+    PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, 31);
+    PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, 25);
+    SetBaseMotion(3, 31);
+    SetBaseMotion(2, 25);
 }
 
 void ChaserNpc::Move() {
@@ -149,7 +149,8 @@ void ChaserNpc::fn_8018128C() {
     }
     mUnk14C8++;
     if (distance > config->mChaseNpc.mRunToWalkDistance &&
-        lbl_8087EE98->fn_8004ED34(0, mPosition, PlayerManager::instance_->GetCharaTop()->mPosition, 0x80000000, 0, 0)) {
+        lbl_8087EE98->FindSegmentHit(0, mPosition, PlayerManager::instance_->GetCharaTop()->mPosition, 0x80000000, 0,
+                                     0)) {
         if (++mUnk14CC > config->mChaseNpc.mRunToWalkFrames) {
             SetState(2);
             return;
@@ -213,10 +214,10 @@ void ChaserNpc::SetState(int state) {
     switch (state) {
     case 3:
         atn::SE::Play("SE_UI001_020", 1.0f, 0, -1);
-        PlayerManager::instance_->GetCharaTop()->fn_8014C0B4(3, 31);
-        PlayerManager::instance_->GetCharaTop()->fn_8014C0B4(2, 25);
-        fn_8014C0B4(3, 31);
-        fn_8014C0B4(2, 25);
+        PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, 31);
+        PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, 25);
+        SetBaseMotion(3, 31);
+        SetBaseMotion(2, 25);
         if (mState == 2 || mState == 0) {
             fn_80181A64();
         }
@@ -229,9 +230,9 @@ void ChaserNpc::SetState(int state) {
         fn_8014C228();
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        front.fn_80011410(atn::RotMatrixY(player->mRotation.y));
+        front.Transform(atn::RotMatrixY(player->mRotation.y));
         mUnk14D4 = ScaleMatrix(mScale);
-        mUnk14D4.fn_801495E8(atn::EulerMatrix(player->mRotation));
+        mUnk14D4.PreMultiply(atn::EulerMatrix(player->mRotation));
         mUnk14D4.SetTranslation(player->mPosition - front * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
         fn_801598B4(player, -1, 0x96);
         player->fn_80159BA4(this);
@@ -245,8 +246,8 @@ void ChaserNpc::fn_80181A64() {
     GameScene* scene = GameTask::Order()->GetScene();
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     int index = -1;
-    int playerPoint = scene->fn_803C1560(player->mPosition, player->fn_80179D44(), 0, 0, -1.0f, 1);
-    int start = scene->fn_803C1560(mPosition, fn_80179D44(), 0, 0, -1.0f, 1);
+    int playerPoint = scene->FindMovePoint(player->mPosition, player->GetColliMask(), 0, 0, -1.0f, 1);
+    int start = scene->FindMovePoint(mPosition, GetColliMask(), 0, 0, -1.0f, 1);
     atn::Vector3 playerDirection = (player->mPosition - mPosition).GetNormalize();
     int count = 0;
     int best = -1;
@@ -255,12 +256,12 @@ void ChaserNpc::fn_80181A64() {
     while (index == -1) {
         int id = mPoints[i];
         const gs::WarpPoint* point = scene->FindPoint(id);
-        int target = scene->fn_803C1560(point->mPosition, fn_80179D44(), 0, 0, -1.0f, 1);
+        int target = scene->FindMovePoint(point->mPosition, GetColliMask(), 0, 0, -1.0f, 1);
         bool found = true;
         count++;
         int next = scene->GetNextPoint(start, target);
-        atn::Vector3 direction = scene->fn_8030C190(next)->GetPosition() - mPosition;
-        float angle = acos(direction.GetNormalize().fn_801A03E8(playerDirection));
+        atn::Vector3 direction = scene->GetMovePointByNo(next)->GetPosition() - mPosition;
+        float angle = acos(direction.GetNormalize().Dot(playerDirection));
         while (next != 0 && next != target) {
             if (next == playerPoint) {
                 found = false;
@@ -288,32 +289,32 @@ void ChaserNpc::fn_80181A64() {
         i = (i + 1) % mPoints.size();
     }
     mPointIndex = index;
-    mAIData.mPointMove.fn_80128818(mPoints[mPointIndex], mPosition, 8);
-    mAIData.mPointMove.fn_801255C8();
+    mAIData.mPointMove.SetWarpPoint(mPoints[mPointIndex], mPosition, 8);
+    mAIData.mPointMove.Start();
 }
 
 void ChaserNpc::fn_80181D94() {
     CharaPointMove* pointMove = &mAIData.mPointMove;
     if (!pointMove->fn_80125474()) {
         GameScene* scene = GameTask::instance_->mUnk10D8;
-        int no = scene->fn_803C1560(mPosition, 0, 0, 0, -1.0f, 1);
+        int no = scene->FindMovePoint(mPosition, 0, 0, 0, -1.0f, 1);
         if (no != 0) {
-            mPosition = scene->fn_8030C190(no)->GetPosition();
+            mPosition = scene->GetMovePointByNo(no)->GetPosition();
         } else {
             int index = mPointIndex;
             mPosition = scene->FindPoint(mPoints[index])->mPosition;
         }
-        mAIData.mPointMove.fn_80128818(mPoints[mPointIndex], mPosition, 8);
-        mAIData.mPointMove.fn_801255C8();
+        mAIData.mPointMove.SetWarpPoint(mPoints[mPointIndex], mPosition, 8);
+        mAIData.mPointMove.Start();
     }
-    pointMove->fn_80126214();
+    pointMove->Update();
     atn::Vector3 direction = pointMove->GetUnk58();
     atn::Vector3 rotation = mRotation;
     float speed = mUnk14C4;
     if (mAIData.mPointMove.mUnk2C == 0) {
         if (direction.GetSquareLength() > 0.01f) {
-            direction.fn_800F7FF0();
-            rotation = atn::fn_80011034(direction);
+            direction.Normalize();
+            rotation = atn::GetRotationFromDirection(direction);
         }
     } else {
         speed = 0.0f;
@@ -323,7 +324,7 @@ void ChaserNpc::fn_80181D94() {
 
 bool ChaserNpc::CheckPlayer() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-    float distance = (player->mPosition - mPosition).fn_8000D3A4();
+    float distance = (player->mPosition - mPosition).GetLength();
     float viewAngle = Config::instance_->mChaseNpc.mUnk34;
     if (distance < Config::instance_->mChaseNpc.mUnk30) {
         bool result = false;
@@ -332,10 +333,10 @@ bool ChaserNpc::CheckPlayer() {
         atn::Vector3 end = player->mPosition + offset;
         atn::Vector3 direction = (end - start).GetNormalize();
         atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        front.fn_80011410(atn::RotMatrixY(mRotation.y + mSightControl.mUnk18.y));
-        if ((float)acos(front.GetNormalize().fn_801A03E8(direction)) < 0.5f * viewAngle) {
+        front.Transform(atn::RotMatrixY(mRotation.y + mSightControl.mUnk18.y));
+        if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * viewAngle) {
             atn::ColliEntry entry;
-            result = !lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0);
+            result = !lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0);
             if (Config::instance_->mChaseNpc.mUnk00 != 0) {
                 if (!result) {
                     atn::DrawHelper::instance_->DrawLine(start, entry.mUnk04, 0.0f, 0xFFFFFF00);

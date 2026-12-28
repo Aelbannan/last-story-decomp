@@ -14,7 +14,7 @@ extern MP::D2AMpMenuMessageList* lbl_8087F5D4;
 namespace MP {
 
 // List of the voice messages on the buttons, from which one is sent in the lobby or in a match. sizeof 0xB8
-// (0x804C2FF8). The class name is from RTTI; member names are descriptive, method names are unknown and keep their
+// (0x804C2FF8). The class name is from RTTI; member names are descriptive, method names are descriptive or keep their
 // address.
 class D2AMpMenuMessageList : public atn::Task {
 public:
@@ -38,7 +38,7 @@ public:
         STATE_END = 4
     };
 
-    void fn_804C35F0(int state);   // 0x804C35F0: next state
+    void SetState(int state);      // 0x804C35F0, name descriptive: next state
     void fn_804C38C0(int enable);  // 0x804C38C0: shows or hides the help for the buttons
     int fn_804C4150(int count);    // 0x804C4150: moves the cursor, 1 for the A button, 2 for B
     void fn_804C4530();            // 0x804C4530: input of the list

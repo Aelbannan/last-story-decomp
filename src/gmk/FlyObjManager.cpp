@@ -35,7 +35,7 @@ void FlyObjManager::Unit::fn_80427870() {
     }
     if (mUnk448 == 2) {
         mUnk424 += mUnk43C;
-        mUnk430 = atn::fn_80011034(mUnk43C);
+        mUnk430 = atn::GetRotationFromDirection(mUnk43C);
     } else if (mUnk448 == 3) {
         mUnk44C--;
         if (mUnk44C < 0) {
@@ -46,12 +46,12 @@ void FlyObjManager::Unit::fn_80427870() {
         mUnk430.x = M_PI / 2;
     }
 
-    mModel.fn_80092A4C();
+    mModel.UpdateLod();
     atn::Matrix3x4 matrix;
     matrix = lbl_807C7060;
-    matrix.fn_801495E8(atn::EulerMatrix(mUnk430));
+    matrix.PreMultiply(atn::EulerMatrix(mUnk430));
     matrix.SetTranslation(mUnk424.x, mUnk424.y, mUnk424.z);
-    mModel.fn_80316E38(matrix);
+    mModel.SetMatrix(matrix);
     mModel.CalcMatrixStack(0);
     mModel.UpdateMotion(1);
     atn::Sphere shape;
@@ -91,7 +91,7 @@ FlyObjManager::FlyObjManager(atn::Task* parent, const gs::GimmickPoint* point)
     atn::Matrix3x4 mtx = atn::RotMatrixY(mPoint->mRotationY);
     mUnk608 = mtx * atn::Vector3(0.0f, 0.0f, 1.0f);
     mUnk608.y = mPoint->mFloatParams[2];
-    mUnk608.fn_800F7FF0();
+    mUnk608.Normalize();
     mUnk608 *= mPoint->mFloatParams[1];
 }
 
@@ -184,7 +184,7 @@ int FlyObjManager::ScriptTrigger(ScriptParam* param) {
     case 2:
         for (unsigned int i = 0; i < mUnk5FC; i++) {
             atn::Vector3 pos(GetRandom(-1.0f, 1.0f), GetRandom(-1.0f, 1.0f), GetRandom(-1.0f, 1.0f));
-            pos.fn_800F7FF0();
+            pos.Normalize();
             pos *= GetRandom(0.0f, mUnk604);
             pos += mPosition;
             mUnits[i].Reset(pos, mUnk608);
@@ -227,7 +227,7 @@ int FlyObjManager::Slot15(GimmickDamageParam* param) {
         if (lbl_8087F8A8 != 0) {
             wchar_t text[32];
             swprintf(text, 32, L"%d", exp);
-            lbl_8087F8A8->fn_8054D798(2, text, unit.mUnk424, 0, 0, 1, false, 0, 0, 1, -1, -1);
+            lbl_8087F8A8->AddPopup(2, text, unit.mUnk424, 0, 0, 1, false, 0, 0, 1, -1, -1);
         }
     }
     return 0;

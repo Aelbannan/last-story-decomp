@@ -22,9 +22,9 @@ public:
     // The return type of the allocators is not known, void* is likely.
     unsigned char* fn_800832AC(unsigned long size, unsigned long align, MemoryTag tag);  // 0x800832AC
     unsigned char* fn_800838AC(unsigned long size, MemoryTag tag, const char* file, const char* func, int line);  // 0x800838AC: with the alignment +0x04
-    // Allocates from the normal heap and then from the spare one (+0x168). The name is unknown.
-    unsigned char* fn_800838B8(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
-                               const char* func, int line);
+    // Allocates from the normal heap and then from the spare one (+0x168). The name is descriptive.
+    unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
+                         const char* func, int line);  // 0x800838B8
     // 0x800839EC. The file, function and line are empty in the game; the last argument is not known.
     unsigned char* AllocFromMem2(unsigned long size, unsigned long align, MemoryTag tag, const char* file, const char* func,
                                  int line, int arg6);

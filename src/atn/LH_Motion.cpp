@@ -36,7 +36,7 @@ LoadMotion::LoadMotion(const char* name) : LoadCore(name), mMotionCrc(0), mUnk60
     if (pos != std::string::npos) {
         path.erase(pos);
     }
-    mMotionCrc = fn_800DC500(path.c_str(), path.size());
+    mMotionCrc = CalcCrc32Data(path.c_str(), path.size());
 
     const char* fileName = GetFileName(name);
     if (strlen(fileName) > 3 && fileName[0] == 'f' && fileName[1] == 'c' && fileName[2] == '_') {

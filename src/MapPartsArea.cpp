@@ -109,7 +109,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
         atn::Vector3 position(0.0f, 0.0f, 0.0f);
         const char* cell = csv.GetNextCell();
         if (strcmp(cell, "USEMAP") == 0) {
-            scene->SetUnk074(atn::RenderManager::instance_->fn_800C16B4()->GetUnk074());
+            scene->SetUnk074(atn::RenderManager::instance_->GetMainScene()->GetUnk074());
         } else if (strcmp(cell, "DISABLE") != 0) {
             scene->mUnk070 = 1;
             float width = atn::atof(cell);
@@ -398,7 +398,7 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
             mAreas[i]->mRain->Slot5(areaFolder);
         }
         if (mAreas[i]->mScene.mUnk1F4 != 0) {
-            mAreas[i]->mScene.fn_8047C848().AddParams(areaFolder->AddFolder("Haze"));
+            mAreas[i]->mScene.GetHaze().AddParams(areaFolder->AddFolder("Haze"));
         }
         if (mAreas[i]->mScene.mUnk234 != 0) {
             char name[0x100];
@@ -465,9 +465,9 @@ void MapPartsArea::Draw() {
             }
             for (j = 0; j < area->mCylinders.size(); j++) {
                 const atn::Cylinder& cylinder = area->mCylinders[j];
-                atn::DrawHelper::instance_->fn_80062C8C(cylinder.mPosition.x, cylinder.mPosition.y,
-                                                        cylinder.mPosition.z, 0.0f, cylinder.mRadius,
-                                                        cylinder.mHeight, 16, 0xFFFFFFFF);
+                atn::DrawHelper::instance_->DrawCylinder(cylinder.mPosition.x, cylinder.mPosition.y,
+                                                         cylinder.mPosition.z, 0.0f, cylinder.mRadius,
+                                                         cylinder.mHeight, 16, 0xFFFFFFFF);
             }
             area->mScene.fn_800C2D88();
         }

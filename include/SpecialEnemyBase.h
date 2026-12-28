@@ -174,20 +174,20 @@ public:
     static EnemyTask* fn_805A5378(atn::Task* parent, const gs::NpcSetPoint* point);
 
     // Writes the "db_name=" entry of the text to name.
-    int fn_805A3D6C(char* name, const char* userData);
+    int GetDbName(char* name, const char* userData);  // 0x805A3D6C, name descriptive
     void fn_805A40BC();
     void fn_805A418C(AttackInfo& info);
     void fn_805A4258();
     // Counts the opponents that stand in front of this character: distance, angle on each side in degrees, and
     // rotation of the direction around y.
     int fn_805A45FC(float distance, float angle, float rotation);
-    void fn_805A4984(EventFlag& flag, atn::CsvBase<char, ',', '\r', '"'>& csv);
-    int fn_805A49E8(const EventFlag& flag) const;
-    void fn_805A4A20(const EventFlag& flag, int value);
+    void ReadEventFlag(EventFlag& flag, atn::CsvBase<char, ',', '\r', '"'>& csv);  // 0x805A4984, name descriptive
+    int GetEventFlag(const EventFlag& flag) const;  // 0x805A49E8, name descriptive
+    void SetEventFlag(const EventFlag& flag, int value);  // 0x805A4A20, name descriptive
     // Shows the mark of the point on the screen. Returns true, with a sound, while the camera points at it.
     bool fn_805A4A58(const TargetPoint& point);
     // Starts a motion. The order of the float among the int arguments cannot be seen in the code.
-    void fn_805A4F20(int motionNo, float speed, float frame, int loop, int force);
+    void PlayMotion(int motionNo, float speed, float frame, int loop, int force);  // 0x805A4F20, name descriptive
     // Damages the gimmicks with id 1000 to 1999 in front of a position. The angle is in radians.
     static void fn_805A507C(atn::Vector3 position, atn::Vector3 direction, int damage, float distance, float angle);
     // Number of the type with this name, 0 if there is none.

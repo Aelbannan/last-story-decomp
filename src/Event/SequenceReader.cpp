@@ -187,8 +187,8 @@ static int fn_805763FC(unsigned int id, unsigned int size, const char* data, Seq
 // Changes the actions of old files to the form that the game expects.
 static void fn_80576404(Event::Action* action) {
     if (action->mType == 0xC) {
-        float x = action->fn_80539334(fn_800DC880("pos_x", 0))->mFloat;
-        float y = action->fn_80539334(fn_800DC880("offset", 0))->mFloat;
+        float x = action->fn_80539334(CalcCrc32("pos_x", 0))->mFloat;
+        float y = action->fn_80539334(CalcCrc32("offset", 0))->mFloat;
         if (0.0f != x || 0.0f != y) {
             float nearest = 999999.0f;
             int layout = 0;
@@ -201,21 +201,21 @@ static void fn_80576404(Event::Action* action) {
                     layout = i;
                 }
             }
-            Event::Action::Param* param = action->fn_80539334(fn_800DC880("layout", 0));
+            Event::Action::Param* param = action->fn_80539334(CalcCrc32("layout", 0));
             param->mType = 0x1F;
             param->mInt = layout;
-            param = action->fn_80539334(fn_800DC880("pos_x", 0));
+            param = action->fn_80539334(CalcCrc32("pos_x", 0));
             param->mType = 1;
             param->mFloat = 0.0f;
-            param = action->fn_80539334(fn_800DC880("offset", 0));
+            param = action->fn_80539334(CalcCrc32("offset", 0));
             param->mType = 1;
             param->mFloat = 0.0f;
         }
     } else if (action->mType == 0x21) {
         if (action->mFadeIn != 0) {
-            if (action->fn_80539334(fn_800DC880("transition", 0))->mInt == 0) {
+            if (action->fn_80539334(CalcCrc32("transition", 0))->mInt == 0) {
                 int fadeIn = action->mFadeIn;
-                Event::Action::Param* param = action->fn_80539334(fn_800DC880("transition", 0));
+                Event::Action::Param* param = action->fn_80539334(CalcCrc32("transition", 0));
                 param->mType = 0;
                 param->mInt = fadeIn;
             }
@@ -508,8 +508,8 @@ static int fn_8057B4A4(unsigned int id, unsigned int size, const char* data, Seq
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    if (sequence->fn_80551D24().Find(number) == 0) {
-        s_Reader->mActor = sequence->fn_80551D24().Add("", number);
+    if (sequence->GetActors().Find(number) == 0) {
+        s_Reader->mActor = sequence->GetActors().Add("", number);
     } else {
         s_Reader->mActor = 0;
     }

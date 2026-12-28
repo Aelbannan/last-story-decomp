@@ -114,7 +114,7 @@ void EnemyLizerdBlade::fn_80333C40() {
     start.y += 8.0f;
     end.y += 8.0f;
     atn::ColliEntry entry;
-    if (lbl_8087EE98->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mUnk14C8 -= 30;
     } else {
         mActionMode = 7;
@@ -153,7 +153,7 @@ void EnemyLizerdBlade::fn_80333D68() {
         mUnk14D4 += atn::RenderConfig::instance_->GetFrameStep();
         atn::Vector3 moved = mPosition;
         fn_8013CB68(1.0f, mRotation, 1.8f, 1);
-        atn::Vector3 position = mPosition + fn_8014052C() * 14.0f;
+        atn::Vector3 position = mPosition + GetFront() * 14.0f;
         BattleTask* battle = BattleTask::instance_;
         battle->Explode(this, db::GetSkill(mTackleSkillId), mUnk590, position, mRotation, 0.0f, 0, 30, -1, -1, 1.0f);
         moved -= mPosition;
@@ -187,7 +187,7 @@ void EnemyLizerdBlade::fn_803342EC() {
         return;
     }
     atn::ColliEntry entry;
-    if (lbl_8087EE98->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (lbl_8087EE98->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         mUnk14BC -= 30;
     } else {
         mActionMode = 6;
@@ -212,9 +212,9 @@ void EnemyLizerdBlade::fn_80334460() {
             atn::Vector3 direction = mUnk14D8->GetPosition() - mPosition;
             direction.y = 0.0f;
             if (direction.GetSquareLength() > 0.0001f) {
-                direction.fn_800F7FF0();
+                direction.Normalize();
             }
-            float y = atn::fn_80011034(direction).y;
+            float y = atn::GetRotationFromDirection(direction).y;
             float angle = atn::NormalizeAngle(y - mRotation.y);
             angle *= 0.3f;
             mRotation.y = atn::NormalizeAngle(mRotation.y + angle);
@@ -224,9 +224,9 @@ void EnemyLizerdBlade::fn_80334460() {
             atn::Vector3 end = mUnk14E8;
             start.y += 5.0f;
             end.y -= 5.0f;
-            unsigned int mask = fn_80179D44() | 0x80000000;
+            unsigned int mask = GetColliMask() | 0x80000000;
             atn::ColliEntry entry;
-            if (lbl_8087EE98->fn_8004ED34(&entry, start, end, mask, 0, 0)) {
+            if (lbl_8087EE98->FindSegmentHit(&entry, start, end, mask, 0, 0)) {
                 mUnk14E8.y = entry.mUnk04.y;
             }
         } else {

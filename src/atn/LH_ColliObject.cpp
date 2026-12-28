@@ -47,13 +47,13 @@ void LoadColliObject::fn_80472424(const ColliNode* node, const Matrix3x4& matrix
         }
         if (mesh != 0) {
             // The same size as in 0x80059BAC.
-            float size = 1.01f * (0.57735027f * nodeScale.fn_8000D3A4());
+            float size = 1.01f * (0.57735027f * nodeScale.GetLength());
             Sphere bound;
             Vector3 center;
             center.x = mesh->mCenter[0];
             center.y = mesh->mCenter[1];
             center.z = mesh->mCenter[2];
-            center.fn_80011410(nodeMatrix);
+            center.Transform(nodeMatrix);
             bound.mCenter = center;
             bound.mRadius = mesh->mRadius * size;
             // Extends the bounding sphere so that it contains this one.
@@ -63,8 +63,8 @@ void LoadColliObject::fn_80472424(const ColliNode* node, const Matrix3x4& matrix
                 } else {
                     float rate = mBound.mRadius / (mBound.mRadius + bound.mRadius);
                     Vector3 boundCenter = Lerp(bound.mCenter, mBound.mCenter, rate);
-                    float radius = MAX(bound.mRadius + (bound.mCenter - boundCenter).fn_8000D3A4(),
-                                       mBound.mRadius + (mBound.mCenter - boundCenter).fn_8000D3A4());
+                    float radius = MAX(bound.mRadius + (bound.mCenter - boundCenter).GetLength(),
+                                       mBound.mRadius + (mBound.mCenter - boundCenter).GetLength());
                     mBound.mCenter = boundCenter;
                     mBound.mRadius = radius;
                 }

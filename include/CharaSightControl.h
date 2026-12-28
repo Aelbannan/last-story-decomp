@@ -25,8 +25,8 @@ public:
     // Each stores what the head looks at: type 2, 3, 1 (a node of a model or, without a name, the model) and 0 (nothing).
     void fn_80129930(const atn::Vector3& offset, float speed);
     void fn_80129954(const atn::Vector3& offset, float speed);
-    void fn_80129978(atn::ModelBase* model, const char* node, const atn::Vector3& offset, float speed);
-    void fn_80129A48(float speed);
+    void SetTargetNode(atn::ModelBase* model, const char* node, const atn::Vector3& offset, float speed);  // 0x80129978, name descriptive
+    void ClearTarget(float speed);  // 0x80129A48, name descriptive
     void fn_80129A6C();  // per-frame update
     int fn_8012A288(atn::Matrix3x4* matrix, const atn::NodeChunk& node);
     // The same for the eyes: type 3, 2, 1 and 0. The first one sets mSpeed and not mEyeSpeed.

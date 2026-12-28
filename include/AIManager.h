@@ -71,7 +71,7 @@ public:
     void fn_80016FB4();  // 0x80016FB4: drops all targets
     void fn_80017060();  // 0x80017060
 
-    int fn_80017064(CharaTask* chara);  // 0x80017064: runs the script of a character
+    int ExecuteScript(CharaTask* chara);  // 0x80017064, name descriptive: runs the script of a character
     int fn_80017128(CharaTask* chara);  // 0x80017128: runs it once
     int fn_8001794C(CharaTask* chara);  // 0x8001794C: the same for the people of a town, every fourth frame
     int GetUnk90() const { return mUnk90; }  // inlined in 0x80171F3C, descriptive name
@@ -85,9 +85,9 @@ public:
     AiTarget* fn_80018394(const CharaTask* chara);  // 0x80018394: entry of mUnkE0 that aims at the character
     void fn_800183E0(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time);  // 0x800183E0
     void fn_800184F4(const AiTarget& target);                                                  // 0x800184F4
-    // Target of a character for a skill, 0 without one (0x800185B4).
-    AiTarget* fn_800185B4(const CharaTask* chara, const db::Skill* skill);
-    void fn_80018608(CharaTask* chara, const db::Skill* skill);  // 0x80018608: drops it, all of them without a skill
+    // Target of a character for a skill, 0 without one (0x800185B4, name descriptive).
+    AiTarget* FindTarget(const CharaTask* chara, const db::Skill* skill);
+    void RemoveTarget(CharaTask* chara, const db::Skill* skill);  // 0x80018608, name descriptive: drops it, all of them without a skill
     void fn_80018834();                                          // 0x80018834: each frame
     // Is there no SkillEffect that acts on the character (0x80018BAC)?
     int fn_80018BAC(const CharaTask* chara);

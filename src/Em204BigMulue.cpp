@@ -41,7 +41,7 @@ Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
     // Both texts end with two zeros in the pool, like in the other special enemies.
     char name[0x100];
     char path[0x100];
-    if (fn_805A3D6C(name, point->mUserData)) {
+    if (GetDbName(name, point->mUserData)) {
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em204_01_00.csv\0");
@@ -139,9 +139,9 @@ void Em204BigMulue::fn_802AC8E8(const char* text, unsigned int size) {
         } else if (strcmp(cell, "TumbleDamageRate") == 0) {
             mTumbleDamageRate = atn::atof(csv.GetNextCell());
         } else if (strcmp(cell, "StaggerNotifyFlag") == 0) {
-            fn_805A4984(mStaggerNotifyFlag, csv);
+            ReadEventFlag(mStaggerNotifyFlag, csv);
         } else if (strcmp(cell, "TumbleNotifyFlag") == 0) {
-            fn_805A4984(mTumbleNotifyFlag, csv);
+            ReadEventFlag(mTumbleNotifyFlag, csv);
         } else if (strcmp(cell, "Collision") == 0) {
             PartsColli colli;
             colli.mStartNode = csv.GetNextCell();
@@ -191,7 +191,7 @@ void Em204BigMulue::LoopExecute() {
     }
     if (mActionMode == 14 && mAction.mState == 4) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if ((mPosition - player->mPosition).fn_8000D3A4() < 80.0f && !player->GetUnk12A7_40() &&
+        if ((mPosition - player->mPosition).GetLength() < 80.0f && !player->GetUnk12A7_40() &&
             !player->GetUnk12A4_80() &&
             (player->mCtrlMode != 6 || player->mUnk560 == 4)) {
             if (GameUI::instance_ != 0) {
@@ -212,7 +212,7 @@ void Em204BigMulue::LoopExecute() {
                 player->fn_801588A0(mWallSlashID, position);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
-                    GameUI::instance_->fn_803E3384();
+                    GameUI::instance_->ClearButtonHelp();
                 }
             }
         }
@@ -333,7 +333,7 @@ void Em204BigMulue::fn_802AE954() {
             atn::Sphere sphere;
             sphere.mCenter = mDamageSpheres[i].mPosition;
             sphere.mRadius = mDamageSpheres[i].mRadius;
-            if (atn::fn_80051A88(shape, sphere)) {
+            if (atn::IsOverlap(shape, sphere)) {
                 hit = true;
                 break;
             }
@@ -383,27 +383,27 @@ void Em204BigMulue::SetActionMode(int mode) {
             fn_802B1B08(1);
             break;
         case 7:
-            fn_802B1744(2, 1, mBaseMotionSpeed, 0.0f);
+            StartMotion(2, 1, mBaseMotionSpeed, 0.0f);
             break;
         case 8:
             mUnk14EC = mAIData.mTarget;
-            fn_802B1744(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+            StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             break;
         case 9:
             if (mAction.mState == 1) {
-                fn_802B1744(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             } else if (mAction.mState == -1) {
-                fn_802B1744(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             }
             break;
         case 10:
             mUnk150C = 0;
-            fn_802B1744(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+            StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             break;
         case 11: {
             int direction = fn_802B0430(11, 0);
             if (direction == 0) {
-                fn_802B1744(342, 0, mBaseMotionSpeed, 0.0f);
+                StartMotion(342, 0, mBaseMotionSpeed, 0.0f);
             } else {
                 mUnk14DC = direction;
                 mUnk14E0 = 11;
@@ -414,7 +414,7 @@ void Em204BigMulue::SetActionMode(int mode) {
         case 12: {
             int direction = fn_802B0430(11, 0);
             if (direction == 0) {
-                fn_802B1744(325, 0, mBaseMotionSpeed, 0.0f);
+                StartMotion(325, 0, mBaseMotionSpeed, 0.0f);
             } else {
                 mUnk14DC = direction;
                 mUnk14E0 = 12;
@@ -424,17 +424,17 @@ void Em204BigMulue::SetActionMode(int mode) {
         }
         case 13:
             mAction.mState = 0;
-            fn_802B1744(319, 0, 3.0f * mBaseMotionSpeed, 0.0f);
+            StartMotion(319, 0, 3.0f * mBaseMotionSpeed, 0.0f);
             break;
         case 14:
             if (mAction.mState == 6) {
-                fn_802B1744(49, 0, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(49, 0, 2.0f * mBaseMotionSpeed, 0.0f);
             } else if (mAction.mState == 0) {
                 mUnk1550 = 0.0f;
-                fn_805A4A20(mStaggerNotifyFlag, 1);
-                fn_802B1744(53, 0, 2.0f * mBaseMotionSpeed, 0.0f);
+                SetEventFlag(mStaggerNotifyFlag, 1);
+                StartMotion(53, 0, 2.0f * mBaseMotionSpeed, 0.0f);
             } else {
-                fn_802B1744(56, 0, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(56, 0, 2.0f * mBaseMotionSpeed, 0.0f);
             }
             break;
         case 2:
@@ -593,16 +593,16 @@ void Em204BigMulue::vfunc64() {
                 } else {
                     if (mAction.mState != direction) {
                         if (direction == 1) {
-                            fn_802B1744(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                            StartMotion(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                         } else if (direction == -1) {
-                            fn_802B1744(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                            StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                         }
                     }
                     mAction.mState = direction;
                     if (direction == 1) {
-                        fn_802B17AC(0.5f, 1.0f, 0.0f);
+                        MoveForward(0.5f, 1.0f, 0.0f);
                     } else if (direction == -1) {
-                        fn_802B17AC(-0.5f, 1.0f, 0.0f);
+                        MoveForward(-0.5f, 1.0f, 0.0f);
                     }
                 }
                 if (mAction.mTimer % 15 >= 10) {
@@ -664,10 +664,10 @@ void Em204BigMulue::vfunc64() {
                     mCollisionOnOff = 1;
                 }
                 if (mModel.GetMotionFrame(0) <= 22.0f) {
-                    fn_802B17AC(-45.0f, 22.0f, 0.0f);
+                    MoveForward(-45.0f, 22.0f, 0.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= 42.0f && mModel.GetMotionFrame(0) <= 60.0f) {
-                    fn_802B17AC(45.0f, 18.0f, 0.0f);
+                    MoveForward(45.0f, 18.0f, 0.0f);
                 }
                 break;
             case 13:
@@ -676,7 +676,7 @@ void Em204BigMulue::vfunc64() {
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                             mAction.mTimer = 0;
                             mAction.mState = 1;
-                            fn_802B1744(320, 1, 3.0f * mBaseMotionSpeed, 1.0f);
+                            StartMotion(320, 1, 3.0f * mBaseMotionSpeed, 1.0f);
                             mCollisionOnOff = 0;
                         }
                         break;
@@ -687,7 +687,7 @@ void Em204BigMulue::vfunc64() {
                                 SetActionMode(14);
                             } else {
                                 mAction.mState = 2;
-                                fn_802B1744(321, 0, 2.0f * mBaseMotionSpeed, 1.0f);
+                                StartMotion(321, 0, 2.0f * mBaseMotionSpeed, 1.0f);
                             }
                             mCollisionOnOff = 1;
                         }
@@ -712,7 +712,7 @@ void Em204BigMulue::vfunc64() {
                         if (mModel.GetMotionFrame(0) > 30.0f) {
                             mAction.mState = 2;
                             mAction.mTimer = 0;
-                            fn_802B1744(55, 1, mBaseMotionSpeed, 0.0f);
+                            StartMotion(55, 1, mBaseMotionSpeed, 0.0f);
                         }
                         break;
                     case 2:
@@ -724,25 +724,25 @@ void Em204BigMulue::vfunc64() {
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                             mAction.mState = 4;
                             mAction.mTimer = 0;
-                            fn_802B1744(59, 1, mBaseMotionSpeed, 0.0f);
-                            fn_805A4A20(mTumbleNotifyFlag, 1);
+                            StartMotion(59, 1, mBaseMotionSpeed, 0.0f);
+                            SetEventFlag(mTumbleNotifyFlag, 1);
                         }
                         if (mModel.GetMotionFrame(0) < 20.0f) {
-                            fn_802B17AC(40.0f, 20.0f, 0.0f);
+                            MoveForward(40.0f, 20.0f, 0.0f);
                         } else if (mModel.GetMotionFrame(0) <= mModel.GetMotionEndFrame(0)) {
-                            fn_802B17AC(-20.0f, mModel.GetMotionEndFrame(0) - 20.0f, 0.0f);
+                            MoveForward(-20.0f, mModel.GetMotionEndFrame(0) - 20.0f, 0.0f);
                         }
                         break;
                     case 4:
                         if (mAction.mTimer > mTumbleFrame) {
                             mAction.mState = 7;
-                            fn_802B1744(62, 0, 4.0f * mBaseMotionSpeed, 0.0f);
+                            StartMotion(62, 0, 4.0f * mBaseMotionSpeed, 0.0f);
                         }
                         break;
                     case 6:
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                             mAction.mState = 7;
-                            fn_802B1744(62, 0, 4.0f * mBaseMotionSpeed, 0.0f);
+                            StartMotion(62, 0, 4.0f * mBaseMotionSpeed, 0.0f);
                         }
                         break;
                     case 7:
@@ -750,7 +750,7 @@ void Em204BigMulue::vfunc64() {
                             mUnk1554 = 0;
                             SetActionMode(13);
                         } else if (mModel.GetMotionFrame(0) > 15.0f && mModel.GetMotionFrame(0) < 25.0f) {
-                            fn_802B17AC(-20.0f, 10.0f, 0.0f);
+                            MoveForward(-20.0f, 10.0f, 0.0f);
                         }
                         break;
                 }
@@ -760,7 +760,7 @@ void Em204BigMulue::vfunc64() {
                     fn_802B19EC(2);
                 }
                 if (mModel.GetMotionNo(0) == 46 && mModel.GetMotionFrame(0) < 70.0f) {
-                    fn_802B17AC(-100.0f, 70.0f, 0.0f);
+                    MoveForward(-100.0f, 70.0f, 0.0f);
                 }
                 break;
         }
@@ -769,11 +769,11 @@ void Em204BigMulue::vfunc64() {
         return;
     }
     fn_802B1B08(0);
-    atn::ColliList::GetInstance()->fn_8004D124();
+    atn::ColliList::GetInstance()->UpdateActives();
     fn_8013CB68(distance, rotation, mMoveSpeed * moveRate, 1);
     if (mCollisionOnOff != 0) {
         fn_802B1B08(1);
-        atn::ColliList::GetInstance()->fn_8004D124();
+        atn::ColliList::GetInstance()->UpdateActives();
     }
 }
 
@@ -804,11 +804,11 @@ int Em204BigMulue::fn_802B0430(int mode, float* distance) {
     atn::Vector3 start = mPosition;
     atn::Vector3 end(0.0f, 0.0f, 300.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-    end.fn_80011410(matrix);
+    end.Transform(matrix);
     end += mPosition;
     start.y += 15.0f;
     end.y += 15.0f;
-    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, start, end, fn_80179D44() | 0x80000000, 0, 0)) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, GetColliMask() | 0x80000000, 0, 0)) {
         length = (entry.mPosition - mPosition).GetSquareLength();
         if (length < minDistance) {
             result = -1;
@@ -837,13 +837,13 @@ bool Em204BigMulue::fn_802B07F0(int radius) {
     if (mUnk150C != prev) {
         switch (mUnk150C) {
             case 0:
-                fn_802B1744(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                 break;
             case 1:
-                fn_802B1744(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                 break;
             case -1:
-                fn_802B1744(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                 break;
         }
     }
@@ -853,7 +853,7 @@ bool Em204BigMulue::fn_802B07F0(int radius) {
         }
     } else {
         fn_802B12D8(&target, 1.0f, 0.1f, 10.0f);
-        fn_802B17AC(mUnk150C, 1.0f, 0.0f);
+        MoveForward(mUnk150C, 1.0f, 0.0f);
     }
     return (target - mPosition).GetSquareLength() < radius * radius;
 }
@@ -877,14 +877,14 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
         start = mPosition;
         start.y += 20.0f;
         atn::Matrix3x4 matrix = atn::RotMatrix('y', angle);
-        direction.fn_80011410(matrix);
-        if (!lbl_8087EE98->fn_8004D314(&hit, start, direction, shape.mRadius, 0x80000000, 0, 0)) {
+        direction.Transform(matrix);
+        if (!lbl_8087EE98->FindSphereHitPosition(&hit, start, direction, shape.mRadius, 0x80000000, 0, 0)) {
             break;
         }
         points[i] = hit;
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(points[i], 20.0f, 0.0f, 0xFF00FFFF);
-            atn::DrawHelper::instance_->fn_800638B0(start, start + direction, 10.0f, 7.0f, 0xFF00FFFF);
+            atn::DrawHelper::instance_->DrawArrow(start, start + direction, 10.0f, 7.0f, 0xFF00FFFF);
         }
     }
     if (i == 4) {
@@ -896,8 +896,8 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* offset) {
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(centers[0], 10.0f, 0.0f, 0xFFFFFF00);
             atn::DrawHelper::instance_->DrawLineSphere(centers[1], 10.0f, 0.0f, 0xFFFFAA00);
-            atn::DrawHelper::instance_->fn_800638B0(centers[0], mCenterPos, 10.0f, 7.0f, 0xFF00FFFF);
-            atn::DrawHelper::instance_->fn_800638B0(centers[1], mCenterPos, 10.0f, 7.0f, 0xFF00AAFF);
+            atn::DrawHelper::instance_->DrawArrow(centers[0], mCenterPos, 10.0f, 7.0f, 0xFF00FFFF);
+            atn::DrawHelper::instance_->DrawArrow(centers[1], mCenterPos, 10.0f, 7.0f, 0xFF00AAFF);
         }
         result = 1;
     }
@@ -944,9 +944,9 @@ bool Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float li
         direction = mAIData.mTarget->GetPosition() - mPosition;
     }
     if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-        direction.fn_800F7FF0();
+        direction.Normalize();
     }
-    float targetAngle = atn::fn_80011034(direction).y;
+    float targetAngle = atn::GetRotationFromDirection(direction).y;
     float current = mRotation.y;
     float angle = LerpAngle(current, targetAngle, rate);
     float step = atn::NormalizeAngle(angle - mRotation.y);
@@ -968,7 +968,7 @@ bool Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float li
     return false;
 }
 
-void Em204BigMulue::fn_802B1744(int motionNo, int loop, float speed, float blendSpeed) {
+void Em204BigMulue::StartMotion(int motionNo, int loop, float speed, float blendSpeed) {
     if (Abs(speed) < FLT_EPSILON) {
         speed = mBaseMotionSpeed;
     }
@@ -981,7 +981,7 @@ void Em204BigMulue::fn_802B1744(int motionNo, int loop, float speed, float blend
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, blendSpeed, 1);
 }
 
-void Em204BigMulue::fn_802B17AC(float distance, float frame, float speed) {
+void Em204BigMulue::MoveForward(float distance, float frame, float speed) {
     if (Abs(frame) < FLT_EPSILON) {
         frame = mModel.GetMotionEndFrame(0);
     }
@@ -990,7 +990,7 @@ void Em204BigMulue::fn_802B17AC(float distance, float frame, float speed) {
     }
     atn::Vector3 move(0.0f, 0.0f, speed * (distance / frame));
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
-    move.fn_80011410(matrix);
+    move.Transform(matrix);
     mPosition += move;
 }
 
@@ -1028,7 +1028,7 @@ bool Em204BigMulue::ShootSting(const atn::Vector3& target) {
         param.mEff = &mUnk1A6C;
         param.mUnk08 = 0;
         param.mSkill = mStingID;
-        bullet->fn_8010EE78(param, position, direction, this, -1, 0, -1.0f);
+        bullet->Shoot(param, position, direction, this, -1, 0, -1.0f);
         return true;
     }
     return false;

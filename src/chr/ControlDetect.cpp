@@ -9,7 +9,7 @@ namespace chr {
 ControlDetect::ControlDetect(CharaTask* owner, int time) : ControlBase(owner), mUnk08(time) {
     mOwner->mUnk560 = 0x2F;
     if (mOwner->mAIData.mTarget != 0 && mOwner->mAIData.mTarget->mModel.GetNodeMatrix("neck") != 0) {
-        mOwner->mSightControl.fn_80129978(&mOwner->mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
+        mOwner->mSightControl.SetTargetNode(&mOwner->mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
     }
 }
 
@@ -18,7 +18,7 @@ int ControlDetect::VFunc01() {
     atn::Vector3 rotation(mOwner->mRotation);
     float b = 1.0f;
     if (--mUnk08 <= 0) {
-        mOwner->mSightControl.fn_80129A48(0.3f);
+        mOwner->mSightControl.ClearTarget(0.3f);
         return 1;
     }
     mOwner->ControlActionSub(a, rotation, b, 0);
@@ -50,8 +50,8 @@ int ControlDetectHateAtt::VFunc01() {
     if (mOwner->mAIData.mTarget != 0) {
         atn::Vector3 dir = mOwner->mAIData.mTarget->mPosition - mOwner->mPosition;
         dir.y = 0.0f;
-        if (!(atn::fn_80011220(dir.GetSquareLength()) < FLT_EPSILON)) {
-            dir.fn_800F7FF0();
+        if (!(atn::Abs(dir.GetSquareLength()) < FLT_EPSILON)) {
+            dir.Normalize();
         }
         if (model.GetMotionEndFrame(0) > 0.0f) {
             float speed = model.GetMotionSpeed(0);
@@ -59,7 +59,7 @@ int ControlDetectHateAtt::VFunc01() {
         }
         atn::Vector3 curRot;
         curRot = mOwner->mRotation;
-        curRot.y = atn::fn_80011034(dir).y;
+        curRot.y = atn::GetRotationFromDirection(dir).y;
         mOwner->mRotation = curRot;
         if (model.GetMotionFrame(0) >= 30.0f) {
             return 1;

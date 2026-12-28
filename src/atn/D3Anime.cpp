@@ -84,7 +84,7 @@ static inline bool IsOutside(const Frustum& frustum, const Vector3& position) {
     Sphere sphere;
     sphere.mCenter = center;
     sphere.mRadius = (float)sqrt(180000.0);
-    return frustum.fn_8004FF58(sphere) == 0;
+    return frustum.IsInside(sphere) == 0;
 }
 
 void D3Anime::Draw() {
@@ -131,7 +131,7 @@ void D3Anime::fn_80202460() {
     } else {
         mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
     }
-    mat.fn_801495E8(mMtx);
+    mat.PreMultiply(mMtx);
 
     if (mWord104.bits.mFlag9 != 0) {
         mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
@@ -139,7 +139,7 @@ void D3Anime::fn_80202460() {
     } else {
         mat = ScaleMatrix(1.0f, -1.0f, 1.0f);
     }
-    mat.fn_801495E8(mMtx);
+    mat.PreMultiply(mMtx);
 
     Vector3 verts[4];
     verts[0] = Vector3(0.0f, 0.0f, 0.0f) * mat;
@@ -151,7 +151,7 @@ void D3Anime::fn_80202460() {
     DrawHelper::GetInstance()->mMatrix = mat;
 
     if (mModel != 0) {
-        mModel->fn_801F465C(1);
+        mModel->DrawLayout(1);
     }
 
     DrawHelper::GetInstance()->mUnkA0 = savedLayer;

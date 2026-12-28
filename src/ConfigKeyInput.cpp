@@ -26,16 +26,16 @@ static bool IsPlayerMenu() {
 }
 
 // The next functions ask the pad for a button; isChecked: none is pressed while a menu of the player is open.
-// 0x80121F08
-bool fn_80121F08(int key, int isChecked) {
+// 0x80121F08, name descriptive
+bool PressKey(int key, int isChecked) {
     if (key == atn::Pad::KEY_33 || (isChecked && IsPlayerMenu())) {
         return false;
     }
     return atn::Pad::instance_->Press(atn::Pad::PORT_0, (atn::Pad::Key)key) != 0;
 }
 
-// 0x80121FD4
-bool fn_80121FD4(int key, int isChecked) {
+// 0x80121FD4, name descriptive
+bool RepeatKey(int key, int isChecked) {
     if (key == atn::Pad::KEY_33 || (isChecked && IsPlayerMenu())) {
         return false;
     }
@@ -50,8 +50,8 @@ bool fn_801220A0(int key, int isChecked) {
     return atn::Pad::instance_->fn_800A5584(atn::Pad::PORT_0, (atn::Pad::Key)key) != 0;
 }
 
-// 0x8012216C
-bool fn_8012216C(int key, int isChecked) {
+// 0x8012216C, name descriptive
+bool OnKey(int key, int isChecked) {
     if (key == atn::Pad::KEY_33 || (isChecked && IsPlayerMenu())) {
         return false;
     }
@@ -68,7 +68,7 @@ static inline bool IsAnalog(atn::Pad::AnalogStick stick, float value, int isChec
 
 // 0x80122238: button that attacks if the settings do not let the player attack by himself
 int fn_80122238() {
-    if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
+    if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
         return atn::Pad::KEY_15;
     }
     return SetConfig::GetInstance()->fn_80122280().mUnk0C == 0;
@@ -84,34 +84,34 @@ bool fn_80122288() {
 }
 
 // 0x801222D4
-ConfigKeyInput::ConfigKeyInput() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0.0f), mUnk10(0), mUnk4C(0) {
+CharaPadData::CharaPadData() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0.0f), mUnk10(0), mUnk4C(0) {
     memset(mUnk14, 0, sizeof(mUnk14));
 }
 
 // 0x80122330
-void ConfigKeyInput::fn_80122330(int isReset) {
+void CharaPadData::Update(int isReset) {
     if (isReset) {
         mUnk00 = 0;
         fn_80124BE4();
         fn_8012256C();
         return;
     }
-    if (fn_801240B4(0x11) && fn_80122288()) {
+    if (On(0x11) && fn_80122288()) {
         mUnk00++;
     } else {
         mUnk00 = 0;
     }
-    if (fn_8012216C(fn_80122C70(8), 1) || fn_801220A0(fn_80122C70(8), 1)) {
+    if (OnKey(GetKey(8), 1) || fn_801220A0(GetKey(8), 1)) {
         mUnk04++;
     } else {
         mUnk04 = 0;
     }
-    if (fn_801240B4(3)) {
+    if (On(3)) {
         mUnk08++;
     } else {
         mUnk08 = 0;
     }
-    if (fn_801240B4(7)) {
+    if (On(7)) {
         mUnk4C++;
     } else {
         mUnk4C = 0;
@@ -140,11 +140,11 @@ void ConfigKeyInput::fn_80122330(int isReset) {
 }
 
 // 0x8012256C
-void ConfigKeyInput::fn_8012256C() {
+void CharaPadData::fn_8012256C() {
     for (int i = 0; i < ACTION_NUM; i++) {
         if (mUnk14[i]) {
             mUnk14[i] = 0;
-            if (!fn_801240B4(i)) {
+            if (!On(i)) {
                 mUnk14[i] = 0;
             } else {
                 mUnk14[i] = 1;
@@ -155,7 +155,7 @@ void ConfigKeyInput::fn_8012256C() {
 
 // 0x80122C70
 // The results are values of atn::Pad::Key.
-int ConfigKeyInput::fn_80122C70(int id) const {
+int CharaPadData::GetKey(int id) const {
     if (mUnk14[id]) {
         return 33;
     }
@@ -179,7 +179,7 @@ int ConfigKeyInput::fn_80122C70(int id) const {
         case 6:
             return 4;
         case 7:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 32 : 5;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 32 : 5;
         case 8:
             return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 6 : 9;
         case 9:
@@ -203,7 +203,7 @@ int ConfigKeyInput::fn_80122C70(int id) const {
         case 15:
             return 1;
         case 16:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 14 : 15;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 14 : 15;
         case 17:
             return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 9 : 6;
         case 18:
@@ -214,7 +214,7 @@ int ConfigKeyInput::fn_80122C70(int id) const {
             }
             return fn_80122238();
         case 20:
-            return fn_80122C70(2);
+            return GetKey(2);
         case 21:
             if (SetConfig::GetInstance()->fn_80122280().mUnk10 == 0) {
                 return fn_80122288() ? 9 : 33;
@@ -248,7 +248,7 @@ int ConfigKeyInput::fn_80122C70(int id) const {
         case 35:
             return 4;
         case 36:
-            return fn_80122C70(7);
+            return GetKey(7);
         case 37:
             return 12;
         case 38:
@@ -258,94 +258,94 @@ int ConfigKeyInput::fn_80122C70(int id) const {
             return 4;
         case 40:
         case 42:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 15 : 14;
         case 43:
         case 45:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 13 : 14;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 13 : 14;
         case 44:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? atn::Pad::KEY_7 : atn::Pad::KEY_0;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? atn::Pad::KEY_7 : atn::Pad::KEY_0;
         case 46:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 15 : 14;
         case 48:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 15 : 14;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 15 : 14;
         case 49:
-            if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
+            if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
                 return 0;
             }
             return SetConfig::GetInstance()->fn_80122280().mUnk0C != 0;
         case 50:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 6 : 10;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 6 : 10;
         case 51:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 9 : 31;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 9 : 31;
         case 52:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 7 : 15;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 7 : 15;
         case 53:
-            return atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0) ? 8 : 14;
+            return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 8 : 14;
     }
     return 33;
 }
 
 // 0x801231D0
-int ConfigKeyInput::fn_801231D0(int id) const {
+int CharaPadData::Press(int id) const {
     const Config::PlayerConfig& player = Config::Order()->GetPlayer();
     switch (id) {
         case 4:
-            return fn_80121F08(fn_80122C70(id), 1);
+            return PressKey(GetKey(id), 1);
         case 7:
         case 0x24:
-            if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
-                return fn_80121F08(atn::Pad::KEY_11, 1) || fn_80121F08(fn_80122C70(id), 1);
+            if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
+                return PressKey(atn::Pad::KEY_11, 1) || PressKey(GetKey(id), 1);
             }
-            return fn_80121F08(fn_80122C70(id), 1);
+            return PressKey(GetKey(id), 1);
         case 0x12:
             if (SetConfig::GetInstance()->fn_80122280().mUnk10 == 0) {
-                return fn_8012216C(atn::Pad::KEY_9, 1) && mUnk00 == 10;
+                return OnKey(atn::Pad::KEY_9, 1) && mUnk00 == 10;
             }
-            return fn_8012216C(atn::Pad::KEY_6, 1) && mUnk00 == 10;
+            return OnKey(atn::Pad::KEY_6, 1) && mUnk00 == 10;
         case 0x16:
             switch (SetConfig::GetInstance()->fn_80122280().mUnk08) {
                 case 0:
-                    if (fn_80121F08(fn_80122238(), 1) && fn_801248DC(0) > 0.4f) {
+                    if (PressKey(fn_80122238(), 1) && fn_801248DC(0) > 0.4f) {
                         return 1;
                     }
-                    if (fn_80121F08(fn_80122C70(id), 1) && fn_801248DC(0) > 0.4f) {
+                    if (PressKey(GetKey(id), 1) && fn_801248DC(0) > 0.4f) {
                         return 1;
                     }
                     break;
                 case 1:
-                    if (fn_80121F08(fn_80122238(), 1) && fn_801248DC(0) > 0.4f) {
+                    if (PressKey(fn_80122238(), 1) && fn_801248DC(0) > 0.4f) {
                         return 1;
                     }
                     if (fn_801248DC(0) > 0.4f) {
-                        return (fn_801240B4(7) && fn_80121F08(fn_80122C70(id), 1)) ||
-                               (fn_8012216C(fn_80122C70(id), 1) && fn_801231D0(7));
+                        return (On(7) && PressKey(GetKey(id), 1)) ||
+                               (OnKey(GetKey(id), 1) && Press(7));
                     }
                     break;
             }
             break;
         case 0xB:
-            if (atn::fn_80013404(atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_4, 0)) >
+            if (atn::Fabs(atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_4, 0)) >
                     2.0f &&
                 SetConfig::GetInstance()->fn_801237E0()) {
                 return 1;
             }
-            return fn_80121F08(fn_80122C70(id), 1);
+            return PressKey(GetKey(id), 1);
         case 0xC:
-            if (fn_80121F08(fn_80122C70(1), 1)) {
+            if (PressKey(GetKey(1), 1)) {
                 return 1;
             }
             break;
         case 0xD:
-            if (!fn_80121F08(fn_80122C70(0), 1) && fn_80121FD4(fn_80122C70(0), 1)) {
+            if (!PressKey(GetKey(0), 1) && RepeatKey(GetKey(0), 1)) {
                 return 1;
             }
             break;
         case 0x20:
             if (player.mUnk38) {
-                if (!SetConfig::GetInstance()->fn_801231B8() && !mUnk14[0x16] && fn_8012216C(fn_80122238(), 1)) {
+                if (!SetConfig::GetInstance()->fn_801231B8() && !mUnk14[0x16] && OnKey(fn_80122238(), 1)) {
                     return 1;
                 }
-                return fn_80121F08(fn_80122C70(0x20), 1);
+                return PressKey(GetKey(0x20), 1);
             }
             {
                 float value = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_6, 0);
@@ -355,23 +355,23 @@ int ConfigKeyInput::fn_801231D0(int id) const {
         case 0x21:
             if (player.mUnk38) {
                 if (SetConfig::GetInstance()->fn_801231B8()) {
-                    return !fn_8012216C(atn::Pad::KEY_4, 1);
+                    return !OnKey(atn::Pad::KEY_4, 1);
                 }
-                return !fn_8012216C(fn_80122238(), 1) && !fn_8012216C(atn::Pad::KEY_4, 1);
+                return !OnKey(fn_80122238(), 1) && !OnKey(atn::Pad::KEY_4, 1);
             }
             return atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_6, 0) > 2.0f;
         case 0x23:
-            return fn_8012216C(atn::Pad::KEY_4, 1) && mUnk08 == 8;
+            return OnKey(atn::Pad::KEY_4, 1) && mUnk08 == 8;
         case 8:
             if (SetConfig::GetInstance()->fn_801231C8() == 2) {
-                return fn_801220A0(fn_80122C70(id), 1) && mUnk04 < 7;
+                return fn_801220A0(GetKey(id), 1) && mUnk04 < 7;
             }
-            return fn_80121F08(fn_80122C70(id), 1);
+            return PressKey(GetKey(id), 1);
         case 0x2F:
-            return fn_80121F08(atn::Pad::KEY_6, 1) || fn_80121F08(atn::Pad::KEY_9, 1);
+            return PressKey(atn::Pad::KEY_6, 1) || PressKey(atn::Pad::KEY_9, 1);
         case 0x10:
             {
-                atn::Pad::Key key = (atn::Pad::Key)fn_80122C70(id);
+                atn::Pad::Key key = (atn::Pad::Key)GetKey(id);
                 return atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, key) != 0;
             }
         case 0x27:
@@ -381,31 +381,31 @@ int ConfigKeyInput::fn_801231D0(int id) const {
                     return 0;
                 case 1:
                 case 2:
-                    return fn_80121F08(fn_80122C70(id), 1);
+                    return PressKey(GetKey(id), 1);
                 default:
                     return 0;
             }
         case 0x2B:
         case 0x2D:
-            return fn_80121F08(fn_80122C70(id), 0);
+            return PressKey(GetKey(id), 0);
         default:
-            return fn_80121F08(fn_80122C70(id), 1);
+            return PressKey(GetKey(id), 1);
     }
     return 0;
 }
 
 // 0x801237F0
-int ConfigKeyInput::fn_801237F0(int id) const {
+int CharaPadData::Repeat(int id) const {
     switch (id) {
         case 4:
-            return fn_80121FD4(fn_80122C70(id), 1);
+            return RepeatKey(GetKey(id), 1);
         case 0x12:
             if (SetConfig::instance_->mUnk24.mUnk10 == 0) {
-                return fn_8012216C(atn::Pad::KEY_9, 1) && mUnk00 == 10;
+                return OnKey(atn::Pad::KEY_9, 1) && mUnk00 == 10;
             }
-            return fn_8012216C(atn::Pad::KEY_6, 1) && mUnk00 == 10;
+            return OnKey(atn::Pad::KEY_6, 1) && mUnk00 == 10;
         case 0x23:
-            return fn_8012216C(atn::Pad::KEY_4, 1) && mUnk08 == 8;
+            return OnKey(atn::Pad::KEY_4, 1) && mUnk08 == 8;
         case 0x27:
         case 0x28:
             switch (SetConfig::instance_->mUnk78.mUnk08) {
@@ -415,17 +415,17 @@ int ConfigKeyInput::fn_801237F0(int id) const {
                 default:
                     return 0;
             }
-            return fn_80121FD4(fn_80122C70(id), 1);
+            return RepeatKey(GetKey(id), 1);
         default:
-            return fn_80121FD4(fn_80122C70(id), 1);
+            return RepeatKey(GetKey(id), 1);
     }
 }
 
 // 0x80123C7C
-int ConfigKeyInput::fn_80123C7C(int id) const {
+int CharaPadData::fn_80123C7C(int id) const {
     switch (id) {
         case 4:
-            return fn_801220A0(fn_80122C70(id), 1);
+            return fn_801220A0(GetKey(id), 1);
         case 0x12:
             if (SetConfig::instance_->mUnk24.mUnk10 == 0) {
                 return fn_801220A0(atn::Pad::KEY_9, 1);
@@ -442,30 +442,30 @@ int ConfigKeyInput::fn_80123C7C(int id) const {
                 default:
                     return SetConfig::instance_->mUnk78.mUnk08 == 0;
             }
-            return fn_801220A0(fn_80122C70(id), 1);
+            return fn_801220A0(GetKey(id), 1);
         default:
-            return fn_801220A0(fn_80122C70(id), 1);
+            return fn_801220A0(GetKey(id), 1);
     }
 }
 
 // 0x801240B4
-int ConfigKeyInput::fn_801240B4(int id) const {
+int CharaPadData::On(int id) const {
     switch (id) {
         case 4:
-            return fn_8012216C(fn_80122C70(id), 1);
+            return OnKey(GetKey(id), 1);
         case 7:
         case 0x24:
-            if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
-                return fn_8012216C(atn::Pad::KEY_11, 1) || fn_8012216C(fn_80122C70(id), 1);
+            if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
+                return OnKey(atn::Pad::KEY_11, 1) || OnKey(GetKey(id), 1);
             }
-            return fn_8012216C(fn_80122C70(id), 1);
+            return OnKey(GetKey(id), 1);
         case 0x12:
             if (SetConfig::instance_->mUnk24.mUnk10 == 0) {
-                return fn_8012216C(atn::Pad::KEY_9, 1) && mUnk00 >= 10;
+                return OnKey(atn::Pad::KEY_9, 1) && mUnk00 >= 10;
             }
-            return fn_8012216C(atn::Pad::KEY_6, 1) && mUnk00 >= 10;
+            return OnKey(atn::Pad::KEY_6, 1) && mUnk00 >= 10;
         case 0x23:
-            return fn_8012216C(atn::Pad::KEY_4, 1) && mUnk08 >= 8;
+            return OnKey(atn::Pad::KEY_4, 1) && mUnk08 >= 8;
         case 0x27:
         case 0x28:
             switch (SetConfig::instance_->mUnk78.mUnk08) {
@@ -475,14 +475,14 @@ int ConfigKeyInput::fn_801240B4(int id) const {
                 default:
                     return 0;
             }
-            return fn_8012216C(fn_80122C70(id), 1);
+            return OnKey(GetKey(id), 1);
         default:
-            return fn_8012216C(fn_80122C70(id), 1);
+            return OnKey(GetKey(id), 1);
     }
 }
 
 // 0x8012476C
-int ConfigKeyInput::fn_8012476C(int id) const {
+int CharaPadData::fn_8012476C(int id) const {
     if (id == 0x22) {
         if (SetConfig::instance_->mUnk04 == 0) {
             return IsAnalog(atn::Pad::ANALOG_STICK_4, 2.0f, 1);
@@ -493,12 +493,12 @@ int ConfigKeyInput::fn_8012476C(int id) const {
 }
 
 // 0x801248DC
-float ConfigKeyInput::fn_801248DC(atn::Vector3* rotation) const {
+float CharaPadData::fn_801248DC(atn::Vector3* rotation) const {
     atn::Vector3 stick;
     stick.x = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
     stick.y = 0.0f;
     stick.z = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
-    float length = stick.fn_8000D3A4();
+    float length = stick.GetLength();
     if (rotation != 0) {
         atn::DirectionToRotation(stick);
         stick.y = mUnk0C - stick.y;
@@ -508,22 +508,22 @@ float ConfigKeyInput::fn_801248DC(atn::Vector3* rotation) const {
 }
 
 // 0x80124B60
-int ConfigKeyInput::fn_80124B60() const {
+int CharaPadData::IsPadDisable() const {
     return IsPlayerMenu();
 }
 
 // 0x80124BE4
-void ConfigKeyInput::fn_80124BE4() {
+void CharaPadData::fn_80124BE4() {
     mUnk0C = atn::RenderManager::instance_->GetCamera().fn_80116E6C().y;
     mUnk10 = 0;
 }
 
 // 0x80124BFC
-void ConfigKeyInput::fn_80124BFC(int key, int lock) {
+void CharaPadData::fn_80124BFC(int key, int lock) {
     for (int i = 0; i < ACTION_NUM; i++) {
         unsigned char old = mUnk14[i];
         mUnk14[i] = 0;
-        if (key == fn_80122C70(i)) {
+        if (key == GetKey(i)) {
             mUnk14[i] = lock;
         } else {
             mUnk14[i] = old;
@@ -584,66 +584,66 @@ static ButtonTexture sButtonTextures[BUTTON_NUM] = {
 };
 
 // 0x80124C6C
-atn::Vector4 ConfigKeyInput::fn_80124C6C(int id) const {
+atn::Vector4 CharaPadData::GetButtonUv(int id) const {
     switch (id) {
         case 0:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_A].mUV
                        : sButtonTextures[BUTTON_CLASSIC_A].mUV;
         case 1:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_B].mUV
                        : sButtonTextures[BUTTON_CLASSIC_B].mUV;
         case 2:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_A].mUV
                        : sButtonTextures[BUTTON_CLASSIC_A].mUV;
         case 4:
             if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
                 return sButtonTextures[BUTTON_NONE].mUV;
             }
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_A].mUV
                        : sButtonTextures[BUTTON_CLASSIC_A].mUV;
         case 0x10:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_MINUS].mUV
                        : sButtonTextures[BUTTON_CLASSIC_X].mUV;
         case 7:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_B].mUV
                        : sButtonTextures[BUTTON_CLASSIC_R].mUV;
         case 8:
             if (SetConfig::instance_->mUnk24.mUnk10 == 0) {
-                return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+                return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_C].mUV
                        : sButtonTextures[BUTTON_CLASSIC_L].mUV;
             }
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_Z].mUV
                        : sButtonTextures[BUTTON_CLASSIC_ZL].mUV;
         case 0x27:
         case 0x29:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_A].mUV
                        : sButtonTextures[BUTTON_CLASSIC_A].mUV;
         case 0x28:
         case 0x2A:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_PLUS].mUV
                        : sButtonTextures[BUTTON_CLASSIC_Y].mUV;
         case 0x2B:
             return sButtonTextures[BUTTON_PLUS].mUV;
         case 0x30:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_PLUS].mUV
                        : sButtonTextures[BUTTON_CLASSIC_Y].mUV;
         case 0x32:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_C].mUV
                        : sButtonTextures[BUTTON_CLASSIC_L].mUV;
         case 0x33:
-            return atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0) == 0
+            return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_Z].mUV
                        : sButtonTextures[BUTTON_CLASSIC_ZL].mUV;
     }

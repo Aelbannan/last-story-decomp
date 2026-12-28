@@ -55,11 +55,11 @@ bool D2AMpMenuCockpit::Query() {
     if (IsChildTaskAllQueried()) {
         mLayouts.SetTaskPause(0);
         mHealer->SetLoop(0);
-        mHealer->fn_803D213C();
+        mHealer->SetTimerEnd();
         mMagician->SetLoop(0);
-        mMagician->fn_803D213C();
+        mMagician->SetTimerEnd();
         mPopup->SetLoop(0);
-        mPopup->fn_803D213C();
+        mPopup->SetTimerEnd();
         mPopup->SetTimerStep(0.75f);
         return true;
     }
@@ -176,10 +176,10 @@ void D2AMpMenuCockpit::Draw() {
 }
 
 void D2AMpMenuCockpit::fn_804B5B10() {
-    if (lbl_8087F610->fn_804EB874() == 0) {
+    if (lbl_8087F610->GetMyPlayerInfo() == 0) {
         return;
     }
-    int team = lbl_8087F610->fn_804EB874()->mTeam;
+    int team = lbl_8087F610->GetMyPlayerInfo()->mTeam;
     if (lbl_8087F610->GetMode() == GAME_MODE_PLAYER && lbl_8087F610->GetUnk50C() < 5) {
         // Crowns of the first two places; the result is sorted by the points.
         atn::static_vector<PlayerInfo, PLAYER_MAX>& players = lbl_8087F610->GetResult()->mPlayers;
@@ -234,9 +234,9 @@ void D2AMpMenuCockpit::fn_804B5B10() {
                     mName[i]->GetVars().SetVariablePos("basePoint", screen.x, 0);
                     mName[i]->GetVars().SetVariablePos("basePoint", screen.y, 1);
                     mName[i]->GetVars().SetVariableString(
-                        "name", lbl_8087F610->fn_804EB484(player) ? lbl_8087F86C->GetText(304) : member->mName);
+                        "name", lbl_8087F610->IsComPlayer(player) ? lbl_8087F86C->GetText(304) : member->mName);
                     mName[i]->GetVars().SetVariableString(
-                        "nameSub", lbl_8087F610->fn_804EB484(player) ? lbl_8087F86C->GetText(304) : member->mName);
+                        "nameSub", lbl_8087F610->IsComPlayer(player) ? lbl_8087F86C->GetText(304) : member->mName);
                     if (team == 1) {
                         mName[i]->SetVColorRGB("nameColor", 255.0f, 120.0f, 120.0f);
                     } else {
@@ -263,7 +263,7 @@ void D2AMpMenuCockpit::fn_804B6204(int time) {
     atn::D2A_Task::Play(mPoint, 1.0f, 0);
     wchar_t text[256] = {0};
     atn::swprintf(text, L"%02d", time % 60);
-    mPoint->fn_801F4CB4("string0040(1)", time / 60, 0);
+    mPoint->SetVInt("string0040(1)", time / 60, 0);
     mPoint->GetVars().SetVariableString("string0041(1)", text);
     if (lbl_8087F610->IsLastMinute()) {
         mPoint->SetVColor("col0040", 0xFFFF0000);
@@ -324,9 +324,9 @@ void D2AMpMenuCockpit::fn_804B67E4(int no) {
 }
 
 void D2AMpMenuCockpit::fn_804B691C() {
-    mHealer->fn_803D213C();
-    mMagician->fn_803D213C();
-    mPopup->fn_803D213C();
+    mHealer->SetTimerEnd();
+    mMagician->SetTimerEnd();
+    mPopup->SetTimerEnd();
 }
 
 void D2AMpMenuCockpit::fn_804B6944() {

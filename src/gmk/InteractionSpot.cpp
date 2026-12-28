@@ -42,7 +42,7 @@ void InteractionSpot::Slot8() {
     if (mUnk114[1] == 0) {
         mUnk114[1] = scene->FindConnectFirst(mUnk114[0]);
     }
-    mUnk10C = scene->fn_803C1560(mUnk114[0]->mPosition, 0, 0, 0, -1.0f, 1);
+    mUnk10C = scene->FindMovePoint(mUnk114[0]->mPosition, 0, 0, 0, -1.0f, 1);
     fn_8042952C(0);
 }
 
@@ -71,7 +71,7 @@ void InteractionSpot::LoopExecute() {
         }
         if (mUnkF8[0] != 0) {
             mUnk11C = GetNearestPoint(mUnkF8[0]);
-            mUnkF8[0]->fn_80170F20(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
+            mUnkF8[0]->MoveToPosition(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
             mUnkF8[0]->mAIData.mUnkE0_8000 = 1;
             fn_8042952C(2);
         }
@@ -81,13 +81,13 @@ void InteractionSpot::LoopExecute() {
             fn_8042952C(11);
         } else if (mUnkF8[0]->mPointMove.mUnk2C != 0) {
             mUnk11C = !mUnk11C;
-            mUnkF8[0]->fn_80170F20(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
+            mUnkF8[0]->MoveToPosition(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
             fn_8042952C(3);
         } else {
             int nearest = GetNearestPoint(mUnkF8[0]);
             if (mUnk11C != nearest) {
                 mUnk11C = nearest;
-                mUnkF8[0]->fn_80170F20(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
+                mUnkF8[0]->MoveToPosition(mUnk114[mUnk11C]->mPosition, 0x48, mRotation.y, 3.0f);
             }
         }
         break;
@@ -159,9 +159,9 @@ CharaTask* InteractionSpot::fn_8042917C(CharaTask* exclude) {
         atn::Vector3 diff = mUnk114[nearest]->mPosition - npc->mPosition;
         float distSq = diff.GetSquareLength();
         if (distSq < 22500.0f && distSq > bestDistSq) {
-            diff.fn_800F7FF0();
-            atn::Vector3 dir = npc->fn_8014052C();
-            if (diff.fn_801A03E8(dir) > 0.70710677f) {
+            diff.Normalize();
+            atn::Vector3 dir = npc->GetFront();
+            if (diff.Dot(dir) > 0.70710677f) {
                 bestDistSq = distSq;
                 best = npc;
             }

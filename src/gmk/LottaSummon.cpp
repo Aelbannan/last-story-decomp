@@ -102,7 +102,7 @@ void LottaSummon::LoopExecute() {
             if (player != 0) {
                 if ((player->mPosition - mPosition).GetSquareLength() < 16.0f * 16.0f) {
                     if (GameTask::instance_ != 0) {
-                        GameTask::instance_->fn_803750E4(0x1BD);
+                        GameTask::instance_->SetGlobalFlagOnce(0x1BD);
                     }
                     if (!player->GetUnk12A7_40() && !player->IsUnkM() && !player->GetUnk12A4_80()) {
                         GameUI* ui = GameUI::instance_;
@@ -134,9 +134,9 @@ void LottaSummon::LoopExecute() {
                             float sqLen = dir.GetSquareLength();
                             if (!(sqLen >= 16.0f * 16.0f)) {
                                 if (!(fabsf(sqLen) < FLT_EPSILON) && sqLen > 2.0f * 2.0f) {
-                                    dir.fn_800F7FF0();
+                                    dir.Normalize();
                                 } else {
-                                    dir = -player->fn_8014052C();
+                                    dir = -player->GetFront();
                                 }
                                 player->fn_8016B8D4(dir, 1, 0, 0);
                             }
@@ -198,7 +198,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             }
         }
         if (mUnk134 != 0) {
-            mUnk134->fn_80155A88(mPosition - atn::Vector3(0.0f, 50.0f, 0.0f), 0);
+            mUnk134->StartBackStep(mPosition - atn::Vector3(0.0f, 50.0f, 0.0f), 0);
             if (BattleTask::instance_ != 0) {
                 BattleTask::instance_->fn_8010653C(mUnk134, &mUnk134->mModel);
             }
@@ -230,7 +230,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
                 mUnk134->mPosition = mPosition - atn::Vector3(0.0f, 50.0f, 0.0f);
                 mUnk134->mRotation = mRotation;
                 mUnk134->mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
-                mUnk134->fn_80155A88(mPosition, 0);
+                mUnk134->StartBackStep(mPosition, 0);
                 if (BattleTask::instance_ != 0) {
                     BattleTask::instance_->fn_8010653C(mUnk134, &mUnk134->mModel);
                 }

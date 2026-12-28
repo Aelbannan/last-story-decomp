@@ -156,7 +156,7 @@ GraphicsDevice::GraphicsDevice()
       mProjection(0), mDescriptor(0), mTextureCache(0), mOldCallback(0) {}
 
 inline void GraphicsDevice::InitGX() {
-    fn_80075DEC();
+    ResetViewport();
 
     unsigned short lineNum = GXSetDispCopyYScale(GXGetYScaleFactor(mRenderMode.efbHeight, mRenderMode.xfbHeight));
     GXSetDispCopySrc(0, 0, mRenderMode.fbWidth, mRenderMode.efbHeight);
@@ -246,11 +246,9 @@ int GraphicsDevice::fn_800713D4(int width, int height) {
     mHeight = mRenderMode.efbHeight;
 
     unsigned long size = ((mode->fbWidth + 15) & 0xFFF0) * mode->xfbHeight * 2;
-    mFifoBuffer = MemoryManager::Instance()->fn_800838B8(0x80000, 0x20, MEMORY_TAG_1, "", "", 0);
-    mFrameBuffers[0] = static_cast<unsigned char*>(
-        MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0));
-    mFrameBuffers[1] = static_cast<unsigned char*>(
-        MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0));
+    mFifoBuffer = MemoryManager::Instance()->Alloc(0x80000, 0x20, MEMORY_TAG_1, "", "", 0);
+    mFrameBuffers[0] = MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
+    mFrameBuffers[1] = MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_6, "", "", 0, 0);
     memset(mFifoBuffer, 0, 0x80000);
     memset(mFrameBuffers[0], 0, size);
     memset(mFrameBuffers[1], 0, size);
@@ -293,7 +291,7 @@ void GraphicsDevice::fn_8007192C() {
     }
     GXSetDispCopyGamma(RenderConfig::Order()->mDebugParam.mUnk030);
     GXSetCopyClear(ToGXColor(mClearColor), mClearDepth);
-    fn_80075DEC();
+    ResetViewport();
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
 }
@@ -390,7 +388,7 @@ inline void GraphicsDevice::SetTextureCache(ITextureCacheManager* textureCache) 
 void GraphicsDevice::SetDefaultState() {
     fn_80074EC8(0, 0, 0, 0, 0);
     mDescriptor = 0;
-    fn_80075DEC();
+    ResetViewport();
     fn_8009BF3C(0, 0, 0, Color(1.0f, 1.0f, 1.0f, 1.0f));
     for (int i = 0; i < GX_MAX_TEXMAP; i++) {
         mTextures[i] = 0;
@@ -446,7 +444,7 @@ void GraphicsDevice::SetDefaultState() {
     GXLoadTexMtxImm(identity.m, GX_IDENTITY, GX_MTX_3x4);
     GXLoadTexMtxImm(identity.m, GX_PTIDENTITY, GX_MTX_3x4);
 
-    fn_80075DEC();
+    ResetViewport();
     GXSetCoPlanar(GX_FALSE);
     GXSetCullMode(GX_CULL_BACK);
     GXSetClipMode(GX_CLIP_ENABLE);
@@ -538,7 +536,7 @@ void GraphicsDevice::SetDefaultState() {
     mState.mDepthWrite = 1;
     mState.mUpdate = 3;
     mChanged.mBits = (1 << STATE_TYPE_NUM) - 1;
-    fn_800761A8();
+    ApplyRenderStates();
 }
 
 inline void GraphicsDevice::SetBlendFactors(int src, int dst) {
@@ -548,7 +546,7 @@ inline void GraphicsDevice::SetBlendFactors(int src, int dst) {
     mChanged.mBits |= GetChange(mOldState, mState, STATE_TYPE_5);
 }
 
-void GraphicsDevice::fn_80072914(int blend) {
+void GraphicsDevice::SetBlendMode(int blend) {
     switch (blend) {
     case 0:
         SetBlendFactors(4, 5);
@@ -817,7 +815,7 @@ TevState::TevState(const MaterialChunk* material, int fixedCoords)
 // Selects a texture for one of the maps. Inlined in 0x80073A6C, 0x800742C8 and 0x800748D8; the name is descriptive.
 static inline void SetTexture(int map, const GXTexObj* texture) {
     GraphicsDevice& device = *GraphicsDevice::instance_;
-    device.fn_800763FC(texture, map);
+    device.LoadTexObj(texture, map);
 }
 
 // 0x80073194: adds the picture that a light throws on the ground, for example the shadow of the clouds.
@@ -848,7 +846,7 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light) {
         angle = math::DegreeToRadian(light->mUnk1C);
         offset = light->mUnk30;
     }
-    GraphicsDevice::Order()->fn_800763C0(map, texture);
+    GraphicsDevice::Order()->SetTexture(map, texture);
 
     Matrix3x4 matrix;
     Matrix3x4 rotation;
@@ -877,13 +875,13 @@ void fn_80073194(TevState& state, int flags, CoverageMap* light) {
     } else {
         Camera lightCamera;
         lightCamera.SetProjection(Camera::CAM_PROJECTION_1);
-        direction.fn_800F7FF0();
+        direction.Normalize();
         Vector3 target = Vector3(position.x, 0.0f, position.y) + offset;
         Vector3 eye = target - direction * 100.0f;
         Vector3 up(0.0f, 1.0f, 0.0f);
-        if (fabsf(direction.fn_801A03E8(Vector3(0.0f, 1.0f, 0.0f))) > 0.99f) {
+        if (fabsf(direction.Dot(Vector3(0.0f, 1.0f, 0.0f))) > 0.99f) {
             up = Vector3(0.0f, 0.0f, 1.0f);
-            if (fabsf(direction.fn_801A03E8(Vector3(0.0f, 0.0f, 1.0f))) > 0.99f) {
+            if (fabsf(direction.Dot(Vector3(0.0f, 0.0f, 1.0f))) > 0.99f) {
                 up = Vector3(1.0f, 0.0f, 0.0f);
             }
         }
@@ -1053,7 +1051,7 @@ void fn_80073A6C(TevState& state, int flags) {
 static inline Matrix3x4 GetNormalMatrix(const Matrix3x4& matrix) {
     Matrix3x4 result;
     PSMTXInvXpose(matrix.m, result.m);
-    result.fn_8010F668();
+    result.ClearTranslation();
     return result;
 }
 
@@ -1184,7 +1182,7 @@ void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags
         }
         texture = &sPetrify;
     }
-    GraphicsDevice::Order()->fn_800763C0(map, texture);
+    GraphicsDevice::Order()->SetTexture(map, texture);
 
     const Camera& camera = RenderManager::Order()->mCamera;
     Matrix3x4 light;
@@ -1410,11 +1408,11 @@ void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Cover
     GXSetNumTevStages(state.mStageNum);
 }
 
-void GraphicsDevice::fn_80075DEC() {
-    fn_80075F58(0, 0, mWidth, mHeight);
+void GraphicsDevice::ResetViewport() {
+    SetViewport(0, 0, mWidth, mHeight);
 }
 
-void GraphicsDevice::fn_80075F58(int x, int y, int width, int height) {
+void GraphicsDevice::SetViewport(int x, int y, int width, int height) {
     mViewportX = x;
     mViewportY = y;
     mViewportWidth = width;
@@ -1468,7 +1466,7 @@ static const GXBlendFactor sBlendFactors[] = {GX_BL_ZERO,     GX_BL_ONE,        
                                               GX_BL_DSTCLR,   GX_BL_INVDSTCLR};
 static const GXCullMode sCullModes[] = {GX_CULL_NONE, GX_CULL_BACK, GX_CULL_FRONT};
 
-void GraphicsDevice::fn_800761A8() {
+void GraphicsDevice::ApplyRenderStates() {
     for (int i = 0; i < STATE_TYPE_NUM; i++) {
         if ((mChanged.mBits & (1 << i)) == 0) {
             continue;
@@ -1524,15 +1522,15 @@ void GraphicsDevice::fn_800761A8() {
     mChanged.mBits = 0;
 }
 
-void GraphicsDevice::fn_800763C0(int map, const Texture* texture) {
+void GraphicsDevice::SetTexture(int map, const Texture* texture) {
     const GXTexObj* object = 0;
     if (texture != 0) {
         object = &texture->mTexObj;
     }
-    fn_800763FC(object, map);
+    LoadTexObj(object, map);
 }
 
-void GraphicsDevice::fn_800763FC(const GXTexObj* texture, int map) {
+void GraphicsDevice::LoadTexObj(const GXTexObj* texture, int map) {
     if (mTextures[map] != texture) {
         mTextures[map] = texture;
         if (texture != 0) {
@@ -1553,13 +1551,13 @@ void GraphicsDevice::fn_8007642C(int index, const Light* light) {
     if (index == 0) {
         Vector3 position(0.0f, 0.0f, 0.0f);
         Vector3 direction(4.0f, 4.0f, 4.0f);
-        direction.fn_800F7FF0();
+        direction.Normalize();
         Vector3 lightDirection = light->mDirection;
         const GXColor white = {255, 255, 255, 255};
         Vector3 farPosition = -lightDirection * 1000000.0f;
         position = farPosition * view;
         direction = -lightDirection;
-        direction.fn_800F7FF0();
+        direction.Normalize();
 
         GXLightObj diffuse;
         GXLightObj highlight;
@@ -1572,8 +1570,8 @@ void GraphicsDevice::fn_8007642C(int index, const Light* light) {
         Matrix3x4 normalMatrix = GetRotationMatrix(view);
         PSMTXInverse(normalMatrix.m, normalMatrix.m);
         PSMTXTranspose(normalMatrix.m, normalMatrix.m);
-        direction.fn_80011410(normalMatrix);
-        direction.fn_800F7FF0();
+        direction.Transform(normalMatrix);
+        direction.Normalize();
         GXInitLightColor(&highlight, white);
         GXInitSpecularDir(&highlight, -direction.x, -direction.y, -direction.z);
         GXInitLightAttn(&highlight, 0.0f, 0.0f, 1.0f, 8.0f, 0.0f, -7.0f);

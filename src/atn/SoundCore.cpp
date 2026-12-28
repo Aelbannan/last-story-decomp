@@ -66,7 +66,7 @@ void Sound3dListener::Update(const Vector3& position, const Vector3& rotation) {
     mPosition = position;
     mRotation = rotation;
     Vector3 forward(0.0f, 0.0f, 1.0f);
-    forward.fn_80011410(RotMatrixY(mRotation.y));
+    forward.Transform(RotMatrixY(mRotation.y));
     Matrix3x4 matrix;
     matrix = LookAtMatrix(mPosition, mPosition + forward, Vector3(0.0f, 1.0f, 0.0f));
     mListener.SetMatrix((const nw4r::math::MTX34&)matrix);
@@ -111,7 +111,7 @@ SoundCore::~SoundCore() {
     fn_800C82A0(true);
 }
 
-bool SoundCore::fn_800C8278() const {
+bool SoundCore::IsFree() const {
     return mRefCount <= 0 && !mHandle.IsAttachedSound();
 }
 
@@ -138,7 +138,7 @@ void SoundCore::fn_800C82FC() {
 }
 
 void SoundCore::fn_800C8780(const char* name) {
-    unsigned int sound = AudioDevice::Order()->fn_80049B74(name);
+    unsigned int sound = AudioDevice::Order()->GetSoundId(name);
     if (sound != 0) {
         nw4r::snd::SoundStartable::StartInfo info;
         info.enableFlag = 0;
@@ -163,7 +163,7 @@ void SoundCore::fn_800C8780(const char* name) {
         fn_800CA798(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
-        if (AudioDevice::Order()->fn_80049B2C(sound)) {
+        if (AudioDevice::Order()->IsStreamSound(sound)) {
             mFlags |= 8;
         }
     } else {
@@ -172,7 +172,7 @@ void SoundCore::fn_800C8780(const char* name) {
 }
 
 void SoundCore::fn_800C8BA4(const char* name, const Vector3& position) {
-    unsigned int sound = AudioDevice::Order()->fn_80049B74(name);
+    unsigned int sound = AudioDevice::Order()->GetSoundId(name);
     if (sound != 0) {
         fn_800CA7E8(position);
         mActor.mStartOffset = mStartOffset;
@@ -192,7 +192,7 @@ void SoundCore::fn_800C8BA4(const char* name, const Vector3& position) {
         SetStartOffset(0);
         mSoundId = sound;
         mFlags |= 2;
-        if (AudioDevice::Order()->fn_80049B2C(sound)) {
+        if (AudioDevice::Order()->IsStreamSound(sound)) {
             mFlags |= 8;
         }
     } else {
@@ -224,13 +224,13 @@ void SoundCore::fn_800C9010(unsigned int sound) {
     fn_800CA798(0.0f, 0);
     SetStartOffset(0);
     mSoundId = sound;
-    if (AudioDevice::Order()->fn_80049B2C(sound)) {
+    if (AudioDevice::Order()->IsStreamSound(sound)) {
         mFlags |= 8;
     }
 }
 
 void SoundCore::PrepareSound(const char* name) {
-    unsigned int sound = AudioDevice::Order()->fn_80049B74(name);
+    unsigned int sound = AudioDevice::Order()->GetSoundId(name);
     if (sound != 0) {
         nw4r::snd::SoundStartable::StartInfo info;
         info.enableFlag = 0;
@@ -255,7 +255,7 @@ void SoundCore::PrepareSound(const char* name) {
         fn_800CA798(0.0f, 0);
         SetStartOffset(0);
         mSoundId = sound;
-        if (AudioDevice::Order()->fn_80049B2C(sound)) {
+        if (AudioDevice::Order()->IsStreamSound(sound)) {
             mFlags |= 8;
         }
     } else {
@@ -264,7 +264,7 @@ void SoundCore::PrepareSound(const char* name) {
 }
 
 void SoundCore::fn_800C97F8(const char* name, const Vector3& position) {
-    unsigned int sound = AudioDevice::Order()->fn_80049B74(name);
+    unsigned int sound = AudioDevice::Order()->GetSoundId(name);
     if (sound != 0) {
         fn_800CA7E8(position);
         mActor.mStartOffset = mStartOffset;
@@ -284,7 +284,7 @@ void SoundCore::fn_800C97F8(const char* name, const Vector3& position) {
         SetStartOffset(0);
         mSoundId = sound;
         mFlags |= 2;
-        if (AudioDevice::Order()->fn_80049B2C(sound)) {
+        if (AudioDevice::Order()->IsStreamSound(sound)) {
             mFlags |= 8;
         }
     } else {
@@ -316,7 +316,7 @@ void SoundCore::fn_800C9C64(unsigned int sound) {
     fn_800CA798(0.0f, 0);
     SetStartOffset(0);
     mSoundId = sound;
-    if (AudioDevice::Order()->fn_80049B2C(sound)) {
+    if (AudioDevice::Order()->IsStreamSound(sound)) {
         mFlags |= 8;
     }
 }
@@ -526,7 +526,7 @@ void SoundCore::SetStreamTrackVolume(int track, float volume, int frame) {
 }
 
 float SoundCore::fn_800CACEC() const {
-    if (fn_800C8278() || (mFlags & 8) != 8) {
+    if (IsFree() || (mFlags & 8) != 8) {
         return 0.0f;
     }
     nw4r::snd::StrmSoundHandle strm(&mHandle);

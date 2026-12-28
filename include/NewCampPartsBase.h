@@ -93,7 +93,7 @@ public:
 
         // Inlined in 0x801D19F0; the name is descriptive.
         bool IsFinished() const {
-            if (mUnk00.mChunk != 0 && mUnk50 < mUnk00.fn_800A08D4()) {
+            if (mUnk00.mChunk != 0 && mUnk50 < mUnk00.GetLastFrame()) {
                 return false;
             }
             return true;
@@ -152,22 +152,22 @@ public:
     // Puts one part on its building of a locator set.
     void fn_8050FE48(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name);
     void fn_8050FC08(int num, Unk54* motions, const MotionName* names);  // requests the files of the motions
-    void fn_8051125C(LayoutPart* part, atn::D3Anime* anime, atn::Vector3 offset, atn::Vector3 scale,
-                     const char* locator);
-    void fn_805112AC(LayoutPart* part, atn::D3AnimeInstance* anime, atn::Vector3 offset, atn::Vector3 scale,
-                     const char* locator);
+    void PlaceAnime(LayoutPart* part, atn::D3Anime* anime, atn::Vector3 offset, atn::Vector3 scale,
+                    const char* locator);  // 0x8051125C, name descriptive
+    void PlaceAnime(LayoutPart* part, atn::D3AnimeInstance* anime, atn::Vector3 offset, atn::Vector3 scale,
+                    const char* locator);  // 0x805112AC, name descriptive
     // Puts a layout on a node of the building of a part. T is D3AnimeInstance at 0x8051202C and D3Anime at 0x80512478.
     template <class T>
     void SetAnimePlace(LayoutPart* part, T* anime, atn::Vector3 offset, atn::Vector3 scale, const char* locator);
     // Show the cursor on a place of a layout.
     void fn_805118B8(atn::D2A_Task* task, const char* name, LayoutPart* part, const atn::D2ARect* rect, int isDecided);
-    void fn_805119CC(atn::D2A_TaskInstanceBase<32, 8>* task, const char* name, LayoutPart* part,
-                     const atn::D2ARect* rect, int isDecided);
+    void SetPartCursor(atn::D2A_TaskInstanceBase<32, 8>* task, const char* name, LayoutPart* part,
+                       const atn::D2ARect* rect, int isDecided);  // 0x805119CC, name descriptive
     // Move the cursor +0x80 with up and down (0x80510D68) or left and right (0x80510E98) and play a sound.
     void fn_80510D68(int loop, int sound);
     void fn_80510E98(int loop, int sound);
     void fn_80510FBC(int loop, int sound);  // 0x80510FBC: up and down, left and right by +0x8C
-    bool fn_8050FD24();  // true if this is the current page of the NewCampTask
+    bool IsActivePage();  // 0x8050FD24, name descriptive: true if this is the current page of the NewCampTask
 
     NewCampTask* mUnk48;             // +0x48, the parent
     int mUnk4C;                      // +0x4C, number of parts in +0x50 and handles in +0x54
@@ -195,9 +195,9 @@ public:
 
 // Helpers of the camp menu. Whether they are static members is unknown.
 // Start a layout. The arguments are visible, first frame, loop and speed.
-void fn_805113EC(atn::D3Anime* anime, int visible, float timer, int loop, float step);
-void fn_805114D8(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);
-void fn_805115D4(atn::D2A_Task* task, int visible, float timer, int loop, float step);
+void StartLayoutAnime(atn::D3Anime* anime, int visible, float timer, int loop, float step);  // 0x805113EC, name descriptive
+void StartLayoutAnime(atn::D3AnimeInstance* anime, int visible, float timer, int loop, float step);  // 0x805114D8, name descriptive
+void StartLayoutAnime(atn::D2A_Task* task, int visible, float timer, int loop, float step);  // 0x805115D4, name descriptive
 // Show level, HP, experience and tension of a character; isFull: the HP are those of the level.
 void fn_80511AE0(atn::D2A_Task* task, CharaStatus* status, int playerType, int isFull);
 void fn_80511DA0(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int playerType, int isFull);

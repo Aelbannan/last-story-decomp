@@ -61,8 +61,8 @@ bool AABB::fn_8006FAB0(float* distance, const Vector3& origin, const Vector3& di
     Vector3 point = origin;
     bool found = false;
     for (int i = 0; i < 6 && !found; i++) {
-        float slope = planes[i].mNormal.fn_801A03E8(direction);
-        float side = planes[i].mDistance + planes[i].mNormal.fn_801A03E8(origin);
+        float slope = planes[i].mNormal.Dot(direction);
+        float side = planes[i].mDistance + planes[i].mNormal.Dot(origin);
         if (fabsf(side) < FLT_EPSILON) {
             return true;
         }
@@ -73,7 +73,7 @@ bool AABB::fn_8006FAB0(float* distance, const Vector3& origin, const Vector3& di
                 found = true;
                 for (int j = 0; j < 6 && found; j++) {
                     if (j != i) {
-                        found = 0.00015 + (planes[j].mDistance + planes[j].mNormal.fn_801A03E8(point)) >= 0.0;
+                        found = 0.00015 + (planes[j].mDistance + planes[j].mNormal.Dot(point)) >= 0.0;
                     }
                 }
             }
@@ -92,7 +92,7 @@ float AABB::fn_8006FDD8() const {
 void AABB::fn_8006FE08(unsigned int color) const {
     Vector3 center = (mMax + mMin) * 0.5f;
     Vector3 size = (mMax - mMin) * 0.5f;
-    DrawHelper::instance_->fn_800629F0(center, size, 0.0f, color, 0);
+    DrawHelper::instance_->DrawBox(center, size, 0.0f, color, 0);
 }
 
 AABB AABB::fn_8006FEBC() const {
@@ -164,7 +164,7 @@ bool Cylinder::fn_80070D04(const Sphere& sphere) const {
         ColliSegment segment;
         segment.mStart = mPosition;
         segment.mEnd = mPosition + Vector3(0.0f, 1.0f, 0.0f) * mHeight;
-        float distance = fn_80050A1C(sphere.mCenter, segment, 0);
+        float distance = GetSquareDistance(sphere.mCenter, segment, 0);
         float radius = mRadius + sphere.mRadius;
         return distance <= radius * radius;
     }

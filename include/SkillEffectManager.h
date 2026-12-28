@@ -24,14 +24,14 @@ public:
     void Release();      // 0x8059B0F4
     int IsLoading();     // 0x8059B1B8
 
-    SkillEffect* fn_8059B670(const db::SkillBase* skill, CharaTask* owner, CharaTask* target,
-                             const atn::Vector3& position, const atn::Vector3& rotation, float scale,
-                             const boost::function<void(SkillEffect*)>& callback);
+    SkillEffect* Play(const db::SkillBase* skill, CharaTask* owner, CharaTask* target,
+                      const atn::Vector3& position, const atn::Vector3& rotation, float scale,
+                      const boost::function<void(SkillEffect*)>& callback);  // 0x8059B670, name descriptive
     // Without a callback. The place of the empty callback on the stack at 0x802F2864 and 0x802F8330 shows an inline
     // function. The name is descriptive.
     SkillEffect* Play(const db::SkillBase* skill, CharaTask* owner, CharaTask* target, const atn::Vector3& position,
                       const atn::Vector3& rotation, float scale) {
-        return fn_8059B670(skill, owner, target, position, rotation, scale, 0);
+        return Play(skill, owner, target, position, rotation, scale, 0);
     }
     void fn_8059B8AC(const db::SkillBase* skill, CharaTask* owner, const atn::Vector3& position,
                      const atn::Vector3& rotation);
@@ -59,7 +59,7 @@ public:
     void fn_8059CA88(CharaTask* chara);  // group 13
     void fn_8059CB40(CharaTask* chara);  // group 14
     void fn_8059CBF8(CharaTask* chara);  // group 15
-    void fn_8059C2AC(const CharaTask* chara, const db::Skill* skill);  // ends the effect of a skill
+    void Stop(const CharaTask* chara, const db::Skill* skill);  // 0x8059C2AC, name descriptive: ends the effect of a skill
     void fn_8059C330(int clearCallback);
     bool fn_8059C6E0(const db::Skill* skill, const CharaTask* owner);
     void fn_8059CCB0(CharaTask* chara, int group, const atn::EffFile* eff, const atn::Vector3& offset);

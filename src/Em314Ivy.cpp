@@ -74,7 +74,7 @@ Em314Ivy::Em314Ivy(atn::Task* parent, const gs::NpcSetPoint* point)
     char name[0x100];
     char path[0x100];
     // Both texts end with two zeros in the pool, here and in the same constructor of the other special enemies.
-    if (fn_805A3D6C(name, point->mUserData)) {
+    if (GetDbName(name, point->mUserData)) {
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_em314_00_00.csv\0");
@@ -105,7 +105,7 @@ bool Em314Ivy::Query() {
     // Collects the points of the scene that are connected with the nearest one, then the neighbours of those.
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : 0;
     if (scene != 0) {
-        int no = scene->fn_803C1560(mPosition, 0, 0, mAIData.mPointMove.mUnkA0, -1.0f, 1);
+        int no = scene->FindMovePoint(mPosition, 0, 0, mAIData.mPointMove.mUnkA0, -1.0f, 1);
         if (no > 0) {
             int count = scene->mUnk74;
             mUnk151C.push_back(&scene->mUnk98[no - 1]);
@@ -180,7 +180,7 @@ void Em314Ivy::fn_80310C64(const char* data, unsigned int size) {
         } else if (strcmp(cell, "Strong") == 0) {
             mStrong = atoi(csv.GetNextCell());
         } else if (strcmp(cell, "CatchNotifyFlag") == 0) {
-            fn_805A4984(mCatchNotifyFlag, csv);
+            ReadEventFlag(mCatchNotifyFlag, csv);
         }
     } while (csv.NextLine());
 }
@@ -200,7 +200,7 @@ void Em314Ivy::Draw() {
     if (mDebugDisp) {
         for (unsigned int i = 0; i < mUnk151C.size(); i++) {
             const gs::MovePoint* point = mUnk151C[i];
-            atn::DrawHelper::instance_->fn_80062C8C(point->mPosition.x, point->mPosition.y, point->mPosition.z, 0.0f, point->mRadius, 5.0f, 16, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
+            atn::DrawHelper::instance_->DrawCylinder(point->mPosition.x, point->mPosition.y, point->mPosition.z, 0.0f, point->mRadius, 5.0f, 16, i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
         }
     }
 }
@@ -266,19 +266,19 @@ void Em314Ivy::SetActionMode(int mode) {
         mAction.mUnk10_40 = 1;
         break;
     case 7:
-        fn_8016E4C4(1);
+        SetVisible(1);
         mColliCapsule.SetFlags(1);
         PlayModelEfp();
-        fn_805A4F20(45, 1.0f, 1.0f, 0, 1);
+        PlayMotion(45, 1.0f, 1.0f, 0, 1);
         mAction.mUnk10_40 = 0;
         break;
     case 8:
         ClearConditionEffect();
-        fn_805A4F20(45, -1.0f, 0.0f, 0, 0);
+        PlayMotion(45, -1.0f, 0.0f, 0, 0);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         if (mUnk14E4 != 0) {
             if (mUnk14E4->IsUnkD()) {
-                mUnk14E4->fn_8015AC48(-1);
+                mUnk14E4->StartRelease(-1);
                 mUnk14E4 = 0;
             } else {
                 fn_803132D0();
@@ -309,11 +309,11 @@ void Em314Ivy::SetActionMode(int mode) {
         break;
     }
     case 11:
-        fn_805A4F20(319, 1.0f, 0.0f, 0, 1);
+        PlayMotion(319, 1.0f, 0.0f, 0, 1);
         mAction.mUnk10_40 = 0;
         break;
     case 12:
-        fn_805A4F20(320, 1.0f, 0.0f, 1, 1);
+        PlayMotion(320, 1.0f, 0.0f, 1, 1);
         if (mUnk14E4 != 0) {
             mUnk14E4->mModel.SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
             chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mUnk14E4->mControl.get());
@@ -325,7 +325,7 @@ void Em314Ivy::SetActionMode(int mode) {
         mAction.mUnk10_40 = 0;
         break;
     case 13:
-        fn_805A4F20(321, 1.0f, 0.0f, 0, 1);
+        PlayMotion(321, 1.0f, 0.0f, 0, 1);
         mAction.mUnk10_40 = 0;
         break;
     }
@@ -418,7 +418,7 @@ void Em314Ivy::vfunc64() {
     float distance = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
-    float motionSpeed = mStatus.fn_8012DB04() > 0.5f ? mStatus.fn_8012DB04() : 0.5f;
+    float motionSpeed = mStatus.GetMotionSpeedRate() > 0.5f ? mStatus.GetMotionSpeedRate() : 0.5f;
     int enable = 0;
     if (mCtrlMode == 2) {
         switch (mActionMode) {
@@ -446,7 +446,7 @@ void Em314Ivy::vfunc64() {
             }
             break;
         case 10:
-            fn_8016E4C4(0);
+            SetVisible(0);
             mColliCapsule.ClearFlags(1);
             if (mUnk12A5_04) {
                 StopModelEfp(1);
@@ -487,9 +487,9 @@ void Em314Ivy::vfunc64() {
             if (mUnk14E4 == 0 && mAIData.mTarget != 0) {
                 atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
                 if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-                    direction.fn_800F7FF0();
+                    direction.Normalize();
                 }
-                rotation = atn::fn_80011034(direction);
+                rotation = atn::GetRotationFromDirection(direction);
             } else {
                 rotation = mUnk14D4;
             }
@@ -500,18 +500,18 @@ void Em314Ivy::vfunc64() {
             if (mStrong && mUnk14E4 != 0 && mUnk14E4->mType == 0 && GameTask::instance_ != 0) {
                 GameTask::instance_->mUnk55B8 = 2;
             }
-            if (mAction.mTimer > (int)(mHoldDamageInterval / mStatus.fn_8012DB04())) {
+            if (mAction.mTimer > (int)(mHoldDamageInterval / mStatus.GetMotionSpeedRate())) {
                 mAction.mTimer = 0;
                 BattleTask* battle = BattleTask::instance_;
                 if (battle != 0 && mSkillId > 0) {
                     battle->fn_800FD658(0, mUnk14E4, db::GetSkill(mSkillId), battle->GetHitId(), 0, 30);
                     if (mUnk14E4 != 0 && GameVoice::instance_ != 0 && rand() % 2 == 0) {
-                        GameVoice::instance_->fn_803EA77C(mUnk14E4, 42, 0, 1.0f, 10.0f);
+                        GameVoice::instance_->PlayBattleVoice(mUnk14E4, 42, 0, 1.0f, 10.0f);
                     }
                     if (mUnk14E4 != 0 && mUnk14E4->mType == 0 && mStrong && Inventory::instance_ != 0) {
                         Inventory::instance_->fn_8044D6AC(10);
-                        BattleTask::Order()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
-                        BattleTask::instance_->fn_801092C8(4, 0, 10, 0);
+                        BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mUnk14E4->GetCapsuleCenter(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+                        BattleTask::instance_->AddLogEvent(4, 0, 10, 0);
                     }
                 }
             }
@@ -624,11 +624,11 @@ void Em314Ivy::fn_8031319C(CharaTask* chara) {
         }
     }
     if (GameTask::instance_ != 0 && mUnk14E4->mType != 2) {
-        fn_805A4A20(mCatchNotifyFlag, mUnk14E4->mType == 0 ? -1 : mUnk14E4->mUnk58);
+        SetEventFlag(mCatchNotifyFlag, mUnk14E4->mType == 0 ? -1 : mUnk14E4->mUnk58);
     }
     fn_80310314(0, mUnk14E4->mPosition);
     if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EA77C(mUnk14E4, 42, 0, 1.0f, 10.0f);
+        GameVoice::instance_->PlayBattleVoice(mUnk14E4, 42, 0, 1.0f, 10.0f);
     }
 }
 
@@ -640,18 +640,18 @@ void Em314Ivy::fn_803132D0() {
         int amount = Inventory::instance_->mMoney / 3;
         Inventory::instance_->fn_8044D6AC(amount);
         for (int i = 0; i < 5; i++) {
-            BattleTask::Order()->fn_80107168(9005, 0, 0, 0, mUnk14E4->fn_801781B0(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
+            BattleTask::Order()->PlayExplodeEfp(9005, 0, 0, 0, mUnk14E4->GetCapsuleCenter(), atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         }
-        BattleTask::instance_->fn_801092C8(4, 0, amount, 0);
+        BattleTask::instance_->AddLogEvent(4, 0, amount, 0);
     }
-    atn::Vector3 force = fn_8014052C();
+    atn::Vector3 force = GetFront();
     force *= mReleaseForce;
     force.y += 0.25f * mReleaseForce;
     int motionNo = -1;
     if (mUnk14E4->mModel.GetMotion(58)) {
         motionNo = 58;
     }
-    mUnk14E4->fn_8015E7A0(force, motionNo, 0);
+    mUnk14E4->StartKnockdown(force, motionNo, 0);
     mUnk14E4->mUnkF1C = 0;
     mUnk14E4 = 0;
 }

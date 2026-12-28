@@ -28,11 +28,11 @@ inline float atan2f(float y, float x) { return (float)atan2(y, x); }  // stands 
 
 namespace atn {
 
-inline float Vector3::fn_801C3910() const {
+inline float Vector3::GetLengthXZ() const {  // 0x801C3910, name descriptive
     return sqrt(GetSquareLengthXZ());
 }
 
-inline void Vector3::fn_80011410(const Matrix3x4& matrix) {
+inline void Vector3::Transform(const Matrix3x4& matrix) {  // 0x80011410, name descriptive
     PSMTXMultVec(matrix.m, (const Vec*)this, (Vec*)this);
 }
 
@@ -41,9 +41,9 @@ inline void Matrix3x4::fn_80551E98() {
 }
 
 template <typename Matrix>
-inline Vector3 Vector3::fn_8010F6FC(const Matrix& matrix) const {
+inline Vector3 Vector3::GetTransformed(const Matrix& matrix) const {  // 0x8010F6FC, name descriptive
     Vector3 result(*this);
-    result.fn_80011410(matrix);
+    result.Transform(matrix);
     return result;
 }
 
@@ -201,11 +201,11 @@ inline Matrix3x4 GetTranspose(const Matrix3x4& matrix) {
 
 inline Vector3 operator*(const Vector3& v, const Matrix3x4& matrix) {  // 0x8010F6FC
     Vector3 result = v;
-    result.fn_80011410(matrix);
+    result.Transform(matrix);
     return result;
 }
 
-inline void Matrix3x4::fn_80149624(float angle) {
+inline void Matrix3x4::RotateY(float angle) {
     *this = *this * RotMatrix('y', angle);
 }
 
@@ -218,11 +218,11 @@ inline void Matrix3x4::RotateX(float angle) {
     *this = *this * RotMatrix('x', angle);
 }
 
-inline void Matrix3x4::fn_80144ED4(float angle) {
+inline void Matrix3x4::RotateZ(float angle) {
     *this = *this * RotMatrix('z', angle);
 }
 
-inline Matrix3x4& Matrix3x4::fn_801495E8(const Matrix3x4& other) {
+inline Matrix3x4& Matrix3x4::PreMultiply(const Matrix3x4& other) {
     PSMTXConcat(other.m, m, m);
     return *this;
 }
@@ -255,14 +255,14 @@ inline void Matrix3x4::Translate(float x, float y, float z) {
 
 // Multiplies with a scaling from the right. The name is descriptive, seen in 0x802915F4 and 0x802921F8.
 inline void Matrix3x4::Scale(float x, float y, float z) {
-    fn_80372754(Vector3(x, y, z));
+    Scale(Vector3(x, y, z));
 }
 
 inline void Matrix3x4::fn_8010F67C(const Vector3& translation) {
     *this = *this * TransMatrix(translation);
 }
 
-inline void Matrix3x4::fn_80372754(const Vector3& scale) {
+inline void Matrix3x4::Scale(const Vector3& scale) {
     *this = *this * ScaleMatrix(scale);
 }
 
@@ -286,8 +286,8 @@ inline Quaternion fn_801498D8(const Quaternion& rotation) {
     return result;
 }
 
-// 0x80147A08.
-inline Matrix3x4 fn_80147A08(const Quaternion& rotation) {
+// 0x80147A08, name descriptive.
+inline Matrix3x4 QuatMatrix(const Quaternion& rotation) {
     Matrix3x4 result;
     PSMTXQuat(result.m, (const ::Quaternion*)&rotation);
     return result;
@@ -329,8 +329,8 @@ inline Quaternion fn_805BB548(const Quaternion& a, const Quaternion& b, float ra
     return result;
 }
 
-// 0x801498F0: the rotations around x, y and z.
-inline Quaternion fn_801498F0(const Vector3& rotation) {
+// 0x801498F0, name descriptive: the rotations around x, y and z.
+inline Quaternion RotQuaternion(const Vector3& rotation) {
     Quaternion result;
     float x = rotation.x;
     float y = rotation.y;
@@ -341,7 +341,7 @@ inline Quaternion fn_801498F0(const Vector3& rotation) {
 
 // Multiplies with a rotation from the right, like the function of Matrix3x4.
 inline void Quaternion::Rotate(const Vector3& rotation) {
-    *this = fn_801498F0(rotation) * *this;
+    *this = RotQuaternion(rotation) * *this;
 }
 
 inline Vector3 GetRow(const Matrix3x4& matrix, int row) {
@@ -349,9 +349,9 @@ inline Vector3 GetRow(const Matrix3x4& matrix, int row) {
 }
 
 inline Vector3 GetScale(const Matrix3x4& matrix) {
-    return Vector3(Vector3(matrix.m[0][0], matrix.m[1][0], matrix.m[2][0]).fn_8000D3A4(),
-                   Vector3(matrix.m[0][1], matrix.m[1][1], matrix.m[2][1]).fn_8000D3A4(),
-                   Vector3(matrix.m[0][2], matrix.m[1][2], matrix.m[2][2]).fn_8000D3A4());
+    return Vector3(Vector3(matrix.m[0][0], matrix.m[1][0], matrix.m[2][0]).GetLength(),
+                   Vector3(matrix.m[0][1], matrix.m[1][1], matrix.m[2][1]).GetLength(),
+                   Vector3(matrix.m[0][2], matrix.m[1][2], matrix.m[2][2]).GetLength());
 }
 
 inline Vector3 GetTranslation(const Matrix3x4& matrix) {
@@ -393,8 +393,8 @@ inline Matrix4x4 ToMatrix4x4(const Matrix3x4& matrix) {
     return result;
 }
 
-inline float fn_80122560(float value) { return fabsf(value); }  // 0x80122560: the same body as fn_80011220
-inline float fn_80011220(float value) {  // 0x80011220: absolute value
+inline float fn_80122560(float value) { return fabsf(value); }  // 0x80122560: the same body as Abs
+inline float Abs(float value) {  // 0x80011220, name descriptive: absolute value
     return fabsf(value);
 }
 
@@ -407,14 +407,14 @@ inline Vector3 operator*(const Matrix4x4& matrix, const Vector3& v) {
 // Turns a direction into the rotation around x and y that points along it.
 inline void DirectionToRotation(Vector3& v) {
     Vector3 rotation;
-    if (fn_80011220(v.z) < FLT_EPSILON) {
+    if (Abs(v.z) < FLT_EPSILON) {
         rotation.y = v.x > 0.0f ? M_PI / 2 : -M_PI / 2;
     } else {
         rotation.y = atan2f(v.x, v.z);
     }
     Matrix4x4 matrix = ToMatrix4x4(RotMatrixY(-rotation.y));
     Vector3 direction = matrix * v;
-    if (fn_80011220(direction.z) < FLT_EPSILON) {
+    if (Abs(direction.z) < FLT_EPSILON) {
         rotation.x = -(direction.y > 0.0f ? M_PI / 2 : -M_PI / 2);
     } else {
         rotation.x = -atan2f(direction.y, direction.z);
@@ -423,8 +423,8 @@ inline void DirectionToRotation(Vector3& v) {
     v = rotation;
 }
 
-// Weak function in the game: small functions inline it, large ones call it (0x80011034).
-inline Vector3 fn_80011034(const Vector3& direction) {
+// Weak function in the game: small functions inline it, large ones call it (0x80011034, name descriptive).
+inline Vector3 GetRotationFromDirection(const Vector3& direction) {
     Vector3 rotation(direction);
     DirectionToRotation(rotation);
     return rotation;
@@ -517,7 +517,7 @@ inline Matrix4x4 OrthoMatrix(float left, float right, float top, float bottom, f
 // The direction in which something with this rotation looks. The name is descriptive.
 inline Vector3 GetFront(const Vector3& rotation) {
     Vector3 front(0.0f, 0.0f, 1.0f);
-    front.fn_80011410(RotMatrixY(rotation.y));
+    front.Transform(RotMatrixY(rotation.y));
     return front;
 }
 
@@ -533,7 +533,7 @@ inline float NormalizeDegree(float angle) {
     return result;
 }
 
-inline float fn_80013404(float value) {  // 0x80013404: the same body as fn_80011220
+inline float Fabs(float value) {  // 0x80013404, name descriptive: the same body as Abs
     return fabsf(value);
 }
 
@@ -543,18 +543,18 @@ inline float DegreeToRadian(float degree) {  // 0x801125F8
     return (float)M_PI / 180.0f * degree;
 }
 
-inline float fn_801C1060(float angle) {  // 0x801C1060: the same body as cosf, but another function
+inline float Cos(float angle) {  // 0x801C1060, name descriptive: the same body as cosf, but another function
     return (float)cos(angle);
 }
 
-inline float fn_803D6E7C(float angle) {  // 0x803D6E7C: the same body as sinf, but another function
+inline float Sin(float angle) {  // 0x803D6E7C, name descriptive: the same body as sinf, but another function
     return (float)sin(angle);
 }
 
 }  // namespace math
 
-// Weak at 0x80243EF8: turns the degrees of a rotation into radians.
-inline void fn_80243EF8(Vector3& rotation) {
+// Weak at 0x80243EF8, name descriptive: turns the degrees of a rotation into radians.
+inline void DegreeToRadian(Vector3& rotation) {
     rotation.x = math::DegreeToRadian(rotation.x);
     rotation.y = math::DegreeToRadian(rotation.y);
     rotation.z = math::DegreeToRadian(rotation.z);
@@ -576,10 +576,10 @@ inline float NormalizeAngle(float angle) {
 inline Vector3 GetNearestPoint(const Vector3& start, const Vector3& end, const Vector3& point) {
     Vector3 direction = end - start;
     float squareLength = direction.GetSquareLength();
-    if (fn_80011220(squareLength) < FLT_EPSILON) {
+    if (Abs(squareLength) < FLT_EPSILON) {
         return start;
     }
-    float rate = -direction.fn_801A03E8(start - point) / squareLength;
+    float rate = -direction.Dot(start - point) / squareLength;
     rate = (rate > 0.0f ? rate : 0.0f) < 1.0f ? (rate > 0.0f ? rate : 0.0f) : 1.0f;
     return start + direction * rate;
 }

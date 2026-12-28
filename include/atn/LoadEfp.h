@@ -39,7 +39,7 @@ public:
     void fn_802437B4(const char* name);                // 0x802437B4: sets mState to 1; the name is not used
     void fn_802437C0();                                // 0x802437C0: frees the entries
     int fn_80243814(char* buffer, unsigned int size);  // 0x80243814: 0 once everything is loaded
-    Entry& fn_802438C4(unsigned int no);               // 0x802438C4
+    Entry& GetEntry(unsigned int no);                  // 0x802438C4, name descriptive
     void fn_802438D4(const char* text, unsigned int size);  // 0x802438D4: reads the text of the file
     void fn_802440F0();                                     // 0x802440F0: calculates mUnk0C
 

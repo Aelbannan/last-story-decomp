@@ -204,7 +204,7 @@ void CharaPathMove::Unk124::fn_8043E770() {
         chara->mPosition = owner->mUnk134[0];
         mUnk28++;
         atn::Vector3 dir = owner->mUnk134[1] - owner->mUnk134[0];
-        mChara->mRotation = atn::fn_80011034(dir);
+        mChara->mRotation = atn::GetRotationFromDirection(dir);
     }
     int interval = mOwner->mUnk194;
     mUnk2C = rand() % interval;
@@ -226,17 +226,17 @@ void CharaPathMove::Unk124::fn_8043EA64(int arg) {
                 atn::Vector3 target = owner->mUnk134[mUnk28];
                 atn::Vector3 diff = target - mChara->mPosition;
                 atn::Vector3 rot = mChara->mRotation;
-                float dist = diff.fn_8000D3A4();
-                float targetY = atn::fn_80011034(diff).y;
+                float dist = diff.GetLength();
+                float targetY = atn::GetRotationFromDirection(diff).y;
                 float angleDiff = atn::NormalizeAngle(targetY - rot.y);
-                if (atn::fn_80011220(angleDiff) > atn::math::DegreeToRadian(2.0f)) {
+                if (atn::Abs(angleDiff) > atn::math::DegreeToRadian(2.0f)) {
                     angleDiff = angleDiff > 0.0f ? atn::math::DegreeToRadian(2.0f) : -atn::math::DegreeToRadian(2.0f);
                 }
                 rot.y += angleDiff;
                 mChara->SetRotation(rot);
                 atn::Vector3 pos = mChara->mPosition;
                 float speed = mSpeed;
-                pos += mChara->fn_8014052C() * speed;
+                pos += mChara->GetFront() * speed;
                 mChara->mPosition = pos;
                 if (dist < 10.0f) {
                     mUnk28++;

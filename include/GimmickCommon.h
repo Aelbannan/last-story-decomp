@@ -97,10 +97,10 @@ public:
     int GetKind() const { return mKind; }                          // 0x80279798
     const atn::Vector3& GetPosition() const { return mPosition; }  // 0x802797A0
     const atn::Vector3& GetRotation() const { return mRotation; }  // name descriptive
-    // Inlined in 0x800112E0 like CharaTask::fn_8014052C, the name is descriptive.
+    // Inlined in 0x800112E0 like CharaTask::GetFront, the name is descriptive.
     atn::Vector3 GetDirection() const {
         atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-        direction.fn_80011410(atn::RotMatrixY(mRotation.y));
+        direction.Transform(atn::RotMatrixY(mRotation.y));
         return direction;
     }
     GimmickCommon* GetNext() const { return mNext; }               // 0x802797D4
@@ -110,14 +110,14 @@ public:
     void MakeNameKey(char* buf);                          // 0x803EC758
     void Update(atn::Model& model, int calcMatrix);       // 0x803ED0D4, writes the gimmick transform to the model
     void fn_803ECBD4(atn::ModelBase& model, int calcMatrix);  // the same for a model without motions
-    void fn_803EC7A0(atn::ModelBase* model, atn::CsvTab* csv);  // reads the model attribute columns
-    void fn_803ED5D0(atn::Model* model);                  // advances the motion and its motion commands
+    void ReadModelAttributes(atn::ModelBase* model, atn::CsvTab* csv);  // 0x803EC7A0, name descriptive: reads the model attribute columns
+    void UpdateMotion(atn::Model* model);                 // 0x803ED5D0, name descriptive: advances the motion and its motion commands
     void fn_803ED610(atn::ModelBase* model);              // the same for a model without motions
-    void fn_803ED774(atn::Model* model);                  // draws the model if visible
+    void DrawModel(atn::Model* model);                    // 0x803ED774, name descriptive: draws the model if visible
     void fn_803ED8D8(GimmickCommon* gimmick);             // appends gimmick to the list that starts here
     void fn_803ED8F4(GimmickCommon* gimmick);             // unlinks gimmick from the list that starts here
     void fn_803EDB0C(atn::Texture* lightMap, const atn::Locator* locator);  // 0x803EDB0C
-    void fn_803EDB18(atn::ModelBase* model);
+    void ApplyLightMap(atn::ModelBase* model);  // 0x803EDB18, name descriptive
     void fn_803EDCF4();                                   // prints the debug name at the gimmick position
 
     int mId;                          // +0x48

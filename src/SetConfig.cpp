@@ -153,9 +153,9 @@ void SetConfig::SetBrightness(int brightness) {
 void SetConfig::SetSound(const Sound& sound) {
     mSound = sound;
     if (atn::SoundManager::instance_ != 0) {
-        atn::SoundManager::instance_->fn_800D0240(0, mSound.mVolume0, 0);
-        atn::SoundManager::instance_->fn_800D0240(1, mSound.mVolume1, 0);
-        atn::SoundManager::instance_->fn_800D0240(2, mSound.mVolume2, 0);
+        atn::SoundManager::instance_->SetPlayerVolume(0, mSound.mVolume0, 0);
+        atn::SoundManager::instance_->SetPlayerVolume(1, mSound.mVolume1, 0);
+        atn::SoundManager::instance_->SetPlayerVolume(2, mSound.mVolume2, 0);
         switch (mSound.mMode) {
         case 0:
             atn::SoundManager::instance_->mUnk2A10 = 2;

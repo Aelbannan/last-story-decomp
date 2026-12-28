@@ -145,9 +145,9 @@ void TextureComposite::Render(RenderManager* render) {
             GXInvalidateTexAll();
             GXPixModeSync();
             if (i == 0) {
-                GraphicsDevice::instance_->fn_80075F58(0, 0, width, height);
+                GraphicsDevice::instance_->SetViewport(0, 0, width, height);
             } else {
-                GraphicsDevice::instance_->fn_80075F58(0, 0, width * 2, height * 2);
+                GraphicsDevice::instance_->SetViewport(0, 0, width * 2, height * 2);
             }
             mCommands[j]->Execute();
         }
@@ -207,7 +207,7 @@ void TextureComposite::Render(RenderManager* render) {
 
     memset(render->mDepthBuffer, 0, tempSize);
     DCFlushRange(render->mDepthBuffer, tempSize);
-    GraphicsDevice::instance_->fn_80075DEC();
+    GraphicsDevice::instance_->ResetViewport();
     for (unsigned int i = 0; i < mCommands.size(); i++) {
         delete mCommands[i];
     }
@@ -220,11 +220,11 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     GXSetNumChans(0);
     GXSetNumTevStages(5);
     GXSetNumIndStages(0);
-    GraphicsDevice::instance_->fn_800763FC(&mMask->mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&mMask->mTexObj, 0);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
-    GraphicsDevice::instance_->fn_800763FC(&mTexture->mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(&mTexture->mTexObj, 1);
     GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
-    GraphicsDevice::instance_->fn_800763FC(&mIntensity->mTexObj, 2);
+    GraphicsDevice::instance_->LoadTexObj(&mIntensity->mTexObj, 2);
     GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevKColor(GX_KCOLOR0, mColor * 0.25f);
     GXSetTevKColor(GX_KCOLOR1, mChannel);
@@ -276,7 +276,7 @@ void TextureCompositeMaskIntensitySingle::Execute() {
     GXSetTevDirect(GX_TEVSTAGE4);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
-    RenderManager::instance_->fn_800BFB70();
+    RenderManager::instance_->DrawFullScreen();
 }
 
 void TextureCompositeCopy::Execute() {
@@ -288,7 +288,7 @@ void TextureCompositeCopy::Execute() {
     GXSetTevSwapModeTable(GX_TEV_SWAP1, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GXSetTevSwapModeTable(GX_TEV_SWAP2, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
     GXSetTevSwapModeTable(GX_TEV_SWAP3, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
-    GraphicsDevice::instance_->fn_800763FC(&mTexture->mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&mTexture->mTexObj, 0);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevKColor(GX_KCOLOR0, mColor);
     GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
@@ -301,7 +301,7 @@ void TextureCompositeCopy::Execute() {
     GXSetTevDirect(GX_TEVSTAGE0);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
-    RenderManager::instance_->fn_800BFB70();
+    RenderManager::instance_->DrawFullScreen();
 }
 
 void TextureCompositeCopyAlpha::Execute() {
@@ -310,7 +310,7 @@ void TextureCompositeCopyAlpha::Execute() {
     GXSetNumTevStages(1);
     GXSetNumIndStages(0);
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_ALPHA, GX_CH_ALPHA, GX_CH_ALPHA, GX_CH_ALPHA);
-    GraphicsDevice::instance_->fn_800763FC(&mTexture->mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(&mTexture->mTexObj, 0);
     GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
     GXSetTevKColor(GX_KCOLOR0, mColor);
     GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
@@ -323,7 +323,7 @@ void TextureCompositeCopyAlpha::Execute() {
     GXSetTevDirect(GX_TEVSTAGE0);
     GXSetZMode(GX_FALSE, GX_LEQUAL, GX_FALSE);
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_COPY);
-    RenderManager::instance_->fn_800BFB70();
+    RenderManager::instance_->DrawFullScreen();
     GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE, GX_CH_ALPHA);
 }
 

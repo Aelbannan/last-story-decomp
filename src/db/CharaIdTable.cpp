@@ -15,7 +15,7 @@
 // Reads /boot/chara_id_table_xx.u16 (0x80208BE8). The file name is descriptive.
 static const char* const sFileName = "/boot/chara_id_table_xx.u16";
 
-static CharaIdTable* sCharaIds;
+static db::CharaIdTable* sCharaIds;
 static unsigned int sCharaIdNum;
 static wchar_t* sTextBuffer;
 static char* sNameBuffer;
@@ -38,7 +38,7 @@ int fn_80208748(const char* name) {
 std::string fn_80208814(const std::wstring& text) { return std::string(""); }
 
 // Converts a cell to Shift-JIS and returns the length.
-int fn_802088A4(char* dest, const wchar_t* text, int size) {
+int ConvertToSjis(char* dest, const wchar_t* text, int size) {
     if (atn::Font::instance_ != 0) {
         return atn::Font::instance_->ConvertSjis(dest, text, size);
     }
@@ -58,9 +58,9 @@ int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int 
 }
 
 // The same for a Shift-JIS text of a wide cell.
-int fn_80208A3C(char** text, const wchar_t* cell, char* buffer, int position) {
+int ReadSjisCell(char** text, const wchar_t* cell, char* buffer, int position) {
     *text = buffer + position;
-    fn_802088A4(*text, cell, 0x100);
+    ConvertToSjis(*text, cell, 0x100);
     int length = strlen(*text) + 1;
     if (length % 2 == 1) {
         length++;
@@ -94,30 +94,30 @@ void fn_80208BE8(const char* fileName) {
             continue;
         }
         char name[0x20];
-        fn_802088A4(name, csv.GetNextCell(), sizeof(name));
+        ConvertToSjis(name, csv.GetNextCell(), sizeof(name));
         if (strcmp(name, "") == 0) {
             continue;
         }
         num++;
         textSize += wcslen(csv.GetNextCell()) + 2;
         textSize += wcslen(csv.GetNextCell()) + 2;
-        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        ConvertToSjis(buffer, csv.GetNextCell(), sizeof(buffer));
         nameSize += strlen(buffer) + 2;
-        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        ConvertToSjis(buffer, csv.GetNextCell(), sizeof(buffer));
         nameSize += strlen(buffer) + 2;
-        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        ConvertToSjis(buffer, csv.GetNextCell(), sizeof(buffer));
         nameSize += strlen(buffer) + 2;
-        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        ConvertToSjis(buffer, csv.GetNextCell(), sizeof(buffer));
         nameSize += strlen(buffer) + 2;
-        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        ConvertToSjis(buffer, csv.GetNextCell(), sizeof(buffer));
         nameSize += strlen(buffer) + 2;
-        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        ConvertToSjis(buffer, csv.GetNextCell(), sizeof(buffer));
         nameSize += strlen(buffer) + 2;
-        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
-        fn_802088A4(buffer, csv.GetNextCell(), sizeof(buffer));
+        ConvertToSjis(buffer, csv.GetNextCell(), sizeof(buffer));
+        ConvertToSjis(buffer, csv.GetNextCell(), sizeof(buffer));
         nameSize += strlen(buffer) + 2;
     }
-    sCharaIds = new (MEMORY_TAG_3, "", "", 0) CharaIdTable[num];
+    sCharaIds = new (MEMORY_TAG_3, "", "", 0) db::CharaIdTable[num];
     sCharaIdNum = num;
     csv.SetData((wchar_t*)data, size / 2);
     sTextBuffer = new (MEMORY_TAG_3, "", "", 0) wchar_t[textSize];
@@ -134,22 +134,22 @@ void fn_80208BE8(const char* fileName) {
         if (id[0] == 0) {
             continue;
         }
-        CharaIdTable& table = sCharaIds[index];
+        db::CharaIdTable& table = sCharaIds[index];
         table.mCharaId = fn_80209184(id);
         textSize = fn_802089C4(&table.mName, csv.GetNextCell(), sTextBuffer, textSize);
         textSize = fn_802089C4(&table.mShortName, csv.GetNextCell(), sTextBuffer, textSize);
-        if (atn::fn_8006BA30() != 0) {
+        if (atn::GetLangType() != 0) {
             table.mShortName = table.mName;
         }
-        nameSize = fn_80208A3C(&table.mUnk0C, csv.GetNextCell(), sNameBuffer, nameSize);
-        nameSize = fn_80208A3C(&table.mUnk10, csv.GetNextCell(), sNameBuffer, nameSize);
-        nameSize = fn_80208A3C(&table.mParamName, csv.GetNextCell(), sNameBuffer, nameSize);
-        nameSize = fn_80208A3C(&table.mUnk18, csv.GetNextCell(), sNameBuffer, nameSize);
-        nameSize = fn_80208A3C(&table.mUnk1C, csv.GetNextCell(), sNameBuffer, nameSize);
-        nameSize = fn_80208A3C(&table.mUnk20, csv.GetNextCell(), sNameBuffer, nameSize);
-        fn_802088A4(buffer, csv.GetNextCell(), 0x40);
+        nameSize = ReadSjisCell(&table.mUnk0C, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mUnk10, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mParamName, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mUnk18, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mUnk1C, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mUnk20, csv.GetNextCell(), sNameBuffer, nameSize);
+        ConvertToSjis(buffer, csv.GetNextCell(), 0x40);
         table.mUnk24 = SpecialEnemyBase::fn_805A52F8(buffer);
-        nameSize = fn_80208A3C(&table.mUnk28, csv.GetNextCell(), sNameBuffer, nameSize);
+        nameSize = ReadSjisCell(&table.mUnk28, csv.GetNextCell(), sNameBuffer, nameSize);
         table.mUnk2C = atn::atoi(csv.GetNextCell());
         index++;
     }
@@ -174,7 +174,7 @@ int fn_80209184(const wchar_t* name) {
     return id;
 }
 
-const CharaIdTable* fn_802091E8(int playerType) {
+const db::CharaIdTable* fn_802091E8(int playerType) {
     return db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
 }
 
@@ -189,7 +189,7 @@ const CharaIdTable* GetCharaIdTableFromCharaId(int id) {
     return 0;
 }
 
-const CharaIdTable* GetCharaIdTableFromIndex(int index) {
+const db::CharaIdTable* GetCharaIdTableFromIndex(int index) {
     if (index < 0 || index >= (int)sCharaIdNum) {
         return 0;
     }

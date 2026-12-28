@@ -171,8 +171,8 @@ void ChaseManager::LoopExecute() {
         mFrame++;
         GameTask::instance_->SetUnk8A0(0);
         if (PlayerManager::instance_->GetCharaTop()->mUnk484[3] != 31) {
-            PlayerManager::instance_->GetCharaTop()->fn_8014C0B4(3, 31);
-            PlayerManager::instance_->GetCharaTop()->fn_8014C0B4(2, 25);
+            PlayerManager::instance_->GetCharaTop()->SetBaseMotion(3, 31);
+            PlayerManager::instance_->GetCharaTop()->SetBaseMotion(2, 25);
         }
         mUnk4C = mUnk50 = mUnk54 = 0;
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
@@ -203,8 +203,8 @@ void ChaseManager::LoopExecute() {
         !player->GetUnk12A7_40() && !player->IsUnkM()) {
         atn::Vector3 position = player->mPosition;
         atn::Vector3 direction = mTargetPosition - position;
-        float distance = direction.fn_8000D3A4();
-        direction.fn_800F7FF0();
+        float distance = direction.GetLength();
+        direction.Normalize();
         if (GetDirectionType() == 1) {
             direction.y = 0.0f;
         }
@@ -215,7 +215,7 @@ void ChaseManager::LoopExecute() {
         SetRotation(offsetRotation, direction);
         atn::Matrix3x4 axisMatrix;
         atn::Matrix3x4 offsetMatrix = atn::RotMatrixY(offsetRotation.y);
-        offset.fn_80011410(offsetMatrix);
+        offset.Transform(offsetMatrix);
         position += offset;
 
         SetRotation(rotation, direction);

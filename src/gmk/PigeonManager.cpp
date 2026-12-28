@@ -47,7 +47,7 @@ PigeonManager::Unit* PigeonManager::FindNear(const Unit* unit) {
     for (int i = 0; i < mUnitNum; i++) {
         mUnk614 = mUnits[i].GetPosition();
         if (!(position == mUnk614)) {
-            if ((mUnk614 - position).fn_8000D3A4() < 6.0f) {
+            if ((mUnk614 - position).GetLength() < 6.0f) {
                 return &mUnits[i];
             }
         }
@@ -88,7 +88,7 @@ void PigeonManager::Unit::fn_804048CC() {
         fn_804058A4();
         break;
     }
-    mModel.fn_80092A4C();
+    mModel.UpdateLod();
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     matrix.SetTranslation(mPosition.x, mPosition.y, mPosition.z);
     int calculate = 1;
@@ -104,13 +104,13 @@ void PigeonManager::Unit::fn_804048CC() {
         }
     }
     if (mUnk438 || calculate || mState == STATE_FLY) {
-        mModel.fn_80316E38(matrix);
+        mModel.SetMatrix(matrix);
         mModel.UpdateMotion(1);
         mModel.CalcMatrixStack(0);
         mUnk438 = false;
     } else {
         atn::Matrix3x4 inverse = atn::GetInverse(mModel.mUnk008.mMtx);
-        mModel.fn_80316E38(matrix);
+        mModel.SetMatrix(matrix);
         mModel.fn_8009076C(inverse);
     }
 }
@@ -123,7 +123,7 @@ void PigeonManager::Unit::fn_80404E70() {
     mPosition.z = mArea.mCenter.z + (2.0f * range * (rand() % 1001 / 1000.0f) - range);
     mRotation.y = atn::math::DegreeToRadian(rand() % 360);
     UpdateDirection();
-    mDirection.fn_800F7FF0();
+    mDirection.Normalize();
     mModel.SetUnk34C(1);
     mModel.SetUnk20(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
@@ -194,7 +194,7 @@ void PigeonManager::Unit::fn_804052EC() {
         atn::Vector3 direction;
         direction = near->GetPosition() - mPosition;
         direction.y = 0.0f;
-        direction.fn_800F7FF0();
+        direction.Normalize();
         float dot = mDirection.x * direction.x + mDirection.z * direction.z;
         if (dot > cosf((float)M_PI / 4.0f)) {
             Turn(5);
@@ -226,7 +226,7 @@ inline void PigeonManager::Unit::CalcFlyPosition(atn::Vector3& position) const {
     atn::Vector3 start(mPosition.x, mPosition.y, mPosition.z);
     atn::Vector3 move;
     move = mDirection * mSpeed;
-    if (lbl_8087EE98->fn_8004D314(&position, start, move, 5.0f, 0x80000000, 0, 0) == 0) {
+    if (lbl_8087EE98->FindSphereHitPosition(&position, start, move, 5.0f, 0x80000000, 0, 0) == 0) {
         position = start;
     }
 }
@@ -259,7 +259,7 @@ void PigeonManager::Unit::fn_80405A14(const CharaTask* chara) {
         mSpeed = 2.0f;
         mState = STATE_FLY;
         difference.y = 15.0f;
-        difference.fn_800F7FF0();
+        difference.Normalize();
         mDirection = difference;
         mRotation.y = atan2f(mDirection.x, mDirection.z);
         mTimer = 300;
@@ -268,8 +268,8 @@ void PigeonManager::Unit::fn_80405A14(const CharaTask* chara) {
         mSpeed = 0.5f;
         mState = STATE_WALK;
         difference.y = 0.0f;
-        difference.fn_800F7FF0();
-        atn::Vector3 rotation = atn::fn_80011034(difference);
+        difference.Normalize();
+        atn::Vector3 rotation = atn::GetRotationFromDirection(difference);
         float angle = atn::NormalizeAngle(rotation.y - mRotation.y);
         if ((angle < 0.0f ? -angle : angle) > atn::math::DegreeToRadian(5.0f)) {
             if (angle > 0.0f) {
@@ -280,7 +280,7 @@ void PigeonManager::Unit::fn_80405A14(const CharaTask* chara) {
                 angle = -atn::math::DegreeToRadian(5.0f);
             }
         }
-        mDirection.fn_80011410(atn::RotMatrixY(angle));
+        mDirection.Transform(atn::RotMatrixY(angle));
         mRotation.y = atan2f(mDirection.x, mDirection.z);
     }
 }
@@ -366,7 +366,7 @@ void PigeonManager::LoopExecute() {
             }
         }
         if (PlayerManager::instance_ != 0) {
-            float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).fn_8000D3A4() - mArea.mRadius;
+            float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength() - mArea.mRadius;
             if (activeNum >= 2) {
                 if (distance < 50.0f) {
                     if (mSound.GetCore() == 0) {
@@ -384,7 +384,7 @@ void PigeonManager::LoopExecute() {
         Reset();
         mState2 = STATE_ACTIVE;
     }
-    float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mArea.mCenter).fn_8000D3A4();
+    float distance = (PlayerManager::instance_->GetCharaTop()->mPosition - mArea.mCenter).GetLength();
     switch (mState2) {
     case STATE_ACTIVE:
         if (distance > 500.0f) {

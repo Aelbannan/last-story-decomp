@@ -165,7 +165,7 @@ int SpecialEnemyBase::fn_805A52F8(const char* name) {
 
 EnemyTask* SpecialEnemyBase::fn_805A5378(atn::Task* parent, const gs::NpcSetPoint* point) {
     int charaId = point->mCharaId;
-    const CharaIdTable* table = db::GetCharaIdTableFromCharaId(charaId);
+    const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(charaId);
     if (table != 0) {
         int type = table->mUnk24;
         EnemyTask* enemy = 0;

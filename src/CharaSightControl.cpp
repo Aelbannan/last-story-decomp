@@ -58,7 +58,8 @@ void CharaSightControl::fn_80129954(const atn::Vector3& offset, float speed) {
 }
 
 // 0x80129978
-void CharaSightControl::fn_80129978(atn::ModelBase* model, const char* node, const atn::Vector3& offset, float speed) {
+void CharaSightControl::SetTargetNode(atn::ModelBase* model, const char* node, const atn::Vector3& offset,
+                                      float speed) {
     if (node != 0) {
         mUnk08 = model->GetNodeMatrix(node);
         mOffset = offset;
@@ -73,7 +74,7 @@ void CharaSightControl::fn_80129978(atn::ModelBase* model, const char* node, con
 }
 
 // 0x80129A48
-void CharaSightControl::fn_80129A48(float speed) {
+void CharaSightControl::ClearTarget(float speed) {
     mUnk08 = 0;
     mOffset.Set(0.0f, 0.0f, 0.0f);
     mType = 0;
@@ -114,10 +115,10 @@ void CharaSightControl::fn_80129A6C() {
 
     if (mType == 3) {
         targetRot = mOffset;
-        if (atn::fn_80013404(targetRot.y) > mUnk24.y) {
+        if (atn::Fabs(targetRot.y) > mUnk24.y) {
             targetRot.y = targetRot.y > 0.0f ? mUnk24.y : -mUnk24.y;
         }
-        if (atn::fn_80013404(targetRot.x) > mUnk24.x) {
+        if (atn::Fabs(targetRot.x) > mUnk24.x) {
             targetRot.x = targetRot.x > 0.0f ? mUnk24.x : -mUnk24.x;
         }
     } else if (mType != 0) {
@@ -133,8 +134,8 @@ void CharaSightControl::fn_80129A6C() {
             if (dir.IsZero()) {
                 targetRot = mOwner->GetDirection();
             } else {
-                dir.fn_800F7FF0();
-                targetRot = atn::fn_80011034(dir);
+                dir.Normalize();
+                targetRot = atn::GetRotationFromDirection(dir);
             }
         }
         targetRot.fn_8012A218(atn::NormalizeAngle);
@@ -144,10 +145,10 @@ void CharaSightControl::fn_80129A6C() {
         if (targetRot.x > 0.0f) {
             targetRot.x *= 0.8f;
         }
-        if (atn::fn_80013404(targetRot.y) > maxAngle.y) {
+        if (atn::Fabs(targetRot.y) > maxAngle.y) {
             targetRot.y = targetRot.y > 0.0f ? maxAngle.y : -maxAngle.y;
         }
-        if (atn::fn_80013404(targetRot.x) > maxAngle.x) {
+        if (atn::Fabs(targetRot.x) > maxAngle.x) {
             targetRot.x = targetRot.x > 0.0f ? maxAngle.x : -maxAngle.x;
         }
     }
@@ -156,7 +157,7 @@ void CharaSightControl::fn_80129A6C() {
     mUnk34 = 0;
     if (mType == 3) {
         mUnk34 = 1;
-    } else if (atn::fn_80013404(mUnk18.x) > 0.001f || atn::fn_80013404(mUnk18.y) > 0.001f) {
+    } else if (atn::Fabs(mUnk18.x) > 0.001f || atn::Fabs(mUnk18.y) > 0.001f) {
         mUnk34 = 1;
     }
 
@@ -183,14 +184,14 @@ void CharaSightControl::fn_80129A6C() {
                 if (dir.IsZero()) {
                     eyeTargetRot[i] = mOwner->GetDirection();
                 } else {
-                    dir.fn_800F7FF0();
-                    eyeTargetRot[i] = atn::fn_80011034(dir);
+                    dir.Normalize();
+                    eyeTargetRot[i] = atn::GetRotationFromDirection(dir);
                 }
             }
             eyeTargetRot[i].fn_8012A218(atn::NormalizeAngle);
             atn::Vector3 headDir(0.0f, 0.0f, 10.0f);
-            headDir.fn_80011410(atn::GetRotationMatrix(*mOwner->GetModel()->GetNodeMatrix("head")));
-            atn::Vector3 headRot = atn::fn_80011034(headDir);
+            headDir.Transform(atn::GetRotationMatrix(*mOwner->GetModel()->GetNodeMatrix("head")));
+            atn::Vector3 headRot = atn::GetRotationFromDirection(headDir);
             headRot.fn_8012A218(atn::NormalizeAngle);
             eyeTargetRot[i].y -= headRot.y;
             eyeTargetRot[i].fn_8012A218(atn::NormalizeAngle);
@@ -208,7 +209,7 @@ void CharaSightControl::fn_80129A6C() {
         mUnk60[i] = atn::Lerp(mUnk60[i], eyeTargetRot[i], mEyeSpeed);
         if (mEyeType == 3) {
             mUnk35 = 1;
-        } else if (atn::fn_80013404(mUnk60[i].x) > 0.001f || atn::fn_80013404(mUnk60[i].y) > 0.001f) {
+        } else if (atn::Fabs(mUnk60[i].x) > 0.001f || atn::Fabs(mUnk60[i].y) > 0.001f) {
             mUnk35 = 1;
         }
     }
@@ -219,44 +220,44 @@ int CharaSightControl::fn_8012A288(atn::Matrix3x4* matrix, const atn::NodeChunk&
     if (mUnk34 != 0) {
         if (strcmp(node.mName, "head") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.fn_80149624(-mUnk18.x * mUnk3C);
+            m.RotateY(-mUnk18.x * mUnk3C);
             if (mType == 3) {
-                m.fn_80144ED4(mUnk18.z * mUnk3C);
+                m.RotateZ(mUnk18.z * mUnk3C);
             }
             *matrix = m;
             atn::Vector3 translation = matrix->GetTranslation();
-            matrix->fn_8010F668();
-            matrix->fn_801495E8(atn::RotMatrixY(mUnk18.y * mUnk3C));
+            matrix->ClearTranslation();
+            matrix->PreMultiply(atn::RotMatrixY(mUnk18.y * mUnk3C));
             matrix->SetTranslation(translation);
             return 1;
         } else if (mUnk36 >= 1 && strcmp(node.mName, "neck") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.fn_80149624(-mUnk18.x * mUnk40);
+            m.RotateY(-mUnk18.x * mUnk40);
             if (mType == 3) {
-                m.fn_80144ED4(mUnk18.z * mUnk40);
+                m.RotateZ(mUnk18.z * mUnk40);
             }
             *matrix = m;
             atn::Vector3 translation = matrix->GetTranslation();
-            matrix->fn_8010F668();
-            matrix->fn_801495E8(atn::RotMatrixY(mUnk18.y * mUnk40));
+            matrix->ClearTranslation();
+            matrix->PreMultiply(atn::RotMatrixY(mUnk18.y * mUnk40));
             matrix->SetTranslation(translation);
             return 1;
         } else if (mUnk36 >= 2 && strcmp(node.mName, "spine1") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.fn_80149624(-mUnk18.x * mUnk44);
+            m.RotateY(-mUnk18.x * mUnk44);
             *matrix = m;
             atn::Vector3 translation = matrix->GetTranslation();
-            matrix->fn_8010F668();
-            matrix->fn_801495E8(atn::RotMatrixY(mUnk18.y * mUnk44));
+            matrix->ClearTranslation();
+            matrix->PreMultiply(atn::RotMatrixY(mUnk18.y * mUnk44));
             matrix->SetTranslation(translation);
             return 1;
         } else if (mUnk36 >= 3 && strcmp(node.mName, "spine") == 0) {
             atn::Matrix3x4 m(*matrix);
-            m.fn_80149624(-mUnk18.x * mUnk48);
+            m.RotateY(-mUnk18.x * mUnk48);
             *matrix = m;
             atn::Vector3 translation = matrix->GetTranslation();
-            matrix->fn_8010F668();
-            matrix->fn_801495E8(atn::RotMatrixY(mUnk18.y * mUnk48));
+            matrix->ClearTranslation();
+            matrix->PreMultiply(atn::RotMatrixY(mUnk18.y * mUnk48));
             matrix->SetTranslation(translation);
             return 1;
         }
@@ -266,18 +267,18 @@ int CharaSightControl::fn_8012A288(atn::Matrix3x4* matrix, const atn::NodeChunk&
             atn::Matrix3x4 m(*matrix);
             m.RotateX(mUnk60[0].x);
             if (mType == 3) {
-                m.fn_80144ED4(mUnk60[0].z);
+                m.RotateZ(mUnk60[0].z);
             }
-            m.fn_80149624(mUnk60[0].y);
+            m.RotateY(mUnk60[0].y);
             *matrix = m;
             return 1;
         } else if (strcmp(node.mName, "eye_R") == 0) {
             atn::Matrix3x4 m(*matrix);
             m.RotateX(mUnk60[1].x);
             if (mType == 3) {
-                m.fn_80144ED4(mUnk60[1].z);
+                m.RotateZ(mUnk60[1].z);
             }
-            m.fn_80149624(mUnk60[1].y);
+            m.RotateY(mUnk60[1].y);
             *matrix = m;
             return 1;
         }

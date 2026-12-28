@@ -22,8 +22,8 @@ int fn_800142D4(const CharaTask* chara) {
     if ((chara->mStatus.mUnk14 & 0x2000) == 0x2000) {
         time = Config::instance_->mUnk0A4;
     }
-    if (0.0f < chara->mStatus.fn_8012DB04() && chara->mStatus.fn_8012DB04() < 1.0f) {
-        time += (int)(30.0f * MIN(MAX(1.0f - (0.3f + chara->mStatus.fn_8012DB04()), 0.0f), 1.0f));
+    if (0.0f < chara->mStatus.GetMotionSpeedRate() && chara->mStatus.GetMotionSpeedRate() < 1.0f) {
+        time += (int)(30.0f * MIN(MAX(1.0f - (0.3f + chara->mStatus.GetMotionSpeedRate()), 0.0f), 1.0f));
     }
     return time;
 }
@@ -33,8 +33,8 @@ int fn_800143E8(const CharaTask* chara) {
     if ((chara->mStatus.mUnk14 & 0x2000) == 0x2000) {
         time = Config::instance_->mUnk0A4;
     }
-    if (0.0f < chara->mStatus.fn_8012DB04() && chara->mStatus.fn_8012DB04() < 1.0f) {
-        time += (int)(60.0f * MIN(MAX(1.0f - (0.3f + chara->mStatus.fn_8012DB04()), 0.0f), 1.0f));
+    if (0.0f < chara->mStatus.GetMotionSpeedRate() && chara->mStatus.GetMotionSpeedRate() < 1.0f) {
+        time += (int)(60.0f * MIN(MAX(1.0f - (0.3f + chara->mStatus.GetMotionSpeedRate()), 0.0f), 1.0f));
     }
     return time;
 }

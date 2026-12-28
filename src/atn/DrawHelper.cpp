@@ -97,8 +97,8 @@ void DrawHelper::fn_8005E000(float x, float y, float z, float w, float h, float 
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_8005E3E4(float x, float y, float z, float w, float h, float left, float top, float right,
-                             float bottom, unsigned int color, Texture* texture, int blendMode, bool blend) {
+void DrawHelper::DrawD2UV(float x, float y, float z, float w, float h, float left, float top, float right,
+                          float bottom, unsigned int color, Texture* texture, int blendMode, bool blend) {
     fn_8005E40C(x, y, z, w, h, left, top, right, bottom, color, &texture->mTexObj, blendMode, blend);
 }
 
@@ -140,12 +140,12 @@ void DrawHelper::fn_8005E40C(float x, float y, float z, float w, float h, float 
 
 void DrawHelper::fn_8005E7F4(float x, float y, float z, float w, float h, float left, float top, float right,
                              float bottom, unsigned int color, Texture* texture, Texture* mask) {
-    fn_8005E838(x, y, z, w, h, left, top, right, bottom, 0.0f, 0.0f, 1.0f, 1.0f, color, texture, mask, 0);
+    DrawD2UVMask(x, y, z, w, h, left, top, right, bottom, 0.0f, 0.0f, 1.0f, 1.0f, color, texture, mask, 0);
 }
 
-void DrawHelper::fn_8005E838(float x, float y, float z, float w, float h, float left, float top, float right,
-                             float bottom, float maskLeft, float maskTop, float maskRight, float maskBottom,
-                             unsigned int color, Texture* texture, Texture* mask, int blendMode) {
+void DrawHelper::DrawD2UVMask(float x, float y, float z, float w, float h, float left, float top, float right,
+                              float bottom, float maskLeft, float maskTop, float maskRight, float maskBottom,
+                              unsigned int color, Texture* texture, Texture* mask, int blendMode) {
     ComDrawTextureMask* command = mCommands.New<ComDrawTextureMask>();
     if (command == 0) {
         return;
@@ -196,13 +196,13 @@ void DrawHelper::fn_8005EDF0(float x, float y, float z, float w, float h, float 
 void DrawHelper::fn_8005EE38(float x, float y, float z, float w, float h, float angle, float left, float top,
                              float right, float bottom, float maskLeft, float maskTop, float maskRight,
                              float maskBottom, unsigned int color, Texture* texture, Texture* mask, int blendMode) {
-    fn_8005F36C(x, y, z, w, h, 0.0f, 0.0f, angle, left, top, right, bottom, maskLeft, maskTop, maskRight, maskBottom,
-                color, texture, mask, blendMode);
+    DrawD2UVRotateMask(x, y, z, w, h, 0.0f, 0.0f, angle, left, top, right, bottom, maskLeft, maskTop, maskRight,
+                       maskBottom, color, texture, mask, blendMode);
 }
 
-void DrawHelper::fn_8005EEA0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
-                             float left, float top, float right, float bottom, unsigned int color, Texture* texture,
-                             int blendMode, bool blend) {
+void DrawHelper::DrawD2UVRotate(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
+                                float left, float top, float right, float bottom, unsigned int color, Texture* texture,
+                                int blendMode, bool blend) {
     fn_8005EEE0(x, y, z, w, h, centerX, centerY, angle, left, top, right, bottom, color, &texture->mTexObj, blendMode,
                 blend);
 }
@@ -227,7 +227,7 @@ void DrawHelper::fn_8005EEE0(float x, float y, float z, float w, float h, float 
         positions[i].Set(i == 0 || i == 3 ? -w : w, i / 2 ? -h : h, 0.0f);
         positions[i] += Vector3(x, y, 0.0f);
         positions[i] = positions[i] - center;
-        positions[i].fn_80011410(rotation);
+        positions[i].Transform(rotation);
         positions[i] += center;
         positions[i] = mMatrix * positions[i];
         vertices[i].Set(positions[i], color, Vector2(i == 0 || i == 3 ? left : right, i / 2 ? top : bottom));
@@ -249,10 +249,10 @@ void DrawHelper::fn_8005EEE0(float x, float y, float z, float w, float h, float 
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_8005F36C(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
-                             float left, float top, float right, float bottom, float maskLeft, float maskTop,
-                             float maskRight, float maskBottom, unsigned int color, Texture* texture, Texture* mask,
-                             int blendMode) {
+void DrawHelper::DrawD2UVRotateMask(float x, float y, float z, float w, float h, float centerX, float centerY,
+                                    float angle, float left, float top, float right, float bottom, float maskLeft, float maskTop,
+                                    float maskRight, float maskBottom, unsigned int color, Texture* texture, Texture* mask,
+                                    int blendMode) {
     ComDrawTextureMask* command = mCommands.New<ComDrawTextureMask>();
     if (command == 0) {
         return;
@@ -270,9 +270,9 @@ void DrawHelper::fn_8005F36C(float x, float y, float z, float w, float h, float 
         positions[i].Set(i == 0 || i == 3 ? -w : w, i / 2 ? -h : h, 0.0f);
         positions[i] += Vector3(x, y, 0.0f);
         positions[i] = positions[i] - center;
-        positions[i].fn_80011410(rotation);
+        positions[i].Transform(rotation);
         positions[i] += center;
-        positions[i].fn_80011410(mMatrix);
+        positions[i].Transform(mMatrix);
         vertices[i].Set(positions[i], color,
                         Vector4(i == 0 || i == 3 ? left : right, i / 2 ? top : bottom,
                                 i == 0 || i == 3 ? maskLeft : maskRight, i / 2 ? maskTop : maskBottom));
@@ -328,9 +328,9 @@ void DrawHelper::DrawD2MonoUV(float x, float y, float z, float w, float h, float
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_8005FD80(float x, float y, float z, float w, float h, float left, float top, float right,
-                             float bottom, float maskLeft, float maskTop, float maskRight, float maskBottom,
-                             unsigned int color, Texture* texture, Texture* mask) {
+void DrawHelper::DrawD2MonoUVMask(float x, float y, float z, float w, float h, float left, float top, float right,
+                                  float bottom, float maskLeft, float maskTop, float maskRight, float maskBottom,
+                                  unsigned int color, Texture* texture, Texture* mask) {
     ComDrawTextureMaskMono* command = mCommands.New<ComDrawTextureMaskMono>();
     if (command == 0) {
         return;
@@ -364,8 +364,8 @@ void DrawHelper::fn_8005FD80(float x, float y, float z, float w, float h, float 
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_800602E8(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
-                             float left, float top, float right, float bottom, unsigned int color, Texture* texture) {
+void DrawHelper::DrawD2MonoUVRotate(float x, float y, float z, float w, float h, float centerX, float centerY,
+                                    float angle, float left, float top, float right, float bottom, unsigned int color, Texture* texture) {
     ComDrawTextureMono* command = mCommands.New<ComDrawTextureMono>();
     if (command == 0) {
         return;
@@ -383,7 +383,7 @@ void DrawHelper::fn_800602E8(float x, float y, float z, float w, float h, float 
         positions[i].Set(i == 0 || i == 3 ? -w : w, i / 2 ? -h : h, 0.0f);
         positions[i] += Vector3(x, y, 0.0f);
         positions[i] = positions[i] - center;
-        positions[i].fn_80011410(rotation);
+        positions[i].Transform(rotation);
         positions[i] += center;
         positions[i] = mMatrix * positions[i];
         vertices[i].Set(positions[i], color, Vector2(i == 0 || i == 3 ? left : right, i / 2 ? top : bottom));
@@ -403,9 +403,9 @@ void DrawHelper::fn_800602E8(float x, float y, float z, float w, float h, float 
     RenderManager::instance_->AddRender(command, mUnkA0, z);
 }
 
-void DrawHelper::fn_800607C0(float x, float y, float z, float w, float h, float centerX, float centerY, float angle,
-                             float left, float top, float right, float bottom, float maskLeft, float maskTop,
-                             float maskRight, float maskBottom, unsigned int color, Texture* texture, Texture* mask) {
+void DrawHelper::DrawD2MonoUVRotateMask(float x, float y, float z, float w, float h, float centerX, float centerY,
+                                        float angle, float left, float top, float right, float bottom, float maskLeft, float maskTop,
+                                        float maskRight, float maskBottom, unsigned int color, Texture* texture, Texture* mask) {
     ComDrawTextureMaskMono* command = mCommands.New<ComDrawTextureMaskMono>();
     if (command == 0) {
         return;
@@ -423,9 +423,9 @@ void DrawHelper::fn_800607C0(float x, float y, float z, float w, float h, float 
         positions[i].Set(i == 0 || i == 3 ? -w : w, i / 2 ? -h : h, 0.0f);
         positions[i] += Vector3(x, y, 0.0f);
         positions[i] = positions[i] - center;
-        positions[i].fn_80011410(rotation);
+        positions[i].Transform(rotation);
         positions[i] += center;
-        positions[i].fn_80011410(mMatrix);
+        positions[i].Transform(mMatrix);
         vertices[i].Set(positions[i], color,
                         Vector4(i == 0 || i == 3 ? left : right, i / 2 ? top : bottom,
                                 i == 0 || i == 3 ? maskLeft : maskRight, i / 2 ? maskTop : maskBottom));
@@ -734,7 +734,7 @@ void DrawHelper::fn_80061E2C(float x, float y, float z, float w, float h, float 
                              0.0f);
             positions[j] += Vector3(sidePos[i].x, sidePos[i].y, 0.0f);
             positions[j] = positions[j] - center;
-            positions[j].fn_80011410(rotation);
+            positions[j].Transform(rotation);
             positions[j] += center;
             positions[j] = mMatrix * positions[j];
             vertices[j].Set(positions[j], color,
@@ -784,8 +784,8 @@ void DrawHelper::fn_8006297C(ColliTree* tree, int arg1, int arg2, int arg3, int 
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_800629F0(const Vector3& center, const Vector3& size, float depth, unsigned int color,
-                             const Matrix3x4* matrix) {
+void DrawHelper::DrawBox(const Vector3& center, const Vector3& size, float depth, unsigned int color,
+                         const Matrix3x4* matrix) {
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
         return;
@@ -816,7 +816,7 @@ void DrawHelper::fn_800629F0(const Vector3& center, const Vector3& size, float d
     vertices[19].mPosition.Set(-size.x, size.y, size.z);
     for (unsigned int i = 0; i < 20; i++) {
         if (matrix != 0) {
-            vertices[i].mPosition.fn_80011410(*matrix);
+            vertices[i].mPosition.Transform(*matrix);
         }
         vertices[i].mPosition += center;
         vertices[i].mColor = color;
@@ -830,8 +830,8 @@ void DrawHelper::fn_800629F0(const Vector3& center, const Vector3& size, float d
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_80062C8C(float x, float y, float z, float depth, float radius, float height, unsigned int num,
-                             unsigned int color) {
+void DrawHelper::DrawCylinder(float x, float y, float z, float depth, float radius, float height, unsigned int num,
+                              unsigned int color) {
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
         return;
@@ -842,7 +842,7 @@ void DrawHelper::fn_80062C8C(float x, float y, float z, float depth, float radiu
     }
     for (unsigned int i = 0; i < num + 1; i++) {
         Vector3 position(radius, 0.5f * height, 0.0f);
-        position.fn_80011410(RotMatrix('y', i * (2.0f * (float)M_PI / num)));
+        position.Transform(RotMatrix('y', i * (2.0f * (float)M_PI / num)));
         position.x += x;
         position.y += y;
         position.z += z;
@@ -861,7 +861,7 @@ void DrawHelper::fn_80062C8C(float x, float y, float z, float depth, float radiu
 
 void DrawHelper::fn_80062F7C(float x, float y, float z, float depth, float radius, float height, float rotationY,
                              unsigned int num, unsigned int color) {
-    fn_80062C8C(x, y, z, depth, radius, height, num, color);
+    DrawCylinder(x, y, z, depth, radius, height, num, color);
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
         return;
@@ -882,7 +882,7 @@ void DrawHelper::fn_80062F7C(float x, float y, float z, float depth, float radiu
     vertices[3].mColor = color;
     Matrix3x4 rotation = RotMatrix('y', rotationY);
     for (unsigned int i = 0; i < 4; i++) {
-        vertices[i].mPosition.fn_80011410(rotation);
+        vertices[i].mPosition.Transform(rotation);
         vertices[i].mPosition += position;
     }
     command->mIs2D = 0;
@@ -906,7 +906,7 @@ void DrawHelper::fn_80063200(float x, float y, float z, float depth, float radiu
     }
     for (unsigned int i = 0; i < num + 1; i++) {
         Vector3 position(radius, 0.0f, 0.0f);
-        position.fn_80011410(RotMatrix('y', i * (2.0f * (float)M_PI / num)));
+        position.Transform(RotMatrix('y', i * (2.0f * (float)M_PI / num)));
         position.x += x;
         position.y += y;
         position.z += z;
@@ -921,8 +921,8 @@ void DrawHelper::fn_80063200(float x, float y, float z, float depth, float radiu
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_80063484(float x, float y, float z, float rotationY, float depth, float radius, float angle,
-                             unsigned int num, unsigned int color) {
+void DrawHelper::DrawFan(float x, float y, float z, float rotationY, float depth, float radius, float angle,
+                         unsigned int num, unsigned int color) {
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
         return;
@@ -934,10 +934,10 @@ void DrawHelper::fn_80063484(float x, float y, float z, float rotationY, float d
     Vector3 center(x, y, z);
     vertices[0].Set(center, color);
     Vector3 direction(0.0f, 0.0f, radius);
-    direction.fn_80011410(RotMatrix('y', rotationY - angle / 2.0f));
+    direction.Transform(RotMatrix('y', rotationY - angle / 2.0f));
     for (unsigned int i = 1; i < num + 1; i++) {
         vertices[i].Set(direction + center, color);
-        direction.fn_80011410(RotMatrix('y', angle / (num - 1)));
+        direction.Transform(RotMatrix('y', angle / (num - 1)));
     }
     vertices[num + 1].Set(center, color);
     command->mIs2D = 0;
@@ -969,8 +969,8 @@ void DrawHelper::DrawLine(const Vector3& start, const Vector3& end, float depth,
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::fn_800638B0(const Vector3& start, const Vector3& end, float depth, float headLength,
-                             unsigned int color) {
+void DrawHelper::DrawArrow(const Vector3& start, const Vector3& end, float depth, float headLength,
+                           unsigned int color) {
     ComDrawLine* command = mCommands.New<ComDrawLine>();
     if (command == 0) {
         return;
@@ -997,8 +997,8 @@ void DrawHelper::fn_800638B0(const Vector3& start, const Vector3& end, float dep
         return;
     }
     Vector3 direction = end - start;
-    float length = direction.fn_8000D3A4();
-    direction.fn_800F7FF0();
+    float length = direction.GetLength();
+    direction.Normalize();
     Vector3 up(0.0f, 1.0f, 0.0f);
     if (fabsf(direction.y) > 0.9f) {
         up.Set(1.0f, 0.0f, 0.0f);
@@ -1012,7 +1012,7 @@ void DrawHelper::fn_800638B0(const Vector3& start, const Vector3& end, float dep
     vertices[0].Set(end, color);
     for (int i = 0; i < 5; i++) {
         vertices[i + 1].mPosition = side * radius;
-        vertices[i + 1].mPosition.fn_80011410(RotMatrix(direction, 0.5f * (float)M_PI * i));
+        vertices[i + 1].mPosition.Transform(RotMatrix(direction, 0.5f * (float)M_PI * i));
         vertices[i + 1].mColor = color;
         vertices[i + 1].mPosition += base;
     }
@@ -1042,15 +1042,15 @@ void DrawHelper::DrawLineSphere(const Vector3& center, float radius, float depth
         Matrix3x4 rotation = RotMatrix('y', 0.25f * (float)M_PI * i);
         for (unsigned int j = 0; j < num; j++) {
             Vector3 position(0.0f, radius, 0.0f);
-            position.fn_80011410(RotMatrix('z', (j + 1) * (2.0f * (float)M_PI / num)));
-            position.fn_80011410(rotation);
+            position.Transform(RotMatrix('z', (j + 1) * (2.0f * (float)M_PI / num)));
+            position.Transform(rotation);
             position += center;
             vertices[i * num + j + 1].Set(position, color);
         }
     }
     for (unsigned int i = 0; i < num / 4; i++) {
         Vector3 position(0.0f, radius, 0.0f);
-        position.fn_80011410(RotMatrix('z', (i + 1) * (2.0f * (float)M_PI / num)));
+        position.Transform(RotMatrix('z', (i + 1) * (2.0f * (float)M_PI / num)));
         position += center;
         vertices[num * 4 + i + 1].Set(position, color);
     }
@@ -1058,8 +1058,8 @@ void DrawHelper::DrawLineSphere(const Vector3& center, float radius, float depth
         Matrix3x4 rotation = RotMatrix('x', 0.25f * (float)M_PI * i);
         for (unsigned int j = 0; j < num; j++) {
             Vector3 position(-radius, 0.0f, 0.0f);
-            position.fn_80011410(RotMatrix('y', (j + 1) * (2.0f * (float)M_PI / num)));
-            position.fn_80011410(rotation);
+            position.Transform(RotMatrix('y', (j + 1) * (2.0f * (float)M_PI / num)));
+            position.Transform(rotation);
             position += center;
             vertices[(i + 4) * num + num / 4 + j + 1].Set(position, color);
         }
@@ -1086,7 +1086,7 @@ void DrawHelper::fn_800641CC(const Vector3& position, const Vector3& direction, 
         return;
     }
     Vector3 up(0.0f, 1.0f, 0.0f);
-    if (fabsf(direction.fn_801A03E8(up)) > 0.99f) {
+    if (fabsf(direction.Dot(up)) > 0.99f) {
         up = Vector3(0.0f, 0.0f, -1.0f);
     }
     Vector3 side = direction.CrossProduct(up).GetNormalize();
@@ -1144,19 +1144,19 @@ void DrawHelper::fn_8006471C(const Vector3& start, const Vector3& end, float rad
     if (direction.GetSquareLength() < 1e-5f) {
         return;
     }
-    direction.fn_800F7FF0();
+    direction.Normalize();
     Vector3 side;
     if (fabsf(direction.y) > 0.99f) {
         side.Set(0.0f, 0.0f, radius);
     } else {
         side = direction.CrossProduct(Vector3(0.0f, 1.0f, 0.0f));
-        side.fn_800F7FF0();
+        side.Normalize();
         side *= radius;
     }
     Vector3 position;
     for (unsigned int i = 0; i < 8; i++) {
         position = side;
-        position.fn_80011410(RotMatrix(direction, 0.25f * (float)M_PI * i));
+        position.Transform(RotMatrix(direction, 0.25f * (float)M_PI * i));
         vertices[i * 2].Set(position + start, color);
         vertices[i * 2 + 1].Set(position + end, color);
     }
@@ -1182,11 +1182,11 @@ void DrawHelper::fn_80064AC4(const Vector3& position, const Vector3& rotation, c
     }
     Matrix3x4 matrix = TransMatrix(position);
     matrix.Rotate(rotation);
-    matrix.fn_80372754(scale);
+    matrix.Scale(scale);
     Vector3 positions[4];
     for (int i = 0; i < 4; i++) {
         positions[i].Set(i % 2 ? -0.5f : 0.5f, i / 2 ? 0.5f : -0.5f, 0.0f);
-        positions[i].fn_80011410(matrix);
+        positions[i].Transform(matrix);
         vertices[i].Set(positions[i], color, Vector2(i % 2 ? uvMin.x : uvMax.x, i / 2 ? uvMin.y : uvMax.y));
     }
     command->mIs2D = 0;
@@ -1240,7 +1240,7 @@ void DrawHelper::ComDrawLine::Render(RenderManager* pParam) {
         GXSetCurrentMtx(GX_PNMTX0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-        GraphicsDevice::instance_->fn_800761A8();
+        GraphicsDevice::instance_->ApplyRenderStates();
         GXBegin(mPrimitive, GX_VTXFMT0, mNumVertices);
         for (int i = 0; i < mNumVertices; i++) {
             GXPosition2f32(mVertices[i].mPosition.x, mVertices[i].mPosition.y);
@@ -1255,7 +1255,7 @@ void DrawHelper::ComDrawLine::Render(RenderManager* pParam) {
         GXSetCurrentMtx(GX_PNMTX0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-        GraphicsDevice::instance_->fn_800761A8();
+        GraphicsDevice::instance_->ApplyRenderStates();
         GXBegin(mPrimitive, GX_VTXFMT0, mNumVertices);
         for (int i = 0; i < mNumVertices; i++) {
             GXPosition3f32(mVertices[i].mPosition.x, mVertices[i].mPosition.y, mVertices[i].mPosition.z);
@@ -1284,7 +1284,7 @@ void DrawHelper::ComDrawTexture::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
-    GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
+    GraphicsDevice::instance_->LoadTexObj(mTexture, 0);
     GXSetBlendMode(mBlend != 0 ? GX_BM_BLEND : GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -1299,7 +1299,7 @@ void DrawHelper::ComDrawTexture::Render(RenderManager* pParam) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     }
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (int i = 0; i < 4; i++) {
         if (mIs2D == 1) {
@@ -1314,7 +1314,7 @@ void DrawHelper::ComDrawTexture::Render(RenderManager* pParam) {
 }
 
 void DrawHelper::ComDrawTextureAdd::Render(RenderManager* pParam) {
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
@@ -1333,7 +1333,7 @@ void DrawHelper::ComDrawTextureAdd::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
-    GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
+    GraphicsDevice::instance_->LoadTexObj(mTexture, 0);
     switch (mBlendMode) {
         case 0:
             GXSetBlendMode(mBlend != 0 ? GX_BM_BLEND : GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -1379,7 +1379,7 @@ void DrawHelper::ComDrawTextureAdd::Render(RenderManager* pParam) {
 }
 
 void DrawHelper::ComDrawTextureMask::Render(RenderManager* pParam) {
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     GXSetNumChans(1);
     GXSetNumTexGens(2);
     GXSetNumTevStages(2);
@@ -1409,8 +1409,8 @@ void DrawHelper::ComDrawTextureMask::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
-    GraphicsDevice::instance_->fn_800763FC(mTexture != 0 ? mTexture : &DrawHelper::instance_->mWhite.mTexObj, 0);
-    GraphicsDevice::instance_->fn_800763FC(mMask != 0 ? mMask : &DrawHelper::instance_->mWhite.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(mTexture != 0 ? mTexture : &DrawHelper::instance_->mWhite.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(mMask != 0 ? mMask : &DrawHelper::instance_->mWhite.mTexObj, 1);
     switch (mBlendMode) {
         case 0:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
@@ -1444,7 +1444,7 @@ void DrawHelper::ComDrawTextureMask::Render(RenderManager* pParam) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
     }
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (int i = 0; i < 4; i++) {
         if (mIs2D == 1) {
@@ -1472,7 +1472,7 @@ void DrawHelper::ComDrawTextureMono::Render(RenderManager* pParam) {
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(4);
-    GraphicsDevice::instance_->fn_800763FC(mTexture, 0);
+    GraphicsDevice::instance_->LoadTexObj(mTexture, 0);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXSetTevKColor(GX_KCOLOR0, colors[0]);
     GXSetTevKColor(GX_KCOLOR1, colors[1]);
@@ -1538,7 +1538,7 @@ void DrawHelper::ComDrawTextureMono::Render(RenderManager* pParam) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
     }
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (int i = 0; i < 4; i++) {
         if (mIs2D == 1) {
@@ -1561,7 +1561,7 @@ void DrawHelper::ComDrawTextureMono::Render(RenderManager* pParam) {
 }
 
 void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* pParam) {
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     // Every texture stage adds one row of the matrix.
     Matrix4x4 matrix;
     SetLuminanceMatrix(matrix, 1.0f);
@@ -1624,8 +1624,8 @@ void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     }
-    GraphicsDevice::instance_->fn_800763FC(mTexture != 0 ? mTexture : &DrawHelper::instance_->mWhite.mTexObj, 0);
-    GraphicsDevice::instance_->fn_800763FC(mMask != 0 ? mMask : &DrawHelper::instance_->mWhite.mTexObj, 1);
+    GraphicsDevice::instance_->LoadTexObj(mTexture != 0 ? mTexture : &DrawHelper::instance_->mWhite.mTexObj, 0);
+    GraphicsDevice::instance_->LoadTexObj(mMask != 0 ? mMask : &DrawHelper::instance_->mWhite.mTexObj, 1);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -1643,7 +1643,7 @@ void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* pParam) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
     }
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
     for (int i = 0; i < 4; i++) {
         if (mIs2D == 1) {
@@ -1692,10 +1692,10 @@ void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
         GXSetCurrentMtx(GX_PNMTX0);
     }
     if (mAdd) {
-        device->fn_80072914(1);
+        device->SetBlendMode(1);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     } else {
-        device->fn_80072914(0);
+        device->SetBlendMode(0);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
     GXClearVtxDesc();
@@ -1724,7 +1724,7 @@ void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     if (mAdd) {
-        device->fn_80072914(0);
+        device->SetBlendMode(0);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
 }
@@ -1781,10 +1781,10 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
         GXSetCurrentMtx(GX_PNMTX0);
     }
     if (mAdd) {
-        device->fn_80072914(1);
+        device->SetBlendMode(1);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
     } else {
-        device->fn_80072914(0);
+        device->SetBlendMode(0);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
     GXClearVtxDesc();
@@ -1817,7 +1817,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     if (mAdd) {
-        device->fn_80072914(0);
+        device->SetBlendMode(0);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
     }
 }
@@ -1862,7 +1862,7 @@ void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
 
 void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
     GraphicsDevice* device = GraphicsDevice::instance_;
-    device->fn_80072914(0);
+    device->SetBlendMode(0);
     device->SetRenderState(STATE_TYPE_6, 0);
     device->SetZMode(mZTest, 2, false);
     GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
@@ -1888,8 +1888,8 @@ void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
         GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT0, GX_DF_NONE, GX_AF_NONE);
         GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
-        GraphicsDevice::instance_->fn_800763FC(&mTexture->mTexObj, 0);
-        GraphicsDevice::instance_->fn_800763FC(&mMask->mTexObj, 1);
+        GraphicsDevice::instance_->LoadTexObj(&mTexture->mTexObj, 0);
+        GraphicsDevice::instance_->LoadTexObj(&mMask->mTexObj, 1);
     } else {
         GXSetNumTevStages(1);
         GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP1);
@@ -1900,7 +1900,7 @@ void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
         GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT0, GX_DF_NONE, GX_AF_NONE);
         GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
-        GraphicsDevice::instance_->fn_800763FC(&mMask->mTexObj, 0);
+        GraphicsDevice::instance_->LoadTexObj(&mMask->mTexObj, 0);
     }
     GraphicsDevice::instance_->fn_80074EC8(0, 0, 0, 0, 0);
     GraphicsDevice::instance_->fn_80076BE4(0);
@@ -1911,7 +1911,7 @@ void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     GXBegin(mPrimitive, GX_VTXFMT0, mNumVertices);
     for (int i = 0; i < mNumVertices; i++) {
         GXPosition3f32(mVertices[i].mPosition.x, mVertices[i].mPosition.y, mVertices[i].mPosition.z);
@@ -1924,7 +1924,7 @@ void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
 }
 
 void DrawHelper::ComDrawWindow::Render(RenderManager* pParam) {
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
     GXSetNumChans(1);
     GXSetNumTexGens(2);
     GXSetNumTevStages(2);
@@ -1988,15 +1988,15 @@ void DrawHelper::ComDrawWindow::Render(RenderManager* pParam) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX1, GX_TEX_ST, GX_F32, 0);
     }
     for (unsigned int i = 0; i < 8; i++) {
-        GraphicsDevice::instance_->fn_800763FC(&DrawHelper::instance_->mWhite.mTexObj, 0);
+        GraphicsDevice::instance_->LoadTexObj(&DrawHelper::instance_->mWhite.mTexObj, 0);
         if (i < 4) {
-            GraphicsDevice::instance_->fn_800763FC(
+            GraphicsDevice::instance_->LoadTexObj(
                 mCornerTexture != 0 ? mCornerTexture : &DrawHelper::instance_->mWhite.mTexObj, 1);
         } else {
-            GraphicsDevice::instance_->fn_800763FC(
+            GraphicsDevice::instance_->LoadTexObj(
                 mSideTexture != 0 ? mSideTexture : &DrawHelper::instance_->mWhite.mTexObj, 1);
         }
-        GraphicsDevice::instance_->fn_800761A8();
+        GraphicsDevice::instance_->ApplyRenderStates();
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         for (int j = 0; j < 4; j++) {
             if (mIs2D == 1) {

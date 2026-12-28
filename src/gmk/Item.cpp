@@ -72,7 +72,7 @@ void Item::LoopExecute() {
 void Item::Draw() {
     if (Slot22()) {
         if (GetCurrentModel() != 0) {
-            fn_803ED774(GetCurrentModel());
+            DrawModel(GetCurrentModel());
         }
     }
 }
@@ -117,8 +117,8 @@ bool Item::Slot16(const atn::Vector3& position, const atn::Vector3& direction, i
         atn::Vector3 diff = mDropItem->mPosition - position;
         float length = diff.GetSquareLength();
         if (length > 0.0001f && length < 225.0f) {
-            diff.fn_800F7FF0();
-            return direction.fn_801A03E8(diff) >= 0.5f || (length < 4.0f ? true : false);
+            diff.Normalize();
+            return direction.Dot(diff) >= 0.5f || (length < 4.0f ? true : false);
         }
     }
     return false;

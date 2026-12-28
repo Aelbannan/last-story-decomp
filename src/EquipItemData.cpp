@@ -103,7 +103,7 @@ void EquipItemData::fn_803637D4() {
 
 void EquipItemData::fn_80363960(const atn::Model* parent) {
     mParent = parent;
-    mNodeNo = parent->fn_800928B0(mNodeNo, 0);
+    mNodeNo = parent->GetNodeNoByCrc(mNodeNo, 0);
 }
 
 void EquipItemData::applyMatrix() {
@@ -113,7 +113,7 @@ void EquipItemData::applyMatrix() {
     atn::Matrix3x4 matrix = *mParent->GetNodeMatrix(mNodeNo);
     atn::Matrix3x4 scaleMatrix = atn::ScaleMatrix(mScale);
     matrix = matrix * scaleMatrix;
-    mModel.fn_80316E38(matrix);
+    mModel.SetMatrix(matrix);
     if (mCopyMotion) {
         mModel.fn_80097D9C(mParent);
         atn::MotionBuffer* buffers = &mModel.mMotionBuffers[0];

@@ -25,19 +25,19 @@ public:
     virtual void Draw();
     void AdvanceTimer();
     void fn_801F45F4();           // 0x801F45F4: moves the parts to the current frame
-    // Draws the layout; the argument is 1 when an instance draws a shared layout. The name is unknown.
-    void fn_801F465C(int isInstance);  // 0x801F465C
+    // Draws the layout; the argument is 1 when an instance draws a shared layout. The name is descriptive.
+    void DrawLayout(int isInstance);  // 0x801F465C
 
     // Set a variable of the layout.
-    void fn_801F4728(const char* name, D2ARect& rect);  // 0x801F4728, all five components of a position
+    void SetVRect(const char* name, D2ARect& rect);     // 0x801F4728, name descriptive, all five components of a position
     void fn_801F4818(const char* name, D2ARect& rect);  // 0x801F4818, without the scale (components 2 and 3)
     void SetVariableUv(const char* name, Vector4 uv);  // 0x801F48C8, name from D2A_TaskInstanceBase (0x801D7AC0)
     void SetVColor(const char* name, unsigned int argb);                 // 0x801F4998
     void SetVColorRGB(const char* name, float r, float g, float b);      // 0x801F4AA0
-    void fn_801F4B4C(const char* name, Color color);            // 0x801F4B4C, 0.0 to 1.0
+    void SetVColorRGB(const char* name, Color color);  // 0x801F4B4C, name descriptive, 0.0 to 1.0
     void SetVString(const char* name, const char* text);                 // 0x801F4C14
-    // 0x801F4CB4: a string variable to a number. A positive width pads it with spaces, a negative one with zeros.
-    void fn_801F4CB4(const char* name, int value, int width);
+    // 0x801F4CB4, name descriptive: a string variable to a number. A positive width pads it with spaces, a negative one with zeros.
+    void SetVInt(const char* name, int value, int width);
     void SetVariableNumber(const char* name, float value);  // removed by the linker, the name is descriptive
 
     // Change or read a part of the layout. The text is the path of a texture.
@@ -90,7 +90,7 @@ public:
     void SetVariablePos(const char* name, float value, int index) {
         mData.mVars.SetVariablePos(name, value, index);
     }
-    void fn_803D2A54() { mTimer = 0.0f; }  // 0x803D2A54, back to the first frame
+    void ResetTimer() { mTimer = 0.0f; }  // 0x803D2A54, name descriptive, back to the first frame
     float GetTimer() const { return mTimer; }  // 0x803CFC64
     void SetTimer(float timer) { mTimer = timer; }
     float GetTimerStep() const { return mTimerStep; }
@@ -99,7 +99,7 @@ public:
     void SetPlaying(int playing) { mPlaying = playing; }  // inlined in 0x802C85B0, name descriptive
     void SetField108(int value) { mField108 = value; }  // inlined in 0x804A5E40
     float GetLastFrame() const { return mData.mLastFrame; }
-    void fn_803D213C() { mTimer = GetLastFrame(); }   // 0x803D213C, goes to the end
+    void SetTimerEnd() { mTimer = GetLastFrame(); }  // 0x803D213C, name descriptive, goes to the end
     void SetVisible(int visible) { mVisible = visible; }  // inlined in 0x803D022C, the name is descriptive
     bool IsFinished() const {  // inlined in 0x8058D45C, the name is descriptive
         float last = mData.mLastFrame;

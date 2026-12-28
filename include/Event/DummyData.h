@@ -19,7 +19,7 @@ public:
     const atn::Matrix3x4& GetMatrix() const { return mMatrix; }
     atn::Vector3 GetPosition() const { return mMatrix.GetTranslation(); }
     atn::Vector3 GetDirection() const { return mMatrix.fn_80551DE0(); }
-    atn::Vector3 GetRotation() const { return atn::fn_80011034(GetDirection()); }
+    atn::Vector3 GetRotation() const { return atn::GetRotationFromDirection(GetDirection()); }
     void SetPosition(const atn::Vector3& position) { mMatrix.SetTranslation(position); }
     void SetRotation(const atn::Vector3& rotation) {
         atn::Vector3 position = GetPosition();

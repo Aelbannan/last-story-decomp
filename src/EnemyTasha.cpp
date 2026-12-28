@@ -75,7 +75,7 @@ EnemyTasha::EnemyTasha(atn::Task* parent, const gs::NpcSetPoint* point)
     mUnk12A5_40 = 1;
     char name[0x100];
     char path[0x100];
-    if (fn_805A3D6C(name, point->mUserData)) {
+    if (GetDbName(name, point->mUserData)) {
         sprintf(path, "/database/chara/special/%s\0", name);
     } else {
         sprintf(path, "/database/chara/special/db_enemy_tasha.csv\0");
@@ -165,25 +165,25 @@ void EnemyTasha::fn_80355DD8(const char* buffer, unsigned int size) {
             event.mUnk10 = atn::atof(csv.GetNextCell());
             mUnk1588.push_back(event);
         } else if (strcmp(cell, "ProvokeNotifyFlag") == 0) {
-            fn_805A4984(mUnk1664, csv);
+            ReadEventFlag(mUnk1664, csv);
         } else if (strcmp(cell, "FullGuardActNotifyFlag") == 0) {
-            fn_805A4984(mUnk166C, csv);
+            ReadEventFlag(mUnk166C, csv);
         } else if (strcmp(cell, "FullGuardHitNotifyFlag") == 0) {
-            fn_805A4984(mUnk1674, csv);
+            ReadEventFlag(mUnk1674, csv);
         } else if (strcmp(cell, "FullGuardBreakNotifyFlag") == 0) {
-            fn_805A4984(mUnk167C, csv);
+            ReadEventFlag(mUnk167C, csv);
         } else if (strcmp(cell, "HasteActNotifyFlag") == 0) {
-            fn_805A4984(mUnk1684, csv);
+            ReadEventFlag(mUnk1684, csv);
         } else if (strcmp(cell, "HasteHitNotifyFlag") == 0) {
-            fn_805A4984(mUnk168C, csv);
+            ReadEventFlag(mUnk168C, csv);
         } else if (strcmp(cell, "HasteBreakNotifyFlag") == 0) {
-            fn_805A4984(mUnk1694, csv);
+            ReadEventFlag(mUnk1694, csv);
         } else if (strcmp(cell, "HasteStateNotifyFlag") == 0) {
-            fn_805A4984(mUnk169C, csv);
+            ReadEventFlag(mUnk169C, csv);
         } else if (strcmp(cell, "PowerHitActNotifyFlag") == 0) {
-            fn_805A4984(mUnk16A4, csv);
+            ReadEventFlag(mUnk16A4, csv);
         } else if (strcmp(cell, "PowerHitHitNotifyFlag") == 0) {
-            fn_805A4984(mUnk16AC, csv);
+            ReadEventFlag(mUnk16AC, csv);
         }
     } while (csv.NextLine());
 }
@@ -191,8 +191,8 @@ void EnemyTasha::fn_80355DD8(const char* buffer, unsigned int size) {
 inline void EnemyTasha::StartEvent() {
     for (unsigned int i = 0; i < mUnk1588.size(); i++) {
         const Unk158C& event = mUnk1588[i];
-        if (fn_805A49E8(event.mUnk00) == 0) {
-            fn_805A4A20(event.mUnk00, 1);
+        if (GetEventFlag(event.mUnk00) == 0) {
+            SetEventFlag(event.mUnk00, 1);
             mUnk162C = i;
             break;
         }
@@ -208,16 +208,16 @@ void EnemyTasha::LoopExecute() {
     if (mAIData.mUnkC0 == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0 && player->mCtrlMode == 5) {
-            fn_805A4A20(mUnk1664, 0);
-            fn_805A4A20(mUnk166C, 0);
-            fn_805A4A20(mUnk1674, 0);
-            fn_805A4A20(mUnk167C, 0);
-            fn_805A4A20(mUnk1684, 0);
-            fn_805A4A20(mUnk168C, 0);
-            fn_805A4A20(mUnk1694, 0);
-            fn_805A4A20(mUnk169C, 0);
-            fn_805A4A20(mUnk16A4, 0);
-            fn_805A4A20(mUnk16AC, 0);
+            SetEventFlag(mUnk1664, 0);
+            SetEventFlag(mUnk166C, 0);
+            SetEventFlag(mUnk1674, 0);
+            SetEventFlag(mUnk167C, 0);
+            SetEventFlag(mUnk1684, 0);
+            SetEventFlag(mUnk168C, 0);
+            SetEventFlag(mUnk1694, 0);
+            SetEventFlag(mUnk169C, 0);
+            SetEventFlag(mUnk16A4, 0);
+            SetEventFlag(mUnk16AC, 0);
             mPhase = 0;
             mUnk14E0 = 3;
             mUnk1630 = -1;
@@ -228,8 +228,8 @@ void EnemyTasha::LoopExecute() {
     }
     if (mUnk162C >= 0) {
         const Unk158C& event = mUnk1588[mUnk162C];
-        if (fn_805A49E8(event.mUnk00) != 1) {
-            if (fn_805A49E8(event.mUnk08) == 1) {
+        if (GetEventFlag(event.mUnk00) != 1) {
+            if (GetEventFlag(event.mUnk08) == 1) {
                 mUnk1630 = mUnk162C;
                 mPhase++;
                 mStatus.mHP -= 0.01f * mStatus.mUnkE8.mUnk84;
@@ -259,7 +259,7 @@ void EnemyTasha::LoopExecute() {
         }
     }
     if (mUnk1545 && mControl.get() == 0) {
-        fn_8015ECC4();
+        StartGetUp();
         mRotation.y = atn::NormalizeAngle(mRotation.y + atn::math::DegreeToRadian(49.5f));
         mUnk1545 = false;
     }
@@ -277,9 +277,9 @@ void EnemyTasha::LoopExecute() {
         StartEvent();
     }
     if (mUnk14E0 == 2) {
-        fn_805A4A20(mUnk169C, 1);
+        SetEventFlag(mUnk169C, 1);
     } else {
-        fn_805A4A20(mUnk169C, 0);
+        SetEventFlag(mUnk169C, 0);
     }
     if (mUnk1550 > 0) {
         mUnk1550--;
@@ -292,7 +292,7 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
     }
     CharaTask* attacker = info.mAttacker;
     atn::Vector3 direction = attacker->mPosition - mPosition;
-    direction = atn::fn_80011034(direction.GetNormalize());
+    direction = atn::GetRotationFromDirection(direction.GetNormalize());
     // Not used; the constant of RadToDeg is in the pool at this place.
     float angle = atn::RadToDeg(atn::NormalizeAngle(mRotation.y - direction.y));
     if (mAIData.mTarget == 0) {
@@ -303,14 +303,14 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
         if ((info.mSkill->mCondition.mUnk00 & 0x80000) == 0x80000) {
             mUnk14E0 = 3;
             mUnk14E8 = 300.0f;
-            SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[1]);
-            if (fn_805A49E8(mUnk167C) == 0) {
-                fn_805A4A20(mUnk167C, 1);
+            SkillEffectManager::GetInstance()->Stop(this, mUnk1578[1]);
+            if (GetEventFlag(mUnk167C) == 0) {
+                SetEventFlag(mUnk167C, 1);
             }
         } else {
             info.mUnk48 = 1;
-            if (fn_805A49E8(mUnk1674) == 0) {
-                fn_805A4A20(mUnk1674, 1);
+            if (GetEventFlag(mUnk1674) == 0) {
+                SetEventFlag(mUnk1674, 1);
             }
         }
         break;
@@ -323,9 +323,9 @@ int EnemyTasha::vfunc65(AttackInfo& info) {
             (info.mSkill->mCondition.mUnk00 & 0x800000) == 0x800000) {
             mUnk14E0 = 3;
             mUnk14E8 = 300.0f;
-            SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[2]);
-            if (fn_805A49E8(mUnk1694) == 0) {
-                fn_805A4A20(mUnk1694, 1);
+            SkillEffectManager::GetInstance()->Stop(this, mUnk1578[2]);
+            if (GetEventFlag(mUnk1694) == 0) {
+                SetEventFlag(mUnk1694, 1);
             }
         } else {
             ClearEffect(mActionMode);
@@ -358,7 +358,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
             mStatus.ClearCondition(0x20);
         } else {
             SetActionMode(2);
-            fn_8015E7A0(info.mUnk28 * 6.0f, -1, 0);
+            StartKnockdown(info.mUnk28 * 6.0f, -1, 0);
         }
     } else if (!info.mUnk10.IsZero() || mUnk1544) {
         mUnk1550 = 60;
@@ -390,7 +390,7 @@ void EnemyTasha::DamagedSub(AttackInfo& info) {
             break;
         }
         if (mCtrlMode == 6 && mUnk560 == 0x17) {
-            fn_8015E4B0(mUnk6B8 * 0.5f, -1);
+            StartDamageReaction(mUnk6B8 * 0.5f, -1);
         }
     }
     int next = mUnk1630 + 1;
@@ -412,13 +412,13 @@ void EnemyTasha::vfunc61() {
     SetActionMode(6);
 }
 
-bool EnemyTasha::fn_8035738C(float rate, float limit) {
+bool EnemyTasha::TurnToTarget(float rate, float limit) {
     if (mAIData.mTarget != 0) {
         atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
         if (!(fabsf(direction.GetSquareLength()) < FLT_EPSILON)) {
-            direction.fn_800F7FF0();
+            direction.Normalize();
         }
-        atn::Vector3 rotation = atn::fn_80011034(direction);
+        atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
         float angle = LerpAngle(rotation.y, mRotation.y, rate);
         float step = atn::NormalizeAngle(angle - mRotation.y);
         mRotation.y = angle;
@@ -445,7 +445,7 @@ void EnemyTasha::fn_803576F8(float radius) {
         if (!(fabsf(difference.GetSquareLength()) < FLT_EPSILON)) {
             direction = difference.GetNormalize();
         }
-        direction.fn_80011410(atn::RotMatrix('y', angle));
+        direction.Transform(atn::RotMatrix('y', angle));
         mUnk1534 = target + radius * direction;
         if (!IsWall(target, mUnk1534)) {
             return;
@@ -463,75 +463,75 @@ void EnemyTasha::SetActionMode(int mode) {
         break;
     case 7:
         SetUnk12A7_20(1);
-        fn_8035ACB8(455, 1, 0.0f);
+        StartMotion(455, 1, 0.0f);
         break;
     case 8:
         SetUnk12A7_20(0);
         fn_80357330();
-        mAIData.mPointMove.fn_80128930(mUnk14EC, mPosition, 0);
+        mAIData.mPointMove.SetTarget(mUnk14EC, mPosition, 0);
         mAIData.mPointMove.mUnk28 = 30.0f;
-        mAIData.mPointMove.fn_801255C8();
+        mAIData.mPointMove.Start();
         mAction.mUnk10_40 = 1;
         break;
     case 9:
         SetUnk12A7_20(0);
-        fn_8035738C(1.0f, 0.0f);
-        fn_8035ACB8(342, 0, 1.0f);
+        TurnToTarget(1.0f, 0.0f);
+        StartMotion(342, 0, 1.0f);
         break;
     case 10:
         SetUnk12A7_20(0);
-        fn_8035738C(1.0f, 0.0f);
-        fn_8035ACB8(319, 0, 1.0f);
+        TurnToTarget(1.0f, 0.0f);
+        StartMotion(319, 0, 1.0f);
         break;
     case 11:
         SetUnk12A7_20(0);
-        fn_8035738C(1.0f, 0.0f);
-        fn_8035ACB8(320, 0, 0.8f);
+        TurnToTarget(1.0f, 0.0f);
+        StartMotion(320, 0, 0.8f);
         break;
     case 12:
         SetUnk12A7_20(0);
-        fn_8035738C(1.0f, 0.0f);
+        TurnToTarget(1.0f, 0.0f);
         mUnk598 = 0;
-        fn_8035ACB8(343, 0, 1.0f);
+        StartMotion(343, 0, 1.0f);
         break;
     case 14: {
         mUnk14E0 = mUnk14E4;
         mUnk14E8 = 600.0f;
         mUnk14E4 = (mUnk14E4 + 1) % 3;
-        SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[0]);
-        SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[1]);
-        SkillEffectManager::GetInstance()->fn_8059C2AC(this, mUnk1578[2]);
+        SkillEffectManager::GetInstance()->Stop(this, mUnk1578[0]);
+        SkillEffectManager::GetInstance()->Stop(this, mUnk1578[1]);
+        SkillEffectManager::GetInstance()->Stop(this, mUnk1578[2]);
         Battle::ApplyResult result;
         Battle::ApplySkillChara(&result, mUnk1578[mUnk14E0], this, this, 0, Battle::gNullFactor, 0, 0);
         if (mUnk14E0 == 0) {
-            if (fn_805A49E8(mUnk16A4) == 0) {
-                fn_805A4A20(mUnk16A4, 1);
+            if (GetEventFlag(mUnk16A4) == 0) {
+                SetEventFlag(mUnk16A4, 1);
             }
         } else if (mUnk14E0 == 1) {
-            if (fn_805A49E8(mUnk166C) == 0) {
-                fn_805A4A20(mUnk166C, 1);
+            if (GetEventFlag(mUnk166C) == 0) {
+                SetEventFlag(mUnk166C, 1);
             }
         } else if (mUnk14E0 == 2) {
-            if (fn_805A49E8(mUnk1684) == 0) {
-                fn_805A4A20(mUnk1684, 1);
+            if (GetEventFlag(mUnk1684) == 0) {
+                SetEventFlag(mUnk1684, 1);
             }
         }
         SetUnk12A7_20(0);
-        fn_8035ACB8(371, 0, 1.0f);
+        StartMotion(371, 0, 1.0f);
         break;
     }
     case 15:
         SetControlMode(2);
         SetUnk12A7_20(0);
-        fn_8035738C(1.0f, 0.0f);
+        TurnToTarget(1.0f, 0.0f);
         mUnk590 = BattleTask::Order()->GetHitId();
-        fn_8035ACB8(466, 0, 1.0f);
+        StartMotion(466, 0, 1.0f);
         break;
     case 13:
         SetUnk12A7_20(0);
-        fn_8035738C(0.3f, 0.0f);
+        TurnToTarget(0.3f, 0.0f);
         mUnk598 = 0;
-        fn_8035ACB8(348, 0, 1.0f);
+        StartMotion(348, 0, 1.0f);
         break;
     case 16:
         if (mUnk1550 > 0) {
@@ -539,24 +539,24 @@ void EnemyTasha::SetActionMode(int mode) {
         } else {
             mUnk1558 = 20.0f;
         }
-        fn_8035738C(1.0f, 0.0f);
-        fn_8035ACB8(490, 0, 0.6f);
+        TurnToTarget(1.0f, 0.0f);
+        StartMotion(490, 0, 0.6f);
         fn_803576F8(30.0f);
-        mRotation.y = atn::fn_80011034(mUnk1534 - mPosition).y;
+        mRotation.y = atn::GetRotationFromDirection(mUnk1534 - mPosition).y;
         break;
     case 17:
-        if (fn_805A49E8(mUnk168C) == 0) {
-            fn_805A4A20(mUnk168C, 1);
+        if (GetEventFlag(mUnk168C) == 0) {
+            SetEventFlag(mUnk168C, 1);
         }
         mModel.ClearMotion(0, 0.0f);
-        fn_8035ACB8(490, 0, 1.0f);
+        StartMotion(490, 0, 1.0f);
         fn_8035ACF0(mActionMode);
         fn_803576F8(mUnk1528);
         break;
     case 18:
         SetUnk12A7_20(0);
-        fn_8035738C(1.0f, 0.0f);
-        fn_8035ACB8(330, 0, 1.0f);
+        TurnToTarget(1.0f, 0.0f);
+        StartMotion(330, 0, 1.0f);
         mModel.SetMotionFrame(0, 10.0f);
         break;
     case 2:
@@ -581,7 +581,7 @@ void EnemyTasha::vfunc63() {
     mAction.mTimer++;
     if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI() && mActionMode >= 6 && mActionMode <= 8 && mCtrlMode != 6) {
         SetActionMode(6);
-        fn_80161880(321, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
+        StartOneMotionTarget(321, &mAIData.mTarget->mModel.mUnk008.mMtx, 0);
         mModel.SetMotionSpeed(0, 1.2f);
     }
     if (mAIData.mUnkC0 != 0) {
@@ -631,12 +631,12 @@ void EnemyTasha::vfunc63() {
                 if (difference.GetSquareLength() < mUnk1524 * mUnk1524 &&
                     difference.GetSquareLength() > (mUnk1524 - 10.0f) * (mUnk1524 - 10.0f)) {
                     if (!IsWall(mPosition, mAIData.mTarget->GetPosition())) {
-                        mAIData.mPointMove.fn_80127D8C(0, 0, 0);
+                        mAIData.mPointMove.Stop(0, 0, 0);
                         SetActionMode(11);
                     }
                 }
             } else if (mAction.mTimer > mChaseCancelFrame) {
-                mAIData.mPointMove.fn_80127D8C(0, 0, 0);
+                mAIData.mPointMove.Stop(0, 0, 0);
                 SetActionMode(7);
             }
         }
@@ -663,7 +663,7 @@ void EnemyTasha::vfunc63() {
         vfunc64();
         break;
     case 14:
-        fn_8035738C(0.2f, 0.0f);
+        TurnToTarget(0.2f, 0.0f);
         if (mAction.mUnk10_80) {
             if (rand() % 3 == 0) {
                 SetActionMode(8);
@@ -727,7 +727,7 @@ void EnemyTasha::vfunc64() {
         switch (mActionMode) {
         case 7:
             if (mAction.mTimer % 15 >= 10) {
-                if (fn_8035738C(0.4f, 3.0f)) {
+                if (TurnToTarget(0.4f, 3.0f)) {
                     mModel.SetMotionSpeed(0, 2.0f);
                 } else {
                     mModel.SetMotionSpeed(0, 0.0f);
@@ -741,14 +741,14 @@ void EnemyTasha::vfunc64() {
             if (mUnk14E0 == 2) {
                 speedRate = 1.5f;
             }
-            mAIData.mPointMove.fn_80126214();
+            mAIData.mPointMove.Update();
             if (mAIData.mPointMove.mUnk2C != 0) {
                 mAction.mUnk10_80 = 1;
             }
             atn::Vector3 direction = mAIData.mPointMove.mUnk58;
             speed = direction.GetSquareLength();
             if (speed > 0.0001f) {
-                rotation = atn::fn_80011034(direction.GetNormalize());
+                rotation = atn::GetRotationFromDirection(direction.GetNormalize());
             } else {
                 rotation = mRotation;
             }
@@ -759,10 +759,10 @@ void EnemyTasha::vfunc64() {
                 mAction.mUnk10_80 = 1;
             }
             if (mModel.GetMotionFrame(0) >= 9.0f && mModel.GetMotionFrame(0) <= 10.0f) {
-                fn_80144710();
+                CalcBaseMatrix();
                 if (BattleTask::instance_->Attack(0, 0, this, mUnk155C, mUnk590, 0.0f, 30, -1) > 0 && mUnk14E0 == 0 &&
-                    fn_805A49E8(mUnk16AC) == 0) {
-                    fn_805A4A20(mUnk16AC, 1);
+                    GetEventFlag(mUnk16AC) == 0) {
+                    SetEventFlag(mUnk16AC, 1);
                 }
             }
             break;
@@ -777,15 +777,15 @@ void EnemyTasha::vfunc64() {
             if (mModel.GetMotionFrame(0) >= 14.0f && mModel.GetMotionFrame(0) <= 15.0f) {
                 count += BattleTask::instance_->Attack(0, 0, this, mUnk155C, mUnk590, 0.0f, 30, -1);
             }
-            if (count > 0 && mUnk14E0 == 0 && fn_805A49E8(mUnk16AC) == 0) {
-                fn_805A4A20(mUnk16AC, 1);
+            if (count > 0 && mUnk14E0 == 0 && GetEventFlag(mUnk16AC) == 0) {
+                SetEventFlag(mUnk16AC, 1);
             }
             break;
         }
         case 11:
             if (mModel.GetMotionFrame(0) < 30.0f) {
                 atn::Vector3 move(0.0f, 0.0f, 1.0f);
-                move.fn_80011410(atn::EulerMatrix(mRotation));
+                move.Transform(atn::EulerMatrix(mRotation));
                 mPosition += move;
             }
             if (mModel.GetMotionFrame(0) >= 26.0f && mModel.GetMotionFrame(0) <= 27.0f) {
@@ -847,7 +847,7 @@ void EnemyTasha::vfunc64() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState = 1;
                     if (mUnk598 != 0) {
-                        fn_805A4A20(mUnk1664, 1);
+                        SetEventFlag(mUnk1664, 1);
                         mUnk154C = mAttackChanceFrame;
                         mModel.mUnk34C = 1;
                         mModel.mMotionSets[0].mUnk20 = 1.0f;
@@ -856,7 +856,7 @@ void EnemyTasha::vfunc64() {
                     }
                 } else {
                     atn::Vector3 move(0.0f, 0.0f, 40.0f / mModel.GetMotionEndFrame(0));
-                    move.fn_80011410(atn::EulerMatrix(mRotation));
+                    move.Transform(atn::EulerMatrix(mRotation));
                     mPosition += move;
                 }
                 if (mModel.GetMotionFrame(0) >= 24.0f && mModel.GetMotionFrame(0) <= 25.0f) {
@@ -905,13 +905,13 @@ void EnemyTasha::vfunc64() {
                 mAction.mUnk10_80 = 1;
             } else if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - 5.0f) {
                 atn::Vector3 move(0.0f, 0.0f, -mUnk1558 / mModel.GetMotionEndFrame(0));
-                move.fn_80011410(atn::EulerMatrix(mRotation));
+                move.Transform(atn::EulerMatrix(mRotation));
                 mPosition += move;
             }
             break;
         case 17: {
             float frame = mModel.GetMotionFrame(0);
-            fn_8035738C(1.0f, 0.0f);
+            TurnToTarget(1.0f, 0.0f);
             if (mAction.mState == 0) {
                 if (frame > mModel.GetMotionEndFrame(0)) {
                     mPosition = mUnk1534;
@@ -923,7 +923,7 @@ void EnemyTasha::vfunc64() {
                     mAction.mState++;
                 } else {
                     atn::Vector3 move(0.0f, 0.0f, -30.0f / mModel.GetMotionEndFrame(0));
-                    move.fn_80011410(atn::EulerMatrix(mRotation));
+                    move.Transform(atn::EulerMatrix(mRotation));
                     mPosition += move;
                 }
             } else if (frame > mModel.GetMotionEndFrame(0)) {
@@ -964,15 +964,15 @@ void EnemyTasha::vfunc64() {
 bool EnemyTasha::fn_8035A9F4() {
     atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
     direction.y = 0.0f;
-    float distance = direction.fn_8000D3A4();
+    float distance = direction.GetLength();
     if (distance > 12.0f) {
-        direction.fn_800F7FF0();
+        direction.Normalize();
         atn::ColliEntry entry;
         atn::Vector3 start = mPosition;
         start.y += 5.0f;
         atn::Vector3 end = start;
         end += direction * (distance - 12.0f);
-        if (lbl_8087EE98->fn_8004ED34(&entry, start, end, 0x80000000, 0, 0) == 0) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, start, end, 0x80000000, 0, 0) == 0) {
             mUnk150C = mPosition;
             mUnk1500 = end;
             mUnk1500.y = mPosition.y;
@@ -998,14 +998,14 @@ bool EnemyTasha::fn_8035AB78() {
     float rate = mStatus.mHP / mStatus.mUnkE8.mUnk84;
     for (int i = mUnk1588.size() - 1; i >= 0; i--) {
         const Unk158C& event = mUnk1588[i];
-        if (fn_805A49E8(event.mUnk00) == 0 && rate <= event.mUnk10) {
+        if (GetEventFlag(event.mUnk00) == 0 && rate <= event.mUnk10) {
             return true;
         }
     }
     return false;
 }
 
-void EnemyTasha::fn_8035ACB8(int motionNo, int loop, float speed) {
+void EnemyTasha::StartMotion(int motionNo, int loop, float speed) {
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;
     mModel.SetMotionSpeed(0, speed);
@@ -1016,7 +1016,7 @@ void EnemyTasha::fn_8035ACF0(int actionMode) {
     switch (actionMode) {
     case 11: {
         atn::Vector3 offset(0.0f, 0.0f, 10.0f);
-        offset.fn_80011410(atn::EulerMatrix(mRotation));
+        offset.Transform(atn::EulerMatrix(mRotation));
         atn::eff::nbEffGroup(this, 1000);
         atn::EffectManager::instance_->PlayEfp(mUnk164C, mPosition + offset, mRotation, 1.5f);
         break;
@@ -1086,7 +1086,7 @@ int EnemyTasha::GetAttackedSpecialType(CharaTask* attacker) {
 void EnemyTasha::StartAttackedSpecialType(int type, CharaTask* attacker) {
     atn::Vector3 direction = mPosition - attacker->mPosition;
     direction.y = 0.0f;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     switch (type) {
     case 9:
     case 10:

@@ -2,12 +2,14 @@
 #ifndef DB_MAPTABLE_H
 #define DB_MAPTABLE_H
 
-// The type names are inferred from db::GetMapIdTableFromId and db::GetChapterTable.
+// LastWorld_tools.rso has both class names with their namespace (db::MapIDTable, db::ChapterTable).
+
+namespace db {
 
 // Record of map_id_table_xx.u16, map_motion_table.csv and map_chara_list.csv, sizeof 0xCC.
 // Constructor 0x802174E8, parsers 0x80216CD0 and 0x802174F4.
-struct MapIdTable {
-    MapIdTable() : mCharaFlags(0) {}
+struct MapIDTable {
+    MapIDTable() : mCharaFlags(0) {}
 
     const char* mFileName;     // +0x00
     wchar_t mName[0x20];       // +0x04
@@ -49,11 +51,9 @@ struct ChapterTable {
     ChapterTable* mNext;  // +0x60
 };
 
-namespace db {
-
 // Splits a map name like "wd000_00".
 int GetMapIdFromName(const char* name, int& mapType, int& mapNo, int& subNo);  // 0x80216AFC
-MapIdTable* GetMapIdTableFromId(int mapType, int mapNo, int subNo);      // 0x8021771C, 0 if there is none
+MapIDTable* GetMapIdTableFromId(int mapType, int mapNo, int subNo);      // 0x8021771C, 0 if there is none
 
 // 0x802085E0, the first record if there is none
 const ChapterTable* GetChapterTable(int mapType, int mapNo);

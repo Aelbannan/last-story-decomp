@@ -299,7 +299,7 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
     int i = 0;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         mPlayers[i].mFlags |= FLAG_VALID;
-        if (player->mStatus.fn_8013A16C(0x20)) {
+        if (player->mStatus.CheckCondition(0x20)) {
             mPlayers[i].mFlags |= FLAG_DEAD;
         }
         if (player->mUnk12A4_80) {
@@ -377,12 +377,12 @@ void GameSaveData::Unk4F5C::fn_803BA620() {
         player->mActionMode = 0;
         if ((mPlayers[index].mFlags & FLAG_DEAD) == FLAG_DEAD) {
             player->SetDead();
-            player->fn_8015E7A0(-player->fn_8014052C(), -1, 0);
+            player->StartKnockdown(-player->GetFront(), -1, 0);
         }
         if (mPlayers[index].mArms >= 0) {
             player->ChangeArms(player->mCharaId == 1 ? 0 : mPlayers[index].mArms, 0, 0);
         } else {
-            player->fn_8014EEC4(0);
+            player->RemoveArms(0);
         }
         if ((mPlayers[index].mFlags & FLAG_HIDE) == FLAG_HIDE) {
             player->Update();
@@ -403,7 +403,7 @@ void GameSaveData::Unk4F5C::fn_803BA620() {
                 player->fn_8016FDCC(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
             case 3:
-                player->fn_8017039C(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
+                player->MoveToWarpPoint(mPlayers[index].mMoveId, mPlayers[index].mMoveFlags);
                 break;
             case 6:
                 player->fn_80171420(PlayerManager::instance_->FindByField58(mPlayers[index].mMoveId),
@@ -419,7 +419,7 @@ GameSaveData::Unk539C::Unk539C() : mUnkFC0(0) {}
 // 0x803BAAE0
 void GameSaveData::Unk539C::fn_803BAAE0() {
     for (unsigned int i = 0; i < Inventory::PARTY_MAX; i++) {
-        PlayerTask* player = PlayerManager::instance_->fn_8054A340(i);
+        PlayerTask* player = PlayerManager::instance_->GetPlayerByType(i);
         if (player != 0) {
             mStatus[i] = player->mStatus;
             mUnkFC0 |= 1 << i;
@@ -478,7 +478,7 @@ void GameSaveData::Unk6360::fn_803BAEF8() {
     Enemy* data = mEnemies;
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         data->mFlags |= FLAG_VALID;
-        if (enemy->mStatus.fn_8013A16C(0x20)) {
+        if (enemy->mStatus.CheckCondition(0x20)) {
             data->mFlags |= FLAG_DEAD;
         }
         if (enemy->mUnk12A4_80) {
@@ -513,7 +513,7 @@ void GameSaveData::Unk6360::fn_803BB0E0() {
             enemy->mAIData.mUnkB4 = data->mUnk08;
             if ((data->mFlags & FLAG_DEAD) == FLAG_DEAD) {
                 enemy->mStatus.fn_8012DD70();
-                enemy->fn_801765D8();
+                enemy->Deactivate();
             }
             enemy->ChangeArms(data->mArms, 0, 0);
             if ((data->mFlags & FLAG_HIDE) == FLAG_HIDE) {
@@ -674,7 +674,7 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
                 const db::Item* base = db::GetItem(mItems[i].mId % UNIT);
                 int id = fn_80211940(base, mItems[i].mId / UNIT);
                 if (id > 0) {
-                    item = inventory->GetItemStructForIndex(fn_8021150C(id));
+                    item = inventory->GetItemStructForIndex(GetItemIndex(id));
                     if (item != 0) {
                         item->mId = mItems[i].mId;
                         item->mNum = mItems[i].mNum;
@@ -714,9 +714,9 @@ void GameSaveData::Unk9E60::fn_803BC2D4() {
                 const db::Item* item = db::GetItem(db::GetItemIdByArmor(armor));
                 fn_80211940(item, mEquipment[i].mArmor[j].mNumber / 1000);
             }
-            if (mEquipment[i].mWeapon[j].mNumber >= 1000 && fn_80206B14(0, mEquipment[i].mWeapon[j].mNumber) == 0) {
-                const ArmsParam* weapon = fn_80206B14(0, mEquipment[i].mWeapon[j].mNumber % 1000);
-                const db::Item* item = db::GetItem(fn_80206BE4(weapon));
+            if (mEquipment[i].mWeapon[j].mNumber >= 1000 && GetArmsParam(0, mEquipment[i].mWeapon[j].mNumber) == 0) {
+                const ArmsParam* weapon = GetArmsParam(0, mEquipment[i].mWeapon[j].mNumber % 1000);
+                const db::Item* item = db::GetItem(GetItemIdByWeapon(weapon));
                 fn_80211940(item, mEquipment[i].mWeapon[j].mNumber / 1000);
             }
         }
@@ -765,7 +765,7 @@ bool GameSaveData::Unk9E60::fn_803BD22C(MP::WeaponData& data, int charaId, int s
 
 // 0x803BD2B0
 int GameSaveData::Unk9E60::fn_803BD2B0(int itemId, int num) {
-    int index = fn_8021150C(itemId);
+    int index = GetItemIndex(itemId);
     if (index < 0) {
         return 0;
     }
@@ -804,11 +804,11 @@ int GameSaveData::Unk9E60::fn_803BD49C(int itemId) const {
         for (int i = 0; i < Inventory::PARTY_MAX; i++) {
             const Inventory::Equipment& equipment = mEquipment[i];
             for (int j = 0; j < 2; j++) {
-                const ArmsParam* weapon = fn_80206B14(0, equipment.mWeapon[j].mNumber);
+                const ArmsParam* weapon = GetArmsParam(0, equipment.mWeapon[j].mNumber);
                 if (i == 0 && j == 1) {
-                    weapon = fn_80206B14(1, equipment.mWeapon[j].mNumber);
+                    weapon = GetArmsParam(1, equipment.mWeapon[j].mNumber);
                 }
-                if (weapon != 0 && itemId == fn_80206BE4(weapon) % UNIT) {
+                if (weapon != 0 && itemId == GetItemIdByWeapon(weapon) % UNIT) {
                     num++;
                 }
             }
@@ -897,7 +897,7 @@ inline void GameSaveData::Unk133A8::Save() {
 }
 
 inline unsigned int GameSaveData::CalcCrc() const {
-    return fn_800DC500((const char*)this, (const char*)&mCrc - (const char*)this);
+    return CalcCrc32Data((const char*)this, (const char*)&mCrc - (const char*)this);
 }
 
 // 0x803BDEE4
@@ -1030,7 +1030,7 @@ void GameSaveDataHeader::SetMembers(GameSaveDataHeader& other) {
 
 // 0x803BEA7C
 void GameSaveDataHeader::fn_803BEA7C() {
-    mCrc = fn_800DC500((const char*)this, (const char*)&mCrc - (const char*)this);
+    mCrc = CalcCrc32Data((const char*)this, (const char*)&mCrc - (const char*)this);
 }
 
 // 0x803BEAB4
@@ -1046,7 +1046,7 @@ int GameSaveDataHeader::IsEnable() const {
 
 // 0x803BEB54
 int GameSaveDataHeader::fn_803BEB54() const {
-    if (mVersion >= 13 && mCrc != fn_800DC500((const char*)this, (const char*)&mCrc - (const char*)this)) {
+    if (mVersion >= 13 && mCrc != CalcCrc32Data((const char*)this, (const char*)&mCrc - (const char*)this)) {
         return 1;
     }
     return 0;

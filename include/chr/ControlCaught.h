@@ -9,12 +9,12 @@ namespace chr {
 // Vtable 0x8077F210.
 class ControlCaught : public ControlBase {
 public:
-    ControlCaught(CharaTask* owner, const atn::Matrix3x4* node, int a, int motionNo, int b);  // 0x801A2290
+    ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int a, int motionNo, int b);  // 0x801A2290
     virtual int VFunc01();  // slot 1, 0x801A2414
     virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A24E4
     virtual void VFunc05();  // slot 5, 0x801A24E0
 
-    const atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner, 0x801A23F0
+    atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner, 0x801A23F0
     int mUnk0C;                    // +0x0C, constructor argument 3; the Ivy lets go when it is used up (0x80312CA8)
     int mUnk10;                    // +0x10, motion, 0x801A22CC
     int mUnk14;                    // +0x14, motion, 0x801A22D0

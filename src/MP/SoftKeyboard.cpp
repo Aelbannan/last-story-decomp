@@ -64,7 +64,7 @@ static const int sFunctionKeyText[SoftKeyboard::FUNCTION_KEY_NUM] = {421, 422, 4
 
 // The name is descriptive.
 static wchar_t GetKeyCode(int row, int column) {
-    int language = atn::fn_8006BA30();
+    int language = atn::GetLangType();
     if (language == 3) {
         return sKeyCodeFrench[row][column];
     } else if (language == 2) {
@@ -76,7 +76,7 @@ static wchar_t GetKeyCode(int row, int column) {
 
 // Inlined in 0x80505084, the name is descriptive.
 static inline const wchar_t* GetKeyText(int index) {
-    int language = atn::fn_8006BA30();
+    int language = atn::GetLangType();
     if (language == 3) {
         return sKeyTextFrench[index];
     } else if (language == 2) {
@@ -210,7 +210,7 @@ void SoftKeyboard::LoopExecute() {
         }
         break;
     case STATE_DIALOG:
-        if (!lbl_8087F588->IsClosed() && lbl_8087F588->fn_804AC734()) {
+        if (!lbl_8087F588->IsClosed() && lbl_8087F588->IsAnswered()) {
             mState = STATE_INPUT;
         }
         break;
@@ -225,17 +225,17 @@ void SoftKeyboard::Draw() {
     for (int i = 0; i < KEY_NUM; i++) {
         sprintf(name, "null_%04d", i + 1);
         atn::D2ARect rect = mBase->GetRect(name);
-        mKey[i]->fn_801F4728("pos0003(1)", rect);
+        mKey[i]->SetVRect("pos0003(1)", rect);
         mKey[i]->GetVars().SetVariableString("num", GetKeyText(i));
     }
     for (int i = 0; i < FUNCTION_KEY_NUM; i++) {
         sprintf(name, "null_020%d", i + 1);
         atn::D2ARect rect = mBase->GetRect(name);
-        mFunctionKey[i]->fn_801F4728("pos0068(1)", rect);
+        mFunctionKey[i]->SetVRect("pos0068(1)", rect);
         const wchar_t* text = lbl_8087F1E4->GetText(sFunctionKeyText[i]);
         mFunctionKey[i]->GetVars().SetVariableString("string0066(1)", text);
     }
-    if (atn::Pad::instance_->fn_800A58D0(atn::Pad::Port(0))) {
+    if (atn::Pad::instance_->IsClassicController(atn::Pad::Port(0))) {
         mFunctionKey[0]->GetVars().SetVariableString("string0001(1)", L"$B+");
         mFunctionKey[3]->GetVars().SetVariableString("string0001(1)", L"$B-");
     } else {
@@ -244,7 +244,7 @@ void SoftKeyboard::Draw() {
     }
     sprintf(name, "cursor_%04d", mCursor + 1);
     atn::D2ARect rect = mBase->GetRect(name);
-    lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+    lbl_8087F580->SetCursor(0, 0, &rect, 0);
     if (wcslen(lbl_8087F628->GetUserData()->GetName()) == 0) {
         mBase->GetVars().SetVariablePos("pos0017", 1000.0f, 0);
         mBase->GetVars().SetVariablePos("pos0007", 1000.0f, 0);
@@ -302,7 +302,7 @@ void SoftKeyboard::fn_80505514(int row, int column, const Key& key) {
                 mBase->GetVars().SetVariableString(name, text);
             }
         }
-        fn_80117228(1);
+        PlaySystemSe(1);
     } else {
         if (mLength < NAME_LENGTH) {
             mKeyboard.fn_800C6E60(key.mCode);
@@ -315,7 +315,7 @@ void SoftKeyboard::fn_80505514(int row, int column, const Key& key) {
                 mKeyboard.fn_800C7568(3, 10);
             }
         }
-        fn_80117228(1);
+        PlaySystemSe(1);
     }
 }
 
@@ -339,7 +339,7 @@ void SoftKeyboard::fn_805058EC(int oldRow, int oldColumn, const Key& oldKey, int
         }
         break;
     }
-    fn_80117228(3);
+    PlaySystemSe(3);
 }
 
 // Inlined in 0x80505974, the name is descriptive.
@@ -359,11 +359,11 @@ static inline bool IsBlank(const wchar_t* text) {
 void SoftKeyboard::fn_80505974() {
     atn::static_string<0x400, wchar_t> string = mKeyboard.GetString();
     if (!IsBlank(string.c_str())) {
-        fn_80117228(1);
+        PlaySystemSe(1);
         fn_8050541C();
     } else {
-        lbl_8087F588->fn_804AC83C(0, 1.0f, 0);
-        lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(460), 0);
+        lbl_8087F588->OpenNotice(0, 1.0f, 0);
+        lbl_8087F588->SetTextLine(lbl_8087F1E4->GetText(460), 0);
         lbl_8087F588->fn_804ACD10();
         mState = STATE_DIALOG;
     }
@@ -374,7 +374,7 @@ void SoftKeyboard::fn_80505AB8() {
     char name[64] = {0};
     wchar_t text[8] = {0};
     if (mLength > 0) {
-        fn_80117228(8);
+        PlaySystemSe(8);
         sprintf(name, "string00%d", mLength);
         mBase->GetVars().SetVariableString(name, L"_");
         mLength--;
@@ -384,7 +384,7 @@ void SoftKeyboard::fn_80505AB8() {
 void SoftKeyboard::fn_80505BBC() {
     if (wcslen(lbl_8087F628->GetUserData()->GetName()) != 0) {
         mUnk25B8 = 0;
-        fn_80117228(2);
+        PlaySystemSe(2);
         fn_8050541C();
     }
 }

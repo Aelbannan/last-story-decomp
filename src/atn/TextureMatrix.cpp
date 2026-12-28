@@ -110,7 +110,7 @@ Matrix3x4 fn_800D5F68(int kind, int cameraNo, int arg2, const Sphere* sphere) {
         }
         Vector3 axisX;
         axisX = direction.CrossProduct(up);
-        axisX.fn_800F7FF0();
+        axisX.Normalize();
         Vector3 axisY;
         axisY = axisX.CrossProduct(direction);
         Matrix3x4 light;
@@ -118,7 +118,7 @@ Matrix3x4 fn_800D5F68(int kind, int cameraNo, int arg2, const Sphere* sphere) {
         SetRow(light, 0, axisX);
         SetRow(light, 1, axisY);
         SetRow(light, 2, -direction);
-        inverseView.fn_8010F668();
+        inverseView.ClearTranslation();
         result = texture * (light * inverseView);
         break;
     }
@@ -156,15 +156,15 @@ Matrix3x4 fn_800D5F68(int kind, int cameraNo, int arg2, const Sphere* sphere) {
             up.y = 1.0f;
         }
         Vector3 axisX = axisZ.CrossProduct(up);
-        axisX.fn_800F7FF0();
+        axisX.Normalize();
         Vector3 axisY = axisX.CrossProduct(axisZ);
-        axisY.fn_800F7FF0();
+        axisY.Normalize();
         Matrix3x4 light;
         light.m[0][3] = light.m[1][3] = light.m[2][3] = 0.0f;
         SetRow(light, 0, axisX);
         SetRow(light, 1, axisY);
         SetRow(light, 2, axisZ);
-        inverseView.fn_8010F668();
+        inverseView.ClearTranslation();
         result = texture * (light * inverseView);
         break;
     }

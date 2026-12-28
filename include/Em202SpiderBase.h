@@ -41,7 +41,7 @@ public:
     void fn_802868A0();                             // mode 12, escape
     void fn_80286CB0(CharaTask* target);            // starts mode 7
     void fn_8028702C(CharaTask* target);            // starts mode 8
-    int fn_80287400(CharaTask* target, int mode);   // starts mode 9 unless the target is in front; returns whether
+    int StartTurn(CharaTask* target, int mode);     // 0x80287400, name descriptive: starts mode 9 unless the target is in front; returns whether
     void fn_80287788();                             // starts mode 2, dead
     void fn_802878EC(CharaTask* target);            // starts mode 12
 

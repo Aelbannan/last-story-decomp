@@ -41,7 +41,7 @@ FallingTower::~FallingTower() {}
 
 bool FallingTower::Query() {
     if (CheckCommonState() == 0) {
-        fn_803EDB18(&mModel);
+        ApplyLightMap(&mModel);
         return true;
     }
     return false;
@@ -61,7 +61,7 @@ void FallingTower::LoopExecute() {
     switch (mState) {
     case 3:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mUnk558 >= mUnk560) {
             ScriptParam param(4);
@@ -71,7 +71,7 @@ void FallingTower::LoopExecute() {
         break;
     case 4:
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         if (mUnk55C >= mUnk564) {
             ScriptParam param(5);
@@ -86,7 +86,7 @@ void FallingTower::LoopExecute() {
 
 void FallingTower::Draw() {
     if (GetCurrentModel() != 0) {
-        fn_803ED774(GetCurrentModel());
+        DrawModel(GetCurrentModel());
     }
 }
 
@@ -108,7 +108,7 @@ void FallingTower::Slot6() {
         }
         if (strcmp(token, "MODEL") == 0) {
             mModel.LoadRequest(csv.GetNextCell(), 0);
-            fn_803EC7A0(&mModel, &csv);
+            ReadModelAttributes(&mModel, &csv);
         } else if (strcmp(token, "MOTION") == 0) {
             char name[256];
             strcpy(name, csv.GetNextCell());
@@ -179,7 +179,7 @@ void FallingTower::fn_8041044C() {
         if (nodes[i] > -1) {
             atn::Matrix3x4& mtx = mModel.mUnk008.mNodeMtx[nodes[i]];
             mtx = atn::TransMatrix(atn::Vector3(0.0f, heights[i], 0.0f));
-            mtx.fn_801495E8(mModel.mUnk008.mMtx);
+            mtx.PreMultiply(mModel.mUnk008.mMtx);
         }
     }
 
@@ -206,7 +206,7 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         }
         mColli.SetMatrix(mModel.mUnk008.mMtx);
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         mColli.ClearFlags(1);
         break;
@@ -226,7 +226,7 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
             Update(*GetCurrentModel(), 1);
         }
         if (GetCurrentModel() != 0) {
-            fn_803ED5D0(GetCurrentModel());
+            UpdateMotion(GetCurrentModel());
         }
         mColli.SetFlags(1);
         break;

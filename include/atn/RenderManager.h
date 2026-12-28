@@ -136,7 +136,7 @@ public:
     Vector3 GetScreenPosition(const Vector3& position) const;  // 0x800BFAC8
 
     // Rectangles in pixels with the texture and the TEV stages that are set.
-    void fn_800BFB70();                                        // 0x800BFB70: the whole screen
+    void DrawFullScreen();  // 0x800BFB70, name descriptive: the whole screen
     void fn_800BFC18(float x, float y, Color color);  // 0x800BFC18: of the size of the screen
     // 0x800BFCB4: the colours belong to the top left, top right, bottom left and bottom right corner.
     // One color for the four corners. Inlined in 0x800BFC18 and 0x800B089C.
@@ -146,7 +146,7 @@ public:
     void fn_800BFCB4(float x, float y, Color topLeft, Color topRight, Color bottomLeft, Color bottomRight, int width,
                      int height);
 
-    void fn_800C0508(int clear);              // 0x800C0508: copies the frame buffer to mFrameBuffer
+    void CopyFrameBuffer(int clear);          // 0x800C0508, name descriptive: copies the frame buffer to mFrameBuffer
     void fn_800C0590(int clear, int format);  // 0x800C0590: copies the depth buffer to mDepthTexture
 
     void fn_800C06B0(const RenderConfig::Fog& fog);  // 0x800C06B0: sets the fog unless it is set already
@@ -157,11 +157,11 @@ public:
     int fn_800C0A50(const AABB& box) const;           // 0x800C0A50: 0 if the box is hidden by an occluder
     Texture& fn_800C0A8C();                           // 0x800C0A8C: picture of the first LayerReflect
     Texture& fn_800C0A98();                           // 0x800C0A98: the same of layer 5
-    Scene* fn_800C122C(Sphere sphere) const;          // 0x800C122C: scene of an object
+    Scene* FindScene(Sphere sphere) const;            // 0x800C122C, name descriptive: scene of an object
     Scene* fn_800C1424() const;                       // 0x800C1424: scene of the camera
     void AddResolveTexture(Texture* texture, int layer);  // 0x800C1660
     float fn_800C169C(const AABB& box) const;         // 0x800C169C: which part of the box is hidden
-    Scene* fn_800C16B4() const;                       // 0x800C16B4: returns the main scene
+    Scene* GetMainScene() const;                      // 0x800C16B4, name descriptive: returns the main scene
 
     // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
     void SetCamera(const Camera& camera) { mCamera = camera; }

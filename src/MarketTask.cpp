@@ -103,7 +103,7 @@ void MarketTask::fn_804A233C() {
         if (game->mUnk10D8 == 0 || !game->mUnk10D8->IsQueriedTask()) {
             return;
         }
-        if (game->mUnk54E4 != 0 || Config::instance_->mUnk48C.fn_80124B60()) {
+        if (game->mUnk54E4 != 0 || Config::instance_->mUnk48C.IsPadDisable()) {
             return;
         }
         if (TownTask::instance_ != 0) {

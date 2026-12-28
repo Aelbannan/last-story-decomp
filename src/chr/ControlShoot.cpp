@@ -31,7 +31,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         if (pushBack) {
             atn::Vector3 push(0.0f, 0.0f, -2.0f);
             atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
-            push.fn_80011410(matrix);
+            push.Transform(matrix);
             mOwner->SetUnk6B8(push);
         }
         break;
@@ -85,13 +85,13 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         {
             atn::Matrix3x4 matrix = atn::RotMatrix('y', 0.15f * M_PI);
             atn::Vector3 direction(mUnk18);
-            direction.fn_80011410(matrix);
+            direction.Transform(matrix);
             BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);
         }
         {
             atn::Matrix3x4 matrix = atn::RotMatrix('y', -0.15f * M_PI);
             atn::Vector3 direction(mUnk18);
-            direction.fn_80011410(matrix);
+            direction.Transform(matrix);
             BattleTask::instance_->Throw(mOwner, mSkill, mUnk0C, direction, 0, 0, 0, 0.0f, 1.0f);
         }
     } else {
@@ -111,16 +111,16 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
             speed = atn::Lerp(1.0f, 1.5f, 1.0f - rate);
         }
     }
-    if (status.fn_80134168(0x43, -1) > 0) {
-        speed *= mOwner->mStatus.fn_80134168(0x43, -1) / 10.0f;
+    if (status.CalcBuffSPTotal(0x43, -1) > 0) {
+        speed *= mOwner->mStatus.CalcBuffSPTotal(0x43, -1) / 10.0f;
     }
     model.SetMotionSpeed(0, speed);
     int wait = MAX(0, (int)(mSkill->mEffect.mUnk54 * rate));
     if (mOwner->mType == 0) {
         wait = MIN(40, wait);
     }
-    if (mOwner->mStatus.fn_80134168(0x43, -1) > 0) {
-        wait = wait / (mOwner->mStatus.fn_80134168(0x43, -1) / 10.0f);
+    if (mOwner->mStatus.CalcBuffSPTotal(0x43, -1) > 0) {
+        wait = wait / (mOwner->mStatus.CalcBuffSPTotal(0x43, -1) / 10.0f);
     }
     CharaTask* chara = mOwner;
     chara->mUnk640 = chara->mUnk644 = wait;

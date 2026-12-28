@@ -67,7 +67,7 @@ void LensFlare::Render(RenderManager* render) {
     Sphere sphere;
     sphere.mCenter = mPosition;
     sphere.mRadius = mRadius;
-    if (render->mCamera.mFrustum.fn_8004FF58(sphere) == 0) {
+    if (render->mCamera.mFrustum.IsInside(sphere) == 0) {
         return;
     }
 
@@ -149,7 +149,7 @@ void LensFlare::fn_80078938(float rate) {
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
 
     GraphicsDevice::instance_->SetZMode(0, 7, false);
-    GraphicsDevice::instance_->fn_80072914(1);
+    GraphicsDevice::instance_->SetBlendMode(1);
 
     Matrix3x4 mtx;
     mtx.SetIdentity();
@@ -165,12 +165,12 @@ void LensFlare::fn_80078938(float rate) {
     up = Vector3(0.0f, 1.0f, 0.0f);
     right = Vector3(1.0f, 0.0f, 0.0f);
 
-    GraphicsDevice::instance_->fn_800761A8();
+    GraphicsDevice::instance_->ApplyRenderStates();
 
     for (unsigned int i = 0; i < mUnk18.size(); i++) {
         Unk18& flare = mUnk18[i];
         if (flare.mType != 0) {
-            GraphicsDevice::instance_->fn_800763C0(0, &mChild20[flare.mType - 1]);
+            GraphicsDevice::instance_->SetTexture(0, &mChild20[flare.mType - 1]);
             Vector3 v = up * flare.mSize;
             v.y *= height / width;
             Vector3 u = right * flare.mSize;

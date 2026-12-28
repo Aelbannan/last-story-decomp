@@ -16,7 +16,7 @@
 
 static const char* const sFileName = "/boot/voice_table.csv";
 
-static VoiceTable* sVoiceTables;
+static db::VoiceTable* sVoiceTables;
 static int sVoiceTableNum;
 static char* sVoiceBuffer;
 
@@ -55,7 +55,7 @@ void fn_8021F47C() {
         char* cell = csv.GetNextCell();
         if (cell[0] != ';' && cell[0] != '#' && strcmp(cell, "") == 0) {
             if (strcmp(csv.GetNextCell(), "") != 0) {
-                for (int i = 0; i < VoiceTable::VOICE_NUM; i++) {
+                for (int i = 0; i < db::VoiceTable::VOICE_NUM; i++) {
                     text = csv.GetNextCell();
                     bool found = false;
                     for (unsigned int j = 0; j < crcs.size(); j++) {
@@ -73,7 +73,7 @@ void fn_8021F47C() {
         }
     }
 
-    sVoiceTables = new (MEMORY_TAG_1, "", "", 0) VoiceTable[sVoiceTableNum];
+    sVoiceTables = new (MEMORY_TAG_1, "", "", 0) db::VoiceTable[sVoiceTableNum];
     sVoiceBuffer = new (MEMORY_TAG_1, "", "", 0) char[textSize];
 
     offset = 0;
@@ -88,10 +88,10 @@ void fn_8021F47C() {
         if (strcmp(name, "") == 0) {
             continue;
         }
-        VoiceTable* table = &sVoiceTables[index];
+        db::VoiceTable* table = &sVoiceTables[index];
         table->mId = GetNumber(name);
         csv.GetNextCell();
-        for (int i = 0; i < VoiceTable::VOICE_NUM; i++) {
+        for (int i = 0; i < db::VoiceTable::VOICE_NUM; i++) {
             voice = csv.GetNextCell();
             unsigned int crc = atn::crc32(voice);
             std::map<unsigned int, char*>::iterator it = texts.find(crc);
@@ -104,7 +104,7 @@ void fn_8021F47C() {
                 table->mVoices[i].mText = it->second;
             }
         }
-        for (int i = 0; i < VoiceTable::UNK_NUM; i++) {
+        for (int i = 0; i < db::VoiceTable::UNK_NUM; i++) {
             table->mUnk15C[i] = atoi(csv.GetNextCell());
         }
         index++;
@@ -112,7 +112,7 @@ void fn_8021F47C() {
     atn::Loader::sInstance->FreeFile(data);
 }
 
-const VoiceTable* fn_8021FC00(const char* name) {
+const db::VoiceTable* fn_8021FC00(const char* name) {
     int number = GetNumber(name);
     for (int i = 0; i < sVoiceTableNum; i++) {
         if (number == sVoiceTables[i].mId) {
@@ -123,7 +123,7 @@ const VoiceTable* fn_8021FC00(const char* name) {
 }
 
 // Voices that follow each other are variants of one line.
-const char* VoiceTable::fn_8021FD7C(int voice) const {
+const char* db::VoiceTable::fn_8021FD7C(int voice) const {
     if (voice < 0 || VOICE_NUM <= voice) {
         return 0;
     }
@@ -197,7 +197,7 @@ const char* VoiceTable::fn_8021FD7C(int voice) const {
     return mVoices[voice].c_str();
 }
 
-int VoiceTable::fn_8021FFB0(int index) const {
+int db::VoiceTable::fn_8021FFB0(int index) const {
     if (index < 0 || UNK_NUM <= index) {
         return 0;
     }

@@ -43,7 +43,7 @@ void Layer3D::vfunc5() {
     device->SetRenderState(STATE_TYPE_8, 1);
     device->SetRenderState(STATE_TYPE_9, 2);
     device->SetRenderState(STATE_TYPE_10, 1);
-    device->fn_800761A8();
+    device->ApplyRenderStates();
     RenderManager::instance_->mUnk954 = mUnk14 & 1;
     mDeferred.clear();
 }
@@ -95,7 +95,7 @@ void LayerZPrePass::vfunc5() {
     device->SetRenderState(STATE_TYPE_8, 1);
     device->SetRenderState(STATE_TYPE_9, 2);
     device->SetRenderState(STATE_TYPE_10, 1);
-    device->fn_800761A8();
+    device->ApplyRenderStates();
 }
 
 void LayerZPrePass::vfunc6() {

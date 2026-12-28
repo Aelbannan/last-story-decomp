@@ -45,6 +45,6 @@ struct SwapFormat {
 }  // namespace atn
 
 // Turns the byte order of everything in a structure and returns the size of it.
-int fn_802371BC(char* data, const atn::SwapFormat* format);
+int SwapStruct(char* data, const atn::SwapFormat* format);  // 0x802371BC, name descriptive
 
 #endif  // ATN_SWAPENDIAN_H

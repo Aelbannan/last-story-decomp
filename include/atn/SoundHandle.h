@@ -26,7 +26,7 @@ public:
     void StartPrepared();                     // 0x800CB504: starts the prepared sound
     void FadeIn(int frame);                   // 0x800CB518
     bool fn_800CB538() const;                 // 0x800CB538: is the sound fading
-    bool fn_800CB58C() const;                 // 0x800CB58C: has the core a sound
+    bool IsAttachedSound() const;             // 0x800CB58C, name descriptive: has the core a sound
     void SetVolume(float volume, int frame);  // 0x800CB5B4
     void Stop(int fadeFrames, int keep);      // 0x800CB5C8, drops the core unless keep is set
     void SetPause(int pause, unsigned int arg1, int arg2);  // 0x800CB640
@@ -37,7 +37,7 @@ public:
     void fn_800CB6B0(float distance, int arg1);   // 0x800CB6B0: makes it a 3D sound (0x802B9234)
     const Vector3& fn_800CB6C4() const;           // 0x800CB6C4: position, the zero vector without a core
     void SetPosition(const Vector3& position);    // 0x800CB6E4
-    unsigned int fn_800CB6F8() const;             // 0x800CB6F8: number of the sound (word +0x98 of the core)
+    unsigned int GetSoundId() const;              // 0x800CB6F8, name descriptive: number of the sound (word +0x98 of the core)
 
     int IsStreamSound() const;                    // 0x800CB4A4: a flag of the core, 0 without one
 

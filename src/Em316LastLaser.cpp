@@ -25,7 +25,7 @@ Em316LastLaser::Em316LastLaser(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk14D4(0.0f, 0.0f, 0.0f), mUnk14E0(0.0f, 0.0f, 0.0f), mAppearMoveRate(0.25f), mUnk1500(0.0f, 0.0f, 0.0f),
       mUnk150C(0.0f, 0.0f, 0.0f), mUnk1518(0.0f, 0.0f, 0.0f), mUnk1530(90), mDebugDisp(1), mDebugLog(0), mUnk15C8(4),
       mUnk15CC(8) {
-    GetStatus()->mUnkE8.fn_802660FC(0x10);
+    GetStatus()->mUnkE8.SetParamFlag(0x10);
     Event::String path("database/chara/special/");
     Event::String name("db_em601_00_00.csv");
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
@@ -97,7 +97,7 @@ inline atn::Vector3 Em316LastLaser::GetNodePosition(CharaTask* chara, const char
 
 inline float Em316LastLaser::GetDistance(CharaTask* chara, const char* nodeName) {
     atn::Vector3 position = GetNodePosition(chara, nodeName);
-    return (mPosition - position).fn_8000D3A4();
+    return (mPosition - position).GetLength();
 }
 
 inline void Em316LastLaser::UpdateColliCapsule() {
@@ -130,7 +130,7 @@ inline PlayerTask* Em316LastLaser::GetNearestPlayer() const {
 
 inline void Em316LastLaser::TurnTo(CharaTask* chara) {
     atn::Vector3 position(chara->mPosition);
-    mRotation = atn::fn_80011034((position - mPosition).GetNormalize());
+    mRotation = atn::GetRotationFromDirection((position - mPosition).GetNormalize());
 }
 
 inline void Em316LastLaser::TurnToTarget() {
@@ -201,10 +201,10 @@ void Em316LastLaser::LoopExecute() {
     UpdateColliCapsule();
     if (mLaserTrace.mActive) {
         atn::Vector3 direction(0.0f, 0.0f, 10000.0f);
-        direction.fn_80011410(atn::EulerMatrix(mRotation));
+        direction.Transform(atn::EulerMatrix(mRotation));
         atn::Vector3 end = mPosition + direction;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004ED34(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
             end = entry.mPosition;
             mLaserTrace.fn_8031E8BC(entry.mPosition, entry.mUnk28);
         }
@@ -232,7 +232,7 @@ inline void Em316LastLaser::StartFall() {
         mUnk14F0.y = 0.0f;
     }
     mUnk14FC = Config::instance_->GetGravity() * atn::RenderConfig::instance_->GetFrameStep() * 1.5f;
-    fn_800EB7A0();
+    AddDefeatExp();
     atn::EffectManager::instance_->GroupClear(this, 101, 0);
     atn::eff::nbEffGroup(this, 102);
     atn::EffectManager::instance_->PlayEfp(mUnk15A4, &mModel, 1.0f);
@@ -286,18 +286,18 @@ void Em316LastLaser::fn_8031CA30() {
     } else {
         mUnk150C += mUnk1524 * 1.0f;
         mUnk1500 = mUnk150C - mPosition;
-        mUnk1500.fn_800F7FF0();
-        mRotation = atn::fn_80011034(mUnk1500);
+        mUnk1500.Normalize();
+        mRotation = atn::GetRotationFromDirection(mUnk1500);
         atn::Vector3 direction(0.0f, 0.0f, 10000.0f);
-        direction.fn_80011410(atn::EulerMatrix(mRotation));
+        direction.Transform(atn::EulerMatrix(mRotation));
         atn::Vector3 end = mPosition + direction;
         atn::ColliEntry entry;
-        if (lbl_8087EE98->fn_8004ED34(&entry, mPosition, end, 0x40000000, &mColliCapsule, 0)) {
+        if (lbl_8087EE98->FindSegmentHit(&entry, mPosition, end, 0x40000000, &mColliCapsule, 0)) {
             if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
                 const db::Skill* skill = db::GetSkill(1902);
                 CharaTask* chara = (CharaTask*)entry.mOwner->GetOwner();
-                if (!chara->fn_801533C8(mUnk590, skill)) {
-                    atn::Vector3 rotation = atn::fn_80011034(-direction);
+                if (!chara->IsIgnoreHit(mUnk590, skill)) {
+                    atn::Vector3 rotation = atn::GetRotationFromDirection(-direction);
                     BattleTask::instance_->fn_800FDB20(this, chara, 0, skill, mUnk590, entry.mPosition, mUnk1500, 0.1f,
                                                        15);
                     BattleTask::instance_->fn_80101434(entry.mPosition, rotation, skill->mUnkC4, 0);
@@ -327,20 +327,20 @@ void Em316LastLaser::fn_8031D350() {
     fn_8031D27C();
     fn_802657FC(8);
     SetControlMode(3);
-    atn::EffectManager::GetInstance()->fn_800F7FA8(this, 101);
+    atn::EffectManager::GetInstance()->SetGroup(this, 101);
     atn::EffectManager::GetInstance()->PlayEfp(mUnk1598, &mModel, 1);
     atn::Vector3 direction = mUnk14B8->GetPosition() - mPosition;
-    direction.fn_800F7FF0();
+    direction.Normalize();
     mUnk1524 = direction;
     mUnk1524.y = 0.0f;
-    mUnk1524.fn_800F7FF0();
+    mUnk1524.Normalize();
     mUnk150C = mUnk14B8->GetPosition() - mUnk1524 * 40.0f;
     direction = (mUnk150C - mPosition).GetNormalize();
     atn::Vector3 end = mPosition + direction * 1000.0f;
     atn::ColliEntry entry;
-    if (atn::ColliList::GetInstance()->fn_8004ED34(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
+    if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, mPosition, end, 0x80000004, &mColliCapsule, 0)) {
         mLaserTrace.fn_8031D6DC(entry.mPosition, entry.mUnk28);
-        mRotation = atn::fn_80011034((entry.mPosition - mPosition).GetNormalize());
+        mRotation = atn::GetRotationFromDirection((entry.mPosition - mPosition).GetNormalize());
     } else {
         fn_8031D2BC();
     }
@@ -383,13 +383,13 @@ void LaserTrace::fn_8031E078(const atn::Vector3& position) {
     Line* line = new (MEMORY_TAG_1, "", "", 0) Line;
     line->mStart = mPosition;
     line->mDirection = position - mPosition;
-    line->mLength = line->mDirection.fn_8000D3A4();
-    if (!(atn::fn_80011220(line->mLength) < FLT_EPSILON)) {
-        line->mDirection.fn_800F7FF0();
+    line->mLength = line->mDirection.GetLength();
+    if (!(atn::Abs(line->mLength) < FLT_EPSILON)) {
+        line->mDirection.Normalize();
     }
     line->mLife = 30;
     line->mMatrix = atn::TransMatrix(position);
-    line->mMatrix.Rotate(atn::fn_80011034(line->mDirection));
+    line->mMatrix.Rotate(atn::GetRotationFromDirection(line->mDirection));
     line->mMatrix.Scale(1.0f, 1.0f, line->mLength / 10.0f);
     mLines.push_back(line);
     if (mLineEffect != 0) {
@@ -406,19 +406,19 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& position, const atn::Vector3& n
         return;
     }
     if (!atn::EffectManager::GetInstance()->GroupCheck(this, 0)) {
-        atn::EffectManager::GetInstance()->fn_800F7FA8(this, 0);
+        atn::EffectManager::GetInstance()->SetGroup(this, 0);
         atn::EffectManager::GetInstance()->PlayEx(mEndEffect, -1, 6, &mPosition, 0, 0, 1.0f, 0, 0, -1, 1);
     }
     atn::Vector3 move = position - mLastLine->mStart;
-    float length = move.fn_8000D3A4();
+    float length = move.GetLength();
     if (length < 0.0001f) {
         return;
     }
     bool isNew = false;
-    if (move.GetNormalize().fn_801A03E8(normal) > 0.0001f) {
+    if (move.GetNormalize().Dot(normal) > 0.0001f) {
         isNew = true;
     }
-    if (mLastLine->mLength > 0.0f && move.GetNormalize().fn_801A03E8(mLastLine->mDirection) < 0.99f) {
+    if (mLastLine->mLength > 0.0f && move.GetNormalize().Dot(mLastLine->mDirection) < 0.99f) {
         isNew = true;
     }
     if (mLastLine->mLength >= 12.0f) {
@@ -430,7 +430,7 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& position, const atn::Vector3& n
         }
         mLastLine->mLength = length;
         mLastLine->mMatrix = atn::TransMatrix(mLastLine->mStart);
-        mLastLine->mMatrix.Rotate(atn::fn_80011034(mLastLine->mDirection));
+        mLastLine->mMatrix.Rotate(atn::GetRotationFromDirection(mLastLine->mDirection));
         mLastLine->mMatrix.Scale(1.0f, 1.0f, mLastLine->mLength / 10.0f);
         mLastLine->mLife = 30;
     } else {

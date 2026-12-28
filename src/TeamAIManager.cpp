@@ -169,7 +169,7 @@ bool TeamAIManager::fn_805B38A0(const TeamAI* team) const {
 
 void TeamAIManager::fn_805B38B8(const gs::ScriptCommand* command) {
     const Com028* com = static_cast<const Com028*>(command);
-    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
         return;
     }
@@ -195,7 +195,7 @@ void TeamAIManager::fn_805B38B8(const gs::ScriptCommand* command) {
 
 void TeamAIManager::fn_805B3A6C(const gs::ScriptCommand* command) {
     const Com028* com = static_cast<const Com028*>(command);
-    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
         return;
     }
@@ -221,7 +221,7 @@ void TeamAIManager::fn_805B3A6C(const gs::ScriptCommand* command) {
 
 void TeamAIManager::fn_805B3C20(const gs::ScriptCommand* command) {
     const Com032* com = static_cast<const Com032*>(command);
-    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
         return;
     }
@@ -237,11 +237,11 @@ void TeamAIManager::fn_805B3C20(const gs::ScriptCommand* command) {
 
 void TeamAIManager::fn_805B3CE0(const gs::ScriptCommand* command) {
     const Com030* com = static_cast<const Com030*>(command);
-    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
         return;
     }
-    TeamAI* target = fn_805B4D94(com->mTargetSide, com->mTargetId);
+    TeamAI* target = FindTeam(com->mTargetSide, com->mTargetId);
     if (target == 0) {
         return;
     }
@@ -262,7 +262,7 @@ void TeamAIManager::fn_805B3CE0(const gs::ScriptCommand* command) {
 
 void TeamAIManager::fn_805B3E68(const gs::ScriptCommand* command) {
     const Com031* com = static_cast<const Com031*>(command);
-    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
         return;
     }
@@ -274,7 +274,7 @@ void TeamAIManager::fn_805B3E68(const gs::ScriptCommand* command) {
 
 void TeamAIManager::fn_805B3F24(const gs::ScriptCommand* command) {
     const Com033* com = static_cast<const Com033*>(command);
-    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
         return;
     }
@@ -288,7 +288,7 @@ void TeamAIManager::fn_805B3F24(const gs::ScriptCommand* command) {
 
 void TeamAIManager::fn_805B3FD4(const gs::ScriptCommand* command) {
     const Com034* com = static_cast<const Com034*>(command);
-    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
         return;
     }
@@ -314,7 +314,7 @@ void TeamAIManager::fn_805B3FD4(const gs::ScriptCommand* command) {
 
 void TeamAIManager::fn_805B40F8(const gs::ScriptCommand* command) {
     const Com036* com = static_cast<const Com036*>(command);
-    TeamAI* team = fn_805B4D94(com->mSide, com->mTeamId);
+    TeamAI* team = FindTeam(com->mSide, com->mTeamId);
     if (team == 0) {
         return;
     }
@@ -444,9 +444,9 @@ void TeamAIManager::Draw() {
         atn::Vector3 pos = chara->mPosition;
         pos.y += offsetY;
         if (chara == team->GetLeader()) {
-            draw->fn_800638B0(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFFFF00);
+            draw->DrawArrow(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFFFF00);
         } else {
-            draw->fn_800638B0(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFF00FFFF);
+            draw->DrawArrow(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFF00FFFF);
         }
     }
 
@@ -458,14 +458,14 @@ void TeamAIManager::Draw() {
                 for (int j = 0; j < other->mUnk24C; j++) {
                     atn::Vector3 pos = otherMembers[j]->mPosition;
                     pos.y += offsetY;
-                    draw->fn_800638B0(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFF00FF);
+                    draw->DrawArrow(pos + atn::Vector3(0.0f, 15.0f, 0.0f), pos, 0.0f, 7.0f, 0xFFFF00FF);
                 }
             }
         }
     }
 }
 
-TeamAI* TeamAIManager::fn_805B4D94(int side, int id) {
+TeamAI* TeamAIManager::FindTeam(int side, int id) {
     for (int i = 0; i < (int)mTeams.size(); i++) {
         TeamAI* team = &mTeams[i];
         if (side == team->mSide && (team->mUnk218 != 0 ? team->mUnk218->mId : 0) == id) {

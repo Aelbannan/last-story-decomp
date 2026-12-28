@@ -49,7 +49,7 @@ public:
     void fn_802F58A0();                                  // is gone after the finishing blow
     void fn_802F5BCC(CharaTask* target);                 // starts to tackle
     void fn_802F5F20(CharaTask* target);                 // starts to shoot needles
-    bool fn_802F62A0(CharaTask* target, int nextMode);   // starts to turn; false if it faces the target already
+    bool StartTurn(CharaTask* target, int nextMode);     // 0x802F62A0, name descriptive: starts to turn; false if it faces the target already
     void fn_802F66CC();                                  // dies
     void fn_802F693C(CharaTask* target);                 // starts to flee
 

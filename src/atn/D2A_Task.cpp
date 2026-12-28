@@ -164,7 +164,7 @@ void D2A_Task::fn_801F45F4() {
     }
 }
 
-void D2A_Task::fn_801F465C(int isInstance) {
+void D2A_Task::DrawLayout(int isInstance) {
     if (mLoaded == 0) {
         return;
     }
@@ -178,7 +178,7 @@ void D2A_Task::fn_801F465C(int isInstance) {
     }
 }
 
-void D2A_Task::fn_801F4728(const char* name, D2ARect& rect) {
+void D2A_Task::SetVRect(const char* name, D2ARect& rect) {
     mData.mVars.SetVariablePos(name, rect.mField00, 0);
     mData.mVars.SetVariablePos(name, rect.mField04, 1);
     mData.mVars.SetVariablePos(name, rect.mField08, 2);
@@ -212,7 +212,7 @@ void D2A_Task::SetVColorRGB(const char* name, float r, float g, float b) {
     mData.mVars.SetVariableColor(name, b, 3);
 }
 
-void D2A_Task::fn_801F4B4C(const char* name, Color color) {
+void D2A_Task::SetVColorRGB(const char* name, Color color) {
     mData.mVars.SetVariableColor(name, 255.0f * color.r, 1);
     mData.mVars.SetVariableColor(name, 255.0f * color.g, 2);
     mData.mVars.SetVariableColor(name, 255.0f * color.b, 3);
@@ -224,7 +224,7 @@ void D2A_Task::SetVString(const char* name, const char* text) {
     mData.mVars.SetVariableString(name, wide.c_str());
 }
 
-void D2A_Task::fn_801F4CB4(const char* name, int value, int width) {
+void D2A_Task::SetVInt(const char* name, int value, int width) {
     wchar_t format[32];
     wchar_t text[256];
     if (width > 0) {

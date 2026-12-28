@@ -271,7 +271,7 @@ void GameMessageWindow::LoopExecute() {
         break;
     }
 
-    atn::Vector4 uv = Config::instance_->mUnk48C.fn_80124C6C(0);
+    atn::Vector4 uv = Config::instance_->mUnk48C.GetButtonUv(0);
     mWindow->SetVariableUv("btnUv", uv);
     mWindow->SetVariableUv("btnUvMask", uv);
 }
@@ -311,7 +311,7 @@ void GameMessageWindow::OpenNext(const GameMessage& message, int time) {
 
 void GameMessageWindow::OpenChoice(int id) {
     if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0) {
-        const GameMessage* message = GameTask::instance_->GetScene()->fn_803CC6B4(id);
+        const GameMessage* message = GameTask::instance_->GetScene()->GetMessage(id);
         if (message != 0) {
             OpenChoice(message);
         }
@@ -362,7 +362,7 @@ void GameMessageWindow::SetMessage() {
         }
     }
 
-    const CharaIdTable* table = db::GetCharaIdTableFromCharaId(mMessage->mUnk0C);
+    const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(mMessage->mUnk0C);
     mWindow->SetVariableFloat("showMsg", 1.0f);
     if (table != 0 && mMessage->mUnk0C != 0) {
         mWindow->SetVariableFloat("talkerOn", 1.0f);
@@ -390,7 +390,7 @@ inline bool GameTextMessageWindow::HasVoice() const {
 // Can the player close the window with a key. The commands 0x5C and 0x61 of an event script prevent it.
 inline bool GameTextMessageWindow::IsKeyActive() {
     bool active = false;
-    if (Config::instance_->mUnk48C.fn_80124B60()) {
+    if (Config::instance_->mUnk48C.IsPadDisable()) {
         active = true;
         if (GameTask::instance_ != 0 && GameTask::instance_->GetScene() != 0 &&
             GameTask::instance_->GetScene()->mEventScript != 0) {
@@ -666,7 +666,7 @@ void GameTextMessageWindow::fn_803B710C() {
         }
     }
 
-    const CharaIdTable* table = db::GetCharaIdTableFromCharaId(mMessage->mUnk0C);
+    const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(mMessage->mUnk0C);
     if (table != 0 && mMessage->mUnk0C != 0) {
         mWindow->SetVariableFloat("talkerOn", 1.0f);
         mWindow->SetVariableString("nameText", table->mName);

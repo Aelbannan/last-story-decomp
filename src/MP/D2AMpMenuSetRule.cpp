@@ -70,7 +70,7 @@ void D2AMpMenuSetRule::PlaceRuleLists() {
         sprintf(name, "message_list%02d", i + 1);
         rect = mRuleBase->GetRect(name);
         rect.mField10 = -5.0f;
-        mRuleList[i]->fn_801F4728("base_pos(1)", rect);
+        mRuleList[i]->SetVRect("base_pos(1)", rect);
     }
 }
 
@@ -99,7 +99,7 @@ void D2AMpMenuSetRule::fn_804CDE1C(int state) {
         mCursor = 0;
         mState = state;
         if (mPrevState == 3) {
-            lbl_8087F588->fn_804ACAF8();
+            lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
         }
         switch (mState) {
@@ -120,7 +120,7 @@ void D2AMpMenuSetRule::fn_804CDE1C(int state) {
         case 3:
             lbl_8087F588->fn_804AC96C(0, 1.0f, 1, 0);
             lbl_8087F588->fn_804ACD10();
-            lbl_8087F588->fn_804AD000(lbl_8087F1E4->GetText(446), 0);
+            lbl_8087F588->SetTextLine(lbl_8087F1E4->GetText(446), 0);
             mCursor = cursor;
             break;
         case 4:
@@ -222,13 +222,13 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
     }
 
     if (mCursor != cursor || value != mValues[mCursor]) {
-        fn_80117228(3);
+        PlaySystemSe(3);
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        fn_80117228(1);
+        PlaySystemSe(1);
         result = 1;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         result = 2;
     }
     return result;
@@ -237,7 +237,7 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
 void D2AMpMenuSetRule::fn_804CE61C() {
     atn::Pad* pad = GetMenuPad();
     if (mState == 6) {
-        if (!lbl_8087F610->fn_804EB1B0() || lbl_8087F610->CheckLocalPlayer(0) == 1) {
+        if (!lbl_8087F610->IsHost() || lbl_8087F610->CheckLocalPlayer(0) == 1) {
             fn_804CDE1C(4);
         }
     } else {
@@ -250,12 +250,12 @@ void D2AMpMenuSetRule::fn_804CE61C() {
             count = GetPlayerCountMax() + 1;
         }
         if (fn_804CE2EC(count) == 2) {
-            if (lbl_8087F610->fn_804EB1B0() == 1) {
+            if (lbl_8087F610->IsHost() == 1) {
                 lbl_8087F610->SendLocalPlayer(0);
             }
             fn_804CDE1C(6);
         } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
-            fn_80117228(1);
+            PlaySystemSe(1);
             fn_804CDE1C(3);
         }
     }
@@ -303,12 +303,12 @@ void D2AMpMenuSetRule::Draw() {
             atn::D2ARect rect;
             rect = mRuleList[mCursor]->GetRect("cursor_point(1)");
             rect.mField10 = -10.0f;
-            lbl_8087F580->fn_804A53D4(0, 0, &rect, 0);
+            lbl_8087F580->SetCursor(0, 0, &rect, 0);
         }
         if (mMode == 2) {
-            lbl_8087F580->fn_804A3C24(lbl_8087F86C->GetText(mCursor + 214), 0);
+            lbl_8087F580->SetHelp(lbl_8087F86C->GetText(mCursor + 214), 0);
         } else {
-            lbl_8087F580->fn_804A3C24(lbl_8087F86C->GetText(mCursor + 211), 0);
+            lbl_8087F580->SetHelp(lbl_8087F86C->GetText(mCursor + 211), 0);
         }
         break;
     case 4:

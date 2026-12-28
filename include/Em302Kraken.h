@@ -14,10 +14,7 @@
 
 class Em303KrakenFoot;
 class GimmickCommon;
-
-namespace db {
 struct CharaParam;
-}
 
 namespace gs {
 struct NpcSetPoint;
@@ -180,7 +177,7 @@ public:
     atn::MindowsScopePtr mUnk16A4;     // +0x16A4, destroyed at 0x802D7A84
     int mDebugDisp;                    // +0x16A8, debug label "DebugDisp"
     unsigned char mUnk16AC[0x4];       // +0x16AC, unknown
-    const db::CharaParam* mWeekParam;  // +0x16B0
+    CharaParam* mWeekParam;            // +0x16B0
     // +0x16B4: tail padding or an unused member
 };
 

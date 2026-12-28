@@ -173,7 +173,7 @@ struct UserData {
     UserData();
     int fn_8050E998();        // 0x8050E998: creates new data, returns 1
     int fn_8050EAE8();        // 0x8050EAE8: has the account changed
-    int fn_8050EAEC();        // 0x8050EAEC: sets mUnk1E0 and the checksum, returns 1
+    int UpdateCheckSum();     // 0x8050EAEC, name descriptive: sets mUnk1E0 and the checksum, returns 1
     int fn_8050EB30() const;  // 0x8050EB30: 1 if the checksum is wrong
     int fn_8050EB8C();        // 0x8050EB8C: asks for the own friend key, 0 if there is none
     int fn_8050EBCC(u64 key, int save);             // 0x8050EBCC: adds a friend, the reason of a failure is in mUnkA04

@@ -182,7 +182,7 @@ bool ShopUpGrade::Query() {
         VFunc12(mUnk58.GetBuffer(), mUnk58.GetSize());
         fn_8058DB14();
 
-        fn_804A39EC(mUnk25B6C, 0.0f, 1, 1.0f, 0);
+        StartTextLayout(mUnk25B6C, 0.0f, 1, 1.0f, 0);
         mUnk25B6C->FreezeTask();
         mUnk25B70->SetTaskPause(0);
         mUnk25B70->SetLoop(0);
@@ -190,7 +190,7 @@ bool ShopUpGrade::Query() {
         mUnk25B74->SetTaskPause(0);
         mUnk25B74->SetLoop(0);
         mUnk25B74->FreezeTask();
-        fn_804A39EC(mUnk25B78, 0.0f, 1, 0.0f, 0);
+        StartTextLayout(mUnk25B78, 0.0f, 1, 0.0f, 0);
         for (int i = 0; i < ROW_MAX; i++) {
             fn_804A3A68(mUnk25B7C[i], 0.0f, 1, 1.0f, 0);
             mUnk25B7C[i]->FreezeTask();
@@ -278,20 +278,20 @@ void ShopUpGrade::Draw() {
 
     fn_80580DE4();
     mUnk25B6C->FreezeTask();
-    fn_80580D84(mUnk25B70);
+    HideLayout(mUnk25B70);
     mUnk25B74->FreezeTask();
     mUnk25B78->FreezeTask();
     for (int i = 0; i < ROW_MAX; i++) {
-        fn_80580DB4(mUnk25B7C[i]);
+        HideLayout(mUnk25B7C[i]);
     }
-    fn_80580DB4(mUnk25BA4);
-    fn_80580DB4(mUnk25BB8);
+    HideLayout(mUnk25BA4);
+    HideLayout(mUnk25BB8);
     for (int i = 0; i < SKILL_MAX; i++) {
-        fn_80580DB4(mUnk25BA8[i]);
-        fn_80580DB4(mUnk25BB0[i]);
+        HideLayout(mUnk25BA8[i]);
+        HideLayout(mUnk25BB0[i]);
     }
     for (int i = 0; i < MATERIAL_MAX; i++) {
-        fn_80580DB4(mUnk25BBC[i]);
+        HideLayout(mUnk25BBC[i]);
     }
     for (int i = 0; i < PARAM_MAX; i++) {
         mUnk25BC8[i]->FreezeTask();
@@ -302,7 +302,7 @@ void ShopUpGrade::Draw() {
             mUnk25BE0[i]->FreezeTask();
         }
     }
-    fn_80580D84(mUnk25BE8);
+    HideLayout(mUnk25BE8);
     mUnk25BEC->FreezeTask();
 
     switch (mUnkE4) {
@@ -373,8 +373,8 @@ void ShopUpGrade::VFunc05(int state) {
             mUnkE0 = 0;
         }
         if (mUnk32FC.size() == 0) {
-            fn_80117228(11);
-            fn_80581820(1, 10, 0);
+            PlaySystemSe(11);
+            ShowMessage(1, 10, 0);
             mUnkE4 = 4;
             VFunc05(2);
         }
@@ -405,7 +405,7 @@ void ShopUpGrade::VFunc05(int state) {
 void ShopUpGrade::ChangeProtector(int playerType, const EquipParam* armor, int number) {
     int charaId = db::GetCharaIdFromPlayerType(playerType);
     int slot = armor->mCategory + playerType * 4;
-    PlayerTask* player = PlayerManager::instance_->fn_8054A340(playerType);
+    PlayerTask* player = PlayerManager::instance_->GetPlayerByType(playerType);
     if (player != 0) {
         CostumeEditParam* color = Inventory::instance_->GetProtectorEditParam(slot);
         bool hidden = Inventory::instance_->mStatus[playerType].fn_801347C8(armor->mCategory);
@@ -422,11 +422,11 @@ void ShopUpGrade::ChangeProtector(int playerType, const EquipParam* armor, int n
 
 void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon) {
     int charaId = db::GetCharaIdFromPlayerType(playerType);
-    PlayerTask* player = PlayerManager::instance_->fn_8054A340(playerType);
+    PlayerTask* player = PlayerManager::instance_->GetPlayerByType(playerType);
     Inventory::instance_->EquipWeapon(slot, weapon->mNumber, -1, charaId);
     if (player != 0) {
         int arms = player->GetArms();
-        player->fn_8014EEC4(1);
+        player->RemoveArms(1);
         player->fn_8014F5D4(slot, weapon->mCategory, weapon->mNumber);
         if (arms >= 0) {
             player->ChangeArms(arms, 0, 1);
@@ -486,12 +486,12 @@ void ShopUpGrade::VFunc06(int state) {
         }
         mUnk26080 = -1;
         if (state == 1) {
-            fn_80117228(27);
+            PlaySystemSe(27);
         } else {
-            fn_80117228(28);
+            PlaySystemSe(28);
             if (IsSpecialItem(mUnk26108)) {
                 mUnk26080 = 1;
-                fn_80117228(29);
+                PlaySystemSe(29);
             } else {
                 mUnk26080 = 0;
             }
@@ -501,15 +501,15 @@ void ShopUpGrade::VFunc06(int state) {
         if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
             GameTask::instance_->SetGlobalFlag(FLAG_TUTORIAL, 0, 0);
         }
-        fn_80117228(1);
+        PlaySystemSe(1);
         VFunc05(1);
     } else if (state == 5) {
         fn_80584D7C(&mUnk32FC[mUnkDC], mUnk25B24);
         fn_80581FDC();
-        fn_80117228(25);
+        PlaySystemSe(25);
         VFunc05(5);
     } else {
-        fn_80117228(2);
+        PlaySystemSe(2);
         VFunc05(4);
     }
 }
@@ -534,40 +534,40 @@ void ShopUpGrade::fn_8058C750() {
             }
             fn_8058DB14();
             if (mUnk260A4.size() == 0) {
-                fn_80117228(11);
+                PlaySystemSe(11);
                 if (mUnk26078 == 2) {
-                    fn_80581820(1, 13, 0);
+                    ShowMessage(1, 13, 0);
                 } else {
-                    fn_80581820(1, 12, 0);
+                    ShowMessage(1, 12, 0);
                 }
                 VFunc05(2);
             } else {
-                fn_80117228(1);
+                PlaySystemSe(1);
                 VFunc05(7);
             }
             break;
         case 3:
-            fn_80117228(1);
+            PlaySystemSe(1);
             VFunc05(5);
             break;
         case 4:
             if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
-                fn_80117228(2);
-                fn_80581968(1, 2, 0);
+                PlaySystemSe(2);
+                ShowQuestion(1, 2, 0);
                 VFunc05(3);
             } else {
-                fn_80117228(2);
+                PlaySystemSe(2);
                 VFunc05(1);
             }
             break;
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
-            fn_80117228(2);
-            fn_80581968(1, 2, 1);
+            PlaySystemSe(2);
+            ShowQuestion(1, 2, 1);
             VFunc05(3);
         } else {
-            fn_80117228(2);
+            PlaySystemSe(2);
             VFunc05(1);
         }
     }
@@ -576,8 +576,8 @@ void ShopUpGrade::fn_8058C750() {
 void ShopUpGrade::fn_8058CA48() {
     if (mUnk260A4.size() == 0) {
         VFunc05(4);
-        fn_80117228(11);
-        fn_80581820(1, 13, 0);
+        PlaySystemSe(11);
+        ShowMessage(1, 13, 0);
         VFunc05(2);
         return;
     }
@@ -594,20 +594,20 @@ void ShopUpGrade::fn_8058CA48() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         int message = fn_8058D7FC(&mUnk260A4[mUnk2608C[mUnk26088]]);
         if (message == 0) {
-            fn_80117228(1);
+            PlaySystemSe(1);
             if (mUnk26088 == CATEGORY_CROSSBOW) {
-                fn_80581968(1, 1, 0);
+                ShowQuestion(1, 1, 0);
             } else {
-                fn_80581968(1, 0, 0);
+                ShowQuestion(1, 0, 0);
             }
             VFunc05(3);
         } else {
-            fn_80117228(11);
-            fn_80581820(1, message, 0);
+            PlaySystemSe(11);
+            ShowMessage(1, message, 0);
             VFunc05(2);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        fn_80117228(2);
+        PlaySystemSe(2);
         VFunc05(4);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
         if (mUnk26084 == 1) {
@@ -618,7 +618,7 @@ void ShopUpGrade::fn_8058CA48() {
             mUnk2608C[mUnk26088] = mUnk25B04;
             mUnk26098[mUnk26088] = mUnk25B0C;
         }
-        fn_80117228(18);
+        PlaySystemSe(18);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
         if (mUnk26084 == 0) {
             mUnk26084 = 1;
@@ -628,7 +628,7 @@ void ShopUpGrade::fn_8058CA48() {
             mUnk2608C[mUnk26088] = mUnk25B04;
             mUnk26098[mUnk26088] = mUnk25B0C;
         }
-        fn_80117228(18);
+        PlaySystemSe(18);
     }
 }
 
@@ -676,7 +676,7 @@ void ShopUpGrade::fn_8058CF64() {
         if (mUnk26088 == CATEGORY_CROSSBOW) {
             const db::Item* item = db::GetItem(mUnk26110);
             if (item != 0) {
-                fn_80581820(1, 15, item->mName);
+                ShowMessage(1, 15, item->mName);
                 VFunc05(2);
             }
         }
@@ -701,13 +701,13 @@ void ShopUpGrade::fn_8058D170() {
     rect.mField00 = 515.0f;
     rect.mField04 = 360.0f;
     rect.mField08 = rect.mField0C = 1.0f;
-    mUnk25BEC->fn_801F4728("basePos", rect);
+    mUnk25BEC->SetVRect("basePos", rect);
     if (mUnk26088 == CATEGORY_ARMOR) {
-        mUnk25BEC->GetVars().SetVariableString("sortMainName", fn_80116FC0(0, 402));
-        mUnk25BEC->GetVars().SetVariableString("sortSubName", fn_80116FC0(0, 406));
+        mUnk25BEC->GetVars().SetVariableString("sortMainName", GetMenuText(0, 402));
+        mUnk25BEC->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
     } else {
-        mUnk25BEC->GetVars().SetVariableString("sortMainName", fn_80116FC0(0, 401));
-        mUnk25BEC->GetVars().SetVariableString("sortSubName", fn_80116FC0(0, 406));
+        mUnk25BEC->GetVars().SetVariableString("sortMainName", GetMenuText(0, 401));
+        mUnk25BEC->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
     }
     if (mUnk26084 == 0) {
         mUnk25BEC->GetVars().SetVariableFloat("sortID", 1.0f);
@@ -793,7 +793,7 @@ int ShopUpGrade::fn_8058D7FC(Entry* entry) {
         if (!fn_802124B4(item, 1)) {
             return 2;
         }
-        if (Inventory::instance_->fn_80444564(item->mId + EXTRA_ITEM_ID) >= 10) {
+        if (Inventory::instance_->GetTotalItemNum(item->mId + EXTRA_ITEM_ID) >= 10) {
             return 2;
         }
     } else {
@@ -805,7 +805,7 @@ int ShopUpGrade::fn_8058D7FC(Entry* entry) {
                 }
             }
         }
-        if (Inventory::instance_->fn_80444564(next->mId) >= 10) {
+        if (Inventory::instance_->GetTotalItemNum(next->mId) >= 10) {
             return 2;
         }
     }
@@ -1046,12 +1046,12 @@ void ShopUpGrade::fn_8058DB14() {
         for (unsigned int i = 0; i < members.size(); i++) {
             const Inventory::Equipment* equipment = &Inventory::instance_->mEquipment[members[i]];
             for (int j = 0; j < 2; j++) {
-                const ArmsParam* weapon = fn_80206B14(0, equipment->mWeapon[j].mNumber);
+                const ArmsParam* weapon = GetArmsParam(0, equipment->mWeapon[j].mNumber);
                 if (members[i] == 0 && j == 1) {
-                    weapon = fn_80206B14(1, equipment->mWeapon[j].mNumber);
+                    weapon = GetArmsParam(1, equipment->mWeapon[j].mNumber);
                 }
                 if (weapon != 0 && weapon->mUnkF0 == isCrossbow) {
-                    fn_805969D8(fn_80206BE4(weapon), members[i], j, 1);
+                    fn_805969D8(GetItemIdByWeapon(weapon), members[i], j, 1);
                 }
             }
         }
@@ -1226,7 +1226,7 @@ void ShopUpGrade::fn_8059726C(int showItems) {
     mUnk25B78->MeltTask();
     mUnk25B78->GetVars().SetVariableFloat("ofsOn", 1.0f);
     mUnk25B70->MeltTask();
-    mUnk25B70->fn_801F4CB4("myMoney", Inventory::instance_->mMoney, 0);
+    mUnk25B70->SetVInt("myMoney", Inventory::instance_->mMoney, 0);
     fn_80584754(mUnk25B78, mUnk25B0C, mUnk260A4.size(), ROW_MAX);
 
     atn::D2ARect rect;
@@ -1270,7 +1270,7 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
     char name[64];
 
     Inventory* inventory = Inventory::instance_;
-    mUnk25B70->fn_801F4CB4("upgradeMoney", entry->mPrice, 0);
+    mUnk25B70->SetVInt("upgradeMoney", entry->mPrice, 0);
 
     atn::D2ARect rect;
     rect = mUnk25B70->GetRect("AfterItem");
@@ -1392,9 +1392,9 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
         newParam = newWeapon;
         if (weapon != 0) {
             if (entry->mIsKnown != 0) {
-                MenuCommonTask::GetInstance()->fn_804A3C24(weapon->mHelp, 0);
+                MenuCommonTask::GetInstance()->SetHelp(weapon->mHelp, 0);
             } else {
-                MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(1, 347), 0);
+                MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
             }
         }
     } else if (db::IsArmorItemId(item->mId)) {
@@ -1408,9 +1408,9 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
         }
         if (armor != 0) {
             if (entry->mIsKnown != 0) {
-                MenuCommonTask::GetInstance()->fn_804A3C24(armor->mHelp, 0);
+                MenuCommonTask::GetInstance()->SetHelp(armor->mHelp, 0);
             } else {
-                MenuCommonTask::GetInstance()->fn_804A3C24(fn_80116FC0(1, 347), 0);
+                MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
             }
         }
     }
@@ -1460,7 +1460,7 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
             index = sArmorParams[i];
         }
         sprintf(name, "param%02d", i);
-        mUnk25B70->GetVars().SetVariableString(name, fn_80116FC0(0, sParamTexts[index]));
+        mUnk25B70->GetVars().SetVariableString(name, GetMenuText(0, sParamTexts[index]));
         if (entry->mIsKnown != 0) {
             sprintf(name, "param%02d_color", i);
             if (change[index] > 0) {
@@ -1473,10 +1473,10 @@ void ShopUpGrade::fn_80597558(Entry* entry) {
                 mUnk25B70->SetVColorRGB(name, lbl_807C78A8.r, lbl_807C78A8.g, lbl_807C78A8.b);
             }
             sprintf(name, "param%02d_before", i);
-            mUnk25B70->fn_801F4CB4(name, before[index], 0);
+            mUnk25B70->SetVInt(name, before[index], 0);
             sprintf(name, "param%02d_after", i);
             if (newParam != 0) {
-                mUnk25B70->fn_801F4CB4(name, after[index], 0);
+                mUnk25B70->SetVInt(name, after[index], 0);
             } else {
                 mUnk25B70->GetVars().SetVariableString(name, L"");
             }
@@ -1530,7 +1530,7 @@ void ShopUpGrade::fn_80598534(Layout* layout, const db::Item* item, int price, i
                 layout->SetVariableFloat("showNum2", 1.0f);
                 layout->SetVariableNumber("num", num, 0);
             }
-            icon = Inventory::instance_->fn_80444BE8(item);
+            icon = Inventory::instance_->GetIconCell(item);
         }
     }
     if (price < 0) {
@@ -1540,7 +1540,7 @@ void ShopUpGrade::fn_80598534(Layout* layout, const db::Item* item, int price, i
         layout->SetVariableFloat("showPrice", 1.0f);
         layout->SetVariableNumber("price", price, 0);
     }
-    atn::Vector4 uv = Inventory::instance_->fn_80444C50(icon);
+    atn::Vector4 uv = Inventory::instance_->GetIconUv(icon);
     layout->SetVariableUv("iconUv", uv);
 }
 

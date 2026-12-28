@@ -94,7 +94,7 @@ int ColliCapsule::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned
         ColliCapsuleShape shape = mShape;
         if ((mFlags & 0x80000000) == 0x80000000) {
             Vector3 diff = shape.mEnd - shape.mStart;
-            float length = diff.fn_8000D3A4();
+            float length = diff.GetLength();
             shape.mEnd = shape.mStart;
             if (length < 0.0001f) {
                 length = 0.0001f;
@@ -114,7 +114,7 @@ int ColliCapsule::Collide2(ColliEntry* entry, int count, ColliSegment* query, un
     if (count > 0) {
         if ((mask & 0x800000) == 0x800000 && (mFlags & 0x80000000) == 0x80000000) {
             ColliCapsuleShape shape = mShape;
-            float length = (shape.mEnd - shape.mStart).fn_8000D3A4();
+            float length = (shape.mEnd - shape.mStart).GetLength();
             shape.mEnd = shape.mStart;
             if (length < 0.0001f) {
                 length = 0.0001f;
@@ -155,7 +155,7 @@ void ColliCapsule::GetGridPos(const ColliVec* vec) {
     grid /= vec->mW;
     mGridX = (int)grid.x;
     mGridY = (int)grid.z;
-    mGridZ = (int)((mShape.mRadius + (end - start).fn_8000D3A4()) / vec->mW) + 1;
+    mGridZ = (int)((mShape.mRadius + (end - start).GetLength()) / vec->mW) + 1;
 }
 
 void ColliBox::fn_800575BC(const Vector3& position, const Vector3& rotation, const Vector3& halfSize) {
@@ -178,7 +178,7 @@ void ColliBox::fn_800577D8() {
     vertices[6].Set(mBound.mHalfSize.x, -mBound.mHalfSize.y, mBound.mHalfSize.z);
     vertices[7].Set(mBound.mHalfSize.x, mBound.mHalfSize.y, mBound.mHalfSize.z);
     for (int i = 0; i < 8; i++) {
-        vertices[i].fn_80011410(mBound.mMatrix);
+        vertices[i].Transform(mBound.mMatrix);
     }
     fn_80057A78(&mParts[0], vertices[0], vertices[1], vertices[2]);
     fn_80057A78(&mParts[1], vertices[3], vertices[2], vertices[1]);
@@ -201,17 +201,17 @@ void ColliBox::fn_80057A78(ColliTriangle* triangle, const Vector3& vertex0, cons
     triangle->mVertex2 = vertex2;
     Vector3 edge1 = vertex1 - vertex0;
     Vector3 edge2 = vertex2 - vertex0;
-    Vector3 cross = edge1.fn_8013C394(edge2);
+    Vector3 cross = edge1.Cross(edge2);
     triangle->mNormal = cross;
-    triangle->mNormal.fn_800F7FF0();
+    triangle->mNormal.Normalize();
     triangle->mCenter.Set(0.5f * (vertex1.x + vertex2.x), 0.5f * (vertex1.y + vertex2.y),
                           0.5f * (vertex1.z + vertex2.z));
-    triangle->mRadius = (vertex0 - triangle->mCenter).fn_8000D3A4();
+    triangle->mRadius = (vertex0 - triangle->mCenter).GetLength();
 }
 
 int ColliBox::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int mask,
                        unsigned int arg4) {
-    if (count > 0 && fn_80051CD8(*query, mBound)) {
+    if (count > 0 && IsOverlap(*query, mBound)) {
         int hits = 0;
         for (int i = 0; i < 12; i++) {
             if (fn_80053254(entry, *query, mParts[i])) {
@@ -231,7 +231,7 @@ int ColliBox::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int
 
 int ColliBox::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
                        unsigned int arg4) {
-    if (count > 0 && fn_80051E90(*query, mBound)) {
+    if (count > 0 && IsOverlap(*query, mBound)) {
         int hits = 0;
         for (int i = 0; i < 12; i++) {
             if (fn_80054038(entry, *query, mParts[i])) {
@@ -251,7 +251,7 @@ int ColliBox::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsign
 
 int ColliBox::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, unsigned int mask,
                        unsigned int arg4) {
-    if (count > 0 && fn_800520F0(*query, mBound)) {
+    if (count > 0 && IsOverlap(*query, mBound)) {
         int hits = 0;
         for (int i = 0; i < 12; i++) {
             if (fn_8005691C(entry, *query, mParts[i])) {
@@ -270,13 +270,13 @@ int ColliBox::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, u
 }
 
 void ColliBox::Update(int arg0, int arg1, int arg2, int arg3) {
-    DrawHelper::instance_->fn_800629F0(Vector3(0.0f, 0.0f, 0.0f), mBound.mHalfSize, 0.0f, 0xFF00FF00, &mBound.mMatrix);
+    DrawHelper::instance_->DrawBox(Vector3(0.0f, 0.0f, 0.0f), mBound.mHalfSize, 0.0f, 0xFF00FF00, &mBound.mMatrix);
 }
 
 void ColliBox::GetGridPos(const ColliVec* vec) {
     Sphere bound;
     bound.mCenter = mBound.mMatrix.GetTranslation();
-    bound.mRadius = mBound.mHalfSize.fn_8000D3A4();
+    bound.mRadius = mBound.mHalfSize.GetLength();
     Vector3 grid = bound.mCenter - vec->mOrigin;
     grid /= vec->mW;
     mGridX = (int)grid.x;
@@ -306,7 +306,7 @@ int ColliObject::IsLoading() {
 
 int ColliObject::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned int mask,
                           unsigned int arg4) {
-    if (!fn_80051A88(*query, mBound)) {
+    if (!IsOverlap(*query, mBound)) {
         return 0;
     }
     int hits = fn_80059B5C(entry, count, *query, mData44, mMatrix, mask, arg4);
@@ -318,7 +318,7 @@ int ColliObject::Collide1(ColliEntry* entry, int count, Sphere* query, unsigned 
 
 int ColliObject::Collide2(ColliEntry* entry, int count, ColliSegment* query, unsigned int mask,
                           unsigned int arg4) {
-    if (!fn_80051B70(*query, mBound)) {
+    if (!IsOverlap(*query, mBound)) {
         return 0;
     }
     int hits = fn_8005A084(entry, count, *query, mData44, mMatrix, mask, arg4);
@@ -330,7 +330,7 @@ int ColliObject::Collide2(ColliEntry* entry, int count, ColliSegment* query, uns
 
 int ColliObject::Collide3(ColliEntry* entry, int count, ColliCapsuleShape* query, unsigned int mask,
                           unsigned int arg4) {
-    if (!fn_80051C10(*query, mBound)) {
+    if (!IsOverlap(*query, mBound)) {
         return 0;
     }
     int hits = fn_8005A5AC(entry, count, *query, mData44, mMatrix, mask, arg4);
@@ -368,7 +368,7 @@ int ColliObject::fn_800584D8(int arg0, int arg1, int count, ColliNode* node, int
             vertex2.z = triangle.mVertex2.z;
             Matrix3x4 matrix(mMatrix);
             Vector3 translation = matrix.GetTranslation();
-            matrix.fn_8010F668();
+            matrix.ClearTranslation();
             vertex0 = translation + vertex0 * matrix;
             vertex1 = translation + vertex1 * matrix;
             vertex2 = translation + vertex2 * matrix;
@@ -403,8 +403,8 @@ void ColliObject::fn_800588FC() {
     if (bound != 0) {
         mBound.mCenter = bound->mCenter;
         mBound.mRadius = bound->mRadius;
-        mBound.mCenter.fn_80011410(mMatrix);
-        mBound.mRadius *= GetScale(mMatrix).fn_8000D3A4();
+        mBound.mCenter.Transform(mMatrix);
+        mBound.mRadius *= GetScale(mMatrix).GetLength();
     } else {
         mBound.mCenter.x = 0.0f;
         mBound.mCenter.y = 0.0f;

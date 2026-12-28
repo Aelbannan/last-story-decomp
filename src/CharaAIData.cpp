@@ -53,7 +53,7 @@ CharaAIData::CharaAIData()
       mUnk2B8(0) {
     fn_8011BE54();
     memset(mUnkF0, 0, sizeof(mUnkF0));
-    mPointMove.fn_8012539C();
+    mPointMove.Reset();
 }
 
 // 0x8011BE54
@@ -71,13 +71,13 @@ void CharaAIData::fn_8011BEB8(int a) {
         mUnkD0 = 0;
     }
     mUnkBC = 0;
-    fn_8011C044(0);
-    mPointMove.fn_8012539C();
+    SetAction(0);
+    mPointMove.Reset();
     mUnkD8 |= 4;
 }
 
 // 0x8011BF3C
-atn::Vector3 CharaAIData::fn_8011BF3C(int a) const {
+atn::Vector3 CharaAIData::GetTargetPosition(int a) const {
     if (mUnkD0 != 0) {
         return mUnkD0->Slot19();
     }
@@ -105,19 +105,19 @@ void CharaAIData::fn_8011BF94() {
 }
 
 // 0x8011C044
-void CharaAIData::fn_8011C044(int action) {
+void CharaAIData::SetAction(int action) {
     mUnkE4 = mUnkE2;
     mUnkE2 = action;
     mUnkE6 = 0;
     mUnkE0_4000 = 0;
     mUnkE8 = 0;
     mUnkEC = 0;
-    mPointMove.fn_8012539C();
+    mPointMove.Reset();
 }
 
 // 0x8011C074
-void CharaAIData::fn_8011C074(CharaTask* chara, int action) {
-    fn_8011C044(action);
+void CharaAIData::StartAction(CharaTask* chara, int action) {
+    SetAction(action);
     if (mUnkE2 == 4 || (mUnkE2 == 0 && !lbl_8087EE68->fn_80018BAC(chara))) {
         chara->mUnk12A7_20 = 1;
         chara->mUnkFC0 = mTarget;
@@ -129,7 +129,7 @@ void CharaAIData::fn_8011C074(CharaTask* chara, int action) {
         if (mUnkE2 != 0 && mUnkE2 != 6 && mUnkE2 != 7) {
             int side = chara->fn_80153B44();
             if ((side == 1 || side == 2) && chara->fn_8014FCC4() && rand() % 100 < 50) {
-                chara->fn_80155790(chara->fn_80153B44() == 1 ? -chara->mUnkC14 : chara->mUnkC14);
+                chara->StartDive(chara->fn_80153B44() == 1 ? -chara->mUnkC14 : chara->mUnkC14);
             }
             chara->fn_801539E0();
         }
@@ -147,62 +147,62 @@ void CharaAIData::fn_8011C074(CharaTask* chara, int action) {
 
 // 0x8011C2D4
 void CharaAIData::fn_8011C2D4(CharaTask* chara, int time) {
-    fn_8011C074(chara, 0);
+    StartAction(chara, 0);
     mUnkBC = time;
 }
 
 // 0x8011C314
 void CharaAIData::fn_8011C314(CharaTask* chara, int no) {
-    fn_8011C074(chara, 1);
-    mPointMove.fn_80128508(no, chara->mPosition, 0);
-    mPointMove.fn_801255C8();
+    StartAction(chara, 1);
+    mPointMove.SetPoint(no, chara->mPosition, 0);
+    mPointMove.Start();
 }
 
 // 0x8011C378
 void CharaAIData::fn_8011C378(CharaTask* chara, int no) {
-    fn_8011C074(chara, 2);
+    StartAction(chara, 2);
     if ((mUnkD8 & 4) == 4) {
         mUnkD8 &= ~4;
     }
     mPointMove.fn_801286F0(no, chara->mPosition, 0);
-    mPointMove.fn_801255C8();
+    mPointMove.Start();
 }
 
 // 0x8011C3F4
 void CharaAIData::fn_8011C3F4(CharaTask* chara, CharaTask* target, float distance) {
-    fn_8011C074(chara, 3);
+    StartAction(chara, 3);
     mUnk108 = distance;
-    mPointMove.fn_80128930(target, chara->mPosition, 0);
+    mPointMove.SetTarget(target, chara->mPosition, 0);
     mPointMove.mUnk28 = distance;
-    mPointMove.fn_801255C8();
+    mPointMove.Start();
 }
 
 // 0x8011C46C
 void CharaAIData::fn_8011C46C(CharaTask* chara, int time) {
-    fn_8011C074(chara, 4);
+    StartAction(chara, 4);
     mUnkBC = time;
 }
 
 // 0x8011C4AC
 void CharaAIData::fn_8011C4AC(CharaTask* chara) {
-    if (chara->mType == 3 && !chara->fn_8016E484() && chara->mStatus.mUnk228 >= 1.0f &&
+    if (chara->mType == 3 && !chara->IsMainChara() && chara->mStatus.mUnk228 >= 1.0f &&
         chara->mStatus.mUnk2CC[3].mUnk00[0] > 0) {
-        if (mTarget != 0 && mTarget->fn_8016F4D8(chara)) {
-            mTarget->fn_8016F5EC(chara);
+        if (mTarget != 0 && mTarget->HasAttacker(chara)) {
+            mTarget->RemoveAttacker(chara);
         }
         fn_8011C650(chara, 3, mTarget);
         return;
     }
-    fn_8011C074(chara, 5);
+    StartAction(chara, 5);
     if (mTarget == 0) {
         return;
     }
     atn::Vector3 from = chara->mColliCapsule.GetEnd();
     atn::Vector3 to = mTarget->mColliCapsule.GetEnd();
-    if (lbl_8087EE98->fn_8004ECC0(0, from, to, 0x80000000, 0, 0)) {
+    if (lbl_8087EE98->FindSegmentHitPosition(0, from, to, 0x80000000, 0, 0)) {
         mUnkE6 = 0;
-        mPointMove.fn_80128930(mTarget, chara->mPosition, 0);
-        mPointMove.fn_801255C8();
+        mPointMove.SetTarget(mTarget, chara->mPosition, 0);
+        mPointMove.Start();
     } else {
         mUnkE6 = 1;
     }
@@ -210,13 +210,13 @@ void CharaAIData::fn_8011C4AC(CharaTask* chara) {
 
 // 0x8011C610
 void CharaAIData::fn_8011C610(CharaTask* chara, int a) {
-    fn_8011C074(chara, 6);
+    StartAction(chara, 6);
     mUnkEC = a;
 }
 
 // 0x8011C650
 void CharaAIData::fn_8011C650(CharaTask* chara, unsigned int no, CharaTask* target) {
-    fn_8011C074(chara, 7);
+    StartAction(chara, 7);
     mUnk10C = target;
     if (no < chara->mStatus.mUnk2CC.size()) {
         mUnkDC = &chara->mStatus.mUnk2CC[no];
@@ -225,7 +225,7 @@ void CharaAIData::fn_8011C650(CharaTask* chara, unsigned int no, CharaTask* targ
 
 // 0x8011C6C4
 void CharaAIData::fn_8011C6C4(CharaTask* chara, int pointId, float distance) {
-    fn_8011C074(chara, 8);
+    StartAction(chara, 8);
     mUnk104 = pointId;
     mUnk108 = distance;
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
@@ -239,7 +239,7 @@ void CharaAIData::fn_8011C6C4(CharaTask* chara, int pointId, float distance) {
 
 // 0x8011C7C0
 void CharaAIData::fn_8011C7C0(CharaTask* chara, CharaTask* target, float distance) {
-    fn_8011C074(chara, 9);
+    StartAction(chara, 9);
     mUnkCC = target;
     mUnk108 = distance;
     if (target != 0) {
@@ -251,7 +251,7 @@ void CharaAIData::fn_8011C7C0(CharaTask* chara, CharaTask* target, float distanc
 
 // 0x8011C850
 void CharaAIData::fn_8011C850(CharaTask* chara) {
-    fn_8011C074(chara, 15);
+    StartAction(chara, 15);
     atn::Vector3 position;
     float radius;
     if (lbl_8087EE68->fn_80018240(chara, &position, &radius)) {
@@ -264,40 +264,40 @@ void CharaAIData::fn_8011C850(CharaTask* chara) {
 }
 
 // 0x8011C8E4
-void CharaAIData::fn_8011C8E4(CharaTask* chara) { fn_8011C074(chara, 10); }
+void CharaAIData::fn_8011C8E4(CharaTask* chara) { StartAction(chara, 10); }
 
 // 0x8011C8EC
 void CharaAIData::fn_8011C8EC(CharaTask* chara, int a) {
-    fn_8011C074(chara, 11);
+    StartAction(chara, 11);
     mUnk104 = a;
 }
 
 // 0x8011C92C
 void CharaAIData::fn_8011C92C(CharaTask* chara, int a, float distance) {
-    fn_8011C074(chara, 12);
+    StartAction(chara, 12);
     mUnk104 = a;
     mUnk108 = distance;
 }
 
 // 0x8011C97C
 void CharaAIData::fn_8011C97C(CharaTask* chara, CharaTask* target, float distance) {
-    fn_8011C074(chara, 13);
+    StartAction(chara, 13);
     mUnk10C = target;
     mUnk108 = distance;
-    chara->mAIData.mPointMove.fn_80128930(target, chara->mPosition, 0);
+    chara->mAIData.mPointMove.SetTarget(target, chara->mPosition, 0);
     chara->mAIData.mPointMove.mUnk28 = distance;
-    chara->mAIData.mPointMove.fn_801255C8();
+    chara->mAIData.mPointMove.Start();
 }
 
 // 0x8011C9F8
-void CharaAIData::fn_8011C9F8(CharaTask* chara) { fn_8011C074(chara, 14); }
+void CharaAIData::fn_8011C9F8(CharaTask* chara) { StartAction(chara, 14); }
 
 // 0x8011CA00
-void CharaAIData::fn_8011CA00(CharaTask* chara) { fn_8011C074(chara, 16); }
+void CharaAIData::fn_8011CA00(CharaTask* chara) { StartAction(chara, 16); }
 
 // 0x8011CA08
 void CharaAIData::fn_8011CA08(CharaTask* chara, CharaTask* target, float distance) {
-    fn_8011C074(chara, 17);
+    StartAction(chara, 17);
     mUnkCC = target;
     mUnk10C = target;
     mUnk108 = distance;
@@ -305,11 +305,11 @@ void CharaAIData::fn_8011CA08(CharaTask* chara, CharaTask* target, float distanc
 
 // 0x8011CA5C
 void CharaAIData::fn_8011CA5C(CharaTask* chara, CharaTask* target, float distance, float a) {
-    fn_8011C074(chara, 18);
+    StartAction(chara, 18);
     mUnk108 = distance;
     mPointMove.fn_80128C08(target, chara->mPosition, a, 0);
     mPointMove.mUnk28 = distance;
-    mPointMove.fn_801255C8();
+    mPointMove.Start();
 }
 
 // 0x8011CAE4
@@ -337,17 +337,17 @@ void CharaAIData::fn_8011CAE4(CharaTask* chara, float distance) {
         }
     }
     if (point != 0) {
-        fn_8011C074(chara, 19);
+        StartAction(chara, 19);
         mUnk108 = distance;
-        mPointMove.fn_80128A30(point->mPosition, chara->mPosition, point->mRotationY, 0);
+        mPointMove.SetPosition(point->mPosition, chara->mPosition, point->mRotationY, 0);
         mPointMove.mUnk28 = distance;
-        mPointMove.fn_801255C8();
+        mPointMove.Start();
     }
 }
 
 // 0x8011CC30
 void CharaAIData::fn_8011CC30(CharaTask* chara, int motion, int a) {
-    fn_8011C074(chara, 20);
+    StartAction(chara, 20);
     mUnkF0[0] = motion;
     mUnkF0[1] = mUnkF0[2] = mUnkF0[3] = -1;
     mUnkE0_2000 = a;
@@ -356,7 +356,7 @@ void CharaAIData::fn_8011CC30(CharaTask* chara, int motion, int a) {
 
 // 0x8011CCA0
 void CharaAIData::fn_8011CCA0(CharaTask* chara, int motion0, int motion1, int a) {
-    fn_8011C074(chara, 21);
+    StartAction(chara, 21);
     mUnkF0[0] = motion0;
     mUnkF0[1] = motion1;
     mUnkF0[2] = mUnkF0[3] = -1;
@@ -366,7 +366,7 @@ void CharaAIData::fn_8011CCA0(CharaTask* chara, int motion0, int motion1, int a)
 
 // 0x8011CD1C
 void CharaAIData::fn_8011CD1C(CharaTask* chara, int motion0, int motion1, int motion2, int a) {
-    fn_8011C074(chara, 22);
+    StartAction(chara, 22);
     mUnkF0[0] = motion0;
     mUnkF0[1] = motion1;
     mUnkF0[2] = motion2;
@@ -376,7 +376,7 @@ void CharaAIData::fn_8011CD1C(CharaTask* chara, int motion0, int motion1, int mo
 }
 
 // 0x8011CD84
-void CharaPickData::fn_8011CD84(BattleCharaTask* chara, int state) {
+void CharaPickData::SetState(BattleCharaTask* chara, int state) {
     if (chara != 0 && (chara->mStatus.mUnk0C & 0x80) == 0x80) {
         chara->SetNextAction(BattleCharaTask::NextActionCommand(12, state));
         return;
@@ -409,9 +409,9 @@ void CharaPickData::fn_8011CD84(BattleCharaTask* chara, int state) {
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
             if (player != 0) {
                 if (mWarpPointId > 0) {
-                    chara->fn_8017039C(mWarpPointId, 0);
+                    chara->MoveToWarpPoint(mWarpPointId, 0);
                 } else {
-                    float length = (player->mPosition - chara->mPosition).fn_8000D3A4();
+                    float length = (player->mPosition - chara->mPosition).GetLength();
                     float nearest = 3.0f + (player->GetUnk5B0() + chara->GetUnk5B0());
                     float distance;
                     if (chara->mAIData.mPick.mSightRadius > 0.0f) {
@@ -434,12 +434,12 @@ void CharaPickData::fn_8011CD84(BattleCharaTask* chara, int state) {
                     if (length < 90.0f) {
                         mFlags |= 1;
                     }
-                    chara->fn_80170F20(player->mPosition, 8, 0.0f, distance);
+                    chara->MoveToPosition(player->mPosition, 8, 0.0f, distance);
                 }
                 chara->mUnk12C8 = 10;
                 mUnk06++;
             } else {
-                fn_8011CD84(chara, 3);
+                SetState(chara, 3);
             }
             break;
         }
@@ -458,7 +458,7 @@ void CharaPickData::fn_8011CD84(BattleCharaTask* chara, int state) {
                 for (unsigned int i = 0; i < scene->mUnk88.size(); i++) {
                     const gs::NpcSetPoint& point = scene->mUnk88[i];
                     if (point.mId == chara->mUnk58) {
-                        chara->fn_80170F20(point.mPosition, 0, point.mRotationY, -1.0f);
+                        chara->MoveToPosition(point.mPosition, 0, point.mRotationY, -1.0f);
                         mFlags |= 1;
                         break;
                     }
@@ -488,7 +488,7 @@ void CharaPickData::fn_8011CD84(BattleCharaTask* chara, int state) {
 }
 
 // 0x8011D1FC
-bool CharaPickData::fn_8011D1FC() const { return mState >= 1; }
+bool CharaPickData::HasState() const { return mState >= 1; }
 
 // 0x8011D21C
-bool CharaPickData::fn_8011D21C() const { return !fn_8011D1FC() || mState == 1; }
+bool CharaPickData::fn_8011D21C() const { return !HasState() || mState == 1; }

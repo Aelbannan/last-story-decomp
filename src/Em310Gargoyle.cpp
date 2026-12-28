@@ -136,15 +136,15 @@ void Em310Gargoyle::LoopExecute() {
     if (mUnk150D) {
         if (mUnk1500[0] != 0) {
             mUnk1500[0]->mAIData.mUnkC0 = 0;
-            mUnk1500[0]->fn_801765D8();
+            mUnk1500[0]->Deactivate();
         }
         if (mUnk1500[1] != 0) {
             mUnk1500[1]->mAIData.mUnkC0 = 0;
-            mUnk1500[1]->fn_801765D8();
+            mUnk1500[1]->Deactivate();
         }
         if (mUnk1500[2] != 0) {
             mUnk1500[2]->mAIData.mUnkC0 = 0;
-            mUnk1500[2]->fn_801765D8();
+            mUnk1500[2]->Deactivate();
         }
     }
     mAIData.mUnkC0 = 1;
@@ -169,9 +169,9 @@ void Em310Gargoyle::LoopExecute() {
     if (riders == 1) {
         if (!mUnk150C && mUnk1500[1] != 0 && mUnk1500[2] != 0) {
             mUnk1500[1]->mAIData.mUnkC0 = 0;
-            mUnk1500[1]->fn_801765D8();
+            mUnk1500[1]->Deactivate();
             mUnk1500[2]->mAIData.mUnkC0 = 0;
-            mUnk1500[2]->fn_801765D8();
+            mUnk1500[2]->Deactivate();
             mUnk1500[1]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_LF");
             mUnk1500[2]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_RF");
             for (int i = 1; i <= 2; i++) {
@@ -186,7 +186,7 @@ void Em310Gargoyle::LoopExecute() {
     } else if (riders == 2) {
         if (!mUnk150C && mUnk1500[0] != 0) {
             mUnk1500[0]->mAIData.mUnkC0 = 0;
-            mUnk1500[0]->fn_801765D8();
+            mUnk1500[0]->Deactivate();
             mUnk1500[0]->mUnkF1C = mModel.GetNodeMatrix("seatpoint_RF");
             mUnk1500[0]->mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
             mUnk1500[0]->mModel.SetMotionSpeed(0, 0.0f);
@@ -239,13 +239,13 @@ void Em310Gargoyle::Draw() {
         atn::Vector3 front(0.0f, 0.0f, 5000000.0f);
         atn::Vector3 left(0.0f, 0.0f, 5000000.0f);
         atn::Vector3 right(0.0f, 0.0f, 5000000.0f);
-        front.fn_80011410(frontMatrix);
+        front.Transform(frontMatrix);
         atn::DrawHelper::GetInstance()->DrawLine(mPosition, mPosition + front, 100.0f,
                                                  atn::Color(1.0f, 1.0f, 1.0f, 1.0f).ToArgb());
-        leftMatrix.fn_80149624(80.0f);
-        left.fn_80011410(leftMatrix);
-        rightMatrix.fn_80149624(-80.0f);
-        right.fn_80011410(rightMatrix);
+        leftMatrix.RotateY(80.0f);
+        left.Transform(leftMatrix);
+        rightMatrix.RotateY(-80.0f);
+        right.Transform(rightMatrix);
         atn::DrawHelper::GetInstance()->DrawLine(mPosition, mPosition + left, 100.0f,
                                                  atn::Color(1.0f, 0.0f, 0.0f, 1.0f).ToArgb());
         atn::DrawHelper::GetInstance()->DrawLine(mPosition, mPosition + right, 100.0f,
@@ -255,18 +255,18 @@ void Em310Gargoyle::Draw() {
             GameScene* scene = GameTask::Order()->GetScene();
             atn::Color color(0.0f, 0.0f, 0.0f, 0.0f);
             color.Set(0.25f * i, 0.25f * i, 0.25f * i, 1.0f);
-            atn::Vector3 rotation = atn::fn_80011034(mUnk1510.mUnk48[i]).GetNormalize();
+            atn::Vector3 rotation = atn::GetRotationFromDirection(mUnk1510.mUnk48[i]).GetNormalize();
             rotation.x = 0.0f;
             rotation.z = 0.0f;
             atn::Matrix3x4 matrix = atn::EulerMatrix(rotation);
             atn::Vector3 direction(0.0f, 0.0f, 1000.0f);
-            direction.fn_80011410(matrix);
+            direction.Transform(matrix);
             atn::DrawHelper::GetInstance()->DrawLine(
                 scene->FindPoint(mUnk1510.mUnk28[i].mUnk00)->mPosition,
                 scene->FindPoint(mUnk1510.mUnk28[i].mUnk00)->mPosition + direction, 1000.0f, color.ToArgb());
             char text[32];
             sprintf(text, "rot[%d]%f", i,
-                    atn::RadToDeg((atn::fn_80011034(mUnk1510.mUnk48[i]) - mRotation).GetNormalize().y));
+                    atn::RadToDeg((atn::GetRotationFromDirection(mUnk1510.mUnk48[i]) - mRotation).GetNormalize().y));
             atn::DrawHelper::GetInstance()->DrawFont(300.0f, 100 + i * 10, 1000.0f, 20.0f, 10.0f, text, color.ToArgb(),
                                                      1, 1, 0.0f, 0);
         }
@@ -323,8 +323,8 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float rate) {
     atn::Vector3 position =
         atn::fn_8028AC70(points[0], points[1], points[2], points[3], rate < 1.0f ? rate : 1.0f);
     atn::Vector3 direction = position - mPosition;
-    direction.fn_800F7FF0();
-    atn::Vector3 rotation = atn::fn_80011034(direction);
+    direction.Normalize();
+    atn::Vector3 rotation = atn::GetRotationFromDirection(direction);
     mPosition = position;
 
     atn::Vector3 before = points[1] - points[0];
@@ -336,12 +336,12 @@ void Em310Gargoyle::fn_8030B74C(const atn::Vector3* points, float rate) {
     if (after.GetSquareLength() < 0.0001f) {
         after = now;
     }
-    before.fn_800F7FF0();
-    now.fn_800F7FF0();
-    after.fn_800F7FF0();
-    float angleBefore = atn::fn_80011034(before).y;
-    float angleNow = atn::fn_80011034(now).y;
-    float angleAfter = atn::fn_80011034(after).y;
+    before.Normalize();
+    now.Normalize();
+    after.Normalize();
+    float angleBefore = atn::GetRotationFromDirection(before).y;
+    float angleNow = atn::GetRotationFromDirection(now).y;
+    float angleAfter = atn::GetRotationFromDirection(after).y;
     float turnBefore = atn::NormalizeAngle(angleNow - angleBefore);
     float turnAfter = atn::NormalizeAngle(angleAfter - angleNow);
     float tilt = -atn::Lerp(turnBefore, turnAfter, rate);
@@ -370,9 +370,9 @@ void Em310Gargoyle::fn_8030B92C() {
     }
     atn::Vector3 points[4];
     for (int i = 0; i < 4; i++) {
-        points[i] = GameTask::instance_->mUnk10D8->fn_8030C190(route[i])->mPosition;
+        points[i] = GameTask::instance_->mUnk10D8->GetMovePointByNo(route[i])->mPosition;
     }
-    mUnk1590 += mUnk14C4 / (points[2] - points[1]).fn_8000D3A4();
+    mUnk1590 += mUnk14C4 / (points[2] - points[1]).GetLength();
     fn_8030B74C(points, mUnk1590);
     if (mUnk1590 >= 1.0f) {
         mUnk158C = mUnk1588;
@@ -382,9 +382,9 @@ void Em310Gargoyle::fn_8030B92C() {
             atn::Vector3 now = points[2] - points[1];
             atn::Vector3 after = points[3] - points[2];
             if (now.GetSquareLength() > 0.001f && after.GetSquareLength() > 0.001f) {
-                now.fn_800F7FF0();
-                after.fn_800F7FF0();
-                if (atn::fn_80011034(after).x - atn::fn_80011034(now).x < -0.2617994f && atn::fn_80011034(after).x < -0.17453292f) {
+                now.Normalize();
+                after.Normalize();
+                if (atn::GetRotationFromDirection(after).x - atn::GetRotationFromDirection(now).x < -0.2617994f && atn::GetRotationFromDirection(after).x < -0.17453292f) {
                     mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
                 }
             }
@@ -397,13 +397,13 @@ void Em310Gargoyle::fn_8030B92C() {
 void Em310Gargoyle::fn_8030C1A4(CharaTask* rider, const atn::Vector3& direction) {
     rider->mUnkF1C = 0;
     rider->mUnk12A6_80 = 0;
-    rider->fn_80176ACC();
+    rider->Activate();
     rider->ResumeTask();
     rider->mUnk570 = 2.0f;
     rider->mStatus.ResetHpMp();
     rider->mActionMode = 0;
     rider->fn_8015495C(0, 1, 1, 1);
-    rider->mRotation = atn::Vector3(0.0f, atn::fn_80011034(direction.GetNormalize()).y, 0.0f);
+    rider->mRotation = atn::Vector3(0.0f, atn::GetRotationFromDirection(direction.GetNormalize()).y, 0.0f);
     rider->Update();
     rider->mAIData.mUnkC0 = 1;
     rider->mUnk12A7_08 = 0;
@@ -420,10 +420,10 @@ void Em310Gargoyle::fn_8030C490() {
         int index = -1;
         for (int i = 0; i < 4; i++) {
             GameScene* scene = GameTask::Order()->GetScene();
-            atn::Vector3 position = mPosition + fn_8014052C() * 150.0f;
+            atn::Vector3 position = mPosition + GetFront() * 150.0f;
             atn::Vector3 distance = scene->FindPoint(mUnk1510.mUnk28[i].mUnk00)->mPosition - position;
-            float length = distance.fn_8000D3A4();
-            float angle = atn::NormalizeDegree(atn::RadToDeg(atn::fn_80011034(distance).y - mRotation.y));
+            float length = distance.GetLength();
+            float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(distance).y - mRotation.y));
             if (angle < 80.0f && angle > -80.0f && length < minLength) {
                 minLength = length;
                 index = i;
@@ -438,7 +438,7 @@ void Em310Gargoyle::fn_8030C490() {
 
     atn::Vector3 shootPosition(scene->FindPoint(mUnk1510.mUnk24)->mPosition);
     atn::Vector3 shootDistance = shootPosition - mPosition;
-    if (shootDistance.fn_801C3910() < 20.0f && !mUnk15F0) {
+    if (shootDistance.GetLengthXZ() < 20.0f && !mUnk15F0) {
         mUnk14B8 = 1;
         mUnk14E4 = true;
         mUnk15F0 = true;
@@ -452,13 +452,13 @@ void Em310Gargoyle::fn_8030C490() {
         const db::Skill* skill = db::GetSkill(311);
         const atn::Matrix3x4* seat = mModel.GetNodeMatrix(mUnk14D4 % 2 == 0 ? "seatpoint_LF" : "seatpoint_RF");
         if (seat == 0) {
-            seat = &mModel.fn_80266154();
+            seat = &mModel.GetMatrix();
         }
         atn::Matrix3x4 matrix(*seat);
         atn::Vector3 position = matrix.GetTranslation();
-        matrix.fn_8010F668();
+        matrix.ClearTranslation();
         atn::Vector3 direction(0.0f, -1.0f, 1.0f);
-        direction.fn_80011410(matrix);
+        direction.Transform(matrix);
         BattleTask::Order()->Throw(this, skill, position, direction, 0, 0, 0, 0.0f, 1.0f);
         mUnk14D0 = 0;
         mUnk14D4++;
@@ -471,7 +471,7 @@ void Em310Gargoyle::fn_8030C490() {
     if (!mUnk150C) {
         atn::Vector3 dropPosition(scene->FindPoint(mUnk1510.mUnk20)->mPosition);
         atn::Vector3 dropDistance = dropPosition - mPosition;
-        if (dropDistance.fn_801C3910() < 20.0f) {
+        if (dropDistance.GetLengthXZ() < 20.0f) {
             atn::Vector3 rotation(mRotation.x, mRotation.y + 45.0f, mRotation.z);  // not used
             atn::Matrix3x4 matrix = atn::fn_8030CA38(mRotation);
             // Fewer riders get down when many other enemies fight.
@@ -488,10 +488,10 @@ void Em310Gargoyle::fn_8030C490() {
                     atn::Matrix3x4 rightMatrix(matrix);
                     atn::Vector3 left(0.0f, 0.0f, 1.0f);
                     atn::Vector3 right(0.0f, 0.0f, 1.0f);
-                    leftMatrix.fn_80149624(atn::RadToDeg(45.0f));
-                    rightMatrix.fn_80149624(atn::RadToDeg(-45.0f));
-                    left.fn_80011410(leftMatrix);
-                    right.fn_80011410(rightMatrix);
+                    leftMatrix.RotateY(atn::RadToDeg(45.0f));
+                    rightMatrix.RotateY(atn::RadToDeg(-45.0f));
+                    left.Transform(leftMatrix);
+                    right.Transform(rightMatrix);
                     if (count < 4) {
                         fn_8030C1A4(mUnk1500[1], left);
                     }
@@ -503,8 +503,8 @@ void Em310Gargoyle::fn_8030C490() {
                 if (mUnk1500[0] != 0) {
                     atn::Matrix3x4 leftMatrix(matrix);
                     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-                    leftMatrix.fn_80149624(atn::RadToDeg(45.0f));
-                    direction.fn_80011410(matrix);
+                    leftMatrix.RotateY(atn::RadToDeg(45.0f));
+                    direction.Transform(matrix);
                     fn_8030C1A4(mUnk1500[0], direction);
                 }
             }
@@ -516,9 +516,9 @@ void Em310Gargoyle::fn_8030C490() {
     }
 
     int last = GameTask::Order()->GetScene()->fn_803C17FC(mUnk1510.mUnk18);
-    atn::Vector3 lastPosition(scene->fn_8030C190(last)->mPosition);
+    atn::Vector3 lastPosition(scene->GetMovePointByNo(last)->mPosition);
     atn::Vector3 lastDistance = lastPosition - mPosition;
-    if (lastDistance.fn_801C3910() < 20.0f) {
+    if (lastDistance.GetLengthXZ() < 20.0f) {
         fn_8030CF84(0);
         mUnk15F0 = false;
     }
@@ -528,21 +528,21 @@ void Em310Gargoyle::fn_8030CBC0() {
     atn::Vector3 points[4];
     switch (mUnk14B0) {
     case 0:
-        mUnk1590 += mUnk14C4 / (mUnk1594[2] - mUnk1594[1]).fn_8000D3A4();
+        mUnk1590 += mUnk14C4 / (mUnk1594[2] - mUnk1594[1]).GetLength();
         points[0] = mUnk1594[0];
         points[1] = mUnk1594[1];
         points[2] = mUnk1594[2];
         points[3] = mUnk1594[3];
         break;
     case 1:
-        mUnk1590 += mUnk14C4 / (mUnk1594[3] - mUnk1594[2]).fn_8000D3A4();
+        mUnk1590 += mUnk14C4 / (mUnk1594[3] - mUnk1594[2]).GetLength();
         points[0] = mUnk1594[1];
         points[1] = mUnk1594[2];
         points[2] = mUnk1594[3];
         points[3] = mUnk1594[4];
         break;
     case 2:
-        mUnk1590 += mUnk14C4 / (mUnk1594[4] - mUnk1594[3]).fn_8000D3A4();
+        mUnk1590 += mUnk14C4 / (mUnk1594[4] - mUnk1594[3]).GetLength();
         points[0] = mUnk1594[2];
         points[1] = mUnk1594[3];
         points[2] = mUnk1594[4];
@@ -583,7 +583,7 @@ void Em310Gargoyle::fn_8030CF84(int start) {
         mUnk158C = last;
         mUnk1588 = first;
         mUnk1590 = 0.0f;
-        mPosition = GameTask::instance_->mUnk10D8->fn_8030C190(first)->mPosition;
+        mPosition = GameTask::instance_->mUnk10D8->GetMovePointByNo(first)->mPosition;
         mUnk15D0 = 0.0f;
         mModel.mUnk34C = 1;
         mModel.SetMotionSpeed(0, 1.0f);
@@ -606,16 +606,16 @@ void Em310Gargoyle::fn_8030D0D8() {
     mActionMode = 8;
     SetControlMode(3);
     const GameScene* scene = GameTask::instance_->mUnk10D8;
-    mUnk1594[0] = scene->fn_8030C190(mUnk158C)->mPosition;
+    mUnk1594[0] = scene->GetMovePointByNo(mUnk158C)->mPosition;
     mUnk1594[1] = mPosition;
-    mUnk1594[2] = mPosition + fn_8014052C() * 150.0f;
+    mUnk1594[2] = mPosition + GetFront() * 150.0f;
     mUnk1594[2].y += 20.0f;
     mUnk1594[3] = scene->FindPoint(mUnk1510.mUnk28[mUnk14E8].mUnk00)->mPosition;
     mUnk1594[4] = scene->FindPoint(mUnk1510.mUnk28[mUnk14E8].mUnk04)->mPosition;
     mUnk1590 = 0.0f;
     mUnk14B0 = 0;
     mUnk15E4 = mModel.GetNodeMatrix("neck")->GetTranslation();
-    fn_800EB7A0();
+    AddDefeatExp();
 }
 
 void Em310Gargoyle::UpdateCollision() {
@@ -624,7 +624,7 @@ void Em310Gargoyle::UpdateCollision() {
     atn::Vector3 start = mUnk614.mCenter;
     atn::Vector3 end(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 matrix = atn::EulerMatrixYXZ(mRotation);
-    end.fn_80011410(matrix);
+    end.Transform(matrix);
     end += start;
     mColliCapsule.Set(start, end, mUnk614.mRadius);
 }
