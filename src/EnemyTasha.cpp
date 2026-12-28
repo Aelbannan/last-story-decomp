@@ -1029,9 +1029,9 @@ void EnemyTasha::PlayActionEffect(int actionMode) {
     }
     case ACTION_MODE_CHANGE_STANCE:
         atn::eff::nbEffGroup(this, 5);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
         atn::EffectManager::instance_->PlayEfp(mSp007dEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         break;
     case ACTION_MODE_WARP:
         atn::eff::nbEffGroup(this, 0);

@@ -445,7 +445,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         mCollisionAfter.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mTargetCollision.SetFlag(atn::ColliBase::FLAG_ACTIVE, mHasTarget != 0 && mTarget.mIsNoneActive == 0);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        if (mEfpWait.mData != 0) {
+        if (mEfpWait.mCore != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfpWait, &mModelBefore, 1.0f);
         }
@@ -463,7 +463,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         }
         mModelBefore.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        if (mEfpBefore.mData != 0) {
+        if (mEfpBefore.mCore != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfpBefore, &mModelBefore, 1.0f);
         }
@@ -478,7 +478,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         }
         mModelAfter.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        if (mEfp.mData != 0) {
+        if (mEfp.mCore != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp, &mModelAfter, 1.0f);
         }

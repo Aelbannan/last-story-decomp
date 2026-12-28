@@ -7,8 +7,9 @@
 
 namespace atn {
 
-// Text and light map of a locator. The names are descriptive.
-struct LocatorParam {
+// Text and light map of a locator. The class name is in LastWorld_tools.rso, whose debug symbols have it directly
+// behind LocatorNode, as the target of its last member; the names of the members are descriptive.
+struct LocatorInstance {
     const char* mText;        // +0x00: comma-separated values
     Vector2 mLightMapOffset;  // +0x04
     float mLightMapScale;     // +0x0C
@@ -22,7 +23,7 @@ struct LocatorNode {
     Vector3 mRotation;      // +0x10: degrees
     Vector3 mScale;         // +0x1C
     int mParamNum;          // +0x28: elements of mParam (0x803EDB18)
-    LocatorParam* mParam;   // +0x2C
+    LocatorInstance* mParam;  // +0x2C
 };
 
 // Element of a file of kind LocatorFile::KIND_LOCS, sizeof 0x3C.

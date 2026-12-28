@@ -649,9 +649,9 @@ void EnemyTrista::SetShinganActive(int enable, float time) {
     if (enable) {
         if (!prev) {
             atn::eff::nbEffGroup(this, 5);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
             PlayEfpOnModel(mShinganLoopEfp);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
             atn::SE::Play("SE_PC006_001", mPosition, 1.0f, 0, -1);
         }
     } else if (prev) {

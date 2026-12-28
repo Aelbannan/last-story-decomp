@@ -70,14 +70,15 @@ public:
             Inventory::CandidateList& result = entry.mList;
             const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(tableId);
             for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
-                const db::TBItem& item = boxParam->mItems[i];
-                if (item.mRate > 0.0f && item.mItemId > 0) {
+                const db::TBItemTable& entry = boxParam->mItems[i];
+                if (entry.mRate > 0.0f && entry.mItem.mItemId > 0) {
                     Inventory::CandidateList items;
-                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, fromTreasureBox)) {
+                    if (Inventory::instance_->GetRandomDropItemList(items, entry.mItem.mItemId, entry.mItem.mNum,
+                                                                      fromTreasureBox)) {
                         for (unsigned int j = 0; j < items.size(); j++) {
                             if (!result.full()) {
                                 result.push_back(items[j]);
-                                result.back().mRate = MAX(item.mRate / items.size(), 1.0f);
+                                result.back().mRate = MAX(entry.mRate / items.size(), 1.0f);
                             }
                         }
                     }

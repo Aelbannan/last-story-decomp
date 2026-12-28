@@ -1,6 +1,7 @@
 #ifndef ATN_CHUNKFILE_H
 #define ATN_CHUNKFILE_H
 
+#include "atn/ChunkHeader.h"
 #include "atn/OccluderChunk.h"
 #include "boost/function.h"
 
@@ -25,14 +26,6 @@ struct SubMeshChunk;
 struct TextureChunk;
 struct TextureMapChunk;
 struct UserDataChunk;
-
-// Start of each section of a binary file. The class name is in the RTTI of the callback of LoadModel (0x80755D80).
-struct ChunkHeader {
-    unsigned int mType;     // +0x00: four letters, 'modl'; 'fixd' once the offsets of the file are pointers
-    unsigned int mVersion;  // +0x04: compared with 2 for a mesh (0x8047116C)
-    unsigned int mUnk08;    // +0x08, never used
-    unsigned int mSize;     // +0x0C: distance to the next section (0x80471FB0)
-};
 
 // Turns the offsets in a loaded file into pointers, sizeof 4. The class name is descriptive.
 class ChunkFile {

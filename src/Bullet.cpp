@@ -96,12 +96,12 @@ void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, c
     mDistance = 0.0f;
     mHitChara = 0;
     UpdateMatrix();
-    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_BULLET);
     if (param.mEff != 0) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::GetInstance()->PlayEx(param.mEff, -1, 5, &mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
     }
-    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
     if (hitId < 0) {
         mHitId = BattleTask::instance_->GetHitId();
     } else {
@@ -126,12 +126,12 @@ void Bullet::ShootMain(const BulletParam& param, const atn::Vector3& position, c
 }
 
 void Bullet::PlayBulletEffect(const BulletParam& param) {
-    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_BULLET);
     if (param.mEff != 0) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEx(param.mEff, -1, 5, &mMatrix, 0, 0, 1.0f, 0, 0, -1, 1);
     }
-    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
 }
 
 void Bullet::End(int record, int unused) {
@@ -147,13 +147,13 @@ void Bullet::End(int record, int unused) {
 }
 
 void Bullet::StopBulletEffect() {
-    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_BULLET);
     int clear = (mFlags & FLAG_CLEAR_EFFECT) != 0;
     atn::EffectManager::GetInstance()->GroupClear(this, 0, clear);
     atn::EffectManager::GetInstance()->GroupClear(this, 10, clear);
     atn::EffectManager::GetInstance()->GroupClear(this, 1, 1);
     atn::EffectManager::GetInstance()->GroupClear(this, 11, 1);
-    atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+    atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
 }
 
 void Bullet::UpdateMatrix() {
@@ -463,12 +463,12 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
                 mSpeed = 1.0f;
                 mDistance = mParam.mSkill->mEffect.mDistance - 15.0f * (30.0f * mSpeed);
                 UpdateMatrix();
-                atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
+                atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_BULLET);
                 atn::EffectManager::GetInstance()->GroupSkip(this, 0, 1);
                 atn::EffectManager::GetInstance()->GroupSkip(this, 10, 1);
-                atn::EffectManager::GetInstance()->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_STOPPED);
-                atn::EffectManager::GetInstance()->GroupSetFlag(this, 10, atn::eff::Emitter::FLAG_STOPPED);
-                atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+                atn::EffectManager::GetInstance()->GroupSetFlag(this, 0, atn::eff::NB_EMIT::FLAG_STOPPED);
+                atn::EffectManager::GetInstance()->GroupSetFlag(this, 10, atn::eff::NB_EMIT::FLAG_STOPPED);
+                atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
             } else {
                 atn::Vector3 normal = entry.mNormal.Dot(mVelocity) * entry.mNormal;
                 atn::Vector3 tangent = mVelocity - normal;
@@ -493,10 +493,10 @@ void Bullet::HitEntry(const atn::ColliResult& entry) {
         mSpeed = mVelocity.GetLength();
         mDistance = mParam.mSkill->mEffect.mDistance - 30.0f * mSpeed;
         type = -1;
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_BULLET);
-        atn::EffectManager::instance_->GroupClrFlag(this, 0, atn::eff::Emitter::FLAG_STOPPED);
-        atn::EffectManager::instance_->GroupClrFlag(this, 10, atn::eff::Emitter::FLAG_STOPPED);
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_BULLET);
+        atn::EffectManager::instance_->GroupClrFlag(this, 0, atn::eff::NB_EMIT::FLAG_STOPPED);
+        atn::EffectManager::instance_->GroupClrFlag(this, 10, atn::eff::NB_EMIT::FLAG_STOPPED);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
     }
     if (mParam.mExplodeEfp != 0 && (mFlags & FLAG_NO_DAMAGE) != FLAG_NO_DAMAGE) {
         if (mParam.mSkill->mEffect.mEffectDelay == 0) {

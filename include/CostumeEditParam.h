@@ -48,4 +48,19 @@ public:
     CostumeEditParam mParam;  // +0x00C
 };
 
+// The colours of the clothes of one member, or a saved set of them: eight numbers of the palette and eight more
+// numbers. sizeof 0x40; db 0x8020C000 has the first values. The name is in LastWorld_tools.rso, whose debug symbols
+// have it behind CostumeEditParamSet and before the type of Inventory::mOverflowItems.
+struct CostumeEditParamEx {
+    CostumeEditParamEx() {
+        for (int i = 0; i < 8; i++) {
+            mColorNos[i] = -1;
+        }
+        memset(mUnk20, 0, sizeof(mUnk20));
+    }
+
+    int mColorNos[8];
+    int mUnk20[8];  // never read
+};
+
 #endif  // COSTUMEEDITPARAM_H

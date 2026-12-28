@@ -149,7 +149,7 @@ public:
     unsigned char mUnk208[0x4];           // +0x208, never used
     int mUnk20C;                          // +0x20C, always -1, never read
     // The color that DressProtector sets: one number or a whole set of the Inventory.
-    int mColorIndex;                      // +0x210, index in Inventory::ColorSet, -1: a whole set
+    int mColorIndex;                      // +0x210, index in CostumeEditParamEx, -1: a whole set
     int mColorSet;                        // +0x214, number of the set, -1: one color
     // +0x218, 1: the set is from Inventory::mDefaultColors, 0: from mSavedColors
     int mIsDefaultSet;

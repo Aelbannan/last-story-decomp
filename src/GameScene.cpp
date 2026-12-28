@@ -796,11 +796,11 @@ static int IsBoxVisible(const atn::Frustum& frustum, const atn::Vector3& min, co
 
 void GameScene::Draw() {
     Config::SceneConfig config = Config::instance_->mScene;
-    if (config.mEnabled != 0) {
+    if (config.enabled != 0) {
         const atn::Camera& camera = atn::RenderManager::instance_->GetCamera();
         const atn::Frustum& frustum = camera.GetFrustum();
         float limit = 250000.0f;
-        if (config.mAttentionPoint != 0) {
+        if (config.attentionPoint != 0) {
             for (unsigned int i = 0; i < mAttentionPointList.size(); i++) {
                 if (mAttentionPointList[i].mEnable != 0 &&
                     (mAttentionPointList[i].mPosition - camera.GetPosition()).GetSquareLength() < limit &&
@@ -810,7 +810,7 @@ void GameScene::Draw() {
                 }
             }
         }
-        if (config.mWarpPoint != 0) {
+        if (config.warpPoint != 0) {
             for (unsigned int i = 0; i < mWarpPointList.size(); i++) {
                 if (mWarpPointList[i].mEnable != 0 && IsSphereVisible(frustum, mWarpPointList[i].mPosition, 5.0f)) {
                     atn::DrawHelper::instance_->DrawCylinderArrow(
@@ -819,7 +819,7 @@ void GameScene::Draw() {
                 }
             }
         }
-        if (config.mEventBox != 0) {
+        if (config.eventBox != 0) {
             for (unsigned int i = 0; i < mEventBoxList.size(); i++) {
                 atn::Matrix3x4 matrix = atn::RotMatrix('y', mEventBoxList[i].mRotationY);
                 atn::Vector3 position = mEventBoxList[i].mPosition;
@@ -843,7 +843,7 @@ void GameScene::Draw() {
                 }
             }
         }
-        if (config.mEventSphere != 0) {
+        if (config.eventSphere != 0) {
             for (unsigned int i = 0; i < mEventSphereList.size(); i++) {
                 int no = mEventSphereList[i].mParent >= 0 ? mEventSphereList[i].mParent : i;
                 if (IsSphereVisible(frustum, mEventSphereList[i].mPosition, mEventSphereList[i].mRadius)) {
@@ -854,13 +854,13 @@ void GameScene::Draw() {
             }
         }
         const unsigned int colors[3] = {0xFFA55757, 0xFF5B7F00, 0xFFB79900};
-        if (config.mMovePoint != 0) {
+        if (config.movePoint != 0) {
             for (unsigned int i = 0; i < mMovePointList.size(); i++) {
                 if (GetMovePoint(i).mEnable != 0 &&
                     (GetMovePoint(i).mPosition - camera.GetPosition()).GetSquareLength() < limit &&
                     IsSphereVisible(frustum, GetMovePoint(i).mPosition, GetMovePoint(i).mRadius)) {
                     unsigned int color = 0xFF0000FF;
-                    if (config.mAIArea != 0 && GetMovePoint(i).mAreaID > 0) {
+                    if (config.aiArea != 0 && GetMovePoint(i).mAreaID > 0) {
                         color = colors[GetMovePoint(i).mAreaID % 3];
                     }
                     atn::DrawHelper::instance_->DrawCircle(
@@ -873,7 +873,7 @@ void GameScene::Draw() {
                     int from = GetMovePoint(i).mAreaID;
                     int to = GetMovePoint(j).mAreaID;
                     unsigned int color = 0xFF0000FF;
-                    if (config.mAIArea != 0 && from > 0 && to > 0 && from == to) {
+                    if (config.aiArea != 0 && from > 0 && to > 0 && from == to) {
                         color = colors[from % 3];
                     }
                     if (mPointConnectList[i].GetNextNo(j) == j + 1 &&
@@ -890,7 +890,7 @@ void GameScene::Draw() {
                 }
             }
         }
-        if (config.mHidePoint != 0) {
+        if (config.hidePoint != 0) {
             for (unsigned int i = 0; i < mHidePointList.size(); i++) {
                 if (GetHidePoint(i).mEnable != 0 &&
                     (GetHidePoint(i).mPosition - camera.GetPosition()).GetSquareLength() < limit &&
@@ -929,7 +929,7 @@ void GameScene::Draw() {
                 }
             }
         }
-        if (config.mInteractionPoint != 0) {
+        if (config.interactionPoint != 0) {
             for (unsigned int i = 0; i < mInteractionPointList.size(); i++) {
                 if (mInteractionPointList[i].mEnable != 0 &&
                     (mInteractionPointList[i].mPosition - camera.GetPosition()).GetSquareLength() < limit &&
@@ -955,7 +955,7 @@ void GameScene::Draw() {
                 }
             }
         }
-        if (config.mAIArea != 0) {
+        if (config.aiArea != 0) {
             for (unsigned int i = 0; i < mAiAreaList.size(); i++) {
                 atn::Matrix3x4 matrix = atn::RotMatrix('y', mAiAreaList[i].mRotationY);
                 atn::Vector3 position = mAiAreaList[i].mPosition;
@@ -969,7 +969,7 @@ void GameScene::Draw() {
                 }
             }
         }
-        if (config.mGimmick != 0) {
+        if (config.gimmick != 0) {
             for (unsigned int i = 0; i < mGimmickList.size(); i++) {
                 if (mGimmickList[i].mEnable != 0 &&
                     (mGimmickList[i].mPosition - camera.GetPosition()).GetSquareLength() < limit &&
@@ -980,7 +980,7 @@ void GameScene::Draw() {
                 }
             }
         }
-        if (config.mCameraBox != 0) {
+        if (config.cameraBox != 0) {
             for (unsigned int i = 0; i < mCameraBoxList.size(); i++) {
                 if (mCameraBoxList[i].mEnable != 0) {
                     atn::Matrix3x4 matrix = atn::RotMatrix('y', mCameraBoxList[i].mRotationY);
@@ -993,7 +993,7 @@ void GameScene::Draw() {
                 }
             }
         }
-        if (config.mBgmBox != 0) {
+        if (config.bgmBox != 0) {
             for (unsigned int i = 0; i < mBgmBoxList.size(); i++) {
                 if (mBgmBoxList[i].mEnable != 0) {
                     atn::Matrix3x4 matrix = atn::RotMatrix('y', mBgmBoxList[i].mRotationY);

@@ -98,10 +98,10 @@ public:
         float mStep;             // +0x5C: frames in each frame
         float mTime;             // +0x60: 0 to 1, the part of the next frame
     };
-    // The other bits are those of eff::Emitter.
+    // The other bits are those of eff::NB_EMIT.
     enum { FLAG_STOPPED = 2, FLAG_INSTANCE = 0x10000 };
 
-    EffectManager(atn::Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum);  // 0x80239828
+    EffectManager(atn::Task* parent, int emitterNum, int particleNum, int lightNum, int efpInfoNum);  // 0x80239828
     virtual ~EffectManager();
     virtual void Execute();
     virtual void Draw();
@@ -110,7 +110,7 @@ public:
     // 0x80239794, name descriptive: creates the lists for drawing, see 0x80234A8C.
     static void CreateDrawLists(int stripNum, int modelNum, int screenNum, int vertexNum);
     // 0x80239798: creates the instance if there is none.
-    static EffectManager* SetTask(atn::Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum);
+    static EffectManager* SetTask(atn::Task* parent, int emitterNum, int particleNum, int lightNum, int efpInfoNum);
 
     // The key and group number identify the caller; they are set by 0x80232B7C before Play*. eff::GROUP_ANY means any.
     int GroupCheck(const void* key, int group);                        // 0x80239D58

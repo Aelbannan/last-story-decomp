@@ -4,7 +4,7 @@
 
 #include "Event/Actor.h"
 #include "Event/Camera.h"
-#include "Event/DebugInfo.h"
+#include "Event/DebugDisplay.h"
 #include "atn/CoverageMap.h"
 #include "Event/Path.h"
 #include "Event/Sequence.h"
@@ -399,7 +399,7 @@ public:
     atn::RenderConfig::ColorMatrix mColorMatrix;  // +0x1D70
     atn::RenderConfig::MBlur mLastMotionBlur;       // +0x1DC0
     SceneRequest mSceneRequest;           // +0x1DE4
-    DebugInfo mDebugInfo;                 // +0x1DFC
+    DebugDisplay mDebugInfo;              // +0x1DFC
     int mDebugInfoPage;                   // +0x1E74: 0, page of mDebugInfo
     int mHasMultiAudio;                   // +0x1E78, "MA": 0, set while other sounds are paused
     std::string mPlayingAudioName;        // +0x1E7C

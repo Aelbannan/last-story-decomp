@@ -74,8 +74,8 @@ inline void Em005DoppelGanger::PlayTargetEfp() {
     if (mCopyRobot != 0) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mBs024aEfp, mCopyRobot->GetModel(), 1.0f);
-        atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT_ONLY);
-        atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT);
+        atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::NB_EMIT::FLAG_REFLECT_ONLY);
+        atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::NB_EMIT::FLAG_REFLECT);
     }
 }
 
@@ -275,8 +275,8 @@ void Em005DoppelGanger::Execute() {
     }
     if (mCopyRobotInArea != 0 && wasInArea == 0) {
         SkillEffectManager::GetInstance()->StartGroup11(mCopyRobot);
-        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, atn::eff::Emitter::FLAG_REFLECT_ONLY);
-        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, atn::eff::Emitter::FLAG_REFLECT);
+        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, atn::eff::NB_EMIT::FLAG_REFLECT_ONLY);
+        atn::EffectManager::GetInstance()->GroupSetFlag(mCopyRobot, 11, atn::eff::NB_EMIT::FLAG_REFLECT);
     } else if (mCopyRobotInArea == 0 && wasInArea != 0) {
         SkillEffectManager::GetInstance()->StopGroup11(mCopyRobot);
     }
@@ -328,9 +328,9 @@ void Em005DoppelGanger::Execute() {
                     atn::EffectManager::GetInstance()->PlayEfp(*efp, mMirrorAreaCenter, atn::constant::VEC3_ZERO,
                                                                mMirrorAreaRadius / 15.0f);
                     atn::EffectManager::GetInstance()->GroupSetFlag(&mMirrorAreaCenter, 0,
-                                                                    atn::eff::Emitter::FLAG_REFLECT_ONLY);
+                                                                    atn::eff::NB_EMIT::FLAG_REFLECT_ONLY);
                     atn::EffectManager::GetInstance()->GroupSetFlag(&mMirrorAreaCenter, 0,
-                                                                    atn::eff::Emitter::FLAG_REFLECT);
+                                                                    atn::eff::NB_EMIT::FLAG_REFLECT);
                     if (GameTask::Order()->GetLocalFlag(230) == 0) {
                         GameTask::Order()->SetLocalFlag(230, 1);
                     }

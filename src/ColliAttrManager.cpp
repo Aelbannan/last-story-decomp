@@ -195,7 +195,7 @@ void ColliAttrManager::PlaySe(int attrId, int seNo, const atn::Vector3& position
 }
 
 void ColliAttrManager::PlayMapEfp(const CharaTask* chara) {
-    if (mLoading == 0 && chara != 0 && mEfp.mData != 0) {
+    if (mLoading == 0 && chara != 0 && mEfp.mCore != 0) {
         atn::Color color;
         atn::Vector3 rotation;
         atn::Vector3 position;

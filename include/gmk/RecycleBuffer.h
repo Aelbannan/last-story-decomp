@@ -7,7 +7,7 @@
 #include "MemoryTag.h"
 #include "atn/Task.h"
 
-// One bit for each number. Like the class in atn/EffSystem.h, but over a plain array of bytes that its owner makes: the
+// One bit for each number. Like atn::DynamicBitArray, but over a plain array of bytes that its owner makes: the
 // size of the array is read from the owner again for the memset (0x8044D9BC). The names are descriptive.
 class BitArray {
 public:

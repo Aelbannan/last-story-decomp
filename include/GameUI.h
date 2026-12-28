@@ -580,7 +580,7 @@ public:
     atn::D2A_Task* mSlashShine;                               // +0x0844
     atn::D2A_Task* mPointSlash;                               // +0x0848
     atn::D2A_TaskInstance* mPointSlashes[4];                  // +0x084C
-    atn::static_vector<EnemyTask*, 4> mSlashTargets;          // +0x085C, enemies that get the slash action
+    atn::static_vector<CharaTask*, 4> mSlashTargets;          // +0x085C, enemies that get the slash action
     atn::D2A_Task* mLeverRotate;                              // +0x0870
     atn::D2A_Task* mPointWallSlash;                           // +0x0874, ui_point_slash
     atn::D2A_TaskInstance* mPointWallSlashes[4];              // +0x0878, ui_point_slash

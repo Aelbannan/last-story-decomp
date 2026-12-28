@@ -5,13 +5,15 @@
 
 namespace atn {
 
-struct EffectSub;
+namespace eff {
+struct NB_EFF;
+}
 
 class LH_Effect : public LoadHandle {
 public:
     virtual void LoadRequest(const char* name);
 
-    EffectSub* GetEffect() const;  // 0x804738C4, name descriptive
+    eff::NB_EFF* GetEffect() const;  // 0x804738C4, name descriptive
 };
 
 } // namespace atn

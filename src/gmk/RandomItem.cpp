@@ -431,10 +431,10 @@ void RandomItem::SetState(int state) {
             mHasItem = 1;
             mVisibleTimer = mArea->mVisibleTime;
             if (atn::EffectManager::instance_ != 0) {
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
             }
         }
         break;
@@ -444,10 +444,10 @@ void RandomItem::SetState(int state) {
         mHasItem = 1;
         if (atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfpItem, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
         break;
     case ITEM_STATE_OVER:

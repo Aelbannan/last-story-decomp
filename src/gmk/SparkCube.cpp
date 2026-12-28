@@ -60,7 +60,8 @@ bool SparkCube::Query() {
         } else {
             mMatAlpha.Create(mModelSpark.mLod[0].mChunk->mMaterialCount, MEMORY_TAG_0, "");
             for (int i = 0; i < mModelSpark.mLod[0].mChunk->mMaterialCount; i++) {
-                mMatAlpha[i].SetMaterial(&mModelSpark, mModelSpark.mLod[0].mChunk->mMaterialNames[i], 30, 30, 0.0f);
+                mMatAlpha[i].SetMaterial(&mModelSpark, mModelSpark.mLod[0].mChunk->mMaterialNames[i].name, 30, 30,
+                                         0.0f);
             }
         }
         return true;
@@ -215,17 +216,17 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
 
     switch (mState) {
     case STATE_NORMAL:
-        if (mEfp[mState].mData != 0) {
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+        if (mEfp[mState].mCore != 0) {
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
         mVisible = 1;
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_CHARGE:
-        if (mEfp[mState].mData != 0) {
+        if (mEfp[mState].mCore != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         }
@@ -234,7 +235,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_EXPLODED: {
-        if (mEfp[mState].mData != 0) {
+        if (mEfp[mState].mCore != 0) {
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         }
@@ -257,7 +258,7 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
         break;
     }
     case STATE_RETURN: {
-        if (mEfp[mState].mData != 0) {
+        if (mEfp[mState].mCore != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         }

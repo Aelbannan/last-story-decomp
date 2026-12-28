@@ -2,6 +2,7 @@
 #ifndef ATN_NODECHUNK_H
 #define ATN_NODECHUNK_H
 
+#include "atn/ChunkHeader.h"
 #include "atn/Vector3.h"
 
 namespace atn {
@@ -34,7 +35,7 @@ public:
         return result;
     }
 
-    unsigned char mUnk00[0x10];  // +0x00, never used
+    ChunkHeader mHeader;         // +0x00
     const char* mName;           // +0x10, compared with "head" at 0x802CFEAC (0x8010D854)
     unsigned int mNameCrc;       // +0x14 CRC of the name (0x800928B0, 0x805660A4)
     int mNodeNo;                 // +0x18: number in LOD 0, index into the node matrices

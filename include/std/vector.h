@@ -209,7 +209,7 @@ __vec_deleter<T, Allocator>::~__vec_deleter() {
 }
 
 // These two are outside of the class, so that the functions of the elements that they call are not placed behind the first
-// function that clears or reserves a vector: the destructor and the copy constructor of DebugTable::Line (0x802212C4,
+// function that clears or reserves a vector: the destructor and the copy constructor of Line (0x802212C4,
 // 0x8022144C) stand behind Add instead of Init.
 template <typename T, typename Allocator>
 void __vec_deleter<T, Allocator>::erase_at_end(size_type count, __vec_bool<false>) {
@@ -548,7 +548,7 @@ private:
 };
 
 // Not in the class: the game has the functions of these members at the end of Event/Manager, and the string of the
-// allocator that they use first in the data of Event/DebugInfo.
+// allocator that they use first in the data of Event/DebugDisplay.
 template <typename T, typename Allocator, bool IsPod>
 bool __vec_constructor<T, Allocator, IsPod>::extend(size_type n) { return extend(n, __vec_bool<false>()); }
 

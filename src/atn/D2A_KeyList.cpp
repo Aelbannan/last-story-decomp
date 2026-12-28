@@ -7,8 +7,8 @@ namespace atn {
 
 namespace d2a {
 
-template <typename T, typename Key>
-void KeyList<T, Key>::SetKeyValue(int frame, T value, int unused) {
+template <typename T, typename K>
+void KeyList<T, K>::SetKeyValue(int frame, T value, int unused) {
     for (int i = 0; i < mSize; i++) {
         if (frame == mKeys[i].mFrame) {
             mKeys[i].mValue = value;
@@ -17,8 +17,8 @@ void KeyList<T, Key>::SetKeyValue(int frame, T value, int unused) {
     }
 }
 
-template <typename T, typename Key>
-T KeyList<T, Key>::GetKeyValue(int frame) {
+template <typename T, typename K>
+T KeyList<T, K>::GetKeyValue(int frame) {
     if (mSize == 0) {
         return T();
     }
@@ -26,8 +26,8 @@ T KeyList<T, Key>::GetKeyValue(int frame) {
         return mKeys[0].mValue;
     }
 
-    Key* previous = 0;
-    Key* next = &mKeys[0];
+    K* previous = 0;
+    K* next = &mKeys[0];
     bool found = false;
     for (int i = 0; i < mSize; i++) {
         previous = next;
@@ -42,7 +42,7 @@ T KeyList<T, Key>::GetKeyValue(int frame) {
     }
 
     T value;
-    Key::Interpolate(value, previous, next, frame);
+    K::Interpolate(value, previous, next, frame);
     return value;
 }
 

@@ -105,7 +105,7 @@ void LoadEffect::Setup() {
     }
 }
 
-EffectSub* LH_Effect::GetEffect() const {
+eff::NB_EFF* LH_Effect::GetEffect() const {
     return mCore != 0 ? &((LoadEffect*)mCore)->mSub : 0;
 }
 

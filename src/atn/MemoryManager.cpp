@@ -45,8 +45,8 @@ static void* AllocMem2(MEMAllocator* allocator, u32 size) {
     return MemoryManager::Instance()->AllocFromMem2(size, 0x20, MEMORY_TAG_0, "", "", 0, 0);
 }
 
-static MEMAllocatorFuncs sMem1Funcs = {AllocMem1, FreeBlock};  // 0x80778550
-static MEMAllocatorFuncs sMem2Funcs = {AllocMem2, FreeBlock};  // 0x80778558
+static MEMAllocatorFunc sMem1Funcs = {AllocMem1, FreeBlock};   // 0x80778550
+static MEMAllocatorFunc sMem2Funcs = {AllocMem2, FreeBlock};   // 0x80778558
 
 }  // namespace atn
 

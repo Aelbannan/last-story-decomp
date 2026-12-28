@@ -1143,7 +1143,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                 } else if (*length > 1.2f * mAITable->mBattleMoveRange) {
                     *length = 1.0f;
                     *rotation = atn::GetRotationFromDirection(direction);
-                } else if (Config::Order()->GetSurround().mEnabled) {
+                } else if (Config::Order()->GetSurround().enabled) {
                     atn::Vector3 position = BattleTask::Order()->CalcBattlePosition(this);
                     atn::Vector3 move = position - mPosition;
                     *length = move.GetLength();
@@ -1168,7 +1168,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
                     } else {
                         *rotation = atn::GetRotationFromDirection(move);
                     }
-                    *speed = Config::Order()->GetSurround().mMoveSpeedRatio;
+                    *speed = Config::Order()->GetSurround().moveSpeedRatio;
                 } else {
                     *length = 0.0f;
                     *rotation = atn::GetRotationFromDirection(direction);
@@ -2049,12 +2049,12 @@ void CharaTask::MoveWithTurn(float speed, const atn::Vector3& targetRotation, fl
                     other->StartPushedDown(way, 0, heavy, IsPlayer());
                     if (GetType() == TYPE_PLAYER && ChaserNpc::GetInstance() != 0 &&
                         ChaserNpc::GetInstance()->GetState() != ChaserNpc::STATE_NONE) {
-                        if (Config::instance_->mChaseNpc.mPlayerHit) {
+                        if (Config::instance_->mChaseNpc.playerHit) {
                             StartPushedDown(-way, 1, heavy, 0);
                         }
                     } else if (GetType() == TYPE_ENEMY && ChaserNpc::GetInstance() != 0 &&
                                ChaserNpc::GetInstance()->GetState() != ChaserNpc::STATE_NONE) {
-                        if (Config::instance_->mChaseNpc.mRunnerHit) {
+                        if (Config::instance_->mChaseNpc.runnerHit) {
                             StartPushedDown(-way, 1, heavy, 0);
                         }
                     } else if (GetType() == TYPE_ENEMY && mIdTable->mSpecialType == SpecialEnemyBase::TYPE_CHASER) {
@@ -6458,7 +6458,7 @@ bool CharaTask::SetHideSide(int side) {
             mModel.SetMotion(0, mHideForward ? GetBaseMotions(15) : GetBaseMotions(16), 0.0f, 1, 0, 0.1f, 1);
         }
         atn::SE::Play(sSoundNames[4], mPosition, 1.0f, 0, -1);
-        atn::EffectManager::instance_->GroupSetFlag(this, 4, atn::eff::Emitter::FLAG_FADE_NEAR);
+        atn::EffectManager::instance_->GroupSetFlag(this, 4, atn::eff::NB_EMIT::FLAG_FADE_NEAR);
         return true;
     }
     return false;
@@ -6478,7 +6478,7 @@ void CharaTask::EndHideSide() {
             ChangeArms(0, 0, 0);
         }
     }
-    atn::EffectManager::instance_->GroupClrFlag(this, 4, atn::eff::Emitter::FLAG_FADE_NEAR);
+    atn::EffectManager::instance_->GroupClrFlag(this, 4, atn::eff::NB_EMIT::FLAG_FADE_NEAR);
 }
 
 // 0x80154488
@@ -6713,7 +6713,7 @@ void CharaTask::SetCrouch(int enable) {
                 mModel.SetMotionSpeed(0, 1.0f);
             }
         }
-        atn::EffectManager::instance_->GroupSetFlag(this, 4, atn::eff::Emitter::FLAG_FADE_NEAR);
+        atn::EffectManager::instance_->GroupSetFlag(this, 4, atn::eff::NB_EMIT::FLAG_FADE_NEAR);
     } else {
         if (ChangesArmsInHide()) {
             if (GameTask::instance_->GetGlobalFlag(GLOBAL_FLAG_CROSSBOW_ANYWHERE) >= 1) {
@@ -6722,7 +6722,7 @@ void CharaTask::SetCrouch(int enable) {
                 ChangeArms(0, 0, 0);
             }
         }
-        atn::EffectManager::instance_->GroupClrFlag(this, 4, atn::eff::Emitter::FLAG_FADE_NEAR);
+        atn::EffectManager::instance_->GroupClrFlag(this, 4, atn::eff::NB_EMIT::FLAG_FADE_NEAR);
     }
 }
 
@@ -9187,9 +9187,9 @@ void CharaTask::PlayModelEfp() {
     }
     if (play) {
         atn::eff::nbEffGroup(mEfp.get(), 0);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
         atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         mModelEfpPlaying = 1;
     }
 }

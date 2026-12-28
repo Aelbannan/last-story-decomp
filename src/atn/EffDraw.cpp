@@ -507,7 +507,7 @@ void DrawScreenStrips() {
 
 void UpdateEffects(NB_EFF_DIRECTOR* director, float step) {
     director->Update(step);
-    director->UpdateEfps(step);
+    director->UpdateLights(step);
 }
 
 void DrawEffects(NB_EFF_DIRECTOR* director, int drawGroup) {

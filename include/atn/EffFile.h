@@ -19,7 +19,7 @@ public:
     int GetEndFrame(int frame) const;
     int GetEndFrame() const;             // 0x8023779C: 0 if it does not end
 
-    EffectSub* mData;     // +0x00, name descriptive, set from the loaded data once loading is done
+    eff::NB_EFF* mData;   // +0x00, name descriptive, set from the loaded data once loading is done
     LH_Effect mHandle; // +0x04
 };
 

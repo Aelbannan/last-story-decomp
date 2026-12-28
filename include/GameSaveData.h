@@ -244,9 +244,9 @@ struct InventorySaveData {
     void InitNewGame(int type);
 
     int mMoney;                                  // +0x0000
-    Inventory::ColorSet mSavedColors[16];         // +0x0004
+    CostumeEditParamEx mSavedColors[16];          // +0x0004
     Inventory::ItemStruct16_old mOldItems2[OLD_ITEM2_MAX];  // +0x0404, items 0x400 to 0x4FF before version 10
-    Inventory::ColorSet mColors[7];               // +0x1004
+    CostumeEditParamEx mColors[7];                // +0x1004
     CostumeEditParamSet mCostumeEditParams[28];  // +0x11C4
     union {
         Inventory::ItemStruct16 mItems[ITEM_MAX];  // +0x60F4

@@ -21,15 +21,15 @@ struct EffectFile {
     unsigned int mEntryNum;        // +0x10
     EffectEntry* mEntries;         // +0x14
     EffectParam* mParams;          // +0x18
-    unsigned int mEfpNum;          // +0x1C
-    EffectEfpParam* mEfps;         // +0x20
+    unsigned int mLightNum;        // +0x1C
+    EffectLightParam* mLights;     // +0x20
     unsigned char mUnk24[4];       // +0x24, never used
     unsigned int* mCurveFlags;     // +0x28
     EffectCurves* mCurves;         // +0x2C
     int* mParamEnabled;            // +0x30
-    int* mEfpEnabled;              // +0x34
-    unsigned int* mEfpCurveFlags;  // +0x38
-    EffectEfpCurves* mEfpCurves;   // +0x3C
+    int* mLightEnabled;            // +0x34
+    unsigned int* mLightCurveFlags;  // +0x38
+    EffectLightCurves* mLightCurves;  // +0x3C
     unsigned int* mFixedFlags;     // +0x40: only since version 36
     EffectResource* mResources;      // +0x44: the same
 };
@@ -39,7 +39,7 @@ struct EffectFile {
 // The names of the types and of the tables are descriptive.
 namespace {
 
-enum { CURVE_COLOR = 3, CURVE_ROTATION = 15, CURVE_ORBIT_ROTATION = 19, CURVE_NUM = 22, EFP_CURVE_NUM = 13 };
+enum { CURVE_COLOR = 3, CURVE_ROTATION = 15, CURVE_ORBIT_ROTATION = 19, CURVE_NUM = 22, LIGHT_CURVE_NUM = 13 };
 
 // 0x80783A18
 SwapFormat sFileFormat[] = {
@@ -82,15 +82,15 @@ SwapFormat sEntryFormat[] = {
     {SwapFormat::TYPE_32, 12},
     {SwapFormat::TYPE_END},
 };
-// 0x80783B30: EffectEfpParam::Key
-SwapFormat sEfpKeyFormat[] = {
+// 0x80783B30: EffectLightParam::Key
+SwapFormat sLightKeyFormat[] = {
     {SwapFormat::TYPE_32, 1}, {SwapFormat::TYPE_32, 3}, {SwapFormat::TYPE_32, 2},
     {SwapFormat::TYPE_32, 4}, {SwapFormat::TYPE_32, 4}, {SwapFormat::TYPE_END},
 };
 // 0x80783B60
-SwapFormat sEfpFormat[] = {
+SwapFormat sLightFormat[] = {
     {SwapFormat::TYPE_32, 1}, {SwapFormat::TYPE_SKIP, 0x20},              {SwapFormat::TYPE_32, 1},
-    {SwapFormat::TYPE_32, 1}, {SwapFormat::TYPE_STRUCT, 4, sEfpKeyFormat}, {SwapFormat::TYPE_END},
+    {SwapFormat::TYPE_32, 1}, {SwapFormat::TYPE_STRUCT, 4, sLightKeyFormat}, {SwapFormat::TYPE_END},
 };
 // 0x80783B90
 SwapFormat sFlagFormat[] = {
@@ -126,7 +126,7 @@ inline T* GetSwappedPointer(T* offset, const EffectFile* file) {
 }  // namespace
 
 // 0x802386FC
-int CalcEndFrame(const EffectSub* sub, int frame) {
+int CalcEndFrame(const eff::NB_EFF* sub, int frame) {
     const EffectParam* param;
     unsigned int result = 0;
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
@@ -153,7 +153,7 @@ int CalcEndFrame(const EffectSub* sub, int frame) {
 }
 
 // 0x80238808, name descriptive: angles to radians and colors to 0 to 1
-void ConvertUnits(EffectSub* sub) {
+void ConvertUnits(eff::NB_EFF* sub) {
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
         EffectParam* param = &sub->mParams[i];
         DegreeToRadian(param->mRotation);
@@ -202,7 +202,7 @@ void ConvertUnits(EffectSub* sub) {
 }
 
 // 0x80238CA0, name descriptive: finds the values that never change
-void FindFixedValues(EffectFile* file, EffectSub* sub) {
+void FindFixedValues(EffectFile* file, eff::NB_EFF* sub) {
     if (file->mVersion <= 35) {
         sub->mFixedFlags = new (MEMORY_TAG_7, "", "", 0) unsigned int[sub->mParamNum];
         for (unsigned int i = 0; i < sub->mParamNum; i++) {
@@ -212,41 +212,41 @@ void FindFixedValues(EffectFile* file, EffectSub* sub) {
                 0.0f == param->mPositionAdd.y &&
                 0.0f == param->mPositionAdd.z && 1.0f == param->mPositionScale.x &&
                 1.0f == param->mPositionScale.y && 1.0f == param->mPositionScale.z) {
-                sub->mFixedFlags[i] |= EffectSub::FIXED_POSITION;
+                sub->mFixedFlags[i] |= eff::NB_EFF::FIXED_POSITION;
             }
             if ((sub->mCurveFlags[i] & CURVE_FLAG_ROTATION) != CURVE_FLAG_ROTATION && 0.0f == param->mRotationAdd.x &&
                 0.0f == param->mRotationAdd.y &&
                 0.0f == param->mRotationAdd.z && 1.0f == param->mRotationScale.x && 1.0f == param->mRotationScale.y &&
                 1.0f == param->mRotationScale.z) {
-                sub->mFixedFlags[i] |= EffectSub::FIXED_ROTATION;
+                sub->mFixedFlags[i] |= eff::NB_EFF::FIXED_ROTATION;
             }
             if ((sub->mCurveFlags[i] & CURVE_FLAG_SIZE) != CURVE_FLAG_SIZE && 0.0f == param->mSizeAdd.x &&
                 0.0f == param->mSizeAdd.y &&
                 0.0f == param->mSizeAdd.z && 1.0f == param->mSizeScale.x && 1.0f == param->mSizeScale.y &&
                 1.0f == param->mSizeScale.z) {
-                sub->mFixedFlags[i] |= EffectSub::FIXED_SIZE;
+                sub->mFixedFlags[i] |= eff::NB_EFF::FIXED_SIZE;
             }
             if ((sub->mCurveFlags[i] & CURVE_FLAG_VELOCITY) != CURVE_FLAG_VELOCITY && param->mGround == 0 &&
                 0.0f == param->mVelocityAdd.x &&
                 0.0f == param->mVelocityAdd.y && 0.0f == param->mVelocityAdd.z && 1.0f == param->mVelocityScale.x &&
                 1.0f == param->mVelocityScale.y && 1.0f == param->mVelocityScale.z) {
-                sub->mFixedFlags[i] |= EffectSub::FIXED_VELOCITY;
+                sub->mFixedFlags[i] |= eff::NB_EFF::FIXED_VELOCITY;
             }
             if ((sub->mCurveFlags[i] & CURVE_FLAG_COLOR) != CURVE_FLAG_COLOR && 0.0f == param->mColorAdd.r &&
                 0.0f == param->mColorAdd.g &&
                 0.0f == param->mColorAdd.b && 0.0f == param->mColorAdd.a && 1.0f == param->mColorScale.r &&
                 1.0f == param->mColorScale.g && 1.0f == param->mColorScale.b && 1.0f == param->mColorScale.a) {
-                sub->mFixedFlags[i] |= EffectSub::FIXED_COLOR;
+                sub->mFixedFlags[i] |= eff::NB_EFF::FIXED_COLOR;
             }
             if ((sub->mCurveFlags[i] & CURVE_FLAG_ORBIT_RADIUS) != CURVE_FLAG_ORBIT_RADIUS &&
                 0.0f == param->mOrbitRadiusAdd && 1.0f == param->mOrbitRadiusScale) {
-                sub->mFixedFlags[i] |= EffectSub::FIXED_ORBIT_RADIUS;
+                sub->mFixedFlags[i] |= eff::NB_EFF::FIXED_ORBIT_RADIUS;
             }
             if ((sub->mCurveFlags[i] & CURVE_FLAG_ORBIT_ROTATION) != CURVE_FLAG_ORBIT_ROTATION &&
                 0.0f == param->mOrbitRotationAdd.x && 0.0f == param->mOrbitRotationAdd.y &&
                 0.0f == param->mOrbitRotationAdd.z && 1.0f == param->mOrbitRotationScale.x &&
                 1.0f == param->mOrbitRotationScale.y && 1.0f == param->mOrbitRotationScale.z) {
-                sub->mFixedFlags[i] |= EffectSub::FIXED_ORBIT_ROTATION;
+                sub->mFixedFlags[i] |= eff::NB_EFF::FIXED_ORBIT_ROTATION;
             }
         }
     } else {
@@ -255,7 +255,7 @@ void FindFixedValues(EffectFile* file, EffectSub* sub) {
 }
 
 // 0x80239030
-int ReadEffectFile(EffectFile* file, EffectSub* sub) {
+int ReadEffectFile(EffectFile* file, eff::NB_EFF* sub) {
     SwapStruct((char*)file, sFileFormat);
     if (file->mVersion < 34) {
         return 0;
@@ -268,13 +268,13 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
     sub->mVersion = file->mVersion;
     EffectEntry* entries = GetPointer(file->mEntries, file);
     EffectParam* params = GetPointer(file->mParams, file);
-    EffectEfpParam* efps = GetPointer(file->mEfps, file);
+    EffectLightParam* lights = GetPointer(file->mLights, file);
     file->mCurveFlags = GetPointer(file->mCurveFlags, file);
     file->mCurves = GetPointer(file->mCurves, file);
     file->mParamEnabled = GetPointer(file->mParamEnabled, file);
-    file->mEfpEnabled = GetPointer(file->mEfpEnabled, file);
-    file->mEfpCurveFlags = GetPointer(file->mEfpCurveFlags, file);
-    file->mEfpCurves = GetPointer(file->mEfpCurves, file);
+    file->mLightEnabled = GetPointer(file->mLightEnabled, file);
+    file->mLightCurveFlags = GetPointer(file->mLightCurveFlags, file);
+    file->mLightCurves = GetPointer(file->mLightCurves, file);
     if (sub->mVersion > 35) {
         file->mFixedFlags = GetSwappedPointer(file->mFixedFlags, file);
         file->mResources = GetSwappedPointer(file->mResources, file);
@@ -295,11 +295,11 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
     }
     sub->mEntryNum = file->mEntryNum;
 
-    sub->mEfps = efps;
-    for (unsigned int i = 0; i < file->mEfpNum; i++) {
-        SwapStruct((char*)&sub->mEfps[i], sEfpFormat);
+    sub->mLights = lights;
+    for (unsigned int i = 0; i < file->mLightNum; i++) {
+        SwapStruct((char*)&sub->mLights[i], sLightFormat);
     }
-    sub->mEfpNum = file->mEfpNum;
+    sub->mLightNum = file->mLightNum;
 
     sub->mCurveFlags = file->mCurveFlags;
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
@@ -335,16 +335,16 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
         }
     }
 
-    sub->mEfpCurveFlags = file->mEfpCurveFlags;
-    for (unsigned int i = 0; i < sub->mEfpNum; i++) {
-        SwapStruct((char*)&sub->mEfpCurveFlags[i], sFlagFormat);
+    sub->mLightCurveFlags = file->mLightCurveFlags;
+    for (unsigned int i = 0; i < sub->mLightNum; i++) {
+        SwapStruct((char*)&sub->mLightCurveFlags[i], sFlagFormat);
     }
     if (sub->mVersion <= 35) {
-        const unsigned int* position = (const unsigned int*)file->mEfpCurves;
-        sub->mEfpCurves = new (MEMORY_TAG_7, "", "", 0) EffectEfpCurves[sub->mEfpNum];
-        for (unsigned int i = 0; i < sub->mEfpNum; i++) {
-            for (int j = 0; j < EFP_CURVE_NUM; j++) {
-                EffectCurve& curve = sub->mEfpCurves[i].mCurves[j];
+        const unsigned int* position = (const unsigned int*)file->mLightCurves;
+        sub->mLightCurves = new (MEMORY_TAG_7, "", "", 0) EffectLightCurves[sub->mLightNum];
+        for (unsigned int i = 0; i < sub->mLightNum; i++) {
+            for (int j = 0; j < LIGHT_CURVE_NUM; j++) {
+                EffectCurve& curve = sub->mLightCurves[i].mCurves[j];
                 curve.mNum = SwapEndian(*position);
                 position++;
                 curve.mKeys = new (MEMORY_TAG_7, "", "", 0) EffectCurveKey[curve.mNum];
@@ -356,10 +356,10 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
             }
         }
     } else {
-        sub->mEfpCurves = file->mEfpCurves;
-        for (unsigned int i = 0; i < sub->mEfpNum; i++) {
-            for (int j = 0; j < EFP_CURVE_NUM; j++) {
-                EffectCurve& curve = sub->mEfpCurves[i].mCurves[j];
+        sub->mLightCurves = file->mLightCurves;
+        for (unsigned int i = 0; i < sub->mLightNum; i++) {
+            for (int j = 0; j < LIGHT_CURVE_NUM; j++) {
+                EffectCurve& curve = sub->mLightCurves[i].mCurves[j];
                 curve.mNum = SwapEndian(curve.mNum);
                 curve.mKeys = GetSwappedPointer(curve.mKeys, file);
                 for (unsigned int k = 0; k < curve.mNum; k++) {
@@ -370,12 +370,12 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
     }
 
     sub->mParamEnabled = file->mParamEnabled;
-    sub->mEfpEnabled = file->mEfpEnabled;
+    sub->mLightEnabled = file->mLightEnabled;
     for (unsigned int i = 0; i < sub->mParamNum; i++) {
         sub->mParamEnabled[i] = file->mParamEnabled[i] != 0;
     }
-    for (unsigned int i = 0; i < sub->mEfpNum; i++) {
-        sub->mEfpEnabled[i] = file->mEfpEnabled[i] != 0;
+    for (unsigned int i = 0; i < sub->mLightNum; i++) {
+        sub->mLightEnabled[i] = file->mLightEnabled[i] != 0;
     }
     if (sub->mVersion <= 35) {
         sub->mResources = new (MEMORY_TAG_7, "", "", 0) EffectResource[sub->mEntryNum];
@@ -389,7 +389,7 @@ int ReadEffectFile(EffectFile* file, EffectSub* sub) {
 }
 
 // 0x802396A0
-void FreeEffectFile(EffectSub* sub) {
+void FreeEffectFile(eff::NB_EFF* sub) {
     if (sub->mVersion <= 35) {
         for (unsigned int i = 0; i < sub->mParamNum; i++) {
             for (unsigned int j = 0; j < CURVE_NUM; j++) {
@@ -397,12 +397,12 @@ void FreeEffectFile(EffectSub* sub) {
             }
         }
         delete[] sub->mCurves;
-        for (unsigned int i = 0; i < sub->mEfpNum; i++) {
-            for (unsigned int j = 0; j < EFP_CURVE_NUM; j++) {
-                delete[] sub->mEfpCurves[i].mCurves[j].mKeys;
+        for (unsigned int i = 0; i < sub->mLightNum; i++) {
+            for (unsigned int j = 0; j < LIGHT_CURVE_NUM; j++) {
+                delete[] sub->mLightCurves[i].mCurves[j].mKeys;
             }
         }
-        delete[] sub->mEfpCurves;
+        delete[] sub->mLightCurves;
         if (sub->mFixedFlags != 0) {
             delete[] sub->mFixedFlags;
         }

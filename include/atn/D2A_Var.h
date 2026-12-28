@@ -15,14 +15,14 @@ namespace d2a {
 
 // Value of a variable at one frame. The member names are descriptive.
 template <typename T>
-struct KeyBase {
+struct Key {
     int mFrame;  // +0x00
     T mValue;    // +0x04
 };
 
 // Interpolate gives the value between two keys. It is inlined in the three versions of KeyList::GetKeyValue; the name
 // is descriptive. Texts are not mixed.
-struct KeyFloat : public KeyBase<float> {
+struct KeyFloat : public Key<float> {
     KeyFloat() {  // 0x80201DD4
         mFrame = 0;
         mValue = 0.0f;
@@ -40,7 +40,7 @@ struct KeyFloat : public KeyBase<float> {
         }
     }
 };
-struct KeyInt : public KeyBase<int> {
+struct KeyInt : public Key<int> {
     KeyInt() {  // 0x80201DC4
         mFrame = 0;
         mValue = 0;
@@ -58,7 +58,7 @@ struct KeyInt : public KeyBase<int> {
         }
     }
 };
-struct KeyWstr : public KeyBase<std::wstring> {
+struct KeyWstr : public Key<std::wstring> {
     KeyWstr() {  // 0x80201DE8
         mFrame = 0;
         mValue.clear();
@@ -74,9 +74,12 @@ struct KeyWstr : public KeyBase<std::wstring> {
     }
 };
 
+// Empty base class of the curves; the name and that it is one come from the debug symbols of LastWorld_tools.rso.
+class IKeyList {};
+
 // Curve of one value, sizeof 8. The keys belong to the file of the layout.
-template <typename T, typename Key>
-class KeyList {
+template <typename T, typename K>
+class KeyList : public IKeyList {
 public:
     KeyList() : mKeys(0), mSize(0) {}
 
@@ -85,15 +88,15 @@ public:
     T GetKeyValue(int frame);  // 0x801F0544 float, 0x801F03AC int, 0x801F0758 text
 
     // Inlined in 0x801FFA04; the names are descriptive.
-    void SetKeys(Key* keys, int size) {
+    void SetKeys(K* keys, int size) {
         mKeys = keys;
         mSize = size;
     }
     int GetSize() const { return mSize; }
-    Key& GetKey(int index) { return mKeys[index]; }
+    K& GetKey(int index) { return mKeys[index]; }
 
 private:
-    Key* mKeys;  // +0x00
+    K* mKeys;    // +0x00
     int mSize;   // +0x04
 };
 
@@ -109,7 +112,7 @@ public:
 };
 
 // N curves and their values at the current frame. LIST is the number of the list in VarManager.
-template <typename T, typename Key, typename List, int N, int LIST>
+template <typename T, typename K, typename List, int N, int LIST>
 class VarBase : public IVarBase {
 public:
     // Inlined in 0x801FEF40; the name is descriptive.

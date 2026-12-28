@@ -25,16 +25,16 @@ void EffectManager::CreateDrawLists(int stripNum, int modelNum, int screenNum, i
     eff::CreateDrawLists(stripNum, modelNum, screenNum, vertexNum);
 }
 
-EffectManager* EffectManager::SetTask(Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum) {
+EffectManager* EffectManager::SetTask(Task* parent, int emitterNum, int particleNum, int lightNum, int efpInfoNum) {
     if (instance_ == 0 && parent != 0) {
-        instance_ = new (MEMORY_TAG_7, "", "", 0) EffectManager(parent, emitterNum, particleNum, efpNum, efpInfoNum);
+        instance_ = new (MEMORY_TAG_7, "", "", 0) EffectManager(parent, emitterNum, particleNum, lightNum, efpInfoNum);
     }
     return instance_;
 }
 
-EffectManager::EffectManager(Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum)
+EffectManager::EffectManager(Task* parent, int emitterNum, int particleNum, int lightNum, int efpInfoNum)
     : Task(parent), mCallback(0), mDisableCallback(0), mLastInfoNo(1), mStopInfoUpdate(0), mInfoFlags(0), mInGame(0), mDrawGroup(0) {
-    mDirector.Create(emitterNum, particleNum, efpNum);
+    mDirector.Create(emitterNum, particleNum, lightNum);
     mEfpInfoMax = efpInfoNum;
     mEfpInfos.reserve(efpInfoNum, MEMORY_TAG_7, "EfpInfoList");
 }
@@ -238,7 +238,7 @@ inline void EffectManager::StopByNumber(unsigned int number, int stop) {
 void EffectManager::StopFile(const EfpFile* efp) {
     for (EfpInfo* info = mEfpInfos.begin(); info != mEfpInfos.end();) {
         if (info->mFile == efp) {
-            const EfpData* data = efp->mData;
+            const EfpCore* data = efp->mCore;
             for (unsigned int i = 0; i < data->mEntries.size(); i++) {
                 if (info->mIndex >= 0 && info->mIndex != i) {
                     continue;
@@ -283,7 +283,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int index, int type, cons
         return 0;
     }
     eff::SetFile(eff);
-    const EffectSub* sub = eff->mData;
+    const eff::NB_EFF* sub = eff->mData;
     unsigned int number =
         mDirector.Play(sub, index, type, source, position, rotation, scale, color, locatorFlags, life);
     if (mInGame != 0) {
@@ -322,7 +322,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int index, int type, cons
 int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const ModelInstance* instance,
                            const Vector3& position, const Vector3& rotation, float scale, const Color& color, int index,
                            int effIndex, int unused) {
-    if (efp.mData == 0) {
+    if (efp.mCore == 0) {
         return 0;
     }
     if (mEfpInfos.size() >= mEfpInfoMax) {
@@ -338,10 +338,10 @@ int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const Mod
     info.mGroup = eff::GetGroup();
     info.mFlags = mInfoFlags;
     if (mDirector.mFadeNear != 0) {
-        info.mFlags |= eff::Emitter::FLAG_FADE_NEAR;
+        info.mFlags |= eff::NB_EMIT::FLAG_FADE_NEAR;
     }
     if (mDirector.mFadeFar != 0) {
-        info.mFlags |= eff::Emitter::FLAG_FADE_FAR;
+        info.mFlags |= eff::NB_EMIT::FLAG_FADE_FAR;
     }
     if (instance != 0) {
         info.mInstance = instance;
@@ -370,7 +370,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
     if (mStopInfoUpdate != 0) {
         return;
     }
-    const EfpData* data;
+    const EfpCore* data;
     for (EfpInfo* info = mEfpInfos.begin(); info != mEfpInfos.end();) {
         if ((info->mFlags & FLAG_STOPPED) == FLAG_STOPPED) {
             ++info;
@@ -394,12 +394,12 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
         }
         info->mTime += info->mStep * RenderConfig::instance_->GetFrameStep();
         while (info->mTime >= 1.0f) {
-            data = info->mFile->mData;
+            data = info->mFile->mCore;
             for (unsigned int i = 0; i < data->mEntries.size(); i++) {
                 if (info->mIndex >= 0 && info->mIndex != i) {
                     continue;
                 }
-                const EfpData::Entry& entry = data->mEntries[i];
+                const EfpCore::Entry& entry = data->mEntries[i];
                 if (entry.mEnabled == 0) {
                     continue;
                 }
@@ -453,7 +453,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
                     eff::nbEffGroup(0, 0);
                     eff::SetEffectId(0);
                     mDirector.mDrawGroup = 0;
-                    mDirector.mKind = eff::Emitter::KIND_NONE;
+                    mDirector.mKind = eff::NB_EMIT::KIND_NONE;
                 } else if (entry.mEnd != 0 && entry.mEnd == info->mFrame) {
                     StopById(id, 1);
                 }
@@ -461,7 +461,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
             info->mFrame++;
             info->mTime -= 1.0f;
         }
-        data = info->mFile->mData;
+        data = info->mFile->mCore;
         if (info->mFrame >= data->mLastFrame && data->mLastFrame != 0 &&
             mDirector.HasEffect(info->mId) == 0) {
             info = mEfpInfos.erase(info);
@@ -504,8 +504,8 @@ unsigned int EffectManager::PlayParam(const EffectManagerCallback::Param& param)
 // are counted like the ones of the director in 0x8022C3F0; the name and body are not proven.
 void EffectManager::WriteEffCounts(std::basic_ostream<char, std::char_traits<char> >& stream) const {
     std::map<const EffFile*, EffCount> counts;
-    for (const eff::Emitter* emitter = mDirector.GetFirstEmitter(); emitter != 0;
-         emitter = static_cast<const eff::Emitter*>(emitter->mNext)) {
+    for (const eff::NB_EMIT* emitter = mDirector.GetFirstEmitter(); emitter != 0;
+         emitter = static_cast<const eff::NB_EMIT*>(emitter->mNext)) {
         EffCount& count = counts[emitter->mFile];
         const EffectParam* param = emitter->mParam;
         count.mEmitterNum++;

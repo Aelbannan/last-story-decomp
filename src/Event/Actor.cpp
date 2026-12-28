@@ -231,7 +231,7 @@ void Actor::SetMapChara(Sequence* owner, int type, int no) {
         return;
     }
     for (int i = 0; i < chunk->mMaterialCount; i++) {
-        unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
+        unsigned int crc = atn::crc32(chunk->mMaterialNames[i].name);
         atn::Color color(mData.mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc)->GetMatColor());
         mOriginalColors.push_back(color);
         mStartColors.push_back(color);
@@ -258,7 +258,7 @@ void Actor::SetEventChara(Sequence* owner, int type, int charaId) {
         return;
     }
     for (int i = 0; i < chunk->mMaterialCount; i++) {
-        unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
+        unsigned int crc = atn::crc32(chunk->mMaterialNames[i].name);
         atn::Color color(mData.mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc)->GetMatColor());
         mOriginalColors.push_back(color);
         mStartColors.push_back(color);
@@ -329,7 +329,7 @@ void Actor::load() {
             return;
         }
         for (int i = 0; i < chunk->mMaterialCount; i++) {
-            unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
+            unsigned int crc = atn::crc32(chunk->mMaterialNames[i].name);
             atn::Color color(mData.mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc)->GetMatColor());
             mOriginalColors.push_back(color);
             mStartColors.push_back(color);
@@ -1427,9 +1427,10 @@ void Actor::ResetMaterials() {
     for (int i = 0; i < chunk->mMaterialCount; i++) {
         mStartColors.push_back(mOriginalColors[i]);
         mStartVisibles.push_back(mOriginalVisibles[i]);
-        unsigned int crc = atn::crc32(chunk->mMaterialNames[i]);
+        unsigned int crc = atn::crc32(chunk->mMaterialNames[i].name);
         atn::Material* material = mData.mCharaPuppeteer->GetObject()->GetModel()->FindMaterialByCrc(crc);
-        mData.mCharaPuppeteer->GetObject()->GetModel()->SetMaterialColor(chunk->mMaterialNames[i], mOriginalColors[i],
+        mData.mCharaPuppeteer->GetObject()->GetModel()->SetMaterialColor(chunk->mMaterialNames[i].name,
+                                                                          mOriginalColors[i],
                                                          material->GetSpecColor(), material->GetAmbColor());
     }
 }

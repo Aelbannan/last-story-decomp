@@ -150,7 +150,7 @@ const atn::EffFile* BattleEffSe::GetBulletEff(int id) {
 
 const atn::EfpFile* BattleEffSe::GetExplodeEfp(int id) {
     BattleEffSeFiles* file = FindBattleEffSe(id);
-    if (file != 0 && !file->mExplodeEfp.IsLoading() && file->mExplodeEfp.mData != 0) {
+    if (file != 0 && !file->mExplodeEfp.IsLoading() && file->mExplodeEfp.mCore != 0) {
         return &file->mExplodeEfp;
     }
     return 0;

@@ -130,10 +130,10 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
     case STATE_READY:
         mState = param->mState;
         if (atn::EffectManager::instance_->GroupCheck(this, 2) == 0) {
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
             atn::eff::nbEffGroup(this, 2);
             atn::EffectManager::instance_->PlayEfp(mEfpOn, mPosition, mRotation, 1.0f);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
         if (atn::EffectManager::instance_->GroupCheck(this, 4) != 0) {
             atn::EffectManager::instance_->GroupClear(this, 4, 1);
@@ -164,10 +164,10 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->GroupClear(this, 2, 1);
         }
         if (atn::EffectManager::instance_->GroupCheck(this, 4) == 0) {
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
             atn::eff::nbEffGroup(this, 4);
             atn::EffectManager::instance_->PlayEfp(mEfpWait, mPosition, mRotation, 1.0f);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
         mSoundHandle.Stop(15, 0);
         break;

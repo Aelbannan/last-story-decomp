@@ -277,7 +277,7 @@ int Inventory::AddTreasureBoxItem(int treasureId, int showMessage, int index, co
         no = index;
     }
     if (no >= 0) {
-        const db::TBItem& treasure = boxParam->mItems[no];
+        const db::TBItem& treasure = boxParam->mItems[no].mItem;
         for (int i = 0; i < TREASURE_ITEM_NUM; i++) {
             const db::Item* item = db::GetItem(treasure.mItemId);
             if (item == 0) {

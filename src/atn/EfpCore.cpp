@@ -10,21 +10,21 @@
 namespace atn {
 
 // 0x8024373C
-EfpData::EfpData() : mState(STATE_NONE), mLength(0), mLastFrame(0) {}
+EfpCore::EfpCore() : mState(STATE_NONE), mLength(0), mLastFrame(0) {}
 
 // 0x802437B4
-void EfpData::StartLoad(const char* name) {
+void EfpCore::StartLoad(const char* name) {
     mState = STATE_PARSE;
 }
 
 // 0x802437C0
-void EfpData::Release() {
+void EfpCore::Release() {
     mEntries.Destroy();
     mState = STATE_NONE;
 }
 
 // 0x80243814
-int EfpData::UpdateLoad(char* buffer, unsigned int size) {
+int EfpCore::UpdateLoad(char* buffer, unsigned int size) {
     switch (mState) {
         case STATE_PARSE:
             Parse(buffer, size);
@@ -44,12 +44,12 @@ int EfpData::UpdateLoad(char* buffer, unsigned int size) {
 }
 
 // 0x802438C4
-EfpData::Entry& EfpData::GetEntry(unsigned int no) {
+EfpCore::Entry& EfpCore::GetEntry(unsigned int no) {
     return mEntries[no];
 }
 
 // 0x802438D4: reads the XML text of the file
-void EfpData::Parse(const char* text, unsigned int size) {
+void EfpCore::Parse(const char* text, unsigned int size) {
     // Which element the text is in. The names are descriptive.
     enum { STATE_SEQUENCE = 0, STATE_EFFECT = 1, STATE_THROW = 2 };
 
@@ -133,7 +133,7 @@ void EfpData::Parse(const char* text, unsigned int size) {
 }
 
 // 0x802440F0: finds out how long the effects last
-void EfpData::CalcLength() {
+void EfpCore::CalcLength() {
     mLength = 1;
     for (unsigned int i = 0; i < mEntries.size(); i++) {
         const Entry& entry = mEntries[i];

@@ -625,8 +625,8 @@ void ReplayBuffer::OnEffect(const atn::EffectManagerCallback::Param& param) {
     if (mIsDisable != 0) {
         return;
     }
-    if (param.mKind == atn::eff::Emitter::KIND_BULLET || param.mKind == atn::eff::Emitter::KIND_EVENT ||
-        param.mKind == atn::eff::Emitter::KIND_SKILL || param.mKind == atn::eff::Emitter::KIND_GIMMICK) {
+    if (param.mKind == atn::eff::NB_EMIT::KIND_BULLET || param.mKind == atn::eff::NB_EMIT::KIND_EVENT ||
+        param.mKind == atn::eff::NB_EMIT::KIND_SKILL || param.mKind == atn::eff::NB_EMIT::KIND_GIMMICK) {
         return;
     }
     EffectEntry* entry = 0;
@@ -903,10 +903,10 @@ inline void ReplayBuffer::EraseEffect(const atn::EffFile* file) {
 }
 
 void ReplayBuffer::RemoveEffects(const atn::EfpFile& efp) {
-    const atn::EfpData* data = efp.GetData();
+    const atn::EfpCore* data = efp.GetCore();
     if (data != 0) {
         for (unsigned int i = 0; i < data->mEntries.size(); i++) {
-            const atn::EfpData::Entry& entry = data->mEntries[i];
+            const atn::EfpCore::Entry& entry = data->mEntries[i];
             EraseEffect(&entry.mFile);
         }
     }

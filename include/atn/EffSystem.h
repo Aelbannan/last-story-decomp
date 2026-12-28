@@ -4,6 +4,7 @@
 
 #include "MemoryTag.h"
 #include "atn/Color.h"
+#include "atn/DynamicBitArray.h"
 #include "atn/LoadEffect.h"
 #include "atn/Matrix3x4.h"
 #include "atn/SimpleArray.h"
@@ -20,8 +21,8 @@ class Scene;
 class Texture;
 
 // The namespace and these names are in LastWorld_tools.rso: NB_EFF_DIRECTOR, NB_LINK, NB_PTCL, EffTraceInfo (kept in a
-// SimpleArray) and EffTraceInfoAllocator. The layouts below leave one candidate for each. It also has NB_EFF and
-// NB_EMIT; nothing shows which of them Emitter is, so that name and all other names of types are descriptive.
+// SimpleArray) and EffTraceInfoAllocator. The layouts below leave one candidate for each. NB_EMIT and EffLightData are
+// there as the first and the last pointer of NB_EFF_DIRECTOR. All other names of types are descriptive.
 namespace eff {
 
 // Group that stands for all groups of a key. The name is descriptive.
@@ -112,21 +113,6 @@ struct Trail {
     unsigned int mCapacity;  // +0x0C
 };
 
-// Bits in a std::vector: its destructor is a level of its own in 0x80239AB8. The names are descriptive.
-class BitArray {
-public:
-    void Resize(unsigned int num) { mBits.resize(num); }
-    bool Test(size_t i) const { return (mBits[GetIndex(i)] & GetMask(i)) != 0; }
-    void Set(size_t i) { mBits[GetIndex(i)] |= GetMask(i); }
-    void Reset(size_t i) { mBits[GetIndex(i)] &= ~GetMask(i); }
-
-private:
-    static size_t GetIndex(size_t i) { return i / 32; }
-    static unsigned long GetMask(size_t i) { return 1 << i % 32; }
-
-    std::vector<unsigned long> mBits;
-};
-
 // The points of all trails, cut into pieces of equal length. sizeof 0x1C.
 class EffTraceInfoAllocator {
 public:
@@ -160,7 +146,7 @@ public:
     unsigned int mLength;              // +0x00: points in a piece
     unsigned int mNum;                 // +0x04: pieces
     SimpleArray<EffTraceInfo> mPoints;   // +0x08
-    BitArray mUsed;                     // +0x10: one bit for each piece
+    DynamicBitArray<unsigned long> mUsed;  // +0x10: one bit for each piece
 };
 
 // sizeof 0x1B8, constructor 0x8022BE1C. The address behind a member names one access.
@@ -228,8 +214,8 @@ class NB_EFF_DIRECTOR;
 
 // One running element of an effect file, sizeof 0xE0, constructor 0x8022BDB4.
 // Member names without a source in their comment are descriptive.
-struct Emitter : NB_LINK {
-    // Values of mKind, what started the effect, also of NB_EFF_DIRECTOR::mKind, EfpInstance::mKind and
+struct NB_EMIT : NB_LINK {
+    // Values of mKind, what started the effect, also of NB_EFF_DIRECTOR::mKind, EffLightData::mKind and
     // EffectManager::SetKind. Names descriptive, from the classes that set them.
     enum {
         KIND_NONE = 0,
@@ -253,12 +239,12 @@ struct Emitter : NB_LINK {
         FLAG_READY = 0x8000        // can be drawn, set by RemoveEndedAndCount
     };
 
-    Emitter()
+    NB_EMIT()
         : mFlags(0), mEmitState(0), mDelete(0), mTime(0.0f), mFile(0), mKey(0), mGroup(0), mId(0), mKind(KIND_NONE),
           mSub(0), mParam(0), mParticles(0), mNextRadius(0.0f), mRadius(0.0f), mStepScale(1.0f) {}
 
     // Removes it with the next 0x8022C3F0.
-    static void Kill(Emitter* emitter) {
+    static void Kill(NB_EMIT* emitter) {
         if (emitter != 0) {
             emitter->mDelete = 1;
         }
@@ -281,7 +267,7 @@ struct Emitter : NB_LINK {
     Vector3 mPosition;          // +0x9C: in the world
     float mScale;               // +0xA8
     Color mColor;               // +0xAC
-    const EffectSub* mSub;      // +0xBC
+    const NB_EFF* mSub;         // +0xBC
     const EffectParam* mParam;  // +0xC0
     NB_LINK* mParticles;       // +0xC4
     float mNextRadius;          // +0xC8: radius around mPosition that is being computed
@@ -290,13 +276,15 @@ struct Emitter : NB_LINK {
     float mStepScale;           // +0xDC
 };
 
-// Running .efp part of an effect, sizeof 0x94, constructor 0x80238148.
+// Running light of an effect, sizeof 0x94, constructor 0x80238148. Start never starts one. The name is in
+// LastWorld_tools.rso, whose debug symbols have it in NB_EFF_DIRECTOR between NB_PTCL and EffTraceInfoAllocator: the
+// type of mLights. It fits what a file has for one of them: a place, a size and a color, which can be negative.
 // Member names without a source in their comment are descriptive.
-struct EfpInstance {
-    EfpInstance();   // 0x80238148
-    ~EfpInstance();  // 0x802381D8, empty
+struct EffLightData {
+    EffLightData();  // 0x80238148
+    ~EffLightData();  // 0x802381D8, empty
 
-    int Start(NB_EFF_DIRECTOR* director, const Emitter* emitter, int index);  // 0x802383D8, name descriptive: starts it
+    int Start(NB_EFF_DIRECTOR* director, const NB_EMIT* emitter, int index);  // 0x802383D8, name descriptive: starts it
     void Clear();                                                      // 0x80238560, name descriptive: removes it
     void Update(float step);                                           // 0x80238218, name descriptive: advances it
     // 0x80238588, name descriptive: brings the values into the world
@@ -316,8 +304,8 @@ struct EfpInstance {
         mFade = 0.0f;
     }
 
-    const EffectSub* mSub;    // +0x00: 0 while it is not used
-    const EffectSub* mEmitterSub;  // +0x04, mSub of the emitter
+    const NB_EFF* mSub;       // +0x00: 0 while it is not used
+    const NB_EFF* mEmitterSub;     // +0x04, mSub of the emitter
     unsigned int mId;         // +0x08: number of the effect
     int mIndex;               // +0x0C
     float mTime;              // +0x10
@@ -328,7 +316,7 @@ struct EfpInstance {
     const EffFile* mFile;     // +0x24
     const void* mKey;         // +0x28
     int mGroup;               // +0x2C
-    unsigned int mInfoId;     // +0x30: like Emitter::mInfoId
+    unsigned int mInfoId;     // +0x30: like NB_EMIT::mInfoId
     unsigned int mFlags;      // +0x34
     Locator mLocator;         // +0x38
     Matrix3x4 mMatrix;        // +0x48
@@ -336,7 +324,7 @@ struct EfpInstance {
     float mScale;             // +0x84
     NB_EFF_DIRECTOR* mDirector;  // +0x88
     unsigned char mIsPaused;  // +0x8C: Update stops before the time goes on; only cleared
-    int mKind;                // +0x90: like Emitter::mKind
+    int mKind;                // +0x90: like NB_EMIT::mKind
 };
 
 // All running effects. It is the part of EffectManager at +0x4C and is set up by its constructor (0x80239828).
@@ -345,25 +333,25 @@ class NB_EFF_DIRECTOR {
 public:
     NB_EFF_DIRECTOR()  // inlined in 0x80239828
         : mEmitterNum(0), mEmitters(0), mFreeEmitters(0), mUsedEmitters(0), mParticleNum(0), mParticles(0),
-          mFreeParticles(0), mUsedParticles(0), mEfpNum(0), mEfps(0), mUnk28(0), mTime(0.0f), mUsedEmitterNum(0),
+          mFreeParticles(0), mUsedParticles(0), mLightNum(0), mLights(0), mUnk28(0), mTime(0.0f), mUsedEmitterNum(0),
           mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUsedLayers(0), mStepCount(0),
-          mKind(eff::Emitter::KIND_NONE), mDrawGroup(0), mBusy(0), mFadeNear(0), mFadeFar(0) {}
+          mKind(eff::NB_EMIT::KIND_NONE), mDrawGroup(0), mBusy(0), mFadeNear(0), mFadeFar(0) {}
 
-    void Create(int emitterNum, int particleNum, int efpNum);       // 0x8022B850, name descriptive: creates the lists
+    void Create(int emitterNum, int particleNum, int lightNum);     // 0x8022B850, name descriptive: creates the lists
     void CreateTrails(unsigned int num);                            // 0x8022BEAC, name descriptive: number of trails
     void Destroy();                                                 // 0x8022C2A0, name descriptive: frees everything
     void Update(float step);                                        // 0x8022D078, name descriptive: advances everything
     void DrawParticles(int drawGroup);                              // 0x8022D478, name descriptive: draws the particles
     // 0x8022DA70, name descriptive
-    NB_PTCL* CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float share);
+    NB_PTCL* CreateParticle(const NB_EFF* sub, NB_EMIT* emitter, const EffectParam* param, float share);
     // 0x8022FAC4, name descriptive: starts element index of an effect, all of them if it is negative.
-    int Play(const EffectSub* sub, int index, unsigned int type, const void* source, const Vector3* position,
+    int Play(const NB_EFF* sub, int index, unsigned int type, const void* source, const Vector3* position,
              const Vector3* rotation, float scale, const Color* color, unsigned int flags, int life);
     // 0x80230034, name descriptive: fewer particles far away from the camera.
-    void ReduceByDistance(const Emitter* emitter, const EffectParam* param, const Matrix3x4* matrix, int* time,
+    void ReduceByDistance(const NB_EMIT* emitter, const EffectParam* param, const Matrix3x4* matrix, int* time,
                           int* interval, int* num);
-    void Emit(Emitter* emitter, const EffectParam* param, const Matrix3x4* matrix);  // 0x802301EC, name descriptive
-    void SkipSteps(Emitter* emitter, int num);                                       // 0x802328EC, name descriptive
+    void Emit(NB_EMIT* emitter, const EffectParam* param, const Matrix3x4* matrix);  // 0x802301EC, name descriptive
+    void SkipSteps(NB_EMIT* emitter, int num);                                       // 0x802328EC, name descriptive
     void StopFile(const EffFile* file);                                              // 0x80232ACC, name descriptive
     int GroupCheck(const void* key, int group) const;                                // 0x80232B98, name descriptive
     int SkipGroup(const void* key, int group, int num);                              // 0x80232BEC, name descriptive
@@ -382,8 +370,8 @@ public:
     void StopById(unsigned int id, int stop);                                        // 0x802347DC, name descriptive
     void SetFlagsByNumber(unsigned int id, unsigned int flags);                      // 0x802348E4, name descriptive
     void StopByNumber(unsigned int id, int stop);                                    // 0x80234958, name descriptive
-    // 0x802380D4, name descriptive: advances the .efp parts
-    void UpdateEfps(float step);
+    // 0x802380D4, name descriptive: advances the lights
+    void UpdateLights(float step);
 
     // Puts all particles into the free list. Inlined in 0x8022B850, the name is descriptive.
     void InitParticles();
@@ -398,18 +386,18 @@ public:
         particle->mTrail.mCount = 0;
     }
 
-    Emitter* GetFirstEmitter() const { return static_cast<Emitter*>(mUsedEmitters); }
+    NB_EMIT* GetFirstEmitter() const { return static_cast<NB_EMIT*>(mUsedEmitters); }
 
     int mEmitterNum;           // +0x00
-    Emitter* mEmitters;        // +0x04
+    NB_EMIT* mEmitters;        // +0x04
     NB_LINK* mFreeEmitters;   // +0x08
     NB_LINK* mUsedEmitters;   // +0x0C
     int mParticleNum;          // +0x10
     NB_PTCL* mParticles;      // +0x14
     NB_LINK* mFreeParticles;  // +0x18
     NB_LINK* mUsedParticles;  // +0x1C: the used particles are in the lists of the emitters
-    int mEfpNum;               // +0x20
-    EfpInstance* mEfps;        // +0x24
+    int mLightNum;             // +0x20
+    EffLightData* mLights;     // +0x24
     int mUnk28;                // +0x28, only set by the constructor
     EffTraceInfoAllocator mTrails;         // +0x2C
     float mTime;               // +0x48: 0 to 1, the part of the next frame
@@ -421,11 +409,11 @@ public:
     int mModelNum;             // +0x60
     unsigned int mUsedLayers;  // +0x64: layers that have something to draw
     int mStepCount;            // +0x68: steps so far
-    int mKind;                 // +0x6C: for Emitter::mKind, set by EffectManager::SetKind
-    int mDrawGroup;            // +0x70: for Emitter::mDrawGroup, 1 for the effects of the menus
+    int mKind;                 // +0x6C: for NB_EMIT::mKind, set by EffectManager::SetKind
+    int mDrawGroup;            // +0x70: for NB_EMIT::mDrawGroup, 1 for the effects of the menus
     volatile int mBusy;        // +0x74: 1 while a function works on the lists of the effects
-    int mFadeNear;             // +0x78: new emitters get Emitter::FLAG_FADE_NEAR
-    int mFadeFar;              // +0x7C: new emitters get Emitter::FLAG_FADE_FAR
+    int mFadeNear;             // +0x78: new emitters get NB_EMIT::FLAG_FADE_NEAR
+    int mFadeFar;              // +0x7C: new emitters get NB_EMIT::FLAG_FADE_FAR
 };
 
 // 0x8022C3F0, name descriptive: removes what has ended and counts what is left

@@ -166,7 +166,7 @@ const T* DataManager<T>::Find(int id) const {
 
 // These are outside of the class: SetSequence and Add are at the end of Sequence.cpp in reversed order (0x8054310C to
 // 0x805436FC), Find is the last function of ActionActor.cpp (0x8055A404) and
-// the const one of DebugInfo.cpp (0x802249EC).
+// the const one of DebugDisplay.cpp (0x802249EC).
 template <typename T>
 T* DataManager<T>::Add(const char* name, int id) {
     mData.push_back(T(mSequence, name, id));
@@ -343,7 +343,7 @@ public:
             SkipToFrame(GetCutIndex(cut), cut->mLength);
         }
     }
-    // The version for a const sequence, which DebugInfo uses, and the other one.
+    // The version for a const sequence, which DebugDisplay uses, and the other one.
     const Cut* GetCurrentCut() const;       // 0x805411E0, name descriptive
     Cut* GetCurrentCut();                   // 0x80541214
     void SetCurrentCutIndex(int cut);       // 0x80541248
@@ -540,7 +540,7 @@ public:
     DataManager<Path>& GetPaths() { return mPaths; }           // inlined in 0x8055A4A0, descriptive
     const DataManager<StringData>& GetStrings() const { return mStrings; }  // inlined in 0x80488E00, descriptive
     DataManager<StringData>& GetStrings() { return mStrings; }  // inlined in 0x8055F690, descriptive
-    // Two weak functions: DebugInfo.cpp has the const one, which calls the const DataManager::Find.
+    // Two weak functions: DebugDisplay.cpp has the const one, which calls the const DataManager::Find.
     const DataManager<Actor>& GetActors() const { return mActors; }  // 0x80224620
     DataManager<Actor>& GetActors() { return mActors; }  // 0x80551D24, name descriptive
 };

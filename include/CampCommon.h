@@ -27,7 +27,7 @@ const wchar_t* GetMenuText(int list, int index);
 // 0x801170C8, name descriptive: a menu text with an argument
 const wchar_t* GetMenuTextFormat(int list, int index, const wchar_t* argument);
 const char* GetStatusParamPrefix(int index);  // 0x80117200, name descriptive: "atk_" to "matk_", prefix of variables
-// 0x80117214, name descriptive: index in Inventory::ColorSet for a palette place
+// 0x80117214, name descriptive: index in CostumeEditParamEx for a palette place
 int GetPaletteColorIndex(int index);
 // 0x80117228, name descriptive: plays a menu sound by its number (name table at 0x807368F8)
 atn::SoundHandle PlaySystemSe(int sound);

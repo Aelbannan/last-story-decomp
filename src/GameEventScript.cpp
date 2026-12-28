@@ -4863,10 +4863,10 @@ void GameEventScript::ExecComGetChaseInfo(ExecResult& result, const gs::Command*
         value = atn::RadToDeg(Config::instance_->mChase.mVisAngle);
         break;
     case CHASE_INFO_NPC_PLAYER_HIT:
-        value = Config::instance_->mChaseNpc.mPlayerHit;
+        value = Config::instance_->mChaseNpc.playerHit;
         break;
     case CHASE_INFO_NPC_RUNNER_HIT:
-        value = Config::instance_->mChaseNpc.mRunnerHit;
+        value = Config::instance_->mChaseNpc.runnerHit;
         break;
     case CHASE_INFO_DIRECTION_DRAW:
         if (ChaseManager::sInstance != 0) {
@@ -4923,10 +4923,10 @@ void GameEventScript::ExecComSetChaseInfo(ExecResult& result, const gs::Command*
         }
         break;
     case CHASE_INFO_NPC_PLAYER_HIT:
-        Config::instance_->mChaseNpc.mPlayerHit = value;
+        Config::instance_->mChaseNpc.playerHit = value;
         break;
     case CHASE_INFO_NPC_RUNNER_HIT:
-        Config::instance_->mChaseNpc.mRunnerHit = value;
+        Config::instance_->mChaseNpc.runnerHit = value;
         break;
     case CHASE_INFO_DIRECTION_DRAW:
         if (ChaseManager::sInstance != 0) {

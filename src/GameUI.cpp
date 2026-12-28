@@ -2606,9 +2606,9 @@ void GameUI::DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int targ
 
 void GameUI::ClearTacViewLines() {
     if (mIsTacViewEffShown != 0) {
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_SKILL);
         atn::EffectManager::GetInstance()->GroupClear(mTacViewStartEffs, 0, 0);
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         mIsTacViewEffShown = 0;
     }
 }
@@ -2730,7 +2730,7 @@ void GameUI::UpdateBattleLayouts() {
 
         // Lines from the characters to their targets.
         if (TacView::GetInstance() != 0 && TacView::GetInstance()->IsOpen() != 0) {
-            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_SKILL);
             atn::EffectManager::GetInstance()->SetGroup(mTacViewStartEffs, 0);
             int index = 0;
             if (TacView::GetInstance()->mLineMode == 1) {
@@ -2762,7 +2762,7 @@ void GameUI::UpdateBattleLayouts() {
                     }
                 }
             }
-            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
             mTacViewTarget = target;
             mIsTacViewEffShown = 1;
         } else {
@@ -2777,7 +2777,7 @@ void GameUI::UpdateBattleLayouts() {
         }
         if (effect != 0) {
             if (mAreaEffect != effect) {
-                atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
+                atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_SKILL);
                 atn::EffectManager::GetInstance()->SetGroup(&mAreaStartEff, 0);
                 int index = 0;
                 for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0;
@@ -2811,12 +2811,12 @@ void GameUI::UpdateBattleLayouts() {
                     }
                     index++;
                 }
-                atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+                atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
             }
         } else if (mAreaEffect != 0) {
-            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_SKILL);
             atn::EffectManager::GetInstance()->GroupClear(&mAreaStartEff, 0, 0);
-            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
         mAreaEffect = effect;
     }

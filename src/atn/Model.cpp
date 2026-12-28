@@ -419,7 +419,7 @@ void ModelBase::CreateMaterials() {
         }
         for (int i = 0; i < materialCount; i++) {
             Material* source = 0;
-            const char* name = mLod[0].mChunk->mMaterialNames[i];
+            const char* name = mLod[0].mChunk->mMaterialNames[i].name;
             unsigned int crc = crc32(name);
             for (int j = 0; j < mMaterialHandle.GetMaterialNum(); j++) {
                 if (crc == mMaterialHandle.GetMaterials()[j]->GetNameCrc()) {
@@ -499,7 +499,7 @@ void ModelBase::CreateMaterials() {
         for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
             const char* materialName = 0;
             if (mMaterialHandle.GetState() == LoadHandle::STATE_READY) {
-                const char* name = mLod[0].mChunk->mMaterialNames[i];
+                const char* name = mLod[0].mChunk->mMaterialNames[i].name;
                 unsigned int crc = crc32(name);
                 for (int j = 0; j < mMaterialHandle.GetMaterialNum(); j++) {
                     if (crc == mMaterialHandle.GetMaterials()[j]->GetNameCrc()) {
@@ -518,7 +518,7 @@ void ModelBase::AssignLodMaterials(int lodNo) {
     int lodMaterialCount = lod.mChunk->mMaterialCount;
     mMaterialSet.mLodMaterialNo[lodNo].Create(mLod[0].mChunk->mMaterialCount, MEMORY_TAG_6);
     for (int i = 0; i < lodMaterialCount; i++) {
-        const char* name = lod.mChunk->mMaterialNames[i];
+        const char* name = lod.mChunk->mMaterialNames[i].name;
         unsigned int crc = crc32(name);
         int materialNo = -1;
         for (unsigned int j = 0; j < mMaterialSet.mMaterials.size(); j++) {

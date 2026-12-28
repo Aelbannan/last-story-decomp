@@ -1,4 +1,4 @@
-#include "Event/DebugInfo.h"
+#include "Event/DebugDisplay.h"
 
 #include <stdio.h>
 
@@ -14,20 +14,20 @@
 #include "atn/StringUtil.h"
 #include "db/MotionTable.h"
 
-namespace Event {
+using namespace Event;
 
-static const DebugTable::Column sActionColumns[] = {
+static const Column sActionColumns[] = {
     {"Frame", 50.0f}, {"Length", 60.0f}, {"FadeIn", 50.0f}, {"FadeOut", 60.0f}, {"Path", 220.0f}, {"Name", 100.0f},
 };
-static const DebugTable::Column sMotionColumns[] = {
+static const Column sMotionColumns[] = {
     {"Frame", 70.0f}, {"Actor", 60.0f}, {"Motion", 180.0f}, {"Speed", 50.0f}, {"St.Frame", 80.0f}, {"Loop", 100.0f},
 };
-static const DebugTable::Column sCharaMotionColumns[] = {
+static const Column sCharaMotionColumns[] = {
     {"Actor", 80.0f}, {"Low", 70.0f},  {"Speed", 50.0f}, {"Frame", 40.0f}, {"Upper", 70.0f},
     {"Speed", 50.0f}, {"Frame", 40.0f}, {"Face", 70.0f},  {"Speed", 50.0f}, {"Frame", 40.0f},
 };
 
-void DebugTable::Init(const Column* columns, int columnNum, int maxLineNum) {
+void Table::Init(const Column* columns, int columnNum, int maxLineNum) {
     mColumns = columns;
     mColumnNum = columnNum;
     mLines.clear();
@@ -36,7 +36,7 @@ void DebugTable::Init(const Column* columns, int columnNum, int maxLineNum) {
     mMaxLineNum = maxLineNum;
 }
 
-int DebugTable::Add(const Line& line) {
+int Table::Add(const Line& line) {
     if (mColumnNum != line.mCells.size()) {
         return 0;
     }
@@ -53,7 +53,7 @@ int DebugTable::Add(const Line& line) {
     return 1;
 }
 
-int DebugTable::Replace(const Line& line) {
+int Table::Replace(const Line& line) {
     if (mColumnNum != line.mCells.size()) {
         return 0;
     }
@@ -66,7 +66,7 @@ int DebugTable::Replace(const Line& line) {
     return 0;
 }
 
-void DebugTable::Draw(int row, float x, float y, float size) const {
+void Table::Draw(int row, float x, float y, float size) const {
     int firstRow = row;
     float offset = 0.0f;
     for (int i = 0; i < mColumnNum; i++) {
@@ -84,7 +84,7 @@ void DebugTable::Draw(int row, float x, float y, float size) const {
     }
 }
 
-bool DebugTable::Contains(unsigned int id) const {
+bool Table::Contains(unsigned int id) const {
     for (int i = 0; i < (int)mLines.size(); i++) {
         if (id == mLines[i].mId) {
             return true;
@@ -125,13 +125,13 @@ const char* GetCutSkipName(int id) {
     return cut != 0 ? cut->GetSkipName() : "";
 }
 
-DebugInfo::DebugInfo() : mPage(0), mX(30.0f), mY(30.0f), mSize(14.0f), mCutId(-1), mUnk74(0) {
+DebugDisplay::DebugDisplay() : mPage(0), mX(30.0f), mY(30.0f), mSize(14.0f), mCutId(-1), mUnk74(0) {
     Init();
 }
 
 // Only inlined, the name is descriptive: the constructor of the game sets mCutId and mUnk74 twice, and the three
 // calls of the tables with 25 rows stay calls while the constructors of the tables are inlined.
-inline void DebugInfo::Init() {
+inline void DebugDisplay::Init() {
     mActions.Init(sActionColumns, 6, 25);
     mMotions.Init(sMotionColumns, 6, 25);
     mCharaMotions.Init(sCharaMotionColumns, 10, 25);
@@ -145,7 +145,7 @@ inline void DebugInfo::Init() {
     mDraw[5] = DrawCharaMotions;
 }
 
-void DebugInfo::Draw(int page) {
+void DebugDisplay::Draw(int page) {
     if (page < 6 && mDraw[page] != 0) {
         if (mPage != page) {
             Config::instance_->mDrawSystemInfo = 0;
@@ -183,7 +183,7 @@ static inline int GetLength() {
     return total;
 }
 
-void DebugInfo::DrawFrame(DebugInfo* info) {
+void DebugDisplay::DrawFrame(DebugDisplay* info) {
     const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
@@ -232,7 +232,7 @@ void DebugInfo::DrawFrame(DebugInfo* info) {
     Config::instance_->mDrawSystemInfo = 2;
 }
 
-void DebugInfo::DrawSequence(DebugInfo* info) {
+void DebugDisplay::DrawSequence(DebugDisplay* info) {
     const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
@@ -323,7 +323,7 @@ void DebugInfo::DrawSequence(DebugInfo* info) {
                                              info->mSize, text, 0xFFFFFFFF, true);
 }
 
-void DebugInfo::DrawCuts(DebugInfo* info) {
+void DebugDisplay::DrawCuts(DebugDisplay* info) {
     const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
@@ -373,7 +373,7 @@ void DebugInfo::DrawCuts(DebugInfo* info) {
     }
 }
 
-bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int list) const {
+bool DebugDisplay::IsNewAction(const Action* action, unsigned int id, int list) const {
     const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return false;
@@ -404,7 +404,7 @@ bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int list) con
     return false;
 }
 
-void DebugInfo::DrawActions(DebugInfo* info) {
+void DebugDisplay::DrawActions(DebugDisplay* info) {
     const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
@@ -416,7 +416,7 @@ void DebugInfo::DrawActions(DebugInfo* info) {
         return;
     }
     int cutId = cut->GetId();
-    DebugTable::Line line;
+    Line line;
     std::string cell;
     if (info->mCutId != cutId) {
         info->mCutId = cutId;
@@ -463,7 +463,7 @@ void DebugInfo::DrawActions(DebugInfo* info) {
     info->mActions.Draw(3, info->mX, info->mY, info->mSize);
 }
 
-void DebugInfo::AddMotion(const Action* action, int motionNo, float speed, int startFrame, int isLoop, int isUpper) {
+void DebugDisplay::AddMotion(const Action* action, int motionNo, float speed, int startFrame, int isLoop, int isUpper) {
     unsigned int id = (unsigned int)action + isUpper;
     unsigned int color = 0xFFFFFFFF;
     if (1.0f != speed) {
@@ -475,7 +475,7 @@ void DebugInfo::AddMotion(const Action* action, int motionNo, float speed, int s
     } else if (0.0f != startFrame) {
         color = 0xFFFF0000;
     }
-    DebugTable::Line line;
+    Line line;
     line.mCells.push_back(atn::Format("%d", action->GetStartFrame()));
     line.mCells.push_back(action->GetSection()->GetName());
     line.mCells.push_back(db::GetMotionNameFromMotionId(motionNo));
@@ -491,7 +491,7 @@ void DebugInfo::AddMotion(const Action* action, int motionNo, float speed, int s
     }
 }
 
-void DebugInfo::DrawMotions(DebugInfo* info) {
+void DebugDisplay::DrawMotions(DebugDisplay* info) {
     const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
         return;
@@ -505,7 +505,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
     int cutId = cut->GetId();
     if (info->mCutId != cutId) {
         info->mCutId = cutId;
-        DebugTable::Line line;
+        Line line;
         line.mCells.push_back(atn::Format("Next Cut [%s]\n", cut->GetName()));
         for (int i = 0; i < 5; i++) {
             line.mCells.push_back("");
@@ -565,7 +565,7 @@ void DebugInfo::DrawMotions(DebugInfo* info) {
     info->mMotions.Draw(3, info->mX, info->mY, info->mSize);
 }
 
-void DebugInfo::DrawCharaMotions(DebugInfo* info) {
+void DebugDisplay::DrawCharaMotions(DebugDisplay* info) {
     static const int sMotionSets[] = {0, 3, 4};  // lower half, upper half and face
     const Sequence* sequence = Manager::GetInstance()->GetCurrentSequence();
     if (sequence == 0) {
@@ -592,7 +592,7 @@ void DebugInfo::DrawCharaMotions(DebugInfo* info) {
         if (model == 0) {
             continue;
         }
-        DebugTable::Line line;
+        Line line;
         line.mCells.push_back(section->GetName());
         for (int j = 0; j < 3; j++) {
             int motionNo = model->GetMotionNo(sMotionSets[j]);
@@ -606,5 +606,3 @@ void DebugInfo::DrawCharaMotions(DebugInfo* info) {
     }
     info->mCharaMotions.Draw(3, info->mX, info->mY, info->mSize);
 }
-
-}  // namespace Event

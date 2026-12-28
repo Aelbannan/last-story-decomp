@@ -373,7 +373,7 @@ void Em315Coffin::UpdateAction() {
                     } else if (speed > 1.2f * mAITable->mBattleMoveRange) {
                         speed = 1.0f;
                         rotation = atn::GetRotationFromDirection(difference);
-                    } else if (Config::Order()->GetSurround().mEnabled) {
+                    } else if (Config::Order()->GetSurround().enabled) {
                         atn::Vector3 goal = BattleTask::Order()->CalcBattlePosition(this);
                         atn::Vector3 toGoal = goal - mPosition;
                         speed = toGoal.GetLength();
@@ -398,7 +398,7 @@ void Em315Coffin::UpdateAction() {
                         } else {
                             rotation = atn::GetRotationFromDirection(toGoal);
                         }
-                        speedRate = Config::Order()->GetSurround().mMoveSpeedRatio;
+                        speedRate = Config::Order()->GetSurround().moveSpeedRatio;
                     } else {
                         speed = 0.0f;
                         rotation = atn::GetRotationFromDirection(difference);

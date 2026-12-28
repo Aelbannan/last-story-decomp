@@ -8,7 +8,7 @@ template <class T>
 class allocator;
 
 // Declarations of the string without its members, as in <stringfwd> of the MSL library. <vector> needs only these: in
-// Event/Section and Event/DebugInfo the allocator of a vector stands before the one of the string.
+// Event/Section and Event/DebugDisplay the allocator of a vector stands before the one of the string.
 template <typename charT>
 struct char_traits;
 

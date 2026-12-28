@@ -105,7 +105,7 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
         }
 
         MeshChunk* mesh = chunk->mMeshes[i];
-        if (mesh->mType >= 2) {
+        if (mesh->mHeader.mVersion >= 2) {
             int idx = 0;
             if (mesh->mPositionNo != -1) {
                 mesh->mArrays[idx].mData = chunk->mStreams[mesh->mPositionNo]->mPositions;

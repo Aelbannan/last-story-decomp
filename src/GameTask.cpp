@@ -3855,10 +3855,10 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
     SkillEffectManager::GetInstance()->FinishAll(0);
     atn::EffectManager::GetInstance()->SetTaskPause(1);
     atn::EffectManager::GetInstance()->SetStopInfoUpdate(1);
-    atn::EffectManager::GetInstance()->KillKind(atn::eff::Emitter::KIND_NONE);
-    atn::EffectManager::GetInstance()->KillKind(atn::eff::Emitter::KIND_CHARA);
-    atn::EffectManager::GetInstance()->KillKind(atn::eff::Emitter::KIND_BULLET);
-    atn::EffectManager::GetInstance()->KillKind(atn::eff::Emitter::KIND_SKILL);
+    atn::EffectManager::GetInstance()->KillKind(atn::eff::NB_EMIT::KIND_NONE);
+    atn::EffectManager::GetInstance()->KillKind(atn::eff::NB_EMIT::KIND_CHARA);
+    atn::EffectManager::GetInstance()->KillKind(atn::eff::NB_EMIT::KIND_BULLET);
+    atn::EffectManager::GetInstance()->KillKind(atn::eff::NB_EMIT::KIND_SKILL);
 
     const gs::WarpPoint* point = mScene->FindPoint(99991);
     atn::Vector3 position(point != 0 ? point->mPosition : chara->GetPosition());
@@ -4039,10 +4039,10 @@ void GameTask::StartReplay() {
     }
     atn::EffectManager::instance_->SetTaskPause(1);
     atn::EffectManager::instance_->SetStopInfoUpdate(1);
-    atn::EffectManager::instance_->KillKind(atn::eff::Emitter::KIND_NONE);
-    atn::EffectManager::instance_->KillKind(atn::eff::Emitter::KIND_CHARA);
-    atn::EffectManager::instance_->KillKind(atn::eff::Emitter::KIND_BULLET);
-    atn::EffectManager::instance_->KillKind(atn::eff::Emitter::KIND_SKILL);
+    atn::EffectManager::instance_->KillKind(atn::eff::NB_EMIT::KIND_NONE);
+    atn::EffectManager::instance_->KillKind(atn::eff::NB_EMIT::KIND_CHARA);
+    atn::EffectManager::instance_->KillKind(atn::eff::NB_EMIT::KIND_BULLET);
+    atn::EffectManager::instance_->KillKind(atn::eff::NB_EMIT::KIND_SKILL);
     mReplayBuffer->StartReplay(-mReplayFrame);
     mReplayBuffer->ShowFrame(mRewindFrame - mReplayFrame, 1, 0);
     mActionCamera.Update();
@@ -4231,7 +4231,7 @@ void GameTask::OpenBattleView() {
         ui->mReplay.mAnimes[i]->SetTimer(0.0f);
     }
     atn::EffectManager::instance_->SetTaskPause(1);
-    atn::EffectManager::instance_->KillKind(atn::eff::Emitter::KIND_SKILL);
+    atn::EffectManager::instance_->KillKind(atn::eff::NB_EMIT::KIND_SKILL);
     gMenuCommonTask->Show();
     atn::SoundManager::instance_->SetPausePlayer(1, 1, 2, 10);
     if (GameBgm::instance_ != 0) {

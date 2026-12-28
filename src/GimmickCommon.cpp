@@ -629,7 +629,7 @@ void GimmickCommon::ApplyLightMap(atn::ModelBase* model) {
             return;
         }
         for (int i = 0; i < mLocator->mParamNum; i++) {
-            const atn::LocatorParam& param = mLocator->mParam[i];
+            const atn::LocatorInstance& param = mLocator->mParam[i];
             if (param.mText != 0 && strlen(param.mText) != 0) {
                 // The first value is the part of the model that has the light map.
                 atn::Csv csv(param.mText, strlen(param.mText));

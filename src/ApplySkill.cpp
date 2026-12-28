@@ -230,9 +230,9 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if ((flags & AttackInfo::FLAG_SURROUNDED) == AttackInfo::FLAG_SURROUNDED && attacker->mOwner != 0) {
             float ratio;
             if (attacker->mOwner->GetType() == CharaTask::TYPE_ENEMY) {
-                ratio = Config::instance_->GetSurround().mEnemyDamageRatio;
+                ratio = Config::instance_->GetSurround().enemyDamageRatio;
             } else {
-                ratio = Config::instance_->GetSurround().mPlayerDamageRatio;
+                ratio = Config::instance_->GetSurround().playerDamageRatio;
             }
             damage *= ratio;
         }

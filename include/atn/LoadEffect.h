@@ -81,7 +81,7 @@ struct EffectParam {
         FLAG_SCREEN_MASK = 0xC0000000
     };
     unsigned char mUnk00[0x40];   // +0x000, never used
-    int mEntry;                   // +0x040: index into EffectSub::mEntries
+    int mEntry;                   // +0x040: index into eff::NB_EFF::mEntries
     unsigned char mUnk44[4];      // +0x044, never used
     unsigned int mDelay;          // +0x048: frames before the first particle
     unsigned int mFlags;          // +0x04C
@@ -169,8 +169,8 @@ struct EffectCurves {
     EffectCurve mCurves[22];
 };
 
-// Element that moves a locator (0x80237DA8), sizeof 0x110. The names are descriptive.
-struct EffectEfpParam {
+// Light of an effect (0x80237DA8), sizeof 0x110. The names are descriptive, the kind follows from eff::EffLightData.
+struct EffectLightParam {
     // Bit of mFlags. The name is descriptive.
     enum { FLAG_NEGATIVE_COLOR = 0x80000 };
     // sizeof 0x38; only the first and the third are used.
@@ -192,11 +192,11 @@ struct EffectEfpParam {
 };
 
 // The curves of such an element (0x80237CF0).
-struct EffectEfpCurves {
+struct EffectLightCurves {
     EffectCurve mCurves[13];
 };
 
-// Bits of EffectSub::mCurveFlags.
+// Bits of eff::NB_EFF::mCurveFlags.
 enum CurveFlag {
     CURVE_FLAG_POSITION = 1,
     CURVE_FLAG_ROTATION = 2,
@@ -209,8 +209,11 @@ enum CurveFlag {
     CURVE_FLAG_TEXTURE_TRANS = 0x100
 };
 
-// Contents of the file, sizeof 0x44: cleared with memset by the constructor of LoadEffect. The name is descriptive.
-struct EffectSub {
+namespace eff {
+
+// Contents of the file, sizeof 0x44: cleared with memset by the constructor of LoadEffect. The name is in
+// LastWorld_tools.rso, whose debug symbols have it as the type of the first member of EffFile.
+struct NB_EFF {
     // Bits of mFixedFlags, the values that do not change. Names descriptive, from FindFixedValues.
     enum {
         FIXED_POSITION = 1, FIXED_ROTATION = 2, FIXED_SIZE = 4, FIXED_VELOCITY = 8, FIXED_COLOR = 0x10,
@@ -220,20 +223,22 @@ struct EffectSub {
     EffectParam* mParams;        // +0x04
     unsigned int mEntryNum;      // +0x08
     EffectEntry* mEntries;       // +0x0C
-    unsigned int mEfpNum;        // +0x10
-    EffectEfpParam* mEfps;       // +0x14
+    unsigned int mLightNum;      // +0x10
+    EffectLightParam* mLights;   // +0x14
     unsigned int* mCurveFlags;   // +0x18: for each element, which values have a curve
     EffectCurves* mCurves;       // +0x1C
-    unsigned int* mEfpCurveFlags;  // +0x20: the same as mCurveFlags
-    EffectEfpCurves* mEfpCurves;   // +0x24
+    unsigned int* mLightCurveFlags;  // +0x20: the same as mCurveFlags
+    EffectLightCurves* mLightCurves;  // +0x24
     int* mParamEnabled;          // +0x28
-    int* mEfpEnabled;            // +0x2C
+    int* mLightEnabled;          // +0x2C
     unsigned int* mFixedFlags;   // +0x30: for each element, which values do not change; 0 if there are none
     EffectResource* mResources;  // +0x34
     int mEndFrame;               // +0x38: length of the effect, 0 if it does not end
     unsigned int mVersion;       // +0x3C: of the file
     const char* mFileName;       // +0x40: name of the LoadEffect (0x80473420)
 };
+
+}  // namespace eff
 
 struct EffectFile;
 
@@ -243,7 +248,7 @@ public:
     virtual ~LoadEffect();
     virtual void Setup();
 
-    EffectSub mSub;          // +0x5C
+    eff::NB_EFF mSub;        // +0x5C
     int mResourcesRequested;  // +0xA0: the file is read and its textures and models are requested
 };
 
@@ -255,10 +260,10 @@ void InitTextureAnimation(EffectEntry* entry);  // 0x8022D754, name descriptive
 } // namespace atn
 
 // Last frame of an effect, 0 if it does not end. The particles are made for frame frames if that is not 0.
-int CalcEndFrame(const atn::EffectSub* sub, int frame);  // 0x802386FC, name descriptive
+int CalcEndFrame(const atn::eff::NB_EFF* sub, int frame);  // 0x802386FC, name descriptive
 // Turns the byte order of a file and fills sub with it; 0 if the version is too old.
-int ReadEffectFile(atn::EffectFile* file, atn::EffectSub* sub);  // 0x80239030, name descriptive
+int ReadEffectFile(atn::EffectFile* file, atn::eff::NB_EFF* sub);  // 0x80239030, name descriptive
 // Frees what 0x80239030 has allocated.
-void FreeEffectFile(atn::EffectSub* sub);  // 0x802396A0, name descriptive
+void FreeEffectFile(atn::eff::NB_EFF* sub);  // 0x802396A0, name descriptive
 
 #endif // ATN_LOADEFFECT_H

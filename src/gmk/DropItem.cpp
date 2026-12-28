@@ -226,11 +226,11 @@ void DropItem::Execute() {
         int isVisible = !GameTask::IsEvent() && squareDistance < 400.0f * 400.0f;
         if (isVisible) {
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f,
                                                        mColor);
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
             }
         } else if (atn::EffectManager::instance_->GroupCheck(this, 0)) {
             atn::EffectManager::instance_->GroupClear(this, 0, 0);
@@ -464,11 +464,11 @@ int DropItem::ScriptTrigger(ScriptParam* param) {
             mNameAlpha = 0.0f;
             mItemSlot.SetItem(mPosition + mNameOffset, 25, 25, mItem, mItemNum, mShowName, mTreasureTable);
             if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp[mKindNo], mPosition, atn::constant::VEC3_ZERO, 1.0f,
                                                        mColor);
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
             }
         } else {
             ScriptParam endParam(6);

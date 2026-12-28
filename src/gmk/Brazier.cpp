@@ -255,11 +255,11 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         mModelCrush.SetMotionFrame(0, 0.0f);
         mColli.SetMatrix(mModel.GetMatrix());
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
         atn::EffectManager::instance_->GroupClear(this, 1, 0);
         atn::eff::nbEffGroup(this, 1);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         break;
     case STATE_ROLL_START:
     case STATE_ROLL: {

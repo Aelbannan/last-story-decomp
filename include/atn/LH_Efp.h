@@ -5,13 +5,13 @@
 
 namespace atn {
 
-class EfpData;
+class EfpCore;
 
 class LH_Efp : public LoadHandle {
 public:
     virtual void LoadRequest(const char* name);
 
-    EfpData* GetData() const;  // 0x80473C20, name descriptive
+    EfpCore* GetData() const;  // 0x80473C20, name descriptive
 };
 
 } // namespace atn

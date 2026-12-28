@@ -4,14 +4,21 @@
 
 namespace db {
 
-// One thing that a treasure box can hold. sizeof 0x0C. The name is in LastWorld_tools.rso,
-// assigned by elimination.
+// One thing that a treasure box can hold, and how likely it is. sizeof 0x0C. The names of both types are in
+// LastWorld_tools.rso; its debug symbols have them behind each other, before TreasureBoxParam. The sizes of the records
+// fit two members of TBItemTable and the two of TBItem.
 struct TBItem {
-    TBItem() : mItemId(0), mNum(0), mRate(0.0f) {}          // 0x8021E42C
+    TBItem() : mItemId(0), mNum(0) {}
 
     int mItemId;  // +0x00
     int mNum;     // +0x04
-    float mRate;  // +0x08
+};
+
+struct TBItemTable {
+    TBItemTable() : mRate(0.0f) {}  // 0x8021E42C
+
+    TBItem mItem;  // +0x00
+    float mRate;   // +0x08
 };
 
 // Contents of a treasure box (/boot/treasure_box_table.csv, parser 0x8021E0B0). sizeof 0x0C. The names of the class,
@@ -34,10 +41,10 @@ struct TreasureBoxParam {
     int CalcPatternIndex(unsigned int flags) const;  // 0x8021E5A4
 
     // inlined in CalcPatternIndex, the name is descriptive
-    const TBItem& GetItem(int index) const { return mItems[index]; }
+    const TBItemTable& GetItem(int index) const { return mItems[index]; }
 
     int mId;               // +0x00
-    TBItem* mItems;        // +0x04, up to 16
+    TBItemTable* mItems;   // +0x04, up to 16
     int mItemNum;          // +0x08
 };
 

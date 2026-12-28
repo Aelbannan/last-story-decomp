@@ -500,9 +500,9 @@ void Protector::StartEffect() {
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
         atn::EffectManager::instance_->mDirector.mDrawGroup = 1;
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CAMP);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CAMP);
     } else {
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
     }
     mEffect = 1;
     atn::EffectManager::instance_->GroupClear(this, 0, 1);
@@ -512,10 +512,10 @@ void Protector::StartEffect() {
                                                atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f);
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->IsOpenCampMenu()) {
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
     } else {
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
     }
 }
 

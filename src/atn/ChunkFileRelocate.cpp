@@ -97,7 +97,7 @@ void ChunkFile::FixModel(const ChunkHeader* header, ModelChunk* model) {
         }
     }
     for (int i = 0; i < model->mMaterialCount; i++) {
-        model->mMaterialNames[i] = FixUnaligned(model->mMaterialNames[i]);
+        model->mMaterialNames[i].name = FixUnaligned(model->mMaterialNames[i].name);
     }
     model->mMatrixChunk = FixPointer(model->mMatrixChunk);
     model->mMeshes = FixPointer(model->mMeshes);
@@ -125,7 +125,7 @@ void ChunkFile::FixMesh(const ChunkHeader* header, MeshChunk* mesh) {
     for (int i = 0; i < mesh->mSubMeshNum; i++) {
         mesh->mSubMeshes[i] = FixPointer(mesh->mSubMeshes[i]);
     }
-    if (mesh->mType >= 2) {
+    if (mesh->mHeader.mVersion >= 2) {
         mesh->mArrays = FixPointer(mesh->mArrays);
     }
 }

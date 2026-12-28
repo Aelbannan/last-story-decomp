@@ -41,9 +41,9 @@ void MapPartsEfp::Execute() {
             return;
         }
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
         atn::EffectManager::instance_->PlayEfp(mEfp, mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         mPlayed = 1;
         break;
     case PLAY_MODE_RANDOM:

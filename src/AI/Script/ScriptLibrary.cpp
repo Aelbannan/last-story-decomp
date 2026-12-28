@@ -242,7 +242,7 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
             CharaTask* target = a.GetChara();
             int time = b.GetInt();
             if (target != 0 && target->mSurrounded) {
-                time = time * Config::instance_->GetSurround().mBattleWaitRatio;
+                time = time * Config::instance_->GetSurround().battleWaitRatio;
             }
             if (self->IsFriend()) {
                 time = MAX(time + GetSlowTimeFriend(self), 0);

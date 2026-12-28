@@ -148,10 +148,10 @@ inline void Em101ElderZesyaSecond::ControlBarrier() {
     if (fabsf(frame - 24.0f) < FLT_EPSILON) {
         mBarrierActive = 1;
         mUnk1558 = 0;
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
         atn::eff::nbEffGroup(this, 1001);
         PlayBarrierEfp();
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         atn::SE::Play(sBarrierSounds[0], mPosition, 1.0f, 0, -1);
         int flag = mBarrierType == 0 ? 233 : 234;
         if (GameTask::instance_->GetLocalFlag(flag) == 0) {

@@ -500,13 +500,13 @@ void AutomaticDoor::ChangeMotion(int from, int to, int loop, float speed, float 
     }
 
     if (to == 0 && from == to) {
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
     }
     atn::EffectManager::instance_->GroupClear(this, 1, 1);
     atn::eff::nbEffGroup(this, 1);
     atn::EffectManager::instance_->PlayEfp(param.mEfps[to], &mModel, 1.0f);
     if (to == 0 && from == to) {
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
     }
 }
 

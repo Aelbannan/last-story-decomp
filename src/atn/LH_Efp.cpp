@@ -16,7 +16,7 @@ void LoadEfp::Setup() {
     }
 }
 
-EfpData* LH_Efp::GetData() const {
+EfpCore* LH_Efp::GetData() const {
     return mCore != 0 ? &((LoadEfp*)mCore)->mData : 0;
 }
 

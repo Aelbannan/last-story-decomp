@@ -4,6 +4,7 @@
 
 #include <revolution/GX.h>
 
+#include "atn/ChunkHeader.h"
 #include "atn/NodeChunk.h"
 #include "atn/Vector3.h"
 
@@ -35,7 +36,7 @@ struct MatrixWeight1 {
 // Matrices that a model draws with, one table for each number of nodes (0x80091684). The name is in
 // LastWorld_tools.rso, assigned by the four letters of the section ('mtrx').
 struct MatrixChunk {
-    unsigned char mUnk00[0x10];  // +0x00, never used
+    ChunkHeader mHeader;         // +0x00
     int mMatrixCount;            // +0x10
     int mWeight1Count;           // +0x14
     MatrixWeight1* mWeight1s;    // +0x18
@@ -57,23 +58,21 @@ struct StreamArrayDesc {
 
 // Commands for the GPU. The class name is in LastWorld_tools.rso (section 'dlst').
 struct DisplayListChunk {
-    unsigned char mUnk00[0x10];  // +0x00, never used
+    ChunkHeader mHeader;         // +0x00
     unsigned int mSize;          // +0x10
     unsigned char* mData;        // +0x14
 };
 
 // Part of a mesh that needs ten matrices or less. The names are descriptive.
 struct SubMeshChunk {
-    unsigned char mUnk00[0x10];      // +0x00, never used
+    ChunkHeader mHeader;             // +0x00
     int mMatrixNo[10];               // +0x10: -1 after the last one (0x8009B9E8)
     DisplayListChunk* mDisplayList;  // +0x38
 };
 
 // One mesh of a model file. The names are descriptive; only the members used so far are listed.
 struct MeshChunk {
-    unsigned char mUnk00[4];         // +0x00, never used
-    unsigned int mType;              // +0x04: from 2 on it has its own vertex arrays (0x8009D58C)
-    unsigned char mUnk08[8];         // +0x08, never used
+    ChunkHeader mHeader;             // +0x00: from version 2 on it has its own vertex arrays (0x8009D58C)
     const char* mName;               // +0x10
     int mMatrixNo;                   // +0x14: -1 if the parts have their own matrices (0x8009B9E8)
     StreamDescriptorChunk* mDescriptor;  // +0x18
@@ -101,7 +100,13 @@ public:
     Vector3 GetCenter() const { return (GetMax() + GetMin()) * 0.5f; }
     float GetRadius() const { return 0.5f * (GetMax() - GetMin()).GetLength(); }
 
-    unsigned char mUnk00[0x10];     // +0x00, never used
+    // The name is in LastWorld_tools.rso, whose debug symbols have it behind the members of ModelChunk; the size of the
+    // record fits one member with four letters.
+    struct Name {
+        const char* name;  // +0x00
+    };
+
+    ChunkHeader mHeader;     // +0x00
     Vector3 mMin;                   // +0x10: bounding box
     Vector3 mMax;                   // +0x1C
     int mVertexCount;               // +0x28 (0x80470D40)
@@ -114,7 +119,7 @@ public:
     int mNodeCount;                 // +0x44 (0x80091CEC)
     NodeChunk** mNodes;             // +0x48: one per node (0x805686F4)
     NodeCRCTableEntry* mNodeCRCTable;  // +0x4C: one per node, in the order of the CRCs (0x800A09D0)
-    const char* mMaterialNames[1];  // +0x50: mMaterialCount entries
+    Name mMaterialNames[1];         // +0x50: mMaterialCount entries
 };
 
 }  // namespace atn

@@ -289,15 +289,15 @@ void Em209SmallGolem::PlayModelEfp() {
     if (!mModelEfpPlaying) {
         if (mEfp) {
             atn::eff::nbEffGroup(mEfp.get(), 0);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
             atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
         if (mMainArms != 0) {
             atn::eff::nbEffGroup(&mUc051aEfp, 0);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
             atn::EffectManager::instance_->PlayEfp(mUc051aEfp, mMainArms->GetModelBase(), 1.0f);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
         mModelEfpPlaying = 1;
     }

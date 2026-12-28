@@ -120,28 +120,32 @@ public:
     };
 
     // Menu folder "DebugCamera".
+    // The names of the members are those of the texts, without the "m" of other classes: the size of the record in the
+    // debug symbols of LastWorld_tools.rso fits only like this.
     struct DebugCameraParam {
-        float mNearClip;     // +0x00
-        float mFarClip;      // +0x04
-        float mAngleOfView;  // +0x08
-        float mMoveSpeed;    // +0x0C
-        float mZRot;         // +0x10
+        float nearClip;      // +0x00
+        float farClip;       // +0x04
+        float angleOfView;   // +0x08
+        float moveSpeed;     // +0x0C
+        float zRot;          // +0x10
     };
 
     // Menu folder "SceneDebug": what the scene debug display draws.
+    // The names of the members are those of the texts, without the "m" of other classes: the size of the record in the
+    // debug symbols of LastWorld_tools.rso fits only like this.
     struct SceneConfig {
-        int mEnabled;           // +0x00
-        int mMovePoint;         // +0x04
-        int mHidePoint;         // +0x08
-        int mWarpPoint;         // +0x0C
-        int mInteractionPoint;  // +0x10
-        int mAttentionPoint;    // +0x14
-        int mEventBox;          // +0x18
-        int mEventSphere;       // +0x1C
-        int mAIArea;            // +0x20
-        int mGimmick;           // +0x24
-        int mCameraBox;         // +0x28
-        int mBgmBox;            // +0x2C
+        int enabled;            // +0x00
+        int movePoint;          // +0x04
+        int hidePoint;          // +0x08
+        int warpPoint;          // +0x0C
+        int interactionPoint;   // +0x10
+        int attentionPoint;     // +0x14
+        int eventBox;           // +0x18
+        int eventSphere;        // +0x1C
+        int aiArea;             // +0x20
+        int gimmick;            // +0x24
+        int cameraBox;          // +0x28
+        int bgmBox;             // +0x2C
     };
 
     // Menu folder "Player".
@@ -271,14 +275,16 @@ public:
     };
 
     // Menu folder "Surround".
+    // The names of the members are those of the texts, without the "m" of other classes: the size of the record in the
+    // debug symbols of LastWorld_tools.rso fits only like this.
     struct SurroundConfig {
-        int mEnabled;              // +0x00
-        int mMode;                 // +0x04
-        float mPlayerDamageRatio;  // +0x08
-        float mEnemyDamageRatio;   // +0x0C
-        float mForceRatio;         // +0x10
-        float mBattleWaitRatio;    // +0x14
-        float mMoveSpeedRatio;     // +0x18
+        int enabled;               // +0x00
+        int mode;                  // +0x04
+        float playerDamageRatio;   // +0x08
+        float enemyDamageRatio;    // +0x0C
+        float forceRatio;          // +0x10
+        float battleWaitRatio;     // +0x14
+        float moveSpeedRatio;      // +0x18
     };
 
     // Menu folder "UI".
@@ -322,27 +328,29 @@ public:
     };
 
     // People who run in the chase (ChaserNpc.cpp), from the "ch" columns of the same file.
+    // The names of the members are those of the texts, without the "m" of other classes: the size of the record in the
+    // debug symbols of LastWorld_tools.rso fits only like this.
     struct ChaseNpcConfig {
         ChaseNpcConfig();  // 0x80184AD4
 
-        int mDrawDebugInfo;        // +0x00
-        float mWalkSpeed;          // +0x04
-        float mMinSpeed;           // +0x08
-        float mMaxSpeed;           // +0x0C
-        float mAcceleration;       // +0x10
-        int mRunToWalkFrames;      // +0x14
-        float mRunToWalkDistance;  // +0x18
-        float mSeeRunDistance;     // +0x1C
-        float mMinRunDistance;     // +0x20
-        float mRunStopDistance;    // +0x24
-        float mCatchDistance;      // +0x28
-        int mCatchRest;            // +0x2C
-        float mNearVisDistance;    // +0x30
-        float mNearVisAngle;       // +0x34
-        float mDeceleration;       // +0x38
-        int mDecelerationFrames;   // +0x3C
-        int mRunnerHit;            // +0x40
-        int mPlayerHit;            // +0x44
+        int drawDebugInfo;         // +0x00
+        float walkSpeed;           // +0x04
+        float minSpeed;            // +0x08
+        float maxSpeed;            // +0x0C
+        float acceleration;        // +0x10
+        int runToWalkFrames;       // +0x14
+        float runToWalkDistance;   // +0x18
+        float seeRunDistance;      // +0x1C
+        float minRunDistance;      // +0x20
+        float runStopDistance;     // +0x24
+        float catchDistance;       // +0x28
+        int catchRest;             // +0x2C
+        float nearVisDistance;     // +0x30
+        float nearVisAngle;        // +0x34
+        float deceleration;        // +0x38
+        int decelerationFrames;    // +0x3C
+        int runnerHit;             // +0x40
+        int playerHit;             // +0x44
     };
 
     // Menu folder "Title".

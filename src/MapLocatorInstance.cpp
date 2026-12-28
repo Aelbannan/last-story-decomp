@@ -18,7 +18,7 @@ MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorNode&
     matrix.PreMultiply(atn::EulerMatrix(rotation));
     matrix.PreMultiply(atn::TransMatrix(locator.mPosition));
     mInstance.SetMatrix(matrix);
-    const atn::LocatorParam* param = locator.mParam;
+    const atn::LocatorInstance* param = locator.mParam;
     mInstance.SetLightMapRect(param->mLightMapOffset, param->mLightMapScale);
     mNameCrc = atn::crc32(locator.mName);
 }
@@ -42,7 +42,7 @@ MapLocatorInstance::MapLocatorInstance(const char* name, const atn::LocatorEx& l
     matrix.PreMultiply(atn::EulerMatrix(rotation));
     matrix.PreMultiply(atn::TransMatrix(locator.mPosition));
     mInstance.SetMatrix(matrix);
-    const atn::LocatorParam* param = locator.mParam;
+    const atn::LocatorInstance* param = locator.mParam;
     mInstance.SetLightMapRect(param->mLightMapOffset, param->mLightMapScale);
     mNameCrc = atn::crc32(locator.mName);
 }

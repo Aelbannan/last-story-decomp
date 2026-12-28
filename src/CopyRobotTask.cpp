@@ -170,15 +170,15 @@ void CopyRobotTask::SetCopyMode(int mode) {
         return;
     }
     mCopyMode = mode;
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     if (mCopyMode == COPY_MIRROR || mCopyMode == COPY_DOPPEL_GANGER) {
         atn::eff::nbEffGroup(this, 100);
         atn::EffectManager::instance_->PlayEfp(mBu016Efp, &mModel, 1.0f);
         if (mCopyMode == COPY_MIRROR) {
-            atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT_ONLY);
-            atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::Emitter::FLAG_REFLECT);
+            atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::NB_EMIT::FLAG_REFLECT_ONLY);
+            atn::EffectManager::instance_->GroupSetFlag(this, 100, atn::eff::NB_EMIT::FLAG_REFLECT);
         }
     }
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
 }

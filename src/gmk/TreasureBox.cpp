@@ -167,10 +167,10 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         break;
     case STATE_CLOSED:
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         if (mModel.GetMotion(2) != 0) {
             mModel.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
         } else {
@@ -198,7 +198,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
                 (Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0) |
                 db::TreasureBoxParam::FLAG_ALWAYS);
             if (mItemIndex >= 0) {
-                const db::TBItem& entry = boxParam->mItems[mItemIndex];
+                const db::TBItem& entry = boxParam->mItems[mItemIndex].mItem;
                 itemId = entry.mItemId;
                 num = entry.mNum;
                 mUseSlot = ItemSlot::HasSeveralItems(mTreasure->mTreasureBoxId, 0, 1);

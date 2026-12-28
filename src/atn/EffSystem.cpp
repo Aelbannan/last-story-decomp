@@ -26,7 +26,7 @@ static const EffFile* sFile;      // 0x8087F360
 static const void* sKey;          // 0x8087F364
 static int sSkipSteps;            // 0x8087F368, steps that a new emitter does at once
 static int sSkipStepsBase;        // 0x8087F36C
-static unsigned int sCurrentInfoId;       // 0x8087F370, name descriptive, for Emitter::mInfoId
+static unsigned int sCurrentInfoId;       // 0x8087F370, name descriptive, for NB_EMIT::mInfoId
 
 static float sStep = 1.0f;        // 0x8087DBE0, frames of the current step
 static int sFullStep = 1;         // 0x8087DBE4, 0 while the step does not complete a frame
@@ -88,50 +88,50 @@ inline void ClampColor(Color& color) {
     }
 }
 
-inline int GetIndex(const EffectSub* sub, const EffectParam* param) {
+inline int GetIndex(const NB_EFF* sub, const EffectParam* param) {
     return param - sub->mParams;
 }
 
-inline bool HasCurve(const EffectSub* sub, int index, unsigned int flag) {
+inline bool HasCurve(const NB_EFF* sub, int index, unsigned int flag) {
     return (sub->mCurveFlags[index] & flag) == flag;
 }
 // Which parts of the color have curves: 0 none, 1 one half, 2 the color and the alpha.
-inline int GetColorCurves(const EffectSub* sub, int index) {
+inline int GetColorCurves(const NB_EFF* sub, int index) {
     bool hasColor = HasCurve(sub, index, 0x10);
     bool hasAlpha = HasCurve(sub, index, 0x20);
     return hasColor + hasAlpha;
 }
 
-inline bool IsGroup(const EfpInstance* efp, const void* key, int group) {
-    return efp->mKey == key && (efp->mGroup == group || group == GROUP_ANY);
+inline bool IsGroup(const EffLightData* light, const void* key, int group) {
+    return light->mKey == key && (light->mGroup == group || group == GROUP_ANY);
 }
 
-int IsDrawn(const Emitter* emitter, int drawGroup);  // 0x8022D328, name descriptive
+int IsDrawn(const NB_EMIT* emitter, int drawGroup);  // 0x8022D328, name descriptive
 // 0x8022D790, name descriptive
 int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int life, int* randomFrame, int frame);
-void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
+void DrawParticle(NB_EMIT* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
                   Scene* scene);  // 0x8022DD1C, name descriptive
 // 0x80230780, name descriptive
-int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float share);
-void ExtendRadius(Emitter* emitter, const NB_PTCL* particle);  // 0x80230F3C, name descriptive
+int InitParticle(const NB_EFF* sub, NB_EMIT* emitter, const EffectParam* param, NB_PTCL* particle, float share);
+void ExtendRadius(NB_EMIT* emitter, const NB_PTCL* particle);  // 0x80230F3C, name descriptive
 void ApplyOrbit(NB_PTCL* particle);  // 0x80231508, name descriptive
-void UpdateParticles(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matrix);  // 0x80231754, name descriptive
-int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
+void UpdateParticles(NB_EMIT* emitter, NB_PTCL* particle, const Matrix3x4* matrix);  // 0x80231754, name descriptive
+int UpdateParticle(const NB_EMIT* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
                    const Matrix3x4* matrix, int isNew);  // 0x8023193C, name descriptive
 // 0x8023329C, name descriptive
-float CalcCurve(int kind, int index, const EffectSub* sub, float time, float value, int multiply);
+float CalcCurve(int kind, int index, const NB_EFF* sub, float time, float value, int multiply);
 // 0x80233348, name descriptive
-void CalcStartPosition(Vector3* position, NB_PTCL* particle, int index, const Emitter* emitter);
+void CalcStartPosition(Vector3* position, NB_PTCL* particle, int index, const NB_EMIT* emitter);
 // 0x802334E0, name descriptive
-void CalcStartRotation(Vector3* rotation, NB_PTCL* particle, int index, const Emitter* emitter);
+void CalcStartRotation(Vector3* rotation, NB_PTCL* particle, int index, const NB_EMIT* emitter);
 // 0x80233678, name descriptive
-void CalcStartSize(Vector3* size, NB_PTCL* particle, int index, const Emitter* emitter);
+void CalcStartSize(Vector3* size, NB_PTCL* particle, int index, const NB_EMIT* emitter);
 // 0x80233810, name descriptive
-void CalcStartOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter);
+void CalcStartOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const NB_EMIT* emitter);
 // 0x802339A8, name descriptive
-void CalcStartVelocity(Vector3* velocity, NB_PTCL* particle, int index, const Emitter* emitter);
+void CalcStartVelocity(Vector3* velocity, NB_PTCL* particle, int index, const NB_EMIT* emitter);
 // 0x80233B40, name descriptive
-void CalcStartColor(Color* color, NB_PTCL* particle, int index, const Emitter* emitter);
+void CalcStartColor(Color* color, NB_PTCL* particle, int index, const NB_EMIT* emitter);
 void InitRandom(NB_PTCL* particle, const EffectParam* param);  // 0x80233D74, name descriptive
 
 // Inlined in 0x8022B850; the name is descriptive.
@@ -144,15 +144,15 @@ inline void NB_EFF_DIRECTOR::InitParticles() {
 }
 
 // 0x8022B850
-void NB_EFF_DIRECTOR::Create(int emitterNum, int particleNum, int efpNum) {
+void NB_EFF_DIRECTOR::Create(int emitterNum, int particleNum, int lightNum) {
     mEmitterNum = emitterNum;
-    mEmitters = new (MEMORY_TAG_7, "", "", 0) Emitter[emitterNum];
+    mEmitters = new (MEMORY_TAG_7, "", "", 0) NB_EMIT[emitterNum];
     mParticleNum = particleNum;
     mParticles = new (MEMORY_TAG_7, "", "", 0) NB_PTCL[particleNum];
-    mEfpNum = efpNum;
-    mEfps = new (MEMORY_TAG_7, "", "", 0) EfpInstance[efpNum];
+    mLightNum = lightNum;
+    mLights = new (MEMORY_TAG_7, "", "", 0) EffLightData[lightNum];
     CreateTrails(288);
-    InitLists(&mUsedEmitters, &mFreeEmitters, mEmitters, sizeof(Emitter), mEmitterNum);
+    InitLists(&mUsedEmitters, &mFreeEmitters, mEmitters, sizeof(NB_EMIT), mEmitterNum);
     InitParticles();
 }
 
@@ -181,10 +181,10 @@ void NB_EFF_DIRECTOR::Destroy() {
     }
     mFreeParticles = 0;
     mUsedParticles = 0;
-    if (mEfps != 0) {
-        delete[] mEfps;
-        mEfps = 0;
-        mEfpNum = 0;
+    if (mLights != 0) {
+        delete[] mLights;
+        mLights = 0;
+        mLightNum = 0;
     }
 }
 
@@ -196,9 +196,9 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
     director->mVertexNum = 0;
     director->mModelNum = 0;
     director->mUsedLayers = 0;
-    Emitter* emitter = director->GetFirstEmitter();
+    NB_EMIT* emitter = director->GetFirstEmitter();
     while (emitter != 0) {
-        Emitter* next = static_cast<Emitter*>(emitter->mNext);
+        NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
         if (emitter->mDelete != 0) {
             NB_PTCL* particle = static_cast<NB_PTCL*>(emitter->mParticles);
             while (particle != 0) {
@@ -210,7 +210,7 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
                 director->mUsedParticleNum++;
                 particle = nextParticle;
             }
-            emitter->mFlags &= ~(Emitter::FLAG_READY | 1);
+            emitter->mFlags &= ~(NB_EMIT::FLAG_READY | 1);
             MoveToList(&director->mUsedEmitters, &director->mFreeEmitters, emitter);
             director->mUsedEmitterNum++;
         } else {
@@ -248,8 +248,8 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
                 particle = nextParticle;
             }
             emitter->mRadius = emitter->mNextRadius;
-            emitter->mFlags |= Emitter::FLAG_READY;
-            emitter->mFlags &= ~Emitter::FLAG_SEEN;
+            emitter->mFlags |= NB_EMIT::FLAG_READY;
+            emitter->mFlags &= ~NB_EMIT::FLAG_SEEN;
             switch (emitter->mParam->mFlags & EffectParam::FLAG_LAYER_MASK) {
                 case EffectParam::FLAG_LAYER_1:
                     director->mUsedLayers |= 1;
@@ -261,7 +261,7 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
                     director->mUsedLayers |= 4;
                     break;
             }
-            if ((emitter->mFlags & Emitter::FLAG_REFLECT) == Emitter::FLAG_REFLECT) {
+            if ((emitter->mFlags & NB_EMIT::FLAG_REFLECT) == NB_EMIT::FLAG_REFLECT) {
                 director->mUsedLayers |= 8;
             }
             director->mUsedEmitterNum++;
@@ -271,9 +271,9 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
     // Keeps 128 particles free: every third one of the effects that may lose some is taken away.
     if (director->mUsedParticleNum >= director->mParticleNum - 128) {
         int freed = 0;
-        Emitter* emitter = director->GetFirstEmitter();
+        NB_EMIT* emitter = director->GetFirstEmitter();
         while (emitter != 0) {
-            if ((emitter->mFlags & Emitter::FLAG_THIN_OUT) == Emitter::FLAG_THIN_OUT) {
+            if ((emitter->mFlags & NB_EMIT::FLAG_THIN_OUT) == NB_EMIT::FLAG_THIN_OUT) {
                 NB_PTCL* particle = static_cast<NB_PTCL*>(emitter->mParticles);
                 int i = 0;
                 while (particle != 0) {
@@ -292,7 +292,7 @@ void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
                     }
                 }
             }
-            emitter = static_cast<Emitter*>(emitter->mNext);
+            emitter = static_cast<NB_EMIT*>(emitter->mNext);
             if (director->mUsedParticleNum - freed < director->mParticleNum - 128) {
                 break;
             }
@@ -382,14 +382,14 @@ void NB_EFF_DIRECTOR::Update(float step) {
         } else {
             step -= 1.0f;
         }
-        Emitter* emitter = GetFirstEmitter();
+        NB_EMIT* emitter = GetFirstEmitter();
         float currentStep = sStep;
         while (emitter != 0) {
             sStep = currentStep * emitter->mStepScale;
-            if ((emitter->mFlags & Emitter::FLAG_STOPPED) == Emitter::FLAG_STOPPED || emitter->mDelete != 0 ||
-                ((emitter->mFlags & Emitter::FLAG_STOP_UNSEEN) == Emitter::FLAG_STOP_UNSEEN &&
-                 (emitter->mFlags & Emitter::FLAG_SEEN) != Emitter::FLAG_SEEN)) {
-                emitter = static_cast<Emitter*>(emitter->mNext);
+            if ((emitter->mFlags & NB_EMIT::FLAG_STOPPED) == NB_EMIT::FLAG_STOPPED || emitter->mDelete != 0 ||
+                ((emitter->mFlags & NB_EMIT::FLAG_STOP_UNSEEN) == NB_EMIT::FLAG_STOP_UNSEEN &&
+                 (emitter->mFlags & NB_EMIT::FLAG_SEEN) != NB_EMIT::FLAG_SEEN)) {
+                emitter = static_cast<NB_EMIT*>(emitter->mNext);
                 continue;
             }
             Vector3 position = emitter->mPosition;
@@ -398,9 +398,9 @@ void NB_EFF_DIRECTOR::Update(float step) {
             position = position - emitter->mPosition;  // not used
             Emit(emitter, emitter->mParam, &sMatrix);
             UpdateParticles(emitter, static_cast<NB_PTCL*>(emitter->mParticles), &sMatrix);
-            Emitter* next = static_cast<Emitter*>(emitter->mNext);
+            NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
             if ((emitter->mEmitState & 0x7F) == 0 && emitter->mParticles == 0) {
-                Emitter::Kill(emitter);
+                NB_EMIT::Kill(emitter);
             } else {
                 emitter->mTime += sStep;
                 if (emitter->mTime >= emitter->mLocator.mLife && emitter->mLocator.mLife >= 0) {
@@ -415,9 +415,9 @@ void NB_EFF_DIRECTOR::Update(float step) {
 }
 
 // 0x8022D328: is it drawn in the current layer.
-int IsDrawn(const Emitter* emitter, int drawGroup) {
-    if ((emitter->mFlags & Emitter::FLAG_HIDDEN) == Emitter::FLAG_HIDDEN ||
-        (emitter->mFlags & Emitter::FLAG_READY) != Emitter::FLAG_READY) {
+int IsDrawn(const NB_EMIT* emitter, int drawGroup) {
+    if ((emitter->mFlags & NB_EMIT::FLAG_HIDDEN) == NB_EMIT::FLAG_HIDDEN ||
+        (emitter->mFlags & NB_EMIT::FLAG_READY) != NB_EMIT::FLAG_READY) {
         return 0;
     }
     if (emitter->mDrawGroup != drawGroup) {
@@ -427,7 +427,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
     unsigned int layer = flags & EffectParam::FLAG_LAYER_MASK;
     switch (RenderManager::instance_->GetLayerNo()) {
         case RenderManager::LAYER_REFLECT:
-            if ((emitter->mFlags & Emitter::FLAG_REFLECT) != Emitter::FLAG_REFLECT) {
+            if ((emitter->mFlags & NB_EMIT::FLAG_REFLECT) != NB_EMIT::FLAG_REFLECT) {
                 return 0;
             }
             if ((flags & EffectParam::FLAG_SCREEN_MASK) == EffectParam::FLAG_WARP ||
@@ -436,7 +436,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
             }
             break;
         case RenderManager::LAYER_3D_OBJECT:
-            if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
+            if ((emitter->mFlags & NB_EMIT::FLAG_REFLECT_ONLY) == NB_EMIT::FLAG_REFLECT_ONLY) {
                 return 0;
             }
             if (layer != EffectParam::FLAG_LAYER_1) {
@@ -444,7 +444,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
             }
             break;
         case RenderManager::LAYER_2D_OBJECT:
-            if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
+            if ((emitter->mFlags & NB_EMIT::FLAG_REFLECT_ONLY) == NB_EMIT::FLAG_REFLECT_ONLY) {
                 return 0;
             }
             if (layer != EffectParam::FLAG_LAYER_2) {
@@ -452,7 +452,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
             }
             break;
         case RenderManager::LAYER_DEBUG:
-            if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
+            if ((emitter->mFlags & NB_EMIT::FLAG_REFLECT_ONLY) == NB_EMIT::FLAG_REFLECT_ONLY) {
                 return 0;
             }
             if (layer != EffectParam::FLAG_LAYER_MASK) {
@@ -460,7 +460,7 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
             }
             break;
         default:
-            if ((emitter->mFlags & Emitter::FLAG_REFLECT_ONLY) == Emitter::FLAG_REFLECT_ONLY) {
+            if ((emitter->mFlags & NB_EMIT::FLAG_REFLECT_ONLY) == NB_EMIT::FLAG_REFLECT_ONLY) {
                 return 0;
             }
             if (layer != 0) {
@@ -474,13 +474,13 @@ int IsDrawn(const Emitter* emitter, int drawGroup) {
 // 0x8022D478
 void NB_EFF_DIRECTOR::DrawParticles(int drawGroup) {
     const Camera& camera = RenderManager::instance_->GetCamera();
-    Emitter* emitter = GetFirstEmitter();
+    NB_EMIT* emitter = GetFirstEmitter();
     while (mBusy != 0) {
     }
     mBusy = 1;
     Matrix3x4 view = camera.mViewMtx;
     Matrix3x4 inverseView = camera.mInverseViewMtx;
-    for (; emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
+    for (; emitter != 0; emitter = static_cast<NB_EMIT*>(emitter->mNext)) {
         if (emitter->mParticles == 0 || !IsDrawn(emitter, drawGroup)) {
             continue;
         }
@@ -511,7 +511,7 @@ void NB_EFF_DIRECTOR::DrawParticles(int drawGroup) {
                 scene = RenderManager::instance_->GetScene();
             }
         }
-        emitter->mFlags |= Emitter::FLAG_SEEN;
+        emitter->mFlags |= NB_EMIT::FLAG_SEEN;
         for (NB_PTCL* particle = static_cast<NB_PTCL*>(emitter->mParticles); particle != 0;
              particle = static_cast<NB_PTCL*>(particle->mNext)) {
             if ((particle->mFlags & NB_PTCL::FLAG_READY) == NB_PTCL::FLAG_READY) {
@@ -587,7 +587,7 @@ int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int 
 }
 
 // 0x8022DA70: makes a new particle; share is its place among the particles made together, 0 to 1. Nothing uses it.
-NB_PTCL* NB_EFF_DIRECTOR::CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param,
+NB_PTCL* NB_EFF_DIRECTOR::CreateParticle(const NB_EFF* sub, NB_EMIT* emitter, const EffectParam* param,
                                          float share) {
     NB_PTCL* particle = static_cast<NB_PTCL*>(TakeFree(&emitter->mParticles, &mFreeParticles, 0));
     if (particle == 0) {
@@ -617,7 +617,7 @@ NB_PTCL* NB_EFF_DIRECTOR::CreateParticle(const EffectSub* sub, Emitter* emitter,
 }
 
 // 0x8022DD1C: puts a particle into the drawing lists.
-void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
+void DrawParticle(NB_EMIT* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
                   Scene* scene) {
     const EffectParam* param = emitter->mParam;
     if ((param->mDistanceFlags & EffectParam::DISTANCE_FLAG_HIDE) != 0) {
@@ -626,12 +626,12 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
             return;
         }
     }
-    if ((emitter->mFlags & Emitter::FLAG_FADE_NEAR) == Emitter::FLAG_FADE_NEAR) {
+    if ((emitter->mFlags & NB_EMIT::FLAG_FADE_NEAR) == NB_EMIT::FLAG_FADE_NEAR) {
         particle->mDrawFlags |= DRAW_FADE_NEAR;
     } else {
         particle->mDrawFlags &= ~DRAW_FADE_NEAR;
     }
-    if ((emitter->mFlags & Emitter::FLAG_FADE_FAR) == Emitter::FLAG_FADE_FAR) {
+    if ((emitter->mFlags & NB_EMIT::FLAG_FADE_FAR) == NB_EMIT::FLAG_FADE_FAR) {
         particle->mDrawFlags |= DRAW_FADE_FAR;
     } else {
         particle->mDrawFlags &= ~DRAW_FADE_FAR;
@@ -837,7 +837,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
 }
 
 // 0x8022FAC4
-int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, const void* source,
+int NB_EFF_DIRECTOR::Play(const NB_EFF* sub, int index, unsigned int type, const void* source,
                         const Vector3* position, const Vector3* rotation, float scale, const Color* color,
                         unsigned int flags, int life) {
     if (sub == 0) {
@@ -870,12 +870,12 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
     if (sLastId > 100000) {
         sLastId = 1;
     }
-    Emitter* firstEmitter = 0;
+    NB_EMIT* firstEmitter = 0;
     for (int i = first; i < last; i++) {
         if (sub->mParamEnabled[i] == 0) {
             continue;
         }
-        Emitter* emitter = static_cast<Emitter*>(TakeFree(&mUsedEmitters, &mFreeEmitters, 0));
+        NB_EMIT* emitter = static_cast<NB_EMIT*>(TakeFree(&mUsedEmitters, &mFreeEmitters, 0));
         if (emitter == 0) {
             continue;
         }
@@ -884,10 +884,10 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
         }
         emitter->mFlags = 1;
         if (mFadeNear != 0) {
-            emitter->mFlags |= Emitter::FLAG_FADE_NEAR;
+            emitter->mFlags |= NB_EMIT::FLAG_FADE_NEAR;
         }
         if (mFadeFar != 0) {
-            emitter->mFlags |= Emitter::FLAG_FADE_FAR;
+            emitter->mFlags |= NB_EMIT::FLAG_FADE_FAR;
         }
         emitter->mTime = 0.0f;
         emitter->mSub = sub;
@@ -920,16 +920,16 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
         }
     }
     if (firstEmitter != 0) {
-        for (unsigned int i = 0; i < sub->mEfpNum; i++) {
-            if (sub->mEfpEnabled[i] == 0) {
+        for (unsigned int i = 0; i < sub->mLightNum; i++) {
+            if (sub->mLightEnabled[i] == 0) {
                 continue;
             }
-            for (int j = 0; j < mEfpNum; j++) {
-                if (mEfps[j].mSub == 0) {
-                    mEfps[j].Start(this, firstEmitter, i);
-                    mEfps[j].mFile = sFile;
-                    mEfps[j].SetKey(sKey, sGroup);
-                    mEfps[j].mInfoId = sCurrentInfoId;
+            for (int j = 0; j < mLightNum; j++) {
+                if (mLights[j].mSub == 0) {
+                    mLights[j].Start(this, firstEmitter, i);
+                    mLights[j].mFile = sFile;
+                    mLights[j].SetKey(sKey, sGroup);
+                    mLights[j].mInfoId = sCurrentInfoId;
                     break;
                 }
             }
@@ -939,7 +939,7 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
 }
 
 // 0x80230034
-void NB_EFF_DIRECTOR::ReduceByDistance(const Emitter* emitter, const EffectParam* param, const Matrix3x4* matrix,
+void NB_EFF_DIRECTOR::ReduceByDistance(const NB_EMIT* emitter, const EffectParam* param, const Matrix3x4* matrix,
                                        int* time,
                          int* interval, int* num) {
     int newTime = *time;
@@ -976,7 +976,7 @@ void NB_EFF_DIRECTOR::ReduceByDistance(const Emitter* emitter, const EffectParam
 }
 
 // 0x802301EC: moves an effect and makes its new particles.
-void NB_EFF_DIRECTOR::Emit(Emitter* emitter, const EffectParam* param, const Matrix3x4* matrix) {
+void NB_EFF_DIRECTOR::Emit(NB_EMIT* emitter, const EffectParam* param, const Matrix3x4* matrix) {
     if ((emitter->mEmitState & 0x7F) == 0) {
         return;
     }
@@ -1038,7 +1038,7 @@ void NB_EFF_DIRECTOR::Emit(Emitter* emitter, const EffectParam* param, const Mat
 }
 
 // 0x80230780: gives a new particle its first values.
-int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float share) {
+int InitParticle(const NB_EFF* sub, NB_EMIT* emitter, const EffectParam* param, NB_PTCL* particle, float share) {
     if (sub->mEntries[param->mEntry].mKind == EffectEntry::KIND_MODEL) {
         particle->mModel = sub->mResources[param->mEntry].mModel;
         particle->mLife = param->mLife;
@@ -1130,7 +1130,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
     if ((param->mFlags & EffectParam::FLAG_NO_CLAMP) == 0) {
         ClampColor(particle->mColor);
     }
-    const EffectSub* curves = emitter->mSub;
+    const NB_EFF* curves = emitter->mSub;
     if (HasCurve(curves, index, CURVE_FLAG_TEXTURE_TRANS)) {
         particle->mTextureTransU = CalcCurve(CURVE_TEXTURE_TRANS, index, curves, 0.0f, 0.0f, 0);
         particle->mTextureTransV = CalcCurve(CURVE_TEXTURE_TRANS + 1, index, curves, 0.0f, 0.0f, 0);
@@ -1196,7 +1196,7 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
 }
 
 // 0x80230F3C: makes the radius of the effect large enough for a particle.
-void ExtendRadius(Emitter* emitter, const NB_PTCL* particle) {
+void ExtendRadius(NB_EMIT* emitter, const NB_PTCL* particle) {
     const EffectEntry* entry = particle->mEntry;
     const EffectParam* param = emitter->mParam;
     float radius;
@@ -1273,7 +1273,7 @@ void ApplyOrbit(NB_PTCL* particle) {
 }
 
 // 0x80231754: moves the particles of an effect.
-void UpdateParticles(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matrix) {
+void UpdateParticles(NB_EMIT* emitter, NB_PTCL* particle, const Matrix3x4* matrix) {
     const EffectParam* param = emitter->mParam;
     for (; particle != 0; particle = static_cast<NB_PTCL*>(particle->mNext)) {
         Vector3 oldPosition = particle->mPosition;
@@ -1297,7 +1297,7 @@ void UpdateParticles(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* matri
 }
 
 // 0x8023193C: one step of a particle. Returns 1 when it has ended.
-int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
+int UpdateParticle(const NB_EMIT* emitter, const EffectParam* param, NB_PTCL* particle, const Vector3* oldPosition,
                    const Matrix3x4* matrix, int isNew) {
     if (particle->mLife > 0.0f && particle->mLife <= particle->mTime && param->mLife != 0) {
         return 1;
@@ -1316,11 +1316,11 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         return 0;
     }
     int index = GetIndex(emitter->mSub, param);
-    const EffectSub* sub = emitter->mSub;
+    const NB_EFF* sub = emitter->mSub;
     float bounce;
     float rate = particle->mTime / particle->mLife;
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & EffectSub::FIXED_ROTATION) != EffectSub::FIXED_ROTATION) {
+    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & NB_EFF::FIXED_ROTATION) != NB_EFF::FIXED_ROTATION) {
         if (HasCurve(sub, index, CURVE_FLAG_ROTATION)) {
             int multiply = param->mRotationMul & 1;
             particle->mRotation.x =
@@ -1355,7 +1355,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
     ApplyOrbit(particle);
 
     if (sub->mFixedFlags == 0 ||
-        (sub->mFixedFlags[index] & EffectSub::FIXED_ORBIT_RADIUS) != EffectSub::FIXED_ORBIT_RADIUS) {
+        (sub->mFixedFlags[index] & NB_EFF::FIXED_ORBIT_RADIUS) != NB_EFF::FIXED_ORBIT_RADIUS) {
         if (HasCurve(sub, index, CURVE_FLAG_ORBIT_RADIUS)) {
             particle->mOrbitRadius = CalcCurve(CURVE_ORBIT_RADIUS, index, sub, rate, particle->mRandomOrbitRadius, 0);
             particle->mOrbitRadius *= emitter->mScale;
@@ -1368,7 +1368,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
     }
 
     if (sub->mFixedFlags == 0 ||
-        (sub->mFixedFlags[index] & EffectSub::FIXED_ORBIT_ROTATION) != EffectSub::FIXED_ORBIT_ROTATION) {
+        (sub->mFixedFlags[index] & NB_EFF::FIXED_ORBIT_ROTATION) != NB_EFF::FIXED_ORBIT_ROTATION) {
         if (HasCurve(sub, index, CURVE_FLAG_ORBIT_ROTATION)) {
             int multiply = param->mOrbitMul & 1;
             particle->mOrbitRotation.x =
@@ -1395,7 +1395,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         }
     }
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & EffectSub::FIXED_VELOCITY) != EffectSub::FIXED_VELOCITY) {
+    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & NB_EFF::FIXED_VELOCITY) != NB_EFF::FIXED_VELOCITY) {
         if (HasCurve(sub, index, CURVE_FLAG_VELOCITY)) {
             int multiply = param->mVelocityMul & 1;
             particle->mVelocity.x =
@@ -1475,7 +1475,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         }
     }
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & EffectSub::FIXED_SIZE) != EffectSub::FIXED_SIZE) {
+    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & NB_EFF::FIXED_SIZE) != NB_EFF::FIXED_SIZE) {
         if (HasCurve(sub, index, CURVE_FLAG_SIZE)) {
             int multiply = param->mSizeMul & 1;
             particle->mScale.x = CalcCurve(CURVE_SIZE, index, sub, rate, particle->mRandomScale.x, multiply);
@@ -1498,7 +1498,7 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
         }
     }
 
-    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & EffectSub::FIXED_COLOR) != EffectSub::FIXED_COLOR) {
+    if (sub->mFixedFlags == 0 || (sub->mFixedFlags[index] & NB_EFF::FIXED_COLOR) != NB_EFF::FIXED_COLOR) {
         int multiply = param->mColorMul & 1;
         switch (GetColorCurves(sub, index)) {
             case 0:
@@ -1560,8 +1560,8 @@ void SetSkipSteps(int steps) {
 }
 
 // 0x802328EC: lets an effect run ahead.
-void NB_EFF_DIRECTOR::SkipSteps(Emitter* emitter, int num) {
-    if (emitter == 0 || (emitter->mFlags & Emitter::FLAG_STOPPED) == Emitter::FLAG_STOPPED || emitter->mDelete != 0) {
+void NB_EFF_DIRECTOR::SkipSteps(NB_EMIT* emitter, int num) {
+    if (emitter == 0 || (emitter->mFlags & NB_EMIT::FLAG_STOPPED) == NB_EMIT::FLAG_STOPPED || emitter->mDelete != 0) {
         return;
     }
     for (int i = 0; i < num; i++) {
@@ -1572,7 +1572,7 @@ void NB_EFF_DIRECTOR::SkipSteps(Emitter* emitter, int num) {
         Emit(emitter, emitter->mParam, &sMatrix);
         UpdateParticles(emitter, static_cast<NB_PTCL*>(emitter->mParticles), &sMatrix);
         if ((emitter->mEmitState & 0x7F) == 0 && emitter->mParticles == 0) {
-            Emitter::Kill(emitter);
+            NB_EMIT::Kill(emitter);
             return;
         }
         emitter->mTime += sStep;
@@ -1591,17 +1591,17 @@ void SetFile(const EffFile* file) {
 
 // 0x80232ACC
 void NB_EFF_DIRECTOR::StopFile(const EffFile* file) {
-    Emitter* emitter = GetFirstEmitter();
+    NB_EMIT* emitter = GetFirstEmitter();
     while (emitter != 0) {
-        Emitter* next = static_cast<Emitter*>(emitter->mNext);
+        NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
         if (emitter->mFile == file) {
-            Emitter::Kill(emitter);
+            NB_EMIT::Kill(emitter);
         }
         emitter = next;
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        if (mEfps[i].mFile == file) {
-            mEfps[i].Clear();
+    for (int i = 0; i < mLightNum; i++) {
+        if (mLights[i].mFile == file) {
+            mLights[i].Clear();
         }
     }
 }
@@ -1627,8 +1627,8 @@ int NB_EFF_DIRECTOR::GroupCheck(const void* key, int group) const {
     if (group == -1) {
         return 0;
     }
-    for (const Emitter* emitter = GetFirstEmitter(); emitter != 0;
-         emitter = static_cast<const Emitter*>(emitter->mNext)) {
+    for (const NB_EMIT* emitter = GetFirstEmitter(); emitter != 0;
+         emitter = static_cast<const NB_EMIT*>(emitter->mNext)) {
         if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             return 1;
         }
@@ -1641,18 +1641,18 @@ int NB_EFF_DIRECTOR::SkipGroup(const void* key, int group, int num) {
     if (group == -1) {
         return 0;
     }
-    Emitter* emitter = GetFirstEmitter();
+    NB_EMIT* emitter = GetFirstEmitter();
     while (emitter != 0) {
-        Emitter* next = static_cast<Emitter*>(emitter->mNext);
+        NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
         if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             SkipSteps(emitter, num);
         }
         emitter = next;
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
-        if (IsGroup(efp, key, group)) {
-            efp->mTime += num;
+    for (int i = 0; i < mLightNum; i++) {
+        EffLightData* light = &mLights[i];
+        if (IsGroup(light, key, group)) {
+            light->mTime += num;
         }
     }
     return 1;
@@ -1661,12 +1661,12 @@ int NB_EFF_DIRECTOR::SkipGroup(const void* key, int group, int num) {
 // 0x80232D04: ends the effects of a group, at once or after the particles that exist. Returns their number.
 int NB_EFF_DIRECTOR::GroupClear(const void* key, int group, int stop) {
     int count = 0;
-    Emitter* emitter = GetFirstEmitter();
+    NB_EMIT* emitter = GetFirstEmitter();
     while (emitter != 0) {
-        Emitter* next = static_cast<Emitter*>(emitter->mNext);
+        NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
         if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             if (stop == 0) {
-                Emitter::Kill(emitter);
+                NB_EMIT::Kill(emitter);
             } else {
                 emitter->mEmitState &= 0x80;
             }
@@ -1674,13 +1674,13 @@ int NB_EFF_DIRECTOR::GroupClear(const void* key, int group, int stop) {
         }
         emitter = next;
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
-        if (efp->mKey == key && (group == efp->mGroup || group == GROUP_ANY)) {
+    for (int i = 0; i < mLightNum; i++) {
+        EffLightData* light = &mLights[i];
+        if (light->mKey == key && (group == light->mGroup || group == GROUP_ANY)) {
             if (stop == 0) {
-                efp->Clear();
+                light->Clear();
             } else {
-                efp->Stop();
+                light->Stop();
             }
             count++;
         }
@@ -1690,39 +1690,39 @@ int NB_EFF_DIRECTOR::GroupClear(const void* key, int group, int stop) {
 
 // 0x80232E48: ends all effects.
 void NB_EFF_DIRECTOR::KillAll() {
-    Emitter* emitter = GetFirstEmitter();
+    NB_EMIT* emitter = GetFirstEmitter();
     while (emitter != 0) {
-        Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        Emitter::Kill(emitter);
+        NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
+        NB_EMIT::Kill(emitter);
         emitter = next;
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        mEfps[i].Clear();
+    for (int i = 0; i < mLightNum; i++) {
+        mLights[i].Clear();
     }
 }
 
 // 0x80232ED4
 void NB_EFF_DIRECTOR::KillKind(int kind) {
-    Emitter* emitter = GetFirstEmitter();
+    NB_EMIT* emitter = GetFirstEmitter();
     while (emitter != 0) {
-        Emitter* next = static_cast<Emitter*>(emitter->mNext);
+        NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
         if (emitter->mKind == kind) {
-            Emitter::Kill(emitter);
+            NB_EMIT::Kill(emitter);
         }
         emitter = next;
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        if (kind == mEfps[i].mKind) {
-            mEfps[i].Clear();
+    for (int i = 0; i < mLightNum; i++) {
+        if (kind == mLights[i].mKind) {
+            mLights[i].Clear();
         }
     }
 }
 
 // 0x80232F84
 void NB_EFF_DIRECTOR::StepKind(int kind) {
-    Emitter* emitter = GetFirstEmitter();
+    NB_EMIT* emitter = GetFirstEmitter();
     while (emitter != 0) {
-        Emitter* next = static_cast<Emitter*>(emitter->mNext);
+        NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
         if (emitter->mKind == kind) {
             SkipSteps(emitter, 1);
         }
@@ -1735,15 +1735,15 @@ int NB_EFF_DIRECTOR::GroupSetFlag(const void* key, int group, unsigned int flags
     if (group == -1) {
         return 0;
     }
-    for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
+    for (NB_EMIT* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<NB_EMIT*>(emitter->mNext)) {
         if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mFlags |= flags;
         }
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
-        if (efp->mKey == key && (group == efp->mGroup || group == GROUP_ANY)) {
-            efp->mFlags |= flags;
+    for (int i = 0; i < mLightNum; i++) {
+        EffLightData* light = &mLights[i];
+        if (light->mKey == key && (group == light->mGroup || group == GROUP_ANY)) {
+            light->mFlags |= flags;
         }
     }
     return 1;
@@ -1754,15 +1754,15 @@ int NB_EFF_DIRECTOR::GroupClrFlag(const void* key, int group, unsigned int flags
     if (group == -1) {
         return 0;
     }
-    for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
+    for (NB_EMIT* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<NB_EMIT*>(emitter->mNext)) {
         if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mFlags &= ~flags;
         }
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
-        if (efp->mKey == key && (group == efp->mGroup || group == GROUP_ANY)) {
-            efp->mFlags &= ~flags;
+    for (int i = 0; i < mLightNum; i++) {
+        EffLightData* light = &mLights[i];
+        if (light->mKey == key && (group == light->mGroup || group == GROUP_ANY)) {
+            light->mFlags &= ~flags;
         }
     }
     return 1;
@@ -1770,7 +1770,7 @@ int NB_EFF_DIRECTOR::GroupClrFlag(const void* key, int group, unsigned int flags
 
 // 0x80233158
 void NB_EFF_DIRECTOR::GroupSetColor(const void* key, int group, const Color& color) {
-    for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
+    for (NB_EMIT* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<NB_EMIT*>(emitter->mNext)) {
         if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mColor = color;
         }
@@ -1779,23 +1779,23 @@ void NB_EFF_DIRECTOR::GroupSetColor(const void* key, int group, const Color& col
 
 // 0x802331B0
 void NB_EFF_DIRECTOR::GroupSetSpeed(const void* key, int group, const Vector3& speed) {
-    for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
+    for (NB_EMIT* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<NB_EMIT*>(emitter->mNext)) {
         if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mSpeed = speed;
         }
     }
-    EfpInstance* efp;
-    for (int i = 0; i < mEfpNum; i++) {
-        efp = &mEfps[i];
-        if (IsGroup(efp, key, group)) {
-            efp->mSpeed = speed;
+    EffLightData* light;
+    for (int i = 0; i < mLightNum; i++) {
+        light = &mLights[i];
+        if (IsGroup(light, key, group)) {
+            light->mSpeed = speed;
         }
     }
 }
 
 // 0x80233260
 void NB_EFF_DIRECTOR::GroupSetStepScale(const void* key, int group, float scale) {
-    for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
+    for (NB_EMIT* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<NB_EMIT*>(emitter->mNext)) {
         if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mStepScale = scale;
         }
@@ -1803,7 +1803,7 @@ void NB_EFF_DIRECTOR::GroupSetStepScale(const void* key, int group, float scale)
 }
 
 // 0x8023329C: value of a curve at a time, with a constant added to it or multiplied by it.
-float CalcCurve(int kind, int index, const EffectSub* sub, float time, float value, int multiply) {
+float CalcCurve(int kind, int index, const NB_EFF* sub, float time, float value, int multiply) {
     float result = 0.0f;
     const EffectCurveKey* keys = sub->mCurves[index].mCurves[kind].mKeys;
     unsigned int num = sub->mCurves[index].mCurves[kind].mNum;
@@ -1825,8 +1825,8 @@ float CalcCurve(int kind, int index, const EffectSub* sub, float time, float val
 }
 
 // 0x80233348: first position of a particle
-void CalcStartPosition(Vector3* position, NB_PTCL* particle, int index, const Emitter* emitter) {
-    const EffectSub* sub = emitter->mSub;
+void CalcStartPosition(Vector3* position, NB_PTCL* particle, int index, const NB_EMIT* emitter) {
+    const NB_EFF* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
     if (HasCurve(sub, index, CURVE_FLAG_POSITION)) {
         position->x = CalcCurve(CURVE_POSITION, index, sub, 0.0f, 0.0f, 0);
@@ -1861,8 +1861,8 @@ void CalcStartPosition(Vector3* position, NB_PTCL* particle, int index, const Em
 }
 
 // 0x802334E0: first rotation
-void CalcStartRotation(Vector3* rotation, NB_PTCL* particle, int index, const Emitter* emitter) {
-    const EffectSub* sub = emitter->mSub;
+void CalcStartRotation(Vector3* rotation, NB_PTCL* particle, int index, const NB_EMIT* emitter) {
+    const NB_EFF* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
     if (HasCurve(sub, index, CURVE_FLAG_ROTATION)) {
         rotation->x = CalcCurve(CURVE_ROTATION, index, sub, 0.0f, 0.0f, 0);
@@ -1897,8 +1897,8 @@ void CalcStartRotation(Vector3* rotation, NB_PTCL* particle, int index, const Em
 }
 
 // 0x80233678: first size
-void CalcStartSize(Vector3* size, NB_PTCL* particle, int index, const Emitter* emitter) {
-    const EffectSub* sub = emitter->mSub;
+void CalcStartSize(Vector3* size, NB_PTCL* particle, int index, const NB_EMIT* emitter) {
+    const NB_EFF* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
     if (HasCurve(sub, index, CURVE_FLAG_SIZE)) {
         size->x = CalcCurve(CURVE_SIZE, index, sub, 0.0f, 0.0f, 0);
@@ -1933,8 +1933,8 @@ void CalcStartSize(Vector3* size, NB_PTCL* particle, int index, const Emitter* e
 }
 
 // 0x80233810: first value of NB_PTCL::mOrbitRotation
-void CalcStartOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const Emitter* emitter) {
-    const EffectSub* sub = emitter->mSub;
+void CalcStartOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const NB_EMIT* emitter) {
+    const NB_EFF* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
     if (HasCurve(sub, index, CURVE_FLAG_ORBIT_ROTATION)) {
         value->x = CalcCurve(CURVE_ORBIT_ROTATION, index, sub, 0.0f, 0.0f, 0);
@@ -1969,8 +1969,8 @@ void CalcStartOrbitRotation(Vector3* value, NB_PTCL* particle, int index, const 
 }
 
 // 0x802339A8: first velocity
-void CalcStartVelocity(Vector3* velocity, NB_PTCL* particle, int index, const Emitter* emitter) {
-    const EffectSub* sub = emitter->mSub;
+void CalcStartVelocity(Vector3* velocity, NB_PTCL* particle, int index, const NB_EMIT* emitter) {
+    const NB_EFF* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
     if (HasCurve(sub, index, CURVE_FLAG_VELOCITY)) {
         velocity->x = CalcCurve(CURVE_VELOCITY, index, sub, 0.0f, 0.0f, 0);
@@ -2005,8 +2005,8 @@ void CalcStartVelocity(Vector3* velocity, NB_PTCL* particle, int index, const Em
 }
 
 // 0x80233B40: first color
-void CalcStartColor(Color* color, NB_PTCL* particle, int index, const Emitter* emitter) {
-    const EffectSub* sub = emitter->mSub;
+void CalcStartColor(Color* color, NB_PTCL* particle, int index, const NB_EMIT* emitter) {
+    const NB_EFF* sub = emitter->mSub;
     const EffectParam* param = emitter->mParam;
     switch (GetColorCurves(sub, index)) {
         case 0:
@@ -2094,10 +2094,10 @@ unsigned int GetEffectId() {
     return sCurrentInfoId;
 }
 
-// 0x802346BC: is there an effect with the given upper half of Emitter::mInfoId.
+// 0x802346BC: is there an effect with the given upper half of NB_EMIT::mInfoId.
 int NB_EFF_DIRECTOR::HasEffect(unsigned int id) const {
-    for (const Emitter* emitter = GetFirstEmitter(); emitter != 0;
-         emitter = static_cast<const Emitter*>(emitter->mNext)) {
+    for (const NB_EMIT* emitter = GetFirstEmitter(); emitter != 0;
+         emitter = static_cast<const NB_EMIT*>(emitter->mNext)) {
         if ((emitter->mInfoId & 0xFFFF0000) == id) {
             return 1;
         }
@@ -2107,55 +2107,55 @@ int NB_EFF_DIRECTOR::HasEffect(unsigned int id) const {
 
 // 0x802346F0
 void NB_EFF_DIRECTOR::SetFlagsById(unsigned int id, unsigned int flags) {
-    for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
+    for (NB_EMIT* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<NB_EMIT*>(emitter->mNext)) {
         if (emitter->mInfoId == id) {
             emitter->mFlags |= flags;
         }
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
-        if (efp->mInfoId == id) {
-            efp->mFlags |= flags;
+    for (int i = 0; i < mLightNum; i++) {
+        EffLightData* light = &mLights[i];
+        if (light->mInfoId == id) {
+            light->mFlags |= flags;
         }
     }
 }
 
 // 0x80234764
 void NB_EFF_DIRECTOR::SetSpeedById(unsigned int id, const Vector3& speed) {
-    for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
+    for (NB_EMIT* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<NB_EMIT*>(emitter->mNext)) {
         if (emitter->mInfoId == id) {
             emitter->mSpeed = speed;
         }
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
-        if (efp->mInfoId == id) {
-            efp->mSpeed = speed;
+    for (int i = 0; i < mLightNum; i++) {
+        EffLightData* light = &mLights[i];
+        if (light->mInfoId == id) {
+            light->mSpeed = speed;
         }
     }
 }
 
 // 0x802347DC
 void NB_EFF_DIRECTOR::StopById(unsigned int id, int stop) {
-    Emitter* emitter = GetFirstEmitter();
+    NB_EMIT* emitter = GetFirstEmitter();
     while (emitter != 0) {
-        Emitter* next = static_cast<Emitter*>(emitter->mNext);
+        NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
         if (emitter->mInfoId == id) {
             if (stop == 0) {
-                Emitter::Kill(emitter);
+                NB_EMIT::Kill(emitter);
             } else {
                 emitter->mEmitState &= 0x80;
             }
         }
         emitter = next;
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
-        if (efp->mInfoId == id) {
+    for (int i = 0; i < mLightNum; i++) {
+        EffLightData* light = &mLights[i];
+        if (light->mInfoId == id) {
             if (stop == 0) {
-                efp->Clear();
+                light->Clear();
             } else {
-                efp->Stop();
+                light->Stop();
             }
         }
     }
@@ -2163,40 +2163,40 @@ void NB_EFF_DIRECTOR::StopById(unsigned int id, int stop) {
 
 // 0x802348E4
 void NB_EFF_DIRECTOR::SetFlagsByNumber(unsigned int id, unsigned int flags) {
-    for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
+    for (NB_EMIT* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<NB_EMIT*>(emitter->mNext)) {
         if (emitter->mId == id) {
             emitter->mFlags |= flags;
         }
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
-        if (efp->mId == id) {
-            efp->mFlags |= flags;
+    for (int i = 0; i < mLightNum; i++) {
+        EffLightData* light = &mLights[i];
+        if (light->mId == id) {
+            light->mFlags |= flags;
         }
     }
 }
 
 // 0x80234958
 void NB_EFF_DIRECTOR::StopByNumber(unsigned int id, int stop) {
-    Emitter* emitter = GetFirstEmitter();
+    NB_EMIT* emitter = GetFirstEmitter();
     while (emitter != 0) {
-        Emitter* next = static_cast<Emitter*>(emitter->mNext);
+        NB_EMIT* next = static_cast<NB_EMIT*>(emitter->mNext);
         if (emitter->mId == id) {
             if (stop == 0) {
-                Emitter::Kill(emitter);
+                NB_EMIT::Kill(emitter);
             } else {
                 emitter->mEmitState &= 0x80;
             }
         }
         emitter = next;
     }
-    for (int i = 0; i < mEfpNum; i++) {
-        EfpInstance* efp = &mEfps[i];
-        if (efp->mId == id) {
+    for (int i = 0; i < mLightNum; i++) {
+        EffLightData* light = &mLights[i];
+        if (light->mId == id) {
             if (stop == 0) {
-                efp->Clear();
+                light->Clear();
             } else {
-                efp->Stop();
+                light->Stop();
             }
         }
     }

@@ -3,6 +3,7 @@
 #define ATN_OCCLUDERCHUNK_H
 
 #include "atn/AABB.h"
+#include "atn/ChunkHeader.h"
 
 namespace atn {
 
@@ -48,7 +49,8 @@ struct StreamAttribute {
 
 // The attributes of the vertices of a mesh (MeshChunk) or of one list of vertex data (StreamChunk).
 struct StreamDescriptorChunk {
-    unsigned char mUnk00[0x18];    // +0x00, never used
+    ChunkHeader mHeader;           // +0x00
+    unsigned char mUnk10[8];       // +0x10, never used
     int mAttributeNum;             // +0x18
     StreamAttribute* mAttributes;  // +0x1C
 };
@@ -56,7 +58,7 @@ struct StreamDescriptorChunk {
 // One list of vertex data, element of ModelChunk::mStreams.
 class StreamChunk {
 public:
-    unsigned char mUnk00[0x10];            // +0x00, never used
+    ChunkHeader mHeader;                   // +0x00
     const char* mName;                     // +0x10
     const StreamDescriptorChunk* mDescriptor;  // +0x14
     unsigned char mUnk18[4];               // +0x18, never used
@@ -67,7 +69,7 @@ public:
 class OccluderChunk {
 public:
     struct Part {
-        unsigned char mUnk00[0x10];      // +0x00, never used
+        ChunkHeader mHeader;             // +0x00
         const char* mName;               // +0x10
         int mNodeNo;                     // +0x14: node that moves it, -1 for none
         int mMeshNo;                     // +0x18: mesh with the vertices
@@ -75,7 +77,7 @@ public:
         const unsigned short* mIndices;  // +0x20
     };
 
-    unsigned char mUnk00[0x10];  // +0x00, never used
+    ChunkHeader mHeader;         // +0x00
     int mPartCount;              // +0x10
     Part** mParts;               // +0x14
 };
@@ -92,7 +94,8 @@ public:
         unsigned short mOwnCount;    // +0x26
     };
 
-    unsigned char mUnk00[0x14];       // +0x00, never used
+    ChunkHeader mHeader;              // +0x00
+    unsigned char mUnk10[4];          // +0x10, never used
     Node* mNodes;                     // +0x14
     unsigned char mUnk18[4];          // +0x18, never used
     const unsigned short* mIndices;   // +0x1C: three for each triangle

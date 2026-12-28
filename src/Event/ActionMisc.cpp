@@ -79,7 +79,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         atn::ModelBase* model = actor->GetModel();
         const atn::Matrix3x4* matrix = actor->GetNodeMatrix(nodeId);
         atn::crc32("[weapon]");  // the game does not use the result
-        atn::EffectManager::instance_->mDirector.mKind = atn::eff::Emitter::KIND_EVENT;
+        atn::EffectManager::instance_->mDirector.mKind = atn::eff::NB_EMIT::KIND_EVENT;
         if (effect->GetType() == EffectData::TYPE_EFF) {
             const atn::EffFile* eff = effect->GetEff();
             atn::eff::nbEffGroup(sequence, (int)action);
@@ -94,7 +94,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
             atn::eff::nbEffGroup(sequence, (int)action);
             atn::EffectManager::instance_->PlayEfp(*efp, model, offset, rotation, scale);
         }
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         break;
     }
     case MODE_END:
@@ -115,9 +115,9 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         }
         if ((action->GetLength() > 0 && isContinued == 0) || (isContinued != 0 && continueType == CONTINUE_STOP)) {
             int stop = action->GetParamInt(11);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_EVENT);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_EVENT);
             atn::EffectManager::instance_->GroupClear(sequence, group, stop == 0);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
         break;
     }

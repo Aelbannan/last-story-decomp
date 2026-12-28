@@ -12,13 +12,13 @@ typedef struct MEMiHeapHead;
 typedef void* (*MEMAllocatorAllocFunc)(struct MEMAllocator* allocator, u32 size);
 typedef void (*MEMAllocatorFreeFunc)(struct MEMAllocator* allocator, void* block);
 
-typedef struct MEMAllocatorFuncs {
+typedef struct MEMAllocatorFunc {
     MEMAllocatorAllocFunc allocFunc; // at 0x0
     MEMAllocatorFreeFunc freeFunc;   // at 0x4
-} MEMAllocatorFuncs;
+} MEMAllocatorFunc;
 
 typedef struct MEMAllocator {
-    const MEMAllocatorFuncs* funcs; // at 0x0
+    const MEMAllocatorFunc* funcs; // at 0x0
     struct MEMiHeapHead* heap;             // at 0x4
     u32 heapParam1;                 // at 0x8
     u32 heapParam2;                 // at 0xC

@@ -97,7 +97,7 @@ void OpenBoard::Execute() {
     if (fabsf(targetFrame - mModel.GetMotionFrame(0)) > 0.01f) {
         if (atn::EffectManager::instance_ != 0 &&
             !atn::EffectManager::instance_->GroupCheck(this, 0) &&
-            mEfp.mData != 0) {
+            mEfp.mCore != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         }

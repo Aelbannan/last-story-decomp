@@ -1309,10 +1309,10 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
         switch (matrix.mMappingType) {
         case TEX_MATRIX_MAPPING_MODEL:
             if (fixedCoords == 0) {
-                GXSetTexCoordGen2(coords[i], (GXTexGenType)gen.mType, (GXTexGenSrc)gen.mSource, gen.mMatrix, GX_FALSE,
+                GXSetTexCoordGen2(coords[i], gen.mType, gen.mSource, gen.mMatrix, GX_FALSE,
                                   GX_PTIDENTITY);
             } else {
-                GXSetTexCoordGen2(coords[i], (GXTexGenType)gen.mType, (GXTexGenSrc)gen.mSource, GX_IDENTITY, GX_FALSE,
+                GXSetTexCoordGen2(coords[i], gen.mType, gen.mSource, GX_IDENTITY, GX_FALSE,
                                   matrixId);
                 matrixId += 3;
             }
@@ -1321,7 +1321,7 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
         case TEX_MATRIX_MAPPING_LIGHT:
         case TEX_MATRIX_MAPPING_HALF_VECTOR:
         case TEX_MATRIX_MAPPING_CAMERA:
-            GXSetTexCoordGen2(coords[i], (GXTexGenType)gen.mType, (GXTexGenSrc)gen.mSource, gen.mMatrix,
+            GXSetTexCoordGen2(coords[i], gen.mType, gen.mSource, gen.mMatrix,
                               matrix.mMappingType != TEX_MATRIX_MAPPING_CAMERA, matrixId);
             matrixId += 3;
             break;
@@ -1333,8 +1333,8 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
     if (material->mIndCount > 0) {
         for (int i = 0; i < material->mIndCount; i++) {
             MaterialIndirectStage ind = material->mIndStages[i];
-            GXSetIndTexOrder((GXIndTexStageID)i, coords[ind.mTexCoord], (GXTexMapID)ind.mTexture);
-            GXSetIndTexCoordScale((GXIndTexStageID)i, (GXIndTexScale)ind.mScaleS, (GXIndTexScale)ind.mScaleT);
+            GXSetIndTexOrder((GXIndTexStageID)i, coords[ind.mTexCoord], ind.mTexture);
+            GXSetIndTexCoordScale((GXIndTexStageID)i, ind.mScaleS, ind.mScaleT);
         }
     }
     for (int i = 0; i < 3; i++) {
@@ -1364,24 +1364,24 @@ void GraphicsDevice::SetMaterialStages(const MaterialChunk* material, int flags,
         if (stage.mTexMap == GX_TEXMAP_NULL || stage.mTexCoord == GX_TEXCOORD_NULL) {
             GXSetTevOrder(stageId, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, channel);
         } else {
-            GXSetTevOrder(stageId, coords[stage.mTexCoord], (GXTexMapID)stage.mTexMap, channel);
+            GXSetTevOrder(stageId, coords[stage.mTexCoord], stage.mTexMap, channel);
         }
-        GXSetTevSwapMode(stageId, (GXTevSwapSel)stage.mRasSwap, (GXTevSwapSel)stage.mTexSwap);
-        GXSetTevColorIn(stageId, (GXTevColorArg)stage.mColor.mIn[0], (GXTevColorArg)stage.mColor.mIn[1],
-                        (GXTevColorArg)stage.mColor.mIn[2], (GXTevColorArg)stage.mColor.mIn[3]);
-        GXSetTevKColorSel(stageId, (GXTevKColorSel)stage.mColor.mKonstSel);
-        GXSetTevColorOp(stageId, (GXTevOp)stage.mColor.mOp, (GXTevBias)stage.mColor.mBias,
-                        (GXTevScale)stage.mColor.mScale, stage.mColor.mClamp, (GXTevRegID)stage.mColor.mReg);
-        GXSetTevAlphaIn(stageId, (GXTevAlphaArg)stage.mAlpha.mIn[0], (GXTevAlphaArg)stage.mAlpha.mIn[1],
-                        (GXTevAlphaArg)stage.mAlpha.mIn[2], (GXTevAlphaArg)stage.mAlpha.mIn[3]);
-        GXSetTevKAlphaSel(stageId, (GXTevKAlphaSel)stage.mAlpha.mKonstSel);
-        GXSetTevAlphaOp(stageId, (GXTevOp)stage.mAlpha.mOp, (GXTevBias)stage.mAlpha.mBias,
-                        (GXTevScale)stage.mAlpha.mScale, stage.mAlpha.mClamp, (GXTevRegID)stage.mAlpha.mReg);
-        GXSetTevIndirect(stageId, (GXIndTexStageID)stage.mIndirect.mStage, (GXIndTexFormat)stage.mIndirect.mFormat,
-                         (GXIndTexBiasSel)stage.mIndirect.mBias, (GXIndTexMtxID)stage.mIndirect.mMatrix,
-                         (GXIndTexWrap)stage.mIndirect.mWrapS, (GXIndTexWrap)stage.mIndirect.mWrapT,
+        GXSetTevSwapMode(stageId, stage.mRasSwap, stage.mTexSwap);
+        GXSetTevColorIn(stageId, stage.mColor.mIn[0], stage.mColor.mIn[1],
+                        stage.mColor.mIn[2], stage.mColor.mIn[3]);
+        GXSetTevKColorSel(stageId, stage.mColor.mKonstSel);
+        GXSetTevColorOp(stageId, stage.mColor.mOp, stage.mColor.mBias,
+                        stage.mColor.mScale, stage.mColor.mClamp, stage.mColor.mReg);
+        GXSetTevAlphaIn(stageId, stage.mAlpha.mIn[0], stage.mAlpha.mIn[1],
+                        stage.mAlpha.mIn[2], stage.mAlpha.mIn[3]);
+        GXSetTevKAlphaSel(stageId, stage.mAlpha.mKonstSel);
+        GXSetTevAlphaOp(stageId, stage.mAlpha.mOp, stage.mAlpha.mBias,
+                        stage.mAlpha.mScale, stage.mAlpha.mClamp, stage.mAlpha.mReg);
+        GXSetTevIndirect(stageId, stage.mIndirect.mStage, stage.mIndirect.mFormat,
+                         stage.mIndirect.mBias, stage.mIndirect.mMatrix,
+                         stage.mIndirect.mWrapS, stage.mIndirect.mWrapT,
                          stage.mIndirect.mAddPrev, stage.mIndirect.mUtcLod,
-                         (GXIndTexAlphaSel)stage.mIndirect.mAlphaSel);
+                         stage.mIndirect.mAlphaSel);
     }
 
     TevState state(material, fixedCoords);

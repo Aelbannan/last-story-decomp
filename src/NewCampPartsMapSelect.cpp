@@ -1372,7 +1372,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
             MapParam* param = FindParam(AREA_MAP_ID + i);
             if (param != 0 && param->mPart != 0) {
                 atn::EffectManager::instance_->mDirector.mDrawGroup = 1;
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CAMP);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CAMP);
                 atn::eff::nbEffGroup(this, 1);
                 atn::Vector3 rotation = mEffectRot[i];
                 atn::Vector3 position = param->mPart->GetInstance()->mMtx.GetTranslation();
@@ -1383,7 +1383,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
                     rotation = atn::Vector3(0.0f, (float)M_PI, 0.0f);
                     atn::EffectManager::instance_->PlayEfp(mWayEfp, position, rotation, 1.0f);
                 }
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
                 atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
             }
         }

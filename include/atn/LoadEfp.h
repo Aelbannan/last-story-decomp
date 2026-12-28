@@ -9,8 +9,9 @@
 
 namespace atn {
 
-// Contents of an effect set file, sizeof 0x14. All names are descriptive.
-class EfpData {
+// Contents of an effect set file, sizeof 0x14. The name is in LastWorld_tools.rso, whose debug symbols have it as the
+// type of the first member of EfpFile; those of the members are descriptive.
+class EfpCore {
 public:
     // Values of mState. Names descriptive.
     enum {
@@ -40,8 +41,8 @@ public:
         EffFile mFile;          // +0x48
     };
 
-    EfpData();  // 0x8024373C
-    ~EfpData() { Release(); }
+    EfpCore();  // 0x8024373C
+    ~EfpCore() { Release(); }
 
     // 0x802437B4, name descriptive: sets mState to STATE_PARSE; the name is not used
     void StartLoad(const char* name);
@@ -63,7 +64,7 @@ public:
     virtual ~LoadEfp();
     virtual void Setup();
 
-    EfpData mData;  // +0x5C
+    EfpCore mData;  // +0x5C
 };
 
 } // namespace atn

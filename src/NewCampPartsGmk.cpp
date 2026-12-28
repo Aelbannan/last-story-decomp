@@ -115,7 +115,7 @@ void NewCampPartsGmk::Close() {
 void NewCampPartsGmk::StartPageEffects(int pageNo) {
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
     atn::EffectManager::GetInstance()->mDirector.mDrawGroup = 1;
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CAMP);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CAMP);
     atn::eff::nbEffGroup(this, 1);
     GmkPart* part = &mBackParts[pageNo];
     if (part->FindModel() != 0) {
@@ -126,7 +126,7 @@ void NewCampPartsGmk::StartPageEffects(int pageNo) {
         atn::EffectManager::instance_->PlayEfp(mEfps[0], mBackParts[pageNo].mBaseMatrix.GetTranslation(), dir, 1.0f);
     }
     atn::EffectManager::instance_->GroupSkip(this, 1, 30);
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
     atn::EffectManager::instance_->mDirector.mDrawGroup = 0;
 }
 

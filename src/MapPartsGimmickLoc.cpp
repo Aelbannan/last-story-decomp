@@ -151,9 +151,9 @@ void MapPartsGimmickLoc::Execute() {
                                 mBeInfos[i].mScale + GetRandom(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
                                 &mBeInfos[i].mColor, 0, -1, 1);
                 if ((mBeInfos[i].mFlags & BeInfo::FLAG_REFLECT) == BeInfo::FLAG_REFLECT) {
-                    effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::Emitter::FLAG_REFLECT);
+                    effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::NB_EMIT::FLAG_REFLECT);
                 }
-                effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::Emitter::FLAG_THIN_OUT);
+                effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::NB_EMIT::FLAG_THIN_OUT);
                 if (mBeInfos[i].mFrames > 0 || mBeInfos[i].mInterval > 0) {
                     int frames = mBeInfos[i].mFrames;
                     if (mBeInfos[i].mInterval > 0) {
@@ -180,9 +180,9 @@ void MapPartsGimmickLoc::Execute() {
                                     &mBeInfos[i].mColor, 0, -1, 1);
                     effects->SetKind(0);
                     if ((mBeInfos[i].mFlags & BeInfo::FLAG_REFLECT) == BeInfo::FLAG_REFLECT) {
-                        effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::Emitter::FLAG_REFLECT);
+                        effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::NB_EMIT::FLAG_REFLECT);
                     }
-                    effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::Emitter::FLAG_THIN_OUT);
+                    effects->GroupSetFlag(&mBeInfos[i], 0, atn::eff::NB_EMIT::FLAG_THIN_OUT);
                     mBeInfos[i].mWait = mBeInfos[i].mFrames;
                     if (mBeInfos[i].mInterval > 0) {
                         mBeInfos[i].mWait += rand() % (mBeInfos[i].mInterval * 2) - mBeInfos[i].mInterval;
@@ -323,7 +323,7 @@ void MapPartsGimmickLoc::CreateGimmicks() {
                 matrix.PreMultiply(atn::TransMatrix(locator->mPosition + mPosition));
                 mSwings[i]->GetInstance()->SetMatrix(matrix);
                 mSwings[i]->SetLightMap(&mTexture);
-                const atn::LocatorParam* param = locator->mParam;
+                const atn::LocatorInstance* param = locator->mParam;
                 mSwings[i]->GetInstance()->SetLightMapRect(param->mLightMapOffset, param->mLightMapScale);
             }
         }

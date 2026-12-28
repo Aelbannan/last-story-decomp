@@ -1779,11 +1779,11 @@ void EnemyQuarkStand::PlayModelEfp() {
     }
     mModel.SetNodeVisible("op_01_horn_l", 0);
     mModel.SetNodeVisible("op_01_hornlight_l", 0);
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
     atn::eff::nbEffGroup(mEfp.get(), 0);
     atn::EffectManager::instance_->PlayEfp(*mEfp, &mModel, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mBd008bEfp, &mModel, 1.0f);
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
     mModelEfpPlaying = 1;
 }
 

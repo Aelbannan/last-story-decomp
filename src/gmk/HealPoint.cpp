@@ -122,11 +122,11 @@ int HealPoint::ScriptTrigger(ScriptParam* param) {
         StopSkillEffect();
         break;
     case STATE_ON:
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         StartSkillEffect();
         break;
     }

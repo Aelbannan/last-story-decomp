@@ -95,9 +95,9 @@ void MotionObject::Execute() {
             colli.mObject->SetFlags(atn::ColliBase::FLAG_ACTIVE);
         }
         atn::EffectManager::instance_->GroupClear(this, 0, (prevEfp.mFlags & EfpParam::FLAG_EFF_CLEAR_IMMEDIATE) == 0);
-        if (efp.mEfp.mData != 0) {
+        if (efp.mEfp.mCore != 0) {
             if (efp.mEfp.GetEndFrame() <= 0) {
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
             }
             atn::eff::nbEffGroup(this, 0);
             if (mHasModel[mState] != 0) {
@@ -106,10 +106,10 @@ void MotionObject::Execute() {
                 atn::EffectManager::instance_->PlayEfp(efp.mEfp, mPosition, mRotation, mScale.x);
             }
             if ((efp.mFlags & EfpParam::FLAG_EFF_REFLECT) == EfpParam::FLAG_EFF_REFLECT) {
-                atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_REFLECT);
+                atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::NB_EMIT::FLAG_REFLECT);
             }
             if (efp.mEfp.GetEndFrame() <= 0) {
-                atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+                atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
             }
         }
         if (prevColli.mColli != 0) {

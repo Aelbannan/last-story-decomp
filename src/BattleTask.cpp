@@ -1487,12 +1487,12 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
     if (atn::EffectManager::GetInstance()->GroupCheck(&line, 0) == 0) {
         HateLineEff& eff = (type == 1 || type == 3) ? mAttractHateLineEff : mHateLineEff;
         atn::EffectManager::GetInstance()->SetDisableCallback(1);
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_SKILL);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_SKILL);
         atn::EffectManager::GetInstance()->SetGroup(&line, 0);
         atn::EffectManager::GetInstance()->PlayEx(&eff.mLineEff, -1, 5, &line.mLineMatrix, 0, 0, 1.0f, &color, 0, -1,
                                                   1);
         atn::EffectManager::GetInstance()->PlayEx(&eff.mTipEff, -1, 5, &line.mTipMatrix, 0, 0, 1.0f, &color, 0, -1, 1);
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         atn::EffectManager::GetInstance()->SetDisableCallback(0);
     }
 }
@@ -2238,7 +2238,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
     }
     mAttackInfo.mForce *= force;
     if (target->mSurrounded && mAttackInfo.mForce.GetSquareLength() > 0.01f) {
-        mAttackInfo.mForce *= Config::instance_->GetSurround().mForceRatio;
+        mAttackInfo.mForce *= Config::instance_->GetSurround().forceRatio;
         if (mAttackInfo.mForce.GetLength() < 0.11f) {
             mAttackInfo.mForce.Normalize();
             mAttackInfo.mForce *= 0.11f;
@@ -3087,7 +3087,7 @@ bool BattleTask::FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, con
 // 0x8010089C
 bool BattleTask::FindSlashLockOnPoint(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation,
                                       float length, float theta) {
-    atn::static_vector<EnemyTask*, 4>& targets = GameUI::instance_->mSlashTargets;
+    atn::static_vector<CharaTask*, 4>& targets = GameUI::instance_->mSlashTargets;
     float limit;
     float nearest = 2.0f * length;
     int index = -1;
@@ -4718,17 +4718,17 @@ void BattleTask::StopBetoEfp(const atn::ModelBase* model) {
 
 // 0x80107BE8
 void BattleTask::PlayCurseEffect(const CharaTask* chara, const atn::ModelBase* model) {
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
     atn::eff::nbEffGroup(chara, 27);
     atn::EffectManager::instance_->PlayEfp(mCurseEfp, model, 1.0f);
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
 }
 
 // 0x80107CA8
 void BattleTask::StopCurseEffect(const CharaTask* chara, unsigned int stop) {
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
     atn::EffectManager::instance_->GroupClear(chara, 27, stop);
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
 }
 
 // 0x80107CEC

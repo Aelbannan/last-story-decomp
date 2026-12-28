@@ -237,7 +237,7 @@ void ChaseManager::Execute() {
         mArrowMatrix =
             atn::EulerMatrix(rotation).GetPreMultiplied(axisMatrix).GetPreMultiplied(atn::TransMatrix(position));
 
-        atn::EffectManager::instance_->GroupClrFlag(this, 0, atn::eff::Emitter::FLAG_STOPPED);
+        atn::EffectManager::instance_->GroupClrFlag(this, 0, atn::eff::NB_EMIT::FLAG_STOPPED);
         if (distance < 15.0f) {
             if (mEffFrame > 0.5f) {
                 if (atn::EffectManager::instance_->GroupCheck(this, 0)) {

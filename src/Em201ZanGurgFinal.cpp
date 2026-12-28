@@ -205,9 +205,9 @@ void Em201ZanGurgFinal::Execute() {
         if (mExplosionTime == 0) {
             atn::EffectManager::GetInstance()->GroupClear(&mBu033aEfp, 0, 1);
             atn::EffectManager::GetInstance()->SetGroup(&mBu032aEfp, 0);
-            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_CHARA);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
             atn::EffectManager::GetInstance()->PlayEfp(mBu032aEfp, &mModel, 1);
-            atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
     }
     if (mExplosionEfpTime > 0) {
@@ -774,13 +774,13 @@ void Em201ZanGurgFinal::PlayModelEfp() {
     bool play = mEfp && !mModelEfpPlaying;
     if (play) {
         atn::EffectManager::GetInstance()->SetGroup(mEfp.get(), 0);
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_CHARA);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
         atn::EffectManager::GetInstance()->PlayEfp(*mEfp, &mModel, 1);
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         atn::EffectManager::GetInstance()->SetGroup(&mBu032aEfp, 0);
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_CHARA);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
         atn::EffectManager::GetInstance()->PlayEfp(mBu032aEfp, &mModel, 1);
-        atn::EffectManager::GetInstance()->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::GetInstance()->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         mModelEfpPlaying = 1;
     }
 }

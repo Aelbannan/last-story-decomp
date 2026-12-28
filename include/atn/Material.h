@@ -2,6 +2,7 @@
 #ifndef ATN_MATERIAL_H
 #define ATN_MATERIAL_H
 
+#include "atn/ChunkHeader.h"
 #include "atn/Color.h"
 
 #include <revolution/GX.h>
@@ -28,46 +29,47 @@ enum TEVRasterOrder {
     TEV_RASTER_ORDER_ZERO
 };
 
-// TEVStage, TEVStageColor, TEVStageAlpha and TEVStageIndirect are in LastWorld_tools.rso,
-// their members are descriptive.
+// TEVStage, TEVStageColor, TEVStageAlpha and TEVStageIndirect are in LastWorld_tools.rso, the names of their members
+// are descriptive. The enumerations of GX as types of the members here and in the structs below come from the debug
+// symbols there: behind each struct stand those of its members, in this order.
 struct TEVStageColor {
-    int mIn[4];     // +0x00
-    int mKonstSel;  // +0x10
-    int mOp;        // +0x14
-    int mBias;      // +0x18
-    int mScale;     // +0x1C
-    int mClamp;     // +0x20
-    int mReg;       // +0x24
+    GXTevColorArg mIn[4];      // +0x00
+    GXTevKColorSel mKonstSel;  // +0x10
+    GXTevOp mOp;               // +0x14
+    GXTevBias mBias;           // +0x18
+    GXTevScale mScale;         // +0x1C
+    int mClamp;                // +0x20
+    GXTevRegID mReg;           // +0x24
 };
 
 struct TEVStageAlpha {
-    int mIn[4];     // +0x00
-    int mKonstSel;  // +0x10
-    int mOp;        // +0x14
-    int mBias;      // +0x18
-    int mScale;     // +0x1C
-    int mClamp;     // +0x20
-    int mReg;       // +0x24
+    GXTevAlphaArg mIn[4];      // +0x00
+    GXTevKAlphaSel mKonstSel;  // +0x10
+    GXTevOp mOp;               // +0x14
+    GXTevBias mBias;           // +0x18
+    GXTevScale mScale;         // +0x1C
+    int mClamp;                // +0x20
+    GXTevRegID mReg;           // +0x24
 };
 
 struct TEVStageIndirect {
-    int mStage;     // +0x00
-    int mFormat;    // +0x04
-    int mBias;      // +0x08
-    int mMatrix;    // +0x0C
-    int mWrapS;     // +0x10
-    int mWrapT;     // +0x14
-    int mAddPrev;   // +0x18
-    int mUtcLod;    // +0x1C
-    int mAlphaSel;  // +0x20
+    GXIndTexStageID mStage;      // +0x00
+    GXIndTexFormat mFormat;      // +0x04
+    GXIndTexBiasSel mBias;       // +0x08
+    GXIndTexMtxID mMatrix;       // +0x0C
+    GXIndTexWrap mWrapS;         // +0x10
+    GXIndTexWrap mWrapT;         // +0x14
+    int mAddPrev;                // +0x18
+    int mUtcLod;                 // +0x1C
+    GXIndTexAlphaSel mAlphaSel;  // +0x20
 };
 
 struct TEVStage {
     TEVRasterOrder mRasterOrder;  // +0x00
-    int mTexMap;                  // +0x04
-    int mTexCoord;                // +0x08
-    int mRasSwap;                 // +0x0C
-    int mTexSwap;                 // +0x10
+    GXTexMapID mTexMap;           // +0x04
+    GXTexCoordID mTexCoord;       // +0x08
+    GXTevSwapSel mRasSwap;        // +0x0C
+    GXTevSwapSel mTexSwap;        // +0x10
     TEVStageColor mColor;         // +0x14
     TEVStageAlpha mAlpha;         // +0x3C
     TEVStageIndirect mIndirect;   // +0x64
@@ -90,30 +92,31 @@ struct MaterialChannelCtrl {
         }
     }
 
-    GXChannelID mChannel;  // +0x00
-    int mIsLit;            // +0x04
-    int mAmbSrc;           // +0x08: Material::mAmbSrc and mSpecAmbSrc (0x800C4D00)
-    int mMatSrc;           // +0x0C: Material::mMatSrc and mSpecSrc (0x800C4CE0)
-    int mDiffuse;          // +0x10: GXDiffuseFn
-    int mAttenuation;      // +0x14: 0 if the light does not attenuate
+    GXChannelID mChannel;   // +0x00
+    int mIsLit;             // +0x04
+    GXColorSrc mAmbSrc;     // +0x08: Material::mAmbSrc and mSpecAmbSrc (0x800C4D00)
+    GXColorSrc mMatSrc;     // +0x0C: Material::mMatSrc and mSpecSrc (0x800C4CE0)
+    GXDiffuseFn mDiffuse;   // +0x10
+    GXAttnFn mAttenuation;  // +0x14: 0 if the light does not attenuate
 };
 
 // Settings of a texture object, one per texture.
 struct MaterialTextureMap {
-    unsigned char mUnk00[0x1C];  // +0x00, never used
-    int mWrapS;                  // +0x1C
-    int mWrapT;                  // +0x20
-    unsigned char mUnk24[4];     // +0x24, never used
-    int mMinFilter;              // +0x28
-    int mMagFilter;              // +0x2C
+    ChunkHeader mHeader;        // +0x00
+    unsigned char mUnk10[0xC];  // +0x10, never used
+    GXTexWrapMode mWrapS;       // +0x1C
+    GXTexWrapMode mWrapT;       // +0x20
+    unsigned char mUnk24[4];    // +0x24, never used
+    GXTexFilter mMinFilter;     // +0x28
+    GXTexFilter mMagFilter;     // +0x2C
 };
 
 // Arguments of GXSetTexCoordGen2.
 struct MaterialTextureCoord {
-    int mUnk00[4];  // +0x00, never used
-    int mType;      // +0x10
-    int mSource;    // +0x14
-    int mMatrix;    // +0x18
+    ChunkHeader mHeader;  // +0x00
+    GXTexGenType mType;   // +0x10
+    GXTexGenSrc mSource;  // +0x14
+    GXTexMtx mMatrix;     // +0x18
 };
 
 // Kinds of texture coordinates (0x800D5F68).
@@ -127,7 +130,7 @@ enum TexMatrixMappingType {
 
 // Where the texture matrix comes from and what it does.
 struct MaterialTextureMatrix {
-    int mUnk00[4];                      // +0x00, never used
+    ChunkHeader mHeader;                      // +0x00
     TexMatrixMappingType mMappingType;  // +0x10
     int mCameraNo;                      // +0x14: for TEX_MATRIX_MAPPING_CAMERA: > 0 one of the other cameras
     int mUnk18;                         // +0x18: passed to RenderManager::GetTextureMatrix, which does not use it
@@ -149,10 +152,10 @@ struct MaterialIndirectMatrix {
 
 // Arguments of GXSetIndTexOrder and GXSetIndTexCoordScale.
 struct MaterialIndirectStage {
-    int mTexture;   // +0x00
-    int mTexCoord;  // +0x04
-    int mScaleS;    // +0x08
-    int mScaleT;    // +0x0C
+    GXTexMapID mTexture;     // +0x00
+    GXTexCoordID mTexCoord;  // +0x04
+    GXIndTexScale mScaleS;   // +0x08
+    GXIndTexScale mScaleT;   // +0x0C
 };
 
 // Description of a material in a model file, with the texture transforms as the exporter wrote them. The names are
@@ -174,7 +177,7 @@ public:
         int a;  // +0x0C
     };
 
-    unsigned char mUnk000[0x10];             // +0x000, never used
+    ChunkHeader mHeader;                     // +0x000
     const char* mName;                       // +0x010
     GXColor mMatColor;                       // +0x014: Material::mMatColor (0x800C4B24)
     GXColor mAmbColor;                       // +0x018: Material::mAmbColor
@@ -185,7 +188,7 @@ public:
                                              // (0x8009BF3C)
     unsigned char mUnk058[8];                // +0x058, never used
     GXColor mKonstColor;                     // +0x060
-    int mCullMode;                           // +0x064: 2 if the back is not drawn (0x800C4C44)
+    GXCullMode mCullMode;                    // +0x064: 2 if the back is not drawn (0x800C4C44)
     unsigned char mUnk068[0xC];              // +0x068, never used
     int mBlendEnabled;                       // +0x074: blending like mBlendMode 1
     int mUnk078;                             // +0x078, never used
@@ -205,17 +208,19 @@ public:
     SwapTable mSwapTables[4];                // +0x180
     int mStageNum;                           // +0x190
     TEVStage mStages[16];                    // +0x194
-    int mAlphaFunc;                          // +0xA14
+    GXCompare mAlphaFunc;                    // +0xA14: numbered as in the exporter, not as in GX (ToGXCompare)
     int mAlphaRef;                           // +0xA18
-    unsigned char mUnkA1C[0xC];              // +0xA1C, never used
+    GXAlphaOp mAlphaOp;                      // +0xA1C, never used, like the next two
+    GXCompare mAlphaFunc2;                   // +0xA20
+    int mAlphaRef2;                          // +0xA24
     int mDepthTest;                          // +0xA28
-    int mDepthFunc;                          // +0xA2C
+    GXCompare mDepthFunc;                    // +0xA2C: the same
     int mDepthWrite;                         // +0xA30
     unsigned char mUnkA34[4];                // +0xA34, never used
-    int mBlendMode;                          // +0xA38: 1 for blending
-    int mBlendSrc;                           // +0xA3C
-    int mBlendDst;                           // +0xA40
-    unsigned char mUnkA44[4];                // +0xA44, never used
+    GXBlendMode mBlendMode;                  // +0xA38: 1 for blending
+    GXBlendFactor mBlendSrc;                 // +0xA3C: numbered as in the exporter as well (ToGXBlendFactor)
+    GXBlendFactor mBlendDst;                 // +0xA40
+    GXLogicOp mLogicOp;                      // +0xA44, never used
     int mTextureNameNum;                     // +0xA48 (0x80471494)
     const char** mTextureNames;              // +0xA4C
 };

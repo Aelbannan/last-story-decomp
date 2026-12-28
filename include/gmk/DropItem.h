@@ -66,7 +66,7 @@ public:
     ItemSlot mItemSlot;            // +0x19C
 
 private:
-    ItemSlotAnime::List<2> mSlotOk;  // +0x290, ui_slot_ok.d2b and ui_slot_ok_rare.d2b
+    atn::D2A_TaskInstanceGroup<atn::D2A_TaskInstance*, 2> mSlotOk;  // +0x290, ui_slot_ok.d2b and ui_slot_ok_rare.d2b
 
 public:
     unsigned char mOwnerPlayerId;  // +0x29C, player that has it, 0xFF for none (0x804EF0F4)

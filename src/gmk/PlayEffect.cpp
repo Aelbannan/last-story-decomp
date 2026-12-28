@@ -140,7 +140,7 @@ void PlayEffect::UpdateEffect(int mode) {
     mSound.Stop(10, 0);
     PlayEffectElem* elem = &mItems[mode];
     if (mode == 0) {
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
     }
     atn::eff::nbEffGroup(this, 0);
     if (elem->mEff.mData != 0) {
@@ -156,10 +156,10 @@ void PlayEffect::UpdateEffect(int mode) {
         atn::EffectManager::instance_->PlayEfp(elem->mEfp, mPosition, mRotation, 1.0f);
     }
     if ((mEffectFlags & FLAG_EFF_REFLECT) == FLAG_EFF_REFLECT) {
-        atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::Emitter::FLAG_REFLECT);
+        atn::EffectManager::instance_->GroupSetFlag(this, 0, atn::eff::NB_EMIT::FLAG_REFLECT);
     }
     if (mode == 0) {
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
     }
     atn::SoundHandle sound = atn::SE::Play(elem->mName.c_str(), mPosition, 1.0f, 0, -1);
     if (mode == 0) {

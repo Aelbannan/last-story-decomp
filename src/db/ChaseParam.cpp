@@ -55,35 +55,35 @@ void LoadChaseParam() {
         } else if (strcmp(name, "capturedTime") == 0) {
             Config::Order()->GetChase().mCapturedTime = atn::atoi(csv.GetNextCell());
         } else if (strcmp(name, "chWalkSpeed") == 0) {
-            Config::Order()->GetChaseNpc().mWalkSpeed = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().walkSpeed = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chMinSpeed") == 0) {
-            Config::Order()->GetChaseNpc().mMinSpeed = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().minSpeed = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chMaxSpeed") == 0) {
-            Config::Order()->GetChaseNpc().mMaxSpeed = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().maxSpeed = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chRunToWalkFrames") == 0) {
-            Config::Order()->GetChaseNpc().mRunToWalkFrames = atn::atoi(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().runToWalkFrames = atn::atoi(csv.GetNextCell());
         } else if (strcmp(name, "chRunToWalkDistance") == 0) {
-            Config::Order()->GetChaseNpc().mRunToWalkDistance = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().runToWalkDistance = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chSeeRunDistance") == 0) {
-            Config::Order()->GetChaseNpc().mSeeRunDistance = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().seeRunDistance = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chMinRunDistance") == 0) {
-            Config::Order()->GetChaseNpc().mMinRunDistance = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().minRunDistance = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chRunStopDistance") == 0) {
-            Config::Order()->GetChaseNpc().mRunStopDistance = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().runStopDistance = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chCatchDistance") == 0) {
-            Config::Order()->GetChaseNpc().mCatchDistance = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().catchDistance = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chCatchRest") == 0) {
-            Config::Order()->GetChaseNpc().mCatchRest = atn::atoi(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().catchRest = atn::atoi(csv.GetNextCell());
         } else if (strcmp(name, "chAcceleration") == 0) {
-            Config::Order()->GetChaseNpc().mAcceleration = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().acceleration = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chDeceleration") == 0) {
-            Config::Order()->GetChaseNpc().mDeceleration = atn::atof(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().deceleration = atn::atof(csv.GetNextCell());
         } else if (strcmp(name, "chDecelerationFrames") == 0) {
-            Config::Order()->GetChaseNpc().mDecelerationFrames = atn::atoi(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().decelerationFrames = atn::atoi(csv.GetNextCell());
         } else if (strcmp(name, "chRunnerHit") == 0) {
-            Config::Order()->GetChaseNpc().mRunnerHit = atn::atoi(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().runnerHit = atn::atoi(csv.GetNextCell());
         } else if (strcmp(name, "chPlayerHit") == 0) {
-            Config::Order()->GetChaseNpc().mPlayerHit = atn::atoi(csv.GetNextCell());
+            Config::Order()->GetChaseNpc().playerHit = atn::atoi(csv.GetNextCell());
         }
     }
     atn::FileFreeBuffer(data, false);

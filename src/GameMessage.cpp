@@ -187,7 +187,7 @@ bool ReplaceTextValues(std::wstring& text) {
         case L'T': {
             const db::TreasureBoxParam* boxParam = db::GetTreasureBoxParam(value);
             if (boxParam != 0 && boxParam->mItemNum != 0) {
-                const db::TBItem& item = boxParam->mItems[0];
+                const db::TBItem& item = boxParam->mItems[0].mItem;
                 wchar_t name[256];
                 memset(name, 0, sizeof(name));
                 int num = 1;

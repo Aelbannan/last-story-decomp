@@ -344,7 +344,7 @@ void SkillEffect::PlayEff(const atn::EffFile* eff) {
         return;
     }
     atn::EffectManager::instance_->SetDisableCallback(1);
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_SKILL);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_SKILL);
     if (atn::EffectManager::instance_->GroupCheck(&mMatrix, 1) == 0) {
         atn::Vector3 offset(0.0f, 5.0f, 0.0f);
         atn::Sphere sphere;
@@ -355,7 +355,7 @@ void SkillEffect::PlayEff(const atn::EffFile* eff) {
         atn::EffectManager::instance_->PlayEx(eff, -1, 5, &mMatrix, &offset, 0, (1.0f + mRadius) / 15.0f * mScale,
                                               &color, 0, -1, 1);
     }
-    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
     atn::EffectManager::instance_->SetDisableCallback(0);
     mIsAreaEffectShown = 1;
 }

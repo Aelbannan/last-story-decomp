@@ -18,7 +18,7 @@ static const char* const sFileName = "/boot/treasure_box_table.csv";
 enum { NUM_TREASURE_ITEMS = 16 };
 
 static db::TreasureBoxParam* sTreasureBoxParams;
-static db::TBItem* sTBItems;
+static db::TBItemTable* sTBItems;
 static int sTreasureBoxParamNum;
 static int sTBItemNum;
 
@@ -57,7 +57,7 @@ void LoadTreasureBoxParam() {
     } while (csv.NextLine());
 
     sTreasureBoxParams = new (MEMORY_TAG_3, "", "", 0) db::TreasureBoxParam[sTreasureBoxParamNum];
-    sTBItems = new (MEMORY_TAG_3, "", "", 0) db::TBItem[sTBItemNum];
+    sTBItems = new (MEMORY_TAG_3, "", "", 0) db::TBItemTable[sTBItemNum];
 
     csv.SetData(data, size);
     csv.NextLine();
@@ -81,12 +81,12 @@ void LoadTreasureBoxParam() {
                 if (strcmp(cell, "end") == 0) {
                     break;
                 }
-                db::TBItem& item = sTBItems[itemIndex];
+                db::TBItemTable& entry = sTBItems[itemIndex];
                 boxParam.mItemNum++;
-                item.mRate = atn::atof(cell);
+                entry.mRate = atn::atof(cell);
                 csv.GetNextCell();
-                item.mItemId = atoi(csv.GetNextCell());
-                item.mNum = atoi(csv.GetNextCell());
+                entry.mItem.mItemId = atoi(csv.GetNextCell());
+                entry.mItem.mNum = atoi(csv.GetNextCell());
                 itemIndex++;
                 count++;
                 if (count >= NUM_TREASURE_ITEMS) {
@@ -125,7 +125,7 @@ int GetTreasureBoxItem(int* itemId, int* num, int id, unsigned int flags) {
     if (boxParam != 0) {
         int index = boxParam->CalcPatternIndex(flags);
         if (index >= 0) {
-            const db::TBItem& item = boxParam->mItems[index];
+            const db::TBItem& item = boxParam->mItems[index].mItem;
             *itemId = item.mItemId;
             *num = item.mNum;
             return 1;
@@ -201,10 +201,10 @@ int db::TreasureBoxParam::CalcPatternIndex(unsigned int flags) const {
     int result = -1;
     float total = 0.0f;
     for (unsigned int i = 0; i < mItemNum; i++) {
-        const db::TBItem& item = GetItem(i);
+        const db::TBItemTable& entry = GetItem(i);
         float rate;
-        GetRate(item, flags, rate);
-        total += item.mRate * rate;
+        GetRate(entry.mItem, flags, rate);
+        total += entry.mRate * rate;
     }
     if (total > 0.0f) {
         if ((flags & db::TreasureBoxParam::FLAG_ALWAYS) != db::TreasureBoxParam::FLAG_ALWAYS && total < 100.0f) {
@@ -212,10 +212,10 @@ int db::TreasureBoxParam::CalcPatternIndex(unsigned int flags) const {
         }
         float value = (int)(100.0f * (total * RANDOM_RATE())) / 100.0f;
         for (unsigned int i = 0; i < mItemNum; i++) {
-            const db::TBItem& item = GetItem(i);
+            const db::TBItemTable& entry = GetItem(i);
             float rate;
-            GetRate(item, flags, rate);
-            value -= item.mRate * rate;
+            GetRate(entry.mItem, flags, rate);
+            value -= entry.mRate * rate;
             if (value < 0.01f) {
                 result = i;
                 break;

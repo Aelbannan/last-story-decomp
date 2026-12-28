@@ -165,7 +165,7 @@ struct EquipBase {
     unsigned short mArmorEffect : 8;
     unsigned short mUnk04_003F : 6;  // never used
     unsigned int mOptions;            // +0x08, for CostumeEditParam::mOptions (0x80564FA8)
-    Inventory::ColorSet mColors;       // +0x0C
+    CostumeEditParamEx mColors;        // +0x0C
 };
 
 // Message 0x1009 (0x804D8914): one piece of the equipment.

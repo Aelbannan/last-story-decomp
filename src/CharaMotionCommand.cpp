@@ -309,7 +309,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                     break;
                 }
                 if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
-                    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_CHARA);
+                    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_CHARA);
                 }
                 if ((command.mArgument & 1) == 1) {
                     atn::EffectManager::instance_->SetFadeNear(1);
@@ -344,7 +344,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                     atn::EffectManager::instance_->mDirector.mFadeFar = 0;
                 }
                 if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
-                    atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+                    atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
                     mLoopEfp = &data->mEfps[command.mIndex];
                 }
                 played = 1;

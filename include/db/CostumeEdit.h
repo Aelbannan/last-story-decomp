@@ -33,7 +33,7 @@ struct OptionList {
 
 // Colours of the parts from eight palette numbers, one per category.
 // 0x8020C4C8, name descriptive
-void SetPartColors(const Inventory::ColorSet* colors, const db::CostumeEditInfo& info, CostumeEditParam* param);
+void SetPartColors(const CostumeEditParamEx* colors, const db::CostumeEditInfo& info, CostumeEditParam* param);
 // 0x8020C5D4, name descriptive: reads the text file
 void ParseCostumeEditInfo(db::CostumeEditInfo& info, const char* data, unsigned int size);
 // Replaces the textures of the model by coloured ones; without param the colours of the file are used.

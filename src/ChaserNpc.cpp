@@ -54,7 +54,7 @@ void ChaserNpc::Execute() {
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         if (mState != STATE_NONE && mState != STATE_CAUGHT && mCatchRestFrame == 0 &&
             PlayerManager::instance_->GetCharaTop()->GetCtrlModeSub() != CTRL_SUB_CHASE_HOLD &&
-            GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance) {
+            GetPlayerDistance() < Config::instance_->mChaseNpc.catchDistance) {
             SetState(STATE_CAUGHT);
         } else {
             ControlAction();
@@ -79,7 +79,7 @@ void ChaserNpc::UpdateState() {
         ControlAction();
         break;
     case STATE_WAIT:
-        if (GetPlayerDistance() < Config::instance_->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
+        if (GetPlayerDistance() < Config::instance_->mChaseNpc.catchDistance && mCatchRestFrame == 0 &&
             PlayerManager::instance_->GetCharaTop()->GetCtrlModeSub() != CTRL_SUB_CHASE_HOLD) {
             SetState(STATE_CAUGHT);
         } else {
@@ -94,7 +94,7 @@ void ChaserNpc::UpdateState() {
         UpdateWalk();
         break;
     case STATE_CAUGHT:
-        mCatchRestFrame = Config::instance_->mChaseNpc.mCatchRest;
+        mCatchRestFrame = Config::instance_->mChaseNpc.catchRest;
         SetState(STATE_RUN);
         break;
     case STATE_STOP:
@@ -102,7 +102,7 @@ void ChaserNpc::UpdateState() {
         break;
     }
 
-    if (Config::instance_->mChaseNpc.mDrawDebugInfo == 0) {
+    if (Config::instance_->mChaseNpc.drawDebugInfo == 0) {
         return;
     }
     atn::Vector3 screen =
@@ -142,17 +142,17 @@ void ChaserNpc::UpdateRun() {
     mAIData.mPick.mShownState = PickData::STATE_FOUND;
     float distance = GetPlayerDistance();
     const Config* config = Config::instance_;
-    if (distance < config->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
+    if (distance < config->mChaseNpc.catchDistance && mCatchRestFrame == 0 &&
         PlayerManager::instance_->GetCharaTop()->GetCtrlModeSub() != CTRL_SUB_CHASE_HOLD) {
         SetState(STATE_CAUGHT);
         return;
     }
     mRunFrame++;
-    if (distance > config->mChaseNpc.mRunToWalkDistance &&
+    if (distance > config->mChaseNpc.runToWalkDistance &&
         gColliList->FindSegmentHit(0, mPosition, PlayerManager::instance_->GetCharaTop()->GetPosition(),
                                    atn::ColliList::QUERY_NO_CHARA, 0,
                                      0)) {
-        if (++mLostFrame > config->mChaseNpc.mRunToWalkFrames) {
+        if (++mLostFrame > config->mChaseNpc.runToWalkFrames) {
             SetState(STATE_WALK);
             return;
         }
@@ -161,17 +161,17 @@ void ChaserNpc::UpdateRun() {
     }
     mSpeed /= 1.32f;
     if (distance > 100.0f) {
-        mSpeed = MAX(mSpeed - config->mChaseNpc.mAcceleration, config->mChaseNpc.mMinSpeed);
+        mSpeed = MAX(mSpeed - config->mChaseNpc.acceleration, config->mChaseNpc.minSpeed);
     } else if (distance < 60.0f) {
-        mSpeed = MIN(mSpeed + config->mChaseNpc.mAcceleration, config->mChaseNpc.mMaxSpeed);
+        mSpeed = MIN(mSpeed + config->mChaseNpc.acceleration, config->mChaseNpc.maxSpeed);
     }
-    float deceleration = config->mChaseNpc.mDeceleration * (mRunFrame / config->mChaseNpc.mDecelerationFrames);
-    float maxSpeed = config->mChaseNpc.mMaxSpeed - deceleration;
+    float deceleration = config->mChaseNpc.deceleration * (mRunFrame / config->mChaseNpc.decelerationFrames);
+    float maxSpeed = config->mChaseNpc.maxSpeed - deceleration;
     mSpeed = MIN(mSpeed, maxSpeed);
-    mSpeed = MAX(mSpeed, config->mChaseNpc.mMinSpeed);
+    mSpeed = MAX(mSpeed, config->mChaseNpc.minSpeed);
     mSpeed *= 1.32f;
     if (mAIData.mPointMove.IsStopped() != 0) {
-        if (distance > config->mChaseNpc.mRunStopDistance) {
+        if (distance > config->mChaseNpc.runStopDistance) {
             SetState(STATE_WAIT);
             return;
         }
@@ -182,9 +182,9 @@ void ChaserNpc::UpdateRun() {
 
 void ChaserNpc::UpdateWalk() {
     const Config* config = Config::instance_;
-    mSpeed = 1.32f * config->mChaseNpc.mWalkSpeed;
+    mSpeed = 1.32f * config->mChaseNpc.walkSpeed;
     float distance = GetPlayerDistance();
-    if (distance < config->mChaseNpc.mCatchDistance && mCatchRestFrame == 0 &&
+    if (distance < config->mChaseNpc.catchDistance && mCatchRestFrame == 0 &&
         PlayerManager::instance_->GetCharaTop()->GetCtrlModeSub() != CTRL_SUB_CHASE_HOLD) {
         SetState(STATE_CAUGHT);
         return;
@@ -193,7 +193,7 @@ void ChaserNpc::UpdateWalk() {
         SetState(STATE_WAIT);
         return;
     }
-    if (distance < (CheckPlayer() ? config->mChaseNpc.mSeeRunDistance : config->mChaseNpc.mMinRunDistance)) {
+    if (distance < (CheckPlayer() ? config->mChaseNpc.seeRunDistance : config->mChaseNpc.minRunDistance)) {
         SetState(STATE_RUN);
         return;
     }
@@ -326,8 +326,8 @@ void ChaserNpc::MoveOnPath() {
 bool ChaserNpc::CheckPlayer() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     float distance = (player->GetPosition() - mPosition).GetLength();
-    float viewAngle = Config::instance_->mChaseNpc.mNearVisAngle;
-    if (distance < Config::instance_->mChaseNpc.mNearVisDistance) {
+    float viewAngle = Config::instance_->mChaseNpc.nearVisAngle;
+    if (distance < Config::instance_->mChaseNpc.nearVisDistance) {
         bool result = false;
         atn::Vector3 offset(0.0f, 20.0f, 0.0f);
         atn::Vector3 start = mPosition + offset;
@@ -338,7 +338,7 @@ bool ChaserNpc::CheckPlayer() {
         if ((float)acos(front.GetNormalize().Dot(direction)) < 0.5f * viewAngle) {
             atn::ColliResult entry;
             result = !gColliList->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0, 0);
-            if (Config::instance_->mChaseNpc.mDrawDebugInfo != 0) {
+            if (Config::instance_->mChaseNpc.drawDebugInfo != 0) {
                 if (!result) {
                     atn::DrawHelper::instance_->DrawLine(start, entry.mContact, 0.0f, 0xFFFFFF00);
                     atn::DrawHelper::instance_->DrawLine(entry.mContact, end, 0.0f, 0xFF4D4D00);

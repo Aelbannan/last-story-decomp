@@ -92,20 +92,6 @@ public:
     };
     typedef atn::static_vector<IdWait, 384> CandidateList;
 
-    // The colours of the clothes of one member, or a saved set of them: eight numbers of the palette and eight more
-    // numbers. sizeof 0x40; db 0x8020C000 has the first values. The name is descriptive.
-    struct ColorSet {
-        ColorSet() {
-            for (int i = 0; i < 8; i++) {
-                mColorNos[i] = -1;
-            }
-            memset(mUnk20, 0, sizeof(mUnk20));
-        }
-
-        int mColorNos[8];
-        int mUnk20[8];  // never read
-    };
-
     Inventory();  // 0x80442FF4
 
     static void Initialize();   // 0x80442F10: creates instance_
@@ -212,10 +198,10 @@ public:
 
 
     // Inlined in 0x801D6188, the name is descriptive.
-    ColorSet& GetColors(int index) { return mColors[index]; }
+    CostumeEditParamEx& GetColors(int index) { return mColors[index]; }
     // The next two are inlined in 0x803BB584 and 0x803BC2D4, the names are descriptive.
     CostumeEditParamSet& GetCostumeEditParams(int index) { return mCostumeEditParams[index]; }
-    ColorSet& GetSavedColors(int index) { return mSavedColors[index]; }
+    CostumeEditParamEx& GetSavedColors(int index) { return mSavedColors[index]; }
 
     // 0x805282AC, name in LastWorld_tools.rso
     CharaStatus& GetPlayerStatusInfo(int playerType) { return mStatus[playerType]; }
@@ -245,9 +231,9 @@ public:
     CharaStatus mStatus[PARTY_MAX];               // +0x64EC
     PlayerEquipInfo mEquipInfos[PARTY_MAX];       // +0x8290
     CostumeEditParamSet mCostumeEditParams[28];   // +0x8450
-    ColorSet mColors[PARTY_MAX];                  // +0xD380
-    ColorSet mSavedColors[16];                    // +0xD540
-    ColorSet mDefaultColors[PARTY_MAX];           // +0xD940
+    CostumeEditParamEx mColors[PARTY_MAX];        // +0xD380
+    CostumeEditParamEx mSavedColors[16];          // +0xD540
+    CostumeEditParamEx mDefaultColors[PARTY_MAX];  // +0xD940
     atn::LH_Binary mFile;                         // +0xDB00
     int mIsLoaded;                                // +0xDB08, 1 when mFile is not needed any more
     int mReplaceItems;                            // +0xDB0C, the second playthrough turns gnome coins into gold

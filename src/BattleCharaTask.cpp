@@ -971,7 +971,7 @@ void BattleCharaTask::StartDiveByStick() {
     atn::Vector3 front = GetDirection();
     float limit = cos(atn::math::DegreeToRadian(30.0f));
     if (front.Dot(stick) < limit || SwapWithFrontChara(front) == 0) {
-        int mode = Config::instance_->GetSurround().mMode;
+        int mode = Config::instance_->GetSurround().mode;
         if (!mSurrounded || mode != 1) {
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
             direction.Transform(atn::RotMatrixY(GetStickRotation().y));
@@ -1366,7 +1366,7 @@ void BattleCharaTask::ControlCrossbowButtons(GameTask* task, int, int) {
         }
     } else if (mGuardStance) {
         if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DIVE) != 0) {
-            int mode = Config::instance_->GetSurround().mMode;
+            int mode = Config::instance_->GetSurround().mode;
             if (!mSurrounded || mode != 1) {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                 direction.Transform(atn::RotMatrixY(GetStickRotation().y));

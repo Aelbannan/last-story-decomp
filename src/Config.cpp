@@ -34,24 +34,24 @@ Config::SteeringConfig::SteeringConfig()
       mUnk38(40) {}
 
 Config::ChaseNpcConfig::ChaseNpcConfig()
-    : mDrawDebugInfo(0),
-      mWalkSpeed(0.6f),
-      mMinSpeed(0.89f),
-      mMaxSpeed(1.04f),
-      mAcceleration(0.01f),
-      mRunToWalkFrames(150),
-      mRunToWalkDistance(200.0f),
-      mSeeRunDistance(200.0f),
-      mMinRunDistance(50.0f),
-      mRunStopDistance(200.0f),
-      mCatchDistance(20.0f),
-      mCatchRest(100),
-      mNearVisDistance(200.0f),
-      mNearVisAngle(1.7453293f),
-      mDeceleration(0.01f),
-      mDecelerationFrames(100),
-      mRunnerHit(0),
-      mPlayerHit(0) {}
+    : drawDebugInfo(0),
+      walkSpeed(0.6f),
+      minSpeed(0.89f),
+      maxSpeed(1.04f),
+      acceleration(0.01f),
+      runToWalkFrames(150),
+      runToWalkDistance(200.0f),
+      seeRunDistance(200.0f),
+      minRunDistance(50.0f),
+      runStopDistance(200.0f),
+      catchDistance(20.0f),
+      catchRest(100),
+      nearVisDistance(200.0f),
+      nearVisAngle(1.7453293f),
+      deceleration(0.01f),
+      decelerationFrames(100),
+      runnerHit(0),
+      playerHit(0) {}
 
 Config::ChaseConfig::ChaseConfig()
     : mDrawDebugInfo(0),
@@ -330,18 +330,18 @@ Config::Config()
     mPlayer.mNewDiveMode = 0;
     mPlayer.mAlwaysAttackedSpecial = 0;
 
-    mScene.mEnabled = 0;
-    mScene.mMovePoint = 0;
-    mScene.mHidePoint = 0;
-    mScene.mInteractionPoint = 0;
-    mScene.mWarpPoint = 1;
-    mScene.mAttentionPoint = 1;
-    mScene.mEventBox = 1;
-    mScene.mEventSphere = 1;
-    mScene.mAIArea = 1;
-    mScene.mGimmick = 1;
-    mScene.mCameraBox = 0;
-    mScene.mBgmBox = 1;
+    mScene.enabled = 0;
+    mScene.movePoint = 0;
+    mScene.hidePoint = 0;
+    mScene.interactionPoint = 0;
+    mScene.warpPoint = 1;
+    mScene.attentionPoint = 1;
+    mScene.eventBox = 1;
+    mScene.eventSphere = 1;
+    mScene.aiArea = 1;
+    mScene.gimmick = 1;
+    mScene.cameraBox = 0;
+    mScene.bgmBox = 1;
 
     mGuard.mTheta = 3.4906585f;
     mGuard.mGuardDamage = 1;
@@ -385,13 +385,13 @@ Config::Config()
     mAttractHate.mExplsnAddDamage = 1.001f;
     mAttractHate.mExplsnAddTime = 0.0f;
 
-    mSurround.mEnabled = 1;
-    mSurround.mMode = 0;
-    mSurround.mPlayerDamageRatio = 1.2f;
-    mSurround.mEnemyDamageRatio = 1.2f;
-    mSurround.mForceRatio = 0.25f;
-    mSurround.mBattleWaitRatio = 0.5f;
-    mSurround.mMoveSpeedRatio = 1.0f;
+    mSurround.enabled = 1;
+    mSurround.mode = 0;
+    mSurround.playerDamageRatio = 1.2f;
+    mSurround.enemyDamageRatio = 1.2f;
+    mSurround.forceRatio = 0.25f;
+    mSurround.battleWaitRatio = 0.5f;
+    mSurround.moveSpeedRatio = 1.0f;
 
     mUI.mShowPlayerUI = 1;
     mUI.mShowActionIcon = 1;
@@ -437,11 +437,11 @@ Config::Config()
     mDifficulty[3].mAttack = 1.8f;
     mDifficulty[3].mAttackAdd = 500;
 
-    mDebugCamera.mNearClip = 1.0f;
-    mDebugCamera.mFarClip = 5000.0f;
-    mDebugCamera.mAngleOfView = 1.134464f;
-    mDebugCamera.mMoveSpeed = 3.0f;
-    mDebugCamera.mZRot = 0.0f;
+    mDebugCamera.nearClip = 1.0f;
+    mDebugCamera.farClip = 5000.0f;
+    mDebugCamera.angleOfView = 1.134464f;
+    mDebugCamera.moveSpeed = 3.0f;
+    mDebugCamera.zRot = 0.0f;
 }
 
 void Config::InitMindows() {
@@ -450,11 +450,11 @@ void Config::InitMindows() {
     config->AddBool("DrawGameInfo", &mDrawGameInfo, 0, 0);
 
     atn::MindowsFolder* camera = config->AddFolder("DebugCamera");
-    camera->AddFloat("NearClip", &mDebugCamera.mNearClip, 0.0001f, 100000.0f, 0.1f, 0, 0);
-    camera->AddFloat("FarClip", &mDebugCamera.mFarClip, 0.0001f, 100000.0f, 0.1f, 0, 0);
-    camera->AddRadian("AngleOfView", &mDebugCamera.mAngleOfView, 0.1f, 360.0f, 0.1f, 0, 0);
-    camera->AddFloat("MoveSpeed", &mDebugCamera.mMoveSpeed, 0.0001f, 100000.0f, 0.1f, 0, 0);
-    camera->AddFloat("ZRot", &mDebugCamera.mZRot, 0.0001f, 100000.0f, 0.1f, 0, 0);
+    camera->AddFloat("NearClip", &mDebugCamera.nearClip, 0.0001f, 100000.0f, 0.1f, 0, 0);
+    camera->AddFloat("FarClip", &mDebugCamera.farClip, 0.0001f, 100000.0f, 0.1f, 0, 0);
+    camera->AddRadian("AngleOfView", &mDebugCamera.angleOfView, 0.1f, 360.0f, 0.1f, 0, 0);
+    camera->AddFloat("MoveSpeed", &mDebugCamera.moveSpeed, 0.0001f, 100000.0f, 0.1f, 0, 0);
+    camera->AddFloat("ZRot", &mDebugCamera.zRot, 0.0001f, 100000.0f, 0.1f, 0, 0);
 
     atn::MindowsFolder* difficulty = config->AddFolder("DifficultyLevel");
     difficulty->AddInt("CurrentLevel", &mCurrentLevel, 0, 3, 1, 0, 0);
@@ -516,18 +516,18 @@ void Config::InitMindows() {
     config->AddBool("DebugSceneFlag", &mDebugSceneFlag, 0, 0);
 
     atn::MindowsFolder* scene = config->AddFolder("SceneDebug");
-    scene->AddBool("Enabled", &mScene.mEnabled, 0, 0);
-    scene->AddBool("MovePoint", &mScene.mMovePoint, 0, 0);
-    scene->AddBool("HidePoint", &mScene.mHidePoint, 0, 0);
-    scene->AddBool("InteractionPoint", &mScene.mInteractionPoint, 0, 0);
-    scene->AddBool("WarpPoint", &mScene.mWarpPoint, 0, 0);
-    scene->AddBool("AttentionPoint", &mScene.mAttentionPoint, 0, 0);
-    scene->AddBool("EventBox", &mScene.mEventBox, 0, 0);
-    scene->AddBool("EventSphere", &mScene.mEventSphere, 0, 0);
-    scene->AddBool("AIArea", &mScene.mAIArea, 0, 0);
-    scene->AddBool("Gimmick", &mScene.mGimmick, 0, 0);
-    scene->AddBool("CameraBox", &mScene.mCameraBox, 0, 0);
-    scene->AddBool("BgmBox", &mScene.mBgmBox, 0, 0);
+    scene->AddBool("Enabled", &mScene.enabled, 0, 0);
+    scene->AddBool("MovePoint", &mScene.movePoint, 0, 0);
+    scene->AddBool("HidePoint", &mScene.hidePoint, 0, 0);
+    scene->AddBool("InteractionPoint", &mScene.interactionPoint, 0, 0);
+    scene->AddBool("WarpPoint", &mScene.warpPoint, 0, 0);
+    scene->AddBool("AttentionPoint", &mScene.attentionPoint, 0, 0);
+    scene->AddBool("EventBox", &mScene.eventBox, 0, 0);
+    scene->AddBool("EventSphere", &mScene.eventSphere, 0, 0);
+    scene->AddBool("AIArea", &mScene.aiArea, 0, 0);
+    scene->AddBool("Gimmick", &mScene.gimmick, 0, 0);
+    scene->AddBool("CameraBox", &mScene.cameraBox, 0, 0);
+    scene->AddBool("BgmBox", &mScene.bgmBox, 0, 0);
 
     mDialog.AddMenu(config);
 
@@ -599,13 +599,13 @@ void Config::InitMindows() {
     attract->AddFloat("ExplsnAddTime", &mAttractHate.mExplsnAddTime, -9999.0f, 9999.0f, 0.05f, 0, 0);
 
     atn::MindowsFolder* surround = config->AddFolder("Surround");
-    surround->AddBool("Enabled", &mSurround.mEnabled, 0, 0);
-    surround->AddInt("Mode", &mSurround.mMode, 0, 10, 1, 0, 0);
-    surround->AddFloat("PlayerDamageRatio", &mSurround.mPlayerDamageRatio, 0.0f, 10.0f, 0.1f, 0, 0);
-    surround->AddFloat("EnemyDamageRatio", &mSurround.mEnemyDamageRatio, 0.0f, 10.0f, 0.1f, 0, 0);
-    surround->AddFloat("ForceRatio", &mSurround.mForceRatio, 0.0f, 10.0f, 0.1f, 0, 0);
-    surround->AddFloat("BattleWaitRatio", &mSurround.mBattleWaitRatio, 0.0f, 10.0f, 0.1f, 0, 0);
-    surround->AddFloat("MoveSpeedRatio", &mSurround.mMoveSpeedRatio, 0.0f, 10.0f, 0.1f, 0, 0);
+    surround->AddBool("Enabled", &mSurround.enabled, 0, 0);
+    surround->AddInt("Mode", &mSurround.mode, 0, 10, 1, 0, 0);
+    surround->AddFloat("PlayerDamageRatio", &mSurround.playerDamageRatio, 0.0f, 10.0f, 0.1f, 0, 0);
+    surround->AddFloat("EnemyDamageRatio", &mSurround.enemyDamageRatio, 0.0f, 10.0f, 0.1f, 0, 0);
+    surround->AddFloat("ForceRatio", &mSurround.forceRatio, 0.0f, 10.0f, 0.1f, 0, 0);
+    surround->AddFloat("BattleWaitRatio", &mSurround.battleWaitRatio, 0.0f, 10.0f, 0.1f, 0, 0);
+    surround->AddFloat("MoveSpeedRatio", &mSurround.moveSpeedRatio, 0.0f, 10.0f, 0.1f, 0, 0);
 
     atn::MindowsFolder* ui = config->AddFolder("UI");
     ui->AddBool("ShowPlayerUI", &mUI.mShowPlayerUI, 0, 0);

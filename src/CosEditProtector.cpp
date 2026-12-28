@@ -1337,7 +1337,7 @@ void CosEditProtector::ChangeState(int value) {
         case STATE_COLOR: {
             ChangeBoardKind(BOARD_COLOR, 1);
             int playerType = GetEditChara()->mPlayerType;
-            Inventory::ColorSet* colors = &Inventory::instance_->mColors[playerType];
+            CostumeEditParamEx* colors = &Inventory::instance_->mColors[playerType];
             int index = GetColorPosition(colors->mColorNos[GetPaletteColorIndex(mPaletteCursor)]);
             mColorColumn = index % 8;
             mColorRow = index / 8;

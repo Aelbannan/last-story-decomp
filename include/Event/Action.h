@@ -125,8 +125,8 @@ public:
     virtual ~Action();
     virtual void SetParamInt(int index, int value);  // slot 1, 0x8053A3D0, name descriptive
 
-    // The pairs of functions with the same code are the versions for a const action and for one that is not: DebugInfo,
-    // which only reads, calls one of each pair, the code that runs or changes the actions the other one.
+    // The pairs of functions with the same code are the versions for a const action and for one that is not:
+    // DebugDisplay, which only reads, calls one of each pair, the code that runs or changes the actions the other one.
     Section* GetSection();              // 0x805381A4, name descriptive
     const Section* GetSection() const;  // 0x805381B0
     Cut* GetCut();  // 0x805381BC, name descriptive

@@ -2,6 +2,8 @@
 #ifndef ATN_ANIMATIONCHUNK_H
 #define ATN_ANIMATIONCHUNK_H
 
+#include "atn/ChunkHeader.h"
+
 namespace atn {
 
 // One value of a node over the time, sizeof 0xC (element stride in 0x800A0610). The names of the three types are in
@@ -34,7 +36,7 @@ struct AnimationNodeChunk {
     // inferred: with an int one the loop of 0x804707D4 is optimised, which the game does not show.
     AnimationCurve* GetCurve(unsigned int index) const { return &mCurves[index]; }
 
-    unsigned char mUnk00[0x10];  // +0x00, never used
+    ChunkHeader mHeader;         // +0x00
     const char* mName;           // +0x10
     unsigned int mNameCrc;       // +0x14
     int mFlags;                  // +0x18
@@ -44,7 +46,7 @@ struct AnimationNodeChunk {
 // Content of a motion file, returned by LH_Motion (0x80476884). Only the members used so far are listed.
 class AnimationChunk {
 public:
-    unsigned char mUnk00[0x10];   // +0x00, never used
+    ChunkHeader mHeader;          // +0x00
     float mLastFrame;             // +0x10
     int mNodeCount;               // +0x14
     AnimationNodeChunk** mNodes;  // +0x18

@@ -131,17 +131,17 @@ int LandMine::ScriptTrigger(ScriptParam* param) {
     switch (mState) {
     case STATE_OFF:
     case STATE_EXPLODED:
-        if (mHasModel != 0 && mWaitEfp.mData != 0 && atn::EffectManager::instance_ != 0) {
+        if (mHasModel != 0 && mWaitEfp.mCore != 0 && atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
         break;
     case STATE_READY:
-        if (mHasModel != 0 && mWaitEfp.mData != 0 && atn::EffectManager::instance_ != 0) {
+        if (mHasModel != 0 && mWaitEfp.mCore != 0 && atn::EffectManager::instance_ != 0) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp(mWaitEfp, &mModel, 1.0f);
-            atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+            atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         }
         break;
     }

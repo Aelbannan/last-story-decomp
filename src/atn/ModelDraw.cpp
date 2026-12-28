@@ -661,12 +661,13 @@ void ModelDraw::DrawMesh(const NodeChunk* node, const NodeDisplayList* displayLi
         flags |= GraphicsDevice::MATERIAL_FLAG_SHADOW_LOD;
     }
 
-    const StreamArrayDesc* arrays = mesh->mType >= 2 ? mesh->mArrays : mModel->GetStreamArrays(displayList->mMeshNo);
+    const StreamArrayDesc* arrays = mesh->mHeader.mVersion >= 2 ? mesh->mArrays
+                                                                 : mModel->GetStreamArrays(displayList->mMeshNo);
     int priority = !gIsDepthOnly ? material->mSortPriority : 0;
     DeferredMeshCommand command(flags, material, mesh, mDrawMtx, mScene,
                                 mModel->GetVertexDescriptor(displayList->mMeshNo), arrays, 0, *mColor, mProjection,
                                 mSwapParamPack);
-    command.mName = mChunk->mMaterialNames[displayList->mMaterialNo];
+    command.mName = mChunk->mMaterialNames[displayList->mMaterialNo].name;
     float distance = 0.0f;
     if (gIsDepthOnly) {
         const LayerShadow* shadow =

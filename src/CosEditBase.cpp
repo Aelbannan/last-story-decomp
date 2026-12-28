@@ -572,7 +572,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
     if (isColorChange != 0) {
         if (mColorIndex < 0 && mColorSet >= 0) {
             Inventory* inventory = Inventory::instance_;
-            Inventory::ColorSet& colors = inventory->mColors[playerType];
+            CostumeEditParamEx& colors = inventory->mColors[playerType];
             if (mIsDefaultSet != 0) {
                 colors = inventory->mDefaultColors[mColorSet];
             } else {

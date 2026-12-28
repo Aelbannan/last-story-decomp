@@ -376,7 +376,7 @@ _RECORD_VOID_POINTERS = {
     "src/atn/EffectManager.cpp": re.compile(
         r"^\s+const void\* source = info->mModel;\s*$"
     ),
-    # Functions whose types other code fixes: the SDK's MEMAllocatorFuncs gives those of the three allocator callbacks,
+    # Functions whose types other code fixes: the SDK's MEMAllocatorFunc gives those of the three allocator callbacks,
     # alloc.c of the MSL calls __sys_alloc and __sys_free, and operator delete hands its void* on to Free (0x80083AD4).
     "src/atn/MemoryManager.cpp": re.compile(
         r"^(?:static void\* AllocMem[12]\(MEMAllocator\* allocator, u32 size\)"

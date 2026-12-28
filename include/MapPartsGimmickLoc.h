@@ -32,7 +32,7 @@ public:
     public:
         // Bit of mFlags. The name is descriptive.
         enum {
-            FLAG_REFLECT = 1  // sets eff::Emitter::FLAG_REFLECT
+            FLAG_REFLECT = 1  // sets eff::NB_EMIT::FLAG_REFLECT
         };
         // 0x80498354
         void UpdateMatrix() {

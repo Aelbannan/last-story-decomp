@@ -292,9 +292,9 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
             mState = 0;
         }
         atn::eff::nbEffGroup(this, mState);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
         atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
         mStateFrame = 0;
         if (mColli) {
             mColli->SetFlags(1);

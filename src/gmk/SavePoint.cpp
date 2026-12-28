@@ -199,9 +199,9 @@ void SavePoint::ParseFileAfterLoad() {}
 inline void SavePoint::PlayEffect(const atn::EfpFile& efp) {
     if (atn::EffectManager::instance_ != 0) {
         atn::eff::nbEffGroup(this, 0);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_GIMMICK);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_GIMMICK);
         atn::EffectManager::instance_->PlayEfp(efp, &mModel, 1.0f);
-        atn::EffectManager::instance_->SetKind(atn::eff::Emitter::KIND_NONE);
+        atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
     }
 }
 
