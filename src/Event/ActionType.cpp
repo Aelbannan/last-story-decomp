@@ -1,5 +1,5 @@
 // Table of the types of actions of the event sequences, with a description of their parameters. The editor that wrote the
-// sequence files used the same table. The name of the file is not known.
+// sequence files used the same table. The name of the file is descriptive.
 #include "Event/Action.h"
 
 #include "atn/Crc.h"

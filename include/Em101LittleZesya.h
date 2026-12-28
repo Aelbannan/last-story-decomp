@@ -39,10 +39,10 @@ public:
     virtual ~Em101LittleZesya();                    // slot 0  0x8025CDE0
     virtual bool Query();                           // slot 1  0x8025CEF8
     virtual void LoopExecute();                     // slot 2  0x8025D648
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8025F7D0
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x8025F7D0
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8025F8C8
 
-    // Methods, by address. Real names are not known.
+    // Methods, by address. The names are descriptive.
     void ReadParameter();  // 0x8025CFF4, name descriptive: reads the parameter file
     void PauseAction();  // 0x8025D6D0, name descriptive: keeps position and rotation, stops the actions
     void RestartAction();  // 0x8025D704, name descriptive: starts the actions again
@@ -63,7 +63,7 @@ public:
     void UpdateHighJumpAttack();  // 0x8025F754, name descriptive: action mode 10
     void ReserveAction(const Reservation& reservation);  // 0x8025FE30, name descriptive: starts an action later
 
-    // Inlined at 0x80256D04; the name is unknown.
+    // Inlined at 0x80256D04.
     bool IsWarpSlashing() const { return mActionMode == ACTION_MODE_WARP_SLASH && mActionState == 1; }  // name descriptive
 
     atn::LH_Binary mParamFile;                             // +0x14B0, constructed at 0x8025C9D0

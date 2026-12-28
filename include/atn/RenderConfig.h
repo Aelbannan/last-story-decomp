@@ -302,7 +302,7 @@ public:
     void SetCameraNearClip(float clip) { mCameraNearClip = clip; }
     void SetCameraFarClip(float clip) { mCameraFarClip = clip; }
 
-    // Weak functions in the game, emitted in GameTask.cpp. The names are unknown or descriptive.
+    // Weak functions in the game, emitted in GameTask.cpp. The names are descriptive.
     const DamageEffect& GetDamage() const { return mDamage; }            // 0x80366DA4
     void SetDamage(DamageEffect param) { mDamage = param; }              // 0x80366DAC
     void SetMotionBlurEnabled(int enable) { mMotionBlur.mEnabled = enable; }  // 0x80366DF8, name descriptive

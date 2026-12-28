@@ -80,7 +80,7 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSet
     mSkillIds[0] = 1510;
     mSkillIds[1] = 1514;
     mUnk12AA_08 = 1;
-    mUnk12AB_20 = 1;
+    mNoSubArmsTurn = 1;
 }
 
 Em101ElderZesyaSecond::~Em101ElderZesyaSecond() {}
@@ -292,7 +292,7 @@ void Em101ElderZesyaSecond::Draw() {
     DrawRegister();
 }
 
-void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
+void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_WARP || mActionMode == ACTION_MODE_APPEAR) {
         info.mIsPopupShown = 1;
         info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;

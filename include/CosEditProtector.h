@@ -132,7 +132,7 @@ public:
     void UpdateArmorList();                      // 0x801E6714, name descriptive
     void UpdateWeaponList();                     // 0x801E6B10, name descriptive
     void SetEquipNames(int playerType, atn::D2A_Task* task);  // 0x801E714C, name descriptive: names and icons of the equipment
-    void SetStatusParams(int playerType, CharaStatus* status, int arg2, LayoutPart* part);  // 0x801E75F8, name descriptive: shows the values
+    void SetStatusParams(int playerType, CharaStatus* status, int unused, LayoutPart* part);  // 0x801E75F8, name descriptive: shows the values
 
 
     // CosEditProtector3.cpp
@@ -213,8 +213,8 @@ public:
     atn::static_vector<const NewCampTask::MemberParam*, 8> mRestMembers;  // +0x1C0C, count and items, 0x801D0168; capacity up to the next known member
     atn::static_vector<const NewCampTask::MemberParam*, 8> mDressMembers;  // +0x1C30, members that got a dress, they get their weapon at the end; the capacity is inferred from the space up to +0x1C54
     atn::static_vector<const NewCampTask::MemberParam*, 8> mDoneMembers;  // +0x1C54, count and items, 0x801D0170; capacity up to the next known member
-    std::vector<ArmorItem> mUnk1C78;                // +0x1C78, destroyed at 0x801D0A90, armor (0x801D94D0)
-    std::vector<ArmorItem> mUnk1C84;                // +0x1C84, destroyed at 0x801D0A64, armor (0x801D94D0)
+    std::vector<ArmorItem> mUpperArmors;            // +0x1C78, armor "qu" (0x801D94D0), destroyed at 0x801D0A90
+    std::vector<ArmorItem> mLowerArmors;            // +0x1C84, armor "ql" (0x801D94D0), destroyed at 0x801D0A64
     std::vector<ArmorItem> mWomenDresses;           // +0x1C90, armor (0x801D94D0)
     std::vector<ArmorItem> mMenDresses;             // +0x1C9C, armor (0x801D94D0)
 };

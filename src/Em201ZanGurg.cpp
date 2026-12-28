@@ -216,7 +216,7 @@ void Em201ZanGurg::Draw() {
     DrawRegister();
 }
 
-void Em201ZanGurg::Damaged(AttackInfo& info, int a) {
+void Em201ZanGurg::Damaged(AttackInfo& info, int unused) {
     info.mForce *= 0.0f;
     if (mAIType == 1) {
         mStatus.mBaseParam.mDef -= rand() % 50 + 300;

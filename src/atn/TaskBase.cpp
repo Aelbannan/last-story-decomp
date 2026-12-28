@@ -7,7 +7,7 @@ static const unsigned long long sTaskTag = *(const unsigned long long*)"XTASKTAG
 
 TaskInfo gTaskInfo;
 
-TaskBase::TaskBase(int a) {
+TaskBase::TaskBase(int unused) {
     mId = ++gTaskInfo.mLastId;
     mKey = sTaskTag;
 }

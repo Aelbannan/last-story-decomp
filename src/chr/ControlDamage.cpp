@@ -146,8 +146,8 @@ int ControlAvoid::Execute() {
     return result;
 }
 
-ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int b)
-    : ControlBase(owner), mStepFrame(0), mStep(0), mPushEndFrame(999999.0f), mHitGimmick(b), mCheckWall(1), mCheckWater(1) {
+ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int hitGimmick)
+    : ControlBase(owner), mStepFrame(0), mStep(0), mPushEndFrame(999999.0f), mHitGimmick(hitGimmick), mCheckWall(1), mCheckWater(1) {
     int fromUnk72 = 0;
     if (owner->mCtrlModeSub == CharaTask::CTRL_SUB_THROWN_AWAY) {
         fromUnk72 = 1;
@@ -555,13 +555,13 @@ int ControlFallDead::IsEnd() const {
     return result;
 }
 
-ControlGuarded::ControlGuarded(CharaTask* owner, int a) : ControlBase(owner), mNoPush(a) {
-    owner->mCtrlModeSub = a ? CharaTask::CTRL_SUB_DAMAGE : CharaTask::CTRL_SUB_GUARDED;
+ControlGuarded::ControlGuarded(CharaTask* owner, int noPush) : ControlBase(owner), mNoPush(noPush) {
+    owner->mCtrlModeSub = noPush ? CharaTask::CTRL_SUB_DAMAGE : CharaTask::CTRL_SUB_GUARDED;
     atn::Model& model = mOwner->mModel;
     mOwner->StopMove();
     model.mActiveSetNum = 1;
     model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, a ? MOTION_GUARDED_A : MOTION_GUARDED_B, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, noPush ? MOTION_GUARDED_A : MOTION_GUARDED_B, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (mOwner->mType != CharaTask::TYPE_ENEMY) {
         atn::SE::Play(sHitSeNames[0], mOwner->mPosition, 1.0f, 0, -1);

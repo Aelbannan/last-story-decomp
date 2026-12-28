@@ -18,12 +18,12 @@
 // descriptive.
 class ChaseManager : public atn::Task {
 public:
-    // The value names are not known.
+    // The names of the values are descriptive.
     enum State {
-        STATE_0 = 0,  // not running
-        STATE_1 = 1,  // running, no guard has found a player
-        STATE_2 = 2,  // a guard has found a player
-        STATE_3 = 3   // set by 0x80183930
+        STATE_STOPPED = 0,  // not running
+        STATE_RUNNING = 1,  // running, no guard has found a player
+        STATE_FOUND = 2,  // a guard has found a player
+        STATE_PAUSED = 3  // the guards stand still: an event has started (0x80183930)
     };
 
     explicit ChaseManager(atn::Task* parent);  // 0x80182418
@@ -58,7 +58,7 @@ public:
     PlayerTask* GetFoundPlayer() const { return mFoundPlayer; }
     int GetGuardCount() const { return mGuards.size(); }
     static ChaseManager* GetInstance() { return sInstance; }     // 0x803903C4
-    int IsChasing() const { return mState != STATE_0; }  // 0x803903CC, name descriptive: is a chase running
+    int IsChasing() const { return mState != STATE_STOPPED; }  // 0x803903CC, name descriptive: is a chase running
 
     static ChaseManager* sInstance;  // 0x8087F098
 
@@ -76,7 +76,7 @@ private:
     int mFrame;                                     // +0x058, frames since Start
     int mTargetPointId;                             // +0x05C, 0 if none
     atn::Vector3 mTargetPosition;                   // +0x060
-    int mFoundFrame;                                // +0x06C, frames spent in STATE_2
+    int mFoundFrame;                                // +0x06C, frames spent in STATE_FOUND
     ChaserGuard* mFoundGuard;                       // +0x070, first guard that found a player
     atn::static_vector<ChaserGuard*, 32> mGuards;   // +0x074, every guard that found a player
     PlayerTask* mFoundPlayer;                       // +0x0F8, player found by mFoundGuard

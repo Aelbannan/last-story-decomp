@@ -606,8 +606,8 @@ void CosEditProtector::ExecBestEquipAll() {
     } else {
         if (mHasEnoughArmor == 0) {
             // Is there enough armor for everybody? The dresses are given away first if not.
-            mUnk1C78.clear();
-            mUnk1C84.clear();
+            mUpperArmors.clear();
+            mLowerArmors.clear();
             mWomenDresses.clear();
             mMenDresses.clear();
             for (int i = 0; i < db::GetItemNum(); i++) {
@@ -632,10 +632,10 @@ void CosEditProtector::ExecBestEquipAll() {
                             list = &mWomenDresses;
                         }
                     } else {
-                        list = &mUnk1C78;
+                        list = &mUpperArmors;
                     }
                 } else if (armor->mCategory == 1) {
-                    list = &mUnk1C84;
+                    list = &mLowerArmors;
                 }
                 if (list == 0) {
                     continue;
@@ -651,7 +651,7 @@ void CosEditProtector::ExecBestEquipAll() {
                     list->push_back(entry);
                 }
             }
-            if (mUnk1C78.size() >= mRestMembers.size() && mUnk1C84.size() >= mRestMembers.size()) {
+            if (mUpperArmors.size() >= mRestMembers.size() && mLowerArmors.size() >= mRestMembers.size()) {
                 mHasEnoughArmor = 1;
             } else {
                 int menNum = 0;

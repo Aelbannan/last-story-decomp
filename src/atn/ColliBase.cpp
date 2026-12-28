@@ -73,7 +73,7 @@ int ColliSphere::Collide3(ColliResult* entry, int count, Capsule* query, unsigne
     return 0;
 }
 
-void ColliSphere::Update(int arg0, int arg1, int arg2, int arg3) {
+void ColliSphere::Update(int unused1, int color, int attrColor, int unused2) {
     DrawHelper::instance_->DrawLineSphere(mShape.mCenter, mShape.mRadius, 0.0f, 0xFF00FF00);
 }
 
@@ -144,7 +144,7 @@ int ColliCapsule::Collide3(ColliResult* entry, int count, Capsule* query, unsign
     return 0;
 }
 
-void ColliCapsule::Update(int arg0, int arg1, int arg2, int arg3) {
+void ColliCapsule::Update(int unused1, int color, int attrColor, int unused2) {
     atn::DrawHelper::instance_->DrawCapsule(mShape.mStart, mShape.mEnd, mShape.mRadius, 0.0f, 0xFF00FF00);
 }
 
@@ -269,7 +269,7 @@ int ColliBox::Collide3(ColliResult* entry, int count, Capsule* query, unsigned i
     return 0;
 }
 
-void ColliBox::Update(int arg0, int arg1, int arg2, int arg3) {
+void ColliBox::Update(int unused1, int color, int attrColor, int unused2) {
     DrawHelper::instance_->DrawBox(Vector3(0.0f, 0.0f, 0.0f), mBound.mHalfSize, 0.0f, 0xFF00FF00, &mBound.mMatrix);
 }
 
@@ -340,17 +340,17 @@ int ColliObject::Collide3(ColliResult* entry, int count, Capsule* query, unsigne
     return hits;
 }
 
-void ColliObject::Update(int arg0, int arg1, int arg2, int arg3) {
+void ColliObject::Update(int unused1, int color, int attrColor, int unused2) {
     if (mData44 != 0) {
-        DrawHelper::instance_->DrawColliObject(this, arg0, arg1, arg2, arg3, 0.0f);
+        DrawHelper::instance_->DrawColliObject(this, unused1, color, attrColor, unused2, 0.0f);
     }
 }
 
-int ColliObject::DrawEdges(int arg0, int arg1, int arg2) {
-    return DrawNodeEdges(0, 0, 0, mData44->mNodes, arg0, arg1, arg2);
+int ColliObject::DrawEdges(int color, int attrColor, int unused) {
+    return DrawNodeEdges(0, 0, 0, mData44->mNodes, color, attrColor, unused);
 }
 
-int ColliObject::DrawNodeEdges(int arg0, int arg1, int count, ColliNode* node, int arg4, int attrColor, int arg6) {
+int ColliObject::DrawNodeEdges(int unused1, int unused2, int count, ColliNode* node, int unusedColor, int attrColor, int unused3) {
     if (node->mMesh != 0 && node->mMesh->mTriangles != 0) {
         for (unsigned int i = 0; i < node->mMesh->mTriangleNum; i++) {
             const Triangle& triangle = node->mMesh->mTriangles[i];
@@ -382,10 +382,10 @@ int ColliObject::DrawNodeEdges(int arg0, int arg1, int count, ColliNode* node, i
         }
     }
     if (node->mNext != 0) {
-        count = DrawNodeEdges(arg0, arg1, count, node->mNext, arg4, attrColor, arg6);
+        count = DrawNodeEdges(unused1, unused2, count, node->mNext, unusedColor, attrColor, unused3);
     }
     if (node->mChild != 0) {
-        count = DrawNodeEdges(arg0, arg1, count, node->mChild, arg4, attrColor, arg6);
+        count = DrawNodeEdges(unused1, unused2, count, node->mChild, unusedColor, attrColor, unused3);
     }
     return count;
 }
@@ -480,17 +480,17 @@ void ColliTree::InitGrid(ColliVec* grid) {
     }
 }
 
-void ColliTree::Update(int arg0, int arg1, int arg2, int arg3) {
+void ColliTree::Update(int unused1, int color, int attrColor, int unused2) {
     if (mData44 != 0 && mData44->mRoot != 0) {
-        DrawHelper::instance_->DrawColliTree(this, arg0, arg1, arg2, arg3, 1500.0f);
+        DrawHelper::instance_->DrawColliTree(this, unused1, color, attrColor, unused2, 1500.0f);
     }
 }
 
-int ColliTree::DrawEdges(int arg0, int arg1, int arg2) {
-    return DrawNodeEdges(0, 0x30, 0, mData44->mRoot, arg0, arg1, arg2);
+int ColliTree::DrawEdges(int color, int attrColor, int unused) {
+    return DrawNodeEdges(0, 0x30, 0, mData44->mRoot, color, attrColor, unused);
 }
 
-int ColliTree::DrawNodeEdges(int arg0, int arg1, int count, ColliTreeNode* node, int arg4, int attrColor, int arg6) {
+int ColliTree::DrawNodeEdges(int unused1, int unused2, int count, ColliTreeNode* node, int unusedColor, int attrColor, int unused3) {
     if (RenderManager::instance_->mCamera.mFrustum.IsVisible(node->mBox) == 0) {
         return count;
     }
@@ -522,7 +522,7 @@ int ColliTree::DrawNodeEdges(int arg0, int arg1, int count, ColliTreeNode* node,
     }
     for (int i = 0; i < 8; i++) {
         if (node->mChildren[i] != 0) {
-            count = DrawNodeEdges(arg0, arg1, count, node->mChildren[i], arg4, attrColor, arg6);
+            count = DrawNodeEdges(unused1, unused2, count, node->mChildren[i], unusedColor, attrColor, unused3);
         }
     }
     return count;

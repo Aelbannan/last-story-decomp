@@ -22,7 +22,7 @@
 Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : Em305Vampire(parent, point), mSlowTimer(0) {
     mBoss = 1;
-    mUnk12A5_20 = 1;
+    mNoMagicCircle = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mDoorRoutes.clear();
     mWeakenRoute.clear();
@@ -298,7 +298,7 @@ void Em305VampireMp::Draw() {
     DrawRegister();
 }
 
-void Em305VampireMp::Damaged(AttackInfo& info, int a) {
+void Em305VampireMp::Damaged(AttackInfo& info, int unused) {
     if (mWeakenTimer <= 0 && info.mSkill->mId != 308) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;

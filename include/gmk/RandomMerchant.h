@@ -52,7 +52,7 @@ public:
     virtual void Start();                               // 0x80431760
     virtual atn::Model* GetCurrentModel() { return &mModel; }  // 0x80432CE8
     virtual int ScriptTrigger(ScriptParam* param);      // 0x80432728
-    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);  // 0x804328B8
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled);  // 0x804328B8
     virtual void Operate(CharaTask* chara);             // 0x804329BC
     virtual bool IsActive();                            // 0x80432898
     virtual int GetInfo(int kind);                      // 0x80432C38

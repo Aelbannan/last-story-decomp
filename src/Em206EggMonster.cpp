@@ -383,7 +383,7 @@ void Em206EggMonster::UpdateMaterialColor() {
     mGlowTimer++;
 }
 
-void Em206EggMonster::Damaged(AttackInfo& info, int a) {
+void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
     if (info.mAttacker == this) {
         info.mIsPopupShown = 0;
         info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;

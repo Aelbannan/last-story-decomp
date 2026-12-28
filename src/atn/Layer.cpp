@@ -38,10 +38,10 @@ void Layer3D::Begin() {
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetDefaultState();
     device->SetProjectionMatrixPerspective(RenderManager::instance_->mCamera.GetProjectionMtx());
-    device->SetRenderState(STATE_TYPE_6, 0);
-    device->SetRenderState(STATE_TYPE_8, 1);
-    device->SetRenderState(STATE_TYPE_9, 2);
-    device->SetRenderState(STATE_TYPE_10, 1);
+    device->SetRenderState(STATE_TYPE_CULL_BACK, 0);
+    device->SetRenderState(STATE_TYPE_DEPTH_TEST, 1);
+    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, 2);
+    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, 1);
     device->ApplyRenderStates();
     RenderManager::instance_->mQueueEnabled = mFlags & 1;
     mDeferred.clear();
@@ -65,12 +65,12 @@ void Layer2D::Begin() {
     float farClip = -100.0f;
     projection = OrthoMatrix(0.0f, device->GetWidth(), 0.0f, device->GetHeight(), 0.0f, farClip);
     device->SetProjectionMatrixOrtho(projection);
-    device->SetRenderState(STATE_TYPE_6, 0);
-    device->SetRenderState(STATE_TYPE_8, 0);
-    device->SetRenderState(STATE_TYPE_9, 7);
-    device->SetRenderState(STATE_TYPE_10, 0);
-    device->SetRenderState(STATE_TYPE_4, 4);
-    device->SetRenderState(STATE_TYPE_5, 5);
+    device->SetRenderState(STATE_TYPE_CULL_BACK, 0);
+    device->SetRenderState(STATE_TYPE_DEPTH_TEST, 0);
+    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, 7);
+    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, 0);
+    device->SetRenderState(STATE_TYPE_BLEND_SRC, 4);
+    device->SetRenderState(STATE_TYPE_BLEND_DST, 5);
 }
 
 void Layer2D::End() {}
@@ -90,10 +90,10 @@ void LayerZPrePass::Begin() {
     Layer3D::Begin();
     GraphicsDevice* device = GraphicsDevice::instance_;
     gIsDepthOnly = 1;
-    device->SetRenderState(STATE_TYPE_11, 0);
-    device->SetRenderState(STATE_TYPE_8, 1);
-    device->SetRenderState(STATE_TYPE_9, 2);
-    device->SetRenderState(STATE_TYPE_10, 1);
+    device->SetRenderState(STATE_TYPE_UPDATE, 0);
+    device->SetRenderState(STATE_TYPE_DEPTH_TEST, 1);
+    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, 2);
+    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, 1);
     device->ApplyRenderStates();
 }
 

@@ -390,7 +390,7 @@ atn::SoundHandle GameVoice::PlayCharaVoice(CharaTask* chara, const char* name, i
     return voice->mHandle;
 }
 
-void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float volume, float arg4) {
+void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float volume, float priority) {
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattleVoiceEnabled()) {
         return;
     }
@@ -401,7 +401,7 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
     if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mStep != 0) {
         return;
     }
-    if (!IsTextNearer(arg4)) {
+    if (!IsTextNearer(priority)) {
         return;
     }
     if (mBattleVoices.full()) {
@@ -445,19 +445,19 @@ void GameVoice::PlayBattleVoice(CharaTask* chara, int voice, int delay, float vo
     battleVoice.mVoice = voice;
     battleVoice.mName = name;
     battleVoice.mVolume = volume;
-    battleVoice.mUnk14 = arg4;
+    battleVoice.mPriority = priority;
     battleVoice.mIs3D = is3D;
     battleVoice.mReplace = replace;
     battleVoice.mDelay = delay;
     mBattleVoices.push_back(battleVoice);
 }
 
-void GameVoice::OpenVoiceMessage(CharaTask* chara, int voice, float arg2) {
+void GameVoice::OpenVoiceMessage(CharaTask* chara, int voice, float priority) {
     atn::SoundHandle handle;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetNextSceneInfo().mStep != 0) {
         return;
     }
-    if (!IsTextNearer(arg2)) {
+    if (!IsTextNearer(priority)) {
         return;
     }
     if (chara == 0) {
@@ -477,7 +477,7 @@ void GameVoice::OpenVoiceMessage(CharaTask* chara, int voice, float arg2) {
     if (message == 0) {
         return;
     }
-    GameUI::instance_->OpenMessage(message, 0, arg2);
+    GameUI::instance_->OpenMessage(message, 0, priority);
     GameUI::instance_->mSpeaker = chara;
 }
 
@@ -675,10 +675,10 @@ bool GameVoice::HasFreeVoice() {
     return false;
 }
 
-void GameVoice::StopAll(int fadeFrames, int a) {
+void GameVoice::StopAll(int fadeFrames, int keepPrepared) {
     for (int i = 0; i < VOICE_MAX; i++) {
         Voice& voice = mVoices[i];
-        if (!a || !voice.mIsPrepared) {
+        if (!keepPrepared || !voice.mIsPrepared) {
             voice.Reset(fadeFrames);
         }
     }

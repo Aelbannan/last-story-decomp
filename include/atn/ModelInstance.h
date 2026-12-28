@@ -28,9 +28,9 @@ public:
     int IsLoading();            // 0x8009FFCC, name descriptive: 1 while the list file or the model is loading
     void ReadListFile();        // 0x800A005C, name descriptive: reads the list file and requests the files of the model
 
-    // The constructor of ModelInstance shows an inlined call here; the member name is unknown.
+    // The constructor of ModelInstance shows an inlined call here; the name is descriptive.
     void AddRef() { mRefCount++; }
-    // The destructor of ModelInstance shows an inlined call here; the member name is unknown.
+    // The destructor of ModelInstance shows an inlined call here; the name is descriptive.
     void Release() { mRefCount--; }
 
     LH_Binary mHandle;      // +0x000
@@ -63,7 +63,7 @@ public:
     void SetMatrix(const Matrix3x4& matrix);  // 0x8009EE30, name descriptive: sets the matrix and the world bounds
 
     void UpdateLod();                           // 0x8009EB20, name descriptive: selects the level of detail
-    void AddRender(int arg);                    // 0x8009E6EC, name descriptive: queues it in the RenderManager; the argument is not read
+    void AddRender(int drawFlag);               // 0x8009E6EC, name descriptive: queues it in the RenderManager; the argument is not read
 
     ModelBase* GetModel() const { return &mEntry->mModel; }  // inlined in 0x8009EE30, the name is descriptive
 

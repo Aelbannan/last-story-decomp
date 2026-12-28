@@ -31,7 +31,7 @@ public:
     virtual void UpdateCollision();                             // slot 6, 0x8045B594
     virtual void ControlMotion();                               // slot 7, 0x8045B40C
     virtual void SetEnableExtraColli(int enable);               // slot 12, 0x8045D1EC
-    virtual void Damaged(AttackInfo& info, int a);              // slot 13, 0x80459358
+    virtual void Damaged(AttackInfo& info, int unused);         // slot 13, 0x80459358
     virtual void DamagedSub(AttackInfo& info);                  // slot 14, 0x804596E8
     virtual void InitDamageSphere();                            // slot 18, 0x80459FD0
     virtual void UpdateDamageSphere();                          // slot 19, 0x8045A8F0

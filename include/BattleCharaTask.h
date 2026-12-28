@@ -20,16 +20,16 @@ public:
     // Name from LastWorld_tools.rso (the undefined symbols of its battle_chara_task functions). sizeof 0x1C.
     struct NextActionCommand {
         NextActionCommand(int command = 0)  // with a command at 0x80252D6C and 0x802541A4
-            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mUnk18(0) {}
+            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mArgument(0) {}
         NextActionCommand(int command, int state)  // inlined in 0x8011CD84
-            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mUnk18(state) {}
+            : mCommand(command), mNextCommand(0), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f), mArgument(state) {}
 
         short mCommand;       // +0x00, command, 0 to 14
         short mNextCommand;   // +0x02, command that follows
         int mDelay;           // +0x04, delay
         int mTime;            // +0x08, initially 150
         atn::Vector3 mPosition;  // +0x0C
-        int mUnk18;           // +0x18, skill id
+        int mArgument;        // +0x18, skill id, or the state of the pick (command 12)
     };
 
     BattleCharaTask(atn::Task* parent, int type, int charaId);  // 0x800E2AF8
@@ -47,25 +47,25 @@ public:
     virtual void ControlDead();                          // slot 57 0x800EA9D4, name descriptive
     virtual void vfunc58();                              // slot 58 0x800EACEC
 
-    // Names unknown or descriptive. The parameters are the registers read before they are written.
+    // The names are descriptive. The parameters are the registers read before they are written.
     void LoopExecuteChara();  // 0x800E2FE0, name descriptive: per-frame update; EnemyTask classes call it, too
     void UpdateAimTarget();  // 0x800E3F5C, name descriptive
     void DrawReticle();  // 0x800E426C, name descriptive
     void ControlButtons(GameTask* task);  // 0x800E4278, name descriptive: the buttons that all weapons share
     void ExecActionMode();  // 0x800E589C, name descriptive
     void StartDiveByStick();  // 0x800E610C, name descriptive
-    void ControlSwordButtons(GameTask* task, int a, int b);  // 0x800E62AC, name descriptive
-    int CheckAttackButton(int a, int b, int c);  // 0x800E70EC, name descriptive: the second argument is not used
-    int FindLockOnTarget(BattleTask::LockOnPoint& point, int a);  // 0x800E7214, name descriptive: looks for a target; returns whether there is one
-    bool ControlAttackButtons(GameTask* task, int a, int b);  // 0x800E73EC, name descriptive: the buttons that attack and aim
-    void ControlNormalButtons(GameTask* task, int a, int b);  // 0x800E7650, name descriptive: the buttons of the player in its normal mode
+    void ControlSwordButtons(GameTask* task, int helpAction, int helpHasPriority);  // 0x800E62AC, name descriptive
+    int CheckAttackButton(int checkOnly, int helpAction, int helpHasPriority);  // 0x800E70EC, name descriptive: the second argument is not used
+    int FindLockOnTarget(BattleTask::LockOnPoint& point, int forNextAttack);  // 0x800E7214, name descriptive: looks for a target; returns whether there is one
+    bool ControlAttackButtons(GameTask* task, int helpAction, int helpHasPriority);  // 0x800E73EC, name descriptive: the buttons that attack and aim
+    void ControlNormalButtons(GameTask* task, int helpAction, int helpHasPriority);  // 0x800E7650, name descriptive: the buttons of the player in its normal mode
     void CheckAutoTensionSkill();  // 0x800E7BB0, name descriptive
     void CheckAttractHateButton();  // 0x800E7F04, name descriptive
     void ShootCrossbow();  // 0x800E8FB8, name descriptive
     // Starts a skill on a target or at a position.
-    void StartSkill(int skillId, int a, CharaTask* target, const atn::Vector3* position, int jumpKind, int c);  // 0x800E8688, name descriptive
+    void StartSkill(int skillId, int byButton, CharaTask* target, const atn::Vector3* position, int jumpKind, int kind);  // 0x800E8688, name descriptive
     void ChantSelectedSkill();  // 0x800E9110, name descriptive
-    void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int a);  // 0x800E932C, name descriptive: where a shot starts and its direction
+    void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int fromArms);  // 0x800E932C, name descriptive: where a shot starts and its direction
     void ExecNextAction();  // 0x800E9ED8, name descriptive: carries out mNextAction
     void UpdateDeadTime();  // 0x800EAECC, name descriptive
     void AttackAITarget(int skillId);                    // 0x800EB270, name descriptive: attacks the target of the AI
@@ -82,17 +82,17 @@ public:
     bool IsLimitAttackers();                             // 0x800EEFDC, name descriptive: may the number of its attackers be limited
     void NotifyDefeat();                                 // 0x800EE360, name descriptive: 28 calls
 
-    // Weak functions in the game, names unknown.
+    // Weak functions in the game, the names are descriptive.
     void SetNextAction(const NextActionCommand& command) { mNextAction = command; }  // 0x801511C4
-    void SetShowHateLine(int a) { mShowHateLine = a; }                               // 0x800EC1F4
+    void SetShowHateLine(int showHateLine) { mShowHateLine = showHateLine; }         // 0x800EC1F4
     int GetSpecialType() const { return mSpecialType; }                                      // 0x800F7FB4
     const atn::Vector3& GetHateLinePosition() const {                                         // 0x800F7FBC
         return mUseHateLinePosition ? mHateLinePosition : mColliCapsule.GetEnd();
     }
     float GetInfoDistanceRate() const { return mInfoDistanceRate; }      // 0x803D717C, weak
-    void SetUnk14A8_02(int a) { mUnk14A8_02 = a; }     // inlined in 0x804DE888, whose registers need it
-    int GetUnk14A8_02() const { return mUnk14A8_02; }  // 0x802A409C
-    void SetTargetMode(int a) { mTargetMode = a; }                                   // 0x80339F74
+    void SetIsComPlayer(int isComPlayer) { mIsComPlayer = isComPlayer; }  // inlined in 0x804DE888, whose registers need it
+    int GetIsComPlayer() const { return mIsComPlayer; }  // 0x802A409C
+    void SetTargetMode(int targetMode) { mTargetMode = targetMode; }                 // 0x80339F74
     float GetHateLineRadius() const { return mUseHateLinePosition ? mHateLineRadius : mCollisionRadius; }            // 0x800F7FF8
     float GetInfoOffsetY() const { return mInfoOffsetY; }  // inlined in 0x803E5200
 
@@ -159,7 +159,7 @@ public:
     unsigned int mUnk14A8_10 : 1;          // never used
     unsigned int mUnk14A8_08 : 1;  // never read
     unsigned int mShowHateLine : 1;        // read by CanDrawHateLine
-    unsigned int mUnk14A8_02 : 1;
+    unsigned int mIsComPlayer : 1;  // multiplayer: a player that the computer controls
     unsigned int mUseAttackedSpecial : 1;  // read by GetAttackedSpecialType; set by Query: type 2 and mSpecialType is 0
     unsigned int mUnk14A9_FF : 24;         // never used
 };

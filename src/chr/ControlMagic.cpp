@@ -68,7 +68,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
       mChanted(false),
       mLastEffectStarted(false),
       mUsePosition(false),
-      mUnk48(1.0f) {
+      mExplodeScale(1.0f) {
     mMoveByCamera = true;
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHANT);
     atn::Model& model = mOwner->mModel;
@@ -125,7 +125,7 @@ int ControlChant::Execute() {
         const db::Skill* fullSkill = mSkill;
         mOwner->SetSkill(mChantFrame >= mChantTime ? fullSkill : baseSkill);
         if (gManager2 != 0) {
-            mUnk48 = mChantFrame >= mChantTime ? 1.0f : 9.0f * (mChantFrame / mChantTime);
+            mExplodeScale = mChantFrame >= mChantTime ? 1.0f : 9.0f * (mChantFrame / mChantTime);
         }
         skill = mOwner->mSkill;
         if (skill != 0) {
@@ -283,14 +283,14 @@ int ControlChant::Execute() {
 
 boost::function<void()> ControlChant::GetNextFunc() const {
     if (mMagicNext) {
-        return boost::bind(&CharaTask::StartMagic, mOwner, mUsePosition, mUnk48);
+        return boost::bind(&CharaTask::StartMagic, mOwner, mUsePosition, mExplodeScale);
     }
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
                        new (MEMORY_TAG_1, "", "", 0) ControlMagicEnd(mOwner));
 }
 
-ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float b)
-    : ControlBase(owner), mMagicTime(0.0f), mMagicEndNext(false), mMagicStarted(false), mUsePosition(atPosition), mIsSpecialMotion(false), mUnk20(b) {
+ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float explodeScale)
+    : ControlBase(owner), mMagicTime(0.0f), mMagicEndNext(false), mMagicStarted(false), mUsePosition(atPosition), mIsSpecialMotion(false), mExplodeScale(explodeScale) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_MAGIC);
     const db::Skill* skill = mOwner->mSkill;
     atn::Model& model = mOwner->mModel;
@@ -493,7 +493,7 @@ int ControlMagic::Execute() {
                         homing.mHomingTime = length / skill->mEffect.mBulletSpeed;
                         BattleTask::instance_->Throw(mOwner, skill, start, direction, &homing, 0x100, 0, 0.0f, 1.0f);
                     } else {
-                        BattleTask::instance_->Throw(mOwner, skill, start, direction, 0, 0, 0, 0.0f, mUnk20);
+                        BattleTask::instance_->Throw(mOwner, skill, start, direction, 0, 0, 0, 0.0f, mExplodeScale);
                     }
                     break;
             }

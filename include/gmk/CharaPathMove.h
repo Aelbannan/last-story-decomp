@@ -32,7 +32,7 @@ public:
 
         void LoadMotions(const char* motionName, const std::vector<Event::String>& upperMotions, float speed);
         void Start();
-        void Update(int arg);
+        void Update(int isPreMove);
 
         CharaPathMove* mOwner;  // +0x00
         int mIsMoving;          // +0x04
@@ -60,7 +60,7 @@ public:
     static CharaPathMove* SetTask(atn::Task* parent, int id, int no);  // 0x8043D594
 
 private:
-    void UpdateCharas(int arg);  // inlined in Start and LoopExecute, name is descriptive
+    void UpdateCharas(int isPreMove);  // inlined in Start and LoopExecute, name is descriptive
 
     int mIsLoop;                              // +0xF4, csv PARAM
     int mNoPreMove;                           // +0xF8, csv PARAM

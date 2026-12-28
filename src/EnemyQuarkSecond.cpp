@@ -383,7 +383,7 @@ void EnemyQuarkSecond::LoopExecute() {
     }
 }
 
-void EnemyQuarkSecond::Damaged(AttackInfo& info, int a) {
+void EnemyQuarkSecond::Damaged(AttackInfo& info, int unused) {
     if (mIsAppearing) {
         return;
     }

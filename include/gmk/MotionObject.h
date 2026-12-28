@@ -100,7 +100,7 @@ public:
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
     virtual int Damaged(GimmickDamageParam* param);
-    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled);
     virtual void Operate(CharaTask* chara);
     virtual const atn::ColliBase* GetDamageColli() const;
     virtual atn::Vector3 GetCenterPosition() const;

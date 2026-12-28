@@ -49,7 +49,7 @@ public:
 
     // Copies the list of a treasure table, only the items of the kind of itemId if that is not 0. Inlined in 0x80450B84
     // and 0x804515A8.
-    void GetList(Inventory::CandidateList& list, int tableId, int itemId, int a) {
+    void GetList(Inventory::CandidateList& list, int tableId, int itemId, int fromTreasureBox) {
         CheckMap();
         int index = -1;
         int kind = itemId > 0 ? DropItem::GetEffectNo(itemId) : -1;
@@ -72,7 +72,7 @@ public:
                 const db::TBItem& item = boxParam->mItems[i];
                 if (item.mRate > 0.0f && item.mItemId > 0) {
                     Inventory::CandidateList items;
-                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, a)) {
+                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, fromTreasureBox)) {
                         for (unsigned int j = 0; j < items.size(); j++) {
                             if (!result.full()) {
                                 result.push_back(items[j]);

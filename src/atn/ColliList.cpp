@@ -205,19 +205,19 @@ void ColliList::UpdateActives() {
 
 void ColliBase::GetGridPos(const ColliVec*) {}
 
-void ColliList::DrawObjects(int arg0, int arg1, int arg2, int arg3, int flag) {
+void ColliList::DrawObjects(int unused1, int color, int attrColor, int unused2, int drawBirdView) {
     for (unsigned int i = 0; i < mItems.size(); i++) {
         ColliBase* colli = mItems[i];
         if ((colli->GetFlags() & 1) != 1) {
             continue;
         }
-        if (flag && (colli->GetFlags() & 0x20) != 0x20) {
+        if (drawBirdView && (colli->GetFlags() & 0x20) != 0x20) {
             continue;
         }
-        if (!flag && (colli->GetFlags() & 0x20) == 0x20) {
+        if (!drawBirdView && (colli->GetFlags() & 0x20) == 0x20) {
             continue;
         }
-        colli->Update(arg0, arg1, arg2, arg3);
+        colli->Update(unused1, color, attrColor, unused2);
     }
 }
 

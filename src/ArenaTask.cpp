@@ -47,7 +47,7 @@ int ArenaTask::IsArenaScene(int type, int sceneId, int subId) {
 }
 
 ArenaTask::ArenaTask(atn::Task* parent)
-    : atn::Task(parent), mState(0), mScene(0), mUnk50(0), mUnk54(0), mRule(0), mUnk5C(0), mUnk2A8(0), mUnk2AC(0),
+    : atn::Task(parent), mState(0), mScene(0), mUnk50(0), mUnk54(0), mRule(0), mUnk5C(0), mEnemyDeathNum(0), mAllyDeathNum(0),
       mFlashTimer(0), mResult(0), mStartLayout(1), mKillSe(1), mEnableMessage(1) {
     for (int i = 0; i < 4; i++) {
         if (sLayoutNames[i] != 0) {
@@ -69,14 +69,14 @@ bool ArenaTask::Query() {
 
 void ArenaTask::LoopExecute() {
     if (mState == 1) {
-        mUnk2A8 = 0;
-        mUnk2AC = 0;
+        mEnemyDeathNum = 0;
+        mAllyDeathNum = 0;
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
             if (member.mTask->GetType() == CharaTask::TYPE_ENEMY) {
-                mUnk2A8 += member.mDeathNum;
+                mEnemyDeathNum += member.mDeathNum;
             } else {
-                mUnk2AC += member.mDeathNum;
+                mAllyDeathNum += member.mDeathNum;
             }
         }
     }
@@ -117,7 +117,7 @@ void ArenaTask::Draw() {
         float rate = MIN((float)mFlashTimer / 5.0f, 1.0f);
         float fontSize = 36.0f * (1.0f + rate);
         wchar_t text[256];
-        swprintf(text, 256, L"%d - %d\0", mUnk2A8, mUnk2AC);
+        swprintf(text, 256, L"%d - %d\0", mEnemyDeathNum, mAllyDeathNum);
         float width = atn::Font::instance_->GetFontSizeUnicode(fontSize, text, true, 1, 0.0f);
         atn::DrawHelper::instance_->DrawFontU(320.0f - width / 2.0f, 50.0f, 0.0f, fontSize, fontSize, text,
                                               0xFFFFFFAA, true, 1, 0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);

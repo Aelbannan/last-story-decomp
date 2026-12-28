@@ -26,12 +26,12 @@ public:
     void ControlAppear();  // action 6, inlined in LoopExecute (0x80354AA4), the name is descriptive
     virtual void LoopExecute();                     // slot 2  0x80354AA4
     virtual void UpdateMotionCallback();            // slot 8  0x80355760
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8035586C
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x8035586C
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x803558C8
     virtual bool IsEnableKyoro() const;             // slot 47 0x80355938
     virtual bool IsAboutToAttack();                 // slot 55 0x80355954
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     void ReadParameter();  // 0x80354910, name descriptive, reads mParamFile
     void StartThrow();   // 0x80354DA4, name descriptive, starts to throw at the target
     void UpdateThrow();  // 0x80354EE4, name descriptive, the throw

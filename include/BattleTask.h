@@ -48,7 +48,7 @@ public:
 };
 
 // sizeof 0x3E3B0 (0x800F13BC), vtable 0x80779DA0, constructor 0x800F1430. The layout follows the constructor and the
-// destructor; ranges that neither they nor the users touch are marked unknown. LastWorld_tools.rso names the nested
+// destructor; ranges that neither they nor the users touch have the name mUnk. LastWorld_tools.rso names the nested
 // types BetoModel, HateStruct, HateLine, HateLineEff, BattlePower, AttackLog and SITUATION_TYPE, but not their members.
 // Member names without a source in their comment are descriptive.
 class BattleTask : public atn::Task {
@@ -157,9 +157,9 @@ public:
     // sizeof 0x18.
     struct HateLineEff {
         // Inlined in 0x800F39A4 and 0x800F3B4C; the names are descriptive.
-        void LoadRequest(const char* a, const char* b) {
-            mLineEff.LoadRequest(a);
-            mTipEff.LoadRequest(b);
+        void LoadRequest(const char* lineName, const char* tipName) {
+            mLineEff.LoadRequest(lineName);
+            mTipEff.LoadRequest(tipName);
         }
         bool IsLoading() {
             bool result = false;
@@ -249,10 +249,10 @@ public:
     atn::ColliBase* GetReticleColli() { return mReticleColli; }
     static BattleTask* Order() { return instance_; }  // 0x8013A194, name in LastWorld_tools.rso, assigned by elimination
 
-    void SetDisableSP(int a) { mDisableSP = a; }  // 0x8013A19C, name descriptive: weak function in the game
+    void SetDisableSP(int disableSP) { mDisableSP = disableSP; }  // 0x8013A19C, name descriptive: weak function in the game
     int GetHitId();  // 0x800F8548
     // Fires SkillBase::Effect::mBulletNum bullets, homing ones if homing is set. Returns 0 only without a skill.
-    int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction, const HomingParam* homing, unsigned int flags, int delay, float distance, float arg9);  // 0x800F8574
+    int Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& direction, const HomingParam* homing, unsigned int flags, int delay, float distance, float explodeScale);  // 0x800F8574
     int Attack(AttackResult* results, int resultMax, CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int time, int hitMax);  // 0x800F8C6C
     int Attack(CharaTask* attacker, const db::Skill* skill, int hitId, float angle, int time, int hitMax) {  // 0x802F0964
         return Attack(0, 0, attacker, skill, hitId, angle, time, hitMax);
@@ -341,7 +341,7 @@ public:
     void PlayAttractHateEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x80105F4C, name descriptive
     void PlayAttractHateEndEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x8010608C, name descriptive
     void PlayAttractHateStartEfp(const CharaTask* chara, const atn::ModelBase* model, int no);  // 0x80105DCC, name descriptive
-    void PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelBase* model, int a);  // 0x801061BC, name descriptive
+    void PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelBase* model, int level);  // 0x801061BC, name descriptive
     void StopWarpEfp(const CharaTask* chara);  // 0x801065E4, name descriptive
     void PlayHateEfp(const CharaTask* chara, const atn::ModelBase* model, const atn::Color& color);  // 0x801065F4, name descriptive
     void PlayTensionMaxEfp(const CharaTask* chara, const atn::ModelBase* model);  // 0x80106680, name descriptive
@@ -386,21 +386,21 @@ public:
     }
     void ClearBattle();  // 0x800F3D28, name descriptive
     void DrawHateLine(BattleCharaTask* chara, int a);  // 0x800F72F4, name descriptive: draws the hate line of a character
-    void PlayExplosion(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation, unsigned int flags, int a, float scale);  // 0x800FB1BC, name descriptive
-    bool ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position, int a, int time, int unused, int effect);  // 0x800FB4B0, name descriptive
+    void PlayExplosion(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation, unsigned int flags, int useOwnSkill, float scale);  // 0x800FB1BC, name descriptive
+    bool ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position, int damageHitId, int time, int unused, int effect);  // 0x800FB4B0, name descriptive
     int ExplodeWithSPAttacker(CharaTask* attacker, CharaTask* owner, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x800FBA30, name descriptive
     int FindAttackHitSphere(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, float angle);  // 0x800FBA9C, name descriptive
     int FindExplodeHitSphere(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int ignoreTargetType, int type);  // 0x800FBE70, name descriptive
     int FindBulletHitSphere(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, const atn::Vector3& position, int ignoreTargetType, int type);  // 0x800FC1D0, name descriptive
     int ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, int time);  // 0x800FC410, name descriptive
-    void ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, int time, float radius, float b, AttackInfo* result);  // 0x800FCD24, name descriptive
+    void ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, int time, float radius, float attackPowerRate, AttackInfo* result);  // 0x800FCD24, name descriptive
     int ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::Skill* skill, int hitId, int flag, int time);  // 0x800FD658, name descriptive
     int Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
-                const atn::Vector3& rotation, float radius, int ignoreTargetType, int time, int arg8, int type,
-                float arg10);  // 0x800FAB80
+                const atn::Vector3& rotation, float radius, int ignoreTargetType, int time, int unused, int type,
+                float attackPowerRate);  // 0x800FAB80
     int ApplyBulletHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId, const atn::Vector3& position, const atn::Vector3& direction, float unused, int time);  // 0x800FDB20, name descriptive
-    CharaTask* FindTargetInDirection(const CharaTask* chara, const atn::Vector3& rotation, int a, int b, float length, float theta);  // 0x800FFE68, name descriptive
-    CharaTask* FindAimTarget(const CharaTask* chara, const atn::Vector3& position, const atn::Vector3& direction, int a, float length, float theta);  // 0x801002DC, name descriptive
+    CharaTask* FindTargetInDirection(const CharaTask* chara, const atn::Vector3& rotation, int includeNpc, int preferAttackers, float length, float theta);  // 0x800FFE68, name descriptive
+    CharaTask* FindAimTarget(const CharaTask* chara, const atn::Vector3& position, const atn::Vector3& direction, int includeNpc, float length, float theta);  // 0x801002DC, name descriptive
     bool FindLockOnPoint(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);  // 0x801004FC, name descriptive
     bool FindSlashLockOnPoint(LockOnPoint& point, const CharaTask* chara, const atn::Vector3& rotation, float length, float theta);  // 0x8010089C, name descriptive
     void InitMindows();  // 0x80100BF0, name descriptive
@@ -408,7 +408,7 @@ public:
     int CountHitBullets(const CharaTask* chara);  // 0x80101340, name descriptive
     void PlayAttackHitEff(const AttackInfo& info);  // 0x801018E4, name descriptive
     void PlayAttackHitSe(const AttackInfo& info);  // 0x80101CDC, name descriptive
-    void DrawReticle(int a);  // 0x8010220C, name descriptive
+    void DrawReticle(int unused);  // 0x8010220C, name descriptive
     void AddAttractHate(const CharaTask* chara, const CharaTask* target, int hate, int minHate);  // 0x80102A40, name descriptive
     void AddHate(const CharaTask* chara, const CharaTask* target, int hate, int unused);  // 0x80102EAC, name descriptive
     void RemoveDamageHate(const CharaTask* chara, const CharaTask* target, int hate);  // 0x801031D0, name descriptive
@@ -495,7 +495,7 @@ public:
     atn::EffFile mCriticalHitEff[5];                       // +0x36558
     atn::EffFile mConditionEndEff[3];                      // +0x36594
     atn::EfpFile mConditionEndEfp;                         // +0x365B8, ef_sp017h
-    atn::EfpFile mUnk365C4;                                // +0x365C4, ef_bs072h
+    atn::EfpFile mGuardBreakEndEfp;                        // +0x365C4, ef_bs072h, when the guard break ends
     atn::EfpFile mArmsUsedUpEfp;                           // +0x365D0
     atn::EfpFile mDefenseDownStartEfp;                     // +0x365DC, ef_cm008
     atn::EfpFile mAttackMotionEfp[7];                      // +0x365E8
@@ -509,7 +509,7 @@ public:
     int mUnk389C0;                                         // +0x389C0, 1
     atn::Texture mHateMove;                      // +0x389C4, hatemove.texture
     atn::EffFile mAimEff;                                  // +0x389F4, ef_ui001; also the key of its effect (0x8010743C)
-    int mUnk38A00;                                         // +0x38A00
+    int mDrawAllFriendHateLines;                           // +0x38A00, also the lines to the friends that are not selected
     float mMorale;                                         // +0x38A04, 0 to mMoraleMax
     int mMoraleDebugMode;                                  // +0x38A08
     float mMoraleMax;                                      // +0x38A0C, 120

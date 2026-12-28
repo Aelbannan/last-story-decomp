@@ -1,4 +1,4 @@
-// The name of the original file is not known. The callback of ChunkFile and CalcCurveValue are in one file: the weak function
+// The name of the file is descriptive. The callback of ChunkFile and CalcCurveValue are in one file: the weak function
 // of the callback (0x80472340) follows CalcCurveValue, and its constant (0x8078FBE0) stands before the one of HermitePS.
 #include "atn/ChunkFile.h"
 

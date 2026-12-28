@@ -51,7 +51,7 @@ public:
     virtual void UpdateAction();                          // slot 64 0x8030F564
     virtual int PreDamaged(AttackInfo& info);            // slot 65 0x8030E26C
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     void ReadParameter(const char* text, unsigned int size);  // 0x8030DEB0, name descriptive: reads the settings
     bool IsDamageCountMax() const;                          // 0x8030E490, name descriptive: has it taken mDamageCountMax hits
     void StartDownMode();                                   // 0x8030E4AC, name descriptive: action mode 13 (down)

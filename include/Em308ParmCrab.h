@@ -36,14 +36,14 @@ public:
     virtual void LoopExecute();                           // slot 2  0x802F7E0C
     virtual void Draw();                                  // slot 3  0x802F83E4
     virtual void UpdateCollision();                       // slot 6  0x802F8678
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802F87E0
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802F87E0
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802F8A60
     virtual float GetBetobetoScale() { return 8.0f; }     // slot 22 0x802FC848
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802F8CA4
     virtual float GetConditionEffScale() const { return 3.5f; }  // slot 34 0x802FC840
     virtual void ControlDead();                           // slot 57 0x802FB39C
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     void UpdateMove();                                   // 0x802F8EBC, name descriptive: moves
     void SelectAction();                                 // 0x802F93F0, name descriptive: selects the next action
     void UpdateNeedle();                                 // 0x802F97B8, name descriptive: shoots needles

@@ -52,7 +52,7 @@ public:
     virtual bool Query();                                 // slot 1  0x80338FD0
     virtual void LoopExecute();                           // slot 2  0x80339760
     virtual void ControlMotion();                         // slot 7  0x8033C364
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80339F8C
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80339F8C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8033A154
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
                                   const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x80344BD8

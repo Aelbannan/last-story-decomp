@@ -335,10 +335,10 @@ void SkillEffectManager::BufferSkills(CharaTask* chara) {
         }
         if (effect->IsInside(chara, 1)) {
             if (IsMagicCircle(effect->mSkill)) {
-                if (chara->mBoss == 1 && !chara->mUnk12AA_80) {
+                if (chara->mBoss == 1 && !chara->mAllowMagicCircle) {
                     continue;
                 }
-                if (chara->mUnk12A5_20 == 1) {
+                if (chara->mNoMagicCircle == 1) {
                     continue;
                 }
                 if (chara->IsDead()) {

@@ -158,7 +158,7 @@ struct CharaPacket {
     unsigned char mSurrounded : 1;
     unsigned char mHasChanted : 1;
     unsigned char mTransparent : 1;
-    unsigned char mUnk12_02 : 1;
+    unsigned char mIsEntry : 1;  // the character enters the match
     unsigned char mHasHideSide : 1;
     unsigned char mCondition80000 : 1;    // +0x13, one bit of CharaStatus::mCondition each
     unsigned char mCondition4 : 1;
@@ -247,7 +247,7 @@ void MakeCharaPacket(CharaPacket* packet, const CharaTask* chara) {
     packet->mHasChanted = chara->mHasChanted;
     packet->mTransparent = chara->mTransparent;
     packet->mHasHideSide = chara->mHide && chara->mHideSide != 0;
-    packet->mUnk12_02 = 0;
+    packet->mIsEntry = 0;
     packet->mTarget = gManager2->GetTargetId(chara->mAIData.mTarget);
     packet->mCondition80000 = chara->mStatus.CheckCondition(CharaStatus::COND_GUARD_BREAK);
     packet->mCondition4 = chara->mStatus.CheckCondition(CharaStatus::COND_SILENCE);
@@ -400,7 +400,7 @@ void ApplyCharaPacket(const CharaPacket* packet, CharaTask* chara) {
         chara->mCharaFlags &= ~0x2000;
     }
     chara->mAIData.mBattleMode = packet->mTransparent != 1;
-    if (packet->mUnk12_02 && packet->mCondition20 && !chara->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
+    if (packet->mIsEntry && packet->mCondition20 && !chara->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         if (chara->mBoss == 1) {
             chara->mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
         } else {
@@ -789,7 +789,7 @@ struct StatusData : atn::net::FuncMessagePayload {
     unsigned char mAlive : 1;      // +0x08
     unsigned char mUnk08_40 : 1;
     unsigned char mUnk08_20 : 1;
-    unsigned char mIsEntry : 1;
+    unsigned char mIsEntry : 1;  // the character enters the match
     unsigned char mUnk08_0F : 4;  // never used
     unsigned char mId;             // +0x09, player or index of the enemy
 };
@@ -826,7 +826,7 @@ struct CharaMoveData : MoveData {
 // Messages 0x1030 and 0x103E: a player speaks.
 struct VoiceData : atn::net::FuncMessagePayload {
     int mVoice;  // +0x00
-    int mUnk04;  // +0x04
+    int mStartOffset;  // +0x04, start of the voice
 };
 struct VoiceNoData : atn::net::FuncMessagePayload {
     unsigned short mChara;  // +0x00
@@ -1083,7 +1083,7 @@ void Manager2::LoopExecute() {
         mCallbacks.mLoadFriends = LoadUserList;
         mCallbacks.mSaveFriends = SaveUserList;
         mCallbacks.mIsSaveBusy = IsProcessingUserList;
-        mCallbacks.mUnk24 = GetSaveError;
+        mCallbacks.mGetSaveError = GetSaveError;
         ManagerMP::Instance()->GetNetThread()->StartCommand(1, &mCallbacks);
         mState = 4;
         break;
@@ -2281,8 +2281,8 @@ void Manager2::WaitSync() {
     }
 }
 
-int Manager2::fn_804D9BF8(int a, int b, int c) {
-    mUnk348 = a;
+int Manager2::fn_804D9BF8(int totalExp, int b, int c) {
+    mUnk348 = totalExp;
     mUnk34C = b;
     mUnk350 = c;
     mCountdown = 90;
@@ -2320,10 +2320,10 @@ unsigned int Manager2::UpdateLobbyAnswers(PlayerInfo* player, int) {
     return 1;
 }
 
-bool Manager2::UpdateCountdown(int a) {
+bool Manager2::UpdateCountdown(int updateAtEnd) {
     if (--mCountdown < 0) {
         mCountdown = 0;
-        if (a == 0) {
+        if (updateAtEnd == 0) {
             return 1;
         }
     }
@@ -2366,13 +2366,13 @@ void Manager2::ShowNotice(int no) {
     }
 }
 
-void Manager2::fn_804DA4A4(int a) {
+void Manager2::fn_804DA4A4(int enableAiTarget) {
     for (int i = 0; i < (int)mPlayers.size(); i++) {
         PlayerInfo* player = &mPlayers[i];
         if (player->mValid && player->mChara != 0 && MP::Manager2::Instance()->IsOwnComPlayer(player)) {
             CharaTask* chara = player->mChara;
             if (chara != GetHealerComPlayer()) {
-                if (a != 0) {
+                if (enableAiTarget != 0) {
                     player->mChara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
                     AIManager::Instance()->AddTarget(player->mChara, player->mChara, 0, 0);
                 } else {
@@ -2477,8 +2477,8 @@ int Manager2::StartMatching() {
     return result;
 }
 
-int Manager2::LeaveSession(int a) {
-    if (a == 0 || a == 2) {
+int Manager2::LeaveSession(int kind) {
+    if (kind == 0 || kind == 2) {
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             mPlayers[i].Clear();
         }
@@ -2488,10 +2488,10 @@ int Manager2::LeaveSession(int a) {
             SetState(STATE_MENU);
         }
     }
-    if (a == 3) {
+    if (kind == 3) {
         return gNetManager->CloseConnection();
     }
-    if (!a || a == 1) {
+    if (!kind || kind == 1) {
         return gNetManager->LeaveSession();
     }
     return 1;
@@ -3340,7 +3340,7 @@ int Manager2::CreateGameTask() {
                     return 0;
                 }
                 if (IsComPlayerIndex(i) == 1) {
-                    ((BattleCharaTask*)player->mChara)->SetUnk14A8_02(1);
+                    ((BattleCharaTask*)player->mChara)->SetIsComPlayer(1);
                     if ((player->mId & 0xF) == gNetManager->GetMyId()) {
                         player->mChara->SetControlMode(CharaTask::CONTROL_MODE_AI);
                         player->mChara->mActionMode = CharaTask::ACTION_MODE_NORMAL;
@@ -3401,7 +3401,7 @@ int Manager2::CreateGameTask() {
 }
 
 // Deletes the game and the characters.
-void Manager2::DeleteGameTask(bool a) {
+void Manager2::DeleteGameTask(bool initSlots) {
     if (mGameTask != 0) {
         mGameTask->DeleteTask();
         mGameTask = 0;
@@ -3427,7 +3427,7 @@ void Manager2::DeleteGameTask(bool a) {
     }
     mMs001eEfp.Destroy();
     mMw003fEff.Destroy();
-    if (a == true) {
+    if (initSlots == true) {
         InitSlots();
     }
     atn::SE::ReleaseBank("GROUP_MP_EM001");
@@ -3701,7 +3701,7 @@ int Manager2::GetGainedExp(const PlayerInfo* player) {
     return mRankMarkTable.GetPoint(mMode540, mRule.mStage, CalcPlaceKind(player));
 }
 
-int Manager2::RequestRanking(int type, bool a) {
+int Manager2::RequestRanking(int type, bool isFirst) {
     if (gNetManager->GetIsLan() == 1 && gNetManager->GetLanPlayerNum() == 1) {
         return 0;
     }
@@ -3709,7 +3709,7 @@ int Manager2::RequestRanking(int type, bool a) {
         return 0;
     }
     Ranking::instance_->Start(gNetManager->GetUserData());
-    SetState(a == true ? 35 : 37);
+    SetState(isFirst == true ? 35 : 37);
     return 1;
 }
 
@@ -4208,7 +4208,7 @@ void Manager2::SendCharaData() {
                 CharaData* data = packet.GetData();
                 data->mId = player->mId;
                 MakeCharaPacket(&data->mChara, player->mChara);
-                data->mChara.mUnk12_02 = 0;
+                data->mChara.mIsEntry = 0;
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x101A, data, 0);
             }
         }
@@ -4240,7 +4240,7 @@ void Manager2::SendCharaData() {
             EnemyData* data = packet.GetData();
             data->mId = i;
             MakeCharaPacket(&data->mChara, entry->mChara);
-            data->mChara.mUnk12_02 = 1;
+            data->mChara.mIsEntry = 1;
             ((SpecialEnemyBase*)chara)->GetSyncState((SpecialEnemyBase::SyncState*)data->mSync);
             ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x101B, data, 0);
             break;
@@ -4250,7 +4250,7 @@ void Manager2::SendCharaData() {
             CharaData* data = packet.GetData();
             data->mId = i;
             MakeCharaPacket(&data->mChara, entry->mChara);
-            data->mChara.mUnk12_02 = 1;
+            data->mChara.mIsEntry = 1;
             ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x101A, data, 0);
             break;
         }
@@ -4394,7 +4394,7 @@ int Manager2::SayMessage(int no) {
         atn::net::Packet<VoiceData> packet(0x1030);
         VoiceData* data = packet.GetData();
         data->mVoice = text->mSound;
-        data->mUnk04 = 0;
+        data->mStartOffset = 0;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1030, data, 0);
     }
     ShowMessage(FindPlayerById(gNetManager->GetMyId()), chara, textNo);
@@ -4671,13 +4671,13 @@ void Manager2::SetTimeLimit(int seconds, int send) {
     mRule.mTimeLimit = seconds;
 }
 
-void Manager2::fn_804EA6B4(signed char a, int send) {
+void Manager2::fn_804EA6B4(signed char value, int send) {
     if (send) {
         atn::net::Packet<ByteData> packet(0x1033);
-        packet.GetData()->mValue = a;
+        packet.GetData()->mValue = value;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1033, packet.GetData(), 0);
     }
-    mRule.mUnk5A0 = a;
+    mRule.mUnk5A0 = value;
 }
 
 void Manager2::SetScoreLimit(int score, int send) {
@@ -4689,13 +4689,13 @@ void Manager2::SetScoreLimit(int score, int send) {
     mRule.mScoreLimit = score;
 }
 
-void Manager2::SetLifeRule(int a, int send) {
+void Manager2::SetLifeRule(int lifeRule, int send) {
     if (send) {
         atn::net::Packet<ByteData> packet(0x103C);
-        packet.GetData()->mValue = a;
+        packet.GetData()->mValue = lifeRule;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x103C, packet.GetData(), 0);
     }
-    mRule.mLifeRule = a;
+    mRule.mLifeRule = lifeRule;
 }
 
 // Ends the match for the characters of this console.
@@ -5117,7 +5117,7 @@ struct SkillEffectData : atn::net::FuncMessagePayload {
     int mSkill;                 // +0x00
     atn::Vector3 mPosition;     // +0x04
     atn::Vector3 mDirection;    // +0x10
-    unsigned short mUnk1C_8000 : 1;  // +0x1C
+    unsigned short mUseOwnSkill : 1;  // +0x1C, the effect is that of mSkill, not that of its sub skill
     TargetId mChara;            // +0x1D
 };
 
@@ -5161,7 +5161,7 @@ struct SkillEffectEvent {
     int mSkill;               // +0x00
     atn::Vector3 mPosition;   // +0x04
     atn::Vector3 mDirection;  // +0x10
-    int mUnk1C;               // +0x1C
+    int mUseOwnSkill;         // +0x1C, the effect is that of mSkill, not that of its sub skill
 };
 
 #pragma pack(push, 1)
@@ -5415,7 +5415,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         data->mSkill = event->mSkill;
         data->mPosition = event->mPosition;
         data->mDirection = event->mDirection;
-        data->mUnk1C_8000 = event->mUnk1C;
+        data->mUseOwnSkill = event->mUseOwnSkill;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, messageId, data, reliable);
         break;
     }
@@ -6203,7 +6203,7 @@ void OnExplosion() {
         return;
     }
     EventHookList::GetInstance()->SetEnabled(0);
-    BattleTask::Order()->PlayExplosion(chara, skill, data->mPosition, data->mDirection, 0, data->mUnk1C_8000, 1.0f);
+    BattleTask::Order()->PlayExplosion(chara, skill, data->mPosition, data->mDirection, 0, data->mUseOwnSkill, 1.0f);
     EventHookList::GetInstance()->SetEnabled(1);
 }
 
@@ -6213,7 +6213,7 @@ void OnVoice(PlayerInfo* player) {
     if (gNetManager != 0 && ManagerMP::Instance()->GetPacketPack() != 0 && ManagerMP::Instance()->GetPacketPack()->GetBuffer() != 0) {
         const VoiceData* data = (const VoiceData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
         if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->Play(data->mVoice, 1.0f, data->mUnk04, 1);
+            GameVoice::instance_->Play(data->mVoice, 1.0f, data->mStartOffset, 1);
         }
     }
 }
@@ -6601,7 +6601,7 @@ void OnEnemyStatus(unsigned char type) {
         return;
     }
     const CharaData* data = (const CharaData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    if (!data->mChara.mUnk12_02) {
+    if (!data->mChara.mIsEntry) {
         Manager2* manager = gManager2;
         PlayerInfo* player = manager->FindComputerPlayer(data->mId);
         ManagerMP::Instance()->GetPacketPack()->DebugPrint(player != 0, "enemy_status\n");
@@ -8146,11 +8146,11 @@ int Manager2::IsStartLocked() {
 }
 
 // Written by the host only.
-void Manager2::SetStartLocked(int a) {
+void Manager2::SetStartLocked(int locked) {
     if (gNetManager->IsHost(gNetManager->GetMyId())) {
         PlayerInfo* host = FindPlayerById(gNetManager->GetHostId());
         if (host != 0) {
-            host->mIsStartLocked = a;
+            host->mIsStartLocked = locked;
         }
     }
 }

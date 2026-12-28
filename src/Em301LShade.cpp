@@ -454,7 +454,7 @@ void Em301LShade::Draw() {
     }
 }
 
-void Em301LShade::Damaged(AttackInfo& info, int a) {
+void Em301LShade::Damaged(AttackInfo& info, int unused) {
     if (info.mSkill->mId == 10000) {
         ApplyDamage(info);
         DamagedSub(info);
@@ -1070,7 +1070,7 @@ void Em301LShade::StartDeath() {
     mRotation.y = atn::GetRotationFromDirection(direction).y;
 }
 
-void Em301LShade::ChangeFriendsToShades(int a) {
+void Em301LShade::ChangeFriendsToShades(int callKind) {
     int result = 0;
     switch (mCallKind) {
     case 0:

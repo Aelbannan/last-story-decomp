@@ -80,7 +80,7 @@ public:
     virtual int ScriptTrigger(gmk::ScriptParam* param) { return 0; }  // slot 14 0x80012714
     virtual int Damaged(GimmickDamageParam* param) { return 0; }  // slot 15 0x800FA4F4
     // slot 16 0x803EDE34
-    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled);
     virtual void Operate(CharaTask* chara);                     // slot 17 0x803EDF1C
     virtual const atn::ColliBase* GetDamageColli() const { return 0; }  // slot 18 0x802AEABC
     virtual atn::Vector3 GetCenterPosition() const { return mPosition; }  // slot 19 0x800EB488

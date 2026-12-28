@@ -11,7 +11,7 @@ namespace chr {
 // Vtable 0x80781E60.
 class ControlPushedDown : public ControlBase {
 public:
-    ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int heavy, int playVoice);  // 0x801C48B4
+    ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int endFallEarly, int heavy, int playVoice);  // 0x801C48B4
     virtual int Execute();  // slot 1, 0x801C4F54
     int CanPushAgain() const;  // 0x801C59D4: is it late in its motion, with heavy 0
 

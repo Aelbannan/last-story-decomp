@@ -53,7 +53,7 @@ int Manager::StartSDK(const Callbacks* callbacks) {
         mCallbacks.mLoadFriends = callbacks->mLoadFriends;
         mCallbacks.mSaveFriends = callbacks->mSaveFriends;
         mCallbacks.mIsSaveBusy = callbacks->mIsSaveBusy;
-        mCallbacks.mUnk24 = callbacks->mUnk24;
+        mCallbacks.mGetSaveError = callbacks->mGetSaveError;
     }
     mState = STATE_UNK_1;
     OSInitMutex(&mMutex);
@@ -142,7 +142,7 @@ int Manager::Update() {
             return 0;
         case STATE_UNK_1:
             if (idle == 1 && mCallbacks.mIsSaveBusy() == 0) {
-                if (mCallbacks.mUnk24() != 0 || mCallbacks.mWithoutFriends != 0 ||
+                if (mCallbacks.mGetSaveError() != 0 || mCallbacks.mWithoutFriends != 0 ||
                     (mCallbacks.mSetting != 0 && mCallbacks.mSetting(&mUserData.mSetting, 0) == 0)) {
                     mUserData.Create();
                     if (mCallbacks.mSetting != 0) {
@@ -174,7 +174,7 @@ int Manager::Update() {
             break;
         case STATE_UNK_7:
             if (idle == 1 && mCallbacks.mIsSaveBusy() == 0) {
-                if (mCallbacks.mUnk24() != 0) {
+                if (mCallbacks.mGetSaveError() != 0) {
                     AddError(19, 0);
                     mState = STATE_ERROR;
                 } else {

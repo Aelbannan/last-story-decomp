@@ -24,9 +24,9 @@ public:
     virtual bool Query();                           // slot 1  0x80248F08
     virtual void LoopExecute();                     // slot 2  0x80249004
     virtual void UpdateCollision();                 // slot 6  0x80249D40
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80249C14
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80249C14
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     CharaTask* FindEnemyToThrow();  // 0x80249224, name descriptive: looks for the nearest enemy that can be thrown
     void UpdateApproachEnemy();  // 0x80249394, name descriptive: action mode 6, walks to mThrowEnemy
     void UpdateThrowEnemy();   // 0x80249588, name descriptive: action mode 7, throws mThrowEnemy at the target

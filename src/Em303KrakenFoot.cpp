@@ -292,7 +292,7 @@ void Em303KrakenFoot::Draw() {
     DrawRegister();
 }
 
-void Em303KrakenFoot::Damaged(AttackInfo& info, int a) {
+void Em303KrakenFoot::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_APPEAR || mActionMode == ACTION_MODE_HOLD_END) {
         return;
     }

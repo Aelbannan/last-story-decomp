@@ -20,14 +20,14 @@
 
 CrowdManager* CrowdManager::sInstance;
 
-CrowdManager* CrowdManager::SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2) {
+CrowdManager* CrowdManager::SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int npcNum) {
     if (parent != 0) {
-        sInstance = new (MEMORY_TAG_3, "", "", 0) CrowdManager(parent, types, arg2);
+        sInstance = new (MEMORY_TAG_3, "", "", 0) CrowdManager(parent, types, npcNum);
     }
     return sInstance;
 }
 
-CrowdManager::CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2)
+CrowdManager::CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int npcNum)
     : atn::Task(parent),
       mPosition(0.0f, 0.0f, 0.0f),
       mInner(220.0f),
@@ -37,7 +37,7 @@ CrowdManager::CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types
       mTpcSize(0),
       mIsFirst(1),
       mTypes(types),
-      mUnk80(arg2),
+      mSceneNpcNum(npcNum),
       mDebug(0) {
     mNpcSizeMax = 100;
     mSizeMax = types->size() != 0 ? 14 : 0;
@@ -89,7 +89,7 @@ void CrowdManager::LoopExecute() {
         }
     }
     mLimit = MAX(mSizeMin, MIN(mSizeMax, mNpcSizeMax - mTpcSize));
-    if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
+    if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
         mLimit = MIN(8, mLimit);
     }
 
@@ -177,7 +177,7 @@ void CrowdManager::CreateFirstNpcs() {
         }
     }
     mLimit = MAX(mSizeMin, MIN(mSizeMax, mNpcSizeMax - mTpcSize));
-    if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
+    if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
         mLimit = MIN(8, mLimit);
     }
 

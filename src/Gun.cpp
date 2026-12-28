@@ -10,7 +10,7 @@
 // Item ids of the bolts. Only the silver bolts need an item to be drawn; the names are descriptive.
 enum { ITEM_BOLT_6F = 0x6F, ITEM_BOLT_70 = 0x70, ITEM_BOLT_71 = 0x71 };
 
-Gun::Gun(int category, int number, int c, CharaTask* owner, int e) : Arms(category, number, c, owner, e) {
+Gun::Gun(int category, int number, int c, CharaTask* owner, int unused) : Arms(category, number, c, owner, unused) {
     if (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mCharaId == 1) {
         mArrowModel.reset(new (MEMORY_TAG_3, "", "", 0) atn::ModelBase(0x505));
         mArrowModel->LoadRequest("it090_00.model", 0);

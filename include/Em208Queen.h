@@ -34,7 +34,7 @@ public:
     virtual void Draw();                                  // slot 3  0x802C85B0
     virtual void UpdateCollision();                       // slot 6  0x802C9388
     virtual void ControlMotion();                         // slot 7  0x802C9750
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802C881C
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802C881C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802C8930
     virtual void InitDamageSphere();                      // slot 18 0x802C8A68
     virtual void UpdateDamageSphere();                    // slot 19 0x802C92D4

@@ -28,7 +28,7 @@ public:
     virtual ~EnemyFieldMagician() {}                // slot 0  0x8032DDD0
     virtual bool Query();                           // slot 1  0x8032C850
     virtual void LoopExecute();                     // slot 2  0x8032CBFC
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8032D5EC
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x8032D5EC
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8032DAA0
     virtual bool IsEnableKyoro() const;             // slot 47 0x8032DDC8
 

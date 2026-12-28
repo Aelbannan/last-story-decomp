@@ -58,7 +58,7 @@ public:
     // The names are in LastWorld_tools.rso, the parameter types too.
     void SetMotion(int motionNo, bool eyes, bool neck, bool hair, float maxBlend, float blend);          // 0x8011E81C
     void SetMotionParts(const atn::SimpleArray<MotionPart>& parts, bool eyes, bool neck, float maxBlend, float blend);  // 0x8011EB18
-    void StartBlink(float a, float b, float frames, float fadeIn, float fadeOut);                        // 0x8011EE58
+    void StartBlink(float rate, float b, float frames, float fadeIn, float fadeOut);                     // 0x8011EE58
     void SetNodeVariationList(const atn::SimpleVector<atn::ModelNodeVariation>& list) { mNodeVariationList[mActiveSet] = list; }
 
     atn::Model* mModel;                                  // +0x00

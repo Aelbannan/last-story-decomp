@@ -31,7 +31,7 @@ public:
     virtual void UpdateAction();                // slot 64 0x80255458
     virtual int PreDamaged(AttackInfo& info);  // slot 65 0x80254B98
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     void ReadTextFile(const char* str, unsigned int len);  // 0x80254808, name descriptive: goes through the cells of the text file, keeps nothing
     void CountServants();                                 // 0x802549C8, name descriptive: counts the active servants; action mode 9 without any
 

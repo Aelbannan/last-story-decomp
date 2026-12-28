@@ -121,9 +121,9 @@ public:
     ItemStruct* GetItemStruct(int id);             // 0x80444744, name descriptive
     ItemStruct* GetItemStructForIndex(int index);  // 0x80444804
     // 0x80445130: replaces the ids 10001 to 10010 by an item that is drawn from a list. Returns 0 for all other ids.
-    int CheckRandomDropItem(int& id, int& num, int a);
+    int CheckRandomDropItem(int& id, int& num, int fromTreasureBox);
     // 0x80445F44: makes that list, 0 without an item
-    int GetRandomDropItemList(CandidateList& list, int id, int num, int a);
+    int GetRandomDropItemList(CandidateList& list, int id, int num, int fromTreasureBox);
     // 0x80448B80: is the current map between two maps ("dg001_02", "to_dg003" or "any"). The names are descriptive.
     int IsMapBetween(const char* from, const char* to);
     int GetWeaponRate(int id) const;  // 0x80448F9C, name descriptive: chance in percent to get a weapon
@@ -173,8 +173,8 @@ public:
     void ClearMemberExps();  // 0x8044D028, name descriptive: clears mMemberExps
     CostumeEditParam* GetProtectorEditParam(int index);  // 0x8044D034: from mCostumeEditParams, 0 if there is none
     // The equipment of a member, by the id of the character or by the number no of the member.
-    void EquipProtector(int slot, int number, int a, int charaId);   // 0x8044D060: sets an armor
-    void EquipProtectorByPlayerType(int slot, int number, int a, int no);  // 0x8044D0DC: the same
+    void EquipProtector(int slot, int number, int colorNo, int charaId);  // 0x8044D060: sets an armor
+    void EquipProtectorByPlayerType(int slot, int number, int colorNo, int no);  // 0x8044D0DC: the same
     void EquipWeapon(int slot, int number, int color, int charaId);  // 0x8044D104: sets a weapon
     void EquipWeaponByPlayerType(int slot, int number, int color, int no);  // 0x8044D184: the same
     int GetEquipProtectorColor(int slot, int charaId) const;  // 0x8044D1A4, name descriptive: PlayerEquipInfo::Param::mColorNo of an armor, -1 for another character

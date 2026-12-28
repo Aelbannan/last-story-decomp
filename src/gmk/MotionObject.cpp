@@ -411,7 +411,7 @@ void MotionObject::SetGimmickState(int state) {
     }
 }
 
-bool MotionObject::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+bool MotionObject::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
     return false;
 }
 

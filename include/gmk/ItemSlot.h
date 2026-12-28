@@ -64,7 +64,7 @@ public:
     static void MeltLayouts();  // 0x80450B44, name descriptive: melts them again
     static int IsRandomItemId(int id);  // 0x80450B60, name descriptive: is it one of the numbers that stand for a random item
     // Is there more than one item in the treasure table that can be drawn?
-    static int HasSeveralItems(int tableId, int itemId, int a);  // 0x80450B84, name descriptive
+    static int HasSeveralItems(int tableId, int itemId, int fromTreasureBox);  // 0x80450B84, name descriptive
     int GetRandomItemText(wchar_t* text);  // 0x804515A8, name descriptive: text of a random item for the slot
 
     // inlined at 0x8043A38C; the name is descriptive

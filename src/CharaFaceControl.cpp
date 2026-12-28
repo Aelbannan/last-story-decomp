@@ -263,8 +263,8 @@ void CharaFaceControl::EndMotion(int fade) {
     }
 }
 
-void CharaFaceControl::StartBlink(float a, float b, float frames, float fadeIn, float fadeOut) {
-    mBlinkRate = a;
+void CharaFaceControl::StartBlink(float rate, float b, float frames, float fadeIn, float fadeOut) {
+    mBlinkRate = rate;
     mUnk74 = b;
     mBlinkOpenFrame = fadeOut;
     mBlinkCloseFrame = fadeIn;

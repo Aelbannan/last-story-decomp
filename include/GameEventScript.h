@@ -99,13 +99,13 @@ public:
     };
     typedef void (GameEventScript::*ExecFunc)(ExecResult& result, const gs::Command* command);
 
-    GameEventScript(GameScene* scene, const char* name, int mapType, int arg3);
+    GameEventScript(GameScene* scene, const char* name, int mapType, int mapSubId);
     virtual ~GameEventScript();  // slot 0, 0x80394320
     virtual bool Query();        // slot 1, 0x80394BA4
     virtual void LoopExecute();  // slot 2, 0x80398704
     virtual void Draw();         // slot 3, 0x8039BC6C
 
-    static GameEventScript* SetTask(GameScene* scene, const char* name, int mapType, int arg3);  // 0x80393610
+    static GameEventScript* SetTask(GameScene* scene, const char* name, int mapType, int mapSubId);  // 0x80393610
 
     void CreateLists();  // 0x80394C68, name descriptive: makes the lists for the areas and the characters of the scene
     void CreateLogStates();          // makes the lists for the log
@@ -488,7 +488,7 @@ public:
     std::vector<std::string> mLog;                     // +0x384
 };
 
-// 0x803ABE54: is there no wall between the point and the surface of the sphere; the name is unknown.
+// 0x803ABE54: is there no wall between the point and the surface of the sphere.
 extern "C" bool IsSightClear(const atn::Vector3& start, const atn::Vector3& end, float radius);  // 0x803ABE54, name descriptive
 
 #endif  // GAMEEVENTSCRIPT_H

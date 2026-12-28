@@ -335,7 +335,7 @@ void Em303KrakenFootMp::UpdateActionMode() {
 
 void Em303KrakenFootMp::UpdateAction() {}
 
-void Em303KrakenFootMp::Damaged(AttackInfo& info, int a) {
+void Em303KrakenFootMp::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_APPEAR) {
         return;
     }

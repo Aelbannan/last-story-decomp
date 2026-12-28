@@ -35,8 +35,8 @@
 // Point of the scene for the jumps. The names are descriptive.
 struct JumpPoint {
     int mId;
-    int mUnk04;
-    int mUnk08;
+    int mFirstSide;
+    int mSecondSide;
 };
 
 static const JumpPoint sJumpPoints[10] = {
@@ -292,7 +292,7 @@ void Em403WarLion::Draw() {
     }
 }
 
-void Em403WarLion::Damaged(AttackInfo& info, int a) {
+void Em403WarLion::Damaged(AttackInfo& info, int unused) {
     if (info.mSkill->mId == 10000) {
         ApplyDamage(info);
         DamagedSub(info);
@@ -449,7 +449,7 @@ void Em403WarLion::UpdateMove() {
 }
 
 // CharaTask::fn_8013CB68 for this enemy.
-void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int a) {
+void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float difference = atn::NormalizeAngle(targetRotation.y - rotation.y);
@@ -523,7 +523,7 @@ void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, 
     atn::Vector3 prevPosition = position;
     atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(position);
-    unsigned int mask = a ? 0x80000000 : 0;
+    unsigned int mask = ignoreChara ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
         mask |= 0x20;
     } else if (mType == TYPE_FRIEND) {
@@ -1326,7 +1326,7 @@ void Em403WarLion::FindSidePosition(atn::Vector3* position, float* rotationY, co
     *rotationY = farthestRotation;
 }
 
-atn::Vector3 Em403WarLion::FindFarPoint(int* id, int a, int b) {
+atn::Vector3 Em403WarLion::FindFarPoint(int* id, int isSecondSide, int isFirstSide) {
     atn::Vector3 result = atn::constant::VEC3_ZERO;
     atn::Vector3 center = atn::constant::VEC3_ZERO;
     int count = 1;
@@ -1342,7 +1342,7 @@ atn::Vector3 Em403WarLion::FindFarPoint(int* id, int a, int b) {
     float maxDistance = 0.0f;
     for (int i = 0; i < 10; i++) {
         const JumpPoint& jump = sJumpPoints[i];
-        if (jump.mUnk08 == a && jump.mUnk04 == b) {
+        if (jump.mSecondSide == isSecondSide && jump.mFirstSide == isFirstSide) {
             const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(jump.mId);
             if (point != 0) {
                 float distance = (point->mPosition - center).GetSquareLength();
@@ -1430,7 +1430,7 @@ bool Em403WarLion::AdjustJumpCount(int* count, int id) {
         }
     }
     int last = (index + *count * 2) % 10;
-    while (sJumpPoints[last].mUnk04 == 0) {
+    while (sJumpPoints[last].mFirstSide == 0) {
         (*count)++;
         last = (index + *count * 2) % 10;
     }

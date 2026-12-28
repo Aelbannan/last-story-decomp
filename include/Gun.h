@@ -8,7 +8,7 @@
 // The names of the members are descriptive, unless a comment says something else.
 class Gun : public Arms {
 public:
-    Gun(int category, int number, int c, CharaTask* owner, int e);  // 0x8043F028
+    Gun(int category, int number, int c, CharaTask* owner, int unused);  // 0x8043F028
 
     virtual ~Gun();          // slot 0, 0x8043F0F4
     virtual int IsLoading();  // slot 1, 0x8043F178

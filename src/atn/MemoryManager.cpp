@@ -183,7 +183,7 @@ unsigned char* MemoryManager::Alloc(unsigned long size, unsigned long align, Mem
 }
 
 unsigned char* MemoryManager::AllocFromMem2(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
-                                            const char* func, int line, int arg6) {
+                                            const char* func, int line, int allowFail) {
     unsigned char* block;
     {
         MutexLock lock(GetMutex());
@@ -192,7 +192,7 @@ unsigned char* MemoryManager::AllocFromMem2(unsigned long size, unsigned long al
             block = mOverflow.Alloc(size, align, tag, file);
         }
     }
-    if (arg6 != 0 && block == 0) {
+    if (allowFail != 0 && block == 0) {
         return 0;
     }
     return block;
@@ -225,8 +225,8 @@ void MemoryManager::Free(void* memory) {
     }
 }
 
-MemoryScope::MemoryScope(int a, int align) {
-    MemoryManager::Instance()->SetAllocMode(a, align);
+MemoryScope::MemoryScope(int mem2First, int align) {
+    MemoryManager::Instance()->SetAllocMode(mem2First, align);
 }
 
 MemoryScope::~MemoryScope() {

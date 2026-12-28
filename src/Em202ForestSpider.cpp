@@ -295,7 +295,7 @@ void Em202ForestSpider::Draw() {
     DrawRegister();
 }
 
-void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
+void Em202ForestSpider::Damaged(AttackInfo& info, int unused) {
     if (!mStatus.IsDefenseDown() && mActionMode != ACTION_MODE_GUARDED) {
         if (mActionMode != ACTION_MODE_WAIT) {
             info.mForce = atn::constant::VEC3_ZERO;
@@ -337,7 +337,7 @@ void Em202ForestSpider::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em202ForestSpider::StartGuarded(int a) {
+void Em202ForestSpider::StartGuarded(int noPush) {
     StartGuardedAction();
 }
 

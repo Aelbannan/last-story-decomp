@@ -533,7 +533,7 @@ void Em203GreaterDaemonRed::TurnToTarget() {
     }
 }
 
-void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int a) {
+void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_DEATH_END || mActionMode == ACTION_MODE_DEAD ||
         mActionMode == ACTION_MODE_SPECIAL_ATTACKED) {
         return;
@@ -1477,7 +1477,7 @@ void Em203GreaterDaemonRed::ShootLasers() {
     }
 }
 
-int Em203GreaterDaemonRed::FindNearHoverPoint(int arg0) {
+int Em203GreaterDaemonRed::FindNearHoverPoint(int unused) {
     if (mHighInsideHoverPoint.empty()) {
         return 0;
     }

@@ -33,7 +33,7 @@ public:
     virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled);
     virtual void Operate(CharaTask* chara);
     virtual bool IsActive();
     virtual void SetGimmickState(int state);
@@ -42,12 +42,12 @@ public:
     void Explode(const atn::Vector3& pos, CharaTask* attacker, int ignoreTargetType);  // 0x803FB870, name descriptive
     void TriggerExplosion(const atn::Vector3& pos);  // 0x803FBC34, name descriptive
 
-    void SetUserPlayerId(int a) { mUserPlayerId = a; }  // inlined in 0x80151448, weak at 0x803FAE84, the name is descriptive
+    void SetUserPlayerId(int playerId) { mUserPlayerId = playerId; }  // inlined in 0x80151448, weak at 0x803FAE84, the name is descriptive
 
     static Cannonball* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9F34
 
     unsigned char GetUserPlayerId() const { return mUserPlayerId; }  // inlined in 0x804EB938, the name is descriptive
-    void SetPendingMessage(int a) { mPendingMessage = a; }           // inlined in 0x804EB938, the name is descriptive
+    void SetPendingMessage(int pendingMessage) { mPendingMessage = pendingMessage; }  // inlined in 0x804EB938, the name is descriptive
 
 private:
     atn::Model mModel;                   // +0xF4

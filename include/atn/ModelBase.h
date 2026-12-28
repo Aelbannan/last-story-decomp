@@ -108,7 +108,7 @@ public:
         SimpleArray<int> mNodeRemap;  // +0x10: node remap table
     };
 
-    // Texture that is composed for this model, sizeof 0x18 (allocated in 0x80095750). The name is unknown.
+    // Texture that is composed for this model, sizeof 0x18 (allocated in 0x80095750). The name is descriptive.
     struct TextureOverride {
         std::string mName;                         // +0x00: texture of the material that it replaces
         unsigned int mNameCrc;                     // +0x0C
@@ -197,7 +197,7 @@ public:
     ModelChunk* GetChunk() const { return mLod[0].mChunk; }  // 0x8000DD04, name descriptive
     int GetNodeNum() const { return mLod[0].mChunk->mNodeCount; }  // inlined in 0x804003E0; the name is descriptive
     // Adds a level of detail that is used from this distance on.
-    void AddLod(const char* name, const char* arg1, float distance);  // 0x80092F1C, name descriptive
+    void AddLod(const char* name, const char* material, float distance);  // 0x80092F1C, name descriptive
     // Uses this scene instead of the RenderManager's. Inlined in 0x803ED9B0, for example; the name is descriptive.
     void SetScene(Scene* scene) {
         mAttributes |= 0x10000;
@@ -218,7 +218,7 @@ public:
     void ClearNodeVariationAll();                              // only inlined in 0x80094420
     const ModelNodeVariation* GetNodeVariation(const char* name) const;  // 0x800948F0: null if there is none
     // 0x80094958, name descriptive: colors of all materials with this name
-    void SetMaterialColor(const char* name, const Color& a, const Color& b, const Color& c);
+    void SetMaterialColor(const char* name, const Color& matColor, const Color& specColor, const Color& ambColor);
     Material* GetMaterialVariation(const char* name) const;    // 0x80094B6C
 
     void ReleaseFiles();                                       // 0x8008AA90, name descriptive: frees everything
@@ -246,7 +246,7 @@ public:
     void CreateNodeRemap(Lod* lod);                            // 0x80093158, name descriptive: builds the node remap table
     void SetMaterialState(int mode, int noLight, int noFog, int noDepthTest, int noDepthWrite);  // 0x80094D88, name descriptive: changes the materials
     void SetBrightness(int brightness);                        // 0x80094E2C, name descriptive: sets mBrightness of all materials
-    void SetTextureTrans(float a, float b);                    // 0x80094F14, name descriptive: for all materials
+    void SetTextureTrans(float u, float v);                    // 0x80094F14, name descriptive: for all materials
     // The next four are removed by the linker, see Model.cpp.
     ModelMaterialSet* CreateOutlineMaterialSet(const char* shaderName) const;
     void SetOutline(const Color& color);
@@ -409,7 +409,7 @@ public:
     signed int mLoadStep : 8;             // +0x20C: 8 once loaded; LoadStep in the RSO
     signed int mLodNum : 8;               // +0x20D: 1
     signed int mSavedLodNo : 8;           // +0x20E: 0, keeps mLodNo (0x80454F08)
-    signed int mUnk20F_80 : 1;            // +0x20F: 0
+    signed int mOnlyOpNodes : 1;          // +0x20F: 0; only the nodes with an operation are calculated
     signed int mIsVisible : 1;            // +0x20F: visible, set
     signed int mHasShadowLod : 1;         //         clear
     signed int mUseShadowLod : 1;         //         clear

@@ -61,7 +61,7 @@ public:
         atn::Vector3 mNormal;     // +0x0C
         atn::Vector3 mStart;      // +0x18, position of the first point
         atn::Vector3 mEnd;        // +0x24
-        unsigned int mFlags;      // +0x30, bit 0 and 1: HidePoint +0x18 of the two points, bit 2: +0x14 is 1 or 2
+        unsigned int mFlags;      // +0x30, bit 0 and 1: HidePoint::mIsEdge of the two points, bit 2: +0x14 is 1 or 2
         int mKind;                // +0x34, HidePoint +0x14
         int mStartNo;             // +0x38, number of the first point, from 1
         int mEndNo;               // +0x3C
@@ -144,7 +144,7 @@ public:
     const atn::SimpleArray<gs::AiArea>& GetAiAreaList() const { return mAiAreaList; }  // 0x804D64A0, name descriptive
     int GetNextPoint(int from, int to) const;
 
-    // The names of the methods below are not known.
+    // The names of the methods below are descriptive.
     CharaTask* CreateNpc(int index);    // 0x803C0634, name descriptive: makes the npc of mNpcSetPointList, 0 if it is not there now
     CharaTask* CreateFriend(int index);  // 0x803C0938, name descriptive: makes the friend of mFriendSetPointList; always returns 0
     CharaTask* CreateEnemy(int index);  // 0x803C0C2C, name descriptive: makes the enemy of mEnemySetPointList, 0 if it is not there now
@@ -153,8 +153,8 @@ public:
     atn::Vector3 GetRandomMovePosition(int no) const;  // 0x803C11A4, name descriptive: random position in a MovePoint, 0 for the number 0
     // 0x803C1338, name descriptive: the same, but on the side of the direction
     atn::Vector3 GetRandomMovePosition(int no, const atn::Vector3& direction) const;
-    // 0x803C1560, name descriptive: number of the nearest MovePoint; b and type are its +0x20 and +0x28, checkWay tests the way to it
-    int FindMovePoint(const atn::Vector3& position, int colliMask, int b, int type, float minRadius, int checkWay) const;
+    // 0x803C1560, name descriptive: number of the nearest MovePoint; areaId and type are its +0x20 and +0x28, checkWay tests the way to it
+    int FindMovePoint(const atn::Vector3& position, int colliMask, int areaId, int type, float minRadius, int checkWay) const;
     int GetMovePointNo(int id) const;  // 0x803C17FC, name descriptive: number of the MovePoint with this id, 0 if there is none
     int GetHidePointNo(int id) const;  // 0x803C1840, name descriptive: number of the HidePoint with this id, 0 if there is none
     const gs::AiArea* FindAiArea(int id) const;  // 0x803C1884, name descriptive: 0 if there is none

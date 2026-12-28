@@ -27,7 +27,7 @@ public:
     virtual bool Query();                           // slot 1  0x80250ECC
     virtual void LoopExecute();                     // slot 2  0x80251344
     virtual void Draw();                            // slot 3  0x80252A84
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80252A90
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80252A90
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80252C40
     virtual void SetDead();                         // slot 15 0x80252E48
     virtual void UpdateDamageSphere();              // slot 19 0x802529CC

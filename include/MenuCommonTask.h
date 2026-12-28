@@ -135,10 +135,10 @@ extern MenuCommonTask* gMenuCommonTask;  // the instance, the name is descriptiv
 
 // Helpers of the menus. Whether they are static members is unknown.
 // Start a layout; the second argument is not used. The first two also color the marked texts.
-void StartTextLayout(atn::D2A_Task* task, float timer, int arg, float step, int loop);  // 0x804A39EC, name descriptive
-void PlayLayout(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);  // 0x804A3A68, name descriptive
-void StartLayout(atn::D2A_Task* task, float timer, int arg, float step, int loop);  // 0x804A3AF0, name descriptive
-void StartInstanceLayout(MenuCommonTask::Layout* task, float timer, int arg, float step, int loop);  // 0x804A3B60, name descriptive
+void StartTextLayout(atn::D2A_Task* task, float timer, int unused, float step, int loop);  // 0x804A39EC, name descriptive
+void PlayLayout(MenuCommonTask::Layout* task, float timer, int unused, float step, int loop);  // 0x804A3A68, name descriptive
+void StartLayout(atn::D2A_Task* task, float timer, int unused, float step, int loop);  // 0x804A3AF0, name descriptive
+void StartInstanceLayout(MenuCommonTask::Layout* task, float timer, int unused, float step, int loop);  // 0x804A3B60, name descriptive
 void ColorMarkedText(atn::D2A_Common* part, atn::Color* color, atn::Color* optColor);  // 0x804A3BD4, name descriptive
 
 // Move a cursor with the cross and the stick; the sound is played when it moves. The third argument of the first and

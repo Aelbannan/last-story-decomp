@@ -421,7 +421,7 @@ void TacView::LoopExecute() {
                             command.mCommand = 10;
                         } else {
                             command.mCommand = 1;
-                            command.mUnk18 = skill->mId;
+                            command.mArgument = skill->mId;
                             command.mNextCommand = 8;
                         }
                         break;
@@ -594,7 +594,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
             case 6:
                 if (kind == 4) {
                     BattleCharaTask::NextActionCommand command(7);
-                    command.mUnk18 = skill->mId;
+                    command.mArgument = skill->mId;
                     chara->SetNextAction(command);
                 } else {
                     if (owner->mType == CharaTask::TYPE_PLAYER && kind == 5) {
@@ -613,7 +613,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         if (no == 0 || no == 1) {
             AIManager::Instance()->RemoveTarget(owner, 0);
             BattleCharaTask::NextActionCommand command(7);
-            command.mUnk18 = skill->mId;
+            command.mArgument = skill->mId;
             chara->SetNextAction(command);
         } else if (no == 2) {
             AiTarget* aiTarget = AIManager::Instance() != 0 ? AIManager::Instance()->FindTarget(owner, 0) : 0;

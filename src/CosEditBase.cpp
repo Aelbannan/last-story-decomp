@@ -134,7 +134,7 @@ void CosEditBase::LoopExecute() {
                     }
                     mLoadings[i].mChara->GetStatus()->CalcBaseParam();
                     if (mLoadings[i].mChara->mArmsNo < 0 &&
-                        (ChaseManager::sInstance == 0 || ChaseManager::sInstance->GetState() == ChaseManager::STATE_0)) {
+                        (ChaseManager::sInstance == 0 || ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED)) {
                         mLoadings[i].mChara->GetStatus()->ResetHpMp();
                     }
                 }
@@ -552,19 +552,19 @@ CostumeEditParam* CosEditBase::GetEditParam(int category) {
 }
 
 // 0x801CEA50
-void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int arg6, int hide, int loadSound) {
+void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int isColorChange, int hide, int loadSound) {
     if (chara == 0) {
         return;
     }
     Protector* protector = chara->GetProtectorParts(category);
-    DressProtector(playerType, chara, category, protector->mNumber, protector->mSlot, arg6, hide, loadSound);
+    DressProtector(playerType, chara, category, protector->mNumber, protector->mSlot, isColorChange, hide, loadSound);
 }
 
 // 0x801CEA98
-void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int number, int slot, int arg6,
+void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category, int number, int slot, int isColorChange,
                                  int hide, int loadSound) {
     slot = category + playerType * 4;  // the caller's number is not used
-    if (arg6 != 0) {
+    if (isColorChange != 0) {
         if (mColorIndex < 0 && mColorSet >= 0) {
             Inventory* inventory = Inventory::instance_;
             Inventory::ColorSet& colors = inventory->mColors[playerType];
@@ -579,7 +579,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
         }
     }
     Inventory::instance_->mStatus[playerType].SetHiddenArmor(category, hide);
-    if (arg6 != 0 && hide != 0) {
+    if (isColorChange != 0 && hide != 0) {
         return;
     }
 

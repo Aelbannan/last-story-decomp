@@ -37,8 +37,8 @@ public:
         if (IsDead() && mActionMode != ACTION_MODE_DEAD) {
             mActionMode = ACTION_MODE_DEAD;
         }
-        if (!mUnk14A8_02 || mActionMode == ACTION_MODE_DEAD) {
-            if (mUnk14A8_02 && !GetRemote() && mCtrlMode != CONTROL_MODE_PROGRAM) {
+        if (!mIsComPlayer || mActionMode == ACTION_MODE_DEAD) {
+            if (mIsComPlayer && !GetRemote() && mCtrlMode != CONTROL_MODE_PROGRAM) {
                 mRemote = 1;
             }
             if (mActionMode == ACTION_MODE_DEAD) {

@@ -22,7 +22,7 @@ struct Skill;
 class Arms {
 public:
     // The last argument is not used.
-    Arms(int category, int number, int c, CharaTask* owner, int e);  // 0x80043EAC
+    Arms(int category, int number, int c, CharaTask* owner, int unused);  // 0x80043EAC
 
     virtual ~Arms();                  // slot 0, 0x80044134
     // slot 1, 0x8004424C: loads the weapon, returns 0 once it is ready, name descriptive
@@ -57,7 +57,7 @@ public:
     atn::ModelBase* GetModel() { return &mModel; }
     void SetMtx(const atn::Matrix3x4& mtx) { mMtx = mtx; }
 
-    // Weak functions in the game, names unknown or descriptive.
+    // Weak functions in the game, the names are descriptive.
     const atn::ModelBase* GetModelBase() const { return &mModel; }  // 0x8026615C, name descriptive
     void SetParam(ArmsParam* param) { mParam = param; }            // 0x804D63E4
     const ArmsParam* GetParam() const { return mParam; }           // 0x80266FAC, name descriptive
@@ -89,6 +89,6 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
 int CheckSPCharaCondition(const db::wp::SP& sp, const CharaTask* chara);  // 0x80045510, name descriptive
 
 // Creates the Sword or Gun of a category, 0 if there is no such weapon.
-Arms* CreateArms(int category, int number, int c, CharaTask* owner, int e);  // 0x800457A4, name descriptive
+Arms* CreateArms(int category, int number, int c, CharaTask* owner, int unused);  // 0x800457A4, name descriptive
 
 #endif  // ARMS_H

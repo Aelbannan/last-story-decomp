@@ -565,7 +565,7 @@ inline void EnemyTrista::KeepEventHp() {
     }
 }
 
-void EnemyTrista::Damaged(AttackInfo& info, int a) {
+void EnemyTrista::Damaged(AttackInfo& info, int unused) {
     if (info.mKind == AttackInfo::KIND_BULLET) {
         info.mFlags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_NO_DAMAGE;
         if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
@@ -591,7 +591,7 @@ void EnemyTrista::Damaged(AttackInfo& info, int a) {
             mShinganAvoided = 1;
         }
     }
-    CharaTask::Damaged(info, a);
+    CharaTask::Damaged(info, unused);
     mActionTimer += mDamageSubtractWait;
     KeepEventHp();
 }

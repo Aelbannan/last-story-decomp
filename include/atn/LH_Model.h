@@ -18,7 +18,7 @@ public:
     virtual void LoadRequest(const char* name);
 
     ModelChunk* GetChunk() const;  // 0x80475DF8, name descriptive
-    // Members of LoadModel, null if there is no file. The names are unknown or descriptive.
+    // Members of LoadModel, null if there is no file. The names are descriptive.
     Matrix3x4* GetInverseBind() const;  // 0x80476130, name descriptive: matrices from the model to each node (+0x6C)
     const StreamArrayDesc* GetVertexArrays(int meshNo) const;  // 0x8047614C, name descriptive: arrays of a mesh (+0x88)
     const VertexDescriptor* GetVertexDescriptor(int meshNo) const;  // 0x80476170, name descriptive: vertex format of a mesh, from +0x80

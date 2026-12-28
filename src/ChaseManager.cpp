@@ -80,7 +80,7 @@ ChaseManager* ChaseManager::SetTask(atn::Task* parent) {
 }
 
 ChaseManager::ChaseManager(atn::Task* parent)
-    : atn::Task(parent), mState(STATE_0), mLostGuardNum(0), mChaseGuardNum(0), mCaughtGuardNum(0), mFrame(0), mTargetPointId(0),
+    : atn::Task(parent), mState(STATE_STOPPED), mLostGuardNum(0), mChaseGuardNum(0), mCaughtGuardNum(0), mFrame(0), mTargetPointId(0),
       mTargetPosition(0.0f, 0.0f, 0.0f), mFoundGuard(0), mFoundPlayer(0), mUnk1A4(1.0f, 1.0f, 1.0f, 1.0f),
       mEffFrame(-1.0f), mDirectionDraw(0), mDirectionType(0), mMiniMapIconNo(-1) {
     mMarkEffs[0].LoadRequest("ef_ui009a.eff");
@@ -119,7 +119,7 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
     if (mFoundGuard == 0) {
         mFoundGuard = guard;
         mFoundFrame = 0;
-        mState = STATE_2;
+        mState = STATE_FOUND;
         mFoundPlayer = player;
         player->StartChaseCaught(guard, Config::instance_->mChase.mReleaseSwingCount, Config::instance_->mChase.mCapturedTime);
         GameTask::instance_->mIsChased = 1;
@@ -137,7 +137,7 @@ void ChaseManager::FoundPlayer(ChaserGuard* guard, PlayerTask* player) {
 void ChaseManager::ResetFound() {
     mFoundGuard = 0;
     mFoundPlayer = 0;
-    mState = STATE_1;
+    mState = STATE_RUNNING;
     mGuards.clear();
 }
 
@@ -147,7 +147,7 @@ void ChaseManager::End() {
     }
     mFoundGuard = 0;
     mFoundPlayer = 0;
-    mState = STATE_0;
+    mState = STATE_STOPPED;
     mFoundFrame = 0;
     mGuards.clear();
     mFrame = 0;
@@ -166,7 +166,7 @@ bool ChaseManager::Query() {
 }
 
 void ChaseManager::LoopExecute() {
-    if (mState != STATE_0 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
+    if (mState != STATE_STOPPED && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0) {
         mFrame++;
         GameTask::instance_->SetCameraTarget(0);
         if (PlayerManager::instance_->GetCharaTop()->mBaseMotions[3] != 31) {
@@ -192,7 +192,7 @@ void ChaseManager::LoopExecute() {
             }
         }
     }
-    if (mState == STATE_2) {
+    if (mState == STATE_FOUND) {
         mFoundFrame++;
         GameTask::instance_->SetCameraTarget(mFoundPlayer);
     }
@@ -313,14 +313,14 @@ PlayerTask* ChaseManager::GetTargetPlayer(const atn::Vector3& position) {
 }
 
 void ChaseManager::SetState3() {
-    if (mState != STATE_0) {
-        mState = STATE_3;
+    if (mState != STATE_STOPPED) {
+        mState = STATE_PAUSED;
     }
 }
 
 void ChaseManager::Restart() {
-    if (mState != STATE_0) {
-        mState = STATE_1;
+    if (mState != STATE_STOPPED) {
+        mState = STATE_RUNNING;
         Start();
     }
 }

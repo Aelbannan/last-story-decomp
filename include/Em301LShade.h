@@ -42,7 +42,7 @@ public:
     virtual void LoopExecute();                           // slot 2  0x802D0B84
     virtual void Draw();                                  // slot 3  0x802D228C
     virtual void UpdateCollision();                       // slot 6  0x802D320C
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802D22A0
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802D22A0
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802D2820
     virtual void InitDamageSphere();                      // slot 18 0x802D2844
     virtual void UpdateDamageSphere();                    // slot 19 0x802D30DC
@@ -64,7 +64,7 @@ public:
     void UpdateCallEnemies();   // 0x802D5020, name descriptive: action 12: calls other enemies
     void AppearAtPoint(int no);  // 0x802D5674, name descriptive: appears at an element of mAppearPoint
     void StartDeath();          // 0x802D57B8, name descriptive: starts the death
-    void ChangeFriendsToShades(int a);  // 0x802D5D18, name descriptive: turns friends into shades; the argument is not used
+    void ChangeFriendsToShades(int callKind);  // 0x802D5D18, name descriptive: turns friends into shades; the argument is not used
     int CollectAbsorbTargets();  // 0x802D6004, name descriptive: collects the characters to absorb
     void ReviveReinforcements(int phase);  // 0x802D67F8, name descriptive: brings back the characters of mReinforceChara
     int IsAllShadesDead();  // 0x802D7058, name descriptive: is no shade left

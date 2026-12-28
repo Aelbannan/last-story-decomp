@@ -22,9 +22,9 @@ public:
     static GameSaveBackground* SetTask(atn::Task* parent);  // 0x803B8C6C
 
     // Both names are from LastWorld_tools.rso, matched by their parameters.
-    void Start(const GameSaveWriteBuffer& buffer, int slot, int a);                         // 0x803B8E60
+    void Start(const GameSaveWriteBuffer& buffer, int slot, int hideLoading);               // 0x803B8E60
     // 0x803B8F50
-    void Start(const char* name, const signed char* buffer, unsigned int size, int offset, int a);
+    void Start(const char* name, const signed char* buffer, unsigned int size, int offset, int hideLoading);
 
     void SetWriteInfo(bool write) { mWriteInfo = write; }  // inlined in 0x80502460, the name is descriptive
 

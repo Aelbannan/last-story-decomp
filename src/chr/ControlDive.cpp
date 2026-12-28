@@ -56,8 +56,8 @@ int ControlDive::Execute() {
 
 void ControlDive::Cancel() { mOwner->mStatus.mImmuneCondition &= ~CharaStatus::COND_PSYCHO; }
 
-ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int b)
-    : ControlBase(owner), mUnk14(b) {
+ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int hidePointNo)
+    : ControlBase(owner), mHidePointNo(hidePointNo) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SWAT_TURN;
     mTargetPosition = goal;
     mTime = 0;
@@ -78,7 +78,7 @@ int ControlSwatTurn::Execute() {
         speed *= 0.7f;
     }
     GameScene::HideWall wall;
-    if (dist < 5.0f && GameTask::instance_->FindHideWall(&wall, mOwner, 0, mUnk14)) {
+    if (dist < 5.0f && GameTask::instance_->FindHideWall(&wall, mOwner, 0, mHidePointNo)) {
         mOwner->StartHide(wall, 0);
         result = 1;
     } else if (++mTime > 60) {
@@ -202,7 +202,7 @@ int ControlSwapPos::Execute() {
     return 1;
 }
 
-ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int b)
+ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int adjustGoal)
     : ControlBase(owner), mGoalPosition(goal), mTimer(15.0f) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DIVE;
     atn::Model& model = mOwner->mModel;
@@ -214,7 +214,7 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 0.5f);
     mStartPosition = mOwner->mPosition;
-    if (b != 0) {
+    if (adjustGoal != 0) {
         AdjustGoalPosition(mOwner, mStartPosition, mGoalPosition);
     }
     atn::Vector3 diff = mGoalPosition - mStartPosition;

@@ -1,4 +1,4 @@
-// The name of the original file is not known.
+// The name of the file is descriptive.
 #include "atn/MotionSetRefHolder.h"
 
 #include "atn/ErrorMessage.h"

@@ -101,10 +101,10 @@ void EfpData::Parse(const char* text, unsigned int size) {
                         GetEntry(no).mType = atoi(reader.GetAttribute(0).c_str());
                         std::string node = reader.GetAttribute(1);
                         GetEntry(no).mNodeId = crc32(node.c_str());
-                        GetEntry(no).mUnk40 = atoi(reader.GetAttribute(3).c_str());
-                        GetEntry(no).mUnk44 = atoi(reader.GetAttribute(4).c_str());
-                        if (version < 2 && GetEntry(no).mUnk44 == 0) {
-                            GetEntry(no).mUnk44 = -1;
+                        GetEntry(no).mLocatorFlags = atoi(reader.GetAttribute(3).c_str());
+                        GetEntry(no).mLife = atoi(reader.GetAttribute(4).c_str());
+                        if (version < 2 && GetEntry(no).mLife == 0) {
+                            GetEntry(no).mLife = -1;
                         }
                     } else if (name == "Throw") {
                         state = STATE_THROW;

@@ -22,8 +22,8 @@ struct RenderCommand {
 // Member names without a source in their comment are descriptive.
 class IRenderLayer {
 public:
-    IRenderLayer(const char* name, int arg2, int arg3)
-        : mEnabled(1), mName(name), mPassMask(arg2), mFlagMask(arg3) {}
+    IRenderLayer(const char* name, int passMask, int flagMask)
+        : mEnabled(1), mName(name), mPassMask(passMask), mFlagMask(flagMask) {}
     virtual ~IRenderLayer() {}
     // slot 1 0x800B320C: adds a check box to the "Layers" debug folder
     virtual void AddMindows(MindowsFolder* folder) { folder->AddBool(mName, &mEnabled, 0, 0); }

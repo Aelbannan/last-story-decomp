@@ -223,7 +223,7 @@ void EnemySeaLizerd::UpdateMotionCallback() {
     }
 }
 
-void EnemySeaLizerd::Damaged(AttackInfo& info, int a) {
+void EnemySeaLizerd::Damaged(AttackInfo& info, int unused) {
     if (mActionMode != ACTION_MODE_JUMP_BEHIND) {
         ApplyDamage(info);
         DamagedSub(info);

@@ -124,7 +124,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
         mUnk14D4[i] = id++;
     }
     mPoint1104 = scene->FindPoint(1104);
-    mUnk12A5_20 = 1;
+    mNoMagicCircle = 1;
     mNormalParam = db::GetCharaParam("em_dg010Boss");
     mWeakParam = db::GetCharaParam("em_dg010Boss_B");
     mHitPosition.Set(0.0f, 0.0f, 0.0f);
@@ -357,7 +357,7 @@ void Em309Ghoul::LoopExecute() {
     }
 }
 
-void Em309Ghoul::Damaged(AttackInfo& info, int a) {
+void Em309Ghoul::Damaged(AttackInfo& info, int unused) {
     if ((info.mDamageSphereNo == 1 && mActionMode != 10) || info.mSkill->mId == 308) {
         if (info.mDamageSphereNo == 1) {
             GameTask::instance_->StartMotionBlur(3, 5);

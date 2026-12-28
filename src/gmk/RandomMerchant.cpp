@@ -378,8 +378,8 @@ bool RandomMerchant::IsActive() {
     return result;
 }
 
-bool RandomMerchant::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (IsActive() && arg == 0) {
+bool RandomMerchant::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
+    if (IsActive() && isDisabled == 0) {
         atn::Vector3 diff = mPosition - position;
         float distSq = diff.GetSquareLength();
         if (distSq > 0.0f) {

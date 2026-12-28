@@ -16,7 +16,7 @@
 #include "atn/MemoryManager.h"
 #include "atn/WiiPad.h"
 
-// The names of the file and of all its functions and constants are unknown or descriptive.
+// The names of the file and of all its functions and constants are descriptive.
 
 static const char* const sDirectory = "/hbm/HomeButton2";
 static const u32 sSoundBufferSize = 0x18700;
@@ -26,7 +26,7 @@ static inline float Clamp(float value) {
 }
 
 // 0x80440B24, name descriptive: the library asks before it plays a sound
-static int OnSound(int event, int arg) {
+static int OnSound(int event, int unused) {
     return 0;
 }
 
@@ -272,7 +272,7 @@ void DrawHomeButton() {
     device->SetDefaultState();
     projection = atn::OrthoMatrix(0.0f, device->GetWidth(), 0.0f, device->GetHeight(), 0.0f, -100.0f);
     device->SetProjectionMatrixOrtho(projection);
-    device->SetRenderState(atn::STATE_TYPE_6, 0);
+    device->SetRenderState(atn::STATE_TYPE_CULL_BACK, 0);
     device->SetZMode(0, 7, false);
     device->SetBlend(4, 5);
 }

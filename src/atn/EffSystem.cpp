@@ -119,7 +119,7 @@ inline bool IsGroup(const EfpInstance* efp, const void* key, int group) {
     return efp->mKey == key && (efp->mGroup == group || group == -2);
 }
 
-int IsDrawn(const Emitter* emitter, int arg1);  // 0x8022D328, name descriptive
+int IsDrawn(const Emitter* emitter, int drawGroup);  // 0x8022D328, name descriptive
 int CalcTextureAnimation(Vector4* rect, const EffectEntry* entry, int time, int life, int* randomFrame, int frame);  // 0x8022D790, name descriptive
 void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
                   Scene* scene);  // 0x8022DD1C, name descriptive
@@ -419,12 +419,12 @@ void NB_EFF_DIRECTOR::Update(float step) {
 }
 
 // 0x8022D328: is it drawn in the current layer.
-int IsDrawn(const Emitter* emitter, int arg1) {
+int IsDrawn(const Emitter* emitter, int drawGroup) {
     if ((emitter->mFlags & Emitter::FLAG_4) == Emitter::FLAG_4 ||
         (emitter->mFlags & Emitter::FLAG_8000) != Emitter::FLAG_8000) {
         return 0;
     }
-    if (emitter->mDrawGroup != arg1) {
+    if (emitter->mDrawGroup != drawGroup) {
         return 0;
     }
     unsigned int flags = emitter->mParam->mFlags;
@@ -475,7 +475,7 @@ int IsDrawn(const Emitter* emitter, int arg1) {
 }
 
 // 0x8022D478
-void NB_EFF_DIRECTOR::DrawParticles(int arg1) {
+void NB_EFF_DIRECTOR::DrawParticles(int drawGroup) {
     const Camera& camera = RenderManager::instance_->mCamera;
     Emitter* emitter = GetFirstEmitter();
     while (mBusy != 0) {
@@ -484,7 +484,7 @@ void NB_EFF_DIRECTOR::DrawParticles(int arg1) {
     Matrix3x4 view = camera.mViewMtx;
     Matrix3x4 inverseView = camera.mInverseViewMtx;
     for (; emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mParticles == 0 || !IsDrawn(emitter, arg1)) {
+        if (emitter->mParticles == 0 || !IsDrawn(emitter, drawGroup)) {
             continue;
         }
         Sphere sphere;
@@ -722,7 +722,7 @@ void DrawParticle(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, co
         matrix.ClearTranslation();
         matrix.Scale(particle->mScale * entry->mRadius);
         matrix.SetTranslation(position.x, position.y, position.z);
-        AddModel(&matrix, particle->mModel, &color, particle->mDrawFlags, &particle->mUnkDC, view, scene);
+        AddModel(&matrix, particle->mModel, &color, particle->mDrawFlags, &particle->mTextureTransU, view, scene);
     } else if ((param->mFlags & 0x20000) == 0x20000) {
         if (particle->mTrail.mCount > 1) {
             int division = MAX((int)param->mSize.z, 1);
@@ -1132,11 +1132,11 @@ int InitParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* para
     }
     const EffectSub* curves = emitter->mSub;
     if (HasCurve(curves, index, CURVE_FLAG_100)) {
-        particle->mUnkDC = CalcCurve(CURVE_10, index, curves, 0.0f, 0.0f, 0);
-        particle->mUnkE0 = CalcCurve(CURVE_10 + 1, index, curves, 0.0f, 0.0f, 0);
+        particle->mTextureTransU = CalcCurve(CURVE_10, index, curves, 0.0f, 0.0f, 0);
+        particle->mTextureTransV = CalcCurve(CURVE_10 + 1, index, curves, 0.0f, 0.0f, 0);
     } else {
-        particle->mUnkDC = 0.0f;
-        particle->mUnkE0 = 0.0f;
+        particle->mTextureTransU = 0.0f;
+        particle->mTextureTransV = 0.0f;
     }
     if ((param->mFlags & 8) != 0) {
         particle->mDrawFlags = 2;
@@ -1532,8 +1532,8 @@ int UpdateParticle(const Emitter* emitter, const EffectParam* param, NB_PTCL* pa
     }
 
     if (HasCurve(sub, index, CURVE_FLAG_100)) {
-        particle->mUnkDC = CalcCurve(CURVE_10, index, sub, rate, 0.0f, 0);
-        particle->mUnkE0 = CalcCurve(CURVE_10 + 1, index, sub, rate, 0.0f, 0);
+        particle->mTextureTransU = CalcCurve(CURVE_10, index, sub, rate, 0.0f, 0);
+        particle->mTextureTransV = CalcCurve(CURVE_10 + 1, index, sub, rate, 0.0f, 0);
     }
     if ((param->mFlags & 0x20000) != 0) {
         particle->mPoint.Set(particle->mPosition, particle->mRotation.x, particle->mScale.x);
@@ -1693,28 +1693,28 @@ void NB_EFF_DIRECTOR::KillAll() {
 }
 
 // 0x80232ED4
-void NB_EFF_DIRECTOR::KillKind(int arg1) {
+void NB_EFF_DIRECTOR::KillKind(int kind) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        if (emitter->mKind == arg1) {
+        if (emitter->mKind == kind) {
             Emitter::Kill(emitter);
         }
         emitter = next;
     }
     for (int i = 0; i < mEfpNum; i++) {
-        if (arg1 == mEfps[i].mKind) {
+        if (kind == mEfps[i].mKind) {
             mEfps[i].Clear();
         }
     }
 }
 
 // 0x80232F84
-void NB_EFF_DIRECTOR::StepKind(int arg1) {
+void NB_EFF_DIRECTOR::StepKind(int kind) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        if (emitter->mKind == arg1) {
+        if (emitter->mKind == kind) {
             SkipSteps(emitter, 1);
         }
         emitter = next;

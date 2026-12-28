@@ -309,7 +309,7 @@ void Em208Queen::Draw() {
     mIsCannonAimed = 0;
 }
 
-void Em208Queen::Damaged(AttackInfo& info, int a) {
+void Em208Queen::Damaged(AttackInfo& info, int unused) {
     if (info.mAttacker == this) {
         info.mResult.mAmount = 0;
         info.mEffectKind = AttackInfo::EFFECT_KIND_AVOIDED;

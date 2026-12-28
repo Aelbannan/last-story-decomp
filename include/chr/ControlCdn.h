@@ -11,7 +11,7 @@ namespace chr {
 // Vtable 0x8077DB68.
 class ControlCdnStone : public ControlBase {
 public:
-    ControlCdnStone(CharaTask* owner, int a);  // 0x8018EEC4
+    ControlCdnStone(CharaTask* owner, int noTimer);  // 0x8018EEC4
     virtual int Execute();  // slot 1, 0x8018F090
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8018F254
 
@@ -51,7 +51,7 @@ public:
 // Vtable 0x8077D988.
 class ControlCdnBetray : public ControlBase {
 public:
-    ControlCdnBetray(CharaTask* owner, int team, int b);  // 0x8018FF6C
+    ControlCdnBetray(CharaTask* owner, int team, int betrayKind);  // 0x8018FF6C
     virtual int Execute();  // slot 1, 0x80190150
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x80190270
     virtual void Cancel();  // slot 5, 0x80190844
@@ -85,7 +85,7 @@ public:
 // Vtable 0x8077D820.
 class ControlCdnPiyo : public ControlBase {
 public:
-    ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int time, int b);  // 0x80191170
+    ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int time, int isLong);  // 0x80191170
     virtual ~ControlCdnPiyo();  // slot 0, 0x801915B8
     virtual int Execute();  // slot 1, 0x8019163C
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x80191828
@@ -109,7 +109,7 @@ public:
 // Vtable 0x8077D730.
 class ControlCdnPsycho : public ControlBase {
 public:
-    ControlCdnPsycho(CharaTask* owner, int a);  // 0x80191D30
+    ControlCdnPsycho(CharaTask* owner, int isLong);  // 0x80191D30
     virtual ~ControlCdnPsycho();  // slot 0, 0x80191E38
     virtual int Execute();  // slot 1, 0x80191EA4
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x80191FF8

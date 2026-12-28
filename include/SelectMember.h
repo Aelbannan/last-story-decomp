@@ -26,8 +26,8 @@ public:
         unsigned char mIsFixed;  // +0x05, 0x80571708: the member cannot be taken out
     };
 
-    static SelectMember* SetTask(atn::Task* parent, int placeId, bool arg2);  // 0x80571630, name descriptive
-    SelectMember(atn::Task* parent, int placeId, bool arg2);
+    static SelectMember* SetTask(atn::Task* parent, int placeId, bool askSave);  // 0x80571630, name descriptive
+    SelectMember(atn::Task* parent, int placeId, bool askSave);
     virtual ~SelectMember();     // slot 0, 0x80571804
     virtual bool Query();        // slot 1, 0x8057185C
     virtual void LoopExecute();  // slot 2, 0x80571980
@@ -48,7 +48,7 @@ public:
     int mMemberMax;                               // +0xA8, 0x805717D8: variable "memberMax"
     int mCursor;                                  // +0xAC, 0x80571744: cursor
     int mIsDecided;                               // +0xB0, 0x80571750
-    bool mUnkB4;                                  // +0xB4, 0x80571758
+    bool mAskSave;                                // +0xB4, 0x80571758: asks whether the game is to be saved
     int mPlaceId;                                 // +0xB8, 0x8057175C: place to go to
     int mState;                                   // +0xBC, 0x805717E0: state
     int mLastState;                               // +0xC0, 0x80571C88: the state before

@@ -388,7 +388,6 @@ public:
 
     static Sequence* SetTask(atn::Task* parent);  // 0x8053E870
 
-    // Names with fn_ are unknown.
     void SetState(int state);               // 0x8053E8CC
     void StartEvent();  // 0x8053E8D4, name descriptive: prepares the game for the start of the event
     void EndEvent();                        // 0x8053ED50, name descriptive: takes that back

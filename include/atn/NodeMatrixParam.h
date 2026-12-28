@@ -17,7 +17,7 @@ struct ModelNodeCallbackContext {
     const Quaternion* mRotation;  // +0x04: rotation of the node
 };
 
-// Arguments of the functions that calculate the node matrices, sizeof 0x4C. The class name is unknown.
+// Arguments of the functions that calculate the node matrices, sizeof 0x4C. The class name is descriptive.
 // Member names without a source in their comment are descriptive.
 struct NodeMatrixParam {
     NodeMatrixParam(const ModelChunk* chunk, Matrix3x4* nodeMtx, const int* remap, ModelBase::NodeCallback callback,

@@ -529,7 +529,7 @@ void Em302KrakenMp::UpdateActionMode() {
 
 void Em302KrakenMp::UpdateAction() {}
 
-void Em302KrakenMp::Damaged(AttackInfo& info, int a) {
+void Em302KrakenMp::Damaged(AttackInfo& info, int unused) {
     if (mBattleState == 3) {
         info.mResult.mAmount = 0;
         info.mHitEffectType = info.mSkill->mHitEffectType;

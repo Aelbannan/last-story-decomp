@@ -158,7 +158,7 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
       mWarning(0),
       mIsTutorialShown(0),
       mFromSelectMember(0),
-      mUnk4B4(0) {
+      mIgnoreNewerAutoSave(0) {
     mPreload.Load("/preload/saveload.pk", 0, 0, 1);
     mRow = 0;
     mColumn = 0;
@@ -1067,7 +1067,7 @@ void CampSaveLoad::ReadStoryLogs(const wchar_t* text, unsigned int length) {
 
 // 0x8011BBD0
 int CampSaveLoad::IsAutoSaveNewer(int slot) {
-    if (mUnk4B4 != 0) {
+    if (mIgnoreNewerAutoSave != 0) {
         return 0;
     }
     int isOlder = 0;

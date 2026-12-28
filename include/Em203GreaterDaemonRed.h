@@ -47,7 +47,7 @@ public:
     virtual bool Query();                                 // slot 1  0x80293E30
     virtual void LoopExecute();                           // slot 2  0x802946BC
     virtual void Draw();                                  // slot 3  0x80294F88
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802956D8
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802956D8
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80295988
     virtual void InitDamageSphere();                      // slot 18 0x80295BE4
     virtual void UpdateDamageSphere();                    // slot 19 0x80295DB8
@@ -70,7 +70,7 @@ public:
     virtual void ControlDead();                           // slot 57 0x80299EF8
     virtual void UpdateBodyColli();                       // slot 60 0x802959EC, new, name descriptive
 
-    // Methods, by address. Real names are not known.
+    // Methods, by address. The names are descriptive.
     void TurnToTarget();                   // 0x802953C8, name descriptive: turns to the target, 3 degrees per frame
     void SelectAirAction();                // 0x80296268, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);    // 0x80296B8C, name descriptive: chooses the next action on the ground
@@ -99,7 +99,7 @@ public:
     void StartDeath();                     // 0x8029B59C, name descriptive: starts the death
     int UpdateBreathBullet();              // 0x8029B704, name descriptive: moves the breath on, 1 at the end
     void ShootLasers();                    // 0x8029BE7C, name descriptive: shoots one laser at every player
-    int FindNearHoverPoint(int arg0);      // 0x8029C564, name descriptive: finds the hover point nearest to the enemy
+    int FindNearHoverPoint(int unused);    // 0x8029C564, name descriptive: finds the hover point nearest to the enemy
     void SetMindows();                     // removed by the linker, see the source
 
     // Inlined at every use, names descriptive.

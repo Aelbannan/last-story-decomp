@@ -53,11 +53,11 @@ public:
         STATE_END = 4
     };
 
-    // Receives the end of a page instead of GameTask; the type is unknown.
-    struct Unk5B8 {
-        virtual void VFunc00(int a) = 0;                             // slot 0, GameTask 0x805BB598
+    // Gets the fades at the end of a page instead of GameTask. The names are descriptive.
+    struct FadeCaptureReceiver {
+        virtual void SetFadeCaptureType(int type) = 0;               // slot 0, 0x805BB598 of GameTask
         // slot 1, GameTask 0x8037529C, name descriptive
-        virtual void StartFadeCapture(int a, int color, int b, int c, int frame) = 0;
+        virtual void StartFadeCapture(int colorStart, int colorEnd, int start, int hold, int duration) = 0;
     };
 
     static TutorialTask* SetTask(atn::Task* parent, int id, CharaTask* chara);  // 0x805B9F54
@@ -90,7 +90,7 @@ public:
     int mLoading;                       // +0x5AC, mFile is loading
     int mPage;                          // +0x5B0
     int mUsePointer;                    // +0x5B4, the pointer is used (SetConfig)
-    Unk5B8* mUnk5B8;                    // +0x5B8
+    FadeCaptureReceiver* mFadeCaptureReceiver;  // +0x5B8, gets the fades instead of GameTask
     int mShowHelp;                      // +0x5BC, shows the help for the buttons
     int mIsMovieShown;                  // +0x5C0, the movie has been shown once
 };

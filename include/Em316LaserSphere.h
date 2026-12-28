@@ -36,13 +36,13 @@ public:
     virtual bool Query();                                 // slot 1  0x803165EC
     virtual void LoopExecute();                           // slot 2  0x80316A68
     virtual void Draw();                                  // slot 3  0x80317040
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80317110
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80317110
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80317188
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x80317360
     virtual bool IsAboutToAttack();                       // slot 55 0x8031ACAC
     virtual void ControlDead();                           // slot 57 0x80319090
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     void CountPlayerSpheres();  // 0x803176D0, name descriptive: numbers and counts the spheres of every owner player
     void SelectTarget();  // 0x80317EA0, name descriptive: selects the target
     void SelectAction();  // 0x80317EF8, name descriptive: decides the next action

@@ -15,7 +15,7 @@ namespace chr {
 // Vtable 0x8077F580.
 class ControlCharge : public ControlMoveCursor {
 public:
-    ControlCharge(CharaTask* owner, int a, const atn::Vector3* position, int c);  // 0x801A2CEC
+    ControlCharge(CharaTask* owner, int startsCharged, const atn::Vector3* position, int useKey0);  // 0x801A2CEC
     virtual int Execute();  // slot 1, 0x801A34D4
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A3DFC
 
@@ -27,14 +27,14 @@ private:
     int mCharged;             // +0x30, set when the charge is complete
     int mFullyCharged;        // +0x34, set when the effect of the full charge starts
     int mHasGoal;             // +0x38, mCursorPosition comes from the constructor argument position
-    int mUnk3C;               // +0x3C, constructor argument c
+    int mUseKey0;             // +0x3C, KEY_0 holds the charge
     const db::Skill* mSkill;  // +0x40, skill of the owner
 };
 
 // Base of the charge attack controls.
 class ControlChargeAttackBase : public ControlBase {
 public:
-    ControlChargeAttackBase(CharaTask* owner, const atn::Vector3& position, float time, int a);  // 0x801A4B00
+    ControlChargeAttackBase(CharaTask* owner, const atn::Vector3& position, float time, int adjustGoal);  // 0x801A4B00
     virtual atn::Vector3 GetDirection() const;  // slot 4, 0x801A4DB0
     virtual int IsHitFrame();  // slot 7, 0x801A4DDC
     virtual int IsAttackingFrame() const;  // slot 8, 0x801A4DC4
@@ -56,14 +56,14 @@ protected:
 // Vtable 0x8077F488, sizeof 0x2C.
 class ControlChargeAttack : public ControlChargeAttackBase {
 public:
-    ControlChargeAttack(CharaTask* owner, const atn::Vector3& position, int a);  // 0x801A59F4
+    ControlChargeAttack(CharaTask* owner, const atn::Vector3& position, int adjustGoal);  // 0x801A59F4
     virtual int Execute();  // slot 1, 0x801A5BDC
 };
 
 // Vtable 0x8077F408, sizeof 0x30.
 class ControlHighJumpAttack : public ControlChargeAttackBase {
 public:
-    ControlHighJumpAttack(CharaTask* owner, const atn::Vector3& position, int a, float height);  // 0x801A5E90
+    ControlHighJumpAttack(CharaTask* owner, const atn::Vector3& position, int adjustGoal, float height);  // 0x801A5E90
     virtual int Execute();  // slot 1, 0x801A6364
     virtual void Cancel();  // slot 5, 0x801A6734
 
@@ -74,7 +74,7 @@ private:
 // Vtable 0x8077F388, sizeof 0x30.
 class ControlQuarkSeirenAttack : public ControlChargeAttackBase {
 public:
-    ControlQuarkSeirenAttack(CharaTask* owner, const atn::Vector3& position, int a, float height);  // 0x801A6750
+    ControlQuarkSeirenAttack(CharaTask* owner, const atn::Vector3& position, int adjustGoal, float height);  // 0x801A6750
     virtual int Execute();  // slot 1, 0x801A6CFC
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A6F58
     virtual void Cancel();  // slot 5, 0x801A6F54

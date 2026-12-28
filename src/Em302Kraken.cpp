@@ -523,7 +523,7 @@ void Em302Kraken::Draw() {
     }
 }
 
-void Em302Kraken::Damaged(AttackInfo& info, int a) {
+void Em302Kraken::Damaged(AttackInfo& info, int unused) {
     info.mIgnoreFlags |= AttackInfo::FLAG_BACK;
     info.mForce *= 0.0f;
     ApplyDamage(info);

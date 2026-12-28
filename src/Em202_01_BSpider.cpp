@@ -229,7 +229,7 @@ void Em202_01_BSpider::Draw() {
     DrawRegister();
 }
 
-void Em202_01_BSpider::Damaged(AttackInfo& info, int a) {
+void Em202_01_BSpider::Damaged(AttackInfo& info, int unused) {
     if (mActionMode >= ACTION_MODE_JUMP && mActionMode <= ACTION_MODE_NEEDLE) {
         info.mForce = atn::constant::VEC3_ZERO;
     }
@@ -298,7 +298,7 @@ void Em202_01_BSpider::UpdateMove() {
     }
 }
 
-void Em202_01_BSpider::StartGuarded(int a) {
+void Em202_01_BSpider::StartGuarded(int noPush) {
     ResetAction();
     mActionMode = ACTION_MODE_GUARDED;
     SetControlMode(CONTROL_MODE_PROGRAM);

@@ -37,7 +37,7 @@ public:
     virtual void LoopExecute();                     // slot 2  0x8024B4F0
     virtual void Draw();                            // slot 3  0x8024C468
     virtual void ControlMotion();                   // slot 7  0x8024CD24
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8024C46C
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x8024C46C
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8024CC78
     virtual void StartBombDead();                   // slot 32 0x8024BE90
     virtual void ControlDead();                     // slot 57 0x8024E690
@@ -90,7 +90,7 @@ public:
     CharaTask* mNextTarget;                        // +0x14DC, attacker that becomes the target
     int mUnk14E0;                                  // +0x14E0, 0x8024D1E8, never read
     CharaTask* mLastAttackChara;                   // +0x14E4, last attacker
-    int mUnk14E8;                                  // +0x14E8, value for mNextActionMode against it
+    int mCounterActionMode;                        // +0x14E8, value for mNextActionMode against it
     atn::EfpFile mCm007Efp;                        // +0x14EC, constructed at 0x8024A6B0
     atn::EfpFile mSk047aEfp;                       // +0x14F8, constructed at 0x8024A6B8
     atn::EfpFile mSk047bEfp;                       // +0x1504, constructed at 0x8024A6C0

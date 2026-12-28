@@ -34,12 +34,12 @@ public:
     virtual int CalcMatrixStackCallbackSub(atn::Matrix3x4* matrix,
                                            const atn::NodeChunk& node, const atn::ModelNodeCallbackContext& context);  // slot 5  0x802CFE78
     virtual void UpdateCollision();                       // slot 6  0x802CEF60
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802CE430
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802CE430
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802CE504
     virtual void InitDamageSphere();                      // slot 18 0x802CE8EC
     virtual void UpdateDamageSphere();                    // slot 19 0x802CED80
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802CEDFC
-    virtual void StartAppearEnd(int a, float b);          // slot 31 0x802CEF0C
+    virtual void StartAppearEnd(int motionNo, float frame);  // slot 31 0x802CEF0C
     virtual void PlayModelEfp();                          // slot 36 0x802CE638
     virtual void StopModelEfp(unsigned int stop);         // slot 37 0x802CE808
     virtual void ControlDead();                           // slot 57 0x802CF9AC, called by action 2: dead

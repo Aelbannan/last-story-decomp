@@ -162,12 +162,12 @@ std::string Dialog::GetModelName(const Actor* actor, int expression) {
 }
 
 // 0x80228AF4
-void Dialog::ShowSpeaker(int place, const Actor* actor, int expression, int number, int length, int a) {
-    SetSpeaker(place, actor, expression, number, length, a);
+void Dialog::ShowSpeaker(int place, const Actor* actor, int expression, int number, int length, int unused) {
+    SetSpeaker(place, actor, expression, number, length, unused);
 }
 
 // 0x80228AF8
-void Dialog::SetSpeaker(int place, const Actor* actor, int expression, int number, int length, int a) {
+void Dialog::SetSpeaker(int place, const Actor* actor, int expression, int number, int length, int unused) {
     Head* head = FindHead(actor, expression);
     if (head == 0) {
         return;
@@ -193,7 +193,7 @@ void Dialog::SetSpeaker(int place, const Actor* actor, int expression, int numbe
 }
 
 // 0x80228CA0
-void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType, int arg4, int color, int lineType,
+void Dialog::AddText(int section, const wchar_t* text, int effect, int sizeType, int unused, int color, int lineType,
                      float length, float scale, int line) {
     float fontSize;
     if (sizeType == 0) {

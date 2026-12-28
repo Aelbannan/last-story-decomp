@@ -39,7 +39,7 @@ void Rain::DrawDrops(RenderManager* render) {
 
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetZMode(1, 2, false);
-    device->SetRenderState(STATE_TYPE_6, 0);
+    device->SetRenderState(STATE_TYPE_CULL_BACK, 0);
     device->ApplyRenderStates();
 
     GXClearVtxDesc();

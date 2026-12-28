@@ -25,11 +25,11 @@ public:
     virtual bool Query();                           // slot 1  0x8033385C
     virtual void LoopExecute();                     // slot 2  0x80333A6C
     virtual void ControlMotion();                   // slot 7  0x803349D8
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x803349EC
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x803349EC
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80334A64
     virtual bool IsEnableKyoro() const;             // slot 47 0x80334AB0
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     void ReadParameter();  // 0x803338D8, name descriptive, reads mParamFile
     void StartTackle();  // 0x80333C40, name descriptive, starts the tackle
     void UpdateTackle();  // 0x80333D68, name descriptive, the tackle

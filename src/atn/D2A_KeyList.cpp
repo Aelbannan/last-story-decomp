@@ -8,7 +8,7 @@ namespace atn {
 namespace d2a {
 
 template <typename T, typename Key>
-void KeyList<T, Key>::SetKeyValue(int frame, T value, int arg2) {
+void KeyList<T, Key>::SetKeyValue(int frame, T value, int unused) {
     for (int i = 0; i < mSize; i++) {
         if (frame == mKeys[i].mFrame) {
             mKeys[i].mValue = value;

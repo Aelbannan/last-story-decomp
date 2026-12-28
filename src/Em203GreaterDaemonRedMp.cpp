@@ -1254,7 +1254,7 @@ void Em203GreaterDaemonRedMp::ShootLasers(int leaderOnly) {
         }
         for (CharaTask* chara = EnemyManager::Order()->GetCharaTop(); chara != 0;
              chara = static_cast<EnemyTask*>(chara)->GetNext()) {
-            if (chara->IsLiving() && !chara->IsSameSide(this, 1) && static_cast<EnemyTask*>(chara)->GetUnk14A8_02()) {
+            if (chara->IsLiving() && !chara->IsSameSide(this, 1) && static_cast<EnemyTask*>(chara)->GetIsComPlayer()) {
                 targets.push_back(chara);
             }
         }
@@ -1283,7 +1283,7 @@ void Em203GreaterDaemonRedMp::ShootLasers(int leaderOnly) {
     }
 }
 
-int Em203GreaterDaemonRedMp::FindNearHoverPoint(int arg0) {
+int Em203GreaterDaemonRedMp::FindNearHoverPoint(int unused) {
     if (mHighInsideHoverPoint.empty()) {
         return 0;
     }

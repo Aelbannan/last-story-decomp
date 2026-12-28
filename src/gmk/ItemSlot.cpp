@@ -556,7 +556,7 @@ int ItemSlot::IsRandomItemId(int id) {
     return 0;
 }
 
-int ItemSlot::HasSeveralItems(int tableId, int itemId, int a) {
+int ItemSlot::HasSeveralItems(int tableId, int itemId, int fromTreasureBox) {
     if (gManager2 != 0) {
         return 0;
     }
@@ -564,13 +564,13 @@ int ItemSlot::HasSeveralItems(int tableId, int itemId, int a) {
     if (boxParam != 0) {
         Inventory::CandidateList list;
         if (gItemSlotTextCache != 0) {
-            gItemSlotTextCache->GetList(list, tableId, itemId, a);
+            gItemSlotTextCache->GetList(list, tableId, itemId, fromTreasureBox);
         } else {
             for (unsigned int i = 0; i < boxParam->mItemNum; i++) {
                 const db::TBItem& item = boxParam->mItems[i];
                 if (item.mRate > 0.0f && item.mItemId > 0) {
                     Inventory::CandidateList items;
-                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, a)) {
+                    if (Inventory::instance_->GetRandomDropItemList(items, item.mItemId, item.mNum, fromTreasureBox)) {
                         for (unsigned int j = 0; j < items.size(); j++) {
                             list.push_back(items[j]);
                         }

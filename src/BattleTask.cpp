@@ -72,7 +72,7 @@
 #include "atn/MathConstant.h"
 #include "BattleEffSe.h"
 
-// The names of these constants are not known.
+// The names of these constants are descriptive.
 static const char* const UI_SEEK = "/data/d2anime/ui_seek.d2a";
 static const char* const UI_SEEK_ARROW = "/data/d2anime/ui_seek_arow.d2a";
 static const char* const ICON_DAMAGE = "/d2anime/res/icon_damage.texture";
@@ -175,7 +175,7 @@ struct ExplodeParam {
     int mSkillId;            // +0x00
     atn::Vector3 mPosition;  // +0x04
     atn::Vector3 mRotation;  // +0x10
-    int mUnk1C;              // +0x1C, never read
+    int mUseOwnSkill;        // +0x1C, the effect is that of mSkillId, not that of its sub skill; never read
 };
 
 
@@ -350,7 +350,7 @@ BattleTask* BattleTask::SetTask(atn::Task* parent) {
 // 0x800F1430
 BattleTask::BattleTask(atn::Task* parent)
     : atn::Task(parent), mHitId(0), mReticleShown(0), mCharaNum(0), mUnk363B4(0), mUnk363B8(0),
-      mHateAttRange(40), mDrawHateArrow(2), mDrawHateNumber(0), mUnk389C0(1), mUnk38A00(0), mMorale(0.0f),
+      mHateAttRange(40), mDrawHateArrow(2), mDrawHateNumber(0), mUnk389C0(1), mDrawAllFriendHateLines(0), mMorale(0.0f),
       mMoraleDebugMode(0),
       mMoraleMax(120.0f), mMoraleDownSpeed(0.333f), mMoraleSwordAttack(80.0f), mMoraleCrossbowAttack(0.0f),
       mMoraleMagicAttack(80.0f), mMoraleDefeat(20.0f),
@@ -461,7 +461,7 @@ void BattleTask::LoadBattleResource() {
         mConditionEndEff[i].LoadRequest(EFF_CONDITION[i]);
     }
     mConditionEndEfp.LoadRequest(EFP_SP017H);
-    mUnk365C4.LoadRequest("ef_bs072h.efp");
+    mGuardBreakEndEfp.LoadRequest("ef_bs072h.efp");
     mChargeEfp.LoadRequest(EFP_SP004A2);
     mChargeFullEfp.LoadRequest(EFP_SP004D2);
     mChantStartEfp.LoadRequest(EFP_SP019A);
@@ -533,7 +533,7 @@ void BattleTask::ReleaseBattleResource() {
         mConditionEndEff[i].Destroy();
     }
     mConditionEndEfp.Destroy();
-    mUnk365C4.Destroy();
+    mGuardBreakEndEfp.Destroy();
     mChargeEfp.Destroy();
     mChargeFullEfp.Destroy();
     mChantStartEfp.Destroy();
@@ -609,7 +609,7 @@ bool BattleTask::IsLoadingBattleResource() {
             result = true;
         }
     }
-    if (mConditionEndEfp.IsLoading() || mUnk365C4.IsLoading()) {
+    if (mConditionEndEfp.IsLoading() || mGuardBreakEndEfp.IsLoading()) {
         result = true;
     }
     if (mChargeEfp.IsLoading()) {
@@ -1516,7 +1516,7 @@ int BattleTask::GetHitId() {
 // 0x800F8574
 int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vector3& position,
                       const atn::Vector3& direction, const HomingParam* homing, unsigned int flags, int delay, float distance,
-                      float arg9) {
+                      float explodeScale) {
     if (skill == 0) {
         return 0;
     }
@@ -1544,7 +1544,7 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
         param.mSkill = skill;
         param.mWaitFrame = delay;
         param.mDistanceMax = distance;
-        param.mExplodeScale = arg9;
+        param.mExplodeScale = explodeScale;
         if (homing == 0) {
             Bullet* bullet = instance_->GetFreeBullet();
             if (bullet == 0) {
@@ -1752,8 +1752,8 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
 
 // 0x800FAB80
 int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position,
-                        const atn::Vector3& rotation, float radius, int ignoreTargetType, int time, int arg8, int type,
-                        float arg10) {
+                        const atn::Vector3& rotation, float radius, int ignoreTargetType, int time, int unused, int type,
+                        float attackPowerRate) {
     mAttackInfo.Clear();
     if (skill == 0) {
         return 0;
@@ -1762,14 +1762,14 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
     for (PlayerTask* chara = PlayerManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         int no = FindExplodeHitSphere(attacker, chara, skill, hitId, position, ignoreTargetType, type);
         if (no >= 0) {
-            ApplyExplodeHit(attacker, chara, no, skill, hitId, position, time, radius, arg10, 0);
+            ApplyExplodeHit(attacker, chara, no, skill, hitId, position, time, radius, attackPowerRate, 0);
             hit = 1;
         }
     }
     for (EnemyTask* chara = EnemyManager::instance_->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
         int no = FindExplodeHitSphere(attacker, chara, skill, hitId, position, ignoreTargetType, type);
         if (no >= 0) {
-            ApplyExplodeHit(attacker, chara, no, skill, hitId, position, time, radius, arg10, 0);
+            ApplyExplodeHit(attacker, chara, no, skill, hitId, position, time, radius, attackPowerRate, 0);
             hit = 1;
         }
     }
@@ -1849,7 +1849,7 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
 
 // 0x800FB1BC
 void BattleTask::PlayExplosion(CharaTask* attacker, const db::Skill* skill, const atn::Vector3& position,
-                               const atn::Vector3& rotation, unsigned int flags, int a, float scale) {
+                               const atn::Vector3& rotation, unsigned int flags, int useOwnSkill, float scale) {
     if (skill == 0) {
         return;
     }
@@ -1879,7 +1879,7 @@ void BattleTask::PlayExplosion(CharaTask* attacker, const db::Skill* skill, cons
         }
     }
     if ((flags & 0x20000000) != 0x20000000) {
-        const db::Skill* effectSkill = a != 0 ? skill : db::GetSkill(skill->mEffect.mSubSkillId);
+        const db::Skill* effectSkill = useOwnSkill != 0 ? skill : db::GetSkill(skill->mEffect.mSubSkillId);
         if (effectSkill != 0 && effectSkill->mId != 0) {
             SkillEffectManager::instance_->Play(effectSkill, attacker, 0, position, rotation, scale,
                                                 0);
@@ -1889,12 +1889,12 @@ void BattleTask::PlayExplosion(CharaTask* attacker, const db::Skill* skill, cons
     param.mSkillId = skill->mId;
     param.mPosition = position;
     param.mRotation = rotation;
-    param.mUnk1C = a;
+    param.mUseOwnSkill = useOwnSkill;
     EventHookList::GetInstance()->Call(15, attacker, &param);
 }
 
 // 0x800FB4B0
-bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position, int a,
+bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, int hitId, const atn::Vector3& position, int damageHitId,
                                    int time, int unused, int effect) {
     if (skill == 0 || attacker == 0) {
         return false;
@@ -1920,7 +1920,7 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
                     hit = true;
                 }
             } else {
-                hit |= ApplySkillHit(attacker, player, skill, a, hitId, time);
+                hit |= ApplySkillHit(attacker, player, skill, damageHitId, hitId, time);
                 if (effect != 0) {
                     const atn::Model* model = player->GetModel();
                     PlayExplodeEfp(skill->mEffectId, 0, 0, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
@@ -1948,7 +1948,7 @@ bool BattleTask::ApplySkillInRange(CharaTask* attacker, const db::Skill* skill, 
                     hit = true;
                 }
             } else {
-                hit |= ApplySkillHit(attacker, enemy, skill, a, hitId, time);
+                hit |= ApplySkillHit(attacker, enemy, skill, damageHitId, hitId, time);
                 if (effect != 0) {
                     const atn::Model* model = enemy->GetModel();
                     PlayExplodeEfp(skill->mEffectId, 0, 0, model, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
@@ -2234,7 +2234,7 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
 
 // 0x800FCD24
 void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no, const db::Skill* skill, int hitId,
-                                 const atn::Vector3& position, int time, float radius, float b, AttackInfo* result) {
+                                 const atn::Vector3& position, int time, float radius, float attackPowerRate, AttackInfo* result) {
     if (gManager2 != 0 && (target->mStatus.mSkillFlags & db::Skill::FLAG_NO_DAMAGE) == db::Skill::FLAG_NO_DAMAGE &&
         skill != 0 &&
         (skill->mId == 322 || skill->mId == 305)) {
@@ -2249,7 +2249,7 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
     mAttackInfo.mTarget = target;
     mAttackInfo.mDamageSphereNo = no;
     mAttackInfo.mSkill = skill;
-    mAttackInfo.mAttackPowerRate = b;
+    mAttackInfo.mAttackPowerRate = attackPowerRate;
     atn::Vector3 offset = position - GetDamagePosition(target, no);
     if (!(atn::Abs(offset.GetSquareLength()) < FLT_EPSILON)) {
         offset.Normalize();
@@ -2880,7 +2880,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
 }
 
 // 0x800FFE68
-CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::Vector3& rotation, int a, int b,
+CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::Vector3& rotation, int includeNpc, int preferAttackers,
                                              float length, float theta) {
     if (chara == 0) {
         return 0;
@@ -2898,13 +2898,13 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
         position -= atn::Vector3(0.0f, 24.0f, -2.0f);
     }
     for (unsigned int i = 0; i < mTargets.size(); i++) {
-        if (a == 0 && mTargets[i]->IsNpc()) {
+        if (includeNpc == 0 && mTargets[i]->IsNpc()) {
             continue;
         }
         if (!CanShootArea(chara, mTargets[i])) {
             continue;
         }
-        if (b != 0 && mTargets[i]->mNoDirectionTarget) {
+        if (preferAttackers != 0 && mTargets[i]->mNoDirectionTarget) {
             continue;
         }
         if (GameTask::instance_->GetCurrentMap() != 0) {
@@ -2937,7 +2937,7 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
                 continue;
             }
             distance -= target->mDamageSpheres[j].mRadius;
-            if (b != 0 && !mTargets[i]->IsNpc() && mTargets[i]->mAIData.mTarget == chara &&
+            if (preferAttackers != 0 && !mTargets[i]->IsNpc() && mTargets[i]->mAIData.mTarget == chara &&
                 static_cast<BattleCharaTask*>(mTargets[i])->IsAboutToAttack()) {
                 distance *= 0.001f;
             }
@@ -2957,7 +2957,7 @@ CharaTask* BattleTask::FindTargetInDirection(const CharaTask* chara, const atn::
 
 // 0x801002DC
 CharaTask* BattleTask::FindAimTarget(const CharaTask* chara, const atn::Vector3& position,
-                                     const atn::Vector3& direction, int a, float length, float theta) {
+                                     const atn::Vector3& direction, int includeNpc, float length, float theta) {
     if (chara == 0) {
         return 0;
     }
@@ -2965,7 +2965,7 @@ CharaTask* BattleTask::FindAimTarget(const CharaTask* chara, const atn::Vector3&
     float nearest = 1e16f;
     CharaTask* result = 0;
     for (unsigned int i = 0; i < mTargets.size(); i++) {
-        if (a == 0 && mTargets[i]->IsNpc()) {
+        if (includeNpc == 0 && mTargets[i]->IsNpc()) {
             continue;
         }
         const CharaTask* target = mTargets[i];
@@ -3279,7 +3279,7 @@ void BattleTask::PlayConditionEffect(const atn::Vector3& position, const atn::Ve
         if ((ended & (CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP)) && chara != 0) {
             atn::eff::nbEffGroup(this, 0);
             atn::EffectManager::instance_->PlayEfp((ended & CharaStatus::COND_GUARD_BREAK)
-                                                   ? mUnk365C4 : mConditionEndEfp, chara->GetModel(), 1.0f);
+                                                   ? mGuardBreakEndEfp : mConditionEndEfp, chara->GetModel(), 1.0f);
         }
         ended &= ~(CharaStatus::COND_DEAD | CharaStatus::COND_HATE | CharaStatus::COND_INVINCIBLE |
                    CharaStatus::COND_FRIENDLY_FIRE | CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP);
@@ -3513,7 +3513,7 @@ void BattleTask::SetAimTarget(atn::ColliBase* colli, int enemy, int gimmick) {
 }
 
 // 0x8010220C
-void BattleTask::DrawReticle(int a) {
+void BattleTask::DrawReticle(int unused) {
     if (gManager2 != 0 && !IsMpPlayRunning()) {
         return;
     }
@@ -4223,7 +4223,7 @@ void BattleTask::UpdateHateLines(int a) {
                     DrawHateLine(player, 0);
                 }
                 for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-                    if (chara->mTeam != 0 || mUnk38A00 != 0) {
+                    if (chara->mTeam != 0 || mDrawAllFriendHateLines != 0) {
                         DrawHateLine(chara, 0);
                     }
                 }
@@ -4236,7 +4236,7 @@ void BattleTask::UpdateHateLines(int a) {
                 DrawHateLine(player, 0);
             }
             for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-                if (chara->mTeam != 0 || mUnk38A00 != 0) {
+                if (chara->mTeam != 0 || mDrawAllFriendHateLines != 0) {
                     DrawHateLine(chara, 0);
                 }
             }
@@ -4363,33 +4363,33 @@ void BattleTask::PlayAttractHateEndEfp(const CharaTask* chara, const atn::ModelB
 }
 
 // 0x801061BC
-void BattleTask::PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelBase* model, int a) {
+void BattleTask::PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelBase* model, int level) {
     atn::eff::nbEffGroup(chara, 30);
     atn::EffectManager::instance_->mDirector.mUnk78 = 1;
     if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
-        atn::EffectManager::instance_->PlayEfp(mExplosionLevelEfp2[a], model, 0, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
+        atn::EffectManager::instance_->PlayEfp(mExplosionLevelEfp2[level], model, 0, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                                                atn::Color(1.0f, 0.0f, 0.0f, 1.0f), -1, -1, 1);
     } else {
-        atn::EffectManager::instance_->PlayEfp(mExplosionLevelEfp[a], model, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mExplosionLevelEfp[level], model, 1.0f);
     }
     atn::EffectManager::instance_->mDirector.mUnk78 = 0;
-    if (a >= 1) {
+    if (level >= 1) {
         atn::SE::Play(SE_NAME[24], 1.0f, 0, -1);
         atn::SoundHandle sound = atn::SE::Play(SE_NAME[25], 0.75f, 0, -1);
         float pitch = 1.0f;
-        for (int i = 0; i < a; i++) {
+        for (int i = 0; i < level; i++) {
             pitch *= 1.122462f;  // two semitones
         }
         sound.SetPitch(pitch, 0);
         sound.FadeIn(10);
     }
-    if (gPopupTask != 0 && a >= 1) {
+    if (gPopupTask != 0 && level >= 1) {
         wchar_t text[2] = L"";
         atn::Vector3 position(0.0f, 3.0f, 0.0f);
         if (model != 0 && model->GetNodeMatrix("neck") != 0) {
             position += atn::GetTranslation(*model->GetNodeMatrix("neck"));
         }
-        gPopupTask->AddPopup(6, text, position, a == 2, 0, 1, false, 0, 0, 1, -1, -1);
+        gPopupTask->AddPopup(6, text, position, level == 2, 0, 1, false, 0, 0, 1, -1, -1);
     }
 }
 

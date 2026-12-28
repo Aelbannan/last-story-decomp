@@ -333,8 +333,8 @@ void PlayScriptMotion(const char* name, const CharaTask* chara) {
     }
 }
 
-int FindNearMovePoint(const atn::Vector3* position, int b) {
-    return GameTask::instance_->mScene->FindMovePoint(*position, 0, b, 0, -1.0f, 1);
+int FindNearMovePoint(const atn::Vector3* position, int areaId) {
+    return GameTask::instance_->mScene->FindMovePoint(*position, 0, areaId, 0, -1.0f, 1);
 }
 
 int FindHidePointForScript(const CharaTask* chara) {
@@ -385,12 +385,12 @@ int FindHidePointAway(const CharaTask* chara) {
     return gAIManager->FindHidePoint(&position, &a, chara, -direction, 60.0f, 0);
 }
 
-int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int c, float maxLength,
+int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int minWeight, float maxLength,
                            int d) {
     if (angle < 0.0f) {
         angle = 360.0f;
     }
-    return gAIManager->FindMovePointInDirection(chara, angle, minLength, maxLength, c, d);
+    return gAIManager->FindMovePointInDirection(chara, angle, minLength, maxLength, minWeight, d);
 }
 
 int CheckScriptFlag(const CharaTask* chara, int bit) {

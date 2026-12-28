@@ -210,8 +210,8 @@ void DialogHead::Prerender(atn::RenderManager* pParam) {
 }
 
 // 0x80226B28
-void DialogHead::SetScene(int scene, int b) {
-    mModel.mScene = &Config::instance_->mDialog.mScenes[scene][b];
+void DialogHead::SetScene(int scene, int side) {
+    mModel.mScene = &Config::instance_->mDialog.mScenes[scene][side];
 }
 
 // 0x80226B48

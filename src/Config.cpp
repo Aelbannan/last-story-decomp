@@ -152,7 +152,7 @@ void Config::DialogConfig::AddMenu(atn::MindowsFolder* parent) {
     }
 }
 
-// Inlined twice in 0x801856B8 like the three functions below, its own copy is not in the game. The name is unknown.
+// Inlined twice in 0x801856B8 like the three functions below, its own copy is not in the game. The name is descriptive.
 void Config::DialogHeadConfig::AddMenu(atn::MindowsFolder* folder) {
     folder->AddVector2("V Pos", &mViewPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
     folder->AddVector2("V Size", &mViewSize, -1000.0f, 1000.0f, 1.0f, 0, 0);
@@ -164,7 +164,7 @@ void Config::DialogHeadConfig::AddMenu(atn::MindowsFolder* folder) {
 
 // The three functions below are inlined in 0x80186520 and their own copies are not in the game; their strings
 // come before those of the constructor.
-// Their names are unknown.
+// Their names are descriptive.
 void Config::DifficultyInfo::AddMenu(atn::MindowsFolder* folder) {
     folder->AddFloat("LevelMul", &mLevelMul, 0.0f, 1000.0f, 0.1f, 0, 0);
     folder->AddInt("LevelAdd", &mLevelAdd, 0, 1000, 1, 0, 0);
@@ -250,7 +250,7 @@ Config::Config()
       mFriendlyFire(0),
       mLevelUpViewType(0),
       mCurrentLevel(1),
-      mUnk158(0),
+      mKeepEnvMusic(0),
       mIsChristmas(0),
       mUseDefaultProtector(0),
       mTownAllLoad(0),

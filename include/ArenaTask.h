@@ -69,8 +69,8 @@ public:
     int mUnk5C;                // +0x05C
     atn::static_vector<Member, 16> mMembers;                             // +0x060
     atn::static_vector<const gs::WarpPoint*, 64> mStartPoints;  // +0x1A4: ids from 50000 on
-    int mUnk2A8;                                                         // +0x2A8: sum of the team with number 2
-    int mUnk2AC;                                                         // +0x2AC: sum of the other team
+    int mEnemyDeathNum;                                                  // +0x2A8: deaths of the team with number 2
+    int mAllyDeathNum;                                                   // +0x2AC: deaths of the other team
     int mFlashTimer;                                                     // +0x2B0: 15 after a kill
     int mResult;                                                         // +0x2B4: 1 to 4 select the layout
     atn::D2A_Task* mLayouts[4];                                          // +0x2B8: names at 0x80730DD0

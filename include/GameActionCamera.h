@@ -19,9 +19,9 @@ class XSCameraAnimation;
 // "FinishCamera" (0x80378474) names mLength, mTargetRatio, mOffsetY and mAngleOfView; the other names are descriptive.
 class GameActionCamera {
 public:
-    // The types without a name are not known.
+    // The names are descriptive; types 2 and 3 are only numbered.
     enum Type {
-        TYPE_0 = 0,             // a place that was hit
+        TYPE_HIT = 0,           // a place that was hit
         TYPE_CHARA = 1,         // turns around a character with the stick
         TYPE_2 = 2,             // camera animation of a skill, the second one is at the target
         TYPE_3 = 3,             // camera animation of a skill
@@ -46,7 +46,7 @@ public:
     void SaveCameraMode();        // 0x80378CAC, name descriptive: saves the mode of the GameCamera
     void Stop();                  // 0x80378CCC, name descriptive: stops
     void Update();                // 0x803792F0, name descriptive: moves the camera, every frame
-    void SetAnimations(atn::XSCAObject* a, atn::XSCAObject* b);  // 0x8037C690, name descriptive
+    void SetAnimations(atn::XSCAObject* xsca, atn::XSCAObject* nextXsca);  // 0x8037C690, name descriptive
     void Draw();  // 0x8037C69C, name descriptive: draws the characters
 
     int mIsRunning;                             // +0x000, 1 while it runs (0x803786FC, 0x80378CCC)

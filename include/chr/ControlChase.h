@@ -59,7 +59,7 @@ public:
 // Vtable 0x8077F8E0.
 class ControlChaseCatch : public ControlBase {
 public:
-    ControlChaseCatch(CharaTask* owner, CharaTask* a);  // 0x801A9A94
+    ControlChaseCatch(CharaTask* owner, CharaTask* caughtChara);  // 0x801A9A94
     virtual int Execute();  // slot 1, 0x801A9B80
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A9E94
 
@@ -71,7 +71,7 @@ private:
 class ControlChaseHold : public ControlBase {
 public:
     // Only inlined in the game.
-    ControlChaseHold(CharaTask* owner, CharaTask* a) : ControlBase(owner), mCaughtChara(a) {
+    ControlChaseHold(CharaTask* owner, CharaTask* caughtChara) : ControlBase(owner), mCaughtChara(caughtChara) {
         mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_HOLD);
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
@@ -90,7 +90,7 @@ private:
 class ControlChaseReleased : public ControlBase {
 public:
     // Only inlined in the game.
-    ControlChaseReleased(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
+    ControlChaseReleased(CharaTask* owner, CharaTask* caughtChara) : ControlBase(owner), mUnk08(caughtChara) {
         mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_HOLD);
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);

@@ -447,8 +447,8 @@ bool WaitObject::IsActive() {
     return false;
 }
 
-bool WaitObject::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (IsActive() && arg == 0) {
+bool WaitObject::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
+    if (IsActive() && isDisabled == 0) {
         atn::Vector3 difference = mPosition - position;
         float squareDistance = difference.GetSquareLength();
         if (squareDistance > 0.0f) {

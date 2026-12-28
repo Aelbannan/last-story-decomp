@@ -37,7 +37,7 @@ public:
     virtual void LoopExecute();                           // slot 2  0x802F2294
     virtual void Draw();                                  // slot 3  0x802F2AF4
     virtual void UpdateCollision();                       // slot 6  0x802F2AF8
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802F2D1C
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802F2D1C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802F2FA4
     virtual float GetBetobetoScale() { return 8.0f; }     // slot 22 0x802F6E5C
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x802F3394
@@ -46,7 +46,7 @@ public:
     virtual float GetConditionEffScale() const { return 3.5f; }  // slot 34 0x802F6E54
     virtual void ControlDead();                           // slot 57 0x802F59D8
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     bool IsOverWater();                                  // 0x802F2C50, name descriptive: is it over water (attributes of the ground below)
     void UpdateMove();                                   // 0x802F33A0, name descriptive: moves
     void SelectAction();                                 // 0x802F389C, name descriptive: selects the next action

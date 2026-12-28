@@ -118,7 +118,7 @@ ControlChaseAssist::ControlChaseAssist(CharaTask* owner) : ControlBase(owner), m
 
 int ControlChaseAssist::Execute() {
     PlayerTask* player = ChaseManager::GetInstance()->GetFoundPlayer();
-    if (ChaseManager::GetInstance()->GetState() != ChaseManager::STATE_2 || player == 0) {
+    if (ChaseManager::GetInstance()->GetState() != ChaseManager::STATE_FOUND || player == 0) {
         return 1;
     }
     if (!mArrived) {
@@ -159,7 +159,7 @@ ControlChaseFollow::ControlChaseFollow(CharaTask* owner) : ControlBase(owner) {
 }
 
 int ControlChaseFollow::Execute() {
-    if (ChaseManager::GetInstance()->GetState() == ChaseManager::STATE_0) {
+    if (ChaseManager::GetInstance()->GetState() == ChaseManager::STATE_STOPPED) {
         return 1;
     }
     PlayerTask* player = PlayerManager::Order()->GetCharaTop();
@@ -197,7 +197,7 @@ int ControlChaseFollow::Execute() {
     return 0;
 }
 
-ControlChaseCatch::ControlChaseCatch(CharaTask* owner, CharaTask* a) : ControlBase(owner), mCaughtChara(a) {
+ControlChaseCatch::ControlChaseCatch(CharaTask* owner, CharaTask* caughtChara) : ControlBase(owner), mCaughtChara(caughtChara) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHASE_HOLD);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
@@ -216,7 +216,7 @@ int ControlChaseCatch::Execute() {
     matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
     matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
     if (mCaughtChara->GetAttachMatrix() != 0) {
-        // The matrix that carries the caught character is moved here, although the owner of it is not known.
+        // Moves the caught character: whoever owns the matrix that carries it, the matrix is written here.
         *mCaughtChara->GetAttachMatrix() = matrix;
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -242,7 +242,7 @@ int ControlChaseHold::Execute() {
         matrix.PreMultiply(atn::EulerMatrix(mOwner->GetDirection()));
         matrix.SetTranslation(mOwner->GetPosition() + direction * 5.0f + atn::Vector3(0.0f, 0.5f, 0.0f));
         if (mCaughtChara->GetAttachMatrix() != 0) {
-            // The matrix that carries the caught character is moved here, although the owner of it is not known.
+            // Moves the caught character: whoever owns the matrix that carries it, the matrix is written here.
             *mCaughtChara->GetAttachMatrix() = matrix;
         }
     }

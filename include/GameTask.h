@@ -68,7 +68,7 @@ struct GameSaveWriteBuffer {
 
 // Vtable 0x8078A3D0, constructor 0x803658B8, sizeof 0x5778 (0x80365708), instance pointer 0x8087F430 (cleared by the
 // destructor 0x80366454). The layout follows the constructor and the destructor; ranges that neither they nor the
-// users touch are marked unknown.
+// users touch have the name mUnk.
 // Member names without a source in their comment are descriptive.
 class GameTask : public atn::Task {
 public:
@@ -180,7 +180,7 @@ public:
     int GetLocalFlag(int index) const;                     // 0x80370A78
     void SetLocalFlag(int index, int value);               // 0x80370AE4
 
-    void SetMemberLevels(int arg1);  // 0x80367A40, name descriptive: gives the members the levels of the chapter or of the save data
+    void SetMemberLevels(int correctLevels);  // 0x80367A40, name descriptive: gives the members the levels of the chapter or of the save data
 
     // Map of the current scene, null while there is no scene. 76 callers.
     MapTask* GetCurrentMap();  // 0x80373148
@@ -200,12 +200,12 @@ public:
     PlayerTask* FindFrontFriend();        // 0x8036DDD4, name descriptive: friend in front of the player, or 0
     GimmickCommon* FindUsableGimmick() const;  // 0x8036E098, name descriptive: gimmick that the player can use, or 0
     bool CanOpenMenu();                   // 0x8036E170, name descriptive: can a menu be opened
-    void OpenFieldMenu(int page, int arg2);   // 0x8036E430; the name is from LastWorld_tools.rso, inferred
+    void OpenFieldMenu(int page, int pageParam);  // 0x8036E430; the name is from LastWorld_tools.rso, inferred
     void OpenCampMenu();                  // 0x8036E494, name descriptive: opens the camp menu
     void CloseFieldMenu();                // 0x8036E624; the name is from LastWorld_tools.rso, inferred
     void OpenShop(int shopType, int shopNo, int town);  // 0x8036E6D4, name descriptive: opens a shop
     void CloseShop();                     // 0x8036E89C, name descriptive: closes it
-    void OpenSaveLoadMenu(int a);         // opens the MenuSaveTask; a is not used
+    void OpenSaveLoadMenu(int unused);    // opens the MenuSaveTask
     void CloseSaveMenu();                 // 0x8036E964, name descriptive: closes it
     void OpenSelectMember(int placeId, int isGlobalFlag, int flagNo);  // 0x8036E994, name descriptive: opens the SelectMember
     void OpenLibrary();                   // 0x8036EA04, name descriptive: opens the LibraryTask
@@ -214,7 +214,7 @@ public:
     void ResumeGame();                    // 0x8036EE0C, name descriptive: continues the game with the state before
     // Changes to another map: the one of the save data if there is any.
     void ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData, int fadeType,
-                   int arg8);  // 0x8036F268, name descriptive
+                   int unused);  // 0x8036F268, name descriptive
     void StartWarp(int pointId);          // 0x8036FB4C, name descriptive: stops the game with a fade to black
     void EndWarp();                       // 0x8036FC58, name descriptive: continues it
     bool IsLoadingNextScene();            // 0x8036FD4C, name descriptive: is the next scene still loading
@@ -225,7 +225,7 @@ public:
     bool IsFadeFinished() const;          // 0x80370C2C, name descriptive: is the fade finished
     void RequestGameOver();               // 0x80370C6C, name descriptive: asks for the game over, except in the areas 3 and 4
     void StartGameOver();                 // 0x80370CD0, name descriptive: starts the GameOverTask
-    void ContinueGame(int retry, GameSaveData* saveData, int arg3);  // 0x80370F8C, name descriptive: continues after a game over
+    void ContinueGame(int retry, GameSaveData* saveData, int noMapChange);  // 0x80370F8C, name descriptive: continues after a game over
     void ChangeMapAfterArena();           // 0x80371164, name descriptive: changes to the map after an arena
     void ReturnToTitle();                 // 0x803712BC, name descriptive: back to the title
     void StartEvent();                    // 0x80371334; the name is from LastWorld_tools.rso, inferred
@@ -241,7 +241,7 @@ public:
     void CloseBattleView();               // 0x803743AC, name descriptive: ends the view of the battlefield at once
     void StartBirdView(int pointId);  // 0x80374710, name descriptive: bird view of the player or of a point
     void SetBattleState(int state);       // 0x80374964, name descriptive: 0 = a battle starts, else it ends
-    void EndBirdView(int arg1);  // 0x803748E0, name descriptive
+    void EndBirdView(int notifySound);  // 0x803748E0, name descriptive
     void StopMotionBlur();                 // inlined in 0x80368280, descriptive name
     void StartLevelUpView();              // 0x80371790, name descriptive: calculates and shows the skills that the members have learned
     void AddSkillTutorials();             // 0x80374D64, name descriptive: tutorials for the skills that the members have learned
@@ -256,7 +256,7 @@ public:
         mUnk5698 = mIsDungeonFinished = IsFinishedDungeon(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
     }
     bool CanRevisitDungeon(int mapType, int mapNo, int subNo);  // 0x8037587C, name descriptive: is the dungeon finished and can be entered again
-    int GetDungeonLevel(bool arg1);       // 0x80375B78, name descriptive: level that is set for the enemies of the dungeon, 0 if none
+    int GetDungeonLevel(bool addMapLevel);  // 0x80375B78, name descriptive: level that is set for the enemies of the dungeon, 0 if none
     int GetAdditionalLevel();             // 0x80375D0C, name descriptive: level that the difficulty and the map add
     int fn_803761A4() const;              // 1
     void StartMotionBlur(int delay, int time);  // 0x80376254, name descriptive
@@ -368,7 +368,7 @@ public:
     int mStrategyAiNo;                      // +0x5640, second argument of 0x8021CF08
     int mStrategyAiId;                      // +0x5644, first argument of 0x8021CF08
     int mUnk5648;                           // +0x5648, only set by the constructor
-    int mUnk564C;                           // +0x564C
+    int mPlayerUnlockTime;                  // +0x564C, frames until the player can be controlled again
     int mEventFrame;                        // +0x5650
     int mEventSkipTime;                     // +0x5654
     float mEventDelay;                      // +0x5658
@@ -417,7 +417,7 @@ public:
     s64 mEventTime;                         // +0x5770, time of the last frame of an event in milliseconds
 };
 
-// The original names are unknown.
+// The names are descriptive.
 extern int gHasSaveData;  // a slot can be loaded: one with data was found or written
 extern int gHasCheckPoint;  // slot 0, the check point, can be loaded
 extern int gIsCheckPointBroken;  // 1 after loading slot 0 has failed, 0 after a save

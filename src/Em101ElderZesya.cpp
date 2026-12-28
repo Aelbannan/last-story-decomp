@@ -147,7 +147,7 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
     mSk053bEfp.LoadRequest("ef_sk053b.efp");
     mSk053cEfp.LoadRequest("ef_sk053c.efp");
     mSk054dEfp.LoadRequest("ef_sk054d.efp");
-    mUnk12AB_20 = 1;
+    mNoSubArmsTurn = 1;
 }
 
 Em101ElderZesya::~Em101ElderZesya() {}
@@ -771,7 +771,7 @@ void Em101ElderZesya::AppearAtNextPoint() {
     atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
 
-void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
+void Em101ElderZesya::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == 12 || mActionMode == 13 || mActionMode == 9) {
         info.mForce *= 0.0f;
         info.mResult.mKind = 3;
@@ -800,7 +800,7 @@ void Em101ElderZesya::Damaged(AttackInfo& info, int a) {
         }
         return;
     }
-    CharaTask::Damaged(info, a);
+    CharaTask::Damaged(info, unused);
     mActionTimer += 30;
     mPhaseDamage += info.mResult.mAmount;
     if ((float)mPhaseDamage / mStatus.mBaseParam.mMaxHP > 0.1f) {

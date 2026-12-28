@@ -373,7 +373,7 @@ void LastCocoonEgg::Draw() {
     }
 }
 
-void LastCocoonEgg::Damaged(AttackInfo& info, int a) {
+void LastCocoonEgg::Damaged(AttackInfo& info, int unused) {
     DamagedSub(info);
 }
 

@@ -144,7 +144,7 @@ public:
     void LoadRequest(const char* name);               // 0x8035F33C, deletes the old sounds
     EnvSePoint* FindPoint(int number);                  // 0x8035FF44, name descriptive: counts only the points
     void SetMusic(int areaId, int frame, int crossFade);  // 0x8035FF94, name descriptive
-    void ChangeReverb(int reverbParamId, float arg1);  // 0x803601E4, name descriptive: changes the reverb, the second argument is not used
+    void ChangeReverb(int reverbParamId, float reverbArg);  // 0x803601E4, name descriptive: changes the reverb, the second argument is not used
     int Play(int index);                              // 0x80360230, name descriptive
     void Stop(int index, int fadeFrames);             // 0x80360504, name descriptive
     void UpdatePosition(int index);                   // 0x8036055C, name descriptive
@@ -161,9 +161,9 @@ public:
     void StopLoadingSe();                             // 0x80360B00, name descriptive: stops that sound
 
     // Inlined in 0x8036E494 and 0x8036E624; the name is descriptive.
-    void SetAreaState(int a) {
+    void SetAreaState(int areaState) {
         mPrevAreaState = mAreaState;
-        mAreaState = a;
+        mAreaState = areaState;
     }
 
     // Inlined in 0x8035FF94; the names are descriptive.

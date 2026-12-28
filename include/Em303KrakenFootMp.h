@@ -39,7 +39,7 @@ public:
     virtual void LoopExecute();                           // slot 2  0x802E5E94
     virtual void Draw();                                  // slot 3  0x802E61BC
     virtual void ControlMotion();                         // slot 7  0x802E82F0
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802E7120
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802E7120
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802E71B0
     virtual void UpdateDamageSphere();                    // slot 19 0x802E7298
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802E8354
@@ -51,7 +51,7 @@ public:
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802E8438
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802E8454
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     void SetKraken(Em302KrakenMp* kraken);                // 0x802E5B30, name descriptive: stores mKraken
     void ReadParameter(const char* str, unsigned int len);  // 0x802E5CD0, name descriptive: reads the csv file
     void SelectAction();                                  // 0x802E7740, name descriptive: selects the next action

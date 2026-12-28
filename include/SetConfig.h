@@ -77,8 +77,8 @@ public:
     const BattleUIConfig& GetBattleUI() const { return mBattleUI; }  // 0x803D7174, weak, name descriptive
     const CameraConfig& GetCamera() const { return mCamera; }  // 0x801156D8, name descriptive
 
-    // Bits of CameraConfig::mFlags. The names are unknown.
-    enum { FLAG_1 = 0x1, FLAG_2 = 0x2, FLAG_4 = 0x4, FLAG_8 = 0x8, FLAG_10 = 0x10 };
+    // Bits of CameraConfig::mFlags. The names are descriptive.
+    enum { FLAG_STICK_REVERSE_Y = 0x1, FLAG_STICK_REVERSE_X = 0x2, FLAG_REVERSE_Y = 0x4, FLAG_REVERSE_X = 0x8, FLAG_AMBIENT_CAMERA = 0x10 };
 
     // Settings of the sound, folder "Sound", copied as a whole in 0x80524F3C.
     struct SoundConfig {

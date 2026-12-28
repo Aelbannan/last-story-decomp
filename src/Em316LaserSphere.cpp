@@ -68,7 +68,7 @@ Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* poi
     for (int i = 0; i < 3; i++) {
         mAfterimageModels[i].LoadRequest("em316_00_bs00.model", 0);
     }
-    mUnk12A5_20 = 1;
+    mNoMagicCircle = 1;
 }
 
 bool Em316LaserSphere::Query() {
@@ -215,7 +215,7 @@ void Em316LaserSphere::Draw() {
     }
 }
 
-void Em316LaserSphere::Damaged(AttackInfo& info, int a) {
+void Em316LaserSphere::Damaged(AttackInfo& info, int unused) {
     info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);

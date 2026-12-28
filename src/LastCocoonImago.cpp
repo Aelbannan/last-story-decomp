@@ -426,7 +426,7 @@ void LastCocoonImago::LoopExecute() {
     }
 }
 
-void LastCocoonImago::Damaged(AttackInfo& info, int a) {
+void LastCocoonImago::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == 12 && info.mSkill->mId != 0x5BC) {
         return;
     }

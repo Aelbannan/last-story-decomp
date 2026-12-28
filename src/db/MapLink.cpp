@@ -39,7 +39,7 @@ struct MapLinkName {
 
     int mId;            // +0x00
     wchar_t mName[64];  // +0x04
-    int mUnk84;         // +0x84
+    int mType;          // +0x84, variable "type" of the layout
 };
 
 }  // namespace db
@@ -239,7 +239,7 @@ void LoadMapLink() {
                 name->mId = atn::atoi(cell);
                 wcscpy(name->mName, csv.GetNextCell());
                 csv.GetNextCell();
-                name->mUnk84 = atn::atoi(csv.GetNextCell());
+                name->mType = atn::atoi(csv.GetNextCell());
                 index++;
             }
         }
@@ -295,7 +295,7 @@ const wchar_t* GetMapLinkName(int id) {
 int fn_80216908(int id) {
     for (int i = 0; i < sNameNum; i++) {
         if (id == sNames[i].mId) {
-            return sNames[i].mUnk84;
+            return sNames[i].mType;
         }
     }
     return 0;

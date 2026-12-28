@@ -684,8 +684,8 @@ static inline float GetComboPitch(int combo) {
 
 // 0x8054D798
 void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& position, int value, unsigned int flags,
-                         int combo, bool arg6, CharaTask* attacker, CharaTask* target, int sizeType, int element,
-                         int arg11) {
+                         int combo, bool isLevelChanged, CharaTask* attacker, CharaTask* target, int sizeType, int element,
+                         int elementColor) {
     if (mPopups.full()) {
         return;
     }
@@ -716,7 +716,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
     param.mAttacker = attacker;
     param.mTarget = target;
     param.mElement = element;
-    param.mElementColor = arg11;
+    param.mElementColor = elementColor;
     param.mEndFrame = 30.0f;
     param.mDelayFrame = 0.0f;
     param.mIsShortened = 0;
@@ -814,7 +814,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         if ((flags & 0x80) == 0x80) {
             param.mCritical = GetCriticalLayout(attacker, target);
         }
-        if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && Config::instance_->mIsDemo == 0 && arg11 >= 0) {
+        if (target != 0 && target->mType == CharaTask::TYPE_ENEMY && Config::instance_->mIsDemo == 0 && elementColor >= 0) {
             param.mElementHit = GetLayout(mElement);
         }
     }

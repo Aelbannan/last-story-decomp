@@ -25,16 +25,16 @@ public:
     static Augur* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8041EB80
 
 private:
-    // Values of mActionState, an enum in the game (the choice between 6 and 7 at 0x8041F2AC). The names are unknown.
+    // Values of mActionState, an enum in the game (the choice between 6 and 7 at 0x8041F2AC). The names are descriptive.
     enum State {
-        STATE_2 = 2,
-        STATE_3 = 3,
-        STATE_4 = 4,
-        STATE_5 = 5,
-        STATE_6 = 6,
-        STATE_7 = 7,
-        STATE_8 = 8,
-        STATE_9 = 9,
+        STATE_WAIT = 2,
+        STATE_CALL = 3,
+        STATE_SIT = 4,
+        STATE_TELL = 5,
+        STATE_RESULT_A = 6,
+        STATE_RESULT_B = 7,
+        STATE_END = 8,
+        STATE_PLAYER = 9,
     };
 
     void FindAugurChara();               // 0x8041EE28

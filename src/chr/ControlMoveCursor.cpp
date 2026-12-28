@@ -14,15 +14,15 @@ namespace chr {
 ControlMoveCursor::ControlMoveCursor(CharaTask* owner)
     : ControlBase(owner), mCursorPosition(owner->mPosition), mBasePosition(owner->mPosition), mCursorSpeed(0.0f), mMoveByCamera(false) {}
 
-void ControlMoveCursor::MoveCursor(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
+void ControlMoveCursor::MoveCursor(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle) {
     if (mMoveByCamera) {
-        MoveCursorByCamera(a, minLength, maxLength, sectorAngle);
+        MoveCursorByCamera(raisedArea, minLength, maxLength, sectorAngle);
     } else {
-        MoveCursorByStick(a, minLength, maxLength, sectorAngle);
+        MoveCursorByStick(raisedArea, minLength, maxLength, sectorAngle);
     }
 }
 
-void ControlMoveCursor::MoveCursorByStick(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
+void ControlMoveCursor::MoveCursorByStick(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle) {
     atn::Vector3 stick;
     stick.x = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
     stick.y = 0.0f;
@@ -55,8 +55,8 @@ void ControlMoveCursor::MoveCursorByStick(const RaisedArea* a, float minLength, 
             mCursorPosition = move * (0.00001f + minLength) + mBasePosition;
         }
         mCursorPosition.y = mBasePosition.y;
-        if (a != 0 && (a->mPosition - mCursorPosition).GetLengthXZ() < a->mRadius) {
-            mCursorPosition.y += a->mHeight;
+        if (raisedArea != 0 && (raisedArea->mPosition - mCursorPosition).GetLengthXZ() < raisedArea->mRadius) {
+            mCursorPosition.y += raisedArea->mHeight;
         }
         move = mCursorPosition - mBasePosition;
         if (maxLength < move.GetLength()) {
@@ -96,7 +96,7 @@ void ControlMoveCursor::MoveCursorByStick(const RaisedArea* a, float minLength, 
     }
 }
 
-void ControlMoveCursor::MoveCursorByCamera(const RaisedArea* a, float minLength, float maxLength, float sectorAngle) {
+void ControlMoveCursor::MoveCursorByCamera(const RaisedArea* raisedArea, float minLength, float maxLength, float sectorAngle) {
     GameCamera& camera = GameTask::instance_->GetCamera();
     if (camera.GetMode() != GameCamera::MODE_CROUCH || camera.GetMode() != camera.GetPrevMode()) {
         return;

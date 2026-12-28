@@ -9,7 +9,7 @@
 namespace atn {
 
 // Owns a copy of a text, a null pointer stands for the empty one. sizeof 4. The names of the class, of c_str and of
-// sNullString are in LastWorld_tools.rso, the meaning of the number is unknown; the other names are descriptive.
+// sNullString are in LastWorld_tools.rso, the number is always 0; the other names are descriptive.
 template <typename C, int N>
 class SimpleStringBase {
 public:

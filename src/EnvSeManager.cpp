@@ -155,7 +155,7 @@ void EnvSeManager::FadeOutAll() {
     }
     mAreaState = 0;
     SetAreaId(-1);
-    if (Config::instance_->mUnk158 == 0) {
+    if (Config::instance_->mKeepEnvMusic == 0) {
         mCurrentPlayer->Stop(60);
         mCurrentPlayer->mHandle.Release();
         int reverbParamId = mCurrent.mReverbParamId;

@@ -17,7 +17,7 @@ struct Skill;
 struct CharaParam : public CharaParamBase {
     // 0x8020A3EC, inlined in 0x8013354C.
     CharaParam()
-        : mNameCrc(0), mWeakPointMessageId(0), mGrowthCurveId(6), mUnkCC(0), mTreasureId(0), mAttribute(0), mRace(0), mJob(0), mUnk123(0),
+        : mNameCrc(0), mWeakPointMessageId(0), mGrowthCurveId(6), mUnkCC(0), mTreasureId(0), mAttribute(0), mRace(0), mJob(0), mSex(0),
           mUnk124(100.0f), mUnk128(100), mUnk12C(0), mUnk130(0), mMoveSpeed(1.0f), mUnk138(1.0f) {
         memset(mArmsCategories, 0, sizeof(mArmsCategories));
         memset(mArmsNumbers, 0, sizeof(mArmsNumbers));
@@ -40,7 +40,7 @@ struct CharaParam : public CharaParamBase {
     signed char mAttribute;          // +0x120, index of "aN", "aI", "aF", "aW", "aE", "aH", "aD", "aS"
     signed char mRace;               // +0x121, index of "SP", "HM", "GG", "LZ", "UD", "GI", "BS", "RN", "MN", "DM"
     signed char mJob;                // +0x122, index of "cX", "cF", "cM", "cH", "cA"
-    signed char mUnk123;             // +0x123, index of "sN", "sM", "sW", "sR"
+    signed char mSex;                // +0x123, index of "sN", "sM", "sW", "sR"
     float mUnk124;                   // +0x124, 100.0f by default, never read
     int mUnk128;                     // +0x128, 100 by default, never read
     int mUnk12C;                     // +0x12C, never read

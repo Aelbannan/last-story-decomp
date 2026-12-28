@@ -8,14 +8,14 @@
 namespace atn {
 namespace SE {
 
-// Sound effects by name. The names are in LastWorld_tools.rso. The last two arguments are unknown; most
+// Sound effects by name. The names are in LastWorld_tools.rso. The last two arguments are the start in the sound and the player; most
 // callers pass 0 and -1.
 SoundHandle Play(const char* name, float volume, int startOffset, int player);                  // 0x800C31F4
 SoundHandle Play(unsigned int number, float volume, int startOffset, int player);               // 0x800C32E0
 SoundHandle Play(const char* name, const Vector3& position, float volume, int startOffset, int player);  // 0x800C344C
 
 // Banks are groups of the sound archive (AudioDevice). LoadBank, IsLoadingBank and ReleaseBank are in
-// LastWorld_tools.rso; the other names are unknown or descriptive.
+// LastWorld_tools.rso; the other names are descriptive.
 int LoadBank(const char* name);       // 0x800C3094: 0 if there is no such bank or the sounds are switched off
 int IsLoadingBank(const char* name);  // 0x800C310C: any bank if the name is null
 int IsLoadedBank(const char* name);   // 0x800C3118, name descriptive: is the bank loaded

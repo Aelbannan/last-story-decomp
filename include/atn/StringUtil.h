@@ -8,7 +8,7 @@
 #include "std/basic_string.h"
 
 // String, file and number helpers of namespace atn. The function names are in LastWorld_tools.rso; the name of the
-// original header is unknown.
+// header is descriptive.
 namespace atn {
 
 int atoi(const char* str);                                      // 0x800DC12C

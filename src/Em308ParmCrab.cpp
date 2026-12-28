@@ -360,7 +360,7 @@ void Em308ParmCrab::UpdateCollision() {
     mColliCapsule.Set(position, end, mColliSphere.mRadius);
 }
 
-void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
+void Em308ParmCrab::Damaged(AttackInfo& info, int unused) {
     bool isHelpless = mStatus.IsDefenseDown();
     if (!isHelpless) {
         if (mActionMode == ACTION_MODE_NEEDLE) {

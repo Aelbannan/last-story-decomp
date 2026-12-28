@@ -22,7 +22,7 @@
 #include <stdio.h>
 #include <string.h>
 
-// The sound library reads these; their names are unknown.
+// The sound library reads these; their names are descriptive.
 int gArchiveReadDone;              // 0x8087EE80: a read of nw4r::snd::DvdSoundArchive has ended
 int gArchiveReadResult;            // 0x8087EE84: its result
 unsigned int* gStreamDirFlags;     // 0x8087EE88: one bit for each sound that has the third column of the table

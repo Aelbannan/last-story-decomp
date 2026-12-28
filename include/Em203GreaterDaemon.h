@@ -62,7 +62,7 @@ public:
     virtual bool Query();                                 // slot 1  0x802885EC
     virtual void LoopExecute();                           // slot 2  0x80288E38
     virtual void Draw();                                  // slot 3  0x80289974
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80289978
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80289978
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80289C98
     virtual void InitDamageSphere();                      // slot 18 0x8028A024
     virtual void UpdateDamageSphere();                    // slot 19 0x8028A5D4
@@ -81,7 +81,7 @@ public:
 
     void SetMindows();  // removed by the linker, see the source
 
-    // Methods, by address. Real names are not known.
+    // Methods, by address. The names are descriptive.
     void MoveOnCurve(const atn::Vector3* points, float rate);  // 0x8028AA38, name descriptive: moves along the curve through four points
     void UpdateTarget();                   // 0x8028ADF4, name descriptive: chooses the target and the lines to the characters
     void FlyToNextPoint(int curve);        // 0x8028AFD8, name descriptive: flies to the next point of the route

@@ -47,9 +47,9 @@ void HomingBullet::Fire(const BulletParam& param, const atn::Vector3& position, 
     EventHookList::GetInstance()->Call(12, this, &event);
 }
 
-void HomingBullet::End(int record, int arg1) {
+void HomingBullet::End(int record, int unused) {
     int isFirst = (mFlags & 4) == 0;
-    Bullet::End(0, arg1);
+    Bullet::End(0, unused);
     if (isFirst) {
         if (GameTask::Order()->mReplayBuffer != 0) {
             ReplayBulletCommand command;

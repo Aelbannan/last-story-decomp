@@ -53,8 +53,8 @@ public:
     virtual float GetRadius() const;
     virtual void SetMindows(atn::MindowsFolder* folder);
 
-    void SetGust(float a, int time) {  // inlined at 0x80439468; the name is descriptive
-        mGustVelMax = a;
+    void SetGust(float velMax, int time) {  // inlined at 0x80439468; the name is descriptive
+        mGustVelMax = velMax;
         mGustTimer = time;
     }
 

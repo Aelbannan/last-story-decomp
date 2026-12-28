@@ -58,7 +58,7 @@ void GameSaveBackground::LoopExecute() {
     }
 }
 
-void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int a) {
+void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int hideLoading) {
     char name[0x100];
     int offset;
 
@@ -71,13 +71,13 @@ void GameSaveBackground::Start(const GameSaveWriteBuffer& buffer, int slot, int 
     mSlot = slot;
     mInfo.Save();
     mInfo.fn_803CE448();
-    Start(name, (const signed char*)&buffer, sizeof(buffer), offset, a);
+    Start(name, (const signed char*)&buffer, sizeof(buffer), offset, hideLoading);
 }
 
-void GameSaveBackground::Start(const char* name, const signed char* buffer, unsigned int size, int offset, int a) {
+void GameSaveBackground::Start(const char* name, const signed char* buffer, unsigned int size, int offset, int hideLoading) {
     int error;
 
-    if (a != 0 && atn::Loader::sInstance->mLoadingScreenEnabled != 0) {
+    if (hideLoading != 0 && atn::Loader::sInstance->mLoadingScreenEnabled != 0) {
         if (atn::Loader::sInstance != 0) {
             atn::Loader::sInstance->HideLoading();
         }

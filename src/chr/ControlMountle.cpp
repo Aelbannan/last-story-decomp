@@ -201,7 +201,7 @@ atn::Vector3 ControlGuardMountle::GetPosition() const {
 }
 
 ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& direction, const atn::Vector3& position,
-                                       int a)
+                                       int fromJump)
     : ControlBase(owner) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP);
     atn::Model* model = mOwner->GetModel();
@@ -212,7 +212,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.2f);
-    if (a != 0) {
+    if (fromJump != 0) {
         model->SetMotionFrame(0, 10.0f);
     }
     mTime = 0.0f;
@@ -236,7 +236,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     }
     mDirection = -normal;
     mWallPosition -= mDirection * 3.0f;
-    if (a == 0) {
+    if (fromJump == 0) {
         mWallPosition.y += 5.0f;
     }
     mGoalPosition = mWallPosition + mDirection * 10.0f;
@@ -250,7 +250,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
         mGoalPosition = mWallPosition;
         mGoalPosition.y += 20.0f;
     }
-    if (a != 0) {
+    if (fromJump != 0) {
         mWallPosition.y = mGoalPosition.y - 25.0f;
     }
     mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));

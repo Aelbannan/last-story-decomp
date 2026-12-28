@@ -42,17 +42,17 @@ public:
     };
 
     void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool proportional,
-                  int font, float arg9, bool add);    // 0x800616C0
+                  int lang, float spacing, bool add);  // 0x800616C0
     void DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool proportional) {
         DrawFont(x, y, z, w, h, text, color, proportional, 0, 0.0f, false);  // weak at 0x80221CAC
     }
     void DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color, bool proportional,
-                   int font, float arg9, bool add, int arg11, float arg12, float arg13,
+                   int lang, float spacing, bool add, int shadowKind, float shadowOffsetX, float shadowOffsetY,
                    unsigned int shadowColor);  // 0x80061824
     // 0x80061AE4, name descriptive: the same with soft edges on the left and right. The last three are the left edge of the visible area,
     // its width and the part of the width that fades.
     void DrawFontSideFade(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
-                          bool arg7, int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13, unsigned int arg14,
+                          bool proportional, int lang, float spacing, bool add, int shadowKind, float shadowOffsetX, float shadowOffsetY, unsigned int shadowColor,
                           float left, float width, float fade);
 
     // Vertex of the shapes without a texture, sizeof 0x10. The names are descriptive.
@@ -127,9 +127,9 @@ public:
     void DrawWindow(float x, float y, float z, float w, float h, float marginX, float marginY, float scaleX,
                     float scaleY, unsigned int color, Texture* corner, Texture* side, int blendMode);  // 0x80061E2C, name descriptive
 
-    // Both queue a draw command; they do not use arg4.
-    void DrawColliObject(ColliObject* object, int arg1, int arg2, int arg3, int arg4, float depth);  // 0x80062908, name descriptive
-    void DrawColliTree(ColliTree* tree, int arg1, int arg2, int arg3, int arg4, float depth);    // 0x8006297C, name descriptive
+    // Both queue a draw command.
+    void DrawColliObject(ColliObject* object, int unused1, int color, int attrColor, int unused2, float depth);  // 0x80062908, name descriptive
+    void DrawColliTree(ColliTree* tree, int unused1, int color, int attrColor, int unused2, float depth);  // 0x8006297C, name descriptive
 
     void DrawBox(const Vector3& center, const Vector3& size, float depth, unsigned int color,
                  const Matrix3x4* matrix);  // 0x800629F0, name descriptive: box, turned by the matrix if there is one
@@ -249,7 +249,7 @@ public:
     public:
         virtual void Render(RenderManager* pParam);  // 0x80067480
 
-        int mFont;                  // +0x08: argument of Font, meaning unknown
+        int mLang;                  // +0x08: language of the font (Font::DrawText)
         unsigned int mFlags;        // +0x0C: argument of Font. 1: proportional, 4: 3D, 2, 8 and 0x10: the values of mShadowKind
         wchar_t* mText;             // +0x10
         float mX;                   // +0x14
@@ -257,7 +257,7 @@ public:
         float mWidth;               // +0x1C: size of a character
         float mHeight;              // +0x20
         unsigned int mColor;        // +0x24
-        float mUnk28;               // +0x28
+        float mSpacing;             // +0x28, space between the characters
         bool mZWrite;               // +0x2C
         bool mAdd;                  // +0x2D: adds to the picture
         Matrix3x4 mMatrix;          // +0x30: the one of DrawHelper
@@ -282,8 +282,8 @@ public:
         virtual void Render(RenderManager* pParam);  // 0x80067EB8
 
         int mUnk08;    // +0x08: never read
-        int mField0C;  // +0x0C
-        int mField10;  // +0x10
+        int mColor;    // +0x0C
+        int mAttrColor;  // +0x10
         ColliObject* mObject;  // +0x14
     };
 
@@ -293,8 +293,8 @@ public:
         virtual void Render(RenderManager* pParam);  // 0x80067FFC
 
         int mUnk08;    // +0x08: never read
-        int mField0C;  // +0x0C
-        int mField10;  // +0x10
+        int mColor;    // +0x0C
+        int mAttrColor;  // +0x10
         ColliTree* mTree;  // +0x14
     };
 

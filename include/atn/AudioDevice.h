@@ -61,7 +61,7 @@ public:
 
     static void Create();  // 0x800463A8, the name is descriptive
 
-    // The names of these functions are unknown or descriptive.
+    // The names of these functions are descriptive.
     int Open(const char* path);         // 0x80046EE0, name descriptive: opens the archive
     void Close();                       // 0x80047628, name descriptive: closes it
     void SetSoundHeap(unsigned int size);  // 0x80047B54
@@ -199,7 +199,7 @@ public:
 
 } // namespace atn
 
-// For nw4r::snd::DvdSoundArchive and nw4r::snd::SoundArchive, which the game builds itself. The names are unknown.
+// For nw4r::snd::DvdSoundArchive and nw4r::snd::SoundArchive, which the game builds itself. The names are descriptive.
 extern int gArchiveReadDone;        // 0x8087EE80: a read of DvdSoundArchive has ended
 extern int gArchiveReadResult;      // 0x8087EE84: its result
 extern unsigned int* gStreamDirFlags;  // 0x8087EE88: one bit for each sound that has the third column of the table

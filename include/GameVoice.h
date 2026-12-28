@@ -41,7 +41,7 @@ public:
     class BattleVoice {
     public:
         BattleVoice()
-            : mChara(0), mUnk04(0), mVoice(-1), mName(0), mVolume(1.0f), mUnk14(0.0f), mIs3D(1), mReplace(0), mDelay(0),
+            : mChara(0), mUnk04(0), mVoice(-1), mName(0), mVolume(1.0f), mPriority(0.0f), mIs3D(1), mReplace(0), mDelay(0),
               mFrame(0) {}
 
         CharaTask* mChara;  // +0x00
@@ -49,7 +49,7 @@ public:
         int mVoice;         // +0x08, number in the VoiceTable
         const char* mName;  // +0x0C
         float mVolume;      // +0x10
-        float mUnk14;       // +0x14, never read
+        float mPriority;    // +0x14, never read
         int mIs3D;          // +0x18, the sound has the position of the character
         int mReplace;       // +0x1C, may replace the oldest voice
         int mDelay;         // +0x20, in frames
@@ -127,8 +127,8 @@ public:
     atn::SoundHandle PlayCharaVoice(CharaTask* chara, const char* name, int is3D, int replace, int startOffset, float volume);
 
     // Plays a voice of a character. The name is descriptive.
-    void PlayBattleVoice(CharaTask* chara, int voice, int delay, float volume, float arg4);  // 0x803EA77C
-    void OpenVoiceMessage(CharaTask* chara, int voice, float arg2);  // 0x803EAA7C, name descriptive: another table of voices
+    void PlayBattleVoice(CharaTask* chara, int voice, int delay, float volume, float priority);  // 0x803EA77C
+    void OpenVoiceMessage(CharaTask* chara, int voice, float priority);  // 0x803EAA7C, name descriptive: another table of voices
     CharaTask* GetSpeaker();  // 0x803EAC20, name descriptive: the character that speaks a voice of OpenVoiceMessage
 
     void RemoveChara(CharaTask* chara);  // 0x803EAC3C, name descriptive, called when a TownTpcLoader deletes the character
@@ -147,7 +147,7 @@ public:
 
     bool HasFreeVoice();  // 0x803EBA54, name descriptive: can a voice be played
 
-    void StopAll(int fadeFrames, int a);  // 0x803EBAC8, name in LastWorld_tools.rso, likely this one: stops a voice
+    void StopAll(int fadeFrames, int keepPrepared);  // 0x803EBAC8, name in LastWorld_tools.rso, likely this one: stops a voice
 
     bool HasSound(const char* name);     // 0x803EBC04, name descriptive, does the sound exist
     void ClearCommandChara(CharaTask* chara);  // 0x803EBBCC, name descriptive, called when the character is destroyed

@@ -76,7 +76,7 @@ public:
 
     static GimmickManager* Order() { return instance_; }  // 0x80279790, name in LastWorld_tools.rso, assigned by elimination
     const atn::SimpleVector<gmk::SeTable>& GetSeTable() const { return mSeTable; }  // inlined in 0x803F1508, descriptive
-    GimmickCommon* GetHead() const { return mHead; }  // 0x80279788, inlined in 0x802EB1F4, name unknown
+    GimmickCommon* GetHead() const { return mHead; }  // 0x80279788, inlined in 0x802EB1F4, name descriptive
 
     static GimmickManager* instance_;  // 0x8087F4A0
 

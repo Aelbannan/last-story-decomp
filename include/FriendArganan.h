@@ -11,7 +11,7 @@ class FriendArganan : public PlayerTask {
 public:
     FriendArganan(atn::Task* parent, int type, int charaId);  // 0x80365390
     virtual ~FriendArganan();                                 // slot 0, 0x803653CC
-    virtual void Damaged(AttackInfo& info, int a);            // slot 13, 0x80365424
+    virtual void Damaged(AttackInfo& info, int unused);       // slot 13, 0x80365424
 };
 
 #endif  // FRIENDARGANAN_H

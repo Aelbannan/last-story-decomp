@@ -51,7 +51,7 @@ public:
     virtual atn::Model* GetCurrentModel();
     virtual void SetScene(atn::Scene* scene);
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled);
     virtual void Operate(CharaTask* chara);
 
     static OnOff* SetTask(atn::Task* parent, int id, int no);  // 0x803F744C

@@ -133,7 +133,7 @@ public:
     atn::Texture mMapTextures[17];      // +0x17C, array built at 0x80117BE4, 0x30-byte elements
     atn::MotionSetRefHolder mPreload;             // +0x4AC, counted reference to /preload/saveload.pk (0x80117C30, released by 0x80470528)
     int mFromSelectMember;                        // +0x4B0, 0x80117BF4: opened by SelectMember: GameTask keeps its menu when it closes
-    int mUnk4B4;                                  // +0x4B4, 0x80117BF8
+    int mIgnoreNewerAutoSave;                     // +0x4B4, 0x80117BF8: the player loads although the auto save is newer
     atn::LH_Binary mStoryLogFile;                 // +0x4B8, constructed at 0x80117BFC: name of the csv file of the story log
     atn::SimpleArray<StoryLog> mStoryLogs;        // +0x4C0, destroyed at 0x80117F3C; the element name is from LastWorld_tools.rso (inferred)
     float mLogScroll;                             // +0x4C8, 0x80117E18: scroll position of the story log

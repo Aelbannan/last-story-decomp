@@ -333,7 +333,7 @@ bool GameScene::Query() {
             CreateTeams();
             CreateGimmicks();
             CreateTreasureBoxes();
-            if (Config::instance_->mUnk158 != 0) {
+            if (Config::instance_->mKeepEnvMusic != 0) {
                 EnvSeManager::instance_->Start();
             }
             atn::Vector3 listenerPosition = position;
@@ -580,7 +580,7 @@ atn::Vector3 GameScene::GetRandomMovePosition(int no, const atn::Vector3& direct
     return result;
 }
 
-int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int b, int type, float minRadius, int checkWay) const {
+int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int areaId, int type, float minRadius, int checkWay) const {
     // The four nearest points that fit.
     struct Candidate {
         Candidate() : mLength(1e16f), mHeight(1e16f), mNo(0) {}
@@ -594,7 +594,7 @@ int GameScene::FindMovePoint(const atn::Vector3& position, int colliMask, int b,
     int farthest = 0;
     for (int i = 0; i < mMovePointNum; i++) {
         const gs::MovePoint& point = mMovePointList[i];
-        if (point.mEnable != 0 && (b <= 0 || point.mAreaID == b) && point.mType == type && !(point.mRadius < minRadius)) {
+        if (point.mEnable != 0 && (areaId <= 0 || point.mAreaID == areaId) && point.mType == type && !(point.mRadius < minRadius)) {
             float height = point.mPosition.y - position.y;
             float length = height * height + (point.mPosition - position).GetSquareLength();
             if (candidates[farthest].mLength > length) {
@@ -1331,7 +1331,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     gs::PointCondition condition;  // not used
                     ReadPointCondition(condition, csv);
                     mMovePointList[index].mEnable = 1;
-                    mMovePointList[index].mUnk24 = atoi(csv.GetNextCell());
+                    mMovePointList[index].mBaseAreaID = atoi(csv.GetNextCell());
                     mMovePointList[index].mType = atoi(csv.GetNextCell());
                     index++;
                 }
@@ -1351,7 +1351,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     mHidePointList[index].mNumber = atoi(word.c_str());
                     ReadLocation(mHidePointList[index], csv);
                     mHidePointList[index].mKind = atoi(csv.GetNextCell());
-                    mHidePointList[index].mUnk18 = atoi(csv.GetNextCell());
+                    mHidePointList[index].mIsEdge = atoi(csv.GetNextCell());
                     mHidePointList[index].mAreaID = atoi(csv.GetNextCell());
                     ReadPointCondition(mHidePointList[index].mCondition, csv);
                     mHidePointList[index].mEnable = 1;
@@ -2020,8 +2020,8 @@ void GameScene::SetHideWall(HideWall* wall, const gs::HidePointConnectCenter& co
     wall->mEnd = to.mPosition;
     wall->mKind = from.mKind;
     wall->mFlags = 0;
-    wall->mFlags |= from.mUnk18 != 0 ? 1 : 0;
-    wall->mFlags |= to.mUnk18 != 0 ? 2 : 0;
+    wall->mFlags |= from.mIsEdge != 0 ? 1 : 0;
+    wall->mFlags |= to.mIsEdge != 0 ? 2 : 0;
     if (wall->mKind == 1 || wall->mKind == 2) {
         wall->mFlags |= 4;
     }
@@ -2137,8 +2137,8 @@ int GameScene::FindHideWay(HideWall* wall, CharaTask* chara) {
             wall->mEnd = mHidePointList[to].mPosition;
             wall->mKind = mHidePointList[to].mKind;
             wall->mFlags = 0;
-            wall->mFlags |= mHidePointList[to].mUnk18 != 0 ? 1 : 0;
-            wall->mFlags |= mHidePointList[to].mUnk18 != 0 ? 2 : 0;
+            wall->mFlags |= mHidePointList[to].mIsEdge != 0 ? 1 : 0;
+            wall->mFlags |= mHidePointList[to].mIsEdge != 0 ? 2 : 0;
             wall->mStartNo = to + 1;
             return 1;
         }

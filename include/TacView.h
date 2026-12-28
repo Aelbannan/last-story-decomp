@@ -26,7 +26,7 @@ class D2A_TaskInstance;
 }  // namespace atn
 
 // View of the battlefield from above, in which the player gives commands. sizeof 0x16C8, vtable 0x807976EC.
-// Names of members with "Unk" are unknown; an address names one access.
+// An address in the comment of a member names one access.
 // The names of the members are descriptive, unless a comment says something else.
 class TacView : public atn::Task {
 public:

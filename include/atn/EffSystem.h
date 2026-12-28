@@ -32,7 +32,7 @@ struct NB_LINK {
     NB_LINK* mNext;  // +0x04
 };
 
-// Source of a locator of type 3; the real class is unknown.
+// Source of a locator of type 3; the name of the class is descriptive.
 struct LocatorNode {
     unsigned char mUnk00[8];  // +0x00: never used
     Matrix3x4 mMatrix;        // +0x08, 0x8022CCE4
@@ -191,8 +191,8 @@ struct NB_PTCL : NB_LINK {
     Color mColor;               // +0x0BC
     float mOrbitRadius;         // +0x0CC: distance from the center of the rotation mOrbitRotation
     Vector3 mOrbitRotation;     // +0x0D0
-    float mUnkDC;               // +0x0DC: curve 10
-    float mUnkE0;               // +0x0E0: curve 11, never read
+    float mTextureTransU;       // +0x0DC: curve 10, given to AddModel together with the next one
+    float mTextureTransV;       // +0x0E0: curve 11
     Vector3 mRandomScale;       // +0x0E4
     Color mRandomColor;         // +0x0F0
     Vector3 mRandomVelocity;    // +0x100
@@ -294,7 +294,7 @@ struct EfpInstance {
     }
 
     const EffectSub* mSub;    // +0x00: 0 while it is not used
-    const EffectSub* mUnk04;  // +0x04
+    const EffectSub* mEmitterSub;  // +0x04, mSub of the emitter
     unsigned int mId;         // +0x08: number of the effect
     int mIndex;               // +0x0C
     float mTime;              // +0x10
@@ -330,7 +330,7 @@ public:
     void CreateTrails(unsigned int num);                            // 0x8022BEAC, name descriptive: number of trails
     void Destroy();                                                 // 0x8022C2A0, name descriptive: frees everything
     void Update(float step);                                        // 0x8022D078, name descriptive: advances everything
-    void DrawParticles(int arg1);                                   // 0x8022D478, name descriptive: draws the particles
+    void DrawParticles(int drawGroup);                              // 0x8022D478, name descriptive: draws the particles
     // 0x8022DA70, name descriptive
     NB_PTCL* CreateParticle(const EffectSub* sub, Emitter* emitter, const EffectParam* param, float time);
     // 0x8022FAC4, name descriptive: starts element index of an effect, all of them if it is negative.
@@ -346,8 +346,8 @@ public:
     int SkipGroup(const void* key, int group, int num);                                        // 0x80232BEC, name descriptive
     int GroupClear(const void* key, int group, int stop);                                      // 0x80232D04, name descriptive
     void KillAll();                                                                            // 0x80232E48, name descriptive
-    void KillKind(int arg1);                                                                   // 0x80232ED4, name descriptive
-    void StepKind(int arg1);                                                                   // 0x80232F84, name descriptive
+    void KillKind(int kind);                                                                   // 0x80232ED4, name descriptive
+    void StepKind(int kind);                                                                   // 0x80232F84, name descriptive
     int GroupSetFlag(const void* key, int group, unsigned int flags);                          // 0x80232FF4, name descriptive
     int GroupClrFlag(const void* key, int group, unsigned int flags);                          // 0x802330A4, name descriptive
     void GroupSetColor(const void* key, int group, const Color& color);                        // 0x80233158, name descriptive

@@ -109,30 +109,30 @@ static inline void NextPicture() {
 // Has this state another value. The name is descriptive.
 static inline unsigned int GetChange(const StateBlock& a, const StateBlock& b, StateType type) {
     switch (type) {
-    case STATE_TYPE_0:
-        return (a.mAlphaTest != b.mAlphaTest) << STATE_TYPE_0;
-    case STATE_TYPE_1:
-        return (a.mAlphaFunc != b.mAlphaFunc) << STATE_TYPE_1;
-    case STATE_TYPE_2:
-        return (a.mAlphaRef != b.mAlphaRef) << STATE_TYPE_2;
-    case STATE_TYPE_3:
-        return (a.mBlend != b.mBlend) << STATE_TYPE_3;
-    case STATE_TYPE_4:
-        return (a.mBlendSrc != b.mBlendSrc) << STATE_TYPE_4;
-    case STATE_TYPE_5:
-        return (a.mBlendDst != b.mBlendDst) << STATE_TYPE_5;
-    case STATE_TYPE_6:
-        return (a.mCullBack != b.mCullBack) << STATE_TYPE_6;
-    case STATE_TYPE_7:
-        return (a.mFog != b.mFog) << STATE_TYPE_7;
-    case STATE_TYPE_8:
-        return (a.mDepthTest != b.mDepthTest) << STATE_TYPE_8;
-    case STATE_TYPE_9:
-        return (a.mDepthFunc != b.mDepthFunc) << STATE_TYPE_9;
-    case STATE_TYPE_10:
-        return (a.mDepthWrite != b.mDepthWrite) << STATE_TYPE_10;
-    case STATE_TYPE_11:
-        return (a.mUpdate != b.mUpdate) << STATE_TYPE_11;
+    case STATE_TYPE_ALPHA_TEST:
+        return (a.mAlphaTest != b.mAlphaTest) << STATE_TYPE_ALPHA_TEST;
+    case STATE_TYPE_ALPHA_FUNC:
+        return (a.mAlphaFunc != b.mAlphaFunc) << STATE_TYPE_ALPHA_FUNC;
+    case STATE_TYPE_ALPHA_REF:
+        return (a.mAlphaRef != b.mAlphaRef) << STATE_TYPE_ALPHA_REF;
+    case STATE_TYPE_BLEND:
+        return (a.mBlend != b.mBlend) << STATE_TYPE_BLEND;
+    case STATE_TYPE_BLEND_SRC:
+        return (a.mBlendSrc != b.mBlendSrc) << STATE_TYPE_BLEND_SRC;
+    case STATE_TYPE_BLEND_DST:
+        return (a.mBlendDst != b.mBlendDst) << STATE_TYPE_BLEND_DST;
+    case STATE_TYPE_CULL_BACK:
+        return (a.mCullBack != b.mCullBack) << STATE_TYPE_CULL_BACK;
+    case STATE_TYPE_FOG:
+        return (a.mFog != b.mFog) << STATE_TYPE_FOG;
+    case STATE_TYPE_DEPTH_TEST:
+        return (a.mDepthTest != b.mDepthTest) << STATE_TYPE_DEPTH_TEST;
+    case STATE_TYPE_DEPTH_FUNC:
+        return (a.mDepthFunc != b.mDepthFunc) << STATE_TYPE_DEPTH_FUNC;
+    case STATE_TYPE_DEPTH_WRITE:
+        return (a.mDepthWrite != b.mDepthWrite) << STATE_TYPE_DEPTH_WRITE;
+    case STATE_TYPE_UPDATE:
+        return (a.mUpdate != b.mUpdate) << STATE_TYPE_UPDATE;
     }
     return 0;
 }
@@ -565,9 +565,9 @@ void GraphicsDevice::SetDefaultState() {
 
 inline void GraphicsDevice::SetBlendFactors(int src, int dst) {
     mState.mBlendSrc = src;
-    mChanged.mBits |= GetChange(mOldState, mState, STATE_TYPE_4);
+    mChanged.mBits |= GetChange(mOldState, mState, STATE_TYPE_BLEND_SRC);
     mState.mBlendDst = dst;
-    mChanged.mBits |= GetChange(mOldState, mState, STATE_TYPE_5);
+    mChanged.mBits |= GetChange(mOldState, mState, STATE_TYPE_BLEND_DST);
 }
 
 void GraphicsDevice::SetBlendMode(int blend) {
@@ -1496,9 +1496,9 @@ void GraphicsDevice::ApplyRenderStates() {
             continue;
         }
         switch (i) {
-        case STATE_TYPE_0:
-        case STATE_TYPE_1:
-        case STATE_TYPE_2:
+        case STATE_TYPE_ALPHA_TEST:
+        case STATE_TYPE_ALPHA_FUNC:
+        case STATE_TYPE_ALPHA_REF:
             if (mState.mAlphaTest) {
                 GXSetAlphaCompare(sCompares[mState.mAlphaFunc], mState.mAlphaRef, GX_AOP_AND, GX_ALWAYS, 0);
                 GXSetZCompLoc(GX_FALSE);
@@ -1506,37 +1506,37 @@ void GraphicsDevice::ApplyRenderStates() {
                 GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
                 GXSetZCompLoc(GX_TRUE);
             }
-            mChanged.mBits &= ~(1 << STATE_TYPE_0);
-            mChanged.mBits &= ~(1 << STATE_TYPE_1);
-            mChanged.mBits &= ~(1 << STATE_TYPE_2);
+            mChanged.mBits &= ~(1 << STATE_TYPE_ALPHA_TEST);
+            mChanged.mBits &= ~(1 << STATE_TYPE_ALPHA_FUNC);
+            mChanged.mBits &= ~(1 << STATE_TYPE_ALPHA_REF);
             break;
-        case STATE_TYPE_3:
-        case STATE_TYPE_4:
-        case STATE_TYPE_5:
+        case STATE_TYPE_BLEND:
+        case STATE_TYPE_BLEND_SRC:
+        case STATE_TYPE_BLEND_DST:
             if (mState.mBlend) {
                 GXSetBlendMode(GX_BM_BLEND, sBlendFactors[mState.mBlendSrc], sBlendFactors[mState.mBlendDst],
                                GX_LO_SET);
             } else {
                 GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
             }
-            mChanged.mBits &= ~(1 << STATE_TYPE_3);
-            mChanged.mBits &= ~(1 << STATE_TYPE_4);
-            mChanged.mBits &= ~(1 << STATE_TYPE_5);
+            mChanged.mBits &= ~(1 << STATE_TYPE_BLEND);
+            mChanged.mBits &= ~(1 << STATE_TYPE_BLEND_SRC);
+            mChanged.mBits &= ~(1 << STATE_TYPE_BLEND_DST);
             break;
-        case STATE_TYPE_6:
+        case STATE_TYPE_CULL_BACK:
             GXSetCullMode(sCullModes[mState.mCullBack]);
             break;
-        case STATE_TYPE_7:
+        case STATE_TYPE_FOG:
             break;
-        case STATE_TYPE_8:
-        case STATE_TYPE_9:
-        case STATE_TYPE_10:
+        case STATE_TYPE_DEPTH_TEST:
+        case STATE_TYPE_DEPTH_FUNC:
+        case STATE_TYPE_DEPTH_WRITE:
             ::GXSetZMode(mState.mDepthTest, sCompares[mState.mDepthFunc], mState.mDepthWrite);
-            mChanged.mBits &= ~(1 << STATE_TYPE_8);
-            mChanged.mBits &= ~(1 << STATE_TYPE_9);
-            mChanged.mBits &= ~(1 << STATE_TYPE_10);
+            mChanged.mBits &= ~(1 << STATE_TYPE_DEPTH_TEST);
+            mChanged.mBits &= ~(1 << STATE_TYPE_DEPTH_FUNC);
+            mChanged.mBits &= ~(1 << STATE_TYPE_DEPTH_WRITE);
             break;
-        case STATE_TYPE_11:
+        case STATE_TYPE_UPDATE:
             GXSetAlphaUpdate(mState.mUpdate & 1);
             GXSetColorUpdate((mState.mUpdate >> 1) & 1);
             break;
@@ -1609,40 +1609,40 @@ void GraphicsDevice::SetLight(int index, const Light* light) {
 
 void GraphicsDevice::SetRenderState(StateType type, int value) {
     switch (type) {
-    case STATE_TYPE_0:
+    case STATE_TYPE_ALPHA_TEST:
         mState.mAlphaTest = value;
         break;
-    case STATE_TYPE_1:
+    case STATE_TYPE_ALPHA_FUNC:
         mState.mAlphaFunc = value;
         break;
-    case STATE_TYPE_2:
+    case STATE_TYPE_ALPHA_REF:
         mState.mAlphaRef = value;
         break;
-    case STATE_TYPE_3:
+    case STATE_TYPE_BLEND:
         mState.mBlend = value;
         break;
-    case STATE_TYPE_4:
+    case STATE_TYPE_BLEND_SRC:
         mState.mBlendSrc = value;
         break;
-    case STATE_TYPE_5:
+    case STATE_TYPE_BLEND_DST:
         mState.mBlendDst = value;
         break;
-    case STATE_TYPE_6:
+    case STATE_TYPE_CULL_BACK:
         mState.mCullBack = value;
         break;
-    case STATE_TYPE_7:
+    case STATE_TYPE_FOG:
         mState.mFog = value;
         break;
-    case STATE_TYPE_8:
+    case STATE_TYPE_DEPTH_TEST:
         mState.mDepthTest = value;
         break;
-    case STATE_TYPE_9:
+    case STATE_TYPE_DEPTH_FUNC:
         mState.mDepthFunc = value;
         break;
-    case STATE_TYPE_10:
+    case STATE_TYPE_DEPTH_WRITE:
         mState.mDepthWrite = value;
         break;
-    case STATE_TYPE_11:
+    case STATE_TYPE_UPDATE:
         mState.mUpdate = value;
         break;
     }
@@ -1652,18 +1652,18 @@ void GraphicsDevice::SetRenderState(StateType type, int value) {
 void GraphicsDevice::SetRenderStates(const StateBlock& state) {
     mState = state;
     StateDirtyFlags changed;
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_0);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_1);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_2);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_3);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_4);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_5);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_6);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_7);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_8);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_9);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_10);
-    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_11);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_ALPHA_TEST);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_ALPHA_FUNC);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_ALPHA_REF);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_BLEND);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_BLEND_SRC);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_BLEND_DST);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_CULL_BACK);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_FOG);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_DEPTH_TEST);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_DEPTH_FUNC);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_DEPTH_WRITE);
+    changed.mBits |= GetChange(mOldState, mState, STATE_TYPE_UPDATE);
     mChanged = changed;
 }
 

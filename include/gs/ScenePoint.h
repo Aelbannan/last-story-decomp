@@ -37,7 +37,7 @@ struct MovePoint : public BaseLocation {
     int mUnk18;     // +0x18
     int mWeight;    // +0x1C, weight for the random choice
     int mAreaID;    // +0x20, selects the points in 0x803C1560
-    int mUnk24;     // +0x24
+    int mBaseAreaID;  // +0x24, compared by AIManager::FindMovePointInDirection
     int mType;      // +0x28, selects the points in 0x803C1560
     int mEnable;    // +0x2C, 0 if the point cannot be used (0x801254D4)
 };
@@ -70,7 +70,7 @@ public:
 struct HidePoint : public BaseLocation {
     int mNumber;                // +0x10, number in the file
     int mKind;                  // +0x14, kind of the wall: 0 high, 1 low
-    int mUnk18;                 // +0x18
+    int mIsEdge;                // +0x18, the wall ends here
     int mAreaID;                // +0x1C
     int mBaseAreaID;            // +0x20
     int mIsPlayerOnly;          // +0x24, only for the player side

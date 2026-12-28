@@ -26,7 +26,7 @@ public:
 
     bool Query();            // 0x80490DE8
     void Execute();          // 0x80490E38
-    void Draw(int arg);      // 0x80490EA0
+    void Draw(int drawFlag);  // 0x80490EA0
 
     unsigned int GetNameCrc() const { return mNameCrc; }  // inlined in 0x8050FE48, name descriptive
 

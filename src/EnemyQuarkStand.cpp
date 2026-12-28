@@ -388,7 +388,7 @@ void EnemyQuarkStand::LoopExecute() {
     }
 }
 
-void EnemyQuarkStand::Damaged(AttackInfo& info, int a) {
+void EnemyQuarkStand::Damaged(AttackInfo& info, int unused) {
     if (mIsAppearing) {
         return;
     }

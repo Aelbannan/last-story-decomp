@@ -94,12 +94,12 @@ ChaserGuard::~ChaserGuard() {
 }
 
 void ChaserGuard::LoopExecute() {
-    if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_0 && PlayerManager::instance_->GetCharaTop() != 0 &&
+    if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED && PlayerManager::instance_->GetCharaTop() != 0 &&
         !PlayerManager::instance_->GetCharaTop()->IsDead()) {
         if (mCtrlMode == CONTROL_MODE_PROGRAM) {
             ControlAction();
             Update();
-        } else if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_3) {
+        } else if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_PAUSED) {
             UpdateState();
             Update();
         }
@@ -113,11 +113,11 @@ void ChaserGuard::Draw() {
 void ChaserGuard::UpdateState() {
     mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     mAIData.mPick.mFirstState = 0;
-    if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_0 && mState != STATE_CAUGHT && mState != STATE_SEARCH) {
+    if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED && mState != STATE_CAUGHT && mState != STATE_SEARCH) {
         SetState(STATE_SEARCH);
         return;
     }
-    if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_0) {
+    if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED) {
         mSeeFrame = 0;
     }
     mColliCapsule.SetFlags(1);
@@ -350,7 +350,7 @@ void ChaserGuard::UpdateLost() {
 
 void ChaserGuard::UpdateSearch() {
     bool found = CheckPlayer();
-    if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
+    if (ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
         if (found) {
             if (++mSeeFrame > Config::instance_->mChase.mFindTime) {
                 SetState(STATE_DETECT);
@@ -397,7 +397,7 @@ void ChaserGuard::SetState(State state) {
         }
         mAIData.mPointMove.Start();
         GameUI* ui = GameUI::instance_;
-        if (ui != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0 && mState == STATE_LOST) {
+        if (ui != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED && mState == STATE_LOST) {
             ui->OpenMessage(GameTask::instance_->mScene->GetMessage(10005), 0, 10.0f);
         }
         break;

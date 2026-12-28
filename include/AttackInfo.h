@@ -18,7 +18,7 @@ namespace Battle {
 struct ApplyResult {
     ApplyResult()
         : mKind(0), mAmount(0), mUnk08(0), mLevelChange(0), mComboCount(0), mElement(-1), mDefeated(0),
-          mUnk1C_40(0), mWeaponSPUsedUp(0), mUnk1C_10(0) {
+          mGuardBroken(0), mWeaponSPUsedUp(0), mNoDamageCleared(0) {
         mAbsorbAttribute = -1;
     }
 
@@ -34,9 +34,9 @@ struct ApplyResult {
         mComboCount = 0;
         mElement = -1;
         mDefeated = 0;
-        mUnk1C_40 = 0;
+        mGuardBroken = 0;
         mWeaponSPUsedUp = 0;
-        mUnk1C_10 = 0;
+        mNoDamageCleared = 0;
         mAbsorbAttribute = -1;
     }
 
@@ -48,9 +48,9 @@ struct ApplyResult {
     int mElement;                 // +0x14, initially -1
     int mAbsorbAttribute;         // +0x18, attribute that the target absorbs, -1 for none
     unsigned int mDefeated : 1;   // +0x1C, tested by 0x80151448, 0x8015076C and 0x803111AC
-    unsigned int mUnk1C_40 : 1;   //        this and the next two are tested by 0x80151448
+    unsigned int mGuardBroken : 1;  // the hit broke the guard; this and the next two are tested by 0x80151448
     unsigned int mWeaponSPUsedUp : 1;  // the last weapon SP of the attacker was used
-    unsigned int mUnk1C_10 : 1;
+    unsigned int mNoDamageCleared : 1;  // FLAG_NO_DAMAGE was taken away from the hit
     unsigned int mUnk1C_0F : 28;  // never used
 };
 

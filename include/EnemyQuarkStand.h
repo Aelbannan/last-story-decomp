@@ -87,7 +87,7 @@ public:
     virtual ~EnemyQuarkStand();                           // slot 0  0x80354398
     virtual bool Query();                                 // slot 1  0x80345BA8
     virtual void LoopExecute();                           // slot 2  0x80346384
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80346990
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80346990
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80346A34
     virtual void InitDamageSphere();                      // slot 18 0x80347218
     virtual void UpdateDamageSphere();                    // slot 19 0x803482DC

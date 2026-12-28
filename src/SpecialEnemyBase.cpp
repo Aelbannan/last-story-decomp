@@ -78,7 +78,7 @@ int SpecialEnemyBase::PreDamaged(AttackInfo& info) {
     return true;
 }
 
-void SpecialEnemyBase::Damaged(AttackInfo& info, int a) {
+void SpecialEnemyBase::Damaged(AttackInfo& info, int unused) {
     if (mActionMode != ACTION_MODE_DEAD && PreDamaged(info)) {
         ApplyDamage(info);
         if (!mRemote) {

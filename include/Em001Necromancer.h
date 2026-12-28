@@ -31,7 +31,7 @@ public:
     virtual bool Query();                                 // slot 1  0x80244898
     virtual void LoopExecute();                           // slot 2  0x80245340
     virtual void Draw();                                  // slot 3  0x802458BC
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80245ADC
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80245ADC
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80245BBC
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x80246450
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x80246478
@@ -42,7 +42,7 @@ public:
     void UpdateChant();  // 0x80246594, name descriptive
     void StartSkillAction(int skillNo);  // 0x8024675C, name descriptive
     void StartPushedDead(atn::Vector3 direction);  // 0x80246914, name descriptive
-    void StartWarpOut(int a);  // 0x80246C30, name descriptive
+    void StartWarpOut(int unused);  // 0x80246C30, name descriptive
     void StartWarpIn();  // 0x80246E48, name descriptive
     bool SelectWarpPoint(int* pointNo, atn::Vector3* position, float* rotationY);  // 0x802470CC, name descriptive
     void CallReinforce();  // 0x80247258, name descriptive
@@ -70,10 +70,10 @@ public:
     const db::Skill* mMagicSkill[3];             // +0x1520, "magic_skill" (0x80244B6C)
     int mMagicSkillIndex;                        // +0x152C, index into mMagicSkill (0x802467C8)
     int mSkillCount;                             // +0x1530, 0x802442C0: times of the skill 0 since the last skill 2
-    atn::Vector3 mUnk1534;                       // +0x1534, position passed to 0x8059B670 at 0x802455E0; no store found
+    atn::Vector3 mMagicPosition;                 // +0x1534, place of the magic (0x802455E0); no store found
     atn::Vector3 mRiseStartPosition;             // +0x1540, 0x802467EC
     int mUnk154C;                                // +0x154C, 0x802442C4, only set by the constructor
-    int mUnk1550;                                // +0x1550, 0x802442C8
+    int mSecondMagicTimer;                       // +0x1550, 0x802442C8: frames until the second magic
     int mNearPlayerCount;                        // +0x1554, 0x802442CC
     int mWarpPointIndex;                         // +0x1558, 0x80246E6C
     atn::Vector3 mWarpPosition;                  // +0x155C, 0x80246FE8

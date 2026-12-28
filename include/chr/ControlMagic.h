@@ -49,14 +49,14 @@ private:
     bool mChanted;                 // +0x45, the chant is long enough
     bool mLastEffectStarted;       // +0x46, the effect of the last 90 frames is shown
     bool mUsePosition;             // +0x47, the magic goes to the cursor, not to mTarget
-    float mUnk48;                  // +0x48
+    float mExplodeScale;           // +0x48, size of the explosion
 };
 
 // Vtable 0x807817C8.
 class ControlMagic : public ControlBase {
 public:
     float GetMagicHitFrame() const;  // frame of the motion at which the magic starts, inlined, descriptive
-    ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float b);  // 0x801BE10C
+    ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float explodeScale);  // 0x801BE10C
     virtual int Execute();  // slot 1, 0x801BE630
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801BFF28
     virtual atn::Vector3 GetDirection() const;  // slot 4, 0x801C0280
@@ -67,7 +67,7 @@ public:
     virtual bool IsAboutToAttack() const;  // slot 18, 0x801C01E0
 
     bool IsMagicStarted() const { return mMagicStarted; }  // inlined at 0x8025B254
-    void SetMagicStarted(bool a) { mMagicStarted = a; }  // inlined at 0x80258B3C
+    void SetMagicStarted(bool started) { mMagicStarted = started; }  // inlined at 0x80258B3C
     CharaTask* GetTarget() const { return mTarget; }  // inlined at 0x80258CC8
 
 private:
@@ -79,7 +79,7 @@ private:
     bool mMagicStarted;            // +0x1D
     bool mUsePosition;             // +0x1E, the magic goes to mTargetPosition, not to mTarget
     bool mIsSpecialMotion;         // +0x1F
-    float mUnk20;                  // +0x20
+    float mExplodeScale;           // +0x20, size of the explosion
 };
 
 // Vtable 0x80781748.

@@ -305,7 +305,7 @@ void Em206CocoonMp::LoopExecute() {
     UpdateMaterialColor();
 }
 
-void Em206CocoonMp::Damaged(AttackInfo& info, int a) {
+void Em206CocoonMp::Damaged(AttackInfo& info, int unused) {
     info.mForce *= 0.0f;
     if (!mStatus.IsDefenseDown() && !info.mSkill->mCondition.Check(CharaStatus::COND_GUARD_BREAK)) {
         info.mFlags |= AttackInfo::FLAG_GUARDED;

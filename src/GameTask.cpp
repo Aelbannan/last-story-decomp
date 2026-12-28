@@ -132,14 +132,14 @@ static const char* const s_soundNames[] = {
     "SE_UI001_002", "SE_UI001_007", "SE_UI001_016", "SE_UICOM_003", "SE_UICOM_001", "SE_UI001_012", "SE_UI001_013",
 };
 
-// Flag that tells how far a dungeon is finished. The type name is unknown.
+// Flag that tells how far a dungeon is finished. The type name is descriptive.
 struct DungeonFlag {
     int mNo;     // +0x00, number from GetDungeonNo
     int mFlag;   // +0x04, global flag
     int mValue;  // +0x08, the dungeon is finished from this value on
 };
 
-// Global flag with the level of the enemies of a dungeon. The type name is unknown.
+// Global flag with the level of the enemies of a dungeon. The type name is descriptive.
 struct DungeonLevelFlag {
     int mNo;    // +0x00, number from GetDungeonNo
     int mFlag;  // +0x04, global flag
@@ -351,7 +351,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
       mPlayersFrameBuffer(new (MEMORY_TAG_1, "", "", 0) PlayersFrameBuffer), mReplayBuffer(0), mReplayReady(0), mReplayFrame(0), mUnk55B0(0),
       mReplaySkill(0), mBattleViewButtonTime(0), mUnk55BC(0), mHateArrowMode(2), mBirdViewHateArrowMode(2), mFadeColor(0), mFadeCapture(0),
       mPlayerStatusSave(new (MEMORY_TAG_1, "", "", 0) PlayerStatusSaveData), mBattleState(1), mFadeCaptureType(-1), mStrategyAiNo(0), mStrategyAiId(0),
-      mUnk5648(0), mUnk564C(0), mEventFrame(0), mEventSkipTime(0), mEventDelay(0.0f), mEventSkipRequest(0), mIsChased(0), mUpdateCamera(1),
+      mUnk5648(0), mPlayerUnlockTime(0), mEventFrame(0), mEventSkipTime(0), mEventDelay(0.0f), mEventSkipRequest(0), mIsChased(0), mUpdateCamera(1),
       mIsArenaReturn(0), mGameOverRequest(0), mUnk5670(0), mChargeEnabled(1), mCampTask(0), mPrevState(STATE_PLAY),
       mOpenMenuRequest(0), mMenuPage(-1),
       mMenuPageParam(-1), mIsDungeonFinished(0), mUnk5698(0), mMotionBlurDelay(0), mUnk56A0(0), mMotionBlurTime(0), mSpecialAttackCameraWait(0), mFinishCameraChara(0),
@@ -764,9 +764,9 @@ bool GameTask::Query() {
 }
 
 // 0x80367A40
-void GameTask::SetMemberLevels(int arg1) {
+void GameTask::SetMemberLevels(int correctLevels) {
     bool changed = false;
-    if (arg1 != 0) {
+    if (correctLevels != 0) {
         if (Config::instance_->mPlayer.mLevelCorrection != 0 && mOption.mSaveData == 0 && mChapter != 0) {
             for (int i = 0; i < 7; i++) {
                 db::GetCharaParam(db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(i))->mParamName);
@@ -795,7 +795,7 @@ void GameTask::SetMemberLevels(int arg1) {
         }
     }
     if (changed) {
-        if (arg1 != 0) {
+        if (correctLevels != 0) {
             for (int i = 0; i < 7; i++) {
                 const CharaParam* param =
                     db::GetCharaParam(db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(i))->mParamName);
@@ -1667,7 +1667,7 @@ void GameTask::LoopExecute() {
         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
         atn::SoundManager::instance_->mListener.Update(position, rotation);
     }
-    if (mUnk564C > 0 && --mUnk564C <= 0 && PlayerManager::instance_ != 0 &&
+    if (mPlayerUnlockTime > 0 && --mPlayerUnlockTime <= 0 && PlayerManager::instance_ != 0 &&
         PlayerManager::instance_->GetCharaTop() != 0) {
         PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~0x10;
     }
@@ -2511,12 +2511,12 @@ bool GameTask::CanOpenMenu() {
 }
 
 // 0x8036E430
-void GameTask::OpenFieldMenu(int page, int arg2) {
+void GameTask::OpenFieldMenu(int page, int pageParam) {
     mFadeCapture->mLayer = 18;
     mFadeCapture->Capture();
     mOpenMenuRequest = 1;
     mMenuPage = page;
-    mMenuPageParam = arg2;
+    mMenuPageParam = pageParam;
 }
 
 // 0x8036E494
@@ -2643,7 +2643,7 @@ void GameTask::CloseShop() {
 }
 
 // 0x8036E92C
-void GameTask::OpenSaveLoadMenu(int a) {
+void GameTask::OpenSaveLoadMenu(int unused) {
     PauseGame(STATE_SAVE_LOAD);
     MenuSaveTask::SetTask(this);
 }
@@ -2879,7 +2879,7 @@ inline void GameTask::ShowLearnedSkill(PlayerTask* player, int no) {
 
 // 0x8036F268
 void GameTask::ChangeMap(int mapType, int mapId, int mapSubId, int pointId, int arg5, GameSaveData* saveData,
-                         int fadeType, int arg8) {
+                         int fadeType, int unused) {
     if (saveData == 0) {
         mPlayerStatusSave->Save();
     }
@@ -3455,7 +3455,7 @@ void GameTask::StartGameOver() {
 }
 
 // 0x80370F8C
-void GameTask::ContinueGame(int retry, GameSaveData* saveData, int arg3) {
+void GameTask::ContinueGame(int retry, GameSaveData* saveData, int noMapChange) {
     if (retry) {
         mRetryCount = mGlobalFlag[282] + 1;
     }
@@ -3477,7 +3477,7 @@ void GameTask::ContinueGame(int retry, GameSaveData* saveData, int arg3) {
     }
     Event::Manager::s_Instance->MeltTask();
     GameBgm::instance_->ChangeBgm(0, 1.0f, 60, 1, 0);
-    if (arg3 == 0) {
+    if (noMapChange == 0) {
         if (saveData != 0) {
             instance_->ChangeMap(0, 0, 0, 0, 1, saveData, 18, 0);
         } else {
@@ -4276,12 +4276,12 @@ void GameTask::StartBirdView(int pointId) {
 
 
 // 0x803748E0
-void GameTask::EndBirdView(int arg1) {
+void GameTask::EndBirdView(int notifySound) {
     mCamera.SetMode(mCamera.mMapMode);
     mCamera.mBirdViewWideRange = 0;
     PlayerManager::instance_->GetCharaTop()->mCharaFlags &= ~0x10;
     BattleTask::instance_->mDrawHateArrow = mHateArrowMode;
-    if (arg1 != 0 && GameSoundControl::instance_ != 0) {
+    if (notifySound != 0 && GameSoundControl::instance_ != 0) {
         GameSoundControl::instance_->fn_803CDB64();
     }
 }
@@ -4572,7 +4572,7 @@ bool GameTask::CanRevisitDungeon(int mapType, int mapNo, int subNo) {
 }
 
 // 0x80375B78
-int GameTask::GetDungeonLevel(bool arg1) {
+int GameTask::GetDungeonLevel(bool addMapLevel) {
     int level = 0;
     const db::MapIDTable* table = db::GetMapIdTableFromId(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
     if (table != 0 && table->mMapType == 2) {
@@ -4581,10 +4581,10 @@ int GameTask::GetDungeonLevel(bool arg1) {
             level = GetGlobalFlag(flag);
         } else if (mGlobalFlag[281] > 0) {
             level = mGlobalFlag[281];
-        } else if (arg1) {
+        } else if (addMapLevel) {
             level = table->mLevelAdd;
         }
-        if (Config::instance_->mGameOver.mEasyModeType == 1 && arg1) {
+        if (Config::instance_->mGameOver.mEasyModeType == 1 && addMapLevel) {
             level -= mGlobalFlag[282];
         }
     }

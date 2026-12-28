@@ -95,9 +95,9 @@ public:
     CostumeEditParam* GetEditParam(int category);       // 0x801CE87C, name descriptive, 0 if there is no character
 
     // 0x801CEA50, name descriptive: dresses the character with the armor that it already has.
-    void DressProtector(int playerType, CharaTask* chara, int category, int arg6, int hide, int loadSound);
-    // Dresses the character: number of an armor, kind of the motion. The other arguments are unknown.
-    void DressProtector(int playerType, CharaTask* chara, int category, int number, int slot, int arg6, int hide,
+    void DressProtector(int playerType, CharaTask* chara, int category, int isColorChange, int hide, int loadSound);
+    // Dresses the character: slot is replaced by category + 4 * playerType.
+    void DressProtector(int playerType, CharaTask* chara, int category, int number, int slot, int isColorChange, int hide,
                         int loadSound);  // 0x801CEA98, name descriptive
     // Equips a weapon. giveBack: the old one goes back to the inventory; take: the new one comes from it.
     int EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item, int slot, int giveBack,

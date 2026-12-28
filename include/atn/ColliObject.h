@@ -19,12 +19,12 @@ public:
                          unsigned int mask, unsigned int attribute);
     virtual int Collide3(ColliResult* entry, int count, Capsule* query,
                          unsigned int mask, unsigned int attribute);
-    virtual void Update(int arg0, int arg1, int arg2, int arg3);
+    virtual void Update(int unused1, int color, int attrColor, int unused2);
     virtual void GetGridPos(const ColliVec* vec);
 
     void LoadRequest(const char* name);
     int IsLoading();
-    int DrawEdges(int arg0, int arg1, int arg2);  // 0x800584B4, name descriptive: draws the edges, returns the vertex count
+    int DrawEdges(int color, int attrColor, int unused);  // 0x800584B4, name descriptive: draws the edges, returns the vertex count
     void UpdateBound();  // 0x800588FC, name descriptive: updates the bounding sphere from the matrix
 
     void SetMatrix(const Matrix3x4& mtx) {
@@ -33,7 +33,7 @@ public:
     }
 
 private:
-    int DrawNodeEdges(int arg0, int arg1, int count, ColliNode* node, int arg4, int attrColor, int arg6);  // 0x800584D8, name descriptive
+    int DrawNodeEdges(int unused1, int unused2, int count, ColliNode* node, int unusedColor, int attrColor, int unused3);  // 0x800584D8, name descriptive
 
     LH_ColliObject mHandle;   // +0x3C
     HC_COLLI_OBJECT* mData44; // +0x44

@@ -30,7 +30,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802B7E60
     virtual void InitDamageSphere();                      // slot 18 0x802B9DB4
     virtual void UpdateDamageSphere();                    // slot 19 0x802BA5E0
-    virtual void StartGuarded(int a);                     // slot 29 0x802B7F04
+    virtual void StartGuarded(int noPush);                // slot 29 0x802B7F04
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802BA64C
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802BA67C
     virtual void StartIdle();                             // slot 61 0x802B7F4C

@@ -25,7 +25,7 @@ inline void SetConfig::CameraConfig::SetDefault() {
     mRollbackSpeed = 0.8f;
     mCameraRotSpeed = 1.0f;
     mRotDelay = 31.0f;
-    mFlags = FLAG_10;
+    mFlags = FLAG_AMBIENT_CAMERA;
 }
 
 inline void SetConfig::BattleUIConfig::SetDefault() {

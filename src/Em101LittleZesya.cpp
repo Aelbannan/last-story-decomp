@@ -189,7 +189,7 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* poi
     mBs007aEfp.LoadRequest("/effect/ef_bs007a.efp");
     mCm00200Efp.LoadRequest("cm002_00.efp");
     mSc019aEfp.LoadRequest("/effect/ef_sc019a.efp");
-    mUnk12AB_20 = 1;
+    mNoSubArmsTurn = 1;
 }
 
 Em101LittleZesya::~Em101LittleZesya() {}
@@ -532,7 +532,7 @@ void Em101LittleZesya::UpdateHighJumpAttack() {
     ControlAction();
 }
 
-void Em101LittleZesya::Damaged(AttackInfo& info, int a) {
+void Em101LittleZesya::Damaged(AttackInfo& info, int unused) {
     switch (mActionMode) {
         case ACTION_MODE_HIGH_JUMP_ATTACK:
             info.mForce *= 0.0f;

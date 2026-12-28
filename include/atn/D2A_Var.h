@@ -81,7 +81,7 @@ public:
     KeyList() : mKeys(0), mSize(0) {}
 
     // Changes the key of that frame, if there is one. The other argument is always 1. The name is descriptive.
-    void SetKeyValue(int frame, T value, int arg2);  // 0x801F04FC float, 0x801F0364 int
+    void SetKeyValue(int frame, T value, int unused);  // 0x801F04FC float, 0x801F0364 int
     T GetKeyValue(int frame);  // 0x801F0544 float, 0x801F03AC int, 0x801F0758 text
 
     // Inlined in 0x801FFA04; the names are descriptive.
@@ -134,9 +134,9 @@ struct VarColor : public VarBase<float, KeyFloat, KeyFloatList, 4, 3> {};       
 struct VarString : public VarBase<std::wstring, KeyWstr, KeyWstrList, 1, 4> {
     VarString() {}
 
-    // Changes the key of that frame, if there is one. arg2 is the number of the curve.
-    void SetKeyValue(int frame, std::wstring value, int arg2, int arg3) {  // 0x801F25E0, name descriptive
-        mKeys[arg2].SetKeyValue(frame, value, arg3);
+    // Changes the key of that frame, if there is one. index is the number of the curve.
+    void SetKeyValue(int frame, std::wstring value, int index, int unused) {  // 0x801F25E0, name descriptive
+        mKeys[index].SetKeyValue(frame, value, unused);
     }
 };
 struct VarInt : public VarBase<int, KeyInt, KeyIntList, 1, 5> {};                       // sizeof 0x10

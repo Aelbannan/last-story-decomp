@@ -63,9 +63,9 @@ void MapLocatorInstance::Execute() {
     mDrawCount++;
 }
 
-void MapLocatorInstance::Draw(int arg) {
+void MapLocatorInstance::Draw(int drawFlag) {
     if (mIsHidden == 1) {
         return;
     }
-    mInstance.AddRender(arg);
+    mInstance.AddRender(drawFlag);
 }

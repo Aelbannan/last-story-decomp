@@ -10,7 +10,7 @@
 namespace chr {
 
 // Base of every chr::Control* class: one action that has taken over a CharaTask, which owns it
-// through CharaTask::mControl. Vtable 0x8077DC90 (22 slots, slot names not known); slot 1 is pure.
+// through CharaTask::mControl. Vtable 0x8077DC90 (22 slots); slot 1 is pure.
 
 class ControlBase {
 public:

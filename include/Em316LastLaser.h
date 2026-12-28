@@ -17,7 +17,7 @@ struct NpcSetPoint;
 }
 
 // Trail that the laser leaves on the ground: a list of lines, each with one effect. sizeof 0x3C, vtable 0x807889C0.
-// The class name is in the RTTI; all other names are descriptive or unknown.
+// The class name is in the RTTI; all other names are descriptive.
 class LaserTrace {
 public:
     // sizeof 0x50 (operator new before 0x8031E0E4).
@@ -63,7 +63,7 @@ public:
     virtual bool Query();                                 // slot 1  0x8031B6E0
     virtual void LoopExecute();                           // slot 2  0x8031B9B4
     virtual void Draw();                                  // slot 3  0x8031C530
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8031C534
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x8031C534
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8031C584
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x8031C754
     virtual void ControlDead();                           // slot 57 0x8031C894

@@ -181,7 +181,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
     }
 }
 
-void Em002_02SkeltonKing::Damaged(AttackInfo& info, int a) {
+void Em002_02SkeltonKing::Damaged(AttackInfo& info, int unused) {
     atn::Vector3 knockBack = info.mForce;
     info.mForce *= 0.0f;
     ApplyDamage(info);

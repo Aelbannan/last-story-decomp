@@ -248,7 +248,7 @@ void Em209SmallGolem::Draw() {
     DrawRegister();
 }
 
-void Em209SmallGolem::Damaged(AttackInfo& info, int a) {
+void Em209SmallGolem::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_REVIVE) {
         info.mResult.mKind = 0;
         info.mResult.mAmount = 0;
@@ -257,9 +257,9 @@ void Em209SmallGolem::Damaged(AttackInfo& info, int a) {
         info.mResult.mComboCount = 0;
         info.mResult.mElement = -1;
         info.mResult.mDefeated = 0;
-        info.mResult.mUnk1C_40 = 0;
+        info.mResult.mGuardBroken = 0;
         info.mResult.mWeaponSPUsedUp = 0;
-        info.mResult.mUnk1C_10 = 0;
+        info.mResult.mNoDamageCleared = 0;
         info.mResult.mAbsorbAttribute = -1;
         info.mResult.mKind = 3;
         info.mIsPopupShown = 0;
@@ -341,7 +341,7 @@ void Em209SmallGolem::StartAppear(const atn::Vector3& position, const atn::Vecto
     Appear(position, offset);
 }
 
-void Em209SmallGolem::StartAppearEnd(int a, float b) {
+void Em209SmallGolem::StartAppearEnd(int motionNo, float frame) {
     ResetCounter();
     mActionMode = ACTION_MODE_APPEAR_END;
     SetControlMode(CONTROL_MODE_ACTION);

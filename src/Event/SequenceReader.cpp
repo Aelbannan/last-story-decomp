@@ -26,7 +26,7 @@ struct NodeList {
     std::vector<Event::Node*> mNodes;  // +0x04: always empty; only the virtual destructor of the elements is known
 };
 
-// The objects that the chunks being read belong to, sizeof 0x5C (0x8057D8C4). The name is not known.
+// The objects that the chunks being read belong to, sizeof 0x5C (0x8057D8C4). The name is descriptive.
 struct SequenceReader {
     SequenceReader()
         : mSequence(0), mCut(0), mLabel(0), mSection(0), mChannel(0), mAction(0), mParam(0), mMotion(0),

@@ -242,21 +242,21 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
       mArmsNo(-1), mTempArms(0), mTempSubArms(0), mVisibleParts(-1), mPushVelocity(0.0f, 0.0f, 0.0f), mMissingMotionFlags(0),
       mHideDirection(0.0f, 0.0f, 0.0f), mHideStartNo(0), mHideEndNo(0), mHideEdgeKind(4), mHideSide(0), mHideFrame(0), mAiType(type), mAiNo(1),
       mTeam(-1), mPrevTeam(-1), mAttachMatrix(0), mDragger(0), mDragTarget(0), mGuardFrame(0), mNoGuardFrame(10000), mSkillPlace(), mSkillTarget(0), mBetrayTime(0), mStoneOffset(0.0f, 0.0f, 0.0f), mStoneTime(-1),
-      mStoneTimeMax(300), mUnkF9C(0), mUnkFA0(0), mAimDirection(0.0f, 0.0f, 0.0f), mReloadTime(0), mShootCount(0), mChantFrame(0.0f),
+      mStoneTimeMax(300), mDissolveTime(0), mDissolveTimeMax(0), mAimDirection(0.0f, 0.0f, 0.0f), mReloadTime(0), mShootCount(0), mChantFrame(0.0f),
       mChantTime(0.0f), mLookTarget(0), mLockOnTarget(0), mComboAttacker(0), mComboTime(0), mComboCount(0), mAttackedMax(1), mTargetedNum(0),
       mCannonball(0), mMotionMoveFlags(0), mSkillEffectScale(1.0f), mSurroundWait(0), mHide(0), mHideLow(0), mHideForward(1),
-      mAttractHate(0), mUnk12A4_08(0), mInactive(0), mSightEnabled(1), mEventStone(0), mBoss(0), mUnk12A5_20(0),
+      mAttractHate(0), mUnk12A4_08(0), mInactive(0), mSightEnabled(1), mEventStone(0), mBoss(0), mNoMagicCircle(0),
       mScreenColored(0), mSavedColorMatrixEnabled(0), mModelEfpPlaying(0), mPlayerEfpPlaying(1), mIsRevivable(1), mDeadDone(0), mMovedAfterHideSide(1),
-      mVaryCollisionRadius(1), mNoCollision(0), mCarried(0), mSurrounded(0), mUnk12A6_02(0), mUnk12A6_01(0), mSkipBlend(0),
+      mVaryCollisionRadius(1), mNoCollision(0), mCarried(0), mSurrounded(0), mUnk12A6_02(0), mTimedDissolve(0), mSkipBlend(0),
       mCrouch(0), mGuard(0), mGuardStance(0), mInWater(0), mRemote(0), mNetMoved(0), mAutoClimb(0),
-      mCircleCombo(0), mUnk12A8_40(0), mHasBodyDamageSphere(0), mWaterEffectPlaying(0), mHairBackControl(0), mNoBackHairControl(0),
+      mCircleCombo(0), mCircleDamageUp(0), mHasBodyDamageSphere(0), mWaterEffectPlaying(0), mHairBackControl(0), mNoBackHairControl(0),
       mUseMapBrightness(0),
-      mAiming(0), mUnk12A9_80(0), mReleaseTextures(0), mTempArmsLoading(0), mTexturesLoaded(1), mCurseEffectPlaying(0), mUnk12A9_02(0),
-      mProvoking(0), mUnk12AA_80(0), mPathEnabled(1), mDrawCountDown(0), mUseMotionCallback(0), mUnk12AA_08(0), mIsFirstMagic(1),
-      mSwallowed(0), mHasChanted(0), mMapEfpEnabled(1), mNoDirectionTarget(0), mUnk12AB_20(0), mNoDetect(0), mNoCull(0),
+      mAiming(0), mUnk12A9_80(0), mReleaseTextures(0), mTempArmsLoading(0), mTexturesLoaded(1), mCurseEffectPlaying(0), mHasCrossbow(0),
+      mProvoking(0), mAllowMagicCircle(0), mPathEnabled(1), mDrawCountDown(0), mUseMotionCallback(0), mUnk12AA_08(0), mIsFirstMagic(1),
+      mSwallowed(0), mHasChanted(0), mMapEfpEnabled(1), mNoDirectionTarget(0), mNoSubArmsTurn(0), mNoDetect(0), mNoCull(0),
       mForceCrouch(0), mTransparent(0), mIgnoreCharaColli(0), mRandomMotionType(2), mRandomMotionCount(0), mRandomMotionInterval(100), mUpperRandomMotionInterval(100),
       mUpperRandomMotion(-1), mWaitOffset(0), mUnk12C4(0), mNoticeMarkTime(0), mSpreadReduction(0.0f), mSkillEffectFlags(0), mPointFlags(0), mVoiceWait(0),
-      mLastVoice(0), mAttractAiTime(0), mUnk138A(0), mProvokeStartTime(0), mUpdateCount(rand() % 4), mMapEfpWait(0), mCarriedChara(0), mWallRunCount(0),
+      mLastVoice(0), mAttractAiTime(0), mAttractReactWait(0), mProvokeStartTime(0), mUpdateCount(rand() % 4), mMapEfpWait(0), mCarriedChara(0), mWallRunCount(0),
       mLastAttacker(0), mUnk13B4(1.0f), mNetMove(0.0f, 0.0f, 0.0f), mNetTurn(0.0f),
       mNetReferenceTranslation(0.0f, 0.0f, 0.0f), mBrightness(4), mPushCount(0), mSeatChara(0), mFreezeFrame(0), mCharaHitTime(0.0f), mDissolveHeight(20.0f) {
     if (IsNpc()) {
@@ -1665,7 +1665,7 @@ int CharaTask::CalcAIMovement(float* length, atn::Vector3* rotation, float* spee
 }
 
 // 0x8013C564
-void CharaTask::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int d) {
+void CharaTask::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     if (BattleTask::instance_ != 0 && !mHide) {
@@ -1704,7 +1704,7 @@ void CharaTask::ControlActionSub(float speed, const atn::Vector3& direction, flo
     } else if (mGuard || mGuardStance) {
         mWallRunCount = 0;
         if (mCtrlMode == CONTROL_MODE_PROGRAM) {
-            fn_8013CB68(speed, direction, moveSpeed, d);
+            fn_8013CB68(speed, direction, moveSpeed, ignoreChara);
         } else {
             moveSpeed *= 0.675f;
             if (mLookTarget != 0) {
@@ -1714,7 +1714,7 @@ void CharaTask::ControlActionSub(float speed, const atn::Vector3& direction, flo
             }
         }
     } else {
-        fn_8013CB68(speed, direction, moveSpeed, d);
+        fn_8013CB68(speed, direction, moveSpeed, ignoreChara);
     }
     if (mCtrlMode != CONTROL_MODE_PROGRAM) {
         UseFrontObject(mPosition, mVelocity);
@@ -1749,7 +1749,7 @@ static bool IsFallingPerson(const CharaTask* chara) {
     return false;
 }
 
-void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float moveSpeed, int b) {
+void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_DIVE) {
         mCharaFlags &= ~0x180;
     }
@@ -1879,9 +1879,9 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
         start = position;
         atn::Sphere sphere = GetColliSphere(position);
         if (mIgnoreCharaColli) {
-            b = 1;
+            ignoreChara = 1;
         }
-        unsigned int mask = b != 0 ? 0x80000000 : 0;
+        unsigned int mask = ignoreChara != 0 ? 0x80000000 : 0;
         mask |= GetColliMask();
         if (HitsPlayerWall(this)) {
             mask |= 0x2000000;
@@ -1981,7 +1981,7 @@ void CharaTask::fn_8013CB68(float speed, const atn::Vector3& direction, float mo
                 if (other->IsSlipping()) {
                     push = false;
                 }
-                if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
+                if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
                     if (other->GetType() == TYPE_PLAYER || other->IsFriend()) {
                         push = false;
                     }
@@ -3043,9 +3043,9 @@ float CharaTask::GetDissolveHeight() {
 void CharaTask::UpdateDissolve() {
     if (mStatus.CheckCondition(CharaStatus::COND_STONE) || mEventStone) {
         SetDissolveEffect(mPosition.y + GetDissolveHeight(), mPosition.y, 0, 0);
-    } else if (mUnk12A6_01) {
+    } else if (mTimedDissolve) {
         float height = 50.0f;
-        height *= MAX(GetTimerRate(mUnkF9C, mUnkFA0), 0.01f);
+        height *= MAX(GetTimerRate(mDissolveTime, mDissolveTimeMax), 0.01f);
         SetDissolveEffect(mPosition.y, mPosition.y + height, 3, 0);
     } else if (mTransparent) {
         float height = 60.0f;
@@ -3067,7 +3067,7 @@ void CharaTask::EndDissolve() {
 }
 
 // 0x80144F4C
-void CharaTask::SetDissolveEffect(float top, float bottom, int a, const atn::Texture* texture) {
+void CharaTask::SetDissolveEffect(float top, float bottom, int flags, const atn::Texture* texture) {
     atn::Camera camera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_1);
     camera.mUpVector.Set(0.0f, 1.0f, 0.0f);
     camera.mPosition.Set(0.0f, (bottom + top) * 0.5f, -100.0f);
@@ -3080,7 +3080,7 @@ void CharaTask::SetDissolveEffect(float top, float bottom, int a, const atn::Tex
     atn::TextureProjectEffect param;
     param.mCamera = camera;
     param.mTexture = texture;
-    param.mFlags = a;
+    param.mFlags = flags;
     mModel.SetTextureProjectEffect(param);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
@@ -3564,8 +3564,8 @@ void CharaTask::Update() {
     if (mAttractAiTime > 0) {
         mAttractAiTime--;
     }
-    if (mUnk138A > 0) {
-        mUnk138A--;
+    if (mAttractReactWait > 0) {
+        mAttractReactWait--;
     }
     if (mTempArms != 0) {
         if (mTempArmsLoading && !mTempArms->IsLoading() && (mTempSubArms == 0 || !mTempSubArms->IsLoading())) {
@@ -3768,7 +3768,7 @@ CharaTask::DamageSphere* CharaTask::GetDamageSphere(int index) {
 }
 
 // 0x80148B38
-void CharaTask::UpdateEquipModels(float a) {
+void CharaTask::UpdateEquipModels(float distance) {
     if (mMainArms != 0) {
         if (mMainArms->mCategory == 1) {
             const char* node = "rightwepoint";
@@ -4649,14 +4649,14 @@ void CharaTask::UpdateStatus() {
     mStatus.CalcBaseParam();
     UpdateBufferedSkills();
     mCircleCombo = 0;
-    mUnk12A8_40 = 0;
+    mCircleDamageUp = 0;
     if (GetType() == TYPE_ENEMY) {
         for (const BufferedSkill* skill = mBufferedSkills.begin(); skill != mBufferedSkills.end(); skill++) {
             if ((skill->mFlags & 2) == 2) {
                 if (Config::instance_->mPlayer.mCircleComboType == 0) {
                     mCircleCombo = 1;
                 } else {
-                    mUnk12A8_40 = 1;
+                    mCircleDamageUp = 1;
                 }
                 break;
             }
@@ -4676,8 +4676,8 @@ void CharaTask::UpdateStatus() {
             StartStone(0);
         }
     }
-    if (mUnk12A6_01 && mUnkF9C > 0) {
-        mUnkF9C--;
+    if (mTimedDissolve && mDissolveTime > 0) {
+        mDissolveTime--;
     }
     if (mType == TYPE_PLAYER) {
         if ((mStatus.mCondition & CharaStatus::COND_POISON) == CharaStatus::COND_POISON) {
@@ -4821,7 +4821,7 @@ void CharaTask::UpdateStatus() {
 }
 
 // 0x8014DEE4
-void CharaTask::ChangeArms(int index, int a, int keepMotion) {
+void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
     if (mArms.size() == 0) {
         return;
     }
@@ -4847,7 +4847,7 @@ void CharaTask::ChangeArms(int index, int a, int keepMotion) {
     if (index == 0 && mTempArms != 0 && mTempArms->IsLoading() == 0) {
         mMainArms = mTempArms;
     }
-    if (a != 0) {
+    if (swapOnly != 0) {
         return;
     }
     if (mAIData.mTarget != 0 && mAIData.mTarget->HasAttacker(this)) {
@@ -5072,7 +5072,7 @@ void CharaTask::AttachArms() {
         mMainArms->SetParentMtx(mModel.GetNodeMatrix("rightwepoint"));
         mMainArms->SetMtx(MTX34_IDENTITY);
         if (mSubArms != 0) {
-            if (mUnk12AB_20) {
+            if (mNoSubArmsTurn) {
                 mSubArms->SetParentMtx(mModel.GetNodeMatrix("leftwepoint"));
                 mSubArms->SetMtx(MTX34_IDENTITY);
             } else {
@@ -5696,7 +5696,7 @@ static int CanSlip(const CharaTask* chara) {
 }
 
 // 0x801513D0
-void CharaTask::Damaged(AttackInfo& info, int a) {
+void CharaTask::Damaged(AttackInfo& info, int unused) {
     if (!IsDeletedTask() || fn_8021AA48(info.mSkill)) {
         ApplyDamage(info);
         DamagedSub(info);
@@ -5707,7 +5707,7 @@ bool CharaTask::ChangesArmsInHide() const {
     if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mUnk34 != 0 && mParam->mArmsType == 1) {
         return true;
     }
-    if (mType == TYPE_PLAYER && mUnk12A9_02) {
+    if (mType == TYPE_PLAYER && mHasCrossbow) {
         return true;
     }
     return false;
@@ -5756,7 +5756,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         mHide) {
         flags |= AttackInfo::FLAG_AVOIDED;
     }
-    if ((ignore & 0x20000) != 0x20000 && mUnk12A8_40) {
+    if ((ignore & 0x20000) != 0x20000 && mCircleDamageUp) {
         flags |= 0x20000;
     }
     if (info.mKind == AttackInfo::KIND_ATTACK) {
@@ -5838,14 +5838,14 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         option.mUnk08 = info.mUnk60;
         option.mIsBoss = mBoss;
         Battle::ApplySkillChara(&info.mResult, info.mSkill, info.mAttacker, info.mTarget, flags, option, 0, 0);
-        if (info.mResult.mUnk1C_40) {
+        if (info.mResult.mGuardBroken) {
             flags &= ~AttackInfo::FLAG_GUARDED;
             flags |= AttackInfo::FLAG_GUARD_BREAK;
         }
         if (info.mResult.mWeaponSPUsedUp) {
             flags &= ~AttackInfo::FLAG_WEAPON_SP;
         }
-        if (info.mResult.mUnk1C_10) {
+        if (info.mResult.mNoDamageCleared) {
             flags &= ~AttackInfo::FLAG_NO_DAMAGE;
         }
         if (info.mTarget != 0 && info.mTarget->mType == TYPE_ENEMY && info.mResult.mAmount < 0) {
@@ -5890,20 +5890,20 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         if (GameTask::instance_ != 0 && info.mAttacker != 0 && info.mAttacker->mType == TYPE_PLAYER &&
             info.mSkill != 0 &&
             info.mSkill->mId == 0x133) {
-            option.mUnk0C = GameTask::instance_->GetGlobalFlag(218);
+            option.mExtraDamage = GameTask::instance_->GetGlobalFlag(218);
         }
         if (info.mAttacker != 0 && info.mAttacker->mStatus.FindBuffSP(0x43) != 0) {
             option.mDamageRate = 100.0f / (100.0f + info.mAttacker->mStatus.CalcBuffSPTotal(0x43, -1));
         }
         Battle::ApplySkillChara(&info.mResult, info.mSkill, info.mAttacker, info.mTarget, flags, option, 0, 0);
-        if (info.mResult.mUnk1C_40) {
+        if (info.mResult.mGuardBroken) {
             flags &= ~AttackInfo::FLAG_GUARDED;
             flags |= AttackInfo::FLAG_GUARD_BREAK;
         }
         if (info.mResult.mWeaponSPUsedUp) {
             flags &= ~AttackInfo::FLAG_WEAPON_SP;
         }
-        if (info.mResult.mUnk1C_10) {
+        if (info.mResult.mNoDamageCleared) {
             flags &= ~AttackInfo::FLAG_NO_DAMAGE;
         }
         if (info.mResult.mKind == 1) {
@@ -5938,14 +5938,14 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         Battle::ApplyFactor option;
         option.mAttackPowerRate = info.mAttackPowerRate;
         Battle::ApplySkillChara(&info.mResult, info.mSkill, info.mAttacker, info.mTarget, flags, option, 0, 0);
-        if (info.mResult.mUnk1C_40) {
+        if (info.mResult.mGuardBroken) {
             flags &= ~AttackInfo::FLAG_GUARDED;
             flags |= AttackInfo::FLAG_GUARD_BREAK;
         }
         if (info.mResult.mWeaponSPUsedUp) {
             flags &= ~AttackInfo::FLAG_WEAPON_SP;
         }
-        if (info.mResult.mUnk1C_10) {
+        if (info.mResult.mNoDamageCleared) {
             flags &= ~AttackInfo::FLAG_NO_DAMAGE;
         }
         if (info.mResult.mKind == 1) {
@@ -5968,14 +5968,14 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         }
     } else if (info.mKind == AttackInfo::KIND_EFFECT) {
         Battle::ApplySkillChara(&info.mResult, info.mSkill, info.mAttacker, info.mTarget, flags, Battle::gNullFactor, 0, 0);
-        if (info.mResult.mUnk1C_40) {
+        if (info.mResult.mGuardBroken) {
             flags &= ~AttackInfo::FLAG_GUARDED;
             flags |= AttackInfo::FLAG_GUARD_BREAK;
         }
         if (info.mResult.mWeaponSPUsedUp) {
             flags &= ~AttackInfo::FLAG_WEAPON_SP;
         }
-        if (info.mResult.mUnk1C_10) {
+        if (info.mResult.mNoDamageCleared) {
             flags &= ~AttackInfo::FLAG_NO_DAMAGE;
         }
         info.mHitEffectType = -1;
@@ -6181,7 +6181,7 @@ bool CharaTask::IsIgnoreHit(int id, const db::Skill* skill) const {
 }
 
 // 0x80153698
-void CharaTask::StartHide(const GameScene::HideWall& edge, int a) {
+void CharaTask::StartHide(const GameScene::HideWall& edge, int keepMotion) {
     mHide = 1;
     mHideSide = 0;
     mHideDirection = (edge.mEnd - edge.mStart).GetNormalize();
@@ -6210,7 +6210,7 @@ void CharaTask::StartHide(const GameScene::HideWall& edge, int a) {
         scene->mHidePointList[mHideStartNo - 1].mIsUsed = 1;
         scene->mHidePointList[mHideEndNo - 1].mIsUsed = 1;
     }
-    if (a == 0) {
+    if (keepMotion == 0) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         if (mHideLow) {
@@ -6412,7 +6412,7 @@ void CharaTask::SetAiParam(int aiType, int aiNo) {
 }
 
 // 0x801546F4
-void CharaTask::ResetStrategyAi(int a, atn::Vector3 position, float b) {
+void CharaTask::ResetStrategyAi(int strategyNo, atn::Vector3 position, float unused) {
     int kind = GetAiKind();
     if (kind != 6 && GameTask::instance_ != 0) {
         int idKind = GetIdNameType();
@@ -6458,7 +6458,7 @@ int CharaTask::GetAiKind() const {
 }
 
 // 0x8015495C
-void CharaTask::ClearAiAction(int clearGimmick, int endHide, int endGuard, int d) {
+void CharaTask::ClearAiAction(int clearGimmick, int endHide, int endGuard, int endChant) {
     mAIData.ClearAction(clearGimmick);
     if (endHide && GetHide()) {
         EndHide();
@@ -6469,7 +6469,7 @@ void CharaTask::ClearAiAction(int clearGimmick, int endHide, int endGuard, int d
     if (mAIData.mTarget != 0 && mAIData.mTarget->HasAttacker(this)) {
         mAIData.mTarget->RemoveAttacker(this);
     }
-    if (d) {
+    if (endChant) {
         ClearChant();
     }
 }
@@ -6526,8 +6526,8 @@ bool CharaTask::CanHitFriend(const CharaTask* other) const {
 }
 
 // 0x80154EC4
-void CharaTask::StartSwatTurn(const atn::Vector3& goal, int b) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlSwatTurn(this, goal, b));
+void CharaTask::StartSwatTurn(const atn::Vector3& goal, int hidePointNo) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlSwatTurn(this, goal, hidePointNo));
 }
 
 // 0x801551AC
@@ -6551,8 +6551,8 @@ void CharaTask::StartDive(const atn::Vector3& direction) {
 }
 
 // 0x80155A88
-void CharaTask::StartBackStep(const atn::Vector3& goal, int b) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlBackStep(this, goal, b));
+void CharaTask::StartBackStep(const atn::Vector3& goal, int adjustGoal) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlBackStep(this, goal, adjustGoal));
 }
 
 // 0x80155D70
@@ -6636,7 +6636,7 @@ void CharaTask::StartAttackFront(const db::Skill* skill) {
 }
 
 // 0x801562A0
-void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target, int jumpKind, float radius, int c, int d,
+void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target, int jumpKind, float radius, int forceJump, int byButton,
                               const CharaTask* chara) {
     mIsMultiAttack = 0;
     mIsAttackNext = 0;
@@ -6658,7 +6658,7 @@ void CharaTask::StartAttackTo(const db::Skill* skill, const atn::Vector3& target
     if (mMainArms != 0) {
         mMainArms->VFunc04(atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 0, 200);
     }
-    if (c == 0 && (mHide || Config::Order()->mPlayer.mDashAttack == 0 || rest < mStatus.mBaseParam.mRange)) {
+    if (forceJump == 0 && (mHide || Config::Order()->mPlayer.mDashAttack == 0 || rest < mStatus.mBaseParam.mRange)) {
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlAttack(this, direction));
     } else if (jumpKind > 0) {
         atn::Vector3 position = mPosition + mHideDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f)) * 5.0f;
@@ -6886,8 +6886,8 @@ void CharaTask::StartChaseCaught(CharaTask* chaser, int releaseSwingCount, int t
 }
 
 // 0x80159BA4
-void CharaTask::StartChaseCatch(CharaTask* a) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlChaseCatch(this, a));
+void CharaTask::StartChaseCatch(CharaTask* caughtChara) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlChaseCatch(this, caughtChara));
 }
 
 // 0x80159E9C
@@ -6994,8 +6994,8 @@ void CharaTask::StartControlGuard(const atn::Vector3& direction, CharaTask* atta
 }
 
 // 0x8015DBC8
-void CharaTask::StartGuarded(int a) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlGuarded(this, a));
+void CharaTask::StartGuarded(int noPush) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlGuarded(this, noPush));
 }
 
 // 0x8015DEC0
@@ -7015,8 +7015,8 @@ void CharaTask::StartDamageReaction(const atn::Vector3& direction, int motionNo)
 }
 
 // 0x8015E7A0
-void CharaTask::StartKnockdown(const atn::Vector3& direction, int motionNo, int c) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlKnockdown(this, direction, motionNo, c));
+void CharaTask::StartKnockdown(const atn::Vector3& direction, int motionNo, int hitGimmick) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlKnockdown(this, direction, motionNo, hitGimmick));
     mSkill = 0;
     if (mAttractHate && GameTask::instance_ != 0) {
         GameTask::instance_->SetGlobalFlagOnce(0xB5);
@@ -7190,8 +7190,8 @@ void CharaTask::ResetToDropDown() {
 }
 
 // 0x801603CC
-void CharaTask::StartMagic(int atPosition, float b) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagic(this, mSkillTarget, mSkillPlace.mTarget, atPosition, b));
+void CharaTask::StartMagic(int atPosition, float explodeScale) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMagic(this, mSkillTarget, mSkillPlace.mTarget, atPosition, explodeScale));
 }
 
 // 0x801606DC
@@ -7206,8 +7206,8 @@ void CharaTask::StartAppear(const atn::Vector3& position, const atn::Vector3& of
 }
 
 // 0x80160F54
-void CharaTask::StartAppearEnd(int a, float b) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlAppearEnd(this, a, b));
+void CharaTask::StartAppearEnd(int motionNo, float frame) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlAppearEnd(this, motionNo, frame));
 }
 
 // 0x8016125C
@@ -7257,8 +7257,8 @@ void CharaTask::StartLadder(const atn::Vector3& start, const atn::Vector3& end) 
 }
 
 // 0x80162CF0
-void CharaTask::StartConstrict(const atn::Vector3& start, const atn::Vector3& end, float c) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlConstrict(this, start, end, c));
+void CharaTask::StartConstrict(const atn::Vector3& start, const atn::Vector3& end, float speed) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlConstrict(this, start, end, speed));
 }
 
 // 0x80162FE8
@@ -7422,10 +7422,10 @@ void CharaTask::StartDetect(int time) {
 
 // 0x80165284
 void CharaTask::ReactToAttractHate(CharaTask* chara) {
-    bool a = false;
-    bool b = false;
+    bool canReact = false;
+    bool isAttracted = false;
     if (mCtrlMode == CONTROL_MODE_AI) {
-        a = true;
+        canReact = true;
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         switch (mCtrlModeSub) {
             case CTRL_SUB_GUARDED:
@@ -7440,26 +7440,26 @@ void CharaTask::ReactToAttractHate(CharaTask* chara) {
             case CTRL_SUB_OTTOTTO:
             case CTRL_SUB_SHOOT:
             case CTRL_SUB_SLIP:
-                a = true;
+                canReact = true;
                 break;
         }
     }
     if (mBoss == 1 || (mCharaFlags & 0x2000000) == 0x2000000 || mInWater) {
-        a = false;
+        canReact = false;
     }
-    if (mUnk138A > 0) {
-        a = false;
+    if (mAttractReactWait > 0) {
+        canReact = false;
     }
-    if (a && chara != 0) {
-        b = chara->mAttractHate;
+    if (canReact && chara != 0) {
+        isAttracted = chara->mAttractHate;
         if (mModel.GetMotion(0x1ED) == 0) {
-            b = false;
+            isAttracted = false;
         }
         if (mAIData.mAreaID > 0 && chara->mAIData.mAreaID > 0 && mAIData.mAreaID != chara->mAIData.mAreaID) {
-            b = false;
+            isAttracted = false;
         }
     }
-    if (a && b) {
+    if (canReact && isAttracted) {
         SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlDetectHateAtt(this));
     }
 }
@@ -7486,8 +7486,8 @@ void CharaTask::StartClimbDeck(const atn::Vector3& rotation) {
 }
 
 // 0x8016624C
-void CharaTask::StartStone(int a) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCdnStone(this, a));
+void CharaTask::StartStone(int noTimer) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCdnStone(this, noTimer));
 }
 
 // 0x80166544
@@ -7617,8 +7617,8 @@ void CharaTask::EndWeakPoison() {
 }
 
 // 0x801681B0
-void CharaTask::StartPiyo(const atn::Vector3& direction, int time, int b) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCdnPiyo(this, direction, time, b));
+void CharaTask::StartPiyo(const atn::Vector3& direction, int time, int isLong) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCdnPiyo(this, direction, time, isLong));
 }
 
 // 0x801684A0
@@ -7643,8 +7643,8 @@ void CharaTask::EndBetobeto() {
 }
 
 // 0x80168824
-void CharaTask::StartPsycho(int a) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCdnPsycho(this, a));
+void CharaTask::StartPsycho(int isLong) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCdnPsycho(this, isLong));
 }
 
 // 0x80168B1C
@@ -7718,9 +7718,9 @@ void CharaTask::StartBombDead() {
 }
 
 // 0x8016939C
-void CharaTask::StartCliffhang(int a, float b, int flags) {
+void CharaTask::StartCliffhang(int pointId, float rate, int flags) {
     ClearChant();
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCliffhang(this, a, flags, b));
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCliffhang(this, pointId, flags, rate));
 }
 
 // 0x801696E0
@@ -7750,8 +7750,8 @@ void CharaTask::StartCoffinOpening(const atn::Vector3& position, float angle) {
 }
 
 // 0x8016A20C
-void CharaTask::StartCoffinOpen(const atn::Vector3& position, float angle, int a) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlGmkCoffinOpen(this, position, angle, a));
+void CharaTask::StartCoffinOpen(const atn::Vector3& position, float angle, int hasEnemy) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlGmkCoffinOpen(this, position, angle, hasEnemy));
 }
 
 // 0x8016A504
@@ -7847,8 +7847,8 @@ void CharaTask::StartSwapped() {
 }
 
 // 0x8016B8D4
-void CharaTask::StartPushedDown(const atn::Vector3& direction, int a, int heavy, int playVoice) {
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlPushedDown(this, direction, a, heavy, playVoice));
+void CharaTask::StartPushedDown(const atn::Vector3& direction, int endFallEarly, int heavy, int playVoice) {
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlPushedDown(this, direction, endFallEarly, heavy, playVoice));
 }
 
 // Inlined in 0x8013CB68, descriptive name.
@@ -7911,9 +7911,9 @@ void CharaTask::StartStaggerControl(int time, int kind) {
 }
 
 // 0x8016D0A0
-void CharaTask::StartSlip(int a) {
+void CharaTask::StartSlip(int inPlace) {
     ReleaseCannonball();
-    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlSlip(this, a));
+    SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlSlip(this, inPlace));
 }
 
 // 0x8016D3F8
@@ -7928,11 +7928,11 @@ void CharaTask::StartTurnQuadruped(float angle) {
 }
 
 // 0x8016D74C
-void CharaTask::StartCharge(const db::Skill* skill, int a, const atn::Vector3* position) {
+void CharaTask::StartCharge(const db::Skill* skill, int startsCharged, const atn::Vector3* position) {
     if (skill != 0) {
         mPrevSkill = mSkill;
         mSkill = skill;
-        SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCharge(this, a, position, 0));
+        SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCharge(this, startsCharged, position, 0));
     }
 }
 
@@ -8003,8 +8003,8 @@ bool CharaTask::CanAct() const {
 }
 
 // 0x8016DDB0
-bool CharaTask::IsNormalMode(int a) const {
-    if (!a && !CanAct()) {
+bool CharaTask::IsNormalMode(int ignoreCanAct) const {
+    if (!ignoreCanAct && !CanAct()) {
         return false;
     }
     if (mCrouch || mCannonball != 0 || mInWater || mDragTarget != 0 || mCarriedChara != 0) {
@@ -8155,7 +8155,7 @@ void CharaTask::SetControlMode(int mode) {
 }
 
 // 0x8016EB48
-void CharaTask::ResetControl(int keepHide, int keepGuard, int c) {
+void CharaTask::ResetControl(int keepHide, int keepGuard, int keepChant) {
     SetProgramControl(0);
     if (mType == TYPE_PLAYER && !mStatus.CheckCondition(CharaStatus::COND_SHADE) &&
         !mStatus.CheckCondition(CharaStatus::COND_CHARM)) {
@@ -8169,7 +8169,7 @@ void CharaTask::ResetControl(int keepHide, int keepGuard, int c) {
     if (!keepGuard && GetGuard()) {
         SetGuard(0);
     }
-    if (!c) {
+    if (!keepChant) {
         ClearChant();
     }
 }
@@ -9063,10 +9063,10 @@ void CharaTask::StopModelEfp(unsigned int stop) {
 }
 
 // 0x80176DFC
-void CharaTask::SetMotionMoveFlags(int a, int b, int c) {
-    mMotionMoveFlags = a != 0 ? 1 : 0;
-    mMotionMoveFlags |= b != 0 ? 2 : 0;
-    mMotionMoveFlags |= c != 0 ? 4 : 0;
+void CharaTask::SetMotionMoveFlags(int moves, int turns, int scales) {
+    mMotionMoveFlags = moves != 0 ? 1 : 0;
+    mMotionMoveFlags |= turns != 0 ? 2 : 0;
+    mMotionMoveFlags |= scales != 0 ? 4 : 0;
 }
 
 // 0x80176E30
@@ -9231,31 +9231,31 @@ void CharaTask::SetProgramControl(chr::ControlBase* control) {
 }
 
 // 0x801784BC
-int CharaTask::AddBufferedSkillOfEffect(const SkillEffect* effect, int a) {
+int CharaTask::AddBufferedSkillOfEffect(const SkillEffect* effect, int isNotTarget) {
     int result = 0;
     const db::SkillBase* skill = effect->GetSkill();
     const db::Skill* next = skill->mEffect.mSubSkillId > 0 ? db::GetSkill(skill->mEffect.mSubSkillId) : 0;
     if (skill != 0) {
         int time = next != 0 ? 2 : skill->mEffect.mDuration;
-        unsigned int flags = GetSkillBuffFlags(static_cast<const db::Skill*>(skill), a);
+        unsigned int flags = GetSkillBuffFlags(static_cast<const db::Skill*>(skill), isNotTarget);
         if ((flags & 2) == 2 || (flags & 8) == 8 || (flags & 0x100) == 0x100) {
             time = 2;
         }
         if ((flags & 0x20) == 0x20 || (flags & 0x40) == 0x40 || (flags & 0x200) == 0x200 || (flags & 0x400) == 0x400) {
             time = 60;
         }
-        result = AddBufferedSkill(static_cast<const db::Skill*>(skill), 0, time, effect->mOwner, a);
+        result = AddBufferedSkill(static_cast<const db::Skill*>(skill), 0, time, effect->mOwner, isNotTarget);
     }
     if (next != 0) {
         int time = next->mEffect.mDuration;
-        unsigned int flags = GetSkillBuffFlags(next, a);
+        unsigned int flags = GetSkillBuffFlags(next, isNotTarget);
         if ((flags & 2) == 2 || (flags & 8) == 8 || (flags & 0x100) == 0x100) {
             time = 2;
         }
         if ((flags & 0x20) == 0x20 || (flags & 0x40) == 0x40 || (flags & 0x200) == 0x200 || (flags & 0x400) == 0x400) {
             time = 60;
         }
-        result |= AddBufferedSkill(next, skill, time, effect->mOwner, a);
+        result |= AddBufferedSkill(next, skill, time, effect->mOwner, isNotTarget);
     }
     return result;
 }
@@ -9282,7 +9282,7 @@ const db::Skill* CharaTask::FindBufferedSkill(int id, unsigned int flags) const 
 }
 
 // 0x80178668
-bool CharaTask::AddBufferedSkill(const db::Skill* skill, const db::SkillBase* sourceSkill, int count, CharaTask* chara, int c) {
+bool CharaTask::AddBufferedSkill(const db::Skill* skill, const db::SkillBase* sourceSkill, int count, CharaTask* chara, int isNotTarget) {
     for (BufferedSkill* buffered = mBufferedSkills.begin(); buffered != mBufferedSkills.end(); buffered++) {
         if (buffered->mSkill == skill &&
             (buffered->mChara == 0 || chara == 0 || buffered->mChara->IsSameSide(chara, 1))) {
@@ -9293,7 +9293,7 @@ bool CharaTask::AddBufferedSkill(const db::Skill* skill, const db::SkillBase* so
         }
     }
     if (!mBufferedSkills.full()) {
-        mBufferedSkills.push_back(BufferedSkill(skill, sourceSkill, count, GetSkillBuffFlags(skill, c), c, chara));
+        mBufferedSkills.push_back(BufferedSkill(skill, sourceSkill, count, GetSkillBuffFlags(skill, isNotTarget), isNotTarget, chara));
         return true;
     }
     return false;
@@ -9402,7 +9402,7 @@ void CharaTask::UpdateBufferedSkills() {
         b = true;
     }
     for (BufferedSkill* skill = mBufferedSkills.begin(); skill != mBufferedSkills.end(); skill++) {
-        if (!skill->mUnk0E && skill->mSourceSkill == 0 &&
+        if (!skill->mIsNotTarget && skill->mSourceSkill == 0 &&
             !((b || mCtrlMode == CONTROL_MODE_LOCK) && (skill->mFlags & 2) == 2) &&
             !((skill->mFlags & 0x100) == 0x100 && (skill->mChara == 0 || skill->mChara == this))) {
             mStatus.ApplyBufferedSkill(skill->mSkill);
@@ -9528,7 +9528,7 @@ void CharaTask::UpdateBufferedSkills() {
 }
 
 // 0x80179730
-unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int a) {
+unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int isNotTarget) {
     unsigned int result = 0;
     if (IsHealMagic(skill)) {
         for (int i = 0; i < 4; i++) {
@@ -9550,7 +9550,7 @@ unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int a) {
             }
         }
     }
-    if (a != 0) {
+    if (isNotTarget != 0) {
         if (skill->mAttributes[0] > 0.0f) {
             result |= 0x20;
         }
@@ -9594,7 +9594,7 @@ unsigned int CharaTask::GetSkillBuffFlags(const db::Skill* skill, int a) {
 int CharaTask::GetBufferedSkillFlags() {
     int result = 0;
     for (BufferedSkill* skill = mBufferedSkills.begin(); skill != mBufferedSkills.end(); skill++) {
-        result |= GetSkillBuffFlags(skill->mSkill, skill->mUnk0E);
+        result |= GetSkillBuffFlags(skill->mSkill, skill->mIsNotTarget);
     }
     return result;
 }
@@ -9749,9 +9749,9 @@ int CharaTask::GetHitEffectNo() {
 }
 
 // 0x8017A228
-int CharaTask::GetDamageMotionNo(int a) {
+int CharaTask::GetDamageMotionNo(int isKnockdown) {
     if (mCtrlMode == CONTROL_MODE_PROGRAM && mControl) {
-        return mControl->GetDamageMotionNo(a);
+        return mControl->GetDamageMotionNo(isKnockdown);
     }
     return -1;
 }
@@ -9833,8 +9833,8 @@ void CharaTask::SetAttractState(int enable) {
                 ResetToDropDown();
             }
         }
-        if (mUnk138A <= 0 && mBoss != 1) {
-            mUnk138A = 240;
+        if (mAttractReactWait <= 0 && mBoss != 1) {
+            mAttractReactWait = 240;
         }
     } else if (!enable && mStatus.CheckCondition(CharaStatus::COND_HATE)) {
         mStatus.ClearCondition(CharaStatus::COND_HATE);
@@ -9987,7 +9987,7 @@ bool CharaTask::ChangesArmsInHideSecond() const {
     if (mType == TYPE_PLAYER && Config::instance_->mPlayer.mUnk34 != 0 && mParam->mArmsType == 1) {
         return true;
     }
-    if (mType == TYPE_PLAYER && mUnk12A9_02) {
+    if (mType == TYPE_PLAYER && mHasCrossbow) {
         return true;
     }
     return false;
@@ -10135,11 +10135,11 @@ atn::Vector3 CharaTask::GetKagenuiTargetPosition(const CharaTask* attacker) cons
 }
 
 // 0x8017C7F8
-void CharaTask::SetTransparent(int a) {
-    if (mTransparent == a) {
+void CharaTask::SetTransparent(int transparent) {
+    if (mTransparent == transparent) {
         return;
     }
-    mTransparent = a;
+    mTransparent = transparent;
     int kind = mTransparent ? 4 : 1;
     mModel.SetPixelMode(kind);
     for (unsigned int i = 0; i < mArms.size(); i++) {

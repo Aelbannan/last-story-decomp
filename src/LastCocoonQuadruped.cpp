@@ -43,8 +43,8 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 // Point of the scene for the jumps. The names are descriptive.
 struct JumpPoint {
     int mId;
-    int mUnk04;
-    int mUnk08;
+    int mFirstSide;
+    int mSecondSide;
 };
 
 static const char* const sDamageSphereNodes[3] = {"head", "waist", "spine"};
@@ -199,10 +199,10 @@ bool LastCocoonQuadruped::Query() {
             mCapsules[i].ClearFlags(0x80000000);
         }
         mCharaFlags |= 0x200;
-        mUnk17A8.SetAttribute(0x98);
-        mUnk17A8.ClearFlags(1);
-        mUnk17A8.SetFlags(2);
-        mUnk17A8.SetOwner(this);
+        mDeathCapsule.SetAttribute(0x98);
+        mDeathCapsule.ClearFlags(1);
+        mDeathCapsule.SetFlags(2);
+        mDeathCapsule.SetOwner(this);
         mModel.SetNodeCallback(boost::bind(&LastCocoonQuadruped::NodeCallback, this, _1, _2));
         mModel.AddCallbackNode("neck");
         mModel.AddCallbackNode("waist");
@@ -381,7 +381,7 @@ void LastCocoonQuadruped::Draw() {
     DrawRegister();
 }
 
-void LastCocoonQuadruped::Damaged(AttackInfo& info, int a) {
+void LastCocoonQuadruped::Damaged(AttackInfo& info, int unused) {
     if (mMoveState == 7) {
         return;
     }
@@ -471,7 +471,7 @@ void LastCocoonQuadruped::UpdateCollision() {
     start = mPosition;
     end = start;
     end.y += 100.0f;
-    mUnk17A8.Set(start, end, radius);
+    mDeathCapsule.Set(start, end, radius);
 }
 
 void LastCocoonQuadruped::SelectTarget() {
@@ -545,7 +545,7 @@ void LastCocoonQuadruped::UpdateMove() {
     TurnAndMove(speed, rotation, moveSpeed, 1);
 }
 
-void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int a) {
+void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int ignoreChara) {
     atn::Vector3 position = mPosition;
     atn::Vector3 newRotation = mRotation;
     float angle = atn::NormalizeAngle(rotation.y - newRotation.y);
@@ -620,7 +620,7 @@ void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation,
     atn::ColliResult entry;
     int rotate = 1;  // never changed
     atn::Sphere sphere = GetColliSphere(position);
-    unsigned int mask = a != 0 ? 0x80000000 : 0;
+    unsigned int mask = ignoreChara != 0 ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
         mask |= 0x20;
     } else if (mType == TYPE_FRIEND) {
@@ -892,7 +892,7 @@ void LastCocoonQuadruped::UpdateDeath() {
             for (int i = 0; i < 5; i++) {
                 mCapsules[i].ClearFlags(1);
             }
-            mUnk17A8.ClearFlags(1);
+            mDeathCapsule.ClearFlags(1);
             mDeadDone = 1;
             Deactivate();
             for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->mNext) {
@@ -1200,7 +1200,7 @@ void LastCocoonQuadruped::StartAction0() {
 void LastCocoonQuadruped::StartDeath() {
     ResetAction(6);
     SetMotion(0x14A, 0.0f, 0);
-    mUnk17A8.SetFlags(1);
+    mDeathCapsule.SetFlags(1);
     atn::SE::Play("SE_EM206_001", mPosition, 1.0f, 0, -1);
 }
 
@@ -1345,7 +1345,7 @@ void LastCocoonQuadruped::FindSidePosition(atn::Vector3* position, float* rotati
     *rotationY = farthestRotation;
 }
 
-atn::Vector3 LastCocoonQuadruped::FindFarPoint(int* id, int a, int b) {
+atn::Vector3 LastCocoonQuadruped::FindFarPoint(int* id, int isSecondSide, int isFirstSide) {
     atn::Vector3 result = atn::constant::VEC3_ZERO;
     atn::Vector3 center = atn::constant::VEC3_ZERO;
     int count = 0;
@@ -1362,7 +1362,7 @@ atn::Vector3 LastCocoonQuadruped::FindFarPoint(int* id, int a, int b) {
     float maxDistance = 0.0f;
     for (int i = 0; i < 10; i++) {
         const JumpPoint& jump = sJumpPoints[i];
-        if (jump.mUnk08 == a && jump.mUnk04 == b) {
+        if (jump.mSecondSide == isSecondSide && jump.mFirstSide == isFirstSide) {
             const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(jump.mId);
             if (point != 0) {
                 float distance = (point->mPosition - center).GetSquareLength();
@@ -1398,7 +1398,7 @@ atn::Vector3 LastCocoonQuadruped::GetNextPoint(int id, int* nextId) {
     return result;
 }
 
-bool LastCocoonQuadruped::MakePath(atn::NaturalCubicCurve* path, int id, int* lastId, int a) {
+bool LastCocoonQuadruped::MakePath(atn::NaturalCubicCurve* path, int id, int* lastId, int toFirstPoint) {
     int last = 0;
     int middle = 0;
     atn::Vector3 middlePosition = atn::constant::VEC3_ZERO;
@@ -1411,7 +1411,7 @@ bool LastCocoonQuadruped::MakePath(atn::NaturalCubicCurve* path, int id, int* la
                 next = 0;
             }
             middle = sJumpPoints[next].mId;
-            if (a != 0) {
+            if (toFirstPoint != 0) {
                 last = 600;
             } else {
                 int second = next + 1;

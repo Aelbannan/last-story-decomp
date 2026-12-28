@@ -279,7 +279,7 @@ bool LemonBucket::IsActive() {
     return mState == 1;
 }
 
-bool LemonBucket::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+bool LemonBucket::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
     if (IsActive()) {
         atn::Vector3 diff = mPosition - position;
         if (fabsf(diff.y) < 30.0f) {
@@ -289,7 +289,7 @@ bool LemonBucket::CanOperate(const atn::Vector3& position, const atn::Vector3& d
         if (distSq > 0.0f) {
             diff.Normalize();
         }
-        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
+        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
             if (distSq < 400.0f) {
                 return true;
             }

@@ -61,10 +61,10 @@ public:
     virtual bool Query();                           // slot 1  0x80272FB8
     virtual void LoopExecute();                     // slot 2  0x80273970
     virtual void Draw();                            // slot 3  0x80273FE8
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80274268
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80274268
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802744BC
     virtual void UpdateDamageSphere();              // slot 19 0x80274518
-    virtual void StartGuarded(int a);               // slot 29 0x80274508
+    virtual void StartGuarded(int noPush);          // slot 29 0x80274508
     virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x80279858
     virtual void ControlDead();                     // slot 57 0x80274F54
     // The names of slots 60 to 91 are descriptive.

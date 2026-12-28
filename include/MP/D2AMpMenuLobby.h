@@ -22,9 +22,9 @@ namespace MP {
 class D2AMpMenuLobby : public atn::Task {
 public:
     static D2AMpMenuLobby* GetInstance() { return gD2AMpMenuLobby; }  // 0x804D5FC4, weak
-    static D2AMpMenuLobby* CreateInstance(atn::Task* parent, int arg1, int mode);  // 0x804BBBA0, name descriptive
+    static D2AMpMenuLobby* CreateInstance(atn::Task* parent, int clearChara, int mode);  // 0x804BBBA0, name descriptive
 
-    D2AMpMenuLobby(atn::Task* parent, int arg1, int mode);
+    D2AMpMenuLobby(atn::Task* parent, int clearChara, int mode);
     virtual ~D2AMpMenuLobby();
     virtual bool Query();
     virtual void LoopExecute();

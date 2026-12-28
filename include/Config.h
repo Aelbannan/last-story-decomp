@@ -425,7 +425,7 @@ public:
     int mLevelUpViewType;             // +0x0D0, 1: from above, without other places for the characters
     int mCurrentLevel;                // +0x0D4, difficulty
     DifficultyInfo mDifficulty[4];    // +0x0D8
-    int mUnk158;                      // +0x158
+    int mKeepEnvMusic;                // +0x158, the music of the surroundings goes on
     int mIsChristmas;                 // +0x15C, other title, "BGM_EXTR004_WHAM" and other music
     int mUseDefaultProtector;         // +0x160, everybody wears the first armor
     int mTownAllLoad;                 // +0x164

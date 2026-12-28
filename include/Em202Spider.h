@@ -36,10 +36,10 @@ public:
     virtual bool Query();                           // slot 1  0x8027CF28
     virtual void LoopExecute();                     // slot 2  0x8027D838
     virtual void Draw();                            // slot 3  0x8027E19C
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8027E410
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x8027E410
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8027E678
     virtual void UpdateDamageSphere();              // slot 19 0x8027E8EC
-    virtual void StartGuarded(int a);               // slot 29 0x8027EA84
+    virtual void StartGuarded(int noPush);          // slot 29 0x8027EA84
     virtual void ControlDead();                     // slot 57 0x80280EF8
 
     void UpdateMove();                     // 0x8027EB14, name descriptive: moves

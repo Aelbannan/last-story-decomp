@@ -275,13 +275,13 @@ void Em310Gargoyle::Draw() {
     }
 }
 
-void Em310Gargoyle::Damaged(AttackInfo& info, int a) {
+void Em310Gargoyle::Damaged(AttackInfo& info, int unused) {
     switch (mDamageCalcMode) {
     case 1:
         if (info.mSkill != 0 && info.mSkill->mId == 316) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL | AttackInfo::FLAG_NO_DEFENSE;
         }
-        EnemyTask::Damaged(info, a);
+        EnemyTask::Damaged(info, unused);
         break;
     case 2:
     case 0:

@@ -51,7 +51,7 @@ namespace MP {
 class Manager2;
 class SaveLoad;
 
-// The names of all structures, members and inline methods in this file are descriptive; the real ones are unknown.
+// The names of all structures, members and inline methods in this file are descriptive.
 // Only MP::Manager2 itself is in the RTTI (0x80791710). Functions without a proven name keep their address.
 
 enum GameMode {
@@ -418,22 +418,22 @@ public:
     void WaitEquipAnswers();  // 0x804D90E4, name descriptive: waits for the answers to the equipment
     void SendSync();  // 0x804D97F4, name descriptive: sends the sync message
     void WaitSync();  // 0x804D9970, name descriptive: waits for the sync message of all players
-    int fn_804D9BF8(int a, int b, int c);
+    int fn_804D9BF8(int totalExp, int b, int c);
     unsigned int UpdateLobbyAnswers(PlayerInfo* player, int);  // 0x804D9C18, name descriptive
-    bool UpdateCountdown(int a);  // 0x804DA2D4, name descriptive: counts mCountdown down
+    bool UpdateCountdown(int updateAtEnd);  // 0x804DA2D4, name descriptive: counts mCountdown down
     void PlayStartSe();  // 0x804DA350, name descriptive: plays sStartSe
     void StopVoices();  // 0x804DA39C, name descriptive: stops the voices
     void PlayCheerSound();  // 0x804DA3F8, name descriptive: starts mCheerSound
     void SkipNotices();  // 0x804DA47C, name descriptive
     void ShowNotice(int no);  // 0x804DA490, name descriptive: shows a text in the cockpit
-    void fn_804DA4A4(int a);
+    void fn_804DA4A4(int enableAiTarget);
     void AddScore(CharaTask* chara, int score);  // 0x804DB1C8, name descriptive
     void GivePlaceItem();  // 0x804DA694, name descriptive: gives a treasure box item by the place of the player
     int StartMatching();  // 0x804DB478, name descriptive: sets the match keys and joins a session
     int GetPlayTime() const;  // 0x804DB3B8, name descriptive
     int GetRestTime() const;  // 0x804DB40C, name descriptive
     PlayerInfo* FindPlayerById(unsigned int id);  // 0x804DD15C, name descriptive
-    int LeaveSession(int a);  // 0x804DBD0C, name descriptive: clears the players and calls LeaveSession of the network
+    int LeaveSession(int kind);  // 0x804DBD0C, name descriptive: clears the players and calls LeaveSession of the network
     int SplitFields(char* text, char** fields);  // 0x804DBE28, name descriptive
     int GetFriendFields(int no, char* text, char** fields, int* state);  // 0x804DBECC, name descriptive
     int GetFriendStatus(int no);  // 0x804DC118, name descriptive: status of a friend from his status text
@@ -463,7 +463,7 @@ public:
     void RemoveLeftPlayers();  // 0x804E9364, name descriptive
     void AssignEnemies();  // 0x804E9C68, name descriptive: shares the enemies out to the consoles
     int CreateGameTask();  // 0x804DE888, name descriptive
-    void DeleteGameTask(bool a);  // 0x804DF120, name descriptive
+    void DeleteGameTask(bool initSlots);  // 0x804DF120, name descriptive
     void InitSlots();  // 0x804DF314, name descriptive
     int IsGameTaskLoading();  // 0x804DF408, name descriptive: is the task or a player still loading
     void StoreResult();  // 0x804DF4BC, name descriptive
@@ -475,7 +475,7 @@ public:
     int GetLastPlace();  // 0x804E4C38, name descriptive
     int GetWinnerTeam() const;  // 0x804E4C60, name descriptive: team that has won, 3 if none
     int GetGainedExp(const PlayerInfo* player);  // 0x804E4D74, name descriptive: experience that a player gets
-    int RequestRanking(int, bool a);  // 0x804E4DD8, name descriptive
+    int RequestRanking(int, bool isFirst);  // 0x804E4DD8, name descriptive
     void EndRanking();  // 0x804E4E78, name descriptive: ends the ranking request
     void UpdateRespawns();  // 0x804E4EB4, name descriptive: brings the defeated characters back
     void PlayRandomVoice();  // inlined in 0x804E5BC8, descriptive name
@@ -493,9 +493,9 @@ public:
     void SetStage(int stage, int send);  // 0x804EA538, name descriptive
     int GetStageNum(int mode);  // 0x804EA5E0, name descriptive
     void SetTimeLimit(int seconds, int send);  // 0x804EA60C, name descriptive
-    void fn_804EA6B4(signed char a, int send);
+    void fn_804EA6B4(signed char value, int send);
     void SetScoreLimit(int score, int send);  // 0x804EA760, name descriptive
-    void SetLifeRule(int a, int send);  // 0x804EA814, name descriptive: sets mLifeRule and sends it
+    void SetLifeRule(int lifeRule, int send);  // 0x804EA814, name descriptive: sets mLifeRule and sends it
     void EndOwnPlay(int pause);  // 0x804EA8BC, name descriptive: ends the match for the own player
     int GetConnectType();  // 0x804EAA54, name descriptive: GetConnectType of the network
     void SetConnectType(int value);  // 0x804EAA60, name descriptive: SetConnectType of the network
@@ -533,7 +533,7 @@ public:
     void PrepareMenu();  // 0x804FB678, name descriptive: prepares the menu of the multiplayer game
     bool IsCheating(PlayerTask* player) const;  // 0x804FB96C, name descriptive
     int IsStartLocked();  // 0x804FC014, name descriptive: is the start locked
-    void SetStartLocked(int a);  // 0x804FC0D8, name descriptive: locks the start
+    void SetStartLocked(int locked);  // 0x804FC0D8, name descriptive: locks the start
     void SetError(int message, int nextState);  // 0x804FB474, name descriptive
     void OnDvdError();  // 0x804FB534, name descriptive: sets mConnectionLost
     void UpdateInputUsed();  // 0x804FB554, name descriptive: notes if a controller is used
@@ -580,8 +580,8 @@ public:
     short GetLobbyTimer() const { return mLobbyTimer; }
 
     // Inlined in the menus.
-    unsigned int CheckLocalPlayer(int arg) { return UpdateLobbyAnswers(GetMyPlayerInfo(), arg); }
-    void SendLocalPlayer(int arg) { SendLobbyData(GetMyPlayerInfo(), arg); }
+    unsigned int CheckLocalPlayer(int unused) { return UpdateLobbyAnswers(GetMyPlayerInfo(), unused); }
+    void SendLocalPlayer(int type) { SendLobbyData(GetMyPlayerInfo(), type); }
 
     unsigned char GetLifeRule() const { return mRule.mLifeRule; }
     int GetPlayStep() const { return mPlayStep; }             // 0x803D6E1C
@@ -589,9 +589,9 @@ public:
     void CountDownTimeout() { mTimeout--; }                        // 0x804D5F6C, name descriptive
     void SetTimeoutTime(int time) { mTimeout = time; }        // 0x804D6388
     bool IsTimeoutOver() const { return mTimeout <= 0; }      // 0x804D6394
-    void SetOwnDamage(unsigned char a) { mIsOwnDamage = a; }  // 0x804D6040
+    void SetOwnDamage(unsigned char isOwnDamage) { mIsOwnDamage = isOwnDamage; }  // 0x804D6040
     void fn_804D605C() { mUnk99A4.clear(); }                  // 0x804D605C
-    void SetUseHealer(int a) { mRule.mUseHealer = a; }        // 0x804D620C
+    void SetUseHealer(int useHealer) { mRule.mUseHealer = useHealer; }  // 0x804D620C
     int GetTimeLimit() const { return mRule.mTimeLimit; }     // 0x804E5BC8
     int GetMode() const { return mMode540; }                  // 0x804D63D4
     bool IsJoinWaiting() const { return mJoinWait > 0; }        // 0x804D6650, name descriptive
@@ -741,7 +741,7 @@ public:
         return 0;
     }
 
-    // Weak functions in the game, emitted in GameUI.cpp. The names are unknown or descriptive.
+    // Weak functions in the game, emitted in GameUI.cpp. The names are descriptive.
     int IsPlaying() const { return mState == STATE_PLAY; }  // 0x803D7060, name descriptive; IsPlayState is a second function with this test
     void ClearResult() { mResult.Clear(); }
     MatchResult* GetResult() { return &mResult; }  // 0x8037308C

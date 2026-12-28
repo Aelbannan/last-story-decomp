@@ -1,4 +1,4 @@
-// Actions about the actors of an event. The name of the original file is not known.
+// Actions about the actors of an event. The name of the file is descriptive.
 #pragma once
 #ifndef EVENT_ACTIONACTOR_H
 #define EVENT_ACTIONACTOR_H

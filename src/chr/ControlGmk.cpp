@@ -40,7 +40,7 @@ int ControlGmkCoffinOpening::Execute() {
     return 0;
 }
 
-ControlGmkCoffinOpen::ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3& position, float angle, int a)
+ControlGmkCoffinOpen::ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3& position, float angle, int hasEnemy)
     : ControlBase(owner) {
     mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_COFFIN_OPEN);
@@ -49,7 +49,7 @@ ControlGmkCoffinOpen::ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3&
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    if (a != 0) {
+    if (hasEnemy != 0) {
         model.SetMotion(0, 0x234, 0.0f, 0, 0, 0.1f, 1);
     } else {
         model.SetMotion(0, 0x233, 0.0f, 0, 0, 0.1f, 1);

@@ -35,9 +35,9 @@ public:
     virtual bool Query();                                 // slot 1  0x80283004
     virtual void LoopExecute();                           // slot 2  0x802837F4
     virtual void Draw();                                  // slot 3  0x80283D60
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80283FD4
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80283FD4
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8028429C
-    virtual void StartGuarded(int a);                     // slot 29 0x802846F8
+    virtual void StartGuarded(int noPush);                // slot 29 0x802846F8
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802844E0
     virtual void ControlDead();                           // slot 57 0x80286B78
 

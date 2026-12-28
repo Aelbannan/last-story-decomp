@@ -30,7 +30,7 @@ public:
     virtual int GetVolume();                        // 0x800DD1D0
     virtual void SetVolume(int frame, float volume);  // 0x800DD17C
 
-    // Weak functions, the names are unknown or descriptive.
+    // Weak functions, the names are descriptive.
     void Start() { mState = STATE_START; }        // 0x805BB55C, name descriptive
     int IsEnded() const { return mEnded; }        // 0x805BB568, name descriptive
     int GetState() const { return mState; }       // 0x805BB570, name descriptive

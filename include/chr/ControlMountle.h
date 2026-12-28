@@ -52,7 +52,7 @@ private:
 class ControlWallMountle : public ControlBase {
 public:
     ControlWallMountle(CharaTask* owner, const atn::Vector3& direction, const atn::Vector3& position,
-                       int a);  // 0x801C1578
+                       int fromJump);  // 0x801C1578
     virtual int Execute();  // slot 1, 0x801C1B50
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801C1DB4
 

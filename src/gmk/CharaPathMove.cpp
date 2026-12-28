@@ -48,7 +48,7 @@ bool CharaPathMove::Query() {
     return false;
 }
 
-inline void CharaPathMove::UpdateCharas(int arg) {
+inline void CharaPathMove::UpdateCharas(int isPreMove) {
     if (mNextChara < (int)mChara.size() && mChara[mNextChara]->mIsMoving == 0) {
         mStartTimer--;
         if (mStartTimer < 0) {
@@ -61,7 +61,7 @@ inline void CharaPathMove::UpdateCharas(int arg) {
         }
     }
     for (unsigned int i = 0; i < mChara.size(); i++) {
-        mChara[i]->Update(arg);
+        mChara[i]->Update(isPreMove);
     }
 }
 
@@ -216,7 +216,7 @@ void CharaPathMove::PathChara::Start() {
     mIsMoving = 1;
 }
 
-void CharaPathMove::PathChara::Update(int arg) {
+void CharaPathMove::PathChara::Update(int isPreMove) {
     CharaPathMove* owner = mOwner;
     if (owner == 0) {
         return;
@@ -253,7 +253,7 @@ void CharaPathMove::PathChara::Update(int arg) {
                 mChara->SetRotation(atn::constant::VEC3_ZERO);
             }
         }
-        if (arg == 0 && mOwner->mUpperMotion.size() != 0) {
+        if (isPreMove == 0 && mOwner->mUpperMotion.size() != 0) {
             atn::Model& model = mChara->mModel;
             mUpperMotionTimer++;
             int interval = mOwner->mUpperMotionInterval;

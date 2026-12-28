@@ -403,7 +403,7 @@ void Em202Spider::Draw() {
     DrawRegister();
 }
 
-void Em202Spider::Damaged(AttackInfo& info, int a) {
+void Em202Spider::Damaged(AttackInfo& info, int unused) {
     if (!mStatus.IsDefenseDown() && mActionMode != ACTION_MODE_GUARDED) {
         if (mActionMode >= ACTION_MODE_JUMP && mActionMode <= ACTION_MODE_NEEDLE) {
             info.mForce = atn::constant::VEC3_ZERO;
@@ -486,7 +486,7 @@ void Em202Spider::UpdateDamageSphere() {
     }
 }
 
-void Em202Spider::StartGuarded(int a) {
+void Em202Spider::StartGuarded(int noPush) {
     ResetAction();
     mActionMode = ACTION_MODE_GUARDED;
     SetControlMode(CONTROL_MODE_PROGRAM);

@@ -23,13 +23,13 @@ private:
 // Vtable 0x80780590.
 class ControlSwatTurn : public ControlBase {
 public:
-    ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int b);  // 0x801B11BC
+    ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int hidePointNo);  // 0x801B11BC
     virtual int Execute();  // slot 1, 0x801B1230
     virtual bool EnableControlMotion() { return true; }  // slot 13, 0x801B26C0
 
 private:
     atn::Vector3 mTargetPosition;  // +0x08
-    int mUnk14;                    // +0x14
+    int mHidePointNo;              // +0x14, hide point that the turn goes to
     int mTime;                     // +0x18
 };
 
@@ -68,7 +68,7 @@ private:
 // Vtable 0x807803B0.
 class ControlBackStep : public ControlBase {
 public:
-    ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int b);  // 0x801B1F4C
+    ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int adjustGoal);  // 0x801B1F4C
     virtual int Execute();  // slot 1, 0x801B22AC
     virtual void Cancel();  // slot 5, 0x801B242C
 

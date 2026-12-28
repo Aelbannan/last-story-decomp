@@ -235,11 +235,11 @@ void LayerShadow::Begin() {
 
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetDefaultState();
-    device->SetRenderState(STATE_TYPE_6, 2);
+    device->SetRenderState(STATE_TYPE_CULL_BACK, 2);
     device->SetProjectionMatrixOrtho(mShadowCamera.GetProjectionMtx());
-    device->SetRenderState(STATE_TYPE_8, 1);
-    device->SetRenderState(STATE_TYPE_9, 2);
-    device->SetRenderState(STATE_TYPE_10, 1);
+    device->SetRenderState(STATE_TYPE_DEPTH_TEST, 1);
+    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, 2);
+    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, 1);
     GXSetViewport(0.0f, 0.0f, RenderConfig::Order()->GetMapWidth(), RenderConfig::Order()->GetMapHeight(), 0.0f, 1.0f);
 
     GXColor clearColor = Color(GraphicsDevice::instance_->mClearColor);

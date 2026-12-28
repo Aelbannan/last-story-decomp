@@ -48,7 +48,7 @@ public:
 // Vtable 0x807811C8.
 class ControlConstrict : public ControlInteractionBase {
 public:
-    ControlConstrict(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end, float c);  // 0x801B8360
+    ControlConstrict(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end, float speed);  // 0x801B8360
 };
 
 // Vtable 0x80781148.

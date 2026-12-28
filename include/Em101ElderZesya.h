@@ -62,14 +62,14 @@ public:
     virtual ~Em101ElderZesya();                           // slot 0  0x80256014
     virtual bool Query();                                 // slot 1  0x802561C4
     virtual void LoopExecute();                           // slot 2  0x80256C04
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80259604
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x80259604
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
                                   const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x80257A94
     virtual void InitDamageSphere();                      // slot 18 0x80257B50
     virtual void UpdateDamageSphere();                    // slot 19 0x80258368
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x80257A14
 
-    // Methods, by address. Real names are not known.
+    // Methods, by address. The names are descriptive.
     void ReadParameter();                    // 0x80256384, name descriptive: reads the parameter file
     void SelectAction();                     // 0x80258574, name descriptive: selects the next action
     void UpdateLightSword();                 // 0x80258A50, name descriptive: action modes 7, 8 and 15: light swords

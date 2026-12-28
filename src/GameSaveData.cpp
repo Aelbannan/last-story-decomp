@@ -875,7 +875,7 @@ void ConfigSaveData::Load() {
         camera.mRollbackSpeed = 0.8f;
         camera.mCameraRotSpeed = 1.0f;
         camera.mRotDelay = 31.0f;
-        camera.mFlags = SetConfig::FLAG_10;
+        camera.mFlags = SetConfig::FLAG_AMBIENT_CAMERA;
     }
     if (GameLoadTask::saveDataVersion_ < 14) {
         SetConfig::instance_->mCamera.mTurnSpeed = 1.0f;

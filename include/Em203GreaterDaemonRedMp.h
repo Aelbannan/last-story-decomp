@@ -64,7 +64,7 @@ public:
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802A4478
     virtual void UpdateBodyColli();                       // slot 69 0x8029E0B4, new, name descriptive
 
-    // Methods, by address. Real names are not known.
+    // Methods, by address. The names are descriptive.
     void fn_8029DB54();                      // empty
     void MoveToHoverHeight();                // 0x8029DB58, name descriptive: moves to the hover height
     void TurnToTarget(float speed);          // 0x8029DBE0, name descriptive: turns to the target, 3 degrees per frame for speed 1
@@ -100,7 +100,7 @@ public:
     void ShootFlare(float angle);            // removed by the linker, the name is descriptive
     bool SetChargeSkill(const db::Skill* skill);  // 0x802A3D6C, name descriptive: selects the skill that is charged
     void ShootLasers(int leaderOnly);        // 0x802A3D80, name descriptive: shoots one laser at every target
-    int FindNearHoverPoint(int arg0);        // 0x802A4194, name descriptive: finds the hover point nearest to the enemy
+    int FindNearHoverPoint(int unused);      // 0x802A4194, name descriptive: finds the hover point nearest to the enemy
     int FindFarHoverPoint();                 // 0x802A42CC, name descriptive: finds the one farthest from the target; is it another one
     bool IsInAir();                          // 0x802A49C8, name descriptive: is it in the air
 

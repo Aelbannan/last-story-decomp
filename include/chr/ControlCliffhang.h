@@ -11,7 +11,7 @@ namespace chr {
 // Vtable 0x8077FB68.
 class ControlCliffhang : public ControlBase {
 public:
-    ControlCliffhang(CharaTask* owner, int a, int flags, float b);  // 0x801AAB64
+    ControlCliffhang(CharaTask* owner, int pointId, int flags, float rate);  // 0x801AAB64
     virtual int Execute();  // slot 1, 0x801AAC48
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AB294
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801AC2FC

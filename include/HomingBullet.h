@@ -39,7 +39,7 @@ class HomingBullet : public Bullet {
 public:
     HomingBullet();                                  // 0x80441590
     virtual ~HomingBullet() {}                       // slot 0 0x800F1EE0
-    virtual void End(int record, int arg1);          // slot 1 0x8044187C
+    virtual void End(int record, int unused);        // slot 1 0x8044187C
     virtual void Execute();                          // slot 2 0x80441918
     virtual void vfunc3(const atn::Matrix3x4* matrix);  // slot 3 0x80441E54, sets mMatrix
     virtual void ClearUsed();                        // slot 4 0x80441E88

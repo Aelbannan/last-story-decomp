@@ -24,7 +24,7 @@ private:
 // Vtable 0x80780A98.
 class ControlGmkCoffinOpen : public ControlBase {
 public:
-    ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3& position, float angle, int a);  // 0x801B4238
+    ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3& position, float angle, int hasEnemy);  // 0x801B4238
     virtual int Execute();  // slot 1, 0x801B4344
 };
 

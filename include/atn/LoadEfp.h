@@ -17,7 +17,7 @@ public:
         // 0x8024405C, weak
         Entry()
             : mEnabled(1), mStart(0), mEnd(2000), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f), mScale(1.0f),
-              mColor(1.0f, 1.0f, 1.0f, 1.0f), mType(0), mNodeId(0), mUnk40(0), mUnk44(-1) {}
+              mColor(1.0f, 1.0f, 1.0f, 1.0f), mType(0), mNodeId(0), mLocatorFlags(0), mLife(-1) {}
 
         int mEnabled;           // +0x00: 0 if it is not used (0x8023AE34)
         int mStart;             // +0x04: frame in which the effect begins
@@ -28,8 +28,8 @@ public:
         Color mColor;           // +0x28
         unsigned int mType;     // +0x38: eff::Locator::Type, 4 for a node of a model
         unsigned int mNodeId;   // +0x3C: CRC of its name
-        unsigned int mUnk40;    // +0x40: passed to EffectManager::PlayEx
-        int mUnk44;             // +0x44: the same
+        unsigned int mLocatorFlags;  // +0x40: argument of EffectManager::PlayEx
+        int mLife;              // +0x44: the same, -1 for none
         EffFile mFile;          // +0x48
     };
 

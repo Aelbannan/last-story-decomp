@@ -9,8 +9,8 @@
 namespace atn {
 
 // Grid of keys with a cursor and a text buffer. The only instance is <wchar_t, 0>, sizeof 0x24B4 (member of
-// MP::SoftKeyboard at +0xF8), constructor 0x800C62B4, primary vtable 0x807794D8. The meaning of the second
-// template argument is unknown.
+// MP::SoftKeyboard at +0xF8), constructor 0x800C62B4, primary vtable 0x807794D8. The second
+// template argument is not used.
 // Member names without a source in their comment are descriptive.
 template <typename T, int N>
 class SoftKeyboardBase {

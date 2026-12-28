@@ -24,7 +24,7 @@ private:
 class ControlGrapple : public ControlBase {
 public:
     // Only inlined in the game.
-    ControlGrapple(CharaTask* owner, CharaTask* a) : ControlBase(owner), mHeldChara(a) {
+    ControlGrapple(CharaTask* owner, CharaTask* heldChara) : ControlBase(owner), mHeldChara(heldChara) {
         mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLE);
         mOwner->mColliCapsule.SetFlags(1);
         atn::Model* model = mOwner->GetModel();
@@ -43,7 +43,7 @@ private:
 // Vtable 0x80780CF8.
 class ControlGrappled : public ControlBase {
 public:
-    ControlGrappled(CharaTask* owner, CharaTask* a);  // 0x801B618C
+    ControlGrappled(CharaTask* owner, CharaTask* holder);  // 0x801B618C
     virtual int Execute();  // slot 1, 0x801B6278
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801B6494
 
@@ -56,7 +56,7 @@ private:
 class ControlGrappleThrown : public ControlBase {
 public:
     // Only inlined in the game.
-    ControlGrappleThrown(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
+    ControlGrappleThrown(CharaTask* owner, CharaTask* thrownChara) : ControlBase(owner), mUnk08(thrownChara) {
         mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLE_THROWN);
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
@@ -73,7 +73,7 @@ private:
 // Vtable 0x80780C08.
 class ControlGrappledThrow : public ControlBase {
 public:
-    ControlGrappledThrow(CharaTask* owner, CharaTask* a);  // 0x801B7184
+    ControlGrappledThrow(CharaTask* owner, CharaTask* holder);  // 0x801B7184
     virtual int Execute();  // slot 1, 0x801B7218
 
 private:

@@ -867,7 +867,7 @@ int CharaStatus::GetExplosionStage() const {
 }
 
 // 0x8012F440
-int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear, int damage, int a, int permanent,
+int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear, int damage, int instant, int permanent,
                                     int show) {
     unsigned int before = mCondition;
     if (damage > 0) {
@@ -909,7 +909,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         mOwner->EndPoison();
     } else if ((before & COND_POISON) != COND_POISON && (mCondition & COND_POISON) == COND_POISON) {
         if ((immune & COND_POISON) == 0 && mOwner->GetBoss() != 1) {
-            if (a != 0) {
+            if (instant != 0) {
                 SetConditionWithTime(COND_POISON, 1, permanent);
             } else {
                 SetConditionWithTime(COND_POISON, time > 0 ? time : 900, permanent);
@@ -979,7 +979,7 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         mOwner->EndStone();
     } else if ((before & COND_STONE) != COND_STONE && (mCondition & COND_STONE) == COND_STONE) {
         if ((immune & COND_STONE) == 0) {
-            if (a != 0) {
+            if (instant != 0) {
                 mOwner->StartStone(1);
             } else {
                 mOwner->StartStoneTimer();
@@ -1349,7 +1349,7 @@ void CharaStatus::SetLevelOffset(int levelOffset) {
 }
 
 // 0x80133BD8
-int CharaStatus::CalcLevel(int a) const {
+int CharaStatus::CalcLevel(int useTableInMp) const {
     int level = mBaseParam.mLv;
     if (GameTask::Order() != 0 && GameTask::Order()->mChapter != 0) {
         level = GameTask::Order()->mChapter->mLevel;
@@ -1364,7 +1364,7 @@ int CharaStatus::CalcLevel(int a) const {
         }
     }
     level += (int)mGrowth.mLv;
-    if (gManager2 == 0 || a != 0) {
+    if (gManager2 == 0 || useTableInMp != 0) {
         const LevelEntry* entry = FindLevelEntry(mOwner->mCharaId);
         if (entry != 0) {
             if (GameTask::Order() != 0 && GameTask::Order()->GetGlobalFlag(283) == 0) {
@@ -1645,7 +1645,7 @@ void CharaStatus::LearnSkill(int no) {
 }
 
 // 0x801346C8
-bool CharaStatus::IsLearnedSkill(int no, int a) const {
+bool CharaStatus::IsLearnedSkill(int no, int unused) const {
     if (0 > no || no >= 128) {
         return false;
     }

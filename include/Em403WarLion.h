@@ -23,7 +23,7 @@ public:
     virtual void Draw();                                 // slot 3  0x80323C6C
     virtual void UpdateCollision();                      // slot 6  0x80325BA0
     virtual void ControlMotion();                        // slot 7  0x803252E0
-    virtual void Damaged(AttackInfo& info, int a);       // slot 13 0x80323CDC
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80323CDC
     virtual void DamagedSub(AttackInfo& info);           // slot 14 0x80323E50
     virtual void InitDamageSphere();                     // slot 18 0x80325F2C
     virtual void UpdateDamageSphere();                   // slot 19 0x80326798
@@ -40,11 +40,11 @@ private:
     void StartAction17();
     void StartAction18(float speed);
 
-    // The names are unknown or descriptive. Functions of an action are called while mActionMode has that number.
+    // The names are descriptive. Functions of an action are called while mActionMode has that number.
     bool IsAngry() const { return mAngryTimer > 0; }  // 0x80323C18, name descriptive: weak: is it angry
     void InitMindows();  // not in the game; the name is descriptive
     void UpdateMove();  // 0x803241E8, name descriptive: moves in the normal mode
-    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int a);  // 0x80324A38, name descriptive: turns and moves
+    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);  // 0x80324A38, name descriptive: turns and moves
     void MotionCallback(atn::MotionBuffer* buffers, int count);                           // 0x803256F8, name descriptive: motion callback
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);                // 0x803258D4, name descriptive: node callback
     void SelectAction();  // 0x803267E8, name descriptive: starts the next action
@@ -77,7 +77,7 @@ private:
     // Is it attacked; counts the calls. Writes a position and a rotation around y to escape to.
     bool FindEscapePosition(int* count, atn::Vector3* position, float* rotationY);  // 0x80329ED8, name descriptive
     void FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);  // 0x8032A3D4, name descriptive
-    atn::Vector3 FindFarPoint(int* id, int a, int b);  // 0x8032A650, name descriptive: point with the greatest distance to the players
+    atn::Vector3 FindFarPoint(int* id, int isSecondSide, int isFirstSide);  // 0x8032A650, name descriptive: point with the greatest distance to the players
     atn::Vector3 GetNextPoint(int id, int* nextId);   // 0x8032A894, name descriptive: point after a point
     bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId);  // 0x8032A9F4, name descriptive: path from a point over the next one
     bool AdjustJumpCount(int* count, int id);  // 0x8032C3CC, name descriptive: counts up until the jumps end at a point of the other kind

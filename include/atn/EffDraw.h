@@ -74,7 +74,7 @@ struct DrawModel : DrawItem {
     Scene* mScene;           // +0x58
 };
 
-// Drawing lists of the effects. The names are unknown or descriptive.
+// Drawing lists of the effects. The names are descriptive.
 // Creates the lists. The number of the vertices is eight for every strip if it is negative.
 void CreateDrawLists(int stripNum, int modelNum, int screenNum, int vertexNum);  // 0x80234A8C, name descriptive
 // Reserves vertices, 0 if there are not enough left.
@@ -86,7 +86,7 @@ void DrawScreenStrips();  // 0x80235BF8, name descriptive
 // Advances the effects.
 void UpdateEffects(NB_EFF_DIRECTOR* director, float step);  // 0x8023686C, name descriptive
 // Draws the effects.
-void DrawEffects(NB_EFF_DIRECTOR* director, int arg1);  // 0x802368B0, name descriptive
+void DrawEffects(NB_EFF_DIRECTOR* director, int drawGroup);  // 0x802368B0, name descriptive
 // Sends a strip to GX. A normal, if wanted, lies between the direction to the camera and the one away from the center.
 void SendStrip(int num, const Vertex* vertices, const Color* color, const Vector3* center, int hasNormal);  // 0x80236938, name descriptive
 // Adds a strip of vertices.
@@ -95,7 +95,7 @@ void AddStrip(int num, const Vertex* vertices, const Texture* texture, const Tex
               const Scene* scene);  // 0x80236B84, name descriptive
 // Adds a model.
 void AddModel(const Matrix3x4* matrix, ModelBase* model, const Color* color, unsigned int flags,
-              const float* arg4, const Matrix3x4* view, Scene* scene);  // 0x80236FFC, name descriptive
+              const float* textureTrans, const Matrix3x4* view, Scene* scene);  // 0x80236FFC, name descriptive
 
 }  // namespace eff
 }  // namespace atn

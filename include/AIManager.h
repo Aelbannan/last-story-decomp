@@ -95,11 +95,11 @@ public:
     int HasNoSkillEffect(const CharaTask* chara);
 
     // Each looks for a MovePoint in a direction and returns its number, 0 or less if there is none.
-    int FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int c, int d);  // 0x80018C80, name descriptive
-    int FindMovePointInDirection(const atn::Vector3& position, float rotationY, int a, float angle, float minLength,
-                                 float maxLength, int b, int c, int d, unsigned int colliMask, int checkWay);  // 0x80018D5C, name descriptive
-    int FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int a, float angle,
-                                 float minLength, float maxLength, int b, int c);  // 0x80019254, name descriptive
+    int FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int minWeight, int d);  // 0x80018C80, name descriptive
+    int FindMovePointInDirection(const atn::Vector3& position, float rotationY, int areaId, float angle, float minLength,
+                                 float maxLength, int baseAreaId, int minWeight, int d, unsigned int colliMask, int checkWay);  // 0x80018D5C, name descriptive
+    int FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int areaId, float angle,
+                                 float minLength, float maxLength, int baseAreaId, int minWeight);  // 0x80019254, name descriptive
     // Looks for a HidePoint for the character; returns its number, 0 without one. position and edgeSide as in 0x80019E88.
     int FindHidePoint(atn::Vector3* position, int* edgeSide, const CharaTask* chara, const atn::Vector3& direction,
                       float angle, int ignoreTarget);  // 0x800197A4, name descriptive

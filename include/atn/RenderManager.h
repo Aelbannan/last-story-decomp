@@ -126,7 +126,7 @@ public:
     RenderManager();               // 0x800BC874
     // 0x800BD9C0, name descriptive: allocates the memory for the nodes of the lists and the textures of the screen size. The second
     // argument is not used; main (0x8047AB98) gives an empty string.
-    void Create(int nodeSize, const std::string& arg1);
+    void Create(int nodeSize, const std::string& unused);
 
     void SetFrameBeginCallback(FrameCallbackEntry::Function function, void* arg) { mFrameBeginCallback = FrameCallbackEntry(function, arg); }  // 0x80479EA0, name descriptive
     void SetLayersEndCallback(FrameCallbackEntry::Function function, void* arg) { mLayersEndCallback = FrameCallbackEntry(function, arg); }  // 0x8047A158, name descriptive
@@ -155,7 +155,7 @@ public:
     void SetFog(const RenderConfig::Fog& fog);       // 0x800C06B0, name descriptive: sets the fog unless it is set already
     void ClearFog();                                 // 0x800C08B0, name descriptive: turns it off
     // 0x800C0900, name descriptive: texture matrix for one kind of coordinates (atn/TextureMatrix.h); the last three belong to kind 4.
-    Matrix3x4 GetTextureMatrix(int kind, int cameraNo, int arg2, const Sphere* sphere) const;
+    Matrix3x4 GetTextureMatrix(int kind, int cameraNo, int unused, const Sphere* sphere) const;
 
     int IsBoxVisible(const AABB& box) const;          // 0x800C0A50, name descriptive: 0 if the box is hidden by an occluder
     Texture& GetReflectTexture();                     // 0x800C0A8C, name descriptive: picture of the first LayerReflect

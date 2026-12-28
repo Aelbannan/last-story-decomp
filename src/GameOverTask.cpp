@@ -40,15 +40,15 @@ const int sRevisitItems[3] = { 4, 1, 2 };  // 0x8074DE88, name descriptive: entr
 
 }  // namespace
 
-GameOverTask* GameOverTask::SetTask(atn::Task* parent, int arg1) {
+GameOverTask* GameOverTask::SetTask(atn::Task* parent, int menuKind) {
     if (parent != 0 && gGameOverTask == 0) {
-        gGameOverTask = new (MEMORY_TAG_1, "", "", 0) GameOverTask(parent, arg1);
+        gGameOverTask = new (MEMORY_TAG_1, "", "", 0) GameOverTask(parent, menuKind);
     }
     return gGameOverTask;
 }
 
-GameOverTask::GameOverTask(atn::Task* parent, int arg1)
-    : atn::Task(parent), mDemoEndLayout(0), mLoadTask(0), mIsReadingHeaders(0), mMenuKind(arg1), mState(0), mCursor(0),
+GameOverTask::GameOverTask(atn::Task* parent, int menuKind)
+    : atn::Task(parent), mDemoEndLayout(0), mLoadTask(0), mIsReadingHeaders(0), mMenuKind(menuKind), mState(0), mCursor(0),
       mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mFrame(0), mFade(0) {
     mLayout = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_gameover.d2a", 0);
     mLayout->SetTaskPause(1);

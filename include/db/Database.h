@@ -3,7 +3,7 @@
 #define DB_DATABASE_H
 
 // All records and lookups of the parameter tables. The function and type names are in
-// LastWorld_tools.rso; the names of the original headers are unknown.
+// LastWorld_tools.rso; the names of the headers are descriptive.
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 #include "db/EventTable.h"

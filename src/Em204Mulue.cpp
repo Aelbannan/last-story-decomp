@@ -550,7 +550,7 @@ void Em204Mulue::Draw() {
     DrawRegister();
 }
 
-void Em204Mulue::Damaged(AttackInfo& info, int a) {
+void Em204Mulue::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_DAMAGE) {
         return;
     }
@@ -604,7 +604,7 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em204Mulue::StartGuarded(int a) {}
+void Em204Mulue::StartGuarded(int noPush) {}
 
 void Em204Mulue::UpdateMove() {
     atn::Vector3 rotation = mRotation;
@@ -971,7 +971,7 @@ void Em204Mulue::UpdatePress() {
     }
 }
 
-void Em204Mulue::ShootStings(int aimed, int arg) {
+void Em204Mulue::ShootStings(int aimed, int skipFriends) {
     if (mStingID == 0) {
         return;
     }
@@ -989,7 +989,7 @@ void Em204Mulue::ShootStings(int aimed, int arg) {
     if (aimed) {
         atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->IsLiving() || (arg != 0 && player->mType == TYPE_FRIEND)) {
+            if (!player->IsLiving() || (skipFriends != 0 && player->mType == TYPE_FRIEND)) {
                 continue;
             }
             atn::Vector3 playerPosition = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
@@ -1262,7 +1262,7 @@ void Em204Mulue::StartSpin() {
     }
 }
 
-void Em204Mulue::StartSpinBack(int arg) {
+void Em204Mulue::StartSpinBack(int unused) {
     mActionTimer = 0;
     mActionMode = ACTION_MODE_SPIN_BACK;
     SetControlMode(CONTROL_MODE_PROGRAM);
@@ -1321,7 +1321,7 @@ void Em204Mulue::StartStagger() {
     SetCapsuleEnable(1);
 }
 
-void Em204Mulue::StartTurn(int arg) {
+void Em204Mulue::StartTurn(int unused) {
     mActionTimer = 0;
     mActionMode = ACTION_MODE_TURN;
     SetControlMode(CONTROL_MODE_PROGRAM);

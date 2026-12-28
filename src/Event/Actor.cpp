@@ -903,7 +903,7 @@ static int GetMotionSet(atn::Model* model, int part, int motionNo, int set) {
     return set;
 }
 
-void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* sequence, int set, int a, float speed,
+void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* sequence, int set, int movesEyes, float speed,
                       float frame) {
     switch (mState) {
     case 7:
@@ -919,7 +919,7 @@ void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* seq
         set = GetMotionSet(model, part, motionNo, set);
         model->SetActiveSetNum(1);
         model->SetMotionWeight(set, 1.0f);
-        model->SetMotion(set, motionNo, 0.0f, loop, 1, 0.1f, a);
+        model->SetMotion(set, motionNo, 0.0f, loop, 1, 0.1f, movesEyes);
         model->SetMotionSpeed(set, speed);
         model->mMotionSets[set].mBlendSpeed = blend == 0 ? 1.0f : 1.0f / blend;
         model->SetMotionFrame(set, frame);
@@ -951,7 +951,7 @@ void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* seq
         mReturnMotionNo = model->GetMotionNo(0);
         model->SetActiveSetNum(1);
         model->SetMotionWeight(0, 1.0f);
-        model->SetMotion(0, index, 0.0f, loop, 1, 0.1f, a);
+        model->SetMotion(0, index, 0.0f, loop, 1, 0.1f, movesEyes);
         model->SetMotionSpeed(0, speed);
         model->mMotionSets[0].mBlendSpeed = blend == 0 ? 1.0f : 1.0f / blend;
         model->SetMotionFrame(0, frame);
@@ -1039,9 +1039,9 @@ void Actor::EndMotion(int part, int motionNo, int blend) {
     }
 }
 
-void Actor::SetRefMatrix(int a) {
+void Actor::SetRefMatrix(int useMotionMove) {
     if (mState == 7 || mState == 1) {
-        mCharaPuppeteer->GetObject()->SetMotionMoveFlags(a, a, 0);
+        mCharaPuppeteer->GetObject()->SetMotionMoveFlags(useMotionMove, useMotionMove, 0);
     }
 }
 

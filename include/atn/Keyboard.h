@@ -53,10 +53,10 @@ public:
 
     static Keyboard* instance_;  // 0x8087EEF0
 
-    KeyState mOn[2];                // +0x000, held; only the first is used in 0x804D00DC, the number is unknown
+    KeyState mOn[2];                // +0x000, held; only the first is used (0x804D00DC), the number follows from the offset of mPress
     KeyState mPress[PORT_MAX];      // +0x034
     KeyState mUnk09C[PORT_MAX];     // +0x09C, used by the debug menu (0x80088E58)
-    // +0x104, unknown. The load of mActive in Press, which is const, shows that the class has a mutable member; that it
+    // +0x104, never used. The load of mActive in Press, which is const, shows that the class has a mutable member; that it
     // is in this part is a guess.
     mutable unsigned char mUnk104[0xC8C];  // never used
     int mActive;                    // +0xD90

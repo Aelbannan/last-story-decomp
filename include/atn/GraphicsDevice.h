@@ -18,20 +18,20 @@ struct MaterialChunk;
 class Texture;
 
 // First argument of SetRenderState, the member of StateBlock that it sets. The type name is in LastWorld_tools.rso;
-// the enumerators are not known.
+// the enumerators are named after the members.
 enum StateType {
-    STATE_TYPE_0 = 0,
-    STATE_TYPE_1 = 1,
-    STATE_TYPE_2 = 2,
-    STATE_TYPE_3 = 3,
-    STATE_TYPE_4 = 4,
-    STATE_TYPE_5 = 5,
-    STATE_TYPE_6 = 6,
-    STATE_TYPE_7 = 7,
-    STATE_TYPE_8 = 8,
-    STATE_TYPE_9 = 9,
-    STATE_TYPE_10 = 10,
-    STATE_TYPE_11 = 11,
+    STATE_TYPE_ALPHA_TEST = 0,
+    STATE_TYPE_ALPHA_FUNC = 1,
+    STATE_TYPE_ALPHA_REF = 2,
+    STATE_TYPE_BLEND = 3,
+    STATE_TYPE_BLEND_SRC = 4,
+    STATE_TYPE_BLEND_DST = 5,
+    STATE_TYPE_CULL_BACK = 6,
+    STATE_TYPE_FOG = 7,
+    STATE_TYPE_DEPTH_TEST = 8,
+    STATE_TYPE_DEPTH_FUNC = 9,
+    STATE_TYPE_DEPTH_WRITE = 10,
+    STATE_TYPE_UPDATE = 11,
     STATE_TYPE_NUM = 12,
     STATE_TYPE_MAX = 0x7FFFFFFF
 };
@@ -119,15 +119,15 @@ public:
 
     // Test, function and writing of the depth. Inlined in 0x80065060 to 0x800685E4, the name is descriptive.
     void SetZMode(int test, int function, bool write) {
-        SetRenderState(STATE_TYPE_8, test);
-        SetRenderState(STATE_TYPE_9, function);
-        SetRenderState(STATE_TYPE_10, write);
+        SetRenderState(STATE_TYPE_DEPTH_TEST, test);
+        SetRenderState(STATE_TYPE_DEPTH_FUNC, function);
+        SetRenderState(STATE_TYPE_DEPTH_WRITE, write);
     }
 
     // Factors of the blending. Inlined in 0x80234CD8, the name is descriptive.
     void SetBlend(int src, int dst) {
-        SetRenderState(STATE_TYPE_4, src);
-        SetRenderState(STATE_TYPE_5, dst);
+        SetRenderState(STATE_TYPE_BLEND_SRC, src);
+        SetRenderState(STATE_TYPE_BLEND_DST, dst);
     }
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are descriptive.
@@ -138,7 +138,7 @@ public:
     // Two more functions with the code of GetWidth and GetHeight; MiniMapTask::RenderWholeMap calls both kinds.
     int GetScreenWidth() const { return mWidth; }                         // 0x803D71BC
     int GetScreenHeight() const { return mHeight; }                       // 0x803D71CC
-    void fn_804ABF28(int value) { SetRenderState(STATE_TYPE_3, value); }  // 0x804ABF28
+    void fn_804ABF28(int value) { SetRenderState(STATE_TYPE_BLEND, value); }  // 0x804ABF28
 
     // Inlined in 0x800B67F8, the names are descriptive.
     const Vector2& GetOffset() const { return mOffset; }

@@ -139,7 +139,7 @@ void Em205Ogre::DamagedSub(AttackInfo& info) {
     AlertByDamage(info);
 }
 
-void Em205Ogre::StartGuarded(int a) {
+void Em205Ogre::StartGuarded(int noPush) {
     SetActionMode(6);
     CharaTask::StartGuarded(1);
 }

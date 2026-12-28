@@ -104,7 +104,7 @@ public:
     virtual int Collide3(ColliResult* entry, int count, Capsule* query,
                          unsigned int mask, unsigned int attribute);
     // Draws the shape; the arguments go to the draw command of ColliObject and ColliTree.
-    virtual void Update(int arg0, int arg1, int arg2, int arg3);
+    virtual void Update(int unused1, int color, int attrColor, int unused2);
     virtual void GetGridPos(const ColliVec* vec);
 
     bool IsNearGridPos(const ColliGridPos& position) const;  // 0x80056EB0, name descriptive: is this object near the position
@@ -168,7 +168,7 @@ public:
                           int attribute, const ColliGridPos& position);  // 0x8004CF3C, name descriptive
     void UpdateActives();  // 0x8004D124, name descriptive: collects the active objects again
     // Draws the objects, either all with the flag 0x20 or all without it.
-    void DrawObjects(int arg0, int arg1, int arg2, int arg3, int flag);  // 0x8004D258, name descriptive
+    void DrawObjects(int unused1, int color, int attrColor, int unused2, int drawBirdView);  // 0x8004D258, name descriptive
 
     // Moves a sphere from start by move and finds where it stops. The results may be null.
     int FindSphereHitPosition(Vector3* hit, const Vector3& start, const Vector3& move, float radius, unsigned int mask,
@@ -181,7 +181,7 @@ public:
     int FindSegmentHit(ColliResult* result, const Vector3& start, const Vector3& end, unsigned int mask,
                        const ColliBase* ignore, int flag);  // 0x8004ED34, name descriptive
 
-    void SetOffline(int a) { mIsOffline = a; }  // inlined in 0x80365C94, name descriptive
+    void SetOffline(int isOffline) { mIsOffline = isOffline; }  // inlined in 0x80365C94, name descriptive
     ColliResult* GetEntries() { return mEntries; }  // inlined in 0x80416268, name descriptive
 
 private:
@@ -199,7 +199,7 @@ private:
 
 }  // namespace atn
 
-// The one ColliList; the original pointer name is unknown.
+// The one ColliList; the name of the pointer is descriptive.
 extern atn::ColliList* gColliList;
 
 inline atn::ColliList* atn::ColliList::GetInstance() { return gColliList; }    // 0x801404F8

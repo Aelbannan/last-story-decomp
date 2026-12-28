@@ -151,7 +151,7 @@ void LayerOcclusionCPU::End() {
 static float sZeroOne[2] = {0.0f, 1.0f};
 
 // Cuts off the part of a convex polygon that is on the outer side of the plane; numOut gets the number of the points
-// that are left. The name is unknown. An asm function: it calculates with paired singles, keeps the results of two
+// that are left. The name is descriptive. An asm function: it calculates with paired singles, keeps the results of two
 // compares in cr0 and cr1 and moves one to the other (mcrf), which no C++ makes.
 asm static void ClipPolygon(register const Plane2& plane, register const Vector3* points, register int count,
                             register Vector3* out, register int* numOut) {

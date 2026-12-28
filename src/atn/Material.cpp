@@ -338,11 +338,11 @@ const char* MaterialTexture::ReadText(const char* file, Material* material, cons
     return text;
 }
 
-void MaterialTexture::LoadTexture(const char* name, int arg1) {
+void MaterialTexture::LoadTexture(const char* name, int wait) {
     DeleteTexture();
     mOwnsTexture = 1;
     mTexture = new (MEMORY_TAG_6, "", "", 0) Texture;
-    if (arg1 != 0) {
+    if (wait != 0) {
         mTexture->LoadRequestWait(name);
     } else {
         mTexture->LoadRequest(name);

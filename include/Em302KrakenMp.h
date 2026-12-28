@@ -58,7 +58,7 @@ public:
     virtual void LoopExecute();                           // slot 2  0x802DEE28
     virtual void Draw();                                  // slot 3  0x802DF384
     virtual void UpdateCollision();                       // slot 6  0x802DFFF4
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802DF96C
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802DF96C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802DFA78
     virtual void InitDamageSphere();                      // slot 18 0x802DFA9C
     virtual void UpdateDamageSphere();                    // slot 19 0x802DFF3C

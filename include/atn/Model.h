@@ -26,9 +26,9 @@ public:
     // sizeof 0x12: allocated per node and cleared by the constructor (0x800979E8).
     class MotionNodeLastFrame {
     public:
-        MotionNodeLastFrame() { memset(mUnk00, 0, sizeof(mUnk00)); }
+        MotionNodeLastFrame() { memset(mLastFrames, 0, sizeof(mLastFrames)); }
 
-        short mUnk00[9];  // +0x00: meaning of the elements unknown
+        short mLastFrames[9];  // +0x00: last key of the curves: scale, rotation and translation, x, y and z each
     };
 
     // Playback state of one motion slot, sizeof 0x30.
@@ -77,9 +77,9 @@ public:
     void AddPBone(CsvTab& csv);                       // 0x800973C0, name descriptive: adds a bone
     void ResetPBones();                               // 0x80097510, name descriptive: resets the bones
     void UpdatePBones();                              // 0x8009757C, name descriptive: moves the bones
-    void SetPBoneForce(Vector3& direction, float a, float b, int time);  // 0x80097750
+    void SetPBoneForce(Vector3& direction, float max, float min, int time);  // 0x80097750
     // Starts a motion in one of the sets.
-    void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6);  // 0x80097C08
+    void SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int movesEyes);  // 0x80097C08
     void ClearMotion(int set, float blendSpeed);      // 0x80097CCC
     const Motion* GetMotion(int motionNo) const;      // 0x80097D40, 0 if the motion is not loaded
     // These two are inlined, the names are descriptive.
@@ -111,10 +111,10 @@ public:
         }
         return GetMotionFrame(set) >= GetMotionEndFrame(set) - GetMotionSpeed(set);
     }
-    void SetActiveSetNum(int a) { mActiveSetNum = a; }                     // 0x80139F24, name descriptive
+    void SetActiveSetNum(int num) { mActiveSetNum = num; }                 // 0x80139F24, name descriptive
     int GetActiveSetNum() const { return mActiveSetNum; }                  // 0x8013C3DC, name descriptive
     float GetMotionWeight(int set) const { return mMotionSets[set].mWeight; }  // 0x8013C3E4, name descriptive
-    void SetMotionWeight(int set, float a) { mMotionSets[set].mWeight = a; }  // 0x8013C554, name descriptive
+    void SetMotionWeight(int set, float weight) { mMotionSets[set].mWeight = weight; }  // 0x8013C554, name descriptive
     float GetMotionSpeed(int set) const { return mMotionSets[set].mSpeed; }
     void SetMotionSpeed(int set, float motionSpeed) { mMotionSets[set].mSpeed = motionSpeed; }  // 0x80139F3C
     void SetMotionBlend(int set, float blend) { mMotionSets[set].mBlend = blend; }              // 0x80339F5C

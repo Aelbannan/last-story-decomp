@@ -125,7 +125,7 @@ int ControlStagger::Execute() {
     return 0;
 }
 
-ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mInPlace(a) {
+ControlSlip::ControlSlip(CharaTask* owner, int inPlace) : ControlBase(owner), mInPlace(inPlace) {
     owner->mCtrlModeSub = CharaTask::CTRL_SUB_SLIP;
     atn::Model& model = mOwner->mModel;
     if (mOwner->mHide) {

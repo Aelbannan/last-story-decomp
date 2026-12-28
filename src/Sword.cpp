@@ -1,6 +1,6 @@
 #include "Sword.h"
 
-Sword::Sword(int category, int number, int c, CharaTask* owner, int e) : Arms(category, number, c, owner, e) {}
+Sword::Sword(int category, int number, int c, CharaTask* owner, int unused) : Arms(category, number, c, owner, unused) {}
 
 Sword::~Sword() {}
 

@@ -209,7 +209,7 @@ void Loader::ReplaceLanguage(char* dest, const char* name) {
     }
 }
 
-char* Loader::ReadFile(const char* name, int* size, int arg2) {
+char* Loader::ReadFile(const char* name, int* size, int align) {
     LH_Binary file;
     file.LoadRequestWait(name);
     *size = file.GetSize();

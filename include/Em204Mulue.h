@@ -41,13 +41,13 @@ public:
     virtual bool Query();                                 // slot 1  0x802A51F4
     virtual void LoopExecute();                           // slot 2  0x802A5A1C
     virtual void Draw();                                  // slot 3  0x802A6B90
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802A6D58
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802A6D58
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802A6E80
     virtual void UpdateDamageSphere();                    // slot 19 0x802A7F9C
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802A807C
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x802A8140
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x802A8148
-    virtual void StartGuarded(int a);                     // slot 29 0x802A7118
+    virtual void StartGuarded(int noPush);                // slot 29 0x802A7118
     virtual void ControlDead();                           // slot 57 0x802AA89C
 
     void UpdateMove();                     // 0x802A711C, name descriptive: moves the character
@@ -59,7 +59,7 @@ public:
     void UpdateDrain();                    // 0x802A91D0, name descriptive: action mode 12, drains the caught player
     void UpdateThrow();                    // 0x802A94C8, name descriptive: action mode 13, throws the caught player
     void UpdatePress();                    // 0x802A97C8, name descriptive: action mode 14, press
-    void ShootStings(int aimed, int arg);  // 0x802A9ADC, name descriptive: stings, aimed at the players or in all directions
+    void ShootStings(int aimed, int skipFriends);  // 0x802A9ADC, name descriptive: stings, aimed at the players or in all directions
     void UpdateSpinTackle();               // 0x802AA1B8, name descriptive: action mode 18, spin tackle
     void UpdateSpinBack();                 // 0x802AA534, name descriptive: action mode 16, spins back to mHomePosition
     void StartTackle();                    // 0x802AABD8, name descriptive: starts action mode 7
@@ -69,9 +69,9 @@ public:
     void StartPress();                     // 0x802AB42C, name descriptive: starts action mode 14
     void StartBeforeSpin(int next);        // 0x802AB510, name descriptive: starts action mode 15, before a spin
     void StartSpin();                      // 0x802AB5E8, name descriptive: starts action mode 17, spin on the spot
-    void StartSpinBack(int arg);           // 0x802AB794, name descriptive: starts action mode 16
+    void StartSpinBack(int unused);        // 0x802AB794, name descriptive: starts action mode 16
     void StartStagger();                   // 0x802AB97C, name descriptive: starts action mode 21, stagger
-    void StartTurn(int arg);               // 0x802ABC50, name descriptive: starts action mode 26, turn
+    void StartTurn(int unused);            // 0x802ABC50, name descriptive: starts action mode 26, turn
     void StartDeath();                     // 0x802ABF6C, name descriptive: starts action mode 27, dead
     void StartSelectedAction();            // 0x802AC0E0, name descriptive: starts the attack of mAttackType
 

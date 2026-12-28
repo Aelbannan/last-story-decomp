@@ -52,7 +52,7 @@ public:
     Bullet();                                       // 0x8010ED4C
     virtual ~Bullet();                              // slot 0 0x8010EE38
     // The names of the slots are descriptive, that of slot 3 is not known.
-    virtual void End(int record, int arg1);         // slot 1 0x8010F30C, ends the bullet
+    virtual void End(int record, int unused);       // slot 1 0x8010F30C, ends the bullet
     virtual void Execute();                         // slot 2 0x8010F720, checks what the bullet hits
     // Moves the bullet. Only the version of HomingBullet reads the matrix.
     virtual void vfunc3(const atn::Matrix3x4* matrix);  // slot 3 0x8010FF74

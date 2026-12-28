@@ -20,7 +20,7 @@ public:
     virtual void Cancel();   // slot 5, 0x801CB2BC
     virtual void UpdateMotionCallback();  // slot 14, 0x801CB24C
 
-    void SetCanceled(bool a) { mCanceled = a; }  // inlined in 0x80374CE0, the name is descriptive
+    void SetCanceled(bool canceled) { mCanceled = canceled; }  // inlined in 0x80374CE0, the name is descriptive
     void SetSlashTarget(CharaTask* target) { mSlashTarget = target; }  // 0x803D6FD4, weak
 
 private:

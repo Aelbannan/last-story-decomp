@@ -656,8 +656,8 @@ void GimmickCommon::DrawName() {
     }
 }
 
-bool GimmickCommon::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (IsActive() && arg == 0) {
+bool GimmickCommon::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
+    if (IsActive() && isDisabled == 0) {
         atn::Vector3 difference = mPosition - position;
         if (difference.GetSquareLength() > 20.0f * 20.0f) {
             return false;

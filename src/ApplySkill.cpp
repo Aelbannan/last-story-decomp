@@ -52,7 +52,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
         }
         if ((flags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE) {
             flags &= ~AttackInfo::FLAG_NO_DAMAGE;
-            result->mUnk1C_10 = 1;
+            result->mNoDamageCleared = 1;
         }
     }
     if (attacker != 0) {
@@ -383,7 +383,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
         if (attacker->FindWeaponSP(0xB) != 0 && damage >= target->mHP) {
             damage -= damage - (int)target->mHP + 1;
         }
-        damage += option->mUnk0C / 10;
+        damage += option->mExtraDamage / 10;
         result = damage * option->mDamageRate;
         if ((flags & AttackInfo::FLAG_GUARD_COUNTER) == AttackInfo::FLAG_GUARD_COUNTER) {
             result = 0;
@@ -784,7 +784,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         unsigned int resistance = target->mImmuneCondition | target->mSkillImmuneCondition;
         if ((condition & CharaStatus::COND_GUARD_BREAK) == CharaStatus::COND_GUARD_BREAK &&
             !(resistance & CharaStatus::COND_GUARD_BREAK)) {
-            result->mUnk1C_40 = 1;
+            result->mGuardBroken = 1;
         }
     } else if (IsAreaMagic(skill)) {
         result->mAmount = 0;

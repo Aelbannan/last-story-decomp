@@ -9,7 +9,7 @@
 namespace atn {
 
 // Refers to a text that something else owns. The name is in the typeinfo of the vtables 0x80782FF0
-// (wchar_t) and 0x807835B8 (char); the meaning of the number is unknown.
+// (wchar_t) and 0x807835B8 (char); the number is always 0.
 template <typename C, int N>
 class ptr_string_base {
 public:

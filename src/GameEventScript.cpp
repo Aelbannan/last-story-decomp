@@ -179,7 +179,7 @@ struct Com016 : gs::Command {  // ポイント移動
     int mPointId;  // +0x0C
     int mCharaType;  // +0x10
     int mCharaId;  // +0x14
-    int mUnk18;  // +0x18
+    int mJumpAtEnd;  // +0x18, goes to mLabel when the movement has ended
     int mLabel;  // +0x1C
 };
 struct Com017 : gs::Command {  // AI変更
@@ -253,7 +253,7 @@ struct Com037 : gs::Command {  // イベント起動/停止
     int mPointId;  // +0x0C
     unsigned int mFlags;  // +0x10
     int mUnk14;  // +0x14, never used
-    int mUnk18;  // +0x18
+    int mNotifyFlag;  // +0x18, argument of Event::Manager::Play
 };
 struct Com038 : gs::Command {  // BGM変更
     int mNumber;  // +0x08
@@ -293,7 +293,7 @@ struct Com045 : gs::Command {  // 地形インタラクション
     int mType;  // +0x08
     int mId;  // +0x0C
     unsigned int mFlags;  // +0x10
-    float mUnk14;  // +0x14
+    float mRate;   // +0x14, second argument of StartCliffhang
 };
 struct Com046 : gs::Command {  // バードビュー
     int mType;  // +0x08
@@ -582,7 +582,7 @@ struct Com100 : gs::Command {  // キャラクター解放
     int mCharaId;  // +0x0C
 };
 struct Com101 : gs::Command {  // マップリンク開く
-    int mUnk08;  // +0x08
+    int mPageParam;  // +0x08, second argument of OpenFieldMenu
 };
 struct Com102 : gs::Command {  // 経験値
     int mCharaId;  // +0x08
@@ -1152,15 +1152,15 @@ atn::SoundHandle PlayEventSe(int sound, float volume) {
 }
 
 // 0x80393610
-GameEventScript* GameEventScript::SetTask(GameScene* scene, const char* name, int mapType, int arg3) {
+GameEventScript* GameEventScript::SetTask(GameScene* scene, const char* name, int mapType, int mapSubId) {
     if (scene != 0) {
-        return new (MEMORY_TAG_3, "", "", 0) GameEventScript(scene, name, mapType, arg3);
+        return new (MEMORY_TAG_3, "", "", 0) GameEventScript(scene, name, mapType, mapSubId);
     }
     return 0;
 }
 
 // 0x803936A4
-GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType, int arg3)
+GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType, int mapSubId)
     : atn::Task(scene),
       mPageCount(0),
       mScene(scene),
@@ -1185,7 +1185,7 @@ GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType
     mFiles[0].LoadRequest(name);
     if (mapType == 1 && Config::instance_->mLoadTownSubScript != 0) {
         std::string path = "/game_scene/tw_subquest.sc";
-        if (atn::FileExist(path.c_str()) && arg3 != 3) {
+        if (atn::FileExist(path.c_str()) && mapSubId != 3) {
             mFiles[1].LoadRequest(path.c_str());
         }
         path = "/game_scene/tw_hintnpc.sc";
@@ -1659,7 +1659,7 @@ void GameEventScript::StartBoxPages() {
                 bool start = false;
                 if (page->mTrigger == gs::EventScript::TRIGGER_KEY) {
                     if ((info.mFlags & EventPageInfo::FLAG_KEY) == EventPageInfo::FLAG_KEY && mKeyPageInfo == &info) {
-                        help.mUnk14 = 1;
+                        help.mHasPriority = 1;
                         help.mAction = 6;
                         switch (page->mKeyHelpKind) {
                         case 1:
@@ -1777,7 +1777,7 @@ void GameEventScript::StartSpherePages() {
                 switch (page->mTrigger) {
                 case gs::EventScript::TRIGGER_KEY:
                     if ((info.mFlags & EventPageInfo::FLAG_KEY) == EventPageInfo::FLAG_KEY && mKeyPageInfo == &info) {
-                        help.mUnk14 = 1;
+                        help.mHasPriority = 1;
                         help.mAction = 6;
                         switch (page->mKeyHelpKind) {
                         case 1:
@@ -2856,7 +2856,7 @@ void GameEventScript::ExecComMoveToPoint(ExecResult& result, const gs::Command* 
             chara->MoveToWarpPoint(com->mPointId, 0);
             break;
         }
-        if (com->mUnk18 != 0) {
+        if (com->mJumpAtEnd != 0) {
             RemovePointMove(chara);
             PointMoveInfo info = {chara, mCurrentPage, FindLabel(mCurrentPage, com->mLabel), mTriggerType, mId};
             mPointMoves.push_back(info);
@@ -3472,9 +3472,9 @@ bool StartEventAtPoint(int id, int notifyFlag, int pointId, const db::Event::Tab
 }
 
 // 0x803A19B4, name descriptive
-bool StopEventById(int id, int arg1, int skip) {
+bool StopEventById(int id, int unlockPlayer, int skip) {
     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-    if (arg1 != 0 && player != 0) {
+    if (unlockPlayer != 0 && player != 0) {
         player->mCharaFlags &= ~0x10;
     }
     player->EndAttractHate(0);
@@ -3533,7 +3533,7 @@ void GameEventScript::ExecComStartStopEvent(ExecResult& result, const gs::Comman
             Event::Manager::s_Instance->Prepare(com->mEventId, 1);
         } else if ((com->mFlags & 0x40000000) != 0x40000000) {
             if (info != 0) {
-                wait = StartEventAtPoint(com->mEventId, com->mUnk18, com->mPointId, info);
+                wait = StartEventAtPoint(com->mEventId, com->mNotifyFlag, com->mPointId, info);
                 if ((info->mFlags & 0x10) == 0x10 && player != 0) {
                     mUnkC4 = player->GetControlLock();
                     player->mCharaFlags |= 0x10;
@@ -3577,7 +3577,7 @@ void GameEventScript::WaitComStartStopEvent(ExecResult& result, const gs::Comman
     result.mWait = 1;
     result.mNext = GetNextCommand(com);
     if (mWaitFrames == -1) {
-        StartEventAtPoint(com->mEventId, com->mUnk18, com->mPointId, info);
+        StartEventAtPoint(com->mEventId, com->mNotifyFlag, com->mPointId, info);
         if (info->mStartType == 1) {
             GameTask::instance_->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         }
@@ -4035,7 +4035,7 @@ void GameEventScript::ExecComTerrainInteraction(ExecResult& result, const gs::Co
         if ((com->mFlags & 1) != 1) {
             switch (com->mType) {
             case 5:
-                player->StartCliffhang(com->mId, com->mUnk14, com->mFlags);
+                player->StartCliffhang(com->mId, com->mRate, com->mFlags);
                 break;
             case 10: {
                 const gs::InteractionPoint* place = mScene->FindInteractionPoint(com->mId);
@@ -4611,15 +4611,15 @@ void GameEventScript::ExecComGetChaseInfo(ExecResult& result, const gs::Command*
     int value = 0;
     switch (com->mInfo) {
     case 0:
-        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
+        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
             value = 1;
         } else if (ChaserNpc::GetInstance() != 0 && ChaserNpc::GetInstance()->GetState() != 5) {
             value = 1;
         }
         break;
     case 1:
-        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
-            if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_2) {
+        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
+            if (ChaseManager::sInstance->GetState() == ChaseManager::STATE_FOUND) {
                 value = 4;
             } else if (ChaseManager::sInstance->GetChaseGuardNum() > 0) {
                 value = 3;
@@ -4633,7 +4633,7 @@ void GameEventScript::ExecComGetChaseInfo(ExecResult& result, const gs::Command*
         }
         break;
     case 2:
-        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
+        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
             value = ChaseManager::sInstance->GetTargetPointId();
         } else if (ChaserNpc::GetInstance() != 0) {
             value = ChaserNpc::GetInstance()->GetPoint();
@@ -4825,10 +4825,10 @@ void GameEventScript::ExecComGetArenaInfo(ExecResult& result, const gs::Command*
             value = ArenaTask::instance_->mUnk5C;
             break;
         case 3:
-            value = ArenaTask::instance_->mUnk2A8;
+            value = ArenaTask::instance_->mEnemyDeathNum;
             break;
         case 4:
-            value = ArenaTask::instance_->mUnk2AC;
+            value = ArenaTask::instance_->mAllyDeathNum;
             break;
         case 5:
             value = ArenaTask::instance_->mResult;
@@ -4862,10 +4862,10 @@ void GameEventScript::ExecComSetArenaInfo(ExecResult& result, const gs::Command*
             arena->mUnk5C = value0;
             break;
         case 3:
-            arena->mUnk2A8 = value0;
+            arena->mEnemyDeathNum = value0;
             break;
         case 4:
-            arena->mUnk2AC = value0;
+            arena->mAllyDeathNum = value0;
             break;
         case 5:
             arena->mResult = value0;
@@ -6019,7 +6019,7 @@ void GameEventScript::ExecComReleaseChara(ExecResult& result, const gs::Command*
 void GameEventScript::ExecComOpenMapLink(ExecResult& result, const gs::Command* command) {
     const Com101* com = static_cast<const Com101*>(command);
     if (GameTask::instance_ != 0) {
-        GameTask::instance_->OpenFieldMenu(2, com->mUnk08);
+        GameTask::instance_->OpenFieldMenu(2, com->mPageParam);
     }
     result.mNext = GetNextCommand(com);
     result.mWait = 0;
@@ -6711,7 +6711,7 @@ void GameEventScript::StartPages(Manager* manager, const atn::SimpleArray<gs::Np
                 case gs::EventScript::TRIGGER_KEY:
                     if ((infos[i].mFlags & EventPageInfo::FLAG_KEY) == EventPageInfo::FLAG_KEY &&
                         mKeyPageInfo == &infos[i] && (chara->mCtrlMode != 6 || chara->mCtrlModeSub != 0x44)) {
-                        help.mUnk14 = 1;
+                        help.mHasPriority = 1;
                         help.mAction = 6;
                         switch (page->mKeyHelpKind) {
                         case 1:

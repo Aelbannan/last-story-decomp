@@ -278,7 +278,7 @@ public:
     static TextureType FindType(const char* name);            // 0x8007B078, name descriptive: number of a texture type, -1 for none
     void UpdateTexObj();                                      // 0x8007B100, name descriptive: gives wrap mode and filter to the texture
     const char* ReadText(const char* file, Material* material, const char* text);  // 0x8007B260, name descriptive: reads a text file
-    void LoadTexture(const char* name, int arg1);  // 0x8007C018, name descriptive: loads a texture
+    void LoadTexture(const char* name, int wait);  // 0x8007C018, name descriptive: loads a texture
     static void OnChange(void* listener, void* value);  // 0x8007C0D4, name descriptive: callback of the debug menu
 
     void AddMindows(MindowsFolder* parent);  // inlined in 0x800816B4, the name is descriptive

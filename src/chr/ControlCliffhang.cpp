@@ -16,7 +16,7 @@
 
 namespace chr {
 
-ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
+ControlCliffhang::ControlCliffhang(CharaTask* owner, int pointId, int flags, float rate)
     : ControlBase(owner), mMoving(0), mFinished(0), mStep(1), mFlags(flags), mDropDown(0), mUseOtherMotions(0) {
     owner->SetCtrlModeSub(CharaTask::CTRL_SUB_CLIFFHANG);
     mOwner->ClearChant();
@@ -30,7 +30,7 @@ ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
         mStep = 0;
         mUseOtherMotions = 1;
     }
-    StartPoint(a, 1, b);
+    StartPoint(pointId, 1, rate);
 }
 
 int ControlCliffhang::Execute() {

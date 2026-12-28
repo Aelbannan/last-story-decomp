@@ -10,7 +10,7 @@ class CharaTask;
 // original names is known, and neither is that of this header.
 
 // Argument of an order: one word holding a number, a character or a string.
-// The original type name is not known.
+// The type name is descriptive.
 class ScriptArg {
 public:
     ScriptArg(int value) : mInt(value) {}
@@ -57,14 +57,14 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
 int GetScriptMoveSpeed();  // 0x8001B4A4, name descriptive: movement speed in percent
 void SetScriptMoveSpeed(int speed);  // 0x8001B4CC, name descriptive
 void PlayScriptMotion(const char* name, const CharaTask* chara);  // 0x8001B508, name descriptive: plays a motion, at the neck of the other character
-int FindNearMovePoint(const atn::Vector3* position, int b);  // 0x8001B5B4, name descriptive: GameScene::FindMovePoint
+int FindNearMovePoint(const atn::Vector3* position, int areaId);  // 0x8001B5B4, name descriptive: GameScene::FindMovePoint
 
 // Each looks for a HidePoint: anywhere, towards the target, beside it and away from it.
 int FindHidePointForScript(const CharaTask* chara);  // 0x8001B5DC, name descriptive
 int FindHidePointToTarget(const CharaTask* chara);  // 0x8001B634, name descriptive
 int FindHidePointBeside(const CharaTask* chara);  // 0x8001B714, name descriptive
 int FindHidePointAway(const CharaTask* chara);  // 0x8001B984, name descriptive
-int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int c, float maxLength, int d);  // 0x8001BA88, name descriptive
+int FindMovePointForScript(const CharaTask* chara, int point, float angle, float minLength, int minWeight, float maxLength, int d);  // 0x8001BA88, name descriptive
 
 int CheckScriptFlag(const CharaTask* chara, int bit);  // 0x8001BAA4, name descriptive: bit of CharaAIData::mActionFlag
 void SetScriptFlag(CharaTask* chara, int bit);  // 0x8001BADC, name descriptive

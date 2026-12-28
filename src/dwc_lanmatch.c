@@ -181,7 +181,7 @@ static void CloseSocket(void) {
 }
 
 // 0x806A8200: starts the match
-void LanMatchStart(int arg0) {
+void LanMatchStart(int unused) {
     sControl = DWC_Alloc(DWC_ALLOCTYPE_LANMATCH, sizeof(LanMatchControl));
     memset(sControl, 0, sizeof(LanMatchControl));
     sControl->mState = LAN_MATCH_STATE_ERROR;

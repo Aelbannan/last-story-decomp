@@ -376,7 +376,7 @@ void Em201ZanGurgFinal::Draw() {
     }
 }
 
-void Em201ZanGurgFinal::Damaged(AttackInfo& info, int a) {
+void Em201ZanGurgFinal::Damaged(AttackInfo& info, int unused) {
     mDamagedCount++;
     if (mActionMode == 16) {
         info.mForce *= 0.0f;

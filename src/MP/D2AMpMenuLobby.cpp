@@ -53,14 +53,14 @@ static inline bool AreAllPlayersKnown() {
     return true;
 }
 
-D2AMpMenuLobby* D2AMpMenuLobby::CreateInstance(atn::Task* parent, int arg1, int mode) {
+D2AMpMenuLobby* D2AMpMenuLobby::CreateInstance(atn::Task* parent, int clearChara, int mode) {
     if (gD2AMpMenuLobby == 0) {
-        gD2AMpMenuLobby = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuLobby(parent, arg1, mode);
+        gD2AMpMenuLobby = new (MEMORY_TAG_1, "", "", 0) D2AMpMenuLobby(parent, clearChara, mode);
     }
     return gD2AMpMenuLobby;
 }
 
-D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int arg1, int mode)
+D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int clearChara, int mode)
     : atn::Task(parent),
       mState(0),
       mPrevState(0),
@@ -123,7 +123,7 @@ D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int arg1, int mode)
     mLayouts.SetTaskPause(1);
     mLayouts.SetTimerStep(0.0f);
 
-    if (arg1 != 0) {
+    if (clearChara != 0) {
         mChara = 0;
         mUnkE70 = 0;
     } else {

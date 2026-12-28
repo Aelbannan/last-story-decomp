@@ -1,4 +1,4 @@
-// Actions that are neither about actors nor about cameras. The name of the original file is not known.
+// Actions that are neither about actors nor about cameras. The name of the file is descriptive.
 #pragma once
 #ifndef EVENT_ACTIONMISC_H
 #define EVENT_ACTIONMISC_H

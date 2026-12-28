@@ -12,10 +12,10 @@ public:
                          unsigned int mask, unsigned int attribute);
     virtual int Collide3(ColliResult* entry, int count, Capsule* query,
                          unsigned int mask, unsigned int attribute);
-    virtual void Update(int arg0, int arg1, int arg2, int arg3);
+    virtual void Update(int unused1, int color, int attrColor, int unused2);
     virtual void GetGridPos(const ColliVec* vec);
 
-    // Inlined, names unknown.
+    // Inlined, the names are descriptive.
     const Vector3& GetStart() const { return mShape.mStart; }
     const Vector3& GetEnd() const { return mShape.mEnd; }
     const Capsule& GetShape() const { return mShape; }  // 0x80315644, weak

@@ -35,7 +35,7 @@ ModelInstance::~ModelInstance() {
     mEntry->Release();
 }
 
-void ModelInstance::AddRender(int arg) {
+void ModelInstance::AddRender(int drawFlag) {
     const Sphere& sphere = mSphere;
     PushScene(mEntry->mModel);
     mEntry->mModel.mAttributes &= 0x42030;

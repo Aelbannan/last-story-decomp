@@ -25,7 +25,7 @@ public:
     virtual bool Query();                           // slot 1  0x8054616C
     virtual void LoopExecute();                     // slot 2  0x8054622C
     virtual void Draw();                            // slot 3  0x805469D4
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x805473E0
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x805473E0
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80547468
     virtual void DrawCountDownUI(GameUI* ui);       // slot 46 0x80546A4C
 

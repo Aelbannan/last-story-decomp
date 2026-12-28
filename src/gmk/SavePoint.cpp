@@ -78,7 +78,7 @@ void SavePoint::LoopExecute() {
         if ((GameTask::instance_->mCamera.mCamera.mPosition - mPosition).GetSquareLength() >= 300.0f * 300.0f) {
             mIsEnabled = 0;
         }
-        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_0) {
+        if (ChaseManager::sInstance != 0 && ChaseManager::sInstance->GetState() != ChaseManager::STATE_STOPPED) {
             mIsEnabled = 0;
         }
     }
@@ -257,8 +257,8 @@ void SavePoint::SetGimmickState(int state) {
     ScriptTrigger(&param);
 }
 
-bool SavePoint::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (!IsActive() || arg != 0) {
+bool SavePoint::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
+    if (!IsActive() || isDisabled != 0) {
         return false;
     }
     int error;

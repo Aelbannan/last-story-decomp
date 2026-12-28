@@ -111,7 +111,7 @@ public:
     float GetSquareLength() const { return PSVECSquareMag((const Vec*)this); }
     float GetSquareDistance(const Vector3& other) const { return (*this - other).GetSquareLength(); }  // inlined in 0x80416268, descriptive
 
-    // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.
+    // Weak functions in the game: small functions inline them, large ones call them. The names are descriptive.
     float GetLength() const { return PSVECMag((const Vec*)this); }                            // 0x8000D3A4, name descriptive: length
     void Normalize() { PSVECNormalize((const Vec*)this, (Vec*)this); }                        // 0x800F7FF0, name descriptive: normalizes
     float Dot(const Vector3& other) const {                                                   // 0x801A03E8, name descriptive: dot product

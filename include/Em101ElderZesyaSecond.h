@@ -32,12 +32,12 @@ public:
     virtual bool Query();                                 // slot 1  0x8025A67C
     virtual void LoopExecute();                           // slot 2  0x8025ACA0
     virtual void Draw();                                  // slot 3  0x8025B5D4
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8025B5D8
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x8025B5D8
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8025B7DC
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
                                   const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x8025C92C
 
-    // Methods, by address. Real names are not known.
+    // Methods, by address. The names are descriptive.
     void UpdateMove();  // 0x8025B9EC, name descriptive: moves the character
     // The four are inlined in LoopExecute (0x8025ACA0): the order of the stack slots shows them. The names are descriptive.
     atn::Color GetBarrierColor() const;

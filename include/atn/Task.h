@@ -36,7 +36,7 @@ public:
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);
 
-    // The names of these are unknown.
+    // The names of these are descriptive.
     void ExecuteRoot();            // 0x800D2494, name descriptive: runs Query() and LoopExecute() of all tasks below the root
     void DrawRoot();               // 0x800D2AD8, name descriptive: runs Draw() of all tasks below the root
     void DestroyDeletedRoot();     // 0x800D2D7C, name descriptive: destroys the tasks that got DeleteTask() below the root

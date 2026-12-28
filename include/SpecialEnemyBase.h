@@ -160,7 +160,7 @@ public:
             EnemyTask::ControlMotion();
         }
     }
-    virtual void Damaged(AttackInfo& info, int a);       // slot 13 0x805A4018
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x805A4018
     virtual void DamagedSub(AttackInfo& info) {}         // slot 14 0x804F2C44
     // The names of slots 60, 61 and 63 to 65 are descriptive.
     virtual bool CanFight();                             // slot 60 0x805A3F5C, new

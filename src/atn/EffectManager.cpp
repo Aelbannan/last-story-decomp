@@ -262,30 +262,30 @@ void EffectManager::StopAll(int clearEfp) {
     mDirector.KillAll();
 }
 
-void EffectManager::KillKind(int arg0) { mDirector.KillKind(arg0); }
+void EffectManager::KillKind(int kind) { mDirector.KillKind(kind); }
 
-void EffectManager::StepKind(int group) {
-    UpdateEfpInfo(0, 0, group);
-    mDirector.StepKind(group);
+void EffectManager::StepKind(int kind) {
+    UpdateEfpInfo(0, 0, kind);
+    mDirector.StepKind(kind);
 }
 
-void EffectManager::DrawGroup(int arg0) {
-    mDrawGroup = arg0;
+void EffectManager::DrawGroup(int drawGroup) {
+    mDrawGroup = drawGroup;
     Draw();
 }
 
 void EffectManager::CreateTrails(unsigned int trailNum) { mDirector.CreateTrails(trailNum); }
 
-unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int type, const void* source, const Vector3* position,
-                                   const Vector3* rotation, float scale, const Color* color, unsigned int arg8,
-                                   unsigned int arg9, int arg10) {
+unsigned int EffectManager::PlayEx(const EffFile* eff, int index, int type, const void* source, const Vector3* position,
+                                   const Vector3* rotation, float scale, const Color* color, unsigned int locatorFlags,
+                                   unsigned int life, int unused) {
     if (eff->mField00 == 0) {
         return 0;
     }
     eff::SetFile(eff);
     const EffectSub* sub = eff->mField00;
     unsigned int number =
-        mDirector.Play(sub, arg1, type, source, position, rotation, scale, color, arg8, arg9);
+        mDirector.Play(sub, index, type, source, position, rotation, scale, color, locatorFlags, life);
     if (mInGame != 0) {
         unsigned int flags = 0;
         if (strstr(eff->mHandle.GetName(), "ef_mr") != 0) {
@@ -304,15 +304,15 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int type, const
         param.mInfoFlags = mInfoFlags;
         param.mInfoId = eff::GetEffectId();
         param.mNumber = number;
-        param.mUnk08 = arg1;
+        param.mIndex = index;
         param.mSourceType = type;
         param.mSource = source;
         param.mPosition = position != 0 ? *position : Vector3(0.0f, 0.0f, 0.0f);
         param.mRotation = rotation != 0 ? *rotation : Vector3(0.0f, 0.0f, 0.0f);
         param.mScale = scale;
         param.mColor = color != 0 ? *color : Color(1.0f, 1.0f, 1.0f, 1.0f);
-        param.mUnk40 = arg8;
-        param.mUnk44 = arg9;
+        param.mLocatorFlags = locatorFlags;
+        param.mLife = life;
         param.mKind = mDirector.mKind;
         mCallback->OnEffect(param);
     }
@@ -321,7 +321,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int type, const
 
 int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const ModelInstance* instance,
                            const Vector3& position, const Vector3& rotation, float scale, const Color& color, int index,
-                           int arg8, int arg9) {
+                           int effIndex, int unused) {
     if (efp.mField00 == 0) {
         return 0;
     }
@@ -356,7 +356,7 @@ int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const Mod
     info.mSpeed.Set(0.0f, 0.0f, 0.0f);
     info.mId = mLastInfoNo << 16;
     info.mIndex = index;
-    info.mUnk46 = arg8;
+    info.mEffIndex = effIndex;
     info.mKind = mDirector.mKind;
     info.mDrawGroup = mDirector.mDrawGroup;
     info.mColor = color;
@@ -366,7 +366,7 @@ int EffectManager::PlayEfp(const EfpFile& efp, const ModelBase* model, const Mod
     return mLastInfoNo;
 }
 
-void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
+void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
     if (mStopInfoUpdate != 0) {
         return;
     }
@@ -388,7 +388,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
             ++info;
             continue;
         }
-        if (arg2 >= 0 && info->mKind != arg2) {
+        if (kind >= 0 && info->mKind != kind) {
             ++info;
             continue;
         }
@@ -446,8 +446,8 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int arg2) {
                     mDirector.mDrawGroup = info->mDrawGroup;
                     eff::nbEffGroup(info->mKey, info->mGroup);
                     eff::SetEffectId(id);
-                    PlayEx(&entry.mFile, info->mUnk46, type, source, &position, &rotation, scale, &color, entry.mUnk40,
-                           entry.mUnk44, 1);
+                    PlayEx(&entry.mFile, info->mEffIndex, type, source, &position, &rotation, scale, &color, entry.mLocatorFlags,
+                           entry.mLife, 1);
                     mDirector.SetSpeedById(id, info->mSpeed);
                     mDirector.SetFlagsById(id, info->mFlags);
                     eff::nbEffGroup(0, 0);
@@ -479,8 +479,8 @@ unsigned int EffectManager::PlayParam(const EffectManagerCallback::Param& param)
     case 0:
         eff::nbEffGroup(param.mKey, param.mGroup);
         eff::SetEffectId(param.mInfoId);
-        number = PlayEx(param.mEff, param.mUnk08, param.mSourceType, param.mSource, &param.mPosition, &param.mRotation,
-                        param.mScale, &param.mColor, param.mUnk40, param.mUnk44, 1);
+        number = PlayEx(param.mEff, param.mIndex, param.mSourceType, param.mSource, &param.mPosition, &param.mRotation,
+                        param.mScale, &param.mColor, param.mLocatorFlags, param.mLife, 1);
         GroupSetFlag(param.mKey, param.mGroup, param.mInfoFlags);
         break;
     case 1:

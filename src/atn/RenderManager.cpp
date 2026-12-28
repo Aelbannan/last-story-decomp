@@ -555,7 +555,7 @@ void RenderManager::ClearFog() {
     }
 }
 
-Matrix3x4 RenderManager::GetTextureMatrix(int kind, int cameraNo, int arg2, const Sphere* sphere) const {
+Matrix3x4 RenderManager::GetTextureMatrix(int kind, int cameraNo, int unused, const Sphere* sphere) const {
     switch (kind) {
     case TEX_MATRIX_MAPPING_ENVIRONMENT:
         return mTextureMatrices[2];
@@ -567,7 +567,7 @@ Matrix3x4 RenderManager::GetTextureMatrix(int kind, int cameraNo, int arg2, cons
         if (cameraNo <= 0) {
             return mTextureMatrices[3];
         }
-        return CalcProjectionMatrix(TEX_MATRIX_MAPPING_CAMERA, cameraNo, arg2, sphere);
+        return CalcProjectionMatrix(TEX_MATRIX_MAPPING_CAMERA, cameraNo, unused, sphere);
     }
     return mTextureMatrices[4];
 }

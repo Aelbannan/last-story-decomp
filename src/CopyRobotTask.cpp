@@ -48,8 +48,8 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point)
       mDoppelGanger(0),
       mExtraMotionSet(db::GetMotionIdFromMotionName) {
     mCharaFlags |= 0x2000;
-    mUnk14BC.LoadRequest("/effect/ef_bu016.efp");
-    mUnk14C8.LoadRequest("/effect/ef_bu017.efp");
+    mBu016Efp.LoadRequest("/effect/ef_bu016.efp");
+    mBu017Efp.LoadRequest("/effect/ef_bu017.efp");
     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(point->mCharaId);
     std::string path("/database/chara/motion/");
     path += table->mMotionName;
@@ -61,7 +61,7 @@ CopyRobotTask::~CopyRobotTask() {}
 
 bool CopyRobotTask::Query() {
     bool ready = true;
-    if (IsLoading() || mExtraMotionSet.IsLoading() || mUnk14BC.IsLoading() || mUnk14C8.IsLoading()) {
+    if (IsLoading() || mExtraMotionSet.IsLoading() || mBu016Efp.IsLoading() || mBu017Efp.IsLoading()) {
         ready = false;
     }
     if (ready) {
@@ -163,7 +163,7 @@ void CopyRobotTask::Draw() {
     }
 }
 
-void CopyRobotTask::Damaged(AttackInfo& info, int a) {}
+void CopyRobotTask::Damaged(AttackInfo& info, int unused) {}
 
 void CopyRobotTask::SetCopyMode(int mode) {
     if (mode == mCopyMode) {
@@ -174,7 +174,7 @@ void CopyRobotTask::SetCopyMode(int mode) {
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     if (mCopyMode == 1 || mCopyMode == 2) {
         atn::eff::nbEffGroup(this, 100);
-        atn::EffectManager::instance_->PlayEfp(mUnk14BC, &mModel, 1.0f);
+        atn::EffectManager::instance_->PlayEfp(mBu016Efp, &mModel, 1.0f);
         if (mCopyMode == 1) {
             atn::EffectManager::instance_->GroupSetFlag(this, 100, 0x10);
             atn::EffectManager::instance_->GroupSetFlag(this, 100, 8);

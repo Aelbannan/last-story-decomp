@@ -23,7 +23,7 @@ private:
 // Vtable 0x80782080.
 class ControlSlip : public ControlBase {
 public:
-    ControlSlip(CharaTask* owner, int a);  // 0x801C8938
+    ControlSlip(CharaTask* owner, int inPlace);  // 0x801C8938
     virtual int Execute();  // slot 1, 0x801C8B88
 
 private:

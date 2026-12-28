@@ -57,7 +57,7 @@ public:
     virtual void UpdateAction();                          // slot 64 0x802AF7D8
     virtual int PreDamaged(AttackInfo& info);            // slot 65 0x802ADE58
 
-    // Methods, by address. Real names are not known.
+    // Methods, by address. The names are descriptive.
     void ReadParameter(const char* text, unsigned int size);  // 0x802AC8E8, name descriptive: reads the text file
     void BreakTouchedGimmicks();                          // 0x802AE954, name descriptive: triggers the gimmicks of kind 1 that the enemy touches
     int CheckAttackDistance(int mode, float* distance);   // 0x802B0430, name descriptive: 1: too far for the attack, -1: a wall is too near, 0: right

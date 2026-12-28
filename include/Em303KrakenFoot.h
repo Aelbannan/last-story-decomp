@@ -36,12 +36,12 @@ public:
     virtual void LoopExecute();                     // slot 2  0x802E289C
     virtual void Draw();                            // slot 3  0x802E2E84
     virtual void ControlMotion();                   // slot 7  0x802E5970
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x802E2E88
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x802E2E88
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802E2F24
     virtual void UpdateDamageSphere();              // slot 19 0x802E315C
     virtual void ControlDead();                     // slot 57 0x802E58C8
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     bool IsNotAttacking() const;               // 0x802E2328, name descriptive: is it dead or not taking part in an attack of the kraken
     float GetCameraShake();                 // 0x802E2360, name descriptive: shake of the camera, by the distance to the player
     void SetKraken(Em302Kraken* kraken);    // 0x802E2468, name descriptive: stores mKraken

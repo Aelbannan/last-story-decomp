@@ -95,9 +95,9 @@ ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotatio
     mOwner->StopMove();
 }
 
-ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end, float c)
+ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end, float speed)
     : ControlInteractionBase(owner, CharaTask::CTRL_SUB_CONSTRICT, 0x4E) {
-    Init(start, end, c);
+    Init(start, end, speed);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 12, 0, 1.0f, 10.0f);
     }

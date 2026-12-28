@@ -99,7 +99,7 @@ public:
         m[0][0] = m[1][1] = m[2][2] = 1.0f;
     }
 
-    // Weak functions in the game, names unknown or descriptive. The bodies of the first four are in
+    // Weak functions in the game, the names are descriptive. The bodies of the first four are in
     // atn/MatrixUtil.h.
     Matrix3x4& PreMultiply(const Matrix3x4& other);  // 0x801495E8, name descriptive: other * this
     void RotateXYZ(float x, float y, float z);       // 0x801496A8, name descriptive: turns it around x, y and z

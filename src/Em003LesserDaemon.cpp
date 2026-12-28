@@ -550,7 +550,7 @@ void Em003LesserDaemon::Draw() {
     DrawRegister();
 }
 
-void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
+void Em003LesserDaemon::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_CHILD_DAMAGED) {
         return;
     }
@@ -558,9 +558,9 @@ void Em003LesserDaemon::Damaged(AttackInfo& info, int a) {
         mLastAttackChara = info.mAttacker;
         atn::Vector3 difference = mLastAttackChara->mPosition - mPosition;
         if (difference.GetLength() < mAttackRange) {
-            mUnk14E8 = 1;
+            mCounterActionMode = 1;
         } else {
-            mUnk14E8 = 6;
+            mCounterActionMode = 6;
         }
         int damage = 0;
         if (mBarrierHitsLeft > 0) {
@@ -719,7 +719,7 @@ void Em003LesserDaemon::SelectAction() {
     float distance = (targetPosition - mPosition).GetLength();
     if (mNextActionMode != 11 && mLastAttackChara != 0) {
         mNextTarget = mLastAttackChara;
-        mUnk14E0 = mUnk14E8;
+        mUnk14E0 = mCounterActionMode;
         if (distance < mAttackRange) {
             mNextActionMode = 1;
         } else {

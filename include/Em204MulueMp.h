@@ -44,7 +44,7 @@ public:
     virtual bool Query();                                 // slot 1  0x802B28BC
     virtual void LoopExecute();                           // slot 2  0x802B2F64
     virtual void Draw();                                  // slot 3  0x802B3248
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802B3498
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802B3498
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802B3534
     virtual void UpdateDamageSphere();                    // slot 19 0x802B5134
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802B5214
@@ -60,7 +60,7 @@ public:
     void SelectAction();                     // 0x802B475C, name descriptive: chooses the next kind of attack
     void UpdatePartsColli();                 // 0x802B4B08, name descriptive: moves the capsules to their nodes
     void UpdatePress();                      // 0x802B52D8, name descriptive: action mode 8, press
-    void ShootStings(int fire, int arg);     // 0x802B55B0, name descriptive: stings at every player
+    void ShootStings(int fire, int unused);  // 0x802B55B0, name descriptive: stings at every player
     void UpdateIceSpin();                    // 0x802B596C, name descriptive: action mode 12, spin with ice
     void UpdateSpinTackle();                 // 0x802B5DA4, name descriptive: action mode 13, spin tackle
     void UpdateSpinTackleShoot();            // 0x802B6104, name descriptive: action mode 14, spin tackle and then ice or fire

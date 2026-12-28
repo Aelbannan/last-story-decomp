@@ -11,8 +11,8 @@ namespace atn {
 // Primary vtable 0x8077906C. The name mFlags is descriptive.
 class Layer3D : public IRenderLayer {
 public:
-    Layer3D(const char* name, int arg2, int arg3, int arg4)
-        : IRenderLayer(name, arg2, arg3), mFlags(arg4) {}
+    Layer3D(const char* name, int passMask, int flagMask, int flags)
+        : IRenderLayer(name, passMask, flagMask), mFlags(flags) {}
     // slot 0 0x800B3878: destructor from the compiler
     virtual void Prepare(RenderCommand* list) {}  // slot 2 0x800B3870
     virtual void Render(RenderCommand* list);  // slot 3 0x800B326C

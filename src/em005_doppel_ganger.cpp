@@ -116,7 +116,7 @@ Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* p
       mUnk1518(0), mIsFirstFrame(1), mSwapHitCount(0), mSwapHitMax(4), mJumpPoint(0), mWarpPoint(0), mMirrorAreaTimer(0),
       mCopyRobotInAreaTimer(0), mIsRobotInMirror(0), mCopyRobotInArea(0), mDebugDisp(0) {
     mBoss = 1;
-    mUnk12AA_80 = 1;
+    mAllowMagicCircle = 1;
     Event::String path("database/chara/special/");
     Event::String name("db_em005_00_00.csv");
     atn::Csv csv(point->mUserData, strlen(point->mUserData));
@@ -519,7 +519,7 @@ void Em005DoppelGanger::Draw() {
     DrawRegister();
 }
 
-void Em005DoppelGanger::Damaged(AttackInfo& info, int a) {
+void Em005DoppelGanger::Damaged(AttackInfo& info, int unused) {
     if (mMirrorState == 0) {
         if (info.mAttacker == mCopySource) {
             if (mActionMode == 11 || mActionMode == 10 || mActionMode == 6) {

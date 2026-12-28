@@ -334,7 +334,7 @@ void Em204MulueMp::Draw() {
     DrawRegister();
 }
 
-void Em204MulueMp::Damaged(AttackInfo& info, int a) {
+void Em204MulueMp::Damaged(AttackInfo& info, int unused) {
     info.mForce = atn::constant::VEC3_ZERO;
     info.mIgnoreFlags |= AttackInfo::FLAG_BACK;
     ApplyDamage(info);
@@ -668,7 +668,7 @@ void Em204MulueMp::UpdatePress() {
     }
 }
 
-void Em204MulueMp::ShootStings(int fire, int arg) {
+void Em204MulueMp::ShootStings(int fire, int unused) {
     if (mStingID == 0) {
         return;
     }

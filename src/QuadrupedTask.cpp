@@ -131,7 +131,7 @@ void QuadrupedTask::Draw() {
     }
 }
 
-void QuadrupedTask::Damaged(AttackInfo& info, int a) {
+void QuadrupedTask::Damaged(AttackInfo& info, int unused) {
     ApplyDamage(info);
     mSkill = 0;
     if (IsDead()) {
@@ -344,11 +344,11 @@ void QuadrupedTask::UpdateMove() {
     ControlActionSub(speed, rotation, motionSpeed, 0);
 }
 
-void QuadrupedTask::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int d) {
+void QuadrupedTask::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
     TurnAndMove(speed, direction, mMoveSpeed * moveSpeed, 0);
 }
 
-void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int b) {
+void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float angle = atn::NormalizeAngle(targetRotation.y - rotation.y);
@@ -430,7 +430,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     atn::ColliResult entry;
     int rotate = 1;  // never changed
     atn::Sphere sphere = GetColliSphere(position);
-    unsigned int mask = b != 0 ? 0x80000000 : 0;
+    unsigned int mask = ignoreChara != 0 ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
         mask |= 0x20;
     } else if (mType == TYPE_FRIEND) {

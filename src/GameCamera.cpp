@@ -2171,7 +2171,7 @@ void GameCamera::StartDefault(const CharaTask* player) {
         mAttention.mTime = mAttention.mDuration;
         ApplyEffects();
     } else if (mPrevMode != MODE_FIX || !mMapParamChange.IsActive()) {
-        if (!(mPrevMode >= MODE_13 && mPrevMode <= MODE_15) && !(mPrevMode >= MODE_FIX && mPrevMode <= MODE_FIX_ROT_Y) &&
+        if (!(mPrevMode >= MODE_THROWN && mPrevMode <= MODE_THRUST_FOR_KRAKEN) && !(mPrevMode >= MODE_FIX && mPrevMode <= MODE_FIX_ROT_Y) &&
             mPrevMode != MODE_HIDE) {
             StartRollBack(player, 1, 1, -1.0f);
             mPrevMode = mMode;
@@ -2355,12 +2355,12 @@ void GameCamera::StartHide(const CharaTask* player) {
 }
 
 // 0x8038AEF0
-void GameCamera::MoveFromBackup(const atn::Vector3& newPosition, const atn::Vector3& newTarget, const CharaTask* player, int arg4,
+void GameCamera::MoveFromBackup(const atn::Vector3& newPosition, const atn::Vector3& newTarget, const CharaTask* player, int checkColli,
                               float newAngle, float rate) {
     atn::Vector3 position = atn::Lerp(mBackupParam.mPosition, newPosition, rate);
     atn::Vector3 target = atn::Lerp(mBackupParam.mTarget, newTarget, rate);
     float angle = atn::Lerp(mBackupParam.mAngleOfView, newAngle, rate);
-    if (arg4) {
+    if (checkColli) {
         CheckChantCollision(player, mChantParam, position, target, player->mPosition);
     }
 
@@ -3173,7 +3173,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
             case CharaTask::CTRL_SUB_WALL_SLASH:
             case CharaTask::CTRL_SUB_WALL_UP:
             case CharaTask::CTRL_SUB_WALL_DOWN:
-                    SetMode(MODE_7);
+                    SetMode(MODE_WALL);
                     break;
             case CharaTask::CTRL_SUB_SWAP_ATTACK:
             case CharaTask::CTRL_SUB_DUCK_UNDER_A:
@@ -3211,16 +3211,16 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                 }
             case CharaTask::CTRL_SUB_THROWN:
             case CharaTask::CTRL_SUB_THROWN_AVOID:
-                    SetMode(MODE_13);
+                    SetMode(MODE_THROWN);
                     break;
             case CharaTask::CTRL_SUB_THRUST_FOR_CRAB:
-                    SetMode(MODE_14);
+                    SetMode(MODE_THRUST_FOR_CRAB);
                     break;
             case CharaTask::CTRL_SUB_THRUST_FOR_KRAKEN:
-                    SetMode(MODE_15);
+                    SetMode(MODE_THRUST_FOR_KRAKEN);
                     break;
             case CharaTask::CTRL_SUB_THRUST_FOR_GHOUL:
-                    SetMode(MODE_20);
+                    SetMode(MODE_THRUST_FOR_GHOUL);
                     StartRollBack(1, 1, -1.0f);
                     break;
             case CharaTask::CTRL_SUB_MAT_HOLD:
@@ -3386,10 +3386,10 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
 }
 
 // 0x803903E0
-void GameCamera::SetBirdViewTarget(const atn::Vector3& target, float rotationY, int arg2) {
+void GameCamera::SetBirdViewTarget(const atn::Vector3& target, float rotationY, int leaveWall) {
     mBirdViewTarget = target;
     mBirdViewRotationY = rotationY;
-    mBirdViewLeaveWall = arg2;
+    mBirdViewLeaveWall = leaveWall;
     mBirdViewStart = target;
     mBirdViewHeight = target.y;
 

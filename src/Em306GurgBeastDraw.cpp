@@ -424,10 +424,10 @@ void Em306GurgBeast::UpdateActionMode() {
                     GetOn(player);
                 }
                 GameUI::ButtonHelp help;
-                help.mUnk14 = 1;
+                help.mHasPriority = 1;
                 help.mAction = 6;
                 help.mGimmickAction = 17;
-                if (GameUI::instance_->mButtonRHelp.mUnk14 == 0) {
+                if (GameUI::instance_->mButtonRHelp.mHasPriority == 0) {
                     GameUI::instance_->mButtonRHelp = help;
                 }
             }

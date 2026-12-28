@@ -193,7 +193,7 @@ public:
     CharaStatus();
     virtual ~CharaStatus();
 
-    // Weak functions in the game, names unknown.
+    // Weak functions in the game, the names are descriptive.
     void SetArmorEffect(unsigned char armorEffect) { mArmorEffect = armorEffect; }  // 0x804D6404
     const atn::static_vector<SkillPack, 4>& GetSkillPacks() const { return mSkillPacks; }  // inlined in 0x800E9110 and 0x800E62AC
     void SetSkillPack(unsigned int index, const SkillPack& pack) { mSkillPacks[index] = pack; }  // 0x803396FC
@@ -210,7 +210,7 @@ public:
     void ClearCondition(unsigned int condition);          // 0x8013322C
     // The names of the next functions are those of LastWorld_tools.rso whose signature and
     // purpose fit; the condition functions follow each other there in this order.
-    int SetConditionChange(unsigned int condition, int time, int clear, int damage, int d, int permanent, int show);  // 0x8012F440
+    int SetConditionChange(unsigned int condition, int time, int clear, int damage, int instant, int permanent, int show);  // 0x8012F440
     float GetTensionTime() const { return mTensionTime; }
     int GetFreeDeathNum() const { return mFreeDeathNum; }  // inlined in 0x805AC75C, the name is descriptive
 
@@ -233,7 +233,7 @@ public:
     void CalcBaseParam();            // 0x8012B988, mBaseParam from mNakedParam and the equipment
     void ResetHpMp();                // 0x8012D8B8, also clears the conditions
     int GetNextLevelExp(int level);  // 0x801334CC
-    // Names unknown or descriptive.
+    // The names are descriptive.
     int GetRestExp();  // 0x8012B028, name descriptive: experience that is missing for the next level
     // Fills the values that depend on the level: those of the growth curve at the given level, which stays in a range.
     void CalcLevelParam(CharaParamBase* param, int level, int levelOffset, int curveId);  // 0x8012C6D4, name descriptive
@@ -261,7 +261,7 @@ public:
     void ClampHpMp();  // 0x801333E4, name descriptive: keeps HP and MP between 0 and the maximum
     int AddExp(int exp, CharaGrowth* growth);  // 0x8013354C, name descriptive: adds experience, returns the number of new levels
     void SetLevelOffset(int levelOffset);  // 0x80133B30, name descriptive
-    int CalcLevel(int a) const;  // 0x80133BD8, name descriptive: the level that is shown
+    int CalcLevel(int useTableInMp) const;  // 0x80133BD8, name descriptive: the level that is shown
     // A negative argument stands for any value.
     void RemoveWeaponSP(int id, int condition);  // 0x80133E24, name descriptive: removes one entry of mSPs
     db::wp::SP* FindWeaponSP(int id);      // 0x80133EE8, name descriptive: element of mSPs with this id or null
@@ -292,7 +292,7 @@ public:
         }
     }
     void LearnSkill(int no);  // 0x80134674, name descriptive: sets a bit of mGrowth.mLearned
-    bool IsLearnedSkill(int no, int a) const;  // 0x801346C8, name descriptive: tests a bit of mGrowth.mLearned; all callers pass 0 for a
+    bool IsLearnedSkill(int no, int unused) const;  // 0x801346C8, name descriptive: tests a bit of mGrowth.mLearned; all callers pass 0 for a
     void AddHateAttLv(int add);  // 0x80134724, name descriptive
     void SetHiddenArmor(int no, int on);  // 0x80134774, name descriptive: stores a bit of mHiddenArmor
     bool IsHiddenArmor(int no) const;     // 0x801347C8, name descriptive: tests a bit of mHiddenArmor

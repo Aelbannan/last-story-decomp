@@ -26,7 +26,7 @@ public:
     virtual void Draw();
     virtual void ParseFile();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled);
     virtual void Operate(CharaTask* chara);
     virtual bool IsActive();
 

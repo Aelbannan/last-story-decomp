@@ -266,7 +266,7 @@ void Em202MothersSpider::LoopExecute() {
     mSwallowMatrix.SetTranslation(translation);
 }
 
-void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
+void Em202MothersSpider::Damaged(AttackInfo& info, int unused) {
     if (IsAttackMagic(info.mSkill) && info.mAttacker->mType == TYPE_FRIEND && !IsCaught(info.mAttacker) &&
         info.mSkill->mAttributes[4] > 0.0f) {
         info.mResult.mAmount = 0;

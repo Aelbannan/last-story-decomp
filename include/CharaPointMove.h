@@ -28,7 +28,7 @@ public:
     bool IsValid() const;               // 0x80125474, name descriptive: is the destination usable
     int Start();                        // 0x801255C8, name descriptive: starts the way to the destination that was set
     void Update();                      // 0x80126214, name descriptive: per-frame update
-    void Stop(int keepHide, int keepGuard, int c);  // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::ResetControl
+    void Stop(int keepHide, int keepGuard, int keepChant);  // 0x80127D8C, name descriptive: stops; the arguments go to CharaTask::ResetControl
     float GetDistance() const;          // 0x801279E8, name descriptive: distance to the destination
     bool StopUnlessKept();              // 0x80127EF4, name descriptive: stops unless bit 0 of mFlags is set
     void Restart();                     // 0x80128090, name descriptive: sets the same destination again
@@ -50,7 +50,7 @@ public:
     // Inlined at every use, like CharaTask::CheckFlag; the name is descriptive.
     bool HasFlag(unsigned int mask) const { return (mFlags & mask) == mask; }
 
-    // Weak functions in the game, names unknown.
+    // Weak functions in the game, the names are descriptive.
     int IsStopped() const { return mIsStopped; }                       // 0x8013C3F4
     int GetUsePoints() const { return mUsePoints; }                    // 0x8013C424
     const atn::Vector3& GetMoveVector() const { return mMoveVector; }  // 0x80139F58

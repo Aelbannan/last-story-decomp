@@ -70,7 +70,7 @@ void CalcLightOrtho(Matrix3x4& matrix, float top, float bottom, float left, floa
     matrix.m[2][3] = 1.0f;
 }
 
-Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* sphere) {
+Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere* sphere) {
     const Camera& viewCamera = RenderManager::instance_->GetCamera();
     Matrix3x4 result;
     result.SetIdentity();

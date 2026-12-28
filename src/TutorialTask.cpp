@@ -65,7 +65,7 @@ TutorialTask* TutorialTask::SetTask(atn::Task* parent, int id, CharaTask* chara)
 // 0x805B9FC8
 TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
     : atn::Task(parent), mId(id), mInfo(db::GetTutorialInfo(id)), mChara(chara), mTimer(0.0f), mState(STATE_LOAD),
-      mLoading(1), mPage(0), mUsePointer(0), mUnk5B8(0), mShowHelp(0), mIsMovieShown(0) {
+      mLoading(1), mPage(0), mUsePointer(0), mFadeCaptureReceiver(0), mShowHelp(0), mIsMovieShown(0) {
     char path[0x100];
     sprintf(path, "database/tutorial/%s", mInfo->mFileName.c_str());
     mFile.LoadRequest(path);
@@ -318,8 +318,8 @@ void TutorialTask::LoopExecute() {
                 }
                 if (close != 0) {
                     atn::RenderConfig::Order()->SetMotionBlurEnabled(0);
-                    if (mUnk5B8 != 0) {
-                        mUnk5B8->VFunc00(0x12);
+                    if (mFadeCaptureReceiver != 0) {
+                        mFadeCaptureReceiver->SetFadeCaptureType(0x12);
                     } else {
                         GameTask::Order()->SetFadeCaptureType(0x12);
                     }
@@ -333,8 +333,8 @@ void TutorialTask::LoopExecute() {
         break;
     }
     case STATE_CLOSE:
-        if (mUnk5B8 != 0) {
-            mUnk5B8->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
+        if (mFadeCaptureReceiver != 0) {
+            mFadeCaptureReceiver->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         } else {
             GameTask::Order()->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         }

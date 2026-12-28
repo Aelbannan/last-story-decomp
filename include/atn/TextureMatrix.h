@@ -23,7 +23,7 @@ void CalcLightOrtho(Matrix3x4& matrix, float top, float bottom, float left, floa
 // 0x800D5F68, name descriptive: for one kind of coordinates (TexMatrixMappingType), applied to positions or directions in
 // view space. TEX_MATRIX_MAPPING_CAMERA takes a camera of the scene if its number is above 0; with a sphere it looks down
 // on the sphere instead.
-Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int arg2, const Sphere* sphere);
+Matrix3x4 CalcProjectionMatrix(int kind, int cameraNo, int unused, const Sphere* sphere);
 
 }  // namespace atn
 

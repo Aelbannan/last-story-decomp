@@ -30,7 +30,7 @@ public:
     virtual void Draw();                                  // slot 3, 0x80460A90
     virtual void UpdateCollision();                       // slot 6, 0x80461520
     virtual void ControlMotion();                         // slot 7, 0x804628B4
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13, 0x80460A94
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13, 0x80460A94
     virtual void DamagedSub(AttackInfo& info);            // slot 14, 0x80460B48
     virtual void InitDamageSphere();                      // slot 18, 0x80460F18
     virtual void UpdateDamageSphere();                    // slot 19, 0x80461398
@@ -49,10 +49,10 @@ private:
     void StartAction17(CharaTask* target);
     void StartAction18();
 
-    // The names are unknown or descriptive. Functions of an action are called while mActionMode has that number.
+    // The names are descriptive. Functions of an action are called while mActionMode has that number.
     void SelectTarget();                            // 0x804617A4, name descriptive: chooses the target
     void UpdateMove();                              // 0x80461838, name descriptive: moves in the normal mode
-    void TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int a);  // 0x80462038, name descriptive: turns and moves
+    void TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int ignoreChara);  // 0x80462038, name descriptive: turns and moves
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x80462CCC, name descriptive: callback for the nodes of the model
     void SelectAction();                            // 0x80463174, name descriptive: starts the next action
     void UpdateAction0();                           // 0x804635B4, name descriptive: action 0
@@ -83,9 +83,9 @@ private:
     // Is it attacked; counts the calls. Writes a position and a rotation around y to escape to.
     bool FindEscapePosition(int* count, atn::Vector3* position, float* rotationY);  // 0x80468038, name descriptive
     void FindSidePosition(atn::Vector3* position, float* rotationY, const atn::Vector3& center, float angle, float length);  // 0x80468534, name descriptive
-    atn::Vector3 FindFarPoint(int* id, int a, int b);  // 0x804687B0, name descriptive: point with the greatest distance to the players
+    atn::Vector3 FindFarPoint(int* id, int isSecondSide, int isFirstSide);  // 0x804687B0, name descriptive: point with the greatest distance to the players
     atn::Vector3 GetNextPoint(int id, int* nextId);   // 0x80468A08, name descriptive: point after a point
-    bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId, int a);  // 0x80468B68, name descriptive: path from a point over the next one
+    bool MakePath(atn::NaturalCubicCurve* path, int id, int* lastId, int toFirstPoint);  // 0x80468B68, name descriptive: path from a point over the next one
 
     atn::LH_Binary mParamFile;          // +0x14B0: a file of database/chara/special/
     CharaTask* mTarget;                 // +0x14B8: 0, target
@@ -117,7 +117,7 @@ private:
     atn::ColliCapsule mCapsules[5];     // +0x15D8
     atn::EfpFile mBs042aEfp;            // +0x1790: ef_bs042a.efp
     atn::EfpFile mBs043aEfp;            // +0x179C: ef_bs043a.efp
-    atn::ColliCapsule mUnk17A8;         // +0x17A8
+    atn::ColliCapsule mDeathCapsule;    // +0x17A8, collision while it dies
     int mBattleEffectOn;                // +0x1800: 0, is an effect of BattleTask on the model
     atn::Vector3 mUnk1804;              // +0x1804, never used
     atn::Vector3 mUnk1810;              // +0x1810, never used

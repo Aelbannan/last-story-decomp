@@ -104,7 +104,7 @@ Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, const gs::NpcS
     mSc019aEfp.LoadRequest("ef_sc019a.efp");
     mSk030b2Efp.LoadRequest("ef_sk030b2.efp");
     mUnk12AA_08 = 1;
-    mUnk12AB_20 = 1;
+    mNoSubArmsTurn = 1;
 }
 
 bool Em101LittleZesyaSecond::Query() {
@@ -292,7 +292,7 @@ void Em101LittleZesyaSecond::LoopExecute() {
     Update();
 }
 
-void Em101LittleZesyaSecond::Damaged(AttackInfo& info, int a) {
+void Em101LittleZesyaSecond::Damaged(AttackInfo& info, int unused) {
     switch (mActionMode) {
         case ACTION_MODE_ATTACK:
         case ACTION_MODE_LIGHT_SWORD:

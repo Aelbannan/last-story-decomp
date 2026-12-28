@@ -586,7 +586,7 @@ static inline float RandomPercent() {
     return 100.0f * (rand() % 1001 / 1000.0f);
 }
 
-int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
+int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {
     CandidateList list;
     int sum = 0;
     const db::InitSetting* param = GetInitSetting();
@@ -598,7 +598,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
         case 10005:
         case 10008:
         case 10010: {
-            if (!GetRandomDropItemList(list, id, num, a)) {
+            if (!GetRandomDropItemList(list, id, num, fromTreasureBox)) {
                 break;
             }
             for (unsigned int i = 0; i < list.size(); i++) {
@@ -639,7 +639,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
         }
         case 10002:
         case 10006:
-            if (GetRandomDropItemList(list, id, num, a)) {
+            if (GetRandomDropItemList(list, id, num, fromTreasureBox)) {
                 for (unsigned int i = 0; i < list.size(); i++) {
                     sum += list[i].mRate;
                 }
@@ -647,7 +647,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
             break;
         case 10003:
         case 10007: {
-            if (!GetRandomDropItemList(list, id, num, a)) {
+            if (!GetRandomDropItemList(list, id, num, fromTreasureBox)) {
                 break;
             }
             for (unsigned int i = 0; i < list.size(); i++) {
@@ -713,7 +713,7 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
             break;
         }
         case ITEM_MONEY:
-            if (GetRandomDropItemList(list, id, num, a)) {
+            if (GetRandomDropItemList(list, id, num, fromTreasureBox)) {
                 for (unsigned int i = 0; i < list.size(); i++) {
                     sum += list[i].mRate;
                 }
@@ -810,7 +810,7 @@ struct CompareArmor {
     }
 };
 
-int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a) {
+int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int fromTreasureBox) {
     switch (id) {
         case 10001:
         case 10005:
@@ -936,7 +936,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
     if ((id >= 10001 && id <= 10008) || id == 10010) {
         if ((GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) > 0) ||
            (mUseMap != 0 && mMapFlag283 > 0)) {
-            if (a != 0 || id == 10003 || id == 10007) {
+            if (fromTreasureBox != 0 || id == 10003 || id == 10007) {
                 const db::Item* item = db::GetItem(323);
                 if (item != 0) {
                     AddItemCandidate(list, item);
@@ -1263,7 +1263,7 @@ CostumeEditParam* Inventory::GetProtectorEditParam(int index) {
     return &mCostumeEditParams[index].mParam;
 }
 
-void Inventory::EquipProtector(int slot, int number, int a, int charaId) {
+void Inventory::EquipProtector(int slot, int number, int colorNo, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < PARTY_MAX) {
         mEquipment[no].mArmor[slot].mNumber = number;
@@ -1271,7 +1271,7 @@ void Inventory::EquipProtector(int slot, int number, int a, int charaId) {
     }
 }
 
-void Inventory::EquipProtectorByPlayerType(int slot, int number, int a, int no) {
+void Inventory::EquipProtectorByPlayerType(int slot, int number, int colorNo, int no) {
     mEquipment[no].mArmor[slot].mNumber = number;
     mEquipment[no].mArmor[slot].mColorNo = no * 4 + slot;
 }

@@ -8,7 +8,7 @@ class CompositedTexture;
 class Texture;
 
 // Counted reference to a CompositedTexture, sizeof 4. The names of the two classes are in LastWorld_tools.rso, those
-// of the methods are unknown.
+// of the methods are descriptive.
 class CompositedTextureHandle {
 public:
     CompositedTextureHandle();       // 0x800D87A4

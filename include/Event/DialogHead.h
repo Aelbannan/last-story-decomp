@@ -37,7 +37,7 @@ public:
     // Loads the two files with an expression of the face, one for each side.
     void LoadFace(int expression, int number);  // 0x80227D2C, name descriptive
     void SetFace(int expression, int number, int isRight);      // 0x80227434, name descriptive: shows an expression
-    void SetScene(int scene, int b);  // 0x80226B28, name descriptive: selects the scene of the configuration
+    void SetScene(int scene, int side);  // 0x80226B28, name descriptive: selects the scene of the configuration
     void SetLipSync(const atn::LipSyncData* data);              // 0x80227F78, name descriptive: starts to move the lips
     const CharaTask* GetChara() const { return mChara; }        // inlined in Event::Dialog::GetSpeaker
 

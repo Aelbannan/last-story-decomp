@@ -395,16 +395,16 @@ int ActionActorMotion::Notify(Action* action, int mode) {
         float playSpeed1 = action->GetParamFloat(7);
         float start1 = (float)action->GetParamInt(8);
         int loop1 = action->GetParamInt(9);
-        int param10 = action->GetParamInt(10);
-        int param11 = action->GetParamInt(11);
-        actor->SetRefMatrix(param10);
+        int useMotionMove = action->GetParamInt(10);
+        int movesEyes = action->GetParamInt(11);
+        actor->SetRefMatrix(useMotionMove);
         int slot = actor->AddMotion(action);
         if (slot != -1) {
             if (isSplit) {
-                actor->SetMotion(1, motion0, loop0, blend, sequence, slot, param11, playSpeed0, start0);
-                actor->SetMotion(2, motion1, loop1, blend, sequence, slot, param11, playSpeed1, start1);
+                actor->SetMotion(1, motion0, loop0, blend, sequence, slot, movesEyes, playSpeed0, start0);
+                actor->SetMotion(2, motion1, loop1, blend, sequence, slot, movesEyes, playSpeed1, start1);
             } else {
-                actor->SetMotion(0, motion0, loop0, blend, sequence, slot, param11, playSpeed0, start0);
+                actor->SetMotion(0, motion0, loop0, blend, sequence, slot, movesEyes, playSpeed0, start0);
                 actor->EndMotion(2, 0, 0);
             }
         }

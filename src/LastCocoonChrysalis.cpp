@@ -127,6 +127,6 @@ void LastCocoonChrysalis::LoopExecute() {
 
 void LastCocoonChrysalis::Draw() {}
 
-void LastCocoonChrysalis::Damaged(AttackInfo& info, int a) {}
+void LastCocoonChrysalis::Damaged(AttackInfo& info, int unused) {}
 
 void LastCocoonChrysalis::DamagedSub(AttackInfo& info) {}

@@ -133,7 +133,7 @@ void Bullet::PlayBulletEffect(const BulletParam& param) {
     atn::EffectManager::GetInstance()->SetKind(0);
 }
 
-void Bullet::End(int record, int arg1) {
+void Bullet::End(int record, int unused) {
     mFlags &= ~0x30000;
     mFlags |= 0x2000000;
     StopBulletEffect();

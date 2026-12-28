@@ -18,12 +18,12 @@
 namespace chr {
 
 // Durations of the dizzy state. Set from integers: the compiler then keeps them as variables, as the game does
-// (0x80881F68). Names unknown.
+// (0x80881F68). The names are descriptive.
 static const float PIYO_TIME = 150;
 static const float PIYO_TIME_LONG = 450;
 
-ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
-    : ControlBase(owner), mOffset(0.0f, 0.0f, 0.0f), mNoTimer(a) {
+ControlCdnStone::ControlCdnStone(CharaTask* owner, int noTimer)
+    : ControlBase(owner), mOffset(0.0f, 0.0f, 0.0f), mNoTimer(noTimer) {
     mOwner->mActionMode = CharaTask::ACTION_MODE_STONE;
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_STONE;
     mOwner->mStatus.SetCondition(CharaStatus::COND_STONE, 0);
@@ -48,7 +48,7 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
     mShake.y = 0.0f;
     mOwner->mModel.SetMotionSpeed(0, 0.0f);
     mTimer = 450;
-    if (a == 0) {
+    if (noTimer == 0) {
         atn::SE::Play("SE_BTCOM_071", mOwner->mPosition, 1.0f, 0, -1);
     }
 }
@@ -170,7 +170,7 @@ ControlCdnRestoreParalyzed::ControlCdnRestoreParalyzed(CharaTask* owner) : Contr
 
 int ControlCdnRestoreParalyzed::Execute() { return 1; }
 
-ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlBase(owner), mTeam(team), mBetrayKind(b) {
+ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int betrayKind) : ControlBase(owner), mTeam(team), mBetrayKind(betrayKind) {
     mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
     if (mBetrayKind != 0) {
         mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_BETRAY_CHARM;
@@ -311,8 +311,8 @@ boost::function<void()> ControlCdnRestoreSleep::GetNextFunc() const {
     return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
 }
 
-ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int time, int b)
-    : ControlBase(owner), mTimer(time), mLong(b) {
+ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, int time, int isLong)
+    : ControlBase(owner), mTimer(time), mLong(isLong) {
     mStep = 0;
     mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_PIYO;
@@ -328,7 +328,7 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    model.SetMotion(0, b != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, isLong != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mPushDirection = direction;
     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
@@ -421,8 +421,8 @@ boost::function<void()> ControlCdnRestorePiyo::GetNextFunc() const {
     return boost::bind(&CharaTask::ResetControl, mOwner, false, false, false);
 }
 
-ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int a)
-    : ControlBase(owner), mStep(0), mTimer(210.0f), mUnk10(a) {
+ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int isLong)
+    : ControlBase(owner), mStep(0), mTimer(210.0f), mUnk10(isLong) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_PSYCHO;
     mOwner->mStatus.SetCondition(CharaStatus::COND_PSYCHO, 0);
     mOwner->mGuard = 0;

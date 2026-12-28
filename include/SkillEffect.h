@@ -51,16 +51,16 @@ struct SkillEffect {
         }
     }
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     // Starts the effect.
     void Start(const db::SkillBase* skill, CharaTask* owner, CharaTask* target, const atn::Vector3& position,
                const atn::Vector3& rotation, float scale, boost::function<void(SkillEffect*)> callback);  // 0x805989A8, name descriptive
     void Finish();                                                  // 0x805991E4, name descriptive: ends the effect
-    void Update(int a);                                             // 0x80599458, name descriptive: called for every effect in every frame
+    void Update(int isPaused);                                      // 0x80599458, name descriptive: called for every effect in every frame
     void Draw();                                                    // 0x80599C70, name descriptive: called by SkillEffectManager::Draw, does nothing
     bool IsTarget(const CharaTask* chara) const;                    // 0x80599C94, name descriptive: does it apply to the character
     bool IsInside(const CharaTask* chara, int checkSide) const;     // 0x80599D64, name descriptive: is the character hit by it
-    float GetEfpScale(int a) const;                                 // 0x80599FB8, name descriptive: scale for its effects; without a also for 15 to 150
+    float GetEfpScale(int limitScale) const;                        // 0x80599FB8, name descriptive: scale for its effects; without a also for 15 to 150
     const atn::Vector3& GetPosition() const { return mPosition; }  // 0x8013C53C, name descriptive: weak function in the game
 
     void PlayLoopEfp(const atn::Vector3& position);  // 0x8059A000, name descriptive: plays the effect Skill +0xB0 there

@@ -46,7 +46,7 @@ public:
         int mNumber;    // +0x04
     };
 
-    // Vector of a node, sizeof 0x10. The name is not known.
+    // Vector of a node, sizeof 0x10. The name is descriptive.
     struct NodeVector {
         NodeVector() {}  // 0x80544294
 
@@ -109,7 +109,7 @@ public:
 
     // Plays a motion of the character, gimmick or model. part: 0 all, 1 lower body, 2 upper body, 3 single nodes.
     // 0x800119C0, name descriptive
-    void SetMotion(int part, int motionNo, int loop, int blend, Sequence* sequence, int set, int a, float speed,
+    void SetMotion(int part, int motionNo, int loop, int blend, Sequence* sequence, int set, int movesEyes, float speed,
                    float frame);
     // 0x80011E98, name descriptive: motion of the face
     void SetFacialMotion(int motionNo, Sequence* sequence, int eyes, int neck, int hair, float maxBlend);
@@ -118,7 +118,7 @@ public:
     // 0x800121F0, name descriptive: fits the speed of a motion to that of the way
     void FitMotionSpeed(float speed, int motionNo);
     void EndMotion(int part, int motionNo, int blend);  // 0x80012294, name descriptive: ends a motion
-    void SetRefMatrix(int a);  // 0x80012540, name descriptive: "ref_matrix" of "actor.motion"
+    void SetRefMatrix(int useMotionMove);  // 0x80012540, name descriptive: "ref_matrix" of "actor.motion"
     void SetVisible(int visible);  // 0x8001256C, name descriptive
     void SetCollision(int enable);                   // 0x800125C8, name descriptive: collision of the character
     const atn::ColliBase* GetColli() const;  // 0x8001260C, name descriptive: the collision capsule of its character

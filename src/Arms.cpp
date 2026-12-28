@@ -18,7 +18,7 @@
 #include "db/Item.h"
 #include "db/Skill.h"
 
-Arms::Arms(int category, int number, int c, CharaTask* owner, int e)
+Arms::Arms(int category, int number, int c, CharaTask* owner, int unused)
     : mCategory(category), mNumber(number), mUnk00C(c), mModel(0x505), mParentMtx(0), mRotation(0.0f, 0.0f, 0.0f),
       mScale(1.0f, 1.0f, 1.0f), mOwner(owner), mShotNodeNo(-1), mState(3), mUseNum(-1), mIsUseLimited(0), mEfpPlaying(0),
       mEffect(0) {
@@ -327,7 +327,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         }
         break;
     case 14:
-        if (target->mParam->mUnk123 == 1) {
+        if (target->mParam->mSex == 1) {
             return 1;
         }
         break;

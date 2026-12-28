@@ -36,7 +36,7 @@ public:
     virtual void LoopExecute();                     // slot 2  0x802E9590
     virtual void Draw();                            // slot 3  0x802E9D38
     virtual void UpdateCollision();                 // slot 6  0x802EA27C
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x802E9DEC
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x802E9DEC
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802E9FC8
     virtual void ControlDead();                     // slot 57 0x802EB9F8
     virtual void StartIdle() {}                     // slot 61 0x802EC66C
@@ -45,7 +45,7 @@ public:
     virtual void UpdateAction() {}                  // slot 64 0x802EC660
     virtual void SelectAction();                    // slot 69 0x802EA994, new, name descriptive
 
-    // Names unknown or descriptive. The mode is mActionMode.
+    // The names are descriptive. The mode is mActionMode.
     void UpdateMove();  // 0x802EA490, name descriptive: moves along the route or towards the target
     void UpdateNormal();  // 0x802EABE4, name descriptive: updates the movement without an attack
     void UpdateMode6();  // 0x802EAC70, name descriptive: mode 6

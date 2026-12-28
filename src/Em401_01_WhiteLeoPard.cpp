@@ -195,7 +195,7 @@ void Em401_01_WhiteLeoPard::SelectTarget() {
     }
 }
 
-void Em401_01_WhiteLeoPard::Damaged(AttackInfo& info, int a) {
+void Em401_01_WhiteLeoPard::Damaged(AttackInfo& info, int unused) {
     if (mDamageIgnore) {
         if (info.mKind == AttackInfo::KIND_BULLET) {
             info.mForce *= 2.0f;
@@ -392,12 +392,12 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
     ControlActionSub(speed, rotation, rate, 0);
 }
 
-void Em401_01_WhiteLeoPard::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int d) {
+void Em401_01_WhiteLeoPard::ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara) {
     TurnAndMove(speed, direction, mMoveSpeed * moveSpeed, 0);
 }
 
 // CharaTask::fn_8013CB68 for this enemy.
-void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int a) {
+void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float difference = atn::NormalizeAngle(targetRotation.y - rotation.y);
@@ -476,7 +476,7 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     atn::Vector3 prevPosition = position;
     atn::ColliResult entry;
     atn::Sphere shape = GetColliSphere(position);
-    unsigned int mask = a ? 0x80000000 : 0;
+    unsigned int mask = ignoreChara ? 0x80000000 : 0;
     if (mType == TYPE_PLAYER) {
         mask |= 0x20;
     } else if (mType == TYPE_FRIEND) {

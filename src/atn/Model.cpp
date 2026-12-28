@@ -158,7 +158,7 @@ ModelBase::ModelBase(unsigned int attributes)
     : mAttributes(attributes), mScale(1.0f), mDrawMtx(0), mCacheLodNo(0),
       mUnk094(6), mPriority(0.0f), mUnk134(0), mCurrentMaterialSet(0), mOutlineColor(1.0f, 1.0f, 0.0f, 1.0f),
        mOutlineMaterialSet(0), mOutlineColorMaterialSet(0), mScene(0), mLightCoverage(0), mTreeHandle(0, 0), mLoadStep(0), mLodNum(1),
-      mSavedLodNo(0), mUnk20F_80(0), mIsVisible(1), mHasShadowLod(0), mUseShadowLod(0), mSkipTextures(0), mReloadTextures(0),
+      mSavedLodNo(0), mOnlyOpNodes(0), mIsVisible(1), mHasShadowLod(0), mUseShadowLod(0), mSkipTextures(0), mReloadTextures(0),
       mKeepFirstLod(0), mHasMaterialAnimation(0) {
     mBoundCenter.Set(0.0f, 0.0f, 0.0f);
     mBoundRadius = 0.0f;
@@ -792,7 +792,7 @@ void ModelBase::DrawMeshes(RenderManager* pParam) {
     }
     ModelDraw draw(&lod->mHandle, &pose.mMtx, mDrawMtx, pose.mNodeMtx.GetData(), &pose.mColor, materialSet, materialNo,
                    GetBoundSphere(), remap, mAttributes, GetScene(), mProjectEffect.get(), mSwapParamPack);
-    draw.SetNodeVisible(mNodeVisible.GetData(), mUnk20F_80);
+    draw.SetNodeVisible(mNodeVisible.GetData(), mOnlyOpNodes);
     if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->mKind == 3) {
         draw.mMaterialVisible = 0;
     } else {
@@ -1169,7 +1169,7 @@ void ModelBase::LoadShadowModel(const char* name) {
     mShadowLod.LoadRequest(name, 0.0f);
 }
 
-void ModelBase::AddLod(const char* name, const char* arg1, float distance) {
+void ModelBase::AddLod(const char* name, const char* material, float distance) {
     mLod[mLodNum++].LoadRequest(name, distance);
 }
 
@@ -1385,14 +1385,14 @@ const ModelNodeVariation* ModelBase::GetNodeVariation(const char* name) const {
     return 0;
 }
 
-void ModelBase::SetMaterialColor(const char* name, const Color& a, const Color& b, const Color& c) {
+void ModelBase::SetMaterialColor(const char* name, const Color& matColor, const Color& specColor, const Color& ambColor) {
     unsigned int crc = crc32(name);
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
         Material* material = mMaterialSet.mMaterials[i];
         if (material->mNameCrc == crc) {
-            material->SetMatColor(ToGXColor(a));
-            material->SetSpecColor(ToGXColor(b));
-            material->SetAmbColor(ToGXColor(c));
+            material->SetMatColor(ToGXColor(matColor));
+            material->SetSpecColor(ToGXColor(specColor));
+            material->SetAmbColor(ToGXColor(ambColor));
         }
     }
 }
@@ -1474,9 +1474,9 @@ void ModelBase::SetBrightness(int brightness) {
     }
 }
 
-void ModelBase::SetTextureTrans(float a, float b) {
+void ModelBase::SetTextureTrans(float u, float v) {
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
-        mMaterialSet.mMaterials[i]->SetTextureTrans(a, b);
+        mMaterialSet.mMaterials[i]->SetTextureTrans(u, v);
     }
 }
 
@@ -1746,10 +1746,10 @@ void Model::UpdatePBones() {
     mPBoneForceTime--;
 }
 
-void Model::SetPBoneForce(Vector3& direction, float a, float b, int time) {
+void Model::SetPBoneForce(Vector3& direction, float max, float min, int time) {
     mPBoneForceDir = direction.GetNormalize();
-    mPBoneForceMax = a;
-    mPBoneForceMin = b;
+    mPBoneForceMax = max;
+    mPBoneForceMin = min;
     mPBoneForceTime = time;
 }
 
@@ -1809,7 +1809,7 @@ void Model::CreateMotionDBHandles() {
     }
 }
 
-void Model::SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int arg6) {
+void Model::SetMotion(int set, int motionNo, float frame, int loop, int force, float blendSpeed, int movesEyes) {
     if (force || motionNo != mMotionSets[set].mMotionNo) {
         mMotionSets[set].mPrevMotion = mMotionSets[set].mMotion;
         mMotionSets[set].mPrevFrame = mMotionSets[set].mFrame;
@@ -1821,7 +1821,7 @@ void Model::SetMotion(int set, int motionNo, float frame, int loop, int force, f
             mMotionSets[set].mBlend = frame;
             mMotionSets[set].mLoop = loop != 0;
             mMotionSets[set].mBlendSpeed = blendSpeed;
-            mMotionSets[set].mMovesEyes = arg6 != 0;
+            mMotionSets[set].mMovesEyes = movesEyes != 0;
         } else {
             mMotionSets[set].mMotion = 0;
         }
@@ -1913,7 +1913,7 @@ int Model::UpdateMotion(int step) {
                             int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
                             int curveNo = mMotionDBHandles[set->mMotionNo].mCurveNos[nodeNo];
                             if (curveNo >= 0) {
-                                motion->CalcNode(&result[nodeNo], curveNo, mNodeLastFrames[nodeNo].mUnk00, set->mFrame);
+                                motion->CalcNode(&result[nodeNo], curveNo, mNodeLastFrames[nodeNo].mLastFrames, set->mFrame);
                             }
                         }
                     }
@@ -1931,7 +1931,7 @@ int Model::UpdateMotion(int step) {
                             int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
                             int curveNo = mMotionDBHandles[set->mMotionNo].mCurveNos[nodeNo];
                             if (curveNo >= 0) {
-                                motion->CalcNode(&buffer[nodeNo], curveNo, mNodeLastFrames[nodeNo].mUnk00, set->mFrame);
+                                motion->CalcNode(&buffer[nodeNo], curveNo, mNodeLastFrames[nodeNo].mLastFrames, set->mFrame);
                             }
                         }
                     }
@@ -2127,9 +2127,9 @@ void Model::UpdateMotionNode(int nodeNo, int siblings, int overwrite, const Mode
         int curveNo = mMotionDBHandles[set->mMotionNo].mCurveNos[bufferNo];
         if (curveNo >= 0) {
             if (overwrite) {
-                set->mMotion->CalcNode(&mMotionBuffers[bufferNo], curveNo, mNodeLastFrames[bufferNo].mUnk00, set->mFrame);
+                set->mMotion->CalcNode(&mMotionBuffers[bufferNo], curveNo, mNodeLastFrames[bufferNo].mLastFrames, set->mFrame);
             } else {
-                set->mMotion->CalcNode(&buffer, curveNo, mNodeLastFrames[bufferNo].mUnk00, set->mFrame);
+                set->mMotion->CalcNode(&buffer, curveNo, mNodeLastFrames[bufferNo].mLastFrames, set->mFrame);
                 BlendMotionBuffer(&mMotionBuffers[bufferNo], 1, &mMotionBuffers[bufferNo], &buffer, set->mBlend);
             }
         }
@@ -2230,15 +2230,15 @@ void Model::UpdateNodeMotions(int step) {
                 const NodeChunk* node = chunk->mNodes[j];
                 int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
                 if (overwrite) {
-                    motion->CalcNodeByCrc(&mMotionBuffers[nodeNo], node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00, set->mFrame);
+                    motion->CalcNodeByCrc(&mMotionBuffers[nodeNo], node->mNameCrc, mNodeLastFrames[nodeNo].mLastFrames, set->mFrame);
                 } else {
                     buffer.mFlags = 0;
-                    if (motion->CalcNodeByCrc(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00, set->mFrame)) {
+                    if (motion->CalcNodeByCrc(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mLastFrames, set->mFrame)) {
                         CompleteMotionBuffer(&mMotionBuffers[nodeNo], node);
                         CompleteMotionBuffer(&buffer, node);
                         if (set->mPrevMotion != 0 && set->mPrevBlend > 0.0f) {
                             prevBuffer.mFlags = 0;
-                            if (set->mPrevMotion->CalcNodeByCrc(&prevBuffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00,
+                            if (set->mPrevMotion->CalcNodeByCrc(&prevBuffer, node->mNameCrc, mNodeLastFrames[nodeNo].mLastFrames,
                                                                 set->mPrevFrame)) {
                                 CompleteMotionBuffer(&prevBuffer, node);
                                 BlendMotionBuffer(&mMotionBuffers[nodeNo], 1, &mMotionBuffers[nodeNo], &prevBuffer,
@@ -2268,7 +2268,7 @@ void Model::UpdateNodeMotions(int step) {
                 const NodeChunk* node = chunk->mNodes[j];
                 int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
                 buffer.mFlags = 0;
-                if (set->mPrevMotion->CalcNodeByCrc(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mUnk00,
+                if (set->mPrevMotion->CalcNodeByCrc(&buffer, node->mNameCrc, mNodeLastFrames[nodeNo].mLastFrames,
                                                     set->mPrevFrame)) {
                     CompleteMotionBuffer(&mMotionBuffers[nodeNo], node);
                     CompleteMotionBuffer(&buffer, node);

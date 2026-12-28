@@ -286,8 +286,8 @@ public:
     // Condition for the search of a session, sizeof 0x24. The name is descriptive.
     struct SessionKey {
         SessionKey() : mType(0), mFlags(0) {}  // 0x80508CC8, destructor 0x804DBC84
-        SessionKey(const char* key, int number, int a)  // inlined in 0x804DB478
-            : mKey(key), mType(2), mNumber(number), mFlags(a) {}
+        SessionKey(const char* key, int number, int flags)  // inlined in 0x804DB478
+            : mKey(key), mType(2), mNumber(number), mFlags(flags) {}
 
         std::basic_string<char> mKey;     // +0x00
         unsigned int mType;               // +0x0C: 1 text, 2 number, 0 for the end of the list
@@ -314,7 +314,7 @@ public:
     struct Callbacks : SessionArgument {
         Callbacks()
             : mWithoutFriends(0), mUnk04(0), mReceive(0), mSetting(0), mEvaluate(0), mAccept(0), mLoadFriends(0), mSaveFriends(0), mIsSaveBusy(0),
-              mUnk24(0) {}
+              mGetSaveError(0) {}
 
         typedef int (*ReceiveFunc)(unsigned int id, const unsigned char* data, unsigned int size);
         typedef int (*SettingFunc)(UserSetting* setting, int write);
@@ -332,7 +332,7 @@ public:
         SaveFunc mLoadFriends;  // +0x18, 0x804F7ECC
         SaveFunc mSaveFriends;  // +0x1C, 0x804F7EF4
         StateFunc mIsSaveBusy;  // +0x20, 0x804F7F1C
-        StateFunc mUnk24;       // +0x24, 0x804F7F38
+        StateFunc mGetSaveError;  // +0x24, 0x804F7F38: error of the save data, 0 for none
     };
 
     static Manager* Instance() { return gNetManager; }   // 0x804D1698
@@ -457,7 +457,7 @@ public:
     float GetDownRateMax() const { return mProfiler.GetRate(mProfiler.mReceived.mMax, 3); }
     int IsDebugConnection() const { return mTimeoutDisabled; }   // inlined in 0x804F7F58
     void ClearErrors() { mErrors.clear(); }                      // 0x804D5FF0
-    void SetJoinLocked(int a) { mJoinLocked = a; }               // 0x804D6164
+    void SetJoinLocked(int locked) { mJoinLocked = locked; }     // 0x804D6164
     int GetIsProcessing() const { return mIsProcessing; }  // 0x804D6224
     int GetPlayerMax() const { return mPlayerMax; }              // 0x804D6204
     int GetMatchType() const { return mMatchType; }              // inlined in 0x8050CFCC
@@ -476,15 +476,15 @@ public:
             mSearchKeys[i].mType = 0;
         }
     }
-    void SetKey(int index, const char* name, int value, int a) { mSearchKeys[index] = SessionKey(name, value, a); }
+    void SetKey(int index, const char* name, int value, int flags) { mSearchKeys[index] = SessionKey(name, value, flags); }
     void SetConnectType(int value) { mConnectType = value; }
     void SetPlayerMax(int value) { mPlayerMax = value; }
     void SetInternet(int internet) { mIsLan = internet == 0; }
     void SetLanPlayerNum(int value) { mLanPlayerNum = value; }
     const SessionKey& GetKey(int index) const { return mSearchKeys[index]; }  // inlined in 0x804EDB10
-    void BeginJoining(int a) {  // inlined in 0x804EDCD0
+    void BeginJoining(int timeout) {  // inlined in 0x804EDCD0
         mJoiningNum++;
-        mJoiningTimeout = a;
+        mJoiningTimeout = timeout;
     }
     int* GetProfilerTimer() { return &mProfilerTimer; }
     unsigned int* GetHostUpdateTimer() { return &mHostUpdateTimer; }

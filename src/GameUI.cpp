@@ -2513,7 +2513,7 @@ void GameUI::UpdateScreen() {
     GameUI::Order()->ClearAccessPoints();
 }
 
-void GameUI::DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int a) {
+void GameUI::DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int targetChanged) {
     BattleCharaTask* fromChara = static_cast<BattleCharaTask*>(from);
     BattleCharaTask* toChara = static_cast<BattleCharaTask*>(to);
     atn::Vector3 start = fromChara->GetHateLinePosition();
@@ -2532,7 +2532,7 @@ void GameUI::DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int a) {
     if (mIsTacViewEffShown == 0) {
         effect->mLastEnd = end;
         effect->mMoveRate = 0.0f;
-    } else if (a != 0) {
+    } else if (targetChanged != 0) {
         effect->mMoveRate = 1.0f;
         mSoundFlags |= 0x2000;
     }
@@ -3051,7 +3051,7 @@ void GameUI::UpdateBattleLayouts() {
     mResultFrame++;
 }
 
-void GameUI::UpdateTacViewCursor(int visible, int a) {
+void GameUI::UpdateTacViewCursor(int visible, int hideNames) {
     if (mIsBattleLoaded == 0) {
         return;
     }
@@ -3242,7 +3242,7 @@ void GameUI::UpdateTacViewCursor(int visible, int a) {
         }
     }
 
-    if (a == 0) {
+    if (hideNames == 0) {
         UpdateEnemyNames();
     }
     UpdateSkillAreaNames();
@@ -4081,7 +4081,7 @@ void GameUI::SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index) {
             isShown = isShown && (isBattle != 0 || (player->HasMainArms() && !isHidden));
         }
     } else if (mode != 2) {
-        if (ChaseManager::sInstance == 0 || ChaseManager::sInstance->GetState() == ChaseManager::STATE_0) {
+        if (ChaseManager::sInstance == 0 || ChaseManager::sInstance->GetState() == ChaseManager::STATE_STOPPED) {
             if (player != 0) {
                 isShown = isShown && (isBattle != 0 || (player->HasMainArms() && !isHidden) || MP::Manager2::Instance() != 0);
             }
@@ -4490,7 +4490,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
     }
 }
 
-void GameUI::DrawCountDown(int type, int time, atn::Vector3 position, int count, int a) {
+void GameUI::DrawCountDown(int type, int time, atn::Vector3 position, int count, int isAlt) {
     if (mMagicPointNum >= 10) {
         return;
     }
@@ -4531,7 +4531,7 @@ void GameUI::DrawCountDown(int type, int time, atn::Vector3 position, int count,
         color = mCountDownColor1;
     } else if (type == 2) {
         hasPoints = 1;
-        if (a != 0) {
+        if (isAlt != 0) {
             color = mCountDownColor2Alt;
         } else {
             color = mCountDownColor2;
@@ -4575,7 +4575,7 @@ void GameUI::DrawCountDown(int type, int time, atn::Vector3 position, int count,
     if (speed->GetTimer() >= 15.0f) {
         speed->SetTimer(14.0f);
     }
-    if (a != 0) {
+    if (isAlt != 0) {
         giga->MeltTask();
         giga->SetVariableFloat("colOn", 0.0f);
         giga->SetVariableFloat("colR", 50.0f);
@@ -4718,11 +4718,11 @@ static ActionIcon sGimmickActionIcons[] = {
     {0, 6, 186, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
 };
 
-void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int a) {
+void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int isReaction) {
     if (Config::Order()->mUI.mShowActionIcon == 0) {
         return;
     }
-    if (a == 0 && (help->mAction == 6 || help->mAction == 12 || help->mAction == 9)) {
+    if (isReaction == 0 && (help->mAction == 6 || help->mAction == 12 || help->mAction == 9)) {
         return;
     }
 
@@ -4951,11 +4951,11 @@ void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp
     }
 }
 
-void GameUI::OpenMessage(const GameMessage* message, int a, float time) {
+void GameUI::OpenMessage(const GameMessage* message, int time, float priority) {
     if (message != 0 && mTextMessageWindow != 0) {
         mTextMessageWindow->mNextMessages.clear();
         mTextMessageWindow->SetEndFlag();
-        mTextMessageWindow->Open(*message, a, time);
+        mTextMessageWindow->Open(*message, time, priority);
         mSpeaker = 0;
     }
 }
@@ -5258,14 +5258,14 @@ bool GameUI::IsSlowed(CharaTask* chara) {
     return false;
 }
 
-void GameUI::SetHateMark(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset, int a) {
+void GameUI::SetHateMark(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset, int isWhite) {
     if (anime == 0 || chara == 0) {
         return;
     }
 
     SetHateMarkPosition(anime, chara, offset);
     atn::Color color;
-    if (a != 0) {
+    if (isWhite != 0) {
         color = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
     } else if (chara->mStatus.IsJobMagic()) {
         color = atn::Color(Config::Order()->mHate.mLineColorMagic);

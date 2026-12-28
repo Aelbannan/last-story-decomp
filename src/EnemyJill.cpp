@@ -298,7 +298,7 @@ inline void EnemyJill::SetAction(int mode) {
     mActionMode = mode;
 }
 
-void EnemyJill::Damaged(AttackInfo& info, int a) {
+void EnemyJill::Damaged(AttackInfo& info, int unused) {
     switch (mActionMode) {
         case 20:
         case 15:
@@ -311,7 +311,7 @@ void EnemyJill::Damaged(AttackInfo& info, int a) {
             }
             break;
     }
-    EnemyTask::Damaged(info, a);
+    EnemyTask::Damaged(info, unused);
     mAttackHit = 0;
     mDamagedCount++;
     if (mCtrlMode == CONTROL_MODE_PROGRAM &&

@@ -330,7 +330,7 @@ void Em202SpiderBase::Draw() {
     DrawRegister();
 }
 
-void Em202SpiderBase::Damaged(AttackInfo& info, int a) {
+void Em202SpiderBase::Damaged(AttackInfo& info, int unused) {
     if (!mStatus.IsDefenseDown() && mActionMode != ACTION_MODE_GUARDED) {
         if (mActionMode == ACTION_MODE_NEEDLE) {
             info.mForce = atn::constant::VEC3_ZERO;
@@ -386,7 +386,7 @@ void Em202SpiderBase::StartAppear(const atn::Vector3& position, const atn::Vecto
     StartJump(position, offset);
 }
 
-void Em202SpiderBase::StartGuarded(int a) {
+void Em202SpiderBase::StartGuarded(int noPush) {
     ResetAction();
     mActionMode = ACTION_MODE_GUARDED;
     SetControlMode(CONTROL_MODE_PROGRAM);

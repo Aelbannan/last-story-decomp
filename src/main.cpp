@@ -39,7 +39,7 @@
 #include "db/Database.h"
 #include "main.h"
 
-// The original names are unknown.
+// The names are descriptive.
 atn::Task* gRootTask;         // parent of the tasks that always exist
 SystemProfiler* gSystemProfiler;
 

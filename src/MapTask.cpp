@@ -632,7 +632,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int update) {
     } while (csv.NextLine());
 }
 
-void MapTask::SetCameraLevel(int level, int frames, int b, const gs::CameraBox* box) {
+void MapTask::SetCameraLevel(int level, int frames, int cameraKind, const gs::CameraBox* box) {
     mCameraLevel = level;
     if (frames >= 0) {
         mCameraFadeFrame = frames;
@@ -644,9 +644,9 @@ void MapTask::SetCameraLevel(int level, int frames, int b, const gs::CameraBox* 
         camera.ReadParams(mCameraFile.GetBuffer(), mCameraFile.GetSize(), level, frames);
     }
     camera.mCameraBox = box;
-    if (b == 1) {
+    if (cameraKind == 1) {
         camera.SetRestoreMode(10);
-    } else if (b == 2) {
+    } else if (cameraKind == 2) {
         camera.SetRestoreMode(11);
     } else {
         camera.SetRestoreMode(0);

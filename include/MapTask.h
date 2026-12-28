@@ -80,7 +80,7 @@ public:
     void SetPartsScenes();  // 0x8049E480, name descriptive: gives the parts the scenes of the current area
     void ReadMapFile();  // 0x8049ED90, name descriptive: sets the render settings back and reads the map file
     // Loads the camera settings of a level; a negative second argument keeps the last one.
-    void SetCameraLevel(int level, int frames, int b, const gs::CameraBox* box);  // 0x804A04AC, name descriptive
+    void SetCameraLevel(int level, int frames, int cameraKind, const gs::CameraBox* box);  // 0x804A04AC, name descriptive
     // Freezes the parts that hide the view from the position, or melts all of them.
     void SetHidingPartsVisible(int show, const atn::Vector3& position);  // 0x804A0580, name descriptive
     MapLocatorInstance* FindLocator(const std::string& name);  // 0x804A0614, name descriptive, 0 if there is none
@@ -103,10 +103,10 @@ public:
     void AddParts(MapPartsBase* part);
     void DeleteParts(MapPartsBase* part);
 
-    // Weak functions in the game, names unknown.
+    // Weak functions in the game, the names are descriptive.
     bool IsCameraLevelChanged() const { return mCameraLevel != mDefaultCameraLevel; }  // inlined in 0x803C1CAC; the name is descriptive
     int GetCameraLevel() const { return mCameraLevel; }             // 0x80339F7C
-    void SetDefaultCameraLevel(int a) { mDefaultCameraLevel = a; }  // 0x80339F84
+    void SetDefaultCameraLevel(int level) { mDefaultCameraLevel = level; }  // 0x80339F84
     int IsRenderLocked() const { return mIsRenderLocked; }          // inlined in 0x8049DEE4; the name is descriptive
 
     int mType;                                       // +0x048: 0 wd, 1 tw, 2 dg, 3 and 4 mp

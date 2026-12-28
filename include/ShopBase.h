@@ -178,7 +178,7 @@ public:
     int mCount;                                      // +0x25B24, 0x8057F3F0: chosen number
     int mCountMax;                                   // +0x25B28, 0x8057F3F4: largest number
     atn::D2A_Task* mMaterialCount;                   // +0x25B2C, /data/d2anime/shop_material_count.d2a
-    std::vector<BoughtItem> mBoughtItems;            // +0x25B30, destroyed at 0x8057F838, element type unknown
+    std::vector<BoughtItem> mBoughtItems;            // +0x25B30, destroyed at 0x8057F838: what the player has bought
     int mIsTownOpened;                               // +0x25B3C, 0x8057F404: the shop has opened the pictures of the town
     int mIsActive;                                   // +0x25B40, 0x8057F408: 0 once the player leaves the shop
     atn::MotionSetRefHolder mPreload;                // +0x25B44, set by 0x80470364, released by 0x80470528

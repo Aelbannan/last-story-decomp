@@ -203,7 +203,7 @@ public:
 
 }  // namespace Event
 
-// Description of one type of action, sizeof 0x28 (table 0x80775208). The name is not known.
+// Description of one type of action, sizeof 0x28 (table 0x80775208). The name is descriptive.
 struct ActionType {
     // One text of a parameter that is a selection.
     struct Selection {
@@ -234,7 +234,7 @@ struct ActionType {
 };
 
 // Default value of a parameter as it is kept in ActionType::Param, for the tables. The start-up code of the tables copies the
-// bits of a float through the stack (0x800084D8). The name is not known.
+// bits of a float through the stack (0x800084D8). The name is descriptive.
 template <class T>
 inline int ToParamDefault(T value) {
     union {

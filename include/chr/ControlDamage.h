@@ -45,7 +45,7 @@ private:
 // Vtable 0x8077FF18. sizeof 0x40 (operator new in 0x8018F254).
 class ControlKnockdown : public ControlBase {
 public:
-    ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int b);  // 0x801AD34C
+    ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int hitGimmick);  // 0x801AD34C
     virtual int Execute();  // slot 1, 0x801ADC14
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AE4E8
     virtual void Cancel();  // slot 5, 0x801AE6D4
@@ -114,7 +114,7 @@ private:
 // Vtable 0x8077FCC0.
 class ControlGuarded : public ControlBase {
 public:
-    ControlGuarded(CharaTask* owner, int a);  // 0x801AF888
+    ControlGuarded(CharaTask* owner, int noPush);  // 0x801AF888
     virtual int Execute();  // slot 1, 0x801AF97C
 
 private:

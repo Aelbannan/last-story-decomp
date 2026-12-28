@@ -21,10 +21,10 @@ public:
     virtual bool Query();                           // slot 1  0x802477FC
     virtual void LoopExecute();                     // slot 2  0x802478C4
     virtual void Draw();                            // slot 3  0x80247C08
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80247C1C
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80247C1C
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80247C60
 
-    // Names unknown or descriptive.
+    // The names are descriptive.
     void SaveDraggedChara(CharaTask* chara);                        // 0x80247C68, name descriptive
     void UpdateSearch();                                            // 0x80247DA4, name descriptive
     void UpdateDrag();                                              // 0x80247FB0, name descriptive

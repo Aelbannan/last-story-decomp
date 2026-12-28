@@ -304,7 +304,7 @@ void SetMaterial(const MeshChunk* mesh, const Material* material, const Scene* s
                           (GXTevColorChan)material->GetChannel().a);
     // The reflection turns the triangles around.
     if (RenderManager::instance_->mKind == 4 && material->IsCullBack() == 1) {
-        device->SetRenderState(STATE_TYPE_6, 2);
+        device->SetRenderState(STATE_TYPE_CULL_BACK, 2);
     }
     GraphicsDevice::instance_->ApplyRenderStates();
 }
@@ -479,10 +479,10 @@ void SetShadowMaterial(const MeshChunk* mesh, const Material* material, const Sh
     GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_CLAMP, GX_AF_NONE);
     GraphicsDevice* device = GraphicsDevice::instance_;
     if (alphaTest) {
-        device->SetRenderState(STATE_TYPE_3, 1);
-        device->SetRenderState(STATE_TYPE_0, 1);
-        device->SetRenderState(STATE_TYPE_1, GX_GREATER);
-        device->SetRenderState(STATE_TYPE_2, 0x40);
+        device->SetRenderState(STATE_TYPE_BLEND, 1);
+        device->SetRenderState(STATE_TYPE_ALPHA_TEST, 1);
+        device->SetRenderState(STATE_TYPE_ALPHA_FUNC, GX_GREATER);
+        device->SetRenderState(STATE_TYPE_ALPHA_REF, 0x40);
         device->ApplyRenderStates();
         const MaterialTexture* texture = material->GetTextureByType(3);
         if (texture == 0) {
@@ -511,8 +511,8 @@ void SetShadowMaterial(const MeshChunk* mesh, const Material* material, const Sh
             GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTTEXMTX0);
         }
     } else {
-        device->SetRenderState(STATE_TYPE_3, 0);
-        device->SetRenderState(STATE_TYPE_0, 0);
+        device->SetRenderState(STATE_TYPE_BLEND, 0);
+        device->SetRenderState(STATE_TYPE_ALPHA_TEST, 0);
         device->ApplyRenderStates();
         GXSetNumTevStages(1);
         GXSetNumTexGens(0);
@@ -731,9 +731,9 @@ void DrawElement(const DeferredMeshCommand* element, float distance) {
         SetMaterial(mesh, material, scene, element->mColor);
         if ((flags & 0x20) == 0x20 && (element->mProjection->mFlags & 2)) {
             GraphicsDevice* device = GraphicsDevice::instance_;
-            device->SetRenderState(STATE_TYPE_0, 1);
-            device->SetRenderState(STATE_TYPE_1, GX_GREATER);
-            device->SetRenderState(STATE_TYPE_2, 0xC0);
+            device->SetRenderState(STATE_TYPE_ALPHA_TEST, 1);
+            device->SetRenderState(STATE_TYPE_ALPHA_FUNC, GX_GREATER);
+            device->SetRenderState(STATE_TYPE_ALPHA_REF, 0xC0);
             device->ApplyRenderStates();
         }
         CoverageMap* light = element->mLight;
@@ -765,7 +765,7 @@ void DrawElement(const DeferredMeshCommand* element, float distance) {
     }
     if (sDepthPass) {
         GraphicsDevice* device = GraphicsDevice::instance_;
-        device->SetRenderState(STATE_TYPE_11, 0);
+        device->SetRenderState(STATE_TYPE_UPDATE, 0);
         device->SetZMode(1, 2, true);
         device->ApplyRenderStates();
         for (int i = 0; i < mesh->mSubMeshNum; i++) {

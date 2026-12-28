@@ -151,7 +151,7 @@ void Em002_01BlackSkelton::Draw() {
     }
 }
 
-void Em002_01BlackSkelton::Damaged(AttackInfo& info, int a) {
+void Em002_01BlackSkelton::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_NORMAL || mActionMode == ACTION_MODE_STONE || mActionMode == ACTION_MODE_PARALYZED) {
         return;
     }

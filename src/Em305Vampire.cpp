@@ -20,10 +20,10 @@
 #include "gmk/ScriptParam.h"
 #include "gs/NpcSetPoint.h"
 
-static inline void ChangeMusic(int no, int a) {
+static inline void ChangeMusic(int no, int enableAiTarget) {
     if (gManager2 != 0) {
         gManager2->ShowNotice(no);
-        gManager2->fn_804DA4A4(a);
+        gManager2->fn_804DA4A4(enableAiTarget);
     }
 }
 
@@ -95,7 +95,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mSpdUpWait(0),
       mSilverArrowCount(1) {
     mBoss = 1;
-    mUnk12A5_20 = 1;
+    mNoMagicCircle = 1;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mDoorRoutes.clear();
     mWeakenRoute.clear();
@@ -290,7 +290,7 @@ void Em305Vampire::Draw() {
     DrawRegister();
 }
 
-void Em305Vampire::Damaged(AttackInfo& info, int a) {
+void Em305Vampire::Damaged(AttackInfo& info, int unused) {
     if (info.mSkill->mId == 10000) {
         ApplyDamage(info);
         DamagedSub(info);

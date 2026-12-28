@@ -367,11 +367,11 @@ float CharaPointMove::GetDistance() const {
     return -1.0f;
 }
 
-void CharaPointMove::Stop(int keepHide, int keepGuard, int c) {
+void CharaPointMove::Stop(int keepHide, int keepGuard, int keepChant) {
     mNextPosition = mOwner->mPosition;
     mMoveVector = atn::constant::VEC3_ZERO;
     if (mOwner->IsLiving()) {
-        mOwner->ResetControl(keepHide, keepGuard, c);
+        mOwner->ResetControl(keepHide, keepGuard, keepChant);
     }
     mIsStopped = 1;
     if (!mOwner->mHide && mDestKind == 1) {

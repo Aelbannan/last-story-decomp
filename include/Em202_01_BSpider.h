@@ -28,9 +28,9 @@ public:
     virtual bool Query();                           // slot 1  0x8026FECC
     virtual void LoopExecute();                     // slot 2  0x8026FFE4
     virtual void Draw();                            // slot 3  0x80270500
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80270774
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13 0x80270774
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802709E0
-    virtual void StartGuarded(int a);               // slot 29 0x80271074
+    virtual void StartGuarded(int noPush);          // slot 29 0x80271074
     virtual void ControlDead();                     // slot 57 0x80271654
 
     void UpdateMove();                             // 0x80270B8C, name descriptive: moves the spider

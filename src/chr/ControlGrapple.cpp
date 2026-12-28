@@ -75,7 +75,7 @@ boost::function<void()> ControlGrapple::GetNextFunc() const {
     return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);
 }
 
-ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(owner), mHolder(a), mRestSwingCount(60) {
+ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* holder) : ControlBase(owner), mHolder(holder), mRestSwingCount(60) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLED);
     mOwner->ClearChant();
     if (mOwner->GetCrouch() != 0) {
@@ -161,7 +161,7 @@ int ControlGrappleThrown::Execute() {
     return 0;
 }
 
-ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* a) : ControlBase(owner), mUnk08(a) {
+ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* holder) : ControlBase(owner), mUnk08(holder) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_GRAPPLED_THROW);
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);

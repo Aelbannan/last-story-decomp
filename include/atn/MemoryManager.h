@@ -26,9 +26,9 @@ public:
     // Allocates from the normal heap and then from the spare one (+0x168). The name is descriptive.
     unsigned char* Alloc(unsigned long size, unsigned long align, MemoryTag tag, const char* file,
                          const char* func, int line);  // 0x800838B8
-    // 0x800839EC. The file, function and line are empty in the game; the last argument is not known.
+    // 0x800839EC. The file, function and line are empty in the game. allowFail: returns 0 if there is no memory; the game does that in any case.
     unsigned char* AllocFromMem2(unsigned long size, unsigned long align, MemoryTag tag, const char* file, const char* func,
-                                 int line, int arg6);
+                                 int line, int allowFail);
     void Free(void* block);            // 0x80083AD4
 
     // Inlined in 0x8036BC40, the names are descriptive.
@@ -38,8 +38,8 @@ public:
 
     // Sets the two values that the array operator new gives to 0x800838B8 (0x800846FC); called around the allocation of
     // many small arrays. 0x803C5FC4, name descriptive.
-    void SetAllocMode(int a, int align) {
-        mMem2First = a;
+    void SetAllocMode(int mem2First, int align) {
+        mMem2First = mem2First;
         mDefaultAlign = align;
     }
     // Sets them back, 0x803C5FD0, name descriptive.
@@ -70,7 +70,7 @@ public:
 // Sets the two values for the time it exists. Used in 0x800BD9C0; the name is descriptive.
 class MemoryScope {
 public:
-    MemoryScope(int a, int align);  // 0x80083F50
+    MemoryScope(int mem2First, int align);  // 0x80083F50
     ~MemoryScope();                 // 0x80084110
 };
 

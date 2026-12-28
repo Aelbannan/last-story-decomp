@@ -113,9 +113,9 @@ void SortByDepth(DrawItem** buckets, T* items, int num, int bucketNum, float max
 // Test and writing of the depth. The name is descriptive.
 static inline void SetDepthState(unsigned int flags) {
     GraphicsDevice* device = GraphicsDevice::instance_;
-    device->SetRenderState(STATE_TYPE_8, (flags & DRAW_NO_DEPTH_TEST) == 0);
-    device->SetRenderState(STATE_TYPE_9, 2);
-    device->SetRenderState(STATE_TYPE_10, (flags & DRAW_NO_DEPTH_WRITE) == 0);
+    device->SetRenderState(STATE_TYPE_DEPTH_TEST, (flags & DRAW_NO_DEPTH_TEST) == 0);
+    device->SetRenderState(STATE_TYPE_DEPTH_FUNC, 2);
+    device->SetRenderState(STATE_TYPE_DEPTH_WRITE, (flags & DRAW_NO_DEPTH_WRITE) == 0);
 }
 
 // Blending and textures of a strip. The name is descriptive.
@@ -245,7 +245,7 @@ void DrawModelsAndStrips() {
         state.mDepthWrite = 1;
         state.mUpdate = 3;
         GraphicsDevice::instance_->SetRenderStates(state);
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetBlend(4, 5);
         GXSetNumChans(1);
         GXSetNumTexGens(1);
@@ -506,10 +506,10 @@ void UpdateEffects(NB_EFF_DIRECTOR* director, float step) {
     director->UpdateEfps(step);
 }
 
-void DrawEffects(NB_EFF_DIRECTOR* director, int arg1) {
+void DrawEffects(NB_EFF_DIRECTOR* director, int drawGroup) {
     GraphicsDevice::instance_->SetBlendMode(0);
     ClearDrawLists();
-    director->DrawParticles(arg1);
+    director->DrawParticles(drawGroup);
     DrawModelsAndStrips();
     DrawScreenStrips();
     GraphicsDevice::instance_->SetBlendMode(0);
@@ -593,7 +593,7 @@ void AddStrip(int num, const Vertex* vertices, const Texture* texture, const Tex
 }
 
 void AddModel(const Matrix3x4* matrix, ModelBase* model, const Color* color, unsigned int flags,
-                            const float* arg4, const Matrix3x4* view, Scene* scene) {
+                            const float* textureTrans, const Matrix3x4* view, Scene* scene) {
     if (sModelNum >= sModelMax) {
         return;
     }
@@ -615,8 +615,8 @@ void AddModel(const Matrix3x4* matrix, ModelBase* model, const Color* color, uns
         item->mColor.a = color->a * MIN(1.0f, rate);
     }
     item->mFlags = flags;
-    item->mTextureTrans[0] = arg4[0];
-    item->mTextureTrans[1] = arg4[1];
+    item->mTextureTrans[0] = textureTrans[0];
+    item->mTextureTrans[1] = textureTrans[1];
     item->mScene = scene;
     if (sModelMinDepth > depth) {
         sModelMinDepth = depth;

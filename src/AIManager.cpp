@@ -1076,21 +1076,21 @@ int AIManager::HasNoSkillEffect(const CharaTask* chara) {
     return 1;
 }
 
-int AIManager::FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int c,
+int AIManager::FindMovePointInDirection(const CharaTask* chara, float angle, float minLength, float maxLength, int minWeight,
                                         int d) {
     if (chara != 0) {
-        int b = 0;
+        int baseAreaId = 0;
         if ((chara->mAIData.mActionFlag & 2) == 2) {
-            b = chara->mAIData.mBaseAreaID;
+            baseAreaId = chara->mAIData.mBaseAreaID;
         }
-        return FindMovePointInDirection(chara->mPosition, chara->mRotation.y, chara->mAIData.mAreaID, angle, minLength, maxLength, b, c,
+        return FindMovePointInDirection(chara->mPosition, chara->mRotation.y, chara->mAIData.mAreaID, angle, minLength, maxLength, baseAreaId, minWeight,
                                         d, chara->GetColliMask(), 1);
     }
     return 0;
 }
 
-int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rotationY, int a, float angle,
-                                        float minLength, float maxLength, int b, int c, int d, unsigned int colliMask, int checkWay) {
+int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rotationY, int areaId, float angle,
+                                        float minLength, float maxLength, int baseAreaId, int minWeight, int d, unsigned int colliMask, int checkWay) {
     GameScene* scene = GameTask::instance_->GetScene();
     int result = 0;
     if (scene != 0) {
@@ -1106,7 +1106,7 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
         int weight = 0;
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             const gs::MovePoint& point = scene->mMovePointList[no - 1];
-            if (point.mEnable != 0 && (a <= 0 || point.mAreaID == a)) {
+            if (point.mEnable != 0 && (areaId <= 0 || point.mAreaID == areaId)) {
                 weight += point.mWeight;
                 if (weight > 0) {
                     break;
@@ -1114,7 +1114,7 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
             }
         }
         if (weight <= 0) {
-            c = -1;
+            minWeight = -1;
         }
 
         int points[256];
@@ -1130,16 +1130,16 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
             if (scene->GetNextPoint(start, no) <= 0) {
                 continue;
             }
-            if (point.mWeight < c) {
+            if (point.mWeight < minWeight) {
                 continue;
             }
             if (d >= 0 && point.mUnk18 != d) {
                 continue;
             }
-            if (a > 0 && point.mAreaID != a) {
+            if (areaId > 0 && point.mAreaID != areaId) {
                 continue;
             }
-            if (b > 0 && point.mUnk24 != b) {
+            if (baseAreaId > 0 && point.mBaseAreaID != baseAreaId) {
                 continue;
             }
             atn::Vector3 pointDirection;
@@ -1158,7 +1158,7 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
         }
 
         if (count > 0) {
-            if (c >= 0) {
+            if (minWeight >= 0) {
                 int total = 0;
                 for (int i = 0; i < count; i++) {
                     total += scene->mMovePointList[points[i] - 1].mWeight;
@@ -1180,8 +1180,8 @@ int AIManager::FindMovePointInDirection(const atn::Vector3& position, float rota
     return result;
 }
 
-int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int a, float angle, float minLength,
-                                        float maxLength, int b, int c) {
+int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position, float rotationY, int areaId, float angle, float minLength,
+                                        float maxLength, int baseAreaId, int minWeight) {
     GameScene* scene = GameTask::instance_->GetScene();
     int result = 0;
     if (scene != 0) {
@@ -1198,7 +1198,7 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
         int weight = 0;
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
             const gs::MovePoint& point = scene->mMovePointList[no - 1];
-            if (point.mEnable != 0 && (a <= 0 || point.mAreaID == a)) {
+            if (point.mEnable != 0 && (areaId <= 0 || point.mAreaID == areaId)) {
                 weight += point.mWeight;
                 if (weight > 0) {
                     break;
@@ -1206,7 +1206,7 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
             }
         }
         if (weight <= 0) {
-            c = -1;
+            minWeight = -1;
         }
 
         int points[256];
@@ -1224,13 +1224,13 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
             if (scene->GetNextPoint(start, no) <= 0) {
                 continue;
             }
-            if (point.mWeight < c) {
+            if (point.mWeight < minWeight) {
                 continue;
             }
-            if (a > 0 && point.mAreaID != a) {
+            if (areaId > 0 && point.mAreaID != areaId) {
                 continue;
             }
-            if (b > 0 && point.mUnk24 != b) {
+            if (baseAreaId > 0 && point.mBaseAreaID != baseAreaId) {
                 continue;
             }
             atn::Vector3 pointDirection;
@@ -1256,7 +1256,7 @@ int AIManager::FindMovePointInDirection(int start, const atn::Vector3& position,
         }
 
         if (count > 0) {
-            if (c >= 0) {
+            if (minWeight >= 0) {
                 result = points[0];
                 int total = 0;
                 for (int i = 0; i < count; i++) {
@@ -1462,7 +1462,7 @@ int AIManager::GetHidePosition(atn::Vector3* position, int* edgeSide, int no,
         }
         return 1;
     }
-    if (point.mUnk18 != 0) {
+    if (point.mIsEdge != 0) {
         if (position != 0) {
             float distance = length / 2.0f < 4.0f ? length / 2.0f : 4.0f;
             if (connect->mFrom + 1 == no) {

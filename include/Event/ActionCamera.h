@@ -1,4 +1,4 @@
-// Actions about the cameras of an event. The name of the original file is not known.
+// Actions about the cameras of an event. The name of the file is descriptive.
 #pragma once
 #ifndef EVENT_ACTIONCAMERA_H
 #define EVENT_ACTIONCAMERA_H

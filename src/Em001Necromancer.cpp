@@ -95,7 +95,7 @@ inline bool Em001Necromancer::IsEnableReinforce() {
 
 Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mNecroType(0), mSummoner(0), mTarget(0), mUnk1514(0), mActionTimer(0), mUnk151C(0),
-      mMagicSkillIndex(1), mSkillCount(0), mUnk154C(0), mUnk1550(0), mNearPlayerCount(0), mDamagedSinceWarp(0), mQueryStep(0), mIsDefeated(0),
+      mMagicSkillIndex(1), mSkillCount(0), mUnk154C(0), mSecondMagicTimer(0), mNearPlayerCount(0), mDamagedSinceWarp(0), mQueryStep(0), mIsDefeated(0),
       mUnk15C4(0) {
     mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
     mStatus.mImmuneCondition |= CharaStatus::COND_SHADE;
@@ -224,8 +224,8 @@ bool Em001Necromancer::Query() {
 void Em001Necromancer::LoopExecute() {
     mTarget = mAIData.mTarget;
     mActionTimer++;
-    if (mUnk1550 >= 0) {
-        mUnk1550--;
+    if (mSecondMagicTimer >= 0) {
+        mSecondMagicTimer--;
     }
     if (mActionMode != 10 && mActionMode != 11) {
         mNearPlayerCount += CountNearPlayers(mWarpCountDist);
@@ -264,10 +264,10 @@ void Em001Necromancer::LoopExecute() {
         case 8:
             mSkill = mMagicSkill[mMagicSkillIndex];
             if (fabsf(mModel.GetMotionFrame(0) - 30.0f) < FLT_EPSILON) {
-                SkillEffectManager::instance_->Play(mSkill, this, 0, mUnk1534, mRotation, 1.0f,
+                SkillEffectManager::instance_->Play(mSkill, this, 0, mMagicPosition, mRotation, 1.0f,
                                                     0);
                 if (mMagicSkillIndex == 1) {
-                    mUnk1550 = 900;
+                    mSecondMagicTimer = 900;
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mChantFrame = 0.0f;
@@ -344,7 +344,7 @@ void Em001Necromancer::Draw() {
     }
 }
 
-void Em001Necromancer::Damaged(AttackInfo& info, int a) {
+void Em001Necromancer::Damaged(AttackInfo& info, int unused) {
     if (mIsDefeated != 0 || mActionMode == 9 || mActionMode == 10 || mActionMode == 11 || mActionMode == 12) {
         info.mIsPopupShown = 0;
         info.mEffectKind = AttackInfo::EFFECT_KIND_HIT;
@@ -490,7 +490,7 @@ void Em001Necromancer::UpdateChant() {
         mSkillPlace.mTarget = mTarget->mPosition;
         StartMagic(0, 1.0f);
         if (mMagicSkillIndex == 1) {
-            mUnk1550 = 900;
+            mSecondMagicTimer = 900;
         }
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
     }
@@ -538,7 +538,7 @@ void Em001Necromancer::StartPushedDead(atn::Vector3 direction) {
     AddDefeatExp();
 }
 
-void Em001Necromancer::StartWarpOut(int a) {
+void Em001Necromancer::StartWarpOut(int unused) {
     ChangeAction(10);
     StartMotion(490, 0, 0.1f);
     atn::eff::nbEffGroup(this, 101);

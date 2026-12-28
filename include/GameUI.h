@@ -34,20 +34,20 @@ struct SkillGrowth;
 
 // Battle screen task. Primary vtable 0x8078C58C (5 slots). Sizeof 0x28B0 (0x803CE910).
 // The names of the nested types with a comment "RSO" are in LastWorld_tools.rso, and so are StartItemGet and Order;
-// Order is assigned by elimination. The other names of types are descriptive or unknown.
+// Order is assigned by elimination. The other names of types are descriptive.
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class GameUI : public atn::Task {
 public:
     // Button help of an action, sizeof 0x1C. Built and copied at 0x802ADCDC. The type name is descriptive.
     struct ButtonHelp {
         // Inlined at 0x8045EE20 and 0x802C5FD0.
-        ButtonHelp() : mAction(-1), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
-        ButtonHelp(int action, int gimmickAction) : mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {
+        ButtonHelp() : mAction(-1), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mHasPriority(0), mReactionIndex(0) {}
+        ButtonHelp(int action, int gimmickAction) : mItemNum(-1), mTarget(0), mItem(0), mHasPriority(0), mReactionIndex(0) {
             mAction = action;
             mGimmickAction = gimmickAction;
         }
         explicit ButtonHelp(int action)  // inlined in 0x800E4278
-            : mAction(action), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
+            : mAction(action), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mHasPriority(0), mReactionIndex(0) {}
 
         // Inlined in 0x803E3384; the name is descriptive.
         void Clear() {
@@ -56,7 +56,7 @@ public:
             mItemNum = -1;
             mTarget = 0;
             mItem = 0;
-            mUnk14 = 0;
+            mHasPriority = 0;
             mReactionIndex = 0;
         }
 
@@ -65,7 +65,7 @@ public:
         int mItemNum;  // +0x08, Inventory::GetItemNum of mItem
         CharaTask* mTarget;  // +0x0C, target
         const db::Item* mItem;   // +0x10, its name is shown
-        int mUnk14;  // +0x14
+        int mHasPriority;  // +0x14, the action of the help comes before the others of the button
         int mReactionIndex;  // +0x18, index in mReactionOpen, mReactionLoop, mReactionArrow and mReactionShine
     };
 
@@ -277,7 +277,7 @@ public:
     float GetUnk1100() const { return mUnk1100; }  // inlined in 0x803F53E0, name descriptive
     bool IsTownClosed() const { return mTownState == 0; }    // 0x803D6DE4, weak
     bool IsNewMap() const { return mNewMapType == 1; }      // 0x803D71A8, name descriptive, weak
-    // Weak functions in the game, emitted in GameTask.cpp. The names are unknown or descriptive.
+    // Weak functions in the game, emitted in GameTask.cpp. The names are descriptive.
     GameMessageWindow* GetMessageWindow() const { return mMessageWindow; }  // 0x8036E428, name descriptive
     GameTextMessageWindow* GetTextMessageWindow() const { return mTextMessageWindow; }  // 0x8036EE04, name descriptive
 
@@ -313,10 +313,10 @@ public:
     void StopBattleLayouts();  // 0x803D2194, name descriptive, the same for LoadBattleLayouts
     void UpdateScreen();  // 0x803D2A6C, name descriptive, updates the screen
     // Line between two characters on the tactics screen.
-    void DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int a);  // 0x803D7850, name descriptive
+    void DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int targetChanged);  // 0x803D7850, name descriptive
     void ClearTacViewLines();  // 0x803D8344, name descriptive, removes the lines
     void UpdateBattleLayouts();  // 0x803D83A8, name descriptive, updates the layouts of LoadBattleLayouts
-    void UpdateTacViewCursor(int visible, int a);  // 0x803DAB4C, name descriptive, updates its cursor
+    void UpdateTacViewCursor(int visible, int hideNames);  // 0x803DAB4C, name descriptive, updates its cursor
     void UpdateEnemyNames();  // 0x803DBD44, name descriptive, updates the names of the enemies
     void DrawEnemyRing(CharaTask* chara, float* scale);                  // 0x803DCA84, name descriptive, draws the ring of an enemy
     void SetEnemyName(CharaTask* chara, int index, int isTacView, int isTarget);  // 0x803DCD34, name descriptive, writes the name of an enemy
@@ -329,21 +329,21 @@ public:
     atn::Color GetSkillAreaColor(const SkillEffect* effect);             // 0x803DF138, name descriptive
     const wchar_t* GetSkillAreaText(const SkillEffect* effect);          // 0x803DF2DC, name descriptive, what it does with a character
     void ResetFriends();                                                 // 0x803DF5B4, name descriptive, looks for the own side again
-    void UpdateFriends(int a);                                           // 0x803DF648, name descriptive, finds the characters of the own side
+    void UpdateFriends(int unused);                                      // 0x803DF648, name descriptive, finds the characters of the own side
     void ClearPlayerInfo();                                              // 0x803E0D4C, name descriptive, clears the status of the player
     void ClearIcons();                                                   // 0x803E0D84, name descriptive, stops the icons
     static void SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index);  // 0x803E0E10, name descriptive, writes the status of a character
     void PlayOneshotIcon(int type, CharaTask* chara);                    // 0x803E2110, name descriptive, plays an icon next to a character
     void fn_80151204(CharaTask* chara) { PlayOneshotIcon(1, chara); }    // 0x80151204, weak in the game
     void DrawSkillCount(CharaTask* chara);                               // 0x803E2410, name descriptive, count down of the skill or the condition of a character
-    void DrawCountDown(int type, int time, atn::Vector3 position, int count, int a);  // 0x803E2A30, name descriptive, draws them
+    void DrawCountDown(int type, int time, atn::Vector3 position, int count, int isAlt);  // 0x803E2A30, name descriptive, draws them
     // 0x803E3050, name descriptive: adds a mark for a target.
     void AddTargetLock(atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& scale, float distance);
     void UpdateButtonHelp();                                             // 0x803E32EC, name descriptive, keeps the help of the last frame
     void ClearButtonHelp();                                              // 0x803E3384, name descriptive, takes over the button help and clears it
     // 0x803E3468, name descriptive: writes a button help.
-    void SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int a);
-    void OpenMessage(const GameMessage* message, int a, float time);     // 0x803E3BE8, name descriptive, opens the window for texts
+    void SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int isReaction);
+    void OpenMessage(const GameMessage* message, int time, float priority);  // 0x803E3BE8, name descriptive, opens the window for texts
     void AddAccessPoint(const AccessPoint& point);                       // 0x803E3C78, name descriptive, adds a mark
     void ClearReaction();                                                // 0x803E4100, name descriptive, clears the help of a reaction
     void StartLevelUp(CharaTask* chara);                                 // 0x803E41AC, name descriptive, starts the message of a new level
@@ -362,7 +362,7 @@ public:
     void SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*filter)(CharaTask*));
     static bool IsSlowed(CharaTask* chara);  // 0x803E4DD4, name descriptive, is it slowed, see CharaStatus::GetSlowStage
     // 0x803E4E58 (name descriptive) and 0x803E5200: mark for the hate of an enemy at a character.
-    void SetHateMark(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset, int a);
+    void SetHateMark(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset, int isWhite);
     void SetHateMarkPosition(atn::D3AnimeInstance* anime, CharaTask* chara, const atn::Vector3* offset);  // 0x803E5200, name descriptive
     void StartMusicName();                                               // 0x803E58CC, name descriptive, starts ui_music
     void StartArenaClear();                                              // 0x803E58E4, name descriptive, starts arena_clear_xx

@@ -61,7 +61,7 @@ public:
     virtual void LoopExecute();  // slot 2, 0x801F1048
     virtual void Draw();         // slot 3, 0x801F1094, empty
 
-    Texture* GetWindowTexture(int resource, int arg1);  // 0x801F1098, name descriptive
+    Texture* GetWindowTexture(int resource, int part);  // 0x801F1098, name descriptive
     void DrawIcon(int iconId, const D2ARect* rect, float alpha);  // 0x801F10E0, name descriptive
     static float GetInlineIconWidth(wchar_t c, const wchar_t** text, float size);  // 0x801F1418, name descriptive
     static float GetTextWidth(const wchar_t* text, float size, bool proportional, int lang, float spacing);  // 0x801F14FC, name descriptive

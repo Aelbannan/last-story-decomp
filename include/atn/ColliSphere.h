@@ -13,7 +13,7 @@ public:
                          unsigned int mask, unsigned int attribute);
     virtual int Collide3(ColliResult* entry, int count, Capsule* query,
                          unsigned int mask, unsigned int attribute);
-    virtual void Update(int arg0, int arg1, int arg2, int arg3);
+    virtual void Update(int unused1, int color, int attrColor, int unused2);
     virtual void GetGridPos(const ColliVec* vec);
 
     void Set(const Vector3& center, float radius) {  // inlined in 0x80248F08

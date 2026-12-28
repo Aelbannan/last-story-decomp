@@ -16,7 +16,7 @@ extern TaskInfo gTaskInfo;
 // others start with atn::Task (0x807796D0).
 class TaskBase {
 public:
-    explicit TaskBase(int a);  // not used; atn::Task gives 0 (0x800D1D54)
+    explicit TaskBase(int unused);  // not used; atn::Task gives 0 (0x800D1D54)
     virtual ~TaskBase();
     // 1 if the reference is not null and points to a living task (see mKey). The name is descriptive.
     static int IsLivingTask(const TaskBase* task);  // 0x800D56C4

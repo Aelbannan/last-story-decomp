@@ -13,13 +13,13 @@
 // The names of the members are descriptive, unless a comment says something else.
 class CrowdManager : public atn::Task {
 public:
-    CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2);  // 0x801EA534
+    CrowdManager(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int npcNum);  // 0x801EA534
     virtual ~CrowdManager();                                                        // slot 0 0x801EA874
     virtual bool Query();                                                           // slot 1 0x801EA920
     virtual void LoopExecute();                                                     // slot 2 0x801EA924
     virtual void Draw();                                                            // slot 3 0x801EAB24
 
-    static CrowdManager* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int arg2);  // 0x801EA4B0
+    static CrowdManager* SetTask(atn::Task* parent, atn::SimpleArray<CrowdType>* types, int npcNum);  // 0x801EA4B0
 
     void SetPosition(const atn::Vector3& position) { mPosition = position; }  // inlined at 0x803C10D8; descriptive name
     void CreateFirstNpcs();                                                // 0x801EB078, name descriptive: spawns the initial crowd
@@ -43,7 +43,7 @@ private:
     int mTpcSize;                         // +0x74, debug label "TpcSize", number of other NPCs
     int mIsFirst;                         // +0x78, 1
     atn::SimpleArray<CrowdType>* mTypes;  // +0x7C, owned by the scene
-    int mUnk80;                           // +0x80, only set by the constructor
+    int mSceneNpcNum;                     // +0x80, GameScene::mNpcNum, only set by the constructor
     atn::SimpleArray<unsigned int> mTypeNums;      // +0x84, one for every type
     int mDebug;                           // +0x8C, debug label "Debug"
     atn::MindowsScopePtr mFolder;         // +0x90

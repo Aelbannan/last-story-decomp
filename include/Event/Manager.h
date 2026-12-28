@@ -139,7 +139,7 @@ public:
     virtual void LoopExecute();  // 0x80487490
     virtual void Draw();         // 0x80487FA0
 
-    // Names with fn_ are unknown; those without a remark are in LastWorld_tools.rso.
+    // The names without a remark are in LastWorld_tools.rso.
     void DeleteSequences();                   // 0x8047E528, name descriptive: deletes all sequences
     int Request(int id);                      // 0x8047E5DC: loads a sequence, 0 if there is no such event
     int Prepare(int id, int wait);            // 0x8047E964: prepares a sequence, now or in the next update
@@ -314,7 +314,7 @@ public:
     // The next four are inlined in 0x8054FBE4, the names are descriptive.
     void ClearCommands() { mCommands.clear(); }
     int GetMultiAudioResumeDelayed() const { return mMultiAudioResumeDelayed; }
-    void SetMultiAudioResumeDelayed(int a) { mMultiAudioResumeDelayed = a; }
+    void SetMultiAudioResumeDelayed(int delayed) { mMultiAudioResumeDelayed = delayed; }
     bool HasSoundFlags(unsigned int flags) const { return (mPausedSounds & flags) == flags; }
 
     bool IsMovieWaiting() const { return mMovieDelay > 0.0f; }

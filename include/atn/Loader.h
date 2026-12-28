@@ -37,7 +37,7 @@ public:
     virtual void Draw();         // slot 3 0x8046E058
 
     void ReplaceLanguage(char* dest, const char* name);     // 0x8046DBF8, name descriptive: copies the name with "_jp" for "_xx"
-    char* ReadFile(const char* name, int* size, int arg2);  // 0x8046DC5C
+    char* ReadFile(const char* name, int* size, int align);  // 0x8046DC5C
     void FreeFile(void* buffer);                            // 0x8046DD20
     bool ExistsInFileSystem(const char* name);              // 0x8046F4D4, name descriptive: is the file in one of the loaded archives
 
@@ -123,7 +123,7 @@ public:
     void AddRefs(unsigned int* nameCrcs, unsigned int count);      // 0x8046F8B8, name descriptive
     void ReleaseRefs(unsigned int* nameCrcs, unsigned int count);  // 0x8046F96C, name descriptive
 
-    // Out of line in 0x8046CC90; the names are unknown or descriptive.
+    // Out of line in 0x8046CC90; the names are descriptive.
     int IsAddTypeDirectory() const { return mAddTypeDirectory; }  // 0x8046D184, name descriptive
     int IsUseTestDirectory() const { return mUseTestDirectory; }  // 0x8046D18C, name descriptive
     const char* GetTestDirectory() const { return mTestDirectory.c_str(); }  // 0x8046D194, name descriptive

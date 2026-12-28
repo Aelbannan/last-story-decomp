@@ -362,7 +362,7 @@ void Em203GreaterDaemon::Draw() {
     DrawRegister();
 }
 
-void Em203GreaterDaemon::Damaged(AttackInfo& info, int a) {
+void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
     bool down = mStatus.IsSilence();
     info.mForce *= 0.0f;
     if (mLowHp != 0 || info.mSkill == mAbsorbSkill) {

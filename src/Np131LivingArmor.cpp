@@ -242,7 +242,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
     }
 }
 
-void Np131LivingArmor::Damaged(AttackInfo& info, int a) {
+void Np131LivingArmor::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_FLY_TO_GIMMICK) {
         info.mResult.mKind = 3;
         info.mIsPopupShown = 0;
@@ -295,7 +295,7 @@ void Np131LivingArmor::UpdateNearGimmick() {
             help.mItemNum = -1;
             help.mTarget = 0;
             help.mItem = 0;
-            help.mUnk14 = 0;
+            help.mHasPriority = 0;
             help.mReactionIndex = 0;
         }
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {

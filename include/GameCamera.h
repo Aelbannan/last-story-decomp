@@ -31,7 +31,8 @@ struct CameraBox;
 // Member names without a source in their comment are descriptive.
 class GameCamera {
 public:
-    // The names are the ones of the csv file (0x8037E12C) and the debug menu; the others are not known.
+    // The names are the ones of the csv file (0x8037E12C) and the debug menu, or of the CTRL_SUB modes that select them
+    // (0x8038F52C); the others are only numbered.
     enum Mode {
         MODE_DEFAULT = 0,
         MODE_CONTROL = 1,
@@ -40,20 +41,20 @@ public:
         MODE_CROUCH = 4,
         MODE_CHANT = 5,
         MODE_BIRD_VIEW = 6,
-        MODE_7 = 7,
+        MODE_WALL = 7,
         MODE_CHASE = 8,
         MODE_CHASE_REAR = 9,
         MODE_FIX = 10,
         MODE_FIX_ROT_Y = 11,
         MODE_12 = 12,
-        MODE_13 = 13,
-        MODE_14 = 14,
-        MODE_15 = 15,
+        MODE_THROWN = 13,
+        MODE_THRUST_FOR_CRAB = 14,
+        MODE_THRUST_FOR_KRAKEN = 15,
         MODE_16 = 16,
         MODE_17 = 17,
         MODE_18 = 18,
         MODE_19 = 19,
-        MODE_20 = 20,
+        MODE_THRUST_FOR_GHOUL = 20,
         MODE_MAX
     };
 
@@ -231,11 +232,11 @@ public:
         }
 
         // Inlined where enemies start a special attack (0x8026210C); the name is descriptive.
-        void Start(const atn::Vector3& position, bool immediate = false, float a = 0.0f) {
+        void Start(const atn::Vector3& position, bool immediate = false, float angleOfView = 0.0f) {
             mPrevEnable = mEnable;
             mEnable = true;
             mPosition = position;
-            mAngleOfView = a;
+            mAngleOfView = angleOfView;
             mTime = immediate ? mDuration : 0;
         }
 
@@ -276,7 +277,7 @@ public:
         }
     }
 
-    // Weak functions in the game: small functions inline them, large ones call them. The names are unknown.
+    // Weak functions in the game: small functions inline them, large ones call them. The names are descriptive.
     void SetTargetChara(CharaTask* chara) { mTarget = chara; }  // 0x8026616C, name descriptive
     void StopAttention(int resetTime) {  // 0x80266174, name descriptive
         mAttention.mEnable = false;
@@ -285,8 +286,8 @@ public:
         }
     }
     ParamChangeSet* GetActionParamChange() { return &mActionParamChange; }  // 0x8032ECA0, name descriptive
-    void StartAttention(const atn::Vector3& position, bool immediate, float a) {  // 0x8026610C, name descriptive: starts the attention
-        mAttention.Start(position, immediate, a);
+    void StartAttention(const atn::Vector3& position, bool immediate, float angleOfView) {  // 0x8026610C, name descriptive: starts the attention
+        mAttention.Start(position, immediate, angleOfView);
     }
     Attention& GetAttention() { return mAttention; }  // 0x80266164, name descriptive
 
@@ -355,7 +356,7 @@ public:
     void StartMode20(const CharaTask* player);  // 0x8038DF5C, name descriptive: 20
 
     // Moves the camera from the values at the start of the mode to the ones given.
-    void MoveFromBackup(const atn::Vector3& position, const atn::Vector3& target, const CharaTask* player, int arg4,
+    void MoveFromBackup(const atn::Vector3& position, const atn::Vector3& target, const CharaTask* player, int checkColli,
                         float angle, float rate);  // 0x8038AEF0, name descriptive
     // Collisions of the camera. The base is the point that the camera must be able to see.
     void CheckCollision(const CharaTask* player, const Param& param, atn::Vector3& position, const atn::Vector3& target);  // 0x8038E23C, name descriptive
@@ -363,7 +364,7 @@ public:
                              const atn::Vector3& target, const atn::Vector3& base);  // 0x8038E540, name descriptive
     void CheckBirdViewCollision(const CharaTask* player, const Param& param, atn::Vector3& position,
                                 atn::Vector3& target, const atn::Vector3& base);  // 0x8038E9B0, name descriptive
-    void SetBirdViewTarget(const atn::Vector3& target, float rotationY, int arg2);  // 0x803903E0, name descriptive: moves the target of the bird view
+    void SetBirdViewTarget(const atn::Vector3& target, float rotationY, int leaveWall);  // 0x803903E0, name descriptive: moves the target of the bird view
     void SetMode(int mode);      // 0x80389838, the name is descriptive
     void SetRestoreMode(int mode);  // 0x80389884, name descriptive: sets mMapMode and swaps the values of the RenderConfig
     void RestoreMode() { SetMode(mMapMode); }  // 0x80390374, name descriptive, weak

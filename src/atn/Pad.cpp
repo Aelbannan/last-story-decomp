@@ -111,9 +111,9 @@ int Pad::IsOldVersionClassicController(Port port) const {
     return WiiPad::instance_->IsOldVersionClassic(sChannels[port]);
 }
 
-int Pad::IsAnyKeyOn(Port port, int a) const {
+int Pad::IsAnyKeyOn(Port port, int includeHome) const {
     for (int key = 0; key < 23; key++) {
-        if (!a && (key == KEY_17 || key == KEY_16)) {
+        if (!includeHome && (key == KEY_17 || key == KEY_16)) {
             continue;
         }
         if (Press(port, (Key)key)) {

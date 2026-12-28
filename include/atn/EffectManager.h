@@ -41,15 +41,15 @@ public:
 
         int mType;            // +0x00, 0: PlayEx, 1: effects are ended
         const EffFile* mEff;  // +0x04
-        int mUnk08;           // +0x08, arguments of PlayEx up to +0x44
+        int mIndex;           // +0x08, arguments of PlayEx up to +0x44
         int mSourceType;      // +0x0C
         const void* mSource;  // +0x10
         Vector3 mPosition;    // +0x14
         Vector3 mRotation;    // +0x20
         float mScale;         // +0x2C
         Color mColor;         // +0x30
-        unsigned int mUnk40;  // +0x40
-        unsigned int mUnk44;  // +0x44
+        unsigned int mLocatorFlags;  // +0x40
+        unsigned int mLife;   // +0x44
         unsigned int mNumber;  // +0x48, result of PlayEx
         const void* mKey;     // +0x4C
         int mGroup;           // +0x50, -2: any
@@ -86,7 +86,7 @@ public:
         Vector3 mSpeed;          // +0x34
         unsigned int mId;        // +0x40: number in the upper half
         short mIndex;            // +0x44: the only effect that is played, negative for all
-        short mUnk46;            // +0x46, second argument of PlayEx
+        short mEffIndex;         // +0x46, effect of the file, second argument of PlayEx
         short mKind;             // +0x48, NB_EFF_DIRECTOR::mKind
         short mDrawGroup;        // +0x4A, NB_EFF_DIRECTOR::mDrawGroup
         Color mColor;            // +0x4C
@@ -111,31 +111,31 @@ public:
     void GroupClear(const void* key, int group, unsigned int stop);    // 0x80239DAC
     void GroupSetFlag(const void* key, int group, unsigned int flag);  // 0x8023A02C
     void GroupClrFlag(const void* key, int group, unsigned int flag);  // 0x8023A098
-    void UpdateEfpInfo(const void* key, int group, int arg2);          // 0x8023AE34, all without a key
+    void UpdateEfpInfo(const void* key, int group, int kind);          // 0x8023AE34, all without a key
     void UpdateEff();                                                  // 0x80239C14
     void RemoveEndedAndCount();                                        // 0x80239C20, name descriptive
     void GroupSetSpeed(const void* key, int group, const Vector3* speed);  // 0x8023A1F4, name descriptive, sets the speed
     void StopFile(const EffFile* eff);                                 // 0x8023A2A8, name descriptive, ends the effects of a file
     void StopFile(const EfpFile* efp);                                 // 0x8023A340, name descriptive, the same
     void StopAll(int clearEfp);                                        // 0x8023A5A8, name descriptive, ends all effects
-    void KillKind(int arg0);                                           // 0x8023A60C, name descriptive
-    void DrawGroup(int arg0);                                          // 0x8023A664, name descriptive
+    void KillKind(int kind);                                           // 0x8023A60C, name descriptive
+    void DrawGroup(int drawGroup);                                     // 0x8023A664, name descriptive
     void CreateTrails(unsigned int trailNum);                          // 0x8023A678, name descriptive
     void SetEffectId(unsigned int id);                                 // 0x8023B71C, name descriptive
     unsigned int PlayParam(const EffectManagerCallback::Param& param);  // 0x8023B724, name descriptive, repeats a recorded call
     void GroupSetColor(const void* key, int group, const Color* color);  // 0x8023A184, name descriptive, sets the color
     void GroupSkip(const void* key, int group, int count);              // 0x8023A108, name descriptive
     void GroupSetStepScale(const void* key, int group, float speed);    // 0x8023A254, name descriptive
-    void StepKind(int group);                                           // 0x8023A614, name descriptive
-    unsigned int PlayEx(const EffFile* eff, int arg1, int type, const void* source, const Vector3* position,
-                        const Vector3* rotation, float scale, const Color* color, unsigned int arg8,
-                        unsigned int arg9, int arg10);  // 0x8023A680
+    void StepKind(int kind);                                            // 0x8023A614, name descriptive
+    unsigned int PlayEx(const EffFile* eff, int index, int type, const void* source, const Vector3* position,
+                        const Vector3* rotation, float scale, const Color* color, unsigned int locatorFlags,
+                        unsigned int life, int unused);  // 0x8023A680
     // 0x8023A8B4
     int PlayEfp(const EfpFile& efp, const ModelBase* model, const ModelInstance* instance, const Vector3& position,
-                const Vector3& rotation, float scale, const Color& color, int index, int arg8, int arg9);
+                const Vector3& rotation, float scale, const Color& color, int index, int effIndex, int unused);
 
     // Written out at every call in the game: the white color is built after the other arguments, which an
-    // inline function explains. The name of that function is unknown.
+    // inline function explains. The name of that function is descriptive.
     void PlayEfp(const EfpFile& efp, const Vector3& position, const Vector3& rotation, float scale) {
         PlayEfp(efp, 0, 0, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1);
     }
@@ -145,13 +145,13 @@ public:
     }
     // 0x80276AE4
     void PlayEfp(const EfpFile& efp, const ModelBase* model, const Vector3& position, const Vector3& rotation,
-                 float scale, int index = -1, int arg8 = -1, int arg9 = 1) {
-        PlayEfp(efp, model, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), index, arg8, arg9);
+                 float scale, int index = -1, int effIndex = -1, int unused = 1) {
+        PlayEfp(efp, model, position, rotation, scale, Color(1.0f, 1.0f, 1.0f, 1.0f), index, effIndex, unused);
     }
     // Inlined at 0x80599580 and 0x80599608, where the manager is loaded before the color.
     void PlayEfp(const EfpFile& efp, const ModelBase* model, const Vector3& position, const Vector3& rotation,
-                 float scale, const Color& color, int index = -1, int arg8 = -1, int arg9 = 1) {
-        PlayEfp(efp, model, 0, position, rotation, scale, color, index, arg8, arg9);
+                 float scale, const Color& color, int index = -1, int effIndex = -1, int unused = 1) {
+        PlayEfp(efp, model, 0, position, rotation, scale, color, index, effIndex, unused);
     }
     // Inlined at 0x803FFF40, where the manager is loaded before the color.
     void PlayEfp(const EfpFile& efp, const ModelInstance* instance, const Vector3& position, const Vector3& rotation,
@@ -170,8 +170,8 @@ public:
 
     void ClearInfoFlags(int flags) { mInfoFlags &= ~flags; }  // inlined at 0x80250DCC, the name is descriptive
     // 0x8026607C; the last argument of the call above is given by the caller.
-    void PlayEfp(const EfpFile& efp, const ModelBase* model, int arg3) {
-        PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), 1.0f, -1, -1, arg3);
+    void PlayEfp(const EfpFile& efp, const ModelBase* model, int unused) {
+        PlayEfp(efp, model, Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 0.0f, 0.0f), 1.0f, -1, -1, unused);
     }
 
     // Removed by the linker, see EffectManager.cpp.
@@ -179,11 +179,11 @@ public:
 
     static EffectManager* GetInstance() { return instance_; }                // 0x800F7FA0
     void fn_8031564C(int a) { mDirector.mUnk78 = a; }  // 0x8031564C, weak function, name unknown
-    void SetStopInfoUpdate(int a) { mStopInfoUpdate = a; }  // 0x80373084, name descriptive, weak function
+    void SetStopInfoUpdate(int stop) { mStopInfoUpdate = stop; }  // 0x80373084, name descriptive, weak function
     void SetGroup(const void* key, int group) { eff::nbEffGroup(key, group); }  // 0x800F7FA8, name descriptive
     // Weak functions in the game, the names are descriptive.
-    void SetDisableCallback(int a) { mDisableCallback = a; }  // 0x800F7F98
-    void SetKind(int a) { mDirector.mKind = a; }   // 0x800F84D0
+    void SetDisableCallback(int disable) { mDisableCallback = disable; }  // 0x800F7F98
+    void SetKind(int kind) { mDirector.mKind = kind; }  // 0x800F84D0
 
     static EffectManager* instance_;  // 0x8087F3C0
 

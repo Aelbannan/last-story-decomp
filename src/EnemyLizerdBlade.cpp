@@ -251,7 +251,7 @@ void EnemyLizerdBlade::ControlMotion() {
     EnemyTask::ControlMotion();
 }
 
-void EnemyLizerdBlade::Damaged(AttackInfo& info, int a) {
+void EnemyLizerdBlade::Damaged(AttackInfo& info, int unused) {
     info.mForce *= 0.0f;
     ApplyDamage(info);
     DamagedSub(info);

@@ -549,7 +549,7 @@ void DrawHelper::DrawD2Line(float startX, float startY, float endX, float endY, 
 }
 
 void DrawHelper::DrawFont(float x, float y, float z, float w, float h, const char* text, unsigned int color, bool proportional,
-                          int font, float arg9, bool add) {
+                          int lang, float spacing, bool add) {
     wchar_t* buffer = mTextBuffer;
     unsigned int length = strlen(text) + 1;
     boost::scoped_array<wchar_t> longBuffer;
@@ -558,11 +558,11 @@ void DrawHelper::DrawFont(float x, float y, float z, float w, float h, const cha
         buffer = longBuffer.get();
     }
     Font::instance_->ConvertUnicode(buffer, text, length);
-    DrawFontU(x, y, z, w, h, buffer, color, proportional, font, arg9, add, 0, 0.0f, 0.0f, 0xFF000000);
+    DrawFontU(x, y, z, w, h, buffer, color, proportional, lang, spacing, add, 0, 0.0f, 0.0f, 0xFF000000);
 }
 
 void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
-                           bool proportional, int font, float arg9, bool add, int arg11, float arg12, float arg13,
+                           bool proportional, int lang, float spacing, bool add, int shadowKind, float shadowOffsetX, float shadowOffsetY,
                            unsigned int shadowColor) {
     ComDrawFont* command = mCommands.New<ComDrawFont>();
     if (command == 0) {
@@ -579,7 +579,7 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     }
     command->mIs2D = is2D;
     command->mText = buffer;
-    command->mFont = font;
+    command->mLang = lang;
     command->mFlags = 0;
     if (proportional) {
         command->mFlags |= 1;
@@ -592,7 +592,7 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     command->mWidth = w;
     command->mHeight = h;
     command->mColor = color;
-    command->mUnk28 = arg9;
+    command->mSpacing = spacing;
     if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
@@ -600,15 +600,15 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     }
     command->mAdd = add;
     command->mMatrix = mMatrix;
-    command->mShadowKind = arg11;
-    command->mShadowOffset = Vector2(arg12, arg13);
+    command->mShadowKind = shadowKind;
+    command->mShadowOffset = Vector2(shadowOffsetX, shadowOffsetY);
     command->mShadowColor = shadowColor;
     RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
 void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, const wchar_t* text, unsigned int color,
-                                  bool arg7, int arg8, float arg9, bool arg10, int arg11, float arg12, float arg13,
-                                  unsigned int arg14, float left, float width, float fade) {
+                                  bool proportional, int lang, float spacing, bool add, int shadowKind, float shadowOffsetX, float shadowOffsetY,
+                                  unsigned int shadowColor, float left, float width, float fade) {
     ComDrawFontSideFade* command = mCommands.New<ComDrawFontSideFade>();
     if (command == 0) {
         return;
@@ -624,9 +624,9 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     }
     command->mIs2D = is2D;
     command->mText = buffer;
-    command->mFont = arg8;
+    command->mLang = lang;
     command->mFlags = 0;
-    if (arg7) {
+    if (proportional) {
         command->mFlags |= 1;
     }
     if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
@@ -637,17 +637,17 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     command->mWidth = w;
     command->mHeight = h;
     command->mColor = color;
-    command->mUnk28 = arg9;
+    command->mSpacing = spacing;
     if (is2D == 1 || mLayer == 8 || mLayer == 13) {
         command->mZWrite = false;
     } else {
         command->mZWrite = true;
     }
-    command->mAdd = arg10;
+    command->mAdd = add;
     command->mMatrix = mMatrix;
-    command->mShadowKind = arg11;
-    command->mShadowOffset = Vector2(arg12, arg13);
-    command->mShadowColor = arg14;
+    command->mShadowKind = shadowKind;
+    command->mShadowOffset = Vector2(shadowOffsetX, shadowOffsetY);
+    command->mShadowColor = shadowColor;
     command->mLeft = left;
     command->mAreaWidth = width;
     command->mFade = fade;
@@ -757,29 +757,29 @@ void DrawHelper::DrawWindow(float x, float y, float z, float w, float h, float m
     RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
-void DrawHelper::DrawColliObject(ColliObject* object, int arg1, int arg2, int arg3, int arg4, float depth) {
+void DrawHelper::DrawColliObject(ColliObject* object, int unused1, int color, int attrColor, int unused2, float depth) {
     ComDrawColliObject* command = mCommands.New<ComDrawColliObject>();
     if (command == 0) {
         return;
     }
     command->mIs2D = 0;
     command->mObject = object;
-    command->mUnk08 = arg1;
-    command->mField0C = arg2;
-    command->mField10 = arg3;
+    command->mUnk08 = unused1;
+    command->mColor = color;
+    command->mAttrColor = attrColor;
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
-void DrawHelper::DrawColliTree(ColliTree* tree, int arg1, int arg2, int arg3, int arg4, float depth) {
+void DrawHelper::DrawColliTree(ColliTree* tree, int unused1, int color, int attrColor, int unused2, float depth) {
     ComDrawColliTree* command = mCommands.New<ComDrawColliTree>();
     if (command == 0) {
         return;
     }
     command->mIs2D = 0;
     command->mTree = tree;
-    command->mUnk08 = arg1;
-    command->mField0C = arg2;
-    command->mField10 = arg3;
+    command->mUnk08 = unused1;
+    command->mColor = color;
+    command->mAttrColor = attrColor;
     RenderManager::instance_->AddRender(command, 13, depth);
 }
 
@@ -1247,7 +1247,7 @@ void DrawHelper::ComDrawLine::Render(RenderManager* pParam) {
             GXColor1u32(color << 8 | color >> 24);
         }
     } else {
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
@@ -1278,7 +1278,7 @@ void DrawHelper::ComDrawTexture::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(identity.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     } else {
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
@@ -1327,7 +1327,7 @@ void DrawHelper::ComDrawTextureAdd::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(identity.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     } else {
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
@@ -1403,7 +1403,7 @@ void DrawHelper::ComDrawTextureMask::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(identity.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     } else {
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
@@ -1519,7 +1519,7 @@ void DrawHelper::ComDrawTextureMono::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(identity.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     } else {
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
@@ -1618,7 +1618,7 @@ void DrawHelper::ComDrawTextureMaskMono::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(identity.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     } else {
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
@@ -1685,7 +1685,7 @@ void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(identity.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     } else {
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
@@ -1718,7 +1718,7 @@ void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
     } else if (mShadowKind == 3) {
         mFlags |= 0x10;
     }
-    Font::instance_->DrawText(pParam, mX, mY, mWidth, mHeight, mText, mColor, mFlags, mFont, mUnk28, mShadowColor,
+    Font::instance_->DrawText(pParam, mX, mY, mWidth, mHeight, mText, mColor, mFlags, mLang, mSpacing, mShadowColor,
                               mShadowOffset.x, mShadowOffset.y);
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
@@ -1752,7 +1752,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
             part.mText[1] = 0;
             num++;
         }
-        x += Font::instance_->GetFontSizeUnicode(mWidth, code, mFlags & 1, mFont);
+        x += Font::instance_->GetFontSizeUnicode(mWidth, code, mFlags & 1, mLang);
     }
 
     GraphicsDevice* device = GraphicsDevice::instance_;
@@ -1774,7 +1774,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(identity.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     } else {
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
@@ -1810,7 +1810,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
     for (int i = 0; i < num; i++) {
         const Font::FontParts& part = parts[i];
         Font::instance_->DrawText(pParam, part.mX, mY, mWidth, mHeight, part.mText,
-                                  (mColor & 0xFFFFFF) | part.mAlpha, mFlags, mFont, mUnk28,
+                                  (mColor & 0xFFFFFF) | part.mAlpha, mFlags, mLang, mSpacing,
                                   (mShadowColor & 0xFFFFFF) | part.mAlpha, mShadowOffset.x, mShadowOffset.y);
     }
     Font::instance_->mMatrix.SetIdentity();
@@ -1822,7 +1822,7 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
 }
 
 void DrawHelper::ComDrawColliObject::Render(RenderManager* pParam) {
-    GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 2);
+    GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
@@ -1836,11 +1836,11 @@ void DrawHelper::ComDrawColliObject::Render(RenderManager* pParam) {
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
-    mObject->DrawEdges(mField0C, mField10, -1);
+    mObject->DrawEdges(mColor, mAttrColor, -1);
 }
 
 void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
-    GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 2);
+    GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
@@ -1856,13 +1856,13 @@ void DrawHelper::ComDrawColliTree::Render(RenderManager* pParam) {
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
-    mTree->DrawEdges(mField0C, mField10, -1);
+    mTree->DrawEdges(mColor, mAttrColor, -1);
 }
 
 void DrawHelper::ComDrawD3TextureMask::Render(RenderManager* pParam) {
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetBlendMode(0);
-    device->SetRenderState(STATE_TYPE_6, 0);
+    device->SetRenderState(STATE_TYPE_CULL_BACK, 0);
     device->SetZMode(mZTest, 2, false);
     GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
     GXSetCurrentMtx(GX_PNMTX0);
@@ -1948,7 +1948,7 @@ void DrawHelper::ComDrawWindow::Render(RenderManager* pParam) {
         GXLoadPosMtxImm(identity.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);
     } else {
-        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_6, 0);
+        GraphicsDevice::instance_->SetRenderState(STATE_TYPE_CULL_BACK, 0);
         GraphicsDevice::instance_->SetZMode(1, 2, mZWrite);
         GXLoadPosMtxImm(pParam->mCamera.mViewMtx.m, GX_PNMTX0);
         GXSetCurrentMtx(GX_PNMTX0);

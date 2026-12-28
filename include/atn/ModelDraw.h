@@ -19,7 +19,7 @@ class ModelMaterialSet;
 class NodeChunk;
 class Scene;
 
-// Everything that 0x8009B93C needs to draw a model, sizeof 0x9C. The class name is unknown.
+// Everything that 0x8009B93C needs to draw a model, sizeof 0x9C. The class name is descriptive.
 // Member names without a source in their comment are descriptive.
 class ModelDraw {
 public:

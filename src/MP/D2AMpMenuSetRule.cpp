@@ -350,7 +350,7 @@ void D2AMpMenuSetRule::ResetRule() {
     }
 }
 
-void D2AMpMenuSetRule::ApplyRule(int arg) {
+void D2AMpMenuSetRule::ApplyRule(int keepMode) {
     int seconds = sTimeLimits[mValues[2]] * 60;
     if (mMode == 2) {
         seconds = -1;
@@ -361,7 +361,7 @@ void D2AMpMenuSetRule::ApplyRule(int arg) {
     gManager2->SetComPlayerMax(mValues[0]);
     if (mMode == 2) {
         gManager2->mRule.mUseHealer = mValues[1] == 1;
-    } else if (arg == 0) {
+    } else if (keepMode == 0) {
         if (mMode == 0 && mValues[1] == 1) {
             gManager2->mMode540 = 1;
             gD2AMpMenu->mMode = 1;

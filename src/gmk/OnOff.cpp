@@ -441,7 +441,7 @@ atn::Model* OnOff::GetCurrentModel() {
     return 0;
 }
 
-bool OnOff::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+bool OnOff::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled) {
     return false;
 }
 

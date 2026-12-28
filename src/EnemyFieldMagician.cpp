@@ -287,7 +287,7 @@ void EnemyFieldMagician::AppearAtNextPoint() {
     atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
 
-void EnemyFieldMagician::Damaged(AttackInfo& info, int a) {
+void EnemyFieldMagician::Damaged(AttackInfo& info, int unused) {
     if (mActionMode == ACTION_MODE_WARP || mActionMode == ACTION_MODE_APPEAR) {
         info.mHitEffectType = -1;
         info.mResult.mKind = 3;

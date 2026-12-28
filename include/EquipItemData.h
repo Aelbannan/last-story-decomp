@@ -24,9 +24,9 @@ public:
 
     int IsLoading();  // 0x8036354C, name descriptive: continues loading; 0 once ready
     void SetParent(const atn::Model* parent);  // 0x80363960, name descriptive: finds the node to follow
-    void SetVisible(int a) { mIsVisible = a; }       // 0x80339F14, the name is unknown
+    void SetVisible(int visible) { mIsVisible = visible; }  // 0x80339F14
 
-    // Inlined in the loops over CharaTask::mProtectors; the names are unknown.
+    // Inlined in the loops over CharaTask::mProtectors.
     atn::Model* GetModel() { return &mModel; }
     int IsVisible() const { return mIsVisible; }
 

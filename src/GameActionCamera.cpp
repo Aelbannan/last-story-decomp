@@ -75,7 +75,7 @@ void GameActionCamera::Start(int frame) {
     mIsRunning = 1;
     mCheckCollision = 0;
     switch (mType) {
-    case TYPE_0:
+    case TYPE_HIT:
         target = mCharaPosition;
         target.y += 6.0f + mOffsetY;
         position.Set(0.0f, 0.0f, mLength);
@@ -270,7 +270,7 @@ void GameActionCamera::Update() {
         mMoveRestFrame--;
     } else {
         switch (mType) {
-        case TYPE_0:
+        case TYPE_HIT:
             if (mFrame < 20) {
                 target = mChara->mModel.GetMatrix().GetTranslation();
                 target.y += mOffsetY;
@@ -617,9 +617,9 @@ void GameActionCamera::Update() {
 }
 
 // 0x8037C690
-void GameActionCamera::SetAnimations(atn::XSCAObject* a, atn::XSCAObject* b) {
-    mXsca = a;
-    mNextXsca = b;
+void GameActionCamera::SetAnimations(atn::XSCAObject* xsca, atn::XSCAObject* nextXsca) {
+    mXsca = xsca;
+    mNextXsca = nextXsca;
 }
 
 // 0x8037C69C

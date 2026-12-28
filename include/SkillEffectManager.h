@@ -97,7 +97,7 @@ public:
         return 0;
     }
 
-    void SetPaused(int a) { mIsPaused = a; }  // inlined in 0x8036D2D0
+    void SetPaused(int isPaused) { mIsPaused = isPaused; }  // inlined in 0x8036D2D0
     static SkillEffectManager* GetInstance() { return instance_; }  // 0x80356FFC
     static SkillEffectManager* instance_;  // 0x8087F9E8
 

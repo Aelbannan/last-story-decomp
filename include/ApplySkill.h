@@ -20,12 +20,12 @@ namespace Battle {
 // Factors for what a skill does, sizeof 0x18. The type name and that of gNullFactor are in LastWorld_tools.rso, the
 // member names are descriptive.
 struct ApplyFactor {
-    ApplyFactor() : mComboCount(1), mAttackPowerRate(1.0f), mUnk08(1.0f), mUnk0C(0), mDamageRate(1.0f), mIsBoss(0) {}
+    ApplyFactor() : mComboCount(1), mAttackPowerRate(1.0f), mUnk08(1.0f), mExtraDamage(0), mDamageRate(1.0f), mIsBoss(0) {}
 
     int mComboCount;         // +0x00, number of hits: each one after the first makes the skill stronger
     float mAttackPowerRate;  // +0x04, 80 % of the damage depend on it
     float mUnk08;            // +0x08, never read
-    int mUnk0C;              // +0x0C, a tenth of it is added to the damage
+    int mExtraDamage;        // +0x0C, added to the damage, in tenths; from the global flag 218 for the skill 0x133
     float mDamageRate;       // +0x10, factor for the whole damage
     int mIsBoss;             // +0x14, 1: the defense counts although the skill ignores it
 };

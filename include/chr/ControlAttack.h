@@ -29,7 +29,7 @@ public:
     virtual int GetHitNum();  // slot 9, 0x80189A14
     virtual int GetHitIndex();  // slot 10, 0x801899B0
     virtual int GetHitEffectNo();  // slot 11, 0x80189A30
-    virtual int GetDamageMotionNo(int a);  // slot 12, 0x80189A8C
+    virtual int GetDamageMotionNo(int isKnockdown);  // slot 12, 0x80189A8C
     virtual float GetMotionSpeed() const;  // slot 22, 0x80189B28, name descriptive
 
 protected:
@@ -127,7 +127,7 @@ public:
     virtual int Execute();  // slot 1, 0x8018D160
     virtual void Cancel();  // slot 5, 0x8018D49C
 
-    void SetGuarded(int a) { mGuarded = a; }  // inlined in 0x80261948; the name is descriptive
+    void SetGuarded(int guarded) { mGuarded = guarded; }  // inlined in 0x80261948; the name is descriptive
 
 private:
     int mGuarded;  // +0x1C, an attack was met; without it the counter ends early

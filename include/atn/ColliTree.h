@@ -19,15 +19,15 @@ public:
                          unsigned int mask, unsigned int attribute);
     virtual int Collide3(ColliResult* entry, int count, Capsule* query,
                          unsigned int mask, unsigned int attribute);
-    virtual void Update(int arg0, int arg1, int arg2, int arg3);
+    virtual void Update(int unused1, int color, int attrColor, int unused2);
 
     void LoadRequest(const char* name);
     int IsLoading();
-    int DrawEdges(int arg0, int arg1, int arg2);  // 0x80059240, name descriptive: draws the edges, returns the vertex count
+    int DrawEdges(int color, int attrColor, int unused);  // 0x80059240, name descriptive: draws the edges, returns the vertex count
     void InitGrid(ColliVec* grid);  // 0x80058EE4, name descriptive, called for the active trees by 0x8004D124
 
 private:
-    int DrawNodeEdges(int arg0, int arg1, int count, ColliTreeNode* node, int arg4, int attrColor, int arg6);  // 0x80059264, name descriptive
+    int DrawNodeEdges(int unused1, int unused2, int count, ColliTreeNode* node, int unusedColor, int attrColor, int unused3);  // 0x80059264, name descriptive
 
     LH_ColliTree mHandle;   // +0x3C
     // Inlined in 0x80058EE4, the name is descriptive.

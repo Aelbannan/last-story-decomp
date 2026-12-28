@@ -390,7 +390,7 @@ bool Em308InvertCrab::IsOverWater() {
     return result;
 }
 
-void Em308InvertCrab::Damaged(AttackInfo& info, int a) {
+void Em308InvertCrab::Damaged(AttackInfo& info, int unused) {
     if (info.mSkill->mId != 209 && mActionMode >= ACTION_MODE_RECOVER && mActionMode <= ACTION_MODE_FINISHED) {
         info.mResult.mAmount = 0;
         info.mIsHateAdded = 0;

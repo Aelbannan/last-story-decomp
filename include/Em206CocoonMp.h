@@ -27,7 +27,7 @@ public:
     virtual void UpdateCollision();                       // slot 6  0x802BCE84
     virtual void ControlMotion();                         // slot 7  0x802BCD3C
     virtual void SetEnableExtraColli(int enable);         // slot 12 0x802BDF68
-    virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802BAFAC
+    virtual void Damaged(AttackInfo& info, int unused);   // slot 13 0x802BAFAC
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802BB104
     virtual void InitDamageSphere();                      // slot 18 0x802BBCDC
     virtual void UpdateDamageSphere();                    // slot 19 0x802BC240

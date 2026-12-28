@@ -9,7 +9,7 @@
 #include "db/Skill.h"
 
 Em002Skelton::Em002Skelton(atn::Task* parent, int charaId)
-    : EnemyTask(parent, charaId), mUnk14B0(0), mUnk14B4(0), mUnk14D0(0) {
+    : EnemyTask(parent, charaId), mRestLife(0), mReviveWait(0), mUnk14D0(0) {
     mUc001Efp.LoadRequest("/effect/ef_uc001.efp");
     mCm009Efp.LoadRequest("/effect/ef_cm009.efp");
 }
@@ -25,7 +25,7 @@ bool Em002Skelton::Query() {
         result = false;
     }
     if (result) {
-        mUnk14B0 = mParam->mMaxLife;
+        mRestLife = mParam->mMaxLife;
         if (mGimmick != 0) {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
@@ -43,7 +43,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
         mInactive = 1;
         mColliCapsule.ClearFlags(1);
         mDeadDone = 1;
-        mUnk14B0 = mParam->mMaxLife;
+        mRestLife = mParam->mMaxLife;
         Deactivate();
         return;
     }
@@ -74,19 +74,19 @@ void Em002Skelton::vfunc58() {
     if (!IsControlEnd()) {
         ControlAction();
         if (mCtrlModeSub == CTRL_SUB_FALL_DEAD) {
-            mUnk14B0 = 0;
+            mRestLife = 0;
         }
         return;
     }
-    if (mUnk14B0 > 0) {
+    if (mRestLife > 0) {
         mModel.SetMotionSpeed(0, 0.0f);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
-        if (mUnk14B4 < 0) {
+        if (mReviveWait < 0) {
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, db::GetSkill(10002), this, this, 0, Battle::gNullFactor, 0, 0);
-            mUnk14B0--;
+            mRestLife--;
         }
-        mUnk14B4--;
+        mReviveWait--;
     } else {
         mInactive = 1;
         mColliCapsule.ClearFlags(1);
@@ -95,7 +95,7 @@ void Em002Skelton::vfunc58() {
             UpdateDeadTime();
         } else {
             mDeadDone = 1;
-            mUnk14B0 = mParam->mMaxLife;
+            mRestLife = mParam->mMaxLife;
             Deactivate();
             NotifyDefeat();
         }

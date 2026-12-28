@@ -73,7 +73,7 @@ void Augur::FindAugurChara() {
         mAugurChara->mCharaFlags |= 0x1000000;
         mAugurChara->mPosition = mPosition;
         mAugurChara->mRotation = mRotation;
-        SetState(STATE_2);
+        SetState(STATE_WAIT);
         mAugurChara->CalcBaseMatrix();
         mAugurChara->mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_40);
         mAugurChara->mModel.SetMotionBlend(0, 1.0f);
@@ -108,49 +108,49 @@ void Augur::LoopExecute() {
     if (mState == 1) {
         return;
     }
-    if ((atn::RenderManager::instance_->mCamera.mPosition - GetPosition()).GetSquareLength() > 250000.0f && mActionState == STATE_2) {
+    if ((atn::RenderManager::instance_->mCamera.mPosition - GetPosition()).GetSquareLength() > 250000.0f && mActionState == STATE_WAIT) {
         return;
     }
     switch (mActionState) {
-    case STATE_2:
+    case STATE_WAIT:
         if (mCustomer == 0) {
             mCustomer = FindNextChara(mLastCustomer);
         }
         if (mCustomer != 0) {
-            SetState(STATE_3);
+            SetState(STATE_CALL);
         }
         break;
-    case STATE_3:
+    case STATE_CALL:
         if (mCustomer->mPointMove.mIsStopped != 0) {
-            SetState(STATE_4);
+            SetState(STATE_SIT);
         }
         break;
-    case STATE_4: {
+    case STATE_SIT: {
         mCustomer->SetPosition(mCustomer->GetPosition() + mMoveStep);
         mCustomer->SetRotation(mCustomer->GetDirection() + mRotationStep);
         atn::Model* model = mCustomer->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            SetState(STATE_5);
+            SetState(STATE_TELL);
         }
         break;
     }
-    case STATE_5: {
+    case STATE_TELL: {
         if (mCustomer->IsNpc()) {
             atn::Model* model = mAugurChara->GetModel();
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
                 int r = rand() % 100;
-                SetState(r > mPoint->mIntParams[1] ? STATE_6 : STATE_7);
+                SetState(r > mPoint->mIntParams[1] ? STATE_RESULT_A : STATE_RESULT_B);
             }
         }
         break;
     }
-    case STATE_6:
-    case STATE_7: {
+    case STATE_RESULT_A:
+    case STATE_RESULT_B: {
         mCustomer->SetPosition(mCustomer->GetPosition() + mMoveStep);
         mCustomer->SetRotation(mCustomer->GetDirection() + mRotationStep);
         atn::Model* model = mCustomer->GetModel();
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            SetState(STATE_8);
+            SetState(STATE_END);
         } else {
             mUnkFC--;
         }
@@ -225,7 +225,7 @@ CharaTask* Augur::FindNextChara(CharaTask* exclude) {
 void Augur::SetState(int state) {
     mActionState = state;
     switch (state) {
-    case STATE_9:
+    case STATE_PLAYER:
         if (mCustomer != 0) {
             mCustomer->ClearAiAction(0, 1, 1, 1);
             mCustomer->ResetControl(0, 0, 0);
@@ -237,9 +237,9 @@ void Augur::SetState(int state) {
             mCustomer = 0;
         }
         mCustomer = PlayerManager::instance_->GetCharaTop();
-        SetState(STATE_4);
+        SetState(STATE_SIT);
         break;
-    case STATE_2:
+    case STATE_WAIT:
         if (mAugurChara != 0) {
             CharaTask* chara = mAugurChara;
             chara->mModel.SetActiveSetNum(1);
@@ -248,11 +248,11 @@ void Augur::SetState(int state) {
             chara->mModel.SetMotion(0, 0x9C, 0.0f, 1, 0, 0.1f, 1);
         }
         break;
-    case STATE_3:
+    case STATE_CALL:
         mCustomer->MoveToPosition(mWaitPosition, 0, mWaitRotation.y, -1.0f);
         mCustomer->mAIData.mIsAssigned = 1;
         break;
-    case STATE_4: {
+    case STATE_SIT: {
         SetMotion(mCustomer->GetModel(), 0x9D, 0);
         mMoveStep = mPosition - mCustomer->GetPosition();
         mMoveStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
@@ -269,14 +269,14 @@ void Augur::SetState(int state) {
         }
         break;
     }
-    case STATE_5: {
+    case STATE_TELL: {
         SetMotion(mAugurChara->GetModel(), 0x96, mCustomer->IsPlayer());
         SetMotion(mCustomer->GetModel(), 0x99, mCustomer->IsPlayer());
         mCustomer->mPosition = mPosition;
         mCustomer->mRotation = mRotation;
         break;
     }
-    case STATE_6: {
+    case STATE_RESULT_A: {
         SetMotion(mAugurChara->GetModel(), 0x97, 0);
         SetMotion(mCustomer->GetModel(), 0x9A, 0);
         atn::Vector3 offset(7.0f, 0.0f, 17.0f);
@@ -288,7 +288,7 @@ void Augur::SetState(int state) {
         mUnkFC = 45;
         break;
     }
-    case STATE_7: {
+    case STATE_RESULT_B: {
         SetMotion(mAugurChara->GetModel(), 0x98, 0);
         SetMotion(mCustomer->GetModel(), 0x9B, 0);
         atn::Vector3 offset(9.0f, 0.0f, 11.0f);
@@ -300,7 +300,7 @@ void Augur::SetState(int state) {
         mUnkFC = 120;
         break;
     }
-    case STATE_8:
+    case STATE_END:
         mLastCustomer = mCustomer;
         mLastCustomerCharaId = mCustomer->mCharaId;
         mCustomer->ClearAiAction(0, 1, 1, 1);
@@ -311,7 +311,7 @@ void Augur::SetState(int state) {
             mCustomer->mCharaFlags &= ~0x1000000;
         }
         mCustomer = 0;
-        SetState(STATE_2);
+        SetState(STATE_WAIT);
         break;
     }
 }

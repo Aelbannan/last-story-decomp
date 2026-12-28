@@ -36,7 +36,7 @@ public:
     virtual void ParseFileAfterLoad();
     virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int isDisabled);
     virtual void Operate(CharaTask* chara);
     virtual bool IsActive();
     virtual void SetMindows(atn::MindowsFolder* folder);

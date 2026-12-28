@@ -20,19 +20,19 @@ public:
     virtual void Draw();                            // slot 3, 0x80566E94
     virtual void UpdateCollision();                 // slot 6, 0x80568B9C
     virtual void ControlMotion();                   // slot 7, 0x805682DC
-    virtual void ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int d);  // slot 11, 0x8056795C
-    virtual void Damaged(AttackInfo& info, int a);  // slot 13, 0x80566F04
+    virtual void ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int ignoreChara);  // slot 11, 0x8056795C
+    virtual void Damaged(AttackInfo& info, int unused);  // slot 13, 0x80566F04
     virtual void StartMountle(const atn::Vector3& direction);  // slot 27, 0x80568DF0
     virtual void StartDropDown(const atn::Vector3& velocity);  // slot 33, 0x80568E6C
 
 private:
-    // Names unknown or descriptive.
+    // The names are descriptive.
     void InitMindows();  // removed by the linker; only its texts "Quadruped" and "DebugDisp" are left (0x8075FE44)
     void UpdateAction();  // 0x80566FB8, name descriptive: called by LoopExecute, handles the action mode
     // UpdateMove calls SelectAiAction, then one of the five functions behind it by the AI state at +0xD3A.
     bool SelectAiAction(CharaTask* chara);  // 0x80567428, name descriptive
     void UpdateMove();  // 0x80567600, name descriptive
-    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int b);  // 0x8056796C, name descriptive: moves the character
+    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int ignoreChara);  // 0x8056796C, name descriptive: moves the character
     void MotionCallback(atn::MotionBuffer* buffers, int count);                 // 0x805686F4, name descriptive: callback of the motions
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);      // 0x805688D0, name descriptive: callback of the nodes
     void CalcWaitMove(float* speed, atn::Vector3* rotation);  // 0x80568EE4, name descriptive

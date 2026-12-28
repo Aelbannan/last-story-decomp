@@ -6,7 +6,7 @@
 #include "std/vector.h"
 
 // File name and file access helpers of namespace atn. The function names without an address are in LastWorld_tools.rso;
-// the name of the original header is unknown.
+// the name of the header is descriptive.
 namespace atn {
 
 // Language of the text and texture files: _jp, _en, _de, _fr, _es, _it.
@@ -14,7 +14,7 @@ enum { LANG_NUM = 6 };
 
 int GetLangType();              // 0x8006BA30, name descriptive: language number
 void SetLanguage(int lang);     // 0x8006BA54, name descriptive: sets it, ignores numbers out of range
-int GetSubLanguage();           // 0x8006BA6C, name descriptive: the second language number (voices or fallback, not known)
+int GetSubLanguage();           // 0x8006BA6C, name descriptive: language number of the voices and of the sound archive
 void SetSubLanguage(int lang);  // 0x8006BA74, name descriptive: sets it
 const char* GetLangTypeStr();   // 0x8006BA38: "jp", "en", ...
 

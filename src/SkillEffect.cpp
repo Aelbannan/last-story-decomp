@@ -147,7 +147,7 @@ void SkillEffect::Finish() {
 }
 
 // 0x80599458
-void SkillEffect::Update(int a) {
+void SkillEffect::Update(int isPaused) {
     if (mState == 0) {
         mState = 1;
         const atn::EfpFile* effect = BattleEffSe::GetLoopEfp(mSkill->mEffectId);
@@ -199,7 +199,7 @@ void SkillEffect::Update(int a) {
         atn::SE::Play(se1, mPosition, 1.0f, 0, -1);
         mSound = atn::SE::Play(se2, mPosition, 1.0f, 0, -1);
     } else if (mState == 1) {
-        if (a == 0) {
+        if (isPaused == 0) {
             int duration = mSkill->mEffect.mDuration;
             if (mIsSkillChanged != 0) {
                 duration = mChangedSkill.mEffect.mDuration;
@@ -313,9 +313,9 @@ bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
 }
 
 // 0x80599FB8
-float SkillEffect::GetEfpScale(int a) const {
+float SkillEffect::GetEfpScale(int limitScale) const {
     float scale = 1.0f;
-    if (a == 0 || (15.0f <= mRadius && mRadius <= 150.0f)) {
+    if (limitScale == 0 || (15.0f <= mRadius && mRadius <= 150.0f)) {
         scale = mRadius / 15.0f;
     }
     scale *= mScale;

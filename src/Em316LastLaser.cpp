@@ -219,7 +219,7 @@ void Em316LastLaser::Draw() {
     DrawRegister();
 }
 
-void Em316LastLaser::Damaged(AttackInfo& info, int a) {
+void Em316LastLaser::Damaged(AttackInfo& info, int unused) {
     ApplyDamage(info);
     DamagedSub(info);
 }

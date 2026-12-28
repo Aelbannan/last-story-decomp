@@ -18,7 +18,7 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 static const char* const sAttributeWords[] = {"aN", "aI", "aF", "aW", "aE", "aH", "aD", "aS"};
 static const char* const sRaceWords[] = {"SP", "HM", "GG", "LZ", "UD", "GI", "BS", "RN", "MN", "DM"};
 static const char* const sJobWords[] = {"cX", "cF", "cM", "cH", "cA"};
-static const char* const sWords123[] = {"sN", "sM", "sW", "sR"};
+static const char* const sSexWords[] = {"sN", "sM", "sW", "sR"};
 
 static const char* const sFileName = "/boot/chara_param.csv";
 
@@ -148,7 +148,7 @@ void LoadCharaParam() {
         sCharaParams[index].mAttribute = GetWordIndex(csv.GetNextCell(), sAttributeWords, 8);
         sCharaParams[index].mRace = GetWordIndex(csv.GetNextCell(), sRaceWords, 10);
         sCharaParams[index].mJob = GetWordIndex(csv.GetNextCell(), sJobWords, 5);
-        sCharaParams[index].mUnk123 = GetWordIndex(csv.GetNextCell(), sWords123, 4);
+        sCharaParams[index].mSex = GetWordIndex(csv.GetNextCell(), sSexWords, 4);
         sCharaParams[index].mWeakPointMessageId = atoi(csv.GetNextCell());
         index++;
     }

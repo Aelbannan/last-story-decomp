@@ -996,8 +996,8 @@ void Manager::Clear() {
     EndStoppedSequence();
 }
 
-static std::string GetTownBlockName(int id, int a, int b) {
-    return atn::Format("map\\tw%02d\\tw%02d_%02d_%02d.map", id, id, a, b);
+static std::string GetTownBlockName(int id, int x, int y) {
+    return atn::Format("map\\tw%02d\\tw%02d_%02d_%02d.map", id, id, x, y);
 }
 
 void Manager::CreateMap(Sequence* sequence, unsigned int flags) {

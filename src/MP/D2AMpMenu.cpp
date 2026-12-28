@@ -65,7 +65,7 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
       mReady(0),
       mHasFriend(0),
       mSkip(0),
-      mUnkDC(0),
+      mCanShow(0),
       mCursor(0),
       mNextCursor(-1),
       mNameState(3) {
@@ -173,7 +173,7 @@ void D2AMpMenu::StartKeyboard() {
 inline void D2AMpMenu::ReadRanking() {
     char name[64] = {0};
     atn::D2ARect rect;
-    if (mUnkDC != 0) {
+    if (mCanShow != 0) {
         RANKING_DATA_LIST* ranking = mRankings[mTab];
         for (int i = 0; i < ranking->getCount(); i++) {
             ranking->getEntry(i)->Clear();
@@ -196,7 +196,7 @@ inline void D2AMpMenu::ReadRanking() {
         mRankings[mTab]->mTop = 0;
     }
     SetRankingRows(mTab, mRankings[mTab]->mTop, RANKING_ROW_NUM);
-    mUnkDC = 1;
+    mCanShow = 1;
 }
 
 void D2AMpMenu::SetState(int state) {
@@ -284,7 +284,7 @@ void D2AMpMenu::SetState(int state) {
             if (gNetManager != 0 && !SCCheckPCMessageRestriction()) {
                 isAllowed = true;
             }
-            mUnkDC = isAllowed;
+            mCanShow = isAllowed;
             atn::D2A_Task::Play(mConnect, 1.0f, 1);
             mConnect->GetVars().SetVariableString("cmd01", gMpText->GetText(250));
             mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(250));
@@ -370,7 +370,7 @@ void D2AMpMenu::SetState(int state) {
             D2AMpMenuMessageList::CreateInstance(this);
             break;
         case STATE_RANKING_LOAD:
-            mUnkDC = 0;
+            mCanShow = 0;
             atn::D2A_Task::Play(mLoadRanking, 1.0f, 1);
             atn::D2A_Task::Play(mRankingBase, 1.0f, 0);
             atn::D2A_Task::Play(mRankingLogo, 1.0f, 0);
@@ -486,7 +486,7 @@ void D2AMpMenu::EndPrevState() {
         break;
     case STATE_CONNECT:
         mConnect->SetTaskPause(1);
-        mUnkDC = 1;
+        mCanShow = 1;
         break;
     case STATE_GAME:
         atn::D2A_Task::Stop(mGameBase);
@@ -510,7 +510,7 @@ void D2AMpMenu::EndPrevState() {
         for (int i = 0; i < RANKING_ROW_NUM; i++) {
             atn::D2A_Task::Stop(mRankingList[i]);
         }
-        mUnkDC = 0;
+        mCanShow = 0;
         gManager2->EndRanking();
         break;
     case STATE_PLAY:
@@ -754,10 +754,10 @@ void D2AMpMenu::UpdateRankingWait() {
             }
         }
     }
-    if (mUnkDC == 0) {
-        mUnkDC = gManager2->RequestRanking(mTab, mIsFirstRequest != 0);
+    if (mCanShow == 0) {
+        mCanShow = gManager2->RequestRanking(mTab, mIsFirstRequest != 0);
         mIsFirstRequest = 0;
-        if (mUnkDC == 0) {
+        if (mCanShow == 0) {
             SetState(STATE_RANKING);
             gManager2->SetState(STATE_RANK_SHOW);
         }
@@ -832,7 +832,7 @@ void D2AMpMenu::UpdateRanking() {
         if (Ranking::instance_->CanRequest(mTab)) {
             SetState(STATE_RANKING_LOAD);
         } else {
-            mUnkDC = 0;
+            mCanShow = 0;
             SetRankingRows(-1, 0, RANKING_ROW_NUM);
             ReadRanking();
         }
@@ -906,7 +906,7 @@ void D2AMpMenu::UpdateName() {
         if (!gD2ACommonDialog->IsClosed() && gD2ACommonDialog->IsAnswered()) {
             ClearCursors();
             StartKeyboard();
-            mUnkDC = 0;
+            mCanShow = 0;
             mNameState = 3;
         }
         break;
@@ -927,7 +927,7 @@ void D2AMpMenu::UpdateName() {
             if (gD2ACommonDialog->IsYesAnswered()) {
                 ClearCursors();
                 StartKeyboard();
-                mUnkDC = 0;
+                mCanShow = 0;
                 mNameState = 3;
             } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(STATE_TITLE);
@@ -1072,7 +1072,7 @@ void D2AMpMenu::Draw() {
         mConnect->ClearFlag4();
         break;
     case STATE_CONNECT:
-        if (mUnkDC != 0) {
+        if (mCanShow != 0) {
             mConnect->ClearFlag4();
         } else {
             DrawScreen(100.0f, 0x80000000);
@@ -1125,7 +1125,7 @@ void D2AMpMenu::DrawMatch() {
 }
 
 void D2AMpMenu::DrawRanking() {
-    if (mUnkDC != 0) {
+    if (mCanShow != 0) {
         mSideSelect->ClearFlag4();
         mRankingBase->ClearFlag4();
         mRankingLogo->ClearFlag4();
