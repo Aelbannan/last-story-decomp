@@ -199,7 +199,7 @@ unsigned char* MemoryManager::AllocFromMem2(unsigned long size, unsigned long al
     return block;
 }
 
-// Does the block belong to the allocator. Inlined in 0x80083AD4; the name is descriptive.
+// Does the block belong to the allocator. Inlined in MemoryManager::Free; the name is descriptive.
 static bool IsOwner(const IAllocator& allocator, const unsigned char* block) {
     return block >= allocator.GetBegin() && block <= allocator.GetEnd();
 }

@@ -19,7 +19,7 @@ class ModelMaterialSet;
 class NodeChunk;
 class Scene;
 
-// Everything that 0x8009B93C needs to draw a model, sizeof 0x9C. The class name is descriptive.
+// Everything that ModelDraw::Draw needs to draw a model, sizeof 0x9C. The class name is descriptive.
 // Member names without a source in their comment are descriptive.
 class ModelDraw {
 public:
@@ -28,12 +28,13 @@ public:
               const Color* color, const ModelMaterialSet* materialSet, const SimpleArray<int>* materialNo,
               Sphere sphere, const int* remap, unsigned int attributes, Scene* scene,
               const TextureProjectEffect* projection, ModelBase::SwapParamPack swapParamPack);
-    void Draw();  // 0x8009B93C, name descriptive: draws it
+    void Draw();  // 0x8009B93C, name descriptive
     // 0x8009D58C, name descriptive: draws one mesh or puts it into the queue of the RenderManager
     void DrawMesh(const NodeChunk* node, const NodeDisplayList* displayList, int hasShadow);
     void DrawNodes(const NodeChunk* node);  // 0x8009E448, name descriptive: draws the visible nodes
 
-    // Inlined in 0x8008E818, which evaluates the arguments from the last to the first; the names are descriptive.
+    // Inlined in ModelBase::DrawMeshes, which evaluates the arguments from the last to the first;
+    // the names are descriptive.
     void SetNodeVisible(const bool* nodeVisible, int value) {
         mNodeVisible = nodeVisible;
         mOnlyOpNodes = value;

@@ -85,7 +85,7 @@ public:
     struct MemberParam {
         MemberParam() : mPlayerType(0), mChara(0) {}  // 0x8052AFF4
 
-        // Inlined in 0x801D94D0; the names are descriptive.
+        // Inlined in CosEditProtector::ExecBestEquipAll; the names are descriptive.
         int GetPlayerType() const { return mPlayerType; }
         CharaTask* GetChara() const { return mChara; }
 
@@ -119,7 +119,7 @@ public:
 
     static NewCampTask* SetTask(atn::Task* parent);  // 0x8052A88C
 
-    // Inlined in 0x8051D868; the names are descriptive.
+    // Inlined in NewCampPartsMapSelect::Draw; the names are descriptive.
     void SetNextCameraPosOfs(atn::Vector3 value) { mNextCameraPosOfs = value; }
     void SetNextCameraTargetOfs(atn::Vector3 value) { mNextCameraTargetOfs = value; }
     bool IsCameraStopped() const { return mIsCameraMove != 1; }  // 0x8052DED8, name descriptive
@@ -130,18 +130,18 @@ public:
 
     OpenOption mOption;               // +0x48, constructed at 0x8052A920: the OpenOption of the menu
     int mIsOpen;                      // +0x5C, 0x8052A928: the menu is open
-    int mQueryStep;                   // +0x60, 0x8052A934: step of Query
+    int mQueryStep;                   // +0x60, 0x8052A934
     atn::FadeColor* mFadeColor;       // +0x64, 0x8052AC78: atn::FadeColor of the menu
     int mIsFadeOut;                   // +0x68, 1 after StartFadeOut, 0 after StartFadeIn
     atn::Camera mCamera;              // +0x6C, camera of the menu
     atn::Camera mFirstCamera;         // +0x260, the one of the first position
     atn::XSCAObject* mCameraAnime;      // +0x454, camera animation that runs
-    float mCameraFrame;               // +0x458, its frame
+    float mCameraFrame;               // +0x458
     float mCameraStep;                // +0x45C, frames per update, negative to play it backwards
     MapTask* mMap;                    // +0x460, 0x8052AB94: map of the menu
     const OpenOption& GetOption() const { return mOption; }  // inlined in 0x8051EC54, the name is descriptive
-    int IsCameraMove() const { return mIsCameraMove; }  // inlined in 0x80526D98
-    int GetPage() const { return mPage; }  // inlined in 0x80516E0C, the name is descriptive
+    int IsCameraMove() const { return mIsCameraMove; }  // inlined in NewCampPartsStatus::Draw
+    int GetPage() const { return mPage; }  // inlined in NewCampPartsItem::Draw, the name is descriptive
     int mPage;                        // +0x464, number of the current page
     MapBackup mMenuBackup;            // +0x468, constructed at 0x8052A96C, settings of the menu
     MapBackup mGameBackup;            // +0xB1C, constructed at 0x8052A974, settings from before the menu
@@ -153,11 +153,11 @@ public:
     CosEditProtector* mCosEditProtector;  // +0x11E4, 0x8052AC18: class CosEditProtector (RTTI)
     NewCampPartsHint* mPartsHint;     // +0x11E8, 0x8052AC40: class NewCampPartsHint (RTTI)
     NewCampPartsGmk* mPartsGmk;       // +0x11EC, 0x8052AC2C: class NewCampPartsGmk (RTTI)
-    NewCampPartsBase* mCurrentParts;  // +0x11F0, current page (0x8050FD24)
+    NewCampPartsBase* mCurrentParts;  // +0x11F0, current page (NewCampPartsBase::IsActivePage)
     NewCampPartsBase* mLastParts;     // +0x11F4, page before it
     int mIsCameraMove;                // +0x11F8, 1 while the camera moves
     atn::Vector3 mCameraPos;          // +0x11FC, position of the camera
-    atn::Vector3 mCameraTarget;       // +0x1208, target of the camera
+    atn::Vector3 mCameraTarget;       // +0x1208
     float mCamAng;                    // +0x1214, debug label "CamAng"
     atn::MindowsScopePtr mMindowsFolder;  // +0x1218, constructed at 0x8052A9BC: folder of the debug menu
     int mFreeCamera;                  // +0x121C, debug label "FreeCamera"
@@ -165,7 +165,7 @@ public:
     MemberList mMembers;              // +0x1224, the party
     MemberList mActiveMembers;        // +0x1268, only the members that have a task
     int mIsCameraCurve;               // +0x12AC, 1: the camera follows mCameraCurve
-    atn::BezierCubicCurve mCameraCurve;                // +0x12B0, curve of the camera
+    atn::BezierCubicCurve mCameraCurve;                // +0x12B0
     float mCameraCurveRate;           // +0x12D0, position on mCameraCurve
     atn::Vector3 mNextCameraPosOfs;   // +0x12D4, 0x80530248: mCameraPosOfs approaches it
     atn::Vector3 mNextCameraTargetOfs;  // +0x12E0, 0x8053025C: mCameraTargetOfs approaches it

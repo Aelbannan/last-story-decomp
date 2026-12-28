@@ -13,7 +13,7 @@
 
 class MapTask;
 
-// sizeof 0x160 (allocation in 0x80490EB8). Primary vtable 0x807901E8, instance pointer 0x8087F558.
+// sizeof 0x160 (allocation in MapManager::SetTask). Primary vtable 0x807901E8, instance pointer 0x8087F558.
 // The names of the members are descriptive, unless a comment says something else.
 class MapManager : public atn::Task {
 public:
@@ -48,9 +48,9 @@ public:
     // 0x80491DF8, name descriptive: value 3 of the area, or ones
     atn::Color GetMagicCircleColor(const atn::Sphere& sphere);
 
-    // Inlined in 0x80145334, the name is descriptive.
+    // Inlined in CharaTask::Update, the name is descriptive.
     const atn::static_vector<MapTask*, 64>& GetMaps() const { return mMapTasks; }
-    void SetMapType(int mapType) { mMapType = mapType; }  // inlined in 0x8036EA6C
+    void SetMapType(int mapType) { mMapType = mapType; }  // inlined in GameTask::PauseGame
     unsigned int GetMapCount() const { return mMapTasks.size(); }
     MapTask* GetMap(int index) const { return mMapTasks[index]; }
 

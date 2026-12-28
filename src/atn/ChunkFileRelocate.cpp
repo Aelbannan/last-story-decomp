@@ -1,6 +1,6 @@
 // Second part of atn::ChunkFile: turns the offsets of the larger sections into pointers. The name of the file is
-// descriptive. It is not the file of 0x804716B8: with the inline functions that both use, the compiler would inline
-// 0x804707D4, 0x80470C20, 0x80470FA4, 0x80471078 and 0x804711B0 there.
+// descriptive. It is not the file of ChunkFile::FixSection: with the inline functions that both use, the compiler would
+// inline 0x804707D4, 0x80470C20, 0x80470FA4, 0x80471078 and 0x804711B0 there.
 #include "atn/ChunkFile.h"
 
 #include "atn/LocatorFile.h"

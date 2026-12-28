@@ -121,7 +121,7 @@ public:
     // 0x8026F9BC, name descriptive: explosion in front of him; the argument is not used
     void StartExplosion(const char* nodeName);
 
-    void ExchangeSword(PlayerTask* player);  // inlined in 0x8026DB8C, the name is descriptive
+    void ExchangeSword(PlayerTask* player);  // inlined in Em201ZanGurgFinal::UpdateSword, the name is descriptive
     // Inlined everywhere, the name is descriptive. UpdateGuard is short enough to be inlined in Execute with it.
     void StartMotion(int motionNo, int loop, float speed = 1.0f, float blend = 0.0f) {
         mModel.SetActiveSetNum(1);

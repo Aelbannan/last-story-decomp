@@ -65,8 +65,8 @@ public:
     struct MapSettings {
         MapSettings() {}
 
-        void Save();     // inlined in 0x80532ABC, the name is descriptive
-        void Restore();  // inlined in 0x80534074, the name is descriptive
+        void Save();     // inlined in NewTitleTask::Query, the name is descriptive
+        void Restore();  // inlined in NewTitleTask::Execute, the name is descriptive
 
         atn::Light mLight;                            // +0x000
         atn::Color mClearColor;                       // +0x044
@@ -122,7 +122,7 @@ public:
     // 0x80533A2C, name descriptive: moves the cursor, up and down or (1) left and right
     int MoveCursor(int num, int direction);
     void SetState(int state);                 // 0x80533BE0, name descriptive: changes the state
-    void SetButtonUv();                       // inlined in 0x80534074, the name is descriptive
+    void SetButtonUv();                       // inlined in NewTitleTask::Execute, the name is descriptive
     void ParseTitleParam();                   // 0x80536CAC, name descriptive: reads title_param%02d.csv
 
     atn::D2A_Task* mLogo;                 // +0x48, /data/d2anime/title_logo_laststory.d2a
@@ -141,11 +141,11 @@ public:
     atn::Bgm mTitleBgm;                   // +0x27C, music of the title
     atn::EfpFile mLogoEfp;                // +0x290, constructed at 0x80531FC8: effects of the logos
     atn::EfpFile mTitleEfp;               // +0x29C, constructed at 0x80531FD0: effects of the title
-    int mQueryStep;                       // +0x2A8, 0x80532014: step of Query
-    int mState;                           // +0x2AC, a State
-    int mLastState;                       // +0x2B0, the last state
+    int mQueryStep;                       // +0x2A8, 0x80532014
+    int mState;                           // +0x2AC
+    int mLastState;                       // +0x2B0
     int mChoice;                          // +0x2B4, CHOICE_, choice of the menu
-    int mCursorIndex;                     // +0x2B8, cursor
+    int mCursorIndex;                     // +0x2B8
     int mMenuIndex;                       // +0x2BC, 0x80532024: chosen line of the menu
     int mFrame;                           // +0x2C0, frames in this state
     int mNoSaveData;                      // +0x2C4, there is no save data
@@ -172,7 +172,7 @@ public:
     CameraParam mLogoCamera;         // +0x348, while the logos are shown
     CameraParam mTitleCamera;        // +0x368, title, at once
     CameraParam mReturnCamera;       // +0x388, title, coming from the menu
-    CameraParam mMenuCamera;         // +0x3A8, menu
+    CameraParam mMenuCamera;         // +0x3A8
     CameraParam mDecidedCamera;      // +0x3C8, after the choice
     CameraParam* mCurrentCamera;     // +0x3E8, one of the five
     atn::RenderConfig::DamageEffect mLogoDamageEff;  // +0x3EC, effect for the logos

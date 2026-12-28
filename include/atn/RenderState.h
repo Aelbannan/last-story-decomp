@@ -14,7 +14,7 @@ struct StateBlock {
     unsigned int mBlendSrc : 3;    // 4: index of a table of GXBlendFactor values, only 0 to 7
     unsigned int mBlendDst : 3;    // 5
     unsigned int mCullBack : 1;    // 6: index of a table of GXCullMode values: 0 none, 1 back
-    unsigned int mFog : 1;         // 7: not used by 0x800761A8
+    unsigned int mFog : 1;         // 7: not used by GraphicsDevice::ApplyRenderStates
     unsigned int mDepthTest : 1;   // 8
     unsigned int mDepthFunc : 3;   // 9
     unsigned int mDepthWrite : 1;  // 10

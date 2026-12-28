@@ -4,7 +4,7 @@
 #include <string.h>
 
 extern int gPPDATARType;  // calls between two sends of the reliable data
-extern int gPPDATAUType;  // and of the unreliable data, changed by 0x8050E61C
+extern int gPPDATAUType;  // and of the unreliable data, changed by net::PacketPack::SetDataUType
 
 namespace atn {
 namespace net {
@@ -21,7 +21,7 @@ public:
 
     PPDATA() { Clear(); }
 
-    char* GetBuffer() { return mBuffer; }  // inlined in 0x8050E098
+    char* GetBuffer() { return mBuffer; }  // inlined in net::PacketPack::AddMessage
 
     virtual void Clear() {  // slot 0, 0x8050DBD0
         mSize = 0;

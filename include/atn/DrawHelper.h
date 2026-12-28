@@ -26,7 +26,7 @@ public:
     enum { SHADOW_NONE = 0, SHADOW_DROP = 1, SHADOW_OUTLINE4 = 2, SHADOW_OUTLINE8 = 3 };
     // Blend modes of the commands. Names descriptive, after the modes of Material with the same factors.
     enum { BLEND_ALPHA = 0, BLEND_ADD = 1, BLEND_SCREEN = 2, BLEND_SUBTRACT = 3, BLEND_SUBTRACT2 = 4 };
-    DrawHelper() : mLayer(18) { mMatrix.SetIdentity(); }  // RenderManager::LAYER_2D_OBJECT; inlined in 0x8005DD60
+    DrawHelper() : mLayer(18) { mMatrix.SetIdentity(); }  // RenderManager::LAYER_2D_OBJECT; inlined in CreateInstance
     virtual ~DrawHelper();                                // 0x8005DE30
 
     static void CreateInstance();  // 0x8005DD60, name descriptive: creates the instance
@@ -189,7 +189,7 @@ public:
     // 0x8006471C, name descriptive: capsule.
     void DrawCapsule(const Vector3& start, const Vector3& end, float radius, float depth, unsigned int color);
 
-    Texture* GetWhiteTexture() { return &mWhite; }  // inlined in 0x801F9FB0, the name is descriptive
+    Texture* GetWhiteTexture() { return &mWhite; }  // inlined in D2A_Texture::Draw, the name is descriptive
 
     // Base of the queued commands, sizeof 0x08. The class name is in the RTTI at 0x80777B00.
     class DrawCommand : public IRender {
@@ -262,8 +262,8 @@ public:
         virtual void Render(RenderManager* render);  // 0x80067480
 
         int mLang;                  // +0x08: language of the font (Font::DrawText)
-        unsigned int mFlags;        // +0x0C: argument of Font. 1: proportional, 4: 3D, 2,
-                                    // 8 and 0x10: the values of mShadowKind
+        unsigned int mFlags;        // +0x0C: argument of Font, Font::DRAW_ bits; three of
+                                    // them are the values of mShadowKind
         wchar_t* mText;             // +0x10
         float mX;                   // +0x14
         float mY;                   // +0x18
@@ -339,7 +339,7 @@ public:
 
     static DrawHelper* instance_;  // 0x8087EEB0
 
-    CommandBuffer mCommands;     // +0x04: memory for the commands of one frame (0x8005DED8)
+    CommandBuffer mCommands;     // +0x04: memory for the commands of one frame (DrawHelper::Create)
     Texture mWhite;              // +0x10: name descriptive; used for shapes without a texture (0x801EFB90, 0x804A894C)
     Texture mGray;               // +0x40: "common/sys_gray.texture"
     Texture mFadeTexture;        // +0x70: "common/sys_fade.texture"

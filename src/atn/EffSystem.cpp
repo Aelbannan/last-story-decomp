@@ -134,7 +134,7 @@ void CalcStartVelocity(Vector3* velocity, NB_PTCL* particle, int index, const NB
 void CalcStartColor(Color* color, NB_PTCL* particle, int index, const NB_EMIT* emitter);
 void InitRandom(NB_PTCL* particle, const EffectParam* param);  // 0x80233D74, name descriptive
 
-// Inlined in 0x8022B850; the name is descriptive.
+// Inlined in eff::NB_EFF_DIRECTOR::Create; the name is descriptive.
 inline void NB_EFF_DIRECTOR::InitParticles() {
     for (int i = 0; i < mParticleNum; i++) {
         FreeTrail(&mParticles[i]);

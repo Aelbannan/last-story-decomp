@@ -34,7 +34,7 @@ public:
 protected:
     atn::Vector3 mCursorPosition;  // +0x08, position given to ControlWallSlash (0x801CAB6C)
     atn::Vector3 mBasePosition;    // +0x14, the cursor stays around it
-    float mCursorSpeed;            // +0x20, 0 at first (0x801C3414)
+    float mCursorSpeed;            // +0x20, 0 at first (ControlMoveCursor::ControlMoveCursor)
     bool mMoveByCamera;            // +0x24
 };
 

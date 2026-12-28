@@ -32,10 +32,10 @@ struct GimmickPoint;
 struct GimmickDamageParam {
     int mDamage;              // +0x00, amount: gmk::FragileObject subtracts it (0x803F3F38)
     int mUnk04[3];            // +0x04, never used
-    atn::Vector3 mPosition;   // +0x10, position of the hit (0x800FAB80)
+    atn::Vector3 mPosition;   // +0x10, position of the hit (BattleTask::Explode)
     atn::Vector3 mDirection;  // +0x1C, direction used by gmk::Brazier (0x80407C68)
     CharaTask* mAttacker;     // +0x28, read by gmk::FragileObject (0x803F3F0C)
-    const db::Skill* mSkill;  // +0x2C (0x800FAB80)
+    const db::Skill* mSkill;  // +0x2C (BattleTask::Explode)
 };
 
 // Base of every gimmick (the gmk:: classes). Data ends at +0xF4; vtable 0x8078C9D8 with 27 slots.
@@ -155,7 +155,7 @@ public:
     int mLocData;                     // +0x58, initial state chosen by the scene
     GimmickCommon* mNext;             // +0x5C, list of GimmickManager
     atn::LH_Binary mFile;             // +0x60, "gm%03d_%03d" CSV file
-    int mLoadState;                   // +0x68, 0 to 3 (0x803EC91C)
+    int mLoadState;                   // +0x68, LOAD_STATE_ value (GimmickCommon::CheckCommonState)
     atn::Vector3 mPosition;           // +0x6C
     atn::Vector3 mRotation;           // +0x78, radians
     atn::Vector3 mRotOffset;          // +0x84, second rotation, applied before mRotation (0x803ECE18)
@@ -163,8 +163,8 @@ public:
     int mVisible;                     // +0x9C
     int mWasFrozen;                   // +0xA0, was the task already frozen when Pause ran
     int mReflect;                     // +0xA4, set by a column of the model line (0x803EC7EC)
-    atn::Texture* mLightMap;          // +0xA8, set by 0x803EDB0C
-    const atn::LocatorNode* mLocator;  // +0xAC, set by 0x803EDB0C
+    atn::Texture* mLightMap;          // +0xA8, set by GimmickCommon::SetLightMap
+    const atn::LocatorNode* mLocator;  // +0xAC, set by GimmickCommon::SetLightMap
     GimmickMotionCommand mMotionCommand;  // +0xB0
     GimmickStateCommand* mStateCommand;   // +0xE4
     int mHelpAction;                  // +0xE8, -1

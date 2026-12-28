@@ -47,7 +47,7 @@ public:
     void TakeSaveData();
     void WriteSaveData();                         // 0x80502730, name descriptive: writes the save data back to its slot
     int IsProcessing() const;                     // 0x8050284C, name descriptive: is something being loaded or saved
-    int AddRequest(RequestType type, void* buffer, int size);  // 0x80502874, name descriptive: adds a request
+    int AddRequest(RequestType type, void* buffer, int size);  // 0x80502874, name descriptive
 
     GameSaveData* GetSaveData() const { return mSaveData; }  // 0x804D610C
 

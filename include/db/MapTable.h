@@ -102,7 +102,7 @@ struct MapIDTable {
 
     const char* mFileName;     // +0x00
     wchar_t mName[0x20];       // +0x04
-    int mMapType;              // +0x44, letters of mFileName: 0 "wd", 1 "tw", 2 "dg", 3 "mp" (0x80216AFC)
+    int mMapType;              // +0x44, letters of mFileName: 0 "wd", 1 "tw", 2 "dg", 3 "mp" (db::GetMapIdFromName)
     int mMapNo;                // +0x48, first number of mFileName
     int mSubNo;                // +0x4C, second number of mFileName
     int mChapter;              // +0x50, column 「Chapter」, never read

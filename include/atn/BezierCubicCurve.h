@@ -30,7 +30,7 @@ public:
         mSegmentCount = 0;
     }
 
-    // Adds a point and makes the curve again. Inlined in 0x8057C478, the name is descriptive.
+    // Adds a point and makes the curve again. Inlined in ReadCurvePoint, the name is descriptive.
     void AddPoint(const Vector3& point) {
         mPoints.push_back(point);
         std::vector<Vector3> points;
@@ -95,7 +95,7 @@ public:
         return length;
     }
 
-    // Point of the whole curve, rate 0 to 1 (0x8052DADC). Inlined in 0x8048B720.
+    // Point of the whole curve, rate 0 to 1 (0x8052DADC). Inlined in Event::Manager::GetCurveValue.
     Vector3 GetPosition(float rate) const {
         if (rate <= 0.0f) {
             return mPoints[0];

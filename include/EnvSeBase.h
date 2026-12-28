@@ -7,7 +7,7 @@
 #include "atn/Task.h"
 
 // Base of the environment sounds, sizeof 0x68, the last word is alignment padding that the derived classes use.
-// The constructor is inlined in 0x8036111C and in the four functions like it. Primary vtable 0x80789E58.
+// The constructor is inlined in EnvSePoint::SetTask and in the four functions like it. Primary vtable 0x80789E58.
 // The names of the members are descriptive, unless a comment says something else.
 class EnvSeBase : public atn::Task {
 public:
@@ -27,7 +27,7 @@ public:
     void SetPlaying(int playing);  // 0x8036102C, name descriptive
     // debug text at a position, inlined in the Draw functions; descriptive name
     void DrawName(const atn::Vector3& position);
-    int IsPlaying() const { return mPlaying; }  // inlined in 0x803608A8, name descriptive
+    int IsPlaying() const { return mPlaying; }  // inlined in EnvSeManager::SaveToFlags, name descriptive
     EnvSeParam* GetParam() { return mParam; }  // inlined in EnvSeLine, name descriptive
 
     static void OnChangeParam(void* listener, void* value);  // 0x80361100, name descriptive

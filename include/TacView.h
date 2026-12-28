@@ -52,11 +52,11 @@ public:
             mType = TYPE_CHARA;
             mChara = chara;
         }
-        int GetType() const { return mType; }  // inlined in 0x805AC75C, descriptive
+        int GetType() const { return mType; }  // inlined in TacView::UpdateLayouts, descriptive
         bool IsValid() const { return mType != TYPE_NONE; }  // 0x805AB1C4, name descriptive: is there a target
-        SkillEffect* GetSkillEffect() const { return mSkillEffect; }  // inlined in 0x805AA950, descriptive
-        atn::Vector3 GetPosition() const;  // 0x805AE13C, name descriptive: its position
-        // Inlined in 0x805AA950.
+        SkillEffect* GetSkillEffect() const { return mSkillEffect; }  // inlined in TacView::SelectTarget, descriptive
+        atn::Vector3 GetPosition() const;  // 0x805AE13C, name descriptive
+        // Inlined in TacView::SelectTarget.
         bool operator==(const Target& other) const {
             if (mType == TYPE_CHARA && other.mType == TYPE_CHARA) {
                 return mChara == other.mChara;
@@ -85,12 +85,12 @@ public:
 
         void Init();  // 0x805AE18C, name descriptive: sets the initial values
 
-        // Skill of the selected direction. Inlined in 0x805A7820, descriptive.
+        // Skill of the selected direction. Inlined in TacView::Execute, descriptive.
         const db::Skill* GetSkill() const { return mDirection >= 0 ? mSkills[mDirection] : 0; }
 
         BattleCharaTask* mChara;      // +0x00, character that acts
-        CharaTask* mTarget;           // +0x04, target
-        int mCurrentDirection;        // +0x08, direction of the current command of the character (0x805AA394)
+        CharaTask* mTarget;           // +0x04
+        int mCurrentDirection;        // +0x08, direction of the current command of the character (GetAiTargetDirection)
         CharaTask* mLastSkillTarget;  // +0x0C, CharaTask::mSkillTarget before the command
         const db::Skill* mLastSkill;  // +0x10, CharaTask::mSkill before the command
         int mLastAiTargetTableNo;     // +0x14, CharaTask::GetAiTargetTableNo before the command
@@ -139,7 +139,7 @@ public:
 
         const CharaTask* mChara;   // +0x00
         const db::Skill* mSkill;   // +0x04
-        unsigned int mFlags;       // +0x08, 1 = new, 2 = started, 4 = to be removed
+        unsigned int mFlags;       // +0x08
     };
 
     // Area that is selected, sizeof 0x24, written as a whole at 0x801A3A10. The type name is descriptive.
@@ -149,10 +149,10 @@ public:
         Area()
             : mKind(KIND_NONE), mPosition(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mIsCommand(false), mIsWide(false) {}
 
-        // Inlined in 0x805AE038, which keeps the copy on the stack. Descriptive.
+        // Inlined in TacView::SetAreaTarget, which keeps the copy on the stack. Descriptive.
         Target GetTarget() const { return mTarget; }
 
-        void Clear() {  // inlined in 0x805AA738, descriptive
+        void Clear() {  // inlined in TacView::Close, descriptive
             mKind = KIND_NONE;
             mPosition.x = 0.0f;
             mPosition.y = 0.0f;
@@ -165,10 +165,10 @@ public:
 
         int mKind;               // +0x00, KIND_ (0x805A9EA0)
         atn::Vector3 mPosition;  // +0x04, position (0x805A9C1C)
-        float mRadius;           // +0x10, radius
+        float mRadius;           // +0x10
         bool mIsCommand;           // +0x14, 0x805A7290: of a command, not the wind of the player
         bool mIsWide;            // +0x15, 0x805A7294: the camera can be further away
-        Target mTarget;          // +0x18, area below the pointer (0x805AE038)
+        Target mTarget;          // +0x18, area below the pointer (TacView::SetAreaTarget)
     };
 
     static TacView* SetTask(atn::Task* parent);  // 0x805A70F4, the name follows ChaseManager
@@ -222,7 +222,7 @@ public:
     int IsOpen() const { return mIsOpen; }         // 0x803D718C, weak
     const Area& GetArea() const { return mArea; }  // 0x803D7194, weak
 
-    // Both are inlined in 0x80390A88, the names are descriptive.
+    // Both are inlined in GameCamera::ControlBirdView, the names are descriptive.
     BattleCharaTask* GetAreaChara() const { return mAreaChara; }
     int IsAreaCameraMoving() const { return mArea.mKind == TacView::Area::KIND_AREA && mCameraMoveRest > 0; }
 
@@ -262,7 +262,7 @@ private:
         }
         mLayout.SetSelected(0);
     }
-    // Inlined in 0x805A7820, descriptive.
+    // Inlined in TacView::Execute, descriptive.
     int GetCloseFrame() const { return mCloseFrame; }
     // Conditions that end the selection of an area with the different settings of the controller.
     bool IsAreaReleased() const {

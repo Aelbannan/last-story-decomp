@@ -2620,7 +2620,7 @@ static const int sDiffuseTexts[] = {
     ID_DIFFUSE_EN_HEAL_BREAK
 };
 
-// Inlined in 0x803D83A8, the name is descriptive.
+// Inlined in GameUI::UpdateBattleLayouts, the name is descriptive.
 static inline bool IsEvent(const GameTask* game) {
     return game->GetState() == GameTask::STATE_EVENT && Event::Manager::GetInstance() != 0;
 }
@@ -4741,7 +4741,7 @@ static ButtonIcon sButtonIcons[] = {
 // Button, name and picture of an action. The names of the type and members are descriptive.
 struct ActionIcon {
     int mHasItem;       // +0x00, the name of an item is shown
-    int mButton;        // +0x04, 0 to 8, see 0x803E3468
+    int mButton;        // +0x04, 0 to 8, see GameUI::SetButtonHelp
     int mText;          // +0x08, number of the name
     atn::Vector4 mUv;  // +0x0C
 };

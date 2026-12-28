@@ -20,7 +20,7 @@ private:
     CharaTask* mTarget;       // +0x0C, the owner itself for a skill with mLaunchKind 4
     int mMotionNo;            // +0x10, motion, 106 without one
     float mHitFrame;          // +0x14, frame, 24 without one
-    const atn::Matrix3x4* mNodeMatrix;  // +0x18, matrix of the node
+    const atn::Matrix3x4* mNodeMatrix;  // +0x18
 };
 
 }  // namespace chr

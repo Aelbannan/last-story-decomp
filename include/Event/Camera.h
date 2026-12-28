@@ -156,12 +156,13 @@ public:
     void SetCamera(const atn::Camera& camera) { atn::Camera::operator=(camera); }  // inlined in 0x80487C3C, descriptive
 
     void SetBaseDirection(atn::Vector3 direction) { mBaseDirection = direction; }  // inlined in 0x8055A4A0
-    // Fade of the camera animation, negative at the end. Inlined in 0x8055D818; the name is descriptive.
+    // Fade of the camera animation, negative at the end. Inlined in Event::ActionCameraMotion::Notify;
+    // the name is descriptive.
     void SetMotionFade(float frames) {
         mAmbient.mBlendFrames = frames;
         mAmbient.mBlendTime = 0.0f;
     }
-    // Plays a camera animation, 0 ends it. Inlined in 0x8055D818; the name is descriptive.
+    // Plays a camera animation, 0 ends it. Inlined in Event::ActionCameraMotion::Notify; the name is descriptive.
     void SetMotion(atn::XSCAObject* file, float speed, float positionScale, float rotationScale, float frame) {
         mAmbient.mFile = file;
         mAmbient.mSpeed = speed;
@@ -208,7 +209,7 @@ public:
     Shake mShake;                        // +0x3B8
     Ambient mAmbient;                    // +0x400
     DOF mFocus;                          // +0x420
-    atn::Camera mGameCamera;             // +0x444: the camera of the game when the event starts (0x803A11D8)
+    atn::Camera mGameCamera;             // +0x444: the camera of the game when the event starts (StartEventAtPoint)
     float mGameBlendTime;                // +0x638: 0
     float mGameBlendFrames;              // +0x63C: frames of the change from mGameCamera to this camera
     int mApHead;                         // +0x640, "ap_head": set with the mode 2 (0x8055A4A8)

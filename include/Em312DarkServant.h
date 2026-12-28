@@ -35,7 +35,7 @@ public:
         int mSkillId;    // +0x00
         int mUnk04;      // +0x04, only set by the constructor
         int mCoolTime;   // +0x08
-        int mCoolTimer;  // +0x0C, timer
+        int mCoolTimer;  // +0x0C
     };
 
     // The motion of an attack, sizeof 0x10. The name is descriptive.
@@ -49,7 +49,7 @@ public:
         AttackMotion() : mMotionNo(-1), mHitFrame(-1.0f), mHitId(-1), mTurnType(TURN_ALWAYS) {}
 
         int mMotionNo;    // +0x00, motion number (0x8030DA4C)
-        float mHitFrame;  // +0x04, frame of the hit
+        float mHitFrame;  // +0x04
         int mHitId;       // +0x08, hit id, -1 for a new one
         int mTurnType;    // +0x0C, TURN_
     };
@@ -79,10 +79,10 @@ public:
     // 0x8030FEAC, name descriptive: number of enemies of this servant in the radius
     int CountEnemiesInRange(float radius);
     void StartBreathEffect();               // 0x8030FFF0, name descriptive: starts the effect of the breath attack
-    void StopBreathEffect();                // 0x80310084, name descriptive: stops it
+    void StopBreathEffect();                // 0x80310084, name descriptive
 
     Em006DarkMaster* mMaster;   // +0x14D4, master, found by Query
-    int mVisible;                    // +0x14D8, is it visible (0x8030F380)
+    int mVisible;                    // +0x14D8, is it visible (Em312DarkServant::UpdateVisible)
     int mAttackCount;                // +0x14DC, number of attacks, up to mAttackCountMax
     int mDamageCount;                // +0x14E0, number of hits taken, up to mDamageCountMax
     float mMoveRadius;               // +0x14E4, debug label "MoveRadius"

@@ -226,7 +226,7 @@ static float FindVisibleAngle(const atn::XSCameraAnimation* anim, const atn::Vec
     return angle;
 }
 
-// Inlined in 0x803792F0; the name is descriptive.
+// Inlined in GameActionCamera::Update; the name is descriptive.
 inline const atn::Vector3& GameActionCamera::GetPosition() const {
     return mChara ? mChara->GetPosition() : mCharaPosition;
 }

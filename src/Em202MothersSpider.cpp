@@ -518,7 +518,7 @@ void Em202MothersSpider::StartSpitOut() {
 }
 
 // Tells the scripts that the player (232) or a friend (233) was spat out; returns whether it is the first time. The
-// caller does not use the result: it is inferred from the code of 0x8027C38C.
+// caller does not use the result: it is inferred from the code of Em202MothersSpider::UpdateSpitOut.
 inline bool Em202MothersSpider::SetSpitOutFlag(const CharaTask* chara) {
     if (chara->IsPlayer()) {
         if (!GameTask::instance_->GetLocalFlag(232)) {

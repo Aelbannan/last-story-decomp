@@ -32,7 +32,7 @@ public:
 
 private:
     CharaTask* mRider;            // +0x08, the owner
-    CharaTask* mBeast;            // +0x0C, the beast
+    CharaTask* mBeast;            // +0x0C
     atn::Vector3 mStartPosition;  // +0x10
     atn::Vector3 mSeatPosition;   // +0x1C
     atn::Vector3 mStartRotation;  // +0x28

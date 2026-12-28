@@ -38,7 +38,7 @@ public:
     void PushNext(const GameMessage& message);  // 0x803B78B4: the message comes after the present one
     void SetEndFlag();                          // 0x803B78E8, name descriptive: sets the flag that waits for the end
 
-    // Inlined in 0x803A5804, the name is descriptive.
+    // Inlined in GameEventScript::ExecComSubtitle, the name is descriptive.
     bool IsReady(float priority) const { return mState == 0 || priority <= mPriority; }
     int GetState() const { return mState; }  // the same
 

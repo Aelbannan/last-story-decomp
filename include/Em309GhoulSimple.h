@@ -46,7 +46,7 @@ public:
         int mSkillId;     // +0x00
         int mChargeTime;  // +0x04
         int mCoolTime;    // +0x08
-        int mCoolTimer;   // +0x0C, timer
+        int mCoolTimer;   // +0x0C
     };
 
     Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* point);

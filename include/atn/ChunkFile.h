@@ -73,8 +73,8 @@ private:
     // 0x804716B8, name descriptive: any section, returns the next one
     char* FixSection(const ChunkHeader* header, char* data);
 
-    void FixLocator(LocatorNode* locator) const;  // inlined in 0x80470A54, the name is descriptive
-    // Inlined in 0x804716B8. The names are descriptive.
+    void FixLocator(LocatorNode* locator) const;  // inlined in ChunkFile::FixLocatorFile, the name is descriptive
+    // Inlined in ChunkFile::FixSection. The names are descriptive.
     void FixStream(StreamChunk* stream);
     void FixStreamDescriptor(StreamDescriptorChunk* descriptor);
     void FixSubMesh(SubMeshChunk* mesh);

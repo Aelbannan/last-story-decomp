@@ -20,7 +20,7 @@ struct LocatorNode;
 
 namespace gmk {
 
-// sizeof 0x3A8 (allocation in 0x803FE390). Vtable 0x8078D098.
+// sizeof 0x3A8 (allocation in SwingObject::SetTask). Vtable 0x8078D098.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -56,7 +56,7 @@ public:
               mAxis2(1),
               mWindAngle(0.0f) {}
 
-        void Update(const Swing& swing);  // inlined in 0x803FEC54, 0x803FFF40 and 0x804003E0
+        void Update(const Swing& swing);  // inlined in Execute, SwingObjectInstance::QuerySwing and UpdateSwing
 
         unsigned int mNodes[3];  // +0x00, CRCs of the names
         float mWindPowerMax;     // +0x0C, 45, wind power that turns the object by the whole range
@@ -85,7 +85,7 @@ public:
     static SwingObject* SetTask(atn::Task* parent, int id, int no);  // 0x803FE390
     static SwingObject* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FE570
 
-    void TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x803FEF78, name descriptive: turns the node
+    void TurnNode(atn::Matrix3x4* matrix, const atn::NodeChunk& node);  // 0x803FEF78, name descriptive
     void SelectSwing();                                                 // 0x803FFC50, name descriptive: selects mSwing
 
 private:
@@ -99,8 +99,9 @@ private:
     unsigned char mUnk3A4[4];          // +0x3A4, never used
 };
 
-// Swinging object of a map that shares its model, sizeof 0x138 (allocation in 0x804985E4). The name is in the RSO,
-// as the element of the atn::SimpleArray of MapPartsGimmickLoc. The members repeat those of SwingObject.
+// Swinging object of a map that shares its model, sizeof 0x138 (allocation in MapPartsGimmickLoc::CreateGimmicks). The
+// name is in the RSO, as the element of the atn::SimpleArray of MapPartsGimmickLoc. The members
+// repeat those of SwingObject.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -120,7 +121,7 @@ public:
 
     void SetScene(atn::Scene* scene) { mInstance.mScene = scene; }  // inlined in 0x80499D60, name descriptive
 
-    // Inlined in 0x803FFF40 and 0x804003E0, the name is descriptive.
+    // Inlined in SwingObjectInstance::QuerySwing and UpdateSwing, the name is descriptive.
     void CalcMatrices() {
         if (mMatrices.get() != 0) {
             atn::Matrix3x4* matrices = mMatrices.get();
@@ -135,7 +136,7 @@ public:
 
     atn::ModelInstance mInstance;                  // +0x000
     atn::LH_Binary mFile;                          // +0x088
-    int mLoadStep;                                 // +0x090: 0, step of 0x803FFF40
+    int mLoadStep;                                 // +0x090: 0, step of SwingObjectInstance::QuerySwing
     const atn::LocatorNode* mLocator;              // +0x094
     boost::scoped_array<atn::Matrix3x4> mMatrices;  // +0x098: one for each node
     atn::Matrix3x4* mNodeMatrix0;                  // +0x09C: element of mMatrices for the node mWork.mNodes[0]
@@ -145,7 +146,7 @@ public:
     SwingObject::Swing* mSwing;                    // +0x0F0: points to an element of mSwings
     SwingObject::Work mWork;                       // +0x0F4
     atn::EfpFile mEffect;                          // +0x128
-    unsigned int mFlags;                               // +0x134: 1 no swinging, 2 no effect (0x803FFF40)
+    unsigned int mFlags;                               // +0x134
 };
 
 }  // namespace gmk

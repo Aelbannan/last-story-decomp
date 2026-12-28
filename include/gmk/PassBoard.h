@@ -11,7 +11,7 @@ class ModelInstance;
 
 namespace gmk {
 
-// sizeof 0x928 (allocation in 0x8042D628). Vtable 0x8078EA40.
+// sizeof 0x928 (allocation in PassBoard::SetTask). Vtable 0x8078EA40.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

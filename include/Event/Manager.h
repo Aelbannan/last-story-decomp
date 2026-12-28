@@ -165,9 +165,9 @@ public:
         atn::RenderConfig::Rain mRain;              // +0x100
         std::vector<SceneBackup> mAreas;            // +0x110: of the map areas
         atn::CoverageMap* mCoverageMap;             // +0x11C
-        SceneBackup mMainScene;                     // +0x120: of the main scene
+        SceneBackup mMainScene;                     // +0x120
         int mBgmNumber;                             // +0x2B4: number of the music
-        float mBgmVolume;                           // +0x2B8: its volume
+        float mBgmVolume;                           // +0x2B8
         int mBrightness;                            // +0x2BC: brightness of the map
     };
 
@@ -235,9 +235,9 @@ public:
     void UpdateBlackMask();                   // 0x804814F8, name descriptive: updates the black mask
     int IsBlackMaskActive();                  // 0x80481654, name descriptive: is the black mask running
     int IsBlackMaskShown();                   // 0x80481668, name descriptive: is it running and not going away
-    void EndBlackMask(int now);               // 0x8048169C, name descriptive: ends the black mask
+    void EndBlackMask(int now);               // 0x8048169C, name descriptive
     void StartFlash();                        // 0x804816F4, name descriptive: starts the flash of the event start
-    void EndFlash();                          // 0x804817D4, name descriptive: ends it
+    void EndFlash();                          // 0x804817D4, name descriptive
     void ShowSeek(int value);                 // 0x80481800, name descriptive
     void StartFlashEnd();                     // 0x80481818, name descriptive
     void UpdateFlashEnd();                    // 0x80481A20, name descriptive
@@ -246,11 +246,11 @@ public:
     void RestoreSounds(int changeBgm);        // 0x80483E94, name descriptive: restores the sounds
     // 0x80483F70, name descriptive: color matrix at the target of the camera
     atn::RenderConfig::ColorMatrix* GetCurrentColorMatrix();
-    // Inlined in 0x8056248C, descriptive.
+    // Inlined in Event::ActionColorMatrix::Notify, descriptive.
     void SetColorMatrix(const atn::RenderConfig::ColorMatrix& matrix) { mColorMatrix = matrix; }
-    BackupData& GetBackup() { return mBackup; }   // inlined in 0x80482ED8, descriptive
+    BackupData& GetBackup() { return mBackup; }   // inlined in Event::Manager::SaveBackup, descriptive
     Camera* GetCamera(int index) { return &mCameras[index]; }  // inlined in 0x8055A4A0, descriptive
-    float GetFrameStep() const { return mFrameStep; }  // inlined in 0x8047F730, descriptive
+    float GetFrameStep() const { return mFrameStep; }  // inlined in Event::Manager::UpdateFadeCapture, descriptive
     int GetPreCamIndex() const { return mPreCamIndex; }  // inlined at 0x80222D24, descriptive
     float GetFps() const { return mFps; }                        // inlined at 0x802228CC, descriptive
     float GetMultiAudioTime() const { return mMultiAudioTime; }  // inlined at 0x802227F4, descriptive
@@ -358,7 +358,8 @@ public:
         mVoiceActions.clear();
         mVoiceIndex = -1;
     }
-    // The next ones are inlined in 0x80561248, 0x8056248C and 0x8055BCAC; the names are descriptive.
+    // The next ones are inlined in Event::ActionCloudMap::Notify, Event::ActionColorMatrix::Notify and
+    // Event::ActionCameraEffect::Notify; the names are descriptive.
     void SetCloudMapFadeIn(int fadeIn) { mCloudMapFadeIn = fadeIn; }
     void SaveMotionBlur() { mLastMotionBlur = atn::RenderConfig::instance_->GetMotionBlur(); }
     void RestoreMotionBlur() {
@@ -368,7 +369,7 @@ public:
     }
 
     void SetTargetPosition(atn::Vector3 center) { mAcceptAnime.mTargetPosition = center; }  // inlined in 0x8055E720
-    // The next four are inlined in 0x8054FBE4, the names are descriptive.
+    // The next four are inlined in Event::Sequence::ExecTransition, the names are descriptive.
     void ClearCommands() { mCommands.clear(); }
     int GetMultiAudioResumeDelayed() const { return mMultiAudioResumeDelayed; }
     void SetMultiAudioResumeDelayed(int delayed) { mMultiAudioResumeDelayed = delayed; }
@@ -407,8 +408,8 @@ public:
     atn::Camera* mOverrideCamera;         // +0x1A94: 0, copied over a camera of the event
     int mOverrideCameraIndex;             // +0x1A98: 0, index of that camera
     atn::FadeCapture* mFadeCapture;       // +0x1A9C: 0, used without a GameTask
-    int mFadeCaptureState;                // +0x1AA0: state of the captured fade, 0 to 4
-    int mFadeCaptureFrames;               // +0x1AA4: its frames
+    int mFadeCaptureState;                // +0x1AA0: FADE_CAPTURE_ value
+    int mFadeCaptureFrames;               // +0x1AA4
     atn::FadeColor* mFadeColor;           // +0x1AA8
     int mCaptureScheduled;                // +0x1AAC: 0
     BackupData mBackup;                   // +0x1AB0
@@ -451,8 +452,8 @@ public:
     int mFixEventDelay;                   // +0x2388: 1
     int mDraw2DMode;                      // +0x238C: 0 to 5; no messages are shown while this is positive
     int mDialogCutSkipped;                // +0x2390: the texts of the cut are shown at once
-    std::vector<MoveCurve> mTransCurves;  // +0x2394: freed one by one with 0x8048DE54
-    std::vector<MoveCurve> mMoveCurves;   // +0x23A0: freed one by one with 0x8048D3A4
+    std::vector<MoveCurve> mTransCurves;  // +0x2394: freed one by one with Event::Manager::DeleteTransCurve
+    std::vector<MoveCurve> mMoveCurves;   // +0x23A0: freed one by one with Event::Manager::DeleteMoveCurve
     atn::D2A_Task* mGradations[2];        // +0x23AC: ev_gradation
     int mPlayAcceptAnime;                 // +0x23B4: 0
     atn::static_deque<PrepareData, 8> mPrepareRequests;  // +0x23B8
@@ -468,7 +469,7 @@ public:
     unsigned char mSavedFilter : 1;      // +0x2405: RenderConfig::mFilter before the movie
     unsigned char mUnk2405Rest : 7;
     int mSavedGamma;                     // +0x2408: RenderConfig::DebugParam::mGamma before the movie
-    // Both inlined in 0x803A11D8, the names are descriptive.
+    // Both inlined in StartEventAtPoint, the names are descriptive.
     void SetAutoLightFix(int type, float ratio) {
         mAutoLightFix.mType = type;
         mAutoLightFix.mRatio = ratio;

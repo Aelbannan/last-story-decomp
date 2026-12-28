@@ -18,7 +18,7 @@ struct GimmickPoint;
 
 namespace gmk {
 
-// Moving map lift gimmick, sizeof 0x2B0 (allocation in 0x80429668). Vtable 0x8078E640.
+// Moving map lift gimmick, sizeof 0x2B0 (allocation in MapLift::SetTask). Vtable 0x8078E640.
 class MapLift : public GimmickCommon {
 public:
     enum { MOTION_NUM = 7 };

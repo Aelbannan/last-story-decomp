@@ -27,7 +27,7 @@ public:
     void Setup(Texture* texture, int format);
     void SetAlphaTexture(Texture* texture) { mAlphaTexture = texture; }  // 0x800D8C0C
     void AddCommand(TextureCompositeCommand* command) { mCommands.push_back(command); }  // 0x800D8894
-    int IsFinished() const { return mIsFinished; }  // inlined in 0x800D93D4
+    int IsFinished() const { return mIsFinished; }  // inlined in CompositeIntensityTintMulti::IsComposited
 
 private:
     int mIsFinished;                                   // +0x04

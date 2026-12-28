@@ -70,7 +70,7 @@ public:
     void UpdateMapRoulette(int count);  // 0x804C28A0, name descriptive
     void ShowMapPicture(int map);  // 0x804C2994, name descriptive
     int IsMatchStarting();  // 0x804C2C14, name descriptive: the host has announced the start
-    void SkipExecute() { mSkipExecute = 1; }  // inlined in 0x804C3B78, the name is descriptive
+    void SkipExecute() { mSkipExecute = 1; }  // inlined in MP::D2AMpMenuMessageList::Execute, the name is descriptive
     // 0x804C2D5C, name descriptive
     void OpenBalloon(const PlayerInfo* player, const wchar_t* text, int time, int type);
     void End();  // 0x804C2F98, name descriptive

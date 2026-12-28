@@ -92,21 +92,21 @@ public:
     void UpdateColliCapsule();
     void UpdateMove();                             // 0x8033C000, name descriptive: walks
     void UpdateFollow();                           // 0x8033C3D8, name descriptive: follows the target
-    void UpdateLaser();                            // 0x8033C490, name descriptive: laser
-    void UpdateShockWave();                        // 0x8033D040, name descriptive: shock wave
+    void UpdateLaser();                            // 0x8033C490, name descriptive
+    void UpdateShockWave();                        // 0x8033D040, name descriptive
     void UpdateSwordAttack();                      // 0x8033D750, name descriptive: attack with the sword
-    void UpdateBurst();                            // 0x8033DB8C, name descriptive: burst
-    void UpdatePierce();                           // 0x8033E058, name descriptive: pierce
+    void UpdateBurst();                            // 0x8033DB8C, name descriptive
+    void UpdatePierce();                           // 0x8033E058, name descriptive
     // 0x8033E8D4, name descriptive: a frame of the jump to mAttackWay.mTarget
     void UpdateJump(int isHorizontal, const atn::Vector3& target, float height);
-    void UpdateHomingSword();                      // 0x8033EF90, name descriptive: homing swords
-    void UpdateBulletRain();                       // 0x8033F7FC, name descriptive: rain of bullets
-    void DrawInBullet(Bullet* bullet, const atn::Vector3& position);  // 0x803402C0, name descriptive: draws a bullet in
+    void UpdateHomingSword();                      // 0x8033EF90, name descriptive
+    void UpdateBulletRain();                       // 0x8033F7FC, name descriptive
+    void DrawInBullet(Bullet* bullet, const atn::Vector3& position);  // 0x803402C0, name descriptive
     void UpdateGatheringBurst();  // 0x803405C0, name descriptive: takes the bullets of the players and throws them back
     void UpdateFall();  // 0x80340E54, name descriptive: updates ACTION_MODE_FALL
-    void UpdateDown();                             // 0x8034100C, name descriptive: is down
+    void UpdateDown();                             // 0x8034100C, name descriptive
     void UpdateEnd();                              // 0x803412AC, name descriptive: end of the battle
-    void UpdateBarrier();                          // 0x80341BEC, name descriptive: barrier
+    void UpdateBarrier();                          // 0x80341BEC, name descriptive
     void ResetAction();                            // 0x80341E14, name descriptive: clears the state of the action
     void StartWait();                              // 0x80341EE4, name descriptive: waits for the next action
     void StartLaser();                             // 0x80342004, name descriptive: starts action 6
@@ -128,7 +128,7 @@ public:
     void CreateMindows();                          // 0x80344780, name descriptive: debug menu
     void UpdateHate();                             // 0x803449AC, name descriptive: hate of the players
     void ReleaseCamera();                          // 0x80344BB4, name descriptive: gives the camera back
-    void StartAppearance();                        // 0x80344DF4, name descriptive: starts the appearance
+    void StartAppearance();                        // 0x80344DF4, name descriptive
 
     // Inlined, the names are descriptive.
     bool IsMotionFrame(float frame) const;
@@ -139,7 +139,7 @@ public:
     void Fall();
     void StartDown();
 
-    CharaTask* mTarget;                    // +0x14B0, 0x803388E8, the target
+    CharaTask* mTarget;                    // +0x14B0, 0x803388E8
     int mActionState;                      // +0x14B4, 0x803388F8, step of the action
     int mActionTimer;                      // +0x14B8, 0x803388FC, frames of the action or of the step
     int mBarrierState;                     // +0x14BC, 0x80338900, BARRIER_

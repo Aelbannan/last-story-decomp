@@ -33,11 +33,11 @@ public:
     void DrawLayout();  // 0x80202460, name descriptive
     int Start(int noWait);  // creates the layout, the argument is that of D2A_Task::SetTask
     D2A_Task* GetModel();
-    // Inlined in 0x8051D868; the names are descriptive.
+    // Inlined in NewCampPartsMapSelect::Draw; the names are descriptive.
     void SetVisible(int visible) { mAnimeFlags.bits.mVisible = visible; }
     bool IsLoading() const { return mAnimeFlags.bits.mState == D3AnimeFlags::STATE_LOADING; }  // inlined in 0x80517660
     const Matrix3x4& GetMatrix() const { return mMtx; }
-    // Inlined in 0x80510724 and 0x80512478; the names are those of D3AnimeInstance.
+    // Inlined in NewCampPartsBase::SetPartRotation and SetAnimePlace; the names are those of D3AnimeInstance.
     void SetPosition(const Vector3& position) { mTrans = position; }
     void SetRotation(const Matrix3x4& rotation) { mRotMtx = rotation; }
     void SetScale(const Vector3& scale) { mScale = scale; }

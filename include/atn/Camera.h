@@ -39,7 +39,8 @@ public:
     // Inlined in the game, out of line in the RSO.
     const Vector3& GetPosition() const { return mPosition; }
     const Vector3& GetTarget() const { return mTarget; }
-    // Direction it looks in. Inlined in 0x800E3F5C, 0x800E8688 and 0x800E932C, the name is descriptive.
+    // Direction it looks in. Inlined in BattleCharaTask::UpdateAimTarget, StartSkill and CalcShotPosition,
+    // the name is descriptive.
     Vector3 GetDirection() const { return (mTarget - mPosition).GetNormalize(); }
     const Vector3& GetRotation() const { return mRotation; }  // 0x80116E6C, name descriptive, weak
     const Vector3& GetUpVector() const { return mUpVector; }

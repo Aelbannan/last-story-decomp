@@ -12,7 +12,7 @@ namespace gs {
 struct NpcSetPoint;
 }
 
-// sizeof 0x1500 (operator new in 0x805A5378). Constructor 0x80546004, vtable 0x80794608.
+// sizeof 0x1500 (operator new in SpecialEnemyBase::CreateEnemy). Constructor 0x80546004, vtable 0x80794608.
 // The names of the members are descriptive, unless a comment says something else.
 class Np131LivingArmor : public EnemyTask {
 public:
@@ -31,7 +31,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x80547468
     virtual void DrawCountDownUI(GameUI* ui);       // slot 46 0x80546A4C
 
-    // 0x8054770C, name descriptive: plays the effect of the gimmick; no caller seen in this file
+    // 0x8054770C, name descriptive: plays the effect of the gimmick, called by chr::ControlGmkBreakArmor
     void PlayGimmickEffect(const GimmickCommon* gimmick);
 
 private:

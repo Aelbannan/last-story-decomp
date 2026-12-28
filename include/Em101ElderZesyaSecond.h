@@ -49,7 +49,7 @@ public:
     void UpdateThunder();         // 0x8025BF58, name descriptive: action mode 8: thunder at the target
     void StartSkillChant(int index);   // 0x8025C29C, name descriptive: starts action mode 7
     void AppearAtOtherPoint();    // 0x8025C460, name descriptive: appears at another point
-    void StartBarrierBreak();     // 0x8025C624, name descriptive: the barrier breaks
+    void StartBarrierBreak();     // 0x8025C624, name descriptive
     // 0x8025C7A8, name descriptive: one of the three points farthest away
     int SelectFarPoint(atn::Vector3& position, float& angle);
 
@@ -58,12 +58,12 @@ public:
     float mWarpCountDist;                            // +0x14BC, "warp_count_dist"
     std::vector<const gs::WarpPoint*> mWarpPoint;  // +0x14C0, "warp_point"
     const gs::WarpPoint* mCenterWarpPoint;        // +0x14CC, "center_warp_point"
-    CharaTask* mTarget;                              // +0x14D0, target
+    CharaTask* mTarget;                              // +0x14D0
     int mUnk14D4;                                    // +0x14D4, step of the action, only cleared
     int mActionTimer;                                // +0x14D8, frames since the start of the action
     int mBarrierReady;                               // +0x14DC, 1 when the barrier may start
     int mSkillIndex;                                 // +0x14E0, index in mSkillIds
-    atn::Vector3 mThunderPosition;                   // +0x14E4, position of the thunder
+    atn::Vector3 mThunderPosition;                   // +0x14E4
     atn::Vector3 mRiseStartPosition;                 // +0x14F0, position at the start of action mode 7
     int mSkillIds[2];                                // +0x14FC, thunder and damage circle; the name is descriptive
     int mNearPlayerCount;                            // +0x1504, warps at mWarpCount

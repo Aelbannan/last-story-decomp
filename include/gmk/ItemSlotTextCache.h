@@ -14,8 +14,8 @@ namespace gmk {
 class ItemSlotTextCache;
 extern ItemSlotTextCache* gItemSlotTextCache;
 
-// Keeps the lists of items that a slot can show, sizeof 0xD8E8 (allocation in 0x8044D9BC). The names of the methods and
-// members are descriptive. The type information (0x8078F368) says that the base class is not public.
+// Keeps the lists of items that a slot can show, sizeof 0xD8E8 (allocation in ItemSlot::Create). The names of the
+// methods and members are descriptive. The type information (0x8078F368) says that the base class is not public.
 class ItemSlotTextCache : private atn::Task {
 public:
     // One list, sizeof 0x120C.
@@ -41,15 +41,15 @@ public:
         gItemSlotTextCache = 0;
     }
 
-    // Inlined in 0x8044D9BC.
+    // Inlined in ItemSlot::Create.
     static void SetTask(atn::Task* parent) {
         if (gItemSlotTextCache == 0) {
             gItemSlotTextCache = new (MEMORY_TAG_1, "", "", 0) ItemSlotTextCache(parent);
         }
     }
 
-    // Copies the list of a treasure table, only the items of the kind of itemId if that is not 0. Inlined in 0x80450B84
-    // and 0x804515A8.
+    // Copies the list of a treasure table, only the items of the kind of itemId if that is not 0. Inlined in
+    // ItemSlot::HasSeveralItems and 0x804515A8.
     void GetList(Inventory::CandidateList& list, int tableId, int itemId, int fromTreasureBox) {
         CheckMap();
         int index = -1;

@@ -191,7 +191,7 @@ struct Equip : EquipBase {
 };
 
 // What a player wears and carries, sizeof 0xC60.
-// Descriptive name; the copies in 0x804E0CE8 show that it is a structure.
+// Descriptive name; the copies in std::swap show that it is a structure.
 struct PlayerEquip {
     PlayerEquip() {
         for (int i = 0; i < 4; i++) {
@@ -199,7 +199,7 @@ struct PlayerEquip {
         }
     }
 
-    Equip mEquip0;   // +0x000, the slots 0 to 3; no array, their constructors are inlined in 0x804D16FC
+    Equip mEquip0;   // +0x000, the slots 0 to 3; no array, their constructors are inlined in MP::PlayerInfo::PlayerInfo
     Equip mEquip1;   // +0x314
     Equip mEquip2;   // +0x628
     Equip mEquip3;   // +0x93C
@@ -251,14 +251,14 @@ union PlayerFlags {
     struct {
         unsigned int mValid : 1;
         unsigned int mUnk0D0_40000000 : 1;  // never used
-        unsigned int mUnk0D0_20000000 : 1;  // never used
+        unsigned int mUnk0D0_20000000 : 1;  // the receiver does not use it
         unsigned int mReady : 1;
         unsigned int mLoaded : 1;
         unsigned int mPlayEnd : 1;
         unsigned int mTeam : 4;
         unsigned int mUnk0D0_003FC000 : 8;  // never used
-        unsigned int mUnk0D0_00002000 : 1;  // never used
-        unsigned int mUnk0D0_00001000 : 1;  // never used
+        unsigned int mUnk0D0_00002000 : 1;  // the receiver does not use it
+        unsigned int mUnk0D0_00001000 : 1;  // the receiver does not use it
         unsigned int mLobbyState : 2;
         unsigned int mMapVote : 4;    // map wanted by the player (0x804BED2C)
         unsigned int mMapNumber : 4;  // map chosen by the host (0x804C2610)
@@ -289,7 +289,7 @@ struct PlayerInfo : CharaSlot {
         Clear();
     }
 
-    int GetReady() const { return mReady; }  // inlined in 0x804EB270, the name is descriptive
+    int GetReady() const { return mReady; }  // inlined in MP::Manager2::AreAllReady, the name is descriptive
     // 0x804D1F70, name descriptive
     void Clear() {
         mId = PLAYER_ID_NONE;
@@ -443,7 +443,7 @@ public:
     unsigned int UpdateLobbyAnswers(PlayerInfo* player, int);  // 0x804D9C18, name descriptive
     bool UpdateCountdown(int updateAtEnd);  // 0x804DA2D4, name descriptive: counts mCountdown down
     void PlayStartSe();  // 0x804DA350, name descriptive: plays sStartSe
-    void StopVoices();  // 0x804DA39C, name descriptive: stops the voices
+    void StopVoices();  // 0x804DA39C, name descriptive
     void PlayCheerSound();  // 0x804DA3F8, name descriptive: starts mCheerSound
     void SkipNotices();  // 0x804DA47C, name descriptive
     void ShowNotice(int no);  // 0x804DA490, name descriptive: shows a text in the cockpit
@@ -479,7 +479,7 @@ public:
     void ShuffleTeams();  // 0x804DDA08, name descriptive
     void SendEnterSetting();  // 0x804DDD54, name descriptive: the server sends MESSAGE_ENTER_SETTING
     int AnnounceStart(int mode);  // 0x804DDE38, name descriptive: the host clears its mLobbyState and sends it
-    void ChooseRandomCharas();  // inlined in 0x804DE000, descriptive name
+    void ChooseRandomCharas();  // inlined in MP::Manager2::PrepareTeams, descriptive name
     int PrepareTeams();  // 0x804DE000, name descriptive
     int StartGame(int menuMode);  // 0x804DE2FC, name descriptive: starts it in the network; mode of D2AMpMenu
     int AreAllAnswered(int* num, unsigned char* found);  // 0x804DE564, name descriptive
@@ -502,13 +502,13 @@ public:
     int RequestRanking(int, bool isFirst);  // 0x804E4DD8, name descriptive
     void EndRanking();  // 0x804E4E78, name descriptive: ends the ranking request
     void UpdateRespawns();  // 0x804E4EB4, name descriptive: brings the defeated characters back
-    void PlayRandomVoice();  // inlined in 0x804E5BC8, descriptive name
+    void PlayRandomVoice();  // inlined in MP::Manager2::UpdatePlay, descriptive name
     void UpdatePlay();  // 0x804E5BC8, name descriptive: updates the match: time, score, end
     void UpdateSync();  // 0x804E651C, name descriptive: sends what sSendSchedule asks for in this frame
     void DecidePlayRule();  // 0x804E67A0, name descriptive: the host decides the rule of the match
-    void SendStatusData();  // 0x804E6DD4, name descriptive: sends StatusData
-    void SendCharaData();  // 0x804E762C, name descriptive: sends CharaData
-    void SendMoveData();  // 0x804E7AC4, name descriptive: sends MoveData
+    void SendStatusData();  // 0x804E6DD4, name descriptive
+    void SendCharaData();  // 0x804E762C, name descriptive
+    void SendMoveData();  // 0x804E7AC4, name descriptive
     int SayMessage(int no);  // 0x804E82C8, name descriptive: says a message of the message menu
     int SayMenuText(int no);  // 0x804E8A84, name descriptive: shows a text of the menu as a message
     int NotifyDefeat(const CharaTask* attacker, const CharaTask* target);  // 0x804E8BF8, name descriptive
@@ -536,8 +536,8 @@ public:
     int IsComChara(const CharaTask* chara) const;  // 0x804EB404, name descriptive
     int IsComPlayer(const PlayerInfo* player) const;  // 0x804EB484, name descriptive
     int IsOwnComPlayer(const PlayerInfo* player) const;  // 0x804EB4B0, name descriptive
-    // Inferred, no symbol shows it: 0x804EB938 loads the manager like this, and IsComPlayerIndex is the same for
-    // IsComPlayer. The name is descriptive.
+    // Inferred, no symbol shows it: MP::Manager2::OnEvent loads the manager like this, and IsComPlayerIndex is the same
+    // for IsComPlayer. The name is descriptive.
     int IsOwnComPlayerIndex(int index) const { return IsOwnComPlayer(&mPlayers[index]); }
     int IsAllPlayersLoaded();  // 0x804EB5DC, name descriptive
     Equip* GetPlayerProtector(const CharaTask* chara, int slot);  // 0x804EB654, name descriptive
@@ -559,18 +559,18 @@ public:
     void DrawDebugInfo();  // 0x804F8468, name descriptive
     void PrepareMenu();  // 0x804FB678, name descriptive: picture and music of the menus
     bool IsCheating(PlayerTask* player) const;  // 0x804FB96C, name descriptive
-    int IsStartLocked();  // 0x804FC014, name descriptive: is the start locked
-    void SetStartLocked(int locked);  // 0x804FC0D8, name descriptive: locks the start
+    int IsStartLocked();  // 0x804FC014, name descriptive
+    void SetStartLocked(int locked);  // 0x804FC0D8, name descriptive
     void SetError(int message, int nextState);  // 0x804FB474, name descriptive
     void OnDvdError();  // 0x804FB534, name descriptive: sets mConnectionLost
     void UpdateInputUsed();  // 0x804FB554, name descriptive: notes if a controller is used
     int GetComPlayerLimit(int mode);  // 0x804FB624, name descriptive: limit of computer players of a mode
     void ClearComPlayerMax();  // 0x804FB66C, name descriptive: clears mComPlayerMax
 
-    // Inlined in 0x80149A30, name descriptive.
+    // Inlined in CharaTask::DrawRegister, name descriptive.
     bool IsPlayRunning() const { return mState == STATE_PLAY && GetPlayStep() < 5; }  // 0x803D6DF4, name descriptive
-    // Inlined in 0x801004FC. Descriptive name.
-    // name descriptive; inlined in 0x801A4E08
+    // Inlined in BattleTask::FindLockOnPoint. Descriptive name.
+    // name descriptive; inlined in chr::AdjustGoalPosition
     bool IsVersusMode() const { return GetMode() == GAME_MODE_PLAYER || GetMode() == GAME_MODE_TEAM; }
     // MP::IsVersusBattle tests the same and the instance; through this one its users differ.
     PlayMessageTable& GetMessages() { return mMessages; }
@@ -584,7 +584,8 @@ public:
         }
         return 0;
     }
-    // The same for reading only. Inlined in 0x804C0A40 and 0x804BDD68, whose registers need the const.
+    // The same for reading only. Inlined in MP::D2AMpMenuLobby::ShowLayouts and Execute, whose
+    // registers need the const.
     const PlayerInfo* FindMember(unsigned char id) const {
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             const PlayerInfo* player = &mPlayers[i];
@@ -686,7 +687,7 @@ public:
         return mRespawnTime / 3;
     }
 
-    // 0x804D5F10, inlined in 0x802B55B0.
+    // 0x804D5F10, inlined in Em204MulueMp::ShootStings.
     PlayerInfo* GetPlayer(int index) {
         if (index >= 0 && index < GetPlayerNum()) {
             return &mPlayers[index];
@@ -775,7 +776,8 @@ public:
     void ClearResult() { mResult.Clear(); }
     MatchResult* GetResult() { return &mResult; }  // 0x8037308C
 
-    // Points between the title that is reached and the next one. Inlined in 0x804C76EC, the name is descriptive.
+    // Points between the title that is reached and the next one. Inlined in MP::D2AMpMenuResult::SetOwnResult,
+    // the name is descriptive.
     int GetTitleRange(int exp) const {
         return mSettingTable.FindReachedRank(exp) != 0 ? mSettingTable.FindReachedRank(exp)->mRange
                                                        : mSettingTable.GetRank(0).mPoint;
@@ -787,7 +789,7 @@ public:
     int mRankUpItemNum;                       // +0x0350
     atn::static_vector<atn::net::Manager::Player, PLAYER_MAX> mResultConsoles;  // +0x0354
     int mUnk4F8;                              // +0x04F8, only cleared
-    StateMachine mState;                      // +0x04FC, passed by value with 8 bytes in 0x804F2454
+    StateMachine mState;                      // +0x04FC, passed by value with 8 bytes in MP::OnEnemyUpdateLoc
     int mLastMemberNum;                       // +0x0504
     short mLobbyTimer;                        // +0x0508, time until the start in the lobby, -1 for none (0x804BE40C)
     short mLobbyTimerWait;                    // +0x050A
@@ -872,7 +874,7 @@ public:
     unsigned char mSlotTeams[8];              // +0x9994
     unsigned char mIsGameStarting;            // +0x999C, the messages of the lobby are not read any more
     unsigned char mLobbyDataSent;             // +0x999D
-    int mCountdown;                           // +0x99A0, countdown
+    int mCountdown;                           // +0x99A0
     std::list<int> mUnk99A4;                  // +0x99A4, never read
     unsigned char mFlushRequest;              // +0x99B0, an answer was sent
     unsigned char mFlushId;                   // +0x99B1, to this player
@@ -926,8 +928,8 @@ inline MP::Manager2* MP::Manager2::SetTask(atn::Task* parent) {
 
 namespace MP {
 
-// Is a battle between players or teams running? Inlined in 0x801004FC, CharaStatus.cpp, CharaTask.cpp and
-// chr/ControlCharge.cpp; the name and the place are descriptive. Through IsVersusMode the code differs.
+// Is a battle between players or teams running? Inlined in BattleTask::FindLockOnPoint, CharaStatus.cpp, CharaTask.cpp
+// and chr/ControlCharge.cpp; the name and the place are descriptive. Through IsVersusMode the code differs.
 inline bool IsVersusBattle() {
     return gManager2 != 0 && (gManager2->GetMode() == GAME_MODE_PLAYER || gManager2->GetMode() == GAME_MODE_TEAM);
 }

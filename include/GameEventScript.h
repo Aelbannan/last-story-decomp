@@ -118,17 +118,17 @@ public:
     void UpdateAllPages(int init);   // 0x80395848, name descriptive: updates the pages of all areas and characters
     // 0x80398530, name descriptive: is the page for the current chapter
     bool IsForChapter(const gs::EventScript* page) const;
-    void StartBoxPages();            // 0x80399148, name descriptive: starts the pages of the boxes
+    void StartBoxPages();            // 0x80399148, name descriptive
     void StartSpherePages();         // 0x80399734, name descriptive: starts the pages of the spheres
     void FindKeyBox();  // 0x8039AB10, name descriptive: looks for the box whose page the key of the action would start
     void FindKeySphere();            // 0x8039AF50, name descriptive: looks for the sphere
-    void ShowBoxMarks();             // 0x8039B2BC, name descriptive: shows the marks of the boxes
+    void ShowBoxMarks();             // 0x8039B2BC, name descriptive
     void ShowSphereMarks();          // 0x8039B7B0, name descriptive: shows the marks of the spheres
     // 0x8039BDB4, name descriptive: adds the addresses of a file to mAddresses
     void AddAddresses(int index, const ScriptFile* file, unsigned int size);
     // 0x8039BF04, name descriptive: changes a flag
     bool ChangeFlag(int type, int index, int op, int valueType, int value);
-    bool TestFlag(int type, int index, int op, int valueType, int value);  // 0x8039C7F0, name descriptive: tests a flag
+    bool TestFlag(int type, int index, int op, int valueType, int value);  // 0x8039C7F0, name descriptive
     gs::EventScript* FindPage(int id);  // 0x8039CC24, name descriptive: page with this number, 0 if none
     // 0x8039CCB4, name descriptive: the command behind it
     const gs::Command* GetNextCommand(const gs::Command* command) const;
@@ -259,7 +259,7 @@ public:
     void WaitComPrepareMapChange(ExecResult& result, const gs::Command* command);          // 96, wait
     void ExecComTreasureAction(ExecResult& result, const gs::Command* command);            // 97
     void WaitComTreasureAction(ExecResult& result, const gs::Command* command);            // 97, wait
-    int GetEventBoxId() const;  // descriptive name, inlined in 0x803A9DBC
+    int GetEventBoxId() const;  // descriptive name, inlined in GameEventScript::WaitComTreasureAction
     void ExecComConstrainModel(ExecResult& result, const gs::Command* command);            // 98
     void ExecComLoadChara(ExecResult& result, const gs::Command* command);                 // 99
     void ExecComReleaseChara(ExecResult& result, const gs::Command* command);              // 100
@@ -407,8 +407,8 @@ public:
         }
         return command;
     }
-    // The end (69) of the block that a condition (68) starts. Inlined in 0x803A5FF8 and 0x803AADCC, the name is
-    // descriptive.
+    // The end (69) of the block that a condition (68) starts. Inlined in GameEventScript::ExecComStartIf and
+    // ExecComStartChapterIf, the name is descriptive.
     const gs::Command* FindEnd(const gs::Command* command) const {
         const gs::Command* end = GetEnd(mCurrentPage);
         int depth = 0;
@@ -440,7 +440,7 @@ public:
     // Remembers a page that has a condition for that.
     void SetPageStarted(gs::EventScript* page);
 
-    // Inlined in 0x803B6324; the name is descriptive.
+    // Inlined in GameTextMessageWindow::Execute; the name is descriptive.
     const gs::Command* GetCurrentCommand() const { return mIsRunning != 0 ? mCommand : 0; }
 
     atn::LH_Binary mFiles[3];                          // +0x48, script of the map and additional ones
@@ -451,12 +451,12 @@ public:
     GameScene* mScene;                                 // +0x88
     int mIsRunning;                                    // +0x8C, a page runs
     const gs::Command* mCommand;                       // +0x90, current command
-    gs::EventScript* mCurrentPage;                     // +0x94, current page
+    gs::EventScript* mCurrentPage;                     // +0x94
     CharaTask* mChara;                                 // +0x98, the character whose page runs
     int mTriggerType;                                  // +0x9C, what started the page, index of the names at 0x8074EFC8
     int mId;                                           // +0xA0, "ID:", number of the area or the character
     int mPage;                                         // +0xA4, "PAGE:", index of the page
-    int mMessageShown;                                 // +0xA8, a message is shown
+    int mMessageShown;                                 // +0xA8
     const gs::Command* mAnswerCommand;                 // +0xAC, command after an answer
     int mFrame;                                        // +0xB0, frame counter
     int mWaitFrames;                                   // +0xB4, frames that the command has waited
@@ -469,7 +469,7 @@ public:
     int mUnkCC;                                        // +0xCC, never used
     int mIsAIChanged;                                  // +0xD0
     int mLookPageId;                                   // +0xD4, -1 at first
-    int mLookFrames;                                   // +0xD8, frames
+    int mLookFrames;                                   // +0xD8
     int mIsScriptIdSwapped;                            // +0xDC, the first player is the leader, not the player 1
     int mKeyDisableFrames;                             // +0xE0, timer
     CharaTask* mAttentionChara;                        // +0xE4
@@ -486,7 +486,7 @@ public:
     atn::SimpleArray<EventPageInfo> mEnemies;          // +0x11C
     atn::SimpleArray<EventPageInfo> mFriends;          // +0x124
     std::vector<PointMoveInfo> mPointMoves;            // +0x12C
-    // Inlined in 0x803B9D78, the name is descriptive.
+    // Inlined in GameSceneSaveData::LoadMap, the name is descriptive.
     std::map<int, bool>& GetPages() { return mStartedPages; }
     std::map<int, bool> mStartedPages;                 // +0x138, numbers of the pages that were run
     atn::SimpleArray<atn::SimpleVector<int> > mLinkedBoxes;    // +0x144, for each box the boxes that belong to it

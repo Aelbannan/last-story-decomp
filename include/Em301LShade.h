@@ -69,11 +69,11 @@ public:
     void UpdateDisappear();     // 0x802D4238, name descriptive: action 7: disappears
     void UpdateShadesAttack();  // 0x802D4378, name descriptive: action 8: attacks the place of the target
     void UpdateAbsorb();        // 0x802D4628, name descriptive: action 9: absorbs the characters of mAbsorbCharas
-    int GetActionTimer() const { return mActionTimer; }  // inlined in 0x802D4628
+    int GetActionTimer() const { return mActionTimer; }  // inlined in Em301LShade::UpdateAbsorb
     void UpdateRoar();          // 0x802D4E9C, name descriptive: action 11: roars
     void UpdateCallEnemies();   // 0x802D5020, name descriptive: action 12: calls other enemies
     void AppearAtPoint(int no);  // 0x802D5674, name descriptive: appears at an element of mAppearPoint
-    void StartDeath();          // 0x802D57B8, name descriptive: starts the death
+    void StartDeath();          // 0x802D57B8, name descriptive
     // 0x802D5D18, name descriptive: turns friends into shades; the argument is not used
     void ChangeFriendsToShades(int callKind);
     int CollectAbsorbTargets();  // 0x802D6004, name descriptive: collects the characters to absorb
@@ -91,7 +91,7 @@ public:
     void UpdateSwing();
     void UpdateWait();
     void MoveWait();  // inlined in UpdateWait
-    bool IsWeak() const { return mVulnerableTimer > 0; }  // inlined in 0x802D0B84, name descriptive
+    bool IsWeak() const { return mVulnerableTimer > 0; }  // inlined in Em301LShade::Execute, name descriptive
 
     int mBigShade;                           // +0x14D4
     int mAppearPointIndex;                   // +0x14D8, index in mAppearPoint, -1 while it is hidden
@@ -140,7 +140,7 @@ public:
     atn::EfpFile mMagicEfps[2];              // +0x15F0, ef_uc063 and ef_uc064
     atn::EfpFile mUc015Efp;                  // +0x1608, ef_uc015
     atn::EfpFile mBd013Efp;                  // +0x1614, ef_bd013
-    CharaTask* mTarget;                      // +0x1620, target
+    CharaTask* mTarget;                      // +0x1620
     int mFirstReinforce;                     // +0x1624, 1 until the first reinforcement
     int mFirstAppearNumber;                  // +0x1628
     std::vector<const gs::WarpPoint*> mAppearPoint;     // +0x162C

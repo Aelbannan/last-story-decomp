@@ -105,7 +105,7 @@ public:
     int CanStart(SoundCore* core, float volume);
     void AddLog(SoundCore* core, float volume);                // 0x800D19FC, name descriptive: adds it to the log
 
-    // Inlined in 0x80184548; the name is descriptive.
+    // Inlined in ColliAttrManager::PlaySe; the name is descriptive.
     float GetRandomPitch() const { return 1.0f + (mRandomPitch * ((rand() % 1001) / 1000.0f) - 0.5f * mRandomPitch); }
 
     const Sound3dListener& GetListener() const { return mListener; }  // inlined in 0x8036103C; the name is descriptive
@@ -153,7 +153,7 @@ private:
         return &mScopeParam[scope];
     }
 
-    void StopCore(const SoundCore* core);  // inlined in 0x800D0C1C, name descriptive
+    void StopCore(const SoundCore* core);  // inlined in SoundManager::CanStart, name descriptive
     void SetPlayerParam(const PlayerParam& param);
     void SetPlayerMute(int player, int mute);
     void SetPlayerPitch(int player, float pitch);

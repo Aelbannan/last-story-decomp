@@ -114,7 +114,7 @@ public:
     int CanSeeChara(CharaTask* chara);  // 0x8027851C, name descriptive
     void HitThread(CharaTask* player, int index, int isTarget);  // inlined in UpdateThread, the name is descriptive
     void CreateThread(CharaTask* chara, int index, int isTarget);  // 0x80278634, name descriptive
-    void EndThread(int index);  // 0x802790A0, name descriptive: ends a thread
+    void EndThread(int index);  // 0x802790A0, name descriptive
     void EndAllThreads();  // 0x80279054, name descriptive
     void UpdateThreads();  // 0x80279280, name descriptive
     void CreateMindows();  // 0x802797DC, name descriptive

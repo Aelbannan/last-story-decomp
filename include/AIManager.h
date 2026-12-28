@@ -42,7 +42,7 @@ public:
     };
     atn::Vector3 mPosition;    // +0x10, not cleared
     atn::Vector3 mOffset;      // +0x1C
-    const db::Skill* mSkill;   // +0x28, compared in 0x800185B4
+    const db::Skill* mSkill;   // +0x28, compared in AIManager::FindTarget
     int mUnk2C;                // +0x2C, BattleTask adds (this + 1) * 200 to the hate; only cleared
     int mTime;                 // +0x30, frames until it is dropped, or -1 (0x80018900)
 };
@@ -85,7 +85,7 @@ public:
     int RunBattleScript(CharaTask* chara);  // 0x80017128, name descriptive: runs it once
     // 0x8001794C, name descriptive: the same for the people of a town, every fourth frame
     int RunTownScript(CharaTask* chara);
-    int GetUpdateGroup() const { return mUpdateGroup; }  // inlined in 0x80171F3C, descriptive name
+    int GetUpdateGroup() const { return mUpdateGroup; }  // inlined in CharaTask::UseFrontObject, descriptive name
     // 0x80017E90, name descriptive: adds a lot of hate
     void AddMaxHate(const CharaTask* chara, const CharaTask* target);
     // 0x80017EB0, name descriptive: sets the gimmick of a character
@@ -132,7 +132,7 @@ public:
     // 0x80019E88, name descriptive
     int GetHidePosition(atn::Vector3* position, int* edgeSide, int no, const gs::HidePointConnectCenter* connect);
 
-    // Inlined in 0x800F3EF4; the names are descriptive.
+    // Inlined in BattleTask::Execute; the names are descriptive.
     int IsOffensiveWithTarget() const { return mOffensiveWithTarget; }
     int GetTargetNum() const { return mTargets.size(); }
 
@@ -147,8 +147,8 @@ public:
                                             // never used
     // The character that the debug window shows, for each kind the present one (0x80015000).
     int mDebugKind;                         // +0x78, DEBUG_KIND_
-    PlayerTask* mDebugPlayer;               // +0x7C, the player
-    PlayerTask* mDebugFriend;               // +0x80, a friend
+    PlayerTask* mDebugPlayer;               // +0x7C
+    PlayerTask* mDebugFriend;               // +0x80
     NpcTask* mDebugNpc;                     // +0x84, with NpcTask::mIsTpc 0
     NpcTask* mDebugTpc;                     // +0x88, with NpcTask::mIsTpc 1, text "[TPC]"
     EnemyTask* mDebugEnemy;                 // +0x8C

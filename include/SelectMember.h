@@ -32,7 +32,7 @@ public:
         Member(int playerType, unsigned char isSelected, unsigned char isFixed)
             : mPlayerType(playerType), mIsSelected(isSelected), mIsFixed(isFixed) {}
 
-        int mPlayerType;       // +0x00, 0x80571724: type of the player
+        int mPlayerType;       // +0x00, 0x80571724
         unsigned char mIsSelected;  // +0x04, 0x80571704: the member is chosen
         unsigned char mIsFixed;  // +0x05, 0x80571708: the member cannot be taken out
     };
@@ -44,7 +44,7 @@ public:
     virtual void Execute();  // slot 2, 0x80571980
     virtual void Draw();         // slot 3, 0x80571A2C
 
-    int IsDecided() const { return mIsDecided; }  // inlined in 0x80368280, the name is descriptive
+    int IsDecided() const { return mIsDecided; }  // inlined in GameTask::Execute, the name is descriptive
     void SetState(int state);     // 0x80571C68, name descriptive
     void UpdateSelect();          // 0x80571DBC, name descriptive
     void UpdateConfirm();         // 0x80571FDC, name descriptive
@@ -57,11 +57,11 @@ public:
     atn::D2A_Task* mSelectInfo;                   // +0x68, /data/d2anime/member_select_info.d2a
     atn::static_vector<Member, 7> mMembers;       // +0x6C, count and elements of 0x8 bytes: the members
     int mMemberMax;                               // +0xA8, 0x805717D8: variable "memberMax"
-    int mCursor;                                  // +0xAC, 0x80571744: cursor
+    int mCursor;                                  // +0xAC, 0x80571744
     int mIsDecided;                               // +0xB0, 0x80571750
     bool mAskSave;                                // +0xB4, 0x80571758: asks whether the game is to be saved
     int mPlaceId;                                 // +0xB8, 0x8057175C: place to go to
-    int mState;                                   // +0xBC, 0x805717E0: state
+    int mState;                                   // +0xBC, 0x805717E0
     int mLastState;                               // +0xC0, 0x80571C88: the state before
     int mInfoCursor;                              // +0xC4, 0x80571760: cursor of mSelectInfo
     int mUnkC8;                                   // +0xC8, 0x80571764, only set by the constructor

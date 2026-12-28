@@ -18,7 +18,7 @@ public:
     virtual int Execute();  // slot 1, 0x801B417C
 
 private:
-    int mStep;  // +0x08, step
+    int mStep;  // +0x08
 };
 
 // Vtable 0x80780A98.

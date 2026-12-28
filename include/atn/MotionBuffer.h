@@ -7,7 +7,7 @@
 
 namespace atn {
 
-// Pose of one node, sizeof 0x2C (element stride in 0x800977F0).
+// Pose of one node, sizeof 0x2C (element stride in Model::CreateMotionBuffers).
 // 0x800A08E0 zeroes everything except the last vector, which is set to 1.
 // Member names without a source in their comment are descriptive.
 class MotionBuffer {

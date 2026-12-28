@@ -39,7 +39,7 @@ protected:
 
     const db::MotionAttack* mHitTimes;  // +0x08, times of the hits, or null
     int mHitStarted;          // +0x0C, set at the first hit
-    atn::Vector3 mDirection;  // +0x10, direction
+    atn::Vector3 mDirection;  // +0x10
 };
 
 // Vtable 0x8077D500.
@@ -65,7 +65,7 @@ public:
     bool IsEnd() const { return mTimer <= 0.0f; }  // inlined at 0x802522D8, the name is descriptive
 
 private:
-    float mTimer;  // +0x08, timer
+    float mTimer;  // +0x08
 };
 
 // Vtable 0x8077D388.
@@ -75,8 +75,8 @@ public:
     virtual int Execute();  // slot 1, 0x8018B87C
 
 private:
-    atn::Vector3 mTargetPosition;  // +0x1C, target position
-    atn::Vector3 mStartPosition;   // +0x28, start position
+    atn::Vector3 mTargetPosition;  // +0x1C
+    atn::Vector3 mStartPosition;   // +0x28
 };
 
 // Vtable 0x8077D308.
@@ -88,7 +88,7 @@ public:
 
 private:
     atn::Vector3 mUnk1C;          // +0x1C, target position, only set by the constructor
-    atn::Vector3 mStartPosition;  // +0x28, start position
+    atn::Vector3 mStartPosition;  // +0x28
     atn::Vector3 mJumpMove;       // +0x34, way of the jump
 };
 
@@ -101,7 +101,7 @@ public:
 
 private:
     atn::Vector3 mUnk1C;          // +0x1C, target position, only set by the constructor
-    atn::Vector3 mStartPosition;  // +0x28, start position
+    atn::Vector3 mStartPosition;  // +0x28
     atn::Vector3 mJumpMove;       // +0x34, way of the jump
 };
 
@@ -152,8 +152,8 @@ public:
     virtual void Cancel();  // slot 5, 0x8018E434
 
 private:
-    CharaTask* mTarget;               // +0x1C, target
-    atn::Vector3 mStartPosition;      // +0x20, start position
+    CharaTask* mTarget;               // +0x1C
+    atn::Vector3 mStartPosition;      // +0x20
     atn::Vector3 mTurnStartRotation;  // +0x2C, rotation at the start of the turn
     float mTime;                      // +0x38, time since the start
 };

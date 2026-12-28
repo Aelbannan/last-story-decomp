@@ -52,7 +52,7 @@ public:
     Cut(Sequence* sequence, int id);  // 0x8053AFBC
     int GetNextCutId() const;              // 0x8053B02C, name descriptive: number of the next cut, -1 if there is none
     Label* AddLabel(int id);               // 0x8053B034: adds a label, -1 takes the next free number
-    Section* AddSection(int type);         // 0x8053B82C, name descriptive: adds a section
+    Section* AddSection(int type);         // 0x8053B82C, name descriptive
     const char* GetSkipTypeName(int type) const;  // 0x8053C128, name descriptive: name of a kind of skipping
 
     // Turns off parts of the automatic light (0x8048F9B0). The name is in LastWorld_tools.rso, assigned by elimination.
@@ -69,8 +69,8 @@ public:
 
     Sequence* mSequence;     // +0x08
     int mId;                 // +0x0C, "id"
-    int mSkip;               // +0x10, "skip": 0 to 3, what a skip does (0x8047FCC0)
-    int mCinematic;          // +0x14, "cinematic": shows the black mask (0x804814F8)
+    int mSkip;               // +0x10, "skip": 0 to 3, what a skip does (Event::Manager::ExecCommands)
+    int mCinematic;          // +0x14, "cinematic": shows the black mask (Event::Manager::UpdateBlackMask)
     int mInEffect;           // +0x18, "in_effect"
     int mInDuration;         // +0x1C, "in_duration"
     int mOutEffect;          // +0x20, "out_effect"
@@ -82,7 +82,7 @@ public:
     LightCommandInfo mLightCommandInfo;                  // +0x48: from the actions 0x10, 0x2F, 0x11, 0x12
 
     int GetLength() const { return mLength; }
-    // Inlined twice in 0x8022354C, the name is descriptive.
+    // Inlined twice in DebugDisplay::DrawCuts, the name is descriptive.
     const char* GetSkipName() const { return GetSkipTypeName(mSkip); }
     int GetId() const { return mId; }  // weak at 0x80221E00, name descriptive
     int GetLabelCount() const { return mLabels.size(); }
@@ -109,10 +109,10 @@ class DataManager {
 public:
     DataManager() : mSequence(0) {}
 
-    // Inlined at 0x80576F74.
+    // Inlined in ReadMotionId.
     T* Add(const char* name, int id);
     void SetSequence(Sequence* sequence);
-    // Inlined in 0x8053F81C, 0x805406C0 and 0x80540120; the names are descriptive.
+    // Inlined in Event::Sequence::LoadResources, ReleaseResources and IsPrepareComplete; the names are descriptive.
     void Load() {
         for (int i = 0; i < (int)mData.size(); i++) {
             mData[i].load();
@@ -268,7 +268,7 @@ public:
         int mLayout;            // +0x14, "layout": if it and mAlign are 0, the text depends on SetConfig +0x78
         int mAlign;             // +0x18: atn::TextAnimation::ALIGN_
         unsigned int mColor;    // +0x1C
-        unsigned int mFlags;    // +0x20: 1 outline, 2 shadow, 0x01000000 stays, 0x02000000 does not fade in
+        unsigned int mFlags;    // +0x20: 1 outline, 2 shadow, and the FLAG_ bits
     };
 
     // Jump that the next update makes. The class name is in LastWorld_tools.rso, the members are descriptive.
@@ -279,7 +279,7 @@ public:
             TYPE_JUMP = 1,  // goes to the frame at once
             TYPE_SKIP = 2   // carries out what lies between
         };
-        int mType;   // +0x00: 0 none, 1 and 2
+        int mType;   // +0x00
         int mCut;    // +0x04
         int mFrame;  // +0x08
     };
@@ -340,7 +340,8 @@ public:
     Cut* AddCut();                          // 0x80540A0C
     void ReserveData(DataKind kind, int count);  // removed by the linker: asks for the memory of the resources
     int GetCutIndex(const Cut* cut) const;  // 0x8054119C: -1 if it is not in the list
-    // Goes to the last frame of the current cut. Inlined in 0x8047FCC0 and 0x80489C98, the name is descriptive.
+    // Goes to the last frame of the current cut. Inlined in Event::Manager::ExecCommands and SkipDialogCut,
+    // the name is descriptive.
     void SkipCurrentCut() {
         Cut* cut = GetCurrentCut();
         if (cut != 0) {
@@ -353,7 +354,7 @@ public:
     void SetCurrentCutIndex(int cut);       // 0x80541248
     Label* FindLabel(int id) const;         // 0x805412AC
     void Jump(int id);                      // 0x80541370, name descriptive: jumps to a label, or to a cut with ID_CUT
-    void JumpToLabel(const Label* label);    // inlined in 0x80541370, the name is descriptive
+    void JumpToLabel(const Label* label);    // inlined in Event::Sequence::Jump, the name is descriptive
     void JumpToCut(int cut, int frame);     // 0x80541524, name descriptive
     void SkipToFrame(int cut, int frame);   // 0x80541538, name descriptive: runs the actions in between
     void SetText(int index, const GameMessage* message, int layout, int align, unsigned int color, unsigned int flags,
@@ -364,7 +365,7 @@ public:
     atn::Vector3 ToWorldPosition(const atn::Vector3& position) const;
     // 0x80541C98, name descriptive: direction in the world
     atn::Vector3 ToWorldDirection(const atn::Vector3& direction) const;
-    float ToWorldAngle(float angle) const;  // 0x80541CF4, name descriptive: angle in the world
+    float ToWorldAngle(float angle) const;  // 0x80541CF4, name descriptive
     // 0x80541D00, name descriptive: has it an actor of a character; 1 npc, 2 enemy, 3 friend
     int HasCharaActor(int kind, int id);
     void MarkUnusedActors();                // 0x80541F1C, name descriptive: marks the actors without a section
@@ -385,9 +386,10 @@ public:
     void SetWaitingAction(Action* action);
     void UpdateActions();                   // 0x80550258, name descriptive: runs the actions of the current frame
     void StopActions();                     // 0x80550A7C, name descriptive: stops the actions of the current frame
-    void SkipToEnd();                       // 0x80550CE4, name descriptive: skips to the end
+    void SkipToEnd();                       // 0x80550CE4, name descriptive
     int RunWaitingAction();
-    // Is the frame one of those between the last update and this one. Inlined in 0x80550258, the name is descriptive.
+    // Is the frame one of those between the last update and this one. Inlined in Event::Sequence::UpdateActions,
+    // the name is descriptive.
     bool IsPassed(float frame) const { return frame >= mLastFrame - 0.00001f && frame < mFrame; }
 
     MapInfo GetMapInfo() const { return mMapInfo; }
@@ -396,13 +398,13 @@ public:
     // 0x8047F400, name descriptive: has it ended
     bool IsFinished() const { return GetState() == 13 || GetState() == 14; }
 
-    // Inlined in 0x80487C3C; the name is descriptive.
+    // Inlined in Event::PostSequence::Execute; the name is descriptive.
     bool IsPaused() const { return GetState() == 11 || GetState() == 12; }
 
-    // The first cut of a sequence that may be missing. Inlined in 0x8047BFF4, 0x8048871C and 0x80488B5C; the name is
-    // descriptive.
+    // The first cut of a sequence that may be missing. Inlined in Event::FindMultiAudioAction,
+    // Event::Manager::PrepareMultiAudio and PrepareResumeMultiAudio; the name is descriptive.
     static Cut* GetFirstCut(Sequence* sequence) { return sequence != 0 ? sequence->FindCut(sequence->mStartCut) : 0; }
-    // Inlined in 0x8047EA34; null outside of the list.
+    // Inlined in Event::Manager::Play; null outside of the list.
     Cut* GetCut(int index) const {
         return 0 <= index && index < (int)mCuts.size() ? mCuts[index].get() : 0;
     }
@@ -414,7 +416,7 @@ public:
         }
         return 0;
     }
-    // The next six are inlined at 0x8057683C and 0x80576BD0.
+    // The next six are inlined in ReadSequence and ReadMessageFile.
     void SetMessageFile(const char* text) { mMessageFile = text; }
     void SetBackupLoc(int on) { mFlag.mBackupLoc = on != 0; }
     void SetCEvent(int on) { mFlag.mCEvent = on != 0; }
@@ -425,7 +427,7 @@ public:
     int GetKeepActors() const { return mFlag.mKeepActors; }
     int GetCutNum() const { return mCuts.size(); }
     unsigned int GetFileSize() const;  // 0x80575F10, name descriptive: size of the file, 0 while it is loaded
-    const char* GetFileData();                                  // 0x80575F70, name descriptive: data of the file
+    const char* GetFileData();                                  // 0x80575F70, name descriptive
     void FreeFile();                                            // 0x80575FD0, name descriptive: frees the file
     // 0x80576034: reads the file with the name "event2/x.event"; direct also goes to Manager::RequestMap.
     void Import(const char* name, unsigned long direct);
@@ -491,7 +493,7 @@ public:
     int mType;                                   // +0x050, "type"
     int mWaitMode;                               // +0x054, "wait_mode": 0
     MapInfo mMapInfo;                            // +0x058: 0
-    std::vector<int> mTownBlocks;                // +0x05C: pairs of numbers of town blocks (0x804805F0)
+    std::vector<int> mTownBlocks;                // +0x05C: pairs of numbers of town blocks (Event::Manager::CreateMap)
     std::string mMessageFile;                    // +0x068, "messageFile"
     char mSoundBank[0x20];                       // +0x074: a name, the constructor copies the string 0x8075E148
     int mStartCut;                               // +0x094, "start_cut": 0

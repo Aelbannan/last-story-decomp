@@ -107,7 +107,7 @@ public:
             mRate -= mStep;
             mRate = MAX(0.0f, mRate);
         }
-        // Inlined in 0x803731E8; the name is descriptive.
+        // Inlined in GameTask::StartReplay; the name is descriptive.
         void Start(const Param& param, float rate, float step) {
             if (mState != STATE_ON && mState != STATE_SPECIAL) {
                 mState = STATE_ON;
@@ -125,7 +125,7 @@ public:
 
     // sizeof 0x20, cleared with memset by the constructor.
     struct FixProgramParam {
-        // Inlined in 0x8038DDE0, the name is descriptive.
+        // Inlined in GameCamera::StartFixProgram, the name is descriptive.
         void GetPoints(atn::Vector3& position, atn::Vector3& target) const {
             position = mPosition;
             target = mTarget;
@@ -174,7 +174,7 @@ public:
             }
         }
 
-        // Inlined in 0x80454F08; the name is descriptive.
+        // Inlined in LastCocoonEgg::UpdateMove; the name is descriptive.
         atn::Vector3 GetOffset() const {
             if (mTime >= mFrame) {
                 return atn::constant::VEC3_ZERO;
@@ -191,7 +191,7 @@ public:
 
         atn::Vector3 CalcOffset() const;  // 0x803933F4, name descriptive: random offset of this frame, it fades out
 
-        bool IsActive() const { return mTime < mFrame; }  // inlined at 0x803920C8, name is descriptive
+        bool IsActive() const { return mTime < mFrame; }  // inlined in GameCamera::ApplyShake, name is descriptive
 
         int mTime;  // +0x00, only its lowest bit is kept when a shake starts
         int mFrame;  // +0x04
@@ -205,12 +205,12 @@ public:
             : mEnable(false), mPrevEnable(false), mTime(0), mDuration(15), mPosition(0.0f, 0.0f, 0.0f),
               mCurrentPosition(0.0f, 0.0f, 0.0f) {}
 
-        // Inlined twice at 0x80392510; the name is descriptive.
+        // Inlined twice in GameCamera::ApplyAttention; the name is descriptive.
         float GetRate() const {
             return 0.5f * (1.0f - cosf((float)M_PI * MIN(MAX((float)mTime / mDuration, 0.0f), 1.0f)));
         }
 
-        // Both are inlined at 0x80392510, the names are descriptive:
+        // Both are inlined in GameCamera::ApplyAttention, the names are descriptive:
         // the values of the camera, moved towards this point.
         atn::Vector3 UpdateTarget(const atn::Vector3& target) {
             float rate = GetRate();
@@ -400,11 +400,11 @@ public:
     void LoadMode(const BackupMode& backup);     // 0x80392CE0, name descriptive
     // 0x80392D2C, name descriptive: starts a movement from another camera
     void StartInterpolation(const atn::Camera& camera, float speed);
-    void DrawDebugInfo();                     // 0x8039328C, name descriptive: draws the debug info
-    void StopEffects();                       // 0x803933A4, name descriptive: stops the effects
+    void DrawDebugInfo();                     // 0x8039328C, name descriptive
+    void StopEffects();                       // 0x803933A4, name descriptive
 
-    // Turns to the target of 0x8037F690, six frames long. Inlined in 0x80384188 and 0x80385B48, the name is
-    // descriptive.
+    // Turns to the target of GameCamera::TurnTo, six frames long. Inlined in GameCamera::UpdateShoot and UpdateCrouch,
+    // the name is descriptive.
     void UpdateTurn(const Param& param) {
         mTurnFrame++;
         if (mTurnFrame > 6) {
@@ -446,8 +446,8 @@ public:
         mAttention.mEnable = false;
     }
 
-    const atn::Vector3& GetBirdViewTarget() const { return mBirdViewTarget; }  // inlined in 0x803903E0
-    float GetBirdViewRotationY() const { return mBirdViewRotationY; }  // inlined in 0x80387DE4
+    const atn::Vector3& GetBirdViewTarget() const { return mBirdViewTarget; }  // inlined in SetBirdViewTarget
+    float GetBirdViewRotationY() const { return mBirdViewRotationY; }  // inlined in GameCamera::UpdateAlwaysBirdView
     int GetMode() const { return mMode; }                        // 0x803D6F70, weak
     // Does the camera show what the player looks at? Inlined in gmk/RandomItem.cpp and gmk/WindyItem.cpp; descriptive.
     bool IsLookMode() const {
@@ -455,7 +455,7 @@ public:
         return mode == MODE_CONTROL || mode == MODE_SHOOT || mode == MODE_CROUCH;
     }
     const atn::Camera& GetCamera() const { return mCamera; }  // 0x803D6EEC, weak
-    // Inlined in 0x8019356C (stack layout), the name is descriptive.
+    // Inlined in chr::ControlThrust::ControlThrust (stack layout), the name is descriptive.
     void KeepView() { mThrustOffset = mCamera.GetPosition() - mCamera.GetTarget(); }
 
     // Inlined in 0x802995D4, 0x80259DE8 and 0x80261F58; the name is descriptive.
@@ -485,16 +485,16 @@ public:
     int mIsRollBack;                   // +0x7F4
     float mRollBackRotationY;          // +0x7F8, not set by the constructor
     int GetPrevMode() const { return mPrevMode; }
-    int mMode;                         // +0x7FC, set by 0x80389838
+    int mMode;                         // +0x7FC, set by GameCamera::SetMode
     int mPrevMode;                     // +0x800
     int mMapMode;                      // +0x804
     int mModeFrame;                    // +0x808
     BackupParam mBackupParam;          // +0x80C
     CharaTask* mTarget;                // +0x834, character that the camera looks at
-    int mIsTurning;                    // +0x838, 1 = turn with the values below (0x8037F690)
+    int mIsTurning;                    // +0x838, 1 = turn with the values below (GameCamera::TurnTo)
     int mTurnFrame;                    // +0x83C
     atn::Vector3 mTurnTarget;          // +0x840
-    atn::Vector3 mTurnStartTarget;     // +0x84C, target of mCamera when 0x8037F690 was called
+    atn::Vector3 mTurnStartTarget;     // +0x84C, target of mCamera when GameCamera::TurnTo was called
     int mTurnOnly;                     // +0x858
     float mTurnStartAngleOfView;       // +0x85C, angle of view at that time
     CharaTask* mTurnChara;             // +0x860, character that the camera turns to while the player aims
@@ -522,7 +522,7 @@ public:
     int mBirdViewWideRange;            // +0x8E8
     int mChaseModeChanged;             // +0x8EC
     int mSkipCollision;                // +0x8F0
-    atn::XSCAObject* mAmbientCamera;     // +0x8F4, ambient camera of the map (0x8049DEE4)
+    atn::XSCAObject* mAmbientCamera;     // +0x8F4, ambient camera of the map (MapTask::Query)
     float mAmbientFrame;               // +0x8F8
     float mAmbientRate;                // +0x8FC, 1
     Shake mShake;                      // +0x900
@@ -541,7 +541,7 @@ public:
     float mInterpSpeed;                // +0x9EC, menu
     int mInterpFrame;                  // +0x9F0, menu
     int mCollisionMode;                // +0x9F4, menu
-    atn::Vector3 mHipsPosition;        // +0x9F8, position of the node "hips" (0x8038B148)
+    atn::Vector3 mHipsPosition;        // +0x9F8, position of the node "hips" (GameCamera::StartShoot)
     float mPadDisableAngle;            // +0xA04, menu
     int mPadDisableFrame;              // +0xA08, menu
     float mStickPitch;                 // +0xA0C, the next five are cleared when the mode changes
@@ -549,11 +549,11 @@ public:
     float mStickRollSpeed;             // +0xA14
     float mAimSpeedX;                  // +0xA18
     float mAimSpeedY;                  // +0xA1C
-    atn::Camera mMoveCamera;           // +0xA20, written by 0x80392D2C
+    atn::Camera mMoveCamera;           // +0xA20, written by GameCamera::StartInterpolation
     float mMoveRate;                   // +0xC14, -1
     float mMoveSpeed;                  // +0xC18, not set by the constructor
     float mAimOffsetZAdd;              // +0xC1C
-    const gs::CameraBox* mCameraBox;           // +0xC20, last argument of 0x804A04AC
+    const gs::CameraBox* mCameraBox;           // +0xC20, last argument of MapTask::SetCameraId
     atn::RenderConfig::Dof mSavedDof;             // +0xC24, saved values
     atn::RenderConfig::Dof mBoxDof;               // +0xC54, values while mCameraBox is active
     int mIsBoxDof;                     // +0xC84, 1 while mBoxDof is in use

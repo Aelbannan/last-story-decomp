@@ -141,13 +141,13 @@ public:
         CHARA_FLAG_DUCK_PASS_WALLS = 0x8000000,  // CHARA_FLAG_PASS_WALLS during ControlDuckUnderA
         CHARA_FLAG_REINFORCE_LEVEL = 0x10000000  // a ReinforcePoint has added 8 levels
     };
-    // Place of the current skill, sizeof 0x1C. 0x803D2A6C reads it through a getter that returns the whole.
+    // Place of the current skill, sizeof 0x1C. GameUI::UpdateScreen reads it through a getter that returns the whole.
     // The type name is in LastWorld_tools.rso, whose debug symbols have it directly before the type of mControl.
     struct ProgramAction {
         ProgramAction() : mStart(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mRadius(0.0f) {}
 
         atn::Vector3 mStart;  // +0x00, own position when it starts
-        atn::Vector3 mTarget;  // +0x0C, target
+        atn::Vector3 mTarget;  // +0x0C
         float mRadius;        // +0x18, radius (mEffect.mRadius of the skill)
     };
 
@@ -207,7 +207,7 @@ public:
         CharaTask* mChara;  // +0x04
     };
 
-    // sizeof 0x14, argument of 0x80164B00. The type name is in LastWorld_tools.rso, whose
+    // sizeof 0x14, argument of CharaTask::StartAttractHate. The type name is in LastWorld_tools.rso, whose
     // debug symbols have it at the place of mAttractHateParam.
     struct AttractHateParam {
         AttractHateParam() : mUnk00(0.0f), mKeepTime(0.0f), mDecayTime(0.0f), mAttackedDelay(0.0f), mStartTime(0) {}
@@ -525,11 +525,11 @@ public:
     // Is the hit with this id and skill to be ignored: already counted, invincible, or in a mode that takes no damage.
     bool IsIgnoreHit(int id, const db::Skill* skill) const;  // 0x801533C8, name descriptive
     void EndHide();  // 0x801539E0, name descriptive
-    void CheckFloor();  // inlined in 0x8013C564
+    void CheckFloor();  // inlined in CharaTask::ControlActionSub
     // 0x80150460, name descriptive: stores the attacker of a combo
     void SetComboAttacker(CharaTask* attacker, int count);
     void StartHide(const GameScene::HideWall& edge, int keepMotion);  // 0x80153698, name descriptive: hides at an edge
-    bool HasAiTarget() const;  // inlined in 0x80154C08, name descriptive
+    bool HasAiTarget() const;  // inlined in CharaTask::UpdateAITable, name descriptive
     bool SetHideSide(int side);  // 0x80153FD8, name descriptive: stores mHideSide and starts its motion
     void UpdateAiHideSide();  // 0x80154488, name descriptive
     // 0x801546F4, name descriptive: the arguments are not used
@@ -542,7 +542,7 @@ public:
     int FindHideSide();  // 0x80153B44, name descriptive: CharaPointMove::HIDE_SIDE_, where it is at the wall
     void StartHideSide();  // 0x80153FA0, name descriptive
     void StartGuardMountle(const atn::Vector3& direction);
-    // 0x80155790, name descriptive: starts a ControlBase made by 0x801B0D88
+    // 0x80155790, name descriptive: starts a ControlBase made by chr::ControlDive::ControlDive
     void StartDive(const atn::Vector3& direction);
     void EndHideSide();  // 0x80154344, name descriptive
     // Each attacks in the direction of a point; without a skill it takes the skill 200.
@@ -554,7 +554,7 @@ public:
     void StartSideWallAttack(const db::Skill* skill, const atn::Vector3& target, float distance);
     // 0x80154654, name descriptive: stores mAiType and mAiNo and looks up mAITables
     void SetAITable(int aiType, int aiNo);
-    // 0x8015495C, name descriptive: all four go to 0x8011BEB8 of mAIData
+    // 0x8015495C, name descriptive: all four go to CharaAIData::ClearAction of mAIData
     void ClearAiAction(int clearGimmick, int endHide, int endGuard, int endChant);
     void SetCrouch(int enable);                          // stores mCrouch
     // 0x80158BB4, name descriptive: has the current motion reached its end
@@ -566,7 +566,7 @@ public:
     void StartKnockdown(const atn::Vector3& direction, int motionNo, int hitGimmick);  // 0x8015E7A0, name descriptive
     int IsControlEnd() const;  // 0x8015EB2C, name descriptive
     void StartGetUp();  // 0x8015ECC4, name descriptive
-    // 0x8015DEC0, name descriptive: starts a ControlBase made by 0x8018CEF8
+    // 0x8015DEC0, name descriptive: starts a ControlBase made by chr::ControlGuardCounter::ControlGuardCounter
     void StartGuardCounter(const atn::Vector3& direction);
     void StartRevival(int time);  // 0x8015EFAC, name descriptive
     // 0x80161570, name descriptive: chr::ControlOneMotion (0x801C3DCC); order inferred
@@ -583,7 +583,7 @@ public:
     bool IsMainChara() const;
     // 0x8016E4C4, name descriptive: clears or sets bit 8 of mCharaFlags
     void SetVisible(int visible);
-    const db::MotionSpeed* GetMotionSpeed(int motionNo) const;  // inlined in 0x8014C0B4, name descriptive
+    const db::MotionSpeed* GetMotionSpeed(int motionNo) const;  // inlined in CharaTask::SetBaseMotion, name descriptive
     void SetControlMode(int mode);                       // 0x8016E970
     void ResetControl(int keepHide, int keepGuard, int keepChant);  // 0x8016EB48, name descriptive
     // 0x8016F3D0, name descriptive: are both on the same side
@@ -693,7 +693,7 @@ public:
     int GetRestChantTime() const;
     // 0x8016DC14, name descriptive: sets the target of the player
     void SetPlayerTarget(CharaTask* chara, int silent);
-    void SetType(int type);                                         // 0x8016DF3C, name descriptive: sets the type
+    void SetType(int type);                                         // 0x8016DF3C, name descriptive
     // 0x8016E5F0, name descriptive: shows or hides it, hiding stops the effects
     void SetBodyVisible(int visible);
     // 0x8016E864, name descriptive: speed of the motions
@@ -832,8 +832,8 @@ public:
     void StartCoffinGetUp(const atn::Vector3& position, const atn::Vector3& rotation);
     // 0x8016AB0C, name descriptive: ControlGmkBreakArmor
     void StartBreakArmor(GimmickCommon* gimmick, Np131LivingArmor* armor);
-    // Starts ControlPushedAvoid after several pushes. Inlined in 0x8013CB68, where the direction is a temporary that is
-    // calculated before the tests; the name is descriptive.
+    // Starts ControlPushedAvoid after several pushes. Inlined in CharaTask::MoveWithTurn, where the direction is a
+    // temporary that is calculated before the tests; the name is descriptive.
     void AddPush(const atn::Vector3& direction, CharaTask* other);
     // 0x8016BBCC, name descriptive: ControlOttotto
     void StartOttotto(const atn::Vector3& direction, int time, int motionNo);
@@ -854,7 +854,7 @@ public:
     // 0x80174E04, name descriptive: ControlCannonLift
     void StartCannonLift(gmk::Cannonball* ball);
     void SetProgramControl(chr::ControlBase* control);   // 0x80178208
-    const db::Skill* FindBufferedSkill(int id) const;  // inlined in 0x80152A24
+    const db::Skill* FindBufferedSkill(int id) const;  // inlined in CharaTask::GetMagicGuardType
     const db::Skill* FindBufferedSkill(int id, unsigned int flags) const;  // inlined in 0x801789D8, name descriptive
     // 0x801789D8, name descriptive: is there an entry of mBufferedSkills
     bool HasBufferedSkill(int id, unsigned int flags) const;
@@ -895,10 +895,10 @@ public:
     void EquipProtector(int kind, int number, int hide);  // creates an element of mProtectorParts
     void SetProtector(int kind, Protector* protector);   // replaces an element of mProtectorParts
     int IsLoadingArms();                                 // 0x8014FAD0
-    int IsLoadingParts();                                // inlined in 0x8013655C, name descriptive
-    void CreatePartsMatrixMap();                         // inlined in 0x8013655C, name descriptive
-    void DisablePartsShadow();                           // inlined in 0x8013655C, name descriptive
-    void EnablePartsShadow();                            // inlined in 0x80145334, name descriptive
+    int IsLoadingParts();                                // inlined in CharaTask::IsLoading, name descriptive
+    void CreatePartsMatrixMap();                         // inlined in CharaTask::IsLoading, name descriptive
+    void DisablePartsShadow();                           // inlined in CharaTask::IsLoading, name descriptive
+    void EnablePartsShadow();                            // inlined in CharaTask::Update, name descriptive
     const char* GetCharaIdName() const;                  // 0x8017C904, "ch%04d_%02d" in a static buffer
     // Is mMainArms a weapon of category 0, 1 or 2 (Arms +0x04).
     bool HasSwordArms() const;  // 0x8014FCC4, name descriptive
@@ -939,7 +939,7 @@ public:
     bool IsCoffinGetUpEnd() const;                            // 0x8016A7EC, name descriptive: not in mode 6, 0x5D
     // 0x8016D3F8, name descriptive: mode 6, 0x63, or 0x27 with motion 0x8E
     bool IsSlipping() const;
-    bool CanAct() const;                                 // 0x8016DCD4, name descriptive: can it act
+    bool CanAct() const;                                 // 0x8016DCD4, name descriptive
     // 0x8016DDB0, name descriptive: is it in its normal mode; ignoreCanAct leaves out CanAct
     bool IsNormalMode(int ignoreCanAct) const;
     // 0x8016E71C, name descriptive: starts or stops the effects of the equipment
@@ -1000,15 +1000,15 @@ public:
     const atn::Model* GetModel() const { return &mModel; }          // 0x800F84C8
     CharaStatus* GetStatus() { return &mStatus; }                   // 0x800F52F0
     CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
-    // inlined in 0x80387548 and 0x8038BD78
+    // inlined in GameCamera::UpdateChant and StartChant
     const atn::Vector3& GetSkillTargetPosition() const { return mProgramAction.mTarget; }
-    // 0x803D6FDC, weak; also inlined in 0x80387548
+    // 0x803D6FDC, weak; also inlined in GameCamera::UpdateChant
     const ProgramAction& GetProgramAction() const { return mProgramAction; }
-    float GetInertia() const { return mInertia; }  // inlined in 0x803CB044; the name is descriptive
+    float GetInertia() const { return mInertia; }  // inlined in GameScene::FindHideWall; the name is descriptive
     void SetInertia(float inertia) { mInertia = inertia; }  // inlined in 0x801A90E4; the name is descriptive
     void SetMoveSpeed(float speed) { mMoveSpeed = speed; }  // inlined, name in LastWorld_tools.rso
     float GetMoveSpeed() const { return mMoveSpeed; }  // inlined in 0x8039F9A4; the name is descriptive
-    // inlined in 0x8054A0A0 and 0x803EE45C; name in LastWorld_tools.rso
+    // inlined in PlayerManager::SetLeader and GimmickManager::HasReinforcePoint; name in LastWorld_tools.rso
     int GetScriptId() const { return mScriptID; }
     void SetScriptId(int no) { mScriptID = no; }  // 0x8000DCFC, name descriptive
     int GetCharaId() const { return mCharaId; }                     // 0x8000D9F8
@@ -1042,7 +1042,8 @@ public:
     int GetCtrlMode() const { return mCtrlMode; }               // 0x80267B20
     int GetCtrlModeSub() const { return mCtrlModeSub; }                   // 0x80267B28
     int GetStoneTime() const { return mStoneTime; }                   // 0x805ABD70
-    // The part of the timer mStoneTime that is over. Inlined in 0x80189B28 (order of the constants), descriptive name.
+    // The part of the timer mStoneTime that is over. Inlined in chr::ControlAttackBase::GetMotionSpeed (order of the
+    // constants), descriptive name.
     float GetStoneTimeRate() const { return 1.0f - (float)mStoneTime / (float)mStoneTimeMax; }
     bool IsEnemy() const { return mType == TYPE_ENEMY; }                  // 0x8013A158, name descriptive
     CharaTask* GetLookTarget() const { return mLookTarget; }            // 0x8013C478
@@ -1055,9 +1056,9 @@ public:
         }
         mSpreadReduction = next;
     }
-    // inlined in 0x80103FD4, descriptive
+    // inlined in BattleTask::UpdateHate, descriptive
     unsigned int GetAttractHateStartTime() const { return mAttractHateParam.mStartTime; }
-    unsigned int GetProvokeStartTime() const { return mProvokeStartTime; }  // inlined in 0x80103FD4
+    unsigned int GetProvokeStartTime() const { return mProvokeStartTime; }  // inlined in BattleTask::UpdateHate
     int IsRevivable() const { return mIsRevivable; }                        // descriptive
     int GetCrouch() const { return mCrouch; }           // 0x801479D8
     bool IsChanting() const;                                        // 0x80160324, name descriptive
@@ -1068,11 +1069,11 @@ public:
     gmk::Cannonball* GetCannonball() const { return mCannonball; }           // inlined in 0x801A10CC
     int GetCarried() const { return mCarried; }
     int GetInWater() const { return mInWater; }                  // 0x80139EB0
-    int GetModelEfpPlaying() const { return mModelEfpPlaying; }                  // inlined in 0x8000F1EC
-    bool HasSeatChara() const { return mSeatChara != 0; }                  // inlined in 0x8000FAE8
-    bool HasDragger() const { return mDragger != 0; }                    // inlined in 0x80145334
+    int GetModelEfpPlaying() const { return mModelEfpPlaying; }                  // inlined in Event::Actor::SaveState
+    bool HasSeatChara() const { return mSeatChara != 0; }                  // inlined in Event::Actor::RestoreState
+    bool HasDragger() const { return mDragger != 0; }                    // inlined in CharaTask::Update
     int GetArms() const { return mArmsNo; }                            // inlined in 0x801CF3C0, name descriptive
-    bool HasArms() const { return mArmsNo >= 0; }                      // inlined in 0x80149A30, name descriptive
+    bool HasArms() const { return mArmsNo >= 0; }                      // inlined in DrawRegister, name descriptive
     bool HasDragTarget() const { return mDragTarget != 0; }                    // 0x80139EBC
     int GetGuard() const { return mGuard; }                  // 0x80139ED0
     int GetGuardStance() const { return mGuardStance; }                // 0x80139EDC
@@ -1092,7 +1093,7 @@ public:
     void SetGuard(int guard) { mGuard = guard; }             // 0x8013C460
     void SetGuardStance(int guardStance) { mGuardStance = guardStance; }  // 0x801C1050
     void SetLookTarget(CharaTask* target) { mLookTarget = target; }            // 0x8013C470
-    // inlined in 0x80151448 and 0x801829B4, name descriptive
+    // inlined in CharaTask::ApplyDamage and ChaseManager::Execute, name descriptive
     bool IsHidingAtSide() const { return GetHide() && mHideSide != CharaPointMove::HIDE_SIDE_NONE; }
     bool IsFriend() const { return mType == TYPE_FRIEND; }                         // 0x80140518, name descriptive
     bool IsPlayerOrBoss() const {  // name descriptive: TYPE_PLAYER or mBoss 1
@@ -1101,24 +1102,24 @@ public:
             result = false;
         }
         return result;
-    }      // inlined in 0x80149A30
-    // Inlined in 0x80145334, which compares the two ids one by one; the names are descriptive.
+    }      // inlined in CharaTask::DrawRegister
+    // Inlined in CharaTask::Update, which compares the two ids one by one; the names are descriptive.
     bool IsZangurg() const { return mCharaId == db::CHARA_ID_MP_ZANGURG; }
     bool IsBerith() const { return mCharaId == db::CHARA_ID_MP_BERITH; }
-    // Inlined in 0x80149A30, the name is descriptive.
+    // Inlined in CharaTask::DrawRegister, the name is descriptive.
     bool IsPartVisible(int kind) const {
         return (mVisibleParts & (1u << kind)) == (1u << kind);
     }
     int GetRemote() const { return mRemote; }                  // 0x80148334
     int GetHideLow() const { return mHideLow; }                  // 0x8014969C
-    int IsSwallowed() const { return mSwallowed; }                     // inlined in 0x801004FC
+    int IsSwallowed() const { return mSwallowed; }                     // inlined in BattleTask::FindLockOnPoint
     const atn::Vector3& GetVelocity() const { return mVelocity; }
     void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }  // inlined in chr/ControlDamage.cpp
     // 0x80198514, name descriptive
     void SetPushVelocity(const atn::Vector3& pushVelocity) { mPushVelocity = pushVelocity; }
     atn::static_vector<Arms*, 8>& GetArmsList() { return mArms; }  // 0x80266FA4, name descriptive
 
-    // Inlined in 0x8013CB68 (0x80140588 has it written out), the name is descriptive:
+    // Inlined in CharaTask::MoveWithTurn (0x80140588 has it written out), the name is descriptive:
     // how much of the angle it turns by in one frame.
     float GetTurn(float angle) const {
         float rate = mTurnRate;
@@ -1132,7 +1133,7 @@ public:
         return angle;
     }
 
-    // Inlined in 0x80157444 and its two neighbours, the name is descriptive.
+    // Inlined in CharaTask::StartAttackNext and its two neighbours, the name is descriptive.
     void SetSkill(const db::Skill* skill) {
         mPrevSkill = mSkill;
         mSkill = skill;
@@ -1163,9 +1164,10 @@ public:
     }
     const CharaParam* GetParam() const { return mParam; }                        // 0x804D63DC
     const db::AITable* GetAITable() const { return mAITable; }             // inlined in 0x8001794C and 0x80014A5C
-    // Counter for work that is not done in every frame, inlined in 0x8013CB68 and 0x80145334. The name is descriptive.
+    // Counter for work that is not done in every frame, inlined in CharaTask::MoveWithTurn and Update.
+    // The name is descriptive.
     int GetUpdateCount() const { return mUpdateCount + mUnique; }
-    int GetUnique() const { return mUnique; }                            // inlined in 0x8001794C
+    int GetUnique() const { return mUnique; }                            // inlined in AIManager::RunTownScript
     // 0x804D63EC, name in LastWorld_tools.rso
     Protector* GetProtector(int index) { return mProtectorParts[index]; }
     void SetIdTable(const db::CharaIdTable* table) { mIdTable = table; }           // 0x804D6488
@@ -1181,7 +1183,7 @@ public:
     float GetPrevRotationsY(int index) const { return mPrevRotationsY[index]; }                // 0x804E80AC
     int GetReferenceNodeNo() const { return mReferenceNodeNo; }                                    // 0x804E80BC
     float GetWallPushBack() const { return mWallPushBack; }                                  // 0x804E80C4
-    // Inlined in 0x804EE4F4 and 0x804F2454, the names are descriptive.
+    // Inlined in MP::ApplyMoveData and OnEnemyUpdateLoc, the names are descriptive.
     void SetNetMove(const atn::Vector3& move) { mNetMove = move; }
     void SetNetReferenceTranslation(const atn::Vector3& translation) { mNetReferenceTranslation = translation; }
     void SetAimDirection(const atn::Vector3& direction) { mAimDirection = direction; }
@@ -1201,10 +1203,11 @@ public:
     void SetAttachMatrix(atn::Matrix3x4* matrix) { mAttachMatrix = matrix; }  // the destructor at 0x801993EC
     atn::Matrix3x4* GetAttachMatrix() const { return mAttachMatrix; }
 
-    // Inlined in 0x80109950 (register use) and used in Em315Coffin, the name is descriptive.
+    // Inlined in BattleTask::CalcBattlePosition (register use) and used in Em315Coffin, the name is descriptive.
     atn::static_vector<SurroundChara, 8>& GetSurroundCharas() { return mSurroundCharas; }
     // Point of the body that a hit of damage sphere `no` starts from: the middle of the capsule for the first sphere of
-    // a body, else the sphere. Inlined in 0x800FC410, 0x800FCD24, 0x800FD658 and 0x804EFF78, the name is descriptive.
+    // a body, else the sphere. Inlined in BattleTask::ApplyAttackHit, ApplyExplodeHit, ApplySkillHit and MP::OnHit,
+    // the name is descriptive.
     atn::Vector3 GetDamagePosition(int no) {
         atn::Vector3 position;
         if (no == 0 && mHasBodyDamageSphere) {
@@ -1221,8 +1224,8 @@ public:
     const atn::SimpleVector<DamageSphere>& GetDamageSpheres() const { return mDamageSpheres; }  // 0x803D6EB8
     bool HasMainArms() const { return mMainArms != 0; }                                          // 0x803D7028
     float GetChantFrame() const { return mChantFrame; }       // 0x803D707C
-    void SetChantFrame(float frame) { mChantFrame = frame; }  // inlined in 0x804CF640
-    void SetChantTime(float time) { mChantTime = time; }  // inlined in 0x804CF640
+    void SetChantFrame(float frame) { mChantFrame = frame; }  // inlined in MP::ApplyCharaPacket
+    void SetChantTime(float time) { mChantTime = time; }  // inlined in MP::ApplyCharaPacket
     float GetChantTime() const { return mChantTime; }     // 0x803D7074
     int GetShowStatus() const { return mShowStatus; }                                        // 0x803D6EAC
     // 0x803D719C, name descriptive: SKILL_EFFECT_OWN_AURA
@@ -1243,13 +1246,13 @@ public:
     bool IsDead() const {  // name descriptive: COND_DEAD
         return mStatus.CheckCondition(CharaStatus::COND_DEAD);
     }
-    // Inlined in 0x800E589C and 0x80109F7C, name descriptive.
+    // Inlined in BattleCharaTask::ExecActionMode and BattleTask::UpdateEnemyNotice, name descriptive.
     bool IsAttackAction() const {
         return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub >= CTRL_SUB_ATTACK &&
                mCtrlModeSub < CTRL_SUB_ATTACK_SETUP;
     }
     bool IsRunningAlive() const { return IsRunning() && !IsDead(); }  // name descriptive: runs and is not dead
-    // inlined in 0x8056B3D8, name descriptive
+    // inlined in PlayersFrameBuffer::Save, name descriptive
     int IsFrozenOrPaused() const { return IsFreezeTask() || IsPausedTask(); }
     // name descriptive: set when the HP is used up (0x803112F8)
     bool IsUntargetable() const {
@@ -1257,8 +1260,9 @@ public:
     }
     // name descriptive
     int IsReviving() const { return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL; }
-    // Inlined in 0x803A4568, name descriptive. The version that is not const uses the operator[] at 0x80339F24:
-    // it stands in front of SetUntargetable behind EnemyQuarkSecond::Execute, so a header mentions it before.
+    // Inlined in GameEventScript::ExecComOptionParts, name descriptive. The version that is not const uses the
+    // operator[] at 0x80339F24: it stands in front of SetUntargetable behind EnemyQuarkSecond::Execute, so a
+    // header mentions it before.
     const EquipItemData* GetProtectorItem(int index) const {
         return index < (int)mProtectors.size() ? mProtectors[index] : 0;
     }
@@ -1273,13 +1277,14 @@ public:
         }
     }
 
-    // Inlined getters: 0x801953B8 and 0x801C7918 only match when the value comes from a call.
+    // Inlined in chr::ControlThrustForQuarkStand::Execute and chr::ControlShoot::ControlShoot,
+    // whose registers show a call.
     const db::Skill* GetSkill() const { return mSkill; }
     int GetShootCount() const { return mShootCount; }
     bool IsOnPath() const { return mPathIndex >= 0 && mPathEnabled; }  // inlined, name descriptive
     // 0x8013C480 where it is not inlined, name descriptive
     bool IsLiving() const { return IsRunningAlive() && !IsReviving(); }
-    // The same check through IsFrozenOrPaused, inlined in 0x8041BAC0, 0x80417F40,
+    // The same check through IsFrozenOrPaused, inlined in gmk::BulletPoint::Execute, gmk::ListAliveCharas,
     // 0x805AE5EC and 0x80258CE4: the code differs from IsLiving.
     // The name is descriptive.
     bool IsAlive() const {
@@ -1287,8 +1292,8 @@ public:
                !IsReviving();
     }
 
-    // The same check as IsLiving, but both task flags are tested directly. Inlined twice in 0x80548E74; the names are
-    // descriptive.
+    // The same check as IsLiving, but both task flags are tested directly. Inlined twice in PickTask::Execute;
+    // the names are descriptive.
     bool IsTaskActive() const {
         return (mFlags & TASK_FLAG_FREEZE) != TASK_FLAG_FREEZE && (mFlags & TASK_FLAG_PAUSE) != TASK_FLAG_PAUSE;
     }
@@ -1304,11 +1309,11 @@ public:
                                             // files are "ch%04d_%02d" of id / 100, id % 100
     atn::MindowsScopePtr mMindowsFolder;    // +0x54, debug folder, removed by the destructor (0x80136508)
     int mScriptID;                          // +0x58, debug label "ScriptID"; number shown after the name ("%s [%d]")
-    CharaParam* mParam;                     // +0x5C, looked up by name (0x8020A81C)
+    CharaParam* mParam;                     // +0x5C, looked up by name (db::GetCharaParam)
     const db::CharaIdTable* mIdTable;         // +0x60, record for mCharaId (0x8020924C)
     const db::AITable* mAITable;              // +0x64, one of mAITables (0x80154C08)
-    const db::AITable* mAITables[5];           // +0x68, results of 0x80204E04
-    const db::VoiceTable* mVoiceTable;           // +0x7C, result of 0x8021FC00, sizeof 0x17C
+    const db::AITable* mAITables[5];           // +0x68, results of FindAITable
+    const db::VoiceTable* mVoiceTable;           // +0x7C, result of GetVoiceTable, sizeof 0x17C
     int mUnique;                             // +0x80
     atn::LH_Binary mModelFile;              // +0x84, text of the model, read by ParseModelFile
     atn::LH_MotionSet mMotionSet;           // +0x8C
@@ -1364,7 +1369,7 @@ public:
     atn::SimpleVector<DamageSphere> mDamageSpheres;  // +0x624
     int mFallCount;                         // +0x630, counter
     int mFloorAttribute;                    // +0x634
-    const db::Skill* mSkill;                // +0x638, looked up by id (0x80219E6C)
+    const db::Skill* mSkill;                // +0x638, looked up by id (db::GetSkill)
     const db::Skill* mPrevSkill;            // +0x63C, previous mSkill
     int mShootWait;                         // +0x640, timer
     int mShootWaitMax;                      // +0x644
@@ -1376,14 +1381,14 @@ public:
     Arms* mTempSubArms;                     // +0x67C, owned
     boost::array<Protector*, 8> mProtectorParts;  // +0x680, owned objects (destructor 0x805638C0)
     int mVisibleParts;                      // +0x6A0
-    atn::static_vector<EquipItemData*, 4> mProtectors;  // +0x6A4, the PROTECTOR and EQUIP lines (0x801371AC)
+    atn::static_vector<EquipItemData*, 4> mProtectors;  // +0x6A4, the PROTECTOR and EQUIP lines (ParseModelFile)
     atn::Vector3 mPushVelocity;             // +0x6B8
     int mUnk6C4[3];                         // +0x6C4, never used
     atn::static_vector<DamageInfo, 32> mDamageInfos;  // +0x6D0
     CharaStatus mStatus;                    // +0x7D4
     int mMissingMotionFlags;                // +0xC10, parameter flags for motions that the character does not have
     atn::Vector3 mHideDirection;            // +0xC14
-    // +0xC20..+0xC48 is filled from one hide point record by 0x80153698.
+    // +0xC20..+0xC48 is filled from one hide point record by CharaTask::StartHide.
     atn::Vector3 mHideStart;                // +0xC20
     atn::Vector3 mHideEnd;                  // +0xC2C
     int mHideStartNo;                       // +0xC38, one-based index
@@ -1432,7 +1437,7 @@ public:
     atn::LipSyncControl mLipSyncControl;    // +0x1154, its callback is 0x80218260
     CharaFaceControl mFaceControl;          // +0x1188
     gmk::Cannonball* mCannonball;              // +0x1208, the ball in its hands (chr::ControlCannonLift), not owned
-    SkillEffect* mAppliedEffects[4];               // +0x120C, effects that apply to this character (0x805989A8)
+    SkillEffect* mAppliedEffects[4];               // +0x120C, effects that apply to this character (SkillEffect::Start)
     boost::scoped_ptr<atn::EfpFile> mEfp;      // +0x121C, 0x80244574 stores an atn::EfpFile
     CharaMotionCommand mMotionCommand;      // +0x1220
     unsigned int mMotionMoveFlags;          // +0x1254, bits: take translation, rotation, scale out of the motion
@@ -1441,7 +1446,7 @@ public:
     int mSurroundWait;                      // +0x12A0, timer
     // Both words are written one bit at a time (0x801354B4 clears or sets each bit with its own instruction).
     unsigned int mHide : 1;        // +0x12A4, "Hide:%d" of the debug text, 0x801829B4 also tests mHideSide when set
-    unsigned int mHideLow : 1;     // cleared by 0x8015495C and 0x80170A20
+    unsigned int mHideLow : 1;     // cleared by CharaTask::ClearAiAction and MoveToChara
     unsigned int mHideForward : 1;
     unsigned int mAttractHate : 1;  // getter 0x800F5300
     unsigned int mAttractHateCharging : 1;  // cleared when the charge of the attracted hate ends; stops walking and
@@ -1469,7 +1474,7 @@ public:
     unsigned int mCrouch : 1;      // "Crouch:%d" of the debug text, stored by SetCrouch, getter 0x801479D8
     unsigned int mGuard : 1;       // "Guard:%d" of the debug text, cleared by chr::ControlLookAround
     unsigned int mGuardStance : 1;  // the guard button is held, also without a guard
-    unsigned int mInWater : 1;     // tested by 0x801829B4
+    unsigned int mInWater : 1;     // tested by ChaseManager::Execute
     unsigned int mRemote : 1;
     unsigned int mNetMoved : 1;
     unsigned int mAutoClimb : 1;  // climbs a ladder without the stick while the map changes

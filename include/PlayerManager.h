@@ -5,7 +5,7 @@
 #include "CharaManager.h"
 #include "atn/MindowsScopePtr.h"
 
-// sizeof 0x60 (allocation in 0x80549D90). Primary vtable 0x80794928, instance pointer 0x8087F8A0.
+// sizeof 0x60 (allocation in PlayerManager::SetTask). Primary vtable 0x80794928, instance pointer 0x8087F8A0.
 // Execute and Draw are inherited from CharaManager<PlayerTask>.
 // The names of the members are descriptive, unless a comment says something else.
 class PlayerManager : public CharaManager<PlayerTask> {
@@ -24,7 +24,7 @@ public:
     PlayerTask* GetLeader() { return mHead; }
 
     PlayerTask* GetFirstPlayer() const { return mFirstPlayer; }  // 0x8000D9F0, name descriptive; inlined in 0x80370320
-    // Inlined in 0x80366E54; the name is descriptive.
+    // Inlined in GameTask::Query; the name is descriptive.
     void SetMindows(int id) { FindByCharaId(id)->SetMindows(mMindowsFolder); }
     // 0x8054A340, name descriptive: player by number of the member, 0 if there is none
     PlayerTask* GetPlayerByType(int playerType);
@@ -36,7 +36,7 @@ public:
     static PlayerManager* instance_;  // 0x8087F8A0
 
 private:
-    PlayerTask* mFirstPlayer;            // +0x54, set to the list head when the first player is made (0x80549F18)
+    PlayerTask* mFirstPlayer;            // +0x54, set to the list head when the first player is made (CreatePlayer)
     atn::MindowsScopePtr mFolder;        // +0x58
     atn::MindowsFolder* mMindowsFolder;  // +0x5C, folder returned by CreateFolder("PlayerManager")
 };

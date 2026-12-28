@@ -51,9 +51,9 @@ public:
     void UpdateGlowColor();       // 0x8024BE94, name descriptive: colors of the materials that glow
     void SelectAction();          // 0x8024D120, name descriptive: decides what to do next
     void StartSelectedAction();   // 0x8024E1C0, name descriptive: carries out mNextActionMode
-    void UpdateDash();            // 0x8024E7E4, name descriptive: dash
-    void UpdateHomingLaser();     // 0x8024ED68, name descriptive: homing laser
-    void UpdatePenetrateLaser();  // 0x8024F1DC, name descriptive: penetrate laser
+    void UpdateDash();            // 0x8024E7E4, name descriptive
+    void UpdateHomingLaser();     // 0x8024ED68, name descriptive
+    void UpdatePenetrateLaser();  // 0x8024F1DC, name descriptive
     // 0x8024F9B8, name descriptive: looks for a free place in front of the target for the dash
     bool FindDashPosition();
     void StartDeath();            // 0x8024FCDC, name descriptive: starts to die
@@ -83,7 +83,7 @@ public:
     int GetNearestPoint();
     void ThrowPenetrateLaser(const atn::Vector3& position, const atn::Vector3& target, int count);
 
-    CharaTask* mTarget;                            // +0x14B0, target
+    CharaTask* mTarget;                            // +0x14B0
     int mTargetChanged;                            // +0x14B4, 1 in the frame in which the target changes
     int mActionState;                              // +0x14B8, step of the action
     int mActionTimer;                              // +0x14BC, frames since the action started
@@ -128,8 +128,7 @@ public:
     float mSkinGlow;                                        // +0x1648, glow of the skin, 0.1 to 1
     int mLaserShotsLeft;                                    // +0x164C, shots of the penetrate laser that are left
     int mWarpPointIndex;                                    // +0x1650, index in mWarpPoint or -1
-    int mNextActionMode;                                    // +0x1654, next action or -1: 1, 6, 7 and 8 as in
-                                                            // mActionMode, 11 and 13 dash to a point
+    int mNextActionMode;                                    // +0x1654, ACTION_MODE_ or NEXT_ACTION_ value, or -1
     int mAfterNextActionMode;                               // +0x1658, action after mNextActionMode
     unsigned char mUnk165C[0x4];                            // +0x165C, never used
     float mAttackRange;                                     // +0x1660, 0x8024B0D0

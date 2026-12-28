@@ -7,7 +7,7 @@
 
 namespace atn {
 
-// Layer "Reflect", sizeof 0x8C (allocation in 0x800BC874). Primary vtable 0x80779160.
+// Layer "Reflect", sizeof 0x8C (allocation in RenderManager::RenderManager). Primary vtable 0x80779160.
 class LayerReflect : public Layer3D {
 public:
     LayerReflect();             // 0x800B68BC
@@ -15,7 +15,7 @@ public:
     virtual void Begin();       // slot 5 0x800B6994
     virtual void End();         // slot 6 0x800B6A00
 
-    Texture& GetTexture() { return mTexture; }  // inlined in 0x8049D974, name descriptive
+    Texture& GetTexture() { return mTexture; }  // inlined in MapTask::MapTask, name descriptive
 
 private:
     // +0x5C, "ReflectionTexture", half the size of the frame buffer.

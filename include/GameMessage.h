@@ -17,7 +17,7 @@ struct GameMessage {
     int mUnk04;                               // +0x04, never read
     wchar_t* mText;                           // +0x08 (0x802C2B40)
     int mCharaId;                             // +0x0C, speaker
-    atn::static_string<32, char> mVoiceName;  // +0x10, name of the voice
+    atn::static_string<32, char> mVoiceName;  // +0x10
     int mWaitFrame;                           // +0x30, frames before the message is shown
     int mTime;                                // +0x34, frames that it stays, 0 for the length of the voice
 };

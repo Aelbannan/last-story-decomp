@@ -48,7 +48,7 @@ public:
     // Like the one of Vector3; the loop over the four floats at 0x8043F908 needs it.
     float& operator[](int index) { return (&x)[index]; }
 
-    // Like the one of Vector3; MP::SetMenuRenderConfig is only inlined in 0x804FB678 with it,
+    // Like the one of Vector3; MP::SetMenuRenderConfig is only inlined in MP::Manager2::PrepareMenu with it,
     // else it has too many statements.
     void Set(float x_, float y_, float z_, float w_) {
         x = x_;

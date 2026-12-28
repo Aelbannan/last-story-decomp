@@ -6,7 +6,7 @@
 
 // A character of the party. sizeof 0x14B0 (operator new(0x14B0) at 0x8054A430 and 0x8054A468).
 // Constructor 0x8054A530, destructor 0x8054A5C8, vtable 0x80794970 (60 slots; the table that
-// follows at 0x80794A60 is the jump table of 0x8054D798). Base list 0x8078A008: BattleCharaTask.
+// follows at 0x80794A60 is the jump table of PopupTask::AddPopup). Base list 0x8078A008: BattleCharaTask.
 // The link is the only member; everything else a player needs is in the base classes.
 //
 // SetTask and GetNext are RSO names, the other method names are descriptive.
@@ -15,7 +15,7 @@ public:
     PlayerTask(atn::Task* parent, int type, int charaId);  // 0x8054A530
     virtual ~PlayerTask();                                 // slot 0, 0x8054A5C8
     // Added after the slots of BattleCharaTask. EnemyTask adds a slot of its own at the same place
-    // (0x80180594); 0x803CC77C adds up the results of one list, 0x8036DDD4 tests for zero.
+    // (0x80180594); GameScene::CountLookTargets adds up the results of one list, 0x8036DDD4 tests for zero.
     virtual int IsLookTarget() { return 0; }               // slot 59, 0x8036545C, name descriptive
 
     // Creates a FriendArganan or a PlayerTask, depending on the table record of charaId.

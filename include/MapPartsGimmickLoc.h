@@ -22,7 +22,7 @@ class Scene;
 class MapPartsArea;
 
 // Placement of the gimmicks and swinging objects of a map (part type 5).
-// sizeof 0x138 (allocation in 0x80496EE8), primary vtable 0x80790560.
+// sizeof 0x138 (allocation in MapPartsGimmickLoc::SetTask), primary vtable 0x80790560.
 // The names of the members are descriptive, unless a comment says something else.
 class MapPartsGimmickLoc : public MapPartsBase {
 public:
@@ -76,8 +76,8 @@ public:
     void SetScene(atn::Scene* scene);        // 0x80499CCC, name descriptive: sets the scene of all children and swings
     void SetAreaScenes(MapPartsArea* area);  // 0x80499D60, name descriptive: sets the scene of the area of each swing
 
-    const char* GetFileName() const { return mFile.GetName(); }  // inlined in 0x8049E480, name descriptive
-    const atn::LH_Binary& GetFile() const { return mFile; }      // inlined in 0x80429964, name descriptive
+    const char* GetFileName() const { return mFile.GetName(); }  // inlined in MapTask::SetPartsScenes, name descriptive
+    const atn::LH_Binary& GetFile() const { return mFile; }      // inlined in gmk::MapLift::Query, name descriptive
 
 private:
     int mQueryState;                         // +0x050: 0, step of Query

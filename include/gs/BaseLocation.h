@@ -8,7 +8,7 @@
 // names of the members are descriptive.
 namespace gs {
 
-// Head of every point, box and group of a scene, sizeof 0x10; 0x803C3724 reads it from the file.
+// Head of every point, box and group of a scene, sizeof 0x10; GameScene::ReadLocation reads it from the file.
 struct BaseLocation {
     const atn::Vector3& GetPosition() const { return mPosition; }
 
@@ -16,7 +16,7 @@ struct BaseLocation {
     atn::Vector3 mPosition;  // +0x04
 };
 
-// Flag that a point needs, sizeof 0x10; read by 0x803C3798.
+// Flag that a point needs, sizeof 0x10; read by GameScene::ReadPointCondition.
 struct PointCondition {
     int Check() const;
 
@@ -26,7 +26,7 @@ struct PointCondition {
     int mValue;    // +0x0C, value that the flag must have
 };
 
-// Range of the chapter number (GameTask +0x10D0) that a point needs, sizeof 0xC; read by 0x803C380C.
+// Range of the chapter number (GameTask +0x10D0) that a point needs, sizeof 0xC; read by GameScene::ReadPointCondition.
 struct PointConditionSub {
     int Check() const;
 

@@ -64,7 +64,7 @@ void MapPartsGimmickLoc::ParseOption(atn::CsvTab& csv) {
 }
 
 // Loads the texture of a locator file. Without a name it takes the one from the file, which lies in the
-// folder "textures" next to it. Inlined in 0x80497374, the name is descriptive.
+// folder "textures" next to it. Inlined in MapPartsGimmickLoc::Query, the name is descriptive.
 static inline void LoadTexture(atn::static_string<0x80, char>& name, const atn::LH_Binary& handle,
                                const atn::LocatorFile* file, atn::Texture& texture) {
     if (name == "" && strcmp(file->mTextureName, "") != 0) {

@@ -29,7 +29,7 @@ struct ReplayBlend {
     float mBlend[4];   // +0x14
 };
 
-// Inlined in 0x8056A9E8, the name is descriptive.
+// Inlined in SetRecordedPose, the name is descriptive.
 inline float ByteToFloat(unsigned char value) {
     return value / 255.0f;
 }
@@ -112,8 +112,9 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
     model->SetMotionCallback(motionCallback);
 }
 
-// Sets the pose of a character of a PlayersFrameBuffer or a ReplayFrame. Inlined at 0x8056BD38 and 0x8056FC28, the
-// name is descriptive. 0x8056DAD0 has the same code, but its temporaries are placed as if it was written there.
+// Sets the pose of a character of a PlayersFrameBuffer or a ReplayFrame. Inlined in PlayersFrameBuffer::Restore and
+// ReplayBuffer::RestoreCurrent, the name is descriptive. ReplayBuffer::SetFrameModels has the same code, but its
+// temporaries are placed as if it was written there.
 inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     atn::Model& model = *entry.mChara->GetModel();
     model.SetLodNo(entry.mLodNo);
@@ -397,7 +398,7 @@ void ReplayGimmick::SetMotions(const atn::Model& model) {
     }
 }
 
-// The next two are inlined in 0x8056D8CC, their names are descriptive.
+// The next two are inlined in ReplayBuffer::ShowFrame, their names are descriptive.
 inline void ReplayBuffer::PlayEffects(int frame) {
     int time = mPauseFrame + frame;
     atn::EffectManager::instance_->SetDisableCallback(1);

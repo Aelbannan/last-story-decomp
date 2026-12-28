@@ -30,7 +30,7 @@ public:
     int ChooseItem(int mode, int stage, int place) const;  // 0x80506560, name descriptive
 
 private:
-    // Inlined in 0x80506560, 0x80506530 is the same function out of line.
+    // Inlined in MP::ItemTable::ChooseItem, GetGroup is the same function out of line.
     const Group* Find(int no) const {
         for (unsigned int i = 0; i < mGroups.size(); i++) {
             const Group& group = mGroups[i];
@@ -62,7 +62,7 @@ struct PlayMessage {
 
     unsigned int mSound;         // +0x00, number for atn::SE::Play (0x804CA200)
     Info mInfo;                  // +0x04
-    short mTime;                 // +0x0C, how long it is shown (0x804F50E0)
+    short mTime;                 // +0x0C, how long it is shown (MP::Manager2::ShowMessage)
     int mCharaId;                // +0x10, 0 for none (0x804CC244)
     atn::ptr_string_base<wchar_t, 0> mText;  // +0x14
 };
@@ -132,7 +132,7 @@ inline PlayMessage* PlayMessageTable::Get(int category, int index) {
 // Titles of the players and points for a match, the blocks "title" and "point" of setting.csv. sizeof 0x8C.
 class SettingTable {
 public:
-    SettingTable() { memset(this, 0, sizeof(*this)); }   // inlined in 0x804D0328
+    SettingTable() { memset(this, 0, sizeof(*this)); }   // inlined in MP::Manager2::Manager2
 
     // sizeof 0x14.
     struct Rank {

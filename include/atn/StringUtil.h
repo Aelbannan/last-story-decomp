@@ -24,7 +24,7 @@ int swprintf(wchar_t* buffer, const wchar_t* format, ...);      // 0x800DD3FC, n
 int FormatStrings(wchar_t* buffer, const wchar_t* format, int count, ...);  // 0x800DD8A8, name descriptive
 std::string Format(const char* format, ...);                    // 0x800DC980
 
-// Inlined in 0x8004AE84 and 0x8037D4C0. The name is descriptive.
+// Inlined in Bgm::Load and GameBgm::ChangeBgm. The name is descriptive.
 inline bool IsNotEmpty(const char* str) { return str != 0 && strlen(str) != 0; }
 
 }  // namespace atn

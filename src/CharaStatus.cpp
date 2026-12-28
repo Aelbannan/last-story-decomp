@@ -646,7 +646,8 @@ bool CharaStatus::IsInvincible() const {
     return (mCondition >> 12) & 1;
 }
 
-// CTRL_SUB_CHARGE and CTRL_SUB_CHARGE_ATTACK keep the MP from rising. Inlined in 0x8012E540, the name is descriptive.
+// CTRL_SUB_CHARGE and CTRL_SUB_CHARGE_ATTACK keep the MP from rising. Inlined in CharaStatus::Update,
+// the name is descriptive.
 static inline bool IsFree(const CharaTask* chara) {
     bool free = true;
     if (chara->GetCtrlMode() == CharaTask::CONTROL_MODE_PROGRAM) {

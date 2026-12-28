@@ -19,7 +19,8 @@ enum LightCurveFlag {
     LIGHT_CURVE_FLAG_COLOR = 4
 };
 
-// 0x80237CF0, name descriptive: value of a curve at a time from 0 to 1, the same as 0x8023329C for the other elements
+// 0x80237CF0, name descriptive: value of a curve at a time from 0 to 1, the same as
+// eff::CalcCurve for the other elements
 float CalcLightCurve(int kind, int index, const NB_EFF* sub, float time, float value, int multiply) {
     float result = 0.0f;
     const EffectCurveKey* keys = sub->mLightCurves[index].mCurves[kind].mKeys;

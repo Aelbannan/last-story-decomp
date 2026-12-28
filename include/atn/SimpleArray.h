@@ -21,7 +21,8 @@ template <typename T>
 class SimpleArray : public SimpleArrayBase {
 public:
     SimpleArray() : mData(0) {}
-    // Inlined in 0x800427C8 and 0x8051421C; the loop is not that of operator= (0x8051421C).
+    // Inlined in std::vector<AreaEffConfig::Info>::push_back and CoverageMap::CoverageMap; the loop is not that
+    // of operator= (0x8051421C).
     SimpleArray(const SimpleArray& other) : mData(0) {
         Create(other.size(), MEMORY_TAG_0);
         for (unsigned int i = 0; i < mSize; i++) {
@@ -38,8 +39,8 @@ public:
         mSize = 0;
     }
 
-    // Inlined twice in 0x80183D00; the old elements are not kept. The name is descriptive.
-    // The version without a tag is a function of its own at 0x8035FC10.
+    // Inlined twice in ColliAttrManager::CreateColliAttrListFromMapID; the old elements are not kept. The name is
+    // descriptive. The version without a tag is a function of its own at 0x8035FC10.
     void Create(unsigned int size) { Create(size, MEMORY_TAG_0, ""); }
     void Create(unsigned int size, MemoryTag tag) { Create(size, tag, ""); }
 
@@ -78,7 +79,7 @@ public:
         }
     }
 
-    // Copies the elements; inlined in the copies of 0x803C7A24.
+    // Copies the elements; inlined in the copies of SimpleArray<gs::NpcSetPoint>::Resize.
     SimpleArray& operator=(const SimpleArray& other) {
         Create(other.size(), MEMORY_TAG_0);
         for (unsigned int i = 0; i < mSize; i++) {

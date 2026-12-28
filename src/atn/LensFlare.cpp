@@ -91,8 +91,8 @@ void LensFlare::Render(RenderManager* render) {
     DrawFlares(Clamp((1.0f - occluded) - (1.0f - clipped), 0.0f, 1.0f));
 }
 
-// Half the size of the quad around the light in 0x80078938. Set from an integer, as in chr/ControlCdn.cpp: the compiler
-// then keeps it as a variable at this place, as the game does (0x80880AF0). The name is descriptive.
+// Half the size of the quad around the light in LensFlare::DrawFlares. Set from an integer, as in chr/ControlCdn.cpp:
+// the compiler then keeps it as a variable at this place, as the game does (0x80880AF0). The name is descriptive.
 static const float LIGHT_QUAD_SIZE = 50;
 
 void LensFlare::DrawFlare(const Vector3& center, const Vector3& axisV, const Vector3& axisU, const Color& color) {

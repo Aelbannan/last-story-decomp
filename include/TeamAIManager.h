@@ -12,8 +12,8 @@ namespace gs {
 struct Command;
 }
 
-// Owner of the teams that enemies and allies act in. sizeof 0x98, created by 0x805B3518 with the constructor
-// inlined, primary vtable 0x80797790.
+// Owner of the teams that enemies and allies act in. sizeof 0x98, created by TeamAIManager::SetTask with the
+// constructor inlined, primary vtable 0x80797790.
 class TeamAIManager : public atn::Task {
 public:
     typedef TeamAI Team;  // one team
@@ -39,18 +39,18 @@ public:
     void AddAimCharaCommand(const gs::Command* command);  // 0x805B3FD4, name descriptive: command 34, aim chara
     void ExecSetInfoCommand(const gs::Command* command);  // 0x805B40F8, name descriptive: command 36, set info, at once
     TeamAI* FindTeam(int side, int id);                     // 0x805B4D94, name descriptive: finds a team by side and id
-    const atn::SimpleArray<TeamAI>& GetTeams() const { return mTeams; }  // inlined in 0x805B27A4, descriptive
+    const atn::SimpleArray<TeamAI>& GetTeams() const { return mTeams; }  // inlined in TeamAI::UpdateHate, descriptive
 
     static TeamAIManager* instance_;  // 0x8087FA00
 
-    // Inlined in 0x803B9804, the names are descriptive.
+    // Inlined in GameSceneSaveData::Save, the names are descriptive.
     unsigned int GetTeamNum() const { return mTeams.size(); }
     Team& GetTeam(unsigned int index) { return mTeams[index]; }
     const Team& GetTeam(unsigned int index) const { return mTeams[index]; }
 
 private:
     // Makes a team the first child of a node, or of the list without one.
-    // Inlined in 0x805B3658 and 0x805B3CE0, the name is descriptive.
+    // Inlined in TeamAIManager::CreateTeams and JoinTeam, the name is descriptive.
     void AddChild(TeamNode* team, TeamNode* parent) {
         if (parent == 0) {
             parent = &mRoot;

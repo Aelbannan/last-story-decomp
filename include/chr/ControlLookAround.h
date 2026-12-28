@@ -15,7 +15,7 @@ public:
     virtual int Execute();  // slot 1, 0x801BC3B4
 
 private:
-    int mTimer;  // +0x08, timer
+    int mTimer;  // +0x08
 };
 
 // Vtable 0x80781620.

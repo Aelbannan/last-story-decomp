@@ -18,7 +18,7 @@ public:
     virtual int GetRenderType() { return 2; }
     virtual void Render(RenderManager* render) = 0;
     // Visibility test (LayerShadow::Prepare and ModelBase 0x8008FA24): the second argument is a position, the
-    // third the frustum tested by 0x8004FF58, the last an optional output box. The first type is inferred.
+    // third the frustum tested by Frustum::IsInside, the last an optional output box. The first type is inferred.
     // name descriptive
     virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
         return 1;

@@ -20,8 +20,8 @@ static db::VoiceTable* sVoiceTables;
 static int sVoiceTableNum;
 static char* sVoiceBuffer;
 
-// Number in the name of a character: all digits without the "_". Inlined in 0x8021F47C and 0x8021FC00, the name is
-// descriptive.
+// Number in the name of a character: all digits without the "_". Inlined in LoadVoiceTable and GetVoiceTable,
+// the name is descriptive.
 static inline int GetNumber(const char* name) {
     if (name == 0 || strlen(name) <= 2) {
         return -1;

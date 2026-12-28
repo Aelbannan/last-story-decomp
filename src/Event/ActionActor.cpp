@@ -25,7 +25,7 @@ inline float GetDistance(const atn::Vector3& a, const atn::Vector3& b) {
 }
 
 // Limits a value. The instance for float is weak at 0x80552434,
-// behind the other weak functions of 0x80551198: a template.
+// behind the other weak functions of UpdateActorPosition: a template.
 // The names are descriptive.
 template <typename T>
 inline T Clamp(T value, T min, T max) {

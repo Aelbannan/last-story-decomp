@@ -8,7 +8,7 @@
 
 namespace atn {
 
-// Draws a texture, multiplied by a color. sizeof 0x18 (allocation in 0x800D8FEC).
+// Draws a texture, multiplied by a color. sizeof 0x18 (allocation in CompositeIntensityTintMulti::Composite).
 class TextureCompositeCopy : public TextureCompositeCommand {
 public:
     TextureCompositeCopy(const Texture* texture, Color color) : mTexture(texture), mColor(color) {}  // 0x800D8B80

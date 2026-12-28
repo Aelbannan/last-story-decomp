@@ -17,7 +17,8 @@ Action::Action(Channel* channel, int variant)
     Init(channel->mType, variant);
 }
 
-// Inlined in 0x805377F4: a function of its own is inferred from the registers of the two vectors. Descriptive name.
+// Inlined in Event::Action::Init: a function of its own is inferred from the registers of the two
+// vectors. Descriptive name.
 void Action::Clear() {
     mType = 0;
     mStartFrame = 0;
@@ -227,8 +228,8 @@ float Action::GetRate(int frame) const {
     return (float)elapsed / (float)length;
 }
 
-// These three are inlined in 0x805393FC, the stack slots show that the search and the sort are functions of their own.
-// The names are descriptive.
+// These three are inlined in Event::Action::AddForcePoint, the stack slots show that the search and the sort are
+// functions of their own. The names are descriptive.
 static inline float ClampForceValue(float value) {
     float t = 1.0f <= value ? 1.0f : value;
     return 0.0f >= t ? 0.0f : t;

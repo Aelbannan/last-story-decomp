@@ -40,7 +40,7 @@ public:
     MapArea* FindArea(const atn::Sphere& sphere);  // 0x804962B0, name descriptive
 
     atn::LH_Binary mFile;       // +0x50
-    const std::vector<MapArea*>& GetAreas() const { return mAreas; }  // inlined in 0x805B739C, name descriptive
+    const std::vector<MapArea*>& GetAreas() const { return mAreas; }  // inlined in TownTask::Execute, name descriptive
     // inlined there too, name descriptive
     MapArea* GetArea(unsigned int index) const { return mAreas[index]; }
     std::vector<MapArea*> mAreas;  // +0x58

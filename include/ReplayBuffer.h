@@ -78,7 +78,8 @@ struct HalfMatrix {
     short m[3][4];  // +0x00
 };
 
-// One atn::Model::MotionSet, sizeof 0x18. Written by 0x8056BAA8 and 0x8056D610, read by 0x8056A9E8.
+// One atn::Model::MotionSet, sizeof 0x18. Written by ReplayChara::SetMotions and ReplayGimmick::SetMotions,
+// read by SetRecordedPose.
 struct ReplayMotion {
     atn::Motion* mMotion;       // +0x00
     atn::Motion* mPrevMotion;   // +0x04
@@ -132,7 +133,7 @@ struct ReplayFrame {
 
     void AddChara(CharaTask* chara, const atn::Matrix3x4& inverse);  // 0x8056CB24, name descriptive: adds a character
 
-    void SetBullets();  // inlined in 0x8056C3DC and 0x8056F5B8, the name is descriptive
+    void SetBullets();  // inlined in ReplayBuffer::RecordFrame and RecordCurrent, the name is descriptive
 
     ReplayChara mCharas[15];     // +0x0000
     ReplayGimmick mGimmicks[60]; // +0x0834
@@ -200,13 +201,13 @@ public:
     ReplayBuffer();   // 0x8056BF90
     ~ReplayBuffer();  // 0x8056C39C
 
-    void RecordFrame();                                // 0x8056C3DC, name descriptive: records a frame
+    void RecordFrame();                                // 0x8056C3DC, name descriptive
     // 0x8056D8CC, name descriptive: shows a frame, counted back in half frames
     void ShowFrame(int frame, int chara, int effect);
     void DrawFrame(int frame);                         // 0x8056F2FC, name descriptive: draws the models of a frame
     virtual void OnEffect(const atn::EffectManagerCallback::Param& param);  // slot 0, 0x8056F404
     void RecordCurrent(int charaOnly);                 // 0x8056F5B8, name descriptive: records mCurrent
-    void StartReplay(int frame);                       // 0x80570258, name descriptive: starts the replay
+    void StartReplay(int frame);                       // 0x80570258, name descriptive
     void EndReplay();                                  // 0x805704B0, name descriptive: goes back to mCurrent
     void AddBulletCommand(const ReplayBulletCommand& command);  // 0x805706C4, name descriptive
     void SetPause(int pause);                          // 0x80570A18, name descriptive
@@ -219,10 +220,10 @@ private:
     void FreeEffectEntries();            // 0x8056D070, name descriptive: frees effect entries
     // 0x8056D440, name descriptive: adds the gimmicks
     void RecordGimmicks(ReplayFrame* frame, const atn::Matrix3x4& inverse);
-    void SetFrameModels(int frame);      // 0x8056DAD0, name descriptive: sets the models
-    void PlayEffects(int frame);  // inlined in 0x8056D8CC like the next one, the names are descriptive
+    void SetFrameModels(int frame);      // 0x8056DAD0, name descriptive
+    void PlayEffects(int frame);  // inlined in ReplayBuffer::ShowFrame like the next one, the names are descriptive
     void PlayBullets(int frame);
-    void EraseEffect(const atn::EffFile* file);  // inlined in 0x80570A78, the name is descriptive
+    void EraseEffect(const atn::EffFile* file);  // inlined in ReplayBuffer::RemoveEffects, the name is descriptive
     void PlayHomingBullets(int frame);   // 0x8056E91C, name descriptive: sets the homing bullets
     void RestoreCurrent(int charaOnly);  // 0x8056FC28, name descriptive: sets mCurrent
     void FreeBulletEntries();            // 0x80570810, name descriptive: frees bullet entries

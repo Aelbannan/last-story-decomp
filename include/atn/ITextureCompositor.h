@@ -19,7 +19,7 @@ public:
     virtual void Composite() = 0;          // slot 3
     virtual Color* GetColor(int index) = 0;  // slot 4
 
-    // Inlined in 0x80095750 and 0x8008B140; the names are descriptive.
+    // Inlined in ModelBase::AddTextureOverride and IsLoading; the names are descriptive.
     int HasStarted() const { return mHasStarted; }
 
     CompositedTextureHandle mResult;  // +0x04, read directly at 0x80095750

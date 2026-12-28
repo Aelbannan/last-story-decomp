@@ -18,7 +18,7 @@ public:
 
     void LoadRequest(const char* name);  // 0x801210B4
     int GetMotionNo() const { return mMotionNo; }
-    bool IsEnabled() const { return mEnabled; }  // inlined in 0x8000F1EC
+    bool IsEnabled() const { return mEnabled; }  // inlined in Event::Actor::SaveState
     int IsLoading();                     // 0x801210C4
     void SetOwner(CharaTask* owner);     // 0x80121114, name descriptive, stores mOwner
     void Update();                       // 0x8012111C, name descriptive, runs the commands of the current frame
@@ -40,7 +40,7 @@ public:
     atn::LH_MotionCommandData mFile;    // +0x14
     const atn::MotionCommandData* mData;  // +0x20, 0 until the file has been loaded
     const atn::EfpFile* mLoopEfp;         // +0x24, looped effect
-    atn::SoundHandle mLoopSound;          // +0x28, looped sound
+    atn::SoundHandle mLoopSound;          // +0x28
     const atn::Matrix3x4* mLoopSoundMtx;  // +0x2C, node that mLoopSound follows, or 0
     unsigned int mMotionCrc;              // +0x30, CRC of the last motion file
 };

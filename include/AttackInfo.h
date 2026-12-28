@@ -48,14 +48,14 @@ struct ApplyResult {
         mWeaknessAttribute = -1;
     }
 
-    int mKind;                    // +0x00, 1, 3 or 4 where it is set
+    int mKind;                    // +0x00
     int mAmount;                  // +0x04, negative for a recovery
     int mUnk08;                   // +0x08, always 0; another value would show the popup of the hit
     int mLevelChange;             // +0x0C
     int mComboCount;              // +0x10, a copy of CharaTask::mComboCount in one place
     int mElement;                 // +0x14, db::SkillBase::ELEMENT_ of the hit, initially -1
     int mWeaknessAttribute;       // +0x18, ELEMENT_ of the hit that the target is weak against, -1 for none
-    unsigned int mDefeated : 1;   // +0x1C, tested by 0x80151448, 0x8015076C and 0x803111AC
+    unsigned int mDefeated : 1;   // +0x1C, tested by CharaTask::ApplyDamage, StartHitReaction and Em314Ivy::DamagedSub
     unsigned int mGuardBroken : 1;  // the hit broke the guard; this and the next two are tested by 0x80151448
     unsigned int mWeaponSPUsedUp : 1;  // the last weapon SP of the attacker was used
     unsigned int mNoDamageCleared : 1;  // FLAG_NO_DAMAGE was taken away from the hit
@@ -121,26 +121,26 @@ struct AttackInfo {
         EFFECT_KIND_NONE = 3
     };
 
-    AttackInfo() { Clear(); }  // inlined in 0x804F2998
+    AttackInfo() { Clear(); }  // inlined in MP::OnEnemyHit
 
     // 0x800E2A24, name descriptive: sets the initial values; also used on an object that exists already (0x800FABE0)
     void Clear();
 
     CharaTask* mAttacker;       // +0x00, 0 if nobody attacked
-    CharaTask* mTarget;         // +0x04, the character that is hit (0x800FDF14)
+    CharaTask* mTarget;         // +0x04, the character that is hit (BattleTask::ApplyHit)
     const db::Skill* mSkill;    // +0x08
     unsigned int mFlags;        // +0x0C, bit flags
     atn::Vector3 mForce;        // +0x10, set in 59 places
     atn::Vector3 mHitPosition;  // +0x1C, place of the hit
     atn::Vector3 mDirection;    // +0x28, direction: BattleCharaTask::DamagedSub scales it for the knock-back
-    int mHitId;                 // +0x34, goes to CharaTask::DamageInfo +0x00 (0x8015076C)
+    int mHitId;                 // +0x34, goes to CharaTask::DamageInfo +0x00 (CharaTask::StartHitReaction)
     int mTime;                  // +0x38, goes to CharaTask::DamageInfo +0x04
     int mArmsCategory;          // +0x3C, initially 3
     int mDamageSphereNo;        // +0x40, initially -1
     int mKind;                  // +0x44, initially 4
     int mIsGuarded;             // +0x48, the target has guarded the hit
     int mIsDamagePopupShown;    // +0x4C, initially 1
-    unsigned int mIgnoreFlags;  // +0x50, bit flags; 0x40 is tested by 0x80151448
+    unsigned int mIgnoreFlags;  // +0x50, bit flags; 0x40 is tested by CharaTask::ApplyDamage
     int mDamageMotion;          // +0x54, initially -1
     int mKnockdownMotion;       // +0x58, initially -1
     float mAttackPowerRate;     // +0x5C

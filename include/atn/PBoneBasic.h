@@ -7,7 +7,7 @@
 
 namespace atn {
 
-// Bone that hangs from its parent and is pulled down by gravity. sizeof 0x78 (allocation in 0x800973C0, type 0),
+// Bone that hangs from its parent and is pulled down by gravity. sizeof 0x78 (allocation in Model::AddPBone, type 0),
 // constructor 0x800A787C, primary vtable 0x80778C10. The names of the methods are descriptive, except SetMindows.
 class PBoneBasic : public PBoneInterface {
 public:

@@ -16,7 +16,7 @@ namespace db {
 struct Skill;
 }
 
-// Weapon in the hand of a character, sizeof 0x2A4. Vtable 0x80777494. Bases of Sword and Gun, which 0x800457A4 creates.
+// Weapon in the hand of a character, sizeof 0x2A4. Vtable 0x80777494. Bases of Sword and Gun, which CreateArms creates.
 // The class name comes from the RTTI; no method name is recovered.
 // The names of the members are descriptive, unless a comment says something else.
 class Arms {
@@ -34,10 +34,10 @@ public:
     // Called by the shot controls (0x801562A0); Gun looks the skill up.
     virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x800457A0
 
-    // Inlined in 0x80145334, the name is descriptive: a weapon that can be used only so many times.
+    // Inlined in CharaTask::Update, the name is descriptive: a weapon that can be used only so many times.
     bool IsUsedUp() const { return mIsUseLimited != 0 && mUseNum <= 0; }
     int GetCategory() const { return mCategory; }  // 0x8013C43C, weak function in the game
-    int GetNumber() const { return mNumber; }      // inlined in 0x80266254, name descriptive
+    int GetNumber() const { return mNumber; }      // inlined in Em201ZanGurgFinal::Damaged, name descriptive
     void ReadChrFile();                    // 0x8004439C, name descriptive: reads the .chr file
     // 0x80044BD4, name descriptive: position of the node "shot", else of the weapon
     atn::Vector3 GetShotPosition() const;
@@ -59,7 +59,7 @@ public:
         return FindSP(condition, argument, type, value) != 0;
     }
 
-    // Inlined in 0x8014EF48, the names are descriptive.
+    // Inlined in CharaTask::AttachArms, the names are descriptive.
     void SetParentMtx(const atn::Matrix3x4* mtx) { mParentMtx = mtx; }
     atn::ModelBase* GetModel() { return &mModel; }
     void SetMtx(const atn::Matrix3x4& mtx) { mMtx = mtx; }
@@ -81,7 +81,7 @@ public:
     ArmsParam* mParam;                     // +0x274
     int mShotNodeNo;                       // +0x278, node "shot", -1 if there is none
     atn::LH_Binary mFile;                  // +0x27C, /database/equipment/%s.chr
-    int mState;                            // +0x284, 0 file, 1 parse, 2 model, 3 ready
+    int mState;                            // +0x284
     int mUseNum;                           // +0x288, -1
     int mIsUseLimited;                     // +0x28C, the uses are counted
     const db::Skill* mSkills[3];           // +0x290, ArmsParam::mSkillIds

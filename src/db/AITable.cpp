@@ -15,7 +15,7 @@ static const char* const sFileName = "/boot/ai_table.csv";
 static db::AITable* sAITables;
 static unsigned int sAITableNum;
 
-// Value of db::AITable::mCategory, inlined in 0x80204958. The name is descriptive.
+// Value of db::AITable::mCategory, inlined in LoadAITable. The name is descriptive.
 int GetCategory(const char* name) {
     if (strncmp(name, "np", 2) == 0) {
         return 1;
@@ -32,7 +32,7 @@ int GetCategory(const char* name) {
     return strncmp(name, "gn", 2) != 0 ? -1 : 5;
 }
 
-// Value of db::AITable::mNumber: all digits without the "_". Inlined in 0x80204958. The name is descriptive.
+// Value of db::AITable::mNumber: all digits without the "_". Inlined in LoadAITable. The name is descriptive.
 int GetNumber(const char* name) {
     std::string text(name + 2);
     while (true) {

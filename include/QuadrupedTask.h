@@ -46,18 +46,18 @@ private:
     void CalcAttackMove(float* speed, atn::Vector3* rotation);  // 0x8056A040, name descriptive
 
     float mUnk14B0;                  // +0x14B0, only set by the constructor
-    float mBodyTurn;                 // +0x14B4, turn of the waist about y, limited per frame (0x80566CF8, 0x805688D0)
+    float mBodyTurn;                 // +0x14B4, turn of the waist about y, limited per frame (Execute, NodeCallback)
     float mUnk14B8;                  // +0x14B8, only set by the constructor
     int mUnk14BC[4];                 // +0x14BC, never used
     float mHandHeight;               // +0x14CC, height of a hand node above node mReferenceNodeNo (0x80566560)
     int mUnk14D0[10];                // +0x14D0, never used
     float mUnk14F8;                  // +0x14F8, only cleared
     float mUnk14FC;                  // +0x14FC, only cleared
-    float mTargetDistance;           // +0x1500, distance kept from the target (0x80569664)
+    float mTargetDistance;           // +0x1500, distance kept from the target (QuadrupedTask::CalcBattleMove)
     float mUnk1504;                  // +0x1504, only cleared
     float mUnk1508;                  // +0x1508, only cleared
-    int mWaitFrameMin;               // +0x150C, least frames of a wait (0x80567428)
-    int mWaitFrameRand;              // +0x1510, the wait is longer by rand() % this (0x80567428)
+    int mWaitFrameMin;               // +0x150C, least frames of a wait (QuadrupedTask::SelectAiAction)
+    int mWaitFrameRand;              // +0x1510, the wait is longer by rand() % this (QuadrupedTask::SelectAiAction)
     int mUnk1514;                    // +0x1514, only cleared
     int mUnk1518;                    // +0x1518, only cleared
     float mUnk151C;                  // +0x151C, never read

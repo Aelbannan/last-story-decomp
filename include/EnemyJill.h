@@ -67,10 +67,10 @@ public:
     bool IsTargetFar();                // 0x8032F204, name descriptive: is the target far away, with nothing between
     bool FindMovePosition();           // 0x8032F314, name descriptive: looks for a place to go to (mBackStepPosition)
     bool IsTargetDefeated();           // 0x8032F608, name descriptive: has the target been defeated
-    void PlayNextVoice();              // 0x8032F6A8, name descriptive: plays the next voice
+    void PlayNextVoice();              // 0x8032F6A8, name descriptive
     void SelectNextVoice();            // 0x8032F828, name descriptive: chooses the next voice
     bool IsEventAttack();              // 0x8032FBF4, name descriptive: does the attack of the target start an event
-    void StartNextEvent();             // 0x8032FD30, name descriptive: starts the next event
+    void StartNextEvent();             // 0x8032FD30, name descriptive
     void UpdateWait();                 // 0x8032FDE8, name descriptive: action 6, wait
     void UpdateApproach();             // 0x8032FFF8, name descriptive: action 7, approach
     void UpdateAttack();               // 0x80330218, name descriptive: action 8, attack

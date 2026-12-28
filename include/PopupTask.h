@@ -85,7 +85,7 @@ public:
         unsigned int mFlags;  // +0x14, 0x8054B200: flags, see AddPopup
         int mLevelChange;     // +0x18, change of the level: > 0 green, < 0 red; nothing sets it
         int mSizeType;        // +0x1C, 0x8054B210: PopupTask::SIZE_
-        atn::static_string<32, wchar_t> mText;   // +0x20, text
+        atn::static_string<32, wchar_t> mText;   // +0x20
         atn::Vector3 mPosition;  // +0x60, 0x8054B23C: position in the scene
         atn::Vector3 mScreenOfs;  // +0x6C, 0x8054B250: offset on the screen
         int mValue;           // +0x78, 0x8054B260: a number (8, 0x8054BDA8) or the color of the text (5, 0x8054BD10)
@@ -95,14 +95,14 @@ public:
         const CharaTask* mAttacker;  // +0x88, 0x8054B280: who hits (0x8054D9A0)
         const CharaTask* mTarget;  // +0x8C, 0x8054B288: who is hit
         // Layouts that belong to the text, null without them.
-        Layout* mCritical;    // +0x90, 0x8054B128: critical
-        Layout* mCombo;       // +0x94, 0x8054B118: combo
+        Layout* mCritical;    // +0x90, 0x8054B128
+        Layout* mCombo;       // +0x94, 0x8054B118
         Layout* mSkill;       // +0x98, 0x8054B138: weapon skill or steal
-        Layout* mDamage;      // +0x9C, 0x8054B148: damage
+        Layout* mDamage;      // +0x9C, 0x8054B148
         Layout* mExp;         // +0xA0, 0x8054B158: experience
         Layout* mBoost;       // +0xA4, 0x8054B168: boost or power
-        Layout* mElementHit;  // +0xA8, 0x8054B178: element
-        Layout* mHeadshot;    // +0xAC, 0x8054B188: headshot
+        Layout* mElementHit;  // +0xA8, 0x8054B178
+        Layout* mHeadshot;    // +0xAC, 0x8054B188
         const atn::Matrix3x4* mNode;   // +0xB0, 0x8054B2D0, node that the text follows
     };
 
@@ -112,7 +112,7 @@ public:
     virtual void Execute();  // slot 2, 0x8054B0A0
     virtual void Draw();         // slot 3, 0x8054B328
 
-    void LoadLayouts();  // 0x8054A9AC, name descriptive, loads the layouts
+    void LoadLayouts();  // 0x8054A9AC, name descriptive
     void DeleteLayouts();  // 0x8054AF0C, name descriptive, deletes them
     // Adds a text of a type. flags select the layouts, combo is the number of hits, element 0 to 6 or -1.
     // 0x8054D798, name descriptive
@@ -125,7 +125,7 @@ public:
     Layout* TakeComboLayout(const CharaTask* target, int combo);
 
 private:
-    // Inlined in 0x8054D798, the names are descriptive. Null if the layout is not loaded.
+    // Inlined in PopupTask::AddPopup, the names are descriptive. Null if the layout is not loaded.
     static Layout* GetLayout(Layout& layout) {
         if (layout.mTask == 0) {
             return 0;

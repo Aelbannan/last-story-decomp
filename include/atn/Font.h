@@ -21,7 +21,7 @@ public:
     // LastWorld_tools.rso, whose debug symbols have it directly behind TableInfo. The names of the types without an
     // entry there are descriptive.
     struct Info {
-        // The names of the methods are descriptive. Inlined in 0x8006EF48.
+        // The names of the methods are descriptive. Inlined in Font::GetFontSizeUnicode.
         float GetU() const {
             float u = mU / 32767.0f;
             return u;

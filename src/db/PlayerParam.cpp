@@ -86,7 +86,8 @@ const PlayerSkillParam* GetPlayerSkillParam(int playerType, int level) {
     return result;
 }
 
-// The number for one of the skills at a level, like db::GetPlayerSkill. Inlined in 0x8021921C, the name is descriptive.
+// The number for one of the skills at a level, like db::GetPlayerSkill. Inlined in GetPlayerSkillId,
+// the name is descriptive.
 static inline int GetPlayerSkillNumber(int playerType, int level, int index) {
     const PlayerSkillParam* param = GetPlayerSkillParam(playerType, level);
     if (param != 0) {

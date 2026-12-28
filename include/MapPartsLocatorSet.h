@@ -16,9 +16,9 @@
 
 class MapPartsArea;
 
-// One building placed by a locator file, sizeof 0x90 (allocated in 0x8049B1F0, constructors 0x80490884 and 0x80490B0C).
-// Class and method names (MapLocatorInstance, Query, Execute, Draw) are in LastWorld_tools.rso.
-// The names of the members are descriptive, unless a comment says something else.
+// One building placed by a locator file, sizeof 0x90 (allocated in MapPartsLocatorSet::CreateBuildings, constructors
+// 0x80490884 and 0x80490B0C). Class and method names (MapLocatorInstance, Query, Execute, Draw) are in
+// LastWorld_tools.rso. The names of the members are descriptive, unless a comment says something else.
 class MapLocatorInstance {
 public:
     MapLocatorInstance(const char* name, const atn::LocatorNode& locator);  // 0x80490884
@@ -34,7 +34,7 @@ public:
     unsigned int mIsHidden : 1;      // +0x88, 1: is not drawn
     unsigned int mDrawCount : 15;    //         counted up by each Execute (0x80490E38)
     unsigned int mDrawOffset : 16;   //         added to mDrawCount: new LOD only if the sum is a multiple of 8
-    unsigned int mNameCrc;           // +0x8C: crc32 of the name (0x804A0614)
+    unsigned int mNameCrc;           // +0x8C: crc32 of the name (MapTask::FindLocator)
 };
 
 // Buildings placed by a locator file (part type 4).
@@ -60,9 +60,9 @@ public:
     void SetAreaScenes(MapPartsArea* area);  // 0x8049B7CC, name descriptive: gives each building the scene of its area
 
     const char* GetName() const { return mName.c_str(); }  // inlined in MapTask, name descriptive
-    // inlined in 0x804A0614, name descriptive
+    // inlined in MapTask::FindLocator, name descriptive
     atn::SimpleArray<MapLocatorInstance*>& GetBuildings() { return mBuildings; }
-    // Inlined in 0x80424AD4 and in the queries of MapLift and PassBoard, name descriptive.
+    // Inlined in gmk::RotaryRoom::ListUnits and in the queries of MapLift and PassBoard, name descriptive.
     MapLocatorInstance* GetBuilding(int no) const { return mBuildings[no]; }
     int GetBuildingNum() const { return mBuildings.size(); }  // inlined in 0x80424AD4, signed there; name descriptive
 

@@ -44,8 +44,8 @@ public:
     virtual void RefreshList();       // slot 14, 0x8058A394: makes the list again
 
 private:
-    void MakeList();        // inlined in 0x80588908 and 0x80588E28
-    int GetMessage(Entry* entry);              // inlined in 0x805895B8: message why it is not possible, or 0
+    void MakeList();        // inlined in ShopIdentify::Query and ChangeState
+    int GetMessage(Entry* entry);              // inlined in UpdateItemList: message why it is not possible, or 0
     // 0x805892D0, name descriptive: sells an identified item, returns the next state
     int SellIdentifiedItem(int& index, int takeItem);
     void UpdateTopMenu();   // 0x80589450, name descriptive: state 4, top menu: identify, sell or leave
@@ -55,8 +55,8 @@ private:
     void RemoveUnidentified(const Entry& entry);
     void UpdateResult();    // 0x805897D8, name descriptive: state 8, shows the identified item
     void DrawLastState();   // 0x8058995C, name descriptive: states 2 and 3, draws the page of mLastState
-    void DrawItemList();    // 0x80589AF8, name descriptive: draws the list
-    void DrawDetails(Entry* entry, int showHelp);  // 0x80589DE4, name descriptive: draws the details
+    void DrawItemList();    // 0x80589AF8, name descriptive
+    void DrawDetails(Entry* entry, int showHelp);  // 0x80589DE4, name descriptive
     void DrawResult(Entry* entry);  // 0x8058A0F4, name descriptive: draws the names before and after
 
     atn::D2A_Task* mTopBase;        // +0x25B68, /data/d2anime/shop_identify_top_base.d2a
@@ -66,8 +66,8 @@ private:
     atn::D2A_Task* mIdentify;       // +0x25B9C, /data/d2anime/shop_identify.d2a
     unsigned char mUnk25BA0[0x78];  // +0x25BA0, never used
     int mIsLoaded;                  // +0x25C18, 1 when everything is loaded
-    int mMenuCursor;                // +0x25C1C, cursor in the menu
-    int mListCursor;                // +0x25C20, cursor in the list
+    int mMenuCursor;                // +0x25C1C
+    int mListCursor;                // +0x25C20
     int mListTop;                   // +0x25C24, first visible line
     std::vector<Entry> mEntries;    // +0x25C28, the list
     unsigned char mUnk25C34[0x4];   // +0x25C34, never used

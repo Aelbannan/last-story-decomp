@@ -6,7 +6,7 @@
 
 namespace atn {
 
-// Layers "Composite", "2D Effect", "2D Object" and "Debug", sizeof 0x14 (allocations in 0x800BC874).
+// Layers "Composite", "2D Effect", "2D Object" and "Debug", sizeof 0x14 (allocations in RenderManager::RenderManager).
 // Primary vtable 0x80779048.
 class Layer2D : public IRenderLayer {
 public:

@@ -73,17 +73,17 @@ public:
     atn::LH_Binary mParamFile;        // +0x14D4, constructed at 0x802E5A1C
     int mUnk14DC;                     // +0x14DC, only cleared
     int mActionTimer;                 // +0x14E0, frames in this mode
-    int mActionState;                 // +0x14E4, step of an attack, 0 to 3 (0x802E7740)
+    int mActionState;                 // +0x14E4, step of an attack, 0 to 3 (Em303KrakenFootMp::SelectAction)
     int mNextAttackMode;              // +0x14E8, ACTION_MODE_SWING or ACTION_MODE_POUND, the next attack
     float mYOffset;                   // +0x14EC, "YOffset" in the csv file
-    Em302KrakenMp* mKraken;           // +0x14F0, stored by 0x802E5B30
-    CharaTask* mTarget;               // +0x14F4, target
+    Em302KrakenMp* mKraken;           // +0x14F0, stored by Em303KrakenFootMp::SetKraken
+    CharaTask* mTarget;               // +0x14F4
     const db::Skill* mSwingSkill;     // +0x14F8, "SwingSkillId"
     const db::Skill* mPoundSkill;     // +0x14FC, "PoundSkillId"
     int mStayTime;                    // +0x1500, frames of mode 10
     const gs::WarpPoint* mBasePoint;  // +0x1504, "BasePoint"
     bool mDeathStarted;               // +0x1508, the death was started
-    int mDeathType;                   // +0x150C, how it dies, 1 to 3 (0x802E8084)
+    int mDeathType;                   // +0x150C, how it dies, 1 to 3 (Em303KrakenFootMp::StartDeath)
     atn::EfpFile mBd006Efp;           // +0x1510, ef_bd006
     atn::MindowsScopePtr mMindows;    // +0x151C
     int mDebugDisp;                   // +0x1520, debug label "DebugDisp"

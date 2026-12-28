@@ -47,14 +47,14 @@ public:
     void StartConnect();             // inlined in 0x804BA350: text of the state STATE_CONNECT, name descriptive
     void SetState(int state);        // 0x804BA350, name descriptive: next state
     void UpdateList();               // 0x804BA970, name descriptive: input of the list
-    void DrawList();                 // 0x804BB10C, name descriptive: draws the list
+    void DrawList();                 // 0x804BB10C, name descriptive
     // 0x804BB2CC, name descriptive: fills the lines of the list, after it has read the friends again
     void SetRows(int isUpdate);
     void End();                      // 0x804BBB60, name descriptive: hides everything
 
     // The names are descriptive.
     int GetState() const { return mState; }           // inlined in 0x804B0F58 and 0x804FB460
-    int IsCanceled() const { return mCanceled; }      // inlined in 0x804B0F58
+    int IsCanceled() const { return mCanceled; }      // inlined in MP::D2AMpMenu::Execute
 
 private:
     enum {

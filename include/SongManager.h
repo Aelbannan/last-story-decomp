@@ -14,7 +14,7 @@ public:
     // Value that goes from one end to the other in a given time (0x805A2510). The name is descriptive.
     template <typename T>
     struct Interpolator {
-        // Written like this in 0x805A2244 (register use).
+        // Written like this in SongManager::SetTask (register use).
         explicit Interpolator(const T& value) { Reset(value); }
 
         void Reset(const T& value, float speed = 1.0f) {
@@ -110,7 +110,7 @@ public:
 
     static SongManager* instance_;  // 0x8087F9F0
 
-    // Inlined in 0x803A7EB8; the names are descriptive.
+    // Inlined in GameEventScript::ExecComGetSongControl; the names are descriptive.
     float GetMinVolume() const { return mMinVolume.mEnd; }
     float GetMaxVolume() const { return mMaxVolume.mEnd; }
 

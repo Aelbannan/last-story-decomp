@@ -13,9 +13,9 @@ class D2A_Task;
 
 namespace MP {
 
-// Marks of the online rank, shared by the menus. sizeof 0xC8 (0x804AEFE0). The constructor is inlined in 0x804AE888,
-// vtable 0x80790A78. The class name is from RTTI; member names are descriptive, method names are descriptive or keep
-// their address.
+// Marks of the online rank, shared by the menus. sizeof 0xC8 (0x804AEFE0). The constructor is inlined in
+// MP::D2AMpMenu::D2AMpMenu, vtable 0x80790A78. The class name is from RTTI; member names are descriptive, method names
+// are descriptive or keep their address.
 class D2AMpMenuRankMark : public atn::Task {
 public:
     enum {
@@ -36,7 +36,7 @@ public:
     // 0x804B47E0, name descriptive: the mark of a rank; -1 for the own one
     void SetMarkRank(int exp, int index);
     void SetMarkRect(atn::D2ARect rect, int index);    // 0x804B49C0, name descriptive: moves a mark
-    void SetRankColor(int exp, int index);             // 0x804B49E0, name descriptive: colors of a rank
+    void SetRankColor(int exp, int index);             // 0x804B49E0, name descriptive
 
 private:
     // Colors of a mark, 0xRRGGBB. sizeof 0xC.

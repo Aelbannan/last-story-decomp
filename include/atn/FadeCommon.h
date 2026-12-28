@@ -20,7 +20,7 @@ public:
     void UpdateFade();        // 0x8006A0F4, name descriptive, advances the time
     int IsEnd() const;        // 0x8006A204, name descriptive, is it over
 
-    // The color at this time. Inlined in 0x8006A374 and 0x8006A734, the name is descriptive.
+    // The color at this time. Inlined in FadeColor::Draw and FadeCapture::Draw, the name is descriptive.
     unsigned int GetColor() const {
         if (mTime < mStart) {
             return mColorStart;
@@ -38,7 +38,8 @@ public:
         }
         return color;
     }
-    // Does the picture appear or vanish: compares the alpha values. Inlined in 0x803CDCA0, the names are descriptive.
+    // Does the picture appear or vanish: compares the alpha values. Inlined in GameSoundControl::Execute,
+    // the names are descriptive.
     bool IsFadeIn() const { return mColorStart >> 24 > mColorEnd >> 24; }
     bool IsFadeOut() const { return !IsFadeIn(); }
     void SetActive(int active) { mActive = active; }

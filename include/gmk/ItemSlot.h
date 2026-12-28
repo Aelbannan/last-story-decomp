@@ -37,7 +37,7 @@ public:
     void SetItem(const atn::Vector3& position, int slotTime, int slotTime2, const db::Item* item, int num, int showName,
                  int tableId);  // 0x8044E418, name descriptive
     int HasItem();      // 0x8044E610, name descriptive: is there an item to give
-    void StartSlot();   // 0x8044E644, name descriptive: starts the slot
+    void StartSlot();   // 0x8044E644, name descriptive
     void StartSlotL();  // the second part of the slot
     void StopSlot(int skip);  // 0x8044EA34, name descriptive: stops the slot at the item
     int IsFinished() const;  // 0x8044EEC0, name descriptive: has it finished
@@ -82,13 +82,13 @@ public:
     bool IsStopped() const {
         return mState == STATE_STOP || mState == STATE_SHOW_ITEM;
     }
-    // Inlined at 0x8044F96C; the name is descriptive.
+    // Inlined in ItemSlot::SetLayouts; the name is descriptive.
     bool IsWaiting() const { return mState == STATE_WAIT || mState == STATE_SET; }
     int GetShowRareWaiting() const { return mShowRareWaiting; }  // inlined at 0x8040A3A8; the name is descriptive
 
     ItemSlotAnime* mAnime;                     // +0x00
-    int mState;                                // +0x04, state, 0 to 7
-    atn::Vector3 mPosition;                    // +0x08, position
+    int mState;                                // +0x04, STATE_ value
+    atn::Vector3 mPosition;                    // +0x08
     float mScale;                              // +0x14, 1, scale
     int mSlotTime;                             // +0x18, frames until StartSlotL
     int mSlotTime2;                            // +0x1C, frames until StopSlot

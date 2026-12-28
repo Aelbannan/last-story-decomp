@@ -39,7 +39,7 @@ private:
     void UpdateBuyList();              // 0x80585E84, name descriptive: state 7, buy list
     void UpdateBuyCount();             // 0x80585FD8, name descriptive: state 8, buy count
     void DrawLastState();              // 0x805860F4, name descriptive: states 2 and 3, draws the page of mLastState
-    void DrawBuyList();                // 0x80586220, name descriptive: draws the buy list
+    void DrawBuyList();                // 0x80586220, name descriptive
     void DrawPartyStatus(int itemId);  // 0x80586624, name descriptive: draws party status comparison
     // 0x805866F8, name descriptive: draws one member's status comparison
     void DrawMemberStatus(int itemId, int playerType, int row);

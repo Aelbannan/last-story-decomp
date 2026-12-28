@@ -5,7 +5,7 @@
 namespace db {
 
 // Record of /boot/reverb_preset_param.csv, sizeof 0x24. The name comes from db::GetReverbPresetParamByIndex in
-// LastWorld_tools.rso; the members are used by 0x80049E54.
+// LastWorld_tools.rso; the members are used by atn::AudioDevice::AddReverbPreset.
 struct ReverbPresetParam {
     int mId;              // +0x00, column 1
     int mFusedMode;       // +0x04, index of one of six words ("normal", "metal", ...), or -1

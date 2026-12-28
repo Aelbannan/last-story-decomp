@@ -18,12 +18,13 @@ extern int gMatchVersion;
 
 namespace MP {
 
-// Multiplayer manager, allocated in 0x804D0328, sizeof 0xC220. Vtable 0x807916A0.
+// Multiplayer manager, allocated in MP::Manager2::Manager2, sizeof 0xC220. Vtable 0x807916A0.
 class ManagerMP : public atn::net::Manager, public atn::SingletonNoStatic<ManagerMP> {
 public:
     static ManagerMP* instance_;                           // 0x8087F618
 
-    // Creates the manager and the messages, inlined in 0x804D0328. That one function of this class does both is
+    // Creates the manager and the messages, inlined in MP::Manager2::Manager2. That one function
+    // of this class does both is
     // inferred: the order of the registers there needs a function around Create(), ~PacketPack (0x804D14BC) stands
     // among the weak functions that a class of a header mentions, and the strings of PacketPackMP::Create()
     // (0x8087E184) stand before those of ManagerMP::Create(). The name is descriptive.

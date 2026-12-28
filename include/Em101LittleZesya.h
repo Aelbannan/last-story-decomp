@@ -52,7 +52,7 @@ public:
     void RestartAction();  // 0x8025D704, name descriptive: starts the actions again
     void UpdateAction();  // 0x8025D7B0, name descriptive: runs the current action
     void SelectAction();  // 0x8025D90C, name descriptive: selects the next action
-    void UpdateWait();   // 0x8025DE54, name descriptive: waiting
+    void UpdateWait();   // 0x8025DE54, name descriptive
     void UpdateAttack();  // 0x8025DE7C, name descriptive: action mode 1: attack
     void StartWarpToPoint();  // 0x8025E008, name descriptive: starts the warp to mWaitPoint
     void UpdateWarp();   // 0x8025E100, name descriptive: action mode 11: warp, appears for the next action

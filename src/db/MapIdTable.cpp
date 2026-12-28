@@ -24,7 +24,7 @@ static unsigned int sMapIdNum;
 static int* sMapCharas;
 static char* sMapIdText;
 
-// Search by the file name, inlined in 0x80216CD0 and 0x802174F4. The name is descriptive.
+// Search by the file name, inlined in LoadMapIdTable and LoadMapCharaList. The name is descriptive.
 static db::MapIDTable* FindMapId(const char* name) {
     db::MapIDTable* map = sMapIds;
     for (unsigned int i = 0; i < sMapIdNum; map++, i++) {

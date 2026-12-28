@@ -36,7 +36,7 @@ private:
     int mIsOn;                       // +0xF4
     PlayEffectElem mItems[2];         // +0xF8
     atn::SoundHandle mSound;         // +0x168
-    unsigned int mEffectFlags;       // +0x16C, 1: EFF_REFLECT; not set by the constructor, csv FLAG
+    unsigned int mEffectFlags;       // +0x16C, not set by the constructor, csv FLAG
     int mInitState;                  // +0x170, csv INIT
     atn::Model* mModel;              // +0x174
 };

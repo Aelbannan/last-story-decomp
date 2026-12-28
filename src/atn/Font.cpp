@@ -230,7 +230,7 @@ int Font::FindGlyph(float size, wchar_t code, int lang, GlyphIndex* result) {
     return found;
 }
 
-// Draws the characters in the buffer. Inlined four times in 0x8006D7B0; the name is descriptive.
+// Draws the characters in the buffer. Inlined four times in Font::DrawText; the name is descriptive.
 inline void Font::DrawVertices(int num, Texture* texture, unsigned int flags) {
     if ((flags & DRAW_3D) == DRAW_3D) {
         GraphicsDevice::instance_->SetTexture(0, texture);

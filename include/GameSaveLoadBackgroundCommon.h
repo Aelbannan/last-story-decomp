@@ -23,7 +23,7 @@ public:
     char mName[0x100];       // +0x48, file name
     bool mIsSave;            // +0x148, set by the GameSaveBackground constructor
     unsigned int mSize;      // +0x14C, bytes to transfer
-    char* mWriteBuffer;      // +0x150, 0x13560 bytes allocated by 0x803B8200
+    char* mWriteBuffer;      // +0x150, 0x13560 bytes allocated by GameSaveLoadBackgroundCommon::StartTransfer
     bool mIsRunning;         // +0x154, true while the transfer is running
 };
 

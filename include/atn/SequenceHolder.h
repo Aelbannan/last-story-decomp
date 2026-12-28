@@ -26,7 +26,7 @@ public:
         unsigned int GetId() const { return mId; }                     // 0x800C3D6C
         void SetId(unsigned int id) { mId = id; }
         const static_string<64, char>& GetName() const { return mName; }
-        bool operator==(const char* name) const { return GetName() == name; }  // inlined in 0x800C3D74
+        bool operator==(const char* name) const { return GetName() == name; }  // inlined in SequenceHolder::Find
 
     private:
         unsigned int mId;               // +0x04: number in the holder, -1 before it is added

@@ -75,7 +75,7 @@ public:
         m_size--;
         return position;
     }
-    // Inlined in 0x8046E410. It copies the next element whatever the number of the erased ones is.
+    // Inlined in Loader::DeleteUnusedCores. It copies the next element whatever the number of the erased ones is.
     void erase(T* first, T* last) {
         unsigned int index = first - begin();
         unsigned int lastIndex = last - begin();
@@ -88,7 +88,7 @@ public:
         }
         m_size -= lastIndex - index;
     }
-    void pop_back() { m_size--; }  // inlined in 0x80445F44 and 0x804E67A0
+    void pop_back() { m_size--; }  // inlined in Inventory::GetRandomDropItemList and MP::Manager2::DecidePlayRule
     void resize(unsigned int size) { m_size = size; }  // inlined in 0x804E4860, 0x80508DA0 and 0x8050B228
 };
 

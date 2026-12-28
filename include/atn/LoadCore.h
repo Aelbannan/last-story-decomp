@@ -23,15 +23,15 @@ public:
     void AddRef();
     void Release();
     void SetState(int state);
-    int GetState() const { return mState; }  // inlined in 0x8046DD60, the name is that of LoadHandle
+    int GetState() const { return mState; }  // inlined in Loader::Execute, the name is that of LoadHandle
     void Clear();
     const char* GetName() const { return mName; }  // inlined in 0x804732DC, the name is that of Texture in the RSO
-    // The two are inlined in 0x80476ED4, the names are those of LH_Binary.
+    // The two are inlined in LoadMotionSet::Parse, the names are those of LH_Binary.
     char* GetBuffer() const { return mBuffer; }
     unsigned int GetSize() const { return mBufferSize; }
 
-    // The volatile of mState shows in 0x80472FAC, 0x80473104, 0x80473F50 and others, that of mReadSkipped only in the
-    // constructor (0x80472FAC).
+    // The volatile of mState shows in LoadCore::LoadCore, SetState, LoadHandle::IsLoading and others, that of
+    // mReadSkipped only in the constructor (0x80472FAC).
     volatile unsigned char mState; // +0x04
     volatile unsigned char mReadSkipped; // +0x05, nobody wanted the file any more when its turn came (0x8046BF88)
     char mName[0x42];          // +0x06..+0x47
@@ -39,7 +39,7 @@ public:
     int mRefCount;             // +0x4C
     unsigned int mBufferSize;  // +0x50
     char* mBuffer;             // +0x54
-    PackFile* mPack;           // +0x58: the buffer belongs to this archive (0x8046C2D4), null if it is owned
+    PackFile* mPack;           // +0x58: the buffer belongs to this archive (Loader::LoadFromPack), null if it is owned
 };
 
 } // namespace atn

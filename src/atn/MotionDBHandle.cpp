@@ -92,7 +92,7 @@ void MotionDBHandle::Release() {
     mCurveNos = 0;
 }
 
-// Hash of a block of characters (djb2). Inlined in 0x800A130C, the name is descriptive.
+// Hash of a block of characters (djb2). Inlined in MotionDB::Load, the name is descriptive.
 static inline unsigned int GetHash(const char* data, int size) {
     unsigned int hash = 5381;
     for (int i = 0; i < size; i++) {

@@ -21,7 +21,7 @@ public:
     virtual void Execute();
     virtual void Draw();
 
-    // Weak at 0x8000DDA0 for CharaTask, inlined in 0x8000E6B0 for atn::Model. The name is descriptive.
+    // Weak at 0x8000DDA0 for CharaTask, inlined in Event::Actor::SetModel for atn::Model. The name is descriptive.
     static Puppeteer* SetTask(Sequence* sequence, T* object) {
         return new (MEMORY_TAG_4, "", "", 0) Puppeteer(sequence, object);
     }
@@ -38,7 +38,7 @@ public:
     }
 
     T* mObject;                             // +0x48
-    unsigned int mVisible : 1;              // +0x4C: only 0x8000D4D4 tests it
+    unsigned int mVisible : 1;              // +0x4C: only Event::Puppeteer<atn::Model>::Draw tests it
     Sequence* mSequence;                    // +0x50
     const atn::Matrix3x4* mParentMatrix;    // +0x54: matrix of a node that the object hangs on
     atn::Matrix3x4 mLocalMatrix;            // +0x58

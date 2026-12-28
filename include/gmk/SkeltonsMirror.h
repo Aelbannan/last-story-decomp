@@ -9,7 +9,7 @@
 
 namespace gmk {
 
-// sizeof 0x560 (allocation in 0x80414AC4). Vtable 0x8078D950.
+// sizeof 0x560 (allocation in SkeltonsMirror::SetTask). Vtable 0x8078D950.
 class SkeltonsMirror : public GimmickCommon {
 public:
     SkeltonsMirror(atn::Task* parent, const gs::GimmickPoint* point)

@@ -14,7 +14,7 @@ wchar_t* PadDecimal(wchar_t* spec, wchar_t* text);   // 0x800DD2A8, name descrip
 
 namespace {
 
-// The languages 2 to 5 write a comma. Inlined in 0x800DD2A8 and 0x800DD3FC, the name is descriptive.
+// The languages 2 to 5 write a comma. Inlined in PadDecimal and atn::swprintf, the name is descriptive.
 inline int GetDecimalPoint() {
     int language = atn::GetLangType();
     if (language >= 2 && language <= 5) {

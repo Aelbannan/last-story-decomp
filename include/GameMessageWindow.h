@@ -28,7 +28,7 @@ public:
     void Open(const GameMessage& message, int time);  // 0x803B5774
     void Close(int now);                              // 0x803B57B0: at once if the argument is set
     void CloseChoice();                               // 0x803B57EC
-    void OpenNext(const GameMessage& message, int time);  // 0x803B5830, name inferred from its parameters
+    void OpenNext(const GameMessage& message, int time);  // 0x803B5830, name in LastWorld_tools.rso
     void OpenChoice(int id);                          // 0x803B583C: with a message of the scene
     void OpenChoice(const GameMessage* message);      // 0x803B58D8
     int IsDecided() const;                           // 0x803B5950: open and the key to go on is pressed
@@ -36,7 +36,7 @@ public:
     bool IsClosed() const { return mState == STATE_CLOSED; }
     bool IsOpen() const { return mState == STATE_OPEN || mState == STATE_CHOICE; }
     GameChoiceWindow* GetChoice() const { return mChoice; }
-    int GetState() const { return mState; }  // inlined in 0x8036E170
+    int GetState() const { return mState; }  // inlined in GameTask::CanOpenMenu
 
 private:
     void SetMessage();  // 0x803B5974: writes mMessage to the layout

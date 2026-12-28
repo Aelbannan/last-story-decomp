@@ -124,7 +124,7 @@ struct PlayerStatusSaveData {
     void LoadSceneMembers();  // 0x803BAD6C, name descriptive: loads the ones that are in the scene
     // 0x803BAE54, name descriptive: is an armor hidden, and its effect; false if the character is no member
     bool GetEquipData(MP::EquipData& data, int charaId, int slot) const;
-    // Loads the members, inlined in 0x803BE590. The name is descriptive.
+    // Loads the members, inlined in GameSaveData::LoadCommon. The name is descriptive.
     void Load() const {
         if (Inventory::instance_ != 0) {
             for (unsigned int i = 0; i < Inventory::PARTY_MAX; i++) {
@@ -228,12 +228,12 @@ struct GimmickSaveData {
     Info mGimmicks[GIMMICK_MAX];  // +0x00
 };
 
-// Items and equipment, sizeof 0x9548, saved by 0x803BB584.
+// Items and equipment, sizeof 0x9548, saved by InventorySaveData::Save.
 struct InventorySaveData {
     enum { ITEM_MAX = 0x600, OLD_ITEM_MAX = 0x400, OLD_ITEM2_MAX = 0x100, UNIT = 1000000 };
 
     void Save();               // 0x803BB584, name descriptive: saves the inventory
-    void Load();               // 0x803BC2D4, name descriptive: loads it
+    void Load();               // 0x803BC2D4, name descriptive
     // 0x803BD0FC (name descriptive), 0x803BD22C: an armor and a weapon of a member; false if the character is no member
     bool GetEquipData(MP::EquipData& data, int charaId, int slot) const;
     bool GetWeaponData(MP::WeaponData& data, int charaId, int slot) const;  // 0x803BD22C, name descriptive
@@ -287,7 +287,7 @@ struct ConfigSaveData {
 };
 
 // Save data that is loaded at the start. The name is from LastWorld_tools.rso, sizeof 0x134A8 (memcpy 0x80365D14).
-// The inline destructor in 0x80365708 shows two classes; the RSO has __dt__17InventorySaveDataFv.
+// The inline destructor in GameTask::SetTask shows two classes; the RSO has __dt__17InventorySaveDataFv.
 struct GameSaveData {
     GameSaveData();  // 0x803BDB60
 
@@ -305,7 +305,7 @@ struct GameSaveData {
     PlayerStatusSaveData* GetStatusInfo() { return &mStatusInfo; }        // 0x804D6140, weak, the name is descriptive
     InventorySaveData* GetInventoryInfo() { return &mInventoryInfo; }  // inlined in 0x804E46E4
 
-    // Inlined in 0x803BDEE4, the name is descriptive.
+    // Inlined in GameSaveData::Save, the name is descriptive.
     void InitNewGame(int type) {
         mMap.InitNewGame(type);
         mPlayerInfo.InitNewGame(type);

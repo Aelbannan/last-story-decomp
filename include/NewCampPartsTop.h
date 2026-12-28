@@ -55,7 +55,7 @@ public:
     virtual void ExecutePage();          // slot 9, 0x80529C74
     virtual void EnterPage();            // slot 10, 0x8052A66C
 
-    bool IsDialogOpen();  // 0x805294E8, name descriptive, is a dialog open
+    bool IsDialogOpen();  // 0x805294E8, name descriptive
 
     MenuItem mMenuItems[8];                 // +0xD4, elements of 0x18 bytes: the lines of the menu
     // +0x194, count and items, 0x805291AC; capacity up to the next known member

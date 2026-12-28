@@ -84,14 +84,14 @@ public:
     float GetStep() const { return mStep; }
     void SetStep(float step) { mStep = step; }
     void SetLoop(int loop) { mLoop = loop != 0; }      // 0x803D2148, weak
-    void SetPlaying(int playing) { mPlaying = playing != 0; }  // inlined in 0x8044E1BC, name descriptive
+    void SetPlaying(int playing) { mPlaying = playing != 0; }  // inlined in gmk::ItemSlot::IsLoading, name descriptive
     void ResetTimer() { mTimer = 0.0f; }  // 0x803D2A60, name descriptive, weak
     void SetTimerEnd() { mTimer = GetLastFrame(); }  // 0x803D215C, name descriptive, weak: goes to the end
-    bool IsFinished() const {  // inlined in 0x805231F4, like D2A_Task::IsFinished
+    bool IsFinished() const {  // inlined in NewCampPartsOption::Execute, like D2A_Task::IsFinished
         float last = GetLastFrame();
         return mTimer >= last;
     }
-    void SetVisible(bool visible) { mVisible = visible; }  // inlined in 0x801D1324, name descriptive
+    void SetVisible(bool visible) { mVisible = visible; }  // inlined in CosEditProtector::Open, name descriptive
 
 private:
     enum { VAR_FLOAT = 0, VAR_POS = 1, VAR_UV = 2, VAR_COLOR = 3, VAR_INT = 5 };

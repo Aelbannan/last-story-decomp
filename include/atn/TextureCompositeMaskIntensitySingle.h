@@ -9,7 +9,7 @@
 namespace atn {
 
 // Draws the brightness of a texture in a color where the mask is set. The second color selects the channels of the
-// mask. sizeof 0x30 (allocation in 0x800D8FEC).
+// mask. sizeof 0x30 (allocation in CompositeIntensityTintMulti::Composite).
 class TextureCompositeMaskIntensitySingle : public TextureCompositeCommand {
 public:
     TextureCompositeMaskIntensitySingle(const Texture* texture, const Texture* intensity, const Texture* mask,

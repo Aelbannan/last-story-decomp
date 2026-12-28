@@ -46,12 +46,12 @@ public:
     // 0x803786FC, name descriptive: starts; the other camera is left within this number of frames
     void Start(int frame);
     void SaveCameraMode();        // 0x80378CAC, name descriptive: saves the mode of the GameCamera
-    void Stop();                  // 0x80378CCC, name descriptive: stops
+    void Stop();                  // 0x80378CCC, name descriptive
     void Update();                // 0x803792F0, name descriptive: moves the camera, every frame
     void SetAnimations(atn::XSCAObject* xsca, atn::XSCAObject* nextXsca);  // 0x8037C690, name descriptive
     void Draw();  // 0x8037C69C, name descriptive: draws the characters
 
-    int mIsRunning;                             // +0x000, 1 while it runs (0x803786FC, 0x80378CCC)
+    int mIsRunning;                             // +0x000, 1 while it runs (GameActionCamera::Start, Stop)
     int mType;                                  // +0x004, Type
     atn::Camera mCamera;                        // +0x008
     atn::MindowsScopePtr mMindows;              // +0x1FC
@@ -63,11 +63,11 @@ public:
     atn::static_vector<CharaInfo, 7> mCharaInfos;  // +0x214
     int mCharaInfoIndex;                        // +0x2F8, index in mCharaInfos
     void SetTargetPosition(const atn::Vector3& position) { mTargetPosition = position; }
-    // Inlined in 0x803792F0; the name is descriptive.
+    // Inlined in GameActionCamera::Update; the name is descriptive.
     const atn::Vector3& GetPosition() const;
     atn::Vector3 mTargetPosition;        // +0x2FC (0x803731C4): goal of a skill
     atn::Vector3 mCharaPosition;         // +0x308, position of mChara at the start
-    atn::Vector3 mCharaRotation;         // +0x314, its rotation
+    atn::Vector3 mCharaRotation;         // +0x314
     atn::Vector3 mMovePosition;          // +0x320, the movement of the camera begins here
     atn::Vector3 mStartPosition;         // +0x32C, it ends here; first position of the type
     atn::Vector3 mMoveTarget;            // +0x338, target where the movement begins
@@ -82,7 +82,7 @@ public:
     GameCamera::BackupMode mBackupMode;  // +0x36C, mode of mGameCamera before the start
     int mIsBirdView;                     // +0x394, 1 (0x80373288): mGameCamera is changed too
     int mIsBirdViewRotationSet;          // +0x398, mBirdViewRotation is set
-    float mBirdViewRotation;             // +0x39C, rotation of the bird view
+    float mBirdViewRotation;             // +0x39C
     float mRewindRate;                   // +0x3A0, 1 at the start, 0 when the replay is rewound
     int mIsMessageStarted;               // +0x3A4, the message of the character was started
     CharaTask* mMotionChara;             // +0x3A8

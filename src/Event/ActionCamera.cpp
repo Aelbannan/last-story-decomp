@@ -295,7 +295,8 @@ int ActionCameraSetting::Update(Action* action) {
     return 0;
 }
 
-// Fog of a scene, with the parameters of the action. Inlined in 0x8055BB0C and 0x8055BCAC; the name is descriptive.
+// Fog of a scene, with the parameters of the action. Inlined in Event::ActionCameraEffect::SetAreaFog and Notify;
+// the name is descriptive.
 static inline void SetFog(atn::Scene* scene, const Action* action) {
     if (action->GetParamInt(1) != 0) {
         scene->GetFog().mMode = action->GetParamInt(2) + 1;

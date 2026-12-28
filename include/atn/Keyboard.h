@@ -29,7 +29,7 @@ public:
         }
         return result;
     }
-    // Inlined in 0x80376568 and 0x804D00DC: is the key held.
+    // Inlined in GameTask::EndTutorial and MP::IsKeyboardOn: is the key held.
     bool On(Port port, unsigned short key) const {
         bool result = false;
         if (mActive != 0) {
@@ -39,7 +39,7 @@ public:
         }
         return result;
     }
-    // The same for mRepeat, inlined in 0x80014A5C; the name is descriptive.
+    // The same for mRepeat, inlined in AIManager::Draw; the name is descriptive.
     bool Repeat(Port port, unsigned short key) const {
         bool result = false;
         if (mActive != 0) {

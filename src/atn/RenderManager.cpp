@@ -613,7 +613,7 @@ static void LinesToBlocks(unsigned char* data, unsigned int width, unsigned int 
     }
 }
 
-// The opposite of 0x800C0AA4.
+// The opposite of atn::LinesToBlocks.
 // 0x800C0BF8, name descriptive
 static void BlocksToLines(unsigned char* data, unsigned int width, unsigned int height, int blockWidth, int blockHeight,
                           unsigned int blockSize, unsigned int lineSize, unsigned char* buffer) {

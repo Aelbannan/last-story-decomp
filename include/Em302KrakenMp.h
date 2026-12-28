@@ -98,11 +98,11 @@ public:
     void UpdateShadesAttack();   // 0x802E094C, name descriptive: action 8: attacks the place of the target
     void UpdateLaser();          // 0x802E0C60, name descriptive: action 10: fires the laser
     void UpdateThrustDamage();   // 0x802E0EC8, name descriptive: action 11: is hit by a thrust
-    void StartAppearAction(int type);  // 0x802E10D8, name descriptive: appears
-    void StartDisappear();       // 0x802E1290, name descriptive: disappears
+    void StartAppearAction(int type);  // 0x802E10D8, name descriptive
+    void StartDisappear();       // 0x802E1290, name descriptive
     void StartLaserCharge();     // 0x802E1414, name descriptive: starts action 9, which charges the laser
     void StartLaser();           // 0x802E1624, name descriptive: starts action 10
-    void StartDeath();           // 0x802E177C, name descriptive: starts the death
+    void StartDeath();           // 0x802E177C, name descriptive
     void CreateMindows();        // 0x802E1A0C, name descriptive: adds the values of this enemy to the debug menu
 
     // Inlined at every use, names descriptive.
@@ -122,7 +122,7 @@ public:
     GimmickCommon* BreakPillar(int no);
     void RepairPillars(int no);
 
-    int mQueryStep;                    // +0x14D4, step of Query
+    int mQueryStep;                    // +0x14D4
     unsigned char mUnk14D8[0x4];       // +0x14D8, never used
     int mBattleState;                  // +0x14DC, BATTLE_STATE_
     int mPrevBattleState;              // +0x14E0, previous state
@@ -139,9 +139,9 @@ public:
     int mHidden;                       // +0x151C, 1 = not drawn
     atn::EfpFile mBu022Efp;            // +0x1520, ef_bu022
     atn::EfpFile mBu023Efp;            // +0x152C, ef_bu023
-    int mAppearType;                   // +0x1538, how it appears, 0 or 1 (0x802E10D8)
+    int mAppearType;                   // +0x1538, how it appears, 0 or 1 (Em302KrakenMp::StartAppearAction)
     int mEndBattleState;               // +0x153C, 1 = the state ends
-    int mReinforceType;                // +0x1540, enemies to call, 1 to 4 (0x802DEE28)
+    int mReinforceType;                // +0x1540, enemies to call, 1 to 4 (Em302KrakenMp::Execute)
     int mPrevReinforceType;            // +0x1544, mReinforceType of the last frame
     int mNextReinforceType;            // +0x1548, next value of mReinforceType
     int mGimmickOffToggle;             // +0x154C, changes when the gimmicks 1092 are turned off
@@ -149,7 +149,7 @@ public:
     int mPillarCommand;                // +0x1554, PILLAR_
     int mPrevPillarCommand;            // +0x1558, mPillarCommand of the last frame
     int mLaserSkillId;                 // +0x155C
-    atn::SoundHandle mChargeSound;     // +0x1560, sound of the charge
+    atn::SoundHandle mChargeSound;     // +0x1560
     atn::EfpFile mBs028Efp;            // +0x1564, ef_bs028
     atn::EfpFile mBs029aEfp;           // +0x1570, ef_bs029a
     atn::EfpFile mBs029cEfp;           // +0x157C, ef_bs029c

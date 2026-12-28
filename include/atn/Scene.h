@@ -49,7 +49,7 @@ public:
     void CreateCloudTextures(int count);
     // 0x800C2B24, name descriptive: loads the texture of mCoverageMap, which covers the size around the center.
     void SetCoverageTexture(const Vector2& center, const Vector2& size, const char* texture);
-    // inlined in 0x8008E304, the name is descriptive
+    // inlined in ModelBase::Render, the name is descriptive
     const Matrix3x4& GetReflectMatrix() const { return mReflectMatrix; }
     void DrawLights();  // 0x800C2D88, name descriptive: draws the lights for the debug menu
     // 0x80185188, inlined at 0x800BCC4C; the name is descriptive.
@@ -69,7 +69,7 @@ public:
         return mCloudsEnabled != 0 ? (mCloudMapOverride != 0 ? mCloudMapOverride : &mCloudMap) : 0;
     }
 
-    // Inlined in 0x80495788.
+    // Inlined in MapPartsArea::SetMindows.
     CoverageMap* GetCoverageMap() {
         if (mHasCoverageMap != 0) {
             return &mCoverageMap;
@@ -77,7 +77,7 @@ public:
         return 0;
     }
 
-    // Colour matrix of the scene, or the common one. Inlined in 0x804A0F80; the name is descriptive.
+    // Colour matrix of the scene, or the common one. Inlined in MapTask::UpdateArea; the name is descriptive.
     RenderConfig::ColorMatrix& GetColorMatrix() {  // 0x8047C7DC
         return mHasColorMatrix != 0 ? mColorMatrix : RenderConfig::instance_->GetColorMatrix();
     }
@@ -94,7 +94,7 @@ public:
     RenderConfig::Haze& GetHaze() { return mHaze; }            // 0x8047C848, name descriptive
     RenderConfig::Rain& GetRain() { return mRain; }        // inlined in 0x80495788, the name is descriptive
     RenderConfig::ShadowParam& GetShadow() { return mShadow; }      // 0x8047C7D4
-    // The same for a const scene, inlined in 0x804A0F80.
+    // The same for a const scene, inlined in MapTask::UpdateArea.
     const Color& GetAmbientLight() const { return mAmbient; }
     const Color& GetLightSurround() const { return mLightSurround; }
     const FogSettings& GetFog() const { return mFog; }
@@ -103,7 +103,7 @@ public:
     const RenderConfig::Rain& GetRain() const { return mRain; }
     const RenderConfig::ShadowParam& GetShadow() const { return mShadow; }
     void SetReflect(int value) { mReflect = value; }  // 0x8047CB6C, name descriptive
-    // Inlined in 0x805B739C; the names are descriptive.
+    // Inlined in TownTask::Execute; the names are descriptive.
     void SetShadowParams(const RenderConfig::ShadowParam& param) {
         mHasShadow = 1;
         mShadow = param;
@@ -120,9 +120,9 @@ public:
         mHasHaze = 1;
         mHaze = haze;
     }
-    // Changes the matrix that is used now. Inlined in 0x80561BD4, the name is descriptive.
+    // Changes the matrix that is used now. Inlined in Event::ActionColorMatrix::Update, the name is descriptive.
     void ChangeColorMatrix(const RenderConfig::ColorMatrix& matrix) { GetColorMatrix() = matrix; }
-    // The same for the haze, inlined in 0x8055BCAC; the name is descriptive.
+    // The same for the haze, inlined in Event::ActionCameraEffect::Notify; the name is descriptive.
     void ChangeHaze(const RenderConfig::Haze& haze) { mHaze = haze; }
     void SetColorMatrix(const RenderConfig::ColorMatrix& matrix) {
         mHasColorMatrix = 1;
@@ -132,9 +132,9 @@ public:
     LH_Scene mHandle;              // +0x000: the scene file; the constructor
                                    // (0x800C1A1C) only sets the vtable of LH_Scene
     int mAmbientLoaded;            // +0x008: 0, set once the ambient light has been read from the file
-    Color mAmbient;                // +0x00C: "Ambient" in the debug menu (0x801856A4)
+    Color mAmbient;                // +0x00C: "Ambient" in the debug menu (Scene::GetAmbientLight)
     Color mLightSurround;          // +0x01C: "LS" in the debug menu
-    Color mEffectColor;            // +0x02C: colour given to effects (0x80184188)
+    Color mEffectColor;            // +0x02C: colour given to effects (ColliAttrManager::PlayEff)
     FogSettings mFog;              // +0x03C
     std::vector<Light> mLights;    // +0x058
     std::vector<Camera> mCameras;  // +0x064: the destructor destroys elements of 0x1F4 bytes
@@ -142,19 +142,19 @@ public:
     CoverageMap* mCloudMapOverride;  // +0x074: 0, used instead of mCloudMap if set
     CoverageMap mCloudMap;         // +0x078: shadow of the clouds, word CLOUDMAP of the map file
     int mCloudTargets;             // +0x0C8: CLOUD_TARGET_, -1: both
-    int mHasCoverageMap;           // +0x0CC: 0, set while mCoverageMap is used (0x800C2B24)
+    int mHasCoverageMap;           // +0x0CC: 0, set while mCoverageMap is used (Scene::SetCoverageTexture)
     CoverageMap mCoverageMap;      // +0x0D0: "Coverage" in the debug menu, word COVERAGEMAP of the map file
     int mReflect;                  // +0x120: word REFLECT of the map file
     Matrix3x4 mReflectMatrix;      // +0x124: matrix of the reflection (0x8008E304); mirrors the effects at the plane of
-                                   // the reflection (0x8022D5D4), copied as a matrix in 0x80532ABC
+                                   // the reflection (0x8022D5D4), copied as a matrix in NewTitleTask::Query
     Plane2 mReflectPlane;          // +0x154: plane of the reflection; -distance * y is the height of water effects
                                    // (0x80184188)
     Texture mWhiteTexture;         // +0x164
     int mHasGodRay;                       // +0x194: set when mGodRay is copied
     RenderConfig::GodRay mGodRay;         // +0x198
-    int mHasRain;                         // +0x1E0: set when mRain is copied (0x8049248C)
+    int mHasRain;                         // +0x1E0: set when mRain is copied (MapPartsArea::ParseScene)
     RenderConfig::Rain mRain;             // +0x1E4
-    int mHasHaze;                         // +0x1F4: set when mHaze is copied (0x805B739C)
+    int mHasHaze;                         // +0x1F4: set when mHaze is copied (TownTask::Execute)
     RenderConfig::Haze mHaze;             // +0x1F8
     int mHasShadow;                       // +0x234: set when mShadow is copied
     RenderConfig::ShadowParam mShadow;    // +0x238

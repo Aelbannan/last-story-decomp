@@ -731,7 +731,7 @@ static inline const PlayerInfo* GetMember(int i) {
 }
 
 // The same test as IsMatchStarting with the lookup that only reads.
-// Inferred: only the registers of 0x804BEDB8 ask for it.
+// Inferred: only the registers of MP::D2AMpMenuLobby::UpdateReady ask for it.
 static inline bool HasMemberStarted() {
     if (gManager2->IsHost()) {
         return false;

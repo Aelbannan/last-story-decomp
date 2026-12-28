@@ -61,7 +61,7 @@ public:
     }
     void StartWait();                    // action 0
     void StartRevive(CharaTask* chara);  // action 7
-    // Action 2, inlined in 0x802CE504 and in Em209BigGolem (0x802CCC24).
+    // Action 2, inlined in Em209SmallGolem::DamagedSub and in Em209BigGolem (0x802CCC24).
     void StartDead() {
         ResetCounter();
         ClearConditionEffect();
@@ -86,7 +86,7 @@ public:
     int mActionTimer;               // +0x14C0, frames since the start of the action
     int mUnk14C4;                   // +0x14C4, 0x802CD02C, only set by the constructor
     int mHeadTurned;                // +0x14C8, 1: the head is turned (0x802CFE90); nothing sets it
-    atn::Vector3 mNeedleDirection;  // +0x14CC, direction of the needle
+    atn::Vector3 mNeedleDirection;  // +0x14CC
     atn::Vector3 mNeedleGoal;       // +0x14D8, position the needle flies to
     atn::Vector3 mAppearStart;      // +0x14E4, start of the appearance
     atn::Vector3 mAppearEnd;        // +0x14F0, end of the appearance

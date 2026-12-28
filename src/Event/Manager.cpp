@@ -2553,7 +2553,7 @@ void Manager::StartMovie() {
     }
 }
 
-// Inlined for each task in 0x8048EC7C; the name is descriptive.
+// Inlined for each task in Event::Manager::EndMovie; the name is descriptive.
 static inline void SetFreeze(atn::Task* task, int freeze) {
     if (freeze) {
         task->FreezeTask();

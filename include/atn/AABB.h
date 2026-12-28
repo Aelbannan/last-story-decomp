@@ -10,8 +10,8 @@
 
 namespace atn {
 
-// Smaller and larger components of v and of a box so far. Inline asm: the seven copies in 0x8008F5F8 use these fixed
-// registers. The name is descriptive.
+// Smaller and larger components of v and of a box so far. Inline asm: the seven copies in AABB::GetTransformed use
+// these fixed registers. The name is descriptive.
 inline void MinMax(register Vector3* outMin, register Vector3* outMax,
                    register const Vector3* src, register const Vector3* min,
                    register const Vector3* max) {
@@ -72,9 +72,9 @@ inline void MaxVector(register Vector3* out, register const Vector3* a, register
 class AABB {
 public:
     AABB() {}
-    AABB(const AABB& other) { *this = other; }  // inlined in 0x804AA490
+    AABB(const AABB& other) { *this = other; }  // inlined in MiniMapTask::ParseTable
 
-    // Do the two boxes touch. Inlined in 0x800500FC, the name is descriptive.
+    // Do the two boxes touch. Inlined in Frustum::TestBox, the name is descriptive.
     bool IsCrossing(const AABB& box) const {
         if (box.mMin.x > mMax.x || mMin.x > box.mMax.x || box.mMin.y > mMax.y || mMin.y > box.mMax.y ||
             box.mMin.z > mMax.z || mMin.z > box.mMax.z) {
@@ -83,14 +83,14 @@ public:
         return true;
     }
 
-    Vector3 GetCenter() const { return (mMax - mMin) * 0.5f + mMin; }  // inlined in 0x80070B60, the name is descriptive
+    Vector3 GetCenter() const { return (mMax - mMin) * 0.5f + mMin; }  // inlined in GetScaled, the name is descriptive
 
     void SetPoints(const Vector3* points, int num);  // 0x8004F45C, name descriptive: box around the points
     // 0x8006FAB0, name descriptive: does the line cross the box in front of its origin. distance is measured in lengths
     // of the direction.
     bool HitRay(float* distance, const Vector3& origin, const Vector3& direction) const;
-    float GetVolume() const;                       // 0x8006FDD8, name descriptive: volume
-    void DrawEdges(unsigned int color) const;      // 0x8006FE08, name descriptive: draws the edges
+    float GetVolume() const;                       // 0x8006FDD8, name descriptive
+    void DrawEdges(unsigned int color) const;      // 0x8006FE08, name descriptive
     // 0x8006FEBC, name descriptive: box in world space to box on the screen
     AABB ProjectWorldToScreen() const;
     AABB ProjectViewToScreen() const;              // 0x800704DC, name descriptive: the same from view space
@@ -103,7 +103,7 @@ public:
     // weak at 0x8008F5F8, name descriptive: box around the transformed box
     AABB GetTransformed(const Matrix3x4& matrix) const;
 
-    // Inlined eight times in 0x8008F5F8; the numbers of the corners give the order of its table.
+    // Inlined eight times in AABB::GetTransformed; the numbers of the corners give the order of its table.
     // The name is descriptive.
     Vector3 GetCorner(int no) const {
         return Vector3(no & 1 ? mMin.x : mMax.x, no & 2 ? mMin.y : mMax.y, no & 4 ? mMin.z : mMax.z);

@@ -7,7 +7,7 @@
 
 namespace atn {
 
-// Layer "PostFX" (two instances), sizeof 0x1C (allocations in 0x800BC874). Primary vtable 0x80779128.
+// Layer "PostFX" (two instances), sizeof 0x1C (allocations in RenderManager::RenderManager). Primary vtable 0x80779128.
 // Member names without a source in their comment are descriptive.
 class LayerPostFx : public IRenderLayer {
 public:

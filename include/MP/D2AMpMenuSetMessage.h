@@ -46,19 +46,19 @@ public:
     void UpdateMessages();                   // 0x804CA250, name descriptive: input of the messages
     void SetGroupPositions();                // 0x804CAAE8, name descriptive: places the lists of categories and groups
     void SetMessagePositions();              // 0x804CAD90, name descriptive: places the list of messages
-    void DrawCursor();                       // 0x804CB0B8, name descriptive: draws the cursor
+    void DrawCursor();                       // 0x804CB0B8, name descriptive
     void DrawSlots();                        // 0x804CB2F0, name descriptive: draws the texts of the slots
-    void DrawCategories();                   // 0x804CB74C, name descriptive: draws the categories
-    void DrawGroups();                       // 0x804CBA1C, name descriptive: draws the groups
-    void DrawMessages();                     // 0x804CBBD8, name descriptive: draws the messages
+    void DrawCategories();                   // 0x804CB74C, name descriptive
+    void DrawGroups();                       // 0x804CBA1C, name descriptive
+    void DrawMessages();                     // 0x804CBBD8, name descriptive
     void DrawMessageTexts();                 // 0x804CBCD0, name descriptive: draws the texts of the messages
-    void SetCategoryTexts();                 // 0x804CC618, name descriptive: texts of the categories
+    void SetCategoryTexts();                 // 0x804CC618, name descriptive
     bool HasMessage(int category, int group);  // inlined in 0x804CC7A4; the name is descriptive
-    void SetGroupTexts();                    // 0x804CC7A4, name descriptive: texts of the groups
+    void SetGroupTexts();                    // 0x804CC7A4, name descriptive
     void FindMessages();                     // 0x804CCB54, name descriptive: finds the messages of the group
-    void ScrollMessages(int delta);          // 0x804CD2F8, name descriptive: scrolls the messages
+    void ScrollMessages(int delta);          // 0x804CD2F8, name descriptive
 
-    int GetState() const { return mState; }  // inlined in 0x804B0F58 and 0x804B2C20, the name is descriptive
+    int GetState() const { return mState; }  // inlined in MP::D2AMpMenu::Execute and Draw, the name is descriptive
 
 private:
     enum {

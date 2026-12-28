@@ -59,10 +59,10 @@ public:
 
 private:
     atn::Vector3 mDirection;      // +0x08, direction to the wall
-    atn::Vector3 mStartPosition;  // +0x14, start
+    atn::Vector3 mStartPosition;  // +0x14
     atn::Vector3 mWallPosition;   // +0x20, foot of the wall
     atn::Vector3 mGoalPosition;   // +0x2C, goal on the wall
-    float mTime;                  // +0x38, time
+    float mTime;                  // +0x38
 };
 
 // Vtable 0x80781918.
@@ -76,13 +76,13 @@ public:
 private:
     bool FindWall(atn::Vector3& move, const atn::Vector3& direction);  // looks for a wall to climb
 
-    atn::Vector3 mDirection;      // +0x08, direction
-    atn::Vector3 mStartPosition;  // +0x14, start
-    atn::Vector3 mGoalPosition;   // +0x20, goal
-    float mSpeed;                 // +0x2C, speed
+    atn::Vector3 mDirection;      // +0x08
+    atn::Vector3 mStartPosition;  // +0x14
+    atn::Vector3 mGoalPosition;   // +0x20
+    float mSpeed;                 // +0x2C
     bool mHasWall;                // +0x30, there is a wall to jump at
     bool mClimbWall;              // +0x31, the owner climbs the wall after the jump
-    float mTime;                  // +0x34, time
+    float mTime;                  // +0x34
     float mMotionLength;          // +0x38
 };
 

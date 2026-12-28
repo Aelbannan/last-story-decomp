@@ -13,7 +13,7 @@ public:
     virtual void Draw();
     void CreateParts(unsigned int count);  // removed by the linker, the name is descriptive
 
-    SimpleArray<D2A_Common*> mParts;  // +0x12C: the numbers of the parts until the file has been read (0x801FFA04)
+    SimpleArray<D2A_Common*> mParts;  // +0x12C: the numbers of the parts until the file has been read (atn::ReadLayout)
 };
 
 } // namespace atn

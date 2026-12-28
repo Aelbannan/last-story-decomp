@@ -46,7 +46,7 @@ void LoadColliObject::ExtendBound(const ColliNode* node, const Matrix3x4& matrix
             nodeScale.z *= node->mScale[2];
         }
         if (mesh != 0) {
-            // The same size as in 0x80059BAC.
+            // The same size as in atn::HitSphereNodes.
             float size = 1.01f * (0.57735027f * nodeScale.GetLength());
             Sphere bound;
             Vector3 center;

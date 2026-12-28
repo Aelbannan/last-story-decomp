@@ -47,8 +47,8 @@ protected:
     // inlined, the name is descriptive
     void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);
 
-    atn::Vector3 mGoalPosition;   // +0x08, goal
-    atn::Vector3 mStartPosition;  // +0x14, start
+    atn::Vector3 mGoalPosition;   // +0x08
+    atn::Vector3 mStartPosition;  // +0x14
     float mTimer;                 // +0x20, time left
     float mTime;                  // +0x24, time at the start
     int mHitDone;                 // +0x28, set at the hit
@@ -69,7 +69,7 @@ public:
     virtual void Cancel();  // slot 5, 0x801A6734
 
 private:
-    float mJumpHeight;  // +0x2C, height of the jump
+    float mJumpHeight;  // +0x2C
 };
 
 // Vtable 0x8077F388, sizeof 0x30.
@@ -93,7 +93,7 @@ public:
     virtual void Cancel();  // slot 5, 0x801A7644
 
 private:
-    int mHitId;    // +0x08, hit id
+    int mHitId;    // +0x08
     float mUnk0C;  // +0x0C, mTurnRate of the owner, never read
 };
 

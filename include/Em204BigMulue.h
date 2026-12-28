@@ -88,7 +88,7 @@ public:
     void StartMotion(int motionNo, int loop, float speed, float blendSpeed);
     // 0x802B17AC, name descriptive: moves the part of one frame straight ahead
     void MoveForward(float distance, float frame, float speed);
-    void PlayActionEffect(int mode);                      // 0x802B19EC, name descriptive: plays the effect of an action
+    void PlayActionEffect(int mode);                      // 0x802B19EC, name descriptive
     // 0x802B1B08, name descriptive: switches the capsules of the parts
     void SetPartsColliEnable(int enable);
     // 0x802B1B50, name descriptive: shoots a sting at every player
@@ -139,7 +139,7 @@ public:
     EventFlag mTumbleNotifyFlag;       // +0x1A8C, label of the text file
     float mBodyPressOffset;            // +0x1A94, debug label "BodyPressOffset"
     atn::MindowsScopePtr mMindows;     // +0x1A98, destroyed at 0x802B223C
-    atn::MindowsFolder* mDebugFolder;  // +0x1A9C, 0x802AC49C, debug folder
+    atn::MindowsFolder* mDebugFolder;  // +0x1A9C, 0x802AC49C
     int mDebugDisp;                    // +0x1AA0, debug label "DebugDisp"
     int mDebugLog;                     // +0x1AA4, debug label "DebugLog"
     atn::Vector3 mUnk1AA8;             // +0x1AA8, 0x802B07CC, never read

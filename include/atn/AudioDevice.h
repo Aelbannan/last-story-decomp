@@ -70,7 +70,7 @@ public:
     // 0x80047C74, name descriptive: starts the reverb and the speaker of the remote control
     void StartEffects();
     void StopEffects();                 // 0x80047D20, name descriptive: stops them
-    void Update();                      // 0x80047DCC, name descriptive: update
+    void Update();                      // 0x80047DCC, name descriptive
 
     // Groups that stay loaded.
     int LoadBankStatic(const char** names, unsigned int num);  // 0x8004829C
@@ -88,7 +88,7 @@ public:
     int IsLoadingOneFile();             // 0x800498A4, name descriptive: 1 while it is loading
     void ReleaseOneFile();              // 0x800498D4: releases it
 
-    unsigned int GetOutputMode();                         // 0x800499D0, name descriptive: output mode
+    unsigned int GetOutputMode();                         // 0x800499D0, name descriptive
     void SetOutputMode(nw4r::snd::OutputMode mode);       // 0x800499F4, name descriptive
     float GetMasterVolume();                              // 0x80049A28, name descriptive: main volume
     void SetMasterVolume(float volume);                   // 0x80049AAC, name descriptive
@@ -105,7 +105,7 @@ public:
     unsigned int GetSoundId(const char* name);  // 0x80049B74
     int IsFxSendOff(const char* name);  // 0x80049C3C, name descriptive: last column of the table
     const char* GetSoundName(unsigned int sound) const;  // 0x80049CDC: name of a sound
-    unsigned int GetBankId(const char* name);       // 0x80049D74, name descriptive: like 0x80049B74 for a group
+    unsigned int GetBankId(const char* name);       // 0x80049D74, name descriptive: like GetSoundId for a group
     // 0x80049E3C, always 1; called before a sound starts, the result is not used
     int fn_80049E3C(unsigned int sound);
     float CalcVolume(SoundCore* core);              // 0x80049E44, name descriptive
@@ -116,18 +116,18 @@ public:
     void SetReverbPreset(int id);                   // 0x8004A1D4: uses the settings with this number, 0 for none
     // 0x8004A2CC: switches the reverb off and on, frame in 1/30 s
     void SetPauseSoundFx(int isOff, unsigned int mask, int frame);
-    void SetCompressor(int isOn);                   // 0x8004A388, name descriptive: compressor
-    void ReadSoundTable(const char* path);          // 0x8004A3FC, name descriptive: reads the table of the sounds
+    void SetCompressor(int isOn);                   // 0x8004A388, name descriptive
+    void ReadSoundTable(const char* path);          // 0x8004A3FC, name descriptive
     // 0x8004A660, name in LastWorld_tools.rso, assigned by its use, empty in the game
     void CreateDebugSoundNameTable();
 
-    // Inlined in 0x80488E00; the name is descriptive.
+    // Inlined in Event::Manager::CreateVoiceList; the name is descriptive.
     bool HasSound(const char* name) { return GetSoundId(name) - 1 != -1; }
 
-    // The same for a group, inlined in 0x800C3094, 0x800C3124 and 0x800C3184; the name is descriptive.
+    // The same for a group, inlined in SE::LoadBank, ReleaseBank and LoadExtraBank; the name is descriptive.
     bool HasGroup(const char* name) { return GetBankId(name) - 1 != -1; }
 
-    // Inlined in 0x8004AE84; the name is descriptive.
+    // Inlined in Bgm::Load; the name is descriptive.
     bool IsOpen() const { return mIsOpen != 0; }
 
     static AudioDevice* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
@@ -137,7 +137,7 @@ public:
     typedef std::map<unsigned int, const char*> NameMap;
     typedef std::map<int, nw4r::snd::detail::FxReverbStdParam> ReverbMap;
 
-    // Inlined in 0x80048F8C; the name is descriptive.
+    // Inlined in AudioDevice::IsLoadingBank; the name is descriptive.
     int IsLoadingCommon() const {
         for (const LoadBankQueue* group = mCommonGroups.begin(); group != mCommonGroups.end(); ++group) {
             if (group->mState != LoadBankQueue::STATE_FINISHED && group->mState != LoadBankQueue::STATE_ERROR) {

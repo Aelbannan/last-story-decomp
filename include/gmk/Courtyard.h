@@ -7,7 +7,7 @@
 
 namespace gmk {
 
-// sizeof 0x5D8 (allocation in 0x8041C09C). Vtable 0x8078DDC0.
+// sizeof 0x5D8 (allocation in Courtyard::SetTask). Vtable 0x8078DDC0.
 // States: 1 at rest, 2 and 3 motion 0 plays, 4 motion 0 is over, 5 motion 0 plays backwards.
 class Courtyard : public GimmickCommon {
 public:

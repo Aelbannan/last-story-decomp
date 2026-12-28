@@ -1011,7 +1011,7 @@ void Em204BigMulue::SetPartsColliEnable(int enable) {
 }
 
 // Returns whether there was a free bullet; the caller does not use it.
-// The result is inferred from the code of 0x802B1B50.
+// The result is inferred from the code of Em204BigMulue::ShootStings.
 bool Em204BigMulue::ShootSting(const atn::Vector3& target) {
     Bullet* bullet = BattleTask::instance_->GetFreeBullet();
     if (bullet != 0) {

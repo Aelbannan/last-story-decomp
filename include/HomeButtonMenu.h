@@ -24,11 +24,11 @@ public:
     static void CreateInstance(atn::Task* parent);  // 0x804405F8, name descriptive: creates the instance
     void Update();                               // 0x8044073C, name descriptive: once per frame
 
-    explicit HomeButtonMenu(atn::Task* parent);  // inlined in 0x804405F8
+    explicit HomeButtonMenu(atn::Task* parent);  // inlined in HomeButtonMenu::CreateInstance
     virtual ~HomeButtonMenu();
     virtual void Render(atn::RenderManager* render);
 
-    // Inlined in 0x80363DBC, the name is descriptive.
+    // Inlined in ErrorManager::Update, the name is descriptive.
     bool IsOpen() const { return mState == STATE_OPEN; }
 
     static HomeButtonMenu* instance_;  // 0x8087F4E8
@@ -46,7 +46,7 @@ public:
     int mIconTime;                   // +0xD0, frames
 
 private:
-    void DrawIcon();  // 0x80440994, name descriptive: draws the icon
+    void DrawIcon();  // 0x80440994, name descriptive
 };
 
 #endif  // HOMEBUTTONMENU_H

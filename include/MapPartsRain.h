@@ -19,7 +19,7 @@ public:
     virtual void Draw();                                          // slot 3, 0x8049D24C
     virtual void SetMindows(atn::MindowsFolder* folder);          // slot 5, 0x8049D1B4
 
-    // Weak at 0x804948D8, name descriptive; inlined in 0x8049DEE4.
+    // Weak at 0x804948D8, name descriptive; inlined in MapTask::Query.
     void CreateDrops() {
         if (mEnabled != 0) {
             mRain.CreateDrops();

@@ -25,7 +25,7 @@ struct LightChunk {
     AnimationCurve mCurves[17];  // +0x28
 };
 
-// Read by 0x800C2274.
+// Read by Scene::InitFromFile.
 struct AmbientLightChunk {
     ChunkHeader mHeader;     // +0x00
     const char* mName;       // +0x10

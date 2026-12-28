@@ -56,7 +56,7 @@ public:
     bool Create(OSThreadFunc function, int priority);       // 0x8050CDD4, name descriptive: creates the thread
     int Terminate();                                        // 0x8050CEA0, name descriptive: ends it
     int IsTerminated();                                     // 0x8050CF18, name descriptive
-    int StartCommand(int command, SessionArgument* arg);    // 0x8050CF20, name descriptive: starts a command
+    int StartCommand(int command, SessionArgument* arg);    // 0x8050CF20, name descriptive
     void CancelCommand();                                   // 0x8050CF94, name descriptive: cancels the current one
 
     int GetIdle() const { return mIdle; }        // 0x804D24AC
@@ -67,14 +67,14 @@ public:
     OSThread mThread;       // +0x008
     SessionArgument* mArg;  // +0x320
     int mIdle;              // +0x324: 0 while a command waits or runs
-    int mCommand;           // +0x328: COMMAND_, see 0x8050CFCC
+    int mCommand;           // +0x328: COMMAND_, see net::Manager::ThreadMain
     int mResult;            // +0x32C
     int mCancel;            // +0x330
     OSThreadQueue mQueue;   // +0x334
 };
 
-// Counts the bytes of the network at +0x200 of the manager, sizeof 0x50. The debug text of 0x804F8468 calls it
-// "Profiler"; the names are descriptive.
+// Counts the bytes of the network at +0x200 of the manager, sizeof 0x50. The debug text of MP::Manager2::DrawDebugInfo
+// calls it "Profiler"; the names are descriptive.
 class Profiler {
 public:
     Profiler();  // 0x8050E680
@@ -85,7 +85,7 @@ public:
     // 2 for milliseconds and 3 for seconds.
     float GetRate(float value, int unit) const;
 
-    // Inlined in 0x8050AA70 and 0x8050AA9C, the names are descriptive.
+    // Inlined in net::Manager::OnSend and OnRecv, the names are descriptive.
     void AddSent(int size) {
         mSent.mNow += size;
         mSentNum.mNow++;
@@ -127,7 +127,7 @@ struct MessageSlot {
     short mIndex;     // +0x02
 };
 
-// Data of the game in UserData, sizeof 0x1E0. It is copied as one block in 0x804DBECC.
+// Data of the game in UserData, sizeof 0x1E0. It is copied as one block in MP::Manager2::GetFriendFields.
 struct UserSetting {
     enum {
         PAGE_COUNT = 4,
@@ -197,14 +197,14 @@ struct UserData {
     static std::wstring MakeFriendKeyText(u64 key);  // 0x8050F474, name descriptive: friend key as text
     // All friends for the kind 0, only those that have accepted for the kind 1.
     int GetFirstFriend(unsigned int kind);          // 0x8050F5AC, name descriptive: first friend, -1 if there is none
-    int GetNextFriend(unsigned int kind);           // 0x8050F668, name descriptive: next friend
-    const wchar_t* GetFriendName(int no) const;     // 0x8050F728, name descriptive: name of a friend
+    int GetNextFriend(unsigned int kind);           // 0x8050F668, name descriptive
+    const wchar_t* GetFriendName(int no) const;     // 0x8050F728, name descriptive
     void SetFriendName(int no, const wchar_t* name);  // 0x8050F738, name descriptive
     int GetFriendProfileId(int no) const;           // 0x8050F758, name descriptive: profile of a friend on the server
-    u64 GetFriendKey(int no) const;                 // 0x8050F768, name descriptive: friend key
+    u64 GetFriendKey(int no) const;                 // 0x8050F768, name descriptive
     // 0x8050F7DC, name descriptive: state of a friend: 0 offline, 1 online, 2 plays or searches, 3 has a room open
     int GetFriendState(int no) const;
-    // 0x8050F85C, name descriptive: see 0x8050F2F4
+    // 0x8050F85C, name descriptive: see net::UserData::GetFriendStatusName
     const wchar_t* GetFriendStatus(int no, char* status, int* state) const;
     bool IsFriendAccepted(int no) const;            // 0x8050F86C, name descriptive: whether the friend has accepted
     // 0x8050F8A4, name descriptive: the friend had accepted, but does not have this console now
@@ -224,13 +224,13 @@ struct UserData {
     UserData* GetSaveData() { return this; }          // 0x804D6024, name descriptive: what the friend list saves
     UserSetting* GetSetting() { return &mSetting; }   // 0x804D604C
     void SetExp(int exp) { mExp = exp; }              // 0x804D6054
-    int GetPenalty() const { return mPenalty; }       // inlined in 0x804DB478
+    int GetPenalty() const { return mPenalty; }       // inlined in MP::Manager2::StartMatching
     const wchar_t* GetName() const { return mName; }  // 0x804D60E8
-    // Inlined in 0x804B83F4 and 0x804B9014; the names are descriptive.
+    // Inlined in MP::D2AMpMenuFriend::UpdateKey and SetRows; the names are descriptive.
     u64 GetKey() const { return mKey; }
     int GetError() const { return mError; }
 
-    static int sFriendIndex;  // 0x8087F880: next number for 0x8050F668
+    static int sFriendIndex;  // 0x8087F880: next number for net::UserData::GetNextFriend
 
     DWCUserData mUserData;         // +0x000
     DWCAccount mFriends[FRIEND_NUM];  // +0x040
@@ -242,7 +242,7 @@ struct UserData {
     wchar_t mFriendNames[32][16];  // +0x1F0
     Key mKeys[32];                 // +0x5F0
     UserSetting mSetting;          // +0x7F0
-    unsigned int mCheckSum;        // +0x9D0, of the 0x9D0 bytes before (0x8050EAEC)
+    unsigned int mCheckSum;        // +0x9D0, of the 0x9D0 bytes before (net::UserData::UpdateCheckSum)
     int mUnk9D4[8];                // +0x9D4, never used
     u64 mKey;                      // +0x9F8, the own friend key
     int mExp;                      // +0xA00
@@ -313,7 +313,7 @@ public:
             FLAG_NO_SEARCH = 1  // not part of the search
         };
         SessionKey() : mType(TYPE_NONE), mFlags(0) {}  // 0x80508CC8, destructor 0x804DBC84
-        SessionKey(const char* key, int number, int flags)  // inlined in 0x804DB478
+        SessionKey(const char* key, int number, int flags)  // inlined in MP::Manager2::StartMatching
             : mKey(key), mType(TYPE_NUMBER), mNumber(number), mFlags(flags) {}
 
         std::basic_string<char> mKey;     // +0x00
@@ -371,8 +371,8 @@ public:
     virtual ~Manager();     // slot 0, 0x80508CF0
     virtual int Shutdown();  // slot 1, 0x80508F0C: disconnects and ends the SDK, returns 1, name descriptive
 
-    // Two slots with the same code, 0 if the index is too large. The names are descriptive. 0x8050B1E0 writes to the
-    // result of slot 3, so that is the one that is not const.
+    // Two slots with the same code, 0 if the index is too large. The names are descriptive. net::Manager::OnPing writes
+    // to the result of slot 3, so that is the one that is not const.
     virtual const Player* GetPlayer(unsigned int index) const {  // slot 2, 0x8050D3C8
         if (index >= mPlayers.size()) {
             return 0;
@@ -402,21 +402,21 @@ public:
         return 0;
     }
 
-    int StartSDK(const Callbacks* callbacks);     // 0x80508DA0, name descriptive: starts the SDK
-    int StartNetwork();                           // 0x80508FB0, name descriptive: starts the network
+    int StartSDK(const Callbacks* callbacks);     // 0x80508DA0, name descriptive
+    int StartNetwork();                           // 0x80508FB0, name descriptive
     int Update();                                 // 0x80509300, name descriptive: update of every frame
     void Lock();                                  // 0x80509A8C, name descriptive
     void Unlock();                                // 0x80509A94, name descriptive
     int Login();                                  // 0x80509A9C, name descriptive: logs in
     int Logout();                                 // 0x80509AFC, name descriptive: logs out
     int RequestJoin(s64 value);  // 0x80509B24, name descriptive: asks to join a session
-    int StartGame(s64 value);  // 0x80509B50, name descriptive: starts the game
-    int EndGame();                                  // 0x80509C8C, name descriptive: ends the game
+    int StartGame(s64 value);  // 0x80509B50, name descriptive
+    int EndGame();                                  // 0x80509C8C, name descriptive
     int LeaveSession();                             // 0x80509CB0, name descriptive: leaves the session
     int CloseConnection();                          // 0x80509DA4, name descriptive: closes the connection
     void ClearError();                              // 0x80509F0C, name descriptive: forgets the last error
     int StartLogin();  // 0x80509F4C, name descriptive: starts the login of the network
-    int SearchSession();        // 0x8050A104, name descriptive: searches a session
+    int SearchSession();        // 0x8050A104, name descriptive
     int OpenSession(int send);  // 0x8050A3D4, name descriptive: opens the session for others
     int CloseSession(int send);  // 0x8050A4E4, name descriptive: closes it
     void ResetSuspendMatch();  // 0x8050A5F0, name descriptive: forgets a request to suspend the matching
@@ -424,7 +424,7 @@ public:
     void FinishLogin(int error, int profile);  // 0x8050AB5C, name descriptive: shared end of the login callbacks
     // 0x8050B7F0, name descriptive: sends
     int Send(const unsigned char* data, int size, unsigned char id, int reliable);
-    const char* GetStateName(int state) const;  // 0x8050B96C, name descriptive: name of a state
+    const char* GetStateName(int state) const;  // 0x8050B96C, name descriptive
     int UpdatePlayers();                        // 0x8050BAC8, name descriptive: 0 if a player has changed
     int SendPlayerInfo();                       // 0x8050BDC8, name descriptive: tells the others who this is
     int GetErrorKind() const;  // 0x8050C0B8, name descriptive: kind of the last error
@@ -459,7 +459,7 @@ public:
     static int OnEvalPlayer(int index, void* param);  // 0x8050B760, name descriptive
     static int OnReservation(u8* data, void* param);  // 0x8050B780, name descriptive
     static int GetIdList(unsigned char** ids);  // 0x8050BA6C, name descriptive
-    bool HasServiceError() const;  // 0x8050C16C, name descriptive: has the service an error
+    bool HasServiceError() const;  // 0x8050C16C, name descriptive
     // 0x8050CFCC, name descriptive: main function of the thread, an OSThreadFunc that ignores its argument
     static int ThreadMain();
 
@@ -482,29 +482,29 @@ public:
     int GetLastErrorCode() const { return mLastErrorCode; }      // the last error
     int GetErrorNum() const { return mErrors.size(); }           // number of errors
     int GetLastErrorType() const { return mLastErrorType; }      // 0x804D5FE4
-    // Bytes in a second for the debug text, inlined in 0x804F8468.
+    // Bytes in a second for the debug text, inlined in MP::Manager2::DrawDebugInfo.
     float GetUpRate() const { return mProfiler.GetRate(mProfiler.mSent.mLast, 3); }
     float GetUpRateMax() const { return mProfiler.GetRate(mProfiler.mSent.mMax, 3); }
     float GetDownRate() const { return mProfiler.GetRate(mProfiler.mReceived.mLast, 3); }
     float GetDownRateMax() const { return mProfiler.GetRate(mProfiler.mReceived.mMax, 3); }
-    int IsDebugConnection() const { return mTimeoutDisabled; }   // inlined in 0x804F7F58
+    int IsDebugConnection() const { return mTimeoutDisabled; }   // inlined in MP::Manager2::Draw
     void ClearErrors() { mErrors.clear(); }                      // 0x804D5FF0
     void SetJoinLocked(int locked) { mJoinLocked = locked; }     // 0x804D6164
     int GetIsProcessing() const { return mIsProcessing; }  // 0x804D6224
     int GetPlayerMax() const { return mPlayerMax; }              // 0x804D6204
-    int GetMatchType() const { return mMatchType; }              // inlined in 0x8050CFCC
-    // like GetIsProcessing, inlined as a byte in 0x804B2C20; name descriptive
+    int GetMatchType() const { return mMatchType; }              // inlined in net::Manager::ThreadMain
+    // like GetIsProcessing, inlined as a byte in MP::D2AMpMenu::Draw; name descriptive
     unsigned char GetIsProcessingByte() const { return mIsProcessing; }
-    // Mode of the session, sent with it. Inlined in 0x804B274C; the names are descriptive.
+    // Mode of the session, sent with it. Inlined in MP::D2AMpMenu::UpdateGame; the names are descriptive.
     unsigned char* GetSessionMode() { return mSessionMode; }
     void SetSessionMode(const unsigned char* mode) { memcpy(mSessionMode, mode, 4); }
-    int GetProfile() const { return mProfile; }                  // inlined in 0x804B3EFC
+    int GetProfile() const { return mProfile; }                  // inlined in MP::D2AMpMenu::SetRankingRows
     // 0x804D6360, always false; if it were true, the lobby would not count down. What it tested is unknown.
     bool fn_804D6360() const { return false; }
     bool HasJoined() const { return mJoinStarted == 1 && mJoined == 1; }  // 0x804D616C, name descriptive
     int GetConnectionState() const { return mState; }  // 0x804D5F9C
     int GetConnectType() const { return mConnectType; }  // 0x804D6214
-    // Conditions of the search for other players, inlined in 0x804DB478.
+    // Conditions of the search for other players, inlined in MP::Manager2::StartMatching.
     void ClearKeys() {
         for (int i = 0; i < 8; i++) {
             mSearchKeys[i].mType = SessionKey::TYPE_NONE;
@@ -517,8 +517,8 @@ public:
     void SetPlayerMax(int value) { mPlayerMax = value; }
     void SetInternet(int internet) { mIsLan = internet == 0; }
     void SetLanPlayerNum(int value) { mLanPlayerNum = value; }
-    const SessionKey& GetKey(int index) const { return mSearchKeys[index]; }  // inlined in 0x804EDB10
-    void BeginJoining(int timeout) {  // inlined in 0x804EDCD0
+    const SessionKey& GetKey(int index) const { return mSearchKeys[index]; }  // inlined in MP::EvaluateMatch
+    void BeginJoining(int timeout) {  // inlined in MP::AcceptMember
         mJoiningNum++;
         mJoiningTimeout = timeout;
     }
@@ -526,17 +526,17 @@ public:
     unsigned int* GetHostUpdateTimer() { return &mHostUpdateTimer; }
     unsigned int* GetHostPingTimer() { return &mHostPingTimer; }
     SessionThread* GetNetThread() { return &mThread; }  // 0x804D16E8
-    // Inlined in 0x8050A104. Its text is at the end of .data, where only the strings of inline functions stand; the
-    // name is descriptive.
+    // Inlined in net::Manager::SearchSession. Its text is at the end of .data, where only the strings of inline
+    // functions stand; the name is descriptive.
     void ResetFilter() { strcpy(mFilter, "lw_debug = 1"); }
     const Player& GetPlayerData(int index) const { return mPlayers[index]; }
     bool GetIsLan() const { return mIsLan; }
     int GetIsLanSecond() const { return mIsLan; }  // 0x804D634C, like GetIsLan with an int result; name descriptive
     int GetLanPlayerNum() const { return mLanPlayerNum; }
     bool IsGameServer() const { return mIsGameServer; }
-    // inlined in 0x804BA970, name descriptive: opens a room instead of entering one
+    // inlined in MP::D2AMpMenuFriendRoom::UpdateList, name descriptive: opens a room instead of entering one
     void SetGameServer(bool server) { mIsGameServer = server; }
-    // inlined in 0x804BA970: the friend whose room is entered
+    // inlined in MP::D2AMpMenuFriendRoom::UpdateList: the friend whose room is entered
     void SetServerIndex(int friendNo) { mServerIndex = friendNo; }
 
     // Number of a connected console, 0xFF if there is none.
@@ -594,7 +594,7 @@ protected:
         }
     }
     void UpdateMatchingType() { mMatchingType = DWC_GetLastMatchingType(); }
-    // Like HasJoined, but inlined with an int result in 0x8050CFCC: the code differs.
+    // Like HasJoined, but inlined with an int result in net::Manager::ThreadMain: the code differs.
     int IsJoined() const { return mJoinStarted == 1 && mJoined == 1; }
     int Open(int send);
     int Close(int send);
@@ -612,7 +612,7 @@ protected:
     unsigned char mIsProcessing;       // +0x00C0: 1 during DWC_ProcessFriendsMatch in the thread
     unsigned char mSessionMode[7];     // +0x00C1
     int mState;                        // +0x00C8: State
-    int mFrame;                        // +0x00CC: number of calls of 0x80509300
+    int mFrame;                        // +0x00CC: number of calls of net::Manager::Update
     s64 mUnk00D0;                      // +0x00D0, never read
     SessionKey mSearchKeys[8];         // +0x00D8
     union {
@@ -729,13 +729,13 @@ public:
         mState = state;
     }
 
-    static_vector<Entry, 65>& GetEntries() { return mEntries; }  // inlined in 0x804AF520
+    static_vector<Entry, 65>& GetEntries() { return mEntries; }  // inlined in MP::D2AMpMenu::SetState
 
     // 0x8050C1DC, name descriptive: starts with the account of the player
     int Start(const UserData* data);
     // 0x8050C2F8, name descriptive: update, 0 after an error
     int Update();
-    int End();                                                              // 0x8050C7F4, name descriptive: ends
+    int End();                                                              // 0x8050C7F4, name descriptive
     // 0x8050C844, name descriptive: may be asked again
     int CanRequest(unsigned int kind);
     int RequestTop(int category, int num, int since, Callback callback);    // 0x8050C89C, name descriptive

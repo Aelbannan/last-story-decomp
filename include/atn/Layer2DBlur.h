@@ -6,7 +6,7 @@
 
 namespace atn {
 
-// Layer "Blur2D", sizeof 0x14 (allocation in 0x800BC874). Primary vtable 0x80778F30.
+// Layer "Blur2D", sizeof 0x14 (allocation in RenderManager::RenderManager). Primary vtable 0x80778F30.
 class Layer2DBlur : public Layer2D {
 public:
     Layer2DBlur();                // 0x800B2E2C

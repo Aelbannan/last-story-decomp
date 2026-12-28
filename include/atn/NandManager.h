@@ -94,7 +94,7 @@ public:
 
     // Whether a request is running; the argument gets the last error.
     bool IsProcessing(int& error) const;  // 0x800A4228
-    // Inlined in 0x80363DBC and 0x8044073C, the name is descriptive.
+    // Inlined in ErrorManager::Update and HomeButtonMenu::Update, the name is descriptive.
     bool IsBusy() const {
         int error;
         bool busy = true;
@@ -161,7 +161,7 @@ public:
     int mSize;                        // +0x150
     int mOffset;                      // +0x154
     int mError;                       // +0x158: error of the last operation
-    int mState;                       // +0x15C: 0 while no request is running
+    int mState;                       // +0x15C: STATE_IDLE while no request is running
     int mUnk160;                      // +0x160: only set by the constructor
     unsigned long mCheckAnswer;       // +0x164: answer of NANDCheckAsync
     int mLastError;                   // +0x168

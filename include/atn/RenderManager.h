@@ -73,7 +73,8 @@ struct DeferredMeshIndex {
     unsigned int mIndex;  // +0x04: number of the command
 };
 
-// Lights, layers and queues of the renderer, sizeof 0x54968 (allocated at 0x800BC798). Also the argument of
+// Lights, layers and queues of the renderer, sizeof 0x54968 (allocated in
+// RenderManager::CreateInstance). Also the argument of
 // IRender::Render and Prerender.
 // Member names without a source in their comment are descriptive.
 class RenderManager {
@@ -112,9 +113,9 @@ public:
 
         FrameCallbackEntry(Function function = Function(), void* arg = 0);  // 0x800BD94C
 
-        // Inlined in 0x800BDBC8, the name is descriptive.
+        // Inlined in RenderManager::Render, the name is descriptive.
         bool IsSet() const { return !mFunction.empty(); }
-        // The call in 0x800BDBC8 tests the function through a reference, the name is descriptive.
+        // The call in RenderManager::Render tests the function through a reference, the name is descriptive.
         const Function& GetFunction() const { return mFunction; }
 
         void operator()() const {
@@ -159,7 +160,7 @@ public:
     // Rectangles in pixels with the texture and the TEV stages that are set.
     void DrawFullScreen();  // 0x800BFB70, name descriptive: the whole screen
     void DrawScreenQuad(float x, float y, Color color);  // 0x800BFC18, name descriptive: of the size of the screen
-    // One color for the four corners. Inlined in 0x800BFC18 and 0x800B089C.
+    // One color for the four corners. Inlined in RenderManager::DrawScreenQuad and PostFxRain::PostFxRain.
     void DrawQuad(float x, float y, Color color, int width, int height) {
         DrawQuad(x, y, color, color, color, color, width, height);
     }
@@ -180,14 +181,14 @@ public:
     Texture& GetReflectTexture();                // 0x800C0A8C, name descriptive: picture of the first LayerReflect
     Texture& GetReflectTexture2();               // 0x800C0A98, name descriptive: of layer 5, which is never made
     Scene* FindScene(Sphere sphere) const;       // 0x800C122C, name descriptive: scene of an object
-    Scene* FindCameraScene() const;              // 0x800C1424, name descriptive: scene of the camera
+    Scene* FindCameraScene() const;              // 0x800C1424, name descriptive
     void AddResolveTexture(Texture* texture, int layer);  // 0x800C1660
     float GetHiddenRate(const AABB& box) const;  // 0x800C169C, name descriptive: which part of the box is hidden
     Scene* GetMainScene() const;                 // 0x800C16B4, name descriptive: returns the main scene
 
     // Also out of line at 0x80116BD4, inlined at 0x80301B58; the name is descriptive.
     void SetCamera(const Camera& camera) { mCamera = camera; }
-    // inlined in 0x800B79E4; the name is descriptive
+    // inlined in LayerShadow::Prepare; the name is descriptive
     void SetShadowCamera(const Camera& camera) { mShadowCamera = camera; }
     const Camera& GetCamera() const { return mCamera; }                 // 0x800F7258, name descriptive
     IRenderLayer* GetLayer(int index) const { return mLayers[index]; }  // 0x804ABEEC, name descriptive
@@ -199,18 +200,18 @@ public:
     // 0x804848C4, name in LastWorld_tools.rso: first light of mScene; the body is in Event/Manager.cpp
     Light* GetKeyLight();
 
-    // Inlined in 0x80234CD8, where both read instance_; the names are descriptive.
+    // Inlined in eff::DrawModelsAndStrips, where both read instance_; the names are descriptive.
     int GetQueueEnabled() const { return mQueueEnabled; }
     void SetQueueEnabled(int value) { mQueueEnabled = value; }
 
-    // Inlined twice in 0x8009D58C, the name is descriptive.
+    // Inlined twice in ModelDraw::DrawMesh, the name is descriptive.
     void AddMeshCommand(const DeferredMeshCommand& command) {
         DeferredMeshIndex index = {command.mKey, mMeshCommands.size()};
         mMeshIndices.push_back(index);
         mMeshCommands.push_back(command);
     }
 
-    // Inlined in 0x8009D58C, the name is descriptive.
+    // Inlined in ModelDraw::DrawMesh, the name is descriptive.
     bool IsFull() const { return mMeshCommands.full() ? true : false; }
     bool HasQueue() const { return mQueueEnabled && !IsFull(); }
 
@@ -223,7 +224,7 @@ private:
     void CreateRampTexture(GXTexObj* texture);  // 0x800BC468, name descriptive
     void CreateDepthRamp(GXTexObj* texture, int bias);  // 0x800BC618, name descriptive
 
-    void CalcTextureMatrices();  // inlined in 0x800BDBC8, the name is descriptive
+    void CalcTextureMatrices();  // inlined in RenderManager::Render, the name is descriptive
 
 public:
     // Finds the scene of an object; the second argument is mSceneCallbackParam. The name is descriptive.
@@ -236,30 +237,30 @@ public:
     static RenderManager* instance_;  // 0x8087EFB4
     static Scene* sMainScene;         // 0x8087EFB8, the name is descriptive
 
-    IRenderLayer* mLayers[LAYER_NUM];     // +0x000: created by the constructor (0x800BC874)
+    IRenderLayer* mLayers[LAYER_NUM];     // +0x000: created by the constructor (RenderManager::RenderManager)
     RenderCommand* mLists[20];     // +0x050: objects of each layer
     int mListSizes[20];            // +0x0A0
     CommandBuffer mCommands;       // +0x0F0: memory for the commands of one frame
     Vector2 mUnk0FC;               // +0x0FC, never read
     // +0x104, copied member by member at 0x80301B58; the camera that is drawn. Its view matrix (+0x15C) is passed to
-    // GXLoadPosMtxImm, its frustum (+0x204) is tested by 0x8004FF58.
+    // GXLoadPosMtxImm, its frustum (+0x204) is tested by Frustum::IsInside.
     Camera mCamera;
     int mLayerNo;                  // +0x2F8: index of the layer being drawn
     Scene* mScene;                 // +0x2FC: scene used when the model has none
     SceneCallback mSceneCallback;  // +0x300
     void* mSceneCallbackParam;     // +0x314: second argument for mSceneCallback
     Camera mShadowCamera;          // +0x318: LayerShadow copies its second camera here
-    GXTexObj mDepthRamp;           // +0x50C: depth to brightness (0x800BC618)
+    GXTexObj mDepthRamp;           // +0x50C: depth to brightness (RenderManager::CreateDepthRamp)
     unsigned short* mDepthRampBuffer;  // +0x52C
-    GXTexObj mRampTexObj;          // +0x530: ramp of 256 x 1 pixels (0x800BC468)
+    GXTexObj mRampTexObj;          // +0x530: ramp of 256 x 1 pixels (RenderManager::CreateRampTexture)
     unsigned char* mRampBuffer;    // +0x550: pixels of mRampTexObj if it is set, 0 otherwise
     int mUseReflectionCamera;      // +0x554: mReflectionCamera is used, 1 while the camp menu is open
     Camera mReflectionCamera;      // +0x558
     Texture mFrameBuffer;          // +0x74C: name from its string, "FrameBuffer"
     GXTexObj mDepthTexture;        // +0x77C
     unsigned char* mDepthBuffer;   // +0x79C
-    // +0x7A0: texture matrices, kinds 2, 3, 1, 4 and others of 0x800C0900. An array: its loop of empty constructors
-    // makes the optimiser go over the next loop of the constructor (0x800BC874) once more.
+    // +0x7A0: texture matrices, kinds 2, 3, 1, 4 and others of RenderManager::GetTextureMatrix. An array: its loop of
+    // empty constructors makes the optimiser go over the next loop of the constructor (0x800BC874) once more.
     // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
     Matrix3x4 mTextureMatrices[5];
     int mIsFogSet;                 // +0x890
@@ -273,7 +274,8 @@ public:
     static_vector<DeferredMeshIndex, 4096> mMeshIndices;  // +0x00958
     static_vector<DeferredMeshCommand, 4096> mMeshCommands;  // +0x0895C
     int mReflectionEnabled;                        // +0x54960: enables layer 4, the reflection
-    // +0x54964: selects the point of the camera for 0x800C1424, set while the player hides (0x8036A158)
+    // +0x54964: selects the point of the camera for RenderManager::FindCameraScene, set while the
+    // player hides (0x8036A158)
     int mUseCameraPosition;
 };
 

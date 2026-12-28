@@ -6,7 +6,7 @@
 
 namespace atn {
 
-// Layer "ZPrePass", sizeof 0x5C (allocation in 0x800BC874). Primary vtable 0x80778FD0.
+// Layer "ZPrePass", sizeof 0x5C (allocation in RenderManager::RenderManager). Primary vtable 0x80778FD0.
 class LayerZPrePass : public Layer3D {
 public:
     LayerZPrePass() : Layer3D("ZPrePass", -1, -1, 1) {}

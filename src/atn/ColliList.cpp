@@ -166,7 +166,7 @@ int ColliList::FindSegmentHitsAt(ColliResult* entry, int count, Segment* query, 
     return total;
 }
 
-// Like 0x8004CCA0, but for a line. Inlined in 0x8004ED34, the name is descriptive.
+// Like 0x8004CCA0, but for a line. Inlined in ColliList::FindSegmentHit, the name is descriptive.
 int ColliList::FindHits(ColliResult* entry, int count, Segment* query, unsigned int mask,
                         const ColliBase* ignore, int attribute) {
     ColliAreaCheckInfo position;
@@ -247,7 +247,7 @@ int ColliList::FindSphereHitPosition(Vector3* hit, const Vector3& start, const V
 }
 
 // Flags of a result that come from the attributes of the surface. Some of them also keep the point of the hit.
-// Inlined in 0x8004D388 and 0x8004ED34, the name is descriptive.
+// Inlined in ColliList::FindSphereHit and FindSegmentHit, the name is descriptive.
 static inline unsigned int GetSurfaceFlags(const ColliResult& entry, int isOffline, const Vector3& direction,
                                            Vector3* point) {
     unsigned int flags = 0;

@@ -40,7 +40,7 @@ public:
     void InitDrop(Drop* drop, bool isRandomHeight);
     void Blend(const Rain* from, const Rain* to, float rate);  // 0x800B28F8, name descriptive
     void Update();  // 0x800B2D2C, name descriptive
-    // Inlined in 0x8049CDBC and 0x8049DEE4; the name is descriptive.
+    // Inlined in MapPartsRain::SetTask and MapTask::Query; the name is descriptive.
     void SetCount(int count) { mCount = Clamp(count, 0, 0x1000); }
 
 public:

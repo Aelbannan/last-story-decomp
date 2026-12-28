@@ -87,7 +87,7 @@ CosEditBase::CosEditBase(NewCampTask* parent)
 // 0x801CD184
 CosEditBase::~CosEditBase() {}
 
-// Inlined in 0x801CD210; the name is descriptive.
+// Inlined in CosEditBase::Execute; the name is descriptive.
 inline void CosEditBase::ShowCharas() {
     if (mIsShowWait != 0 && (mCurrentChara == 0 || mCurrentChara->IsQueriedTask()) &&
         (mNextChara == 0 || mNextChara->IsQueriedTask()) && (mPreviousChara == 0 || mPreviousChara->IsQueriedTask())) {

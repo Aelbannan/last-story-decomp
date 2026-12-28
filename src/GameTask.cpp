@@ -313,7 +313,7 @@ static bool UsesNpcManager(int mapType, int mapId, int mapSubId, int chapterNo) 
     return false;
 }
 
-// Inlined in the constructor; the name is descriptive. The same test as 0x8036823C.
+// Inlined in the constructor; the name is descriptive. The same test as GameTask::IsTownMap.
 static bool IsTown(int mapType, int mapId, int mapSubId) {
     if (mapType == MapTask::MAP_TYPE_TOWN) {
         return true;
@@ -572,7 +572,7 @@ GameTask::~GameTask() {
     gPostFxManager->GetMotionBlur()->CreateFrames(2);
 }
 
-// Inlined in 0x80366E54; the name is descriptive. Parameters of a member of the party, 0 if there is none.
+// Inlined in GameTask::Query; the name is descriptive. Parameters of a member of the party, 0 if there is none.
 static const CharaParam* GetPlayerParam(int playerType) {
     const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(playerType));
     if (table != 0) {
@@ -884,7 +884,7 @@ static bool CanPreload(int oldMapType, int mapType, int mapId, int mapSubId) {
     return true;
 }
 
-// Inlined in 0x80368280; the name is descriptive.
+// Inlined in GameTask::Execute; the name is descriptive.
 static bool IsFadeOver(const atn::FadeCommon* fade) {
     return fade->mTime >= fade->mDuration;
 }
@@ -3991,7 +3991,7 @@ void GameTask::SetActionCameraHit(CharaTask* chara, const atn::Vector3& position
     }
 }
 
-// Inlined in 0x803737C0 and 0x803743AC; the name is descriptive.
+// Inlined in GameTask::EndReplay and CloseBattleView; the name is descriptive.
 static void EndBattleView(GameUI* ui) {
     for (int i = 0; i < 6; i++) {
         ui->mReplay.mAnimes[i]->FreezeTask();

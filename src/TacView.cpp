@@ -1191,7 +1191,8 @@ void TacView::ListTargets(int mode) {
     }
 }
 
-// Is an enemy of the type SpecialEnemyBase::TYPE_EM305 in the battle. Inlined in 0x805ABE78, the name is descriptive.
+// Is an enemy of the type SpecialEnemyBase::TYPE_EM305 in the battle. Inlined in TacView::FindCommands,
+// the name is descriptive.
 static inline int HasVampire() {
     for (EnemyTask* enemy = EnemyManager::instance_ != 0 ? EnemyManager::instance_->GetCharaTop() : 0; enemy != 0;
          enemy = enemy->GetNext()) {

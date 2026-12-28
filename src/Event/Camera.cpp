@@ -125,8 +125,8 @@ void Camera::SetTransition(int type, int frames, int curve) {
     mInterpolationCurve = Manager::s_Instance->AddTransCurve(curve);
 }
 
-// Inlined in 0x801157DC. It stands here because the game has GetTarget and SetTarget of atn::Camera at this place
-// (0x80112958, 0x80112960).
+// Inlined in Event::Camera::UpdatePosition. It stands here because the game has GetTarget and SetTarget of atn::Camera
+// at this place (0x80112958, 0x80112960).
 void Camera::FollowTarget(const atn::Vector3& target) {
     if (mFlag.mHasInertia == 1) {
         atn::Vector3 from = GetTarget();

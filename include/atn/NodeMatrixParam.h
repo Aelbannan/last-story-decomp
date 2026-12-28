@@ -48,7 +48,7 @@ struct NodeMatrixParam {
     const ModelNodeVariation* mVariations;                    // +0x10
     unsigned int mVariationNum;                               // +0x14
     ModelBase::NodeCallback mNodeCallback;                    // +0x18
-    ModelBase::NodeCallback mAllNodeCallback;                 // +0x2C: called for every node (0x8009ADA4)
+    ModelBase::NodeCallback mAllNodeCallback;                 // +0x2C: called for every node (atn::CalcNodeMatrix)
     const unsigned int* mNodes;                               // +0x40
     unsigned int mNodeNum;                                    // +0x44
     unsigned int mDoneNum;                                    // +0x48: number of nodes of mNodes that are done

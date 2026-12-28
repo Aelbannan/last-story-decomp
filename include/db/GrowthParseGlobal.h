@@ -6,8 +6,8 @@
 
 namespace db {
 
-// Formula of the growth table; knows one variable besides the numbers. sizeof 0x1C, on the stack in 0x8020F84C,
-// where the constructor is inlined. Primary vtable 0x80783090.
+// Formula of the growth table; knows one variable besides the numbers. sizeof 0x1C, on the stack in
+// db::LoadGrowthCurve, where the constructor is inlined. Primary vtable 0x80783090.
 class GrowthParseGlobal : public atn::ParseTree {
 public:
     GrowthParseGlobal() : mLevel(0) {}

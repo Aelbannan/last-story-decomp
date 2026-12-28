@@ -73,7 +73,7 @@ public:
         PreloadWaitFile(PackFile* pack, LoadCore* core, const char* name, int index)
             : mPack(pack), mCore(core), mName(name), mIndex(index) {}
 
-        PackFile* GetPack() const { return mPack; }  // inlined in 0x8046DD60, the name is descriptive
+        PackFile* GetPack() const { return mPack; }  // inlined in Loader::Execute, the name is descriptive
 
         PackFile* mPack;                  // +0x00
         LoadCore* mCore;                  // +0x04
@@ -81,7 +81,7 @@ public:
         int mIndex;                       // +0x48: number of the file in the archive
     };
 
-    // Is a file in mWaitFiles? Inlined in 0x8046DD60, the name is descriptive.
+    // Is a file in mWaitFiles? Inlined in Loader::Execute, the name is descriptive.
     bool IsWaiting(const LoadCore* core) {
         for (std::list<PreloadWaitFile>::iterator it = mWaitFiles.begin(); it != mWaitFiles.end(); ++it) {
             if (it->mCore == core) {
@@ -117,7 +117,7 @@ public:
     // Archives.
     // 0x8046EF08, name descriptive: adds one to mPreloadPacks
     PackFile* LoadPreloadPack(const char* name, const char* headerName, int wait);
-    void AddFileSystemPack(const char* name, const char* headerName);  // inlined in 0x8046F014, name descriptive
+    void AddFileSystemPack(const char* name, const char* headerName);  // inlined in LoadFileSystem, name descriptive
     void LoadFileSystem();                         // 0x8046F014; the name is in LastWorld_tools.rso
     // 0x8046F2C4, name descriptive: adds the ones of the directory "preload"
     void LoadPreloadPacks();
@@ -130,7 +130,7 @@ public:
     void AddRefs(unsigned int* nameCrcs, unsigned int count);      // 0x8046F8B8, name descriptive
     void ReleaseRefs(unsigned int* nameCrcs, unsigned int count);  // 0x8046F96C, name descriptive
 
-    // Out of line in 0x8046CC90; the names are descriptive.
+    // Out of line in atn::FindFilePath; the names are descriptive.
     int IsAddTypeDirectory() const { return mAddTypeDirectory; }  // 0x8046D184, name descriptive
     int IsUseTestDirectory() const { return mUseTestDirectory; }  // 0x8046D18C, name descriptive
     const char* GetTestDirectory() const { return mTestDirectory.c_str(); }  // 0x8046D194, name descriptive
@@ -143,7 +143,7 @@ public:
     std::list<LoadCore*> mRequests;  // +0x3ECC: files that are being read
     int mDiscFirst;                  // +0x3ED8: files on the disc come before those in the archives
     int mCoreReleased;               // +0x3EDC: set when a core file is no longer referenced
-    D2A_Task* mLoadingTask;          // +0x3EE0: layout of the loading screen (0x8046EC7C)
+    D2A_Task* mLoadingTask;          // +0x3EE0: layout of the loading screen (Loader::CreateLoadingTask)
     int mLoadingScreenTime;          // +0x3EE4: frames for which the loading screen is shown
     int mLoadingSpeedUpWait;         // +0x3EE8: frames until the speed of the loading screen can be raised
     int mBatteryTested;              // +0x3EEC: the batteries were tested
@@ -153,7 +153,7 @@ public:
     std::string mUnk3EFC;            // +0x3EFC, only set by the constructor
     static_string<0x100, char> mTestDirectory;  // +0x3F08: directory whose files replace the others, "/test"
     int mUseTestDirectory;           // +0x4008: look in that directory
-    int mAddTypeDirectory;           // +0x400C: add the directory of the file type to a name (0x8046CC90)
+    int mAddTypeDirectory;           // +0x400C: add the directory of the file type to a name (atn::FindFilePath)
     std::string mOverrideDirectory;  // +0x4010: another directory whose files replace the others
     MindowsScopePtr mMindows;        // +0x401C
     std::list<PackFile*> mPreloadPacks;     // +0x4020: archives that are loaded as a whole

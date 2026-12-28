@@ -8,7 +8,7 @@
 
 namespace gmk {
 
-// sizeof 0x580 (allocation in 0x8042B56C). Vtable 0x8078E770.
+// sizeof 0x580 (allocation in OpenBoard::SetTask). Vtable 0x8078E770.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

@@ -13,7 +13,7 @@ class CharaTask;
 
 namespace gmk {
 
-// sizeof 0x348 (allocation in 0x8043B778). Vtable 0x8078F0C0.
+// sizeof 0x348 (allocation in Chain::SetTask). Vtable 0x8078F0C0.
 // Chain that hangs in the map; the model is it087_00.model.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.

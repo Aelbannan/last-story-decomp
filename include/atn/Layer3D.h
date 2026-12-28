@@ -7,8 +7,8 @@
 
 namespace atn {
 
-// Layers "3D Outline", "3D Object", "3D Alpha", "Effect" and "3D Debug", sizeof 0x5C (allocations in 0x800BC874).
-// Primary vtable 0x8077906C. The name mFlags is descriptive.
+// Layers "3D Outline", "3D Object", "3D Alpha", "Effect" and "3D Debug", sizeof 0x5C (allocations in
+// RenderManager::RenderManager). Primary vtable 0x8077906C. The name mFlags is descriptive.
 class Layer3D : public IRenderLayer {
 public:
     Layer3D(const char* name, int passMask, int flagMask, int flags)

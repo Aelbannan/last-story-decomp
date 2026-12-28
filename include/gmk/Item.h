@@ -34,7 +34,7 @@ public:
 
     void SetupDropItem();
     void SetTargeted();
-    DropItem* GetDropItem() { return mDropItem; }  // inlined in 0x804E9364, name descriptive
+    DropItem* GetDropItem() { return mDropItem; }  // inlined in MP::Manager2::RemoveLeftPlayers, name descriptive
 
 private:
     DropItem* mDropItem;             // +0xF4, child task

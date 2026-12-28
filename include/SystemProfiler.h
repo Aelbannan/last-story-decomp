@@ -4,7 +4,7 @@
 
 #include <revolution/os/OSTime.h>
 
-// Times of the parts of a frame and the used memory, sizeof 0x98. Created by 0x8047A4C8, the parts are measured by main
+// Times of the parts of a frame and the used memory, sizeof 0x98. Created by InitSystem, the parts are measured by main
 // and GameTask. The type name is descriptive.
 // The names of the members are descriptive, unless a comment says something else.
 class SystemProfiler {
@@ -30,7 +30,7 @@ public:
     };
 
     SystemProfiler();           // 0x805A6B58
-    // The start of the game, inlined in 0x80366E54 and GameTask::Execute; the names are descriptive.
+    // The start of the game, inlined in GameTask::Query and GameTask::Execute; the names are descriptive.
     void StartLoad() { mLoad.Start(); }
     void EndLoad() { mLoad.End(); }
     void fn_805A6BD8();         // 0x805A6BD8, empty; called at the start of a frame
@@ -38,10 +38,10 @@ public:
     float GetFps() const;       // 0x805A6D14, name descriptive: frames in one second
 
     Record mFrame;               // +0x00, the whole frame
-    Record mTask;                // +0x18, the tasks
+    Record mTask;                // +0x18
     Record mDraw;                // +0x30, the drawing (callbacks 0x80479998 and 0x804799CC)
-    Record mSound;               // +0x48, the sound
-    Record mLoad;                // +0x60, the start of the game (0x80366E54)
+    Record mSound;               // +0x48
+    Record mLoad;                // +0x60, the start of the game (GameTask::Query)
     float mFrameTime;            // +0x78, mFrame in microseconds
     float mTaskTime;             // +0x7C, mTask
     float mDrawTime;             // +0x80, mDraw

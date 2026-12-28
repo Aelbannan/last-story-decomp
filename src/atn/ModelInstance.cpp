@@ -206,7 +206,8 @@ void ModelInstance::OnBeginSwap(ModelInstance* pInstance, ModelBase* pModel) {
     pInstance->SwapNodeMatrices(pModel);
 }
 
-// Inlined in 0x8009F448 (register use), like 0x8009F444 calls 0x8009F4AC. The name is descriptive.
+// Inlined in ModelInstance::OnEndSwap (register use), like ModelInstance::OnBeginSwap calls
+// ModelInstance::SwapNodeMatrices. The name is descriptive.
 inline void ModelInstance::RestoreNodeMatrices(ModelBase* pModel) {
     Matrix3x4* nodeMtx = pModel->GetPose().mNodeMtx.GetData();
     for (int i = 0; i < pModel->GetPose().mNodeMtx.size(); i++) {

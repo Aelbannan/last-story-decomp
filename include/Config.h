@@ -88,7 +88,7 @@ struct CharaPadData {
     int mGuardButtonFrame;        // +0x4C, frames that the button of the action 7 is held
 };
 
-// Game settings and debug switches. sizeof 0x1144 (allocated by 0x80185AD4).
+// Game settings and debug switches. sizeof 0x1144 (allocated by Config::CreateInstance).
 // The constructor 0x80185B2C writes every member. The debug menu 0x80186520 gives most of them a
 // label and a type; those are named after their label. Switches are ints there, not bools.
 // The names of the nested structs come from the constructors listed in LastWorld_tools.rso.
@@ -186,7 +186,7 @@ public:
         float mAttackMinDamage;       // +0x84
         int mLvBonusEnemyRandOfs;     // +0x88
         int mLvBonusType;             // +0x8C
-        float mLvBonusDamage[11];     // +0x90, by level difference, -5 to 5 (0x80187CC0)
+        float mLvBonusDamage[11];     // +0x90, by level difference, -5 to 5 (Config::GetLvBonusDamage)
         int mUnkBC;                   // +0xBC, only cleared
         int mOverdriveExplosion;      // +0xC0
         int mPlayableVoice;           // +0xC4
@@ -253,7 +253,7 @@ public:
         float mExplsnAddTime;     // +0x48
     };
 
-    // The only constructor name left for 0x80184A64; not in the menu and no user seen.
+    // The only constructor name left for 0x80184A64; not in the menu.
     struct SteeringConfig {
         SteeringConfig();  // 0x80184A64
 
@@ -298,7 +298,7 @@ public:
         int mShowItemName;       // +0x18, also labelled "ShowReleadBar"; lists draw the name of the item
     };
 
-    // Guards of the chase (ChaserGuard.cpp). 0x8020A90C reads it from /boot/chase_param.csv; members are
+    // Guards of the chase (ChaserGuard.cpp). LoadChaseParam reads it from /boot/chase_param.csv; members are
     // named after their column.
     struct ChaseConfig {
         ChaseConfig();  // 0x80184B4C
@@ -418,12 +418,12 @@ public:
 
     // Inline; large functions call the weak copies at 0x800F52F8 and 0x802F0998. The names are descriptive.
     static Config* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
-    float GetCameraRadius() const { return mCameraRadius; }  // inlined in 0x8038E9B0
+    float GetCameraRadius() const { return mCameraRadius; }  // inlined in GameCamera::CheckBirdViewCollision
     int GetEnableMindows() const { return mEnableMindows; }  // weak at 0x8035FBF8
     int GetDrawChara() const { return mDrawChara; }        // inlined in 0x80149A30, the name is descriptive
-    int GetDrawGameInfo() const { return mDrawGameInfo; }  // inlined in 0x8036B7F4, the name is descriptive
+    int GetDrawGameInfo() const { return mDrawGameInfo; }  // inlined in GameTask::Draw, the name is descriptive
     const UIConfig& GetUI() const { return mUI; }              // 0x803D6F60, weak
-    // Both inlined in 0x803BD79C; the names and the reference are in LastWorld_tools.rso.
+    // Both inlined in ConfigSaveData::Load; the names and the reference are in LastWorld_tools.rso.
     const PlayerConfig& GetPlayerConfig() const { return mPlayer; }
     void SetPlayerConfig(const PlayerConfig& player) { mPlayer = player; }
     PlayerConfig& GetPlayer() { return mPlayer; }              // 0x801231B0, weak
@@ -521,8 +521,8 @@ public:
     SurroundConfig mSurround;         // +0x454
     UIConfig mUI;                     // +0x470
     CharaPadData mKeyInput;           // +0x48C
-    const ChaseConfig& GetChase() const { return mChase; }  // inlined in 0x8017F118, name descriptive
-    // Inlined in 0x8020A90C, the names are descriptive.
+    const ChaseConfig& GetChase() const { return mChase; }  // inlined in ChaserGuard::UpdateLost, name descriptive
+    // Inlined in LoadChaseParam, the names are descriptive.
     ChaseConfig& GetChase() { return mChase; }
     ChaseNpcConfig& GetChaseNpc() { return mChaseNpc; }
     ChaseConfig mChase;               // +0x4DC

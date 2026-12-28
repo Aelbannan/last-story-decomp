@@ -8,7 +8,8 @@
 #include "atn/Vector3.h"
 
 // Model of a weapon or a piece of armour that follows one node of a character's model. sizeof 0x3F8
-// (allocated by 0x801371AC). The class name is in the RTTI at 0x8074B770; the method names are descriptive.
+// (allocated by CharaTask::ParseModelFile). The class name is in the RTTI at 0x8074B770; the
+// method names are descriptive.
 class EquipItemData {
 public:
     enum State {

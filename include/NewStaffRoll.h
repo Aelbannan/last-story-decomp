@@ -31,7 +31,7 @@ public:
         atn::static_string<128, wchar_t> mText; // +0x10
     };
 
-    // Inlined at 0x8048FE88; the name is descriptive.
+    // Inlined in Event::Manager::CreateStaffRoll; the name is descriptive.
     static NewStaffRoll* SetTask(atn::Task* parent) {
         return new (MEMORY_TAG_1, "", "", 0) NewStaffRoll(parent);
     }
@@ -53,7 +53,7 @@ public:
     float mStopTime;                // +0x5C, 0x805310E0
     float mEndTime;                 // +0x60, 0x805310E4: frames after the end
     atn::LH_Binary mFile;           // +0x64, constructed at 0x805310E8
-    atn::SimpleArray<Line> mLines;  // +0x6C, freed at 0x805312D0, elements destroyed by 0x805311DC
+    atn::SimpleArray<Line> mLines;  // +0x6C, freed at 0x805312D0, elements destroyed by NewStaffRoll::Line::~Line
     int mDrawOff;                   // +0x74, debug label "DrawOff"
     atn::MindowsScopePtr mMindows;  // +0x78, destroyed at 0x805312C4
     atn::Texture mLogoTexture;  // +0x7C, constructed at 0x80531110: file "ui_logo_nm.texture"

@@ -6,7 +6,7 @@
 
 namespace atn {
 
-// Layer "2D 3D Object", sizeof 0x5C (allocation in 0x800BC874). Primary vtable 0x80778F90.
+// Layer "2D 3D Object", sizeof 0x5C (allocation in RenderManager::RenderManager). Primary vtable 0x80778F90.
 class Layer2D3D : public Layer3D {
 public:
     Layer2D3D() : Layer3D("2D 3D Object", -1, -1, 0) {}

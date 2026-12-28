@@ -65,7 +65,8 @@ public:
         QUESTION_TOO_MUCH_MONEY = 5
     };
 
-    // Bought item with a mNewMarkNo, sizeof 0x8. Added by 0x805849EC, no reader is known. The type name is descriptive.
+    // Bought item with a mNewMarkNo, sizeof 0x8. Added by ShopBase::BuyItem, no reader is known. The
+    // type name is descriptive.
     struct BoughtItem {
         int mItemId;  // +0x00, id of the item that was bought
         int mUnk04;  // +0x04, ShopItem::mNewMarkNo, never read
@@ -105,9 +106,9 @@ public:
     struct OwnedItem : public ListItem {
         int mIsKnown;            // +0x48, 0: an unappraised weapon (Inventory::GetUnappraisedItemId)
         int mUnappraisedIndex;   // +0x4C, index of the unappraised weapon, else -1
-        int mCanSell;            // +0x50, 0: it cannot be sold (0x80211648)
-        const db::Item* mItem;   // +0x54, the item
-        int mItemIndex;          // +0x58, index of the item (0x8021150C)
+        int mCanSell;            // +0x50, 0: it cannot be sold (CanSell)
+        const db::Item* mItem;   // +0x54
+        int mItemIndex;          // +0x58, index of the item (GetItemIndex)
     };
 
     ShopBase(atn::Task* parent, int shopType, int shopNo, int town);
@@ -139,9 +140,9 @@ public:
     void HideLayouts();                              // 0x80580DE4, name descriptive
     void DrawMarketPrice(int id);                    // 0x8058100C, name descriptive
     void DrawEquipDetails(int id);                   // 0x805811E0, name descriptive
-    void SetHelpText(int id, int isKnown);           // 0x80581574, name descriptive: help text
+    void SetHelpText(int id, int isKnown);           // 0x80581574, name descriptive
     void SetCountRow(int row);                       // 0x80581664, name descriptive: shows the number in this line
-    void DrawCount();                                // 0x80581678, name descriptive: draws it
+    void DrawCount();                                // 0x80581678, name descriptive
     // 0x80581820 and 0x80581968: show or hide a message and a question; no: number of the text
     void ShowMessage(int show, int no, const wchar_t* name);  // 0x80581820, name descriptive
     void ShowQuestion(int show, int no, int cancel);  // 0x80581968, name descriptive
@@ -155,15 +156,15 @@ public:
     void MoveListCursorScroll(int loop);             // 0x8058480C, name descriptive: the same with scrolling
     int CheckBuy(ShopItem* item);              // 0x80584830, name descriptive: message why it cannot be bought, or 0
     int GetBuyNumMax(ShopItem* item);          // 0x805848E4, name descriptive: how many can be bought, at least 1
-    void BuyItem(ShopItem* item, int num);     // 0x805849EC, name descriptive: buys
-    void SellItem(OwnedItem* item, int num);   // 0x80584D7C, name descriptive: sells
+    void BuyItem(ShopItem* item, int num);     // 0x805849EC, name descriptive
+    void SellItem(OwnedItem* item, int num);   // 0x80584D7C, name descriptive
     // 0x80584DDC, name descriptive: price at which the shop buys an item. The factors are for all, for normal items and
     // for items of the market; isKnown: 0 for an unappraised weapon.
     int GetSellPrice(const db::Item* item, int isKnown, float rate, float itemRate, float marketRate);
     // 0x80584F48, name descriptive: price of appraising a weapon, which is also its price unappraised
     int GetUnappraisedWeaponPrice(const db::Item* item, float rate);
 
-    atn::Task* mParentTask;                        // +0x48, the parent
+    atn::Task* mParentTask;                        // +0x48
     int mShopType;                                 // +0x4C, shop type, the second constructor argument
     int mShopNo;                                   // +0x50, 0x8057F2D4: print format "shop_%02d_%02d.csv"
     int mTown;                                     // +0x54, 0x8057F2D8: print format "ui_shop_town%02d_op"
@@ -179,7 +180,7 @@ public:
     atn::D2A_Task* mCampInfo2;                     // +0x80, /data/d2anime/camp_info2.d2a
     int mIsQuestionOpen;                           // +0x84, 0x8057F31C: mCampInfo2 is open
     int mQuestion;                                 // +0x88, number of the question, -1 for none
-    int mQuestionCursor;                           // +0x8C, 0x8057F320: cursor of the question
+    int mQuestionCursor;                           // +0x8C, 0x8057F320
     atn::D2A_Task* mMaterialContent2;              // +0x90, /data/d2anime/shop_material_content2.d2a
     atn::D2A_Task* mMaterialContent3;              // +0x94, /data/d2anime/shop_material_content3.d2a
     // +0x98, loop to 2 at 0x8057F558: file shop_upgrade_skill_list.d2a
@@ -192,7 +193,7 @@ public:
     atn::D2A_Task* mMaterialNoitem;                  // +0xD8, /data/d2anime/shop_material_noitem.d2a
     int mSellCursor;                                 // +0xDC, 0x8057F324: cursor in mSellItems
     int mSellTop;                                    // +0xE0, 0x8057F328: first visible line of mSellItems
-    int mState;                                      // +0xE4, 0x8057F32C, the state
+    int mState;                                      // +0xE4, 0x8057F32C
     int mLastState;                                  // +0xE8, 0x8058BBD0, the state before
     int mOpenStep;                                   // +0xEC, 0x8057F330: step of UpdateOpen
     int mUnkF0;                                      // +0xF0, 0x8057F334, only cleared

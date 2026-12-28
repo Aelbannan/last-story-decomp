@@ -16,7 +16,7 @@ class ModelInstance;
 
 namespace gmk {
 
-// sizeof 0x118 (allocation in 0x8041DDE4). Vtable 0x8078DEF0.
+// sizeof 0x118 (allocation in ArenaFloor::SetTask). Vtable 0x8078DEF0.
 // Floor of the arena; its pieces are models, buildings, and gimmicks that move together.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
@@ -35,7 +35,7 @@ public:
     // sizeof 0x14. Constructor 0x8041E23C.
     struct Piece {
         Piece() : mType(MapPartsBase::TYPE_MODEL), mPosition(0.0f, 0.0f, 0.0f) {}
-        atn::Model* GetModel() const { return mModel; }  // inlined in 0x8041E480, name is descriptive
+        atn::Model* GetModel() const { return mModel; }  // inlined in ArenaFloor::MovePieces, name is descriptive
 
         int mType;  // +0x00, MapPartsBase::mType (0, 4, or 5)
         union {
@@ -70,7 +70,7 @@ public:
     void SetMapEffects(int start);  // 0x8041E7E4, name descriptive: starts or stops the effects of the map
 
 private:
-    MapTask* mMapTask;                // +0xF4, returned by 0x8049D68C
+    MapTask* mMapTask;                // +0xF4, returned by MapTask::SetTask
     atn::Vector3 mOffset;             // +0xF8
     float mMoveTime;                  // +0x104, csv OFFSET
     float mMoveFrame;                 // +0x108

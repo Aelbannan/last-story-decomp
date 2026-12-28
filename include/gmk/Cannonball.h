@@ -17,7 +17,7 @@ namespace gmk {
 
 class DropItem;
 
-// sizeof 0x528 (allocation in 0x803F9F34). Vtable 0x8078CE90.
+// sizeof 0x528 (allocation in Cannonball::SetTask). Vtable 0x8078CE90.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -55,13 +55,13 @@ public:
     void Explode(const atn::Vector3& pos, CharaTask* attacker, int ignoreTargetType);  // 0x803FB870, name descriptive
     void TriggerExplosion(const atn::Vector3& pos);  // 0x803FBC34, name descriptive
 
-    // inlined in 0x80151448, weak at 0x803FAE84, the name is descriptive
+    // inlined in CharaTask::ApplyDamage, weak at 0x803FAE84, the name is descriptive
     void SetUserPlayerId(int playerId) { mUserPlayerId = playerId; }
 
     static Cannonball* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9F34
 
     unsigned char GetUserPlayerId() const { return mUserPlayerId; }  // inlined in 0x804EB938, the name is descriptive
-    // inlined in 0x804EB938, the name is descriptive
+    // inlined in MP::Manager2::OnEvent, the name is descriptive
     void SetPendingMessage(int pendingMessage) { mPendingMessage = pendingMessage; }
 
 private:

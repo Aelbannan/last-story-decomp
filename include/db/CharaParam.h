@@ -13,7 +13,7 @@ struct Skill;
 
 // Record of chara_param.csv, sizeof 0x13C. Constructor 0x8020A3EC, parser 0x80209960. The class
 // name is in LastWorld_tools.rso (without the namespace), the names of the members are descriptive. The first
-// 0xC0 bytes are the block that 0x8012C6D4 copies into CharaStatusBase.
+// 0xC0 bytes are the block that CharaStatus::CalcLevelParam copies into CharaStatusBase.
 struct CharaParam : public CharaParamBase {
     // Values of mJob: "cX", "cF", "cM", "cH", "cA". Names from the tests IsJobFighter, IsJobMagic, IsJobHeal and
     // IsJobArcher of CharaStatus.
@@ -58,7 +58,7 @@ struct CharaParam : public CharaParamBase {
         JOB_TYPE_ATTACK_MAGIC = 3,
         JOB_TYPE_HEAL_MAGIC = 4
     };
-    // 0x8020A3EC, inlined in 0x8013354C.
+    // 0x8020A3EC, inlined in CharaStatus::AddExp.
     CharaParam()
         : mNameCrc(0), mWeakPointMessageId(0), mGrowthCurveId(6), mExp(0), mTreasureId(0), mAttribute(0), mRace(0),
           mJob(JOB_NONE), mSex(0),
@@ -99,7 +99,7 @@ namespace db {
 // Record of chara_id_table_xx.u16, sizeof 0x30. Parser 0x80208BE8. LastWorld_tools.rso has the class
 // name with its namespace.
 struct CharaIdTable {
-    int mCharaId;               // +0x00, "xxNNN_NN": NNN * 100 + NN (0x80209184)
+    int mCharaId;               // +0x00, "xxNNN_NN": NNN * 100 + NN (GetCharaIdFromName)
     const wchar_t* mName;       // +0x04
     const wchar_t* mShortName;  // +0x08, replaced by mName unless the language is Japanese
     char* mDebugName;           // +0x0C
@@ -108,7 +108,7 @@ struct CharaIdTable {
     char* mMotionName;          // +0x18
     char* mMotCmdName;          // +0x1C
     char* mExtName;             // +0x20
-    int mSpecialType;           // +0x24, result of 0x805A52F8 for the text of the column
+    int mSpecialType;           // +0x24, result of SpecialEnemyBase::FindTypeByName for the text of the column
     char* mVoiceName;           // +0x28
     int mFaceNo;                // +0x2C
 };
@@ -170,7 +170,7 @@ struct HateParam {
 
 namespace db {
 
-// Record of ai_table.csv, sizeof 0x90. Parser 0x80204958; 0x80313544 copies a whole one. The name is in
+// Record of ai_table.csv, sizeof 0x90. Parser 0x80204958; Em315Coffin::Em315Coffin copies a whole one. The name is in
 // LastWorld_tools.rso, assigned by its use, like CharaIdTable for chara_id_table.csv.
 struct AITable {
     // Values of mJob, 0 if the column is empty. The names are descriptive, from the script names of the records with

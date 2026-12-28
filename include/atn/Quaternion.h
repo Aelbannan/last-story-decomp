@@ -44,7 +44,8 @@ public:
     float w;  // +0x0C
 };
 
-// The next two are inlined in 0x801151A4; the names are descriptive. The product turns by a first and then by b.
+// The next two are inlined in Event::Camera::UpdateFirstPerson; the names are descriptive. The product turns
+// by a first and then by b.
 inline Quaternion operator*(const Quaternion& a, const Quaternion& b) {
     Quaternion result;
     PSQUATMultiply((const ::Quaternion*)&b, (const ::Quaternion*)&a, (::Quaternion*)&result);
@@ -65,7 +66,7 @@ inline Quaternion RotQuaternionX(float angle) {
     return result;
 }
 
-// The same rotation as EulerMatrix (inlined twice at 0x8047C1D8). The name is descriptive.
+// The same rotation as EulerMatrix (inlined twice in Event::TurnDirection). The name is descriptive.
 inline Quaternion EulerQuaternion(float x, float y, float z) {
     float sinZ, sinY, sinX;
     float cosZ, cosY, cosX;

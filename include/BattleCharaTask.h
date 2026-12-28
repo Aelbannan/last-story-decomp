@@ -46,13 +46,13 @@ public:
         NextActionCommand(int command = 0)  // with a command at 0x80252D6C and 0x802541A4
             : mCommand(command), mNextCommand(COMMAND_NONE), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f),
               mArgument(0) {}
-        NextActionCommand(int command, int state)  // inlined in 0x8011CD84
+        NextActionCommand(int command, int state)  // inlined in PickData::SetState
             : mCommand(command), mNextCommand(COMMAND_NONE), mDelay(0), mTime(150), mPosition(0.0f, 0.0f, 0.0f),
               mArgument(state) {}
 
-        short mCommand;       // +0x00, command, 0 to 14
+        short mCommand;       // +0x00
         short mNextCommand;   // +0x02, command that follows
-        int mDelay;           // +0x04, delay
+        int mDelay;           // +0x04
         int mTime;            // +0x08, initially 150
         atn::Vector3 mPosition;  // +0x0C
         int mArgument;        // +0x18, skill id, or the state of the pick (command 12)
@@ -100,7 +100,7 @@ public:
     void CalcShotPosition(atn::Vector3& position, atn::Vector3& direction, int fromArms);
     void ExecActionModeNpc();  // 0x800E9ED8, name descriptive: ExecActionMode of the other characters
     void UpdateDeadTime();  // 0x800EAECC, name descriptive
-    void AttackAITarget(int skillId);                    // 0x800EB270, name descriptive: attacks the target of the AI
+    void AttackAITarget(int skillId);                    // 0x800EB270, name descriptive
     void Die();                                          // 0x800EB49C, only calls SetDead, name descriptive
     void ExecAiShoot();  // 0x800EB4AC, name descriptive
     void AddDefeatExp();  // 0x800EB7A0, name descriptive: experience shown and added when an enemy dies, 30 calls
@@ -128,16 +128,16 @@ public:
         return mUseHateLinePosition ? mHateLinePosition : mColliCapsule.GetEnd();
     }
     float GetInfoDistanceRate() const { return mInfoDistanceRate; }      // 0x803D717C, weak
-    // inlined in 0x804DE888, whose registers need it
+    // inlined in MP::Manager2::CreateGameTask, whose registers need it
     void SetIsComPlayer(int isComPlayer) { mIsComPlayer = isComPlayer; }
     int GetIsComPlayer() const { return mIsComPlayer; }  // 0x802A409C
     void SetTargetMode(int targetMode) { mTargetMode = targetMode; }                 // 0x80339F74
     // 0x800F7FF8
     float GetHateLineRadius() const { return mUseHateLinePosition ? mHateLineRadius : mCollisionRadius; }
-    float GetInfoOffsetY() const { return mInfoOffsetY; }  // inlined in 0x803E5200
+    float GetInfoOffsetY() const { return mInfoOffsetY; }  // inlined in GameUI::SetHateMarkPosition
 
-    // Inlined in 0x800E589C and 0x800E9ED8, the names are descriptive. The frame at which the attack motion ends its
-    // hit, and the slower motion after a guarded attack.
+    // Inlined in BattleCharaTask::ExecActionMode and ExecActionModeNpc, the names are descriptive. The frame at which
+    // the attack motion ends its hit, and the slower motion after a guarded attack.
     float GetAttackEndFrame() const {
         switch (mModel.GetMotionNo(0)) {
         case 344:
@@ -171,20 +171,20 @@ public:
 
     // The names of the members are descriptive, except where the comment gives a text of the game.
     int mNextAttackTime;                   // +0x1424, timer
-    CharaTask* mAttractChara;              // +0x1428, stored by 0x800E2FE0, read by 0x800E7F04
+    CharaTask* mAttractChara;              // +0x1428, stored by ExecuteChara, read by CheckAttractHateButton
     int mUnk142C;                          // +0x142C, set to 0 by the constructor, only cleared
     int mAttractHateWait;                  // +0x1430, timer, starts at Config mCoolDownFrame
     int mDeadTime;                         // +0x1434, frames until the end after SetDead (30)
     GimmickCommon* mGimmick;               // +0x1438, from GimmickCommon::SetTask, deleted by the destructor
     int mHideSideWait;                     // +0x143C, frames until it may look out of the wall again
-    CharaTask* mLastTarget;                // +0x1440, last target found by 0x800E7214
-    atn::Vector3 mNextAttackPosition;      // +0x1444, not set by the constructor (0x800E589C)
+    CharaTask* mLastTarget;                // +0x1440, last target found by BattleCharaTask::FindLockOnTarget
+    atn::Vector3 mNextAttackPosition;      // +0x1444, not set by the constructor
     int mReviveTime;                       // +0x1450, counter
     int mTargetMode;                       // +0x1454, TARGET_MODE_
     float mInfoDistanceRate;               // +0x1458, initially 1.0
     int mSkillPackNo;                      // +0x145C, index in CharaStatus::mSkillPacks
     int mUnk1460;                          // +0x1460, only cleared
-    const gs::WarpPoint* mMagicPoint;  // +0x1464, option "magicPointId=" of the scene point (0x800EC204)
+    const gs::WarpPoint* mMagicPoint;  // +0x1464, option "magicPointId=" of the scene point (GameScene::FindPoint)
     int mUnk1468;                          // +0x1468, never used
     int mSpecialType;                      // +0x146C, id
     NextActionCommand mNextAction;         // +0x1470

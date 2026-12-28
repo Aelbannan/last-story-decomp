@@ -29,16 +29,17 @@ public:
     virtual void Draw();         // slot 3, 0x80180ADC
 
     static ChaserNpc* GetInstance();  // 0x8018059C
-    // inlined in 0x8013CB68, name descriptive
+    // inlined in CharaTask::MoveWithTurn, name descriptive
     bool IsPushable() const {
         return mState != STATE_WAIT && mState != STATE_RUN;
     }
-    int GetState() const { return mState; }  // inlined in 0x8013CB68, name descriptive
+    int GetState() const { return mState; }  // inlined in CharaTask::MoveWithTurn, name descriptive
 
     void SetState(int state);    // 0x8018161C
     void Start();                // 0x8018120C, state 1
     void Move();                 // 0x80181284, state 3
-    // Inlined in 0x803A5A8C, the name is descriptive: number of the next point, 0 if there is none.
+    // Inlined in GameEventScript::ExecComGetChaseInfo, the name is descriptive: number of the next
+    // point, 0 if there is none.
     int GetPoint() const { return mPointIndex >= 0 ? mPoints[mPointIndex] : 0; }
 
 private:
@@ -52,14 +53,14 @@ private:
 
     static ChaserNpc* sInstance;  // 0x8087F090
 
-    int mState;                  // +0x14B0, 0 to 5
+    int mState;                  // +0x14B0
     std::vector<int> mPoints;    // +0x14B4, numbers of the points of the route
     int mPointIndex;             // +0x14C0, index into mPoints, -1 if none
     float mSpeed;                // +0x14C4, speed; the debug text prints it after "V"
     int mRunFrame;               // +0x14C8, frames in state 3, counted down in state 1
-    int mLostFrame;              // +0x14CC, frames without a clear line to the player (0x8018128C)
+    int mLostFrame;              // +0x14CC, frames without a clear line to the player (ChaserNpc::UpdateRun)
     int mCatchRestFrame;         // +0x14D0, frames until the next catch is possible, counts down
-    atn::Matrix3x4 mCatchMtx;    // +0x14D4, place 5 units behind the player in state 4 (0x8018161C);
+    atn::Matrix3x4 mCatchMtx;    // +0x14D4, place 5 units behind the player in state 4 (ChaserNpc::SetState);
                                  //          not set by the constructor
 };
 

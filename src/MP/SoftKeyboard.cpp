@@ -75,7 +75,7 @@ static wchar_t GetKeyCode(int row, int column) {
     }
 }
 
-// Inlined in 0x80505084, the name is descriptive.
+// Inlined in MP::SoftKeyboard::Draw, the name is descriptive.
 static inline const wchar_t* GetKeyText(int index) {
     int language = atn::GetLangType();
     if (language == 3) {
@@ -343,7 +343,7 @@ void SoftKeyboard::OnMove(int oldRow, int oldColumn, const Key& oldKey, int row,
     PlaySystemSe(3);
 }
 
-// Inlined in 0x80505974, the name is descriptive.
+// Inlined in MP::SoftKeyboard::OnFinish, the name is descriptive.
 static inline bool IsBlank(const wchar_t* text) {
     if (wcslen(text) == 0) {
         return true;

@@ -7,7 +7,7 @@ namespace atn {
 class Model;
 class Motion;
 
-// sizeof 0x10 (element stride in 0x800977F0). The name is from the RSO.
+// sizeof 0x10 (element stride in Model::CreateMotionBuffers). The name is from the RSO.
 // Member names without a source in their comment are descriptive.
 class MotionDBHandle {
 public:

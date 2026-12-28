@@ -46,7 +46,7 @@ public:
     // Arguments of one 0x8014F4FC call (nested type name from the RSO).
     struct Equipment {
         Equipment(int category, int number) : mCategory(category), mNumber(number) {}
-        // inlined in 0x80543F64
+        // inlined in std::vector<Event::Actor::Equipment>::vector
         Equipment(const Equipment& other) : mCategory(other.mCategory), mNumber(other.mNumber) {}
 
         int mCategory;  // +0x00
@@ -125,7 +125,7 @@ public:
     // 0x8000DB24, name descriptive: character of the map with this number
     void SetMapChara(Sequence* owner, int type, int no);
     void SetEventChara(Sequence* owner, int type, int charaId);  // 0x8000E474, name descriptive: character "ev"
-    void SetGimmick(int id, int no);                             // 0x8000E5D0, name descriptive: gimmick
+    void SetGimmick(int id, int no);                             // 0x8000E5D0, name descriptive
     void SetModel(Sequence* owner, int id);                      // 0x8000E6B0, name descriptive: model of the sequence
     void SetDummy(Sequence* owner, int id);                      // 0x8000E7B8, name descriptive: dummy of the sequence
 
@@ -134,14 +134,14 @@ public:
     void SaveState();
     void RestoreState();  // 0x8000FAE8, name descriptive: puts the saved state back
 
-    void SetPosition(const atn::Vector3& position);  // 0x8001011C, name descriptive: sets the position
-    atn::Vector3 GetPosition() const;                // 0x80010374, name descriptive: position
-    void SetRotation(const atn::Vector3& rotation);  // 0x80010490, name descriptive: sets the rotation
-    atn::Vector3 GetRotation() const;                // 0x80010B68, name descriptive: rotation
+    void SetPosition(const atn::Vector3& position);  // 0x8001011C, name descriptive
+    atn::Vector3 GetPosition() const;                // 0x80010374, name descriptive
+    void SetRotation(const atn::Vector3& rotation);  // 0x80010490, name descriptive
+    atn::Vector3 GetRotation() const;                // 0x80010B68, name descriptive
     // Hangs it on the matrix of a node.
     // 0x8001122C, name descriptive
     void SetParentMatrix(const atn::Matrix3x4* parent, int useTranslation, int useRotation, atn::Matrix3x4& local);
-    atn::Vector3 GetDirection() const;   // 0x800112E0, name descriptive: direction
+    atn::Vector3 GetDirection() const;   // 0x800112E0, name descriptive
     void SetRotationY(float angle);      // 0x80011420, name descriptive: sets the rotation about y
     float GetRotationY() const;          // 0x80011964, name descriptive: rotation about y
     static unsigned int GetProtectorPartNum();  // 0x800119B8, name descriptive: size of CharaTask::mProtectorParts
@@ -156,15 +156,15 @@ public:
     void SetStandardMotion(int index, int loop, int blend, float speed, float frame);  // 0x80012054, name descriptive
     // 0x800121F0, name descriptive: fits the speed of a motion to that of the way
     void FitMotionSpeed(float speed, int motionNo);
-    void EndMotion(int part, int motionNo, int blend);  // 0x80012294, name descriptive: ends a motion
+    void EndMotion(int part, int motionNo, int blend);  // 0x80012294, name descriptive
     void SetRefMatrix(int useMotionMove);  // 0x80012540, name descriptive: "ref_matrix" of "actor.motion"
     void SetVisible(int visible);  // 0x8001256C, name descriptive
     void SetCollision(int enable);                   // 0x800125C8, name descriptive: collision of the character
     const atn::ColliBase* GetColli() const;  // 0x8001260C, name descriptive: the collision capsule of its character
-    void SetModelEffect(int play);                   // 0x80012638, name descriptive: effects of the model
-    void SetGimmickState(int state, int force);      // 0x8001268C, name descriptive: state of the gimmick
+    void SetModelEffect(int play);                   // 0x80012638, name descriptive
+    void SetGimmickState(int state, int force);      // 0x8001268C, name descriptive
     void SetMotionCommand(int enable);               // 0x8001271C, name descriptive: effects of the motions
-    void SetMotionSound(int enable);                 // 0x80012774, name descriptive: sounds of the motions
+    void SetMotionSound(int enable);                 // 0x80012774, name descriptive
     int HasEquipment(int category, int number) const;  // 0x800127CC, name descriptive: has the character such a weapon
     void Equip(int category, int number);            // changes the weapon
     void ChangeProtector(int kind, const char* name);  // not in the game; the name is descriptive
@@ -180,7 +180,7 @@ public:
     void SetHeadingRotation(const atn::Vector3& rotation, float speed);  // 0x80012CBC, name descriptive: turns the head
     // 0x80012CE4, name descriptive: the same to a position
     void SetHeadingPosition(const atn::Vector3& position, float speed);
-    void EndHeading(float speed);                                        // 0x80012D0C, name descriptive: ends it
+    void EndHeading(float speed);                                        // 0x80012D0C, name descriptive
     // Turns the eyes to a node of another actor. offset turns the result once more.
     // 0x80012D34, name descriptive
     void LookAt(const Actor* target, unsigned int nodeId, const atn::Vector3& position, int isAngle,
@@ -190,21 +190,21 @@ public:
     void SetEyesPosition(const atn::Vector3& position, float speed);
     // 0x80013508, name descriptive: or to a node
     void SetEyesNode(const atn::Matrix3x4* matrix, const atn::Vector3& offset, float speed);
-    void EndEyes(float speed);                                        // 0x80013530, name descriptive: ends it
+    void EndEyes(float speed);                                        // 0x80013530, name descriptive
     void ResetMaterials();  // 0x80013558, name descriptive: puts the colours and the visibility of the materials back
 
     int GetState() const { return mState; }  // 0x80551E90, name descriptive
-    // Inlined in 0x80011E98; the name is descriptive.
+    // Inlined in Event::Actor::SetFacialMotion; the name is descriptive.
     CharaTask* GetCharaObject() const;
-    // Inlined in 0x8000FAE8; the names are descriptive.
+    // Inlined in Event::Actor::RestoreState; the names are descriptive.
     unsigned int GetSavedFreeze() const { return mFlag.mSavedFreeze; }
-    // Inlined in 0x8010DD34, which reads the word again for each one; the names are descriptive.
+    // Inlined in Event::BehaviorFollow::Update, which reads the word again for each one; the names are descriptive.
     unsigned int GetHasArrived() const { return mFlag.mHasArrived; }
     void SetHasArrived(unsigned int value) { mFlag.mHasArrived = value; }
-    // Inlined in 0x8000F1EC, which reads the word again after it; the name is descriptive.
+    // Inlined in Event::Actor::SaveState, which reads the word again after it; the name is descriptive.
     unsigned int GetIsUnused() const { return mFlag.mIsUnused; }
     unsigned int GetSavedMotionEffect() const { return mFlag.mSavedMotionEffect; }
-    // Its object is a CharaTask. Inlined in 0x804881B8 and 0x80488534; the name is descriptive.
+    // Its object is a CharaTask. Inlined in Event::Manager::PauseSounds and ResumeSounds; the name is descriptive.
     bool IsChara() const { return mState == STATE_CHARA || mState == STATE_PLAYER; }
 
     // Weak functions of ActionActor.cpp.
@@ -218,7 +218,7 @@ public:
     atn::Vector3 GetPathPosition(float rate) { return mPath.GetPosition(rate); }  // 0x80552030, name descriptive
     void SetDirection(const atn::Vector3& direction);  // 0x805521DC, name descriptive: turns it into the direction
 
-    // Inlined in 0x8000EE8C, the name is descriptive.
+    // Inlined in Event::Actor::Update, the name is descriptive.
     int IsLoadingProtector() const;
 
     // Inlined in ActionActor.cpp; the names are descriptive.
@@ -287,7 +287,7 @@ public:
         mNodeRotations.push_back(vector);
     }
 
-    Flag mFlag;                             // +0x018, saved by 0x8000F1EC
+    Flag mFlag;                             // +0x018, saved by Event::Actor::SaveState
     Data mData;                             // +0x01C
     int mState;                             // +0x020
     Backup mSavedState;                     // +0x024

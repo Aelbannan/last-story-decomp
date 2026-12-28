@@ -6,7 +6,7 @@
 
 namespace atn {
 
-// Bone that is moved by a force from outside. sizeof 0x78 (allocation in 0x800973C0, type 1),
+// Bone that is moved by a force from outside. sizeof 0x78 (allocation in Model::AddPBone, type 1),
 // constructor 0x800A8BE4, primary vtable 0x80778BB8.
 class PBoneOutForce : public PBoneBasic {
 public:

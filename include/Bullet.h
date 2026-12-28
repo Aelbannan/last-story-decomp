@@ -26,7 +26,7 @@ struct BulletParam {
     BulletParam() : mForce(0.1f), mEff(0), mExplodeEfp(0), mWaitFrame(0), mDistanceMax(0.0f), mExplodeScale(1.0f) {}
 
     float mForce;                     // +0x00
-    const atn::EffFile* mEff;         // +0x04, played by 0x8010F018 while the bullet flies, may be null
+    const atn::EffFile* mEff;         // +0x04, played by Bullet::ShootMain while the bullet flies, may be null
     const atn::EfpFile* mExplodeEfp;  // +0x08, tested only (0x801109C8)
     const db::Skill* mSkill;          // +0x0C
     int mWaitFrame;                   // +0x10, frames until it flies
@@ -99,11 +99,11 @@ public:
     // The same with only the type of the owner.
     void ShootFromType(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                        int ownerType, int hitId, unsigned int flags, float speed);  // 0x8010EFF0, name descriptive
-    void PlayBulletEffect(const BulletParam& param);  // 0x8010F26C, name descriptive: plays the effect of the bullet
+    void PlayBulletEffect(const BulletParam& param);  // 0x8010F26C, name descriptive
     void StopBulletEffect();                     // 0x8010F41C, name descriptive: ends its effects
 
     BulletParam GetParam() const { return mParam; }  // inlined at 0x80196A98, the name is descriptive
-    // Inlined at 0x8018D840, the names are descriptive.
+    // Inlined in chr::ControlHitBackBullet::Execute, the names are descriptive.
     const atn::Vector3& GetPosition() const { return mPosition; }
     CharaTask* GetOwner() const { return mOwner; }
     bool IsUsed() const { return (mFlags & FLAG_USED) == FLAG_USED; }  // inlined at 0x801010A0, the name is descriptive
@@ -114,13 +114,13 @@ public:
     void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }
     float GetDistance() const { return mDistance; }
 
-    // Inlined in 0x80101340, the names are descriptive.
-    void ClearEnded() {  // inlined in 0x800F3EF4, name descriptive
+    // Inlined in BattleTask::CountHitBullets, the names are descriptive.
+    void ClearEnded() {  // inlined in BattleTask::Execute, name descriptive
         if (IsEnded()) {
             mFlags &= ~FLAG_ENDED;
         }
     }
-    // Inlined in 0x804096D4 and 0x800F3EF4, the names are descriptive.
+    // Inlined in gmk::DropItem::Execute and BattleTask::Execute, the names are descriptive.
     bool IsEnded() const { return (mFlags & FLAG_ENDED) == FLAG_ENDED; }  // name descriptive: flag that only End sets
     bool IsBounced() const { return (mFlags & FLAG_BOUNCED) == FLAG_BOUNCED; }  // name descriptive
     bool IsHit() const { return (mFlags & FLAG_HIT) == FLAG_HIT; }
@@ -151,12 +151,12 @@ protected:
     atn::Matrix3x4 mMatrix;      // +0x2C
     BulletParam mParam;          // +0x5C
     float mDistance;             // +0x78, distance flown
-    int mHitId;                  // +0x7C, hit id
+    int mHitId;                  // +0x7C
     float mSpeed;                // +0x80
     int mOwnerKind;              // +0x84, 0: fired by mOwner, 1: by mOwnerEffect
     CharaTask* mOwner;           // +0x88
-    SkillEffect* mOwnerEffect;   // +0x8C, gets the position that is hit (0x80112174)
-    int mOwnerType;              // +0x90, type of the owner
+    SkillEffect* mOwnerEffect;   // +0x8C, gets the position that is hit (Bullet::CheckMapHitEffect)
+    int mOwnerType;              // +0x90
     float mEndTime;              // +0x94, frames until the bullet ends, negative before it hits
     int mWaitFrame;              // +0x98, starts as mWaitFrame of the parameters
     CharaTask* mHitChara;        // +0x9C, character hit

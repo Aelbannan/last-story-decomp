@@ -40,7 +40,7 @@ public:
     int (*mGetMotionNo)(const char* name);  // +0x64: number of a motion by its name
     unsigned int mIsParsed;            // +0x68, the text file is read and the motions are requested
     MotionSetRefHolder mRefHolder;     // +0x6C
-    int mSkipPack;                     // +0x70: set by 0x80477694, which does not share the file
+    int mSkipPack;                     // +0x70: set by LH_MotionSet::LoadUnshared, which does not share the file
 };
 
 } // namespace atn

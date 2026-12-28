@@ -33,7 +33,7 @@ private:
                       int unused3);
 
     LH_ColliTree mHandle;   // +0x3C
-    // Inlined in 0x80058EE4, the name is descriptive.
+    // Inlined in ColliTree::InitGrid, the name is descriptive.
     HC_COLLI_OCT_TREE_IMAGE* GetData() const { return mColliData; }
     HC_COLLI_OCT_TREE_IMAGE* mColliData; // +0x44
     Matrix3x4 mMatrix;    // +0x48

@@ -33,7 +33,8 @@ public:
             psq_st f6, 40(dst), 0, 0
         }
     }
-    // Inlined in 0x800909B0 and 0x80094F98: the values are calculated from the last to the first, like arguments.
+    // Inlined in atn::BlendMatrices and ModelBase::GetBoundSphere: the values are calculated from the last to
+    // the first, like arguments.
     Matrix3x4(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20,
               float m21, float m22, float m23) {
         m[0][0] = m00;
@@ -82,7 +83,8 @@ public:
         m[2][3] = translation.z;
     }
 
-    // Inlined in 0x802301EC, where all three values are read before the first is written; the name is descriptive.
+    // Inlined in eff::NB_EFF_DIRECTOR::Emit, where all three values are read before the first is written;
+    // the name is descriptive.
     void SetTranslation(float x, float y, float z) {
         m[0][3] = x;
         m[1][3] = y;
@@ -112,7 +114,7 @@ public:
     Matrix3x4& PreMultiply(const Matrix3x4& other);  // 0x801495E8, name descriptive: other * this
     void RotateXYZ(float x, float y, float z);       // 0x801496A8, name descriptive: turns it around x, y and z
     void RotateZ(float angle);      // 0x80144ED4, name descriptive: turns it around the z axis
-    void RotateX(float angle);      // inlined in 0x803FEF78, the name is descriptive
+    void RotateX(float angle);      // inlined in gmk::SwingObject::TurnNode, the name is descriptive
     void Rotate(const Vector3& rotation);
     void RotateYXZ(const Vector3& rotation);
     void RotateYXZ(float x, float y, float z);
@@ -123,25 +125,25 @@ public:
     // The name is descriptive.
     void AddTranslation(Vector3 offset) { SetTranslation(GetTranslation() + offset); }
     void Translate(float x, float y, float z);
-    // Inlined in 0x8004B378; the name is descriptive.
+    // Inlined in Camera::CalcMatrix; the name is descriptive.
     void SetLookAt(const Vector3& position, const Vector3& target, const Vector3& up);
     // Weak at 0x8008CD50: first this matrix and then the other one. Probably the real operator* of the game, because
     // the vectors are written in front of the matrix too.
     Matrix3x4 GetPreMultiplied(const Matrix3x4& other) const;  // 0x8008CD50, name descriptive
     Matrix3x4& operator*=(const Matrix3x4& other);
     void RotateY(float angle);      // 0x80149624, name descriptive: turns it around the y axis
-    void ClearTranslation() {       // 0x8010F668, name descriptive: clears the translation
+    void ClearTranslation() {       // 0x8010F668, name descriptive
         m[0][3] = 0.0f;
         m[1][3] = 0.0f;
         m[2][3] = 0.0f;
     }
 
-    // The first two rows. Inlined in 0x80078938 like the last row below; the names are descriptive.
+    // The first two rows. Inlined in LensFlare::DrawFlares like the last row below; the names are descriptive.
     Vector3 GetRow0() const { return Vector3(m[0][0], m[0][1], m[0][2]); }
     Vector3 GetRow1() const { return Vector3(m[1][0], m[1][1], m[1][2]); }
 
     // Weak functions in ActionActor.cpp, names descriptive. The body of the first is in atn/MatrixUtil.h.
-    void Invert();                  // inlined in 0x8007642C, the name is descriptive
+    void Invert();                  // inlined in GraphicsDevice::SetLight, the name is descriptive
     void Transpose();                                                                    // 0x80551E98
     Vector3 GetRow2() const { return Vector3(m[2][0], m[2][1], m[2][2]); }      // 0x80551DE0: the last row
 

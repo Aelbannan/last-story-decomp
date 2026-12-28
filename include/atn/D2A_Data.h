@@ -40,7 +40,7 @@ public:
     float mFrame;                 // +0x5C
     float mField60;               // +0x60, never read
     float mField64;               // +0x64, never read
-    // The elements follow from their constructors in 0x801FFA04.
+    // The elements follow from their constructors in atn::ReadLayout.
     SimpleArray<d2a::KeyInt> mKeyInts;        // +0x68
     SimpleArray<d2a::KeyFloat> mKeyFloats;    // +0x70
     SimpleArray<d2a::KeyWstr> mKeyStrings;    // +0x78
@@ -48,8 +48,8 @@ public:
     SimpleArray<d2a::VarFloat> mAnims;        // +0x88
     SimpleArray<char> mPartMemory;            // +0x90: the parts are constructed in it
     unsigned int mUsedPartMemory;  // +0x98, bytes of mPartMemory in use, name descriptive
-    D2ADrawCallback mTextCallback;  // +0x9C, changes the color of a text before it is drawn (0x804A39EC)
-    D2ADrawCallback mWindowCallback;   // +0xA0: called when a D2A_Window is drawn (0x801FF770)
+    D2ADrawCallback mTextCallback;  // +0x9C, changes the color of a text before it is drawn (StartTextLayout)
+    D2ADrawCallback mWindowCallback;   // +0xA0: called when a D2A_Window is drawn (D2A_Data::GetWindowCallback)
     D2ADrawCallback mTextureCallback;  // +0xA4: called when a D2A_Texture is drawn (0x801FA060)
 };
 

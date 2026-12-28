@@ -53,7 +53,7 @@ public:
 
     // Movement of one background, sizeof 0x14. The type name is descriptive.
     struct BackgroundMove {
-        atn::Vector3 mOffset;  // +0x00, offset
+        atn::Vector3 mOffset;  // +0x00
         float mUnk0C;         // +0x0C, only cleared
         int mUnk10;           // +0x10, only cleared
     };
@@ -88,7 +88,7 @@ public:
         LayoutPart* mBattlePart;  // +0x1C, in mBattleParts
         LayoutPart* mGoPart;     // +0x20, in mGoParts
         LayoutPart* mCursorPart;  // +0x24, in mCursorParts
-        float mScale;            // +0x28, scale
+        float mScale;            // +0x28
         char mThumbnail[0x40];   // +0x2C, name of the picture
         Cell mCells[5];          // +0x6C, cells of the town map
     };
@@ -106,7 +106,7 @@ public:
         MapParam* mParam;  // +0x00, element of mMapParams
         int mId;           // +0x04, number of the place
         int mState;        // +0x08, STATE_
-        int mMapType;      // +0x0C, map type
+        int mMapType;      // +0x0C
         int mMapNo;        // +0x10, map number
         int mMapSubNo;     // +0x14, map sub number
         int mPointNo;      // +0x18, point of the map
@@ -154,7 +154,8 @@ public:
     int GetCurrentPlace(int* id);  // 0x805201F0, name descriptive: number of the place where the player is
     void ReadMapParams();         // 0x80520638, name descriptive: reads mMapParamFile
     void MakePlaceList();         // 0x80520B08, name descriptive: fills mPlaces
-    // Is the place open and is there a part for it; inlined in 0x80520B08, the name is descriptive.
+    // Is the place open and is there a part for it; inlined in NewCampPartsMapSelect::MakePlaceList,
+    // the name is descriptive.
     bool IsPlaceVisible(MapParam* param);
     // 0x80521014, name descriptive: true while the places are not ready, makes their list in step 1
     int IsWaiting();
@@ -162,8 +163,8 @@ public:
     void ResetBack(int reset);    // 0x8052190C, name descriptive: sets the backgrounds back
     // 0x80521A04, name descriptive: starts the effects at the ways to the other boards
     void StartWayEffects(int board);
-    void UpdateClose();           // STATE_CLOSE; inlined in 0x8051F7D4, the name is descriptive
-    void UpdateConfirm();         // STATE_CONFIRM; inlined in 0x8051F7D4, the name is descriptive
+    void UpdateClose();           // STATE_CLOSE; inlined in NewCampPartsMapSelect::ExecutePage, the name is descriptive
+    void UpdateConfirm();         // STATE_CONFIRM; inlined in ExecutePage, the name is descriptive
 
     // Inlined everywhere; the names are descriptive.
     MapParam* FindParam(int id) {
@@ -286,7 +287,7 @@ public:
     int mSelectedPlaceId;                      // +0x19A4, selected place, -1 if there is none
     int mBoard;                                // +0x19A8, shown board
     unsigned char mUnk19AC[0x4];               // +0x19AC, never used
-    int mNextBoard;                            // +0x19B0, next board
+    int mNextBoard;                            // +0x19B0
     int mUnk19B4;                              // +0x19B4, 0x8051BB34, only cleared
     float mOpenRate;                           // +0x19B8, 0x8051BB38: 0 closed to 1 open
     float mAnimeFrame;                         // +0x19BC, 0x8051BB3C: 0 to 35, then again from 6

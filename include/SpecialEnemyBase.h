@@ -16,7 +16,7 @@
 // effect has the name of its file.
 class SpecialEnemyBase : public EnemyTask {
 public:
-    // sizeof 0x08, read from a text file by 0x805A4984. The name is descriptive.
+    // sizeof 0x08, read from a text file by SpecialEnemyBase::ReadEventFlag. The name is descriptive.
     struct EventFlag {
         EventFlag() : mType(-1), mFlagNo(0) {}
 
@@ -63,8 +63,8 @@ public:
         int mActionState;  // +0x04
     };
 
-    // Point of a big enemy that the player can aim at with the camera. sizeof 0x20, passed to 0x805A4A58 by
-    // Em301LShade (+0x1658). The name is descriptive.
+    // Point of a big enemy that the player can aim at with the camera. sizeof 0x20, passed to
+    // SpecialEnemyBase::ShowTargetPoint by Em301LShade (+0x1658). The name is descriptive.
     struct TargetPoint {
         TargetPoint() : mMatrix(0), mOffset(0.0f, 0.0f, 0.0f), mRadius(0.0f), mEnable(false) {}
 

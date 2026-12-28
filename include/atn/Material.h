@@ -81,7 +81,7 @@ struct TEVStage {
 //
 // Arguments of GXSetChanCtrl.
 struct MaterialChannelCtrl {
-    // Inferred from the registers of 0x8009C508, the only user; the name is descriptive.
+    // Inferred from the registers of atn::SetChannels, the only user; the name is descriptive.
     bool IsAlpha() const {
         switch (mChannel) {
         case GX_ALPHA0:
@@ -182,7 +182,7 @@ public:
     GXColor mMatColor;                       // +0x014: Material::mMatColor (0x800C4B24)
     GXColor mAmbColor;                       // +0x018: Material::mAmbColor
     GXColor mSpecColor;                      // +0x01C: Material::mSpecColor
-    GXColor mSpecAmbColor;                   // +0x020: ambient color of the second channel (0x8009BF3C)
+    GXColor mSpecAmbColor;                   // +0x020: ambient color of the second channel (atn::SetMaterial)
     RegColor mRegColors[3];                  // +0x024 (0x800C4B94)
     GXColor mKonstColor0;                    // +0x054: first constant color, r and g come from the material
                                              // (0x8009BF3C)
@@ -194,14 +194,14 @@ public:
     int mUnk078;                             // +0x078, never used
     int mFogNo;                              // +0x07C: -1 without fog (0x800C4C28)
     int mChannelNum;                         // +0x080: twice the number that GX gets
-    MaterialChannelCtrl mChannels[4];        // +0x084 (0x8009C508)
+    MaterialChannelCtrl mChannels[4];        // +0x084 (atn::SetChannels)
     int mTexMapNum;                          // +0x0E4
     MaterialTextureMap** mTexMaps;           // +0x0E8: one per texture
     int mTexCoordNum;                        // +0x0EC
     MaterialTextureCoord** mTexCoords;       // +0x0F0
     int mTexMatrixNum;                       // +0x0F4 (0x80471408)
     MaterialTextureMatrix** mTexMatrices;    // +0x0F8: one per texture
-    int mIndMatrixNum;                       // +0x0FC (0x8009C84C)
+    int mIndMatrixNum;                       // +0x0FC (atn::SetIndirectMatrices)
     MaterialIndirectMatrix mIndMatrices[3];  // +0x100
     int mIndCount;                           // +0x13C
     MaterialIndirectStage mIndStages[4];     // +0x140
@@ -225,7 +225,7 @@ public:
     const char** mTextureNames;              // +0xA4C
 };
 
-// Kinds of textures; an enum in 0x800C4444. The name is in LastWorld_tools.rso. The constants are
+// Kinds of textures; an enum in std::sort. The name is in LastWorld_tools.rso. The constants are
 // named after the texts in Material.cpp.
 enum TextureType {
     TEXTURE_TYPE_NONE = -1,
@@ -290,7 +290,7 @@ public:
     ~MaterialTexture();  // 0x8007AA64
     MaterialTexture& operator=(const MaterialTexture& other);
     TextureType GetType() const { return (TextureType)mType; }
-    // For the sort in 0x8007C46C, the textures of a material are in the order of their types.
+    // For the sort in Material::ReadText, the textures of a material are in the order of their types.
     bool operator<(const MaterialTexture& other) const { return mType < other.mType; }
 
     // 0x8007AB38, name descriptive: takes everything but the texture
@@ -301,7 +301,7 @@ public:
     void UpdateTexObj();
     // 0x8007B260, name descriptive: reads a text file
     const char* ReadText(const char* file, Material* material, const char* text);
-    void LoadTexture(const char* name, int wait);  // 0x8007C018, name descriptive: loads a texture
+    void LoadTexture(const char* name, int wait);  // 0x8007C018, name descriptive
     static void OnChange(void* listener, void* value);  // 0x8007C0D4, name descriptive: callback of the debug menu
 
     void AddMindows(MindowsFolder* parent);  // inlined in 0x800816B4, the name is descriptive
@@ -379,7 +379,7 @@ public:
             mIndTransform = 0;
         }
     }
-    Texture* GetTexture() const { return mTexture; }  // inlined in 0x8009D1A4, name in LastWorld_tools.rso
+    Texture* GetTexture() const { return mTexture; }  // inlined in atn::SetMipmapMaterial, name in LastWorld_tools.rso
     void DeleteTexture() {
         if (mOwnsTexture != 0 && mTexture != 0) {
             delete mTexture;
@@ -391,7 +391,7 @@ public:
         DeleteTexture();
         mTexture = texture;
     }
-    // Everything but the texture. The name is descriptive; inlined in 0x80080584.
+    // Everything but the texture. The name is descriptive; inlined in Material::CopyParams.
     void CopyData(const MaterialTexture& other) {
         mName = other.mName;
         mType = other.mType;
@@ -416,7 +416,7 @@ public:
     signed char mMagFilter;           // +0x15
 };
 
-// Weak at 0x80316FC0, inlined in 0x80094958 and in the enemies; the name is descriptive.
+// Weak at 0x80316FC0, inlined in ModelBase::SetMaterialColor and in the enemies; the name is descriptive.
 inline GXColor ToGXColor(const Color& color) {
     GXColor result;
     result.r = 255.0f * color.r;
@@ -476,7 +476,7 @@ public:
         unsigned char mHasWave : 1;  //
     };
 
-    // Values of mLighting; an enumeration by the code of 0x8007C46C, the names are descriptive.
+    // Values of mLighting; an enumeration by the code of Material::ReadText, the names are descriptive.
     enum Lighting {
         LIGHTING_SHADER = -1,  // as in the shader
         LIGHTING_OFF = 0,
@@ -484,8 +484,8 @@ public:
         LIGHTING_ON = 3
     };
 
-    // Index of mRegColor, "RegColor1" to "RegColor3" in the text file; an enumeration by the code of 0x8007C46C, the
-    // names are descriptive.
+    // Index of mRegColor, "RegColor1" to "RegColor3" in the text file; an enumeration by the code of
+    // Material::ReadText, the names are descriptive.
     enum RegColorNo { REG_COLOR_1, REG_COLOR_2, REG_COLOR_3 };
 
     explicit Material(Shader* shader);  // 0x8007C144
@@ -500,8 +500,8 @@ public:
     void SetSpecColor(const GXColor& color) { mSpecColor = color; }
     int IsAlphaTest() const { return mState.mAlphaTest; }  // name descriptive, like the next one
     int IsBlend() const { return mState.mBlend; }
-    int IsCullBack() const { return mState.mCullBack; }  // inlined in 0x8009BF3C
-    // Bits of mFlags, inlined in 0x80094BD8.
+    int IsCullBack() const { return mState.mCullBack; }  // inlined in atn::SetMaterial
+    // Bits of mFlags, inlined in ModelBase::SetPixelMode.
     int TestFlags(int flags) const { return mFlags & flags; }
     void SetFlags(int flags) { mFlags |= flags; }
     void ClearFlags(int flags) { mFlags = mFlags & ~flags; }
@@ -526,7 +526,7 @@ public:
     // 0x80081080, name descriptive: adds the kinds of textures to the shader name
     void AddShaderSuffix(char* shader);
     void SetTextureTrans(float x, float y);         // 0x80081514, name descriptive: moves all textures
-    unsigned int IsTransparent() const;             // 0x800816A8, name descriptive: is it transparent
+    unsigned int IsTransparent() const;             // 0x800816A8, name descriptive
     void AddMindows(MindowsFolder* parent, const char* name);  // 0x800816B4, name descriptive: adds the debug menu
     static void OnChangeParam(void* listener, void* value);  // 0x80081BCC, name descriptive: does nothing
     void UpdateTextures();  // 0x80081BD0, name descriptive: updates all textures
@@ -561,30 +561,30 @@ private:
     }
 
 public:
-    unsigned int mNameCrc;    // +0x00, of the name (0x80093D98)
+    unsigned int mNameCrc;    // +0x00, of the name (ModelBase::SetMaterialVisible)
     unsigned int mShaderCrc;  // +0x04
-    Shader* GetShader() const { return mShader; }  // seen in 0x8009C688, 0x8009C84C
+    Shader* GetShader() const { return mShader; }  // seen in atn::SetTextures, SetIndirectMatrices
     Shader* mShader;                 // +0x08
     MaterialTexture* mTextures;      // +0x0C: owned, sorted by type
     MaterialAnimation* mAnimations;  // +0x10: owned
     StateBlock mState;               // +0x14
     GXColor mMatColor;               // +0x18
-    GXColor mAmbColor;               // +0x1C, third color of 0x80094958
-    GXColor mSpecColor;              // +0x20, second color of 0x80094958
+    GXColor mAmbColor;               // +0x1C, third color of ModelBase::SetMaterialColor
+    GXColor mSpecColor;              // +0x20, second color of ModelBase::SetMaterialColor
     GXColor mRegColor[3];            // +0x24
     float mSpecPower;                // +0x30
     int mBrightness;                 // +0x34: 0 to 3
     ColorSwapParams mColorSwap;      // +0x38
     int mReflectivity;               // +0x3C
     int mUnk40;                      // +0x40: always 0, green of the first constant color
-    int mSortPriority;               // +0x44, highest bits of the sort key (0x800BC438)
+    int mSortPriority;               // +0x44, highest bits of the sort key (DeferredMeshCommand::CalcKey)
     unsigned char mFlags;            // +0x48: FLAG_
     unsigned char mPass;             // +0x49: PASS_
     unsigned char mTextureNum;       // +0x4A
     unsigned char mAnimationNum;     // +0x4B
     signed char mLighting;           // +0x4C, Lighting
     signed char mMode;               // +0x4D: index of a pixel engine mode name
-    signed char mMatSrc;             // +0x4E: 1 for the vertex color
+    signed char mMatSrc;             // +0x4E: GX_SRC_VTX for the vertex color
     signed char mSpecSrc;            // +0x4F
     signed char mAmbSrc;             // +0x50
     signed char mSpecAmbSrc;         // +0x51, the same as mAmbSrc for the second channel

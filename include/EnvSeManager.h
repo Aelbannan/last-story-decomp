@@ -37,8 +37,9 @@ struct EnvSeCondition {
     int mValue;     // +0x0C, value the flag must have
 };
 
-// Settings of a sound in the csv file, sizeof 0x54 (constructor inlined in 0x8035FCB4 and 0x8035FDE4). The names
-// EnvSeParam and ENVSE_TYPE are in LastWorld_tools.rso, whose debug symbols list both behind EnvSe.
+// Settings of a sound in the csv file, sizeof 0x54 (constructor inlined in EnvSeManager::EnvSe::EnvSe and
+// EnvSeArea::EnvSeArea). The names EnvSeParam and ENVSE_TYPE are in LastWorld_tools.rso, whose debug
+// symbols list both behind EnvSe.
 struct EnvSeParam {
     // Set by the constructors of the classes and used as index into the names "Point", "Line", "Sphere",
     // "Box", "Global" and "Area" (0x8074B658).
@@ -77,7 +78,7 @@ struct EnvSeParam {
 };
 
 // "EnvSeArea" entry of the csv file: a box with its own music, sizeof 0xA8 (constructor 0x8035FDE4, destructor
-// 0x8035E2A0, loaded by 0x80362FA4). It has no RTTI; the name is the tag in the file.
+// 0x8035E2A0, loaded by EnvSeArea::Load). It has no RTTI; the name is the tag in the file.
 struct EnvSeArea {
     EnvSeArea()
         : mId(0), mSoundId(0), mParam(EnvSeParam::ENV_SE_TYPE_AREA), mActive(0), mReverbParamId(0), mReverbArg(1.0f) {}
@@ -89,7 +90,7 @@ struct EnvSeArea {
     int mId;                          // +0x00
     int mSoundId;                     // +0x04, looked up from the name of mParam (0x8035F3D4)
     EnvSeParam mParam;                // +0x08, mType is ENV_SE_TYPE_AREA
-    int mActive;                      // +0x5C, 0 if the game flag of mParam has another value (0x8035EA2C)
+    int mActive;                      // +0x5C, 0 if the game flag of mParam has another value (UpdateArea)
     atn::Box mBox;                    // +0x60, half size, rotation about y and centre
     int mReverbParamId;               // +0x9C, "ReverbParamId"
     float mReverbArg;                 // +0xA0, 1.0f; ChangeReverb does not use it
@@ -185,20 +186,20 @@ public:
     int StartLoadingSe();
     void StopLoadingSe();                             // 0x80360B00, name descriptive: stops that sound
 
-    // Inlined in 0x8036E494 and 0x8036E624; the name is descriptive.
+    // Inlined in GameTask::OpenCampMenu and CloseFieldMenu; the name is descriptive.
     void SetAreaState(int areaState) {
         mPrevAreaState = mAreaState;
         mAreaState = areaState;
     }
 
-    // Inlined in 0x8035FF94; the names are descriptive.
+    // Inlined in EnvSeManager::SetMusic; the names are descriptive.
     int GetAreaId() const { return mAreaId; }
     void SetAreaId(int areaId) {
         mPreviousAreaId = mAreaId;
         mAreaId = areaId;
     }
 
-    // Inlined in 0x8037CB38; the names are descriptive.
+    // Inlined in GameBgm::Execute; the names are descriptive.
     void ReduceVolumeNow(int frame) {
         mIsVolumeReduced = 1;
         ChangeVolume(mReduceVolume, frame);
@@ -208,7 +209,7 @@ public:
         ChangeVolume(mNormalVolume, frame);
     }
     int IsVolumeReduced() const { return mIsVolumeReduced; }  // inlined in 0x805A380C, the name is descriptive
-    bool IsMusicIdle() const { return mMusicState == MUSIC_NONE; }  // inlined in 0x8035EA2C
+    bool IsMusicIdle() const { return mMusicState == MUSIC_NONE; }  // inlined in EnvSeManager::UpdateArea
     bool IsMusicChanging() const {
         bool changing = false;
         if (mMusicState == MUSIC_REQUESTED || mMusicState == MUSIC_LOADING) {
@@ -218,10 +219,11 @@ public:
     }
 
 private:
-    // Whether the sound may start now; inlined in 0x80360230. The name is descriptive.
+    // Whether the sound may start now; inlined in EnvSeManager::Play. The name is descriptive.
     int CanPlay(EnvSe& slot);
 
-    // Task of the sound with that number among the sounds of one type. Inlined in 0x8035FF44; the name is descriptive.
+    // Task of the sound with that number among the sounds of one type. Inlined in EnvSeManager::FindPoint;
+    // the name is descriptive.
     EnvSeBase* FindSound(int type, int number) {
         int count = 0;
         for (unsigned int i = 0; i < mSounds.size(); i++) {
@@ -236,7 +238,7 @@ private:
         return 0;
     }
 
-    // Inlined in 0x8035FF94; the name is descriptive.
+    // Inlined in EnvSeManager::SetMusic; the name is descriptive.
     EnvSeArea* FindArea(int id) {
         for (unsigned int i = 0; i < mAreas.size(); i++) {
             EnvSeArea& area = mAreas[i];
@@ -247,10 +249,10 @@ private:
         return 0;
     }
 
-    // Inlined in 0x8035F33C; the name is descriptive.
+    // Inlined in EnvSeManager::LoadRequest; the name is descriptive.
     void DeleteSounds();
 
-    // Inlined in the constructor and in 0x8035ECCC; the name is descriptive.
+    // Inlined in the constructor and in EnvSeManager::UpdateBgm; the name is descriptive.
     void SwapPlayers() {
         mCurrentPlayer = &mPlayers[mNextPlayerIndex];
         mNextPlayerIndex = (mNextPlayerIndex + 1) % 2;
@@ -291,7 +293,7 @@ public:
     float mReduceVolume;                          // +0x190, "ReduceVolume"
     atn::SoundHandle mLoadingSound;               // +0x194, sound of the loading screen
     int mIsLoadingSoundStarted;                   // +0x198, mLoadingSound was started
-    int mIsLoadingSoundStopping;                  // +0x19C, set when mLoadingSound is stopped (0x80360B00)
+    int mIsLoadingSoundStopping;                  // +0x19C, set when mLoadingSound is stopped (StopLoadingSe)
     const db::LoadingEnvSe* mLoadingEnvSe;        // +0x1A0, sound of the loading screen, 0 if there is none
     int mDebugLevel;                              // +0x1A4, "DebugLevel"; the sounds are drawn from 1 on
     atn::MindowsScopePtr mMindows;                // +0x1A8

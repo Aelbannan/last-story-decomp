@@ -14,13 +14,13 @@ class ResetShutdown {
 public:
     // 0x80570C54, name descriptive: creates instance_, sets the callbacks of the reset and the power button
     static void CreateInstance();
-    ResetShutdown();            // inlined in 0x80570C54
+    ResetShutdown();            // inlined in ResetShutdown::CreateInstance
     void Update();              // 0x80570CFC, name descriptive: once per frame and while the game waits
     // The three ask for one of the ends; with an argument it comes at once, without the fade.
     void RequestRestart(int isImmediate);  // 0x805714E0, name descriptive: OSRestart
     void RequestReturnToMenu(int isImmediate);  // 0x80571560, name descriptive: OSReturnToMenu
     void RequestReturnToDataManager(int isImmediate);  // 0x805715C8, name descriptive: OSReturnToDataManager
-    // The same for OSShutdownSystem, inlined in 0x80570BD4 and 0x80570CFC. The name is descriptive.
+    // The same for OSShutdownSystem, inlined in OnPowerButton and ResetShutdown::Update. The name is descriptive.
     void RequestShutdown();
 
     static ResetShutdown* instance_;  // 0x8087F9A0

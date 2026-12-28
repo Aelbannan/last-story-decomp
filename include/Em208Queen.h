@@ -57,9 +57,9 @@ public:
     void StartDeath();                                 // 0x802CC708, name descriptive, dies
     // 0x802CC834, name descriptive: damages the fragile objects around
     void DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle);
-    bool IsEating() const;  // 0x802CCA0C, name descriptive, is it eating
+    bool IsEating() const;  // 0x802CCA0C, name descriptive
 
-    CharaTask* mTarget;             // +0x14B0, target
+    CharaTask* mTarget;             // +0x14B0
     CharaTask* mPrevTarget;         // +0x14B4, target of the frame before
     int mActionState;               // +0x14B8, step of the action
     int mActionTimer;               // +0x14BC, frames since the start of the action
@@ -69,12 +69,12 @@ public:
     float mNowHungryRate;           // +0x14CC, debug label "NowHungryRate"
     CharaTask* mMouthChara;         // +0x14D0, the character in its mouth
     int mHasCannonball;             // +0x14D4, 1 if that character carried a cannonball (0x802CAE4C)
-    GimmickCommon* mMouthGimmick;   // +0x14D8, the gimmick in its mouth
+    GimmickCommon* mMouthGimmick;   // +0x14D8
     atn::Matrix3x4 mMouthMatrix;    // +0x14DC, place of the mouth
     int mTackleCount;               // +0x150C, tackles that are left
     int mTacklePointId;             // +0x1510, id of the point that the tackle goes to, -1: none
     int mUnk1514;                   // +0x1514, 0x802C7C64, only cleared
-    int mAfterTackleAction;         // +0x1518, action after the tackle
+    int mAfterTackleAction;         // +0x1518
     atn::Vector3 mTackleGoal;       // +0x151C, end of the tackle
     int mJumpCount;                 // +0x1528, jumps since the last tackle
     int mJumpCountMax;              // +0x152C, the most jumps in a row
@@ -90,7 +90,7 @@ public:
 private:
     // Inlined everywhere, the names are descriptive.
     void ResetAction();
-    int SelectTacklePoint() const;  // inlined in 0x802CC4C8, the name is descriptive
+    int SelectTacklePoint() const;  // inlined in Em208Queen::StartTackle, the name is descriptive
     void SetAction(int mode);
     void StartRoar();
     void StartCatch();

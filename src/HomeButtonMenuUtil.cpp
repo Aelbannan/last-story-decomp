@@ -143,7 +143,7 @@ static BOOL MovePointerByKeys(u32 hold, Vec2* pos) {
     return TRUE;
 }
 
-// The same with the left stick, inlined in 0x804411DC.
+// The same with the left stick, inlined in UpdateHomeButton.
 static inline BOOL MoveByStick(float x, float y, Vec2* pos) {
     if (x > 1.0f) {
         x = 1.0f;

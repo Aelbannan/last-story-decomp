@@ -51,7 +51,7 @@ public:
 private:
     int mUnk08;                  // +0x08, counter, never read
     atn::Vector3 mUnk0C;         // +0x0C, never used
-    atn::Vector3 mGoalPosition;  // +0x18, goal
+    atn::Vector3 mGoalPosition;  // +0x18
 };
 
 // Vtable 0x80781440.

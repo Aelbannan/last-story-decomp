@@ -20,7 +20,7 @@ public:
     struct MotionPart {
         MotionPart() : mMotionId(-1), mWeight(0.0f) {}  // 0x8011EAF8
 
-        int mMotionId;                 // +0x00, motion id
+        int mMotionId;                 // +0x00
         float mWeight;                 // +0x04, weight, multiplied with the blend rate
         atn::SimpleArray<unsigned int> mNodeCrcs;  // +0x08, CRCs of the node names that it moves, empty for all
     };
@@ -31,7 +31,7 @@ public:
             : mFrame(0.0f), mFrameStep(1.0f), mBlendRate(0.0f), mBlendStep(0.1f), mBlendMax(1.0f), mIsActive(false),
               mMoveEyes(true), mMoveHead(true) {}
 
-        // Inlined in 0x8011D844 and four other functions; the name is descriptive.
+        // Inlined in CharaFaceControl::UpdateMotionBuffers and four other functions; the name is descriptive.
         bool IsPlaying() const { return mParts.size() != 0 && mIsActive; }
 
         float mFrame;                         // +0x00, frame of the motions
@@ -69,7 +69,7 @@ public:
     MotionSet mMotionSets[2];  // +0x04
     atn::SimpleVector<atn::ModelNodeVariation> mNodeVariationList[2];  // +0x44
     int mActiveSet;            // +0x5C, index of the active motion set (0 or 1)
-    // The time of a blink, set by 0x8011EE58; the constructor sets only +0x60.
+    // The time of a blink, set by CharaFaceControl::StartBlink; the constructor sets only +0x60.
     float mBlinkFrame;         // +0x60, runs down from mBlinkTotalFrame, below 0 if there is none
     float mBlinkOpenFrame;     // +0x64, frames at the end in which the eyes open again
     float mBlinkCloseFrame;    // +0x68, frames at the beginning in which the eyes close
@@ -80,7 +80,7 @@ public:
     float mHeadWeight;         // +0x7C, weight of the nodes neck and head
 };
 
-// File with an expression of a face, sizeof 0x1C (allocated in 0x80227D2C).
+// File with an expression of a face, sizeof 0x1C (allocated in Event::DialogHead::LoadFace).
 // Class and method names from LastWorld_tools.rso.
 class CharaFaceData {
 public:

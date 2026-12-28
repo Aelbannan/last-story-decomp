@@ -24,7 +24,7 @@ private:
 public:
 
     HC_COLLI_OBJECT* mObjectData;  // +0x5C
-    Sphere mBound;                 // +0x60: calculated by 0x80472424
+    Sphere mBound;                 // +0x60: calculated by LoadColliObject::ExtendBound
 };
 
 } // namespace atn

@@ -66,20 +66,20 @@ struct DisplayListChunk {
 // Part of a mesh that needs ten matrices or less. The names are descriptive.
 struct SubMeshChunk {
     ChunkHeader mHeader;             // +0x00
-    int mMatrixNo[10];               // +0x10: -1 after the last one (0x8009B9E8)
+    int mMatrixNo[10];               // +0x10: -1 after the last one (atn::LoadMeshMatrices)
     DisplayListChunk* mDisplayList;  // +0x38
 };
 
 // One mesh of a model file. The names are descriptive; only the members used so far are listed.
 struct MeshChunk {
-    ChunkHeader mHeader;             // +0x00: from version 2 on it has its own vertex arrays (0x8009D58C)
+    ChunkHeader mHeader;             // +0x00: from version 2 on it has its own vertex arrays (ModelDraw::DrawMesh)
     const char* mName;               // +0x10
-    int mMatrixNo;                   // +0x14: -1 if the parts have their own matrices (0x8009B9E8)
+    int mMatrixNo;                   // +0x14: -1 if the parts have their own matrices (atn::LoadMeshMatrices)
     StreamDescriptorChunk* mDescriptor;  // +0x18
-    int mPositionNo;                 // +0x1C: -1 for none (0x80474F0C)
-    int mNormalNo;                   // +0x20: -1 selects the simple kind of shadow (0x8009DE60)
-    int mColorNos[2];                // +0x24: -1 for none (0x804749C8, 0x80474F0C)
-    int mTexCoordNos[8];             // +0x2C: -1 for none (0x80474F0C)
+    int mPositionNo;                 // +0x1C: -1 for none (LoadModel::SetupMeshes)
+    int mNormalNo;                   // +0x20: -1 selects the simple kind of shadow (atn::DrawMeshCommand)
+    int mColorNos[2];                // +0x24: -1 for none (LoadModel::Setup, SetupMeshes)
+    int mTexCoordNos[8];             // +0x2C: -1 for none (LoadModel::SetupMeshes)
     int mSubMeshNum;                 // +0x4C
     SubMeshChunk** mSubMeshes;       // +0x50
     StreamArrayDesc* mArrays;        // +0x54
@@ -110,14 +110,14 @@ public:
     Vector3 mMin;                   // +0x10: bounding box
     Vector3 mMax;                   // +0x1C
     int mVertexCount;               // +0x28 (0x80470D40)
-    StreamChunk** mStreams;         // +0x2C (0x800B4694)
+    StreamChunk** mStreams;         // +0x2C (LayerOcclusionCPU::DrawChunk)
     int mMaterialCount;             // +0x30
     MaterialChunk** mMaterials;     // +0x34: may be null
     MatrixChunk* mMatrixChunk;      // +0x38
     int mMeshNum;                   // +0x3C
-    MeshChunk** mMeshes;            // +0x40 (0x8009D58C)
+    MeshChunk** mMeshes;            // +0x40 (ModelDraw::DrawMesh)
     int mNodeCount;                 // +0x44 (0x80091CEC)
-    NodeChunk** mNodes;             // +0x48: one per node (0x805686F4)
+    NodeChunk** mNodes;             // +0x48: one per node (QuadrupedTask::MotionCallback)
     NodeCRCTableEntry* mNodeCRCTable;  // +0x4C: one per node, in the order of the CRCs (0x800A09D0)
     Name mMaterialNames[1];         // +0x50: mMaterialCount entries
 };

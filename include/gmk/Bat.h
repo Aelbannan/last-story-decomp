@@ -8,7 +8,7 @@
 
 namespace gmk {
 
-// sizeof 0x110 (allocation in 0x80402978). Vtable 0x8078D1F8.
+// sizeof 0x110 (allocation in Bat::SetTask). Vtable 0x8078D1F8.
 // Group of bats that fly up together.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
@@ -50,7 +50,7 @@ public:
     static Bat* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80402978
 
 private:
-    // Inlined in 0x80402B24; the name is descriptive.
+    // Inlined in Bat::Query; the name is descriptive.
     bool IsLoading() {
         if (CheckCommonState() != 0) {
             return true;
@@ -63,11 +63,11 @@ private:
         return false;
     }
     void Reset();
-    void UpdateModel(int index);  // inlined in 0x80403308, the name is descriptive
+    void UpdateModel(int index);  // inlined in Bat::Reset, the name is descriptive
     void UpdateEnd(int index);  // 0x80403BF4, name descriptive: state 4, after the second flight; empty
     void UpdateWait(int index);
     void UpdateFirstFlight(int index);
-    void StartNext(int index);  // inlined in 0x80403BFC, the name is descriptive
+    void StartNext(int index);  // inlined in Bat::UpdateFirstFlight, the name is descriptive
     void UpdateSecondFlight(int index);
     void CalcFlight(int index);
 

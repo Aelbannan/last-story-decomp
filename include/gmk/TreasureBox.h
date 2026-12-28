@@ -13,7 +13,7 @@ struct TreasureTable;
 
 namespace gmk {
 
-// sizeof 0x658 (allocation in 0x8040DC30). Vtable 0x8078D598.
+// sizeof 0x658 (allocation in TreasureBox::SetTask). Vtable 0x8078D598.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -53,7 +53,7 @@ private:
     atn::Model mModel;                   // +0xF4
     atn::ColliObject mColli;             // +0x4C4
     atn::EfpFile mEfp;                   // +0x54C
-    const db::TreasureTable* mTreasure;  // +0x558, returned by 0x8021ECD0
+    const db::TreasureTable* mTreasure;  // +0x558, returned by db::GetTreasureTable
     int mItemIndex;                      // +0x55C
     ItemSlot mItemSlot;                  // +0x560
     int mUseSlot;                        // +0x654

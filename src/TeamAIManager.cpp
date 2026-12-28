@@ -86,7 +86,7 @@ static const char* const sStateNames[] = {
     0,
 };
 
-// Inlined in 0x805B38B8 and 0x805B3A6C, the name is descriptive.
+// Inlined in TeamAIManager::AddMoveCommand and AddHideCommand, the name is descriptive.
 // Like FindPointById of GameScene.h, but with a signed index:
 // the code of the loop differs.
 template <typename T>

@@ -4,7 +4,7 @@
 
 #include "atn/Task.h"
 
-// Keeps two flags for every pair of characters. sizeof 0x5150 (allocation in 0x80548D58). Vtable 0x807948E8.
+// Keeps two flags for every pair of characters. sizeof 0x5150 (allocation in PickTask::SetTask). Vtable 0x807948E8.
 // Child of BattleTask; the indices are those of BattleTask::GetCharaIndex.
 class PickTask : public atn::Task {
 public:
@@ -29,7 +29,7 @@ private:
     int GetFlags(int i, int j) const { return mFlags[i][j]; }
 
     unsigned char mUnk48[4];            // +0x48, never used
-    int mFlags[CHARA_MAX][CHARA_MAX];   // +0x4C, bits 1 and 2
+    int mFlags[CHARA_MAX][CHARA_MAX];   // +0x4C
 };
 
 #endif  // PICKTASK_H

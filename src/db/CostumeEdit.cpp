@@ -66,7 +66,7 @@ struct TextureInfo {
 };
 
 // Reads a line "hide" or "base_hide": the material and the names of the parts that hide it, up to the first that is not
-// a part. Inlined twice in 0x8020C5D4; the name is descriptive.
+// a part. Inlined twice in ParseCostumeEditInfo; the name is descriptive.
 static inline void ReadHideInfo(db::CostumeEditInfo::HideInfo& hide, const db::CostumeEditInfo& info, atn::Csv& csv) {
     hide.mMaterial = csv.GetNextCell();
     hide.mOptionNum = 0;
@@ -372,7 +372,7 @@ void LoadOptionLevel() {
     }
 }
 
-// Shows the parts of a level of an armor. Inlined in 0x8020DE0C, the name is descriptive.
+// Shows the parts of a level of an armor. Inlined in ShowLevelOptions, the name is descriptive.
 static inline void SetLevelParts(db::CostumeEditInfo& info, int level, int type, int place) {
     const bool* visible = GetLevelParts(level, type, place);
     if (visible != 0) {

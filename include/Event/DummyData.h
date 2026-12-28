@@ -28,7 +28,7 @@ public:
     }
 
 private:
-    atn::Matrix3x4 mMatrix;  // +0x18: starts as the identity (0x80578F58)
+    atn::Matrix3x4 mMatrix;  // +0x18: starts as the identity (ReadDummyId)
 };
 }  // namespace Event
 

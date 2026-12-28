@@ -17,8 +17,9 @@
 
 class CharaTask;
 
-// The radar in the corner of the screen, or the whole map of a town. sizeof 0x1610 (operator new in 0x804A7EA4),
-// constructor 0x804A7F18, vtable 0x80790818. The names of the members and of the nested types are descriptive.
+// The radar in the corner of the screen, or the whole map of a town. sizeof 0x1610 (operator new in
+// MiniMapTask::SetTask), constructor 0x804A7F18, vtable 0x80790818. The names of the members and of the
+// nested types are descriptive.
 class MiniMapTask : public atn::Task, public atn::IRender {
 public:
     MiniMapTask(atn::Task* parent, const char* name);  // 0x804A7F18

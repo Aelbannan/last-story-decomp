@@ -15,10 +15,10 @@ namespace db {
 struct OptionInfo {
     atn::static_string<32, char> mName;  // +0x00, column 2, its checksum is in option_parts.csv
     atn::static_string<32, char> mParts;  // +0x20, column 3, name of the part in the model
-    int mVisible;                         // +0x40, column 4; set from pc_set_%c_level.csv by 0x8020DE0C
+    int mVisible;                         // +0x40, column 4; set from pc_set_%c_level.csv by ShowLevelOptions
 };
 
-// Content of a file in /database/cosedit, sizeof 0x10E0 (0x80564344). Read by 0x8020C5D4.
+// Content of a file in /database/cosedit, sizeof 0x10E0 (0x80564344). Read by ParseCostumeEditInfo.
 struct CostumeEditInfo {
     // Line "color" of the file, sizeof 0x54.
     struct ColorInfo {
@@ -38,7 +38,8 @@ struct CostumeEditInfo {
         int mOptionNum;                          // +0x60
     };
 
-    // Inlined in 0x8056542C and 0x8056556C, where the loops read the number again each time. The names are descriptive.
+    // Inlined in Protector::HideArmorMaterials and HideOwnerParts, where the loops read the number again each time.
+    // The names are descriptive.
     int GetHideOptionNum(int i) const { return mHides[i].mOptionNum; }
     int GetHideOptionNo(int i, int no) const { return mHides[i].mOptionNo[no]; }
     int GetBodyHideOptionNum(int i) const { return mBodyHides[i].mOptionNum; }

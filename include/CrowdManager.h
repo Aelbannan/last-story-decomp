@@ -9,8 +9,8 @@
 #include "atn/Vector3.h"
 
 // Makes characters of the people of the CrowdSimulation that are near the camera and removes them again.
-// sizeof 0x98 (allocation in 0x801EA4B0). Vtable 0x807829E0. The class and sInstance are in LastWorld_tools.rso.
-// The names of the members are descriptive, unless a comment says something else.
+// sizeof 0x98 (allocation in CrowdManager::SetTask). Vtable 0x807829E0. The class and sInstance are in
+// LastWorld_tools.rso. The names of the members are descriptive, unless a comment says something else.
 class CrowdManager : public atn::Task {
 public:
     CrowdManager(atn::Task* parent, atn::SimpleArray<gs::AiUnit>* types, int npcNum);  // 0x801EA534

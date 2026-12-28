@@ -78,7 +78,7 @@ public:
     // 0x803B8758, name descriptive: starts to read the header of a slot, or of all with -1
     void StartReadHeaders(int slot);
     int UpdateReadHeaders();     // 0x803B87A8, name descriptive: reads the headers, 0 when it is finished
-    void DrawSlotList(const GameSaveDataHeader* headers);  // 0x803B8B08, name descriptive: draws the slot list
+    void DrawSlotList(const GameSaveDataHeader* headers);  // 0x803B8B08, name descriptive
 
     int mCursor;                     // +0x48, cleared by the constructor
     // Inlined in CampSaveLoad.cpp; the name is descriptive.

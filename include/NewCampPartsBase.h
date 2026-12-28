@@ -46,15 +46,15 @@ public:
         atn::D3Anime* GetAnime() const { return mAnime; }  // inlined in 0x80515958, name descriptive
         MapLocatorInstance* GetLocator() const { return mLocator; }  // inlined in 0x80517A60, name descriptive
         atn::ModelInstance* GetInstance() { return mLocator != 0 ? &mLocator->mInstance : 0; }
-        // The same in 0x801D19F0 and 0x805109D0, where null comes first.
+        // The same in CosEditProtector::DrawContents and NewCampPartsBase::UpdatePartMotion, where null comes first.
         atn::ModelInstance* FindInstance() {
             if (mLocator == 0) {
                 return 0;
             }
             return &mLocator->mInstance;
         }
-        // The same for the pages. Inlined in 0x805233FC, where the test loads +0x08 again although the value of
-        // FindModel() is still there: it reads through a const method, the result does not. The functions of
+        // The same for the pages. Inlined in NewCampPartsOption::Draw, where the test loads +0x08 again although the
+        // value of FindModel() is still there: it reads through a const method, the result does not. The functions of
         // NewCampPartsBase itself need FindInstance(). The name is descriptive.
         atn::ModelInstance* FindLocatorInstance() {
             if (GetLocator() == 0) {
@@ -68,7 +68,7 @@ public:
             }
             return 0;
         }
-        // The same in 0x80510724 and 0x80512478, where null comes first.
+        // The same in NewCampPartsBase::SetPartRotation and SetAnimePlace, where null comes first.
         atn::ModelBase* FindModel() {
             if (mLocator == 0) {
                 return 0;
@@ -82,7 +82,7 @@ public:
             atn::D3AnimeInstance* mAnimeInstance;
         };                                     // +0x00
         short mIsInstance;                     // +0x04, the anime is an instance
-        MapLocatorInstance* mLocator;  // +0x08, found by its name in the map (0x8050FE48)
+        MapLocatorInstance* mLocator;  // +0x08, found by its name in the map (NewCampPartsBase::PlacePartByName)
         atn::Matrix3x4 mBaseMatrix;            // +0x0C, matrix of the locator
         bool mShowWithPage;                    // +0x3C, only shown on its own page
     };
@@ -101,7 +101,7 @@ public:
             mNodeCrc = 0;
         }
 
-        // Inlined in 0x801D19F0; the name is descriptive.
+        // Inlined in CosEditProtector::DrawContents; the name is descriptive.
         bool IsFinished() const {
             if (mMotion.IsLoaded() && mFrame < mMotion.GetLastFrame()) {
                 return false;
@@ -111,14 +111,14 @@ public:
 
         atn::Motion mMotion;       // +0x00, atn::Motion of the part
         unsigned int mNodeCrc;     // +0x0C, CRC of MotionName::mNodeName
-        atn::MotionBuffer mPose;   // +0x10, pose
-        short mLastFrames[9];      // +0x3C, last frames, passed to 0x800A0548
-        float mFrame;              // +0x50, frame
+        atn::MotionBuffer mPose;   // +0x10
+        short mLastFrames[9];      // +0x3C, last frames, passed to atn::Motion::CalcNodeByCrc
+        float mFrame;              // +0x50
     };
 
     // Names of one PartMotion, sizeof 0x8 (0x8050FC08).
     struct MotionName {
-        const char* mNodeName;  // +0x00, name of the node
+        const char* mNodeName;  // +0x00
         const char* mFilename;  // +0x04, file of the motion, may be ""
     };
 
@@ -189,15 +189,15 @@ public:
 
     NewCampTask* mCampTask;          // +0x48, the parent
     int mPartNum;                    // +0x4C, number of parts in +0x50 and handles in +0x54
-    boost::scoped_array<LayoutPart> mParts;    // +0x50, elements constructed by 0x801D082C
+    boost::scoped_array<LayoutPart> mParts;    // +0x50, elements constructed by LayoutPart::LayoutPart
     boost::scoped_array<PartMotion> mMotions;  // +0x54, elements constructed by 0x801D087C, destructor 0x801D0960
     float mPageTimer;                // +0x58, 0x8050F994: -1 or 1, above 0 while the page runs
     atn::LH_Xsca mXsca;              // +0x5C, constructed at 0x8050F998: camera animation of the page
     atn::Vector3 mCameraOfs43;       // +0x64, moves the camera while this is the current page (4:3 screens)
     atn::Vector3 mCameraOfs169;      // +0x70, the same on 16:9 screens
     int mState;                      // +0x7C, 0x8050F9D4: state of the page
-    int mCursor;                     // +0x80, cursor
-    int mItemNum;                    // +0x84, number of items, the cursor wraps around it (0x80510D68)
+    int mCursor;                     // +0x80
+    int mItemNum;                    // +0x84, number of items, the cursor wraps around it (MoveCursorVertical)
     int mTop;                        // +0x88, 0x8050F9E0: first visible line
     int mRowNum;                     // +0x8C, 0x8050F9E4: number of visible lines
     int mUnk90;                      // +0x90, 0x8050F9E8, only set by the constructor

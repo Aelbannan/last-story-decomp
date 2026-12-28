@@ -61,7 +61,7 @@ void CharaObj::Execute() {
     if (mState == STATE_INIT) {
         Start();
     }
-    // The code of 0x8042D0DC shows a last test that reads no member. Its condition is a guess: this is the test
+    // The code of CharaObj::Execute shows a last test that reads no member. Its condition is a guess: this is the test
     // of FloatingBox, the file in front of this one with the same functions in the same order.
     if (PlayerManager::instance_ == 0) {
         return;

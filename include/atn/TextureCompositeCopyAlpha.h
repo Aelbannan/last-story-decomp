@@ -8,7 +8,8 @@
 
 namespace atn {
 
-// Draws the alpha of a texture as a gray picture, multiplied by a color. sizeof 0x18 (allocation in 0x800D8FEC).
+// Draws the alpha of a texture as a gray picture, multiplied by a color. sizeof 0x18 (allocation in
+// CompositeIntensityTintMulti::Composite).
 class TextureCompositeCopyAlpha : public TextureCompositeCommand {
 public:
     TextureCompositeCopyAlpha(const Texture* texture, Color color) : mTexture(texture), mColor(color) {}  // 0x800D8BD8

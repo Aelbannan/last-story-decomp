@@ -10,7 +10,7 @@
 struct CostumeEditParam {
     // Colour of one line of db::CostumeEditInfo::mColors, sizeof 0x14.
     struct ColorEditParam {
-        // Inlined in 0x804D16FC, like the next one.
+        // Inlined in MP::PlayerInfo::PlayerInfo, like the next one.
         ColorEditParam() : mColorNo(-1), mEffectNo(0), mColor(-1.0f, 1.0f, 1.0f, -1.0f) {}
 
         short mColorNo;     // +0x00, number of the palette; negative: the colour of the file
@@ -20,7 +20,7 @@ struct CostumeEditParam {
 
     CostumeEditParam() : mOptions(-1), mUnk284(0) {}
 
-    // Inlined in 0x801D6560; the name is descriptive.
+    // Inlined in CosEditProtector::ExecPartsSelect; the name is descriptive.
     void ToggleOption(int no) {
         unsigned int mask = 1 << no;
         if ((mOptions & mask) == mask) {

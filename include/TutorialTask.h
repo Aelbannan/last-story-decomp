@@ -37,8 +37,8 @@ public:
         atn::Vector3 mCameraPosition;  // +0x18, relative to the character
         atn::Vector3 mCameraTarget;    // +0x24
         float mAngleOfView;            // +0x30, radians
-        int mType;                     // +0x34, 1: depends on the controller setting (0x805BA938)
-        float mLoopFrame;              // +0x38, the layout goes back and forth around it (0x805BAC18)
+        int mType;                     // +0x34, 1: depends on the controller setting (TutorialTask::StartPage)
+        float mLoopFrame;              // +0x38, the layout goes back and forth around it (TutorialTask::Execute)
         atn::VideoTHP* mVideo;         // +0x3C
         atn::D2A_Task* mMovieLayout;   // +0x40, drawn with the movie
         int mFirstTextNo;              // +0x44, number of the first text of the movie

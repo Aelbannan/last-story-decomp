@@ -34,8 +34,8 @@ public:
     Vector3 mScale;         // +0x20
 };
 
-// The variations of a text file. The name is descriptive: the destructor inlined in 0x80204230 shows that the vector is
-// the member of another class there.
+// The variations of a text file. The name is descriptive: the destructor inlined in Event::PoseData::CreateElements
+// shows that the vector is the member of another class there.
 class ModelNodeVariationList {
 public:
     void Parse(const char* text, unsigned int size);  // 0x8008A00C, name descriptive: reads the lines NODE_EDIT

@@ -84,7 +84,7 @@ public:
     void SelectAirAction();                  // 0x8029E950, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);      // 0x8029F148, name descriptive: chooses the next action on the ground
     bool CanSelectAirAction();               // 0x8029F3F4, name descriptive: always true
-    void MoveToPoint();  // inlined in 0x8029F3FC, the name is descriptive
+    void MoveToPoint();  // inlined in Em203GreaterDaemonRedMp::UpdateFly, the name is descriptive
     void UpdateFly();                        // 0x8029F3FC, name descriptive: mode 7 and 8: flies to mNextHoverPoint
     void UpdateFlare();                      // 0x8029F738, name descriptive: mode 9: flare or damage circle
     void UpdateLaser();                      // 0x8029FAC0, name descriptive: mode 10: laser
@@ -101,14 +101,14 @@ public:
     void UpdateDeath();                      // 0x802A2070, name descriptive: mode 2: death
     void StartFly(int type);                 // 0x802A239C, name descriptive: starts mode 7 or 8
     void StartFlare();                       // 0x802A2494, name descriptive: starts mode 9
-    void StartThunderbolt();                 // 0x802A254C, name descriptive: starts the thunderbolts
-    void StartTackle();                      // 0x802A2600, name descriptive: starts the tackle
-    void StartClaw();                        // 0x802A2790, name descriptive: starts the claw
+    void StartThunderbolt();                 // 0x802A254C, name descriptive
+    void StartTackle();                      // 0x802A2600, name descriptive
+    void StartClaw();                        // 0x802A2790, name descriptive
     void StartGroundTurn();                  // 0x802A2A68, name descriptive: starts the turn to the target
     // 0x802A2F48, name descriptive: starts the turn to the outside, with a breath at the end
     void StartOutsideTurn();
-    void StartBreath();                      // 0x802A325C, name descriptive: starts the breath
-    void StartRoar();                        // 0x802A3520, name descriptive: starts the roar
+    void StartBreath();                      // 0x802A325C, name descriptive
+    void StartRoar();                        // 0x802A3520, name descriptive
     void StartTakeOff(int next);             // 0x802A35B0, name descriptive: starts to take off
     void AimBreath();                        // removed by the linker, the name is descriptive
     int UpdateBreathBullet();                // 0x802A36B8, name descriptive: moves the breath on, 1 at the end
@@ -118,7 +118,7 @@ public:
     int FindNearHoverPoint(int unused);      // 0x802A4194, name descriptive: finds the hover point nearest to the enemy
     // 0x802A42CC, name descriptive: finds the one farthest from the target; is it another one
     int FindFarHoverPoint();
-    bool IsInAir();                          // 0x802A49C8, name descriptive: is it in the air
+    bool IsInAir();                          // 0x802A49C8, name descriptive
 
     void InitMindows();                      // removed by the linker, see the source
 
@@ -132,7 +132,7 @@ public:
     bool IsChargeEnd();
     bool IsMotionEnd(float rest) const;
 
-    CharaTask* mTarget;                // +0x14D4, target
+    CharaTask* mTarget;                // +0x14D4
     int mActionState;                  // +0x14D8, step of the action
     int mActionTimer;                  // +0x14DC, frames of the step
     int mSkillListNo;                  // +0x14E0, 0 or 1, argument of StartFly
@@ -165,9 +165,9 @@ public:
     std::vector<int> mHoverDirection;    // +0x15B4
     int mUnk15C0;                        // +0x15C0, 0x8029CBB8, only set by the constructor
     int mBreathTimer;                    // +0x15C4, frames of the breath
-    int mBreathActive;                   // +0x15C8, the breath is active
-    int mBreathHitId;                    // +0x15CC, hit id of the breath
-    atn::Vector3 mBreathStart;           // +0x15D0, start of the breath
+    int mBreathActive;                   // +0x15C8
+    int mBreathHitId;                    // +0x15CC
+    atn::Vector3 mBreathStart;           // +0x15D0
     atn::Vector3 mBreathRotation;        // +0x15DC, direction of the breath
     int mUnk15E8;                        // +0x15E8, never used
     std::vector<BreathHit> mBreathHits;  // +0x15EC

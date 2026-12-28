@@ -142,7 +142,7 @@ void D2AMpMenuFriendRoom::SetState(int state) {
     }
 }
 
-// Inlined in 0x804BA350, the name is descriptive.
+// Inlined in MP::D2AMpMenuFriendRoom::SetState, the name is descriptive.
 void D2AMpMenuFriendRoom::StartConnect() {
     int text = 257;
     if (gNetManager->IsGameServer() == true) {

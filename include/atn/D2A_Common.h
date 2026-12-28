@@ -64,10 +64,10 @@ public:
     // descriptive.
     void AddCommonVariables();  // 0x801EC784
 
-    unsigned int GetCrc() const { return mCrc; }      // inlined in 0x804A660C, name descriptive
+    unsigned int GetCrc() const { return mCrc; }      // inlined in MenuCommonTask::ColorTaskText, name descriptive
 
     // The names of the next eight members are descriptive.
-    unsigned int mCrc;           // +0x04, CRC-32 of the name (0x801EFA78)
+    unsigned int mCrc;           // +0x04, CRC-32 of the name (D2A_Data::GetPart)
     unsigned short mType;        // +0x08, as in D2A_Data::AddPart
     unsigned short mIndex;       // +0x0A, number of the part in the file
     unsigned short mParentIndex;  // +0x0C, mIndex of mParent

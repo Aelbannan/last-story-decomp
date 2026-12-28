@@ -21,7 +21,7 @@ struct TeamNode {
     }
 
     TeamNode* mParent;      // +0x00: parent node
-    TeamNode* mFirstChild;  // +0x04: first child
+    TeamNode* mFirstChild;  // +0x04
     TeamNode* mPrev;        // +0x08
     TeamNode* mNext;        // +0x0C
 };
@@ -99,7 +99,8 @@ public:
             }
         }
 
-        // The elements from the last one to the first one without removing them; 0 at the end. Inlined in 0x803B9804.
+        // The elements from the last one to the first one without removing them; 0 at the end. Inlined in
+        // GameSceneSaveData::Save.
         int GetPrevIndex(int index) const {
             index--;
             if (index < 0) {
@@ -157,9 +158,9 @@ public:
             const gs::PointGroup<gs::HidePoint>* mHidePoints;
             const gs::PointGroup<gs::WarpPoint>* mWarpPoints;
         };
-        unsigned int mFlags;       // +0x04, bit 2: without the leader
+        unsigned int mFlags;       // +0x04
         unsigned char mPointType;  // +0x08, POINT_
-        unsigned char mWait;       // +0x09, see 0x805AEB38
+        unsigned char mWait;       // +0x09, see TeamAI::IsMoveFinished
         unsigned char mSelect;     // +0x0A, how the points are given to the members
     };
     struct FlagCommand {
@@ -219,7 +220,7 @@ public:
     void SetBattleMode(int value);  // 0x805AE9D4, name descriptive
     void SetAreaID(int value);    // 0x805AEA0C, name descriptive
     void SetBaseAreaID(int value);  // 0x805AEA44, name descriptive
-    void AddCommand(Command& command);  // 0x805AEA74, name descriptive: adds a command
+    void AddCommand(Command& command);  // 0x805AEA74, name descriptive
     void ClearCommands();                       // 0x805AEAC4, name descriptive: removes the commands
     int IsMoveFinished(int wait) const;         // 0x805AEB38, name descriptive: is the movement over
     // 0x805AEC50, name descriptive: adds the members to a list, returns their number
@@ -251,7 +252,7 @@ public:
     unsigned char mPointMemberNums[32];  // +0x21C: number of members at every point of a group
     unsigned char mPointMemberSum;       // +0x23C: sum of mPointMemberNums
     unsigned char mSide;                 // +0x23D: 0xFF, CharaTask::TYPE_ENEMY or TYPE_FRIEND after 0x805AE270
-    unsigned char mWaitFlags;            // +0x23E: 0; bit 0: waits until a movement is over
+    unsigned char mWaitFlags;            // +0x23E: 0, WAIT_FLAG_ bits
     unsigned char mAIType;               // +0x23F: 0, up to 2
     unsigned char mBattleMode;           // +0x240: 0, CharaAIData::mBattleMode of the members
     unsigned char mAreaID;               // +0x241: 0, CharaAIData::mAreaID of the members
@@ -262,10 +263,10 @@ public:
     unsigned char mAttackerMax;          // +0x245: 2
     int mState;                          // +0x248: 0
     unsigned char mMemberNum;            // +0x24C: 0, number of the members
-    CharaTask* mMembers[32];             // +0x250: members (0x803A48A8)
+    CharaTask* mMembers[32];             // +0x250: members (GameEventScript::ExecComCallTeam)
     CharaTask* mUnk2D0[32];              // +0x2D0, never read
     RingBuffer<unsigned char, 32> mTgtCtrlMode;  // +0x350
-    int mIsChanged;                     // +0x378: something for 0x805B27A4 has changed
+    int mIsChanged;                     // +0x378: something for TeamAI::UpdateHate has changed
 
 private:
     // One instance for every type of point.

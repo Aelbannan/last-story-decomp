@@ -9,7 +9,7 @@ namespace gs {
 
 // One gimmick placed in a scene. GameScene +0x104 holds atn::SimpleArray<gs::GimmickPoint> and passes each
 // element to the gimmick factory at 0x803EC374. sizeof 0x80; member types and array bounds follow the
-// generated copy in SimpleArray::resize (0x803C8C6C).
+// generated copy in SimpleArray::Resize (0x803C8C6C).
 // The names of the members are descriptive, unless a comment says something else.
 struct GimmickPoint : public BaseLocation {
     int mNumber;             // +0x10, number in the file

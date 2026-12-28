@@ -8,7 +8,7 @@
 
 namespace gmk {
 
-// sizeof 0x2490 (allocation in 0x80416F74). Vtable 0x8078DB10.
+// sizeof 0x2490 (allocation in FlamingArrow::SetTask). Vtable 0x8078DB10.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -24,7 +24,7 @@ public:
         atn::Model mModel;       // +0x00
         int mState;              // +0x3D0
         atn::Vector3 mPosition;  // +0x3D4
-        atn::Vector3 mVelocity;  // +0x3E0, velocity
+        atn::Vector3 mVelocity;  // +0x3E0
     };
 
     FlamingArrow(atn::Task* parent, const gs::GimmickPoint* point)

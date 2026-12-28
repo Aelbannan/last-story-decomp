@@ -40,7 +40,7 @@ public:
     virtual void Cancel();  // slot 5, 0x801893F4
 
 private:
-    int mStep;   // +0x08, step
+    int mStep;   // +0x08
     int mTimer;  // +0x0C, timer, starts at 55
 };
 

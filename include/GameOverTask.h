@@ -62,7 +62,7 @@ public:
     int mState;                           // +0x70, 0x80376C40
     int mPreviousState;                   // +0x74, 0x80377844
     int mCursor;                          // +0x78, 0x80376C44: selected line
-    atn::static_vector<int, 5> mItems;    // +0x7C, cleared at 0x803772BC, pushed in 0x80377298
+    atn::static_vector<int, 5> mItems;    // +0x7C, cleared at 0x803772BC, pushed in GameOverTask::MakeItems
     atn::Camera mCamera;                  // +0x94, constructed at 0x80376C4C, destroyed at 0x80376D78
     int mFrame;                           // +0x288, 0x80376C54
     atn::FadeColor* mFade;                // +0x28C, 0x80376C60

@@ -26,7 +26,7 @@ public:
         mShape.mRadius = radius;
     }
 
-    // Public: the code of 0x802BA5E0 is only the same with a direct access.
+    // Public: the code of Em205Ogre::UpdateDamageSphere is only the same with a direct access.
     Capsule mShape;  // +0x3C
 };
 }  // namespace atn

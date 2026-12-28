@@ -17,7 +17,7 @@ public:
     static_string(const C* text);  // 0x80043130, 0x80247674
     ~static_string() {}
 
-    // Inlined in 0x80183FFC: skips the copy when the source is this string itself.
+    // Inlined in ColliAttrManager::LoadAttr: skips the copy when the source is this string itself.
     static_string& operator=(const C* text) {
         if (text != mText) {
             Traits::copy(mText, text, Traits::length(text) + 1);
@@ -25,15 +25,15 @@ public:
         return *this;
     }
 
-    // Inlined in 0x80206F44.
+    // Inlined in LoadWeaponEffect.
     static_string& operator=(const static_string& other) { return *this = other.c_str(); }
 
-    // Inlined in 0x80444828.
+    // Inlined in Inventory::GetColorItemId.
     bool operator==(const static_string& other) const {
         return *this == other.c_str();
     }
 
-    // Inlined in 0x800E0F84 and 0x800E114C.
+    // Inlined in XmlReader::GetName and GetAttribute.
     static_string& operator+=(C c) {
         C* end = mText + strlen(mText);
         end[0] = c;
@@ -42,17 +42,17 @@ public:
     }
 
     void clear() { mText[0] = 0; }  // name from LastWorld_tools.rso; inlined in 0x8047E5DC and 0x80210ACC
-    // Inlined in 0x80210ACC.
+    // Inlined in LoadItemParam.
     bool operator==(const C* text) const {
         size_t length = strlen(mText);
         return text[length] == 0 && std::equal(mText, mText + length, text);
     }
 
-    C& operator[](unsigned int index) { return mText[index]; }  // inlined in 0x800C6E60
+    C& operator[](unsigned int index) { return mText[index]; }  // inlined in SoftKeyboardBase<wchar_t, 0>::AddChar
 
     const C* c_str() const { return mText; }  // name from LastWorld_tools.rso
-    C operator[](unsigned int index) const { return mText[index]; }  // inlined in 0x80504C04
-    size_t length() const { return strlen(mText); }  // name from LastWorld_tools.rso; inlined in 0x80097E80
+    C operator[](unsigned int index) const { return mText[index]; }  // inlined in MP::SoftKeyboard::ShowText
+    size_t length() const { return strlen(mText); }  // name from LastWorld_tools.rso; inlined in Model::UpdateMotion
     bool empty() const { return length() == 0; }  // name and body from LastWorld_tools.rso
 
 private:

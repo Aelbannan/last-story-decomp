@@ -44,7 +44,7 @@ public:
         };
         Param() {}
 
-        int mType;            // +0x00, 0: PlayEx, 1: effects are ended
+        int mType;            // +0x00
         const EffFile* mEff;  // +0x04
         int mIndex;           // +0x08, arguments of PlayEx up to +0x44
         int mSourceType;      // +0x0C
@@ -59,7 +59,7 @@ public:
         const void* mKey;     // +0x4C
         int mGroup;           // +0x50, eff::GROUP_ANY: any
         int mInfoFlags;       // +0x54, EffectManager::mInfoFlags
-        unsigned int mInfoId;  // +0x58, result of 0x802346B4
+        unsigned int mInfoId;  // +0x58, result of eff::GetEffectId
         int mStop;            // +0x5C
         int mKind;            // +0x60, for EffectManager::SetKind
     };
@@ -112,7 +112,8 @@ public:
     // 0x80239798: creates the instance if there is none.
     static EffectManager* SetTask(atn::Task* parent, int emitterNum, int particleNum, int lightNum, int efpInfoNum);
 
-    // The key and group number identify the caller; they are set by 0x80232B7C before Play*. eff::GROUP_ANY means any.
+    // The key and group number identify the caller; they are set by eff::nbEffGroup before Play*.
+    // eff::GROUP_ANY means any.
     int GroupCheck(const void* key, int group);                        // 0x80239D58
     void GroupClear(const void* key, int group, unsigned int stop);    // 0x80239DAC
     void GroupSetFlag(const void* key, int group, unsigned int flag);  // 0x8023A02C
@@ -120,7 +121,7 @@ public:
     void UpdateEfpInfo(const void* key, int group, int kind);          // 0x8023AE34, all without a key
     void UpdateEff();                                                  // 0x80239C14
     void RemoveEndedAndCount();                                        // 0x80239C20, name descriptive
-    void GroupSetSpeed(const void* key, int group, const Vector3* speed);  // 0x8023A1F4, name descriptive, sets the speed
+    void GroupSetSpeed(const void* key, int group, const Vector3* speed);  // 0x8023A1F4, name descriptive
     void StopFile(const EffFile* eff);                                 // 0x8023A2A8, name descriptive, ends the effects of a file
     void StopFile(const EfpFile* efp);                                 // 0x8023A340, name descriptive, the same
     void StopAll(int clearEfp);                                        // 0x8023A5A8, name descriptive, ends all effects
@@ -129,7 +130,7 @@ public:
     void CreateTrails(unsigned int trailNum);                          // 0x8023A678, name descriptive
     void SetEffectId(unsigned int id);                                 // 0x8023B71C, name descriptive
     unsigned int PlayParam(const EffectManagerCallback::Param& param);  // 0x8023B724, name descriptive, repeats a recorded call
-    void GroupSetColor(const void* key, int group, const Color* color);  // 0x8023A184, name descriptive, sets the color
+    void GroupSetColor(const void* key, int group, const Color* color);  // 0x8023A184, name descriptive
     void GroupSkip(const void* key, int group, int count);              // 0x8023A108, name descriptive
     void GroupSetStepScale(const void* key, int group, float scale);    // 0x8023A254, name descriptive
     void StepKind(int kind);                                            // 0x8023A614, name descriptive
@@ -159,7 +160,7 @@ public:
                  float scale, const Color& color, int index = -1, int effIndex = -1, int unused = 1) {
         PlayEfp(efp, model, 0, position, rotation, scale, color, index, effIndex, unused);
     }
-    // Inlined at 0x803FFF40, where the manager is loaded before the color.
+    // Inlined in gmk::SwingObjectInstance::QuerySwing, where the manager is loaded before the color.
     void PlayEfp(const EfpFile& efp, const ModelInstance* instance, const Vector3& position, const Vector3& rotation,
                  float scale, const Color& color) {
         PlayEfp(efp, 0, instance, position, rotation, scale, color, -1, -1, 1);
@@ -212,7 +213,7 @@ private:
 public:
     eff::NB_EFF_DIRECTOR mDirector;  // +0x4C
     EffectManagerCallback* mCallback;  // +0xCC, GameTask::mReplayBuffer (0x8036CBBC)
-    int mDisableCallback;            // +0xD0, set around one PlayEx call (0x8010743C)
+    int mDisableCallback;            // +0xD0, set around one PlayEx call (BattleTask::PlayAimEff)
     unsigned int mEfpInfoMax;        // +0xD4, largest number of elements in mEfpInfos
     SimpleVector<EfpInfo> mEfpInfos;  // +0xD8
     unsigned int mLastInfoNo;        // +0xE4, number of the last EfpInfo

@@ -678,7 +678,7 @@ void PopupTask::Draw() {
 }
 
 // The sound of a combo gets higher by two semitones with every hit, up to one octave.
-// Inlined in 0x8054D798, the name is descriptive.
+// Inlined in PopupTask::AddPopup, the name is descriptive.
 static inline float GetComboPitch(int combo) {
     float pitch = 1.0f;
     for (int i = combo - 1; i > 0; i--) {

@@ -12,7 +12,7 @@
 
 namespace gmk {
 
-// sizeof 0xAC8 (allocation in 0x803F1BB4). Vtable 0x8078CB98.
+// sizeof 0xAC8 (allocation in FragileObject::SetTask). Vtable 0x8078CB98.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

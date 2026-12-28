@@ -21,8 +21,8 @@ private:
 
 public:
     unsigned int mPad5C;              // +0x5C, never used
-    SimpleArray<Light> mLights;       // +0x60, filled by 0x804778DC
-    SimpleArray<Camera> mCameras;     // +0x68, filled by 0x804778DC
+    SimpleArray<Light> mLights;       // +0x60, filled by LoadScene::ReadChunk
+    SimpleArray<Camera> mCameras;     // +0x68, filled by LoadScene::ReadChunk
 };
 
 } // namespace atn

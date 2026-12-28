@@ -10,7 +10,7 @@ class MiniMapTask;
 class TownTpcLoader;
 
 // Map of type 1. The town is divided into blocks with a map each; only the blocks around the position are loaded.
-// sizeof 0x268 (allocation in 0x8049D704), primary vtable 0x807978C8.
+// sizeof 0x268 (allocation in MapTask::SetTask), primary vtable 0x807978C8.
 // The names of the members are descriptive, unless a comment says something else.
 class TownTask : public MapTask {
 public:
@@ -81,7 +81,7 @@ public:
     std::map<int, VisibleSet> mShow;      // +0x240, word BLOCKSHOW: blocks to draw for a block
     int mLoadWidth;                       // +0x250, debug menu "Width"
     int mLoadHeight;                      // +0x254, debug menu "Height"
-    MiniMapTask* mMiniMap;                // +0x258, created by 0x804A7EA4
+    MiniMapTask* mMiniMap;                // +0x258, created by MiniMapTask::SetTask
     std::vector<int> mUnk25C;             // +0x25C, never filled here; the type is unknown
 
     // Not used in the game. That an inline member fills the list shows in GameScene.cpp, where push_back of vector<int>

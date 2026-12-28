@@ -50,7 +50,7 @@ private:
     void UpdateColorList();              // 0x80587E40, name descriptive: state 7, color list choice
     // 0x80588008, name descriptive: checks requirements and crafts color, returns error message or 0
     int MakeColor(DyeEntry* entry);
-    void DrawColorList();                // 0x805880F4, name descriptive: draws the color list
+    void DrawColorList();                // 0x805880F4, name descriptive
     void DrawMaterials(DyeEntry* entry);  // 0x805883DC, name descriptive: draws required materials and help
 
 public:

@@ -26,12 +26,12 @@ public:
     void Release();  // 0x800D58A4
     GXTexObj* GetTexObj() { return &mTexObj; }  // 0x804ABF40, name descriptive
 
-    // Both are inlined in 0x8007B100, IsValid also in 0x8005E838.
+    // Both are inlined in MaterialTexture::UpdateTexObj, IsValid also in DrawHelper::DrawD2UVMask.
     // IsValid is in LastWorld_tools.rso, the other name is descriptive.
     int IsValid() {
         return mBuffer != 0 || (IsLoading() == 0 && mHandle.GetState() == LoadHandle::STATE_READY);
     }
-    // Inlined in 0x800C2634; the name is descriptive.
+    // Inlined in Scene::CreateCloudTextures; the name is descriptive.
     void SetWrap(int wrapS, int wrapT) {
         mWrapS = wrapS;
         mWrapT = wrapT;

@@ -47,7 +47,7 @@ public:
     virtual void UpdateAction();                          // slot 64 0x80336C8C
     virtual int PreDamaged(AttackInfo& info);            // slot 65 0x80335600
 
-    void ReadParameter(const char* text, unsigned int size);  // 0x80334FDC, name descriptive: reads the parameters
+    void ReadParameter(const char* text, unsigned int size);  // 0x80334FDC, name descriptive
     // 0x803383E4, name descriptive: sets the start and the end of the dash attack
     bool SetDashPositions();
 
@@ -73,7 +73,7 @@ public:
     atn::Vector3 mMoveStart;        // +0x14F8, start of the dash attack
     int mWaitFrame;                 // +0x1504, debug label "WaitFrame"
     int mChaseCancelFrame;          // +0x1508, debug label "ChaseCancelFrame"
-    int mCounterWaitFrame;          // +0x150C, this and the next ones have the names of the CSV file (0x80334FDC)
+    int mCounterWaitFrame;          // +0x150C, this and the next ones have the names of the CSV file (ReadParameter)
     const db::Skill* mNormalAttack;   // +0x1510
     const db::Skill* mCounterAttack;  // +0x1514
     const db::Skill* mPikeSkill;      // +0x1518

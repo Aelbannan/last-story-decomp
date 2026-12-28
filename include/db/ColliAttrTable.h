@@ -7,7 +7,7 @@ struct ColliAttrTable {
     enum { SE_NUM = 3, EFF_NUM = 1, NUM = 33 };
 
     char mSeNames[SE_NUM][0x20];    // +0x00, for the types of sSeTypes
-    char mEffNames[EFF_NUM][0x20];  // +0x60, for the types of 0x8020B27C
+    char mEffNames[EFF_NUM][0x20];  // +0x60, for the types of GetEffTypeIndex
 };
 
 void LoadColliAttrTable();                   // 0x8020AFF4, name descriptive: reads /boot/colli_attr_table.csv

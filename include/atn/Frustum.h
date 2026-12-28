@@ -19,7 +19,7 @@ struct Segment;
 class Plane2 {
 public:
     Plane2() {}
-    Plane2(const Vector3& normal, float distance) : mNormal(normal), mDistance(distance) {}  // inlined in 0x800C1A1C
+    Plane2(const Vector3& normal, float distance) : mNormal(normal), mDistance(distance) {}  // inlined in Scene::Scene
     Plane2(const Vector3& normal, const Vector3& point) {
         float d = -(point.x * normal.x + point.y * normal.y + point.z * normal.z);
         mNormal.Set(normal.x, normal.y, normal.z);

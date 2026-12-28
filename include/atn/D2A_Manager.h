@@ -11,7 +11,7 @@
 
 namespace atn {
 
-// Owner of the window textures and of the common 2D layouts. sizeof 0x1B0 (allocation in 0x801F0D80),
+// Owner of the window textures and of the common 2D layouts. sizeof 0x1B0 (allocation in D2A_Manager::SetTask),
 // constructor 0x801F0DF0, primary vtable 0x80782B10, instance pointer 0x8087F138.
 // The names of the members without another source are descriptive.
 class D2A_Manager : public Task {
@@ -37,7 +37,7 @@ public:
         // 0x801F3E20, name descriptive: sets the text with that number
         int FindText(std::wstring& text, unsigned int id);
 
-        // Inlined in the destructor and in 0x801F36C8; the name is descriptive.
+        // Inlined in the destructor and in D2A_Manager::TextTable::Parse; the name is descriptive.
         void Clear() {
             Destroy();
             if (mBuffer != 0) {

@@ -92,13 +92,13 @@ public:
     void Move();
     void NextTacklePoint();
 
-    CharaTask* mTarget;                      // +0x14D4, the target
+    CharaTask* mTarget;                      // +0x14D4
     unsigned char mUnk14D8[0x4];             // +0x14D8, never used
     int mActionState;                        // +0x14DC, step of the action
     int mActionTimer;                        // +0x14E0, frames since the start of the action
     int mHalfHPState;                        // +0x14E4, 1, 3 after half of the maximum HP was lost
     int mAttackCount;                        // +0x14E8, number of bites and presses
-    int mDamageSum;                          // +0x14EC, sum of the damage
+    int mDamageSum;                          // +0x14EC
     int mFirstTacklePointIndex;              // +0x14F0, first index in mTacklePoint
     int mTacklePointIndex;                   // +0x14F4, index in mTacklePoint, -1 for mHomePosition
     float mSpinTackleHpRate;                 // +0x14F8, "SpinTackleHpRate"
@@ -106,7 +106,7 @@ public:
     int mSpinTackleMax;                      // +0x1500, "SpinTackleMax"
     int mSpinCount;                          // +0x1504, number of spins
     int mSpinTackleInterval;                 // +0x1508, "SpinTackleInterval"
-    int mSpinTackleRound;                    // +0x150C, rounds of the spin tackle
+    int mSpinTackleRound;                    // +0x150C
     int mAttackType;                         // +0x1510, kind of attack, 1 to 4
     int mAfterSpinAction;                    // +0x1514, what follows action mode 9
     int mColorType;                          // +0x1518, COLOR_
@@ -115,7 +115,7 @@ public:
     atn::EffFile mSk002bEff;                 // +0x1524, ef_sk002b
     atn::EfpFile mSk008dEfp;                 // +0x1530, ef_sk008d
     atn::EfpFile mUc011Efp;                  // +0x153C, ef_uc011
-    atn::SoundHandle mSpinSound;             // +0x1548, sound of the spin
+    atn::SoundHandle mSpinSound;             // +0x1548
     atn::static_vector<const gs::WarpPoint*, 16> mTacklePoint;  // +0x154C, "TacklePoint"
     atn::static_vector<const gs::WarpPoint*, 16> mSpinPoint;    // +0x1590, "SpinPoint"
     atn::Vector3 mHomePosition;              // +0x15D4, position of the first spin point
@@ -140,11 +140,11 @@ public:
     const db::Skill* mSpinIceWeakID;         // +0x168C, "SpinIceWeakID"
     const db::Skill* mSpinFrareID;           // +0x1690, "SpinFrareID"
     const db::Skill* mSpinFrareWeakID;       // +0x1694, "SpinFrareWeakID"
-    atn::ColliCapsule mLeftArmCapsule;       // +0x1698, left arm
-    atn::ColliCapsule mRightArmCapsule;      // +0x16F0, right arm
-    atn::ColliCapsule mLeftLegCapsule;       // +0x1748, left leg
-    atn::ColliCapsule mRightLegCapsule;      // +0x17A0, right leg
-    atn::ColliCapsule mTailCapsule;          // +0x17F8, tail
+    atn::ColliCapsule mLeftArmCapsule;       // +0x1698
+    atn::ColliCapsule mRightArmCapsule;      // +0x16F0
+    atn::ColliCapsule mLeftLegCapsule;       // +0x1748
+    atn::ColliCapsule mRightLegCapsule;      // +0x17A0
+    atn::ColliCapsule mTailCapsule;          // +0x17F8
     atn::LH_Binary mParamFile;               // +0x1850, the text file
     atn::MindowsScopePtr mMindows;           // +0x1858, folder "em204"
     int mDebugDisp;                          // +0x185C, debug label "DebugDisp"

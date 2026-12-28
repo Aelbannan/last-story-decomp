@@ -6,7 +6,7 @@
 
 namespace atn {
 
-// Layer "Prerender", sizeof 0x14 (allocation in 0x800BC874). Primary vtable 0x80779010.
+// Layer "Prerender", sizeof 0x14 (allocation in RenderManager::RenderManager). Primary vtable 0x80779010.
 class LayerPrerender : public IRenderLayer {
 public:
     LayerPrerender() : IRenderLayer("Prerender", -1, -1) {}

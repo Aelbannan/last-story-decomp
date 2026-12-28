@@ -10,7 +10,7 @@ struct Box {
     Vector3 mHalfSize;  // +0x00
     Matrix3x4 mMatrix;  // +0x0C
 };
-// sizeof 0x40, filled by 0x80057A78.
+// sizeof 0x40, filled by ColliBox::SetTriangle.
 struct Triangle {
     Vector3 mVertex0;    // +0x00
     Vector3 mVertex1;    // +0x0C
@@ -38,7 +38,7 @@ public:
     void SetTriangle(Triangle* triangle, const Vector3& vertex0, const Vector3& vertex1,
                      const Vector3& vertex2);  // 0x80057A78, name descriptive
 
-    // Inlined in 0x803F8324; the name is descriptive.
+    // Inlined in gmk::OnOff::UpdateCollision; the name is descriptive.
     void SetShape(const Box& shape) {
         mShape = shape;
         CreateTriangles();

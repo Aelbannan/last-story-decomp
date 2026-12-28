@@ -23,7 +23,7 @@ public:
     static PostFxManager* GetInstance();  // 0x804ABF20, name descriptive
     static PostFxManager* CreateInstance(Task* parent);  // 0x800A8FF0, name descriptive: creates gPostFxManager
 
-    PostFxManager(Task* parent);  // inlined in 0x800A8FF0
+    PostFxManager(Task* parent);  // inlined in PostFxManager::CreateInstance
     virtual ~PostFxManager();     // 0x800A9450
     virtual bool Query();
     virtual void Execute();
@@ -56,7 +56,7 @@ public:
 
 }  // namespace atn
 
-extern atn::PostFxManager* gPostFxManager;  // set by 0x800A8FF0, the name is descriptive
+extern atn::PostFxManager* gPostFxManager;  // set by PostFxManager::CreateInstance, the name is descriptive
 
 namespace atn {
 

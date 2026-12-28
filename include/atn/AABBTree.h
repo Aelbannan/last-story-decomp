@@ -19,7 +19,7 @@ class AABBTree : IRender {
 public:
     // Nested names and the scoped_ptr<Node> are in the RSO.
     struct Node {
-        // Inlined in 0x80045D7C.
+        // Inlined in AABBTree::Node::AddBox.
         explicit Node(const AABB& area) : mIndex(-1), mArea(area) {
             mAabb.mMax = mAabb.mMin = mArea.GetCenter();
             for (int i = 0; i < 4; i++) {
@@ -48,7 +48,7 @@ public:
     };
 
     AABBTree();
-    // Inlined in 0x8008D78C; the name is descriptive.
+    // Inlined in ModelBase::UpdateVisible; the name is descriptive.
     int IsVisible(const Node* node) const { return mVisible[node->mIndex]; }
     virtual ~AABBTree();
     virtual int GetRenderType() { return 2; }        // 0x8004620C
@@ -58,7 +58,7 @@ public:
     Handle AddBox(const AABB& box);
 
     boost::scoped_ptr<Node> mRoot;    // +0x04
-    atn::SimpleArray<int> mVisible;   // +0x08, visibility of each node by its index, written by 0x80045A68
+    atn::SimpleArray<int> mVisible;   // +0x08, visibility of each node by its index, written by AABBTree::Prerender
 };
 
 }  // namespace atn

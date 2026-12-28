@@ -183,7 +183,8 @@ struct ExplodeParam {
 
 BattleTask* BattleTask::instance_;
 
-// Is the sphere protected against the skill? Inlined in 0x800FBA9C, 0x800FBE70 and 0x800FC1D0; descriptive name.
+// Is the sphere protected against the skill? Inlined in BattleTask::FindAttackHitSphere, FindExplodeHitSphere and
+// FindBulletHitSphere; descriptive name.
 static inline bool IsGuardSphere(int flags, const db::Skill* skill) {
     bool result = false;
     if (skill->mId == db::SKILL_ID_SLASH) {
@@ -219,7 +220,7 @@ static inline const Arms* GetAttackArms(const CharaTask* chara) {
     return arms;
 }
 
-// Does the explosion of the skill hit gimmicks? Inlined in 0x800FAB80; descriptive name.
+// Does the explosion of the skill hit gimmicks? Inlined in BattleTask::Explode; descriptive name.
 static inline bool IsGimmickSkill(const db::Skill* skill) {
     bool result = true;
     int id = skill->mId;
@@ -244,13 +245,13 @@ inline bool BattleTask::SurroundInfo::IsEnemy() const {
     return result;
 }
 
-// Has it a third weapon that is not replaced? Inlined in 0x8010C00C; descriptive name.
+// Has it a third weapon that is not replaced? Inlined in BattleTask::CalcWeaponPassiveSp; descriptive name.
 static inline bool HasThirdArms(const CharaTask* chara) {
     return chara->mTempArms == 0 && chara->mArms.size() >= 3;
 }
 
-// Force of a hit on a character with the effect FLAG_REFLECT_SHOTS. Inlined in 0x800FC410, 0x800FCD24 and 0x800FDB20;
-// descriptive name.
+// Force of a hit on a character with the effect FLAG_REFLECT_SHOTS. Inlined in BattleTask::ApplyAttackHit,
+// ApplyExplodeHit and ApplyBulletHit; descriptive name.
 static inline int GetReducedPower(const CharaTask* attacker, const CharaTask* target, int power) {
     if (attacker != 0 && target != 0 && target->HasBufferedSkill(0, db::Skill::FLAG_REFLECT_SHOTS)) {
         if (power <= 4) {
@@ -262,7 +263,7 @@ static inline int GetReducedPower(const CharaTask* attacker, const CharaTask* ta
     return power;
 }
 
-// Inlined in 0x800FDF14; descriptive name.
+// Inlined in BattleTask::ApplyHit; descriptive name.
 static inline bool IsNoHeadChara(const CharaTask* chara) {
     if (chara == 0) {
         return false;
@@ -279,7 +280,7 @@ static inline bool IsNoHeadChara(const CharaTask* chara) {
     return false;
 }
 
-// Skills that count as a hit of the weapon. Inlined in 0x800FDF14; the name is a guess.
+// Skills that count as a hit of the weapon. Inlined in BattleTask::ApplyHit; the name is a guess.
 static inline bool IsWeaponSkill(const db::Skill* skill) {
     if (skill != 0 &&
         (skill->mId == db::SKILL_ID_THRUST_MURUU || skill->mId == db::SKILL_ID_THRUST_SPIDER ||
@@ -290,14 +291,14 @@ static inline bool IsWeaponSkill(const db::Skill* skill) {
     return false;
 }
 
-// 1 at the distance start and 0 at the distance end. Inlined in 0x80103FD4; descriptive name.
+// 1 at the distance start and 0 at the distance end. Inlined in BattleTask::UpdateHate; descriptive name.
 static inline float GetFalloff(float value, float start, float end) {
     value = MAX(0.0f, value - start);
     value = MIN(1.0f, value / (end - start));
     return 1.0f - value;
 }
 
-// Is there an enemy that can fight? Inlined in 0x800F3EF4; descriptive name.
+// Is there an enemy that can fight? Inlined in BattleTask::Execute; descriptive name.
 static inline bool HasActiveEnemy() {
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->IsLiving() && !enemy->IsUntargetable()) {
@@ -3209,7 +3210,7 @@ void BattleTask::MoveBullets() {
     }
 }
 
-// Inlined in 0x800F3D28; the name is descriptive. It does not stand in front of it: boost::array<HateLine,
+// Inlined in BattleTask::ClearBattle; the name is descriptive. It does not stand in front of it: boost::array<HateLine,
 // 72>::operator[] (0x800F8538) comes behind 0x800F72F4 in the game.
 inline void BattleTask::ClearCharaData() {
     for (int i = 0; i < CHARA_MAX; i++) {

@@ -26,7 +26,7 @@ public:
     // 0x803B8F50
     void Start(const char* name, const signed char* buffer, unsigned int size, int offset, int hideLoading);
 
-    void SetWriteInfo(bool write) { mWriteInfo = write; }  // inlined in 0x80502460, the name is descriptive
+    void SetWriteInfo(bool write) { mWriteInfo = write; }  // inlined in MP::SaveLoad::Execute, the name is descriptive
 
 private:
     const signed char* mBuffer;   // +0x158, data to write

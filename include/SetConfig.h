@@ -13,7 +13,7 @@ public:
     // folders of the debug menu tell which is which. The members have the names of the labels.
     // Settings of the GameCamera, folder "Camera".
     struct CameraConfig {
-        // Inlined in 0x8037F9AC; the name is descriptive.
+        // Inlined in GameCamera::UpdateDefault; the name is descriptive.
         bool IsFlag(unsigned int flag) const { return (mFlags & flag) == flag; }
         // 0x801156CC, name descriptive, weak
         bool IsReverseY() const {
@@ -28,13 +28,13 @@ public:
 
         void SetDefault();  // inlined in 0x8057E8C8 and 0x8057EF44 like those of the next structs, name descriptive
 
-        // +0x00, "AttackTurnSpeed": the camera turns behind the player in some actions (0x8038F52C)
+        // +0x00, "AttackTurnSpeed": the camera turns behind the player in some actions (GameCamera::CheckModeChange)
         float mAttackTurnSpeed;
-        float mTurnSpeed;  // +0x04, "TurnSpeed": the same in general (0x8037EF48)
+        float mTurnSpeed;  // +0x04, "TurnSpeed": the same in general (GameCamera::StartRollBack)
         float mRollbackSpeed;  // +0x08, "RollbackSpeed": the camera follows a turn of the player (0x8037F9AC)
         float mCameraRotSpeed;  // +0x0C, "CameraRotSpeed": speed of the camera while the player aims (0x80384188)
-        // +0x10, flags: 1 and 2 invert the camera stick, 4 and 8 the same while the player aims (0x80384188), 0x10
-        // lets the camera swing (0x803918EC)
+        // +0x10, flags: 1 and 2 invert the camera stick, 4 and 8 the same while the player aims
+        // (GameCamera::UpdateShoot), 0x10 lets the camera swing (GameCamera::ApplySwing)
         unsigned int mFlags;
         float mRotDelay;  // +0x14, "RotDelay": frames until the camera follows the player, times 10 (0x8037F9AC)
     };
@@ -44,28 +44,30 @@ public:
         void SetDefault();
 
         int mUnk00;  // +0x00, only cleared
-        // +0x04, "AttackType": no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
+        // +0x04, "AttackType": no protection from damage in mode 6, 5 (CharaTask::IsIgnoreHit); 1 for the
+        // pointer in the tutorials
         int mAttackType;
         int mDiveType;  // +0x08, "DiveType": first setting of the page "option_controller_b" (0x80521E84)
-        // +0x0C, "InTacviewType": swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture
-        // of a button (0x804CB2F0, 0x803E3468)
+        // +0x0C, "InTacviewType": swaps the commands 8 and 9 of the controller page
+        // (NewCampPartsOption::ExchangeCommandNames), selects the texture of a button
+        // (MP::D2AMpMenuSetMessage::DrawSlots, GameUI::SetButtonHelp)
         int mInTacviewType;
         int mGatheringType;       // +0x10, "GatheringType": swaps the commands 6 and 7, or L and ZL (0x803E3468)
-        unsigned char mUnk14[8];  // +0x14, cleared (0x8057EF44), never read
+        unsigned char mUnk14[8];  // +0x14, cleared (SetConfig::SetDefault), never read
     };
 
     // Settings of the first half of the screen page, folder "BattleUI",
-    // copied as a whole in 0x803BD79C like the next one, folder "EventUI".
+    // copied as a whole in ConfigSaveData::Load like the next one, folder "EventUI".
     struct BattleUIConfig {
         void SetDefault();
 
         int mDrawHateLine;           // +0x00, "DrawHateLine", 1 to 3: which lines are shown (0x801055A8)
-        int mDrawEnemyHP;            // +0x04, "DrawEnemyHP": shows the HP of the characters (0x803D2A6C)
+        int mDrawEnemyHP;            // +0x04, "DrawEnemyHP": shows the HP of the characters (GameUI::UpdateScreen)
         int mDrawEnemyPopup;         // +0x08, "DrawEnemyPopup": shows the numbers of the damage of the own side
                                      // (0x80108C10)
         int mDrawFriendPopup;        // +0x0C, "DrawFriendPopup": shows the numbers of the damage of the enemies
                                      // (0x80108C10)
-        unsigned char mUnk10[0x10];  // +0x10, cleared (0x8057EF44), never read
+        unsigned char mUnk10[0x10];  // +0x10, cleared (SetConfig::SetDefault), never read
     };
     struct EventUIConfig {
         // Values of mEventSkipType. Names descriptive.
@@ -80,7 +82,7 @@ public:
         int mShowTutorial;          // +0x04, "ShowTutorial": shows the tutorials (0x80370914)
         int mEventSkipType;         // +0x08, "EventSkipType", EVENT_SKIP_
         int mEventCameraControl;    // +0x0C, "EventCameraControl"
-        unsigned char mUnk10[0xC];  // +0x10, cleared (0x8057EF44), never read
+        unsigned char mUnk10[0xC];  // +0x10, cleared (SetConfig::SetDefault), never read
     };
 
     ControllerConfig& GetController() { return mController; }  // 0x80122280, name descriptive
@@ -117,7 +119,7 @@ public:
     static SetConfig* instance_;  // 0x8087F9C0
 
     static void CreateInstance();          // 0x8057E8C8, name descriptive: creates instance_
-    SetConfig();                           // inlined in 0x8057E8C8
+    SetConfig();                           // inlined in SetConfig::CreateInstance
     void InitMindows();                    // 0x8057EAF4, name descriptive: builds the debug menu
     void SetDefault();                     // 0x8057EF44, name descriptive: sets the default values
     // 0x8057F0FC, name descriptive: takes the sound mode from the settings of the console
@@ -126,7 +128,7 @@ public:
     void SetBrightness(int brightness);    // 0x8057F19C
     void SetSound(const SoundConfig& sound);  // 0x8057F1B8
 
-    // Inlined in 0x805251D0 and 0x8052549C; the names are descriptive.
+    // Inlined in NewCampPartsOption::SaveSettings and LoadSettings; the names are descriptive.
     int GetFlag(unsigned int flag) const { return (mCamera.mFlags & flag) != 0; }
     void SetFlag(unsigned int flag, int isOn) {
         if (isOn) {
@@ -140,12 +142,12 @@ public:
     int GetUnk() const { return 0; }
 
     atn::MindowsScopePtr mFolder;  // +0x00
-    int mShakeType;  // +0x04, "shakeType", 0 or 1: the picture of the lever (0x803D2A6C)
+    int mShakeType;  // +0x04, "shakeType", 0 or 1: the picture of the lever (GameUI::UpdateScreen)
     int mSwingReplay;  // +0x08, "SwingReplay": selects the button shown for the view of the battlefield (0x8036C010)
-    int mPlayerHpBarShow;  // +0x0C, "PlayerHpBarShow": shows the HP of the player (0x803D2A6C)
-    int mAutoSave;  // +0x10, "autoSave": the script asks for a save (0x803A3CA8)
+    int mPlayerHpBarShow;  // +0x0C, "PlayerHpBarShow": shows the HP of the player (GameUI::UpdateScreen)
+    int mAutoSave;  // +0x10, "autoSave": the script asks for a save (GameEventScript::ExecComCheckPoint)
     int mTacviewHint;  // +0x14, "TacviewHint": shows the help of the commands in the TacView (0x805AA99C, 0x805AD120)
-    int mDrawHateLine;  // +0x18, "DrawHateLine": shows the lines of the hate (0x801055A8)
+    int mDrawHateLine;  // +0x18, "DrawHateLine": shows the lines of the hate (BattleTask::UpdateHateLines)
     int mCampVariation;  // +0x1C, "CampVariation": set to 1 when the right stick is moved in the camp menu (0x8052BD90)
     int mWindKey;  // +0x20, "WindKey", 0..2: button that ends a charge (0x801A37DC)
     ControllerConfig mController;  // +0x24
@@ -153,7 +155,7 @@ public:
     BattleUIConfig mBattleUI;    // +0x58
     EventUIConfig mEventUI;      // +0x78
     SoundConfig mSound;          // +0x94
-    int mBrightness;             // +0xA4, -5 to 5 (0x8057F19C)
+    int mBrightness;             // +0xA4, -5 to 5 (SetConfig::SetBrightness)
 
     virtual ~SetConfig();  // 0x8057E840; it stands after the members, the vtable pointer is at +0xA8
 };

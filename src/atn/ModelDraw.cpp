@@ -101,7 +101,7 @@ void ModelDraw::Draw() {
 }
 
 // Loads a matrix for positions and its inverse transpose for normals, which the caller loads once more. Inlined twice
-// in 0x8009B9E8, the name is descriptive.
+// in atn::LoadMeshMatrices, the name is descriptive.
 static inline void LoadMatrix(const Matrix3x4* matrices, int no, Matrix3x4& normal, unsigned int id) {
     const Matrix3x4& matrix = matrices[no];
     GXLoadPosMtxImm(matrix.m, id);

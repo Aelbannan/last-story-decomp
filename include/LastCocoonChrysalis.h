@@ -13,8 +13,8 @@ namespace gs {
 struct NpcSetPoint;
 }
 
-// Resting form of the last cocoon. sizeof 0x14E8 (operator new in 0x805A5378), constructor 0x80452710, primary vtable
-// 0x8078F500. Numbers behind the offsets are the values set by the constructor.
+// Resting form of the last cocoon. sizeof 0x14E8 (operator new in SpecialEnemyBase::CreateEnemy), constructor
+// 0x80452710, primary vtable 0x8078F500. Numbers behind the offsets are the values set by the constructor.
 // Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
 // effect has the name of its file.
 class LastCocoonChrysalis : public EnemyTask {

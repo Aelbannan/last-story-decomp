@@ -87,7 +87,7 @@ public:
     }
 
     T& front() { return mItems[mHead]; }  // weak at 0x80487C08, inlined in 0x80372964; no modulo
-    T& back() { return mItems[(mHead + m_size - 1) % N]; }  // inlined in 0x8032F828
+    T& back() { return mItems[(mHead + m_size - 1) % N]; }  // inlined in EnemyJill::SelectNextVoice
 
 private:
     unsigned int mHead;  // +0x04 + N * sizeof(T)

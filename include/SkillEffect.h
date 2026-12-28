@@ -29,12 +29,12 @@ struct SkillEffect {
     SkillEffect();
     ~SkillEffect();
 
-    // 0x8013C514, inlined in 0x8059B670 and 0x80599C70. The name is descriptive.
+    // 0x8013C514, inlined in SkillEffectManager::Play and SkillEffect::Draw. The name is descriptive.
     bool IsActive() const { return mSkill != 0 && mState != STATE_FREE; }
-    // Inlined in 0x8059D310, the name is from the offset.
+    // Inlined in SkillEffectManager::CountHealCircles, the name is from the offset.
     const db::SkillBase* GetChangedSkill() const { return &mChangedSkill; }
     float GetRadius() const { return mRadius * mScale; }  // 0x8013C544, inlined in Em205Ogre, name descriptive
-    // Inlined in 0x805989A8 and 0x80599458, the name is descriptive.
+    // Inlined in SkillEffect::Start and Update, the name is descriptive.
     void UpdateMatrix() {
         mMatrix.SetIdentity();
         mMatrix.Rotate(mRotation);
@@ -51,7 +51,8 @@ struct SkillEffect {
         return skill;
     }
 
-    // Inlined in 0x8059D3B4, which tests the address of mChangedSkill. The name is descriptive.
+    // Inlined in SkillEffectManager::TakeEnemyCircles, which tests the address of mChangedSkill.
+    // The name is descriptive.
     void SetRadius(const db::SkillBase* skill) {
         if (skill != 0) {
             mRadius = skill->mEffect.mRadius;
@@ -86,18 +87,18 @@ struct SkillEffect {
     // 0x8059C3F8, name descriptive
     void SetCallback(boost::function<void(SkillEffect*)> callback) { mCallback = callback; }
 
-    int mState;                                     // +0x000: 3 when it is free
+    int mState;                                     // +0x000
     const db::Skill* mSkill;                        // +0x004
     CharaTask* mOwner;                              // +0x008
     CharaTask* mTarget;                             // +0x00C
     atn::Vector3 mPosition;                         // +0x010
     atn::Vector3 mRotation;                         // +0x01C
     float mScale;                                   // +0x028: 1
-    atn::Matrix3x4 mMatrix;                         // +0x02C: made of mPosition and mRotation by 0x805989A8
+    atn::Matrix3x4 mMatrix;                         // +0x02C: made of mPosition and mRotation by SkillEffect::Start
     float mRadius;                                  // +0x05C: copied from Skill +0x58
     int mFrame;                                     // +0x060, frames in the present state, compared with the duration
     atn::SoundHandle mSound;                        // +0x064
-    boost::function<void(SkillEffect*)> mCallback;  // +0x068: last argument of 0x805989A8, called with this by Finish
+    boost::function<void(SkillEffect*)> mCallback;  // +0x068: last argument of Start, called with this by Finish
     int mIsAreaEffectShown;                         // +0x07C, the effect of its area is running
     db::SkillBase mChangedSkill;                    // +0x080: a changed copy of the skill
     int mIsSkillChanged;                            // +0x13C, mChangedSkill is in use

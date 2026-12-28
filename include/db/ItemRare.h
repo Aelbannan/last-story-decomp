@@ -23,7 +23,7 @@ struct ItemRare {
 
     ItemRare() : mMapType(-1), mMapNo(-1), mSubNo(-1), mEntries(2) {}
 
-    // Inlined in 0x80213B78 and 0x80213E60.
+    // Inlined in IsRareItemById and db::IsRareItem.
     int Contains(int type, int no, int kind) const {
         for (unsigned int i = 0; i < mEntries.size(); i++) {
             const Entry& entry = mEntries[i];

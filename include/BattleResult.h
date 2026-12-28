@@ -43,7 +43,7 @@ public:
     void Hide();                 // 0x800F1378, name descriptive: hides it
     void ClearTreasures();       // 0x800F13B0, name descriptive: clears mTreasures
 
-    // Inlined in 0x800EE360, the name is descriptive.
+    // Inlined in BattleCharaTask::NotifyDefeat, the name is descriptive.
     void AddTreasure(int id) {
         if (mTreasures.size() < 2) {
             mTreasures.push_back(id);

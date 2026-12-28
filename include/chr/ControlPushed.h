@@ -36,7 +36,7 @@ public:
     virtual int Execute();  // slot 1, 0x801C5C50
 
 private:
-    atn::Vector3 mDirection;  // +0x08, direction
+    atn::Vector3 mDirection;  // +0x08
     int mTimer;               // +0x14, frames left
 };
 
@@ -51,11 +51,11 @@ public:
     virtual void Cancel();  // slot 5, 0x801C6CC8
 
 private:
-    atn::Vector3 mDirection;      // +0x08, direction
+    atn::Vector3 mDirection;      // +0x08
     atn::Vector3 mStartPosition;  // +0x14, position at the start
     atn::Vector3 mUnk20;          // +0x20, rotation at the start, never read
     int mStep;                    // +0x2C, STEP_
-    float mTime;                  // +0x30, time
+    float mTime;                  // +0x30
     CharaTask* mPassingChara;     // +0x34, the character that comes past
     int mWasFollowing;            // +0x38, was the owner following somebody (mCtrlModeSub 0x68)
 };

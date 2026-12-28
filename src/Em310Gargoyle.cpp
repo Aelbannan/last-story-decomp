@@ -229,7 +229,7 @@ void Em310Gargoyle::Draw() {
     }
     if (mDebugDisp) {
         for (int i = 0; i < 3; i++) {
-            char text[8];  // room for one digit only (stack slots 0x08 and 0x10 of 0x8030AF10)
+            char text[8];  // room for one digit only (stack slots 0x08 and 0x10 of Em310Gargoyle::Draw)
             sprintf(text, "flag::%d", GameTask::Order()->GetLocalFlag(201 + i));
             atn::DrawHelper::GetInstance()->DrawFont(200.0f, 100.0f + i * 10, 10000.0f, 10.0f, 10.0f, text,
                                                      atn::Color(0.0f, 0.5f, 0.0f, 1.0f).ToArgb(), 1, 1, 0.0f, 0);

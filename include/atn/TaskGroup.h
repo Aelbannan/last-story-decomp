@@ -13,7 +13,8 @@ namespace atn {
 template <typename T, int N>
 class TaskGroup : public static_vector<T, N> {
 public:
-    // The loops of 0x804CEAA0 convert their unsigned index to int, those of a static_vector (0x80445130) do not.
+    // The loops of MP::D2AMpMenuSetRule::Draw convert their unsigned index to int, those of a
+    // static_vector (0x80445130) do not.
     T& operator[](int index) { return static_vector<T, N>::operator[](index); }
 
     // Unlike the base, this one ignores tasks that do not fit (0x804CD9E4).
@@ -68,11 +69,12 @@ public:
     }
 };
 
-// Group of D2A_TaskInstance, as in gmk::ItemSlotAnime. The loops are inlined in 0x8044E1BC, 0x8044EA34 and others.
+// Group of D2A_TaskInstance, as in gmk::ItemSlotAnime. The loops are inlined in
+// gmk::ItemSlot::IsLoading, StopSlot and others.
 template <typename T, int N>
 class D2A_TaskInstanceGroup : public D2A_TaskGroup<T, N> {
 public:
-    // Not push_back of TaskGroup: 0x8044E1BC shows an argument that is passed by value.
+    // Not push_back of TaskGroup: gmk::ItemSlot::IsLoading shows an argument that is passed by value.
     void Add(T task) {
         if (!this->full()) {
             static_vector<T, N>::push_back(task);
@@ -99,7 +101,7 @@ public:
             }
         }
     }
-    // The next two are inlined in 0x8040A32C.
+    // The next two are inlined in gmk::DropItem::Draw.
     void SetVariableString(const char* name, const wchar_t* text) {
         for (T* it = this->begin(); it != this->end(); ++it) {
             if (*it != 0) {

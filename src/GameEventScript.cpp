@@ -1935,8 +1935,9 @@ void GameEventScript::StartBoxPages() {
     }
 }
 
-// 0x80399734. The lines of the camera are written out in the three cases, as in 0x803AC3D8 and 0x8045EDEC.
-// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+// 0x80399734. The lines of the camera are written out in the three cases, as in GameEventScript::IsLookedAt and
+// LastCocoonImago::ShowTargetMark. Follows the public decompilation of the European version
+// (TheSoraHD/TheLastStoryDecomp, CC0).
 void GameEventScript::StartSpherePages() {
     mChara = 0;
     mTriggerType = TRIGGER_EVENT_SPHERE;
@@ -2463,8 +2464,8 @@ bool GameEventScript::IsMessage(const gs::Command* command) {
     return false;
 }
 
-// Always inlined in Execute. It stands here because its table (0x8078A80C) lies between the jump tables of 0x80399734
-// and 0x8039CF8C. The name is descriptive.
+// Always inlined in Execute. It stands here because its table (0x8078A80C) lies between the jump tables of
+// GameEventScript::StartSpherePages and 0x8039CF8C. The name is descriptive.
 bool GameEventScript::ContinueCommand() {
     static const ExecFunc waitFuncs[] = {
         0,
@@ -3591,7 +3592,7 @@ void GameEventScript::ExecComSetTeamInfo(ExecResult& result, const gs::Command* 
     result.mWait = 0;
 }
 
-// Inlined in 0x803A11D8; the name is descriptive.
+// Inlined in StartEventAtPoint; the name is descriptive.
 static inline void StartBlend(Event::Camera* camera, const atn::Camera& from, float time) {
     camera->mGameCamera = from;
     camera->mGameBlendFrames = time;

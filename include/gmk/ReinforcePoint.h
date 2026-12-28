@@ -9,7 +9,7 @@ class CharaTask;
 
 namespace gmk {
 
-// sizeof 0x110 (allocation in 0x803F9420). Vtable 0x8078CDF8.
+// sizeof 0x110 (allocation in ReinforcePoint::SetTask). Vtable 0x8078CDF8.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

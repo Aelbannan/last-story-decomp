@@ -11,7 +11,7 @@
 
 namespace atn {
 
-// Layer "Shadow", sizeof 0x500 (allocation in 0x800BC874). Primary vtable 0x807791A0.
+// Layer "Shadow", sizeof 0x500 (allocation in RenderManager::RenderManager). Primary vtable 0x807791A0.
 // Member names without a source in their comment are descriptive.
 class LayerShadow : public Layer3D {
 public:
@@ -21,11 +21,12 @@ public:
     virtual void Begin();                   // slot 5 0x800B8964
     virtual void End();                     // slot 6 0x800B8F40
 
-    // Inlined in 0x80073A6C, 0x800742C8 and 0x800748D8; the names are descriptive.
+    // Inlined in atn::AddDepthShadowStages, AddProjectedShadowStages and AddSimpleShadowStage;
+    // the names are descriptive.
     GXTexObj* GetShadowTexture() { return &mShadowTexObj; }
     GXTexObj* GetDepthTexture() { return &mDepthTexObj; }
     const Matrix3x4& GetRampMatrix() const { return mRampMatrix; }
-    const Camera& GetCamera() const { return mCamera; }  // inlined in 0x8009D58C
+    const Camera& GetCamera() const { return mCamera; }  // inlined in ModelDraw::DrawMesh
     const Matrix3x4& GetDepthMatrix() const { return mDepthMatrix; }
 
 private:
@@ -36,7 +37,7 @@ private:
 
     AABB mBounds;                 // +0x05C, volume that is rendered (0x800B808C)
     Camera mCamera;               // +0x074, copy of the camera of the RenderManager
-    Camera mShadowCamera;         // +0x268, computed by 0x800B7090 and copied to +0x318 of the RenderManager
+    Camera mShadowCamera;         // +0x268, computed by CalcShadowCamera and copied to +0x318 of the RenderManager
     unsigned char* mShadowBuffer;  // +0x45C, texture memory (0x800B89D4)
     GXTexObj mShadowTexObj;       // +0x460: picture of the shadow, mShadowBuffer (0x800B89E8)
     GXTexObj mDepthTexObj;        // +0x480: depth buffer of the RenderManager (0x800B8A2C)

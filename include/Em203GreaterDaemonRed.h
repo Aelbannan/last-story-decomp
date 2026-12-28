@@ -89,9 +89,9 @@ public:
     void MoveOnCurve(const atn::Vector3* points, float rate);  // removed by the linker, see the source
     void SelectAirAction();                // 0x80296268, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);    // 0x80296B8C, name descriptive: chooses the next action on the ground
-    void MoveToPoint();  // inlined in 0x80296DB8, the name is descriptive
+    void MoveToPoint();  // inlined in Em203GreaterDaemonRed::UpdateFly, the name is descriptive
     void UpdateFly();  // 0x80296DB8, name descriptive: mode 6 and 7: flies to mNextHoverPoint
-    void SetMoveDistance(const atn::Vector3& moveDistance) { mMoveDistance = moveDistance; }  // inlined in 0x802956D8
+    void SetMoveDistance(const atn::Vector3& moveDistance) { mMoveDistance = moveDistance; }  // inlined in Damaged
     void UpdateFlare();                    // 0x80297114, name descriptive: mode 8: flare
     void UpdateLaser();                    // 0x80297474, name descriptive: mode 9: laser
     void UpdateThunderbolt();              // 0x8029795C, name descriptive: mode 10: thunderbolts
@@ -106,12 +106,12 @@ public:
     void UpdateThunderboltTurn();          // 0x80299A7C, name descriptive: mode 21: turn before the thunderbolts
     void UpdateSpecialAttacked();          // 0x8029A0A8, name descriptive: mode 23: special attack of a player
     void StartFly(int type);               // 0x8029A674, name descriptive: starts mode 6 or 7
-    void StartTackle();                    // 0x8029A788, name descriptive: starts the tackle
-    void StartClaw();                      // 0x8029A928, name descriptive: starts the claw
+    void StartTackle();                    // 0x8029A788, name descriptive
+    void StartClaw();                      // 0x8029A928, name descriptive
     void StartGroundTurn();                // 0x8029AC1C, name descriptive: starts the turn on the ground
-    void StartBreath();                    // 0x8029AF6C, name descriptive: starts the breath
+    void StartBreath();                    // 0x8029AF6C, name descriptive
     void StartThunderboltTurn();           // 0x8029B24C, name descriptive: starts the turn before the thunderbolts
-    void StartDeath();                     // 0x8029B59C, name descriptive: starts the death
+    void StartDeath();                     // 0x8029B59C, name descriptive
     int UpdateBreathBullet();              // 0x8029B704, name descriptive: moves the breath on, 1 at the end
     void ShootLasers();                    // 0x8029BE7C, name descriptive: shoots one laser at every player
     int FindNearHoverPoint(int unused);    // 0x8029C564, name descriptive: finds the hover point nearest to the enemy
@@ -128,7 +128,7 @@ public:
     int SelectFarPoint();
     void MoveHeight();
 
-    CharaTask* mTarget;              // +0x14B0, target
+    CharaTask* mTarget;              // +0x14B0
     int mActionState;                // +0x14B4, step of the action
     int mActionTimer;                // +0x14B8, frames of the step
     int mUnk14BC;                    // +0x14BC, 0x80293798, only set by the constructor
@@ -161,9 +161,9 @@ public:
     std::vector<int> mHoverDirection;  // +0x1570
     int mUnk157C;                    // +0x157C, 0x802937F8, only set by the constructor
     int mBreathTimer;                // +0x1580, frames of the breath
-    int mBreathActive;               // +0x1584, the breath is active
-    int mBreathHitId;                // +0x1588, hit id of the breath
-    atn::Vector3 mBreathStart;       // +0x158C, start of the breath
+    int mBreathActive;               // +0x1584
+    int mBreathHitId;                // +0x1588
+    atn::Vector3 mBreathStart;       // +0x158C
     atn::Vector3 mBreathRotation;    // +0x1598, direction of the breath
     int mUnk15A4;                    // +0x15A4, never used
     std::vector<BreathHit> mBreathHits;  // +0x15A8

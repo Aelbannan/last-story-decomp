@@ -80,17 +80,17 @@ private:
     int UpGradeItem(Entry* entry, int addItem);  // 0x8058D998, name descriptive: pays, returns the id of the new item
     void MakeList();  // 0x8058DB14, name descriptive: makes the list
     void AddArmor(const int& playerType, const PlayerEquipInfo* equipment, unsigned int slot);  // inlined
-    void AddEntry(int id, int playerType, int slot, int isKnown);  // 0x805969D8, name descriptive: adds an entry
+    void AddEntry(int id, int playerType, int slot, int isKnown);  // 0x805969D8, name descriptive
     // 0x8059709C, name descriptive: moves the cursor to an entry
     void SetCursorToItem(int id, int playerType, int category);
     // 0x80597168, name descriptive: finds it after sorting
     void SetCursorToEntry(const Entry& entry, int& cursor, int& scroll);
-    void DrawItemList(int showItems);  // 0x8059726C, name descriptive: draws the list
-    void DrawDetails(Entry* entry);  // 0x80597558, name descriptive: draws the details
+    void DrawItemList(int showItems);  // 0x8059726C, name descriptive
+    void DrawDetails(Entry* entry);  // 0x80597558, name descriptive
     // 0x80598534, name descriptive
     void SetItemTexts(Layout* layout, const db::Item* item, int price, int needNum, int num, int isKnown);
 
-    // Inlined in 0x8058BE7C.
+    // Inlined in ShopUpGrade::AcceptQuestion.
     void ChangeProtector(int playerType, const EquipParam* armor, int number);
     void ChangeWeapon(int playerType, int slot, const ArmsParam* weapon);
 
@@ -115,13 +115,13 @@ private:
     EquipParam mNewArmor;               // +0x25E58, values of the armor after the upgrade
     EquipParam mUnk25F64;               // +0x25F64, never used
     int mIsLoaded;                      // +0x26070, 1 when everything is loaded
-    int mMenuCursor;                    // +0x26074, cursor in the menu
+    int mMenuCursor;                    // +0x26074
     int mMenuLine;                      // +0x26078, chosen line of the menu
     int mUnk2607C;                      // +0x2607C, only set by the constructor
     int mUpgradeEffectIndex;            // +0x26080, index in mUpgradeEffects, -1 if there is none
     int mSortType;                      // +0x26084, SORT_
     int mTab;                           // +0x26088, Category
-    int mListCursors[CATEGORY_MAX];     // +0x2608C, cursor
+    int mListCursors[CATEGORY_MAX];     // +0x2608C
     int mListTops[CATEGORY_MAX];        // +0x26098, first visible line
     std::vector<Entry> mEntries;        // +0x260A4, the list
     atn::static_vector<Loading, 7> mLoadings;  // +0x260B0, equipment that is loading

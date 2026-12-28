@@ -349,7 +349,7 @@ void BattleCharaTask::ExecuteChara() {
 }
 
 // Was one of the hits guarded (AttackInfo::FLAG_GUARDED)?
-// Inlined in 0x800E589C and 0x800E9ED8, the name is descriptive.
+// Inlined in BattleCharaTask::ExecActionMode and ExecActionModeNpc, the name is descriptive.
 static inline bool HasGuardedHit(const AttackResult* results, int num) {
     bool hit = false;
     for (int i = 0; i < num; i++) {

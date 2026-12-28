@@ -12,7 +12,7 @@
 #include "atn/static_vector.h"
 
 // Runs the chase game of the town: the player walks to a target while guards search for him.
-// sizeof 0x1E8 (allocation in 0x801823A8). Primary vtable 0x8077CC10, instance pointer 0x8087F098.
+// sizeof 0x1E8 (allocation in ChaseManager::SetTask). Primary vtable 0x8077CC10, instance pointer 0x8087F098.
 //
 // SetDirectionDraw, State and sInstance are RSO names. The other method and member names are
 // descriptive.
@@ -49,7 +49,7 @@ public:
     int GetDirectionType() const { return mDirectionType; }
     State GetState() const { return mState; }
     int GetFrame() const { return mFrame; }
-    // Inlined in 0x803A5A8C, the names are descriptive.
+    // Inlined in GameEventScript::ExecComGetChaseInfo, the names are descriptive.
     int GetLostGuardNum() const { return mLostGuardNum; }
     int GetChaseGuardNum() const { return mChaseGuardNum; }
     int GetTargetPointId() const { return mTargetPointId; }

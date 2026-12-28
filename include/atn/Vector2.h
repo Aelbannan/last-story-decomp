@@ -14,7 +14,8 @@ public:
     Vector2() {}
     Vector2(float x_, float y_) : x(x_), y(y_) {}
 
-    // Inline asm like the one of operator=, not a call of it: 0x80482400 copies four of them with one node less each.
+    // Inline asm like the one of operator=, not a call of it: std::allocator<Event::Manager::SceneBackup>::construct
+    // copies four of them with one node less each.
     Vector2(const Vector2& other) {
         register const float* src = &other.x;
         register float* dst = &x;
@@ -44,12 +45,12 @@ public:
     Vector2 operator-(const Vector2& other) const { return Vector2(x - other.x, y - other.y); }
     Vector2 operator*(float scale) const { return Vector2(x * scale, y * scale); }  // 0x80484E6C
 
-    Vector2 operator/(float divisor) const {  // inlined in 0x800C258C
+    Vector2 operator/(float divisor) const {  // inlined in Scene::GetCoverageMap
         float scale = 1.0f / divisor;
         return Vector2(x * scale, y * scale);
     }
 
-    // Inlined in 0x80484D64.
+    // Inlined in Event::Manager::UpdateCloudMap.
     Vector2& operator+=(const Vector2& other) {
         x += other.x;
         y += other.y;
@@ -61,7 +62,7 @@ public:
         return *this;
     }
 
-    // The next three are inlined in 0x8037F9AC; the names are descriptive.
+    // The next three are inlined in GameCamera::UpdateDefault; the names are descriptive.
     float Dot(const Vector2& other) const { return x * other.x + y * other.y; }
     // Inlined in Em206EggMonster and Em309Ghoul, the name is descriptive.
     float Cross(const Vector2& other) const { return x * other.y - y * other.x; }

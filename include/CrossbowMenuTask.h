@@ -41,14 +41,14 @@ public:
     void SetArrowSlot(int index, int slot);     // 0x801E9B84, name descriptive: updates one arrow slot in the layout
     void Open();                                // 0x801E9EA4, name descriptive: restarts open animation and marks dirty
     void MoveSelection(int step, int animate);  // 0x801E9ECC, name descriptive: selects another entry
-    int GetSelectedSkillId() const;             // 0x801EA01C, name descriptive: id of the selected skill
+    int GetSelectedSkillId() const;             // 0x801EA01C, name descriptive
     void UseSelectedArrow();                    // 0x801EA0B4, name descriptive: consumes one of the selected arrow
     // 0x801EA11C, name descriptive: icon index and color for an arrow item
     ArrowIcon GetArrowIcon(const db::Item* item);
 
     atn::D2A_Task* mLayout;      // +0x48, /data/d2anime/ui_bowgun_select.d2a
-    atn::static_vector<int, 64> mItemIds;  // +0x4C, one per entry, 0: none (0x801EA0B4)
-    int mCursor;                 // +0x150, index of the selected entry (0x801EA0B4)
+    atn::static_vector<int, 64> mItemIds;  // +0x4C, one per entry, 0: none (CrossbowMenuTask::UseSelectedArrow)
+    int mCursor;                 // +0x150, index of the selected entry (CrossbowMenuTask::UseSelectedArrow)
     int mIsDirty;                // +0x154, 0x801E9420: the items are read again
     int mDefaultItemId;          // +0x158, 0x801E9424: item of the normal arrow, from the global flag 109
     int mAnimeKind;              // +0x15C, 0x801E9428: ANIME_, motion of the layout

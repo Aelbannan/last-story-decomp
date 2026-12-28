@@ -8,13 +8,13 @@
 
 namespace gmk {
 
-// sizeof 0x160 (allocation in 0x8041FF08). Vtable 0x8078E048.
+// sizeof 0x160 (allocation in RoomLight::SetTask). Vtable 0x8078E048.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
 class RoomLight : public GimmickCommon {
 public:
-    // sizeof 0x54. Argument of 0x8041FED8, which gives it to every area of the maps. The two null checks in
+    // sizeof 0x54. Argument of gmk::SetAreaCloudMap, which gives it to every area of the maps. The two null checks in
     // 0x8042000C show that it is an object of its own. The name is descriptive.
     struct LightParam {
         atn::CoverageMap mLight;  // +0x00

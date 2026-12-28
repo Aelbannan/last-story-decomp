@@ -108,7 +108,8 @@ static inline int GetItemNum(const GameSaveData* save, int id, int levels) {
 // 0x80506C14, name descriptive
 static int ShuffleItems(atn::static_vector<int, 16>& order, const ItemTable::Group* group);
 
-// Number of items of a group that the player does not have. Inlined in 0x80506560, the name is descriptive.
+// Number of items of a group that the player does not have. Inlined in MP::ItemTable::ChooseItem,
+// the name is descriptive.
 static inline int CountMissing(const GameSaveData* save, const ItemTable::Group* other) {
     int missing = 0;
     for (int j = 0; j < 32; j++) {

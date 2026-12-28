@@ -37,9 +37,9 @@ struct MovePoint : public BaseLocation {
     float mRadius;  // +0x14, 0x801285E4
     int mFlag;      // +0x18, column 「Flag」 of the file
     int mPopular;   // +0x1C, column 「Popular」, weight for the random choice
-    int mAreaID;    // +0x20, selects the points in 0x803C1560
+    int mAreaID;    // +0x20, selects the points in GameScene::FindMovePoint
     int mBaseAreaID;  // +0x24, compared by AIManager::FindMovePointInDirection
-    int mType;      // +0x28, selects the points in 0x803C1560
+    int mType;      // +0x28, selects the points in GameScene::FindMovePoint
     int mEnable;    // +0x2C, 0 if the point cannot be used (0x801254D4)
 };
 
@@ -137,7 +137,7 @@ struct EventBox : public BaseLocation {
     atn::SimpleArray<int> mPages;   // +0x24, numbers of the event pages
     int mParent;                    // +0x2C, index of another box, -1 if there is none; the file has its id
     int mHasTreasure;               // +0x30
-    int mTreasureNo;                // +0x34, number for 0x8021ECD0
+    int mTreasureNo;                // +0x34, number for db::GetTreasureTable
     int mAttribute;                 // +0x38, attribute of the collision box
     int mAttributeId;               // +0x3C, attribute id of the collision box
     int mIsFrontOnly;               // +0x40, the front of the box is a door (0x803CA604); the player must look at it
@@ -160,7 +160,7 @@ struct AiArea : public BaseLocation {
     int mNumber;         // +0x10, number in the file
     float mRotationY;    // +0x14
     atn::Vector3 mSize;  // +0x18, half of the size
-    int mAreaID;         // +0x24, number of the area (0x803C1884)
+    int mAreaID;         // +0x24, number of the area (GameScene::FindAiArea)
     int mShootAreaID;    // +0x28
     int mIsBaseArea;     // +0x2C, area to which characters go back (0x80017F18), not one for 0x803C1884
 };

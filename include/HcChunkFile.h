@@ -22,7 +22,7 @@ inline unsigned int ReverseBytes(unsigned int value) {
 struct ChunkEntry {
     int mId;             // +0x00
     int mUnk04;          // +0x04
-    char* mData;         // +0x08, in the file an offset (0x80442B50)
+    char* mData;         // +0x08, in the file an offset (HcChunkFile::HcChunkFile)
     unsigned int mSize;  // +0x0C
 };
 
@@ -46,7 +46,7 @@ struct ChunkFileHeader {
     unsigned int mMagic;     // +0x00
     unsigned int mUnk04;     // +0x04, 0x00010000 in all files, never read
     unsigned int mFileSize;  // +0x08, size of the whole file in all files, never read
-    unsigned int mFlags;     // +0x0C, bit flags (0x8043FA08)
+    unsigned int mFlags;     // +0x0C, bit flags (HcColliOctTreeReader::HcColliOctTreeReader)
     unsigned int mUnk10;     // +0x10, 0 in all files, never read
     int mDirectory;          // +0x14, offset of the directory
     int mUnk18;              // +0x18, 0 in all files, never read
@@ -65,7 +65,7 @@ public:
     // 0x80442ECC, name descriptive: null if there is none
     const ChunkEntry* FindChunk(int id, unsigned int index) const;
 
-    void RelocateSwapped();  // inlined in 0x80442B50, the name is descriptive
+    void RelocateSwapped();  // inlined in HcChunkFile::HcChunkFile, the name is descriptive
 
     int mIsValid;                // +0x00
     int mIsSwapped;              // +0x04, the file has the other byte order

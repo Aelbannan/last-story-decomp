@@ -11,7 +11,7 @@ namespace gs {
 // One character placement of a map. sizeof 0x148 (element copy at 0x803C7A24).
 //
 // LastWorld_tools.rso has atn::SimpleArray<gs::NpcSetPoint>, which is returned by
-// GameScene::GetEnemySetPointList(): GameScene +0x88, from which 0x803C0C2C makes the enemies.
+// GameScene::GetEnemySetPointList(): GameScene +0x88, from which GameScene::CreateEnemy makes the enemies.
 // The names of the members are descriptive, unless a comment says something else.
 struct NpcSetPoint : public BaseLocation {
     // Bits of mFlags, also of CharaTask::mPointFlags. Names descriptive, from the uses in CharaTask and GameScene. The

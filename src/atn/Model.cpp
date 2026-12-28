@@ -144,7 +144,7 @@ void ModelNodeVariationList::Parse(const char* text, unsigned int size) {
 // Buffers for the motion sets that are blended, and one for the result.
 static MotionBuffer* sMotionBuffers;  // 4 times 256
 
-// The buffer of one motion set, 3 is the result. Inlined in 0x80097E80, the name is descriptive.
+// The buffer of one motion set, 3 is the result. Inlined in Model::UpdateMotion, the name is descriptive.
 static inline MotionBuffer* GetSharedBuffer(int no) {
     MotionBuffer* buffer = &sMotionBuffers[no * 256];
     return buffer;

@@ -34,18 +34,19 @@ public:
     void SetPosition(atn::Vector3 position);
     void SetRotation(atn::Vector3 rotation);                     // 0x801E91A0, name descriptive: sets mRotation
     bool IsAtTarget();                                           // 0x801E91B4, name descriptive: is it near mMoveTarget
-    void Show(atn::Vector3 rotation, atn::Vector3 scale);        // 0x801E9218, name descriptive: shows it
+    void Show(atn::Vector3 rotation, atn::Vector3 scale);        // 0x801E9218, name descriptive
     // 0x801E92D4, name descriptive: lets it walk from position to target
     void StartWalk(atn::Vector3 position, atn::Vector3 target);
 
-    // Inlined in 0x801CE148, 0x801CD648 and 0x801D8CC4; the names are descriptive.
+    // Inlined in CosEditBase::CreateCharas, UpdateCharas and CosEditProtector::ExecWeaponSelect;
+    // the names are descriptive.
     CharaTask* GetChara() const { return mChara; }
     int GetPlayerType() const { return mPlayerType; }
     void SetMovePosition(atn::Vector3 position) { mMovePosition = position; }
     void SetOffsetTarget(atn::Vector3 offset) { mOffsetTarget = offset; }
 
     CharaTask* mChara;                              // +0x48, 0x801E814C, may be 0, passed to 0x801DC42C
-    int mPlayerType;                                // +0x4C, 0x801E8104, type of the player
+    int mPlayerType;                                // +0x4C, 0x801E8104
     atn::Matrix3x4 mMatrix;                         // +0x50, copied at 0x801E82E0
     atn::Vector3 mPosition;                         // +0x80, 0x801E86D8
     atn::Vector3 mRotation;                         // +0x8C, 0x801E80D0

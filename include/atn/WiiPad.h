@@ -46,7 +46,7 @@ public:
 
     int IsConnected(int channel) const { return mConnected[channel]; }  // inlined in 0x80363DBC, name descriptive
     // Both inlined in atn::Pad, names descriptive. The table of Pad has the channels as enumerators: with an int the
-    // registers of 0x800A58D0 and 0x800A58F8 differ.
+    // registers of Pad::IsClassicController and IsOldVersionClassicController differ.
     bool IsClassic(Channel channel) const { return (mFlags[channel] & FLAG_CLASSIC) == FLAG_CLASSIC; }
     // name descriptive
     bool IsOldVersionClassic(Channel channel) const {
@@ -99,7 +99,7 @@ public:
     int mAutoSleepTime;                            // +0x40F0: minutes
 
 private:
-    // Inlined in the constructor, the second one also in 0x800DDD18.
+    // Inlined in the constructor, the second one also in WiiPad::Update.
     void EnableAimingMode();
     void Read();
     void Press(int channel, int key) {

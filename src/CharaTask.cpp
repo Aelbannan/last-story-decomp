@@ -547,7 +547,7 @@ static void ReadModelLod(atn::Model& model, atn::CsvTab& csv, const char* materi
     }
 }
 
-// Some models have been replaced by others. Inlined in 0x801371AC, the name is descriptive.
+// Some models have been replaced by others. Inlined in CharaTask::ParseModelFile, the name is descriptive.
 static inline void ReplaceModelName(char* name) {
     for (unsigned int i = 0; i < sizeof(sModelNames) / sizeof(sModelNames[0]); i++) {
         if (strstr(name, sModelNames[i][0]) != 0) {
@@ -3013,7 +3013,8 @@ void CharaTask::ControlMotion() {
     }
 }
 
-// Does the player steer this partner with the AI commands? Inlined in 0x8015F568 and 0x80160170, names descriptive.
+// Does the player steer this partner with the AI commands? Inlined in CharaTask::StartChantControl and
+// ChangeChantSkill, names descriptive.
 static inline bool IsHoldBackFriend(const CharaTask* chara) {
     return chara->GetType() == CharaTask::TYPE_FRIEND && Config::instance_->GetEnableHoldBack();
 }
@@ -3092,8 +3093,8 @@ float CharaTask::GetDissolveHeight() {
     return height;
 }
 
-// This and the two helpers next to it are inlined in 0x80145334, the names are descriptive. 50.0f and 60.0f stand in
-// front of the constants of 0x80144F4C, so it was a normal function above it, short enough to be inlined.
+// This and the two helpers next to it are inlined in CharaTask::Update, the names are descriptive. 50.0f and 60.0f
+// stand in front of the constants of 0x80144F4C, so it was a normal function above it, short enough to be inlined.
 // Draws only the part of the models above or below a height that moves with a timer.
 void CharaTask::UpdateDissolve() {
     if (mStatus.CheckCondition(CharaStatus::COND_STONE) || mEventStone) {
@@ -5265,7 +5266,7 @@ int CharaTask::IsLoadingArms() {
     return loading;
 }
 
-// Inlined in 0x8013655C, descriptive name.
+// Inlined in CharaTask::IsLoading, descriptive name.
 void CharaTask::CreatePartsMatrixMap() {
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
@@ -5275,7 +5276,7 @@ void CharaTask::CreatePartsMatrixMap() {
     }
 }
 
-// Inlined in 0x8013655C and 0x80145334, descriptive name.
+// Inlined in CharaTask::IsLoading and Update, descriptive name.
 void CharaTask::DisablePartsShadow() {
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
@@ -5285,7 +5286,7 @@ void CharaTask::DisablePartsShadow() {
     }
 }
 
-// Inlined in 0x80145334, descriptive name.
+// Inlined in CharaTask::Update, descriptive name.
 void CharaTask::EnablePartsShadow() {
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
@@ -6652,7 +6653,7 @@ void CharaTask::StartMountle(const atn::Vector3& direction) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlMountle(this, direction, 1.0f));
 }
 
-// Inlined in 0x801720AC and 0x801725EC, descriptive name.
+// Inlined in CharaTask::ClimbOver and ClimbOverGuard, descriptive name.
 void CharaTask::StartGuardMountle(const atn::Vector3& direction) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlGuardMountle(this, direction));
 }
@@ -7937,7 +7938,8 @@ bool CharaTask::CanSwap(const CharaTask* other) const {
     return !(direction.Dot(GetDirection()) < 0.5f);
 }
 
-// The character in front of owner that can change places with it. Inlined in 0x8016AFE8, the name is descriptive.
+// The character in front of owner that can change places with it. Inlined in CharaTask::SwapWithFrontChara,
+// the name is descriptive.
 static CharaTask* FindSwapTarget(const CharaTask* owner, const atn::Vector3& direction) {
     atn::ColliResult entry;
     atn::Vector3 start = owner->GetPosition();
@@ -7966,7 +7968,8 @@ bool CharaTask::SwapWithFrontChara(const atn::Vector3& direction) {
     return true;
 }
 
-// The other character of a change of places. Inlined in 0x8015802C and 0x8016AFE8, descriptive name.
+// The other character of a change of places. Inlined in CharaTask::StartSwapAttack and
+// SwapWithFrontChara, descriptive name.
 void CharaTask::StartSwapped() {
     StartOneMotion(70, 0, 0, -1.0f, -1.0f);
     ClearAiAction(0, 1, 1, 1);
@@ -7979,7 +7982,7 @@ void CharaTask::StartPushedDown(const atn::Vector3& direction, int endFallEarly,
         new (MEMORY_TAG_0, "", "", 0) chr::ControlPushedDown(this, direction, endFallEarly, heavy, playVoice));
 }
 
-// Inlined in 0x8013CB68, descriptive name.
+// Inlined in CharaTask::MoveWithTurn, descriptive name.
 void CharaTask::AddPush(const atn::Vector3& direction, CharaTask* other) {
     if (mCtrlMode != CONTROL_MODE_PROGRAM || mCtrlModeSub == CTRL_SUB_CHASE_FOLLOW) {
         mPushCount += 2;
@@ -7996,7 +7999,7 @@ void CharaTask::StartOttotto(const atn::Vector3& direction, int time, int motion
     }
 }
 
-// Inlined in 0x801725EC, descriptive name.
+// Inlined in CharaTask::ClimbOverGuard, descriptive name.
 void CharaTask::StartStool() {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlStool(this));
 }
@@ -9126,7 +9129,7 @@ atn::Sphere CharaTask::GetColliSphere(const atn::Vector3& position) const {
     return sphere;
 }
 
-// Inlined in 0x8017547C, descriptive name.
+// Inlined in CharaTask::StartDragging, descriptive name.
 void CharaTask::StartDragged(CharaTask* chara) {
     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlDraggedStart(this, chara));
 }

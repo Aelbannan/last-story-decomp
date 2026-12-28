@@ -166,7 +166,7 @@ void TownTask::Draw() {
     MapTask::Draw();
 }
 
-// Reads the blocks of one line. Inlined in 0x805B7B28, the name is descriptive.
+// Reads the blocks of one line. Inlined in TownTask::ReadTownFile, the name is descriptive.
 static inline void ReadVisibleSet(const TownTask* town, atn::CsvTab& csv, std::map<int, TownTask::VisibleSet>& map) {
     const char* cell = csv.GetNextCell();
     int x = -1;

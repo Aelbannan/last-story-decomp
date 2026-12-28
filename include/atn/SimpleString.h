@@ -46,7 +46,7 @@ public:
     }
 
 private:
-    // Inlined in 0x80080B34, a level of its own for strlen.
+    // Inlined in Material::SetTextureNames, a level of its own for strlen.
     static int GetLength(const C* text) { return strlen(text); }
 
     C* mText;  // +0x00

@@ -55,7 +55,7 @@ static const char* const sKindName[] = {"[TPC]", "[Enemy]", "[Friend]", "[Player
 
 AIManager* gAIManager;
 
-// One bit for each HidePoint that 0x800197A4 has tested.
+// One bit for each HidePoint that AIManager::FindHidePoint has tested.
 static unsigned int sTestedPoints[128];
 
 AIManager* AIManager::SetTask(atn::Task* parent) {
@@ -574,8 +574,8 @@ void AIManager::StartScene() {
     }
 }
 
-// Puts a character at a position and turns it at random. Inlined in 0x80016A94: the locals lie below the result of the
-// call, and the position is copied. The name is descriptive.
+// Puts a character at a position and turns it at random. Inlined in AIManager::WarpToRandomPoint: the locals lie below
+// the result of the call, and the position is copied. The name is descriptive.
 inline void WarpToPoint(CharaTask* chara, const atn::Vector3& point) {
     atn::Vector3 position = point;
     atn::Vector3 rotation = chara->GetRotation();
@@ -874,7 +874,7 @@ void AIManager::AddMaxHate(const CharaTask* chara, const CharaTask* target) {
     }
 }
 
-// Inlined in 0x80017EB0, the name is descriptive.
+// Inlined in AIManager::SetAimGimmick, the name is descriptive.
 static inline GimmickCommon* FindGimmick(int gimmickId, int no) {
     GameScene* scene = GameTask::instance_->GetCurrentScene();
     if (scene != 0 && scene->GetMap() != 0) {

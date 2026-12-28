@@ -61,7 +61,7 @@ public:
 
         void Clear();  // inlined at every use, the name is descriptive
 
-        atn::Vector3 mDirection;       // +0x00, direction
+        atn::Vector3 mDirection;       // +0x00
         atn::Matrix3x4 mTargetMatrix;  // +0x0C, at the character
         atn::Matrix3x4 mLineMatrix;    // +0x3C, at the head, scaled to the length
         int mIsAttackLine;             // +0x6C, IsAboutToAttack was true in the last frame
@@ -100,7 +100,7 @@ public:
     // 0x8028ADF4, name descriptive: chooses the target and the lines to the characters
     void UpdateTarget();
     void FlyToNextPoint(int curve);        // 0x8028AFD8, name descriptive: flies to the next point of the route
-    void SetMoveDistance(const atn::Vector3& moveDistance) { mMoveDistance = moveDistance; }  // inlined in 0x80289978
+    void SetMoveDistance(const atn::Vector3& moveDistance) { mMoveDistance = moveDistance; }  // inlined in Damaged
     void SelectAirAction();                // 0x8028B47C, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);    // 0x8028B75C, name descriptive: chooses the next action on the ground
     void UpdateFly();                      // 0x8028BFE0, name descriptive: mode 7: flies around
@@ -116,16 +116,16 @@ public:
     void UpdateSilenced();                 // 0x8028EDC4, name descriptive: mode 19: was silenced; a tackle follows
     void UpdateAirDamage();                // 0x8028EF20, name descriptive: mode 20: was hit by a skill with tension
     void UpdateSpecialBreath();            // 0x8028F1D0, name descriptive: mode 21: special breath
-    void StartAirWait();                   // 0x8028F4AC, name descriptive: starts the waiting in the air
+    void StartAirWait();                   // 0x8028F4AC, name descriptive
     void StartFly();                       // 0x8028F560, name descriptive: starts mode 7
-    void StartFlare();                     // 0x8028F8E4, name descriptive: starts the flare
-    void StartBreath();                    // 0x8028F998, name descriptive: starts the breath
-    void StartLaser();                     // 0x8028FA60, name descriptive: starts the laser
+    void StartFlare();                     // 0x8028F8E4, name descriptive
+    void StartBreath();                    // 0x8028F998, name descriptive
+    void StartLaser();                     // 0x8028FA60, name descriptive
     void StartAbsorbArganan();             // 0x8028FB30, name descriptive: starts mode 12
-    void StartTackle();                    // 0x8028FC28, name descriptive: starts the tackle
-    void StartClaw();                      // 0x8028FDB0, name descriptive: starts the claw
+    void StartTackle();                    // 0x8028FC28, name descriptive
+    void StartClaw();                      // 0x8028FDB0, name descriptive
     void StartGroundTurn();                // 0x80290088, name descriptive: starts the turn on the ground
-    void StartSpecialBreath();             // 0x8029055C, name descriptive: starts the special breath
+    void StartSpecialBreath();             // 0x8029055C, name descriptive
     // 0x80290674, name descriptive: rotation from a point before it to the target; not used
     void CalcBreathRotation();
     void ShootLasers();                    // 0x80290AB4, name descriptive: shoots one laser at every player
@@ -149,11 +149,11 @@ public:
     bool CanStartAirDamage(int mode) const;
     bool IsWaitEnd();
 
-    CharaTask* mTarget;                // +0x14B0, target
+    CharaTask* mTarget;                // +0x14B0
     int mActionState;                  // +0x14B4, step of the action
     int mActionTimer;                  // +0x14B8, frames of the step
     int mStepNo;                       // +0x14BC, index of mStepSkill
-    int mNextAirAction;                // +0x14C0, next action in the air
+    int mNextAirAction;                // +0x14C0
     int mFirstFlightDone;              // +0x14C4, 1 after the first flight
     int mLowHp;                        // +0x14C8, 1 after the HP went below 10 percent
     const db::Skill* mLaserID;         // +0x14CC
@@ -170,26 +170,26 @@ public:
     int mPrevRoutePoint;               // +0x1508, number of the point before it
     int mNextRoutePoint;               // +0x150C, number of the point after it
     float mRouteRate;                  // +0x1510, 0 to 1 between two points
-    float mFlownDistance;              // +0x1514, distance flown
+    float mFlownDistance;              // +0x1514
     float mFlyingDist;                 // +0x1518, a flight ends after this distance
     atn::Vector3 mMoveDistance;        // +0x151C, distance to move
     float mTurnAngle;                  // +0x1528, angle to turn
-    const gs::WarpPoint* mFlightStartPoint;  // +0x152C, start of the flight
-    const gs::WarpPoint* mFlightEndPoint;    // +0x1530, end of the flight
+    const gs::WarpPoint* mFlightStartPoint;  // +0x152C
+    const gs::WarpPoint* mFlightEndPoint;    // +0x1530
     float mTurnStartRotation;          // +0x1534, rotation at the start of a turn
     float mTurnEndRotation;            // +0x1538, rotation at the end of a turn
     int mGroundTimer;                  // +0x153C, frames on the ground
     int mCameraActive;                 // +0x1540, the camera looks at the enemy
     int mUnk1544;                      // +0x1544, 0x80287F04, only set by the constructor
     int mBreathTimer;                  // +0x1548, frames of the breath
-    int mBreathActive;                 // +0x154C, the breath is active
-    int mBreathHitId;                  // +0x1550, hit id of the breath
+    int mBreathActive;                 // +0x154C
+    int mBreathHitId;                  // +0x1550
     int mUnk1554;                      // +0x1554, another hit id, never read
     float mTargetDistance;             // +0x1558, distance to the target
     atn::EfpFile mBs012aEfp;           // +0x155C, ef_bs012a
     atn::EffFile mBs012b01Eff;         // +0x1568, ef_bs012b_01
     atn::EfpFile mEv093Efp;            // +0x1574, ef_ev093
-    atn::Matrix3x4 mBreathMatrix;      // +0x1580, of the breath
+    atn::Matrix3x4 mBreathMatrix;      // +0x1580
     PlayerTask* mBulletTarget;         // +0x15B0, next target of the special breath
     float mBulletAngle;                // +0x15B4, angle of the next bullet
     atn::EfpFile mBs014aEfp;           // +0x15B8, ef_bs014a

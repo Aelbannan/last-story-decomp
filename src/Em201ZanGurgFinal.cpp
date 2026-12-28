@@ -1521,7 +1521,8 @@ void Em201ZanGurgFinal::ReleaseSword(int state) {
     }
 }
 
-// Gives the sword to the player and takes that of the player. Inlined twice in 0x8026DB8C, the name is descriptive.
+// Gives the sword to the player and takes that of the player. Inlined twice in Em201ZanGurgFinal::UpdateSword,
+// the name is descriptive.
 inline void Em201ZanGurgFinal::ExchangeSword(PlayerTask* player) {
     const ArmsParam* param = mSword->GetParam();
     Inventory::instance_->EquipWeapon(param->mCategory, param->mNumber, 0, player->GetCharaId());

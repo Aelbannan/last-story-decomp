@@ -148,7 +148,7 @@ static inline void SetStripBlend(const DrawStrip* strip) {
     }
 }
 
-// Inlined in 0x802368B0; its constants stand in front of those of 0x80235BF8. The name is descriptive.
+// Inlined in eff::DrawEffects; its constants stand in front of those of eff::DrawScreenStrips. The name is descriptive.
 void ClearDrawLists() {
     sStripNum = 0;
     sModelNum = 0;

@@ -34,12 +34,12 @@ public:
     virtual void Begin() = 0;                   // slot 5: sets the render states up before slot 3
     virtual void End() = 0;                     // slot 6: clean-up after slot 4
 
-    // Inlined in 0x8049ED90, 0x804A1C4C and 0x804A1D2C; the names are descriptive.
+    // Inlined in MapTask::ReadMapFile, LoadAreaFromFlags and SaveAreaToFlags; the names are descriptive.
     void SetEnabled(int enabled) { mEnabled = enabled; }
     int IsEnabled() const { return mEnabled; }
-    unsigned int GetPassMask() const { return mPassMask; }  // 0x804ABEF8, flags; unsigned as in 0x8009D58C
+    unsigned int GetPassMask() const { return mPassMask; }  // 0x804ABEF8, flags; unsigned as in ModelDraw::DrawMesh
     void SetPassMask(int value) { mPassMask = value; }  // 0x804ABF00
-    int GetFlagMask() const { return mFlagMask; }  // inlined in 0x8009D58C
+    int GetFlagMask() const { return mFlagMask; }  // inlined in ModelDraw::DrawMesh
 
 protected:
     int mEnabled;       // +0x04

@@ -21,7 +21,7 @@
 
 namespace gmk {
 
-// Path of the file of a gimmick. Inlined in 0x803FFD10, the name is descriptive.
+// Path of the file of a gimmick. Inlined in SwingObjectInstance::SwingObjectInstance, the name is descriptive.
 const char* GetFileName(int id) {
     static char buffer[256];
     sprintf(buffer, "/database/gimmick/gm%03d_%03d.gmk\0", id / 1000, id % 1000);
@@ -29,7 +29,7 @@ const char* GetFileName(int id) {
 }
 
 // Constants of these helpers and of Work::Update come before those of the constructor, so they are normal functions in
-// front of it. The next two are inlined in 0x803FEF78, the names are descriptive.
+// front of it. The next two are inlined in SwingObject::TurnNode, the names are descriptive.
 void RotateAxis(atn::Matrix3x4& matrix, int axis, float angle) {
     switch (axis) {
     case 0:
@@ -95,7 +95,8 @@ void SwingObject::Work::Update(const Swing& swing) {
     mTime += swing.mTimeSpeed + (swing.mWindPower + mWindPowerAdd) / (300.0f - 2.0f * swing.mWindPower);
 }
 
-// Number of an axis like "X" or "-Z", see SwingObject::Work::mAxis1. Inlined in 0x803FDFC0, the name is descriptive.
+// Number of an axis like "X" or "-Z", see SwingObject::Work::mAxis1. Inlined in gmk::ParseSwingFile,
+// the name is descriptive.
 inline int GetAxis(const char* name) {
     int axis = 0;
     if (name[0] == '-') {
@@ -224,8 +225,8 @@ void SwingObject::Execute() {
     }
 }
 
-// Inlined three times in 0x803FEF78, where the caller takes the address of the rows of the second matrix. The name is
-// descriptive.
+// Inlined three times in SwingObject::TurnNode, where the caller takes the address of the rows of the second matrix.
+// The name is descriptive.
 inline atn::Matrix3x4 MultiplyMatrix(const Mtx a, const Mtx b) {
     atn::Matrix3x4 result;
     PSMTXConcat(a, b, result.m);

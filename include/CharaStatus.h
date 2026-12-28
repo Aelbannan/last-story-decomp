@@ -10,12 +10,12 @@
 class CharaTask;
 
 // What a character has got by experience and items, sizeof 0x7C, cleared as one block (0x8012AE50). Inventory uses the
-// same type for the growth of a member, which 0x8013354C fills. The name is in LastWorld_tools.rso, and so are
+// same type for the growth of a member, which CharaStatus::AddExp fills. The name is in LastWorld_tools.rso, and so are
 // LearnSkill, ForgetSkill and IsLearnedSkill.
 struct CharaGrowth {
     CharaGrowth() { memset(this, 0, sizeof(*this)); }
 
-    // Inlined in 0x80449ABC.
+    // Inlined in Inventory::GiveExp.
     CharaGrowth& operator+=(const CharaGrowth& other) {
         mTotalExp += other.mTotalExp;
         mExp += other.mExp;
@@ -37,7 +37,7 @@ struct CharaGrowth {
         return (mLearned[no / 32] & GetMask(no)) == GetMask(no);
     }
 
-    // Inlined in 0x803701E0; the name of GetMask is descriptive.
+    // Inlined in EnablePlayerSkill; the name of GetMask is descriptive.
     static unsigned int GetMask(int no) { return 1 << (no % 32); }
     void LearnSkill(int no) { mLearned[no / 32] |= GetMask(no); }
     void ForgetSkill(int no) { mLearned[no / 32] &= ~GetMask(no); }
@@ -193,7 +193,7 @@ struct SP {
 
 struct BuffSP {
     BuffSP() : mSP(0), mSource(0), mOwner(0), mCount(-1), mUnk10(0) {}
-    // Inlined in 0x8010C00C.
+    // Inlined in BattleTask::CalcWeaponPassiveSp.
     BuffSP(const SP* sp, unsigned int source, const CharaTask* owner, int count, int c)
         : mSP(sp), mSource(source), mOwner(owner), mCount(count), mUnk10(c) {}
 
@@ -258,13 +258,13 @@ public:
     // Weak function in the game, name descriptive: are all bits of condition set.
     bool CheckCondition(unsigned int condition) const { return (mCondition & condition) == condition; }  // 0x8013A16C
 
-    // Inlined in 0x804FB96C, the name is descriptive.
+    // Inlined in MP::Manager2::IsCheating, the name is descriptive.
     bool HasImmuneCondition(unsigned int flags) const { return (mImmuneCondition & flags) == flags; }
 
     int IsDead() const { return (mCondition >> 5) & 1; }    // 0x80139F4C, name descriptive
     int IsHateGathered() const { return (mCondition >> 11) & 1; }  // 0x80151188, name descriptive
 
-    // Inlined four times in 0x800E62AC. The name is descriptive.
+    // Inlined four times in BattleCharaTask::ControlSwordButtons. The name is descriptive.
     float GetMPRate() const { return mBaseParam.mMaxMP > 0 ? mMP / mBaseParam.mMaxMP : 0.0f; }
     // Weak functions in the game: is one of two conditions set.
     // 0x80267B30, name descriptive
@@ -300,7 +300,7 @@ public:
     int mLife;                         // +0x224, debug text "Life %d"
     float mTension;                    // +0x228, the word of AddTension
     int mUnk22C;                       // +0x22C, never used
-    unsigned char mHiddenArmor;        // +0x230, 4 bits, set by 0x80134774
+    unsigned char mHiddenArmor;        // +0x230, 4 bits, set by CharaStatus::SetHiddenArmor
     unsigned char mArmorEffect;        // +0x231, copied with the class at 0x8028D5C8, like the next one
     unsigned char mUnk232[14];  // +0x232, never used
 };
@@ -314,11 +314,12 @@ public:
 
     // Weak functions in the game, the names are descriptive.
     void SetArmorEffect(unsigned char armorEffect) { mArmorEffect = armorEffect; }  // 0x804D6404
-    // inlined in 0x800E9110 and 0x800E62AC
+    // inlined in BattleCharaTask::ChantSelectedSkill and ControlSwordButtons
     const atn::static_vector<SkillPack, 4>& GetSkillPacks() const { return mSkillPacks; }
     void SetSkillPack(unsigned int index, const SkillPack& pack) { mSkillPacks[index] = pack; }  // 0x803396FC
     void SetOwner(CharaTask* owner) { mOwner = owner; }                             // 0x8052C670
-    // Inlined in 0x8010B398: the loops there add base and offset at every use, as with GetArmsList of CharaTask.
+    // Inlined in BattleTask::AddHitSPs: the loops there add base and offset at every use, as with
+    // GetArmsList of CharaTask.
     atn::static_vector<db::wp::SP, 6>& GetSPs() { return mSPs; }
     const atn::static_vector<db::wp::BuffSP, 8>& GetBuffSPs() const { return mBuffSPs; }
     void ClearBuffSPs() { mBuffSPs.clear(); }                                       // 0x8052C678
@@ -326,7 +327,7 @@ public:
 
     // The conditions are bits of mCondition.
     void SetCondition(unsigned int condition, int permanent);  // 0x8013310C
-    int GetSlowStage() const;  // inlined in 0x8012DB04, the name is descriptive
+    int GetSlowStage() const;  // inlined in CharaStatus::GetMotionSpeedRate, the name is descriptive
     void ClearCondition(unsigned int condition);          // 0x8013322C
     // The names of the next functions are those of LastWorld_tools.rso whose signature and
     // purpose fit; the condition functions follow each other there in this order.
@@ -337,7 +338,8 @@ public:
     void SetLevelGuardCount(int count) { mLevelGuardCount = count; }  // inlined, name in LastWorld_tools.rso
     int GetLevelGuardCount() const { return mLevelGuardCount; }  // inlined in 0x805AC75C, the name is descriptive
 
-    // Inlined in 0x803E0E10, the name is descriptive: mLevelGuardCount without the one that a death uses up right now.
+    // Inlined in GameUI::SetPlayerInfo, the name is descriptive: mLevelGuardCount without the one that a
+    // death uses up right now.
     int GetRestLevelGuardCount() const {
         int count = mLevelGuardCount;
         if (mHP == 0.0f) {
@@ -349,7 +351,7 @@ public:
         }
         return count;
     }
-    float GetTensionTimeMax() const { return mTensionTimeMax; }  // inlined in 0x803E0E10
+    float GetTensionTimeMax() const { return mTensionTimeMax; }  // inlined in GameUI::SetPlayerInfo
     bool HasTensionTime() const { return GetTensionTime() > 0.0f; }  // inlined at 0x801A5D3C
     void AddTension(float rate);     // 0x8012F034, adds to mTension
     void CalcNakedParam();           // 0x8012B3E8, mNakedParam from the level
@@ -367,7 +369,7 @@ public:
     void AddParam(BattleParam* param, const BattleParam* add);  // 0x8012D628, name descriptive
     // 0x8012D714, name descriptive: adds the mean of two
     void AddMeanParam(BattleParam* param, const BattleParam* a, const BattleParam* b);
-    // Inlined 12 times in 0x8010B398, the name is descriptive.
+    // Inlined 12 times in BattleTask::AddHitSPs, the name is descriptive.
     void AddSP(const db::wp::SP& sp) {
         if (!mSPs.full()) {
             mSPs.push_back(sp);
@@ -381,7 +383,7 @@ public:
     // 0x8012E540, name descriptive: one frame: HP and MP, timers of the conditions and the buffs
     void Update();
     void AddExplosion(float rate);   // 0x8012F188, name descriptive: adds to mExplosion
-    float GetExplosion() const { return mExplosion; }  // inlined in 0x80149A30
+    float GetExplosion() const { return mExplosion; }  // inlined in CharaTask::DrawRegister
     int GetExplosionStage() const;  // 0x8012F3D8, name descriptive: stage of mExplosion, 0 to 3
     void SetConditionWithTime(unsigned int condition, int time, int permanent);  // 0x80133130, name descriptive
     // 0x801333A4, name descriptive: mConditionTimes of the condition, -1 if there is none
@@ -416,7 +418,7 @@ public:
     // for the others the kind once more.
     void ApplyDoping(const db::Item* item, int growthKind);
     void SetRandomLevelAdd();  // 0x8013459C, name descriptive
-    // Clears the bit. Inlined in 0x8012CE4C, the name is descriptive.
+    // Clears the bit. Inlined in CharaStatus::UpdateLevelSkills, the name is descriptive.
     void ClearLearned(int no) {
         if (0 > no || no >= 128) {
             return;
@@ -438,7 +440,7 @@ public:
 
 private:
     void UpdateWeaponCondition();             // the condition of ArmsParam::mIsCursed; inlined, the name is descriptive
-    void AddSkillParam(const db::SkillBase* skill);  // inlined in 0x8012E244, the name is descriptive
+    void AddSkillParam(const db::SkillBase* skill);  // inlined in ApplyBufferedSkill, the name is descriptive
     int GetBuffNum(int type);                 // entries of mBuffSPs with this type; inlined, the name is descriptive
 
 public:

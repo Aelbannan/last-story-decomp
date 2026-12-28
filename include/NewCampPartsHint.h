@@ -56,8 +56,8 @@ public:
     void UpdateCategory();     // 0x80516008, name descriptive: STATE_CATEGORY
     void UpdateList();         // 0x80516410, name descriptive: STATE_LIST
     void SetListTexts();       // 0x80516548, name descriptive: sets the texts of the rows
-    void MakeList();           // inlined in 0x8051531C, 0x80515ACC and 0x80516008, name descriptive
-    void ResetList();          // makes the list again from its start; inlined in 0x80516008, name descriptive
+    void MakeList();           // inlined in SetupLayouts, EnterPage and UpdateCategory, name descriptive
+    void ResetList();          // makes the list again from its start; inlined in UpdateCategory, name descriptive
 
     int mHintState;                    // +0xD4, State
     int mUnkD8;                        // +0xD8, 0x805147F0, only cleared

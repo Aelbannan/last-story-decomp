@@ -5,7 +5,7 @@ namespace atn {
 
 // Counters of all tasks (0x807C75D8); the names are descriptive.
 struct TaskInfo {
-    unsigned long long mCount;   // +0x00, number of living tasks (0x800D1D94, 0x800D1E9C)
+    unsigned long long mCount;   // +0x00, number of living tasks (Task::Init, ~Task)
     unsigned long long mLastId;  // +0x08, last number given to TaskBase::mId (0x800D5618)
 };
 
@@ -23,7 +23,7 @@ public:
 
 protected:
     // +0x04 is alignment padding for the 64-bit members; nothing writes it.
-    // A task reference is valid (0x800D56C4) when mKey matches the global key at
+    // A task reference is valid (TaskBase::IsLivingTask) when mKey matches the global key at
     // 0x807C75D0 and mId is not zero. The destructor clears both.
     unsigned long long mKey;  // +0x08, copy of the global key, "XTASKTAG"
     unsigned long long mId;   // +0x10, unique number from the counter at 0x807C75E0

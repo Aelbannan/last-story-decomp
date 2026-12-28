@@ -17,8 +17,8 @@ namespace gs {
 struct NpcSetPoint;
 }
 
-// Winged form of the last cocoon. sizeof 0x1990 (operator new in 0x805A5378), constructor 0x80458270, primary vtable
-// 0x8078F7F0. Numbers behind the offsets are the values set by the constructor.
+// Winged form of the last cocoon. sizeof 0x1990 (operator new in SpecialEnemyBase::CreateEnemy), constructor
+// 0x80458270, primary vtable 0x8078F7F0. Numbers behind the offsets are the values set by the constructor.
 // Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
 // effect has the name of its file.
 class LastCocoonImago : public EnemyTask {
@@ -121,14 +121,14 @@ public:
     int mActionState;                      // +0x14BC: 0, state of the current action
     int mActionTimer;                      // +0x14C0: 0, counter of the current action
     int mUnk14C4;                          // +0x14C4: 0, only set by the constructor
-    int mIsWalking;                        // +0x14C8: is it walking (0x8045ABB4)
+    int mIsWalking;                        // +0x14C8: is it walking (LastCocoonImago::TurnAndMove)
     int mUnk14CC;                          // +0x14CC, never used
     int mAttackCount;                      // +0x14D0: 5, number of attacks since the last throw
     atn::Vector3 mTurnDirection;           // +0x14D4: direction of ACTION_MODE_SWING and ACTION_MODE_JUMP_ATTACK
     atn::Vector3 mMoveRotation;            // +0x14E0: rotation in ACTION_MODE_STUN and ACTION_MODE_DAMAGE
     int mStunTimer;                        // +0x14EC: timer of ACTION_MODE_STUN
     atn::EfpFile mSk023aEfp;               // +0x14F0: ef_sk023a.efp
-    CharaTask* mThrowTarget;               // +0x14FC: target of the throw
+    CharaTask* mThrowTarget;               // +0x14FC
     atn::ColliCapsule mCapsules[11];       // +0x1500
     int mTargetSphereIndex;                // +0x18C8: 1, index of the damage sphere that is the target (0x80459EBC)
     int mMarkType;                         // +0x18CC: 1, which damage spheres have a mark (0x8045912C)

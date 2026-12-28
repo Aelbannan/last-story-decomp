@@ -116,7 +116,7 @@ struct Trail {
 // The points of all trails, cut into pieces of equal length. sizeof 0x1C.
 class EffTraceInfoAllocator {
 public:
-    EffTraceInfoAllocator() : mLength(0), mNum(0) {}  // inlined in 0x80239828
+    EffTraceInfoAllocator() : mLength(0), mNum(0) {}  // inlined in EffectManager::EffectManager
 
     void Create(unsigned int length, unsigned int num) {
         if (mLength == length && num == mNum) {
@@ -256,9 +256,9 @@ struct NB_EMIT : NB_LINK {
     unsigned char mDelete;      // +0x1B
     float mTime;                // +0x1C: frames
     const EffFile* mFile;       // +0x20: PlayEx and the destructor of EffFile pass it on (0x80232AC4, 0x80232ACC)
-    const void* mKey;           // +0x24: who started the effect, set by 0x80232B7C
+    const void* mKey;           // +0x24: who started the effect, set by eff::nbEffGroup
     int mGroup;                 // +0x28
-    unsigned int mInfoId;       // +0x2C: set by 0x802346AC
+    unsigned int mInfoId;       // +0x2C: set by eff::SetEffectId
     unsigned int mId;           // +0x30: number of the effect
     int mKind;                  // +0x34: what started the effect, KIND_
     int mDrawGroup;             // +0x38: drawn only with this group, see NB_EFF_DIRECTOR::mDrawGroup
@@ -284,7 +284,7 @@ struct EffLightData {
     EffLightData();  // 0x80238148
     ~EffLightData();  // 0x802381D8, empty
 
-    int Start(NB_EFF_DIRECTOR* director, const NB_EMIT* emitter, int index);  // 0x802383D8, name descriptive: starts it
+    int Start(NB_EFF_DIRECTOR* director, const NB_EMIT* emitter, int index);  // 0x802383D8, name descriptive
     void Clear();                                                      // 0x80238560, name descriptive: removes it
     void Update(float step);                                           // 0x80238218, name descriptive: advances it
     // 0x80238588, name descriptive: brings the values into the world
@@ -331,20 +331,21 @@ struct EffLightData {
 // Member names without a source in their comment are descriptive.
 class NB_EFF_DIRECTOR {
 public:
-    NB_EFF_DIRECTOR()  // inlined in 0x80239828
+    NB_EFF_DIRECTOR()  // inlined in EffectManager::EffectManager
         : mEmitterNum(0), mEmitters(0), mFreeEmitters(0), mUsedEmitters(0), mParticleNum(0), mParticles(0),
           mFreeParticles(0), mUsedParticles(0), mLightNum(0), mLights(0), mUnk28(0), mTime(0.0f), mUsedEmitterNum(0),
           mUsedParticleNum(0), mUnk54(0), mTrailNum(0), mVertexNum(0), mModelNum(0), mUsedLayers(0), mStepCount(0),
           mKind(eff::NB_EMIT::KIND_NONE), mDrawGroup(0), mBusy(0), mFadeNear(0), mFadeFar(0) {}
 
-    // Bits of mUsedLayers. Names from the layers of RenderManager in which the elements are drawn (see 0x8022D478).
+    // Bits of mUsedLayers. Names from the layers of RenderManager in which the elements are drawn (see
+    // eff::NB_EFF_DIRECTOR::DrawParticles).
     enum { USED_LAYER_3D_OBJECT = 1, USED_LAYER_2D_OBJECT = 2, USED_LAYER_DEBUG = 4, USED_LAYER_REFLECT = 8 };
 
     void Create(int emitterNum, int particleNum, int lightNum);     // 0x8022B850, name descriptive: creates the lists
     void CreateTrails(unsigned int num);                            // 0x8022BEAC, name descriptive: number of trails
     void Destroy();                                                 // 0x8022C2A0, name descriptive: frees everything
     void Update(float step);                                        // 0x8022D078, name descriptive: advances everything
-    void DrawParticles(int drawGroup);                              // 0x8022D478, name descriptive: draws the particles
+    void DrawParticles(int drawGroup);                              // 0x8022D478, name descriptive
     // 0x8022DA70, name descriptive
     NB_PTCL* CreateParticle(const NB_EFF* sub, NB_EMIT* emitter, const EffectParam* param, float share);
     // 0x8022FAC4, name descriptive: starts element index of an effect, all of them if it is negative.
@@ -376,7 +377,7 @@ public:
     // 0x802380D4, name descriptive: advances the lights
     void UpdateLights(float step);
 
-    // Puts all particles into the free list. Inlined in 0x8022B850, the name is descriptive.
+    // Puts all particles into the free list. Inlined in eff::NB_EFF_DIRECTOR::Create, the name is descriptive.
     void InitParticles();
     // Gives the points of the trail back. The name is descriptive.
     void FreeTrail(NB_PTCL* particle) {

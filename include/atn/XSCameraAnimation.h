@@ -71,14 +71,14 @@ public:
         mUnk0C = c;
     }
 
-    // The next four are inlined in 0x803918EC; the names are descriptive.
+    // The next four are inlined in GameCamera::ApplySwing; the names are descriptive.
     float GetEndFrame() const { return mEndFrame; }
     Vector3 GetPosition(float frame) const {
         Vector3 result;
         GetKeyAnimVectorValue(result, ANIM_ELEMENT_POSITION_X, ANIM_ELEMENT_POSITION_Y, ANIM_ELEMENT_POSITION_Z, frame);
         return result;
     }
-    Vector3 GetTarget(float frame) const {  // inlined in 0x803786FC and 0x803792F0
+    Vector3 GetTarget(float frame) const {  // inlined in GameActionCamera::Start and Update
         Vector3 result;
         GetKeyAnimVectorValue(result, ANIM_ELEMENT_TARGET_X, ANIM_ELEMENT_TARGET_Y, ANIM_ELEMENT_TARGET_Z, frame);
         return result;
@@ -99,7 +99,7 @@ public:
     KeyAnimMap mKeys[ANIM_ELEMENT_NUM];  // +0x24
 
 private:
-    float CalcCurveValue(const KeyAnimMap& keys, float frame) const;  // 0x805BF218, name descriptive: value of a curve
+    float CalcCurveValue(const KeyAnimMap& keys, float frame) const;  // 0x805BF218, name descriptive
 };
 
 }  // namespace atn

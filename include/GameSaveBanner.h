@@ -26,10 +26,11 @@ public:
     // 0x803B9044. Named like the creators in LastWorld_tools.rso.
     static GameSaveBanner* SetTask(atn::Task* parent, GameSaveBackground* background);
 
-    void ReadBannerList();  // 0x803B9324, name descriptive: reads the list
+    void ReadBannerList();  // 0x803B9324, name descriptive
     void SaveBanner();      // 0x803B9638, name descriptive: saves the banner if it is not the same as before
     int SaveRequest(int& error);  // removed by the linker, see GameSaveBanner.cpp
-    // Both inlined in 0x803B9638, the names are descriptive. The index there is converted from int for each access.
+    // Both inlined in GameSaveBanner::SaveBanner, the names are descriptive. The index there is converted
+    // from int for each access.
     void SetIcon(unsigned int index);
     void MakeBanner();  // fills in mBanner
     int GetSize() const;    // 0x803B97C8: size of the file, the name is descriptive
@@ -39,10 +40,10 @@ public:
     atn::LH_Binary mListFile;         // +0x50, constructed at 0x803B90BC
     atn::LH_Binary mBannerFile;       // +0x58, constructed at 0x803B90D4
     atn::LH_Binary mIconFiles[8];     // +0x60, array built at 0x803B90F8, 0x8-byte elements
-    boost::array<int, 8> mIconSpeeds;              // +0xA0, speeds of the icons
+    boost::array<int, 8> mIconSpeeds;              // +0xA0
     int mIconNum;                    // +0xC0, number of icons
-    atn::static_string<32, wchar_t> mTitle;    // +0xC4, title
-    atn::static_string<32, wchar_t> mComment;  // +0x104, comment
+    atn::static_string<32, wchar_t> mTitle;    // +0xC4
+    atn::static_string<32, wchar_t> mComment;  // +0x104
     int mAnimeFlag;                  // +0x144, flag of the animation, 0x803B95F4
     int mHasLastBanner;              // +0x148, 1: mLastBanner has the banner that was saved before
     unsigned char mUnk14C[0x14];     // +0x14C, unknown, may be alignment

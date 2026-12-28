@@ -62,7 +62,7 @@ public:
     void UpdateCategory();  // 0x8051B440, name descriptive: selects the category
     void UpdateList();   // 0x8051B548, name descriptive: selects an item
 
-    // Inlined in 0x8051B440 and 0x8051B548; the name is descriptive.
+    // Inlined in NewCampPartsItem::UpdateCategory and UpdateList; the name is descriptive.
     void SetState(int state) {
         mState = state;
         switch (mState) {
@@ -78,8 +78,8 @@ public:
     enum { SORT_TYPE = 0, SORT_ORDER = 1 };
 
     std::vector<Entry> mItems;         // +0xD4, the list
-    int mCategory;                     // +0xE0, the category
-    int mListCursor;                   // +0xE4, cursor in the list
+    int mCategory;                     // +0xE0
+    int mListCursor;                   // +0xE4
     int mListTop;                      // +0xE8, first visible line
     int mSortType;                     // +0xEC, SORT_: by type or by time
     atn::D2A_Task* mCampSort;          // +0xF0, /data/d2anime/camp_sort.d2a

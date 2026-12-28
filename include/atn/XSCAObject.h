@@ -37,13 +37,13 @@ private:
     // 0x805BEA38, name descriptive: reads one curve
     void ReadCurve(const char* data, XSCameraAnimation* animation, int element);
 
-    // Inlined in 0x805BDE4C and 0x805BE380.
+    // Inlined in XSCAObject::ReadAnimation and ReadAnimationSwapped.
     void ReadVector(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z);
     void ReadVectorSwapped(const XSFNode& node, XSCameraAnimation* animation, int x, int y, int z);
 
     char* mBuffer;                     // +0x00
     unsigned int mCount;               // +0x04
-    int mIsValid;                      // +0x08: result of 0x805BD4BC
+    int mIsValid;                      // +0x08: result of XSCAObject::ReadInstances
     int mIsSwapped;                    // +0x0C
     std::vector<Instance> mInstances;  // +0x10: the block of the file and its animation
     boost::scoped_array<std::string> mNames;  // +0x1C

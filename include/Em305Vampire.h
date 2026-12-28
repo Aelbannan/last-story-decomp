@@ -66,7 +66,7 @@ public:
     void UpdateTackle();  // 0x802EAF68, name descriptive: mode 7, tackle
     void UpdateDoor();  // 0x802EB1F4, name descriptive: mode 8, goes through a door
     void UpdateWeaken();  // 0x802EB61C, name descriptive: mode 13, gets mWeakenType by the HP left
-    unsigned int GetNearestWeakenRoute() const;  // inlined in 0x802EB61C
+    unsigned int GetNearestWeakenRoute() const;  // inlined in Em305Vampire::UpdateWeaken
     void UpdateRolling();  // 0x802EB814, name descriptive: ACTION_MODE_ROLLING
     void UpdateStun();    // 0x802EB97C, name descriptive: ACTION_MODE_STUN
     void StartNormal();  // 0x802EBABC, name descriptive: starts mode 0
@@ -78,7 +78,7 @@ public:
     void StartDeath();   // 0x802EC280, name descriptive: starts mode 2
     void CreateMindows();  // 0x802EC38C, name descriptive: adds the debug folder
 
-    // Inlined in 0x802EA490; the names are descriptive.
+    // Inlined in Em305Vampire::UpdateMove; the names are descriptive.
     const DoorRoute* FindDoorRoute(int pointA, int pointB);
     void StartDoor(const atn::Vector3& position, const DoorRoute* route);  // starts mode 8
 

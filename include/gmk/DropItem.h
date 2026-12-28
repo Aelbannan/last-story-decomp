@@ -14,7 +14,7 @@ struct Item;
 
 namespace gmk {
 
-// Item lying on the ground. sizeof 0x2A8 (allocation in 0x804093B4). Vtable 0x8078D458.
+// Item lying on the ground. sizeof 0x2A8 (allocation in DropItem::SetTask). Vtable 0x8078D458.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -35,7 +35,7 @@ public:
     static DropItem* SetTask(atn::Task* parent, int id, int no);  // 0x804093B4
     static int GetEffectNo(int itemId);  // 0x8040B394, name descriptive: number of the effect for the item
 
-    bool IsDropped() const { return 3 <= mState && mState <= 5; }  // inlined in 0x803FB788, the name is descriptive
+    bool IsDropped() const { return 3 <= mState && mState <= 5; }  // inlined in IsActive, the name is descriptive
 
 private:
     enum { KIND_MAX = 7 };
@@ -69,8 +69,8 @@ private:
     atn::D2A_TaskInstanceGroup<atn::D2A_TaskInstance*, 2> mSlotOk;  // +0x290, ui_slot_ok.d2b and ui_slot_ok_rare.d2b
 
 public:
-    unsigned char mOwnerPlayerId;  // +0x29C, player that has it, 0xFF for none (0x804EF0F4)
-    int mPendingMessage;           // +0x2A0, number of the message that waits for its answer (0x804EB938)
+    unsigned char mOwnerPlayerId;  // +0x29C, player that has it, 0xFF for none (MP::OnGimmick)
+    int mPendingMessage;           // +0x2A0, number of the message that waits for its answer (MP::Manager2::OnEvent)
     unsigned char mUnk2A4[0x4];    // +0x2A4, never used
 };
 

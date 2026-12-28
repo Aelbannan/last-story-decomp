@@ -49,7 +49,7 @@ public:
 
     static MenuCommonTask* GetInstance();  // the instance is loaded before the arguments of a call (0x8051B774)
 
-    // Is one of its windows open. Inlined in 0x8052BD00; the name is descriptive.
+    // Is one of its windows open. Inlined in NewCampTask::Execute; the name is descriptive.
     bool IsOpen() const { return mIsInfoOpen != 0 || mIsInfo6Open != 0 || mIsQuestionOpen != 0; }
 
     explicit MenuCommonTask(atn::Task* parent);  // 0x804A2A34
@@ -89,7 +89,7 @@ public:
     // 0x804A5824, name descriptive: as wide as the text
     void SetTextCursor(atn::D2A_Task* task, const char* name, int isDecided);
     void MarkText(atn::D2A_Task* task, const char* name);  // 0x804A5B9C, name descriptive: only marks the text
-    void MarkText(Layout* task, const char* name) {        // inlined in 0x804A5160 and 0x804A55FC
+    void MarkText(Layout* task, const char* name) {        // inlined in MenuCommonTask::SetCursor3D and SetLayoutCursor
         if (task == 0 || mTargets.full()) {
             return;
         }

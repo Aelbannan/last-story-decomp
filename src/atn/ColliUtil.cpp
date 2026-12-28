@@ -843,7 +843,7 @@ bool HitSegmentTriangle(ColliResult* entry, const Segment& segment, const Triang
     return true;
 }
 
-// Both functions are inlined in 0x8005454C, the names are descriptive.
+// Both functions are inlined in atn::HitSegmentBox, the names are descriptive.
 inline bool IsSegmentInAABB(const Segment& segment, const AABB& bounds) {
     if (bounds.mMin.x > segment.mStart.x && bounds.mMin.x > segment.mEnd.x) {
         return false;

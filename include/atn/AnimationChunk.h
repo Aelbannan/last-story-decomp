@@ -6,8 +6,8 @@
 
 namespace atn {
 
-// One value of a node over the time, sizeof 0xC (element stride in 0x800A0610). The names of the three types are in
-// LastWorld_tools.rso, assigned by the four letters of the sections ('anim' and 'anmn'; the curve by elimination).
+// One value of a node over the time, sizeof 0xC (element stride in Motion::CalcNode). The names of the three types are
+// in LastWorld_tools.rso, assigned by the four letters of the sections ('anim' and 'anmn'; the curve by elimination).
 // Member names without a source in their comment are descriptive.
 struct AnimationCurve {
     // Values of mType. Names descriptive; all others have keys with tangents.
@@ -32,8 +32,8 @@ struct AnimationNodeChunk {
         HAS_SCALE = 0x4,
     };
 
-    // Inlined in 0x804707D4 and 0x800A0610. The name is descriptive. The unsigned index is
-    // inferred: with an int one the loop of 0x804707D4 is optimised, which the game does not show.
+    // Inlined in ChunkFile::FixAnimationNode and Motion::CalcNode. The name is descriptive. The unsigned index is
+    // inferred: with an int one the loop of ChunkFile::FixAnimationNode is optimised, which the game does not show.
     AnimationCurve* GetCurve(unsigned int index) const { return &mCurves[index]; }
 
     ChunkHeader mHeader;         // +0x00

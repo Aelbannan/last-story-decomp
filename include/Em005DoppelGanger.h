@@ -50,7 +50,7 @@ public:
     void UpdateHate();
     void SelectNextAction();  // 0x80252E6C, name descriptive
     void UpdateMirror();  // 0x802531F4, name descriptive
-    int GetMirrorState() const { return mMirrorState; }  // inlined in 0x80251344: two compares that are not joined
+    int GetMirrorState() const { return mMirrorState; }  // inlined in Execute: two compares that are not joined
     void UpdateAttack();  // 0x80253884, name descriptive
     void UpdateSwapPlace();  // 0x80253C9C, name descriptive
     void SetMindows();  // removed by the linker, see the source
@@ -60,7 +60,7 @@ public:
     void ChangeAction(int action);
     void StartMotion(int motionNo, int force, float speed);
     void ChangeState(int state);
-    void PlayTargetEfp();  // inlined in 0x80252E6C
+    void PlayTargetEfp();  // inlined in Em005DoppelGanger::SelectNextAction
     void ControlMove();
 
     int mUnk14B0;                   // +0x14B0, 0x80250A5C, only set by the constructor

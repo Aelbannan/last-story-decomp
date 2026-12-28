@@ -282,7 +282,7 @@ bool CampSaveLoad::Query() {
     return false;
 }
 
-// The slot under the cursor. Inlined in 0x801185E0 and 0x801191A8.
+// The slot under the cursor. Inlined in CampSaveLoad::Execute and UpdateSelect.
 inline void CampSaveLoad::UpdateSlot() {
     int old = mSlot;
     mSlot = mPage * PAGE_SLOT_NUM + mRow * COLUMN_NUM + mColumn + 1;
@@ -371,7 +371,7 @@ void CampSaveLoad::Execute() {
     }
 }
 
-// The text for the place in the story, 0 if there is none. Inlined in 0x801189B4, the name is descriptive.
+// The text for the place in the story, 0 if there is none. Inlined in CampSaveLoad::Draw, the name is descriptive.
 inline const wchar_t* CampSaveLoad::FindStoryLog(int type, int story) {
     const wchar_t* text = 0;
     for (unsigned int i = 0; i < mStoryLogs.size(); i++) {
@@ -387,7 +387,7 @@ inline const wchar_t* CampSaveLoad::FindStoryLog(int type, int story) {
     return text;
 }
 
-// The same for a saved game. Inlined in 0x801189B4.
+// The same for a saved game. Inlined in CampSaveLoad::Draw.
 inline const wchar_t* CampSaveLoad::GetStoryLog(const GameSaveDataHeader& header) {
     bool isValid = header.IsEnable();
     if (isValid) {
@@ -992,7 +992,7 @@ void CampSaveLoad::MoveConfirmCursor(int loop) {
     }
 }
 
-// Page with the automatic save only. Inlined in 0x8011B570.
+// Page with the automatic save only. Inlined in CampSaveLoad::MoveSlotCursor.
 inline bool CampSaveLoad::IsLastPage() const {
     return mIsLoad == 1 && mPage == 2;
 }

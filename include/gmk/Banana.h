@@ -7,7 +7,7 @@
 
 namespace gmk {
 
-// sizeof 0x4E8 (allocation in 0x804166B0). Vtable 0x8078DA80.
+// sizeof 0x4E8 (allocation in Banana::SetTask). Vtable 0x8078DA80.
 // States: 1 off, 2 lies on the ground, 3 flies away, 4 waits to come back.
 class Banana : public GimmickCommon {
 public:

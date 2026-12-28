@@ -7,7 +7,7 @@
 namespace gmk {
 
 // Layouts of an item slot, sizeof 0x84. The class name is in the type information of RecycleBuffer, the names of the
-// members follow from the files that 0x8044D9BC loads.
+// members follow from the files that ItemSlot::Create loads.
 struct ItemSlotAnime {
     ItemSlotAnime() : mBase(0), mSlotRare(0) {}  // 0x8044E198
     ~ItemSlotAnime() {}                          // 0x8044E158
@@ -22,7 +22,7 @@ struct ItemSlotAnime {
         mAll.clear();
     }
 
-    // Inlined in 0x8044E1BC, the name is descriptive.
+    // Inlined in ItemSlot::IsLoading, the name is descriptive.
     int IsQueried() {
         for (atn::D2A_TaskInstance** it = mAll.begin(); it != mAll.end(); ++it) {
             if (*it != 0 && !(*it)->IsQueriedTask()) {

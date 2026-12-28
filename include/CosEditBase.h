@@ -89,7 +89,7 @@ public:
     // 0x801CDA00, name descriptive: places a list, its items and its scroll bar
     void SetListPositions(ListLayout* list);
 
-    void ShowCharas();                 // inlined in 0x801CD210; the name is descriptive
+    void ShowCharas();                 // inlined in CosEditBase::Execute; the name is descriptive
 
     // 0x801CDD9C, name descriptive: another character of the list
     NewCampTask::MemberParam* GetNextMember(int move);
@@ -120,7 +120,7 @@ public:
     // 0x801CFAA8, name descriptive, the equipped armor or 0
     const EquipParam* GetEquippedArmor(int playerType, int category);
 
-    CostumeEditChara* GetCurrentChara() const { return mCurrentChara; }  // inlined in 0x801CE148, descriptive name
+    CostumeEditChara* GetCurrentChara() const { return mCurrentChara; }  // inlined in CreateCharas, descriptive name
 
     CostumeEditChara* mCurrentChara;      // +0xD4, 0x801CCE9C
     CostumeEditChara* mNextChara;         // +0xD8, 0x801CCEA0: the one after it
@@ -134,11 +134,11 @@ public:
     float mArrow;                         // +0xF8, 0x801CCEC0: variables "arrowR" and "arrowL"
     int mIsMemberLocked;                       // +0xFC, 1: the member cannot be changed now
     int mMemberIndex;                     // +0x100, 0x801CCEC8: index in the party
-    NewCampTask::MemberParam* mMember;       // +0x104, 0x801CCECC: the member
+    NewCampTask::MemberParam* mMember;       // +0x104, 0x801CCECC
     ListLayout mBoards[3];                // +0x108, elements of 0x48 bytes: the boards with a list
     int mIsColorPage;                     // +0x1E0, 0x801CCF20: the page of the colors is open
     int mSlot;                            // +0x1E4, 0x801CCF2C: part of the equipment
-    int mBoardKind;                       // +0x1E8, 0x801CCF34: kind of the board
+    int mBoardKind;                       // +0x1E8, 0x801CCF34
     int mLastBoardKind;                   // +0x1EC, 0x801CCF38: the kind before it
     int mIsBoardMove;                     // +0x1F0, 0x801CCF3C: 1 while the boards change
     int mUnk1F4;                          // +0x1F4, 0x801CCF40, only set by the constructor

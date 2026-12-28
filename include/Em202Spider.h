@@ -79,7 +79,7 @@ public:
     CharaTask* mTarget;              // +0x14EC, 0x8027CA18
     int mRunPointIndex;              // +0x14F0, 0x8027CA1C
     int mRunPoints[2];               // +0x14F4, ids of the points to run to, indexed by mRunPointIndex (0x8027DE24)
-    int mDamageSum;                  // +0x14FC, 0x8027CA20, sum of the damage
+    int mDamageSum;                  // +0x14FC, 0x8027CA20
     int mMustRunAway;                // +0x1500, 0x8027CA24: hit by magic in the second state
     int mRunPointId;                 // +0x1504, 0x8027CA28
     const db::Skill* mCrowSkill;     // +0x1508, 0x8027CA2C, "CrowSkillID"
@@ -107,7 +107,7 @@ public:
     atn::EfpFile mSk002dEfp;              // +0x1574, constructed at 0x8027CA84
     atn::EfpFile mUc007Efp;               // +0x1580, constructed at 0x8027CA8C
     atn::EfpFile mSc00301bEfp;            // +0x158C, constructed at 0x8027CA94
-    atn::Color mBodyColor;                // +0x1598, 0x8027CAA0, color of the body
+    atn::Color mBodyColor;                // +0x1598, 0x8027CAA0
     atn::SoundHandle mNeedleChargeSound;  // +0x15A8, constructed at 0x8027CAB0
     // +0x15AC: tail padding or an unused member
 

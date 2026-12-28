@@ -47,7 +47,7 @@ public:
 
     void ReadParameter();                     // 0x8035C1B4, name descriptive: reads mParamFile
     void UpdateWait();                        // 0x8035C8CC, name descriptive: waits and chooses the next action
-    void StartNormalAttack();                 // 0x8035CE58, name descriptive: starts the normal attack
+    void StartNormalAttack();                 // 0x8035CE58, name descriptive
     void UpdateNormalAttack();                // 0x8035CF78, name descriptive: action 7, attack
     void UpdateHighJumpAttack();              // 0x8035D294, name descriptive: action 8, high jump attack
     // 0x8035D4E0, name descriptive: calculates mBackStepPosition, the position after a knock back
@@ -60,7 +60,8 @@ public:
     void SetAction(int mode, int timer);
     void EndCamera(GameCamera* camera);
     void StartEvent();
-    // The order of the temporaries in 0x8035DC58 shows this inline function; the name is descriptive.
+    // The order of the temporaries in EnemyTrista::SetShinganActive shows this inline function;
+    // the name is descriptive.
     void PlayEfpOnModel(const atn::EfpFile& efp);
     bool IsHighJumpAttack() const;
     bool IsInvalidSkill(const db::Skill* skill);
@@ -68,7 +69,7 @@ public:
 
     atn::LH_Binary mParamFile;                // +0x14B0, constructed at 0x8035BEE0
     int mActionTimer;                         // +0x14B8, frames in the action
-    int mDiveNext;                            // +0x14BC, step to the side or forwards; never set in this file
+    int mDiveNext;                            // +0x14BC, step to the side or forwards; never set to 1
     int mUseShingan;                          // +0x14C0, use ControlShingan next
     atn::Vector3 mBackStepPosition;           // +0x14C4, 0x8035D5F0
     int mCurrentEventIndex;                   // +0x14D0, index of the running event, or -1

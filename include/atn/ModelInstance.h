@@ -14,7 +14,7 @@ namespace atn {
 
 class Texture;
 
-// Shared model of all instances of one file, sizeof 0x22C (allocated at 0x8009F788).
+// Shared model of all instances of one file, sizeof 0x22C (allocated in ModelInstanceEntry::GetEntry).
 // The class name is in LastWorld_tools.rso, whose debug symbols have it as the first type of ModelInstance.
 // Member names without a source in their comment are descriptive.
 class ModelInstanceEntry {
@@ -34,14 +34,14 @@ public:
     void Release() { mRefCount--; }
 
     LH_Binary mHandle;      // +0x000
-    int mIsProcessed;       // +0x008: set once mHandle has been processed (0x8009FFCC)
-    int mIsLoaded;          // +0x00C: set once the model has finished loading (0x8009FFCC)
+    int mIsProcessed;       // +0x008: set once mHandle has been processed (ModelInstanceEntry::IsLoading)
+    int mIsLoaded;          // +0x00C: set once the model has finished loading (ModelInstanceEntry::IsLoading)
     ModelBase mModel;       // +0x010
     unsigned int mNameCrc;  // +0x224
     int mRefCount;          // +0x228
 };
 
-// One placement of a shared model, sizeof 0x88 (allocated at 0x8040134C).
+// One placement of a shared model, sizeof 0x88 (allocated in gmk::Leaf::ParseFile).
 // Vtable 0x80778958, constructor 0x8009E5A0.
 // Member names without a source in their comment are descriptive.
 class ModelInstance : public IRender {
@@ -66,7 +66,7 @@ public:
     // 0x8009E6EC, name descriptive: queues it in the RenderManager; the argument is not read
     void AddRender(int drawFlag);
 
-    ModelBase* GetModel() const { return &mEntry->mModel; }  // inlined in 0x8009EE30, the name is descriptive
+    ModelBase* GetModel() const { return &mEntry->mModel; }  // inlined in SetMatrix, the name is descriptive
 
     // Parts of Render, inlined there: BeginRender lends the matrix, the level of detail, the scene and the attributes
     // of the instance to the shared model, EndRender takes them back. The names are descriptive.
@@ -80,10 +80,10 @@ public:
     static void OnEndSwap(ModelInstance* pInstance, ModelBase* pModel);
     // 0x8009F4AC, name descriptive: saves the node matrices, sets those of the instance
     void SwapNodeMatrices(ModelBase* pModel);
-    // Copies the saved node matrices back to the model; inlined in 0x8009F448. The name is descriptive.
+    // Copies the saved node matrices back to the model; inlined in ModelInstance::OnEndSwap. The name is descriptive.
     void RestoreNodeMatrices(ModelBase* pModel);
 
-    // Inlined in 0x8009E6EC and 0x8009EC2C; the name is descriptive.
+    // Inlined in ModelInstance::AddRender and Render; the name is descriptive.
     void PushScene(ModelBase& model) {
         Scene* scene = mScene;
         mPrevScene = model.GetScene();
@@ -118,7 +118,7 @@ public:
     int mAttributes;             // +0x6C: added to the shared model's attributes during Render
     float mLightMapScale;        // +0x70: 1
     Vector2 mLightMapOffset;     // +0x74
-    Texture* mLightMap;          // +0x7C: if set, mLightMapScale and mLightMapOffset are applied (0x8009F4AC)
+    Texture* mLightMap;          // +0x7C: if set, mLightMapScale and mLightMapOffset are applied (SwapNodeMatrices)
     const Matrix3x4* mNodeMtx;   // +0x80: node matrices of its own, null if it uses those of the model
     Flag mFlag;                  // +0x84
 };

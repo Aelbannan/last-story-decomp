@@ -24,17 +24,17 @@ public:
     bool Start(float volume, int frame);         // 0x8004B158: fades the prepared stream in
     void Stop(int frame);                       // 0x8004B1EC
 
-    // Inlined in 0x8037CB38 and 0x8037D274. The names are descriptive.
+    // Inlined in GameBgm::Execute and LoadBgm. The names are descriptive.
     bool HasFlag(unsigned int flag) const { return (mFlags & flag) == flag; }
     void ClearFlag(unsigned int flag) { mFlags &= ~flag; }
 
-    // Inlined in 0x8035ECCC; the names are descriptive.
+    // Inlined in EnvSeManager::UpdateBgm; the names are descriptive.
     void SetVolume(float volume, int frame) { mHandle.SetVolume(volume, frame); }
     void SetLpf(float value, int frame) { mHandle.SetLpf(value, frame); }
 
     unsigned int GetSound() const { return mHandle.GetSoundId(); }  // descriptive name, inlined in 0x80488A74
 
-    SoundHandle& GetHandle() { return mHandle; }  // descriptive name, inlined in 0x805A2510
+    SoundHandle& GetHandle() { return mHandle; }  // descriptive name, inlined in SongManager::Execute
 
     int mPrepareState;   // +0x04: PREPARE_ (0x8004B0E4)
     SoundHandle mHandle;  // +0x08

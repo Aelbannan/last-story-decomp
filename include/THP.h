@@ -4,7 +4,8 @@
 
 #include <types.h>
 
-// THP movie format of the Revolution SDK. Names as in the SDK; the layouts are checked with 0x805B5714 and 0x805B6124.
+// THP movie format of the Revolution SDK. Names as in the SDK; the layouts are checked with
+// THPSimpleOpen and THPSimpleDecode.
 enum { THP_COMP_VIDEO = 0, THP_COMP_AUDIO = 1, THP_COMP_NONE = 0xFF };
 
 #define THP_VERSION 0x11000

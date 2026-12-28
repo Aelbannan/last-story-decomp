@@ -43,7 +43,7 @@ struct PickData {
           mFlags(0) {}
 
     void SetState(BattleCharaTask* chara, int state);  // 0x8011CD84, name descriptive: starts a state
-    unsigned int GetFlags() const { return mFlags; }  // inlined in 0x8011CD84; the name is descriptive
+    unsigned int GetFlags() const { return mFlags; }  // inlined in PickData::SetState; the name is descriptive
     int IsSlowWalk() const { return mFlags & FLAG_SLOW_WALK; }  // weak function in the game, name descriptive
     // Counts the frames in which the player was seen. Inlined in PickTask::Execute, the name is descriptive. The result
     // is inferred: its caller does not read it, but the game keeps the branch that "return false" leaves.
@@ -55,7 +55,7 @@ struct PickData {
         SetState(chara, STATE_FOUND);
         return true;
     }
-    bool IsSafe() const { return (mFlags & FLAG_SAFE) == FLAG_SAFE; }  // inline in 0x80548E74, name descriptive
+    bool IsSafe() const { return (mFlags & FLAG_SAFE) == FLAG_SAFE; }  // inline in PickTask::Execute, name descriptive
     bool HasState() const;     // 0x8011D1FC, name descriptive
     bool IsNotSearching() const;  // 0x8011D21C, name descriptive: in state 1, or in none
 
@@ -188,7 +188,7 @@ public:
     // 0x8011CD1C, name descriptive: action 22, three motions
     void StartMotion(CharaTask* chara, int motion0, int motion1, int motion2, int loop);
 
-    // Inlined in 0x80103600 and 0x801083D8, the name is descriptive.
+    // Inlined in BattleTask::UpdateTarget and BattleTask::HateStruct::CalcHate, the name is descriptive.
     CharaTask* GetLeader() const {
         if (mTeamAI != 0) {
             if (mTeamAI->mCharaTeam != 0) {
@@ -207,7 +207,7 @@ public:
     int mBaseAreaID;             // +0xB8, second number of the label "AreaID %d / %d"
     int mTime;                   // +0xBC, timer
     int mBattleMode;             // +0xC0
-    CharaTask* GetTarget() const { return mTarget; }  // inlined in 0x8012DB04, name descriptive
+    CharaTask* GetTarget() const { return mTarget; }  // inlined in CharaStatus::GetMotionSpeedRate, name descriptive
     CharaTask* mTarget;             // +0xC4
     CharaTask* mPrevTarget;         // +0xC8, previous mTarget
     CharaTask* mGuardTarget;        // +0xCC, its position is read
@@ -231,9 +231,9 @@ public:
     short mMotionIds[4];         // +0xF0, ids of motions, -1 for none
     atn::Vector3 mDestPosition;  // +0xF8, position to go to
     int mWarpPointId;            // +0x104, id of a gs::WarpPoint; not written by the constructor
-    float mDistance;             // +0x108, distance
+    float mDistance;             // +0x108
     CharaTask* mActTarget;       // +0x10C, character of the present action
-    SkillEffect* mTargetEffect;  // +0x110, the character goes to its position (0x8013A4E8)
+    SkillEffect* mTargetEffect;  // +0x110, the character goes to its position (CharaTask::CalcAIMovement)
     int mJob;                    // +0x114, copy of db::AITable::mJob
     int mTargetType;             // +0x118, copy of db::AITable::mTargetType
     PickData mPick;              // +0x11C

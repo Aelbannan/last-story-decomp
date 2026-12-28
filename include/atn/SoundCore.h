@@ -22,7 +22,7 @@ public:
     ParamBase() : mId(-1), mMute(0), mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFxSend(1.0f) {}
     explicit ParamBase(int id) : mId(id), mMute(0), mVolume(1.0f), mPitch(1.0f), mLpf(0.0f), mFxSend(1.0f) {}
 
-    // Inlined in 0x800CA144; the name is descriptive.
+    // Inlined in SoundCore::UpdateVolume; the name is descriptive.
     float GetVolume() const { return mMute == 0 ? mVolume : 0.0f; }
 
     int mId;        // +0x00
@@ -173,7 +173,7 @@ public:
     SoundCore();           // 0x800C8078
     virtual ~SoundCore();  // 0x800C81CC
 
-    bool IsFree() const;                        // 0x800C8278, name descriptive: is it free
+    bool IsFree() const;                        // 0x800C8278, name descriptive
     void Destroy(bool release);                 // 0x800C82A0, name descriptive
     void Update();                              // 0x800C82FC, name descriptive: each frame
     void StartSound(const char* name);          // 0x800C8780, name descriptive: starts the sound with this name
@@ -196,13 +196,13 @@ public:
     void SetLpf(float value, int frame);        // 0x800CA5E8, name descriptive
     void UpdateLpf(int frame);                  // 0x800CA6C4, name descriptive: applies the LPF again
     void SetSoundRange(float distance, int rangeMode);  // 0x800CA798, name descriptive: see Calc3dParam
-    int GetStartOffset() const { return mStartOffset; }  // inlined in 0x800C8780, the name is descriptive
+    int GetStartOffset() const { return mStartOffset; }  // inlined in SoundCore::StartSound, the name is descriptive
     void SetStartOffset(int offset);            // 0x800CA7D4, in ms
     void SetPosition(const Vector3& position);  // 0x800CA7E8, name descriptive
     const char* GetName() const;                // 0x800CA834: name
-    float CalcVolume() const;                   // 0x800CA844, name descriptive: volume
-    float GetPan() const;                       // 0x800CA8B0, name descriptive: pan
-    float GetSurroundPan() const;               // 0x800CA8E0, name descriptive: surround pan
+    float CalcVolume() const;                   // 0x800CA844, name descriptive
+    float GetPan() const;                       // 0x800CA8B0, name descriptive
+    float GetSurroundPan() const;               // 0x800CA8E0, name descriptive
     int GetPlayBufferEndPositionMsec() const;   // 0x800CA910
     int GetPlayBufferPositionMsec() const;      // 0x800CAA88
 
@@ -216,7 +216,7 @@ public:
         Destroy(fadeFrames <= 0);
     }
 
-    // Inlined in 0x800CA844, 0x800CA8B0 and 0x800CA8E0; the name is descriptive. Set by Sound3dEngine.
+    // Inlined in SoundCore::CalcVolume, GetPan and GetSurroundPan; the name is descriptive. Set by Sound3dEngine.
     const nw4r::snd::SoundParam* GetAmbientParam() const {
         return mHandle.IsAttachedSound() ? &mHandle.detail_GetAttachedSound()->GetAmbientParam() : 0;
     }
@@ -233,12 +233,12 @@ public:
     int mStartResult;                // +0x90: StartResult of the library, 0 if the sound has been started or prepared
     int mUnk94;                      // +0x94: never used
     unsigned int mSoundId;           // +0x98
-    unsigned int mFlags;             // +0x9C: bit 2 is returned by 0x800CB4A4
+    unsigned int mFlags;             // +0x9C: FLAG_ bits, FLAG_STREAM for SoundHandle::IsStreamSound
     int mPaused;                     // +0xA0
     int mRefCount;                   // +0xA4: number of handles
-    const PlayerParam* mPlayerParam;  // +0xA8: of the player
-    const CategoryParam* mCategoryParam;  // +0xAC: of the category
-    const ScopeParam* mScopeParam;   // +0xB0: of the scope
+    const PlayerParam* mPlayerParam;  // +0xA8
+    const CategoryParam* mCategoryParam;  // +0xAC
+    const ScopeParam* mScopeParam;   // +0xB0
     const void* mOwner;              // +0xB4: owner that stops all its sounds with SoundManager::StopOwner
     float mVolume;                   // +0xB8
     float mPitch;                    // +0xBC

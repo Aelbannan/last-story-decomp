@@ -24,12 +24,12 @@ template <typename T>
 class SimpleVector : public SimpleVectorBase {
 public:
     SimpleVector() : mData(0) {}
-    // Inlined in 0x80214BF4 and 0x802137DC.
+    // Inlined in db::MapEnvSe::MapEnvSe and db::ItemRare::ItemRare.
     explicit SimpleVector(unsigned int capacity) : mData(0) {
         resize(capacity);
         size_ = 0;
     }
-    // Inlined at 0x805553D8.
+    // Inlined in Event::ActionActorPose::Notify.
     SimpleVector(const SimpleVector& other) : mData(0) {
         resize(other.size());
         for (unsigned int i = 0; i < size_; i++) {
@@ -58,7 +58,7 @@ public:
             mCapacity = capacity;
         }
     }
-    // Both are inlined at 0x80204230; the name resize follows the standard library.
+    // Both are inlined in Event::PoseData::CreateElements; the name resize follows the standard library.
     void resize(unsigned int size, MemoryTag tag = MEMORY_TAG_0, const char* = 0) {
         T* data = size != 0 ? new (tag, "", "", 0) T[size] : 0;
         if (mData != 0) {
@@ -72,7 +72,7 @@ public:
         size_ = size;
         mCapacity = size;
     }
-    // Inlined at 0x8017B1C4.
+    // Inlined in CharaTask::SetPathPoints.
     SimpleVector& operator=(const SimpleVector& other) {
         clear();
         resize(other.size());
@@ -103,13 +103,13 @@ public:
 
     T* GetData() { return mData; }
     const T* GetData() const { return mData; }
-    // Inlined in 0x80368280; the names follow the standard library.
+    // Inlined in GameTask::Execute; the names follow the standard library.
     T* begin() { return mData; }
     T* end() { return mData + size_; }
     const T* begin() const { return mData; }
     const T* end() const { return mData + size_; }
-    // Returns the element behind the erased ones, as the function below. The result is not used in 0x80368280, but the
-    // index has a register of its own there, next to that of the loop.
+    // Returns the element behind the erased ones, as the function below. The result is not used in GameTask::Execute,
+    // but the index has a register of its own there, next to that of the loop.
     T* erase(T* first, T* last) {
         if (first == last) {
             return last;
@@ -137,7 +137,7 @@ public:
         return &mData[index];
     }
 
-    // Keeps the memory. Inlined in 0x800BDBC8; the name is descriptive.
+    // Keeps the memory. Inlined in RenderManager::Render; the name is descriptive.
     void erase_all() { size_ = 0; }
 
     T& operator[](int index) { return mData[index]; }

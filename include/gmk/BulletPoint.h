@@ -7,7 +7,7 @@
 
 namespace gmk {
 
-// sizeof 0x100 (allocation in 0x8041B970). Vtable 0x8078DD20.
+// sizeof 0x100 (allocation in BulletPoint::SetTask). Vtable 0x8078DD20.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

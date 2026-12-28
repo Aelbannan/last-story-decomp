@@ -34,13 +34,13 @@ public:
     void FreezeTask() { mFlags |= 4; }  // out of line at 0x80244CAC
     void MeltTask() { mFlags &= ~4; }
     bool IsFreezeTask() const { return (mFlags & 4) == 4; }
-    // The name is descriptive, from SetTaskPause. CharaTask::IsRunning only gets the registers of 0x80311364,
-    // 0x80311BB8 and 0x803123D0 when it tests both flags through functions.
+    // The name is descriptive, from SetTaskPause. CharaTask::IsRunning only gets the registers of
+    // Em314Ivy::SetActionMode, 0x80311BB8 and 0x803123D0 when it tests both flags through functions.
     bool IsPausedTask() const { return (mFlags & 1) == 1; }
     bool IsQueriedTask() const { return (mFlags & 2) == 2; }
-    // The two bits that Draw() needs. Inlined in 0x80570CFC; the name is descriptive.
+    // The two bits that Draw() needs. Inlined in ResetShutdown::Update; the name is descriptive.
     void SetDrawnTask() { mFlags |= 0x22; }
-    // Inlined in 0x800FAB80; the name is descriptive.
+    // Inlined in BattleTask::Explode; the name is descriptive.
     bool IsDeleteRequestedTask() const { return (mFlags & 0xDEAD0000) == 0xDEAD0000; }
     bool IsChildTaskAllQueried();
     void SetTaskPause(int pause);
@@ -54,10 +54,10 @@ public:
     void FreezeChildTasks();    // 0x800D4558, name descriptive: FreezeTask() for all tasks below this one
     void MeltChildTasks();      // 0x800D4DB8, name descriptive: MeltTask() for all tasks below this one
     unsigned int GetFlags() const { return mFlags; }
-    Task* GetRoot() const { return mRoot; }  // inlined in 0x801F64D0, name descriptive
+    Task* GetRoot() const { return mRoot; }  // inlined in D2A_TaskInstanceBase<32, 8>::SetTask, name descriptive
     Task* GetFirstChild() const { return mFirstChild; }
-    Task* GetNextSibling() const { return mNextSibling; }  // inlined in 0x80499CCC, name descriptive
-    Task* GetParent() const { return mParent; }  // inlined in 0x80424AD4, name descriptive
+    Task* GetNextSibling() const { return mNextSibling; }  // inlined in MapPartsGimmickLoc::SetScene, name descriptive
+    Task* GetParent() const { return mParent; }  // inlined in gmk::RotaryRoom::ListUnits, name descriptive
 
 protected:
     // 0x800D1DDC and 0x800D2248, both inlined; the names are descriptive.
@@ -110,13 +110,13 @@ protected:
     Task* mNextSibling;  // +0x1C
     Task* mParent;       // +0x20
     Task* mRoot;         // +0x24
-    Task* mDeleteCallBackTask;           // +0x28, gets DeleteCallBack(this) when this task is destroyed (0x800D2398)
+    Task* mDeleteCallBackTask;           // +0x28, gets DeleteCallBack(this) when this task is destroyed (Task::Destroy)
     // +0x2C is alignment padding; nothing writes it.
     unsigned long long mDeleteCallBackId;  // +0x30, mId of that task; the call is skipped if it changed
     unsigned int mFlags;                 // +0x38 (root init = 0x52; high half 0xDEAD = delete requested)
     unsigned int mChildCount;            // +0x3C: of a root all tasks of its tree, itself too
-    int mDeleteDelay;                    // +0x40, set to 1 by a delete request (0x800D2338), destroyed at 0
-    void (*mDeleteFunc)(Task* task);     // +0x44, called instead of the virtual destructor when set (0x800D2398)
+    int mDeleteDelay;                    // +0x40, set to 1 by a delete request (Task::DeleteTask), destroyed at 0
+    void (*mDeleteFunc)(Task* task);     // +0x44, called instead of the virtual destructor when set (Task::Destroy)
 };
 
 } // namespace atn

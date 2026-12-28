@@ -6,7 +6,7 @@
 
 namespace atn {
 
-// Layer "3DPost", sizeof 0x5C (allocation in 0x800BC874). Primary vtable 0x807790E8.
+// Layer "3DPost", sizeof 0x5C (allocation in RenderManager::RenderManager). Primary vtable 0x807790E8.
 class LayerPost3D : public Layer3D {
 public:
     LayerPost3D();              // 0x800B66A4

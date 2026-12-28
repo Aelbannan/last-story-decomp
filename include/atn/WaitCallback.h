@@ -9,11 +9,11 @@ namespace atn {
 // Functions that are called while the game waits, one object at 0x8087EE94. The name is descriptive. sizeof 0xC
 class WaitCallback {
 public:
-    // Inlined in 0x8047A4C8, with two empty strings of its own at 0x8087E078.
+    // Inlined in InitSystem, with two empty strings of its own at 0x8087E078.
     static void Create();
-    // 0x8047AEBC, name descriptive, only called by 0x8047A4C8.
+    // 0x8047AEBC, name descriptive, only called by InitSystem.
     void Add(boost::function<void()> callback) { mCallbacks.push_back(callback); }
-    // Inlined in 0x80046228, 0x80473FCC and main. Descriptive name.
+    // Inlined in WaitDvdRead, LoadHandle::LoadRequestWait and main. Descriptive name.
     void CallAll() {
         for (unsigned int i = 0; i < mCallbacks.size(); i++) {
             mCallbacks[i]();

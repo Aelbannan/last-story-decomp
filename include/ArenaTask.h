@@ -10,7 +10,7 @@
 class CharaTask;
 
 // Match of the arena: counts the kills of both teams and shows the count down and the result. sizeof 0x3E8
-// (allocation in 0x8004318C), constructor 0x80043214, primary vtable 0x80777358.
+// (allocation in ArenaTask::SetTask), constructor 0x80043214, primary vtable 0x80777358.
 // The names of the members are descriptive, unless a comment says something else.
 class ArenaTask : public atn::Task {
 public:
@@ -34,8 +34,8 @@ public:
         Member() : mTask(0), mKillNum(0), mDeathNum(0), mFlag(0), mStartPoint(0) {}
 
         CharaTask* mTask;                              // +0x00
-        int mKillNum;                                  // +0x04: incremented by 0x80043BF4
-        int mDeathNum;                                 // +0x08: incremented by 0x80043BF4 for the character that fell
+        int mKillNum;                                  // +0x04: incremented by ArenaTask::NotifyDefeat
+        int mDeathNum;                                 // +0x08: incremented by NotifyDefeat for the character that fell
         unsigned int mFlag;                            // +0x0C: bit 0 until a new start point has been selected
         const gs::WarpPoint* mStartPoint;     // +0x10: removed from mStartPoints while it is in use
     };
@@ -77,7 +77,7 @@ public:
     static ArenaTask* instance_;  // 0x8087EE78
 
     int mState;                // +0x048: STATE_
-    GameScene* mScene;  // +0x04C: copied from GameTask +0x10D8 by 0x80043A24
+    GameScene* mScene;  // +0x04C: copied from GameTask +0x10D8 by ArenaTask::InitMembers
     int mUnk50;                // +0x050, only set by the constructor
     int mUnk54;                // +0x054, only set by the constructor
     int mRule;                 // +0x058: RULE_, set by an event script
@@ -92,7 +92,7 @@ public:
     int mStartLayout;                                                    // +0x2C8: 1 until the layout has started
     atn::static_vector<MessageRange, 8> mMessages[4];                    // +0x2CC
     int mKillSe;                                                         // +0x3DC: index into 0x80730DF0
-    int mEnableMessage;                                                  // +0x3E0: tested by 0x80043D58
+    int mEnableMessage;                                                  // +0x3E0: tested by ArenaTask::OpenMessage
 };
 
 #endif  // ARENATASK_H

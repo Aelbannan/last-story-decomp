@@ -46,7 +46,7 @@ public:
         float mWeight;        // +0x20: 1
         Motion* mPrevMotion;  // +0x24
         float mPrevFrame;     // +0x28
-        float mPrevBlend;     // +0x2C: saved by 0x80097C08
+        float mPrevBlend;     // +0x2C: saved by Model::SetMotion
     };
 
     Model(unsigned int attributes = 8, unsigned int motionNum = 32);
@@ -54,8 +54,8 @@ public:
     virtual int IsLoadingMotion();  // slot 6, 0x80097B74
     virtual void CreateMotionBuffers();  // slot 7, 0x800977F0
     static void CreateSharedBuffers();  // inlined in the constructor, descriptive
-    // Inlined in 0x800977F0. Name in LastWorld_tools.rso, where the motion viewer calls it for loaded motions; assigned
-    // by that use.
+    // Inlined in Model::CreateMotionBuffers. Name in LastWorld_tools.rso, where the motion viewer calls it for loaded
+    // motions; assigned by that use.
     void CreateMotionBufferMaps();
 
     int UpdateMotion(int step);  // 0x80097E80: calculates the motion buffers; 0 does not move the motions on
@@ -81,8 +81,8 @@ public:
     // with motionName
     void SetHipsScale(const char* nodeName, float scale, const char* motionName);
 
-    void AddPBone(CsvTab& csv);                       // 0x800973C0, name descriptive: adds a bone
-    void ResetPBones();                               // 0x80097510, name descriptive: resets the bones
+    void AddPBone(CsvTab& csv);                       // 0x800973C0, name descriptive
+    void ResetPBones();                               // 0x80097510, name descriptive
     void UpdatePBones();                              // 0x8009757C, name descriptive: moves the bones
     void SetPBoneForce(Vector3& direction, float max, float min, int time);  // 0x80097750
     // 0x80097C08: starts a motion in one of the sets at its first frame; blend is the weight that it begins with.
@@ -104,7 +104,7 @@ public:
 
     // weak at 0x8031F2A4, name descriptive
     void SetMotionCallback(MotionCallback callback) { mMotionCallback = callback; }
-    // inlined in 0x8011D424
+    // inlined in CharaFaceControl::Initialize
     void SetMotionBufferCallback(const MotionCallback& callback) { mMotionBufferCallback = callback; }
 
     int GetMotionNo(int set) const { return mMotionSets[set].mMotionNo; }  // 0x80139F2C
@@ -114,7 +114,7 @@ public:
     float GetMotionFrame(int set) const { return mMotionSets[set].mFrame; }
     void SetMotionFrame(int set, float frame) { mMotionSets[set].mFrame = frame; }
     // Has the motion reached its end; a loop never gets to the last frame.
-    // Inlined in 0x8015EB2C, the name is descriptive.
+    // Inlined in CharaTask::IsControlEnd, the name is descriptive.
     bool IsMotionEnd(int set) const {
         if (!mMotionSets[set].mLoop) {
             return GetMotionFrame(set) >= GetMotionEndFrame(set);
@@ -134,21 +134,21 @@ public:
     SimpleArray<Motion> mMotions;                     // +0x224
     MotionSet mMotionSets[6];                         // +0x22C
     int mActiveSetNum;                                // +0x34C: 1, number of leading sets that are updated
-    float GetModelMotionSpeed() const { return mMotionSpeed; }  // inlined in 0x80140588
-    float mMotionSpeed;                               // +0x350: 1, multiplies the frame step (0x80098698)
+    float GetModelMotionSpeed() const { return mMotionSpeed; }  // inlined in CharaTask::MoveLockOn
+    float mMotionSpeed;                               // +0x350: 1, multiplies the frame step (Model::AdvanceMotion)
     SimpleArray<MotionDBHandle> mMotionDBHandles;     // +0x354
-    MotionCallback mMotionCallback;                   // +0x35C: called by 0x80097E80
-    MotionCallback mMotionBufferCallback;             // +0x370: called by 0x800991D0
-    // Inlined in 0x80557F88; the name is descriptive.
+    MotionCallback mMotionCallback;                   // +0x35C: called by Model::UpdateMotion
+    MotionCallback mMotionBufferCallback;             // +0x370: called by Model::UpdateNodeMotions
+    // Inlined in Event::ActionActorSetting::SetPBonesEnabled; the name is descriptive.
     const static_vector<PBoneInterface*, 8>& GetPBones() const { return mPBones; }
     static_vector<PBoneInterface*, 8> mPBones;        // +0x384
-    Vector3 mPBoneForceDir;                           // +0x3A8: normalised (0x80097750)
-    float mPBoneForceMax;                             // +0x3B4: second argument of 0x80097750
-    float mPBoneForceMin;                             // +0x3B8: third argument of 0x80097750
-    int mPBoneForceTime;                              // +0x3BC: fourth argument of 0x80097750
-    int mHipsNodeNo;                                  // +0x3C0: -1 if none (0x80099E9C)
+    Vector3 mPBoneForceDir;                           // +0x3A8: normalised (Model::SetPBoneForce)
+    float mPBoneForceMax;                             // +0x3B4: second argument of Model::SetPBoneForce
+    float mPBoneForceMin;                             // +0x3B8: third argument of Model::SetPBoneForce
+    int mPBoneForceTime;                              // +0x3BC: fourth argument of Model::SetPBoneForce
+    int mHipsNodeNo;                                  // +0x3C0: -1 if none (Model::SetHipsScale)
     float mHipsScale;                                 // +0x3C4: factor for its height
-    static_string<8, char> mHipsMotionName;           // +0x3C8: third argument of 0x80099E9C
+    static_string<8, char> mHipsMotionName;           // +0x3C8: third argument of Model::SetHipsScale
 };
 
 // Blends two poses, the second one with the given weight.

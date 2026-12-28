@@ -35,7 +35,7 @@ static const char* const sMw003eEfpFile = "/effect/ef_mw003e.efp";  // 0x808881F
 
 namespace {
 
-// Inlined in 0x8059CCB0, the name is descriptive.
+// Inlined in SkillEffectManager::StartArmsGroup, the name is descriptive.
 inline bool IsSpecialWeapon(const CharaTask* chara) {
     if (!chara->HasMainArms() || chara->GetMainArms()->GetParam() == 0 ||
         chara->GetMainArms()->GetParam()->mCategory != ArmsParam::CATEGORY_SWORD) {
@@ -217,7 +217,8 @@ SkillEffect* SkillEffectManager::Play(const db::SkillBase* skill, CharaTask* own
     return 0;
 }
 
-// Removes the skill of this character from all players and enemies. Inlined in 0x8059B8AC, the name is descriptive.
+// Removes the skill of this character from all players and enemies. Inlined in SkillEffectManager::DiffuseCircles,
+// the name is descriptive.
 static inline void ClearSkill(const db::Skill* skill, const CharaTask* chara) {
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* p = PlayerManager::instance_->GetCharaTop(); p != 0; p = p->GetNext()) {

@@ -72,24 +72,24 @@ public:
 
     // sizeof 0x08. The type name is descriptive.
     struct PartsLine {
-        int mCategory;  // +0x00, category
-        int mNumber;  // +0x04, number
+        int mCategory;  // +0x00
+        int mNumber;  // +0x04
     };
 
     // sizeof 0x10. The type name is descriptive.
     struct ColorIcon {
         ColorIcon() : mIcon(0), mIconNone(0), mNumber(0), mIsOwned(0) {}
 
-        atn::D3AnimeInstance* mIcon;   // +0x00, 0x801CFEA8: the icon
+        atn::D3AnimeInstance* mIcon;   // +0x00, 0x801CFEA8
         atn::D3AnimeInstance* mIconNone;  // +0x04, 0x801CFE4C, data/d2anime/equip_color_icon_none.d2a
-        int mNumber;                   // +0x08, number for 0x8020BCEC or 0x8020BD14
-        int mIsOwned;                  // +0x0C, 1 if the player has it (0x801D70EC)
+        int mNumber;                   // +0x08, number for db::GetColorPalette or GetEffectPalette
+        int mIsOwned;                  // +0x0C, 1 if the player has it (CosEditProtector::SetPaletteColors)
     };
 
     // sizeof 0x8. The type name is descriptive.
     struct PlayerColor {
         int mIndex;  // +0x00, index in Inventory::mDefaultColors
-        int mPlayerType;  // +0x04, type of the player
+        int mPlayerType;  // +0x04
     };
 
     static CosEditProtector* SetTask(NewCampTask* parent);  // 0x801CFD68
@@ -109,7 +109,7 @@ public:
     virtual void SetBoard(int slot, int boardKind);  // slot 27, 0x801D5410
 
     int IsWaiting();  // 0x801D0BAC, name descriptive: is it waiting for data
-    void DrawCursor();  // 0x801D3DF4, name descriptive: draws the cursor
+    void DrawCursor();  // 0x801D3DF4, name descriptive
     // 0x801D463C, name descriptive: layout of a board
     void SetBoardLayout(LayoutPart* part, ListLayout* boards, int kind, int no, int motion);
     // 0x801D4E74, name descriptive: name and icon of an equipped item.
@@ -228,7 +228,7 @@ public:
     std::vector<WeaponItem> mWeaponItems;          // +0xB4C, destroyed at 0x801D0AE8, weapons
     std::vector<WeaponItem> mEquippedWeaponItems;  // +0xB58, destroyed at 0x801D0ABC, equipped weapons
     WeaponItem mSwapWeaponItem;                    // +0xB64, 0x801DD1C8: the weapon that is exchanged
-    int mArmorSort;                                // +0xB7C, order of the armor, 0: by value, 1: by name
+    int mArmorSort;                                // +0xB7C, order of the armor, SORT_ value
     int mWeaponSort;                               // +0xB80, order of the weapons
     atn::D2A_Task* mCampSort;                      // +0xB84, /data/d2anime/camp_sort.d2a
     atn::D2A_TaskInstanceBase<32, 8>* mEquipFace;  // +0xB88, data/d2anime/equip_face.d2a
@@ -248,7 +248,7 @@ public:
     int mUnk1B9C;                                   // +0x1B9C, 0x801D0134, only cleared
     int mColorSelectCursor;                         // +0x1BA0, 0x801D0138: cursor of mEquipColorSelect
     int mSetCursor;                                 // +0x1BA4, 0x801D013C: cursor of the own sets
-    int mDefaultSetCursor;                            // +0x1BA8, 0x801D0140: cursor of the default sets
+    int mDefaultSetCursor;                            // +0x1BA8, 0x801D0140
     int mSaveSetCursor;                             // +0x1BAC, 0x801D0144: cursor of the set to save
     int mIsDefaultSets;                               // +0x1BB0, 0x801D0148: the default sets are shown
     int mPartsCursor;                               // +0x1BB4, 0x801D014C
@@ -267,10 +267,10 @@ public:
     atn::static_vector<const NewCampTask::MemberParam*, 8> mDressMembers;
     // +0x1C54, count and items, 0x801D0170; capacity up to the next known member
     atn::static_vector<const NewCampTask::MemberParam*, 8> mDoneMembers;
-    std::vector<ArmorItem> mUpperArmors;            // +0x1C78, armor "qu" (0x801D94D0), destroyed at 0x801D0A90
-    std::vector<ArmorItem> mLowerArmors;            // +0x1C84, armor "ql" (0x801D94D0), destroyed at 0x801D0A64
-    std::vector<ArmorItem> mWomenDresses;           // +0x1C90, armor (0x801D94D0)
-    std::vector<ArmorItem> mMenDresses;             // +0x1C9C, armor (0x801D94D0)
+    std::vector<ArmorItem> mUpperArmors;            // +0x1C78, armor "qu" (ExecBestEquipAll), destroyed at 0x801D0A90
+    std::vector<ArmorItem> mLowerArmors;            // +0x1C84, armor "ql" (ExecBestEquipAll), destroyed at 0x801D0A64
+    std::vector<ArmorItem> mWomenDresses;           // +0x1C90, armor (CosEditProtector::ExecBestEquipAll)
+    std::vector<ArmorItem> mMenDresses;             // +0x1C9C, armor (CosEditProtector::ExecBestEquipAll)
 };
 
 #endif  // COSEDITPROTECTOR_H

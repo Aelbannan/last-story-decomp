@@ -112,7 +112,7 @@ public:
 
         int mUsed;              // +0x000, is the model in use
         atn::ModelBase mModel;  // +0x004
-        CharaTask* mChara;        // +0x218, character that uses the model (0x80107274)
+        CharaTask* mChara;        // +0x218, character that uses the model (BattleTask::AddBetoModel)
     };
 
     // What one enemy thinks of every character, sizeof 0x934. The name is in LastWorld_tools.rso, whose debug symbols
@@ -121,7 +121,7 @@ public:
         HateStruct();   // 0x80108090
         ~HateStruct();  // 0x80108150
         void Reset();   // 0x801081D8, descriptive name
-        // Inlined in the constructor and in 0x800F3D28; the name is descriptive.
+        // Inlined in the constructor and in BattleTask::ClearBattle; the name is descriptive.
         void Clear() {
             mChara = 0;
             mUnk92D = false;
@@ -139,7 +139,7 @@ public:
         int CalcHate(int index) const;
 
         BattleCharaTask* mChara;       // +0x000
-        CharaTask* mNearest;           // +0x004, the nearest character of the other side (0x800F3EF4)
+        CharaTask* mNearest;           // +0x004, the nearest character of the other side (BattleTask::Execute)
         int mHate[CHARA_MAX];          // +0x008, by index in mHate of BattleTask (0x801028E4)
         float mHateRate[CHARA_MAX];    // +0x128, 1
         float mHatedRate;              // +0x248, 1
@@ -175,7 +175,7 @@ public:
         };
         HateLine() : mGrowTime(0), mType(0), mFlags(0) {}
 
-        // Inlined in 0x801055A8; the name is descriptive.
+        // Inlined in BattleTask::UpdateHateLines; the name is descriptive.
         void Clear() {
             if ((mFlags & FLAG_SHOWN) == FLAG_SHOWN) {
                 mFlags |= FLAG_WAS_SHOWN;
@@ -184,7 +184,7 @@ public:
             }
             mFlags &= ~FLAG_SHOWN;
         }
-        // Inlined in 0x80103FD4; the name is descriptive.
+        // Inlined in BattleTask::UpdateHate; the name is descriptive.
         void Reset() {
             bool shown = (mFlags & FLAG_SHOWN) != 0;
             mGrowTime = 0;
@@ -200,13 +200,13 @@ public:
         atn::Vector3 mLastEnd;   // +0x60, last end of the line
         float mLastLength;       // +0x6C, last length of the line
         int mGrowTime;           // +0x70, frames until the line is complete, starts at 12
-        unsigned short mType;    // +0x74, kind of the line (0x800F72F4), 1 and 3 use mAttractHateLineEff
-        unsigned short mFlags;   // +0x76, 1: shown in this frame, 2: shown in the frame before
+        unsigned short mType;    // +0x74, kind of the line (BattleTask::DrawHateLine), 1 and 3 use mAttractHateLineEff
+        unsigned short mFlags;   // +0x76
     };
 
     // sizeof 0x18.
     struct HateLineEff {
-        // Inlined in 0x800F39A4 and 0x800F3B4C; the names are descriptive.
+        // Inlined in BattleTask::LoadCommonResource and IsLoadingCommonResource; the names are descriptive.
         void LoadRequest(const char* lineName, const char* tipName) {
             mLineEff.LoadRequest(lineName);
             mTipEff.LoadRequest(tipName);
@@ -252,7 +252,7 @@ public:
         const db::Skill* mSkill;  // +0x04
         atn::Vector3 mPosition;   // +0x08
         atn::Vector3 mRotation;   // +0x14
-        float mRadius;            // +0x20, reach of the skill (0x800FAB80)
+        float mRadius;            // +0x20, reach of the skill (BattleTask::Explode)
         int mFrame;               // +0x24
     };
 
@@ -264,7 +264,8 @@ public:
         int mValues[CHARA_MAX];
     };
 
-    // Sphere of a character that is aimed at, filled by 0x801004FC and 0x8010089C, sizeof 0x18. Descriptive names.
+    // Sphere of a character that is aimed at, filled by BattleTask::FindLockOnPoint and FindSlashLockOnPoint, sizeof
+    // 0x18. Descriptive names.
     struct LockOnPoint {
         LockOnPoint() : mChara(0), mUnk04(0), mIndex(0), mPosition(0.0f, 0.0f, 0.0f) {}
 
@@ -278,7 +279,7 @@ public:
     // LastWorld_tools.rso: the element of its only static_vector<, 4>.
     struct SurroundInfo {
         // Is it on the other side, or charmed or a shade on the own side?
-        // Inlined in 0x8010A4A8 and 0x8010A868; descriptive name.
+        // Inlined in BattleTask::SetSurroundEffect and UpdateSurroundEffects; descriptive name.
         bool IsEnemy() const;
 
         CharaTask* mChara;  // +0x00
@@ -294,7 +295,7 @@ public:
 
     static BattleTask* SetTask(atn::Task* parent);  // 0x800F13BC, creates and returns instance_
 
-    // Inlined in 0x803DBD44, descriptive.
+    // Inlined in GameUI::UpdateEnemyNames, descriptive.
     int GetReticleOnEnemy() const { return mReticleOnEnemy; }
     atn::Task* GetReticleChara() const { return mReticleChara; }
     atn::ColliBase* GetReticleColli() { return mReticleColli; }
@@ -381,7 +382,7 @@ public:
     bool IsThrustSkill(const db::Skill* skill);  // 0x8010D770, name descriptive: one of the SKILL_ID_THRUST_
     bool IsBurstArrow(const db::Skill* skill);  // 0x8010D7B4, name descriptive: an arrow that bursts
 
-    // Remove the effects of one group whose key (see 0x80232B7C) is the character or its model.
+    // Remove the effects of one group whose key (see atn::eff::nbEffGroup) is the character or its model.
     void StopChargeEfp(const CharaTask* chara);  // 0x801059F8, name descriptive
     void StopChantEfp(const CharaTask* chara);  // 0x80105B3C, name descriptive
     void StopAttractHateStartEfp(const CharaTask* chara);  // 0x80105F3C, name descriptive
@@ -456,7 +457,7 @@ public:
     void LoadCommonResource();  // 0x800F39A4, name descriptive
     bool IsLoadingCommonResource();  // 0x800F3B4C, name descriptive
     void ClearCharaData();  // inlined, the name is descriptive
-    // Adds a character that can be aimed at. Inlined three times in 0x800F3EF4, the name is descriptive.
+    // Adds a character that can be aimed at. Inlined three times in BattleTask::Execute, the name is descriptive.
     void AddTarget(CharaTask* chara) {
         if (!mTargets.full()) {
             mTargets.push_back(chara);
@@ -556,7 +557,7 @@ public:
         }
         return mHate[index].mChara;
     }
-    // Inlined in 0x8010AB34 and 0x8010AB94; name and argument from LastWorld_tools.rso.
+    // Inlined in BattleTask::AddReplayMorale and AddAttractHateMorale; name and argument from LastWorld_tools.rso.
     void AddFriendMorale(float value) {
         mMorale = MAX(0.0f, MIN(mMorale + value, mMoraleMax));
     }
@@ -564,9 +565,9 @@ public:
 
     static BattleTask* instance_;  // 0x8087F048
 
-    // Inlined in 0x80176E30, the name is descriptive.
+    // Inlined in CharaTask::UpdateSurrounded, the name is descriptive.
     HateStruct* GetHate() { return mHate; }
-    // Inlined in 0x8056E91C and 0x8056FC28, the name is descriptive.
+    // Inlined in ReplayBuffer::PlayHomingBullets and RestoreCurrent, the name is descriptive.
     HomingBullet& GetHomingBullet(int index) { return mHomingBullet[index]; }
 
     // Public: 0x803748E0 (GameTask), 0x80108424 (HateStruct) and other classes use the members directly.
@@ -601,7 +602,7 @@ public:
     atn::EfpFile mChargeFullEfp;                         // +0x363CC, ef_sp004d2
     atn::EfpFile mChantStartEfp;                         // +0x363D8, ef_sp019a
     atn::EfpFile mChantEfp;                              // +0x363E4, ef_sp019b
-    atn::EffFile mHitEff[3][7];                          // +0x363F0, by type and size of the hit (0x80101434)
+    atn::EffFile mHitEff[3][7];                          // +0x363F0, by type and size of the hit (PlayHitEfp)
     atn::EfpFile mVanishEfp;                             // +0x364EC, ef_cm007
     atn::EfpFile mSplashEfp[3];                          // +0x364F8
     atn::EffFile mWeaponHitEff[5];                       // +0x3651C
@@ -622,7 +623,7 @@ public:
     int mUnk389C0;                                       // +0x389C0, argument of UpdateHateLines, always 0; else the
                                                          // lines are drawn thicker and do not grow
     atn::Texture mHateMove;                      // +0x389C4, hatemove.texture
-    atn::EffFile mAimEff;                                // +0x389F4, ef_ui001; also the key of its effect (0x8010743C)
+    atn::EffFile mAimEff;                                // +0x389F4, ef_ui001; also the key of its effect (PlayAimEff)
     int mDrawAllFriendHateLines;                         // +0x38A00, also the lines to
                                                          // the friends that are not selected
     float mMorale;                                       // +0x38A04, 0 to mMoraleMax
@@ -634,8 +635,8 @@ public:
     float mMoraleMagicAttack;                            // +0x38A1C, 80
     float mMoraleDefeat;                                 // +0x38A20, 20
     float mMoraleDamage;                                 // +0x38A24, 10
-    float mMoraleReplay;                                 // +0x38A28, added to mMorale by 0x8010AB34
-    float mMoraleAttractHate;                            // +0x38A2C, added to mMorale by 0x8010AB94
+    float mMoraleReplay;                                 // +0x38A28, added to mMorale by BattleTask::AddReplayMorale
+    float mMoraleAttractHate;                            // +0x38A2C, added to mMorale by AddAttractHateMorale
     float mMoraleWaitMin;                                // +0x38A30, "WaitMin"
     float mMoraleWaitMax;                                // +0x38A34, "WaitMax"
     float mMoraleHateUpBoost;                            // +0x38A38, 1.5
@@ -697,12 +698,12 @@ public:
     atn::D2A_Task* mHpUpTask;                            // +0x3E2F4
     int mHpUpAmount;                                     // +0x3E2F8
     float mAimEffAlpha;                                  // +0x3E2FC, 0.1
-    int mAimEffState;                                    // +0x3E300, AIM_EFF_, effect of 0x8010743C
+    int mAimEffState;                                    // +0x3E300, AIM_EFF_, effect of BattleTask::PlayAimEff
     atn::Color mAimEffColor;                             // +0x3E304, 1, 1, 1, 0
     atn::static_vector<SurroundInfo, 4> mSurroundMarks;  // +0x3E314
     atn::EfpFile mSurroundEfp[2][3];                     // +0x3E348, ef_ui018a, b, c, ef_ui008a, b, c
     int mDrawPick;                                       // +0x3E390, "DrawPick"
-    int mFilesRequested;                                 // +0x3E394, the files of 0x800F2C9C are requested
+    int mFilesRequested;                                 // +0x3E394, the files of LoadBattleResource are requested
     CharaTask* mSPAttacker;                              // +0x3E398
     int mDisableSP;                                      // +0x3E39C
     float mReticleBlur;                                  // +0x3E3A0, 4

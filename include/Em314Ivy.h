@@ -15,7 +15,7 @@ struct NpcSetPoint;
 
 // sizeof 0x15C0 (operator new before 0x805A58B0). Constructor 0x80310330, destructor 0x80310458, vtable 0x807883D0.
 // A plant that hides in the ground, appears at one of the connected points of the scene and catches a character.
-// The members named after a text are filled from that entry of the parameter file by 0x80310C64.
+// The members named after a text are filled from that entry of the parameter file by Em314Ivy::ReadParameter.
 // Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
 // effect has the name of its file.
 class Em314Ivy : public SpecialEnemyBase {
@@ -52,8 +52,8 @@ public:
     void FindTargetPlayer();
     void CatchChara(CharaTask* chara);              // 0x8031319C, name descriptive: catches a character
     void StoreDamageSpheres();                      // inlined in two functions, the name is descriptive
-    void RestoreDamageSpheres();                    // inlined in 0x80311BB8, the name is descriptive
-    void UpdateColliCapsule(const char* nodeName);  // inlined in 0x80310EF8, the name is descriptive
+    void RestoreDamageSpheres();                    // inlined in Em314Ivy::UpdateActionMode, the name is descriptive
+    void UpdateColliCapsule(const char* nodeName);  // inlined in Em314Ivy::Execute, the name is descriptive
     int GetReleaseMode() const;                     // inlined in three functions, the name is descriptive
     void ThrowCaughtChara();                        // 0x803132D0, name descriptive: throws the caught character away
 

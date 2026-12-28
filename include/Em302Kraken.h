@@ -98,12 +98,12 @@ public:
     void UpdateThunderCharge();  // 0x802DB7C8, name descriptive: action 13: charges the thunder
     void UpdateThunder();        // 0x802DBA3C, name descriptive: action 14: thunder
     void UpdateThrustDamage();   // 0x802DBC68, name descriptive: action 15: is hit by a thrust
-    void StartAppearAction(int type);  // 0x802DBE70, name descriptive: appears
-    void StartDisappear();       // 0x802DC014, name descriptive: disappears
+    void StartAppearAction(int type);  // 0x802DBE70, name descriptive
+    void StartDisappear();       // 0x802DC014, name descriptive
     void StartLaserCharge();     // 0x802DC1C0, name descriptive: starts action 11, which charges the laser
     void StartLaser();           // 0x802DC3D0, name descriptive: starts action 12
     void StartThrustDamage(Em303KrakenFoot* foot);  // 0x802DC5B4, name descriptive: starts action 15
-    void StartDeath();  // 0x802DC618, name descriptive: starts the death
+    void StartDeath();  // 0x802DC618, name descriptive
     // 0x802DC8B0, name descriptive: next order for a foot, 0 if there is none
     const KrakenFootOrder* GetNextFootOrder();
     void GivePlayersCondition(int type, int count);  // 0x802DCA34, name descriptive: gives a condition to some players
@@ -130,7 +130,7 @@ public:
     GimmickCommon* BreakPillar(int no);
     void RepairPillars(int no);
 
-    int mQueryStep;                          // +0x14B0, step of Query
+    int mQueryStep;                          // +0x14B0
     int mUnk14B4;                            // +0x14B4, 0x802D74CC, only set by the constructor
     int mBattleState;                        // +0x14B8, BATTLE_STATE_
     int mPrevBattleState;                    // +0x14BC, previous state
@@ -157,10 +157,10 @@ public:
     int mHidden;                             // +0x1560, 1 = not drawn
     atn::EfpFile mBu022Efp;                  // +0x1564, ef_bu022
     atn::EfpFile mBu023Efp;                  // +0x1570, ef_bu023
-    int mAppearType;                         // +0x157C, how it appears, 0 or 1 (0x802DBE70)
+    int mAppearType;                         // +0x157C, how it appears, 0 or 1 (Em302Kraken::StartAppearAction)
     int mEndBattleState;                     // +0x1580, 1 = the state ends
     int mLaserSkillId;                       // +0x1584
-    atn::SoundHandle mChargeSound;           // +0x1588, sound of the charge
+    atn::SoundHandle mChargeSound;           // +0x1588
     atn::EfpFile mBs028Efp;                  // +0x158C, ef_bs028
     atn::EfpFile mBs029aEfp;                 // +0x1598, ef_bs029a
     atn::EfpFile mBs029cEfp;                 // +0x15A4, ef_bs029c
@@ -178,7 +178,7 @@ public:
     atn::EfpFile mBs081aEfp;                   // +0x160C, ef_bs081a
     atn::EfpFile mBs081bEfp;                   // +0x1618, ef_bs081b
     atn::EfpFile mBs049cEfp;                   // +0x1624, ef_bs049c
-    CharaTask* mTarget;                        // +0x1630, target
+    CharaTask* mTarget;                        // +0x1630
     const gs::WarpPoint* mCurrentAppearPoint;  // +0x1634, element of mAppearPoint where it is
     int mAppearPointIndex;                     // +0x1638, index in mAppearPoint and mPillarId
     std::vector<const gs::WarpPoint*> mAppearPoint;     // +0x163C

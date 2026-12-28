@@ -41,22 +41,22 @@ public:
     void ResetEditParam(int slot, CostumeEditParam* editParam);  // 0x805657D0
     void RestoreParts();        // 0x805659B8, name descriptive: shows the right parts again
     void UpdateModel();         // 0x80565B9C, name descriptive: moves the model with the owner
-    void DrawModel();           // 0x80565F38, name descriptive: draws the model
+    void DrawModel();           // 0x80565F38, name descriptive
     void CreateMatrixMap();     // 0x80566014
     void StopEffect(int stop);  // 0x8056639C, name descriptive: ends the effect
     void DisableShadow();       // 0x805663FC, name descriptive: no shadow
-    void EnableShadow();        // 0x8056640C, name descriptive: shadow
+    void EnableShadow();        // 0x8056640C, name descriptive
 
-    // Inlined in 0x8038B148, the names are descriptive.
+    // Inlined in GameCamera::StartShoot, the names are descriptive.
     void SetParam(const EquipParam* param) { mParam = param; }  // 0x804D63FC
     const EquipParam* GetEquipParam() const { return mParam; }  // inlined, name in LastWorld_tools.rso
     int GetNumber() const { return mNumber; }
-    atn::Model* GetModel() { return &mModel; }  // inlined in 0x80226320 and 0x80226B48
+    atn::Model* GetModel() { return &mModel; }  // inlined in Event::DialogHead::Prerender and Render
     int GetKind() const { return GetNumber() % 1000 / 10; }
 
 private:
     void LoadEditDatabase();  // 0x80564194, name descriptive: loads the file for the parts and colours
-    void LoadModel();    // 0x80564344, name descriptive: loads the model
+    void LoadModel();    // 0x80564344, name descriptive
     void ReadModelOptions();  // 0x80565068, name descriptive: the lines of the file that change the loaded model
     void HideArmorMaterials();  // 0x8056542C, name descriptive: hides materials of the armor
     void HideOwnerParts();  // 0x8056556C, name descriptive: hides materials and parts of the owner

@@ -27,7 +27,7 @@ public:
             : mEnabled(1), mStart(0), mEnd(2000), mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f),
               mScale(1.0f), mColor(1.0f, 1.0f, 1.0f, 1.0f), mType(0), mNodeId(0), mLocatorFlags(0), mLife(-1) {}
 
-        int mEnabled;           // +0x00: 0 if it is not used (0x8023AE34)
+        int mEnabled;           // +0x00: 0 if it is not used (EffectManager::UpdateEfpInfo)
         int mStart;             // +0x04: frame in which the effect begins
         int mEnd;               // +0x08: frame in which it ends, 0 for never
         Vector3 mPosition;      // +0x0C

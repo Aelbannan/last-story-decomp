@@ -40,7 +40,7 @@ struct ColliMesh {
     float mRadius;                  // +0x18
 };
 
-// sizeof 0x68, at least; the box is only known from 0x8043F908.
+// sizeof 0x68, at least; the box is only known from HcColliObjectReader::SwapNode.
 struct ColliNode {
     enum {
         FLAG_TRANSLATE = 1,
@@ -77,7 +77,7 @@ struct ColliTreeItemData {
 
 // Box with the triangles inside it. The first four children are in the lower half (z), the others in the upper half.
 struct ColliTreeNode {
-    // Inlined in 0x80058EE4, the names are descriptive.
+    // Inlined in ColliTree::InitGrid, the names are descriptive.
     Vector3 GetMin() const { return Vector3(&mBox.mMin.x); }
     Vector3 GetMax() const { return Vector3(&mBox.mMax.x); }
 
@@ -98,7 +98,7 @@ struct HC_COLLI_OBJECT {
 };
 
 struct HC_COLLI_OCT_TREE_IMAGE {
-    // Inlined in 0x80058EE4, the name is descriptive.
+    // Inlined in ColliTree::InitGrid, the name is descriptive.
     atn::Vector3 GetCenter() const { return atn::Vector3(&mCenter.x); }
 
     unsigned int mUnk00;        // +0x00, 0x00100000 in all files, never read

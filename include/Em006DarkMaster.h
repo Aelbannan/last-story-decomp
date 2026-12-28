@@ -47,7 +47,7 @@ public:
     // Inlined in Em312DarkServant (0x8030E5C8); the name is descriptive.
     atn::static_vector<Em312DarkServant*, 8>& GetServants() { return mServants; }
 
-    int mActiveServantCount;                             // +0x14D4, active servants counted by 0x802549C8
+    int mActiveServantCount;                             // +0x14D4, active servants counted by CountServants
     atn::static_vector<Em312DarkServant*, 8> mServants;  // +0x14D8, filled by Query; capacity up to the next member
     atn::Vector3 mWarpPosition;                          // +0x14FC, position to warp to in action mode 8
     atn::EfpFile mUnk1508;                               // +0x1508, constructed at 0x802545B8, never used

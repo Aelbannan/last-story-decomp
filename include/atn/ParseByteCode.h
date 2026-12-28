@@ -19,13 +19,14 @@ public:
 
     int Set(const ParseTree* tree);  // 0x800A6FF0, 0 without a tree
 
-    float Calculate() const { return Calculate(mCode); }  // inlined in 0x8012C6D4
+    float Calculate() const { return Calculate(mCode); }  // inlined in CharaStatus::CalcLevelParam
 
     // The second one also sets the variable that the formulas of a layout use.
     static float Calculate(const unsigned char* code);                  // 0x800A6BDC
     static float Calculate(const unsigned char* code, float variable);  // 0x800A6BD4
 
-    // Inlined in 0x80367A40 for the formulas of db::GrowthCurve; the name is that of the static function.
+    // Inlined in GameTask::SetMemberLevels for the formulas of db::GrowthCurve; the name is
+    // that of the static function.
 
     // Replaces the numbers of the variables by addresses. The formulas are one after the other.
     static void Link(SimpleArray<unsigned char>* formulas, const std::vector<float*>& variables);  // 0x800A6E8C

@@ -43,7 +43,7 @@ public:
     // 0x804702BC, name descriptive: takes over the list of files when it is loaded, returns 0 afterwards
     int UpdateHeader();
 
-    // Inlined in 0x8046C3FC, 0x8046DD60 and 0x8046E058.
+    // Inlined in Loader::LoadFromDVD, Execute and Draw.
     bool IsLoaded() { return mData.GetState() == LoadHandle::STATE_READY && mData.GetBuffer() != 0; }
 
     int mEntryCount;                 // +0x00

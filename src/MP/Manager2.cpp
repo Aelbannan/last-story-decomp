@@ -840,7 +840,7 @@ struct VoiceNoData : atn::net::FuncMessagePayload {
 
 // Message 0x1008: the state of a player in the lobby.
 struct PlayerStateData : atn::net::FuncMessagePayload {
-    PlayerSetting mSetting;  // +0x00, not set by 0x804FAA80
+    PlayerSetting mSetting;  // +0x00, not set by MP::Manager2::SendPlayerState
     PlayerFlags mFlags;      // +0x1C
 };
 
@@ -4771,8 +4771,8 @@ void Manager2::SetPlayerMax(int num) {
 }
 
 // The two helpers of the debug text stand here and not in front of Draw(): their numbers 16.0f and 15.0f (0x80887604,
-// 0x80887608) come before those of 0x804EAA88. They are not in the game because they are inlined. The names are
-// descriptive.
+// 0x80887608) come before those of MP::Manager2::SetStartPosition. They are not in the game because they are inlined.
+// The names are descriptive.
 
 // Debug text with a shadow.
 void DrawDebugText(const atn::Vector3& position, const char* text, unsigned int color) {

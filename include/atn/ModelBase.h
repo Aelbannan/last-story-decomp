@@ -46,8 +46,8 @@ inline bool HasFlag(unsigned int flags, unsigned int flag) {
     return (flags & flag) == flag;
 }
 
-// Texture that is projected onto a model. Copied by 0x80095F10, sizeof 0x1FC (0x801368A8). The name is in
-// LastWorld_tools.rso, only as the argument of the same boost::scoped_ptr that ModelBase has.
+// Texture that is projected onto a model. Copied by ModelBase::SetTextureProjectEffect, sizeof 0x1FC (0x801368A8). The
+// name is in LastWorld_tools.rso, only as the argument of the same boost::scoped_ptr that ModelBase has.
 class TextureProjectEffect {
 public:
     // Bits of mFlags. Names descriptive.
@@ -57,12 +57,12 @@ public:
     };
     TextureProjectEffect() : mFlags(0) {}
 
-    int mFlags;      // +0x00, 1: the texture takes the place of the color, 2: alpha test
+    int mFlags;      // +0x00
     const Texture* mTexture;  // +0x04, not set by the constructor
     Camera mCamera;  // +0x08
 };
 
-// Drawable model without motions, sizeof 0x214 (allocated at 0x8043F028).
+// Drawable model without motions, sizeof 0x214 (allocated in Gun::Gun).
 // Vtable 0x807788D0, constructor 0x8008A4E0, destructor 0x8008A76C.
 // Member names without a source in their comment are descriptive.
 class ModelBase : public IRender {
@@ -109,7 +109,7 @@ public:
         Lod();   // 0x80089C28
         ~Lod();  // 0x80089CE4
 
-        // Inlined in 0x80092EC8 and 0x80092F1C, the name is descriptive.
+        // Inlined in ModelBase::LoadShadowModel and AddLod, the name is descriptive.
         void LoadRequest(const char* name, float distance) {
             mHandle.LoadRequest(name);
             mDistance = distance;
@@ -118,11 +118,12 @@ public:
 
         LH_Model mHandle;        // +0x00
         ModelChunk* mChunk;      // +0x08: null until the file is loaded
-        float mDistance;         // +0x0C: set by 0x80092F1C
+        float mDistance;         // +0x0C: set by ModelBase::AddLod
         SimpleArray<int> mNodeRemap;  // +0x10: node remap table
     };
 
-    // Texture that is composed for this model, sizeof 0x18 (allocated in 0x80095750). The name is descriptive.
+    // Texture that is composed for this model, sizeof 0x18 (allocated in ModelBase::AddTextureOverride).
+    // The name is descriptive.
     struct TextureOverride {
         std::string mName;                         // +0x00: texture of the material that it replaces
         unsigned int mNameCrc;                     // +0x0C
@@ -149,8 +150,8 @@ public:
     };
 
     // What the model is drawn with: its matrix, those of the nodes, the color and the level of detail. Built by its own
-    // inline constructor, which sets the matrix to identity. 0x80091684 reads the number of the level of detail through
-    // a pointer to it. The name is descriptive.
+    // inline constructor, which sets the matrix to identity. ModelBase::CalcDrawMatrices reads the number of the level
+    // of detail through a pointer to it. The name is descriptive.
     struct Pose {
         Pose() {
             mMtx.SetIdentity();
@@ -158,14 +159,14 @@ public:
             mColor.Set(1.0f, 1.0f, 1.0f, 1.0f);
         }
 
-        // Null if there is no such node. The index by reference is needed by 0x8033EF90 (const, by name)
-        // and by 0x8043C508 (non-const, by number).
+        // Null if there is no such node. The index by reference is needed by EnemyQuarkSecond::UpdateHomingSword
+        // (const, by name) and by gmk::Chain::UpdateNodes (non-const, by number).
         // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
         const Matrix3x4* GetNodeMatrix(const int& nodeNo) const { return nodeNo < 0 ? 0 : &mNodeMtx[nodeNo]; }
         Matrix3x4* GetNodeMatrix(const int& nodeNo) { return nodeNo < 0 ? 0 : &mNodeMtx[nodeNo]; }
 
         Matrix3x4 mMtx;                  // +0x00
-        SimpleArray<Matrix3x4> mNodeMtx; // +0x30: one matrix per node (0x8008C950)
+        SimpleArray<Matrix3x4> mNodeMtx; // +0x30: one matrix per node (ModelBase::CreateNodeBuffers)
         Color mColor;                    // +0x38
         int mLodNo;                      // +0x48
     };
@@ -198,13 +199,13 @@ public:
 
     void LoadRequest(const char* name, const char* material);  // 0x8008AD4C
     const char* GetName() const;         // 0x8008B130: the name of the loaded file, that of mLod[0].mHandle
-    unsigned int GetNameCrc() const;     // 0x8008B138, name descriptive: the CRC of this name
+    unsigned int GetNameCrc() const;     // 0x8008B138, name descriptive
     // Calculates the node matrices from the motion buffer, which may be null. The callback is called
     // for every node when its matrix is written.
     void CalcMatrixStack(const MotionBuffer* buffer, NodeCallback callback);  // 0x800902C0
     int IsLoading();                                        // 0x8008B140
     int GetNodeNoByName(const char* name, int lodNo) const;  // 0x80092814, -1 if there is none
-    void LoadTextures();  // inlined in 0x8008B978, the name is descriptive
+    void LoadTextures();  // inlined in ModelBase::LoadTexturesOrSkip, the name is descriptive
     int GetNodeNoByCrc(unsigned int crc, int lodNo) const;   // 0x800928B0, name descriptive: the same by CRC
     void SetNodeVisible(const char* name, int visible);      // 0x8009373C
     void SetNodeVisibleCrc(unsigned int crc, int visible);   // 0x800937E8, name descriptive: the same by CRC
@@ -214,7 +215,7 @@ public:
     int GetNodeVisibleCrc(unsigned int crc) const;           // 0x80093D28, name descriptive: the same by CRC
     void SetMaterialVisible(const char* name, int visible);  // 0x80093D98
     void SetMaterialVisibleCrc(unsigned int crc, int visible);  // 0x80093E30, name descriptive: the same by CRC
-    void SetMaterialVisibleAll(int visible);                 // 0x80093EEC, name descriptive: all materials
+    void SetMaterialVisibleAll(int visible);                 // 0x80093EEC, name descriptive
     // 0x8009290C, name descriptive: index of the material, -1 if there is none
     int GetMaterialNoByCrc(unsigned int crc) const;
     void AddCallbackNode(const char* nodeName);  // 0x80091CFC, name descriptive: the callback is called for this node
@@ -251,7 +252,7 @@ public:
     void SetNodeVariations(const SimpleVector<ModelNodeVariation>& variations);
     // 0x80094778, name descriptive: removes the one of the node
     void ClearNodeVariation(const char* name);
-    void ClearNodeVariationAll();                              // only inlined in 0x80094420
+    void ClearNodeVariationAll();                              // only inlined in ModelBase::SetNodeVariations
     const ModelNodeVariation* GetNodeVariation(const char* name) const;  // 0x800948F0: null if there is none
     // 0x80094958, name descriptive: colors of all materials with this name
     void SetMaterialColor(const char* name, const Color& matColor, const Color& specColor, const Color& ambColor);
@@ -270,7 +271,7 @@ public:
     void CreateNodeBuffers();
     // 0x8008D78C, name descriptive: is it visible for the camera
     void UpdateVisible(RenderManager* render);
-    void DrawMeshes(RenderManager* render);                    // 0x8008E818, name descriptive: draws it
+    void DrawMeshes(RenderManager* render);                    // 0x8008E818, name descriptive
     // 0x8008EEDC, name descriptive: adds the visible nodes to the box
     void AddVisibleNodes(const NodeChunk* node, const Matrix3x4* matrix, const Frustum* frustum, AABB* box);
     void MoveNodeMatrices(const Matrix3x4& matrix);  // 0x8009076C, name descriptive: moves all node matrices
@@ -304,10 +305,10 @@ public:
     void SetOutline(const Color& color);
     void AddAttributesToMindows(MindowsFolder* parent);  // name from LastWorld_tools.rso
     void GetTextureNames(std::vector<std::string>& names) const;
-    Sphere GetBoundSphere() const;                             // 0x80094F98, name descriptive: bounding sphere
+    Sphere GetBoundSphere() const;                             // 0x80094F98, name descriptive
     const Pose& GetPose() const { return mPose; }              // 0x800952F8, name descriptive
     Pose& GetPose() { return mPose; }                          // 0x8008D784, name descriptive
-    AABB GetBoundBox() const;                                  // 0x80095300, name descriptive: bounding box
+    AABB GetBoundBox() const;                                  // 0x80095300, name descriptive
     // 0x800954DC, name descriptive: texture that is projected onto the materials
     void SetProjectedTexture(Texture* texture, Vector2 position, float scale);
     // 0x80095750, name descriptive: adds a texture
@@ -323,21 +324,22 @@ public:
     // Two weak functions, names descriptive.
     void SetAttribute(unsigned int flags) { mAttributes |= flags; }     // 0x804A893C
     void ClearAttribute(ATTRIBUTE_FLAG flags) { mAttributes &= ~flags; }  // 0x802D8540
-    // Matrix that the bounding sphere and the bounding box belong to. Both are inlined in 0x80094F98, whose stack shows
-    // that one function is between it and the calculation; the names are descriptive.
+    // Matrix that the bounding sphere and the bounding box belong to. Both are inlined in ModelBase::GetBoundSphere,
+    // whose stack shows that one function is between it and the calculation; the names are descriptive.
     Matrix3x4 CalcBoundMatrix() const;
     Matrix3x4 GetBoundMatrix() const;
     Matrix3x4 GetSkinMatrix(int nodeNo);  // removed by the linker, see Model.cpp
     void CopyNodeMatrices(const ModelBase& model);  // removed by the linker, see Model.cpp
 
-    // Inlined in 0x8008CD60 and 0x8008D78C; the names are descriptive.
-    bool HasMotions() const { return !TestAttribute(ATTRIBUTE_NO_MOTION); }  // inlined in 0x8008D78C
+    // Inlined in ModelBase::DrawRegister and UpdateVisible; the names are descriptive.
+    bool HasMotions() const { return !TestAttribute(ATTRIBUTE_NO_MOTION); }  // inlined in ModelBase::UpdateVisible
     const OccluderChunk* GetOccluder() const { return mLod[0].mHandle.GetOccluder(); }
     const OccluderTree* GetOccluderTree() const { return mLod[0].mHandle.GetOccluderTree(); }
     bool IsOccluder() const { return (mAttributes & ATTRIBUTE_OCCLUDER) == ATTRIBUTE_OCCLUDER || GetOccluder(); }
     bool IsAnyOccluder() const { return IsOccluder() || GetOccluderTree(); }
     void RenderVisible(RenderManager* render);  // inlined in Render, the name is descriptive
-    // Bounding sphere of the model for the shadow. Inlined in 0x8008D78C and 0x8008FA24; the name is descriptive.
+    // Bounding sphere of the model for the shadow. Inlined in ModelBase::UpdateVisible and IsShadowVisible;
+    // the name is descriptive.
     Sphere GetShadowSphere() const {
         Sphere sphere;
         sphere.mCenter = (mShadowLod.mChunk->GetMax() + mShadowLod.mChunk->GetMin()) * 0.5f;
@@ -375,9 +377,9 @@ public:
         return mPose.GetNodeMatrix(GetNodeNoByName(name, 0));
     }
 
-    // The same by number, inlined in 0x80147B04.
+    // The same by number, inlined in CharaTask::UpdateCollision.
     const Matrix3x4* GetNodeMatrix(int nodeNo) const { return nodeNo < 0 ? 0 : &mPose.mNodeMtx[nodeNo]; }
-    // Non-const overload, inlined in 0x8043CF58.
+    // Non-const overload, inlined in gmk::Chain::CalcNodeMatrices.
     Matrix3x4* GetNodeMatrix(int nodeNo) { return mPose.GetNodeMatrix(nodeNo); }
 
     // Is another level of detail or the model for the shadow loading. Inlined in 0x8008B140, the name is descriptive.
@@ -398,18 +400,18 @@ public:
         return loading;
     }
     int GetLodNum() const { return mLodNum; }                // inlined in 0x803FEC54, the name is descriptive
-    int GetLodNo() const { return mPose.mLodNo; }            // inlined in 0x80145334, the name is descriptive
+    int GetLodNo() const { return mPose.mLodNo; }            // inlined in CharaTask::Update, the name is descriptive
     float GetBoundScale() const { return mBoundScale; }    // inlined in 0x8009EE30, the name is descriptive
-    // Inlined in 0x8056BD38, the name is descriptive.
+    // Inlined in PlayersFrameBuffer::Restore, the name is descriptive.
     void SetLodNo(int lodNo) {
         mSavedLodNo = mPose.mLodNo;
         mPose.mLodNo = lodNo;
     }
-    int HasShadowLod() const { return mHasShadowLod; }  // inlined in 0x80145334
+    int HasShadowLod() const { return mHasShadowLod; }  // inlined in CharaTask::Update
     const Matrix3x4& GetMatrix() const { return mPose.mMtx; }  // weak at 0x80266154, name descriptive
     const Color& GetColor() const { return mPose.mColor; }     // weak at 0x80417F14, name descriptive
     void SetColor(const Color& color) { mPose.mColor = color; }  // weak at 0x80417F1C, name descriptive
-    void SetScale(float scale) { mScale = scale; }  // the name is descriptive, inlined in 0x80316E38
+    void SetScale(float scale) { mScale = scale; }  // the name is descriptive, inlined in ModelBase::SetMatrix
     // Sets the matrix and the scale that belongs to it.
     // Weak at 0x80316E38, name descriptive, inlined in about 60 functions.
     void SetMatrix(const Matrix3x4& matrix) {
@@ -419,8 +421,8 @@ public:
     }
 
     // Takes the matrix of another model, like CopyNodeMatrices() takes those of the nodes. Name and body are inferred:
-    // inlined in 0x80565B9C, which keeps the address of the matrix only if the model is read twice; 0x801CC4F4 and
-    // 0x800F3EF4 are exact with it too.
+    // inlined in Protector::UpdateModel, which keeps the address of the matrix only if the model is read twice. Also in
+    // 0x801CC4F4 and 0x800F3EF4.
     void CopyMatrix(const ModelBase& model) {
         mPose.mMtx = model.GetMatrix();
         Vector3 scale = GetScale(model.GetMatrix());
@@ -430,7 +432,7 @@ public:
     bool HasTransparent() const { return (mAttributes & 0x10) == 0x10; }  // 0x804ABF08, name descriptive
     const ModelMaterialSet& GetMaterialSet() const { return mMaterialSet; }  // 0x804AC3C8
 
-    // Inlined in 0x80145334, 0x80454D4C and 0x80454F08; the name is descriptive.
+    // Inlined in CharaTask::Update, LastCocoonEgg::UpdateIvyModel and UpdateMove; the name is descriptive.
     void ResetLodNo() {
         mSavedLodNo = mPose.mLodNo;
         mPose.mLodNo = 0;
@@ -439,10 +441,10 @@ public:
     unsigned int mAttributes;             // +0x004: ATTRIBUTE_FLAG bits
     Pose mPose;                           // +0x008
     float mScale;                         // +0x054: 1
-    Matrix3x4* mDrawMtx;                  // +0x058: 0x20-aligned buffer (0x8008C950)
+    Matrix3x4* mDrawMtx;                  // +0x058: 0x20-aligned buffer (ModelBase::CreateNodeBuffers)
     int mCacheLodNo;                      // +0x05C: LOD number the cached data belongs to
     Matrix3x4 mCacheView;                 // +0x060
-    Matrix3x4* mInverseBind;              // +0x090: returned by 0x80476130(&mLod[0])
+    Matrix3x4* mInverseBind;              // +0x090: returned by LH_Model::GetInverseBind(&mLod[0])
     int mUnk094;                          // +0x094: 6, only set by the constructor
     float mPriority;                      // +0x098: 0
     Vector3 mBoundCenter;                 // +0x09C
@@ -459,7 +461,7 @@ public:
     LH_Material mMaterialHandle;          // +0x0FC
     ModelMaterialSet mMaterialSet;        // +0x104
     int mUnk134;                          // +0x134: 0, only set by the constructor
-    ModelMaterialSet* mCurrentMaterialSet; // +0x138: replaces mMaterialSet if set (0x8008C828)
+    ModelMaterialSet* mCurrentMaterialSet; // +0x138: replaces mMaterialSet if set (ModelBase::SetCurrentMaterialSet)
     SimpleArray<ShaderLod*> mShaderLods;  // +0x13C
     SimpleArray<ShaderLod*> mUsedShaderLods;  // +0x144: one per material, counted references
     Color mOutlineColor;                  // +0x14C: (1, 1, 0, 1)
@@ -468,7 +470,7 @@ public:
     Lod mLod[4];                          // +0x164
     Lod mShadowLod;                       // +0x1C4
     Scene* mScene;                        // +0x1DC: the RenderManager's scene is used if null
-    CoverageMap* mLightCoverage;          // +0x1E0: 0, result of 0x800C258C (0x80565F38)
+    CoverageMap* mLightCoverage;          // +0x1E0: 0, result of Scene::GetCoverageMap (Protector::DrawModel)
     SimpleVector<TextureOverride*> mTextureOverrides; // +0x1E4
     SwapParamPack mSwapParamPack;         // +0x1F0
     AABBTree::Handle mTreeHandle;         // +0x200: node in the tree of the map, tells whether the model is visible
@@ -480,9 +482,9 @@ public:
     signed int mIsVisible : 1;            // +0x20F: visible, set
     signed int mHasShadowLod : 1;         //         clear
     signed int mUseShadowLod : 1;         //         clear
-    signed int mSkipTextures : 1;         //         argument of 0x8008B978
+    signed int mSkipTextures : 1;         //         argument of ModelBase::LoadTexturesOrSkip
     signed int mReloadTextures : 1;       //         clear
-    signed int mKeepFirstLod : 1;         //         argument of 0x80093014
+    signed int mKeepFirstLod : 1;         //         argument of ModelBase::ReloadLods
     unsigned int mHasMaterialAnimation : 1;  //         some material has a non-zero byte at +0x4B
     MindowsScopePtr mMindows;             // +0x210
 };

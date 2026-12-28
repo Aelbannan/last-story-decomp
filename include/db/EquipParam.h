@@ -37,17 +37,17 @@ struct ArmsParam : public BattleParam {
         mHelp = 0;
     }
 
-    int GetNumber() const { return mNumber; }  // inlined in 0x80213E60, name descriptive
+    int GetNumber() const { return mNumber; }  // inlined in db::IsRareItem, name descriptive
 
     int mCategory;            // +0x78, CATEGORY_, first two letters of column 1; 3 if there is none
     int mSubType;             // +0x7C, column 「サブタイプ」, 1: some other motions; the constructor leaves it out
-    int mNumber;              // +0x80, digits of column 1; -1: free entry (0x80212714)
+    int mNumber;              // +0x80, digits of column 1; -1: free entry (ReleaseUpgradeItem)
     const wchar_t* mName;     // +0x84, first column of the text file
     const wchar_t* mHelp;     // +0x88, second column of the text file
-    atn::static_string<32, char> mFileName;  // +0x8C, file name
+    atn::static_string<32, char> mFileName;  // +0x8C
     int mSkillIds[3];         // +0xAC, column 「スキル：弱攻撃」 then 「スキル：中攻撃」 and 「スキル：強攻撃」 of the table
     int mKind;  // +0xB8, column 「不確定名」, 1 "DAGGER", 2 "SWORD", 3 "S.SWORD", 4 "G.SWORD", 5 "AXE", 6 "HAMMER", 7 X-BOLT
-    unsigned int mUserFlags;  // +0xBC, column 「クラス」, bit flags of the characters that can use it (0x80206D18)
+    unsigned int mUserFlags;  // +0xBC, column 「クラス」, bit flags of the characters that can use it (CanEquipWeapon)
     int mAttackSpeed;         // +0xC0, column 「攻撃速度」, never read
     db::wp::SP mSPs[2];       // +0xC4
     int mListPrice;           // +0xEC, column 「定価」 of weapon_param.csv
@@ -60,7 +60,7 @@ struct ArmsParam : public BattleParam {
     int mUncursedNumber;      // +0x120, column 「解呪後の武器」, number of that weapon, never read
     int mIdentifyPrice;       // +0x124, column 「鑑定額」 of weapon_param.csv
     int mUpgradeLevel;        // +0x128, column 「強化LV」 of weapon_param.csv
-    unsigned int mFlags;      // +0x12C, column 「フラグ」, bit flags; 0x2: refused by 0x80211648
+    unsigned int mFlags;      // +0x12C, column 「フラグ」, bit flags; 0x2: refused by CanSell
 };
 
 namespace db {
@@ -115,11 +115,11 @@ struct EquipParam : public BattleParam {
         mHelp = 0;
     }
 
-    int GetNumber() const { return mNumber; }  // inlined in 0x80213E60, name descriptive
+    int GetNumber() const { return mNumber; }  // inlined in db::IsRareItem, name descriptive
 
     int mCategory;            // +0x78, CATEGORY_, first two letters of column 1; -1 if
                               // there is none, 5 in a free entry
-    int mNumber;              // +0x7C, digits of column 1; -1: free entry (0x80212714)
+    int mNumber;              // +0x7C, digits of column 1; -1: free entry (ReleaseUpgradeItem)
     const wchar_t* mName;     // +0x80, first column of the text file
     const wchar_t* mHelp;     // +0x84, second column of the text file
     atn::static_string<32, char> mFileName;  // +0x88, file name; its tenth letter gives mType

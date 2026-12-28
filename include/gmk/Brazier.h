@@ -10,7 +10,7 @@
 
 namespace gmk {
 
-// sizeof 0x970 (allocation in 0x80406754). Vtable 0x8078D328.
+// sizeof 0x970 (allocation in Brazier::SetTask). Vtable 0x8078D328.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

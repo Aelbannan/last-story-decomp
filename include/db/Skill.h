@@ -330,7 +330,7 @@ struct SkillBase {
         float mDistance;            // +0x30, column 「効果：遠距離射程」 of skill_param.csv
         int mBulletNum;             // +0x34, column 「効果：発射数」, added to CharaTask +0xFB4 for every shot
         float mBulletSpeed;         // +0x38, column 「効果：投射スピード」 of skill_param.csv
-        float mAngle;               // +0x3C, column 「効果：角度」, converted from degrees by 0x801125F8
+        float mAngle;               // +0x3C, column 「効果：角度」, converted from degrees by atn::math::DegreeToRadian
         float mWidth;               // +0x40, column 「効果：最大幅」 of skill_param.csv
         float mRadius;              // +0x44, column 「効果：半径」 of skill_param.csv
         int mDuration;              // +0x48, column 「効果：時間」, 100 by default
@@ -340,7 +340,7 @@ struct SkillBase {
         int mSubSkillId;            // +0x58, column 「効果：付随マップ継続スキル」 of skill_param.csv
         int mLinkSkillId;  // +0x5C, column 「リンクスキル」, skill that follows when it hits; only Skill has a column for it
 
-        float GetMAtkRate() const { return mMAtkRate; }  // inlined in 0x8003F538
+        float GetMAtkRate() const { return mMAtkRate; }  // inlined in CalcDamage
     };
 
     struct Condition {  // one column "a:b"
@@ -424,7 +424,7 @@ struct SkillBase {
     signed char mSuccessRate;    // +0x03, column 「成功率」, always 100 in an Item (0x80210ACC)
     int mId;                     // +0x04, column 1; the key of db::GetSkill and db::GetItem
     const wchar_t* mName;        // +0x08, first column of the text file; menus show it as the name
-    const wchar_t* mHelp;        // +0x0C, second column; shown in the help line (0x801D80BC)
+    const wchar_t* mHelp;        // +0x0C, second column; shown in the help line (CosEditProtector::ExecEquipSelect)
     int mUsePlace;               // +0x10, column 「使用可能場所」, never read
     Effect mEffect;              // +0x14
     float mAttributes[7];        // +0x74, column 「属性：値（炎：氷：風：水）」, one column, separated

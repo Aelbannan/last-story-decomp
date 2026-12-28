@@ -10,7 +10,7 @@ namespace net {
 // AES for the packets. The names of the methods and members are descriptive.
 class Crypt {
 public:
-    // Inlined in 0x804D0328, like the constructors of the derived classes.
+    // Inlined in MP::Manager2::Manager2, like the constructors of the derived classes.
     Crypt() : mBufferSize(0x1000) {
         mEncrypted = (char*)MemoryManager::Instance()->Alloc(0x1000, 32, MEMORY_TAG_5, "", "", 0);
         mDecrypted = (char*)MemoryManager::Instance()->Alloc(0x1000, 32, MEMORY_TAG_5, "", "", 0);
@@ -36,7 +36,7 @@ public:
 
     int Process(unsigned int mode, char* buffer, int* size);  // 0x805089E4, name descriptive: encrypts or decrypts
 
-    // The results of both modes, inlined in 0x8050DC5C and 0x8050E534. The names are descriptive.
+    // The results of both modes, inlined in net::PacketPack::SendMessage and Decrypt. The names are descriptive.
     char* GetEncrypted() { return mEncrypted; }
     char* GetDecrypted() { return mDecrypted; }
 

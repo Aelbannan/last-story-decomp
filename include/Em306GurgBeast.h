@@ -19,7 +19,8 @@ struct NpcSetPoint;
 class Em306GurgBeast : public SpecialEnemyBase {
 public:
     // Values of mActionMode from 6 on. Names descriptive, from the functions that start and update them. The enum has a
-    // name: 0x802EF5FC selects between RUSH_TARGET and RUSH_HOME with a branch; plain numbers would be folded.
+    // name: Em306GurgBeast::UpdateActionMode selects between RUSH_TARGET and RUSH_HOME with a branch; plain
+    // numbers would be folded.
     enum ActionMode {
         ACTION_MODE_IDLE = 6,
         ACTION_MODE_WAIT = 7,
@@ -64,7 +65,7 @@ public:
     void UpdateColliCapsule();                      // inlined in Execute; the name is descriptive
 
     CharaTask* mRushTarget;         // +0x14D4, 0x802EE658, target of the rush (0x802EF7B8)
-    atn::Vector3 mRushDirection;    // +0x14D8, 0x802EF264, direction of the rush
+    atn::Vector3 mRushDirection;    // +0x14D8, 0x802EF264
     int mRide;                      // +0x14E4, 0x802EE6C0
     CharaTask* mRider;              // +0x14E8, 0x802EE6BC, enemy that rides the beast
     int mSkillId;                   // +0x14EC, 0x802EE668, "SkillId" in the file

@@ -57,7 +57,7 @@ public:
     void UpdateApproach();                            // 0x802F469C, name descriptive: comes near
     void UpdateKeepDistance();                        // 0x802F4A98, name descriptive: keeps the distance of a tackle
     void UpdateEscape();                              // 0x802F5370, name descriptive: flees to a base point
-    void UpdateFall();                                // 0x802F566C, name descriptive: falls
+    void UpdateFall();                                // 0x802F566C, name descriptive
     void UpdateFinished();                            // 0x802F58A0, name descriptive: is gone after the finishing blow
     void StartTackle(CharaTask* target);              // 0x802F5BCC, name descriptive: starts to tackle
     void StartNeedle(CharaTask* target);              // 0x802F5F20, name descriptive: starts to shoot needles

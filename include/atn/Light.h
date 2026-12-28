@@ -43,7 +43,7 @@ public:
     void CalcSpotAttenuation(int spotFn, float* a0, float* a1, float* a2) const;
     // 0x80079994, name descriptive: makes the light object of GX
     void CreateLightObj(GXLightObj* object, const Matrix3x4& view) const;
-    float GetRadius() const { return mRadius; }  // inlined in 0x800795DC
+    float GetRadius() const { return mRadius; }  // inlined in Light::DrawDebug
     void AddMindows(MindowsFolder* folder);  // 0x80079BC8, name descriptive: adds the values to a debug folder
 
     LightChunk* mChunk;  // +0x00: 0 if the light is not from a scene file

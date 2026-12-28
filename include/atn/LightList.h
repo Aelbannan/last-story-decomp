@@ -27,7 +27,7 @@ class LightList {
 public:
     static void CreateInstance();  // 0x8007A100, name descriptive: creates gLightList
 
-    // Inlined in 0x80485028; the name is descriptive.
+    // Inlined in Event::Manager::AddPointLight; the name is descriptive.
     void Add(Light light) { mLights.push_back(light); }
 
     void Remove(int index);  // 0x8007A154, name descriptive: removes one

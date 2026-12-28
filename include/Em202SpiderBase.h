@@ -79,30 +79,30 @@ public:
     const db::Skill* mNeedle;             // +0x14F4, label "NeedleID"
     float mNeedleTheta;                   // +0x14F8, label "NeedleTheta"
     char mNeedleChargeSE[0x20];           // +0x14FC, label "NeedleChargeSE"
-    atn::SoundHandle mNeedleChargeSound;  // +0x151C, sound of the needle charge
+    atn::SoundHandle mNeedleChargeSound;  // +0x151C
     atn::EfpFile mSk002dEfp;              // +0x1520, ef_sk002d, effect of the needle charge
     float mAttackDist;                    // +0x152C, label "AttackDist"
     const db::Skill* mTackle;             // +0x1530, label "TackleID"
     float mGuardTheta;                    // +0x1534, label "GuardTheta"
-    int mAfterTurnAction;                 // +0x1538, action after the turn
-    int mTurnProgress;                    // +0x153C, progress of the turn
+    int mAfterTurnAction;                 // +0x1538
+    int mTurnProgress;                    // +0x153C
     float mTurnStartRotation;             // +0x1540, rotation at the start of the turn
     float mTurnEndRotation;               // +0x1544, rotation at the end of the turn
     atn::Vector3 mAppearSpeed;            // +0x1548, speed of the jump of StartAppear
     int mDamagedCount;                    // +0x1554, hits taken since the last escape
     int mEscapeCount;                     // +0x1558, label "EscapeCount"
     float mEscapeSpeed;                   // +0x155C, label "EscapeSpeed"
-    const gs::WarpPoint* mEscapePoint;           // +0x1560, point of the escape
-    atn::Vector3 mEscapePosition;                   // +0x1564, its position
+    const gs::WarpPoint* mEscapePoint;           // +0x1560
+    atn::Vector3 mEscapePosition;                   // +0x1564
     std::vector<const gs::WarpPoint*> mBasePoints;  // +0x1570, label "BasePoints"
     // Bits of mEnableActions, names from the words of the csv file (0x80745190 and the following).
     enum { ENABLE_MOVE = 1, ENABLE_NORMAL_ATTACK = 2, ENABLE_NEEDLE = 4 };
     int mEnableActions;              // +0x157C, allowed actions: 1 "Move", 2 "NormalAttack", 4 "Needle"
     CharaTask* mTarget;              // +0x1580, target of the current action
     CharaTask* mLastActionTarget;    // +0x1584, target when the last action started
-    CharaTask* mTurnTarget;          // +0x1588, target of the turn
+    CharaTask* mTurnTarget;          // +0x1588
     int mActionState;                // +0x158C, state of the current action
-    int mTimer;                      // +0x1590, timer
+    int mTimer;                      // +0x1590
     int mNeedleTimer;                // +0x1594, frames until the next needle
     int mNeedleChargeFrame;          // +0x1598, frames of the needle charge
     int mAppearJumpTime;             // +0x159C, frames of the jump of StartAppear
@@ -110,7 +110,7 @@ public:
     atn::EfpFile mUc001Efp;          // +0x15A4, ef_uc001, effect of the death
     atn::EfpFile mSc00301bEfp;       // +0x15B0, ef_sc003_01b
     atn::LH_Binary mParamFile;       // +0x15BC, parameter file
-    atn::Color mBodyColor;           // +0x15C4, color of the body
+    atn::Color mBodyColor;           // +0x15C4
     atn::MindowsScopePtr mMindows;   // +0x15D4, destroyed at 0x80282EEC
     int mDebugDisp;                  // +0x15D8, debug label "DebugDisp"
     // +0x15DC: tail padding or an unused member

@@ -180,7 +180,7 @@ public:
 
     // Inlined, the names are descriptive.
     bool IsMotionFrame(float frame) const;
-    float GetCenterDistance(const atn::Vector3& position) const;  // in 0x80346D8C and 0x8035359C
+    float GetCenterDistance(const atn::Vector3& position) const;  // in SelectAction and UpdateStickChara
     void Fall();
     void SetWay(atn::Vector3 target);
 

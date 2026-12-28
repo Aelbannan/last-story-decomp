@@ -612,7 +612,7 @@ void Actor::SaveState() {
     mFlag.mIsSaved = 1;
 }
 
-// Moves the camera of the game up, inlined in 0x8000FAE8.
+// Moves the camera of the game up, inlined in Event::Actor::RestoreState.
 static inline void SetCameraHeight(float height) {
     GameCamera::ProgramOffset offset;
     offset.mPosition.y = height;

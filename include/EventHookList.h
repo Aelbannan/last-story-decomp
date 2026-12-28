@@ -52,9 +52,9 @@ public:
         }
     }
 
-    // Inlined in 0x804E4EB4.
+    // Inlined in MP::Manager2::UpdateRespawns.
     void SetEnabled(int enabled) { mEnabled = enabled; }
-    int GetEnabled() const { return mEnabled; }  // inlined in 0x804E9364, name descriptive
+    int GetEnabled() const { return mEnabled; }  // inlined in MP::Manager2::RemoveLeftPlayers, name descriptive
     // Inlined in the constructor of MP::Manager2 (0x804D0328).
     void Clear() { mHooks.clear(); }
     void Add(int type, Func func) {

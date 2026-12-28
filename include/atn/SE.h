@@ -18,13 +18,13 @@ SoundHandle Play(const char* name, const Vector3& position, float volume, int st
 // LastWorld_tools.rso; the other names are descriptive.
 int LoadBank(const char* name);       // 0x800C3094: 0 if there is no such bank or the sounds are switched off
 int IsLoadingBank(const char* name);  // 0x800C310C: any bank if the name is null
-int IsLoadedBank(const char* name);   // 0x800C3118, name descriptive: is the bank loaded
+int IsLoadedBank(const char* name);   // 0x800C3118, name descriptive
 void ReleaseBank(const char* name);   // 0x800C3124
 void ReleaseBankAll();                // 0x800C317C, name descriptive: releases all banks
 
 // The extra bank, used for the loading screen.
 int LoadExtraBank(const char* name);  // 0x800C3184, name descriptive: starts to load it
-int IsLoadingExtraBank();           // 0x800C31E4, name descriptive: is it loading
+int IsLoadingExtraBank();           // 0x800C31E4, name descriptive
 void ReleaseExtraBank();            // 0x800C31EC, name descriptive: releases it
 
 }  // namespace SE

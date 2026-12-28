@@ -34,7 +34,7 @@ public:
     // The names are descriptive.
     void ReadParameter();  // 0x80354910, name descriptive, reads mParamFile
     void StartThrow();   // 0x80354DA4, name descriptive, starts to throw at the target
-    void UpdateThrow();  // 0x80354EE4, name descriptive, the throw
+    void UpdateThrow();  // 0x80354EE4, name descriptive
     void StartJumpOut();     // 0x80355390, name descriptive, starts to jump out of the water to the target
 
     // Inlined where an action ends; the name is descriptive.

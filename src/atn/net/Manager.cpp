@@ -19,7 +19,7 @@
 namespace atn {
 namespace net {
 
-// Arguments of 0x8050AAE4, kept for the thread. The names are descriptive.
+// Arguments of net::Manager::OnLogin, kept for the thread. The names are descriptive.
 struct LoginResult : SessionArgument {
     int mError;
     int mProfile;

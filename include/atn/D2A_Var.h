@@ -87,7 +87,7 @@ public:
     void SetKeyValue(int frame, T value, int unused);  // 0x801F04FC float, 0x801F0364 int
     T GetKeyValue(int frame);  // 0x801F0544 float, 0x801F03AC int, 0x801F0758 text
 
-    // Inlined in 0x801FFA04; the names are descriptive.
+    // Inlined in atn::ReadLayout; the names are descriptive.
     void SetKeys(K* keys, int size) {
         mKeys = keys;
         mSize = size;
@@ -144,7 +144,7 @@ struct VarString : public VarBase<std::wstring, KeyWstr, KeyWstrList, 1, 4> {
 };
 struct VarInt : public VarBase<int, KeyInt, KeyIntList, 1, 5> {};                       // sizeof 0x10
 
-// Numbers of the variables of a layout file, argument of 0x801FE090. The name is descriptive.
+// Numbers of the variables of a layout file, argument of d2a::VarManager::Reserve. The name is descriptive.
 struct VarCounts {
     unsigned int mFloats;     // +0x00
     unsigned int mPositions;  // +0x04
@@ -206,9 +206,9 @@ public:
 
 private:
     SimpleVector<VarFloat*> mFloats;    // +0x00
-    SimpleVector<VarPos*> mPositions;   // +0x0C, searched by 0x801FED24
-    SimpleVector<VarUv*> mUvs;          // +0x18, searched by 0x801FED70
-    SimpleVector<VarColor*> mColors;    // +0x24, searched by 0x801FEDBC
+    SimpleVector<VarPos*> mPositions;   // +0x0C, searched by d2a::VarManager::SetVariablePosCrc
+    SimpleVector<VarUv*> mUvs;          // +0x18, searched by d2a::VarManager::SetVariableUvCrc
+    SimpleVector<VarColor*> mColors;    // +0x24, searched by d2a::VarManager::SetVariableColorCrc
     SimpleVector<VarString*> mStrings;  // +0x30, searched by 0x801FEC74 and 0x801FEE08
     SimpleVector<VarInt*> mInts;        // +0x3C
 };

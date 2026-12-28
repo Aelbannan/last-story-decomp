@@ -111,7 +111,7 @@ public:
                 getEntry(i)->Clear();
             }
         }
-        // Inlined in 0x804B1E48.
+        // Inlined in MP::D2AMpMenu::UpdateRanking.
         bool IsValid(int index) {
             RANKING_ENTRY* entry = getEntry(index);
             return entry == 0 ? false : entry->mValid != 0;
@@ -207,26 +207,26 @@ public:
     };
 
     void SetState(int state);      // 0x804AF520, name descriptive: next state
-    void ShowProfile();            // inlined in 0x804AF520, descriptive name: own name and experience
+    void ShowProfile();            // inlined in MP::D2AMpMenu::SetState, descriptive name: own name and experience
     void EndPrevState();           // 0x804B0A78, name descriptive: ends the previous state
     void UpdateTitle();            // 0x804B12F8, name descriptive: input of the title
     void UpdateMatch();            // 0x804B1528, name descriptive: input of the choice of the match
-    void UpdateRankingWait();      // 0x804B1C88, name descriptive: waits for the ranking
+    void UpdateRankingWait();      // 0x804B1C88, name descriptive
     void UpdateRanking();          // 0x804B1E48, name descriptive: input of the ranking
     void UpdateGame();             // 0x804B274C, name descriptive: input of the choice of the game
     void UpdateName();             // 0x804B2934, name descriptive: input of the name
     void DrawMatch();              // 0x804B3494, name descriptive: draws the choice of the match
-    void DrawRanking();            // 0x804B3838, name descriptive: draws the ranking
+    void DrawRanking();            // 0x804B3838, name descriptive
     void DrawGame();               // 0x804B39F8, name descriptive: draws the choice of the game
     // 0x804B3C78, name descriptive: turns the name of the ranking
     void PlayRankingName(int before, int after, int direction);
     void SetRankingRows(int tab, int top, int num);     // 0x804B3EFC, name descriptive: fills the lines of the ranking
     void SetModeRule(int mode);                         // 0x804B4150, name descriptive: sets the rules of a mode
-    const wchar_t* GetHelpText(int state, int cursor);  // 0x804B424C, name descriptive: help text
+    const wchar_t* GetHelpText(int state, int cursor);  // 0x804B424C, name descriptive
 
     void StartFadeIn(int length) { mFade.Start(Fade::BLACK_IN, length); }  // 0x804D60F0, name descriptive
     void StartFadeOut(int length) { mFade.Start(Fade::BLACK_OUT, length); }  // inlined at 0x804D2578
-    bool IsFadeEnd() const { return mFade.IsEnd(); }    // inlined in 0x804C68E0
+    bool IsFadeEnd() const { return mFade.IsEnd(); }    // inlined in MP::D2AMpMenuResult::Execute
     int GetState() const { return mState; }             // 0x804D6148
     bool IsEnd() const { return mState == STATE_END; }  // 0x804D6150
     int GetMode() const { return mMode; }                 // inlined in D2AMpMenuLobby.cpp

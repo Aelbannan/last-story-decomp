@@ -10,7 +10,7 @@ namespace atn {
 // All loaded shaders, sizeof 0x24. The name is descriptive.
 class ShaderManager {
 public:
-    ShaderManager();            // inlined in 0x800C5644
+    ShaderManager();            // inlined in ShaderManager::CreateInstance
     static void CreateInstance();  // 0x800C5644, name descriptive: creates gShaderManager
 
     ShaderLod* FindShaderLod(const char* name) const;  // 0x800C5F5C, name descriptive
@@ -22,7 +22,7 @@ private:
     // Inlined in the constructor, the names are descriptive.
     void AddModel(const char* name);
     void CreateShaderLods();
-    Shader* FindShader(const char* name);  // inlined in 0x800C607C, the name is descriptive
+    Shader* FindShader(const char* name);  // inlined in ShaderManager::GetSystemMaterial, the name is descriptive
 
     std::vector<Shader*> mShaders;        // +0x00
     std::vector<LH_Model*> mModels;       // +0x0C: files of the shaders

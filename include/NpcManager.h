@@ -6,7 +6,7 @@
 #include "atn/MindowsScopePtr.h"
 #include "boost/array.h"
 
-// sizeof 0x78 (allocation in 0x805477CC). Primary vtable 0x80794740, instance pointer 0x8087F890.
+// sizeof 0x78 (allocation in NpcManager::SetTask). Primary vtable 0x80794740, instance pointer 0x8087F890.
 // Execute, Draw and slot 5 are inherited from CharaManager<NpcTask>.
 // The names of the members are descriptive, unless a comment says something else.
 class NpcManager : public CharaManager<NpcTask> {
@@ -31,7 +31,7 @@ public:
 private:
     atn::MindowsScopePtr mFolder;        // +0x54
     atn::MindowsFolder* mMindowsFolder;  // +0x58, folder returned by CreateFolder
-    boost::array<NpcTask*, 6> mTpcs;     // +0x5C, filled by 0x80547984 (the fourth stays 0), deleted by 0x80547A24
+    boost::array<NpcTask*, 6> mTpcs;     // +0x5C, filled by CreateNpcs (the fourth stays 0), deleted by DeleteNpcs
 };
 
 #endif  // NPCMANAGER_H

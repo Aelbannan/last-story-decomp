@@ -42,7 +42,7 @@ bool GameLoadTask::Query() {
     return UpdateReadHeaders() == 0;
 }
 
-// Inlined in 0x803B2A68, which does not need the size. Descriptive name.
+// Inlined in GameLoadTask::Execute, which does not need the size. Descriptive name.
 static inline char* ReadFile(const char* name) {
     unsigned int size;
     char* buffer = atn::FileReadBuffer(name, size, false);

@@ -29,7 +29,8 @@
 
 // Limits of the rewards and the money. The names are descriptive.
 enum { REWARD_MAX = 99999, MONEY_MAX = 999999 };
-// Number of items in a treasure box. There is a loop over it: 0x80444020 loads its constants before the only turn.
+// Number of items in a treasure box. There is a loop over it: Inventory::AddTreasureBoxItem loads its
+// constants before the only turn.
 enum { TREASURE_ITEM_NUM = 1 };
 
 // Chance in percent that a weapon needs no appraisal, by ArmsParam::mRank.

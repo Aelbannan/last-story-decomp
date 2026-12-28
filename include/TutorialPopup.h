@@ -53,7 +53,7 @@ public:
 
     void ParseFile();    // 0x805BCF08, name descriptive: reads the pages from the file
     void NextPage();     // 0x805BD29C, name descriptive: goes to the next page
-    bool IsWaiting() const;  // inlined in 0x805BCD00, the name is descriptive
+    bool IsWaiting() const;  // inlined in TutorialPopup::Execute, the name is descriptive
 
     int mId;                           // +0x48
     const db::TutorialInfo* mInfo;     // +0x4C

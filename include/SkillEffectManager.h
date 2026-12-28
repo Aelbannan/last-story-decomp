@@ -91,7 +91,7 @@ public:
         return &mEffects[index];
     }
 
-    // Inlined in 0x8059B670, the name is descriptive.
+    // Inlined in SkillEffectManager::Play, the name is descriptive.
     SkillEffect* FindFree() {
         SkillEffect* effect = mEffects;
         for (int i = 0; i < 32; effect++, i++) {
@@ -102,7 +102,7 @@ public:
         return 0;
     }
 
-    void SetPaused(int isPaused) { mIsPaused = isPaused; }  // inlined in 0x8036D2D0
+    void SetPaused(int isPaused) { mIsPaused = isPaused; }  // inlined in GameTask::UpdateSpecialAttackCamera
     static SkillEffectManager* GetInstance() { return instance_; }  // 0x80356FFC
     static SkillEffectManager* instance_;  // 0x8087F9E8
 

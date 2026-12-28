@@ -13,7 +13,7 @@ class Vector3 {
 public:
     Vector3() {}
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-    // Inlined in 0x80058EE4: three floats of a file, read in the order x, y, z.
+    // Inlined in ColliTree::InitGrid: three floats of a file, read in the order x, y, z.
     explicit Vector3(const float* v) : x(v[0]), y(v[1]), z(v[2]) {}
     // Inline asm like the one of operator=; the game's copies do not go through that function.
     Vector3(const Vector3& other) {
@@ -67,7 +67,7 @@ public:
         return *this;
     }
 
-    // Inlined in 0x80057474.
+    // Inlined in ColliCapsule::UpdateGridPos.
     Vector3& operator/=(float divisor) {
         float scale = 1.0f / divisor;
         x *= scale;
@@ -80,9 +80,9 @@ public:
     Vector3 operator+(const Vector3& other) const { return Vector3(x + other.x, y + other.y, z + other.z); }
     Vector3 operator-(const Vector3& other) const { return Vector3(x - other.x, y - other.y, z - other.z); }
     bool operator==(const Vector3& other) const { return x == other.x && y == other.y && z == other.z; }
-    bool operator!=(const Vector3& other) const { return !(*this == other); }  // inlined in 0x8023193C
+    bool operator!=(const Vector3& other) const { return !(*this == other); }  // inlined in eff::UpdateParticle
     Vector3 operator*(float scale) const { return Vector3(x * scale, y * scale, z * scale); }
-    // Inlined in 0x800641CC: multiplies every component.
+    // Inlined in DrawHelper::DrawCone: multiplies every component.
     Vector3& operator*=(const Vector3& other) {
         x *= other.x;
         y *= other.y;
@@ -100,20 +100,20 @@ public:
         return result;
     }
 
-    // Inlined in 0x8008D78C; the name is descriptive.
+    // Inlined in ModelBase::UpdateVisible; the name is descriptive.
     float GetDistance(const Vector3& other) const { return (*this - other).GetLength(); }
-    // Inlined in 0x80053BD0; the name is descriptive.
+    // Inlined in atn::HitSegmentCapsule; the name is descriptive.
     bool IsZero() const { return 0.0f == x && 0.0f == y && 0.0f == z; }
-    // Inlined in 0x80054038; the name is descriptive. Is a component infinite (or not a number).
+    // Inlined in atn::HitSegmentTriangle; the name is descriptive. Is a component infinite (or not a number).
     bool IsInfinite() const { return IsInfinite(x) || IsInfinite(y) || IsInfinite(z); }
     static bool IsInfinite(float value) { return (*(unsigned int*)&value & 0x7F800000) == 0x7F800000; }
     float GetSquareLengthXZ() const { return x * x + z * z; }  // inlined in 0x80149A30, the name is descriptive
     float GetSquareLength() const { return PSVECSquareMag((const Vec*)this); }
-    // inlined in 0x80416268, descriptive
+    // inlined in gmk::Lemon::CheckHit, descriptive
     float GetSquareDistance(const Vector3& other) const { return (*this - other).GetSquareLength(); }
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are descriptive.
-    float GetLength() const { return PSVECMag((const Vec*)this); }      // 0x8000D3A4, name descriptive: length
+    float GetLength() const { return PSVECMag((const Vec*)this); }      // 0x8000D3A4, name descriptive
     void Normalize() { PSVECNormalize((const Vec*)this, (Vec*)this); }  // 0x800F7FF0, name descriptive: normalizes
     float Dot(const Vector3& other) const {                             // 0x801A03E8, name descriptive: dot product
         return PSVECDotProduct((const Vec*)this, (const Vec*)&other);
@@ -132,7 +132,7 @@ public:
         z = function(z);
     }
 
-    // Inlined in the loop of 0x801146A4; the operators are descriptive.
+    // Inlined in the loop of Event::Camera::UpdateShake; the operators are descriptive.
     float& operator[](int index) { return (&x)[index]; }
     const float& operator[](int index) const { return (&x)[index]; }
 

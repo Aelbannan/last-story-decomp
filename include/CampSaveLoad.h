@@ -84,7 +84,7 @@ public:
     void MoveConfirmCursor(int loop);
     // 0x8011B570, name descriptive: moves the cursor of the slots
     void MoveSlotCursor();
-    void ReadStoryLogs(const wchar_t* text, unsigned int length);  // 0x8011B8D4, name descriptive: reads the story logs
+    void ReadStoryLogs(const wchar_t* text, unsigned int length);  // 0x8011B8D4, name descriptive
     int IsAutoSaveNewer(int slot);  // 0x8011BBD0, name descriptive: slot 0 (the automatic save) is newer than this one
 
     // Inlined everywhere; the names are descriptive.
@@ -104,7 +104,7 @@ public:
     int mIsLoad;                            // +0x48, 0 save, 1 load
     GameSaveTask* mSaveTask;                             // +0x4C, 0x80117B98
     GameLoadTask* mLoadTask;                             // +0x50, 0x80117BA4
-    int mQueryStep;                         // +0x54, 0x80117BA8: step of Query
+    int mQueryStep;                         // +0x54, 0x80117BA8
     atn::D2A_Task* mNewMapLoop;             // +0x58, /data/d2anime/ui_event_icon_new_map_loop.d2a
     atn::D2A_Task* mSaveInfoBar;            // +0x5C, /data/d2anime/save_info_bar.d2a
     atn::D2A_Task* mCampInfo;               // +0x60, /data/d2anime/camp_info.d2a
@@ -143,7 +143,7 @@ public:
     TutorialPopup* mTutorialPopup;          // +0x178, 0x80117C70: class TutorialPopup (RTTI)
     atn::Texture mMapTextures[17];      // +0x17C, array built at 0x80117BE4, 0x30-byte elements
     atn::MotionSetRefHolder mPreload;       // +0x4AC, counted reference to /preload/saveload.pk (0x80117C30, released
-                                            // by 0x80470528)
+                                            // by atn::MotionSetRefHolder::Release)
     int mFromSelectMember;                  // +0x4B0, 0x80117BF4: opened by SelectMember:
                                             // GameTask keeps its menu when it closes
     int mIgnoreNewerAutoSave;               // +0x4B4, 0x80117BF8: the player loads although the auto save is newer

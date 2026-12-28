@@ -45,17 +45,17 @@ public:
     void UpdateCursor();          // 0x8036503C, name descriptive: moves the cursor of a message with a choice
     void CloseMessage();          // 0x80365320, name descriptive: closes the message
 
-    // The game has both only inlined in 0x803646C4, the names are descriptive. They set up GX for a texture of the font
-    // of the console and draw a line of text with it.
+    // The game has both only inlined in ErrorManager::Draw, the names are descriptive. They set up GX for a texture of
+    // the font of the console and draw a line of text with it.
     // The type of the texture is that of OSGetFontTexture and GXInitTexObj.
     void LoadFontTexture(void* texture);
     void DrawString(int x, int y, const char* message);
 
     static ErrorManager* GetInstance() { return instance_; }  // 0x804D16F4
-    int GetError() const { return mError; }                   // inlined in 0x80363DBC
+    int GetError() const { return mError; }                   // inlined in ErrorManager::Update
     int GetChoice() const { return mChoice; }                 // 0x804D6038
 
-    // Inlined in 0x80363DBC and 0x803646C4: the layouts cannot be used, the font of the console is needed.
+    // Inlined in ErrorManager::Update and Draw: the layouts cannot be used, the font of the console is needed.
     bool IsLoading() const { return mIsLoading || mIsLayoutLocked || !mIsLayoutReady; }
 
     // Inlined in the constructor of the GameScene and in NewTitleTask, the name is descriptive.
@@ -78,7 +78,7 @@ public:
     atn::D2A_Task* mErrorLayout;      // +0x24, layout for the errors that are found
     atn::D2A_Task* mSaveErrorLayout;  // +0x28, layout for a message of ShowSaveError
     atn::D2A_Task* mChoiceLayout;     // +0x2C, layout with a choice
-    atn::D2A_Task* mCursorLayout;     // +0x30, cursor
+    atn::D2A_Task* mCursorLayout;     // +0x30
     int mIsLayoutReady;               // +0x34, 1 when the layouts are ready
     int mIsErrorClosing;              // +0x38, 1 while mErrorLayout disappears
     int mIsSaveErrorClosing;          // +0x3C, 1 while mSaveErrorLayout or mChoiceLayout disappears

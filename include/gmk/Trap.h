@@ -10,7 +10,7 @@
 
 namespace gmk {
 
-// Trap with a bat that holds on to a node of the player. sizeof 0x5D8 (allocation in 0x80410A68). Vtable 0x8078D788.
+// Trap with a bat that holds on to a node of the player. sizeof 0x5D8 (allocation in Trap::SetTask). Vtable 0x8078D788.
 // States: 1 hidden, 2 takes hold, 3 holds on, 4 the player got free, 5 lets go, 6 gone.
 class Trap : public GimmickCommon {
 public:

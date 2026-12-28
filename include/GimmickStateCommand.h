@@ -12,12 +12,12 @@ struct SeTable;
 
 class GimmickCommon;
 
-// Child task that runs the commands attached to a gimmick's state. sizeof 0x160 (allocation in 0x803F1310,
-// which inlines the constructor). Vtable 0x8078CB48, destructor 0x803F1474.
+// Child task that runs the commands attached to a gimmick's state. sizeof 0x160 (allocation in
+// GimmickStateCommand::SetTask, which inlines the constructor). Vtable 0x8078CB48, destructor 0x803F1474.
 // The names of the members are descriptive, unless a comment says something else.
 class GimmickStateCommand : public atn::Task {
 public:
-    // Inlined in 0x803F1310.
+    // Inlined in GimmickStateCommand::SetTask.
     explicit GimmickStateCommand(GimmickCommon* gimmick);
     virtual ~GimmickStateCommand();  // 0x803F1474
     virtual void Execute();          // 0x803F1508

@@ -31,7 +31,7 @@ struct AiUnit {
 }  // namespace gs
 
 // The people of the crowd that walk around; the CrowdManager turns the near ones into characters. Child of the
-// CrowdManager. sizeof 0x1640 (allocation in 0x801EB93C). Vtable 0x80782A18.
+// CrowdManager. sizeof 0x1640 (allocation in CrowdSimulation::SetTask). Vtable 0x80782A18.
 // The names of the members are descriptive, unless a comment says something else.
 class CrowdSimulation : public atn::Task {
 public:
@@ -42,7 +42,7 @@ public:
         int mTypeNo;              // +0x00, index in mTypes
         int mPoint;               // +0x04, point index (0x801EAEAC, 0x801EB844): debug text "Point: %3d to %3d"
         int mDestPoint;           // +0x08, point index (0x801EAEAC, 0x801EB848): debug text "Point: %3d to %3d"
-        atn::Vector3 mPosition;   // +0x0C, position
+        atn::Vector3 mPosition;   // +0x0C
         atn::Vector3 mDPos;       // +0x18
         atn::Vector3 mDirection;  // +0x24, direction of the walk
         NpcTask* mNpc;            // +0x30, spawned NPC (0x801EB77C, 0x801EB7EC)
@@ -61,7 +61,7 @@ public:
     static CrowdSimulation* sInstance;  // 0x8087F130, name inferred from CrowdManager
 
     atn::SimpleArray<Person>& GetPersons() { return mPersons; }
-    int GetPersonNum() const { return mPersons.size(); }  // inlined in 0x801EAB24, name descriptive
+    int GetPersonNum() const { return mPersons.size(); }  // inlined in CrowdManager::Draw, name descriptive
 
 private:
     int mFileSize;                      // +0x48, size of the data in mFileData

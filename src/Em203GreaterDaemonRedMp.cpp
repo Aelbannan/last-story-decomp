@@ -1179,7 +1179,7 @@ void Em203GreaterDaemonRedMp::StartTakeOff(int next) {
     mTurnCount = 0;
 }
 
-// Removed by the linker. Reconstructed from the place of the weak CharaManager<PlayerTask>::GetHead (0x802A36B0) before
+// Removed by the linker. Reconstructed from the place of the weak CharaManager<PlayerTask>::GetCharaTop before
 // its first use and from Em203GreaterDaemon::CalcBreathRotation; the name and body are not proven.
 void Em203GreaterDaemonRedMp::AimBreath() {
     atn::Vector3 offset(0.0f, 0.0f, 10.0f);

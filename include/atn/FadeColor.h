@@ -19,7 +19,7 @@ public:
                               unsigned int colorEnd);  // 0x8006A250
 
     int mDrawOnTop;  // +0x78, 0; if it is set, it is drawn in layer 19
-    int mUnk7C;  // +0x7C, not set by 0x8006A250, never used
+    int mUnk7C;  // +0x7C, not set by FadeColor::SetTask, never used
 };
 
 } // namespace atn

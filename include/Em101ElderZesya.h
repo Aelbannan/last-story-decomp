@@ -99,7 +99,7 @@ public:
     // Inlined at 0x8025DA0C, the name is descriptive.
     bool HasLeftFirstChantPoint() const { return mAtFirstChantPoint == 0; }
 
-    int mQueryStep;                                        // +0x14B0, step of Query
+    int mQueryStep;                                        // +0x14B0
     atn::LH_Binary mParamFile;                             // +0x14B4, constructed at 0x802558F0
     atn::SimpleVector<atn::Vector3> mHighJumpAttackPoint;  // +0x14BC, "HighJumpAttackPointID"
     int mActionTimer;                                      // +0x14C8, frames since the start of the action
@@ -137,7 +137,7 @@ public:
     int mUnk1660;                                          // +0x1660, 0x80255AA4, only cleared
     unsigned char mUnk1664[0x4];                           // +0x1664, never used
     atn::Vector3 mRiseStartPosition;                       // +0x1668, position at the start of the chant
-    atn::Vector3 mThunderPosition;                         // +0x1674, position of the thunder
+    atn::Vector3 mThunderPosition;                         // +0x1674
     int mChantPointIndex;                                  // +0x1680, index in mChantPoint
     atn::Vector3 mWarpPosition;                            // +0x1684, position after the warp
     float mWarpRotationY;                                  // +0x1690, rotation after the warp

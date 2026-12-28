@@ -12,7 +12,7 @@ struct InteractionPoint;
 
 namespace gmk {
 
-// sizeof 0x120 (allocation in 0x80428B0C). Vtable 0x8078E5A8.
+// sizeof 0x120 (allocation in InteractionSpot::SetTask). Vtable 0x8078E5A8.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

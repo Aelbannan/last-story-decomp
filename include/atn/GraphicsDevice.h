@@ -49,7 +49,7 @@ class VertexDescriptor {
 public:
     VertexDescriptor();
     VertexDescriptor(const GXVtxDescList* types, const GXVtxAttrFmtList* formats);  // 0x80070E14
-    // Inlined in 0x80076C44.
+    // Inlined in GraphicsDevice::AddVertexDescriptor.
     VertexDescriptor(const VertexDescriptor& other) {
         SetFormats(other.mFormats);
         SetTypes(other.mTypes);
@@ -93,7 +93,7 @@ public:
     int Create(int width, int height);  // 0x800713D4, name descriptive: starts GX and VI, returns 1
 
     void BeginFrame();               // 0x8007192C, name descriptive: begins a frame, clears it with mClearColor
-    void EndFrame();                 // 0x80071AFC, name descriptive: ends a frame
+    void EndFrame();                 // 0x80071AFC, name descriptive
     void SetSkipOddRetrace(int enable);  // 0x80071D60: name descriptive: a picture stays for two retraces
     // 0x80071D68. The name is descriptive, the next one is in LastWorld_tools.rso.
     void SetProjectionMatrixPerspective(const Matrix4x4& matrix);
@@ -145,14 +145,15 @@ public:
     void ReleaseVertexDescriptor(int index);                    // 0x80076F88, name descriptive: gives it back
     float GetAspect() const;  // 0x80076FF8: corrected for 4:3 and 16:9; the name is in LastWorld_tools.rso
 
-    // Test, function and writing of the depth. Inlined in 0x80065060 to 0x800685E4, the name is descriptive.
+    // Test, function and writing of the depth. Inlined in DrawHelper::ComDrawLine::Render to 0x800685E4,
+    // the name is descriptive.
     void SetZMode(int test, int function, bool write) {
         SetRenderState(STATE_TYPE_DEPTH_TEST, test);
         SetRenderState(STATE_TYPE_DEPTH_FUNC, function);
         SetRenderState(STATE_TYPE_DEPTH_WRITE, write);
     }
 
-    // Factors of the blending. Inlined in 0x80234CD8, the name is descriptive.
+    // Factors of the blending. Inlined in eff::DrawModelsAndStrips, the name is descriptive.
     void SetBlend(int src, int dst) {
         SetRenderState(STATE_TYPE_BLEND_SRC, src);
         SetRenderState(STATE_TYPE_BLEND_DST, dst);
@@ -163,14 +164,14 @@ public:
     static GraphicsDevice* Order() { return instance_; }
     int GetWidth() const { return mWidth; }                               // 0x804A9E84
     int GetHeight() const { return mHeight; }                             // 0x804A9E8C
-    int IsWide() const { return mIsWide; }  // inlined in 0x805363F8, the name is descriptive
+    int IsWide() const { return mIsWide; }  // inlined in NewTitleTask::Draw, the name is descriptive
     // Two more functions with the code of GetWidth and GetHeight; MiniMapTask::RenderWholeMap calls both kinds.
     int GetScreenWidth() const { return mWidth; }                         // 0x803D71BC
     int GetScreenHeight() const { return mHeight; }                       // 0x803D71CC
     // 0x804ABF28, name descriptive
     void SetBlendEnabled(int enable) { SetRenderState(STATE_TYPE_BLEND, enable); }
 
-    // Inlined in 0x800B67F8, the names are descriptive.
+    // Inlined in LayerPostFx::Begin, the names are descriptive.
     const Vector2& GetOffset() const { return mOffset; }
     void SetOffset(const Vector2& offset) { mOffset = offset; }
 
@@ -191,14 +192,14 @@ private:
     // 0x80076FD4, name descriptive: asks mTextureCache
     static GXTexRegion* GetTexRegion(const GXTexObj* texture, GXTexMapID map);
 
-    // Inlined in 0x800713D4 (register use), the name is that of the same part of DEMOInit in the SDK.
+    // Inlined in GraphicsDevice::Create (register use), the name is that of the same part of DEMOInit in the SDK.
     void InitGX();
-    void SetBlendFactors(int src, int dst);  // inlined in 0x80072914, the name is descriptive
-    void SetTextureCache(ITextureCacheManager* textureCache);  // inlined in 0x80071E04, the name is descriptive
+    void SetBlendFactors(int src, int dst);  // inlined in GraphicsDevice::SetBlendMode, the name is descriptive
+    void SetTextureCache(ITextureCacheManager* textureCache);  // inlined in SetDefaultState, the name is descriptive
 
 public:
     GXRenderModeObj mRenderMode;  // +0x00
-    int mWidth;                   // +0x3C: size of the frame buffer (0x8049D974)
+    int mWidth;                   // +0x3C: size of the frame buffer (MapTask::MapTask)
     int mHeight;                  // +0x40
     int mIsWide;                  // +0x44: 16:9 picture (0x800BE0A0, 0x804A5E40), the name is descriptive
     unsigned int mClearColor;     // +0x48: 0xAARRGGBB (0x800BE3E0)
@@ -215,7 +216,7 @@ public:
     unsigned char* mDisplayBuffer;         // +0x7C: is on the screen
     const GXTexObj* mTextures[GX_MAX_TEXMAP];  // +0x80: loaded textures
     const Light* mLights[8];             // +0xA0: loaded lights
-    const MaterialChunk* mMaterial;      // +0xC0: arguments of the last call of 0x80074EC8
+    const MaterialChunk* mMaterial;      // +0xC0: arguments of the last call of GraphicsDevice::SetMaterialStages
     int mMaterialFlags;                  // +0xC4
     const TextureProjectEffect* mProjection;  // +0xC8
     int mSkipOddRetrace;                 // +0xCC: a picture stays for two retraces

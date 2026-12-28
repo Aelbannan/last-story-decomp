@@ -45,7 +45,7 @@ public:
         }
     }
     void Read(wchar_t* buffer, int num) {
-        // Inferred: the guard before the loop of 0x801FFA04 is made for a local that has the address of mPosition.
+        // Inferred: the guard before the loop of atn::ReadLayout is made for a local that has the address of mPosition.
         int& position = mPosition;
         memcpy(buffer, mFile + position, num * sizeof(wchar_t));
         position += num * sizeof(wchar_t);
@@ -164,7 +164,7 @@ void Read(Reader& reader, const char* name, D2A_Texture& texture) {
     }
 }
 
-// These five are inlined in 0x801FFA04, which has only the names of the two functions above.
+// These five are inlined in atn::ReadLayout, which has only the names of the two functions above.
 inline void ReadPart(LoadReader& reader, D2A_Message& message) {
     reader.Read("Common", (D2A_Common&)message);
     reader.Read(message.mLang);
@@ -223,7 +223,7 @@ inline void ReadItem(LoadReader& reader, d2a::KeyWstr& key) {
 
 inline void ReadItem(LoadReader& reader, d2a::VarFloat& variable) { ReadVar(reader, variable); }
 
-// The four lists of 0x801FFA04 have their own counter and end.
+// The four lists of atn::ReadLayout have their own counter and end.
 template <typename T>
 inline void ReadArray(LoadReader& reader, T* items, int num) {
     for (int i = 0; i < num; i++) {

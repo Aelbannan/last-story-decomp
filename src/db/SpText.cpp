@@ -67,8 +67,8 @@ static inline const wchar_t* GetArgumentText(const atn::SimpleArray<ArgumentText
     return 0;
 }
 
-// Not static: the start of 0x8021B060 is that of a function with another one in front of it in the file. Which of the
-// helpers that was is not proven.
+// Not static: the start of LoadSpTypesText is that of a function with another one in front of it in the file. Which of
+// the helpers that was is not proven.
 const SkillText* GetSkillText(int type, int condition, int argument) {
     for (unsigned int i = 0; i < sSkillTextNum; i++) {
         if (type == sSkillTexts[i].mType && condition == sSkillTexts[i].mCondition &&

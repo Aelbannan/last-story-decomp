@@ -25,12 +25,12 @@ public:
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801BDA9C
     virtual void StopSound() { mChantSound.Stop(5, 0); }  // slot 21, 0x801C038C
 
-    // Inlined in 0x80160170, names descriptive.
+    // Inlined in CharaTask::ChangeChantSkill, names descriptive.
     void SetTarget(CharaTask* target) { mTarget = target; }
     void SetTime(int time) { mChantTime = time; }
 
 private:
-    // The skill that is used if the chant is cut short; inlined in 0x801BC97C, the name is descriptive.
+    // The skill that is used if the chant is cut short; inlined in ControlChant::Execute, the name is descriptive.
     const db::Skill* GetBaseSkill() const {
         const db::Skill* skill = mSkill;
         if (skill->mWeakSkillId > 0) {
@@ -42,7 +42,7 @@ private:
     float mRadius;                 // +0x28, range of the magic, mEffect.mRadius of the skill
     float mChantFrame;             // +0x2C, time of the chant
     atn::SoundHandle mChantSound;  // +0x30
-    CharaTask* mTarget;            // +0x34, target
+    CharaTask* mTarget;            // +0x34
     int mChantTime;                // +0x38, time that the chant needs
     const db::Skill* mSkill;       // +0x3C, skill of the owner
     float mSpeedRate;              // +0x40, given to BattleTask::CalcChantSpeed

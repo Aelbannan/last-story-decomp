@@ -17,18 +17,18 @@ public:
     virtual bool Query();
     virtual void Execute();
     virtual void Draw();
-    int Start(int noWait);  // the argument is not used; 0x80521E84 passes 1
+    int Start(int noWait);  // the argument is not used; NewCampPartsOption::NewCampPartsOption passes 1
     D2A_TaskInstanceBase<32, 8>* GetModel();
     // 0x8020303C, name descriptive: takes scale, rotation and position from a matrix
     void SetMatrix(const Matrix3x4& matrix);
     void CalcMatrix();                          // 0x80203260, name descriptive
     void DrawLayout();                          // 0x80203328, name descriptive
-    // Inlined in 0x8051D868; the names are descriptive.
+    // Inlined in NewCampPartsMapSelect::Draw; the names are descriptive.
     void SetVisible(int visible) { mAnimeFlags.bits.mVisible = visible; }
     bool IsLoading() const { return mAnimeFlags.bits.mState == D3AnimeFlags::STATE_LOADING; }  // inlined in 0x80517660
     const Matrix3x4& GetMatrix() const { return mMtx; }
     const Matrix3x4& GetRotation() const { return mRotMtx; }
-    // Inlined in 0x803E5200; the names are descriptive.
+    // Inlined in GameUI::SetHateMarkPosition; the names are descriptive.
     void SetPosition(const Vector3& position) { mTrans = position; }
     void SetRotation(const Matrix3x4& rotation) { mRotMtx = rotation; }
     void SetScale(const Vector3& scale) { mScale = scale; }

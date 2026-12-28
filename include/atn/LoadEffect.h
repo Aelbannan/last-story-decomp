@@ -20,19 +20,19 @@ struct EffectEntry {
     char mName[0x80];            // +0x00: model or texture file
     char mSubName[0x84];         // +0x80: second file: material of the model or second texture
     unsigned int mKind;          // +0x104: KIND_
-    int mFrameNum;               // +0x108: frames of the texture animation (0x8022D790)
-    float mTotalTexWidth;        // +0x10C: mFrameNum * mTexRect[2] (0x8022D754)
+    int mFrameNum;               // +0x108: frames of the texture animation (eff::CalcTextureAnimation)
+    float mTotalTexWidth;        // +0x10C: mFrameNum * mTexRect[2] (eff::InitTextureAnimation)
     float mCenter[2];            // +0x110: center of the rectangle, 0 to 1 (0x8022DF04)
     float mTexRect[4];           // +0x118: position and size of the first frame
     unsigned int mRandomFrame;   // +0x128: 1 to begin with a random frame (0x80230808)
-    unsigned int mAnimeType;     // +0x12C: 0 to 6, see 0x8022D790
+    unsigned int mAnimeType;     // +0x12C: 0 to 6, see eff::CalcTextureAnimation
     float mLoopNum;              // +0x130: number of loops, 0 for no end
     float mRadius;               // +0x134: size without the scale (0x80230FF4)
 };
 
 // Resource of an effect of type 2, sizeof 0x60 (allocated at 0x80473634).
 struct EffectTexturePair {
-    // Inlined in 0x804732DC, the name is that of Texture.
+    // Inlined in LoadEffect::Setup, the name is that of Texture.
     int IsLoading() { return mTexture0.IsLoading() || mTexture1.IsLoading(); }
 
     Texture mTexture0;  // +0x00
@@ -155,7 +155,7 @@ struct EffectParam {
     float mFriction;              // +0x250
     float mRollSpeed;             // +0x254
     float mGroundHeight;          // +0x258
-    unsigned int mDistanceFlags;  // +0x25C: 1: fewer particles in the distance (0x80230034)
+    unsigned int mDistanceFlags;  // +0x25C: 1: fewer particles in the distance (eff::NB_EFF_DIRECTOR::ReduceByDistance)
     float mDistanceStart;         // +0x260
     float mDistanceRange;         // +0x264
     float mDistanceIntervalScale;  // +0x268
@@ -236,7 +236,7 @@ struct NB_EFF {
     EffectLightCurves* mLightCurves;  // +0x24
     int* mParamEnabled;          // +0x28
     int* mLightEnabled;          // +0x2C
-    unsigned int* mFixedFlags;   // +0x30: for each element, which values do not change; 0 if there are none
+    unsigned int* mFixedFlags;   // +0x30: for each element the FIXED_ bits; 0 if there are none
     EffectResource* mResources;  // +0x34
     int mEndFrame;               // +0x38: length of the effect, 0 if it does not end
     unsigned int mVersion;       // +0x3C: of the file

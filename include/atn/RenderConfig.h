@@ -32,8 +32,8 @@ struct FogSettings {
 // Member names without a source in their comment are descriptive.
 class RenderConfig {
 public:
-    // Constructor inlined at 0x804533E4 and 0x8049ED90. sizeof 0x80. The members have the names of the "Bloom" debug
-    // folder (0x800B9618).
+    // Constructor inlined in LastCocoonEgg::ScreenEffect::ScreenEffect and MapTask::ReadMapFile. sizeof 0x80. The
+    // members have the names of the "Bloom" debug folder (0x800B9618).
     struct Bloom {
         Bloom()
             : mEnabled(1), mDebug(0), mSize(3), mDarkSteps(3), mStrength(1), mStrengthScale(1.0f), mBlurWidth(1.25f),
@@ -54,7 +54,7 @@ public:
             mScale[2] = 0;
         }
 
-        // Inlined in 0x800A9E64, the names are descriptive.
+        // Inlined in PostFxBloom::Render, the names are descriptive.
         const float* GetKernel() const { return mKernel; }
         float GetBlurWidth() const { return mBlurWidth; }
         float GetBlurHeight() const { return mBlurHeight; }
@@ -265,7 +265,7 @@ public:
               mWireframe(0), mUnk024(0), mDisableLightMap(0), mDisableFog(0), mDispCopyGamma(0), mGamma(10),
               mScreenShot(0) {}
 
-        int mDrawLight;                // +0x004 "DrawLight", calls 0x8007A4CC every frame (0x800BE530)
+        int mDrawLight;                // +0x004 "DrawLight", calls LightList::DrawDebug every frame (0x800BE530)
         int mUnuseModelFrustum;        // +0x008
         int mDrawModelBone;            // +0x00C "DrawModelBone", draws the nodes of the models (0x8008CD60)
         int mDrawModelBounding;        // +0x010 "DrawModelBounding", draws the bounding spheres of the models
@@ -276,7 +276,7 @@ public:
         int mWireframe;                // +0x020
         int mUnk024;                   // +0x024, only set by the constructor
         int mDisableLightMap;          // +0x028
-        int mDisableFog;               // +0x02C "Disable Fog", turns all fog off (0x800C06B0)
+        int mDisableFog;               // +0x02C "Disable Fog", turns all fog off (RenderManager::SetFog)
         int mDispCopyGamma;            // +0x030 "Gamma"
         int mGamma;                    // +0x034 "Gamma" (1 to 30), raised during some movies (0x8048E9E0)
         int mScreenShot;               // +0x038
@@ -290,7 +290,7 @@ public:
     // Inline; large functions call the weak copies at 0x802F0990 and 0x802F0988. The names are descriptive.
     static RenderConfig* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
     float GetFrameStep() const { return mFrameSpeed; }
-    // Inlined in 0x80495EA8, the name is descriptive.
+    // Inlined in MapPartsArea::Execute, the name is descriptive.
     Vector2 GetCloudSpeed() const { return Vector2(mCloudSpeedX, mCloudSpeedY); }
 
     void SetClearColor(const Color& color) { mClearColor = color; }
@@ -300,7 +300,8 @@ public:
     void SetGodRay(const GodRay& godRay) { mGodRay = godRay; }
     void SetColorMatrix(const ColorMatrix& matrix) { mColorMatrix = matrix; }  // 0x80366D40
     const Bloom& GetBloom() const { return mBloom; }  // 0x80453DB4, name in LastWorld_tools.rso
-    // Inlined in 0x80532ABC, where the order of the instructions shows them; the names are in LastWorld_tools.rso.
+    // Inlined in NewTitleTask::Query, where the order of the instructions shows them; the names
+    // are in LastWorld_tools.rso.
     const Color& GetClearColor() const { return mClearColor; }
     const Dof& GetDof() const { return mDof; }
     // Weak functions of NewCampTask.cpp; the names are descriptive.
@@ -335,10 +336,10 @@ public:
 
     MindowsScopePtr mMindows;      // +0x000, owns mFolder
     DebugParam mDebugParam;  // +0x004
-    // Size of the shadow map. Inlined in 0x800B8964 and 0x800B8F40; the names are descriptive.
+    // Size of the shadow map. Inlined in LayerShadow::Begin and End; the names are descriptive.
     int GetMapWidth() const { return mMapWidth; }
     int GetMapHeight() const { return mMapHeight; }
-    // Corners of the shadow volume. Inlined in 0x800B79E4; the names are descriptive.
+    // Corners of the shadow volume. Inlined in LayerShadow::Prepare; the names are descriptive.
     float GetMinX() const { return mMinX; }
     float GetMinY() const { return mMinY; }
     float GetMinZ() const { return mMinZ; }
@@ -346,7 +347,7 @@ public:
     float GetMaxY() const { return mMaxY; }
     ShadowParam& GetShadowParams() { return mShadow; }  // inlined, name in LastWorld_tools.rso, reference inferred
     float GetMaxZ() const { return mMaxZ; }
-    // Inlined in 0x8048E9E0; the names are descriptive.
+    // Inlined in Event::Manager::StartMovie; the names are descriptive.
     int GetGammaValue() const { return mDebugParam.mGamma; }
     void SetGammaValue(int value) { mDebugParam.mGamma = value; }
 
@@ -359,7 +360,7 @@ public:
     // Debug folder "Shadow".
     int mShadowDebug;              // +0x12C
     int mUseDepthMap;              // +0x130
-    int mNoDepth;                  // +0x134 "No Depth", set for some maps (0x8049D2E4)
+    int mNoDepth;                  // +0x134 "No Depth", set for some maps (MapTask::IsNoDepthMap)
     int mCasterAabb;               // +0x138
     int mSelfShadow;               // +0x13C
     int mGenerateFrustum;          // +0x140
@@ -376,7 +377,7 @@ public:
     float mMinY;                   // +0x16C
     float mMaxX;                   // +0x170
     float mMinX;                   // +0x174
-    int mLodBias;                  // +0x178 "Lod Bias", added to the level of detail in the shadow (0x8008E304)
+    int mLodBias;                  // +0x178 "Lod Bias", added to the level of detail in the shadow (ModelBase::Render)
     int mShadowClamp;              // +0x17C
     float mClamp;                  // +0x180
     int mForceDepth;               // +0x184
@@ -418,7 +419,7 @@ public:
     float mTexMipBias;             // +0x22C
     int mForceNoMips;              // +0x230
     int mShowMips;                 // +0x234
-    float mBloomDepth;             // +0x238, depth of the bloom
+    float mBloomDepth;             // +0x238
     float mDofDepth;               // +0x23C, depth of the depth of field
     MBlur mMotionBlur;             // +0x240
     GodRay mGodRay;                // +0x264
@@ -451,7 +452,7 @@ public:
     int mUnk3D4;                   // +0x3D4, only set by the constructor
     float mUnk3D8;                 // +0x3D8, only set by the constructor
     GammaSettings mGamma;          // +0x3DC
-    int mShadowLod;                // +0x410 "Shadow LOD", enables mUseShadowLod of the characters (0x80145334)
+    int mShadowLod;                // +0x410 "Shadow LOD", enables mUseShadowLod of the characters (CharaTask::Update)
     int mFps15;                    // +0x414 "Fps15"
     // Debug folder "2DBlur".
     float m2DBlurWidth;            // +0x418

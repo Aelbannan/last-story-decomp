@@ -36,7 +36,7 @@ struct LocatorEx : public LocatorNode {
 struct LocatorFile {
     enum { KIND_LOCS = 'locs' };
 
-    // Inlined in 0x80470A54, where one loop tests the kind for every element and the other one does not.
+    // Inlined in ChunkFile::FixLocatorFile, where one loop tests the kind for every element and the other one does not.
     LocatorNode* GetLocator(int index, bool isLocs = false) {
         return isLocs || mKind == KIND_LOCS ? &static_cast<LocatorEx*>(mLocators)[index] : &mLocators[index];
     }

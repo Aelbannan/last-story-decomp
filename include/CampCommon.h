@@ -35,7 +35,7 @@ atn::SoundHandle PlaySystemSe(int sound);
 int IsItemInCategory(int category, const db::Item* item);
 // 0x801173A8, name descriptive: place of the category of an item, 100 for none
 int GetItemCategoryOrder(const db::Item* item);
-const wchar_t* GetItemCategoryName(int category);  // 0x8011745C, name descriptive: name of a category
+const wchar_t* GetItemCategoryName(int category);  // 0x8011745C, name descriptive
 
 // Brings a value back to 0. Inlined in the option and the status page; the name and the place are descriptive.
 inline void ApproachZero(float& value, float step) {

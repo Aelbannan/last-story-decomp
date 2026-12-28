@@ -14,9 +14,9 @@ struct MarketEntry {
         : mItemId(itemId), mPriceFlag(priceFlag), mPaidFlag(paidFlag), mNumFlag(numFlag) {}
 
     int mItemId;   // +0x00
-    int mPriceFlag;  // +0x04, flag with the place in the price table (0x804A251C)
-    int mPaidFlag;  // +0x08, flag with the money that was paid (0x804A2800)
-    int mNumFlag;  // +0x0C, flag with the number that was bought (0x804A2800)
+    int mPriceFlag;  // +0x04, flag with the place in the price table (MarketTask::GetPrice)
+    int mPaidFlag;  // +0x08, flag with the money that was paid (MarketTask::AddBoughtItem)
+    int mNumFlag;  // +0x0C, flag with the number that was bought (MarketTask::AddBoughtItem)
 };
 
 class MarketTask : public atn::Task {
@@ -30,8 +30,8 @@ public:
     virtual void Draw();                     // 0x804A2338
 
     void UpdatePrices();                // 0x804A233C, name descriptive: moves the prices on
-    int IsMarketItem(int id) const;     // 0x804A24C4, name descriptive: is the item in the market
-    int GetPrice(int id) const;         // 0x804A251C, name descriptive: its price
+    int IsMarketItem(int id) const;     // 0x804A24C4, name descriptive
+    int GetPrice(int id) const;         // 0x804A251C, name descriptive
     // 0x804A26DC: price flag of the first item (251) modulo 11. The only caller does not use it; meaning unknown
     int fn_804A26DC() const;
     int GetAveragePrice(int id) const;  // 0x804A2724, name descriptive: what the player has paid on average
@@ -39,7 +39,7 @@ public:
     void ClearBoughtItem(int id);       // 0x804A28F8, name descriptive: clears those flags
 
 private:
-    // Inlined in 0x804A24C4 and 0x804A251C; the name is descriptive.
+    // Inlined in MarketTask::IsMarketItem and GetPrice; the name is descriptive.
     const MarketEntry* FindEntry(int id) const {
         if (id >= ITEM_PUMPKIN && id <= ITEM_PUMPKIN_OVERRIPE) {
             id = ITEM_PUMPKIN_SMALL;

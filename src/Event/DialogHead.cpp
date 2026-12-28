@@ -240,7 +240,8 @@ void DialogHead::Render(atn::RenderManager* render) {
     atn::GraphicsDevice::instance_->SetProjectionMatrixPerspective(camera.GetProjectionMtx());
 }
 
-// Inlined in 0x80227434, where the text is destroyed before the number is used. The name is descriptive.
+// Inlined in Event::DialogHead::SetFace, where the text is destroyed before the number is used.
+// The name is descriptive.
 static int GetFaceMotionNo(int mood, int moodId) {
     std::string name = "CH_FACE_";
     switch (mood) {

@@ -23,7 +23,7 @@ public:
         STATE_NONE = 0,
         STATE_TIMEUP = 1,        // "time up", only a pause in some matches
         STATE_ARENA = 2,         // won, lost, draw
-        STATE_3 = 3,             // drawn like STATE_ARENA, never set here
+        STATE_3 = 3,             // drawn like STATE_ARENA, never set
         STATE_RAID = 4,          // result of a raid
         STATE_RANK_TEAM = 5,     // ranking of a team match
         STATE_RANK_PLAYER = 6,   // ranking of a match of all against all
@@ -46,7 +46,7 @@ public:
     virtual void OnOpen();       // slot 5, 0x804C66C8, name descriptive
     virtual void OnClose();      // slot 6, 0x804C66CC, name descriptive
 
-    void Start();                       // 0x804C5E1C, name descriptive: starts
+    void Start();                       // 0x804C5E1C, name descriptive
     void SetState(int state);           // 0x804C5E9C, name descriptive: next state
     void ClearRaidText(int seconds);    // 0x804C6888, name descriptive: clears a text, the argument is not used
     void SetNewTitle(int exp, int, int);  // 0x804C7C34, name descriptive: texts of a new title

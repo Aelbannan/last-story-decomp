@@ -146,9 +146,9 @@ public:
     virtual void UpdateAction();                          // slot 64 0x80314BD8
     virtual int PreDamaged(AttackInfo& info);             // slot 65 0x80313FC8
 
-    void ReadParameter(const char* data, unsigned int size);  // 0x80313AAC, name descriptive: reads the parameters
+    void ReadParameter(const char* data, unsigned int size);  // 0x80313AAC, name descriptive
     void UpdateColliCapsule();  // 0x80315654, name descriptive: moves the collision capsule
-    void StartRayEffect();      // 0x80315964, name descriptive: starts the effects of the ray
+    void StartRayEffect();      // 0x80315964, name descriptive
     void StopRayEffect();       // 0x80315FE0, name descriptive: stops them
 
     db::AITable mCoffinAITable;     // +0x14D4, copy of the parameters of its type (0x80313690)
@@ -161,10 +161,10 @@ public:
     Attack mDrainAttack;            // +0x15C8, debug label "DrainAttack"
     Attack mWideAttack;             // +0x15D8, debug label "WideAttack"
     Attack mRayAttack;              // +0x15E8, debug label "RayAttack"
-    atn::Vector3 mJumpEnd;          // +0x15F8, 0x8031425C, end of the jump
-    atn::Vector3 mJumpRotation;     // +0x1604, 0x803150A0, rotation of the jump
-    atn::Vector3 mJumpStart;        // +0x1610, 0x80315120, start of the jump
-    CharaTask* mJumpTarget;         // +0x161C, 0x8031424C, target of the jump
+    atn::Vector3 mJumpEnd;          // +0x15F8, 0x8031425C
+    atn::Vector3 mJumpRotation;     // +0x1604, 0x803150A0
+    atn::Vector3 mJumpStart;        // +0x1610, 0x80315120
+    CharaTask* mJumpTarget;         // +0x161C, 0x8031424C
     atn::EfpFile mCm007Efp;         // +0x1620, constructed at 0x803135CC
     EventFlag mCatchNotifyFlag;     // +0x162C, "CatchNotifyFlag"
     int mStableStart;               // +0x1634, "StableStart", it is invisible until it finds a target

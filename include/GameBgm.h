@@ -19,12 +19,12 @@ public:
         BgmData() : mNumber(0), mName(0), mVolume(1.0f), mFrame(0), mStartTime(0), mCrossFade(0), mKeepsPosition(0) {}
 
         int mNumber;         // +0x00, first argument of ChangeBgm
-        const char* mName;   // +0x04, result of 0x8037C71C
+        const char* mName;   // +0x04, result of GetMusicName
         float mVolume;       // +0x08
         int mFrame;          // +0x0C, length of the fades
         int mStartTime;      // +0x10, fifth argument of ChangeBgm
         int mCrossFade;      // +0x14, fourth argument of ChangeBgm: starts before the other music has stopped
-        int mKeepsPosition;  // +0x18, result of 0x80207F34: if not 0, the position is kept when the music stops
+        int mKeepsPosition;  // +0x18, result of KeepsBgmPosition: if not 0, the position is kept when the music stops
     };
 
     explicit GameBgm(atn::Task* parent);
@@ -38,7 +38,7 @@ public:
     void LoadBgm(atn::Bgm* player, const char* name);               // 0x8037D274, name descriptive, loads the music
     bool IsPaused() const;                                          // 0x8037D34C, name descriptive
     void SetPause(int pause, unsigned int flags, int fadeFrames);   // 0x8037D3E8, name descriptive, pauses both players
-    void SetVolume(float volume, int frame);                        // 0x8037D49C, name descriptive, sets the volume
+    void SetVolume(float volume, int frame);                        // 0x8037D49C, name descriptive
     // 0x8037D684, name descriptive, stops the town music on other maps
     void StopTownBgm(int mapType, int mapId, int mapSubId);
     // 0x8037D758, name descriptive, plays the music of the global flags

@@ -16,7 +16,7 @@ public:
     virtual void Draw(int unused1, int color, int attrColor, int unused2);
     virtual void UpdateGridPos(const ColliVec* vec);
 
-    void Set(const Vector3& center, float radius) {  // inlined in 0x80248F08
+    void Set(const Vector3& center, float radius) {  // inlined in Em002_02SkeltonKing::Query
         mShape.mCenter = center;
         mShape.mRadius = radius;
     }

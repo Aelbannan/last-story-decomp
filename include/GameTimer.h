@@ -23,8 +23,8 @@ public:
 
     void Start(int time, int countDown);        // 0x803CE688, name descriptive: starts the timer
     void SetPause(int pause);                   // 0x803CE6BC, name descriptive: pauses or resumes it
-    void Stop();                                // 0x803CE6FC, name descriptive: stops it
-    void AddTime(int time);                     // 0x803CE708, name descriptive: adds time
+    void Stop();                                // 0x803CE6FC, name descriptive
+    void AddTime(int time);                     // 0x803CE708, name descriptive
     void SubTime(int time);                     // 0x803CE738, name descriptive: subtracts time
     void Load();                                // 0x803CE768, name descriptive: reads the state back from GameTask
     void Save();                                // 0x803CE7E0, name descriptive: keeps the state in GameTask

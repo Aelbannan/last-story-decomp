@@ -31,9 +31,9 @@ public:
 
     // The names are descriptive.
     void ReadParameter();  // 0x803338D8, name descriptive, reads mParamFile
-    void StartTackle();  // 0x80333C40, name descriptive, starts the tackle
-    void UpdateTackle();  // 0x80333D68, name descriptive, the tackle
-    void StartPress();   // 0x803342EC, name descriptive, starts the press
+    void StartTackle();  // 0x80333C40, name descriptive
+    void UpdateTackle();  // 0x80333D68, name descriptive
+    void StartPress();   // 0x803342EC, name descriptive
     void UpdatePress();  // 0x80334460, name descriptive, the press: a jump onto the target
 
     // Inlined where an action ends; the name is descriptive.

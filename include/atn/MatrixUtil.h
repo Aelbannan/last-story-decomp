@@ -58,7 +58,7 @@ inline Matrix3x4 ScaleMatrix(const Vector3& scale) {
     return result;
 }
 
-// Inlined in 0x80203328. The name is descriptive.
+// Inlined in D3AnimeInstance::DrawLayout. The name is descriptive.
 inline Matrix3x4 ScaleMatrix(float x, float y, float z) {
     return ScaleMatrix(Vector3(x, y, z));
 }
@@ -129,19 +129,19 @@ inline Matrix3x4 Matrix3x4::GetPreMultiplied(const Matrix3x4& other) const {  //
     return result;
 }
 
-// Compares the bytes, inlined in 0x80091A90.
+// Compares the bytes, inlined in ModelBase::UpdateDrawMatrices.
 inline bool operator==(const Matrix3x4& a, const Matrix3x4& b) {
     return memcmp(&a, &b, sizeof(Matrix3x4)) == 0;
 }
 
-// Component by component; inlined in 0x80094F98 and 0x800910D4. The operators are descriptive.
+// Component by component; inlined in ModelBase::GetBoundSphere and atn::BlendMatrices. The operators are descriptive.
 inline Matrix3x4 operator*(const Matrix3x4& matrix, float scale) {
     return Matrix3x4(matrix.m[0][0] * scale, matrix.m[0][1] * scale, matrix.m[0][2] * scale, matrix.m[0][3] * scale,
                      matrix.m[1][0] * scale, matrix.m[1][1] * scale, matrix.m[1][2] * scale, matrix.m[1][3] * scale,
                      matrix.m[2][0] * scale, matrix.m[2][1] * scale, matrix.m[2][2] * scale, matrix.m[2][3] * scale);
 }
 
-inline Matrix3x4 operator*(float scale, const Matrix3x4& matrix) {  // inlined in 0x800909B0
+inline Matrix3x4 operator*(float scale, const Matrix3x4& matrix) {  // inlined in atn::BlendMatrices
     return matrix * scale;
 }
 
@@ -167,7 +167,7 @@ inline Matrix3x4& operator+=(Matrix3x4& matrix, const Matrix3x4& other) {
     return matrix;
 }
 
-// Inlined in 0x8056DAD0 and 0x8056E91C.
+// Inlined in ReplayBuffer::SetFrameModels and PlayHomingBullets.
 inline Matrix3x4& operator*=(Matrix3x4& matrix, float scale) {
     matrix.m[0][0] *= scale;
     matrix.m[0][1] *= scale;
@@ -197,7 +197,7 @@ inline Matrix3x4 GetInverse(const Matrix3x4& matrix) {
     return result;
 }
 
-// Inlined in 0x80234CD8, the name is descriptive.
+// Inlined in eff::DrawModelsAndStrips, the name is descriptive.
 inline Matrix3x4 GetTranspose(const Matrix3x4& matrix) {
     Matrix3x4 result(matrix);
     PSMTXTranspose(result.m, result.m);
@@ -248,17 +248,18 @@ inline Matrix3x4 EulerMatrix(const Vector3& rotation) {
     return result;
 }
 
-// The overload is seen in 0x8037EF48, 0x8038C070 and 0x803918EC.
+// The overload is seen in GameCamera::StartRollBack, StartBirdView and ApplySwing.
 inline Matrix3x4 EulerMatrix(float x, float y, float z) {
     return EulerMatrix(Vector3(x, y, z));
 }
 
-// The name is descriptive, inlined in 0x8014EF48.
+// The name is descriptive, inlined in CharaTask::AttachArms.
 inline void Matrix3x4::Translate(float x, float y, float z) {
     *this *= TransMatrix(Vector3(x, y, z));
 }
 
-// Multiplies with a scaling from the right. The name is descriptive, seen in 0x802915F4 and 0x802921F8.
+// Multiplies with a scaling from the right. The name is descriptive, seen in
+// Em203GreaterDaemon::StartTargetLine and UpdateTargetLines.
 inline void Matrix3x4::Scale(float x, float y, float z) {
     Scale(Vector3(x, y, z));
 }
@@ -271,7 +272,8 @@ inline void Matrix3x4::Scale(const Vector3& scale) {
     *this = *this * ScaleMatrix(scale);
 }
 
-// Multiplies with a rotation from the right. The name is descriptive, seen in 0x802915F4 and 0x802921F8.
+// Multiplies with a rotation from the right. The name is descriptive, seen in
+// Em203GreaterDaemon::StartTargetLine and UpdateTargetLines.
 inline void Matrix3x4::Rotate(const Vector3& rotation) {
     Matrix3x4 result;
     PSMTXConcat(m, EulerMatrix(rotation).m, result.m);
@@ -298,7 +300,7 @@ inline Matrix3x4 QuatMatrix(const Quaternion& rotation) {
     return result;
 }
 
-// Inlined in 0x8043CF58; the name is descriptive.
+// Inlined in gmk::Chain::CalcNodeMatrices; the name is descriptive.
 inline Quaternion MatrixToQuaternion(const Matrix3x4& matrix) {
     Quaternion result;
     C_QUATMtx((::Quaternion*)&result, matrix.m);
@@ -327,7 +329,7 @@ inline Quaternion RotQuaternionY(float angle) {
     return result;
 }
 
-// 0x805BB548, name descriptive: spherical interpolation. Inlined at 0x8047C1D8.
+// 0x805BB548, name descriptive: spherical interpolation. Inlined in Event::TurnDirection.
 inline Quaternion SlerpQuaternion(const Quaternion& a, const Quaternion& b, float rate) {
     Quaternion result;
     C_QUATSlerp((const ::Quaternion*)&a, (const ::Quaternion*)&b, (::Quaternion*)&result, rate);
@@ -363,7 +365,7 @@ inline Vector3 GetTranslation(const Matrix3x4& matrix) {
     return Vector3(matrix.m[0][3], matrix.m[1][3], matrix.m[2][3]);
 }
 
-// Inlined in 0x800C2C20.
+// Inlined in Scene::SetReflectPlane.
 inline void SetRow(Matrix3x4& matrix, int row, const Vector3& v) {
     matrix.m[row][0] = v.x;
     matrix.m[row][1] = v.y;
@@ -452,12 +454,12 @@ inline Matrix3x4 RotMatrixZXY(const Vector3& rotation) {
     return result;
 }
 
-// The overload is seen in 0x8004B378.
+// The overload is seen in Camera::CalcMatrix.
 inline Matrix3x4 RotMatrixZXY(float x, float y, float z) {
     return RotMatrixZXY(Vector3(x, y, z));
 }
 
-// The same rotations in the order y, x, z; inlined in 0x8030D348. The name is descriptive.
+// The same rotations in the order y, x, z; inlined in Em310Gargoyle::UpdateCollision. The name is descriptive.
 inline Matrix3x4 EulerMatrixYXZ(const Vector3& rotation) {
     Matrix3x4 result;
     result.SetIdentity();
@@ -473,7 +475,7 @@ inline Matrix3x4 EulerMatrixYXZ(const Vector3& rotation) {
     return result;
 }
 
-// The overload is seen in 0x80317EF8.
+// The overload is seen in Em316LaserSphere::SelectAction.
 inline Matrix3x4 EulerMatrixYXZ(float x, float y, float z) {
     return EulerMatrixYXZ(Vector3(x, y, z));
 }
@@ -571,7 +573,7 @@ inline void DegreeToRadian(Vector3& rotation) {
     rotation.z = math::DegreeToRadian(rotation.z);
 }
 
-// Brings an angle into -pi..pi. Inlined in 0x80196548, also out of line at 0x800133B0.
+// Brings an angle into -pi..pi. Inlined in chr::ControlThrustForCocoon::Execute, also out of line at 0x800133B0.
 inline float NormalizeAngle(float angle) {
     angle = fmod(angle, 2 * M_PI);
     if (angle > (float)M_PI) {
@@ -615,7 +617,7 @@ inline Vector3 CatmullRom(const Vector3& a, const Vector3& b, const Vector3& c, 
            2.0f;
 }
 
-// Inlined in 0x80482B54 and Event::ActionColorMatrix::Update (0x80561BD4), the name is descriptive.
+// Inlined in Event::BlendAreaColorMatrix and Event::ActionColorMatrix::Update (0x80561BD4), the name is descriptive.
 inline float Blend(float a, float b, float rateA) {
     return a * rateA + b * (1.0f - rateA);
 }

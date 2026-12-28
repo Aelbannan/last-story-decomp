@@ -280,7 +280,8 @@ void Protector::LoadModel() {
     }
 }
 
-// Inlined in 0x80565068, 0x805657D0 and 0x805659B8; the names of this function and the next are descriptive.
+// Inlined in Protector::ReadModelOptions, ResetEditParam and RestoreParts; the names of this function and
+// the next are descriptive.
 inline void Protector::ResetOptions() {
     mOptions = -1;
     if (mEditParam != 0) {
@@ -295,7 +296,7 @@ inline void Protector::ResetOptions() {
     }
 }
 
-// Inlined in 0x80565068 and 0x805657D0.
+// Inlined in Protector::ReadModelOptions and ResetEditParam.
 inline void Protector::UpdateParts() {
     if (mEditInfo) {
         for (int i = 0; i < mEditInfo->mOptionNum; i++) {

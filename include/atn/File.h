@@ -15,7 +15,7 @@ enum { LANG_NUM = 6 };
 int GetLangType();              // 0x8006BA30, name descriptive: language number
 void SetLanguage(int lang);     // 0x8006BA54, name descriptive: sets it, ignores numbers out of range
 int GetSubLanguage();           // 0x8006BA6C, name descriptive: language number of the voices and of the sound archive
-void SetSubLanguage(int lang);  // 0x8006BA74, name descriptive: sets it
+void SetSubLanguage(int lang);  // 0x8006BA74, name descriptive
 const char* GetLangTypeStr();   // 0x8006BA38: "jp", "en", ...
 
 void ReplaceBackslashes(char* path);  // 0x8006A950, name descriptive: turns \ into /

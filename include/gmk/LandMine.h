@@ -9,7 +9,7 @@
 
 namespace gmk {
 
-// sizeof 0x540 (allocation in 0x80420ADC). Vtable 0x8078E0E8.
+// sizeof 0x540 (allocation in LandMine::SetTask). Vtable 0x8078E0E8.
 // States: 1 off, 2 waits for a player, 3 exploded and waiting to come back.
 class LandMine : public GimmickCommon {
 public:

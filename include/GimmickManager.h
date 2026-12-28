@@ -10,7 +10,7 @@
 
 namespace gmk {
 
-// One row of "/database/gimmick/%s_se.csv", filled by 0x803EE7FC. sizeof 0x4C (0x803EEB38).
+// One row of "/database/gimmick/%s_se.csv", filled by GimmickManager::AddSeTable. sizeof 0x4C (0x803EEB38).
 struct SeTable {
     SeTable()
         : mGimmickId(0),
@@ -25,7 +25,7 @@ struct SeTable {
           mDistance(0) {}
     ~SeTable() {}  // 0x803EDF7C
 
-    // Bits of mFlags, tested in 0x803F1508. The names are descriptive.
+    // Bits of mFlags, tested in GimmickStateCommand::Execute. The names are descriptive.
     enum Flag {
         FLAG_2D = 0x1,          // without a position
         FLAG_LOOP = 0x2,        // stopped with the state
@@ -52,7 +52,7 @@ struct SeTable {
 class CharaTask;
 class GimmickCommon;
 
-// sizeof 0x90 (allocation in 0x803EDFBC). Constructor 0x803EE024, instance pointer 0x8087F4A0.
+// sizeof 0x90 (allocation in GimmickManager::SetTask). Constructor 0x803EE024, instance pointer 0x8087F4A0.
 // The names of the members are descriptive, unless a comment says something else.
 class GimmickManager : public atn::Task {
 public:
@@ -73,13 +73,13 @@ public:
     void LoadSeTable(int mapType, int mapId, int mapSubId);  // 0x803EE5AC
     // 0x803EE7FC, name descriptive, callback of LoadSeTable
     void AddSeTable(const gmk::SeTable& data) { mSeTable.push_back(data); }
-    GimmickCommon* FindGimmick(int id, int no);         // 0x803EEE10, name descriptive, finds a gimmick
+    GimmickCommon* FindGimmick(int id, int no);         // 0x803EEE10, name descriptive
     // 0x803EEE44, name descriptive, debug-menu folder of a gimmick kind
     atn::MindowsFolder* GetMindowsFolder(int kind);
 
     // 0x80279790, name in LastWorld_tools.rso, assigned by elimination
     static GimmickManager* Order() { return instance_; }
-    // inlined in 0x803F1508, descriptive
+    // inlined in GimmickStateCommand::Execute, descriptive
     const atn::SimpleVector<gmk::SeTable>& GetSeTable() const { return mSeTable; }
     GimmickCommon* GetHead() const { return mHead; }  // 0x80279788, inlined in 0x802EB1F4, name descriptive
 

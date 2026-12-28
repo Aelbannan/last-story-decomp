@@ -62,7 +62,7 @@ public:
 
     // The members with a label are read from the parameter file under that name.
     CharaTask* mTarget;             // +0x14D4, target of the current action
-    atn::Vector3 mAttackDirection;  // +0x14D8, direction of the attack
+    atn::Vector3 mAttackDirection;  // +0x14D8
     float mAttackDistance;          // +0x14E4, label "AttackDistance"
     int mSkillId;                   // +0x14E8, label "SkillId"
     int mSwingSkillId;              // +0x14EC, label "SwingSkillId"

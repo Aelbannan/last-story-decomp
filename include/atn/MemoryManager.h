@@ -39,8 +39,8 @@ public:
     unsigned int GetMem2Size() { return mMem2.GetEnd() - mMem2.GetBegin() + 4; }
     unsigned int GetDebugSize() { return mOverflow.GetEnd() - mOverflow.GetBegin() + 4; }
 
-    // Sets the two values that 0x800832AC uses, which is behind the operators new; called around the allocation of many
-    // small arrays. 0x803C5FC4, name descriptive.
+    // Sets the two values that MemoryManager::Alloc uses, which is behind the operators new; called around the
+    // allocation of many small arrays. 0x803C5FC4, name descriptive.
     void SetAllocMode(int mem2First, int align) {
         mMem2First = mem2First;
         mDefaultAlign = align;
@@ -51,8 +51,8 @@ public:
         mDefaultAlign = 0x20;
     }
 
-    void SetUseMutex(int use) { mUseMutex = use; }  // inlined in 0x8050D3EC, the name is descriptive
-    OSMutex* GetMutex() { return mUseMutex != 0 ? &mMutex : 0; }  // inlined in 0x800832AC, the name is descriptive
+    void SetUseMutex(int use) { mUseMutex = use; }  // inlined in CreateDwcHeap, the name is descriptive
+    OSMutex* GetMutex() { return mUseMutex != 0 ? &mMutex : 0; }  // inlined in Alloc, the name is descriptive
 
     int mMem2First;  // +0x00: 0 normal heaps first, 1 MEM2 first
     int mDefaultAlign;  // +0x04, 0x20 if nothing else is set
@@ -71,7 +71,7 @@ public:
     OSMutex mMutex;                  // +0x1B4
 };
 
-// Sets the two values for the time it exists. Used in 0x800BD9C0; the name is descriptive.
+// Sets the two values for the time it exists. Used in RenderManager::Create; the name is descriptive.
 class MemoryScope {
 public:
     MemoryScope(int mem2First, int align);  // 0x80083F50

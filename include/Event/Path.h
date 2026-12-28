@@ -29,7 +29,7 @@ public:
     atn::Vector3 GetPosition(float rate) const;  // 0x80548570, name descriptive: place on the way
     void UpdateCurve();                          // 0x80548760, name descriptive: makes the curve from the points
 
-    // Inlined at 0x8057B0D8; the name is descriptive.
+    // Inlined in ReadPathPoint; the name is descriptive.
     void AddPoint(const Point& point) {
         mPoints.push_back(point);
         UpdateCurve();
@@ -45,12 +45,12 @@ public:
         return -1;
     }
 
-    void SetPathName(const char* text) { mPathName = text; }  // inlined at 0x8057B03C
+    void SetPathName(const char* text) { mPathName = text; }  // inlined in ReadPathName
 
     int mUnk18;                     // +0x18: starts as 1, then a number of the chunk PATH
     String mPathName;               // +0x1C: string of the chunk PANA
     std::vector<Point> mPoints;     // +0x28
-    atn::NaturalCubicCurve mCurve;  // +0x34: made from the points (0x80548760)
+    atn::NaturalCubicCurve mCurve;  // +0x34: made from the points (Event::Path::UpdateCurve)
 };
 }  // namespace Event
 

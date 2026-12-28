@@ -13,7 +13,7 @@ namespace atn {
 struct Cubic {
     Cubic() {}  // 0x8032B314 copies one that has no value
 
-    // Inlined in 0x8032B7F0; the name is descriptive.
+    // Inlined in NaturalCubicCurve::CalcPolynomials; the name is descriptive.
     void Set(float a, float b, float c, float d) {
         mA = a;
         mB = b;
@@ -29,7 +29,8 @@ struct Cubic {
 };
 
 // Natural cubic spline through a list of points, sizeof 0x50. The name is in LastWorld_tools.rso; it is this class by
-// its contents: 0x8032B7F0 makes such a spline, and it holds the only vectors of atn::Cubic. Used by
+// its contents: NaturalCubicCurve::CalcPolynomials makes such a spline, and it holds the only
+// vectors of atn::Cubic. Used by
 // gmk::CharaPathMove, gmk::WindyItem, Event::Actor, 0x8032A9F4, 0x80468B68 and 0x80489D08.
 // Member names without a source in their comment are descriptive.
 class NaturalCubicCurve {
@@ -37,7 +38,7 @@ public:
     // Inlined by the classes that own one.
     NaturalCubicCurve() : mPointNum(0), mLength(0.0f) {}
 
-    // Inlined in 0x80322C68; the name is descriptive.
+    // Inlined in Em403WarLion::Em403WarLion; the name is descriptive.
     void Clear() {
         mPointNum = 0;
         mLength = 0.0f;
@@ -49,7 +50,7 @@ public:
         mLengths.clear();
     }
 
-    // Builds the curve. Inlined twice in 0x80552464.
+    // Builds the curve. Inlined twice in Event::ActionActorPosition::Notify.
     // 0x8032AF90, name descriptive
     void Create(const std::vector<Vector3>& points) { Create(points.size(), &points[0]); }
     void Create(int count, const Vector3* point) {
@@ -158,12 +159,12 @@ public:
     }
 
     int mPointNum;              // +0x00, number of points
-    float mLength;              // +0x04, length
-    Vector3 mFirstPoint;        // +0x08, first point
-    Vector3 mLastPoint;         // +0x14, last point
+    float mLength;              // +0x04
+    Vector3 mFirstPoint;        // +0x08
+    Vector3 mLastPoint;         // +0x14
     std::vector<Cubic> mCurveX;  // +0x20, x of every piece of the curve
-    std::vector<Cubic> mCurveY;  // +0x2C, y
-    std::vector<Cubic> mCurveZ;  // +0x38, z
+    std::vector<Cubic> mCurveY;  // +0x2C
+    std::vector<Cubic> mCurveZ;  // +0x38
     std::vector<float> mLengths;  // +0x44, length of every piece
 };
 

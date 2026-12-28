@@ -130,7 +130,7 @@ ControlThroughRope::ControlThroughRope(CharaTask* owner, const atn::Vector3& sta
     Init(start, end, 0.467f);
 }
 
-// Inlined in 0x801B9128 and 0x801B9598; the name is descriptive.
+// Inlined in ControlDiveIntoWater::ControlDiveIntoWater and Execute; the name is descriptive.
 atn::Vector3 ControlDiveIntoWater::GetBodyPos() const {
     const atn::Matrix3x4* mtx = mOwner->GetModel()->GetNodeMatrix("neck");
     if (mtx == 0) {

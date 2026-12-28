@@ -6,7 +6,7 @@
 
 namespace gmk {
 
-// sizeof 0x500 (allocation in 0x80418198). Vtable 0x8078DBA8.
+// sizeof 0x500 (allocation in Ocean::SetTask). Vtable 0x8078DBA8.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -16,7 +16,7 @@ public:
     struct Wave {
         Wave() : mAmplitude(0.0f), mPeriod(1.0f), mPhase(0.0f) {}
 
-        // Inlined in 0x804186D8, the name is descriptive.
+        // Inlined in Ocean::UpdateWave, the name is descriptive.
         float Calc(float time) const {
             float angle = atn::NormalizeAngle(mPeriod * time + mPhase);
             return mAmplitude * atn::math::Sin(angle);

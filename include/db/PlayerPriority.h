@@ -17,8 +17,8 @@ struct PlayerPriority {
             TYPE_AGI = 5,
             TYPE_SP = 6     // mNumber is a db::wp::SP::mType
         };
-        int mType;    // +0x00, 1 "ATK", 2 "DEF", 3 "MATK", 4 "MDEF", 5 "AGI", 6 a special effect, 0 end
-        int mNumber;  // +0x04, only for type 6, db::wp::SP::mType
+        int mType;    // +0x00
+        int mNumber;  // +0x04, only for TYPE_SP
     };
 
     int mPlayerType;     // +0x00
@@ -28,6 +28,6 @@ struct PlayerPriority {
 // 0x802189EC, name descriptive: reads /boot/player_weapon_priority.csv and player_protector_priority.csv
 void LoadPlayerPriority();
 const PlayerPriority* GetProtectorPriority(int playerType);  // 0x80218BB4, name descriptive: for the armor
-const PlayerPriority* GetWeaponPriority(int playerType);  // 0x80218BC4, name descriptive: for the weapons
+const PlayerPriority* GetWeaponPriority(int playerType);  // 0x80218BC4, name descriptive
 
 #endif  // DB_PLAYERPRIORITY_H

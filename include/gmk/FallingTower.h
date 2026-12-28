@@ -9,7 +9,7 @@
 
 namespace gmk {
 
-// sizeof 0x5E0 (allocation in 0x8040FAC0). Vtable 0x8078D6E8.
+// sizeof 0x5E0 (allocation in FallingTower::SetTask). Vtable 0x8078D6E8.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

@@ -43,7 +43,7 @@ public:
     void ShowButtonHelp(int enable);  // 0x804C38C0, name descriptive: shows or hides the help for the buttons
     int MoveCursor(int count);     // 0x804C4150, name descriptive: moves the cursor, 1 for the A button, 2 for B
     void UpdateList();             // 0x804C4530, name descriptive: input of the list
-    void DrawList();               // 0x804C50C0, name descriptive: draws the list
+    void DrawList();               // 0x804C50C0, name descriptive
     void End();                    // 0x804C5638, name descriptive
 
     int GetState() const { return mState; }                 // inlined in 0x804BD9D4, the name is descriptive

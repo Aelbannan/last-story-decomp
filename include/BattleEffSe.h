@@ -14,7 +14,7 @@ struct BattleEffSeFiles {
 
     void LoadRequest();  // 0x800EF3EC, name descriptive: requests the files
 
-    // The next two are inlined in 0x800EFA18 and 0x800EF91C, the names are descriptive.
+    // The next two are inlined in ChangeBattleEffSeMap and IsLoadingBattleEffSe, the names are descriptive.
     void Release() {
         if (mLoaded != 0) {
             mLoaded = 0;

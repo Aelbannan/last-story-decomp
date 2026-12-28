@@ -63,7 +63,7 @@ struct GameSaveWriteBuffer {
     GameSaveData* GetGameSaveData() { return (GameSaveData*)mData; }
     GameSaveDataHeader* GetGameSaveDataHeader() { return (GameSaveDataHeader*)mHeader; }
 
-    unsigned char mHeader[0xB8];                // +0x00, header
+    unsigned char mHeader[0xB8];                // +0x00
     unsigned char mData[sizeof(GameSaveData)];  // +0xB8, 0x80366454 frees the buffer without the destructor of the data
 };
 
@@ -140,7 +140,7 @@ public:
             STEP_WAIT_CHARAS = 5, STEP_LOAD_BATTLE = 6, STEP_WAIT_BATTLE = 7, STEP_CREATE_SCENE = 8, STEP_WAIT_SCENE = 9
         };
         NextSceneInfo() : mPointId(0), mScene(0), mStep(STEP_NONE), mSaveData(0), mPlayerStatusSave(0) {}
-        int GetStep() const { return mStep; }          // inlined in 0x80368280, the name is descriptive
+        int GetStep() const { return mStep; }          // inlined in GameTask::Execute, the name is descriptive
         bool HasStep() const { return mStep != STEP_NONE; }   // 0x803D7044, weak
         atn::LH_Binary mFile;            // +0x00, flist/%s.flist
         int mMapType;                    // +0x08
@@ -152,7 +152,7 @@ public:
         int mPrevMapSubId;               // +0x20
         int mUnk24;                      // +0x24, never read
         GameScene* mScene;                 // +0x28, the new scene
-        volatile int mStep;              // +0x2C, volatile shows in 0x80368280 and 0x8036B7F4
+        volatile int mStep;              // +0x2C, volatile shows in GameTask::Execute and Draw
         GameSaveData* mSaveData;             // +0x30
         PlayerStatusSaveData* mPlayerStatusSave;      // +0x34
         atn::SimpleVector<unsigned int> mSharedFiles;  // +0x38, CRCs of the names of the files that both scenes use
@@ -186,7 +186,7 @@ public:
     GameTask(atn::Task* parent, const Option& option);                  // 0x803658B8
     static atn::Task* SetTask(atn::Task* parent, const Option& option);  // 0x80365708, return type in the RTTI string
 
-    // Inlined in 0x80183618. The name is descriptive.
+    // Inlined in ChaseManager::SetTarget. The name is descriptive.
     const gs::WarpPoint* FindPoint(int id) { return mScene->FindPoint(id); }
 
     void SetShake(int frame, float x, float y) { mCamera.SetShake(frame, x, y); }
@@ -211,8 +211,8 @@ public:
     void UpdateCamera();                  // 0x8036CC90, name descriptive: per-frame update of the camera
     // 0x8036CFA4, name descriptive: updates the camera, then hides or shows the ceiling of the map
     void UpdateCeiling();
-    void StartActionCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
-    void StartKagenuiCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
+    void StartActionCamera(CharaTask* chara);  // inlined in GameTask::UpdateSpecialAttackCamera, descriptive name
+    void StartKagenuiCamera(CharaTask* chara);  // inlined in GameTask::UpdateSpecialAttackCamera, descriptive name
     void UpdateSpecialAttackCamera();  // 0x8036D2D0, name descriptive: starts and ends the camera of a special attack
     // 0x8036DAF4, name descriptive
     int FindHideWall(GameScene::HideWall* wall, const CharaTask* chara, int onlyFront, int pointNo);
@@ -225,9 +225,9 @@ public:
     GimmickCommon* FindUsableGimmick() const;  // 0x8036E098, name descriptive: gimmick that the player can use, or 0
     bool CanOpenMenu();                   // 0x8036E170, name descriptive: can a menu be opened
     void OpenFieldMenu(int page, int pageParam);  // 0x8036E430; the name is from LastWorld_tools.rso, inferred
-    void OpenCampMenu();                  // 0x8036E494, name descriptive: opens the camp menu
+    void OpenCampMenu();                  // 0x8036E494, name descriptive
     void CloseFieldMenu();                // 0x8036E624; the name is from LastWorld_tools.rso, inferred
-    void OpenShop(int shopType, int shopNo, int town);  // 0x8036E6D4, name descriptive: opens a shop
+    void OpenShop(int shopType, int shopNo, int town);  // 0x8036E6D4, name descriptive
     void CloseShop();                     // 0x8036E89C, name descriptive: closes it
     void OpenSaveLoadMenu(int unused);    // opens the MenuSaveTask
     void CloseSaveMenu();                 // 0x8036E964, name descriptive: closes it
@@ -250,7 +250,7 @@ public:
     // 0x80370B78, name descriptive: fades to a color
     void StartFadeColor(int color, int duration, int start, float depth);
     void StartFadeIn(int duration, int start, float depth);  // 0x80370BD0, name descriptive: fades in again
-    bool IsFadeFinished() const;          // 0x80370C2C, name descriptive: is the fade finished
+    bool IsFadeFinished() const;          // 0x80370C2C, name descriptive
     // 0x80370C6C, name descriptive: asks for the game over, except in multiplayer maps
     void RequestGameOver();
     void StartGameOver();                 // 0x80370CD0, name descriptive: starts the GameOverTask
@@ -264,8 +264,8 @@ public:
     // 0x803729B4, name descriptive: shows the players of the result after a network battle
     void StartMpResultCamera(CharaTask* chara);
     void EndLevelUpView();                // 0x803727DC, name descriptive: ends the display of the members
-    void StartReplay();                   // 0x803731E8, name descriptive: starts the replay
-    void EndReplay();                     // 0x803737C0, name descriptive: ends the replay
+    void StartReplay();                   // 0x803731E8, name descriptive
+    void EndReplay();                     // 0x803737C0, name descriptive
     void UpdateReplay();                  // 0x80373AE8, name descriptive: moves the replay on
     // 0x80373F78, name in LastWorld_tools.rso, likely this one: starts it if it is possible
     void ForceReplay();
@@ -274,7 +274,7 @@ public:
     void StartBirdView(int pointId);  // 0x80374710, name descriptive: bird view of the player or of a point
     void SetBattleState(int state);       // 0x80374964, name descriptive: 0 = a battle starts, else it ends
     void EndBirdView(int notifySound);  // 0x803748E0, name descriptive
-    void StopMotionBlur();                 // inlined in 0x80368280, descriptive name
+    void StopMotionBlur();                 // inlined in GameTask::Execute, descriptive name
     // 0x80371790, name descriptive: calculates and shows the skills that the members have learned
     void StartLevelUpView();
     // 0x80374D64, name descriptive: tutorials for the skills that the members have learned
@@ -287,7 +287,7 @@ public:
     // 0x803754F0, name descriptive: is the current map a dungeon that was entered again
     bool IsRevisitedDungeon();
     bool IsFinishedDungeon(int mapType, int mapNo, int subNo);  // inlined; the name is descriptive
-    void UpdateTasks(int num);  // inlined in 0x80368280, the name is descriptive
+    void UpdateTasks(int num);  // inlined in GameTask::Execute, the name is descriptive
     void UpdateDungeonFinished() {
         mUnk5698 = mIsDungeonFinished = IsFinishedDungeon(mOption.mMapType, mOption.mMapId, mOption.mMapSubId);
     }
@@ -298,7 +298,7 @@ public:
     int GetAdditionalLevel();        // 0x80375D0C, name descriptive: level that the difficulty and the map add
     int IsSlashEnabled() const;      // 0x803761A4, name descriptive: always 1; asked for the slash out of cover
     void StartMotionBlur(int delay, int time);  // 0x80376254, name descriptive
-    void EndTutorial();              // 0x80376568, name descriptive: ends the tutorial
+    void EndTutorial();              // 0x80376568, name descriptive
     void StartAutoSave();            // 0x80376730, name descriptive: starts the automatic save
     bool IsTownMap() const;          // 0x8036823C, name descriptive: a town, or the square at the north gate
     // 0x80373164, name descriptive: passes a hit to mActionCamera
@@ -335,7 +335,7 @@ public:
     static StageSelectData stageSelectData_;  // 0x807C8458
     // Inline; large functions call the weak copies at 0x80121F00 and 0x8013C504. The names are descriptive.
     static GameTask* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
-    // Inlined in 0x803CDCA0, the names are descriptive.
+    // Inlined in GameSoundControl::Execute, the names are descriptive.
     atn::FadeColor* GetFadeColor() { return mFadeColor; }
     atn::FadeCapture* GetFadeCapture() { return mFadeCapture; }
     const Option& GetOption() const { return mOption; }  // inlined in 0x80228AF8, the name is descriptive
@@ -370,13 +370,13 @@ public:
     // +0x10D0, act * 100000 + chapter * 1000 and a step in it, so 405000 is the chapter 5 of the act 4; may only grow
     // (0x80366190). "Chapter" in the debug text and 「チャプター」 in the tables; the name is descriptive.
     int mChapterNo;
-    const db::ChapterTable* mChapterTable;  // +0x10D4, entry found by area and map (0x802085E0)
+    const db::ChapterTable* mChapterTable;  // +0x10D4, entry found by area and map (db::GetChapterTable)
     GameScene* mScene;                        // +0x10D8, current scene
     int mQueryStep;                         // +0x10DC
     GamePauseTask* mGamePauseTask;          // +0x10E0, null in multiplayer maps
     int mGlobalFlag[GLOBAL_FLAG_LAST + 1];      // +0x10E4
     int mLocalFlag[LOCAL_FLAG_LAST + 1];       // +0x50E4
-    int mState;                             // +0x54E4, 0 = normal play, else a step of an event, menu or game over
+    int mState;                             // +0x54E4, STATE_ value
     int mLastState;                         // +0x54E8, 15
     int mStateFrame;                        // +0x54EC
     int mFadeState;                         // +0x54F0, FADE_
@@ -405,8 +405,8 @@ public:
     int mReplayHitFrame;                      // +0x5614, not set by the constructor
     int mHateArrowMode;                       // +0x5618, 2; written to +0x367B0 of BattleTask (0x803748E0)
     int mBirdViewHateArrowMode;               // +0x561C, 2; written to +0x367B0 of BattleTask (0x80374710)
-    atn::FadeColor* mFadeColor;               // +0x5620, created by 0x8006A250
-    atn::FadeCapture* mFadeCapture;           // +0x5624, created by 0x8006A5A8
+    atn::FadeColor* mFadeColor;               // +0x5620, created by atn::FadeColor::SetTask
+    atn::FadeCapture* mFadeCapture;           // +0x5624, created by atn::FadeCapture::SetTask
     PlayerStatusSaveData* mPlayerStatusSave;  // +0x5628, owned
     boost::scoped_ptr<GameSaveWriteBuffer> mSaveBuffer;  // +0x562C
     int mIsUnsaved;                         // +0x5630, 0 after a save was loaded or written, else 1
@@ -421,14 +421,14 @@ public:
     int mEventSkipTime;                     // +0x5654
     float mEventDelay;                      // +0x5658
     int mEventSkipRequest;                  // +0x565C
-    int mIsChased;                          // +0x5660, set when a guard finds a player (0x80182788)
+    int mIsChased;                          // +0x5660, set when a guard finds a player (ChaseManager::FoundPlayer)
     int mUpdateCamera;                      // +0x5664, 1
     int mIsTownReturn;                     // +0x5668, set by ReturnToTown: Kanan is placed at the point 9020
     int mGameOverRequest;                   // +0x566C
     int mUnk5670;                           // +0x5670, value of the global flag 12 after a change of the map, always 0
     int mChargeEnabled;                     // +0x5674, 1
     unsigned char mUnk5678[4];              // +0x5678, never used
-    NewCampTask* mCampTask;                 // +0x567C, created by 0x8052A88C
+    NewCampTask* mCampTask;                 // +0x567C, created by NewCampTask::SetTask
     int mPrevState;                         // +0x5680
     int mOpenMenuRequest;                   // +0x5684
     int mMenuPage;                          // +0x5688, -1
@@ -442,19 +442,19 @@ public:
     atn::RenderConfig::MBlur mSavedMotionBlur;  // +0x56A8, copy of the member of atn::RenderConfig (0x80376254)
     float mSavedBlurFrameStep;              // +0x56CC, copy of mFrameSpeed of atn::RenderConfig
     int mSpecialAttackCameraWait;           // +0x56D0
-    CharaTask* mActionCameraChara;          // +0x56D4 (0x80373164)
+    CharaTask* mActionCameraChara;          // +0x56D4 (GameTask::SetActionCameraHit)
     CharaTask* mActionCameraRequest;  // +0x56D8, set by RequestActionCamera
     atn::LH_Xsca mBattleCameraFile;         // +0x56DC, /camera/battle/cm000_lv000_00.xsca
     int mWarpFrame;                         // +0x56E4
     int mWarpPointId;                       // +0x56E8, -1
-    TutorialTask* mTutorialTask;            // +0x56EC, created by 0x805B9F54
-    TutorialPopup* mTutorialPopup;          // +0x56F0, created by 0x805BC6CC
+    TutorialTask* mTutorialTask;            // +0x56EC, created by TutorialTask::SetTask
+    TutorialPopup* mTutorialPopup;          // +0x56F0, created by TutorialPopup::SetTask
     atn::static_deque<int, 8> mTutorialTaskQueue;  // +0x56F4
     atn::static_deque<int, 8> mTutorialPopupQueue;  // +0x571C, numbers that wait for mTutorialPopup
     unsigned int mPlayTime;                 // +0x5744, time played in frames; also times the sounds of MarketTask
     int mSaveWait;                          // +0x5748, 5 after a save was loaded
     int mRetryCount;                        // +0x574C
-    SelectMember* mSelectMember;            // +0x5750, created by 0x80571630
+    SelectMember* mSelectMember;            // +0x5750, created by SelectMember::SetTask
     int mSelectFlagType;                    // +0x5754
     int mSelectFlagIndex;                   // +0x5758
     atn::FadeColor* mTrialFade;             // +0x575C, fade at the end of the trial time (0x8036A248)

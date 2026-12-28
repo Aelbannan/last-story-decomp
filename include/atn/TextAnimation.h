@@ -55,7 +55,7 @@ public:
 
     void Update();                     // 0x800D9560, name descriptive: next frame
     void FadeOut(int frame);           // 0x800DAA3C, name descriptive: fades all texts out, 0 removes them at once
-    void AddText(const Text& text);  // 0x800DAB68, name descriptive: adds a text
+    void AddText(const Text& text);  // 0x800DAB68, name descriptive
     void ShowAll();                    // 0x800DBC1C, name descriptive: shows all texts completely
     bool IsShownAll();                 // 0x800DBCC8, name descriptive: whether all texts are shown completely
     int GetFade() const { return mFade; }  // inlined in Event::Dialog (0x802291BC, 0x80229414)
@@ -64,9 +64,9 @@ public:
 
 private:
     static Param EffectFade(float rate);   // 0x800D98C8, name descriptive: appears in its place
-    static Param EffectFromLeft(float rate);  // 0x800D98F4, name descriptive: from the left
-    static Param EffectFromRight(float rate);  // 0x800D9918, name descriptive: from the right
-    static Param EffectFromBelow(float rate);  // 0x800D993C, name descriptive: from below
+    static Param EffectFromLeft(float rate);  // 0x800D98F4, name descriptive
+    static Param EffectFromRight(float rate);  // 0x800D9918, name descriptive
+    static Param EffectFromBelow(float rate);  // 0x800D993C, name descriptive
 
     // 0x800D9960, name descriptive: draws the first characters of a text
     void DrawText(const Text& text, int count, int index) const;

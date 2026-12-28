@@ -22,13 +22,13 @@ public:
         };
         LogMessage() : mFrame(0), mColor(-1), mFlags(0), mUnk8C(0) {}  // 0x804787CC
 
-        // Inlined in 0x8047961C; the name is descriptive.
+        // Inlined in LogMessageTask::AddMessage; the name is descriptive.
         bool IsSameText(const wchar_t* text) const {
             return atn::ptr_string_base<wchar_t, 0>(atn::static_string<64, wchar_t>(text).c_str()) == mText.c_str();
         }
 
         int mFrame;                          // +0x00, 0x804788E8: frames since the message was added
-        atn::static_string<64, wchar_t> mText;   // +0x04, text
+        atn::static_string<64, wchar_t> mText;   // +0x04
         unsigned int mColor;                 // +0x84, 0x8047897C: color of the text
         unsigned int mFlags;                 // +0x88, 0x80478988: bit flags, see above
         int mUnk8C;                          // +0x8C, 0x80478990, only set by the constructor

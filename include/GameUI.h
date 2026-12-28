@@ -110,11 +110,11 @@ public:
             mAction = action;
             mGimmickAction = gimmickAction;
         }
-        explicit IconInfo(int action)    // inlined in 0x800E4278
+        explicit IconInfo(int action)    // inlined in BattleCharaTask::ControlButtons
             : mAction(action), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mHasPriority(0),
               mReactionIndex(0) {}
 
-        // Inlined in 0x803E3384; the name is descriptive.
+        // Inlined in GameUI::ClearButtonHelp; the name is descriptive.
         void Clear() {
             mAction = -1;
             mGimmickAction = -1;
@@ -128,7 +128,7 @@ public:
         int mAction;  // +0x00, 6: mGimmickAction is the number of an action
         int mGimmickAction;  // +0x04, index in sGimmickActionIcons
         int mItemNum;  // +0x08, Inventory::GetItemNum of mItem
-        CharaTask* mTarget;  // +0x0C, target
+        CharaTask* mTarget;  // +0x0C
         const db::Item* mItem;   // +0x10, its name is shown
         int mHasPriority;  // +0x14, the action of the help comes before the others of the button
         int mReactionIndex;  // +0x18, index in mReactionOpen, mReactionLoop, mReactionArrow and mReactionShine
@@ -142,7 +142,7 @@ public:
               mTpRate(0.0f), mHPFrame(0), mLifeFrame(0), mIsHPFalling(0), mLastLevel(0), mLastMaxLevel(0),
               mLastLevelGuardCount(0) {}
 
-        // Inlined in 0x803E0D4C; the name is descriptive.
+        // Inlined in GameUI::ClearPlayerInfo; the name is descriptive.
         void Clear() {
             mLastHP = 0;
             mLastMaxHP = 0;
@@ -245,7 +245,7 @@ public:
         };
         AccessPoint() : mType(TYPE_NONE), mPosition(0.0f, 0.0f, 0.0f), mIsSelected(0), mIsFar(0), mAlpha(0.0f) {}
 
-        // Inlined in 0x803CF74C; the name is descriptive.
+        // Inlined in GameUI::ClearCurrentAccessPoint; the name is descriptive.
         void Clear() {
             mType = TYPE_NONE;
             mChara = 0;
@@ -260,7 +260,7 @@ public:
         CharaTask* mChara;       // +0x10
         int mIsSelected;         // +0x14, the player's action starts it, comes before the others
         int mIsFar;              // +0x18, far away
-        float mAlpha;            // +0x1C, alpha
+        float mAlpha;            // +0x1C
     };
 
     // RSO, sizeof 0x20.
@@ -323,13 +323,13 @@ public:
         CharaTask* mChara;  // +0x04
     };
 
-    // Inlined in 0x803E3C78, the name is descriptive.
+    // Inlined in GameUI::AddAccessPoint, the name is descriptive.
     void SetAccessPoint(const AccessPoint& point) {
         mAccessPoint = point;
         mIsAccessPointUsed = 1;
     }
 
-    // Inlined in 0x803D2194 and 0x803D83A8, the name is descriptive.
+    // Inlined in GameUI::StopBattleLayouts and UpdateBattleLayouts, the name is descriptive.
     void FreezeMagicPoints() {
         mMagicPointNum = 0;
         for (int i = 0; i < 10; i++) {
@@ -342,7 +342,7 @@ public:
         }
     }
 
-    // Inlined in 0x803DF648, the name is descriptive: the entry of the character, else the first free one.
+    // Inlined in GameUI::UpdateFriends, the name is descriptive: the entry of the character, else the first free one.
     PlayerInfo* FindFriend(const CharaTask* chara) {
         for (int i = 0; i < 6; i++) {
             if (mFriends[i].mChara == chara) {
@@ -358,7 +358,7 @@ public:
     }
 
     static GameUI* Order();  // 0x80151210, weak: GameUIInline.h; name in LastWorld_tools.rso, assigned by elimination
-    // Inlined in 0x803EAC3C, the names are descriptive.
+    // Inlined in GameVoice::RemoveChara, the names are descriptive.
     CharaTask* GetSpeaker() const { return mSpeaker; }
     void SetSpeaker(CharaTask* speaker) { mSpeaker = speaker; }
     float GetRotateRingSize() const { return mRotateRingSize; }  // inlined in 0x803F53E0, name descriptive
@@ -393,7 +393,7 @@ public:
     }
     void InitMindows();       // 0x803CFC78, name descriptive, fills the debug folder
     void LoadCommonLayouts();  // 0x803D022C, name descriptive, loads the layouts that are always there
-    void LoadBattleLayouts();  // 0x803D0B20, name descriptive, loads the layouts of a battle
+    void LoadBattleLayouts();  // 0x803D0B20, name descriptive
     void ReleaseBattleLayouts();  // 0x803D11B4, name descriptive, releases them
     int IsLoadingLayouts();   // 0x803D1574, name descriptive, is something still loading
     void StopCommonLayouts();  // 0x803D164C, name descriptive, stops the layouts of LoadCommonLayouts
@@ -534,7 +534,7 @@ public:
     float mDamageEffRate;                                     // +0x004C, strength of the effect for damage
     PlayerInfo mPlayer;                                       // +0x0050
     PlayerInfo mFriends[6];                                   // +0x00B0
-    atn::static_vector<PlayerInfo*, 6> mSortedFriends;        // +0x02F0, sorted
+    atn::static_vector<PlayerInfo*, 6> mSortedFriends;        // +0x02F0
     std::vector<OneshotParam> mOneshotParams;                 // +0x030C
     OneshotData mOneshotDatas[6];                             // +0x0318
     atn::D2A_Task* mBossFrame;                                // +0x03D8
@@ -623,7 +623,7 @@ public:
     atn::D2A_Task* mArenaClear;                               // +0x0DC4
     int mIsBattleLoaded;                                      // +0x0DC8, are the layouts of a battle there
     int mOverlookWaitFrame;                                   // +0x0DCC, frames
-    float mCursorAngle;                                       // +0x0DD0, angle of the cursor
+    float mCursorAngle;                                       // +0x0DD0
     atn::Texture mIconMark2;                                  // +0x0DD4
     atn::Texture mIconMark2Shine;                             // +0x0E04
     atn::Texture mIconMark;                                   // +0x0E34
@@ -653,7 +653,7 @@ public:
     int mNewSkillFrame;                                       // +0x1128, frames of mResultNewSkill
     int mIsResultKept;                                        // +0x112C, holds mResultFrame before its end; set each
                                                               // frame by GameActionCamera
-    atn::static_vector<const db::SkillGrowth*, 3> mNewSkills;     // +0x1130, new skills
+    atn::static_vector<const db::SkillGrowth*, 3> mNewSkills;     // +0x1130
     atn::D2A_Task* mWeakpointOpen;                            // +0x1140
     atn::D2A_Task* mWeakpointLoop;                            // +0x1144
     atn::D2A_Task* mWeakpointText;                            // +0x1148
@@ -690,9 +690,9 @@ public:
     atn::D2A_Task* mTownOpen;                                 // +0x262C, ui_shop_town%02d_op
     atn::D2A_Task* mTownOpen2;                                // +0x2630, the same
     atn::D2A_Task* mTownLoop;                                 // +0x2634, ui_shop_town%02d_loop
-    int mTownState;                                           // +0x2638 (0x803A7D94)
+    int mTownState;                                           // +0x2638 (GameEventScript::WaitComShop)
     GameMessageWindow* mMessageWindow;  // +0x263C, messages and answers of the event scripts
-    // +0x2640, texts of the event scripts; if set, event texts also go to 0x803E3BE8
+    // +0x2640, texts of the event scripts; if set, event texts also go to GameUI::OpenMessage
     GameTextMessageWindow* mTextMessageWindow;
     int mIsMapNameShown;                                      // +0x2644, mMapName is shown
     int mMapNameId;                                           // +0x2648, id of the place in mMapName

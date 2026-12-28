@@ -16,8 +16,8 @@ namespace gs {
 struct NpcSetPoint;
 }
 
-// Four-legged form of the last cocoon. sizeof 0x18F8 (operator new in 0x805A5378), constructor 0x8045FAB0, primary
-// vtable 0x8078F980. Numbers behind the offsets are the values set by the constructor.
+// Four-legged form of the last cocoon. sizeof 0x18F8 (operator new in SpecialEnemyBase::CreateEnemy), constructor
+// 0x8045FAB0, primary vtable 0x8078F980. Numbers behind the offsets are the values set by the constructor.
 // Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
 // effect has the name of its file.
 class LastCocoonQuadruped : public EnemyTask {

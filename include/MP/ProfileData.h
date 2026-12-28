@@ -25,7 +25,7 @@ struct ProfileData {
 
     ProfileData() : mId(sCustomDataCrc), mVersion(5), mExp(0), mHelpFlags(0) { memset(mUnk10, 0, sizeof(mUnk10)); }
 
-    // The messages of a new player. Descriptive names; inlined in 0x804ED76C. The order of the two
+    // The messages of a new player. Descriptive names; inlined in MP::CheckUserSetting. The order of the two
     // functions follows from that of their tables (0x807596F0, 0x80759718).
     void SetSecondPage() {
         const int indices[10] = {24, 25, 26, 27, 28, 30, 41, 42, 16, 23};

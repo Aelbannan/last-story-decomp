@@ -6,9 +6,9 @@
 
 namespace atn {
 
-// Bits in a std::vector: its destructor is a level of its own in 0x80239AB8. The name is in LastWorld_tools.rso, whose
-// debug symbols have DynamicBitArray<unsigned long> behind the members of eff::EffTraceInfoAllocator, followed by the
-// vector; the names of the members are descriptive.
+// Bits in a std::vector: its destructor is a level of its own in EffectManager::~EffectManager. The name is in
+// LastWorld_tools.rso, whose debug symbols have DynamicBitArray<unsigned long> behind the members of
+// eff::EffTraceInfoAllocator, followed by the vector; the names of the members are descriptive.
 template <typename T>
 class DynamicBitArray {
 public:

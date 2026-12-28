@@ -13,7 +13,7 @@ class CharaTask;
 
 namespace gmk {
 
-// sizeof 0x138 (allocation in 0x80400728). Vtable 0x8078D130.
+// sizeof 0x138 (allocation in Leaf::SetTask). Vtable 0x8078D130.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

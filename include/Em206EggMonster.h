@@ -52,7 +52,7 @@ public:
 
     void UpdateMaterialColor();                               // 0x802C1FEC, name descriptive: colours of the materials
     void UpdateMove();                                        // 0x802C2BCC, name descriptive: moves and turns
-    void StartNextAction();                                   // 0x802C3154, name descriptive: starts the next action
+    void StartNextAction();                                   // 0x802C3154, name descriptive
     // 0x802C38E4, name descriptive: chooses the next action, -1 for none
     int SelectAction();
     void UpdateWalk();  // 0x802C3EDC, name descriptive
@@ -117,7 +117,7 @@ public:
     int mAttackCount;                 // +0x15C4, 0x802C0ED0
     int mEnemyGroupIndex;             // +0x15C8, 0x802C0CB0
     int mCameraTurnTime;              // +0x15CC, 0x802C0CB4: frames that the camera looks at the weak point
-    atn::Vector2 mLine1Start;         // +0x15D0, x and z of the first point of a line (0x802C69BC)
+    atn::Vector2 mLine1Start;         // +0x15D0, x and z of the first point of a line (Em206EggMonster::IsBetweenLines)
     atn::Vector2 mLine1End;           // +0x15D8, second point of it
     atn::Vector2 mLine2Start;         // +0x15E0, first point of a second line
     atn::Vector2 mLine2End;           // +0x15E8, second point of it

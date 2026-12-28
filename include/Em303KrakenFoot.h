@@ -49,17 +49,17 @@ public:
     float GetCameraShake();
     void SetKraken(Em302Kraken* kraken);    // 0x802E2468, name descriptive: stores mKraken
     void ReadParameter(const char* str, unsigned int len);  // 0x802E2640, name descriptive: reads the csv file
-    void SelectTarget();                    // 0x802E3604, name descriptive: selects the target
+    void SelectTarget();                    // 0x802E3604, name descriptive
     void UpdateMove();                      // 0x802E37DC, name descriptive: moves
     void SelectAction();                    // 0x802E3B24, name descriptive: selects the next action
-    void AppearAtBasePoint();               // 0x802E3D60, name descriptive: appears at the base point
+    void AppearAtBasePoint();               // 0x802E3D60, name descriptive
     void StartCatch(CharaTask* target);     // 0x802E3E38, name descriptive: starts to catch the target
     void UpdateCatch();                     // 0x802E3EE8, name descriptive: catches the target
     void UpdateCarryTarget();               // 0x802E470C, name descriptive: brings the target to the kraken
     void StartSwing();                      // 0x802E4D6C, name descriptive: starts ACTION_MODE_SWING
     void StartPound();                      // 0x802E500C, name descriptive: starts ACTION_MODE_POUND
     void StartStick();                      // 0x802E52AC, name descriptive: starts ACTION_MODE_STICK
-    void StartWaitTime(int time);           // 0x802E554C, name descriptive: waits
+    void StartWaitTime(int time);           // 0x802E554C, name descriptive
     void StartDeath(int type);              // 0x802E55B0, name descriptive: dies
 
     // Inlined in the game; the names are descriptive.
@@ -76,7 +76,7 @@ public:
     atn::LH_Binary mParamFile;          // +0x14B0, constructed at 0x802E215C
     int mUnk14B8;                       // +0x14B8, 0x802E2180, only cleared
     int mActionTimer;                   // +0x14BC, 0x802E2184, frames in this mode
-    int mActionState;                   // +0x14C0, 0x802E2188, step of an attack that the kraken orders (0x802E3B24)
+    int mActionState;                   // +0x14C0, 0x802E2188, step of an attack that the kraken orders (SelectAction)
     int mOrderedActionMode;             // +0x14C4, 0x802E3BA8, mode that the kraken orders
     float mYOffset;                     // +0x14C8, "YOffset" in the csv file
     CharaTask* mTarget;                 // +0x14CC, 0x802E2190
@@ -91,7 +91,7 @@ public:
     int mCatchNotifyFlagKind;       // +0x14F0, "CatchNotifyFlag": 1 for a global flag, 0 for a local flag
     int mCatchNotifyFlag;           // +0x14F4, number of the flag
     atn::EfpFile mBd006Efp;         // +0x14F8, constructed at 0x802E21B8
-    Em302Kraken* mKraken;           // +0x1504, stored by 0x802E2468
+    Em302Kraken* mKraken;           // +0x1504, stored by Em303KrakenFoot::SetKraken
     atn::MindowsScopePtr mMindows;  // +0x1508, destroyed at 0x802E22B8
     int mDebugDisp;                 // +0x150C, debug label "DebugDisp"
 };

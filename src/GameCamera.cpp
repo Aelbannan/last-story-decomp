@@ -50,7 +50,7 @@ static inline float GetBirdViewHeight() {
     return 30.0f;
 }
 
-// Center of the sphere that moves with the bird view, inlined in 0x80390A88. The name is descriptive.
+// Center of the sphere that moves with the bird view, inlined in GameCamera::ControlBirdView. The name is descriptive.
 static inline atn::Vector3 GetBirdViewCenter(const atn::Vector3& position) {
     float radius = Config::instance_->GetCameraRadius();
     atn::Vector3 center = position;
@@ -62,7 +62,7 @@ static inline atn::Vector3 GetBirdViewCenter(const atn::Vector3& position) {
 }
 
 // The stick has left the direction that it had in the last three frames.
-// Inlined in 0x8037F9AC, the name is descriptive.
+// Inlined in GameCamera::UpdateDefault, the name is descriptive.
 static inline bool HasTurned(const atn::Vector2& stick, const atn::Vector2* history) {
     bool turned = false;
     for (int i = 0; i < 3; i++) {
@@ -76,7 +76,7 @@ static inline bool HasTurned(const atn::Vector2& stick, const atn::Vector2* hist
     return turned;
 }
 
-// Inlined in 0x8037F9AC, the name is descriptive.
+// Inlined in GameCamera::UpdateDefault, the name is descriptive.
 static inline int Clamp(int value, int min, int max) {
     int result = value;
     if (value < min) {
@@ -88,7 +88,7 @@ static inline int Clamp(int value, int min, int max) {
     return result;
 }
 
-// Weight of point i of a uniform cubic B-spline at t. Inlined in 0x8037F9AC, the name is descriptive.
+// Weight of point i of a uniform cubic B-spline at t. Inlined in GameCamera::UpdateDefault, the name is descriptive.
 static inline float GetSplineWeight(float t, int i) {
     t = t - i;
     if (t < 0.0f) {
@@ -106,7 +106,7 @@ static inline float GetSplineWeight(float t, int i) {
     return weight;
 }
 
-// Both are inlined in 0x80390A88, the names are descriptive.
+// Both are inlined in GameCamera::ControlBirdView, the names are descriptive.
 static inline bool HasTacViewAreaChara() {
     return TacView::GetInstance() && TacView::GetInstance()->GetAreaChara();
 }
@@ -115,7 +115,7 @@ static inline bool HasAreaChara() {
     return HasTacViewAreaChara() && !TacView::GetInstance()->GetAreaChara()->IsPlayer();
 }
 
-// Attribute of the floor below a position, inlined in 0x80387DE4. The name is descriptive.
+// Attribute of the floor below a position, inlined in GameCamera::UpdateAlwaysBirdView. The name is descriptive.
 static inline int GetFloor(const atn::Vector3& position) {
     int floor = -1;
     atn::Vector3 start = position;

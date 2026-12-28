@@ -46,8 +46,8 @@ public:
     int mLayout;        // +0x04: Layout
     int mState;         // +0x08: State
     int mLoop;          // +0x0C: 1 to loop
-    float mDepth;       // +0x10: depth
-    Vector2 mPosition;  // +0x14: center on the screen (0x805BA938), name descriptive
+    float mDepth;       // +0x10
+    Vector2 mPosition;  // +0x14: center on the screen (TutorialTask::StartPage), name descriptive
     int mEnded;         // +0x1C: 1 once the last frame was reached
 };
 

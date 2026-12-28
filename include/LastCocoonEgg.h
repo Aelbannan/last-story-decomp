@@ -17,8 +17,8 @@ namespace gs {
 struct NpcSetPoint;
 }
 
-// Egg form of the last cocoon. sizeof 0x2A50 (operator new in 0x805A5378), constructor 0x80452F14, primary vtable
-// 0x8078F630. Numbers behind the offsets are the values set by the constructor.
+// Egg form of the last cocoon. sizeof 0x2A50 (operator new in SpecialEnemyBase::CreateEnemy), constructor 0x80452F14,
+// primary vtable 0x8078F630. Numbers behind the offsets are the values set by the constructor.
 // Member names: a word of the csv file, the debug menu or the user data is real, every other name is descriptive. An
 // effect has the name of its file.
 class LastCocoonEgg : public EnemyTask {
@@ -84,11 +84,11 @@ private:
     // The names are descriptive. Functions of an action are called while mActionMode has that number.
     void UpdateIvyModel();                      // 0x80454D4C, name descriptive: updates mIvyModel
     void UpdateMove();                          // 0x80454F08, name descriptive: moves the model
-    void UpdateLightColor();                    // 0x8045531C, name descriptive: color of the light
+    void UpdateLightColor();                    // 0x8045531C, name descriptive
     void UpdateDrain();                         // 0x80455638, name descriptive: takes HP from the players
-    void StartShieldEffect();                   // 0x80455D80, name descriptive: starts the effect of the shield
+    void StartShieldEffect();                   // 0x80455D80, name descriptive
     void SelectTarget();                        // 0x80455E20, name descriptive: chooses the target
-    void StartNextAction();                     // 0x80455F2C, name descriptive: starts the next action
+    void StartNextAction();                     // 0x80455F2C, name descriptive
     void UpdateFilter();                        // inlined in Draw, the name is descriptive
     void UpdateColliCapsule();                  // 0x804560A4, name descriptive: updates the collision
     void UpdateDefaultAction();                 // 0x8045617C, name descriptive: other actions

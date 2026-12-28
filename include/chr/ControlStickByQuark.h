@@ -44,7 +44,7 @@ private:
 
     atn::Vector3 mApproachMove;  // +0x08, movement per frame of the approach
     float mApproachTurn;         // +0x14, turn per frame of the approach
-    CharaTask* mTarget;          // +0x18, target
+    CharaTask* mTarget;          // +0x18
     int mRepeatable;             // +0x1C, can the thrust be repeated
     int mRepeatCount;            // +0x20, how often it was repeated
     int mRewinding;              // +0x24, the motion runs backwards for another thrust
@@ -61,7 +61,7 @@ private:
 
     atn::Vector3 mApproachMove;  // +0x08, movement per frame to the target
     atn::Vector3 mReturnMove;    // +0x14, movement per frame back
-    int mUnk20;                  // +0x20, (size from 0x8016C1E0), never used
+    int mUnk20;                  // +0x20, (size from CharaTask::StartThrustForCrab), never used
 };
 
 // Vtable 0x8077EBA0.
@@ -75,7 +75,7 @@ private:
     void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in Execute, name descriptive
 
     atn::Vector3 mStartPosition;   // +0x08, start of the thrust
-    atn::Vector3 mTargetPosition;  // +0x14, target
+    atn::Vector3 mTargetPosition;  // +0x14
     atn::Vector3 mEndPosition;     // +0x20, position after the thrust
     atn::Vector3 mStartDirection;  // +0x2C, direction at the start of the approach
     atn::Vector3 mEndDirection;    // +0x38, direction at its end
@@ -113,12 +113,12 @@ public:
     virtual int IsHitDone() { return mHitDone; }  // slot 19, 0x801A0418
 
 private:
-    CharaTask* mTarget;           // +0x08, target
+    CharaTask* mTarget;           // +0x08
     int mUnk0C;                   // +0x0C, never used
     atn::Vector3 mPosition;       // +0x10
     atn::Vector3 mGoalPosition;   // +0x1C, goal of the movement
     atn::Vector3 mStartPosition;  // +0x28, start of the movement
-    float mTimer;                 // +0x34, timer
+    float mTimer;                 // +0x34
     bool mHitDone;                // +0x38, set when the hit is done
     bool mReturnStarted;          // +0x39, set when the way back is known
 };
@@ -161,7 +161,7 @@ class ControlStickSwordSp : public ControlBase {
 public:
     virtual int Execute();  // slot 1, 0x80196A98
 
-    int IsEnd() const;  // 0x80196C68, not virtual, called by 0x8015EB2C
+    int IsEnd() const;  // 0x80196C68, not virtual, called by CharaTask::IsControlEnd
 
 private:
     int mUnk08[3];    // +0x08, never used
@@ -228,9 +228,9 @@ public:
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x80199334
 
 private:
-    atn::Vector3 mTargetPosition;  // +0x08, target
-    atn::Vector3 mVelocity;        // +0x14, velocity
-    int mTimer;                    // +0x20, timer
+    atn::Vector3 mTargetPosition;  // +0x08
+    atn::Vector3 mVelocity;        // +0x14
+    int mTimer;                    // +0x20
     int mStep;                     // +0x24, state
     int mRestSwingCount;           // +0x28, swings of the lever left until the owner recovers
     int mRecover;                  // +0x2C, the owner recovers
@@ -283,7 +283,7 @@ public:
 
 private:
     const db::Skill* mSkill;       // +0x08
-    atn::Vector3 mTargetPosition;  // +0x0C, target
+    atn::Vector3 mTargetPosition;  // +0x0C
     atn::Vector3 mDirection;       // +0x18; sizeof 0x24 (operator new before 0x80249AFC)
 };
 
@@ -313,7 +313,7 @@ private:
     atn::Vector3 mPushVelocity;   // +0x10, away from the catcher
     int mHoldStrength;            // +0x1C, how much is left until the owner gets free
     atn::SoundHandle mHoldSound;  // +0x20
-    int mPlaySound;               // +0x24, play a sound
+    int mPlaySound;               // +0x24
 };
 
 // Vtable 0x8077E2B8.
@@ -349,7 +349,7 @@ private:
     int mHoldTime;        // +0x0C, length in frames
     int mTime;            // +0x10, timer
     int mRestSwingCount;  // +0x14, swings of the lever left until the owner gets free
-    int mSkillId;         // +0x18, skill id
+    int mSkillId;         // +0x18
 };
 
 // Vtable 0x8077E150.
@@ -360,7 +360,7 @@ public:
 
 private:
     atn::Vector3 mPosition;  // +0x08
-    atn::Vector3 mVelocity;  // +0x14, velocity
+    atn::Vector3 mVelocity;  // +0x14
     int mUnk20;              // +0x20, timer, never read
 };
 
@@ -375,7 +375,7 @@ private:
     atn::Vector3 mGoalPosition;  // +0x08, position in front of the attacker
     int mRestSwingCount;         // +0x14, swings of the lever left until the owner gets free
     int mDamageTimer;            // +0x18, frames until the next damage
-    CharaTask* mAttacker;        // +0x1C, attacker
+    CharaTask* mAttacker;        // +0x1C
     const db::Skill* mSkill;     // +0x20
 };
 
@@ -401,8 +401,8 @@ public:
 private:
     int mStep;                     // +0x08, state
     int mPressCount;               // +0x0C, counts the button presses
-    atn::Vector3 mStartPosition;   // +0x10, start
-    atn::Vector3 mGoalPosition;    // +0x1C, goal
+    atn::Vector3 mStartPosition;   // +0x10
+    atn::Vector3 mGoalPosition;    // +0x1C
     atn::Vector3 mStartDirection;  // +0x28, direction at the start
     atn::Vector3 mGoalDirection;   // +0x34, direction at the goal
 };
@@ -429,8 +429,8 @@ public:
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019F530
 
 private:
-    atn::Vector3 mPosition;   // +0x08, position
-    atn::Vector3 mDirection;  // +0x14, direction
+    atn::Vector3 mPosition;   // +0x08
+    atn::Vector3 mDirection;  // +0x14
 };
 
 // Vtable 0x8077DE80.
@@ -460,7 +460,7 @@ private:
     atn::Vector3 mDirection;      // +0x08, direction of the laser
     atn::Matrix3x4 mLaserMatrix;  // +0x14
     int mUnk44;                   // +0x44, only set by the constructor
-    float mLength;                // +0x48, length
+    float mLength;                // +0x48
     int mEndRequested;            // +0x4C, end the control
 };
 

@@ -46,7 +46,7 @@ public:
     virtual void Draw();                  // slot 3, 0x8046A90C
     virtual void ChangeState(int state);  // slot 5, 0x8046A980, name descriptive
 
-    // Inlined in 0x80469494, 0x80469650 and 0x80469C64; the names are descriptive.
+    // Inlined in LibraryTask::Execute, Draw and DrawBook; the names are descriptive.
     bool IsEnd() const { return mState == STATE_END; }
     bool IsClosing() const { return mState == STATE_FADE_OUT || mState == STATE_END; }
     int GetFlashL() const { return mFlashL; }

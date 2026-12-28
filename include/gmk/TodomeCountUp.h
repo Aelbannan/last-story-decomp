@@ -10,7 +10,7 @@ class CharaTask;
 
 namespace gmk {
 
-// sizeof 0x2118 (allocation in 0x8042F0B4). Vtable 0x8078EB70.
+// sizeof 0x2118 (allocation in TodomeCountUp::SetTask). Vtable 0x8078EB70.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.

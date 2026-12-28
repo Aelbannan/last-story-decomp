@@ -12,7 +12,7 @@
 
 namespace gmk {
 
-// sizeof 0x2348 (allocation in 0x80412AFC). Vtable 0x8078D8B0.
+// sizeof 0x2348 (allocation in MotionObject::SetTask). Vtable 0x8078D8B0.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -52,7 +52,7 @@ public:
         }
 
         atn::ColliObject* mObject;          // +0x00, owned, csv COLLI_OBJECT
-        const atn::Matrix3x4* mNodeMatrix;  // +0x04, node matrix
+        const atn::Matrix3x4* mNodeMatrix;  // +0x04
         TargetColli* mColli;                // +0x08, owned, csv TARGET_COLLI
     };
 

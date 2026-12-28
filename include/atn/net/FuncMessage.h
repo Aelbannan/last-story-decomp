@@ -46,7 +46,7 @@ public:
     // Name descriptive.
     virtual bool IsSameKey(const FuncMessageRecord* record, const FuncMessagePayload* payload) const { return true; }
 
-    // The id as FuncMessageRecord has it. Inlined in 0x8050E098, the name is descriptive.
+    // The id as FuncMessageRecord has it. Inlined in net::PacketPack::AddMessage, the name is descriptive.
     unsigned char GetRecordId() const { return GetMessageIndex(); }
 };
 

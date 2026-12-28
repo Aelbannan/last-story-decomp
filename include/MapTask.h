@@ -60,7 +60,7 @@ public:
     int GetMapId() const { return mId; }  // 0x803EFDA4
     int GetMapSubId() const { return mSubId; }
 
-    void SetBox(const atn::AABB& box) { mBox = box; }  // inlined in 0x80424254, name descriptive
+    void SetBox(const atn::AABB& box) { mBox = box; }  // inlined in gmk::RotaryRoom::Query, name descriptive
 
     // Area that is in use: during a change the mix of two, else that of mAreaIndex. Descriptive name.
     MapPartsArea* GetCurrentArea() const {
@@ -109,8 +109,8 @@ public:
     void ChangeArea(int index, float blend, float speed);     // 0x804A0F58, name descriptive
     bool IsAreaBlendEnd() const { return mAreaBlend >= 1.0f; }  // inlined in 0x805363F8, the name is descriptive
     void UpdateArea();                                        // 0x804A0F80, name descriptive: mixes two areas
-    void LoadAreaFromFlags();                                 // 0x804A1C4C, name descriptive: from the flags
-    void SaveAreaToFlags();                                   // 0x804A1D2C, name descriptive: to the flags
+    void LoadAreaFromFlags();                                 // 0x804A1C4C, name descriptive
+    void SaveAreaToFlags();                                   // 0x804A1D2C, name descriptive
 
     // Listener of the debug menu entry "Enable".
     static void OnChangeEnable(void* listener, void* value);  // 0x8049D264, name descriptive
@@ -120,13 +120,13 @@ public:
     void DeleteParts(MapPartsBase* part);
 
     // Weak functions in the game, the names are descriptive.
-    // inlined in 0x803C1CAC; the name is descriptive
+    // inlined in GameScene::UpdateCameraBox; the name is descriptive
     bool IsCameraIdChanged() const { return mCameraId != mDefaultCameraId; }
     int GetCameraId() const { return mCameraId; }                   // 0x80339F7C
     void SetDefaultCameraId(int cameraId) { mDefaultCameraId = cameraId; }  // 0x80339F84
-    int IsRenderLocked() const { return mIsRenderLocked; }          // inlined in 0x8049DEE4; the name is descriptive
+    int IsRenderLocked() const { return mIsRenderLocked; }          // inlined in Query; the name is descriptive
 
-    int mType;                                       // +0x048: 0 wd, 1 tw, 2 dg, 3 and 4 mp
+    int mType;                                       // +0x048
     int mId;                                         // +0x04C
     int mSubId;                                      // +0x050
     const db::MapIDTable* mMapIdTable;               // +0x054: 0 if there is none

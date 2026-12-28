@@ -12,7 +12,7 @@ class CharaTask;
 
 namespace gmk {
 
-// sizeof 0x648 (allocation in 0x8040D1D0). Vtable 0x8078D500.
+// sizeof 0x648 (allocation in ChickenManager::SetTask). Vtable 0x8078D500.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -59,8 +59,8 @@ public:
         int mState;                  // +0x424, STATE_ value
         int mTryNum;                 // +0x428, how often it is placed again when it is too near to another one, 3
         int mNearTime;               // +0x42C, frames that a character was near
-        bool mMotionStarted;         // +0x430, is the motion started
-        bool mIsPlaced;              // +0x431, is it placed
+        bool mMotionStarted;         // +0x430
+        bool mIsPlaced;              // +0x431
         unsigned char mUnk432[2];    // +0x432, never used
     };
 

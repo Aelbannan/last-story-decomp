@@ -16,8 +16,8 @@ public:
     virtual int Execute();  // slot 1, 0x801ACA74
 
 private:
-    atn::Vector3 mRotation;  // +0x08, rotation
-    float mTimer;            // +0x14, timer
+    atn::Vector3 mRotation;  // +0x08
+    float mTimer;            // +0x14
 };
 
 // Vtable 0x80780008.
@@ -27,9 +27,9 @@ public:
     virtual int Execute();  // slot 1, 0x801ACE88
 
 private:
-    atn::Vector3 mRotation;  // +0x08, rotation
+    atn::Vector3 mRotation;  // +0x08
     CharaTask* mUnk14;       // +0x14, attacker, only set by the constructor
-    float mTimer;            // +0x18, timer
+    float mTimer;            // +0x18
 };
 
 // Vtable 0x8077FF90.
@@ -39,10 +39,10 @@ public:
     virtual int Execute();  // slot 1, 0x801AD2B4
 
 private:
-    atn::Vector3 mRotation;  // +0x08, rotation
+    atn::Vector3 mRotation;  // +0x08
 };
 
-// Vtable 0x8077FF18. sizeof 0x40 (operator new in 0x8018F254).
+// Vtable 0x8077FF18. sizeof 0x40 (operator new in ControlCdnStone::GetNextFunc).
 class ControlKnockdown : public ControlBase {
 public:
     // Values of mStep. Names descriptive.
@@ -52,12 +52,12 @@ public:
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AE4E8
     virtual void Cancel();  // slot 5, 0x801AE6D4
     
-    int IsEnd() const;  // 0x801AE41C, not virtual, called by 0x8015EB2C
+    int IsEnd() const;  // 0x801AE41C, not virtual, called by CharaTask::IsControlEnd
     // inlined at 0x80353908
     void SetNextFunction(const boost::function<void()>& function) { mNextFunction = function; }
 
 private:
-    atn::Vector3 mRotation;                 // +0x08, rotation
+    atn::Vector3 mRotation;                 // +0x08
     int mStepFrame;                         // +0x14, frames in this step
     int mStep;                              // +0x18, STEP_
     float mPushEndFrame;                    // +0x1C, the owner's mPushVelocity is cleared after this motion frame
@@ -84,7 +84,7 @@ public:
     virtual void UpdateMotionCallback();  // slot 14, 0x801AEF54
 
 private:
-    int mTimer;  // +0x08, timer
+    int mTimer;  // +0x08
 };
 
 // Vtable 0x8077FDB0.
@@ -107,7 +107,7 @@ public:
     ControlFallDead(CharaTask* owner, const atn::Vector3& newRotation);  // 0x801AF264
     virtual int Execute();  // slot 1, 0x801AF484
     
-    int IsEnd() const;  // 0x801AF81C, not virtual, called by 0x8015EB2C
+    int IsEnd() const;  // 0x801AF81C, not virtual, called by CharaTask::IsControlEnd
 
 private:
     int mStep;                   // +0x08, STEP_
@@ -133,11 +133,11 @@ public:
     virtual int Execute();  // slot 1, 0x801AFF1C
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801B0300
     
-    int IsEnd() const;  // 0x801B0260, not virtual, called by 0x8015EB2C
+    int IsEnd() const;  // 0x801B0260, not virtual, called by CharaTask::IsControlEnd
 
 private:
     atn::Vector3 mPushVelocity;  // +0x08, only set if the type is 11: moves the owner from motion frame 30 to 54
-    atn::Vector3 mRotation;      // +0x14, rotation
+    atn::Vector3 mRotation;      // +0x14
     int mKind;                   // +0x20, type, 9 to 12
 };
 

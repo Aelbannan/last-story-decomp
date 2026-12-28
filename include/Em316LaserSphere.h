@@ -44,11 +44,11 @@ public:
 
     // The names are descriptive.
     void CountPlayerSpheres();  // 0x803176D0, name descriptive: numbers and counts the spheres of every owner player
-    void SelectTarget();  // 0x80317EA0, name descriptive: selects the target
+    void SelectTarget();  // 0x80317EA0, name descriptive
     void SelectAction();  // 0x80317EF8, name descriptive: decides the next action
     void UpdateColliCapsule();  // 0x80318594, name descriptive: updates the collision capsule
     atn::Vector3 GetSpinePosition(CharaTask* chara);  // 0x80318648, name descriptive: position of the node "spine1"
-    void TurnToTarget();                         // 0x80318720, name descriptive: turns to the target
+    void TurnToTarget();                         // 0x80318720, name descriptive
     // 0x80318A30, name descriptive: first player that attacks the sphere; it moves away from him
     PlayerTask* FindAttackingPlayer();
     bool IsAttackedByPlayer(PlayerTask* player);  // 0x80318AA4, name descriptive: does this player attack the sphere
@@ -69,7 +69,7 @@ public:
     void StartMove();                                           // mode 7
     void StartCharge();                                         // mode 8, before the laser
     void StartStagger();                                        // mode 12, after some skills
-    bool Move();  // inlined in 0x80319384
+    bool Move();  // inlined in Em316LaserSphere::UpdateMoveBetween
     void SetLaserWait();
     int GetTurnSide(CharaTask* chara);
     atn::Vector3 GetMovePosition(CharaTask* chara);

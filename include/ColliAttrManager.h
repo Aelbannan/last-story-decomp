@@ -13,7 +13,7 @@
 class CharaTask;
 
 // Effects and sounds played by characters according to the collision attribute they stand on.
-// sizeof 0x68 (allocation in 0x801839FC). Primary vtable 0x8077CC50, instance pointer 0x8087F0A0.
+// sizeof 0x68 (allocation in ColliAttrManager::SetTask). Primary vtable 0x8077CC50, instance pointer 0x8087F0A0.
 //
 // SetTask, CreateColliAttrListFromMapID, ColliAttrData and instance_ are RSO names. The other
 // method and member names are descriptive.

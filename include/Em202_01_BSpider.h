@@ -64,13 +64,13 @@ public:
     unsigned char mUnk14CC[0x4];          // +0x14CC, never used
     int mNeedleState;                     // +0x14D0, state of the needle attack
     unsigned char mUnk14D4[0x4];          // +0x14D4, never used
-    int mAfterTurnAction;                 // +0x14D8, action after the turn
-    int mTurnProgress;                    // +0x14DC, progress of the turn
+    int mAfterTurnAction;                 // +0x14D8
+    int mTurnProgress;                    // +0x14DC
     float mTurnStartRotation;             // +0x14E0, rotation at the start of the turn
     float mTurnEndRotation;               // +0x14E4, rotation at the end of the turn
-    CharaTask* mTurnTarget;               // +0x14E8, target of the turn
+    CharaTask* mTurnTarget;               // +0x14E8
     int mUnk14EC;                         // +0x14EC, 0x8026FC6C, only set by the constructor
-    atn::Color mBodyColor;                // +0x14F0, color of the body
+    atn::Color mBodyColor;                // +0x14F0
     atn::EffFile mSk002bEff;              // +0x1500, constructed at 0x8026FC80
     atn::EfpFile mUc001Efp;               // +0x150C, constructed at 0x8026FC88
     atn::EfpFile mSk002dEfp;              // +0x1518, constructed at 0x8026FC90

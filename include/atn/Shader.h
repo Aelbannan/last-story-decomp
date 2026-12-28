@@ -11,7 +11,7 @@ namespace atn {
 class LH_Model;
 class MindowsFolder;
 
-// sizeof 0x14 (allocated in 0x8008BD10). The name is in LastWorld_tools.rso.
+// sizeof 0x14 (allocated in ModelBase::CreateMaterials). The name is in LastWorld_tools.rso.
 class Shader {
 public:
     Shader(LH_Model* model, const MaterialChunk* chunk);  // 0x800C41D0
@@ -37,12 +37,13 @@ public:
         MaterialTexture* mDefault;    // +0x08: used if the material has none
     };
 
-    SimpleArray<Slot> mSlots;     // +0x00: sorted by type (0x800C4444)
+    SimpleArray<Slot> mSlots;     // +0x00: sorted by type (std::sort)
     SimpleArray<int> mSlotNo;     // +0x08: slot of each texture of the chunk
     const MaterialChunk* mChunk;  // +0x10
 };
 
-// Shaders for the levels of detail, sizeof 0x10 (allocated in 0x8008BD10). The name is in LastWorld_tools.rso.
+// Shaders for the levels of detail, sizeof 0x10 (allocated in ModelBase::CreateMaterials). The name
+// is in LastWorld_tools.rso.
 class ShaderLod {
 public:
     struct Entry {

@@ -25,7 +25,7 @@ public:
     virtual void Close();                // slot 8, 0x80512C80
     virtual int IsLoading();             // slot 17, 0x80512B18
 
-    void StartPageEffects(int pageNo);           // 0x80512C94, name descriptive, starts the effects of a page
+    void StartPageEffects(int pageNo);           // 0x80512C94, name descriptive
     void StartBack(int backType, int pageNo);    // 0x80513024, name descriptive
 
     // 0x805128C4. Named like the creators in LastWorld_tools.rso.

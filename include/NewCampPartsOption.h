@@ -74,7 +74,7 @@ public:
             }
             return false;
         }
-        atn::D3AnimeInstance* GetAnime() const { return mAnime; }  // inlined in 0x80524C00, name descriptive
+        atn::D3AnimeInstance* GetAnime() const { return mAnime; }  // inlined in SetLayoutVisible, name descriptive
         // The registers of Draw (0x805243A0) show two getters; the names are descriptive.
         int IsEnabled() const { return mIsEnabled; }
         int IsShown() const { return mIsShown; }
@@ -137,9 +137,9 @@ public:
     virtual void ResetFrameOn();                       // slot 16, 0x8052624C
     virtual int IsLoading();                           // slot 17, 0x80522878
 
-    void ReadCommandNames();               // 0x8052293C, name descriptive: reads the names of the commands
+    void ReadCommandNames();               // 0x8052293C, name descriptive
     void ExchangeCommandNames();           // 0x80522DDC, name descriptive: exchanges the names of exchanged commands
-    void SetCommandNames(int setting);     // inlined in 0x805233FC, the name is descriptive
+    void SetCommandNames(int setting);     // inlined in NewCampPartsOption::Draw, the name is descriptive
     void SaveSettings();                   // 0x805251D0, name descriptive: stores the settings in the SetConfig
     void LoadSettings();                   // 0x8052549C, name descriptive: reads the settings from the SetConfig
     void SetState(int state, int isLast);  // 0x805256C8, isLast puts the cursor on the last item
@@ -147,8 +147,8 @@ public:
     // 0x80525A0C, name descriptive: moves through the items of a page and changes them
     void UpdateItems(int num, int first);
     void UpdateCommand();                  // 0x80525F0C, name descriptive: STATE_COMMAND
-    void UpdateDefault();                  // STATE_DEFAULT; inlined in 0x80524E84, the name is descriptive
-    void CheckDefault();                   // asks for the defaults; inlined in 0x80524E84, the name is descriptive
+    void UpdateDefault();                  // STATE_DEFAULT; inlined in ExecutePage, the name is descriptive
+    void CheckDefault();                   // asks for the defaults; inlined in ExecutePage, the name is descriptive
 
 private:
     // Inlined; the names are descriptive.
@@ -173,7 +173,7 @@ private:
     int mItemIndex;                               // +0xE4, current item
     int mPage;                                    // +0xE8, current page
     unsigned char mUnkEC[0x4];                    // +0xEC, never used
-    Page mPages[PAGE_NUM];                        // +0xF0, the pages
+    Page mPages[PAGE_NUM];                        // +0xF0
     atn::D3Anime* mControllerCursor;              // +0x138, /data/d2anime/option_controller_cursor.d2a
     atn::D3Anime* mControllers[LAYOUT_NUM];       // +0x13C, /data/d2anime/option_controller0.d2a
     atn::D3Anime* mControllerDives[LAYOUT_NUM];   // +0x144, /data/d2anime/option_controller0_dive.d2a
@@ -188,7 +188,7 @@ private:
     atn::D2A_Task* mStatusSelect;                 // +0x17C, /data/d2anime/status_select.d2a
     float mArrow;                                 // +0x180, lights an arrow of +0x17C, 0 at the end
     atn::LH_Binary mControllerInfoFile;           // +0x184, names of the commands
-    atn::static_vector<CommandName, 18> mCommandNames;                // +0x18C, names of the commands
+    atn::static_vector<CommandName, 18> mCommandNames;                // +0x18C
     atn::Vector3 mMoveOffset;                     // +0x14B0, debug label "MoveOffset"
     unsigned char mUnk14BC[0x4];                  // +0x14BC, never used
 };

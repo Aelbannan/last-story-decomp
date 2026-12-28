@@ -8,8 +8,8 @@
 
 namespace atn {
 
-// Reads an XML text from the front to the back, one part after the other, sizeof 0x12C. 0x802438D4 reads an .efp file
-// with it. The names of the class, the methods and the members are descriptive.
+// Reads an XML text from the front to the back, one part after the other, sizeof 0x12C. EfpCore::Parse reads an .efp
+// file with it. The names of the class, the methods and the members are descriptive.
 class XmlReader {
 public:
     enum Type {

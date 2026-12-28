@@ -57,7 +57,7 @@ public:
     void SetLineSpace(const char* name, float value);  // 0x801F4DDC, name descriptive
     void SetMaskTexture(const char* name, const char* texture);  // 0x801F4E30, name descriptive
     D2ARect GetRect(unsigned int crc);  // 0x801F4E8C, name descriptive, placement of the part
-    Color GetColor(unsigned int crc);  // 0x801F4F08, name descriptive, its color
+    Color GetColor(unsigned int crc);  // 0x801F4F08, name descriptive
     // 0x801F4F84, name descriptive: both, with the other results of D2A_Common::CalcPlacement
     void GetPlacement(unsigned int crc, D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform);
 
@@ -69,8 +69,8 @@ public:
             task->SetLoop(loop);
         }
     }
-    // Stops a layout at a frame, usually the first one; the counterpart of Play, inlined in 0x804ACAF8, 0x804C9360 and
-    // 0x804C21E4. The name is descriptive.
+    // Stops a layout at a frame, usually the first one; the counterpart of Play, inlined in MP::D2ACommonDialog::Close,
+    // MP::D2AMpMenuSetMessage::EndPrevState and 0x804C21E4. The name is descriptive.
     static void Stop(D2A_Task* task, float timer = 0.0f) {
         if (task != 0) {
             task->SetTaskPause(1);
@@ -78,22 +78,22 @@ public:
             task->SetTimer(timer);
         }
     }
-    // Inlined in 0x8051D868 and 0x80521D48; the names are descriptive.
+    // Inlined in NewCampPartsMapSelect::Draw and ResetFrameOn; the names are descriptive.
     void SetVariableFloat(const char* name, float value) { mData.mVars.SetVariableFloat(name, value); }
     // Weak at 0x803D6EF0, the name is descriptive.
     d2a::VarFloat* GetVariableFloat(const char* name) { return mData.mVars.GetVariableFloat(name); }
-    // Inlined in 0x804B1528 and 0x804CDBFC, the names are descriptive.
+    // Inlined in MP::D2AMpMenu::UpdateMatch and MP::D2AMpMenuSetRule::Query, the names are descriptive.
     d2a::VarString* GetVariableString(const char* name) { return mData.mVars.GetVariableString(name); }
     d2a::VarPos* GetVariablePos(const char* name) { return mData.mVars.GetVariablePos(name); }
     d2a::VarManager& GetVars() { return mData.mVars; }
-    // Inlined in 0x801D19F0, the first one is weak at 0x803D70B4; the names are descriptive.
+    // Inlined in CosEditProtector::DrawContents, the first one is weak at 0x803D70B4; the names are descriptive.
     void SetVariableString(const char* name, const wchar_t* text) { mData.mVars.SetVariableString(name, text); }
     void SetVariableColor(const char* name, float value, int index) {
         mData.mVars.SetVariableColor(name, value, index);
     }
     void SetVariableInt(const char* name, int value) { mData.mVars.SetVariableInt(name, value); }
     D2ARect GetRect(const char* name) { return GetRect(atn::crc32(name)); }
-    // The same as 0x801F4F84 for a name. Inlined in 0x805363F8, the name is descriptive.
+    // The same as 0x801F4F84 for a name. Inlined in NewTitleTask::Draw, the name is descriptive.
     void GetPlacement(const char* name, D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform) {
         GetPlacement(atn::crc32(name), rect, color, param, transform);
     }
@@ -112,12 +112,12 @@ public:
     float GetTimerStep() const { return mTimerStep; }
     void SetTimerStep(float step) { mTimerStep = step; }
     void SetLoop(int loop) { mLoop = loop; }
-    void SetPlaying(int playing) { mPlaying = playing; }  // inlined in 0x802C85B0, name descriptive
-    void SetLayer(int value) { mLayer = value; }        // inlined in 0x804A5E40
+    void SetPlaying(int playing) { mPlaying = playing; }  // inlined in Em208Queen::Draw, name descriptive
+    void SetLayer(int value) { mLayer = value; }        // inlined in MenuCommonTask::AddButtonHint
     float GetLastFrame() const { return mData.mLastFrame; }
     void SetTimerEnd() { mTimer = GetLastFrame(); }  // 0x803D213C, name descriptive, goes to the end
     void SetVisible(int visible) { mVisible = visible; }  // inlined in 0x803D022C, the name is descriptive
-    bool IsFinished() const {  // inlined in 0x8058D45C, the name is descriptive
+    bool IsFinished() const {  // inlined in ShopUpGrade::DrawUpgradePage, the name is descriptive
         float last = mData.mLastFrame;
         return mTimer >= last;
     }

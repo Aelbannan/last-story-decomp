@@ -47,7 +47,7 @@ public:
     void UpdateList();                    // 0x804B79F4, name descriptive: input of the list
     void UpdateQuestion();                // 0x804B7F88, name descriptive: input of the question
     void UpdateKey();                     // 0x804B83F4, name descriptive: input of the key
-    void DrawList();                      // 0x804B8C54, name descriptive: draws the list
+    void DrawList();                      // 0x804B8C54, name descriptive
     void DrawListClosing();               // 0x804B8E14, name descriptive: draws the list while it closes
     void SetRows();                       // 0x804B9014, name descriptive: fills the lines of the list
     void SetOnlineStates();               // 0x804B9694, name descriptive: shows who is online
@@ -56,7 +56,7 @@ public:
     bool DeleteFriend(wchar_t* message);  // 0x804B9B68, name descriptive: deletes the selected friend
     void End();                           // 0x804B9D40, name descriptive
 
-    int GetState() const { return mState; }  // inlined in 0x804B0F58 and 0x804B2C20
+    int GetState() const { return mState; }  // inlined in MP::D2AMpMenu::Execute and Draw
 
 private:
     enum {

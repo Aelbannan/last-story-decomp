@@ -101,7 +101,7 @@ public:
     float GetTargetAngle(const atn::Vector3& target) const;
     const atn::Vector3& GetHomePosition() const { return mHomePosition; }
 
-    CharaTask* mTarget;                      // +0x14B0, the target
+    CharaTask* mTarget;                      // +0x14B0
     CharaTask* mThrustPlayer;                // +0x14B4, the player of action mode 24
     int mActionState;                        // +0x14B8, step of the action
     int mMoveTime;                           // +0x14BC, "MoveTime"
@@ -109,7 +109,7 @@ public:
     int mHalfHPState;                        // +0x14C4, 1, 3 after half of the maximum HP was lost
     int mCatchDamage;                        // +0x14C8, damage while a player is caught
     int mAttackCount;                        // +0x14CC, number of bites, catches and presses
-    int mDamageSum;                          // +0x14D0, sum of the damage
+    int mDamageSum;                          // +0x14D0
     int mFirstTacklePointIndex;              // +0x14D4, first index in mTacklePoint
     int mTacklePointIndex;                   // +0x14D8, index in mTacklePoint, -1 for mHomePosition
     float mSpinTackleHpRate;                 // +0x14DC, "SpinTackleHpRate"
@@ -117,7 +117,7 @@ public:
     int mSpinTackleMax;                      // +0x14E4, "SpinTackleMax"
     int mSpinCountSinceTackle;               // +0x14E8, number of other spins since the last spin tackle
     int mSpinTackleInterval;                 // +0x14EC, "SpinTackleInterval"
-    int mSpinTackleRound;                    // +0x14F0, rounds of the spin tackle
+    int mSpinTackleRound;                    // +0x14F0
     int mAttackType;                         // +0x14F4, kind of attack, 1 to 7
     int mAfterSpinAction;                    // +0x14F8, what follows action mode 15
     atn::EfpFile mSk015aEfp;                 // +0x14FC, ef_sk015a
@@ -125,7 +125,7 @@ public:
     atn::EfpFile mSk008dEfp;                 // +0x1514, ef_sk008d
     atn::EfpFile mUc011Efp;                  // +0x1520, ef_uc011
     atn::EfpFile mCm009Efp;                  // +0x152C, ef_cm009
-    atn::SoundHandle mSpinSound;             // +0x1538, sound of the spin
+    atn::SoundHandle mSpinSound;             // +0x1538
     atn::static_vector<const gs::WarpPoint*, 16> mTacklePoint;  // +0x153C, "TacklePoint"
     atn::static_vector<const gs::WarpPoint*, 16> mSpinPoint;    // +0x1580, "SpinPoint"
     atn::Vector3 mHomePosition;              // +0x15C4, position of the first spin point
@@ -139,7 +139,7 @@ public:
     atn::Color mDefaultShellColor;           // +0x15F4, first color of the material em204_koura
     atn::Color mShellColor;                  // +0x1604, color of the material em204_koura
     atn::Matrix3x4 mCatchMatrix;             // +0x1614, node "catchpoint" without the scale
-    CharaTask* mCaughtPlayer;                // +0x1644, the caught player
+    CharaTask* mCaughtPlayer;                // +0x1644
     int mStaggerHitCount;                    // +0x1648, starts at 1, raised when a player hits the staggered enemy
     int mStaggTime;                          // +0x164C, "StaggTime"
     int mReleaseDamage;                      // +0x1650, "ReleaseDamage"
@@ -155,11 +155,11 @@ public:
     int mStunFlag;                           // +0x1680, "StunFlag", local flag
     int mThrustFlag;                         // +0x1684, "ThrustFlag", local flag
     int mHintFlag;                           // +0x1688, "HintFlag", local flag
-    atn::ColliCapsule mLeftArmCapsule;       // +0x168C, left arm
-    atn::ColliCapsule mRightArmCapsule;      // +0x16E4, right arm
-    atn::ColliCapsule mLeftLegCapsule;       // +0x173C, left leg
-    atn::ColliCapsule mRightLegCapsule;      // +0x1794, right leg
-    atn::ColliCapsule mTailCapsule;          // +0x17EC, tail
+    atn::ColliCapsule mLeftArmCapsule;       // +0x168C
+    atn::ColliCapsule mRightArmCapsule;      // +0x16E4
+    atn::ColliCapsule mLeftLegCapsule;       // +0x173C
+    atn::ColliCapsule mRightLegCapsule;      // +0x1794
+    atn::ColliCapsule mTailCapsule;          // +0x17EC
     atn::LH_Binary mParamFile;               // +0x1844, the text file
     atn::MindowsScopePtr mMindows;           // +0x184C, folder "em204"
     int mDebugDisp;                          // +0x1850, debug label "DebugDisp"

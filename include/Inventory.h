@@ -42,7 +42,7 @@ public:
         int mId;                // +0x00, -1: no item
         int mNum;               // +0x04
         unsigned short mOrder;  // +0x08, 0 for the item that came last
-        unsigned int mFlags;    // +0x0C, 1: has been appraised once (0x804439FC)
+        unsigned int mFlags;    // +0x0C, 1: has been appraised once (Inventory::AddItem)
     };
 
     // The same in the save data, sizeof 8. RSO.
@@ -68,19 +68,20 @@ public:
         int mBonus;  // +0x04, the part that depends on the enemy
     };
 
-    // What one member has got, sizeof 0x90. Filled by 0x80449ABC. RSO: the element of its only static_vector<, 8>.
+    // What one member has got, sizeof 0x90. Filled by Inventory::GiveExp. RSO: the element of its
+    // only static_vector<, 8>.
     struct CharaExpData {
         CharaExpData() : mPlayer(0), mBaseExp(0), mBonusExp(0), mExp(0), mLevelUpNum(0) {}
 
         PlayerTask* mPlayer;  // +0x00
-        CharaGrowth mGrowth;  // +0x04, filled by 0x8013354C
+        CharaGrowth mGrowth;  // +0x04, filled by CharaStatus::AddExp
         int mBaseExp;         // +0x80, share of Inventory::mExpParam
         int mBonusExp;        // +0x84, share of Inventory::mExpParam
         int mExp;             // +0x88, sum of both
-        int mLevelUpNum;      // +0x8C, number of the new levels, result of 0x8013354C
+        int mLevelUpNum;      // +0x8C, number of the new levels, result of CharaStatus::AddExp
     };
 
-    // Something that 0x80445130 can draw, sizeof 0x0C. The names of the members are descriptive.
+    // Something that Inventory::CheckRandomDropItem can draw, sizeof 0x0C. The names of the members are descriptive.
     struct IdWait {
         IdWait(int id = 0, short num = 1, short rate = 10, const void* param = 0)
             : mId(id), mNum(num), mRate(rate), mParam(param) {}
@@ -97,7 +98,7 @@ public:
     static void Initialize();   // 0x80442F10: creates instance_
     static void Destroy();      // 0x80442F68: deletes it
     // Weak functions, the names are descriptive.
-    // inlined in 0x800F0D14 and 0x803D83A8; the name is descriptive
+    // inlined in BattleResult::Open and GameUI::UpdateBattleLayouts; the name is descriptive
     atn::static_vector<CharaExpData, 8>& GetMemberExps() { return mMemberExps; }
     int GetPlayerOrder(int index) const { return mPlayerOrder[index]; }  // inlined, name in LastWorld_tools.rso
     int GetPlayerOrderNum() const { return mPlayerOrderNum; }            // the same
@@ -133,15 +134,15 @@ public:
     int FindItemIdBySkill(int kind, int value) const;
     // 0x80444828, name descriptive: id of the item with the name db 0x8020BD3C gives
     int GetColorItemId(int no) const;
-    int GetEffectColorItemId(int no) const;        // 0x8044493C, name descriptive: the same with 0x8020BD78
-    int GetInvisibleItemId(int no) const;          // 0x80444A50, name descriptive: the same with 0x8020BDAC
-    // Inlined in 0x801D19F0; the name is descriptive.
+    int GetEffectColorItemId(int no) const;        // 0x8044493C, name descriptive: the same with GetEffectColorName
+    int GetInvisibleItemId(int no) const;          // 0x80444A50, name descriptive: the same with db::GetInvisibleName
+    // Inlined in CosEditProtector::DrawContents; the name is descriptive.
     int GetInvisibleItemNum(int no) { return GetItemNum(GetInvisibleItemId(no)); }  // name descriptive
     int GetIconCell(int id) const;                 // 0x80444B64, name descriptive: cell of the item in the icon texture
     int GetIconCell(const db::Item* item) const;   // 0x80444BE8, name descriptive: the same
     int GetUnknownIconCell() const;                // 0x80444C48, name descriptive: cell of an unknown item
     atn::Vector4 GetIconUv(int cell) const;        // 0x80444C50, name descriptive: texture coordinates of the cell
-    // Inlined in 0x804439FC. The names are descriptive.
+    // Inlined in Inventory::AddItem. The names are descriptive.
     unsigned int GetItemFlags(int id) const {
         int index = GetItemIndex(id);
         if (index < 0 || ITEM_MAX <= index) {
@@ -149,7 +150,7 @@ public:
         }
         return mItems[index].mFlags;
     }
-    // Inlined in 0x804439FC. AddUnappraisedWeapon (0x8044D404) does the same,
+    // Inlined in Inventory::AddItem. AddUnappraisedWeapon (0x8044D404) does the same,
     // but takes the id by reference and gives other code there.
     void AddUnappraisedItem(int id) {
         const db::Item* item = db::GetItem(id);
@@ -193,13 +194,13 @@ public:
     void FinishAppraise(int index);         // 0x8044D56C: appraises one and adds it
     void AddMoney(int money);               // 0x8044D678: adds money
     void SubMoney(int money);               // 0x8044D6AC, name descriptive: takes money
-    void SetMoney(int money);               // 0x8044D6E0, name descriptive: sets the money
+    void SetMoney(int money);               // 0x8044D6E0, name descriptive
 
 
 
-    // Inlined in 0x801D6188, the name is descriptive.
+    // Inlined in CosEditProtector::ExecColorSelect, the name is descriptive.
     CostumeEditParamEx& GetColors(int index) { return mColors[index]; }
-    // The next two are inlined in 0x803BB584 and 0x803BC2D4, the names are descriptive.
+    // The next two are inlined in InventorySaveData::Save and Load, the names are descriptive.
     CostumeEditParamSet& GetCostumeEditParams(int index) { return mCostumeEditParams[index]; }
     CostumeEditParamEx& GetSavedColors(int index) { return mSavedColors[index]; }
 

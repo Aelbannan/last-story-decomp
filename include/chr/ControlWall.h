@@ -56,7 +56,7 @@ public:
 
 private:
     atn::Vector3 mStartPosition;  // +0x08, position of the owner at the start
-    atn::Vector3 mGoalPosition;   // +0x14, goal
+    atn::Vector3 mGoalPosition;   // +0x14
 };
 
 // Vtable 0x80782318.
@@ -76,7 +76,7 @@ private:
     void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);
 
     atn::Vector3 mPosition;        // +0x08, given to the camera by GetPosition, lower than the owner
-    atn::Vector3 mTargetPosition;  // +0x14, target
+    atn::Vector3 mTargetPosition;  // +0x14
     atn::Vector3 mStartPosition;   // +0x20, position of the owner at the start
     float mTimer;                  // +0x2C
     int mHitDone;                  // +0x30

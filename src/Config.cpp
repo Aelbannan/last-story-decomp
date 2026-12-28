@@ -162,7 +162,7 @@ void Config::DialogHeadConfig::AddMenu(atn::MindowsFolder* folder) {
     folder->AddRadian("Cam AngleOfView", &mCamAngleOfView, -360.0f, 360.0f, 1.0f, 0, 0);
 }
 
-// The three functions below are inlined in 0x80186520 and their own copies are not in the game; their strings
+// The three functions below are inlined in Config::InitMindows and their own copies are not in the game; their strings
 // come before those of the constructor.
 // Their names are descriptive.
 void Config::DifficultyInfo::AddMenu(atn::MindowsFolder* folder) {

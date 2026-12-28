@@ -11,7 +11,7 @@ class Sphere {
 public:
     Sphere() {}
     Sphere(const Vector3& center, float radius) : mCenter(center), mRadius(radius) {}
-    // Inlined in 0x8040B560.
+    // Inlined in gmk::ChickenManager::Unit::Unit.
     Sphere(float x, float y, float z, float radius) : mCenter(x, y, z), mRadius(radius) {}
 
     Vector3 mCenter;  // +0x00

@@ -29,7 +29,7 @@ public:
 
     Sequence* GetOwner() { return mOwner; }  // weak at 0x8000EB84, the name is descriptive
     const String& GetName() const { return mName; }
-    void SetName(const String& name) { mName = name; }  // inlined at 0x80577578
+    void SetName(const String& name) { mName = name; }  // inlined in ReadMotionName
     int GetId() const { return mId; }
 
     Sequence* mOwner;  // +0x04

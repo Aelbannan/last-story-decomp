@@ -45,13 +45,13 @@ struct ColliAttribute {
         memset(mField0C, 0, sizeof(mField0C));
     }
 
-    unsigned int GetAttributeId() const { return mId; }       // inlined in 0x80140588
-    unsigned int GetFlags() const { return mFlags; }          // inlined in 0x8004D388
+    unsigned int GetAttributeId() const { return mId; }       // inlined in CharaTask::MoveLockOn
+    unsigned int GetFlags() const { return mFlags; }          // inlined in ColliList::FindSphereHit
 
     unsigned int mId;           // +0x00, compared without a sign at 0x80320F58
     unsigned int mFlags;        // +0x04, bit flags, compared without a sign (0x8004F288)
-    unsigned int mColor;        // +0x08, of the edges in the debug drawing (0x80059264)
-    unsigned int mField0C[5];   // +0x0C, words (0x8043F694), never read
+    unsigned int mColor;        // +0x08, of the edges in the debug drawing (ColliTree::DrawNodeEdges)
+    unsigned int mField0C[5];   // +0x0C, words (HcColliObjectReader::SwapChunks), never read
 };
 
 struct ColliPoint {
@@ -73,8 +73,8 @@ struct Line {
     Vector3 mOrigin;     // +0x00
     Vector3 mDirection;  // +0x0C, length 1
 };
-// Result of a collision query, sizeof 0x50. Layout from 0x8004ED34, which fills one; the
-// constructor is inlined in 0x80184188 and 0x80184548.
+// Result of a collision query, sizeof 0x50. Layout from ColliList::FindSegmentHit, which fills one; the
+// constructor is inlined in ColliAttrManager::PlayEff and PlaySe.
 // Member names without a source in their comment are descriptive.
 struct ColliResult {
     // Values of mHitType. Names descriptive.
@@ -101,7 +101,7 @@ struct ColliResult {
     };
     ColliResult() : mAttribute(0), mOwner(0), mFlags(0), mTriangle(0) {}
 
-    // Inlined in 0x80140588 and 0x801426A4, the names are descriptive.
+    // Inlined in CharaTask::MoveLockOn and MoveWithoutTurn, the names are descriptive.
     bool IsAttribute(unsigned int attribute) const {
         return mAttribute != 0 && mAttribute->GetAttributeId() == attribute;
     }
@@ -109,10 +109,10 @@ struct ColliResult {
 
     unsigned int mHitType;       // +0x00, 0 to 3, part of the shape that was hit; compared without a sign (0x8004DC2C)
     Vector3 mContact;            // +0x04
-    Vector3 mPosition;           // +0x10, hit position (0x80184188)
+    Vector3 mPosition;           // +0x10, hit position (ColliAttrManager::PlayEff)
     Vector3 mContactNormal;      // +0x1C
     Vector3 mNormal;             // +0x28
-    ColliAttribute* mAttribute;  // +0x34, its first word is the attribute id (0x80184864)
+    ColliAttribute* mAttribute;  // +0x34, its first word is the attribute id (ColliAttrManager::CheckAttr)
     ColliBase* mOwner;           // +0x38
     unsigned int mFlags;         // +0x3C, bit flags (0x803084DC)
     const Triangle* mTriangle;   // +0x40, the triangle of the hit in 0x80059660 and 0x8005AADC, else null
@@ -121,7 +121,7 @@ struct ColliResult {
 // Position in the collision grid, sizeof 0x0C. The name is in LastWorld_tools.rso, whose debug symbols have it between
 // ColliBase and ColliAttribute, the type of its last member.
 struct ColliAreaCheckInfo {
-    ColliAreaCheckInfo() : mX(-1), mY(-1), mSize(-1) {}  // inlined in 0x8004CCA0
+    ColliAreaCheckInfo() : mX(-1), mY(-1), mSize(-1) {}  // inlined in ColliList::FindSphereHits
 
     int mX;     // +0x00, -1: no position
     int mY;     // +0x04
@@ -131,7 +131,7 @@ class ColliTree;
 
 // The grid that sorts the objects by their position, sizeof 0x24.
 struct ColliVec {
-    ColliVec() : mTree(0) {}  // inlined in 0x8004C9B4
+    ColliVec() : mTree(0) {}  // inlined in ColliList::CreateInstance
 
     const ColliTree* mTree;  // +0x00: the first active one, null without one (0x8004D1E0, 0x80058EE4)
     Vector3 mOrigin;         // +0x04: smallest corner of all active trees
@@ -172,7 +172,7 @@ public:
     Task* GetOwner() const { return mOwner; }              // 0x801A0400
     void SetOwner(Task* owner) { mOwner = owner; }
     int GetAttributeFlags() const { return mData.mFlags; }      // inlined in 0x8004CD5C, name descriptive
-    void ClearGridPos() {  // inlined in 0x8004D124, name descriptive
+    void ClearGridPos() {  // inlined in ColliList::UpdateActives, name descriptive
         mAreaInfo.mX = -1;
         mAreaInfo.mY = -1;
         mAreaInfo.mSize = -1;
@@ -219,7 +219,7 @@ public:
         QUERY_ONLY_CHARA = 0x40000000,
         QUERY_NO_CHARA = 0x80000000
     };
-    ColliList() : mMaxHitHeight(-1.0f), mUseMaxHitHeight(0), mIsOffline(1) {}  // inlined in 0x8004C9B4
+    ColliList() : mMaxHitHeight(-1.0f), mUseMaxHitHeight(0), mIsOffline(1) {}  // inlined in ColliList::CreateInstance
 
     static void CreateInstance();   // 0x8004C9B4, name descriptive: creates the one object
     bool Add(ColliBase* colli);     // 0x8004CB70
@@ -251,14 +251,14 @@ public:
                        const ColliBase* ignore, int attribute);  // 0x8004ED34, name descriptive
 
     void SetOffline(int isOffline) { mIsOffline = isOffline; }  // inlined in 0x80365C94, name descriptive
-    ColliResult* GetEntries() { return mEntries; }  // inlined in 0x80416268, name descriptive
+    ColliResult* GetEntries() { return mEntries; }  // inlined in gmk::Lemon::CheckHit, name descriptive
 
 private:
     int FindHits(ColliResult* entry, int count, Segment* query, unsigned int mask, const ColliBase* ignore,
                  int attribute);
 
     static_vector<ColliBase*, 0x800> mItems;    // +0x0000
-    static_vector<ColliBase*, 0x800> mActives;  // +0x2004, filled by 0x8004D124
+    static_vector<ColliBase*, 0x800> mActives;  // +0x2004, filled by ColliList::UpdateActives
     ColliResult mEntries[0x100];                // +0x4008, hits of the current query
     ColliVec mGrid;                             // +0x9008
     float mMaxHitHeight;                        // +0x902C, height limit of the hits of a line (0x8004F054)

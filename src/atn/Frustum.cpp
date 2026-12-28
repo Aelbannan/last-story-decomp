@@ -170,7 +170,7 @@ int Frustum::IsVisible(const AABB& box) const {
     return 1;
 }
 
-// Can the line touch the box. Inlined in 0x80050420, the name is descriptive.
+// Can the line touch the box. Inlined in Frustum::ClipSegment, the name is descriptive.
 static inline bool IsNear(const AABB& box, const Segment& line) {
     if (box.mMin.x > line.mStart.x && box.mMin.x > line.mEnd.x) {
         return false;
@@ -193,7 +193,8 @@ static inline bool IsNear(const AABB& box, const Segment& line) {
     return true;
 }
 
-// The part of the line behind the plane, false if there is none. Inlined in 0x80050420, the name is descriptive.
+// The part of the line behind the plane, false if there is none. Inlined in Frustum::ClipSegment,
+// the name is descriptive.
 static inline bool CutLine(const Plane2& plane, const Segment& line, Segment* result) {
     const Vector3* points[2] = {&line.mStart, &line.mEnd};
     float sides[2];

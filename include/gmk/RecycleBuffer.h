@@ -60,10 +60,10 @@ public:
         mEntries = new (MEMORY_TAG_1, "", "", 0) T[mCount];
     }
 
-    // The registers of the bits in 0x8044E644 and 0x8044EA34 need this accessor.
+    // The registers of the bits in ItemSlot::StartSlot and StopSlot need this accessor.
     BitArray& GetUsed() { return mUsed; }
 
-    // Lends out a free object, the last one if there is none. Inlined in 0x8044E418.
+    // Lends out a free object, the last one if there is none. Inlined in ItemSlot::SetItem.
     T* Get() {
         if (mCount == 0) {
             return 0;
@@ -77,7 +77,7 @@ public:
         return &mEntries[mCount - 1];
     }
 
-    // Inlined in 0x8044D710.
+    // Inlined in ItemSlot::ItemSlot.
     void Release(T* entry) {
         for (unsigned int i = 0; i < mCount; i++) {
             if (&mEntries[i] == entry) {

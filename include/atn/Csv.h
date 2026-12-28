@@ -29,7 +29,7 @@ public:
         SetData(str, len);
     }
 
-    ~CsvBase() {}  // the name is in LastWorld_tools.rso; inlined in 0x80219C30 and all other users
+    ~CsvBase() {}  // the name is in LastWorld_tools.rso; inlined in LoadSkillParamText and all other users
 
     // <c,9,13,34>: 0x8004476C
     virtual void SetData(const T* str, unsigned int len) {
@@ -38,7 +38,7 @@ public:
         mPosition = 0;
     }
 
-    // Inlined in 0x8049F4F4; the name is descriptive.
+    // Inlined in MapTask::CreateParts; the name is descriptive.
     void Reset() {
         memset(mCell, 0, 0x400 * sizeof(T));
         memset(mTrimStr, 0, sizeof(mTrimStr));
@@ -71,7 +71,7 @@ public:
 // GetNextCell 0x8005B710, NextLine 0x8005B8F8, SetTrimStr 0x8005B9AC.
 class CsvU : public CsvBase<wchar_t, ',', '\r', '"'> {
 public:
-    CsvU() { SetTrimStr(L" \t"); }  // inlined in 0x8021AAB8
+    CsvU() { SetTrimStr(L" \t"); }  // inlined in LoadSkillGrowth
     CsvU(const wchar_t* str, unsigned int len)
         : CsvBase<wchar_t, ',', '\r', '"'>(len != 0 ? str + 1 : str, len != 0 ? len - 1 : len) {
         SetTrimStr(L" \t");
@@ -91,7 +91,7 @@ public:
     CsvTab(const char* str, unsigned int len) : CsvBase<char, '\t', '\r', '"'>(str, len) { SetTrimStr(" "); }
 };
 
-// Cell with several values between '|', used by 0x802078C4. The name is in the typeinfo of the vtable.
+// Cell with several values between '|', used by LoadBattleEffSe. The name is in the typeinfo of the vtable.
 class CsvPipe : public CsvBase<char, '|', '\r', '"'> {
 public:
     CsvPipe(const char* str, unsigned int len) : CsvBase<char, '|', '\r', '"'>(str, len) { SetTrimStr(" \t"); }

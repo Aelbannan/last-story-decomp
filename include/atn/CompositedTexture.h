@@ -53,7 +53,7 @@ public:
     CompositedTexture* Find(const char* name, const CompositeIntensityTintMulti::Mask* masks, int maskNum);
     // 0x800D8698
     CompositedTexture* Create(const char* name, const CompositeIntensityTintMulti::Mask* masks, int maskNum);
-    // Inlined in 0x800D8458.
+    // Inlined in CompositedTexture::Release.
     void DeleteUnused() {
         std::list<CompositedTexture*>::iterator end = mTextures.end();
         for (std::list<CompositedTexture*>::iterator it = mTextures.begin(); it != end;) {

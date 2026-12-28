@@ -20,7 +20,7 @@ public:
         float mWeight;  // +0x04
     };
 
-    LipSyncData() : mUnk08(30) {}  // inlined in 0x803E8698
+    LipSyncData() : mUnk08(30) {}  // inlined in GameVoice::Voice::Voice
 
     // 0x8007A530: reads the table. Name from LastWorld_tools.rso.
     void Analyze(const char* data, unsigned int size);
@@ -36,14 +36,14 @@ public:
     LipSyncControl();
     void Update(Model* model);  // 0x8007A7BC, name descriptive: moves the key position on and sets the motions
 
-    // Inlined in 0x803E8A50.
+    // Inlined in GameVoice::Execute.
     void SetData(const LipSyncData* data) {
         mData = data;
         mPosition = 0.0f;
     }
-    // Inlined in 0x803E8698, the name is descriptive.
+    // Inlined in GameVoice::Voice::Voice, the name is descriptive.
     const LipSyncData* GetData() const { return mData; }
-    // Inlined in 0x803E8A50, the name is descriptive.
+    // Inlined in GameVoice::Execute, the name is descriptive.
     bool IsEnd() const { return mData != 0 ? mPosition >= mData->mParams.size() : true; }
 
     const LipSyncData* mData;    // +0x00

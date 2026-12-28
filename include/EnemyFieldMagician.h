@@ -36,7 +36,7 @@ private:
     void ReadParameter();  // 0x8032C964, name descriptive: reads the settings
     void UpdateField();  // 0x8032CF10, name descriptive: ends the weak time and moves the shapes of the field
     void UpdateFieldStart();  // 0x8032D1F4, name descriptive: action mode 6: starts the field
-    void AppearAtNextPoint();  // 0x8032D48C, name descriptive: appears at the next point
+    void AppearAtNextPoint();  // 0x8032D48C, name descriptive
 
     // Always inlined; the names are descriptive.
     void SetFieldColli(bool field, bool weak);
@@ -57,7 +57,7 @@ private:
     atn::LH_Binary mParamFile;         // +0x161C, settings file
     const gs::NpcSetPoint* mSetPoint;  // +0x1624, the point of the constructor
 
-    // Named after the entries of the settings file, see 0x8032C964.
+    // Named after the entries of the settings file, see EnemyFieldMagician::ReadParameter.
     int mFieldWeakTime;                                       // +0x1628
     atn::static_vector<const gs::WarpPoint*, 8> mWarpPoints;  // +0x162C
     int mWarpPointLoop;                                       // +0x1650

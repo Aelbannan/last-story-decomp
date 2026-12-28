@@ -856,7 +856,8 @@ void Em403WarLion::SelectAction() {
     }
 }
 
-// Finds the ground below the position. Inlined in 0x80328270 and 0x8032853C, the name is descriptive.
+// Finds the ground below the position. Inlined in Em403WarLion::UpdateAngerEnd and UpdateRoomLight,
+// the name is descriptive.
 int Em403WarLion::FindGround(atn::ColliResult* entry, const atn::Vector3& position) {
     atn::Vector3 down(0.0f, -100.0f, 0.0f);
     return gColliList->FindSegmentHit(entry, position, down + position, atn::ColliList::QUERY_NO_CHARA, &mColliCapsule,

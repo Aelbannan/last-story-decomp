@@ -12,7 +12,7 @@ namespace db {
 // Part for the menu, sizeof 0x54. Loader 0x8020D688. The name is descriptive.
 struct OptionName {
     int mNo;                                  // +0x00, column 3
-    unsigned int mNameCrcs[3];                // +0x04, checksums of columns 4 to 6 for 0x8020D608, 0: none
+    unsigned int mNameCrcs[3];                // +0x04, checksums of columns 4 to 6 for GetOptionIndex, 0: none
     atn::static_string<32, wchar_t> mName;    // +0x10, from option_parts_name_xx.u16
     int mFree;                                // +0x50, 1 if column 8 begins with "FREE"; the others are not in the menu
                                               // (0x801D6B50)

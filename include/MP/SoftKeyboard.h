@@ -40,8 +40,8 @@ public:
     void Open();                                      // 0x805053FC, name descriptive: opens the keyboard
     void Close();                                     // 0x8050541C, name descriptive: closes it
 
-    void SetText(const wchar_t* text) { mKeyboard.SetText(text); }  // inlined in 0x804AF520
-    const wchar_t* GetText() const { return mKeyboard.GetText(); }  // inlined in 0x804B0A78
+    void SetText(const wchar_t* text) { mKeyboard.SetText(text); }  // inlined in MP::D2AMpMenu::SetState
+    const wchar_t* GetText() const { return mKeyboard.GetText(); }  // inlined in MP::D2AMpMenu::EndPrevState
 
     atn::D2A_Task* mLogo;                          // +0x48, /data/d2anime/online_name_logo.d2a
     atn::D2A_Task* mBase;                          // +0x4C, /data/d2anime/online_name_base.d2a
@@ -63,7 +63,7 @@ private:
     void OnRelease(int row, int column, const Key& key);  // 0x805058E8, name descriptive: does nothing
     void OnFinish();                                      // 0x80505974, name descriptive: end of the input
     void OnDelete();                                      // 0x80505AB8, name descriptive: removes a character
-    void OnCancel();                                      // 0x80505BBC, name descriptive: cancels
+    void OnCancel();                                      // 0x80505BBC, name descriptive
     void OnDraw(int row, int column, const Key& key, int isCursor);  // 0x80505C20, name descriptive: draws a key
 };
 

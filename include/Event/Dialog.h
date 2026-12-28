@@ -63,7 +63,7 @@ private:
     struct Head {
         Head() : mKey(0) {}
 
-        unsigned int mKey;   // +0x00: made of the character and of the mood by 0x802280B4
+        unsigned int mKey;   // +0x00: made of the character and of the mood by Event::Dialog::Dialog
         DialogHead* mTask;   // +0x04
     };
 
@@ -73,9 +73,9 @@ private:
         DialogHead* mHead;       // +0x0C: 0
     };
 
-    void SetPlaces();  // inlined in 0x802280B4 and 0x802292AC, descriptive
+    void SetPlaces();  // inlined in Event::Dialog::Dialog and Clear, descriptive
     static std::string GetModelName(const Actor* actor, int mood);  // 0x80228928, name descriptive
-    // Inlined in 0x802280B4 and 0x80228AF8, the names are descriptive.
+    // Inlined in Event::Dialog::Dialog and SetSpeaker, the names are descriptive.
     static unsigned int MakeKey(const Actor* actor, int mood);
     Head* FindHead(const Actor* actor, int mood);
 

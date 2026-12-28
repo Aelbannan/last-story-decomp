@@ -28,7 +28,7 @@ public:
     virtual void Render(RenderManager* render);  // 0x800B105C
 
     bool IsEnabled() const;    // 0x800B0A48, name descriptive: is one of the two effects enabled
-    void DrawDrops();          // 0x800B0A70, name descriptive: draws the drops
+    void DrawDrops();          // 0x800B0A70, name descriptive
     void DrawHaze();           // 0x800B0CD4, name descriptive: draws the shimmering air
     void Reset();              // 0x800B1554, name descriptive: removes the drops, both effects begin again at 0
     void Update();             // 0x800B1598, name descriptive: moves the drops, called every frame

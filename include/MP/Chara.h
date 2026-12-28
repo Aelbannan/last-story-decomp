@@ -8,13 +8,13 @@
 
 namespace MP {
 
-// Character that is controlled by another console. The only instance is that for EnemyTask, created in 0x804DE888
-// with the constructor inlined: sizeof 0x14B8, vtable 0x80791570.
+// Character that is controlled by another console. The only instance is that for EnemyTask, created in
+// MP::Manager2::CreateGameTask with the constructor inlined: sizeof 0x14B8, vtable 0x80791570.
 // The names of the members are descriptive, unless a comment says something else.
 template <typename T>
 class Chara : public T {
 public:
-    // Inlined in 0x804DE888.
+    // Inlined in MP::Manager2::CreateGameTask.
     Chara(atn::Task* parent, int charaId) : T(parent, charaId), mIsActivated(0), mIsDefeatEnded(0) {
         mRemote = 1;
         if (BattleTask::instance_ != 0) {

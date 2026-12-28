@@ -13,7 +13,7 @@
 
 namespace gmk {
 
-// sizeof 0x268 (allocation in 0x80432CF0). Vtable 0x8078EE40.
+// sizeof 0x268 (allocation in RandomItem::SetTask). Vtable 0x8078EE40.
 // Names of members and nested types: a word of the csv file or of the debug menu is real,
 // every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -42,7 +42,7 @@ public:
     struct ItemArea {
         int mNo;                           // +0x00, number that the lines LOC name, csv ITEM
         int mTableType;                    // +0x04, type of the RandomItemTable, csv ITEM
-        atn::SimpleVector<LocBox> mBoxes;  // +0x08, its boxes
+        atn::SimpleVector<LocBox> mBoxes;  // +0x08
         atn::static_vector<const gs::MovePoint*, 512> mMovePoints;  // +0x14, the points of the scene that are in it
         float mAppearDistance;             // +0x818, greatest distance of the item from the player, csv ITEM
         int mAppearTime;                   // +0x81C, frames until the item appears, csv ITEM
@@ -87,7 +87,7 @@ private:
     int mAppearTimer;                   // +0x148, frames left of mAppearTime
     int mVisibleTimer;                  // +0x14C, frames left of mVisibleTime
     int mTakeTimer;                     // +0x150, frames left of mTakeTime
-    atn::Vector3 mItemPosition;         // +0x154, position of the item
+    atn::Vector3 mItemPosition;         // +0x154
     int mTakenNum;                      // +0x160, items that were taken one after the other
     int mTakenNumMax;                   // +0x164, 5, the most of them
     int mHasItem;                       // +0x168, is there an item at mItemPosition

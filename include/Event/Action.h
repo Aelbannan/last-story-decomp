@@ -44,7 +44,7 @@ class Section : public Node {
 public:
     Section(Cut* cut, int type);  // 0x8053C754
 
-    Channel* AddChannel();  // 0x8053C78C, name descriptive: adds a channel
+    Channel* AddChannel();  // 0x8053C78C, name descriptive
 
     int GetChannelCount() const { return mChannels.size(); }
     Channel* GetChannel(int index) const { return HasChannel(index) ? mChannels[index].get() : 0; }
@@ -115,16 +115,16 @@ struct Param {
     int GetActorId() const { return mValue.mInt; }            // 0x80551D70, name descriptive: number of an actor
     unsigned int GetNodeId() const { return mValue.mInt; }    // 0x80551D8C, name descriptive: CRC of the name of a node
     int GetDataId() const { return mValue.mInt; }      // 0x80552028, name descriptive: number of a path or a pose
-    Flag GetFlag() const { return mValue.mFlag; }             // 0x80224610, name descriptive: a flag
+    Flag GetFlag() const { return mValue.mFlag; }             // 0x80224610, name descriptive
     float GetFloat() const { return mValue.mFloat; }          // 0x80224600, name descriptive
-    int GetFrame() const { return mValue.mInt; }              // 0x80224608, name descriptive: a frame
+    int GetFrame() const { return mValue.mInt; }              // 0x80224608, name descriptive
     int GetMotionNo() const { return mValue.mInt; }           // 0x802245B8, name descriptive: number of a motion
 
     int mType;  // +0x00
     Value mValue;  // +0x04
 };
 
-// One command of an event sequence, sizeof 0x40 (allocated at 0x8053A514, constructor 0x8053770C).
+// One command of an event sequence, sizeof 0x40 (allocated in Event::Channel::AddAction, constructor 0x8053770C).
 // The chain of owners is Channel, Section, Cut, Sequence.
 class Action : public Node {
 public:
@@ -132,7 +132,7 @@ public:
     // The typedef is descriptive.
     typedef std::vector<Param> ParamVector;
 
-    // Nested type name from the RSO. One key of the curve that 0x8053A2EC evaluates.
+    // Nested type name from the RSO. One key of the curve that Event::Action::GetForce evaluates.
     struct ForcePoint {
         ForcePoint() {}
         ForcePoint(float rate, float force) : mRate(rate), mForce(force) {}
@@ -204,7 +204,8 @@ public:
         param->mType = type;
         param->mValue.mFloat = value;
     }
-    // Rate of the fades at a frame, 0 to 1. Inlined in 0x80561BD4 and 0x8055D0BC; the name is descriptive.
+    // Rate of the fades at a frame, 0 to 1. Inlined in Event::ActionColorMatrix::Update and
+    // Event::ActionCameraEffect::Update; the name is descriptive.
     float GetFadeRate(float frame, int start, int end) const {
         if (start <= frame && frame <= start + mFadeIn) {
             frame -= start;
@@ -221,7 +222,7 @@ public:
     int GetType() const { return mType; }            // weak at 0x80223A08, name descriptive
     int GetFadeOut() const { return mFadeOut; }      // weak at 0x80223EC0, name descriptive
     int GetFadeIn() const { return mFadeIn; }  // weak at 0x80223EB8, name descriptive
-    int GetWork() const { return mWork.mInt; }  // inlined in 0x805588F0; the name is descriptive
+    int GetWork() const { return mWork.mInt; }  // inlined in Event::ActionActorSetting::Notify; the name is descriptive
 
 private:
     void Clear();
@@ -229,7 +230,7 @@ private:
 
 public:
     Channel* mChannel;                     // +0x08
-    int mType;                             // +0x0C: key of the table that 0x800081C0 searches
+    int mType;                             // +0x0C: key of the table that FindActionType searches
     int mStartFrame;                       // +0x10
     int mEndFrame;                         // +0x14
     int mFadeIn;                           // +0x18: frames

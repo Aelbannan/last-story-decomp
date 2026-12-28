@@ -34,7 +34,7 @@ public:
         CharaTask* mOwner;          // +0x18
         atn::Vector3 mPosition;     // +0x1C
         int mFrame;                 // +0x28, frames since the start
-        bool mIsPrepared;           // +0x2C, set by 0x803EB038, cleared when the sound is used
+        bool mIsPrepared;           // +0x2C, set by GameVoice::PrepareVoice, cleared when the sound is used
         bool mIsLipSyncRequested;   // +0x2D
     };
 
@@ -144,7 +144,7 @@ public:
     int IsLoading();                                     // 0x803EB234, name descriptive: is a voice loading
     int IsPrepared(const char* name);                    // 0x803EB2A4, name descriptive: is the voice prepared
     int HasPreparedVoice();                              // 0x803EB338, name descriptive: is any voice prepared
-    void StopPreparedVoice(const char* name);            // 0x803EB394, name descriptive: stops the prepared voice
+    void StopPreparedVoice(const char* name);            // 0x803EB394, name descriptive
 
     void CancelVoices(int keepOwner, int keepCommands);  // 0x803EB4A8, name descriptive: stops the voices
 
@@ -160,7 +160,7 @@ public:
     bool HasSound(const char* name);     // 0x803EBC04, name descriptive, does the sound exist
     void ClearCommandChara(CharaTask* chara);  // 0x803EBBCC, name descriptive, called when the character is destroyed
 
-    int GetVoiceNum() const { return mVoiceNum; }  // inlined in 0x805A38F4; the name is descriptive
+    int GetVoiceNum() const { return mVoiceNum; }  // inlined in CanPlaySound; the name is descriptive
     static int GetMax() { return instance_ != 0 ? instance_->GetVoiceNum() : 1; }
 
     static GameVoice* instance_;  // 0x8087F498

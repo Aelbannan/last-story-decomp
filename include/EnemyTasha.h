@@ -70,7 +70,7 @@ public:
     void SelectMovePosition(float radius);
     bool PrepareWarpAttack();                   // 0x8035A9F4, name descriptive: prepares the attack after a warp
     bool IsNextEventHP();                       // 0x8035AB78, name descriptive: is the HP low enough for the next event
-    void StartMotion(int motionNo, int loop, float speed);  // 0x8035ACB8, name descriptive: starts a motion
+    void StartMotion(int motionNo, int loop, float speed);  // 0x8035ACB8, name descriptive
     // 0x8035ACF0, name descriptive: starts the effect of an action
     void PlayActionEffect(int actionMode);
 

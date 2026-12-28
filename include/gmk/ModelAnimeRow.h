@@ -21,7 +21,7 @@ struct MaterialAlphaRow {
     // 0x803F3334, weak: its 1.0f is in the constant pool of gmk::SparkCube after Query.
     MaterialAlphaRow() : mMaterial(0), mStart(0), mDuration(0), mStartAlpha(1.0f), mEndAlpha(1.0f), mPixelMode(-1),
         mIsInverse(0) {} 
-    void ReadRow(atn::CsvTab* csv, atn::Model* model);  // 0x803EBC44, name descriptive: reads the row
+    void ReadRow(atn::CsvTab* csv, atn::Model* model);  // 0x803EBC44, name descriptive
     // 0x803EBD6C, name descriptive
     void SetMaterial(atn::Model* model, const char* name, int start, int duration, float alpha);
     void Update(atn::Model* model);  // 0x803EBE74, name descriptive: changes the material for the current frame
@@ -39,7 +39,7 @@ struct MaterialAlphaRow {
 struct NodeVisibleRow {
     NodeVisibleRow() : mNodeCrc(0), mLastFrame(-1) {}  // 0x803F3360, weak
 
-    void ReadRow(atn::CsvTab* csv, atn::Model* model);  // 0x803EC0A4, name descriptive: reads the row
+    void ReadRow(atn::CsvTab* csv, atn::Model* model);  // 0x803EC0A4, name descriptive
     void Update(atn::Model* model);  // 0x803EC0F8, name descriptive: changes the node for the current frame
 
     unsigned int mNodeCrc;  // +0x00, CRC of the name, 0 for no node

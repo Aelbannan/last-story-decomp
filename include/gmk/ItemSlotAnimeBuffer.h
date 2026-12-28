@@ -9,7 +9,7 @@ namespace gmk {
 class ItemSlotAnimeBuffer;
 extern ItemSlotAnimeBuffer* gItemSlotAnimeBuffer;
 
-// Layouts for all item slots, sizeof 0x58 (allocation in 0x8044D9BC).
+// Layouts for all item slots, sizeof 0x58 (allocation in ItemSlot::Create).
 class ItemSlotAnimeBuffer : public RecycleBuffer<ItemSlotAnime> {
 public:
     explicit ItemSlotAnimeBuffer(atn::Task* parent) : RecycleBuffer<ItemSlotAnime>(parent) {}
@@ -27,7 +27,7 @@ public:
         return !IsLoading();
     }
 
-    // Inlined in 0x8044D9BC, like Load.
+    // Inlined in ItemSlot::Create, like Load.
     static void SetTask(atn::Task* parent) {
         if (gItemSlotAnimeBuffer == 0) {
             gItemSlotAnimeBuffer = new (MEMORY_TAG_1, "", "", 0) ItemSlotAnimeBuffer(parent);
