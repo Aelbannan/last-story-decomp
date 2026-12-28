@@ -936,7 +936,7 @@ config.libs.append({
         Object(Matching, "Em202Spider.cpp"),
         Object(Matching, "Em202SpiderBase.cpp"),
         Object(Matching, "Em203GreaterDaemon.cpp"),
-        Object(NonMatching, "Em203GreaterDaemonRed.cpp"),
+        Object(Matching, "Em203GreaterDaemonRed.cpp"),
         Object(Matching, "Em204BigMulue.cpp"),
         Object(Matching, "Em204Mulue.cpp"),
         Object(Matching, "Em204MulueMp.cpp"),

@@ -72,6 +72,7 @@ public:
 
     // Methods, by address. The names are descriptive.
     void TurnToTarget();                   // 0x802953C8, name descriptive: turns to the target, 3 degrees per frame
+    void MoveOnCurve(const atn::Vector3* points, float rate);  // removed by the linker, see the source
     void SelectAirAction();                // 0x80296268, name descriptive: chooses the next action in the air
     void SelectGroundAction(int force);    // 0x80296B8C, name descriptive: chooses the next action on the ground
     void MoveToPoint();  // inlined in 0x80296DB8, the name is descriptive

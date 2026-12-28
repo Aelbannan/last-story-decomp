@@ -652,6 +652,14 @@ atn::Vector3 Em203GreaterDaemonRed::GetTargetPosition(int kind) const {
     return position;
 }
 
+// Removed by the linker. Reconstructed from the 4.0f and 2.0f of atn::CatmullRom at 0x80883C50, between the constants of
+// UpdateDamageSphere and SelectAirAction (its other constants have no user left in this file and were removed too), and
+// from Em203GreaterDaemon::MoveOnCurve, which stands at the same place; the name and body are not proven.
+void Em203GreaterDaemonRed::MoveOnCurve(const atn::Vector3* points, float rate) {
+    mPosition = atn::CatmullRom(points[0], points[1], points[2], points[3], rate < 1.0f ? rate : 1.0f);
+    mRotation.y = atn::NormalizeAngle(atn::GetRotationFromDirection(mCenterPoint - mPosition).y);
+}
+
 void Em203GreaterDaemonRed::SelectAirAction() {
     if (mTarget == 0) {
         return;
