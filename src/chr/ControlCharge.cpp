@@ -73,7 +73,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int startsCharged, const atn::Vec
     }
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, MOTION_ID::CH_SKS01A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     atn::ColliResult entry;
     atn::Vector3 start(mBasePosition);
@@ -117,7 +117,7 @@ int ControlCharge::Execute() {
         mOwner->SetSkill(mChargeFrame >= fullSkill->mCastTime ? fullSkill : skill);
         mRadius = mOwner->GetSkill()->mEffect.mRadius;
         if (model.GetMotionFrame(0) > model.GetMotionEndFrame(0)) {
-            model.SetMotion(0, 0x174, 0.0f, 1, 0, 0.1f, 1);
+            model.SetMotion(0, MOTION_ID::CH_SKS01B, 0.0f, 1, 0, 0.1f, 1);
         }
         if (mFullyCharged == 0 && mChargeFrame >= fullSkill->mCastTime) {
             mFullyCharged = 1;
@@ -409,7 +409,7 @@ ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& p
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x15D, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, MOTION_ID::CH_ATS02, 0.0f, 0, 0, 0.1f, 1);
     if (gManager2 == 0) {
         mStartPosition.y += 9.0f * MIN(1.0f, (mGoalPosition - mStartPosition).GetLengthXZ() / 20.0f);
     }
@@ -458,7 +458,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, MOTION_ID::CH_SKA06, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 0.5f);
     model.SetMotionFrame(0, 12.0f);
     mOwner->StopMove();
@@ -562,7 +562,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x179, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, MOTION_ID::CH_ASA19_01, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotionFrame(0, 0.0f);
     mOwner->StopMove();
@@ -665,7 +665,7 @@ ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
     }
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk0C = mOwner->mTurnRate;
     mHitId = BattleTask::instance_->GetHitId();
@@ -676,18 +676,18 @@ int ControlZanTackle::Execute() {
     atn::Model& model = *mOwner->GetModel();
     int result = 0;
     atn::Vector3 rotation(mOwner->GetRotation());
-    if (model.GetMotionNo(0) == 0x14A) {
+    if (model.GetMotionNo(0) == MOTION_ID::CH_SK04A) {
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            model.SetMotion(0, 0x14B, 0.0f, 1, 0, 0.1f, 1);
+            model.SetMotion(0, MOTION_ID::CH_SK04B, 0.0f, 1, 0, 0.1f, 1);
         }
-    } else if (model.GetMotionNo(0) == 0x14B) {
+    } else if (model.GetMotionNo(0) == MOTION_ID::CH_SK04B) {
         move = 1.0f;
         if (mOwner->IsPlayer()) {
             float speed = mOwner->GetCharaId() == db::CHARA_ID_MP_BERITH ? 0.05f : 0.03f;
             rotation.y += speed * ((float)M_PI *
                                    -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_LEFT_X, 0));
             if (Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE) == 0) {
-                model.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
+                model.SetMotion(0, MOTION_ID::CH_SK04C, 0.0f, 0, 0, 0.1f, 1);
             }
         }
         atn::Vector3 position(mOwner->GetPosition() + mOwner->GetDirection() * 5.0f);

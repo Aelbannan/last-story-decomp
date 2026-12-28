@@ -174,12 +174,12 @@ void FragileObject::Execute() {
     mLightMapBlendAfter.Update();
     mLightMapBlendBefore.Update();
     if (mState == STATE_NORMAL || mState == STATE_NORMAL_2) {
-        if (mModelBefore.GetMotion(2) != 0 && GetCurrentModel() != 0) {
+        if (mModelBefore.GetMotion(GIMMICK_MOTION_ID::GM_ACT03) != 0 && GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         UpdateGlow();
     } else if (mState == STATE_CRACKED) {
-        if (mModelBefore.GetMotion(1) != 0 && GetCurrentModel() != 0) {
+        if (mModelBefore.GetMotion(GIMMICK_MOTION_ID::GM_ACT02) != 0 && GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
         UpdateGlow();
@@ -428,16 +428,16 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
     case STATE_NORMAL:
     case STATE_NORMAL_2:
         mState = param->mState;
-        if (mModelBefore.GetMotion(2) != 0) {
-            mModelBefore.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
+        if (mModelBefore.GetMotion(GIMMICK_MOTION_ID::GM_ACT03) != 0) {
+            mModelBefore.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 1.0f, 1, 1, 0.1f, 1);
             UpdateMotion(&mModelBefore);
             Update(mModelBefore, 1);
-        } else if (mModelBefore.GetMotion(1) != 0) {
-            mModelBefore.SetMotion(0, 1, 1.0f, 1, 1, 0.1f, 1);
+        } else if (mModelBefore.GetMotion(GIMMICK_MOTION_ID::GM_ACT02) != 0) {
+            mModelBefore.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 1.0f, 1, 1, 0.1f, 1);
             UpdateMotion(&mModelBefore);
             Update(mModelBefore, 1);
         }
-        mModelAfter.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
         UpdateMotion(&mModelAfter);
         Update(mModelAfter, 1);
         mModelAfter.SetMotionFrame(0, 0.0f);
@@ -461,7 +461,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
-        mModelBefore.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+        mModelBefore.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 0.0f, 1, 0, 0.1f, 1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         if (mEfpBefore.mCore != 0) {
             atn::eff::nbEffGroup(this, 0);
@@ -476,7 +476,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
-        mModelAfter.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 1, 0.1f, 1);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         if (mEfp.mCore != 0) {
             atn::eff::nbEffGroup(this, 0);
@@ -490,7 +490,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
         mTargetCollision.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mCollisionBefore.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mCollisionAfter.SetFlag(atn::ColliBase::FLAG_ACTIVE, mState != STATE_REMOVED ? mHasCollisionAfter : 0);
-        mModelAfter.SetMotion(0, 0, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 0, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, (mFlags & FLAG_LOOP_CRUSH) != 0, 0, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());

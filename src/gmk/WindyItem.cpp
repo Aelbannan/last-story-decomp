@@ -221,7 +221,7 @@ void WindyItem::Execute() {
                 IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
                 mCatchState = CATCH_START;
                 mCatchIndex = i;
-                player->GetModel()->SetMotion(3, 100, 0.0f, 0, 0, 0.1f, 1);
+                player->GetModel()->SetMotion(3, MOTION_ID::CH_ITA04, 0.0f, 0, 0, 0.1f, 1);
                 player->GetModel()->SetMotionSpeed(3, 1.5f);
             }
             if (distance < 600.0f && IsVisible(line.mStart, sphere.mCenter, sphere.mRadius)) {
@@ -235,7 +235,7 @@ void WindyItem::Execute() {
     }
     atn::Model* model = player->GetModel();
     if (mCatchState == CATCH_START) {
-        if (model->GetMotionFrame(3) >= 12.0f || model->GetMotionNo(3) != 100) {
+        if (model->GetMotionFrame(3) >= 12.0f || model->GetMotionNo(3) != MOTION_ID::CH_ITA04) {
             mCatchState = CATCH_HOLD;
             mCatchNum++;
             FlyingItem& unit = mUnits[mCatchIndex];
@@ -294,7 +294,7 @@ void WindyItem::Execute() {
             }
         }
     } else if (mCatchState == CATCH_HOLD) {
-        if (model->GetMotionFrame(3) >= model->GetMotionEndFrame(3) || model->GetMotionNo(3) != 100) {
+        if (model->GetMotionFrame(3) >= model->GetMotionEndFrame(3) || model->GetMotionNo(3) != MOTION_ID::CH_ITA04) {
             model->SetMotionSpeed(3, 1.0f);
             model->ClearMotion(3, 0.0f);
             mCatchState = CATCH_NONE;

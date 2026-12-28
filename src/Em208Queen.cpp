@@ -70,7 +70,7 @@ inline void Em208Queen::StartRoar() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.1f, 1);
 }
 
 // Starts action 9 and turns to the target.
@@ -81,7 +81,7 @@ inline void Em208Queen::StartCatch() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     mRotation = atn::GetRotationFromDirection(direction);
     GameTask::instance_->SetLocalFlag(93, 2);
@@ -169,14 +169,15 @@ inline void Em208Queen::UpdateEat() {
     if (mActionTimer >= 120) {
         if (mMouthChara != 0 && !mMouthChara->IsEnemy()) {
             BattleTask::instance_->RemoveDamageHate(this, mMouthChara, 1);
-            if (mMouthChara->GetModel()->GetMotionNo(0) != 0x220 && mMouthChara->GetModel()->GetMotionNo(0) != 0x221) {
+            if (mMouthChara->GetModel()->GetMotionNo(0) != MOTION_ID::CH_IOA08A &&
+                mMouthChara->GetModel()->GetMotionNo(0) != MOTION_ID::CH_IOA08B) {
                 ResetAction();
                 mActionMode = ACTION_MODE_BITE;
                 SetControlMode(CONTROL_MODE_ACTION);
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK03C, 0.0f, 0, 0, 0.1f, 1);
             } else if (mHasCannonball == 0) {
                 ResetAction();
                 mActionMode = ACTION_MODE_SPIT_OUT;
@@ -184,7 +185,7 @@ inline void Em208Queen::UpdateEat() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 0x148, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK03D, 0.0f, 0, 0, 0.1f, 1);
             }
         } else {
             ResetAction();
@@ -193,7 +194,7 @@ inline void Em208Queen::UpdateEat() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK03C, 0.0f, 0, 0, 0.1f, 1);
         }
     }
 }
@@ -401,13 +402,13 @@ void Em208Queen::ControlMotion() {
         return;
     }
     if (mInertia < 0.01f) {
-        mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
     } else {
-        if (mModel.GetMotionNo(0) == 0x20 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        if (mModel.GetMotionNo(0) == MOTION_ID::CH_RNN00 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotionFrame(0, 0.0f);
         }
-        mModel.SetMotion(0, 0x20, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_RNN00, 0.0f, 1, 0, 0.1f, 1);
         if (mActionMode == ACTION_MODE_TACKLE) {
             mModel.SetMotionSpeed(0, 3.5f);
         } else {
@@ -573,7 +574,7 @@ void Em208Queen::UpdateCatch() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x146, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK03B, 0.0f, 1, 0, 0.1f, 1);
         }
         return;
     }
@@ -749,7 +750,7 @@ void Em208Queen::UpdateDown() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x14B, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK04B, 0.0f, 1, 0, 0.1f, 1);
         }
     } else if (mActionState == 1) {
         if (mActionTimer >= 180) {
@@ -757,7 +758,7 @@ void Em208Queen::UpdateDown() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK04C, 0.0f, 0, 0, 0.1f, 1);
             BattleTask::instance_->StopPiyoEfp(&mModel);
         }
     } else if (mActionState == 2) {
@@ -852,7 +853,7 @@ void Em208Queen::StartJump(int fixed, atn::Vector3 position) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target = mTarget->GetPosition();
     if (fixed) {
         mJumpCheckWall = 0;
@@ -877,7 +878,7 @@ void Em208Queen::StartDown() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 0, 0, 0.1f, 1);
     mNowHungryRate = 1.0f;
     if (mMouthChara != 0) {
         if (mMouthChara->GetCtrlMode() == CONTROL_MODE_PROGRAM &&
@@ -933,7 +934,7 @@ void Em208Queen::StartDeath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
     StopModelEfp(1);
     if (mMouthChara != 0) {
         mMouthChara->SetVelocity(atn::Vector3(0.0f, -0.1f, 0.0f));

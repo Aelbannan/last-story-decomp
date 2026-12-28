@@ -54,7 +54,7 @@ inline void Em308InvertCrab::StartApproach(CharaTask* target) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.1f, 1);
         mLastActionTarget = mTarget;
     }
 }
@@ -66,7 +66,7 @@ inline void Em308InvertCrab::StartKeepDistance(CharaTask* target) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.1f, 1);
         mTackleTimer = mTackleSkill != 0 ? mTackleSkill->mEffect.mInterval : 60;
         mLastActionTarget = mTarget;
     }
@@ -95,7 +95,7 @@ inline void Em308InvertCrab::StartRecover() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.5f);
-    mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.1f, 1);
 }
 
 // Lies on its back.
@@ -106,7 +106,7 @@ inline void Em308InvertCrab::StartDown() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 332, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK04C, 0.0f, 1, 0, 0.1f, 1);
     mWasDown = 1;
     mDownTimer = 0;
 }
@@ -287,7 +287,7 @@ void Em308InvertCrab::Execute() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 330, 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 1, 0, 0.1f, 1);
             }
             break;
         case ACTION_MODE_FALL:
@@ -346,7 +346,7 @@ void Em308InvertCrab::Execute() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 0.5f);
-                mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
             }
         }
@@ -454,7 +454,7 @@ inline void Em308InvertCrab::StartJump(const atn::Vector3& position, const atn::
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SKM00C, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 end = position + offset;
     float time = mModel.GetMotionEndFrame(0);
     mAppearSpeed = (end - mPosition) / time;
@@ -554,7 +554,7 @@ void Em308InvertCrab::UpdateNeedle() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK02B, 0.0f, 1, 0, 0.1f, 1);
         }
         break;
     case 1:
@@ -569,7 +569,7 @@ void Em308InvertCrab::UpdateNeedle() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK02C, 0.0f, 0, 0, 0.1f, 1);
         }
         break;
     case 2:
@@ -756,7 +756,7 @@ void Em308InvertCrab::UpdateFall() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK04B, 0.0f, 0, 0, 0.1f, 1);
         atn::SE::Play("SE_EM308_005", mPosition, 1.0f, 0, -1);
     } else {
         mPosition += velocity;
@@ -829,7 +829,7 @@ void Em308InvertCrab::StartTackle(CharaTask* target) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
     }
 }
 
@@ -853,7 +853,7 @@ void Em308InvertCrab::StartNeedle(CharaTask* target) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.1f, 1);
     }
 }
 
@@ -885,7 +885,7 @@ bool Em308InvertCrab::StartTurn(CharaTask* target, int nextMode) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
-    mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK05A, 0.0f, 0, 0, 0.1f, 1);
     return true;
 }
 
@@ -902,7 +902,7 @@ void Em308InvertCrab::StartDeath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     const atn::ModelBase* model = player->GetMainArms()->GetModelBase();
     const atn::Matrix3x4* node = model->GetNodeMatrix("hit_top");
@@ -926,7 +926,7 @@ void Em308InvertCrab::StartEscape(CharaTask* target) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.1f, 1);
         mLastActionTarget = mTarget;
         mEscapePoint = 0;
         int id = -1;

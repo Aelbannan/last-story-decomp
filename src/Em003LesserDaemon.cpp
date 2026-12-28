@@ -53,7 +53,7 @@ inline void Em003LesserDaemon::StartAttack() {
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_ATS00, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mSk040Efp, &mModel, 1.0f);
     mAttackNum++;
@@ -65,7 +65,7 @@ inline void Em003LesserDaemon::StartDash() {
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 0, 0, 0.1f, 1);
 }
 
 inline void Em003LesserDaemon::StartHomingLaser() {
@@ -81,7 +81,7 @@ inline void Em003LesserDaemon::StartPenetrateLaser() {
     mModel.mActiveSetNum = 1;
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->PlayEfp(mSk045aEfp, &mModel, 1.0f);
     mLaserShotsLeft = IsAngry() ? 3 : 1;
@@ -690,7 +690,7 @@ void Em003LesserDaemon::ControlMotion() {
     mModel.SetMotionWeight(0, 1.0f);
     float speed = mVelocity.GetLength();
     if (mInertia <= 0.01f || speed <= 0.01f) {
-        mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         return;
     }
@@ -699,16 +699,16 @@ void Em003LesserDaemon::ControlMotion() {
     direction.Normalize();
     float dot = forward.Dot(direction);
     if (dot > (float)cos((float)M_PI / 4.0f)) {
-        mModel.SetMotion(0, 0x1C6, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_GMS00, 0.0f, 1, 0, 0.1f, 1);
     } else if (dot > (float)cos(3.0f * (float)M_PI / 4.0f)) {
         float angle = atn::GetRotationFromDirection(direction).y;
         if (atn::NormalizeAngle(angle - mRotation.y) > 0.0f) {
-            mModel.SetMotion(0, 0x1C8, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_GMS02, 0.0f, 1, 0, 0.1f, 1);
         } else {
-            mModel.SetMotion(0, 0x1C9, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_GMS03, 0.0f, 1, 0, 0.1f, 1);
         }
     } else {
-        mModel.SetMotion(0, 0x1C7, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_GMS01, 0.0f, 1, 0, 0.1f, 1);
     }
     mModel.SetMotionSpeed(0, 1.0f);
 }
@@ -938,7 +938,7 @@ void Em003LesserDaemon::UpdateDash() {
             mRotation.y += move;
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.SetMotion(0, 0x14B, 1.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK04B, 1.0f, 1, 0, 0.1f, 1);
             mActionState = 1;
             atn::eff::nbEffGroup(0, 0);
             atn::EffectManager::instance_->PlayEfp(mSk021aEfp, &mModel, 1.0f);
@@ -950,7 +950,7 @@ void Em003LesserDaemon::UpdateDash() {
         atn::Vector3 move = target - mPosition;
         float distance = move.GetLength();
         if (distance < 3.0f || mActionTimer >= 90) {
-            mModel.SetMotion(0, 0x14C, 1.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK04C, 1.0f, 0, 0, 0.1f, 1);
             mActionState = 2;
             return;
         }
@@ -1078,10 +1078,10 @@ void Em003LesserDaemon::UpdatePenetrateLaser() {
                     }
                     atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
                 }
-                mModel.SetMotion(0, 0x146, 1.0f, 0, 1, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK03B, 1.0f, 0, 1, 0.1f, 1);
                 mActionState = 0;
             } else {
-                mModel.SetMotion(0, 0x147, 1.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK03C, 1.0f, 0, 0, 0.1f, 1);
                 mActionState = 3;
             }
         }
@@ -1160,7 +1160,7 @@ void Em003LesserDaemon::StartDeath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
     ClearConditionEffect();
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
@@ -1182,7 +1182,7 @@ void Em003LesserDaemon::StartChildDeath(int explode) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x33, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DMA00, 0.0f, 0, 0, 0.1f, 1);
     ClearConditionEffect();
     ClearBufferedSkills();
     ClearAiAction(0, 1, 1, 1);
@@ -1219,7 +1219,7 @@ void Em003LesserDaemon::StartBarrier() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(&mSk047bEfp, 0);
     atn::EffectManager::instance_->PlayEfp(mSk047aEfp, &mModel, 1.0f);
     mBarrierHitsLeft = mBarrierHitCount[mPhase];

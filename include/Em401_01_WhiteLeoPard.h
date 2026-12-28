@@ -62,7 +62,7 @@ public:
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 1, 0, 0.1f, 1);
         mRushWait = 30;
         mDashTarget = target;
     }

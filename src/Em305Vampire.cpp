@@ -50,7 +50,7 @@ inline void Em305Vampire::StartDoor(const atn::Vector3& position, const DoorRout
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 0, 0.1f, 1);
     mMoveStart = mPosition;
     mMoveEnd = position;
     mDoorRoute = route;
@@ -479,7 +479,7 @@ void Em305Vampire::UpdateTackle() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x140, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK01B, 0.0f, 1, 0, 0.1f, 1);
             mActionState = 1;
             mActionTimer = 0;
             atn::eff::nbEffGroup(this, 101);
@@ -500,7 +500,7 @@ void Em305Vampire::UpdateTackle() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x141, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK01C, 0.0f, 0, 0, 0.1f, 1);
             mActionState = 2;
             mActionTimer = 0;
             atn::EffectManager::instance_->GroupClear(this, 101, 1);
@@ -531,7 +531,7 @@ void Em305Vampire::UpdateDoor() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.1f, 1);
         } else {
             mRotation.y += (atn::GetRotationFromDirection(distance.GetNormalize()).y - mRotation.y) * 0.2f;
         }
@@ -647,7 +647,7 @@ void Em305Vampire::StartShine() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x145, 0.0f, 0, 1, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 1, 0.1f, 1);
 }
 
 void Em305Vampire::StartTackle() {
@@ -661,7 +661,7 @@ void Em305Vampire::StartTackle() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
         mTackleMove = mTarget->GetPosition() - mPosition;
         mTackleMove.y = 0.0f;
         if (mTackleMove.IsZero()) {
@@ -682,7 +682,7 @@ void Em305Vampire::StartWeaken() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.2f);
-    mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK05A, 0.0f, 0, 0, 0.1f, 1);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     atn::EffectManager::instance_->GroupClear(this, 101, 1);
     StopModelEfp(0);
@@ -702,7 +702,7 @@ void Em305Vampire::StartRolling() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x66, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 0, 0, 0.1f, 1);
     PlayModelEfp();
     ShowMpNotice(5, 1);
 }
@@ -716,7 +716,7 @@ void Em305Vampire::StartStun() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.0f);
-    mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 100);
     atn::EffectManager::instance_->PlayEfp(mSc00301cEfp, &mModel, 1.0f);
     BattleTask::Order()->PopupCondition(GetCapsuleCenter(), CharaStatus::COND_PARALYSIS);
@@ -734,7 +734,7 @@ void Em305Vampire::StartDeath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     atn::EffectManager::instance_->GroupClear(this, 101, 1);
     mSoundEm305001.Stop(5, 0);

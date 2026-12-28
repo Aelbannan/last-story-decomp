@@ -151,7 +151,8 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
     if (!LoadPoint(pointId)) {
         if ((mFlags & FLAG_CLIMB_UP) == FLAG_CLIMB_UP) {
             mStep = STEP_END;
-            model->SetMotion(0, mUseOtherMotions != 0 ? 0x206 : 0x59, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, mUseOtherMotions != 0 ? MOTION_ID::CH_MWN07 : MOTION_ID::CH_IMN10_04, 0.0f, 0, 0,
+                             0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             mStartPosition = mOwner->GetPosition();
             if (GameVoice::instance_ != 0 && (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
@@ -172,7 +173,8 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
 
     switch (mStep) {
         case STEP_START: {
-            model->SetMotion(0, mUseOtherMotions != 0 ? 0x204 : 0x1F8, 0.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, mUseOtherMotions != 0 ? MOTION_ID::CH_MWN04 : MOTION_ID::CH_MCN004_02, 0.0f, 0, 1,
+                             0.1f, 1);
             mStartPosition = mOwner->GetPosition();
             float diffY = atn::NormalizeAngle(rot.y - mOwner->GetRotation().y);
             mTurnStep = diffY / (model->GetMotionEndFrame(0) - 2.0f);
@@ -269,55 +271,55 @@ int ControlCliffhang::LoadPoint(int pointId) {
     switch (from.mCliffhangKind) {
         case 0:
             if (mUseOtherMotions != 0) {
-                mMotionNos[0] = 0x205;
+                mMotionNos[0] = MOTION_ID::CH_MWN05;
                 mMotionLengths[0] = 0.0f;
-                mMotionNos[1] = 0x203;
+                mMotionNos[1] = MOTION_ID::CH_MWN03;
                 mMotionLengths[1] = 9.219f;
-                mMotionNos[2] = 0x202;
+                mMotionNos[2] = MOTION_ID::CH_MWN02;
                 mMotionLengths[2] = 9.219f;
-                mMotionNos[3] = 0x1F5;
+                mMotionNos[3] = MOTION_ID::CH_MCN002;
                 mMotionLengths[3] = 5.0f;
-                mMotionNos[4] = 0x1F6;
+                mMotionNos[4] = MOTION_ID::CH_MCN003;
                 mMotionLengths[4] = 5.0f;
             } else {
-                mMotionNos[0] = 0x1F9;
+                mMotionNos[0] = MOTION_ID::CH_MCN005;
                 mMotionLengths[0] = 0.0f;
-                mMotionNos[1] = 0x1FA;
+                mMotionNos[1] = MOTION_ID::CH_MCN006;
                 mMotionLengths[1] = 6.0f;
-                mMotionNos[2] = 0x1FA;
+                mMotionNos[2] = MOTION_ID::CH_MCN006;
                 mMotionLengths[2] = 6.0f;
-                mMotionNos[3] = 0x1F5;
+                mMotionNos[3] = MOTION_ID::CH_MCN002;
                 mMotionLengths[3] = 5.0f;
-                mMotionNos[4] = 0x1F6;
+                mMotionNos[4] = MOTION_ID::CH_MCN003;
                 mMotionLengths[4] = 5.0f;
             }
             break;
         case 1:
-            mMotionNos[0] = 0x1F9;
+            mMotionNos[0] = MOTION_ID::CH_MCN005;
             mMotionLengths[0] = 0.0f;
-            mMotionNos[1] = 0x58;
+            mMotionNos[1] = MOTION_ID::CH_IMN10_03;
             mMotionLengths[1] = 12.0f;
-            mMotionNos[2] = 0x58;
+            mMotionNos[2] = MOTION_ID::CH_IMN10_03;
             mMotionLengths[2] = 12.0f;
-            mMotionNos[3] = 0x1F5;
+            mMotionNos[3] = MOTION_ID::CH_MCN002;
             mMotionLengths[3] = 5.0f;
-            mMotionNos[4] = 0x1F6;
+            mMotionNos[4] = MOTION_ID::CH_MCN003;
             mMotionLengths[4] = 5.0f;
             break;
         case 2:
-            mMotionNos[0] = 0x1FE;
+            mMotionNos[0] = MOTION_ID::CH_MCN005_01;
             mMotionLengths[0] = 0.0f;
-            mMotionNos[1] = 0x1FA;
+            mMotionNos[1] = MOTION_ID::CH_MCN006;
             mMotionLengths[1] = 6.0f;
-            mMotionNos[2] = 0x1FA;
+            mMotionNos[2] = MOTION_ID::CH_MCN006;
             mMotionLengths[2] = 6.0f;
-            mMotionNos[3] = 0x1FC;
+            mMotionNos[3] = MOTION_ID::CH_MCN002_01;
             mMotionLengths[3] = 5.0f;
-            mMotionNos[4] = 0x1FD;
+            mMotionNos[4] = MOTION_ID::CH_MCN003_01;
             mMotionLengths[4] = 5.0f;
             break;
         case 3:
-            mMotionNos[mDirection] = 0x57;
+            mMotionNos[mDirection] = MOTION_ID::CH_IMN10_02;
             mMotionLengths[mDirection] = 10.0f;
             mMoveForward = 1;
             mMoveLength = mMotionLengths[mDirection];
@@ -366,7 +368,7 @@ int ControlCliffhang::GetInputDirection() {
 atn::Vector3 ControlCliffhang::GetPosition() const {
     CharaTask* owner = mOwner;
     int motionNo = owner->GetModel()->GetMotionNo(0);
-    if (motionNo == 0x59 || motionNo == 0x206) {
+    if (motionNo == MOTION_ID::CH_IMN10_04 || motionNo == MOTION_ID::CH_MWN07) {
         return atn::Lerp(mStartPosition, owner->GetPosition(),
                          MIN(1.0f, MAX(0.0f, (owner->GetModel()->GetMotionFrame(0) - 40.0f) / 20.0f)));
     }

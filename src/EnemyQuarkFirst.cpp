@@ -202,8 +202,8 @@ void EnemyQuarkFirst::Execute() {
     } else {
         mPhase = 0;
     }
-    SetBaseMotion(0, 326);
-    SetBaseMotion(1, 327);
+    SetBaseMotion(0, MOTION_ID::CH_SK03B);
+    SetBaseMotion(1, MOTION_ID::CH_SK03C);
     mStatus.SetTensionRate(2.0f);
     if (mManamia != 0) {
         mManamia->GetStatus()->SetTensionRate(1.5f);
@@ -370,7 +370,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK03B, 0.0f, 1, 0, 0.1f, 1);
         break;
     case ACTION_MODE_APPROACH:
         mGuard = 0;
@@ -432,7 +432,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SKS01A, 0.0f, 0, 0, 0.1f, 1);
         break;
     }
     case ACTION_MODE_WARP:
@@ -458,7 +458,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 330, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionFrame(0, 0.0f);
         break;
     case ACTION_MODE_DEAD:
@@ -466,7 +466,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         SetControlMode(CONTROL_MODE_AI);
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
-        mModel.SetMotion(0, 54, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DMA01_02, 0.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         if (GameVoice::instance_ != 0) {
             GameVoice::instance_->PlayBattleVoice(this, db::VoiceTable::VOICE_STRONG_ATTACK_1, 0, 1.0f, 10.0f);
@@ -624,7 +624,7 @@ void EnemyQuarkFirst::UpdateAction() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 372, 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SKS01B, 0.0f, 1, 0, 0.1f, 1);
             }
             if (mAction.mTimer > mCounterWaitFrame) {
                 mAction.mIsEnd = 1;
@@ -664,7 +664,7 @@ void EnemyQuarkFirst::UpdateAction() {
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 2.0f);
-                    mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_SK04B, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mModel.GetMotionFrame(0) >= 22.0f) {
                     mPosition = mMoveEnd;
                 } else if (mModel.GetMotionFrame(0) >= 20.0f) {
@@ -682,18 +682,18 @@ void EnemyQuarkFirst::UpdateAction() {
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
-                    mModel.SetMotion(0, 332, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_SK04C, 0.0f, 0, 0, 0.1f, 1);
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mAction.mIsEnd = 1;
             }
             break;
         case ACTION_MODE_DEAD:
-            if (mModel.GetMotionNo(0) != 333) {
+            if (mModel.GetMotionNo(0) != MOTION_ID::CH_SK05A) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
-                    mModel.SetMotion(0, 333, 0.0f, 0, 1, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_SK05A, 0.0f, 0, 1, 0.1f, 1);
                     mModel.SetMotionSpeed(0, 0.5f);
                     mPosition.Set(0.0f, 0.0f, 0.0f);
                     mTarget = PlayerManager::instance_->GetCharaTop();
@@ -767,7 +767,7 @@ void EnemyQuarkFirst::UpdateAction() {
                     mHitId = BattleTask::instance_->GetHitId();
                 }
                 CalcBaseMatrix();
-                if (mCtrlModeSub == CTRL_SUB_ATTACK_LAST_ONE && mModel.GetMotionNo(0) == 366 &&
+                if (mCtrlModeSub == CTRL_SUB_ATTACK_LAST_ONE && mModel.GetMotionNo(0) == MOTION_ID::CH_ATS09_00 &&
                     mControl->GetHitIndex() == 0 &&
                     !mTarget->GetGuard()) {
                     if (IsHit(mTarget, db::GetSkill(db::SKILL_ID_FINISHING_LAUNCH)) &&

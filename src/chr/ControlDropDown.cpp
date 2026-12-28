@@ -31,7 +31,7 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
-    model->SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_SKM00C, 0.0f, 0, 0, 0.1f, 1);
 
     mUnk08 = mOwner->GetInertia();
     mAcceleration.y = 0.0f;
@@ -46,10 +46,10 @@ int ControlDropDown::Execute() {
     float move = 0.0f;
     float speed = 1.0f;
     atn::Model* model = mOwner->GetModel();
-    if (mOwner->GetModel()->GetMotionNo(0) == 104) {
+    if (mOwner->GetModel()->GetMotionNo(0) == MOTION_ID::CH_SKM00C) {
         mFallTime++;
         if (mOwner->mVelocity.y > -0.01f) {
-            model->SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_SKM00D, 0.0f, 0, 0, 0.1f, 1);
             if (!mOwner->GetInWater() && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
                 GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_CLIMB_OVER_LAND, 0, 1.0f, 10.0f);
             }
@@ -66,7 +66,7 @@ int ControlDropDown::Execute() {
             bool fell = diff.y < -500.0f;
             if (mStuckTime > (MP::Manager2::Instance() != 0 ? 25 : 45)) {
                 if (MP::Manager2::Instance() != 0) {
-                    model->SetMotion(0, 105, 0.0f, 0, 0, 0.1f, 1);
+                    model->SetMotion(0, MOTION_ID::CH_SKM00D, 0.0f, 0, 0, 0.1f, 1);
                     if (!mOwner->GetInWater() && GameVoice::instance_ != 0 && (rand() % 2) == 0) {
                         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_CLIMB_OVER_LAND, 0, 1.0f,
                                                               10.0f);
@@ -171,7 +171,8 @@ int ControlDropDown::Execute() {
         }
     } else {
         bool done = mFallTime < 8;
-        if (model->GetMotion(105) == 0 || model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
+        if (model->GetMotion(MOTION_ID::CH_SKM00D) == 0 ||
+            model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
             done = true;
         }
         if (mOwner->IsPlayer() && mOwner->GetStickLength() > 0.6f) {
@@ -201,7 +202,7 @@ int ControlDropDown::Execute() {
         mStuckTime++;
     }
 
-    if (model->GetMotionNo(0) == 104) {
+    if (model->GetMotionNo(0) == MOTION_ID::CH_SKM00C) {
         atn::Vector3 start(prevPos);
         atn::Vector3 end(mOwner->GetPosition());
         if (BattleTask::instance_ != 0) {

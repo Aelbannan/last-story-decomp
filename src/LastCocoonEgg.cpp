@@ -99,7 +99,7 @@ inline void LastCocoonEgg::SetCaughtChara(CharaTask* chara) {
         mIvyGoalPosition = mCaughtChara->GetPosition();
         mIvyGoalPosition += direction * mModelScale * 2.0f;
         mIvyGoalPosition.y += 30.0f;
-        mCaughtChara->StartCaught(mCatchPointMatrix, 10, 472, -1);
+        mCaughtChara->StartCaught(mCatchPointMatrix, 10, MOTION_ID::CH_DMA06B02, -1);
     }
 }
 
@@ -132,9 +132,9 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
     mParamFile.LoadRequest(fileName.c_str());
     mIvyModel.LoadTexturesOrSkip(1);
     mIvyModel.LoadRequest("/data/model/em314_00_bs00.model", 0);
-    mIvyModel.LoadMotion(0x13F, "/data/motion/em314_atn00a_00.motion");
-    mIvyModel.LoadMotion(0x140, "/data/motion/em314_atn00b_00.motion");
-    mIvyModel.LoadMotion(0x141, "/data/motion/em314_atn00c_00.motion");
+    mIvyModel.LoadMotion(MOTION_ID::CH_SK01A, "/data/motion/em314_atn00a_00.motion");
+    mIvyModel.LoadMotion(MOTION_ID::CH_SK01B, "/data/motion/em314_atn00b_00.motion");
+    mIvyModel.LoadMotion(MOTION_ID::CH_SK01C, "/data/motion/em314_atn00c_00.motion");
     mIvyPosition = atn::constant::VEC3_ZERO;
     mIvyRotation = atn::constant::VEC3_ZERO;
     mIvyMatrix.SetIdentity();
@@ -731,7 +731,7 @@ void LastCocoonEgg::CatchChara(CharaTask* chara) {
     if (chara != 0) {
         mCatchTimer = 0;
         mCatchState = CATCH_START;
-        SetCatchMotion(0x13F, 1.0f, 0, 0.7f);
+        SetCatchMotion(MOTION_ID::CH_SK01A, 1.0f, 0, 0.7f);
         mIvyModel.SetMotionFrame(0, 21.0f);
         SetCaughtChara(chara);
     }
@@ -744,9 +744,9 @@ void LastCocoonEgg::UpdateCatchStart() {
     } else if (mIvyModel.GetMotionFrame(0) >= mIvyModel.GetMotionEndFrame(0)) {
         mCatchTimer = 0;
         mCatchState = CATCH_HOLD;
-        SetCatchMotion(0x140, 0.0f, 1, 0.7f);
+        SetCatchMotion(MOTION_ID::CH_SK01B, 0.0f, 1, 0.7f);
         if (mCaughtChara != 0) {
-            mCaughtChara->GetModel()->SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
+            mCaughtChara->GetModel()->SetMotion(0, MOTION_ID::CH_DMA06B02, 0.0f, 1, 0, 0.1f, 1);
         }
     } else {
         mIvyPosition = atn::Lerp(mIvyPosition, mIvyGoalPosition, 0.15f);
@@ -763,7 +763,7 @@ void LastCocoonEgg::UpdateCatchHold() {
     } else if (mCatchTimer > 90) {
         mCatchTimer = 0;
         mCatchState = CATCH_THROW;
-        SetCatchMotion(0x141, 0.0f, 0, 1.0f);
+        SetCatchMotion(MOTION_ID::CH_SK01C, 0.0f, 0, 1.0f);
     }
 }
 
@@ -779,7 +779,7 @@ void LastCocoonEgg::UpdateCatchThrow() {
         if (atn::Abs(mIvyModel.GetMotionFrame(0) - 24.0f) < FLT_EPSILON && mCaughtChara != 0) {
             atn::Vector3 direction = atn::GetFront(mRotation) * mThrowPower;
             mCaughtChara->StartRelease(-1);
-            mCaughtChara->StartKnockdown(direction, 0x39, 0);
+            mCaughtChara->StartKnockdown(direction, MOTION_ID::CH_DMA03A01, 0);
             mCaughtChara = 0;
         }
     }

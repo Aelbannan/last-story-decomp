@@ -4175,7 +4175,7 @@ void GameEventScript::ExecComSetMotionSet(ExecResult& result, const gs::Command*
         if (com->mMotion == 0) {
             chara->SetWeaponWaitMotion();
         } else {
-            chara->SetBaseMotion(0, com->mMotion + 213);
+            chara->SetBaseMotion(0, MOTION_ID::CH_SWAP01 - 1 + com->mMotion);
         }
     }
     result.mNext = GetNextCommand(com);
@@ -4548,7 +4548,7 @@ void GameEventScript::ExecComCallTeam(ExecResult& result, const gs::Command* com
                 }
             }
             if (farthest != 0) {
-                farthest->StartOneMotion(106, 0, 0, -1.0f, -1.0f);
+                farthest->StartOneMotion(MOTION_ID::CH_SKM01, 0, 0, -1.0f, -1.0f);
                 mWaitFrames = 0;
                 wait = 1;
             }
@@ -5662,31 +5662,31 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::Command* c
             switch (com->mType) {
             case 1:
                 if (chara->HasMainArms()) {
-                    chara->StartOneMotion(9, 0, 0, -1.0f, -1.0f);
+                    chara->StartOneMotion(MOTION_ID::CH_WTA02, 0, 0, -1.0f, -1.0f);
                 } else {
-                    chara->StartOneMotion(10, 0, 0, -1.0f, -1.0f);
+                    chara->StartOneMotion(MOTION_ID::CH_WTN02, 0, 0, -1.0f, -1.0f);
                 }
                 break;
             case 2:
                 if (chara->HasMainArms()) {
-                    chara->StartOneMotionTransition(13, chara->GetDirection() * -13.0f);
+                    chara->StartOneMotionTransition(MOTION_ID::CH_WTA02_02, chara->GetDirection() * -13.0f);
                 } else {
-                    chara->StartOneMotionTransition(14, chara->GetDirection() * -13.0f);
+                    chara->StartOneMotionTransition(MOTION_ID::CH_WTN02_02, chara->GetDirection() * -13.0f);
                 }
                 break;
             case 3:
                 if (chara->HasMainArms()) {
-                    chara->StartOneMotion(11, 0, 0, -1.0f, -1.0f);
+                    chara->StartOneMotion(MOTION_ID::CH_WTA02_01, 0, 0, -1.0f, -1.0f);
                 } else {
-                    chara->StartOneMotion(12, 0, 0, -1.0f, -1.0f);
+                    chara->StartOneMotion(MOTION_ID::CH_WTN02_01, 0, 0, -1.0f, -1.0f);
                 }
                 break;
             case 4: {
-                chara->StartOneMotionTransition(15, chara->GetDirection() * 2.5f);
+                chara->StartOneMotionTransition(MOTION_ID::CH_WTA02_04, chara->GetDirection() * 2.5f);
                 break;
             }
             case 5: {
-                chara->StartOneMotionTransition(16, chara->GetDirection() * 0.0f);
+                chara->StartOneMotionTransition(MOTION_ID::CH_WTA02_05, chara->GetDirection() * 0.0f);
                 break;
             }
             }
@@ -6128,7 +6128,7 @@ void GameEventScript::WaitComTreasureAction(ExecResult& result, const gs::Comman
             gimmick->ScriptTrigger(&param);
         }
         if (chara != 0 && com->mType == 1) {
-            chara->StartOneMotion(0x65, 0, 0, -1.0f, -1.0f);
+            chara->StartOneMotion(MOTION_ID::CH_ITN03, 0, 0, -1.0f, -1.0f);
         }
         mComStep++;
         // fall through

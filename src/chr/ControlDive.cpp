@@ -22,7 +22,7 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
     mOwner->SetGuard(0);
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x61, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IOA01, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mUnk14 = mOwner->GetRotation();
     if (mOwner->IsPlayer() && mOwner->mInertia < 1.2f) {
@@ -101,7 +101,7 @@ ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x61, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IOA01, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }
 
@@ -147,7 +147,7 @@ ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& direction)
     atn::Model* model = chara->GetModel();
     chara->GetModel()->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IOS03, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STEP_1, 0, 1.0f, 10.0f);
@@ -211,7 +211,7 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 0.5f);
     mStartPosition = mOwner->GetPosition();
     if (adjustGoal != 0) {
@@ -265,7 +265,7 @@ ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const a
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->PlayWarpEfp(mOwner, mOwner->GetModel());

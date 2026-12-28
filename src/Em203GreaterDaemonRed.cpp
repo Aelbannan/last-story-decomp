@@ -48,7 +48,7 @@ inline void Em203GreaterDaemonRed::StartWait() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.5f);
-    mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 0, 0.1f, 1);
 }
 
 inline void Em203GreaterDaemonRed::StartGroundWait() {
@@ -60,7 +60,7 @@ inline void Em203GreaterDaemonRed::StartGroundWait() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN01, 0.0f, 1, 0, 0.1f, 1);
 }
 
 inline void Em203GreaterDaemonRed::StartTakeOff() {
@@ -69,7 +69,7 @@ inline void Em203GreaterDaemonRed::StartTakeOff() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN02, 0.0f, 0, 0, 0.1f, 1);
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     SelectFarPoint();
@@ -351,7 +351,7 @@ void Em203GreaterDaemonRed::Execute() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DMA09B, 0.0f, 1, 0, 0.1f, 1);
             mStatus.ClearCondition(CharaStatus::COND_DEAD);
             mStatus.mHP = 1.0f;
         } else {
@@ -436,7 +436,7 @@ void Em203GreaterDaemonRed::Execute() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_WTN02, 0.0f, 0, 0, 0.1f, 1);
                 SetControlMode(CONTROL_MODE_PROGRAM);
                 mCtrlModeSub = CTRL_SUB_ATTACK;
                 SelectFarPoint();
@@ -552,7 +552,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 0.5f);
-                mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_DMA02, 0.0f, 0, 0, 0.1f, 1);
                 SetMoveDistance(atn::Vector3(0.0f, -80.0f, 0.0f));
                 atn::EffectManager::instance_->GroupClear(this, atn::eff::GROUP_ANY, 1);
             }
@@ -563,7 +563,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DMA02, 0.0f, 0, 0, 0.1f, 1);
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 600, 0);
             mNextAirAction = AIR_ACTION_TACKLE;
         }
@@ -695,7 +695,7 @@ void Em203GreaterDaemonRed::SelectAirAction() {
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.5f);
-                    mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 1, 0, 0.1f, 1);
                 }
                 break;
             case SKILL_HOMING:
@@ -706,7 +706,7 @@ void Em203GreaterDaemonRed::SelectAirAction() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.5f);
-                mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 1, 0, 0.1f, 1);
                 mActionState = 0;
                 mSkill = mChargeSkill = mLaserID[mLvDown];
                 break;
@@ -714,7 +714,7 @@ void Em203GreaterDaemonRed::SelectAirAction() {
                 StartTackle();
                 break;
             case SKILL_THUNDERBOLT:
-                StartThunderBolt(0x66);
+                StartThunderBolt(MOTION_ID::CH_SKM00A);
                 break;
             }
             mSkillListIndex++;
@@ -823,7 +823,7 @@ void Em203GreaterDaemonRed::UpdateFlare() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
         }
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -854,7 +854,7 @@ void Em203GreaterDaemonRed::UpdateLaser() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
             mActionState = 1;
         }
     } else if (mActionState == 1) {
@@ -863,7 +863,7 @@ void Em203GreaterDaemonRed::UpdateLaser() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.5f);
-            mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_WTN00, 1.0f, 1, 0, 0.1f, 1);
             mActionTimer = 0;
             atn::EffectManager::instance_->GroupClear(this, 1002, 1);
             mActionState = 2;
@@ -908,9 +908,9 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             if (mNextAirAction == AIR_ACTION_TACKLE) {
-                mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK05A, 0.0f, 0, 0, 0.1f, 1);
             } else {
-                mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
             }
             mActionState = 1;
         }
@@ -959,15 +959,15 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
                 mActionState = 2;
             }
         }
-        if (mModel.GetMotionNo(0) == 0x14D || mModel.GetMotionNo(0) == 0x13F) {
+        if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK05A || mModel.GetMotionNo(0) == MOTION_ID::CH_SK01A) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 if (mNextAirAction == AIR_ACTION_TACKLE) {
-                    mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_WTN01, 0.0f, 1, 0, 0.1f, 1);
                 } else {
-                    mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 0, 0.1f, 1);
                 }
             } else if (mModel.GetMotionFrame(0) >= 30.0f && mNextAirAction == AIR_ACTION_TACKLE) {
                 mModel.SetMotionSpeed(0, 0.65f);
@@ -1101,7 +1101,7 @@ void Em203GreaterDaemonRed::UpdateTakeOff() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
         } else if (mActionTimer > 25) {
             float rate = 1.0f / 35.0f;
             mPosition += mMoveDistance * rate;
@@ -1134,7 +1134,7 @@ void Em203GreaterDaemonRed::UpdateStun() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DMA09B, 0.0f, 1, 0, 0.1f, 1);
             mActionTimer = 0;
             mActionState = 1;
         }
@@ -1214,7 +1214,7 @@ void Em203GreaterDaemonRed::UpdateThunderboltTurn() {
         }
     }
     if (frame >= mModel.GetMotionEndFrame(0)) {
-        StartThunderBolt(0x153);
+        StartThunderBolt(MOTION_ID::CH_WTN01);
     }
 }
 
@@ -1227,7 +1227,7 @@ void Em203GreaterDaemonRed::ControlDead() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DMA09B, 0.0f, 1, 0, 0.1f, 1);
     } else if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - 10.0f) {
         float rate = mModel.GetMotionFrame(0) / (mModel.GetMotionEndFrame(0) - 10.0f);
         mPosition = atn::Lerp(mDeathStartPosition, mDeathEndPosition, rate);
@@ -1247,7 +1247,7 @@ void Em203GreaterDaemonRed::UpdateSpecialAttacked() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 0.5f);
-            mModel.SetMotion(0, 0x1E1, 0.0f, 0, 0, 0.01f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DMA09A, 0.0f, 0, 0, 0.01f, 1);
             GameTask* game = GameTask::instance_;
             atn::Vector3 position(mModel.GetNodeMatrix("neck")->GetTranslation());
             game->GetCamera().StartAttention(this, position);
@@ -1325,7 +1325,7 @@ void Em203GreaterDaemonRed::StartFly(int type) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.5f);
-    mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 0, 0.1f, 1);
     mFlightStartPosition = mPosition;
 }
 
@@ -1338,7 +1338,7 @@ void Em203GreaterDaemonRed::StartTackle() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x15E, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_ATS03, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target(mTarget->GetPosition());
     target.y = 0.0f;
     mMoveDistance = target - mPosition;
@@ -1355,7 +1355,7 @@ void Em203GreaterDaemonRed::StartClaw() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x15F, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_ATS04, 0.0f, 0, 0, 0.1f, 1);
     mTurnStartRotation = mRotation.y;
     mTurnEndRotation = GetTargetAngle();
 }
@@ -1369,9 +1369,9 @@ void Em203GreaterDaemonRed::StartGroundTurn() {
     mTurnStartRotation = mRotation.y;
     mTurnEndRotation = GetTargetAngle();
     if (atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation) < 0.0f) {
-        mModel.SetMotion(0, 0x158, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_ATS00L, 0.0f, 0, 1, 0.1f, 1);
     } else {
-        mModel.SetMotion(0, 0x159, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_ATS00R, 0.0f, 0, 1, 0.1f, 1);
     }
 }
 
@@ -1381,7 +1381,7 @@ void Em203GreaterDaemonRed::StartBreath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x160, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_ATS06, 0.0f, 0, 0, 0.1f, 1);
     mTurnStartRotation = mRotation.y;
     mTurnEndRotation = GetTargetAngle();
 }
@@ -1395,9 +1395,9 @@ void Em203GreaterDaemonRed::StartThunderboltTurn() {
     mTurnStartRotation = mRotation.y;
     mTurnEndRotation = GetTargetAngle();
     if (atn::NormalizeAngle(mTurnEndRotation - mTurnStartRotation) < 0.0f) {
-        mModel.SetMotion(0, 0x158, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_ATS00L, 0.0f, 0, 1, 0.1f, 1);
     } else {
-        mModel.SetMotion(0, 0x159, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_ATS00R, 0.0f, 0, 1, 0.1f, 1);
     }
 }
 
@@ -1408,7 +1408,7 @@ void Em203GreaterDaemonRed::StartDeath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x1E1, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DMA09A, 0.0f, 0, 0, 0.1f, 1);
     mDeathEndPosition = mDeathStartPosition = mPosition;
     atn::ColliResult entry;
     atn::Vector3 start(mPosition);

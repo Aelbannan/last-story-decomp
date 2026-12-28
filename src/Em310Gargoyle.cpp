@@ -177,7 +177,7 @@ void Em310Gargoyle::Execute() {
             mRiders[1]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_LF");
             mRiders[2]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
             for (int i = 1; i <= 2; i++) {
-                mRiders[i]->GetModel()->SetMotion(0, 40, 0.0f, 1, 0, 0.1f, 1);
+                mRiders[i]->GetModel()->SetMotion(0, MOTION_ID::CH_CRN00, 0.0f, 1, 0, 0.1f, 1);
                 mRiders[i]->GetModel()->SetMotionSpeed(0, 0.0f);
                 mRiders[i]->GetModel()->SetActiveSetNum(1);
                 mRiders[i]->GetModel()->SetMotionWeight(0, 1.0f);
@@ -190,7 +190,7 @@ void Em310Gargoyle::Execute() {
             mRiders[0]->GetAIData()->mBattleMode = 0;
             mRiders[0]->Deactivate();
             mRiders[0]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
-            mRiders[0]->GetModel()->SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+            mRiders[0]->GetModel()->SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 0, 0.1f, 1);
             mRiders[0]->GetModel()->SetMotionSpeed(0, 0.0f);
             mRiders[0]->GetModel()->SetActiveSetNum(1);
             mRiders[0]->GetModel()->SetMotionWeight(0, 1.0f);
@@ -312,14 +312,14 @@ void Em310Gargoyle::DamagedSub(AttackInfo& info) {
             mIsShotDown = true;
             GameTask::instance_->SetLocalFlag(207, 1);
             GameTask::instance_->SetLocalFlag(102, GameTask::instance_->GetLocalFlag(102) + 1);
-            mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DMA00, 0.0f, 0, 0, 0.1f, 1);
             if (GameTask::instance_->GetLocalFlag(102) <= 3) {
                 atn::eff::nbEffGroup(this, 100);
                 atn::EffectManager::instance_->PlayEfp(mUc037Efp, &mModel, 1.0f);
             }
         }
     } else if (info.mResult.mAmount > mStatus.mBaseParam.mMaxHP * 0.05f) {
-        mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DMA00, 0.0f, 0, 0, 0.1f, 1);
     }
 }
 
@@ -382,7 +382,7 @@ void Em310Gargoyle::FlyOnRoute() {
         mPrevRoutePoint = mRoutePoint;
         mRoutePoint = route[2];
         mRouteRate = 0.0f;
-        if (mModel.GetMotionNo(0) == 20) {
+        if (mModel.GetMotionNo(0) == MOTION_ID::CH_WKN00) {
             atn::Vector3 now = points[2] - points[1];
             atn::Vector3 after = points[3] - points[2];
             if (now.GetSquareLength() > 0.001f && after.GetSquareLength() > 0.001f) {
@@ -390,12 +390,13 @@ void Em310Gargoyle::FlyOnRoute() {
                 after.Normalize();
                 if (atn::GetRotationFromDirection(after).x - atn::GetRotationFromDirection(now).x < -0.2617994f &&
                     atn::GetRotationFromDirection(after).x < -0.17453292f) {
-                    mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
                 }
             }
         }
-    } else if (mModel.GetMotionNo(0) != 20 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mModel.SetMotion(0, mIsShotDown ? 46 : 20, 0.0f, 1, 0, 0.1f, 1);
+    } else if (mModel.GetMotionNo(0) != MOTION_ID::CH_WKN00 &&
+               mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        mModel.SetMotion(0, mIsShotDown ? MOTION_ID::CH_DDA00A : MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.1f, 1);
     }
 }
 
@@ -555,8 +556,8 @@ void Em310Gargoyle::UpdateDiveAttack() {
         break;
     }
     MoveOnCurve(points, mRouteRate);
-    if (mModel.GetMotionNo(0) == 51 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mModel.SetMotion(0, 46, 0.0f, 1, 0, 0.1f, 1);
+    if (mModel.GetMotionNo(0) == MOTION_ID::CH_DMA00 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 1, 0, 0.1f, 1);
     }
     if (mRouteRate >= 1.0f) {
         mDiveState++;
@@ -593,7 +594,7 @@ void Em310Gargoyle::StartFlyRound(int start) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotionBlend(0, 1.0f);
-        mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.1f, 1);
     }
     int riders = 1;
     if (mRiders[1] != 0 && mRiders[2] != 0 &&

@@ -439,7 +439,7 @@ void Em202MothersSpider::StartSwallow() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 328, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03D, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mCaughtChara->GetPosition() - mPosition;
     direction.Normalize();
     mRotation = atn::GetRotationFromDirection(direction);
@@ -514,7 +514,7 @@ void Em202MothersSpider::StartSpitOut() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.1f, 1);
 }
 
 // Tells the scripts that the player (232) or a friend (233) was spat out; returns whether it is the first time. The
@@ -550,7 +550,7 @@ void Em202MothersSpider::UpdateSpitOut() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK02B, 0.0f, 1, 0, 0.1f, 1);
             }
             break;
         case 1:
@@ -563,7 +563,7 @@ void Em202MothersSpider::UpdateSpitOut() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK02C, 0.0f, 0, 0, 0.1f, 1);
             }
             break;
         case 2:

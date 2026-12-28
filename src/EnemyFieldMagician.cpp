@@ -72,8 +72,8 @@ EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint*
     mFieldColli[0].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     mFieldColli[1].LoadRequest("ef_col01n.hcb");
     mFieldColli[1].ClearFlags(atn::ColliBase::FLAG_ACTIVE);
-    mModel.LoadMotion(319, "na000_skn00a_04.motion");
-    mModel.LoadMotion(320, "na000_skn00b_04.motion");
+    mModel.LoadMotion(MOTION_ID::CH_SK01A, "na000_skn00a_04.motion");
+    mModel.LoadMotion(MOTION_ID::CH_SK01B, "na000_skn00b_04.motion");
     mBu040g01Eff.LoadRequest("ef_bu040g_01.eff");
     std::string path;
     const char* name = strstr(point->mUserData, "db_name=");
@@ -195,7 +195,7 @@ void EnemyFieldMagician::Execute() {
             if (!mFieldActive && mCtrlMode == CONTROL_MODE_AI && mAIData.mBattleMode == 1 && !unuse) {
                 if (mWarpAfterDamage) {
                     mActionMode = ACTION_MODE_WARP;
-                    mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotionWeight(0, 1.0f);
@@ -205,7 +205,7 @@ void EnemyFieldMagician::Execute() {
                     mWarpAfterDamage = 0;
                 } else {
                     mActionMode = ACTION_MODE_FIELD_START;
-                    mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.2f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.2f, 1);
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
@@ -257,7 +257,7 @@ void EnemyFieldMagician::UpdateFieldStart() {
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionMode = ACTION_MODE_FIELD;
-        mModel.SetMotion(0, 320, 1.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK01B, 1.0f, 1, 0, 0.1f, 1);
         mModel.SetActiveSetNum(1);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotionWeight(0, 1.0f);
@@ -266,7 +266,7 @@ void EnemyFieldMagician::UpdateFieldStart() {
 
 void EnemyFieldMagician::AppearAtNextPoint() {
     mActionMode = ACTION_MODE_APPEAR;
-    mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotionWeight(0, 1.0f);

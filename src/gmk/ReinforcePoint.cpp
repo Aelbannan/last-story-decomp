@@ -167,7 +167,7 @@ void ReinforcePoint::Execute() {
             offset = end - start;
             mChara->StartAppear(start, offset);
         } else {
-            mChara->StartAppearEnd(45, 1.0f);
+            mChara->StartAppearEnd(MOTION_ID::CH_APA01, 1.0f);
         }
         mChara->Update();
         mReinforceCount++;

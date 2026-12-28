@@ -67,7 +67,7 @@ inline void Em403WarLion::PlayDiveEffect() {
 
 inline void Em403WarLion::StartHold() {
     ResetAction(ACTION_MODE_HOLD);
-    SetMotion(0x146, 0.0f, 1, 0);
+    SetMotion(MOTION_ID::CH_SK03B, 0.0f, 1, 0);
     mHoldChara->StartMatHold(&mHoldMatrix);
     mHoldHitCount = 0;
 }
@@ -76,7 +76,7 @@ inline void Em403WarLion::StartHoldEnd(float speed) {
     ResetAction(ACTION_MODE_HOLD_END);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotion(0, 0x148, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03D, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, speed);
 }
 
@@ -368,7 +368,7 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 0.2f);
-        mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
         mDizzyHitCount = 0;
         BattleTask::instance_->StopPiyoEfp(&mModel);
         BattleTask::instance_->PlayPiyoEfp(&mModel, &mModel);
@@ -383,7 +383,7 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
         ClearAiAction(0, 1, 1, 1);
         ClearChant();
         mActionMode = ACTION_MODE_DEAD;
-        SetMotion(0x2E, 0.0f, 0, 0);
+        SetMotion(MOTION_ID::CH_DDA00A, 0.0f, 0, 0);
         if (mHoldChara != 0) {
             mHoldChara->ResetControl(0, 0, 0);
         }
@@ -868,26 +868,26 @@ void Em403WarLion::StartNormalAttack(int fast) {
     ResetAction(ACTION_MODE_NORMAL_ATTACK);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_ATS00, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, fast != 0 ? 2.0f : 1.0f);
 }
 
 void Em403WarLion::StartAngerEnd() {
     ResetAction(ACTION_MODE_ANGER_END);
-    SetMotion(0x13F, 0.0f, 0, 0);
+    SetMotion(MOTION_ID::CH_SK01A, 0.0f, 0, 0);
     PlayDiveEffect();
     mStartExplosion = 0;
 }
 
 void Em403WarLion::StartRoomLight() {
     ResetAction(ACTION_MODE_ROOM_LIGHT);
-    SetMotion(0x13F, 0.0f, 0, 0);
+    SetMotion(MOTION_ID::CH_SK01A, 0.0f, 0, 0);
     PlayDiveEffect();
 }
 
 void Em403WarLion::StartExplosion() {
     ResetAction(ACTION_MODE_EXPLOSION);
-    SetMotion(0x14D, 0.0f, 0, 0);
+    SetMotion(MOTION_ID::CH_SK05A, 0.0f, 0, 0);
 }
 
 void Em403WarLion::StartEscape() {
@@ -895,19 +895,19 @@ void Em403WarLion::StartEscape() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.5f);
-    mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
     PlayDiveEffect();
 }
 
 void Em403WarLion::StartJump() {
     ResetAction(ACTION_MODE_JUMP);
-    SetMotion(0x142, 0.0f, 0, 1);
+    SetMotion(MOTION_ID::CH_SK02A, 0.0f, 0, 1);
     mRotation = atn::GetRotationFromDirection(mJumpCurve.GetPosition(1.0f / 27.0f) - mJumpCurve.GetPosition(0.0f));
 }
 
 void Em403WarLion::StartJumpEnd() {
     ResetAction(ACTION_MODE_JUMP_END);
-    SetMotion(0x143, 0.0f, 0, 1);
+    SetMotion(MOTION_ID::CH_SK02B, 0.0f, 0, 1);
     mRotation = mGoalRotation;
     mMoveVector = mMoveGoal - mPosition;
     mMoveVector *= 1.0f / mModel.GetMotionEndFrame(0);
@@ -917,7 +917,7 @@ void Em403WarLion::StartRush() {
     ResetAction(ACTION_MODE_RUSH);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.5f);
 }
 
@@ -925,7 +925,7 @@ void Em403WarLion::StartLeap() {
     ResetAction(ACTION_MODE_LEAP);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.5f);
     mLeapStart = mPosition;
     mLeapEnd = mTarget->GetPosition();
@@ -982,7 +982,7 @@ void Em403WarLion::UpdateAngerEnd() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 6.0f) {
             mActionState = 1;
-            SetMotion(0x140, 1.0f, 0, 0);
+            SetMotion(MOTION_ID::CH_SK01B, 1.0f, 0, 0);
             atn::ColliResult entry;
             atn::Vector3 position(-18.0f, 30.0f, 600.0f);
             const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(610);
@@ -997,7 +997,7 @@ void Em403WarLion::UpdateAngerEnd() {
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 2;
-            SetMotion(0x14A, 0.0f, 0, 0);
+            SetMotion(MOTION_ID::CH_SK04A, 0.0f, 0, 0);
         } else if (mModel.GetMotionFrame(0) <= 10.0f) {
             CalcBaseMatrix();
             const db::Skill* skill = db::GetSkill(db::SKILL_ID_WAR_LION_LANDING);
@@ -1015,7 +1015,7 @@ void Em403WarLion::UpdateRoomLight() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 6.0f) {
             mActionState = 1;
-            SetMotion(0x140, 1.0f, 0, 0);
+            SetMotion(MOTION_ID::CH_SK01B, 1.0f, 0, 0);
             atn::ColliResult entry;
             atn::Vector3 position(-18.0f, 30.0f, 600.0f);
             const gs::WarpPoint* point = GameTask::instance_->GetCurrentScene()->FindPoint(610);
@@ -1030,7 +1030,7 @@ void Em403WarLion::UpdateRoomLight() {
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 2;
-            SetMotion(0x14D, 0.0f, 0, 0);
+            SetMotion(MOTION_ID::CH_SK05A, 0.0f, 0, 0);
         } else if (mModel.GetMotionFrame(0) <= 10.0f) {
             CalcBaseMatrix();
             const db::Skill* skill = db::GetSkill(db::SKILL_ID_WAR_LION_LANDING);
@@ -1079,7 +1079,7 @@ void Em403WarLion::UpdateEscape() {
         ResetAction(ACTION_MODE_ESCAPE_END);
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
-        mModel.SetMotion(0, 0x140, 1.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK01B, 1.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 2.0f);
         atn::ColliResult entry;
         mPosition = mEscapePosition;
@@ -1136,7 +1136,7 @@ void Em403WarLion::UpdateRush() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.5f);
-            mModel.SetMotion(0, 0x20, 0.0f, 1, 1, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_RNN00, 0.0f, 1, 1, 0.1f, 1);
             mRotation = mGoalRotation;
             mMoveVector = (mMoveGoal - mPosition).GetNormalize() * 100.0f;
             mMoveVector *= 1.0f / mModel.GetMotionEndFrame(0);
@@ -1210,9 +1210,9 @@ void Em403WarLion::UpdateHold() {
             mHoldChara->StartMatHoldRelease();
         }
         mHoldChara = 0;
-    } else if (mHoldChara->GetModel()->GetMotionNo(0) == 0x21D && mActionTimer > 90) {
+    } else if (mHoldChara->GetModel()->GetMotionNo(0) == MOTION_ID::CH_IOA07B && mActionTimer > 90) {
         ResetAction(ACTION_MODE_HOLD_DAMAGE);
-        SetMotion(0x147, 0.0f, 0, 0);
+        SetMotion(MOTION_ID::CH_SK03C, 0.0f, 0, 0);
         mHoldChara->StartMatHoldDamage();
         mHoldChara = 0;
     } else if (mHoldNotified == 0 && mActionTimer == 10) {

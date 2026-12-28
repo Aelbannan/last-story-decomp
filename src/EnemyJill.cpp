@@ -817,7 +817,7 @@ void EnemyJill::UpdateColorChange() {
 inline void EnemyJill::StartAbsorb() {
     SetAction(ACTION_MODE_ABSORB);
     mGuard = 0;
-    StartOneMotion(0x143, 1, 0, -1.0f, -1.0f);
+    StartOneMotion(MOTION_ID::CH_SK02B, 1, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mEv114Efp, &mModel, 1.0f);
 }
@@ -825,7 +825,7 @@ inline void EnemyJill::StartAbsorb() {
 inline void EnemyJill::EndAbsorb() {
     SetAction(ACTION_MODE_ABSORB_END);
     mGuard = 0;
-    StartOneMotion(0x144, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(MOTION_ID::CH_SK02C, 0, 0, -1.0f, -1.0f);
     atn::EffectManager::instance_->GroupClear(this, 1000, 1);
 }
 
@@ -903,13 +903,13 @@ void EnemyJill::StartSpecialAttack() {
     TurnToTarget(1.0f);
     SetAction(ACTION_MODE_SPECIAL_ATTACK);
     mGuard = 0;
-    StartOneMotion(0x145, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(MOTION_ID::CH_SK03A, 0, 0, -1.0f, -1.0f);
 }
 
 void EnemyJill::StartTargetDefeated() {
     SetAction(ACTION_MODE_TARGET_DEFEATED);
     mGuard = 0;
-    StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(MOTION_ID::CH_SK01B, 0, 0, -1.0f, -1.0f);
     mModel.SetMotionSpeed(0, 0.9f);
 }
 
@@ -917,13 +917,13 @@ void EnemyJill::StartCatch() {
     TurnToTarget(1.0f);
     SetAction(ACTION_MODE_CATCH);
     mGuard = 0;
-    StartOneMotion(0x142, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(MOTION_ID::CH_SK02A, 0, 0, -1.0f, -1.0f);
 }
 
 void EnemyJill::StartColorChange() {
     SetAction(ACTION_MODE_COLOR_CHANGE);
     mGuard = 0;
-    StartOneMotion(0x140, 0, 0, -1.0f, -1.0f);
+    StartOneMotion(MOTION_ID::CH_SK01B, 0, 0, -1.0f, -1.0f);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mEv114Efp, &mModel, 1.0f);
 }

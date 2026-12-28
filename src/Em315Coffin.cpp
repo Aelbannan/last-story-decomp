@@ -191,7 +191,7 @@ void Em315Coffin::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         break;
     case ACTION_MODE_WIDE_ATTACK:
-        PlayMotion(322, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_SK02A, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         mAction.mHitId = BattleTask::instance_->GetHitId();
         mWideAttack.StartCoolTime();
@@ -201,7 +201,7 @@ void Em315Coffin::SetActionMode(int mode) {
         mJumpRotation.Set(0.0f, 0.0f, 0.0f);
         break;
     case ACTION_MODE_SHADE_RAY:
-        PlayMotion(325, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_SK03A, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         mRayAttack.StartCoolTime();
         break;
@@ -209,18 +209,18 @@ void Em315Coffin::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         break;
     case ACTION_MODE_STABLE:
-        PlayMotion(43, 0.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_APA00A, 0.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_STABLE_END:
-        PlayMotion(43, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_APA00A, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_DEAD:
         if (IsDead() && previousMode != ACTION_MODE_DEAD) {
             SetDead();
         }
-        PlayMotion(46, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_DDA00A, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     }
@@ -446,7 +446,7 @@ void Em315Coffin::UpdateAction() {
                                                  -1, -1, 1.0f);
                     mAction.mState++;
                 }
-                if (mModel.GetMotionNo(0) != 322) {
+                if (mModel.GetMotionNo(0) != MOTION_ID::CH_SK02A) {
                     mAction.mIsEnd = 1;
                 }
             } else {
@@ -455,7 +455,7 @@ void Em315Coffin::UpdateAction() {
                 } else if (frame >= 39.999f) {
                     mModel.SetMotionSpeed(0, 0.1f);
                 }
-                if (frame >= mModel.GetMotionEndFrame(0) || mModel.GetMotionNo(0) != 322) {
+                if (frame >= mModel.GetMotionEndFrame(0) || mModel.GetMotionNo(0) != MOTION_ID::CH_SK02A) {
                     mAction.mIsEnd = 1;
                 }
             }
@@ -473,7 +473,7 @@ void Em315Coffin::UpdateAction() {
                     if (frame >= mModel.GetMotionEndFrame(0)) {
                         mAction.mState++;
                         mAction.mTimer = 0;
-                        mModel.SetMotion(0, 326, 0.0f, 1, 1, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_SK03B, 0.0f, 1, 1, 0.1f, 1);
                         StartRayEffect();
                     }
                 } else if (mAction.mState == 1) {
@@ -483,7 +483,7 @@ void Em315Coffin::UpdateAction() {
                         action != CTRL_SUB_BOUND_SHADE) {
                         mAction.mState++;
                         mAction.mTimer = 0;
-                        mModel.SetMotion(0, 327, 0.0f, 0, 1, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_SK03C, 0.0f, 0, 1, 0.1f, 1);
                         mRayAttack.StartCoolTime();
                         mDrainAttack.StartCoolTime();
                         StopRayEffect();

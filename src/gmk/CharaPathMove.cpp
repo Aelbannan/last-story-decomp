@@ -184,9 +184,9 @@ void CharaPathMove::SetMindows(atn::MindowsFolder* parent) {
 void CharaPathMove::PathChara::LoadMotions(const char* motionName, const std::vector<Event::String>& upperMotions,
                                         float speed) {
     if (mChara != 0) {
-        mChara->GetModel()->LoadMotion(0x13F, motionName);
+        mChara->GetModel()->LoadMotion(MOTION_ID::CH_SK01A, motionName);
         for (unsigned int i = 0; i < upperMotions.size(); i++) {
-            mChara->GetModel()->LoadMotion(0xEF + i, upperMotions[i].c_str());
+            mChara->GetModel()->LoadMotion(MOTION_ID::CH_EV01 + i, upperMotions[i].c_str());
         }
     }
     mSpeed = speed;
@@ -212,7 +212,7 @@ void CharaPathMove::PathChara::Start() {
     mChara->GetModel()->SetActiveSetNum(1);
     mChara->GetModel()->SetMotionWeight(0, 1.0f);
     mChara->GetModel()->SetMotionSpeed(0, 1.0f);
-    mChara->GetModel()->SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
+    mChara->GetModel()->SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 1, 0, 0.1f, 1);
     mIsMoving = 1;
 }
 
@@ -259,7 +259,7 @@ void CharaPathMove::PathChara::Update(int isPreMove) {
             int interval = mOwner->mUpperMotionInterval;
             if (mUpperMotionTimer >= interval + rand() % 100) {
                 mUpperMotionTimer = 0;
-                model->SetMotion(3, 0xEF + (rand() % mOwner->mUpperMotion.size()), 0.0f, 0, 0, 0.1f, 1);
+                model->SetMotion(3, MOTION_ID::CH_EV01 + (rand() % mOwner->mUpperMotion.size()), 0.0f, 0, 0, 0.1f, 1);
             }
             if (model->GetMotionFrame(3) >= model->GetMotionEndFrame(3)) {
                 model->ClearMotion(3, 0.0f);

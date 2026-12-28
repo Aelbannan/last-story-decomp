@@ -9,9 +9,6 @@
 
 namespace chr {
 
-// Motion numbers, names descriptive.
-enum { MOTION_SHOOT_FROM_25 = 0x17D, MOTION_SHOOT_FROM_26 = 0x17E };
-
 // Inlined, name descriptive.
 static inline int HasPushBack(const db::Skill* skill) {
     return skill != 0 ? (skill->mFlags & db::Skill::FLAG_POWERFUL) != 0 : 0;
@@ -29,7 +26,8 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     switch (mPrevMotionNo) {
     case 0x25:
     case 0x26:
-        model->SetMotion(0, mPrevMotionNo == 0x25 ? MOTION_SHOOT_FROM_25 : MOTION_SHOOT_FROM_26, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, mPrevMotionNo == MOTION_ID::CH_CRG00 ? MOTION_ID::CH_ATG00_C : MOTION_ID::CH_ATG01_C,
+                         1.0f, 0, 1, 0.1f, 1);
         if (pushBack) {
             atn::Vector3 push(0.0f, 0.0f, -2.0f);
             atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->GetRotation().y);
@@ -38,38 +36,38 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
         }
         break;
     case 0x1A9:
-        model->SetMotion(0, 0x17F, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_ATG00_HL, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x1AA:
-        model->SetMotion(0, 0x180, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_ATG00_HR, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x189:
-        model->SetMotion(0, 0x181, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_ATG00_HCL, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x18A:
-        model->SetMotion(0, 0x182, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_ATG00_HCR, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x18B:
-        model->SetMotion(0, 0x183, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_ATG00_HCUL, 1.0f, 0, 1, 0.1f, 1);
         break;
     case 0x18C:
-        model->SetMotion(0, 0x184, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_ATG00_HCUR, 1.0f, 0, 1, 0.1f, 1);
         break;
     default:
-        model->SetMotion(0, 0x17D, 1.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_ATG00_C, 1.0f, 0, 1, 0.1f, 1);
         break;
     }
     int scaleSpeed = 1;
     if (mOwner->GetCrouch() != 0) {
         switch (mOwner->mCharaId) {
         case db::CHARA_ID_MP_ZANGURG:
-            model->SetMotion(0, 0x25, 1.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_CRG00, 1.0f, 0, 1, 0.1f, 1);
             scaleSpeed = 0;
             model->SetMotionFrame(0, 50.0f);
             model->SetMotionSpeed(0, 1.0f);
             break;
         case db::CHARA_ID_MP_BERITH:
-            model->SetMotion(0, 0x25, 1.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_CRG00, 1.0f, 0, 1, 0.1f, 1);
             scaleSpeed = 0;
             model->SetMotionFrame(0, 34.0f);
             model->SetMotionSpeed(0, 1.0f);
@@ -146,7 +144,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
 int ControlShoot::Execute() {
     atn::Model* model = mOwner->GetModel();
     int motionNo = model->GetMotionNo(0);
-    if (motionNo == 0x17D || motionNo == 0x17E) {
+    if (motionNo == MOTION_ID::CH_ATG00_C || motionNo == MOTION_ID::CH_ATG01_C) {
         mOwner->ControlActionSub(0.0f, mOwner->GetRotation(), 1.0f, 0);
     }
     int finished = model->GetMotionFrame(0) >= model->GetMotionEndFrame(0);

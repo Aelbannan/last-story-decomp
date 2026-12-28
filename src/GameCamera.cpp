@@ -475,7 +475,7 @@ void GameCamera::StartRollBack(const CharaTask* player, int immediate, int reset
         }
 
         mRollBackRotationY = player->GetRotation().y;
-        if (player->GetHide() || player->GetModel()->GetMotionNo(0) == 85) {
+        if (player->GetHide() || player->GetModel()->GetMotionNo(0) == MOTION_ID::CH_IMN10_00) {
             mRollBackRotationY += (float)M_PI;
         }
         CharaTask* target = player->mLockOnTarget ? player->mLockOnTarget : player->GetLookTarget();
@@ -675,7 +675,7 @@ void GameCamera::UpdateDefault(const CharaTask* player) {
     target.y += param->mOffsetY;
     center = target;
     mBaseTarget = target;
-    if (player->GetHide() || player->GetModel()->GetMotionNo(0) == 85) {
+    if (player->GetHide() || player->GetModel()->GetMotionNo(0) == MOTION_ID::CH_IMN10_00) {
         playerRotation.y += (float)M_PI;
     }
     if (mChaseModeChanged) {
@@ -3306,7 +3306,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     float frame = player->GetModel()->GetMotionFrame(0);
                     float endFrame = player->GetModel()->GetMotionEndFrame(0);
                     Param param = mDefaultParam;
-                    if (player->GetModel()->GetMotionNo(0) == 366) {
+                    if (player->GetModel()->GetMotionNo(0) == MOTION_ID::CH_ATS09_00) {
                         float down = -atn::math::DegreeToRadian(20.0f);
                         float up = atn::math::DegreeToRadian(10.0f);
                         if (frame > 33.0f) {
@@ -3316,7 +3316,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                             param.mPitch += atn::Lerp(0.0f, down, MIN(1.0f, (frame - 14.0f) / 3.0f));
                         }
                         param.mAngleOfView *= 0.7f;
-                    } else if (player->GetModel()->GetMotionNo(0) == 368) {
+                    } else if (player->GetModel()->GetMotionNo(0) == MOTION_ID::CH_ATS09_02) {
                         float down = -atn::math::DegreeToRadian(10.0f);
                         float up = atn::math::DegreeToRadian(5.0f);
                         if (frame > 33.0f) {

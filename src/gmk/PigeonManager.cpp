@@ -79,12 +79,12 @@ void PigeonManager::Unit::Update() {
         UpdateWait();
         break;
     case STATE_WALK:
-        mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         UpdateWalk();
         break;
     case STATE_FLY:
-        mModel.SetMotion(0, 0, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         UpdateFly();
         break;
@@ -130,7 +130,7 @@ void PigeonManager::Unit::PlaceRandom() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotionFrame(0, 0.0f);
-    mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER);
     mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
     mFrameCount = rand();
@@ -148,12 +148,12 @@ void PigeonManager::Unit::UpdateWait() {
     if (!mMotionStarted) {
         switch (rand() % 2) {
         case 0:
-            mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 0.6f);
             mMotionStarted = true;
             break;
         case 1:
-            mModel.SetMotion(0, 3, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT04, 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 0.5f);
             mMotionStarted = true;
             break;

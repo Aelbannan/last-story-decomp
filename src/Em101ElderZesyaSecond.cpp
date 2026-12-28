@@ -223,7 +223,7 @@ void Em101ElderZesyaSecond::Execute() {
                         mModel.SetActiveSetNum(1);
                         mModel.SetMotionWeight(0, 1.0f);
                         mModel.SetMotionSpeed(0, 1.0f);
-                        mModel.SetMotion(0, 0x6A, 0.0f, 0, 0, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_SKM01, 0.0f, 0, 0, 0.1f, 1);
                     } else {
                         ResetAction();
                         mActionMode = ACTION_MODE_NORMAL;
@@ -250,7 +250,7 @@ void Em101ElderZesyaSecond::Execute() {
                         mModel.SetActiveSetNum(1);
                         mModel.SetMotionWeight(0, 1.0f);
                         mModel.SetMotionSpeed(0, 1.0f);
-                        mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
                         atn::eff::nbEffGroup(this, 0x65);
                         atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
                     } else if (mTarget != 0) {
@@ -366,7 +366,7 @@ void Em101ElderZesyaSecond::DamagedSub(AttackInfo& info) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
             AddDefeatExp();
         } else {
             mStatus.ClearCondition(CharaStatus::COND_DEAD);
@@ -424,7 +424,7 @@ void Em101ElderZesyaSecond::UpdateChant() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SKM00_02, 0.0f, 0, 0, 0.1f, 1);
         } else {
             ResetAction();
             mActionMode = ACTION_MODE_NORMAL;
@@ -481,7 +481,7 @@ void Em101ElderZesyaSecond::StartSkillChant(int index) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 1, 0, 0.1f, 1);
     mChantFrame = 0.0f;
     atn::eff::nbEffGroup(this, 0);
     if (mSkillIndex == 0) {
@@ -498,7 +498,7 @@ void Em101ElderZesyaSecond::AppearAtOtherPoint() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
     SelectFarPoint(mWarpPosition, mWarpRotationY);
     atn::ColliResult entry;
     mPosition = mWarpPosition;

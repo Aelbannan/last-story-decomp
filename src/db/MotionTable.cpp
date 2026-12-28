@@ -1,6 +1,7 @@
 #include <string.h>
 
 #include "MemoryTag.h"
+#include "MotionId.h"
 #include "atn/Crc.h"
 #include "atn/Csv.h"
 #include "atn/File.h"
@@ -11,9 +12,7 @@
 
 // Numbers of the motions of the characters. The file name is descriptive.
 
-enum { NUM_MOTIONS = 570, NUM_GIMMICK_MOTIONS = 40 };
-
-static const char* const sMotionNames[NUM_MOTIONS] = {
+static const char* const sMotionNames[MOTION_ID::NUM_MOTIONS] = {
     "CH_WTG00", "CH_WTM00", "CH_WTN00", "CH_WTS00", "CH_WTT00", "CH_WTS00_02", "CH_WTN00_02", "CH_WTA00A",
     "CH_WTA00B", "CH_WTA02", "CH_WTN02", "CH_WTA02_01", "CH_WTN02_01", "CH_WTA02_02", "CH_WTN02_02", "CH_WTA02_04",
     "CH_WTA02_05", "CH_WTA08", "CH_WKG00", "CH_WKM00", "CH_WKN00", "CH_WKS00", "CH_WKT00", "CH_WKN00_02", "CH_RSG00",
@@ -87,7 +86,7 @@ static const char* const sMotionNames[NUM_MOTIONS] = {
     "CH_ACS01C_02", "CH_ACS10", "CH_DMN01", "CH_AES02A", "CH_AES02B", "CH_AES02C",
 };
 
-static const char* const sGimmickMotionNames[NUM_GIMMICK_MOTIONS] = {
+static const char* const sGimmickMotionNames[GIMMICK_MOTION_ID::NUM_GIMMICK_MOTIONS] = {
     "GM_ACT01", "GM_ACT02", "GM_ACT03", "GM_ACT04", "GM_ACT05", "GM_ACT06", "GM_ACT07", "GM_ACT08", "GM_ACT09",
     "GM_ACT10", "GM_EV01", "GM_EV02", "GM_EV03", "GM_EV04", "GM_EV05", "GM_EV06", "GM_EV07", "GM_EV08", "GM_EV09",
     "GM_EV10", "GM_EV11", "GM_EV12", "GM_EV13", "GM_EV14", "GM_EV15", "GM_EV16", "GM_EV17", "GM_EV18", "GM_EV19",
@@ -109,14 +108,14 @@ static inline void ClearMotions(int first, int last) {
 }
 
 void LoadMotionTable() {
-    sMotionCrcs = new (MEMORY_TAG_11, "", "", 0) unsigned int[NUM_MOTIONS];
-    sIsMotionUsed = new (MEMORY_TAG_11, "", "", 0) unsigned char[NUM_MOTIONS];
-    for (int i = 0; i < NUM_MOTIONS; i++) {
+    sMotionCrcs = new (MEMORY_TAG_11, "", "", 0) unsigned int[MOTION_ID::NUM_MOTIONS];
+    sIsMotionUsed = new (MEMORY_TAG_11, "", "", 0) unsigned char[MOTION_ID::NUM_MOTIONS];
+    for (int i = 0; i < MOTION_ID::NUM_MOTIONS; i++) {
         sMotionCrcs[i] = atn::crc32(sMotionNames[i]);
         sIsMotionUsed[i] = 1;
     }
-    sGimmickMotionCrcs = new (MEMORY_TAG_11, "", "", 0) unsigned int[NUM_GIMMICK_MOTIONS];
-    for (int i = 0; i < NUM_GIMMICK_MOTIONS; i++) {
+    sGimmickMotionCrcs = new (MEMORY_TAG_11, "", "", 0) unsigned int[GIMMICK_MOTION_ID::NUM_GIMMICK_MOTIONS];
+    for (int i = 0; i < GIMMICK_MOTION_ID::NUM_GIMMICK_MOTIONS; i++) {
         sGimmickMotionCrcs[i] = atn::crc32(sGimmickMotionNames[i]);
     }
 
@@ -139,7 +138,7 @@ void LoadMotionTable() {
 
 int db::GetMotionIdFromMotionName(const char* name) {
     unsigned int crc = atn::crc32(name);
-    for (int i = 0; i < NUM_MOTIONS; i++) {
+    for (int i = 0; i < MOTION_ID::NUM_MOTIONS; i++) {
         if (crc == sMotionCrcs[i]) {
             if (sIsMotionUsed[i] == 0) {
                 return -1;
@@ -147,7 +146,7 @@ int db::GetMotionIdFromMotionName(const char* name) {
             return i;
         }
     }
-    for (int i = 0; i < NUM_GIMMICK_MOTIONS; i++) {
+    for (int i = 0; i < GIMMICK_MOTION_ID::NUM_GIMMICK_MOTIONS; i++) {
         if (crc == sGimmickMotionCrcs[i]) {
             return i;
         }
@@ -156,23 +155,23 @@ int db::GetMotionIdFromMotionName(const char* name) {
 }
 
 const char* db::GetMotionNameFromMotionId(int no) {
-    if (no < 0 || no >= NUM_MOTIONS) {
+    if (no < 0 || no >= MOTION_ID::NUM_MOTIONS) {
         return 0;
     }
     return sMotionNames[no];
 }
 
 const char* GetGimmickMotionName(int no) {
-    if (no < 0 || no >= NUM_GIMMICK_MOTIONS) {
+    if (no < 0 || no >= GIMMICK_MOTION_ID::NUM_GIMMICK_MOTIONS) {
         return 0;
     }
     return sGimmickMotionNames[no];
 }
 
-int GetMouthMotionNo(int no) { return no + 0xD0; }
+int GetMouthMotionNo(int no) { return no + MOTION_ID::CH_LIP_A; }
 
 void SelectMapMotions(int mapType, int mapNo, int subNo) {
-    for (int i = 0; i < NUM_MOTIONS; i++) {
+    for (int i = 0; i < MOTION_ID::NUM_MOTIONS; i++) {
         sIsMotionUsed[i] = 1;
     }
     const db::MapIDTable* table = db::GetMapIdTableFromId(mapType, mapNo, subNo);
@@ -181,52 +180,52 @@ void SelectMapMotions(int mapType, int mapNo, int subNo) {
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_CLIFFHANGER) !=
         db::MapIDTable::MOTION_FLAG_CLIFFHANGER) {
-        ClearMotions(501, 511);  // "CH_MCN002" to "CH_MCN006_01"
+        ClearMotions(MOTION_ID::CH_MCN002, MOTION_ID::CH_MCN006_01);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_PRY_DOOR) != db::MapIDTable::MOTION_FLAG_PRY_DOOR) {
-        ClearMotions(567, 569);  // "CH_AES02A" to "CH_AES02C"
+        ClearMotions(MOTION_ID::CH_AES02A, MOTION_ID::CH_AES02C);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_COFFIN) != db::MapIDTable::MOTION_FLAG_COFFIN) {
-        ClearMotions(559, 564);  // "CH_ACS01_01" to "CH_ACS01C_02"
+        ClearMotions(MOTION_ID::CH_ACS01_01, MOTION_ID::CH_ACS01C_02);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_BAT) != db::MapIDTable::MOTION_FLAG_BAT) {
-        ClearMotions(565, 566);  // "CH_ACS10" to "CH_DMN01"
+        ClearMotions(MOTION_ID::CH_ACS10, MOTION_ID::CH_DMN01);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_WALL_MOVE) != db::MapIDTable::MOTION_FLAG_WALL_MOVE) {
-        ClearMotions(514, 518);  // "CH_MWN02" to "CH_MWN07"
+        ClearMotions(MOTION_ID::CH_MWN02, MOTION_ID::CH_MWN07);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_CRAWL) != db::MapIDTable::MOTION_FLAG_CRAWL) {
-        ClearMotions(519, 521);  // "CH_IMA15_00" to "CH_IMA15_02"
+        ClearMotions(MOTION_ID::CH_IMA15_00, MOTION_ID::CH_IMA15_02);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_BLACK_SKELETON) !=
         db::MapIDTable::MOTION_FLAG_BLACK_SKELETON) {
-        ClearMotions(536, 539);  // "CH_IOA05A" to "CH_IOA06B"
+        ClearMotions(MOTION_ID::CH_IOA05A, MOTION_ID::CH_IOA06B);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_WAR_LION) != db::MapIDTable::MOTION_FLAG_WAR_LION) {
-        ClearMotions(540, 543);  // "CH_IOA07A" to "CH_IOA07D"
+        ClearMotions(MOTION_ID::CH_IOA07A, MOTION_ID::CH_IOA07D);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_UNDERGROUND_QUEEN) !=
         db::MapIDTable::MOTION_FLAG_UNDERGROUND_QUEEN) {
-        ClearMotions(544, 545);  // "CH_IOA08A" to "CH_IOA08B"
+        ClearMotions(MOTION_ID::CH_IOA08A, MOTION_ID::CH_IOA08B);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_FOREST_SPIDER) !=
         db::MapIDTable::MOTION_FLAG_FOREST_SPIDER) {
-        ClearMotions(549, 550);  // "CH_IOA09A" to "CH_IOA09B"
+        ClearMotions(MOTION_ID::CH_IOA09A, MOTION_ID::CH_IOA09B);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_JILL) != db::MapIDTable::MOTION_FLAG_JILL) {
-        ClearMotions(551, 553);  // "CH_IOA10A" to "CH_IOA10C"
+        ClearMotions(MOTION_ID::CH_IOA10A, MOTION_ID::CH_IOA10C);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_COCOON_DEMON) !=
         db::MapIDTable::MOTION_FLAG_COCOON_DEMON) {
-        ClearMotions(528, 530);  // "CH_DMA10A" to "CH_IOS04_08"
+        ClearMotions(MOTION_ID::CH_DMA10A, MOTION_ID::CH_IOS04_08);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_LAST_ZANGURG) !=
         db::MapIDTable::MOTION_FLAG_LAST_ZANGURG) {
-        ClearMotions(554, 558);  // "CH_IOA11A" to "CH_IOA12_02"
+        ClearMotions(MOTION_ID::CH_IOA11A, MOTION_ID::CH_IOA12_02);
     }
     if ((table->mMotionTable.mFlags & db::MapIDTable::MOTION_FLAG_LAST_QUARK) !=
         db::MapIDTable::MOTION_FLAG_LAST_QUARK) {
-        ClearMotions(533, 535);  // "CH_IOS04_05" to "CH_DMA17"
+        ClearMotions(MOTION_ID::CH_IOS04_05, MOTION_ID::CH_DMA17);
     }
 }
 

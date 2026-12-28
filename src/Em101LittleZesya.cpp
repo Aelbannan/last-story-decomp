@@ -71,7 +71,7 @@ inline void Em101LittleZesya::StartSlash() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x142, 1.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK02A, 1.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, 0.0f);
     GetWarpPosition(mTarget, mWarpPosition, mWarpRotationY);
     mPosition = mWarpPosition;
@@ -84,7 +84,7 @@ inline void Em101LittleZesya::StartWarp() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_GDT00, 0.0f, 1, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 0x65);
     atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
@@ -99,7 +99,7 @@ inline void Em101LittleZesya::StartAppear() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_GDT00, 0.0f, 1, 0, 0.1f, 1);
     if (mWaitPoint != 0) {
         mPosition = mWaitPoint->mPosition;
         mRotation.y = mWaitPoint->mRotationY;
@@ -113,7 +113,7 @@ inline void Em101LittleZesya::StartRecover() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_GDT00, 0.0f, 1, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 500);
     atn::EffectManager::instance_->PlayEfp(mCm00200Efp, &mModel, 1.0f);
 }
@@ -122,7 +122,7 @@ inline void Em101LittleZesya::StartShot() {
     ResetAction(ACTION_MODE_LIGHT_SWORD);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     if (mShootPoint != 0) {
         mPosition = mShootPoint->mPosition;

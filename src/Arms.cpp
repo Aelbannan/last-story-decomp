@@ -384,7 +384,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         break;
     case db::wp::SP_COND_WIND:
         if (mode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_CHARGE_ATTACK &&
-            attacker->GetModel()->GetMotionNo(0) == 349) {
+            attacker->GetModel()->GetMotionNo(0) == MOTION_ID::CH_ATS02) {
             return 1;
         }
         break;

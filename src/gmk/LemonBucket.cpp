@@ -242,7 +242,7 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
     mState = param->mState;
     switch (mState) {
     case STATE_FULL:
-        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         UpdateMotion(&mModelAfter);
         mModelAfter.SetMotionFrame(0, 0.0f);
         Update(mModel, 1);
@@ -251,13 +251,13 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
         break;
     case STATE_SCATTER_REQUEST:
     case STATE_SCATTER:
-        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionSpeed(0, 1.0f);
         atn::SE::Play(sSeNames[0], 1.0f, 0, -1);
         ResetLemons();
         break;
     case STATE_EMPTY:
-        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());

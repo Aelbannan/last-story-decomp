@@ -10,6 +10,7 @@
 #include "CharaSightControl.h"
 #include "CharaStatus.h"
 #include "GameScene.h"
+#include "MotionId.h"
 #include "atn/MathConstant.h"
 #include "atn/ColliCapsule.h"
 #include "atn/EfpFile.h"
@@ -455,8 +456,6 @@ public:
         CONTROL_MODE_MOTION = 9,       // stands still and keeps the motion that somebody has set
         CONTROL_MODE_AUGUR = 10        // gmk::Augur, not even the movement is calculated
     };
-    // Motions along the edge of a wall (0x80141674): plain numbers would give other code.
-    enum { MOTION_439 = 439, MOTION_440 = 440 };
 
     // Methods of CharaTask.cpp, by address; const only where the body shows it is possible. A real name is given where
     // the RSO has one; the names of EquipArms, ChangeArms and StartCharge are inferred from their signatures and

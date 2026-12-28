@@ -64,7 +64,7 @@ inline void Em301LShade::StartShades() {
     atn::eff::nbEffGroup(this, 11);
     atn::EffectManager::instance_->PlayEfp(mSk012aEfp, &mModel, 1.0f);
     SetAction(ACTION_MODE_SHADES_ATTACK);
-    StartMotion(0x142, 0);
+    StartMotion(MOTION_ID::CH_SK02A, 0);
     GameTask::instance_->SetLocalFlag(50, 2);
     mShadesStarted = 1;
 }
@@ -80,7 +80,7 @@ inline void Em301LShade::StartAbsorb() {
         atn::eff::nbEffGroup(this, 13);
         atn::EffectManager::instance_->PlayEfp(mSk013aEfp, &mModel, 1.0f);
         SetAction(ACTION_MODE_ABSORB);
-        StartMotion(0x33, 1);
+        StartMotion(MOTION_ID::CH_DMA00, 1);
         GameTask::instance_->SetLocalFlag(50, 3);
     }
     mBattleState = BATTLE_STATE_FIGHT;
@@ -611,7 +611,7 @@ void Em301LShade::UpdatePhase() {
                 mCallKind = CALL_KIND_QUARK;
                 SetAction(ACTION_MODE_CALL_ENEMIES);
                 mModel.ClearMotion(0, 0.0f);
-                StartMotion(0x14A, 0);
+                StartMotion(MOTION_ID::CH_SK04A, 0);
                 mVulnerableTimer = 0;
                 mWeakStateTimer = 0;
             }
@@ -649,7 +649,7 @@ void Em301LShade::UpdatePhase() {
                 mCallKind = CALL_KIND_REINFORCE;
                 SetAction(ACTION_MODE_CALL_ENEMIES);
                 mModel.ClearMotion(0, 0.0f);
-                StartMotion(0x14A, 0);
+                StartMotion(MOTION_ID::CH_SK04A, 0);
                 mVulnerableTimer = 0;
                 mWeakStateTimer = 0;
             }
@@ -687,7 +687,7 @@ void Em301LShade::UpdatePhase() {
                 mCallKind = CALL_KIND_PLAYERS;
                 SetAction(ACTION_MODE_CALL_ENEMIES);
                 mModel.ClearMotion(0, 0.0f);
-                StartMotion(0x14A, 0);
+                StartMotion(MOTION_ID::CH_SK04A, 0);
                 mVulnerableTimer = 0;
                 mWeakStateTimer = 0;
             }
@@ -725,7 +725,7 @@ void Em301LShade::UpdatePhase() {
                 mCallKind = CALL_KIND_PLAYERS;
                 SetAction(ACTION_MODE_CALL_ENEMIES);
                 mModel.ClearMotion(0, 0.0f);
-                StartMotion(0x14A, 0);
+                StartMotion(MOTION_ID::CH_SK04A, 0);
                 mVulnerableTimer = 0;
                 mWeakStateTimer = 0;
             }
@@ -761,13 +761,13 @@ int Em301LShade::SelectAttack() {
         if (mAttackCount >= 2) {
             SetAction(ACTION_MODE_ROAR);
             mModel.ClearMotion(0, 0.0f);
-            StartMotion(0x153, 0);
+            StartMotion(MOTION_ID::CH_WTN01, 0);
             mAttackCount = 0;
         } else {
             if (GetNearPlayerRate() >= 0.4f) {
                 SetAction(ACTION_MODE_SWING);
                 mModel.ClearMotion(0, 0.0f);
-                StartMotion(0x145, 0);
+                StartMotion(MOTION_ID::CH_SK03A, 0);
                 wchar_t text[256];
                 memset(text, 0, sizeof(text));
                 const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_LSHADE_SWING);
@@ -1047,7 +1047,7 @@ void Em301LShade::StartDeath() {
     mActionMode = ACTION_MODE_DEAD;
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.ClearMotion(0, 0.0f);
-    StartMotion(0x2E, 0);
+    StartMotion(MOTION_ID::CH_DDA00A, 0);
     atn::eff::nbEffGroup(this, 1000);
     if (mBigShade != 0) {
         atn::EffectManager::instance_->PlayEfp(mBd013Efp, &mModel, 1.0f);

@@ -138,7 +138,7 @@ void Brazier::Execute() {
         }
         if (mState == STATE_ROLL_START && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mState = STATE_ROLL;
-            mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 0.0f, 1, 0, 0.1f, 1);
         }
         if (CheckCrush()) {
             ScriptParam param(STATE_CRUSHED);
@@ -245,8 +245,8 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
     case STATE_SET_SCENE:
         mPosition = mPoint != 0 ? mPoint->mPosition : atn::constant::VEC3_ZERO;
         mRotation = atn::Vector3(0.0f, mPoint != 0 ? mPoint->mRotationY : 0.0f, 0.0f);
-        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
-        mModelCrush.SetMotion(0, 2, 1.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
+        mModelCrush.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 1.0f, 0, 1, 0.1f, 1);
         Update(mModel, 1);
         Update(mModelCrush, 1);
         UpdateMotion(&mModel);
@@ -271,9 +271,9 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         }
         mRotation.y = atn::GetRotationFromDirection(mRollDirection).y;
         if (param->mState == STATE_ROLL_START) {
-            mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 0.0f, 0, 0, 0.1f, 1);
         } else {
-            mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 0.0f, 1, 0, 0.1f, 1);
         }
         mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
@@ -283,7 +283,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
         break;
     }
     case STATE_CRUSHED: {
-        mModelCrush.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
+        mModelCrush.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 0.0f, 0, 0, 0.1f, 1);
         mModelCrush.SetMotionSpeed(0, 1.0f);
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);

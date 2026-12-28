@@ -77,7 +77,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mSkill = mOwner->GetSkill();
     if (BattleTask::instance_ != 0) {
@@ -321,7 +321,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
             switch (db::GetPlayerTypeFromCharaId(mOwner->GetCharaId())) {
                 case db::PLAYER_TYPE_YURIS:
                 case db::PLAYER_TYPE_JACKAL:
-                    model->SetMotion(0, 0x17A, 0.0f, 0, 0, 0.1f, 1);
+                    model->SetMotion(0, MOTION_ID::CH_ASA19_02, 0.0f, 0, 0, 0.1f, 1);
                     model->SetMotionSpeed(0, 1.2f);
                     BattleTask::instance_->StopChantEfp(mOwner);
                     mIsSpecialMotion = true;
@@ -335,7 +335,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                 case db::PLAYER_TYPE_MANAMIA:
                 case db::PLAYER_TYPE_AL:
                 case db::PLAYER_TYPE_KANAN_TORN_DRESS:
-                    model->SetMotion(0, 0x17B, 0.0f, 0, 0, 0.1f, 1);
+                    model->SetMotion(0, MOTION_ID::CH_ASA19_03, 0.0f, 0, 0, 0.1f, 1);
                     if (BattleTask::instance_ != 0) {
                         BattleTask::instance_->StopChantEfp(mOwner);
                     }
@@ -347,18 +347,18 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     }
                     break;
                 default:
-                    model->SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
+                    model->SetMotion(0, MOTION_ID::CH_SKM00_02, 0.0f, 0, 0, 0.1f, 1);
                     break;
             }
         } else if ((skill->mFlags & db::Skill::FLAG_POWERFUL) == db::Skill::FLAG_POWERFUL) {
-            model->SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_SKM00_02, 0.0f, 0, 0, 0.1f, 1);
         } else if (skill->mCastTime <= 0) {
-            model->SetMotion(0, 0x6A, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_SKM01, 0.0f, 0, 0, 0.1f, 1);
         } else {
-            model->SetMotion(0, 0x67, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_SKM00B, 0.0f, 0, 0, 0.1f, 1);
         }
     } else {
-        model->SetMotion(0, 0x67, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_SKM00B, 0.0f, 0, 0, 0.1f, 1);
     }
     model->SetMotionSpeed(0, 1.0f);
     if ((mOwner->IsPlayer() || mOwner->IsFriend()) && !mIsSpecialMotion) {
@@ -387,15 +387,15 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
 // Frame of the motion at which the magic starts.
 inline float ControlMagic::GetMagicHitFrame() const {
     switch (mOwner->GetModel()->GetMotionNo(0)) {
-        case 0x6B:
+        case MOTION_ID::CH_SKM00_02:
             return 62.0f;
-        case 0x6A:
+        case MOTION_ID::CH_SKM01:
             return 24.0f;
-        case 0x67:
+        case MOTION_ID::CH_SKM00B:
             return 30.0f;
-        case 0x17A:
+        case MOTION_ID::CH_ASA19_02:
             return 75.0f;
-        case 0x17B:
+        case MOTION_ID::CH_ASA19_03:
             return 63.0f;
     }
     return 0.0f;

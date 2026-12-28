@@ -44,19 +44,19 @@ Em312DarkServant::Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* poi
     mAttackParams[3].mSkillId = db::SKILL_ID_DARK_SERVANT_BREATH;
     mAttackParams[3].mCoolTime = 0;
 
-    mAttackMotions[0].mMotionNo = 319;
+    mAttackMotions[0].mMotionNo = MOTION_ID::CH_SK01A;
     mAttackMotions[0].mHitFrame = 54.0f;
     mAttackMotions[0].mHitId = -1;
     mAttackMotions[0].mTurnType = AttackMotion::TURN_START;
-    mAttackMotions[1].mMotionNo = 322;
+    mAttackMotions[1].mMotionNo = MOTION_ID::CH_SK02A;
     mAttackMotions[1].mHitFrame = 52.0f;
     mAttackMotions[1].mHitId = -1;
     mAttackMotions[1].mTurnType = AttackMotion::TURN_UNTIL_HIT;
-    mAttackMotions[2].mMotionNo = 325;
+    mAttackMotions[2].mMotionNo = MOTION_ID::CH_SK03A;
     mAttackMotions[2].mHitFrame = 15.0f;
     mAttackMotions[2].mHitId = -1;
     mAttackMotions[2].mTurnType = AttackMotion::TURN_START;
-    mAttackMotions[3].mMotionNo = 330;
+    mAttackMotions[3].mMotionNo = MOTION_ID::CH_SK04A;
     mAttackMotions[3].mHitFrame = 38.0f;
     mAttackMotions[3].mHitId = -1;
     mAttackMotions[3].mTurnType = AttackMotion::TURN_START;
@@ -276,7 +276,7 @@ void Em312DarkServant::SetActionMode(int mode) {
             mAction.mEnableControlMotion = 0;
             break;
         case ACTION_MODE_DOWN:
-            PlayMotion(481, 1.0f, 0.0f, 0, 1);
+            PlayMotion(MOTION_ID::CH_DMA09A, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             if (mVisible != 0 && !IsUntargetable()) {
                 mShowHateLine = 0;
@@ -596,7 +596,7 @@ void Em312DarkServant::UpdateAction() {
                     }
                     if (frame >= mModel.GetMotionEndFrame(0)) {
                         mAction.mState++;
-                        mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_SK03B, 0.0f, 1, 0, 0.1f, 1);
                         StartBreathEffect();
                     }
                 } else if (mAction.mState == 1) {
@@ -606,7 +606,7 @@ void Em312DarkServant::UpdateAction() {
                     mAction.mBreathTimer++;
                     if (mAction.mBreathTimer >= 60) {
                         mAction.mState++;
-                        mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_SK03C, 0.0f, 0, 0, 0.1f, 1);
                         StopBreathEffect();
                     }
                 } else if (mAction.mState == 2) {
@@ -630,12 +630,12 @@ void Em312DarkServant::UpdateAction() {
                 if (mAction.mState == 0) {
                     if (frame >= mModel.GetMotionEndFrame(0)) {
                         mAction.mState++;
-                        mModel.SetMotion(0, 482, 0.0f, 1, 0, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_DMA09B, 0.0f, 1, 0, 0.1f, 1);
                     }
                 } else if (mAction.mState == 1) {
                     if (!IsDamageCountMax()) {
                         mAction.mState++;
-                        mModel.SetMotion(0, 483, 0.0f, 0, 1, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_DMA09C, 0.0f, 0, 1, 0.1f, 1);
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;

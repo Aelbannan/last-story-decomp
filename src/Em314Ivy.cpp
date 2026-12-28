@@ -275,12 +275,12 @@ void Em314Ivy::SetActionMode(int mode) {
         SetVisible(1);
         mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         PlayModelEfp();
-        PlayMotion(45, 1.0f, 1.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_APA01, 1.0f, 1.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_HIDE:
         ClearConditionEffect();
-        PlayMotion(45, -1.0f, 0.0f, 0, 0);
+        PlayMotion(MOTION_ID::CH_APA01, -1.0f, 0.0f, 0, 0);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         if (mCaughtChara != 0) {
             if (mCaughtChara->IsLiving()) {
@@ -315,13 +315,13 @@ void Em314Ivy::SetActionMode(int mode) {
         break;
     }
     case ACTION_MODE_CATCH:
-        PlayMotion(319, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_SK01A, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_HOLD:
-        PlayMotion(320, 1.0f, 0.0f, 1, 1);
+        PlayMotion(MOTION_ID::CH_SK01B, 1.0f, 0.0f, 1, 1);
         if (mCaughtChara != 0) {
-            mCaughtChara->GetModel()->SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
+            mCaughtChara->GetModel()->SetMotion(0, MOTION_ID::CH_DMA06B02, 0.0f, 1, 0, 0.1f, 1);
             chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mCaughtChara->mControl.get());
             if (control != 0 && (mStrong == 0 || !mCaughtChara->IsPlayer())) {
                 control->mLeverEnabled = true;
@@ -331,7 +331,7 @@ void Em314Ivy::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_RELEASE:
-        PlayMotion(321, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_SK01C, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     }
@@ -625,7 +625,7 @@ void Em314Ivy::CatchChara(CharaTask* chara) {
     }
     mCatchPointMatrix = mModel.GetNodeMatrix("catch_point");
     if (mCatchPointMatrix != 0) {
-        mCaughtChara->StartCaught(mCatchPointMatrix, 25, 472, -1);
+        mCaughtChara->StartCaught(mCatchPointMatrix, 25, MOTION_ID::CH_DMA06B02, -1);
         chr::ControlCaught* control = static_cast<chr::ControlCaught*>(mCaughtChara->mControl.get());
         if (control != 0) {
             control->mLeverEnabled = false;
@@ -661,8 +661,8 @@ void Em314Ivy::ThrowCaughtChara() {
     force *= mReleaseForce;
     force.y += 0.25f * mReleaseForce;
     int motionNo = -1;
-    if (mCaughtChara->GetModel()->GetMotion(58)) {
-        motionNo = 58;
+    if (mCaughtChara->GetModel()->GetMotion(MOTION_ID::CH_DMA03A02)) {
+        motionNo = MOTION_ID::CH_DMA03A02;
     }
     mCaughtChara->StartKnockdown(force, motionNo, 0);
     mCaughtChara->mAttachMatrix = 0;

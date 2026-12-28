@@ -15,10 +15,10 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
     : ControlBase(owner), mRestSwingCount(releaseSwingCount), mMotionNo(motionNo), mReleaseMotionNo(releaseMotionNo),
       mLeverEnabled(true), mReleaseEnabled(true), mShowLever(true) {
     if (mMotionNo < 0) {
-        mMotionNo = 0x20C;
+        mMotionNo = MOTION_ID::CH_DMN00;
     }
     if (mReleaseMotionNo < 0) {
-        mReleaseMotionNo = 0x68;
+        mReleaseMotionNo = MOTION_ID::CH_SKM00C;
     }
     mOwner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CAUGHT);
@@ -86,7 +86,7 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
     mDead = mOwner->GetStatus()->IsDead();
     if (mDead != 0) {
         if (motionNo < 0) {
-            motionNo = 0x2E;
+            motionNo = MOTION_ID::CH_DDA00A;
         }
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
@@ -95,7 +95,7 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
         model->SetMotionSpeed(0, 1.0f);
     } else {
         if (motionNo < 0) {
-            motionNo = 0x68;
+            motionNo = MOTION_ID::CH_SKM00C;
         }
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
@@ -111,13 +111,13 @@ int ControlRelease::Execute() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
     if (mDead != 0) {
-        if (model->GetMotionNo(0) == 0x2E && mOwner->mVelocity.y > -0.01f) {
-            model->SetMotion(0, 0x31, 0.0f, 1, 0, 0.1f, 1);
+        if (model->GetMotionNo(0) == MOTION_ID::CH_DDA00A && mOwner->mVelocity.y > -0.01f) {
+            model->SetMotion(0, MOTION_ID::CH_DDA00B, 0.0f, 1, 0, 0.1f, 1);
             result = 1;
         }
-    } else if (model->GetMotionNo(0) == 0x68) {
+    } else if (model->GetMotionNo(0) == MOTION_ID::CH_SKM00C) {
         if (mOwner->mVelocity.y > -0.01f) {
-            model->SetMotion(0, 0x69, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_SKM00D, 0.0f, 0, 0, 0.1f, 1);
         }
     } else if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
         result = 1;

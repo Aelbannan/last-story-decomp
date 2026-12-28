@@ -5,6 +5,7 @@
 #include "ColliAttrManager.h"
 #include "GameTask.h"
 #include "MapTask.h"
+#include "MotionId.h"
 #include "atn/Crc.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
@@ -186,7 +187,7 @@ void CharaMotionCommand::Update() {
     const atn::Motion* motion = model->mMotionSets[mMotionSetNo].mMotion;
     if (motion != 0) {
         unsigned int crc = motion->mHandle.GetNameCrc();
-        if (mMotionCrc != crc || mMotionNo == 88 || mHasCommands) {
+        if (mMotionCrc != crc || mMotionNo == MOTION_ID::CH_IMN10_03 || mHasCommands) {
             int found = 0;
             int played = ExecCommands(mData, &found);
             if (db::MotionCommandCommon::instance_ != 0 && played == 0) {
@@ -229,7 +230,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
     float step = model->GetMotionSpeed(mMotionSetNo) * atn::RenderConfig::instance_->GetFrameStep();
     bool isLoop = model->IsMotionLoop(mMotionSetNo);
     int motionNo = mMotionNo;
-    if (motionNo == 88) {
+    if (motionNo == MOTION_ID::CH_IMN10_03) {
         // Only this motion is followed while it runs backwards.
         if (step < 0.0f) {
             step = fabsf(step);
@@ -381,7 +382,8 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                     atn::SoundHandle handle;
                     if (step <= 5.0f) {
                         const char* name = data->mSeNames[command.mIndex].c_str();
-                        if (isMysticForest && 85 <= mMotionNo && mMotionNo <= 90) {
+                        if (isMysticForest && MOTION_ID::CH_IMN10_00 <= mMotionNo &&
+                            mMotionNo <= MOTION_ID::CH_IMN10_05) {
                             if (strncmp(name, "SE_ATTR100_L", 12) == 0) {
                                 name = "SE_ATTR102_L";
                             } else if (strncmp(name, "SE_ATTR100_R", 12) == 0) {

@@ -65,7 +65,7 @@ void FlyObjManager::Unit::Start() {
     mState = STATE_FLY;
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotion(0, 0, 1.0f, 1, 1, 0.1f, 1);
+    mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 1, 1, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     float endFrame = mModel.GetMotionEndFrame(0);
     mModel.SetMotionFrame(0, GetRandom(0.0f, endFrame - 1.0f));
@@ -215,7 +215,7 @@ int FlyObjManager::Damaged(GimmickDamageParam* param) {
         unit.mState = Unit::STATE_FALL;
         unit.mModel.SetActiveSetNum(1);
         unit.mModel.SetMotionWeight(0, 1.0f);
-        unit.mModel.SetMotion(0, 1, 0.0f, 1, 1, 0.1f, 1);
+        unit.mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 0.0f, 1, 1, 0.1f, 1);
         unit.mModel.SetMotionSpeed(0, 1.0f);
         unit.mFallTimer = 60;
         Inventory::instance_->AddExp(0, 1, 0, 0, 1.0f);

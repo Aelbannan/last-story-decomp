@@ -709,7 +709,7 @@ void Em401_01_WhiteLeoPard::StartDash() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
-    mModel.SetMotion(0, 33, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_RNS00, 0.0f, 1, 0, 0.1f, 1);
     if (mDashTarget != 0) {
         mDashDirection = mDashTarget->GetPosition() - mPosition;
     } else {

@@ -163,9 +163,6 @@ public:
     void StartPairMotion(CharaTask* chara, int kind);  // 0x80351AB8, name descriptive
     void StartBattleEnd();  // 0x803520D8, name descriptive
     void UpdateShockWaveHit();  // 0x8035223C, name descriptive
-    // 0x80351AB8 chooses between the two with a branch; a pair of plain numbers would be calculated. The names are
-    // descriptive.
-    enum { MOTION_54 = 54, MOTION_55 = 55 };
     void StartMotion(int motionNo, int loop, float speed);  // 0x803524AC, name descriptive
     void UpdateLaserExplosions();  // 0x803524E4, name descriptive
     void UpdateThunders();  // 0x803526A8, name descriptive

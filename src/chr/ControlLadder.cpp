@@ -29,7 +29,8 @@ ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& start, const 
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
-    model->SetMotion(0, mStartPosition.y < mGoalPosition.y ? 0x56 : 0x55, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, mStartPosition.y < mGoalPosition.y ? MOTION_ID::CH_IMN10_01 : MOTION_ID::CH_IMN10_00, 0.0f, 0,
+                     0, 0.1f, 1);
     atn::Vector3 direction(mGoalPosition - mStartPosition);
     float length = direction.GetLength();
     direction.Normalize();
@@ -50,21 +51,21 @@ int ControlLadder::Execute() {
     switch (mStep) {
         case STEP_START:
             if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f) {
-                if (model->GetMotionNo(0) == 0x55) {
+                if (model->GetMotionNo(0) == MOTION_ID::CH_IMN10_00) {
                     atn::Vector3 rotation(mOwner->GetRotation());
                     rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
                     mOwner->SetRotation(rotation);
                 }
-                model->SetMotion(0, 0x58, 1.0f, 1, 0, 0.1f, 1);
+                model->SetMotion(0, MOTION_ID::CH_IMN10_03, 1.0f, 1, 0, 0.1f, 1);
                 mOwner->SetMotionMoveFlags(0, 0, 0);
                 mStep = STEP_CLIMBS;
             } else {
                 atn::Vector3 position(mOwner->GetPosition());
-                if (model->GetMotionNo(0) == 0x56) {
+                if (model->GetMotionNo(0) == MOTION_ID::CH_IMN10_01) {
                     atn::Vector3 goal(mGoalPosition);
                     if (goal.y - position.y < 1.0f) {
                         mStep = STEP_END;
-                        model->SetMotion(0, 0x59, 0.0f, 0, 0, 0.1f, 1);
+                        model->SetMotion(0, MOTION_ID::CH_IMN10_04, 0.0f, 0, 0, 0.1f, 1);
                         model->SetMotionSpeed(0, 1.0f);
                         model->SetMotionFrame(0, 24.0f);
                         mMotionStartPosition = position;
@@ -81,7 +82,7 @@ int ControlLadder::Execute() {
                     atn::Vector3 goal(mGoalPosition);
                     if (goal.y - position.y > -18.0f) {
                         mStep = STEP_END;
-                        model->SetMotion(0, 0x5A, 1.0f, 0, 0, 0.1f, 1);
+                        model->SetMotion(0, MOTION_ID::CH_IMN10_05, 1.0f, 0, 0, 0.1f, 1);
                         model->SetMotionSpeed(0, 1.0f);
                         mMotionStartPosition = position;
                         mMotionGoalPosition = goal;
@@ -126,7 +127,7 @@ int ControlLadder::Execute() {
                 atn::Vector3 goal(isUp ? mGoalPosition : mStartPosition);
                 if (goal.y - position.y < 1.0f) {
                     mStep = STEP_END;
-                    model->SetMotion(0, 0x59, 0.0f, 0, 0, 0.1f, 1);
+                    model->SetMotion(0, MOTION_ID::CH_IMN10_04, 0.0f, 0, 0, 0.1f, 1);
                     model->SetMotionSpeed(0, 1.0f);
                     model->SetMotionFrame(0, 24.0f);
                     mMotionStartPosition = position;
@@ -141,7 +142,7 @@ int ControlLadder::Execute() {
                 atn::Vector3 goal(!isUp ? mGoalPosition : mStartPosition);
                 if (goal.y - position.y > -18.0f) {
                     mStep = STEP_END;
-                    model->SetMotion(0, 0x5A, 0.0f, 0, 0, 0.1f, 1);
+                    model->SetMotion(0, MOTION_ID::CH_IMN10_05, 0.0f, 0, 0, 0.1f, 1);
                     model->SetMotionSpeed(0, 1.0f);
                     mMotionStartPosition = position;
                     mMotionGoalPosition = goal;
@@ -197,7 +198,7 @@ int ControlLadder::Execute() {
             break;
         }
         case STEP_END:
-            if (model->GetMotionNo(0) == 0x5A) {
+            if (model->GetMotionNo(0) == MOTION_ID::CH_IMN10_05) {
                 float rate = MIN(1.0f, 1.1f * (model->GetMotionFrame(0) / model->GetMotionEndFrame(0)));
                 atn::Vector3 position(atn::Lerp(mMotionStartPosition, mMotionGoalPosition, rate));
                 mOwner->SetPosition(position);
@@ -213,25 +214,25 @@ int ControlLadder::Execute() {
 
 atn::Vector3 ControlLadder::GetPosition() const {
     atn::Model* model = mOwner->GetModel();
-    if (model->GetMotionNo(0) == 0x59) {
+    if (model->GetMotionNo(0) == MOTION_ID::CH_IMN10_04) {
         float end = model->GetMotionEndFrame(0) - 24.0f;
         float frame = model->GetMotionFrame(0) - 24.0f;
         return atn::Lerp(mMotionStartPosition, mOwner->GetPosition(), MIN(1.0f, MAX(0.0f, frame / end)));
-    } else if (model->GetMotionNo(0) == 0x56) {
+    } else if (model->GetMotionNo(0) == MOTION_ID::CH_IMN10_01) {
         atn::Vector3 position(mOwner->GetPosition());
         position.y -= 16.0f;
         return atn::Lerp(mOwner->GetPosition(), position,
                          MIN(1.0f, MAX(0.0f, model->GetMotionFrame(0) / model->GetMotionEndFrame(0))));
-    } else if (model->GetMotionNo(0) == 0x55) {
+    } else if (model->GetMotionNo(0) == MOTION_ID::CH_IMN10_00) {
         atn::Vector3 position(mOwner->GetPosition());
         position.y -= 16.0f;
         return atn::Lerp(mOwner->GetPosition(), position,
                          MIN(1.0f, MAX(0.0f, model->GetMotionFrame(0) / model->GetMotionEndFrame(0))));
-    } else if (model->GetMotionNo(0) == 0x58) {
+    } else if (model->GetMotionNo(0) == MOTION_ID::CH_IMN10_03) {
         atn::Vector3 position(mOwner->GetPosition());
         position.y -= 16.0f;
         return position;
-    } else if (model->GetMotionNo(0) == 0x5A) {
+    } else if (model->GetMotionNo(0) == MOTION_ID::CH_IMN10_05) {
         atn::Vector3 position(mOwner->GetPosition());
         position.y -= 16.0f * MAX(0.0f, 1.0f - (1.0f + model->GetMotionFrame(0)) / model->GetMotionEndFrame(0));
         return position;
@@ -257,7 +258,7 @@ ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, co
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x4B, 0.0f, 1, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IMA02L, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->SetPosition(start);
     atn::Vector3 direction(end - start);
@@ -275,7 +276,8 @@ int ControlAlleyWay::Execute() {
     if (mOwner->GetType() == CharaTask::TYPE_PLAYER && !mOwner->mAutoClimb) {
         atn::Vector3 rotation = mOwner->GetStickRotation();
         float move;
-        if (model->GetMotionNo(0) == 0x4D || model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f) {
+        if (model->GetMotionNo(0) == MOTION_ID::CH_IMA02W ||
+            model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f) {
             move = 0.3f;
             if (fabsf(atn::NormalizeAngle(rotation.y - mOwner->GetRotation().y)) > (float)M_PI / 2.0f) {
                 move = -move;
@@ -284,15 +286,15 @@ int ControlAlleyWay::Execute() {
                 move = 0.0f;
             }
             if (fabsf(move) < FLT_EPSILON) {
-                model->SetMotion(0, 0x4D, 0.0f, 1, 0, 0.1f, 1);
+                model->SetMotion(0, MOTION_ID::CH_IMA02W, 0.0f, 1, 0, 0.1f, 1);
             } else if (move > 0.0f) {
-                model->SetMotion(0, 0x4B, 0.0f, 1, 0, 0.1f, 1);
+                model->SetMotion(0, MOTION_ID::CH_IMA02L, 0.0f, 1, 0, 0.1f, 1);
             } else {
-                model->SetMotion(0, 0x4C, 0.0f, 1, 0, 0.1f, 1);
+                model->SetMotion(0, MOTION_ID::CH_IMA02R, 0.0f, 1, 0, 0.1f, 1);
             }
-        } else if (model->GetMotionNo(0) == 0x4B) {
+        } else if (model->GetMotionNo(0) == MOTION_ID::CH_IMA02L) {
             move = 0.3f;
-        } else if (model->GetMotionNo(0) == 0x4C) {
+        } else if (model->GetMotionNo(0) == MOTION_ID::CH_IMA02R) {
             move = -0.3f;
         } else {
             move = 0.0f;
@@ -300,11 +302,11 @@ int ControlAlleyWay::Execute() {
         atn::Vector3 position(mOwner->GetPosition());
         position += mDirection * move;
         atn::Vector3 way(mGoalPosition - position);
-        if (way.GetSquareLength() < 1.0f && model->GetMotionNo(0) == 0x4B) {
+        if (way.GetSquareLength() < 1.0f && model->GetMotionNo(0) == MOTION_ID::CH_IMA02L) {
             result = 1;
         }
         way = mStartPosition - position;
-        if (way.GetSquareLength() < 1.0f && model->GetMotionNo(0) == 0x4C) {
+        if (way.GetSquareLength() < 1.0f && model->GetMotionNo(0) == MOTION_ID::CH_IMA02R) {
             result = 1;
         }
         mOwner->SetPosition(position);
@@ -325,7 +327,7 @@ ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotatio
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x59, 1.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IMN10_04, 1.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     model->SetMotionFrame(0, 30.0f);
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -369,7 +371,7 @@ ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, co
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x207, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IMA15_00, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.25f);
     mOwner->SetPosition(start);
     atn::Vector3 direction(end - start);
@@ -386,7 +388,7 @@ int ControlCrawling::Execute() {
     int result = 0;
     if (mStep == STEP_START) {
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            model->SetMotion(0, 0x208, 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_IMA15_01, 0.0f, 1, 0, 0.1f, 1);
             mStep = STEP_CRAWLS;
         }
     } else if (mStep == STEP_CRAWLS) {
@@ -399,7 +401,7 @@ int ControlCrawling::Execute() {
         position += mDirection * speed;
         atn::Vector3 way(mGoalPosition - position);
         if (way.GetSquareLength() < 1.0f) {
-            model->SetMotion(0, 0x209, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_IMA15_02, 0.0f, 0, 0, 0.1f, 1);
             mStep = STEP_END;
         } else {
             mOwner->SetPosition(position);

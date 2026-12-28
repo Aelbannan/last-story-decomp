@@ -14,7 +14,7 @@ ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, Chara
     owner->SetCtrlModeSub(CharaTask::CTRL_SUB_USE_SKILL);
     atn::Model* model = mOwner->GetModel();
     if (mMotionNo < 0) {
-        mMotionNo = 0x6A;
+        mMotionNo = MOTION_ID::CH_SKM01;
     }
     if (mHitFrame < 0.0f) {
         mHitFrame = 24.0f;

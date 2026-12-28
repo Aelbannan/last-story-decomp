@@ -56,7 +56,7 @@ inline void Em101ElderZesya::StartWarp() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 0x65);
     atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
 }
@@ -68,7 +68,7 @@ inline void Em101ElderZesya::StartBarrier() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x67, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SKM00B, 0.0f, 0, 0, 0.1f, 1);
 }
 
 inline void Em101ElderZesya::StartChant() {
@@ -81,7 +81,7 @@ inline void Em101ElderZesya::StartChant() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 1, 0, 0.1f, 1);
     mChantFrame = 0.0f;
 }
 
@@ -433,7 +433,7 @@ void Em101ElderZesya::Execute() {
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
-                    mModel.SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_SKM00_02, 0.0f, 0, 0, 0.1f, 1);
                     atn::EffectManager::instance_->GroupClear(this, 0, 1);
                 }
                 break;
@@ -761,7 +761,7 @@ void Em101ElderZesya::AppearAtNextPoint() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
     GetWarpPosition(mWarpPosition, mWarpRotationY);
     atn::ColliResult entry;
     mPosition = mWarpPosition;

@@ -25,7 +25,7 @@ ControlChaseCaught::ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int 
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x84, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_PMN_12A_00, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }
 
@@ -56,7 +56,7 @@ ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int rele
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x85, 0.0f, 1, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_PMN_12B_00, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mUnk18 = 30;
     mUnk1C = 90;
@@ -134,7 +134,7 @@ int ControlChaseAssist::Execute() {
             mArrived = true;
             model->SetActiveSetNum(1);
             model->SetMotionWeight(0, 1.0f);
-            model->SetMotion(0, 0x8A, 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_PSN00_08, 0.0f, 1, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             direction = player->GetPosition() - mOwner->GetPosition();
             direction.y = 0.0f;
@@ -206,7 +206,7 @@ ControlChaseCatch::ControlChaseCatch(CharaTask* owner, CharaTask* caughtChara)
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x87, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_PMN_12A_01, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->SetPosition(owner->GetPosition() + atn::Vector3(0.0f, -0.5f, 0.0f));
 }

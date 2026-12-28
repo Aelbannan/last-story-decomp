@@ -381,27 +381,27 @@ void Em204BigMulue::SetActionMode(int mode) {
             SetPartsColliEnable(1);
             break;
         case ACTION_MODE_WAIT:
-            StartMotion(2, 1, mBaseMotionSpeed, 0.0f);
+            StartMotion(MOTION_ID::CH_WTN00, 1, mBaseMotionSpeed, 0.0f);
             break;
         case ACTION_MODE_TURN:
             mUnk14EC = mAIData.mTarget;
-            StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+            StartMotion(MOTION_ID::CH_GMS01, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             break;
         case ACTION_MODE_WALK:
             if (mAction.mState == 1) {
-                StartMotion(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_WKN00, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             } else if (mAction.mState == -1) {
-                StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_GMS01, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             }
             break;
         case ACTION_MODE_WALK_TO_CENTER:
             mWalkDirection = 0;
-            StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+            StartMotion(MOTION_ID::CH_GMS01, 1, 2.0f * mBaseMotionSpeed, 0.0f);
             break;
         case ACTION_MODE_BITE: {
             int direction = CheckAttackDistance(ACTION_MODE_BITE, 0);
             if (direction == 0) {
-                StartMotion(342, 0, mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_ATS00, 0, mBaseMotionSpeed, 0.0f);
             } else {
                 mNextActionState = direction;
                 mAfterWalkAction = ACTION_MODE_BITE;
@@ -413,7 +413,7 @@ void Em204BigMulue::SetActionMode(int mode) {
             // BUG: this is the distance of the bite, that of the body press is another one.
             int direction = CheckAttackDistance(ACTION_MODE_BITE, 0);
             if (direction == 0) {
-                StartMotion(325, 0, mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_SK03A, 0, mBaseMotionSpeed, 0.0f);
             } else {
                 mNextActionState = direction;
                 mAfterWalkAction = ACTION_MODE_BODY_PRESS;
@@ -423,17 +423,17 @@ void Em204BigMulue::SetActionMode(int mode) {
         }
         case ACTION_MODE_STING:
             mAction.mState = 0;
-            StartMotion(319, 0, 3.0f * mBaseMotionSpeed, 0.0f);
+            StartMotion(MOTION_ID::CH_SK01A, 0, 3.0f * mBaseMotionSpeed, 0.0f);
             break;
         case ACTION_MODE_STAGGER:
             if (mAction.mState == 6) {
-                StartMotion(49, 0, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_DDA00B, 0, 2.0f * mBaseMotionSpeed, 0.0f);
             } else if (mAction.mState == 0) {
                 mStaggerGauge = 0.0f;
                 SetEventFlag(mStaggerNotifyFlag, 1);
-                StartMotion(53, 0, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_DMA01, 0, 2.0f * mBaseMotionSpeed, 0.0f);
             } else {
-                StartMotion(56, 0, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_DMA03A, 0, 2.0f * mBaseMotionSpeed, 0.0f);
             }
             break;
         case ACTION_MODE_DEAD:
@@ -444,7 +444,7 @@ void Em204BigMulue::SetActionMode(int mode) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 46, 0.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 1, 0.1f, 1);
             break;
     }
     mNextActionState = 0;
@@ -593,9 +593,9 @@ void Em204BigMulue::UpdateAction() {
                 } else {
                     if (mAction.mState != direction) {
                         if (direction == 1) {
-                            StartMotion(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                            StartMotion(MOTION_ID::CH_WKN00, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                         } else if (direction == -1) {
-                            StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                            StartMotion(MOTION_ID::CH_GMS01, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                         }
                     }
                     mAction.mState = direction;
@@ -676,7 +676,7 @@ void Em204BigMulue::UpdateAction() {
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                             mAction.mTimer = 0;
                             mAction.mState = 1;
-                            StartMotion(320, 1, 3.0f * mBaseMotionSpeed, 1.0f);
+                            StartMotion(MOTION_ID::CH_SK01B, 1, 3.0f * mBaseMotionSpeed, 1.0f);
                             mCollisionOnOff = 0;
                         }
                         break;
@@ -687,7 +687,7 @@ void Em204BigMulue::UpdateAction() {
                                 SetActionMode(ACTION_MODE_STAGGER);
                             } else {
                                 mAction.mState = 2;
-                                StartMotion(321, 0, 2.0f * mBaseMotionSpeed, 1.0f);
+                                StartMotion(MOTION_ID::CH_SK01C, 0, 2.0f * mBaseMotionSpeed, 1.0f);
                             }
                             mCollisionOnOff = 1;
                         }
@@ -712,7 +712,7 @@ void Em204BigMulue::UpdateAction() {
                         if (mModel.GetMotionFrame(0) > 30.0f) {
                             mAction.mState = 2;
                             mAction.mTimer = 0;
-                            StartMotion(55, 1, mBaseMotionSpeed, 0.0f);
+                            StartMotion(MOTION_ID::CH_DMA02, 1, mBaseMotionSpeed, 0.0f);
                         }
                         break;
                     case 2:
@@ -724,7 +724,7 @@ void Em204BigMulue::UpdateAction() {
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                             mAction.mState = 4;
                             mAction.mTimer = 0;
-                            StartMotion(59, 1, mBaseMotionSpeed, 0.0f);
+                            StartMotion(MOTION_ID::CH_DMA03B, 1, mBaseMotionSpeed, 0.0f);
                             SetEventFlag(mTumbleNotifyFlag, 1);
                         }
                         if (mModel.GetMotionFrame(0) < 20.0f) {
@@ -736,13 +736,13 @@ void Em204BigMulue::UpdateAction() {
                     case 4:
                         if (mAction.mTimer > mTumbleFrame) {
                             mAction.mState = 7;
-                            StartMotion(62, 0, 4.0f * mBaseMotionSpeed, 0.0f);
+                            StartMotion(MOTION_ID::CH_DMA04B, 0, 4.0f * mBaseMotionSpeed, 0.0f);
                         }
                         break;
                     case 6:
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                             mAction.mState = 7;
-                            StartMotion(62, 0, 4.0f * mBaseMotionSpeed, 0.0f);
+                            StartMotion(MOTION_ID::CH_DMA04B, 0, 4.0f * mBaseMotionSpeed, 0.0f);
                         }
                         break;
                     case 7:
@@ -759,7 +759,7 @@ void Em204BigMulue::UpdateAction() {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     PlayActionEffect(2);
                 }
-                if (mModel.GetMotionNo(0) == 46 && mModel.GetMotionFrame(0) < 70.0f) {
+                if (mModel.GetMotionNo(0) == MOTION_ID::CH_DDA00A && mModel.GetMotionFrame(0) < 70.0f) {
                     MoveForward(-100.0f, 70.0f, 0.0f);
                 }
                 break;
@@ -838,13 +838,13 @@ bool Em204BigMulue::MoveToPoint(int radius) {
     if (mWalkDirection != prev) {
         switch (mWalkDirection) {
             case 0:
-                StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_GMS01, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                 break;
             case 1:
-                StartMotion(20, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_WKN00, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                 break;
             case -1:
-                StartMotion(455, 1, 2.0f * mBaseMotionSpeed, 0.0f);
+                StartMotion(MOTION_ID::CH_GMS01, 1, 2.0f * mBaseMotionSpeed, 0.0f);
                 break;
         }
     }

@@ -244,7 +244,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
 
     switch (param->mState) {
     case STATE_CLOSED:
-        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionFrame(0, 0.0f);
         mModel.SetMotionSpeed(0, 0.0f);
         if (GetCurrentModel() != 0) {
@@ -294,9 +294,9 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
         player->StartCoffinOpen(mPosition + offset, angle - (float)M_PI, mCharaKind == CHARA_KIND_ENEMY);
 
         if (mOpenSide == 0) {
-            mModel.SetMotion(0, 1, 0.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 0.0f, 0, 1, 0.1f, 1);
         } else {
-            mModel.SetMotion(0, 2, 0.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 0.0f, 0, 1, 0.1f, 1);
         }
         mModel.SetMotionSpeed(0, 1.0f);
         atn::EffectManager::instance_->PlayEfp(mOpenEfp[mOpenSide], &mModel, 1.0f);
@@ -315,7 +315,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
     case STATE_OPENED_LEFT:
         if (mState != STATE_OPENING) {
             mOpenSide = 0;
-            mModel.SetMotion(0, 1, 1.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 1.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
             mModel.SetMotionSpeed(0, 1.0f);
             if (GetCurrentModel() != 0) {
@@ -326,7 +326,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
     case STATE_OPENED_RIGHT:
         if (mState != STATE_OPENING) {
             mOpenSide = 1;
-            mModel.SetMotion(0, 2, 1.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 1.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
             mModel.SetMotionSpeed(0, 1.0f);
             if (GetCurrentModel() != 0) {

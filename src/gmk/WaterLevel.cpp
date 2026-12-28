@@ -161,7 +161,7 @@ int WaterLevel::ScriptTrigger(ScriptParam* param) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 0.0f, 0, 0, 0.1f, 1);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
     }
     return mState;

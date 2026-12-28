@@ -20,9 +20,9 @@ ControlTurnQuadruped::ControlTurnQuadruped(CharaTask* owner, float angle) : Cont
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     if (mTurnRight == 0) {
-        model->SetMotion(0, 0x1EE, 0.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_GMN04, 0.0f, 0, 1, 0.1f, 1);
     } else {
-        model->SetMotion(0, 0x1EF, 0.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_GMN05, 0.0f, 0, 1, 0.1f, 1);
     }
     model->SetMotionSpeed(0, 2.0f);
 }

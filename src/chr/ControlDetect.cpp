@@ -31,7 +31,7 @@ ControlDetectHateAtt::ControlDetectHateAtt(CharaTask* owner) : ControlBase(owner
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x1ED, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_DMA16, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->ClearChant();
     if (mOwner->GetHide()) {

@@ -3,6 +3,7 @@
 
 #include "GimmickMotionCommand.h"
 #include "GimmickStateCommand.h"
+#include "MotionId.h"
 #include "atn/LH_Binary.h"
 #include "atn/MindowsScopePtr.h"
 #include "atn/Model.h"

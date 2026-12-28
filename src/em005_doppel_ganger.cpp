@@ -43,7 +43,7 @@ public:
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
         model->SetMotionWeight(0, 1.0f);
-        model->SetMotion(0, 321, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_SK01C, 0.0f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
     virtual int Execute();
@@ -245,7 +245,7 @@ void Em005DoppelGanger::Execute() {
         ChangeState(MIRROR_STATE_COMES_OUT);
         ResetAction(ACTION_MODE_NORMAL);
         StartJumpAt(mPosition, mCopySource);
-        mCopySource->StartOneMotion(473, 0, 0, -1.0f, -1.0f);
+        mCopySource->StartOneMotion(MOTION_ID::CH_DMA06A03, 0, 0, -1.0f, -1.0f);
     }
     int wasInArea = mCopyRobotInArea;
     mIsRobotInMirror = 0;
@@ -396,12 +396,12 @@ void Em005DoppelGanger::Execute() {
                     mNextAction.mTime = 60;
                     break;
                 case BattleCharaTask::NextActionCommand::COMMAND_MOTION:
-                    StartOneMotion(320, 0, 0, -1.0f, -1.0f);
+                    StartOneMotion(MOTION_ID::CH_SK01B, 0, 0, -1.0f, -1.0f);
                     mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
                     break;
                 case BattleCharaTask::NextActionCommand::COMMAND_SWAP_PLACE:
                     ChangeAction(ACTION_MODE_SWAP_PLACE);
-                    StartMotion(490, 1, 1.0f);
+                    StartMotion(MOTION_ID::CH_AVA02, 1, 1.0f);
                     PlayTargetOutEfp();
                     mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
                     break;
@@ -570,7 +570,7 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
         } else {
             SetDead();
             mActionMode = ACTION_MODE_DEAD;
-            StartMotion(330, 0, 1.0f);
+            StartMotion(MOTION_ID::CH_SK04A, 0, 1.0f);
             AddDefeatExp();
         }
     } else if (mMirrorState == MIRROR_STATE_OUTSIDE && mCtrlModeSub >= CTRL_SUB_GUARD &&
@@ -600,7 +600,7 @@ void Em005DoppelGanger::SetDead() {
 }
 
 void Em005DoppelGanger::ControlAttackSetup() {
-    if (mModel.GetMotionNo(0) == 325) {
+    if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK03A) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             StartAttackSetup(Config::Order()->mAttackSetupTime);
         }
@@ -671,7 +671,7 @@ void Em005DoppelGanger::SelectNextAction() {
                 ChangeAction(ACTION_MODE_AFTER_COUNTER);
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
-                mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK01B, 0.0f, 0, 1, 0.1f, 1);
                 mModel.SetMotionSpeed(0, 1.3f);
             } else {
                 float distance = 1e16f;
@@ -682,16 +682,16 @@ void Em005DoppelGanger::SelectNextAction() {
                 }
                 if (distance < 40.0f) {
                     ResetAction(ACTION_MODE_ATTACK_SETUP);
-                    StartMotion(325, 0, 1.0f);
+                    StartMotion(MOTION_ID::CH_SK03A, 0, 1.0f);
                 } else {
                     ChangeAction(ACTION_MODE_THROW);
-                    StartMotion(322, 1, 1.0f);
+                    StartMotion(MOTION_ID::CH_SK02A, 1, 1.0f);
                     PlayTargetEfp();
                 }
             }
         } else if (mMirrorAreaTimer > 0 && mCopyRobotInAreaTimer > 30) {
             ChangeAction(ACTION_MODE_COPY_IN_AREA);
-            StartMotion(331, 1, 1.0f);
+            StartMotion(MOTION_ID::CH_SK04B, 1, 1.0f);
             mCopyRobotInAreaTimer = 0;
             mMirrorAreaTimer = mMirrorAreaTimer < 60 ? mMirrorAreaTimer : 60;
             if (GameTask::instance_->GetLocalFlag(231) == 0) {
@@ -767,7 +767,7 @@ void Em005DoppelGanger::UpdateAttack() {
             ChangeAction(ACTION_MODE_AFTER_COUNTER);
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
-            mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK01B, 0.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.3f);
         } else if (mCtrlModeSub == CTRL_SUB_GUARDED || mCtrlModeSub == CTRL_SUB_DAMAGE) {
             mActionMode = ACTION_MODE_DAMAGED;

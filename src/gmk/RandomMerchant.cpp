@@ -56,7 +56,7 @@ bool RandomMerchant::Query() {
             for (int i = 0; i < mCharaNum; i++) {
                 CharaSet& data = mCharaSet[i];
                 data.mChara = RandomMerchantChara::SetTask(this, data.mCharaFile.c_str());
-                data.mMotionNo = 239;
+                data.mMotionNo = MOTION_ID::CH_EV01;
                 for (int j = 0; j < 3; j++) {
                     data.mChara->GetModel()->LoadMotion(data.mMotionNo + j, data.mMotionFile[j].c_str());
                 }

@@ -134,7 +134,7 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
     mState = param->mState;
     switch (mState) {
     case STATE_SEALED:
-        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         Update(mModel, 1);
         Update(mModelAfter, 1);
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
@@ -144,13 +144,13 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
         break;
     case STATE_OPEN_REQUEST:
     case STATE_OPENING:
-        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionSpeed(0, 1.0f);
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         break;
     case STATE_OPENED:
-        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
@@ -162,7 +162,7 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
         }
         break;
     case STATE_CLOSING:
-        mModelAfter.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModelAfter.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModelAfter.SetMotionFrame(0, mModelAfter.GetMotionEndFrame(0));
         mModelAfter.SetMotionSpeed(0, -1.0f);
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);

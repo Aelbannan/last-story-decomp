@@ -175,7 +175,7 @@ void BattleCharaTask::ExecuteChara() {
                 }
                 break;
             case BattleCharaTask::NextActionCommand::COMMAND_MOTION:
-                StartOneMotion(339, 1, 120, -1.0f, -1.0f);
+                StartOneMotion(MOTION_ID::CH_WTN01, 1, 120, -1.0f, -1.0f);
                 mNextAction.mCommand = BattleCharaTask::NextActionCommand::COMMAND_NONE;
                 break;
             case BattleCharaTask::NextActionCommand::COMMAND_4:
@@ -840,8 +840,8 @@ void BattleCharaTask::ExecActionMode() {
     int wasReviving = IsReviving();
     switch (mActionMode) {
     case ACTION_MODE_NORMAL:
-        if (GetCtrlMode() == CONTROL_MODE_PLAYER && mModel.GetMotion(200) != 0) {
-            mFaceControl.SetMotion(200, false, false, false, 1.0f, 0.0f);
+        if (GetCtrlMode() == CONTROL_MODE_PLAYER && mModel.GetMotion(MOTION_ID::CH_FACE_DFB00) != 0) {
+            mFaceControl.SetMotion(MOTION_ID::CH_FACE_DFB00, false, false, false, 1.0f, 0.0f);
         }
         ControlAction();
         if (wasReviving && !(mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL) &&
@@ -908,16 +908,16 @@ void BattleCharaTask::ExecActionMode() {
                     mNextAttackTime = timer;
                 }
                 if (mAttackGuarded && config->GetPlayerConfig().mAttackGuardWait > 0.0f) {
-                    if (mModel.GetMotionNo(0) == 354) {
+                    if (mModel.GetMotionNo(0) == MOTION_ID::CH_ATS08_00) {
                         frame = mModel.GetMotionEndFrame(0) - 5.0f;
                     } else {
                         frame = mModel.GetMotionEndFrame(0) - 2.0f;
                     }
                 }
                 if (SetConfig::instance_->GetController().mAttackType != 0 && gManager2 != 0) {
-                    if (mModel.GetMotionNo(0) == 354) {
+                    if (mModel.GetMotionNo(0) == MOTION_ID::CH_ATS08_00) {
                         frame = 18.0f;
-                    } else if (mModel.GetMotionNo(0) == 355) {
+                    } else if (mModel.GetMotionNo(0) == MOTION_ID::CH_ATS08_01) {
                         frame = 18.0f;
                     }
                 }
@@ -1488,7 +1488,7 @@ void BattleCharaTask::CheckAutoTensionSkill() {
             break;
         case db::SKILL_ID_BERSERKER_SEIREN:
         case db::SKILL_ID_BARBARIAN:
-            StartUseSkill(&mStatus.mSkillPacks[3], this, 371, 0, 10.0f);
+            StartUseSkill(&mStatus.mSkillPacks[3], this, MOTION_ID::CH_SKS01A, 0, 10.0f);
             break;
         default:
             if (!mStatus.IsSilence()) {
@@ -2028,7 +2028,8 @@ void BattleCharaTask::ExecActionModeNpc() {
                 mAIData.mStuckCount = 0;
             }
         } else if (mAIData.mActMode == CharaAIData::ACT_NEAR_ATTACK && mAIData.mActModeSub == 2) {
-            if (mType == TYPE_ENEMY && mModel.GetMotion(371) != 0 && Config::instance_->mAttackSetupTime > 0 &&
+            if (mType == TYPE_ENEMY && mModel.GetMotion(MOTION_ID::CH_SKS01A) != 0 &&
+                Config::instance_->mAttackSetupTime > 0 &&
                 !mStatus.mBaseParam.CheckParamFlag(CharaParamBase::FLAG_NO_ATTACK_SETUP)) {
                 mActionMode = ACTION_MODE_ATTACK_SETUP;
                 StartAttackSetup(Config::instance_->mAttackSetupTime);
@@ -2334,7 +2335,7 @@ void BattleCharaTask::AttackAITarget(int skillId) {
         StartAttackTo(db::GetSkill(skillId), position, 0, 0.0f, 0, 0, 0);
     } else if (mAIData.mTarget != 0) {
         position = mAIData.mTarget->GetPosition();
-        if (GetAttackBonus(0, this, mAIData.mTarget) == 2 && mModel.GetMotion(353) != 0) {
+        if (GetAttackBonus(0, this, mAIData.mTarget) == 2 && mModel.GetMotion(MOTION_ID::CH_ATS07) != 0) {
             StartMultiAttack(db::GetSkill(skillId), position, mAIData.mTarget->mColliSphere.mRadius);
         } else {
             StartAttackTo(db::GetSkill(skillId), position, 0, mAIData.mTarget->mColliSphere.mRadius, 0, 0, 0);
@@ -2493,14 +2494,14 @@ void BattleCharaTask::LoadSceneMotions(int mapType, int oldMapType) {
         if (mapType == MapTask::MAP_TYPE_TOWN) {
             PlayerManager::instance_->GetCharaTop()->RemoveArms(0);
             mModel.SetActiveSetNum(1);
-            mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
-            for (int i = 0; i < 570; i++) {
+            mModel.SetMotion(0, MOTION_ID::CH_WTN00, 1.0f, 1, 0, 0.1f, 1);
+            for (int i = 0; i < MOTION_ID::NUM_MOTIONS; i++) {
                 mModel.ReleaseMotion(i);
             }
             mMotionSet.LoadRequest("/database/chara/motion/na000_00_town.mchr");
         } else {
             PlayerManager::instance_->GetCharaTop()->ChangeArms(0, 0, 0);
-            for (int i = 0; i < 570; i++) {
+            for (int i = 0; i < MOTION_ID::NUM_MOTIONS; i++) {
                 mModel.ReleaseMotion(i);
             }
             mMotionSet.LoadRequest("/database/chara/motion/na000_00.mchr");
@@ -2509,7 +2510,7 @@ void BattleCharaTask::LoadSceneMotions(int mapType, int oldMapType) {
         mLoadState = LOAD_STATE_MOTIONS;
     } else if (mapType != MapTask::MAP_TYPE_TOWN) {
         const unsigned char* used = GetUsedMotions();
-        for (int i = 0; i < 570; i++) {
+        for (int i = 0; i < MOTION_ID::NUM_MOTIONS; i++) {
             if (!used[i]) {
                 mModel.ReleaseMotion(i);
             }

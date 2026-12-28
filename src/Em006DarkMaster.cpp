@@ -166,11 +166,11 @@ void Em006DarkMaster::SetActionMode(int mode) {
         mAction.mEnableControlMotion = 1;
         break;
     case ACTION_MODE_BATTLE:
-        PlayMotion(102, 1.0f, 0.0f, 1, 1);
+        PlayMotion(MOTION_ID::CH_SKM00A, 1.0f, 0.0f, 1, 1);
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_WARP: {
-        PlayMotion(490, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_AVA02, 1.0f, 0.0f, 0, 1);
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->PlayWarpEfp(this, &mModel);
         }
@@ -194,7 +194,7 @@ void Em006DarkMaster::SetActionMode(int mode) {
         break;
     }
     case ACTION_MODE_DOWN:
-        PlayMotion(481, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_DMA09A, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_DEAD:
@@ -267,7 +267,7 @@ void Em006DarkMaster::UpdateAction() {
                         }
                         mRotation = atn::GetRotationFromDirection(toTarget);
                     }
-                    mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
                     if (BattleTask::instance_ != 0) {
                         BattleTask::instance_->PlayWarpEfp(this, &mModel);
                     }
@@ -283,7 +283,7 @@ void Em006DarkMaster::UpdateAction() {
             float frame = mModel.GetMotionFrame(0);
             if (mAction.mState == 0 && frame >= mModel.GetMotionEndFrame(0)) {
                 mAction.mState++;
-                mModel.SetMotion(0, 482, 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_DMA09B, 0.0f, 1, 0, 0.1f, 1);
             }
             break;
         }

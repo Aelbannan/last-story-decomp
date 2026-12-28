@@ -70,7 +70,7 @@ public:
         ClearChant();
         mActionMode = ACTION_MODE_DEAD;
         SetControlMode(CONTROL_MODE_ACTION);
-        StartMotion(46, 0);
+        StartMotion(MOTION_ID::CH_DDA00A, 0);
         mVelocity = atn::constant::VEC3_ZERO;
         mDeadTime = 30;
         StopModelEfp(1);

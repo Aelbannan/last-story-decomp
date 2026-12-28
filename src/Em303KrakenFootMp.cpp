@@ -46,12 +46,12 @@ inline void Em303KrakenFootMp::StartAppearAction() {
         mPosition = mBasePoint->mPosition;
         mRotation.y = mBasePoint->mRotationY;
     }
-    StartMotion(45, 1.0f, 0, 1);
+    StartMotion(MOTION_ID::CH_APA01, 1.0f, 0, 1);
 }
 
 inline void Em303KrakenFootMp::StartSwing() {
     ChangeActionMode(ACTION_MODE_SWING);
-    StartMotion(322, 0.0f, 0, 1);
+    StartMotion(MOTION_ID::CH_SK02A, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
     // BUG: the motion has just been started, so this always returns.
@@ -63,7 +63,7 @@ inline void Em303KrakenFootMp::StartSwing() {
 
 inline void Em303KrakenFootMp::StartPound() {
     ChangeActionMode(ACTION_MODE_POUND);
-    StartMotion(333, 0.0f, 0, 1);
+    StartMotion(MOTION_ID::CH_SK05A, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
     // BUG: the motion has just been started, so this always returns.
@@ -367,7 +367,7 @@ void Em303KrakenFootMp::DamagedSub(AttackInfo& info) {
         }
     } else {
         ChangeActionMode(ACTION_MODE_STAGGER);
-        StartMotion(51, 0.0f, 0, 1);
+        StartMotion(MOTION_ID::CH_DMA00, 0.0f, 0, 1);
     }
 }
 
@@ -456,16 +456,16 @@ void Em303KrakenFootMp::StartDeath(int type) {
     mModel.SetMotionSpeed(0, 1.0f);
     switch (type) {
     case 1:
-        mModel.SetMotion(0, 47, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A01, 0.0f, 0, 0, 0.1f, 1);
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mBd006Efp, &mModel, 1.0f);
         break;
     case 2:
-        mModel.SetMotion(0, 48, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A02, 0.0f, 0, 0, 0.1f, 1);
         break;
     case 3:
         mModel.SetMotionSpeed(0, 0.5f);
-        mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
         break;
     }
 }
@@ -488,7 +488,7 @@ void Em303KrakenFootMp::ControlDead() {
 void Em303KrakenFootMp::ControlMotion() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
 }
 

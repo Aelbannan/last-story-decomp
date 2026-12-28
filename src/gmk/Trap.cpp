@@ -135,23 +135,23 @@ int Trap::ScriptTrigger(ScriptParam* param) {
         if (mPlayer != 0) {
             mPlayer->StartTrapBat(mDamageRate);
         }
-        mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 0.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         break;
     case STATE_CAUGHT:
         mTimer = 30;
-        mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         break;
     case STATE_RELEASE_REQUEST:
         if (mPlayer != 0) {
             mPlayer->ResetControl(0, 0, 0);
         }
-        mModel.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 0.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         break;
     case STATE_RELEASE:
-        mModel.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 0.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         break;
     case STATE_END:

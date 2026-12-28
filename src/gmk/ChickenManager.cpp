@@ -77,18 +77,18 @@ void ChickenManager::Unit::Update() {
         UpdateWait();
         break;
     case STATE_WALK:
-        mModel.SetMotion(0, 0, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.2f);
         mNearTime = 0;
         UpdateWalk();
         break;
     case STATE_RUN:
-        mModel.SetMotion(0, 0, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 3.0f);
         UpdateWalk();
         break;
     case STATE_FLY:
-        mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         UpdateFly();
         break;
@@ -132,7 +132,7 @@ void ChickenManager::Unit::PlaceRandom() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotionFrame(0, 0.0f);
-    mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetAttribute(atn::ModelBase::ATTRIBUTE_COVERAGE_RECEIVER);
     mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_SHADOW_RECEIVER);
     mSpeed = 0.0f;
@@ -148,7 +148,7 @@ void ChickenManager::Unit::PlaceRandom() {
 
 void ChickenManager::Unit::UpdateWait() {
     if (!mMotionStarted) {
-        mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 0.6f);
         mMotionStarted = true;
     }

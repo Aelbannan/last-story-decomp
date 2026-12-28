@@ -291,11 +291,11 @@ void Em309GhoulSimple::SetActionMode(int mode) {
             mTarget = mAIData.mTarget;
             SetAttackDirection();
             if (mActionMode == ACTION_MODE_ATTACK_NORMAL) {
-                PlayMotion(320, 1.0f, 0.0f, 0, 1);
+                PlayMotion(MOTION_ID::CH_SK01B, 1.0f, 0.0f, 0, 1);
             } else if (mActionMode == ACTION_MODE_ATTACK_NORMAL_2) {
-                PlayMotion(323, 1.0f, 0.0f, 0, 1);
+                PlayMotion(MOTION_ID::CH_SK02B, 1.0f, 0.0f, 0, 1);
             } else {
-                PlayMotion(325, 1.0f, 0.0f, 0, 1);
+                PlayMotion(MOTION_ID::CH_SK03A, 1.0f, 0.0f, 0, 1);
             }
             mAction.mHitId = BattleTask::instance_->GetHitId();
             mAction.mNoForce = 1;
@@ -303,16 +303,16 @@ void Em309GhoulSimple::SetActionMode(int mode) {
         case ACTION_MODE_ATTACK_ROLLING:
             mMoveDirection = -GetDirection();
             mMoveRotation.Set(0.0f, 0.0f, 0.0f);
-            PlayMotion(330, 1.0f, 0.0f, 0, 1);
+            PlayMotion(MOTION_ID::CH_SK04A, 1.0f, 0.0f, 0, 1);
             mAction.mHitId = BattleTask::instance_->GetHitId();
             mAction.mNoForce = 1;
             break;
         case ACTION_MODE_HEAD_ATTACKED:
-            PlayMotion(61, 1.0f, 0.0f, 0, 1);
+            PlayMotion(MOTION_ID::CH_DMA04A, 1.0f, 0.0f, 0, 1);
             mAction.mNoForce = 1;
             break;
         case ACTION_MODE_SUMMON:
-            PlayMotion(336, 1.0f, 0.0f, 0, 1);
+            PlayMotion(MOTION_ID::CH_SKN_CALL00, 1.0f, 0.0f, 0, 1);
             mAction.mNoForce = 1;
             break;
         case ACTION_MODE_DEAD:
@@ -320,7 +320,7 @@ void Em309GhoulSimple::SetActionMode(int mode) {
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
-            PlayMotion(46, 1.0f, 0.0f, 0, 1);
+            PlayMotion(MOTION_ID::CH_DDA00A, 1.0f, 0.0f, 0, 1);
             break;
     }
 }
@@ -465,13 +465,13 @@ void Em309GhoulSimple::UpdateAction() {
                 float frame = mModel.GetMotionFrame(0);
                 if (mAction.mState == 0) {
                     if (frame >= mModel.GetMotionEndFrame(0)) {
-                        mModel.SetMotion(0, 326, 0.0f, 1, 0, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_SK03B, 0.0f, 1, 0, 0.1f, 1);
                         mAction.mTimer = 0;
                         mAction.mState++;
                     }
                 } else if (mAction.mState == 1) {
                     if (mAction.mTimer > 30) {
-                        mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_SK03C, 0.0f, 0, 0, 0.1f, 1);
                         atn::eff::nbEffGroup(&mSk030bEfp, 0);
                         atn::EffectManager::instance_->PlayEfp(mSk030bEfp, &mModel, 1.0f);
                         mAction.mState++;
@@ -526,7 +526,7 @@ void Em309GhoulSimple::UpdateAction() {
                 float frame = mModel.GetMotionFrame(0);
                 if (mAction.mState == 0) {
                     if (frame >= mModel.GetMotionEndFrame(0)) {
-                        mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_SK04B, 0.0f, 1, 0, 0.1f, 1);
                         mAction.mState++;
                     }
                 } else if (mAction.mTimer > 300) {

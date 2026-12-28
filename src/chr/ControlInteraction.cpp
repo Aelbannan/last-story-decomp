@@ -51,7 +51,7 @@ void ControlInteractionBase::Init(const atn::Vector3& start, const atn::Vector3&
 }
 
 ControlDuckUnderA::ControlDuckUnderA(CharaTask* owner) : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_UNDER_A,
-                                                                                0x49) {}
+                                                                                MOTION_ID::CH_IMA00) {}
 
 int ControlDuckUnderA::Execute() {
     int result = 0;
@@ -70,7 +70,7 @@ int ControlDuckUnderA::Execute() {
 }
 
 ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_UNDER_B, 0x4A) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_UNDER_B, MOTION_ID::CH_IMA01) {
     mDirection = mOwner->GetDirection();
     mSpeed = 0.5f;
     mBlendTimer = 3;
@@ -87,7 +87,7 @@ ControlDuckUnderB::ControlDuckUnderB(CharaTask* owner, const atn::Vector3& start
 }
 
 ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotation)
-    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_JOIST, 0x200) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DUCK_JOIST, MOTION_ID::CH_IMA01_01) {
     mOwner->SetRotation(rotation);
     mDirection = mOwner->GetDirection();
     mSpeed = 0.5f;
@@ -96,7 +96,7 @@ ControlDuckJoist::ControlDuckJoist(CharaTask* owner, const atn::Vector3& rotatio
 }
 
 ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end, float speed)
-    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_CONSTRICT, 0x4E) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_CONSTRICT, MOTION_ID::CH_IMA03) {
     Init(start, end, speed);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STEP_1, 0, 1.0f, 10.0f);
@@ -104,7 +104,7 @@ ControlConstrict::ControlConstrict(CharaTask* owner, const atn::Vector3& start, 
 }
 
 ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_BUMP_HEAD, 0x4F) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_BUMP_HEAD, MOTION_ID::CH_IMA05) {
     Init(start, end, 0.52f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_FALL_OVER, 0, 1.0f, 10.0f);
@@ -121,12 +121,12 @@ ControlBumpHead::ControlBumpHead(CharaTask* owner, const atn::Vector3& start, co
 }
 
 ControlStepOn::ControlStepOn(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_STEP_ON, 0x50) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_STEP_ON, MOTION_ID::CH_IMA05_02) {
     Init(start, end, 0.52f);
 }
 
 ControlThroughRope::ControlThroughRope(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_THROUGH_ROPE, 0x201) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_THROUGH_ROPE, MOTION_ID::CH_IMA03_01) {
     Init(start, end, 0.467f);
 }
 
@@ -149,7 +149,7 @@ atn::Vector3 ControlDiveIntoWater::GetBodyPos() const {
 }
 
 ControlDiveIntoWater::ControlDiveIntoWater(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end)
-    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DIVE, 0x5F) {
+    : ControlInteractionBase(owner, CharaTask::CTRL_SUB_DIVE, MOTION_ID::CH_UDN01_02) {
     mDirection = end - start;
     mDirection.y = 0.0f;
     if (!(atn::Abs(mDirection.GetSquareLength()) < FLT_EPSILON)) {
@@ -164,7 +164,7 @@ int ControlDiveIntoWater::Execute() {
     int result = 0;
     if (mOwner->GetModel()->GetMotionFrame(0) >= mOwner->GetModel()->GetMotionEndFrame(0)) {
         mOwner->SetPosition(mOwner->GetModel()->GetNodeMatrix(mOwner->GetReferenceNodeNo())->GetTranslation());
-        mOwner->GetModel()->SetMotion(0, 0x5D, 1.0f, 1, 0, 0.1f, 1);
+        mOwner->GetModel()->SetMotion(0, MOTION_ID::CH_MSN005, 1.0f, 1, 0, 0.1f, 1);
         result = 1;
     }
     atn::Vector3 pos = GetBodyPos();

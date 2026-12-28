@@ -67,7 +67,7 @@ inline void Em202Spider::StartStun() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.0f);
-    mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
     atn::EffectManager::instance_->PlayEfp(mSc00301bEfp, &mModel, 1.0f);
     BattleTask::Order()->PopupCondition(GetCapsuleCenter(), CharaStatus::COND_PARALYSIS);
@@ -85,7 +85,7 @@ inline void Em202Spider::StartRun(int pointId) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 2.0f);
-        mModel.SetMotion(0, 20, 0.0f, 1, 1, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 1, 0.1f, 1);
     }
 }
 
@@ -101,7 +101,7 @@ inline void Em202Spider::StartRun(CharaTask* target) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 2.0f);
-        mModel.SetMotion(0, 20, 0.0f, 1, 1, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 1, 0.1f, 1);
     }
 }
 
@@ -494,7 +494,7 @@ void Em202Spider::StartGuarded(int noPush) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 477, 0.0f, 0, 0, 0.05f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DMA12, 0.0f, 0, 0, 0.05f, 1);
 }
 
 void Em202Spider::UpdateMove() {
@@ -629,7 +629,7 @@ void Em202Spider::UpdateJump() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 332, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK04C, 0.0f, 1, 0, 0.1f, 1);
         }
     } else if (mStepTimer < 30) {
         mStepTimer++;
@@ -661,7 +661,7 @@ void Em202Spider::UpdateNeedle() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK02B, 0.0f, 1, 0, 0.1f, 1);
             }
             break;
         case NEEDLE_CHARGE:
@@ -675,7 +675,7 @@ void Em202Spider::UpdateNeedle() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK02C, 0.0f, 0, 0, 0.1f, 1);
             }
             break;
         case NEEDLE_SHOOT:
@@ -750,7 +750,7 @@ void Em202Spider::UpdateTurn() {
 }
 
 void Em202Spider::ControlDead() {
-    if (mModel.GetMotionNo(0) != 46) {
+    if (mModel.GetMotionNo(0) != MOTION_ID::CH_DDA00A) {
         StartDeath();
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -785,7 +785,7 @@ void Em202Spider::StartCrow(CharaTask* target) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
     }
 }
 
@@ -800,7 +800,7 @@ void Em202Spider::StartTackle(CharaTask* target) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
     }
 }
 
@@ -815,7 +815,7 @@ void Em202Spider::StartJump(CharaTask* target, int next) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK04B, 0.0f, 0, 0, 0.1f, 1);
 }
 
 void Em202Spider::StartNeedle(CharaTask* target) {
@@ -841,7 +841,7 @@ void Em202Spider::StartNeedle(CharaTask* target) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.1f, 1);
     }
 }
 
@@ -856,7 +856,7 @@ void Em202Spider::StartRunToNeedlePoint() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 2.0f);
-        mModel.SetMotion(0, 20, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 0, 0, 0.1f, 1);
     }
 }
 
@@ -963,7 +963,7 @@ void Em202Spider::StartRunAway() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
-    mModel.SetMotion(0, 20, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 0, 0, 0.1f, 1);
 }
 
 int Em202Spider::StartTurn(CharaTask* target, int next) {
@@ -983,7 +983,7 @@ int Em202Spider::StartTurn(CharaTask* target, int next) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
-    mModel.SetMotion(0, 333, 0.0f, 0, 1, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK05A, 0.0f, 0, 1, 0.1f, 1);
     return 1;
 }
 
@@ -1001,6 +1001,6 @@ void Em202Spider::StartDeath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
     AddDefeatExp();
 }

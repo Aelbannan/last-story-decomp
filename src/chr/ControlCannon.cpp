@@ -26,7 +26,7 @@ ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x6C, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_THC00, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 2.0f);
     mOwner->StopMove();
 }
@@ -150,7 +150,7 @@ ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& tar
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x70, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_THC04, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->StopMove();
 }
@@ -207,7 +207,7 @@ ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(o
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x6F, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_THC03, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mCursorPosition = mOwner->GetPosition() + mOwner->GetDirection() * 30.0f;
     mRadius = mOwner->GetCannonball()->GetExplodeRadius();

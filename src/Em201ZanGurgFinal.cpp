@@ -243,11 +243,11 @@ void Em201ZanGurgFinal::Execute() {
         UpdateSword();
     }
     if (mShieldBroken != 0 && mSwordOut == 0) {
-        SetBaseMotion(25, 450);
-        SetBaseMotion(26, 451);
+        SetBaseMotion(25, MOTION_ID::CH_GDS00_01);
+        SetBaseMotion(26, MOTION_ID::CH_GDS01_01);
     } else {
-        SetBaseMotion(25, 448);
-        SetBaseMotion(26, 449);
+        SetBaseMotion(25, MOTION_ID::CH_GDS00);
+        SetBaseMotion(26, MOTION_ID::CH_GDS01);
     }
     mStatus.mBaseParam.ClearFlag(4);
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
@@ -1046,7 +1046,7 @@ void Em201ZanGurgFinal::UpdateCatchLeader() {
     if (fabsf(mModel.GetMotionFrame(0) - 70.0f) < FLT_EPSILON) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
-        mModel.SetMotion(0, 325, 1.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK03A, 1.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotionFrame(0, 70.0f);
     }
@@ -1077,13 +1077,13 @@ void Em201ZanGurgFinal::UpdateRush() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 1;
-            StartMotion(331, 0);
+            StartMotion(MOTION_ID::CH_SK04B, 0);
         }
     } else if (mActionState == 1) {
         speed = 1.63157892f;
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 2;
-            StartMotion(332, 0);
+            StartMotion(MOTION_ID::CH_SK04C, 0);
         }
         const db::Skill* skill = db::GetSkill(db::SKILL_ID_LAST_ZANGURG_RUSH);
         CalcBaseMatrix();
@@ -1276,7 +1276,7 @@ void Em201ZanGurgFinal::StartNormalAttack() {
     ResetAction();
     StoreActionMode(ACTION_MODE_NORMAL_ATTACK);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(342, 0, 1.5f);
+    StartMotion(MOTION_ID::CH_ATS00, 0, 1.5f);
     atn::EffectManager::GetInstance()->SetGroup(this, 101);
     atn::EffectManager::GetInstance()->PlayEfp(mBs064aEfp, &mModel, 1);
 }
@@ -1285,7 +1285,7 @@ void Em201ZanGurgFinal::StartShot() {
     ResetAction();
     StoreActionMode(ACTION_MODE_SHOT);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(319, 0);
+    StartMotion(MOTION_ID::CH_SK01A, 0);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
     atn::EffectManager::GetInstance()->SetGroup(this, 100);
     atn::EffectManager::GetInstance()->PlayEfp(mBs063aEfp, &mModel, 1);
@@ -1295,7 +1295,7 @@ void Em201ZanGurgFinal::StartCombo() {
     ResetAction();
     StoreActionMode(ACTION_MODE_COMBO);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(320, 0);
+    StartMotion(MOTION_ID::CH_SK01B, 0);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
     atn::EffectManager::GetInstance()->SetGroup(this, 101);
     atn::EffectManager::GetInstance()->PlayEfp(mBs064aEfp, &mModel, 1);
@@ -1305,7 +1305,7 @@ void Em201ZanGurgFinal::StartShieldAttack() {
     ResetAction();
     StoreActionMode(ACTION_MODE_SHIELD_ATTACK);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(321, 0);
+    StartMotion(MOTION_ID::CH_SK01C, 0);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
 }
 
@@ -1313,7 +1313,7 @@ void Em201ZanGurgFinal::StartHomingShots() {
     ResetAction();
     StoreActionMode(ACTION_MODE_HOMING_SHOTS);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(322, 0);
+    StartMotion(MOTION_ID::CH_SK02A, 0);
     atn::EffectManager::GetInstance()->SetGroup(0, 0);
     atn::EffectManager::GetInstance()->PlayEfp(mBs073fEfp, &mModel, 1);
     mDamagedCount = 0;
@@ -1323,7 +1323,7 @@ void Em201ZanGurgFinal::StartCatch() {
     ResetAction();
     StoreActionMode(ACTION_MODE_CATCH);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(325, 0);
+    StartMotion(MOTION_ID::CH_SK03A, 0);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
     mCatchHit = 1;
     atn::EffectManager::GetInstance()->SetGroup(this, 101);
@@ -1334,7 +1334,7 @@ void Em201ZanGurgFinal::StartCatchLeader() {
     ResetAction();
     StoreActionMode(ACTION_MODE_CATCH_LEADER);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(326, 0);
+    StartMotion(MOTION_ID::CH_SK03B, 0);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
     mCatchHit = 1;
     atn::EffectManager::GetInstance()->SetGroup(this, 101);
@@ -1345,7 +1345,7 @@ void Em201ZanGurgFinal::StartRush() {
     ResetAction();
     StoreActionMode(ACTION_MODE_RUSH);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(330, 0);
+    StartMotion(MOTION_ID::CH_SK04A, 0);
     mMoveDirection = mTarget->GetPosition() - mPosition;
     mMoveDistance = mMoveDirection.GetLength();
     mMoveDirection.Normalize();
@@ -1358,7 +1358,7 @@ void Em201ZanGurgFinal::StartEnchantSword() {
     ResetAction();
     StoreActionMode(ACTION_MODE_ENCHANT_SWORD);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(323, 0);
+    StartMotion(MOTION_ID::CH_SK02B, 0);
     atn::EffectManager::GetInstance()->GroupClear(&mBu032aEfp, 0, 0);
     atn::EffectManager::GetInstance()->SetGroup(this, 100);
     atn::EffectManager::GetInstance()->PlayEfp(mBs065aEfp, &mModel, 1);
@@ -1380,14 +1380,14 @@ void Em201ZanGurgFinal::StartCounter(CharaTask* attacker) {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_GUARD_COUNTER;
     mRotation.y = atn::GetRotationFromDirection(attacker->GetPosition() - mPosition).y;
-    StartMotion(466, 0);
+    StartMotion(MOTION_ID::CH_SKA06, 0);
 }
 
 void Em201ZanGurgFinal::StartDefeated() {
     ResetAction();
     StoreActionMode(ACTION_MODE_DEFEATED);
     SetControlMode(CONTROL_MODE_MOTION);
-    StartMotion(1, 1);
+    StartMotion(MOTION_ID::CH_WTM00, 1);
 }
 
 void Em201ZanGurgFinal::StartDeath(atn::Vector3 direction) {
@@ -1401,7 +1401,7 @@ void Em201ZanGurgFinal::StartDeath(atn::Vector3 direction) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 369, 0.0f, 0, 0, 0.05f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DDS09_00, 0.0f, 0, 0, 0.05f, 1);
     atn::Vector3 normal = direction.GetNormalize();
     atn::Vector3 move = direction;
     move.y *= 0.3f;
@@ -1413,7 +1413,7 @@ void Em201ZanGurgFinal::StartDropSword() {
     ResetAction();
     StoreActionMode(ACTION_MODE_DROP_SWORD);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(51, 0);
+    StartMotion(MOTION_ID::CH_DMA00, 0);
     ReleaseSword(1);
     mWatchSword = 1;
     atn::EffectManager::GetInstance()->GroupClear(this, 100, 0);
@@ -1428,7 +1428,7 @@ void Em201ZanGurgFinal::StartPickUpSword() {
     ResetAction();
     StoreActionMode(ACTION_MODE_PICK_UP_SWORD);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(323, 0, 1.0f, 1.0f);
+    StartMotion(MOTION_ID::CH_SK02B, 0, 1.0f, 1.0f);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) - 30.0f);
     mSwordOut = 0;
     for (int i = 0; i < 4; i++) {
@@ -1443,7 +1443,7 @@ void Em201ZanGurgFinal::StartThrowSword() {
     ResetAction();
     StoreActionMode(ACTION_MODE_THROW_SWORD);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(358, 0, 1.0f, 1.0f);
+    StartMotion(MOTION_ID::CH_ATD01, 0, 1.0f, 1.0f);
     mRotation.y = atn::GetRotationFromDirection(mTarget->GetPosition() - mPosition).y;
 }
 
@@ -1451,7 +1451,7 @@ void Em201ZanGurgFinal::StartWarpAttack() {
     ResetAction();
     StoreActionMode(ACTION_MODE_WARP_ATTACK);
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(357, 0);
+    StartMotion(MOTION_ID::CH_ATD00, 0);
 }
 
 void Em201ZanGurgFinal::ReleaseSword(int state) {
@@ -1688,7 +1688,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                 }
                 mSwordState = SWORD_STATE_HELD_BY_LEADER;
                 ExchangeSword(PlayerManager::instance_->GetCharaTop());
-                player->StartOneMotion(492, 0, 0, -1.0f, -1.0f);
+                player->StartOneMotion(MOTION_ID::CH_ITA02, 0, 0, -1.0f, -1.0f);
                 atn::SE::Play("SE_BTCOM_102", player->GetPosition(), 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
                     GameUI::instance_->ClearButtonHelp();

@@ -122,7 +122,7 @@ void Em209SmallGolem::StartRevive(CharaTask* chara) {
     ResetCounter();
     mActionMode = ACTION_MODE_REVIVE;
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(333, 0);
+    StartMotion(MOTION_ID::CH_SK05A, 0);
     PlayModelEfp();
     mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     SetEnableExtraColli(1);
@@ -335,7 +335,7 @@ inline void Em209SmallGolem::Appear(const atn::Vector3& position, const atn::Vec
     ResetCounter();
     mActionMode = ACTION_MODE_APPEAR;
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(20, 1);
+    StartMotion(MOTION_ID::CH_WKN00, 1);
     mAppearStart = position;
     mAppearEnd = position + offset;
     mPosition = position;
@@ -379,7 +379,7 @@ void Em209SmallGolem::UpdateMove() {
         }
         rotation = atn::GetRotationFromDirection(direction);
     } else if (mCtrlMode == CONTROL_MODE_MOTION) {
-        StartMotion(2, 1);
+        StartMotion(MOTION_ID::CH_WTN00, 1);
     } else if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         UpdateProgramControl();
         return;
@@ -391,7 +391,7 @@ void Em209SmallGolem::StartAttack() {
     ResetCounter();
     mActionMode = ACTION_MODE_NORMAL_ATTACK;
     SetControlMode(CONTROL_MODE_ACTION);
-    StartMotion(319, 0);
+    StartMotion(MOTION_ID::CH_SK01A, 0);
     atn::Vector3 direction = mTarget->GetPosition() - mPosition;
     direction.y = 0.0f;
     if (!direction.IsZero()) {
@@ -495,7 +495,7 @@ void Em209SmallGolem::StartNeedle() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mTarget->GetPosition() - mPosition;
     direction.y = 0.0f;
     if (!direction.IsZero()) {

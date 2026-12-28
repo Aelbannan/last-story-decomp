@@ -54,7 +54,7 @@ ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(ow
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
-    model->SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_SKS01A, 0.0f, 0, 0, 0.1f, 1);
     mTimer = model->GetMotionEndFrame(0);
     mOwner->StopMove();
     atn::SE::Play(sShinganSounds[0], mOwner->GetPosition(), 1.0f, 0, -1);
@@ -341,7 +341,7 @@ void EnemyTrista::UpdateWait() {
             mGuard = 1;
             if (mAIData.mTarget != 0 && mAIData.mTarget->IsDead()) {
                 SetAction(ACTION_MODE_WAIT, 0);
-                StartOneMotionTarget(322, &mAIData.mTarget->GetModel()->GetMatrix(), 0);
+                StartOneMotionTarget(MOTION_ID::CH_SK02A, &mAIData.mTarget->GetModel()->GetMatrix(), 0);
                 mGuard = 0;
             } else if (mDiveNext) {
                 atn::Vector3 side = GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));

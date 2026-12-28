@@ -42,7 +42,7 @@ void OpenBoard::Start() {
     mColli.SetMatrix(mtx);
     mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
 
-    mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
+    mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 0.0f, 0, 1, 0.1f, 1);
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotionFrame(0, 0.0f);
     mOpenFrame.Reset(0.0f);

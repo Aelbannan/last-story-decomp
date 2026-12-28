@@ -99,7 +99,7 @@ inline void Em204Mulue::StartDrain() {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(332, 0, 0.5f);
+    StartMotion(MOTION_ID::CH_SK04C, 0, 0.5f);
 }
 
 inline void Em204Mulue::StartSpinEnd() {
@@ -109,7 +109,7 @@ inline void Em204Mulue::StartSpinEnd() {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(321, 0, 1.0f);
+    StartMotion(MOTION_ID::CH_SK01C, 0, 1.0f);
 }
 
 inline void Em204Mulue::StartSpinTackle() {
@@ -118,7 +118,7 @@ inline void Em204Mulue::StartSpinTackle() {
     mActionMode = ACTION_MODE_SPIN_TACKLE;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    StartMotion(320, 1, 1.0f);
+    StartMotion(MOTION_ID::CH_SK01B, 1, 1.0f);
     SetCapsuleEnable(0);
     mSpinTackleRound = 0;
     mTacklePointIndex = -1;
@@ -131,7 +131,7 @@ inline void Em204Mulue::StartStand() {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(62, 0, 1.0f);
+    StartMotion(MOTION_ID::CH_DMA04B, 0, 1.0f);
 }
 
 inline void Em204Mulue::StartThrust() {
@@ -140,7 +140,7 @@ inline void Em204Mulue::StartThrust() {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(61, 0, 0.0f);
+    StartMotion(MOTION_ID::CH_DMA04A, 0, 0.0f);
     mModel.SetMotionSpeed(0, 0.0f);
     if (mCommentary) {
         GameTask::instance_->SetLocalFlag(mThrustFlag, 1);
@@ -154,7 +154,7 @@ inline void Em204Mulue::StartDamage() {
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
     atn::EffectManager::instance_->GroupClear(this, 103, 0);
-    StartMotion(56, 0, 1.0f);
+    StartMotion(MOTION_ID::CH_DMA03A, 0, 1.0f);
     ReleaseTarget();
 }
 
@@ -332,10 +332,10 @@ bool Em204Mulue::Query() {
 }
 
 void Em204Mulue::Execute() {
-    SetBaseMotion(27, 20);
-    SetBaseMotion(28, 455);
-    SetBaseMotion(29, 455);
-    SetBaseMotion(30, 455);
+    SetBaseMotion(27, MOTION_ID::CH_WKN00);
+    SetBaseMotion(28, MOTION_ID::CH_GMS01);
+    SetBaseMotion(29, MOTION_ID::CH_GMS01);
+    SetBaseMotion(30, MOTION_ID::CH_GMS01);
     mGuardMotionSpeed = 0.7f;
     switch (mActionMode) {
         case ACTION_MODE_BITE:
@@ -353,7 +353,7 @@ void Em204Mulue::Execute() {
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
         mModel.ClearMotion(0, 0.0f);
-        StartMotion(2, 1, 1.0f);
+        StartMotion(MOTION_ID::CH_WTN00, 1, 1.0f);
         ResetAction();
     } else if (mTarget != 0) {
         switch (mActionMode) {
@@ -434,7 +434,7 @@ void Em204Mulue::Execute() {
             case ACTION_MODE_STAGGER:
                 if (mActionState == 0) {
                     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                        StartMotion(55, 0, 0.5f);
+                        StartMotion(MOTION_ID::CH_DMA02, 0, 0.5f);
                         mActionState = 1;
                         mActionTimer = 0;
                     }
@@ -452,7 +452,7 @@ void Em204Mulue::Execute() {
                     SetControlMode(CONTROL_MODE_PROGRAM);
                     mCtrlModeSub = CTRL_SUB_ATTACK;
                     mHitId = BattleTask::instance_->GetHitId();
-                    StartMotion(59, 1, 1.0f);
+                    StartMotion(MOTION_ID::CH_DMA03B, 1, 1.0f);
                     wchar_t text[256];
                     memset(text, 0, sizeof(text));
                     const wchar_t* format = gGameTextList->GetText(ID_LOG_ENSP_MULUE_DOWN);
@@ -863,7 +863,7 @@ void Em204Mulue::UpdateCatch() {
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_ATTACK;
             mHitId = BattleTask::instance_->GetHitId();
-            StartMotion(331, 0, 0.5f);
+            StartMotion(MOTION_ID::CH_SK04B, 0, 0.5f);
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             if (PlayerManager::instance_->GetCharaTop()->GetCtrlModeSub() == CTRL_SUB_CAUGHT) {
@@ -880,7 +880,7 @@ void Em204Mulue::UpdateCatch() {
             mCtrlModeSub = CTRL_SUB_ATTACK;
             mHitId = BattleTask::instance_->GetHitId();
             ReleaseTarget();
-            StartMotion(329, 0, 0.5f);
+            StartMotion(MOTION_ID::CH_SK03E, 0, 0.5f);
         }
     }
 }
@@ -892,7 +892,7 @@ void Em204Mulue::UpdateDrain() {
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
         mHitId = BattleTask::instance_->GetHitId();
-        StartMotion(328, 0, 0.5f);
+        StartMotion(MOTION_ID::CH_SK03D, 0, 0.5f);
         SetCapsuleEnable(0);
     }
     if (mCaughtPlayer != 0 && mActionTimer % 30 == 0) {
@@ -944,7 +944,7 @@ void Em204Mulue::UpdateThrow() {
 void Em204Mulue::UpdatePress() {
     if (mActionState == 0) {
         if (mActionTimer > 60) {
-            StartMotion(3, 1, 1.0f);
+            StartMotion(MOTION_ID::CH_WTS00, 1, 1.0f);
             mActionState = 1;
         } else {
             atn::Matrix3x4 matrix = atn::RotMatrix('y', mRotation.y);
@@ -952,7 +952,7 @@ void Em204Mulue::UpdatePress() {
         }
     } else if (mActionState == 1) {
         if (mActionTimer > 10) {
-            StartMotion(325, 0, 0.5f);
+            StartMotion(MOTION_ID::CH_SK03A, 0, 0.5f);
             mActionState = 2;
         }
     } else if (mActionState == 2) {
@@ -1129,7 +1129,7 @@ void Em204Mulue::ControlDead() {
         }
     } else {
         mDeadTime = 55;
-        if (mModel.GetMotionNo(0) == 46) {
+        if (mModel.GetMotionNo(0) == MOTION_ID::CH_DDA00A) {
             if (mModel.GetMotionFrame(0) < 70.0f) {
                 atn::Vector3 move(0.0f, 0.0f, -35.0f / mModel.GetMotionEndFrame(0));
                 move.Transform(atn::RotMatrix('y', mRotation.y));
@@ -1159,7 +1159,7 @@ void Em204Mulue::StartTackle() {
     mActionMode = ACTION_MODE_TACKLE;
     SetControlMode(CONTROL_MODE_ACTION);
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(20, 1, 3.0f);
+    StartMotion(MOTION_ID::CH_WKN00, 1, 3.0f);
     mActionState = 0;
     atn::Vector3 target;
     target = mGoalPosition;
@@ -1178,7 +1178,7 @@ void Em204Mulue::StartBackTackle() {
     mActionMode = ACTION_MODE_BACK_TACKLE;
     SetControlMode(CONTROL_MODE_ACTION);
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(455, 1, 3.0f);
+    StartMotion(MOTION_ID::CH_GMS01, 1, 3.0f);
     mActionState = 0;
     atn::Vector3 target;
     target = mGoalPosition;
@@ -1198,7 +1198,7 @@ void Em204Mulue::StartBite() {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(342, 0, 0.75f);
+    StartMotion(MOTION_ID::CH_ATS00, 0, 0.75f);
     SetCapsuleEnable(0);
     atn::ColliList::GetInstance()->UpdateActives();
 }
@@ -1209,7 +1209,7 @@ void Em204Mulue::StartCatch() {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(330, 0, 0.5f);
+    StartMotion(MOTION_ID::CH_SK04A, 0, 0.5f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_MULUE_HANG), mIdTable->mName);
@@ -1222,7 +1222,7 @@ void Em204Mulue::StartPress() {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(455, 1, 0.5f);
+    StartMotion(MOTION_ID::CH_GMS01, 1, 0.5f);
     mActionState = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
@@ -1236,7 +1236,7 @@ void Em204Mulue::StartBeforeSpin(int next) {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    StartMotion(319, 0, 1.0f);
+    StartMotion(MOTION_ID::CH_SK01A, 0, 1.0f);
     mSpinSound = atn::SE::Play("SE_EM204_003", mPosition, 1.0f, 0, -1);
     mAfterSpinAction = next;
 }
@@ -1246,7 +1246,7 @@ void Em204Mulue::StartSpin() {
     mActionMode = ACTION_MODE_SPIN;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    StartMotion(320, 1, 1.0f);
+    StartMotion(MOTION_ID::CH_SK01B, 1, 1.0f);
     if (mStaggerHitCount > 0) {
         atn::EffectManager::instance_->mDirector.mFadeNear = 1;
         atn::EffectManager::instance_->mDirector.mFadeFar = 1;
@@ -1267,7 +1267,7 @@ void Em204Mulue::StartSpinBack(int unused) {
     mActionMode = ACTION_MODE_SPIN_BACK;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    StartMotion(320, 1, 1.0f);
+    StartMotion(MOTION_ID::CH_SK01B, 1, 1.0f);
     if (mStaggerHitCount > 0) {
         atn::EffectManager::instance_->mDirector.mFadeNear = 1;
         atn::EffectManager::instance_->mDirector.mFadeFar = 1;
@@ -1301,7 +1301,7 @@ void Em204Mulue::StartStagger() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 53, 0.0f, 0, 0, 0.03f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DMA01, 0.0f, 0, 0, 0.03f, 1);
     mActionState = 0;
     GameTask::instance_->SetLocalFlag(80, 2);
     atn::eff::nbEffGroup(0, 0);
@@ -1341,10 +1341,10 @@ void Em204Mulue::StartTurn(int unused) {
 }
 
 void Em204Mulue::StartDeath() {
-    int motionNo = 46;
+    int motionNo = MOTION_ID::CH_DDA00A;
     mActionTimer = 0;
     if (mActionMode == ACTION_MODE_THRUST) {
-        motionNo = 49;
+        motionNo = MOTION_ID::CH_DDA00B;
     }
     ClearConditionEffect();
     ClearBufferedSkills();

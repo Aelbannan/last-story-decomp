@@ -66,7 +66,7 @@ void Courtyard::Execute() {
 
     switch (mState) {
     case STATE_BEFORE:
-        if (mModel.GetMotion(1) != 0) {
+        if (mModel.GetMotion(GIMMICK_MOTION_ID::GM_ACT02) != 0) {
             if (GetCurrentModel() != 0) {
                 UpdateMotion(GetCurrentModel());
             }
@@ -149,11 +149,11 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
     mState = param->mState;
     switch (mState) {
     case STATE_BEFORE:
-        if (mModel.GetMotion(1) != 0) {
-            mModel.SetMotion(0, 1, 1.0f, 1, 0, 0.1f, 1);
+        if (mModel.GetMotion(GIMMICK_MOTION_ID::GM_ACT02) != 0) {
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 1.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
         } else {
-            mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionSpeed(0, 0.0f);
         }
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
@@ -167,13 +167,13 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
         break;
     case STATE_MOVE_REQUEST:
     case STATE_MOVE:
-        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);
         mColli2.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_AFTER:
-        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         mColli2.SetFlags(atn::ColliBase::FLAG_ACTIVE);
@@ -185,7 +185,7 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
         }
         break;
     case STATE_MOVE_BACK:
-        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         mModel.SetMotionSpeed(0, -1.0f);
         mColli.SetFlags(atn::ColliBase::FLAG_ACTIVE);

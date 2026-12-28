@@ -50,7 +50,7 @@ inline void Em203GreaterDaemon::StartGroundWait() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN01, 0.0f, 1, 0, 0.1f, 1);
 }
 
 inline void Em203GreaterDaemon::StartTakeOff() {
@@ -59,7 +59,7 @@ inline void Em203GreaterDaemon::StartTakeOff() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN02, 0.0f, 0, 0, 0.1f, 1);
     SetControlMode(CONTROL_MODE_PROGRAM);
     SetCtrlModeSub(CTRL_SUB_ATTACK);
     GameScene* scene = GameTask::Order()->GetCurrentScene();
@@ -383,7 +383,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 0.5f);
-                mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_DMA02, 0.0f, 0, 0, 0.1f, 1);
                 mActionState = 0;
                 SetMoveDistance(atn::Vector3(0.0f, -80.0f, 0.0f));
                 mTurnAngle = 0.0f;
@@ -397,7 +397,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DMA02, 0.0f, 0, 0, 0.1f, 1);
             atn::EffectManager::GetInstance()->GroupClear(this, atn::eff::GROUP_ANY, 1);
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 600, 0);
             mNextAirAction = AIR_ACTION_NONE;
@@ -776,7 +776,7 @@ void Em203GreaterDaemon::UpdateFly() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x143, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK02B, 0.0f, 1, 0, 0.1f, 1);
             mActionState = 1;
             mPosition = mFlightStartPoint->mPosition;
             mActionTimer = 0;
@@ -796,7 +796,7 @@ void Em203GreaterDaemon::UpdateFly() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 0x144, 0.0f, 0, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK02C, 0.0f, 0, 0, 0.1f, 1);
                 mActionState = 2;
                 mFlownDistance = 0.0f;
                 GameScene* scene = GameTask::Order()->GetCurrentScene();
@@ -832,7 +832,7 @@ void Em203GreaterDaemon::UpdateFlare() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
         }
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) >= 31.0f) {
@@ -861,7 +861,7 @@ void Em203GreaterDaemon::UpdateBreath() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x14F, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK05C, 0.0f, 0, 0, 0.1f, 1);
             CalcBreathRotation();
             mActionTimer = 0;
             mBreathHitId = BattleTask::Order()->GetHitId();
@@ -1006,13 +1006,13 @@ void Em203GreaterDaemon::UpdateAbsorb() {
             mAbsorbCount++;
         }
     }
-    if (mModel.GetMotionNo(0) == 0x13F) {
+    if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK01A) {
         end = false;
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 0, 0.1f, 1);
         }
         if (mModel.GetMotionFrame(0) > 38.0f && mModel.GetMotionFrame(0) <= 39.0f) {
             GameTask::Order()->GetCamera().SetShake(10, 3.0f, 3.0f);
@@ -1128,7 +1128,7 @@ void Em203GreaterDaemon::UpdateStun() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DMA09B, 0.0f, 1, 0, 0.1f, 1);
             mActionTimer = 0;
             mActionState = 1;
         }
@@ -1194,7 +1194,7 @@ void Em203GreaterDaemon::UpdateSpecialBreath() {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x14F, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK05C, 0.0f, 0, 0, 0.1f, 1);
             atn::eff::nbEffGroup(this, 1000);
             atn::EffectManager::GetInstance()->PlayEfp(mBs012aEfp, &mModel, 1.0f);
         }
@@ -1237,7 +1237,7 @@ void Em203GreaterDaemon::StartAirWait() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1, 0, 0.1f, 1);
     atn::EffectManager::GetInstance()->GroupClear(this, atn::eff::GROUP_ANY, 1);
 }
 
@@ -1248,7 +1248,7 @@ void Em203GreaterDaemon::StartFly() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.1f, 1);
     mRoutePoint = GameTask::Order()->GetCurrentScene()->FindMovePoint(
         mFlightStartPoint->mPosition, GetColliMask(), 0, 2, -1.0f, 1);
     mPrevRoutePoint = GameTask::Order()->GetCurrentScene()->FindMovePoint(
@@ -1267,7 +1267,7 @@ void Em203GreaterDaemon::StartFlare() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 1, 0, 0.1f, 1);
 }
 
 void Em203GreaterDaemon::StartBreath() {
@@ -1279,7 +1279,7 @@ void Em203GreaterDaemon::StartBreath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 1, 0, 0.1f, 1);
     SetChargeSkill(mBreathID);
 }
 
@@ -1293,7 +1293,7 @@ void Em203GreaterDaemon::StartLaser() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x14A, 1.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK04A, 1.0f, 0, 0, 0.1f, 1);
     FindFarHoverPoint();
     SetChargeSkill(mLaserID);
 }
@@ -1308,7 +1308,7 @@ void Em203GreaterDaemon::StartAbsorbArganan() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
         wchar_t text[256];
         atn::swprintf(text, gGameTextList->GetText(ID_LOG_ENSP_GDAEMON_B_ABSORB), mIdTable->mName);
         BattleTask::Order()->AddLogMessage(text);
@@ -1325,7 +1325,7 @@ void Em203GreaterDaemon::StartTackle() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x15E, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_ATS03, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target(mCenterPosition);
     target.y = 200.0f;
     mMoveDistance = target - mPosition;
@@ -1343,7 +1343,7 @@ void Em203GreaterDaemon::StartClaw() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x15F, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_ATS04, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target(mTarget->GetPosition());
     atn::Vector3 direction(target - mPosition);
     direction.y = 0.0f;
@@ -1364,9 +1364,9 @@ void Em203GreaterDaemon::StartGroundTurn() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     if (angle < 0.0f) {
-        mModel.SetMotion(0, 0x158, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_ATS00L, 0.0f, 0, 1, 0.1f, 1);
     } else {
-        mModel.SetMotion(0, 0x159, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_ATS00R, 0.0f, 0, 1, 0.1f, 1);
     }
     mTurnStartRotation = mRotation.y;
     mTurnEndRotation = atn::GetRotationFromDirection(direction).y;
@@ -1383,7 +1383,7 @@ void Em203GreaterDaemon::StartSpecialBreath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.8f);
-    mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::GetInstance()->PlayEfp(mEv093Efp, mPosition, mRotation, 1.0f);
 }

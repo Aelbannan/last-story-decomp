@@ -12,7 +12,7 @@ ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, c
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
-    model->SetMotion(0, 0x78, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_PSN_MEET01A, 0.0f, 0, 0, 0.1f, 1);
 
     mStartPosition = position;
     mStartRotation = mOwner->GetRotation();
@@ -47,16 +47,16 @@ int ControlSitting::Execute() {
         mOwner->SetRotation(rotation);
     }
 
-    if (model->GetMotionNo(0) == 0x78) {
+    if (model->GetMotionNo(0) == MOTION_ID::CH_PSN_MEET01A) {
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            model->SetMotion(0, 0x79, 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_PSN_MEET01B, 0.0f, 1, 0, 0.1f, 1);
             mOwner->SetRotation(mSeatRotation);
         }
-    } else if (model->GetMotionNo(0) == 0x79) {
+    } else if (model->GetMotionNo(0) == MOTION_ID::CH_PSN_MEET01B) {
         if (mOwner->IsPlayer() && mOwner->GetStickLength() > 0.4f) {
             if (fabsf(atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetRotation().y)) <
                 (float)M_PI / 2.0f) {
-                model->SetMotion(0, 0x7A, 0.0f, 0, 0, 0.1f, 1);
+                model->SetMotion(0, MOTION_ID::CH_PSN_MEET01C, 0.0f, 0, 0, 0.1f, 1);
             }
         }
     } else if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {

@@ -229,7 +229,7 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
             if (mChara != 0) {
                 mChara->SetPosition(mPosition - atn::Vector3(0.0f, 50.0f, 0.0f));
                 mChara->SetRotation(mRotation);
-                mChara->GetModel()->SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
+                mChara->GetModel()->SetMotion(0, MOTION_ID::CH_WTN01, 0.0f, 1, 0, 0.1f, 1);
                 mChara->StartBackStep(mPosition, 0);
                 if (BattleTask::instance_ != 0) {
                     BattleTask::instance_->PlayWarpEfp(mChara, mChara->GetModel());

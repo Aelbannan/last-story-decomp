@@ -48,7 +48,7 @@ public:
         mOwner->SetRotation(rotation);
         model->SetActiveSetNum(1);
         model->SetMotionWeight(0, 1.0f);
-        model->SetMotion(0, 0x16D, 0.4f, 0, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_IMS06C, 0.4f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
     virtual int Execute();  // slot 1, 0x801CB2D4

@@ -456,11 +456,11 @@ void Em302Kraken::Execute() {
             UpdateCallEnemies();
             break;
         case ACTION_MODE_LASER_CHARGE:
-            if (mModel.GetMotionNo(0) == 0x145) {
+            if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK03A) {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 0x146, 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SK03B, 0.0f, 1, 0, 0.1f, 1);
                 GameTask::instance_->SetLocalFlag(91, 1);
             } else if (mActionTimer < 20) {
                 // The game computes a value here and does not use it. Its 15.0f is known only from the constant order.
@@ -632,7 +632,7 @@ void Em302Kraken::StartReinforce() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 0, 0, 0.1f, 1);
 }
 
 // Starts action 13.
@@ -643,7 +643,7 @@ void Em302Kraken::StartThunderCharge() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 100);
     atn::EffectManager::instance_->PlayEfp(mBs081aEfp, &mModel, 1.0f);
     atn::SE::Play("SE_SP016_001", 1.0f, 0, -1);
@@ -899,7 +899,7 @@ void Em302Kraken::StartThunder() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03C, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 offset(0.0f, 1.0f, 0.0f);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
     atn::eff::nbEffGroup(this, 101);
@@ -908,11 +908,11 @@ void Em302Kraken::StartThunder() {
 }
 
 void Em302Kraken::UpdateThunderCharge() {
-    if (mModel.GetMotionNo(0) == 0x145 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+    if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK03A && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 0x146, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK03B, 0.0f, 1, 0, 0.1f, 1);
     }
     if (mActionTimer == 45) {
         atn::EffectManager::instance_->GroupClear(this, 100, 0);
@@ -948,7 +948,7 @@ void Em302Kraken::UpdateThrustDamage() {
         GameTask::instance_->SetLocalFlag(92, 1);
         atn::SE::Play("SE_EM302_019", mColliSphere.mCenter, 1.0f, 0, -1);
     }
-    if (mModel.GetMotionNo(0) == 0x14D) {
+    if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK05A) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mEndBattleState = 1;
             EndAction();
@@ -958,7 +958,7 @@ void Em302Kraken::UpdateThrustDamage() {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK05A, 0.0f, 0, 0, 0.1f, 1);
     }
 }
 
@@ -984,10 +984,10 @@ void Em302Kraken::StartAppearAction(int type) {
     mModel.SetMotionSpeed(0, 1.0f);
     switch (mAppearType) {
     case 0:
-        mModel.SetMotion(0, 0x2B, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_APA00A, 0.0f, 0, 0, 0.1f, 1);
         break;
     case 1:
-        mModel.SetMotion(0, 0x2D, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_APA01, 0.0f, 0, 0, 0.1f, 1);
         break;
     }
     mPositionOffset = atn::constant::VEC3_ZERO;
@@ -1003,7 +1003,7 @@ void Em302Kraken::StartDisappear() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, -1.0f);
-    mModel.SetMotion(0, 0x2D, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_APA01, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
     atn::SE::Play("SE_EM302_014", mColliSphere.mCenter, 1.0f, 0, -1);
     atn::Vector3 position = mPosition + atn::Vector3(0.0f, 70.0f, 0.0f);
@@ -1023,7 +1023,7 @@ void Em302Kraken::StartLaserCharge() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
     mChargeSound = atn::SE::Play("SE_EM302_011", mColliSphere.mCenter, 1.0f, 0, -1);
     atn::eff::nbEffGroup(this, 100);
     atn::EffectManager::instance_->PlayEfp(mBs028Efp, &mModel, 1.0f);
@@ -1044,7 +1044,7 @@ void Em302Kraken::StartLaser() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03C, 0.0f, 0, 0, 0.1f, 1);
     atn::SE::Play("SE_EM302_012", mColliSphere.mCenter, 1.0f, 0, -1);
     mChargeSound.Stop(0, 0);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
@@ -1072,7 +1072,7 @@ void Em302Kraken::StartDeath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, -0.5f);
-    mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
     for (unsigned int i = 0; i < mFootChara.size(); i++) {
         Em303KrakenFoot* foot = mFootChara[i];

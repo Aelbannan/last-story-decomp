@@ -11,7 +11,7 @@ ControlDraggingStart::ControlDraggingStart(CharaTask* owner, CharaTask* target) 
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x218, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, MOTION_ID::CH_IOA05A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mOwner->StopMove();
     mOwner->mDragTarget = target;
@@ -27,7 +27,7 @@ ControlDraggedStart::ControlDraggedStart(CharaTask* owner, CharaTask* target) : 
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x21A, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, MOTION_ID::CH_IOA06A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mOwner->StopMove();
     mOwner->mDragger = target;
@@ -47,7 +47,7 @@ ControlDragged::ControlDragged(CharaTask* owner) : ControlBase(owner) {
     atn::Model& model = *mOwner->GetModel();
     model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
-    model.SetMotion(0, 0x21B, 0.0f, 1, 0, 0.1f, 1);
+    model.SetMotion(0, MOTION_ID::CH_IOA06B, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
 

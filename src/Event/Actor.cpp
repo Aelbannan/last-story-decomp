@@ -34,8 +34,8 @@
 
 // Numbers of the motions that a sequence brings along (Sequence::mMotions). A model that is no character has slots for
 // them from 0 on, a gimmick from 10 on.
-static const int MOTION_EVENT_FIRST = 0xEF;
-static const int MOTION_EVENT_LAST = 0x13E;
+static const int MOTION_EVENT_FIRST = MOTION_ID::CH_EV01;
+static const int MOTION_EVENT_LAST = MOTION_ID::CH_EV80;
 
 namespace Event {
 
@@ -667,7 +667,7 @@ void Actor::RestoreState() {
         if ((mData.mCharaPuppeteer->GetObject()->mType == CharaTask::TYPE_PLAYER ||
              mData.mCharaPuppeteer->GetObject()->mType == CharaTask::TYPE_FRIEND) &&
             mData.mCharaPuppeteer->GetObject()->IsDead()) {
-            model->SetMotion(0, 0x2E, 1.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_DDA00A, 1.0f, 0, 0, 0.1f, 1);
             model->SetMotionFrame(0, model->GetMotionEndFrame(0));
         }
         model->ClearMotion(4, 0.0f);
@@ -941,10 +941,10 @@ void Actor::SetMotion(int part, int motionNo, int loop, int blend, Sequence* seq
         }
         atn::Model* model = GetModel();
         MotionData* data = sequence->mMotions.Find(motionNo);
-        model->CopyMotion(motionNo - MOTION_EVENT_FIRST + 10, *data->GetMotion());
+        model->CopyMotion(motionNo - MOTION_EVENT_FIRST + GIMMICK_MOTION_ID::GM_EV01, *data->GetMotion());
         model->SetActiveSetNum(1);
         model->SetMotionWeight(0, 1.0f);
-        model->SetMotion(0, motionNo - MOTION_EVENT_FIRST + 10, 0.0f, loop, 1, 0.1f, 1);
+        model->SetMotion(0, motionNo - MOTION_EVENT_FIRST + GIMMICK_MOTION_ID::GM_EV01, 0.0f, loop, 1, 0.1f, 1);
         model->SetMotionSpeed(0, speed);
         // BUG: blend can be 0, the two other cases test it.
         model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
@@ -1031,7 +1031,7 @@ void Actor::EndMotion(int part, int motionNo, int blend) {
             model->SetMotionWeight(0, 1.0f);
             model->SetMotionSpeed(0, 1.0f);
             model->mMotionSets[0].mBlendSpeed = 1.0f / blend;
-            model->SetMotion(0, mReturnMotionNo != -1 ? mReturnMotionNo : 2, 0.0f, 1, 1, 0.1f, 1);
+            model->SetMotion(0, mReturnMotionNo != -1 ? mReturnMotionNo : MOTION_ID::CH_WTN00, 0.0f, 1, 1, 0.1f, 1);
         }
         break;
     }

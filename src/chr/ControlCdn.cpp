@@ -142,7 +142,7 @@ ControlCdnParalyzed::ControlCdnParalyzed(CharaTask* owner) : ControlBase(owner) 
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x1DC, 0.0f, 1, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_DMA09, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     BattleTask::instance_->PlayParalyzedEfp(model, model);
 }
@@ -192,7 +192,7 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int betrayKind)
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, mBetrayKind != 0 ? 0x72 : 0x40, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, mBetrayKind != 0 ? MOTION_ID::CH_PSN_RAND01 : MOTION_ID::CH_DMA04D, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (mBetrayKind != 0) {
         BattleTask::instance_->PlayBetrayEfp2(model, model);
@@ -266,7 +266,7 @@ ControlCdnSleep::ControlCdnSleep(CharaTask* owner) : ControlBase(owner), mUnk08(
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 7, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_WTA00A, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->PlaySleepEfp(model, model);
@@ -294,7 +294,7 @@ ControlCdnRestoreSleep::ControlCdnRestoreSleep(CharaTask* owner) : ControlBase(o
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 8, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_WTA00B, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (BattleTask::Order() != 0) {
         BattleTask::Order()->StopSleepEfp(model);
@@ -330,7 +330,7 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, isLong != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, isLong != 0 ? MOTION_ID::CH_DMA09A : MOTION_ID::CH_DMA01, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mPushDirection = direction;
     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
@@ -378,7 +378,7 @@ int ControlCdnPiyo::Execute() {
             mStep = 1;
             model->SetActiveSetNum(1);
             model->SetMotionWeight(0, 1.0f);
-            model->SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_DMA09B, 0.0f, 1, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
         }
         break;
@@ -403,7 +403,7 @@ ControlCdnRestorePiyo::ControlCdnRestorePiyo(CharaTask* owner) : ControlBase(own
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x1E3, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_DMA09C, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }
 
@@ -439,7 +439,7 @@ ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int isLong)
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     mStep = 1;
-    model->SetMotion(0, 0x1E4, 0.0f, 1, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_DMA09_03, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->StopMove();
 }
@@ -461,7 +461,7 @@ int ControlCdnPsycho::Execute() {
             mStep = 1;
             model->SetActiveSetNum(1);
             model->SetMotionWeight(0, 1.0f);
-            model->SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_DMA09B, 0.0f, 1, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
         }
         break;

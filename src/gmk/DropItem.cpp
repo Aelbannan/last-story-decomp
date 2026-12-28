@@ -175,7 +175,7 @@ void DropItem::Execute() {
                 GiveItem();
             } else {
                 if (mIsMpWeapon != 0) {
-                    player->StartOneMotion(492, 0, 0, -1.0f, -1.0f);
+                    player->StartOneMotion(MOTION_ID::CH_ITA02, 0, 0, -1.0f, -1.0f);
                     player->GetModel()->SetMotionSpeed(0, 0.4f);
                 }
                 if (mOwnerPlayerId == 0xFF) {

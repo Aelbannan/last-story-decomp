@@ -35,7 +35,7 @@ ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
     mRider->GetModel()->SetActiveSetNum(1);
     mRider->GetModel()->SetMotionWeight(0, 1.0f);
     mRider->GetModel()->SetMotionSpeed(0, 1.0f);
-    mRider->GetModel()->SetMotion(0, 0x1F2, 0.0f, 0, 0, 0.1f, 1);
+    mRider->GetModel()->SetMotion(0, MOTION_ID::CH_RIDE_ASS_16, 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mRider->GetPosition();
     mSeatPosition = mBeast->GetModel()->GetNodeMatrix("seatpoint")->GetTranslation();
     mStartRotation = mRider->GetRotation();

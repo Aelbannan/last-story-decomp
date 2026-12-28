@@ -92,12 +92,12 @@ inline void LastCocoonQuadruped::SetMotion(int motionNo, float blend, int loop) 
 
 inline void LastCocoonQuadruped::StartEscapeEnd() {
     ResetAction(ACTION_MODE_ESCAPE_END);
-    SetMotion(0x140, 1.0f, 0);
+    SetMotion(MOTION_ID::CH_SK01B, 1.0f, 0);
 }
 
 inline void LastCocoonQuadruped::StartHold() {
     ResetAction(ACTION_MODE_HOLD);
-    SetMotion(0x146, 0.0f, 1);
+    SetMotion(MOTION_ID::CH_SK03B, 0.0f, 1);
     mHoldHitCount = 0;
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mBs043aEfp, &mModel, 1.0f);
@@ -105,7 +105,7 @@ inline void LastCocoonQuadruped::StartHold() {
 
 inline void LastCocoonQuadruped::StartHoldEnd() {
     ResetAction(ACTION_MODE_HOLD_END);
-    SetMotion(0x148, 0.0f, 0);
+    SetMotion(MOTION_ID::CH_SK03D, 0.0f, 0);
     if (mHoldChara != 0) {
         mHoldChara->StartMatHoldRelease();
         mHoldChara = 0;
@@ -115,7 +115,7 @@ inline void LastCocoonQuadruped::StartHoldEnd() {
 
 inline void LastCocoonQuadruped::StartShootFromGimmick() {
     ResetAction(ACTION_MODE_SHOOT_FROM_GIMMICK);
-    SetMotion(0x143, 0.0f, 1);
+    SetMotion(MOTION_ID::CH_SK02B, 0.0f, 1);
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetLocalFlag(140, mGimmickNo);
     }
@@ -124,7 +124,7 @@ inline void LastCocoonQuadruped::StartShootFromGimmick() {
 
 inline void LastCocoonQuadruped::StartDiveAttack(CharaTask* target) {
     ResetAction(ACTION_MODE_DIVE_ATTACK);
-    SetMotion(0x144, 0.0f, 0);
+    SetMotion(MOTION_ID::CH_SK02C, 0.0f, 0);
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetLocalFlag(140, 0);
     }
@@ -137,7 +137,7 @@ inline void LastCocoonQuadruped::StartDiveAttack(CharaTask* target) {
 
 inline void LastCocoonQuadruped::StartFall() {
     ResetAction(ACTION_MODE_FALL);
-    SetMotion(0x141, 0.0f, 0);
+    SetMotion(MOTION_ID::CH_SK01C, 0.0f, 0);
     atn::Vector3 direction(0.0f, -140.0f, 40.0f);
     direction.Transform(atn::RotMatrixY(mRotation.y));
     mFrameMove = direction / 45.0f;
@@ -314,7 +314,7 @@ void LastCocoonQuadruped::Execute() {
             GameCamera& camera = GameTask::Order()->GetCamera();
             switch (mActionMode) {
                 case ACTION_MODE_DEATH:
-                    if (mModel.GetMotionNo(0) == 0x14A) {
+                    if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK04A) {
                         if (map->GetCameraId() != 0) {
                             map->SetCameraId(0, 15, -1, 0);
                             map->SetDefaultCameraId(0);
@@ -884,12 +884,12 @@ void LastCocoonQuadruped::UpdateNormal() {
 }
 
 void LastCocoonQuadruped::UpdateDeath() {
-    if (mModel.GetMotionNo(0) == 0x14A) {
+    if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK04A) {
         if (atn::Abs(mModel.GetMotionFrame(0) - 3.0f) < FLT_EPSILON) {
             GameTask::instance_->SetShake(60, 0.3f, 0.3f);
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            SetMotion(0x14D, 0.0f, 0);
+            SetMotion(MOTION_ID::CH_SK05A, 0.0f, 0);
             GameTask::instance_->SetShake(180, 0.1f, 0.1f);
             atn::SE::Play("SE_EM206_027", mPosition, 1.0f, 0, -1);
         }
@@ -1146,7 +1146,7 @@ void LastCocoonQuadruped::UpdateShootFromGimmick() {
     } else if (mActionTimer > 1200) {
         StartDiveAttack(mTarget);
     } else if (mActionTimer % 120 == 0) {
-        mModel.SetMotion(3, 0x156, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(3, MOTION_ID::CH_ATS00, 0.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionSpeed(3, 0.4f);
         mActionState = 1;
     }
@@ -1222,7 +1222,7 @@ void LastCocoonQuadruped::StartNormal() {
 
 void LastCocoonQuadruped::StartDeath() {
     ResetAction(ACTION_MODE_DEATH);
-    SetMotion(0x14A, 0.0f, 0);
+    SetMotion(MOTION_ID::CH_SK04A, 0.0f, 0);
     mDeathCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::SE::Play("SE_EM206_001", mPosition, 1.0f, 0, -1);
 }
@@ -1232,31 +1232,31 @@ void LastCocoonQuadruped::StartNormalAttack() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
-    mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_ATS00, 0.0f, 0, 0, 0.1f, 1);
 }
 
 void LastCocoonQuadruped::StartEscape() {
     ResetAction(ACTION_MODE_ESCAPE);
-    SetMotion(0x13F, 0.0f, 0);
+    SetMotion(MOTION_ID::CH_SK01A, 0.0f, 0);
     atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::instance_->PlayEfp(mBs042aEfp, &mModel, 1.0f);
 }
 
 void LastCocoonQuadruped::StartJump() {
     ResetAction(ACTION_MODE_JUMP);
-    SetMotion(0x21, 0.0f, 1);
+    SetMotion(MOTION_ID::CH_RNS00, 0.0f, 1);
     mRotation = atn::GetRotationFromDirection(mJumpCurve.GetPosition(1.0f / 45.0f) - mJumpCurve.GetPosition(0.0f));
 }
 
 void LastCocoonQuadruped::StartJumpBeforeCatch() {
     ResetAction(ACTION_MODE_JUMP_BEFORE_CATCH);
-    SetMotion(0x21, 0.0f, 1);
+    SetMotion(MOTION_ID::CH_RNS00, 0.0f, 1);
     mRotation = atn::GetRotationFromDirection(mJumpCurve.GetPosition(1.0f / 45.0f) - mJumpCurve.GetPosition(0.0f));
 }
 
 void LastCocoonQuadruped::StartCatch() {
     ResetAction(ACTION_MODE_CATCH);
-    SetMotion(0x145, 0.0f, 0);
+    SetMotion(MOTION_ID::CH_SK03A, 0.0f, 0);
     mMoveGoal = mVictim->GetPosition();
     mMoveVector = mMoveGoal - mPosition;
     mMoveVector.y = 0.0f;
@@ -1266,7 +1266,7 @@ void LastCocoonQuadruped::StartCatch() {
 
 void LastCocoonQuadruped::StartJumpOnGimmick(int no, atn::Vector3 position) {
     ResetAction(ACTION_MODE_JUMP_ON_GIMMICK);
-    SetMotion(0x142, 0.0f, 0);
+    SetMotion(MOTION_ID::CH_SK02A, 0.0f, 0);
     mGimmickNo = no;
     mGimmickPosition = position;
     mFrameMove = (mGimmickPosition - mPosition) / 5.0f;
@@ -1279,7 +1279,7 @@ void LastCocoonQuadruped::StartJumpOnGimmick(int no, atn::Vector3 position) {
 
 void LastCocoonQuadruped::StartRoar() {
     ResetAction(ACTION_MODE_ROAR);
-    SetMotion(0x14A, 0.0f, 0);
+    SetMotion(MOTION_ID::CH_SK04A, 0.0f, 0);
     atn::EffectManager::instance_->GroupClear(this, 1000, 0);
     atn::SE::Play("SE_EM206_001", mPosition, 1.0f, 0, -1);
 }

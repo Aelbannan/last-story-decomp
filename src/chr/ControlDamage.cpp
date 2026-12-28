@@ -21,9 +21,6 @@ namespace chr {
 
 static const char* const sHitSeNames[] = {"SE_BTCOM_016", "SE_BTCOM_017", "SE_BTCOM_018", 0};
 
-// Motion numbers that depend on a condition, names descriptive.
-enum { MOTION_DAMAGE_A = 0x33, MOTION_DAMAGE_B = 0x34, MOTION_GUARDED_A = 0x1DD, MOTION_GUARDED_B = 0x1DE };
-
 ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, int motionNo) : ControlBase(owner) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_DAMAGE);
     atn::Model* model = mOwner->GetModel();
@@ -47,22 +44,22 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     if (fromBehind) {
-        motionNo = 0x37;
+        motionNo = MOTION_ID::CH_DMA02;
     } else if (motionNo == -1) {
         if (direction.GetSquareLength() > 25.0f) {
-            motionNo = 0x36;
+            motionNo = MOTION_ID::CH_DMA01_02;
         } else {
-            motionNo = rand() % 2 == 0 ? MOTION_DAMAGE_A : MOTION_DAMAGE_B;
+            motionNo = rand() % 2 == 0 ? MOTION_ID::CH_DMA00 : MOTION_ID::CH_DMA00_01;
         }
     } else if (direction.GetSquareLength() > 25.0f) {
-        if (motionNo == 0x33) {
-            motionNo = 0x36;
-        } else if (motionNo == 0x34) {
-            motionNo = 0x36;
+        if (motionNo == MOTION_ID::CH_DMA00) {
+            motionNo = MOTION_ID::CH_DMA01_02;
+        } else if (motionNo == MOTION_ID::CH_DMA00_01) {
+            motionNo = MOTION_ID::CH_DMA01_02;
         }
     }
     if (model->GetMotion(motionNo) == 0) {
-        motionNo = 0x33;
+        motionNo = MOTION_ID::CH_DMA00;
     }
     model->SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
@@ -130,7 +127,7 @@ ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : Co
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_STEP_1, 0, 1.0f, 10.0f);
@@ -175,19 +172,19 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     if (motionNo < 0) {
         int no = rand() % 3;
         if (wasThrownAway) {
-            model.SetMotion(0, 0x30, 0.0f, 0, 0, 0.1f, 1);
+            model.SetMotion(0, MOTION_ID::CH_DDA00A02, 0.0f, 0, 0, 0.1f, 1);
         } else if (mOwner->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
-            if (model.GetMotion(0x2E + no) != 0) {
-                model.SetMotion(0, 0x2E + no, 0.0f, 0, 0, 0.1f, 1);
+            if (model.GetMotion(MOTION_ID::CH_DDA00A + no) != 0) {
+                model.SetMotion(0, MOTION_ID::CH_DDA00A + no, 0.0f, 0, 0, 0.1f, 1);
             } else {
-                model.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
+                model.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
             }
         } else {
             // BUG: tests the motion behind the one that is played.
-            if (model.GetMotion(0x39 + no) != 0) {
-                model.SetMotion(0, 0x38 + no, 0.0f, 0, 0, 0.1f, 1);
+            if (model.GetMotion(MOTION_ID::CH_DMA03A01 + no) != 0) {
+                model.SetMotion(0, MOTION_ID::CH_DMA03A + no, 0.0f, 0, 0, 0.1f, 1);
             } else {
-                model.SetMotion(0, 0x38, 0.0f, 0, 0, 0.1f, 1);
+                model.SetMotion(0, MOTION_ID::CH_DMA03A, 0.0f, 0, 0, 0.1f, 1);
             }
         }
     } else {
@@ -199,7 +196,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     } else {
         model.SetMotionSpeed(0, 1.0f);
     }
-    if (model.GetMotionNo(0) == 0x3A || model.GetMotionNo(0) == 0x30) {
+    if (model.GetMotionNo(0) == MOTION_ID::CH_DMA03A02 || model.GetMotionNo(0) == MOTION_ID::CH_DDA00A02) {
         mOwner->SetMotionMoveFlags(1, 0, 0);
     }
     const atn::Motion* motion = model.GetMotion(model.GetMotionNo(0));
@@ -238,7 +235,7 @@ int ControlKnockdown::Execute() {
         if (model->GetMotionFrame(0) > mPushEndFrame) {
             mOwner->SetPushVelocity(atn::Vector3(0.0f, 0.0f, 0.0f));
         }
-        if (mCheckWall != 0 && model->GetMotion(0x3D) != 0) {
+        if (mCheckWall != 0 && model->GetMotion(MOTION_ID::CH_DMA04A) != 0) {
             atn::Vector3 start(mOwner->GetPosition());
             start.y += mOwner->mColliSphere.mRadius;
             atn::Vector3 end(0.0f, 0.0f, 2.0f + mOwner->mColliSphere.mRadius);
@@ -259,7 +256,7 @@ int ControlKnockdown::Execute() {
                     }
                 }
                 if ((entry.mFlags & atn::ColliResult::HIT_STEEP) != atn::ColliResult::HIT_STEEP) {
-                    model->SetMotion(0, 0x3F, 0.0f, 0, 0, 0.1f, 1);
+                    model->SetMotion(0, MOTION_ID::CH_DMA04C, 0.0f, 0, 0, 0.1f, 1);
                     mStepFrame = 0;
                     mStep = STEP_HIT_WALL;
                     if (mOwner->GetCollisionRadius() < 10.0f) {
@@ -274,7 +271,7 @@ int ControlKnockdown::Execute() {
         break;
     case STEP_HIT_WALL:
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            model->SetMotion(0, 0x40, 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_DMA04D, 0.0f, 1, 0, 0.1f, 1);
             mStep = STEP_FALLING;
         } else {
             atn::Vector3 velocity(mOwner->GetVelocity());
@@ -292,7 +289,7 @@ int ControlKnockdown::Execute() {
                                                               mOwner->GetColliMask() | atn::ColliList::QUERY_NO_CHARA,
                                                               0,
                                                               0)) {
-                model->SetMotion(0, 0x3D, 0.0f, 1, 0, 0.1f, 1);
+                model->SetMotion(0, MOTION_ID::CH_DMA04A, 0.0f, 1, 0, 0.1f, 1);
                 mStepFrame = 0;
                 mStep = STEP_LANDED;
             }
@@ -307,15 +304,15 @@ int ControlKnockdown::Execute() {
         int motionNo = model->GetMotionNo(0);
         float frame = model->GetMotionFrame(0);
         int landed = 0;
-        if (motionNo == 0x2E || motionNo == 0x38) {
+        if (motionNo == MOTION_ID::CH_DDA00A || motionNo == MOTION_ID::CH_DMA03A) {
             if (frame >= 12.0f) {
                 landed = 1;
             }
-        } else if (motionNo == 0x2F || motionNo == 0x39) {
+        } else if (motionNo == MOTION_ID::CH_DDA00A01 || motionNo == MOTION_ID::CH_DMA03A01) {
             if (frame >= 26.0f) {
                 landed = 1;
             }
-        } else if (motionNo == 0x30 || motionNo == 0x3A) {
+        } else if (motionNo == MOTION_ID::CH_DDA00A02 || motionNo == MOTION_ID::CH_DMA03A02) {
             if (frame >= 26.0f) {
                 landed = 1;
             }
@@ -393,12 +390,13 @@ ControlGetUp::ControlGetUp(CharaTask* owner) : ControlBase(owner) {
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     int motionNo = model->GetMotionNo(0);
-    if (motionNo == 0x3D || motionNo == 0x1E0) {
-        model->SetMotion(0, 0x3E, 0.0f, 0, 0, 0.1f, 1);
-    } else if (motionNo == 0x3A || motionNo == 0x30 || motionNo == 0x171) {
-        model->SetMotion(0, 0x3C, 1.0f, 0, 0, 0.1f, 1);
+    if (motionNo == MOTION_ID::CH_DMA04A || motionNo == MOTION_ID::CH_DMA04B_01) {
+        model->SetMotion(0, MOTION_ID::CH_DMA04B, 0.0f, 0, 0, 0.1f, 1);
+    } else if (motionNo == MOTION_ID::CH_DMA03A02 || motionNo == MOTION_ID::CH_DDA00A02 ||
+               motionNo == MOTION_ID::CH_DDS09_00) {
+        model->SetMotion(0, MOTION_ID::CH_DMA03B02, 1.0f, 0, 0, 0.1f, 1);
     } else {
-        model->SetMotion(0, 0x3B, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_DMA03B, 0.0f, 0, 0, 0.1f, 1);
     }
     model->SetMotionSpeed(0, mOwner->IsPlayer() ? 1.3f : 1.0f);
     mOwner->SetPushVelocity(atn::Vector3(0.0f, 0.0f, 0.0f));
@@ -450,7 +448,7 @@ ControlRevivalSkelton::ControlRevivalSkelton(CharaTask* owner, int time) : Contr
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionFrame(0, model->GetMotionEndFrame(0));
     model->SetMotionSpeed(0, -1.0f);
 }
@@ -480,10 +478,10 @@ ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotati
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     if (fabsf(atn::NormalizeAngle(newRotation.y - mOwner->GetRotation().y)) < (float)M_PI / 2.0f) {
-        model->SetMotion(0, 0x1D3, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_DMA05A, 0.0f, 0, 0, 0.1f, 1);
         mOwner->SetRotation(newRotation);
     } else {
-        model->SetMotion(0, 0x1D4, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_DMA05B, 0.0f, 0, 0, 0.1f, 1);
         atn::Vector3 rotation(newRotation);
         rotation.y = atn::NormalizeAngle((float)M_PI + rotation.y);
         mOwner->SetRotation(rotation);
@@ -532,7 +530,7 @@ int ControlFallDead::Execute() {
             if (BattleTask::instance_ != 0) {
                 BattleTask::instance_->ExecDeadDamage(0, mOwner, atn::Vector3(0.0f, -1.0f, 0.0f));
             }
-            model->SetMotion(0, 0x1D6, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_DMA05D, 0.0f, 0, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             mStep = STEP_END;
         } else {
@@ -572,7 +570,7 @@ ControlGuarded::ControlGuarded(CharaTask* owner, int noPush) : ControlBase(owner
     mOwner->StopMove();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, noPush ? MOTION_GUARDED_A : MOTION_GUARDED_B, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, noPush ? MOTION_ID::CH_DMA12 : MOTION_ID::CH_DMA12_01, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (!mOwner->IsEnemy()) {
         atn::SE::Play(sHitSeNames[0], mOwner->GetPosition(), 1.0f, 0, -1);
@@ -622,10 +620,10 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     case 9:
     case 10:
     case 12:
-        model->SetMotion(0, 0x171, 0.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_DDS09_00, 0.0f, 0, 1, 0.1f, 1);
         break;
     case CharaTask::ATTACKED_SPECIAL_THROWN_AWAY:
-        model->SetMotion(0, 0x172, 0.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_DDS09_02, 0.0f, 0, 1, 0.1f, 1);
         mPushVelocity.Set(-10.0f, 0.0f, -25.0f);
         mPushVelocity.Transform(atn::RotMatrixY(mRotation.y));
         float scale = 0.04f;
@@ -646,15 +644,15 @@ int ControlDamageLastOne::Execute() {
     switch (mKind) {
     case 10:
     case 12:
-        if (model.GetMotionNo(0) == 0x171) {
+        if (model.GetMotionNo(0) == MOTION_ID::CH_DDS09_00) {
             model.SetMotionSpeed(0, 0.8f);
             if (model.GetMotionFrame(0) >= 12.0f) {
-                model.SetMotion(0, 0x1DD, 0.0f, 0, 1, 0.1f, 1);
+                model.SetMotion(0, MOTION_ID::CH_DMA12, 0.0f, 0, 1, 0.1f, 1);
                 model.SetMotionSpeed(0, 1.0f);
             }
-        } else if (model.GetMotionNo(0) == 0x1DD) {
+        } else if (model.GetMotionNo(0) == MOTION_ID::CH_DMA12) {
             if (model.GetMotionFrame(0) >= 23.0f) {
-                model.SetMotion(0, 0x30, 0.0f, 0, 1, 0.2f, 1);
+                model.SetMotion(0, MOTION_ID::CH_DDA00A02, 0.0f, 0, 1, 0.2f, 1);
                 atn::Vector3 velocity = mOwner->GetDirection().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 velocity = -mOwner->GetDirection() * 6.0f - velocity * 2.0f;
                 mOwner->SetPushVelocity(velocity);
@@ -675,7 +673,8 @@ int ControlDamageLastOne::Execute() {
 int ControlDamageLastOne::IsEnd() const {
     atn::Model* model = mOwner->GetModel();
     if (mKind == 10 || mKind == 12) {
-        return model->GetMotionNo(0) == 0x30 && model->GetMotionFrame(0) >= model->GetMotionEndFrame(0);
+        return model->GetMotionNo(0) == MOTION_ID::CH_DDA00A02 &&
+               model->GetMotionFrame(0) >= model->GetMotionEndFrame(0);
     }
     return model->GetMotionFrame(0) >= model->GetMotionEndFrame(0);
 }

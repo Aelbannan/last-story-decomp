@@ -30,7 +30,7 @@ public:
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
         model->SetMotionWeight(0, 1.0f);
-        model->SetMotion(0, 0x147, 0.0f, 1, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_SK03C, 0.0f, 1, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
     virtual int Execute();  // slot 1, 0x801B5894
@@ -61,7 +61,7 @@ public:
         atn::Model* model = mOwner->GetModel();
         model->SetActiveSetNum(1);
         model->SetMotionWeight(0, 1.0f);
-        model->SetMotion(0, 0x148, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_SK03D, 0.0f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
     virtual int Execute();  // slot 1, 0x801B6E70

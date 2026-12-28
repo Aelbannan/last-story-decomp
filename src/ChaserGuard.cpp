@@ -228,7 +228,7 @@ void ChaserGuard::UpdateChase() {
             atn::Vector3 direction =
                 player != 0 ? (mPosition - player->GetPosition()).GetNormalize() : atn::Vector3(0.0f, 0.0f, 1.0f);
             direction *= 3.0f;
-            StartKnockdown(direction, 0x38, 0);
+            StartKnockdown(direction, MOTION_ID::CH_DMA03A, 0);
             mModel.SetMotionSpeed(0, 0.5f);
             mTarget = 0;
         } else {
@@ -275,10 +275,10 @@ void ChaserGuard::UpdateCaught() {
         if (IsCaught(mTarget)) {
             mLoseFrame++;
             if (mFoundGuard != 0) {
-                if (mModel.GetMotionNo(0) != 0x8C) {
+                if (mModel.GetMotionNo(0) != MOTION_ID::CH_CHASE_00) {
                     atn::Vector3 direction = mGatherPosition - mPosition;
                     if (direction.GetSquareLength() <= 9.0f) {
-                        mModel.PlayMotion(0x8C, 1, 1.5f);
+                        mModel.PlayMotion(MOTION_ID::CH_CHASE_00, 1, 1.5f);
                         mTurnTwist = 0.0f;
                         mLeanTwist = 0.0f;
                         if (ChaseManager::sInstance->GetTargetPlayer(mPosition) != 0) {
@@ -291,16 +291,17 @@ void ChaserGuard::UpdateCaught() {
                         mRotation.y = atn::GetRotationFromDirection(direction).y;
                     }
                 }
-            } else if (mModel.GetMotionNo(0) == 0x87 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mModel.PlayMotion(0x88, 1, 1.0f);
+            } else if (mModel.GetMotionNo(0) == MOTION_ID::CH_PMN_12A_01 &&
+                       mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+                mModel.PlayMotion(MOTION_ID::CH_PMN_12B_01, 1, 1.0f);
             }
         } else {
             mTarget = 0;
             if (ChaseManager::sInstance->GetFoundGuard() == this) {
                 ChaseManager::sInstance->ResetFound();
             }
-            if (mModel.GetMotionNo(0) == 0x88) {
-                StartOneMotion(0x89, 0, 0, -1.0f, -1.0f);
+            if (mModel.GetMotionNo(0) == MOTION_ID::CH_PMN_12B_01) {
+                StartOneMotion(MOTION_ID::CH_PMN_12C_01, 0, 0, -1.0f, -1.0f);
                 mModel.SetMotionSpeed(0, 0.7f);
             } else if (ChaseManager::sInstance->GetTargetPlayer(mPosition) != 0) {
                 atn::Vector3 direction =
@@ -311,7 +312,7 @@ void ChaserGuard::UpdateCaught() {
                 } else {
                     direction.Set(0.0f, 0.0f, 1.0f);
                 }
-                StartKnockdown(direction, 0x38, 0);
+                StartKnockdown(direction, MOTION_ID::CH_DMA03A, 0);
                 mModel.SetMotionSpeed(0, 0.5f);
             }
         }
@@ -352,8 +353,8 @@ void ChaserGuard::UpdateLost() {
         }
     }
     if (mAIData.mPointMove.IsStopped() != 0) {
-        if (mModel.GetMotionNo(0) != 0x45) {
-            mModel.PlayMotion(0x45, 1, 1.0f);
+        if (mModel.GetMotionNo(0) != MOTION_ID::CH_ASA00) {
+            mModel.PlayMotion(MOTION_ID::CH_ASA00, 1, 1.0f);
         }
         TurnHead();
     } else {
@@ -421,7 +422,7 @@ void ChaserGuard::SetState(State state) {
         mFoundGuard = 0;
         ChaserGuard* found = ChaseManager::sInstance->GetFoundGuard();
         if (found == this) {
-            mModel.PlayMotion(0x87, 0, 1.0f);
+            mModel.PlayMotion(MOTION_ID::CH_PMN_12A_01, 0, 1.0f);
             mTurnTwist = 0.0f;
             mLeanTwist = 0.0f;
             GameUI* ui = GameUI::instance_;
@@ -447,7 +448,7 @@ void ChaserGuard::SetState(State state) {
                         break;
                     }
                 }
-                mModel.PlayMotion(0x20, 1, 1.5f);
+                mModel.PlayMotion(MOTION_ID::CH_RNN00, 1, 1.5f);
             }
         }
         PlayerTask* player = ChaseManager::sInstance->GetTargetPlayer(mPosition);
@@ -469,7 +470,7 @@ void ChaserGuard::SetState(State state) {
         if (player != 0) {
             mSightControl.SetTargetNode(player->GetModel(), "neck", atn::constant::VEC3_ZERO, 0.3f);
         }
-        mModel.PlayMotion(2, 1, 1.0f);
+        mModel.PlayMotion(MOTION_ID::CH_WTN00, 1, 1.0f);
         mChaseFrame = 0;
         TownTask::instance_->mMiniMap->AddCharaIcon(this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
         break;

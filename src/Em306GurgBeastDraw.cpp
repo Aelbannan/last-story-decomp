@@ -199,7 +199,7 @@ void Em306GurgBeast::Execute() {
                 mRider->GetModel()->SetActiveSetNum(1);
                 mRider->GetModel()->SetMotionWeight(0, 1.0f);
                 mRider->GetModel()->SetMotionSpeed(0, 1.0f);
-                mRider->GetModel()->SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
+                mRider->GetModel()->SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
                 mRider = 0;
                 BattleTask::instance_->SetHate(0, this, 0);
                 ClearAiAction(0, 1, 1, 1);
@@ -289,22 +289,22 @@ void Em306GurgBeast::SetActionMode(int mode) {
         break;
     case ACTION_MODE_READY_TARGET:
     case ACTION_MODE_READY_HOME:
-        PlayMotion(323, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_SK02B, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_RUSH_TARGET:
     case ACTION_MODE_RUSH_HOME:
-        PlayMotion(319, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_SK01A, 1.0f, 0.0f, 0, 1);
         mAction.mHitId = BattleTask::instance_->GetHitId();
         mRotation.y = atn::GetRotationFromDirection(mRushDirection).y;
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_TURN_AROUND:
-        PlayMotion(321, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_SK01C, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_STOP:
-        PlayMotion(324, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_SK02C, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     case ACTION_MODE_DEAD:
@@ -315,7 +315,7 @@ void Em306GurgBeast::SetActionMode(int mode) {
             if (mCtrlMode != CONTROL_MODE_AI) {
                 SetControlMode(CONTROL_MODE_AI);
             }
-            PlayMotion(46, 1.0f, 0.0f, 0, 1);
+            PlayMotion(MOTION_ID::CH_DDA00A, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             if (mRider != 0) {
                 mRider->Activate();
@@ -327,7 +327,7 @@ void Em306GurgBeast::SetActionMode(int mode) {
         break;
     case ACTION_MODE_NO_RIDER:
         mAction.mEnableControlMotion = 1;
-        mModel.SetMotion(0, 322, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 1, 0, 0.1f, 1);
         break;
     case ACTION_MODE_GET_ON:
         PlayerManager::instance_->GetCharaTop()->StartRideBeast(this);
@@ -342,7 +342,7 @@ void Em306GurgBeast::SetActionMode(int mode) {
         }
         break;
     case ACTION_MODE_THROW_OFF:
-        PlayMotion(323, 1.0f, 0.0f, 0, 1);
+        PlayMotion(MOTION_ID::CH_SK02B, 1.0f, 0.0f, 0, 1);
         mAction.mEnableControlMotion = 0;
         break;
     }
@@ -589,7 +589,7 @@ void Em306GurgBeast::UpdateAction() {
             if (mAction.mState == 0) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;
-                    mModel.SetMotion(0, 320, 0.0f, 1, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_SK01B, 0.0f, 1, 0, 0.1f, 1);
                 }
             } else if (mAction.mState == 1) {
                 atn::Vector3 target(mHomePoint == 0 ? mRushTarget->GetPosition() : mHomePoint->mPosition);
@@ -781,13 +781,13 @@ void Em306GurgBeast::SelectRiddenMotion() {
         direction.Normalize();
         atn::Vector3 front = GetDirection();
         if (direction.Dot(front) < (float)cos(PI / 4.0f)) {
-            mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK02C, 0.0f, 0, 0, 0.1f, 1);
         } else {
-            mModel.SetMotion(0, 320, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK01B, 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, MIN(1.3f, MAX(0.5f, 0.5f * mMoveLength)));
         }
     } else {
-        mModel.SetMotion(0, 322, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 1, 0, 0.1f, 1);
     }
     mAttackHitIdTimer--;
     if (mAttackHitIdTimer < 0) {
@@ -800,9 +800,9 @@ void Em306GurgBeast::PlaceRider() {
     if (mRidingPlayer == 0 || mSeatMatrix == 0 || mActionMode == ACTION_MODE_THROW_OFF) {
         return;
     }
-        int motionNo = 496;
+        int motionNo = MOTION_ID::CH_RIDE_WTS_03;
         if (mIsFast && mMoveLength >= 4.0f) {
-            motionNo = 497;
+            motionNo = MOTION_ID::CH_RIDE_RNN_00;
         }
         mRidingPlayer->GetModel()->SetActiveSetNum(1);
         mRidingPlayer->GetModel()->SetMotionWeight(0, 1.0f);

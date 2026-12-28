@@ -200,7 +200,7 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         mBlendStart = 0.0f;
         mWaveTo = mWave[0];
         mWaveFrom = mWave[0];
-        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         if (GetCurrentModel() != 0) {
             Update(*GetCurrentModel(), 1);
         }
@@ -211,7 +211,7 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
         mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         break;
     case STATE_FALL:
-        mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 0.0f, 0, 1, 0.1f, 1);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         mColli.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
         break;

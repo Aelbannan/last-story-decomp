@@ -32,7 +32,7 @@ ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBa
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
-    model->SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_SKS01A, 0.0f, 0, 0, 0.1f, 1);
     mTimer = model->GetMotionEndFrame(0);
     atn::SE::Play(sChargeSe[0], mOwner->GetPosition(), 1.0f, 0, -1);
     mOwner->StopMove();
@@ -99,7 +99,7 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);
-    model->SetMotion(0, 0x17C, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_ASA19_04, 0.0f, 0, 0, 0.1f, 1);
     mOwner->StopMove();
     mOwner->ClearAiAction(0, 1, 1, 1);
     mOwner->SetGuard(0);

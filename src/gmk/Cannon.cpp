@@ -169,12 +169,12 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
     }
     switch (param->mState) {
     case STATE_CLOSED:
-        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         UpdateMotion(&mModel);
         mModel.SetMotionFrame(0, 0.0f);
         break;
     case STATE_START:
-        mModel.SetMotion(0, 0, 0.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 0.0f, 0, 1, 0.1f, 1);
         atn::SE::Play(mSeStart.c_str(), mPosition, 1.0f, 0, -1);
         break;
     case STATE_SHOOT_WAIT:
@@ -185,9 +185,9 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
         break;
     case STATE_SHOOT:
         if (mLocData != 0) {
-            mModel.SetMotion(0, 2, 0.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 0.0f, 0, 1, 0.1f, 1);
         } else {
-            mModel.SetMotion(0, 1, 0.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 0.0f, 0, 1, 0.1f, 1);
         }
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         atn::eff::nbEffGroup(this, 1);

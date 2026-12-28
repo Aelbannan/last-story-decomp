@@ -52,7 +52,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
     }
     if (IsDead()) {
         if (mCtrlMode != CONTROL_MODE_PROGRAM || mCtrlModeSub != CTRL_SUB_FALL_DEAD) {
-            StartKnockdown(info.mDirection * 5.0f, 46, 0);
+            StartKnockdown(info.mDirection * 5.0f, MOTION_ID::CH_DDA00A, 0);
         }
         Die();
     }

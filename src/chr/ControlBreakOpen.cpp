@@ -15,7 +15,7 @@ ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x237, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_AES02A, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     GameCamera::FixProgramParam param;
     param.mPosition.Set(-20.0f, 3.0f, -15.0f);
@@ -31,7 +31,7 @@ int ControlBreakOpen::Execute() {
     switch (mStep) {
     case STEP_START:
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
-            model->SetMotion(0, 0x238, 0.0f, 1, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_AES02B, 0.0f, 1, 0, 0.1f, 1);
             gmk::ScriptParam param;
             param.mState = 2;
             mGimmick->ScriptTrigger(&param);
@@ -43,7 +43,7 @@ int ControlBreakOpen::Execute() {
         if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_DECIDE) != 0) {
             mRestPressCount--;
             if (mRestPressCount <= 0) {
-                model->SetMotion(0, 0x239, 0.0f, 0, 0, 0.1f, 1);
+                model->SetMotion(0, MOTION_ID::CH_AES02C, 0.0f, 0, 0, 0.1f, 1);
                 gmk::ScriptParam param;
                 param.mState = 3;
                 mGimmick->ScriptTrigger(&param);

@@ -46,7 +46,7 @@ bool CostumeEditChara::Query() {
             mChara->GetModel()->SetActiveSetNum(1);
             mChara->GetModel()->SetMotionWeight(0, 1.0f);
             mChara->GetModel()->SetMotionSpeed(0, 1.0f);
-            mChara->GetModel()->SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
+            mChara->GetModel()->SetMotion(0, MOTION_ID::CH_WTN00, 1.0f, 1, 0, 0.1f, 1);
             mChara->GetModel()->SetMatrix(mMatrix);
             mChara->GetModel()->UpdateMotion(1);
             mChara->UpdateEquipModels(
@@ -185,7 +185,7 @@ void CostumeEditChara::Show(atn::Vector3 rotation, atn::Vector3 scale) {
         mChara->GetModel()->SetActiveSetNum(1);
         mChara->GetModel()->SetMotionWeight(0, 1.0f);
         mChara->GetModel()->SetMotionSpeed(0, 0.0f);
-        mChara->GetModel()->SetMotion(0, 115, 0.0f, 0, 1, 0.1f, 1);
+        mChara->GetModel()->SetMotion(0, MOTION_ID::CH_PSN_RAND02, 0.0f, 0, 1, 0.1f, 1);
     }
 }
 
@@ -196,6 +196,6 @@ void CostumeEditChara::StartWalk(atn::Vector3 position, atn::Vector3 target) {
     SetMoveTarget(target);
     if (mChara != 0) {
         mChara->GetModel()->SetMotionSpeed(0, 1.0f);
-        mChara->GetModel()->SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
+        mChara->GetModel()->SetMotion(0, MOTION_ID::CH_WTN00, 1.0f, 1, 1, 0.1f, 1);
     }
 }

@@ -28,10 +28,10 @@ EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* poi
         path = "/database/chara/special/" + path;
     }
     mParamFile.LoadRequest(path.c_str());
-    mModel.LoadMotion(319, "na000_skd02_00.motion");
-    mModel.LoadMotion(322, "na000_skd02a_01.motion");
-    mModel.LoadMotion(323, "na000_skd02b_01.motion");
-    mModel.LoadMotion(324, "na000_skd02c_01.motion");
+    mModel.LoadMotion(MOTION_ID::CH_SK01A, "na000_skd02_00.motion");
+    mModel.LoadMotion(MOTION_ID::CH_SK02A, "na000_skd02a_01.motion");
+    mModel.LoadMotion(MOTION_ID::CH_SK02B, "na000_skd02b_01.motion");
+    mModel.LoadMotion(MOTION_ID::CH_SK02C, "na000_skd02c_01.motion");
     mNoDetect = 1;
 }
 
@@ -117,7 +117,7 @@ void EnemyLizerdBlade::StartTackle() {
     } else {
         mActionMode = ACTION_MODE_TACKLE;
         mActionState = 0;
-        mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 0, 0.1f, 1);
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
@@ -140,7 +140,7 @@ void EnemyLizerdBlade::UpdateTackle() {
         angle *= 0.3f;
         mRotation.y = atn::NormalizeAngle(mRotation.y + angle);
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK02B, 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.5f);
             mTackleFrame = 0.0f;
             mActionState++;
@@ -163,7 +163,7 @@ void EnemyLizerdBlade::UpdateTackle() {
         }
         if (mTackleFrame > 60.0f || mAIData.mStuckCount > 2) {
             mAIData.mStuckCount = 0;
-            mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK02C, 0.0f, 0, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
             mActionState++;
         }
@@ -190,7 +190,7 @@ void EnemyLizerdBlade::StartPress() {
     } else {
         mActionMode = ACTION_MODE_PRESS;
         mActionState = 0;
-        mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.1f, 1);
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);

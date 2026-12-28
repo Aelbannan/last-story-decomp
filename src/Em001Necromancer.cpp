@@ -56,9 +56,9 @@ inline void Em001Necromancer::StartDead() {
     mModel.SetMotionSpeed(0, 1.0f);
     if (mNecroType == 2) {
         SetDead();
-        mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DMA00, 0.0f, 0, 0, 0.1f, 1);
     } else {
-        mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
         AddDefeatExp();
     }
 }
@@ -419,14 +419,14 @@ void Em001Necromancer::UpdateMove() {
 void Em001Necromancer::SelectAction() {
     if (mIsDefeated != 0) {
         ChangeAction(ACTION_MODE_DEFEATED);
-        StartMotion(40, 1, 0.05f);
+        StartMotion(MOTION_ID::CH_CRN00, 1, 0.05f);
     } else if (mNearPlayerCount >= mWarpCount && mNecroType != 2) {
         mNearPlayerCount = 0;
         mDamagedSinceWarp = 0;
         StartWarpOut(1);
     } else if (IsEnableReinforce()) {
         ChangeAction(ACTION_MODE_REINFORCE);
-        StartMotion(107, 0, 0.1f);
+        StartMotion(MOTION_ID::CH_SKM00_02, 0, 0.1f);
         mReinforceCalled = 0;
     } else if (mTarget != 0) {
         if (mSkillCount >= 2) {
@@ -512,7 +512,7 @@ void Em001Necromancer::StartSkillAction(int skillNo) {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 102, 0.0f, 1, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SKM00A, 0.0f, 1, 0, 0.1f, 1);
     mChantFrame = 0.0f;
     atn::eff::nbEffGroup(this, 0);
     if (mMagicSkillIndex == 2) {
@@ -531,7 +531,7 @@ void Em001Necromancer::StartPushedDead(atn::Vector3 direction) {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_DAMAGE_LAST_ONE;
     mDeadTime = 65;
-    StartMotion(369, 0, 0.05f);
+    StartMotion(MOTION_ID::CH_DDS09_00, 0, 0.05f);
     atn::Vector3 normal = direction.GetNormalize();
     atn::Vector3 speed = direction;
     speed.y *= 0.3f;
@@ -542,7 +542,7 @@ void Em001Necromancer::StartPushedDead(atn::Vector3 direction) {
 
 void Em001Necromancer::StartWarpOut(int unused) {
     ChangeAction(ACTION_MODE_WARP_OUT);
-    StartMotion(490, 0, 0.1f);
+    StartMotion(MOTION_ID::CH_AVA02, 0, 0.1f);
     atn::eff::nbEffGroup(this, 101);
     atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
     if (mStatus.GetHPRate() < 0.5f) {
@@ -573,7 +573,7 @@ void Em001Necromancer::StartWarpIn() {
         return;
     }
     ChangeAction(ACTION_MODE_WARP_IN);
-    StartMotion(490, 0, 0.1f);
+    StartMotion(MOTION_ID::CH_AVA02, 0, 0.1f);
     if (mSummoner == 0) {
         SelectWarpPoint(&mWarpPointIndex, &mWarpPosition, &mWarpRotationY);
         for (unsigned int i = 0; i < mAlter.size(); i++) {

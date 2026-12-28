@@ -89,7 +89,7 @@ bool DialogHead::Query() {
     }
     if (!IsLoading() && !loading) {
         mModel.CreateTextureProjectEffect();
-        mModel.SetMotion(0, 238, 1.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_C_EVENT, 1.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, Config::instance_->mDialog.mUseWaitMotion ? 1.0f : 0.0f);
         mModel.UpdateMotion(1);
         mModel.CalcMatrixStack(0);
@@ -271,10 +271,10 @@ void DialogHead::SetFace(int mood, int moodId, int isRight) {
     } else {
         int motionNo = GetFaceMotionNo(mood, moodId);
         if (motionNo < 0 || mModel.GetMotion(motionNo) == 0) {
-            motionNo = 180;
+            motionNo = MOTION_ID::CH_FACE_SML00;
         }
-        if (mChara->GetCharaId() == db::CHARA_ID_ELZA && motionNo == 163) {
-            motionNo = 166;
+        if (mChara->GetCharaId() == db::CHARA_ID_ELZA && motionNo == MOTION_ID::CH_FACE_DFN00) {
+            motionNo = MOTION_ID::CH_FACE_DFT00;
         }
         mFaceControl.SetMotion(motionNo, true, true, true, 1.0f, blend);
     }

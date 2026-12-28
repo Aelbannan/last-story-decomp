@@ -246,7 +246,7 @@ void Augur::SetState(int state) {
             chara->GetModel()->SetActiveSetNum(1);
             chara->GetModel()->SetMotionWeight(0, 1.0f);
             chara->GetModel()->SetMotionSpeed(0, 1.0f);
-            chara->GetModel()->SetMotion(0, 0x9C, 0.0f, 1, 0, 0.1f, 1);
+            chara->GetModel()->SetMotion(0, MOTION_ID::CH_PCN_40_02, 0.0f, 1, 0, 0.1f, 1);
         }
         break;
     case STATE_CALL:
@@ -254,7 +254,7 @@ void Augur::SetState(int state) {
         mCustomer->GetAIData()->mIsAssigned = 1;
         break;
     case STATE_SIT: {
-        SetMotion(mCustomer->GetModel(), 0x9D, 0);
+        SetMotion(mCustomer->GetModel(), MOTION_ID::CH_PCN_40_03, 0);
         mMoveStep = mPosition - mCustomer->GetPosition();
         mMoveStep *= 1.0f / mCustomer->GetModel()->GetMotionEndFrame(0);
         mRotationStep = mRotation - mCustomer->GetRotation();
@@ -271,15 +271,15 @@ void Augur::SetState(int state) {
         break;
     }
     case STATE_TELL: {
-        SetMotion(mAugurChara->GetModel(), 0x96, mCustomer->IsPlayer());
-        SetMotion(mCustomer->GetModel(), 0x99, mCustomer->IsPlayer());
+        SetMotion(mAugurChara->GetModel(), MOTION_ID::CH_PCN_40_00A, mCustomer->IsPlayer());
+        SetMotion(mCustomer->GetModel(), MOTION_ID::CH_PCN_40_01A, mCustomer->IsPlayer());
         mCustomer->SetPosition(mPosition);
         mCustomer->SetRotation(mRotation);
         break;
     }
     case STATE_RESULT_A: {
-        SetMotion(mAugurChara->GetModel(), 0x97, 0);
-        SetMotion(mCustomer->GetModel(), 0x9A, 0);
+        SetMotion(mAugurChara->GetModel(), MOTION_ID::CH_PCN_40_00B, 0);
+        SetMotion(mCustomer->GetModel(), MOTION_ID::CH_PCN_40_01B, 0);
         atn::Vector3 offset(7.0f, 0.0f, 17.0f);
         offset.Transform(atn::RotMatrixY(mRotation.y));
         mMoveStep = offset;
@@ -290,8 +290,8 @@ void Augur::SetState(int state) {
         break;
     }
     case STATE_RESULT_B: {
-        SetMotion(mAugurChara->GetModel(), 0x98, 0);
-        SetMotion(mCustomer->GetModel(), 0x9B, 0);
+        SetMotion(mAugurChara->GetModel(), MOTION_ID::CH_PCN_40_00C, 0);
+        SetMotion(mCustomer->GetModel(), MOTION_ID::CH_PCN_40_01C, 0);
         atn::Vector3 offset(9.0f, 0.0f, 11.0f);
         offset.Transform(atn::RotMatrixY(mRotation.y));
         mMoveStep = offset;

@@ -245,7 +245,7 @@ void EnemyTasha::Execute() {
             if (mLastSetMode == ACTION_MODE_CHANGE_STANCE) {
                 atn::EffectManager::instance_->GroupClear(this, 5, 1);
             }
-            if (mModel.GetMotionNo(0) == 70) {
+            if (mModel.GetMotionNo(0) == MOTION_ID::CH_ASA08) {
                 mTurnsAtGetUp = true;
             }
         }
@@ -460,7 +460,7 @@ void EnemyTasha::SetActionMode(int mode) {
         break;
     case ACTION_MODE_WAIT:
         SetGuard(1);
-        StartMotion(455, 1, 0.0f);
+        StartMotion(MOTION_ID::CH_GMS01, 1, 0.0f);
         break;
     case ACTION_MODE_APPROACH:
         SetGuard(0);
@@ -473,23 +473,23 @@ void EnemyTasha::SetActionMode(int mode) {
     case ACTION_MODE_NORMAL_ATTACK:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
-        StartMotion(342, 0, 1.0f);
+        StartMotion(MOTION_ID::CH_ATS00, 0, 1.0f);
         break;
     case ACTION_MODE_CROSS_ATTACK:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
-        StartMotion(319, 0, 1.0f);
+        StartMotion(MOTION_ID::CH_SK01A, 0, 1.0f);
         break;
     case ACTION_MODE_JUMP_ATTACK:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
-        StartMotion(320, 0, 0.8f);
+        StartMotion(MOTION_ID::CH_SK01B, 0, 0.8f);
         break;
     case ACTION_MODE_SWORD_DANCE:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         mHitCount = 0;
-        StartMotion(343, 0, 1.0f);
+        StartMotion(MOTION_ID::CH_ATS00_02, 0, 1.0f);
         break;
     case ACTION_MODE_CHANGE_STANCE: {
         mStance = mNextStance;
@@ -514,7 +514,7 @@ void EnemyTasha::SetActionMode(int mode) {
             }
         }
         SetGuard(0);
-        StartMotion(371, 0, 1.0f);
+        StartMotion(MOTION_ID::CH_SKS01A, 0, 1.0f);
         break;
     }
     case ACTION_MODE_COUNTER_ATTACK:
@@ -522,13 +522,13 @@ void EnemyTasha::SetActionMode(int mode) {
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
         mHitId = BattleTask::Order()->GetHitId();
-        StartMotion(466, 0, 1.0f);
+        StartMotion(MOTION_ID::CH_SKA06, 0, 1.0f);
         break;
     case ACTION_MODE_SWORD_DANCE_FINISH:
         SetGuard(0);
         TurnToTarget(0.3f, 0.0f);
         mHitCount = 0;
-        StartMotion(348, 0, 1.0f);
+        StartMotion(MOTION_ID::CH_ATS01, 0, 1.0f);
         break;
     case ACTION_MODE_BACK_STEP:
         if (mDamagedTimer > 0) {
@@ -537,7 +537,7 @@ void EnemyTasha::SetActionMode(int mode) {
             mBackstepDistance = 20.0f;
         }
         TurnToTarget(1.0f, 0.0f);
-        StartMotion(490, 0, 0.6f);
+        StartMotion(MOTION_ID::CH_AVA02, 0, 0.6f);
         SelectMovePosition(30.0f);
         mRotation.y = atn::GetRotationFromDirection(mWarpPosition - mPosition).y;
         break;
@@ -546,14 +546,14 @@ void EnemyTasha::SetActionMode(int mode) {
             SetEventFlag(mHasteHitNotifyFlag, 1);
         }
         mModel.ClearMotion(0, 0.0f);
-        StartMotion(490, 0, 1.0f);
+        StartMotion(MOTION_ID::CH_AVA02, 0, 1.0f);
         PlayActionEffect(mActionMode);
         SelectMovePosition(mWarpRadius);
         break;
     case ACTION_MODE_WARP_ATTACK:
         SetGuard(0);
         TurnToTarget(1.0f, 0.0f);
-        StartMotion(330, 0, 1.0f);
+        StartMotion(MOTION_ID::CH_SK04A, 0, 1.0f);
         mModel.SetMotionFrame(0, 10.0f);
         break;
     case ACTION_MODE_DEAD:
@@ -580,7 +580,7 @@ void EnemyTasha::UpdateActionMode() {
         mActionMode <= ACTION_MODE_APPROACH &&
         mCtrlMode != CONTROL_MODE_PROGRAM) {
         SetActionMode(ACTION_MODE_IDLE);
-        StartOneMotionTarget(321, &mAIData.mTarget->GetModel()->GetMatrix(), 0);
+        StartOneMotionTarget(MOTION_ID::CH_SK01C, &mAIData.mTarget->GetModel()->GetMatrix(), 0);
         mModel.SetMotionSpeed(0, 1.2f);
     }
     if (mAIData.mBattleMode != 0) {
@@ -809,7 +809,7 @@ void EnemyTasha::UpdateAction() {
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
-                    mModel.SetMotion(0, 342, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_ATS00, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 9.0f &&
                            mModel.GetMotionFrame(0) <= 10.0f) {
                     mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mHitId, 0.0f, 5, -1);
@@ -821,7 +821,7 @@ void EnemyTasha::UpdateAction() {
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
-                    mModel.SetMotion(0, 346, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_ATS00BL, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mAction.mState == 1 && mModel.GetMotionFrame(0) >= 9.0f &&
                            mModel.GetMotionFrame(0) <= 10.0f) {
                     mHitCount += BattleTask::instance_->Attack(0, 0, this, mSwordDanceAttackBegin, mHitId, 0.0f, 5, -1);
@@ -858,7 +858,7 @@ void EnemyTasha::UpdateAction() {
                         mModel.SetActiveSetNum(1);
                         mModel.SetMotionWeight(0, 1.0f);
                         mModel.SetMotionSpeed(0, 1.0f);
-                        mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
+                        mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.1f, 1);
                     }
                 } else {
                     atn::Vector3 move(0.0f, 0.0f, 40.0f / mModel.GetMotionEndFrame(0));
@@ -876,7 +876,7 @@ void EnemyTasha::UpdateAction() {
                     mAction.mIsEnd = 1;
                     mAttackChanceTimer = 0;
                 }
-                if (mModel.GetMotionNo(0) == 325 && mModel.GetMotionFrame(0) >= 24.0f &&
+                if (mModel.GetMotionNo(0) == MOTION_ID::CH_SK03A && mModel.GetMotionFrame(0) >= 24.0f &&
                     mModel.GetMotionFrame(0) <= 25.0f) {
                     mModel.SetMotionSpeed(0, 0.6f);
                 }
@@ -887,7 +887,7 @@ void EnemyTasha::UpdateAction() {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 372, 0.0f, 1, 0, 0.1f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_SKS01B, 0.0f, 1, 0, 0.1f, 1);
             }
             if (mAction.mTimer > mCounterWaitFrame) {
                 mAction.mIsEnd = 1;
@@ -926,7 +926,7 @@ void EnemyTasha::UpdateAction() {
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 2.0f);
-                    mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_AVA02, 0.0f, 0, 0, 0.1f, 1);
                     mAction.mState++;
                 } else {
                     atn::Vector3 move(0.0f, 0.0f, -30.0f / mModel.GetMotionEndFrame(0));
@@ -945,7 +945,7 @@ void EnemyTasha::UpdateAction() {
                     mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 2.0f);
-                    mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
+                    mModel.SetMotion(0, MOTION_ID::CH_SK04B, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mModel.GetMotionFrame(0) >= 22.0f) {
                     mPosition = mMoveEnd;
                 } else if (mModel.GetMotionFrame(0) >= 20.0f) {

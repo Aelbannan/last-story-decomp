@@ -40,7 +40,7 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, con
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x16B, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IMS06A, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.3f);
     mOwner->SetSkill(db::GetSkill(db::SKILL_ID_VERTICAL_SLICE));
     mOwner->mProgramAction.mTarget = mCursorPosition;
@@ -197,7 +197,7 @@ ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target,
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x16C, 1.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IMS06B, 1.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     atn::Vector3 direction(mTargetPosition.x - mStartPosition.x, 0.0f, mTargetPosition.z - mStartPosition.z);
     mOwner->SetRotation(atn::GetRotationFromDirection(direction));

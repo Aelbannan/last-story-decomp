@@ -194,14 +194,14 @@ void Em205Ogre::SetActionMode(int mode) {
         }
         case ACTION_MODE_SWING:
             SetAttackDirection();
-            PlayMotion(348, 1.0f, 0.0f, 0, 1);
+            PlayMotion(MOTION_ID::CH_ATS01, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_ATTACK;
             break;
         case ACTION_MODE_SPIT:
             SetAttackDirection();
-            PlayMotion(319, 1.0f, 0.0f, 0, 1);
+            PlayMotion(MOTION_ID::CH_SK01A, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_ATTACK;
@@ -225,7 +225,7 @@ void Em205Ogre::SetActionMode(int mode) {
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
-            PlayMotion(46, 1.0f, 0.0f, 0, 1);
+            PlayMotion(MOTION_ID::CH_DDA00A, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             SetControlMode(CONTROL_MODE_AI);
             break;
@@ -420,7 +420,7 @@ void Em205Ogre::UpdateAction() {
                             SetAttackDirection();
                         }
                         if (mTarget != 0) {
-                            mModel.SetMotion(0, 349, 0.0f, 0, 1, 0.1f, 1);
+                            mModel.SetMotion(0, MOTION_ID::CH_ATS02, 0.0f, 0, 1, 0.1f, 1);
                             mAction.mState++;
                         } else {
                             mAction.mState = -1;

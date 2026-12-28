@@ -33,9 +33,6 @@
 
 static const char* const sPageSound = "SE_UICOM_022";
 
-// Motions of the pages in the model of the character.
-enum { MOTION_TUTORIAL = 0xEA };
-
 // Function object for the next function; the name is descriptive.
 struct ToLower {
     char operator()(char c) const { return tolower(c); }
@@ -125,7 +122,7 @@ void TutorialTask::Start(const atn::Camera& camera) {
         PageInfo& page = mPages[i];
         if (page.mUsed != 0) {
             if (page.mMotion.IsLoaded() && mChara != 0) {
-                mChara->GetModel()->CopyMotion(i + MOTION_TUTORIAL, page.mMotion);
+                mChara->GetModel()->CopyMotion(i + MOTION_ID::CH_AI01, page.mMotion);
             }
             page.mLayout->SetTimer(0.0f);
             page.mLayout->FreezeTask();
@@ -224,7 +221,7 @@ void TutorialTask::Execute() {
             world = matrix.GetPreMultiplied(world);
             world.Scale(mChara->GetScale());
             mChara->GetModel()->SetMatrix(world);
-            mChara->GetModel()->SetMotion(0, mPage + MOTION_TUTORIAL, 0.0f, 1, 0, 0.1f, 1);
+            mChara->GetModel()->SetMotion(0, mPage + MOTION_ID::CH_AI01, 0.0f, 1, 0, 0.1f, 1);
             mChara->GetModel()->SetMotionFrame(0, page.mMotionFrame);
             mChara->GetModel()->UpdateMotion(1);
             mChara->GetModel()->CalcMatrixStack(0);
@@ -454,7 +451,7 @@ void TutorialTask::ClosePage() {
             PageInfo& page = mPages[i];
             if (page.mUsed != 0) {
                 if (mChara != 0) {
-                    mChara->GetModel()->ReleaseMotion(i + MOTION_TUTORIAL);
+                    mChara->GetModel()->ReleaseMotion(i + MOTION_ID::CH_AI01);
                 }
                 page.mLayout->FreezeTask();
             }

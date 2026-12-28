@@ -216,7 +216,7 @@ void Em206EggMonster::Execute() {
                                                -1, -1, 1.0f);
             }
             if (mModel.GetMotionFrame(0) >= 50.1f && mModel.GetMotionFrame(0) <= 51.0f &&
-                mModel.GetMotionNo(0) == 0x145) {
+                mModel.GetMotionNo(0) == MOTION_ID::CH_SK03A) {
                 isAttack = true;
             }
             break;
@@ -410,7 +410,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 0.5f);
-                mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.025f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_DMA02, 0.0f, 0, 0, 0.025f, 1);
                 mWeakPointBroken = 1;
                 mCanAttack = 1;
                 mFastGlow = 1;
@@ -422,7 +422,7 @@ void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
-                mModel.SetMotion(0, 0x35, 0.0f, 0, 0, 0.025f, 1);
+                mModel.SetMotion(0, MOTION_ID::CH_DMA01, 0.0f, 0, 0, 0.025f, 1);
                 mCanAttack = 1;
             }
             if (mWeakPointHitCount <= 3) {
@@ -460,7 +460,7 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
-            mModel.SetMotion(0, 0x33, 0.0f, 0, 0, 0.025f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DMA00, 0.0f, 0, 0, 0.025f, 1);
             StartWeakPoint();
             mMustCall = 1;
         } else if (mEnemyGroupIndex == 0 && rate < 0.7f) {
@@ -484,9 +484,9 @@ bool Em206EggMonster::HasWeakPoint(wchar_t* name) const {
 void Em206EggMonster::ControlMotion() {
     if (mCtrlMode != CONTROL_MODE_PROGRAM) {
         if (mWeakPointBroken != 0) {
-            mModel.SetMotion(0, 0x14A, 0.0f, 1, 0, 0.025f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 1, 0, 0.025f, 1);
         } else {
-            mModel.SetMotion(0, 0x14, 0.0f, 1, 0, 0.025f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.025f, 1);
         }
     }
 }
@@ -540,9 +540,9 @@ void Em206EggMonster::StartWalk() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     if (mPhase == PHASE_GO_AWAY) {
-        mModel.SetMotion(0, 0x14A, 0.0f, 1, 0, 0.025f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 1, 0, 0.025f, 1);
     } else {
-        mModel.SetMotion(0, 0x14, 0.0f, 1, 0, 0.025f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.025f, 1);
     }
     mCanAttack = 1;
 }
@@ -556,7 +556,7 @@ void Em206EggMonster::StartSwing() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.025f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_ATS00, 0.0f, 0, 0, 0.025f, 1);
     mCanAttack = 0;
 }
 
@@ -567,7 +567,7 @@ void Em206EggMonster::StartJump() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.5f);
-    mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.025f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK05A, 0.0f, 0, 0, 0.025f, 1);
     atn::Vector3 direction = mTarget->GetPosition() - mPosition;
     mRotation.y = atn::GetRotationFromDirection(direction).y;
     mCanAttack = 0;
@@ -592,7 +592,7 @@ void Em206EggMonster::StartRun() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x14A, 0.0f, 1, 0, 0.025f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK04A, 0.0f, 1, 0, 0.025f, 1);
 }
 
 void Em206EggMonster::StartCall() {
@@ -602,7 +602,7 @@ void Em206EggMonster::StartCall() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.025f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK03A, 0.0f, 0, 0, 0.025f, 1);
     mCanAttack = 1;
     mCallWait = 30;
     mCallCount++;
@@ -879,7 +879,7 @@ void Em206EggMonster::StartThrow() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.025f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 0, 0.025f, 1);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mSk023aEfp, &mModel, 1.0f);
     mThrowTarget = mTarget;
@@ -899,7 +899,7 @@ void Em206EggMonster::StartDeath() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.025f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.025f, 1);
     mCanAttack = 1;
     mUnk16BC = 0;
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
@@ -1189,7 +1189,7 @@ void Em206EggMonster::UpdateSword() {
                     BattleTask::instance_->ApplyBulletHit(this, mSwordTarget, 0, skill, 10000,
                                                           mSwordMatrix.GetTranslation(), mSwordMove, 0.0f, 30);
                     if (!mSwordTarget->GetStatus()->CheckCondition(CharaStatus::COND_DEAD)) {
-                        mSwordTarget->StartDamageReaction(direction, 0x33);
+                        mSwordTarget->StartDamageReaction(direction, MOTION_ID::CH_DMA00);
                     }
                 }
             } else {

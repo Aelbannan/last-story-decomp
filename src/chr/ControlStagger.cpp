@@ -28,7 +28,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     }
 
     atn::ColliResult entry;
-    int motionNo = 0x11;
+    int motionNo = MOTION_ID::CH_WTA08;
     int loop = 1;
     atn::Vector3 start;
     atn::Vector3 end;
@@ -47,45 +47,45 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
         float z = mOwner->mMotionSpeeds.z;
         float v = mOwner->mInertia;
         if (v > z) {
-            motionNo = 0x48;
+            motionNo = MOTION_ID::CH_AMA08;
             loop = 0;
         } else if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
                                                                  0) != 0) {
-            motionNo = 0x51;
+            motionNo = MOTION_ID::CH_IMA08;
             loop = 0;
             mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->GetRotation().y);
             mMoveSpeed = 7.5f / 38.0f;
         } else if (v > y) {
-            motionNo = 0x46;
+            motionNo = MOTION_ID::CH_ASA08;
             loop = 0;
         } else if (v > x) {
-            motionNo = 0x54;
+            motionNo = MOTION_ID::CH_IMA11;
             loop = 1;
         }
     }
     if (kind == KIND_LOOP) {
-        motionNo = 0x11;
+        motionNo = MOTION_ID::CH_WTA08;
         loop = 1;
     } else if (kind == KIND_FALL_OVER) {
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
                                                           0) != 0) {
-            motionNo = 0x51;
+            motionNo = MOTION_ID::CH_IMA08;
             loop = 0;
             mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->GetRotation().y);
             mMoveSpeed = 7.5f / 38.0f;
         } else {
-            motionNo = 0x46;
+            motionNo = MOTION_ID::CH_ASA08;
             loop = 0;
         }
     } else if (kind == KIND_EARTHQUAKE) {
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end, atn::ColliList::QUERY_NO_CHARA, 0,
                                                           0) != 0) {
-            motionNo = 0x51;
+            motionNo = MOTION_ID::CH_IMA08;
             loop = 0;
             mMoveDirection = atn::Vector3(0.0f, 0.0f, 1.0f) * atn::RotMatrixY(mOwner->GetRotation().y);
             mMoveSpeed = 7.5f / 38.0f;
         } else {
-            motionNo = 0x48;
+            motionNo = MOTION_ID::CH_AMA08;
             loop = 0;
         }
     }
@@ -112,7 +112,7 @@ int ControlStagger::Execute() {
     int motionNo = mOwner->GetModel()->GetMotionNo(0);
     bool loop = mOwner->GetModel()->IsMotionLoop(0);
     if (!loop) {
-        if (motionNo == 0x51) {
+        if (motionNo == MOTION_ID::CH_IMA08) {
             atn::Vector3 pos(mOwner->GetPosition());
             pos += mMoveDirection * mMoveSpeed;
             mOwner->SetPosition(pos);
@@ -141,7 +141,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int inPlace) : ControlBase(owner), mI
     mOwner->SetGuard(0);
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_PMN_10_03, 0.0f, 0, 1, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mDirection = mOwner->GetDirection();
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {

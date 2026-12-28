@@ -21,7 +21,7 @@ ControlJumpAt::ControlJumpAt(CharaTask* owner, const atn::Vector3& position, Cha
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x146, 1.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_SK03B, 1.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     mOwner->SetPosition(position);
 }
@@ -91,7 +91,7 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* holder)
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x1DA, 0.0f, 1, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_DMA06B03, 0.0f, 1, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }
 
@@ -169,7 +169,7 @@ ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* holder) 
     atn::Model* model = mOwner->GetModel();
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x1DB, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_DMA06C03, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
 }
 

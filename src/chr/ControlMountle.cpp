@@ -29,7 +29,7 @@ ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& direction, 
     }
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
-    model->SetMotion(0, 0x60, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IOA00, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, db::VoiceTable::VOICE_CLIMB_OVER_LAND, 0, 1.0f, 10.0f);
@@ -114,19 +114,19 @@ ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& d
     mDirection = direction;
     float dot = mOwner->GetDirection().Dot(direction);
     if (dot > atn::math::Cos((float)M_PI / 4.0f)) {
-        model->SetMotion(0, 0x43, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_GMA06, 0.0f, 0, 0, 0.1f, 1);
         mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
     } else if (dot > atn::math::Cos((float)M_PI * 3.0f / 4.0f)) {
         float angle = atn::GetRotationFromDirection(direction).y;
         if (atn::NormalizeAngle(angle - mOwner->GetRotation().y) > 0.0f) {
-            model->SetMotion(0, 0x41, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_GMA04, 0.0f, 0, 0, 0.1f, 1);
             mOwner->SetRotation(atn::GetRotationFromDirection(mDirection.Cross(atn::Vector3(0.0f, 1.0f, 0.0f))));
         } else {
-            model->SetMotion(0, 0x44, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_GMA07, 0.0f, 0, 0, 0.1f, 1);
             mOwner->SetRotation(atn::GetRotationFromDirection(mDirection.Cross(atn::Vector3(0.0f, -1.0f, 0.0f))));
         }
     } else {
-        model->SetMotion(0, 0x42, 0.0f, 0, 0, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_GMA05, 0.0f, 0, 0, 0.1f, 1);
         mOwner->SetRotation(atn::GetRotationFromDirection(-mDirection));
     }
     mSpeed = 40.0f / model->GetMotionEndFrame(0);
@@ -211,7 +211,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     mOwner->SetGuard(0);
     mOwner->SetGuardStance(0);
     mOwner->StopMove();
-    model->SetMotion(0, 0x213, 0.0f, 0, 0, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IMS16_00, 0.0f, 0, 0, 0.1f, 1);
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.2f);
@@ -289,7 +289,7 @@ ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& position, const a
     mOwner->SetGuard(0);
     mOwner->SetGuardStance(0);
     mOwner->StopMove();
-    model->SetMotion(0, 0x214, 0.0f, 0, 1, 0.1f, 1);
+    model->SetMotion(0, MOTION_ID::CH_IMS16_01, 0.0f, 0, 1, 0.1f, 1);
     model->SetActiveSetNum(1);
     model->SetMotionWeight(0, 1.0f);
     model->SetMotionSpeed(0, 1.0f);

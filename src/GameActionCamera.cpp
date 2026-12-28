@@ -509,11 +509,11 @@ void GameActionCamera::Update() {
                 if (gManager2) {
                     mMotionChara->GetModel()->SetMotion(0, mMotionChara->GetBaseMotions(0), 0.0f, 1, 0, 0.1f, 1);
                 } else if (mMotionChara->GetParam()->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
-                    mMotionChara->GetModel()->SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
+                    mMotionChara->GetModel()->SetMotion(0, MOTION_ID::CH_WTT00, 1.0f, 1, 0, 0.1f, 1);
                 } else if (mMotionChara->GetCharaId() == db::CHARA_ID_ELZA) {
-                    mMotionChara->GetModel()->SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);
+                    mMotionChara->GetModel()->SetMotion(0, MOTION_ID::CH_WTS00_02, 1.0f, 1, 0, 0.1f, 1);
                 } else {
-                    mMotionChara->GetModel()->SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
+                    mMotionChara->GetModel()->SetMotion(0, MOTION_ID::CH_WTS00, 1.0f, 1, 0, 0.1f, 1);
                 }
             }
             mMotionChara->mMotionCommand.Update();

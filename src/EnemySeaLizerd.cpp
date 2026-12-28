@@ -30,9 +30,9 @@ EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point)
         path = "/database/chara/special/" + path;
     }
     mParamFile.LoadRequest(path.c_str());
-    mModel.LoadMotion(319, "em000_apa00a_00.motion");
-    mModel.LoadMotion(320, "em000_apa00b_00.motion");
-    mModel.LoadMotion(322, "em000_skd03_01.motion");
+    mModel.LoadMotion(MOTION_ID::CH_SK01A, "em000_apa00a_00.motion");
+    mModel.LoadMotion(MOTION_ID::CH_SK01B, "em000_apa00b_00.motion");
+    mModel.LoadMotion(MOTION_ID::CH_SK02A, "em000_skd03_01.motion");
     mUseMotionCallback = 1;
 }
 
@@ -77,7 +77,7 @@ inline void EnemySeaLizerd::ControlAppear() {
         mInertia = 0.0f;
         mVelocity.Set(0.0f, 0.0f, 0.0f);
         mPushVelocity.Set(0.0f, 0.0f, 0.0f);
-        StartOneMotion(320, 0, 0, -1.0f, -1.0f);
+        StartOneMotion(MOTION_ID::CH_SK01B, 0, 0, -1.0f, -1.0f);
         const db::Skill* skill = db::GetSkill(mAppearSkillId);
         atn::Vector3 position = mPosition;
         position.y += 5.0f;
@@ -140,7 +140,7 @@ void EnemySeaLizerd::StartThrow() {
     } else {
         mActionMode = ACTION_MODE_THROW;
         mThrown = 0;
-        mModel.SetMotion(0, 322, 0.0f, 0, 1, 0.2f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_SK02A, 0.0f, 0, 1, 0.2f, 1);
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
@@ -189,7 +189,7 @@ void EnemySeaLizerd::UpdateThrow() {
 void EnemySeaLizerd::StartJumpOut() {
     mActionMode = ACTION_MODE_JUMP_OUT;
     mThrown = 0;
-    mModel.SetMotion(0, 319, 0.0f, 0, 1, 0.2f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_SK01A, 0.0f, 0, 1, 0.2f, 1);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotionWeight(0, 1.0f);

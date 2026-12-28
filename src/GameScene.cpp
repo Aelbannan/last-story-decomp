@@ -25,6 +25,7 @@
 #include "MP/Manager2.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
+#include "MotionId.h"
 #include "NpcManager.h"
 #include "NpcTask.h"
 #include "PlayerManager.h"
@@ -420,7 +421,7 @@ CharaTask* GameScene::CreateNpc(int index) {
             chara->SetMindows(NpcManager::instance_->GetFolder());
         }
         if (mNpcSetPointList[index].mWaitMotionNo > 0) {
-            chara->mWaitMotionNo = mNpcSetPointList[index].mWaitMotionNo + 213;
+            chara->mWaitMotionNo = MOTION_ID::CH_SWAP01 - 1 + mNpcSetPointList[index].mWaitMotionNo;
         }
         chara->mPointFlags |= mNpcSetPointList[index].mFlags;
         if ((chara->mPointFlags & gs::NpcSetPoint::FLAG_MOTION_MOVE) == gs::NpcSetPoint::FLAG_MOTION_MOVE) {
@@ -462,7 +463,7 @@ CharaTask* GameScene::CreateFriend(int index) {
         }
         chara->SetMindows(PlayerManager::instance_->GetFolder());
         if (mFriendSetPointList[index].mWaitMotionNo > 0) {
-            chara->mWaitMotionNo = mFriendSetPointList[index].mWaitMotionNo + 213;
+            chara->mWaitMotionNo = MOTION_ID::CH_SWAP01 - 1 + mFriendSetPointList[index].mWaitMotionNo;
         }
         chara->mPointFlags |= mFriendSetPointList[index].mFlags;
         if (mSaveData != 0) {
@@ -502,7 +503,7 @@ CharaTask* GameScene::CreateEnemy(int index) {
             chara->SetMindows(EnemyManager::instance_->GetFolder());
         }
         if (mEnemySetPointList[index].mWaitMotionNo > 0) {
-            chara->mWaitMotionNo = mEnemySetPointList[index].mWaitMotionNo + 213;
+            chara->mWaitMotionNo = MOTION_ID::CH_SWAP01 - 1 + mEnemySetPointList[index].mWaitMotionNo;
         }
         chara->mPointFlags |= mEnemySetPointList[index].mFlags;
         if ((chara->mPointFlags & gs::NpcSetPoint::FLAG_REVIVABLE) == gs::NpcSetPoint::FLAG_REVIVABLE) {

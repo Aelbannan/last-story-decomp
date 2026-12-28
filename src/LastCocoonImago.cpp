@@ -135,7 +135,7 @@ inline void LastCocoonImago::InitSphereState() {
 inline void LastCocoonImago::StartStun(atn::Vector3 direction) {
     ResetAction(ACTION_MODE_STUN);
     SetControlMode(CONTROL_MODE_ACTION);
-    SetMotion(0x14A, 0, 1, 0.025f);
+    SetMotion(MOTION_ID::CH_SK04A, 0, 1, 0.025f);
     atn::Vector3 back = direction.GetNormalize();
     atn::Vector3 push = direction;
     push.y *= 0.3f;
@@ -146,7 +146,7 @@ inline void LastCocoonImago::StartStun(atn::Vector3 direction) {
 inline void LastCocoonImago::StartDamage(atn::Vector3 direction) {
     ResetAction(ACTION_MODE_DAMAGE);
     SetControlMode(CONTROL_MODE_ACTION);
-    SetMotion(0x33, 0, 1, 0.025f);
+    SetMotion(MOTION_ID::CH_DMA00, 0, 1, 0.025f);
     atn::Vector3 back = direction.GetNormalize();
     atn::Vector3 push = direction;
     push.y *= 0.3f;
@@ -157,21 +157,21 @@ inline void LastCocoonImago::StartDamage(atn::Vector3 direction) {
 inline void LastCocoonImago::StartSwing(atn::Vector3 direction) {
     ResetAction(ACTION_MODE_SWING);
     SetControlMode(CONTROL_MODE_ACTION);
-    SetMotion(0x156, 0, 1, 0.025f);
+    SetMotion(MOTION_ID::CH_ATS00, 0, 1, 0.025f);
     mTurnDirection = direction;
 }
 
 inline void LastCocoonImago::StartJumpAttack(atn::Vector3 direction) {
     ResetAction(ACTION_MODE_JUMP_ATTACK);
     SetControlMode(CONTROL_MODE_ACTION);
-    SetMotion(0x14D, 0, 1, 0.025f);
+    SetMotion(MOTION_ID::CH_SK05A, 0, 1, 0.025f);
     mTurnDirection = direction;
 }
 
 inline void LastCocoonImago::StartThrow() {
     ResetAction(ACTION_MODE_THROW);
     SetControlMode(CONTROL_MODE_ACTION);
-    SetMotion(0x13F, 0, 1, 0.025f);
+    SetMotion(MOTION_ID::CH_SK01A, 0, 1, 0.025f);
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mSk023aEfp, &mModel, 1.0f);
     SetAttribute(4);
@@ -181,14 +181,14 @@ inline void LastCocoonImago::StartThrow() {
 inline void LastCocoonImago::StartDown() {
     ResetAction(ACTION_MODE_DOWN);
     SetControlMode(CONTROL_MODE_ACTION);
-    SetMotion(0x2F, 0, 0, 0.1f);
+    SetMotion(MOTION_ID::CH_DDA00A01, 0, 0, 0.1f);
     mVelocity = atn::constant::VEC3_ZERO;
 }
 
 inline void LastCocoonImago::StartFallIntoHole() {
     ResetAction(ACTION_MODE_FALL_INTO_HOLE);
     SetControlMode(CONTROL_MODE_ACTION);
-    SetMotion(0x38, 0, 1, 0.025f);
+    SetMotion(MOTION_ID::CH_DMA03A, 0, 1, 0.025f);
     mFallenIntoHole = true;
     mVelocity.y = 0.0f;
 }
@@ -197,7 +197,7 @@ inline void LastCocoonImago::ControlAppear() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 30.0f) {
             mActionState = 1;
-            SetMotion(0x145, 0, 0, 0.025f);
+            SetMotion(MOTION_ID::CH_SK03A, 0, 0, 0.025f);
         }
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) > 60.0f) {
@@ -665,11 +665,11 @@ void LastCocoonImago::ControlMotion() {
         return;
     }
     if (mFallenIntoHole) {
-        SetMotion(0x3B, 1, 0, 0.025f);
+        SetMotion(MOTION_ID::CH_DMA03B, 1, 0, 0.025f);
     } else if (mIsWalking != 0) {
-        SetMotion(0x14, 1, 0, 0.025f);
+        SetMotion(MOTION_ID::CH_WKN00, 1, 0, 0.025f);
     } else {
-        SetMotion(2, 1, 0, 0.025f);
+        SetMotion(MOTION_ID::CH_WTN00, 1, 0, 0.025f);
     }
 }
 
@@ -802,7 +802,7 @@ inline void LastCocoonImago::Appear(const atn::Vector3& position, const atn::Vec
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 2, 1.0f, 0, 1, 0.025f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_WTN00, 1.0f, 0, 1, 0.025f, 1);
     mModel.SetMotionFrame(0, 0.0f);
     mPosition = position;
     mRotation = atn::GetRotationFromDirection(offset);
@@ -982,7 +982,7 @@ void LastCocoonImago::UpdateThrustDamage() {
     if (mModel.GetMotionFrame(0) >= 200.0f && !mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         GameTask::instance_->GetCamera().StartInterpolation(camera, 1.0f / 30.0f);
         StartDown();
-        mModel.SetMotion(0, 0x30, 0.0f, 1, 0, 0.025f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A02, 0.0f, 1, 0, 0.025f, 1);
         mActionState = 2;
         gmk::ScriptParam param(3);
         mGimmick28060->ScriptTrigger(&param);
@@ -1032,7 +1032,7 @@ void LastCocoonImago::UpdateDown() {
         mGimmick28060->SetRotation(rotation);
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState++;
-            mModel.SetMotion(0, 0x30, 1.0f, 1, 0, 0.1f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_DDA00A02, 1.0f, 1, 0, 0.1f, 1);
             SetFlagOnce(208);
         }
     } else {
@@ -1073,14 +1073,14 @@ void LastCocoonImago::UpdateStun() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mStunTimer = 210;
             mActionState = 1;
-            mModel.SetMotion(0, 0x14B, 0.0f, 1, 1, 0.025f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK04B, 0.0f, 1, 1, 0.025f, 1);
         }
     } else if (mActionState == 1) {
         mStunTimer--;
         if (mStunTimer < 0) {
             InitSphereState();
             mActionState = 2;
-            mModel.SetMotion(0, 0x14C, 0.0f, 0, 1, 0.025f, 1);
+            mModel.SetMotion(0, MOTION_ID::CH_SK04C, 0.0f, 0, 1, 0.025f, 1);
         }
     } else if (mActionState == 2) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1142,7 +1142,7 @@ void LastCocoonImago::StartEnd() {
     SetControlMode(CONTROL_MODE_ACTION);
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
-    mModel.SetMotion(0, isDown ? 0x31 : 0x37, 0.0f, 0, 0, 0.025f, 1);
+    mModel.SetMotion(0, isDown ? MOTION_ID::CH_DDA00B : MOTION_ID::CH_DMA02, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 0.5f);
     if (isDown) {
         mModel.SetMotionSpeed(0, 1.0f);
@@ -1167,7 +1167,7 @@ void LastCocoonImago::StartThrustDamage() {
     mModel.SetActiveSetNum(1);
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
-    mModel.SetMotion(0, 0x31, 0.0f, 0, 0, 0.1f, 1);
+    mModel.SetMotion(0, MOTION_ID::CH_DDA00B, 0.0f, 0, 0, 0.1f, 1);
     mVelocity = atn::constant::VEC3_ZERO;
     gmk::ScriptParam param;
         param.mState = 5;

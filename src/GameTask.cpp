@@ -3761,13 +3761,13 @@ void GameTask::StartLevelUpView() {
 
                     chara->ChangeArms(0, 1, 0);
                     if (learned) {
-                        chara->GetModel()->SetMotion(0, 375, 1.0f, 0, 1, 0.1f, 1);
+                        chara->GetModel()->SetMotion(0, MOTION_ID::CH_ASS18, 1.0f, 0, 1, 0.1f, 1);
                     } else if (chara->GetParam()->mJobType == CharaParam::JOB_TYPE_DOUBLE_SWORD) {
-                        chara->GetModel()->SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
+                        chara->GetModel()->SetMotion(0, MOTION_ID::CH_WTT00, 1.0f, 1, 0, 0.1f, 1);
                     } else if (chara->GetCharaId() == db::CHARA_ID_ELZA) {
-                        chara->GetModel()->SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);
+                        chara->GetModel()->SetMotion(0, MOTION_ID::CH_WTS00_02, 1.0f, 1, 0, 0.1f, 1);
                     } else {
-                        chara->GetModel()->SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
+                        chara->GetModel()->SetMotion(0, MOTION_ID::CH_WTS00, 1.0f, 1, 0, 0.1f, 1);
                     }
                     chara->GetModel()->SetActiveSetNum(1);
                     chara->GetModel()->SetMotionWeight(0, 1.0f);
@@ -3915,7 +3915,7 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
         member->ReleaseCannonball();
         member->ChangeArms(0, 0, 0);
         if (i == 0) {
-            member->GetModel()->SetMotion(0, 375, 1.0f, 0, 1, 0.1f, 1);
+            member->GetModel()->SetMotion(0, MOTION_ID::CH_ASS18, 1.0f, 0, 1, 0.1f, 1);
         } else {
             member->GetModel()->SetMotion(0, member->GetBaseMotions(0), 1.0f, 0, 1, 0.1f, 1);
         }

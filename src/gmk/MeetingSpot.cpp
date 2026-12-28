@@ -11,26 +11,6 @@
 
 namespace gmk {
 
-// Motion numbers, names descriptive. The game picks between two of them with branches, which it does for enum
-// constants but not for plain numbers.
-enum {
-    MOTION_75 = 0x75,
-    MOTION_76 = 0x76,
-    MOTION_77 = 0x77,
-    MOTION_78 = 0x78,
-    MOTION_79 = 0x79,
-    MOTION_7A = 0x7A,
-    MOTION_7B = 0x7B,
-    MOTION_7C = 0x7C,
-    MOTION_7D = 0x7D,
-    MOTION_7E = 0x7E,
-    MOTION_7F = 0x7F,
-    MOTION_80 = 0x80,
-    MOTION_81 = 0x81,
-    MOTION_82 = 0x82,
-    MOTION_83 = 0x83,
-};
-
 MeetingSpot* MeetingSpot::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
     if (parent != 0) {
         return new (MEMORY_TAG_12, "", "", 0) MeetingSpot(parent, point);
@@ -288,13 +268,13 @@ void MeetingSpot::SetState(int state) {
             SetState(4);
             break;
         case 1:
-            SetCharaMotion(0, MOTION_78, 0.0f, 0);
+            SetCharaMotion(0, MOTION_ID::CH_PSN_MEET01A, 0.0f, 0);
             break;
         case 3:
-            SetCharaMotion(0, MOTION_7E, 0.0f, 0);
+            SetCharaMotion(0, MOTION_ID::CH_PSN_MEET03A, 0.0f, 0);
             break;
         case 4:
-            SetCharaMotion(0, MOTION_81, 0.0f, 0);
+            SetCharaMotion(0, MOTION_ID::CH_PSN_MEET04A, 0.0f, 0);
             break;
         }
         break;
@@ -302,13 +282,13 @@ void MeetingSpot::SetState(int state) {
         if (mPoint->mIntParams[2] > 1) {
             switch (mPoint->mIntParams[3]) {
             case 0:
-                SetCharaMotion(0, 2, 0.0f, 1);
+                SetCharaMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1);
                 break;
             case 2:
-                SetCharaMotion(0, 2, 0.0f, 1);
+                SetCharaMotion(0, MOTION_ID::CH_WTN00, 0.0f, 1);
                 break;
             case 1: {
-                SetCharaMotion(0, MOTION_79, 1.0f, 1);
+                SetCharaMotion(0, MOTION_ID::CH_PSN_MEET01B, 1.0f, 1);
                 atn::Vector3 rot;
                 rot = mChara[0]->GetRotation();
                 rot.y = atn::NormalizeAngle((float)M_PI + rot.y);
@@ -316,10 +296,10 @@ void MeetingSpot::SetState(int state) {
                 break;
             }
             case 3:
-                SetCharaMotion(0, MOTION_7F, 0.0f, 1);
+                SetCharaMotion(0, MOTION_ID::CH_PSN_MEET03B, 0.0f, 1);
                 break;
             case 4: {
-                SetCharaMotion(0, MOTION_82, 1.0f, 1);
+                SetCharaMotion(0, MOTION_ID::CH_PSN_MEET04B, 1.0f, 1);
                 atn::Vector3 rot;
                 rot = mChara[0]->GetRotation();
                 rot.y = atn::NormalizeAngle((float)M_PI + rot.y);
@@ -339,10 +319,10 @@ void MeetingSpot::SetState(int state) {
             SetState(7);
             break;
         case 1:
-            SetCharaMotion(1, MOTION_78, 0.0f, 0);
+            SetCharaMotion(1, MOTION_ID::CH_PSN_MEET01A, 0.0f, 0);
             break;
         case 3:
-            SetCharaMotion(1, MOTION_7E, 0.0f, 0);
+            SetCharaMotion(1, MOTION_ID::CH_PSN_MEET03A, 0.0f, 0);
             break;
         }
         break;
@@ -352,16 +332,16 @@ void MeetingSpot::SetState(int state) {
                 switch (mPoint->mIntParams[3]) {
                 case 0:
                     if (mPoint->mIntParams[2] == 1) {
-                        SetCharaMotion(i, MOTION_75, 0.0f, 1);
+                        SetCharaMotion(i, MOTION_ID::CH_PSN_MEET00B, 0.0f, 1);
                     } else {
-                        SetCharaMotion(i, i == 0 ? MOTION_76 : MOTION_77, 0.0f, 1);
+                        SetCharaMotion(i, i == 0 ? MOTION_ID::CH_PSN_MEET00D : MOTION_ID::CH_PSN_MEET00E, 0.0f, 1);
                     }
                     break;
                 case 2:
-                    SetCharaMotion(i, MOTION_7D, 0.0f, 1);
+                    SetCharaMotion(i, MOTION_ID::CH_PSN_MEET02B, 0.0f, 1);
                     break;
                 case 1:
-                    SetCharaMotion(i, i == 0 ? MOTION_7B : MOTION_7C, 0.0f, 0);
+                    SetCharaMotion(i, i == 0 ? MOTION_ID::CH_PSN_MEET01D : MOTION_ID::CH_PSN_MEET01E, 0.0f, 0);
                     if (i == 1) {
                         atn::Vector3 rot = mChara[0]->GetRotation();
                         rot.y = atn::NormalizeAngle((float)M_PI + rot.y);
@@ -369,11 +349,11 @@ void MeetingSpot::SetState(int state) {
                     }
                     break;
                 case 3:
-                    SetCharaMotion(i, MOTION_7F, 0.0f, 0);
+                    SetCharaMotion(i, MOTION_ID::CH_PSN_MEET03B, 0.0f, 0);
                     break;
                 case 4:
                     if (i == 1) {
-                        SetCharaMotion(i, MOTION_76, 0.0f, 0);
+                        SetCharaMotion(i, MOTION_ID::CH_PSN_MEET00D, 0.0f, 0);
                     }
                     break;
                 }
@@ -389,10 +369,10 @@ void MeetingSpot::SetState(int state) {
                 SetState(9);
                 break;
             case 1:
-                SetCharaMotion(1, MOTION_7A, 0.0f, 0);
+                SetCharaMotion(1, MOTION_ID::CH_PSN_MEET01C, 0.0f, 0);
                 break;
             case 3:
-                SetCharaMotion(1, MOTION_80, 0.0f, 0);
+                SetCharaMotion(1, MOTION_ID::CH_PSN_MEET03C, 0.0f, 0);
                 break;
             }
         } else {
@@ -407,13 +387,13 @@ void MeetingSpot::SetState(int state) {
                 SetState(10);
                 break;
             case 1:
-                SetCharaMotion(0, MOTION_7A, 0.0f, 0);
+                SetCharaMotion(0, MOTION_ID::CH_PSN_MEET01C, 0.0f, 0);
                 break;
             case 3:
-                SetCharaMotion(0, MOTION_80, 0.0f, 0);
+                SetCharaMotion(0, MOTION_ID::CH_PSN_MEET03C, 0.0f, 0);
                 break;
             case 4:
-                SetCharaMotion(0, MOTION_83, 0.0f, 0);
+                SetCharaMotion(0, MOTION_ID::CH_PSN_MEET04C, 0.0f, 0);
                 break;
             }
         } else {

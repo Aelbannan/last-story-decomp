@@ -240,8 +240,8 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         }
         atn::Model* model = GetCurrentModel();
-        if (model != 0 && model->GetMotion(1) != 0) {
-            model->SetMotion(0, 1, 1.0f, 0, 1, 0.1f, 1);
+        if (model != 0 && model->GetMotion(GIMMICK_MOTION_ID::GM_ACT02) != 0) {
+            model->SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 1.0f, 0, 1, 0.1f, 1);
             mVisible = 1;
             for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
                 mMatAlpha[i].mIsInverse = 0;
@@ -263,8 +263,8 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->PlayEfp(mEfp[mState], &mModel, 1.0f);
         }
         atn::Model* model = GetCurrentModel();
-        if (model != 0 && model->GetMotion(0) != 0) {
-            model->SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        if (model != 0 && model->GetMotion(GIMMICK_MOTION_ID::GM_ACT01) != 0) {
+            model->SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
             model->SetMotionFrame(0, 1.0f);
             for (unsigned int i = 0; i < mMatAlpha.size(); i++) {
                 mMatAlpha[i].mIsInverse = 1;

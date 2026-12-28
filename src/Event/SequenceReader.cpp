@@ -6,6 +6,7 @@
 #include "Event/Manager.h"
 #include "Event/Sequence.h"
 #include "MemoryTag.h"
+#include "MotionId.h"
 #include "atn/Endian.h"
 #include "atn/Crc.h"
 #include "atn/Vector2.h"
@@ -344,7 +345,7 @@ static int ReadMotionId(unsigned int id, unsigned int size, const char* data, Se
     Event::Sequence* sequence = s_Reader->mSequence;
     int number;
     memcpy(&number, data, sizeof(number));
-    number += 0xEF;
+    number += MOTION_ID::CH_EV01;
     s_Reader->mMotion = sequence->mMotions.Add("", number);
     return sizeof(number);
 }

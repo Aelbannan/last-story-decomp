@@ -75,7 +75,7 @@ void TreasureBox::Execute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (mModel.GetMotion(1) != 0) {
+        if (mModel.GetMotion(GIMMICK_MOTION_ID::GM_ACT02) != 0) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 ScriptParam param(STATE_CLOSED);
                 ScriptTrigger(&param);
@@ -171,10 +171,10 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mEfp, &mModel, 1.0f);
         atn::EffectManager::instance_->SetKind(atn::eff::NB_EMIT::KIND_NONE);
-        if (mModel.GetMotion(2) != 0) {
-            mModel.SetMotion(0, 2, 1.0f, 1, 1, 0.1f, 1);
+        if (mModel.GetMotion(GIMMICK_MOTION_ID::GM_ACT03) != 0) {
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT03, 1.0f, 1, 1, 0.1f, 1);
         } else {
-            mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         }
         mModel.SetMotionSpeed(0, 1.0f);
         if (GetCurrentModel() != 0) {
@@ -183,7 +183,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         break;
     case STATE_OPENING: {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         atn::SE::Play(sOpenSe, mPosition, 1.0f, 0, -1);
         const db::TreasureBoxParam* boxParam = 0;
@@ -224,7 +224,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
     }
     case STATE_OPENED:
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+        mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
         mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
         mModel.SetMotionSpeed(0, 1.0f);
         if (GetCurrentModel() != 0) {
@@ -233,11 +233,11 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         break;
     case STATE_CLOSING:
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
-        if (mModel.GetMotion(1) != 0) {
-            mModel.SetMotion(0, 1, 1.0f, 0, 1, 0.1f, 1);
+        if (mModel.GetMotion(GIMMICK_MOTION_ID::GM_ACT02) != 0) {
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT02, 1.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
         } else {
-            mModel.SetMotion(0, 0, 1.0f, 0, 1, 0.1f, 1);
+            mModel.SetMotion(0, GIMMICK_MOTION_ID::GM_ACT01, 1.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
             mModel.SetMotionSpeed(0, -1.0f);
         }

@@ -79,21 +79,21 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     atn::Vector3 front = mOwner->GetDirection();
     float dot = front.Dot(direction);
     if (dot > 0.70710677f) {
-        model->SetMotion(0, 0x90, 0.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_PSN_03B, 0.0f, 0, 1, 0.1f, 1);
         model->SetMotionFrame(0, 5.0f);
         model->SetMotionSpeed(0, 1.1f);
     } else if (dot < -0.70710677f) {
-        model->SetMotion(0, 0x8F, 0.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_PSN_03F, 0.0f, 0, 1, 0.1f, 1);
         model->SetMotionFrame(0, 5.0f);
         model->SetMotionSpeed(0, 1.1f);
     } else {
         float angle = atn::GetRotationFromDirection(direction).y;
         if (atn::NormalizeAngle(angle - mOwner->GetRotation().y) < 0.0f) {
-            model->SetMotion(0, 0x91, 0.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_PSN_03L, 0.0f, 0, 1, 0.1f, 1);
             model->SetMotionFrame(0, 8.0f);
             model->SetMotionSpeed(0, 1.1f);
         } else {
-            model->SetMotion(0, 0x92, 0.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, MOTION_ID::CH_PSN_03R, 0.0f, 0, 1, 0.1f, 1);
             model->SetMotionFrame(0, 5.0f);
             model->SetMotionSpeed(0, 1.1f);
         }
@@ -177,7 +177,7 @@ int ControlPushedDown::Execute() {
         }
         break;
     case STEP_TURNS: {
-        model.SetMotion(0, 0x14, move, 1, 0, 0.1f, 1);
+        model.SetMotion(0, MOTION_ID::CH_WKN00, move, 1, 0, 0.1f, 1);
         model.SetActiveSetNum(1);
         model.SetMotionSpeed(0, 1.5f);
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetLeader() : 0;
@@ -203,7 +203,7 @@ int ControlPushedDown::Execute() {
                 model.SetActiveSetNum(1);
                 model.SetMotionWeight(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
-                model.SetMotion(0, 0x95, 0.0f, 0, 1, 0.1f, 1);
+                model.SetMotion(0, MOTION_ID::CH_PMN_03_04, 0.0f, 0, 1, 0.1f, 1);
             }
         } else {
             mStep = STEP_GOES_BACK;
@@ -222,7 +222,7 @@ int ControlPushedDown::Execute() {
         mOwner->ClearTwist();
         break;
     case STEP_GOES_BACK: {
-        model.SetMotion(0, 0x14, move, 1, 0, 0.1f, 1);
+        model.SetMotion(0, MOTION_ID::CH_WKN00, move, 1, 0, 0.1f, 1);
         model.SetActiveSetNum(1);
         model.SetMotionSpeed(0, 1.2f);
         atn::Vector3 position(mOwner->GetPosition());
@@ -291,9 +291,9 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
     if (motionNo != -1) {
         model->SetMotion(0, motionNo, 0.0f, 0, 1, 0.1f, 1);
     } else if (mOwner->GetDirection().Dot(mDirection) > 0.0f) {
-        model->SetMotion(0, 0x52, 0.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_IMA08_01, 0.0f, 0, 1, 0.1f, 1);
     } else {
-        model->SetMotion(0, 0x53, 0.0f, 0, 1, 0.1f, 1);
+        model->SetMotion(0, MOTION_ID::CH_IMA08_02, 0.0f, 0, 1, 0.1f, 1);
         mDirection = -mDirection;
     }
     mOwner->SetInertia(0.0f);
@@ -309,7 +309,7 @@ int ControlOttotto::Execute() {
     if (mOwner->IsPlayer()) {
         if (mTimer <= 0) {
             atn::Vector3 stick = mOwner->GetStickRotation();
-            atn::Vector3 direction = model->GetMotionNo(0) == 0x52 ? -mDirection : mDirection;
+            atn::Vector3 direction = model->GetMotionNo(0) == MOTION_ID::CH_IMA08_01 ? -mDirection : mDirection;
             float angle = atn::NormalizeAngle(stick.y - atn::GetRotationFromDirection(direction).y);
             if (mOwner->GetStickLength() > 0.4f && angle < (float)M_PI / 2.0f) {
                 return 1;
@@ -318,7 +318,7 @@ int ControlOttotto::Execute() {
     } else if (mTimer <= 0) {
         return 1;
     }
-    if (model->GetMotionNo(0) == 0x52 && model->GetMotionFrame(0) < 10.0f) {
+    if (model->GetMotionNo(0) == MOTION_ID::CH_IMA08_01 && model->GetMotionFrame(0) < 10.0f) {
         mOwner->SetPosition(mOwner->GetPosition() - mDirection.GetNormalize() * 0.3f);
     }
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {

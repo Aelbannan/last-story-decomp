@@ -57,7 +57,7 @@ inline void Em303KrakenFoot::ReleaseTarget() {
 
 inline void Em303KrakenFoot::StartStagger() {
     ChangeActionMode(ACTION_MODE_STAGGER);
-    StartMotion(51, 0.0f, 0, 1);
+    StartMotion(MOTION_ID::CH_DMA00, 0.0f, 0, 1);
     if (mCaughtChara != 0) {
         if (mCaughtChara->IsLiving()) {
             mCaughtChara->StartRelease(-1);
@@ -68,7 +68,7 @@ inline void Em303KrakenFoot::StartStagger() {
 
 inline void Em303KrakenFoot::StartHoldEnd() {
     ChangeActionMode(ACTION_MODE_HOLD_END);
-    StartMotion(330, 0.0f, 0, 1);
+    StartMotion(MOTION_ID::CH_SK04A, 0.0f, 0, 1);
     ReleaseTarget();
 }
 
@@ -101,7 +101,7 @@ float Em303KrakenFoot::GetCameraShake() {
     float shake = 0.0f;
     float rate = (60.0f - (PlayerManager::instance_->GetCharaTop()->GetPosition() - mPosition).GetLength()) / 60.0f;
     if (rate > 0.0f) {
-        if (mActionMode == ACTION_MODE_DEAD && mModel.GetMotionNo(0) == 47 &&
+        if (mActionMode == ACTION_MODE_DEAD && mModel.GetMotionNo(0) == MOTION_ID::CH_DDA00A01 &&
             10.0f < mModel.GetMotionFrame(0) &&
             mModel.GetMotionFrame(0) < 20.0f) {
             shake += 0.5f * rate;
@@ -483,13 +483,13 @@ void Em303KrakenFoot::AppearAtBasePoint() {
         mPosition = mBasePoint->mPosition;
         mRotation.y = mBasePoint->mRotationY;
     }
-    StartMotion(45, 1.0f, 0, 1);
+    StartMotion(MOTION_ID::CH_APA01, 1.0f, 0, 1);
 }
 
 void Em303KrakenFoot::StartCatch(CharaTask* target) {
     if (target != 0) {
         ChangeActionMode(ACTION_MODE_CATCH);
-        StartMotion(319, 0.0f, 0, 1);
+        StartMotion(MOTION_ID::CH_SK01A, 0.0f, 0, 1);
         mTarget = target;
         mCaughtChara = 0;
     }
@@ -525,7 +525,7 @@ void Em303KrakenFoot::UpdateCatch() {
             mCaughtChara = mTarget;
             if (mCaughtChara != 0) {
                 if (mCatchPointMatrix != 0) {
-                    mCaughtChara->StartCaught(mCatchPointMatrix, 30, 472, -1);
+                    mCaughtChara->StartCaught(mCatchPointMatrix, 30, MOTION_ID::CH_DMA06B02, -1);
                 }
                 if (GameTask::instance_ != 0 && !mCaughtChara->IsEnemy()) {
                     int value = mCaughtChara->IsPlayer() ? -1 : mCaughtChara->GetScriptId();
@@ -544,9 +544,9 @@ void Em303KrakenFoot::UpdateCatch() {
         }
     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ChangeActionMode(ACTION_MODE_HOLD);
-        StartMotion(321, 0.0f, 1, 1);
+        StartMotion(MOTION_ID::CH_SK01C, 0.0f, 1, 1);
         if (mCaughtChara != 0) {
-            mCaughtChara->GetModel()->SetMotion(0, 472, 0.0f, 1, 0, 0.1f, 1);
+            mCaughtChara->GetModel()->SetMotion(0, MOTION_ID::CH_DMA06B02, 0.0f, 1, 0, 0.1f, 1);
         }
     }
     if (mCaughtChara != 0 &&
@@ -608,7 +608,7 @@ void Em303KrakenFoot::UpdateCarryTarget() {
 
 void Em303KrakenFoot::StartSwing() {
     ChangeActionMode(ACTION_MODE_SWING);
-    StartMotion(322, 0.0f, 0, 1);
+    StartMotion(MOTION_ID::CH_SK02A, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
     // BUG: the motion has just been started, so this always returns.
@@ -620,7 +620,7 @@ void Em303KrakenFoot::StartSwing() {
 
 void Em303KrakenFoot::StartPound() {
     ChangeActionMode(ACTION_MODE_POUND);
-    StartMotion(333, 0.0f, 0, 1);
+    StartMotion(MOTION_ID::CH_SK05A, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
     // BUG: the motion has just been started, so this always returns.
@@ -632,7 +632,7 @@ void Em303KrakenFoot::StartPound() {
 
 void Em303KrakenFoot::StartStick() {
     ChangeActionMode(ACTION_MODE_STICK);
-    StartMotion(325, 0.0f, 0, 1);
+    StartMotion(MOTION_ID::CH_SK03A, 0.0f, 0, 1);
     atn::Vector3 diff(mTarget->GetPosition().x - mPosition.x, 0.0f, mTarget->GetPosition().z - mPosition.z);
     float angle = atn::GetRotationFromDirection(diff).y;
     // BUG: the motion has just been started, so this always returns.
@@ -660,16 +660,16 @@ void Em303KrakenFoot::StartDeath(int type) {
     mModel.SetMotionSpeed(0, 1.0f);
     switch (type) {
     case 1:
-        mModel.SetMotion(0, 47, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A01, 0.0f, 0, 0, 0.1f, 1);
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mBd006Efp, &mModel, 1.0f);
         break;
     case 2:
-        mModel.SetMotion(0, 48, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A02, 0.0f, 0, 0, 0.1f, 1);
         break;
     case 3:
         mModel.SetMotionSpeed(0, 0.5f);
-        mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_DDA00A, 0.0f, 0, 0, 0.1f, 1);
         break;
     }
     if (mCaughtChara != 0) {
@@ -700,7 +700,7 @@ void Em303KrakenFoot::ControlMotion() {
     if (mActionMode != ACTION_MODE_HOLD) {
         mModel.SetActiveSetNum(1);
         mModel.SetMotionWeight(0, 1.0f);
-        mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, MOTION_ID::CH_WKN00, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
     }
 }
