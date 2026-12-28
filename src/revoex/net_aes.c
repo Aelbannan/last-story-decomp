@@ -1,32 +1,8 @@
+#include "revoex/net_aes.h"
+
 #include <revolution/OS.h>
 #include <string.h>
 
-// AES. NETAESCreateEx is named in a string of the game; the other names are descriptive.
-
-struct AESContext;
-
-typedef void (*AESBlockFunc)(struct AESContext* context, u32* out, const u32* in);
-
-// Way to link the blocks. A function may be missing.
-typedef struct AESMode {
-    AESBlockFunc encrypt;  // +0x00
-    AESBlockFunc decrypt;  // +0x04
-} AESMode;
-
-typedef struct AESContext {
-    u32 iv[4];            // +0x000
-    u32 key[15 * 4];      // +0x010, round keys
-    u32 rounds : 8;       // +0x100
-    u32 isEncryptKey : 1;  // the round keys are not yet prepared for decryption
-    u32 : 23;
-    const AESMode* mode;  // +0x104
-} AESContext;
-
-BOOL NETAESCreateEx(AESContext* context, const u8* key, u32 keySize, const u8* iv, const AESMode* mode);
-BOOL NETAESCreate(AESContext* context, const u8* key, u32 keySize, const u8* iv);
-void NETAESDelete(AESContext* context);
-BOOL NETAESEncrypt(AESContext* context, u32* out, const u32* in, u32 size);
-BOOL NETAESDecrypt(AESContext* context, u32* out, const u32* in, u32 size);
 static void NETiAESEncryptoBlock(AESContext* context, u32* out, const u32* in);
 static void NETiAESDecryptoBlock(AESContext* context, u32* out, const u32* in);
 
@@ -258,7 +234,7 @@ static void AESiDecryptBlock(AESContext* context, u32* out, const u32* in) {
 }
 
 // 0x80699C74
-BOOL NETAESCreateEx(AESContext* context, const u8* key, u32 keySize, const u8* iv, const AESMode* mode) {
+BOOL NETAESCreateEx(AESContext* context, const void* key, u32 keySize, const void* iv, const AESMode* mode) {
     BOOL result = FALSE;
 
     if (keySize != 16 && keySize != 24 && keySize != 32) {
@@ -295,7 +271,7 @@ temp = (sBox[B3(temp)] << 8) ^ (sBox[B2(temp)] << 16) ^ (sBox[B1(temp)] << 24) ^
 }
 
 // 0x80699E24
-BOOL NETAESCreate(AESContext* context, const u8* key, u32 keySize, const u8* iv) {
+BOOL NETAESCreate(AESContext* context, const void* key, u32 keySize, const void* iv) {
     return NETAESCreateEx(context, key, keySize, iv, &sCbcMode);
 }
 

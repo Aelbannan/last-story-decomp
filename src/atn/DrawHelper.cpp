@@ -27,9 +27,6 @@ static inline GXColor MakeGXColor(unsigned char r, unsigned char g, unsigned cha
     return color;
 }
 
-extern "C" {
-}  // extern "C"
-
 namespace atn {
 
 // Matrix that turns a color into its brightness. The name is descriptive. It stands here because its

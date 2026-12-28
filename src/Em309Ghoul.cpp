@@ -32,13 +32,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-extern "C" {
-
-// Moves a sphere through the collision objects; the entry gets the position where it stops.
-
-// Debug drawing: text cross, line and circle.
-}
-
 static inline float Cross(const atn::Vector2& a, const atn::Vector2& b) {
     return a.x * b.y - a.y * b.x;
 }

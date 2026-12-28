@@ -5,21 +5,18 @@ namespace atn {
 namespace eff {
 
 // Curves of an EffectEfpParam.
-enum CurveKind {
-    CURVE_POSITION = 0,
-    CURVE_SCALE = 3,
-    CURVE_COLOR = 5
+enum EfpCurveKind {
+    EFP_CURVE_POSITION = 0,
+    EFP_CURVE_SCALE = 3,
+    EFP_CURVE_COLOR = 5
 };
 
 // Bits of EffectSub::mEfpCurveFlags.
-enum CurveFlag {
-    CURVE_FLAG_POSITION = 1,
-    CURVE_FLAG_SCALE = 2,
-    CURVE_FLAG_COLOR = 4
+enum EfpCurveFlag {
+    EFP_CURVE_FLAG_POSITION = 1,
+    EFP_CURVE_FLAG_SCALE = 2,
+    EFP_CURVE_FLAG_COLOR = 4
 };
-
-void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matrix, Vector3* position,
-                 unsigned int flags);
 
 // 0x80237CF0: value of a curve at a time from 0 to 1, the same as 0x8023329C for the other elements
 float fn_80237CF0(int kind, int index, const EffectSub* sub, float time, float value, int multiply) {
@@ -63,31 +60,31 @@ int fn_80237DA8(const EffectSub* sub, const EffectEfpParam* param, float time, V
         }
     }
     int index = param - sub->mEfps;
-    if ((sub->mEfpCurveFlags[index] & CURVE_FLAG_POSITION) != CURVE_FLAG_POSITION) {
+    if ((sub->mEfpCurveFlags[index] & EFP_CURVE_FLAG_POSITION) != EFP_CURVE_FLAG_POSITION) {
         position->x = ratio * (to.mPosition.x - from.mPosition.x) + from.mPosition.x;
         position->y = ratio * (to.mPosition.y - from.mPosition.y) + from.mPosition.y;
         position->z = ratio * (to.mPosition.z - from.mPosition.z) + from.mPosition.z;
     } else {
-        position->x = fn_80237CF0(CURVE_POSITION, index, sub, ratio, 0.0f, 0);
-        position->y = fn_80237CF0(CURVE_POSITION + 1, index, sub, ratio, 0.0f, 0);
-        position->z = fn_80237CF0(CURVE_POSITION + 2, index, sub, ratio, 0.0f, 0);
+        position->x = fn_80237CF0(EFP_CURVE_POSITION, index, sub, ratio, 0.0f, 0);
+        position->y = fn_80237CF0(EFP_CURVE_POSITION + 1, index, sub, ratio, 0.0f, 0);
+        position->z = fn_80237CF0(EFP_CURVE_POSITION + 2, index, sub, ratio, 0.0f, 0);
     }
-    if ((sub->mEfpCurveFlags[index] & CURVE_FLAG_SCALE) != CURVE_FLAG_SCALE) {
+    if ((sub->mEfpCurveFlags[index] & EFP_CURVE_FLAG_SCALE) != EFP_CURVE_FLAG_SCALE) {
         float fromScale = from.mScale;
         *scale = ratio * (to.mScale - fromScale) + fromScale;
     } else {
-        *scale = fn_80237CF0(CURVE_SCALE, index, sub, ratio, 0.0f, 0);
+        *scale = fn_80237CF0(EFP_CURVE_SCALE, index, sub, ratio, 0.0f, 0);
     }
-    if ((sub->mEfpCurveFlags[index] & CURVE_FLAG_COLOR) != CURVE_FLAG_COLOR) {
+    if ((sub->mEfpCurveFlags[index] & EFP_CURVE_FLAG_COLOR) != EFP_CURVE_FLAG_COLOR) {
         color->a = ratio * (to.mColor.a - from.mColor.a) + from.mColor.a;
         color->r = ratio * (to.mColor.r - from.mColor.r) + from.mColor.r;
         color->g = ratio * (to.mColor.g - from.mColor.g) + from.mColor.g;
         color->b = ratio * (to.mColor.b - from.mColor.b) + from.mColor.b;
     } else {
-        color->r = fn_80237CF0(CURVE_COLOR, index, sub, ratio, 0.0f, 0);
-        color->g = fn_80237CF0(CURVE_COLOR + 1, index, sub, ratio, 0.0f, 0);
-        color->b = fn_80237CF0(CURVE_COLOR + 2, index, sub, ratio, 0.0f, 0);
-        color->a = fn_80237CF0(CURVE_COLOR + 3, index, sub, ratio, 0.0f, 0);
+        color->r = fn_80237CF0(EFP_CURVE_COLOR, index, sub, ratio, 0.0f, 0);
+        color->g = fn_80237CF0(EFP_CURVE_COLOR + 1, index, sub, ratio, 0.0f, 0);
+        color->b = fn_80237CF0(EFP_CURVE_COLOR + 2, index, sub, ratio, 0.0f, 0);
+        color->a = fn_80237CF0(EFP_CURVE_COLOR + 3, index, sub, ratio, 0.0f, 0);
     }
     if ((param->mFlags & 0x80000) != 0) {
         color->r = -color->r;

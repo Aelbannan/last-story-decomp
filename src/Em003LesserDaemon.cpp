@@ -26,12 +26,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Moves a sphere and finds what it hits first.
-// Sets three colors of the material with this name (+0x18, +0x20 and +0x1C).
-}
-
 static inline float DegToRad(float degree) {
     return (float)M_PI / 180.0f * degree;
 }

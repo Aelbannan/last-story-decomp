@@ -8,6 +8,7 @@
 #include "atn/Csv.h"
 #include "atn/MatrixUtil.h"
 #include "atn/StringUtil.h"
+#include "db/CharaParam.h"
 
 // The common part of skills and items. The file name is descriptive; it is a file of its own, because it has its own
 // string pool (0x80742560) and SkillParam.cpp (0x80219C30) calls functions of it that would otherwise be inlined.

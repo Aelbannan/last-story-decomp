@@ -2,6 +2,9 @@
 
 #include "dwc/dwc_common.h"
 #include "dwc/dwc_console.h"
+#include "ncdsystem.h"
+#include "revoex/NHTTP.h"
+#include "revoex/net_startup.h"
 
 #include <macros.h>
 #include <revolution/OS.h>
@@ -68,20 +71,6 @@ typedef enum AuthRequestType {
     REQUEST_PROF
 } AuthRequestType;
 
-// Network settings of the console
-typedef struct NCDIfConfig {
-    /* 0x000 */ u8 mMedia;
-    /* 0x001 */ u8 mUnk001[3];
-    /* 0x004 */ u8 mConfigMethod;
-    /* 0x005 */ u8 mUnk005[0x159];
-} NCDIfConfig;
-
-typedef struct NHTTPRequest NHTTPRequest;
-typedef struct NHTTPResponse NHTTPResponse;
-typedef void* (*NHTTPAlloc)(u32 size, int align);
-typedef void (*NHTTPFree)(void* buffer);
-typedef void (*NHTTPCallback)(int error, NHTTPResponse* response, void* param);
-
 // 0x5B30 bytes
 typedef struct AuthWork {
     /* 0x0000 */ u8 mUnk0000[0x4000];
@@ -133,27 +122,6 @@ typedef struct UserIdFile {
     /* 0x00 */ u64 mUserId;
     /* 0x08 */ u8 mReserved[0x18];
 } UserIdFile;
-
-// NCD and NHTTP libraries
-int NCDGetCurrentIfConfig(NCDIfConfig* config);
-int NHTTPStartup(NHTTPAlloc alloc, NHTTPFree free, int priority);
-void NHTTPCleanupAsync(void (*callback)(void));
-int NHTTPSSLGetError(void);
-NHTTPRequest* NHTTPCreateRequest(const char* url, int method, char* buffer, u32 size, NHTTPCallback callback, void* param);
-int NHTTPAddHeaderField(NHTTPRequest* request, const char* name, const char* value);
-int NHTTPAddPostDataAscii(NHTTPRequest* request, const char* name, const char* value);
-int NHTTPSendRequestAsync(NHTTPRequest* request);
-void NHTTPCancelRequestAsync(int requestId);
-void NHTTPDestroyResponse(NHTTPResponse* response);
-int NHTTPGetBodyAll(NHTTPResponse* response, char** body);
-int NHTTPGetResultCode(NHTTPResponse* response);
-int NHTTPSetVerifyOption(NHTTPRequest* request, int option);
-int NHTTPSetProxyDefault(NHTTPRequest* request);
-int NHTTPSetRootCADefault(NHTTPRequest* request);
-int NHTTPSetClientCertDefault(NHTTPRequest* request);
-
-// Hardware address of the console
-void NETGetWirelessMacAddress(u8* address);
 
 static AuthResult sAuthResult;
 static ServiceLocatorResult sServiceResult;
@@ -709,8 +677,8 @@ static void DWCi_Auth_SendRequest(int type, const wchar_t* playerName, const cha
         DWC_Printf(DWC_AUTH, " CalendarTime = %s\n", text);
     }
 
-    if (sWork->mIfConfig.mMedia == 1 && sWork->mRequestType != REQUEST_PROF) {
-        sprintf(text, "%02d", sWork->mIfConfig.mConfigMethod);
+    if (sWork->mIfConfig.mMedia == NCD_MEDIA_WIRELESS && sWork->mRequestType != REQUEST_PROF) {
+        sprintf(text, "%02d", sWork->mIfConfig.mNetif.mWireless.mConfigMethod);
         DWC_Printf(DWC_AUTH, " confmethod = %s\n", text);
         ADD_POST_STRING(request, "confmethod", text, buffer);
     }

@@ -1,5 +1,6 @@
 #include "GameSaveBanner.h"
 
+#include <revolution/NAND.h>
 #include <string.h>
 #include <wchar.h>
 
@@ -9,10 +10,6 @@
 #include "atn/Csv.h"
 #include "atn/Font.h"
 #include "atn/NandManager.h"
-
-extern "C" {
-void NANDInitBanner(NANDBanner* banner, u32 flags, const wchar_t* title, const wchar_t* subtitle);
-}
 
 // Values of the banner of the SDK, which its header does not have. The names are descriptive.
 enum {

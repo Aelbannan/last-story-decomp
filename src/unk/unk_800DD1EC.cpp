@@ -1,5 +1,6 @@
 #include "atn/StringUtil.h"
 
+#include <extras.h>
 #include <math.h>
 #include <stdarg.h>
 #include <string.h>
@@ -8,9 +9,6 @@
 #include "atn/File.h"
 
 extern "C" {
-// The number as text, returns text. Library function, the name is unknown.
-wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
-
 wchar_t* fn_800DD1EC(wchar_t* spec, wchar_t* text);
 wchar_t* fn_800DD2A8(wchar_t* spec, wchar_t* text);
 }

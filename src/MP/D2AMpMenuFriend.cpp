@@ -1,5 +1,6 @@
 #include "MP/D2AMpMenuFriend.h"
 
+#include <extras.h>
 #include <stdio.h>
 
 #include "Config.h"
@@ -15,11 +16,6 @@
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
 #include "std/basic_string.h"
-
-// Functions that are not decompiled yet, called through their current symbols.
-extern "C" {
-wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
-}
 
 namespace MP {
 

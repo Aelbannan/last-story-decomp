@@ -21,10 +21,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-}
-
 inline void Em101LittleZesyaSecond::ResetAction() {
     mUnk14BC = 0;
     mUnk590 = BattleTask::instance_->GetHitId();

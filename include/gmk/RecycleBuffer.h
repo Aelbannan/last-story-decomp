@@ -7,20 +7,40 @@
 #include "MemoryTag.h"
 #include "atn/Task.h"
 
+// One bit for each number. Like the class in atn/EffSystem.h, but over a plain array of bytes that its owner makes: the
+// size of the array is read from the owner again for the memset (0x8044D9BC). The names are descriptive.
+class BitArray {
+public:
+    BitArray() : mBits(0) {}
+
+    void Clear() {
+        if (mBits != 0) {
+            delete[] mBits;
+            mBits = 0;
+        }
+    }
+    bool Test(unsigned int no) const { return (GetByte(no) & GetMask(no)) == GetMask(no); }
+    void Set(unsigned int no) { GetByte(no) |= GetMask(no); }
+    void Reset(unsigned int no) { GetByte(no) &= ~GetMask(no); }
+
+    unsigned char* mBits;  // +0x00
+
+private:
+    unsigned char& GetByte(unsigned int no) const { return mBits[no / 8]; }
+    static int GetMask(unsigned int no) { return 1 << (no % 8); }
+};
+
 // Fixed number of objects that are lent out and given back. The class name is in the type information, the names of the
 // methods are descriptive.
 template <typename T>
 class RecycleBuffer : public atn::Task {
 public:
-    explicit RecycleBuffer(atn::Task* parent) : atn::Task(parent), mCount(0), mBits(0), mEntries(0) {}
+    explicit RecycleBuffer(atn::Task* parent) : atn::Task(parent), mCount(0), mEntries(0) {}
     virtual ~RecycleBuffer() { Clear(); }  // 0x8044E0A8
 
     void Clear() {
         mCount = 0;
-        if (mBits != 0) {
-            delete[] mBits;
-            mBits = 0;
-        }
+        mUsed.Clear();
         if (mEntries != 0) {
             delete[] mEntries;
             mEntries = 0;
@@ -34,14 +54,13 @@ public:
         }
         Clear();
         mCount = count;
-        mBits = new (MEMORY_TAG_1, "", "", 0) unsigned char[MAX(mCount / 8, 1)];
-        memset(mBits, 0, MAX(mCount / 8, 1));
+        mUsed.mBits = new (MEMORY_TAG_1, "", "", 0) unsigned char[MAX(mCount / 8, 1)];
+        memset(mUsed.mBits, 0, MAX(mCount / 8, 1));
         mEntries = new (MEMORY_TAG_1, "", "", 0) T[mCount];
     }
 
-    // Place of an object in mBits; the registers of 0x8044F14C and 0x8044E418 need these two calls.
-    unsigned char& GetByte(unsigned int no) const { return mBits[no / 8]; }
-    static int GetMask(unsigned int no) { return 1 << (no % 8); }
+    // The registers of the bits in 0x8044E644 and 0x8044EA34 need this accessor.
+    BitArray& GetUsed() { return mUsed; }
 
     // Lends out a free object, the last one if there is none. Inlined in 0x8044E418.
     T* Get() {
@@ -49,8 +68,8 @@ public:
             return 0;
         }
         for (unsigned int i = 0; i < mCount; i++) {
-            if ((GetByte(i) & GetMask(i)) != GetMask(i)) {
-                GetByte(i) |= GetMask(i);
+            if (!GetUsed().Test(i)) {
+                GetUsed().Set(i);
                 return &mEntries[i];
             }
         }
@@ -61,15 +80,15 @@ public:
     void Release(T* entry) {
         for (unsigned int i = 0; i < mCount; i++) {
             if (&mEntries[i] == entry) {
-                GetByte(i) &= ~GetMask(i);
+                GetUsed().Reset(i);
                 break;
             }
         }
     }
 
-    unsigned int mCount;   // +0x48
-    unsigned char* mBits;  // +0x4C, one bit for each object, set while it is lent out
-    T* mEntries;           // +0x50
+    unsigned int mCount;  // +0x48
+    BitArray mUsed;       // +0x4C, set for the objects that are lent out
+    T* mEntries;          // +0x50
 };
 
 #endif // GMK_RECYCLEBUFFER_H

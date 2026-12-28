@@ -114,9 +114,6 @@ int fn_8021A984(const db::SkillBase* skill);  // 5
 int fn_8021A9A8(const db::SkillBase* skill);  // 6
 int fn_8021A9CC(const db::SkillBase* skill);  // 4 to 6
 int fn_8021AA48(const db::SkillBase* skill);  // 2 or 5, with the flag 0x20 of mUnkAC
-
-// 0x802089C4: copies at most 0x100 characters to buffer + position, stores the address and returns the next position.
-int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);
 }
 
 #endif  // DB_SKILL_H

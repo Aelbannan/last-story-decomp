@@ -6,13 +6,12 @@
 #include "gt2.h"
 #include "qr2.h"
 #include "sb_serverbrowsing.h"
+#include <revolution/os/OSError.h>
 #include <types.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-void OSPanic(const char* file, int line, const char* fmt, ...);
 
 // Error callback of the socket
 void cn_sockerror(GT2Socket socket);

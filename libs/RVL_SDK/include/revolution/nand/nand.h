@@ -167,6 +167,7 @@ s32 NANDSeekAsync(NANDFileInfo* info, s32 offset, NANDSeekMode whence,
 s32 NANDReadDirAsync(const char* path, char* nameList, u32* num,
                      NANDAsyncCallback callback, NANDCommandBlock* block);
 
+s32 NANDCreateDir(const char* path, u8 perm, u8 attr);
 s32 NANDCreateDirAsync(const char* path, u8 perm, u8 attr,
                        NANDAsyncCallback callback, NANDCommandBlock* block);
 s32 NANDPrivateCreateDir(const char* path, u8 perm, u8 attr);

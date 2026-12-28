@@ -126,8 +126,6 @@ inline bool IsGroup(const EfpInstance* efp, const void* key, int group) {
 
 int fn_8022D328(const Emitter* emitter, int arg1);
 int fn_8022D790(Vector4* rect, const EffectEntry* entry, int time, int life, int* randomFrame, int frame);
-void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matrix, Vector3* position,
-                 unsigned int flags);
 void fn_8022DD1C(Emitter* emitter, NB_PTCL* particle, const Matrix3x4* view, const Matrix3x4* inverseView,
                  Scene* scene);
 int fn_80230780(const EffectSub* sub, Emitter* emitter, const EffectParam* param, NB_PTCL* particle, float time);

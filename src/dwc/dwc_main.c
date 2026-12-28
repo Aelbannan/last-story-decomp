@@ -57,10 +57,6 @@ typedef struct DWCControl {
     /* 0x0C70 */ DWCTransportInfo mTransport;
 } DWCControl;
 
-struct hostent;
-struct hostent* gethostbyname(const char* name);
-int GOAGetLastError(int socket);
-
 static DWCControl* sControl = NULL;
 static int sSocketError = 0;
 static GT2Connection sConnections[DWC_CONNECTION_MAX];

@@ -26,10 +26,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-extern "C" {
-// Moves a sphere through the collision objects; the entry gets the position where it stops.
-}
-
 Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mUnk14D8(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mWaitFrame(90),
       mSometimeAttackLong(10), mUnk153C(3.0f), mUnk1540(0.0f, 0.0f, 0.0f), mUnk154C(0.0f, 0.0f, 0.0f), mUnk1570(0),

@@ -58,8 +58,21 @@ typedef struct NCDAdjustProfile {
     u8 mUnk00[0xC];
 } NCDAdjustProfile;
 
+// One proxy, 0x148 bytes
+typedef struct NCDProxyConfig {
+    u8 mIsUsed;           // +0x000
+    u8 mHasUser;          // +0x001
+    u8 mUnk002[2];        // +0x002
+    char mHost[0x100];    // +0x004
+    u16 mPort;            // +0x104
+    char mUser[0x21];     // +0x106
+    char mPassword[0x21]; // +0x127
+} NCDProxyConfig;
+
 typedef struct NCDProxyProfile {
-    u8 mUnk000[0x79C];
+    NCDProxyConfig mHttp;   // +0x000
+    NCDProxyConfig mHttps;  // +0x148
+    u8 mUnk290[0x50C];      // +0x290
 } NCDProxyProfile;
 
 // 0x7C4 bytes

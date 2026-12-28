@@ -26,4 +26,6 @@ inline GameTextList* GameTextList::GetInstance() { return lbl_8087F1E4; }
 // unknown.
 extern "C" const wchar_t* fn_80116FC0(int list, int index);
 
+extern "C" void fn_8020C028();  // creates lbl_8087F1E4
+
 #endif  // GAMETEXTLIST_H

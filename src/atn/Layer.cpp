@@ -13,10 +13,6 @@
 #include <revolution/GX.h>
 #include <revolution/MTX.h>
 
-extern "C" {
-extern unsigned char lbl_8087EFB0;
-}
-
 namespace atn {
 
 void Layer3D::vfunc3(RenderNode* list) {

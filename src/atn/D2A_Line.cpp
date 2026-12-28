@@ -2,11 +2,6 @@
 
 #include "atn/DrawHelper.h"
 
-extern "C" float lbl_80882C3C;
-extern "C" float lbl_80882C30;
-extern "C" float lbl_80882C38;
-extern "C" float lbl_80882C34;
-
 namespace atn {
 
 D2A_Line::D2A_Line(D2A_Data* data, int index) : D2A_Common(data, index) {

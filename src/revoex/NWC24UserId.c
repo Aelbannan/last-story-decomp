@@ -1,3 +1,5 @@
+#include "revoex/NWC24UserId.h"
+
 #include <revolution/NWC24.h>
 #include <revolution/OS.h>
 #include <revolution/OS/OSHardware.h>
@@ -12,8 +14,6 @@ typedef struct NWC24WorkHeader {
 } NWC24WorkHeader;
 
 NWC24WorkHeader* lbl_808803F8;  // nothing that is left in the game sets it
-
-NWC24Err NWC24iCheckUserIdCRC(u64 userId);
 
 static inline NWC24Err CheckUserId(u64* userId) {
     *userId = OS_NWC24_USER_ID;

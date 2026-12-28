@@ -20,10 +20,6 @@
 #include "gs/NpcSetPoint.h"
 #include "std/vector.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-}
-
 // Set by the first armor of a frame that looked for the gimmick near the player.
 static int sGimmickChecked;
 

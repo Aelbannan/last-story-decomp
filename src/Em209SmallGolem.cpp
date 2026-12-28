@@ -28,11 +28,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Sets three colors of a material.
-}
-
 // Colors of the core. The names are descriptive.
 static atn::Color sDeadColor(0.03f, 0.08f, 0.04f, 1.0f);
 static atn::Color sFriendColor(0.14f, 0.56f, 0.7f, 1.0f);

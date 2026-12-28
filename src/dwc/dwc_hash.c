@@ -1,15 +1,8 @@
 #include "dwc/dwc_hash.h"
 
+#include "revoex/net_md5.h"
+
 #include <string.h>
-
-// MD5 of the OS libraries
-typedef struct Md5Context {
-    u32 mUnk00[22];
-} Md5Context;
-
-void NETMD5Init(Md5Context* context);
-void NETMD5Update(Md5Context* context, const void* data, u32 length);
-void NETMD5GetDigest(Md5Context* context, u8* digest);
 
 #define BLOCK_SIZE 64
 
@@ -140,7 +133,7 @@ void MATH_CalcSHA1(u32* digest, const u8* data, int length) {
 }
 
 void MATH_CalcMD5(u8* digest, const void* data, u32 length) {
-    Md5Context context;
+    MD5Context context;
 
     NETMD5Init(&context);
     NETMD5Update(&context, data, length);

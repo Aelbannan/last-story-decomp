@@ -37,6 +37,7 @@
 #include "atn/WaitCallback.h"
 #include "atn/WiiPad.h"
 #include "db/Database.h"
+#include "main.h"
 
 // The original names are unknown.
 atn::Task* lbl_8087F530;      // parent of the tasks that always exist

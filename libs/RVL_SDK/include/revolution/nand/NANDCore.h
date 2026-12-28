@@ -22,6 +22,7 @@ s32 NANDGetHomeDir(char* out);
 s32 nandChangeDir(const char* path, NANDCommandBlock* block, BOOL async,
                   BOOL priv);
 void nandChangeDirCallback(s32 result, void* arg);
+s32 NANDChangeDir(const char* path);
 s32 NANDChangeDirAsync(const char* path, NANDAsyncCallback callback,
                        NANDCommandBlock* block);
 void nandCallback(s32 result, void* arg);

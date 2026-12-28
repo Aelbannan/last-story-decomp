@@ -3,11 +3,10 @@
 #include <stdio.h>
 
 #include "MemoryTag.h"
+#include "Unk8087EED0.h"
 #include "atn/Color.h"
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsScopePtr.h"
-
-extern "C" int lbl_8087EED0;  // the profiler layer shown
 
 Config* Config::instance_;
 

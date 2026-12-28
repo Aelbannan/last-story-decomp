@@ -398,4 +398,9 @@ public:
     s64 mUnk5770;                           // +0x5770, time of the last frame of an event in milliseconds
 };
 
+// The original names are unknown.
+extern int lbl_8087DCC8;  // 1 after a save to another slot
+extern int lbl_8087DCCC;  // 1 after a save to slot 0
+extern int lbl_8087F434;  // 1 after a game over, 0 after a save
+
 #endif  // GAMETASK_H

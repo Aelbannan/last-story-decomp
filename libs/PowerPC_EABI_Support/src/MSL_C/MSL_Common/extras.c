@@ -1,5 +1,6 @@
 #include <types.h>
 #include <ctype.h>
+#include <extras.h>
 #include <wchar.h>
 
 int __msl_strnicmp(const char* s1, const char* s2, int n);

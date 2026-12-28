@@ -8,9 +8,6 @@
 
 #include <revolution/MTX.h>
 
-// Not declared in revolution/MTX.h.
-extern "C" void PSMTXMultVecArray(const Mtx matrix, const Vec* src, Vec* dst, u32 count);  // 0x805F9420
-
 namespace atn {
 
 // Smaller and larger components of v and of a box so far. Inline asm: the seven copies in 0x8008F5F8 use these fixed

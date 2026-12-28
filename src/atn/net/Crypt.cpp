@@ -1,10 +1,6 @@
 #include "atn/net/Crypt.h"
 
-// AES in the SDK. The context has 0x100 bytes.
-extern "C" void NETAESCreate(unsigned char* context, const char* key, int keySize, const char* iv);
-extern "C" void NETAESDelete(unsigned char* context);
-extern "C" void NETAESEncrypt(unsigned char* context, char* dest, const char* src, int size);
-extern "C" void NETAESDecrypt(unsigned char* context, char* dest, const char* src, int size);
+#include "revoex/net_aes.h"
 
 namespace atn {
 namespace net {
@@ -27,16 +23,16 @@ int Crypt::fn_805089E4(unsigned int mode, char* buffer, int* size) {
         iv = generateData(mode, buffer, *size);
     }
 
-    unsigned char context[0x100];
-    NETAESCreate(context, processData(), getBlockSize(), iv);
+    AESContext context;
+    NETAESCreate(&context, processData(), getBlockSize(), iv);
     if (mode == 0) {
-        NETAESEncrypt(context, mBufferA, buffer, *size);
+        NETAESEncrypt(&context, (u32*)mBufferA, (const u32*)buffer, *size);
         *size += 16;
     } else {
-        NETAESDecrypt(context, mBufferB, buffer, *size - 16);
+        NETAESDecrypt(&context, (u32*)mBufferB, (const u32*)buffer, *size - 16);
         result = verifyChecksum(mBufferB, *size - 16);
     }
-    NETAESDelete(context);
+    NETAESDelete(&context);
     return result;
 }
 

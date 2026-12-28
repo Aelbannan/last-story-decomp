@@ -928,7 +928,7 @@ config.libs.append({
         Object(Matching, "chr/ControlUseSkill.cpp"),
         Object(Matching, "chr/ControlSitting.cpp"),
         Object(Matching, "chr/ControlWall.cpp"),
-        Object(NonMatching, "gmk/ItemSlot.cpp"),
+        Object(Matching, "gmk/ItemSlot.cpp"),
         Object(Matching, "gmk/ShakeCamera.cpp"),
         Object(Matching, "gmk/PlayEffect.cpp"),
         Object(Matching, "gmk/LandMine.cpp"),

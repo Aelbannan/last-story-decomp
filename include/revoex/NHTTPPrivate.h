@@ -1,6 +1,11 @@
 #ifndef REVOEX_NHTTP_PRIVATE_H
 #define REVOEX_NHTTP_PRIVATE_H
+
+#include "ncdsystem.h"
+#include "revoex/NHTTP.h"
+
 #include <revolution/OS.h>
+#include <revolution/SO.h>
 
 // Private parts of the NHTTP library of RevoEX. The names of the types and members are descriptive.
 
@@ -10,9 +15,6 @@
 
 int printf(const char* format, ...);
 
-typedef void* (*NHTTPAllocFunc)(u32 size, int align);
-typedef void (*NHTTPFreeFunc)(void* block);
-typedef void (*NHTTPCallback)(void);
 typedef void (*NHTTPSslCallback)(int ssl, int param);
 
 typedef enum NHTTPError {
@@ -61,24 +63,6 @@ enum {
     SEND_CALLBACK_ERROR = 3
 };
 
-// A proxy in the settings of the console.
-typedef struct NCDProxyConfig {
-    u8 isUsed;          // +0x000
-    u8 hasUser;         // +0x001
-    u8 mUnk02[2];       // +0x002
-    char host[0x100];   // +0x004
-    u16 port;           // +0x104
-    char user[0x21];    // +0x106
-    char password[0x21];  // +0x127
-} NCDProxyConfig;
-
-typedef struct NCDIpConfig {
-    u8 mUnk000[0x28];           // +0x000
-    NCDProxyConfig httpProxy;   // +0x028
-    NCDProxyConfig httpsProxy;  // +0x170
-    u8 mUnk2B8[0x50C];          // +0x2B8
-} NCDIpConfig;
-
 // State of the library. Returned by NHTTPi_GetBgnEndInfoP, the first member of the context.
 typedef struct NHTTPBgnEndInfo {
     NCDIpConfig ipConfig;  // +0x000, filled by NCDGetCurrentIpConfig
@@ -109,15 +93,12 @@ typedef struct NHTTPHeaderBlock {
     char data[0x200];               // +0x004
 } NHTTPHeaderBlock;
 
-struct NHTTPResponse;
-
 typedef int (*NHTTPSendCallback)(const char* name, const char** data, int* size, int offset, void* userParam);
 typedef char* (*NHTTPBufferFullCallback)(char** buffer, int* bufferSize, int length, NHTTPAllocFunc alloc,
                                          NHTTPFreeFunc free, void* userParam);
-typedef void (*NHTTPDoneCallback)(int error, struct NHTTPResponse* response, void* userParam);
 typedef void (*NHTTPFreeBufferCallback)(char* buffer, NHTTPFreeFunc free, void* userParam);
 
-typedef struct NHTTPResponse {
+struct NHTTPResponse {
     volatile int headerLength;                     // +0x000
     int receivedLength;                          // +0x004
     int totalLength;                             // +0x008
@@ -134,9 +115,9 @@ typedef struct NHTTPResponse {
     NHTTPHeaderBlock* blocks;                    // +0x034
     u8 header[0x400];                            // +0x038
     void* userParam;                             // +0x438
-} NHTTPResponse;
+};
 
-typedef struct NHTTPRequest {
+struct NHTTPRequest {
     BOOL isCanceled;               // +0x000
     BOOL isStarted;            // +0x004
     BOOL isHttps;              // +0x008
@@ -155,11 +136,11 @@ typedef struct NHTTPRequest {
     char authorization[0x5C];  // +0x04C
     int authorizationLength;   // +0x0A8
     int ssl;                   // +0x0AC
-    const u8* clientCert;      // +0x0B0
+    const char* clientCert;      // +0x0B0
     int clientCertSize;        // +0x0B4
-    const u8* clientKey;       // +0x0B8
+    const char* clientKey;       // +0x0B8
     int clientKeySize;         // +0x0BC
-    const u8* rootCa;          // +0x0C0
+    const char* rootCa;          // +0x0C0
     int rootCaSize;            // +0x0C4
     int useBuiltinClientCert;  // +0x0C8
     u32 verifyOption;          // +0x0CC
@@ -176,7 +157,7 @@ typedef struct NHTTPRequest {
     const char* rawData;       // +0x24C
     int rawDataSize;           // +0x250
     NHTTPSendCallback sendCallback;  // +0x254
-} NHTTPRequest;
+};
 
 // One waiting request.
 typedef struct NHTTPQueueItem {
@@ -281,20 +262,6 @@ typedef struct NHTTPThreadState {
     BOOL isConnected;         // +0x338
     BOOL isChunked;           // +0x33C
 } NHTTPThreadState;
-
-// IPv4 address of a socket
-typedef struct NHTTPSocketAddress {
-    u8 length;    // +0x00
-    u8 family;    // +0x01
-    u16 port;     // +0x02
-    u32 address;  // +0x04
-} NHTTPSocketAddress;
-
-typedef struct NHTTPAddressInfo {
-    int mUnk00[6];                // +0x00
-    NHTTPSocketAddress* address;  // +0x18
-    struct NHTTPAddressInfo* next;  // +0x1C
-} NHTTPAddressInfo;
 
 // NHTTP_bgnend.c
 void NHTTPi_InitBgnEndInfo(NHTTPBgnEndInfo* info);

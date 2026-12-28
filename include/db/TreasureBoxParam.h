@@ -17,4 +17,6 @@ const TreasureBoxParam* GetTreasureBoxParam(int id);  // 0x8021ECD0
 
 }  // namespace db
 
+extern "C" void fn_8021EB04();  // reads /boot/treasure_list.csv
+
 #endif  // DB_TREASUREBOXPARAM_H

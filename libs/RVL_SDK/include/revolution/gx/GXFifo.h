@@ -38,6 +38,7 @@ void GXEnableBreakPt(void* writePtr);
 void GXDisableBreakPt(void);
 
 OSThread* GXGetCurrentGXThread(void);
+u32 GXResetOverflowCount(void);
 
 #ifdef __cplusplus
 }

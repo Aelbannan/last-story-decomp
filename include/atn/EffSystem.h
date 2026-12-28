@@ -409,6 +409,10 @@ void fn_802346AC(unsigned int id);
 unsigned int fn_802346B4();
 }
 
+// Places a matrix with a locator (0x8022C9C8). Flag 0x40 takes over the largest scale of a matrix.
+void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matrix, Vector3* position,
+                 unsigned int flags);
+
 }  // namespace eff
 }  // namespace atn
 

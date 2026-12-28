@@ -260,4 +260,6 @@ int fn_800C0FBC(unsigned char* data, int format, unsigned int width, unsigned in
 
 }  // namespace atn
 
+extern unsigned char lbl_8087EFB0;  // set while the shadow or the depth only pass is drawn, the original name is unknown
+
 #endif  // ATN_RENDERMANAGER_H

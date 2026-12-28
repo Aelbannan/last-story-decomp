@@ -37,11 +37,6 @@
 #include "gmk/SparkCube.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Keeps the model above the ground by the height of a node.
-}
-
 static inline float RandF(float min, float max) {
     return min + (max - min) * (rand() / 32767.0f);
 }

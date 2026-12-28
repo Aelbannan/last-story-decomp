@@ -2,9 +2,6 @@
 
 // Start and end of the NHTTP library. The file name stands in its assertion.
 
-int NCDGetCurrentIpConfig(NCDIpConfig* config);
-int SOClose(int socket);
-
 // 0x8069A0D0
 void NHTTPi_InitBgnEndInfo(NHTTPBgnEndInfo* info) {
     info->mUnk7D4 = 0;

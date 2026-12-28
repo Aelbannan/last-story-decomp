@@ -169,14 +169,15 @@ int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if 
 }  // namespace db
 
 extern "C" {
-int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);  // see db/Skill.h
+// Copies at most 0x100 characters to buffer + position, stores the address and returns the next position.
+int fn_802089C4(const wchar_t** text, const wchar_t* cell, wchar_t* buffer, int position);
 void fn_80204958();                                              // reads /boot/ai_table.csv
 void fn_80209300();                                              // reads /boot/chara_motion_param.csv
 const db::MotionAttack* fn_802097C4(const char* motionName);     // 0 if there is none
 const db::MotionSpeed* fn_802096A8(const char* motionName);      // 0 if there is none
 int fn_80208748(const char* name);                               // kind of an id name: 1 "np", "an", 2 "em", 3 "fr", 0 "pc", 5
 int fn_802088A4(char* dest, const wchar_t* text, int size);      // converts to Shift-JIS, returns the length
-int fn_80208A3C(char** text, const wchar_t* cell, char* buffer, int position);  // like 0x802089C4 of db/Skill.h
+int fn_80208A3C(char** text, const wchar_t* cell, char* buffer, int position);  // like 0x802089C4
 int fn_80208B70(const char** text, const char* cell, char* buffer, int position);     // the same without converting
 void fn_80208BE0();                                              // reads /boot/chara_id_table_xx.u16
 void fn_80208BE8(const char* fileName);

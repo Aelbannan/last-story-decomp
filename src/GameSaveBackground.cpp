@@ -9,10 +9,6 @@
 
 #include <string.h>
 
-extern int lbl_8087DCC8;  // 1 after a save to another slot
-extern int lbl_8087DCCC;  // 1 after a save to slot 0
-extern int lbl_8087F434;
-
 GameSaveBackground* GameSaveBackground::SetTask(atn::Task* parent) {
     if (parent) {
         return new (MEMORY_TAG_1, "", "", 0) GameSaveBackground(parent);

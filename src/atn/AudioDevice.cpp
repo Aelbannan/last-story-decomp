@@ -23,8 +23,6 @@
 
 // The sound library reads these; their names are unknown.
 extern "C" {
-void AXSetCompressor(int isOn);     // 0x806095E0: missing in the SDK header
-
 int lbl_8087EE80;                  // 0x8087EE80: a read of nw4r::snd::DvdSoundArchive has ended
 int lbl_8087EE84;                  // 0x8087EE84: its result
 unsigned int* lbl_8087EE88;        // 0x8087EE88: one bit for each sound that has the third column of the table

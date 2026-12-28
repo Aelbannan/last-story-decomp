@@ -3,12 +3,10 @@
 #include "atn/Crc.h"
 
 #include <exception>
+#include <extras.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-
-extern "C" char* strupr(char* str);                       // changes the text to upper case
-extern "C" char* itoa(int value, char* text, int base);  // itoa
 
 namespace boost {
 

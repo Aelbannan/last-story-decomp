@@ -1,17 +1,10 @@
+#include "revoex/net_md5.h"
+
 #include <revolution/OS.h>
 #include <string.h>
 
 // MD5. All names are descriptive.
 
-typedef struct MD5Context {
-    u32 state[4];   // +0x00
-    u64 count;      // +0x10, bytes
-    u8 buffer[64];  // +0x18
-} MD5Context;
-
-void NETMD5Init(MD5Context* context);
-void NETMD5Update(MD5Context* context, const void* data, u32 size);
-void NETMD5GetDigest(MD5Context* context, u8* digest);
 void ProcessBlock(MD5Context* context);
 
 #define F(x, y, z) (((x) & (y)) | ((z) & ~(x)))

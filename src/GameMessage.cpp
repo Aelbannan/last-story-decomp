@@ -9,10 +9,9 @@
 #include "db/Item.h"
 #include "db/TreasureTable.h"
 
+#include <extras.h>
 #include <string.h>
 #include <wchar.h>
-
-extern "C" wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
 
 enum { ITEM_MONEY = 10004, ITEM_MONEY_2 = 10009 };
 

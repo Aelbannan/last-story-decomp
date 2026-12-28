@@ -359,20 +359,20 @@ int NHTTPSetProxyDefault(NHTTPRequest* handle) {
     NHTTPContext* context = NHTTPi_GetSystemInfoP();
     NHTTPRequest* request = NHTTPi_GetRequest(NHTTPi_GetMutexInfoP(context), handle);
     NHTTPBgnEndInfo* info = NHTTPi_GetBgnEndInfoP(context);
-    NCDProxyConfig* proxy = request->isHttps ? &info->ipConfig.httpsProxy : &info->ipConfig.httpProxy;
+    NCDProxyConfig* proxy = request->isHttps ? &info->ipConfig.mProxy.mHttps : &info->ipConfig.mProxy.mHttp;
 
-    if (proxy->isUsed == 1) {
+    if (proxy->mIsUsed == 1) {
         const char* user = NULL;
         const char* password = NULL;
         int result;
 
-        if (proxy->hasUser == 1) {
-            user = proxy->user;
-            password = proxy->password;
+        if (proxy->mHasUser == 1) {
+            user = proxy->mUser;
+            password = proxy->mPassword;
         }
-        OSReport("Using proxy server %s:%d (%s/%s).\n", proxy->host, proxy->port, user != NULL ? user : "[no-auth]",
+        OSReport("Using proxy server %s:%d (%s/%s).\n", proxy->mHost, proxy->mPort, user != NULL ? user : "[no-auth]",
                  password != NULL ? password : "[no-auth]");
-        result = NHTTPSetProxy(request, proxy->host, proxy->port, user, password);
+        result = NHTTPSetProxy(request, proxy->mHost, proxy->mPort, user, password);
         if (result < 0) {
             OSReport("NHTTPSetProxy failed.(%d)\n", result);
             OSPanic("d_nhttp.c", 988, "NHTTPSetProxy");

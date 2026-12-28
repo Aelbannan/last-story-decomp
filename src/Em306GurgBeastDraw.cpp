@@ -26,12 +26,6 @@
 
 static const float PI = 3.1415927f;
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Moves a sphere and returns what stops it.
-// Looks at a node of a model.
-}
-
 // The left stick gives the direction seen from the camera.
 inline void Em306GurgBeast::ControlByPad() {
     atn::Vector3 rotation;

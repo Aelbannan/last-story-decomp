@@ -14,8 +14,7 @@
 #include "atn/Pad.h"
 #include "atn/SequenceControl.h"
 #include "atn/Task.h"
-
-extern atn::Task* lbl_8087F530;  // parent of the tasks that always exist
+#include "main.h"
 
 ResetShutdown* ResetShutdown::instance_;
 

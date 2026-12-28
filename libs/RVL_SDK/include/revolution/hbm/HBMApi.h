@@ -17,6 +17,7 @@ void HBMUpdateSound();
 
 HBMSelectBtnNum HBMCalc(const HBMControllerData* pController);
 void HBMDraw();
+int HBMGetSelectBtnNum(void);
 
 void HBMSetAdjustFlag(BOOL flag);
 void HBMStartBlackOut();

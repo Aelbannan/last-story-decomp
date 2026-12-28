@@ -19,6 +19,8 @@
 #include <stdexcept>
 #include <typeinfo>
 
+#include <boost/mpl/bool.hpp>
+
 namespace boost {
 
 template <typename T>
@@ -41,11 +43,6 @@ template <>
 struct is_integral<int> {
     enum { value = true };
 };
-
-namespace mpl {
-template <bool C>
-struct bool_ {};
-}  // namespace mpl
 
 class bad_function_call : public std::runtime_error {
 public:

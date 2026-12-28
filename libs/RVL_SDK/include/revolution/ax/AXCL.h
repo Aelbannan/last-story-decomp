@@ -31,6 +31,7 @@ u16 AXGetAuxAReturnVolume(void);
 u16 AXGetAuxBReturnVolume(void);
 u16 AXGetAuxCReturnVolume(void);
 void AXSetMasterVolume(u16 volume);
+void AXSetCompressor(BOOL enable);
 void AXSetAuxAReturnVolume(u16 volume);
 void AXSetAuxBReturnVolume(u16 volume);
 void AXSetAuxCReturnVolume(u16 volume);

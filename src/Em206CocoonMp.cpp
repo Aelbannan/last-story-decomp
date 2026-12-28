@@ -39,7 +39,7 @@ struct DamageSphereNode {
     const char* mEnd;
     const char* mMaterial;
     int mUnk0C;
-    int mUnk10;
+    int mFlag;  // local flag that is set when the player aims at the sphere
     float mRadius;
     int mUnk18;
 };

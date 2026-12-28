@@ -24,10 +24,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-}
-
 inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vector3& position, float& angle) {
     if (target == 0) {
         return;

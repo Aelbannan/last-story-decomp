@@ -1,30 +1,9 @@
 #include "revoex/NHTTPPrivate.h"
 
+#include <revolution/SSL.h>
+
 // Requests, the received header and the sockets of the NHTTP library. The name of the file is descriptive;
 // no border between the parts is proven.
-
-// Socket library, no names are known.
-int fn_806A37F4(int domain, int type, int protocol);
-int SOClose(int socket);
-int SOConnect(int socket, const NHTTPSocketAddress* address);
-int SORecv(int socket, char* buffer, int size, int flags);
-int SOSend(int socket, const char* data, int size, int flags);
-int SOShutdown(int socket, int how);
-int SOGetAddrInfo(const char* host, const char* service, const NHTTPAddressInfo* hints, NHTTPAddressInfo** result);
-void SOFreeAddrInfo(NHTTPAddressInfo* info);
-int SOSetSockOpt(int socket, int level, int option, const int* value, int size);
-u16 SOHtoNs(u16 value);
-
-int SSLNew(u32 verifyOption, const char* host);
-int SSLConnect(int ssl, int socket);
-int SSLDoHandshake(int ssl);
-int SSLRead(int ssl, char* buffer, int size);
-int SSLWrite(int ssl, const char* data, int size);
-int SSLShutdown(int ssl);
-int SSLSetClientCert(int ssl, const u8* certificate, int certificateSize, const u8* key, int keySize);
-int SSLSetRootCA(int ssl, const u8* rootCa, int size);
-int SSLSetBuiltinRootCA(int ssl, int id);
-int SSLSetBuiltinClientCert(int ssl, int id);
 
 #define HEADER_SIZE 0x400
 #define BLOCK_SIZE 0x200
@@ -634,7 +613,7 @@ int NHTTPi_SocCheckKeepAlive(int socket) {
 
 // 0x8069BF0C: makes a socket
 int NHTTPi_SocOpen(NHTTPRequest* request) {
-    int socket = fn_806A37F4(2, 1, 0);
+    int socket = fn_806A37F4(SO_PF_INET, SO_SOCK_STREAM, 0);
     int receiveSize = 0;
     int sendSize = 0;
 
@@ -642,13 +621,13 @@ int NHTTPi_SocOpen(NHTTPRequest* request) {
         receiveSize = request->receiveBufferSize;
     }
     if (socket >= 0 && receiveSize != 0) {
-        SOSetSockOpt(socket, 0xFFFF, 0x1002, &receiveSize, sizeof(receiveSize));
+        SOSetSockOpt(socket, SO_SOL_SOCKET, SO_SO_RCVBUF, &receiveSize, sizeof(receiveSize));
     }
     if (request != NULL) {
         sendSize = request->sendBufferSize;
     }
     if (socket >= 0 && sendSize != 0) {
-        SOSetSockOpt(socket, 0xFFFF, 0x1001, &sendSize, sizeof(sendSize));
+        SOSetSockOpt(socket, SO_SOL_SOCKET, SO_SO_SNDBUF, &sendSize, sizeof(sendSize));
     }
     return socket;
 }
@@ -667,12 +646,12 @@ int NHTTPi_SocClose(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket
 // 0x8069C04C
 int NHTTPi_SocConnect(NHTTPBgnEndInfo* info, NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int socket, u32 address,
                 int port) {
-    NHTTPSocketAddress socketAddress;
+    SOSockAddrIn socketAddress;
 
-    socketAddress.length = sizeof(socketAddress);
-    socketAddress.family = 2;
+    socketAddress.len = sizeof(socketAddress);
+    socketAddress.family = SO_PF_INET;
     socketAddress.port = SOHtoNs(port);
-    socketAddress.address = address;
+    socketAddress.addr.addr = address;
     if (SOConnect(socket, &socketAddress) < 0) {
         int result = -1001;
 
@@ -901,10 +880,10 @@ void NHTTPi_SocCancel(NHTTPMutexInfo* mutexInfo, NHTTPRequest* request, int sock
 // 0x8069C73C: address of a host, 0 if it is not found
 u32 NHTTPi_resolveHostname(NHTTPRequest* request, const char* host) {
     u32 address = 0;
-    NHTTPAddressInfo* info;
+    SOAddrInfo* info;
 
     if (SOGetAddrInfo(host, NULL, NULL, &info) == 0) {
-        NHTTPi_memcpy((char*)&address, (char*)&info->address->address, sizeof(address));
+        NHTTPi_memcpy((char*)&address, (char*)&((SOSockAddrIn*)info->addr)->addr, sizeof(address));
         SOFreeAddrInfo(info);
     } else {
         address = 0;

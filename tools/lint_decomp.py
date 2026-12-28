@@ -247,7 +247,7 @@ _APPROVED_LINES = {
         r"^(?:\s+asm \{"
         r"|\s+register (?:u32|u8\*|const u8\*) \w+(?: = [^;]+)?;"
         r"|static inline void FillSmall\(u8\* dst, register u32 value, u32 size\) \{"
-        r"|u8\* NETMemSet\(u8\* to, register u32 value, u32 size\) \{)\s*$"
+        r"|void\* NETMemSet\(void\* dst, register u32 value, u32 size\) \{)\s*$"
     ),
     # Reading the keys of an animation curve: OSSetGQR6 sets the scale at 0x80472050 and the values are read with psq_l and
     # GQR6 in 0x8047202C and 0x80471FD0, which no C++ makes.

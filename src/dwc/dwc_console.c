@@ -1,19 +1,13 @@
 #include "dwc/dwc_console.h"
 
 #include "dwc/dwc_common.h"
+#include "revoex/NWC24UserId.h"
 
 #include <revolution/OS.h>
+#include <revolution/VF/VFInternal.h>
 
 #define WORK_SIZE 0x4000
 #define CODE_WORK_SIZE 0x8000
-
-// State of the VF library: 1 if the game has started it already.
-int VFIsAvailable(void);
-void VFInitEx(void* work, u32 size);
-void VFFinalize(void);
-
-// Friend code of the console. Returns 0 if it could be read.
-int NWC24GetMyUserId(u64* code);
 
 static BOOL sRead;
 static u64 sFriendCode;
@@ -24,7 +18,7 @@ u64 DWCi_Np_GetConsoleId(void) {
     void* work;
 
     if (!sRead) {
-        state = VFIsAvailable();
+        state = VFIsAvailable();  // 1 if the game has started the library already
         buffer = DWC_AllocEx(3, WORK_SIZE, 32);
         work = DWC_AllocEx(3, CODE_WORK_SIZE, 32);
         sRead = TRUE;
@@ -33,7 +27,7 @@ u64 DWCi_Np_GetConsoleId(void) {
             VFInitEx(work, CODE_WORK_SIZE);
         }
 
-        if (NWC24GetMyUserId(&sFriendCode) == 0) {
+        if (NWC24GetMyUserId(&sFriendCode) == NWC24_OK) {
             DWC_Printf(DWC_UTIL, " get console friend code = %016lld\n", sFriendCode);
         } else {
             DWC_Printf(DWC_UTIL, " failed to get console friend code.\n");

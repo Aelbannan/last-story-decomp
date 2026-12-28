@@ -10,8 +10,6 @@ enum {
     LIST_REMOVE = 4
 };
 
-void OSWakeupMutexQueue(OSMutexQueue* queue);
-
 typedef struct NHTTPWaitInfo {
     BOOL isInitialized;      // +0x00
     OSMutex mutex;           // +0x04

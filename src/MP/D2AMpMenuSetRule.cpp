@@ -30,16 +30,6 @@ inline atn::Pad* GetMenuPad() {
     return atn::Pad::instance_;
 }
 
-extern "C" {
-// Task and layout helpers
-// GetFontSizeUnicode__Q23atn4FontFfPCwbif
-
-// Input (repeat and press) and menu sounds
-
-// MenuCommonTask
-
-}
-
 namespace MP {
 
 static const int sTimeLimits[4] = {1, 3, 5, 10};  // minutes

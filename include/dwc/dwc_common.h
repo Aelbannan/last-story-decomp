@@ -72,7 +72,6 @@ u32 DWCi_GetGamecode(void);
 void* DWC_Alloc(int kind, u32 size);
 void* DWC_AllocEx(int kind, u32 size, int align);
 void DWC_Free(int kind, void* buffer, u32 size);
-void DWCi_GsFree(void* buffer);
 
 // Base 64: length of the encoded text or -1.
 int DWC_Base64Encode(const void* src, u32 srcSize, char* dst, u32 dstSize);

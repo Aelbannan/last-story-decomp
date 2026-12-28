@@ -19,12 +19,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Sets three colors of a material.
-// Looks at a node of a model.
-}
-
 inline void Em201ZanGurg::StartMotion(int motionNo, int loop) {
     mModel.mUnk34C = 1;
     mModel.mMotionSets[0].mUnk20 = 1.0f;

@@ -14,6 +14,7 @@ void PSQUATScale(const Quaternion* in, Quaternion* out, f32 scale);
 f32 PSQUATDotProduct(const Quaternion* a, const Quaternion* b);
 void PSQUATNormalize(const Quaternion* in, Quaternion* out);
 void PSQUATInverse(const Quaternion* in, Quaternion* out);
+void C_QUATRotAxisRad(Quaternion* quat, const Vec* axis, f32 rad);
 void C_QUATMtx(Quaternion* quat, const Mtx mtx);
 void C_QUATLerp(const Quaternion* a, const Quaternion* b, Quaternion* out,
                 f32 t);

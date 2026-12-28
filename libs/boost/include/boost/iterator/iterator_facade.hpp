@@ -1,6 +1,8 @@
 #ifndef BOOST_ITERATOR_FACADE_23022003THW_HPP
 #define BOOST_ITERATOR_FACADE_23022003THW_HPP
 
+#include <boost/type_traits/is_convertible.hpp>
+
 namespace boost {
 
 template <class I, class V, class R>
@@ -18,8 +20,12 @@ public:
         f.increment();
     }
     template <class Facade1, class Facade2>
-    static bool equal(const Facade1& f1, const Facade2& f2) {
+    static bool equal(const Facade1& f1, const Facade2& f2, mpl::true_) {
         return f1.equal(f2);
+    }
+    template <class Facade1, class Facade2>
+    static bool equal(const Facade1& f1, const Facade2& f2, mpl::false_) {
+        return f2.equal(f1);
     }
     template <class I, class V, class R>
     static I& derived(iterator_facade<I, V, R>& facade) {
@@ -59,12 +65,14 @@ inline I operator++(iterator_facade<I, V, R>& i, int) {
 
 template <class I1, class V1, class R1, class I2, class V2, class R2>
 inline bool operator==(const iterator_facade<I1, V1, R1>& lhs, const iterator_facade<I2, V2, R2>& rhs) {
-    return iterator_core_access::equal(*static_cast<const I1*>(&lhs), *static_cast<const I2*>(&rhs));
+    return iterator_core_access::equal(*static_cast<const I1*>(&lhs), *static_cast<const I2*>(&rhs),
+                                       is_convertible<I2, I1>());
 }
 
 template <class I1, class V1, class R1, class I2, class V2, class R2>
 inline bool operator!=(const iterator_facade<I1, V1, R1>& lhs, const iterator_facade<I2, V2, R2>& rhs) {
-    return !iterator_core_access::equal(*static_cast<const I1*>(&lhs), *static_cast<const I2*>(&rhs));
+    return !iterator_core_access::equal(*static_cast<const I1*>(&lhs), *static_cast<const I2*>(&rhs),
+                                       is_convertible<I2, I1>());
 }
 
 }  // namespace boost

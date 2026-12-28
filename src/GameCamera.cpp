@@ -31,9 +31,6 @@
 #include "MP/Manager2.h"
 #include "chr/ControlMagic.h"
 
-extern "C" {
-}
-
 // The next two are inlined where the camera collides; the names are descriptive.
 static inline bool HasCeiling() {
     return GameTask::instance_ && GameTask::instance_->GetCurrentMap() && GameTask::instance_->GetCurrentMap()->mUnk0EC;

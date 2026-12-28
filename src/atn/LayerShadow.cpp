@@ -17,10 +17,6 @@
 #include <string.h>
 #include <types.h>
 
-extern "C" {
-extern unsigned char lbl_8087EFB0;
-}
-
 namespace atn {
 
 LayerShadow::LayerShadow() : Layer3D("Shadow", -1, -1, 1) {}

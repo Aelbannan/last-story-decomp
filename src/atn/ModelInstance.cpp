@@ -9,12 +9,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 
-extern "C" {
 atn::Matrix3x4* lbl_8087EF40;  // 0x8087EF40: 256 matrices, shared by all instances
-void fn_8009F444(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
-void fn_8009F448(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
-void fn_8009F4AC(atn::ModelInstance* pInstance, atn::ModelBase* pModel);
-}  // extern "C"
 
 namespace atn {
 
@@ -206,43 +201,39 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& matrix) {
     }
 }
 
-}  // namespace atn
-
-extern "C" void fn_8009F444(atn::ModelInstance* pInstance, atn::ModelBase* pModel) {
-    fn_8009F4AC(pInstance, pModel);
+void ModelInstance::fn_8009F444(ModelInstance* pInstance, ModelBase* pModel) {
+    pInstance->fn_8009F4AC(pModel);
 }
 
 // Inlined in 0x8009F448 (register use), like 0x8009F444 calls 0x8009F4AC. The name is descriptive.
-inline void atn::ModelInstance::RestoreNodeMatrices(ModelBase* pModel) {
+inline void ModelInstance::RestoreNodeMatrices(ModelBase* pModel) {
     Matrix3x4* nodeMtx = pModel->mUnk008.mNodeMtx.GetData();
     for (int i = 0; i < pModel->mUnk008.mNodeMtx.size(); i++) {
         nodeMtx[i] = lbl_8087EF40[i];
     }
 }
 
-extern "C" void fn_8009F448(atn::ModelInstance* pInstance, atn::ModelBase* pModel) {
+void ModelInstance::fn_8009F448(ModelInstance* pInstance, ModelBase* pModel) {
     pInstance->RestoreNodeMatrices(pModel);
 }
 
-extern "C" void fn_8009F4AC(atn::ModelInstance* pInstance, atn::ModelBase* pModel) {
-    atn::Matrix3x4 mtx = pInstance->mMtx;
-    if ((pInstance->mAttributes & atn::ModelBase::ATTRIBUTE_400) == atn::ModelBase::ATTRIBUTE_400 &&
-        atn::RenderManager::instance_->mKind == 4) {
-        mtx = atn::RenderManager::instance_->mScene->mUnk124 * mtx;
+void ModelInstance::fn_8009F4AC(ModelBase* pModel) {
+    Matrix3x4 mtx = mMtx;
+    if ((mAttributes & ModelBase::ATTRIBUTE_400) == ModelBase::ATTRIBUTE_400 &&
+        RenderManager::instance_->mKind == 4) {
+        mtx = RenderManager::instance_->mScene->mUnk124 * mtx;
     }
-    atn::Matrix3x4* nodeMtx = &pModel->mUnk008.mNodeMtx[0];
+    Matrix3x4* nodeMtx = &pModel->mUnk008.mNodeMtx[0];
     for (int i = 0; i < pModel->mUnk008.mNodeMtx.size(); i++) {
         lbl_8087EF40[i] = nodeMtx[i];
-        nodeMtx[i] = pInstance->mUnk80 != 0 ? pInstance->mUnk80[i] : mtx * nodeMtx[i];
+        nodeMtx[i] = mUnk80 != 0 ? mUnk80[i] : mtx * nodeMtx[i];
     }
-    pModel->fn_80091684(atn::RenderManager::instance_->mCamera.mViewMtx,
+    pModel->fn_80091684(RenderManager::instance_->mCamera.mViewMtx,
                         pModel->mLod[pModel->mUnk008.mLodNo].mUnk10.GetData());
-    if (pModel == &pInstance->mEntry->mModel && pInstance->mLightMap != 0) {
-        pModel->fn_800954DC(pInstance->mLightMap, pInstance->mUnk74, pInstance->mUnk70);
+    if (pModel == &mEntry->mModel && mLightMap != 0) {
+        pModel->fn_800954DC(mLightMap, mUnk74, mUnk70);
     }
 }
-
-namespace atn {
 
 int ModelInstance::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
     return 1;

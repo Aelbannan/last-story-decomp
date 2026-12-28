@@ -7,8 +7,6 @@
 
 #include <string.h>
 
-extern char StatsServerHostname[64];
-
 static u32 sGameCode;
 static BOOL sIsInitialized;
 

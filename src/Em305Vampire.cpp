@@ -21,11 +21,6 @@
 #include "gmk/ScriptParam.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Finds what a sphere that moves from position by velocity hits first.
-}
-
 static inline atn::Vector3 Rotate(const atn::Matrix3x4& matrix, const atn::Vector3& v) {
     atn::Vector3 result(v);
     PSMTXMultVec(matrix.m, (const Vec*)&result, (Vec*)&result);

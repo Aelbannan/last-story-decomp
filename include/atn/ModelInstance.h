@@ -70,6 +70,10 @@ public:
     void BeginRender(ModelBase* pModel);
     void EndRender(ModelBase* pModel);
     void RenderModel(ModelBase* pModel, RenderManager* pParam);
+    // The callbacks of the SwapParamPack that BeginRender gives to the shared model.
+    static void fn_8009F444(ModelInstance* pInstance, ModelBase* pModel);  // 0x8009F444: calls 0x8009F4AC
+    static void fn_8009F448(ModelInstance* pInstance, ModelBase* pModel);  // 0x8009F448: restores the node matrices
+    void fn_8009F4AC(ModelBase* pModel);  // 0x8009F4AC: saves the node matrices, sets those of the instance
     // Copies the saved node matrices back to the model; inlined in 0x8009F448. The name is descriptive.
     void RestoreNodeMatrices(ModelBase* pModel);
 

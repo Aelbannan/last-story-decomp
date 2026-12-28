@@ -39,10 +39,6 @@
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-}
-
 // Nodes and radius of one damage sphere. The names are descriptive.
 struct DamageSphereNode {
     const char* mStart;

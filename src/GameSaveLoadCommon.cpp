@@ -12,10 +12,6 @@
 #include <stdio.h>
 #include <string.h>
 
-extern int lbl_8087DCC8;  // 1 after a save to another slot
-extern int lbl_8087DCCC;  // 1 after a save to slot 0
-extern int lbl_8087F434;
-
 // The save file: 32 bytes, the slots, then the data of the system. The names are descriptive.
 enum {
     SLOT_MAX = 17,

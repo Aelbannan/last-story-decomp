@@ -1,6 +1,7 @@
 #include "dwc/dwc_gamestats.h"
 
 #include "dwc/dwc_auth_interface.h"
+#include "dwc/dwc_alloc.h"
 #include "dwc/dwc_common.h"
 #include "dwc/dwc_hash.h"
 #include "dwc/dwc_http.h"

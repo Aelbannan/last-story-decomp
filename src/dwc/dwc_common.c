@@ -1,15 +1,13 @@
 #include "dwc/dwc_common.h"
 
 #include "dwc/dwc_random.h"
+#include "revoex/net_startup.h"
 
 #include <revolution/OS.h>
 #include <stdio.h>
 #include <string.h>
 
 #define KEY_VALUE_MAX 0x1000
-
-// Hardware address of the console (6 bytes).
-void NETGetWirelessMacAddress(u8* address);
 
 static DWCRandContext sRandContext;
 

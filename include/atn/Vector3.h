@@ -2,13 +2,7 @@
 #ifndef ATN_VECTOR3_H
 #define ATN_VECTOR3_H
 
-struct Vec;
-
-extern "C" void PSVECNormalize(const Vec* src, Vec* dst);
-extern "C" float PSVECSquareMag(const Vec* v);
-extern "C" float PSVECMag(const Vec* v);
-extern "C" float PSVECDotProduct(const Vec* a, const Vec* b);
-extern "C" void PSVECCrossProduct(const Vec* a, const Vec* b, Vec* prod);
+#include <revolution/MTX.h>
 
 namespace atn {
 

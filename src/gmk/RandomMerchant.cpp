@@ -16,14 +16,11 @@
 #include "db/Database.h"
 #include "db/RandomItemTable.h"
 
+#include <extras.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
-
-extern "C" {
-wchar_t* fn_8068B2A0(int value, wchar_t* text, int radix);
-}
 
 namespace gmk {
 

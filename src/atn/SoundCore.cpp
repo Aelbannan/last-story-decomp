@@ -9,13 +9,6 @@
 #include <nw4r/snd/snd_WaveSoundHandle.h>
 #include <stdio.h>
 
-// Functions of the library that its headers do not declare or have as private.
-extern "C" {
-int detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo(
-    nw4r::snd::SoundStartable* startable, nw4r::snd::SoundHandle* handle, u32 id,
-    const nw4r::snd::SoundStartable::StartInfo* info);
-}
-
 namespace atn {
 
 namespace {
@@ -106,9 +99,7 @@ inline nw4r::snd::SoundStartable::StartResult Sound3dActor::PrepareSound(nw4r::s
     info.startOffset = GetStartOffset();
     info.enableFlag |= nw4r::snd::SoundStartable::StartInfo::ENABLE_START_OFFSET;
     info.startOffsetType = nw4r::snd::SoundStartable::StartInfo::START_OFFSET_TYPE_MILLISEC;
-    return (nw4r::snd::SoundStartable::StartResult)
-        detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPCQ44nw4r3snd14SoundStartable9StartInfo(
-            &mActor, handle, sound - 1, &info);
+    return mActor.detail_PrepareSound(handle, sound - 1, &info);
 }
 
 SoundCore::SoundCore()

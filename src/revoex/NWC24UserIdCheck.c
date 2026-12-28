@@ -1,4 +1,4 @@
-#include <revolution/NWC24.h>
+#include "revoex/NWC24UserId.h"
 
 // Check of the friend code of the console. The name of the file is descriptive; the published SDK source has the
 // functions as NWC24iCheckUserIdCRC and getUnScrambleId.

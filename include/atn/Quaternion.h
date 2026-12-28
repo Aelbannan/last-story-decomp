@@ -7,10 +7,6 @@
 #include <nw4r/math/math_triangular.h>
 #include <revolution/MTX.h>
 
-// Not in the SDK header.
-extern "C" void C_QUATRotAxisRad(Quaternion* q, const Vec* axis, f32 rad);
-extern "C" void C_QUATSlerp(const Quaternion* p, const Quaternion* q, Quaternion* r, f32 t);
-
 namespace atn {
 
 // sizeof 0x10: MotionBuffer keeps one between two Vector3 (0x800A08E0). The name is from the RSO.

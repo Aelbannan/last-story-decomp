@@ -1,14 +1,12 @@
+#include "revoex/net_startup.h"
+
+#include "ncdsystem.h"
+
 #include <revolution/OS.h>
 
 // Error codes of the network start of the RevoEX net library. The name of the file is descriptive.
 
-s32 fn_80698088(void);
-s32 NCDiGetEnabledConfigList(u32* a, u32* b, u32* c);
-s32 NETiGetConnectionTypeFromConfigList(u32 a, u32 b, u32 c);
-s32 NETGetStartupErrorCode(s32 error);
 s32 GetStartupErrorCode(s32 error, s32 code);
-const char* NETGetRexPPCVersionPrintable(void);
-s32 NETGetWirelessMacAddress(void);
 
 static inline s32 GetFirstBit(u32 value) {
     s32 i;
@@ -105,6 +103,6 @@ const char* NETGetRexPPCVersionPrintable(void) {
 }
 
 // 0x80698A28
-s32 NETGetWirelessMacAddress(void) {
-    return fn_80698088();
+s32 NETGetWirelessMacAddress(u8* address) {
+    return fn_80698088(address);
 }

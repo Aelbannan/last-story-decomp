@@ -6,14 +6,9 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/MemoryManager.h"
 
+#include <revolution/NAND.h>
 #include <stdio.h>
 #include <string.h>
-
-// Functions of the NAND library that its headers do not declare yet.
-extern "C" {
-s32 NANDChangeDir(const char* path);
-s32 NANDCreateDir(const char* path, u8 perm, u8 attr);
-}
 
 namespace atn {
 

@@ -24,21 +24,16 @@
 #include "atn/SoundManager.h"
 #include "atn/VideoTHP.h"
 #include "atn/WiiPad.h"
+#include "main.h"
 
 #include <revolution/GX.h>
 #include <revolution/MTX.h>
 #include <revolution/dvd/dvd.h>
 #include <revolution/dvd/dvdfatal.h>
 
-// Missing in dvd.h of libs/.
-extern "C" s32 __DVDGetDriveStatus(void);
-
 // Sizes of the font of the console with its header. Missing in OSFont.h of libs/.
 #define OS_FONT_SIZE_ANSI (288 + 131072)
 #define OS_FONT_SIZE_SJIS (3840 + 1179648)
-
-// Instance of another class. The original name is unknown.
-extern atn::Task* lbl_8087F530;  // parent of the tasks that always exist
 
 ErrorManager* ErrorManager::instance_;
 

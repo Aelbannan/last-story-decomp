@@ -21,9 +21,6 @@
 #include "atn/RenderManager.h"
 #include "atn/SE.h"
 
-extern int lbl_8087DCCC;
-extern int lbl_8087F434;
-
 GameOverTask* lbl_8087F440;
 
 namespace {

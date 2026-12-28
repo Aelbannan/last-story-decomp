@@ -2,8 +2,6 @@
 #ifndef ATN_STATIC_DEQUE_H
 #define ATN_STATIC_DEQUE_H
 
-#include <boost/iterator/iterator_facade.hpp>
-
 #include "atn/static_vector.h"
 
 namespace atn {
@@ -14,34 +12,48 @@ namespace atn {
 template <typename T, int N>
 class static_deque : public static_container<T, N> {
 public:
-    // Inlined in BattleTask::LoopExecute (0x800F3EF4) and 0x8047EA34, where the code shows the casts of the facade.
-    // The position is in a base class: BattleTask::Draw (0x800F5314) keeps the copy that `it++` makes. The name of the
-    // base class is descriptive.
-    template <typename Derived, typename U>
-    class iterator_base : public boost::iterator_facade<Derived, U> {
+    // Two classes as in the deque of the Microsoft standard library (Dinkumware): the position is in const_iterator, and the
+    // operators of iterator go through a pointer to that base class. The game shows it: the size is read again on each pass
+    // of the loops in BattleTask::LoopExecute (0x800F3EF4), BattleTask::Draw (0x800F5314) and Event::Manager::Play
+    // (0x8047EA34), Draw keeps the copy that `it++` makes, and only `!(a == b)` gives its registers.
+    class const_iterator {
     public:
-        // Hides the operator of the facade. Inferred from the registers of BattleTask::Draw (0x800F5314) only.
-        U* operator->() const { return &static_cast<const Derived*>(this)->dereference(); }
+        const_iterator(const static_deque* deque, unsigned int index) : mDeque(deque), mIndex(index) {}
+
+        const T& operator*() const { return (*mDeque)[mIndex]; }
+        const T* operator->() const { return &**this; }
+        const_iterator& operator++() {
+            ++mIndex;
+            return *this;
+        }
+        const_iterator operator++(int) {
+            const_iterator result = *this;
+            ++*this;
+            return result;
+        }
+        bool operator==(const const_iterator& other) const { return mIndex == other.mIndex; }
+        bool operator!=(const const_iterator& other) const { return !(*this == other); }
 
     protected:
-        iterator_base(static_deque* deque, unsigned int index) : mDeque(deque), mIndex(index) {}
-
-        friend class boost::iterator_core_access;
         friend class static_deque;
-        U& dereference() const { return (*mDeque)[mIndex]; }
-        void increment() { ++mIndex; }
-        bool equal(const iterator_base& other) const { return mIndex == other.mIndex; }
-
-        static_deque* mDeque;
+        const static_deque* mDeque;
         unsigned int mIndex;
     };
-    class iterator : public iterator_base<iterator, T> {
+    class iterator : public const_iterator {
     public:
-        iterator(static_deque* deque, unsigned int index) : iterator_base<iterator, T>(deque, index) {}
+        iterator(static_deque* deque, unsigned int index) : const_iterator(deque, index) {}
 
-    private:
-        friend class boost::iterator_core_access;
-        friend class static_deque;
+        T& operator*() const { return const_cast<T&>(**static_cast<const const_iterator*>(this)); }
+        T* operator->() const { return &**this; }
+        iterator& operator++() {
+            ++*static_cast<const_iterator*>(this);
+            return *this;
+        }
+        iterator operator++(int) {
+            iterator result = *this;
+            ++*this;
+            return result;
+        }
     };
 
     static_deque() : mHead(0) {}
@@ -49,6 +61,7 @@ public:
     iterator begin() { return iterator(this, 0); }
     iterator end() { return iterator(this, mSize); }
     T& operator[](unsigned int index) { return mItems[(mHead + index) % N]; }
+    const T& operator[](unsigned int index) const { return mItems[(mHead + index) % N]; }
 
     bool full() const { return mSize >= N; }
 

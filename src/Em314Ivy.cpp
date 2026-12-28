@@ -24,13 +24,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Functions without a declaration in the shared headers; the names are unknown.
-extern "C" {
-// Draws a circle on the ground.
-// Plays an effect by its number.
-// Starts chr::ControlCaught.
-}
-
 // Action after it was hit: it hides at once if it holds nobody that has to be thrown away.
 inline int Em314Ivy::GetReleaseMode() const {
     if (mUnk14E4 == 0 || (mUnk14E4->IsUnkD() && mRandomPosition)) {

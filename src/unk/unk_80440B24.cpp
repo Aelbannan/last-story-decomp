@@ -1,6 +1,7 @@
 #include "HomeButtonMenuUtil.h"
 
 #include <revolution/GX.h>
+#include <revolution/HBM.h>
 #include <revolution/MTX.h>
 #include <revolution/SC.h>
 #include <revolution/VI.h>
@@ -14,9 +15,6 @@
 #include "atn/MatrixUtil.h"
 #include "atn/MemoryManager.h"
 #include "atn/WiiPad.h"
-
-// Missing in HBMApi.h.
-extern "C" int HBMGetSelectBtnNum(void);
 
 // The names of all functions and constants of this file are unknown or descriptive.
 

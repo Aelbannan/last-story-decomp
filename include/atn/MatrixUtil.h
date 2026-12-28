@@ -16,9 +16,6 @@
 #include <revolution/mtx/quat.h>
 #include <string.h>
 
-// Not declared in revolution/MTX.h.
-extern "C" void PSMTX44MultVec(const Mtx44 mtx, const Vec* src, Vec* dst);
-
 // From nw4r/math/math_triangular.h; an angle of 256 is a full turn.
 namespace nw4r {
 namespace math {

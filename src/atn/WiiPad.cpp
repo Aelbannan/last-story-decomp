@@ -9,13 +9,6 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/MemoryManager.h"
 
-
-extern "C" {
-// Not in the SDK headers here.
-void WPADResetAutoSleepTimeCount(s32 channel);
-s32 WPADGetInfo(s32 channel, WPADInfo* info);
-}
-
 namespace atn {
 
 WiiPad* WiiPad::instance_;
