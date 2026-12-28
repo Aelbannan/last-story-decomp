@@ -404,7 +404,7 @@ void fn_8009C84C(const Material* material) {
     const MaterialChunk* chunk = shader->mChunk;
     for (int i = 0; i < chunk->mIndMatrixNum; i++) {
         MaterialChunk::IndStage stage = chunk->mIndStages[i];
-        const Shader::Slot& slot = material->GetShader()->mSlots[shader->mSlotNo[stage.mTexture]];
+        const Shader::Slot& slot = material->GetShader()->mSlots.GetData()[shader->mSlotNo[stage.mTexture]];
         int index = 0;
         const MaterialTexture* texture = FindTexture(material, slot, index);
         Matrix3x4 matrix;

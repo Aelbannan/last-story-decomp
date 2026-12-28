@@ -18,22 +18,23 @@ void NHTTPi_InitBgnEndInfo(NHTTPBgnEndInfo* info) {
     info->sslCallback = NULL;
 }
 
+// The two functions follow the public decompilation yannicksuter/mscharged-decomp (CC0).
 // 0x8069A100
 void* NHTTPi_alloc(u32 size, int align) {
-    NHTTPContext* context = NHTTPi_GetSystemInfoP();
+    NHTTPBgnEndInfo* info = &NHTTPi_GetSystemInfoP()->bgnEndInfo;
 
-    if (context->bgnEndInfo.alloc) {
-        return context->bgnEndInfo.alloc(size, align);
+    if (info->alloc != NULL) {
+        return info->alloc(size, align);
     }
     return NULL;
 }
 
 // 0x8069A15C
 void NHTTPi_free(void* block) {
-    NHTTPContext* context = NHTTPi_GetSystemInfoP();
+    NHTTPBgnEndInfo* info = &NHTTPi_GetSystemInfoP()->bgnEndInfo;
 
-    if (context->bgnEndInfo.free) {
-        context->bgnEndInfo.free(block);
+    if (info->free != NULL) {
+        info->free(block);
     }
 }
 
@@ -61,9 +62,7 @@ BOOL NHTTPi_Startup(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc f
     NHTTPMutexInfo* mutexInfo = NHTTPi_GetMutexInfoP(context);
     NHTTPThreadInfo* threadInfo = NHTTPi_GetThreadInfoP(context);
     int result;
-    NHTTPContext* libContext;
 
-    stack = NULL;
     info->alloc = alloc;
     info->free = free;
     info->error = NHTTP_ERROR_NONE;
@@ -74,12 +73,9 @@ BOOL NHTTPi_Startup(NHTTPContext* context, NHTTPAllocFunc alloc, NHTTPFreeFunc f
     NHTTPi_initLockReqList(mutexInfo);
     NHTTPi_InitConnectionList();
     info->socket = -1;
-    libContext = NHTTPi_GetSystemInfoP();
-    if (libContext->bgnEndInfo.alloc) {
-        stack = (u8*)libContext->bgnEndInfo.alloc(0x2000, 8);
-    }
+    stack = NHTTPi_alloc(0x2000, 8);
     info->threadStack = stack;
-    if (!stack) {
+    if (stack == NULL) {
         info->error = NHTTP_ERROR_ALLOC;
         NHTTPi_exitLockReqList();
         return FALSE;

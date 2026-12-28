@@ -93,6 +93,7 @@ typedef struct DWCNNInfo {
 } DWCNNInfo;
 
 #define DWC_COMMAND_DATA_MAX 32 // words
+#define DWC_MATCH_INDEX_MAX 64
 
 // Last command that may have to be sent again, 0x98 bytes
 typedef struct DWCLastCommand {
@@ -176,7 +177,7 @@ typedef struct DWCMatchControl {
     /* 0x790 */ s64 mCancelSynTime;
     /* 0x798 */ s64 mWaitCloseTime;
     /* 0x7A0 */ s64 mPollingTime;
-    /* 0x7A8 */ int mProfileId;       // of this console
+    /* 0x7A8 */ volatile int mProfileId; // of this console
     /* 0x7AC */ int mResvProfileId;   // server that got the reservation
     /* 0x7B0 */ int mClientProfileId; // console that joined last, 0: this one
     /* 0x7B4 */ const char* mGameName;

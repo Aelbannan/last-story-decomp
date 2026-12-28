@@ -110,33 +110,35 @@ void MemoryManager::Init() {
     mUnkC8.Init(mUnk150.Alloc(mUnkC8.GetMemorySize(), 0x20, MEMORY_TAG_0, "SMA2"));
 }
 
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 unsigned char* MemoryManager::fn_800832AC(unsigned long size, unsigned long align, MemoryTag tag) {
     MutexLock lock(GetMutex());
     if (tag == MEMORY_TAG_13) {
         return mUnk168.Alloc(size, align, tag, "");
     }
     if (tag == MEMORY_TAG_14) {
-        return mUnk180.Alloc(size, align, tag, "");
+        unsigned char* mindowsBlock = mUnk180.Alloc(size, align, tag, "");
+        return mindowsBlock;
     }
+    unsigned char* block;
     if (mUnk00 == 0 && size <= 0x60 && mUnk38.IsValid()) {
-        unsigned char* block = mUnk38.Alloc(size, align, tag, "");
+        block = mUnk38.Alloc(size, align, tag, "");
         if (block != 0) {
             return block;
         }
         if (size <= 0x40 && mUnkC8.IsValid()) {
-            unsigned char* fallback = mUnkC8.Alloc(size, align, tag, "");
-            if (fallback != 0) {
-                return fallback;
+            block = mUnkC8.Alloc(size, align, tag, "");
+            if (block != 0) {
+                return block;
             }
         }
     } else if (mUnk00 == 1 && size <= 0x40 && mUnkC8.IsValid()) {
-        unsigned char* block = mUnkC8.Alloc(size, align, tag, "");
+        block = mUnkC8.Alloc(size, align, tag, "");
         if (block != 0) {
             return block;
         }
     }
 
-    unsigned char* block;
     if (tag == MEMORY_TAG_9) {
         block = mUnk198.Alloc(size, align, tag, "");
     } else if (mUnk00 == 0) {

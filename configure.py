@@ -1146,7 +1146,7 @@ config.libs.append({
     "cflags": [*cflags_rvl_sdk, "-lang=c99"],
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "revoex/NHTTP_bgnend.c"),
+        Object(Matching, "revoex/NHTTP_bgnend.c"),
         Object(Matching, "revoex/NHTTP_field.c"),
         Object(Matching, "revoex/NHTTP_list.c"),
         Object(Matching, "revoex/NHTTP_os_RVL.c"),

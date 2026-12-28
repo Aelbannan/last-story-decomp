@@ -2143,19 +2143,19 @@ static int DWCi_SendGT2Command(const DWCNodeInfo* node, u8 command, int profileI
     return 0;
 }
 
+// Follows DWCi_SendGPBuddyMsgCommand of the public decompilations yannicksuter/mscharged-decomp and
+// TheSoraHD/TheLastStoryDecomp (CC0).
 static GPResult DWCi_SendBuddyCommand(GPConnection* connection, u8 command, int profileId, const char* data) {
     char message[BUDDY_MESSAGE_SIZE];
-    int length = snprintf(message, sizeof(message), "%s%dv%s", "GPCM", MATCH_VERSION, "MAT");
-    char* body;
-    int dataLength;
+    u32 length = snprintf(message, sizeof(message), "%s%dv%s", "GPCM", MATCH_VERSION, "MAT");
+    u32 dataLength;
     GPResult result;
 
     message[length] = command;
-    body = message + 1 + length;
-    body[0] = '\0';
+    message[length + 1] = '\0';
     dataLength = strlen(data);
-    DWCi_Np_CPUCopyFast(body, data, dataLength);
-    body[dataLength] = '\0';
+    DWCi_Np_CPUCopyFast(&message[length + 1], data, dataLength);
+    message[length + 1 + dataLength] = '\0';
     result = gpSendBuddyMessageA(connection, profileId, message);
     DWC_Printf(DWC_MATCH_NN, "<GP> SEND-0x%02x -> [--------:-----] [pid=%u]\n", command, profileId);
     return result;
@@ -2252,9 +2252,15 @@ static void DWCi_TempNewNodeInfo_Clear(void) {
 }
 
 // Handles a command from another console.
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 BOOL DWCi_ProcessRecvMatchCommand(u8 command, int profileId, u32 ip, u16 port, const u32* data, int dataNum) {
-    int i;
+    u8 aid;
+    u16 serverPort;
+    u32 serverIp;
+    int clientProfileId;
     int replyNum = 0;
+    int nnError;
+    int i;
 
     if (gControl == NULL || DWCi_GetControl()->mState == DWC_MATCH_STATE_INIT) {
         return TRUE;
@@ -2267,7 +2273,7 @@ BOOL DWCi_ProcessRecvMatchCommand(u8 command, int profileId, u32 ip, u16 port, c
 
     switch (command) {
         case COMMAND_RESERVE: {
-            u32 reply[DWC_COMMAND_DATA_MAX];
+            u32 reply[DWC_MATCH_INDEX_MAX + 1];
             DWCNodeInfo node;
             u32 matchType = DWCi_SwapEndian(data[0]);
             BOOL isGroupId;
@@ -2429,7 +2435,8 @@ BOOL DWCi_ProcessRecvMatchCommand(u8 command, int profileId, u32 ip, u16 port, c
                 }
             } else {
                 DWCi_SetMatchStatus(DWC_MATCH_STATE_CL_NN);
-                if (DWCi_HandleNNError(DWCi_NNStartupAsync(FALSE, 0, &DWCi_GetControl()->mNewNode))) {
+                nnError = DWCi_NNStartupAsync(FALSE, 0, &DWCi_GetControl()->mNewNode);
+                if (DWCi_HandleNNError(nnError)) {
                     return FALSE;
                 }
             }
@@ -2514,8 +2521,9 @@ BOOL DWCi_ProcessRecvMatchCommand(u8 command, int profileId, u32 ip, u16 port, c
 
         case COMMAND_SERVER_ADDRESS: {
             struct sockaddr_in address;
-            u32 serverIp = data[0];
-            u16 serverPort = DWCi_SwapEndian(data[1]);
+
+            serverIp = data[0];
+            serverPort = DWCi_SwapEndian(data[1]);
 
             if (DWCi_GetControl()->mNewNode.mProfileId == 0) {
                 DWC_Printf(DWC_MATCH_NN, "new node info is invaild. ignore.\n");
@@ -2546,9 +2554,6 @@ BOOL DWCi_ProcessRecvMatchCommand(u8 command, int profileId, u32 ip, u16 port, c
         }
 
         case COMMAND_NEW_PID_AID: {
-            u8 aid;
-            int clientProfileId;
-
             if (DWCi_StopMeshMaking() == TRUE) {
                 DWCi_SetMatchStatus(DWC_MATCH_STATE_CL_WAITING);
             }
@@ -2591,9 +2596,7 @@ BOOL DWCi_ProcessRecvMatchCommand(u8 command, int profileId, u32 ip, u16 port, c
         }
 
         case COMMAND_LINK_CLS_REQ: {
-            u8 aid;
             DWCNodeInfo* node;
-            int clientProfileId;
 
             if (DWCi_GetControl()->mState != DWC_MATCH_STATE_CL_WAITING || profileId != DWCi_GetControl()->mNewNode.mProfileId) {
                 DWC_Printf(DWC_DEBUG, "Ignore delayed LINK_CLS_REQ command.\n");
@@ -2635,9 +2638,6 @@ BOOL DWCi_ProcessRecvMatchCommand(u8 command, int profileId, u32 ip, u16 port, c
         }
 
         case COMMAND_LINK_CLS_REP: {
-            int clientProfileId;
-            u8 aid;
-
             if (DWCi_GetControl()->mState != DWC_MATCH_STATE_CL_WAITING || profileId != DWCi_NodeInfoList_GetServerNodeInfo()->mProfileId) {
                 DWC_Printf(DWC_DEBUG, "Ignore delayed LINK_CLS_REP command.\n");
                 break;
