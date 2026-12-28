@@ -2960,9 +2960,9 @@ MapPartsFlare.cpp:
 MapPartsGimmickLoc.cpp:
 	.text       start:0x80496EE8 end:0x8049A018
 	.rodata     start:0x80756A70 end:0x80756B70
-	.data       start:0x80790448 end:0x807905D8
+	.data       start:0x80790448 end:0x807905D2
 	.sdata      start:0x8087E0B8 end:0x8087E0C8
-	.sdata2     start:0x808870E0 end:0x80887100
+	.sdata2     start:0x808870E0 end:0x808870FC
 
 MapPartsLocatorSet.cpp:
 	.text       start:0x8049A018 end:0x8049B9B8
@@ -5323,7 +5323,7 @@ revoex/net_aes.c:
 
 revoex/NHTTP_bgnend.c:
 	.text       start:0x8069A0D0 end:0x8069A438
-	.data       start:0x807BC3E0 end:0x807BC468
+	.data       start:0x807BC3E0 end:0x807BC462
 
 revoex/NHTTP_field.c:
 	.text       start:0x8069A438 end:0x8069A768

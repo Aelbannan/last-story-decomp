@@ -562,7 +562,7 @@ void CosEditProtector::VFunc23() {
 
     for (int i = 0; i < mUnk4C; i++) {
         LayoutPart* part = &mUnk50[i];
-        Unk54* motion = mUnk54.get() + i;
+        Unk54* motion = &mUnk54[i];
         float step = -1.0f;
         if (i == 1) {
             part->mAnime = 0;

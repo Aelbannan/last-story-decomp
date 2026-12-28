@@ -651,7 +651,7 @@ public:
                        mCalcCoordNum + sTevUsages[effect].mCalcCoordNum <= 2 &&
                        mProjectedCoordNum + sTevUsages[effect].mProjectedCoordNum <= 2;
             }
-            return mTexMapNum + sTevUsages[effect].mCalcCoordNum + sTevUsages[effect].mModelCoordNum +
+            return sTevUsages[effect].mCalcCoordNum + (mTexMapNum + sTevUsages[effect].mModelCoordNum) +
                        sTevUsages[effect].mProjectedCoordNum <=
                    GX_MAX_TEXCOORD;
         }
@@ -1220,11 +1220,11 @@ void fn_80074B24(TevState& state, const ModelBase::Unk208* projection, int flags
     GXSetTevAlphaOp(stage1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
 }
 
-static Unk800C16C0* sLight0;  // 0x8087EEE8: arguments of the last call of 0x80074EC8
-static Unk800C16C0* sLight1;  // 0x8087EEEC
-
 void GraphicsDevice::fn_80074EC8(const MaterialChunk* material, int flags, Unk800C16C0* light0, Unk800C16C0* light1,
                                  const ModelBase::Unk208* projection) {
+    // Local statics and the sum in CanAdd as in the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+    static Unk800C16C0* sLight0;  // 0x8087EEE8: arguments of the last call
+    static Unk800C16C0* sLight1;  // 0x8087EEEC
     if (RenderConfig::GetInstance()->mDeltaShader != 0 && mMaterial != 0 && mMaterial == material &&
         mMaterialFlags == flags && ((flags & 8) == 0 || sLight1 == light1) && ((flags & 4) == 0 || sLight0 == light0) &&
         (projection == 0 || (flags & 0x20) == 0 || mProjection == projection)) {

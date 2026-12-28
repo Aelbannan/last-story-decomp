@@ -563,7 +563,7 @@ config.libs.append({
         Object(Matching, "MapPartsArea.cpp"),
         Object(Matching, "unk/unk_80496A28.cpp"),
         Object(Matching, "MapPartsFlare.cpp"),
-        Object(NonMatching, "MapPartsGimmickLoc.cpp"),
+        Object(Matching, "MapPartsGimmickLoc.cpp"),
         Object(Matching, "MapPartsLocatorSet.cpp"),
         Object(Matching, "MapPartsModel.cpp"),
         Object(Matching, "MapPartsOcean.cpp"),

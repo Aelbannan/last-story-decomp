@@ -1,6 +1,7 @@
 #ifndef BOOST_SCOPED_ARRAY_HPP
 #define BOOST_SCOPED_ARRAY_HPP
 
+#include <boost/assert.hpp>
 #include <stddef.h>
 
 namespace boost {
@@ -17,8 +18,16 @@ public:
     explicit scoped_array(T* p = 0) : px(p) {}
     ~scoped_array() { boost::checked_array_delete(px); }
 
-    void reset(T* p = 0) { scoped_array<T>(p).swap(*this); }
-    T& operator[](ptrdiff_t i) const { return px[i]; }
+    void reset(T* p = 0) {
+        BOOST_ASSERT(p == 0 || p != px);
+        scoped_array<T>(p).swap(*this);
+    }
+    // The assertions are those of the published header. They leave no code, but gmk/Chain 0x8043B9E0 needs them.
+    T& operator[](ptrdiff_t i) const {
+        BOOST_ASSERT(px != 0);
+        BOOST_ASSERT(i >= 0);
+        return px[i];
+    }
     T* get() const { return px; }
 
     typedef T* (scoped_array<T>::*unspecified_bool_type)() const;

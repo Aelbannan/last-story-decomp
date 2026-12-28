@@ -136,68 +136,70 @@ inline float Random(float min, float max) {
     return (max - min) * (rand() % 1001 / 1000.0f) + min;
 }
 
+// The early return follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 void MapPartsGimmickLoc::LoopExecute() {
-    if (mVisible) {
-        atn::EffectManager* effects = atn::EffectManager::instance_;
-        if (mActive == 1) {
-            for (unsigned int i = 0; i < mBeInfos.size(); i++) {
-                if (mBeInfos[i].mMode == 0) {
+    if (!mVisible) {
+        return;
+    }
+    atn::EffectManager* effects = atn::EffectManager::instance_;
+    if (mActive == 1) {
+        for (unsigned int i = 0; i < mBeInfos.size(); i++) {
+            if (mBeInfos[i].mMode == 0) {
+                mBeInfos[i].UpdateMatrix();
+                effects->SetUnkB8(1);
+                if (mBeInfos[i].mName == "be002_014") {
+                    effects->fn_8031564C(1);
+                }
+                atn::eff::nbEffGroup(&mBeInfos[i], 0);
+                effects->PlayEx(&mBeInfos[i].mFile, -1, 5, &mBeInfos[i].mMatrix, 0, 0,
+                                mBeInfos[i].mScale + Random(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
+                                &mBeInfos[i].mColor, 0, -1, 1);
+                if ((mBeInfos[i].mFlags & 1) == 1) {
+                    effects->GroupSetFlag(&mBeInfos[i], 0, 8);
+                }
+                effects->GroupSetFlag(&mBeInfos[i], 0, 0x40);
+                if (mBeInfos[i].mFrames > 0 || mBeInfos[i].mInterval > 0) {
+                    int frames = mBeInfos[i].mFrames;
+                    if (mBeInfos[i].mInterval > 0) {
+                        frames += rand() % (mBeInfos[i].mInterval * 2) - mBeInfos[i].mInterval;
+                    }
+                    effects->fn_8023A108(&mBeInfos[i], 0, frames);
+                }
+                effects->SetUnkB8(0);
+                if (mBeInfos[i].mName == "be002_014") {
+                    effects->fn_8031564C(0);
+                }
+            }
+        }
+        mActive = 2;
+    } else if (mActive == 2) {
+        for (unsigned int i = 0; i < mBeInfos.size(); i++) {
+            if (mBeInfos[i].mMode == 1) {
+                if (mBeInfos[i].mWait <= 0) {
                     mBeInfos[i].UpdateMatrix();
                     effects->SetUnkB8(1);
-                    if (mBeInfos[i].mName == "be002_014") {
-                        effects->fn_8031564C(1);
-                    }
                     atn::eff::nbEffGroup(&mBeInfos[i], 0);
                     effects->PlayEx(&mBeInfos[i].mFile, -1, 5, &mBeInfos[i].mMatrix, 0, 0,
                                     mBeInfos[i].mScale + Random(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
                                     &mBeInfos[i].mColor, 0, -1, 1);
+                    effects->SetUnkB8(0);
                     if ((mBeInfos[i].mFlags & 1) == 1) {
                         effects->GroupSetFlag(&mBeInfos[i], 0, 8);
                     }
                     effects->GroupSetFlag(&mBeInfos[i], 0, 0x40);
-                    if (mBeInfos[i].mFrames > 0 || mBeInfos[i].mInterval > 0) {
-                        int frames = mBeInfos[i].mFrames;
-                        if (mBeInfos[i].mInterval > 0) {
-                            frames += rand() % (mBeInfos[i].mInterval * 2) - mBeInfos[i].mInterval;
-                        }
-                        effects->fn_8023A108(&mBeInfos[i], 0, frames);
+                    mBeInfos[i].mWait = mBeInfos[i].mFrames;
+                    if (mBeInfos[i].mInterval > 0) {
+                        mBeInfos[i].mWait += rand() % (mBeInfos[i].mInterval * 2) - mBeInfos[i].mInterval;
                     }
-                    effects->SetUnkB8(0);
-                    if (mBeInfos[i].mName == "be002_014") {
-                        effects->fn_8031564C(0);
-                    }
+                } else {
+                    mBeInfos[i].mWait--;
                 }
             }
-            mActive = 2;
-        } else if (mActive == 2) {
-            for (unsigned int i = 0; i < mBeInfos.size(); i++) {
-                if (mBeInfos[i].mMode == 1) {
-                    if (mBeInfos[i].mWait <= 0) {
-                        mBeInfos[i].UpdateMatrix();
-                        effects->SetUnkB8(1);
-                        atn::eff::nbEffGroup(&mBeInfos[i], 0);
-                        effects->PlayEx(&mBeInfos[i].mFile, -1, 5, &mBeInfos[i].mMatrix, 0, 0,
-                                        mBeInfos[i].mScale + Random(-mBeInfos[i].mScaleRange, mBeInfos[i].mScaleRange),
-                                        &mBeInfos[i].mColor, 0, -1, 1);
-                        effects->SetUnkB8(0);
-                        if ((mBeInfos[i].mFlags & 1) == 1) {
-                            effects->GroupSetFlag(&mBeInfos[i], 0, 8);
-                        }
-                        effects->GroupSetFlag(&mBeInfos[i], 0, 0x40);
-                        mBeInfos[i].mWait = mBeInfos[i].mFrames;
-                        if (mBeInfos[i].mInterval > 0) {
-                            mBeInfos[i].mWait += rand() % (mBeInfos[i].mInterval * 2) - mBeInfos[i].mInterval;
-                        }
-                    } else {
-                        mBeInfos[i].mWait--;
-                    }
-                }
-                mBeInfos[i].UpdateMatrix();
-            }
+            mBeInfos[i].UpdateMatrix();
         }
-        for (unsigned int i = 0; i < mSwings.size(); i++) {
-            mSwings[i]->fn_804003E0();
-        }
+    }
+    for (unsigned int i = 0; i < mSwings.size(); i++) {
+        mSwings[i]->fn_804003E0();
     }
 }
 
