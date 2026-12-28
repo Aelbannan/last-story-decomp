@@ -2911,11 +2911,11 @@ main.cpp:
 Event/Manager.cpp:
 	.text       start:0x8047B768 end:0x80490884
 	.ctors      start:0x8072D380 end:0x8072D384
-	.rodata     start:0x80756310 end:0x80756690
+	.rodata     start:0x80756310 end:0x8075668B
 	.data       start:0x807900A0 end:0x807901D8
 	.bss        start:0x807C8AB0 end:0x807C8AC8
 	.sdata      start:0x8087E088 end:0x8087E0B8
-	.sbss       start:0x8087F540 end:0x8087F550
+	.sbss       start:0x8087F540 end:0x8087F54C
 	.sdata2     start:0x80886F80 end:0x80887050
 
 MapLocatorInstance.cpp:

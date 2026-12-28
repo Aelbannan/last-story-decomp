@@ -537,7 +537,7 @@ config.libs.append({
 
         Object(Matching, "Event/Actor.cpp"),
         Object(Matching, "Event/CommonData.cpp"),
-        Object(NonMatching, "Event/Manager.cpp"),
+        Object(Matching, "Event/Manager.cpp"),
         Object(Matching, "Event/BehaviorFollow.cpp"),
         Object(Matching, "Event/BehaviorGesture.cpp"),
         Object(Matching, "Event/BehaviorMoveTo.cpp"),

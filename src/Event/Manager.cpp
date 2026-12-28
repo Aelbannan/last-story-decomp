@@ -1428,7 +1428,9 @@ void Manager::RestoreBackup(int changeBgm, int keep) {
         config->mDof = mBackup.mDof;
         config->SetDamage(mBackup.mDamage);
         config->mRain = mBackup.mRain;
-        mBackup.mIsBlending = 0;
+        // Inferred: the order of the registers shows that a variable of the function held this 0. The name is descriptive.
+        bool isBlending = false;
+        mBackup.mIsBlending = isBlending;
         mBackup.mMainScene.Set(manager->GetMainScene());
         AreaRestore restore(&mBackup);
         MapManager::instance_->ForEachArea(RestoreAreaBackup, &restore);
