@@ -30,10 +30,15 @@
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 
+#include <boost/lexical_cast.hpp>  // not used here; inferred from ~std::exception, the first weak function of the file
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+// Unused table, the compiler dropped it. Known only from the three texts at 0x8072FA00 in front of all others: they are the
+// ones that later tables use again. Entries with other texts would leave no trace, so the list may be incomplete.
+static const char* const sUnusedNames[] = {"ワープ", "ポイント移動", "隠れる"};
 
 // Texts of the debug window: CharaAIData::mUnk00, CharaAIData::mUnkE2 and AIManager::mUnk78.
 static const char* const sStateName[] = {

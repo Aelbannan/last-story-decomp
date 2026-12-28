@@ -72,6 +72,10 @@ struct Com036 : gs::ScriptCommand {
     int mValue;      // +0x18
 };
 
+// Unused table, the compiler dropped it. Known only from the text at 0x80763C98 in front of all others: it is the one that
+// a later table uses again. Entries with other texts would leave no trace, so the list may be incomplete.
+static const char* const sUnusedNames[] = {"待機"};
+
 static const char* const sUnk80763CD8[] = {
     "初期",
     "待機",

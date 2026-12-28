@@ -162,7 +162,11 @@ void MiniMapTask::Draw() {
             (icon.mGlobalFlag == -1 || GameTask::instance_->GetGlobalFlag(icon.mGlobalFlag))) {
             atn::Vector3 iconPosition(icon.mPosition.x, 0.0f, icon.mPosition.z);
             atn::Vector3 distance = iconPosition - position;
-            distance.fn_8000D3A4();  // the original does not use the length
+            // Nobody reads this. The original calculates the length; the comparison is inferred from the circle.
+            bool isInCircle = false;
+            if (distance.fn_8000D3A4() < mParam.mRange) {
+                isInCircle = true;
+            }
             atn::Vector3 point = distance / mParam.mRange * radius;
             point.fn_80011410(matrix);
             bool inside = false;

@@ -39,7 +39,6 @@ public:
 
 private:
     int CheckState();
-    void UpdateMatrix();
 
     D2A_Task* mModel;    // +0x48
     char mName[0x40];       // +0x4C

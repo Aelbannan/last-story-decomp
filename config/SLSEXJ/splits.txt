@@ -39,8 +39,8 @@ AIManager.cpp:
 	.data       start:0x80775AE0 end:0x80775BE8
 	.bss        start:0x807C66C0 end:0x807C68C0
 	.sdata      start:0x8087D6E8 end:0x8087D6F0
-	.sbss       start:0x8087EE68 end:0x8087EE70
-	.sdata2     start:0x808806B8 end:0x80880760
+	.sbss       start:0x8087EE68 end:0x8087EE6C
+	.sdata2     start:0x808806B8 end:0x8088075C
 
 unk/unk_8001A444.cpp:
 	.text       start:0x8001A444 end:0x8001C260
@@ -626,11 +626,11 @@ atn/CompositeIntensityTintMulti.cpp:
 
 atn/TextAnimation.cpp:
 	.text       start:0x800D9410 end:0x800DC12C
-	.rodata     start:0x807347E0 end:0x80734870
+	.rodata     start:0x807347E0 end:0x8073486A
 	.data       start:0x80779868 end:0x807798D8
 	.sdata      start:0x8087D940 end:0x8087D960
-	.sbss       start:0x8087F008 end:0x8087F010
-	.sdata2     start:0x80881228 end:0x80881258
+	.sbss       start:0x8087F008 end:0x8087F00C
+	.sdata2     start:0x80881228 end:0x80881254
 
 atn/StringUtil.cpp:
 	.text       start:0x800DC12C end:0x800DCA70
@@ -827,11 +827,11 @@ unk/unk_80135284.cpp:
 CharaTask.cpp:
 	.text       start:0x80135384 end:0x8017CB9C
 	.rodata     start:0x80737390 end:0x807380A0
-	.data       start:0x8077A720 end:0x8077C948
+	.data       start:0x8077A720 end:0x8077C942
 	.bss        start:0x807C7B10 end:0x807C7B48
 	.sdata      start:0x8087D9D0 end:0x8087D9F8
-	.sbss       start:0x8087F088 end:0x8087F090
-	.sdata2     start:0x80881960 end:0x80881B78
+	.sbss       start:0x8087F088 end:0x8087F089
+	.sdata2     start:0x80881960 end:0x80881B74
 
 ChaserGuard.cpp:
 	.text       start:0x8017CB9C end:0x8018059C
@@ -1277,9 +1277,9 @@ atn/D2A_Loader.cpp:
 
 atn/D3Anime.cpp:
 	.text       start:0x80201E78 end:0x80202A6C
-	.rodata     start:0x8073E688 end:0x8073E6B0
+	.rodata     start:0x8073E688 end:0x8073E6A9
 	.data       start:0x80782DF0 end:0x80782E28
-	.sdata2     start:0x80882CD8 end:0x80882CF8
+	.sdata2     start:0x80882CD8 end:0x80882CF4
 
 atn/D3AnimeInstance.cpp:
 	.text       start:0x80202A6C end:0x80203930
@@ -3020,9 +3020,9 @@ MenuCommonTask.cpp:
 
 MiniMapTask.cpp:
 	.text       start:0x804A7EA4 end:0x804AC430
-	.rodata     start:0x80757640 end:0x80757820
+	.rodata     start:0x80757640 end:0x8075781A
 	.data       start:0x80790818 end:0x80790888
-	.sdata2     start:0x80887250 end:0x808872D0
+	.sdata2     start:0x80887250 end:0x808872CC
 
 MP/D2ACommonDialog.cpp:
 	.text       start:0x804AC430 end:0x804ADCAC
@@ -3293,7 +3293,7 @@ NewStaffRoll.cpp:
 NewTitleTask.cpp:
 	.text       start:0x80531ED4 end:0x8053770C
 	.rodata     start:0x8075D4C0 end:0x8075D928
-	.data       start:0x80793940 end:0x80793AB0
+	.data       start:0x80793940 end:0x80793AAA
 	.sdata2     start:0x80887B80 end:0x80887C68
 
 Event/Action.cpp:

@@ -1197,6 +1197,8 @@ void NewTitleTask::Draw() {
         float size = 18.0f;
         float space = 3.0f;
         float z = -20.0f;
+        // Never read. The game has no instruction of it, only the stack slot of its conversion (0x805367E8).
+        float screenWidth = atn::GraphicsDevice::instance_->GetWidth();
         int state = mState;
         if (state == STATE_END) {
             state = mUnk2B0;

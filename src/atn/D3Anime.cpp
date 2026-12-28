@@ -76,11 +76,15 @@ void D3Anime::LoopExecute() {
     }
 }
 
-// Inlined in Draw (0x80202260); same body as D3AnimeInstance::fn_80203260.
-inline void D3Anime::UpdateMatrix() {
-    mMtx = mRotMtx;
-    mMtx.SetTranslation(mTrans);
-    mMtx.fn_80372754(mScale);
+// Is the picture outside the view of the camera. The name is descriptive; the locals of the test stand one inline
+// level deep in the game.
+static inline bool IsOutside(const Frustum& frustum, const Vector3& position) {
+    Vector3 offset(300.0f, 300.0f, 0.0f);
+    Vector3 center = position + offset;
+    Sphere sphere;
+    sphere.mCenter = center;
+    sphere.mRadius = (float)sqrt(180000.0);
+    return frustum.fn_8004FF58(sphere) == 0;
 }
 
 void D3Anime::Draw() {
@@ -91,7 +95,10 @@ void D3Anime::Draw() {
         return;
     }
 
-    UpdateMatrix();
+    Matrix3x4& matrix = mMtx;
+    matrix = mRotMtx;
+    matrix.SetTranslation(mTrans);
+    matrix = matrix * ScaleMatrix(mScale);
 
     if (mModel != 0) {
         mModel->AdvanceTimer();
@@ -101,12 +108,7 @@ void D3Anime::Draw() {
         return;
     }
 
-    const Frustum& frustum = RenderManager::instance_->GetCamera().GetFrustum();
-    Sphere sphere;
-    sphere.mCenter = mTrans + Vector3(300.0f, 300.0f, 0.0f);
-    sphere.mRadius = (float)sqrt(180000.0);
-    bool outside = frustum.fn_8004FF58(sphere) == 0;
-    if (!outside) {
+    if (!IsOutside(RenderManager::instance_->GetCamera().GetFrustum(), mTrans)) {
         fn_80202460();
     }
 }

@@ -126,6 +126,12 @@ struct DamageEvent {
     unsigned int mFlags;      // +0x20
 };
 
+// Unused table, the compiler dropped it. Known only from the ten texts at 0x80737390 in front of all others: they are
+// the ones that sConditionNames uses again. Entries with other texts would leave no trace, so the list may be incomplete.
+static const char* const sBadConditionNames[] = {
+    "混乱", "スロウ", "死亡", "石化", "マヒ", "擬似無敵", "暗闇", "ベトベト", "チャーム", "精神異常",
+};
+
 static const char* const sSoundNames[10] = {
     "SE_BTCOM_027", "SE_BTCOM_029", "SE_BTCOM_028", "SE_BTCOM_012", "SE_BTCOM_008",
     "SE_BTCOM_015", "SE_MB004_002", "SE_BTCOM_095", "SE_UI001_111", "SE_UI001_112",

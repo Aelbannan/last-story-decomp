@@ -140,6 +140,8 @@ void StrapTask::Draw() {
     const atn::GraphicsDevice* device = atn::GraphicsDevice::instance_;
     float offset;
     float screenWidth = (float)device->mWidth;
+    // Never read. The game has no instruction of it, only the stack slot of its conversion (0x805A6928).
+    float screenHeight = (float)device->mHeight;
     float aspect = 1.0f;
     float width = 1024.0f;
     float height = 512.0f;
@@ -149,8 +151,8 @@ void StrapTask::Draw() {
     float scaleY = (float)device->mHeight / (float)viHeight;
     float zoom = 1.0f;
     if (device->mIsWide) {
-        scaleX = 1.0f;
         aspect = 4.0f / 3.0f;
+        scaleX = 1.0f;
         offset = 30.0f;
     } else {
         zoom = 0.88f;

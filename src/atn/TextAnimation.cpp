@@ -172,6 +172,8 @@ void TextAnimation::fn_800D9960(const Text& text, int count, int index) const {
             startX = text.mPosition.x - width;
             break;
         }
+        // Never read. The game has no instruction of it, only the stack slot of its conversion (0x800D9D9C).
+        float lineY = text.mSize * lineNo;
         float space = charSpace * (count - 1);
         std::wstring drawn(L"");
         for (int i = 0; i < count; i++) {

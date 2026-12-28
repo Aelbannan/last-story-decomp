@@ -620,6 +620,10 @@ struct Com109 : gs::ScriptCommand {  // セーブ画面開く
 };
 }  // namespace
 
+// Unused table, the compiler dropped it. Known only from the two texts at 0x8074E440 in front of all others: they are the
+// ones that later tables use again. Entries with other texts would leave no trace, so the list may be incomplete.
+static const char* const sUnusedNames[] = {"NONE", "ショップ"};
+
 // Names of the commands.
 static const char* const sCommandNames[] = {
     "変数セット",
