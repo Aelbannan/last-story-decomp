@@ -608,17 +608,16 @@ long SOGetHostID(void) {
 
 SOHostEnt* SOGetHostByName(const char* name) {
     s32 rmFd;
-    HostBuffer* out;
-    char* text;
-    int blockSize;
-    int result;
     int length;
+    int blockSize;
     SOHostEnt* host = NULL;
+    int result = SOiPrepare(NULL, &rmFd);
 
-    result = SOiPrepare(NULL, &rmFd);
     if (result == SO_SUCCESS) {
         int offset;
         u8** address;
+        char* text;
+        HostBuffer* out;
 
         if (name == NULL) {
             result = SO_EINVAL;

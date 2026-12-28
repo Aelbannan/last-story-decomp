@@ -105,7 +105,7 @@ void ControlMoveCursor::fn_801C3944(const UnkParam* a, float b, float c, float d
     atn::Vector3 direction = view.GetDirection();
     atn::Vector3 position = mOwner->fn_8017C9AC();
     atn::ColliEntry entry;
-    if (fn_801404F8()->fn_8004ED34(&entry, position, position + direction * c, 4, mOwner->fn_80198C00(), 0)) {
+    if (fn_801404F8()->fn_8004ED34(&entry, position, position + direction * c, 4, mOwner->GetColliCapsule(), 0)) {
         mUnk08 = entry.mUnk04;
     } else {
         mUnk08 = position + direction * c;

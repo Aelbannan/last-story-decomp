@@ -467,7 +467,7 @@ int Manager::fn_8050A104() {
     memset(mFilter, 0, sizeof(mFilter));
     mUnk026C = 0;
     mUnkC210 = 0;
-    fn_806B3220(0, lbl_80791B00, &lbl_8087E160);
+    fn_806B3220(0, MP::ManagerMP::GetVersionKey(), &lbl_8087E160);
     ResetFilter();
     for (int i = 0; i < 8; i++) {
         UnkD8& condition = mUnk00D8[i];

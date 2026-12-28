@@ -17,11 +17,6 @@ public:
             T::instance_ = new (MEMORY_TAG_1, "", "", 0) T;
         }
     }
-    // Inlined in 0x804D0328: the order of the registers there needs one more function around Create().
-    static T* CreateInstance() {
-        Create();
-        return T::instance_;
-    }
     // 0x804D6684 for atn::net::Ranking: it stands among the instances of templates, not among the getters that are
     // written in a class.
     static T* GetInstance() { return T::instance_; }

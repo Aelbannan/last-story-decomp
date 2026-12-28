@@ -135,29 +135,9 @@ public:
     void allocate(size_type n) { allocate(n, __vec_bool<false>()); }
     void allocate(size_type n, __vec_bool<false>) { allocate_exact(n); }
     // For a buffer that needs n elements and gets a larger capacity: 0x80545C40 and 0x80545B94 get both.
-    void allocate(size_type n, size_type capacity) { allocate(n, capacity, __vec_bool<false>()); }
+    void allocate(size_type n, size_type capacity);
     void allocate(size_type, size_type capacity, __vec_bool<false>) { allocate_exact(capacity); }
     void allocate_exact(size_type n);  // the name is descriptive
-
-    // New capacity for n more elements (0x80544654, 0x8054474C, 0x804FC8D0). Not const: push_back shares one load of the
-    // capacity with it, resize (0x8032BE88) does not.
-    size_type grow_by(size_type n) {
-        const size_type limit = max_size();
-        size_type c = cap();
-        if (n > limit - c) {
-            __vector_length_error();
-        }
-        const size_type third = limit / 3;
-        if (c < third) {
-            const size_type more = (c + 1) * 3 / 5;
-            return c + max(more, n);
-        }
-        if (c < third * 2) {
-            const size_type more = (c + 1) / 2;
-            return c + max(more, n);
-        }
-        return limit;
-    }
 
     T* end() { return mData + mSize; }  // inlined in 0x8049248C and 0x802A36B8
     // Inlined in 0x805444C4 and 0x80542688.
@@ -211,6 +191,13 @@ public:
     Metrowerks::compressed_pair<size_type, Allocator> mCapacity;  // +0x08
 };
 
+// The members that are functions of their own in the game stand outside of their classes. The compiler writes the members of
+// the class templates in reverse order of the definitions: 0x804FC8D0 (MP/Manager2), 0x80544654 (Event/Sequence).
+template <typename T, typename Allocator>
+void __vec_deleter<T, Allocator>::allocate(size_type n, size_type capacity) {
+    allocate(n, capacity, __vec_bool<false>());
+}
+
 // Outside of the class: 0x8053A514 (Event/Channel) stands in front of the destructor that it needs.
 template <typename T, typename Allocator>
 __vec_deleter<T, Allocator>::~__vec_deleter() {
@@ -261,25 +248,16 @@ public:
 
     explicit __vec_deleter_helper(Allocator allocator) : base(allocator), mBegin(0) {}
     // Destroys all elements, from the end (0x80544844, 0x80545294).
-    ~__vec_deleter_helper() {
-        if (!__vec_trivial<T>::destructor) {
-            T* first = this->mData + mBegin;
-            T* last = first + this->mSize;
-            while (last > first) {
-                this->alloc().destroy(--last);
-            }
-        }
-        this->mSize = 0;
-    }
+    ~__vec_deleter_helper();
 
     // Adds n copies behind the last element.
-    void append(size_type n, const T& value) { append(n, value, __vec_bool<__vec_trivial<T>::copy_and_assignment>()); }
+    void append(size_type n, const T& value);
 
     // Adds default elements behind the last one.
-    void append_default(size_type n) { append_default(n, __vec_bool<__vec_is_scalar<T>::value>()); }
+    void append_default(size_type n);
 
     // Moves the elements from first to last in front of those of the buffer.
-    void push_front(T* first, T* last) { push_front(first, last, __vec_bool<__vec_is_movable<T>::value>()); }
+    void push_front(T* first, T* last);
 
     void append(size_type n, const T& value, __vec_bool<true>) {
         T* to = this->mData + mBegin + this->mSize;
@@ -329,6 +307,33 @@ public:
     size_type mBegin;  // +0x10
 };
 
+template <typename T, typename Allocator>
+__vec_deleter_helper<T, Allocator>::~__vec_deleter_helper() {
+    if (!__vec_trivial<T>::destructor) {
+        T* first = this->mData + mBegin;
+        T* last = first + this->mSize;
+        while (last > first) {
+            this->alloc().destroy(--last);
+        }
+    }
+    this->mSize = 0;
+}
+
+template <typename T, typename Allocator>
+void __vec_deleter_helper<T, Allocator>::append(size_type n, const T& value) {
+    append(n, value, __vec_bool<__vec_trivial<T>::copy_and_assignment>());
+}
+
+template <typename T, typename Allocator>
+void __vec_deleter_helper<T, Allocator>::append_default(size_type n) {
+    append_default(n, __vec_bool<__vec_is_scalar<T>::value>());
+}
+
+template <typename T, typename Allocator>
+void __vec_deleter_helper<T, Allocator>::push_front(T* first, T* last) {
+    push_front(first, last, __vec_bool<__vec_is_movable<T>::value>());
+}
+
 template <typename T, typename Allocator, bool IsPod>
 class __vec_constructor : public __vec_deleter<T, Allocator> {
     typedef __vec_deleter<T, Allocator> base;
@@ -337,6 +342,10 @@ public:
     typedef typename base::size_type size_type;
 
     typedef T value_type;
+
+    // New capacity for n more elements (0x80544654, 0x8054474C, 0x804FC8D0). Not const: push_back shares one load of the
+    // capacity with it, resize (0x8032BE88) does not.
+    size_type grow_by(size_type n);
 
     __vec_constructor() {}
     // 0x8032B6F8, inlined in 0x80552464.
@@ -546,6 +555,25 @@ void __vec_constructor<T, Allocator, IsPod>::reserve(size_type n, __vec_bool<fal
         swap(this->mData, buffer.mData);
         swap(this->mSize, buffer.mSize);
     }
+}
+
+template <typename T, typename Allocator, bool IsPod>
+typename __vec_constructor<T, Allocator, IsPod>::size_type __vec_constructor<T, Allocator, IsPod>::grow_by(size_type n) {
+    const size_type limit = base::max_size();
+    size_type c = this->cap();
+    if (n > limit - c) {
+        __vector_length_error();
+    }
+    const size_type third = limit / 3;
+    if (c < third) {
+        const size_type more = (c + 1) * 3 / 5;
+        return c + max(more, n);
+    }
+    if (c < third * 2) {
+        const size_type more = (c + 1) / 2;
+        return c + max(more, n);
+    }
+    return limit;
 }
 
 // Defined outside of the class: a call of it is not inlined, unlike those of the others.

@@ -1564,7 +1564,7 @@ void GameUI::fn_803D2A6C() {
                 mSlashShine->MeltTask();
                 const atn::Matrix3x4* head = mUnk764.mUnk0C->GetModel()->GetNodeMatrix("head");
                 atn::Vector3 position =
-                    head != 0 ? head->GetTranslation() : mUnk764.mUnk0C->fn_80198C00()->GetShape().mEnd;
+                    head != 0 ? head->GetTranslation() : mUnk764.mUnk0C->GetColliCapsule()->GetShape().mEnd;
                 position.y += 2.0f;
                 atn::Vector3 screenPosition = atn::RenderManager::GetInstance()->GetScreenPosition(position);
                 if (screenPosition.z >= 0.0f && screenPosition.z <= 1.0f) {
@@ -1583,7 +1583,7 @@ void GameUI::fn_803D2A6C() {
                     if (mUnk85C[i] != mUnk764.mUnk0C) {
                         const atn::Matrix3x4* head = mUnk85C[i]->GetModel()->GetNodeMatrix("head");
                         atn::Vector3 position =
-                            head != 0 ? head->GetTranslation() : mUnk85C[i]->fn_80198C00()->GetShape().mEnd;
+                            head != 0 ? head->GetTranslation() : mUnk85C[i]->GetColliCapsule()->GetShape().mEnd;
                         position.y += 2.0f;
                         atn::Vector3 screenPosition =
                             atn::RenderManager::GetInstance()->GetScreenPosition(position);
@@ -1700,7 +1700,7 @@ void GameUI::fn_803D2A6C() {
             atn::Vector3 screenPosition;
             CharaTask* chara = PlayerManager::GetInstance()->fn_8000DCF4();
             const atn::Matrix3x4* head = chara->GetModel()->GetNodeMatrix("head");
-            position = head != 0 ? head->GetTranslation() : chara->fn_80198C00()->GetShape().mEnd;
+            position = head != 0 ? head->GetTranslation() : chara->GetColliCapsule()->GetShape().mEnd;
             position.y += 5.0f;
             screenPosition = atn::RenderManager::GetInstance()->GetScreenPosition(position);
             if ((!chara->GetStatus()->GetUnk0C_20() || chara->IsUnkD()) && chara->HasUnk648() &&
@@ -1734,7 +1734,7 @@ void GameUI::fn_803D2A6C() {
                 CharaTask* chara = info->mChara;
                 fn_803E0E10(chara, mUnk2F0[i], index);
                 if (MP::Manager2::Instance() != 0 &&
-                    (MP::Manager2::Instance()->fn_803D6E1C() != 0 || !MP::Manager2::Instance()->fn_803D7060())) {
+                    (MP::Manager2::Instance()->GetUnk50C() != 0 || !MP::Manager2::Instance()->fn_803D7060())) {
                     if (mIconInfos[index].mCurrent >= 0) {
                         mIconInfos[index].mAnim[mIconInfos[index].mCurrent]->fn_803D215C();
                         mIconInfos[index].mCurrent = -1;
@@ -1835,7 +1835,7 @@ void GameUI::fn_803D2A6C() {
                     if (isVisible) {
                         if (count == 0) {
                             mBossFrame->MeltTask();
-                            mBossFrame->SetVariableString("boss_name", enemy->GetUnk60()->mShortName);
+                            mBossFrame->SetVariableString("boss_name", enemy->GetIdTable()->mShortName);
                             mBossFrame->SetVariableFloat("frameOn", 1.0f);
                         }
                         if (count == 1) {
@@ -2189,7 +2189,7 @@ void GameUI::fn_803D2A6C() {
                 const EnemyHealPopup& popup = mEnemyHealPopups[i];
                 const atn::Matrix3x4* head = popup.mChara->GetModel()->GetNodeMatrix("head");
                 atn::Vector3 position =
-                    head != 0 ? head->GetTranslation() : popup.mChara->fn_80198C00()->GetShape().mEnd;
+                    head != 0 ? head->GetTranslation() : popup.mChara->GetColliCapsule()->GetShape().mEnd;
                 position.y += 5.0f;
                 atn::Vector3 screenPosition = atn::RenderManager::GetInstance()->GetScreenPosition(position);
                 if (0.0f < screenPosition.z && screenPosition.z < 1.0f) {
@@ -2283,7 +2283,7 @@ void GameUI::fn_803D2A6C() {
             for (int i = 0; i < 8; i++) {
                 if (charas[i] != 0) {
                     const atn::Matrix3x4* head = charas[i]->GetModel()->GetNodeMatrix("head");
-                    position = head != 0 ? head->GetTranslation() : charas[i]->fn_80198C00()->GetShape().mEnd;
+                    position = head != 0 ? head->GetTranslation() : charas[i]->GetColliCapsule()->GetShape().mEnd;
                     position.y += 5.0f;
                     screenPosition = atn::RenderManager::GetInstance()->GetScreenPosition(position);
                     if (0.0f < screenPosition.z && screenPosition.z < 1.0f) {

@@ -12,8 +12,7 @@ extern int lbl_8087F630;  // number of players of a LAN match
 int fn_804F7EF4(atn::net::UserData* list, int size);  // writes the user data to the file
 int fn_804F7F1C();                                    // is something being loaded or saved
 
-// Condition of every search, in MP/Manager2.cpp: "lw_debug" and 1.
-extern char lbl_80791B00[];
+// Condition of every search with ManagerMP::GetVersionKey(), in MP/Manager2.cpp: 1.
 extern int lbl_8087E160;
 
 namespace MP {
@@ -22,6 +21,21 @@ namespace MP {
 class ManagerMP : public atn::net::Manager, public atn::SingletonNoStatic<ManagerMP> {
 public:
     static ManagerMP* instance_;                           // 0x8087F618
+
+    // Creates the manager and the messages, inlined in 0x804D0328. That one function of this class does both is
+    // inferred: the order of the registers there needs a function around Create(), ~PacketPack (0x804D14BC) stands among
+    // the weak functions that a class of a header mentions, and the strings of PacketPackMP::Create() (0x8087E184) stand
+    // before those of ManagerMP::Create(). The name is descriptive.
+    static void CreateInstances() {
+        Create();
+        lbl_8087F628 = instance_;
+        PacketPackMP::Create();
+        lbl_8087F62C = PacketPackMP::instance_;
+    }
+
+    // Name of lbl_8087E160 in the search. The place of the text (0x80791B00, among those of inline functions) shows that a
+    // function returns it; the name is descriptive.
+    static const char* GetVersionKey() { return "lw_debug"; }
 
     virtual ~ManagerMP() {}  // slot 0, 0x804D24B4
     virtual int VFunc01() {  // slot 1, 0x804FC294: also deletes the message object

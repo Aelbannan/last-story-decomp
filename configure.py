@@ -1192,7 +1192,7 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "revolution/SO/SO.c"),
-        Object(NonMatching, "revolution/SO/SOCKET.c"),
+        Object(Matching, "revolution/SO/SOCKET.c"),
         Object(Matching, "revolution/SSL/SSL.c"),
         Object(Matching, "revolution/SSL/unk_806A5C88.c"),
     ],
@@ -1377,7 +1377,7 @@ config.libs.append({
         Object(Matching, "revolution/os/OSUtf.c", mw_version="GC/3.0a5.2", extra_cflags=cflags_rvl_sdk_decomp),
         # noauto: __OSInitNet calls the weak NWC24 functions of its own file (their strings are left there)
         Object(Matching, "revolution/os/OSNet.c", extra_cflags=cflags_rvl_sdk_decomp_noauto),
-        Object(NonMatching, "revolution/dvd/dvdfs.c", extra_cflags=cflags_rvl_sdk_decomp),
+        Object(Matching, "revolution/dvd/dvdfs.c", extra_cflags=cflags_rvl_sdk_decomp),
         Object(Matching, "revolution/dvd/dvd.c", extra_cflags=cflags_rvl_sdk_decomp),
         Object(Matching, "revolution/dvd/dvdidutils.c"),
         Object(Matching, "revolution/dvd/dvdFatal.c"),
@@ -1418,7 +1418,7 @@ config.libs.append({
         Object(Matching, "revolution/bte/stack/btm/btm_sec.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(NonMatching, "revolution/bte/stack/btu/btu_hcif.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/stack/hid/hidh_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(NonMatching, "revolution/bte/stack/l2cap/l2c_link.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
+        Object(Matching, "revolution/bte/stack/l2cap/l2c_link.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/stack/rfcomm/port_rfc.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/stack/rfcomm/rfc_utils.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/stack/sdp/sdp_api.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),

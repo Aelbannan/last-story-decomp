@@ -1386,7 +1386,7 @@ void TacView::fn_805AC75C() {
                 mUnk15B0.mHpFlash->GetVars().SetVariableFloat("fade", fade);
             }
 
-            const CharaIdTable* table = chara->GetUnk60();
+            const CharaIdTable* table = chara->GetIdTable();
             if (table != 0) {
                 mUnk15B0.mFace->MeltTask();
                 mUnk15B0.mFace->GetVars().SetVariableString("chara_name", table->mShortName);

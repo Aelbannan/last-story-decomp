@@ -686,7 +686,6 @@ public:
     void SetUnk574(const atn::Vector3& a) { mUnk574 = a; }  // inlined in chr/ControlDamage.cpp
     void fn_80198514(const atn::Vector3& a) { mUnk6B8 = a; }    // 0x80198514
     atn::static_vector<Arms*, 8>& fn_80266FA4() { return mArms; }  // 0x80266FA4
-    const atn::ColliCapsule* fn_80198C00() const { return &mColliCapsule; }  // 0x80198C00
 
     // Inlined in 0x8013CB68 (0x80140588 has it written out), the name is descriptive: how much of the angle it turns by in one frame.
     float GetTurn(float angle) const {
@@ -742,7 +741,7 @@ public:
         mUnkF18 = mUnkF14;
         mUnkF14 = a;
     }
-    atn::ColliBase* GetColliCapsule() { return &mColliCapsule; }                 // 0x80198C00
+    atn::ColliCapsule* GetColliCapsule() { return &mColliCapsule; }              // 0x80198C00
     const atn::Vector3& GetUnk13B8(int index) const { return mUnk13B8[index]; }  // 0x804E8094
     int GetUnkC4C() const { return mUnkC4C; }                                    // 0x804E80A4
     float GetUnk13D0(int index) const { return mUnk13D0[index]; }                // 0x804E80AC
@@ -769,7 +768,6 @@ public:
     const atn::Matrix3x4* GetUnkF1C() const { return mUnkF1C; }
 
     // Weak, called by 0x803D2A6C.
-    const CharaIdTable* GetUnk60() const { return mUnk60; }                                  // 0x803D7100
     // Inlined in 0x80109950 (register use), the name is descriptive.
     atn::static_vector<SurroundChara, 8>& GetSurroundCharas() { return mSurroundCharas; }
     const atn::SimpleVector<DamageSphere>& GetDamageSpheres() const { return mDamageSpheres; }  // 0x803D6EB8

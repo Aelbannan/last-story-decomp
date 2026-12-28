@@ -1,4 +1,6 @@
 #include "MP/Manager2.h"
+#include "MP/ManagerMP.h"
+#include "MP/PacketPackMP.h"
 
 #include <algorithm>
 #include <revolution/os/OSTime.h>
@@ -42,8 +44,6 @@
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuResult.h"
 #include "MP/D2AMpMenuSetRule.h"
-#include "MP/ManagerMP.h"
-#include "MP/PacketPackMP.h"
 #include "MP/Popup.h"
 #include "MP/ProfileData.h"
 #include "MP/SaveLoad.h"
@@ -85,8 +85,8 @@
 #include "gmk/Item.h"
 #include "std/ios_base/Init.h"
 
-int lbl_8087E160 = 1;  // version, sent as lbl_80791B00 when the consoles look for each other
-char lbl_80791B00[] = "lw_debug";
+MP::Manager2* lbl_8087F610;
+int lbl_8087E160 = 1;  // version, sent as ManagerMP::GetVersionKey() when the consoles look for each other
 
 extern "C" {
 int fn_80698828(int type);
@@ -104,8 +104,6 @@ void fn_804F60E4(int error, Ranking::Entry* entries);
 // Callbacks of the network thread (atn::net::Manager::Callbacks).
 int fn_804F7ECC(atn::net::UserData* list, int size);
 int fn_804F7F38();
-
-extern unsigned char lbl_8087F614;  // the countdown in the lobby runs
 
 namespace MP {
 
@@ -546,8 +544,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     if (HomeButtonMenu::instance_ != 0 && HomeButtonMenu::instance_->mIsEnabled == 1) {
         HomeButtonMenu::instance_->mIsEnabled = 0;
     }
-    lbl_8087F628 = ManagerMP::CreateInstance();
-    lbl_8087F62C = PacketPackMP::CreateInstance();
+    ManagerMP::CreateInstances();
     if (lbl_8087F630 > 0) {
         ManagerMP::Instance()->SetUnkC218(lbl_8087F630);
     }
@@ -1322,6 +1319,7 @@ void Manager2::LoopExecute() {
                     fn_804DC378(mUnk53C == 1 ? 5 : 1);
                 }
             }
+            static unsigned char sCountdown = 0;  // 0x8087F614: the countdown runs
             int locked = mUnk53C;
             if (locked) {
                 ManagerMP::Instance()->SetUnkC(locked);
@@ -1331,7 +1329,7 @@ void Manager2::LoopExecute() {
                 ManagerMP::Instance()->fn_8050A638(0);
             }
             if (mUnk508 > 0) {
-                lbl_8087F614 = 1;
+                sCountdown = 1;
                 if (MP::Manager2::Instance()->fn_804EB1B0() == 1 && !ManagerMP::Instance()->fn_804D6360()) {
                     if (mUnk50A > 0) {
                         mUnk50A--;
@@ -1347,11 +1345,11 @@ void Manager2::LoopExecute() {
                     }
                 }
             } else if (mUnk508 == 0) {
-                if (MP::Manager2::Instance()->fn_804EB1B0() && lbl_8087F614 == 1) {
+                if (MP::Manager2::Instance()->fn_804EB1B0() && sCountdown == 1) {
                     if (D2AMpMenuLobby::GetInstance()->GetState() < 6) {
                         D2AMpMenuLobby::GetInstance()->fn_804BC628(6);
                     }
-                    lbl_8087F614 = 0;
+                    sCountdown = 0;
                 }
                 if (--mUnk975C <= 0) {
                     fn_804FB474(158, 9);
@@ -4722,6 +4720,57 @@ void Manager2::fn_804EAA6C(int num) {
     lbl_8087F628->SetUnk264(num < PLAYER_MAX ? num : PLAYER_MAX);
 }
 
+// The two helpers of the debug text stand here and not in front of Draw(): their numbers 16.0f and 15.0f (0x80887604,
+// 0x80887608) come before those of 0x804EAA88. They are not in the game because they are inlined. The names are
+// descriptive.
+
+// Debug text with a shadow.
+void DrawDebugText(const atn::Vector3& position, const char* text, unsigned int color) {
+    atn::DrawHelper::instance_->DrawFont(1.0f + position.x, 1.0f + position.y, 0.0f, 16.0f, 16.0f, text, 0xFF000000,
+                                         true, 1, 0.0f, false);
+    atn::DrawHelper::instance_->DrawFont(position.x, position.y, 0.0f, 16.0f, 16.0f, text, color, true, 1, 0.0f,
+                                         false);
+}
+
+// Height of a line on the page of the session.
+float GetDebugLineY(int line) {
+    return 15.0f * line + 60.0f;
+}
+
+// Its place is behind the weak functions, see MP/Manager2.h.
+template <typename Points>
+int StartPointCollector<Points>::Collect(Manager2* manager, Points& points, int team) {
+    if (manager->mGameTask == 0 || manager->mGameTask->GetScene() == 0 || !manager->mGameTask->GetScene()->IsQueriedTask()) {
+        return 0;
+    }
+    GameScene* scene = manager->mGameTask->GetScene();
+    for (unsigned int i = 0; i < scene->mPoints.size(); i++) {
+        const gs::WarpPoint* point = &scene->mPoints[i];
+        if (manager->mMode540 == GAME_MODE_PLAYER) {
+            if (point->mId < 100 || point->mId > 120) {
+                continue;
+            }
+        } else {
+            if (point->mId >= 100) {
+                continue;
+            }
+            if (manager->mMode540 == GAME_MODE_TEAM) {
+                if (team == 2 && point->mId >= 50) {
+                    continue;
+                }
+                if (team == 1 && point->mId < 50) {
+                    continue;
+                }
+            }
+            if (manager->mMode540 == GAME_MODE_RAID && point->mId >= 10) {
+                continue;
+            }
+        }
+        points.push_back(point);
+    }
+    return 1;
+}
+
 // Up to 2.5 in both directions.
 inline float GetRandomOffset() {
     return 5.0f * ((rand() % 1001) / 1000.0f) - 2.5f;
@@ -4744,7 +4793,7 @@ void Manager2::fn_804EAA88(CharaTask* chara, int fixed, int random) {
     atn::Vector3 position = chara->mPosition;
     atn::Vector3 rotation(0.0f, chara->mRotation.y, 0.0f);
     StartPoints points;
-    if (fn_804FC7E4(points, player->mTeam)) {
+    if (StartPointCollector<StartPoints>::Collect(this, points, player->mTeam)) {
         int no = -1;
         if (fixed) {
             no = mRule.mUnk56C[index];
@@ -4784,41 +4833,6 @@ void Manager2::fn_804EAA88(CharaTask* chara, int fixed, int random) {
     chara->mPosition = position;
     chara->mRotation = rotation;
     chara->fn_8015495C(1, 1, 1, 1);
-}
-
-// Collects the start positions of the scene for the mode and the team. The game has it behind the weak functions at the
-// end of the file, where the instances of templates are.
-template <typename Points>
-int Manager2::fn_804FC7E4(Points& points, int team) {
-    if (mGameTask == 0 || mGameTask->GetScene() == 0 || !mGameTask->GetScene()->IsQueriedTask()) {
-        return 0;
-    }
-    GameScene* scene = mGameTask->GetScene();
-    for (unsigned int i = 0; i < scene->mPoints.size(); i++) {
-        const gs::WarpPoint* point = &scene->mPoints[i];
-        if (mMode540 == GAME_MODE_PLAYER) {
-            if (point->mId < 100 || point->mId > 120) {
-                continue;
-            }
-        } else {
-            if (point->mId >= 100) {
-                continue;
-            }
-            if (mMode540 == GAME_MODE_TEAM) {
-                if (team == 2 && point->mId >= 50) {
-                    continue;
-                }
-                if (team == 1 && point->mId < 50) {
-                    continue;
-                }
-            }
-            if (mMode540 == GAME_MODE_RAID && point->mId >= 10) {
-                continue;
-            }
-        }
-        points.push_back(point);
-    }
-    return 1;
 }
 
 TargetId Manager2::fn_804EAEE4(const CharaTask* chara) {
@@ -5472,7 +5486,7 @@ int fn_804ED76C(atn::net::UserSetting* data, int write) {
 int fn_804EDB10(int server, void* param) {
     int result = 128 << 16;
     const atn::net::UserData* list = lbl_8087F628->GetUserData();
-    int version = fn_806B3AE0(server, lbl_80791B00, 66666);
+    int version = fn_806B3AE0(server, ManagerMP::GetVersionKey(), 66666);
     if (version == 66666 || version != lbl_8087E160) {
         goto error;
     }
@@ -7299,14 +7313,6 @@ void fn_804F60E4(int error, Ranking::Entry* rankingEntries) {
     }
 }
 
-// Debug text with a shadow.
-inline void DrawDebugText(const atn::Vector3& position, const char* text, unsigned int color) {
-    atn::DrawHelper::instance_->DrawFont(1.0f + position.x, 1.0f + position.y, 0.0f, 16.0f, 16.0f, text, 0xFF000000,
-                                         true, 1, 0.0f, false);
-    atn::DrawHelper::instance_->DrawFont(position.x, position.y, 0.0f, 16.0f, 16.0f, text, color, true, 1, 0.0f,
-                                         false);
-}
-
 }  // namespace MP
 
 int fn_804F7ECC(atn::net::UserData* list, int size) {
@@ -7386,60 +7392,6 @@ void Manager2::Draw() {
 }
 
 // Labels of the debug text. The names of the functions are descriptive.
-inline const wchar_t* GetConnectTypeName(int type) {
-    switch (type) {
-    case 0:
-        return L"ANYBODY";
-    case 1:
-        return L"FRIEND";
-    default:
-        return L"UNSUPPORTED";
-    }
-}
-
-// Name of a GameMode.
-inline const wchar_t* GetGameModeName(int mode) {
-    switch (mode) {
-    case GAME_MODE_PLAYER:
-        return L"PVP_PLAYER";
-    case GAME_MODE_TEAM:
-        return L"PVP_TEAM";
-    case GAME_MODE_RAID:
-        return L"RAID";
-    default:
-        return L"UNSUPPORTED";
-    }
-}
-
-// Name of a stage of the rules.
-inline const wchar_t* GetStageName(int stage) {
-    switch (stage) {
-    case 0:
-        return L"STAGE_01";
-    case 1:
-        return L"STAGE_02";
-    case 2:
-        return L"STAGE_03";
-    case 3:
-        return L"STAGE_04";
-    case 4:
-        return L"STAGE_05";
-    case 5:
-        return L"STAGE_06";
-    case 6:
-        return L"STAGE_07";
-    case 7:
-        return L"STAGE_08";
-    case 8:
-        return L"STAGE_09";
-    case 9:
-        return L"STAGE_10";
-    case 10:
-        return L"RANDOM";
-    default:
-        return L"UNSUPPORTED";
-    }
-}
 
 // Name of a value of StateMachine::mState.
 inline const wchar_t* GetStateName(int state) {
@@ -7491,8 +7443,63 @@ inline const wchar_t* GetStateName(int state) {
     }
 }
 
+// Name of a stage of the rules.
+inline const wchar_t* GetStageName(int stage) {
+    switch (stage) {
+    case 0:
+        return L"STAGE_01";
+    case 1:
+        return L"STAGE_02";
+    case 2:
+        return L"STAGE_03";
+    case 3:
+        return L"STAGE_04";
+    case 4:
+        return L"STAGE_05";
+    case 5:
+        return L"STAGE_06";
+    case 6:
+        return L"STAGE_07";
+    case 7:
+        return L"STAGE_08";
+    case 8:
+        return L"STAGE_09";
+    case 9:
+        return L"STAGE_10";
+    case 10:
+        return L"RANDOM";
+    default:
+        return L"UNSUPPORTED";
+    }
+}
+
+// Name of a GameMode.
+inline const wchar_t* GetGameModeName(int mode) {
+    switch (mode) {
+    case GAME_MODE_PLAYER:
+        return L"PVP_PLAYER";
+    case GAME_MODE_TEAM:
+        return L"PVP_TEAM";
+    case GAME_MODE_RAID:
+        return L"RAID";
+    default:
+        return L"UNSUPPORTED";
+    }
+}
+
+inline const wchar_t* GetConnectTypeName(int type) {
+    switch (type) {
+    case 0:
+        return L"ANYBODY";
+    case 1:
+        return L"FRIEND";
+    default:
+        return L"UNSUPPORTED";
+    }
+}
+
 inline void DrawDebugLine(int line, const wchar_t* text, unsigned int color) {
-    atn::DrawHelper::instance_->DrawFontU(30.0f, 15.0f * line + 60.0f, -1000.0f, 15.0f, 15.0f, text, color, true, 1,
+    atn::DrawHelper::instance_->DrawFontU(30.0f, GetDebugLineY(line), -1000.0f, 15.0f, 15.0f, text, color, true, 1,
                                           0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
 }
 
@@ -7520,7 +7527,7 @@ void Manager2::fn_804F8468() {
     sprintf(profile, "Profiler: up=%.2f Kb/s (max=%.2f), down=%.2f Kb/s (max=%.2f)",
             lbl_8087F628->GetUpRate() / 1024.0f, lbl_8087F628->GetUpRateMax() / 1024.0f,
             lbl_8087F628->GetDownRate() / 1024.0f, lbl_8087F628->GetDownRateMax() / 1024.0f);
-    atn::DrawHelper::GetInstance()->DrawFont(30.0f, 15.0f * line++ + 60.0f, -1000.0f, 15.0f, 15.0f, profile, 0xFFFFFFFF, true,
+    atn::DrawHelper::GetInstance()->DrawFont(30.0f, GetDebugLineY(line++), -1000.0f, 15.0f, 15.0f, profile, 0xFFFFFFFF, true,
                                          0, 0.0f, false);
 
     std::wstring text = L"Mp: state=";
@@ -8071,5 +8078,8 @@ void Manager2::fn_804FC0D8(int a) {
         }
     }
 }
+
+ManagerMP* ManagerMP::instance_;
+PacketPackMP* PacketPackMP::instance_;
 
 }  // namespace MP

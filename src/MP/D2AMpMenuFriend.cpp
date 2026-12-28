@@ -6,6 +6,7 @@
 #include "MP/D2ACommonDialog.h"
 #include "MP/Manager2.h"
 #include "MP/ManagerMP.h"
+#include "MP/SaveLoad.h"
 #include "MP/Text.h"
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"

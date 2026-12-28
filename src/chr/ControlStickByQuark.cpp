@@ -828,7 +828,7 @@ int ControlMatHoldDamage::VFunc01() {
         move.fn_80011410(atn::EulerMatrix(owner->mRotation));
         atn::ColliEntry entry;
         atn::Sphere sphere(mOwner->fn_80176548(mOwner->mPosition));
-        fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, mOwner->fn_80198C00(), 0);
+        fn_801404F8()->fn_8004D388(&entry, sphere.mCenter, move, sphere.mRadius, 0x80000000, mOwner->GetColliCapsule(), 0);
         atn::Vector3 position;
         position = entry.mPosition;
         position -= mOwner->GetUnk5A4();
@@ -1087,7 +1087,7 @@ int ControlThrownSkelton::VFunc01() {
     atn::ColliEntry entry;
     atn::Vector3 start(mOwner->GetPosition() + mUnk18 * 5.0f);
     atn::Vector3 end(mOwner->GetPosition() + mUnk18 * 30.0f);
-    if (fn_801404F8()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44(), mOwner->fn_80198C00(), 0)) {
+    if (fn_801404F8()->fn_8004ED34(&entry, start, end, mOwner->fn_80179D44(), mOwner->GetColliCapsule(), 0)) {
         mOwner->SetPosition(entry.mUnk04);
         mUnk18.y = 0.0f;
         mOwner->SetRotation(atn::fn_80011034(mUnk18));
@@ -1687,7 +1687,7 @@ int ControlReflectLaser::VFunc01() {
         atn::ColliEntry entry;
         atn::Vector3 start(position);
         atn::Vector3 goal(position + mUnk08 * 1000.0f);
-        if (fn_801404F8()->fn_8004ED34(&entry, start, goal, 6, mOwner->fn_80198C00(), 0) && entry.mOwner != 0 &&
+        if (fn_801404F8()->fn_8004ED34(&entry, start, goal, 6, mOwner->GetColliCapsule(), 0) && entry.mOwner != 0 &&
             entry.mOwner->fn_801A03F4()) {
             CharaTask* chara = static_cast<CharaTask*>(entry.mOwner->GetOwner());
             if (chara != 0 && chara->IsUnkG() && chara->IsUnkD()) {

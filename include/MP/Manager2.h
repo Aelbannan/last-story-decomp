@@ -7,8 +7,8 @@
 #include <wchar.h>
 
 #include "CostumeEditParam.h"
+#include "EventHookList.h"
 #include "Inventory.h"
-#include "MP/SaveLoad.h"
 #include "MP/Table.h"
 #include "MP/Text.h"
 #include "MemoryTag.h"
@@ -24,6 +24,7 @@
 #include "atn/net/FuncMessage.h"
 #include "atn/net/Manager.h"
 #include "atn/net/Packet.h"
+#include "atn/net/PacketPack.h"
 #include "atn/ptr_string.h"
 #include "atn/static_string.h"
 #include "atn/static_vector.h"
@@ -486,8 +487,6 @@ public:
     int fn_804EAA54();
     void fn_804EAA60(int value);
     void fn_804EAA6C(int num);
-    template <typename Points>
-    int fn_804FC7E4(Points& points, int team);
     void fn_804EAA88(CharaTask* chara, int fixed, int random);  // puts a character on a start position
     TargetId fn_804EAEE4(const CharaTask* chara);
     int fn_804EAFD4();
@@ -526,7 +525,7 @@ public:
     void fn_804FB66C();
 
     // Inlined in 0x80149A30, name unknown.
-    bool IsUnkA() const { return fn_803D7060() && fn_803D6E1C() < 5; }
+    bool IsUnkA() const { return fn_803D7060() && GetUnk50C() < 5; }
     // Inlined in 0x801004FC. Descriptive name.
     bool IsUnkMode() const { return mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM; }
     PlayMessageTable& GetMessages() { return mMessages; }
@@ -716,7 +715,6 @@ public:
     }
 
     // Weak functions in the game, emitted in GameUI.cpp. The names are unknown.
-    int fn_803D6E1C() const { return mUnk50C; }        // 0x803D6E1C
     int fn_803D7060() const { return mState == STATE_PLAY; }  // 0x803D7060
     void ClearResult() { mResult.Clear(); }
     MatchResult* GetResult() { return &mResult; }  // 0x8037308C
@@ -838,6 +836,15 @@ public:
     unsigned char mUnk9A77;                                     // +0x9A77
     s64 mUnk9A78;                                               // +0x9A78, OSGetTime when the message 0x1046 was sent
     unsigned char mUnk9A80;                                     // +0x9A80, number of that message
+};
+
+// Collects the start positions of the scene for the mode and the team. The game has the function (0x804FC7E4) between the
+// weak functions of the file and those of std::vector, where only the members of class templates are, in the reverse order
+// of the templates: this one is declared behind <vector> and before MP::Chara. The names are descriptive.
+template <typename Points>
+class StartPointCollector {
+public:
+    static int Collect(Manager2* manager, Points& points, int team);
 };
 
 }  // namespace MP

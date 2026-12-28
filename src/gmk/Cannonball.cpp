@@ -260,7 +260,7 @@ void Cannonball::LoopExecute() {
                      player = player->GetNext()) {
                     if (player->IsUnkD()) {
                         atn::Vector3 diff = player->GetPosition() - mPosition;
-                        float r = player->fn_80198C00()->GetShape().mRadius;
+                        float r = player->GetColliCapsule()->GetShape().mRadius;
                         r += 1.0f;
                         if (diff.GetSquareLength() < r * r) {
                             fn_803FB870(mPosition, 0, 0);
@@ -271,7 +271,7 @@ void Cannonball::LoopExecute() {
                      enemy = enemy->GetNext()) {
                     if (enemy->IsUnkD()) {
                         atn::Vector3 diff = enemy->GetPosition() - mPosition;
-                        float r = enemy->fn_80198C00()->GetShape().mRadius;
+                        float r = enemy->GetColliCapsule()->GetShape().mRadius;
                         r += 8.0f;
                         if (diff.GetSquareLength() < r * r) {
                             fn_803FB870(mPosition, 0, 0);

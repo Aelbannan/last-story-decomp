@@ -275,7 +275,6 @@ static u32 myStrncpy(char* dst, const char* src, u32 maxlen) {
 }
 
 static u32 entryToPath(u32 entry, char* path, u32 maxlen) {
-    const DVDNode* node;
     const char* name;
     u32 loc;
     u32 parent;
@@ -284,14 +283,13 @@ static u32 entryToPath(u32 entry, char* path, u32 maxlen) {
         return 0;
     }
 
-    node = FstStart;
-    node += entry;
-    name = FstStringStart;
-    name += DVDNodeGetName(*node);
-    if (DVDNodeIsFolder(*node)) {
-        parent = node->folder.parent;
+    name = FstStringStart + DVDNodeGetName(FstStart[entry]);
+    if (DVDNodeIsFolder(FstStart[entry])) {
+        parent = FstStart[entry].folder.parent;
     } else {
-        for (parent = entry; parent != 0; node--, parent--) {
+        for (parent = entry; parent != 0; parent--) {
+            const DVDNode* node = &FstStart[parent];
+
             if (DVDNodeIsFolder(*node) && node->folder.sibling_next > entry) {
                 break;
             }

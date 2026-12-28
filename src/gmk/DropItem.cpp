@@ -116,7 +116,7 @@ void DropItem::LoopExecute() {
         }
         float squareDistance = (mPosition - atn::RenderManager::instance_->mCamera.GetPosition()).GetSquareLength();
         if (!IsGameOver() && squareDistance < 150.0f * 150.0f) {
-            atn::Vector3 position = player->fn_80198C00()->GetShape().mStart;
+            atn::Vector3 position = player->GetColliCapsule()->GetShape().mStart;
             if (mPosition.y - 15.0f < position.y && position.y < 15.0f + mPosition.y) {
                 position.y = mPosition.y;
                 float distance = (mPosition - position).GetSquareLength();
