@@ -5,12 +5,12 @@
 #include "atn/Crc.h"
 
 // Parameters that all actions have.
-static ActionType::Param s_CommonParams[] = {
-    {"name", fn_800DC880("name", 0), 28, 0},
-    {"frame_start", fn_800DC880("frame_start", 0), 0, 0},
-    {"frame_end", fn_800DC880("frame_end", 0), 0, 0},
-    {"frame_in", fn_800DC880("frame_in", 0), 0, 0},
-    {"frame_out", fn_800DC880("frame_out", 0), 0, 0},
+static const ActionType::Param s_CommonParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ToParamDefault(0)},
+    {"frame_start", fn_800DC880("frame_start", 0), 0, ToParamDefault(0)},
+    {"frame_end", fn_800DC880("frame_end", 0), 0, ToParamDefault(0)},
+    {"frame_in", fn_800DC880("frame_in", 0), 0, ToParamDefault(0)},
+    {"frame_out", fn_800DC880("frame_out", 0), 0, ToParamDefault(0)},
 };
 
 static const ActionType::Selection s_EffectPlayContinueTypes[] = {
@@ -23,42 +23,42 @@ static const ActionType::Selection s_EffectPlayContinueSlots[] = {
     {"2", "2"},
     {"3", "3"},
 };
-static ActionType::Param s_EffectPlayParams[] = {
-    {"id", fn_800DC880("id", 0), 16, 0},
-    {"actor", fn_800DC880("actor", 0), 7, 0},
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"offset_x", fn_800DC880("offset_x", 0), 4, 0},
-    {"offset_y", fn_800DC880("offset_y", 0), 5, 0},
-    {"offset_z", fn_800DC880("offset_z", 0), 6, 0},
-    {"scale", fn_800DC880("scale", 0), 1, 1.0f},
-    {"fix_rot", fn_800DC880("fix_rot", 0), 2, 0},
-    {"rot_x", fn_800DC880("rot_x", 0), 3, 0},
-    {"rot_y", fn_800DC880("rot_y", 0), 3, 0},
-    {"rot_z", fn_800DC880("rot_z", 0), 3, 0},
-    {"stop", fn_800DC880("stop", 0), 2, 0},
-    {"continue", fn_800DC880("continue", 0), 2, 0},
-    {"continue_type", fn_800DC880("continue_type", 0), 31, 0, 2, s_EffectPlayContinueTypes},
-    {"continue_slot", fn_800DC880("continue_slot", 0), 31, 0, 4, s_EffectPlayContinueSlots},
+static const ActionType::Param s_EffectPlayParams[] = {
+    {"id", fn_800DC880("id", 0), 16, ToParamDefault(0)},
+    {"actor", fn_800DC880("actor", 0), 7, ToParamDefault(0)},
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"offset_x", fn_800DC880("offset_x", 0), 4, ToParamDefault(0)},
+    {"offset_y", fn_800DC880("offset_y", 0), 5, ToParamDefault(0)},
+    {"offset_z", fn_800DC880("offset_z", 0), 6, ToParamDefault(0)},
+    {"scale", fn_800DC880("scale", 0), 1, ToParamDefault(1.0f)},
+    {"fix_rot", fn_800DC880("fix_rot", 0), 2, ToParamDefault(0)},
+    {"rot_x", fn_800DC880("rot_x", 0), 3, ToParamDefault(0)},
+    {"rot_y", fn_800DC880("rot_y", 0), 3, ToParamDefault(0)},
+    {"rot_z", fn_800DC880("rot_z", 0), 3, ToParamDefault(0)},
+    {"stop", fn_800DC880("stop", 0), 2, ToParamDefault(0)},
+    {"continue", fn_800DC880("continue", 0), 2, ToParamDefault(0)},
+    {"continue_type", fn_800DC880("continue_type", 0), 31, ToParamDefault(0), 2, s_EffectPlayContinueTypes},
+    {"continue_slot", fn_800DC880("continue_slot", 0), 31, ToParamDefault(0), 4, s_EffectPlayContinueSlots},
 };
 
-static ActionType::Param s_AnimPlayParams[] = {
-    {"id", fn_800DC880("id", 0), 21, 0},
-    {"speed", fn_800DC880("speed", 0), 1, 1.0f},
-    {"loop", fn_800DC880("loop", 0), 2, 1},
-    {"continue", fn_800DC880("continue", 0), 2, 0},
+static const ActionType::Param s_AnimPlayParams[] = {
+    {"id", fn_800DC880("id", 0), 21, ToParamDefault(0)},
+    {"speed", fn_800DC880("speed", 0), 1, ToParamDefault(1.0f)},
+    {"loop", fn_800DC880("loop", 0), 2, ToParamDefault(1)},
+    {"continue", fn_800DC880("continue", 0), 2, ToParamDefault(0)},
 };
 
-static ActionType::Param s_MessageChoiceParams[] = {
-    {"id", fn_800DC880("id", 0), 17, 0},
-    {"label1", fn_800DC880("label1", 0), 8, -1},
-    {"label2", fn_800DC880("label2", 0), 8, -1},
-    {"label3", fn_800DC880("label3", 0), 8, -1},
-    {"timeout", fn_800DC880("timeout", 0), 8, -1},
+static const ActionType::Param s_MessageChoiceParams[] = {
+    {"id", fn_800DC880("id", 0), 17, ToParamDefault(0)},
+    {"label1", fn_800DC880("label1", 0), 8, ToParamDefault(-1)},
+    {"label2", fn_800DC880("label2", 0), 8, ToParamDefault(-1)},
+    {"label3", fn_800DC880("label3", 0), 8, ToParamDefault(-1)},
+    {"timeout", fn_800DC880("timeout", 0), 8, ToParamDefault(-1)},
 };
 
-static ActionType::Param s_MessageWindowParams[] = {
-    {"id", fn_800DC880("id", 0), 17, 0},
-    {"continue", fn_800DC880("continue", 0), 2, 0},
+static const ActionType::Param s_MessageWindowParams[] = {
+    {"id", fn_800DC880("id", 0), 17, ToParamDefault(0)},
+    {"continue", fn_800DC880("continue", 0), 2, ToParamDefault(0)},
 };
 
 static const ActionType::Selection s_MessagePrintAligns[] = {
@@ -71,35 +71,35 @@ static const ActionType::Selection s_MessagePrintLayouts[] = {
     {"middle/center", "middle/center"},
     {"bottom/right", "bottom/right"},
 };
-static ActionType::Param s_MessagePrintParams[] = {
-    {"num", fn_800DC880("num", 0), 0, 0},
-    {"id", fn_800DC880("id", 0), 17, 0},
-    {"pos_x", fn_800DC880("pos_x", 0), 1, 0.0f},
-    {"offset", fn_800DC880("offset", 0), 1, 0.0f},
-    {"layout", fn_800DC880("layout", 0), 31, 0, 3, s_MessagePrintLayouts},
-    {"align", fn_800DC880("align", 0), 31, 0, 3, s_MessagePrintAligns},
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
-    {"continue", fn_800DC880("continue", 0), 2, 0},
+static const ActionType::Param s_MessagePrintParams[] = {
+    {"num", fn_800DC880("num", 0), 0, ToParamDefault(0)},
+    {"id", fn_800DC880("id", 0), 17, ToParamDefault(0)},
+    {"pos_x", fn_800DC880("pos_x", 0), 1, ToParamDefault(0.0f)},
+    {"offset", fn_800DC880("offset", 0), 1, ToParamDefault(0.0f)},
+    {"layout", fn_800DC880("layout", 0), 31, ToParamDefault(0), 3, s_MessagePrintLayouts},
+    {"align", fn_800DC880("align", 0), 31, ToParamDefault(0), 3, s_MessagePrintAligns},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
+    {"continue", fn_800DC880("continue", 0), 2, ToParamDefault(0)},
 };
 
-static ActionType::Param s_AudioSoundParams[] = {
-    {"id", fn_800DC880("id", 0), 13, 0},
-    {"3d", fn_800DC880("3d", 0), 2, 1},
-    {"actor", fn_800DC880("actor", 0), 7, 0},
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"offset_x", fn_800DC880("offset_x", 0), 4, 0},
-    {"offset_y", fn_800DC880("offset_y", 0), 5, 0},
-    {"offset_z", fn_800DC880("offset_z", 0), 6, 0},
-    {"volume", fn_800DC880("volume", 0), 1, 1.0f},
-    {"reverb", fn_800DC880("reverb", 0), 1, 0.0f},
-    {"pitch", fn_800DC880("pitch", 0), 1, 1.0f},
-    {"forget", fn_800DC880("forget", 0), 2, 1},
-    {"speaker", fn_800DC880("speaker", 0), 2, 0},
+static const ActionType::Param s_AudioSoundParams[] = {
+    {"id", fn_800DC880("id", 0), 13, ToParamDefault(0)},
+    {"3d", fn_800DC880("3d", 0), 2, ToParamDefault(1)},
+    {"actor", fn_800DC880("actor", 0), 7, ToParamDefault(0)},
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"offset_x", fn_800DC880("offset_x", 0), 4, ToParamDefault(0)},
+    {"offset_y", fn_800DC880("offset_y", 0), 5, ToParamDefault(0)},
+    {"offset_z", fn_800DC880("offset_z", 0), 6, ToParamDefault(0)},
+    {"volume", fn_800DC880("volume", 0), 1, ToParamDefault(1.0f)},
+    {"reverb", fn_800DC880("reverb", 0), 1, ToParamDefault(0.0f)},
+    {"pitch", fn_800DC880("pitch", 0), 1, ToParamDefault(1.0f)},
+    {"forget", fn_800DC880("forget", 0), 2, ToParamDefault(1)},
+    {"speaker", fn_800DC880("speaker", 0), 2, ToParamDefault(0)},
 };
 
-static ActionType::Param s_AudioMusicParams[] = {
-    {"id", fn_800DC880("id", 0), 14, 0},
-    {"volume", fn_800DC880("volume", 0), 1, 1.0f},
+static const ActionType::Param s_AudioMusicParams[] = {
+    {"id", fn_800DC880("id", 0), 14, ToParamDefault(0)},
+    {"volume", fn_800DC880("volume", 0), 1, ToParamDefault(1.0f)},
 };
 
 static const ActionType::Selection s_AudioEnvTypes[] = {
@@ -115,8 +115,8 @@ static const ActionType::Selection s_AudioEnvSlots[] = {
     {"3", "3"},
     {"4", "4"},
 };
-static ActionType::Param s_AudioEnvParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 5, s_AudioEnvTypes},
+static const ActionType::Param s_AudioEnvParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 5, s_AudioEnvTypes},
     {"param1", fn_800DC880("param1", 0), 34},
     {"param2", fn_800DC880("param2", 0), 34},
     {"param3", fn_800DC880("param3", 0), 34},
@@ -124,52 +124,52 @@ static ActionType::Param s_AudioEnvParams[] = {
     {"param5", fn_800DC880("param5", 0), 34},
 };
 
-static ActionType::Param s_AudioEnvEventPlayParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 5, s_AudioEnvTypes},
-    {"slot", fn_800DC880("slot", 0), 31, 0, 4, s_AudioEnvSlots},
-    {"id", fn_800DC880("id", 0), 13, 0},
-    {"volume", fn_800DC880("volume", 0), 1, 1.0f},
-    {"reverb", fn_800DC880("reverb", 0), 1, 0.0f},
-    {"pitch", fn_800DC880("pitch", 0), 1, 1.0f},
+static const ActionType::Param s_AudioEnvEventPlayParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 5, s_AudioEnvTypes},
+    {"slot", fn_800DC880("slot", 0), 31, ToParamDefault(0), 4, s_AudioEnvSlots},
+    {"id", fn_800DC880("id", 0), 13, ToParamDefault(0)},
+    {"volume", fn_800DC880("volume", 0), 1, ToParamDefault(1.0f)},
+    {"reverb", fn_800DC880("reverb", 0), 1, ToParamDefault(0.0f)},
+    {"pitch", fn_800DC880("pitch", 0), 1, ToParamDefault(1.0f)},
 };
 
-static ActionType::Param s_AudioEnvEventStopParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 5, s_AudioEnvTypes},
-    {"slot", fn_800DC880("slot", 0), 31, 0, 4, s_AudioEnvSlots},
+static const ActionType::Param s_AudioEnvEventStopParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 5, s_AudioEnvTypes},
+    {"slot", fn_800DC880("slot", 0), 31, ToParamDefault(0), 4, s_AudioEnvSlots},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_AudioEnvMapAmbientParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 5, s_AudioEnvTypes},
-    {"enable", fn_800DC880("enable", 0), 2, 1},
+static const ActionType::Param s_AudioEnvMapAmbientParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 5, s_AudioEnvTypes},
+    {"enable", fn_800DC880("enable", 0), 2, ToParamDefault(1)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_AudioEnvMap3dParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 5, s_AudioEnvTypes},
-    {"enable", fn_800DC880("enable", 0), 2, 1},
+static const ActionType::Param s_AudioEnvMap3dParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 5, s_AudioEnvTypes},
+    {"enable", fn_800DC880("enable", 0), 2, ToParamDefault(1)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_AudioEnvFootStepParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 5, s_AudioEnvTypes},
-    {"enable", fn_800DC880("enable", 0), 2, 1},
+static const ActionType::Param s_AudioEnvFootStepParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 5, s_AudioEnvTypes},
+    {"enable", fn_800DC880("enable", 0), 2, ToParamDefault(1)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param* s_AudioEnvVariants[] = {
+static const ActionType::Param* s_AudioEnvVariants[] = {
     s_AudioEnvEventPlayParams,
     s_AudioEnvEventStopParams,
     s_AudioEnvMapAmbientParams,
@@ -177,31 +177,31 @@ static ActionType::Param* s_AudioEnvVariants[] = {
     s_AudioEnvFootStepParams,
 };
 
-static ActionType::Param s_AudioEffectParams[] = {
-    {"reverb", fn_800DC880("reverb", 0), 15, 1},
+static const ActionType::Param s_AudioEffectParams[] = {
+    {"reverb", fn_800DC880("reverb", 0), 15, ToParamDefault(1)},
 };
 
-static ActionType::Param s_AudioVoiceParams[] = {
-    {"id", fn_800DC880("id", 0), 13, 0},
-    {"3d", fn_800DC880("3d", 0), 2, 0},
-    {"actor", fn_800DC880("actor", 0), 7, 0},
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"offset_x", fn_800DC880("offset_x", 0), 4, 0},
-    {"offset_y", fn_800DC880("offset_y", 0), 5, 0},
-    {"offset_z", fn_800DC880("offset_z", 0), 6, 0},
-    {"volume", fn_800DC880("volume", 0), 1, 1.0f},
-    {"reverb", fn_800DC880("reverb", 0), 1, 0.0f},
-    {"pitch", fn_800DC880("pitch", 0), 1, 1.0f},
-    {"forget", fn_800DC880("forget", 0), 2, 1},
-    {"lips", fn_800DC880("lips", 0), 2, 1},
+static const ActionType::Param s_AudioVoiceParams[] = {
+    {"id", fn_800DC880("id", 0), 13, ToParamDefault(0)},
+    {"3d", fn_800DC880("3d", 0), 2, ToParamDefault(0)},
+    {"actor", fn_800DC880("actor", 0), 7, ToParamDefault(0)},
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"offset_x", fn_800DC880("offset_x", 0), 4, ToParamDefault(0)},
+    {"offset_y", fn_800DC880("offset_y", 0), 5, ToParamDefault(0)},
+    {"offset_z", fn_800DC880("offset_z", 0), 6, ToParamDefault(0)},
+    {"volume", fn_800DC880("volume", 0), 1, ToParamDefault(1.0f)},
+    {"reverb", fn_800DC880("reverb", 0), 1, ToParamDefault(0.0f)},
+    {"pitch", fn_800DC880("pitch", 0), 1, ToParamDefault(1.0f)},
+    {"forget", fn_800DC880("forget", 0), 2, ToParamDefault(1)},
+    {"lips", fn_800DC880("lips", 0), 2, ToParamDefault(1)},
 };
 
 static const ActionType::Selection s_AudioMultiTypes[] = {
     {"play", "play"},
     {"stop", "stop"},
 };
-static ActionType::Param s_AudioMultiParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 2, s_AudioMultiTypes},
+static const ActionType::Param s_AudioMultiParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 2, s_AudioMultiTypes},
     {"param1", fn_800DC880("param1", 0), 34},
     {"param2", fn_800DC880("param2", 0), 34},
     {"param3", fn_800DC880("param3", 0), 34},
@@ -210,18 +210,18 @@ static ActionType::Param s_AudioMultiParams[] = {
     {"param6", fn_800DC880("param6", 0), 34},
 };
 
-static ActionType::Param s_AudioMultiPlayParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 2, s_AudioMultiTypes},
-    {"id", fn_800DC880("id", 0), 13, 0},
-    {"volume", fn_800DC880("volume", 0), 1, 1.0f},
-    {"stopBgm", fn_800DC880("stopBgm", 0), 2, 0},
-    {"stop2d", fn_800DC880("stop2d", 0), 2, 0},
-    {"stop3d", fn_800DC880("stop3d", 0), 2, 0},
-    {"stopStep", fn_800DC880("stopStep", 0), 2, 0},
+static const ActionType::Param s_AudioMultiPlayParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 2, s_AudioMultiTypes},
+    {"id", fn_800DC880("id", 0), 13, ToParamDefault(0)},
+    {"volume", fn_800DC880("volume", 0), 1, ToParamDefault(1.0f)},
+    {"stopBgm", fn_800DC880("stopBgm", 0), 2, ToParamDefault(0)},
+    {"stop2d", fn_800DC880("stop2d", 0), 2, ToParamDefault(0)},
+    {"stop3d", fn_800DC880("stop3d", 0), 2, ToParamDefault(0)},
+    {"stopStep", fn_800DC880("stopStep", 0), 2, ToParamDefault(0)},
 };
 
-static ActionType::Param s_AudioMultiStopParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 2, s_AudioMultiTypes},
+static const ActionType::Param s_AudioMultiStopParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 2, s_AudioMultiTypes},
     {"param1", fn_800DC880("param1", 0), 40},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
@@ -230,7 +230,7 @@ static ActionType::Param s_AudioMultiStopParams[] = {
     {"param6", fn_800DC880("param6", 0), 40},
 };
 
-static ActionType::Param* s_AudioMultiVariants[] = {
+static const ActionType::Param* s_AudioMultiVariants[] = {
     s_AudioMultiPlayParams,
     s_AudioMultiStopParams,
 };
@@ -240,11 +240,11 @@ static const ActionType::Selection s_MoviePlaySizes[] = {
     {"center", "center"},
     {"fit width", "fit width"},
 };
-static ActionType::Param s_MoviePlayParams[] = {
-    {"movie", fn_800DC880("movie", 0), 11, 0},
-    {"size", fn_800DC880("size", 0), 31, 0, 3, s_MoviePlaySizes},
-    {"loop", fn_800DC880("loop", 0), 2, 0},
-    {"volume", fn_800DC880("volume", 0), 1, 1.0f},
+static const ActionType::Param s_MoviePlayParams[] = {
+    {"movie", fn_800DC880("movie", 0), 11, ToParamDefault(0)},
+    {"size", fn_800DC880("size", 0), 31, ToParamDefault(0), 3, s_MoviePlaySizes},
+    {"loop", fn_800DC880("loop", 0), 2, ToParamDefault(0)},
+    {"volume", fn_800DC880("volume", 0), 1, ToParamDefault(1.0f)},
 };
 
 static const ActionType::Selection s_CheckTypes[] = {
@@ -253,8 +253,8 @@ static const ActionType::Selection s_CheckTypes[] = {
     {"key press", "key press"},
     {"pad motion", "pad motion"},
 };
-static ActionType::Param s_CheckParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_CheckTypes},
+static const ActionType::Param s_CheckParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_CheckTypes},
     {"param1", fn_800DC880("param1", 0), 34},
     {"param2", fn_800DC880("param2", 0), 34},
     {"param3", fn_800DC880("param3", 0), 34},
@@ -265,9 +265,9 @@ static ActionType::Param s_CheckParams[] = {
     {"param8", fn_800DC880("param8", 0), 34},
 };
 
-static ActionType::Param s_CheckJumpParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_CheckTypes},
-    {"label", fn_800DC880("label", 0), 8, -1},
+static const ActionType::Param s_CheckJumpParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_CheckTypes},
+    {"label", fn_800DC880("label", 0), 8, ToParamDefault(-1)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
@@ -277,15 +277,15 @@ static ActionType::Param s_CheckJumpParams[] = {
     {"param8", fn_800DC880("param8", 0), 40},
 };
 
-static ActionType::Param s_CheckTargetParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_CheckTypes},
-    {"label", fn_800DC880("label", 0), 8, -1},
-    {"target_actor", fn_800DC880("target_actor", 0), 7, 0},
-    {"target_node", fn_800DC880("target_node", 0), 19, 0},
-    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, 0.0f},
-    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, 0.0f},
-    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, 0.0f},
-    {"radius", fn_800DC880("radius", 0), 1, 10.0f},
+static const ActionType::Param s_CheckTargetParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_CheckTypes},
+    {"label", fn_800DC880("label", 0), 8, ToParamDefault(-1)},
+    {"target_actor", fn_800DC880("target_actor", 0), 7, ToParamDefault(0)},
+    {"target_node", fn_800DC880("target_node", 0), 19, ToParamDefault(0)},
+    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"radius", fn_800DC880("radius", 0), 1, ToParamDefault(10.0f)},
     {"param8", fn_800DC880("param8", 0), 40},
 };
 
@@ -296,14 +296,14 @@ static const ActionType::Selection s_CheckActions[] = {
     {"release timer", "release timer"},
     {"hold count", "hold count"},
 };
-static ActionType::Param s_CheckKeyPressParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_CheckTypes},
-    {"key", fn_800DC880("key", 0), 18, 0},
-    {"action", fn_800DC880("action", 0), 31, 0, 5, s_CheckActions},
-    {"count", fn_800DC880("count", 0), 0, 0},
-    {"timer", fn_800DC880("timer", 0), 0, 0},
-    {"label", fn_800DC880("label", 0), 8, -1},
-    {"failure", fn_800DC880("failure", 0), 2, 0},
+static const ActionType::Param s_CheckKeyPressParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_CheckTypes},
+    {"key", fn_800DC880("key", 0), 18, ToParamDefault(0)},
+    {"action", fn_800DC880("action", 0), 31, ToParamDefault(0), 5, s_CheckActions},
+    {"count", fn_800DC880("count", 0), 0, ToParamDefault(0)},
+    {"timer", fn_800DC880("timer", 0), 0, ToParamDefault(0)},
+    {"label", fn_800DC880("label", 0), 8, ToParamDefault(-1)},
+    {"failure", fn_800DC880("failure", 0), 2, ToParamDefault(0)},
     {"param7", fn_800DC880("param7", 0), 40},
     {"param8", fn_800DC880("param8", 0), 40},
 };
@@ -319,19 +319,19 @@ static const ActionType::Selection s_CheckSources[] = {
 static const ActionType::Selection s_CheckOperators[] = {
     {"sign_change", "sign_change"},
 };
-static ActionType::Param s_CheckPadMotionParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_CheckTypes},
-    {"source", fn_800DC880("source", 0), 31, 0, 6, s_CheckSources},
-    {"operator", fn_800DC880("operator", 0), 31, 0, 1, s_CheckOperators},
-    {"count", fn_800DC880("count", 0), 0, 0},
-    {"timer", fn_800DC880("timer", 0), 0, 0},
-    {"label", fn_800DC880("label", 0), 8, -1},
-    {"failure", fn_800DC880("failure", 0), 2, 0},
+static const ActionType::Param s_CheckPadMotionParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_CheckTypes},
+    {"source", fn_800DC880("source", 0), 31, ToParamDefault(0), 6, s_CheckSources},
+    {"operator", fn_800DC880("operator", 0), 31, ToParamDefault(0), 1, s_CheckOperators},
+    {"count", fn_800DC880("count", 0), 0, ToParamDefault(0)},
+    {"timer", fn_800DC880("timer", 0), 0, ToParamDefault(0)},
+    {"label", fn_800DC880("label", 0), 8, ToParamDefault(-1)},
+    {"failure", fn_800DC880("failure", 0), 2, ToParamDefault(0)},
     {"param7", fn_800DC880("param7", 0), 40},
     {"param8", fn_800DC880("param8", 0), 40},
 };
 
-static ActionType::Param* s_CheckVariants[] = {
+static const ActionType::Param* s_CheckVariants[] = {
     s_CheckJumpParams,
     s_CheckTargetParams,
     s_CheckKeyPressParams,
@@ -345,70 +345,70 @@ static const ActionType::Selection s_NotifyOperators[] = {
     {"multiply", "multiply"},
     {"divide", "divide"},
 };
-static ActionType::Param s_NotifyParams[] = {
-    {"operator", fn_800DC880("operator", 0), 31, 0, 5, s_NotifyOperators},
-    {"value", fn_800DC880("value", 0), 0, 0},
+static const ActionType::Param s_NotifyParams[] = {
+    {"operator", fn_800DC880("operator", 0), 31, ToParamDefault(0), 5, s_NotifyOperators},
+    {"value", fn_800DC880("value", 0), 0, ToParamDefault(0)},
 };
 
-static ActionType::Param s_GodRayParams[] = {
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
-    {"blur", fn_800DC880("blur", 0), 1, -3.0f},
+static const ActionType::Param s_GodRayParams[] = {
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
+    {"blur", fn_800DC880("blur", 0), 1, ToParamDefault(-3.0f)},
 };
 
-static ActionType::Param s_LightSunParams[] = {
-    {"area", fn_800DC880("area", 0), 24, -1},
-    {"light", fn_800DC880("light", 0), 0, 0},
-    {"dir_x", fn_800DC880("dir_x", 0), 1, -0.5774f},
-    {"dir_y", fn_800DC880("dir_y", 0), 1, -0.5774f},
-    {"dir_z", fn_800DC880("dir_z", 0), 1, -0.5774f},
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
+static const ActionType::Param s_LightSunParams[] = {
+    {"area", fn_800DC880("area", 0), 24, ToParamDefault(-1)},
+    {"light", fn_800DC880("light", 0), 0, ToParamDefault(0)},
+    {"dir_x", fn_800DC880("dir_x", 0), 1, ToParamDefault(-0.5774f)},
+    {"dir_y", fn_800DC880("dir_y", 0), 1, ToParamDefault(-0.5774f)},
+    {"dir_z", fn_800DC880("dir_z", 0), 1, ToParamDefault(-0.5774f)},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
 };
 
-static ActionType::Param s_LightAmbientParams[] = {
-    {"area", fn_800DC880("area", 0), 24, -1},
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
+static const ActionType::Param s_LightAmbientParams[] = {
+    {"area", fn_800DC880("area", 0), 24, ToParamDefault(-1)},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
 };
 
-static ActionType::Param s_LightSpotParams[] = {
-    {"target_actor", fn_800DC880("target_actor", 0), 7, 0},
-    {"target_node", fn_800DC880("target_node", 0), 19, 0},
-    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, 0.0f},
-    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, 0.0f},
-    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, 0.0f},
-    {"size", fn_800DC880("size", 0), 1, 0.0f},
+static const ActionType::Param s_LightSpotParams[] = {
+    {"target_actor", fn_800DC880("target_actor", 0), 7, ToParamDefault(0)},
+    {"target_node", fn_800DC880("target_node", 0), 19, ToParamDefault(0)},
+    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"size", fn_800DC880("size", 0), 1, ToParamDefault(0.0f)},
 };
 
 static const ActionType::Selection s_LightPointNumbers[] = {
     {"0", "0"},
     {"1", "1"},
 };
-static ActionType::Param s_LightPointParams[] = {
-    {"number", fn_800DC880("number", 0), 31, 0, 2, s_LightPointNumbers},
-    {"target_actor", fn_800DC880("target_actor", 0), 7, 0},
-    {"target_node", fn_800DC880("target_node", 0), 19, 0},
-    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, 0.0f},
-    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, 0.0f},
-    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, 0.0f},
-    {"radius", fn_800DC880("radius", 0), 1, 0.0f},
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
+static const ActionType::Param s_LightPointParams[] = {
+    {"number", fn_800DC880("number", 0), 31, ToParamDefault(0), 2, s_LightPointNumbers},
+    {"target_actor", fn_800DC880("target_actor", 0), 7, ToParamDefault(0)},
+    {"target_node", fn_800DC880("target_node", 0), 19, ToParamDefault(0)},
+    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"radius", fn_800DC880("radius", 0), 1, ToParamDefault(0.0f)},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
 };
 
-static ActionType::Param s_LightSpot2Params[] = {
-    {"target_actor", fn_800DC880("target_actor", 0), 7, 0},
-    {"target_node", fn_800DC880("target_node", 0), 19, 0},
-    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, 0.0f},
-    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, 0.0f},
-    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, 0.0f},
-    {"dir_x", fn_800DC880("dir_x", 0), 1, 0.0f},
-    {"dir_y", fn_800DC880("dir_y", 0), 1, 1.0f},
-    {"dir_z", fn_800DC880("dir_z", 0), 1, 0.0f},
-    {"length", fn_800DC880("length", 0), 1, 200.0f},
-    {"angle", fn_800DC880("angle", 0), 1, 100.0f},
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
+static const ActionType::Param s_LightSpot2Params[] = {
+    {"target_actor", fn_800DC880("target_actor", 0), 7, ToParamDefault(0)},
+    {"target_node", fn_800DC880("target_node", 0), 19, ToParamDefault(0)},
+    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"dir_x", fn_800DC880("dir_x", 0), 1, ToParamDefault(0.0f)},
+    {"dir_y", fn_800DC880("dir_y", 0), 1, ToParamDefault(1.0f)},
+    {"dir_z", fn_800DC880("dir_z", 0), 1, ToParamDefault(0.0f)},
+    {"length", fn_800DC880("length", 0), 1, ToParamDefault(200.0f)},
+    {"angle", fn_800DC880("angle", 0), 1, ToParamDefault(100.0f)},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
 };
 
-static ActionType::Param s_LightSurroundParams[] = {
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
+static const ActionType::Param s_LightSurroundParams[] = {
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
 };
 
 static const ActionType::Selection s_BrightnessLevels[] = {
@@ -417,8 +417,8 @@ static const ActionType::Selection s_BrightnessLevels[] = {
     {"明るい", "SCALE_4"},
     {"暗い", "DIVIDE_2"},
 };
-static ActionType::Param s_BrightnessParams[] = {
-    {"brightness", fn_800DC880("brightness", 0), 31, 0, 4, s_BrightnessLevels},
+static const ActionType::Param s_BrightnessParams[] = {
+    {"brightness", fn_800DC880("brightness", 0), 31, ToParamDefault(0), 4, s_BrightnessLevels},
 };
 
 static const ActionType::Selection s_ColorMatrixPresets[] = {
@@ -436,63 +436,63 @@ static const ActionType::Selection s_ColorMatrixPresets[] = {
     {"constrast +1.2", "constrast +1.2"},
     {"constrast +2.0", "constrast +2.0"},
 };
-static ActionType::Param s_ColorMatrixParams[] = {
-    {"preset", fn_800DC880("preset", 0), 31, 0, 13, s_ColorMatrixPresets},
-    {"r_r", fn_800DC880("r_r", 0), 1, 1.0f},
-    {"r_g", fn_800DC880("r_g", 0), 1, 0.0f},
-    {"r_b", fn_800DC880("r_b", 0), 1, 0.0f},
-    {"g_r", fn_800DC880("g_r", 0), 1, 0.0f},
-    {"g_g", fn_800DC880("g_g", 0), 1, 1.0f},
-    {"g_b", fn_800DC880("g_b", 0), 1, 0.0f},
-    {"b_r", fn_800DC880("b_r", 0), 1, 0.0f},
-    {"b_g", fn_800DC880("b_g", 0), 1, 0.0f},
-    {"b_b", fn_800DC880("b_b", 0), 1, 1.0f},
-    {"r_add", fn_800DC880("r_add", 0), 1, 0.0f},
-    {"g_add", fn_800DC880("g_add", 0), 1, 0.0f},
-    {"b_add", fn_800DC880("b_add", 0), 1, 0.0f},
+static const ActionType::Param s_ColorMatrixParams[] = {
+    {"preset", fn_800DC880("preset", 0), 31, ToParamDefault(0), 13, s_ColorMatrixPresets},
+    {"r_r", fn_800DC880("r_r", 0), 1, ToParamDefault(1.0f)},
+    {"r_g", fn_800DC880("r_g", 0), 1, ToParamDefault(0.0f)},
+    {"r_b", fn_800DC880("r_b", 0), 1, ToParamDefault(0.0f)},
+    {"g_r", fn_800DC880("g_r", 0), 1, ToParamDefault(0.0f)},
+    {"g_g", fn_800DC880("g_g", 0), 1, ToParamDefault(1.0f)},
+    {"g_b", fn_800DC880("g_b", 0), 1, ToParamDefault(0.0f)},
+    {"b_r", fn_800DC880("b_r", 0), 1, ToParamDefault(0.0f)},
+    {"b_g", fn_800DC880("b_g", 0), 1, ToParamDefault(0.0f)},
+    {"b_b", fn_800DC880("b_b", 0), 1, ToParamDefault(1.0f)},
+    {"r_add", fn_800DC880("r_add", 0), 1, ToParamDefault(0.0f)},
+    {"g_add", fn_800DC880("g_add", 0), 1, ToParamDefault(0.0f)},
+    {"b_add", fn_800DC880("b_add", 0), 1, ToParamDefault(0.0f)},
 };
 
 static const ActionType::Selection s_ColorGradationNumbers[] = {
     {"0", "0"},
     {"1", "1"},
 };
-static ActionType::Param s_ColorGradationParams[] = {
-    {"enable", fn_800DC880("enable", 0), 2, 1},
-    {"number", fn_800DC880("number", 0), 31, 0, 2, s_ColorGradationNumbers},
-    {"pos_x", fn_800DC880("pos_x", 0), 1, 320.0f},
-    {"pos_y", fn_800DC880("pos_y", 0), 1, 240.0f},
-    {"width", fn_800DC880("width", 0), 1, 640.0f},
-    {"height", fn_800DC880("height", 0), 1, 480.0f},
-    {"rotation", fn_800DC880("rotation", 0), 1, 0.0f},
-    {"color", fn_800DC880("color", 0), 20, 0xFF000000u},
-    {"ratio", fn_800DC880("ratio", 0), 1, 0.8f},
+static const ActionType::Param s_ColorGradationParams[] = {
+    {"enable", fn_800DC880("enable", 0), 2, ToParamDefault(1)},
+    {"number", fn_800DC880("number", 0), 31, ToParamDefault(0), 2, s_ColorGradationNumbers},
+    {"pos_x", fn_800DC880("pos_x", 0), 1, ToParamDefault(320.0f)},
+    {"pos_y", fn_800DC880("pos_y", 0), 1, ToParamDefault(240.0f)},
+    {"width", fn_800DC880("width", 0), 1, ToParamDefault(640.0f)},
+    {"height", fn_800DC880("height", 0), 1, ToParamDefault(480.0f)},
+    {"rotation", fn_800DC880("rotation", 0), 1, ToParamDefault(0.0f)},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFF000000u)},
+    {"ratio", fn_800DC880("ratio", 0), 1, ToParamDefault(0.8f)},
 };
 
-static ActionType::Param s_LocatorHideParams[] = {
-    {"loc_01", fn_800DC880("loc_01", 0), 25, -1},
-    {"loc_02", fn_800DC880("loc_02", 0), 25, -1},
-    {"loc_03", fn_800DC880("loc_03", 0), 25, -1},
-    {"loc_04", fn_800DC880("loc_04", 0), 25, -1},
-    {"loc_05", fn_800DC880("loc_05", 0), 25, -1},
-    {"loc_06", fn_800DC880("loc_06", 0), 25, -1},
-    {"loc_07", fn_800DC880("loc_07", 0), 25, -1},
-    {"loc_08", fn_800DC880("loc_08", 0), 25, -1},
-    {"loc_09", fn_800DC880("loc_09", 0), 25, -1},
-    {"loc_10", fn_800DC880("loc_10", 0), 25, -1},
-    {"loc_11", fn_800DC880("loc_11", 0), 25, -1},
-    {"loc_12", fn_800DC880("loc_12", 0), 25, -1},
+static const ActionType::Param s_LocatorHideParams[] = {
+    {"loc_01", fn_800DC880("loc_01", 0), 25, ToParamDefault(-1)},
+    {"loc_02", fn_800DC880("loc_02", 0), 25, ToParamDefault(-1)},
+    {"loc_03", fn_800DC880("loc_03", 0), 25, ToParamDefault(-1)},
+    {"loc_04", fn_800DC880("loc_04", 0), 25, ToParamDefault(-1)},
+    {"loc_05", fn_800DC880("loc_05", 0), 25, ToParamDefault(-1)},
+    {"loc_06", fn_800DC880("loc_06", 0), 25, ToParamDefault(-1)},
+    {"loc_07", fn_800DC880("loc_07", 0), 25, ToParamDefault(-1)},
+    {"loc_08", fn_800DC880("loc_08", 0), 25, ToParamDefault(-1)},
+    {"loc_09", fn_800DC880("loc_09", 0), 25, ToParamDefault(-1)},
+    {"loc_10", fn_800DC880("loc_10", 0), 25, ToParamDefault(-1)},
+    {"loc_11", fn_800DC880("loc_11", 0), 25, ToParamDefault(-1)},
+    {"loc_12", fn_800DC880("loc_12", 0), 25, ToParamDefault(-1)},
 };
 
-static ActionType::Param s_MapReflectParams[] = {
-    {"reflect", fn_800DC880("reflect", 0), 2, 0},
+static const ActionType::Param s_MapReflectParams[] = {
+    {"reflect", fn_800DC880("reflect", 0), 2, ToParamDefault(0)},
 };
 
-static ActionType::Param s_SettingParams[] = {
-    {"speed", fn_800DC880("speed", 0), 1, 1.0f},
+static const ActionType::Param s_SettingParams[] = {
+    {"speed", fn_800DC880("speed", 0), 1, ToParamDefault(1.0f)},
 };
 
-static ActionType::Param s_AdjustParams[] = {
-    {"apply_abbreviation", fn_800DC880("apply_abbreviation", 0), 2, 0},
+static const ActionType::Param s_AdjustParams[] = {
+    {"apply_abbreviation", fn_800DC880("apply_abbreviation", 0), 2, ToParamDefault(0)},
 };
 
 static const ActionType::Selection s_CameraModeModes[] = {
@@ -509,10 +509,10 @@ static const ActionType::Selection s_CameraModeTransitions[] = {
     {"distance", "distance"},
     {"angular", "angular"},
 };
-static ActionType::Param s_CameraModeParams[] = {
-    {"mode", fn_800DC880("mode", 0), 31, 0, 6, s_CameraModeModes},
-    {"transition", fn_800DC880("transition", 0), 31, 0, 4, s_CameraModeTransitions},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
+static const ActionType::Param s_CameraModeParams[] = {
+    {"mode", fn_800DC880("mode", 0), 31, ToParamDefault(0), 6, s_CameraModeModes},
+    {"transition", fn_800DC880("transition", 0), 31, ToParamDefault(0), 4, s_CameraModeTransitions},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
     {"param1", fn_800DC880("param1", 0), 34},
     {"param2", fn_800DC880("param2", 0), 34},
     {"param3", fn_800DC880("param3", 0), 34},
@@ -528,56 +528,56 @@ static ActionType::Param s_CameraModeParams[] = {
     {"param13", fn_800DC880("param13", 0), 34},
 };
 
-static ActionType::Param s_CameraModeTargetParams[] = {
-    {"mode", fn_800DC880("mode", 0), 31, 0, 6, s_CameraModeModes},
-    {"transition", fn_800DC880("transition", 0), 31, 0, 4, s_CameraModeTransitions},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
-    {"position_actor", fn_800DC880("position_actor", 0), 7, 0},
-    {"position_node", fn_800DC880("position_node", 0), 19, 0},
-    {"position_offset_x", fn_800DC880("position_offset_x", 0), 4, 0.0f},
-    {"position_offset_y", fn_800DC880("position_offset_y", 0), 5, 0.0f},
-    {"position_offset_z", fn_800DC880("position_offset_z", 0), 6, 0.0f},
-    {"target_actor", fn_800DC880("target_actor", 0), 7, 0},
-    {"target_node", fn_800DC880("target_node", 0), 19, 0},
-    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, 0.0f},
-    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, 0.0f},
-    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, 0.0f},
-    {"rotation_z", fn_800DC880("rotation_z", 0), 3, 0.0f},
-    {"no_reset", fn_800DC880("no_reset", 0), 2, 0},
-    {"movement", fn_800DC880("movement", 0), 27, 0},
+static const ActionType::Param s_CameraModeTargetParams[] = {
+    {"mode", fn_800DC880("mode", 0), 31, ToParamDefault(0), 6, s_CameraModeModes},
+    {"transition", fn_800DC880("transition", 0), 31, ToParamDefault(0), 4, s_CameraModeTransitions},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
+    {"position_actor", fn_800DC880("position_actor", 0), 7, ToParamDefault(0)},
+    {"position_node", fn_800DC880("position_node", 0), 19, ToParamDefault(0)},
+    {"position_offset_x", fn_800DC880("position_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"position_offset_y", fn_800DC880("position_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"position_offset_z", fn_800DC880("position_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"target_actor", fn_800DC880("target_actor", 0), 7, ToParamDefault(0)},
+    {"target_node", fn_800DC880("target_node", 0), 19, ToParamDefault(0)},
+    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"rotation_z", fn_800DC880("rotation_z", 0), 3, ToParamDefault(0.0f)},
+    {"no_reset", fn_800DC880("no_reset", 0), 2, ToParamDefault(0)},
+    {"movement", fn_800DC880("movement", 0), 27, ToParamDefault(0)},
 };
 
-static ActionType::Param s_CameraModeFirstPersonParams[] = {
-    {"mode", fn_800DC880("mode", 0), 31, 0, 6, s_CameraModeModes},
-    {"transition", fn_800DC880("transition", 0), 31, 0, 4, s_CameraModeTransitions},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
-    {"position_actor", fn_800DC880("position_actor", 0), 7, 0},
-    {"position_node", fn_800DC880("position_node", 0), 19, 0},
-    {"position_offset_x", fn_800DC880("position_offset_x", 0), 4, 0.0f},
-    {"position_offset_y", fn_800DC880("position_offset_y", 0), 5, 0.0f},
-    {"position_offset_z", fn_800DC880("position_offset_z", 0), 6, 0.0f},
-    {"limit_x", fn_800DC880("limit_x", 0), 3, 80.0f},
-    {"limit_z", fn_800DC880("limit_z", 0), 3, 120.0f},
-    {"noflash", fn_800DC880("noflash", 0), 2, 0},
-    {"continue", fn_800DC880("continue", 0), 2, 0},
-    {"no_reset", fn_800DC880("no_reset", 0), 2, 0},
-    {"ap_head", fn_800DC880("ap_head", 0), 2, 0},
+static const ActionType::Param s_CameraModeFirstPersonParams[] = {
+    {"mode", fn_800DC880("mode", 0), 31, ToParamDefault(0), 6, s_CameraModeModes},
+    {"transition", fn_800DC880("transition", 0), 31, ToParamDefault(0), 4, s_CameraModeTransitions},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
+    {"position_actor", fn_800DC880("position_actor", 0), 7, ToParamDefault(0)},
+    {"position_node", fn_800DC880("position_node", 0), 19, ToParamDefault(0)},
+    {"position_offset_x", fn_800DC880("position_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"position_offset_y", fn_800DC880("position_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"position_offset_z", fn_800DC880("position_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"limit_x", fn_800DC880("limit_x", 0), 3, ToParamDefault(80.0f)},
+    {"limit_z", fn_800DC880("limit_z", 0), 3, ToParamDefault(120.0f)},
+    {"noflash", fn_800DC880("noflash", 0), 2, ToParamDefault(0)},
+    {"continue", fn_800DC880("continue", 0), 2, ToParamDefault(0)},
+    {"no_reset", fn_800DC880("no_reset", 0), 2, ToParamDefault(0)},
+    {"ap_head", fn_800DC880("ap_head", 0), 2, ToParamDefault(0)},
     {"param12", fn_800DC880("param12", 0), 40},
     {"param13", fn_800DC880("param13", 0), 40},
 };
 
-static ActionType::Param s_CameraModeZoomParams[] = {
-    {"mode", fn_800DC880("mode", 0), 31, 0, 6, s_CameraModeModes},
-    {"transition", fn_800DC880("transition", 0), 31, 0, 4, s_CameraModeTransitions},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
-    {"target_actor", fn_800DC880("target_actor", 0), 7, 0},
-    {"target_node", fn_800DC880("target_node", 0), 19, 0},
-    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, 0.0f},
-    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, 0.0f},
-    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, 0.0f},
-    {"rotation_z", fn_800DC880("rotation_z", 0), 3, 0.0f},
-    {"distance", fn_800DC880("distance", 0), 1, 1.0f},
-    {"no_reset", fn_800DC880("no_reset", 0), 2, 0},
+static const ActionType::Param s_CameraModeZoomParams[] = {
+    {"mode", fn_800DC880("mode", 0), 31, ToParamDefault(0), 6, s_CameraModeModes},
+    {"transition", fn_800DC880("transition", 0), 31, ToParamDefault(0), 4, s_CameraModeTransitions},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
+    {"target_actor", fn_800DC880("target_actor", 0), 7, ToParamDefault(0)},
+    {"target_node", fn_800DC880("target_node", 0), 19, ToParamDefault(0)},
+    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"rotation_z", fn_800DC880("rotation_z", 0), 3, ToParamDefault(0.0f)},
+    {"distance", fn_800DC880("distance", 0), 1, ToParamDefault(1.0f)},
+    {"no_reset", fn_800DC880("no_reset", 0), 2, ToParamDefault(0)},
     {"param9", fn_800DC880("param9", 0), 40},
     {"param10", fn_800DC880("param10", 0), 40},
     {"param11", fn_800DC880("param11", 0), 40},
@@ -585,11 +585,11 @@ static ActionType::Param s_CameraModeZoomParams[] = {
     {"param13", fn_800DC880("param13", 0), 40},
 };
 
-static ActionType::Param s_CameraModeGameplayParams[] = {
-    {"mode", fn_800DC880("mode", 0), 31, 0, 6, s_CameraModeModes},
-    {"transition", fn_800DC880("transition", 0), 31, 0, 4, s_CameraModeTransitions},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
-    {"no_reset", fn_800DC880("no_reset", 0), 2, 0},
+static const ActionType::Param s_CameraModeGameplayParams[] = {
+    {"mode", fn_800DC880("mode", 0), 31, ToParamDefault(0), 6, s_CameraModeModes},
+    {"transition", fn_800DC880("transition", 0), 31, ToParamDefault(0), 4, s_CameraModeTransitions},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
+    {"no_reset", fn_800DC880("no_reset", 0), 2, ToParamDefault(0)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
@@ -604,45 +604,45 @@ static ActionType::Param s_CameraModeGameplayParams[] = {
     {"param13", fn_800DC880("param13", 0), 40},
 };
 
-static ActionType::Param s_CameraModePathParams[] = {
-    {"mode", fn_800DC880("mode", 0), 31, 0, 6, s_CameraModeModes},
-    {"transition", fn_800DC880("transition", 0), 31, 0, 4, s_CameraModeTransitions},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
-    {"pos_path", fn_800DC880("pos_path", 0), 12, -1},
-    {"tar_path", fn_800DC880("tar_path", 0), 12, -1},
-    {"target_actor", fn_800DC880("target_actor", 0), 7, 0},
-    {"target_node", fn_800DC880("target_node", 0), 19, 0},
-    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, 0.0f},
-    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, 0.0f},
-    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, 0.0f},
-    {"rotation_z", fn_800DC880("rotation_z", 0), 3, 0.0f},
-    {"movement", fn_800DC880("movement", 0), 27, 0},
-    {"no_reset", fn_800DC880("no_reset", 0), 2, 0},
+static const ActionType::Param s_CameraModePathParams[] = {
+    {"mode", fn_800DC880("mode", 0), 31, ToParamDefault(0), 6, s_CameraModeModes},
+    {"transition", fn_800DC880("transition", 0), 31, ToParamDefault(0), 4, s_CameraModeTransitions},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
+    {"pos_path", fn_800DC880("pos_path", 0), 12, ToParamDefault(-1)},
+    {"tar_path", fn_800DC880("tar_path", 0), 12, ToParamDefault(-1)},
+    {"target_actor", fn_800DC880("target_actor", 0), 7, ToParamDefault(0)},
+    {"target_node", fn_800DC880("target_node", 0), 19, ToParamDefault(0)},
+    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"rotation_z", fn_800DC880("rotation_z", 0), 3, ToParamDefault(0.0f)},
+    {"movement", fn_800DC880("movement", 0), 27, ToParamDefault(0)},
+    {"no_reset", fn_800DC880("no_reset", 0), 2, ToParamDefault(0)},
     {"param11", fn_800DC880("param11", 0), 40},
     {"param12", fn_800DC880("param12", 0), 40},
     {"param13", fn_800DC880("param13", 0), 40},
 };
 
-static ActionType::Param s_CameraModeMovableParams[] = {
-    {"mode", fn_800DC880("mode", 0), 31, 0, 6, s_CameraModeModes},
-    {"transition", fn_800DC880("transition", 0), 31, 0, 4, s_CameraModeTransitions},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
-    {"pos_path", fn_800DC880("pos_path", 0), 12, -1},
-    {"tar_path", fn_800DC880("tar_path", 0), 12, -1},
-    {"target_actor", fn_800DC880("target_actor", 0), 7, 0},
-    {"target_node", fn_800DC880("target_node", 0), 19, 0},
-    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, 0.0f},
-    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, 0.0f},
-    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, 0.0f},
-    {"rotation_z", fn_800DC880("rotation_z", 0), 3, 0.0f},
-    {"movement", fn_800DC880("movement", 0), 27, 0},
-    {"speed", fn_800DC880("speed", 0), 1, 1.0f},
-    {"start", fn_800DC880("start", 0), 1, 0.5f},
-    {"no_reset", fn_800DC880("no_reset", 0), 2, 0},
+static const ActionType::Param s_CameraModeMovableParams[] = {
+    {"mode", fn_800DC880("mode", 0), 31, ToParamDefault(0), 6, s_CameraModeModes},
+    {"transition", fn_800DC880("transition", 0), 31, ToParamDefault(0), 4, s_CameraModeTransitions},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
+    {"pos_path", fn_800DC880("pos_path", 0), 12, ToParamDefault(-1)},
+    {"tar_path", fn_800DC880("tar_path", 0), 12, ToParamDefault(-1)},
+    {"target_actor", fn_800DC880("target_actor", 0), 7, ToParamDefault(0)},
+    {"target_node", fn_800DC880("target_node", 0), 19, ToParamDefault(0)},
+    {"target_offset_x", fn_800DC880("target_offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"target_offset_y", fn_800DC880("target_offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"target_offset_z", fn_800DC880("target_offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"rotation_z", fn_800DC880("rotation_z", 0), 3, ToParamDefault(0.0f)},
+    {"movement", fn_800DC880("movement", 0), 27, ToParamDefault(0)},
+    {"speed", fn_800DC880("speed", 0), 1, ToParamDefault(1.0f)},
+    {"start", fn_800DC880("start", 0), 1, ToParamDefault(0.5f)},
+    {"no_reset", fn_800DC880("no_reset", 0), 2, ToParamDefault(0)},
     {"param13", fn_800DC880("param13", 0), 40},
 };
 
-static ActionType::Param* s_CameraModeVariants[] = {
+static const ActionType::Param* s_CameraModeVariants[] = {
     s_CameraModeTargetParams,
     s_CameraModeFirstPersonParams,
     s_CameraModeZoomParams,
@@ -661,8 +661,8 @@ static const ActionType::Selection s_CameraEffectTypes[] = {
     {"haze", "haze"},
     {"color fade", "color fade"},
 };
-static ActionType::Param s_CameraEffectParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 8, s_CameraEffectTypes},
+static const ActionType::Param s_CameraEffectParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 8, s_CameraEffectTypes},
     {"param1", fn_800DC880("param1", 0), 34},
     {"param2", fn_800DC880("param2", 0), 34},
     {"param3", fn_800DC880("param3", 0), 34},
@@ -679,11 +679,11 @@ static ActionType::Param s_CameraEffectParams[] = {
     {"param14", fn_800DC880("param14", 0), 34},
 };
 
-static ActionType::Param s_CameraEffectBlurParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 8, s_CameraEffectTypes},
-    {"blur", fn_800DC880("blur", 0), 2, 0},
-    {"scale", fn_800DC880("scale", 0), 1, 1.0f},
-    {"shift", fn_800DC880("shift", 0), 1, 0.0f},
+static const ActionType::Param s_CameraEffectBlurParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 8, s_CameraEffectTypes},
+    {"blur", fn_800DC880("blur", 0), 2, ToParamDefault(0)},
+    {"scale", fn_800DC880("scale", 0), 1, ToParamDefault(1.0f)},
+    {"shift", fn_800DC880("shift", 0), 1, ToParamDefault(0.0f)},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
     {"param6", fn_800DC880("param6", 0), 40},
@@ -708,17 +708,17 @@ static const ActionType::Selection s_CameraEffectScales[] = {
     {"2", "SCALE_4"},
     {"3", "DIVIDE_2"},
 };
-static ActionType::Param s_CameraEffectBloomParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 8, s_CameraEffectTypes},
-    {"bloom", fn_800DC880("bloom", 0), 2, 0},
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
-    {"bias1", fn_800DC880("bias1", 0), 31, 0, 3, s_CameraEffectBiases},
-    {"bias2", fn_800DC880("bias2", 0), 31, 0, 3, s_CameraEffectBiases},
-    {"bias3", fn_800DC880("bias3", 0), 31, 0, 3, s_CameraEffectBiases},
-    {"scale1", fn_800DC880("scale1", 0), 31, 0, 4, s_CameraEffectScales},
-    {"scale2", fn_800DC880("scale2", 0), 31, 0, 4, s_CameraEffectScales},
-    {"scale3", fn_800DC880("scale3", 0), 31, 0, 4, s_CameraEffectScales},
-    {"strength", fn_800DC880("strength", 0), 0, 1},
+static const ActionType::Param s_CameraEffectBloomParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 8, s_CameraEffectTypes},
+    {"bloom", fn_800DC880("bloom", 0), 2, ToParamDefault(0)},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
+    {"bias1", fn_800DC880("bias1", 0), 31, ToParamDefault(0), 3, s_CameraEffectBiases},
+    {"bias2", fn_800DC880("bias2", 0), 31, ToParamDefault(0), 3, s_CameraEffectBiases},
+    {"bias3", fn_800DC880("bias3", 0), 31, ToParamDefault(0), 3, s_CameraEffectBiases},
+    {"scale1", fn_800DC880("scale1", 0), 31, ToParamDefault(0), 4, s_CameraEffectScales},
+    {"scale2", fn_800DC880("scale2", 0), 31, ToParamDefault(0), 4, s_CameraEffectScales},
+    {"scale3", fn_800DC880("scale3", 0), 31, ToParamDefault(0), 4, s_CameraEffectScales},
+    {"strength", fn_800DC880("strength", 0), 0, ToParamDefault(1)},
     {"param10", fn_800DC880("param10", 0), 40},
     {"param11", fn_800DC880("param11", 0), 40},
     {"param12", fn_800DC880("param12", 0), 40},
@@ -733,13 +733,13 @@ static const ActionType::Selection s_CameraEffectFogModes[] = {
     {"reverse exp", "reverse exp"},
     {"reverse exp 2", "reverse exp 2"},
 };
-static ActionType::Param s_CameraEffectFogParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 8, s_CameraEffectTypes},
-    {"fog_enable", fn_800DC880("fog_enable", 0), 2, 0},
-    {"fog_mode", fn_800DC880("fog_mode", 0), 31, 0, 5, s_CameraEffectFogModes},
-    {"fog_start", fn_800DC880("fog_start", 0), 1, 600.0f},
-    {"fog_end", fn_800DC880("fog_end", 0), 1, 1000.0f},
-    {"fog_colot", fn_800DC880("fog_colot", 0), 20, 0xFFFFFFFFu},
+static const ActionType::Param s_CameraEffectFogParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 8, s_CameraEffectTypes},
+    {"fog_enable", fn_800DC880("fog_enable", 0), 2, ToParamDefault(0)},
+    {"fog_mode", fn_800DC880("fog_mode", 0), 31, ToParamDefault(0), 5, s_CameraEffectFogModes},
+    {"fog_start", fn_800DC880("fog_start", 0), 1, ToParamDefault(600.0f)},
+    {"fog_end", fn_800DC880("fog_end", 0), 1, ToParamDefault(1000.0f)},
+    {"fog_colot", fn_800DC880("fog_colot", 0), 20, ToParamDefault(0xFFFFFFFFu)},
     {"param6", fn_800DC880("param6", 0), 40},
     {"param7", fn_800DC880("param7", 0), 40},
     {"param8", fn_800DC880("param8", 0), 40},
@@ -751,8 +751,8 @@ static ActionType::Param s_CameraEffectFogParams[] = {
     {"param14", fn_800DC880("param14", 0), 40},
 };
 
-static ActionType::Param s_CameraEffectFadeParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 8, s_CameraEffectTypes},
+static const ActionType::Param s_CameraEffectFadeParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 8, s_CameraEffectTypes},
     {"param1", fn_800DC880("param1", 0), 40},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
@@ -769,12 +769,12 @@ static ActionType::Param s_CameraEffectFadeParams[] = {
     {"param14", fn_800DC880("param14", 0), 40},
 };
 
-static ActionType::Param s_CameraEffectDamageParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 8, s_CameraEffectTypes},
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
-    {"angle", fn_800DC880("angle", 0), 3, 0.0f},
-    {"scale", fn_800DC880("scale", 0), 1, 0.0f},
-    {"zoom", fn_800DC880("zoom", 0), 1, 0.0f},
+static const ActionType::Param s_CameraEffectDamageParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 8, s_CameraEffectTypes},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
+    {"angle", fn_800DC880("angle", 0), 3, ToParamDefault(0.0f)},
+    {"scale", fn_800DC880("scale", 0), 1, ToParamDefault(0.0f)},
+    {"zoom", fn_800DC880("zoom", 0), 1, ToParamDefault(0.0f)},
     {"param5", fn_800DC880("param5", 0), 40},
     {"param6", fn_800DC880("param6", 0), 40},
     {"param7", fn_800DC880("param7", 0), 40},
@@ -787,11 +787,11 @@ static ActionType::Param s_CameraEffectDamageParams[] = {
     {"param14", fn_800DC880("param14", 0), 40},
 };
 
-static ActionType::Param s_CameraEffectRainParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 8, s_CameraEffectTypes},
-    {"enable", fn_800DC880("enable", 0), 2, 0},
-    {"rate", fn_800DC880("rate", 0), 1, 0.05f},
-    {"warp", fn_800DC880("warp", 0), 1, 1.0f},
+static const ActionType::Param s_CameraEffectRainParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 8, s_CameraEffectTypes},
+    {"enable", fn_800DC880("enable", 0), 2, ToParamDefault(0)},
+    {"rate", fn_800DC880("rate", 0), 1, ToParamDefault(0.05f)},
+    {"warp", fn_800DC880("warp", 0), 1, ToParamDefault(1.0f)},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
     {"param6", fn_800DC880("param6", 0), 40},
@@ -805,27 +805,27 @@ static ActionType::Param s_CameraEffectRainParams[] = {
     {"param14", fn_800DC880("param14", 0), 40},
 };
 
-static ActionType::Param s_CameraEffectHazeParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 8, s_CameraEffectTypes},
-    {"enable", fn_800DC880("enable", 0), 2, 0},
-    {"warp", fn_800DC880("warp", 0), 1, 0.2f},
-    {"scale_x", fn_800DC880("scale_x", 0), 1, 10.0f},
-    {"scale_y", fn_800DC880("scale_y", 0), 1, 5.0f},
-    {"scroll_x", fn_800DC880("scroll_x", 0), 1, 0.0f},
-    {"scroll_y", fn_800DC880("scroll_y", 0), 1, 0.01f},
-    {"position_x", fn_800DC880("position_x", 0), 1, 0.0f},
-    {"position_y", fn_800DC880("position_y", 0), 1, 224.0f},
-    {"size_x", fn_800DC880("size_x", 0), 1, 640.0f},
-    {"size_y", fn_800DC880("size_y", 0), 1, 224.0f},
-    {"fade_x", fn_800DC880("fade_x", 0), 1, 0.0f},
-    {"fade_y", fn_800DC880("fade_y", 0), 1, 0.0f},
-    {"fade_z", fn_800DC880("fade_z", 0), 1, 1.0f},
-    {"fade_w", fn_800DC880("fade_w", 0), 1, 1.0f},
+static const ActionType::Param s_CameraEffectHazeParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 8, s_CameraEffectTypes},
+    {"enable", fn_800DC880("enable", 0), 2, ToParamDefault(0)},
+    {"warp", fn_800DC880("warp", 0), 1, ToParamDefault(0.2f)},
+    {"scale_x", fn_800DC880("scale_x", 0), 1, ToParamDefault(10.0f)},
+    {"scale_y", fn_800DC880("scale_y", 0), 1, ToParamDefault(5.0f)},
+    {"scroll_x", fn_800DC880("scroll_x", 0), 1, ToParamDefault(0.0f)},
+    {"scroll_y", fn_800DC880("scroll_y", 0), 1, ToParamDefault(0.01f)},
+    {"position_x", fn_800DC880("position_x", 0), 1, ToParamDefault(0.0f)},
+    {"position_y", fn_800DC880("position_y", 0), 1, ToParamDefault(224.0f)},
+    {"size_x", fn_800DC880("size_x", 0), 1, ToParamDefault(640.0f)},
+    {"size_y", fn_800DC880("size_y", 0), 1, ToParamDefault(224.0f)},
+    {"fade_x", fn_800DC880("fade_x", 0), 1, ToParamDefault(0.0f)},
+    {"fade_y", fn_800DC880("fade_y", 0), 1, ToParamDefault(0.0f)},
+    {"fade_z", fn_800DC880("fade_z", 0), 1, ToParamDefault(1.0f)},
+    {"fade_w", fn_800DC880("fade_w", 0), 1, ToParamDefault(1.0f)},
 };
 
-static ActionType::Param s_CameraEffectColorFadeParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 8, s_CameraEffectTypes},
-    {"color", fn_800DC880("color", 0), 20, 0xFF000000u},
+static const ActionType::Param s_CameraEffectColorFadeParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 8, s_CameraEffectTypes},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFF000000u)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
@@ -841,7 +841,7 @@ static ActionType::Param s_CameraEffectColorFadeParams[] = {
     {"param14", fn_800DC880("param14", 0), 40},
 };
 
-static ActionType::Param* s_CameraEffectVariants[] = {
+static const ActionType::Param* s_CameraEffectVariants[] = {
     s_CameraEffectBlurParams,
     s_CameraEffectBloomParams,
     s_CameraEffectFogParams,
@@ -852,23 +852,23 @@ static ActionType::Param* s_CameraEffectVariants[] = {
     s_CameraEffectColorFadeParams,
 };
 
-static ActionType::Param s_CameraShakeParams[] = {
-    {"amp_x", fn_800DC880("amp_x", 0), 1, 0.0f},
-    {"amp_y", fn_800DC880("amp_y", 0), 1, 0.0f},
-    {"amp_z", fn_800DC880("amp_z", 0), 1, 0.0f},
-    {"amp_rnd", fn_800DC880("amp_rnd", 0), 1, 0.0f},
-    {"frq_x", fn_800DC880("frq_x", 0), 1, 0.0f},
-    {"frq_y", fn_800DC880("frq_y", 0), 1, 0.0f},
-    {"frq_z", fn_800DC880("frq_z", 0), 1, 0.0f},
-    {"frq_rnd", fn_800DC880("frq_rnd", 0), 1, 0.0f},
+static const ActionType::Param s_CameraShakeParams[] = {
+    {"amp_x", fn_800DC880("amp_x", 0), 1, ToParamDefault(0.0f)},
+    {"amp_y", fn_800DC880("amp_y", 0), 1, ToParamDefault(0.0f)},
+    {"amp_z", fn_800DC880("amp_z", 0), 1, ToParamDefault(0.0f)},
+    {"amp_rnd", fn_800DC880("amp_rnd", 0), 1, ToParamDefault(0.0f)},
+    {"frq_x", fn_800DC880("frq_x", 0), 1, ToParamDefault(0.0f)},
+    {"frq_y", fn_800DC880("frq_y", 0), 1, ToParamDefault(0.0f)},
+    {"frq_z", fn_800DC880("frq_z", 0), 1, ToParamDefault(0.0f)},
+    {"frq_rnd", fn_800DC880("frq_rnd", 0), 1, ToParamDefault(0.0f)},
 };
 
-static ActionType::Param s_CameraSettingParams[] = {
-    {"reset", fn_800DC880("reset", 0), 2, 0},
-    {"fov", fn_800DC880("fov", 0), 3, 0.0f},
-    {"aspect", fn_800DC880("aspect", 0), 1, 0.0f},
-    {"near_clip", fn_800DC880("near_clip", 0), 1, 0.0f},
-    {"far_clip", fn_800DC880("far_clip", 0), 1, 0.0f},
+static const ActionType::Param s_CameraSettingParams[] = {
+    {"reset", fn_800DC880("reset", 0), 2, ToParamDefault(0)},
+    {"fov", fn_800DC880("fov", 0), 3, ToParamDefault(0.0f)},
+    {"aspect", fn_800DC880("aspect", 0), 1, ToParamDefault(0.0f)},
+    {"near_clip", fn_800DC880("near_clip", 0), 1, ToParamDefault(0.0f)},
+    {"far_clip", fn_800DC880("far_clip", 0), 1, ToParamDefault(0.0f)},
 };
 
 static const ActionType::Selection s_CameraFocusBlurs[] = {
@@ -878,23 +878,23 @@ static const ActionType::Selection s_CameraFocusBlurs[] = {
     {"0.1/0.1", "0.1/0.1"},
     {"0.01/0.01", "0.01/0.01"},
 };
-static ActionType::Param s_CameraFocusParams[] = {
-    {"enable", fn_800DC880("enable", 0), 2, 1},
-    {"far_start", fn_800DC880("far_start", 0), 1, 200.0f},
-    {"far_end", fn_800DC880("far_end", 0), 1, 600.0f},
-    {"near_start", fn_800DC880("near_start", 0), 1, 50.0f},
-    {"near_end", fn_800DC880("near_end", 0), 1, 1.0f},
-    {"blur_w/h", fn_800DC880("blur_w/h", 0), 31, 2, 5, s_CameraFocusBlurs},
-    {"clear_far", fn_800DC880("clear_far", 0), 2, 0},
+static const ActionType::Param s_CameraFocusParams[] = {
+    {"enable", fn_800DC880("enable", 0), 2, ToParamDefault(1)},
+    {"far_start", fn_800DC880("far_start", 0), 1, ToParamDefault(200.0f)},
+    {"far_end", fn_800DC880("far_end", 0), 1, ToParamDefault(600.0f)},
+    {"near_start", fn_800DC880("near_start", 0), 1, ToParamDefault(50.0f)},
+    {"near_end", fn_800DC880("near_end", 0), 1, ToParamDefault(1.0f)},
+    {"blur_w/h", fn_800DC880("blur_w/h", 0), 31, ToParamDefault(2), 5, s_CameraFocusBlurs},
+    {"clear_far", fn_800DC880("clear_far", 0), 2, ToParamDefault(0)},
 };
 
-static ActionType::Param s_CameraMotionParams[] = {
-    {"id", fn_800DC880("id", 0), 22, 0},
-    {"speed", fn_800DC880("speed", 0), 1, 1.0f},
-    {"trans", fn_800DC880("trans", 0), 1, 1.0f},
-    {"rotation", fn_800DC880("rotation", 0), 1, 1.0f},
-    {"start", fn_800DC880("start", 0), 0, 0},
-    {"global", fn_800DC880("global", 0), 2, 0},
+static const ActionType::Param s_CameraMotionParams[] = {
+    {"id", fn_800DC880("id", 0), 22, ToParamDefault(0)},
+    {"speed", fn_800DC880("speed", 0), 1, ToParamDefault(1.0f)},
+    {"trans", fn_800DC880("trans", 0), 1, ToParamDefault(1.0f)},
+    {"rotation", fn_800DC880("rotation", 0), 1, ToParamDefault(1.0f)},
+    {"start", fn_800DC880("start", 0), 0, ToParamDefault(0)},
+    {"global", fn_800DC880("global", 0), 2, ToParamDefault(0)},
 };
 
 static const ActionType::Selection s_CameraChangeTypes[] = {
@@ -909,18 +909,18 @@ static const ActionType::Selection s_CameraChangeCameras[] = {
     {"sub 2", "sub 2"},
     {"sub 3", "sub 3"},
 };
-static ActionType::Param s_CameraChangeParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 3, s_CameraChangeTypes},
-    {"camera1", fn_800DC880("camera1", 0), 31, 0, 5, s_CameraChangeCameras},
-    {"camera2", fn_800DC880("camera2", 0), 31, 0, 5, s_CameraChangeCameras},
-    {"camera3", fn_800DC880("camera3", 0), 31, 0, 5, s_CameraChangeCameras},
-    {"camera4", fn_800DC880("camera4", 0), 31, 0, 5, s_CameraChangeCameras},
-    {"timer", fn_800DC880("timer", 0), 0, 30},
+static const ActionType::Param s_CameraChangeParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 3, s_CameraChangeTypes},
+    {"camera1", fn_800DC880("camera1", 0), 31, ToParamDefault(0), 5, s_CameraChangeCameras},
+    {"camera2", fn_800DC880("camera2", 0), 31, ToParamDefault(0), 5, s_CameraChangeCameras},
+    {"camera3", fn_800DC880("camera3", 0), 31, ToParamDefault(0), 5, s_CameraChangeCameras},
+    {"camera4", fn_800DC880("camera4", 0), 31, ToParamDefault(0), 5, s_CameraChangeCameras},
+    {"timer", fn_800DC880("timer", 0), 0, ToParamDefault(30)},
 };
 
-static ActionType::Param s_CameraInertiaParams[] = {
-    {"accel", fn_800DC880("accel", 0), 1, 1.0f},
-    {"decel", fn_800DC880("decel", 0), 1, 1.0f},
+static const ActionType::Param s_CameraInertiaParams[] = {
+    {"accel", fn_800DC880("accel", 0), 1, ToParamDefault(1.0f)},
+    {"decel", fn_800DC880("decel", 0), 1, ToParamDefault(1.0f)},
 };
 
 static const ActionType::Selection s_DialogSpeakerMoods[] = {
@@ -943,12 +943,12 @@ static const ActionType::Selection s_DialogSpeakerScenes[] = {
     {"Dark", "dark"},
     {"Bright", "bright"},
 };
-static ActionType::Param s_DialogSpeakerParams[] = {
-    {"actor", fn_800DC880("actor", 0), 7, 0},
-    {"mood", fn_800DC880("mood", 0), 31, 0, 7, s_DialogSpeakerMoods},
-    {"replace", fn_800DC880("replace", 0), 2, 0},
-    {"mood_id", fn_800DC880("mood_id", 0), 31, 0, 4, s_DialogSpeakerMoodIds},
-    {"scene", fn_800DC880("scene", 0), 31, 0, 3, s_DialogSpeakerScenes},
+static const ActionType::Param s_DialogSpeakerParams[] = {
+    {"actor", fn_800DC880("actor", 0), 7, ToParamDefault(0)},
+    {"mood", fn_800DC880("mood", 0), 31, ToParamDefault(0), 7, s_DialogSpeakerMoods},
+    {"replace", fn_800DC880("replace", 0), 2, ToParamDefault(0)},
+    {"mood_id", fn_800DC880("mood_id", 0), 31, ToParamDefault(0), 4, s_DialogSpeakerMoodIds},
+    {"scene", fn_800DC880("scene", 0), 31, ToParamDefault(0), 3, s_DialogSpeakerScenes},
 };
 
 static const ActionType::Selection s_DialogTextAnims[] = {
@@ -971,14 +971,14 @@ static const ActionType::Selection s_DialogTextAppends[] = {
     {"next", "next"},
     {"next (with space)", "next (with space)"},
 };
-static ActionType::Param s_DialogTextParams[] = {
-    {"id", fn_800DC880("id", 0), 17, 0},
-    {"anim", fn_800DC880("anim", 0), 31, 0, 4, s_DialogTextAnims},
-    {"size", fn_800DC880("size", 0), 31, 1, 3, s_DialogTextSizes},
-    {"style", fn_800DC880("style", 0), 31, 0, 2, s_DialogTextStyles},
-    {"color", fn_800DC880("color", 0), 20, 0xFFFFFFFFu},
-    {"append", fn_800DC880("append", 0), 31, 0, 3, s_DialogTextAppends},
-    {"speed", fn_800DC880("speed", 0), 1, 0.5f},
+static const ActionType::Param s_DialogTextParams[] = {
+    {"id", fn_800DC880("id", 0), 17, ToParamDefault(0)},
+    {"anim", fn_800DC880("anim", 0), 31, ToParamDefault(0), 4, s_DialogTextAnims},
+    {"size", fn_800DC880("size", 0), 31, ToParamDefault(1), 3, s_DialogTextSizes},
+    {"style", fn_800DC880("style", 0), 31, ToParamDefault(0), 2, s_DialogTextStyles},
+    {"color", fn_800DC880("color", 0), 20, ToParamDefault(0xFFFFFFFFu)},
+    {"append", fn_800DC880("append", 0), 31, ToParamDefault(0), 3, s_DialogTextAppends},
+    {"speed", fn_800DC880("speed", 0), 1, ToParamDefault(0.5f)},
 };
 
 static const ActionType::Selection s_ActorBehaviorTypes[] = {
@@ -986,8 +986,8 @@ static const ActionType::Selection s_ActorBehaviorTypes[] = {
     {"follow", "follow"},
     {"gesture", "gesture"},
 };
-static ActionType::Param s_ActorBehaviorParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 3, s_ActorBehaviorTypes},
+static const ActionType::Param s_ActorBehaviorParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 3, s_ActorBehaviorTypes},
     {"param1", fn_800DC880("param1", 0), 34},
     {"param2", fn_800DC880("param2", 0), 34},
     {"param3", fn_800DC880("param3", 0), 34},
@@ -1004,49 +1004,49 @@ static const ActionType::Selection s_ActorBehaviorPaces[] = {
     {"walk", "walk"},
     {"run", "run"},
 };
-static ActionType::Param s_ActorBehaviorMovetoParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 3, s_ActorBehaviorTypes},
-    {"target", fn_800DC880("target", 0), 7, 0},
-    {"offset_x", fn_800DC880("offset_x", 0), 4, 0},
-    {"offset_y", fn_800DC880("offset_y", 0), 5, 0},
-    {"offset_z", fn_800DC880("offset_z", 0), 6, 0},
-    {"distance", fn_800DC880("distance", 0), 1, 1.0f},
-    {"pace", fn_800DC880("pace", 0), 31, 0, 2, s_ActorBehaviorPaces},
+static const ActionType::Param s_ActorBehaviorMovetoParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 3, s_ActorBehaviorTypes},
+    {"target", fn_800DC880("target", 0), 7, ToParamDefault(0)},
+    {"offset_x", fn_800DC880("offset_x", 0), 4, ToParamDefault(0)},
+    {"offset_y", fn_800DC880("offset_y", 0), 5, ToParamDefault(0)},
+    {"offset_z", fn_800DC880("offset_z", 0), 6, ToParamDefault(0)},
+    {"distance", fn_800DC880("distance", 0), 1, ToParamDefault(1.0f)},
+    {"pace", fn_800DC880("pace", 0), 31, ToParamDefault(0), 2, s_ActorBehaviorPaces},
     {"param7", fn_800DC880("param7", 0), 40},
     {"param8", fn_800DC880("param8", 0), 40},
     {"param9", fn_800DC880("param9", 0), 40},
     {"param10", fn_800DC880("param10", 0), 40},
 };
 
-static ActionType::Param s_ActorBehaviorFollowParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 3, s_ActorBehaviorTypes},
-    {"target", fn_800DC880("target", 0), 7, 0},
-    {"offset_x", fn_800DC880("offset_x", 0), 4, 0},
-    {"offset_y", fn_800DC880("offset_y", 0), 5, 0},
-    {"offset_z", fn_800DC880("offset_z", 0), 6, 0},
-    {"distance", fn_800DC880("distance", 0), 1, 1.0f},
-    {"pace", fn_800DC880("pace", 0), 31, 0, 2, s_ActorBehaviorPaces},
+static const ActionType::Param s_ActorBehaviorFollowParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 3, s_ActorBehaviorTypes},
+    {"target", fn_800DC880("target", 0), 7, ToParamDefault(0)},
+    {"offset_x", fn_800DC880("offset_x", 0), 4, ToParamDefault(0)},
+    {"offset_y", fn_800DC880("offset_y", 0), 5, ToParamDefault(0)},
+    {"offset_z", fn_800DC880("offset_z", 0), 6, ToParamDefault(0)},
+    {"distance", fn_800DC880("distance", 0), 1, ToParamDefault(1.0f)},
+    {"pace", fn_800DC880("pace", 0), 31, ToParamDefault(0), 2, s_ActorBehaviorPaces},
     {"param7", fn_800DC880("param7", 0), 40},
     {"param8", fn_800DC880("param8", 0), 40},
     {"param9", fn_800DC880("param9", 0), 40},
     {"param10", fn_800DC880("param10", 0), 40},
 };
 
-static ActionType::Param s_ActorBehaviorGestureParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 3, s_ActorBehaviorTypes},
-    {"key1", fn_800DC880("key1", 0), 18, 0},
-    {"motion1", fn_800DC880("motion1", 0), 9, 0},
-    {"key2", fn_800DC880("key2", 0), 18, 0},
-    {"motion2", fn_800DC880("motion2", 0), 9, 0},
-    {"key3", fn_800DC880("key3", 0), 18, 0},
-    {"motion 3", fn_800DC880("motion 3", 0), 9, 0},
-    {"key 4", fn_800DC880("key 4", 0), 18, 0},
-    {"motion 4", fn_800DC880("motion 4", 0), 9, 0},
+static const ActionType::Param s_ActorBehaviorGestureParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 3, s_ActorBehaviorTypes},
+    {"key1", fn_800DC880("key1", 0), 18, ToParamDefault(0)},
+    {"motion1", fn_800DC880("motion1", 0), 9, ToParamDefault(0)},
+    {"key2", fn_800DC880("key2", 0), 18, ToParamDefault(0)},
+    {"motion2", fn_800DC880("motion2", 0), 9, ToParamDefault(0)},
+    {"key3", fn_800DC880("key3", 0), 18, ToParamDefault(0)},
+    {"motion 3", fn_800DC880("motion 3", 0), 9, ToParamDefault(0)},
+    {"key 4", fn_800DC880("key 4", 0), 18, ToParamDefault(0)},
+    {"motion 4", fn_800DC880("motion 4", 0), 9, ToParamDefault(0)},
     {"param9", fn_800DC880("param9", 0), 40},
     {"param10", fn_800DC880("param10", 0), 40},
 };
 
-static ActionType::Param* s_ActorBehaviorVariants[] = {
+static const ActionType::Param* s_ActorBehaviorVariants[] = {
     s_ActorBehaviorMovetoParams,
     s_ActorBehaviorFollowParams,
     s_ActorBehaviorGestureParams,
@@ -1058,8 +1058,8 @@ static const ActionType::Selection s_ActorPositionTypes[] = {
     {"point-position", "point-position"},
     {"point-orientation", "point-orientation"},
 };
-static ActionType::Param s_ActorPositionParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_ActorPositionTypes},
+static const ActionType::Param s_ActorPositionParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_ActorPositionTypes},
     {"param1", fn_800DC880("param1", 0), 34},
     {"param2", fn_800DC880("param2", 0), 34},
     {"param3", fn_800DC880("param3", 0), 34},
@@ -1079,25 +1079,25 @@ static ActionType::Param s_ActorPositionParams[] = {
     {"param17", fn_800DC880("param17", 0), 34},
 };
 
-static ActionType::Param s_ActorPositionPointParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_ActorPositionTypes},
-    {"position", fn_800DC880("position", 0), 7, 0},
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"offset_x", fn_800DC880("offset_x", 0), 4, 0.0f},
-    {"offset_y", fn_800DC880("offset_y", 0), 5, 0.0f},
-    {"offset_z", fn_800DC880("offset_z", 0), 6, 0.0f},
-    {"local_pos", fn_800DC880("local_pos", 0), 2, 0},
-    {"ang_x", fn_800DC880("ang_x", 0), 3, 0.0f},
-    {"orientation", fn_800DC880("orientation", 0), 3, 0.0f},
-    {"ang_z", fn_800DC880("ang_z", 0), 3, 0.0f},
-    {"local_ang", fn_800DC880("local_ang", 0), 2, 0},
-    {"facing", fn_800DC880("facing", 0), 2, 0},
-    {"sync_use", fn_800DC880("sync_use", 0), 2, 0},
-    {"sync_mot", fn_800DC880("sync_mot", 0), 9, 0},
-    {"temp_x", fn_800DC880("temp_x", 0), 3, 0.0f},
-    {"temp_y", fn_800DC880("temp_y", 0), 3, 0.0f},
-    {"temp_z", fn_800DC880("temp_z", 0), 3, 0.0f},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
+static const ActionType::Param s_ActorPositionPointParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_ActorPositionTypes},
+    {"position", fn_800DC880("position", 0), 7, ToParamDefault(0)},
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"offset_x", fn_800DC880("offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"offset_y", fn_800DC880("offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"offset_z", fn_800DC880("offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"local_pos", fn_800DC880("local_pos", 0), 2, ToParamDefault(0)},
+    {"ang_x", fn_800DC880("ang_x", 0), 3, ToParamDefault(0.0f)},
+    {"orientation", fn_800DC880("orientation", 0), 3, ToParamDefault(0.0f)},
+    {"ang_z", fn_800DC880("ang_z", 0), 3, ToParamDefault(0.0f)},
+    {"local_ang", fn_800DC880("local_ang", 0), 2, ToParamDefault(0)},
+    {"facing", fn_800DC880("facing", 0), 2, ToParamDefault(0)},
+    {"sync_use", fn_800DC880("sync_use", 0), 2, ToParamDefault(0)},
+    {"sync_mot", fn_800DC880("sync_mot", 0), 9, ToParamDefault(0)},
+    {"temp_x", fn_800DC880("temp_x", 0), 3, ToParamDefault(0.0f)},
+    {"temp_y", fn_800DC880("temp_y", 0), 3, ToParamDefault(0.0f)},
+    {"temp_z", fn_800DC880("temp_z", 0), 3, ToParamDefault(0.0f)},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
 };
 
 static const ActionType::Selection s_ActorPositionFacings[] = {
@@ -1105,12 +1105,12 @@ static const ActionType::Selection s_ActorPositionFacings[] = {
     {"horizontal", "horizontal"},
     {"3d", "3d"},
 };
-static ActionType::Param s_ActorPositionPathParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_ActorPositionTypes},
-    {"path", fn_800DC880("path", 0), 12, -1},
-    {"facing", fn_800DC880("facing", 0), 31, 0, 3, s_ActorPositionFacings},
-    {"sync_use", fn_800DC880("sync_use", 0), 2, 0},
-    {"sync_mot", fn_800DC880("sync_mot", 0), 9, 0},
+static const ActionType::Param s_ActorPositionPathParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_ActorPositionTypes},
+    {"path", fn_800DC880("path", 0), 12, ToParamDefault(-1)},
+    {"facing", fn_800DC880("facing", 0), 31, ToParamDefault(0), 3, s_ActorPositionFacings},
+    {"sync_use", fn_800DC880("sync_use", 0), 2, ToParamDefault(0)},
+    {"sync_mot", fn_800DC880("sync_mot", 0), 9, ToParamDefault(0)},
     {"param5", fn_800DC880("param5", 0), 40},
     {"param6", fn_800DC880("param6", 0), 40},
     {"param7", fn_800DC880("param7", 0), 40},
@@ -1126,18 +1126,18 @@ static ActionType::Param s_ActorPositionPathParams[] = {
     {"param17", fn_800DC880("param17", 0), 40},
 };
 
-static ActionType::Param s_ActorPositionPointPositionParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_ActorPositionTypes},
-    {"position", fn_800DC880("position", 0), 7, 0},
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"offset_x", fn_800DC880("offset_x", 0), 4, 0.0f},
-    {"offset_y", fn_800DC880("offset_y", 0), 5, 0.0f},
-    {"offset_z", fn_800DC880("offset_z", 0), 6, 0.0f},
-    {"local_pos", fn_800DC880("local_pos", 0), 2, 0},
-    {"facing", fn_800DC880("facing", 0), 2, 0},
-    {"sync_use", fn_800DC880("sync_use", 0), 2, 0},
-    {"sync_mot", fn_800DC880("sync_mot", 0), 9, 0},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
+static const ActionType::Param s_ActorPositionPointPositionParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_ActorPositionTypes},
+    {"position", fn_800DC880("position", 0), 7, ToParamDefault(0)},
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"offset_x", fn_800DC880("offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"offset_y", fn_800DC880("offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"offset_z", fn_800DC880("offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"local_pos", fn_800DC880("local_pos", 0), 2, ToParamDefault(0)},
+    {"facing", fn_800DC880("facing", 0), 2, ToParamDefault(0)},
+    {"sync_use", fn_800DC880("sync_use", 0), 2, ToParamDefault(0)},
+    {"sync_mot", fn_800DC880("sync_mot", 0), 9, ToParamDefault(0)},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
     {"param11", fn_800DC880("param11", 0), 40},
     {"param12", fn_800DC880("param12", 0), 40},
     {"param13", fn_800DC880("param13", 0), 40},
@@ -1147,17 +1147,17 @@ static ActionType::Param s_ActorPositionPointPositionParams[] = {
     {"param17", fn_800DC880("param17", 0), 40},
 };
 
-static ActionType::Param s_ActorPositionPointOrientationParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 4, s_ActorPositionTypes},
-    {"position", fn_800DC880("position", 0), 7, 0},
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"ang_x", fn_800DC880("ang_x", 0), 3, 0.0f},
-    {"orientation", fn_800DC880("orientation", 0), 3, 0.0f},
-    {"ang_z", fn_800DC880("ang_z", 0), 3, 0.0f},
-    {"local_ang", fn_800DC880("local_ang", 0), 2, 0},
-    {"temp_x", fn_800DC880("temp_x", 0), 3, 0.0f},
-    {"temp_y", fn_800DC880("temp_y", 0), 3, 0.0f},
-    {"temp_z", fn_800DC880("temp_z", 0), 3, 0.0f},
+static const ActionType::Param s_ActorPositionPointOrientationParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 4, s_ActorPositionTypes},
+    {"position", fn_800DC880("position", 0), 7, ToParamDefault(0)},
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"ang_x", fn_800DC880("ang_x", 0), 3, ToParamDefault(0.0f)},
+    {"orientation", fn_800DC880("orientation", 0), 3, ToParamDefault(0.0f)},
+    {"ang_z", fn_800DC880("ang_z", 0), 3, ToParamDefault(0.0f)},
+    {"local_ang", fn_800DC880("local_ang", 0), 2, ToParamDefault(0)},
+    {"temp_x", fn_800DC880("temp_x", 0), 3, ToParamDefault(0.0f)},
+    {"temp_y", fn_800DC880("temp_y", 0), 3, ToParamDefault(0.0f)},
+    {"temp_z", fn_800DC880("temp_z", 0), 3, ToParamDefault(0.0f)},
     {"param10", fn_800DC880("param10", 0), 40},
     {"param11", fn_800DC880("param11", 0), 40},
     {"param12", fn_800DC880("param12", 0), 40},
@@ -1168,85 +1168,85 @@ static ActionType::Param s_ActorPositionPointOrientationParams[] = {
     {"param17", fn_800DC880("param17", 0), 40},
 };
 
-static ActionType::Param* s_ActorPositionVariants[] = {
+static const ActionType::Param* s_ActorPositionVariants[] = {
     s_ActorPositionPointParams,
     s_ActorPositionPathParams,
     s_ActorPositionPointPositionParams,
     s_ActorPositionPointOrientationParams,
 };
 
-static ActionType::Param s_ActorMotionParams[] = {
-    {"transition", fn_800DC880("transition", 0), 0, 0},
-    {"motion", fn_800DC880("motion", 0), 9, 0},
-    {"speed", fn_800DC880("speed", 0), 1, 1.0f},
-    {"start", fn_800DC880("start", 0), 0, 0},
-    {"loop", fn_800DC880("loop", 0), 2, 1},
-    {"part_mot", fn_800DC880("part_mot", 0), 2, 0},
-    {"up_mot", fn_800DC880("up_mot", 0), 9, 0},
-    {"up_speed", fn_800DC880("up_speed", 0), 1, 1.0f},
-    {"up_start", fn_800DC880("up_start", 0), 0, 0},
-    {"up_loop", fn_800DC880("up_loop", 0), 2, 1},
-    {"ref_matrix", fn_800DC880("ref_matrix", 0), 2, 1},
-    {"eye_motion", fn_800DC880("eye_motion", 0), 2, 1},
+static const ActionType::Param s_ActorMotionParams[] = {
+    {"transition", fn_800DC880("transition", 0), 0, ToParamDefault(0)},
+    {"motion", fn_800DC880("motion", 0), 9, ToParamDefault(0)},
+    {"speed", fn_800DC880("speed", 0), 1, ToParamDefault(1.0f)},
+    {"start", fn_800DC880("start", 0), 0, ToParamDefault(0)},
+    {"loop", fn_800DC880("loop", 0), 2, ToParamDefault(1)},
+    {"part_mot", fn_800DC880("part_mot", 0), 2, ToParamDefault(0)},
+    {"up_mot", fn_800DC880("up_mot", 0), 9, ToParamDefault(0)},
+    {"up_speed", fn_800DC880("up_speed", 0), 1, ToParamDefault(1.0f)},
+    {"up_start", fn_800DC880("up_start", 0), 0, ToParamDefault(0)},
+    {"up_loop", fn_800DC880("up_loop", 0), 2, ToParamDefault(1)},
+    {"ref_matrix", fn_800DC880("ref_matrix", 0), 2, ToParamDefault(1)},
+    {"eye_motion", fn_800DC880("eye_motion", 0), 2, ToParamDefault(1)},
 };
 
-static ActionType::Param s_ActorFacialParams[] = {
-    {"motion", fn_800DC880("motion", 0), 9, 0},
-    {"speed", fn_800DC880("speed", 0), 1, 1.0f},
-    {"start", fn_800DC880("start", 0), 0, 0},
-    {"loop", fn_800DC880("loop", 0), 2, 1},
-    {"eyes", fn_800DC880("eyes", 0), 2, 0},
-    {"neck", fn_800DC880("neck", 0), 2, 0},
-    {"hair", fn_800DC880("hair", 0), 2, 0},
-    {"blend_max", fn_800DC880("blend_max", 0), 1, 1.0f},
+static const ActionType::Param s_ActorFacialParams[] = {
+    {"motion", fn_800DC880("motion", 0), 9, ToParamDefault(0)},
+    {"speed", fn_800DC880("speed", 0), 1, ToParamDefault(1.0f)},
+    {"start", fn_800DC880("start", 0), 0, ToParamDefault(0)},
+    {"loop", fn_800DC880("loop", 0), 2, ToParamDefault(1)},
+    {"eyes", fn_800DC880("eyes", 0), 2, ToParamDefault(0)},
+    {"neck", fn_800DC880("neck", 0), 2, ToParamDefault(0)},
+    {"hair", fn_800DC880("hair", 0), 2, ToParamDefault(0)},
+    {"blend_max", fn_800DC880("blend_max", 0), 1, ToParamDefault(1.0f)},
 };
 
-static ActionType::Param s_ActorEyesParams[] = {
-    {"actor", fn_800DC880("actor", 0), 7, 0},
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"offset_x", fn_800DC880("offset_x", 0), 4, 0.0f},
-    {"offset_y", fn_800DC880("offset_y", 0), 5, 0.0f},
-    {"offset_z", fn_800DC880("offset_z", 0), 6, 0.0f},
-    {"continue", fn_800DC880("continue", 0), 2, 0},
-    {"ang_x", fn_800DC880("ang_x", 0), 3, 0.0f},
-    {"orientation", fn_800DC880("orientation", 0), 3, 0.0f},
-    {"ang_z", fn_800DC880("ang_z", 0), 3, 0.0f},
-    {"ang_onry", fn_800DC880("ang_onry", 0), 2, 0},
-    {"blr_x", fn_800DC880("blr_x", 0), 3, 0.0f},
-    {"blr_y", fn_800DC880("blr_y", 0), 3, 0.0f},
-    {"blr_inter", fn_800DC880("blr_inter", 0), 1, 0.0f},
-    {"cont_cam_eye", fn_800DC880("cont_cam_eye", 0), 2, 0.0f},
-    {"eye_speed_max", fn_800DC880("eye_speed_max", 0), 1, 0.0f},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
+static const ActionType::Param s_ActorEyesParams[] = {
+    {"actor", fn_800DC880("actor", 0), 7, ToParamDefault(0)},
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"offset_x", fn_800DC880("offset_x", 0), 4, ToParamDefault(0.0f)},
+    {"offset_y", fn_800DC880("offset_y", 0), 5, ToParamDefault(0.0f)},
+    {"offset_z", fn_800DC880("offset_z", 0), 6, ToParamDefault(0.0f)},
+    {"continue", fn_800DC880("continue", 0), 2, ToParamDefault(0)},
+    {"ang_x", fn_800DC880("ang_x", 0), 3, ToParamDefault(0.0f)},
+    {"orientation", fn_800DC880("orientation", 0), 3, ToParamDefault(0.0f)},
+    {"ang_z", fn_800DC880("ang_z", 0), 3, ToParamDefault(0.0f)},
+    {"ang_onry", fn_800DC880("ang_onry", 0), 2, ToParamDefault(0)},
+    {"blr_x", fn_800DC880("blr_x", 0), 3, ToParamDefault(0.0f)},
+    {"blr_y", fn_800DC880("blr_y", 0), 3, ToParamDefault(0.0f)},
+    {"blr_inter", fn_800DC880("blr_inter", 0), 1, ToParamDefault(0.0f)},
+    {"cont_cam_eye", fn_800DC880("cont_cam_eye", 0), 2, ToParamDefault(0.0f)},
+    {"eye_speed_max", fn_800DC880("eye_speed_max", 0), 1, ToParamDefault(0.0f)},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
 };
 
-static ActionType::Param s_ActorPoseParams[] = {
-    {"pose", fn_800DC880("pose", 0), 10, 0},
+static const ActionType::Param s_ActorPoseParams[] = {
+    {"pose", fn_800DC880("pose", 0), 10, ToParamDefault(0)},
 };
 
-static ActionType::Param s_ActorHeadingParams[] = {
-    {"actor", fn_800DC880("actor", 0), 7, 0},
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"pos_x", fn_800DC880("pos_x", 0), 4, 0.0f},
-    {"pos_y", fn_800DC880("pos_y", 0), 5, 0.0f},
-    {"pos_z", fn_800DC880("pos_z", 0), 6, 0.0f},
-    {"ang_x", fn_800DC880("ang_x", 0), 3, 0.0f},
-    {"ang_y", fn_800DC880("ang_y", 0), 3, 0.0f},
-    {"ang_z", fn_800DC880("ang_z", 0), 3, 0.0f},
-    {"continue", fn_800DC880("continue", 0), 2, 0},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
+static const ActionType::Param s_ActorHeadingParams[] = {
+    {"actor", fn_800DC880("actor", 0), 7, ToParamDefault(0)},
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"pos_x", fn_800DC880("pos_x", 0), 4, ToParamDefault(0.0f)},
+    {"pos_y", fn_800DC880("pos_y", 0), 5, ToParamDefault(0.0f)},
+    {"pos_z", fn_800DC880("pos_z", 0), 6, ToParamDefault(0.0f)},
+    {"ang_x", fn_800DC880("ang_x", 0), 3, ToParamDefault(0.0f)},
+    {"ang_y", fn_800DC880("ang_y", 0), 3, ToParamDefault(0.0f)},
+    {"ang_z", fn_800DC880("ang_z", 0), 3, ToParamDefault(0.0f)},
+    {"continue", fn_800DC880("continue", 0), 2, ToParamDefault(0)},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
 };
 
-static ActionType::Param s_ActorNodeParams[] = {
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"pos_x", fn_800DC880("pos_x", 0), 1, 0.0f},
-    {"pos_y", fn_800DC880("pos_y", 0), 1, 0.0f},
-    {"pos_z", fn_800DC880("pos_z", 0), 1, 0.0f},
-    {"ang_x", fn_800DC880("ang_x", 0), 3, 0.0f},
-    {"ang_y", fn_800DC880("ang_y", 0), 3, 0.0f},
-    {"ang_z", fn_800DC880("ang_z", 0), 3, 0.0f},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
-    {"       continue", fn_800DC880("       continue", 0), 2, 1},
+static const ActionType::Param s_ActorNodeParams[] = {
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"pos_x", fn_800DC880("pos_x", 0), 1, ToParamDefault(0.0f)},
+    {"pos_y", fn_800DC880("pos_y", 0), 1, ToParamDefault(0.0f)},
+    {"pos_z", fn_800DC880("pos_z", 0), 1, ToParamDefault(0.0f)},
+    {"ang_x", fn_800DC880("ang_x", 0), 3, ToParamDefault(0.0f)},
+    {"ang_y", fn_800DC880("ang_y", 0), 3, ToParamDefault(0.0f)},
+    {"ang_z", fn_800DC880("ang_z", 0), 3, ToParamDefault(0.0f)},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
+    {"       continue", fn_800DC880("       continue", 0), 2, ToParamDefault(1)},
 };
 
 static const ActionType::Selection s_ActorSettingTypes[] = {
@@ -1262,8 +1262,8 @@ static const ActionType::Selection s_ActorSettingTypes[] = {
     {"stone effect", "stone effect"},
     {"pbone", "pbone"},
 };
-static ActionType::Param s_ActorSettingParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
+static const ActionType::Param s_ActorSettingParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
     {"param1", fn_800DC880("param1", 0), 34},
     {"param2", fn_800DC880("param2", 0), 34},
     {"param3", fn_800DC880("param3", 0), 34},
@@ -1271,119 +1271,119 @@ static ActionType::Param s_ActorSettingParams[] = {
     {"param5", fn_800DC880("param5", 0), 34},
 };
 
-static ActionType::Param s_ActorSettingDisplayParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"display", fn_800DC880("display", 0), 2, 1},
+static const ActionType::Param s_ActorSettingDisplayParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"display", fn_800DC880("display", 0), 2, ToParamDefault(1)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorSettingCollisionParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"collision", fn_800DC880("collision", 0), 2, 1},
+static const ActionType::Param s_ActorSettingCollisionParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"collision", fn_800DC880("collision", 0), 2, ToParamDefault(1)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorSettingEquipParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"equipment", fn_800DC880("equipment", 0), 23, -1},
+static const ActionType::Param s_ActorSettingEquipParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"equipment", fn_800DC880("equipment", 0), 23, ToParamDefault(-1)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorSettingEyesBlinkParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"enable", fn_800DC880("enable", 0), 2, 1},
-    {"frequency", fn_800DC880("frequency", 0), 1, 10.0f},
-    {"randomize", fn_800DC880("randomize", 0), 1, 0.0f},
-    {"brend_R", fn_800DC880("brend_R", 0), 1, 1.0f},
+static const ActionType::Param s_ActorSettingEyesBlinkParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"enable", fn_800DC880("enable", 0), 2, ToParamDefault(1)},
+    {"frequency", fn_800DC880("frequency", 0), 1, ToParamDefault(10.0f)},
+    {"randomize", fn_800DC880("randomize", 0), 1, ToParamDefault(0.0f)},
+    {"brend_R", fn_800DC880("brend_R", 0), 1, ToParamDefault(1.0f)},
     {"param5", fn_800DC880("param5", 0), 40},
     {0},
 };
 
-static ActionType::Param s_ActorSettingTriggerParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"trigger", fn_800DC880("trigger", 0), 0, 1},
-    {"immediate", fn_800DC880("immediate", 0), 2, 0},
+static const ActionType::Param s_ActorSettingTriggerParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"trigger", fn_800DC880("trigger", 0), 0, ToParamDefault(1)},
+    {"immediate", fn_800DC880("immediate", 0), 2, ToParamDefault(0)},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorSettingModelEffectParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"effect", fn_800DC880("effect", 0), 2, 0},
+static const ActionType::Param s_ActorSettingModelEffectParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"effect", fn_800DC880("effect", 0), 2, ToParamDefault(0)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorSettingNodeVisibilityParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"node", fn_800DC880("node", 0), 19, 0},
-    {"visible", fn_800DC880("visible", 0), 2, 0},
+static const ActionType::Param s_ActorSettingNodeVisibilityParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"node", fn_800DC880("node", 0), 19, ToParamDefault(0)},
+    {"visible", fn_800DC880("visible", 0), 2, ToParamDefault(0)},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorSettingMotionCommandParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"motion", fn_800DC880("motion", 0), 2, 0},
+static const ActionType::Param s_ActorSettingMotionCommandParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"motion", fn_800DC880("motion", 0), 2, ToParamDefault(0)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorSettingShieldVisibilityParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"shield", fn_800DC880("shield", 0), 2, 1},
+static const ActionType::Param s_ActorSettingShieldVisibilityParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"shield", fn_800DC880("shield", 0), 2, ToParamDefault(1)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorSettingStoneEffectParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"enable", fn_800DC880("enable", 0), 2, 1},
+static const ActionType::Param s_ActorSettingStoneEffectParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"enable", fn_800DC880("enable", 0), 2, ToParamDefault(1)},
     {"param2", fn_800DC880("param2", 0), 40},
     {"param3", fn_800DC880("param3", 0), 40},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorSettingPboneParams[] = {
-    {"type", fn_800DC880("type", 0), 31, 0, 11, s_ActorSettingTypes},
-    {"hair", fn_800DC880("hair", 0), 2, 0},
-    {"earring", fn_800DC880("earring", 0), 2, 0},
-    {"waistcloth", fn_800DC880("waistcloth", 0), 2, 0},
+static const ActionType::Param s_ActorSettingPboneParams[] = {
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(0), 11, s_ActorSettingTypes},
+    {"hair", fn_800DC880("hair", 0), 2, ToParamDefault(0)},
+    {"earring", fn_800DC880("earring", 0), 2, ToParamDefault(0)},
+    {"waistcloth", fn_800DC880("waistcloth", 0), 2, ToParamDefault(0)},
     {"param4", fn_800DC880("param4", 0), 40},
     {"param5", fn_800DC880("param5", 0), 40},
 };
 
-static ActionType::Param s_ActorMaterialParams[] = {
-    {"material", fn_800DC880("material", 0), 30, 0},
-    {"visible", fn_800DC880("visible", 0), 2, 1},
-    {"def_a", fn_800DC880("def_a", 0), 1, 0.0f},
-    {"def_r", fn_800DC880("def_r", 0), 1, 0.0f},
-    {"def_g", fn_800DC880("def_g", 0), 1, 0.0f},
-    {"def_b", fn_800DC880("def_b", 0), 1, 0.0f},
-    {"reset_start", fn_800DC880("reset_start", 0), 2, 0},
-    {"reset_original", fn_800DC880("reset_original", 0), 2, 0},
-    {"trans_curve", fn_800DC880("trans_curve", 0), 27, 0},
+static const ActionType::Param s_ActorMaterialParams[] = {
+    {"material", fn_800DC880("material", 0), 30, ToParamDefault(0)},
+    {"visible", fn_800DC880("visible", 0), 2, ToParamDefault(1)},
+    {"def_a", fn_800DC880("def_a", 0), 1, ToParamDefault(0.0f)},
+    {"def_r", fn_800DC880("def_r", 0), 1, ToParamDefault(0.0f)},
+    {"def_g", fn_800DC880("def_g", 0), 1, ToParamDefault(0.0f)},
+    {"def_b", fn_800DC880("def_b", 0), 1, ToParamDefault(0.0f)},
+    {"reset_start", fn_800DC880("reset_start", 0), 2, ToParamDefault(0)},
+    {"reset_original", fn_800DC880("reset_original", 0), 2, ToParamDefault(0)},
+    {"trans_curve", fn_800DC880("trans_curve", 0), 27, ToParamDefault(0)},
 };
 
-static ActionType::Param* s_ActorSettingVariants[] = {
+static const ActionType::Param* s_ActorSettingVariants[] = {
     s_ActorSettingDisplayParams,
     s_ActorSettingCollisionParams,
     s_ActorSettingEquipParams,
@@ -1397,12 +1397,12 @@ static ActionType::Param* s_ActorSettingVariants[] = {
     s_ActorSettingPboneParams,
 };
 
-static ActionType::Param s_ActorWindParams[] = {
-    {"pos_x", fn_800DC880("pos_x", 0), 1, 0.0f},
-    {"pos_y", fn_800DC880("pos_y", 0), 1, 0.0f},
-    {"pos_z", fn_800DC880("pos_z", 0), 1, 1.0f},
-    {"pow_min", fn_800DC880("pow_min", 0), 1, 0.0f},
-    {"pow_max", fn_800DC880("pow_max", 0), 1, 0.0f},
+static const ActionType::Param s_ActorWindParams[] = {
+    {"pos_x", fn_800DC880("pos_x", 0), 1, ToParamDefault(0.0f)},
+    {"pos_y", fn_800DC880("pos_y", 0), 1, ToParamDefault(0.0f)},
+    {"pos_z", fn_800DC880("pos_z", 0), 1, ToParamDefault(1.0f)},
+    {"pow_min", fn_800DC880("pow_min", 0), 1, ToParamDefault(0.0f)},
+    {"pow_max", fn_800DC880("pow_max", 0), 1, ToParamDefault(0.0f)},
 };
 
 static const ActionType s_ActionTypes[] = {
@@ -1473,7 +1473,7 @@ const ActionType* fn_800081C0(int type) {
     return 0;
 }
 
-ActionType::Param* fn_80008210(int type, int* paramCount, int variant) {
+const ActionType::Param* fn_80008210(int type, int* paramCount, int variant) {
     for (int i = 0; i < s_ActionTypeCount; i++) {
         if (type == s_ActionTypes[i].mType) {
             if (paramCount != 0) {

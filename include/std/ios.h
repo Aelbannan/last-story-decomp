@@ -102,6 +102,16 @@ public:
     static bool sync_with_stdio(bool sync = true);  // removed by the linker
 
     iostate rdstate() const { return mState; }
+    // Not in basic_ios: the streams of wchar_t use the same text (0x80779AB8, 0x8068E4F0).
+    void clear(iostate state = goodbit) {
+        mState = state;
+        if (mRdbuf == 0) {
+            mState = rdstate() | badbit;
+        }
+        if (mState & mExceptions) {
+            fn_8068B39C("ios_base failure in clear");
+        }
+    }
     iostate exceptions() const { return mExceptions; }
     void exceptions(iostate mask) {  // inlined in 0x8023FD90
         mExceptions = mask;
@@ -202,15 +212,6 @@ class basic_ios : public ios_base {
 public:
     virtual ~basic_ios() {}  // 0x800E0AC0, 0x8068C3E8
 
-    void clear(iostate state = goodbit) {
-        mState = state;
-        if (rdbuf() == 0) {
-            mState = rdstate() | badbit;
-        }
-        if (mState & mExceptions) {
-            fn_8068B39C("ios_base failure in clear");
-        }
-    }
     void setstate(iostate state) { clear(rdstate() | state); }  // 0x800E0A64
     bool good() const { return mState == goodbit; }
     bool fail() const { return (rdstate() & (badbit | failbit)) != 0; }

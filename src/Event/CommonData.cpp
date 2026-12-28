@@ -1,6 +1,7 @@
 // The seven kinds of event data share one string pool (0x8073E780), so they are one file. The file name is descriptive.
 // The order of the vtables shows the order of the classes.
 #include "Event/MotionData.h"
+#include "Event/Actor.h"
 #include "Event/AnimationData.h"
 #include "Event/ModelData.h"
 #include "Event/EffectData.h"

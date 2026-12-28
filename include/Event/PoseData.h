@@ -1,9 +1,9 @@
 #ifndef EVENT_POSEDATA_H
 #define EVENT_POSEDATA_H
 
-#include "Event/Actor.h"
 #include "Event/CommonData.h"
 #include "atn/LH_Binary.h"
+#include "atn/ModelNodeVariation.h"
 #include "atn/SimpleVector.h"
 
 namespace Event {
@@ -19,11 +19,11 @@ public:
     // Reads the elements from the loaded file, once. Called at 0x80540624.
     void fn_80204230();
 
-    const atn::SimpleVector<Actor::NodeVar>& GetElements() const { return *mField1C; }
+    const atn::SimpleVector<atn::ModelNodeVariation>& GetElements() const { return *mField1C; }
 
 private:
     atn::LH_Binary* mPose;  // vtable 0x8078FBB0
-    atn::SimpleVector<Actor::NodeVar>* mField1C;
+    atn::SimpleVector<atn::ModelNodeVariation>* mField1C;
 };
 
 }  // namespace Event

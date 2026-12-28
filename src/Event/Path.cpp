@@ -6,11 +6,11 @@
 namespace Event {
 
 // Attributes of a point in the file of the sequence.
-static ActionType::Param s_PointParams[] = {
-    {"pos_x", fn_800DC880("pos_x", 0), 4, 0.0f},
-    {"pos_y", fn_800DC880("pos_y", 0), 5, 0.0f},
-    {"pos_z", fn_800DC880("pos_z", 0), 6, 0.0f},
-    {"rot_y", fn_800DC880("rot_y", 0), 3, 0.0f},
+static const ActionType::Param s_PointParams[] = {
+    {"pos_x", fn_800DC880("pos_x", 0), 4, ToParamDefault(0.0f)},
+    {"pos_y", fn_800DC880("pos_y", 0), 5, ToParamDefault(0.0f)},
+    {"pos_z", fn_800DC880("pos_z", 0), 6, ToParamDefault(0.0f)},
+    {"rot_y", fn_800DC880("rot_y", 0), 3, ToParamDefault(0.0f)},
 };
 
 void Path::fn_80547EA4(Point* point) {

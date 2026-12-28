@@ -1,6 +1,8 @@
 #include "Event/Action.h"
 
+#include "Event/FullName.h"
 #include "Event/Sequence.h"
+#include "Event/Actor.h"
 #include "atn/MatrixUtil.h"
 #include "atn/Model.h"
 #include "revolution/MTX.h"
@@ -29,7 +31,7 @@ void Action::fn_805377F4(int type, int index) {
     Clear();
 
     int count;
-    ActionType::Param* params = fn_80008210(type, &count, index);
+    const ActionType::Param* params = fn_80008210(type, &count, index);
     if (params == 0 || count == 0) {
         return;
     }
@@ -37,7 +39,7 @@ void Action::fn_805377F4(int type, int index) {
     mType = type;
     mParams.resize(count);
     for (int i = 0; i < count; i++) {
-        mParams[i].mInt = params[i].mDefault.mInt;
+        mParams[i].mInt = params[i].mDefault;
         mParams[i].mType = params[i].mType;
     }
 
@@ -189,7 +191,7 @@ void Action::fn_80538FD8(int index) {
 // Index of the parameter with this ID in the description of the action, -1 if there is none.
 int Action::fn_805391E8(unsigned int id) {
     const ActionType* type = fn_800081C0(mType);
-    ActionType::Param* params = type->mParams;
+    const ActionType::Param* params = type->mParams;
     for (int i = 0; i < type->mParamCount; i++) {
         if (type->mSelector >= 0 && i >= type->mSelector) {
             Param* selector = GetParam(type->mSelector);
@@ -302,10 +304,10 @@ void Action::vfunc1(int index, int value) {
 
 // Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075D960, the last texts of this
 // file; Channel, Section, Label and Cut have the same. The name and body are not proven.
-std::string Action::GetFullName() const {
-    std::string name = mChannel->GetFullName();
+std::string GetFullName(const Action* action) {
+    std::string name = GetFullName(action->mChannel);
     name += ".";
-    name += GetName();
+    name += action->GetName();
     return name;
 }
 

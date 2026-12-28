@@ -1,4 +1,5 @@
 #include "Event/Sequence.h"
+#include "Event/FullName.h"
 #include "MemoryTag.h"
 
 namespace Event {
@@ -23,29 +24,29 @@ static const ActionType::Selection s_DialogSelection[] = {
 };
 
 // Attributes of a section in the file of the sequence, one table for each type.
-static ActionType::Param s_DirectorParams[] = {
-    {"name", fn_800DC880("name", 0), 28, ""},
-    {"type", fn_800DC880("type", 0), 33, 1, 4, s_TypeSelection},
-    {"id", fn_800DC880("id", 0), 0, 0},
-    {"channel_num", fn_800DC880("channel_num", 0), 0, 0},
+static const ActionType::Param s_DirectorParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ToParamDefault("")},
+    {"type", fn_800DC880("type", 0), 33, ToParamDefault(1), 4, s_TypeSelection},
+    {"id", fn_800DC880("id", 0), 0, ToParamDefault(0)},
+    {"channel_num", fn_800DC880("channel_num", 0), 0, ToParamDefault(0)},
 };
-static ActionType::Param s_CameraParams[] = {
-    {"name", fn_800DC880("name", 0), 28, ""},
-    {"type", fn_800DC880("type", 0), 33, 2, 4, s_TypeSelection},
-    {"id", fn_800DC880("id", 0), 31, 0, 4, s_CameraSelection},
-    {"channel_num", fn_800DC880("channel_num", 0), 0, 0},
+static const ActionType::Param s_CameraParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ToParamDefault("")},
+    {"type", fn_800DC880("type", 0), 33, ToParamDefault(2), 4, s_TypeSelection},
+    {"id", fn_800DC880("id", 0), 31, ToParamDefault(0), 4, s_CameraSelection},
+    {"channel_num", fn_800DC880("channel_num", 0), 0, ToParamDefault(0)},
 };
-static ActionType::Param s_CharacterParams[] = {
-    {"name", fn_800DC880("name", 0), 28, ""},
-    {"type", fn_800DC880("type", 0), 33, 3, 4, s_TypeSelection},
-    {"id", fn_800DC880("id", 0), 7, 0},
-    {"channel_num", fn_800DC880("channel_num", 0), 0, 0},
+static const ActionType::Param s_CharacterParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ToParamDefault("")},
+    {"type", fn_800DC880("type", 0), 33, ToParamDefault(3), 4, s_TypeSelection},
+    {"id", fn_800DC880("id", 0), 7, ToParamDefault(0)},
+    {"channel_num", fn_800DC880("channel_num", 0), 0, ToParamDefault(0)},
 };
-static ActionType::Param s_DialogParams[] = {
-    {"name", fn_800DC880("name", 0), 28, ""},
-    {"type", fn_800DC880("type", 0), 33, 4, 4, s_TypeSelection},
-    {"id", fn_800DC880("id", 0), 31, 0, 4, s_DialogSelection},
-    {"channel_num", fn_800DC880("channel_num", 0), 0, 0},
+static const ActionType::Param s_DialogParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ToParamDefault("")},
+    {"type", fn_800DC880("type", 0), 33, ToParamDefault(4), 4, s_TypeSelection},
+    {"id", fn_800DC880("id", 0), 31, ToParamDefault(0), 4, s_DialogSelection},
+    {"channel_num", fn_800DC880("channel_num", 0), 0, ToParamDefault(0)},
 };
 
 Section::Section(Cut* cut, int type) : mCut(cut), mUnk0C(0), mUnk10(0), mUnk14(1) {}
@@ -57,10 +58,10 @@ Channel* Section::fn_8053C78C() {
 
 // Removed by the linker. Reconstructed from the "." and the two errors of basic_string at 0x8075DEA5, behind the texts of
 // the function above and in front of __sinit; Channel, Label, Action and Cut have the same; the name and body are not proven.
-std::string Section::GetFullName() const {
-    std::string name = mCut->GetFullName();
+std::string GetFullName(const Section* section) {
+    std::string name = GetFullName(section->mCut);
     name += ".";
-    name += GetName();
+    name += section->GetName();
     return name;
 }
 

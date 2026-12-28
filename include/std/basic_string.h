@@ -12,10 +12,9 @@
 #include <string.h>
 #include <wchar.h>
 
-namespace std {
+#include "std/stringfwd.h"
 
-template <typename charT>
-struct char_traits;
+namespace std {
 
 template <>
 struct char_traits<char> {
@@ -68,70 +67,10 @@ static inline void __string_range_error() { __string_error("basic_string: out_of
 static inline void __string_length_error() { __string_error("basic_string: length_error"); }
 #endif
 
-// Iterator class of the MSL library, a pointer in a class of its own: 0x800EC654 passes it by address. Out of line in
-// std::sort at 0x8058FE90 to 0x8058FF0C and 0x8058ECD8 to 0x8058EEF0; names from LastWorld_tools.rso.
-template <class Container, class Iterator>
-class __wrap_iterator {
-public:
-    typedef typename iterator_traits<Iterator>::reference reference;
-
-    __wrap_iterator() {}
-    explicit __wrap_iterator(Iterator it) : ptr_(it) {}
-
-    reference operator*() const { return *ptr_; }
-    Iterator operator->() const { return ptr_; }
-    __wrap_iterator& operator++() {
-        ++ptr_;
-        return *this;
-    }
-    // Weak at 0x803F0688.
-    __wrap_iterator operator++(int) {
-        __wrap_iterator old = *this;
-        ++*this;
-        return old;
-    }
-    __wrap_iterator& operator--() {
-        --ptr_;
-        return *this;
-    }
-    __wrap_iterator& operator+=(long n) {
-        ptr_ += n;
-        return *this;
-    }
-    __wrap_iterator& operator-=(long n) { return *this += -n; }
-    __wrap_iterator operator+(long n) const { return __wrap_iterator(*this) += n; }
-    __wrap_iterator operator-(long n) const { return __wrap_iterator(*this) -= n; }
-    Iterator base() const { return ptr_; }
-
-private:
-    Iterator ptr_;  // +0x00
-};
-
-template <class Container, class Iterator>
-inline bool operator==(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
-    return a.base() == b.base();
-}
-template <class Container, class Iterator>
-inline bool operator!=(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
-    return a.base() != b.base();
-}
-template <class Container, class Iterator>
-inline bool operator<(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
-    return a.base() < b.base();
-}
-template <class Container, class Iterator>
-inline bool operator>=(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
-    return !(a < b);
-}
-template <class Container, class Iterator>
-inline long operator-(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
-    return a.base() - b.base();
-}
-
 // MSL basic_string, sizeof 0xC. The names of the methods and of rep_s are in LastWorld_tools.rso. Short strings are
 // stored in place; the top bit of the first word selects the heap form. Only the parts that existing code needs are
 // written out.
-template <typename charT, typename traits = char_traits<charT>, typename Allocator = allocator<charT> >
+template <typename charT, typename traits, typename Allocator>
 class basic_string {
 public:
     typedef unsigned long size_type;

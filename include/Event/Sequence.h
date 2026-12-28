@@ -4,7 +4,6 @@
 #define EVENT_SEQUENCE_H
 
 #include "Event/Action.h"
-#include "Event/Actor.h"
 #include "Event/AnimationData.h"
 #include "Event/CameraData.h"
 #include "Event/DummyData.h"
@@ -33,6 +32,7 @@ struct GameMessage;
 
 namespace Event {
 
+class Actor;
 class Dialog;
 class Label;
 
@@ -46,7 +46,6 @@ public:
     Label* fn_8053B034(int id);            // adds a label, -1 takes the next free number
     Section* fn_8053B82C(int type);        // adds a section
     const char* fn_8053C128(int type) const;  // name of a kind of skipping
-    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
 
     // Turns off parts of the automatic light (0x8048F9B0). The name is descriptive.
     struct AutoLightFixOff {
@@ -90,7 +89,6 @@ public:
 class Label : public Node {
 public:
     Label(Cut* cut, int id);  // 0x8053C6A8
-    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
 
     Cut* mCut;   // +0x08
     int mUnk0C;  // +0x0C
@@ -103,6 +101,8 @@ class DataManager {
 public:
     DataManager() : mSequence(0) {}
 
+    // Inlined at 0x80576F74.
+    T* Add(const char* name, int id);
     void SetSequence(Sequence* sequence);
     // Inlined in 0x8053F81C, 0x805406C0 and 0x80540120; the names are descriptive.
     void Load() {
@@ -132,11 +132,11 @@ public:
         }
         return 0;
     }
-    // Inlined at 0x80576F74.
-    T* Add(const char* name, int id);
 
     const T* Find(int id) const;
 
+    // Not in the game, see Sequence::ReserveData.
+    void Reserve(int count) { mData.reserve(count); }
     int GetCount() const { return mData.size(); }
     T& operator[](int index) { return mData[index]; }
 
@@ -158,14 +158,14 @@ const T* DataManager<T>::Find(int id) const {
 // These are outside of the class: SetSequence and Add are at the end of Sequence.cpp in reversed order (0x8054310C to
 // 0x805436FC), the const Find is the last function of DebugInfo.cpp (0x802249EC).
 template <typename T>
-void DataManager<T>::SetSequence(Sequence* sequence) {
-    mSequence = sequence;
-}
-
-template <typename T>
 T* DataManager<T>::Add(const char* name, int id) {
     mData.push_back(T(mSequence, name, id));
     return &mData.back();
+}
+
+template <typename T>
+void DataManager<T>::SetSequence(Sequence* sequence) {
+    mSequence = sequence;
 }
 
 // The members follow the constructor 0x8053D0F8 and the destructor; sizeof 0x2C8.
@@ -352,6 +352,21 @@ public:
         STATE_FINISHED = 14
     };
 
+    // Kinds of resources, in the order of the members. Not proven, see ReserveData.
+    enum DataKind {
+        DATA_MOTION,
+        DATA_ANIMATION,
+        DATA_EFFECT,
+        DATA_MODEL,
+        DATA_DUMMY,
+        DATA_SOUND,
+        DATA_CAMERA,
+        DATA_POSE,
+        DATA_MOVIE,
+        DATA_PATH,
+        DATA_ACTOR
+    };
+
     Sequence(atn::Task* parent);  // 0x8053D0F8
     virtual ~Sequence();          // 0x8053E6E4
     virtual bool Query();         // 0x8053E8C4
@@ -373,6 +388,7 @@ public:
     void fn_805406A4();                     // 0x805406A4: keeps the actors
     void fn_805406C0(int deleteTasks);      // 0x805406C0: releases the resources
     Cut* AddCut();                          // 0x80540A0C
+    void ReserveData(DataKind kind, int count);  // removed by the linker: asks for the memory of the resources
     int GetCutIndex(const Cut* cut) const;  // 0x8054119C: -1 if it is not in the list
     // Goes to the last frame of the current cut. Inlined in 0x8047FCC0 and 0x80489C98, the name is descriptive.
     void SkipCurrentCut() {
@@ -402,6 +418,7 @@ public:
     BezierCurve* FindCurve(int id);                   // 0x80543064
     void SetContinueEffect(unsigned int index, int effectId, int group);  // 0x805430A4
     int GetContinueEffect(unsigned int index, int effectId);              // 0x805430C0: -1 if it has another effect
+    void AddEquipment(int actorId, int category, int number);  // removed by the linker
 
     // In the file that runs the actions (0x8054E578).
     void fn_8054F9E0();                     // 0x8054F9E0: plays
@@ -509,15 +526,11 @@ public:
         return 0;
     }
     int fn_80116B98() const { return mUnk98Bit18; }  // weak at 0x80116B98
-    const DataManager<Actor>* fn_80224620() const { return &mActors; }  // weak at 0x80224620
     float GetUnk198() const { return mUnk198; }
     float GetUnkB4() const { return mUnkB4; }
     int GetUnk54() const { return mUnk54; }
     atn::Vector3 GetUnk9C() const { return mUnk9C; }
     atn::Vector3 GetUnkA8() const { return mUnkA8; }
-    DataManager<Path>& GetPaths() { return mPaths; }           // inlined in 0x8055A4A0, descriptive
-    DataManager<StringData>& GetSounds() { return mSounds; }  // inlined in 0x8055F690, descriptive
-    DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24
     atn::SoundHandle* GetEnvSound(unsigned int index) { return index <= 3 ? &mEnvSounds[index] : 0; }
 
     int mUnk50;                                  // +0x050
@@ -594,6 +607,11 @@ public:
     atn::static_string<32, char> mUnk2A0;        // +0x2A0: name of that file
     atn::D2A_Task* mUnk2C0;                      // +0x2C0: ui_demo_end
     int mUnk2C4;                                 // +0x2C4: frames of the fade after it
+
+    const DataManager<Actor>* fn_80224620() const { return &mActors; }  // weak at 0x80224620
+    DataManager<Path>& GetPaths() { return mPaths; }           // inlined in 0x8055A4A0, descriptive
+    DataManager<StringData>& GetSounds() { return mSounds; }  // inlined in 0x8055F690, descriptive
+    DataManager<Actor>& fn_80551D24() { return mActors; }  // weak at 0x80551D24
 };
 
 }  // namespace Event

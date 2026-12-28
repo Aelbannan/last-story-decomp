@@ -31,6 +31,66 @@ template <typename T> struct iterator_traits<T*> {
         }
     }
 
+// Iterator class of the MSL library, a pointer in a class of its own: 0x800EC654 passes it by address. Out of line in
+// std::sort at 0x8058FE90 to 0x8058FF0C and 0x8058ECD8 to 0x8058EEF0; names from LastWorld_tools.rso.
+template <class Container, class Iterator>
+class __wrap_iterator {
+public:
+    typedef typename iterator_traits<Iterator>::reference reference;
+
+    __wrap_iterator() {}
+    explicit __wrap_iterator(Iterator it) : ptr_(it) {}
+
+    reference operator*() const { return *ptr_; }
+    Iterator operator->() const { return ptr_; }
+    __wrap_iterator& operator++() {
+        ++ptr_;
+        return *this;
+    }
+    // Weak at 0x803F0688.
+    __wrap_iterator operator++(int) {
+        __wrap_iterator old = *this;
+        ++*this;
+        return old;
+    }
+    __wrap_iterator& operator--() {
+        --ptr_;
+        return *this;
+    }
+    __wrap_iterator& operator+=(long n) {
+        ptr_ += n;
+        return *this;
+    }
+    __wrap_iterator& operator-=(long n) { return *this += -n; }
+    __wrap_iterator operator+(long n) const { return __wrap_iterator(*this) += n; }
+    __wrap_iterator operator-(long n) const { return __wrap_iterator(*this) -= n; }
+    Iterator base() const { return ptr_; }
+
+private:
+    Iterator ptr_;  // +0x00
+};
+
+template <class Container, class Iterator>
+inline bool operator==(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return a.base() == b.base();
+}
+template <class Container, class Iterator>
+inline bool operator!=(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return a.base() != b.base();
+}
+template <class Container, class Iterator>
+inline bool operator<(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return a.base() < b.base();
+}
+template <class Container, class Iterator>
+inline bool operator>=(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return !(a < b);
+}
+template <class Container, class Iterator>
+inline long operator-(const __wrap_iterator<Container, Iterator>& a, const __wrap_iterator<Container, Iterator>& b) {
+    return a.base() - b.base();
+}
+
 } // namespace std
 
 #endif

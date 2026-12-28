@@ -11,6 +11,7 @@
 #include "CrowdManager.h"
 #include "EnemyManager.h"
 #include "EnemyTask.h"
+#include "Event/Actor.h"
 #include "Event/Dialog.h"
 #include "Event/Manager.h"
 #include "GameMessageWindow.h"
@@ -41,83 +42,50 @@
 
 namespace Event {
 
-// Attributes of a sequence in its file. The struct has the layout of ActionType::Param; the names are descriptive.
-struct SequenceParam {
-    union Value {
-        Value(int value) : mInt(value) {}
-        // The start-up code copies the bits through the stack (0x80545E00).
-        Value(float value) {
-            union {
-                float mFloat;
-                int mInt;
-            } bits;
-            bits.mFloat = value;
-            mInt = bits.mInt;
-        }
-        Value(const char* value) : mString(value) {}
-
-        int mInt;
-        float mFloat;
-        const char* mString;
-    };
-
-    // Texts of a selection.
-    struct Selection {
-        const char* mName;
-        const char* mLabel;
-    };
-
-    const char* mName;            // +0x00
-    unsigned int mId;             // +0x04: CRC of the name
-    int mType;                    // +0x08: as in Action::Param
-    Value mDefault;               // +0x0C
-    int mSelectionCount;          // +0x10
-    const Selection* mSelection;  // +0x14
-};
-
-static const SequenceParam::Selection s_TypeSelection[] = {
+static const ActionType::Selection s_TypeSelection[] = {
     {"invalid", "invalid"},
     {"main", "main"},
     {"backgound", "backgound"},
     {"in game", "in game"},
 };
-static const SequenceParam::Selection s_WaitModeSelection[] = {
+static const ActionType::Selection s_WaitModeSelection[] = {
     {"continue", "continue"},
     {"freeze", "freeze"},
     {"black out", "black out"},
 };
-static const SequenceParam::Selection s_MapTypeSelection[] = {
+static const ActionType::Selection s_MapTypeSelection[] = {
     {"world", "world"}, {"town", "town"}, {"dungeon", "dungeon"}, {"mp coop", "mp coop"}, {"mp pvp", "mp pvp"},
 };
 
-static SequenceParam s_Params[] = {
-    {"name", fn_800DC880("name", 0), 28, "", 0, 0},
-    {"type", fn_800DC880("type", 0), 31, 1, 4, s_TypeSelection},
-    {"wait_mode", fn_800DC880("wait_mode", 0), 31, 0, 3, s_WaitModeSelection},
-    {"map_type", fn_800DC880("map_type", 0), 36, 2, 5, s_MapTypeSelection},
-    {"map_id", fn_800DC880("map_id", 0), 37, 0, 0, 0},
-    {"map_sub", fn_800DC880("map_sub", 0), 38, 0, 0, 0},
-    {"msg_file", fn_800DC880("msg_file", 0), 35, "", 0, 0},
-    {"start_cut", fn_800DC880("start_cut", 0), 26, 0, 0, 0},
-    {"hands", fn_800DC880("hands", 0), 2, 1, 0, 0},
-    {"fov", fn_800DC880("fov", 0), 2, 1, 0, 0},
-    {"origin_x", fn_800DC880("origin_x", 0), 4, 0.0f, 0, 0},
-    {"origin_y", fn_800DC880("origin_y", 0), 5, 0.0f, 0, 0},
-    {"origin_z", fn_800DC880("origin_z", 0), 6, 0.0f, 0, 0},
-    {"pos_x", fn_800DC880("pos_x", 0), 4, 0.0f, 0, 0},
-    {"pos_y", fn_800DC880("pos_y", 0), 5, 0.0f, 0, 0},
-    {"pos_z", fn_800DC880("pos_z", 0), 6, 0.0f, 0, 0},
-    {"angle_y", fn_800DC880("angle_y", 0), 3, 0.0f, 0, 0},
-    {"cut_num", fn_800DC880("cut_num", 0), 0, 0, 0, 0},
-    {"cam_pos_x", fn_800DC880("cam_pos_x", 0), 4, 0.0f, 0, 0},
-    {"cam_pos_y", fn_800DC880("cam_pos_y", 0), 5, 0.0f, 0, 0},
-    {"cam_pos_z", fn_800DC880("cam_pos_z", 0), 6, 0.0f, 0, 0},
-    {"cam_tar_x", fn_800DC880("cam_tar_x", 0), 4, 0.0f, 0, 0},
-    {"cam_tar_y", fn_800DC880("cam_tar_y", 0), 5, 0.0f, 0, 0},
-    {"cam_tar_z", fn_800DC880("cam_tar_z", 0), 6, 0.0f, 0, 0},
-    {"bgm", fn_800DC880("bgm", 0), 2, 1, 0, 0},
-    {"c-event", fn_800DC880("c-event", 0), 2, 0, 0, 0},
-    {"backup_loc", fn_800DC880("backup_loc", 0), 2, 0, 0, 0},
+// Attributes of a sequence in its file.
+static const ActionType::Param s_Params[] = {
+    {"name", fn_800DC880("name", 0), 28, ToParamDefault(""), 0, 0},
+    {"type", fn_800DC880("type", 0), 31, ToParamDefault(1), 4, s_TypeSelection},
+    {"wait_mode", fn_800DC880("wait_mode", 0), 31, ToParamDefault(0), 3, s_WaitModeSelection},
+    {"map_type", fn_800DC880("map_type", 0), 36, ToParamDefault(2), 5, s_MapTypeSelection},
+    {"map_id", fn_800DC880("map_id", 0), 37, ToParamDefault(0), 0, 0},
+    {"map_sub", fn_800DC880("map_sub", 0), 38, ToParamDefault(0), 0, 0},
+    {"msg_file", fn_800DC880("msg_file", 0), 35, ToParamDefault(""), 0, 0},
+    {"start_cut", fn_800DC880("start_cut", 0), 26, ToParamDefault(0), 0, 0},
+    {"hands", fn_800DC880("hands", 0), 2, ToParamDefault(1), 0, 0},
+    {"fov", fn_800DC880("fov", 0), 2, ToParamDefault(1), 0, 0},
+    {"origin_x", fn_800DC880("origin_x", 0), 4, ToParamDefault(0.0f), 0, 0},
+    {"origin_y", fn_800DC880("origin_y", 0), 5, ToParamDefault(0.0f), 0, 0},
+    {"origin_z", fn_800DC880("origin_z", 0), 6, ToParamDefault(0.0f), 0, 0},
+    {"pos_x", fn_800DC880("pos_x", 0), 4, ToParamDefault(0.0f), 0, 0},
+    {"pos_y", fn_800DC880("pos_y", 0), 5, ToParamDefault(0.0f), 0, 0},
+    {"pos_z", fn_800DC880("pos_z", 0), 6, ToParamDefault(0.0f), 0, 0},
+    {"angle_y", fn_800DC880("angle_y", 0), 3, ToParamDefault(0.0f), 0, 0},
+    {"cut_num", fn_800DC880("cut_num", 0), 0, ToParamDefault(0), 0, 0},
+    {"cam_pos_x", fn_800DC880("cam_pos_x", 0), 4, ToParamDefault(0.0f), 0, 0},
+    {"cam_pos_y", fn_800DC880("cam_pos_y", 0), 5, ToParamDefault(0.0f), 0, 0},
+    {"cam_pos_z", fn_800DC880("cam_pos_z", 0), 6, ToParamDefault(0.0f), 0, 0},
+    {"cam_tar_x", fn_800DC880("cam_tar_x", 0), 4, ToParamDefault(0.0f), 0, 0},
+    {"cam_tar_y", fn_800DC880("cam_tar_y", 0), 5, ToParamDefault(0.0f), 0, 0},
+    {"cam_tar_z", fn_800DC880("cam_tar_z", 0), 6, ToParamDefault(0.0f), 0, 0},
+    {"bgm", fn_800DC880("bgm", 0), 2, ToParamDefault(1), 0, 0},
+    {"c-event", fn_800DC880("c-event", 0), 2, ToParamDefault(0), 0, 0},
+    {"backup_loc", fn_800DC880("backup_loc", 0), 2, ToParamDefault(0), 0, 0},
 };
 
 static GameScene* GetGameScene() {
@@ -704,6 +672,47 @@ Cut* Sequence::AddCut() {
     return mCuts.back().get();
 }
 
+// Removed by the linker. Reconstructed from the texts "Memory allocation failure" at 0x8079449C to 0x80794598, one for each
+// kind of resource, between that of AddCut and that of AddCurve: a member of DataManager that is inlined asked for the
+// memory of all vectors; the name and body are not proven.
+void Sequence::ReserveData(DataKind kind, int count) {
+    switch (kind) {
+    case DATA_MOTION:
+        mMotions.Reserve(count);
+        break;
+    case DATA_ANIMATION:
+        mAnimations.Reserve(count);
+        break;
+    case DATA_EFFECT:
+        mEffects.Reserve(count);
+        break;
+    case DATA_MODEL:
+        mModels.Reserve(count);
+        break;
+    case DATA_DUMMY:
+        mDummies.Reserve(count);
+        break;
+    case DATA_SOUND:
+        mSounds.Reserve(count);
+        break;
+    case DATA_CAMERA:
+        mCameras.Reserve(count);
+        break;
+    case DATA_POSE:
+        mPoses.Reserve(count);
+        break;
+    case DATA_MOVIE:
+        mMovies.Reserve(count);
+        break;
+    case DATA_PATH:
+        mPaths.Reserve(count);
+        break;
+    case DATA_ACTOR:
+        mActors.Reserve(count);
+        break;
+    }
+}
+
 int Sequence::GetCutIndex(const Cut* cut) const {
     for (unsigned int i = 0; i < mCuts.size(); i++) {
         if (cut == mCuts[i].get()) {
@@ -977,6 +986,16 @@ int Sequence::GetContinueEffect(unsigned int index, int effectId) {
         return mContinueEffects[index].mGroup;
     }
     return -1;
+}
+
+// Removed by the linker. Reconstructed from the text "Memory allocation failure" of vector<Actor::Equipment> at 0x807945EC,
+// behind that of the curves: this file added elements itself. The game reads the vector (0x8000ECC8), but no function that
+// is left fills it; the name and body are not proven.
+void Sequence::AddEquipment(int actorId, int category, int number) {
+    Actor* actor = mActors.Find(actorId);
+    if (actor != 0) {
+        actor->mEquipment.push_back(Actor::Equipment(category, number));
+    }
 }
 
 int StringData::check() const {

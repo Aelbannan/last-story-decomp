@@ -7,7 +7,6 @@
 #include "atn/Matrix3x4.h"
 #include "atn/Vector3.h"
 #include "boost/shared_ptr.h"
-#include "std/basic_string.h"
 #include "std/vector.h"
 
 namespace atn {
@@ -27,7 +26,6 @@ public:
     explicit Channel(Section* section);  // 0x8053A4E0
 
     Action* fn_8053A514(int index);  // adds an action; index is the one of the constructor of Action
-    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
 
     // Inlined everywhere, like the ones of Section and Cut; the names are descriptive.
     int GetActionCount() const { return mActions.size(); }
@@ -46,7 +44,6 @@ public:
     Section(Cut* cut, int type);  // 0x8053C754
 
     Channel* fn_8053C78C();  // adds a channel
-    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
 
     int GetChannelCount() const { return mChannels.size(); }
     Channel* GetChannel(int index) const { return HasChannel(index) ? mChannels[index].get() : 0; }
@@ -117,7 +114,6 @@ public:
     };
 
     Action(Channel* channel, int index);
-    std::string GetFullName() const;  // removed by the linker: the names of the owners and its own
     virtual ~Action();
     virtual void vfunc1(int index, int value);
 
@@ -213,30 +209,10 @@ struct ActionType {
 
     // One parameter, sizeof 0x18.
     struct Param {
-        union Value {
-            Value() {}
-            Value(int value) : mInt(value) {}
-            Value(unsigned int value) : mInt(value) {}
-            Value(const char* value) : mString(value) {}  // 0x8053AF38
-            // The start-up code copies the bits through the stack (0x800084D8).
-            Value(float value) {
-                union {
-                    float mFloat;
-                    int mInt;
-                } bits;
-                bits.mFloat = value;
-                mInt = bits.mInt;
-            }
-
-            int mInt;
-            float mFloat;
-            const char* mString;
-        };
-
         const char* mName;            // +0x00
         unsigned int mId;             // +0x04: CRC of the name
         int mType;                    // +0x08: as in Event::Action::Param
-        Value mDefault;               // +0x0C
+        int mDefault;                 // +0x0C: bits of the value
         int mSelectionCount;          // +0x10
         const Selection* mSelection;  // +0x14
     };
@@ -247,14 +223,26 @@ struct ActionType {
     unsigned int mId;    // +0x0C: CRC of the name
     int mCategory;       // +0x10: 1 general, 2 camera, 3 actor, 4 dialog
     int mParamCount;     // +0x14
-    Param* mParams;      // +0x18
+    const Param* mParams;     // +0x18
     int mSelector;       // +0x1C: parameter that selects the variant, negative if there is none
     int mVariantCount;   // +0x20
-    Param** mVariants;   // +0x24: descriptions of the parameters from mSelector on
+    const Param** mVariants;  // +0x24: descriptions of the parameters from mSelector on
 };
+
+// Default value of a parameter as it is kept in ActionType::Param, for the tables. The start-up code of the tables copies the
+// bits of a float through the stack (0x800084D8). The name is not known.
+template <class T>
+inline int ToParamDefault(T value) {
+    union {
+        T mValue;
+        int mBits;
+    } bits;
+    bits.mValue = value;
+    return bits.mBits;
+}
 
 extern "C" const ActionType* fn_800081C0(int type);
 // Parameters of a type of action, or of one of its variants if that is not negative.
-extern "C" ActionType::Param* fn_80008210(int type, int* paramCount, int variant);
+extern "C" const ActionType::Param* fn_80008210(int type, int* paramCount, int variant);
 
 #endif  // EVENT_ACTION_H

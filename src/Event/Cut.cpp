@@ -1,4 +1,5 @@
 #include "Event/Sequence.h"
+#include "Event/FullName.h"
 #include "MemoryTag.h"
 
 namespace Event {
@@ -17,19 +18,19 @@ static const ActionType::Selection s_FadeSelection[] = {
 };
 
 // Attributes of a cut in the file of the sequence.
-static ActionType::Param s_CutParams[] = {
-    {"name", fn_800DC880("name", 0), 28, ""},
-    {"id", fn_800DC880("id", 0), 0, 0},
-    {"skip", fn_800DC880("skip", 0), 31, 3, 4, s_SkipSelection},
-    {"cinematic", fn_800DC880("cinematic", 0), 2, 1},
-    {"next_cut", fn_800DC880("next_cut", 0), 26, -1},
-    {"in_effect", fn_800DC880("in_effect", 0), 31, 0, 4, s_FadeSelection},
-    {"in_duration", fn_800DC880("in_duration", 0), 0, 0},
-    {"out_effect", fn_800DC880("out_effect", 0), 31, 0, 4, s_FadeSelection},
-    {"out_duration", fn_800DC880("out_duration", 0), 0, 0},
-    {"label_num", fn_800DC880("label_num", 0), 0, 0},
-    {"section_num", fn_800DC880("section_num", 0), 0, 0},
-    {"length", fn_800DC880("length", 0), 0, 0},
+static const ActionType::Param s_CutParams[] = {
+    {"name", fn_800DC880("name", 0), 28, ToParamDefault("")},
+    {"id", fn_800DC880("id", 0), 0, ToParamDefault(0)},
+    {"skip", fn_800DC880("skip", 0), 31, ToParamDefault(3), 4, s_SkipSelection},
+    {"cinematic", fn_800DC880("cinematic", 0), 2, ToParamDefault(1)},
+    {"next_cut", fn_800DC880("next_cut", 0), 26, ToParamDefault(-1)},
+    {"in_effect", fn_800DC880("in_effect", 0), 31, ToParamDefault(0), 4, s_FadeSelection},
+    {"in_duration", fn_800DC880("in_duration", 0), 0, ToParamDefault(0)},
+    {"out_effect", fn_800DC880("out_effect", 0), 31, ToParamDefault(0), 4, s_FadeSelection},
+    {"out_duration", fn_800DC880("out_duration", 0), 0, ToParamDefault(0)},
+    {"label_num", fn_800DC880("label_num", 0), 0, ToParamDefault(0)},
+    {"section_num", fn_800DC880("section_num", 0), 0, ToParamDefault(0)},
+    {"length", fn_800DC880("length", 0), 0, ToParamDefault(0)},
 };
 
 Cut::Cut(Sequence* sequence, int id)
@@ -77,8 +78,8 @@ const char* Cut::fn_8053C128(int type) const {
 
 // Removed by the linker. Reconstructed from the three errors of basic_string at 0x8075DC3B, behind the texts of the
 // function above and in front of __sinit; Channel, Section, Label and Action have the same with a "."; the name and body are not proven.
-std::string Cut::GetFullName() const {
-    return GetName();
+std::string GetFullName(const Cut* cut) {
+    return cut->GetName();
 }
 
 }  // namespace Event
