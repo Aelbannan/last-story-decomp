@@ -514,11 +514,11 @@ void NewCampPartsOption::Draw() {
     mUnkF0[PAGE_CONTROLLER2].mItems[4].mIsEnabled = isClassic;
 
     mUnk138->SetVisible(0);
-    if (isActive && mUnk50[PART_PAGE].FindModel() != 0 && mUnk50[PART_PAGE].FindInstance() != 0) {
+    if (isActive && mUnk50[PART_PAGE].FindModel() != 0 && mUnk50[PART_PAGE].FindLocatorInstance() != 0) {
         atn::D2ARect rect;
         char name[0x40];
         atn::Matrix3x4 matrix(*mUnk50[PART_PAGE].FindModel()->GetNodeMatrix("reference"));
-        PSMTXConcat(mUnk50[PART_PAGE].FindInstance()->mMtx.m, matrix.m, matrix.m);
+        PSMTXConcat(mUnk50[PART_PAGE].FindLocatorInstance()->mMtx.m, matrix.m, matrix.m);
         sprintf(name, "cursor_point");
         rect = mUnkF0[mUnkE8].mAnime->GetModel()->GetRect(name);
         fn_805118B8(0, 0, &mUnk50[PART_PAGE], &rect, mUnkD8 != STATE_PAGE);

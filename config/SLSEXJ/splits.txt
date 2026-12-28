@@ -24,9 +24,9 @@ Event/ActionType.cpp:
 Event/Actor.cpp:
 	.text       start:0x8000CBD0 end:0x800142C4
 	.rodata     start:0x8072F890 end:0x8072FA00
-	.data       start:0x807759B0 end:0x80775AE0
-	.sdata      start:0x8087D6C8 end:0x8087D6E8
-	.sdata2     start:0x80880668 end:0x808806A0
+	.data       start:0x807759B0 end:0x80775ADA
+	.sdata      start:0x8087D6C8 end:0x8087D6E1
+	.sdata2     start:0x80880668 end:0x8088069C
 
 AI/Script/ScriptContext.cpp:
 	.text       start:0x800142C4 end:0x800144FC
@@ -3257,7 +3257,7 @@ NewCampPartsOption.cpp:
 	.text       start:0x80521E20 end:0x805268CC
 	.rodata     start:0x8075C260 end:0x8075CC30
 	.data       start:0x80793598 end:0x80793698
-	.sdata      start:0x8087E498 end:0x8087E4A0
+	.sdata      start:0x8087E498 end:0x8087E49C
 	.sdata2     start:0x808879E8 end:0x80887A58
 
 NewCampPartsStatus.cpp:

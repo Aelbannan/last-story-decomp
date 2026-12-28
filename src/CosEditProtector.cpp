@@ -643,12 +643,12 @@ void CosEditProtector::VFunc23() {
             step = 1.0f;
         }
         VFunc22(part, motion, 7, step);
-        if (part->FindInstance() != 0 && sBoardParams[i].mUnk10 != 0) {
-            atn::Vector3 position = part->FindInstance()->mMtx.GetTranslation();
+        if (part->FindLocatorInstance() != 0 && sBoardParams[i].mUnk10 != 0) {
+            atn::Vector3 position = part->FindLocatorInstance()->mMtx.GetTranslation();
             position += mUnk1B84;
-            atn::Matrix3x4 matrix(part->FindInstance()->mMtx);
+            atn::Matrix3x4 matrix(part->FindLocatorInstance()->mMtx);
             matrix.SetTranslation(position);
-            part->FindInstance()->SetMatrix(matrix);
+            part->FindLocatorInstance()->SetMatrix(matrix);
         }
         VFunc20(part, "reference");
         VFunc19(part, "reference");

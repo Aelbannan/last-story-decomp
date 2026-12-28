@@ -696,8 +696,9 @@ void Actor::fn_8000FAE8() {
         CharaTask* chara = mCharaPuppeteer->GetObject();
         if (chara->HasUnk13FC()) {
             chara->mUnk13FC->Activate();
+            // By number: GetNodeMatrix("seatpoint") would put 0x800132EC behind this function. The form is inferred.
             atn::Model* seatModel = chara->mUnk13FC->GetModel();
-            atn::Matrix3x4* seat = seatModel->GetNodeMatrix("seatpoint");
+            atn::Matrix3x4* seat = seatModel->GetNodeMatrix(seatModel->GetNodeNoByName("seatpoint", 0));
             if (seat != 0) {
                 chara->SetUnkF1C(seat);
             }
@@ -1260,6 +1261,21 @@ const atn::Matrix3x4* Actor::fn_80012AC4(unsigned int nodeId) const {
         return &mDummy->GetMatrix();
     }
     return 0;
+}
+
+// Removed by the linker. Reconstructed from the place of Vector3::operator+= (0x80012C88): it stands in front of
+// 0x80012CBC, so a function between 0x80012AC4 and 0x80012CBC used it first, and nothing else that is new.
+// Modelled on ActionActorHeading::vfunc0 (0x80555B88), which writes it out; the name and body are not proven.
+void Actor::LookAtNode(const Actor* target, unsigned int nodeId, const atn::Vector3& offset, float speed) {
+    atn::Vector3 goal = target->GetPosition();
+    if (target->fn_80012A1C() != 0) {
+        const atn::Matrix3x4* matrix = target->fn_80012A1C()->GetNodeMatrixByCrc(nodeId);
+        if (matrix != 0) {
+            goal = matrix->GetTranslation();
+        }
+    }
+    goal += offset;
+    fn_80012CE4(goal, speed);
 }
 
 void Actor::fn_80012CBC(const atn::Vector3& rotation, float speed) {

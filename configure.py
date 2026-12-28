@@ -551,7 +551,7 @@ config.libs.append({
         Object(Matching, "NewCampPartsTop.cpp"),
         Object(Matching, "ShopIdentify.cpp"),
         Object(Matching, "NewCampPartsItem.cpp"),
-        Object(NonMatching, "NewCampPartsOption.cpp"),
+        Object(Matching, "NewCampPartsOption.cpp"),
         Object(Matching, "SkillEffectManager.cpp"),
         Object(Matching, "LastCocoonChrysalis.cpp"),
         Object(Matching, "LastCocoonEgg.cpp"),
@@ -612,7 +612,7 @@ config.libs.append({
         Object(Matching, "Event/DebugInfo.cpp"),
         Object(NonMatching, "Event/ActionMisc.cpp"),
 
-        Object(NonMatching, "Event/Actor.cpp"),
+        Object(Matching, "Event/Actor.cpp"),
         Object(Matching, "Event/CommonData.cpp"),
         Object(NonMatching, "Event/Manager.cpp"),
         Object(Matching, "Event/BehaviorFollow.cpp"),

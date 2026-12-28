@@ -422,7 +422,7 @@ void NewCampPartsMapSelect::LoopExecute() {
             }
         }
         mUnk18FC += 0.2f;
-        mUnk18F0 = param->mUnk18->FindInstance()->mMtx.GetTranslation();
+        mUnk18F0 = param->mUnk18->FindLocatorInstance()->mMtx.GetTranslation();
         mUnk18F0 += atn::Vector3(-10.0f * mUnk18FC, 0.0f, 0.0f);
     } else {
         mUnk18FC -= 0.2f;
@@ -1291,7 +1291,7 @@ void NewCampPartsMapSelect::fn_805212C0() {
     }
     if (param != 0) {
         atn::Vector3 direction;
-        atn::Vector3 position = param->mUnk18->FindInstance()->mMtx.GetTranslation();
+        atn::Vector3 position = param->mUnk18->FindLocatorInstance()->mMtx.GetTranslation();
         position -= mUnk4800;
         direction = position - mUnk480C;
         float length = GetLengthSq2D(direction);

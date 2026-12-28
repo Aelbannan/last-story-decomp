@@ -52,6 +52,15 @@ public:
             }
             return &mUnk08->mInstance;
         }
+        // The same for the pages. Inlined in 0x805233FC, where the test loads +0x08 again although the value of
+        // FindModel() is still there: it reads through a const method, the result does not. The functions of
+        // NewCampPartsBase itself need FindInstance(). The name is descriptive.
+        atn::ModelInstance* FindLocatorInstance() {
+            if (GetLocator() == 0) {
+                return 0;
+            }
+            return &mUnk08->mInstance;
+        }
         atn::ModelBase* GetModel() {
             if (mUnk08 != 0) {
                 return &mUnk08->mInstance.mEntry->mModel;

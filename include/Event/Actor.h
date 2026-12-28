@@ -125,6 +125,8 @@ public:
     const atn::Model* fn_80012A1C() const;
     const atn::Matrix3x4* fn_80012AC4(unsigned int nodeId) const;  // 0 is the actor itself
 
+    // Turns the head to a node of another actor. Not in the game; the name is descriptive.
+    void LookAtNode(const Actor* target, unsigned int nodeId, const atn::Vector3& offset, float speed);
     void fn_80012CBC(const atn::Vector3& rotation, float speed);  // turns the head
     void fn_80012CE4(const atn::Vector3& position, float speed);  // the same to a position
     void fn_80012D0C(float speed);                                // ends it
