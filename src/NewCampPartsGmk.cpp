@@ -17,7 +17,7 @@ static const char* const sLocatorSetName = "menu_back";
 // Building of the map for one part, sizeof 0x24, 0x8075B32C. The name is descriptive.
 struct PartBuilding {
     char mName[0x20];  // +0x00
-    int mUnk20;        // +0x20
+    int mUnk20;        // +0x20, never used
 };
 
 static const PartBuilding sPartBuildings[NewCampPartsGmk::PART_NUM] = {
@@ -69,7 +69,7 @@ NewCampPartsGmk::NewCampPartsGmk(NewCampTask* parent) : NewCampPartsBase(parent)
     mFolderName = "menu_back";
     mPartNum = PART_NUM;
     if (mPartNum > 0) {
-        mBackParts.reset(new (MEMORY_TAG_1, "", "", 0) UnkD4[mPartNum]);
+        mBackParts.reset(new (MEMORY_TAG_1, "", "", 0) GmkPart[mPartNum]);
     }
     mEfps[0].LoadRequest("/effect/be010_007.efp");
 }
@@ -115,7 +115,7 @@ void NewCampPartsGmk::StartPageEffects(int pageNo) {
     atn::EffectManager::GetInstance()->mDirector.mDrawGroup = 1;
     atn::EffectManager::instance_->SetKind(6);
     atn::eff::nbEffGroup(this, 1);
-    UnkD4* part = &mBackParts[pageNo];
+    GmkPart* part = &mBackParts[pageNo];
     if (part->FindModel() != 0) {
         atn::Matrix3x4 rot = atn::GetRotationMatrix(part->mBaseMatrix);
         atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -130,7 +130,7 @@ void NewCampPartsGmk::StartPageEffects(int pageNo) {
 
 void NewCampPartsGmk::StartBack(int backType, int pageNo) {
     if (backType == 0) {
-        UnkD4* parts = mBackParts.get();
+        GmkPart* parts = mBackParts.get();
         if (parts[11].mLocator != 0) {
             parts[11].mLocator->mIsHidden = 0;
         }
@@ -139,7 +139,7 @@ void NewCampPartsGmk::StartBack(int backType, int pageNo) {
         }
         atn::RenderConfig::instance_->SetClearColor(mCampTask->GetMenuSettings().mClearColor);
     } else {
-        UnkD4* parts = mBackParts.get();
+        GmkPart* parts = mBackParts.get();
         if (parts[11].mLocator != 0) {
             parts[11].mLocator->mIsHidden = 1;
         }

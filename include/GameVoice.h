@@ -45,11 +45,11 @@ public:
               mFrame(0) {}
 
         CharaTask* mChara;  // +0x00
-        int mUnk04;         // +0x04
+        int mUnk04;         // +0x04, only set by the constructor
         int mVoice;         // +0x08, number in the VoiceTable
         const char* mName;  // +0x0C
         float mVolume;      // +0x10
-        float mUnk14;       // +0x14
+        float mUnk14;       // +0x14, never read
         int mIs3D;          // +0x18, the sound has the position of the character
         int mReplace;       // +0x1C, may replace the oldest voice
         int mDelay;         // +0x20, in frames
@@ -70,13 +70,13 @@ public:
         struct Unk28 {
             Unk28() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk30(0), mUnk34(0) {}
 
-            int mUnk00;                           // +0x00
-            int mUnk04;                           // +0x04
-            int mUnk08;                           // +0x08
-            int mUnk0C;                           // +0x0C
-            atn::static_string<32, char> mUnk10;  // +0x10
-            int mUnk30;                           // +0x30
-            int mUnk34;                           // +0x34
+            int mUnk00;                           // +0x00, only set by the constructor
+            int mUnk04;                           // +0x04, only set by the constructor
+            int mUnk08;                           // +0x08, only set by the constructor
+            int mUnk0C;                           // +0x0C, only set by the constructor
+            atn::static_string<32, char> mUnk10;  // +0x10, never used
+            int mUnk30;                           // +0x30, only set by the constructor
+            int mUnk34;                           // +0x34, only set by the constructor
         };
 
         Command() : mUnk00(0), mVoice(0) { Reset(); }  // 0x803E8820
@@ -96,18 +96,18 @@ public:
             }
         }
 
-        int mUnk00;         // +0x00
+        int mUnk00;         // +0x00, only set by the constructor
         STATE mState;       // +0x04
         CharaTask* mChara;  // +0x08
-        int mUnk0C;         // +0x0C
-        int mUnk10;         // +0x10
-        float mUnk14;       // +0x14
-        int mUnk18;         // +0x18
+        int mUnk0C;         // +0x0C, only cleared
+        int mUnk10;         // +0x10, never read
+        float mUnk14;       // +0x14, only cleared
+        int mUnk18;         // +0x18, never read
         int mLength;        // +0x1C, in frames, 0: until the sound ends
         int mFrame;         // +0x20
         Voice* mVoice;      // +0x24
-        Unk28 mUnk28;       // +0x28
-        int mUnk60[32];     // +0x60
+        Unk28 mUnk28;       // +0x28, never used
+        int mUnk60[32];     // +0x60, never used
     };
 
     explicit GameVoice(atn::Task* parent) : atn::Task(parent), mVoiceNum(1) {}
@@ -159,7 +159,7 @@ public:
     static GameVoice* instance_;  // 0x8087F498
 
     Voice mVoices[VOICE_MAX];                          // +0x48
-    int mUnk108;                                       // +0x108, not set by the constructor
+    int mUnk108;                                       // +0x108, not set by the constructor, never used
     int mVoiceNum;                                     // +0x10C, 2 in towns, 3 in the multiplayer (0x804D123C), else 1
     atn::static_vector<BattleVoice, 16> mBattleVoices;  // +0x110
     atn::static_vector<Command, 32> mCommands;         // +0x394

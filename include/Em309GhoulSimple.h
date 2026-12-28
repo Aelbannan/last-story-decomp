@@ -66,7 +66,7 @@ public:
     float mAttackDistance;                    // +0x14E4, debug label "AttackDistance"
     // Names from the csv labels. The debug folders of all attacks write mAttackNormal (0x80309F70, 0x80309FDC).
     AttackParam mAttackNormal;                // +0x14E8
-    AttackParam mUnk14F8;                     // +0x14F8, attack of action mode 10
+    AttackParam mAttack10;                    // +0x14F8, attack of action mode 10
     AttackParam mAttackLong;                  // +0x1508
     AttackParam mAttackRolling;               // +0x1518
     int mWaitFrame;                           // +0x1528, debug label "WaitFrame"
@@ -78,15 +78,15 @@ public:
     EventFlag mHeadAttackStartFlag;           // +0x1558, csv "HeadAttackStartFlag"
     EventFlag mHeadAttackNotifyFlag;          // +0x1560, csv "HeadAttackNotifyFlag"
     EventFlag mSummonNotifyFlag;              // +0x1568, csv "SummonNotifyFlag"
-    int mUnk1570;                             // +0x1570, 1 after skill 1624 hit in action mode 13 (0x80306AC4)
+    int mHeadAttackHit;                       // +0x1570, 1 after skill 1624 hit in action mode 13 (0x80306AC4)
     atn::static_vector<SummonEnemy, 8> mSummonEnemy;  // +0x1574, enemies that action mode 14 summons
     float mSummonHp;                          // +0x15B8, csv "SummonHp" / 100, -1 = never
     atn::static_string<128, char> mSummonEfp;  // +0x15BC, csv "SummonEfp"
-    atn::EfpFile mUnk163C;                    // +0x163C, constructed at 0x80305DB0
+    atn::EfpFile mSummonEfpFile;              // +0x163C, constructed at 0x80305DB0
     int mCanSummon;                           // +0x1648, 1 until the enemies are summoned
     int mQueryStep;                           // +0x164C, load state of Query
     atn::MindowsScopePtr mMindows;            // +0x1650, destroyed at 0x8030A0C4
-    int mUnk1654;                             // +0x1654, 0x80305DCC, possibly the folder returned by CreateFolder
+    int mUnk1654;                             // +0x1654, 0x80305DCC, possibly the folder returned by CreateFolder; only set by the constructor
 };
 
 #endif  // EM309GHOULSIMPLE_H

@@ -67,23 +67,23 @@ struct SkillEffect {
     void PlayEff(const atn::EffFile* eff);  // 0x8059A0B8, name descriptive
     void ClearEff(int atOnce);                                      // 0x8059A200, name descriptive: clears the effects of mMatrix
     bool IsSkillChanged() const;                                    // 0x8059A268, name descriptive: is mChangedSkill in use
-    void SetCallback(boost::function<void(SkillEffect*)> callback) { mUnk68 = callback; }  // 0x8059C3F8, name descriptive
+    void SetCallback(boost::function<void(SkillEffect*)> callback) { mCallback = callback; }  // 0x8059C3F8, name descriptive
 
-    int mState;                                    // +0x000: 3 when it is free
-    const db::Skill* mSkill;                       // +0x004
-    CharaTask* mOwner;                             // +0x008
-    CharaTask* mTarget;                            // +0x00C
-    atn::Vector3 mPosition;                        // +0x010
-    atn::Vector3 mRotation;                        // +0x01C
-    float mScale;                                  // +0x028: 1
-    atn::Matrix3x4 mMatrix;                        // +0x02C: made of mPosition and mRotation by 0x805989A8
-    float mRadius;                                 // +0x05C: copied from Skill +0x58
-    int mFrame;                                    // +0x060, frames in the present state, compared with the duration
-    atn::SoundHandle mSound;                       // +0x064
-    boost::function<void(SkillEffect*)> mUnk68;    // +0x068: last argument of 0x805989A8, called with this by Finish
-    int mIsAreaEffectShown;                        // +0x07C, the effect of its area is running
-    db::SkillBase mChangedSkill;                   // +0x080: a changed copy of the skill
-    int mIsSkillChanged;                           // +0x13C, mChangedSkill is in use
+    int mState;                                     // +0x000: 3 when it is free
+    const db::Skill* mSkill;                        // +0x004
+    CharaTask* mOwner;                              // +0x008
+    CharaTask* mTarget;                             // +0x00C
+    atn::Vector3 mPosition;                         // +0x010
+    atn::Vector3 mRotation;                         // +0x01C
+    float mScale;                                   // +0x028: 1
+    atn::Matrix3x4 mMatrix;                         // +0x02C: made of mPosition and mRotation by 0x805989A8
+    float mRadius;                                  // +0x05C: copied from Skill +0x58
+    int mFrame;                                     // +0x060, frames in the present state, compared with the duration
+    atn::SoundHandle mSound;                        // +0x064
+    boost::function<void(SkillEffect*)> mCallback;  // +0x068: last argument of 0x805989A8, called with this by Finish
+    int mIsAreaEffectShown;                         // +0x07C, the effect of its area is running
+    db::SkillBase mChangedSkill;                    // +0x080: a changed copy of the skill
+    int mIsSkillChanged;                            // +0x13C, mChangedSkill is in use
 };
 
 // 0x8059A29C, name descriptive: moves a position to the ground below it and turns the rotation to the ground; false without ground.

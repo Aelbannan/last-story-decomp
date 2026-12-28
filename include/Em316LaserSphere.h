@@ -82,34 +82,34 @@ public:
 
     atn::LH_Binary mParamFile;            // +0x14B0, constructed at 0x80316234
     CharaTask* mTargetChara;              // +0x14B8, 0x8031624C
-    int mUnk14BC;                         // +0x14BC, 0x80316258
+    int mUnk14BC;                         // +0x14BC, 0x80316258, only cleared
     int mActionTimer;                     // +0x14C0, 0x8031625C
-    int mUnk14C4;                         // +0x14C4, 0x80316260
-    int mUnk14C8;                         // +0x14C8, 0x80316264
-    int mUnk14CC;                         // +0x14CC, 0x80316268
+    int mUnk14C4;                         // +0x14C4, 0x80316260, never read
+    int mUnk14C8;                         // +0x14C8, 0x80316264, never read
+    int mUnk14CC;                         // +0x14CC, 0x80316268, never read
     int mTarget;                          // +0x14D0, 0x8031626C
     PlayerTask* mTargetPlayer;            // +0x14D4, 0x80316270
-    atn::Vector3 mUnk14D8;                // +0x14D8, constructed at 0x80316274
+    atn::Vector3 mUnk14D8;                // +0x14D8, constructed at 0x80316274, never read
     atn::Vector3 mAppearPosition;         // +0x14E4, constructed at 0x80316288
     float mAppearMoveRate;                // +0x14F0, debug label "AppearMoveRate"
-    atn::Vector3 mUnk14F4;                // +0x14F4, constructed at 0x803162A4
-    float mUnk1500;                       // +0x1500, 0x803162B0
+    atn::Vector3 mUnk14F4;                // +0x14F4, constructed at 0x803162A4, only set by the constructor
+    float mMoveLengthBase;                // +0x1500, 0x803162B0
     atn::Vector3 mMoveStart;              // +0x1504, constructed at 0x803162B4
     atn::Vector3 mMoveEnd;                // +0x1510, constructed at 0x803162BC
     float mMoveRate;                      // +0x151C, 0x803172E8
-    int mUnk1520;                         // +0x1520, 0x803162C0
+    int mMoveTimer;                       // +0x1520, 0x803162C0: frames since the last move
     CharaTask* mTurnTarget;               // +0x1524, 0x803162C8
     atn::Vector3 mTurnStartDirection;     // +0x1528, constructed at 0x803162CC
     float mCurrentTurnAngle;              // +0x1534, 0x80319AC8
     float mGoalTurnAngle;                 // +0x1538, 0x8031AB38
-    int mUnk153C;                         // +0x153C, 0x803162D8
+    int mUnk153C;                         // +0x153C, 0x803162D8, only set by the constructor
     atn::Vector3 mFallMove;               // +0x1540, constructed at 0x803162E4
     float mFallAcceleration;              // +0x154C, 0x8031A61C
     atn::EfpFile mUc066Efp;               // +0x1550, constructed at 0x803162EC
     atn::Vector3 mLaserDirection;         // +0x155C, constructed at 0x80316300
-    atn::Vector3 mUnk1568;                // +0x1568, constructed at 0x80316314
+    atn::Vector3 mUnk1568;                // +0x1568, constructed at 0x80316314, never read
     int mAttackWaitTimer;                 // +0x1574, 0x8031631C
-    int mUnk1578;                         // +0x1578, 0x80316324
+    int mUnk1578;                         // +0x1578, 0x80316324, only cleared
     const db::Skill* mLaser;              // +0x157C, 0x803168B0
     const db::Skill* mTackle;             // +0x1580, 0x803168DC
     atn::EffFile mSk043c01Eff;            // +0x1584, constructed at 0x80316328
@@ -126,8 +126,8 @@ public:
     atn::MindowsScopePtr mMindows;        // +0x1C8C, constructed at 0x80316390
     int mDebugDisp;                       // +0x1C90, debug label "DebugDisp"
     int mDebugLog;                        // +0x1C94, debug label "DebugLog"
-    int mUnk1C98;                         // +0x1C98, 0x803163B0
-    int mUnk1C9C;                         // +0x1C9C, 0x803163B4
+    int mUnk1C98;                         // +0x1C98, 0x803163B0, only set by the constructor
+    int mUnk1C9C;                         // +0x1C9C, 0x803163B4, only set by the constructor
 };
 
 #endif  // EM316LASERSPHERE_H

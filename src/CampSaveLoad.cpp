@@ -157,7 +157,7 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
       mAccessType(0),
       mWarning(0),
       mIsTutorialShown(0),
-      mUnk4B0(0),
+      mFromSelectMember(0),
       mUnk4B4(0) {
     mPreload.Load("/preload/saveload.pk", 0, 0, 1);
     mRow = 0;
@@ -466,7 +466,7 @@ void CampSaveLoad::SetState(int state, int stateArg) {
         break;
     case STATE_CLOSE:
         OnClose();
-        if (mIsLoad == 0 && GameTask::instance_ != 0 && mUnk4B0 == 0) {
+        if (mIsLoad == 0 && GameTask::instance_ != 0 && mFromSelectMember == 0) {
             GameTask::instance_->CloseSaveMenu();
         }
         break;

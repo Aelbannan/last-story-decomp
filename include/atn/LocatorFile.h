@@ -44,7 +44,7 @@ struct LocatorFile {
     }
 
     unsigned int mKind;        // +0x00
-    int mUnk04[3];             // +0x04: unknown
+    int mUnk04[3];             // +0x04: never used
     const char* mTextureName;  // +0x10: light map
     int mCount;                // +0x14
     Locator* mLocators;        // +0x18

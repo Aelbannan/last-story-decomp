@@ -94,7 +94,7 @@ public:
     int mTutorialWaitFrame;                       // +0x5E0, frames until the state changes after the tutorial
     atn::Vector3 mPartsOffset;                    // +0x5E4, offset of all parts, approaches sHintOffset
     atn::Vector3 mMoveOffset;                     // +0x5F0, debug label "MoveOffset"
-    unsigned char mUnk5FC[0x4];                   // +0x5FC, unknown
+    unsigned char mUnk5FC[0x4];                   // +0x5FC, never used
 };
 
 #endif  // NEWCAMPPARTSSTATUS_H

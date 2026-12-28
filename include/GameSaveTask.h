@@ -30,7 +30,7 @@ public:
     int mOverwrite;                   // +0xD68, 0x803B79BC: the question to overwrite is answered with yes
     int mState;                       // +0xD6C, 0x803B79C4
     GameSaveBackground* mBackground;  // +0xD70, the second constructor argument
-    unsigned char mUnkD74[0xC];       // +0xD74, unknown
+    unsigned char mUnkD74[0xC];       // +0xD74, never used
     GameSaveWriteBuffer mBuffer;      // +0xD80, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData, cleared at 0x803B79CC
 };
 

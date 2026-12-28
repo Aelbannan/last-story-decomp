@@ -204,7 +204,7 @@ void ShopBuySell::Draw() {
     case STATE_BUY_LIST:
         DrawBuyList();
         if (mShopItems.size() != 0 && mListCursor < (int)mShopItems.size()) {
-            UnkFC* item = &mShopItems[mListCursor];
+            ShopItem* item = &mShopItems[mListCursor];
             DrawPartyStatus(item->mItemId);
             DrawMarketPrice(item->mItemId);
             SetHelpText(item->mItemId, item->mIsKnown);
@@ -225,7 +225,7 @@ void ShopBuySell::Draw() {
     case STATE_BUY_COUNT:
         DrawBuyList();
         if (mShopItems.size() != 0 && mListCursor < (int)mShopItems.size()) {
-            UnkFC* item = &mShopItems[mListCursor];
+            ShopItem* item = &mShopItems[mListCursor];
             DrawPartyStatus(item->mItemId);
             SetHelpText(item->mItemId, item->mIsKnown);
         }
@@ -398,7 +398,7 @@ void ShopBuySell::DrawLastState() {
     } else if (mLastState == STATE_BUY_LIST) {
         DrawBuyList();
         if (mShopItems.size() != 0 && mListCursor < (int)mShopItems.size()) {
-            UnkFC* item = &mShopItems[mListCursor];
+            ShopItem* item = &mShopItems[mListCursor];
             DrawPartyStatus(item->mItemId);
             DrawMarketPrice(item->mItemId);
         }
@@ -407,7 +407,7 @@ void ShopBuySell::DrawLastState() {
     } else if (mLastState == STATE_SELL_COUNT) {
         DrawSellItems();
         if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
-            Unk3300* item = &mSellItems[mSellCursor];
+            OwnedItem* item = &mSellItems[mSellCursor];
             DrawMarketPrice(item->mItemId);
             DrawEquipDetails(item->mItemId);
             SetHelpText(item->mItemId, item->mIsOwned);
@@ -436,7 +436,7 @@ void ShopBuySell::DrawBuyList() {
         int index = i + mTop;
         if (index < (int)mShopItems.size()) {
             int icon;
-            const UnkFC* shopItem = &mShopItems[index];
+            const ShopItem* shopItem = &mShopItems[index];
             const db::Item* item = db::GetItem(shopItem->mItemId);
             if (shopItem->mIsKnown != 0) {
                 std::wstring itemName(item->mName);

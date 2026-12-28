@@ -21,7 +21,7 @@ struct CharaPickData {
           mFirstState(0),
           mSightFrame(0),
           mFoundFrame(0),
-          mUnk06(0),
+          mApproachCount(0),
           mWarpPointId(0),
           mSafeAreaId(0),
           mUnsafeAreaId(0),
@@ -41,7 +41,7 @@ struct CharaPickData {
     signed char mFirstState;  // +0x01, the state that was set by state 0
     short mSightFrame;        // +0x02, frames that it has seen the player
     short mFoundFrame;        // +0x04, frames since it has found the player
-    short mUnk06;             // +0x06, counts the times that state 4 has started
+    short mApproachCount;     // +0x06, times that it started to walk to the player (state 4)
     int mWarpPointId;         // +0x08
     int mSafeAreaId;          // +0x0C
     int mUnsafeAreaId;        // +0x10
@@ -170,13 +170,13 @@ public:
     TeamAI* mTeamAI;              // +0xD4, team that it belongs to
     unsigned int mActionFlag;    // +0xD8, bit flags
     SkillPack* mSkillPack;       // +0xDC, element of CharaStatus::mSkillPacks
-    unsigned short mUnkE0_8000 : 1;  // +0xE0
+    unsigned short mIsAssigned : 1;  // +0xE0, placed by the scene or taken by a spot; the crowd uses the others
     unsigned short mActEndFlg : 1;   // the action has failed or is over
     unsigned short mLoopMotion : 1;  // last argument of the actions 20 to 22
-    unsigned short mUnkE0_1000 : 1;
-    unsigned short mUnkE0_0800 : 1;
-    unsigned short mUnkE0_0400 : 1;
-    unsigned short mUnkE0_Rest : 10;  // not touched by the constructor
+    unsigned short mHoldBack : 1;  // a partner that waits until the player attracts the hate, has a target or the morale is high
+    unsigned short mDiveFromAttack : 1;  // dives aside when the target attacks
+    unsigned short mDiveSide : 1;  // side of the next of these dives
+    unsigned short mUnkE0_Rest : 10;  // not touched by the constructor, never used
     short mActMode;              // +0xE2, action
     short mOldActMode;           // +0xE4, previous mActMode
     short mActModeSub;           // +0xE6

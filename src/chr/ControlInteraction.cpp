@@ -60,11 +60,11 @@ int ControlDuckUnderA::Execute() {
         result = 1;
     }
     if (mOwner->CheckFlag(0x08000000)) {
-        mOwner->mUnk54C |= 0x200;
+        mOwner->mCharaFlags |= 0x200;
     }
     mOwner->fn_8013CB68(1.0f, mOwner->mRotation, 1.0f, 1);
     if (mOwner->CheckFlag(0x08000000)) {
-        mOwner->mUnk54C &= ~0x200;
+        mOwner->mCharaFlags &= ~0x200;
     }
     return result;
 }

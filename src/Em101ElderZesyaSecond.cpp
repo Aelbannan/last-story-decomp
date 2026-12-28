@@ -48,7 +48,7 @@ inline int Em101ElderZesyaSecond::CountNearPlayers(const atn::Vector3& position,
 
 Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mCenterWarpPoint(0), mTarget(0), mUnk14D4(0), mActionTimer(0),
-      mBarrierReady(0), mSkillIndex(0), mNearPlayerCount(0), mBarrierActive(0), mUnk15CC(1), mUnk15D0(1),
+      mBarrierReady(0), mSkillIndex(0), mNearPlayerCount(0), mBarrierActive(0), mFirstBarrierHit(1), mFirstBarrierBreak(1),
       mBarrierType(0), mDamagedCount(0), mBarrierBreakCount(0), mUnk15E4(0) {
     mBoss = 1;
     mWarpCount = 0;
@@ -196,7 +196,7 @@ void Em101ElderZesyaSecond::LoopExecute() {
         switch (mActionMode) {
             case ACTION_MODE_DEAD:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mUnk12A4_02 = 1;
+                    mInactive = 1;
                     mColliCapsule.ClearFlags(1);
                     mDeadDone = 1;
                     Deactivate();
@@ -308,19 +308,19 @@ void Em101ElderZesyaSecond::Damaged(AttackInfo& info, int a) {
                 broken = true;
             }
             if (broken) {
-                if (mUnk15D0 != 0) {
+                if (mFirstBarrierBreak != 0) {
                     if (GameTask::instance_->GetLocalFlag(230) == 0) {
                         GameTask::instance_->SetLocalFlag(230, 1);
                     }
-                    mUnk15D0 = 0;
+                    mFirstBarrierBreak = 0;
                 }
                 StartBarrierBreak();
                 return;
             }
         }
-        if (mUnk15CC != 0) {
+        if (mFirstBarrierHit != 0) {
             GameTask::instance_->SetLocalFlag(231, 1);
-            mUnk15CC = 0;
+            mFirstBarrierHit = 0;
         }
         info.mResult.mKind = 1;
         info.mIsPopupShown = 1;

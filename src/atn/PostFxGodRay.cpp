@@ -241,8 +241,8 @@ void PostFxGodRay::Render(RenderManager* render) {
     int screenWidth = GraphicsDevice::Order()->GetWidth();
     int screenHeight = GraphicsDevice::Order()->GetHeight();
     unsigned char* buffer0;
-    int width = screenWidth >> settings->mUnk08;
-    int height = screenHeight >> settings->mUnk08;
+    int width = screenWidth >> settings->mSizeShift;
+    int height = screenHeight >> settings->mSizeShift;
     int format = GX_TF_I8;
     int copyFormat = GX_CTF_R8;
     if (settings->mUseColor != 0) {
@@ -299,13 +299,13 @@ void PostFxGodRay::Render(RenderManager* render) {
         GXSetTevSwapMode(GX_TEVSTAGE1, GX_TEV_SWAP0, GX_TEV_SWAP0);
     }
     GXSetBlendMode(GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_COPY);
-    if (settings->mUnk08 > 0) {
+    if (settings->mSizeShift > 0) {
         GraphicsDevice::instance_->SetViewport(0, 0, width << 1, height << 1);
     } else {
         GraphicsDevice::instance_->SetViewport(0, 0, width, height);
     }
     RenderManager::instance_->DrawFullScreen();
-    if (settings->mUnk08 > 0) {
+    if (settings->mSizeShift > 0) {
         GXSetTexCopySrc(0, 0, (u16)width * 2, (u16)height * 2);
         GXSetTexCopyDst(width, height, (GXTexFmt)copyFormat, GX_TRUE);
     } else {

@@ -58,7 +58,7 @@ Material* Shader::CreateMaterial() {
         material->mRegColor[i].b = mChunk->mRegColors[i].b;
         material->mRegColor[i].a = mChunk->mRegColors[i].a;
     }
-    material->mState.mFog = mChunk->mUnk07C != -1;
+    material->mState.mFog = mChunk->mFogNo != -1;
     material->mState.mCullBack = mChunk->mCullMode == 2;
     material->mLighting = -1;
     material->mTextureNum = mChunk->mTexMapNum;
@@ -69,12 +69,12 @@ Material* Shader::CreateMaterial() {
     material->mMatSrc = mChunk->mChannels[0].mMatSrc;
     material->mSpecSrc = mChunk->mChannels[1].mMatSrc;
     material->mAmbSrc = mChunk->mChannels[0].mAmbSrc;
-    material->mUnk51 = mChunk->mChannels[1].mAmbSrc;
+    material->mSpecAmbSrc = mChunk->mChannels[1].mAmbSrc;
     material->mChannel.r = mChunk->mSwapTables[3].r;
     material->mChannel.g = mChunk->mSwapTables[3].g;
     material->mChannel.b = mChunk->mSwapTables[3].b;
     material->mChannel.a = mChunk->mSwapTables[3].a;
-    material->mReflectivity = mChunk->mUnk054.r / 255.0f;
+    material->mReflectivity = mChunk->mKonstColor0.r / 255.0f;
     material->mState.mBlend = mChunk->mBlendMode == 1;
     material->mState.mAlphaTest = ToGXCompare(mChunk->mAlphaFunc) != GX_ALWAYS;
     material->mState.mAlphaRef = mChunk->mAlphaRef;

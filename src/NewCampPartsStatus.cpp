@@ -109,7 +109,7 @@ int NewCampPartsStatus::IsLoading() {
 
 void NewCampPartsStatus::SetMap(MapTask* map) {
     PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
-    mUnk58 = -1.0f;
+    mPageTimer = -1.0f;
     for (int i = 0; i < MEMBER_NUM; i++) {
         mPages[i].mAnime->SetTaskPause(0);
         mPages[i].mAnimeInstance->SetTaskPause(0);
@@ -263,7 +263,7 @@ void NewCampPartsStatus::Open() {
 
 void NewCampPartsStatus::Close() {
     mState = STATE_MEMBER;
-    mUnk58 = -1.0f;
+    mPageTimer = -1.0f;
     mUnk95 = false;
     for (int i = 0; i < mPartNum; i++) {
         if (strcmp(sPartNames[i].mFilename, "\0") == 0) {
@@ -280,7 +280,7 @@ void NewCampPartsStatus::Close() {
 
 void NewCampPartsStatus::ExecutePage() {
     mUnk95 = false;
-    mUnk58 = 1.0f;
+    mPageTimer = 1.0f;
     switch (mState) {
         case STATE_MEMBER:
             UpdateMember();

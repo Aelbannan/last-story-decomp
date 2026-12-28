@@ -17,7 +17,7 @@ public:
 
     static CubePad* instance_;  // 0x8087EEA8
 
-    int mUnk00[2];             // +0x00
+    int mUnk00[2];             // +0x00, never used
     unsigned int mButtons[4];  // +0x08, one bit per button; the number of ports is unknown
 };
 

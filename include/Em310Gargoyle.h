@@ -29,11 +29,11 @@ public:
         int mSetPointNo;                  // +0x00, number of the gs::NpcSetPoint
         int mAppearFlag;                  // +0x04, flag: it is there (0x8030A878)
         int mRiderCountFlag;              // +0x08, flag: 1 with two riders, 2 with one (0x8030A9CC)
-        int mUnk0C;                       // +0x0C, no access seen
+        int mUnk0C;                       // +0x0C, never used
         int mRidersDownFlag;              // +0x10, flag: the riders are down (0x8030C980)
         int mStartPointId;                // +0x14, id of the first route point, "sp" in the user data
         int mEndPointId;                  // +0x18, id of the last route point, "ep" in the user data
-        int mUnk1C;                       // +0x1C, no access seen
+        int mUnk1C;                       // +0x1C, never used
         int mDropPoint;                   // +0x20, point where the riders get down (0x8030C780)
         int mShootPoint;                  // +0x24, point where it starts to shoot (0x8030C5D8)
         DivePoints mDivePoints[4];        // +0x28
@@ -61,27 +61,27 @@ public:
     void StartDiveAttack();                                    // 0x8030D0D8, name descriptive: starts action 8
 
     int mDiveState;                    // +0x14B0, 0x8030A190
-    int mUnk14B4;                      // +0x14B4, 0x8030A194
-    int mUnk14B8;                      // +0x14B8, 0x8030A198
-    unsigned char mUnk14BC[0x4];       // +0x14BC, unknown
+    int mUnk14B4;                      // +0x14B4, 0x8030A194, never read
+    int mUnk14B8;                      // +0x14B8, 0x8030A198, never read
+    unsigned char mUnk14BC[0x4];       // +0x14BC, never used
     int mBattleIndex;                  // +0x14C0, index in the table of BattleParam, 0x8030A244
     float mFlySpeed;                   // +0x14C4, speed, 0x8030A19C
-    int mUnk14C8;                      // +0x14C8, 0x8030A1A0
-    float mUnk14CC;                    // +0x14CC, 0x8030A1A4
+    int mUnk14C8;                      // +0x14C8, 0x8030A1A0, only set by the constructor
+    float mUnk14CC;                    // +0x14CC, 0x8030A1A4, only set by the constructor
     int mShootTimer;                   // +0x14D0, 0x8030A1A8
     int mShotCount;                    // +0x14D4, 0x8030A1AC
-    unsigned char mUnk14D8[0x4];       // +0x14D8, unknown
-    int mUnk14DC;                      // +0x14DC, 0x8030A1B0
-    int mUnk14E0;                      // +0x14E0, 0x8030A1B4
+    unsigned char mUnk14D8[0x4];       // +0x14D8, never used
+    int mUnk14DC;                      // +0x14DC, 0x8030A1B0, only set by the constructor
+    int mReloadTimer;                  // +0x14E0, 0x8030A1B4
     bool mShooting;                    // +0x14E4, 0x8030A1B8
     int mDivePointIndex;               // +0x14E8, index of the point pair, 0x8030C5C8
-    int mUnk14EC;                      // +0x14EC, 0x8030A1BC
-    bool mUnk14F0;                     // +0x14F0, 0x8030A1C0
-    bool mUnk14F1;                     // +0x14F1, 0x8030A1C4
+    int mUnk14EC;                      // +0x14EC, 0x8030A1BC, only cleared
+    bool mUnk14F0;                     // +0x14F0, 0x8030A1C0, never read
+    bool mIsShotDown;                  // +0x14F1, 0x8030A1C4
     int mRide[3];                      // +0x14F4, "ride1" to "ride3" of the user data, 0x8030A40C
     CharaTask* mRiders[3];             // +0x1500, the riders with these numbers, 0x8030A404
     bool mRidersDropped;               // +0x150C, 0x8030A598
-    bool mUnk150D;                     // +0x150D, 0x8030A1C8
+    bool mRemoveRiders;                // +0x150D, 0x8030A1C8
     BattleParam mBattleParam;          // +0x1510, 0x8030A24C
     int mRoutePoint;                   // +0x1588, route point that it flies to, 0x8030A1CC
     int mPrevRoutePoint;               // +0x158C, route point that it comes from, 0x8030A1D0
@@ -91,8 +91,8 @@ public:
     atn::EfpFile mUc037Efp;            // +0x15D4, constructed at 0x8030A1D8
     int mDamageCalcMode;               // +0x15E0, debug label "DamageCalcMode"
     atn::Vector3 mPrevNeckPosition;    // +0x15E4, 0x8030AE90
-    bool mUnk15F0;                     // +0x15F0, 0x8030A1E8
-    bool mUnk15F1;                     // +0x15F1, 0x8030A1EC
+    bool mShootStarted;                // +0x15F0, 0x8030A1E8
+    bool mUnk15F1;                     // +0x15F1, 0x8030A1EC, only set by the constructor
     atn::EfpFile mCm008Efp;            // +0x15F4, constructed at 0x8030A1F0
     atn::MindowsScopePtr mMindows;     // +0x1600, destroyed at 0x8030A620
     int mDebugDisp;                    // +0x1604, debug label "DebugDisp"

@@ -67,7 +67,7 @@ int ControlStickByQuark::Execute() {
                 }
             }
             if (mEscaped && model.GetMotionFrame(0) >= 86.0f) {
-                quark->mUnk17EC = true;
+                quark->mIsStickReleased = true;
                 result = 1;
             }
             if (!mEscaped && model.GetMotionFrame(0) >= 88.0f) {
@@ -155,7 +155,7 @@ int ControlThrust::Execute() {
     atn::Vector3 rotation(mOwner->GetDirection());
     if (mRewinding != 0) {
         if (mRepeatable != 0 && mRepeatCount < 2 && mTarget != 0 && mTarget->IsUnkD() && GameUI::instance_ != 0) {
-            GameUI::Unk764 help(6, 0x10);
+            GameUI::ButtonHelp help(6, 0x10);
             help.mReactionIndex = 1;
             GameUI::instance_->mButtonRHelp = help;
         }
@@ -187,7 +187,7 @@ int ControlThrust::Execute() {
         if (repeat) {
             if (model.GetMotionFrame(0) > 42.0f && model.GetMotionFrame(0) <= 75.0f && repeat &&
                 GameUI::instance_ != 0) {
-                GameUI::Unk764 help(6, 0x10);
+                GameUI::ButtonHelp help(6, 0x10);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
@@ -428,7 +428,7 @@ void ControlThrustForQuarkStand::Cancel() {
 }
 
 ControlThrustForGhoul::ControlThrustForGhoul(CharaTask* owner, CharaTask* target, const char* node)
-    : ControlBase(owner), mTarget(target), mUnk34(15.0f), mHitDone(false), mReturnStarted(false) {
+    : ControlBase(owner), mTarget(target), mTimer(15.0f), mHitDone(false), mReturnStarted(false) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THRUST_FOR_GHOUL);
     mStartPosition = mOwner->mPosition;
     mGoalPosition = mTarget->mPosition;
@@ -440,12 +440,12 @@ ControlThrustForGhoul::ControlThrustForGhoul(CharaTask* owner, CharaTask* target
     atn::Vector3 direction(mGoalPosition - mStartPosition);
     direction.y = 0.0f;
     mOwner->SetRotation(atn::GetRotationFromDirection(direction));
-    mUnk10 = mStartPosition;
+    mPosition = mStartPosition;
 }
 
 int ControlThrustForGhoul::Execute() {
     atn::Model& model = *mOwner->GetModel();
-    mUnk34 -= atn::RenderConfig::instance_->GetFrameStep() * model.GetMotionSpeed(0);
+    mTimer -= atn::RenderConfig::instance_->GetFrameStep() * model.GetMotionSpeed(0);
     float frame = model.GetMotionFrame(0);
     if (frame <= 15.0001f) {
         float speed = atn::RenderConfig::instance_->mFrameSpeed - 0.05f;
@@ -455,8 +455,8 @@ int ControlThrustForGhoul::Execute() {
         atn::Vector3 target(mTarget->GetPosition());
         atn::Vector3 position(atn::Lerp(mStartPosition, target, rate));
         mOwner->SetPosition(position);
-        mUnk10 = position;
-        mUnk10.y += 20.0f * rate;
+        mPosition = position;
+        mPosition.y += 20.0f * rate;
     } else if (frame <= 65.0001f) {
         atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
         atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
@@ -469,8 +469,8 @@ int ControlThrustForGhoul::Execute() {
             battle->Explode(mOwner, skill, battle->GetHitId(), position, mOwner->GetDirection(), 0.0f, 0, 30, -1, -1, 1.0f);
             GameTask::instance_->mCamera.SetShake(6, 0.0f, 2.0f);
         }
-        mUnk10 = mOwner->GetPosition();
-        mUnk10.y += 20.0f;
+        mPosition = mOwner->GetPosition();
+        mPosition.y += 20.0f;
     } else if (frame <= 80.0001f) {
         if (!mReturnStarted) {
             atn::Vector3 move(mOwner->GetFront() * -25.0f);
@@ -507,10 +507,10 @@ int ControlThrustForGhoul::Execute() {
         }
         float rate = 1.0f - (model.GetMotionFrame(0) - 65.0f) / 15.0f;
         mOwner->SetPosition(atn::Lerp(mGoalPosition, mStartPosition, rate));
-        mUnk10 = atn::Lerp(mOwner->GetPosition(), mTarget->GetPosition(), rate);
-        mUnk10.y += 20.0f * rate;
+        mPosition = atn::Lerp(mOwner->GetPosition(), mTarget->GetPosition(), rate);
+        mPosition.y += 20.0f * rate;
     } else {
-        mUnk10 = mOwner->GetPosition();
+        mPosition = mOwner->GetPosition();
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         mOwner->mInertia = 0.0f;
@@ -520,7 +520,7 @@ int ControlThrustForGhoul::Execute() {
     return 0;
 }
 
-atn::Vector3 ControlThrustForGhoul::GetPosition() const { return mUnk10; }
+atn::Vector3 ControlThrustForGhoul::GetPosition() const { return mPosition; }
 
 void ControlThrustForGhoul::UpdateMotionCallback() {}
 
@@ -598,8 +598,8 @@ ControlAbsorbed::ControlAbsorbed(CharaTask* owner) : ControlBase(owner) {
 int ControlAbsorbed::Execute() { return 0; }
 
 int ControlStickSword::Execute() {
-    if (mUnk08->mModel.GetMotionFrame(0) >= mUnk08->mModel.GetMotionEndFrame(0)) {
-        mUnk08->SetDead();
+    if (mTarget->mModel.GetMotionFrame(0) >= mTarget->mModel.GetMotionEndFrame(0)) {
+        mTarget->SetDead();
         return 1;
     }
     return 0;
@@ -1316,7 +1316,7 @@ int ControlThrownSimple::Execute() {
     return 0;
 }
 
-atn::Vector3 ControlThrownSimple::GetPosition() const { return mUnk08; }
+atn::Vector3 ControlThrownSimple::GetPosition() const { return mPosition; }
 
 ControlAbsorbedHP::ControlAbsorbedHP(CharaTask* owner, CharaTask* attacker, const db::Skill* skill)
     : ControlBase(owner), mRestSwingCount(30), mDamageTimer(3) {

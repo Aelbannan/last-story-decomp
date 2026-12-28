@@ -35,14 +35,14 @@ public:
     struct ControllerConfig {
         void SetDefault();
 
-        int mUnk00;  // +0x00
+        int mUnk00;  // +0x00, only cleared
         int mAttackType;  // +0x04, "AttackType": no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
         int mDiveType;  // +0x08, "DiveType": first setting of the page "option_controller_b" (0x80521E84)
         // +0x0C, "InTacviewType": swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture of a button
         // (0x804CB2F0, 0x803E3468)
         int mInTacviewType;
         int mGatheringType;       // +0x10, "GatheringType": swaps the commands 6 and 7, or L and ZL (0x803E3468)
-        unsigned char mUnk14[8];  // +0x14, cleared (0x8057EF44)
+        unsigned char mUnk14[8];  // +0x14, cleared (0x8057EF44), never read
     };
 
     // Settings of the first half of the screen page, folder "BattleUI", copied as a whole in 0x803BD79C like the next one,
@@ -54,7 +54,7 @@ public:
         int mDrawEnemyHP;            // +0x04, "DrawEnemyHP": shows the HP of the characters (0x803D2A6C)
         int mDrawEnemyPopup;         // +0x08, "DrawEnemyPopup": shows the numbers of the damage of the own side (0x80108C10)
         int mDrawFriendPopup;        // +0x0C, "DrawFriendPopup": shows the numbers of the damage of the enemies (0x80108C10)
-        unsigned char mUnk10[0x10];  // +0x10, cleared (0x8057EF44)
+        unsigned char mUnk10[0x10];  // +0x10, cleared (0x8057EF44), never read
     };
     struct EventUIConfig {
         void SetDefault();
@@ -63,7 +63,7 @@ public:
         int mShowTutorial;          // +0x04, "ShowTutorial": shows the tutorials (0x80370914)
         int mEventSkipType;         // +0x08, "EventSkipType", 0 to 2; 2: an event can be skipped at once (0x8036AB18)
         int mEventCameraControl;    // +0x0C, "EventCameraControl"
-        unsigned char mUnk10[0xC];  // +0x10, cleared (0x8057EF44)
+        unsigned char mUnk10[0xC];  // +0x10, cleared (0x8057EF44), never read
     };
 
     ControllerConfig& GetController() { return mController; }  // 0x80122280, name descriptive

@@ -105,25 +105,25 @@ private:
     SkillEffect mEffects[32];  // +0x0048
     int mLoaded;               // +0x2848: 1 from LoadRequest to Release
     // The first two groups are named by the pointers from 0x808881C0 on.
-    atn::EfpFile mUnk284C;     // +0x284C
-    atn::EfpFile mUnk2858;     // +0x2858
-    atn::EfpFile mUnk2864;     // +0x2864
-    atn::EfpFile mUnk2870;     // +0x2870
-    atn::EfpFile mUnk287C;     // +0x287C
-    atn::EfpFile mUnk2888;     // +0x2888
-    atn::EfpFile mUnk2894;     // +0x2894
-    atn::EffFile mUnk28A0;     // +0x28A0
-    atn::EfpFile mUnk28AC;     // +0x28AC
+    atn::EfpFile mSc001aEfp;   // +0x284C, "ef_sc001a.efp"
+    atn::EfpFile mSc021aEfp;   // +0x2858, "ef_sc021a.efp"
+    atn::EfpFile mSc006aEfp;   // +0x2864, "ef_sc006a.efp"
+    atn::EfpFile mSc028aEfp;   // +0x2870, "ef_sc028a.efp"
+    atn::EfpFile mSc020aEfp;   // +0x287C, "ef_sc020a.efp"
+    atn::EfpFile mSc034Efp;    // +0x2888, "ef_sc034.efp"
+    atn::EfpFile mSc016aEfp;   // +0x2894, "ef_sc016a.efp"
+    atn::EffFile mMw003fEff;   // +0x28A0, "ef_mw003f_01.eff"
+    atn::EfpFile mUi002aEfp;   // +0x28AC, "ef_ui002a.efp"
     atn::EfpFile mUnk28B8;     // +0x28B8: never requested by LoadRequest
-    atn::EffFile mUnk28C4;     // +0x28C4: ef_we017_01.eff
-    atn::EffFile mUnk28D0;     // +0x28D0: ef_we029_01.eff
-    atn::EffFile mUnk28DC;     // +0x28DC: ef_we027_01.eff
-    atn::EffFile mUnk28E8;     // +0x28E8: ef_we028_01.eff
-    atn::EfpFile mUnk28F4;     // +0x28F4
-    atn::EfpFile mUnk2900;     // +0x2900
-    atn::EfpFile mUnk290C;     // +0x290C
-    atn::EfpFile mUnk2918;     // +0x2918
-    int mUnk2924;              // +0x2924
+    atn::EffFile mWe017Eff;    // +0x28C4: "ef_we017_01.eff"
+    atn::EffFile mWe029Eff;    // +0x28D0: "ef_we029_01.eff"
+    atn::EffFile mWe027Eff;    // +0x28DC: "ef_we027_01.eff"
+    atn::EffFile mWe028Eff;    // +0x28E8: "ef_we028_01.eff"
+    atn::EfpFile mSc033dEfp;   // +0x28F4, "ef_sc033d.efp"
+    atn::EfpFile mMs003eEfp;   // +0x2900, "ef_ms003e.efp"
+    atn::EfpFile mSp013cEfp;   // +0x290C, "ef_sp013c.efp"
+    atn::EfpFile mMw003eEfp;   // +0x2918, "ef_mw003e.efp"
+    int mUnk2924;              // +0x2924, only set by the constructor
     int mIsPaused;             // +0x2928, 1: the duration does not run
 };
 

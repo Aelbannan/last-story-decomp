@@ -41,7 +41,7 @@ public:
         float mBlend;         // +0x10: grows by mBlendSpeed up to mBlendMax (0x80098698)
         float mBlendSpeed;    // +0x14
         bool mLoop;           // +0x18
-        bool mUnk19;          // +0x19: last argument of 0x80097C08; not set by the constructor
+        bool mMovesEyes;      // +0x19: the motion moves the eyes too; not set by the constructor
         float mBlendMax;      // +0x1C
         float mWeight;        // +0x20: 1
         Motion* mPrevMotion;  // +0x24

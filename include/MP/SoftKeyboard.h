@@ -52,7 +52,7 @@ public:
     int mCursor;                   // +0x25B0, number of the cursor position in the layout
     int mLength;                   // +0x25B4, number of characters that are shown
     int mIsDecided;                // +0x25B8, 0 if the input was cancelled
-    unsigned char mUnk25BC[0x4];   // +0x25BC, unknown
+    unsigned char mUnk25BC[0x4];   // +0x25BC, never used
 
 private:
     // Called by the keyboard, the constructor binds them. The names are descriptive.

@@ -50,7 +50,7 @@ void DrawHelper::Create(int size, const std::string& fontName) {
     Font::instance_->LoadFiles(fontName);
     mWhite.LoadRequestWait("/common/sys_white.texture");
     mGray.LoadRequestWait("/common/sys_gray.texture");
-    mUnk70.LoadRequestWait("/common/sys_fade.texture");
+    mFadeTexture.LoadRequestWait("/common/sys_fade.texture");
 }
 
 void DrawHelper::DrawD2(float x, float y, float z, float w, float h, unsigned int color, GXTexObj* texture,
@@ -600,9 +600,9 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     }
     command->mAdd = add;
     command->mMatrix = mMatrix;
-    command->mUnk60 = arg11;
-    command->mUnk64 = Vector2(arg12, arg13);
-    command->mUnk6C = shadowColor;
+    command->mShadowKind = arg11;
+    command->mShadowOffset = Vector2(arg12, arg13);
+    command->mShadowColor = shadowColor;
     RenderManager::instance_->AddRender(command, mLayer, z);
 }
 
@@ -645,9 +645,9 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     }
     command->mAdd = arg10;
     command->mMatrix = mMatrix;
-    command->mUnk60 = arg11;
-    command->mUnk64 = Vector2(arg12, arg13);
-    command->mUnk6C = arg14;
+    command->mShadowKind = arg11;
+    command->mShadowOffset = Vector2(arg12, arg13);
+    command->mShadowColor = arg14;
     command->mLeft = left;
     command->mAreaWidth = width;
     command->mFade = fade;
@@ -1711,15 +1711,15 @@ void DrawHelper::ComDrawFont::Render(RenderManager* pParam) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         Font::instance_->mMatrix = mMatrix;
     }
-    if (mUnk60 == 1) {
+    if (mShadowKind == 1) {
         mFlags |= 2;
-    } else if (mUnk60 == 2) {
+    } else if (mShadowKind == 2) {
         mFlags |= 8;
-    } else if (mUnk60 == 3) {
+    } else if (mShadowKind == 3) {
         mFlags |= 0x10;
     }
-    Font::instance_->DrawText(pParam, mX, mY, mWidth, mHeight, mText, mColor, mFlags, mFont, mUnk28, mUnk6C,
-                              mUnk64.x, mUnk64.y);
+    Font::instance_->DrawText(pParam, mX, mY, mWidth, mHeight, mText, mColor, mFlags, mFont, mUnk28, mShadowColor,
+                              mShadowOffset.x, mShadowOffset.y);
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
     if (mAdd) {
@@ -1800,18 +1800,18 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* pParam) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         Font::instance_->mMatrix = mMatrix;
     }
-    if (mUnk60 == 1) {
+    if (mShadowKind == 1) {
         mFlags |= 2;
-    } else if (mUnk60 == 2) {
+    } else if (mShadowKind == 2) {
         mFlags |= 8;
-    } else if (mUnk60 == 3) {
+    } else if (mShadowKind == 3) {
         mFlags |= 0x10;
     }
     for (int i = 0; i < num; i++) {
         const Font::FontParts& part = parts[i];
         Font::instance_->DrawText(pParam, part.mX, mY, mWidth, mHeight, part.mText,
                                   (mColor & 0xFFFFFF) | part.mAlpha, mFlags, mFont, mUnk28,
-                                  (mUnk6C & 0xFFFFFF) | part.mAlpha, mUnk64.x, mUnk64.y);
+                                  (mShadowColor & 0xFFFFFF) | part.mAlpha, mShadowOffset.x, mShadowOffset.y);
     }
     Font::instance_->mMatrix.SetIdentity();
     GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);

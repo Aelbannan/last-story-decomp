@@ -99,11 +99,11 @@ private:
     db::Item mNewItem;                  // +0x25BF0, item made by an upgrade that has no record
     ArmsParam mNewWeapon;               // +0x25D28, values of the weapon after the upgrade
     EquipParam mNewArmor;               // +0x25E58, values of the armor after the upgrade
-    EquipParam mUnk25F64;               // +0x25F64
+    EquipParam mUnk25F64;               // +0x25F64, never used
     int mIsLoaded;                      // +0x26070, 1 when everything is loaded
     int mMenuCursor;                    // +0x26074, cursor in the menu
     int mMenuLine;                      // +0x26078, chosen line of the menu
-    int mUnk2607C;                      // +0x2607C
+    int mUnk2607C;                      // +0x2607C, only set by the constructor
     int mUpgradeEffectIndex;            // +0x26080, index in mUpgradeEffects, -1 if there is none
     int mSortType;                      // +0x26084, 0: sorted by value, 1: by name
     int mTab;                           // +0x26088, Category
@@ -114,7 +114,7 @@ private:
     int mNewItemId;                     // +0x26108, id of the new item, -1 if there is none
     int mNewPlayerType;                 // +0x2610C, its Entry::mPlayerType
     int mOldItemId;                     // +0x26110, id of the item before
-    unsigned char mUnk26114[0x4];       // +0x26114, unknown
+    unsigned char mUnk26114[0x4];       // +0x26114, never used
 };
 
 extern ShopUpGrade* gShopUpGrade;  // the instance, the name is descriptive

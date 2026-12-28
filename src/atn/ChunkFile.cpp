@@ -16,13 +16,13 @@ namespace atn {
 // Sections of which only the pointers are known. The names are descriptive.
 struct PrimitiveChunk {
     ChunkHeader mHeader;  // +0x00
-    int mUnk10[2];        // +0x10
+    int mUnk10[2];        // +0x10, never used
     char* mUnk18;         // +0x18
 };
 
 struct TextureMapChunk {
     ChunkHeader mHeader;  // +0x00
-    int mUnk10;           // +0x10
+    int mUnk10;           // +0x10, never used
     char* mUnk14;         // +0x14
 };
 

@@ -151,7 +151,7 @@ inline void Em204MulueMp::NextTacklePoint() {
 }
 
 Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
-    : SpecialEnemyBase(parent, point), mActionState(0), mActionTimer(0), mUnk14E4(1), mAttackCount(0), mDamageSum(0),
+    : SpecialEnemyBase(parent, point), mActionState(0), mActionTimer(0), mHalfHPState(1), mAttackCount(0), mDamageSum(0),
       mFirstTacklePointIndex(0), mTacklePointIndex(0), mSpinTackleHpRate(0.5f), mSameSpinCount(0), mSpinTackleMax(0),
       mSpinCount(0), mSpinTackleInterval(0), mSpinTackleRound(0), mAttackType(0), mColorType(0), mMoveTime(600),
       mMoveDistMax(1.0e16f), mAfterSpinTimer(0), mTurnFrame(0.0f), mTurnPositive(1), mUnk1604(18000),
@@ -270,7 +270,7 @@ bool Em204MulueMp::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE | CharaStatus::COND_SLEEP | CharaStatus::COND_LEVEL_DOWN |
                                     CharaStatus::COND_BETOBETO | CharaStatus::COND_GUARD_BREAK |
                                     CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_SLIP;
-        mUnk54C |= 0x200;
+        mCharaFlags |= 0x200;
         if (mSpinPoint.size() != 0) {
             mHomePosition = mSpinPoint[0]->mPosition;
         }
@@ -348,8 +348,8 @@ void Em204MulueMp::Damaged(AttackInfo& info, int a) {
 void Em204MulueMp::DamagedSub(AttackInfo& info) {
     if (info.mResult.mAmount != 0) {
         mDamageSum += info.mResult.mAmount;
-        if (mDamageSum >= mStatus.mBaseParam.mMaxHP / 2 && mUnk14E4 == 1) {
-            mUnk14E4 = 3;
+        if (mDamageSum >= mStatus.mBaseParam.mMaxHP / 2 && mHalfHPState == 1) {
+            mHalfHPState = 3;
             mAttackCount = 0;
         }
     }
@@ -850,7 +850,7 @@ void Em204MulueMp::UpdateSpinTackleShoot() {
 
 void Em204MulueMp::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         mCapsuleActive = 0;
         if (mDeadTime > 0) {

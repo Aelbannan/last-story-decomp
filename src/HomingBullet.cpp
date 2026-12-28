@@ -125,7 +125,7 @@ void HomingBullet::Execute() {
     UpdateMatrix();
     if ((mFlags & 0x200000) != 0x200000) {
         if (mOwnerKind == 0) {
-            if (mParam.mSkill->mUnk02 == 6) {
+            if (mParam.mSkill->mLaunchKind == 6) {
                 CheckMapHit();
             } else {
                 CheckHits();

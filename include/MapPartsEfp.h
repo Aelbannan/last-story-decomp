@@ -26,7 +26,7 @@ private:
     int mPlayMode;                 // +0x60 (0: ONCE, 1: RANDOM, 2: LOOP)
     int mRandomRange;              // +0x64
     int mPlayed;                   // +0x68
-    int mUnk6C;                    // +0x6C (never accessed here; sizeof(MapPartsEfp) == 0x70)
+    int mUnk6C;                    // +0x6C, sizeof(MapPartsEfp) == 0x70, never used
 };
 
 #endif  // MAPPARTSEFP_H

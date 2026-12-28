@@ -329,7 +329,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
                 state |= 2;
                 owner = entry.mOwner;
             }
-            state |= GetSurfaceFlags(entry, mUnk9034, direction, &point);
+            state |= GetSurfaceFlags(entry, mIsOffline, direction, &point);
         }
     }
 
@@ -519,7 +519,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
                 state |= 2;
                 owner = entries[index].mOwner;
             }
-            state |= GetSurfaceFlags(entries[index], mUnk9034, direction, &point);
+            state |= GetSurfaceFlags(entries[index], mIsOffline, direction, &point);
         }
     }
 
@@ -550,7 +550,7 @@ int ColliList::FindSphereHit(ColliEntry* result, const Vector3& start, const Vec
                 state |= 2;
                 owner = entry.mOwner;
             }
-            state |= GetSurfaceFlags(entry, mUnk9034, direction, &point);
+            state |= GetSurfaceFlags(entry, mIsOffline, direction, &point);
         }
         isMoved = 1;
     }
@@ -657,7 +657,7 @@ int ColliList::FindSegmentHit(ColliEntry* result, const Vector3& start, const Ve
                         result->mFlags |= 2;
                         result->mOwner = entries[index].mOwner;
                     }
-                    result->mFlags |= GetSurfaceFlags(entries[index], mUnk9034, direction, &result->mSurfacePoint);
+                    result->mFlags |= GetSurfaceFlags(entries[index], mIsOffline, direction, &result->mSurfacePoint);
                     if (!((result->mContact.x - start.x) * (result->mContact.x - start.x) < 10000.0f + squareLength &&
                           (result->mContact.y - start.y) * (result->mContact.y - start.y) < 10000.0f + squareLength &&
                           (result->mContact.z - start.z) * (result->mContact.z - start.z) < 10000.0f + squareLength)) {

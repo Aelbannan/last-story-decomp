@@ -63,7 +63,7 @@ static inline atn::Color GetMagicColor(const CharaTask* chara) {
 ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vector3& position, float range, int time)
     : ControlMoveCursor(owner),
       mChantFrame(0.0f),
-      mUnk40(1.0f),
+      mSpeedRate(1.0f),
       mMagicNext(false),
       mChanted(false),
       mLastEffectStarted(false),
@@ -111,7 +111,7 @@ int ControlChant::Execute() {
     atn::Model& model = owner->mModel;
     const db::Skill* skill;
     int result = 0;
-    float rate = BattleTask::instance_->CalcChantSpeed(owner, mUnk40);
+    float rate = BattleTask::instance_->CalcChantSpeed(owner, mSpeedRate);
     if (gTacView != 0 && gTacView->HasCommand(mOwner, mOwner->mSkill, 0) != 0) {
         if (!IsSkillUnkAC_40000(mOwner->mSkill)) {
             mChantFrame = MAX(mChantTime - 90.0f, mChantFrame);
@@ -130,7 +130,7 @@ int ControlChant::Execute() {
         skill = mOwner->mSkill;
         if (skill != 0) {
             mRadius = skill->mEffect.mRadius;
-            if (skill->mUnk02 == 4) {
+            if (skill->mLaunchKind == 4) {
                 mTarget = mOwner;
                 mCursorPosition = mOwner->GetPosition() + mOwner->GetFront() * 0.1f;
             } else {
@@ -146,7 +146,7 @@ int ControlChant::Execute() {
             if (mTarget != 0) {
                 mCursorPosition = mTarget->GetPosition();
             }
-            if (skill->mUnk02 == 3 || skill->mUnk02 == 4) {
+            if (skill->mLaunchKind == 3 || skill->mLaunchKind == 4) {
                 mCursorPosition = mBasePosition + mOwner->GetFront() * 0.1f;
             }
         } else if (mChantFrame >= mChantTime || (skill != 0 && mChantFrame >= skill->mCastTime)) {
@@ -188,7 +188,7 @@ int ControlChant::Execute() {
                     target->mCtrlModeSub == CharaTask::CTRL_SUB_CHANT) {
                     mCursorPosition.y += 5.0f;
                 }
-                if (skill == 0 || skill->mUnk02 != 8) {
+                if (skill == 0 || skill->mLaunchKind != 8) {
                     atn::Vector3 start(mOwner->GetPosition());
                     start.y += 20.0f;
                     atn::Vector3 end(mCursorPosition);
@@ -269,7 +269,7 @@ int ControlChant::Execute() {
     mOwner->mSkillPlace.mRadius = mRadius;
     mOwner->mSkillTarget = mTarget;
     mOwner->mChantFrame = mChantFrame;
-    mOwner->mUnk12AA_01 = mChanted;
+    mOwner->mHasChanted = mChanted;
     if ((mOwner->mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
         mMagicNext = false;
         result = 1;
@@ -290,7 +290,7 @@ boost::function<void()> ControlChant::GetNextFunc() const {
 }
 
 ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float b)
-    : ControlBase(owner), mMagicTime(0.0f), mMagicEndNext(false), mMagicStarted(false), mUsePosition(atPosition), mUnk1F(false), mUnk20(b) {
+    : ControlBase(owner), mMagicTime(0.0f), mMagicEndNext(false), mMagicStarted(false), mUsePosition(atPosition), mIsSpecialMotion(false), mUnk20(b) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_MAGIC);
     const db::Skill* skill = mOwner->mSkill;
     atn::Model& model = mOwner->mModel;
@@ -315,7 +315,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     model.SetMotion(0, 0x17A, 0.0f, 0, 0, 0.1f, 1);
                     model.SetMotionSpeed(0, 1.2f);
                     BattleTask::instance_->StopChantEfp(mOwner);
-                    mUnk1F = true;
+                    mIsSpecialMotion = true;
                     if (skill->mEffectId != 0) {
                         BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
                                                             atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
@@ -329,7 +329,7 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                     if (BattleTask::instance_ != 0) {
                         BattleTask::instance_->StopChantEfp(mOwner);
                     }
-                    mUnk1F = true;
+                    mIsSpecialMotion = true;
                     if (skill->mEffectId != 0) {
                         BattleTask::instance_->PlayApplyEfp(skill->mEffectId, 0, 0, &mOwner->mModel, atn::constant::VEC3_ZERO,
                                                             atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
@@ -350,11 +350,11 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
         model.SetMotion(0, 0x67, 0.0f, 0, 0, 0.1f, 1);
     }
     model.SetMotionSpeed(0, 1.0f);
-    if ((mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND) && !mUnk1F) {
+    if ((mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND) && !mIsSpecialMotion) {
         model.SetMotionFrame(0, Config::instance_->mPlayer.mMagicCutFrame);
     }
     GameUI::instance_->PlayOneshotIcon(2, mOwner);
-    if (mUnk1F) {
+    if (mIsSpecialMotion) {
         int voice = 0x24;
         if (skill != 0 && (skill->mId == 6042 || skill->mId == 1730)) {
             voice = 0x25;
@@ -404,7 +404,7 @@ int ControlMagic::Execute() {
         mMagicTime += step;
     }
     int isHoming = 0;
-    if (Config::instance_->mPlayer.mFlickMagic != 0 && !mMagicStarted && skill->mUnk02 == 2 && mTarget != 0 &&
+    if (Config::instance_->mPlayer.mFlickMagic != 0 && !mMagicStarted && skill->mLaunchKind == 2 && mTarget != 0 &&
         mTarget != mOwner && mTarget->IsUnkD()) {
         atn::Vector3 position(mTarget->GetTargetPosition(2));
         mTargetPosition = position;
@@ -435,7 +435,7 @@ int ControlMagic::Execute() {
         atn::Vector3 direction(mTargetPosition - start);
         float length = direction.GetLength();
         direction.Normalize();
-        if (skill->mUnk02 == 2 || skill->mUnk02 == 1 || skill->mUnk02 == 6 || skill->mUnk02 == 9) {
+        if (skill->mLaunchKind == 2 || skill->mLaunchKind == 1 || skill->mLaunchKind == 6 || skill->mLaunchKind == 9) {
             switch (skill->mId) {
                 case 6042: {
                     atn::Vector3 position(mUsePosition ? mTargetPosition : mTarget->GetPosition());
@@ -497,7 +497,7 @@ int ControlMagic::Execute() {
                     }
                     break;
             }
-        } else if (skill->mUnk02 == 8) {
+        } else if (skill->mLaunchKind == 8) {
             if (skill->mId >= 6042 && skill->mId <= 6046) {
                 atn::static_vector<CharaTask*, 16> targets;
                 for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
@@ -625,7 +625,7 @@ int ControlMagic::Execute() {
                 gAIManager->RemoveTarget(mOwner, skill);
             }
         }
-        mOwner->mUnk12AA_04 = 0;
+        mOwner->mIsFirstMagic = 0;
     } else if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         if (skill->mCastTime <= 0) {
             if (mOwner->mType == CharaTask::TYPE_ENEMY || mOwner->mType == CharaTask::TYPE_FRIEND) {

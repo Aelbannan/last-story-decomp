@@ -31,12 +31,12 @@ CharaAIData::CharaAIData()
       mTeamAI(0),
       mActionFlag(0),
       mSkillPack(0),
-      mUnkE0_8000(0),
+      mIsAssigned(0),
       mActEndFlg(0),
       mLoopMotion(0),
-      mUnkE0_1000(0),
-      mUnkE0_0800(0),
-      mUnkE0_0400(0),
+      mHoldBack(0),
+      mDiveFromAttack(0),
+      mDiveSide(0),
       mActMode(ACT_WAIT),
       mOldActMode(ACT_WAIT),
       mActModeSub(0),
@@ -392,18 +392,18 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
     }
     switch (mState) {
         case 0:
-            chara->mUnk14A8_04 = 1;
+            chara->mShowHateLine = 1;
             mFirstState = mState;
             break;
         case 2:
             if (oldState != 3) {
                 chara->StartLookAround(60);
             }
-            mUnk06 = 0;
+            mApproachCount = 0;
             break;
         case 3:
             chara->StartLookAround(60);
-            chara->mUnk12C8 = 10;
+            chara->mNoticeMarkTime = 10;
             break;
         case 4: {
             PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
@@ -415,13 +415,13 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
                     float nearest = 3.0f + (player->GetCollisionRadius() + chara->GetCollisionRadius());
                     float distance;
                     if (chara->mAIData.mPick.mSightRadius > 0.0f) {
-                        if (mUnk06 < 1) {
+                        if (mApproachCount < 1) {
                             distance = 0.2f * length > 30.0f ? 0.2f * length : 30.0f;
                         } else {
                             distance = nearest;
                         }
                     } else {
-                        if (mUnk06 < 1) {
+                        if (mApproachCount < 1) {
                             if (length < 60.0f) {
                                 distance = 30.0f > nearest ? 30.0f : nearest;
                             } else {
@@ -436,8 +436,8 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
                     }
                     chara->MoveToPosition(player->mPosition, 8, 0.0f, distance);
                 }
-                chara->mUnk12C8 = 10;
-                mUnk06++;
+                chara->mNoticeMarkTime = 10;
+                mApproachCount++;
             } else {
                 SetState(chara, 3);
             }
@@ -450,7 +450,7 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
             if (chara->HasPath() && chara->CanMovePath()) {
                 chara->StartPathMove();
                 mState = 2;
-                mUnk06 = 0;
+                mApproachCount = 0;
                 break;
             }
             GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
@@ -474,14 +474,14 @@ void CharaPickData::SetState(BattleCharaTask* chara, int state) {
             } else if ((chara->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE) {
                 chara->ResetControl(0, 0, 0);
             }
-            chara->mUnk14A8_04 = 1;
+            chara->mShowHateLine = 1;
             if ((GetFlags() & 2) == 2) {
                 mFlags |= 4;
             } else {
                 mFlags &= ~4;
             }
             if ((mFlags & 4) != 4) {
-                chara->mUnk12C8 = 10;
+                chara->mNoticeMarkTime = 10;
             }
             break;
     }

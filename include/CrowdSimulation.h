@@ -17,7 +17,7 @@ struct CrowdType {
     int mId;                  // +0x00
     int mAiNo;                // +0x04, number in the scene file
     unsigned int mNum;        // +0x08, number of people
-    float mUnk0C;             // +0x0C
+    float mUnk0C;             // +0x0C, only set by the constructor
     float mMoveSpeed;         // +0x10, speed of the walk
     int mCharaId;             // +0x14, given to 0x80016C10
     int mSceneMin;            // +0x18, first value of GameTask +0x10D0 that shows this kind, negative for always

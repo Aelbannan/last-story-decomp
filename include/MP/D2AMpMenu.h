@@ -193,7 +193,7 @@ public:
         int mTime;      // +0x04
         int mLength;    // +0x08
         int mFinished;  // +0x0C
-        int mUnk10;     // +0x10, never used here
+        int mUnk10;     // +0x10, never used
     };
 
     void SetState(int state);      // 0x804AF520, name descriptive: next state
@@ -214,14 +214,14 @@ public:
     const wchar_t* GetHelpText(int state, int cursor);       // 0x804B424C, name descriptive: help text
 
     void StartFadeIn(int length) { mFade.Start(Fade::BLACK_IN, length); }  // 0x804D60F0, name descriptive
-    void SetUnk299C2(int length) { mFade.Start(Fade::BLACK_OUT, length); }  // inlined at 0x804D2578
-    bool IsFadeEnd() const { return mFade.IsEnd(); }        // inlined in 0x804C68E0
-    int GetUnkBC() const { return mState; }                 // 0x804D6148
-    bool IsUnkBC14() const { return mState == STATE_END; }  // 0x804D6150
+    void StartFadeOut(int length) { mFade.Start(Fade::BLACK_OUT, length); }  // inlined at 0x804D2578
+    bool IsFadeEnd() const { return mFade.IsEnd(); }    // inlined in 0x804C68E0
+    int GetState() const { return mState; }             // 0x804D6148
+    bool IsEnd() const { return mState == STATE_END; }  // 0x804D6150
     int GetMode() const { return mMode; }                 // inlined in D2AMpMenuLobby.cpp
-    int GetUnkC8() const { return mTab; }                   // 0x804D6648
-    void SetUnkE8(int cursor) { mNextCursor = cursor; }     // 0x804D65D8
-    void RequestSkip() { mSkip = 1; }                       // 0x804D6018, name descriptive
+    int GetTab() const { return mTab; }                       // 0x804D6648
+    void SetNextCursor(int cursor) { mNextCursor = cursor; }  // 0x804D65D8
+    void RequestSkip() { mSkip = 1; }                         // 0x804D6018, name descriptive
 
 private:
     int GetInput(int count);
@@ -266,7 +266,7 @@ private:
     int mHasFriend;                                   // +0xD4
     int mSkip;                                        // +0xD8, skips one LoopExecute
     int mUnkDC;                                       // +0xDC, the ranking is loaded, or the connection has started
-    int mUnkE0;                                       // +0xE0
+    int mIsFirstRequest;                              // +0xE0, second argument of RequestRanking
     int mCursor;                                      // +0xE4
     int mNextCursor;                                  // +0xE8, cursor of the next title, -1 for none
     int mArrowTimes[2];                               // +0xEC, flashing of the arrows of the ranking, -1 for none

@@ -15,9 +15,9 @@ namespace atn {
 // Values that the user gave to a node. The class name is in LastWorld_tools.rso, the names of the members are descriptive.
 struct UserDataChunk {
     struct Entry {
-        int mUnk00;     // +0x00
+        int mUnk00;     // +0x00, never used
         char* mUnk04;   // +0x04
-        int mUnk08[2];  // +0x08
+        int mUnk08[2];  // +0x08, never used
         char* mUnk10;   // +0x10
     };
 
@@ -119,7 +119,7 @@ void ChunkFile::FixMatrixPalette(const ChunkHeader* header, MatrixPalette* palet
 
 void ChunkFile::FixMesh(const ChunkHeader* header, MeshChunk* mesh) {
     mesh->mName = FixPointer(mesh->mName);
-    mesh->mUnk18 = FixPointer(mesh->mUnk18);
+    mesh->mLayout = FixPointer(mesh->mLayout);
     mesh->mSubMeshes = FixPointer(mesh->mSubMeshes);
     for (int i = 0; i < mesh->mSubMeshNum; i++) {
         mesh->mSubMeshes[i] = FixPointer(mesh->mSubMeshes[i]);

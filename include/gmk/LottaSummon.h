@@ -42,7 +42,7 @@ private:
     int mIsEnabled;                  // +0x138
     int mIsPlayerNear;               // +0x13C
     int mBlowTimer;                  // +0x140
-    unsigned char mUnk144[4];        // +0x144, unknown
+    unsigned char mUnk144[4];        // +0x144, never used
 };
 
 }  // namespace gmk

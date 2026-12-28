@@ -37,18 +37,18 @@ private:
     void UpdateFlyToGimmick();  // 0x80546B88, name descriptive: action mode 6, flies to the gimmick
     void UpdateNearGimmick();  // 0x8054746C, name descriptive: lets the player use the nearest gimmick
 
-    int mUnk14B0;                   // +0x14B0
-    int mUnk14B4;                   // +0x14B4
+    int mUnk14B0;                   // +0x14B0, only set by the constructor
+    int mUnk14B4;                   // +0x14B4, only cleared
     atn::EffFile mStartEff;         // +0x14B8, "ef_uc069.eff"
-    atn::EffFile mUnk14C4;          // +0x14C4, "gm005_009a_01.eff"
+    atn::EffFile mFlyEff;           // +0x14C4, "gm005_009a_01.eff"
     atn::EfpFile mGimmickEfp;       // +0x14D0, "ef_uc068.efp"
     GimmickCommon* mActionGimmick;  // +0x14DC, gimmick used by the action (0x80546F18)
-    int mUnk14E0;                   // +0x14E0
-    int mUnk14E4;                   // +0x14E4
+    int mExplodeState;              // +0x14E0, 1: counts down, 2: exploded
+    int mUnk14E4;                   // +0x14E4, never read
     int mCountDownFrame;            // +0x14E8, frames of the count down, 60 at the end
     float mRestoreHP;               // +0x14EC, HP after it has come back
     int mFlyFrame;                  // +0x14F0, frames in the air
-    unsigned char mUnk14F4[4];      // +0x14F4, unknown
+    unsigned char mUnk14F4[4];      // +0x14F4, never used
     int mWasPlayerHide;             // +0x14F8, mHide of the player in the last frame
     int mWasGimmickUsable;          // +0x14FC, the gimmick could be used in the last frame
 };

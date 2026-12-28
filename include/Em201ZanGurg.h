@@ -56,11 +56,11 @@ public:
 
     atn::LH_Binary mParamFile;          // +0x14B0, constructed at 0x8026296C
     CharaTask* mTarget;                 // +0x14B8, 0x8026298C
-    int mUnk14BC;                       // +0x14BC, 0x80262990
-    int mUnk14C0;                       // +0x14C0, 0x80262994
+    int mUnk14BC;                       // +0x14BC, 0x80262990, only set by the constructor
+    int mUnk14C0;                       // +0x14C0, 0x80262994, never read
     int mUnk14C4;                       // +0x14C4, 0x80262998
-    int mUnk14C8;                       // +0x14C8, 0x8026299C
-    unsigned char mUnk14CC[0x200];      // +0x14CC, unknown
+    int mUnk14C8;                       // +0x14C8, 0x8026299C, only set by the constructor
+    unsigned char mUnk14CC[0x200];      // +0x14CC, never used
     int mAIType;                        // +0x16CC, "AIType" of the parameter file
     int mCounterCount;                  // +0x16D0, number of counters (0x80264D70)
     int mAttackSkillId;                 // +0x16D4, "AttackSkillId" of the parameter file

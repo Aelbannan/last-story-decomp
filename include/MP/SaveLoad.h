@@ -33,7 +33,7 @@ public:
         Request(RequestType type, void* buffer, int size) : mType(type), mUnk04(type), mBuffer(buffer), mSize(size) {}
 
         RequestType mType;   // +0x00
-        RequestType mUnk04;  // +0x04, set to the same value as the type, never read here
+        RequestType mUnk04;  // +0x04, set to the same value as the type; only set by the constructor
         void* mBuffer;       // +0x08
         int mSize;           // +0x0C, the slot for REQUEST_SAVE_SLOT
     };
@@ -60,7 +60,7 @@ public:
     atn::static_deque<Request, 48> mRequests;         // +0x64
     int mState;                                       // +0x36C, State
     int mLastError;                                   // +0x370, last error, 0 for none
-    unsigned char mUnk374[0x4];                       // +0x374, unknown
+    unsigned char mUnk374[0x4];                       // +0x374, never used
 };
 
 }  // namespace MP

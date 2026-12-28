@@ -56,8 +56,8 @@ private:
     int mPrevState;                                   // +0x98
     int mUnk9C;                                       // +0x9C, never used
     int mSkip;                                        // +0xA0, skips one LoopExecute
-    int mUnkA4;                                       // +0xA4, only cleared
-    int mUnkA8;                                       // +0xA8, only cleared
+    int mUnkA4;                                       // +0xA4, only set by the constructor
+    int mUnkA8;                                       // +0xA8, only set by the constructor
     int mCursor;                                      // +0xAC
     float mScrollTimer;                               // +0xB0, moves a text that is too long
     int mUnkB4;                                       // +0xB4, never used

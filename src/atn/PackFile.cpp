@@ -16,15 +16,15 @@ namespace {
 // Head of the directory tree. The directories, the offsets of the directory names, those of the file names and the names
 // follow. The names are descriptive.
 struct DirectoryHeader {
-    int mUnk00;     // +0x00
-    int mUnk04;     // +0x04
+    int mUnk00;     // +0x00, never used
+    int mUnk04;     // +0x04, never used
     int mDirCount;   // +0x08
     int mFileCount;  // +0x0C
 };
 
 struct Directory {
-    int mUnk00;      // +0x00
-    int mUnk04;      // +0x04
+    int mUnk00;      // +0x00, never used
+    int mUnk04;      // +0x04, never used
     int mFirstDir;   // +0x08
     int mDirCount;   // +0x0C
     int mFirstFile;  // +0x10

@@ -71,8 +71,8 @@ public:
     float mBlinkCloseFrame;                              // +0x68, frame at which the eyes are closed
     float mBlinkTotalFrame;                              // +0x6C
     float mBlinkRate;                                    // +0x70
-    float mUnk74;                                        // +0x74
-    unsigned char mUnk78;                                // +0x78
+    float mUnk74;                                        // +0x74, never read
+    unsigned char mHoldBlink;                            // +0x78, the eyes stay closed between the two movements
     float mHeadWeight;                                   // +0x7C, weight of the nodes neck and head
 };
 

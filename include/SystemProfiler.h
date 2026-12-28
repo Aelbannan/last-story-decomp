@@ -49,7 +49,7 @@ public:
     unsigned int mMem1Used;      // +0x88, used bytes of MEM1
     unsigned int mMem2Used;      // +0x8C, used bytes of MEM2
     unsigned int mOverflowUsed;  // +0x90, used bytes of the spare heap
-    int mUnk94;                  // +0x94, no access is known
+    int mUnk94;                  // +0x94, never used
 };
 
 extern SystemProfiler* gSystemProfiler;

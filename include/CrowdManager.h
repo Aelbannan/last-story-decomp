@@ -43,7 +43,7 @@ private:
     int mTpcSize;                         // +0x74, debug label "TpcSize", number of other NPCs
     int mIsFirst;                         // +0x78, 1
     atn::SimpleArray<CrowdType>* mTypes;  // +0x7C, owned by the scene
-    int mUnk80;                           // +0x80
+    int mUnk80;                           // +0x80, only set by the constructor
     atn::SimpleArray<unsigned int> mTypeNums;      // +0x84, one for every type
     int mDebug;                           // +0x8C, debug label "Debug"
     atn::MindowsScopePtr mFolder;         // +0x90

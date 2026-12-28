@@ -38,15 +38,15 @@ struct SkillGrowth;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class GameUI : public atn::Task {
 public:
-    // Button help of an action, sizeof 0x1C. Built and copied at 0x802ADCDC.
-    struct Unk764 {
+    // Button help of an action, sizeof 0x1C. Built and copied at 0x802ADCDC. The type name is descriptive.
+    struct ButtonHelp {
         // Inlined at 0x8045EE20 and 0x802C5FD0.
-        Unk764() : mAction(-1), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
-        Unk764(int action, int gimmickAction) : mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {
+        ButtonHelp() : mAction(-1), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
+        ButtonHelp(int action, int gimmickAction) : mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {
             mAction = action;
             mGimmickAction = gimmickAction;
         }
-        explicit Unk764(int action)  // inlined in 0x800E4278
+        explicit ButtonHelp(int action)  // inlined in 0x800E4278
             : mAction(action), mGimmickAction(-1), mItemNum(-1), mTarget(0), mItem(0), mUnk14(0), mReactionIndex(0) {}
 
         // Inlined in 0x803E3384; the name is descriptive.
@@ -164,14 +164,14 @@ public:
 
     // RSO, sizeof 0x20.
     struct AccessPoint {
-        AccessPoint() : mType(0), mPosition(0.0f, 0.0f, 0.0f), mUnk14(0), mIsFar(0), mAlpha(0.0f) {}
+        AccessPoint() : mType(0), mPosition(0.0f, 0.0f, 0.0f), mIsSelected(0), mIsFar(0), mAlpha(0.0f) {}
 
         // Inlined in 0x803CF74C; the name is descriptive.
         void Clear() {
             mType = 0;
             mChara = 0;
             mPosition = atn::constant::VEC3_ZERO;
-            mUnk14 = 0;
+            mIsSelected = 0;
             mIsFar = 0;
             mAlpha = 0.0f;
         }
@@ -179,7 +179,7 @@ public:
         int mType;               // +0x00
         atn::Vector3 mPosition;  // +0x04
         CharaTask* mChara;       // +0x10
-        int mUnk14;              // +0x14, the player's action starts it, comes before the others
+        int mIsSelected;         // +0x14, the player's action starts it, comes before the others
         int mIsFar;              // +0x18, far away
         float mAlpha;            // +0x1C, alpha
     };
@@ -198,13 +198,13 @@ public:
 
     // Effect between two characters on the tactics screen. RSO, sizeof 0x7C.
     struct TacViewEffParent {
-        TacViewEffParent() : mUnk78(0.0f) {}
+        TacViewEffParent() : mMoveRate(0.0f) {}
 
         atn::Matrix3x4 mStart;  // +0x00
         atn::Matrix3x4 mEnd;    // +0x30
-        atn::Vector3 mUnk60;    // +0x60
-        atn::Vector3 mUnk6C;    // +0x6C
-        float mUnk78;           // +0x78
+        atn::Vector3 mLastEnd;  // +0x60
+        atn::Vector3 mUnk6C;    // +0x6C, never used
+        float mMoveRate;        // +0x78, the end of the line moves from mLastEnd to its new place
     };
 
     // RSO, sizeof 0x0C.
@@ -227,7 +227,7 @@ public:
         const CharaTask* mChara;  // +0x00
         int mCount;               // +0x04
         int mMax;                 // +0x08
-        int mUnk0C;               // +0x0C
+        int mUnk0C;               // +0x0C, only set by the constructor
     };
 
     // RSO, sizeof 0x08.
@@ -342,7 +342,7 @@ public:
     void UpdateButtonHelp();                                             // 0x803E32EC, name descriptive, keeps the help of the last frame
     void ClearButtonHelp();                                              // 0x803E3384, name descriptive, takes over the button help and clears it
     // 0x803E3468, name descriptive: writes a button help.
-    void SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help, int a);
+    void SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int a);
     void OpenMessage(const GameMessage* message, int a, float time);     // 0x803E3BE8, name descriptive, opens the window for texts
     void AddAccessPoint(const AccessPoint& point);                       // 0x803E3C78, name descriptive, adds a mark
     void ClearReaction();                                                // 0x803E4100, name descriptive, clears the help of a reaction
@@ -413,7 +413,7 @@ public:
     atn::static_vector<EnemyHealPopup, 32> mEnemyHealPopups;  // +0x03F0
     atn::D2A_TaskInstance* mHp[8];                            // +0x0574
     atn::D2A_TaskInstance* mHpShine[8];                       // +0x0594
-    int mUnk5B4;                                              // +0x05B4, not used
+    int mUnk5B4;                                              // +0x05B4, never used
     atn::D2A_Task* mPlayerHp;                                 // +0x05B8, ui_hp
     atn::D3AnimeInstance* mHate[16][5];                       // +0x05BC
     atn::D2A_TaskInstance* mPointDown[6];                     // +0x06FC
@@ -428,15 +428,15 @@ public:
     atn::D2A_Task* mButtonROpen;                              // +0x073C
     atn::D2A_Task* mButtonRClose;                             // +0x0740
     atn::D2A_Task* mButtonArrow;                              // +0x0744
-    Unk764 mLastButtonRHelp;                                  // +0x0748, mButtonRHelp of the last frame
-    Unk764 mButtonRHelp;                                      // +0x0764, drawn with mButtonROpen (ui file of the R button)
-    Unk764 mButtonRCloseHelp;                                 // +0x0780, the help that disappears, drawn with mButtonRClose
-    Unk764 mReactionShineHelp;                                // +0x079C, drawn with mReactionShine
+    ButtonHelp mLastButtonRHelp;                              // +0x0748, mButtonRHelp of the last frame
+    ButtonHelp mButtonRHelp;                                  // +0x0764, drawn with mButtonROpen (ui file of the R button)
+    ButtonHelp mButtonRCloseHelp;                             // +0x0780, the help that disappears, drawn with mButtonRClose
+    ButtonHelp mReactionShineHelp;                            // +0x079C, drawn with mReactionShine
     atn::D2A_Task* mButtonLOpen;                              // +0x07B8
     atn::D2A_Task* mButtonLClose;                             // +0x07BC
-    Unk764 mButtonLHelp;                                      // +0x07C0, drawn with mButtonLOpen
-    Unk764 mButtonLCloseHelp;                                 // +0x07DC, the help that disappears, drawn with mButtonLClose
-    Unk764 mLastButtonLHelp;                                  // +0x07F8, mButtonLHelp of the last frame
+    ButtonHelp mButtonLHelp;                                  // +0x07C0, drawn with mButtonLOpen
+    ButtonHelp mButtonLCloseHelp;                             // +0x07DC, the help that disappears, drawn with mButtonLClose
+    ButtonHelp mLastButtonLHelp;                              // +0x07F8, mButtonLHelp of the last frame
     atn::D2A_Task* mReactionOpen[2];                          // +0x0814
     atn::D2A_Task* mReactionLoop[2];                          // +0x081C
     atn::D2A_Task* mReactionShine[2];                         // +0x0824
@@ -495,7 +495,7 @@ public:
     atn::D2A_TaskInstanceFBig* mOverlookInfo[32];                        // +0x0F14
     CharaTask* mOverlookCharas[32];                           // +0x0F94, the characters of mOverlookInfo
     int mOverlookOrder[32];                                   // +0x1014, order of the next frame
-    float mUnk1094[8];                                        // +0x1094
+    float mUnk1094[8];                                        // +0x1094, only cleared
     atn::D2A_TaskInstance* mOverlookSkill[8];                 // +0x10B4
     SkillEffect* mOverlookEffects[8];                         // +0x10D4, the skill effects of mOverlookSkill
     atn::D2A_Task* mCursor;                                   // +0x10F4
@@ -575,12 +575,12 @@ public:
     atn::Color mFrFreezeB;                                    // +0x26F8
     atn::Color mFrForestB;                                    // +0x2708
     atn::Color mFrHolyB;                                      // +0x2718
-    atn::Color mUnk2728;                                      // +0x2728, colours of DrawCountDown
-    atn::Color mUnk2738;                                      // +0x2738
-    atn::Color mUnk2748;                                      // +0x2748
-    atn::Color mUnk2758;                                      // +0x2758
-    atn::Color mUnk2768;                                      // +0x2768
-    atn::Color mUnk2778;                                      // +0x2778
+    atn::Color mCountDownColor0;                              // +0x2728, colours of DrawCountDown, by its type
+    atn::Color mCountDownColor1;                              // +0x2738
+    atn::Color mCountDownColor2;                              // +0x2748
+    atn::Color mCountDownColor3;                              // +0x2758
+    atn::Color mCountDownColor2Alt;                           // +0x2768
+    atn::Color mCountDownColor4;                              // +0x2778
     atn::static_vector<CharaSortParam, 32> mCharaSortParams;  // +0x2788
     atn::Color mOnCursor;                                     // +0x288C, debug label "OnCursor"
     atn::Color mOnCursorShadow;                               // +0x289C, debug label "OnCursorShadow"

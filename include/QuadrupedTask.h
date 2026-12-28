@@ -41,28 +41,28 @@ private:
     void CalcBattleMove(float* speed, atn::Vector3* rotation);  // 0x80569664, name descriptive
     void CalcAttackMove(float* speed, atn::Vector3* rotation);  // 0x8056A040, name descriptive
 
-    float mUnk14B0;                  // +0x14B0
+    float mUnk14B0;                  // +0x14B0, only set by the constructor
     float mBodyTurn;                 // +0x14B4, turn of the waist about y, limited per frame (0x80566CF8, 0x805688D0)
-    float mUnk14B8;                  // +0x14B8
-    int mUnk14BC[4];                 // +0x14BC, never written by the constructor and no access seen
+    float mUnk14B8;                  // +0x14B8, only set by the constructor
+    int mUnk14BC[4];                 // +0x14BC, never used
     float mHandHeight;               // +0x14CC, height of a hand node above node mReferenceNodeNo (0x80566560)
-    int mUnk14D0[10];                // +0x14D0, never written by the constructor and no access seen
-    float mUnk14F8;                  // +0x14F8
-    float mUnk14FC;                  // +0x14FC
+    int mUnk14D0[10];                // +0x14D0, never used
+    float mUnk14F8;                  // +0x14F8, only cleared
+    float mUnk14FC;                  // +0x14FC, only cleared
     float mTargetDistance;           // +0x1500, distance kept from the target (0x80569664)
-    float mUnk1504;                  // +0x1504
-    float mUnk1508;                  // +0x1508
+    float mUnk1504;                  // +0x1504, only cleared
+    float mUnk1508;                  // +0x1508, only cleared
     int mWaitFrameMin;               // +0x150C, least frames of a wait (0x80567428)
     int mWaitFrameRand;              // +0x1510, the wait is longer by rand() % this (0x80567428)
-    int mUnk1514;                    // +0x1514
-    int mUnk1518;                    // +0x1518
-    float mUnk151C;                  // +0x151C
-    float mUnk1520;                  // +0x1520
-    float mUnk1524;                  // +0x1524
-    float mUnk1528;                  // +0x1528
-    float mUnk152C;                  // +0x152C
-    float mUnk1530;                  // +0x1530
-    int mUnk1534[11];                // +0x1534, never written by the constructor and no access seen
+    int mUnk1514;                    // +0x1514, only cleared
+    int mUnk1518;                    // +0x1518, only cleared
+    float mUnk151C;                  // +0x151C, never read
+    float mUnk1520;                  // +0x1520, never read
+    float mUnk1524;                  // +0x1524, never read
+    float mUnk1528;                  // +0x1528, never read
+    float mUnk152C;                  // +0x152C, never read
+    float mUnk1530;                  // +0x1530, never read
+    int mUnk1534[11];                // +0x1534, never used
     atn::MindowsScopePtr mFolder;    // +0x1560, debug folder "Quadruped"
     int mDebugDisp;                  // +0x1564, set to 0 by the constructor and no other access; the text "DebugDisp"
 };

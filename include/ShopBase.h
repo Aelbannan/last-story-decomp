@@ -39,10 +39,10 @@ public:
         STATE_SELL_COUNT = 6
     };
 
-    // Item that needs another one, sizeof 0x8. Added by 0x805849EC, no reader is known.
-    struct Unk25B30 {
+    // Item that needs another one, sizeof 0x8. Added by 0x805849EC, no reader is known. The type name is descriptive.
+    struct BoughtItem {
         int mItemId;  // +0x00, id of the item that was bought
-        int mUnk04;  // +0x04, UnkFC::mUnk5C
+        int mUnk04;  // +0x04, ShopItem::mUnk5C, never read
     };
 
     // What the lines of the lists begin with, sizeof 0x48. A type of its own is inferred from the copies in the sort of
@@ -52,31 +52,31 @@ public:
 
         int mItemId;        // +0x00
         int mPrice;         // +0x04
-        wchar_t mName[32];  // +0x08, only filled from the .csv (UnkFC)
+        wchar_t mName[32];  // +0x08, only filled from the .csv (ShopItem)
     };
 
-    // Item that the shop sells, one line of its .csv. sizeof 0x64.
-    struct UnkFC : public ListItem {
-        UnkFC() {
+    // Item that the shop sells, one line of its .csv. sizeof 0x64. The type name is descriptive.
+    struct ShopItem : public ListItem {
+        ShopItem() {
             mPriceRate = 1.0f;
             mUnk4C = 0;
             mUnk50 = 100;
             mIsKnown = 1;
-            mUnk5C = 0;
+            mNewMarkNo = 0;
             mCanBuy = 1;
         }
 
         float mPriceRate;  // +0x48, factor of the price
-        int mUnk4C;    // +0x4C
-        int mUnk50;    // +0x50, 100
-        int mIsKnown;  // +0x54, 1: a weapon always succeeds (Inventory::AddItem)
-        int mNum;      // +0x58, how many are sold together
-        int mUnk5C;    // +0x5C
-        int mCanBuy;   // +0x60, 0: message 5 instead of the sale
+        int mUnk4C;      // +0x4C, only cleared
+        int mUnk50;      // +0x50, 100, never read
+        int mIsKnown;    // +0x54, 1: a weapon always succeeds (Inventory::AddItem)
+        int mNum;        // +0x58, how many are sold together
+        int mNewMarkNo;  // +0x5C, copied to the list of the bought items
+        int mCanBuy;     // +0x60, 0: message 5 instead of the sale
     };
 
-    // Item of the player that can be sold. sizeof 0x5C.
-    struct Unk3300 : public ListItem {
+    // Item of the player that can be sold. sizeof 0x5C. The type name is descriptive.
+    struct OwnedItem : public ListItem {
         int mIsOwned;            // +0x48, 1: the item is in the inventory, 0: a lost weapon (Inventory::GetLostItemId)
         int mLostIndex;          // +0x4C, index of the lost weapon, else -1
         int mCanSell;            // +0x50, 0: it cannot be sold (0x80211648)
@@ -123,10 +123,10 @@ public:
     void MoveScrollBar(atn::D2A_Task* base, int scroll, int num, int rowNum);  // 0x80584754, name descriptive: scroll bar
     void MoveCursor(int loop);                       // 0x805847F0, name descriptive: moves mCursor
     void MoveListCursorScroll(int loop);             // 0x8058480C, name descriptive: the same with scrolling
-    int CheckBuy(UnkFC* item);                 // 0x80584830, name descriptive: message why it cannot be bought, or 0
-    int GetBuyNumMax(UnkFC* item);             // 0x805848E4, name descriptive: how many can be bought, at least 1
-    void BuyItem(UnkFC* item, int num);        // 0x805849EC, name descriptive: buys
-    void SellItem(Unk3300* item, int num);     // 0x80584D7C, name descriptive: sells
+    int CheckBuy(ShopItem* item);              // 0x80584830, name descriptive: message why it cannot be bought, or 0
+    int GetBuyNumMax(ShopItem* item);          // 0x805848E4, name descriptive: how many can be bought, at least 1
+    void BuyItem(ShopItem* item, int num);     // 0x805849EC, name descriptive: buys
+    void SellItem(OwnedItem* item, int num);   // 0x80584D7C, name descriptive: sells
     // 0x80584DDC, name descriptive: price at which the shop buys an item. The factors are for all, for normal items and for items of the
     // market; isOwned: 0 for a lost weapon.
     int GetSellPrice(const db::Item* item, int isOwned, float rate, float itemRate, float marketRate);
@@ -152,44 +152,44 @@ public:
     atn::D2A_Task* mMaterialContent2;              // +0x90, /data/d2anime/shop_material_content2.d2a
     atn::D2A_Task* mMaterialContent3;              // +0x94, /data/d2anime/shop_material_content3.d2a
     atn::D2A_TaskInstanceBase<32, 8>* mSkillList[2];  // +0x98, loop to 2 at 0x8057F558: file shop_upgrade_skill_list.d2a
-    unsigned char mUnkA0[0x8];                     // +0xA0, unknown
+    unsigned char mUnkA0[0x8];                     // +0xA0, never used
     atn::D2A_Task* mMaterialListBase;              // +0xA8, /data/d2anime/shop_material_list_base.d2a
     atn::D2A_TaskInstanceBase<32, 8>* mMaterialList[10];  // +0xAC, loop to 10 at 0x8057F5B4: file shop_material_list.d2a
-    atn::D2A_Task* mMaterialContent;               // +0xD4, /data/d2anime/shop_material_content.d2a
-    atn::D2A_Task* mMaterialNoitem;                // +0xD8, /data/d2anime/shop_material_noitem.d2a
-    int mSellCursor;                               // +0xDC, 0x8057F324: cursor in mSellItems
-    int mSellTop;                                  // +0xE0, 0x8057F328: first visible line of mSellItems
-    int mState;                                    // +0xE4, 0x8057F32C, the state
-    int mLastState;                                // +0xE8, 0x8058BBD0, the state before
-    int mOpenStep;                                 // +0xEC, 0x8057F330: step of UpdateOpen
-    int mUnkF0;                                    // +0xF0, 0x8057F334
-    int mCloseStep;                                // +0xF4, step of UpdateClose
-    atn::static_vector<UnkFC, 128> mShopItems;     // +0xF8, count and elements of 0x64 bytes: the items that the shop sells
-    atn::static_vector<Unk3300, 1536> mSellItems;  // +0x32FC, count and elements of 0x5C bytes: the items that the player can sell
-    int mCategory;                                 // +0x25B00, 0x8057F44C: category of the list
-    int mCursor;                                   // +0x25B04, 0x8057F3C0: cursor of the list
-    int mItemNum;                                  // +0x25B08, 0x8057F3D0: number of lines of the list
-    int mTop;                                      // +0x25B0C, 0x8057F3D8: first visible line
-    int mRowNum;                                   // +0x25B10, 0x8057F3DC: number of visible lines
-    int mIsCountShown;                             // +0x25B14, 0x8057F3E0: mMaterialCount is shown
-    int mCountRow;                                 // +0x25B18, 0x8057F3E4: line of mMaterialCount
-    int mCountFrame;                               // +0x25B1C, 0x8057F3E8: frames of mMaterialCount
-    int mCountDirection;                           // +0x25B20, 0x8057F3EC: direction of the last change of mCount
-    int mCount;                                    // +0x25B24, 0x8057F3F0: chosen number
-    int mCountMax;                                 // +0x25B28, 0x8057F3F4: largest number
-    atn::D2A_Task* mMaterialCount;                 // +0x25B2C, /data/d2anime/shop_material_count.d2a
-    std::vector<Unk25B30> mUnk25B30;               // +0x25B30, destroyed at 0x8057F838, element type unknown
-    int mIsTownOpened;                             // +0x25B3C, 0x8057F404: the shop has opened the pictures of the town
-    int mIsActive;                                 // +0x25B40, 0x8057F408: 0 once the player leaves the shop
-    atn::MotionSetRefHolder mPreload;              // +0x25B44, set by 0x80470364, released by 0x80470528
-    atn::MindowsScopePtr mMindowsFolder;           // +0x25B48, destroyed at 0x8057F7F4: folder of the debug menu
-    int mGameChapter;                              // +0x25B4C, debug label "gameChapter"
-    int mDisableAppraise;                          // +0x25B50, debug label "disableAppraise"
-    int mDisableChapter;                           // +0x25B54, debug label "disableChapter"
-    int mDisableGlobalFlag;                        // +0x25B58, debug label "disableGlobalFlag"
-    int mUnk25B5C;                                 // +0x25B5C, 0x8057F424
-    int mUnk25B60;                                 // +0x25B60, 0x8057F428
-    int mUnk25B64;                                 // +0x25B64, 0x8057F42C
+    atn::D2A_Task* mMaterialContent;                 // +0xD4, /data/d2anime/shop_material_content.d2a
+    atn::D2A_Task* mMaterialNoitem;                  // +0xD8, /data/d2anime/shop_material_noitem.d2a
+    int mSellCursor;                                 // +0xDC, 0x8057F324: cursor in mSellItems
+    int mSellTop;                                    // +0xE0, 0x8057F328: first visible line of mSellItems
+    int mState;                                      // +0xE4, 0x8057F32C, the state
+    int mLastState;                                  // +0xE8, 0x8058BBD0, the state before
+    int mOpenStep;                                   // +0xEC, 0x8057F330: step of UpdateOpen
+    int mUnkF0;                                      // +0xF0, 0x8057F334, only cleared
+    int mCloseStep;                                  // +0xF4, step of UpdateClose
+    atn::static_vector<ShopItem, 128> mShopItems;    // +0xF8, count and elements of 0x64 bytes: the items that the shop sells
+    atn::static_vector<OwnedItem, 1536> mSellItems;  // +0x32FC, count and elements of 0x5C bytes: the items that the player can sell
+    int mCategory;                                   // +0x25B00, 0x8057F44C: category of the list
+    int mCursor;                                     // +0x25B04, 0x8057F3C0: cursor of the list
+    int mItemNum;                                    // +0x25B08, 0x8057F3D0: number of lines of the list
+    int mTop;                                        // +0x25B0C, 0x8057F3D8: first visible line
+    int mRowNum;                                     // +0x25B10, 0x8057F3DC: number of visible lines
+    int mIsCountShown;                               // +0x25B14, 0x8057F3E0: mMaterialCount is shown
+    int mCountRow;                                   // +0x25B18, 0x8057F3E4: line of mMaterialCount
+    int mCountFrame;                                 // +0x25B1C, 0x8057F3E8: frames of mMaterialCount
+    int mCountDirection;                             // +0x25B20, 0x8057F3EC: direction of the last change of mCount
+    int mCount;                                      // +0x25B24, 0x8057F3F0: chosen number
+    int mCountMax;                                   // +0x25B28, 0x8057F3F4: largest number
+    atn::D2A_Task* mMaterialCount;                   // +0x25B2C, /data/d2anime/shop_material_count.d2a
+    std::vector<BoughtItem> mBoughtItems;            // +0x25B30, destroyed at 0x8057F838, element type unknown
+    int mIsTownOpened;                               // +0x25B3C, 0x8057F404: the shop has opened the pictures of the town
+    int mIsActive;                                   // +0x25B40, 0x8057F408: 0 once the player leaves the shop
+    atn::MotionSetRefHolder mPreload;                // +0x25B44, set by 0x80470364, released by 0x80470528
+    atn::MindowsScopePtr mMindowsFolder;             // +0x25B48, destroyed at 0x8057F7F4: folder of the debug menu
+    int mGameChapter;                                // +0x25B4C, debug label "gameChapter"
+    int mDisableAppraise;                            // +0x25B50, debug label "disableAppraise"
+    int mDisableChapter;                             // +0x25B54, debug label "disableChapter"
+    int mDisableGlobalFlag;                          // +0x25B58, debug label "disableGlobalFlag"
+    int mUnk25B5C;                                   // +0x25B5C, 0x8057F424, only set by the constructor
+    int mUnk25B60;                                   // +0x25B60, 0x8057F428, only set by the constructor
+    int mUnk25B64;                                   // +0x25B64, 0x8057F42C, only set by the constructor
 };
 
 // Hide a layout and set it back to the first frame. Whether they are static members is unknown.

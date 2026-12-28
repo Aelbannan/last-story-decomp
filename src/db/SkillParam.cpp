@@ -59,7 +59,7 @@ void LoadSkillParam() {
         }
         skill.mBaseSkillId = atoi(csv.GetNextCell());
         skill.mUnkCC = atoi(csv.GetNextCell());
-        skill.mEffect.mUnk5C = atoi(csv.GetNextCell());
+        skill.mEffect.mNextSkillId = atoi(csv.GetNextCell());
         skill.mEffect.mExplodeDelay = atoi(csv.GetNextCell());
         csv.GetNextCell();
         index++;

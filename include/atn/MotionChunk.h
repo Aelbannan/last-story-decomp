@@ -7,7 +7,7 @@ namespace atn {
 // One value of a node over the time, sizeof 0xC (element stride in 0x800A0610).
 // Member names without a source in their comment are descriptive.
 struct MotionCurve {
-    unsigned short mUnk00;  // +0x00
+    unsigned short mUnk00;  // +0x00, never used
     unsigned short mType;   // +0x02: 0 constant, 3 linear keys, 4 one value for each frame, others with tangents
     unsigned short mCount;  // +0x04
     unsigned short mScale;  // +0x06: scale of the quantised values
@@ -26,7 +26,7 @@ struct MotionNode {
     // Inlined in 0x804707D4 and 0x800A0610. The name is descriptive, the unsigned index is proven by 0x804707D4.
     MotionCurve* GetCurve(unsigned int index) const { return &mCurves[index]; }
 
-    unsigned char mUnk00[0x10];  // +0x00
+    unsigned char mUnk00[0x10];  // +0x00, never used
     const char* mName;           // +0x10
     unsigned int mNameCrc;       // +0x14
     int mFlags;                  // +0x18
@@ -36,7 +36,7 @@ struct MotionNode {
 // Content of a motion file, returned by LH_Motion (0x80476884). Only the members used so far are listed.
 class MotionChunk {
 public:
-    unsigned char mUnk00[0x10];  // +0x00
+    unsigned char mUnk00[0x10];  // +0x00, never used
     float mLastFrame;            // +0x10
     int mNodeCount;              // +0x14
     MotionNode** mNodes;         // +0x18

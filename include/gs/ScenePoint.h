@@ -95,7 +95,7 @@ struct HidePointConnectCenter : public HidePointConnect {
 struct InteractionPoint : public BaseLocation {
     int mNumber;                // +0x10, number in the file
     int mKind;                  // +0x14
-    int mUnk18;                 // +0x18
+    int mCliffhangKind;         // +0x18
     PointCondition mCondition;  // +0x1C
     int mEnable;                // +0x2C, 0 if the point cannot be used
 };
@@ -196,7 +196,7 @@ struct BgmBox : public BaseLocation {
 template <typename T>
 struct PointGroup : public BaseLocation {
     T* mPoints[32];  // +0x10, the points that exist, then 0
-    T* mUnk90;       // +0x90
+    T* mUnk90;       // +0x90, never read
 };
 
 // Characters that belong together, sections "EnemyGroup" and "FriendGroup". sizeof 0xA0.

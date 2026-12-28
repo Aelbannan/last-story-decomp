@@ -123,7 +123,7 @@ void Em315Coffin::LoopExecute() {
         mRayAttack.Update();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mInactive) {
         Update();
     }
     if (mActionMode != 9) {
@@ -264,7 +264,7 @@ void Em315Coffin::UpdateActionMode() {
         UpdateAction();
         break;
     case 7:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() < 1.2f * (1.2f * (mAiParam->mBattleMoveRange * mAiParam->mBattleMoveRange))) {
                 SetActionMode(8);
             } else {
@@ -296,13 +296,13 @@ void Em315Coffin::UpdateActionMode() {
         UpdateAction();
         break;
     case 9:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             SetActionMode(8);
         }
         UpdateAction();
         break;
     case 10:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             SetActionMode(8);
         }
         UpdateAction();
@@ -314,14 +314,14 @@ void Em315Coffin::UpdateActionMode() {
         UpdateAction();
         break;
     case 13:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             SetActionMode(6);
         }
         UpdateAction();
         break;
     case ACTION_MODE_DEAD:
         UpdateDead();
-        if (!mAction.mUnk10_80) {
+        if (!mAction.mIsEnd) {
             UpdateAction();
         }
         break;
@@ -339,7 +339,7 @@ void Em315Coffin::UpdateAction() {
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
         case 6:
-            mAction.mUnk10_80 = 1;
+            mAction.mIsEnd = 1;
             break;
         case 7: {
             mAIData.mPointMove.Update();
@@ -349,7 +349,7 @@ void Em315Coffin::UpdateAction() {
                 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
             }
             if (mAIData.mPointMove.IsStopped()) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         }
@@ -417,7 +417,7 @@ void Em315Coffin::UpdateAction() {
                     mJumpEnd.y = entry.mContact.y;
                 }
                 if (mJumpEnd.y - mPosition.y >= 35.0f) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 } else {
                     atn::Vector3 direction = mJumpEnd - hips;
                     mJumpRotation = atn::GetRotationFromDirection(direction);
@@ -441,7 +441,7 @@ void Em315Coffin::UpdateAction() {
                     mAction.mState++;
                 }
                 if (mModel.GetMotionNo(0) != 322) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
             } else {
                 if (frame >= 43.0f) {
@@ -450,7 +450,7 @@ void Em315Coffin::UpdateAction() {
                     mModel.SetMotionSpeed(0, 0.1f);
                 }
                 if (frame >= mModel.GetMotionEndFrame(0) || mModel.GetMotionNo(0) != 322) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
             }
             return;
@@ -483,7 +483,7 @@ void Em315Coffin::UpdateAction() {
                         atn::EffectManager::GetInstance()->GroupClear(this, 0, 1);
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                     mAIData.mTarget->RemoveAttacker(this);
                 }
             }
@@ -496,7 +496,7 @@ void Em315Coffin::UpdateAction() {
                 rotation = atn::GetRotationFromDirection(direction.GetNormalize());
             }
             if (mAIData.mPointMove.IsStopped()) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         }
@@ -505,7 +505,7 @@ void Em315Coffin::UpdateAction() {
         case 13: {
             float frame = mModel.GetMotionFrame(0);
             if (frame >= mModel.GetMotionEndFrame(0)) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         }
@@ -517,7 +517,7 @@ void Em315Coffin::UpdateAction() {
                 atn::EffectManager::GetInstance()->PlayEfp(mCm007Efp, 0, mPosition, mRotation, 3.0f);
                 atn::EffectManager::GetInstance()->fn_8031564C(0);
                 atn::SE::Play("SE_BTCOM_023", mPosition, 1.0f, 0, -1);
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         }

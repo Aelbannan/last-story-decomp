@@ -56,22 +56,22 @@ public:
     atn::static_vector<const gs::WarpPoint*, 8> mHomePoints;  // +0x14F4, 0x802EE670, "HomePoint" in the file
     const gs::WarpPoint* mHomePoint;        // +0x1518, 0x802EE674, home point the beast goes back to
     atn::MindowsScopePtr mMindows;             // +0x151C, destroyed at 0x802EE7FC
-    int mUnk1520;                              // +0x1520, 0x802EE67C, possibly the folder returned by CreateFolder
+    int mUnk1520;                              // +0x1520, 0x802EE67C, possibly the folder returned by CreateFolder; only set by the constructor
     int mRidePlayer;                           // +0x1524, 0x802EE680
     int mReride;                               // +0x1528, 0x802EE684
     CharaTask* mRidingPlayer;                  // +0x152C, 0x802EE6C4, player that rides the beast
     atn::Matrix3x4* mSeatMatrix;               // +0x1530, 0x802EE688, matrix of the node "seatpoint"
-    int mUnk1534;                              // +0x1534, 0x802EE68C
-    int mUnk1538;                              // +0x1538, 0x802EE690
+    int mUnk1534;                              // +0x1534, 0x802EE68C, only set by the constructor
+    int mUnk1538;                              // +0x1538, 0x802EE690, only set by the constructor
     int mUnk153C;                              // +0x153C, 0x802EE694
     int mAttackHitId;                          // +0x1540, 0x802EE698
     int mAttackHitIdTimer;                     // +0x1544, 0x802EE69C
-    int mUnk1548;                              // +0x1548, 0x802EE6A0
-    int mUnk154C;                              // +0x154C, 0x802EE6A4
-    int mUnk1550;                              // +0x1550, 0x802EE6A8
-    int mUnk1554;                              // +0x1554, 0x802EE6AC
-    int mUnk1558;                              // +0x1558, 0x802EE6B0
-    int mUnk155C;                              // +0x155C, 0x802EE6B4
+    int mHitsRider;                            // +0x1548, 0x802EE6A0: the rider is hit instead of the beast
+    int mIsFast;                               // +0x154C, 0x802EE6A4: the button for more speed is held
+    int mNoRiderTime;                          // +0x1550, 0x802EE6A8: frames until it is an enemy again when nobody rides it
+    int mPlayerHitRest;                        // +0x1554, 0x802EE6AC: hits that the riding player can take at full speed
+    int mRiderHitRest;                         // +0x1558, 0x802EE6B0: hits that mRider can take; at 0 action 17 follows
+    int mNoTargetTime;                         // +0x155C, 0x802EE6B4: frames until the ride ends without a target
     float mMoveLength;                         // +0x1560, 0x802EE6B8
     // +0x1564: tail padding or an unused member
 };

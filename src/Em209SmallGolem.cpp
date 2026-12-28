@@ -146,7 +146,7 @@ void Em209SmallGolem::LoopExecute() {
             StartRevive(0);
         } else if (distance < 50.0f && player->IsNormalMode(0) && player->mCtrlMode != CONTROL_MODE_PROGRAM) {
             if (GameUI::instance_ != 0) {
-                GameUI::instance_->mButtonRHelp = GameUI::Unk764(6, 20);
+                GameUI::instance_->mButtonRHelp = GameUI::ButtonHelp(6, 20);
             }
             if (Config::instance_->mKeyInput.Press(2)) {
                 StartRevive(player);
@@ -258,9 +258,9 @@ void Em209SmallGolem::Damaged(AttackInfo& info, int a) {
         info.mResult.mElement = -1;
         info.mResult.mDefeated = 0;
         info.mResult.mUnk1C_40 = 0;
-        info.mResult.mUnk1C_20 = 0;
+        info.mResult.mWeaponSPUsedUp = 0;
         info.mResult.mUnk1C_10 = 0;
-        info.mResult.mUnk18 = -1;
+        info.mResult.mAbsorbAttribute = -1;
         info.mResult.mKind = 3;
         info.mIsPopupShown = 0;
         return;

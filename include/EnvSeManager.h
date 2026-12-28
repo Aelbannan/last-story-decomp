@@ -48,7 +48,7 @@ struct EnvSeParam {
           mPosition(0.0f, 0.0f, 0.0f),
           mDistance(0.0f),
           mLpf(0.0f),
-          mUnk40(0),
+          mIsVoice(0),
           mUseFlag(0),
           mFlagIsGlobal(0),
           mFlagIndex(0),
@@ -65,7 +65,7 @@ struct EnvSeParam {
     atn::Vector3 mPosition;  // +0x2C, "Position"; where the sound is heard, updated by the line, sphere and box
     float mDistance;         // +0x38, "Distance"; the sound plays inside this radius (0x803610C4)
     float mLpf;              // +0x3C, "LPF"
-    int mUnk40;              // +0x40, 1: not played during events, uses the GameVoice (0x8036105C, 0x80360308)
+    int mIsVoice;            // +0x40, 1: not played during events, uses the GameVoice (0x8036105C, 0x80360308)
     int mUseFlag;            // +0x44, the sound depends on the game flag below (0x80360F60)
     int mFlagIsGlobal;       // +0x48, 1: GameTask::GetGlobalFlag, otherwise GetLocalFlag
     int mFlagIndex;          // +0x4C
@@ -75,7 +75,7 @@ struct EnvSeParam {
 // "EnvSeArea" entry of the csv file: a box with its own music, sizeof 0xA8 (constructor 0x8035FDE4, destructor
 // 0x8035E2A0, loaded by 0x80362FA4). It has no RTTI; the name is the tag in the file.
 struct EnvSeArea {
-    EnvSeArea() : mId(0), mSoundId(0), mParam(EnvSeParam::ENV_SE_TYPE_AREA), mActive(0), mReverbParamId(0), mUnkA0(1.0f) {}
+    EnvSeArea() : mId(0), mSoundId(0), mParam(EnvSeParam::ENV_SE_TYPE_AREA), mActive(0), mReverbParamId(0), mReverbArg(1.0f) {}
 
     void Load(atn::Csv* csv);                       // 0x80362FA4, name descriptive
     void CreateMindows(atn::MindowsFolder* parent);  // 0x80363108, name descriptive: folder in the debug menu
@@ -87,7 +87,7 @@ struct EnvSeArea {
     int mActive;                      // +0x5C, 0 if the game flag of mParam has another value (0x8035EA2C)
     atn::ColliBoxBound mBox;          // +0x60, half size, rotation about y and centre
     int mReverbParamId;               // +0x9C, "ReverbParamId"
-    float mUnkA0;                     // +0xA0, 1.0f
+    float mReverbArg;                 // +0xA0, 1.0f; ChangeReverb does not use it
     atn::MindowsScopePtr mMindows;    // +0xA4
 };
 
@@ -103,7 +103,7 @@ struct EnvSeConnection {
 // State of the area music, three copies (0x8035FF94 fills the last one). sizeof 0x40.
 struct EnvSeMusic {
     EnvSeMusic()
-        : mSoundId(0), mVolume(1.0f), mLpf(0.0f), mUnk2C(0), mReverbParamId(0), mUnk34(1.0f), mFrame(0), mCrossFade(1) {
+        : mSoundId(0), mVolume(1.0f), mLpf(0.0f), mUnk2C(0), mReverbParamId(0), mReverbArg(1.0f), mFrame(0), mCrossFade(1) {
         memset(mName, 0, sizeof(mName));
     }
 
@@ -111,9 +111,9 @@ struct EnvSeMusic {
     int mSoundId;           // +0x20
     float mVolume;          // +0x24
     float mLpf;             // +0x28
-    int mUnk2C;             // +0x2C
+    int mUnk2C;             // +0x2C, only set by the constructor
     int mReverbParamId;     // +0x30
-    float mUnk34;           // +0x34, copy of EnvSeArea::mUnkA0
+    float mReverbArg;       // +0x34, copy of EnvSeArea::mReverbArg
     int mFrame;             // +0x38, frames of the change
     int mCrossFade;         // +0x3C, start the new music while the old one ends
 };
@@ -161,9 +161,9 @@ public:
     void StopLoadingSe();                             // 0x80360B00, name descriptive: stops that sound
 
     // Inlined in 0x8036E494 and 0x8036E624; the name is descriptive.
-    void SetUnk06C(int a) {
-        mUnk070 = mUnk06C;
-        mUnk06C = a;
+    void SetAreaState(int a) {
+        mPrevAreaState = mAreaState;
+        mAreaState = a;
     }
 
     // Inlined in 0x8035FF94; the names are descriptive.
@@ -244,8 +244,8 @@ public:
     atn::SimpleArray<EnvSe> mSounds;              // +0x054
     atn::SimpleArray<EnvSeArea> mAreas;           // +0x05C
     atn::SimpleArray<EnvSeConnection> mLines;     // +0x064
-    int mUnk06C;                                  // +0x06C
-    int mUnk070;                                  // +0x070
+    int mAreaState;                               // +0x06C, UpdateArea chooses the music at 1; the menu sets 4
+    int mPrevAreaState;                           // +0x070, value before SetAreaState, never read
     int mMusicWaitFrame;                          // +0x074, frames until the area music is looked at again
     int mSoundStopFlags;                          // +0x078, no sound starts while this is set (0x80360EDC)
     int mMusicStopFlags;                          // +0x07C, reasons to stop all music

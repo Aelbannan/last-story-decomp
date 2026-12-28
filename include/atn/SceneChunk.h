@@ -12,7 +12,7 @@ struct CameraChunk {
     const char* mName;        // +0x10
     int mHasTarget;           // +0x14: 1 with a target and a roll, otherwise a rotation (0x80477A80)
     int mIsPerspective;       // +0x18: 1 for a perspective camera (0x80477B74)
-    int mUnk1C;               // +0x1C
+    int mUnk1C;               // +0x1C, never used
     MotionCurve mCurves[15];  // +0x20
 };
 
@@ -20,7 +20,7 @@ struct LightChunk {
     ChunkHeader mHeader;      // +0x00
     const char* mName;        // +0x10
     int mType;                // +0x14: Light::mType (0x800790AC)
-    int mUnk18[4];            // +0x18
+    int mUnk18[4];            // +0x18, never used
     MotionCurve mCurves[17];  // +0x28
 };
 
@@ -28,7 +28,7 @@ struct LightChunk {
 struct AmbientLightChunk {
     ChunkHeader mHeader;     // +0x00
     const char* mName;       // +0x10
-    int mUnk14;              // +0x14
+    int mUnk14;              // +0x14, never used
     MotionCurve mCurves[4];  // +0x18: red, green, blue and alpha from 0 to 255 (0x800C22FC)
 };
 

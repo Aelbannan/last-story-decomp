@@ -31,7 +31,7 @@ public:
     CharaTask* mOwner;                  // +0x00, owner of the commands
     int mMotionNo;                      // +0x04, last motion; never written by the constructor
     int mMotionSetNo;                   // +0x08, motion set with the largest weight; never written by the constructor
-    int mUnk0C;                         // +0x0C
+    int mUnk0C;                         // +0x0C, only set by the constructor
     bool mEnabled;                      // +0x10, initially 1; 0 stops everything
     bool mSeEnabled;                    // +0x11, initially 1; 0 switches the sounds off
     unsigned char mHasCommands;         // +0x12, initially 1; has the present motion commands

@@ -98,7 +98,7 @@ NewCampPartsMapSelect* NewCampPartsMapSelect::SetTask(NewCampTask* parent) {
 NewCampPartsMapSelect::NewCampPartsMapSelect(NewCampTask* parent)
     : NewCampPartsBase(parent),
       mIsPartsCreated(false),
-      mUnkD5(false),
+      mGoToMapNext(false),
       mUnkD6(false),
       mUnkD7(false),
       mPlaceStep(0),
@@ -112,7 +112,7 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(NewCampTask* parent)
       mBoard(0),
       mUnk19B4(0),
       mOpenRate(0.0f),
-      mUnk19BC(6.0f),
+      mAnimeFrame(6.0f),
       mLeaveFrame(0.0f),
       mBoardPosition(sBoardPosition),
       mMoveSpeed(4.0f),
@@ -176,8 +176,8 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(NewCampTask* parent)
 
     mXsca.LoadRequest("camera/ui/map_board_camera.xsca");
     mMenuMapEfp.LoadRequest("menu_map00.efp");
-    mUnk47E8.LoadRequest("be010_004.efp");
-    mUnk47F4.LoadRequest("be010_009.eff");
+    mWayEfp.LoadRequest("be010_004.efp");
+    mWay4Eff.LoadRequest("be010_009.eff");
     mZoomOffset = atn::Vector3(0.0f, 0.0f, -200.0f);
     mOpenFlags.clear();
     mSelectMember = 0;
@@ -236,7 +236,7 @@ int NewCampPartsMapSelect::IsLoading() {
             memset(mPartNameBuffer, 0, mPartNum * (NAME_SIZE * 2));
         }
         for (int i = 0; i < mPartNum; i++) {
-            Unk19D0& param = mMapParams[i];
+            MapParam& param = mMapParams[i];
             mPartNames[i].mName = &mPartNameBuffer[(i * 2) * NAME_SIZE];
             mPartNames[i].mFilename = &mPartNameBuffer[(i * 2 + 1) * NAME_SIZE];
             if (param.mBoard >= 0) {
@@ -269,10 +269,10 @@ int NewCampPartsMapSelect::IsLoading() {
     if (mMenuMapEfp.IsLoading()) {
         return 1;
     }
-    if (mUnk47E8.IsLoading()) {
+    if (mWayEfp.IsLoading()) {
         return 1;
     }
-    return mUnk47F4.IsLoading() != 0;
+    return mWay4Eff.IsLoading() != 0;
 }
 
 void NewCampPartsMapSelect::SetMap(MapTask* map) {
@@ -310,9 +310,9 @@ static int GetSceneLevel() {
 }
 
 void NewCampPartsMapSelect::LoopExecute() {
-    mUnk19BC += 1.0f;
-    if (mUnk19BC > 35.0f) {
-        mUnk19BC = 6.0f;
+    mAnimeFrame += 1.0f;
+    if (mAnimeFrame > 35.0f) {
+        mAnimeFrame = 6.0f;
     }
     if (IsWaiting()) {
         return;
@@ -324,7 +324,7 @@ void NewCampPartsMapSelect::LoopExecute() {
         isOpen = 1;
     }
     for (int i = 0; i < mPartNum; i++) {
-        Unk19D0& place = mMapParams[i];
+        MapParam& place = mMapParams[i];
         if (FindPlace(place.mId) == 0 || mMapSelectState == STATE_OPEN || mMapSelectState == STATE_CLOSE ||
             mBoard != place.mBoard || !isOpen) {
             mMapParams[i].mScale -= 0.075f;
@@ -344,12 +344,12 @@ void NewCampPartsMapSelect::LoopExecute() {
     }
     mOpenRate = MIN(1.0f, MAX(0.0f, mOpenRate));
 
-    Unk19D0* param = FindParam(mSelectedPlaceId);
+    MapParam* param = FindParam(mSelectedPlaceId);
     if (param != 0 && mMapSelectState == STATE_NORMAL) {
         // Level for the display of the name, 0 for places without battles or those that are new.
         int level = 0;
         atn::D2A_Task* task = mMapName;
-        Unk3ED4* place = FindPlace(param->mId);
+        Place* place = FindPlace(param->mId);
         int flag = GameTask::instance_->GetGlobalFlag(param->mOpenFlag);
         if (place != 0) {
             int visited = 0;
@@ -366,7 +366,7 @@ void NewCampPartsMapSelect::LoopExecute() {
                 } else {
                     const db::MapIDTable* table = db::GetMapIdTableFromId(place->mMapType, place->mMapNo, 1);
                     if (table != 0) {
-                        level = table->mUnkC8;
+                        level = table->mShownLevel;
                     }
                 }
             }
@@ -505,8 +505,8 @@ void NewCampPartsMapSelect::Draw() {
 
     for (int i = 0; i < mPartNum; i++) {
         LayoutPart* part = &mParts[i];
-        Unk19D0& param = mMapParams[i];
-        Unk3ED4* place = FindPlace(param.mId);
+        MapParam& param = mMapParams[i];
+        Place* place = FindPlace(param.mId);
         if (place == 0 || mBoard != param.mBoard) {
             if (part->mLocator != 0) {
                 part->mLocator->mIsHidden = 1;
@@ -670,7 +670,7 @@ void NewCampPartsMapSelect::SetupLayouts() {
     for (int i = 0; i < mPartNum; i++) {
         StartLayoutAnime(mParts[i].mAnime, 1, 0.0f, 1, 1.0f);
         if (mParts[i].mAnime != 0 && mParts[i].mAnime->GetModel() != 0) {
-            Unk19D0& param = mMapParams[i];
+            MapParam& param = mMapParams[i];
             const char* name = "thumbnail";
             if (strncmp(param.mThumbnail, "\0", 1) != 0) {
                 char path[0x80];
@@ -691,9 +691,9 @@ void NewCampPartsMapSelect::SetupLayouts() {
     mNextBoard = 0;
     // The game looks the place up here and does not use the result (0x8051EDAC).
     if (FindPlaceIndex(mCampTask->GetOption().mPlaceId) > 0) {
-        Unk3ED4* place = FindPlace(mCampTask->GetOption().mPlaceId);
+        Place* place = FindPlace(mCampTask->GetOption().mPlaceId);
         if (place != 0) {
-            Unk19D0* param = place->mParam;
+            MapParam* param = place->mParam;
         }
     }
     mStartPlaceId = mSelectedPlaceId;
@@ -796,7 +796,7 @@ void NewCampPartsMapSelect::ExecutePage() {
     if (IsWaiting()) {
         return;
     }
-    if (mUnkD5) {
+    if (mGoToMapNext) {
         GoToMap();
         return;
     }
@@ -835,7 +835,7 @@ void NewCampPartsMapSelect::ExecutePage() {
                 if (GameTask::instance_ != 0) {
                     GameTask::instance_->mFadeCapture->SetLayer(18);
                     GameTask::instance_->mFadeCapture->Capture();
-                    mUnkD5 = true;
+                    mGoToMapNext = true;
                 }
             }
             break;
@@ -866,7 +866,7 @@ void NewCampPartsMapSelect::SetState(int state) {
             break;
         case STATE_SELECT_MEMBER: {
             DeleteSelectMember();
-            Unk3ED4* place = FindPlace(mSelectedPlaceId);
+            Place* place = FindPlace(mSelectedPlaceId);
             if (place != 0) {
                 mSelectMember = SelectMember::SetTask(this, place->mId, false);
             } else {
@@ -908,7 +908,7 @@ void NewCampPartsMapSelect::UpdateNormal() {
             SetState(STATE_CLOSE);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        Unk3ED4* place = FindPlace(mSelectedPlaceId);
+        Place* place = FindPlace(mSelectedPlaceId);
         if (place != 0 && place->mState == 2) {
             if (place->mId < AREA_MAP_ID) {
                 if (GameTask::instance_->CanRevisitDungeon(place->mMapType, place->mMapNo, place->mMapSubNo)) {
@@ -943,7 +943,7 @@ void NewCampPartsMapSelect::UpdateNormal() {
 
 void NewCampPartsMapSelect::EnterPage() {
     SetCursor(mStartPlaceId);
-    mUnkD5 = false;
+    mGoToMapNext = false;
     mMapSelectState = STATE_OPEN;
     SetState(STATE_OPEN);
     mCursor = 0;
@@ -957,7 +957,7 @@ void NewCampPartsMapSelect::GoToMap() {
     }
     mCampTask->StartFadeIn(0);
     mCampTask->ChangePage(0);
-    Unk3ED4* place = FindPlace(mSelectedPlaceId);
+    Place* place = FindPlace(mSelectedPlaceId);
     mCampTask->ResetPage();
     mCampTask->Close();
     GameTask::instance_->mFadeCaptureType = 18;
@@ -1011,7 +1011,7 @@ int NewCampPartsMapSelect::GetCurrentPlace(int* id) {
         int x = 0;
         int y = 0;
         TownTask::instance_->GetBlockIndex(position, &x, &y);
-        Unk3ED4* place = FindPlace(x, y);
+        Place* place = FindPlace(x, y);
         if (place != 0) {
             *id = place->mId;
         }
@@ -1040,7 +1040,7 @@ static int GetBoardNo(const char* name) {
 
 void NewCampPartsMapSelect::ReadBackParameter() {
     atn::Csv csv;
-    Unk19D0 param;
+    MapParam param;
     csv.SetData(mMapParamFile.GetBuffer(), mMapParamFile.GetSize());
     do {
         param.Clear();
@@ -1051,7 +1051,7 @@ void NewCampPartsMapSelect::ReadBackParameter() {
         csv.GetNextCell();
         csv.GetNextCell();
         param.mIsBattle = atn::atoi(csv.GetNextCell());
-        param.mUnk0C = atn::atoi(csv.GetNextCell());
+        param.mOpenGroup = atn::atoi(csv.GetNextCell());
         csv.GetNextCell();
         param.mOpenFlag = atn::atoi(csv.GetNextCell());
         param.mBoard = GetBoardNo(csv.GetNextCell());
@@ -1073,9 +1073,9 @@ void NewCampPartsMapSelect::ReadBackParameter() {
 
 inline void NewCampPartsMapSelect::AddWay(int no, int sceneNo) {
     int id = AREA_MAP_ID + no;
-    Unk19D0* param = FindParam(id);
+    MapParam* param = FindParam(id);
     if (sWayRanges[no].mSceneMin <= sceneNo && sWayRanges[no].mSceneMax > sceneNo) {
-        Unk3ED4 place;
+        Place place;
         place.mParam = param;
         place.mId = id;
         place.mState = 2;
@@ -1101,7 +1101,7 @@ void NewCampPartsMapSelect::MakePlaceList() {
         const db::MapLinkDisp* state = GetMapLinkDisp(id, sceneNo, flag);
         if (id > 0 && point != 0 && state != 0 && state->mState != 0 && id < AREA_MAP_ID) {
             int value = state->mState;
-            Unk19D0* param = FindParam(id);
+            MapParam* param = FindParam(id);
             if (value == 2 && GameTask::instance_ != 0) {
                 if (GameTask::instance_->IsBattle() || GameTask::instance_->mState == GameTask::STATE_SHOP ||
                     GameTask::instance_->GetGlobalFlag(916) || GameTask::instance_->GetGlobalFlag(98)) {
@@ -1122,7 +1122,7 @@ void NewCampPartsMapSelect::MakePlaceList() {
                 isOpen = false;
             }
             if (isOpen) {
-                Unk3ED4 place;
+                Place place;
                 place.mParam = param;
                 place.mId = id;
                 place.mState = value;
@@ -1139,34 +1139,34 @@ void NewCampPartsMapSelect::MakePlaceList() {
     bool isShip = IsShipMap(map->mType, map->mId);
     int current = 201;
     GetCurrentPlace(&current);
-    Unk19D0* currentParam = FindParam(current);
+    MapParam* currentParam = FindParam(current);
     for (unsigned int i = 0; i < mPlaces.size(); i++) {
-        Unk3ED4& place = mPlaces[i];
-        Unk19D0* param = place.mParam;
+        Place& place = mPlaces[i];
+        MapParam* param = place.mParam;
         if ((place.mState == 1 || place.mState == 2) && GameTask::instance_ != 0) {
             if (isShip) {
                 place.mState = 1;
-                if (param == 0 || param->mUnk0C == 2) {
+                if (param == 0 || param->mOpenGroup == 2) {
                     place.mState = 0;
                 }
             }
             if (currentParam != 0) {
-                switch (currentParam->mUnk0C) {
+                switch (currentParam->mOpenGroup) {
                     case 0:
                     case 3:
                         place.mState = 1;
-                        if (param == 0 || param->mUnk0C == 2) {
+                        if (param == 0 || param->mOpenGroup == 2) {
                             place.mState = 0;
                         }
                         break;
                     case 1:
                     case 4:
-                        if (param == 0 || param->mUnk0C == 2) {
+                        if (param == 0 || param->mOpenGroup == 2) {
                             place.mState = 0;
                         }
                         break;
                     case 2:
-                        if (param == 0 || param->mUnk0C != 2) {
+                        if (param == 0 || param->mOpenGroup != 2) {
                             place.mState = 0;
                         }
                         break;
@@ -1179,7 +1179,7 @@ void NewCampPartsMapSelect::MakePlaceList() {
         AddWay(i, sceneNo);
     }
 
-    for (Unk3ED4* place = mPlaces.begin(); place != mPlaces.end();) {
+    for (Place* place = mPlaces.begin(); place != mPlaces.end();) {
         if (place->mState == 0) {
             mPlaces.erase(place);
         } else {
@@ -1194,12 +1194,12 @@ int NewCampPartsMapSelect::IsWaiting() {
         MakePlaceList();
         mPlaceIds.Clear();
         for (unsigned int i = 0; i < mPlaces.size(); i++) {
-            Unk3ED4& place = mPlaces[i];
+            Place& place = mPlaces[i];
             mPlaceIds.Add(place.mId);
         }
         for (int i = 0; i < mPlaces.size(); i++) {
-            Unk3ED4& place = mPlaces[i];
-            Unk19D0* param = FindParam(mPlaces[i].mId);
+            Place& place = mPlaces[i];
+            MapParam* param = FindParam(mPlaces[i].mId);
             if (param != 0) {
                 if (place.mState == 2) {
                     if (param->mIsBattle > 0) {
@@ -1266,12 +1266,12 @@ void NewCampPartsMapSelect::UpdateCursor() {
         move.y = 0.0f;
     }
 
-    Unk19D0* previous = FindParam(mSelectedPlaceId);
+    MapParam* previous = FindParam(mSelectedPlaceId);
     mSelectedPlaceId = -1;
-    Unk19D0* param = 0;
+    MapParam* param = 0;
     float nearest = 1.0e16f;
     for (int i = 0; i < mPartNum; i++) {
-        Unk19D0& place = mMapParams[i];
+        MapParam& place = mMapParams[i];
         if (FindPlace(place.mId) != 0 && mBoard == place.mBoard) {
             atn::Vector3 position = place.mPart->GetInstance()->mMtx.GetTranslation();
             position -= mBoardPosition;
@@ -1368,7 +1368,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
     for (int i = 0; i < AREA_MAP_NUM; i++) {
         if (sWayRanges[i].mSceneMin <= sceneNo && sWayRanges[i].mSceneMax > sceneNo &&
             mBoard == sWayRanges[i].mBoard) {
-            Unk19D0* param = FindParam(AREA_MAP_ID + i);
+            MapParam* param = FindParam(AREA_MAP_ID + i);
             if (param != 0 && param->mPart != 0) {
                 atn::EffectManager::instance_->mDirector.mDrawGroup = 1;
                 atn::EffectManager::instance_->mDirector.mKind = 6;
@@ -1376,11 +1376,11 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
                 atn::Vector3 rotation = mEffectRot[i];
                 atn::Vector3 position = param->mPart->GetInstance()->mMtx.GetTranslation();
                 if (i == 4) {
-                    atn::EffectManager::instance_->PlayEx(&mUnk47F4, &position, &rotation, 2.5f);
+                    atn::EffectManager::instance_->PlayEx(&mWay4Eff, &position, &rotation, 2.5f);
                 } else {
                     atn::EffectManager::instance_->PlayEfp(mMenuMapEfp, position, rotation, 1.0f);
                     rotation = atn::Vector3(0.0f, (float)M_PI, 0.0f);
-                    atn::EffectManager::instance_->PlayEfp(mUnk47E8, position, rotation, 1.0f);
+                    atn::EffectManager::instance_->PlayEfp(mWayEfp, position, rotation, 1.0f);
                 }
                 atn::EffectManager::instance_->mDirector.mKind = 0;
                 atn::EffectManager::instance_->mDirector.mDrawGroup = 0;

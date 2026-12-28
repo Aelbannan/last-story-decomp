@@ -55,7 +55,7 @@ private:
     EfpLight mEfpLight[6];                    // +0x230
     atn::static_vector<EfpLight, 8> mLights;  // +0x278, csv EFPLIGHT
     atn::CoverageMap mLight;                  // +0x2DC
-    unsigned char mUnk32C[4];                 // +0x32C, unknown
+    unsigned char mUnk32C[4];                 // +0x32C, never used
 };
 
 }  // namespace gmk

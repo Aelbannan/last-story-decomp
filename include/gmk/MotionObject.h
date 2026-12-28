@@ -26,7 +26,7 @@ public:
         bool mLoop;         // +0x08, csv MOTION
         bool mForce;        // +0x09, csv MOTION
         float mStartFrame;  // +0x0C, csv MOTION
-        float mUnk10;       // +0x10, 1
+        float mUnk10;       // +0x10, 1, only set by the constructor
     };
 
     // Collision of one state, the lines COLLI_OBJECT and TARGET_COLLI of the file. sizeof 0x0C. Constructor 0x80412D94,
@@ -80,10 +80,10 @@ public:
         PlayerAction() : mIsValid(0) {}
 
         int mIsValid;          // +0x00, csv PLAYER_ACTION
-        float mUnk04;          // +0x04
-        float mUnk08;          // +0x08
-        float mUnk0C;          // +0x0C
-        float mUnk10;          // +0x10
+        float mUnk04;          // +0x04, never read
+        float mUnk08;          // +0x08, never read
+        float mUnk0C;          // +0x0C, never read
+        float mUnk10;          // +0x10, never read
         atn::Vector3 mOffset;  // +0x14, csv PLAYER_ACTION
         float mRotationY;      // +0x20, csv PLAYER_ACTION
     };
@@ -129,7 +129,7 @@ private:
     int mMovePlayer[8];                               // +0x22A4, csv COLLI_OBJECT
     atn::SimpleArray<MaterialAlphaRow> mMatAlpha[8];  // +0x22C4
     atn::SimpleArray<NodeVisibleRow> mNodeVis[8];     // +0x2304
-    unsigned char mUnk2344[4];                        // +0x2344, unknown
+    unsigned char mUnk2344[4];                        // +0x2344, never used
 };
 
 }  // namespace gmk

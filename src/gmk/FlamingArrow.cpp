@@ -225,7 +225,7 @@ void FlamingArrow::LoopExecute() {
     target += offset;
     atn::Vector3 direction;
     float speed = skill->mEffect.mBulletSpeed;
-    if (skill->mUnk02 == 1) {
+    if (skill->mLaunchKind == 1) {
         direction = target - mPoint->mPosition;
         direction.y = 0.0f;
         float time = direction.GetLength() / speed;

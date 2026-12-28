@@ -67,7 +67,7 @@ public:
     virtual int Execute();  // slot 1, 0x801B6E70
 
 private:
-    CharaTask* mUnk08;  // +0x08, who throws it off
+    CharaTask* mUnk08;  // +0x08, who throws it off, only set by the constructor
 };
 
 // Vtable 0x80780C08.
@@ -77,7 +77,7 @@ public:
     virtual int Execute();  // slot 1, 0x801B7218
 
 private:
-    CharaTask* mUnk08;  // +0x08, whom it throws off
+    CharaTask* mUnk08;  // +0x08, whom it throws off, only set by the constructor
 };
 
 }  // namespace chr

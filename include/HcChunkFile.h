@@ -76,7 +76,7 @@ public:
     ChunkDirectory* mDirectory;  // +0x10
     ChunkRelocation* mRelocation;  // +0x14
     unsigned int* mUnk18;        // +0x18
-    char* mUnk1C;                // +0x1C
+    char* mUnk1C;                // +0x1C, never read
 };
 
 // Write a number with the other byte order; inlined in the readers of all chunk files. The names are descriptive.

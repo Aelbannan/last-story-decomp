@@ -426,7 +426,7 @@ int Actor::check() const {
         if (mCharaPuppeteer->GetObject()->IsLoadingArms() != 0) {
             return 0;
         }
-        if (mCharaPuppeteer->GetObject()->mUnkAC != 3) {
+        if (mCharaPuppeteer->GetObject()->mLoadState != 3) {
             return 0;
         }
         break;
@@ -494,13 +494,13 @@ void Actor::Update() {
         if (Manager::s_Instance->mSimulateWave) {
             if (mOwner->GetState() == 10) {
                 if (!chara->CheckFlag(0x200000)) {
-                    chara->mUnk54C |= 0x200000;
+                    chara->mCharaFlags |= 0x200000;
                 }
             } else if (chara->CheckFlag(0x200000)) {
-                chara->mUnk54C &= ~0x200000;
+                chara->mCharaFlags &= ~0x200000;
             }
         } else if (chara->CheckFlag(0x200000)) {
-            chara->mUnk54C &= ~0x200000;
+            chara->mCharaFlags &= ~0x200000;
         }
     }
     if (!mLoadingProtectors.empty() && !IsLoadingProtector()) {
@@ -671,7 +671,7 @@ void Actor::RestoreState() {
         model->SetNodeVisible("op_hand_line", 0);
         EndHeading(0.3f);
         EndEyes(0.3f);
-        mCharaPuppeteer->GetObject()->mFaceControl.mUnk78 = 0;
+        mCharaPuppeteer->GetObject()->mFaceControl.mHoldBlink = 0;
         atn::LipSyncControl* lipSync = &mCharaPuppeteer->GetObject()->mLipSyncControl;
         lipSync->mData = 0;
         lipSync->mPosition = 0.0f;

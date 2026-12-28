@@ -34,7 +34,7 @@ struct GimmickPoint;
 // The names of the members are descriptive, unless a comment says something else.
 struct GimmickDamageParam {
     int mDamage;              // +0x00, amount: gmk::FragileObject subtracts it (0x803F3F38)
-    int mUnk04[3];            // +0x04
+    int mUnk04[3];            // +0x04, never used
     atn::Vector3 mPosition;   // +0x10, position of the hit (0x800FAB80)
     atn::Vector3 mDirection;  // +0x1C, direction used by gmk::Brazier (0x80407C68)
     CharaTask* mAttacker;     // +0x28, read by gmk::FragileObject (0x803F3F0C)

@@ -25,7 +25,7 @@ public:
 
 private:
     float mTime;       // +0x44C
-    float mUnk450;     // +0x450: 15
+    float mUnk450;     // +0x450: 15, only set by the constructor
     Wave mWaves[2];    // +0x454
     int mNodeNo[2];    // +0x46C: "joint1" and "joint2", -1 if missing
 };

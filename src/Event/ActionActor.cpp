@@ -1158,12 +1158,12 @@ int ActionActorSetting::Notify(Action* action, int mode) {
                     float frames = length;
                     if ((fadeIn >= 1.0f || fadeOut >= 1.0f) && frames >= 1.0f) {
                         chara->mFaceControl.StartBlink(param4, 1.0f, frames, fadeIn, fadeOut);
-                        chara->mFaceControl.mUnk78 = 1;
+                        chara->mFaceControl.mHoldBlink = 1;
                     } else if ((atn::Abs(fadeIn) < FLT_EPSILON && atn::Abs(fadeOut) < FLT_EPSILON) ||
                                0.0f == frames) {
                         chara->mFaceControl.StartBlink(param4, 1.0f, frames, 3.0f, 4.0f);
                         if (frames >= 1.0f) {
-                            chara->mFaceControl.mUnk78 = 1;
+                            chara->mFaceControl.mHoldBlink = 1;
                         }
                     } else {
                         chara->mFaceControl.StartBlink(param4, 1.0f, 0.0f, 0.0f, 0.0f);
@@ -1212,7 +1212,7 @@ int ActionActorSetting::Notify(Action* action, int mode) {
                 } else {
                     chara->mStoneTime = 0;
                 }
-                chara->mUnk12A5_80 = 1;
+                chara->mEventStone = 1;
             }
             break;
         }
@@ -1244,7 +1244,7 @@ int ActionActorSetting::Notify(Action* action, int mode) {
         if (type == 3) {
             CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
             if (chara != 0 && action->GetLength() > 0) {
-                chara->mFaceControl.mUnk78 = 0;
+                chara->mFaceControl.mHoldBlink = 0;
             }
         } else if (type == 6) {
             unsigned int nodeId = action->GetParam(1)->GetNodeId();
@@ -1264,7 +1264,7 @@ int ActionActorSetting::Notify(Action* action, int mode) {
                     chara->mStoneTime = 0;
                 } else {
                     chara->mStoneTime = chara->mStoneTimeMax - 1;
-                    chara->mUnk12A5_80 = 0;
+                    chara->mEventStone = 0;
                 }
             }
         }
@@ -1291,12 +1291,12 @@ int ActionActorSetting::Update(Action* action) {
                 float frames = length;
                 if ((fadeIn >= 1.0f || fadeOut >= 1.0f) && frames >= 1.0f) {
                     chara->mFaceControl.StartBlink(param4, 1.0f, frames, fadeIn, fadeOut);
-                    chara->mFaceControl.mUnk78 = 1;
+                    chara->mFaceControl.mHoldBlink = 1;
                 } else if ((atn::Abs(fadeIn) < FLT_EPSILON && atn::Abs(fadeOut) < FLT_EPSILON) ||
                            0.0f == frames) {
                     chara->mFaceControl.StartBlink(param4, frames, 0.0f, 3.0f, 4.0f);
                     if (frames >= 1.0f) {
-                        chara->mFaceControl.mUnk78 = 1;
+                        chara->mFaceControl.mHoldBlink = 1;
                     }
                 } else {
                     chara->mFaceControl.StartBlink(param4, 1.0f, 0.0f, 0.0f, 0.0f);

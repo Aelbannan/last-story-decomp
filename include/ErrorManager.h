@@ -53,12 +53,12 @@ public:
     int GetChoice() const { return mChoice; }                 // 0x804D6038
 
     // Inlined in 0x80363DBC and 0x803646C4: the layouts cannot be used, the font of the console is needed.
-    bool IsLoading() const { return mUnk18 || mUnk1C || !mIsLayoutReady; }
+    bool IsLoading() const { return mIsLoading || mIsLayoutLocked || !mIsLayoutReady; }
 
     // Inlined in the constructor of the GameScene and in NewTitleTask, the name is descriptive.
     void SetLoading(int loading) {
-        mUnk18 = loading;
-        mUnk1C = loading;
+        mIsLoading = loading;
+        mIsLayoutLocked = loading;
     }
 
     static ErrorManager* instance_;  // 0x8087F420
@@ -69,8 +69,8 @@ public:
     int mCheckPad;                    // +0x0C, 1 while the Wii Remote is checked
     int mExtensionWaitFrame;          // +0x10, frames until the extension is checked after a new connection
     unsigned int mPauseFlags;         // +0x14, what is paused: 1 game, 2 sounds, 4 reverb, 8 movie
-    int mUnk18;                       // +0x18, 1 while files are loaded
-    int mUnk1C;                       // +0x1C, the same
+    int mIsLoading;                   // +0x18, 1 while files are loaded
+    int mIsLayoutLocked;              // +0x1C, the same, and the layouts are not made yet
     int mIsStopped;                 // +0x20, 1 turns Update off
     atn::D2A_Task* mErrorLayout;      // +0x24, layout for the errors that are found
     atn::D2A_Task* mSaveErrorLayout;  // +0x28, layout for a message of ShowSaveError

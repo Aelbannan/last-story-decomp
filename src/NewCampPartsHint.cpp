@@ -98,7 +98,7 @@ int NewCampPartsHint::IsLoading() {
 
 void NewCampPartsHint::SetMap(MapTask* map) {
     PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
-    mUnk58 = -1.0f;
+    mPageTimer = -1.0f;
     mItemListBase->SetTaskPause(0);
     mTextNoItem->SetTaskPause(0);
     for (int i = 0; i < ROW_NUM; i++) {
@@ -295,7 +295,7 @@ void NewCampPartsHint::Open() {
 void NewCampPartsHint::Close() {
     mCursor = 0;
     mUnkD8 = 0;
-    mUnk58 = -1.0f;
+    mPageTimer = -1.0f;
     mUnk95 = false;
     mOpenRate = 1.0f;
     if (mTutorialTask != 0) {
@@ -330,7 +330,7 @@ void NewCampPartsHint::EnterPage() {
 }
 
 void NewCampPartsHint::ExecutePage() {
-    mUnk58 = 1.0f;
+    mPageTimer = 1.0f;
     mUnk95 = false;
     switch (mHintState) {
         case STATE_CATEGORY:
@@ -399,7 +399,7 @@ void NewCampPartsHint::UpdateCategory() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(8);
         mCampTask->ChangePage(0);
-        mUnk58 = -1.0f;
+        mPageTimer = -1.0f;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mTutorials.empty()) {
             PlaySystemSe(11);

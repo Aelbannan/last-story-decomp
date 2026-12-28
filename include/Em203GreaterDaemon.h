@@ -162,11 +162,11 @@ public:
     float mTurnEndRotation;            // +0x1538, rotation at the end of a turn
     int mGroundTimer;                  // +0x153C, frames on the ground
     int mCameraActive;                 // +0x1540, the camera looks at the enemy
-    int mUnk1544;                      // +0x1544, 0x80287F04
+    int mUnk1544;                      // +0x1544, 0x80287F04, only set by the constructor
     int mBreathTimer;                  // +0x1548, frames of the breath
     int mBreathActive;                 // +0x154C, the breath is active
     int mBreathHitId;                  // +0x1550, hit id of the breath
-    int mUnk1554;                      // +0x1554, another hit id
+    int mUnk1554;                      // +0x1554, another hit id, never read
     float mTargetDistance;             // +0x1558, distance to the target
     atn::EfpFile mBs012aEfp;           // +0x155C, ef_bs012a
     atn::EffFile mBs012b01Eff;         // +0x1568, ef_bs012b_01
@@ -175,24 +175,24 @@ public:
     PlayerTask* mBulletTarget;         // +0x15B0, next target of the special breath
     float mBulletAngle;                // +0x15B4, angle of the next bullet
     atn::EfpFile mBs014aEfp;           // +0x15B8, ef_bs014a
-    atn::EfpFile mUnk15C4;             // +0x15C4, constructed at 0x80287F34
+    atn::EfpFile mUnk15C4;             // +0x15C4, constructed at 0x80287F34, never used
     const db::Skill* mChargeSkill;     // +0x15D0, skill that is charged
     int mChargeTimer;                  // +0x15D4, frames of the charge
     atn::EfpFile mMb005cEfp;           // +0x15D8, ef_mb005c
-    float mUnk15E4;                    // +0x15E4, 0x80287F50
-    unsigned char mUnk15E8[0x4];       // +0x15E8, unknown
+    float mUnk15E4;                    // +0x15E4, 0x80287F50, only set by the constructor
+    unsigned char mUnk15E8[0x4];       // +0x15E8, never used
     std::vector<int> mStepSkill[5];    // +0x15EC, "1stStepSkill" to "5thStepSkill"
     int mStepSkillIndex;               // +0x1628, index in one of them
     int mAbsorbCount;                  // +0x162C, counts to mAbsorbNum
     CharaTask* mArganan;               // +0x1630
     atn::EfpFile mBs034cEfp;           // +0x1634, ef_bs034c
     int mTargetLineType;               // +0x1640, kind of the lines, 0 to 3
-    atn::Texture mUnk1644;   // +0x1644, constructed at 0x80287F84
+    atn::Texture mUnk1644;   // +0x1644, constructed at 0x80287F84, never used
     TargetLine mTargetLines[6];        // +0x1674, lines to the characters
     LineEffect mIdleLineEffect;        // +0x192C, lines without an attack
     LineEffect mReadyLineEffect;       // +0x1944, lines before an attack
     LineEffect mAttackLineEffect;      // +0x195C, lines during an attack
-    int mUnk1974;                      // +0x1974, 0x8028800C
+    int mUnk1974;                      // +0x1974, 0x8028800C, only cleared
     atn::Vector3 mCenterPosition;      // +0x1978, position of point 1001
     atn::LH_Binary mParamFile;         // +0x1984, database/chara/special/db_em203_00_00.csv or another
     atn::MindowsScopePtr mMindows;     // +0x198C, destroyed at 0x802883EC

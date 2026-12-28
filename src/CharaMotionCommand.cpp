@@ -57,7 +57,7 @@ void ReadMotionCommands(MotionCommandData* sub, char* buffer, unsigned int size)
         }
         num++;
     }
-    sub->mUnk00.resize(num);
+    sub->mCommands.resize(num);
 
     std::vector<std::string> effNames;
     std::vector<std::string> efpNames;
@@ -74,7 +74,7 @@ void ReadMotionCommands(MotionCommandData* sub, char* buffer, unsigned int size)
         if (name[0] == '\0') {
             continue;
         }
-        MotionCommandData::Command& command = sub->mUnk00[no++];
+        MotionCommandData::Command& command = sub->mCommands[no++];
         command.mByMotion = byMotion;
         command.mNameCrc = crc32(name);
         command.mFrame = ::atoi(csv.GetNextCell());
@@ -111,7 +111,7 @@ void ReadMotionCommands(MotionCommandData* sub, char* buffer, unsigned int size)
         command.mScale = atn::atof(csv.GetNextCell());
         command.mUseNode = ::atoi(csv.GetNextCell());
         command.mNodeCrc = crc32(csv.GetNextCell());
-        command.mUnk30 = atn::atoi(csv.GetNextCell());
+        command.mArgument = atn::atoi(csv.GetNextCell());
     }
 
     if (!effNames.empty()) {
@@ -215,7 +215,7 @@ static inline int GetWeaponNo(unsigned int nodeCrc) {
 }
 
 int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* found) {
-    if (data == 0 || data->mUnk00.empty()) {
+    if (data == 0 || data->mCommands.empty()) {
         return 0;
     }
     atn::Model* model = mOwner->GetModel();
@@ -262,8 +262,8 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
     }
 
     int played = 0;
-    for (unsigned int i = 0; i < data->mUnk00.size(); i++) {
-        const atn::MotionCommandData::Command& command = data->mUnk00[i];
+    for (unsigned int i = 0; i < data->mCommands.size(); i++) {
+        const atn::MotionCommandData::Command& command = data->mCommands[i];
         if (command.mByMotion == 0) {
             if (fileCrc != command.mNameCrc) {
                 continue;
@@ -310,9 +310,9 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                 if (command.mType == atn::MotionCommandData::TYPE_EFP_LOOP) {
                     atn::EffectManager::instance_->SetKind(2);
                 }
-                if ((command.mUnk30 & 1) == 1) {
+                if ((command.mArgument & 1) == 1) {
                     atn::EffectManager::instance_->fn_8031564C(1);
-                } else if ((command.mUnk30 & 2) == 2) {
+                } else if ((command.mArgument & 2) == 2) {
                     atn::EffectManager::instance_->fn_8031564C(1);
                     atn::EffectManager::instance_->mDirector.mUnk7C = 1;
                 }
@@ -335,9 +335,9 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                     atn::Vector3 rotation = mOwner->mRotation;
                     atn::EffectManager::instance_->PlayEfp(data->mEfps[command.mIndex], position, rotation, command.mScale);
                 }
-                if ((command.mUnk30 & 1) == 1) {
+                if ((command.mArgument & 1) == 1) {
                     atn::EffectManager::instance_->fn_8031564C(0);
-                } else if ((command.mUnk30 & 2) == 2) {
+                } else if ((command.mArgument & 2) == 2) {
                     atn::EffectManager::instance_->fn_8031564C(0);
                     atn::EffectManager::instance_->mDirector.mUnk7C = 0;
                 }
@@ -394,8 +394,8 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
                             handle = atn::SE::Play(name, mOwner->mPosition + offset, command.mScale, 0, -1);
                         }
                     }
-                    if (command.mUnk30 != 0) {
-                        handle.SetSound3d(command.mUnk30, 1);
+                    if (command.mArgument != 0) {
+                        handle.SetSound3d(command.mArgument, 1);
                     }
                     if (command.mType == atn::MotionCommandData::TYPE_SE_LOOP) {
                         mLoopSound = handle;

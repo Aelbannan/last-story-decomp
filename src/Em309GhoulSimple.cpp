@@ -28,7 +28,7 @@
 
 Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mAttackDirection(0.0f, 0.0f, 0.0f), mAttackDistance(40.0f), mWaitFrame(90),
-      mSometimeAttackLong(10), mSpeed(3.0f), mMoveDirection(0.0f, 0.0f, 0.0f), mMoveRotation(0.0f, 0.0f, 0.0f), mUnk1570(0),
+      mSometimeAttackLong(10), mSpeed(3.0f), mMoveDirection(0.0f, 0.0f, 0.0f), mMoveRotation(0.0f, 0.0f, 0.0f), mHeadAttackHit(0),
       mSummonHp(-1.0f), mCanSummon(0), mQueryStep(0), mUnk1654(0) {
     // Both literals are followed by a second zero in the string pool (0x80748DDB, 0x80748E07).
     char name[0x100];
@@ -44,8 +44,8 @@ Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* poi
 
     mAttackNormal.mSkillId = 1610;
     mAttackNormal.mCoolTime = 90;
-    mUnk14F8.mSkillId = 1611;
-    mUnk14F8.mCoolTime = 150;
+    mAttack10.mSkillId = 1611;
+    mAttack10.mCoolTime = 150;
     mAttackLong.mSkillId = 1612;
     mAttackLong.mCoolTime = 120;
     mAttackLong.mChargeTime = 30;
@@ -62,7 +62,7 @@ bool Em309GhoulSimple::Query() {
         unsigned int size = mDbFile.GetSize();
         ReadParameter(mDbFile.GetBuffer(), size);
         if (mSummonHp > 0.0f && mSummonEnemy.size() != 0) {
-            mUnk163C.LoadRequest(mSummonEfp.c_str());
+            mSummonEfpFile.LoadRequest(mSummonEfp.c_str());
         }
         mQueryStep++;
     } else {
@@ -75,7 +75,7 @@ bool Em309GhoulSimple::Query() {
         if (mSk030bEfp.IsLoading()) {
             return false;
         }
-        if (mUnk163C.IsLoading()) {
+        if (mSummonEfpFile.IsLoading()) {
             return false;
         }
         if (mGimmick != 0) {
@@ -162,8 +162,8 @@ void Em309GhoulSimple::LoopExecute() {
     if (mAttackNormal.mCoolTimer > 0) {
         mAttackNormal.mCoolTimer--;
     }
-    if (mUnk14F8.mCoolTimer > 0) {
-        mUnk14F8.mCoolTimer--;
+    if (mAttack10.mCoolTimer > 0) {
+        mAttack10.mCoolTimer--;
     }
     if (mAttackLong.mCoolTimer > 0) {
         mAttackLong.mCoolTimer--;
@@ -183,14 +183,14 @@ void Em309GhoulSimple::LoopExecute() {
             mRotation.x = mMoveRotation.x;
         }
     }
-    if (!IsDeletedTask() && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mInactive) {
         Update();
     }
     if (mActionMode == 12) {
         mPosition = position;
         mRotation = rotation;
     }
-    if (mUnk1570 != 0) {
+    if (mHeadAttackHit != 0) {
         BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             int index = hate->GetCharaIndex(player);
@@ -204,7 +204,7 @@ void Em309GhoulSimple::Draw() {
 }
 
 int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
-    if (mAction.mUnk10_20) {
+    if (mAction.mIgnoreDamage) {
         return 0;
     }
     if (mActionMode == 13) {
@@ -240,7 +240,7 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
     }
     if (mActionMode == 13 && info.mSkill != 0 && info.mSkill->mId == 1624) {
         SetEventFlag(mHeadAttackNotifyFlag, 1);
-        mUnk1570 = 1;
+        mHeadAttackHit = 1;
     }
 }
 
@@ -297,22 +297,22 @@ void Em309GhoulSimple::SetActionMode(int mode) {
                 PlayMotion(325, 1.0f, 0.0f, 0, 1);
             }
             mAction.mHitId = BattleTask::instance_->GetHitId();
-            mAction.mUnk10_10 = 1;
+            mAction.mNoForce = 1;
             break;
         case 12:
             mMoveDirection = -GetFront();
             mMoveRotation.Set(0.0f, 0.0f, 0.0f);
             PlayMotion(330, 1.0f, 0.0f, 0, 1);
             mAction.mHitId = BattleTask::instance_->GetHitId();
-            mAction.mUnk10_10 = 1;
+            mAction.mNoForce = 1;
             break;
         case 13:
             PlayMotion(61, 1.0f, 0.0f, 0, 1);
-            mAction.mUnk10_10 = 1;
+            mAction.mNoForce = 1;
             break;
         case 14:
             PlayMotion(336, 1.0f, 0.0f, 0, 1);
-            mAction.mUnk10_10 = 1;
+            mAction.mNoForce = 1;
             break;
         case 2:
             if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && prevMode != 2) {
@@ -341,7 +341,7 @@ void Em309GhoulSimple::UpdateActionMode() {
             UpdateAction();
             break;
         case 7:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 if (mSometimeAttackLong > rand() % 100 && mAttackLong.mCoolTimer <= 0) {
                     SetActionMode(11);
                 } else {
@@ -364,7 +364,7 @@ void Em309GhoulSimple::UpdateActionMode() {
                 if (mAction.mTimer % 10 == 0 && mAttackLong.mCoolTimer <= 0 && ctrlMode == 6 &&
                     (programMode == 29 || programMode == 13)) {
                     SetActionMode(11);
-                } else if (mAction.mUnk10_80) {
+                } else if (mAction.mIsEnd) {
                     atn::Vector3 difference = mTarget->mPosition - mPosition;
                     if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                         if (mAttackNormal.mCoolTimer <= 0) {
@@ -381,19 +381,19 @@ void Em309GhoulSimple::UpdateActionMode() {
         case 10:
         case 11:
         case 13:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(7);
             }
             UpdateAction();
             break;
         case 12:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(7);
             }
             UpdateAction();
             break;
         case 14:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(7);
             }
             UpdateAction();
@@ -421,13 +421,13 @@ void Em309GhoulSimple::UpdateAction() {
         switch (mActionMode) {
             case 7:
                 if (mAction.mTimer > (!mStatus.IsUnkA() ? mWaitFrame / 8 : mWaitFrame)) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             case 8: {
                 mAIData.mPointMove.Update();
                 if (mAIData.mPointMove.IsStopped()) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 atn::Vector3 move(mAIData.mPointMove.GetMoveVector());
                 distance = move.GetSquareLength();
@@ -447,11 +447,11 @@ void Em309GhoulSimple::UpdateAction() {
                         BattleTask::instance_->Attack(this, db::GetSkill(mAttackNormal.mSkillId), mAction.mHitId, 0.0f, 30, -1);
                         mAction.mState++;
                     } else if (mActionMode == 10 && frame >= 40.0f) {
-                        BattleTask::instance_->Attack(this, db::GetSkill(mUnk14F8.mSkillId), mAction.mHitId, 0.0f, 30, -1);
+                        BattleTask::instance_->Attack(this, db::GetSkill(mAttack10.mSkillId), mAction.mHitId, 0.0f, 30, -1);
                         mAction.mState++;
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             }
@@ -510,7 +510,7 @@ void Em309GhoulSimple::UpdateAction() {
                         }
                     }
                     if (frame >= mModel.GetMotionEndFrame(0)) {
-                        mAction.mUnk10_80 = 1;
+                        mAction.mIsEnd = 1;
                     }
                 }
                 break;
@@ -525,7 +525,7 @@ void Em309GhoulSimple::UpdateAction() {
                         mAction.mState++;
                     }
                 } else if (mAction.mTimer > 300) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 } else {
                     atn::Sphere sphere = GetColliSphere(mPosition);
                     atn::ColliEntry entry;
@@ -577,7 +577,7 @@ void Em309GhoulSimple::UpdateAction() {
                 } else {
                     mRotation.y = mMoveRotation.y;
                     if (frame >= mModel.GetMotionEndFrame(0)) {
-                        mAction.mUnk10_80 = 1;
+                        mAction.mIsEnd = 1;
                     }
                 }
                 return;
@@ -602,10 +602,10 @@ void Em309GhoulSimple::UpdateAction() {
                                 enemy->mStatus.ResetHpMp();
                                 enemy->ClearAiAction(0, 1, 1, 1);
                                 enemy->mAIData.mBattleMode = 1;
-                                enemy->mUnk54C &= ~0x2000;
+                                enemy->mCharaFlags &= ~0x2000;
                                 enemy->StartAppear(position, direction);
                                 atn::eff::nbEffGroup(&summon, i);
-                                atn::EffectManager::instance_->PlayEfp(mUnk163C, &enemy->mModel, 1.0f);
+                                atn::EffectManager::instance_->PlayEfp(mSummonEfpFile, &enemy->mModel, 1.0f);
                             }
                         }
                         SetEventFlag(mSummonNotifyFlag, 1);
@@ -613,7 +613,7 @@ void Em309GhoulSimple::UpdateAction() {
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
                     mCanSummon = 0;
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             }

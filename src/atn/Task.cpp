@@ -45,7 +45,7 @@ void Task::Init(Task* parent) {
     mDeleteDelay = 0;
     mRoot->mChildCount++;
     gTaskInfo.mCount++;
-    mUnk44 = 0;
+    mDeleteFunc = 0;
 }
 
 Task::~Task() {
@@ -78,10 +78,10 @@ void Task::Destroy() {
         mDeleteCallBackTask = 0;
         mDeleteCallBackId = 0;
     }
-    if (mUnk44 == 0) {
+    if (mDeleteFunc == 0) {
         delete this;
     } else {
-        mUnk44(this);
+        mDeleteFunc(this);
     }
 }
 

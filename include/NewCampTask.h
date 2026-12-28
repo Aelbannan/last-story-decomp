@@ -44,20 +44,20 @@ public:
 
         int mPage;   // +0x00, page to open, starts as 0
         int mPlaceId;  // +0x04, starts as -1
-        int mUnk08;  // +0x08, starts as -1
-        int mUnk0C;  // +0x0C, starts as -1
-        int mUnk10;  // +0x10, starts as -1
+        int mUnk08;  // +0x08, starts as -1, never read
+        int mUnk0C;  // +0x0C, starts as -1, only set by the constructor
+        int mUnk10;  // +0x10, starts as -1, never read
     };
 
-    // Camera, scene and render settings of one map, sizeof 0x6B4. The constructor 0x8052ACDC is made by the compiler.
-    struct Unk468 {
+    // Camera, scene and render settings of one map, sizeof 0x6B4. The constructor 0x8052ACDC is made by the compiler. The type name is descriptive.
+    struct MapSettings {
         void Save();         // 0x8052E1A4, name descriptive: saves the current settings
         void Apply();        // 0x8052FA48, name descriptive: sets the saved ones
 
         atn::Camera mCamera;                       // +0x000
         atn::Light mLight;                         // +0x1F4
         atn::Color mClearColor;                    // +0x238
-        atn::Color mUnk248;                        // +0x248, 0x805137FC
+        atn::Color mUnk248;                        // +0x248, 0x805137FC, never used
         atn::Scene mScene;                         // +0x258
         atn::RenderConfig::Dof mDof;               // +0x50C
         atn::RenderConfig::Bloom mBloom;           // +0x53C
@@ -65,7 +65,7 @@ public:
         atn::RenderConfig::ColorMatrix mColorMatrix;  // +0x604
         atn::RenderConfig::ShadowParam mShadow;    // +0x654
         atn::RenderConfig::GammaSettings mGamma;   // +0x67C
-        unsigned char mUnk6B0[0x4];                // +0x6B0, unknown
+        unsigned char mUnk6B0[0x4];                // +0x6B0, never used
     };
 
     // Member of the party and its task, sizeof 0x8. The name is descriptive.
@@ -108,7 +108,7 @@ public:
     void SetNextCameraPosOfs(atn::Vector3 value) { mNextCameraPosOfs = value; }
     void SetNextCameraTargetOfs(atn::Vector3 value) { mNextCameraTargetOfs = value; }
     bool IsCameraStopped() const { return mIsCameraMove != 1; }  // 0x8052DED8, name descriptive
-    Unk468 GetMenuSettings() { return mMenuSettings; }  // 0x805134F8, name descriptive, weak
+    MapSettings GetMenuSettings() { return mMenuSettings; }  // 0x805134F8, name descriptive, weak
     // Weak functions, the names are descriptive.
     int GetMemberNum() const { return mMembers.size(); }           // 0x801DA2F0
     Member& GetMember(int index) { return mMembers[index]; }       // 0x801DA2F8
@@ -128,8 +128,8 @@ public:
     int IsCameraMove() const { return mIsCameraMove; }  // inlined in 0x80526D98
     int GetPage() const { return mPage; }  // inlined in 0x80516E0C, the name is descriptive
     int mPage;                        // +0x464, number of the current page
-    Unk468 mMenuSettings;             // +0x468, constructed at 0x8052A96C, settings of the menu
-    Unk468 mGameSettings;             // +0xB1C, constructed at 0x8052A974, settings from before the menu
+    MapSettings mMenuSettings;        // +0x468, constructed at 0x8052A96C, settings of the menu
+    MapSettings mGameSettings;        // +0xB1C, constructed at 0x8052A974, settings from before the menu
     NewCampPartsTop* mPartsTop;       // +0x11D0, 0x8052ABB4: class NewCampPartsTop (RTTI)
     NewCampPartsStatus* mPartsStatus;  // +0x11D4, 0x8052ABC8: class NewCampPartsStatus (RTTI)
     NewCampPartsMapSelect* mPartsMapSelect;  // +0x11D8, 0x8052ABDC: class NewCampPartsMapSelect (RTTI)
@@ -156,9 +156,9 @@ public:
     atn::Vector3 mNextCameraTargetOfs;  // +0x12E0, 0x8053025C: mCameraTargetOfs approaches it
     atn::Vector3 mCameraPosOfs;       // +0x12EC, 0x80530228: added to mCameraPos
     atn::Vector3 mCameraTargetOfs;    // +0x12F8, 0x80530238: added to mCameraTarget
-    int mUnk1304;                     // +0x1304, 0x8052AA24
+    int mIsLastPartsHidden;           // +0x1304, 0x8052AA24
     int mStickWaitFrame;              // +0x1308, frames until the right stick is read again
-    unsigned char mUnk130C[0x4];      // +0x130C, unknown
+    unsigned char mUnk130C[0x4];      // +0x130C, never used
     atn::RenderConfig::DamageEffect mDamageEff;  // +0x1310, from mCampConfigFile
     atn::LH_Binary mCampConfigFile;   // +0x1334, database/camp/camp_config.csv
     int mIsClosing;                   // +0x133C, 1 while the menu closes
@@ -174,7 +174,7 @@ public:
     float mCameraSpeed;               // +0x1368, debug label "CameraSpeed"
     int mIsAspect43;                  // +0x136C, 1 on a 4:3 screen
     atn::Vector3 mCameraOfsAspect43;  // +0x1370, debug label "CameraOfs(Aspect4:3)"
-    unsigned char mUnk137C[0x4];      // +0x137C, unknown
+    unsigned char mUnk137C[0x4];      // +0x137C, never used
 };
 
 #endif  // NEWCAMPTASK_H

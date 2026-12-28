@@ -84,7 +84,7 @@ private:
     int mInit;                        // +0x9A8
     unsigned int mOnOffFlags;         // +0x9AC, csv FLAG
     const gs::GimmickPoint* mPoint;   // +0x9B0, only set by the SetTask that takes a point
-    unsigned char mUnk9B4[4];         // +0x9B4, unknown
+    unsigned char mUnk9B4[4];         // +0x9B4, never used
 };
 
 }  // namespace gmk

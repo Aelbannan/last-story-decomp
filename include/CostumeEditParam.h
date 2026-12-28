@@ -32,7 +32,7 @@ struct CostumeEditParam {
 
     unsigned int mOptions;        // +0x000, one bit for every option part that is visible, -1
     ColorEditParam mColors[32];   // +0x004
-    int mUnk284;                  // +0x284, 0
+    int mUnk284;                  // +0x284, 0, only set by the constructor
     atn::static_string<32, wchar_t> mName;  // +0x288
 };
 
@@ -42,9 +42,9 @@ public:
     CostumeEditParamSet();   // 0x803BB3C0
     ~CostumeEditParamSet() {}  // 0x80119ECC, weak
 
-    int mUnk000;              // +0x000, -1
-    int mUnk004;              // +0x004, -1
-    int mUnk008;              // +0x008, -1
+    int mUnk000;              // +0x000, -1, only set by the constructor
+    int mUnk004;              // +0x004, -1, only set by the constructor
+    int mUnk008;              // +0x008, -1, only set by the constructor
     CostumeEditParam mParam;  // +0x00C
 };
 

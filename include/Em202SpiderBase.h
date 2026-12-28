@@ -68,9 +68,9 @@ public:
 
     // The members with a label are read from the parameter file under that name.
     int mActionTimer;                     // +0x14B0, frames in the current action
-    int mUnk14B4;                         // +0x14B4, 0x80282B24
+    int mUnk14B4;                         // +0x14B4, 0x80282B24, only set by the constructor
     char mMoveSE[0x20];                   // +0x14B8, label "MoveSE"
-    atn::SoundHandle mUnk14D8;            // +0x14D8, constructed at 0x80282B28
+    atn::SoundHandle mUnk14D8;            // +0x14D8, constructed at 0x80282B28, never used
     atn::EfpFile mUc007Efp;               // +0x14DC, ef_uc007
     int mNeedleChargeTime;                // +0x14E8, label "NeedleChargeTime"
     int mNeedleChargeTime2;               // +0x14EC, label "NeedleChargeTime2"
@@ -105,7 +105,7 @@ public:
     int mNeedleTimer;                // +0x1594, frames until the next needle
     int mNeedleChargeFrame;          // +0x1598, frames of the needle charge
     int mAppearJumpTime;             // +0x159C, frames of the jump of StartAppear
-    float mUnk15A0;                  // +0x15A0, 0x80282BBC
+    float mUnk15A0;                  // +0x15A0, 0x80282BBC, only set by the constructor
     atn::EfpFile mUc001Efp;          // +0x15A4, ef_uc001, effect of the death
     atn::EfpFile mSc00301bEfp;       // +0x15B0, ef_sc003_01b
     atn::LH_Binary mParamFile;       // +0x15BC, parameter file

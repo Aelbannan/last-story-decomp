@@ -22,9 +22,9 @@ public:
     int IsTextureLoading() const;
     void InitMaterials();
 
-    SimpleArray<Material*> mMaterials;  // +0x00
-    SimpleArray<int> mLodMaterialNo[4]; // +0x08: per LOD, material number -> index in mMaterials (0x8008C62C)
-    SimpleArray<int> mUnk28;            // +0x28: one GetTextureNo(material, 0xB) result per material
+    SimpleArray<Material*> mMaterials;      // +0x00
+    SimpleArray<int> mLodMaterialNo[4];     // +0x08: per LOD, material number -> index in mMaterials (0x8008C62C)
+    SimpleArray<int> mProjectedTextureNos;  // +0x28: one GetTextureNo(material, 0xB) result per material
 };
 
 }  // namespace atn

@@ -64,7 +64,7 @@ public:
 
     int mCategory;                         // +0x004, 0: Sword, 1 and 2: Gun; ArmsParam::mCategory
     int mNumber;                           // +0x008, ArmsParam::mNumber
-    int mUnk00C;                           // +0x00C, third argument of the constructor
+    int mUnk00C;                           // +0x00C, third argument of the constructor; only set by the constructor
     atn::ModelBase mModel;                 // +0x010
     const atn::Matrix3x4* mParentMtx;      // +0x224, matrix of the node that holds the weapon, or 0
     atn::Matrix3x4 mMtx;                   // +0x228, relative to it

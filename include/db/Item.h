@@ -27,7 +27,7 @@ struct Item : public SkillBase {
     atn::static_string<16, char> mDropMapFirst;  // +0xCC, cleared by the parser when it has one of two values
     atn::static_string<16, char> mDropMapLast;   // +0xDC, the same
     wp::SP mSPs[2];                              // +0xEC
-    atn::static_string<8, char> mUnk114;         // +0x114
+    atn::static_string<8, char> mIconName;       // +0x114
     int mMaterialIds[4];                         // +0x11C, number of an item, four pairs with mMaterialNums
     signed char mMaterialNums[4];                // +0x12C
     int mUpgradePrice;                           // +0x130

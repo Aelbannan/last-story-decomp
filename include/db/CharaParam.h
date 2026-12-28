@@ -30,7 +30,7 @@ struct CharaParam : public CharaParamBase {
     unsigned int mNameCrc;           // +0xC0, atn::crc32 of column 1
     int mWeakPointMessageId;         // +0xC4, last column
     int mGrowthCurveId;              // +0xC8, 6 by default
-    int mUnkCC;                      // +0xCC
+    int mUnkCC;                      // +0xCC, never read
     int mTreasureId;                 // +0xD0
     signed char mArmsCategories[4];  // +0xD4, category of a weapon (0, 1 or 2), 3 if the column is empty
     int mArmsNumbers[4];             // +0xD8, number of that weapon
@@ -41,12 +41,12 @@ struct CharaParam : public CharaParamBase {
     signed char mRace;               // +0x121, index of "SP", "HM", "GG", "LZ", "UD", "GI", "BS", "RN", "MN", "DM"
     signed char mJob;                // +0x122, index of "cX", "cF", "cM", "cH", "cA"
     signed char mUnk123;             // +0x123, index of "sN", "sM", "sW", "sR"
-    float mUnk124;                   // +0x124, 100.0f by default
-    int mUnk128;                     // +0x128, 100 by default
-    int mUnk12C;                     // +0x12C
-    int mUnk130;                     // +0x130
+    float mUnk124;                   // +0x124, 100.0f by default, never read
+    int mUnk128;                     // +0x128, 100 by default, never read
+    int mUnk12C;                     // +0x12C, never read
+    int mUnk130;                     // +0x130, never read
     float mMoveSpeed;                // +0x134, 1.0f by default
-    float mUnk138;                   // +0x138, 1.0f by default
+    float mUnk138;                   // +0x138, 1.0f by default, never read
 };
 
 namespace db {
@@ -88,33 +88,33 @@ struct PlayerSkillParam {
 struct HateParam {
     HateParam();  // 0x8021021C
 
-    int mUnk00;          // +0x00
-    int mUnk04;          // +0x04
-    int mUnk08;          // +0x08
-    int mUnk0C;          // +0x0C
-    float mUnk10;        // +0x10
-    float mUnk14;        // +0x14
-    int mUnk18;          // +0x18
-    int mUnk1C;          // +0x1C
-    int mUnk20;          // +0x20
-    float mUnk24;        // +0x24
-    int mHate;           // +0x28
-    int mMinHate;        // +0x2C
-    float mUnk30;        // +0x30
-    float mMaxDistance;  // +0x34
-    float mUnk38;        // +0x38
-    float mUnk3C;        // +0x3C
-    int mUnk40;          // +0x40
-    int mUnk44;          // +0x44
-    int mUnk48;          // +0x48
-    int mAttractTime;    // +0x4C
-    int mUnk50;          // +0x50
-    float mUnk54;        // +0x54
-    float mUnk58;        // +0x58
-    int mUnk5C;          // +0x5C
-    float mUnk60;        // +0x60
-    float mUnk64;        // +0x64
-    float mUnk68;        // +0x68
+    int mUnk00;            // +0x00, never read
+    int mUnk04;            // +0x04, never read
+    int mUnk08;            // +0x08, never read
+    int mUnk0C;            // +0x0C, never read
+    float mUnk10;          // +0x10, never read
+    float mUnk14;          // +0x14, never read
+    int mUnk18;            // +0x18, never read
+    int mCanAttractHate;   // +0x1C
+    int mUnk20;            // +0x20, never read
+    float mUnk24;          // +0x24, never read
+    int mHate;             // +0x28
+    int mMinHate;          // +0x2C
+    float mUnk30;          // +0x30, never read
+    float mMaxDistance;    // +0x34
+    float mUnk38;          // +0x38, never read
+    float mUnk3C;          // +0x3C, never read
+    int mUnk40;            // +0x40, never read
+    int mUnk44;            // +0x44, never read
+    int mAttractWaitTime;  // +0x48, AttractHateParam::mWaitTime
+    int mAttractTime;      // +0x4C
+    int mUnk50;            // +0x50, never read
+    float mUnk54;          // +0x54, never read
+    float mUnk58;          // +0x58, never read
+    int mUnk5C;            // +0x5C, never read
+    float mUnk60;          // +0x60, never read
+    float mUnk64;          // +0x64, never read
+    float mUnk68;          // +0x68, never read
 };
 
 // Record of ai_table.csv, sizeof 0x90. Parser 0x80204958; 0x80313544 copies a whole one. The name is descriptive.
@@ -125,16 +125,16 @@ struct AiParam {
     float mNoticeBattleRange;  // +0x28
     float mNoticePlayerRange;  // +0x2C
     float mBattleMoveRange;    // +0x30, word "BattleMoveRange" (Em315Coffin)
-    float mUnk34;              // +0x34
-    float mUnk38;              // +0x38
+    float mBattleMoveRange1;   // +0x34, mBattleMoveRange for the weapon category 1
+    float mBattleMoveRange2;   // +0x38, mBattleMoveRange for the weapon category 2
     int mAttackTimeMean;       // +0x3C
     int mAttackTimeWidth;      // +0x40
     int mWaitTimeMean;         // +0x44
     int mWaitTimeWidth;        // +0x48
     float mSightRange;         // +0x4C
     float mSightAngle;         // +0x50
-    float mUnk54;              // +0x54
-    float mUnk58;              // +0x58
+    float mActWaitFrame;       // +0x54, frames of AIData::mActModeSub 1
+    float mAttackRange;        // +0x58, drawn as a circle around the character
     float mUnk5C;              // +0x5C
     float mUnk60;              // +0x60
     float mParams[9];          // +0x64
@@ -159,13 +159,13 @@ struct MotionSpeed {
 
 // Hits of an attack motion, sizeof 0x58. The type name is descriptive.
 struct MotionAttack {
-    unsigned int mNameCrc;  // +0x00
-    int mCount;             // +0x04, number of hits
-    float mStart[4];        // +0x08, first frame of each hit
-    float mEnd[4];          // +0x18, last frame of each hit
-    int mUnk28[4];          // +0x28
-    int mUnk38[4];          // +0x38, motion number of db::GetMotionIdFromMotionName or -1
-    int mUnk48[4];          // +0x48, the same
+    unsigned int mNameCrc;     // +0x00
+    int mCount;                // +0x04, number of hits
+    float mStart[4];           // +0x08, first frame of each hit
+    float mEnd[4];             // +0x18, last frame of each hit
+    int mHitEffectNos[4];      // +0x28
+    int mDamageMotionNos[4];   // +0x38, motion number of db::GetMotionIdFromMotionName or -1
+    int mDamageMotionNos2[4];  // +0x48, the same
 };
 
 int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if it is no player character

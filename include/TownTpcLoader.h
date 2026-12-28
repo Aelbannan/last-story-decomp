@@ -27,7 +27,7 @@ public:
     int mBlockY;                                 // +0x150
     int mStep;                                   // +0x154: 1 creates the npcs, 2 waits for them
     MapTask* mMap;                               // +0x158
-    unsigned char mUnk15C[4];                    // +0x15C, unknown
+    unsigned char mUnk15C[4];                    // +0x15C, never used
 };
 
 #endif  // TOWNTPCLOADER_H

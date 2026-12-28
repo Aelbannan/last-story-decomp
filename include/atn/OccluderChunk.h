@@ -16,24 +16,24 @@ struct VertexFormat {
         TYPE_F32 = 4   // a Vector3
     };
 
-    unsigned char mUnk00[0xC];  // +0x00
+    unsigned char mUnk00[0xC];  // +0x00, never used
     int mType;                  // +0x0C
-    unsigned char mUnk10[4];    // +0x10
+    unsigned char mUnk10[4];    // +0x10, never used
     int mFraction;              // +0x14: bits behind the point
 };
 
 struct VertexLayout {
-    unsigned char mUnk00[0x1C];     // +0x00
+    unsigned char mUnk00[0x1C];     // +0x00, never used
     const VertexFormat* mPosition;  // +0x1C
 };
 
 // Vertices of a mesh, element of ModelChunk::mVertices.
 class VertexChunk {
 public:
-    unsigned char mUnk00[0x10];       // +0x00
+    unsigned char mUnk00[0x10];       // +0x00, never used
     const char* mName;                // +0x10
     const VertexLayout* mLayout;      // +0x14
-    unsigned char mUnk18[4];          // +0x18
+    unsigned char mUnk18[4];          // +0x18, never used
     const unsigned char* mPositions;  // +0x1C
 };
 
@@ -41,7 +41,7 @@ public:
 class OccluderChunk {
 public:
     struct Part {
-        unsigned char mUnk00[0x10];      // +0x00
+        unsigned char mUnk00[0x10];      // +0x00, never used
         const char* mName;               // +0x10
         int mNodeNo;                     // +0x14: node that moves it, -1 for none
         int mMeshNo;                     // +0x18: mesh with the vertices
@@ -49,7 +49,7 @@ public:
         const unsigned short* mIndices;  // +0x20
     };
 
-    unsigned char mUnk00[0x10];  // +0x00
+    unsigned char mUnk00[0x10];  // +0x00, never used
     int mPartCount;              // +0x10
     Part** mParts;               // +0x14
 };
@@ -66,11 +66,11 @@ public:
         unsigned short mOwnCount;    // +0x26
     };
 
-    unsigned char mUnk00[0x14];       // +0x00
+    unsigned char mUnk00[0x14];       // +0x00, never used
     Node* mNodes;                     // +0x14
-    unsigned char mUnk18[4];          // +0x18
+    unsigned char mUnk18[4];          // +0x18, never used
     const unsigned short* mIndices;   // +0x1C: three for each triangle
-    unsigned char mUnk20[4];          // +0x20
+    unsigned char mUnk20[4];          // +0x20, never used
     int mFraction;                    // +0x24: bits behind the point of the vertices, -1 for floats
     const unsigned char* mPositions;  // +0x28
 };

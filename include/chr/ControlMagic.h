@@ -44,7 +44,7 @@ private:
     CharaTask* mTarget;            // +0x34, target
     int mChantTime;                // +0x38, time that the chant needs
     const db::Skill* mSkill;       // +0x3C, skill of the owner
-    float mUnk40;                  // +0x40, given to 0x8010CB2C
+    float mSpeedRate;              // +0x40, given to 0x8010CB2C
     bool mMagicNext;               // +0x44, the magic starts at the end
     bool mChanted;                 // +0x45, the chant is long enough
     bool mLastEffectStarted;       // +0x46, the effect of the last 90 frames is shown
@@ -78,7 +78,7 @@ private:
     bool mMagicEndNext;            // +0x1C, ControlMagicEnd follows
     bool mMagicStarted;            // +0x1D
     bool mUsePosition;             // +0x1E, the magic goes to mTargetPosition, not to mTarget
-    bool mUnk1F;                   // +0x1F
+    bool mIsSpecialMotion;         // +0x1F
     float mUnk20;                  // +0x20
 };
 

@@ -47,7 +47,7 @@ private:
     int mActionState;                // +0x108
     int mMovePoint;                  // +0x10C
     int mStateTimer;                 // +0x110
-    unsigned char mUnk114[4];        // +0x114, unknown
+    unsigned char mUnk114[4];        // +0x114, never used
 };
 
 }  // namespace gmk

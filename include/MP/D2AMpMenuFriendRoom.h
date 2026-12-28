@@ -77,8 +77,8 @@ private:
     int mTop;                                         // +0x94, number of friends above the window
     int mUnk98[2];                                    // +0x98, never used
     int mCanceled;                                    // +0xA0, the player has left the list
-    int mUnkA4;                                       // +0xA4, only cleared
-    int mUnkA8;                                       // +0xA8, only cleared
+    int mUnkA4;                                       // +0xA4, only set by the constructor
+    int mUnkA8;                                       // +0xA8, only set by the constructor
     int mCursor;                                      // +0xAC, 0 for the own room
     int mUnkB0;                                       // +0xB0, never used
     int mRoomNum;                                     // +0xB4, number of friends with a state

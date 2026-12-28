@@ -24,12 +24,12 @@
 
 Em202MothersSpider::Em202MothersSpider(atn::Task* parent, const gs::NpcSetPoint* point)
     : Em202ForestSpider(parent, point), mSpitOutPoint(0), mDamageRate(0.05f), mSpitOutNum(5), mSpitOutTime(300) {
-    mUnk199C = 0;
-    mUnk18FC = 3.0f;
+    mMustSpitOut = 0;
+    mPullSpeedMax = 3.0f;
     mColliMask = 0;
-    mUnk19A4 = 0;
-    mUnk1950 = atn::Color(0.945098f, 0.7137255f, 0.3176471f, 1.0f);
-    mUnk14E0 = 450;
+    mInnerHitCount = 0;
+    mModelColor = atn::Color(0.945098f, 0.7137255f, 0.3176471f, 1.0f);
+    mThreadWait = 450;
     mSk002dEfp.LoadRequest("/effect/ef_sk002d.efp");
 }
 
@@ -127,13 +127,13 @@ void Em202MothersSpider::LoopExecute() {
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 10, 0);
         }
     }
-    if (mUnk18F0 > 0) {
+    if (mCanCutThreads > 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player != 0 && player->mSkill != 0) {
             if (player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CHARGE_ATTACK) {
                 chr::ControlBase* control = player->mControl.get();
-                if (control != 0 && control->IsHitDone() != 0 && mUnk1904 != 0) {
-                    mUnk1904 = 0;
+                if (control != 0 && control->IsHitDone() != 0 && mCheckThreadCut != 0) {
+                    mCheckThreadCut = 0;
                     bool hit = false;
                     for (int i = 0; i < 4; i++) {
                         if (mThreads[i].mActive != 0) {
@@ -156,22 +156,22 @@ void Em202MothersSpider::LoopExecute() {
                         }
                     }
                     if (hit) {
-                        mUnk18F0 = 0;
+                        mCanCutThreads = 0;
                         if (mCaughtChara != 0) {
                             mCaughtChara->StartThreadRelease();
                         }
                         mCaughtChara = 0;
-                        mUnk14E0 = 450;
+                        mThreadWait = 450;
                         EndAllThreads();
                         StartThreadCut();
                     }
                 }
             } else {
-                mUnk1904 = 1;
+                mCheckThreadCut = 1;
             }
         }
     } else {
-        mUnk1904 = 1;
+        mCheckThreadCut = 1;
     }
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
@@ -244,26 +244,26 @@ void Em202MothersSpider::LoopExecute() {
     Update();
     UpdateThreads();
     mActionTimer++;
-    if (mUnk14E0 > 0) {
-        mUnk14E0--;
+    if (mThreadWait > 0) {
+        mThreadWait--;
     }
     atn::Vector3 start(mPosition);
     atn::Vector3 end;
     end = start;
     end.y = mPosition.y + mCollisionRadius;
     mColliCapsule.Set(start, end, mCollisionRadius);
-    mUnk1500++;
-    if (mUnk1500 > 10 && (mActionMode == ACTION_MODE_WAIT || mActionMode == ACTION_MODE_TURN)) {
+    mLegHitTimer++;
+    if (mLegHitTimer > 10 && (mActionMode == ACTION_MODE_WAIT || mActionMode == ACTION_MODE_TURN)) {
         PlayLegHits();
-        mUnk1500 = 0;
+        mLegHitTimer = 0;
     }
     SpecialEnemyBase::DamageGimmicks(mPosition, GetFront(), 1000, 1.2f * mCollisionRadius, PI);
-    mUnk196C = atn::RotMatrix('y', mRotation.y);
+    mSwallowMatrix = atn::RotMatrix('y', mRotation.y);
     atn::Vector3 translation(mPosition);
     atn::Vector3 offset(0.0f, 24.0f, -2.0f);
-    offset.Transform(mUnk196C);
+    offset.Transform(mSwallowMatrix);
     translation += offset;
-    mUnk196C.SetTranslation(translation);
+    mSwallowMatrix.SetTranslation(translation);
 }
 
 void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
@@ -290,13 +290,13 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
                 info.mIsGuarded = 1;
             }
         } else {
-            mUnk1534++;
-            if (mUnk1534 >= 2) {
-                mUnk1530 = 1;
+            mMagicHitCount++;
+            if (mMagicHitCount >= 2) {
+                mTargetMagicUser = 1;
             }
         }
     }
-    if (info.mAttacker != 0 && info.mAttacker->mUnk12AA_02) {
+    if (info.mAttacker != 0 && info.mAttacker->mSwallowed) {
         info.mIsGuarded = 0;
         info.mFlags |= AttackInfo::FLAG_NO_DEFENSE;
         info.mFlags |= AttackInfo::FLAG_NO_ATTRIBUTE;
@@ -318,20 +318,20 @@ void Em202MothersSpider::Damaged(AttackInfo& info, int a) {
 
 void Em202MothersSpider::DamagedSub(AttackInfo& info) {
     if (!mCaughtCharas.empty()) {
-        if (info.mAttacker != 0 && info.mAttacker->mUnk12AA_02) {
-            mUnk19A4++;
-            if (mUnk199C == 0 && mUnk19A4 > mSpitOutNum) {
+        if (info.mAttacker != 0 && info.mAttacker->mSwallowed) {
+            mInnerHitCount++;
+            if (mMustSpitOut == 0 && mInnerHitCount > mSpitOutNum) {
                 atn::Vector3 direction = GetFront();
                 direction.Transform(atn::RotMatrix('y', PI));
                 StartDamageReaction(direction, -1);
-                mUnk199C = 1;
+                mMustSpitOut = 1;
             }
         }
         if (info.mSkill->mType == db::Skill::TYPE_MAGIC) {
             atn::Vector3 direction = GetFront();
             direction.Transform(atn::RotMatrix('y', PI));
             StartDamageReaction(direction, -1);
-            mUnk199C = 1;
+            mMustSpitOut = 1;
         }
     }
     if (mActionMode == ACTION_MODE_STOP) {
@@ -354,15 +354,15 @@ int Em202MothersSpider::GetMagicGuardType(CharaTask* attacker, const db::Skill* 
 void Em202MothersSpider::UpdateTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode >= ACTION_MODE_THREAD && mActionMode <= ACTION_MODE_SWALLOW) {
-        mUnk1454 = 0;
+        mTargetMode = 0;
         mTarget = mThreadTarget;
     } else {
-        mUnk1454 = 1;
+        mTargetMode = 1;
         mTarget = mAIData.mTarget;
     }
     if (mTarget == 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (!player->mUnk12AA_02) {
+            if (!player->mSwallowed) {
                 mTarget = player;
             }
         }
@@ -389,7 +389,7 @@ void Em202MothersSpider::UpdateMove() {
         move.Normalize();
         atn::DirectionToRotation(move);
         mRotation.y = move.y;
-        if (mUnk14F8 != 0) {
+        if (mIsReinforceMove != 0) {
             rate *= 2.5f;
         } else if (targetDistance < mStopDist) {
             rate = 0.0f;
@@ -405,20 +405,20 @@ void Em202MothersSpider::UpdateMove() {
 void Em202MothersSpider::SelectAction() {
     if (!mCaughtCharas.empty()) {
         if ((mCaughtCharas[0]->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
-            mUnk199C = 1;
+            mMustSpitOut = 1;
         }
-        if (mUnk199C != 0) {
+        if (mMustSpitOut != 0) {
             StartMoveSpitOut();
-            mUnk199C = 0;
+            mMustSpitOut = 0;
             return;
         }
     }
     if (mTarget != 0 && mActionTimer >= mWaitTime) {
-        if (mUnk14E0 <= 0 && (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE &&
+        if (mThreadWait <= 0 && (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE &&
             mCaughtCharas.empty()) {
             StartMoveThread();
         } else if ((mTarget->mPosition - mPosition).GetLengthXZ() <= mAttackDist) {
-            if (mUnk14E4 % 5 == 0) {
+            if (mTackleCount % 5 == 0) {
                 StartAttack();
             } else {
                 StartTackle();
@@ -437,7 +437,7 @@ void Em202MothersSpider::StartSwallow() {
     atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
     direction.Normalize();
     mRotation = atn::GetRotationFromDirection(direction);
-    mUnk18F0 = 0;
+    mCanCutThreads = 0;
     atn::EffectManager::instance_->GroupClear(&mThreads[0], 103, 1);
     mCaughtChara->SetPosition(mPosition + direction * 45.0f);
     mCaughtChara->mRotation = atn::GetRotationFromDirection(direction);
@@ -463,24 +463,24 @@ void Em202MothersSpider::StartSwallow() {
 
 void Em202MothersSpider::UpdateSwallow() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk14E0 = 450;
+        mThreadWait = 450;
         mCaughtCharas.push_back(mCaughtChara);
         mCaughtChara->ResetControl(0, 0, 0);
-        mCaughtChara->mUnk12AA_02 = 1;
-        mCaughtChara->SetAttachMatrix(&mUnk196C);
+        mCaughtChara->mSwallowed = 1;
+        mCaughtChara->SetAttachMatrix(&mSwallowMatrix);
         mCaughtChara->ClearAiAction(0, 1, 1, 1);
         mCaughtChara = 0;
         EndAllThreads();
         StartIdle();
-        mUnk199C = 0;
-        mUnk19A4 = 0;
+        mMustSpitOut = 0;
+        mInnerHitCount = 0;
     }
 }
 
 void Em202MothersSpider::StartMoveSpitOut() {
     ResetAction();
     mActionMode = ACTION_MODE_MOVE_SPIT_OUT;
-    mUnk14F8 = 1;
+    mIsReinforceMove = 1;
     if (mSpitOutPoint != 0) {
         MoveToWarpPoint(mSpitOutPoint->mId, 2);
     } else {
@@ -492,7 +492,7 @@ void Em202MothersSpider::UpdateMoveSpitOut() {
     atn::Vector3 difference = mPosition - mSpitOutPoint->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
-        mUnk14F8 = 0;
+        mIsReinforceMove = 0;
         StartSpitOut();
     } else {
         UpdateMove();
@@ -504,7 +504,7 @@ void Em202MothersSpider::StartSpitOut() {
     mActionMode = ACTION_MODE_SPIT_OUT;
     SetControlMode(CONTROL_MODE_ACTION);
     mRotation = atn::Vector3(0.0f, mSpitOutPoint->mRotationY, 0.0f);
-    mUnk19A0 = 0;
+    mSpitOutTimer = 0;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.0f);
@@ -548,10 +548,10 @@ void Em202MothersSpider::UpdateSpitOut() {
             }
             break;
         case 1:
-            mUnk19A0++;
-            if (mUnk19A0 >= 5) {
+            mSpitOutTimer++;
+            if (mSpitOutTimer >= 5) {
                 mActionState++;
-                mUnk19A0 = 0;
+                mSpitOutTimer = 0;
                 atn::EffectManager::instance_->GroupClear(this, 100, 1);
                 mSoundHandle.Stop(0, 0);
                 mModel.mActiveSetNum = 1;
@@ -567,7 +567,7 @@ void Em202MothersSpider::UpdateSpitOut() {
                 position += direction * 10.0f;
                 if (!mCaughtCharas.empty()) {
                     for (unsigned int i = 0; i < mCaughtCharas.size(); i++) {
-                        mCaughtCharas[i]->mUnk12AA_02 = 0;
+                        mCaughtCharas[i]->mSwallowed = 0;
                         mCaughtCharas[i]->SetAttachMatrix(0);
                         mCaughtCharas[i]->SetPosition(position);
                         mCaughtCharas[i]->mStatus.SetConditionChange(CharaStatus::COND_BETOBETO, 300, 0, 0, 0, 0, 1);
@@ -577,7 +577,7 @@ void Em202MothersSpider::UpdateSpitOut() {
                     }
                     mCaughtCharas.clear();
                 }
-                mUnk14E0 = 450;
+                mThreadWait = 450;
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 StartIdle();
             }

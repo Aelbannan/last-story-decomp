@@ -57,7 +57,7 @@ public:
     atn::D2A_Task* mLayouts[6];  // +0x54, camp_info.d2a and others
     int mCursorNum;            // +0x6C, argument num of MoveListCursor
     int mCursorRowNum;         // +0x70, argument rowNum of MoveListCursor
-    int mUnk74;                // +0x74
+    int mUnk74;                // +0x74, never used
 };
 
 }  // namespace MP

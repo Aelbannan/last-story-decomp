@@ -95,7 +95,7 @@ private:
     GimmickCommon* mSavePoint;                   // +0x80, gimmick with id 63000
     GimmickCommon* mDropItem;                    // +0x84, gimmick with id 18000
     int mState;                                    // +0x88
-    int mUnk8C;                                    // +0x8C, unknown: not initialised
+    int mUnk8C;                                    // +0x8C, not initialised, never used
 };
 
 #endif  // GIMMICKMANAGER_H

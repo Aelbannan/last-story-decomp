@@ -38,14 +38,14 @@ Np131LivingArmor::Np131LivingArmor(atn::Task* parent, const gs::NpcSetPoint* poi
     : EnemyTask(parent, point->mCharaId),
       mUnk14B0(0),
       mUnk14B4(0),
-      mUnk14E0(0),
+      mExplodeState(0),
       mUnk14E4(0),
       mCountDownFrame(0),
       mWasPlayerHide(0),
       mWasGimmickUsable(0) {
-    mUnk54C |= 0x2000000;
+    mCharaFlags |= 0x2000000;
     mStartEff.LoadRequest("ef_uc069.eff");
-    mUnk14C4.LoadRequest("gm005_009a_01.eff");
+    mFlyEff.LoadRequest("gm005_009a_01.eff");
     mGimmickEfp.LoadRequest("ef_uc068.efp");
     mDrawCountDown = 1;
 }
@@ -53,7 +53,7 @@ Np131LivingArmor::Np131LivingArmor(atn::Task* parent, const gs::NpcSetPoint* poi
 Np131LivingArmor::~Np131LivingArmor() {}
 
 bool Np131LivingArmor::Query() {
-    if (mStartEff.IsLoading() || mUnk14C4.IsLoading() || mGimmickEfp.IsLoading()) {
+    if (mStartEff.IsLoading() || mFlyEff.IsLoading() || mGimmickEfp.IsLoading()) {
         return false;
     }
     if (BattleCharaTask::Query()) {
@@ -86,23 +86,23 @@ void Np131LivingArmor::ControlGimmickAction() {
 }
 
 void Np131LivingArmor::LoopExecute() {
-    mUnk14A8_04 = 1;
-    mUnk12A4_04 = 1;
+    mShowHateLine = 1;
+    mShowStatus = 1;
     switch (mActionMode) {
     case ACTION_MODE_FLY_TO_GIMMICK:
         UpdateFlyToGimmick();
-        mUnk14A8_04 = 0;
-        mUnk12A4_04 = 0;
-        mUnk54C |= 0x2000;
+        mShowHateLine = 0;
+        mShowStatus = 0;
+        mCharaFlags |= 0x2000;
         break;
     case ACTION_MODE_GIMMICK_ACTION:
         ControlGimmickAction();
-        mUnk14A8_04 = 0;
-        mUnk12A4_04 = 0;
-        mUnk54C &= ~0x2000;
+        mShowHateLine = 0;
+        mShowStatus = 0;
+        mCharaFlags &= ~0x2000;
         break;
     case ACTION_MODE_DEAD:
-        if (mUnk14E0 == 1) {
+        if (mExplodeState == 1) {
             mCountDownFrame++;
             mPosition.y += 0.2f;
             mRotation.y += (float)M_PI / 10.0f;
@@ -121,9 +121,9 @@ void Np131LivingArmor::LoopExecute() {
                 battle->Explode(this, db::GetSkill(0x7F1), battle->GetHitId(), mPosition, mRotation, 0.0f, 0, 30, -1, -1,
                                 1.0f);
                 SetDead();
-                mUnk14E0 = 2;
+                mExplodeState = 2;
             }
-        } else if (mUnk14E0 == 2) {
+        } else if (mExplodeState == 2) {
             vfunc58();
             Update();
             UpdateStatus();
@@ -149,11 +149,11 @@ void Np131LivingArmor::LoopExecute() {
                 GameTask::instance_->SetLocalFlag(250, mScriptID);
             }
         }
-        mUnk54C &= ~0x2000;
+        mCharaFlags &= ~0x2000;
         break;
     default:
         LoopExecuteChara();
-        mUnk54C &= ~0x2000;
+        mCharaFlags &= ~0x2000;
         break;
     }
     if (sGimmickChecked == 0) {
@@ -171,7 +171,7 @@ void Np131LivingArmor::Draw() {
 }
 
 void Np131LivingArmor::DrawCountDownUI(GameUI* ui) {
-    if (mActionMode == ACTION_MODE_DEAD && mUnk14E0 == 1) {
+    if (mActionMode == ACTION_MODE_DEAD && mExplodeState == 1) {
         float rest = 1.0f - mCountDownFrame / 60.0f;
         rest *= 90.0f;
         atn::Vector3 position = mPosition + atn::Vector3(0.0f, 10.0f, 0.0f);
@@ -191,7 +191,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         mActionGimmick = ChooseGimmick();
     }
     if (mActionGimmick == 0) {
-        mUnk14E0 = 1;
+        mExplodeState = 1;
         mCountDownFrame = 0;
         SetDead();
         return;
@@ -218,10 +218,10 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         StartOneMotion(2, 0, 0, -1.0f, -1.0f);
         mModel.mMotionSets[0].mBlend = 1.0f;
         SetVisible(1);
-        mUnk12A4_02 = 0;
+        mInactive = 0;
         Update();
         atn::eff::nbEffGroup(0, 0);
-        atn::EffectManager::instance_->PlayEx(&mUnk14C4, &mPosition, &mRotation, 1.0f);
+        atn::EffectManager::instance_->PlayEx(&mFlyEff, &mPosition, &mRotation, 1.0f);
         mUnk14E4++;
         Update();
     } else {
@@ -289,7 +289,7 @@ void Np131LivingArmor::UpdateNearGimmick() {
     }
     if (mWasGimmickUsable != 0) {
         if (GameUI::instance_ != 0) {
-            GameUI::Unk764& help = GameUI::instance_->mButtonRHelp;
+            GameUI::ButtonHelp& help = GameUI::instance_->mButtonRHelp;
             help.mAction = 6;
             help.mGimmickAction = 16;
             help.mItemNum = -1;

@@ -38,15 +38,15 @@ public:
         int mItemId;               // +0x14
     };
 
-    // sizeof 0x08.
-    struct Unk1380 {
+    // sizeof 0x08. The type name is descriptive.
+    struct PartsLine {
         int mCategory;  // +0x00, category
         int mNumber;  // +0x04, number
     };
 
-    // sizeof 0x10.
-    struct UnkCF8 {
-        UnkCF8() : mIcon(0), mIconNone(0), mNumber(0), mIsOwned(0) {}
+    // sizeof 0x10. The type name is descriptive.
+    struct ColorIcon {
+        ColorIcon() : mIcon(0), mIconNone(0), mNumber(0), mIsOwned(0) {}
 
         atn::D3AnimeInstance* mIcon;   // +0x00, 0x801CFEA8: the icon
         atn::D3AnimeInstance* mIconNone;  // +0x04, 0x801CFE4C, data/d2anime/equip_color_icon_none.d2a
@@ -54,8 +54,8 @@ public:
         int mIsOwned;                  // +0x0C, 1 if the player has it (0x801D70EC)
     };
 
-    // sizeof 0x8.
-    struct Unk1BD4 {
+    // sizeof 0x8. The type name is descriptive.
+    struct PlayerColor {
         int mIndex;  // +0x00, index in Inventory::mDefaultColors
         int mPlayerType;  // +0x04, type of the player
     };
@@ -78,7 +78,7 @@ public:
 
     int IsWaiting();  // 0x801D0BAC, name descriptive: is it waiting for data
     void DrawCursor();  // 0x801D3DF4, name descriptive: draws the cursor
-    void SetBoardLayout(LayoutPart* part, Unk108* boards, int kind, int no, int motion);  // 0x801D463C, name descriptive: layout of a board
+    void SetBoardLayout(LayoutPart* part, ListLayout* boards, int kind, int no, int motion);  // 0x801D463C, name descriptive: layout of a board
     // 0x801D4E74, name descriptive: name and icon of an equipped item. slot: 0 and 1 weapons, 2 and 3 armor, less than 0 nothing.
     void SetEquipItem(int playerType, atn::D2A_Task* task, int slot);
     int CanChangeWeapon(int playerType, int slot);  // 0x801D5420, name descriptive: can the weapon be changed
@@ -107,7 +107,7 @@ public:
     void SetPaletteColors(atn::D3Anime* anime);  // 0x801D70EC, name descriptive: which colors does the player have
     void SetPaletteEffects(atn::D3Anime* anime);  // 0x801D7354, name descriptive: which effects does the player have
     // Inlined in CosEditProtector2.cpp, the names are descriptive.
-    UnkCF8* GetCursorIcon();  // color or effect under the cursor
+    ColorIcon* GetCursorIcon();  // color or effect under the cursor
     // Dyes the whole armor, the arguments as in CosEditBase::mColorIndex to mColor.
     void SetColor(int playerType, CharaTask* chara, int index, int color, int set, int isOther);
     void ApplyColor(int color, CharaTask* chara, int playerType);  // the chosen color, if it is a new one
@@ -124,8 +124,8 @@ public:
                        int playerType);
     // 0x801D7DE8, name descriptive: moves a cursor in a table of columns and rows with num places.
     void MoveTableCursor(int* column, int* row, int columnNum, int rowNum, int num);
-    UnkCF8* GetCursorColor();  // 0x801D8040, name descriptive: color under the cursor
-    UnkCF8* GetCursorEffect();  // 0x801D8060, name descriptive: effect under the cursor
+    ColorIcon* GetCursorColor();  // 0x801D8040, name descriptive: color under the cursor
+    ColorIcon* GetCursorEffect();  // 0x801D8060, name descriptive: effect under the cursor
 
     void ListArmors(int playerType);             // 0x801DD26C, name descriptive: fills mArmorItems
     void ListWeapons(int playerType, int slot);  // 0x801E07A4, name descriptive: fills mWeaponItems and mEquippedWeaponItems
@@ -167,12 +167,12 @@ public:
     atn::D3Anime* mWeaponStatusDown[5];            // +0xAF8, data/d2anime/weapon_status_down_loop.d2a
     atn::D3Anime* mEquipStatus;                    // +0xB0C, data/d2anime/equip_status.d2a
     atn::D3Anime* mCampStatus;                     // +0xB10, data/d2anime/camp_status.d2a
-    unsigned char mUnkB14[0x4];                    // +0xB14, unknown
+    unsigned char mUnkB14[0x4];                    // +0xB14, never used
     atn::D3Anime* mCampSortAnime;                  // +0xB18, /data/d2anime/camp_sort.d2a
     atn::D2A_Task* mCampCharaSelect;               // +0xB1C, /data/d2anime/camp_chara_select.d2a
     atn::D2A_Task* mCampCharaSelect2;              // +0xB20, /data/d2anime/camp_chara_select2.d2a
     atn::D3Anime* mEquipBestAnime;                 // +0xB24, /data/d2anime/equip_best.d2a
-    float mUnkB28;                                 // +0xB28, 0x801D0790
+    float mUnkB28;                                 // +0xB28, 0x801D0790, only cleared
     atn::D2A_Task* mEquipBest;                     // +0xB2C, /data/d2anime/equip_best.d2a
     atn::D2A_Task* mEquipNaked;                    // +0xB30, /data/d2anime/equip_naked.d2a
     std::vector<ArmorItem> mArmorItems[2];         // +0xB34, array built at 0x801CFE10, armor by category
@@ -187,36 +187,36 @@ public:
     atn::D3Anime* mColorIconCursor;                // +0xB90, data/d2anime/equip_color_icon_cursor.d2a
     atn::D3AnimeInstance* mColorIcons[9];          // +0xB94, data/d2anime/equip_color_icon.d2a
     atn::D3AnimeInstance* mSetColorIcons[10][8];   // +0xBB8, data/d2anime/equip_color_icon.d2a
-    UnkCF8 mColorTable[8][8];                      // +0xCF8, colors, by column and row
-    UnkCF8 mEffectTable[8][4];                     // +0x10F8, effects, by column and row
+    ColorIcon mColorTable[8][8];                   // +0xCF8, colors, by column and row
+    ColorIcon mEffectTable[8][4];                  // +0x10F8, effects, by column and row
     atn::D3AnimeInstance* mEffectIcons[32];        // +0x12F8, icons of the effects by number
     atn::D3AnimeInstance* mColorIconNone;          // +0x1378, data/d2anime/equip_color_icon_none.d2a
-    atn::static_vector<Unk1380, 128> mPartsLines[2];  // +0x137C, counts +0x137C and +0x1780, cleared by 0x801D00A8
-    atn::Vector3 mPartsOffset;                     // +0x1B84, 0x801D150C: offset of all parts
-    int mUnk1B90;                                  // +0x1B90, 0x801D0128
-    int mUnk1B94;                                  // +0x1B94, 0x801D012C
-    int mSelectCursor;                             // +0x1B98, 0x801D0130: cursor of mEquipSelect
-    int mUnk1B9C;                                  // +0x1B9C, 0x801D0134
-    int mColorSelectCursor;                        // +0x1BA0, 0x801D0138: cursor of mEquipColorSelect
-    int mSetCursor;                                // +0x1BA4, 0x801D013C: cursor of the own sets
-    int mOtherSetCursor;                           // +0x1BA8, 0x801D0140: cursor of the sets of the others
-    int mSaveSetCursor;                            // +0x1BAC, 0x801D0144: cursor of the set to save
-    int mIsOtherSets;                              // +0x1BB0, 0x801D0148: the sets of the others are shown
-    int mUnk1BB4;                                  // +0x1BB4, 0x801D014C
-    int mPaletteCursor;                            // +0x1BB8, 0x801D0150: cursor of the palettes
-    int mBestCursor;                               // +0x1BBC, 0x801D0154: cursor of mEquipBest
-    int mNakedCursor;                              // +0x1BC0, 0x801D0158: cursor of mEquipNaked
-    unsigned char mUnk1BC4[0x4];                   // +0x1BC4, unknown
-    int mBestPlayerType;                           // +0x1BC8, 0x801D015C: player that gets the best equipment
-    int mUnk1BCC;                                  // +0x1BCC, 0x801D0160
-    atn::static_vector<Unk1BD4, 7> mOtherSets;     // +0x1BD0, count and elements of 0x8 bytes: the sets of the others
+    atn::static_vector<PartsLine, 128> mPartsLines[2];  // +0x137C, counts +0x137C and +0x1780, cleared by 0x801D00A8
+    atn::Vector3 mPartsOffset;                      // +0x1B84, 0x801D150C: offset of all parts
+    int mLoadSetAsked;                              // +0x1B90, 0x801D0128: the question of the color set is open
+    int mLoadSetDone;                               // +0x1B94, 0x801D012C: the message comes in the next frame
+    int mSelectCursor;                              // +0x1B98, 0x801D0130: cursor of mEquipSelect
+    int mUnk1B9C;                                   // +0x1B9C, 0x801D0134, only cleared
+    int mColorSelectCursor;                         // +0x1BA0, 0x801D0138: cursor of mEquipColorSelect
+    int mSetCursor;                                 // +0x1BA4, 0x801D013C: cursor of the own sets
+    int mOtherSetCursor;                            // +0x1BA8, 0x801D0140: cursor of the sets of the others
+    int mSaveSetCursor;                             // +0x1BAC, 0x801D0144: cursor of the set to save
+    int mIsOtherSets;                               // +0x1BB0, 0x801D0148: the sets of the others are shown
+    int mPartsCursor;                               // +0x1BB4, 0x801D014C
+    int mPaletteCursor;                             // +0x1BB8, 0x801D0150: cursor of the palettes
+    int mBestCursor;                                // +0x1BBC, 0x801D0154: cursor of mEquipBest
+    int mNakedCursor;                               // +0x1BC0, 0x801D0158: cursor of mEquipNaked
+    unsigned char mUnk1BC4[0x4];                    // +0x1BC4, never used
+    int mBestPlayerType;                            // +0x1BC8, 0x801D015C: player that gets the best equipment
+    int mHasEnoughArmor;                            // +0x1BCC, 0x801D0160: there is armor for everybody, no dress is given away
+    atn::static_vector<PlayerColor, 7> mOtherSets;  // +0x1BD0, count and elements of 0x8 bytes: the sets of the others
     atn::static_vector<const NewCampTask::Member*, 8> mRestMembers;  // +0x1C0C, count and items, 0x801D0168; capacity up to the next known member
-    atn::static_vector<const NewCampTask::Member*, 8> mUnk1C30;  // +0x1C30, count and items, 0x801D016C; the capacity is inferred from the space up to +0x1C54
+    atn::static_vector<const NewCampTask::Member*, 8> mDressMembers;  // +0x1C30, members that got a dress, they get their weapon at the end; the capacity is inferred from the space up to +0x1C54
     atn::static_vector<const NewCampTask::Member*, 8> mDoneMembers;  // +0x1C54, count and items, 0x801D0170; capacity up to the next known member
     std::vector<ArmorItem> mUnk1C78;                // +0x1C78, destroyed at 0x801D0A90, armor (0x801D94D0)
     std::vector<ArmorItem> mUnk1C84;                // +0x1C84, destroyed at 0x801D0A64, armor (0x801D94D0)
-    std::vector<ArmorItem> mUnk1C90;                // +0x1C90, destroyed at 0x801D0A38, armor (0x801D94D0)
-    std::vector<ArmorItem> mUnk1C9C;                // +0x1C9C, destroyed at 0x801D0A0C, armor (0x801D94D0)
+    std::vector<ArmorItem> mWomenDresses;           // +0x1C90, armor (0x801D94D0)
+    std::vector<ArmorItem> mMenDresses;             // +0x1C9C, armor (0x801D94D0)
 };
 
 #endif  // COSEDITPROTECTOR_H

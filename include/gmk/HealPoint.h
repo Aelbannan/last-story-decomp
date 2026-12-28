@@ -56,7 +56,7 @@ private:
     const db::Skill* mSkill;    // +0x558
     SkillEffect* mSkillEffect;  // +0x55C
     int mRestartTimer;          // +0x560
-    unsigned char mUnk564[4];   // +0x564, unknown
+    unsigned char mUnk564[4];   // +0x564, never used
 };
 
 }  // namespace gmk

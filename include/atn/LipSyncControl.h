@@ -25,7 +25,7 @@ public:
     void Analyze(const char* data, unsigned int size);
 
     SimpleArray<Param> mParams;  // +0x00
-    int mUnk08;                  // +0x08, first number of the table, 30 at first
+    int mUnk08;                  // +0x08, first number of the table, 30 at first; never read
 };
 
 // sizeof 0x34, constructor 0x8007A75C. Name from LastWorld_tools.rso (SetData(const LipSyncData*)).

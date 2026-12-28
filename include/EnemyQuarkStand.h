@@ -34,18 +34,18 @@ public:
             : mUnk00(0), mUnk04(0), mUnk0C(), mUnk30(0), mUnk34(0), mUnk38(0), mUnk3C(0.0f), mUnk40(0), mUnk44(0.0f),
               mUnk48() {}
 
-        int mUnk00;                 // +0x00
-        int mUnk04;                 // +0x04
-        int mUnk08;                 // +0x08, not initialised
-        int mUnk0C[8];              // +0x0C
-        int mUnk2C;                 // +0x2C, not initialised
-        int mUnk30;                 // +0x30
-        int mUnk34;                 // +0x34
-        int mUnk38;                 // +0x38
-        float mUnk3C;               // +0x3C
-        int mUnk40;                 // +0x40
-        float mUnk44;               // +0x44
-        int mUnk48[6];              // +0x48
+        int mUnk00;                 // +0x00, only set by the constructor
+        int mUnk04;                 // +0x04, only set by the constructor
+        int mUnk08;                 // +0x08, not initialised, never used
+        int mUnk0C[8];              // +0x0C, only set by the constructor
+        int mUnk2C;                 // +0x2C, not initialised, never used
+        int mUnk30;                 // +0x30, only set by the constructor
+        int mUnk34;                 // +0x34, only set by the constructor
+        int mUnk38;                 // +0x38, only set by the constructor
+        float mUnk3C;               // +0x3C, only set by the constructor
+        int mUnk40;                 // +0x40, only set by the constructor
+        float mUnk44;               // +0x44, only set by the constructor
+        int mUnk48[6];              // +0x48, only set by the constructor
     };
 
     // Way of an attack that moves, sizeof 0x30, constructor 0x803458CC. All names are descriptive.
@@ -60,8 +60,8 @@ public:
     struct Unk1718 {
         Unk1718() : mUnk14(false) {}
 
-        int mUnk00[5];  // +0x00, unknown
-        bool mUnk14;    // +0x14
+        int mUnk00[5];  // +0x00, never used
+        bool mUnk14;    // +0x14, only set by the constructor
     };
 
     // An explosion of the laser, sizeof 0x10. The name is descriptive.
@@ -167,7 +167,7 @@ public:
     int mBarrierState;                         // +0x14BC, 0x803453C8
     int mAttackWaitTimer;                      // +0x14C0, 0x803453CC
     CharaTask* mManamia;                       // +0x14C4, 0x803453D0
-    Unk14C8 mUnk14C8;                          // +0x14C8, constructed at 0x803453D4
+    Unk14C8 mUnk14C8;                          // +0x14C8, constructed at 0x803453D4, never used
     // The skills and the tables come from the file of mParamFile; the names are the keys there (0x80345BA8).
     const db::Skill* mBurstSkill;                             // +0x1528, 0x803462B4
     const db::Skill* mLaserSkill;                             // +0x152C, 0x8034612C
@@ -204,29 +204,29 @@ public:
     float mSonicRadius;                                       // +0x16DC, 0x80345494
     atn::Vector3 mSonicPosition;                              // +0x16E0, constructed at 0x80345498
     int mSonicHitId;                                          // +0x16EC, 0x80349974
-    CharaTask* mUnk16F0;                                      // +0x16F0, 0x80351AF8
-    int mUnk16F4;                                             // +0x16F4, 0x80351AFC
-    atn::Vector3 mUnk16F8;                                    // +0x16F8, constructed at 0x803454A0
+    CharaTask* mPairChara;                                    // +0x16F0, 0x80351AF8
+    int mPairKind;                                            // +0x16F4, 0x80351AFC
+    atn::Vector3 mPairRotation;                               // +0x16F8, constructed at 0x803454A0
     atn::LH_Xsca mCameraFile0;                                // +0x1704, constructed at 0x803454A8
     atn::LH_Xsca mCameraFile1;                                // +0x170C, constructed at 0x803454B0
-    bool mUnk1714;                                            // +0x1714, 0x8034E6F0
-    Unk1718 mUnk1718[8];                                      // +0x1718, constructed at 0x803454C0
+    bool mPairCameraActive;                                   // +0x1714, 0x8034E6F0
+    Unk1718 mUnk1718[8];                                      // +0x1718, constructed at 0x803454C0, never used
     atn::EffFile mBs051bEff;                                  // +0x17D8, constructed at 0x803454D4
     CharaTask* mStickChara;                                   // +0x17E4, 0x803454E4
     int mStickAttackedCount;                                  // +0x17E8, 0x803454EC
-    bool mUnk17EC;                                            // +0x17EC, 0x80350CE8
+    bool mIsStickReleased;                                    // +0x17EC, 0x80350CE8
     int mStickDirection;                                      // +0x17F0, 0x803454F0
     atn::D2A_Task* mUiDirectionL;                             // +0x17F4, 0x8034577C
     atn::D2A_Task* mUiDirectionR;                             // +0x17F8, 0x80345798
     int mDownCount;                                           // +0x17FC, debug label "DownCount"
     int mStundUpDamageCount;                                  // +0x1800, debug label "StundUpDamageCount"
     int mDownHitCount;                                        // +0x1804, 0x803454FC
-    bool mUnk1808;                                            // +0x1808, 0x80345500
-    bool mUnk1809;                                            // +0x1809, 0x80345504
-    bool mUnk180A;                                            // +0x180A, 0x80345508
-    bool mUnk180B;                                            // +0x180B, 0x8034550C
+    bool mLeaderWasHigh;                                      // +0x1808, 0x80345500: the leader was at a height of 25 or more
+    bool mIsAppearing;                                        // +0x1809, 0x80345504
+    bool mWasAction19;                                        // +0x180A, 0x80345508: the last action was 19
+    bool mHasCamera;                                          // +0x180B, 0x8034550C
     atn::LH_Binary mParamFile;                                // +0x180C, constructed at 0x80345510
-    int mUnk1814;                                             // +0x1814, 0x80345518
+    int mUnk1814;                                             // +0x1814, 0x80345518, never read
     int mGatheringBurstCount;                                 // +0x1818, debug label "GatheringBurstCount"
     atn::static_vector<LaserExplosion, 32> mLaserExplosions;  // +0x181C, count and items, constructed at 0x80345514
     int mLaserExplodeHitId;                                   // +0x1A20, 0x80349190

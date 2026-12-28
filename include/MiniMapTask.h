@@ -83,10 +83,10 @@ private:
         float mY;                // +0x04
         float mWidth;            // +0x08
         float mHeight;           // +0x0C
-        float mUnk10;            // +0x10
-        float mUnk14;            // +0x14
+        float mUnk10;            // +0x10, never read
+        float mUnk14;            // +0x14, never read
         float mRadius;           // +0x18, radius of the radar for a width of 128
-        float mUnk1C;            // +0x1C
+        float mUnk1C;            // +0x1C, never read
         float mRange;            // +0x20
         atn::Color mColor;       // +0x24
         atn::Color mArrowColor;  // +0x34, of the shine around the arrow at the edge
@@ -142,7 +142,7 @@ private:
     atn::static_vector<OffArea, OFF_AREA_MAX> mOffAreas;         // +0x1538, no radar in these (x, z, width, depth)
     atn::MindowsScopePtr mFolder;                              // +0x15BC
     float mCameraLength;                                       // +0x15C0
-    atn::Texture mUnk15C4;                                     // +0x15C4
+    atn::Texture mUnk15C4;                                     // +0x15C4, never used
     LowerLayer mLowerLayer;                                    // +0x15F4
     int mDrawAll;                                              // +0x160C, changed with a button (0x8036A8C0)
 };

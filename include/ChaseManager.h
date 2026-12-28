@@ -80,12 +80,12 @@ private:
     ChaserGuard* mFoundGuard;                       // +0x070, first guard that found a player
     atn::static_vector<ChaserGuard*, 32> mGuards;   // +0x074, every guard that found a player
     PlayerTask* mFoundPlayer;                       // +0x0F8, player found by mFoundGuard
-    atn::EffFile mUnkFC[2];                         // +0x0FC, played with mUnk144 for type 1
+    atn::EffFile mMarkEffs[2];                      // +0x0FC, played with mMarkMatrix for type 1
     atn::EffFile mArrowEffs[2];                     // +0x114, direction arrow
     atn::EffFile mNearEffs[2];                      // +0x12C, played when the target is near
-    atn::Matrix3x4 mUnk144;                         // +0x144, matrix of mUnkFC
+    atn::Matrix3x4 mMarkMatrix;                     // +0x144, place of the arrow without its direction
     atn::Matrix3x4 mArrowMatrix;                    // +0x174, matrix of mArrowEffs and mNearEffs
-    atn::Color mUnk1A4;                             // +0x1A4
+    atn::Color mUnk1A4;                             // +0x1A4, only set by the constructor
     float mEffFrame;                                // +0x1B4, frames since the arrow started
     int mDirectionDraw;                             // +0x1B8, set by SetDirectionDraw
     int mDirectionType;                             // +0x1BC, index into the effect pairs

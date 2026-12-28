@@ -63,8 +63,8 @@ void Inventory::Destroy() {
 }
 
 Inventory::Inventory()
-    : mUnkDB08(1), mUnkDB0C(1), mUnkDB10(1), mUseMap(0), mMapType(-1), mMapNo(-1), mSubNo(-1), mUnkDB24(0),
-      mUnkDB28(0), mLearnedSkill(0) {
+    : mIsLoaded(1), mReplaceItems(1), mDropDoping(1), mUseMap(0), mMapType(-1), mMapNo(-1), mSubNo(-1), mIsMapFinished(0),
+      mMapFlag283(0), mLearnedSkill(0) {
     mMoney = 1000;
     memset(mUnk6004, 0, sizeof(mUnk6004));
     memset(mGivenExp, 0, sizeof(mGivenExp));
@@ -110,13 +110,13 @@ Inventory::Inventory()
     for (int i = 0; i < PARTY_MAX; i++) {
         for (int j = 0; j < 4; j++) {
             mEquipment[i].mArmor[j].mNumber = equipment[i][j % 2];
-            mEquipment[i].mArmor[j].mUnk04 = i * 4 + j;
+            mEquipment[i].mArmor[j].mColorNo = i * 4 + j;
             if (j < 2) {
                 mEquipment[i].mWeapon[j].mNumber = equipment[i][j + 2];
-                mEquipment[i].mWeapon[j].mUnk04 = -1;
+                mEquipment[i].mWeapon[j].mColorNo = -1;
             } else {
                 mEquipment[i].mWeapon[j].mNumber = -1;
-                mEquipment[i].mWeapon[j].mUnk04 = -1;
+                mEquipment[i].mWeapon[j].mColorNo = -1;
             }
         }
     }
@@ -144,11 +144,11 @@ Inventory::Inventory()
 }
 
 int Inventory::IsLoading() {
-    if (mUnkDB08) {
+    if (mIsLoaded) {
         return 0;
     }
     if (!mFile.IsLoading()) {
-        mUnkDB08 = 1;
+        mIsLoaded = 1;
         mFile.Release();
         return 0;
     }
@@ -449,7 +449,7 @@ Inventory::ItemStruct* Inventory::GetItemStructForIndex(int index) {
 static int FindItemId(const atn::static_string<8, char>& name) {
     for (int i = 0; i < db::GetItemNum(); i++) {
         const db::Item* item = db::GetItemByIndex(i);
-        if (item != 0 && item->mUnk114 == name) {
+        if (item != 0 && item->mIconName == name) {
             return item->mId;
         }
     }
@@ -741,9 +741,9 @@ int Inventory::CheckRandomDropItem(int& id, int& num, int a) {
             num = GetRandomGold(0);
         }
     }
-    if (mUnkDB0C != 0 &&
+    if (mReplaceItems != 0 &&
         ((GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) > 0) ||
-         (mUseMap != 0 && mUnkDB28 > 0)) &&
+         (mUseMap != 0 && mMapFlag283 > 0)) &&
         (id == 311 || id == 312)) {
         id = 313;
     }
@@ -905,7 +905,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
                     if (item->mItemType == 6 || item->mItemType == 9) {
                         continue;
                     }
-                } else if (mUnkDB10 == 0 || item->mItemType != 6 || item->mDoping.mKind > 7) {
+                } else if (mDropDoping == 0 || item->mItemType != 6 || item->mDoping.mKind > 7) {
                     continue;
                 }
                 if (IsMapBetween(item->mDropMapFirst.c_str(), item->mDropMapLast.c_str())) {
@@ -935,7 +935,7 @@ int Inventory::GetRandomDropItemList(CandidateList& list, int id, int num, int a
 
     if ((id >= 10001 && id <= 10008) || id == 10010) {
         if ((GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(283) > 0) ||
-           (mUseMap != 0 && mUnkDB28 > 0)) {
+           (mUseMap != 0 && mMapFlag283 > 0)) {
             if (a != 0 || id == 10003 || id == 10007) {
                 const db::Item* item = db::GetItem(323);
                 if (item != 0) {
@@ -1074,7 +1074,7 @@ int Inventory::GetWeaponRate(int id) const {
 
 unsigned int Inventory::GetTreasureBoxItemPatternFlag() const {
     unsigned int flags = 0;
-    if ((GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) || (mUseMap != 0 && mUnkDB24 != 0)) {
+    if ((GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) || (mUseMap != 0 && mIsMapFinished != 0)) {
         flags |= 6;
     }
     return flags;
@@ -1267,26 +1267,26 @@ void Inventory::EquipProtector(int slot, int number, int a, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < PARTY_MAX) {
         mEquipment[no].mArmor[slot].mNumber = number;
-        mEquipment[no].mArmor[slot].mUnk04 = no * 4 + slot;
+        mEquipment[no].mArmor[slot].mColorNo = no * 4 + slot;
     }
 }
 
 void Inventory::EquipProtectorByPlayerType(int slot, int number, int a, int no) {
     mEquipment[no].mArmor[slot].mNumber = number;
-    mEquipment[no].mArmor[slot].mUnk04 = no * 4 + slot;
+    mEquipment[no].mArmor[slot].mColorNo = no * 4 + slot;
 }
 
 void Inventory::EquipWeapon(int slot, int number, int color, int charaId) {
     int no = db::GetPlayerTypeFromCharaId(charaId);
     if (0 <= no && no < PARTY_MAX) {
         mEquipment[no].mWeapon[slot].mNumber = number;
-        mEquipment[no].mWeapon[slot].mUnk04 = color;
+        mEquipment[no].mWeapon[slot].mColorNo = color;
     }
 }
 
 void Inventory::EquipWeaponByPlayerType(int slot, int number, int color, int no) {
     mEquipment[no].mWeapon[slot].mNumber = number;
-    mEquipment[no].mWeapon[slot].mUnk04 = color;
+    mEquipment[no].mWeapon[slot].mColorNo = color;
 }
 
 int Inventory::GetEquipProtectorColor(int slot, int charaId) const {
@@ -1294,7 +1294,7 @@ int Inventory::GetEquipProtectorColor(int slot, int charaId) const {
     if (no < 0 || no > PARTY_MAX - 1) {
         return -1;
     }
-    return mEquipment[no].mArmor[slot].mUnk04;
+    return mEquipment[no].mArmor[slot].mColorNo;
 }
 
 int Inventory::GetEquipProtector(int slot, int charaId) {
@@ -1302,7 +1302,7 @@ int Inventory::GetEquipProtector(int slot, int charaId) {
     if (no < 0 || no > PARTY_MAX - 1) {
         return -1;
     }
-    if (Config::instance_->mUnk160 != 0) {
+    if (Config::instance_->mUseDefaultProtector != 0) {
         switch (no) {
             case 0:
                 return 0;

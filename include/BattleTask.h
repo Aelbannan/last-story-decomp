@@ -115,7 +115,7 @@ public:
         int mNoTargetTime;             // +0x808
         int mBonusHate[CHARA_MAX];     // +0x80C
         unsigned char mKyoroDone;      // +0x92C, set once the look around was tried, cleared while bit 0x80 of the player is 0
-        bool mUnk92D;                  // +0x92D
+        bool mUnk92D;                  // +0x92D, only cleared
         bool mIsStolen;                // +0x92E
         bool mNeedReset;               // +0x92F
         unsigned int mAttractHateTime;  // +0x930
@@ -182,7 +182,7 @@ public:
             mEnemyHp = 0;
             mPlayerNum = 0;
             mEnemyNum = 0;
-            mUnk10 = false;
+            mHasBoss = false;
         }
         bool IsBattle() const { return mPlayerHp > 0 && mEnemyHp > 0; }
 
@@ -190,7 +190,7 @@ public:
         int mEnemyHp;    // +0x04
         int mPlayerNum;  // +0x08
         int mEnemyNum;   // +0x0C
-        bool mUnk10;     // +0x10, an enemy has bit 0x00400000 of +0x12A4
+        bool mHasBoss;   // +0x10, a boss is among the enemies
     };
 
     // sizeof 0x28.
@@ -211,7 +211,7 @@ public:
     struct HelpData {
         HelpData() { memset(this, 0, sizeof(*this)); }
 
-        int mUnk00[CHARA_MAX];
+        int mValues[CHARA_MAX];
     };
 
     // Sphere of a character that is aimed at, filled by 0x801004FC and 0x8010089C, sizeof 0x18. Descriptive names.
@@ -219,7 +219,7 @@ public:
         LockOnPoint() : mChara(0), mUnk04(0), mIndex(0), mPosition(0.0f, 0.0f, 0.0f) {}
 
         CharaTask* mChara;       // +0x00
-        int mUnk04;              // +0x04, not set there
+        int mUnk04;              // +0x04, not set there, only set by the constructor
         int mIndex;              // +0x08, in mDamageSpheres
         atn::Vector3 mPosition;  // +0x0C
     };
@@ -300,7 +300,7 @@ public:
     void AddLogMessage(const wchar_t* text);  // 0x80109828, name descriptive: adds a line to the LogMessageTask
     void AddWeaponSPLog(const db::wp::SP* sp, const CharaTask* chara);  // 0x80109864, name descriptive: line about a special effect of a weapon
     void PopupCondition(const atn::Vector3& position, unsigned int condition);  // 0x80108F38, name descriptive: pops up the text of a condition flag
-    CharaTask* GetHelpTarget(const CharaTask* chara);  // 0x8010C948, name descriptive: the character with the highest value in its row of mUnk391E0
+    CharaTask* GetHelpTarget(const CharaTask* chara);  // 0x8010C948, name descriptive: the character with the highest value in its row of mHelpData
     float GetMagicTension(const CharaTask* chara);  // 0x8010CCD8, name descriptive
     void AddReplayMorale();  // 0x8010AB34, name descriptive
     void AddAttractHateMorale();  // 0x8010AB94, name descriptive
@@ -482,7 +482,7 @@ public:
     int mUnk36290[CHARA_MAX];                              // +0x36290
     int mCharaNum;                                         // +0x363B0, used elements of mHate
     int mUnk363B4;                                         // +0x363B4
-    int mUnk363B8;                                         // +0x363B8
+    int mUnk363B8;                                         // +0x363B8, only set by the constructor
     int mHateAttRange;                                     // +0x363BC, 40; 20 to 300 or 9999
     atn::EfpFile mChargeEfp;                               // +0x363C0, ef_sp004a2
     atn::EfpFile mChargeFullEfp;                           // +0x363CC, ef_sp004d2
@@ -497,7 +497,7 @@ public:
     atn::EfpFile mConditionEndEfp;                         // +0x365B8, ef_sp017h
     atn::EfpFile mUnk365C4;                                // +0x365C4, ef_bs072h
     atn::EfpFile mArmsUsedUpEfp;                           // +0x365D0
-    atn::EfpFile mUnk365DC;                                // +0x365DC, ef_cm008
+    atn::EfpFile mDefenseDownStartEfp;                     // +0x365DC, ef_cm008
     atn::EfpFile mAttackMotionEfp[7];                      // +0x365E8
     atn::EfpFile mProtectorEfp[31];                        // +0x3663C
     int mDrawHateArrow;                                    // +0x367B0, 2; GameTask +0x5618 or +0x561C (0x803748E0)
@@ -547,25 +547,25 @@ public:
     atn::EfpFile mBetrayEfp;                               // +0x38BC0, ef_sc004a
     atn::EfpFile mBetrayEfp2;                              // +0x38BCC, ef_sc004a
     atn::EfpFile mStoneEfp;                                // +0x38BD8, ef_sc005a
-    atn::EfpFile mUnk38BE4;                                // +0x38BE4, ef_sc035a
-    atn::EfpFile mUnk38BF0;                                // +0x38BF0, ef_sc010a
+    atn::EfpFile mDoomEfp;                                 // +0x38BE4, ef_sc035a
+    atn::EfpFile mPoisonEfp;                               // +0x38BF0, ef_sc010a
     atn::EfpFile mPiyoEfp;                                 // +0x38BFC, ef_sc012
-    atn::EfpFile mUnk38C08;                                // +0x38C08, ef_sc015
-    atn::EfpFile mUnk38C14;                                // +0x38C14, ef_sc024
-    atn::EfpFile mUnk38C20;                                // +0x38C20, ef_sc030
-    atn::EfpFile mUnk38C2C;                                // +0x38C2C, ef_sc031
-    atn::EfpFile mUnk38C38;                                // +0x38C38, ef_sc038a
+    atn::EfpFile mBetoEfp;                                 // +0x38C08, ef_sc015
+    atn::EfpFile mCurseEfp;                                // +0x38C14, ef_sc024
+    atn::EfpFile mSilenceEfp;                              // +0x38C20, ef_sc030
+    atn::EfpFile mDefenseDownEfp;                          // +0x38C2C, ef_sc031
+    atn::EfpFile mSlipEfp;                                 // +0x38C38, ef_sc038a
     atn::EfpFile mSleepEfp;                                // +0x38C44, ef_sc039
     atn::EfpFile mWarpEfp;                                 // +0x38C50, ef_bs007a
     atn::EfpFile mHateEfp;                                 // +0x38C5C, ef_uc067
     atn::EfpFile mTensionMaxEfp;                           // +0x38C68, ef_sc017
-    int mUnk38C74;                                         // +0x38C74
-    float mUnk38C78;                                       // +0x38C78
-    float mUnk38C7C;                                       // +0x38C7C
-    float mUnk38C80;                                       // +0x38C80
-    float mUnk38C84;                                       // +0x38C84
-    float mUnk38C88;                                       // +0x38C88
-    float mUnk38C8C;                                       // +0x38C8C, 1
+    int mUnk38C74;                                         // +0x38C74, only set by the constructor
+    float mUnk38C78;                                       // +0x38C78, only set by the constructor
+    float mUnk38C7C;                                       // +0x38C7C, only set by the constructor
+    float mUnk38C80;                                       // +0x38C80, only set by the constructor
+    float mUnk38C84;                                       // +0x38C84, only set by the constructor
+    float mUnk38C88;                                       // +0x38C88, only set by the constructor
+    float mUnk38C8C;                                       // +0x38C8C, 1, only set by the constructor
     BattlePower mBattlePower;                              // +0x38C90
     BattlePower mPrevBattlePower;                          // +0x38CA4, at the previous measurement
     BattlePower mBaseBattlePower;                          // +0x38CB8, at the last change of the situation
@@ -573,7 +573,7 @@ public:
     SITUATION_TYPE mPrevSituation;                         // +0x38CD0
     atn::static_deque<AttackLog, 32> mAttackLog;           // +0x38CD4
     int mDrawAttackLog;                                    // +0x391DC
-    HelpData mUnk391E0[CHARA_MAX];                         // +0x391E0
+    HelpData mHelpData[CHARA_MAX];                         // +0x391E0
     atn::Task* mReticleChara;                              // +0x3E2E0, owner of mReticleColli, if it is a character
     atn::Task* mReticleGimmick;                            // +0x3E2E4, owner of mReticleColli, if it is a gimmick
     atn::ColliBase* mReticleColli;                         // +0x3E2E8, compared with a ColliSphere in 0x80459F24
@@ -593,7 +593,7 @@ public:
     float mReticleBlur;                                    // +0x3E3A0, 4
     float mReticleCenterLerp;                              // +0x3E3A4, 0.1
     float mReticleCenterOfs;                               // +0x3E3A8, 6
-    unsigned char mUnk3E3AC[4];                            // +0x3E3AC, unknown
+    unsigned char mUnk3E3AC[4];                            // +0x3E3AC, never used
 };
 
 #endif  // BATTLETASK_H

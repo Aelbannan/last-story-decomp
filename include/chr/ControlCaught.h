@@ -16,7 +16,7 @@ public:
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A24E4
     virtual void Cancel();  // slot 5, 0x801A24E0
 
-    atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner, 0x801A23F0
+    atn::Matrix3x4* mUnk08;  // +0x08, node that holds the owner, 0x801A23F0; never read
     int mRestSwingCount;   // +0x0C, constructor argument 3; the Ivy lets go when it is used up (0x80312CA8)
     int mMotionNo;         // +0x10, motion, 0x801A22CC
     int mReleaseMotionNo;  // +0x14, motion, 0x801A22D0

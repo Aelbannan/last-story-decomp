@@ -53,7 +53,7 @@ public:
     virtual void UpdateActionMode() {}                    // slot 63 0x802D7100
     virtual void UpdateAction() {}                        // slot 64 0x802D70FC
 
-    void UpdatePhase();         // 0x802D3370, name descriptive: carries out mUnk14DC and mBattleState
+    void UpdatePhase();         // 0x802D3370, name descriptive: carries out mPhase and mBattleState
     int SelectAttack();         // 0x802D3C74, name descriptive: chooses the next attack; 0 when the state ends
     int UpdateHiddenWait();     // 0x802D404C, name descriptive: waits while it is hidden; 0 when the state ends
     void UpdateDisappear();     // 0x802D4238, name descriptive: action 7: disappears
@@ -83,26 +83,26 @@ public:
 
     int mBigShade;                           // +0x14D4
     int mAppearPointIndex;                   // +0x14D8, index in mAppearPoint, -1 while it is hidden
-    int mUnk14DC;                            // +0x14DC, 0 to 3, order of the states
+    int mPhase;                              // +0x14DC, 0 to 3, order of the states
     int mBattleState;                        // +0x14E0, state: 0 = appears, 1 = fights, 2 = calls enemies, 3 = hidden
     int mBattleStateTimer;                   // +0x14E4, frames in this state
     int mActionTimer;                        // +0x14E8, frames in this action
     int mDamagedCount;                       // +0x14EC, number of hits, compared with mDamagedCountMax
     int mDamagedCountMax;                    // +0x14F0
-    int mUnk14F4;                            // +0x14F4, counted up to mUnk14F8
-    int mUnk14F8;                            // +0x14F8
+    int mStateEndTimer;                      // +0x14F4, frames since the last SelectAttack
+    int mStateEndTime;                       // +0x14F8
     int mAttackCount;                        // +0x14FC, attacks since the last roar
     int mSinceAttackTimer;                   // +0x1500, frames since the last attack
     int mUnk1504;                            // +0x1504, only cleared
     int mEndBattleState;                     // +0x1508, 1 = the state ends
-    int mUnk150C;                            // +0x150C, counted down
-    int mUnk1510;                            // +0x1510, what action 12 does, 0, 1 or 3
+    int mUnk150C;                            // +0x150C, counted down, never read
+    int mCallKind;                           // +0x1510, what action 12 does, 0, 1 or 3
     atn::EfpFile mSk006aEfp;                 // +0x1514, ef_sk006a
     atn::EfpFile mSk006cEfp;                 // +0x1520, ef_sk006c
-    int mUnk152C;                            // +0x152C, 1 until action 12 ends for the first time
+    int mIsFirstCall;                        // +0x152C, 1 until action 12 ends for the first time
     int mSwingSkillId;                       // +0x1530
     int mShadesSkillId;                      // +0x1534
-    int mUnk1538;                            // +0x1538, set by the start of action 8
+    int mShadesStarted;                      // +0x1538, set by the start of action 8
     atn::Vector3 mAttackPosition;            // +0x153C, place of the attack of action 8
     atn::EfpFile mSk012aEfp;                 // +0x1548, ef_sk012a
     atn::EfpFile mSk012cEfp;                 // +0x1554, ef_sk012c
@@ -121,10 +121,10 @@ public:
     int mHidden;                             // +0x15C8, 1 = not drawn
     atn::EfpFile mUc020dEfp;                 // +0x15CC, ef_uc020d
     atn::EfpFile mUc020aEfp;                 // +0x15D8, ef_uc020a
-    int mUnk15E4;                            // +0x15E4, index in mUnk15F0
+    int mMagicType;                          // +0x15E4, kind of the magic that hit it: 0 red, 1 green; index in mMagicEfps
     int mVulnerableTimer;                    // +0x15E8, frames in which it can be hurt after a hit of magic
-    int mUnk15EC;                            // +0x15EC, never above mVulnerableTimer
-    atn::EfpFile mUnk15F0[2];                // +0x15F0, ef_uc063 and ef_uc064
+    int mWeakStateTimer;                     // +0x15EC, never above mVulnerableTimer
+    atn::EfpFile mMagicEfps[2];              // +0x15F0, ef_uc063 and ef_uc064
     atn::EfpFile mUc015Efp;                  // +0x1608, ef_uc015
     atn::EfpFile mBd013Efp;                  // +0x1614, ef_bd013
     CharaTask* mTarget;                      // +0x1620, target
@@ -142,7 +142,7 @@ public:
     EventFlag mAbsorbNotifyFlag;       // +0x1698
     EventFlag mReinforceNotifyFlag;    // +0x16A0
     atn::MindowsScopePtr mMindows;     // +0x16A8
-    int mUnk16AC;                      // +0x16AC, 0x802D0274, possibly the folder returned by CreateFolder
+    int mUnk16AC;                      // +0x16AC, 0x802D0274, possibly the folder returned by CreateFolder; only set by the constructor
 };
 
 #endif  // EM301LSHADE_H

@@ -85,18 +85,18 @@ public:
 
     atn::LH_Binary mParamFile;          // +0x14B0, constructed at 0x8031B0E0
     CharaTask* mTarget;                 // +0x14B8, 0x8031B0E8
-    int mUnk14BC;                       // +0x14BC, 0x8031B0F0
+    int mUnk14BC;                       // +0x14BC, 0x8031B0F0, only cleared
     int mActionTimer;                   // +0x14C0, 0x8031B0F4
-    int mUnk14C4;                       // +0x14C4, 0x8031B0F8
+    int mUnk14C4;                       // +0x14C4, 0x8031B0F8, only set by the constructor
     atn::Vector3 mHomePosition;         // +0x14C8, constructed at 0x8031B0FC
-    atn::Vector3 mUnk14D4;              // +0x14D4, constructed at 0x8031B110
-    atn::Vector3 mUnk14E0;              // +0x14E0, constructed at 0x8031B124
+    atn::Vector3 mUnk14D4;              // +0x14D4, constructed at 0x8031B110, never read
+    atn::Vector3 mUnk14E0;              // +0x14E0, constructed at 0x8031B124, never read
     float mAppearMoveRate;              // +0x14EC, debug label "AppearMoveRate"
     atn::Vector3 mFallMove;             // +0x14F0, constructed at 0x8031B134
     float mFallAcceleration;            // +0x14FC, 0x8031C6AC
     atn::Vector3 mLaserDirection;       // +0x1500, constructed at 0x8031B148
     atn::Vector3 mLaserTargetPosition;  // +0x150C, constructed at 0x8031B15C
-    atn::Vector3 mUnk1518;              // +0x1518, constructed at 0x8031B170
+    atn::Vector3 mUnk1518;              // +0x1518, constructed at 0x8031B170, only set by the constructor
     atn::Vector3 mLaserMoveDirection;   // +0x1524, constructed at 0x8031B178
     int mAttackWaitTimer;               // +0x1530, 0x8031B180
     const db::Skill* mLaser;            // +0x1534, 0x8031B920
@@ -110,8 +110,8 @@ public:
     atn::MindowsScopePtr mMindows;      // +0x15BC, constructed at 0x8031B1C0
     int mDebugDisp;                     // +0x15C0, debug label "DebugDisp"
     int mDebugLog;                      // +0x15C4, debug label "DebugLog"
-    int mUnk15C8;                       // +0x15C8, 0x8031B1DC
-    int mUnk15CC;                       // +0x15CC, 0x8031B1E0
+    int mUnk15C8;                       // +0x15C8, 0x8031B1DC, only set by the constructor
+    int mUnk15CC;                       // +0x15CC, 0x8031B1E0, only set by the constructor
 };
 
 #endif  // EM316LASTLASER_H

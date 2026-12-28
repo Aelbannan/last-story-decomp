@@ -64,7 +64,7 @@ int CharaStatus::GetRestExp() {
 
 // 0x8012B0B0
 CharaStatus::CharaStatus()
-    : mSkillImmuneCondition(0), mUnk248(0), mOwner(0), mTensionTime(0.0f), mTensionTimeMax(0.0f), mTensionRate(1.0f), mUnk300(0), mDefenseDownRate(0.0f),
+    : mSkillImmuneCondition(0), mUnk248(0), mOwner(0), mTensionTime(0.0f), mTensionTimeMax(0.0f), mTensionRate(1.0f), mFreeDeathNum(0), mDefenseDownRate(0.0f),
       mExplosion(0.0f), mHateAttLv(0), mHateAttTime(0.0f), mHateAttRest(0.0f) {
     memset(mConditionTimes, 0, sizeof(mConditionTimes));
 }
@@ -78,7 +78,7 @@ void CharaStatus::CalcNakedParam() {
         return;
     }
     mNakedParam = *mOwner->GetParam();
-    mNakedParam.SetParamFlag(mOwner->mUnkC10);
+    mNakedParam.SetParamFlag(mOwner->mMissingMotionFlags);
     const db::ChapterTable* chapter = GameTask::Order() != 0 ? GameTask::Order()->mChapter : 0;
     int addLevel = 0;
     int addAttack = 0;
@@ -444,7 +444,7 @@ void CharaStatus::AddParam(ParamCommon* param, const ParamCommon* add) {
     param->mShotMax += add->mShotMax;
     param->mReloadTime += add->mReloadTime;
     param->mCriticalRate += add->mCriticalRate;
-    param->mUnk1C += add->mUnk1C;
+    param->mGuardPower += add->mGuardPower;
     param->mPower += add->mPower;
     param->mPowerResist += add->mPowerResist;
 }
@@ -465,7 +465,7 @@ void CharaStatus::AddMeanParam(ParamCommon* param, const ParamCommon* a, const P
     param->mShotMax += (a->mShotMax + b->mShotMax) / 2;
     param->mReloadTime += (a->mReloadTime + b->mReloadTime) / 2;
     param->mCriticalRate += (a->mCriticalRate + b->mCriticalRate) / 2.0f;
-    param->mUnk1C += (a->mUnk1C + b->mUnk1C) / 2.0f;
+    param->mGuardPower += (a->mGuardPower + b->mGuardPower) / 2.0f;
     param->mPower += (a->mPower + b->mPower) / 2;
     param->mPowerResist += (a->mPowerResist + b->mPowerResist) / 2;
 }
@@ -482,7 +482,7 @@ void CharaStatus::ResetHpMp() {
     if (mOwner != 0) {
         mOwner->ClearConditionEffect();
     }
-    mUnk300 = CalcBuffSPTotal(57, -1);
+    mFreeDeathNum = CalcBuffSPTotal(57, -1);
     mDefenseDownRate = 0.0f;
     mShownHP = mHP;
     mSkillFlags = 0;
@@ -539,7 +539,7 @@ void CharaStatus::SetDead() {
     }
     ClearCondition(0xFFFFFFFF);
     mCondition |= COND_DEAD;
-    if (mUnk300 <= 0 && mLife > 0) {
+    if (mFreeDeathNum <= 0 && mLife > 0) {
         mLife--;
     }
     mDefenseDownRate = 0.0f;
@@ -673,14 +673,14 @@ void CharaStatus::Update() {
             if (attacker != 0 && BattleTask::Order() != 0) {
                 unsigned char old = 0;
                 if (gManager2 != 0) {
-                    old = gManager2->mUnk99BC;
+                    old = gManager2->mIsOwnDamage;
                     if (!old) {
-                        gManager2->mUnk99BC = 1;
+                        gManager2->mIsOwnDamage = 1;
                     }
                 }
                 BattleTask::instance_->ExecDeadDamage(attacker, mOwner, -mOwner->GetFront());
                 if (gManager2 != 0) {
-                    gManager2->mUnk99BC = old;
+                    gManager2->mIsOwnDamage = old;
                 }
             } else {
                 mHP = 1.0f;
@@ -810,7 +810,7 @@ void CharaStatus::AddTension(float rate) {
     rate *= mTensionRate;
     rate *= 1.0f + CalcBuffSPTotal(0x35, -1) / 100.0f;
     if (mOwner != 0 && mOwner->mCharaId == 1) {
-        rate *= sRates[MIN(4, mGrowth.mUnk54[0])];
+        rate *= sRates[MIN(4, mGrowth.mEffectValues[0])];
     }
     mTension += rate;
     if (before < 1.0f && mTension >= 1.0f) {
@@ -897,8 +897,8 @@ int CharaStatus::SetConditionChange(unsigned int condition, int time, int clear,
         } else {
             mOwner->StartRevival(15);
         }
-        if (mUnk300 > 0) {
-            mUnk300--;
+        if (mFreeDeathNum > 0) {
+            mFreeDeathNum--;
         }
     }
     if ((before & COND_DEAD) != COND_DEAD && (mCondition & COND_DEAD) == COND_DEAD) {
@@ -1590,11 +1590,11 @@ void CharaStatus::ApplyDoping(const db::Item* item, int growthKind) {
             message = 23;
             break;
         case 8:
-            mGrowth.mUnk54[0] += (int)value;
+            mGrowth.mEffectValues[0] += (int)value;
             message = 29;
             break;
         case 9:
-            mGrowth.mUnk54[1] += (int)value;
+            mGrowth.mEffectValues[1] += (int)value;
             message = 30;
             break;
         case 11:

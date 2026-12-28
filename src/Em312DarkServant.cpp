@@ -142,7 +142,7 @@ void Em312DarkServant::LoopExecute() {
         UpdateActionMode();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mInactive) {
         Update();
     }
 }
@@ -213,8 +213,8 @@ void Em312DarkServant::RecoverFromDown() {
         mStatus.SetConditionChange(CharaStatus::COND_DIZZY, 0, 1, 0, 0, 0, 1);
     }
     if (mVisible != 0 && IsUnkJ()) {
-        mUnk14A8_04 = 1;
-        mUnk54C &= ~0x2000;
+        mShowHateLine = 1;
+        mCharaFlags &= ~0x2000;
     }
 }
 
@@ -277,8 +277,8 @@ void Em312DarkServant::SetActionMode(int mode) {
             PlayMotion(481, 1.0f, 0.0f, 0, 1);
             mAction.mEnableControlMotion = 0;
             if (mVisible != 0 && !IsUnkJ()) {
-                mUnk14A8_04 = 0;
-                mUnk54C |= 0x2000;
+                mShowHateLine = 0;
+                mCharaFlags |= 0x2000;
             }
             break;
         case 2:
@@ -351,7 +351,7 @@ void Em312DarkServant::UpdateActionMode() {
                 break;
             }
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
-            if (mAction.mUnk10_80 || mAction.mState == 0 || difference.GetSquareLength() < mAttackLength * mAttackLength) {
+            if (mAction.mIsEnd || mAction.mState == 0 || difference.GetSquareLength() < mAttackLength * mAttackLength) {
                 if (mBreathIntervalTimer <= 0 &&
                     (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
                     SetActionMode(12);
@@ -372,7 +372,7 @@ void Em312DarkServant::UpdateActionMode() {
                 break;
             }
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
-            if (mAction.mUnk10_80 || difference.GetSquareLength() < mAttackLength * mAttackLength) {
+            if (mAction.mIsEnd || difference.GetSquareLength() < mAttackLength * mAttackLength) {
                 if (mBreathIntervalTimer <= 0 &&
                     (mStatus.mCondition & CharaStatus::COND_SILENCE) != CharaStatus::COND_SILENCE) {
                     SetActionMode(12);
@@ -399,20 +399,20 @@ void Em312DarkServant::UpdateActionMode() {
         case 10:
         case 11:
         case 12:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(6);
             }
             UpdateAction();
             break;
         case 13:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(6);
             }
             UpdateAction();
             break;
         case ACTION_MODE_DEAD:
             mColliCapsule.ClearFlags(1);
-            mUnk12A4_02 = 1;
+            mInactive = 1;
             UpdateDeadTime();
             break;
         default:
@@ -434,16 +434,16 @@ void Em312DarkServant::UpdateVisible() {
     if (visible && mVisible == 0) {
         mVisible = 1;
         if (mActionMode != 13) {
-            mUnk14A8_04 = 1;
-            mUnk54C &= ~0x2000;
+            mShowHateLine = 1;
+            mCharaFlags &= ~0x2000;
         }
         atn::eff::nbEffGroup(this, 0);
         atn::EffectManager::instance_->PlayEfp(mBs007aEfp, &mModel, 1.0f);
         atn::SE::Play("SE_DG020_008", mPosition, 1.0f, 0, -1);
     } else if (!visible && mVisible != 0) {
         mVisible = 0;
-        mUnk14A8_04 = 0;
-        mUnk54C |= 0x2000;
+        mShowHateLine = 0;
+        mCharaFlags |= 0x2000;
         if (mActionMode == 11 && mModel.GetMotionFrame(0) < 36.0f) {
             SetActionMode(6);
         }
@@ -459,7 +459,7 @@ void Em312DarkServant::UpdateAction() {
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
             case 6:
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
                 break;
             case 7: {
                 // Stays between the master and the target.
@@ -520,7 +520,7 @@ void Em312DarkServant::UpdateAction() {
                 }
                 if (mMaster == 0 || !mMaster->IsUnkD()) {
                     mAction.mState = -1;
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             }
@@ -532,7 +532,7 @@ void Em312DarkServant::UpdateAction() {
                     rotation = atn::GetRotationFromDirection(move.GetNormalize());
                 }
                 if (mAIData.mPointMove.IsStopped()) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             }
@@ -562,10 +562,10 @@ void Em312DarkServant::UpdateAction() {
                             mAction.mState++;
                         }
                     } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                        mAction.mUnk10_80 = 1;
+                        mAction.mIsEnd = 1;
                     }
                 } else {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             case 11: {
@@ -598,8 +598,8 @@ void Em312DarkServant::UpdateAction() {
                     if (motion.mTurnType == 1) {
                         rotation = atn::GetRotationFromDirection(direction);
                     }
-                    mAction.mUnk14++;
-                    if (mAction.mUnk14 >= 60) {
+                    mAction.mBreathTimer++;
+                    if (mAction.mBreathTimer >= 60) {
                         mAction.mState++;
                         mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
                         StopBreathEffect();
@@ -616,7 +616,7 @@ void Em312DarkServant::UpdateAction() {
                         mAction.mState++;
                     }
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             }
@@ -634,7 +634,7 @@ void Em312DarkServant::UpdateAction() {
                     }
                 } else if (frame >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             }

@@ -20,18 +20,18 @@ struct MatrixBlend {
         float mWeight;  // +0x04
     };
 
-    int mUnk00;            // +0x00
+    int mUnk00;            // +0x00, never used
     Weight mWeights[Num];  // +0x04
 };
 
 // Matrices that a model draws with, one table for each number of nodes. The class name is unknown (0x80091684).
 struct MatrixPalette {
     struct Rigid {
-        int mUnk00;   // +0x00
+        int mUnk00;   // +0x00, never used
         int mNodeNo;  // +0x04
     };
 
-    unsigned char mUnk00[0x10];  // +0x00
+    unsigned char mUnk00[0x10];  // +0x00, never used
     int mMatrixCount;            // +0x10
     int mRigidCount;             // +0x14
     Rigid* mRigids;              // +0x18
@@ -52,14 +52,14 @@ struct VertexArray {
 
 // Commands for the GPU. The names are descriptive.
 struct DisplayList {
-    unsigned char mUnk00[0x10];  // +0x00
+    unsigned char mUnk00[0x10];  // +0x00, never used
     unsigned int mSize;          // +0x10
     unsigned char* mData;        // +0x14
 };
 
 // Part of a mesh that needs ten matrices or less. The names are descriptive.
 struct SubMeshChunk {
-    unsigned char mUnk00[0x10];  // +0x00
+    unsigned char mUnk00[0x10];  // +0x00, never used
     int mMatrixNo[10];           // +0x10: -1 after the last one (0x8009B9E8)
     DisplayList* mDisplayList;   // +0x38
 };
@@ -68,30 +68,30 @@ struct SubMeshChunk {
 struct MeshChunk {
     // One entry of the vertex description that GX gets for the mesh (LH_Model.cpp). The name is descriptive.
     struct VertexAttribute {
-        unsigned char mUnk00[4];   // +0x00
-        int mUnk04;                // +0x04
-        int mUnk08;                // +0x08
-        int mUnk0C;                // +0x0C
-        unsigned char mUnk10[0xC]; // +0x10
+        unsigned char mUnk00[4];    // +0x00, never used
+        int mType;                  // +0x04
+        int mIndex;                 // +0x08
+        int mIndexSize;             // +0x0C, 2: 8 bits, else 16 bits
+        unsigned char mUnk10[0xC];  // +0x10, never used
     };
 
     // Which attributes the vertices of the mesh have. The name is descriptive.
     struct VertexLayoutInfo {
-        unsigned char mUnk00[0x18]; // +0x00
-        int mCount;                 // +0x18
+        unsigned char mUnk00[0x18];  // +0x00, never used
+        int mCount;                  // +0x18
         VertexAttribute* mElems;          // +0x1C
     };
 
-    unsigned char mUnk00[4];        // +0x00
+    unsigned char mUnk00[4];        // +0x00, never used
     unsigned int mType;             // +0x04: from 2 on it has its own vertex arrays (0x8009D58C)
-    unsigned char mUnk08[8];        // +0x08
+    unsigned char mUnk08[8];        // +0x08, never used
     const char* mName;              // +0x10
     int mMatrixNo;                  // +0x14: -1 if the parts have their own matrices (0x8009B9E8)
-    VertexLayoutInfo* mUnk18;                  // +0x18
-    int mUnk1C;                     // +0x1C: -1 for none (0x80474F0C)
-    int mUnk20;                     // +0x20: -1 selects the simple kind of shadow (0x8009DE60)
-    int mUnk24[2];                  // +0x24: -1 for none (0x804749C8, 0x80474F0C)
-    int mUnk2C[8];                  // +0x2C: -1 for none (0x80474F0C)
+    VertexLayoutInfo* mLayout;                 // +0x18
+    int mPositionNo;                // +0x1C: -1 for none (0x80474F0C)
+    int mNormalNo;                  // +0x20: -1 selects the simple kind of shadow (0x8009DE60)
+    int mColorNos[2];               // +0x24: -1 for none (0x804749C8, 0x80474F0C)
+    int mTexCoordNos[8];            // +0x2C: -1 for none (0x80474F0C)
     int mSubMeshNum;                // +0x4C
     SubMeshChunk** mSubMeshes;      // +0x50
     VertexArray* mArrays;           // +0x54
@@ -112,7 +112,7 @@ public:
         unsigned int mCrc;   // +0x04
     };
 
-    unsigned char mUnk00[0x10];     // +0x00
+    unsigned char mUnk00[0x10];     // +0x00, never used
     Vector3 mMin;                   // +0x10: bounding box
     Vector3 mMax;                   // +0x1C
     int mVertexCount;               // +0x28 (0x80470D40)

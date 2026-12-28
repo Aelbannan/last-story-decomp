@@ -112,9 +112,9 @@ bool Em202_01_BSpider::Query() {
 void Em202_01_BSpider::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode >= ACTION_MODE_NEEDLE && mActionMode <= ACTION_MODE_MOVE_TO_POINT) {
-        mUnk1454 = 0;
+        mTargetMode = 0;
     } else {
-        mUnk1454 = 1;
+        mTargetMode = 1;
         mTarget = mAIData.mTarget;
     }
     mAIData.mTarget = mTarget;
@@ -400,7 +400,7 @@ void Em202_01_BSpider::ControlDead() {
         StartDeath();
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         if (mDeadTime > 0) {
             mDeadTime--;

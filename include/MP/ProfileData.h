@@ -44,11 +44,11 @@ struct ProfileData {
 
     int mId;                  // +0x00
     int mVersion;             // +0x04
-    int mUnk08;               // +0x08
-    int mUnk0C;               // +0x0C
-    unsigned char mUnk10[8];  // +0x10
+    int mUnk08;               // +0x08, only set by the constructor
+    int mUnk0C;               // +0x0C, only set by the constructor
+    unsigned char mUnk10[8];  // +0x10, never read
     Item mItems[40];          // +0x18
-    unsigned char mUnkB8[8];  // +0xB8
+    unsigned char mUnkB8[8];  // +0xB8, never read
 };
 
 inline int IsValid(const atn::net::UserSetting* data) {

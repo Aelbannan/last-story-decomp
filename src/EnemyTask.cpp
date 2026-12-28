@@ -31,7 +31,7 @@ EnemyTask* EnemyTask::SetTask(atn::Task* parent, const gs::NpcSetPoint* point, i
 EnemyTask::EnemyTask(atn::Task* parent, int charaId) : BattleCharaTask(parent, TYPE_ENEMY, charaId), mNext(0) {
     mUnique = EnemyManager::instance_->GetNewId();
     EnemyManager::instance_->AddChara(this);
-    mUnk12A5_01 = 0;
+    mIsRevivable = 0;
     mPrevTeam = mTeam;
     mTeam = 1;
     if (mParam->mTreasureId > 0) {
@@ -87,7 +87,7 @@ EnemyTask* EnemyTask::GetPrev() {
 }
 
 int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
-    if (mUnk14A8_01 && gManager2 == 0) {
+    if (mUseAttackedSpecial && gManager2 == 0) {
         bool enable = false;
         int count = 0;
         EnemyTask* last = 0;
@@ -97,7 +97,7 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
                 count++;
             }
         }
-        if (Config::instance_->mPlayer.mUnkEC && IsUnkD()) {
+        if (Config::instance_->mPlayer.mAlwaysAttackedSpecial && IsUnkD()) {
             count = 1;
             last = this;
         }
@@ -136,7 +136,7 @@ int EnemyTask::GetAttackedSpecialType(CharaTask* attacker) {
         }
         if (enable) {
             int damage = CalcDamage(db::GetSkill(200), &attacker->mStatus, &mStatus, 0x80, &Battle::gNullFactor);
-            if (mStatus.mHP - damage <= 0.0f || Config::instance_->mPlayer.mUnkEC) {
+            if (mStatus.mHP - damage <= 0.0f || Config::instance_->mPlayer.mAlwaysAttackedSpecial) {
                 return rand() % 3 + 9;
             }
         }

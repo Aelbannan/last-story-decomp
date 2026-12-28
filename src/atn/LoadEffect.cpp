@@ -16,14 +16,14 @@ namespace atn {
 struct EffectFile {
     char mMagic[4];                // +0x00
     unsigned int mVersion;         // +0x04
-    unsigned int mUnk08;           // +0x08
+    unsigned int mUnk08;           // +0x08, never used
     unsigned int mParamNum;        // +0x0C
     unsigned int mEntryNum;        // +0x10
     EffectEntry* mEntries;         // +0x14
     EffectParam* mParams;          // +0x18
     unsigned int mEfpNum;          // +0x1C
     EffectEfpParam* mEfps;         // +0x20
-    unsigned char mUnk24[4];       // +0x24
+    unsigned char mUnk24[4];       // +0x24, never used
     unsigned int* mCurveFlags;     // +0x28
     EffectCurves* mCurves;         // +0x2C
     int* mParamEnabled;            // +0x30

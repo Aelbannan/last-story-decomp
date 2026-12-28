@@ -64,34 +64,34 @@ public:
     std::vector<const gs::WarpPoint*> mNeedlePoint;  // +0x14C0, "needle_point" in the file (0x8027D26C)
     std::vector<const gs::WarpPoint*> mOuterPoint;  // +0x14CC, "outer_point" in the file (0x8027D514)
     int mActionTimer;                // +0x14D8, 0x8027CA08
-    float mUnk14DC;                  // +0x14DC, 0x8027CA0C
-    float mUnk14E0;                  // +0x14E0, 0x8027D7F0
+    float mStopDistance;             // +0x14DC, 0x8027CA0C
+    float mOrgCollisionRadius;       // +0x14E0, 0x8027D7F0: value before Query changed it; set back every frame
     int mStartState;                 // +0x14E4, 0x8027CA10, "start_state", 0: "1st", 1: "2nd"
-    int mUnk14E8;                    // +0x14E8, 0x8027CA14
+    int mMustJump;                   // +0x14E8, 0x8027CA14: ends the first state
     CharaTask* mTarget;              // +0x14EC, 0x8027CA18
     int mRunPointIndex;              // +0x14F0, 0x8027CA1C
     int mRunPoints[2];               // +0x14F4, ids of the points to run to, indexed by mRunPointIndex (0x8027DE24)
     int mDamageSum;                  // +0x14FC, 0x8027CA20, sum of the damage
-    int mUnk1500;                    // +0x1500, 0x8027CA24
+    int mMustRunAway;                // +0x1500, 0x8027CA24: hit by magic in the second state
     int mRunPointId;                 // +0x1504, 0x8027CA28
     const db::Skill* mCrowSkill;     // +0x1508, 0x8027CA2C, "CrowSkillID"
     const db::Skill* mJumpAttackSkill;  // +0x150C, 0x8027CA30, "JumpAttackSkillID"
     const db::Skill* mTackleSkill;        // +0x1510, 0x8027CA34, "TackleSkillID"
     const db::Skill* mDashSkill;          // +0x1514, 0x8027CA38, "DashSkillID"
     const db::Skill* mNeedleSkill;        // +0x1518, 0x8027CA3C, "NeedleSkillID"
-    int mUnk151C;                         // +0x151C, 0x8027CA40
-    int mUnk1520;                         // +0x1520, 0x8027CA44
-    int mUnk1524;                         // +0x1524, 0x8027CA48
-    int mUnk1528;                         // +0x1528, 0x8027CA4C
-    int mUnk152C;                         // +0x152C, 0x8027CA50
+    int mIsRunning;                       // +0x151C, 0x8027CA40
+    int mStepTimer;                       // +0x1520, 0x8027CA44: frames of the current step of the jump or the needle; -1 before the jump
+    int mAttackCount;                     // +0x1524, 0x8027CA48
+    int mActionAfterJump;                 // +0x1528, 0x8027CA4C
+    int mNeedleCount;                     // +0x152C, 0x8027CA50
     int mNeedleState;                     // +0x1530, 0x8027FAEC
     int mNeedleChargeTime;                // +0x1534, 0x8027CA54, "NeedleChargeTime"
     int mAfterTurnAction;                 // +0x1538, 0x8027CA58
     float mTurnAngle;                     // +0x153C, 0x8027CA5C
     CharaTask* mTurnTarget;               // +0x1540, 0x80282948
-    int mUnk1544;                         // +0x1544, 0x8027CA60
-    int mUnk1548;                         // +0x1548, 0x8027CA64
-    int mUnk154C;                         // +0x154C, 0x8027CA68
+    int mAction3Count;                    // +0x1544, 0x8027CA60
+    int mWallEffectTimer;                 // +0x1548, 0x8027CA64
+    int mPlayUc019Efp;                    // +0x154C, 0x8027CA68: played in the first frame of the battle
     atn::EfpFile mUc019Efp;               // +0x1550, constructed at 0x8027CA6C
     atn::EffFile mSk002bEff;              // +0x155C, constructed at 0x8027CA74
     atn::EfpFile mUc001Efp;               // +0x1568, constructed at 0x8027CA7C

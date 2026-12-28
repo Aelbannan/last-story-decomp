@@ -21,7 +21,7 @@ public:
             : mMotionNo(-1), mGimmickId(0), mChara(0), mGimmick(0), mMessageNo(0), mTalkFlag(-1), mTimeOverFlag(-1) {}
 
         atn::static_string<128, char> mCharaFile;      // +0x000, csv CHARA_SET
-        atn::static_string<128, char> mUnk80;          // +0x080
+        atn::static_string<128, char> mUnk80;          // +0x080, never used
         atn::static_string<128, char> mMotionFile[3];  // +0x100
         int mMotionNo;                                 // +0x280
         int mGimmickId;                                // +0x284, csv CHARA_SET
@@ -61,7 +61,7 @@ public:
 protected:
     atn::Model mModel;         // +0x00F4
     atn::EfpFile mEfp;         // +0x04C4
-    atn::Vector3 mUnk4D0;      // +0x04D0
+    atn::Vector3 mUnk4D0;      // +0x04D0, never used
     int mMerchantState;        // +0x04DC
     atn::Vector3 mDirection;   // +0x04E0
     int mIsLoadRequested;      // +0x04EC
@@ -80,7 +80,7 @@ protected:
     int mTimeLimit;            // +0x3058
     float mAppearLengthMax;    // +0x305C, csv APPEAR_LENGTH
     float mAppearLengthMin;    // +0x3060, csv APPEAR_LENGTH
-    int mUnk3064;              // +0x3064
+    int mUnk3064;              // +0x3064, never read
     GameMessage mMessage;      // +0x3068
     atn::SoundHandle mSound;   // +0x30A0
 };

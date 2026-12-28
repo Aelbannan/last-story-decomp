@@ -147,13 +147,13 @@ public:
     atn::Vector3 mFlightStartPosition;  // +0x159C, position at the start of a flight
     std::vector<const gs::WarpPoint*> mHighInsideHoverPoint;  // +0x15A8
     std::vector<int> mHoverDirection;    // +0x15B4
-    int mUnk15C0;                        // +0x15C0, 0x8029CBB8
+    int mUnk15C0;                        // +0x15C0, 0x8029CBB8, only set by the constructor
     int mBreathTimer;                    // +0x15C4, frames of the breath
     int mBreathActive;                   // +0x15C8, the breath is active
     int mBreathHitId;                    // +0x15CC, hit id of the breath
     atn::Vector3 mBreathStart;           // +0x15D0, start of the breath
     atn::Vector3 mBreathRotation;        // +0x15DC, direction of the breath
-    int mUnk15E8;                        // +0x15E8, no access seen
+    int mUnk15E8;                        // +0x15E8, never used
     std::vector<BreathHit> mBreathHits;  // +0x15EC
     const db::Skill* mChargeSkill;       // +0x15F8, skill that is charged
     int mChargeTimer;                    // +0x15FC, frames of the charge
@@ -161,9 +161,9 @@ public:
     int mThunderBoltTimer;             // +0x160C, frames of the thunderbolts
     int mGroundTimer;                  // +0x1610, frames on the ground
     int mStunPhase;                    // +0x1614, index in mStunHPRate, second index of mSkillList
-    int mUnk1618;                      // +0x1618, 0x8029CBEC
-    int mUnk161C;                      // +0x161C, 0x8029CBF0
-    int mUnk1620;                      // +0x1620, 0x8029CBF4
+    int mUnk1618;                      // +0x1618, 0x8029CBEC, only cleared
+    int mUnk161C;                      // +0x161C, 0x8029CBF0, only set by the constructor
+    int mUnk1620;                      // +0x1620, 0x8029CBF4, only set by the constructor
     std::vector<float> mStunHPRate;    // +0x1624
     int mClawCount;                    // +0x1630, number of claw attacks
     int mTurnCount;                    // +0x1634, number of turns

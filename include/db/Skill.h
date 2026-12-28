@@ -19,7 +19,7 @@ struct SkillBase {
         int mDamageRand;            // +0x04
         int mMagicDamage;           // +0x08
         int mMagicDamageRand;       // +0x0C
-        int mUnk10;                 // +0x10, last column of the common part
+        int mLifeOrLevelNum;        // +0x10, lives that it gives or levels that it takes, last column of the common part
         float mAtkRate;             // +0x14
         float mMAtkRate;            // +0x18
         float mDefRate;             // +0x1C
@@ -38,7 +38,7 @@ struct SkillBase {
         int mTargetType;            // +0x50, 6 by default, 4 in a Skill, 0 in an Item
         int mInterval;              // +0x54, frames chr::ControlShoot waits after the shot
         int mSubSkillId;            // +0x58
-        int mUnk5C;                 // +0x5C, only Skill has a column for it
+        int mNextSkillId;           // +0x5C, skill that follows when it hits; only Skill has a column for it
 
         float GetMAtkRate() const { return mMAtkRate; }  // inlined in 0x8003F538
     };
@@ -100,12 +100,12 @@ struct SkillBase {
     };
 
     signed char mType;           // +0x01, column 5; see the tests below
-    signed char mUnk02;          // +0x02
+    signed char mLaunchKind;     // +0x02, how it reaches its targets: 0 at the target, 1, 2, 6 and 9 with bullets, 3 at a place, 4 around the user
     signed char mConditionRate;  // +0x03, always 100 in an Item (0x80210ACC)
     int mId;                     // +0x04, column 1; the key of db::GetSkill and db::GetItem
     const wchar_t* mName;        // +0x08, first column of the text file; menus show it as the name
     const wchar_t* mHelp;        // +0x0C, second column; shown in the help line (0x801D80BC)
-    int mUnk10;                  // +0x10
+    int mUnk10;                  // +0x10, never read
     Effect mEffect;              // +0x14
     float mAttributes[7];        // +0x74, one column, separated
     Condition mCondition;        // +0x90
@@ -124,7 +124,7 @@ struct Skill : public SkillBase {
     int mCastTime;       // +0xC0
     int mHitEffectType;  // +0xC4, 1 by default, -1 if the column is empty
     int mBaseSkillId;    // +0xC8, the constructor leaves it out
-    int mUnkCC;          // +0xCC
+    int mUnkCC;          // +0xCC, never read
 };
 
 const Skill* GetSkillList();     // 0x80219EB4

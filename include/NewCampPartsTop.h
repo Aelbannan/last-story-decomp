@@ -17,8 +17,8 @@ class D3AnimeInstance;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewCampPartsTop : public NewCampPartsBase {
 public:
-    // sizeof 0x18.
-    struct UnkD4 {
+    // sizeof 0x18. The type name is descriptive.
+    struct MenuItem {
         int mNo;                       // +0x00, 0x80529308: number of the line
         int mIndex;                    // +0x04, 0x80529318: variable "index"
         int mTitle;                    // +0x08, 0x80529324: variable "title"
@@ -42,16 +42,16 @@ public:
 
     bool IsDialogOpen();  // 0x805294E8, name descriptive, is a dialog open
 
-    UnkD4 mMenuItems[8];                    // +0xD4, elements of 0x18 bytes: the lines of the menu
-    atn::static_vector<UnkD4*, 8> mShownItems;  // +0x194, count and items, 0x805291AC; capacity up to the next known member
+    MenuItem mMenuItems[8];                 // +0xD4, elements of 0x18 bytes: the lines of the menu
+    atn::static_vector<MenuItem*, 8> mShownItems;  // +0x194, count and items, 0x805291AC; capacity up to the next known member
     atn::D2A_Task* mCampInfo3;               // +0x1B8, /data/d2anime/camp_info3.d2b
     int mInfoCursor;                         // +0x1BC, 0x8052922C: cursor of mCampInfo3
     int mWaitFrame;                          // +0x1C0, 0x805291C4: frames until the cursor can be moved
-    unsigned char mUnk1C4[0x4];              // +0x1C4, unknown
+    unsigned char mUnk1C4[0x4];              // +0x1C4, never used
     GameLoadTask* mLoadTask;                 // +0x1C8, 0x805291C8: GameLoadTask of the page
     int mEnableLoad;                         // +0x1CC, 0x805291CC: variable "enableLoad"
-    int mUnk1D0;                             // +0x1D0, 0x805291D0
-    unsigned char mUnk1D4[0x4];              // +0x1D4, unknown
+    int mIsReadingHeaders;                   // +0x1D0, 0x805291D0
+    unsigned char mUnk1D4[0x4];              // +0x1D4, never used
 };
 
 #endif  // NEWCAMPPARTSTOP_H

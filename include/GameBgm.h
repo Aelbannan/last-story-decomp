@@ -71,7 +71,7 @@ public:
     BgmData mPrevious;            // +0xA8
     BgmData mNext;                // +0xC4
     float mPreviousVolume;        // +0xE0, the volume before the last change
-    int mUnkE4;                   // +0xE4
+    int mUnkE4;                   // +0xE4, never used
 };
 
 #endif  // GAMEBGM_H

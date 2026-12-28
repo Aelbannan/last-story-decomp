@@ -278,7 +278,7 @@ void D2AMpMenuLobby::SetState(int state) {
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0010_01(1)(1)", -120.0f, 4);
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0011_01(1)", -120.0f, 4);
             if (player != 0) {
-                player->mUnk0D0_00000C00 = 1;
+                player->mLobbyState = 1;
                 player->mReady = 0;
             }
             mLastTime = 0x7FFFFFFF;
@@ -613,7 +613,7 @@ inline bool D2AMpMenuLobby::StartGame() {
     if (!gManager2->fn_804DDE38(gD2AMpMenu->GetMode())) {
         return false;
     }
-    gManager2->mUnk999C = 1;
+    gManager2->mIsGameStarting = 1;
     gNetManager->CloseSession(1);
     return true;
 }
@@ -1048,13 +1048,13 @@ void D2AMpMenuLobby::Draw() {
         break;
     }
 
-    if (gManager2->mRule.mUnk5B4 & 4) {
+    if (gManager2->mRule.mCharaRule & 4) {
         float size = 16.0f;
         atn::DrawHelper::GetInstance()->DrawFontU(181.0f, 81.0f, 0.0f, size, size, L"全員戦士", 0xFF000000, true, 1, 0.0f,
                                               false, 0, 0.0f, 0.0f, 0xFF000000);
         atn::DrawHelper::GetInstance()->DrawFontU(180.0f, 80.0f, 0.0f, size, size, L"全員戦士", 0xFFFFFF00, true, 1, 0.0f,
                                               false, 0, 0.0f, 0.0f, 0xFF000000);
-    } else if (gManager2->mRule.mUnk5B4 & 8) {
+    } else if (gManager2->mRule.mCharaRule & 8) {
         float size = 16.0f;
         atn::DrawHelper::GetInstance()->DrawFontU(181.0f, 81.0f, 0.0f, size, size, L"全員魔法使い", 0xFF000000, true, 1,
                                               0.0f, false, 0, 0.0f, 0.0f, 0xFF000000);
@@ -1297,7 +1297,7 @@ void D2AMpMenuLobby::UpdateSlots() {
         if (map >= gManager2->GetStageNum(gManager2->GetMode())) {
             map = gManager2->GetStageNum(gManager2->GetMode());
         }
-        if (player->mUnk0D0_40000000 == 1) {
+        if (player->mIsOwn == 1) {
             mMySlot = i;
             chara = mChara;
             map = mMapVote;
@@ -1493,7 +1493,7 @@ int D2AMpMenuLobby::HasPlayerLeft() {
     }
     for (int i = 0; i < gNetManager->GetMemberNum(); i++) {
         PlayerInfo* player = gManager2->FindPlayer(gNetManager->GetMemberId(i));
-        if (player != 0 && player->mValid == 1 && player->mUnk0D0_00000C00 == 0) {
+        if (player != 0 && player->mValid == 1 && player->mLobbyState == 0) {
             return 1;
         }
     }

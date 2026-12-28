@@ -103,7 +103,7 @@ public:
     // sizeof 0x48.
     struct GodRay {
         GodRay()
-            : mEnabled(0), mDebug(0), mUnk08(2), mIterations(3), mDirectional(1), mUseColor(0), mMode(0),
+            : mEnabled(0), mDebug(0), mSizeShift(2), mIterations(3), mDirectional(1), mUseColor(0), mMode(0),
               mBlurWidth(-3.0f),
               mBlurHeight(-3.0f), mRadialScale(1.0f), mColor(0.75f, 0.75f, 0.75f, 1.0f), mPosition(0.0f, 1.0f, 0.0f),
               mRadius(100.0f) {
@@ -114,7 +114,7 @@ public:
 
         int mEnabled;    // +0x00
         int mDebug;      // +0x04
-        int mUnk08;      // +0x08
+        int mSizeShift;  // +0x08
         int mIterations;  // +0x0C
         int mDirectional;  // +0x10: 0 or 1, the meaning of mPosition
         int mUseColor;   // +0x14
@@ -252,7 +252,7 @@ public:
         int mDrawSafeArea;             // +0x018 "DrawSafeArea", draws the safe areas of a television (0x800BE120)
         int mDraw43Area;               // +0x01C "Draw4:3Area", draws the borders of a 4:3 picture on a wide screen (0x800BE090)
         int mWireframe;                // +0x020
-        int mUnk024;                   // +0x024, unknown
+        int mUnk024;                   // +0x024, only set by the constructor
         int mDisableLightMap;          // +0x028
         int mDisableFog;               // +0x02C "Disable Fog", turns all fog off (0x800C06B0)
         int mDispCopyGamma;            // +0x030 "Gamma"
@@ -360,10 +360,10 @@ public:
     int mForceProject;             // +0x188
     int mSimpleProject;            // +0x18C
     float mAabbBias;               // +0x190
-    int mUnk194;                   // +0x194, these four look like a Fog
-    float mUnk198;                 // +0x198
-    float mUnk19C;                 // +0x19C
-    Color mUnk1A0;                 // +0x1A0
+    int mUnk194;                   // +0x194, these four look like a Fog, only set by the constructor
+    float mUnk198;                 // +0x198, only set by the constructor
+    float mUnk19C;                 // +0x19C, only set by the constructor
+    Color mUnk1A0;                 // +0x1A0, only set by the constructor
     // Debug folder "LOD", more at +0x20C.
     float mShaderDist;             // +0x1B0
     int mShaderBias;               // +0x1B4
@@ -380,7 +380,7 @@ public:
     int mOcclusionDebug;           // +0x1DC
     int mOcclusionDebugModel;      // +0x1E0
     int mOcclusionDebug3D;         // +0x1E4
-    int mUnk1E8;                   // +0x1E8, unknown
+    int mUnk1E8;                   // +0x1E8, only set by the constructor
     float mOcclusionCullDist;      // +0x1EC "Cull Dist": distance up to which occluders are used (0x8008D78C)
     float mOcclusionCullArea;      // +0x1F0 "Cull Area": width and height of the smallest occluder on the screen
     float mOcclusionModelArea;     // +0x1F4
@@ -408,10 +408,10 @@ public:
     float mCloudSpeedX;            // +0x300
     float mCloudSpeedY;            // +0x304
     int mViewReflection;           // +0x308
-    int mUnk30C;                   // +0x30C, unknown
-    int mUnk310;                   // +0x310, unknown
-    int mUnk314;                   // +0x314, 320
-    int mUnk318;                   // +0x318, 224
+    int mUnk30C;                   // +0x30C, only set by the constructor
+    int mUnk310;                   // +0x310, only set by the constructor
+    int mUnk314;                   // +0x314, 320, only set by the constructor
+    int mUnk318;                   // +0x318, 224, only set by the constructor
     int mViewMask;                 // +0x31C
     int mViewMaskFull;             // +0x320
     ColorMatrix mColorMatrix;      // +0x324
@@ -424,9 +424,9 @@ public:
     int mFilter;                   // +0x3AC "Filter", 0 for a progressive picture (0x800BC798), saved and restored around a movie (0x8048E9E0)
     int mVerticalFilter[7];        // +0x3B0, the name is descriptive
     int mVerticalFilterSum;        // +0x3CC
-    int mUnk3D0;                   // +0x3D0, unknown
-    int mUnk3D4;                   // +0x3D4, unknown
-    float mUnk3D8;                 // +0x3D8, unknown
+    int mUnk3D0;                   // +0x3D0, only set by the constructor
+    int mUnk3D4;                   // +0x3D4, only set by the constructor
+    float mUnk3D8;                 // +0x3D8, only set by the constructor
     GammaSettings mGamma;          // +0x3DC
     int mShadowLod;                // +0x410 "Shadow LOD", enables mUseShadowLod of the characters (0x80145334)
     int mFps15;                    // +0x414 "Fps15"

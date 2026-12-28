@@ -35,7 +35,7 @@ inline void Em002_01BlackSkelton::ChangeAction(int action) {
 inline void Em002_01BlackSkelton::StartWait() {
     ChangeAction(0);
     mDeadDone = 1;
-    mUnk12A4_02 = 1;
+    mInactive = 1;
     mSearchTimer = 60;
 }
 
@@ -50,7 +50,7 @@ Em002_01BlackSkelton::~Em002_01BlackSkelton() {}
 bool Em002_01BlackSkelton::Query() {
     if (!IsLoading() && !mUc023Efp.IsLoading()) {
         StartWait();
-        mUnk14A8_04 = 0;
+        mShowHateLine = 0;
         mDraggedPlayers.clear();
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
         mStatus.mImmuneCondition |= CharaStatus::COND_PARALYSIS;
@@ -61,7 +61,7 @@ bool Em002_01BlackSkelton::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_BETOBETO;
         mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
         mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
-        mUnk54C |= 0x1000000;
+        mCharaFlags |= 0x1000000;
         return true;
     }
     return false;
@@ -130,9 +130,9 @@ void Em002_01BlackSkelton::LoopExecute() {
     mStatus.ClearCondition(CharaStatus::COND_DEAD);
     GameTask::instance_->SetLocalFlag(7, visible);
     if (visible) {
-        mUnk54C &= ~0x2000;
+        mCharaFlags &= ~0x2000;
     } else {
-        mUnk54C |= 0x2000;
+        mCharaFlags |= 0x2000;
     }
     std::vector<PlayerTask*>::iterator it = mDraggedPlayers.begin();
     while (it != mDraggedPlayers.end()) {
@@ -214,7 +214,7 @@ void Em002_01BlackSkelton::UpdateSearch() {
                 dragged = true;
             }
         }
-        if (!dragged && chara->IsUnkA() && (chara->mUnk54C & 0x2000) != 0x2000 && chara->mAiNo != 0 &&
+        if (!dragged && chara->IsUnkA() && (chara->mCharaFlags & 0x2000) != 0x2000 && chara->mAiNo != 0 &&
             (chara->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD && chara->IsControlEnd()) {
             target = chara;
             break;
@@ -315,7 +315,7 @@ void Em002_01BlackSkelton::StartAppearBefore(PlayerTask* chara, GimmickCommon* g
     mCoffin = gimmick;
     mColliCapsule.SetFlags(1);
     mDeadDone = 0;
-    mUnk12A4_02 = 0;
+    mInactive = 0;
     mStatus.ResetHpMp();
     atn::Vector3 offset(0.0f, 0.0f, 12.0f);
     offset.Transform(atn::RotMatrix('y', chara->mRotation.y));

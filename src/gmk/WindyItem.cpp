@@ -244,7 +244,7 @@ void WindyItem::LoopExecute() {
             mCatchNum++;
             FlyingItem& unit = mUnits[mCatchIndex];
             if (gPopupTask != 0) {
-                PopupTask::Unk50 param;
+                PopupTask::PopupText param;
                 param.mType = 9;
                 param.mCombo = gPopupTask->TakeComboLayout(player, mCatchNum);
                 if (mCatchNum >= 5) {

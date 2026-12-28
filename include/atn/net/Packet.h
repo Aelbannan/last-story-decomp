@@ -15,7 +15,7 @@ struct PacketShared {
         return sInstance;
     }
 
-    int mUnk00;
+    int mUnk00;  // only cleared
 };
 
 struct PacketHeader {

@@ -106,7 +106,7 @@ void CrowdManager::LoopExecute() {
 
     float killSq = mKill * mKill;
     for (NpcTask* npc = NpcManager::instance_->GetCharaTop(); npc != 0; npc = npc->GetNext()) {
-        if (mNpcNum != 0 && !npc->mAIData.mUnkE0_8000) {
+        if (mNpcNum != 0 && !npc->mAIData.mIsAssigned) {
             if ((npc->mPosition - mPosition).GetSquareLength() > killSq) {
                 CrowdSimulation* sim = CrowdSimulation::sInstance;
                 for (int i = 0; i < (int)sim->GetPersons().size(); i++) {
@@ -240,7 +240,7 @@ void CrowdManager::AddNpc() {
         gAIManager->ExecuteScript(npc);
         npc->mAIData.mStartMovePoint = npc->mAIData.mPointMove.mNow;
         npc->SetControlMode(CharaTask::CONTROL_MODE_AI);
-        npc->mUnk54C |= 0x20;
+        npc->mCharaFlags |= 0x20;
         npc->mTurnRate = 0.06f;
         npc->SetTaskPause(0);
         person->mNpc = npc;

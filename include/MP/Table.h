@@ -51,9 +51,9 @@ struct PlayMessage {
     // Copied as one block of 8 bytes.
     struct Info {
         unsigned int mGroups : 24;  // +0x00, one bit for each group of the message menu (0x804CCA7C)
-        unsigned int mUnk00 : 8;
+        unsigned int mSentenceId : 8;  // the same sentence of another character has the same number
         unsigned int mSpeaker : 8;  // +0x04, category of the speaker, 19 for all (0x804CC27C)
-        unsigned int mUnk04 : 24;
+        unsigned int mUnk04 : 24;  // never used
     };
 
     PlayMessage() { memset(this, 0, sizeof(*this)); }  // 0x805072C8

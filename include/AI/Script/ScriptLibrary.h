@@ -72,7 +72,7 @@ int IsInSlotRange(const CharaTask* chara, int slot, const CharaTask* target);  /
 int HasEnoughMp(const CharaTask* chara, int slot);  // 0x8001BC38, name descriptive: has it enough MP
 int IsCharaInSkillEffect(const CharaTask* chara, int slot);  // 0x8001BC80, name descriptive
 int HasSkillInSlot(const CharaTask* chara, int slot);  // 0x8001BCB4, name descriptive: is there a skill
-float GetWeaponRange(const CharaTask* chara);       // 0x8001BD14, name descriptive: AiParam::mBattleMoveRange, mUnk34 and mUnk38 for its weapon
+float GetWeaponRange(const CharaTask* chara);       // 0x8001BD14, name descriptive: AiParam::mBattleMoveRange, mBattleMoveRange1 and mBattleMoveRange2 for its weapon
 int CanCharaAct(const CharaTask* chara);            // 0x8001BE00, name descriptive: can it act
 int IsNotFrozen(const CharaTask* chara);            // 0x8001BE90, name descriptive: is it not frozen
 int IsCharaHiding(const CharaTask* chara);  // 0x8001BEB0, name descriptive

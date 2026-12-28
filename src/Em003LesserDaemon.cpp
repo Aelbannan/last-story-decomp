@@ -375,7 +375,7 @@ inline void Em003LesserDaemon::UpdateApproach() {
         StartWait();
         break;
     }
-    mUnk12A7_10 = 1;
+    mGuardStance = 1;
     ControlAction();
 }
 
@@ -389,7 +389,7 @@ inline void Em003LesserDaemon::UpdateChildDamaged() {
         MoveToChara(mTarget, -1.0f, 0);
         break;
     }
-    mUnk12A7_10 = 1;
+    mGuardStance = 1;
     ControlAction();
 }
 
@@ -398,10 +398,10 @@ void Em003LesserDaemon::LoopExecute() {
     mTargetChanged = 0;
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mNextTarget != 0) {
-        mUnk1454 = 0;
+        mTargetMode = 0;
         mTarget = mNextTarget;
     } else {
-        mUnk1454 = 1;
+        mTargetMode = 1;
         mTarget = mAIData.mTarget;
     }
     if (mTarget == 0) {
@@ -483,7 +483,7 @@ void Em003LesserDaemon::LoopExecute() {
                 }
                 break;
             }
-            mUnk12A7_10 = 1;
+            mGuardStance = 1;
             ControlAction();
             SelectAction();
             break;
@@ -902,7 +902,7 @@ void Em003LesserDaemon::ControlDead() {
         return;
     }
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         if (mDeadTime > 0) {
             mDeadTime--;
@@ -978,7 +978,7 @@ void Em003LesserDaemon::UpdateHomingLaser() {
         switch (mCtrlModeSub) {
         case CTRL_SUB_CHANT:
             isEnd = false;
-            mUnk12A7_10 = 1;
+            mGuardStance = 1;
             ControlAction();
             break;
         case CTRL_SUB_MAGIC: {
@@ -1018,13 +1018,13 @@ void Em003LesserDaemon::UpdateHomingLaser() {
         }
         case CTRL_SUB_MAGIC_END:
             isEnd = false;
-            mUnk12A7_10 = 1;
+            mGuardStance = 1;
             ControlAction();
             break;
         }
     }
     if (isEnd) {
-        mUnk12A7_10 = 1;
+        mGuardStance = 1;
         ControlAction();
         StartWait();
     }

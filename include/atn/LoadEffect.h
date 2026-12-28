@@ -47,9 +47,9 @@ union EffectResource {
 // Values of one element, sizeof 0x26C (0x8022FBBC). The name is descriptive. The members ending in Random are the
 // largest difference in both directions (0x80233D74); the Add and Scale members are applied every frame (0x8023193C).
 struct EffectParam {
-    unsigned char mUnk00[0x40];   // +0x000
+    unsigned char mUnk00[0x40];   // +0x000, never used
     int mEntry;                   // +0x040: index into EffectSub::mEntries
-    unsigned char mUnk44[4];      // +0x044
+    unsigned char mUnk44[4];      // +0x044, never used
     unsigned int mDelay;          // +0x048: frames before the first particle
     unsigned int mFlags;          // +0x04C
     unsigned int mLife;           // +0x050: of a particle in frames, 0 for the length of the texture animation
@@ -69,41 +69,41 @@ struct EffectParam {
     unsigned int mVelocityLock;   // +0x088
     unsigned int mColorMul;       // +0x08C
     unsigned int mColorLock;      // +0x090
-    unsigned char mUnk94[8];      // +0x094
+    unsigned char mUnk94[8];      // +0x094, never used
     unsigned int mOrbitMul;       // +0x09C
     unsigned int mOrbitLock;      // +0x0A0
     Vector3 mPosition;            // +0x0A4
-    unsigned char mUnkB0[0xC];    // +0x0B0
+    unsigned char mUnkB0[0xC];    // +0x0B0, never used
     Vector3 mEmitterSpeed;        // +0x0BC
     Vector3 mEmitterSpeedScale;   // +0x0C8
     Vector3 mPositionRandom;      // +0x0D4
     Vector3 mRotation;            // +0x0E0
-    unsigned char mUnkEC[0xC];    // +0x0EC
+    unsigned char mUnkEC[0xC];    // +0x0EC, never used
     Vector3 mRotationAdd;         // +0x0F8
     Vector3 mRotationScale;       // +0x104
     Vector3 mRotationRandom;      // +0x110
     Vector3 mSize;                // +0x11C
-    unsigned char mUnk128[0xC];   // +0x128
+    unsigned char mUnk128[0xC];   // +0x128, never used
     Vector3 mSizeAdd;             // +0x134
     Vector3 mSizeScale;           // +0x140
     Vector3 mSizeRandom;          // +0x14C
     Vector3 mVelocity;            // +0x158
-    unsigned char mUnk164[0xC];   // +0x164
+    unsigned char mUnk164[0xC];   // +0x164, never used
     Vector3 mVelocityAdd;         // +0x170
     Vector3 mVelocityScale;       // +0x17C
     Vector3 mVelocityRandom;      // +0x188
     Color mColor;                 // +0x194
-    unsigned char mUnk1A4[0x10];  // +0x1A4
+    unsigned char mUnk1A4[0x10];  // +0x1A4, never used
     Color mColorAdd;              // +0x1B4
     Color mColorScale;            // +0x1C4
     Color mColorRandom;           // +0x1D4
     float mOrbitRadius;           // +0x1E4: for eff::NB_PTCL::mOrbitRadius
-    unsigned char mUnk1E8[4];     // +0x1E8
+    unsigned char mUnk1E8[4];     // +0x1E8, never used
     float mOrbitRadiusAdd;        // +0x1EC
     float mOrbitRadiusScale;      // +0x1F0
     float mOrbitRadiusRandom;     // +0x1F4
     Vector3 mOrbitRotation;       // +0x1F8: for eff::NB_PTCL::mOrbitRotation
-    unsigned char mUnk204[0xC];   // +0x204
+    unsigned char mUnk204[0xC];   // +0x204, never used
     Vector3 mOrbitRotationAdd;    // +0x210
     Vector3 mOrbitRotationScale;  // +0x21C
     Vector3 mOrbitRotationRandom;  // +0x228
@@ -143,17 +143,17 @@ struct EffectEfpParam {
         int mFrame;         // +0x00
         Vector3 mPosition;  // +0x04
         float mScale;       // +0x10
-        float mUnk14;       // +0x14
+        float mUnk14;       // +0x14, never used
         Color mColor;       // +0x18
-        float mUnk28[4];    // +0x28
+        float mUnk28[4];    // +0x28, never used
     };
 
-    unsigned int mUnk00;       // +0x000
+    unsigned int mUnk00;       // +0x000, never used
     char mName[0x20];          // +0x004
     unsigned int mFlags;       // +0x024: 0x80000 the color is negative
-    unsigned int mUnk28;       // +0x028
+    unsigned int mUnk28;       // +0x028, never used
     Key mKeys[4];              // +0x02C
-    unsigned char mUnk10C[4];  // +0x10C
+    unsigned char mUnk10C[4];  // +0x10C, never used
 };
 
 // The curves of such an element (0x80237CF0).
@@ -186,12 +186,12 @@ struct EffectFile;
 
 class LoadEffect : public LoadCore {
 public:
-    explicit LoadEffect(const char* name) : LoadCore(name), mUnkA0(0) { memset(&mSub, 0, sizeof(mSub)); }
+    explicit LoadEffect(const char* name) : LoadCore(name), mTexturesRequested(0) { memset(&mSub, 0, sizeof(mSub)); }
     virtual ~LoadEffect();
     virtual void Setup();
 
-    EffectSub mSub;  // +0x5C
-    int mUnkA0;      // +0xA0
+    EffectSub mSub;          // +0x5C
+    int mTexturesRequested;  // +0xA0
 };
 
 namespace eff {

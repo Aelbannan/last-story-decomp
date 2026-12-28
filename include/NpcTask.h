@@ -32,7 +32,7 @@ public:
     int mCrowdTypeNo;  // +0x142C, initially -1; index of the table row the NPC was made from (0x801EB188)
 
 private:
-    int mUnk1430[2];  // +0x1430, never written by the constructor and no access seen
+    int mUnk1430[2];  // +0x1430, never used
 };
 
 #endif  // NPCTASK_H

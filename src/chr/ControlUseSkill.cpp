@@ -26,7 +26,7 @@ ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, Chara
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotion(0, mMotionNo, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    if (skill != 0 && skill->mUnk02 == 4) {
+    if (skill != 0 && skill->mLaunchKind == 4) {
         mTarget = mOwner;
     } else {
         mTarget = target;
@@ -50,7 +50,7 @@ int ControlUseSkill::Execute() {
     if (atn::Abs(frame - mHitFrame) < FLT_EPSILON) {
         const db::Skill* skill = mSkill;
         if (skill != 0) {
-            if (skill->mUnk02 == 2 || skill->mUnk02 == 6 || skill->mUnk02 == 1) {
+            if (skill->mLaunchKind == 2 || skill->mLaunchKind == 6 || skill->mLaunchKind == 1) {
                 atn::Vector3 start(mOwner->mPosition + atn::Vector3(0.0f, 10.0f, 0.0f));
                 if (mNodeMatrix != 0) {
                     start = atn::GetTranslation(*mNodeMatrix);

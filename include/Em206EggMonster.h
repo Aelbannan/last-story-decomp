@@ -74,54 +74,54 @@ public:
     void EndAction();
     void StartWeakPoint();
 
-    atn::Vector3 mUnk14B0;            // +0x14B0, 0x802C35B4
+    atn::Vector3 mGoalPosition;       // +0x14B0, 0x802C35B4: never set
     atn::Vector2 mAreaCenter;         // +0x14BC, centre of its area in x and z (0x802C2F10)
     atn::Vector3 mWebTargetPosition;  // +0x14C4, 0x802C13F8
     int mWebActive;                   // +0x14D0, 0x802C0C70
-    int mUnk14D4;                     // +0x14D4, 0x802C0C74
+    int mWebStuck;                    // +0x14D4, 0x802C0C74: the web hit something
     int mWebTimer;                    // +0x14D8, 0x802C0C78
     atn::Vector3 mWebMove;            // +0x14DC, 0x802C14F8
-    atn::Vector3 mUnk14E8;            // +0x14E8, 0x802C7838
+    atn::Vector3 mWebHitPosition;     // +0x14E8, 0x802C7838
     atn::Matrix3x4 mWebMatrix;        // +0x14F4, copied at 0x802C1894
     CharaTask* mWebTarget;            // +0x1524, 0x802C0C7C
-    CharaTask* mUnk1528;              // +0x1528, 0x802C495C
-    unsigned char mUnk152C[0x40];     // +0x152C, unknown
+    CharaTask* mThrowTarget;          // +0x1528, 0x802C495C
+    unsigned char mUnk152C[0x40];     // +0x152C, never used
     atn::EffFile mBs046b01Eff;        // +0x156C, constructed at 0x802C0C80
     atn::EfpFile mSk023aEfp;          // +0x1578, constructed at 0x802C0C88
     CharaTask* mTarget;               // +0x1584, 0x802C0C94
     CharaTask* mPrevTarget;           // +0x1588, previous mTarget (0x802C12B0)
-    int mUnk158C;                     // +0x158C, 0x802C0CA4
+    int mUnk158C;                     // +0x158C, 0x802C0CA4, never read
     int mActionTimer;                 // +0x1590, 0x802C0CA8
-    int mUnk1594;                     // +0x1594, 0x802C0CAC
-    unsigned char mUnk1598[0xC];      // +0x1598, unknown
-    float mUnk15A4;                   // +0x15A4, 0x802C35FC
-    float mUnk15A8;                   // +0x15A8, 0x802C37E8
-    unsigned char mUnk15AC[0x4];      // +0x15AC, unknown
-    int mUnk15B0;                     // +0x15B0, 0x802C0EBC
-    int mUnk15B4;                     // +0x15B4, 0x802C0EC0
-    int mUnk15B8;                     // +0x15B8, 0x802C0EC4
-    int mUnk15BC;                     // +0x15BC, 0x802C0EC8
-    int mUnk15C0;                     // +0x15C0, 0x802C0ECC
-    int mUnk15C4;                     // +0x15C4, 0x802C0ED0
+    int mPhase;                       // +0x1594, 0x802C0CAC: 0: walks, 1: after the weak point, runs, 2: goes away
+    unsigned char mUnk1598[0xC];      // +0x1598, never used
+    float mUnk15A4;                   // +0x15A4, 0x802C35FC, never read
+    float mGoalAngle;                 // +0x15A8, 0x802C37E8
+    unsigned char mUnk15AC[0x4];      // +0x15AC, never used
+    int mWeakPointBroken;             // +0x15B0, 0x802C0EBC
+    int mCanAttack;                   // +0x15B4, 0x802C0EC0: 0 after a swing or a jump until it walks again
+    int mMustCall;                    // +0x15B8, 0x802C0EC4
+    int mCallWait;                    // +0x15BC, 0x802C0EC8
+    int mCallCount;                   // +0x15C0, 0x802C0ECC
+    int mAttackCount;                 // +0x15C4, 0x802C0ED0
     int mEnemyGroupIndex;             // +0x15C8, 0x802C0CB0
-    int mUnk15CC;                     // +0x15CC, 0x802C0CB4
+    int mCameraTurnTime;              // +0x15CC, 0x802C0CB4: frames that the camera looks at the weak point
     atn::Vector2 mLine1Start;         // +0x15D0, x and z of the first point of a line (0x802C69BC)
     atn::Vector2 mLine1End;           // +0x15D8, second point of it
     atn::Vector2 mLine2Start;         // +0x15E0, first point of a second line
     atn::Vector2 mLine2End;           // +0x15E8, second point of it
     int mQueryStep;                   // +0x15F0, 0x802C0CB8
-    int mUnk15F4;                     // +0x15F4, 0x802C0CBC
-    int mUnk15F8;                     // +0x15F8, 0x802C0CC0
+    int mFastGlow;                    // +0x15F4, 0x802C0CBC: set together with mWeakPointBroken
+    int mWeakPointHitCount;           // +0x15F8, 0x802C0CC0
     int mGlowTimer;                   // +0x15FC, 0x802C0CC4
     atn::ColliSphere mNeckSphere;     // +0x1600, constructed at 0x802C0CC8
     atn::ColliCapsule mTailCapsule;   // +0x164C, constructed at 0x802C0CE4
     atn::EfpFile mUc015Efp;           // +0x16A4, constructed at 0x802C0CF8
     atn::EfpFile mSk016aEfp;          // +0x16B0, constructed at 0x802C0D00
-    int mUnk16BC;                     // +0x16BC, 0x802C0E24
-    float mUnk16C0;                   // +0x16C0, 0x802C0E28
+    int mUnk16BC;                     // +0x16BC, 0x802C0E24, never read
+    float mUnk16C0;                   // +0x16C0, 0x802C0E28, never read
     atn::Matrix3x4 mEffectMatrix;     // +0x16C4, identity, matrix of the effect mUi010bEff (0x802C27D0)
     atn::EffFile mUi010bEff;          // +0x16F4, constructed at 0x802C0D08
-    int mUnk1700;                     // +0x1700, 0x802C0D20
+    int mIsPoweredUp;                 // +0x1700, 0x802C0D20: stronger skills, after 10 attacks until the weak point is hit
     CharaParam* mNormalParam;         // +0x1704, copy of mParam (0x802C0EEC)
     CharaParam* mWeakParam;           // +0x1708, "em_dg004Boss_B", used while the weak point is hit (0x802C2660)
     atn::MindowsScopePtr mMindows;    // +0x170C, destroyed at 0x802C7AF0

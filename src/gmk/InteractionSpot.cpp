@@ -72,7 +72,7 @@ void InteractionSpot::LoopExecute() {
         if (mChara[0] != 0) {
             mPointIndex = GetNearestPoint(mChara[0]);
             mChara[0]->MoveToPosition(mInteractionPoints[mPointIndex]->mPosition, 0x48, mRotation.y, 3.0f);
-            mChara[0]->mAIData.mUnkE0_8000 = 1;
+            mChara[0]->mAIData.mIsAssigned = 1;
             SetState(2);
         }
         break;
@@ -125,7 +125,7 @@ CharaTask* InteractionSpot::FindNpc(CharaTask* exclude) {
         if (npc == mLastChara[0] || npc == mLastChara[1]) {
             continue;
         }
-        if (npc->mAIData.mUnkE0_8000) {
+        if (npc->mAIData.mIsAssigned) {
             continue;
         }
         if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
@@ -188,7 +188,7 @@ void InteractionSpot::SetState(int state) {
                 } else {
                     mChara[i]->ResetControl(0, 0, 0);
                 }
-                mChara[i]->mAIData.mUnkE0_8000 = 0;
+                mChara[i]->mAIData.mIsAssigned = 0;
             }
             mLastChara[i] = mChara[i];
             mChara[i] = 0;

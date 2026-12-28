@@ -260,7 +260,7 @@ inline void LastCocoonImago::ControlLockOn() {
 
 LastCocoonImago::LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14C4(0), mAttackCount(5),
-      mTargetSphereIndex(1), mMarkType(1), mMarkAimed(0), mUnk18EC(0), mUnk18F0(0), mGimmick28120(0), mGlowTimer(0),
+      mTargetSphereIndex(1), mMarkType(1), mMarkAimed(0), mIsSecondPhase(0), mUnk18F0(0), mGimmick28120(0), mGlowTimer(0),
       mFallenIntoHole(false), mDebugDisp(0), mUnk1988(40.0f) {
     mBoss = 1;
     Event::String path("database/chara/special/");
@@ -399,8 +399,8 @@ void LastCocoonImago::LoopExecute() {
         }
         ControlLockOn();
         UpdateMaterialColor();
-        if (mUnk18EC == 0 && GameTask::instance_->GetLocalFlag(206) == 2) {
-            mUnk18EC = 1;
+        if (mIsSecondPhase == 0 && GameTask::instance_->GetLocalFlag(206) == 2) {
+            mIsSecondPhase = 1;
         }
         if (mGimmickFallTimer > 0) {
             mGimmickFallTimer++;
@@ -486,7 +486,7 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
     }
     if (info.mSkill->mId == 6033) {
         atn::Vector3 direction = info.mDirection * 0.5f;
-        if (mUnk18EC != 0) {
+        if (mIsSecondPhase != 0) {
             SetFlagOnce(207);
             direction = mPoint2->mPosition - mPosition;
             direction.y = 0.0f;
@@ -500,7 +500,7 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
         if (info.mSkill->mEffect.mPower >= 3 && mActionMode != 7) {
             atn::Vector3 direction = info.mDirection * 5.0f;
             direction.y = 0.0f;
-            if (mUnk18EC != 0) {
+            if (mIsSecondPhase != 0) {
                 direction *= 0.1f;
             }
             if (!mFallenIntoHole) {
@@ -509,7 +509,7 @@ void LastCocoonImago::DamagedSub(AttackInfo& info) {
         }
         mSphereStates[1].mUnk04 = 15;
     }
-    if (mUnk18EC == 0 && mStatus.GetHPRate() < 0.7f) {
+    if (mIsSecondPhase == 0 && mStatus.GetHPRate() < 0.7f) {
         SetFlagOnce(206);
     }
 }
@@ -701,7 +701,7 @@ void LastCocoonImago::MoveToTarget() {
     }
     if (mCtrlMode == CONTROL_MODE_POINT_MOVE) {
         bool isPoint = false;
-        if (mUnk18EC != 0 && mTarget == PlayerManager::instance_->GetCharaTop()) {
+        if (mIsSecondPhase != 0 && mTarget == PlayerManager::instance_->GetCharaTop()) {
             atn::Vector3 toPoint = mPoint2->mPosition - mPosition;
             atn::Vector3 toTarget = mTarget->GetPosition() - mPosition;
             toPoint.y = 0.0f;
@@ -751,7 +751,7 @@ void LastCocoonImago::SelectAction() {
         }
     }
     int time = !mStatus.IsSlow() ? 60 : 120;
-    if (mUnk18EC != 0) {
+    if (mIsSecondPhase != 0) {
         time *= 2;
     }
     if (mActionTimer <= time) {
@@ -760,7 +760,7 @@ void LastCocoonImago::SelectAction() {
     if (mAttackCount >= 5 || mActionTimer > time * 2) {
         if (mFallenIntoHole) {
             StartThrow();
-        } else if (mUnk18EC != 0) {
+        } else if (mIsSecondPhase != 0) {
             if (mUnk18F0 != 0) {
                 StartAction10(atn::GetFront(mRotation));
                 SetFlagOnce(210);
@@ -1039,7 +1039,7 @@ void LastCocoonImago::UpdateAction14() {
             }
             if (enable != 0) {
                 if (GameUI::instance_ != 0) {
-                    GameUI::Unk764 help(6, 0x11);
+                    GameUI::ButtonHelp help(6, 0x11);
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }
@@ -1058,13 +1058,13 @@ void LastCocoonImago::UpdateAction14() {
 void LastCocoonImago::UpdateAction7() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mUnk14EC = 210;
+            mAction7Timer = 210;
             mActionState = 1;
             mModel.SetMotion(0, 0x14B, 0.0f, 1, 1, 0.025f, 1);
         }
     } else if (mActionState == 1) {
-        mUnk14EC--;
-        if (mUnk14EC < 0) {
+        mAction7Timer--;
+        if (mAction7Timer < 0) {
             InitSphereState();
             mActionState = 2;
             mModel.SetMotion(0, 0x14C, 0.0f, 0, 1, 0.025f, 1);
@@ -1103,7 +1103,7 @@ void LastCocoonImago::ControlThrow() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 104.0f) {
             mActionState = 1;
-            mUnk12CC = 0.4f;
+            mSpreadReduction = 0.4f;
             atn::Vector3 position = mModel.GetNodeMatrix("righthand")->GetTranslation();
             atn::Vector3 target = mThrowTarget->mModel.GetNodeMatrix("hips")->GetTranslation();
             atn::Vector3 direction = (target - position).GetNormalize();
@@ -1165,7 +1165,7 @@ void LastCocoonImago::ShowTargetMark(int index) {
     atn::Sphere target;
     target.mCenter = mDamageSpheres[index].mPosition;
     target.mRadius = mDamageSpheres[index].mRadius;
-    GameUI::Unk764 guide;
+    GameUI::ButtonHelp guide;
     if (game->mCamera.mMode == GameCamera::MODE_SHOOT || game->mCamera.mMode == GameCamera::MODE_CONTROL ||
         game->mCamera.mMode == GameCamera::MODE_CROUCH) {
         atn::ColliSegment line;
@@ -1197,7 +1197,7 @@ void LastCocoonImago::ShowTargetMark(int index) {
             isLockOn = true;
             atn::Vector3 screen(center.x, center.y, screen0.z);
             GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
-            int button = Config::instance_->mUnk0B0 != 0 ? Config::instance_->mKeyInput.On(0x24) : 1;
+            int button = Config::instance_->mUseLookKey != 0 ? Config::instance_->mKeyInput.On(0x24) : 1;
             if (button != 0 && mMarkAimed == 0 && index < 3) {
                 GameTask::instance_->SetLocalFlag(sDamageSphereNodes[index].mFlag, 1);
                 mMarkAimed = 1;

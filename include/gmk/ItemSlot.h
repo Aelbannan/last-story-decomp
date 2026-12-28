@@ -101,7 +101,7 @@ public:
     unsigned int mShowRareWaiting : 1;         // 0
     unsigned int mHideRare : 1;                // 0
     unsigned int mSameKindOnly : 1;            // 0
-    unsigned int mUnkED : 24;                  // +0xED, unknown
+    unsigned int mUnkED : 24;                  // +0xED, never used
     int mIsItemPop;                            // +0xF0, 1 after 0x8044F2D4
 
 private:

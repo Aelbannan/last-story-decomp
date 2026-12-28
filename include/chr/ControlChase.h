@@ -35,8 +35,8 @@ private:
     int mReleaseSwingCount;  // +0x0C, "releaseSwingCount" of the config file: how often the stick has to be moved to get free, 0: no help
     int mTimer;              // +0x10, frames until it is let go
     int mSwingCount;         // +0x14, how often the stick was moved
-    int mUnk18;              // +0x18, 30, not used here
-    int mUnk1C;              // +0x1C, 90, not used here
+    int mUnk18;              // +0x18, 30, never read
+    int mUnk1C;              // +0x1C, 90, never read
 };
 
 // Vtable 0x8077F958.
@@ -102,7 +102,7 @@ public:
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AA94C
 
 private:
-    CharaTask* mUnk08;  // +0x08
+    CharaTask* mUnk08;  // +0x08, only set by the constructor
 };
 
 // Vtable 0x8077F778.
@@ -125,7 +125,7 @@ public:
     virtual bool EnableControlMotion() { return true; }  // slot 13, 0x801AA95C
 
 private:
-    int mUnk08;  // +0x08, not set by the constructor
+    int mUnk08;  // +0x08, not set by the constructor, never used
 };
 
 }  // namespace chr

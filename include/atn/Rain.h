@@ -43,7 +43,7 @@ public:
     void SetCount(int count) { mCount = Clamp(count, 0, 0x1000); }
 
 public:
-    int mUnk04;                  // +0x04, not set by the constructor
+    int mUnk04;                  // +0x04, not set by the constructor, never used
     SimpleVector<Drop> mDrops;   // +0x08
     Vector3 mDirection;          // +0x14
     Color mColor;                // +0x20

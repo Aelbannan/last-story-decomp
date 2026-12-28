@@ -38,12 +38,12 @@ DialogHead::DialogHead(atn::Task* parent, const CharaTask* chara)
       mHeadNodeNo(-1), mCameraOffset(0.0f, 0.0f, 0.0f), mBlinkTime(0), mUnk1A14(0) {
     mUnk12A9_80 = 1;
     if (chara->mType == TYPE_GIMMICK) {
-        LoadRequest(chara->mUnk84.GetName());
+        LoadRequest(chara->mModelFile.GetName());
     }
     mCamera.SetPosition(0.0f, 0.0f, 40.0f);
     mCamera.CalcMatrix();
-    mFadeParam.mUnk00 = 1;
-    mFadeParam.mUnk04 = &atn::DrawHelper::instance_->mUnk70;
+    mFadeParam.mFlags = 1;
+    mFadeParam.mTexture = &atn::DrawHelper::instance_->mFadeTexture;
     memset(mFaces, 0, sizeof(mFaces));
     mModel.mScene = &Config::instance_->mDialog.mScenes[0][0];
 }
@@ -69,7 +69,7 @@ void DialogHead::SetFadeCamera(float top, float bottom) {
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
-        if (mProtectors[i]->GetUnk3DC_80()) {
+        if (mProtectors[i]->IsVisible()) {
             mProtectors[i]->GetModel()->SetTextureProjectEffect(mFadeParam);
         }
     }
@@ -94,7 +94,7 @@ bool DialogHead::Query() {
         mModel.UpdateMotion(1);
         mModel.CalcMatrixStack(0);
         for (unsigned int i = 0; i < mProtectors.size(); i++) {
-            mProtectors[i]->SetUnk3DC_80(mChara->GetProtector(i)->GetUnk3DC_80());
+            mProtectors[i]->SetVisible(mChara->GetProtector(i)->IsVisible());
         }
         mModel.SetPixelMode(4);
         for (unsigned int i = 0; i < 8; i++) {
@@ -104,7 +104,7 @@ bool DialogHead::Query() {
             }
         }
         for (unsigned int i = 0; i < mProtectors.size(); i++) {
-            if (mProtectors[i]->GetUnk3DC_80()) {
+            if (mProtectors[i]->IsVisible()) {
                 mProtectors[i]->GetModel()->SetPixelMode(4);
             }
         }
@@ -125,7 +125,7 @@ void DialogHead::SetSide(int isRight) {
     int playerType = db::GetPlayerTypeFromCharaId(mChara->mCharaId);
     SetSettings(isRight ? config.mRight : config.mLeft);
     if (strstr(mModel.GetName(), "pc107_") != 0) {
-        SetSettings(isRight ? config.mUnk70 : config.mLeft);
+        SetSettings(isRight ? config.mRightPc107 : config.mLeft);
     } else if (strstr(mModel.GetName(), "pc011_") != 0) {
         mCameraOffset.x = 0.3f;
         mCameraOffset.z = 0.0f;
@@ -178,7 +178,7 @@ void DialogHead::LoopExecute() {
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
-        if (mProtectors[i]->GetUnk3DC_80()) {
+        if (mProtectors[i]->IsVisible()) {
             mProtectors[i]->GetModel()->SetPixelMode(kind);
         }
     }
@@ -202,7 +202,7 @@ void DialogHead::Prerender(atn::RenderManager* pParam) {
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
-        if (mProtectors[i]->GetUnk3DC_80()) {
+        if (mProtectors[i]->IsVisible()) {
             mProtectors[i]->GetModel()->Prerender(pParam);
         }
     }
@@ -231,7 +231,7 @@ void DialogHead::Render(atn::RenderManager* pParam) {
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
-        if (mProtectors[i]->GetUnk3DC_80()) {
+        if (mProtectors[i]->IsVisible()) {
             mProtectors[i]->GetModel()->Render(pParam);
         }
     }

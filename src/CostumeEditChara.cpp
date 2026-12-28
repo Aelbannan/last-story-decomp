@@ -138,7 +138,7 @@ void CostumeEditChara::Draw() {
             }
             for (unsigned int i = 0; i < 4; i++) {
                 EquipItemData* equip = mChara->GetProtector(i);
-                if (equip != 0 && equip->GetUnk3DC_80()) {
+                if (equip != 0 && equip->IsVisible()) {
                     equip->refresh();
                 }
             }

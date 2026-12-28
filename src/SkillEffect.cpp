@@ -49,17 +49,17 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
     mRadius = mSkill->mEffect.mRadius;
     mScale = scale;
     mFrame = 0;
-    mUnk68 = callback;
+    mCallback = callback;
     mIsAreaEffectShown = 0;
     mIsSkillChanged = 0;
 
-    if (mSkill->mUnk02 == 0) {
+    if (mSkill->mLaunchKind == 0) {
         mPosition = mTarget->mPosition;
         mRotation = mTarget->mRotation;
-    } else if (mSkill->mUnk02 == 4) {
+    } else if (mSkill->mLaunchKind == 4) {
         mPosition = mOwner->mPosition;
         mRotation = mOwner->mRotation;
-    } else if (mSkill->mUnk02 == 3) {
+    } else if (mSkill->mLaunchKind == 3) {
         mPosition = position;
         mRotation = rotation;
     } else {
@@ -89,8 +89,8 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
                 mChangedSkill.mHelp = s->mHelp;
                 mChangedSkill.mEffect.mTargetType = s->mEffect.mTargetType;
                 mChangedSkill.mEffect.mSubSkillId = s->mEffect.mSubSkillId;
-                mChangedSkill.mEffect.mUnk5C = s->mEffect.mUnk5C;
-                mChangedSkill.mUnk02 = s->mUnk02;
+                mChangedSkill.mEffect.mNextSkillId = s->mEffect.mNextSkillId;
+                mChangedSkill.mLaunchKind = s->mLaunchKind;
                 mChangedSkill.mCondition.mFlags = s->mCondition.mFlags;
                 mChangedSkill.mCondition.mTime = s->mCondition.mTime;
                 mChangedSkill.mFlags = s->mFlags & ~0x20;
@@ -106,8 +106,8 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
                 mChangedSkill.mHelp = s2->mHelp;
                 mChangedSkill.mEffect.mTargetType = s1->mEffect.mTargetType;
                 mChangedSkill.mEffect.mSubSkillId = s1->mEffect.mSubSkillId;
-                mChangedSkill.mEffect.mUnk5C = s1->mEffect.mUnk5C;
-                mChangedSkill.mUnk02 = s1->mUnk02;
+                mChangedSkill.mEffect.mNextSkillId = s1->mEffect.mNextSkillId;
+                mChangedSkill.mLaunchKind = s1->mLaunchKind;
                 mChangedSkill.mCondition.mFlags = s1->mCondition.mFlags;
                 mChangedSkill.mCondition.mTime = s1->mCondition.mTime;
                 mChangedSkill.mFlags = s1->mFlags;
@@ -126,8 +126,8 @@ void SkillEffect::Start(const db::SkillBase* skill, CharaTask* owner, CharaTask*
 
 // 0x805991E4
 void SkillEffect::Finish() {
-    if (mUnk68) {
-        mUnk68(this);
+    if (mCallback) {
+        mCallback(this);
     }
     atn::EffectManager::instance_->GroupClear(this, mSkill->mId, 1);
     mSound.Stop(30, 0);
@@ -143,7 +143,7 @@ void SkillEffect::Finish() {
     mTarget = 0;
     mSkill = 0;
     mFrame = 0;
-    mUnk68.clear();
+    mCallback.clear();
 }
 
 // 0x80599458
@@ -152,7 +152,7 @@ void SkillEffect::Update(int a) {
         mState = 1;
         const atn::EfpFile* effect = BattleEffSe::GetLoopEfp(mSkill->mEffectId);
         float scale = GetEfpScale(1);
-        switch (mSkill->mUnk02) {
+        switch (mSkill->mLaunchKind) {
             case 0:
             case 1:
             case 2:
@@ -178,7 +178,7 @@ void SkillEffect::Update(int a) {
                 break;
             case 3:
             case 5: {
-                bool fail = !FitToGround(mPosition, mRotation, mSkill->mUnk02 == 5);
+                bool fail = !FitToGround(mPosition, mRotation, mSkill->mLaunchKind == 5);
                 if (fail) {
                     Finish();
                     return;
@@ -226,19 +226,19 @@ void SkillEffect::Update(int a) {
                     mState = 2;
                 }
             }
-            if (mSkill->mUnk02 == 5 || mSkill->mUnk02 == 3) {
+            if (mSkill->mLaunchKind == 5 || mSkill->mLaunchKind == 3) {
                 if (gColliList->FindSegmentHitPosition(0, mPosition + atn::Vector3(0.0f, 10.0f, 0.0f),
                                                          mPosition + atn::Vector3(0.0f, -12.0f,
                                                                                   0.0f), 0x80000000, 0, 0) == 0) {
                     mState = 2;
                 }
             }
-            if (mTarget != 0 && mSkill->mUnk02 == 0) {
+            if (mTarget != 0 && mSkill->mLaunchKind == 0) {
                 mPosition = mTarget->mPosition;
                 mRotation = mTarget->mRotation;
                 mSound.SetPosition(mPosition);
             }
-            if (mOwner != 0 && mSkill->mUnk02 == 4) {
+            if (mOwner != 0 && mSkill->mLaunchKind == 4) {
                 mPosition = mOwner->mPosition;
                 mRotation = mOwner->mRotation;
                 mSound.SetPosition(mPosition);
@@ -302,7 +302,7 @@ bool SkillEffect::IsInside(const CharaTask* chara, int checkSide) const {
             return false;
         }
     }
-    if (skill->mUnk02 == 3 || skill->mUnk02 == 4 || skill->mUnk02 == 5 || skill->mUnk02 == 0) {
+    if (skill->mLaunchKind == 3 || skill->mLaunchKind == 4 || skill->mLaunchKind == 5 || skill->mLaunchKind == 0) {
         atn::Vector3 diff = chara->mPosition - mPosition;
         float radius = GetRadius();
         if (diff.GetSquareLength() <= radius * radius) {

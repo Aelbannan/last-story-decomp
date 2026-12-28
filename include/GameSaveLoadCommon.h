@@ -42,8 +42,8 @@ public:
     int mSceneNo;                // +0x74, the act is this / 100000 (0x80119FD4)
     int mIsClear;                // +0x78, global flag 283
     int mStoryLogNo;             // +0x7C, global flag 285
-    int mUnk80;                  // +0x80, Config::mIsDemo was set
-    unsigned char mUnk84[0x30];  // +0x84, unknown
+    int mIsDemo;                 // +0x80, Config::mIsDemo was set
+    unsigned char mUnk84[0x30];  // +0x84, never used
     unsigned int mCrc;           // +0xB4, checksum of everything before it
 };
 
@@ -76,7 +76,7 @@ public:
     int mReadState;                   // +0xC84, cleared by the constructor
     int mReadSlot;                    // +0xC88, cleared by the constructor
     int mLastSlot;                    // +0xC8C, cleared by the constructor
-    unsigned char mUnkC90[0x10];      // +0xC90, unknown
+    unsigned char mUnkC90[0x10];      // +0xC90, never used
     char mHeaderBuffer[0xC0];         // +0xCA0, buffer for one header, cleared at 0x803B87F4
     int mHasHeaders;                  // +0xD60, cleared by the constructor
     int mShowList;                    // +0xD64, set to 1 by the constructor

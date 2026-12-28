@@ -96,11 +96,11 @@ public:
     const atn::Vector3& GetHomePosition() const { return mHomePosition; }
 
     CharaTask* mTarget;                      // +0x14B0, the target
-    CharaTask* mUnk14B4;                     // +0x14B4, the player of action mode 24
+    CharaTask* mThrustPlayer;                // +0x14B4, the player of action mode 24
     int mActionState;                        // +0x14B8, step of the action
     int mMoveTime;                           // +0x14BC, "MoveTime"
     int mActionTimer;                        // +0x14C0, frames since the start of the action
-    int mUnk14C4;                            // +0x14C4, 1, 3 after half of the maximum HP
+    int mHalfHPState;                        // +0x14C4, 1, 3 after half of the maximum HP was lost
     int mCatchDamage;                        // +0x14C8, damage while a player is caught
     int mAttackCount;                        // +0x14CC, number of bites, catches and presses
     int mDamageSum;                          // +0x14D0, sum of the damage
@@ -125,7 +125,7 @@ public:
     atn::Vector3 mHomePosition;              // +0x15C4, position of the first spin point
     float mMoveDistMax;                      // +0x15D0, "MoveDistMax"
     atn::Vector3 mGoalPosition;              // +0x15D4, destination
-    int mUnk15E0;                            // +0x15E0, 0x802AB95C
+    int mUnk15E0;                            // +0x15E0, 0x802AB95C, only cleared
     int mAfterSpinTimer;                     // +0x15E4, frames since the last spin
     float mTurnFrame;                        // +0x15E8, frames left to turn, 2 degrees each
     int mTurnPositive;                       // +0x15EC, sign of the turn

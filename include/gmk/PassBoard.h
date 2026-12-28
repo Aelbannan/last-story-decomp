@@ -46,19 +46,19 @@ public:
 private:
     atn::Model mModel;               // +0xF4
     atn::ColliBox mColli;            // +0x4C4
-    float mUnk83C;                   // +0x83C
-    float mUnk840;                   // +0x840
-    float mUnk844;                   // +0x844
-    float mUnk848;                   // +0x848
-    float mUnk84C;                   // +0x84C
-    float mUnk850;                   // +0x850
+    float mUnk83C;                   // +0x83C, never read
+    float mUnk840;                   // +0x840, never read
+    float mUnk844;                   // +0x844, never read
+    float mUnk848;                   // +0x848, never read
+    float mUnk84C;                   // +0x84C, never read
+    float mUnk850;                   // +0x850, never read
     atn::Vector3 mColliBoxHalfSize;  // +0x854, csv COLLI_BOX
     int mDistanceIndex;              // +0x860
     Blade mBlades[5];                // +0x864
     char mMaterialName[2][64];  // +0x88C, material names
     float mDistance[5];        // +0x90C
-    float mUnk920;             // +0x920
-    unsigned char mUnk924[4];  // +0x924, unknown
+    float mUnk920;             // +0x920, only set by the constructor
+    unsigned char mUnk924[4];  // +0x924, never used
 };
 
 }  // namespace gmk

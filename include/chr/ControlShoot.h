@@ -23,7 +23,7 @@ private:
     atn::Vector3 mPosition;   // +0x0C
     atn::Vector3 mDirection;  // +0x18
     int mPrevMotionNo;        // +0x24, motion to return to
-    int mUnk28;               // +0x28, 1 at first
+    int mUnk28;               // +0x28, 1 at first, only set by the constructor
 };
 
 }  // namespace chr

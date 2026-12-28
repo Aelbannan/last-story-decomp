@@ -72,7 +72,7 @@ public:
     atn::Matrix3x4 mMouthMatrix;    // +0x14DC, place of the mouth
     int mTackleCount;               // +0x150C, tackles that are left
     int mTacklePointId;             // +0x1510, id of the point that the tackle goes to, -1: none
-    int mUnk1514;                   // +0x1514, 0x802C7C64
+    int mUnk1514;                   // +0x1514, 0x802C7C64, only cleared
     int mAfterTackleAction;         // +0x1518, action after the tackle
     atn::Vector3 mTackleGoal;       // +0x151C, end of the tackle
     int mJumpCount;                 // +0x1528, jumps since the last tackle
@@ -80,7 +80,7 @@ public:
     atn::Vector3 mJumpMove;         // +0x1530, move of the jump in one frame
     int mJumpCheckWall;             // +0x153C, 0: the jump ignores the walls
     atn::D2A_Task* mUiPointSlash;   // +0x1540, "ui_point_slash"
-    int mUnk1544;                   // +0x1544, 0x802C87F0
+    int mIsCannonAimed;             // +0x1544, 0x802C87F0: the cannon aims at its head while it eats
     atn::MindowsScopePtr mMindows;  // +0x1548, destroyed at 0x802C7D00
     int mDebugDisp;                 // +0x154C, debug label "DebugDisp"
     float mHungryJump;              // +0x1550, debug label "Hungry_Jump"

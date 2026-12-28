@@ -125,13 +125,13 @@ private:
     void ShowRule();
     void ShowModeButton(int mode);
 
-    atn::D2A_Task* mUnk48;                            // +0x48
+    atn::D2A_Task* mUnk48;                            // +0x48, never used
     atn::D2A_Task* mRaidBase;                         // +0x4C, online_raid_base.d2a
     atn::D2A_Task* mRaidTime;                         // +0x50, online_raid_time.d2a
     atn::D2A_Task* mRaidLogo;                         // +0x54, online_raid_logo.d2a
     atn::D2A_Task* mVersusLogo;                       // +0x58, online_versus_logo.d2a
     atn::D2A_Task* mFaceSelect;                       // +0x5C, online_face_select.d2a
-    atn::D2A_Task* mUnk60;                            // +0x60
+    atn::D2A_Task* mUnk60;                            // +0x60, never used
     atn::D2A_Task* mInfoStart;                        // +0x64, online_info_start.d2a
     atn::D2A_Task* mConnect;                          // +0x68, online_connect_base.d2a
     atn::D2A_Task* mMapLogo;                          // +0x6C, online_map_logo.d2a
@@ -143,10 +143,10 @@ private:
     int mState;                                       // +0xD88
     int mPrevState;                                   // +0xD8C
     int mNextState;                                   // +0xD90
-    int mUnkD94;                                      // +0xD94
+    int mUnkD94;                                      // +0xD94, never used
     int mSkipExecute;                                 // +0xD98, skips one LoopExecute
-    int mUnkD9C;                                      // +0xD9C
-    int mUnkDA0;                                      // +0xDA0
+    int mUnkD9C;                                      // +0xD9C, only set by the constructor
+    int mUnkDA0;                                      // +0xDA0, never read
     int mMapDecided;                                  // +0xDA4
     int mNoVotes;                                     // +0xDA8
     int mNoticeShown;                                 // +0xDAC, the start notice took the place of mInfoStart
@@ -165,14 +165,14 @@ private:
     int mTeamRequest;                                 // +0xE64, number of the request to change the team, -1 for none
     int mCharaRequest;                                // +0xE68, character asked for, -1 for none
     int mChara;                                       // +0xE6C
-    int mUnkE70;                                      // +0xE70, first value of mChara
+    int mUnkE70;                                      // +0xE70, first value of mChara, never read
     int mMode;                                        // +0xE74, copy of Manager2::mMode540
     int mLastTime;                                    // +0xE78, last value of Manager2::mLobbyTimer
     int mTimer;                                       // +0xE7C, frames since the lobby opened
     atn::D2A_TaskGroup<atn::D2A_Task*, 64> mLayouts;  // +0xE80
-    std::vector<int> mUnkF84;                         // +0xF84, never filled, the element type is unknown
-    int mUnkF90;                                      // +0xF90
-    int mUnkF94;                                      // +0xF94
+    std::vector<int> mUnkF84;                         // +0xF84, never filled, never used
+    int mUnkF90;                                      // +0xF90, never read
+    int mUnkF94;                                      // +0xF94, never used
 };
 
 }  // namespace MP

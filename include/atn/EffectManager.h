@@ -42,8 +42,8 @@ public:
         int mType;            // +0x00, 0: PlayEx, 1: effects are ended
         const EffFile* mEff;  // +0x04
         int mUnk08;           // +0x08, arguments of PlayEx up to +0x44
-        int mUnk0C;           // +0x0C
-        const void* mUnk10;   // +0x10
+        int mSourceType;      // +0x0C
+        const void* mSource;  // +0x10
         Vector3 mPosition;    // +0x14
         Vector3 mRotation;    // +0x20
         float mScale;         // +0x2C
@@ -55,7 +55,7 @@ public:
         int mGroup;           // +0x50, -2: any
         int mInfoFlags;       // +0x54, EffectManager::mInfoFlags
         unsigned int mInfoId;  // +0x58, result of 0x802346B4
-        int mUnk5C;           // +0x5C
+        int mStop;            // +0x5C
         int mKind;            // +0x60, for EffectManager::SetKind
     };
 
@@ -212,7 +212,7 @@ public:
     unsigned int mLastInfoNo;        // +0xE4, number of the last EfpInfo
     int mStopInfoUpdate;             // +0xE8, stops UpdateEfpInfo
     int mInfoFlags;                  // +0xEC
-    int mUnkF0;                      // +0xF0
+    int mInGame;                     // +0xF0, set by the GameTask: the effects "ef_mr" get the flags 0x18
     int mDrawGroup;                  // +0xF4, argument for drawing
 };
 

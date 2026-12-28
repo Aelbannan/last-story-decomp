@@ -24,7 +24,7 @@ void fn_805011D0(MP::CharaSlot* slot) {
             slot->mChara->Activate();
             slot->mChara->SetTaskPause(0);
             slot->mChara->mDeadDone = 0;
-            slot->mChara->mUnk12A4_02 = 0;
+            slot->mChara->mInactive = 0;
             slot->mChara->SetVisible(1);
         }
     }

@@ -163,7 +163,7 @@ public:
     };
     struct Command {
         unsigned short mType;   // +0x00
-        unsigned short mUnk02;  // +0x02
+        unsigned short mUnk02;  // +0x02, never used
         union Data {
             MoveCommand mMove;
             FlagCommand mFlag;
@@ -226,7 +226,7 @@ public:
     int mState;                          // +0x248: 0
     unsigned char mMemberNum;            // +0x24C: 0, number of the members
     CharaTask* mMembers[32];             // +0x250: members (0x803A48A8)
-    CharaTask* mUnk2D0[32];              // +0x2D0
+    CharaTask* mUnk2D0[32];              // +0x2D0, never read
     RingBuffer<unsigned char, 32> mTgtCtrlMode;  // +0x350
     int mIsChanged;                     // +0x378: something for 0x805B27A4 has changed
 

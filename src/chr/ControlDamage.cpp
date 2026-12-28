@@ -498,7 +498,7 @@ int ControlFallDead::Execute() {
         atn::ColliEntry entry;
         if (atn::ColliList::GetInstance()->FindSegmentHit(&entry, start, end,
                                                           mOwner->GetColliMask() | 0x80000000, 0, 0) &&
-            (mOwner->mUnk54C & 0x400) == 0x400 && entry.mTransform != 0 && entry.mTransform->mField00 == 0x1A) {
+            (mOwner->mCharaFlags & 0x400) == 0x400 && entry.mTransform != 0 && entry.mTransform->mField00 == 0x1A) {
             mOwner->ClearAiAction(0, 1, 1, 1);
             return 1;
         }
@@ -555,7 +555,7 @@ int ControlFallDead::IsEnd() const {
     return result;
 }
 
-ControlGuarded::ControlGuarded(CharaTask* owner, int a) : ControlBase(owner), mUnk08(a) {
+ControlGuarded::ControlGuarded(CharaTask* owner, int a) : ControlBase(owner), mNoPush(a) {
     owner->mCtrlModeSub = a ? CharaTask::CTRL_SUB_DAMAGE : CharaTask::CTRL_SUB_GUARDED;
     atn::Model& model = mOwner->mModel;
     mOwner->StopMove();
@@ -574,7 +574,7 @@ int ControlGuarded::Execute() {
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         result = 1;
     }
-    if (mUnk08 == 0 && model.GetMotionFrame(0) < 25.0f) {
+    if (mNoPush == 0 && model.GetMotionFrame(0) < 25.0f) {
         atn::Vector3 back = -mOwner->GetFront();
         mOwner->fn_80198514(back * 0.33f);
     }

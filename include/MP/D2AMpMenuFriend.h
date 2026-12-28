@@ -84,8 +84,8 @@ private:
     int mTop;                                         // +0x2C8, number of friends above the window
     int mArrowTimes[ARROW_NUM];                       // +0x2CC, flashing of the arrows of the digit, -1 for none
     int mSkip;                                        // +0x2D4, skips one LoopExecute
-    int mUnk2D8;                                      // +0x2D8, only cleared
-    int mUnk2DC;                                      // +0x2DC, only cleared
+    int mUnk2D8;                                      // +0x2D8, only set by the constructor
+    int mUnk2DC;                                      // +0x2DC, only set by the constructor
     int mCursor;                                      // +0x2E0, 0 for the own line, which adds a friend
     int mDigit;                                       // +0x2E4, cursor of the key
     int mDigits[DIGIT_NUM];                           // +0x2E8

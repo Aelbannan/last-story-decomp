@@ -48,11 +48,11 @@ int ControlAttractHateCharge::Execute() {
             const HateParam* param = GetHateParam(config->mAttractHate.mParamIndex);
             atn::SE::Play(sUnk8073B1B0[1], mOwner->GetPosition(), 1.0f, 0, -1);
             mOwner->mUnk12A4_08 = 0;
-            if (param->mUnk1C > 0) {
+            if (param->mCanAttractHate > 0) {
                 CharaTask::AttractHateParam hateParam;
                 hateParam.mUnk00 = 1.0f;
-                hateParam.mUnk04 = (float)param->mUnk48;
-                hateParam.mUnk08 = (float)param->mAttractTime;
+                hateParam.mWaitTime = (float)param->mAttractWaitTime;
+                hateParam.mRestTime = (float)param->mAttractTime;
                 hateParam.mAttackedDelay = (float)config->mPlayer.mHateAttackedDelayFrame;
                 mOwner->StartAttractHate(hateParam);
             }

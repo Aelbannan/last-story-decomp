@@ -38,8 +38,8 @@ EnvSeManager* EnvSeManager::SetTask(atn::Task* parent) {
 EnvSeManager::EnvSeManager(atn::Task* parent)
     : atn::Task(parent),
       mState(0),
-      mUnk06C(0),
-      mUnk070(0),
+      mAreaState(0),
+      mPrevAreaState(0),
       mMusicWaitFrame(0),
       mSoundStopFlags(0),
       mMusicStopFlags(0),
@@ -144,7 +144,7 @@ void EnvSeManager::Start() {
                 mSounds[i].mTask->SetTaskPause(0);
             }
         }
-        mUnk06C = 1;
+        mAreaState = 1;
     }
 }
 
@@ -153,7 +153,7 @@ void EnvSeManager::FadeOutAll() {
     for (unsigned int i = 0; i < mSounds.size(); i++) {
         Stop(i, 60);
     }
-    mUnk06C = 0;
+    mAreaState = 0;
     SetAreaId(-1);
     if (Config::instance_->mUnk158 == 0) {
         mCurrentPlayer->Stop(60);
@@ -176,7 +176,7 @@ void EnvSeManager::UpdateArea() {
         mMusicWaitFrame--;
         Start();
     }
-    if (mUnk06C == 1 && (IsMusicIdle() || mMusicState == 2) && mMusicStopFlags == 0) {
+    if (mAreaState == 1 && (IsMusicIdle() || mMusicState == 2) && mMusicStopFlags == 0) {
         EnvSeArea* nearest = 0;
         float nearestDistance = 1.0e16f;
         for (unsigned int i = 0; i < mAreas.size(); i++) {
@@ -237,7 +237,7 @@ void EnvSeManager::UpdateBgm() {
             mMusicState = 6;
             mCurrentPlayer->SetVolume(mNext.mVolume, mNext.mFrame);
             mCurrentPlayer->SetLpf(mNext.mLpf, mNext.mFrame);
-            ChangeReverb(mNext.mReverbParamId, mNext.mUnk34);
+            ChangeReverb(mNext.mReverbParamId, mNext.mReverbArg);
             mPrevious = mCurrent;
             mCurrent = mNext;
         }
@@ -251,7 +251,7 @@ void EnvSeManager::UpdateBgm() {
             }
             mNextPlayer->Start(mNext.mVolume, mNext.mFrame);
             mNextPlayer->SetLpf(mNext.mLpf, 0);
-            ChangeReverb(mNext.mReverbParamId, mNext.mUnk34);
+            ChangeReverb(mNext.mReverbParamId, mNext.mReverbArg);
             mPrevious = mCurrent;
             mCurrent = mNext;
             SwapPlayers();
@@ -268,7 +268,7 @@ void EnvSeManager::UpdateBgm() {
                 }
             } else {
                 mMusicState = 6;
-                ChangeReverb(mNext.mReverbParamId, mNext.mUnk34);
+                ChangeReverb(mNext.mReverbParamId, mNext.mReverbArg);
                 mPrevious = mCurrent;
                 mCurrent = mNext;
                 SwapPlayers();
@@ -495,7 +495,7 @@ void EnvSeManager::SetMusic(int areaId, int frame, int crossFade) {
         mNext.mVolume = area->mParam.mVolume;
         mNext.mLpf = area->mParam.mLpf;
         mNext.mReverbParamId = area->mReverbParamId;
-        mNext.mUnk34 = area->mUnkA0;
+        mNext.mReverbArg = area->mReverbArg;
     }
     mNext.mFrame = frame;
     mNext.mCrossFade = crossFade;
@@ -526,7 +526,7 @@ inline int EnvSeManager::CanPlay(EnvSe& slot) {
     if (!atn::AudioDevice::Order()->IsStreamSound(slot.mParam.mSoundId)) {
         return 1;
     }
-    if (slot.mParam.mUnk40 == 1) {
+    if (slot.mParam.mIsVoice == 1) {
         return CanPlaySound(slot.mParam.mName, 8, 0);
     }
     if (mCurrentPlayer->mHandle.GetCore() == 0 && mNextPlayer->mHandle.GetCore() == 0) {
@@ -542,7 +542,7 @@ int EnvSeManager::Play(int index) {
     if (CanPlay(slot) == 0) {
         return 0;
     }
-    if (slot.mParam.mUnk40 != 1) {
+    if (slot.mParam.mIsVoice != 1) {
         atn::SoundManager::instance_->mNextCategory = 2;
         if (slot.mParam.mType != EnvSeParam::ENV_SE_TYPE_GLOBAL) {
             sound = atn::SE::Play(slot.mParam.mName, slot.mParam.mPosition, slot.mParam.mVolume, 0, -1);

@@ -23,7 +23,7 @@ public:
     int mUnk14B4;            // +0x14B4, 0x8024A03C
     atn::EfpFile mUc001Efp;  // +0x14B8, constructed at 0x8024A040
     atn::EfpFile mCm009Efp;  // +0x14C4, constructed at 0x8024A048
-    int mUnk14D0;            // +0x14D0, 0x8024A050
+    int mUnk14D0;            // +0x14D0, 0x8024A050, only set by the constructor
     // +0x14D4: tail padding or an unused member
 };
 

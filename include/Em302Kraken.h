@@ -50,7 +50,7 @@ public:
 
     // Only cleared and destroyed; the real type is unknown.
     struct Unk15BC {
-        int mUnk00;
+        int mUnk00;  // never used
     };
 
     Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -120,7 +120,7 @@ public:
     void RepairPillars(int no);
 
     int mQueryStep;                          // +0x14B0, step of Query
-    int mUnk14B4;                            // +0x14B4, 0x802D74CC, only cleared
+    int mUnk14B4;                            // +0x14B4, 0x802D74CC, only set by the constructor
     int mBattleState;                        // +0x14B8, state: 0 = appears, 1 = fights, 2 = calls enemies, 3 = hidden, 4 = laser or thunder
     int mPrevBattleState;                    // +0x14BC, previous state
     int mBattleStateTimer;                   // +0x14C0, frames in this state
@@ -129,8 +129,8 @@ public:
     float mPosYOffset;                       // +0x14CC
     int mAttackCount;                        // +0x14D0, number of times action 8 was started
     int mSinceAttackTimer;                   // +0x14D4, frames since the last attack
-    int mUnk14D8;                            // +0x14D8, 0x802D74F0, 10
-    int mUnk14DC;                            // +0x14DC, what action 10 does, see 0x802DCA34
+    int mUnk14D8;                            // +0x14D8, 0x802D74F0, 10; only set by the constructor
+    int mCallKind;                           // +0x14DC, what action 10 does, see 0x802DCA34
     atn::EfpFile mBs033aEfp;                 // +0x14E0, ef_bs033a
     atn::EfpFile mBs033cEfp;                 // +0x14EC, ef_bs033c
     int mShadesSkillId;                      // +0x14F8
@@ -154,7 +154,7 @@ public:
     atn::EfpFile mBs029aEfp;                 // +0x1598, ef_bs029a
     atn::EfpFile mBs029cEfp;                 // +0x15A4, ef_bs029c
     atn::EfpFile mAngerEfp;                  // +0x15B0
-    std::vector<Unk15BC> mUnk15BC;           // +0x15BC
+    std::vector<Unk15BC> mUnk15BC;           // +0x15BC, never read
     atn::Vector3 mPositionOffset;            // +0x15C8, added to mPosition
     const gs::WarpPoint* mChargePoint;  // +0x15D4
     int mGimmickOffTimer;                      // +0x15D8, frames until the gimmicks 1092 are turned off
@@ -182,10 +182,10 @@ public:
     std::vector<KrakenFootOrder> mActCommand;  // +0x168C
     int mActCommandIndex;              // +0x1698, index in mActCommand
     int mCatchWaitTimer;               // +0x169C, frames until a foot may catch a character again
-    float mUnk16A0;                    // +0x16A0, strength of the effect at RenderConfig +0x2AC
+    float mRainRate;                   // +0x16A0, strength of RenderConfig::mRain
     atn::MindowsScopePtr mMindows;     // +0x16A4, destroyed at 0x802D7A84
     int mDebugDisp;                    // +0x16A8, debug label "DebugDisp"
-    unsigned char mUnk16AC[0x4];       // +0x16AC, unknown
+    unsigned char mUnk16AC[0x4];       // +0x16AC, never used
     CharaParam* mWeekParam;            // +0x16B0
     // +0x16B4: tail padding or an unused member
 };

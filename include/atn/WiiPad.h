@@ -73,7 +73,7 @@ public:
     Vector2 mPointer[CHANNEL_MAX];                 // +0x4088
     int mPointerEnabled;                           // +0x40A8
     int mMotorTime[CHANNEL_MAX];                   // +0x40AC: frames until the motor stops
-    int mUnk40BC;                                  // +0x40BC
+    int mUnk40BC;                                  // +0x40BC, only set by the constructor
     int mConnected[CHANNEL_MAX];                   // +0x40C0
     int mChannelEnabled[CHANNEL_MAX];              // +0x40D0: a controller is disconnected if it is 0
     int mRequireFreestyle[CHANNEL_MAX];            // +0x40E0: 0 while the home button menu is open

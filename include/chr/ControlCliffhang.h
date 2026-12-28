@@ -41,7 +41,7 @@ private:
     atn::Vector3 mStartPosition;  // +0x84
     float mTurnStep;              // +0x90
     int mDropDown;                // +0x94
-    int mUnk98;                   // +0x98
+    int mUseOtherMotions;         // +0x98
 };
 
 }  // namespace chr

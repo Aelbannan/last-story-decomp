@@ -64,7 +64,7 @@ private:
     float mMoveTime;                  // +0x104, csv OFFSET
     float mMoveFrame;                 // +0x108
     atn::SimpleArray<Piece> mPieces;  // +0x10C
-    unsigned char mUnk114[4];         // +0x114, unknown
+    unsigned char mUnk114[4];         // +0x114, never used
 };
 
 }  // namespace gmk

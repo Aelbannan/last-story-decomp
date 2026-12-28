@@ -69,10 +69,10 @@ bool SpecialEnemyBase::CanFight() {
 }
 
 int SpecialEnemyBase::PreDamaged(AttackInfo& info) {
-    if (mAction.mUnk10_20) {
+    if (mAction.mIgnoreDamage) {
         return false;
     }
-    if (mAction.mUnk10_10) {
+    if (mAction.mNoForce) {
         info.mForce *= 0.0f;
     }
     return true;
@@ -90,7 +90,7 @@ void SpecialEnemyBase::Damaged(AttackInfo& info, int a) {
 }
 
 void SpecialEnemyBase::UpdateDead() {
-    if (!mUnk12A4_02) {
+    if (!mInactive) {
         if ((mCtrlMode == CONTROL_MODE_AI && mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) &&
              !mModel.mMotionSets[0].mLoop) ||
             (mCtrlMode == CONTROL_MODE_PROGRAM && !IsControlEnd())) {
@@ -100,7 +100,7 @@ void SpecialEnemyBase::UpdateDead() {
         }
     }
     mColliCapsule.ClearFlags(1);
-    mUnk12A4_02 = 1;
+    mInactive = 1;
     UpdateDeadTime();
 }
 
@@ -161,7 +161,7 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
     float limit = cos(0.017453292f * angle);
     if (PlayerManager::instance_ != 0) {
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
-            if (player->IsUnkD() && (player->mUnk54C & 0x2000) != 0x2000 && !player->IsSameSide(this, 1)) {
+            if (player->IsUnkD() && (player->mCharaFlags & 0x2000) != 0x2000 && !player->IsSameSide(this, 1)) {
                 atn::Vector3 diff = player->mPosition - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {
@@ -179,7 +179,7 @@ int SpecialEnemyBase::CountOpponentsInFront(float distance, float angle, float r
     }
     if (EnemyManager::instance_ != 0) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy->IsUnkD() && (enemy->mUnk54C & 0x2000) != 0x2000 && !enemy->IsSameSide(this, 1)) {
+            if (enemy->IsUnkD() && (enemy->mCharaFlags & 0x2000) != 0x2000 && !enemy->IsSameSide(this, 1)) {
                 atn::Vector3 diff = enemy->mPosition - mPosition;
                 float length = diff.GetSquareLength();
                 if (length > 0.0f) {

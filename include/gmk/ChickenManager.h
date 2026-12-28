@@ -60,7 +60,7 @@ public:
         int mNearTime;               // +0x42C, frames that a character was near
         bool mMotionStarted;         // +0x430, is the motion started
         bool mIsPlaced;              // +0x431, is it placed
-        unsigned char mUnk432[2];    // +0x432, unknown
+        unsigned char mUnk432[2];    // +0x432, never used
     };
 
     ChickenManager(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8040D244

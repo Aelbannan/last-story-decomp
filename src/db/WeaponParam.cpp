@@ -94,7 +94,7 @@ void LoadArmsParam() {
         csv.GetNextCell();
         csv.GetNextCell();
         weapon.mFileName = csv.GetNextCell();
-        weapon.mUnk7C = atoi(csv.GetNextCell());
+        weapon.mMotionKind = atoi(csv.GetNextCell());
         weapon.mAtk = atn::atof(csv.GetNextCell());
         weapon.mMAtk = atn::atof(csv.GetNextCell());
         weapon.mDef = atn::atof(csv.GetNextCell());
@@ -106,7 +106,7 @@ void LoadArmsParam() {
         weapon.mShotMax = atoi(csv.GetNextCell());
         weapon.mReloadTime = atoi(csv.GetNextCell());
         weapon.mCriticalRate = atn::atof(csv.GetNextCell());
-        weapon.mUnk1C = atn::atof(csv.GetNextCell());
+        weapon.mGuardPower = atn::atof(csv.GetNextCell());
         weapon.mPower = atoi(csv.GetNextCell());
         weapon.mPowerResist = atoi(csv.GetNextCell());
 

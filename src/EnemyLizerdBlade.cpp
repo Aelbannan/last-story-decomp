@@ -41,8 +41,8 @@ bool EnemyLizerdBlade::Query() {
     }
     if (EnemyTask::Query()) {
         ReadParameter();
-        mUnk14A8_01 = 1;
-        mUnk54C |= 0x8000000;
+        mUseAttackedSpecial = 1;
+        mCharaFlags |= 0x8000000;
         return true;
     }
     return false;

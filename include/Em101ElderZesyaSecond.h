@@ -57,7 +57,7 @@ public:
     std::vector<const gs::WarpPoint*> mWarpPoint;  // +0x14C0, "warp_point"
     const gs::WarpPoint* mCenterWarpPoint;        // +0x14CC, "center_warp_point"
     CharaTask* mTarget;                              // +0x14D0, target
-    int mUnk14D4;                                    // +0x14D4, step of the action
+    int mUnk14D4;                                    // +0x14D4, step of the action, only cleared
     int mActionTimer;                                // +0x14D8, frames since the start of the action
     int mBarrierReady;                               // +0x14DC, 1 when the barrier may start
     int mSkillIndex;                                 // +0x14E0, index in mSkillIds
@@ -71,20 +71,20 @@ public:
     atn::EfpFile mSk026aEfp;                         // +0x1524, ef_sk026a
     atn::EfpFile mBs007aEfp;                         // +0x1530, ef_bs007a
     atn::EfpFile mBs066eEfp;                         // +0x153C, ef_bs066e
-    atn::EfpFile mUnk1548;                           // +0x1548, never loaded
+    atn::EfpFile mUnk1548;                           // +0x1548, never loaded, never used
     int mBarrierActive;                              // +0x1554, 1 while the barrier is active
-    int mUnk1558;                                    // +0x1558, 0x8025AFF0
+    int mUnk1558;                                    // +0x1558, 0x8025AFF0, only cleared
     atn::EfpFile mBs067aEfp;                         // +0x155C, ef_bs067a
     atn::EfpFile mBs067bEfp;                         // +0x1568, ef_bs067b
     atn::EfpFile mUi002bEfp;                         // +0x1574, ef_ui002b
     atn::ColliSphere mBarrierSphere;                 // +0x1580, around the barrier
-    int mUnk15CC;                                    // +0x15CC, 1 until the barrier stops an attack
-    int mUnk15D0;                                    // +0x15D0, 1 until the barrier breaks
+    int mFirstBarrierHit;                            // +0x15CC, 1 until the barrier stops an attack
+    int mFirstBarrierBreak;                          // +0x15D0, 1 until the barrier breaks
     int mBarrierType;                                // +0x15D4, color of the barrier
     int mDamagedCount;                               // +0x15D8, hits taken
     int mBarrierBreakCount;                          // +0x15DC, how often the barrier broke
     atn::MindowsScopePtr mMindows;                   // +0x15E0, destroyed at 0x8025A4EC
-    int mUnk15E4;                                    // +0x15E4, 0x8025A180
+    int mUnk15E4;                                    // +0x15E4, 0x8025A180, only set by the constructor
 
 private:
     // Inlined at every use; the names are descriptive.

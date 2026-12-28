@@ -37,7 +37,7 @@ public:
     void StartWait();
 
     int mActionState;                          // +0x14B0, step of the action (0x80247FCC)
-    int mUnk14B4;                              // +0x14B4, 0x80247838
+    int mUnk14B4;                              // +0x14B4, 0x80247838, only cleared
     PlayerTask* mDragTargetPlayer;             // +0x14B8, the character to drag away (0x802488B4)
     std::vector<PlayerTask*> mDraggedPlayers;  // +0x14BC, characters that were dragged before (0x80247E20)
     GimmickCommon* mCoffin;                    // +0x14C8, the coffin to drag to (0x802488B8)

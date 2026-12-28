@@ -52,8 +52,8 @@ public:
     bool IsFinished() const;            // 0x804C8204, name descriptive: nothing to wait for
     static void End();                  // 0x804C8740, name descriptive: deletes the instance
 
-    void SetUnk104(bool hideHelp) { mHideHelp = hideHelp; }  // 0x804D65A8
-    int GetUnkE4() const { return mState; }           // 0x804D65C4
+    void SetHideHelp(bool hideHelp) { mHideHelp = hideHelp; }  // 0x804D65A8
+    int GetState() const { return mState; }           // 0x804D65C4
     bool IsRankUpEnd() const { return mRankUpTime < 0; }  // 0x804D65CC, name descriptive
 
 private:
@@ -90,7 +90,7 @@ private:
     float mGauges[PLAYER_NUM];                       // +0xD8, 0.0 to 1.0, how much of the title is reached
     int mState;                                      // +0xE4
     int mPrevState;                                  // +0xE8
-    int mUnkEC;                                      // +0xEC, cleared by every state
+    int mUnkEC;                                      // +0xEC, cleared by every state, never read
     int mResult;                                     // +0xF0, MatchResult::mOutcome, index in mArena
     int mSkip;                                       // +0xF4, skips one LoopExecute
     int mShown[PLAYER_NUM];                          // +0xF8, the window has a player

@@ -62,13 +62,13 @@ private:
     atn::D2A_Task* mIdentifyListBase;  // +0x25B70, /data/d2anime/shop_material_list_base.d2a
     Layout* mIdentifyList[ROW_MAX];  // +0x25B74, /data/d2anime/shop_material_list.d2a
     atn::D2A_Task* mIdentify;       // +0x25B9C, /data/d2anime/shop_identify.d2a
-    unsigned char mUnk25BA0[0x78];  // +0x25BA0, unknown
+    unsigned char mUnk25BA0[0x78];  // +0x25BA0, never used
     int mIsLoaded;                  // +0x25C18, 1 when everything is loaded
     int mMenuCursor;                // +0x25C1C, cursor in the menu
     int mListCursor;                // +0x25C20, cursor in the list
     int mListTop;                   // +0x25C24, first visible line
     std::vector<Entry> mEntries;    // +0x25C28, the list
-    unsigned char mUnk25C34[0x4];   // +0x25C34, unknown
+    unsigned char mUnk25C34[0x4];   // +0x25C34, never used
 };
 
 extern ShopIdentify* gShopIdentify;  // the instance, the name is descriptive

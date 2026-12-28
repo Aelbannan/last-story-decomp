@@ -85,7 +85,7 @@ public:
     }
 
 private:
-    unsigned int mUnk54;  // +0x54, unknown
+    unsigned int mUnk54;  // +0x54, never used
 };
 
 } // namespace gmk

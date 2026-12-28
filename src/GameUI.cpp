@@ -150,12 +150,12 @@ GameUI::GameUI(atn::Task* parent)
       mFrFreezeB(140.0f / 255.0f, 170.0f / 255.0f, 220.0f / 255.0f, 1.0f),
       mFrForestB(60.0f / 255.0f, 100.0f / 255.0f, 70.0f / 255.0f, 1.0f),
       mFrHolyB(250.0f / 255.0f, 240.0f / 255.0f, 130.0f / 255.0f, 1.0f),
-      mUnk2728(1.0f, 180.0f / 255.0f, 0.0f, 0.0f),
-      mUnk2738(0.0f, 180.0f / 255.0f, 80.0f / 255.0f, 0.0f),
-      mUnk2748(1.0f, 100.0f / 255.0f, 100.0f / 255.0f, 0.0f),
-      mUnk2758(90.0f / 255.0f, 90.0f / 255.0f, 90.0f / 255.0f, 0.0f),
-      mUnk2768(50.0f / 255.0f, 20.0f / 255.0f, 90.0f / 255.0f, 0.0f),
-      mUnk2778(150.0f / 255.0f, 100.0f / 255.0f, 200.0f / 255.0f, 0.0f),
+      mCountDownColor0(1.0f, 180.0f / 255.0f, 0.0f, 0.0f),
+      mCountDownColor1(0.0f, 180.0f / 255.0f, 80.0f / 255.0f, 0.0f),
+      mCountDownColor2(1.0f, 100.0f / 255.0f, 100.0f / 255.0f, 0.0f),
+      mCountDownColor3(90.0f / 255.0f, 90.0f / 255.0f, 90.0f / 255.0f, 0.0f),
+      mCountDownColor2Alt(50.0f / 255.0f, 20.0f / 255.0f, 90.0f / 255.0f, 0.0f),
+      mCountDownColor4(150.0f / 255.0f, 100.0f / 255.0f, 200.0f / 255.0f, 0.0f),
       mOnCursor(1.0f, 1.0f, 1.0f, 0.0f),
       mOnCursorShadow(85.0f / 255.0f, 112.0f / 255.0f, 206.0f / 255.0f, 1.0f) {
     for (int i = 0; i < 6; i++) {
@@ -415,7 +415,7 @@ void GameUI::LoadCommonLayouts() {
     mPlayer.mHpmp->SetTaskPause(1);
     mPlayer.mTpShine = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_player_tp_shine.d2a");
     mPlayer.mTpShine->SetTaskPause(1);
-    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetUnk5A8() == 0) {
+    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetLifeRule() == 0) {
         mPlayer.mLv = 0;
     } else {
         mPlayer.mLv = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_player_lv.d2a");
@@ -423,7 +423,7 @@ void GameUI::LoadCommonLayouts() {
     }
     mPlayer.mIconHelpLoop = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_player_icon_help_loop.d2a");
     mPlayer.mIconHelpLoop->SetTaskPause(1);
-    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetUnk5A8() == 0) {
+    if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetLifeRule() == 0) {
         mPlayer.mLast = 0;
     } else {
         mPlayer.mLast = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_player_last.d2a");
@@ -443,7 +443,7 @@ void GameUI::LoadCommonLayouts() {
         mFriends[i].mHpmp->SetTaskPause(1);
         mFriends[i].mTpShine = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_tp_shine.d2a");
         mFriends[i].mTpShine->SetTaskPause(1);
-        if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetUnk5A8() == 0) {
+        if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetLifeRule() == 0) {
             mFriends[i].mLv = 0;
         } else {
             mFriends[i].mLv = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_lv.d2a");
@@ -451,7 +451,7 @@ void GameUI::LoadCommonLayouts() {
         }
         mFriends[i].mIconHelpLoop = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_icon_help_loop.d2a");
         mFriends[i].mIconHelpLoop->SetTaskPause(1);
-        if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetUnk5A8() == 0) {
+        if (MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->GetLifeRule() == 0) {
             mFriends[i].mLast = 0;
         } else {
             mFriends[i].mLast = atn::D2A_TaskInstance::SetTask(this, "/data/d2anime/ui_friend_last.d2a");
@@ -1440,7 +1440,7 @@ void GameUI::UpdateScreen() {
                     break;
                 }
                 if (!enemy->GetStatus()->GetCondition_20() && enemy->IsUnkD() && !enemy->IsUnkJ() &&
-                    enemy->GetUnk12A4_04() && enemy->IsUnkG()) {
+                    enemy->GetShowStatus() && enemy->IsUnkG()) {
                     atn::Vector3 center = player->GetPosition();
                     center.y += player->GetCollisionRadius();
                     const atn::SimpleVector<CharaTask::DamageSphere>& spheres = enemy->GetDamageSpheres();
@@ -2009,7 +2009,7 @@ void GameUI::UpdateScreen() {
                                 open->MeltTask();
                                 loop->GetModel()->ResetTimer();
                             }
-                        } else if (point.mUnk14) {
+                        } else if (point.mIsSelected) {
                             if (point.mType == 5) {
                                 loop->GetModel()->SetLoop(0);
                                 float last = loop->GetModel()->GetLastFrame();
@@ -2230,7 +2230,7 @@ void GameUI::UpdateScreen() {
             }
             for (EnemyTask* enemy = EnemyManager::Order()->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
                 if (!enemy->GetStatus()->GetCondition_20() && enemy->IsUnkD() && !enemy->IsUnkJ() &&
-                    enemy->GetAIData()->mBattleMode != 0 && enemy->GetUnk12A4_04() && !enemy->GetBoss() &&
+                    enemy->GetAIData()->mBattleMode != 0 && enemy->GetShowStatus() && !enemy->GetBoss() &&
                     !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->fn_804EB014(enemy))) {
                     enemyDistance = (center - enemy->GetPosition()).GetSquareLength();
                     enemyDistance *= enemy->GetInfoDistanceRate();
@@ -2263,7 +2263,7 @@ void GameUI::UpdateScreen() {
             }
             for (PlayerTask* chara = PlayerManager::Order()->GetCharaTop(); chara != 0; chara = chara->GetNext()) {
                 if (!chara->GetStatus()->GetCondition_20() && chara->IsUnkD() && chara->IsVisible() &&
-                    chara->GetUnk12A4_04() &&
+                    chara->GetShowStatus() &&
                     !(MP::Manager2::Instance() != 0 && MP::Manager2::Instance()->fn_804EB014(chara))) {
                     playerDistance = (center - chara->GetPosition()).GetSquareLength();
                     playerDistance *= chara->GetInfoDistanceRate();
@@ -2530,18 +2530,18 @@ void GameUI::DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int a) {
     start += direction * fromChara->GetHateLineRadius() * 1.5f;
     end -= direction * toChara->GetHateLineRadius() * 1.5f;
     if (mIsTacViewEffShown == 0) {
-        effect->mUnk60 = end;
-        effect->mUnk78 = 0.0f;
+        effect->mLastEnd = end;
+        effect->mMoveRate = 0.0f;
     } else if (a != 0) {
-        effect->mUnk78 = 1.0f;
+        effect->mMoveRate = 1.0f;
         mSoundFlags |= 0x2000;
     }
     float width = 0.5f;
-    if (effect->mUnk78 > 0.0f) {
-        end = atn::Lerp(end, effect->mUnk60, effect->mUnk78);
-        effect->mUnk78 -= 0.2f;
+    if (effect->mMoveRate > 0.0f) {
+        end = atn::Lerp(end, effect->mLastEnd, effect->mMoveRate);
+        effect->mMoveRate -= 0.2f;
     } else {
-        effect->mUnk60 = end;
+        effect->mLastEnd = end;
     }
 
     atn::Vector3 target = end - direction * toChara->GetHateLineRadius();
@@ -2677,7 +2677,7 @@ void GameUI::UpdateBattleLayouts() {
 
     if (gAIManager != 0) {
         CharaTask* target = 0;
-        atn::static_vector<AiTarget, 16>& orders = gAIManager->mUnkE0;
+        atn::static_vector<AiTarget, 16>& orders = gAIManager->mTargets;
         for (AiTarget* order = orders.begin(); order != orders.end(); order++) {
             if (order->mType == 0 && order->mChara != 0 && order->mChara->IsUnkD() && gTacView != 0 &&
                 gTacView->mIsOpen != 0) {
@@ -3274,7 +3274,7 @@ void GameUI::UpdateEnemyNames() {
     if (mOverlookWaitFrame < 1) {
         int isVisible = 1;
         if (TacView::GetInstance() != 0) {
-            if (TacView::GetInstance()->mArea.mKind == 1 && !TacView::GetInstance()->mArea.mUnk14) {
+            if (TacView::GetInstance()->mArea.mKind == 1 && !TacView::GetInstance()->mArea.mIsFixed) {
                 isVisible = 0;
             }
             if (TacView::GetInstance()->IsOpen() == 0) {
@@ -3776,7 +3776,7 @@ void GameUI::UpdateSkillAreaNames() {
             skill = &effect->mChangedSkill;
         }
         if (effect->IsActive() && skill != 0 && IsAreaMagic(skill) && effect->GetRadius() >= 15.0f &&
-            skill->mUnk02 != 4 && skill->mUnk02 != 0) {
+            skill->mLaunchKind != 4 && skill->mLaunchKind != 0) {
             mOverlookEffects[count++] = effect;
         }
     }
@@ -4392,7 +4392,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
     if (chara->GetType() != CharaTask::TYPE_PLAYER && chara->mAIData.mBattleMode == 0) {
         return;
     }
-    if (chara->mUnk12A4_04 != 1) {
+    if (chara->mShowStatus != 1) {
         return;
     }
     if (MP::Manager2::Instance() != 0 && chara->GetType() != CharaTask::TYPE_PLAYER &&
@@ -4521,25 +4521,25 @@ void GameUI::DrawCountDown(int type, int time, atn::Vector3 position, int count,
         if (count > 1) {
             hasSpeed = 1;
         }
-        color = mUnk2728;
+        color = mCountDownColor0;
     } else if (type == 1) {
         hasPoints = 1;
         if (count > 1) {
             hasSpeed = 1;
         }
-        color = mUnk2738;
+        color = mCountDownColor1;
     } else if (type == 2) {
         hasPoints = 1;
         if (a != 0) {
-            color = mUnk2768;
+            color = mCountDownColor2Alt;
         } else {
-            color = mUnk2748;
+            color = mCountDownColor2;
         }
     } else if (type == 3) {
         hasPoints = 1;
-        color = mUnk2758;
+        color = mCountDownColor3;
     } else if (type == 4) {
-        color = mUnk2778;
+        color = mCountDownColor4;
     } else if (type == 5) {
         color = atn::Color(240.0f / 255.0f, 0.0f, 0.0f, 1.0f);
     } else {
@@ -4668,7 +4668,7 @@ struct ActionIcon {
     atn::Vector4 mUv;  // +0x0C
 };
 
-// Index is Unk764::mAction.
+// Index is ButtonHelp::mAction.
 static ActionIcon sActionIcons[] = {
     {0, 1, 181, atn::Vector4(0.0f, 0.0f, 0.25f, 0.125f)},
     {0, 1, 182, atn::Vector4(0.25f, 0.125f, 0.5f, 0.25f)},
@@ -4690,7 +4690,7 @@ static ActionIcon sActionIcons[] = {
     {0, 3, 204, atn::Vector4(0.75f, 0.25f, 1.0f, 0.375f)},
 };
 
-// Index is Unk764::mGimmickAction, used when Unk764::mAction is 6.
+// Index is ButtonHelp::mGimmickAction, used when ButtonHelp::mAction is 6.
 static ActionIcon sGimmickActionIcons[] = {
     {0, 0, 205, atn::Vector4(0.0f, 0.125f, 0.25f, 0.25f)},
     {0, 6, 206, atn::Vector4(0.75f, 0.125f, 1.0f, 0.25f)},
@@ -4717,7 +4717,7 @@ static ActionIcon sGimmickActionIcons[] = {
     {0, 6, 186, atn::Vector4(0.0f, 0.0f, 0.0f, 0.0f)},
 };
 
-void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help, int a) {
+void GameUI::SetButtonHelp(atn::D2A_Task* task, atn::D2A_Task* arrow, ButtonHelp* help, int a) {
     if (Config::Order()->mUI.mShowActionIcon == 0) {
         return;
     }
@@ -4961,7 +4961,7 @@ void GameUI::OpenMessage(const GameMessage* message, int a, float time) {
 
 void GameUI::AddAccessPoint(const AccessPoint& point) {
     if (point.mType == 0) {
-        if (point.mUnk14 != 0) {
+        if (point.mIsSelected != 0) {
             ClearCurrentAccessPoint();
         }
         return;
@@ -4989,22 +4989,22 @@ void GameUI::AddAccessPoint(const AccessPoint& point) {
         index = mAccessPoints.size() - 1;
     }
 
-    if (index >= 0 && point.mUnk14 != 0) {
+    if (index >= 0 && point.mIsSelected != 0) {
         for (int i = 0; i < index; i++) {
-            if (mAccessPoints[i].mUnk14 != 0) {
-                mAccessPoints[index].mUnk14 = 0;
+            if (mAccessPoints[i].mIsSelected != 0) {
+                mAccessPoints[index].mIsSelected = 0;
                 break;
             }
         }
         for (unsigned int i = index + 1; i < mAccessPoints.size(); i++) {
             AccessPoint& other = mAccessPoints[i];
-            if (other.mUnk14 != 0) {
-                other.mUnk14 = 0;
+            if (other.mIsSelected != 0) {
+                other.mIsSelected = 0;
             }
         }
     }
     for (unsigned int i = 0; i < mAccessPoints.size(); i++) {
-        if (mAccessPoints[i].mUnk14 != 0) {
+        if (mAccessPoints[i].mIsSelected != 0) {
             SetAccessPoint(mAccessPoints[i]);
             break;
         }
@@ -5213,7 +5213,7 @@ void GameUI::SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*fi
     }
     list->clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (!enemy->IsUnkD() || enemy->IsUnkJ() || enemy->mAIData.mBattleMode == 0 || enemy->mUnk12A4_04 != 1) {
+        if (!enemy->IsUnkD() || enemy->IsUnkJ() || enemy->mAIData.mBattleMode == 0 || enemy->mShowStatus != 1) {
             continue;
         }
         float distance = (position - enemy->mPosition).GetSquareLength();

@@ -156,7 +156,7 @@ void InitSystem() {
     atn::Loader::sInstance->LoadFileSystem();
     OSReport("3\n");
     atn::Loader::sInstance->LoadPreloadPacks();
-    ErrorManager::instance_->mUnk1C = 0;
+    ErrorManager::instance_->mIsLayoutLocked = 0;
     OSReport("4\n");
     atn::MotionSetRefHolder bootPack;
     bootPack.Load("/preload/boot.pk", 0, 0);

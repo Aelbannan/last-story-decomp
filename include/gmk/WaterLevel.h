@@ -64,9 +64,9 @@ private:
     float mColliBoxOffsetX;            // +0x848, csv COLLI_BOX
     float mColliBoxOffsetY;            // +0x84C, csv COLLI_BOX
     float mColliBoxOffsetZ;            // +0x850, csv COLLI_BOX
-    float mUnk854;                     // +0x854
-    float mUnk858;                     // +0x858
-    float mUnk85C;                     // +0x85C
+    float mUnk854;                     // +0x854, never read
+    float mUnk858;                     // +0x858, never read
+    float mUnk85C;                     // +0x85C, never read
     atn::Vector3 mColliBoxHalfSize;    // +0x860, csv COLLI_BOX
     atn::EfpFile mEfp;                 // +0x86C
     int mHasReflectPlane;              // +0x878

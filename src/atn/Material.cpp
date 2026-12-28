@@ -382,7 +382,7 @@ Material::Material(Shader* shader)
       mMatColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mAmbColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))),
       mSpecColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mSpecPower(0.0f), mBrightness(0),
       mReflectivity(0), mUnk40(0), mSortPriority(0), mFlags(0), mPass(0), mTextureNum(0), mAnimationNum(0),
-      mLighting(-1), mMode(0), mMatSrc(0), mSpecSrc(0), mAmbSrc(0), mUnk51(0) {
+      mLighting(-1), mMode(0), mMatSrc(0), mSpecSrc(0), mAmbSrc(0), mSpecAmbSrc(0) {
     for (int i = 0; i < 3; i++) {
         mRegColor[i].r = mMatColor.r;
         mRegColor[i].g = mMatColor.g;
@@ -485,10 +485,10 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
                         if (source == 0) {
                             mAmbSrc = 1;
-                            mUnk51 = 1;
+                            mSpecAmbSrc = 1;
                         } else if (source == 1) {
                             mAmbSrc = 0;
-                            mUnk51 = 0;
+                            mSpecAmbSrc = 0;
                         }
                         break;
                     }
@@ -917,7 +917,7 @@ void Material::CopyParams(const Material* other) {
     mMatSrc = other->mMatSrc;
     mSpecSrc = other->mSpecSrc;
     mAmbSrc = other->mAmbSrc;
-    mUnk51 = other->mUnk51;
+    mSpecAmbSrc = other->mSpecAmbSrc;
     mMatColor = other->mMatColor;
     mAmbColor = other->mAmbColor;
     mSpecColor = other->mSpecColor;

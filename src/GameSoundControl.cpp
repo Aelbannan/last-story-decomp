@@ -40,7 +40,7 @@ void GameSoundControl::fn_803CDB64() {}
 void GameSoundControl::StartBattleBgm() {
     if (GameTask::instance_ != 0 && GameTask::instance_->fn_803761FC() && GameBgm::instance_ != 0) {
         BattleTask::BattlePower& power = BattleTask::instance_->mBattlePower;
-        if (!power.mUnk10) {
+        if (!power.mHasBoss) {
             if (power.mEnemyNum >= 3) {
                 if (power.mPlayerHp * 2 <= power.mEnemyHp) {
                     GameBgm::instance_->ChangeBgm(107, 1.0f, 0, 1, 0);

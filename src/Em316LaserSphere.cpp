@@ -42,7 +42,7 @@ static const char* const sSoundName[4] = {
 Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTargetChara(0), mUnk14BC(0), mActionTimer(0), mUnk14C4(0), mUnk14C8(0),
       mUnk14CC(1), mTarget(-1), mTargetPlayer(0), mUnk14D8(0.0f, 0.0f, 0.0f), mAppearPosition(0.0f, 0.0f, 0.0f),
-      mAppearMoveRate(0.25f), mUnk14F4(0.0f, 0.0f, 0.0f), mUnk1500(25.0f), mUnk1520(0), mTurnTarget(0), mUnk153C(0),
+      mAppearMoveRate(0.25f), mUnk14F4(0.0f, 0.0f, 0.0f), mMoveLengthBase(25.0f), mMoveTimer(0), mTurnTarget(0), mUnk153C(0),
       mFallMove(0.0f, 0.0f, 0.0f), mLaserDirection(0.0f, 0.0f, 0.0f), mUnk1568(0.0f, 0.0f, 0.0f), mAttackWaitTimer(60),
       mUnk1578(0), mLaserTarget(0), mLaserWait(60), mMoveWait(15), mDebugDisp(0), mDebugLog(0), mUnk1C98(4),
       mUnk1C9C(8) {
@@ -114,7 +114,7 @@ bool Em316LaserSphere::Query() {
         } else {
             mTargetPlayer = PlayerManager::instance_->FindByField58(mTarget);
         }
-        mUnk54C |= 0x200;
+        mCharaFlags |= 0x200;
         for (int i = 0; i < 3; i++) {
             mAfterimageModels[i].SetMaterialState(3, 0, 0, 0, 0);
             atn::ModelBase& model = mAfterimageModels[i];
@@ -134,7 +134,7 @@ void Em316LaserSphere::LoopExecute() {
     SelectTarget();
     mActionTimer++;
     mAttackWaitTimer--;
-    mUnk1520++;
+    mMoveTimer++;
     if (mAIData.mBattleMode == 0 || mTargetChara == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
     } else {
@@ -317,11 +317,11 @@ void Em316LaserSphere::SelectTarget() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (player->mAttractHate) {
         mAIData.mPrevTarget = mAIData.mTarget;
-        mUnk1454 = 0;
+        mTargetMode = 0;
         mTargetChara = player;
         mAIData.mTarget = mTargetChara;
     } else {
-        mUnk1454 = 1;
+        mTargetMode = 1;
         mTargetChara = mAIData.mTarget;
     }
     if (mTargetChara == 0) {
@@ -363,7 +363,7 @@ void Em316LaserSphere::SelectAction() {
             (mStatus.mCondition & CharaStatus::COND_GATHERING_SLOW) == CharaStatus::COND_GATHERING_SLOW) {
             wait *= 3;
         }
-        if (mUnk1520 > wait) {
+        if (mMoveTimer > wait) {
             StartMove();
         }
     }
@@ -413,7 +413,7 @@ inline atn::Vector3 Em316LaserSphere::GetMovePosition(CharaTask* chara) {
         return atn::constant::VEC3_ZERO;
     }
     atn::Vector3 position = GetSpinePosition(chara);
-    atn::Vector3 offset(0.0f, 0.0f, mUnk1500 * GetRandomFloat(1.0f, 1.2f));
+    atn::Vector3 offset(0.0f, 0.0f, mMoveLengthBase * GetRandomFloat(1.0f, 1.2f));
     offset.Transform(atn::EulerMatrixYXZ(GetRandomFloat(0.0f, -(float)M_PI / 4.0f), GetRandomFloat(0.0f, 2.0f * (float)M_PI), 0.0f));
     return position + offset;
 }
@@ -502,7 +502,7 @@ void Em316LaserSphere::UpdateMode11() {
 void Em316LaserSphere::ControlDead() {
     if (mActionTimer >= 30) {
         atn::EffectManager::instance_->GroupClear(this, 1001, 0);
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         mDeadDone = 1;
         Deactivate();
@@ -548,7 +548,7 @@ void Em316LaserSphere::UpdateMoveBetween() {
         } else {
             StartDefaultMode();
         }
-        mUnk1520 = 0;
+        mMoveTimer = 0;
     }
 }
 

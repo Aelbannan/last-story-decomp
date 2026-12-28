@@ -38,16 +38,16 @@ public:
 
     static GameSaveData* saveData_;  // 0x8087F460, save data for the next GameTask; the name is in LastWorld_tools.rso
 
-    int mState;                       // +0xD68, 0x803B28E8
-    Option mOption;                   // +0xD6C, copied from the constructor argument
-    bool mUnkDB0;                     // +0xDB0, 0x803B2930
-    bool mUnkDB1;                     // +0xDB1, 0x803B2934
-    unsigned char mUnkDB2[0x2];       // +0xDB2, unknown
-    GameSaveDataHeader mUnkDB4[17];   // +0xDB4, constructed at 0x803B293C
-    unsigned char mUnk19EC[0x14];     // +0x19EC, unknown
-    signed char mBuffer[0x13560];     // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData (0x803B2DFC)
-    GameLoadBackground* mBackground;  // +0x14F60, 0x803B2958
-    unsigned char mUnk14F64[0x1C];    // +0x14F64, unknown
+    int mState;                           // +0xD68, 0x803B28E8
+    Option mOption;                       // +0xD6C, copied from the constructor argument
+    bool mUseTestHeaders;                 // +0xDB0, 0x803B2930
+    bool mUnkDB1;                         // +0xDB1, 0x803B2934, only set by the constructor
+    unsigned char mUnkDB2[0x2];           // +0xDB2, never used
+    GameSaveDataHeader mTestHeaders[17];  // +0xDB4, constructed at 0x803B293C
+    unsigned char mUnk19EC[0x14];         // +0x19EC, never used
+    signed char mBuffer[0x13560];         // +0x1A00, save file: a GameSaveDataHeader and 0x134A8 bytes of GameSaveData (0x803B2DFC)
+    GameLoadBackground* mBackground;      // +0x14F60, 0x803B2958
+    unsigned char mUnk14F64[0x1C];        // +0x14F64, never used
 };
 
 #endif  // GAMELOADTASK_H

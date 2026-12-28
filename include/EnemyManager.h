@@ -25,7 +25,7 @@ public:
 private:
     atn::MindowsScopePtr mFolder;      // +0x54
     atn::MindowsFolder* mDebugFolder;  // +0x58, folder returned by CreateFolder("EnemyManager")
-    int mUnk5C;                        // +0x5C, unknown: no access found, not initialised
+    int mUnk5C;                        // +0x5C, not initialised, never used
 };
 
 #endif  // ENEMYMANAGER_H

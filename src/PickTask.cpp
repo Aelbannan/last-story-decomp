@@ -231,7 +231,7 @@ void PickTask::LoopExecute() {
         }
 
         if (isInactive == 0) {
-            chara->mUnk14A8_04 = 0;
+            chara->mShowHateLine = 0;
             if (player->mAttractHate && seesPlayer != 0) {
                 spottedPlayer = 1;
             } else if (!isState4Or5) {

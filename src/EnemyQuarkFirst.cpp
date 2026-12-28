@@ -251,7 +251,7 @@ void EnemyQuarkFirst::LoopExecute() {
         EndCamera(&GameTask::instance_->mCamera);
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mInactive) {
         Update();
     }
 }
@@ -304,7 +304,7 @@ void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
             mIsAttackNext = 0;
             mIsMultiAttack = 0;
             mUnk59F = 1;
-            mUnk59E = 0;
+            mIsStrongAttack = 0;
             mAttackPowerRate = 1.0f;
             mTarget = mAIData.mTarget;
             mHitCount = 0;
@@ -385,7 +385,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mIsMultiAttack = 0;
         mUnk59F = 0;
         mAttackPowerRate = 1.0f;
-        mUnk59E = 0;
+        mIsStrongAttack = 0;
         mTarget = mAIData.mTarget;
         if (!mTarget->mGuard && mTarget->IsEnableKyoro()) {
             atn::Vector3 direction = mTarget->mPosition - mPosition;
@@ -446,7 +446,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
         mIsAttackNext = 0;
         mIsMultiAttack = 0;
         mUnk59F = 0;
-        mUnk59E = 0;
+        mIsStrongAttack = 0;
         mAttackPowerRate = 1.0f;
         mGuard = 0;
         mTarget = mAIData.mTarget;
@@ -498,7 +498,7 @@ void EnemyQuarkFirst::UpdateActionMode() {
         UpdateAction();
         break;
     case 6:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             if (mStance == 1) {
                 SetActionMode(6);
             } else {
@@ -511,7 +511,7 @@ void EnemyQuarkFirst::UpdateActionMode() {
         if (mAIData.mTarget != mTarget) {
             SetActionMode(7);
         } else if (mControl.get() == 0) {
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                     SetActionMode(ACTION_MODE_ATTACK);
                 } else {
@@ -539,7 +539,7 @@ void EnemyQuarkFirst::UpdateActionMode() {
         break;
     case ACTION_MODE_ATTACK:
     case 8:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             EndWarpEffect();
             SetActionMode(6);
             SetControlMode(CONTROL_MODE_AI);
@@ -547,7 +547,7 @@ void EnemyQuarkFirst::UpdateActionMode() {
         UpdateAction();
         break;
     case 9:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             if (mStance == 1) {
                 SetActionMode(6);
             } else {
@@ -557,20 +557,20 @@ void EnemyQuarkFirst::UpdateActionMode() {
         UpdateAction();
         break;
     case 10:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             EndWarpEffect();
             SetActionMode(mAfterWarpAction);
         }
         UpdateAction();
         break;
     case 11:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             SetActionMode(6);
         }
         UpdateAction();
         break;
     case ACTION_MODE_DEAD:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             GameTask::instance_->SetLocalFlag(207, 1);
             Deactivate();
         }
@@ -590,13 +590,13 @@ void EnemyQuarkFirst::UpdateAction() {
         switch (mActionMode) {
         case 6:
             if (mAction.mTimer > mWaitFrame) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         case 7: {
             mAIData.mPointMove.Update();
             if (mAIData.mPointMove.mIsStopped != 0) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             atn::Vector3 move = mAIData.mPointMove.mMoveVector;
             distance = move.GetSquareLength();
@@ -609,10 +609,10 @@ void EnemyQuarkFirst::UpdateAction() {
             break;
         }
         case ACTION_MODE_ATTACK:
-            mAction.mUnk10_80 = 1;
+            mAction.mIsEnd = 1;
             break;
         case 8:
-            mAction.mUnk10_80 = 1;
+            mAction.mIsEnd = 1;
             break;
         case 9:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -622,7 +622,7 @@ void EnemyQuarkFirst::UpdateAction() {
                 mModel.SetMotion(0, 372, 0.0f, 1, 0, 0.1f, 1);
             }
             if (mAction.mTimer > mCounterWaitFrame) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             if (mAction.mTimer == mCounterWaitFrame - 20) {
                 EndWarpEffect();
@@ -631,7 +631,7 @@ void EnemyQuarkFirst::UpdateAction() {
         case 10: {
             mAIData.mPointMove.Update();
             if (mAIData.mPointMove.mIsStopped != 0) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             atn::Vector3 move = mAIData.mPointMove.mMoveVector;
             distance = move.GetSquareLength();
@@ -648,7 +648,7 @@ void EnemyQuarkFirst::UpdateAction() {
                     mAction.mTimer = 0;
                 }
             } else if (mAction.mTimer > 15) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         }
@@ -680,7 +680,7 @@ void EnemyQuarkFirst::UpdateAction() {
                     mModel.SetMotion(0, 332, 0.0f, 0, 0, 0.1f, 1);
                 }
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         case ACTION_MODE_DEAD:
@@ -720,13 +720,13 @@ void EnemyQuarkFirst::UpdateAction() {
                         GameTask::instance_->StartFadeIn(60, 5, -100.0f);
                         mAction.mState++;
                     }
-                } else if (!mSecond->mUnk16B4) {
-                    mAction.mUnk10_80 = 1;
+                } else if (!mSecond->mIsAppearing) {
+                    mAction.mIsEnd = 1;
                     if (mCameraActive) {
                         EndCamera(camera);
                     }
                 }
-                if (!mAction.mUnk10_80) {
+                if (!mAction.mIsEnd) {
                     atn::Vector3 position = mPosition;
                     position.y += 15.0f;
                     if (mCameraActive == 0) {
@@ -752,7 +752,7 @@ void EnemyQuarkFirst::UpdateAction() {
         switch (mActionMode) {
         case ACTION_MODE_ATTACK:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             if (IsHitFrame()) {
                 if (mControl && mControl->GetHitIndex() > mHitCount) {
@@ -802,10 +802,10 @@ void EnemyQuarkFirst::UpdateAction() {
                         camera->mAttention.mPosition = position;
                     }
                 } else {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
             } else {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             UpdateProgramControl();
             break;

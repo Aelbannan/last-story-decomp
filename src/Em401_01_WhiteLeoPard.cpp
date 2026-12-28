@@ -52,11 +52,11 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSet
       mUnk14C0(0.0f),
       mBodyTurn(0.0f),
       mUnk14C8(0.0f),
-      mUnk155C(0),
+      mBlinkFrame(0),
       mAttackWaitTimer(0),
       mAttackTimer(0),
       mMovePointId(9999),
-      mUnk156C(0),
+      mPrevAttractHate(0),
       mDebugDisp(0),
       mDamageIgnore(1),
       mReturnEndLength(1000.0f),
@@ -67,7 +67,7 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSet
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_GUARD_MOTION;
     mUnk14F4 = 0.0f;
     mUnk14F8 = 0.0f;
-    mUnk14FC = 30.0f;
+    mPointDistance = 30.0f;
     mUnk1500 = 0.0f;
     mUnk1504 = 0.0f;
     mUnk1508 = 120;
@@ -77,8 +77,8 @@ Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const gs::NpcSet
     mUnk1518 = 300.0f;
     mUnk151C = 150.0f;
     mUnk1520 = 120.0f;
-    mUnk1524 = 30.0f;
-    mUnk1528 = 50.0f;
+    mAttackDistance = 30.0f;
+    mRushDistance = 50.0f;
     mUnk152C = 10000.0f;
     mUseHateLinePosition = 1;
 }
@@ -129,11 +129,11 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
     } else {
         GameTask::instance_->SetCameraTarget(0);
     }
-    if (PlayerManager::instance_->GetCharaTop()->mAttractHate && mUnk156C == 0) {
+    if (PlayerManager::instance_->GetCharaTop()->mAttractHate && mPrevAttractHate == 0) {
         GameTask::instance_->SetLocalFlag(60, 1);
     }
     atn::Vector3 position = mPosition;
-    mUnk156C = PlayerManager::instance_->GetCharaTop()->mAttractHate;
+    mPrevAttractHate = PlayerManager::instance_->GetCharaTop()->mAttractHate;
     atn::Vector3 rotation = mRotation;
     UpdateStatus();
     if (IsUnkI() && mActionMode != ACTION_MODE_DEAD) {
@@ -160,8 +160,8 @@ void Em401_01_WhiteLeoPard::LoopExecute() {
 
 void Em401_01_WhiteLeoPard::Draw() {
     DrawRegister();
-    mUnk155C = (mUnk155C + 1) % 120;
-    float rate = mUnk155C / 120.0f;
+    mBlinkFrame = (mBlinkFrame + 1) % 120;
+    float rate = mBlinkFrame / 120.0f;
     atn::Material* material = mModel.GetMaterialVariation("em405_efc");
     atn::Color a = atn::Color(material->GetMatColor());
     a.a = 0.5f * (1.0f + sinf(2 * (float)M_PI * rate));
@@ -175,10 +175,10 @@ void Em401_01_WhiteLeoPard::SelectTarget() {
     if (GameTask::instance_->GetLocalFlag(61) == 0) {
         if (PlayerManager::instance_->GetCharaTop()->mAttractHate) {
             mAIData.mPrevTarget = mAIData.mTarget;
-            mUnk1454 = 0;
+            mTargetMode = 0;
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         } else {
-            mUnk1454 = 1;
+            mTargetMode = 1;
         }
     } else {
         CharaTask* target = 0;
@@ -191,14 +191,14 @@ void Em401_01_WhiteLeoPard::SelectTarget() {
         }
         if (PlayerManager::instance_->GetCharaTop()->mAttractHate) {
             mAIData.mPrevTarget = mAIData.mTarget;
-            mUnk1454 = 0;
+            mTargetMode = 0;
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         } else if (target != 0) {
             mAIData.mPrevTarget = mAIData.mTarget;
-            mUnk1454 = 0;
+            mTargetMode = 0;
             mAIData.mTarget = target;
         } else {
-            mUnk1454 = 1;
+            mTargetMode = 1;
         }
     }
     GameTask::instance_->SetCameraTarget(0);
@@ -254,7 +254,7 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
     }
     switch (mActionMode) {
     case 6:
-        if (--mUnk1570 < 0) {
+        if (--mRushWait < 0) {
             StartMode7();
         }
         if (mDashTarget != 0) {
@@ -312,7 +312,7 @@ void Em401_01_WhiteLeoPard::UpdateAction() {
             UpdateMove();
         } else {
             mColliCapsule.ClearFlags(1);
-            mUnk12A4_02 = 1;
+            mInactive = 1;
             UpdateDeadTime();
         }
         break;
@@ -359,7 +359,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
         }
         if (GameTask::instance_->GetLocalFlag(61) == 0) {
             rate *= 0.7f;
-            if (distance < mUnk1524 && mAttackWaitTimer > mInterval) {
+            if (distance < mAttackDistance && mAttackWaitTimer > mInterval) {
                 AttackAITarget(200);
                 mAttackWaitTimer = 0;
                 mAttackTimer++;
@@ -373,7 +373,7 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
                 MoveToWarpPoint(mMovePointId, 0);
                 return;
             }
-            if ((point->mPosition - mPosition).GetLengthXZ() < mUnk14FC) {
+            if ((point->mPosition - mPosition).GetLengthXZ() < mPointDistance) {
                 mPointMove.Reset();
                 MoveToChara(mAIData.mTarget, -1.0f, 0);
                 mMovePointId = 9999;
@@ -381,13 +381,13 @@ void Em401_01_WhiteLeoPard::UpdateMove() {
                 mAttackWaitTimer = 0;
             }
         } else if (mAttackWaitTimer > mInterval) {
-            if (distance < mUnk1524) {
+            if (distance < mAttackDistance) {
                 AttackAITarget(200);
                 mAttackWaitTimer = 0;
                 mAttackTimer++;
                 return;
             }
-            if (distance > mUnk1528 && mAttackWaitTimer > mInterval * 2) {
+            if (distance > mRushDistance && mAttackWaitTimer > mInterval * 2) {
                 CharaTask* target = mAIData.mTarget;
                 if (target != 0) {
                     StartRush(target);
@@ -512,7 +512,7 @@ void Em401_01_WhiteLeoPard::TurnAndMove(float speed, const atn::Vector3& targetR
     angle *= 2.0f;
     mLeanTwist = MAX(MIN(mLeanTwist - 0.5f * angle, (float)M_PI / 3), -(float)M_PI / 3);
     mLeanTwist *= 0.9f;
-    if ((mUnk54C & 2) == 2 && position.y < 0.0f) {
+    if ((mCharaFlags & 2) == 2 && position.y < 0.0f) {
         position.y = 0.0f;
     }
     mPosition = position;
@@ -658,7 +658,7 @@ void Em401_01_WhiteLeoPard::NodeCallback(atn::Matrix3x4* matrix, const atn::Node
 
 void Em401_01_WhiteLeoPard::UpdateCollision() {
     mColliSphere.mRadius = mCollisionRadius;
-    if (mUnk12A6_20) {
+    if (mVaryCollisionRadius) {
         if (mMainArms != 0) {
             if (!GetHide()) {
                 mColliSphere.mRadius += 2.0f;
@@ -727,11 +727,11 @@ void Em401_01_WhiteLeoPard::StartMode7() {
     mDashDirection.Normalize();
     mDashSpeed = 1.5f;
     mRotation.y = atn::GetRotationFromDirection(mDashDirection).y;
-    mUnk1570 = 20;
+    mRushWait = 20;
 }
 
 void Em401_01_WhiteLeoPard::UpdateMode7() {
-    if (--mUnk1570 < 0) {
+    if (--mRushWait < 0) {
         mActionMode = ACTION_MODE_NORMAL;
         if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_ATTACK) {
             SetControlMode(CONTROL_MODE_QUADRUPED);

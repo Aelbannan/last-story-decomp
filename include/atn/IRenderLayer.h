@@ -13,7 +13,7 @@ struct RenderNode {
     IRender* mRender;   // +0x00, may be null
     float mDepth;       // +0x04
     RenderNode* mNext;  // +0x08
-    int mUnk0C;         // +0x0C, never written; the pool advances by 0x10
+    int mUnk0C;         // +0x0C, never written; the pool advances by 0x10; never used
 };
 
 // Base of the 20 layers created by the RenderManager constructor (0x800BC874), sizeof 0x14 (allocations of Layer2D).

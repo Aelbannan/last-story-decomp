@@ -31,16 +31,16 @@ class FadeColor;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewTitleTask : public atn::Task {
 public:
-    // State of a gimmick that the title changes, sizeof 0x10; line "Gimmick" of title_param%02d.csv (0x80536CAC).
-    struct Unk2D0 {
+    // State of a gimmick that the title changes, sizeof 0x10; line "Gimmick" of title_param%02d.csv (0x80536CAC). The type name is descriptive.
+    struct GimmickState {
         int mId;     // +0x00, id, 1000 * the first number of the name + the second
         int mNo;     // +0x04, third number of the name
         int mTitleState;  // +0x08, state while the title is shown
         int mMenuState;  // +0x0C, state once the menu is open, 0 for no change
     };
 
-    // Area of the map, sizeof 0x8; line "MapArea" of title_param%02d.csv.
-    struct Unk2E4 {
+    // Area of the map, sizeof 0x8; line "MapArea" of title_param%02d.csv. The type name is descriptive.
+    struct AreaChange {
         int mIndex;    // +0x00, index of the area
         float mSpeed;  // +0x04, speed of the change
     };
@@ -56,16 +56,16 @@ public:
         float mLerpRate;    // +0x1C
     };
 
-    // Render settings of a map, sizeof 0x4C0. NewCampTask::Unk468 has the same members after its camera.
-    struct Unk6EC {
-        Unk6EC() {}
+    // Render settings of a map, sizeof 0x4C0. NewCampTask::MapSettings has the same members after its camera. The type name is descriptive.
+    struct MapSettings {
+        MapSettings() {}
 
         void Save();     // inlined in 0x80532ABC, the name is descriptive
         void Restore();  // inlined in 0x80534074, the name is descriptive
 
         atn::Light mLight;                            // +0x000
         atn::Color mClearColor;                       // +0x044
-        unsigned char mUnk054[0x10];                  // +0x054, unknown
+        unsigned char mUnk054[0x10];                  // +0x054, never used
         atn::Scene mScene;                            // +0x064
         atn::RenderConfig::Dof mDof;                  // +0x318
         atn::RenderConfig::Bloom mBloom;              // +0x348
@@ -119,48 +119,48 @@ public:
     void SetButtonUv();                       // inlined in 0x80534074, the name is descriptive
     void ParseTitleParam();                   // 0x80536CAC, name descriptive: reads title_param%02d.csv
 
-    atn::D2A_Task* mLogo;            // +0x48, /data/d2anime/title_logo_laststory.d2a
-    atn::D2A_Task* mLogoClose;       // +0x4C, /data/d2anime/title_logo_laststory_cl.d2a
-    atn::D2A_Task* mLogoNm;          // +0x50, /data/d2anime/title_logo_nm.d2a
-    atn::D2A_Task* mPushOpen;        // +0x54, /data/d2anime/title_logo_laststory_push_op.d2a
-    atn::D2A_Task* mPushLoop;        // +0x58, /data/d2anime/title_logo_laststory_push_loop.d2a
-    atn::D2A_Task* mUi;              // +0x5C, 0x80531F9C: csv word "UI"
-    atn::D2A_Task* mTitleCursor;     // +0x60, /data/d2anime/title_cursor.d2a
-    atn::Camera mCamera;             // +0x64, the camera of the title
-    MapTask* mMap;                   // +0x258, 0x80531FA8: csv word "Map"
-    MapTask* mWhiteMap;              // +0x25C, 0x80533520: titlle_white.map
-    int mTitleNo;                    // +0x260, 0x80531FB0: print format "title%02d"
-    int mIsLogoBgmStarted;           // +0x264, 0x80531FB4: mLogoBgm has been started
-    atn::Bgm mLogoBgm;               // +0x268, music of the logos
-    atn::Bgm mTitleBgm;              // +0x27C, music of the title
-    atn::EfpFile mLogoEfp;           // +0x290, constructed at 0x80531FC8: effects of the logos
-    atn::EfpFile mTitleEfp;          // +0x29C, constructed at 0x80531FD0: effects of the title
-    int mQueryStep;                  // +0x2A8, 0x80532014: step of Query
-    int mState;                      // +0x2AC, a State
-    int mLastState;                  // +0x2B0, the last state
-    int mChoice;                     // +0x2B4, choice of the menu: 0 new game, 1 load, 2 multiplayer
-    int mCursorIndex;                // +0x2B8, cursor
-    int mMenuIndex;                  // +0x2BC, 0x80532024: chosen line of the menu
-    int mFrame;                      // +0x2C0, frames in this state
-    int mNoSaveData;                 // +0x2C4, there is no save data
-    atn::FadeColor* mFadeColor;      // +0x2C8, 0x8053202C: atn::FadeColor of the title
-    atn::FadeCapture* mFadeCapture;  // +0x2CC, 0x80532524: atn::FadeCapture of the title
-    std::vector<Unk2D0> mGimmicks;   // +0x2D0, csv word "Gimmick"
+    atn::D2A_Task* mLogo;                 // +0x48, /data/d2anime/title_logo_laststory.d2a
+    atn::D2A_Task* mLogoClose;            // +0x4C, /data/d2anime/title_logo_laststory_cl.d2a
+    atn::D2A_Task* mLogoNm;               // +0x50, /data/d2anime/title_logo_nm.d2a
+    atn::D2A_Task* mPushOpen;             // +0x54, /data/d2anime/title_logo_laststory_push_op.d2a
+    atn::D2A_Task* mPushLoop;             // +0x58, /data/d2anime/title_logo_laststory_push_loop.d2a
+    atn::D2A_Task* mUi;                   // +0x5C, 0x80531F9C: csv word "UI"
+    atn::D2A_Task* mTitleCursor;          // +0x60, /data/d2anime/title_cursor.d2a
+    atn::Camera mCamera;                  // +0x64, the camera of the title
+    MapTask* mMap;                        // +0x258, 0x80531FA8: csv word "Map"
+    MapTask* mWhiteMap;                   // +0x25C, 0x80533520: titlle_white.map
+    int mTitleNo;                         // +0x260, 0x80531FB0: print format "title%02d"
+    int mIsLogoBgmStarted;                // +0x264, 0x80531FB4: mLogoBgm has been started
+    atn::Bgm mLogoBgm;                    // +0x268, music of the logos
+    atn::Bgm mTitleBgm;                   // +0x27C, music of the title
+    atn::EfpFile mLogoEfp;                // +0x290, constructed at 0x80531FC8: effects of the logos
+    atn::EfpFile mTitleEfp;               // +0x29C, constructed at 0x80531FD0: effects of the title
+    int mQueryStep;                       // +0x2A8, 0x80532014: step of Query
+    int mState;                           // +0x2AC, a State
+    int mLastState;                       // +0x2B0, the last state
+    int mChoice;                          // +0x2B4, choice of the menu: 0 new game, 1 load, 2 multiplayer
+    int mCursorIndex;                     // +0x2B8, cursor
+    int mMenuIndex;                       // +0x2BC, 0x80532024: chosen line of the menu
+    int mFrame;                           // +0x2C0, frames in this state
+    int mNoSaveData;                      // +0x2C4, there is no save data
+    atn::FadeColor* mFadeColor;           // +0x2C8, 0x8053202C: atn::FadeColor of the title
+    atn::FadeCapture* mFadeCapture;       // +0x2CC, 0x80532524: atn::FadeCapture of the title
+    std::vector<GimmickState> mGimmicks;  // +0x2D0, csv word "Gimmick"
     int mIsAreaChange;                     // +0x2DC, changes between the areas of mMapArea
     int mAreaIndex;                     // +0x2E0, area in mMapArea
-    std::vector<Unk2E4> mMapArea;    // +0x2E4
-    float mFirst;                    // +0x2F0, 0x805335A4: variable "first"
-    float mSecond;                   // +0x2F4, 0x805335C4: variable "second"
-    float mOpSelect;                 // +0x2F8, 0x805335E4: variable "opSelect"
-    float mOpCursor;                 // +0x2FC, 0x80533604: variable "opCursor"
-    float mInFrame;                  // +0x300, 0x80533624: variable "inFrame"
-    float mSelectFrame;              // +0x304, 0x8053363C: variable "selectFrame"
-    unsigned char mUnk308[0xC];      // +0x308, unknown
+    std::vector<AreaChange> mMapArea;  // +0x2E4
+    float mFirst;                      // +0x2F0, 0x805335A4: variable "first"
+    float mSecond;                     // +0x2F4, 0x805335C4: variable "second"
+    float mOpSelect;                   // +0x2F8, 0x805335E4: variable "opSelect"
+    float mOpCursor;                   // +0x2FC, 0x80533604: variable "opCursor"
+    float mInFrame;                    // +0x300, 0x80533624: variable "inFrame"
+    float mSelectFrame;                // +0x304, 0x8053363C: variable "selectFrame"
+    unsigned char mUnk308[0xC];        // +0x308, never used
     atn::MindowsScopePtr mMindowsFolder;  // +0x314, destroyed at 0x805329C0: folder of the debug menu
     int mFreeCamera;                 // +0x318, debug label "FreeCamera"
     atn::Vector3 mCameraPos;         // +0x31C, debug label "CameraPos"
     atn::Vector3 mCameraTarget;      // +0x328, debug label "CameraTarget"
-    atn::Vector3 mUnk334;            // +0x334
+    atn::Vector3 mUnk334;            // +0x334, only set by the constructor
     float mCameraAngle;              // +0x340, debug label "CameraAngle"
     float mAspectOfs;                // +0x344, debug label "AspectOfs"
     CameraParam mLogoCamera;         // +0x348, while the logos are shown
@@ -180,15 +180,15 @@ public:
     char mUiFilename[0x100];         // +0x5A0, layout file name, 0x80532EB0
     atn::MotionSetRefHolder mPreload;  // +0x6A0, preload/title%02d.pk; the class is used for all .pk files
     int mStopTime;                   // +0x6A4, debug label "StopTime"
-    unsigned char mUnk6A8[0x18];     // +0x6A8, unknown
+    unsigned char mUnk6A8[0x18];     // +0x6A8, never used
     signed char mSystemSaveData[0x20];  // +0x6C0, start of a save file, read by 0x803CE448 (see GameSaveBackground +0x180)
     GameLoadBackground* mLoadBackground;  // +0x6E0, 0x805321F8: GameLoadBackground of the title
     GameLoadTask* mLoadTask;         // +0x6E4, 0x80532B4C: GameLoadTask of the title
     GameSaveBackground* mSaveBackground;  // +0x6E8, 0x805321FC: GameSaveBackground of the title
-    Unk6EC mMapSettings;             // +0x6EC, settings of mMap, set when the logos are over
-    int mButtonHoldFrame;            // +0xBAC, frames that the buttons of mUnkBB0 are down
-    int mUnkBB0;                     // +0xBB0, shows Config::mTitleText
-    unsigned char mUnkBB4[0xC];      // +0xBB4, unknown
+    MapSettings mMapSettings;        // +0x6EC, settings of mMap, set when the logos are over
+    int mButtonHoldFrame;            // +0xBAC, frames that the buttons of mShowTitleText are down
+    int mShowTitleText;              // +0xBB0, shows Config::mTitleText
+    unsigned char mUnkBB4[0xC];      // +0xBB4, never used
 };
 
 #endif  // NEWTITLETASK_H

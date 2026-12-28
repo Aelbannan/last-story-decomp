@@ -330,7 +330,7 @@ void D2AMpMenuResult::LoopExecute() {
         break;
     case STATE_CONNECT_END:
         SetState(STATE_FADE);
-        gD2AMpMenu->SetUnk299C2(14);
+        gD2AMpMenu->StartFadeOut(14);
         break;
     case STATE_FADE:
         if (mHelp->GetTimer() == 0.0f && gD2AMpMenu->IsFadeEnd()) {
@@ -482,7 +482,7 @@ void D2AMpMenuResult::SetOwnResult() {
                 const PlayerInfo* player = &players[i];
                 int gain = gManager2->fn_804E4D74(player);
                 int exp;
-                if (player->mUnk0D0_40000000) {
+                if (player->mIsOwn) {
                     exp = result->mTotalExp;
                 } else {
                     exp = console.mExp + gain;
@@ -508,8 +508,8 @@ void D2AMpMenuResult::SetOwnResult() {
                 } else {
                     mPlayers[count]->GetVars().SetVariableString("string0007(1)(1)", L"");
                 }
-                mPlayers[count]->SetVInt("string0017(1)", players[i].mUnkE0, 0);
-                mPlayers[count]->SetVInt("string0018(1)", players[i].mUnkE4, 0);
+                mPlayers[count]->SetVInt("string0017(1)", players[i].mDefeatNum, 0);
+                mPlayers[count]->SetVInt("string0018(1)", players[i].mDeathNum, 0);
                 atn::swprintf(text, L"%d\0", exp);
                 mPlayers[count]->GetVars().SetVariableString("string0020(1)",
                                                              !gManager2->IsComPlayer(player) ? text : L"");
@@ -556,7 +556,7 @@ void D2AMpMenuResult::SetRanking() {
             const atn::net::Manager::Player& console = gManager2->mResultConsoles[player->mId];
             int gain = gManager2->fn_804E4D74(player);
             int exp;
-            if (player->mUnk0D0_40000000) {
+            if (player->mIsOwn) {
                 exp = result->mTotalExp;
             } else {
                 exp = console.mExp + gain;
@@ -591,7 +591,7 @@ void D2AMpMenuResult::SetRanking() {
                     mRankList[i]->SetVInt("string0027(1)", score, 0);
                 }
                 atn::D2A_Task::Play(mRankList[i], 0.0f, 0);
-                if (player->mUnk0D0_40000000 == 1) {
+                if (player->mIsOwn == 1) {
                     mRankList[i]->SetTimer(12.0f);
                 } else {
                     mRankList[i]->SetTimer(11.0f);
@@ -631,7 +631,7 @@ void D2AMpMenuResult::SetItemRanking() {
             const atn::net::Manager::Player& console = gManager2->mResultConsoles[players[i].mId];
             if (player != 0) {
                 int itemId = result->mPlayerItemIds[player->mId];
-                if (players[i].mUnk0D0_40000000 == 1) {
+                if (players[i].mIsOwn == 1) {
                     itemId = result->mItemId;
                 }
                 int place = gManager2->GetPlace(player);
@@ -649,7 +649,7 @@ void D2AMpMenuResult::SetItemRanking() {
                     if (item != 0) {
                         atn::swprintf(text, L"%s", item->mName);
                         mItemList[i]->GetVars().SetVariableString("string0029(1)", text);
-                        if (player->mUnk0D0_40000000 == 1) {
+                        if (player->mIsOwn == 1) {
                             mItemMark->GetVars().SetVariableString("string0013(1)", text);
                             mItemMark->SetVariableUv("uv0021(1)(1)(1)", Inventory::instance_->GetIconUv(cell));
                             mItemMark->SetVariableUv("uv0001(1)(1)", Inventory::instance_->GetIconUv(cell));
@@ -657,7 +657,7 @@ void D2AMpMenuResult::SetItemRanking() {
                     }
                 }
                 atn::D2A_Task::Play(mItemList[i], 0.0f, 0);
-                if (player->mUnk0D0_40000000 == 1) {
+                if (player->mIsOwn == 1) {
                     mItemList[i]->SetTimer(12.0f);
                 } else {
                     mItemList[i]->SetTimer(11.0f);

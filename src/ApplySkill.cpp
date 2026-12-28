@@ -48,7 +48,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
         attacker->mStatus.RemoveWeaponSP(0x23, 9);
         if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
             flags &= ~AttackInfo::FLAG_WEAPON_SP;
-            result->mUnk1C_20 = 1;
+            result->mWeaponSPUsedUp = 1;
         }
         if ((flags & AttackInfo::FLAG_NO_DAMAGE) == AttackInfo::FLAG_NO_DAMAGE) {
             flags &= ~AttackInfo::FLAG_NO_DAMAGE;
@@ -72,7 +72,7 @@ int Battle::ApplySkillChara(ApplyResult* result, const db::Skill* skill, CharaTa
             attacker->mStatus.RemoveWeaponSP(0x23, 9);
             if (attacker->mStatus.GetWeaponSPNum(-1, -1) <= 0) {
                 flags &= ~AttackInfo::FLAG_WEAPON_SP;
-                result->mUnk1C_20 = 1;
+                result->mWeaponSPUsedUp = 1;
             }
         }
         if (attacker != 0 && target != 0 && fn_8021A684(skill)) {
@@ -401,7 +401,7 @@ int CalcDamage(const db::SkillBase* skill, CharaStatus* attacker, CharaStatus* t
             result = 0;
         } else if (target->mOwner != 0) {
             const MP::PlayerInfo* player = gManager2->FindPlayerByChara(target->mOwner);
-            if (player != 0 && ((player->mUnkD4C & 0x400) || (player->mUnkD4C & 0x800))) {
+            if (player != 0 && ((player->mProtectionFlags & 0x400) || (player->mProtectionFlags & 0x800))) {
                 result = 0;
             }
         }
@@ -693,8 +693,8 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
     }
 
     if (skill->mType == db::Skill::TYPE_RECOVER) {
-        if (skill->mEffect.mUnk10 != 0 && (skill->mFlags & 0x20) == 0x20) {
-            target->mLife = MIN(target->mLife + skill->mEffect.mUnk10, target->mBaseParam.mMaxLife);
+        if (skill->mEffect.mLifeOrLevelNum != 0 && (skill->mFlags & 0x20) == 0x20) {
+            target->mLife = MIN(target->mLife + skill->mEffect.mLifeOrLevelNum, target->mBaseParam.mMaxLife);
         }
         int amount = skill->mEffect.mMagicDamage;
         amount += rand() % (skill->mEffect.mMagicDamageRand + 1) - skill->mEffect.mMagicDamageRand / 2;
@@ -710,17 +710,17 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
         result->mKind = 1;
     } else if (skill->mType == db::Skill::TYPE_ATTACK || skill->mType == db::Skill::TYPE_MAGIC) {
         int level = 0;
-        if (skill->mEffect.mUnk10 != 0) {
-            level = MIN(skill->mEffect.mUnk10, target->mBaseParam.mLv - 1);
+        if (skill->mEffect.mLifeOrLevelNum != 0) {
+            level = MIN(skill->mEffect.mLifeOrLevelNum, target->mBaseParam.mLv - 1);
             target->SetLevelOffset(target->mLevelOffset - level);
         }
         int damage = CalcDamage(skill, attacker, target, flags, option);
         result->mElement = FindWeakAttribute(skill, attacker, target, flags);
-        result->mUnk18 = FindAbsorbAttribute(skill, attacker, target, flags);
+        result->mAbsorbAttribute = FindAbsorbAttribute(skill, attacker, target, flags);
         // In the network game only the console that controls the target changes its HP.
         unsigned int own = 1;
         if (gNetManager != 0 && !gNetManager->IsOffline() && gManager2 != 0) {
-            own = gManager2->mUnk99BC;
+            own = gManager2->mIsOwnDamage;
             if (own == 0 && target->mOwner != 0) {
                 CharaTask* targetChara = target->mOwner;
                 CharaTask* attackerChara = attacker->mOwner;
@@ -728,7 +728,7 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
                 const MP::PlayerInfo* player = gManager2->FindPlayerByChara(targetChara);
                 if (gManager2->GetMode() == MP::GAME_MODE_TEAM || gManager2->GetMode() == MP::GAME_MODE_PLAYER) {
                     if (player != 0 && player->mValid == 1 &&
-                        (player->mUnk0D0_40000000 == 1 || gManager2->IsOwnComPlayer(player))) {
+                        (player->mIsOwn == 1 || gManager2->IsOwnComPlayer(player))) {
                         own = 1;
                     }
                 } else {
@@ -736,13 +736,13 @@ int ApplySkillMain(Battle::ApplyResult* result, const db::SkillBase* skill, Char
                     const MP::ListEntry* entry = gManager2->FindEntryByChara(targetChara);
                     if (attackerChara != 0) {
                         if ((player != 0 && player->mValid == 1 &&
-                             (player->mUnk0D0_40000000 == 1 || gManager2->IsOwnComPlayer(player))) ||
+                             (player->mIsOwn == 1 || gManager2->IsOwnComPlayer(player))) ||
                             (entry != 0 && entry->mValid == 1)) {
                             own = 1;
                         }
                     } else {
                         if ((player != 0 && player->mValid == 1 &&
-                             (player->mUnk0D0_40000000 == 1 || gManager2->IsOwnComPlayer(player))) ||
+                             (player->mIsOwn == 1 || gManager2->IsOwnComPlayer(player))) ||
                             (entry != 0 && entry->mValid == 1)) {
                             own = 1;
                         }
@@ -808,7 +808,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
         rate = 0.0f;
     }
     if (kind == 1) {
-        if (attacker->mGuardFrame < 12 && Config::instance_->mKeyInput.mUnk4C < 12) {
+        if (attacker->mGuardFrame < 12 && Config::instance_->mKeyInput.mGuardButtonFrame < 12) {
             rate = 1.0f;
         }
         if (attacker->HasBufferedSkill(0x1789, 0)) {

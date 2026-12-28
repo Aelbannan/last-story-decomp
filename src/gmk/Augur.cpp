@@ -70,7 +70,7 @@ void Augur::FindAugurChara() {
     if (mAugurChara != 0) {
         mAugurChara->SetControlMode(CharaTask::CONTROL_MODE_AUGUR);
         mAugurChara->mPointFlags |= 1;
-        mAugurChara->mUnk54C |= 0x1000000;
+        mAugurChara->mCharaFlags |= 0x1000000;
         mAugurChara->mPosition = mPosition;
         mAugurChara->mRotation = mRotation;
         SetState(STATE_2);
@@ -89,9 +89,9 @@ void Augur::LoopExecute() {
             mCustomer->ClearAiAction(0, 1, 1, 1);
             mCustomer->ResetControl(0, 0, 0);
             if (mCustomer->IsUnkF()) {
-                mCustomer->mAIData.mUnkE0_8000 = 0;
+                mCustomer->mAIData.mIsAssigned = 0;
                 mCustomer->mPointFlags &= ~1;
-                mCustomer->mUnk54C &= ~0x1000000;
+                mCustomer->mCharaFlags &= ~0x1000000;
             }
             mCustomer = 0;
             mLastCustomer = 0;
@@ -182,7 +182,7 @@ CharaTask* Augur::FindNextChara(CharaTask* exclude) {
         if (exclude != 0 && mLastCustomerCharaId == npc->mCharaId) {
             continue;
         }
-        if (npc->mAIData.mUnkE0_8000 != 0) {
+        if (npc->mAIData.mIsAssigned != 0) {
             continue;
         }
         if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
@@ -230,9 +230,9 @@ void Augur::SetState(int state) {
             mCustomer->ClearAiAction(0, 1, 1, 1);
             mCustomer->ResetControl(0, 0, 0);
             if (mCustomer->IsUnkF()) {
-                mCustomer->mAIData.mUnkE0_8000 = 0;
+                mCustomer->mAIData.mIsAssigned = 0;
                 mCustomer->mPointFlags &= ~1;
-                mCustomer->mUnk54C &= ~0x1000000;
+                mCustomer->mCharaFlags &= ~0x1000000;
             }
             mCustomer = 0;
         }
@@ -250,7 +250,7 @@ void Augur::SetState(int state) {
         break;
     case STATE_3:
         mCustomer->MoveToPosition(mWaitPosition, 0, mWaitRotation.y, -1.0f);
-        mCustomer->mAIData.mUnkE0_8000 = 1;
+        mCustomer->mAIData.mIsAssigned = 1;
         break;
     case STATE_4: {
         SetMotion(mCustomer->GetModel(), 0x9D, 0);
@@ -265,7 +265,7 @@ void Augur::SetState(int state) {
         mCustomer->ClearTwist();
         if (mCustomer->IsUnkF()) {
             mCustomer->mPointFlags |= 1;
-            mCustomer->mUnk54C |= 0x1000000;
+            mCustomer->mCharaFlags |= 0x1000000;
         }
         break;
     }
@@ -306,9 +306,9 @@ void Augur::SetState(int state) {
         mCustomer->ClearAiAction(0, 1, 1, 1);
         mCustomer->ResetControl(0, 0, 0);
         if (mCustomer->IsUnkF()) {
-            mCustomer->mAIData.mUnkE0_8000 = 0;
+            mCustomer->mAIData.mIsAssigned = 0;
             mCustomer->mPointFlags &= ~1;
-            mCustomer->mUnk54C &= ~0x1000000;
+            mCustomer->mCharaFlags &= ~0x1000000;
         }
         mCustomer = 0;
         SetState(STATE_2);

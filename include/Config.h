@@ -32,13 +32,13 @@ struct CharaPadData {
     void ResetCameraRotation();  // 0x80124BE4, name descriptive: takes over a float of the RenderManager and clears mUnk10
     atn::Vector4 GetButtonUv(int id) const;  // 0x80124C6C, name descriptive: place of a button in the texture, depends on the controller
 
-    int mUnk00;                   // +0x00, frames that the button of the action 0x11 is held
-    int mUnk04;                   // +0x04, frames that the button of the action 8 is held
-    int mUnk08;                   // +0x08, frames that the button of the action 3 is held
+    int mGatheringButtonFrame;    // +0x00, frames that the button of the action 0x11 is held
+    int mWindButtonFrame;         // +0x04, frames that the button of the action 8 is held
+    int mAction3Frame;            // +0x08, frames that the button of the action 3 is held
     float mCameraRotationY;       // +0x0C, direction of the camera that the stick is relative to
-    int mUnk10;                   // +0x10
+    int mKeepDirectionFrame;      // +0x10, frames that the stick keeps its direction after the camera changed
     unsigned char mLocked[ACTION_NUM];  // +0x14, the action is locked until its button is let go
-    int mUnk4C;                   // +0x4C, frames that the button of the action 7 is held
+    int mGuardButtonFrame;        // +0x4C, frames that the button of the action 7 is held
 };
 
 // Game settings and debug switches. sizeof 0x1144 (allocated by 0x80185AD4).
@@ -95,24 +95,24 @@ public:
         int mHateAttackedNum;         // +0x0C
         int mHateAttackedDelayFrame;  // +0x10
         float mHateAbsorbHpRate;      // +0x14
-        int mUnk18;                   // +0x18
-        int mUnk1C;                   // +0x1C
+        int mUnk18;                   // +0x18, never read
+        int mDashAttack;              // +0x1C, attacks out of range become a jump or a dash
         float mLockOnLen;             // +0x20
         float mLockOnReleaseLen;      // +0x24
         float mLockOnTheta;           // +0x28
-        int mUnk2C;                   // +0x2C
-        int mUnk30;                   // +0x30
+        int mAttackHitNum;            // +0x2C, hits of a normal attack
+        int mAttackNextHitNum;        // +0x30, hits of the attack after it
         int mUnk34;                   // +0x34
         int mUnk38;                   // +0x38
         int mAddExpImmediately;       // +0x3C
         int mLevelCorrection;         // +0x40
         int mLevelCap;                // +0x44
-        int mUnk48;                   // +0x48
+        int mDefaultCameraInChant;    // +0x48, the guard button brings the normal camera back during a chant
         int mAlwaysBirdview;          // +0x4C
         int mCircleComboType;         // +0x50
         int mExpKillBounus;           // +0x54
         int mCounterBonus;            // +0x58
-        int mUnk5C;                   // +0x5C
+        int mUnk5C;                   // +0x5C, never read
         float mBtnAtkCorrectRadius;   // +0x60
         float mBtnAtkCorrectTheta;    // +0x64
         float mBtnAtkCutFrame;        // +0x68
@@ -126,19 +126,19 @@ public:
         int mLvBonusEnemyRandOfs;     // +0x88
         int mLvBonusType;             // +0x8C
         float mLvBonusDamage[11];     // +0x90, by level difference, -5 to 5 (0x80187CC0)
-        int mUnkBC;                   // +0xBC
+        int mUnkBC;                   // +0xBC, only cleared
         int mOverdriveExplosion;      // +0xC0
         int mPlayableVoice;           // +0xC4
         float mPickSucceedBounus;     // +0xC8
         float mSummonExpBounus;       // +0xCC
         int mTacViewWind;             // +0xD0
-        int mUnkD4;                   // +0xD4
+        int mUseManualPower;          // +0xD4, mManualPower counts
         float mManualPower;           // +0xD8
         int mTouchHelp;               // +0xDC
         float mHeadShootDamage;       // +0xE0
         float mHeadShootSubDamage;    // +0xE4
         int mNewDiveMode;             // +0xE8
-        int mUnkEC;                   // +0xEC
+        int mAlwaysAttackedSpecial;   // +0xEC, the special end of an enemy comes without its conditions
     };
 
     // Menu folder "Guard".
@@ -196,21 +196,21 @@ public:
     struct SteeringConfig {
         SteeringConfig();  // 0x80184A64
 
-        int mUnk00;    // +0x00
-        int mUnk04;    // +0x04
-        int mUnk08;    // +0x08
-        float mUnk0C;  // +0x0C
-        float mUnk10;  // +0x10
-        float mUnk14;  // +0x14
-        float mUnk18;  // +0x18
-        float mUnk1C;  // +0x1C
-        float mUnk20;  // +0x20
-        float mUnk24;  // +0x24
-        float mUnk28;  // +0x28
-        float mUnk2C;  // +0x2C
-        float mUnk30;  // +0x30
-        int mUnk34;    // +0x34
-        int mUnk38;    // +0x38
+        int mEnabled;  // +0x00
+        int mUnk04;    // +0x04, only set by the constructor
+        int mUnk08;    // +0x08, only set by the constructor
+        float mUnk0C;  // +0x0C, only set by the constructor
+        float mUnk10;  // +0x10, only set by the constructor
+        float mUnk14;  // +0x14, only set by the constructor
+        float mUnk18;  // +0x18, only set by the constructor
+        float mUnk1C;  // +0x1C, only set by the constructor
+        float mUnk20;  // +0x20, only set by the constructor
+        float mUnk24;  // +0x24, only set by the constructor
+        float mUnk28;  // +0x28, only set by the constructor
+        float mUnk2C;  // +0x2C, only set by the constructor
+        float mUnk30;  // +0x30, only set by the constructor
+        int mUnk34;    // +0x34, only set by the constructor
+        int mUnk38;    // +0x38, only set by the constructor
     };
 
     // Menu folder "Surround".
@@ -232,7 +232,7 @@ public:
         int mShowReleadBar;      // +0x0C
         int mShowDownIcon;       // +0x10
         float mTipsYOffset;      // +0x14
-        int mUnk18;              // +0x18, also labelled "ShowReleadBar"
+        int mShowItemName;       // +0x18, also labelled "ShowReleadBar"; lists draw the name of the item
     };
 
     // Guards of the chase (ChaserGuard.cpp). 0x8020A90C reads it from /boot/chase_param.csv; members are
@@ -338,7 +338,7 @@ public:
 
         DialogHeadConfig mLeft;          // +0x00, menu folder "Left"
         DialogHeadConfig mRight;         // +0x38, menu folder "Right"
-        DialogHeadConfig mUnk70;         // +0x70, without a menu folder
+        DialogHeadConfig mRightPc107;    // +0x70, without a menu folder, for the model pc107
         atn::Scene mScenes[2][2];        // +0xA8, left, left dark, right, right dark; two indices in 0x80226B28
         int mUseWaitMotion;              // +0xB78
         int mUseLipSync;                 // +0xB7C
@@ -365,9 +365,9 @@ public:
     CharaPadData& GetKeyInput() { return mKeyInput; }  // 0x80116BAC
     const HateConfig& GetHateConfig() const { return mHate; }  // 0x800F8098, the name is descriptive
     float GetGravity() const { return -98.1f / (mFrameRate * mFrameRate); }  // change of the speed in one frame
-    int GetUnk418() const { return mSteering.mUnk00; }             // 0x8013C41C
+    int GetSteeringEnabled() const { return mSteering.mEnabled; }  // 0x8013C41C
     const SurroundConfig& GetSurround() const { return mSurround; }  // 0x8013C434
-    float GetUnk048() const { return mUnk048; }                    // 0x8013C50C
+    float GetHealCircleSpeedRate() const { return mHealCircleSpeedRate; }  // 0x8013C50C
 
     atn::MindowsScopePtr mFolder;     // +0x000, debug-menu folder
     int mDrawSystemInfo;              // +0x004
@@ -378,55 +378,55 @@ public:
     int mDrawMap;                     // +0x018, "DrawMap": gimmicks draw their models while it is set
     int mDrawMapBounds;               // +0x01C
     int mDrawChara;                   // +0x020
-    int mUnk024;                      // +0x024
+    int mUnk024;                      // +0x024, only set by the constructor
     int mFileListCache;               // +0x028
-    int mUnk02C;                      // +0x02C
+    int mUnk02C;                      // +0x02C, only set by the constructor
     int mFrameRate;                   // +0x030, frame rate: times in seconds are multiplied by it
     int mDrawCharaColli;              // +0x034
     int mDrawDamageSphere;            // +0x038
     int mDebugSceneFlag;              // +0x03C
     int mUnk040;                      // +0x040
-    float mUnk044;                    // +0x044
-    float mUnk048;                    // +0x048
+    float mUnk044;                    // +0x044, only set by the constructor
+    float mHealCircleSpeedRate;       // +0x048, speed of the action 14, StartMoveToHealCircle
     int mDrawErrorMessage;            // +0x04C
-    int mUnk050;                      // +0x050
+    int mDetectTime;                  // +0x050, time of StartDetect when the target changes
     int mDrawCharaStatus;             // +0x054
     int mDrawCharaArea;               // +0x058
     int mDrawHateInfo;                // +0x05C
-    int mUnk060;                      // +0x060
+    int mEnableGoStraight;            // +0x060, read by CanGoStraight
     float mBirdViewMoveSpeed;         // +0x064
-    int mUnk068;                      // +0x068
+    int mBetrayTime;                  // +0x068, for CharaTask::mBetrayTime
     int mLogMessageMode;              // +0x06C
     int mLogMessageLimitLevel;        // +0x070
     int mDrawGimmickName;             // +0x074, "DrawGimmickName": gimmicks print their debug name while it is set
     int mPauseScriptExecute;          // +0x078
     int mEnableMindows;               // +0x07C
-    int mUnk080;                      // +0x080
-    int mUnk084;                      // +0x084
-    int mUnk088;                      // +0x088
+    int mAttackSetupTime;             // +0x080, argument of StartAttackSetup
+    int mUnk084;                      // +0x084, only set by the constructor
+    int mUnk088;                      // +0x088, only set by the constructor
     float mCameraRadius;              // +0x08C
-    int mUnk090;                      // +0x090
-    int mUnk094;                      // +0x094
-    int mUnk098;                      // +0x098
-    int mUnk09C;                      // +0x09C
-    float mUnk0A0;                    // +0x0A0
-    int mUnk0A4;                      // +0x0A4
-    float mUnk0A8;                    // +0x0A8
-    float mUnk0AC;                    // +0x0AC
-    int mUnk0B0;                      // +0x0B0
-    int mUnk0B4;                      // +0x0B4
-    int mUnk0B8;                      // +0x0B8
-    int mUnk0BC;                      // +0x0BC
-    float mUnk0C0;                    // +0x0C0
+    int mEnableMorale;                // +0x090
+    int mUnk094;                      // +0x094, only set by the constructor
+    int mEnableHoldBack;              // +0x098, partners wait for the player (CharaAIData::mHoldBack)
+    int mUnk09C;                      // +0x09C, only set by the constructor
+    float mUnk0A0;                    // +0x0A0, only set by the constructor
+    int mFastSlowTime;                // +0x0A4, time of GetSlowTimeFriend and GetSlowTimeEnemy while skill flag 0x2000 works
+    float mUnk0A8;                    // +0x0A8, only set by the constructor
+    float mUnk0AC;                    // +0x0AC, only set by the constructor
+    int mUseLookKey;                  // +0x0B0, the button must be pressed to look at a marked place
+    int mUnk0B4;                      // +0x0B4, only set by the constructor
+    int mBranchGateAsMessage;         // +0x0B8, the branch gate of a script behaves like a message
+    int mUnk0BC;                      // +0x0BC, only set by the constructor
+    float mUnk0C0;                    // +0x0C0, only set by the constructor
     int mBootLoad;                    // +0x0C4
-    int mUnk0C8;                      // +0x0C8
+    int mUnk0C8;                      // +0x0C8, only set by the constructor
     int mFriendlyFire;                // +0x0CC
-    int mUnk0D0;                      // +0x0D0
+    int mLevelUpViewType;             // +0x0D0, 1: from above, without other places for the characters
     int mCurrentLevel;                // +0x0D4, difficulty
     DifficultyInfo mDifficulty[4];    // +0x0D8
     int mUnk158;                      // +0x158
-    int mUnk15C;                      // +0x15C
-    int mUnk160;                      // +0x160
+    int mIsChristmas;                 // +0x15C, other title, "BGM_EXTR004_WHAM" and other music
+    int mUseDefaultProtector;         // +0x160, everybody wears the first armor
     int mTownAllLoad;                 // +0x164
     int mDrawHateAttInfo;             // +0x168
     int mAutoTensionSkillFriend;      // +0x16C
@@ -436,7 +436,7 @@ public:
     int mPreloadEventMA;              // +0x17C
     int mProcessSuccessiveEvent;      // +0x180
     int mDrawGameInfo;                // +0x184
-    int mUnk188;                      // +0x188
+    int mTownNeededCharaOnly;         // +0x188, a town only makes the characters that its script needs
     int mRandomEquip;                 // +0x18C
     int mLoadTownSubScript;           // +0x190
     int mIsDemo;                      // +0x194
@@ -444,7 +444,7 @@ public:
     DebugCameraParam mDebugCamera;    // +0x19C
     int mUnk1B0;                      // +0x1B0
     atn::static_string<32, char> mStartSequence;  // +0x1B4, sequence unit name
-    atn::static_string<32, char> mUnk1D4;  // +0x1D4, "--/--/-- --:--" at first
+    atn::static_string<32, char> mUnk1D4;  // +0x1D4, "--/--/-- --:--" at first, only set by the constructor
     atn::static_string<32, char> mTitleText;  // +0x1F4
     SceneConfig mScene;               // +0x214
     PlayerConfig mPlayer;             // +0x244
@@ -462,10 +462,10 @@ public:
     ChaseConfig mChase;               // +0x4DC
     ChaseNpcConfig mChaseNpc;         // +0x53C
     TitleConfig mTitle;               // +0x584
-    int mUnk59C;                      // +0x59C, not written by the constructor
+    int mUnk59C;                      // +0x59C, not written by the constructor, never used
     GameOverConfig mGameOver;         // +0x5A0
     int mMiniMapRotationMode;         // +0x5A8
-    int mUnk5AC;                      // +0x5AC
+    int mUnk5AC;                      // +0x5AC, never read
     int mUseOcclusionModel;           // +0x5B0
     int mUseMergedModel;              // +0x5B4
     int mLoadDiscFiles;               // +0x5B8
@@ -473,7 +473,7 @@ public:
     int mSaveSlot;                    // +0x113C
     bool mSaveTutorialShown;          // +0x1140
 
-    int GetUnk098() const { return mUnk098; }  // inlined in 0x8015F568 and 0x80160170, descriptive name
+    int GetEnableHoldBack() const { return mEnableHoldBack; }  // inlined in 0x8015F568 and 0x80160170, descriptive name
 
     static Config* instance_;  // 0x8087F0A8, name from LastWorld_tools.rso
 };

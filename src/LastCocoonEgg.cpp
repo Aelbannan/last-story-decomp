@@ -118,7 +118,7 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14C4(0), mFloatTimer(0),
       mIsFloating(1), mModelScale(1.0f), mScaleSpeed(0.05f), mLightPhase(0.0f), mLightSpeed(1.0f), mLightOn(0),
       mCatchState(0), mIvyModel(0, 0x23A), mLastCaughtChara(0), mLastCaughtTimer(0), mIvyGoalPosition(0.0f, 0.0f, 0.0f),
-      mUnk194C(2), mShieldBroken(0), mUnk1984(0), mScreenEffectIndex(0), mScreenEffectRate(0.1f), mDebugDisp(0),
+      mAction6Count(2), mShieldBroken(0), mUnk1984(0), mScreenEffectIndex(0), mScreenEffectRate(0.1f), mDebugDisp(0),
       mThrowPower(40.0f), mGrowScaling(1) {
     mBoss = 1;
     GetStatus()->mBaseParam.SetParamFlag(CharaParamBase::FLAG_NO_GUARD_MOTION);
@@ -186,7 +186,7 @@ bool LastCocoonEgg::Query() {
         }
         mCatchPointMatrix = mIvyModel.GetNodeMatrix("catch_point");
         mStatus.mHP = 1.0f;
-        SetUnk1454(0);
+        SetTargetMode(0);
         PlayerState state;
         state.mCount = 0.0f;
         state.mFrame = 0;
@@ -572,18 +572,18 @@ void LastCocoonEgg::SelectTarget() {
     if (target == 0) {
         target = PlayerManager::instance_->GetCharaTop();
     }
-    mUnk1454 = 0;
+    mTargetMode = 0;
     mTarget = target;
     mAIData.mTarget = target;
 }
 
 void LastCocoonEgg::StartNextAction() {
     if (mActionTimer > 45) {
-        if (mUnk194C < 2) {
-            mUnk194C++;
+        if (mAction6Count < 2) {
+            mAction6Count++;
             StartAction6(mTarget);
         } else {
-            mUnk194C = 0;
+            mAction6Count = 0;
             StartAction7();
         }
     }
@@ -641,7 +641,7 @@ void LastCocoonEgg::UpdateAction7() {
         atn::EffectManager::instance_->GroupClear(this, 1001, 0);
         atn::EffectManager::GetInstance()->PlayEfp(mBs045eEfp, &mModel, 1.0f);
         atn::SE::Play("SE_EM206_023", mPosition, 1.0f, 0, -1);
-        mUnk12CC = 1.0f;
+        mSpreadReduction = 1.0f;
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsUnkD()) {
                 atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();
@@ -680,7 +680,7 @@ void LastCocoonEgg::UpdateAction7() {
                 BattleTask::Order()->Throw(this, db::GetSkill(0x5AB), position, direction, 0, 0x24, 0, 0.0f, 1.0f);
             }
         }
-        mUnk12CC = 0.0f;
+        mSpreadReduction = 0.0f;
         EndAction();
     }
 }

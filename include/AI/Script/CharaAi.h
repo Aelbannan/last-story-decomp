@@ -19,12 +19,12 @@ struct ScriptInput {
     float mGuardTargetDistance;  // +0x24
     CharaTask* mGuardTarget;     // +0x28
     int mHasTargetGimmick;       // +0x2C, is there a gimmick to use
-    int mUnk30;                  // +0x30
+    int mAttackRange;            // +0x30, AiParam::mAttackRange
     int mUnk34;                  // +0x34
     int mUnk38;                  // +0x38
     int mBattleMoveRange;        // +0x3C
-    int mUnk40;                  // +0x40
-    int mUnk44;                  // +0x44
+    int mBattleMoveRange1;       // +0x40, AiParam::mBattleMoveRange1
+    int mBattleMoveRange2;       // +0x44, AiParam::mBattleMoveRange2
     int mWaitTimeMean;           // +0x48
     int mWaitTimeWidth;          // +0x4C
     int mAttackTimeMean;         // +0x50
@@ -35,8 +35,8 @@ struct ScriptInput {
     int mSkillId;                // +0x64
     int mArmsNo;                 // +0x68, number of the arms
     int mBattleMode;             // +0x6C
-    int mUnk70;                  // +0x70
-    int mUnk74;                  // +0x74
+    int mUnk70;                  // +0x70, never used
+    int mUnk74;                  // +0x74, never used
     int mParam[11];              // +0x78 (scripts use 1 to 9)
     int mVar[25];                // +0xA4
     int mGlobalVar[25];          // +0x108, label "G%02d"

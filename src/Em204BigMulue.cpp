@@ -33,10 +33,10 @@
 static inline float Abs(const float& value) { return fabsf(value); }
 
 Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
-    : SpecialEnemyBase(parent, point), mUnk14D4(0), mNextActionState(0), mAfterWalkAction(0), mExtraWaitFrame(0),
+    : SpecialEnemyBase(parent, point), mIsHPLow(0), mNextActionState(0), mAfterWalkAction(0), mExtraWaitFrame(0),
       mLoopExecuted(false), mAttackDistance(40.0f), mWalkDirection(0), mWaitFrame(30), mAttackChanceFrame(80),
-      mTumbleFrame(180), mStaggerFrame(80), mUnk1520(60), mBaseMotionSpeed(0.4f), mBaseMotionBlendSpeed(0.01f),
-      mUnk1548(0), mTumbleDamageRate(0.1f), mUnk1550(0.0f), mUnk1554(0), mUnk1A40(true), mCollisionOnOff(1),
+      mTumbleFrame(180), mStaggerFrame(80), mStingTime(60), mBaseMotionSpeed(0.4f), mBaseMotionBlendSpeed(0.01f),
+      mAttackCount(0), mTumbleDamageRate(0.1f), mStaggerGauge(0.0f), mDownAfterTackle(0), mUnk1A40(true), mCollisionOnOff(1),
       mBodyPressOffset(45.0f), mDebugFolder(0), mDebugDisp(0), mDebugLog(0) {
     mBoss = 1;
     // Both texts end with two zeros in the pool, like in the other special enemies.
@@ -96,7 +96,7 @@ bool Em204BigMulue::Query() {
         mPartsCapsules[i].SetFlags(2);
         mPartsCapsules[i].ClearFlags(0x80000000);
     }
-    mUnk54C |= 0x200;
+    mCharaFlags |= 0x200;
     InitDamageSphere();
     if (mGimmick != 0) {
         mGimmick->SetTaskPause(0);
@@ -179,16 +179,16 @@ void Em204BigMulue::LoopExecute() {
         UpdateActionMode();
     }
     if (mStatus.mHP / mStatus.mBaseParam.mMaxHP <= 0.4f) {
-        mUnk14D4 = 1;
+        mIsHPLow = 1;
     } else {
-        mUnk14D4 = 0;
+        mIsHPLow = 0;
     }
     if (!GetRemote() && mUnk1A40 && mAIData.mBattleMode > 0) {
         BreakTouchedGimmicks();
         UpdateDamageColliPosition();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !GetUnk12A4_02()) {
+    if (!IsDeletedTask() && !IsInactive()) {
         Update();
     }
     if (mActionMode == 14 && mAction.mState == 4) {
@@ -197,7 +197,7 @@ void Em204BigMulue::LoopExecute() {
             !player->GetHide() &&
             (player->mCtrlMode != CONTROL_MODE_PROGRAM || player->mCtrlModeSub == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
-                GameUI::Unk764 help(6, 17);
+                GameUI::ButtonHelp help(6, 17);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
@@ -205,9 +205,9 @@ void Em204BigMulue::LoopExecute() {
                 mAction.mState = 5;
                 atn::Vector3 position = mDamageSpheres[0].mPosition;
                 position.y += 18.0f;
-                mUnk1A48 = player->mPosition;
+                mWallSlashPosition = player->mPosition;
                 BattleCharaTask::NextActionCommand command(1);
-                command.mPosition = mUnk1A48;
+                command.mPosition = mWallSlashPosition;
                 command.mTime = 90;
                 command.mDelay = 5;
                 player->SetNextAction(command);
@@ -262,8 +262,8 @@ void Em204BigMulue::DamagedSub(AttackInfo& info) {
         }
     } else if (mAction.mState == 2 || mAction.mState == 0) {
         float rate = mStatus.mHP / mStatus.mBaseParam.mMaxHP;
-        mUnk1550 += rate * rate;
-        if (mUnk1550 > 5.0f) {
+        mStaggerGauge += rate * rate;
+        if (mStaggerGauge > 5.0f) {
             mNextActionState = 3;
             SetActionMode(14);
         } else if (info.mSkill != 0 && info.mSkill->mCondition.Check(CharaStatus::COND_SLIP)) {
@@ -375,9 +375,9 @@ void Em204BigMulue::SetActionMode(int mode) {
         mWalkGoal = mAIData.mTarget->mPosition;
     }
     if (mActionMode == 14) {
-        mUnk1454 = 0;
+        mTargetMode = 0;
     } else {
-        mUnk1454 = 1;
+        mTargetMode = 1;
     }
     switch (mActionMode) {
         case 6:
@@ -432,7 +432,7 @@ void Em204BigMulue::SetActionMode(int mode) {
             if (mAction.mState == 6) {
                 StartMotion(49, 0, 2.0f * mBaseMotionSpeed, 0.0f);
             } else if (mAction.mState == 0) {
-                mUnk1550 = 0.0f;
+                mStaggerGauge = 0.0f;
                 SetEventFlag(mStaggerNotifyFlag, 1);
                 StartMotion(53, 0, 2.0f * mBaseMotionSpeed, 0.0f);
             } else {
@@ -469,7 +469,7 @@ void Em204BigMulue::UpdateActionMode() {
             UpdateAction();
             break;
         case 7:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 mExtraWaitFrame = 0;
                 atn::Vector3 center;
                 if (GetWallCenter(&center)) {
@@ -489,13 +489,13 @@ void Em204BigMulue::UpdateActionMode() {
             UpdateAction();
             break;
         case 8:
-            if (mAction.mUnk10_80) {
-                if (mUnk1548 >= 5) {
-                    mUnk1554 = 1;
+            if (mAction.mIsEnd) {
+                if (mAttackCount >= 5) {
+                    mDownAfterTackle = 1;
                     SetActionMode(13);
-                    mUnk1548 = 0;
+                    mAttackCount = 0;
                 } else if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
-                    switch (mUnk14D4) {
+                    switch (mIsHPLow) {
                         case 0:
                             if (rand() % 10 < 7) {
                                 SetActionMode(11);
@@ -511,7 +511,7 @@ void Em204BigMulue::UpdateActionMode() {
                             }
                             break;
                     }
-                    mUnk1548++;
+                    mAttackCount++;
                 } else {
                     SetActionMode(7);
                 }
@@ -520,7 +520,7 @@ void Em204BigMulue::UpdateActionMode() {
             break;
         case 9:
         case 10:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 if (mAfterWalkAction == 0) {
                     SetActionMode(8);
                 } else {
@@ -531,33 +531,33 @@ void Em204BigMulue::UpdateActionMode() {
             UpdateAction();
             break;
         case 11:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(7);
             }
             UpdateAction();
             break;
         case 12:
-            if (mAction.mUnk10_80) {
-                mUnk1554 = 1;
+            if (mAction.mIsEnd) {
+                mDownAfterTackle = 1;
                 SetActionMode(13);
             }
             UpdateAction();
             break;
         case 13:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(7);
             }
             UpdateAction();
             break;
         case 14:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(7);
             }
             UpdateAction();
             break;
         case ACTION_MODE_DEAD:
             UpdateDead();
-            if (mUnk12A4_02) {
+            if (mInactive) {
                 SetPartsColliEnable(0);
             }
             break;
@@ -575,7 +575,7 @@ void Em204BigMulue::UpdateAction() {
         switch (mActionMode) {
             case 7:
                 if (mAction.mTimer > mWaitFrame + mExtraWaitFrame) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             case 8:
@@ -583,7 +583,7 @@ void Em204BigMulue::UpdateAction() {
                     if (TurnToPosition(0, 0.4f, 10.0f, 3.0f)) {
                         mModel.SetMotionSpeed(0, 2.0f * mBaseMotionSpeed);
                     } else {
-                        mAction.mUnk10_80 = 1;
+                        mAction.mIsEnd = 1;
                     }
                 }
                 break;
@@ -591,7 +591,7 @@ void Em204BigMulue::UpdateAction() {
                 float over;
                 int direction = CheckAttackDistance(mAfterWalkAction, &over);
                 if (direction == 0) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 } else {
                     if (mAction.mState != direction) {
                         if (direction == 1) {
@@ -614,7 +614,7 @@ void Em204BigMulue::UpdateAction() {
             }
             case 10:
                 if (MoveToPoint(40)) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             case 11:
@@ -622,7 +622,7 @@ void Em204BigMulue::UpdateAction() {
                     TurnToPosition(0, 0.4f, 0.0f, 3.0f);
                 }
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 if (mModel.GetMotionFrame(0) >= 22.0f && mModel.GetMotionFrame(0) <= 23.5f) {
                     atn::Vector3 position = mModel.GetNodeMatrix("chin")->GetTranslation();
@@ -637,7 +637,7 @@ void Em204BigMulue::UpdateAction() {
                 break;
             case 12:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 34.0f) {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
@@ -683,8 +683,8 @@ void Em204BigMulue::UpdateAction() {
                         }
                         break;
                     case 1: {
-                        if (mAction.mTimer > mUnk1520) {
-                            if (mUnk1554 != 0) {
+                        if (mAction.mTimer > mStingTime) {
+                            if (mDownAfterTackle != 0) {
                                 mNextActionState = 0;
                                 SetActionMode(14);
                             } else {
@@ -693,7 +693,7 @@ void Em204BigMulue::UpdateAction() {
                             }
                             mCollisionOnOff = 1;
                         }
-                        if (mAction.mTimer <= mUnk1520) {
+                        if (mAction.mTimer <= mStingTime) {
                             ShootStings(mAction.mTimer % 10 == 0);
                         }
                         atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
@@ -703,7 +703,7 @@ void Em204BigMulue::UpdateAction() {
                     }
                     case 2:
                         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                            mAction.mUnk10_80 = 1;
+                            mAction.mIsEnd = 1;
                         }
                         break;
                 }
@@ -719,7 +719,7 @@ void Em204BigMulue::UpdateAction() {
                         break;
                     case 2:
                         if (mAction.mTimer > mStaggerFrame) {
-                            mAction.mUnk10_80 = 1;
+                            mAction.mIsEnd = 1;
                         }
                         break;
                     case 3:
@@ -749,7 +749,7 @@ void Em204BigMulue::UpdateAction() {
                         break;
                     case 7:
                         if (mModel.GetMotionFrame(0) > 25.0f) {
-                            mUnk1554 = 0;
+                            mDownAfterTackle = 0;
                             SetActionMode(13);
                         } else if (mModel.GetMotionFrame(0) > 15.0f && mModel.GetMotionFrame(0) < 25.0f) {
                             MoveForward(-20.0f, 10.0f, 0.0f);
@@ -1000,7 +1000,7 @@ void Em204BigMulue::PlayActionEffect(int mode) {
     switch (mode) {
         case 12:
             atn::eff::nbEffGroup(this, 1000);
-            atn::EffectManager::instance_->PlayEfp(mUnk1A54, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mAction12Efp, &mModel, 1.0f);
             break;
         case 2:
             atn::eff::nbEffGroup(0, 0);

@@ -119,7 +119,7 @@ void MeetingSpot::LoopExecute() {
         }
         if (mChara[0] != 0) {
             mChara[0]->MoveToPosition(mPosition, 0, mRotation.y, -1.0f);
-            mChara[0]->mAIData.mUnkE0_8000 = 1;
+            mChara[0]->mAIData.mIsAssigned = 1;
             SetState(2);
         }
         break;
@@ -163,7 +163,7 @@ void MeetingSpot::LoopExecute() {
             }
             offset.Transform(atn::RotMatrixY(mRotation.y));
             mChara[1]->MoveToPosition(mPosition + offset, 0, rotY, -1.0f);
-            mChara[1]->mAIData.mUnkE0_8000 = 1;
+            mChara[1]->mAIData.mIsAssigned = 1;
             SetState(5);
         } else {
             mStateTimer++;
@@ -237,7 +237,7 @@ CharaTask* MeetingSpot::FindNpc(CharaTask* exclude) {
         if (npc == mLastChara[0] || npc == mLastChara[1]) {
             continue;
         }
-        if (npc->mAIData.mUnkE0_8000) {
+        if (npc->mAIData.mIsAssigned) {
             continue;
         }
         if (npc->mCtrlMode != CharaTask::CONTROL_MODE_AI) {
@@ -435,7 +435,7 @@ void MeetingSpot::SetState(int state) {
                 } else {
                     mChara[i]->ResetControl(0, 0, 0);
                 }
-                mChara[i]->mAIData.mUnkE0_8000 = 0;
+                mChara[i]->mAIData.mIsAssigned = 0;
             }
             mLastChara[i] = mChara[i];
             mChara[i] = 0;

@@ -34,9 +34,9 @@ typedef struct NCDWiredProfile {
 } NCDWiredProfile;
 
 typedef struct NCDWirelessProfile {
-    u8 mUnk000[2];
+    u8 mUnk000[2];  // never used
     u8 configMethod;  // +0x002
-    u8 mUnk003[0x159];
+    u8 mUnk003[0x159];  // never used
 } NCDWirelessProfile;
 
 typedef union NCDNetifConfig {
@@ -52,11 +52,11 @@ typedef struct NCDIfConfig {
 } NCDIfConfig;
 
 typedef struct NCDIpProfile {
-    u8 mUnk00[0x14];
+    u8 mUnk00[0x14];  // never used
 } NCDIpProfile;
 
 typedef struct NCDIpAdjustProfile {
-    u8 mUnk00[0xC];
+    u8 mUnk00[0xC];  // never used
 } NCDIpAdjustProfile;
 
 // One proxy, 0x148 bytes
@@ -73,7 +73,7 @@ typedef struct NCDProxyServerProfile {
 typedef struct NCDProxyProfile {
     NCDProxyServerProfile http;  // +0x000
     NCDProxyServerProfile ssl;   // +0x148
-    u8 mUnk290[0x50C];           // +0x290
+    u8 mUnk290[0x50C];           // +0x290, never used
 } NCDProxyProfile;
 
 // 0x7C4 bytes

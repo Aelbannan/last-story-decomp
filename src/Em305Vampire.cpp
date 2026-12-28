@@ -61,7 +61,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mActionState(0),
       mActionTimer(0),
       mWeakened(0),
-      mUnk1504(0),
+      mBlockedHitCount(0),
       mUnk1508(0),
       mTackleSkill(0),
       mShineSkill(0),
@@ -72,7 +72,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
       mXxxState(0),
       mXxxTime(0),
       mWeakenSpeedRate(1.0f),
-      mUnk153C(0),
+      mSkill308Hit(0),
       mSilverArrowHitCount(0),
       mMoveStart(0.0f, 0.0f, 0.0f),
       mMoveEnd(0.0f, 0.0f, 0.0f),
@@ -299,8 +299,8 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
         info.mHitEffectType = info.mSkill->mHitEffectType;
         info.mEffectKind = AttackInfo::EFFECT_KIND_GUARDED;
         info.mIsPopupShown = 1;
-        mUnk1504++;
-        if (mUnk1504 == 3) {
+        mBlockedHitCount++;
+        if (mBlockedHitCount == 3) {
             GameTask::instance_->SetLocalFlag(4, 1);
         }
         if (mWeakenType == 0 && mActionMode == ACTION_MODE_NORMAL) {
@@ -316,9 +316,9 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
         }
         if (info.mSkill->mId == 308) {
-            if (mUnk153C == 0) {
+            if (mSkill308Hit == 0) {
                 GameTask::instance_->SetLocalFlag(4, 2);
-                mUnk153C = 1;
+                mSkill308Hit = 1;
             } else {
                 GameTask::instance_->SetLocalFlag(4, 4);
             }
@@ -612,7 +612,7 @@ void Em305Vampire::UpdateMode15() {
 
 void Em305Vampire::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         StopModelEfp(1);
         if (mDeadTime > 0) {

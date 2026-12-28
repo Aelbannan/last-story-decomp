@@ -249,21 +249,21 @@ public:
     public:
         virtual void Render(RenderManager* pParam);  // 0x80067480
 
-        int mFont;            // +0x08: argument of Font, meaning unknown
-        unsigned int mFlags;  // +0x0C: argument of Font. 1: proportional, 4: 3D, 2, 8 and 0x10: the values of mUnk60
-        wchar_t* mText;       // +0x10
-        float mX;             // +0x14
-        float mY;             // +0x18
-        float mWidth;         // +0x1C: size of a character
-        float mHeight;        // +0x20
-        unsigned int mColor;  // +0x24
-        float mUnk28;         // +0x28
-        bool mZWrite;         // +0x2C
-        bool mAdd;            // +0x2D: adds to the picture
-        Matrix3x4 mMatrix;    // +0x30: the one of DrawHelper
-        int mUnk60;           // +0x60: 1 to 3
-        Vector2 mUnk64;       // +0x64
-        unsigned int mUnk6C;  // +0x6C: a second color
+        int mFont;                  // +0x08: argument of Font, meaning unknown
+        unsigned int mFlags;        // +0x0C: argument of Font. 1: proportional, 4: 3D, 2, 8 and 0x10: the values of mShadowKind
+        wchar_t* mText;             // +0x10
+        float mX;                   // +0x14
+        float mY;                   // +0x18
+        float mWidth;               // +0x1C: size of a character
+        float mHeight;              // +0x20
+        unsigned int mColor;        // +0x24
+        float mUnk28;               // +0x28
+        bool mZWrite;               // +0x2C
+        bool mAdd;                  // +0x2D: adds to the picture
+        Matrix3x4 mMatrix;          // +0x30: the one of DrawHelper
+        int mShadowKind;            // +0x60: 1: shadow, 2: outline of 4, 3: outline of 8
+        Vector2 mShadowOffset;      // +0x64
+        unsigned int mShadowColor;  // +0x6C: a second color
     };
 
     // Text that fades at the left and the right side, sizeof 0x7C. The member names are descriptive.
@@ -281,7 +281,7 @@ public:
     public:
         virtual void Render(RenderManager* pParam);  // 0x80067EB8
 
-        int mUnk08;    // +0x08: not used by Render
+        int mUnk08;    // +0x08: never read
         int mField0C;  // +0x0C
         int mField10;  // +0x10
         ColliObject* mObject;  // +0x14
@@ -292,7 +292,7 @@ public:
     public:
         virtual void Render(RenderManager* pParam);  // 0x80067FFC
 
-        int mUnk08;    // +0x08: not used by Render
+        int mUnk08;    // +0x08: never read
         int mField0C;  // +0x0C
         int mField10;  // +0x10
         ColliTree* mTree;  // +0x14
@@ -329,7 +329,7 @@ public:
     FrameAllocator mCommands;    // +0x04: memory for the commands of one frame (0x8005DED8)
     Texture mWhite;              // +0x10: name descriptive; used for shapes without a texture (0x801EFB90, 0x804A894C)
     Texture mGray;               // +0x40: "common/sys_gray.texture"
-    Texture mUnk70;              // +0x70: "common/sys_fade.texture"
+    Texture mFadeTexture;        // +0x70: "common/sys_fade.texture"
     int mLayer;                  // +0xA0: layer of the commands, set by atn::D2A_Task::Draw. 6, 8 and 13 are 3D
     Matrix3x4 mMatrix;           // +0xA4: applied to the corners of the 2D shapes
     Matrix3x4 mViewMtx;          // +0xD4: view matrix, saved and set by D3AnimeInstance (0x80203328)

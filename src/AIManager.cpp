@@ -466,7 +466,7 @@ void AIManager::Draw() {
                 atn::Vector3 rotation = chara->mRotation;
                 helper->DrawFan(position.x, position.y + 3.0f, position.z, rotation.y, z, aiParam->mSightRange,
                                 atn::math::DegreeToRadian(aiParam->mSightAngle), 12, 0xFFFFFF00);
-                helper->DrawCircle(position.x, 3.0f + position.y, position.z, z, aiParam->mUnk58, 12, 0xFFFF9900);
+                helper->DrawCircle(position.x, 3.0f + position.y, position.z, z, aiParam->mAttackRange, 12, 0xFFFF9900);
             }
             if (data->mPointMove.mHide > 0) {
                 const atn::Vector3& target = data->mPointMove.mHidePosition;
@@ -535,7 +535,7 @@ void AIManager::StartScene() {
     mStepNum = 1;
     ExecuteScript(PlayerManager::instance_->GetCharaTop());
     for (PlayerTask* player = FriendManager::instance_->GetFriendTop(); player != 0; player = player->GetNext()) {
-        if (!player->mAIData.mUnkE0_8000) {
+        if (!player->mAIData.mIsAssigned) {
             WarpToRandomPoint(player, 0);
         }
         ExecuteScript(player);
@@ -546,7 +546,7 @@ void AIManager::StartScene() {
         npc->mAIData.mStartMovePoint = npc->mAIData.mPointMove.mNow;
     }
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-        if (!enemy->mAIData.mUnkE0_8000) {
+        if (!enemy->mAIData.mIsAssigned) {
             WarpToRandomPoint(enemy, 0);
         }
         ExecuteScript(enemy);
@@ -633,7 +633,7 @@ int AIManager::GetRandomMovePoint(int area, boost::function<bool(const gs::MoveP
 }
 
 void AIManager::ClearTargets() {
-    mUnkE0.clear();
+    mTargets.clear();
     mUnk458.Clear();
     mCharaTargets.clear();
     if (PlayerManager::instance_ != 0) {
@@ -716,16 +716,16 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     input->mGuardTargetDistance = distance;
     input->mGuardTarget = data->mGuardTarget;
     input->mHasTargetGimmick = data->mTargetGimmick != 0;
-    input->mUnk30 = aiParam->mUnk58;
+    input->mAttackRange = aiParam->mAttackRange;
     input->mUnk34 = aiParam->mUnk5C;
     input->mUnk38 = aiParam->mUnk60;
     input->mBattleMoveRange = aiParam->mBattleMoveRange;
-    input->mUnk40 = aiParam->mUnk34;
-    input->mUnk44 = aiParam->mUnk38;
+    input->mBattleMoveRange1 = aiParam->mBattleMoveRange1;
+    input->mBattleMoveRange2 = aiParam->mBattleMoveRange2;
     if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&
         GameTask::instance_->GetGlobalFlag(10) > 0) {
-        input->mUnk40 *= 3;
-        input->mUnk44 *= 3;
+        input->mBattleMoveRange1 *= 3;
+        input->mBattleMoveRange2 *= 3;
     }
     input->mWaitTimeMean = aiParam->mWaitTimeMean;
     input->mWaitTimeWidth = aiParam->mWaitTimeWidth;
@@ -817,7 +817,7 @@ int AIManager::RunTownScript(CharaTask* chara) {
     input->mOrderDone = data->mActEndFlg;
     input->mStateTime = data->mStateTimer;
     input->mPosition = chara->mPosition;
-    input->mUnk30 = aiParam->mUnk58;
+    input->mAttackRange = aiParam->mAttackRange;
     input->mUnk34 = aiParam->mUnk5C;
     input->mUnk38 = aiParam->mUnk60;
     for (int i = 0; i < 9; i++) {
@@ -955,7 +955,7 @@ int AIManager::FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* posi
 }
 
 AiTarget* AIManager::FindTargetByChara(const CharaTask* chara) {
-    for (AiTarget* target = mUnkE0.begin(); target != mUnkE0.end(); target++) {
+    for (AiTarget* target = mTargets.begin(); target != mTargets.end(); target++) {
         if (target->mType == 0 && target->mChara == chara) {
             return target;
         }
@@ -1014,8 +1014,8 @@ void AIManager::RemoveTarget(CharaTask* chara, const db::Skill* skill) {
 }
 
 void AIManager::UpdateTargets() {
-    AiTarget* target = mUnkE0.begin();
-    while (target != mUnkE0.end()) {
+    AiTarget* target = mTargets.begin();
+    while (target != mTargets.end()) {
         bool remove = false;
         if (target->mType == 0 && target->mChara != 0 && !target->mChara->IsUnkD()) {
             remove = true;
@@ -1024,7 +1024,7 @@ void AIManager::UpdateTargets() {
             remove = true;
         }
         if (remove) {
-            mUnkE0.erase(target);
+            mTargets.erase(target);
         } else {
             target++;
         }

@@ -44,11 +44,11 @@ public:
 
     // Written by GetSyncState and read by SetSyncState, sizeof 0x10. The name is descriptive.
     struct CocoonSyncState : public SyncState {
-        short mUnk08;  // +0x08, mUnk1900
-        short mUnk0A;  // +0x0A, mUnk1904
-        char mUnk0C;   // +0x0C, mUnk14F0
-        char mUnk0D;   // +0x0D, mUnk1908
-        short mUnk0E;  // +0x0E, mUnk1520
+        short mTargetSphere1;  // +0x08, mTargetSphere1
+        short mCallWait;       // +0x0A, mCallWait
+        char mIsRolled;        // +0x0C, mIsRolled
+        char mIsRaging;        // +0x0D, mIsRaging
+        short mCallToggle;     // +0x0E, mCallToggle
     };
 
     void TurnAndMove(float power, const atn::Vector3& rotation, float speed);  // 0x802BC4EC, name descriptive: turns and moves
@@ -92,31 +92,31 @@ public:
     atn::LH_Binary mParamFile;        // +0x14D4, constructed at 0x802BA964
     int mActionState;                 // +0x14DC, 0x802BA96C
     int mActionTimer;                 // +0x14E0, 0x802BA974
-    int mUnk14E4;                     // +0x14E4, 0x802BA978
-    int mUnk14E8;                     // +0x14E8, 0x802BC56C
+    int mUnk14E4;                     // +0x14E4, 0x802BA978, only set by the constructor
+    int mIsTurnSmall;                 // +0x14E8, 0x802BC56C
     int mGlowTimer;                   // +0x14EC, 0x802BA97C
-    int mUnk14F0;                     // +0x14F0, 0x802BA980
-    int mUnk14F4;                     // +0x14F4, 0x802BA984
-    atn::Vector3 mUnk14F8;            // +0x14F8, constructed at 0x802BA988
-    int mUnk1504;                     // +0x1504, 0x802BEB78
+    int mIsRolled;                    // +0x14F0, 0x802BA980: from StartRoll to StartRollEnd
+    int mRollTimer;                   // +0x14F4, 0x802BA984: frames since the last StartRoll
+    atn::Vector3 mDashDirection;      // +0x14F8, constructed at 0x802BA988
+    int mDashTimer;                   // +0x1504, 0x802BEB78: frames of the dash or the turn after it
     atn::Vector3 mMoveStart;          // +0x1508, constructed at 0x802BA990
     atn::Vector3 mMoveEnd;            // +0x1514, constructed at 0x802BA998
-    int mUnk1520;                     // +0x1520, 0x802BA9A0
-    int mUnk1524;                     // +0x1524, 0x802BA9A8
-    int mUnk1528;                     // +0x1528, 0x802BA9AC
-    atn::Vector3 mUnk152C;            // +0x152C, constructed at 0x802BA9B0
+    int mCallToggle;                  // +0x1520, 0x802BA9A0: changes with each call
+    int mPrevCallToggle;              // +0x1524, 0x802BA9A8
+    int mAttackCount;                 // +0x1528, 0x802BA9AC
+    atn::Vector3 mAttackDirection;    // +0x152C, constructed at 0x802BA9B0
     atn::ColliCapsule mCapsules[11];  // +0x1538, array built at 0x802BA9D0
-    int mUnk1900;                     // +0x1900, 0x802BA9E0
-    int mUnk1904;                     // +0x1904, 0x802BA9E8
-    int mUnk1908;                     // +0x1908, 0x802BA9EC
-    float mUnk190C;                   // +0x190C, 0x802BA9F0
-    int mUnk1910;                     // +0x1910, 0x802BA9F4
+    int mTargetSphere1;               // +0x1900, 0x802BA9E0: GetTargetPosition gives the damage sphere 1; only comes from the network
+    int mCallWait;                    // +0x1904, 0x802BA9E8
+    int mIsRaging;                    // +0x1908, 0x802BA9EC
+    float mRageColorRate;             // +0x190C, 0x802BA9F0
+    int mRageWait;                    // +0x1910, 0x802BA9F4: frames until StartRage without damage
     int mDeathStarted;                // +0x1914, 0x802BA9F8
-    int mUnk1918;                     // +0x1918, 0x802BA9FC
+    int mHateTimer;                   // +0x1918, 0x802BA9FC: 120 frames of the dash until the next change of the hate
     atn::EfpFile mUc015Efp;           // +0x191C, constructed at 0x802BAA00
     atn::MindowsScopePtr mMindows;    // +0x1928, constructed at 0x802BAA08
     int mDebugDisp;                   // +0x192C, debug label "DebugDisp"
-    float mUnk1930;                   // +0x1930, 0x802BAA28
+    float mUnk1930;                   // +0x1930, 0x802BAA28, only set by the constructor
     // +0x1934: tail padding or an unused member
 };
 

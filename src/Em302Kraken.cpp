@@ -88,9 +88,9 @@ inline void Em302Kraken::SetState(int state) {
 inline void Em302Kraken::SetEnable(int enable) {
     mAIData.mBattleMode = enable;
     if (enable) {
-        mUnk54C &= ~0x2000;
+        mCharaFlags &= ~0x2000;
     } else {
-        mUnk54C |= 0x2000;
+        mCharaFlags |= 0x2000;
     }
 }
 
@@ -175,7 +175,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point)
       mAttackCount(0),
       mSinceAttackTimer(0),
       mUnk14D8(10),
-      mUnk14DC(-1),
+      mCallKind(-1),
       mShadesSkillId(1104),
       mAbsorbRate(0.5f),
       mAbsorbHeadPosition(0.0f, 0.0f, 0.0f),
@@ -383,10 +383,10 @@ void Em302Kraken::LoopExecute() {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
         if (player->mAttractHate &&
             !(player->mCtrlMode == CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CTRL_SUB_CAUGHT)) {
-            mUnk1454 = 0;
+            mTargetMode = 0;
             mTarget = player;
         } else {
-            mUnk1454 = 1;
+            mTargetMode = 1;
             mTarget = mAIData.mTarget;
         }
         mAIData.mTarget = mTarget;
@@ -493,22 +493,22 @@ void Em302Kraken::LoopExecute() {
     UpdatePosition();
     UpdateStatus();
     Update();
-    mUnk16A0 -= 0.1f;
-    if (mUnk16A0 < 0.0f) {
-        mUnk16A0 = 0.0f;
+    mRainRate -= 0.1f;
+    if (mRainRate < 0.0f) {
+        mRainRate = 0.0f;
     }
     if (!IsUnkI()) {
         CharaTask* player = PlayerManager::instance_->GetCharaTop();
         if (mActionMode == ACTION_MODE_LASER && mActionTimer > 45) {
-            mUnk16A0 += 0.5f;
+            mRainRate += 0.5f;
         }
         for (unsigned int i = 0; i < mFootChara.size(); i++) {
-            mUnk16A0 += mFootChara[i]->GetCameraShake();
+            mRainRate += mFootChara[i]->GetCameraShake();
         }
-        mUnk16A0 = MIN(mUnk16A0, 1.0f);
+        mRainRate = MIN(mRainRate, 1.0f);
         atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
         effect.mEnabled = 1;
-        effect.mRate = mUnk16A0;
+        effect.mRate = mRainRate;
         effect.mWarp = 5.0f;
         if (player->GetInertia() > 1.0f) {
             effect.mRate += 0.1f;
@@ -681,11 +681,11 @@ void Em302Kraken::UpdatePhase() {
         break;
     case 2:
         if (mBattleStateTimer == 0) {
-            int no = mUnk14DC + 1;
+            int no = mCallKind + 1;
             if (no >= 1) {
                 no = 0;
             }
-            mUnk14DC = no;
+            mCallKind = no;
             StartReinforce();
             StartDisappear();
         }
@@ -841,7 +841,7 @@ void Em302Kraken::UpdateCallEnemies() {
     if (mActionTimer > 60) {
         ReviveReinforcements(3.0f * (1.0f - mStatus.mHP / mStatus.mBaseParam.mMaxHP));
         int count = 1;
-        switch (mUnk14DC) {
+        switch (mCallKind) {
         case 2:
             count = 3;
             break;
@@ -852,7 +852,7 @@ void Em302Kraken::UpdateCallEnemies() {
             count = 1;
             break;
         }
-        GivePlayersCondition(mUnk14DC, count);
+        GivePlayersCondition(mCallKind, count);
         EndAction();
     }
 }
@@ -956,7 +956,7 @@ void Em302Kraken::UpdateThrustDamage() {
 
 void Em302Kraken::ControlDead() {
     if (mModel.GetMotionFrame(0) <= 0.0f) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         NotifyDefeat();
         mDeadDone = 1;
@@ -1079,7 +1079,7 @@ void Em302Kraken::StartDeath() {
     }
     atn::RenderConfig::Rain effect = atn::RenderConfig::instance_->mRain;
     effect.mEnabled = 0;
-    effect.mRate = mUnk16A0;
+    effect.mRate = mRainRate;
     atn::RenderConfig::instance_->mRain = effect;
     atn::SE::Play("SE_EM302_020", 1.0f, 0, -1);
     AddDefeatExp();

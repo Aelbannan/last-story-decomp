@@ -53,37 +53,37 @@ public:
         mModel.mMotionSets[0].mWeight = 1.0f;
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x13F, 0.0f, 1, 0, 0.1f, 1);
-        mUnk1570 = 30;
+        mRushWait = 30;
         mDashTarget = target;
     }
 
-    unsigned char mUnk14B0[0x10];   // +0x14B0, unknown
-    float mUnk14C0;                 // +0x14C0, 0x8031EBC0
+    unsigned char mUnk14B0[0x10];   // +0x14B0, never used
+    float mUnk14C0;                 // +0x14C0, 0x8031EBC0, only set by the constructor
     float mBodyTurn;                // +0x14C4, 0x8031EBC4
-    float mUnk14C8;                 // +0x14C8, 0x8031EBC8
-    unsigned char mUnk14CC[0x28];   // +0x14CC, unknown
-    float mUnk14F4;                 // +0x14F4, 0x8031EC04
-    float mUnk14F8;                 // +0x14F8, 0x8031EC08
-    float mUnk14FC;                 // +0x14FC, 0x8031EC0C
-    float mUnk1500;                 // +0x1500, 0x8031EC10
-    float mUnk1504;                 // +0x1504, 0x8031EC14
-    int mUnk1508;                   // +0x1508, 0x8031EC18
-    int mUnk150C;                   // +0x150C, 0x8031EC1C
-    int mUnk1510;                   // +0x1510, 0x8031EC20
-    int mUnk1514;                   // +0x1514, 0x8031EC24
-    float mUnk1518;                 // +0x1518, 0x8031EC28
-    float mUnk151C;                 // +0x151C, 0x8031EC2C
-    float mUnk1520;                 // +0x1520, 0x8031EC30
-    float mUnk1524;                 // +0x1524, 0x8031EC34
-    float mUnk1528;                 // +0x1528, 0x8031EC38
-    float mUnk152C;                 // +0x152C, 0x8031EC3C
-    unsigned char mUnk1530[0x2C];   // +0x1530, unknown
-    int mUnk155C;                   // +0x155C, 0x8031EBCC
+    float mUnk14C8;                 // +0x14C8, 0x8031EBC8, only set by the constructor
+    unsigned char mUnk14CC[0x28];   // +0x14CC, never used
+    float mUnk14F4;                 // +0x14F4, 0x8031EC04, only cleared
+    float mUnk14F8;                 // +0x14F8, 0x8031EC08, only cleared
+    float mPointDistance;           // +0x14FC, 0x8031EC0C
+    float mUnk1500;                 // +0x1500, 0x8031EC10, only cleared
+    float mUnk1504;                 // +0x1504, 0x8031EC14, only cleared
+    int mUnk1508;                   // +0x1508, 0x8031EC18, never read
+    int mUnk150C;                   // +0x150C, 0x8031EC1C, never read
+    int mUnk1510;                   // +0x1510, 0x8031EC20, only cleared
+    int mUnk1514;                   // +0x1514, 0x8031EC24, only cleared
+    float mUnk1518;                 // +0x1518, 0x8031EC28, never read
+    float mUnk151C;                 // +0x151C, 0x8031EC2C, never read
+    float mUnk1520;                 // +0x1520, 0x8031EC30, never read
+    float mAttackDistance;          // +0x1524, 0x8031EC34
+    float mRushDistance;            // +0x1528, 0x8031EC38
+    float mUnk152C;                 // +0x152C, 0x8031EC3C, never read
+    unsigned char mUnk1530[0x2C];   // +0x1530, never used
+    int mBlinkFrame;                // +0x155C, 0x8031EBCC
     int mAttackWaitTimer;           // +0x1560, 0x8031EBD0
     int mAttackTimer;               // +0x1564, 0x8031EBD4
     int mMovePointId;               // +0x1568, 0x8031EBD8
-    unsigned int mUnk156C;          // +0x156C, 0x8031EBDC, bit flags
-    int mUnk1570;                   // +0x1570, 0x8031FED4
+    unsigned int mPrevAttractHate;  // +0x156C, 0x8031EBDC, bit flags
+    int mRushWait;                  // +0x1570, 0x8031FED4
     CharaTask* mDashTarget;         // +0x1574, 0x80320940
     float mDashDistance;            // +0x1578, 0x803228DC
     atn::Vector3 mDashDirection;    // +0x157C, 0x80322870

@@ -135,7 +135,7 @@ int ControlAttackBase::GetHitNum() {
 
 int ControlAttackBase::GetHitEffectNo() {
     if (GetHitTimes() != 0) {
-        return mHitTimes->mUnk28[GetHitIndex()];
+        return mHitTimes->mHitEffectNos[GetHitIndex()];
     }
     return 0;
 }
@@ -143,12 +143,12 @@ int ControlAttackBase::GetHitEffectNo() {
 int ControlAttackBase::GetDamageMotionNo(int a) {
     if (a != 0) {
         if (GetHitTimes() != 0) {
-            return mHitTimes->mUnk48[GetHitIndex()];
+            return mHitTimes->mDamageMotionNos2[GetHitIndex()];
         }
         return -1;
     }
     if (GetHitTimes() != 0) {
-        return mHitTimes->mUnk38[GetHitIndex()];
+        return mHitTimes->mDamageMotionNos[GetHitIndex()];
     }
     return -1;
 }

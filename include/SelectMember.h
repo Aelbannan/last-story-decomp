@@ -16,10 +16,10 @@ class D2A_TaskInstanceBase;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class SelectMember : public atn::Task {
 public:
-    // sizeof 0x8.
-    struct Unk70 {
-        Unk70() : mPlayerType(0), mIsSelected(0), mIsFixed(0) {}
-        Unk70(int playerType, unsigned char isSelected, unsigned char isFixed) : mPlayerType(playerType), mIsSelected(isSelected), mIsFixed(isFixed) {}
+    // sizeof 0x8. The type name is descriptive.
+    struct Member {
+        Member() : mPlayerType(0), mIsSelected(0), mIsFixed(0) {}
+        Member(int playerType, unsigned char isSelected, unsigned char isFixed) : mPlayerType(playerType), mIsSelected(isSelected), mIsFixed(isFixed) {}
 
         int mPlayerType;       // +0x00, 0x80571724: type of the player
         unsigned char mIsSelected;  // +0x04, 0x80571704: the member is chosen
@@ -44,7 +44,7 @@ public:
     atn::D2A_Task* mSelectBase;                   // +0x48, /data/d2anime/member_select_base.d2a
     atn::D2A_TaskInstanceBase<32, 8>* mSelectList[7];  // +0x4C, loop to 7 at 0x80571798: file member_select_list.d2a
     atn::D2A_Task* mSelectInfo;                   // +0x68, /data/d2anime/member_select_info.d2a
-    atn::static_vector<Unk70, 7> mMembers;        // +0x6C, count and elements of 0x8 bytes: the members
+    atn::static_vector<Member, 7> mMembers;       // +0x6C, count and elements of 0x8 bytes: the members
     int mMemberMax;                               // +0xA8, 0x805717D8: variable "memberMax"
     int mCursor;                                  // +0xAC, 0x80571744: cursor
     int mIsDecided;                               // +0xB0, 0x80571750
@@ -53,8 +53,8 @@ public:
     int mState;                                   // +0xBC, 0x805717E0: state
     int mLastState;                               // +0xC0, 0x80571C88: the state before
     int mInfoCursor;                              // +0xC4, 0x80571760: cursor of mSelectInfo
-    int mUnkC8;                                   // +0xC8, 0x80571764
-    unsigned char mUnkCC[0x4];                    // +0xCC, unknown
+    int mUnkC8;                                   // +0xC8, 0x80571764, only set by the constructor
+    unsigned char mUnkCC[0x4];                    // +0xCC, never used
 };
 
 #endif  // SELECTMEMBER_H

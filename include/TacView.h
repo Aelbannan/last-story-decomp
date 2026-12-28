@@ -30,9 +30,9 @@ class D2A_TaskInstance;
 // The names of the members are descriptive, unless a comment says something else.
 class TacView : public atn::Task {
 public:
-    // Selected target, sizeof 0xC. The type name is unknown.
-    struct Unk48 {
-        Unk48() : mType(2), mChara(0), mSkillEffect(0) {}
+    // Selected target, sizeof 0xC. The type name is descriptive.
+    struct Target {
+        Target() : mType(2), mChara(0), mSkillEffect(0) {}
 
         void Clear() {  // inlined at every use, descriptive
             mType = 2;
@@ -49,7 +49,7 @@ public:
         SkillEffect* GetSkillEffect() const { return mSkillEffect; }  // inlined in 0x805AA950, descriptive
         atn::Vector3 GetPosition() const;  // 0x805AE13C, name descriptive: its position
         // Inlined in 0x805AA950.
-        bool operator==(const Unk48& other) const {
+        bool operator==(const Target& other) const {
             if (mType == 0 && other.mType == 0) {
                 return mChara == other.mChara;
             }
@@ -64,9 +64,9 @@ public:
         SkillEffect* mSkillEffect;  // +0x08
     };
 
-    // Command for a character, sizeof 0x98. The arrays have one element for each of the four directions.
-    struct UnkF0 {
-        UnkF0() { Init(); }  // 0x805A7580
+    // Command for a character, sizeof 0x98. The arrays have one element for each of the four directions. The type name is descriptive.
+    struct Command {
+        Command() { Init(); }  // 0x805A7580
 
         void Init();  // 0x805AE18C, name descriptive: sets the initial values
 
@@ -86,19 +86,19 @@ public:
         int mKinds[4];                // +0x64, kind of the command: a number of 0x80219344 or, from 6 on, a common one
         int mSkillPackNos[4];         // +0x74, index in CharaStatus::mSkillPacks
         int mIconOn[4];               // +0x84, number of the icon, layout variable "iconOn"
-        int mUnk94;                   // +0x94
+        int mCanStart;                // +0x94
     };
 
-    // Target that can be selected and the next one in each of the eight directions, sizeof 0x2C.
-    struct UnkA8C : public Unk48 {
-        UnkA8C() { memset(this, 0, sizeof(*this)); }  // 0x805A7604
+    // Target that can be selected and the next one in each of the eight directions, sizeof 0x2C. The type name is descriptive.
+    struct TargetNode : public Target {
+        TargetNode() { memset(this, 0, sizeof(*this)); }  // 0x805A7604
 
-        UnkA8C* mNext[8];  // +0x0C
+        TargetNode* mNext[8];  // +0x0C
     };
 
-    // Layouts, sizeof 0x24.
-    struct Unk15B0 {
-        Unk15B0() { memset(this, 0, sizeof(*this)); }
+    // Layouts, sizeof 0x24. The type name is descriptive.
+    struct CommandLayout {
+        CommandLayout() { memset(this, 0, sizeof(*this)); }
 
         void SetSelected(atn::D2A_TaskInstance* arrow) {  // inlined, descriptive
             mSelected = arrow;
@@ -113,10 +113,10 @@ public:
         int mTimer;                                     // +0x20, 0 to 15
     };
 
-    // Command that is carried out, sizeof 0xC.
-    struct Unk1600 {
-        Unk1600() : mChara(0), mSkill(0), mFlags(0) {}
-        Unk1600(const CharaTask* chara, const db::Skill* skill, unsigned int flags)
+    // Command that is carried out, sizeof 0xC. The type name is descriptive.
+    struct ActiveCommand {
+        ActiveCommand() : mChara(0), mSkill(0), mFlags(0) {}
+        ActiveCommand(const CharaTask* chara, const db::Skill* skill, unsigned int flags)
             : mChara(chara), mSkill(skill), mFlags(flags) {}
 
         const CharaTask* mChara;   // +0x00
@@ -124,13 +124,13 @@ public:
         unsigned int mFlags;       // +0x08, 1 = new, 2 = started, 4 = to be removed
     };
 
-    // Area that is selected, sizeof 0x24, written as a whole at 0x801A3A10. Names unknown.
-    struct Unk15D8 {
-        Unk15D8()
-            : mKind(0), mPosition(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mUnk14(false), mUnk15(false) {}
+    // Area that is selected, sizeof 0x24, written as a whole at 0x801A3A10. The type name is descriptive.
+    struct Area {
+        Area()
+            : mKind(0), mPosition(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mIsFixed(false), mIsWide(false) {}
 
         // Inlined in 0x805AE038, which keeps the copy on the stack. Descriptive.
-        Unk48 GetTarget() const { return mTarget; }
+        Target GetTarget() const { return mTarget; }
 
         void Clear() {  // inlined in 0x805AA738, descriptive
             mKind = 0;
@@ -138,17 +138,17 @@ public:
             mPosition.y = 0.0f;
             mPosition.z = 0.0f;
             mRadius = -1.0f;
-            mUnk14 = false;
-            mUnk15 = false;
+            mIsFixed = false;
+            mIsWide = false;
             mTarget.Clear();
         }
 
         int mKind;               // +0x00, 1 = an area is selected, 2 = an enemy (0x805A9EA0)
         atn::Vector3 mPosition;  // +0x04, position (0x805A9C1C)
         float mRadius;           // +0x10, radius
-        bool mUnk14;             // +0x14, 0x805A7290
-        bool mUnk15;             // +0x15, 0x805A7294
-        Unk48 mTarget;           // +0x18, area below the pointer (0x805AE038)
+        bool mIsFixed;           // +0x14, 0x805A7290: the place cannot be chosen
+        bool mIsWide;            // +0x15, 0x805A7294: the camera can be further away
+        Target mTarget;          // +0x18, area below the pointer (0x805AE038)
     };
 
     static TacView* SetTask(atn::Task* parent);  // 0x805A70F4, the name follows ChaseManager
@@ -186,14 +186,14 @@ public:
     void SetAreaTarget(SkillEffect* effect);  // 0x805AE038, name descriptive: stores the area below the pointer
 
     static TacView* GetInstance();                          // 0x803D7184, weak; the name is descriptive
-    const Unk48& GetTarget() const { return mTarget; }
-    bool IsUnk1598() const { return mIsMoved != 0 || mArea.mUnk14; }  // inlined in 0x803DAB4C, descriptive
-    int IsOpen() const { return mIsOpen; }            // 0x803D718C, weak
-    const Unk15D8& GetArea() const { return mArea; }  // 0x803D7194, weak
+    const Target& GetTarget() const { return mTarget; }
+    bool IsUnk1598() const { return mIsMoved != 0 || mArea.mIsFixed; }  // inlined in 0x803DAB4C, descriptive
+    int IsOpen() const { return mIsOpen; }         // 0x803D718C, weak
+    const Area& GetArea() const { return mArea; }  // 0x803D7194, weak
 
     // Both are inlined in 0x80390A88, the names are descriptive.
     BattleCharaTask* GetAreaChara() const { return mAreaChara; }
-    int IsUnk15A8() const { return mArea.mKind == 1 && mUnk15A8 > 0; }
+    int IsAreaCameraMoving() const { return mArea.mKind == 1 && mCameraMoveRest > 0; }
 
 private:
     // The next functions are inlined at every use, their names are descriptive.
@@ -214,7 +214,7 @@ private:
     void SelectTarget(const CharaTask* chara) {
         mTarget.Clear();
         for (unsigned int i = 0; i < mTargets.size(); i++) {
-            const UnkA8C& target = mTargets[i];
+            const TargetNode& target = mTargets[i];
             if (target.mType == 0 && target.mChara == chara) {
                 mTarget = target;
                 break;
@@ -234,34 +234,34 @@ private:
     // Inlined in 0x805A7820, descriptive.
     int GetCloseFrame() const { return mCloseFrame; }
     // Conditions that end the selection of an area with the different settings of the controller.
-    bool IsAreaReleased() const { return !mArea.mUnk14 && !Config::instance_->mKeyInput.On(9); }
-    bool IsAreaPressed() const { return mArea.mUnk14 && Config::instance_->mKeyInput.Press(0); }
-    bool IsAreaMoved() const { return mIsMoved != 0 || mArea.mUnk14; }
+    bool IsAreaReleased() const { return !mArea.mIsFixed && !Config::instance_->mKeyInput.On(9); }
+    bool IsAreaPressed() const { return mArea.mIsFixed && Config::instance_->mKeyInput.Press(0); }
+    bool IsAreaMoved() const { return mIsMoved != 0 || mArea.mIsFixed; }
     void CancelCommand(BattleCharaTask* chara);
 
 public:
-    Unk48 mTarget;                                    // +0x48
-    UnkF0 mCommand;                                   // +0x54, current command
-    atn::static_vector<UnkF0, 16> mCommands;          // +0xEC
-    int mIsOpen;                                      // +0xA70, is the view open
-    int mIsReleaseWaited;                             // +0xA74, wait until the directions are released
-    int mMode;                                        // +0xA78, 0 command, 1 target, 4 area, 5 confirmation, 6 none
-    int mCloseFrame;                                  // +0xA7C, frames until the view is closed
-    int mSelectWaitFrame;                             // +0xA80, frames until the next target can be selected
-    int mStepWaitFrame;                               // +0xA84, frames until the next step
-    atn::static_vector<UnkA8C, 64> mTargets;          // +0xA88
-    int mCharaIndex;                                  // +0x158C, index of the character in mTargets
-    int mLineMode;                                    // +0x1590, 0 or 1, changed by a button
-    int mUnk1594;                                     // +0x1594, 0x805A724C
-    int mIsMoved;                                     // +0x1598, 0x805A7250: the camera has been moved
-    atn::Vector3 mLastCameraPosition;                 // +0x159C, 0x805A7A48: goal of the camera before an area was chosen
-    int mUnk15A8;                                     // +0x15A8, 0x805A7254
-    BattleCharaTask* mAreaChara;                      // +0x15AC, 0x805A7258: character around which the area was chosen
-    Unk15B0 mLayout;                                  // +0x15B0
-    bool mUnk15D4;                                    // +0x15D4, 0x805A7278
-    Unk15D8 mArea;                                    // +0x15D8, area that the command needs
-    atn::static_vector<Unk1600, 16> mActiveCommands;  // +0x15FC, commands that are running
-    atn::SoundHandle mMoveSe;                         // +0x16C0, constructed at 0x805A73A8: sound while the camera moves
+    Target mTarget;                                         // +0x48
+    Command mCommand;                                       // +0x54, current command
+    atn::static_vector<Command, 16> mCommands;              // +0xEC
+    int mIsOpen;                                            // +0xA70, is the view open
+    int mIsReleaseWaited;                                   // +0xA74, wait until the directions are released
+    int mMode;                                              // +0xA78, 0 command, 1 target, 4 area, 5 confirmation, 6 none
+    int mCloseFrame;                                        // +0xA7C, frames until the view is closed
+    int mSelectWaitFrame;                                   // +0xA80, frames until the next target can be selected
+    int mStepWaitFrame;                                     // +0xA84, frames until the next step
+    atn::static_vector<TargetNode, 64> mTargets;            // +0xA88
+    int mCharaIndex;                                        // +0x158C, index of the character in mTargets
+    int mLineMode;                                          // +0x1590, 0 or 1, changed by a button
+    int mUnk1594;                                           // +0x1594, 0x805A724C, never read
+    int mIsMoved;                                           // +0x1598, 0x805A7250: the camera has been moved
+    atn::Vector3 mLastCameraPosition;                       // +0x159C, 0x805A7A48: goal of the camera before an area was chosen
+    int mCameraMoveRest;                                    // +0x15A8, 0x805A7254: above 0 while the camera moves to the area
+    BattleCharaTask* mAreaChara;                            // +0x15AC, 0x805A7258: character around which the area was chosen
+    CommandLayout mLayout;                                  // +0x15B0
+    bool mUnk15D4;                                          // +0x15D4, 0x805A7278, never read
+    Area mArea;                                             // +0x15D8, area that the command needs
+    atn::static_vector<ActiveCommand, 16> mActiveCommands;  // +0x15FC, commands that are running
+    atn::SoundHandle mMoveSe;                               // +0x16C0, constructed at 0x805A73A8: sound while the camera moves
 };
 
 extern TacView* gTacView;      // the running task, null outside of battles

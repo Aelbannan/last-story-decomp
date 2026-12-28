@@ -88,10 +88,10 @@ public:
     void NextTacklePoint();
 
     CharaTask* mTarget;                      // +0x14D4, the target
-    unsigned char mUnk14D8[0x4];             // +0x14D8, unknown
+    unsigned char mUnk14D8[0x4];             // +0x14D8, never used
     int mActionState;                        // +0x14DC, step of the action
     int mActionTimer;                        // +0x14E0, frames since the start of the action
-    int mUnk14E4;                            // +0x14E4, 1, 3 after half of the maximum HP
+    int mHalfHPState;                        // +0x14E4, 1, 3 after half of the maximum HP was lost
     int mAttackCount;                        // +0x14E8, number of bites and presses
     int mDamageSum;                          // +0x14EC, sum of the damage
     int mFirstTacklePointIndex;              // +0x14F0, first index in mTacklePoint
@@ -116,12 +116,12 @@ public:
     atn::Vector3 mHomePosition;              // +0x15D4, position of the first spin point
     float mMoveDistMax;                      // +0x15E0, "MoveDistMax"
     atn::Vector3 mGoalPosition;              // +0x15E4, destination
-    int mUnk15F0;                            // +0x15F0, argument of 0x802B6AF8
-    int mUnk15F4;                            // +0x15F4, 0x802B6C38
+    int mUnk15F0;                            // +0x15F0, argument of 0x802B6AF8, never read
+    int mUnk15F4;                            // +0x15F4, 0x802B6C38, only cleared
     int mAfterSpinTimer;                     // +0x15F8, frames since the last spin
     float mTurnFrame;                        // +0x15FC, frames left to turn, 2 degrees each
     int mTurnPositive;                       // +0x1600, sign of the turn
-    int mUnk1604;                            // +0x1604, 0x802B24B4
+    int mUnk1604;                            // +0x1604, 0x802B24B4, only set by the constructor
     int mSecondHalfMusic;                    // +0x1608, is the music of the second half playing
     atn::Color mColor[6];                    // +0x160C, colors of the materials
     const db::Skill* mTackleID;              // +0x166C, "TackleID"

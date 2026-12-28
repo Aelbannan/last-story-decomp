@@ -101,15 +101,15 @@ public:
     }
 
     int mPhase;                               // +0x14D4, debug label "Phase"
-    int mUnk14D8;                             // +0x14D8, 0x80357A20
+    int mLastSetMode;                         // +0x14D8, 0x80357A20: last argument of SetActionMode
     int mLastCtrlMode;                        // +0x14DC, 0x80355A74
     int mStance;                              // +0x14E0, 0x80355A78
     int mNextStance;                          // +0x14E4, 0x80355A7C
     float mStanceTimer;                       // +0x14E8, 0x80355A80
     CharaTask* mTarget;                       // +0x14EC, target of the current action, 0x80356858
-    float mUnk14F0;                           // +0x14F0, 0x80355A84
-    float mUnk14F4;                           // +0x14F4, 0x80355A88
-    float mUnk14F8;                           // +0x14F8, 0x80355A8C
+    float mUnk14F0;                           // +0x14F0, 0x80355A84, only set by the constructor
+    float mUnk14F4;                           // +0x14F4, 0x80355A88, only set by the constructor
+    float mUnk14F8;                           // +0x14F8, 0x80355A8C, only set by the constructor
     float mAttackDistance;                    // +0x14FC, debug label "AttackDistance"
     atn::Vector3 mMoveEnd;                    // +0x1500, end of the attack after a warp, 0x8035A804
     atn::Vector3 mMoveStart;                  // +0x150C, start of the attack after a warp, 0x8035A8B4
@@ -122,12 +122,12 @@ public:
     float mWarpAngleMax;                      // +0x1530, 0x80355AAC
     atn::Vector3 mWarpPosition;               // +0x1534, 0x8035784C
     int mCounterWaitFrame;                    // +0x1540, 0x80355AB0
-    bool mUnk1544;                            // +0x1544, 0x80355AB4
-    bool mUnk1545;                            // +0x1545, 0x80355AB8
-    float mUnk1548;                           // +0x1548, 0x80355ABC
-    int mUnk154C;                             // +0x154C, 0x80355AC0
-    int mUnk1550;                             // +0x1550, 0x80355AC4
-    int mUnk1554;                             // +0x1554, 0x80355AC8
+    bool mIsCountering;                       // +0x1544, 0x80355AB4
+    bool mTurnsAtGetUp;                       // +0x1545, 0x80355AB8
+    float mUnk1548;                           // +0x1548, 0x80355ABC, only set by the constructor
+    int mAttackChanceTimer;                   // +0x154C, 0x80355AC0
+    int mDamagedTimer;                        // +0x1550, 0x80355AC4: only counted
+    int mStanceHitCount;                      // +0x1554, 0x80355AC8
     float mBackstepDistance;                  // +0x1558, 0x80355ACC
     const db::Skill* mNormalAttack;           // +0x155C, 0x80355AD0
     const db::Skill* mCrossAttack;            // +0x1560, 0x80355AD4

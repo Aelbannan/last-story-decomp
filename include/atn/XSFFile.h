@@ -48,7 +48,7 @@ public:
     ~XSFFile();                      // 0x805BEB18
 
     char* mBuffer;            // +0x00
-    char* mUnk04;             // +0x04: the same pointer
+    char* mUnk04;             // +0x04: the same pointer, only set by the constructor
     int mIsValid;             // +0x08
     int mIsSwapped;           // +0x0C: the file has the other byte order; only the heads of the blocks are changed
     XSFNode mRoot;    // +0x10

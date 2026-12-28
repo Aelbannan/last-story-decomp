@@ -30,7 +30,7 @@ public:
 private:
     const gs::GimmickPoint* mPoint;  // +0xF4
     int mShootTimer;                 // +0xF8
-    unsigned char mUnkFC[4];         // +0xFC, unknown
+    unsigned char mUnkFC[4];         // +0xFC, never used
 };
 
 }  // namespace gmk

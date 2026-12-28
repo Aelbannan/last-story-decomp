@@ -541,7 +541,7 @@ void CharaPointMove::SetTargetAngle(CharaTask* target, const atn::Vector3& posit
 }
 
 bool CharaPointMove::CanGoStraight() const {
-    if (Config::instance_->mUnk060 == 0) {
+    if (Config::instance_->mEnableGoStraight == 0) {
         return false;
     }
     if (HasFlag(2) || HasFlag(4)) {

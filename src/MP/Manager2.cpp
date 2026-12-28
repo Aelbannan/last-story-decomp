@@ -137,9 +137,9 @@ struct MotionPacket {
     unsigned short mFrame;        // +0x02, 63 steps for one frame
     unsigned char mBlend;         // +0x04, 255 for 1.0
     unsigned char mBlendSpeed;    // +0x05
-    unsigned char mUnk06;         // +0x06
+    unsigned char mWeight;        // +0x06
     unsigned char mLoop : 1;      // +0x07
-    unsigned char mUnk07_7F : 7;
+    unsigned char mUnk07_7F : 7;  // never used
     signed char mSpeed;           // +0x08, 127 for 10.0
 };
 
@@ -147,19 +147,19 @@ struct MotionPacket {
 struct CharaPacket {
     int mArms;                         // +0x00
     unsigned short mCtrlMode;          // +0x04
-    unsigned short mUnk06;             // +0x06
-    unsigned short mUnk08;             // +0x08
-    unsigned short mUnk0A;             // +0x0A
+    unsigned short mCtrlModeSub;       // +0x06
+    unsigned short mChantFrame;        // +0x08
+    unsigned short mChantTime;         // +0x0A
     int mSkill;                        // +0x0C
     TargetId mTarget;                  // +0x10
-    unsigned char mUnk12_80 : 1;       // +0x12
-    unsigned char mUnk12_40 : 1;
-    unsigned char mUnk12_20 : 1;
-    unsigned char mUnk12_10 : 1;
-    unsigned char mUnk12_08 : 1;
-    unsigned char mUnk12_04 : 1;
+    unsigned char mGuard : 1;          // +0x12
+    unsigned char mCrouch : 1;
+    unsigned char mHide : 1;
+    unsigned char mSurrounded : 1;
+    unsigned char mHasChanted : 1;
+    unsigned char mTransparent : 1;
     unsigned char mUnk12_02 : 1;
-    unsigned char mUnk12_01 : 1;
+    unsigned char mHasHideSide : 1;
     unsigned char mCondition80000 : 1;    // +0x13, one bit of CharaStatus::mCondition each
     unsigned char mCondition4 : 1;
     unsigned char mCondition2000000 : 1;
@@ -201,7 +201,7 @@ void fn_804CF198(const MotionPacket* packet, atn::Model* model, int set) {
     model->SetMotionSpeed(set, speed);
     model->SetMotionBlend(set, packet->mBlend / 255.0f);
     model->mMotionSets[set].mBlendSpeed = packet->mBlendSpeed / 255.0f;
-    model->SetMotionWeight(set, packet->mUnk06 / 255.0f);
+    model->SetMotionWeight(set, packet->mWeight / 255.0f);
 }
 
 void fn_804CF374(MotionPacket* packet, const atn::Model* model, int set) {
@@ -211,7 +211,7 @@ void fn_804CF374(MotionPacket* packet, const atn::Model* model, int set) {
     packet->mSpeed = model->GetMotionSpeed(set) * 12.7f;
     packet->mBlend = motion.mBlend * 255.0f;
     packet->mBlendSpeed = motion.mBlendSpeed * 255.0f;
-    packet->mUnk06 = model->GetMotionWeight(set) * 255.0f;
+    packet->mWeight = model->GetMotionWeight(set) * 255.0f;
     packet->mLoop = model->IsMotionLoop(set);
 }
 
@@ -231,17 +231,17 @@ int fn_804CF424(const atn::Model* model) {
 void fn_804CF468(CharaPacket* packet, const CharaTask* chara) {
     packet->mArms = chara->mArmsNo;
     packet->mCtrlMode = chara->mCtrlMode;
-    packet->mUnk06 = chara->mCtrlModeSub;
-    packet->mUnk08 = chara->IsUnkE() ? (unsigned short)chara->GetChantFrame() : 0;
-    packet->mUnk0A = chara->IsUnkE() ? (unsigned short)chara->GetChantTime() : 0;
+    packet->mCtrlModeSub = chara->mCtrlModeSub;
+    packet->mChantFrame = chara->IsUnkE() ? (unsigned short)chara->GetChantFrame() : 0;
+    packet->mChantTime = chara->IsUnkE() ? (unsigned short)chara->GetChantTime() : 0;
     packet->mSkill = chara->mSkill != 0 ? chara->mSkill->mId : 0;
-    packet->mUnk12_80 = chara->mGuard;
-    packet->mUnk12_40 = chara->mCrouch;
-    packet->mUnk12_20 = chara->mHide;
-    packet->mUnk12_10 = chara->mSurrounded;
-    packet->mUnk12_08 = chara->mUnk12AA_01;
-    packet->mUnk12_04 = chara->mUnk12AB_02;
-    packet->mUnk12_01 = chara->mHide && chara->mHideSide != 0;
+    packet->mGuard = chara->mGuard;
+    packet->mCrouch = chara->mCrouch;
+    packet->mHide = chara->mHide;
+    packet->mSurrounded = chara->mSurrounded;
+    packet->mHasChanted = chara->mHasChanted;
+    packet->mTransparent = chara->mTransparent;
+    packet->mHasHideSide = chara->mHide && chara->mHideSide != 0;
     packet->mUnk12_02 = 0;
     packet->mTarget = gManager2->GetTargetId(chara->mAIData.mTarget);
     packet->mCondition80000 = chara->mStatus.CheckCondition(CharaStatus::COND_GUARD_BREAK);
@@ -255,7 +255,7 @@ void fn_804CF468(CharaPacket* packet, const CharaTask* chara) {
 }
 
 int fn_804CF634(const CharaTask* chara) {
-    return chara->mUnk12AB_02;
+    return chara->mTransparent;
 }
 
 void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
@@ -270,25 +270,25 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
         }
     }
     chara->SetControlMode(packet->mCtrlMode);
-    chara->mCtrlModeSub = packet->mUnk06;
-    chara->SetChantFrame(packet->mUnk08);
-    chara->SetChantTime(packet->mUnk0A);
+    chara->mCtrlModeSub = packet->mCtrlModeSub;
+    chara->SetChantFrame(packet->mChantFrame);
+    chara->SetChantTime(packet->mChantTime);
     const db::Skill* skill = packet->mSkill > 0 ? db::GetSkill(packet->mSkill) : 0;
     chara->mPrevSkill = chara->mSkill;
     chara->mSkill = skill;
     if (!chara->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
-        chara->mGuard = packet->mUnk12_80 == 1;
-        chara->SetCrouch(packet->mUnk12_40 == 1);
-        chara->mHide = packet->mUnk12_20 == 1;
-        chara->mSurrounded = packet->mUnk12_10 == 1;
-        chara->mUnk12AA_01 = packet->mUnk12_08 == 1;
-        if (packet->mUnk12_04 != 1) {
+        chara->mGuard = packet->mGuard == 1;
+        chara->SetCrouch(packet->mCrouch == 1);
+        chara->mHide = packet->mHide == 1;
+        chara->mSurrounded = packet->mSurrounded == 1;
+        chara->mHasChanted = packet->mHasChanted == 1;
+        if (packet->mTransparent != 1) {
             chara->mColliCapsule.SetFlags(1);
         } else {
             chara->mColliCapsule.ClearFlags(1);
         }
         int hide = 0;
-        if (packet->mUnk12_01 == 1) {
+        if (packet->mHasHideSide == 1) {
             hide = 3;
         }
         chara->mHideSide = hide;
@@ -386,13 +386,13 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
     } else {
         chara->mColliCapsule.ClearFlags(1);
     }
-    chara->fn_8017C7F8(packet->mUnk12_04);
-    if (packet->mUnk12_04 == 1) {
-        chara->mUnk54C |= 0x2000;
+    chara->fn_8017C7F8(packet->mTransparent);
+    if (packet->mTransparent == 1) {
+        chara->mCharaFlags |= 0x2000;
     } else {
-        chara->mUnk54C &= ~0x2000;
+        chara->mCharaFlags &= ~0x2000;
     }
-    chara->mAIData.mBattleMode = packet->mUnk12_04 != 1;
+    chara->mAIData.mBattleMode = packet->mTransparent != 1;
     if (packet->mUnk12_02 && packet->mCondition20 && !chara->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
         if (chara->mBoss == 1) {
             chara->mStatus.SetCondition(CharaStatus::COND_DEAD, 0);
@@ -402,14 +402,14 @@ void fn_804CF640(const CharaPacket* packet, CharaTask* chara) {
     }
     if (MP::Manager2::Instance()->FindPlayerByChara(chara) != 0) {
         PlayerInfo* player = MP::Manager2::Instance()->FindPlayerByChara(chara);
-        if (player->mChara != 0 && ((BattleCharaTask*)player->mChara)->mUnk1454 != 1) {
+        if (player->mChara != 0 && ((BattleCharaTask*)player->mChara)->mTargetMode != 1) {
             player->mChara->mAIData.mPrevTarget = player->mChara->mAIData.mTarget;
             player->mChara->mAIData.mTarget = MP::Manager2::Instance()->GetTarget(packet->mTarget);
         }
     }
     if (MP::Manager2::Instance()->FindEntryByChara(chara) != 0) {
         ListEntry* entry = MP::Manager2::Instance()->FindEntryByChara(chara);
-        if (entry->mChara != 0 && ((BattleCharaTask*)entry->mChara)->mUnk1454 != 1) {
+        if (entry->mChara != 0 && ((BattleCharaTask*)entry->mChara)->mTargetMode != 1) {
             entry->mChara->mAIData.mPrevTarget = entry->mChara->mAIData.mTarget;
             entry->mChara->mAIData.mTarget = MP::Manager2::Instance()->GetTarget(packet->mTarget);
         }
@@ -515,22 +515,22 @@ struct ByteData : atn::net::FuncMessagePayload {
 struct LobbyData : atn::net::FuncMessagePayload {
     int mStage;                     // +0x00
     int mTimeLimit;                 // +0x04
-    unsigned char mUnk08;           // +0x08
+    unsigned char mUseHealer;       // +0x08
     PlayerSetting mSetting;         // +0x09
     PlayerFlags mFlags;             // +0x25
     unsigned char mTeams[8];        // +0x29
     signed char mCharas[8];         // +0x31
     unsigned char mPrevTeams[8];    // +0x39
-    unsigned char mUnk41;           // +0x41
+    unsigned char mUnk41;           // +0x41, never used
     int mPrevCharas[8];             // +0x42
-    short mUnk62;                   // +0x62
-    short mUnk64;                   // +0x64
+    short mUnk62;                   // +0x62, never used
+    short mLobbyTimer;              // +0x64
     unsigned char mUnk66;           // +0x66
-    unsigned char mUnk67;           // +0x67
+    unsigned char mLifeRule;        // +0x67
     unsigned char mSequence;        // +0x68
-    unsigned char mUnk69;           // +0x69
+    unsigned char mCharaRule;       // +0x69
     unsigned char mMode;            // +0x6A
-    unsigned char mUnk6B;           // +0x6B
+    unsigned char mComPlayerMax;    // +0x6B
     unsigned char mType;            // +0x6C
 };
 
@@ -571,7 +571,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     mPlayedMode = 0;
     mMode540 = GAME_MODE_PLAYER;
     mMatchGroup = 2;
-    mUnk999C = 0;
+    mIsGameStarting = 0;
     mLobbyDataSent = 0;
     mPlayerLevel = 0;
     mUnk554 = 0;
@@ -584,18 +584,18 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     mCharaSpeedInterpK = 0.95f;
     mErrorMessage = -1;
     mUnk600 = 30;
-    mUnk604 = 1;
+    mMustSetLevels = 1;
     mLastStartPoint = -1;
     mSaveLoad = 0;
     mButtonUsed = 0;
     mStickUsed = 0;
-    mUnk99F2 = 0;
+    mStickMoved = 0;
     mUnk9978[0] = 0;
     mCheatDetected = 0;
     mRetryWithoutFriends = 0;
     mRaidHelpPending = 1;
     mIsLastMinuteBgm = 0;
-    mUnk976C = 0;
+    mConnectionLost = 0;
     memset(mUnk96CC, 0, sizeof(mUnk96CC));
     memset(mUnk96EC, 0, sizeof(mUnk96EC));
     memset(mUnk970C, 0, sizeof(mUnk970C));
@@ -635,7 +635,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
     }
 
     SetConfig::instance_->mEventUI.mShowTutorial = 0;
-    mUnk99BC = 0;
+    mIsOwnDamage = 0;
     D2AMpMenu::CreateInstance(this);
     D2AMpMenu::GetInstance()->SetTaskPause(1);
     D2AMpMenuCockpit::CreateInstance(this);
@@ -724,7 +724,7 @@ bool Manager2::Query() {
     if (!atn::SE::IsLoadingBank(0) && !mMenuEfp.IsLoading() && IsChildTaskAllQueried()) {
         atn::eff::nbEffGroup(this, 0);
         gD2AMpMenu->SetTaskPause(0);
-        gD2AMpMenu->SetUnk299C2(0);
+        gD2AMpMenu->StartFadeOut(0);
         gD2ACommonDialog->SetTaskPause(0);
         mFadeColor->mStart = 0;
         return true;
@@ -754,30 +754,30 @@ struct PlayerFlagData : atn::net::FuncMessagePayload {
 struct PlayerLifeData : atn::net::FuncMessagePayload {
     unsigned char mId;      // +0x00
     unsigned char mDead;    // +0x01
-    unsigned char mUnk02;   // +0x02, CharaStatus::mLife
+    unsigned char mLife;    // +0x02, CharaStatus::mLife
 };
 
 // Message 0x1004: the rules that the host has chosen.
 struct RuleData : atn::net::FuncMessagePayload {
-    int mStage;          // +0x00
-    int mTimeLimit;      // +0x04
-    int mScoreLimit;     // +0x08
-    int mUnk0C[8];       // +0x0C
-    int mUnk2C[3];       // +0x2C
-    int mRandom;         // +0x38
+    int mStage;           // +0x00
+    int mTimeLimit;       // +0x04
+    int mScoreLimit;      // +0x08
+    int mStartPoints[8];  // +0x0C
+    int mItemIndices[3];  // +0x2C
+    int mRandom;          // +0x38
 };
 
 // Messages 0x1015 (own player) and 0x101C (computer player or enemy).
 struct StatusData : atn::net::FuncMessagePayload {
     int mHP;                       // +0x00
     unsigned short mScore;         // +0x04
-    unsigned char mUnk06;          // +0x06
-    unsigned char mUnk07;          // +0x07
+    unsigned char mDefeatNum;      // +0x06
+    unsigned char mDeathNum;       // +0x07
     unsigned char mAlive : 1;      // +0x08
     unsigned char mUnk08_40 : 1;
     unsigned char mUnk08_20 : 1;
     unsigned char mIsEntry : 1;
-    unsigned char mUnk08_0F : 4;
+    unsigned char mUnk08_0F : 4;  // never used
     unsigned char mId;             // +0x09, player or index of the enemy
 };
 
@@ -794,12 +794,12 @@ struct EnemyData : atn::net::FuncMessagePayload {
 
 // Messages 0x1017 (own player) and 0x101E (computer player or enemy).
 struct MoveData : atn::net::FuncMessagePayload {
-    atn::Vector3 mPosition;  // +0x00
-    atn::Vector3 mMove;      // +0x0C
-    HalfVector mUnk18;       // +0x18
-    HalfVector mUnk1E;       // +0x1E
-    float mAngle;            // +0x24
-    float mTurn;             // +0x28
+    atn::Vector3 mPosition;            // +0x00
+    atn::Vector3 mMove;                // +0x0C
+    HalfVector mReferenceTranslation;  // +0x18
+    HalfVector mAimDirection;          // +0x1E
+    float mAngle;                      // +0x24
+    float mTurn;                       // +0x28
 };
 struct PlayerMoveData : MoveData {
     MotionPacket mMotion;  // +0x2C
@@ -1078,7 +1078,7 @@ void Manager2::LoopExecute() {
         atn::Loader::Order()->SetNowLoading(0);
         if (ManagerMP::Instance()->GetNetThread()->GetIdle() == 1) {
             mState = STATE_WAIT_INIT;
-            SetUnk99BC(0);
+            SetOwnDamage(0);
             SetPlayStep(0);
             atn::net::UserData* list = ManagerMP::Instance()->GetUserData();
             const atn::net::UserSetting* setting = list->GetSetting();
@@ -1129,9 +1129,9 @@ void Manager2::LoopExecute() {
         break;
     }
     case STATE_OFFLINE:
-        if (D2AMpMenu::GetInstance()->GetUnkBC() == 7) {
+        if (D2AMpMenu::GetInstance()->GetState() == 7) {
             SetState(STATE_REGISTER);
-        } else if (D2AMpMenu::GetInstance()->IsUnkBC14()) {
+        } else if (D2AMpMenu::GetInstance()->IsEnd()) {
             fn_804D0304(atn::RenderConfig::Order(), atn::Color(0.0f, 0.0f, 0.0f, 1.0f));
             DeleteTask();
         }
@@ -1139,24 +1139,24 @@ void Manager2::LoopExecute() {
     case STATE_REGISTER:
         ManagerMP::Instance()->Login();
         mState = STATE_WAIT_REG;
-        mUnk976C = 0;
+        mConnectionLost = 0;
         break;
     case STATE_WAIT_REG:
         if (ManagerMP::Instance()->IsConnected() && !mWaveTableFile.IsLoading() && !mItemTableFile.IsLoading()) {
             mState = STATE_MENU;
             mLobbyLocked = 0;
-            ManagerMP::Instance()->SetUnkC(0);
+            ManagerMP::Instance()->SetJoinLocked(0);
             D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_MATCH);
         }
         break;
     case STATE_MENU:
         mLobbyLocked = 0;
-        ManagerMP::Instance()->SetUnkC(1);
+        ManagerMP::Instance()->SetJoinLocked(1);
         ManagerMP::Instance()->fn_8050A638(0);
         break;
     case STATE_WAIT_JOIN: {
         mLobbyLocked = 0;
-        ManagerMP::Instance()->SetUnkC(1);
+        ManagerMP::Instance()->SetJoinLocked(1);
         ManagerMP::Instance()->fn_8050A638(0);
         for (int i = 0; i < sizeof(mStepDone) / sizeof(mStepDone[0]); i++) {
             mStepDone[i] = 0;
@@ -1191,7 +1191,7 @@ void Manager2::LoopExecute() {
             } else {
                 mPlayers[id].mId = id;
                 mPlayers[id].mValid = 1;
-                mPlayers[id].mUnk0D0_40000000 = 1;
+                mPlayers[id].mIsOwn = 1;
                 mPlayers[id].mAnsweredMask = 0;
                 mState = STATE_LOBBY;
                 MP::Manager2::Instance()->mUnk9978[1] = PLAYER_ID_NONE;
@@ -1202,7 +1202,7 @@ void Manager2::LoopExecute() {
                         ManagerMP::Instance()->SendPlayerInfo();
                     }
                     D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_LOBBY);
-                } else if (D2AMpMenu::GetInstance()->GetUnkBC() == 12) {
+                } else if (D2AMpMenu::GetInstance()->GetState() == 12) {
                     D2AMpMenu::GetInstance()->SetState(D2AMpMenu::STATE_LOBBY);
                 }
                 mFrame = 0;
@@ -1318,10 +1318,10 @@ void Manager2::LoopExecute() {
             static unsigned char sCountdown = 0;  // 0x8087F614: the countdown runs
             int locked = mLobbyLocked;
             if (locked) {
-                ManagerMP::Instance()->SetUnkC(locked);
+                ManagerMP::Instance()->SetJoinLocked(locked);
                 ManagerMP::Instance()->fn_8050A638(mLobbyLocked);
             } else {
-                ManagerMP::Instance()->SetUnkC(1);
+                ManagerMP::Instance()->SetJoinLocked(1);
                 ManagerMP::Instance()->fn_8050A638(0);
             }
             if (mLobbyTimer > 0) {
@@ -1465,7 +1465,7 @@ void Manager2::LoopExecute() {
                 PlayerInfo* player = &mPlayers[i];
                 if (player->mValid == 1) {
                     SetStartPosition(player->mChara, 1, 0);
-                    if (player->mEquip.mEquip0.mUnk04_8000) {
+                    if (player->mEquip.mEquip0.mHasColors) {
                         if (GetMode() != GAME_MODE_RAID && player->mChara->GetParam() != 0) {
                             for (int j = 0; j < 4; j++) {
                                 if (player->mChara->GetParam()->mArmsNumbers[j] > 0) {
@@ -1481,7 +1481,7 @@ void Manager2::LoopExecute() {
                                 }
                             }
                         }
-                        player->mChara->GetStatus()->SetArmorEffect(player->mEquip.mEquip0.mUnk04_3FC0);
+                        player->mChara->GetStatus()->SetArmorEffect(player->mEquip.mEquip0.mArmorEffect);
                     }
                 }
             }
@@ -1590,7 +1590,7 @@ void Manager2::LoopExecute() {
             if (player->mValid == 1 && player->mChara != 0) {
                 int power = fn_804D6424();
                 player->mChara->GetStatus()->mLife = power;
-                if (mUnk604 != 0) {
+                if (mMustSetLevels != 0) {
                     int level = player->mChara->GetStatus()->mBaseParam.mLv;
                     if (mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM || mMode540 == GAME_MODE_RAID) {
                         if (mMode540 == GAME_MODE_RAID) {
@@ -1603,10 +1603,10 @@ void Manager2::LoopExecute() {
                     const atn::net::Manager::Player* console =
                         ManagerMP::Instance()->GetPlayer(player->mId);
                     if (console != 0 && !IsComPlayerIndex(i)) {
-                        player->mUnk004 = *player->mChara->GetIdTable();
-                        player->mUnk004.mName = console->mName;
-                        player->mUnk004.mShortName = console->mName;
-                        player->mChara->SetIdTable(&player->mUnk004);
+                        player->mIdTable = *player->mChara->GetIdTable();
+                        player->mIdTable.mName = console->mName;
+                        player->mIdTable.mShortName = console->mName;
+                        player->mChara->SetIdTable(&player->mIdTable);
                     }
                     const CharaParam* own = player->mChara->GetParam();
                     if (own != 0 && own->mGrowthCurveId >= 0) {
@@ -1632,7 +1632,7 @@ void Manager2::LoopExecute() {
                 }
                 player->mChara->GetAIData()->mBattleMode = 1;
                 player->mChara->GetAIData()->mAreaID = 0;
-                ((BattleCharaTask*)player->mChara)->SetUnk14A8_04(0);
+                ((BattleCharaTask*)player->mChara)->SetShowHateLine(0);
                 player->mChara->SetTeam(player->mTeam);
                 if (player->mSetting.mChara == 12 || player->mSetting.mChara == 21) {
                     GameScene* scene = mGameTask->GetScene();
@@ -1681,7 +1681,7 @@ void Manager2::LoopExecute() {
                 }
             }
         }
-        mUnk604 = 0;
+        mMustSetLevels = 0;
         mRule.mIsDecided = 0;
         mClockSynced = 0;
         RemoveLeftPlayers();
@@ -1784,7 +1784,7 @@ void Manager2::LoopExecute() {
                             data->mScores[i] = 0;
                         }
                     }
-                    data->mResult = mResult.mUnk00;
+                    data->mResult = mResult.mResult;
                     ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1043, data, 1);
                     ManagerMP::Instance()->GetPacketPack()->Flush(-1, 1);
                     SetPlayStep(3);
@@ -1793,17 +1793,17 @@ void Manager2::LoopExecute() {
             break;
         case 3:
             ManagerMP::Instance()->GetUserData()->fn_8050F8C8(0);
-            mUnk997C = 0;
+            mMustMakeResult = 0;
             mResultPrepared = 0;
             if (mMode540 == GAME_MODE_PLAYER || mMode540 == GAME_MODE_TEAM) {
-                mUnk997C = 1;
+                mMustMakeResult = 1;
                 SetPlayStep(4);
-                D2AMpMenuResult::GetInstance()->SetUnk104(1);
+                D2AMpMenuResult::GetInstance()->SetHideHelp(1);
                 mCountdown = 900;
             } else if (mMode540 == GAME_MODE_RAID) {
-                mUnk997C = 1;
+                mMustMakeResult = 1;
                 SetPlayStep(4);
-                D2AMpMenuResult::GetInstance()->SetUnk104(1);
+                D2AMpMenuResult::GetInstance()->SetHideHelp(1);
                 mCountdown = 450;
                 D2AMpMenuCockpit::GetInstance()->SetState(D2AMpMenuCockpit::STATE_CLOSE);
             }
@@ -1817,7 +1817,7 @@ void Manager2::LoopExecute() {
             if (IsTimeoutOver() == 1) {
                 if (mResultPrepared == 0) {
                     mResultPrepared = 1;
-                    if (mUnk997C == 1) {
+                    if (mMustMakeResult == 1) {
                         MakeResult();
                     } else {
                         ManagerMP::Instance()->GetUserData()->UpdateCheckSum();
@@ -1839,14 +1839,14 @@ void Manager2::LoopExecute() {
             }
             break;
         case 5:
-            MP::Manager2::Instance()->mUnk999C = 0;
+            MP::Manager2::Instance()->mIsGameStarting = 0;
             if (D2AMpMenuResult::GetInstance()->IsFinished() == 1) {
-                int screen = D2AMpMenuResult::GetInstance()->GetUnkE4();
+                int screen = D2AMpMenuResult::GetInstance()->GetState();
                 mCountdown--;
                 D2AMpMenuResult::GetInstance()->ClearRaidText(mCountdown / 30 + 1);
                 if (mCountdown < 750) {
                     if (screen != 7 && (screen == 5 || screen == 6)) {
-                        D2AMpMenuResult::GetInstance()->SetUnk104(0);
+                        D2AMpMenuResult::GetInstance()->SetHideHelp(0);
                         bool next = false;
                         if (atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                             next = true;
@@ -1856,7 +1856,7 @@ void Manager2::LoopExecute() {
                         if (next == true) {
                             mCountdown = 450;
                             D2AMpMenuResult::GetInstance()->SetState(D2AMpMenuResult::STATE_ITEM);
-                            D2AMpMenuResult::GetInstance()->SetUnk104(1);
+                            D2AMpMenuResult::GetInstance()->SetHideHelp(1);
                         }
                     } else if (mCountdown < 360) {
                         if ((D2AMpMenuMessageList::GetInstance() == 0 || D2AMpMenuMessageList::GetInstance()->IsEnd()) && screen != 6 && screen != 5 &&
@@ -1874,7 +1874,7 @@ void Manager2::LoopExecute() {
                                 D2AMpMenuResult::GetInstance()->SetState(D2AMpMenuResult::STATE_CONNECT);
                             }
                         }
-                        D2AMpMenuResult::GetInstance()->SetUnk104(0);
+                        D2AMpMenuResult::GetInstance()->SetHideHelp(0);
                     }
                 }
             }
@@ -1888,7 +1888,7 @@ void Manager2::LoopExecute() {
             break;
         case 7:
             if (!mSaveLoad->IsProcessing()) {
-                int screen = D2AMpMenuResult::GetInstance()->GetUnkE4();
+                int screen = D2AMpMenuResult::GetInstance()->GetState();
                 if (screen == 9) {
                     D2AMpMenuResult::GetInstance()->SetState(D2AMpMenuResult::STATE_CONNECT_END);
                 } else if (screen == 12) {
@@ -1968,7 +1968,7 @@ void Manager2::LoopExecute() {
                     if (IsComPlayerIndex(i) == 1) {
                         mPlayers[i].Clear();
                     }
-                    mPlayers[i].mUnk0D0_00000C00 = 2;
+                    mPlayers[i].mLobbyState = 2;
                     if (GetMode() == GAME_MODE_TEAM && !ManagerMP::Instance()->GetConnectType()) {
                         mPlayers[i].mTeam = 0;
                     }
@@ -1991,15 +1991,15 @@ void Manager2::LoopExecute() {
             if (GameBgm::GetInstance() != 0) {
                 GameBgm::GetInstance()->ChangeBgm(1352, 0.7f, 15, 1, 0);
             }
-            if ((mButtonUsed == 0 || mStickUsed == 0 || mUnk99F2 == 0) && GetValidPlayerNum() > 1) {
+            if ((mButtonUsed == 0 || mStickUsed == 0 || mStickMoved == 0) && GetValidPlayerNum() > 1) {
                 SetError(157, 22);
                 if (D2AMpMenu::GetInstance() != 0) {
-                    D2AMpMenu::GetInstance()->SetUnkE8(4);
+                    D2AMpMenu::GetInstance()->SetNextCursor(4);
                 }
             } else if (mCheatDetected != 0) {
                 SetError(159, 22);
                 if (D2AMpMenu::GetInstance() != 0) {
-                    D2AMpMenu::GetInstance()->SetUnkE8(4);
+                    D2AMpMenu::GetInstance()->SetNextCursor(4);
                 }
             } else {
                 mState = nextState;
@@ -2025,9 +2025,9 @@ void Manager2::LoopExecute() {
     case 37:
         mState = STATE_RANK_LOAD_NEARRANKING;
         if (D2AMpMenu::GetInstance() != 0) {
-            if (D2AMpMenu::GetInstance()->GetUnkC8() == 0) {
+            if (D2AMpMenu::GetInstance()->GetTab() == 0) {
                 mState = STATE_RANK_LOAD_NEARRANKING;
-            } else if (D2AMpMenu::GetInstance()->GetUnkC8() == 2) {
+            } else if (D2AMpMenu::GetInstance()->GetTab() == 2) {
                 mState = STATE_RANK_LOAD_FRIENDRANKING;
             } else {
                 mState = STATE_RANK_LOAD_TOPRANKING;
@@ -2054,8 +2054,8 @@ void Manager2::LoopExecute() {
         break;
     }
 
-    if (mUnk976C != 0 && !fn_804D6650()) {
-        mUnk976C = 0;
+    if (mConnectionLost != 0 && !fn_804D6650()) {
+        mConnectionLost = 0;
         SetError(230, 22);
     }
     if (!mMessageVoice.IsAttachedSound()) {
@@ -2104,13 +2104,13 @@ void Manager2::fn_804D8250(PlayerInfo* player, int type) {
     data->mStage = mRule.mStage;
     data->mTimeLimit = mRule.mTimeLimit;
     data->mUnk66 = mRule.mUnk5A0;
-    data->mUnk67 = mRule.mUnk5A8;
-    data->mUnk69 = mRule.mUnk5B4;
+    data->mLifeRule = mRule.mLifeRule;
+    data->mCharaRule = mRule.mCharaRule;
     data->mType = type;
     data->mMode = mMode540;
-    data->mUnk6B = mRule.mComPlayerMax;
-    data->mUnk08 = mRule.mUseHealer != 0;
-    data->mUnk64 = mLobbyTimer;
+    data->mComPlayerMax = mRule.mComPlayerMax;
+    data->mUseHealer = mRule.mUseHealer != 0;
+    data->mLobbyTimer = mLobbyTimer;
     switch (type) {
     case 0:
         for (int i = 0; i < sizeof(mLobbySequences) / sizeof(mLobbySequences[0]); i++) {
@@ -2336,9 +2336,9 @@ void Manager2::fn_804DA39C() {
 }
 
 void Manager2::fn_804DA3F8() {
-    mUnk2B78.Stop(15, 0);
-    mUnk2B78 = atn::SE::Play(lbl_807910A8[rand() % (sizeof(lbl_807910A8) / sizeof(lbl_807910A8[0]))], 1.0f, 0, -1);
-    mUnk2B78.FadeIn(45);
+    mCheerSound.Stop(15, 0);
+    mCheerSound = atn::SE::Play(lbl_807910A8[rand() % (sizeof(lbl_807910A8) / sizeof(lbl_807910A8[0]))], 1.0f, 0, -1);
+    mCheerSound.FadeIn(45);
 }
 
 void Manager2::SkipNotices() {
@@ -3056,20 +3056,20 @@ int Manager2::fn_804DD578(int id, int healer) {
         const int* table;
         if (computer != 0) {
             if (mMode540 == GAME_MODE_RAID) {
-                if (mRule.mUnk5B4 & 4) {
+                if (mRule.mCharaRule & 4) {
                     table = sRaidWarriors;
                     num = 3;
-                } else if (mRule.mUnk5B4 & 8) {
+                } else if (mRule.mCharaRule & 8) {
                     table = sRaidWizards;
                     num = sizeof(sRaidWizards) / sizeof(sRaidWizards[0]);
                 } else {
                     table = sRaidCharas;
                     num = 7;
                 }
-            } else if (mRule.mUnk5B4 & 4) {
+            } else if (mRule.mCharaRule & 4) {
                 table = sVersusWarriors;
                 num = 15;
-            } else if (mRule.mUnk5B4 & 8) {
+            } else if (mRule.mCharaRule & 8) {
                 table = sVersusWizards;
                 num = sizeof(sVersusWizards) / sizeof(sVersusWizards[0]);
             } else {
@@ -3162,7 +3162,7 @@ int Manager2::fn_804DDE38(int) {
         if (!fn_804DE564(0, 0)) {
             return 0;
         }
-        player->mUnk0D0_00000C00 = 0;
+        player->mLobbyState = 0;
         fn_804D8250(player, 2);
         ManagerMP::Instance()->GetPacketPack()->Flush(-1, 1);
     }
@@ -3276,7 +3276,7 @@ int Manager2::CreateGameTask() {
     D2AMpMenuResult::CreateInstance(this);
     gD2AMpMenuResult->SetTaskPause(1);
     mHostId = gNetManager->GetHostId();
-    mUnk604 = 1;
+    mMustSetLevels = 1;
     mRaidHelpPending = 1;
     mIsLastMinuteBgm = 0;
     for (int i = 0; i < 8; i++) {
@@ -3288,7 +3288,7 @@ int Manager2::CreateGameTask() {
                     player->mId = mSlotIds[i];
                     player->mSetting.mChara = (signed char)mSlotCharas[i];
                     player->mTeam = gManager2->fn_804DD1AC(mSlotIds[i]);
-                    player->mUnk0D0_003FC000 = mMode540 == GAME_MODE_RAID ? 80 : 60;
+                    player->mLevel = mMode540 == GAME_MODE_RAID ? 80 : 60;
                     break;
                 }
             }
@@ -3299,8 +3299,8 @@ int Manager2::CreateGameTask() {
         PlayerInfo* player = GetPlayer(i);
         if (player->mValid == 1) {
             player->mScore.SetScore(0);
-            player->mUnkE0 = 0;
-            player->mUnkE4 = 0;
+            player->mDefeatNum = 0;
+            player->mDeathNum = 0;
             player->mReady = 0;
             player->mLoaded = 0;
             player->mPlayEnd = 0;
@@ -3342,8 +3342,8 @@ int Manager2::CreateGameTask() {
     mSetupPlayer = GetMyPlayerInfo();
     Popup::SetTask(this);
     gPopup->SetTaskPause(1);
-    mUnk96B4.LoadRequest(lbl_808875A4);
-    mUnk96C0.LoadRequest(lbl_808875A8);
+    mMs001eEfp.LoadRequest(lbl_808875A4);
+    mMw003fEff.LoadRequest(lbl_808875A8);
     int num1 = 0;
     int num102 = 0;
     int num2 = 0;
@@ -3412,8 +3412,8 @@ void Manager2::DeleteGameTask(bool a) {
     if (gPopup != 0) {
         gPopup->DeleteTask();
     }
-    mUnk96B4.Destroy();
-    mUnk96C0.Destroy();
+    mMs001eEfp.Destroy();
+    mMw003fEff.Destroy();
     if (a == true) {
         InitSlots();
     }
@@ -3434,11 +3434,11 @@ void Manager2::InitSlots() {
         player->mUnk0D0_20000000 = 0;
         player->mPlayEnd = 1;
         player->mTeam = 0;
-        player->mUnk0D0_00000C00 = 2;
+        player->mLobbyState = 2;
         player->mMapVote = 15;
-        player->mUnk0D0_40000000 = 0;
+        player->mIsOwn = 0;
         player->mProtectionTime = -1;
-        player->mUnkD4C = 0;
+        player->mProtectionFlags = 0;
         if (player->mChara != 0) {
             player->mChara->mStatus.mLife = 0;
         }
@@ -3447,7 +3447,7 @@ void Manager2::InitSlots() {
 
 // Whether something is still loading.
 int Manager2::IsGameTaskLoading() {
-    if (mGameTask->IsQueriedTask() && !mUnk96B4.IsLoading() && !mUnk96C0.IsLoading()) {
+    if (mGameTask->IsQueriedTask() && !mMs001eEfp.IsLoading() && !mMw003fEff.IsLoading()) {
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             if (mPlayers[i].mChara != 0 && !mPlayers[i].mChara->IsQueriedTask()) {
                 return 1;
@@ -3521,8 +3521,8 @@ void Manager2::MakeResult() {
     atn::net::UserData* list = gNetManager->GetUserData();
     mResult.mOutcome = result;
     mResult.mRank = place;
-    mResult.mUnk9670 = fn_804E4A64(player);
-    mResult.mExp = mRankMarkTable.GetPoint(mMode540, mRule.mStage, mResult.mUnk9670);
+    mResult.mPlaceKind = fn_804E4A64(player);
+    mResult.mExp = mRankMarkTable.GetPoint(mMode540, mRule.mStage, mResult.mPlaceKind);
     mResult.mTotalExp = list->mSetting.mExp + mResult.mExp;
     mResult.mIsRankUp = mRankMarkTable.IsRankChanged(list->mSetting.mExp, mResult.mTotalExp);
     if (mResult.mIsRankUp != 0) {
@@ -3642,7 +3642,7 @@ int Manager2::GetPlace(const PlayerInfo* player) {
             }
         }
     } else {
-        result = mResult.mUnk00 != 3;
+        result = mResult.mResult != 3;
     }
     return result;
 }
@@ -3674,7 +3674,7 @@ int Manager2::GetWinnerTeam() const {
                 return team;
             }
         } else {
-            return mResult.mUnk00 == 3 ? 2 : 1;
+            return mResult.mResult == 3 ? 2 : 1;
         }
     }
     return 3;
@@ -3682,7 +3682,7 @@ int Manager2::GetWinnerTeam() const {
 
 // Experience that a player gets.
 int Manager2::fn_804E4D74(const PlayerInfo* player) {
-    if (player != 0 && player->mUnk0D0_40000000) {
+    if (player != 0 && player->mIsOwn) {
         return mResult.mExp;
     }
     return mRankMarkTable.GetPoint(mMode540, mRule.mStage, fn_804E4A64(player));
@@ -3751,15 +3751,15 @@ void Manager2::fn_804E4EB4() {
         }
         int touched = 0;
         if (player->mRespawnTime == MP::Manager2::Instance()->GetRespawnTime()) {
-            if (mMode540 != GAME_MODE_RAID && player->mChara != 0 && !GetUnk5A8()) {
+            if (mMode540 != GAME_MODE_RAID && player->mChara != 0 && !GetLifeRule()) {
                 player->mChara->mStatus.mLife = player->mChara->mStatus.mBaseParam.mMaxLife;
             }
             atn::net::Packet<PlayerLifeData> packet(0x103B);
             packet.GetData()->mId = player->mId;
             packet.GetData()->mDead = 1;
-            packet.GetData()->mUnk02 = player->mChara == 0 ? 0 : player->mChara->mStatus.mLife;
+            packet.GetData()->mLife = player->mChara == 0 ? 0 : player->mChara->mStatus.mLife;
             ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x103B, packet.GetData(), 1);
-            player->mUnkE4++;
+            player->mDeathNum++;
             int score = -5;
             if (MP::Manager2::Instance()->IsLastMinute()) {
                 score = -10;
@@ -3786,10 +3786,10 @@ void Manager2::fn_804E4EB4() {
             }
         }
         if (--player->mRespawnTime <= 0) {
-            if (!GetUnk5A8() || player->mChara->mStatus.mLife > 0) {
+            if (!GetLifeRule() || player->mChara->mStatus.mLife > 0) {
                 player->mProtectionTime = 150;
                 if (player != 0 && player->mChara != 0) {
-                    player->mUnkD4C |= 0xC00;
+                    player->mProtectionFlags |= 0xC00;
                     CharaTask* chara = player->mChara;
                     if (chara != 0) {
                         player->mChara->AddBufferedSkill(db::GetSkill(20417), 0, 9999, chara, 0);
@@ -3812,7 +3812,7 @@ void Manager2::fn_804E4EB4() {
                 Battle::ApplySkillChara(&result, skill, player->mChara, player->mChara, 0, Battle::gNullFactor, 0, 0);
                 EventHookList::GetInstance()->SetEnabled(1);
                 player->mChara->StartRevival(10);
-                player->mChara->AddUnk54C(4);
+                player->mChara->AddCharaFlags(4);
                 player->mChara->RemoveArms(0);
                 player->mChara->mAIData.mBattleMode = 0;
                 player->mChara->SetUnkJ(1);
@@ -3828,7 +3828,7 @@ void Manager2::fn_804E4EB4() {
                 }
             }
         }
-        if (!GetUnk5A8() || player->mChara->mStatus.mLife > 0) {
+        if (!GetLifeRule() || player->mChara->mStatus.mLife > 0) {
             GetMyPlayerInfo();
         }
     }
@@ -3847,7 +3847,7 @@ void Manager2::fn_804E5BC8() {
         if (player != 0 && player->mProtectionTime > 0) {
             if (--player->mProtectionTime == 0) {
                 if (player != 0 && player->mChara != 0) {
-                    player->mUnkD4C &= ~0xC00;
+                    player->mProtectionFlags &= ~0xC00;
                     CharaTask* chara = player->mChara;
                     if (chara != 0) {
                         player->mChara->RemoveBufferedSkill(db::GetSkill(20417), chara);
@@ -3868,7 +3868,7 @@ void Manager2::fn_804E5BC8() {
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             PlayerInfo* player = GetPlayer(i);
             if (player->mValid == 1 && player->mScore.mScore >= mRule.mScoreLimit) {
-                mResult.mUnk00 = 1;
+                mResult.mResult = 1;
                 mPlayStep = 1;
             }
         }
@@ -3880,7 +3880,7 @@ void Manager2::fn_804E5BC8() {
             if (time <= 0) {
                 time = 0;
                 if (!own->mPlayEnd) {
-                    mResult.mUnk00 = 1;
+                    mResult.mResult = 1;
                     mPlayStep = 1;
                     mIsTimeUp = 1;
                 }
@@ -3896,7 +3896,7 @@ void Manager2::fn_804E5BC8() {
                 }
             }
             if (teamNum[2] == 0 || teamNum[1] == 0) {
-                mResult.mUnk00 = 1;
+                mResult.mResult = 1;
                 mPlayStep = 1;
             }
         } else if (mMode540 == GAME_MODE_PLAYER) {
@@ -3908,7 +3908,7 @@ void Manager2::fn_804E5BC8() {
                 }
             }
             if (num <= 1) {
-                mResult.mUnk00 = 1;
+                mResult.mResult = 1;
                 mPlayStep = 1;
             }
         } else if (mMode540 == GAME_MODE_RAID) {
@@ -3918,7 +3918,7 @@ void Manager2::fn_804E5BC8() {
                 PlayerInfo* player = &mPlayers[i];
                 if (player->mValid && !IsComPlayer(player)) {
                     CharaTask* chara = player->mChara;
-                    if (chara != 0 && !chara->mUnk12AB_02) {
+                    if (chara != 0 && !chara->mTransparent) {
                         if (!chara->mStatus.CheckCondition(CharaStatus::COND_DEAD) || !chara->IsControlEnd() ||
                             chara->mStatus.mLife > 0) {
                             lost = 0;
@@ -3933,7 +3933,7 @@ void Manager2::fn_804E5BC8() {
                     CharaTask* chara = mEntries[i].mChara;
                     if (chara != 0 && !chara->IsFreezeTask() && chara->GetBoss() == 1) {
                         if (!chara->mStatus.CheckCondition(CharaStatus::COND_DEAD) ||
-                            (!chara->GetDeadDone() && (!chara->GetUnk12A5_01() || chara->mStatus.mLife > 0))) {
+                            (!chara->GetDeadDone() && (!chara->IsRevivable() || chara->mStatus.mLife > 0))) {
                             won = 0;
                             break;
                         }
@@ -3941,10 +3941,10 @@ void Manager2::fn_804E5BC8() {
                 }
             }
             if (lost) {
-                mResult.mUnk00 = 1;
+                mResult.mResult = 1;
                 mPlayStep = 1;
             } else if (won) {
-                mResult.mUnk00 = 3;
+                mResult.mResult = 3;
                 mPlayStep = 1;
             }
         }
@@ -3980,7 +3980,7 @@ void Manager2::fn_804E5BC8() {
     if (mMode540 == GAME_MODE_RAID && mPlayStep == 0 && mRaidHelpPending != 0) {
         for (int i = 0; i < (int)mPlayers.size(); i++) {
             PlayerInfo* player = &mPlayers[i];
-            if (player->mValid && player->mUnk0D0_40000000 != 1 && !IsComPlayer(player) &&
+            if (player->mValid && player->mIsOwn != 1 && !IsComPlayer(player) &&
                 player->mChara->mStatus.CheckCondition(CharaStatus::COND_DEAD)) {
                 ShowHelp(446, 1);
                 mRaidHelpPending = 0;
@@ -4023,7 +4023,7 @@ void Manager2::fn_804E651C() {
                 key = 2;
             }
             if (key >= 0 && key < 5) {
-                fn_804E82C8(gNetManager->GetUserData()->mSetting.mUnkB8[key]);
+                fn_804E82C8(gNetManager->GetUserData()->mSetting.mVoiceNos[key]);
             }
         }
     }
@@ -4120,8 +4120,8 @@ void Manager2::fn_804E67A0() {
     data->mStage = mRule.mPlayStage;
     data->mTimeLimit = mRule.mTimeLimit;
     data->mScoreLimit = mRule.mScoreLimit;
-    memcpy(data->mUnk0C, mRule.mStartPoints, sizeof(mRule.mStartPoints));
-    memcpy(data->mUnk2C, mRule.mItemIndices, sizeof(mRule.mItemIndices));
+    memcpy(data->mStartPoints, mRule.mStartPoints, sizeof(mRule.mStartPoints));
+    memcpy(data->mItemIndices, mRule.mItemIndices, sizeof(mRule.mItemIndices));
     data->mRandom = mRule.mRandom;
     ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1004, data, 1);
 }
@@ -4136,8 +4136,8 @@ void Manager2::fn_804E6DD4() {
         data->mId = gNetManager->GetMyId();
         data->mHP = chara->mStatus.mHP;
         data->mScore = own->mScore.mScore;
-        data->mUnk06 = own->mUnkE0;
-        data->mUnk07 = own->mUnkE4;
+        data->mDefeatNum = own->mDefeatNum;
+        data->mDeathNum = own->mDeathNum;
         data->mAlive = !chara->mStatus.CheckCondition(CharaStatus::COND_DEAD);
         data->mUnk08_40 = own->mUnk0D0_00002000;
         data->mUnk08_20 = own->mUnk0D0_00001000;
@@ -4153,8 +4153,8 @@ void Manager2::fn_804E6DD4() {
                 data->mId = player->mId;
                 data->mHP = player->mChara->mStatus.mHP;
                 data->mScore = player->mScore.mScore;
-                data->mUnk06 = player->mUnkE0;
-                data->mUnk07 = player->mUnkE4;
+                data->mDefeatNum = player->mDefeatNum;
+                data->mDeathNum = player->mDeathNum;
                 data->mAlive = !player->mChara->mStatus.CheckCondition(CharaStatus::COND_DEAD);
                 data->mIsEntry = 0;
                 ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x101C, data, 0);
@@ -4262,8 +4262,8 @@ void Manager2::fn_804E7AC4() {
         data->mTurn = atn::NormalizeAngle(chara->GetPrevRotationsY(0) - chara->GetPrevRotationsY(1));
         atn::Vector3 position = chara->GetModel()->GetMotionBuffers()[chara->GetReferenceNodeNo()].mTranslation;
         position.z -= chara->GetWallPushBack();
-        data->mUnk18 = position;
-        data->mUnk1E = chara->GetAimDirection();
+        data->mReferenceTranslation = position;
+        data->mAimDirection = chara->GetAimDirection();
         fn_804CF374(&data->mMotion, chara->GetModel(), set);
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1017, data, 0);
     }
@@ -4292,8 +4292,8 @@ void Manager2::fn_804E7AC4() {
         atn::Vector3 position =
             player->mChara->GetModel()->GetMotionBuffers()[player->mChara->GetReferenceNodeNo()].mTranslation;
         position.z -= player->mChara->GetWallPushBack();
-        data->mUnk18 = position;
-        data->mUnk1E = player->mChara->GetAimDirection();
+        data->mReferenceTranslation = position;
+        data->mAimDirection = player->mChara->GetAimDirection();
         fn_804CF374(&data->mMotion, player->mChara->GetModel(), set);
         data->mId = player->mId;
         data->mIsEntry = 0;
@@ -4322,8 +4322,8 @@ void Manager2::fn_804E7AC4() {
         data->mTurn = atn::NormalizeAngle(entry.mChara->GetPrevRotationsY(0) - entry.mChara->GetPrevRotationsY(1));
         atn::Vector3 position = entry.mChara->GetModel()->GetMotionBuffers()[entry.mChara->GetReferenceNodeNo()].mTranslation;
         position.z -= entry.mChara->GetWallPushBack();
-        data->mUnk18 = position;
-        data->mUnk1E = entry.mChara->GetAimDirection();
+        data->mReferenceTranslation = position;
+        data->mAimDirection = entry.mChara->GetAimDirection();
         fn_804CF374(&data->mMotion, entry.mChara->GetModel(), set);
         data->mId = i;
         data->mIsEntry = 1;
@@ -4360,7 +4360,7 @@ int Manager2::fn_804E82C8(int no) {
             chara = table[player->mSetting.mChara];
             for (unsigned int i = 0; i < mMessages.GetCount(chara); i++) {
                 PlayMessage* other = mMessages.Get(chara, i);
-                if (other != 0 && other->mInfo.mUnk00 == text->mInfo.mUnk00) {
+                if (other != 0 && other->mInfo.mSentenceId == text->mInfo.mSentenceId) {
                     found = other;
                     textNo = i;
                     break;
@@ -4414,7 +4414,7 @@ int Manager2::fn_804E8BF8(const CharaTask* attacker, const CharaTask* target) {
         PlayerInfo* player = FindPlayerByChara(attacker);
         if (FindPlayerByChara(target) != 0) {
             PlayerInfo* other = FindPlayerByChara(target);
-            if (other->mUnk0D0_40000000 == 1 || IsOwnComPlayer(other)) {
+            if (other->mIsOwn == 1 || IsOwnComPlayer(other)) {
                 type = 22;
                 no = player->mId << 8 | other->mId;
             }
@@ -4428,7 +4428,7 @@ int Manager2::fn_804E8BF8(const CharaTask* attacker, const CharaTask* target) {
         FindEntryByChara(attacker);
         if (FindPlayerByChara(target) != 0) {
             PlayerInfo* other = FindPlayerByChara(target);
-            if (other->mUnk0D0_40000000 == 1 || IsOwnComPlayer(other)) {
+            if (other->mIsOwn == 1 || IsOwnComPlayer(other)) {
                 no = GetEntryIndex(attacker) << 8 | other->mId;
                 type = 24;
             }
@@ -4458,7 +4458,7 @@ void Manager2::RemoveLeftPlayers() {
         if (console == 0 || console->mConnected == 0) {
             if (player->mValid == 1) {
                 player->Clear();
-                player->mUnk0D0_00000C00 = 2;
+                player->mLobbyState = 2;
                 left = true;
             }
             if (player->mChara != 0 && player->mChara->IsQueriedTask()) {
@@ -4586,7 +4586,7 @@ void Manager2::fn_804E9C68() {
         }
         if (mine && enemy->GetRemote()) {
             enemy->mRemote = 0;
-            enemy->mUnk1454 = 1;
+            enemy->mTargetMode = 1;
             if (enemy->IsUnkD()) {
                 enemy->SetControlMode(CharaTask::CONTROL_MODE_AI);
                 enemy->ClearAiAction(0, 1, 1, 1);
@@ -4620,7 +4620,7 @@ void Manager2::fn_804E9C68() {
             }
         } else if (!mine) {
             enemy->mRemote = 1;
-            enemy->mUnk1454 = 3;
+            enemy->mTargetMode = 3;
         }
     }
 }
@@ -4682,7 +4682,7 @@ void Manager2::fn_804EA814(int a, int send) {
         packet.GetData()->mValue = a;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x103C, packet.GetData(), 0);
     }
-    mRule.mUnk5A8 = a;
+    mRule.mLifeRule = a;
 }
 
 // Ends the match for the characters of this console.
@@ -4822,7 +4822,7 @@ void Manager2::SetStartPosition(CharaTask* chara, int fixed, int random) {
                 position += atn::Vector3(GetRandomOffset(), GetRandomOffset(), GetRandomOffset());
             }
             rotation = atn::Vector3(0.0f, point->mRotationY, 0.0f);
-            if (player->mUnk0D0_40000000 == 1) {
+            if (player->mIsOwn == 1) {
                 mLastStartPoint = no;
             }
         }
@@ -5090,14 +5090,14 @@ struct BulletData : atn::net::FuncMessagePayload {
 };
 
 struct HomingBulletData : BulletData {
-    TargetId mTarget;  // +0x26
-    float mUnk28;      // +0x28, the members of the HomingParam
-    float mSpeed;      // +0x2C
-    float mUnk30;      // +0x30
-    float mUnk34;      // +0x34
-    float mUnk38;      // +0x38
-    float mUnk3C;      // +0x3C
-    int mUnk40;        // +0x40
+    TargetId mTarget;     // +0x26
+    float mAcceleration;  // +0x28, the members of the HomingParam
+    float mSpeed;         // +0x2C
+    float mSpeedAddMax;   // +0x30
+    float mTurnAngleMax;  // +0x34
+    float mHomingTime;    // +0x38
+    float mUnk3C;         // +0x3C, never read
+    int mTargetNode;      // +0x40
 };
 
 struct SkillEffectData : atn::net::FuncMessagePayload {
@@ -5110,22 +5110,22 @@ struct SkillEffectData : atn::net::FuncMessagePayload {
 
 // Message 0x1020: a character is hurt without a hit.
 struct DamageData : atn::net::FuncMessagePayload {
-    atn::Vector3 mUnk00;      // +0x00
-    atn::Vector3 mUnk0C;      // +0x0C
+    atn::Vector3 mDirection;  // +0x00
+    atn::Vector3 mPosition;   // +0x0C
     unsigned int mFlags;      // +0x18
-    int mUnk1C;               // +0x1C
-    int mUnk20;               // +0x20
+    int mHitId;               // +0x1C
+    int mTime;                // +0x20
     TargetId mTarget;         // +0x24
 };
 
 // Message 0x1023: an enemy is hit.
 struct EnemyHitData : atn::net::FuncMessagePayload {
     int mSkill;                // +0x00
-    int mUnk04;                // +0x04
-    unsigned int mUnk08_F0000000 : 4;  // +0x08
-    unsigned int mUnk08_0F000000 : 4;
-    unsigned int mUnk08_00FF0000 : 8;
-    unsigned int mUnk08_00008000 : 1;
+    int mResultFlags;          // +0x04
+    unsigned int mKind : 4;  // +0x08
+    unsigned int mArmsCategory : 4;
+    unsigned int mDamageSphereNo : 8;
+    unsigned int mIsGuarded : 1;
     TargetId mAttacker;        // +0x0B
     TargetId mTarget;          // +0x0D
 };
@@ -5138,11 +5138,11 @@ struct ConditionEvent {
     CharaTask* mChara;  // +0x00
 };
 struct DamageEvent {
-    int mUnk00;            // +0x00
-    atn::Vector3 mUnk04;   // +0x04
-    atn::Vector3 mUnk10;   // +0x10
-    int mUnk1C;            // +0x1C
-    unsigned int mFlags;   // +0x20
+    int mHitId;               // +0x00
+    atn::Vector3 mDirection;  // +0x04
+    atn::Vector3 mPosition;   // +0x10
+    int mTime;                // +0x1C
+    unsigned int mFlags;      // +0x20
 };
 struct SkillEffectEvent {
     int mSkill;               // +0x00
@@ -5159,8 +5159,8 @@ struct HitData : atn::net::FuncMessagePayload {
 
     int mSkill;              // +0x00
     unsigned int mFlags;     // +0x04
-    float mUnk08;            // +0x08
-    int mUnk0C;              // +0x0C, CharaTask::mComboCount of the target
+    float mAttackPowerRate;  // +0x08
+    int mComboCount;         // +0x0C, CharaTask::mComboCount of the target
     db::wp::SP mSPs[6];  // +0x10
     TargetId mAttacker;      // +0x88
     TargetId mTarget;        // +0x8A
@@ -5173,7 +5173,7 @@ struct GimmickData : atn::net::FuncMessagePayload {
     int mUnk08;               // +0x08
     unsigned short mNo;       // +0x0C
     unsigned short mState;    // +0x0E
-    atn::Vector3 mUnk10;      // +0x10
+    atn::Vector3 mPosition;   // +0x10
     TargetId mChara;          // +0x1C
     unsigned char mSequence;  // +0x1E
 };
@@ -5191,8 +5191,8 @@ struct DamagedData : atn::net::FuncMessagePayload {
 
 // Message 0x1031.
 struct ReviveData : atn::net::FuncMessagePayload {
-    CharaTask* mUnk00;         // +0x00
-    unsigned char mUnk04_80 : 1;  // +0x04
+    CharaTask* mUnk00;         // +0x00, never read
+    unsigned char mUnk04_80 : 1;  // +0x04, never read
 };
 
 #pragma pack(pop)
@@ -5211,7 +5211,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         if (player == gManager2->GetMyPlayerInfo() || gManager2->IsOwnComPlayer(player) == 1) {
             player->mRespawnTime = gManager2->GetRespawnTime();
             if (player == gManager2->GetMyPlayerInfo()) {
-                gManager2->fn_804E82C8(gNetManager->GetUserData()->mSetting.mUnkB8[4]);
+                gManager2->fn_804E82C8(gNetManager->GetUserData()->mSetting.mVoiceNos[4]);
             }
         }
         if (gManager2->mMode540 != GAME_MODE_RAID) {
@@ -5221,9 +5221,9 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                 gManager2->mCommentVoice =
                     voice->Play(sDownVoices[rand() % (sizeof(sDownVoices) / sizeof(sDownVoices[0]))], 1.0f, 0, 1);
             }
-            gManager2->mUnk2B78.Stop(15, 0);
-            gManager2->mUnk2B78 = atn::SE::Play(lbl_807910A8[rand() % (sizeof(lbl_807910A8) / sizeof(lbl_807910A8[0]))], 1.0f, 0, -1);
-            gManager2->mUnk2B78.FadeIn(10);
+            gManager2->mCheerSound.Stop(15, 0);
+            gManager2->mCheerSound = atn::SE::Play(lbl_807910A8[rand() % (sizeof(lbl_807910A8) / sizeof(lbl_807910A8[0]))], 1.0f, 0, -1);
+            gManager2->mCheerSound.FadeIn(10);
         }
         break;
     }
@@ -5235,7 +5235,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
             for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
                 PlayerInfo* attacker = MP::Manager2::Instance()->GetPlayer(i);
                 if (attacker->mChara != 0 &&
-                    (attacker->mUnk0D0_40000000 == 1 || MP::Manager2::Instance()->IsOwnComPlayerIndex(i)) &&
+                    (attacker->mIsOwn == 1 || MP::Manager2::Instance()->IsOwnComPlayerIndex(i)) &&
                     attacker->mChara == event->mAttacker && event->mAttacker != 0 &&
                     !event->mAttacker->IsSameSide(event->mTarget, 1)) {
                     int score = 10;
@@ -5250,10 +5250,10 @@ void Manager2::OnEvent(int type, void* target, void* param) {
                     int old = attacker->mScore.GetScore();
                     MP::Manager2::Instance()->AddScore(chara, score);
                     if (old < attacker->mScore.GetScore()) {
-                        attacker->mUnkE0++;
+                        attacker->mDefeatNum++;
                     }
                     if (attacker == own) {
-                        MP::Manager2::Instance()->fn_804E82C8(gNetManager->GetUserData()->mSetting.mUnkB8[3]);
+                        MP::Manager2::Instance()->fn_804E82C8(gNetManager->GetUserData()->mSetting.mVoiceNos[3]);
                     }
                     break;
                 }
@@ -5261,7 +5261,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
             for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
                 PlayerInfo* player = MP::Manager2::Instance()->GetPlayer(i);
                 if (player->mValid && player->mChara != 0 &&
-                    (player->mUnk0D0_40000000 == 1 || MP::Manager2::Instance()->IsOwnComPlayerIndex(i)) &&
+                    (player->mIsOwn == 1 || MP::Manager2::Instance()->IsOwnComPlayerIndex(i)) &&
                     (player->mChara == event->mAttacker || player->mChara == event->mTarget) &&
                     event->mAttacker != 0 && !event->mAttacker->IsSameSide(event->mTarget, 1)) {
                     MP::Manager2::Instance()->fn_804E8BF8(event->mAttacker, event->mTarget);
@@ -5284,8 +5284,8 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         packet.mId = id;
         packet.mData.mSkill = event->mSkill;
         packet.mData.mFlags = event->mFlags | 0x10000000;
-        packet.mData.mUnk08 = event->mAttackPowerRate;
-        packet.mData.mUnk0C = event->mTarget != 0 ? event->mTarget->mComboCount : 1;
+        packet.mData.mAttackPowerRate = event->mAttackPowerRate;
+        packet.mData.mComboCount = event->mTarget != 0 ? event->mTarget->mComboCount : 1;
         if (event->mAttacker != 0) {
             for (unsigned int i = 0; i < event->mAttacker->GetStatus()->mSPs.size(); i++) {
                 packet.mData.mSPs[i] = event->mAttacker->GetStatus()->mSPs[i];
@@ -5303,11 +5303,11 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         atn::net::Packet<EnemyHitData> packet(0x1023);
         EnemyHitData* data = packet.GetData();
         data->mSkill = info->mSkill->mId;
-        data->mUnk04 = info->mResultFlags | 0x10000000;
-        data->mUnk08_F0000000 = info->mKind;
-        data->mUnk08_0F000000 = info->mArmsCategory;
-        data->mUnk08_00FF0000 = info->mDamageSphereNo;
-        data->mUnk08_00008000 = info->mIsGuarded;
+        data->mResultFlags = info->mResultFlags | 0x10000000;
+        data->mKind = info->mKind;
+        data->mArmsCategory = info->mArmsCategory;
+        data->mDamageSphereNo = info->mDamageSphereNo;
+        data->mIsGuarded = info->mIsGuarded;
         data->mAttacker = attacker;
         data->mTarget = target;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1023, data, 1);
@@ -5357,13 +5357,13 @@ void Manager2::OnEvent(int type, void* target, void* param) {
             data->mDirection = event->mDirection;
             data->mFlags = event->mFlags;
             data->mTarget = gManager2->GetTargetId(event->mHoming->mTarget);
-            data->mUnk28 = event->mHoming->mAcceleration;
+            data->mAcceleration = event->mHoming->mAcceleration;
             data->mSpeed = event->mHoming->mSpeed;
-            data->mUnk30 = event->mHoming->mSpeedAddMax;
-            data->mUnk34 = event->mHoming->mTurnAngleMax;
-            data->mUnk38 = event->mHoming->mHomingTime;
+            data->mSpeedAddMax = event->mHoming->mSpeedAddMax;
+            data->mTurnAngleMax = event->mHoming->mTurnAngleMax;
+            data->mHomingTime = event->mHoming->mHomingTime;
             data->mUnk3C = event->mHoming->mStraightTime;
-            data->mUnk40 = event->mHoming->mTargetNode;
+            data->mTargetNode = event->mHoming->mTargetNode;
             ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x1025, data, 0);
         }
         break;
@@ -5373,10 +5373,10 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         atn::net::Packet<DamageData> packet(0x102E);
         DamageData* data = packet.GetData();
         data->mTarget = gManager2->GetTargetId((const CharaTask*)target);
-        data->mUnk1C = event->mUnk00;
-        data->mUnk00 = event->mUnk04;
-        data->mUnk0C = event->mUnk10;
-        data->mUnk20 = event->mUnk1C;
+        data->mHitId = event->mHitId;
+        data->mDirection = event->mDirection;
+        data->mPosition = event->mPosition;
+        data->mTime = event->mTime;
         data->mFlags = event->mFlags | 0x10000000;
         ManagerMP::Instance()->GetPacketPack()->AddMessage(-1, 0x102E, data, 0);
         break;
@@ -5388,7 +5388,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         if (skill != 0) {
             // A skill that heals or helps has to arrive.
             if ((skill->mType != db::Skill::TYPE_MAGIC && skill->mType != db::Skill::TYPE_ATTACK) ||
-                skill->mEffect.mSubSkillId > 0 || skill->mEffect.mUnk5C > 0) {
+                skill->mEffect.mSubSkillId > 0 || skill->mEffect.mNextSkillId > 0) {
                 reliable = 1;
             }
         }
@@ -5416,7 +5416,7 @@ void Manager2::OnEvent(int type, void* target, void* param) {
         data->mState = scriptParam->mState;
         data->mUnk04 = scriptParam->mUnk04;
         data->mUnk08 = scriptParam->mUnk08;
-        data->mUnk10 = scriptParam->mPosition;
+        data->mPosition = scriptParam->mPosition;
         data->mChara = gManager2->GetTargetId(scriptParam->mChara);
         if (gimmick->mKind == 18 && scriptParam->mState == 5) {
             gmk::DropItem* item = (gmk::DropItem*)gimmick;
@@ -5633,7 +5633,7 @@ int fn_804EE044(unsigned int id, const unsigned char* data, unsigned int size) {
         player = &MP::Manager2::Instance()->mPlayers[id];
         player->mId = id;
         player->mValid = 1;
-        player->mUnk0D0_40000000 = 0;
+        player->mIsOwn = 0;
         player->mReady = 0;
         if (MP::Manager2::Instance()->IsHost() == 1) {
             MP::Manager2::Instance()->fn_804EE03C(90);
@@ -5899,8 +5899,8 @@ bool fn_804EE4F4(CharaSlot* slot, const MoveData* data) {
     }
     chara->SetRotation(atn::Vector3(0.0f, data->mAngle, 0.0f));
     chara->mNetTurn = data->mTurn;
-    chara->SetNetReferenceTranslation(data->mUnk18);
-    atn::Vector3 direction = data->mUnk1E;
+    chara->SetNetReferenceTranslation(data->mReferenceTranslation);
+    atn::Vector3 direction = data->mAimDirection;
     if (direction.Dot(chara->GetAimDirection()) > 0.70710677f) {
         direction = atn::Lerp(chara->GetAimDirection(), direction, 0.5f);
     }
@@ -5944,8 +5944,8 @@ void fn_804EE9F4(PlayerInfo* player) {
         player->mChara->mStatus.mHP = data->mHP;
     }
     player->mScore.SetScore((short)data->mScore);
-    player->mUnkE0 = data->mUnk06;
-    player->mUnkE4 = data->mUnk07;
+    player->mDefeatNum = data->mDefeatNum;
+    player->mDeathNum = data->mDeathNum;
     player->mUnk0D0_00002000 = data->mUnk08_40;
     player->mUnk0D0_00001000 = data->mUnk08_20;
 }
@@ -5993,12 +5993,12 @@ void fn_804EED80() {
     param.mSkill = skill;
     HomingParam homing;
     homing.mTarget = MP::Manager2::Instance()->GetTarget(data->mTarget);
-    homing.mAcceleration = data->mUnk28;
+    homing.mAcceleration = data->mAcceleration;
     homing.mSpeed = data->mSpeed;
-    homing.mSpeedAddMax = data->mUnk30;
-    homing.mTurnAngleMax = data->mUnk34;
-    homing.mHomingTime = data->mUnk38;
-    homing.mTargetNode = data->mUnk40;
+    homing.mSpeedAddMax = data->mSpeedAddMax;
+    homing.mTurnAngleMax = data->mTurnAngleMax;
+    homing.mHomingTime = data->mHomingTime;
+    homing.mTargetNode = data->mTargetNode;
     HomingBullet* bullet = BattleTask::instance_->GetFreeHomingBullet();
     if (bullet != 0) {
         bullet->Fire(param, data->mPosition, data->mDirection, owner, homing, data->mFlags | 0x80);
@@ -6022,7 +6022,7 @@ void fn_804EF0F4(unsigned int id) {
         param.mUnk04 = data->mUnk04;
         param.mUnk08 = data->mUnk08;
         param.mIsRemote = 1;
-        param.mPosition = data->mUnk10;
+        param.mPosition = data->mPosition;
         param.mChara = MP::Manager2::Instance()->GetTarget(data->mChara);
         // The host decides who gets the ball.
         bool request = 0;
@@ -6153,7 +6153,7 @@ void fn_804EF9B8() {
         }
     }
     EventHookList::GetInstance()->SetEnabled(0);
-    chara->StartHitReaction(data->mUnk1C, data->mUnk00, data->mUnk0C, data->mUnk20, flags, 0);
+    chara->StartHitReaction(data->mHitId, data->mDirection, data->mPosition, data->mTime, flags, 0);
     EventHookList::GetInstance()->SetEnabled(1);
     if (ball != 0 && chara->mCannonball == 0) {
         gmk::ScriptParam param;
@@ -6252,7 +6252,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
                 }
             }
             if ((skill->mFlags & db::Skill::FLAG_SLIP) == db::Skill::FLAG_SLIP &&
-                (target->mUnk54C & 0x1000000) != 0x1000000) {
+                (target->mCharaFlags & 0x1000000) != 0x1000000) {
                 if (target->mCannonball != 0) {
                     EventHookList::GetInstance()->SetEnabled(1);
                     target->ReleaseCannonball();
@@ -6263,12 +6263,12 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
             int damage = 1;
             if (skill->mId != 327) {
                 if (attacker != 0) {
-                    target->SetComboAttacker(attacker, data->mUnk0C);
+                    target->SetComboAttacker(attacker, data->mComboCount);
                 }
                 result.mComboCount = target->mComboCount;
                 Battle::ApplyFactor option;
                 option.mComboCount = target->mComboCount;
-                option.mAttackPowerRate = data->mUnk08;
+                option.mAttackPowerRate = data->mAttackPowerRate;
                 if (target->mStatus.CheckCondition(CharaStatus::COND_DEAD) && skill->mId != 10001) {
                     damage = 0;
                 }
@@ -6356,7 +6356,7 @@ void fn_804EFF78(PlayerInfo* player, unsigned char type) {
     PlayerInfo* targetPlayer = MP::Manager2::Instance()->FindPlayerByChara(target);
     ListEntry* entry = MP::Manager2::Instance()->FindEntryByChara(target);
     // The console that moves the target counts the defeat.
-    if ((targetPlayer != 0 && (targetPlayer->mUnk0D0_40000000 == 1 || MP::Manager2::Instance()->IsOwnComPlayer(targetPlayer))) ||
+    if ((targetPlayer != 0 && (targetPlayer->mIsOwn == 1 || MP::Manager2::Instance()->IsOwnComPlayer(targetPlayer))) ||
         (entry != 0 && entry->mValid == 1)) {
         if (result.mDefeated) {
             MP::Manager2::Instance()->fn_804E8BF8(attacker, target);
@@ -6425,8 +6425,8 @@ void fn_804F1360() {
     gManager2->mRule.mPlayStage = data->mStage;
     gManager2->mRule.mTimeLimit = data->mTimeLimit;
     gManager2->mRule.mScoreLimit = data->mScoreLimit;
-    memcpy(gManager2->mRule.mStartPoints, data->mUnk0C, sizeof(data->mUnk0C));
-    memcpy(gManager2->mRule.mItemIndices, data->mUnk2C, sizeof(data->mUnk2C));
+    memcpy(gManager2->mRule.mStartPoints, data->mStartPoints, sizeof(data->mStartPoints));
+    memcpy(gManager2->mRule.mItemIndices, data->mItemIndices, sizeof(data->mItemIndices));
     gManager2->mRule.mRandom = data->mRandom;
     gManager2->mRule.mIsDecided = 1;
 }
@@ -6460,7 +6460,7 @@ inline void SetPlayers(const unsigned char* teams, const signed char* charas) {
 
 // Messages 0x1008 and 0x102C.
 void fn_804F1568(PlayerInfo* player, unsigned char type) {
-    if (MP::Manager2::Instance()->mUnk999C == 1) {
+    if (MP::Manager2::Instance()->mIsGameStarting == 1) {
         return;
     }
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
@@ -6470,11 +6470,11 @@ void fn_804F1568(PlayerInfo* player, unsigned char type) {
     player->mReady = data->mFlags.mReady;
     player->mMapVote = data->mFlags.mMapVote;
     player->mMapNumber = data->mFlags.mMapNumber;
-    player->mUnk0D0_00000002 = data->mFlags.mUnk0D0_00000002;
+    player->mIsStartLocked = data->mFlags.mIsStartLocked;
     if (gNetManager->IsHost(player->mId) == 1) {
         player->mSetting = data->mSetting;
         player->mTeam = data->mFlags.mTeam;
-        player->mUnk0D0_00000C00 = data->mFlags.mUnk0D0_00000C00;
+        player->mLobbyState = data->mFlags.mLobbyState;
     }
     if (type == 44) {
         const LobbyStateData* data = (const LobbyStateData*)ManagerMP::Instance()->GetPacketPack()->GetBuffer();
@@ -6606,21 +6606,21 @@ void fn_804F225C() {
             player->mChara->mStatus.mHP = data->mHP;
         }
         player->mScore.SetScore((short)data->mScore);
-        player->mUnkE0 = data->mUnk06;
-        player->mUnkE4 = data->mUnk07;
+        player->mDefeatNum = data->mDefeatNum;
+        player->mDeathNum = data->mDeathNum;
         player->mUnk0D0_00002000 = data->mUnk08_40;
         player->mUnk0D0_00001000 = data->mUnk08_20;
     } else {
         ListEntry* entry = &gManager2->mEntries[data->mId];
         CharaTask* chara = entry->mChara;
         if (chara != 0) {
-            gManager2->mUnk99BC = 1;
+            gManager2->mIsOwnDamage = 1;
             if (chara->mStatus.CheckCondition(CharaStatus::COND_DEAD) && data->mHP > 0) {
                 fn_805011D0(entry);
             } else if (!chara->mStatus.CheckCondition(CharaStatus::COND_DEAD) && data->mHP <= 0) {
                 fn_805010C4(entry);
             }
-            gManager2->mUnk99BC = 0;
+            gManager2->mIsOwnDamage = 0;
             chara->mStatus.mHP = data->mHP;
         }
     }
@@ -6653,8 +6653,8 @@ void fn_804F2454(unsigned char type) {
             }
             chara->SetRotation(atn::Vector3(0.0f, data->mAngle, 0.0f));
             chara->mNetTurn = data->mTurn;
-            chara->SetNetReferenceTranslation(data->mUnk18);
-            atn::Vector3 direction = data->mUnk1E;
+            chara->SetNetReferenceTranslation(data->mReferenceTranslation);
+            atn::Vector3 direction = data->mAimDirection;
             if (direction.Dot(chara->GetAimDirection()) > 0.70710677f) {
                 direction = atn::Lerp(chara->GetAimDirection(), direction, 0.5f);
             }
@@ -6704,11 +6704,11 @@ void fn_804F2998() {
             info.mSkill = db::GetSkill(data->mSkill);
             info.mAttacker = attacker;
             info.mTarget = target;
-            info.mResultFlags = data->mUnk04;
-            info.mKind = data->mUnk08_F0000000;
-            info.mArmsCategory = data->mUnk08_0F000000;
-            info.mDamageSphereNo = data->mUnk08_00FF0000;
-            info.mIsGuarded = data->mUnk08_00008000;
+            info.mResultFlags = data->mResultFlags;
+            info.mKind = data->mKind;
+            info.mArmsCategory = data->mArmsCategory;
+            info.mDamageSphereNo = data->mDamageSphereNo;
+            info.mIsGuarded = data->mIsGuarded;
             ((SpecialEnemyBase*)target)->DamagedSub(info);
             break;
         }
@@ -6805,7 +6805,7 @@ void fn_804F325C() {
     if (pending != 0) {
         pending->mState = PendingMessage::ANSWERED;
         pending->mTime = 300;
-        memcpy(pending->mUnk0C, data->mValues, sizeof(pending->mUnk0C));
+        memcpy(pending->mValues, data->mValues, sizeof(pending->mValues));
     }
 }
 
@@ -6832,7 +6832,7 @@ void fn_804F36F8(PlayerInfo* player, unsigned int id) {
 
 // Message 0x1039: a player has chosen a character.
 void fn_804F36FC(PlayerInfo* player) {
-    if (gManager2->mUnk999C == 1) {
+    if (gManager2->mIsGameStarting == 1) {
         return;
     }
     if (gNetManager == 0 || ManagerMP::Instance()->GetPacketPack() == 0 || ManagerMP::Instance()->GetPacketPack()->GetBuffer() == 0) {
@@ -6855,14 +6855,14 @@ void fn_804F3884() {
     unsigned char on = data->mOn;
     if (player != 0 && player->mChara != 0) {
         if (on) {
-            player->mUnkD4C |= 0xC00;
+            player->mProtectionFlags |= 0xC00;
             CharaTask* chara = player->mChara;
             if (chara != 0) {
                 const db::Skill* skill = db::GetSkill(20417);
                 player->mChara->AddBufferedSkill(skill, 0, 9999, chara, 0);
             }
         } else {
-            player->mUnkD4C &= ~0xC00;
+            player->mProtectionFlags &= ~0xC00;
             CharaTask* chara = player->mChara;
             if (chara != 0) {
                 const db::Skill* skill = db::GetSkill(20417);
@@ -6884,7 +6884,7 @@ void fn_804F39D8() {
     }
     if (data->mDead) {
         if (player->mChara != 0) {
-            player->mChara->mStatus.mLife = data->mUnk02;
+            player->mChara->mStatus.mLife = data->mLife;
             player->mChara->mStatus.mCondition |= CharaStatus::COND_DEAD;
         }
     } else if (player->mChara != 0) {
@@ -6899,7 +6899,7 @@ void fn_804F3AF4() {
         return;
     }
     const unsigned char* data = ManagerMP::Instance()->GetPacketPack()->GetBuffer();
-    gManager2->mRule.mUnk5A8 = *data;
+    gManager2->mRule.mLifeRule = *data;
 }
 
 // Message 0x103D: the characters go back to their start positions.
@@ -6910,7 +6910,7 @@ void fn_804F3BB0() {
     for (int i = 0; i < MP::Manager2::Instance()->GetPlayerNum(); i++) {
         PlayerInfo* player = gManager2->GetPlayer(i);
         if (player->mValid && player->mChara != 0 &&
-            (player->mUnk0D0_40000000 == 1 || MP::Manager2::Instance()->IsOwnComPlayer(player))) {
+            (player->mIsOwn == 1 || MP::Manager2::Instance()->IsOwnComPlayer(player))) {
             MP::Manager2::Instance()->SetStartPosition(player->mChara, 1, 0);
         }
     }
@@ -6962,10 +6962,10 @@ void fn_804F3EF0() {
         int old = attacker->mScore.GetScore();
         MP::Manager2::Instance()->AddScore(attacker->mChara, score);
         if (old < attacker->mScore.GetScore()) {
-            attacker->mUnkE0++;
+            attacker->mDefeatNum++;
         }
         if (attacker == MP::Manager2::Instance()->GetMyPlayerInfo()) {
-            MP::Manager2::Instance()->fn_804E82C8(gNetManager->GetUserData()->mSetting.mUnkB8[3]);
+            MP::Manager2::Instance()->fn_804E82C8(gNetManager->GetUserData()->mSetting.mVoiceNos[3]);
         }
     }
 }
@@ -7000,24 +7000,24 @@ void fn_804F4800(PlayerInfo* player, unsigned int id) {
     }
     gManager2->mRule.mTimeLimit = data->mTimeLimit;
     gManager2->mRule.mUnk5A0 = (signed char)data->mUnk66;
-    gManager2->mRule.mUnk5A8 = data->mUnk67;
+    gManager2->mRule.mLifeRule = data->mLifeRule;
     gManager2->mMode540 = data->mMode;
-    gManager2->SetComPlayerMax(data->mUnk6B);
-    gManager2->mRule.mUseHealer = data->mUnk08;
-    gManager2->mLobbyTimer = data->mUnk64;
+    gManager2->SetComPlayerMax(data->mComPlayerMax);
+    gManager2->mRule.mUseHealer = data->mUseHealer;
+    gManager2->mLobbyTimer = data->mLobbyTimer;
     player->mReady = data->mFlags.mReady;
     player->mMapVote = data->mFlags.mMapVote;
     player->mMapNumber = data->mFlags.mMapNumber;
-    player->mUnk0D0_00000002 = data->mFlags.mUnk0D0_00000002;
+    player->mIsStartLocked = data->mFlags.mIsStartLocked;
     if (gNetManager->IsHost(player->mId) == 1) {
         player->mSetting = data->mSetting;
         player->mTeam = data->mFlags.mTeam;
-        player->mUnk0D0_00000C00 = data->mFlags.mUnk0D0_00000C00;
+        player->mLobbyState = data->mFlags.mLobbyState;
     }
     if (gManager2->GetMyPlayerInfo() != 0) {
         SetPlayers(data->mTeams, data->mCharas);
     }
-    gManager2->mRule.mUnk5B4 = data->mUnk69;
+    gManager2->mRule.mCharaRule = data->mCharaRule;
     switch (data->mType) {
     case 0: {
         atn::net::Packet<AnswerData> packet(0x1035);
@@ -7069,7 +7069,7 @@ void fn_804F4E44() {
             player->mScore.SetScore(data->mScores[i]);
         }
     }
-    gManager2->mResult.mUnk00 = data->mResult;
+    gManager2->mResult.mResult = data->mResult;
     gManager2->mIsTimeUp = data->mResult == 1;
     gManager2->mPlayStep = 3;
 }
@@ -7222,7 +7222,7 @@ int* Manager2::GetPendingData(unsigned char sequence) {
     if (pending == 0) {
         return 0;
     }
-    return pending->mUnk0C;
+    return pending->mValues;
 }
 
 int Manager2::ReleasePending(unsigned char sequence) {
@@ -7272,7 +7272,7 @@ void fn_804F60E4(int error, Ranking::Entry* rankingEntries) {
     if (entries.size() == 0) {
         return;
     }
-    int id = entries[0].mUnk04;
+    int id = entries[0].mPlayerId;
     int place = entries[0].mPlace;
     std::sort(entries.begin(), entries.end(), CompareRanking());
     int next = 1;
@@ -7296,7 +7296,7 @@ void fn_804F60E4(int error, Ranking::Entry* rankingEntries) {
     int own = -1;
     for (unsigned int i = 0; i < entries.size(); i++) {
         const Ranking::Entry& entry = entries[i];
-        if (entry.mUnk04 == id) {
+        if (entry.mPlayerId == id) {
             own = i;
             break;
         }
@@ -7652,9 +7652,9 @@ void Manager2::DrawDebugInfo() {
                 text += number;
                 text += L" ";
             }
-            if (player.mUnk0D0_003FC000) {
+            if (player.mLevel) {
                 text += L"Level";
-                fn_8068B2A0(player.mUnk0D0_003FC000, number, 10);
+                fn_8068B2A0(player.mLevel, number, 10);
                 text += number;
                 text += L" ";
             }
@@ -7902,9 +7902,9 @@ void StateMachine::fn_804FB224(int state) {
         MP::Manager2::Instance()->mLobbyTimeout = 300;
         MP::Manager2::Instance()->mButtonUsed = 0;
         MP::Manager2::Instance()->mStickUsed = 0;
-        MP::Manager2::Instance()->mUnk99F2 = 0;
+        MP::Manager2::Instance()->mStickMoved = 0;
         MP::Manager2::Instance()->mCheatDetected = 0;
-        MP::Manager2::Instance()->mUnk999C = 0;
+        MP::Manager2::Instance()->mIsGameStarting = 0;
         MP::Manager2::Instance()->mLobbyDataSent = 0;
         gNetManager->fn_8050A5F0();
     }
@@ -7937,7 +7937,7 @@ void Manager2::SetError(int message, int nextState) {
 
 void Manager2::fn_804FB534() {
     if (gNetManager->GetConnectionState() >= 8) {
-        mUnk976C = 1;
+        mConnectionLost = 1;
     }
 }
 
@@ -7952,9 +7952,9 @@ void Manager2::fn_804FB554() {
             mStickUsed = 1;
         }
     }
-    if (mUnk99F2 == 0) {
+    if (mStickMoved == 0) {
         if (atn::Pad::instance_->IsAnyStickMoved(atn::Pad::PORT_0)) {
-            mUnk99F2 = 1;
+            mStickMoved = 1;
         }
     }
 }
@@ -8054,7 +8054,7 @@ bool Manager2::IsCheating(PlayerTask* player) const {
     cheat = cheat || status.CheckCondition(CharaStatus::COND_INVINCIBLE);
     cheat = cheat || status.CheckCondition(CharaStatus::COND_FRIENDLY_FIRE);
     cheat = cheat || player->CheckFlag(4);
-    cheat = cheat || player->mUnk12AB_02;
+    cheat = cheat || player->mTransparent;
     cheat = cheat || status.mGrowth.mMaxHP > 0.1f;
     cheat = cheat || status.mGrowth.mAtk > 0.1f;
     cheat = cheat || status.mGrowth.mMAtk > 0.1f;
@@ -8067,7 +8067,7 @@ bool Manager2::IsCheating(PlayerTask* player) const {
 int Manager2::fn_804FC014() {
     PlayerInfo* host = FindPlayerById(gNetManager->GetHostId());
     if (host != 0) {
-        return host->mUnk0D0_00000002;
+        return host->mIsStartLocked;
     }
     return 0;
 }
@@ -8077,7 +8077,7 @@ void Manager2::fn_804FC0D8(int a) {
     if (gNetManager->IsHost(gNetManager->GetMyId())) {
         PlayerInfo* host = FindPlayerById(gNetManager->GetHostId());
         if (host != 0) {
-            host->mUnk0D0_00000002 = a;
+            host->mIsStartLocked = a;
         }
     }
 }

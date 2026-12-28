@@ -69,8 +69,8 @@ void LoadModel::Setup() {
             SetupMeshes(chunk);
             for (int i = 0; i < mChunk->mMeshNum; i++) {
                 const MeshChunk* mesh = mChunk->mMeshes[i];
-                if (mesh->mUnk24[0] != -1 || mesh->mUnk24[1] != -1) {
-                    mUnk78 = 1;
+                if (mesh->mColorNos[0] != -1 || mesh->mColorNos[1] != -1) {
+                    mHasColors = 1;
                     break;
                 }
             }
@@ -105,23 +105,23 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
         MeshChunk* mesh = chunk->mMeshes[i];
         if (mesh->mType >= 2) {
             int idx = 0;
-            if (mesh->mUnk1C != -1) {
-                mesh->mArrays[idx].mData = chunk->mVertices[mesh->mUnk1C]->mPositions;
+            if (mesh->mPositionNo != -1) {
+                mesh->mArrays[idx].mData = chunk->mVertices[mesh->mPositionNo]->mPositions;
                 idx++;
             }
-            if (mesh->mUnk20 != -1) {
-                mesh->mArrays[idx].mData = chunk->mVertices[mesh->mUnk20]->mPositions;
+            if (mesh->mNormalNo != -1) {
+                mesh->mArrays[idx].mData = chunk->mVertices[mesh->mNormalNo]->mPositions;
                 idx++;
             }
             for (int j = 0; j < 2; j++) {
-                if (mesh->mUnk24[j] != -1) {
-                    mesh->mArrays[idx].mData = chunk->mVertices[mesh->mUnk24[j]]->mPositions;
+                if (mesh->mColorNos[j] != -1) {
+                    mesh->mArrays[idx].mData = chunk->mVertices[mesh->mColorNos[j]]->mPositions;
                     idx++;
                 }
             }
             for (int j = 0; j < 8; j++) {
-                if (mesh->mUnk2C[j] != -1) {
-                    mesh->mArrays[idx].mData = chunk->mVertices[mesh->mUnk2C[j]]->mPositions;
+                if (mesh->mTexCoordNos[j] != -1) {
+                    mesh->mArrays[idx].mData = chunk->mVertices[mesh->mTexCoordNos[j]]->mPositions;
                     idx++;
                 }
             }
@@ -135,8 +135,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
                 arrays[j] = empty;
             }
             int idx = 0;
-            if (mesh->mUnk1C != -1) {
-                VertexChunk* vtx = chunk->mVertices[mesh->mUnk1C];
+            if (mesh->mPositionNo != -1) {
+                VertexChunk* vtx = chunk->mVertices[mesh->mPositionNo];
                 const VertexFormat* fmt = vtx->mLayout->mPosition;
                 GXCompType compType = sUnk80755DB4[fmt->mType];
                 int stride = sUnk80755DE0[fmt->mType] * 3;
@@ -144,8 +144,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
                 arrays[idx] = (VertexArray){ GX_VA_POS, vtx->mPositions, stride };
                 idx++;
             }
-            if (mesh->mUnk20 != -1) {
-                VertexChunk* vtx = chunk->mVertices[mesh->mUnk20];
+            if (mesh->mNormalNo != -1) {
+                VertexChunk* vtx = chunk->mVertices[mesh->mNormalNo];
                 const VertexFormat* fmt = vtx->mLayout->mPosition;
                 GXCompType compType = sUnk80755DB4[fmt->mType];
                 int stride = sUnk80755DE0[fmt->mType] * 3;
@@ -154,8 +154,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
                 idx++;
             }
             for (int j = 0; j < 2; j++) {
-                if (mesh->mUnk24[j] != -1) {
-                    VertexChunk* vtx = chunk->mVertices[mesh->mUnk24[j]];
+                if (mesh->mColorNos[j] != -1) {
+                    VertexChunk* vtx = chunk->mVertices[mesh->mColorNos[j]];
                     const VertexFormat* fmt = vtx->mLayout->mPosition;
                     int type = fmt->mType;
                     formats[idx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_CLR0 + j), GX_CLR_RGBA,
@@ -165,8 +165,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
                 }
             }
             for (int j = 0; j < 8; j++) {
-                if (mesh->mUnk2C[j] != -1) {
-                    VertexChunk* vtx = chunk->mVertices[mesh->mUnk2C[j]];
+                if (mesh->mTexCoordNos[j] != -1) {
+                    VertexChunk* vtx = chunk->mVertices[mesh->mTexCoordNos[j]];
                     const VertexFormat* fmt = vtx->mLayout->mPosition;
                     int type = fmt->mType;
                     formats[idx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_TEX0 + j), GX_TEX_ST,
@@ -179,16 +179,16 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
             arrays[idx] = endArr;
         }
 
-        MeshChunk::VertexLayoutInfo* desc = mesh->mUnk18;
+        MeshChunk::VertexLayoutInfo* desc = mesh->mLayout;
         for (int j = 0; j < desc->mCount; j++) {
-            GXAttrType attrType = desc->mElems[j].mUnk0C == 2 ? GX_INDEX8 : GX_INDEX16;
-            switch (desc->mElems[j].mUnk04) {
+            GXAttrType attrType = desc->mElems[j].mIndexSize == 2 ? GX_INDEX8 : GX_INDEX16;
+            switch (desc->mElems[j].mType) {
             case 4:
                 types[j].attr = GX_VA_PNMTXIDX;
                 types[j].type = GX_DIRECT;
                 break;
             case 5:
-                types[j].attr = (GXAttr)(GX_VA_TEX0MTXIDX + desc->mElems[j].mUnk08);
+                types[j].attr = (GXAttr)(GX_VA_TEX0MTXIDX + desc->mElems[j].mIndex);
                 types[j].type = GX_DIRECT;
                 break;
             case 0:
@@ -200,32 +200,32 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
                 types[j].type = attrType;
                 break;
             case 2:
-                types[j].attr = (GXAttr)(GX_VA_TEX0 + desc->mElems[j].mUnk08);
+                types[j].attr = (GXAttr)(GX_VA_TEX0 + desc->mElems[j].mIndex);
                 types[j].type = attrType;
                 break;
             case 3:
-                types[j].attr = (GXAttr)(GX_VA_CLR0 + desc->mElems[j].mUnk08);
+                types[j].attr = (GXAttr)(GX_VA_CLR0 + desc->mElems[j].mIndex);
                 types[j].type = attrType;
                 break;
             }
         }
 
         int fmtIdx = 0;
-        if (mesh->mUnk1C != -1) {
-            VertexChunk* vtx = chunk->mVertices[mesh->mUnk1C];
+        if (mesh->mPositionNo != -1) {
+            VertexChunk* vtx = chunk->mVertices[mesh->mPositionNo];
             const VertexFormat* fmt = vtx->mLayout->mPosition;
             formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_POS, GX_POS_XYZ, sUnk80755DB4[fmt->mType], fmt->mFraction };
             fmtIdx++;
         }
-        if (mesh->mUnk20 != -1) {
-            VertexChunk* vtx = chunk->mVertices[mesh->mUnk20];
+        if (mesh->mNormalNo != -1) {
+            VertexChunk* vtx = chunk->mVertices[mesh->mNormalNo];
             const VertexFormat* fmt = vtx->mLayout->mPosition;
             formats[fmtIdx] = (GXVtxAttrFmtList){ GX_VA_NRM, GX_NRM_XYZ, sUnk80755DB4[fmt->mType], fmt->mFraction };
             fmtIdx++;
         }
         for (int j = 0; j < 2; j++) {
-            if (mesh->mUnk24[j] != -1) {
-                VertexChunk* vtx = chunk->mVertices[mesh->mUnk24[j]];
+            if (mesh->mColorNos[j] != -1) {
+                VertexChunk* vtx = chunk->mVertices[mesh->mColorNos[j]];
                 const VertexFormat* fmt = vtx->mLayout->mPosition;
                 formats[fmtIdx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_CLR0 + j), GX_CLR_RGBA,
                                                       sUnk80755DB4[fmt->mType], fmt->mFraction };
@@ -233,8 +233,8 @@ void LoadModel::SetupMeshes(ModelChunk* chunk) {
             }
         }
         for (int j = 0; j < 8; j++) {
-            if (mesh->mUnk2C[j] != -1) {
-                VertexChunk* vtx = chunk->mVertices[mesh->mUnk2C[j]];
+            if (mesh->mTexCoordNos[j] != -1) {
+                VertexChunk* vtx = chunk->mVertices[mesh->mTexCoordNos[j]];
                 const VertexFormat* fmt = vtx->mLayout->mPosition;
                 formats[fmtIdx] = (GXVtxAttrFmtList){ (GXAttr)(GX_VA_TEX0 + j), GX_TEX_ST,
                                                       sUnk80755DB4[fmt->mType], fmt->mFraction };
@@ -304,7 +304,7 @@ unsigned int LH_Model::GetMeshNodeNum() const {
 }
 
 int LH_Model::fn_80476204() const {
-    return mCore != 0 ? ((LoadModel*)mCore)->mUnk78 : 0;
+    return mCore != 0 ? ((LoadModel*)mCore)->mHasColors : 0;
 }
 
 } // namespace atn

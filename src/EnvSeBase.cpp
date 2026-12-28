@@ -49,7 +49,7 @@ void EnvSeParam::Load(atn::Csv* csv) {
     mLpf = atn::atof(csv->GetNextCell());
     csv->GetNextCell();
     csv->GetNextCell();
-    mUnk40 = atoi(csv->GetNextCell());
+    mIsVoice = atoi(csv->GetNextCell());
     csv->GetNextCell();
     csv->GetNextCell();
     mUseFlag = atoi(csv->GetNextCell());
@@ -140,7 +140,7 @@ void EnvSeBase::SetPlaying(int playing) {
 
 bool EnvSeBase::IsHearable() {
     if (atn::SoundManager::instance_ != 0) {
-        if (mParam->mUnk40 == 1 && Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0) {
+        if (mParam->mIsVoice == 1 && Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0) {
             return false;
         }
         if (atn::SoundManager::instance_->GetListener().mPosition.GetSquareDistance(mParam->mPosition) <=
@@ -440,7 +440,7 @@ void EnvSeArea::Load(atn::Csv* csv) {
     mBox.mMatrix = atn::RotMatrixY(rotY);
     mBox.mMatrix.SetTranslation(pos);
     mReverbParamId = atoi(csv->GetNextCell());
-    mUnkA0 = atn::atof(csv->GetNextCell());
+    mReverbArg = atn::atof(csv->GetNextCell());
 }
 
 void EnvSeArea::CreateMindows(atn::MindowsFolder* parent) {

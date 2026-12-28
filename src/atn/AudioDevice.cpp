@@ -643,7 +643,7 @@ int AudioDevice::IsFxSendOff(const char* name) {
     if (mHasSoundRows != 0) {
         SoundRowMap::iterator it = mSoundRows.find(crc32(name));
         if (it != mSoundRows.end()) {
-            return it->second.mUnk04;
+            return it->second.mIsFxSendOff;
         }
     }
     return 0;
@@ -789,7 +789,7 @@ void AudioDevice::ReadSoundTable(const char* path) {
         int last = atoi(csv.GetNextCell());
         SoundRow& row = mSoundRows[crc32(name)];
         row.mId = id;
-        row.mUnk04 = last;
+        row.mIsFxSendOff = last;
     } while (csv.NextLine());
     Loader::sInstance->FreeFile(buffer);
     mHasSoundRows = 1;

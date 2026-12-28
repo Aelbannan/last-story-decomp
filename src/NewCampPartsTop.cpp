@@ -39,14 +39,14 @@ static const NewCampPartsBase::PartName sPartNames[1] = {
 
 static const char* const sLocatorSetName = "board01_01_01";
 
-// sizeof 0xC, 0x8075D110.
-struct Unk8075D110 {
-    int mUnk00;  // +0x00
-    int mUnk04;  // +0x04
-    int mUnk08;  // +0x08
+// sizeof 0xC, 0x8075D110. The names are descriptive.
+struct MenuItemText {
+    int mIndex;      // +0x00
+    int mTitle;      // +0x04
+    int mTitleLang;  // +0x08
 };
 
-static const Unk8075D110 sUnk8075D110[8] = {
+static const MenuItemText sUnk8075D110[8] = {
     {0, 0x272F, 0x2739},
     {6, 0x2733, 0x273D},
     {2, 0x2730, 0x273A},
@@ -68,7 +68,7 @@ NewCampPartsTop* NewCampPartsTop::SetTask(NewCampTask* parent) {
 }
 
 NewCampPartsTop::NewCampPartsTop(NewCampTask* parent)
-    : NewCampPartsBase(parent), mWaitFrame(0), mLoadTask(0), mEnableLoad(1), mUnk1D0(0) {
+    : NewCampPartsBase(parent), mWaitFrame(0), mLoadTask(0), mEnableLoad(1), mIsReadingHeaders(0) {
     mFolderName = "top_board";
     mState = 0;
     mPartNum = 1;
@@ -84,9 +84,9 @@ NewCampPartsTop::NewCampPartsTop(NewCampTask* parent)
         mMenuItems[i].mListShine = atn::D3AnimeInstance::SetTask(this, "/data/d2anime/main_menu_list_shine.d2b", 1);
         mMenuItems[i].mListShine->SetTaskPause(1);
         mMenuItems[i].mNo = i;
-        mMenuItems[i].mIndex = sUnk8075D110[i].mUnk00;
-        mMenuItems[i].mTitle = sUnk8075D110[i].mUnk04;
-        mMenuItems[i].mTitleLang = sUnk8075D110[i].mUnk08;
+        mMenuItems[i].mIndex = sUnk8075D110[i].mIndex;
+        mMenuItems[i].mTitle = sUnk8075D110[i].mTitle;
+        mMenuItems[i].mTitleLang = sUnk8075D110[i].mTitleLang;
     }
     mCampInfo3 = atn::D2A_Task::SetTask(this, "/data/d2anime/camp_info3.d2b", 0);
     mCampInfo3->SetTaskPause(1);
@@ -134,7 +134,7 @@ void NewCampPartsTop::Draw() {
         UpdatePartScale(&mParts[i]);
     }
     for (unsigned int i = 0; i < mShownItems.size(); i++) {
-        UnkD4* item = mShownItems[i];
+        MenuItem* item = mShownItems[i];
         PlaceAnime(&mParts[0], item->mList, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                    "reference");
         PlaceAnime(&mParts[0], item->mListShine, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
@@ -270,13 +270,13 @@ void NewCampPartsTop::ExecutePage() {
         int isSuccess = 0;
         int isError = 0;
         if (table[mInfoCursor] == 0) {
-            if (mUnk1D0 != 0) {
+            if (mIsReadingHeaders != 0) {
                 if (mLoadTask->UpdateReadHeaders() == 0) {
                     if (mLoadTask->mReadState == 7) {
-                        mUnk1D0 = 0;
+                        mIsReadingHeaders = 0;
                         isError = 1;
                     } else {
-                        mUnk1D0 = 0;
+                        mIsReadingHeaders = 0;
                         mLoadTask->StartLoad(0);
                     }
                 }
@@ -338,7 +338,7 @@ void NewCampPartsTop::ExecutePage() {
                 if (mLoadTask != 0) {
                     if (mLoadTask->mHasHeaders == 0) {
                         mLoadTask->StartReadHeaders(0);
-                        mUnk1D0 = 1;
+                        mIsReadingHeaders = 1;
                     } else {
                         mLoadTask->StartLoad(0);
                     }

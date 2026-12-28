@@ -287,7 +287,7 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const Matrix3x4* parent,
         if (variation != 0 && HasFlag(variation->mFlags, VARIATION_TRANSLATION)) {
             translation += variation->mTranslation;
         }
-        if (node->mUnk30 == 0) {
+        if (node->mScaleCompensate == 0) {
             if (parentScale != 0) {
                 parentMtx = parentMtx * *parentScale;
             }
@@ -362,7 +362,7 @@ void CalcNodeMatrix(NodeMatrixParam* param, int nodeNo, const MotionBuffer* buff
                 translation += variation->mTranslation;
             }
         }
-        if (node->mUnk30 == 0) {
+        if (node->mScaleCompensate == 0) {
             if (parentScale != 0) {
                 parentMtx = parentMtx * *parentScale;
             }

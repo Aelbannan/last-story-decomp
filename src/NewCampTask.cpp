@@ -57,7 +57,7 @@ struct CampFontConf {
         int mB;  // +0x0C
     };
 
-    int mUnk00;       // +0x00
+    int mUnk00;       // +0x00, never read
     char mName[0x20];  // +0x04
     Color mBase;      // +0x24
     Color mBaseSdw;   // +0x34
@@ -97,7 +97,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
       mNextCameraTargetOfs(atn::constant::VEC3_ZERO),
       mCameraPosOfs(atn::constant::VEC3_ZERO),
       mCameraTargetOfs(atn::constant::VEC3_ZERO),
-      mUnk1304(1),
+      mIsLastPartsHidden(1),
       mStickWaitFrame(0),
       mIsClosing(0),
       mUnlockMapAll(0),
@@ -262,10 +262,10 @@ void NewCampTask::LoopExecute() {
         switch (mPage) {
             case 0:
                 mPartsTop->ExecutePage();
-                if (mUnk1304 == 0 && mLastParts != 0 && mLastParts != mPartsTop) {
+                if (mIsLastPartsHidden == 0 && mLastParts != 0 && mLastParts != mPartsTop) {
                     mLastParts->SetLayoutVisible(0);
                 }
-                mUnk1304 = 1;
+                mIsLastPartsHidden = 1;
                 break;
             case 1:
                 mPartsStatus->ExecutePage();
@@ -613,10 +613,10 @@ void NewCampTask::ChangePage(int page) {
     if (mIsOpen != 0) {
         mPartsGmk->StartPageEffects(mPage);
     }
-    mUnk1304 = 0;
+    mIsLastPartsHidden = 0;
 }
 
-void NewCampTask::Unk468::Save() {
+void NewCampTask::MapSettings::Save() {
     mScene = *atn::RenderManager::Order()->GetMainScene();
     mCamera = atn::RenderManager::Order()->mCamera;
     mShadow = atn::RenderConfig::Order()->mShadow;
@@ -627,7 +627,7 @@ void NewCampTask::Unk468::Save() {
     mGamma = atn::RenderConfig::Order()->mGamma;
 }
 
-void NewCampTask::Unk468::Apply() {
+void NewCampTask::MapSettings::Apply() {
     *atn::RenderManager::instance_->GetMainScene() = mScene;
     atn::RenderManager::instance_->SetCamera(mCamera);
     atn::RenderConfig::instance_->SetClearColor(mClearColor);

@@ -24,11 +24,11 @@ public:
 
     int IsLoading();  // 0x8036354C, name descriptive: continues loading; 0 once ready
     void SetParent(const atn::Model* parent);  // 0x80363960, name descriptive: finds the node to follow
-    void SetUnk3DC_80(int a) { mUnk3DC_80 = a; }     // 0x80339F14, the name is unknown
+    void SetVisible(int a) { mIsVisible = a; }       // 0x80339F14, the name is unknown
 
     // Inlined in the loops over CharaTask::mProtectors; the names are unknown.
     atn::Model* GetModel() { return &mModel; }
-    int GetUnk3DC_80() const { return mUnk3DC_80; }
+    int IsVisible() const { return mIsVisible; }
 
 private:
     void ParseModel();   // 0x803635E8, name descriptive: reads MODEL, COPY_MOTION and MOTION from the file
@@ -39,7 +39,7 @@ public:
     atn::Model mModel;               // +0x004
     const atn::Model* mParent;       // +0x3D4
     int mNodeNo;                     // +0x3D8, CRC of the node name until SetParent; -1 if none
-    signed int mUnk3DC_80 : 1;       // +0x3DC, last cell of the line
+    signed int mIsVisible : 1;       // +0x3DC, last cell of the line
     signed int mCopyMotion : 1;      //         COPY_MOTION: the motion of the parent is copied
     atn::Vector3 mScale;             // +0x3E0
     atn::LH_Binary mFile;            // +0x3EC

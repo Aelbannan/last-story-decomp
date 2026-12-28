@@ -30,7 +30,7 @@ public:
     float mAngle;                 // +0x1C, angle in degrees, kept from -180 to 180
     float mAngleSpeed;            // +0x20, added to mAngle every frame
     Vector3 mDirection;           // +0x24
-    Vector3 mUnk30;               // +0x30, copied as a vector by 0x8052F890
+    Vector3 mOffset;              // +0x30, copied as a vector by 0x8052F890
     SimpleArray<Texture> mTextures;  // +0x3C, textures
     int mTextureNo;               // +0x44, texture shown now
     int mFrameRate;               // +0x48, frames for one texture, 0 to keep the first

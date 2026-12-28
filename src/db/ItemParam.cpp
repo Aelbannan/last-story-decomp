@@ -132,7 +132,7 @@ void LoadItemParam() {
         }
         item.mDoping.mKind = atoi(csv.GetNextCell());
         item.mDoping.mValue = atn::atof(csv.GetNextCell());
-        item.mUnk114 = csv.GetNextCell();
+        item.mIconName = csv.GetNextCell();
         item.mUpgradePrice = atoi(csv.GetNextCell());
         for (int i = 0; i < 4; i++) {
             item.mMaterialIds[i] = atoi(csv.GetNextCell());

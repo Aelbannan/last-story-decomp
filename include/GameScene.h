@@ -259,8 +259,8 @@ public:
     atn::SimpleArray<gs::BgmBox> mBgmBoxList;           // +0x114
     GameMessageList mMessages;                          // +0x11C, texts of the scene
     GameEventScript* mEventScript;                      // +0x134
-    int mUnk138;                                        // +0x138, -1
-    float mUnk13C;                                      // +0x13C, 1
+    int mUnk138;                                        // +0x138, -1, only set by the constructor
+    float mUnk13C;                                      // +0x13C, 1, only set by the constructor
     const gs::BgmBox* mBgmBox;                          // +0x140, box that has set the music
     const db::MapIDTable* mMapConfig;                   // +0x144
     atn::SimpleArray<gs::CharaTeam> mFriendTeamList;    // +0x148, teams of the friends
@@ -276,7 +276,7 @@ public:
     atn::MotionSetRefHolder mMotionSet;                            // +0x994, /levels/%s.pk; the class is used for all .pk files
     atn::MotionSetRefHolder mTmpMotionSets[6];                     // +0x998, /levels/%s_tmp.pk to _tmp5.pk or town_sp.pk
     GameSaveData* mSaveData;                                       // +0x9B0, set by GameTask::Query (0x80367464)
-    unsigned char mUnk9B4[0x4];                                    // +0x9B4, unknown
+    unsigned char mUnk9B4[0x4];                                    // +0x9B4, never used
 };
 
 // Inlined in 0x8028AFD8.

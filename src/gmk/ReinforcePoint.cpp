@@ -46,7 +46,7 @@ void ReinforcePoint::Start() {
             break;
     }
     if (mChara != 0) {
-        mChara->mUnk54C |= 0x80000;
+        mChara->mCharaFlags |= 0x80000;
     }
     mReinforceRequest = (mPoint->mIntParams[2] >> 1) & 1;
 }
@@ -54,7 +54,7 @@ void ReinforcePoint::Start() {
 void ReinforcePoint::LoopExecute() {
     if (mChara == 0 || mChara->mRemote || !IsActive()) {
         if (mChara != 0 && mChara->CheckFlag(0x80000)) {
-            mChara->mUnk54C &= ~0x80000;
+            mChara->mCharaFlags &= ~0x80000;
         }
         return;
     }
@@ -94,20 +94,20 @@ void ReinforcePoint::LoopExecute() {
         mChara->GetModel()->SetColor(atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
         if (mState == 3) {
             if (!mChara->CheckFlag(0x10000000)) {
-                mChara->AddUnk54C(0x10000000);
+                mChara->AddCharaFlags(0x10000000);
                 mChara->mStatus.mGrowth.mLv += 8.0f;
                 changed = true;
             }
         } else {
             if (mChara->CheckFlag(0x10000000)) {
-                mChara->ClearUnk54C(0x10000000);
+                mChara->ClearCharaFlags(0x10000000);
                 mChara->mStatus.mGrowth.mLv -= 8.0f;
                 changed = true;
             }
         }
         if (Config::instance_->mCurrentLevel == 3 && mChara->fn_8017CB2C()) {
             if (!mChara->CheckFlag(0x800000)) {
-                mChara->mUnk54C |= 0x800000;
+                mChara->mCharaFlags |= 0x800000;
                 mChara->mStatus.mGrowth.mLv += Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
                 mChara->mStatus.mGrowth.mAtk += 1000.0f;
                 mChara->mStatus.mGrowth.mMAtk += 1000.0f;
@@ -115,7 +115,7 @@ void ReinforcePoint::LoopExecute() {
             }
         } else {
             if (mChara->CheckFlag(0x800000)) {
-                mChara->mUnk54C &= ~0x800000;
+                mChara->mCharaFlags &= ~0x800000;
                 mChara->mStatus.mGrowth.mLv -= Config::instance_->mDifficulty[Config::instance_->mCurrentLevel].mLevelAddBoss;
                 mChara->mStatus.mGrowth.mAtk -= 1000.0f;
                 mChara->mStatus.mGrowth.mMAtk -= 1000.0f;
@@ -128,8 +128,8 @@ void ReinforcePoint::LoopExecute() {
         }
         mChara->Activate();
         mChara->SetTaskPause(0);
-        if (mChara->GetUnk12A4_02()) {
-            mChara->mUnk12A4_02 = 0;
+        if (mChara->IsInactive()) {
+            mChara->mInactive = 0;
         }
         mChara->mStatus.ResetHpMp();
         mChara->mStatus.mLife = mChara->mStatus.mBaseParam.mMaxLife;
@@ -185,9 +185,9 @@ int ReinforcePoint::ScriptTrigger(ScriptParam* param) {
         mState = state;
         if (mChara != 0) {
             if (state >= 2) {
-                mChara->mUnk54C |= 0x80000;
+                mChara->mCharaFlags |= 0x80000;
             } else {
-                mChara->mUnk54C &= ~0x80000;
+                mChara->mCharaFlags &= ~0x80000;
             }
         }
     }

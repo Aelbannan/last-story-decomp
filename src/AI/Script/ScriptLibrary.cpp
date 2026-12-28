@@ -469,10 +469,10 @@ float GetWeaponRange(const CharaTask* chara) {
                     result = aiParam->mBattleMoveRange;
                     break;
                 case 1:
-                    result = aiParam->mUnk34;
+                    result = aiParam->mBattleMoveRange1;
                     break;
                 case 2:
-                    result = aiParam->mUnk38;
+                    result = aiParam->mBattleMoveRange2;
                     break;
             }
             if (chara->mType == CharaTask::TYPE_FRIEND && GameTask::instance_ != 0 &&
@@ -541,7 +541,7 @@ int CountSkillEffects(const CharaTask* chara) {
 int fn_8001C01C(const CharaTask* chara) {
     int result = 0;
     if (chara != 0) {
-        result = chara->mAIData.mUnkE0_1000;
+        result = chara->mAIData.mHoldBack;
     }
     return result;
 }

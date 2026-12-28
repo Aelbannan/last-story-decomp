@@ -43,7 +43,7 @@ void Layer3D::Begin() {
     device->SetRenderState(STATE_TYPE_9, 2);
     device->SetRenderState(STATE_TYPE_10, 1);
     device->ApplyRenderStates();
-    RenderManager::instance_->mQueueEnabled = mUnk14 & 1;
+    RenderManager::instance_->mQueueEnabled = mFlags & 1;
     mDeferred.clear();
 }
 

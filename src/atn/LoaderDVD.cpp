@@ -32,8 +32,8 @@ public:
         unsigned int mReadSize;            // +0x1C: read so far
         int mCompressedSize;               // +0x20: 0 if it is not compressed
         CXUncompContextLZ mUncomp;         // +0x24
-        int mUnk3C;                        // +0x3C
-        int mUnk40;                        // +0x40
+        int mUnk3C;                        // +0x3C, only set by the constructor
+        int mUnk40;                        // +0x40, only set by the constructor
         int mIsPack;                       // +0x44: it is an archive; these come first
         int mEntryNum;                     // +0x48
     };
@@ -136,7 +136,7 @@ public:
     int mActiveNum;             // +0x0C
     LoadState* mStates;         // +0x10
     int mReadSize;              // +0x14: kilobytes to read at once from a compressed file
-    int mUnk18;                 // +0x18
+    int mUnk18;                 // +0x18, only set by the constructor
 };
 
 LoaderDVD* LoaderDVD::instance_;

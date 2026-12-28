@@ -451,7 +451,7 @@ _RECORD_VOID_POINTERS = {
     "include/MP/Manager2.h": re.compile(r"^\s*static void OnEvent\(int type, void\* target, void\* param\);"),
     "src/Inventory.cpp": re.compile(r"^static inline void AddCandidate\([^()]*, const void\* param\) \{"),
     # Copies of the arguments of PlayEx (0x8023A680) and GroupClear (0x80239DAC), see _EFFECT_POINTER_LINE.
-    "include/atn/EffectManager.h": re.compile(r"^\s*const void\* (?:mUnk10|mKey);"),
+    "include/atn/EffectManager.h": re.compile(r"^\s*const void\* (?:mSource|mKey);"),
 }
 
 # Step to the next record of a list whose records have different lengths; the length in bytes is in the data of the

@@ -16,7 +16,7 @@ struct MapIDTable {
     int mMapType;              // +0x44, letters of mFileName: 0 "wd", 1 "tw", 2 "dg", 3 "mp" (0x80216AFC)
     int mMapNo;                // +0x48, first number of mFileName
     int mSubNo;                // +0x4C, second number of mFileName
-    int mUnk50;                // +0x50
+    int mUnk50;                // +0x50, never read
     int mMemberMax;                // +0x54
     int mReflectScale;                // +0x58
     char* mCameraFile;              // +0x5C
@@ -31,7 +31,7 @@ struct MapIDTable {
     int mLevelAdd;                // +0xBC
     int mLevelBase;                // +0xC0
     float mLevelRate;              // +0xC4
-    int mUnkC8;                // +0xC8
+    int mShownLevel;           // +0xC8, level that the map of the menu shows
 };
 
 // Record of chapter_list.csv, sizeof 0x64. Constructor 0x802085B4, parser 0x80208144. The names of the members are
@@ -40,7 +40,7 @@ struct ChapterTable {
     ChapterTable()
         : mChapter(0), mMapType(-1), mMapNo(0), mSubNo(0), mLevel(0), mAddLevel(0), mPrev(0), mNext(0) {}
 
-    int mUnk00;           // +0x00, first column
+    int mUnk00;           // +0x00, first column, never read
     int mChapter;         // +0x04, second column, ascending
     int mMapType;         // +0x08
     int mMapNo;           // +0x0C

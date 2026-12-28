@@ -76,8 +76,8 @@ public:
     // Equipment of one member: armor by EquipParam::mCategory and two weapons, sizeof 0x40.
     struct Equipment {
         struct Slot {
-            int mNumber;  // +0x00, EquipParam::mNumber or ArmsParam::mNumber, -1: empty
-            int mUnk04;   // +0x04, colour or order; the constructor counts it up
+            int mNumber;   // +0x00, EquipParam::mNumber or ArmsParam::mNumber, -1: empty
+            int mColorNo;  // +0x04, colour or order; the constructor counts it up
         };
 
         Slot mArmor[4];   // +0x00
@@ -95,7 +95,7 @@ public:
         }
 
         int mColorNos[8];
-        int mUnk20[8];
+        int mUnk20[8];  // never read
     };
 
     Inventory();  // 0x80442FF4
@@ -176,7 +176,7 @@ public:
     void EquipProtectorByPlayerType(int slot, int number, int a, int no);  // 0x8044D0DC: the same
     void EquipWeapon(int slot, int number, int color, int charaId);  // 0x8044D104: sets a weapon
     void EquipWeaponByPlayerType(int slot, int number, int color, int no);  // 0x8044D184: the same
-    int GetEquipProtectorColor(int slot, int charaId) const;  // 0x8044D1A4, name descriptive: Slot::mUnk04 of an armor, -1 for another character
+    int GetEquipProtectorColor(int slot, int charaId) const;  // 0x8044D1A4, name descriptive: Slot::mColorNo of an armor, -1 for another character
     int GetEquipProtector(int slot, int charaId);  // 0x8044D208, name descriptive: number of an armor
     int GetEquipWeapon(int slot, int charaId) const;  // 0x8044D3A0, name descriptive: number of a weapon
     // The items that could not be added.
@@ -208,15 +208,15 @@ public:
         mMapType = mapType;
         mMapNo = mapNo;
         mSubNo = subNo;
-        mUnkDB24 = 0;
-        mUnkDB28 = 0;
+        mIsMapFinished = 0;
+        mMapFlag283 = 0;
     }
 
     static Inventory* instance_;  // 0x8087F4F0
 
     ItemStruct mItems[ITEM_MAX];                  // +0x0000
     int mMoney;                                   // +0x6000, 1000 at the start, at most 999999
-    int mUnk6004[2];                              // +0x6004
+    int mUnk6004[2];                              // +0x6004, never read
     int mGivenExp[2];                             // +0x600C, sum of the experience that was given
     int mBaseExp;                                 // +0x6014, experience that is not given yet
     int mBonusExp;                                // +0x6018, the same for the part that depends on the enemy
@@ -229,15 +229,15 @@ public:
     ColorSet mSavedColors[16];                    // +0xD540
     ColorSet mDefaultColors[PARTY_MAX];           // +0xD940
     atn::LH_Binary mFile;                         // +0xDB00
-    int mUnkDB08;                                 // +0xDB08, 1 when mFile is not needed any more
-    int mUnkDB0C;                                 // +0xDB0C
-    int mUnkDB10;                                 // +0xDB10
+    int mIsLoaded;                                // +0xDB08, 1 when mFile is not needed any more
+    int mReplaceItems;                            // +0xDB0C, the items 311 and 312 become 313 after the flag 283
+    int mDropDoping;                              // +0xDB10, items of the doping kinds 0 to 7 can drop
     int mUseMap;                                  // +0xDB14, the next three are set
     int mMapType;                                 // +0xDB18, for db::GetChapterTable
     int mMapNo;                                   // +0xDB1C
     int mSubNo;                                   // +0xDB20
-    int mUnkDB24;                                 // +0xDB24
-    int mUnkDB28;                                 // +0xDB28
+    int mIsMapFinished;                           // +0xDB24, GameTask::mIsDungeonFinished for the chosen map
+    int mMapFlag283;                              // +0xDB28, the global flag 283 for the chosen map
     atn::static_vector<int, 256> mOverflowItems;  // +0xDB2C, items that could not be added
     CharaExpData mLearnResult;                    // +0xDF30
     int mLearnedSkill;                            // +0xDFC0, for db::GetSkillGrowth

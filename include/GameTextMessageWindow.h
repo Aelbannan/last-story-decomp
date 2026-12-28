@@ -59,8 +59,8 @@ public:
     int mTime;                                                // +0x58, frames until it closes
     int mVoiceWaitFrame;                                      // +0x5C, frames that the voice has been loading
     float mPriority;                                          // +0x60, priority of the message
-    int mUnk64;                                               // +0x64, 0x803B61E4
-    float mUnk68;                                             // +0x68, 0x803B61E8
+    int mUnk64;                                               // +0x64, 0x803B61E4, only set by the constructor
+    float mUnk68;                                             // +0x68, 0x803B61E8, only set by the constructor
     atn::SoundHandle mVoice;                                  // +0x6C
     bool mUsesMessageWindow;                                  // +0x70, the GameMessageWindow is open with mWindowMessage
     bool mHasEndFlag;                                         // +0x71, a flag is set at the end
@@ -68,7 +68,7 @@ public:
     int mEndFlagNo;                                           // +0x78, number of the flag
     GameMessage mWindowMessage;                               // +0x7C, without a text
     atn::static_deque<const GameMessage*, 64> mNextMessages;  // +0xB4, messages of PushNext
-    unsigned char mUnk1BC[0x4];                               // +0x1BC, unknown
+    unsigned char mUnk1BC[0x4];                               // +0x1BC, never used
 };
 
 #endif  // GAMETEXTMESSAGEWINDOW_H

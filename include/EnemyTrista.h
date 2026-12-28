@@ -56,13 +56,13 @@ public:
 
     atn::LH_Binary mParamFile;                // +0x14B0, constructed at 0x8035BEE0
     int mActionTimer;                         // +0x14B8, frames in the action
-    int mUnk14BC;                             // +0x14BC, step to the side or forwards; never set in this file
+    int mDiveNext;                            // +0x14BC, step to the side or forwards; never set in this file
     int mUseShingan;                          // +0x14C0, use ControlShingan next
     atn::Vector3 mBackStepPosition;           // +0x14C4, 0x8035D5F0
     int mCurrentEventIndex;                   // +0x14D0, index of the running event, or -1
     int mLastEventIndex;                      // +0x14D4, index of the last finished event, or -1
     int mCameraActive;                        // +0x14D8, the camera follows the high jump attack
-    int mUnk14DC;                             // +0x14DC, 0x8035BF18
+    int mShinganAvoided;                      // +0x14DC, 0x8035BF18: the last attack was avoided by the Shingan
     int mShinganActive;                       // +0x14E0, attacks are avoided while it is set (ControlShingan)
     float mShinganTimer;                      // +0x14E4, frames left of mShinganActive
     const db::Skill* mNormalAttack;           // +0x14E8, "NormalAttackID"

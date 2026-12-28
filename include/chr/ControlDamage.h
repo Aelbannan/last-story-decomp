@@ -28,7 +28,7 @@ public:
 
 private:
     atn::Vector3 mRotation;  // +0x08, rotation
-    CharaTask* mUnk14;       // +0x14, attacker
+    CharaTask* mUnk14;       // +0x14, attacker, only set by the constructor
     float mTimer;            // +0x18, timer
 };
 
@@ -93,7 +93,7 @@ public:
     virtual void Cancel();  // slot 5, 0x801AF250
 
 private:
-    int mUnk08;  // +0x08, timer
+    int mUnk08;  // +0x08, timer, only set by the constructor
 };
 
 // Vtable 0x8077FD38.
@@ -118,7 +118,7 @@ public:
     virtual int Execute();  // slot 1, 0x801AF97C
 
 private:
-    int mUnk08;  // +0x08
+    int mNoPush;  // +0x08
 };
 
 // Vtable 0x8077FC48.

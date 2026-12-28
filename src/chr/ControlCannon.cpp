@@ -195,7 +195,7 @@ int ControlCannonThrow::Execute() {
             atn::Vector3 pos =
                 queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
             if ((pos - mTargetPosition).GetLength() < mRadius) {
-                queen->mUnk1544 = 1;
+                queen->mIsCannonAimed = 1;
             }
         }
     }
@@ -245,7 +245,7 @@ int ControlCannonTarget::Execute() {
                 atn::Vector3 pos =
                     queen->GetPosition() + sUnk807C7BD0.GetTransformed(atn::RotMatrixY(queen->GetDirection().y));
                 if ((pos - mCursorPosition).GetLength() < mRadius) {
-                    queen->mUnk1544 = 1;
+                    queen->mIsCannonAimed = 1;
                 }
             }
         }

@@ -33,7 +33,7 @@ TownTask::TownTask(atn::Task* parent, int type, int id, int subId)
       mWidth(0), mHeight(0), mOrigin(0.0f, 0.0f, 0.0f), mBlockScale(1.1f), mPosition(0.0f, 0.0f, 0.0f), mBlockX(0),
       mBlockY(0), mLoadWidth(3), mLoadHeight(3) {
     instance_ = this;
-    mUnk0F8 = 1;
+    mIsTown = 1;
     mMiniMap = MiniMapTask::SetTask(this, "boot/minimap_town.csv");
 }
 

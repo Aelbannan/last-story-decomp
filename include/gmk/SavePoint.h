@@ -17,7 +17,7 @@ public:
     SavePoint(atn::Task* parent, int id, int no)
         : GimmickCommon(parent, id, no),
           mModel(9),
-          mUnk32C(1),
+          mIsClosedByBattle(1),
           mNearRadius(30.0f),
           mNearTimer(0.0f),
           mPoint(0),
@@ -50,13 +50,13 @@ private:
 
     atn::ModelBase mModel;           // +0xF4
     atn::EfpFile mEfp[3];            // +0x308
-    int mUnk32C;                     // +0x32C
+    int mIsClosedByBattle;           // +0x32C
     float mNearRadius;               // +0x330
     float mNearTimer;                // +0x334
     const gs::GimmickPoint* mPoint;  // +0x338, only set by the SetTask that takes a point
     int mIsEnabled;                  // +0x33C
     int mIsTargeted;                 // +0x340
-    unsigned char mUnk344[4];        // +0x344, unknown
+    unsigned char mUnk344[4];        // +0x344, never used
 };
 
 }  // namespace gmk

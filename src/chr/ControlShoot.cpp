@@ -124,7 +124,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     }
     CharaTask* chara = mOwner;
     chara->mShootWait = chara->mShootWaitMax = wait;
-    mOwner->mUnk12AA_01 = 0;
+    mOwner->mHasChanted = 0;
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         gCrossbowMenuTask->UseSelectedArrow();
     }

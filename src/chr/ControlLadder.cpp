@@ -100,7 +100,7 @@ int ControlLadder::Execute() {
         case 1: {
             bool isUp = mDirection.y > 0.0f;
             float move = 0.0f;
-            if (mOwner->GetType() == CharaTask::TYPE_PLAYER && !mOwner->mUnk12A7_01) {
+            if (mOwner->GetType() == CharaTask::TYPE_PLAYER && !mOwner->mAutoClimb) {
                 float stick = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
                 if (fabsf(stick) > 0.4f) {
                     if (stick > 0.0f) {
@@ -269,7 +269,7 @@ ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, co
 int ControlAlleyWay::Execute() {
     int result = 0;
     atn::Model* model = mOwner->GetModel();
-    if (mOwner->GetType() == CharaTask::TYPE_PLAYER && !mOwner->mUnk12A7_01) {
+    if (mOwner->GetType() == CharaTask::TYPE_PLAYER && !mOwner->mAutoClimb) {
         atn::Vector3 rotation = mOwner->GetStickRotation();
         float move;
         if (model->GetMotionNo(0) == 0x4D || model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 1.0f) {

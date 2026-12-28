@@ -16,7 +16,7 @@ namespace gmk {
 static void SetAreaCloudMap(MapArea* area, void* data) {  // 0x8041FED8, name descriptive
     RoomLight::LightParam* param = static_cast<RoomLight::LightParam*>(data);
     area->mScene.SetCloudMap(&param->mLight);
-    area->mScene.mCloudTargets = param->mUnk50;
+    area->mScene.mCloudTargets = param->mCloudTargets;
 }
 
 RoomLight::RoomLight(atn::Task* parent, int id, int no)
@@ -29,7 +29,7 @@ RoomLight::RoomLight(atn::Task* parent, int id, int no)
     mLightParam.mLight.mCenter = atn::Vector2(0.0f, 0.0f);
     mLightParam.mLight.mSize = atn::Vector2(0.0f, 0.0f);
     mLightParam.mLight.mBlendMode = 0;
-    mLightParam.mUnk50 = -1;
+    mLightParam.mCloudTargets = -1;
 }
 
 RoomLight* RoomLight::SetTask(atn::Task* parent, int id, int no) {
@@ -53,7 +53,7 @@ bool RoomLight::Query() {
 
 void RoomLight::Start() {
     atn::RenderManager::instance_->GetMainScene()->SetCloudMap(&mLightParam.mLight);
-    atn::RenderManager::instance_->GetMainScene()->mCloudTargets = mLightParam.mUnk50;
+    atn::RenderManager::instance_->GetMainScene()->mCloudTargets = mLightParam.mCloudTargets;
     MapManager::instance_->ForEachArea(SetAreaCloudMap, &mLightParam);
     if (mLocData == 0) {
         mTimer = 0;
@@ -154,7 +154,7 @@ void RoomLight::ParseFile() {
                 float y = atn::atof(csv.GetNextCell());
                 mLightParam.mLight.mSpeed = atn::Vector2(x, y);
             } else if (strcmp(token, "BACKGROUND") == 0) {
-                mLightParam.mUnk50 = 2;
+                mLightParam.mCloudTargets = 2;
             }
         }
     } while (csv.NextLine());

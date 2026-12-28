@@ -26,15 +26,15 @@ static const char* const sShinganEndEfp = "/effect/ef_sp007e.efp";
 
 namespace {
 
-// Prepares for a time in which nothing hits the owner. The name is in the RTTI at 0x80789B80.
+// Prepares for a time in which nothing hits the owner. The name is in the RTTI at 0x80789B80, those of the members are descriptive.
 class ControlShingan : public chr::ControlBase {
 public:
     ControlShingan(CharaTask* owner, int time);
     virtual int Execute();
 
 private:
-    float mUnk08;  // +0x08, frames until the end of the motion
-    int mUnk0C;    // +0x0C, time for SetShinganActive
+    float mTimer;  // +0x08, frames until the end of the motion
+    int mTime;     // +0x0C, time for SetShinganActive
 };
 
 }  // namespace
@@ -45,7 +45,7 @@ inline void EnemyTrista::PlayEfpOnModel(const atn::EfpFile& efp) {
 
 namespace {
 
-ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(owner), mUnk0C(time) {
+ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(owner), mTime(time) {
     owner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTRACT_HATE;
     atn::Model& model = mOwner->mModel;
     mOwner->ClearAiAction(0, 1, 1, 1);
@@ -53,7 +53,7 @@ ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(ow
     model.mMotionSets[0].mWeight = 1.0f;
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
-    mUnk08 = model.GetMotionEndFrame(0);
+    mTimer = model.GetMotionEndFrame(0);
     mOwner->StopMove();
     atn::SE::Play(sShinganSounds[0], mOwner->mPosition, 1.0f, 0, -1);
     EnemyTrista* trista = static_cast<EnemyTrista*>(mOwner);
@@ -63,10 +63,10 @@ ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(ow
 
 int ControlShingan::Execute() {
     int result = 0;
-    mUnk08 -= atn::RenderConfig::instance_->GetFrameStep();
-    if (mUnk08 <= 0.0f) {
+    mTimer -= atn::RenderConfig::instance_->GetFrameStep();
+    if (mTimer <= 0.0f) {
         atn::SE::Play(sShinganSounds[1], mOwner->mPosition, 1.0f, 0, -1);
-        static_cast<EnemyTrista*>(mOwner)->SetShinganActive(1, mUnk0C);
+        static_cast<EnemyTrista*>(mOwner)->SetShinganActive(1, mTime);
         result = 1;
     }
     return result;
@@ -77,12 +77,12 @@ int ControlShingan::Execute() {
 EnemyTrista::EnemyTrista(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId),
       mActionTimer(0),
-      mUnk14BC(0),
+      mDiveNext(0),
       mUseShingan(0),
       mCurrentEventIndex(-1),
       mLastEventIndex(-1),
       mCameraActive(0),
-      mUnk14DC(0),
+      mShinganAvoided(0),
       mShinganActive(0),
       mShinganTimer(0.0f),
       mNormalAttack(0),
@@ -223,9 +223,9 @@ void EnemyTrista::LoopExecute() {
             GameTask* game = GameTask::instance_;
             EndCamera(&game->mCamera);
         }
-        if (mUnk14DC &&
+        if (mShinganAvoided &&
             !(mCtrlMode == CONTROL_MODE_PROGRAM && 0x14 <= mCtrlModeSub && mCtrlModeSub <= CTRL_SUB_KNOCKDOWN)) {
-            mUnk14DC = 0;
+            mShinganAvoided = 0;
         }
         if (mShinganActive) {
             mShinganTimer -= atn::RenderConfig::instance_->GetFrameStep();
@@ -327,9 +327,9 @@ void EnemyTrista::UpdateWait() {
             break;
         case CONTROL_MODE_POINT_MOVE:
             SetControlMode(CONTROL_MODE_ACTION);
-            if (mUnk14BC) {
+            if (mDiveNext) {
                 StartDive(GetFront());
-                mUnk14BC = 0;
+                mDiveNext = 0;
                 mActionTimer += 500;
             }
             break;
@@ -340,7 +340,7 @@ void EnemyTrista::UpdateWait() {
                 SetAction(6, 0);
                 StartOneMotionTarget(322, &mAIData.mTarget->mModel.mPose.mMtx, 0);
                 mGuard = 0;
-            } else if (mUnk14BC) {
+            } else if (mDiveNext) {
                 atn::Vector3 side = GetFront().Cross(atn::Vector3(0.0f, 1.0f, 0.0f));
                 atn::Vector3 start = mPosition;
                 start.y += 5.0f;
@@ -355,7 +355,7 @@ void EnemyTrista::UpdateWait() {
                         StartDive(side);
                     }
                 }
-                mUnk14BC = 0;
+                mDiveNext = 0;
                 mActionTimer += 100;
             } else if (mActionTimer > mWaitFrame) {
                 if (mAIData.mTarget != 0) {
@@ -588,7 +588,7 @@ void EnemyTrista::Damaged(AttackInfo& info, int a) {
             SetShinganActive(0, 0.0f);
             GameTask::instance_->SetLocalFlag(118, 1);
             info.mIgnoreFlags |= AttackInfo::FLAG_GUARDED;
-            mUnk14DC = 1;
+            mShinganAvoided = 1;
         }
     }
     CharaTask::Damaged(info, a);
@@ -602,7 +602,7 @@ void EnemyTrista::SetDead() {
 }
 
 bool EnemyTrista::IsEventAttack() {
-    if (mShinganActive || mUnk14DC) {
+    if (mShinganActive || mShinganAvoided) {
         return false;
     }
     if (mCurrentEventIndex >= 0) {

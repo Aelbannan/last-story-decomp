@@ -33,9 +33,9 @@ public:
     PlayerTask* mPlayer;                  // +0x50, 0x80365E70
     int mPauseFrame;              // +0x54, 0x80365E74: frames that the pause lasts
     int mWaitFrame;               // +0x58, 0x80365E78: frames until the pause starts
-    boost::function<void(int)> mUnk5C;  // +0x5C, called with mPauseFrame (0x803769C4)
+    boost::function<void(int)> mCallback;  // +0x5C, called with mPauseFrame (0x803769C4)
     atn::MindowsScopePtr mMindows;  // +0x70, destroyed at 0x80376A54
-    unsigned char mUnk74[0x4];      // +0x74, unknown
+    unsigned char mUnk74[0x4];      // +0x74, never used
 };
 
 #endif  // GAMEPAUSETASK_H

@@ -88,7 +88,7 @@ public:
     const db::Skill* mPenetrateLaser;              // +0x14D4
     const db::Skill* mDeadExplodeSkill;            // +0x14D8
     CharaTask* mNextTarget;                        // +0x14DC, attacker that becomes the target
-    int mUnk14E0;                                  // +0x14E0, 0x8024D1E8
+    int mUnk14E0;                                  // +0x14E0, 0x8024D1E8, never read
     CharaTask* mLastAttackChara;                   // +0x14E4, last attacker
     int mUnk14E8;                                  // +0x14E8, value for mNextActionMode against it
     atn::EfpFile mCm007Efp;                        // +0x14EC, constructed at 0x8024A6B0
@@ -121,7 +121,7 @@ public:
     int mWarpPointIndex;                                    // +0x1650, index in mWarpPoint or -1
     int mNextActionMode;                                    // +0x1654, next action or -1: 1, 6, 7 and 8 as in mActionMode, 11 and 13 dash to a point
     int mAfterNextActionMode;                               // +0x1658, action after mNextActionMode
-    unsigned char mUnk165C[0x4];                            // +0x165C, unknown
+    unsigned char mUnk165C[0x4];                            // +0x165C, never used
     float mAttackRange;                                     // +0x1660, 0x8024B0D0
     float mApproachRange;                                   // +0x1664, 0x8024B120
     float mArrowRange;                                      // +0x1668, 0x8024B148

@@ -100,7 +100,7 @@ inline void Em308ParmCrab::StartFreeze() {
 
 Em308ParmCrab::Em308ParmCrab(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mActionTimer(0), mUnk14B4(0), mNeedleChargeTime(60), mNeedleChargeTime2(15),
-      mNeedleDist(70.0f), mNeedleTheta(180.0f), mAttackDist(30.0f), mGuardTheta(179.0f), mUnk1538(0), mTurnProgress(0),
+      mNeedleDist(70.0f), mNeedleTheta(180.0f), mAttackDist(30.0f), mGuardTheta(179.0f), mIsGuardReversed(0), mTurnProgress(0),
       mTurnStartRotation(0.0f), mTurnEndRotation(0.0f), mBuildUpTime(300), mRecoverInterval(45), mUnk1580(45),
       mRecoverRate(25.0f), mRecoverStartRate(50.0f), mRecoverEndRate(90.0f), mUnk1590(0), mEscapeHpRate(0.5f),
       mEnableActions(0), mTarget(0), mUnk15C8(0), mActionState(0), mTimer(90), mNeedleTimer(90), mAppearJumpTime(0),
@@ -160,7 +160,7 @@ bool Em308ParmCrab::Query() {
                     }
                 } else if (strcmp(cell, "AutoLockon") == 0) {
                     if (strcmp(csv.GetNextCell(), "off") == 0) {
-                        mUnk12AB_40 = 1;
+                        mNoDirectionTarget = 1;
                     }
                 } else if (strcmp(cell, "BasePoints") == 0) {
                     int id;
@@ -236,9 +236,9 @@ bool Em308ParmCrab::Query() {
 void Em308ParmCrab::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode == ACTION_MODE_TURN) {
-        mUnk1454 = 0;
+        mTargetMode = 0;
     } else {
-        mUnk1454 = 1;
+        mTargetMode = 1;
         mTarget = mAIData.mTarget;
     }
     if (mTarget == 0) {
@@ -246,7 +246,7 @@ void Em308ParmCrab::LoopExecute() {
     }
     mAIData.mTarget = mTarget;
     mActionTimer++;
-    mUnk1538 = 0;
+    mIsGuardReversed = 0;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
         if (mActionMode == ACTION_MODE_DEAD) {
@@ -293,7 +293,7 @@ void Em308ParmCrab::LoopExecute() {
             if (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE) {
                 mCtrlMode = CONTROL_MODE_ACTION;
                 if (mActionMode == ACTION_MODE_ESCAPE) {
-                    MoveToWarpPoint(mUnk1564->mId, 8);
+                    MoveToWarpPoint(mFleePoint->mId, 8);
                 } else {
                     MoveToChara(mTarget, 30.0f < 0.8f * mAttackDist ? 30.0f : 0.8f * mAttackDist, 0);
                 }
@@ -368,7 +368,7 @@ void Em308ParmCrab::Damaged(AttackInfo& info, int a) {
         }
         if (!(atn::Abs(mGuardTheta) < FLT_EPSILON) && info.mSkill->mId != 209) {
             atn::Vector3 direction = (info.mHitPosition - mPosition).GetNormalize();
-            if (mUnk1538 != 0) {
+            if (mIsGuardReversed != 0) {
                 direction *= -1.0f;
             }
             if (info.mSkill->mType != db::Skill::TYPE_MAGIC) {
@@ -510,7 +510,7 @@ void Em308ParmCrab::UpdateNeedle() {
     switch (mActionState) {
     case 0:
         if (mModel.GetMotionFrame(0) >= 20.0f) {
-            mUnk1538 = 1;
+            mIsGuardReversed = 1;
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 1;
@@ -525,7 +525,7 @@ void Em308ParmCrab::UpdateNeedle() {
         break;
     case 1:
         mNeedleChargeFrame++;
-        mUnk1538 = 1;
+        mIsGuardReversed = 1;
         if (mNeedleChargeFrame >= mNeedleChargeTime) {
             mActionState = 2;
             mNeedleChargeFrame = 0;
@@ -564,7 +564,7 @@ void Em308ParmCrab::UpdateNeedle() {
             }
         }
         if (mModel.GetMotionFrame(0) < 15.0f) {
-            mUnk1538 = 1;
+            mIsGuardReversed = 1;
         }
         break;
     }
@@ -711,7 +711,7 @@ void Em308ParmCrab::UpdateEscape() {
 
 void Em308ParmCrab::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         if (mDeadTime > 0) {
             mDeadTime--;

@@ -24,7 +24,7 @@ public:
         int mFlag;            // +0x00, global flag: 1 for a new book, 2 once it was opened; 0 if it is always there
         char mFile[0x10];     // +0x04, name of the text for BookTask
         wchar_t mName[0x40];  // +0x14
-        int mUnk94;           // +0x94, never set
+        int mUnk94;           // +0x94, never set, never used
     };
 
     static LibraryTask* SetTask(atn::Task* parent);  // 0x80468F54, name descriptive: creates the instance when needed

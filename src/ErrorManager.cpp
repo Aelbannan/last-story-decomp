@@ -419,8 +419,8 @@ ErrorManager::ErrorManager()
       mCheckPad(0),
       mExtensionWaitFrame(0),
       mPauseFlags(0),
-      mUnk18(0),
-      mUnk1C(0),
+      mIsLoading(0),
+      mIsLayoutLocked(0),
       mIsStopped(0),
       mErrorLayout(0),
       mSaveErrorLayout(0),
@@ -439,7 +439,7 @@ void ErrorManager::Update() {
         return;
     }
     if (mErrorLayout == 0) {
-        if (!mUnk1C) {
+        if (!mIsLayoutLocked) {
             mErrorLayout = atn::D2A_Task::SetTask(gRootTask, "/data/d2anime/camp_info4.d2a", 0);
             mErrorLayout->SetTaskPause(1);
             mErrorLayout->SetField108(0x13);

@@ -98,7 +98,7 @@ void DropItem::LoopExecute() {
         break;
     case 4: {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
-        if (player == 0 || !player->IsVisible() || player->mUnk12AB_02) {
+        if (player == 0 || !player->IsVisible() || player->mTransparent) {
             break;
         }
         int isShown = 0;
@@ -125,7 +125,7 @@ void DropItem::LoopExecute() {
                 }
                 if (mIsMpWeapon != 0) {
                     if (mIsTargeted != 0) {
-                        GameUI::Unk764 help(6, 14);
+                        GameUI::ButtonHelp help(6, 14);
                         help.mReactionIndex = 1;
                         if (GameUI::instance_ != 0) {
                             GameUI::instance_->mButtonRHelp = help;

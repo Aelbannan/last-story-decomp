@@ -19,7 +19,7 @@ public:
         VertexArray mArrays[27];
     };
 
-    explicit LoadModel(const char* name) : LoadCore(name), mChunk(0), mOccluderChunk(0), mOccluderTree(0), mUnk78(0) {}
+    explicit LoadModel(const char* name) : LoadCore(name), mChunk(0), mOccluderChunk(0), mOccluderTree(0), mHasColors(0) {}
     virtual ~LoadModel();
     virtual void Setup();
     void SetupMeshes(ModelChunk* chunk);  // 0x80474F0C, name descriptive: prepares the meshes
@@ -29,7 +29,7 @@ public:
     OccluderTree* mOccluderTree;         // +0x64
     SimpleArray<Matrix3x4> mInverseBind;  // +0x68: from the model to each node
     SimpleArray<short> mMeshNodes;        // +0x70: numbers of the nodes with a mesh
-    int mUnk78;                          // +0x78
+    int mHasColors;                      // +0x78, a mesh has vertex colors
     SimpleArray<int> mDescriptorNos;      // +0x7C: for each mesh, released in the GraphicsDevice (0x80076F88)
     SimpleArray<MeshArrays> mVertexArrays;  // +0x84: for each mesh
 };

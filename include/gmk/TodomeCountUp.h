@@ -41,7 +41,7 @@ protected:
     int mCountFlag;                            // +0x104
     atn::LH_Binary mSeFile;                    // +0x108
     atn::static_vector<SeName, 128> mSeNames;  // +0x110
-    int mUnk2114;                              // +0x2114
+    int mUnk2114;                              // +0x2114, never used
 };
 
 } // namespace gmk

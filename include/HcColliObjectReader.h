@@ -15,7 +15,7 @@ public:
 
     HcChunkFile mFile;                  // +0x00
     atn::ColliObjectData* mObjectData;  // +0x20
-    int mUnk24[4];                      // +0x24, not set by the constructor
+    int mUnk24[4];                      // +0x24, not set by the constructor, never used
 
 private:
     enum ChunkId {

@@ -91,7 +91,7 @@ void AttractHatePoint::LoopExecute() {
         if ((player->mPosition - mPosition).GetSquareLength() < mCheckRadius * mCheckRadius) {
             if (!player->GetCrouch() && !player->IsUnkM() && !player->GetHide()) {
                 GameUI* ui = GameUI::instance_;
-                GameUI::Unk764 help;
+                GameUI::ButtonHelp help;
                 help.mAction = 0xF;
                 ui->mButtonLHelp = help;
                 mIsPlayerNear = 1;

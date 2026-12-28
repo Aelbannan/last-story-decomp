@@ -456,7 +456,7 @@ void Cannonball::Explode(const atn::Vector3& pos, CharaTask* attacker, int ignor
         atn::EffectManager::instance_->PlayEfp(mEfpExplode, pos, atn::Vector3(0.0f, 0.0f, 0.0f), 1.0f);
         const db::Skill* skill = db::GetSkill(mExplodeSkill);
         if (mHitEnabled != 0) {
-            if (skill->mUnk02 == 3) {
+            if (skill->mLaunchKind == 3) {
                 if (attacker != 0) {
                     Battle::ApplyResult result;
                     Battle::ApplySkillGround(&result, skill, attacker, pos, atn::constant::VEC3_ZERO, 0);

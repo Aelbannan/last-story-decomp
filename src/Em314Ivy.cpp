@@ -69,7 +69,7 @@ Em314Ivy::Em314Ivy(atn::Task* parent, const gs::NpcSetPoint* point)
       mActionWaitFrame(0),
       mRandomPosition(1),
       mIsHit(0),
-      mUnk15A8(0),
+      mResetInBattle(0),
       mStrong(0),
       mDebugDisp(0) {
     char name[0x100];
@@ -146,12 +146,12 @@ bool Em314Ivy::Query() {
             }
         }
     }
-    mUnk1454 = 0;
+    mTargetMode = 0;
     mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
     mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO |
                                 CharaStatus::COND_CHARM;
     mStatus.mImmuneCondition |= CharaStatus::COND_SLIP;
-    mUnk14A8_04 = 0;
+    mShowHateLine = 0;
     StartIdle();
     StoreDamageSpheres();
     return true;
@@ -191,7 +191,7 @@ void Em314Ivy::LoopExecute() {
     FindTargetWhileHidden();
     UpdateActionMode();
     UpdateStatus();
-    if (!IsDeletedTask() && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mInactive) {
         Update();
     }
     UpdateColliCapsule("reference");
@@ -231,7 +231,7 @@ void Em314Ivy::DamagedSub(AttackInfo& info) {
     }
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         mStatus.ResetHpMp();
-        mUnk54C |= 0x2000;
+        mCharaFlags |= 0x2000;
     }
 }
 
@@ -338,10 +338,10 @@ void Em314Ivy::UpdateActionMode() {
     mAction.mTimer++;
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && (mActionMode == 8 || mActionMode == 10) &&
         (mPointFlags & 0x400) == 0x400) {
-        mUnk15A8 = 1;
+        mResetInBattle = 1;
     }
     if ((mSkillEffectFlags & 2) == 2 && !IsUnkJ()) {
-        mUnk54C |= 0x2000;
+        mCharaFlags |= 0x2000;
         if (mActionMode == 11 || mActionMode == 13) {
             mIsHit = 1;
         } else {
@@ -354,50 +354,50 @@ void Em314Ivy::UpdateActionMode() {
         UpdateAction();
         break;
     case 7:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             SetActionMode(9);
             RestoreDamageSpheres();
         }
         UpdateAction();
         break;
     case 8:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             SetActionMode(10);
             mActionWaitFrame = mHideWaitFrame;
         }
         UpdateAction();
         break;
     case 9:
-        if (mAction.mUnk10_80) {
-            SetActionMode(mAction.mUnk08);
+        if (mAction.mIsEnd) {
+            SetActionMode(mAction.mNextMode);
         }
         UpdateAction();
         break;
     case 10:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             SetActionMode(7);
             mActionWaitFrame = 0;
         }
         UpdateAction();
         break;
     case 11:
-        if (mAction.mUnk10_80) {
-            SetActionMode(mAction.mUnk08);
-            if (mAction.mUnk08 == 9) {
+        if (mAction.mIsEnd) {
+            SetActionMode(mAction.mNextMode);
+            if (mAction.mNextMode == 9) {
                 mActionWaitFrame = 0;
             }
         }
         UpdateAction();
         break;
     case 12:
-        if (mAction.mUnk10_80) {
-            SetActionMode(mAction.mUnk08);
+        if (mAction.mIsEnd) {
+            SetActionMode(mAction.mNextMode);
             mIsHit = 0;
         }
         UpdateAction();
         break;
     case 13:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             if (mStrong == 0) {
                 SetActionMode(9);
                 mActionWaitFrame = mReleaseWaitFrame;
@@ -428,23 +428,23 @@ void Em314Ivy::UpdateAction() {
         case 7:
             mModel.SetMotionSpeed(0, motionSpeed);
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         case 8:
             mModel.SetMotionSpeed(0, -motionSpeed);
             if (mModel.GetMotionFrame(0) <= 0.0f) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         case 9:
             mModel.SetMotionSpeed(0, motionSpeed);
             if (!CanFight() || mIsHit || mTargetSquareDistance > mHideDistance * mHideDistance) {
-                mAction.mUnk10_80 = 1;
-                mAction.mUnk08 = 8;
+                mAction.mIsEnd = 1;
+                mAction.mNextMode = 8;
             } else if (mAction.mTimer > mActionWaitFrame && mTargetSquareDistance < mCatchDistance * mCatchDistance) {
-                mAction.mUnk10_80 = 1;
-                mAction.mUnk08 = 11;
+                mAction.mIsEnd = 1;
+                mAction.mNextMode = 11;
                 mActionWaitFrame = 0;
             }
             break;
@@ -456,14 +456,14 @@ void Em314Ivy::UpdateAction() {
             }
             if (CanFight() && mAction.mTimer > mActionWaitFrame &&
                 mTargetSquareDistance < mAppearDistance * mAppearDistance) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
                 mActionWaitFrame = 0;
             }
-            if (mAIData.mBattleMode && IsUnkJ() && mUnk15A8 && GameTask::instance_ != 0 &&
+            if (mAIData.mBattleMode && IsUnkJ() && mResetInBattle && GameTask::instance_ != 0 &&
                 GameTask::instance_->IsBattle()) {
-                mUnk54C &= ~0x2000;
+                mCharaFlags &= ~0x2000;
                 mIsHit = 0;
-                mUnk15A8 = 0;
+                mResetInBattle = 0;
             }
             return;
         case 11: {
@@ -481,11 +481,11 @@ void Em314Ivy::UpdateAction() {
                 }
             }
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
                 if (mCaughtChara != 0) {
-                    mAction.mUnk08 = 12;
+                    mAction.mNextMode = 12;
                 } else {
-                    mAction.mUnk08 = 9;
+                    mAction.mNextMode = 9;
                 }
             }
             if (mCaughtChara == 0 && mAIData.mTarget != 0) {
@@ -532,8 +532,8 @@ void Em314Ivy::UpdateAction() {
                 !CanFight() ||
                 mIsHit ||
                 rest <= 0) {
-                mAction.mUnk10_80 = 1;
-                mAction.mUnk08 = GetReleaseMode();
+                mAction.mIsEnd = 1;
+                mAction.mNextMode = GetReleaseMode();
             }
             rotation = mSetPointRotation;
             break;
@@ -544,7 +544,7 @@ void Em314Ivy::UpdateAction() {
                 ThrowCaughtChara();
             }
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             rotation = mSetPointRotation;
             break;
@@ -602,7 +602,7 @@ void Em314Ivy::FindTargetWhileHidden() {
             mAIData.mTarget = player;
             mTargetSquareDistance = distance;
         }
-        if (player->mUnk12A9_01) {
+        if (player->mProvoking) {
             mAIData.mTarget = player;
             mTargetSquareDistance = distance;
             break;

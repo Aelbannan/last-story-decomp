@@ -66,24 +66,24 @@ public:
     atn::Vector3 mTargetPosition;         // +0x2FC (0x803731C4): goal of a skill
     atn::Vector3 mCharaPosition;          // +0x308, position of mChara at the start
     atn::Vector3 mCharaRotation;          // +0x314, its rotation
-    atn::Vector3 mUnk320;                 // +0x320, the camera moves here
-    atn::Vector3 mUnk32C;                 // +0x32C, position of the camera at the start
-    atn::Vector3 mUnk338;                 // +0x338, target
-    atn::Vector3 mUnk344;                 // +0x344, target at the start
+    atn::Vector3 mMovePosition;           // +0x320, the camera moves here
+    atn::Vector3 mStartPosition;          // +0x32C, position of the camera at the start
+    atn::Vector3 mMoveTarget;             // +0x338, target
+    atn::Vector3 mStartTarget;            // +0x344, target at the start
     int mMoveRestFrame;                   // +0x350, frames that are left (0x80373DC8)
     int mMoveFrame;                       // +0x354, frames of the movement
     int mFrame;                           // +0x358, frame (0x80373198)
     atn::XSCAObject* mXsca;               // +0x35C, camera animation
     atn::XSCAObject* mNextXsca;           // +0x360, follows after mXsca
-    int mUnk364;                          // +0x364
+    int mUnk364;                          // +0x364, only cleared
     GameCamera* mGameCamera;              // +0x368, set by the constructor of GameTask (0x80366148)
     GameCamera::BackupMode mBackupMode;   // +0x36C, mode of mGameCamera before the start
     int mIsBirdView;                      // +0x394, 1 (0x80373288): mGameCamera is changed too
     int mIsBirdViewRotationSet;           // +0x398, mBirdViewRotation is set
     float mBirdViewRotation;              // +0x39C, rotation of the bird view
-    float mUnk3A0;                        // +0x3A0 (0x80373C10)
+    float mRewindRate;                    // +0x3A0, 1 at the start, 0 when the replay is rewound
     int mIsMessageStarted;                // +0x3A4, the message of the character was started
-    CharaTask* mUnk3A8;                   // +0x3A8
+    CharaTask* mMotionChara;              // +0x3A8
     float mDistanceOffset;                // +0x3AC, moves the camera away
     float mMinFrame;                      // +0x3B0, shortest time in frames
     int mCheckCollision;                  // +0x3B4, turns until nothing is in the way

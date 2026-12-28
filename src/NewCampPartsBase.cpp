@@ -34,7 +34,7 @@ NewCampPartsBase::NewCampPartsBase(NewCampTask* parent)
     : atn::Task(parent),
       mCampTask(parent),
       mPartNum(0),
-      mUnk58(-1.0f),
+      mPageTimer(-1.0f),
       mCameraOfs43(0.0f, 0.0f, 0.0f),
       mCameraOfs169(0.0f, 0.0f, 0.0f),
       mState(0),
@@ -73,7 +73,7 @@ void NewCampPartsBase::CreateParts(int num, LayoutPart* parts, const PartName* n
     }
 }
 
-void NewCampPartsBase::LoadPartsMotions(int num, Unk54* motions, const MotionName* names) {
+void NewCampPartsBase::LoadPartsMotions(int num, PartMotion* motions, const MotionName* names) {
     for (int i = 0; i < num; i++) {
         if (strcmp(names[i].mFilename, "\0") != 0) {
             motions[i].mMotion.LoadRequest(names[i].mFilename);
@@ -239,7 +239,7 @@ void NewCampPartsBase::SetPartRotation(LayoutPart* part, const char* name) {
     }
 }
 
-void NewCampPartsBase::UpdatePartMotion(LayoutPart* part, Unk54* motion, unsigned int flags, float step) {
+void NewCampPartsBase::UpdatePartMotion(LayoutPart* part, PartMotion* motion, unsigned int flags, float step) {
     if (part == 0 || part->FindInstance() == 0) {
         return;
     }

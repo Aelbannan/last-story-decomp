@@ -7,11 +7,11 @@
 
 atn::CoverageMap::CoverageMap()
     : mBlendMode(1), mCenter(0.0f, 0.0f), mSize(0.0f, 0.0f), mSpeed(0.0f, 0.0f), mAngle(0.0f), mAngleSpeed(0.0f),
-      mDirection(0.0f, 0.0f, 0.0f), mUnk30(0.0f, 0.0f, 0.0f), mTextureNo(0), mFrameRate(0), mTimer(0) {}
+      mDirection(0.0f, 0.0f, 0.0f), mOffset(0.0f, 0.0f, 0.0f), mTextureNo(0), mFrameRate(0), mTimer(0) {}
 
 atn::CoverageMap::CoverageMap(const char* texture)
     : mBlendMode(1), mCenter(0.0f, 0.0f), mSize(0.0f, 0.0f), mSpeed(0.0f, 0.0f), mAngle(0.0f), mAngleSpeed(0.0f),
-      mDirection(0.0f, 0.0f, 0.0f), mUnk30(0.0f, 0.0f, 0.0f), mTextureNo(0), mFrameRate(0), mTimer(0) {
+      mDirection(0.0f, 0.0f, 0.0f), mOffset(0.0f, 0.0f, 0.0f), mTextureNo(0), mFrameRate(0), mTimer(0) {
     LoadTexture(texture);
 }
 

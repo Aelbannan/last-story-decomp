@@ -13,9 +13,9 @@ struct GameSystemSaveData {
 
     int mSceneNo;                // +0x00, GameTask +0x10D0, valid from 0 to 999999
     int mUnk04;                  // +0x04, valid from 0 to 999
-    short mUnk08;                // +0x08, Config +0x113C, valid from 0 to 16
+    short mSaveSlot;             // +0x08, Config::mSaveSlot, valid from 0 to 16
     unsigned short mFlags;       // +0x0A, bit 0 is set with Config +0x1140
-    unsigned char mUnk0C[0x14];  // +0x0C, cleared by the constructor
+    unsigned char mUnk0C[0x14];  // +0x0C, cleared by the constructor, never read
 };
 
 #endif  // GAMESYSTEMSAVEDATA_H

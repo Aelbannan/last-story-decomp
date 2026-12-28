@@ -51,7 +51,7 @@ public:
     // Row of the table with the sounds, "rsid.csv", with the crc32 of the name as key. The names are descriptive.
     struct SoundRow {
         unsigned int mId;  // +0x00: number of the sound or group in the archive
-        int mUnk04;        // +0x04: last column
+        int mIsFxSendOff;  // +0x04: last column
     };
 
     AudioDevice();           // 0x800463FC
@@ -188,7 +188,7 @@ public:
     int mHasSoundRows;                            // +0x8E0
     char* mUnk8E4;                                // +0x8E4
     NameMap mSoundNames;                          // +0x8E8: name of a sound
-    NameMap mUnk8F4;                              // +0x8F4
+    NameMap mUnk8F4;                              // +0x8F4, never read
     Sound3dEngine mEngine;                        // +0x900
     Source mSource;                               // +0x91C
 

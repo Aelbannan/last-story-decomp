@@ -22,7 +22,7 @@ public:
         AttackParam() : mSkillId(0), mUnk04(0), mCoolTime(0), mCoolTimer(0) {}
 
         int mSkillId;    // +0x00
-        int mUnk04;      // +0x04
+        int mUnk04;      // +0x04, only set by the constructor
         int mCoolTime;   // +0x08
         int mCoolTimer;  // +0x0C, timer
     };

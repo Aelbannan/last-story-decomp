@@ -86,37 +86,37 @@ bool IsGatheringEnabled() {
 }
 
 // 0x801222D4
-CharaPadData::CharaPadData() : mUnk00(0), mUnk04(0), mUnk08(0), mCameraRotationY(0.0f), mUnk10(0), mUnk4C(0) {
+CharaPadData::CharaPadData() : mGatheringButtonFrame(0), mWindButtonFrame(0), mAction3Frame(0), mCameraRotationY(0.0f), mKeepDirectionFrame(0), mGuardButtonFrame(0) {
     memset(mLocked, 0, sizeof(mLocked));
 }
 
 // 0x80122330
 void CharaPadData::Update(int isReset) {
     if (isReset) {
-        mUnk00 = 0;
+        mGatheringButtonFrame = 0;
         ResetCameraRotation();
         UpdateLocks();
         return;
     }
     if (On(0x11) && IsGatheringEnabled()) {
-        mUnk00++;
+        mGatheringButtonFrame++;
     } else {
-        mUnk00 = 0;
+        mGatheringButtonFrame = 0;
     }
     if (OnKey(GetKey(8), 1) || ReleaseKey(GetKey(8), 1)) {
-        mUnk04++;
+        mWindButtonFrame++;
     } else {
-        mUnk04 = 0;
+        mWindButtonFrame = 0;
     }
     if (On(3)) {
-        mUnk08++;
+        mAction3Frame++;
     } else {
-        mUnk08 = 0;
+        mAction3Frame = 0;
     }
     if (On(7)) {
-        mUnk4C++;
+        mGuardButtonFrame++;
     } else {
-        mUnk4C = 0;
+        mGuardButtonFrame = 0;
     }
     float offset = 0.0f;
     if (GameTask::Order() != 0) {
@@ -127,15 +127,15 @@ void CharaPadData::Update(int isReset) {
     }
     if (GetStick(0) < 0.4f) {
         mCameraRotationY = offset + atn::RenderManager::Order()->GetCamera().GetRotation().y;
-        mUnk10--;
+        mKeepDirectionFrame--;
     } else {
         // The direction is kept for a while after the camera turned.
         float direction = offset + atn::RenderManager::Order()->GetCamera().GetRotation().y;
-        if (mUnk10 > 0 && atn::fn_80122560(atn::NormalizeAngle(direction - mCameraRotationY)) > (float)M_PI / 4) {
+        if (mKeepDirectionFrame > 0 && atn::fn_80122560(atn::NormalizeAngle(direction - mCameraRotationY)) > (float)M_PI / 4) {
             direction = mCameraRotationY;
         } else {
             mCameraRotationY = direction;
-            mUnk10--;
+            mKeepDirectionFrame--;
         }
     }
     UpdateLocks();
@@ -301,9 +301,9 @@ int CharaPadData::Press(int id) const {
             return PressKey(GetKey(id), 1);
         case 0x12:
             if (SetConfig::GetInstance()->GetController().mGatheringType == 0) {
-                return OnKey(atn::Pad::KEY_9, 1) && mUnk00 == 10;
+                return OnKey(atn::Pad::KEY_9, 1) && mGatheringButtonFrame == 10;
             }
-            return OnKey(atn::Pad::KEY_6, 1) && mUnk00 == 10;
+            return OnKey(atn::Pad::KEY_6, 1) && mGatheringButtonFrame == 10;
         case 0x16:
             switch (SetConfig::GetInstance()->GetController().mDiveType) {
                 case 0:
@@ -363,10 +363,10 @@ int CharaPadData::Press(int id) const {
             }
             return atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_6, 0) > 2.0f;
         case 0x23:
-            return OnKey(atn::Pad::KEY_4, 1) && mUnk08 == 8;
+            return OnKey(atn::Pad::KEY_4, 1) && mAction3Frame == 8;
         case 8:
             if (SetConfig::GetInstance()->GetWindKey() == 2) {
-                return ReleaseKey(GetKey(id), 1) && mUnk04 < 7;
+                return ReleaseKey(GetKey(id), 1) && mWindButtonFrame < 7;
             }
             return PressKey(GetKey(id), 1);
         case 0x2F:
@@ -403,11 +403,11 @@ int CharaPadData::Repeat(int id) const {
             return RepeatKey(GetKey(id), 1);
         case 0x12:
             if (SetConfig::instance_->mController.mGatheringType == 0) {
-                return OnKey(atn::Pad::KEY_9, 1) && mUnk00 == 10;
+                return OnKey(atn::Pad::KEY_9, 1) && mGatheringButtonFrame == 10;
             }
-            return OnKey(atn::Pad::KEY_6, 1) && mUnk00 == 10;
+            return OnKey(atn::Pad::KEY_6, 1) && mGatheringButtonFrame == 10;
         case 0x23:
-            return OnKey(atn::Pad::KEY_4, 1) && mUnk08 == 8;
+            return OnKey(atn::Pad::KEY_4, 1) && mAction3Frame == 8;
         case 0x27:
         case 0x28:
             switch (SetConfig::instance_->mEventUI.mEventSkipType) {
@@ -463,11 +463,11 @@ int CharaPadData::On(int id) const {
             return OnKey(GetKey(id), 1);
         case 0x12:
             if (SetConfig::instance_->mController.mGatheringType == 0) {
-                return OnKey(atn::Pad::KEY_9, 1) && mUnk00 >= 10;
+                return OnKey(atn::Pad::KEY_9, 1) && mGatheringButtonFrame >= 10;
             }
-            return OnKey(atn::Pad::KEY_6, 1) && mUnk00 >= 10;
+            return OnKey(atn::Pad::KEY_6, 1) && mGatheringButtonFrame >= 10;
         case 0x23:
-            return OnKey(atn::Pad::KEY_4, 1) && mUnk08 >= 8;
+            return OnKey(atn::Pad::KEY_4, 1) && mAction3Frame >= 8;
         case 0x27:
         case 0x28:
             switch (SetConfig::instance_->mEventUI.mEventSkipType) {
@@ -517,7 +517,7 @@ int CharaPadData::IsPadDisable() const {
 // 0x80124BE4
 void CharaPadData::ResetCameraRotation() {
     mCameraRotationY = atn::RenderManager::instance_->GetCamera().GetRotation().y;
-    mUnk10 = 0;
+    mKeepDirectionFrame = 0;
 }
 
 // 0x80124BFC

@@ -100,7 +100,7 @@ private:
     int mDrawDebug;            // +0xF08, draws the boxes and the ways
     atn::EfpFile mEfp;         // +0xF0C
     atn::EffFile mEff;         // +0xF18
-    unsigned char mUnkF24[4];  // +0xF24, unknown
+    unsigned char mUnkF24[4];  // +0xF24, never used
 };
 
 }  // namespace gmk

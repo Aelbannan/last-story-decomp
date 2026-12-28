@@ -44,7 +44,7 @@ void LoadHateParam() {
         sHateParams[index].mUnk10 = atn::atof(csv.GetNextCell());
         sHateParams[index].mUnk14 = atn::atof(csv.GetNextCell());
         sHateParams[index].mUnk18 = atoi(csv.GetNextCell());
-        sHateParams[index].mUnk1C = atoi(csv.GetNextCell());
+        sHateParams[index].mCanAttractHate = atoi(csv.GetNextCell());
         sHateParams[index].mUnk20 = atoi(csv.GetNextCell());
         sHateParams[index].mUnk24 = atn::atof(csv.GetNextCell());
         sHateParams[index].mHate = atoi(csv.GetNextCell());
@@ -55,7 +55,7 @@ void LoadHateParam() {
         sHateParams[index].mUnk3C = atn::atof(csv.GetNextCell());
         sHateParams[index].mUnk40 = atoi(csv.GetNextCell());
         sHateParams[index].mUnk44 = atoi(csv.GetNextCell());
-        sHateParams[index].mUnk48 = atoi(csv.GetNextCell());
+        sHateParams[index].mAttractWaitTime = atoi(csv.GetNextCell());
         sHateParams[index].mAttractTime = atoi(csv.GetNextCell());
         sHateParams[index].mUnk50 = atoi(csv.GetNextCell());
         sHateParams[index].mUnk54 = atn::atof(csv.GetNextCell());

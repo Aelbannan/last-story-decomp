@@ -44,10 +44,10 @@ struct ModelNodeCallbackContext;
 // LastWorld_tools.rso, only as the argument of the same boost::scoped_ptr that ModelBase has.
 class TextureProjectEffect {
 public:
-    TextureProjectEffect() : mUnk00(0) {}
+    TextureProjectEffect() : mFlags(0) {}
 
-    int mUnk00;      // +0x00
-    const Texture* mUnk04;  // +0x04, not set by the constructor
+    int mFlags;      // +0x00, 1: the texture takes the place of the color, 2: alpha test
+    const Texture* mTexture;  // +0x04, not set by the constructor
     Camera mCamera;  // +0x08
 };
 
@@ -261,7 +261,7 @@ public:
     Texture* FindTextureOverride(const std::string& name);     // 0x80095B08, name descriptive: texture from mTextureOverrides
     void UpdateMaterialAnimations();                           // 0x80095CD0, name descriptive: animates the materials
     void SetBoundNodes(int nodeNo0, int nodeNo1);              // 0x80095D44, name descriptive: nodes that the bounding sphere belongs to
-    void SetTextureProjectEffect(TextureProjectEffect& data);  // 0x80095F10, name descriptive: sets mUnk208
+    void SetTextureProjectEffect(TextureProjectEffect& data);  // 0x80095F10, name descriptive: sets mProjectEffect
 
     bool TestAttribute(ATTRIBUTE_FLAG flag) const { return (mAttributes & flag) == flag; }
     void SetAttribute(unsigned int flags) { mAttributes |= flags; }
@@ -304,7 +304,7 @@ public:
     }
     // 0x80096218, name descriptive: adds the CRC of every file of the model
     void GetFileCrcs(SimpleVector<unsigned int>& files, SimpleVector<CompositeIntensityTintMulti::Result*>& textures) const;
-    void CreateTextureProjectEffect() { mUnk208.reset(new (MEMORY_TAG_6, "", "", 0) TextureProjectEffect); }  // 0x801368A8, name descriptive: inlined there
+    void CreateTextureProjectEffect() { mProjectEffect.reset(new (MEMORY_TAG_6, "", "", 0) TextureProjectEffect); }  // 0x801368A8, name descriptive: inlined there
     void DrawRegister();                                    // 0x8008CD60: queues the model in the RenderManager
 
     // Weak at 0x803FAE38; the name is descriptive. Null if the model has no such node.
@@ -375,8 +375,8 @@ public:
     Matrix3x4* mDrawMtx;                  // +0x058: 0x20-aligned buffer (0x8008C950)
     int mCacheLodNo;                      // +0x05C: LOD number the cached data belongs to
     Matrix3x4 mCacheView;                 // +0x060
-    Matrix3x4* mUnk090;                   // +0x090: returned by 0x80476130(&mLod[0])
-    int mUnk094;                          // +0x094: 6
+    Matrix3x4* mInverseBind;              // +0x090: returned by 0x80476130(&mLod[0])
+    int mUnk094;                          // +0x094: 6, only set by the constructor
     float mPriority;                      // +0x098: 0
     Vector3 mBoundCenter;                 // +0x09C
     float mBoundRadius;                   // +0x0A8
@@ -391,7 +391,7 @@ public:
     SimpleArray<bool> mMaterialVisible;   // +0x0F4
     LH_Material mMaterialHandle;          // +0x0FC
     ModelMaterialSet mMaterialSet;        // +0x104
-    int mUnk134;                          // +0x134: 0
+    int mUnk134;                          // +0x134: 0, only set by the constructor
     ModelMaterialSet* mCurrentMaterialSet; // +0x138: replaces mMaterialSet if set (0x8008C828)
     SimpleArray<ShaderLod*> mShaderLods;  // +0x13C
     SimpleArray<ShaderLod*> mUsedShaderLods;  // +0x144: one per material, counted references
@@ -405,7 +405,7 @@ public:
     SimpleVector<TextureOverride*> mTextureOverrides; // +0x1E4
     SwapParamPack mSwapParamPack;         // +0x1F0
     AABBTree::Handle mTreeHandle;         // +0x200: node in the tree of the map, tells whether the model is visible
-    boost::scoped_ptr<TextureProjectEffect> mUnk208;  // +0x208
+    boost::scoped_ptr<TextureProjectEffect> mProjectEffect;  // +0x208
     signed int mLoadStep : 8;             // +0x20C: 8 once loaded; LoadStep in the RSO
     signed int mLodNum : 8;               // +0x20D: 1
     signed int mSavedLodNo : 8;           // +0x20E: 0, keeps mLodNo (0x80454F08)

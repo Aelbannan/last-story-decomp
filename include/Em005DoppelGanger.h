@@ -53,12 +53,12 @@ public:
     void PlayTargetEfp();  // inlined in 0x80252E6C
     void ControlMove();
 
-    int mUnk14B0;                   // +0x14B0, 0x80250A5C
-    int mUnk14B4;                   // +0x14B4, 0x80250A60
-    int mUnk14B8;                   // +0x14B8, 0x80250A64
+    int mUnk14B0;                   // +0x14B0, 0x80250A5C, only set by the constructor
+    int mUnk14B4;                   // +0x14B4, 0x80250A60, only cleared
+    int mUnk14B8;                   // +0x14B8, 0x80250A64, never read
     int mMirrorState;               // +0x14BC, 0 in the mirror, 1 it comes out, 2 outside, 3 dead (0x80251B30)
     int mNextActionTimer;           // +0x14C0, frames until the next action (0x80252E98)
-    int mUnk14C4;                   // +0x14C4, 0x80250A70
+    int mActionChosen;              // +0x14C4, 0x80250A70
     atn::EfpFile mCm007Efp;         // +0x14C8, constructed at 0x80250A74
     atn::EfpFile mCm007Efp2;        // +0x14D4, constructed at 0x80250A7C
     atn::EfpFile mBs024aEfp;        // +0x14E0, constructed at 0x80250A84
@@ -68,19 +68,19 @@ public:
     int mSrcCopyCharaId;            // +0x1500, "SrcCopyCharaId" (0x8025114C)
     CharaTask* mCopySource;         // +0x1504, 0x80250AA4
     atn::LH_Binary mParamFile;      // +0x1508, constructed at 0x80250AA8
-    int mUnk1510;                   // +0x1510, 0x80250AF0
-    int mUnk1514;                   // +0x1514, 0x80250AF4
+    int mUnk1510;                   // +0x1510, 0x80250AF0, only set by the constructor
+    int mUnk1514;                   // +0x1514, 0x80250AF4, only cleared
     int mUnk1518;                   // +0x1518, 0x80250AF8
-    int mUnk151C;                   // +0x151C, 0x80250ADC
-    int mUnk1520;                   // +0x1520, 0x80250AFC
-    int mUnk1524;                   // +0x1524, 0x80250AE4
+    int mIsFirstFrame;              // +0x151C, 0x80250ADC
+    int mSwapHitCount;              // +0x1520, 0x80250AFC: falls since the last swap of the places
+    int mSwapHitMax;                // +0x1524, 0x80250AE4
     const gs::WarpPoint* mJumpPoint;  // +0x1528, "JumpPoint" (0x802510AC)
     const gs::WarpPoint* mWarpPoint;  // +0x152C, "WarpPoint" (0x80251120)
     atn::Vector3 mMirrorAreaCenter;  // +0x1530, center of the area on the mirror, also the key of its effect
     float mMirrorAreaRadius;         // +0x153C, radius of that area
     int mMirrorAreaTimer;            // +0x1540, frames that the area stays (0x80251868)
     int mCopyRobotInAreaTimer;       // +0x1544, frames that the copy robot was in the area (0x8025156C)
-    int mUnk1548;                    // +0x1548, 0x80250B10
+    int mIsRobotInMirror;            // +0x1548, 0x80250B10: the copy robot stands in the area of the mirror
     int mCopyRobotInArea;            // +0x154C, 0x80250B14
     atn::MindowsScopePtr mMindows;   // +0x1550, destroyed at 0x80250DFC
     int mDebugDisp;                  // +0x1554, debug label "DebugDisp", only cleared (0x80250B1C)

@@ -25,7 +25,7 @@ struct GameSceneSaveData {
         int mId;                  // +0x00, number of the character in the scene
         unsigned char mType;      // +0x04, 1 npc, 2 enemy, 3 friend
         unsigned char mIsAlive;   // +0x05, 0: the character is made without being shown (0x803C08A8)
-        unsigned char mUnk06[2];  // +0x06, unknown
+        unsigned char mUnk06[2];  // +0x06, never used
     };
 
     // The map of the saved game, sizeof 8; the header has a copy (0x803BE8C0).
@@ -33,7 +33,7 @@ struct GameSceneSaveData {
         unsigned char mType;   // +0x00
         unsigned char mSubId;  // +0x01
         unsigned short mId;    // +0x02
-        int mUnk04;            // +0x04
+        int mUnk04;            // +0x04, never used
     };
 
     enum { GLOBAL_FLAG_NUM = 0x1000, LOCAL_FLAG_NUM = 0x100, EVENT_MAX = 0x80, CHARA_MAX = 0x100, PARTS_NUM = 0x40 };
@@ -65,7 +65,7 @@ struct GameSceneSaveData {
     MapInfo mMapNo;                         // +0x4D0C
     unsigned int mPlayerId;                 // +0x4D14, CharaTask::mScriptID of the first player, -1 for none
     MapPartsInfo mMapParts[PARTS_NUM];      // +0x4D18
-    unsigned char mUnk4F18[0x40];           // +0x4F18, unknown
+    unsigned char mUnk4F18[0x40];           // +0x4F18, never used
 };
 
 // The players of the scene, sizeof 0x440.
@@ -75,7 +75,7 @@ struct PlayerSaveData {
         FLAG_VALID = 1,
         FLAG_DEAD = 2,       // condition 5
         FLAG_HIDE = 4,       // hides at a wall
-        FLAG_UNK8 = 8,       // CharaTask::mUnk54C 0x2000
+        FLAG_UNK8 = 8,       // CharaTask::mCharaFlags 0x2000
         FLAG_POINT_MOVE = 0x10
     };
     // sizeof 0x44.
@@ -96,7 +96,7 @@ struct PlayerSaveData {
         unsigned short mMoveFlags;   // +0x26, CharaPointMove::mFlags
         int mMoveId;                 // +0x28, point or character to go to
         int mMoveDistance;           // +0x2C
-        unsigned char mUnk30[0x14];  // +0x30, unknown
+        unsigned char mUnk30[0x14];  // +0x30, never used
     };
 
     void Save();  // 0x803BA408, name descriptive: saves them
@@ -164,8 +164,8 @@ struct EnemySaveData {
         FLAG_DEAD = 2,
         FLAG_HIDE = 4,
         FLAG_UNK8 = 8,
-        FLAG_UNK10 = 0x10,  // sets CharaTask::mUnk12A9_10
-        FLAG_UNK20 = 0x20,  // sets CharaTask::mUnk12A9_40
+        FLAG_UNK10 = 0x10,  // sets CharaTask::mTexturesLoaded
+        FLAG_UNK20 = 0x20,  // sets CharaTask::mReleaseTextures
         FLAG_UNK40 = 0x40   // sets CharaTask::mDeadDone
     };
     // sizeof 0x2C.
@@ -177,7 +177,7 @@ struct EnemySaveData {
         unsigned char mArms;         // +0x03, index of the weapon
         int mId;                     // +0x04, CharaTask::mScriptID
         int mAreaID;                 // +0x08, CharaAIData::mAreaID
-        unsigned char mUnk0C[0x20];  // +0x0C, unknown
+        unsigned char mUnk0C[0x20];  // +0x0C, never used
     };
 
     void Save();  // 0x803BAEF8, name descriptive: saves them
@@ -208,7 +208,7 @@ struct GimmickSaveData {
         unsigned short mNo;          // +0x04
         unsigned char mFlags;        // +0x06
         unsigned char mState;        // +0x07
-        unsigned char mUnk08[0x10];  // +0x08, unknown
+        unsigned char mUnk08[0x10];  // +0x08, never used
     };
 
     void Save();  // 0x803BB248, name descriptive: saves the kinds that keep their state
@@ -254,8 +254,8 @@ struct InventorySaveData {
     Inventory::Equipment mEquipment[7];     // +0x90F4
     unsigned short mOverflowItems[0x100];   // +0x92B4, ids of the items that could not be added, minus 100000
     signed char mPlayerTypes[UNK94B4_NUM];  // +0x94B4, Inventory::mPlayerTypes
-    int mUnk94C8;                           // +0x94C8, GameTask::mPlayTime
-    unsigned char mUnk94CC[0x7C];           // +0x94CC, unknown
+    int mPlayTime;                          // +0x94C8, GameTask::mPlayTime
+    unsigned char mUnk94CC[0x7C];           // +0x94CC, never used
 };
 
 // The settings of the player, sizeof 0xFC.
@@ -281,7 +281,7 @@ struct ConfigSaveData {
     SetConfig::EventUIConfig mEventUI;        // +0x5C
     SetConfig::SoundConfig mSound;            // +0x78
     int mBrightness;                          // +0x88
-    unsigned char mUnk8C[0x70];               // +0x8C, unknown
+    unsigned char mUnk8C[0x70];               // +0x8C, never read
 };
 
 // Save data that is loaded at the start. The name is from LastWorld_tools.rso, sizeof 0x134A8 (memcpy 0x80365D14).

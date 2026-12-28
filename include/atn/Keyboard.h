@@ -13,7 +13,7 @@ public:
     // sizeof 0x1A.
     struct KeyState {
         unsigned char mValid;       // +0x00, one bit per element of mKey
-        unsigned char mUnk01[9];    // +0x01, unknown
+        unsigned char mUnk01[9];    // +0x01, never used
         unsigned short mKey[8];     // +0x0A
     };
 
@@ -58,7 +58,7 @@ public:
     KeyState mUnk09C[PORT_MAX];     // +0x09C, used by the debug menu (0x80088E58)
     // +0x104, unknown. The load of mActive in Press, which is const, shows that the class has a mutable member; that it
     // is in this part is a guess.
-    mutable unsigned char mUnk104[0xC8C];
+    mutable unsigned char mUnk104[0xC8C];  // never used
     int mActive;                    // +0xD90
 };
 

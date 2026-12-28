@@ -27,7 +27,7 @@ GameLoadTask* GameLoadTask::SetTask(atn::Task* parent, const Option& option) {
 }
 
 GameLoadTask::GameLoadTask(atn::Task* parent, const Option& option)
-    : GameSaveLoadCommon(parent), mState(0), mOption(option), mUnkDB0(false), mUnkDB1(false) {
+    : GameSaveLoadCommon(parent), mState(0), mOption(option), mUseTestHeaders(false), mUnkDB1(false) {
     mBackground = GameLoadBackground::SetTask(this);
     if (mOption.mSequence.size() != 0) {
         ReadSaveDataList();
@@ -78,8 +78,8 @@ void GameLoadTask::LoopExecute() {
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 if (mCursor < 0) {
                     mState = 4;
-                } else if (mUnkDB0) {
-                    if (mUnkDB4[mCursor].IsEnable()) {
+                } else if (mUseTestHeaders) {
+                    if (mTestHeaders[mCursor].IsEnable()) {
                         char filename[256];
                         sprintf(filename, "/test/savedata/savedata.dat");
                         if (saveData_ != 0) {
@@ -114,7 +114,7 @@ void GameLoadTask::LoopExecute() {
             break;
 
         case 4:
-            if (!mUnkDB0 && mCursor >= 0) {
+            if (!mUseTestHeaders && mCursor >= 0) {
                 if (saveData_ != 0) {
                     delete saveData_;
                     saveData_ = 0;
@@ -162,8 +162,8 @@ void GameLoadTask::Draw() {
         return;
     }
 
-    if (mUnkDB0) {
-        DrawSlotList(mUnkDB4);
+    if (mUseTestHeaders) {
+        DrawSlotList(mTestHeaders);
     } else {
         DrawSlotList(mHeaders);
     }
@@ -181,7 +181,7 @@ void GameLoadTask::Draw() {
                                              mCursor == -1 ? 0xFFFFFF00 : 0xFFFFFFFF, true, 1, 0.0f, false);
     }
 
-    if (mUnkDB0) {
+    if (mUseTestHeaders) {
         atn::DrawHelper::instance_->DrawFont(60.0f, 40.0f, 0.0f, 16.0f, 16.0f, "Debug Data",
                                              0xFF00FFFF, true, 1, 0.0f, false);
     }

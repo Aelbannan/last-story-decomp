@@ -106,27 +106,27 @@ public:
     int mActionTimer;               // +0x14BC, 0x80264E18
     int mSequence;                  // +0x14C0, "Sequence" of the parameter file: 0 or 1, the part of the battle
     int mActionState;               // +0x14C4, 0x80264E20
-    float mUnk14C8;                 // +0x14C8, 0x80264E24
-    int mUnk14CC;                   // +0x14CC, 0x80264E28
-    int mUnk14D0;                   // +0x14D0, 0x80264E2C
+    float mUnk14C8;                 // +0x14C8, 0x80264E24, never read
+    int mAttackCount;               // +0x14CC, 0x80264E28: attacks since the last special one
+    int mUnk14D0;                   // +0x14D0, 0x80264E2C, only set by the constructor
     int mComboOK[6];                // +0x14D4, "ComboOK" of the parameter file (0x80265A54)
-    int mUnk14EC;                   // +0x14EC, frames until the effect of action 16 ends (0x80264E30)
-    int mUnk14F0;                   // +0x14F0, 0x80264E34
+    int mExplosionTime;             // +0x14EC, frames that the sword still makes explosions; set by action 16
+    int mExplosionEfpTime;          // +0x14F0, 0x80264E34: frames until the effect of an explosion is cleared
     atn::Vector3 mCenterPoint;      // +0x14F4, "CenterPoint" of the parameter file (0x80265894)
     int mAtkInterval;               // +0x1500, "AtkInterval" of the parameter file (0x80264E44)
-    int mUnk1504;                   // +0x1504, 0x80264E48
-    int mUnk1508;                   // +0x1508, 0x80264E4C
-    CharaTask* mUnk150C;            // +0x150C, 0x802697E0
+    int mGuardHitCount;             // +0x1504, 0x80264E48: hits on the shield since the last counter
+    int mCatchHit;                  // +0x1508, 0x80264E4C: somebody was caught
+    CharaTask* mCaughtChara;        // +0x150C, 0x802697E0
     atn::Vector3 mShotDirection;    // +0x1510, 0x802687DC
     atn::Vector3 mWarpPosition;     // +0x151C, 0x8026A560
     float mWarpRotationY;           // +0x1528, 0x8026A570
     int mAfterWarpAction;           // +0x152C, 0x80264E5C
     atn::Vector3 mMoveDirection;    // +0x1530, 0x8026C218
-    float mUnk153C;                 // +0x153C, 0x80264E6C
+    float mUnk153C;                 // +0x153C, 0x80264E6C, only cleared
     float mMoveDistance;            // +0x1540, 0x80264E70
-    int mUnk1544;                   // +0x1544, 0x80264E74
-    unsigned char mUnk1548[0x10];   // +0x1548, unknown
-    atn::Vector3 mUnk1558;          // +0x1558, 0x8026CB1C
+    int mIsDefeated;                // +0x1544, 0x80264E74: defeated in the first sequence, the action 20 follows
+    unsigned char mUnk1548[0x10];   // +0x1548, never used
+    atn::Vector3 mUnk1558;          // +0x1558, 0x8026CB1C, never read
     atn::EfpFile mBs007aEfp;        // +0x1564, constructed at 0x80264E84
     atn::EfpFile mBs065aEfp;        // +0x1570, constructed at 0x80264E8C
     atn::EfpFile mBs065cEfp;        // +0x157C, constructed at 0x80264E94
@@ -145,17 +145,17 @@ public:
     atn::EfpFile mBs073fEfp;        // +0x1618, constructed at 0x80264EFC
     Arms* mSword;                   // +0x1624, sword that was thrown; after an exchange that of the leader (0x80265294)
     Arms* mOwnSword;                // +0x1628, his own sword (0x80265298)
-    int mUnk162C;                   // +0x162C, 0x80264F04
+    int mOwnSwordTaken;             // +0x162C, 0x80264F04: its own sword was in the hands of the player
     int mSwordOut;                  // +0x1630, is the sword out of his hand (0x80264F10)
     int mShieldBroken;              // +0x1634, is the shield broken (0x80264F18)
-    int mUnk1638;                   // +0x1638, 0x80264F1C
-    int mUnk163C;                   // +0x163C, 0x80264F20
-    int mUnk1640;                   // +0x1640, 0x80264F24
-    int mUnk1644;                   // +0x1644, 0x80264F28
-    int mUnk1648;                   // +0x1648, 0x80264F2C
-    int mUnk164C;                   // +0x164C, 0x80264F30
-    int mUnk1650;                   // +0x1650, 0x80264F34
-    int mUnk1654;                   // +0x1654, 0x80264F38
+    int mUnk1638;                   // +0x1638, 0x80264F1C, only set by the constructor
+    int mIsFinalDefeated;           // +0x163C, 0x80264F20: defeated in the second sequence
+    int mSwordAttention;            // +0x1640, 0x80264F24: the camera follows the sword
+    int mWatchSword;                // +0x1644, 0x80264F28: thrown by action 22; the camera may follow it
+    int mThrowAtType3;              // +0x1648, 0x80264F2C: every second throw of the sword is for the character of type 3
+    int mGuardTime;                 // +0x164C, 0x80264F30
+    int mBu040aEfpPlayed;           // +0x1650, 0x80264F34
+    int mBu040aEfpWait;             // +0x1654, 0x80264F38
     int mShieldHP;                  // +0x1658, strength of the shield (0x80265780)
     int mMaxShieldHP;               // +0x165C, "ShieldHP" of the parameter file (0x80265778)
     int mSwordState;                // +0x1660, state of the sword: 0 thrown, 1 falls, 2 on the ground, 3 with the leader
@@ -164,7 +164,7 @@ public:
     atn::Vector3 mSwordStart;       // +0x166C, where the sword starts (0x8026D2FC)
     atn::Vector3 mSwordEnd;         // +0x1678, where the sword ends (0x8026D3A8)
     int mSwordHitId;                // +0x1684, hit id of the sword (0x8026D438)
-    int mUnk1688;                   // +0x1688, 0x80264F3C
+    int mDamagedCount;              // +0x1688, 0x80264F3C: hits since the last action 12
     atn::MindowsScopePtr mMindows;  // +0x168C, destroyed at 0x8026536C
     int mDebugDisp;                 // +0x1690, debug label "DebugDisp"
     // +0x1694: tail padding or an unused member

@@ -56,7 +56,7 @@ public:
 // One area, sizeof 0x314 (0x80494354); freed by the destructor of MapPartsArea.
 struct MapArea {
 
-    int mUnk00;                     // +0x000: not set here
+    int mUnk00;                     // +0x000: not set here, never used
     char mName[0x20];               // +0x004
     unsigned int mNameCrc;          // +0x024: crc32 of mName
     std::vector<atn::AABB> mBoxes;  // +0x028: words AREA and AREA_BOX

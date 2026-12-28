@@ -97,7 +97,7 @@ inline void LastCocoonQuadruped::StartAction9() {
 inline void LastCocoonQuadruped::StartAction13() {
     ResetAction(13);
     SetMotion(0x146, 0.0f, 1);
-    mUnk15A8 = 0;
+    mHoldHitCount = 0;
     atn::eff::nbEffGroup(this, 1000);
     atn::EffectManager::instance_->PlayEfp(mBs043aEfp, &mModel, 1.0f);
 }
@@ -127,7 +127,7 @@ inline void LastCocoonQuadruped::StartAction17(CharaTask* target) {
     if (GameTask::instance_ != 0) {
         GameTask::instance_->SetLocalFlag(140, 0);
     }
-    mUnk15C8 = target;
+    mAction17Target = target;
     float rate = 1.0f / 20.0f;
     mFrameMove = target->mPosition - mPosition;
     mFrameMove.y = -140.0f;
@@ -147,9 +147,9 @@ inline void LastCocoonQuadruped::StartAction18() {
 }
 
 LastCocoonQuadruped::LastCocoonQuadruped(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14C4(0), mEscapeCount(0), mUnk14CC(0),
-      mEscapePosition(0.0f, 0.0f, 0.0f), mEscapeRotation(0.0f, 0.0f, 0.0f), mUnk14EC(0), mUnk1554(0), mUnk1558(1), mHoldChara(0),
-      mUnk15A8(0), mGimmickPosition(0.0f, 0.0f, 0.0f), mFrameMove(0.0f, 0.0f, 0.0f), mUnk15C8(0), mBodyTurn(0.0f, 0.0f, 0.0f),
+    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mEscapeCount(0), mUnk14CC(0),
+      mEscapePosition(0.0f, 0.0f, 0.0f), mEscapeRotation(0.0f, 0.0f, 0.0f), mAction19Done(0), mVictim(0), mCatchCount(1), mHoldChara(0),
+      mHoldHitCount(0), mGimmickPosition(0.0f, 0.0f, 0.0f), mFrameMove(0.0f, 0.0f, 0.0f), mAction17Target(0), mBodyTurn(0.0f, 0.0f, 0.0f),
       mBattleEffectOn(0), mCameraActive(0), mDebugDisp(0) {
     mBoss = 1;
     Event::String path("database/chara/special/");
@@ -198,7 +198,7 @@ bool LastCocoonQuadruped::Query() {
             mCapsules[i].SetFlags(3);
             mCapsules[i].ClearFlags(0x80000000);
         }
-        mUnk54C |= 0x200;
+        mCharaFlags |= 0x200;
         mUnk17A8.SetAttribute(0x98);
         mUnk17A8.ClearFlags(1);
         mUnk17A8.SetFlags(2);
@@ -222,7 +222,7 @@ void LastCocoonQuadruped::LoopExecute() {
     if (mAIData.mBattleMode == 0 || mTarget == 0) {
         SetControlMode(CONTROL_MODE_ACTION);
     } else {
-        if (mUnk14C4 == 0 && mActionMode != 6 && mActionMode != 8) {
+        if (mMoveState == 0 && mActionMode != 6 && mActionMode != 8) {
             int count = 0;
             atn::Vector3 escapePosition;
             float escapeRotation;
@@ -232,8 +232,8 @@ void LastCocoonQuadruped::LoopExecute() {
                     mEscapePosition = FindFarPoint(&mJumpPointId, 0, 1);
                     atn::Vector3 next = GetNextPoint(mJumpPointId, 0);
                     mEscapeRotation = atn::GetRotationFromDirection(next - mEscapePosition);
-                    mUnk14C4 = 1;
-                    mUnk14EC = 0;
+                    mMoveState = 1;
+                    mAction19Done = 0;
                     mJumpCount = (rand() % 3) * 2 + 4;
                     mEscapeCount = 0;
                 } else {
@@ -382,13 +382,13 @@ void LastCocoonQuadruped::Draw() {
 }
 
 void LastCocoonQuadruped::Damaged(AttackInfo& info, int a) {
-    if (mUnk14C4 == 7) {
+    if (mMoveState == 7) {
         return;
     }
     if (mActionMode == 8) {
         return;
     }
-    if (mUnk14C4 == 6 || mUnk14C4 == 1 || mActionMode == 17 || mActionMode == 18 || mActionMode == 19) {
+    if (mMoveState == 6 || mMoveState == 1 || mActionMode == 17 || mActionMode == 18 || mActionMode == 19) {
         info.mForce *= 0.0f;
     }
     ApplyDamage(info);
@@ -398,8 +398,8 @@ void LastCocoonQuadruped::Damaged(AttackInfo& info, int a) {
 void LastCocoonQuadruped::DamagedSub(AttackInfo& info) {
     bool isReleased = false;
     if (mActionMode == 13) {
-        mUnk15A8++;
-        if (mUnk15A8 > 3) {
+        mHoldHitCount++;
+        if (mHoldHitCount > 3) {
             isReleased = true;
         }
     }
@@ -410,7 +410,7 @@ void LastCocoonQuadruped::DamagedSub(AttackInfo& info) {
         mHitBySkill5BA = 1;
     }
     if (mStatus.GetHPRate() < 0.5f) {
-        mUnk14C4 = 7;
+        mMoveState = 7;
         const gs::WarpPoint* point = GameTask::instance_->GetScene()->FindPoint(600);
         if (point != 0) {
             mEscapePosition = point->mPosition;
@@ -477,21 +477,21 @@ void LastCocoonQuadruped::UpdateCollision() {
 void LastCocoonQuadruped::SelectTarget() {
     if (mActionMode == 11 || mActionMode == 12) {
         mAIData.mPrevTarget = mAIData.mTarget;
-        mUnk1454 = 0;
-        mTarget = mUnk1554;
+        mTargetMode = 0;
+        mTarget = mVictim;
         mAIData.mTarget = mTarget;
     } else if (mActionMode == 13) {
         mAIData.mPrevTarget = mAIData.mTarget;
-        mUnk1454 = 0;
+        mTargetMode = 0;
         mTarget = mHoldChara;
         mAIData.mTarget = mTarget;
     } else if (mActionMode == 17) {
         mAIData.mPrevTarget = mAIData.mTarget;
-        mUnk1454 = 0;
-        mTarget = mUnk15C8;
+        mTargetMode = 0;
+        mTarget = mAction17Target;
         mAIData.mTarget = mTarget;
     } else {
-        mUnk1454 = 1;
+        mTargetMode = 1;
         mTarget = mAIData.mTarget;
     }
 }
@@ -515,7 +515,7 @@ void LastCocoonQuadruped::UpdateMove() {
             rotation = mRotation;
         }
     } else if (mCtrlMode == CONTROL_MODE_ACTION) {
-        if (mUnk14C4 == 0) {
+        if (mMoveState == 0) {
             atn::Vector3 direction = mTarget->mPosition - mPosition;
             float distance = direction.GetLength();
             if (distance < 0.00001f) {
@@ -644,7 +644,7 @@ void LastCocoonQuadruped::TurnAndMove(float speed, const atn::Vector3& rotation,
     turn *= 2.0f;
     mLeanTwist = MAX(MIN(mLeanTwist - 0.5f * turn, (float)M_PI / 3), -(float)M_PI / 3);
     mLeanTwist *= 0.9f;
-    if ((mUnk54C & 2) == 2 && position.y < 0.0f) {
+    if ((mCharaFlags & 2) == 2 && position.y < 0.0f) {
         position.y = 0.0f;
     }
     mPosition = position;
@@ -786,21 +786,21 @@ void LastCocoonQuadruped::SelectAction() {
     atn::Vector3 target = mTarget->GetPosition();
     atn::Vector3 difference = target - mPosition;
     float distance = difference.GetLength();
-    if (mUnk14C4 == 0) {
+    if (mMoveState == 0) {
         if (mActionTimer > 60 && distance < 35.0f) {
             StartAction7();
         }
-    } else if (mUnk14C4 == 1) {
-        if (mUnk14EC == 0) {
+    } else if (mMoveState == 1) {
+        if (mAction19Done == 0) {
             StartAction19();
-            mUnk14EC = 1;
+            mAction19Done = 1;
         } else {
             bool isJump = true;
             if (mJumpCount <= 0) {
                 bool isFound = false;
                 atn::Vector3 position;
                 int no = 0;
-                if (mUnk1558 >= 0) {
+                if (mCatchCount >= 0) {
                     for (GimmickCommon* gimmick = GimmickManager::Order()->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
                         if (gimmick->GetId() == 1109 && gimmick->IsDamageable()) {
@@ -817,14 +817,14 @@ void LastCocoonQuadruped::SelectAction() {
                     }
                 }
                 if (isFound) {
-                    mUnk1558 = 0;
-                    mUnk14C4 = 6;
+                    mCatchCount = 0;
+                    mMoveState = 6;
                     StartAction15(no, position);
                     isJump = false;
                 } else if (mJumpCount < -2) {
-                    mUnk1558++;
-                    mUnk14C4 = 4;
-                    mUnk1554 = mTarget;
+                    mCatchCount++;
+                    mMoveState = 4;
+                    mVictim = mTarget;
                     MakePath(&mJumpCurve, mJumpPointId, &mJumpPointId, 1);
                     StartAction11();
                     isJump = false;
@@ -836,12 +836,12 @@ void LastCocoonQuadruped::SelectAction() {
                 StartAction10();
             }
         }
-    } else if (mUnk14C4 == 4) {
-        if (mUnk1554 == 0 || !mUnk1554->IsUnkD()) {
-            mUnk14C4 = 0;
+    } else if (mMoveState == 4) {
+        if (mVictim == 0 || !mVictim->IsUnkD()) {
+            mMoveState = 0;
             StartAction0();
         }
-        atn::Vector3 direction = mUnk1554->GetPosition() - mPosition;
+        atn::Vector3 direction = mVictim->GetPosition() - mPosition;
         float length = difference.GetLength();
         float angle = atn::NormalizeDegree(atn::RadToDeg(atn::GetRotationFromDirection(direction.GetNormalize()).y - GetDirection().y));
         if (atn::Abs(angle) <= 45.0f && length < 100.0f) {
@@ -851,23 +851,23 @@ void LastCocoonQuadruped::SelectAction() {
             end.y += 10.0f;
             if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000080, &mColliCapsule,
                                                                       0) == 0) {
-                mUnk14C4 = 5;
+                mMoveState = 5;
                 StartAction12();
             }
         }
-    } else if (mUnk14C4 == 5) {
-        mUnk14C4 = 0;
+    } else if (mMoveState == 5) {
+        mMoveState = 0;
         mHoldChara = 0;
-    } else if (mUnk14C4 == 6) {
-        mUnk14C4 = 0;
-    } else if (mUnk14C4 == 7) {
+    } else if (mMoveState == 6) {
+        mMoveState = 0;
+    } else if (mMoveState == 7) {
         StartDeath();
     }
 }
 
 void LastCocoonQuadruped::UpdateAction0() {
-    if (mUnk14C4 == 4 && (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
-        MoveToChara(mUnk1554, -1.0f, 0);
+    if (mMoveState == 4 && (mCtrlMode < CONTROL_MODE_PROGRAM || mCtrlMode > CONTROL_MODE_POINT_MOVE)) {
+        MoveToChara(mVictim, -1.0f, 0);
     }
     UpdateMove();
 }
@@ -886,7 +886,7 @@ void LastCocoonQuadruped::UpdateDeath() {
         if (atn::Abs(mModel.GetMotionFrame(0) - 50.0f) < FLT_EPSILON) {
             GameTask::instance_->SetLocalFlag(91, 1);
         } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mUnk12A4_02 = 1;
+            mInactive = 1;
             mColliCapsule.ClearFlags(1);
             for (int i = 0; i < 5; i++) {
                 mCapsules[i].ClearFlags(1);
@@ -952,7 +952,7 @@ void LastCocoonQuadruped::UpdateAction8() {
 
 void LastCocoonQuadruped::UpdateAction9() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        if (mUnk14C4 == 1 || mUnk14C4 == 7) {
+        if (mMoveState == 1 || mMoveState == 7) {
             StartAction0();
         } else {
             StartAction7();
@@ -1233,7 +1233,7 @@ void LastCocoonQuadruped::StartAction11() {
 void LastCocoonQuadruped::StartAction12() {
     ResetAction(12);
     SetMotion(0x145, 0.0f, 0);
-    mMoveGoal = mUnk1554->mPosition;
+    mMoveGoal = mVictim->mPosition;
     mMoveVector = mMoveGoal - mPosition;
     mMoveVector.y = 0.0f;
     mMoveVector *= 1.0f / 30.0f;

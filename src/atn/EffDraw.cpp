@@ -187,7 +187,7 @@ void DrawModelsAndStrips() {
                 if (model == 0) {
                     continue;
                 }
-                model->SetTextureTrans(item->mUnk50[0], item->mUnk50[1]);
+                model->SetTextureTrans(item->mTextureTrans[0], item->mTextureTrans[1]);
                 model->SetMatrix(item->mMatrix);
                 model->CalcMatrixStack(0, 0);
                 model->mPose.mColor = item->mColor;
@@ -614,8 +614,8 @@ void AddModel(const Matrix3x4* matrix, ModelBase* model, const Color* color, uns
         item->mColor.a = color->a * MIN(1.0f, rate);
     }
     item->mFlags = flags;
-    item->mUnk50[0] = arg4[0];
-    item->mUnk50[1] = arg4[1];
+    item->mTextureTrans[0] = arg4[0];
+    item->mTextureTrans[1] = arg4[1];
     item->mScene = scene;
     if (sModelMinDepth > depth) {
         sModelMinDepth = depth;

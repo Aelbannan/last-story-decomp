@@ -283,7 +283,7 @@ void PlayMessageTable::Parse(const char* data, unsigned int size) {
                 voice.mInfo.mGroups |= 1 << i;
             }
         }
-        voice.mInfo.mUnk00 = atn::atoi(csv.GetNextCell());
+        voice.mInfo.mSentenceId = atn::atoi(csv.GetNextCell());
         voice.mCharaId = GetCharaIdFromName(csv.GetNextCell());
         voice.mTime = db::GetVoiceLength(name);
         mMessages[category].push_back(voice);

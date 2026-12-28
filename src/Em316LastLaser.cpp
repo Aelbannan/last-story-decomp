@@ -70,7 +70,7 @@ bool Em316LastLaser::Query() {
         }
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
         mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_KYORO;
-        mUnk54C |= 0x200;
+        mCharaFlags |= 0x200;
         mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL;
         mStatus.mImmuneCondition |= CharaStatus::COND_CHARM;
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SILENCE | CharaStatus::COND_SLOW |
@@ -146,11 +146,11 @@ void Em316LastLaser::LoopExecute() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode < ACTION_MODE_CHARGE || mActionMode > ACTION_MODE_LASER_END) {
         mTarget = GetNearestPlayer();
-        mUnk14A8_04 = 1;
+        mShowHateLine = 1;
     } else {
-        mUnk14A8_04 = 0;
+        mShowHateLine = 0;
     }
-    mUnk1454 = 0;
+    mTargetMode = 0;
     mAIData.mTarget = mTarget;
     mActionTimer++;
     if (mAIData.mBattleMode == 0 || mTarget == 0) {

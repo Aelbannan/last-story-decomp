@@ -177,7 +177,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
                 scene->GetCloudMap()->mCenter = atn::Vector2(0.0f, 0.0f);
                 scene->GetCloudMap()->mSize = atn::Vector2(width, height);
                 scene->GetCloudMap()->mSpeed = speed;
-                scene->GetCloudMap()->mUnk30 = position;
+                scene->GetCloudMap()->mOffset = position;
             }
         }
     } else if (strcmp(word, "FOG") == 0) {

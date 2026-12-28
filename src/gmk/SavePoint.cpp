@@ -89,24 +89,24 @@ void SavePoint::LoopExecute() {
         return;
     }
     if (prev33C == 0) {
-        int prev32C = mUnk32C;
+        int prev32C = mIsClosedByBattle;
         ScriptParam param(mState);
         ScriptTrigger(&param);
-        mUnk32C = prev32C;
+        mIsClosedByBattle = prev32C;
     }
     if (mState >= 0 && mState <= 2) {
-        if (GameTask::instance_ != 0 && mUnk32C != 0) {
+        if (GameTask::instance_ != 0 && mIsClosedByBattle != 0) {
             if (GameTask::instance_->IsBattle() || GameTask::instance_->mIsDungeonFinished != 0) {
                 if (IsActive()) {
                     ScriptParam param(0);
                     ScriptTrigger(&param);
-                    mUnk32C = 1;
+                    mIsClosedByBattle = 1;
                 }
             } else {
                 if (!IsActive()) {
                     ScriptParam param(1);
                     ScriptTrigger(&param);
-                    mUnk32C = 1;
+                    mIsClosedByBattle = 1;
                 }
             }
         }
@@ -218,7 +218,7 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
             atn::EffectManager::instance_->GroupClear(this, 0, 1);
         }
         PlayEffect(mEfp[param->mState]);
-        mUnk32C = 0;
+        mIsClosedByBattle = 0;
         break;
     case 1:
         if (mState == 0) {
@@ -231,7 +231,7 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
             }
         }
         PlayEffect(mEfp[param->mState]);
-        mUnk32C = 1;
+        mIsClosedByBattle = 1;
         mNearTimer = 0.0f;
         break;
     case 2:

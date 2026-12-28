@@ -72,38 +72,38 @@ public:
     const gs::WarpPoint* mShootPoint;                    // +0x14C0, "ShootPointID"
     atn::SimpleVector<atn::Vector3> mHighJumpAttackPoint;  // +0x14C4, "HighJumpAttackPointID"
     int mActionTimer;                                      // +0x14D0, frames since the start of the action
-    unsigned char mUnk14D4[0x18];                          // +0x14D4, unknown
+    unsigned char mUnk14D4[0x18];                          // +0x14D4, never used
     int mBossActPhase;                                     // +0x14EC, 0x8025CA10
     int mPrevBossActPhase;                                 // +0x14F0, mBossActPhase of the last frame
     int mActionState;                                      // +0x14F4, step of the action
     int mActionStopped;                                    // +0x14F8, 1 while the actions are stopped
     atn::Vector3 mStopPosition;                            // +0x14FC, position when they were stopped
     atn::Vector3 mStopRotation;                            // +0x1508, rotation when they were stopped
-    int mUnk1514;                                          // +0x1514, 0x8025CA20
+    int mUnk1514;                                          // +0x1514, 0x8025CA20, only set by the constructor
     float mInitialMoveSpeed;                               // +0x1518, copy of mMoveSpeed
     const db::Skill* mNormalAttack;                        // +0x151C, "NormalAttackID"
     const db::Skill* mHighJumpAttack;                      // +0x1520, "HighJumpAttackID"
     const db::Skill* mLightSword;                          // +0x1524, "LightSwordID"
     const db::Skill* mWarpSlash;                           // +0x1528, "WarpSlashID"
-    int mUnk152C;                                          // +0x152C, 0x8025CA30
+    int mUnk152C;                                          // +0x152C, 0x8025CA30, only set by the constructor
     Em101ElderZesya* mElder;                               // +0x1530, 0x8025CA34
     int mWarpWaitTime;                                     // +0x1534, frames to wait before a warp
     int mAttackWaitTime;                                   // +0x1538, frames to wait before an attack
     int mLightSwordWaitTime;                               // +0x153C, frames to wait before the light swords
     float mActionMotionFrame;                              // +0x1540, motion frame of action mode 9
-    unsigned char mUnk1544[0x4];                           // +0x1544, unknown
+    unsigned char mUnk1544[0x4];                           // +0x1544, never used
     int mAfterWarpAction;                                  // +0x1548, after the warp: 1 slash, 2 recover, 3 shot
     atn::Vector3 mWarpPosition;                            // +0x154C, position after the warp
     float mWarpRotationY;                                  // +0x1558, rotation after the warp
-    float mUnk155C;                                        // +0x155C, 0x8025CA58
-    float mUnk1560;                                        // +0x1560, 0x8025CA5C
-    float mUnk1564;                                        // +0x1564, 0x8025CA60
+    float mUnk155C;                                        // +0x155C, 0x8025CA58, only set by the constructor
+    float mUnk1560;                                        // +0x1560, 0x8025CA5C, only set by the constructor
+    float mUnk1564;                                        // +0x1564, 0x8025CA60, only set by the constructor
     float mRecoverRate;                                    // +0x1568, "RecoverRate"
     atn::EfpFile mBs007aEfp;                               // +0x156C, ef_bs007a
     atn::EfpFile mCm00200Efp;                              // +0x1578, cm002_00
     atn::EfpFile mSc019aEfp;                               // +0x1584, ef_sc019a
     atn::Vector3 mHighJumpAttackGoal;                      // +0x1590, destination of action modes 8 and 10
-    unsigned char mUnk159C[0xC];                           // +0x159C, unknown
+    unsigned char mUnk159C[0xC];                           // +0x159C, never used
     Reservation mReservation;                              // +0x15A8, 0x8025FD58
     int mIsReserved;                                       // +0x15BC, 1 while mReservation is waiting
     int mWaitFrame;                                        // +0x15C0, debug label "WaitFrame"

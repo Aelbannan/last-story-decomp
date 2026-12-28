@@ -94,9 +94,9 @@ public:
         bool mShowWithPage;  // +0x08, copied to LayoutPart::mShowWithPage
     };
 
-    // Motion of the building of a part, sizeof 0x54, constructor 0x801D087C.
-    struct Unk54 {
-        Unk54() : mFrame(-1.0f) {
+    // Motion of the building of a part, sizeof 0x54, constructor 0x801D087C. The type name is descriptive.
+    struct PartMotion {
+        PartMotion() : mFrame(-1.0f) {
             memset(mLastFrames, 0, sizeof(mLastFrames));
             mNodeCrc = 0;
         }
@@ -116,7 +116,7 @@ public:
         float mFrame;              // +0x50, frame
     };
 
-    // Names of one Unk54, sizeof 0x8 (0x8050FC08).
+    // Names of one PartMotion, sizeof 0x8 (0x8050FC08).
     struct MotionName {
         const char* mNodeName;  // +0x00, name of the node
         const char* mFilename;  // +0x04, file of the motion, may be ""
@@ -148,7 +148,7 @@ public:
     virtual void SetPartRotation(LayoutPart* part, const char* name);  // slot 20, 0x80510724
     virtual void UpdatePartScale(LayoutPart* part);         // slot 21, 0x80510568
     // slot 22, 0x805109D0
-    virtual void UpdatePartMotion(LayoutPart* part, Unk54* motion, unsigned int flags, float step);
+    virtual void UpdatePartMotion(LayoutPart* part, PartMotion* motion, unsigned int flags, float step);
 
     // Weak functions, used by NewCampTask. The names are descriptive.
     atn::XSCAObject* GetXsca() { return mXsca.GetXsca(); }  // 0x8052C684
@@ -163,7 +163,7 @@ public:
     void PlaceParts(MapTask* map, LayoutPart* parts, const PartName* names, int num, const char* locatorSet);  // 0x8050FD3C, name descriptive
     // Puts one part on its building of a locator set.
     void PlacePartByName(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name);  // 0x8050FE48, name descriptive
-    void LoadPartsMotions(int num, Unk54* motions, const MotionName* names);  // 0x8050FC08, name descriptive: requests the files of the motions
+    void LoadPartsMotions(int num, PartMotion* motions, const MotionName* names);  // 0x8050FC08, name descriptive: requests the files of the motions
     void PlaceAnime(LayoutPart* part, atn::D3Anime* anime, atn::Vector3 offset, atn::Vector3 scale,
                     const char* locator);  // 0x8051125C, name descriptive
     void PlaceAnime(LayoutPart* part, atn::D3AnimeInstance* anime, atn::Vector3 offset, atn::Vector3 scale,
@@ -183,9 +183,9 @@ public:
 
     NewCampTask* mCampTask;          // +0x48, the parent
     int mPartNum;                    // +0x4C, number of parts in +0x50 and handles in +0x54
-    boost::scoped_array<LayoutPart> mParts;   // +0x50, elements constructed by 0x801D082C
-    boost::scoped_array<Unk54> mMotions;      // +0x54, elements constructed by 0x801D087C, destructor 0x801D0960
-    float mUnk58;                    // +0x58, 0x8050F994
+    boost::scoped_array<LayoutPart> mParts;    // +0x50, elements constructed by 0x801D082C
+    boost::scoped_array<PartMotion> mMotions;  // +0x54, elements constructed by 0x801D087C, destructor 0x801D0960
+    float mPageTimer;                // +0x58, 0x8050F994: -1 or 1, above 0 while the page runs
     atn::LH_Xsca mXsca;              // +0x5C, constructed at 0x8050F998: camera animation of the page
     atn::Vector3 mCameraOfs43;       // +0x64, moves the camera while this is the current page (4:3 screens)
     atn::Vector3 mCameraOfs169;      // +0x70, the same on 16:9 screens
@@ -194,9 +194,9 @@ public:
     int mItemNum;                    // +0x84, number of items, the cursor wraps around it (0x80510D68)
     int mTop;                        // +0x88, 0x8050F9E0: first visible line
     int mRowNum;                     // +0x8C, 0x8050F9E4: number of visible lines
-    int mUnk90;                      // +0x90, 0x8050F9E8
+    int mUnk90;                      // +0x90, 0x8050F9E8, only set by the constructor
     bool mCanClose;                  // +0x94, returned by slot 12
-    bool mUnk95;                     // +0x95, 0x8050F9F0
+    bool mUnk95;                     // +0x95, 0x8050F9F0, never read
     bool mNeedsSetup;                // +0x96, 0x8050F9F4: the page has to be set up
     std::basic_string<char> mFolderName;  // +0x98, name of the debug folder
     atn::Vector3 mOffsetPos;         // +0xA4, debug label "OffsetPos"

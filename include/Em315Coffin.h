@@ -38,7 +38,7 @@ public:
         }
 
         int mSkillId;   // +0x00
-        int mUnk04;     // +0x04
+        int mUnk04;     // +0x04, only set by the constructor
         int mCoolTime;  // +0x08
         int mTimer;     // +0x0C, the attack is ready at 0
     };
@@ -145,7 +145,7 @@ public:
     atn::EfpFile mBs023dEfp;        // +0x157C, constructed at 0x80313588
     atn::Matrix3x4 mEffectMatrix;   // +0x1588, copied at 0x80315B80
     int mFrame;                     // +0x15B8, debug label "Frame", time that the target is held by the ray
-    unsigned char mUnk15BC[0xC];    // +0x15BC, unknown
+    unsigned char mUnk15BC[0xC];    // +0x15BC, never used
     Attack mDrainAttack;            // +0x15C8, debug label "DrainAttack"
     Attack mWideAttack;             // +0x15D8, debug label "WideAttack"
     Attack mRayAttack;              // +0x15E8, debug label "RayAttack"

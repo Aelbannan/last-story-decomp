@@ -30,10 +30,10 @@ public:
 
 private:
     atn::LH_Binary mParamFile;      // +0x14B0: a file of database/chara/special/
-    int mUnk14B8;                   // +0x14B8: 0
-    int mUnk14BC;                   // +0x14BC: 0
-    int mUnk14C0;                   // +0x14C0: 0
-    int mUnk14C4;                   // +0x14C4: 0
+    int mUnk14B8;                   // +0x14B8: 0, only set by the constructor
+    int mUnk14BC;                   // +0x14BC: 0, only set by the constructor
+    int mUnk14C0;                   // +0x14C0: 0, never read
+    int mUnk14C4;                   // +0x14C4: 0, only set by the constructor
     int mCopyRobotId;               // +0x14C8: 6, number of the character in mCopyRobot (set by Query)
     CopyRobotTask* mCopyRobot;      // +0x14CC: found by EnemyManager in Query
     int mPlayerId;                  // +0x14D0: 2, number of the character in mPlayerChara (set by Query)

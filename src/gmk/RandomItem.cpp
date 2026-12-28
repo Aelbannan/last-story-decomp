@@ -330,7 +330,7 @@ void RandomItem::UpdateItem() {
                 atn::eff::nbEffGroup(this, 1);
                 atn::EffectManager::instance_->PlayEfp(mEfpGet, mItemPosition, atn::constant::VEC3_ZERO, 1.0f);
                 if (gPopupTask != 0) {
-                    PopupTask::Unk50 param;
+                    PopupTask::PopupText param;
                     param.mType = 9;
                     param.mCombo = gPopupTask->TakeComboLayout(player, mTakenNum);
                     if (mTakenNum >= mTakenNumMax) {

@@ -699,7 +699,7 @@ void Em203GreaterDaemonRedMp::UpdateFlare() {
                 atn::Vector3 direction(target - position);
                 direction.GetNormalize();
                 mStatus.mBaseParam.mSpread = 7.0f;
-                mUnk12CC = 0.0f;
+                mSpreadReduction = 0.0f;
                 BattleTask::instance_->Throw(this, mChargeSkill, position, direction, 0, 0, 0, 0.0f, 1.0f);
             } else if (mChargeSkill == mDamageCircleID) {
                 Battle::ApplyResult result;
@@ -1005,7 +1005,7 @@ void Em203GreaterDaemonRedMp::UpdateDeath() {
     } else if (mActionState == 2) {
         if (mActionTimer >= 120) {
             mColliCapsule.ClearFlags(1);
-            mUnk12A4_02 = 1;
+            mInactive = 1;
             mDeadDone = 1;
             SetTaskPause(1);
             Deactivate();

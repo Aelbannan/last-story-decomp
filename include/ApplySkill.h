@@ -24,7 +24,7 @@ struct ApplyFactor {
 
     int mComboCount;         // +0x00, number of hits: each one after the first makes the skill stronger
     float mAttackPowerRate;  // +0x04, 80 % of the damage depend on it
-    float mUnk08;            // +0x08
+    float mUnk08;            // +0x08, never read
     int mUnk0C;              // +0x0C, a tenth of it is added to the damage
     float mDamageRate;       // +0x10, factor for the whole damage
     int mIsBoss;             // +0x14, 1: the defense counts although the skill ignores it

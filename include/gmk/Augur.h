@@ -50,7 +50,7 @@ private:
 
     const gs::GimmickPoint* mPoint;  // +0xF4
     int mActionState;                // +0xF8
-    int mUnkFC;                      // +0xFC
+    int mUnkFC;                      // +0xFC, never read
     int mMovePoint;                  // +0x100
     atn::Vector3 mWaitPosition;      // +0x104
     atn::Vector3 mWaitRotation;      // +0x110
@@ -60,9 +60,9 @@ private:
     int mLastCustomerCharaId;        // +0x128
     atn::Vector3 mMoveStep;          // +0x12C
     atn::Vector3 mRotationStep;      // +0x138
-    unsigned char mUnk144[4];        // +0x144, unknown
-    int mUnk148;                     // +0x148
-    unsigned char mUnk14C[4];        // +0x14C, unknown
+    unsigned char mUnk144[4];        // +0x144, never used
+    int mUnk148;                     // +0x148, only set by the constructor
+    unsigned char mUnk14C[4];        // +0x14C, never used
 };
 
 }  // namespace gmk

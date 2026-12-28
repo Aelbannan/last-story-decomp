@@ -48,7 +48,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
     mCategory = 6;
     mShopItems.clear();
     mSellItems.clear();
-    mUnk25B30.clear();
+    mBoughtItems.clear();
     if (mTown > 0 && GameUI::instance_ != 0 && GameUI::instance_->mTownState == 0) {
         GameUI::instance_->LoadTownPictures(town);
         mIsTownOpened = 1;
@@ -238,7 +238,7 @@ void ShopBase::UpdateSellList() {
             PlaySystemSe(11);
         } else {
             Inventory* inventory = Inventory::instance_;
-            Unk3300* item = &mSellItems[mSellCursor];
+            OwnedItem* item = &mSellItems[mSellCursor];
             int message;
             if (item->mIsOwned != 0 && inventory->GetItemNum(item->mItemId) <= 0) {
                 message = 10;
@@ -264,7 +264,7 @@ void ShopBase::UpdateSellCount() {
     ChangeCount();
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        Unk3300* item = &mSellItems[mSellCursor];
+        OwnedItem* item = &mSellItems[mSellCursor];
         int price = item->mPrice * mCount;
         if (price + Inventory::instance_->mMoney >= MONEY_MAX) {
             ShowQuestion(1, 5, 0);
@@ -340,7 +340,7 @@ int ShopBase::GetShopType() { return 0; }
 void ShopBase::DrawSellSelect() {
     DrawSellItems();
     if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
-        Unk3300* item = &mSellItems[mSellCursor];
+        OwnedItem* item = &mSellItems[mSellCursor];
         DrawMarketPrice(item->mItemId);
         if (item->mIsOwned != 0) {
             DrawEquipDetails(item->mItemId);
@@ -357,7 +357,7 @@ void ShopBase::DrawSellSelect() {
 void ShopBase::DrawSellCount() {
     DrawSellItems();
     if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
-        Unk3300* item = &mSellItems[mSellCursor];
+        OwnedItem* item = &mSellItems[mSellCursor];
         DrawMarketPrice(item->mItemId);
         if (item->mIsOwned != 0) {
             DrawEquipDetails(item->mItemId);
@@ -376,7 +376,7 @@ void ShopBase::DrawSellItems() {
     mMaterialContent->MeltTask();
     mMaterialContent->SetVInt("myMoney", Inventory::instance_->mMoney, 0);
     if (mSellCursor < (int)mSellItems.size()) {
-        Unk3300* item = &mSellItems[mSellCursor];
+        OwnedItem* item = &mSellItems[mSellCursor];
         if (item->mIsOwned != 0) {
             mMaterialContent->SetVInt("itemNum", inventory->GetItemNum(item->mItemId), 0);
         } else {
@@ -392,7 +392,7 @@ void ShopBase::DrawSellItems() {
         mMaterialList[i]->SetVariableRect("basePos", rect);
         int index = i + mTop;
         if (index < (int)mSellItems.size()) {
-            const Unk3300* entry = &mSellItems[index];
+            const OwnedItem* entry = &mSellItems[index];
             const db::Item* item = db::GetItem(entry->mItemId);
             int cell;
             if (entry->mIsOwned != 0) {
@@ -701,7 +701,7 @@ static int GetBuyPrice(const db::Item* item, int num, float rate) {
 
 void ShopBase::ParseFile(const char* text, unsigned int size) {
     atn::Csv csv;
-    UnkFC entry;
+    ShopItem entry;
 
     if (gMarketTask != 0) {
         gMarketTask->fn_804A26DC();
@@ -735,7 +735,7 @@ void ShopBase::ParseFile(const char* text, unsigned int size) {
         entry.mUnk4C = 0;
         entry.mUnk50 = 100;
         entry.mIsKnown = 1;
-        entry.mUnk5C = 0;
+        entry.mNewMarkNo = 0;
         entry.mCanBuy = 1;
         entry.mItemId = atn::atoi(csv.GetNextCell());
         const db::Item* item = db::GetItem(entry.mItemId);
@@ -784,7 +784,7 @@ namespace {
 
 // Order of the items that the player can sell. The name is descriptive.
 struct SellItemLess {
-    bool operator()(const ShopBase::Unk3300& a, const ShopBase::Unk3300& b) const {
+    bool operator()(const ShopBase::OwnedItem& a, const ShopBase::OwnedItem& b) const {
         const db::Item* itemA = a.mItem;
         const db::Item* itemB = b.mItem;
         int categoryA = GetItemCategoryOrder(itemA);
@@ -856,7 +856,7 @@ struct SellItemLess {
 }  // namespace
 
 void ShopBase::MakeSellList() {
-    Unk3300 entry;
+    OwnedItem entry;
     float itemRate = mShopType == 4 ? 2.0f : 1.0f;
     float marketRate = mShopType == 4 ? 1.2f : 1.0f;
 
@@ -939,7 +939,7 @@ void ShopBase::MoveCursor(int loop) { MoveListCursor(&mCursor, mItemNum, mRowNum
 
 void ShopBase::MoveListCursorScroll(int loop) { MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, loop, 3); }
 
-int ShopBase::CheckBuy(UnkFC* item) {
+int ShopBase::CheckBuy(ShopItem* item) {
     if (Inventory::instance_->mMoney < item->mPrice) {
         return 1;
     }
@@ -956,7 +956,7 @@ int ShopBase::CheckBuy(UnkFC* item) {
     return 0;
 }
 
-int ShopBase::GetBuyNumMax(UnkFC* item) {
+int ShopBase::GetBuyNumMax(ShopItem* item) {
     Inventory* inventory = Inventory::instance_;
     bool isEquip = db::IsWeaponItemId(item->mItemId) || db::IsArmorItemId(item->mItemId);
     int max = isEquip ? 10 : 99;
@@ -974,16 +974,16 @@ int ShopBase::GetBuyNumMax(UnkFC* item) {
     return MAX(1, MIN(room, payable));
 }
 
-void ShopBase::BuyItem(UnkFC* item, int num) {
+void ShopBase::BuyItem(ShopItem* item, int num) {
     int price = item->mPrice * num;
-    Inventory::instance_->mUnkDB0C = 0;
+    Inventory::instance_->mReplaceItems = 0;
     Inventory::instance_->AddItem(item->mItemId, item->mNum * num, item->mIsKnown, 0, 0, 1, 1);
-    Inventory::instance_->mUnkDB0C = 1;
-    if (item->mUnk5C != 0) {
-        Unk25B30 entry;
+    Inventory::instance_->mReplaceItems = 1;
+    if (item->mNewMarkNo != 0) {
+        BoughtItem entry;
         entry.mItemId = item->mItemId;
-        entry.mUnk04 = item->mUnk5C;
-        mUnk25B30.push_back(entry);
+        entry.mUnk04 = item->mNewMarkNo;
+        mBoughtItems.push_back(entry);
     }
     Inventory::instance_->SubMoney(price);
     if (gMarketTask->IsMarketItem(item->mItemId)) {
@@ -991,7 +991,7 @@ void ShopBase::BuyItem(UnkFC* item, int num) {
     }
 }
 
-void ShopBase::SellItem(Unk3300* item, int num) {
+void ShopBase::SellItem(OwnedItem* item, int num) {
     int price = item->mPrice * num;
     if (item->mIsOwned != 0) {
         Inventory::instance_->SubItem(item->mItemId, num);

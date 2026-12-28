@@ -37,7 +37,7 @@ public:
     // "TARGET_COLLISION" of the CSV file, cleared as a whole by the constructor. sizeof 0x28. The name is descriptive.
     struct TargetParam {
         atn::Vector3 mOffset;      // +0x00, debug label "offset"
-        unsigned char mUnk0C[0xc];  // +0x0C, unknown
+        unsigned char mUnk0C[0xc];  // +0x0C, never used
         float mSize;               // +0x18, debug label "size"
         int mHP;                   // +0x1C, debug label "HP"
         int mValidDamage;          // +0x20, debug label "ValidDamage"
@@ -106,7 +106,7 @@ private:
     LightMapBlend mLightMapBlendAfter;              // +0xA84, of mModelAfter, csv LIGHTMAP_BLEND
     LightMapBlend mLightMapBlendBefore;             // +0xA94, of mModelBefore, csv LIGHTMAP_BLEND
     atn::static_string<32, char> mBoundCenterNode;  // +0xAA4, "BOUND_CENTER_NODE"
-    unsigned char mUnkAC4[4];                       // +0xAC4, unknown
+    unsigned char mUnkAC4[4];                       // +0xAC4, never used
 };
 
 }  // namespace gmk

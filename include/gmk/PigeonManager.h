@@ -61,9 +61,9 @@ public:
         int mTryNum;                 // +0x428, 3
         int mFrameCount;             // +0x42C
         atn::SoundHandle mSound;     // +0x430
-        float mUnk434;               // +0x434, 0.7
+        float mUnk434;               // +0x434, 0.7, only set by the constructor
         bool mForceCalc;             // +0x438, true
-        unsigned char mUnk439[3];    // +0x439, unknown
+        unsigned char mUnk439[3];    // +0x439, never used
     };
 
     PigeonManager(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80405E48
@@ -99,7 +99,7 @@ private:
     const gs::GimmickPoint* mPoint;  // +0x630
     atn::SoundHandle mSound;         // +0x634
     int mState2;                     // +0x638
-    unsigned char mUnk63C[4];        // +0x63C, unknown
+    unsigned char mUnk63C[4];        // +0x63C, never used
 };
 
 }  // namespace gmk

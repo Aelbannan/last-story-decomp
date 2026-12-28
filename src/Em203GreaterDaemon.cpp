@@ -422,7 +422,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
     if (mActionMode >= ACTION_MODE_AIR_WAIT && mActionMode <= ACTION_MODE_ABSORB && info.mSkill != 0 &&
         info.mKind == AttackInfo::KIND_EXPLOSION) {
         const db::Skill* skill = db::GetSkill(info.mSkill->mEffect.mSubSkillId);
-        if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mUnk02 != 7) {
+        if (info.mAttacker != 0 && skill != 0 && skill->mId != 0 && skill->mLaunchKind != 7) {
             info.mResultFlags |= 0x20000000;
             atn::Vector3 position(mPosition + (info.mAttacker->mPosition - mPosition) * 0.5f);
             if (mCenterPoint != 0) {
@@ -1505,12 +1505,12 @@ void Em203GreaterDaemon::StartTargetLine(CharaTask* chara, int no, bool attack) 
 
 void Em203GreaterDaemon::StartTargetLines() {
     if (mTargetLineType == 0) {
-        mUnk14A8_04 = 1;
+        mShowHateLine = 1;
     } else if (mTargetLineType == 1 || mTargetLineType == 3) {
-        mUnk14A8_04 = 0;
+        mShowHateLine = 0;
         StartTargetLine(mTarget, 0, mTargetLineType == 3);
     } else if (mTargetLineType == 2) {
-        mUnk14A8_04 = 0;
+        mShowHateLine = 0;
         int no = 0;
         for (PlayerTask* player = PlayerManager::Order()->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (player->IsUnkD() && (player->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&

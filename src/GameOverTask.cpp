@@ -48,7 +48,7 @@ GameOverTask* GameOverTask::SetTask(atn::Task* parent, int arg1) {
 }
 
 GameOverTask::GameOverTask(atn::Task* parent, int arg1)
-    : atn::Task(parent), mDemoEndLayout(0), mLoadTask(0), mUnk68(0), mMenuKind(arg1), mState(0), mCursor(0),
+    : atn::Task(parent), mDemoEndLayout(0), mLoadTask(0), mIsReadingHeaders(0), mMenuKind(arg1), mState(0), mCursor(0),
       mCamera(atn::Camera::CAM_TYPE_0, atn::Camera::CAM_PROJECTION_0), mFrame(0), mFade(0) {
     mLayout = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_gameover.d2a", 0);
     mLayout->SetTaskPause(1);
@@ -250,7 +250,7 @@ void GameOverTask::LoopExecute() {
                 if (mLoadTask != 0) {
                     if (mLoadTask->mHasHeaders == 0) {
                         mLoadTask->StartReadHeaders(0);
-                        mUnk68 = 1;
+                        mIsReadingHeaders = 1;
                     } else {
                         mLoadTask->StartLoad(0);
                     }
@@ -278,12 +278,12 @@ void GameOverTask::LoopExecute() {
         }
     } else if (mState == 3) {
         bool loadFailed = false;
-        if (mUnk68 != 0) {
+        if (mIsReadingHeaders != 0) {
             if (mLoadTask->UpdateReadHeaders() == 0) {
                 if (mLoadTask->mReadState == 7) {
                     loadFailed = true;
                 } else {
-                    mUnk68 = 0;
+                    mIsReadingHeaders = 0;
                     mLoadTask->StartLoad(0);
                 }
             }

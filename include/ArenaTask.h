@@ -63,8 +63,8 @@ public:
 
     int mState;                // +0x048: 1 during the match, 2 after it
     GameScene* mScene;  // +0x04C: copied from GameTask +0x10D8 by 0x80043A24
-    int mUnk50;                // +0x050
-    int mUnk54;                // +0x054
+    int mUnk50;                // +0x050, only set by the constructor
+    int mUnk54;                // +0x054, only set by the constructor
     int mRule;                 // +0x058: compared with 0 and 1 by 0x80043B34; characters start again with 0
     int mUnk5C;                // +0x05C
     atn::static_vector<Member, 16> mMembers;                             // +0x060

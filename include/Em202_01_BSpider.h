@@ -53,20 +53,20 @@ public:
 
     CharaTask* mTarget;                   // +0x14B0, 0x8026FC44
     int mActionTimer;                     // +0x14B4, frames in the current action
-    int mUnk14B8;                         // +0x14B8, 0x8026FC4C
+    int mUnk14B8;                         // +0x14B8, 0x8026FC4C, only set by the constructor
     int mPointIndex;                      // +0x14BC, index of the point it moves to
-    int mUnk14C0;                         // +0x14C0, 0x8026FC54
+    int mUnk14C0;                         // +0x14C0, 0x8026FC54, only set by the constructor
     int mNeedleChargeFrame;               // +0x14C4, frames of the needle charge
     int mAttackCount;                     // +0x14C8, attacks since the last move to a point
-    unsigned char mUnk14CC[0x4];          // +0x14CC, unknown
+    unsigned char mUnk14CC[0x4];          // +0x14CC, never used
     int mNeedleState;                     // +0x14D0, state of the needle attack
-    unsigned char mUnk14D4[0x4];          // +0x14D4, unknown
+    unsigned char mUnk14D4[0x4];          // +0x14D4, never used
     int mAfterTurnAction;                 // +0x14D8, action after the turn
     int mTurnProgress;                    // +0x14DC, progress of the turn
     float mTurnStartRotation;             // +0x14E0, rotation at the start of the turn
     float mTurnEndRotation;               // +0x14E4, rotation at the end of the turn
     CharaTask* mTurnTarget;               // +0x14E8, target of the turn
-    int mUnk14EC;                         // +0x14EC, 0x8026FC6C
+    int mUnk14EC;                         // +0x14EC, 0x8026FC6C, only set by the constructor
     atn::Color mBodyColor;                // +0x14F0, color of the body
     atn::EffFile mSk002bEff;              // +0x1500, constructed at 0x8026FC80
     atn::EfpFile mUc001Efp;               // +0x150C, constructed at 0x8026FC88

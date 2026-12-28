@@ -14,7 +14,7 @@ struct GameMessage {
     ~GameMessage() {}  // 0x80366364
 
     int mId;                                  // +0x00: number of the text
-    int mUnk04;                               // +0x04
+    int mUnk04;                               // +0x04, never read
     wchar_t* mText;                           // +0x08 (0x802C2B40)
     int mCharaId;                             // +0x0C, speaker
     atn::static_string<32, char> mVoiceName;  // +0x10, name of the voice

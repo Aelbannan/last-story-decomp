@@ -131,9 +131,9 @@ public:
     int mHasCeiling;                                 // +0x0EC: set if Slot10 of a part returns non-zero
     float mNearEnd;                                  // +0x0F0: RenderConfig::mDof.mNearEnd
     int mIsRenderLocked;                             // +0x0F4: if set, the file does not change the render settings
-    int mUnk0F8;                                     // +0x0F8
-    atn::MotionSetRefHolder mUnk0FC;                 // +0x0FC: counted reference; nothing here sets it
-    int mUnk100;                                     // +0x100
+    int mIsTown;                                     // +0x0F8
+    atn::MotionSetRefHolder mUnk0FC;                 // +0x0FC: counted reference; nothing here sets it; never used
+    int mUnk100;                                     // +0x100, only set by the constructor
     int mBrightness;                                 // +0x104: debug menu "Brightness", 1 for the ids 48 and 54
     int mAreaIndex;                                  // +0x108: debug menu "AreaChange/Index"
     int mLastAreaIndex;                              // +0x10C: compared with mAreaIndex

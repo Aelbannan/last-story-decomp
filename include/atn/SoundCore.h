@@ -200,7 +200,7 @@ public:
     mutable nw4r::snd::SoundHandle mHandle;  // +0x04: mutable for the handles that const functions attach to the sound
     Sound3dActor mActor;             // +0x08
     int mStartResult;                // +0x90: StartResult of the library, 0 if the sound has been started or prepared
-    int mUnk94;                      // +0x94: unknown
+    int mUnk94;                      // +0x94: never used
     unsigned int mSoundId;           // +0x98
     unsigned int mFlags;             // +0x9C: bit 2 is returned by 0x800CB4A4
     int mPaused;                     // +0xA0

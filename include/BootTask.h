@@ -14,7 +14,7 @@ public:
 
 private:
     int mState;     // +0x48
-    int mUnk4C;     // +0x4C (never accessed here; sizeof(BootTask) == 0x50)
+    int mUnk4C;     // +0x4C, sizeof(BootTask) == 0x50, never used
 };
 
 #endif  // BOOTTASK_H

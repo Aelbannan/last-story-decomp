@@ -216,7 +216,7 @@ public:
     RenderNode* mLists[20];        // +0x050: objects of each layer
     int mListSizes[20];            // +0x0A0
     FrameAllocator mNodes;         // +0x0F0: memory for the nodes of one frame
-    Vector2 mUnk0FC;               // +0x0FC
+    Vector2 mUnk0FC;               // +0x0FC, never read
     // +0x104, copied member by member at 0x80301B58; the camera that is drawn. Its view matrix (+0x15C) is passed to
     // GXLoadPosMtxImm, its frustum (+0x204) is tested by 0x8004FF58.
     Camera mCamera;

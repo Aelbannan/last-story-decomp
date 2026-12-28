@@ -162,7 +162,7 @@ void LoadMapIdTable() {
                 map->mLevelAdd = atn::atoi(subCsv.GetNextCell());
                 map->mLevelRate = atn::atof(subCsv.GetNextCell());
                 map->mLevelBase = atn::atoi(subCsv.GetNextCell());
-                map->mUnkC8 = atn::atoi(subCsv.GetNextCell());
+                map->mShownLevel = atn::atoi(subCsv.GetNextCell());
             }
         }
         atn::Loader::sInstance->FreeFile(data);

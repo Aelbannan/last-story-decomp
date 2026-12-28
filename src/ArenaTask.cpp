@@ -195,14 +195,14 @@ void ArenaTask::Start() {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
             if (member.mTask->GetType() == CharaTask::TYPE_ENEMY) {
-                member.mTask->mUnk12A5_01 = 1;
+                member.mTask->mIsRevivable = 1;
             }
         }
     } else if (mRule == 1) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {
             Member& member = mMembers[i];
             if (member.mTask->GetType() == CharaTask::TYPE_ENEMY) {
-                member.mTask->mUnk12A5_01 = 0;
+                member.mTask->mIsRevivable = 0;
             }
         }
     }

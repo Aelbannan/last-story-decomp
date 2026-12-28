@@ -760,7 +760,7 @@ void ShopUpGrade::DrawLastState() {
     } else if (mLastState == STATE_SELL_COUNT) {
         DrawSellItems();
         if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
-            const Unk3300* item = &mSellItems[mSellCursor];
+            const OwnedItem* item = &mSellItems[mSellCursor];
             DrawMarketPrice(item->mItemId);
             DrawEquipDetails(item->mItemId);
             SetHelpText(item->mItemId, item->mIsOwned);
@@ -1496,7 +1496,7 @@ void ShopUpGrade::DrawDetails(Entry* entry) {
             arrow->SetVariableRect("basePos", arrowRect);
         }
     }
-    if (Config::instance_->mUI.mUnk18 != 0) {
+    if (Config::instance_->mUI.mShowItemName != 0) {
         gMenuCommonTask->DrawItemName(entry->mItemId);
     }
 }

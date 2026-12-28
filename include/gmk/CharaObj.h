@@ -29,7 +29,7 @@ public:
 private:
     GmkChara* mChara;    // +0xF4
     int mHasFaceMotion;  // +0xF8
-    float mUnkFC;        // +0xFC
+    float mUnkFC;        // +0xFC, only set by the constructor
 };
 
 }  // namespace gmk

@@ -235,7 +235,7 @@ void Bullet::Execute() {
     mLastPosition = mPosition;
     mPosition += mVelocity * step;
     mDistance += mSpeed * step;
-    if ((mParam.mSkill->mUnk02 == 1 || mParam.mSkill->mUnk02 == 5) &&
+    if ((mParam.mSkill->mLaunchKind == 1 || mParam.mSkill->mLaunchKind == 5) &&
         ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP || (mFlags & 0x10) != 0x10)) {
         mVelocity.y += step * (-98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate));
     }
@@ -248,7 +248,7 @@ void Bullet::Execute() {
     UpdateMatrix();
     if ((mFlags & 0x200000) != 0x200000) {
         if (mOwnerKind == 0) {
-            if (mParam.mSkill->mUnk02 == 6) {
+            if (mParam.mSkill->mLaunchKind == 6) {
                 CheckMapHit();
             } else {
                 CheckHits();
@@ -271,7 +271,7 @@ void Bullet::vfunc3(const atn::Matrix3x4* matrix) {
     mLastPosition = mPosition;
     mPosition += mVelocity * step;
     mDistance += mSpeed * step;
-    if (mParam.mSkill->mUnk02 == 1 || mParam.mSkill->mUnk02 == 5) {
+    if (mParam.mSkill->mLaunchKind == 1 || mParam.mSkill->mLaunchKind == 5) {
         mVelocity.y += -98.1f / (float)(Config::instance_->mFrameRate * Config::instance_->mFrameRate);
     }
     UpdateMatrix();
@@ -491,8 +491,8 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
         } else {
             mFlags |= 0x100024;
             atn::SE::Play(SE_NAMES[3], position, 1.0f, 0, -1);
-            if (mHitChara != 0 && (mFlags & 0x80) != 0x80 && mParam.mSkill->mEffect.mUnk5C > 0) {
-                const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mUnk5C);
+            if (mHitChara != 0 && (mFlags & 0x80) != 0x80 && mParam.mSkill->mEffect.mNextSkillId > 0) {
+                const db::Skill* skill = db::GetSkill(mParam.mSkill->mEffect.mNextSkillId);
                 int hitId = BattleTask::Order()->GetHitId();
                 int no = BattleTask::Order()->FindBulletHitSphere(mOwner, mHitChara, skill, hitId, position, 0,
                                                                   mOwnerType);
@@ -544,7 +544,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
         }
         GameTask::instance_->SetFinishCameraHit(mOwner, entry.mContact, hit);
     }
-    if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP && mParam.mSkill->mUnk02 != 9) {
+    if ((mParam.mSkill->mFlags & db::Skill::FLAG_SLIP) != db::Skill::FLAG_SLIP && mParam.mSkill->mLaunchKind != 9) {
         if ((mFlags & 4) == 4) {
             if ((mFlags & 0x20) == 0x20) {
                 mEndTime = (float)mParam.mSkill->mEffect.mExplodeDelay;
@@ -555,7 +555,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
             End(1, 0);
         }
     }
-    if (mParam.mSkill->mUnk02 != 9) {
+    if (mParam.mSkill->mLaunchKind != 9) {
         mPosition = entry.mPosition;
     }
     if ((mFlags & 0x20) == 0x20) {

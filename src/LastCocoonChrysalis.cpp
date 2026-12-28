@@ -59,7 +59,7 @@ bool LastCocoonChrysalis::Query() {
         mPlayerChara = PlayerManager::Order()->FindByField58(mPlayerId);
         mEnemy = EnemyManager::Order()->FindByField58(mEnemyId);
         mCopyRobot = static_cast<CopyRobotTask*>(EnemyManager::Order()->FindByField58(mCopyRobotId));
-        SetUnk14A8_04(0);
+        SetShowHateLine(0);
         return true;
     }
     return false;
@@ -95,7 +95,7 @@ void LastCocoonChrysalis::LoopExecute() {
         mCopyRobot->SetVisible(1);
         mCopyRobot->mDoppelGanger = mEnemy;
         mCopyRobot->SetCopyMode(2);
-        mEnemy->mUnk54C |= 8;
+        mEnemy->mCharaFlags |= 8;
         GameTask::Order()->SetLocalFlag(231, 2);
     } else if (GameTask::Order()->GetLocalFlag(231) == 2) {
         mEnemy->AddBufferedSkill(db::GetSkill(5013), 0, 2, mEnemy, 0);

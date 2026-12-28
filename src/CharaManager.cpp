@@ -28,9 +28,9 @@ template <>
 void CharaManager<PlayerTask>::Draw() {
     PlayerTask* task = mHead;
     while (task != 0) {
-        if (task->mUnk12A9_40) {
+        if (task->mReleaseTextures) {
             task->mModel.mMaterialSet.ReleaseTextures();
-            task->mUnk12A9_40 = 0;
+            task->mReleaseTextures = 0;
         }
         task = task->GetNext();
     }
@@ -166,9 +166,9 @@ template <>
 void CharaManager<EnemyTask>::Draw() {
     EnemyTask* task = mHead;
     while (task != 0) {
-        if (task->mUnk12A9_40) {
+        if (task->mReleaseTextures) {
             task->mModel.mMaterialSet.ReleaseTextures();
-            task->mUnk12A9_40 = 0;
+            task->mReleaseTextures = 0;
         }
         task = task->GetNext();
     }
@@ -265,9 +265,9 @@ template <>
 void CharaManager<NpcTask>::Draw() {
     NpcTask* task = mHead;
     while (task != 0) {
-        if (task->mUnk12A9_40) {
+        if (task->mReleaseTextures) {
             task->mModel.mMaterialSet.ReleaseTextures();
-            task->mUnk12A9_40 = 0;
+            task->mReleaseTextures = 0;
         }
         task = task->GetNext();
     }

@@ -33,7 +33,7 @@ EffectManager* EffectManager::SetTask(Task* parent, int emitterNum, int particle
 }
 
 EffectManager::EffectManager(Task* parent, int emitterNum, int particleNum, int efpNum, int efpInfoNum)
-    : Task(parent), mCallback(0), mDisableCallback(0), mLastInfoNo(1), mStopInfoUpdate(0), mInfoFlags(0), mUnkF0(0), mDrawGroup(0) {
+    : Task(parent), mCallback(0), mDisableCallback(0), mLastInfoNo(1), mStopInfoUpdate(0), mInfoFlags(0), mInGame(0), mDrawGroup(0) {
     mDirector.Create(emitterNum, particleNum, efpNum);
     mEfpInfoMax = efpInfoNum;
     mEfpInfos.reserve(efpInfoNum, MEMORY_TAG_7, "EfpInfoList");
@@ -110,7 +110,7 @@ void EffectManager::GroupClear(const void* key, int group, unsigned int stop) {
         param.mKey = key;
         param.mGroup = group;
         param.mInfoFlags = 0;
-        param.mUnk5C = stop;
+        param.mStop = stop;
         param.mInfoId = 0;
         param.mNumber = 0;
         param.mKind = mDirector.mKind;
@@ -193,7 +193,7 @@ void EffectManager::StopFile(const EffFile* eff) {
         param.mKey = 0;
         param.mGroup = 0;
         param.mInfoFlags = 0;
-        param.mUnk5C = 0;
+        param.mStop = 0;
         param.mInfoId = 0;
         param.mNumber = 0;
         param.mKind = mDirector.mKind;
@@ -210,7 +210,7 @@ inline void EffectManager::StopById(unsigned int id, int stop) {
         param.mKey = 0;
         param.mGroup = 0;
         param.mInfoFlags = 0;
-        param.mUnk5C = stop;
+        param.mStop = stop;
         param.mInfoId = id;
         param.mNumber = 0;
         param.mKind = mDirector.mKind;
@@ -227,7 +227,7 @@ inline void EffectManager::StopByNumber(unsigned int number, int stop) {
         param.mKey = 0;
         param.mGroup = 0;
         param.mInfoFlags = 0;
-        param.mUnk5C = stop;
+        param.mStop = stop;
         param.mInfoId = 0;
         param.mNumber = number;
         param.mKind = mDirector.mKind;
@@ -286,7 +286,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int type, const
     const EffectSub* sub = eff->mField00;
     unsigned int number =
         mDirector.Play(sub, arg1, type, source, position, rotation, scale, color, arg8, arg9);
-    if (mUnkF0 != 0) {
+    if (mInGame != 0) {
         unsigned int flags = 0;
         if (strstr(eff->mHandle.GetName(), "ef_mr") != 0) {
             flags |= 0x18;
@@ -305,8 +305,8 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int type, const
         param.mInfoId = eff::GetEffectId();
         param.mNumber = number;
         param.mUnk08 = arg1;
-        param.mUnk0C = type;
-        param.mUnk10 = source;
+        param.mSourceType = type;
+        param.mSource = source;
         param.mPosition = position != 0 ? *position : Vector3(0.0f, 0.0f, 0.0f);
         param.mRotation = rotation != 0 ? *rotation : Vector3(0.0f, 0.0f, 0.0f);
         param.mScale = scale;
@@ -479,7 +479,7 @@ unsigned int EffectManager::PlayParam(const EffectManagerCallback::Param& param)
     case 0:
         eff::nbEffGroup(param.mKey, param.mGroup);
         eff::SetEffectId(param.mInfoId);
-        number = PlayEx(param.mEff, param.mUnk08, param.mUnk0C, param.mUnk10, &param.mPosition, &param.mRotation,
+        number = PlayEx(param.mEff, param.mUnk08, param.mSourceType, param.mSource, &param.mPosition, &param.mRotation,
                         param.mScale, &param.mColor, param.mUnk40, param.mUnk44, 1);
         GroupSetFlag(param.mKey, param.mGroup, param.mInfoFlags);
         break;
@@ -487,11 +487,11 @@ unsigned int EffectManager::PlayParam(const EffectManagerCallback::Param& param)
         if (param.mEff != 0) {
             StopFile(param.mEff);
         } else if (param.mInfoId != 0) {
-            StopById(param.mInfoId, param.mUnk5C);
+            StopById(param.mInfoId, param.mStop);
         } else if (param.mNumber != 0) {
-            StopByNumber(param.mNumber, param.mUnk5C);
+            StopByNumber(param.mNumber, param.mStop);
         } else {
-            GroupClear(param.mKey, param.mGroup, param.mUnk5C);
+            GroupClear(param.mKey, param.mGroup, param.mStop);
         }
         break;
     }

@@ -180,7 +180,7 @@ void Em201ZanGurg::LoopExecute() {
         case ACTION_MODE_DEAD:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mColliCapsule.ClearFlags(1);
-                mUnk12A4_02 = 1;
+                mInactive = 1;
                 mDeadDone = 1;
                 Deactivate();
                 NotifyDefeat();

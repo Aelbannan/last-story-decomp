@@ -59,7 +59,7 @@ public:
     atn::static_vector<MapTask*, 64> mMapTasks;  // +0x048
     int mMapType;                                // +0x14C, map id that restricts the area search
     std::vector<MapPartsArea*> mAreas;           // +0x150
-    int mUnk15C;                                 // +0x15C, unknown: not initialised
+    int mUnk15C;                                 // +0x15C, not initialised, never used
 };
 
 #endif  // MAPMANAGER_H

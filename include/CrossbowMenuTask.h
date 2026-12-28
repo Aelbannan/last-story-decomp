@@ -50,7 +50,7 @@ public:
     int mDefaultItemId;          // +0x158, 0x801E9424: item of the normal arrow, from the global flag 109
     int mAnimeKind;              // +0x15C, 0x801E9428: motion of the layout: 1 opens, 2 and 3 move
     int mIsSingle;               // +0x160, 0x801E942C: there is only one kind of arrow
-    unsigned char mUnk164[0x4];  // +0x164, unknown
+    unsigned char mUnk164[0x4];  // +0x164, never used
 };
 
 extern CrossbowMenuTask* gCrossbowMenuTask;  // set by SetTask, cleared by the destructor

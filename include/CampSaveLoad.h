@@ -122,22 +122,22 @@ public:
     int mIsSaved;                                 // +0x150, 0x80117BBC: the game has been saved
     int mCursor;                                  // +0x154, 0x80117BC0: cursor of the question
     int mCursorNum;                               // +0x158, 0x80117BC4: number of answers
-    int mUnk15C;                                  // +0x15C, 0x80117BC8
-    int mUnk160;                                  // +0x160, 0x80117BCC
+    int mUnk15C;                                  // +0x15C, 0x80117BC8, only set by the constructor
+    int mUnk160;                                  // +0x160, 0x80117BCC, only set by the constructor
     int mWarningFrame;                            // +0x164, 0x80117BD0: variable "dispWarning"
-    int mUnk168;                                  // +0x168, 0x80117BD4
+    int mUnk168;                                  // +0x168, 0x80117BD4, only set by the constructor
     int mAccessType;                              // +0x16C, 0x80117BD8: 0 save or load, 2 delete
     int mWarning;                                 // +0x170, 0x80117BDC: number of the warning
     int mIsTutorialShown;                         // +0x174, 0x80117BE0: mTutorialPopup was shown
     TutorialPopup* mTutorialPopup;                // +0x178, 0x80117C70: class TutorialPopup (RTTI)
     atn::Texture mMapTextures[17];      // +0x17C, array built at 0x80117BE4, 0x30-byte elements
     atn::MotionSetRefHolder mPreload;             // +0x4AC, counted reference to /preload/saveload.pk (0x80117C30, released by 0x80470528)
-    int mUnk4B0;                                  // +0x4B0, 0x80117BF4
+    int mFromSelectMember;                        // +0x4B0, 0x80117BF4: opened by SelectMember: GameTask keeps its menu when it closes
     int mUnk4B4;                                  // +0x4B4, 0x80117BF8
     atn::LH_Binary mStoryLogFile;                 // +0x4B8, constructed at 0x80117BFC: name of the csv file of the story log
     atn::SimpleArray<StoryLog> mStoryLogs;        // +0x4C0, destroyed at 0x80117F3C; the element name is from LastWorld_tools.rso (inferred)
     float mLogScroll;                             // +0x4C8, 0x80117E18: scroll position of the story log
-    unsigned char mUnk4CC[0x4];                   // +0x4CC, unknown
+    unsigned char mUnk4CC[0x4];                   // +0x4CC, never used
 };
 
 #endif  // CAMPSAVELOAD_H

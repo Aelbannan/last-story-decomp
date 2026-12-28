@@ -116,7 +116,7 @@ void QuadrupedTask::LoopExecute() {
     } else {
         mSightEnabled = 1;
     }
-    if (!IsDeletedTask() && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mInactive) {
         Update();
     } else {
         float distance = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength();
@@ -217,7 +217,7 @@ void QuadrupedTask::UpdateAction() {
             UpdateMove();
         } else {
             mColliCapsule.ClearFlags(1);
-            mUnk12A4_02 = 1;
+            mInactive = 1;
             UpdateDeadTime();
         }
         break;
@@ -454,7 +454,7 @@ void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation,
     turn *= 2.0f;
     mLeanTwist = MAX(MIN(mLeanTwist - 0.5f * turn, (float)M_PI / 3), -(float)M_PI / 3);
     mLeanTwist *= 0.9f;
-    if ((mUnk54C & 2) == 2 && position.y < 0.0f) {
+    if ((mCharaFlags & 2) == 2 && position.y < 0.0f) {
         position.y = 0.0f;
     }
     mPosition = position;
@@ -603,7 +603,7 @@ void QuadrupedTask::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& n
 
 void QuadrupedTask::UpdateCollision() {
     mColliSphere.mRadius = mCollisionRadius;
-    if (mUnk12A6_20) {
+    if (mVaryCollisionRadius) {
         if (mMainArms != 0) {
             if (!GetHide()) {
                 mColliSphere.mRadius += 2.0f;

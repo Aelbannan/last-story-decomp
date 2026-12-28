@@ -39,7 +39,7 @@ static TextureCacheManager4x128 sTextureCache4x128;  // 0x807C6DB4
 
 struct QueueItem {
     void* mWritePtr;            // +0x00: end of the commands
-    int mUnk04;                 // +0x04
+    int mUnk04;                 // +0x04, only cleared
     unsigned char* mFrameBuffer;         // +0x08
     unsigned short mDrawToken;  // +0x0C
 };
@@ -878,7 +878,7 @@ void AddCoverageStage(TevState& state, int flags, CoverageMap* light) {
         texture = &light->mTextures[light->mTextureNo];
         direction = light->mDirection;
         angle = math::DegreeToRadian(light->mAngle);
-        offset = light->mUnk30;
+        offset = light->mOffset;
     }
     GraphicsDevice::Order()->SetTexture(map, texture);
 
@@ -1206,7 +1206,7 @@ void AddProjectionStages(TevState& state, const TextureProjectEffect* projection
     int matrixId = GX_PTTEXMTX0 + map * 3;
     GXSetTexCoordGen2(coord, GX_TG_MTX3x4, GX_TG_POS, GX_PNMTX0, GX_FALSE, matrixId);
 
-    const Texture* texture = projection->mUnk04;
+    const Texture* texture = projection->mTexture;
     if (texture == 0) {
         static Texture sPetrify;
         if (!sPetrify.IsValid()) {
@@ -1239,7 +1239,7 @@ void AddProjectionStages(TevState& state, const TextureProjectEffect* projection
     GXSetTevColorOp(stage1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
     GXSetTevSwapMode(stage1, GX_TEV_SWAP0, GX_TEV_SWAP0);
     GXSetTevDirect(stage1);
-    if (projection->mUnk00 & 1) {
+    if (projection->mFlags & 1) {
         GXSetTevColorIn(stage1, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
         GXSetTevAlphaIn(stage1, GX_CA_ZERO, GX_CA_APREV, GX_CA_A2, GX_CA_ZERO);
     } else {

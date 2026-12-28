@@ -43,9 +43,9 @@ private:
     float mRadius;              // +0x188, csv PARAM
     float mBounceRate;          // +0x18C, csv PARAM
     float mSlideRate;           // +0x190, csv PARAM
-    int mUnk194;                // +0x194
-    int mUnk198;                // +0x198, -1
-    unsigned char mUnk19C[4];   // +0x19C, unknown
+    int mUnk194;                // +0x194, never read
+    int mUnk198;                // +0x198, -1, only set by the constructor
+    unsigned char mUnk19C[4];   // +0x19C, never used
 };
 
 }  // namespace gmk

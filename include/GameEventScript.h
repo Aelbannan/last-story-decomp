@@ -33,9 +33,9 @@ public:
         int mAddress;  // +0x04, position in the file
     };
     struct ScriptFile {
-        int mUnk00;                // +0x00
+        int mUnk00;                // +0x00, never used
         int mCount;                // +0x04
-        int mUnk08;                // +0x08
+        int mUnk08;                // +0x08, never used
         IdAddress mIdAddresses[1];  // +0x0C, mCount elements
     };
 
@@ -70,10 +70,10 @@ public:
     struct EventScriptState {
         EventScriptState();
 
-        int mUnk00;    // +0x00
+        int mUnk00;    // +0x00, only set by the constructor
         int mTrigger;  // +0x04
         int mId;       // +0x08
-        int mUnk0C;    // +0x0C
+        int mUnk0C;    // +0x0C, only set by the constructor
         int mOldPage;  // +0x10
         int mNewPage;  // +0x14
     };
@@ -336,7 +336,7 @@ public:
     int IsKeyPressed() const;
     CharaTask* FindCharaOfType(int type, int id) const;
     PlayerTask* GetLeader() const {
-        return mUnkDC != 0 ? PlayerManager::instance_->GetCharaTop() : PlayerManager::instance_->FindByField50(1);
+        return mIsScriptIdSwapped != 0 ? PlayerManager::instance_->GetCharaTop() : PlayerManager::instance_->FindByField50(1);
     }
     int GetFlag(int type, int index) const {
         if (GameTask::instance_ == 0) {
@@ -361,13 +361,13 @@ public:
     static void LockPlayer() {
         PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
         if (player != 0) {
-            player->mUnk54C |= 0x10;
+            player->mCharaFlags |= 0x10;
         }
     }
     static void UnlockPlayer() {
         PlayerTask* player = PlayerManager::Order() != 0 ? PlayerManager::Order()->GetCharaTop() : 0;
         if (player != 0) {
-            player->mUnk54C &= ~0x10;
+            player->mCharaFlags &= ~0x10;
         }
     }
     bool SetFlag(int type, int index, int value) {
@@ -448,22 +448,22 @@ public:
     int mFrame;                                        // +0xB0, frame counter
     int mWaitFrames;                                   // +0xB4, frames that the command has waited
     int mUnkB8;                                        // +0xB8
-    int mUnkBC;                                        // +0xBC
+    int mComFrame;                                     // +0xBC, frames of the current command
     int mUnkC0;                                        // +0xC0
     int mUnkC4;                                        // +0xC4
-    int mUnkC8;                                        // +0xC8, unknown
-    int mUnkCC;                                        // +0xCC, unknown
-    int mUnkD0;                                        // +0xD0
+    int mUnkC8;                                        // +0xC8, never used
+    int mUnkCC;                                        // +0xCC, never used
+    int mIsAIChanged;                                  // +0xD0
     int mLookPageId;                                   // +0xD4, -1 at first
     int mLookFrames;                                   // +0xD8, frames
-    int mUnkDC;                                        // +0xDC, the first player is the leader, not the player 1
+    int mIsScriptIdSwapped;                            // +0xDC, the first player is the leader, not the player 1
     int mKeyDisableFrames;                             // +0xE0, timer
     CharaTask* mAttentionChara;                        // +0xE4
     int mEventId;                                      // +0xE8, number of the event that runs
-    int mUnkEC;                                        // +0xEC
+    int mUnkEC;                                        // +0xEC, only cleared
     int mFlagChanged;                                  // +0xF0, a flag was changed
     EventPageInfo* mKeyPageInfo;                       // +0xF4
-    int mUnkF8;                                        // +0xF8
+    int mLookedPageId;                                 // +0xF8, the page of the character or sphere that the camera points at
     atn::SimpleArray<EventPageInfo> mBoxes;            // +0xFC
     atn::SimpleArray<atn::ColliBox> mColliBoxes;       // +0x104
     atn::SimpleArray<EventPageInfo> mSpheres;          // +0x10C

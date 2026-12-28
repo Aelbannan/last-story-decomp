@@ -26,7 +26,7 @@ public:
         atn::static_string<64, wchar_t> mText;   // +0x04, text
         unsigned int mColor;                 // +0x84, 0x8047897C: color of the text
         unsigned int mFlags;                 // +0x88, 0x80478988: 1: flash and sound, 2: not twice in a row
-        int mUnk8C;                          // +0x8C, 0x80478990
+        int mUnk8C;                          // +0x8C, 0x80478990, only set by the constructor
     };
 
     explicit LogMessageTask(atn::Task* parent);
@@ -43,7 +43,7 @@ public:
     atn::static_vector<LogMessage, 16> mMessages;  // +0x48, count and elements of 0x90 bytes: the messages
     float mAlpha;                               // +0x94C, 0x804787A4: 1 shown to 0 hidden
     int mFrame;                                 // +0x950, 0x804787A8: frames since the last message
-    unsigned char mUnk954[0x4];                 // +0x954, unknown
+    unsigned char mUnk954[0x4];                 // +0x954, never used
 };
 
 #endif  // LOGMESSAGETASK_H

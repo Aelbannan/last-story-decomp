@@ -15,9 +15,9 @@ namespace {
 // The name is descriptive.
 struct Song {
     const char* mName;
-    int mUnk04;
-    int mUnk08;
-    int mUnk0C;
+    int mHasTrack0;
+    int mHasTrack1;
+    int mIsDirectional;  // the volume of the tracks depends on the direction of the player
 };
 
 // The songs, chosen with mSongNo: which of the two tracks are heard, and whether the direction of the player mixes them.
@@ -124,7 +124,7 @@ void SongManager::LoopExecute() {
         float volume = (1.0f - rate) * (mMaxVolume.mValue - mMinVolume.mValue) + mMinVolume.mValue;
 
         if (mBgm->mHandle.HasCore()) {
-            if (sSongs[mSongNo].mUnk0C != 0) {
+            if (sSongs[mSongNo].mIsDirectional != 0) {
                 float ratio = 1.0f;
                 if (dot >= 0.9659258f) {
                     ratio = 1.0f;
@@ -143,12 +143,12 @@ void SongManager::LoopExecute() {
                 mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, ratio, 60);
                 mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, v1, 60);
             } else {
-                if (sSongs[mSongNo].mUnk04 != 0) {
+                if (sSongs[mSongNo].mHasTrack0 != 0) {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, volume, 60);
                 } else {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(0, 0.0f, 60);
                 }
-                if (sSongs[mSongNo].mUnk08 != 0) {
+                if (sSongs[mSongNo].mHasTrack1 != 0) {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, volume, 60);
                 } else {
                     mBgm->GetHandle().GetCore()->SetStreamTrackVolume(1, 0.0f, 60);

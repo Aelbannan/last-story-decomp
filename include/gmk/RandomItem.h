@@ -72,7 +72,7 @@ private:
     float mItemRadius;                  // +0x120, 10, radius of the item, csv DROP
     int mMessageNo;                     // +0x124, number of the first of four texts of the scene, csv DROP
     int mDrawDebug;                     // +0x128, draws the areas and the item
-    atn::SimpleVector<Unk12C> mUnk12C;  // +0x12C
+    atn::SimpleVector<Unk12C> mUnk12C;  // +0x12C, never used
     atn::SimpleVector<ItemArea> mAreas;   // +0x138
     ItemArea* mArea;                    // +0x144, the area that the player is in
     int mAppearTimer;                   // +0x148, frames left of mAppearTime
@@ -84,7 +84,7 @@ private:
     int mHasItem;                       // +0x168, is there an item at mItemPosition
     ItemSlot mItemSlot;                 // +0x16C
     int mGiveItem;                      // +0x260, the item of mItemSlot is still to be given
-    unsigned char mUnk264[4];           // +0x264, unknown
+    unsigned char mUnk264[4];           // +0x264, never used
 };
 
 }  // namespace gmk

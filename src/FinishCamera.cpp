@@ -24,7 +24,7 @@
 // 0x80378474
 FinishCamera::FinishCamera()
     : mIsRunning(0), mCharaPosition(0.0f, 0.0f, 0.0f), mCharaRotation(0.0f, 0.0f, 0.0f), mXsca(0), mNextXsca(0), mGameCamera(0), mIsBirdView(0),
-      mUnk3A8(0), mDistanceOffset(0.0f), mMinFrame(0.0f), mCheckCollision(0) {
+      mMotionChara(0), mDistanceOffset(0.0f), mMinFrame(0.0f), mCheckCollision(0) {
     mMemberIndex = 0;
     mIsMessageStarted = 0;
     mCamera.SetAspectRate(atn::GraphicsDevice::instance_->GetAspect());
@@ -112,18 +112,18 @@ void FinishCamera::Start(int frame) {
     case TYPE_RESULT:
         target = atn::RenderManager::instance_->GetCamera().GetTarget();
         position = atn::RenderManager::instance_->GetCamera().GetPosition();
-        mIsBirdView = Config::instance_->mUnk0D0 == 1;
+        mIsBirdView = Config::instance_->mLevelUpViewType == 1;
         break;
     case TYPE_RESULT_GROUP:
         target = atn::RenderManager::instance_->GetCamera().GetTarget();
         position = atn::RenderManager::instance_->GetCamera().GetPosition();
-        mIsBirdView = Config::instance_->mUnk0D0 == 1;
+        mIsBirdView = Config::instance_->mLevelUpViewType == 1;
         break;
     }
     mMoveFrame = frame;
     mMoveRestFrame = frame;
-    mUnk32C = position;
-    mUnk344 = target;
+    mStartPosition = position;
+    mStartTarget = target;
     mCamera.SetTarget(target);
     mCamera.SetPosition(position);
     mCamera.SetAngleOfView(angle);
@@ -136,10 +136,10 @@ void FinishCamera::Start(int frame) {
         mGameCamera->SetBirdViewTarget(target, (float)M_PI, 1);
     }
     mIsBirdViewRotationSet = 0;
-    mUnk3A0 = 1.0f;
+    mRewindRate = 1.0f;
     mMemberIndex = 0;
     mIsMessageStarted = 0;
-    mUnk3A8 = 0;
+    mMotionChara = 0;
 }
 
 // 0x80378CAC
@@ -235,15 +235,15 @@ void FinishCamera::Update() {
     float angle = mAngleOfView;
     if (mMoveRestFrame > 0) {
         if (mMoveRestFrame == mMoveFrame) {
-            mUnk338 = PlayerManager::instance_->GetCharaTop()->mModel.GetMatrix().GetTranslation();
-            mUnk338.y += mOffsetY;
-            mUnk344 = mChara->mModel.GetMatrix().GetTranslation();
-            mUnk344.y += mOffsetY;
-            atn::Vector3 direction = mUnk32C - mUnk344;
+            mMoveTarget = PlayerManager::instance_->GetCharaTop()->mModel.GetMatrix().GetTranslation();
+            mMoveTarget.y += mOffsetY;
+            mStartTarget = mChara->mModel.GetMatrix().GetTranslation();
+            mStartTarget.y += mOffsetY;
+            atn::Vector3 direction = mStartPosition - mStartTarget;
             atn::DirectionToRotation(direction);
-            mUnk320.Set(0.0f, 0.0f, mLength);
-            mUnk320.Transform(atn::RotMatrixY(0.1f * (float)M_PI + (0.2f * (float)M_PI * RANDOM_RATE() + direction.y)));
-            mUnk320 += mUnk338;
+            mMovePosition.Set(0.0f, 0.0f, mLength);
+            mMovePosition.Transform(atn::RotMatrixY(0.1f * (float)M_PI + (0.2f * (float)M_PI * RANDOM_RATE() + direction.y)));
+            mMovePosition += mMoveTarget;
             if (!mIsBirdViewRotationSet) {
                 direction.Set(0.0f, 0.0f, 1.0f);
                 atn::Matrix3x4 matrix = atn::GetRotationMatrix(mChara->mModel.GetMatrix());
@@ -264,9 +264,9 @@ void FinishCamera::Update() {
         target = mChara->mModel.GetMatrix().GetTranslation();
         target.y += mOffsetY;
         float rate = 0.5f * sinf(0.5f * ((float)M_PI * (2.0f * ((float)(mMoveFrame - mMoveRestFrame) / mMoveFrame) - 1.0f))) + 0.5f;
-        position = atn::Lerp(mUnk320, mUnk32C, rate);
-        target = atn::Lerp(mUnk338, target, rate);
-        mGameCamera->SetBirdViewTarget(mGameCamera->mBirdViewTarget, mBirdViewRotation + 0.2f * (float)M_PI * (1.0f - mUnk3A0), 1);
+        position = atn::Lerp(mMovePosition, mStartPosition, rate);
+        target = atn::Lerp(mMoveTarget, target, rate);
+        mGameCamera->SetBirdViewTarget(mGameCamera->mBirdViewTarget, mBirdViewRotation + 0.2f * (float)M_PI * (1.0f - mRewindRate), 1);
         mMoveRestFrame--;
     } else {
         switch (mType) {
@@ -275,9 +275,9 @@ void FinishCamera::Update() {
                 target = mChara->mModel.GetMatrix().GetTranslation();
                 target.y += mOffsetY;
                 position = mCamera.GetPosition();
-                mUnk338 = target;
+                mMoveTarget = target;
             } else if (mFrame < 50) {
-                target = atn::Lerp(mUnk338, mTargetPosition, (mFrame - 20) / 30.0f);
+                target = atn::Lerp(mMoveTarget, mTargetPosition, (mFrame - 20) / 30.0f);
                 position = mCamera.GetPosition();
                 atn::Vector3 direction = target - position;
                 float length = direction.GetLength();
@@ -489,26 +489,26 @@ void FinishCamera::Update() {
                     GameUI::Order()->StartLevelUp(mChara);
                 }
             }
-            mUnk3A8 = mChara;
-            atn::Model& model = mUnk3A8->mModel;
+            mMotionChara = mChara;
+            atn::Model& model = mMotionChara->mModel;
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
                 if (gManager2) {
-                    mUnk3A8->mModel.SetMotion(0, mUnk3A8->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-                } else if (mUnk3A8->mParam->mArmsType == 2) {
-                    mUnk3A8->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
-                } else if (mUnk3A8->mCharaId == 1) {
-                    mUnk3A8->mModel.SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);
+                    mMotionChara->mModel.SetMotion(0, mMotionChara->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
+                } else if (mMotionChara->mParam->mArmsType == 2) {
+                    mMotionChara->mModel.SetMotion(0, 4, 1.0f, 1, 0, 0.1f, 1);
+                } else if (mMotionChara->mCharaId == 1) {
+                    mMotionChara->mModel.SetMotion(0, 5, 1.0f, 1, 0, 0.1f, 1);
                 } else {
-                    mUnk3A8->mModel.SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
+                    mMotionChara->mModel.SetMotion(0, 3, 1.0f, 1, 0, 0.1f, 1);
                 }
             }
-            mUnk3A8->mMotionCommand.Update();
-            mUnk3A8->mModel.SetMotionSpeed(0, 1.0f);
-            mUnk3A8->mModel.UpdateMotion(1);
-            mUnk3A8->mModel.CalcMatrixStack(0);
-            mUnk3A8->UpdateEquipModels(10.0f);
+            mMotionChara->mMotionCommand.Update();
+            mMotionChara->mModel.SetMotionSpeed(0, 1.0f);
+            mMotionChara->mModel.UpdateMotion(1);
+            mMotionChara->mModel.CalcMatrixStack(0);
+            mMotionChara->UpdateEquipModels(10.0f);
             if (!started && mIsMessageStarted && GameVoice::instance_) {
-                GameVoice::instance_->PlayBattleVoice(mUnk3A8, 40, 15, 1.0f, 10.0f);
+                GameVoice::instance_->PlayBattleVoice(mMotionChara, 40, 15, 1.0f, 10.0f);
             }
             if (mFrame > endFrame) {
                 mMemberIndex++;
@@ -624,8 +624,8 @@ void FinishCamera::SetAnimations(atn::XSCAObject* a, atn::XSCAObject* b) {
 
 // 0x8037C69C
 void FinishCamera::Draw() {
-    if (mUnk3A8) {
-        mUnk3A8->DrawRegister();
+    if (mMotionChara) {
+        mMotionChara->DrawRegister();
     }
     if (mType == TYPE_RESULT_GROUP) {
         for (unsigned int i = 0; i < mMembers.size(); i++) {

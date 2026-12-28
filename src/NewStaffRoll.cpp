@@ -15,7 +15,7 @@
 #include "atn/StringUtil.h"
 
 NewStaffRoll::NewStaffRoll(atn::Task* parent)
-    : atn::Task(parent), mScrollPos(0.0f), mSpeed(1.3812156f), mBrakePos(0.0f), mStartWaitTime(0.0f), mUnk58(0.0f), mUnk5C(0.0f),
+    : atn::Task(parent), mScrollPos(0.0f), mSpeed(1.3812156f), mBrakePos(0.0f), mStartWaitTime(0.0f), mStopPos(0.0f), mStopTime(0.0f),
       mEndTime(0.0f), mDrawOff(0), mFade(0) {
     mFile.LoadRequest("database/staffroll/staffroll_type1_xx.u16");
     atn::MindowsFolder* folder = mMindows.CreateFolder("StaffRoll");
@@ -114,10 +114,10 @@ void NewStaffRoll::LoopExecute() {
         }
         return;
     }
-    if (mScrollPos >= mUnk58 && mUnk5C > 0.0f) {
-        mUnk5C -= atn::RenderConfig::instance_->GetFrameStep();
-        if (mUnk5C <= 0.0f) {
-            mUnk5C = 0.0f;
+    if (mScrollPos >= mStopPos && mStopTime > 0.0f) {
+        mStopTime -= atn::RenderConfig::instance_->GetFrameStep();
+        if (mStopTime <= 0.0f) {
+            mStopTime = 0.0f;
         }
         return;
     }
@@ -148,7 +148,7 @@ void NewStaffRoll::Draw() {
     float screenW = (float)atn::GraphicsDevice::instance_->mWidth;
     float screenH = (float)atn::GraphicsDevice::instance_->mHeight;
     for (unsigned int i = 0; i < mLines.size(); i++) {
-        const Unk6C& item = mLines[i];
+        const Line& item = mLines[i];
         float y = screenH - (mScrollPos - item.mPos);
         if (y >= -item.mFontSize && y <= screenH) {
             if (item.mKind == 2) {
@@ -221,7 +221,7 @@ bool NewStaffRoll::IsEndReached() const {
     if (mLines.size() == 0) {
         return true;
     }
-    const Unk6C& last = mLines[mLines.size() - 1];
+    const Line& last = mLines[mLines.size() - 1];
     if (last.mKind == 4 && mScrollPos >= last.mPos) {
         return true;
     }

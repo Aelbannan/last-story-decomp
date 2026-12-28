@@ -42,18 +42,18 @@ struct CharaGrowth {
     void LearnSkill(int no) { mLearned[no / 32] |= GetMask(no); }
     void ForgetSkill(int no) { mLearned[no / 32] &= ~GetMask(no); }
 
-    int mTotalExp;             // +0x00, all experience
-    int mExp;                  // +0x04, experience since the last level
-    float mLv;                 // +0x08, levels, added to CharaParamBase::mLv
-    float mMaxHP;              // +0x0C, added to mMaxHP
-    float mAtk;                // +0x10, added to ParamCommon::mAtk
-    float mMAtk;               // +0x14, added to ParamCommon::mMAtk
-    float mDef;                // +0x18, added to ParamCommon::mDef
-    float mMDef;               // +0x1C, added to ParamCommon::mMDef
-    int mAgi;                  // +0x20, added to CharaParamBase::mAgi
-    int mUnk24[8];             // +0x24, no typed access seen
-    unsigned int mLearned[4];  // +0x44, 128 bits, one for every number of a db::SkillGrowth
-    unsigned int mUnk54[10];   // +0x54, values of the growth effects from number 8 on
+    int mTotalExp;                   // +0x00, all experience
+    int mExp;                        // +0x04, experience since the last level
+    float mLv;                       // +0x08, levels, added to CharaParamBase::mLv
+    float mMaxHP;                    // +0x0C, added to mMaxHP
+    float mAtk;                      // +0x10, added to ParamCommon::mAtk
+    float mMAtk;                     // +0x14, added to ParamCommon::mMAtk
+    float mDef;                      // +0x18, added to ParamCommon::mDef
+    float mMDef;                     // +0x1C, added to ParamCommon::mMDef
+    int mAgi;                        // +0x20, added to CharaParamBase::mAgi
+    int mUnk24[8];                   // +0x24, never used
+    unsigned int mLearned[4];        // +0x44, 128 bits, one for every number of a db::SkillGrowth
+    unsigned int mEffectValues[10];  // +0x54, values of the growth effects from number 8 on; the first one raises the tension
 };
 
 namespace db {
@@ -83,7 +83,7 @@ struct BuffSP {
     unsigned int mSource;       // +0x04
     const CharaTask* mOwner;   // +0x08, 0x8013407C removes the entries of the owner itself
     int mCount;                // +0x0C, initially -1, debug text "SP [%s] count=%d"
-    int mUnk10;  // +0x10
+    int mUnk10;  // +0x10, only set by the constructor
 };
 
 }  // namespace wp
@@ -173,17 +173,17 @@ public:
     unsigned int mSkillFlags;          // +0x14
     unsigned int mImmuneCondition;     // +0x18, bit flags
     int mLevelOffset;                  // +0x1C
-    float mUnk20;                      // +0x20
-    float mUnk24;                      // +0x24
+    float mUnk20;                      // +0x20, never read
+    float mUnk24;                      // +0x24, never read
     CharaParamBase mNakedParam;        // +0x28, result of CalcNakedParam
     CharaParamBase mBaseParam;         // +0xE8, starts as a copy of mNakedParam, then has modifiers applied, result of CalcBaseParam
     CharaGrowth mGrowth;               // +0x1A8
     int mLife;                         // +0x224, debug text "Life %d"
     float mTension;                    // +0x228, the word of AddTension
-    int mUnk22C;                       // +0x22C, no typed access seen
+    int mUnk22C;                       // +0x22C, never used
     unsigned char mHiddenArmor;        // +0x230, 4 bits, set by 0x80134774
     unsigned char mArmorEffect;        // +0x231, copied with the class at 0x8028D5C8, like the next one
-    unsigned char mUnk232[14]; // +0x232
+    unsigned char mUnk232[14];  // +0x232, never used
 };
 
 // sizeof 0x43C (CharaTask +0x7D4 up to +0xC10); vtable 0x8077A6F0,
@@ -212,11 +212,11 @@ public:
     // purpose fit; the condition functions follow each other there in this order.
     int SetConditionChange(unsigned int condition, int time, int clear, int damage, int d, int permanent, int show);  // 0x8012F440
     float GetTensionTime() const { return mTensionTime; }
-    int GetUnk300() const { return mUnk300; }  // inlined in 0x805AC75C, the name is descriptive
+    int GetFreeDeathNum() const { return mFreeDeathNum; }  // inlined in 0x805AC75C, the name is descriptive
 
-    // Inlined in 0x803E0E10, the name is descriptive: mUnk300 without the frame that is running after the death.
+    // Inlined in 0x803E0E10, the name is descriptive: mFreeDeathNum without the frame that is running after the death.
     int GetRestTime() const {
-        int time = mUnk300;
+        int time = mFreeDeathNum;
         if (mHP == 0.0f) {
             time--;
             if (time > 0) {
@@ -314,14 +314,14 @@ private:
 public:
     int mSkillImmuneCondition;                       // +0x240
     float mShownHP;                                  // +0x244, copy of mHP
-    int mUnk248;                                     // +0x248
+    int mUnk248;                                     // +0x248, only set by the constructor
     int mConditionTimes[32];                         // +0x24C, timer per condition bit
     atn::static_vector<SkillPack, 4> mSkillPacks;    // +0x2CC
     CharaTask* mOwner;                               // +0x2F0
     float mTensionTime;                              // +0x2F4, tested by HasTensionTime at 0x801A5D3C
     float mTensionTimeMax;                           // +0x2F8
     float mTensionRate;                              // +0x2FC
-    int mUnk300;                                     // +0x300, timer
+    int mFreeDeathNum;                               // +0x300, deaths left that cost no life
     atn::static_vector<db::wp::SP, 6> mSPs;          // +0x304
     atn::static_vector<db::wp::BuffSP, 8> mBuffSPs;  // +0x380
     int mLevelAdd;                                   // +0x424

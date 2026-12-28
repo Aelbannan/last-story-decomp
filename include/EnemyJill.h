@@ -85,7 +85,7 @@ public:
     void EndAbsorb();
 
     atn::LH_Binary mParamFile;                 // +0x14B0, constructed at 0x8032DED8
-    int mUnk14B8;                              // +0x14B8, cleared when an action starts
+    int mUnk14B8;                              // +0x14B8, cleared when an action starts, never read
     int mActionTimer;                          // +0x14BC, frames in the action
     atn::Vector3 mBackStepPosition;            // +0x14C0, place to move away to (0x8032F580)
     int mCameraActive;                         // +0x14CC, the camera follows the high jump attack
@@ -107,10 +107,10 @@ public:
     atn::MindowsScopePtr mMindows;             // +0x158C, destroyed at 0x80333574
     int mAttackHit;                            // +0x1590, an attack has hit; cleared after mAttackHitTimer frames
     int mAttackHitTimer;                       // +0x1594, 0x8032DF4C
-    int mUnk1598;                              // +0x1598, the next attack is StartCatch
-    int mUnk159C;                              // +0x159C, 0x8032DF54
+    int mCatchNext;                            // +0x1598, the next attack is StartCatch
+    int mUnk159C;                              // +0x159C, 0x8032DF54, only set by the constructor
     int mAttackWaitTimer;                      // +0x15A0, frames since the last attack
-    int mUnk15A4;                              // +0x15A4, 0x8032DF5C
+    int mUnk15A4;                              // +0x15A4, 0x8032DF5C, only set by the constructor
     int mLastAttackMode;                       // +0x15A8, last action that was an attack
     int mStopTalking;                          // +0x15AC, debug label "StopTalking"
     atn::SoundHandle mVoiceHandle;             // +0x15B0, constructed at 0x8032DF68
@@ -125,7 +125,7 @@ public:
     atn::EfpFile mEv114Efp;                   // +0x17A4, constructed at 0x8032E074
     atn::EffFile mEv107a01Eff;                // +0x17B0, constructed at 0x8032E07C
     int mDamagedCount;                        // +0x17BC, hits taken since the last move away
-    int mUnk17C0;                             // +0x17C0, use StartSwapAttack for the next attack if possible
+    int mSwapAttackNext;                      // +0x17C0, use StartSwapAttack for the next attack if possible
     int mStartWithHighJump;                   // +0x17C4, begin with the high jump attack
 };
 

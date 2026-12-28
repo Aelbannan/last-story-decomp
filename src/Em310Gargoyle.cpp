@@ -36,17 +36,17 @@ Em310Gargoyle::Em310Gargoyle(atn::Task* parent, const gs::NpcSetPoint* point)
       mShootTimer(0),
       mShotCount(0),
       mUnk14DC(0),
-      mUnk14E0(0),
+      mReloadTimer(0),
       mShooting(false),
       mUnk14EC(0),
       mUnk14F0(false),
-      mUnk14F1(false),
-      mUnk150D(true),
+      mIsShotDown(false),
+      mRemoveRiders(true),
       mRoutePoint(0),
       mPrevRoutePoint(0),
       mTilt(0.0f),
       mDamageCalcMode(2),
-      mUnk15F0(false),
+      mShootStarted(false),
       mUnk15F1(false),
       mDebugDisp(0),
       mBulletRotX(1.3f),
@@ -105,7 +105,7 @@ bool Em310Gargoyle::Query() {
         folder->AddFloat("BulletRotY", &mBulletRotY, -3.14f, 3.14f, 0.01f, 0, 0);
         mPointMove.mMovePointType = 2;
         mTurnRate = 1.0f;
-        mUnk14A8_04 = 0;
+        mShowHateLine = 0;
         mActionMode = 6;
         SetControlMode(CONTROL_MODE_ACTION);
         return true;
@@ -135,7 +135,7 @@ void Em310Gargoyle::LoopExecute() {
     mMotionSpeeds.z = 1.0f;
     mUnk14B4++;
     mStatus.ClearCondition(CharaStatus::COND_DEAD);
-    if (mUnk150D) {
+    if (mRemoveRiders) {
         if (mRiders[0] != 0) {
             mRiders[0]->mAIData.mBattleMode = 0;
             mRiders[0]->Deactivate();
@@ -306,8 +306,8 @@ void Em310Gargoyle::Damaged(AttackInfo& info, int a) {
 
 void Em310Gargoyle::DamagedSub(AttackInfo& info) {
     if (IsUnkI()) {
-        if (!mUnk14F1) {
-            mUnk14F1 = true;
+        if (!mIsShotDown) {
+            mIsShotDown = true;
             GameTask::instance_->SetLocalFlag(207, 1);
             GameTask::instance_->SetLocalFlag(102, GameTask::instance_->GetLocalFlag(102) + 1);
             mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
@@ -392,7 +392,7 @@ void Em310Gargoyle::FlyOnRoute() {
             }
         }
     } else if (mModel.GetMotionNo(0) != 20 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mModel.SetMotion(0, mUnk14F1 ? 46 : 20, 0.0f, 1, 0, 0.1f, 1);
+        mModel.SetMotion(0, mIsShotDown ? 46 : 20, 0.0f, 1, 0, 0.1f, 1);
     }
 }
 
@@ -416,7 +416,7 @@ void Em310Gargoyle::UpdateFlyRound() {
     GameScene* scene = GameTask::Order()->GetScene();
     SetControlMode(CONTROL_MODE_ACTION);
     FlyOnRoute();
-    if (mUnk14F1) {
+    if (mIsShotDown) {
         // Dives through the nearest pair of points in front of it.
         float minLength = 1e16f;
         int index = -1;
@@ -440,15 +440,15 @@ void Em310Gargoyle::UpdateFlyRound() {
 
     atn::Vector3 shootPosition(scene->FindPoint(mBattleParam.mShootPoint)->mPosition);
     atn::Vector3 shootDistance = shootPosition - mPosition;
-    if (shootDistance.GetLengthXZ() < 20.0f && !mUnk15F0) {
+    if (shootDistance.GetLengthXZ() < 20.0f && !mShootStarted) {
         mUnk14B8 = 1;
         mShooting = true;
-        mUnk15F0 = true;
+        mShootStarted = true;
         GameTask::Order()->SetLocalFlag(208, 1);
     }
-    if (mUnk14E0 > 60) {
+    if (mReloadTimer > 60) {
         mShotCount = 0;
-        mUnk14E0 = 0;
+        mReloadTimer = 0;
     }
     if (mShootTimer > 20 && mShooting && mShotCount < 4) {
         const db::Skill* skill = db::GetSkill(311);
@@ -467,7 +467,7 @@ void Em310Gargoyle::UpdateFlyRound() {
     }
     mShootTimer++;
     if (mShotCount == 4) {
-        mUnk14E0++;
+        mReloadTimer++;
     }
 
     if (!mRidersDropped) {
@@ -522,7 +522,7 @@ void Em310Gargoyle::UpdateFlyRound() {
     atn::Vector3 lastDistance = lastPosition - mPosition;
     if (lastDistance.GetLengthXZ() < 20.0f) {
         StartFlyRound(0);
-        mUnk15F0 = false;
+        mShootStarted = false;
     }
 }
 
@@ -562,9 +562,9 @@ void Em310Gargoyle::UpdateDiveAttack() {
             mActionMode = 6;
             SetControlMode(CONTROL_MODE_ACTION);
             mUnk14F0 = false;
-            mUnk14F1 = false;
+            mIsShotDown = false;
             mUnk14EC = 0;
-            mUnk15F0 = false;
+            mShootStarted = false;
             mDivePointIndex = -1;
             mStatus.ResetHpMp();
             GameTask::instance_->SetLocalFlag(mBattleParam.mAppearFlag, 0);
@@ -599,7 +599,7 @@ void Em310Gargoyle::StartFlyRound(int start) {
         riders = 0;
     }
     GameTask::instance_->SetLocalFlag(mBattleParam.mRiderCountFlag, riders);
-    mUnk150D = false;
+    mRemoveRiders = false;
     mUnk14EC = 0;
     mRidersDropped = false;
 }

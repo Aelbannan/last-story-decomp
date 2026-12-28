@@ -38,12 +38,12 @@ public:
     static GameSoundControl* instance_;  // 0x8087F480, name as in the other task singletons
 
     atn::MindowsScopePtr mMindows;                     // +0x48, destroyed at 0x803CDAA8
-    int mUnk4C;                                        // +0x4C, 0x803CDA20
-    int mUnk50;                                        // +0x50, 0x803CDA24
-    int mUnk54;                                        // +0x54, 0x803CDA28
-    int mUnk58;                                        // +0x58, 0x803CDA2C
-    float mUnk5C;                                      // +0x5C, 0x803CDA30
-    int mUnk60;                                        // +0x60, 0x803CDA34
+    int mUnk4C;                                        // +0x4C, 0x803CDA20, only set by the constructor
+    int mUnk50;                                        // +0x50, 0x803CDA24, only set by the constructor
+    int mUnk54;                                        // +0x54, 0x803CDA28, only set by the constructor
+    int mUnk58;                                        // +0x58, 0x803CDA2C, only set by the constructor
+    float mUnk5C;                                      // +0x5C, 0x803CDA30, only set by the constructor
+    int mUnk60;                                        // +0x60, 0x803CDA34, only set by the constructor
     atn::static_vector<BgmPosition, 4> mBgmPositions;  // +0x64, 0x803CDA38
 };
 

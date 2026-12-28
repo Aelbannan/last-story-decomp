@@ -50,7 +50,7 @@ private:
     atn::EffFile mBu040g01Eff;         // +0x15FC, effect of an attack that hits the field
     int mFieldActive;                  // +0x1608, 1 while there is a field
     int mWeakFieldTimer;               // +0x160C, frames until the weak field is whole again
-    int mUnk1610;                      // +0x1610, frames in action mode 7
+    int mMode7Timer;                   // +0x1610, frames in action mode 7
     int mWarpPointIndex;               // +0x1614, index of the next point in mWarpPoints
     int mWarpAfterDamage;              // +0x1618, 1 after a damage: warps before the next field
     atn::LH_Binary mParamFile;         // +0x161C, settings file

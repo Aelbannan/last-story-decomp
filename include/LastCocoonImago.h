@@ -53,8 +53,8 @@ public:
 
     // Hit points and timer of a damage sphere. The name is descriptive.
     struct SphereState {
-        int mUnk00;  // +0x00, last number of the row of the sphere in the table at 0x80754C24
-        int mUnk04;  // +0x04, 15 after a counter attack (0x80459E18)
+        int mUnk00;  // +0x00, last number of the row of the sphere in the table at 0x80754C24; never read
+        int mUnk04;  // +0x04, 15 after a counter attack (0x80459E18); never read
     };
 
     void TurnAndMove(const atn::Vector3& rotation, float power, float speed);  // 0x8045ABB4, name descriptive: turns and moves
@@ -95,13 +95,13 @@ public:
     CharaTask* mTarget;                    // +0x14B8: 0, copy of the target of the AI
     int mActionState;                      // +0x14BC: 0, state of the current action
     int mActionTimer;                      // +0x14C0: 0, counter of the current action
-    int mUnk14C4;                          // +0x14C4: 0
+    int mUnk14C4;                          // +0x14C4: 0, only set by the constructor
     int mIsWalking;                        // +0x14C8: is it walking (0x8045ABB4)
-    int mUnk14CC;                          // +0x14CC
+    int mUnk14CC;                          // +0x14CC, never used
     int mAttackCount;                      // +0x14D0: 5, number of attacks since the last throw
     atn::Vector3 mTurnDirection;           // +0x14D4: direction of the actions 9 and 10
     atn::Vector3 mMoveRotation;            // +0x14E0: rotation in the actions 7 and 8
-    int mUnk14EC;                          // +0x14EC: timer of action 7
+    int mAction7Timer;                     // +0x14EC: timer of action 7
     atn::EfpFile mSk023aEfp;               // +0x14F0: ef_sk023a.efp
     CharaTask* mThrowTarget;               // +0x14FC: target of the throw
     atn::ColliCapsule mCapsules[11];       // +0x1500
@@ -109,7 +109,7 @@ public:
     int mMarkType;                         // +0x18CC: 1, which damage spheres have a mark (0x8045912C)
     int mMarkAimed;                        // +0x18D0: 0, has the player aimed at the mark
     SphereState mSphereStates[3];          // +0x18D4
-    int mUnk18EC;                          // +0x18EC: 0, 1 when the local flag 206 is 2
+    int mIsSecondPhase;                    // +0x18EC: 0, 1 when the local flag 206 is 2
     int mUnk18F0;                          // +0x18F0: 0
     const gs::WarpPoint* mPoint2;       // +0x18F4: point 2 of the scene
     GimmickCommon* mGimmick28060;          // +0x18F8: 0, gimmick 28060, 100
@@ -125,7 +125,7 @@ public:
     bool mFallenIntoHole;                  // +0x197C: 0, has it fallen into the hole of mGimmick28120
     atn::MindowsScopePtr mMindows;         // +0x1980
     int mDebugDisp;                        // +0x1984: 0
-    float mUnk1988;                        // +0x1988: 40
+    float mUnk1988;                        // +0x1988: 40, only set by the constructor
 };
 
 #endif  // LASTCOCOONIMAGO_H

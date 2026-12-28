@@ -480,15 +480,15 @@ public:
     float mAimOffsetZ;                 // +0x87C
     int mInterpCount;                  // +0x880
     atn::Vector3 mSavedPosition;       // +0x884
-    atn::Vector3 mUnk890;              // +0x890
+    atn::Vector3 mSavedTarget;         // +0x890, target of the shoot camera
     int mCollisionFrame;               // +0x89C
     float mBirdViewRotationY;          // +0x8A0, pi
     atn::Vector3 mBirdViewTarget;      // +0x8A4, drawn as a sphere
-    atn::Vector3 mUnk8B0;              // +0x8B0, copy of mBirdViewTarget (0x80387DE4)
+    atn::Vector3 mUnk8B0;              // +0x8B0, copy of mBirdViewTarget (0x80387DE4); never read
     atn::Vector3 mBirdViewStart;       // +0x8BC, copy of mBirdViewTarget (0x803903E0)
     float mBirdViewHeight;             // +0x8C8
     int mBirdViewLeaveWall;            // +0x8CC
-    int mUnk8D0;                       // +0x8D0, -1
+    int mUnk8D0;                       // +0x8D0, -1, only set by the constructor
     int mForceBirdViewTarget;          // +0x8D4
     float mBirdViewLockOnSpeed;        // +0x8D8, menu
     float mBirdViewLockOnLength;       // +0x8DC, menu

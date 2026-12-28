@@ -33,7 +33,7 @@ protected:
     Vector3 mForce;           // +0x2C
     int mNodeNo;              // +0x38
     int mChildNodeNo;         // +0x3C
-    int mUnk40;               // +0x40: third number of the csv line, not used here
+    int mUnk40;               // +0x40: third number of the csv line, never read
     Vector3 mMinAngle;        // +0x44: radians, x is not used; debug menu "Y LIMIT" and "Z LIMIT"
     Vector3 mMaxAngle;        // +0x50
     float mLength;            // +0x5C: distance of the two nodes

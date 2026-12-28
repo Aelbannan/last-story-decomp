@@ -341,7 +341,7 @@ void NewCampPartsItem::Open() {
 }
 
 void NewCampPartsItem::Close() {
-    mUnk58 = -1.0f;
+    mPageTimer = -1.0f;
     mItems.clear();
     SetState(STATE_CATEGORY);
     mSortType = 0;
@@ -550,7 +550,7 @@ void NewCampPartsItem::UpdateList() {
         } else {
             MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
         }
-        if (Config::Order()->mUI.mUnk18 != 0) {
+        if (Config::Order()->mUI.mShowItemName != 0) {
             gMenuCommonTask->DrawItemName(entry.mItemId);
         }
     }

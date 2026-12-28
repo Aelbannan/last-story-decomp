@@ -61,7 +61,7 @@ public:
         unsigned short mFirstCode;  // +0x00
         unsigned short mLastCode;   // +0x02
         float mHeight;              // +0x04
-        float mUnk08;               // +0x08
+        float mUnk08;               // +0x08, never read
         float mVHeight;             // +0x0C: height of the characters in the texture
         unsigned short mNum;        // +0x10
         float mTop;                 // +0x14: distance to the top of the line
@@ -145,7 +145,7 @@ public:
     DrawHelper::TextureVertex mVertices[BUFFER_CHARA_NUM][4];     // +0x01260: characters with the same texture
     unsigned short mSjisToUnicode[0x80][0x100];                   // +0x03260
     unsigned short mUnicodeToSjis[0x100][0x100];                  // +0x13260
-    LH_Binary mUnk33260;                                          // +0x33260
+    LH_Binary mUnk33260;                                          // +0x33260, never used
     Matrix3x4 mMatrix;                                            // +0x33268: set by DrawHelper::ComDrawFont
     int mIsTown;                                                  // +0x33298: the files of the town are loaded
     int mIsLoading;                                               // +0x3329C

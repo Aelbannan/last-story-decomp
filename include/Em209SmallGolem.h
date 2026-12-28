@@ -80,9 +80,9 @@ public:
 
     atn::LH_Binary mParamFile;      // +0x14B0, constructed at 0x802CD014
     CharaTask* mTarget;             // +0x14B8, 0x802CD01C
-    int mUnk14BC;                   // +0x14BC, cleared with mActionTimer
+    int mUnk14BC;                   // +0x14BC, cleared with mActionTimer, never read
     int mActionTimer;               // +0x14C0, frames since the start of the action
-    int mUnk14C4;                   // +0x14C4, 0x802CD02C
+    int mUnk14C4;                   // +0x14C4, 0x802CD02C, only set by the constructor
     int mHeadTurned;                // +0x14C8, 1: the head is turned (0x802CFE90)
     atn::Vector3 mNeedleDirection;  // +0x14CC, direction of the needle
     atn::Vector3 mNeedleGoal;       // +0x14D8, position the needle flies to

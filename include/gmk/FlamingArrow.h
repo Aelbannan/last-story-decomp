@@ -51,7 +51,7 @@ private:
     atn::EfpFile mEfpArrow;          // +0x2438
     atn::EfpFile mEfpBurnout[3];     // +0x2444
     atn::EfpFile mEffHit[3];         // +0x2468
-    unsigned char mUnk248C[4];       // +0x248C, unknown
+    unsigned char mUnk248C[4];       // +0x248C, never used
 };
 
 }  // namespace gmk

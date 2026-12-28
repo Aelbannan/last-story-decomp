@@ -27,7 +27,7 @@ struct CostumeEditInfo {
         atn::Color mColor;                      // +0x40
         signed char mChannel;                   // +0x50, 0 "R", 1 "G", 2 all others
         signed char mCategory;                  // +0x51, index of one of eight letters, or -1
-        signed char mUnk52;                     // +0x52, 0, 1 or 2
+        signed char mUnk52;                     // +0x52, 0, 1 or 2; never read
         bool mEnabled;                          // +0x53
     };
 

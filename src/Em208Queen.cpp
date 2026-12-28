@@ -285,7 +285,7 @@ void Em208Queen::Draw() {
                 mUiPointSlash->SetTimer(0.0f);
                 mUiPointSlash->SetPlaying(1);
             }
-            if (mUnk1544 == 0) {
+            if (mIsCannonAimed == 0) {
                 mUiPointSlash->SetTimer(2.0f);
             }
             if (mUiPointSlash->IsFinished()) {
@@ -306,7 +306,7 @@ void Em208Queen::Draw() {
             mUiPointSlash->FreezeTask();
         }
     }
-    mUnk1544 = 0;
+    mIsCannonAimed = 0;
 }
 
 void Em208Queen::Damaged(AttackInfo& info, int a) {
@@ -825,7 +825,7 @@ void Em208Queen::UpdateTackle() {
 
 void Em208Queen::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         if (mDeadTime > 0) {
             mDeadTime--;
         } else {

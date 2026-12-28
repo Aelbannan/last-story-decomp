@@ -90,7 +90,7 @@ struct ReplayMotion {
     unsigned char mBlend;       // +0x11, the next five are 255 times the value
     unsigned char mBlendSpeed;  // +0x12
     unsigned char mBlendMax;    // +0x13
-    unsigned char mUnk20;       // +0x14
+    unsigned char mWeight;      // +0x14
     unsigned char mPrevBlend;   // +0x15
 };
 
@@ -106,7 +106,7 @@ struct ReplayChara {
     HalfMatrix mMatrix;        // +0x08
     ReplayMotion mMotions[4];  // +0x20
     HalfVector mReference;     // +0x80, translation of the node "reference"
-    unsigned short mUnk86;     // +0x86, atn::MotionBuffer::mFlags of this node
+    unsigned short mFlags;     // +0x86, atn::MotionBuffer::mFlags of this node
     short mAngle;              // +0x88, half: direction of CharaTask +0xFA4 against the rotation of the character
 };
 
@@ -233,12 +233,12 @@ private:
     EffectEntry mEffects[EFFECT_MAX];                          // +0x45184
     atn::static_vector<EffectEntry*, EFFECT_MAX> mEffectList;  // +0x52184
     int mEffectNo;                                             // +0x52988, where the search for a free one starts
-    int mUnk5298C;                                             // +0x5298C, 0
+    int mUnk5298C;                                             // +0x5298C, 0, only set by the constructor
     int mEffectStart;                                          // +0x52990, first frame that still matters
     BulletEntry mBullets[512];                                 // +0x52994, only 256 are used
     atn::static_vector<BulletEntry*, BULLET_MAX> mBulletList;  // +0x5B994
     int mBulletNo;                                             // +0x5BD98
-    int mUnk5BD9C;                                             // +0x5BD9C, 0
+    int mUnk5BD9C;                                             // +0x5BD9C, 0, only set by the constructor
     int mBulletStart;                                          // +0x5BDA0
     int mIsReplayBullet;                                       // +0x5BDA4, bullets fired now are not recorded
     int mIsPause;                                              // +0x5BDA8

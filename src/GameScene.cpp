@@ -403,7 +403,7 @@ inline int CheckPageMode(const gs::NpcSetPoint& point) {
 
 CharaTask* GameScene::CreateNpc(int index) {
     int a = (mNpcSetPointList[index].mFlags & 0x800) == 0;
-    if ((TownTask::GetInstance() == 0 || Config::instance_->mUnk188 == 0 ||
+    if ((TownTask::GetInstance() == 0 || Config::instance_->mTownNeededCharaOnly == 0 ||
          IsNeededByScript(mEventScript, mNpcSetPointList[index], a)) &&
         CheckPageMode(mNpcSetPointList[index])) {
         NpcTask* chara = NpcTask::SetTask(NpcManager::instance_, mNpcSetPointList[index].mCharaId);
@@ -413,7 +413,7 @@ CharaTask* GameScene::CreateNpc(int index) {
         chara->mRotation = atn::Vector3(0.0f, mNpcSetPointList[index].mRotationY, 0.0f);
         chara->mIsTpc = 1;
         chara->mScriptID = mNpcSetPointList[index].mId;
-        chara->mAIData.mUnkE0_8000 = 1;
+        chara->mAIData.mIsAssigned = 1;
         if (Config::instance_->mEnableMindows != 0) {
             chara->SetMindows(NpcManager::instance_->GetFolder());
         }
@@ -428,11 +428,11 @@ CharaTask* GameScene::CreateNpc(int index) {
             const GameSceneSaveData::CharaLoadInfo* info = mSaveData->mMap.FindCharaLoadInfo(1,
                                                                                              mNpcSetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
-                chara->mUnk12A9_10 = 0;
+                chara->mTexturesLoaded = 0;
                 chara->mModel.LoadTexturesOrSkip(1);
             }
         } else if ((chara->mPointFlags & 0x80) == 0x80) {
-            chara->mUnk12A9_10 = 0;
+            chara->mTexturesLoaded = 0;
             chara->mModel.LoadTexturesOrSkip(1);
         }
         return chara;
@@ -442,7 +442,7 @@ CharaTask* GameScene::CreateNpc(int index) {
 
 CharaTask* GameScene::CreateFriend(int index) {
     int a = (mFriendSetPointList[index].mFlags & 0x800) == 0;
-    if ((TownTask::GetInstance() == 0 || Config::instance_->mUnk188 == 0 ||
+    if ((TownTask::GetInstance() == 0 || Config::instance_->mTownNeededCharaOnly == 0 ||
          IsNeededByScript(mEventScript, mFriendSetPointList[index], a)) &&
         CheckPageMode(mFriendSetPointList[index])) {
         int charaId = mFriendSetPointList[index].mCharaId;
@@ -454,7 +454,7 @@ CharaTask* GameScene::CreateFriend(int index) {
         chara->mPosition = mFriendSetPointList[index].mPosition;
         chara->mRotation = atn::Vector3(0.0f, mFriendSetPointList[index].mRotationY, 0.0f);
         chara->mScriptID = mFriendSetPointList[index].mId;
-        chara->mAIData.mUnkE0_8000 = 1;
+        chara->mAIData.mIsAssigned = 1;
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->AddChara(chara);
         }
@@ -466,11 +466,11 @@ CharaTask* GameScene::CreateFriend(int index) {
         if (mSaveData != 0) {
             const GameSceneSaveData::CharaLoadInfo* info = mSaveData->mMap.FindCharaLoadInfo(3, mFriendSetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
-                chara->mUnk12A9_10 = 0;
+                chara->mTexturesLoaded = 0;
                 chara->mModel.LoadTexturesOrSkip(1);
             }
         } else if ((chara->mPointFlags & 0x80) == 0x80) {
-            chara->mUnk12A9_10 = 0;
+            chara->mTexturesLoaded = 0;
             chara->mModel.LoadTexturesOrSkip(1);
         }
     }
@@ -479,7 +479,7 @@ CharaTask* GameScene::CreateFriend(int index) {
 
 CharaTask* GameScene::CreateEnemy(int index) {
     int a = (mEnemySetPointList[index].mFlags & 0x800) == 0;
-    if ((TownTask::GetInstance() == 0 || Config::instance_->mUnk188 == 0 ||
+    if ((TownTask::GetInstance() == 0 || Config::instance_->mTownNeededCharaOnly == 0 ||
          IsNeededByScript(mEventScript, mEnemySetPointList[index], a)) &&
         CheckPageMode(mEnemySetPointList[index])) {
         EnemyTask* chara = EnemyTask::SetTask(EnemyManager::instance_, &mEnemySetPointList[index], 0);
@@ -491,7 +491,7 @@ CharaTask* GameScene::CreateEnemy(int index) {
         if (mEnemySetPointList[index].mPages.size() == 0) {
             chara->SetAiParam(chara->mAiType, mEnemySetPointList[index].mAiNo);
         }
-        chara->mAIData.mUnkE0_8000 = 1;
+        chara->mAIData.mIsAssigned = 1;
         if (BattleTask::instance_ != 0) {
             BattleTask::instance_->AddChara(chara);
         }
@@ -503,16 +503,16 @@ CharaTask* GameScene::CreateEnemy(int index) {
         }
         chara->mPointFlags |= mEnemySetPointList[index].mFlags;
         if ((chara->mPointFlags & 0x20) == 0x20) {
-            chara->mUnk12A5_01 = 1;
+            chara->mIsRevivable = 1;
         }
         if (mSaveData != 0) {
             const GameSceneSaveData::CharaLoadInfo* info = mSaveData->mMap.FindCharaLoadInfo(2, mEnemySetPointList[index].mId);
             if (info != 0 && !info->mIsAlive) {
-                chara->mUnk12A9_10 = 0;
+                chara->mTexturesLoaded = 0;
                 chara->mModel.LoadTexturesOrSkip(1);
             }
         } else if ((chara->mPointFlags & 0x80) == 0x80) {
-            chara->mUnk12A9_10 = 0;
+            chara->mTexturesLoaded = 0;
             chara->mModel.LoadTexturesOrSkip(1);
         }
         return chara;
@@ -1375,7 +1375,7 @@ void GameScene::LoadScene(const char* text, unsigned int size, int no) {
                     ReadLocation(mInteractionPointList[index], csv);
                     mInteractionPointList[index].mKind = atoi(csv.GetNextCell());
                     ReadPointCondition(mInteractionPointList[index].mCondition, csv);
-                    mInteractionPointList[index].mUnk18 = atoi(csv.GetNextCell());
+                    mInteractionPointList[index].mCliffhangKind = atoi(csv.GetNextCell());
                     mInteractionPointList[index].mEnable = 1;
                     index++;
                 }
@@ -2209,7 +2209,7 @@ int GameScene::StartInteraction(const atn::Vector3& position, const atn::Vector3
                 }
                 break;
             case 10:
-                if (from.mUnk18 == 1 && chara->mType == CharaTask::TYPE_PLAYER) {
+                if (from.mCliffhangKind == 1 && chara->mType == CharaTask::TYPE_PLAYER) {
                     continue;
                 }
                 normal = side;

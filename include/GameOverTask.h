@@ -34,9 +34,9 @@ public:
     atn::D2A_Task* mCursorLayout;         // +0x4C, /data/d2anime/camp_cursor.d2a
     atn::D2A_Task* mDemoEndLayout;        // +0x50, /data/d2anime/ui_demo_end.d2a
     atn::EfpFile mEffect;                 // +0x54, constructed at 0x80376C24
-    unsigned char mUnk60[0x4];            // +0x60, unknown
+    unsigned char mUnk60[0x4];            // +0x60, never used
     GameLoadTask* mLoadTask;              // +0x64, 0x80376C28
-    int mUnk68;                           // +0x68, 0x80376C38
+    int mIsReadingHeaders;                // +0x68, 0x80376C38
     int mMenuKind;                        // +0x6C, 0x80376C3C: which texts the menu has
     int mState;                           // +0x70, 0x80376C40
     int mPreviousState;                   // +0x74, 0x80377844
@@ -45,7 +45,7 @@ public:
     atn::Camera mCamera;                  // +0x94, constructed at 0x80376C4C, destroyed at 0x80376D78
     int mFrame;                           // +0x288, 0x80376C54
     atn::FadeColor* mFade;                // +0x28C, 0x80376C60
-    unsigned char mUnk290[0x8];           // +0x290, unknown
+    unsigned char mUnk290[0x8];           // +0x290, never used
 };
 
 extern GameOverTask* gGameOverTask;

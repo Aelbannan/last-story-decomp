@@ -541,7 +541,7 @@ void CosEditProtector::ExecBestEquipAll() {
     if (mBestPlayerType < 0) {
         // Everybody gives back everything.
         mRestMembers.clear();
-        mUnk1C30.clear();
+        mDressMembers.clear();
         mDoneMembers.clear();
         int memberNum = mCampTask->GetMemberNum();
         for (int i = 0; i < memberNum; i++) {
@@ -584,8 +584,8 @@ void CosEditProtector::ExecBestEquipAll() {
             }
         }
     } else if (mRestMembers.empty()) {
-        for (unsigned int i = 0; i < mUnk1C30.size(); i++) {
-            const NewCampTask::Member* member = mUnk1C30[i];
+        for (unsigned int i = 0; i < mDressMembers.size(); i++) {
+            const NewCampTask::Member* member = mDressMembers[i];
             int playerType = member->GetPlayerType();
             CharaTask* chara = member->GetChara();
             if (CanChangeWeapon(playerType, 0)) {
@@ -601,15 +601,15 @@ void CosEditProtector::ExecBestEquipAll() {
             }
         }
         mDoneMembers.clear();
-        mUnk1C30.clear();
+        mDressMembers.clear();
         ChangeState(0);
     } else {
-        if (mUnk1BCC == 0) {
+        if (mHasEnoughArmor == 0) {
             // Is there enough armor for everybody? The dresses are given away first if not.
             mUnk1C78.clear();
             mUnk1C84.clear();
-            mUnk1C90.clear();
-            mUnk1C9C.clear();
+            mWomenDresses.clear();
+            mMenDresses.clear();
             for (int i = 0; i < db::GetItemNum(); i++) {
                 const db::Item* item = db::GetItemByIndex(i);
                 if (item == 0 || !db::IsArmorItemId(item->mId)) {
@@ -627,9 +627,9 @@ void CosEditProtector::ExecBestEquipAll() {
                 if (armor->mCategory == 0) {
                     if (db::IsArmorDress(armor)) {
                         if (armor->mType == 8) {
-                            list = &mUnk1C9C;
+                            list = &mMenDresses;
                         } else {
-                            list = &mUnk1C90;
+                            list = &mWomenDresses;
                         }
                     } else {
                         list = &mUnk1C78;
@@ -652,7 +652,7 @@ void CosEditProtector::ExecBestEquipAll() {
                 }
             }
             if (mUnk1C78.size() >= mRestMembers.size() && mUnk1C84.size() >= mRestMembers.size()) {
-                mUnk1BCC = 1;
+                mHasEnoughArmor = 1;
             } else {
                 int menNum = 0;
                 int womenNum = 0;
@@ -674,9 +674,9 @@ void CosEditProtector::ExecBestEquipAll() {
                     }
                 }
                 ArmorItem* item = 0;
-                if (mUnk1C90.size() != 0) {
-                    std::sort(mUnk1C90.begin(), mUnk1C90.end(), ArmorValueLess08());
-                    item = &mUnk1C90[0];
+                if (mWomenDresses.size() != 0) {
+                    std::sort(mWomenDresses.begin(), mWomenDresses.end(), ArmorValueLess08());
+                    item = &mWomenDresses[0];
                     for (int i = mRestMembers.size() - 1; i >= 0; i--) {
                         int playerType = mRestMembers[i]->mPlayerType;
                         if (playerType == 1 || playerType == 3 || playerType == 5) {
@@ -700,9 +700,9 @@ void CosEditProtector::ExecBestEquipAll() {
                         mRestMembers.erase(mRestMembers.begin() + index);
                     }
                 }
-                if (found == 0 && mUnk1C9C.size() != 0) {
-                    std::sort(mUnk1C9C.begin(), mUnk1C9C.end(), ArmorValueLess08());
-                    item = &mUnk1C9C[0];
+                if (found == 0 && mMenDresses.size() != 0) {
+                    std::sort(mMenDresses.begin(), mMenDresses.end(), ArmorValueLess08());
+                    item = &mMenDresses[0];
                     for (int i = mRestMembers.size() - 1; i >= 0; i--) {
                         int playerType = mRestMembers[i]->mPlayerType;
                         if (playerType == 0 || playerType == 2 || playerType == 4 || playerType == 6) {
@@ -738,7 +738,7 @@ void CosEditProtector::ExecBestEquipAll() {
                         }
                         mDoneMembers.push_back(found);
                     } else {
-                        mUnk1C30.push_back(found);
+                        mDressMembers.push_back(found);
                     }
                     EquipArmor(found->mPlayerType, found->mChara, item, 0, 1);
                 }
@@ -1370,7 +1370,7 @@ void CosEditProtector::UpdateArmorList() {
             }
             task->SetVariableUv("uv0001", faceUv);
             task->SetVariableUv("mask_uv0001", faceUv);
-            if (line.mNumber == equipment.mArmor[slot].mNumber && equipment.mArmor[slot].mUnk04 < 0) {
+            if (line.mNumber == equipment.mArmor[slot].mNumber && equipment.mArmor[slot].mColorNo < 0) {
                 task->SetTimer(2.0f);
             } else if (!line.mCanEquip) {
                 task->SetTimer(3.0f);

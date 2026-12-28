@@ -58,7 +58,7 @@ struct DrawStrip : DrawItem {
     int mVertexNum;           // +0x18
     Color mColor;             // +0x1C
     Vector3 mCenter;          // +0x2C
-    float mUnk38;             // +0x38
+    float mUnk38;             // +0x38, never read
     Matrix3x4 mView;          // +0x3C
     const Scene* mScene;      // +0x6C
 };
@@ -67,11 +67,11 @@ struct DrawStrip : DrawItem {
 struct DrawModel : DrawItem {
     DrawModel() : mModel(0), mColor(0.0f, 0.0f, 0.0f, 0.0f), mScene(0) {}
 
-    ModelBase* mModel;    // +0x0C
-    Matrix3x4 mMatrix;    // +0x10
-    Color mColor;         // +0x40
-    float mUnk50[2];      // +0x50: arguments of ModelBase::SetTextureTrans
-    Scene* mScene;        // +0x58
+    ModelBase* mModel;       // +0x0C
+    Matrix3x4 mMatrix;       // +0x10
+    Color mColor;            // +0x40
+    float mTextureTrans[2];  // +0x50: arguments of ModelBase::SetTextureTrans
+    Scene* mScene;           // +0x58
 };
 
 // Drawing lists of the effects. The names are unknown or descriptive.

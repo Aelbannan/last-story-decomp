@@ -9,7 +9,7 @@
 #include "db/MapTable.h"
 
 EquipItemData::EquipItemData(atn::CsvTab* csv)
-    : mModel(0x505, 32), mParent(0), mNodeNo(-1), mUnk3DC_80(1), mCopyMotion(0), mScale(1.0f, 1.0f, 1.0f) {
+    : mModel(0x505, 32), mParent(0), mNodeNo(-1), mIsVisible(1), mCopyMotion(0), mScale(1.0f, 1.0f, 1.0f) {
     const char* name = csv->GetNextCell();
     if (atn::FileGetExtension(name) == "chr") {
         mFile.LoadRequest(name);
@@ -23,7 +23,7 @@ EquipItemData::EquipItemData(atn::CsvTab* csv)
             mScale.z = atn::atof(csv->GetNextCell());
         }
         if (strcmp(csv->GetNextCell(), "") != 0) {
-            mUnk3DC_80 = atn::atoi(csv->GetCell()) != 0;
+            mIsVisible = atn::atoi(csv->GetCell()) != 0;
         }
         mState = STATE_MODEL;
     }

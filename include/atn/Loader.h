@@ -142,8 +142,8 @@ public:
     int mBatteryTested;              // +0x3EEC: the batteries were tested
     int mBatteryLow;                 // +0x3EF0: and are low
     int mLoadingScreenEnabled;       // +0x3EF4: tested before HideLoading
-    int mUnk3EF8;                    // +0x3EF8
-    std::string mUnk3EFC;            // +0x3EFC
+    int mUnk3EF8;                    // +0x3EF8, only set by the constructor
+    std::string mUnk3EFC;            // +0x3EFC, only set by the constructor
     static_string<0x100, char> mTestDirectory;  // +0x3F08: directory whose files replace the others, "/test"
     int mUseTestDirectory;           // +0x4008: look in that directory
     int mAddTypeDirectory;           // +0x400C: add the directory of the file type to a name (0x8046CC90)
@@ -152,7 +152,7 @@ public:
     std::list<PackFile*> mPreloadPacks;     // +0x4020: archives that are loaded as a whole
     std::list<PackFile*> mFileSystemPacks;  // +0x402C: archives that are read in parts
     std::list<PreloadWaitFile> mWaitFiles;  // +0x4038
-    int mUnk4044;                    // +0x4044
+    int mUnk4044;                    // +0x4044, only cleared
 };
 
 template <class T>

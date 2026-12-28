@@ -55,9 +55,9 @@ struct EventScript {
     int mTrigger;                    // +0x0C
     ScriptCondition mConditions[8];  // +0x10
     int mConditionCount;             // +0xB0
-    int mUnkB4;                      // +0xB4
+    int mUnkB4;                      // +0xB4, never used
     int mFlags;                      // +0xB8
-    int mUnkBC;                      // +0xBC
+    int mUnkBC;                      // +0xBC, never used
     int mWarpPointId;                // +0xC0, id of the WarpPoint at which the character starts
     int mKeyHelpKind;                // +0xC4, kind of the button help (0x80399388)
     int mMarkType;                   // +0xC8, kind of the mark over the place or the character

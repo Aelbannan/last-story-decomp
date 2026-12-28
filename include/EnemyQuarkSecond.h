@@ -119,8 +119,8 @@ public:
     int mActionTimer;                      // +0x14B8, 0x803388FC, frames of the action or of the step
     int mBarrierState;                     // +0x14BC, 0x80338900, 1 = has a barrier, 2 = the HP are used up
     int mAttackWaitTimer;                  // +0x14C0, 0x80338904, frames since the last action
-    PlayerTask* mUnk14C4;                  // +0x14C4, 0x80338908, player with the number 4
-    bool mUnk14C8;                         // +0x14C8, 0x8033890C
+    PlayerTask* mType4Player;              // +0x14C4, 0x80338908: player with the number 4
+    bool mType4Chants;                     // +0x14C8, 0x8033890C: mType4Player uses skill 6042
     // The skills and the tables come from the file of mParamFile; the names are the keys there (0x80338FD0).
     const db::Skill* mBurstSkill;          // +0x14CC, 0x803395F8
     const db::Skill* mLaserSkill;          // +0x14D0, 0x8033951C
@@ -144,16 +144,16 @@ public:
     atn::Matrix3x4 mLaserMatrix;           // +0x15E0, constructed at 0x80338964
     atn::EfpFile mBu040aEfp;               // +0x1610, constructed at 0x8033896C
     atn::EfpFile mBu040hEfp;               // +0x161C, constructed at 0x80338974
-    bool mUnk1628;                         // +0x1628, 0x80338978
+    bool mAction11Done;                    // +0x1628, 0x80338978
     atn::EfpFile mBs058aEfp;               // +0x162C, constructed at 0x80338980
     atn::EfpFile mBs058cEfp;               // +0x1638, constructed at 0x80338988
     bool mSonicActive;                     // +0x1644, 0x80338994
     float mSonicRadius;                    // +0x1648, 0x80338998
     atn::Vector3 mSonicPosition;           // +0x164C, constructed at 0x8033899C
     int mSonicHitId;                       // +0x1658, 0x8033D524
-    int mUnk165C;                          // +0x165C, 0x803389A0
-    int mUnk1660;                          // +0x1660, 0x803389A8
-    int mUnk1664;                          // +0x1664, 0x803389AC
+    int mExtraActionNext;                  // +0x165C, 0x803389A0: action 5 or 3 after three attacks
+    int mExtraActionKind;                  // +0x1660, 0x803389A8: changes with each of them
+    int mAttackCount;                      // +0x1664, 0x803389AC
     atn::EffFile mBs051bEff;               // +0x1668, constructed at 0x803389B0
     atn::EfpFile mBd008dEfp;               // +0x1674, constructed at 0x803389B8
     atn::EfpFile mBu047bEfp;               // +0x1680, constructed at 0x803389C0
@@ -162,17 +162,17 @@ public:
     int mDownCount;                        // +0x16A4, debug label "DownCount"
     int mStundUpDamageCount;               // +0x16A8, debug label "StundUpDamageCount"
     int mDownHitCount;                     // +0x16AC, 0x803389EC
-    bool mUnk16B0;                         // +0x16B0, 0x803389F0
-    bool mUnk16B1;                         // +0x16B1, 0x803389F4
-    bool mUnk16B2;                         // +0x16B2, 0x803389F8
-    bool mUnk16B3;                         // +0x16B3, 0x803389FC
-    bool mUnk16B4;                         // +0x16B4, 0x80338A00
+    bool mUnk16B0;                         // +0x16B0, 0x803389F0, only set by the constructor
+    bool mAction8Next;                     // +0x16B1, 0x803389F4
+    bool mUnk16B2;                         // +0x16B2, 0x803389F8, never read
+    bool mUnk16B3;                         // +0x16B3, 0x803389FC, never read
+    bool mIsAppearing;                     // +0x16B4, 0x80338A00
     atn::LH_Binary mParamFile;             // +0x16B8, constructed at 0x80338A04
     int mBarrierHp;                        // +0x16C0, 0x80339688, left of mBarrierHpMax
     int mBarrierHpMax;                     // +0x16C4, 0x80339164, key "BarrierHp" of the file, 1/5 of the HP without it
-    int mUnk16C8;                          // +0x16C8, 0x80338A10
+    int mBurstHitCount;                    // +0x16C8, 0x80338A10: hits since the last burst
     int mGatheringBurstCount;              // +0x16CC, debug label "GatheringBurstCount"
-    int mUnk16D0;                          // +0x16D0, 0x80338A1C
+    int mGatheringTime;                    // +0x16D0, 0x80338A1C
     atn::static_vector<const db::Skill*, 32> mTakenBulletSkills;  // +0x16D4, skills of the bullets that were taken, 0x803403AC
     EnemyQuarkStand* mThird;               // +0x1758, 0x80338A24, enemy with the script id "ThirdScriptId"
     atn::MindowsScopePtr mMindows;         // +0x175C, constructed at 0x80338A2C

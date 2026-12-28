@@ -75,8 +75,8 @@ public:
     int mActionState;                 // +0x14F8, 0x802E85EC
     int mActionTimer;                 // +0x14FC, 0x802E85F0
     int mWeakened;                    // +0x1500, 0x802E85F4
-    int mUnk1504;                     // +0x1504, 0x802E85F8
-    int mUnk1508;                     // +0x1508, 0x802E85FC
+    int mBlockedHitCount;             // +0x1504, 0x802E85F8: hits without damage
+    int mUnk1508;                     // +0x1508, 0x802E85FC, only set by the constructor
     const db::Skill* mTackleSkill;    // +0x150C, 0x802E8600
     const db::Skill* mShineSkill;     // +0x1510, 0x802E8604
     const db::Skill* mRollingSkill;   // +0x1514, 0x802E8608
@@ -87,7 +87,7 @@ public:
     int mXxxState;                    // +0x1530, debug label "xxxState"
     int mXxxTime;                     // +0x1534, debug label "xxxTime"
     float mWeakenSpeedRate;           // +0x1538, 0x802E8620
-    int mUnk153C;                     // +0x153C, 0x802E8624
+    int mSkill308Hit;                 // +0x153C, 0x802E8624: the skill 308 hit it once
     int mSilverArrowHitCount;         // +0x1540, 0x802E8628
     atn::Vector3 mMoveStart;          // +0x1544, 0x802EA670
     atn::Vector3 mMoveEnd;            // +0x1550, 0x802EA680
@@ -102,7 +102,7 @@ public:
     atn::SoundHandle mSoundEm305002;  // +0x15A4, constructed at 0x802E867C
     int mNormalWaitTime;              // +0x15A8, 0x802E9420
     int mThroughWaitTime;             // +0x15AC, 0x802E9448
-    unsigned char mUnk15B0[0x8];      // +0x15B0, unknown
+    unsigned char mUnk15B0[0x8];      // +0x15B0, never used
     int mStunTime;                    // +0x15B8, 0x802E86BC
     atn::MindowsScopePtr mMindows;    // +0x15BC, destroyed at 0x802E8A24
     int mDebugDisp;                   // +0x15C0, debug label "DebugDisp"

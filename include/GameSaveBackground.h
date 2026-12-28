@@ -32,7 +32,7 @@ private:
     const signed char* mBuffer;   // +0x158, data to write
     int mSlot;                    // +0x15C, slot that is written, -1 for none
     bool mWriteInfo;              // +0x160, the file information follows after the slot
-    unsigned char mUnk161[0x1F];  // +0x161, unknown
+    unsigned char mUnk161[0x1F];  // +0x161, never used
     GameSystemSaveData mInfo;     // +0x180, start of the save file, 32 byte aligned
 };
 

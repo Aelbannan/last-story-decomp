@@ -74,7 +74,7 @@ public:
 private:
     void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);  // inlined, the name is descriptive
 
-    atn::Vector3 mUnk08;           // +0x08, not set by the constructor
+    atn::Vector3 mPosition;        // +0x08, not set by the constructor
     atn::Vector3 mTargetPosition;  // +0x14, target
     atn::Vector3 mStartPosition;   // +0x20, position of the owner at the start
     float mTimer;                  // +0x2C

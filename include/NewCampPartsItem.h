@@ -83,7 +83,7 @@ public:
     atn::D3Anime* mTextNoItem;         // +0x120, /data/d2anime/shop_text_noitem.d2a
     atn::D3AnimeInstance* mScrollBar;  // +0x124, scroll_bar.d2a
     atn::Vector3 mPartsOffset;         // +0x128, moves the board, smoothed
-    unsigned char mUnk134[0x4];        // +0x134, unknown
+    unsigned char mUnk134[0x4];        // +0x134, never used
 };
 
 #endif  // NEWCAMPPARTSITEM_H

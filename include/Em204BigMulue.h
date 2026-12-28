@@ -32,7 +32,7 @@ public:
     struct DamageColli {
         Event::String mNode;     // +0x00
         float mRadius;           // +0x0C, multiplied with the collision radius
-        float mUnk10;            // +0x10, second number, only stored
+        float mUnk10;            // +0x10, second number, never read
         atn::Vector3 mPosition;  // +0x14, position of the node (0x802ADC0C)
     };
 
@@ -73,14 +73,14 @@ public:
 
     void UpdateDamageColliPosition();  // inlined, the name is descriptive
     bool ShootSting(const atn::Vector3& target);  // inlined, the name is descriptive
-    int mUnk14D4;                    // +0x14D4, 0x802AC3D0
-    int mUnk14D8;                    // +0x14D8, 0x802AEB74, last argument of SetActionMode
+    int mIsHPLow;                    // +0x14D4, 0x802AC3D0: at most 40% of the maximum
+    int mUnk14D8;                    // +0x14D8, 0x802AEB74, last argument of SetActionMode; never read
     int mNextActionState;            // +0x14DC, 0x802AC3DC, state in which the next action starts
     int mAfterWalkAction;            // +0x14E0, 0x802AC3E0, action that follows the walk
     int mExtraWaitFrame;             // +0x14E4, 0x802AC3E4, added to mWaitFrame
     bool mLoopExecuted;              // +0x14E8, 0x802AC3E8, LoopExecute ran once
-    CharaTask* mUnk14EC;             // +0x14EC, 0x802AEC8C, target at the start of mode 8
-    unsigned char mUnk14F0[0xC];     // +0x14F0, unknown
+    CharaTask* mUnk14EC;             // +0x14EC, 0x802AEC8C, target at the start of mode 8; never read
+    unsigned char mUnk14F0[0xC];     // +0x14F0, never used
     float mAttackDistance;           // +0x14FC, debug label "AttackDistance"
     atn::Vector3 mWalkGoal;          // +0x1500, 0x802AEB84, position to walk to
     int mWalkDirection;              // +0x150C, 0x802AC3F0, 1: walks forward, -1: back, 0: turns
@@ -88,7 +88,7 @@ public:
     int mAttackChanceFrame;          // +0x1514, debug label "AttackChanceFrame"
     int mTumbleFrame;                // +0x1518, debug label "TumbleFrame"
     int mStaggerFrame;               // +0x151C, debug label "StaggerFrame"
-    int mUnk1520;                    // +0x1520, 0x802AC404
+    int mStingTime;                  // +0x1520, 0x802AC404
     float mBaseMotionSpeed;          // +0x1524, debug label "BaseMotionSpeed"
     float mBaseMotionBlendSpeed;     // +0x1528, debug label "BaseMotionBlendSpeed"
     const db::Skill* mBiteID;        // +0x152C, label "BiteID" of the text file
@@ -98,17 +98,17 @@ public:
     const db::Skill* mCollisionID;   // +0x153C, label "CollisionID" of the text file
     const db::Skill* mStingID;       // +0x1540, label "StingID" of the text file
     const db::Skill* mWallSlashID;   // +0x1544, label "WallSlashID" of the text file
-    int mUnk1548;                    // +0x1548, 0x802AC410
+    int mAttackCount;                // +0x1548, 0x802AC410
     float mTumbleDamageRate;         // +0x154C, label "TumbleDamageRate" of the text file
-    float mUnk1550;                  // +0x1550, 0x802AC418
-    int mUnk1554;                    // +0x1554, 0x802AC41C
+    float mStaggerGauge;             // +0x1550, 0x802AC418: grows with each hit, less at low HP; above 5 it goes down
+    int mDownAfterTackle;            // +0x1554, 0x802AC41C
     std::vector<PartsColli> mPartsColli;  // +0x1558
     atn::ColliCapsule mPartsCapsules[14];  // +0x1564, one for each element of mPartsColli
     std::vector<DamageColli> mDamageColli;  // +0x1A34
     bool mUnk1A40;                     // +0x1A40, 0x802AC444
     int mCollisionOnOff;               // +0x1A44, debug label "CollisionOnOff"
-    atn::Vector3 mUnk1A48;             // +0x1A48, 0x802ADDA8
-    atn::EfpFile mUnk1A54;             // +0x1A54, constructed at 0x802AC44C
+    atn::Vector3 mWallSlashPosition;   // +0x1A48, 0x802ADDA8: place of the player at the start of the wall slash
+    atn::EfpFile mAction12Efp;         // +0x1A54, constructed at 0x802AC44C
     atn::EfpFile mSk008dEfp;           // +0x1A60, constructed at 0x802AC454
     atn::EffFile mSk002bEff;           // +0x1A6C, constructed at 0x802AC45C
     atn::EfpFile mUc011Efp;            // +0x1A78, constructed at 0x802AC464
@@ -119,9 +119,9 @@ public:
     atn::MindowsFolder* mDebugFolder;  // +0x1A9C, 0x802AC49C, debug folder
     int mDebugDisp;                    // +0x1AA0, debug label "DebugDisp"
     int mDebugLog;                     // +0x1AA4, debug label "DebugLog"
-    atn::Vector3 mUnk1AA8;             // +0x1AA8, 0x802B07CC
+    atn::Vector3 mUnk1AA8;             // +0x1AA8, 0x802B07CC, never read
     atn::Vector3 mWallSlashPos;        // +0x1AB4, debug label "WallSlashPos"
-    unsigned char mUnk1AC0[0x4];       // +0x1AC0, unknown
+    unsigned char mUnk1AC0[0x4];       // +0x1AC0, never used
     atn::Vector3 mCenterPos;           // +0x1AC4, debug label "CenterPos"
 };
 

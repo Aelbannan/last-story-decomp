@@ -37,8 +37,8 @@ public:
         CharaPathMove* mOwner;  // +0x00
         int mIsMoving;          // +0x04
         GmkChara* mChara;       // +0x08
-        atn::Vector3 mUnk0C;    // +0x0C
-        atn::Vector3 mUnk18;    // +0x18
+        atn::Vector3 mUnk0C;    // +0x0C, only set by the constructor
+        atn::Vector3 mUnk18;    // +0x18, only set by the constructor
         float mSpeed;           // +0x24
         int mNextPoint;         // +0x28
         int mUpperMotionTimer;  // +0x2C
@@ -71,13 +71,13 @@ private:
     std::vector<Event::String> mUpperMotion;  // +0x114
     int mNextChara;                           // +0x120
     std::vector<PathChara*> mChara;           // +0x124, the objects are deleted by the destructor
-    unsigned char mUnk130[4];                 // +0x130, unknown
+    unsigned char mUnk130[4];                 // +0x130, never used
     std::vector<atn::Vector3> mPathPoint;     // +0x134
     atn::NaturalCubicCurve mPath;             // +0x140
-    unsigned char mUnk190[4];                 // +0x190, unknown
+    unsigned char mUnk190[4];                 // +0x190, never used
     int mUpperMotionInterval;                 // +0x194
     int mShowPath;                            // +0x198, debug label "ShowPath"
-    unsigned char mUnk19C[4];                 // +0x19C, unknown
+    unsigned char mUnk19C[4];                 // +0x19C, never used
 };
 
 }  // namespace gmk

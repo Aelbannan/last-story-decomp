@@ -112,9 +112,9 @@ inline void Em005DoppelGanger::ControlMove() {
 
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mMirrorState(0), mNextActionTimer(240),
-      mUnk14C4(0), mDstCopyRobotId(0), mCopyRobot(0), mSrcCopyCharaId(0), mCopySource(0), mUnk1510(0), mUnk1514(0),
-      mUnk1518(0), mUnk151C(1), mUnk1520(0), mUnk1524(4), mJumpPoint(0), mWarpPoint(0), mMirrorAreaTimer(0),
-      mCopyRobotInAreaTimer(0), mUnk1548(0), mCopyRobotInArea(0), mDebugDisp(0) {
+      mActionChosen(0), mDstCopyRobotId(0), mCopyRobot(0), mSrcCopyCharaId(0), mCopySource(0), mUnk1510(0), mUnk1514(0),
+      mUnk1518(0), mIsFirstFrame(1), mSwapHitCount(0), mSwapHitMax(4), mJumpPoint(0), mWarpPoint(0), mMirrorAreaTimer(0),
+      mCopyRobotInAreaTimer(0), mIsRobotInMirror(0), mCopyRobotInArea(0), mDebugDisp(0) {
     mBoss = 1;
     mUnk12AA_80 = 1;
     Event::String path("database/chara/special/");
@@ -153,7 +153,7 @@ bool Em005DoppelGanger::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON;
         mStatus.mImmuneCondition |= CharaStatus::COND_SLEEP;
         mStatus.mImmuneCondition |= CharaStatus::COND_DIZZY;
-        mUnkC10 |= 2;
+        mMissingMotionFlags |= 2;
         const GameScene* scene = GameTask::instance_->GetScene();
         if (mParamFile.GetBuffer() != 0 && scene != 0) {
             atn::Csv csv(mParamFile.GetBuffer(), mParamFile.GetSize());
@@ -219,25 +219,25 @@ bool Em005DoppelGanger::Query() {
 }
 
 void Em005DoppelGanger::LoopExecute() {
-    if (mUnk151C != 0) {
-        mUnk151C = 0;
+    if (mIsFirstFrame != 0) {
+        mIsFirstFrame = 0;
         GameTask::Order()->SetGlobalFlag(217, 3, 0);
         switch (db::GetPlayerTypeFromCharaId(mCopySource->mCharaId)) {
         case 0:
         case 2:
         case 3:
             SetAiParam(mAiType, 9101);
-            mUnk1524 = 4;
+            mSwapHitMax = 4;
             break;
         case 1:
         case 5:
             SetAiParam(mAiType, 9104);
-            mUnk1524 = 2;
+            mSwapHitMax = 2;
             break;
         case 4:
         case 6:
             SetAiParam(mAiType, 9103);
-            mUnk1524 = 3;
+            mSwapHitMax = 3;
             break;
         }
     }
@@ -252,7 +252,7 @@ void Em005DoppelGanger::LoopExecute() {
         mCopySource->StartOneMotion(473, 0, 0, -1.0f, -1.0f);
     }
     int wasInArea = mCopyRobotInArea;
-    mUnk1548 = 0;
+    mIsRobotInMirror = 0;
     mCopyRobotInArea = 0;
     if (mMirrorAreaTimer > 0) {
         mMirrorAreaTimer--;
@@ -265,10 +265,10 @@ void Em005DoppelGanger::LoopExecute() {
                 if (mCopyRobotInArea == 0 && mCopyRobot != 0) {
                     mCopyRobotInArea = 1;
                 }
-                mUnk1548 = 1;
+                mIsRobotInMirror = 1;
             } else {
                 mCopyRobotInAreaTimer = 0;
-                mUnk1548 = 0;
+                mIsRobotInMirror = 0;
             }
             mCopyRobotInAreaTimer = mCopyRobotInAreaTimer < 0 ? 0 : mCopyRobotInAreaTimer;
         }
@@ -358,7 +358,7 @@ void Em005DoppelGanger::LoopExecute() {
     } else if (mMirrorState == 2) {
         GameTask::Order()->SetGlobalFlag(906, 1, 0);
         if (mCopyRobot != 0) {
-            if (mUnk1520 < mUnk1524) {
+            if (mSwapHitCount < mSwapHitMax) {
                 if (!mCopyRobot->IsVisible()) {
                     mCopyRobot->SetVisible(1);
                 }
@@ -573,8 +573,8 @@ void Em005DoppelGanger::DamagedSub(AttackInfo& info) {
             AddDefeatExp();
         }
     } else if (mMirrorState == 2 && mCtrlModeSub >= CTRL_SUB_GUARD && mCtrlModeSub <= CTRL_SUB_KNOCKDOWN) {
-        mUnk1520++;
-        if (mUnk1520 >= mUnk1524 && mNextAction.mCommand != 14) {
+        mSwapHitCount++;
+        if (mSwapHitCount >= mSwapHitMax && mNextAction.mCommand != 14) {
             NextActionCommand command(14);
             SetNextAction(command);
             if (mCtrlModeSub != CTRL_SUB_KNOCKDOWN && mPushVelocity.GetLength() > 0.01f) {
@@ -599,7 +599,7 @@ void Em005DoppelGanger::SetDead() {
 void Em005DoppelGanger::ControlAttackSetup() {
     if (mModel.mMotionSets[0].mMotionNo == 325) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            StartAttackSetup(Config::Order()->mUnk080);
+            StartAttackSetup(Config::Order()->mAttackSetupTime);
         }
     } else {
         ControlMove();
@@ -657,11 +657,11 @@ void Em005DoppelGanger::UpdateHate() {
 }
 
 void Em005DoppelGanger::SelectNextAction() {
-    if (mUnk14C4 == 0) {
+    if (mActionChosen == 0) {
         mNextActionTimer--;
-        if (mUnk1548 == 0 && mNextActionTimer < 0) {
+        if (mIsRobotInMirror == 0 && mNextActionTimer < 0) {
             mNextActionTimer = 240;
-            mUnk14C4 = 1;
+            mActionChosen = 1;
             if (mUnk1518 != 0) {
                 mUnk1514 = 0;
                 mUnk1518 = 0;
@@ -696,7 +696,7 @@ void Em005DoppelGanger::SelectNextAction() {
             }
         }
     } else {
-        mUnk14C4 = 0;
+        mActionChosen = 0;
         ChangeAction(0);
     }
 }
@@ -733,7 +733,7 @@ void Em005DoppelGanger::UpdateMirror() {
 
 void Em005DoppelGanger::vfunc58() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         if (mDeadTime > 0) {
             mDeadTime--;
@@ -824,7 +824,7 @@ void Em005DoppelGanger::UpdateSwapPlace() {
             mPosition = position;
             mRotation = rotation;
         }
-        mUnk1520 = 0;
+        mSwapHitCount = 0;
         ChangeAction(0);
     }
 }
@@ -856,7 +856,7 @@ int ControlCall::Execute() {
     }
     if (effect != 0 && owner->mModel.GetMotionFrame(0) >= 110.0f) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
-            if (enemy != mOwner && enemy->IsUnkD() && (enemy->mUnk54C & 0x2000) != 0x2000) {
+            if (enemy != mOwner && enemy->IsUnkD() && (enemy->mCharaFlags & 0x2000) != 0x2000) {
                 atn::Vector3 direction = enemy->mPosition - effect->mPosition;
                 direction.y = 0.0f;
                 if (direction.GetLength() > effect->GetRadius()) {

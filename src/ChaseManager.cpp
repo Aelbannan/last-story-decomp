@@ -83,10 +83,10 @@ ChaseManager::ChaseManager(atn::Task* parent)
     : atn::Task(parent), mState(STATE_0), mLostGuardNum(0), mChaseGuardNum(0), mCaughtGuardNum(0), mFrame(0), mTargetPointId(0),
       mTargetPosition(0.0f, 0.0f, 0.0f), mFoundGuard(0), mFoundPlayer(0), mUnk1A4(1.0f, 1.0f, 1.0f, 1.0f),
       mEffFrame(-1.0f), mDirectionDraw(0), mDirectionType(0), mMiniMapIconNo(-1) {
-    mUnkFC[0].LoadRequest("ef_ui009a.eff");
+    mMarkEffs[0].LoadRequest("ef_ui009a.eff");
     mArrowEffs[0].LoadRequest("ef_ui010b.eff");
     mNearEffs[0].LoadRequest("ef_ui010c.eff");
-    mUnkFC[1].LoadRequest("ef_ui009a.eff");
+    mMarkEffs[1].LoadRequest("ef_ui009a.eff");
     mArrowEffs[1].LoadRequest("ef_ui009b.eff");
     mNearEffs[1].LoadRequest("ef_ui010c.eff");
     SetDirectionType(0);
@@ -161,7 +161,7 @@ void ChaseManager::End() {
 }
 
 bool ChaseManager::Query() {
-    return !mUnkFC[0].IsLoading() && !mArrowEffs[0].IsLoading() && !mUnkFC[1].IsLoading() &&
+    return !mMarkEffs[0].IsLoading() && !mArrowEffs[0].IsLoading() && !mMarkEffs[1].IsLoading() &&
            !mArrowEffs[1].IsLoading() && !mNearEffs[0].IsLoading() && !mNearEffs[1].IsLoading();
 }
 
@@ -231,7 +231,7 @@ void ChaseManager::LoopExecute() {
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
         PSVECCrossProduct((const Vec*)&view, (const Vec*)&up, (Vec*)&axis);
         PSMTXRotAxisRad(axisMatrix.m, (const Vec*)&axis, Config::instance_->mChase.mDirectionAngle);
-        mUnk144 = axisMatrix.fn_8008CD50(atn::TransMatrix(position));
+        mMarkMatrix = axisMatrix.fn_8008CD50(atn::TransMatrix(position));
         mArrowMatrix = atn::EulerMatrix(rotation).fn_8008CD50(axisMatrix).fn_8008CD50(atn::TransMatrix(position));
 
         atn::EffectManager::instance_->GroupClrFlag(this, 0, 2);
@@ -247,7 +247,7 @@ void ChaseManager::LoopExecute() {
         } else if (!atn::EffectManager::instance_->GroupCheck(this, 0)) {
             atn::eff::nbEffGroup(this, 0);
             if (mDirectionType != 0) {
-                PlayDirectionEff(mUnkFC[mDirectionType], mUnk144);
+                PlayDirectionEff(mMarkEffs[mDirectionType], mMarkMatrix);
             }
             PlayDirectionEff(mArrowEffs[mDirectionType], mArrowMatrix);
             mEffFrame = 1.0f;

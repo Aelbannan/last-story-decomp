@@ -39,10 +39,10 @@ public:
     virtual void UpdateSpitOut();                         // slot 95 0x8027C38C, new
 
     const gs::WarpPoint* mSpitOutPoint;  // +0x1968, "SpitOutPoint" in the file (0x80279EC4)
-    atn::Matrix3x4 mUnk196C;        // +0x196C, copied at 0x8027AB90
-    int mUnk199C;                   // +0x199C, 0x802798DC
-    int mUnk19A0;                   // +0x19A0, 0x8027C364
-    int mUnk19A4;                   // +0x19A4, 0x802798E8
+    atn::Matrix3x4 mSwallowMatrix;  // +0x196C, place of the swallowed character
+    int mMustSpitOut;               // +0x199C, 0x802798DC
+    int mSpitOutTimer;              // +0x19A0, 0x8027C364
+    int mInnerHitCount;             // +0x19A4, 0x802798E8: hits by the swallowed characters
     float mDamageRate;              // +0x19A8, "DamageRate" (0x80279DB0)
     int mSpitOutNum;                // +0x19AC, "SpitOutNum" (0x80279DD8)
     int mSpitOutTime;               // +0x19B0, "SpitOutTime" (0x80279E00)

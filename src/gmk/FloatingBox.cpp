@@ -29,7 +29,7 @@ FloatingBox::FloatingBox(atn::Task* parent, int id, int no)
       mMaxAmplitude(1.0f),
       mAmplitude(0.0f),
       mWaveAngle(0.0f),
-      mUnk878(0.0f) {
+      mHasMindows(0.0f) {
     mState = 0;
     mRidingCharas.clear();
 }
@@ -158,7 +158,7 @@ void FloatingBox::LoopExecute() {
         Update(*GetCurrentModel(), 1);
     }
 
-    if (mUnk878) {
+    if (mHasMindows) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0;
              gimmick = gimmick->GetNext()) {
         }
@@ -235,7 +235,7 @@ void FloatingBox::SetMindows(atn::MindowsFolder* folder) {
     child->AddBool("isShow", &mVisible, 0, 0);
     child->AddInt("locData", &mLocData, 0, 99, 1, 0, 0);
     mMotionCommand.SetMindows(child);
-    mUnk878 = 1.0f;
+    mHasMindows = 1.0f;
     sUnk8087F4E0 = 1;
 }
 

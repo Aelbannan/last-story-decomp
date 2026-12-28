@@ -54,7 +54,7 @@ private:
     float mMatAlphaValue;                        // +0x588, 1, csv MATALPHA
     float mWaveBlend[2];                         // +0x58C
     Wave mWave[2][2];                            // +0x594
-    unsigned char mUnk5C4[8];                    // +0x5C4, unknown
+    unsigned char mUnk5C4[8];                    // +0x5C4, never used
     float mWaveTime;                             // +0x5CC
     float mBlendStart;                           // +0x5D0
     float mBlendTime;                            // +0x5D4

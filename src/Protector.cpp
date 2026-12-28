@@ -270,7 +270,7 @@ void Protector::LoadModel() {
                 if (gManager2 != 0) {
                     MP::Equip* info = gManager2->GetPlayerProtector(mOwner, mKind);
                     mEditParam->mOptions = info->mOptions;
-                    SetPartColors(&info->mUnk0C, *mEditInfo, mEditParam);
+                    SetPartColors(&info->mColors, *mEditInfo, mEditParam);
                 } else {
                     SetPartColors(&Inventory::instance_->mColors[type], *mEditInfo, mEditParam);
                 }

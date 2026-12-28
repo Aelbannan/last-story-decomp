@@ -18,12 +18,12 @@ struct CharaTask::Unk1394 {
     CharaTask* mOwner;                 // +0x00
     CharaPointMove::Section mSection;  // +0x04
     atn::Vector3 mDirection;           // +0x24
-    atn::Vector3 mUnk30;               // +0x30, not set
-    float mUnk3C;                      // +0x3C
-    int mUnk40;                        // +0x40
-    int mUnk44;                        // +0x44
-    unsigned char mUnk48[0xC];         // +0x48, not set
-    atn::Vector3 mUnk54[5];            // +0x54
+    atn::Vector3 mUnk30;               // +0x30, not set, never used
+    float mUnk3C;                      // +0x3C, only set by the constructor
+    int mUnk40;                        // +0x40, only set by the constructor
+    int mUnk44;                        // +0x44, only set by the constructor
+    unsigned char mUnk48[0xC];         // +0x48, not set, never used
+    atn::Vector3 mUnk54[5];            // +0x54, never read
 };
 
 #endif  // CHARATASKUNK1394_H

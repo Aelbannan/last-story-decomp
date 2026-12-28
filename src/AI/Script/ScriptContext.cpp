@@ -15,7 +15,7 @@ void SetScriptTeam(TeamAIManager::Team* team) { gScriptTeam = team; }
 int GetSlowTimeFriend(const CharaTask* chara) {
     int time = 0;
     if ((chara->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
-        time = Config::instance_->mUnk0A4;
+        time = Config::instance_->mFastSlowTime;
     }
     if (0.0f < chara->mStatus.GetMotionSpeedRate() && chara->mStatus.GetMotionSpeedRate() < 1.0f) {
         time += (int)(30.0f * MIN(MAX(1.0f - (0.3f + chara->mStatus.GetMotionSpeedRate()), 0.0f), 1.0f));
@@ -26,7 +26,7 @@ int GetSlowTimeFriend(const CharaTask* chara) {
 int GetSlowTimeEnemy(const CharaTask* chara) {
     int time = 0;
     if ((chara->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
-        time = Config::instance_->mUnk0A4;
+        time = Config::instance_->mFastSlowTime;
     }
     if (0.0f < chara->mStatus.GetMotionSpeedRate() && chara->mStatus.GetMotionSpeedRate() < 1.0f) {
         time += (int)(60.0f * MIN(MAX(1.0f - (0.3f + chara->mStatus.GetMotionSpeedRate()), 0.0f), 1.0f));

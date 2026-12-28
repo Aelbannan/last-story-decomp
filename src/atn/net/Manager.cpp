@@ -82,7 +82,7 @@ int Manager::StartSDK(const Callbacks* callbacks) {
     mLastErrorCode = 0;
     mLastErrorType = 0;
     mSendIndex = 0;
-    mUnk000C = 0;
+    mJoinLocked = 0;
     mPlayers.resize(8);
     return 1;
 }
@@ -559,7 +559,7 @@ void Manager::fn_8050A730(unsigned int index, const Player* player) {
     if (player->mId != index) {
         return;
     }
-    if (gNetManager->mPlayers[index].mConnected == 0 && player->mConnected != 0 && gNetManager->mUnk000C == 1) {
+    if (gNetManager->mPlayers[index].mConnected == 0 && player->mConnected != 0 && gNetManager->mJoinLocked == 1) {
         return;
     }
     int old = gNetManager->mPlayers[index].mLatency;

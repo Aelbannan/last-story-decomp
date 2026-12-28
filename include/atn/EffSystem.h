@@ -34,7 +34,7 @@ struct NB_LINK {
 
 // Source of a locator of type 3; the real class is unknown.
 struct LocatorNode {
-    unsigned char mUnk00[8];  // +0x00: unknown
+    unsigned char mUnk00[8];  // +0x00: never used
     Matrix3x4 mMatrix;        // +0x08, 0x8022CCE4
 };
 
@@ -192,11 +192,11 @@ struct NB_PTCL : NB_LINK {
     float mOrbitRadius;         // +0x0CC: distance from the center of the rotation mOrbitRotation
     Vector3 mOrbitRotation;     // +0x0D0
     float mUnkDC;               // +0x0DC: curve 10
-    float mUnkE0;               // +0x0E0: curve 11
+    float mUnkE0;               // +0x0E0: curve 11, never read
     Vector3 mRandomScale;       // +0x0E4
     Color mRandomColor;         // +0x0F0
     Vector3 mRandomVelocity;    // +0x100
-    unsigned char mUnk10C[8];   // +0x10C: unknown
+    unsigned char mUnk10C[8];   // +0x10C: never used
     Vector3 mRandomPosition;    // +0x114
     Vector3 mRandomRotation;    // +0x120
     float mRandomCC;            // +0x12C
@@ -206,7 +206,7 @@ struct NB_PTCL : NB_LINK {
     float mScaleRatio[2];       // +0x14C
     float mVelocityRatio[2];    // +0x154
     float mColorRatio[2];       // +0x15C
-    unsigned char mUnk164[8];   // +0x164: unknown
+    unsigned char mUnk164[8];   // +0x164: never used
     float mRatioD0[2];          // +0x16C
     Vector3 mDirection;         // +0x174: normalized way of the last frame
     float mRollAngle;           // +0x180: turned while it rolls over the ground
@@ -232,7 +232,7 @@ struct Emitter : NB_LINK {
     };
 
     Emitter()
-        : mFlags(0), mUnk1A(0), mDelete(0), mTime(0.0f), mFile(0), mKey(0), mGroup(0), mId(0), mKind(0),
+        : mFlags(0), mEmitState(0), mDelete(0), mTime(0.0f), mFile(0), mKey(0), mGroup(0), mId(0), mKind(0),
           mSub(0), mParam(0), mParticles(0), mNextRadius(0.0f), mRadius(0.0f), mStepScale(1.0f) {}
 
     // Removes it with the next 0x8022C3F0.
@@ -244,7 +244,7 @@ struct Emitter : NB_LINK {
 
     Locator mLocator;           // +0x08
     unsigned short mFlags;      // +0x18
-    unsigned char mUnk1A;       // +0x1A: bits 0 to 6 while it still makes particles
+    unsigned char mEmitState;   // +0x1A: bits 0 to 6 while it still makes particles
     unsigned char mDelete;      // +0x1B
     float mTime;                // +0x1C: frames
     const EffFile* mFile;       // +0x20: PlayEx and the destructor of EffFile pass it on (0x80232AC4, 0x80232ACC)
@@ -384,12 +384,12 @@ public:
     NB_LINK* mUsedParticles;  // +0x1C: the used particles are in the lists of the emitters
     int mEfpNum;               // +0x20
     EfpInstance* mEfps;        // +0x24
-    int mUnk28;                // +0x28
+    int mUnk28;                // +0x28, only set by the constructor
     EffTraceInfoAllocator mTrails;         // +0x2C
     float mTime;               // +0x48: 0 to 1, the part of the next frame
     int mUsedEmitterNum;       // +0x4C
     int mUsedParticleNum;      // +0x50
-    int mUnk54;                // +0x54
+    int mUnk54;                // +0x54, only set by the constructor
     int mTrailNum;             // +0x58
     int mVertexNum;            // +0x5C
     int mModelNum;             // +0x60

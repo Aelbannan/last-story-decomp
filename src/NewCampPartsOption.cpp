@@ -281,7 +281,7 @@ int NewCampPartsOption::IsLoading() {
 
 void NewCampPartsOption::SetMap(MapTask* map) {
     PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
-    mUnk58 = -1.0f;
+    mPageTimer = -1.0f;
     for (int i = 0; i < PAGE_NUM; i++) {
         mPages[i].SetTaskPause(0);
     }
@@ -744,7 +744,7 @@ void NewCampPartsOption::Close() {
     mOptionState = STATE_PAGE;
     mCursor = 0;
     mPageCursor = 0;
-    mUnk58 = -1.0f;
+    mPageTimer = -1.0f;
     mUnk95 = false;
     for (int i = 0; i < mPartNum; i++) {
         if (strcmp(sPartNames[i].mFilename, "\0") == 0) {
@@ -782,14 +782,14 @@ inline void NewCampPartsOption::UpdateDefault() {
 }
 
 inline void NewCampPartsOption::CheckDefault() {
-    if (mOptionState == STATE_PAGE && mUnk58 > 0.0f && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
+    if (mOptionState == STATE_PAGE && mPageTimer > 0.0f && atn::Pad::GetInstance()->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
         SetState(STATE_DEFAULT, 0);
         PlaySystemSe(1);
     }
 }
 
 void NewCampPartsOption::ExecutePage() {
-    mUnk58 = 1.0f;
+    mPageTimer = 1.0f;
     mUnk95 = false;
     switch (mOptionState) {
         case STATE_PAGE:
@@ -984,7 +984,7 @@ void NewCampPartsOption::UpdatePage() {
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         mCampTask->ChangePage(0);
         PlaySystemSe(8);
-        mUnk58 = -1.0f;
+        mPageTimer = -1.0f;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         switch (mPage) {
             case PAGE_COMMAND:

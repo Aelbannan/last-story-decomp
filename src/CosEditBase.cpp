@@ -46,7 +46,7 @@ CosEditBase* CosEditBase::SetTask(NewCampTask* parent) {
 // 0x801CCE50
 CosEditBase::CosEditBase(NewCampTask* parent)
     : NewCampPartsBase(parent), mCurrentChara(0), mNextChara(0), mPreviousChara(0), mRotationGoal(0.0f), mRotation(0.0f), mCloseMotion(0), mOpenMotion(0),
-      mIsShowWait(0), mMoveDirection(0), mArrow(0.0f), mUnkFC(0), mMemberIndex(0), mMember(0), mIsColorPage(0), mSlot(0), mBoardKind(0),
+      mIsShowWait(0), mMoveDirection(0), mArrow(0.0f), mIsClosing(0), mMemberIndex(0), mMember(0), mIsColorPage(0), mSlot(0), mBoardKind(0),
       mLastBoardKind(0), mIsBoardMove(0), mUnk1F4(0), mUnk414(atn::GraphicsDevice::instance_->GetAspect()),
       mUnk418(0.69813168f), mUnk41C(1), mUnk424(0.23f), mUnk430(-90.0f, 210.0f, 450.0f),
       mUnk43C(-90.0f, 210.0f, 400.0f), mUnk448(-110.0f, 190.0f, 450.0f), mUnk454(-110.0f, 190.0f, 350.0f),
@@ -272,7 +272,7 @@ void CosEditBase::UpdateCharas() {
 }
 
 // 0x801CDA00
-void CosEditBase::SetListPositions(Unk108* anime) {
+void CosEditBase::SetListPositions(ListLayout* anime) {
     if (anime->mBase != 0) {
         anime->mBase->SetVisible(0);
     }
@@ -587,7 +587,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, chara, param, 0, hide, 1, 0);
-            Unk488 item = {0, protector, chara};
+            LoadingItem item = {0, protector, chara};
             mLoadings.push_back(item);
         mUnkA90 = 0;
     }
@@ -625,7 +625,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
-            Unk488 item = {0, protector, task};
+            LoadingItem item = {0, protector, task};
             mLoadings.push_back(item);
         }
     }
@@ -637,7 +637,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
-            Unk488 item = {0, protector, task};
+            LoadingItem item = {0, protector, task};
             mLoadings.push_back(item);
         }
     }
@@ -646,7 +646,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
             CostumeEditParam* param = Inventory::instance_->GetProtectorEditParam(slot);
             Protector* protector =
                 new (MEMORY_TAG_6, "", "", 0) Protector(category, number, slot, task, param, 0, hide, 1, 0);
-            Unk488 item = {0, protector, task};
+            LoadingItem item = {0, protector, task};
             mLoadings.push_back(item);
         }
     }
@@ -696,7 +696,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
             } else if (slot == 1) {
                 chara->SetSecondArms();
             }
-            Unk488 item;
+            LoadingItem item;
             item.mType = 1;
             item.mProtector = 0;
             item.mChara = chara;
@@ -746,7 +746,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
             if (arms >= 0) {
                 task->ChangeArms(arms, 0, 1);
             }
-            Unk488 item;
+            LoadingItem item;
             item.mType = 1;
             item.mProtector = 0;
             item.mChara = task;
@@ -761,7 +761,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
             if (arms >= 0) {
                 task->ChangeArms(arms, 0, 1);
             }
-            Unk488 item;
+            LoadingItem item;
             item.mType = 1;
             item.mProtector = 0;
             item.mChara = task;

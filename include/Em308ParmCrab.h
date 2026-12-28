@@ -69,9 +69,9 @@ public:
     void StartJump(const atn::Vector3& position, const atn::Vector3& offset);
 
     int mActionTimer;                     // +0x14B0, 0x802F6E9C
-    int mUnk14B4;                         // +0x14B4, 0x802F6EA0
+    int mUnk14B4;                         // +0x14B4, 0x802F6EA0, only set by the constructor
     char mMoveSE[0x20];                   // +0x14B8, "MoveSE" in the csv file
-    atn::SoundHandle mUnk14D8;            // +0x14D8, constructed at 0x802F6EA4
+    atn::SoundHandle mUnk14D8;            // +0x14D8, constructed at 0x802F6EA4, never used
     atn::EfpFile mUc007Efp;               // +0x14DC, constructed at 0x802F6EAC
     int mNeedleChargeTime;                // +0x14E8, "NeedleChargeTime"
     int mNeedleChargeTime2;               // +0x14EC, "NeedleChargeTime2"
@@ -84,23 +84,23 @@ public:
     float mAttackDist;                    // +0x152C, "AttackDist"
     const db::Skill* mTackleSkill;        // +0x1530, "TackleID"
     float mGuardTheta;                    // +0x1534, "GuardTheta"
-    int mUnk1538;                         // +0x1538, 0x802F6F18
+    int mIsGuardReversed;                 // +0x1538, 0x802F6F18: guards at its back while the needle is out
     int mAfterTurnAction;                 // +0x153C, 0x802FC0AC, action mode after the turn
     int mTurnProgress;                    // +0x1540, 0x802F6F1C, frames of the turn
     float mTurnStartRotation;             // +0x1544, 0x802F6F20, angle before the turn
     float mTurnEndRotation;               // +0x1548, 0x802F6F24, angle after the turn
     atn::Vector3 mAppearSpeed;            // +0x154C, 0x802F8E54, speed of StartAppear
-    std::vector<const gs::WarpPoint*> mUnk1558;// +0x1558, destroyed at 0x802F7364, element type unknown
-    const gs::WarpPoint* mUnk1564;// +0x1564, 0x802F81D0, point that it flees to
-    unsigned char mUnk1568[0xC];     // +0x1568, unknown
+    std::vector<const gs::WarpPoint*> mUnk1558;  // +0x1558, destroyed at 0x802F7364, never used
+    const gs::WarpPoint* mFleePoint;  // +0x1564, 0x802F81D0: point that it flees to; never set
+    unsigned char mUnk1568[0xC];     // +0x1568, never used
     int mBuildUpTime;                // +0x1574, "BuildUpTime"
     const db::Skill* mBuildUpSkill;  // +0x1578, "BuildUpSkillId"
     int mRecoverInterval;            // +0x157C, "RecoverInterval"
-    int mUnk1580;                    // +0x1580, 0x802F6F3C
+    int mUnk1580;                    // +0x1580, 0x802F6F3C, never read
     float mRecoverRate;              // +0x1584, "RecoverRate"
     float mRecoverStartRate;         // +0x1588, "RecoverStartRate"
     float mRecoverEndRate;           // +0x158C, "RecoverEndRate"
-    int mUnk1590;                    // +0x1590, 0x802F6F4C
+    int mUnk1590;                    // +0x1590, 0x802F6F4C, never read
     float mEscapeHpRate;             // +0x1594, "EscapeHpRate"
     float mEscapeSpeed;              // +0x1598, "EscapeSpeed"
     const gs::WarpPoint* mEscapePoint;// +0x159C, 0x802FC428, point that it flees to
@@ -110,9 +110,9 @@ public:
     enum { ENABLE_MOVE = 1, ENABLE_NORMAL_ATTACK = 2, ENABLE_NEEDLE = 4, ENABLE_RECOVER = 8, ENABLE_RECOVER_MOVE = 16 };
     int mEnableActions;              // +0x15B8, 0x802F6F60, bit flags: 1 "Move", 2 "NormalAttack", 4 "Needle", 8 "Recover", 0x10 "RecoverMove"
     CharaTask* mTarget;              // +0x15BC, 0x802F6F64
-    unsigned char mUnk15C0[0x4];     // +0x15C0, unknown
+    unsigned char mUnk15C0[0x4];     // +0x15C0, never used
     CharaTask* mTurnTarget;          // +0x15C4, 0x802FC0B0
-    int mUnk15C8;                    // +0x15C8, 0x802F6F68
+    int mUnk15C8;                    // +0x15C8, 0x802F6F68, only set by the constructor
     int mActionState;                // +0x15CC, 0x802F6F6C, step of the action
     int mTimer;                      // +0x15D0, 0x802F6F70
     int mNeedleTimer;                // +0x15D4, 0x802F6F74, frames until the next needles

@@ -70,7 +70,7 @@ inline void Em101LittleZesyaSecond::PlayEfp(const atn::EfpFile& efp, int group) 
 inline void Em101LittleZesyaSecond::UpdateDead() {
     mPosition = mDefeatPosition;
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mModel.SetMotionSpeed(0, 0.0f);
         SetTaskPause(1);
         NotifyDefeat();
@@ -436,7 +436,7 @@ void Em101LittleZesyaSecond::UpdateNormalAttack() {
 void Em101LittleZesyaSecond::UpdateLightSword() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) > 60.0f) {
-            mUnk12CC = 1.0f;
+            mSpreadReduction = 1.0f;
             atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
             for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
                 if (player->IsUnkD()) {

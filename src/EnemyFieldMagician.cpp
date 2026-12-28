@@ -52,7 +52,7 @@ EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint*
     : EnemyTask(parent, point->mCharaId),
       mFieldActive(0),
       mWeakFieldTimer(0),
-      mUnk1610(0),
+      mMode7Timer(0),
       mWarpPointIndex(0),
       mWarpAfterDamage(0),
       mSetPoint(point),
@@ -62,7 +62,7 @@ EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint*
       mFieldWeakLocalFlag(-1),
       mFieldBreakLocalFlag(-1),
       mFieldUnuseLocalFlag(-1) {
-    mUnk54C |= 0x2000000;
+    mCharaFlags |= 0x2000000;
     mFieldEfps[0].LoadRequest("ef_sk051a.efp");
     mFieldEfps[1].LoadRequest("ef_sk051b.efp");
     mFieldEfps[2].LoadRequest("ef_sk051c.efp");
@@ -172,8 +172,8 @@ void EnemyFieldMagician::LoopExecute() {
             UpdateStatus();
             break;
         case ACTION_MODE_FIELD:
-            mUnk1610++;
-            if (mUnk1610 >= 600) {
+            mMode7Timer++;
+            if (mMode7Timer >= 600) {
                 GameTask::instance_->SetGlobalFlagOnce(247);
             }
             Update();
@@ -242,7 +242,7 @@ void EnemyFieldMagician::UpdateField() {
 }
 
 void EnemyFieldMagician::UpdateFieldStart() {
-    mUnk1610 = 0;
+    mMode7Timer = 0;
     if (mModel.GetMotionFrame(0) > 5.0f && mModel.GetMotionFrame(0) < 20.0f) {
         mPosition.y += 1.5f * atn::RenderConfig::instance_->GetFrameStep();
     }

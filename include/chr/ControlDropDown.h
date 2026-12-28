@@ -15,13 +15,13 @@ public:
     virtual int Execute();  // slot 1, 0x801B3098
 
 protected:
-    float mUnk08;                  // +0x08
+    float mUnk08;                  // +0x08, never read
     atn::Vector3 mAcceleration;    // +0x0C
     int mFallTime;                 // +0x18
     atn::Vector3 mReturnPosition;  // +0x1C
     float mFallSpeed;              // +0x28
     bool mStuck;                   // +0x2C
-    bool mUnk2D;                   // +0x2D
+    bool mUnk2D;                   // +0x2D, never read
     int mStuckTime;                // +0x30
 };
 

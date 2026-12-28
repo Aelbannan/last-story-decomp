@@ -22,13 +22,13 @@ public:
 
     enum { ROW_MAX = 10, NEED_MAX = 3 };
 
-    // One dye entry from the shop CSV. sizeof 0x24.
-    struct Unk25BBC {
+    // One dye entry from the shop CSV. sizeof 0x24. The type name is descriptive.
+    struct DyeEntry {
         int mItemId;              // +0x00, color item id
         int mNeedItem[NEED_MAX];  // +0x04, required material item ids
         int mNeedNum[NEED_MAX];   // +0x10, required material counts
         int mIsOwned;             // +0x1C, 1 if the player already owns mItemId
-        int mUnk20;               // +0x20, 1 if mIsOwned or any required material is owned
+        int mUnk20;               // +0x20, 1 if mIsOwned or any required material is owned; never read
     };
 
     static ShopColor* CreateInstance(atn::Task* parent, int shopNo, int town);  // 0x80586DB4, name descriptive, creates gShopColor
@@ -46,9 +46,9 @@ public:
 private:
     void UpdateTopMenu();                // 0x80587D14, name descriptive: state 4, top menu choice
     void UpdateColorList();              // 0x80587E40, name descriptive: state 7, color list choice
-    int MakeColor(Unk25BBC* entry);      // 0x80588008, name descriptive: checks requirements and crafts color, returns error message or 0
+    int MakeColor(DyeEntry* entry);      // 0x80588008, name descriptive: checks requirements and crafts color, returns error message or 0
     void DrawColorList();                // 0x805880F4, name descriptive: draws the color list
-    void DrawMaterials(Unk25BBC* entry);  // 0x805883DC, name descriptive: draws required materials and help
+    void DrawMaterials(DyeEntry* entry);  // 0x805883DC, name descriptive: draws required materials and help
 
 public:
     atn::D2A_Task* mColorInfo;        // +0x25B68, /data/d2anime/camp_info.d2a
@@ -61,7 +61,7 @@ public:
     int mMenuCursor;                  // +0x25BB0, 0x80586E9C, cursor in top menu
     int mListCursor;                  // +0x25BB4, 0x80586EA4, cursor in color list
     int mListTop;                     // +0x25BB8, 0x80586EA8, scroll offset in color list
-    std::vector<Unk25BBC> mEntries;   // +0x25BBC, destroyed at 0x80587034: the list
+    std::vector<DyeEntry> mEntries;   // +0x25BBC, destroyed at 0x80587034: the list
 };
 
 extern ShopColor* gShopColor;    // the instance, the name is descriptive

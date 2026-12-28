@@ -109,7 +109,7 @@ void Em205Ogre::LoopExecute() {
         FindHealCircle();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mInactive) {
         Update();
     }
     UpdateColliShapes();
@@ -118,10 +118,10 @@ void Em205Ogre::LoopExecute() {
 void Em205Ogre::Draw() { DrawRegister(); }
 
 int Em205Ogre::PreDamaged(AttackInfo& info) {
-    mUnk1510 = 0;
+    mIsSphere1Hit = 0;
     if (info.mDamageSphereNo == 1) {
         info.mFlags |= AttackInfo::FLAG_CRITICAL;
-        mUnk1510 = 1;
+        mIsSphere1Hit = 1;
     } else if (mActionMode == 9 && mAction.mState <= 1) {
         info.mForce *= 0.0f;
     }
@@ -133,7 +133,7 @@ void Em205Ogre::DamagedSub(AttackInfo& info) {
         SetActionMode(ACTION_MODE_DEAD);
         return;
     }
-    if (mUnk1510 != 0 || mActionMode != 9 || mAction.mState > 1) {
+    if (mIsSphere1Hit != 0 || mActionMode != 9 || mAction.mState > 1) {
         SetActionMode(6);
     }
     AlertByDamage(info);
@@ -287,7 +287,7 @@ void Em205Ogre::UpdateActionMode() {
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
             if (difference.GetSquareLength() < mAttackDistance * mAttackDistance) {
                 SetActionMode(9);
-            } else if (mGoToHealCircle == 0 && mAction.mUnk10_80) {
+            } else if (mGoToHealCircle == 0 && mAction.mIsEnd) {
                 SetActionMode(8);
             }
             UpdateAction();
@@ -305,7 +305,7 @@ void Em205Ogre::UpdateActionMode() {
                     if (mModel.GetNodeVisible("op_02_mask") == 0 && mAction.mTimer % 30 == 0 && rand() % 4 == 0) {
                         SetActionMode(10);
                     }
-                    if (mAction.mUnk10_80) {
+                    if (mAction.mIsEnd) {
                         SetActionMode(8);
                     }
                 }
@@ -314,13 +314,13 @@ void Em205Ogre::UpdateActionMode() {
             break;
         case 9:
         case 10:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(7);
             }
             UpdateAction();
             break;
         case 11:
-            if (mAction.mUnk10_80) {
+            if (mAction.mIsEnd) {
                 SetActionMode(7);
             }
             UpdateAction();
@@ -350,14 +350,14 @@ void Em205Ogre::UpdateAction() {
                 break;
             case 7:
                 if (mAction.mTimer > mWaitFrame) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             case 8:
             case 11: {
                 mAIData.mPointMove.Update();
                 if (mAIData.mPointMove.mIsStopped != 0) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 atn::Vector3 move = mAIData.mPointMove.mMoveVector;
                 distance = move.GetSquareLength();
@@ -437,10 +437,10 @@ void Em205Ogre::UpdateAction() {
                     }
                 } else if (!mModel.mMotionSets[0].mLoop) {
                     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                        mAction.mUnk10_80 = 1;
+                        mAction.mIsEnd = 1;
                     }
                 } else {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             }
@@ -466,12 +466,12 @@ void Em205Ogre::UpdateAction() {
                         BattleTask::instance_->Throw(this, skill, position, throwDirection, 0, 0, 0, 0.0f, 1.0f);
                     }
                 } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                    mAction.mUnk10_80 = 1;
+                    mAction.mIsEnd = 1;
                 }
                 break;
             }
             default:
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
                 break;
         }
     } else {

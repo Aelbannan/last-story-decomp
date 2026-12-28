@@ -19,7 +19,7 @@ private:
     atn::Vector3 mOffset;  // +0x08, shown as mStoneOffset of the owner
     atn::Vector3 mShake;   // +0x14, x and z: direction of the shake, y: frames that are left of it
     int mTimer;            // +0x20, frames until the end; shaking the lever takes 14 off
-    int mUnk24;            // +0x24
+    int mNoTimer;          // +0x24
 };
 
 // Vtable 0x8077DAF0.
@@ -38,7 +38,7 @@ public:
     virtual void Cancel();  // slot 5, 0x8018FAAC
 
 private:
-    int mUnk08;  // +0x08, not set by the constructor
+    int mUnk08;  // +0x08, not set by the constructor, never used
 };
 
 // Vtable 0x8077DA00.
@@ -57,8 +57,8 @@ public:
     virtual void Cancel();  // slot 5, 0x80190844
 
 private:
-    int mTeam;   // +0x08
-    int mUnk0C;  // +0x0C, selects condition 0x10000 instead of 0x100
+    int mTeam;        // +0x08
+    int mBetrayKind;  // +0x0C, selects condition 0x10000 instead of 0x100
 };
 
 // Vtable 0x8077D910.
@@ -70,8 +70,8 @@ public:
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x80190AB8
 
 private:
-    int mUnk08;  // +0x08
-    int mUnk0C;  // +0x0C
+    int mUnk08;  // +0x08, only set by the constructor
+    int mUnk0C;  // +0x0C, only set by the constructor
 };
 
 // Vtable 0x8077D898.
@@ -117,7 +117,7 @@ public:
 private:
     int mStep;     // +0x08, step: 0, 1
     float mTimer;  // +0x0C, timer, starts at 210
-    int mUnk10;    // +0x10
+    int mUnk10;    // +0x10, only set by the constructor
 };
 
 // Vtable 0x8077D6B8.

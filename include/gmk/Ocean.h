@@ -52,7 +52,7 @@ public:
 private:
     atn::Model mModel;         // +0xF4
     Wave mWaves[2][2];         // +0x4C4
-    unsigned char mUnk4F4[8];  // +0x4F4, unknown
+    unsigned char mUnk4F4[8];  // +0x4F4, never used
     float mWaveTime;           // +0x4FC
 };
 

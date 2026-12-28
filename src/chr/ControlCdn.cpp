@@ -23,7 +23,7 @@ static const float PIYO_TIME = 150;
 static const float PIYO_TIME_LONG = 450;
 
 ControlCdnStone::ControlCdnStone(CharaTask* owner, int a)
-    : ControlBase(owner), mOffset(0.0f, 0.0f, 0.0f), mUnk24(a) {
+    : ControlBase(owner), mOffset(0.0f, 0.0f, 0.0f), mNoTimer(a) {
     mOwner->mActionMode = CharaTask::ACTION_MODE_STONE;
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_STONE;
     mOwner->mStatus.SetCondition(CharaStatus::COND_STONE, 0);
@@ -81,13 +81,13 @@ int ControlCdnStone::Execute() {
         }
         mOwner->mStoneOffset = mOffset;
     }
-    if (mOwner->mType != CharaTask::TYPE_ENEMY || (mOwner->mUnk54C & 0x2000) != 0x2000) {
+    if (mOwner->mType != CharaTask::TYPE_ENEMY || (mOwner->mCharaFlags & 0x2000) != 0x2000) {
         mOwner->fn_8013CB68(0.0f, mOwner->mRotation, 1.0f, 0);
         if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
             return 1;
         }
     }
-    if (mUnk24 == 0) {
+    if (mNoTimer == 0) {
         mTimer--;
     }
     if (mTimer <= 0) {
@@ -170,9 +170,9 @@ ControlCdnRestoreParalyzed::ControlCdnRestoreParalyzed(CharaTask* owner) : Contr
 
 int ControlCdnRestoreParalyzed::Execute() { return 1; }
 
-ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlBase(owner), mTeam(team), mUnk0C(b) {
+ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlBase(owner), mTeam(team), mBetrayKind(b) {
     mOwner->mActionMode = CharaTask::ACTION_MODE_NORMAL;
-    if (mUnk0C != 0) {
+    if (mBetrayKind != 0) {
         mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_BETRAY_CHARM;
         if (mOwner->mType == CharaTask::TYPE_ENEMY && TownTask::instance_ == 0) {
             mOwner->mStatus.SetConditionWithTime(CharaStatus::COND_CHARM, 450, 0);
@@ -190,9 +190,9 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlB
     atn::Model& model = mOwner->mModel;
     model.mActiveSetNum = 1;
     model.mMotionSets[0].mWeight = 1.0f;
-    model.SetMotion(0, mUnk0C != 0 ? 0x72 : 0x40, 0.0f, 0, 0, 0.1f, 1);
+    model.SetMotion(0, mBetrayKind != 0 ? 0x72 : 0x40, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
-    if (mUnk0C != 0) {
+    if (mBetrayKind != 0) {
         BattleTask::instance_->PlayBetrayEfp2(&model, &model);
     } else {
         BattleTask::instance_->PlayBetrayEfp(&model, &model);
@@ -203,7 +203,7 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int b) : ControlB
 
 int ControlCdnBetray::Execute() {
     atn::Model& model = mOwner->mModel;
-    if (mUnk0C != 0) {
+    if (mBetrayKind != 0) {
         if ((mOwner->mStatus.mCondition & CharaStatus::COND_CHARM) != CharaStatus::COND_CHARM) {
             return 1;
         }
@@ -220,7 +220,7 @@ int ControlCdnBetray::Execute() {
         mOwner->ClearAiAction(0, 1, 1, 1);
         mOwner->mAIData.mTarget = 0;
         if (mOwner->mType == CharaTask::TYPE_PLAYER) {
-            mOwner->mBetrayTime = Config::instance_->mUnk068;
+            mOwner->mBetrayTime = Config::instance_->mBetrayTime;
         }
         mOwner->SetTeam(mTeam);
         return 1;
@@ -239,8 +239,8 @@ void ControlCdnBetray::Cancel() {
     if (mOwner != 0) {
         mOwner->ClearAiAction(0, 1, 1, 1);
         if (!mOwner->GetStatus()->CheckCondition(CharaStatus::COND_DEAD) &&
-            ((mUnk0C != 0 && mOwner->GetStatus()->CheckCondition(CharaStatus::COND_CHARM)) ||
-             (mUnk0C == 0 && mOwner->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)))) {
+            ((mBetrayKind != 0 && mOwner->GetStatus()->CheckCondition(CharaStatus::COND_CHARM)) ||
+             (mBetrayKind == 0 && mOwner->GetStatus()->CheckCondition(CharaStatus::COND_SHADE)))) {
             mOwner->mAIData.mTarget = 0;
             mOwner->SetTeam(mTeam);
         }

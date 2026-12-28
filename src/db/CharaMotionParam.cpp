@@ -75,22 +75,22 @@ void LoadCharaMotionParam() {
                 attack.mEnd[i] = atn::atof(csv.GetNextCell());
             }
             for (unsigned int i = 0; i < 4; i++) {
-                attack.mUnk28[i] = atoi(csv.GetNextCell());
+                attack.mHitEffectNos[i] = atoi(csv.GetNextCell());
             }
             for (unsigned int i = 0; i < 4; i++) {
                 const char* name = csv.GetNextCell();
                 if (strcmp(name, "") == 0) {
-                    attack.mUnk38[i] = -1;
+                    attack.mDamageMotionNos[i] = -1;
                 } else {
-                    attack.mUnk38[i] = db::GetMotionIdFromMotionName(name);
+                    attack.mDamageMotionNos[i] = db::GetMotionIdFromMotionName(name);
                 }
             }
             for (unsigned int i = 0; i < 4; i++) {
                 const char* name = csv.GetNextCell();
                 if (strcmp(name, "") == 0) {
-                    attack.mUnk48[i] = -1;
+                    attack.mDamageMotionNos2[i] = -1;
                 } else {
-                    attack.mUnk48[i] = db::GetMotionIdFromMotionName(name);
+                    attack.mDamageMotionNos2[i] = db::GetMotionIdFromMotionName(name);
                 }
             }
             attackIndex++;

@@ -42,7 +42,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
       mGuardBonusRate(0.0f),
       mAttackHit(0),
       mAttackHitTimer(0),
-      mUnk1598(0),
+      mCatchNext(0),
       mUnk159C(0),
       mAttackWaitTimer(0),
       mUnk15A4(0),
@@ -53,7 +53,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
       mAttackTest(0),
       mCurrentColMat(0),
       mDamagedCount(0),
-      mUnk17C0(0),
+      mSwapAttackNext(0),
       mStartWithHighJump(1) {
     mBoss = 1;
     mParamFile.LoadRequest("database/chara/special/db_enemy_jill.csv");
@@ -194,7 +194,7 @@ void EnemyJill::LoopExecute() {
                     if (GameTask::Order()->GetLocalFlag(event.mMissFlag) == 1) {
                         mColMatIndex = event.mColMatIndex;
                         StartColorChange();
-                        mUnk1598 = 1;
+                        mCatchNext = 1;
                     } else {
                         mStatus.mHP = mStatus.mBaseParam.mMaxHP * (0.05f + event.mHpRate);
                         if (mEventDamageSkill != 0) {
@@ -346,8 +346,8 @@ bool EnemyJill::StartAttackByDistance() {
     float distance = (mAIData.mTarget->GetPosition() - mPosition).GetLength();
     if (distance < 30.0f) {
         if (mAttackWaitTimer >= mWaitFrame) {
-            if (mUnk1598) {
-                mUnk1598 = 0;
+            if (mCatchNext) {
+                mCatchNext = 0;
                 StartCatch();
             } else if (rand() % 4 == 0) {
                 StartSpecialAttack();
@@ -594,7 +594,7 @@ void EnemyJill::UpdateWait() {
                     StartBackStep(mBackStepPosition, 0);
                 } else {
                     mAttackWaitTimer = mAttackWaitTimer > mWaitFrame + 1 ? mAttackWaitTimer : mWaitFrame + 1;
-                    mUnk17C0 = 1;
+                    mSwapAttackNext = 1;
                 }
                 mDamagedCount = 0;
             }
@@ -633,10 +633,10 @@ inline void EnemyJill::SetAttackHit() {
 inline void EnemyJill::StartNormalAttack() {
     TurnToTarget(1.0f);
     int kind = GetAttackBonus(0, this, mAIData.mTarget);
-    if (mUnk17C0 && mAIData.mTarget->CanSwap(this)) {
+    if (mSwapAttackNext && mAIData.mTarget->CanSwap(this)) {
         kind = 5;
     }
-    mUnk17C0 = 0;
+    mSwapAttackNext = 0;
     if (kind == 2) {
         StartMultiAttack(mNormalAttack, mAIData.mTarget->mPosition, 3.0f);
     } else if (kind == 5) {

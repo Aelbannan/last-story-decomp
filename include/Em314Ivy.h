@@ -61,7 +61,7 @@ public:
     atn::static_vector<const gs::MovePoint*, 32> mAppearPoints;  // +0x151C, points where it can appear (0x80310634)
     int mRandomPosition;           // +0x15A0, "RandomPosition"
     int mIsHit;                    // +0x15A4, it was hit (0x80311214)
-    int mUnk15A8;                  // +0x15A8 (0x80311C1C)
+    int mResetInBattle;            // +0x15A8, hidden before the battle; reset when it starts
     int mStrong;                   // +0x15AC, "Strong"
     EventFlag mCatchNotifyFlag;    // +0x15B0, "CatchNotifyFlag"
     int mDebugDisp;                // +0x15B8, debug label "DebugDisp"

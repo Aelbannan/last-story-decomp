@@ -23,9 +23,9 @@ namespace MP {
 class Popup : public atn::Task {
 public:
     static Popup* GetInstance() { return gPopup; }        // 0x804D640C, weak
-    // sizeof 0xC.
-    struct Unk5C {
-        Unk5C() : mItem(0), mSquareDistance(1e16f), mDirectionDot(0.0f) {}
+    // sizeof 0xC. The type name is descriptive.
+    struct Entry {
+        Entry() : mItem(0), mSquareDistance(1e16f), mDirectionDot(0.0f) {}
 
         gmk::DropItem* mItem;   // +0x00, 0x80501370
         float mSquareDistance;  // +0x04, 0x8050134C: square of the distance to the player
@@ -41,8 +41,8 @@ public:
     static Popup* SetTask(atn::Task* parent);
 
     atn::D2A_TaskGroup<atn::D2A_Task*, 4> mLayouts;  // +0x48, capacity checked at 0x8050139C
-    Unk5C mEntries[4];                               // +0x5C, elements of 0xC bytes
-    unsigned char mUnk8C[0x4];                       // +0x8C, unknown
+    Entry mEntries[4];                               // +0x5C, elements of 0xC bytes
+    unsigned char mUnk8C[0x4];                       // +0x8C, never used
 };
 
 }  // namespace MP

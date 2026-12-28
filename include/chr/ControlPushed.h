@@ -48,7 +48,7 @@ public:
 private:
     atn::Vector3 mDirection;      // +0x08, direction
     atn::Vector3 mStartPosition;  // +0x14, position at the start
-    atn::Vector3 mUnk20;          // +0x20, rotation at the start
+    atn::Vector3 mUnk20;          // +0x20, rotation at the start, never read
     int mStep;                    // +0x2C, step: 0 steps aside, 1 waits, 2 goes back
     float mTime;                  // +0x30, time
     CharaTask* mPassingChara;     // +0x34, the character that comes past

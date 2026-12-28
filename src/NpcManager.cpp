@@ -37,7 +37,7 @@ void NpcManager::CreateNpcs() {
             task->SetTaskPause(1);
             task->mIsTpc = 1;
             task->mScriptID = -i * 100;
-            task->mAIData.mUnkE0_8000 = 1;
+            task->mAIData.mIsAssigned = 1;
             npc = task;
         }
     }

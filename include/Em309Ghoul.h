@@ -62,20 +62,20 @@ public:
     void UpdateExplosionRows();  // 0x80304FC0, name descriptive: three rows of explosions
     void CreateMindows();  // 0x803057A8, name descriptive: debug menu
 
-    unsigned char mUnk14B0[0x14];   // +0x14B0, unknown
+    unsigned char mUnk14B0[0x14];   // +0x14B0, never used
     int mWallPointIds[2][2];        // +0x14C4, 0x802FCD8C, numbers of the points of mWallEnds
-    int mUnk14D4[6];                // +0x14D4, 0x802FCE3C, numbers 1101 to 1106
+    int mUnk14D4[6];                // +0x14D4, 0x802FCE3C, numbers 1101 to 1106; never read
     CharaTask* mTarget;             // +0x14EC, 0x802FC880
     int mActionState;               // +0x14F0, 0x802FC890
     int mActionTimer;               // +0x14F4, 0x802FC894
-    int mUnk14F8;                   // +0x14F8, 0x802FC898
+    int mMoveState;                 // +0x14F8, 0x802FC898: 0: stays at a point, 1: to one of the base points, 2: at the point
     float mDamageSum;               // +0x14FC, 0x802FC89C
     int mBase[3];                   // +0x1500, numbers of the points "base1=" to "base3=" (0x802FCBC4)
     const gs::WarpPoint* mBasePoints[3];     // +0x150C, their points (0x802FCC84)
     const gs::WarpPoint* mCurrentBasePoint;  // +0x1518, one of mBasePoints (0x802FD298)
-    int mUnk151C;                       // +0x151C, 0x802FC8A0
+    int mUnk151C;                       // +0x151C, 0x802FC8A0, never read
     int mStayTimer;                     // +0x1520, 0x802FC8A4
-    int mUnk1524;                       // +0x1524, 0x802FF708
+    int mWallCount;                     // +0x1524, 0x802FF708: frames that a wall is before the player
     atn::EfpFile mUc027aEfp;            // +0x1528, constructed at 0x802FC8A8
     atn::EfpFile mUc027cEfp;            // +0x1534, constructed at 0x802FC8B0
     atn::EfpFile mSk030aEfp;            // +0x1540, constructed at 0x802FC8B8
@@ -87,39 +87,39 @@ public:
     atn::EffFile mMb001cEff;            // +0x1588, constructed at 0x802FC8E8
     atn::EfpFile mBd001Efp;             // +0x1594, constructed at 0x802FC8F0
     atn::EfpFile mBs068Efp;             // +0x15A0, constructed at 0x802FC8F8
-    atn::SoundHandle mUnk15AC;          // +0x15AC, constructed at 0x802FC900
-    int mUnk15B0;                       // +0x15B0, 0x802FC924
+    atn::SoundHandle mUnk15AC;          // +0x15AC, constructed at 0x802FC900, never used
+    int mDeadEfpWait;                   // +0x15B0, 0x802FC924
     int mEffectGroup;                   // +0x15B4, 0x802FC914
-    bool mUnk15B8;                      // +0x15B8, 0x802FC930
-    int mUnk15BC;                       // +0x15BC, 0x802FC934
-    unsigned char mUnk15C0[0x4];        // +0x15C0, unknown
-    bool mUnk15C4;                      // +0x15C4, 0x802FC938
-    int mUnk15C8;                       // +0x15C8, 0x80300CFC
+    bool mExplosionRowsActive;          // +0x15B8, 0x802FC930
+    int mExplosionRowsTimer;            // +0x15BC, 0x802FC934
+    unsigned char mUnk15C0[0x4];        // +0x15C0, never used
+    bool mUnk15C4;                      // +0x15C4, 0x802FC938, never read
+    int mMode11Next;                    // +0x15C8, 0x80300CFC: mode 11 follows after the modes 10 and 12
     atn::Vector3 mRollRotation;         // +0x15CC, 0x802FE200
     atn::Vector3 mRollMove;             // +0x15D8, 0x80303594
-    int mUnk15E4;                       // +0x15E4, 0x802FC93C
-    unsigned char mUnk15E8[0x4];        // +0x15E8, unknown
-    int mUnk15EC;                       // +0x15EC, 0x802FC940
+    int mRollHitCount;                  // +0x15E4, 0x802FC93C: hits at the wall or turns while it rolls
+    unsigned char mUnk15E8[0x4];        // +0x15E8, never used
+    int mUnk15EC;                       // +0x15EC, 0x802FC940, never read
     int mAttackTimer;                   // +0x15F0, 0x802FC944
-    atn::Vector3 mUnk15F4;              // +0x15F4, 0x80303CD8
+    atn::Vector3 mHitRollMove;          // +0x15F4, 0x80303CD8: mRollMove after the last hit, only for the debug drawing
     const gs::WarpPoint* mCenterPoint;  // +0x1600, point 901 (0x802FCCF8)
     const gs::WarpPoint* mPoint1104;    // +0x1604, point 1104 (0x802FCEB8)
     atn::Vector3 mCenterPosition;       // +0x1608, 0x802FCD50
     GimmickCommon* mGimmick2058;        // +0x1614, gimmick 2058 (0x802FD2C0)
     atn::Vector3 mHitPosition;          // +0x1618, 0x80303CC0
-    int mUnk1624;                       // +0x1624, 0x802FC948
+    int mRollGoal;                      // +0x1624, 0x802FC948: 0: base point, 1: center, 2: target
     int mBaseIndex;                     // +0x1628, 0x802FC94C
-    unsigned char mUnk162C[0xC];        // +0x162C, unknown
+    unsigned char mUnk162C[0xC];        // +0x162C, never used
     atn::Vector2 mWallEnds[2][2];       // +0x1638, x and z of the ends of two walls (0x802FCDF8, 0x80304C10)
-    CharaTask* mUnk1658;                // +0x1658, 0x80304CC4
-    unsigned char mUnk165C[0xC];        // +0x165C, unknown
-    bool mUnk1668;                      // +0x1668, 0x802FC950
-    bool mUnk1669;                      // +0x1669, 0x802FC954
-    bool mUnk166A;                      // +0x166A, 0x802FC958
+    CharaTask* mUnk1658;                // +0x1658, 0x80304CC4, never read
+    unsigned char mUnk165C[0xC];        // +0x165C, never used
+    bool mNoMove;                       // +0x1668, 0x802FC950: always set
+    bool mUnk1669;                      // +0x1669, 0x802FC954, never read
+    bool mHideDebugCircle;              // +0x166A, 0x802FC958: always set
     CharaParam* mNormalParam;           // +0x166C, "em_dg010Boss" (0x802FCECC)
     CharaParam* mWeakParam;             // +0x1670, "em_dg010Boss_B" (0x802FCEE0)
     atn::LH_Xsca mCameraFiles[2];       // +0x1674, array built at 0x802FC95C
-    bool mUnk1684;                      // +0x1684, 0x802FE51C
+    bool mDeadKind;                     // +0x1684, 0x802FE51C: which of the two deaths and cameras
     float mCameraFrame;                 // +0x1688, 0x802FE528
     atn::MindowsScopePtr mMindows;      // +0x168C, destroyed at 0x802FCF98
     int mDebugDisp;                     // +0x1690, debug label "DebugDisp"
@@ -131,7 +131,7 @@ public:
     float mShakeGap;                    // +0x16A8, debug label "ShakeGap"
     float mShakeLength;                 // +0x16AC, debug label "ShakeLength"
     int mAllDirCharaNum;                // +0x16B0, debug label "AllDirCharaNum"
-    float mUnk16B4;                     // +0x16B4, 0x802FC9D8
+    float mUnk16B4;                     // +0x16B4, 0x802FC9D8, only set by the constructor
     float mAttackLenge;                 // +0x16B8, debug label "AttackLenge"
     float mDamageRollingSpeed;          // +0x16BC, debug label "DamageRollingSpeed"
     float mDamageRollingRot;            // +0x16C0, debug label "DamageRollingRot"
@@ -148,7 +148,7 @@ public:
     float mHeadSpeareRadius;            // +0x16EC, debug label "headSpeareRadius"
     float mHeadSpeareOfs;               // +0x16F0, debug label "headSpeareOfs"
     float mJumpTgtOfsetY;               // +0x16F4, debug label "JumpTgtOfsetY"
-    int mUnk16F8;                       // +0x16F8, 0x802FCA1C
+    int mWallCountMax;                  // +0x16F8, 0x802FCA1C
     // +0x16FC: tail padding or an unused member
 };
 

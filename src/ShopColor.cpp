@@ -187,7 +187,7 @@ void ShopColor::ParseFile(const char* text, unsigned int size) {
             mShopName = ::atoi(csv.GetNextCell());
             continue;
         }
-        Unk25BBC entry;
+        DyeEntry entry;
         entry.mItemId = atn::atoi(cell);
         if (db::GetItem(entry.mItemId) == 0) {
             continue;
@@ -279,7 +279,7 @@ void ShopColor::UpdateColorList() {
     mListTop = mTop;
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        Unk25BBC* entry = &mEntries[mListCursor];
+        DyeEntry* entry = &mEntries[mListCursor];
         int message = MakeColor(entry);
         if (message == 0) {
             const db::Item* item = db::GetItem(entry->mItemId);
@@ -301,7 +301,7 @@ void ShopColor::UpdateColorList() {
     }
 }
 
-int ShopColor::MakeColor(Unk25BBC* entry) {
+int ShopColor::MakeColor(DyeEntry* entry) {
     if (entry->mIsOwned != 0) {
         return 2;
     }
@@ -363,7 +363,7 @@ void ShopColor::DrawColorList() {
     }
 }
 
-void ShopColor::DrawMaterials(Unk25BBC* entry) {
+void ShopColor::DrawMaterials(DyeEntry* entry) {
     Inventory* inventory = Inventory::instance_;
     const db::Item* item = db::GetItem(entry->mItemId);
     if (item != 0) {

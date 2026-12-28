@@ -195,7 +195,7 @@ inline void Em204Mulue::NextTacklePoint() {
 }
 
 Em204Mulue::Em204Mulue(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mActionState(0), mMoveTime(600), mActionTimer(0), mUnk14C4(1),
+    : EnemyTask(parent, point->mCharaId), mActionState(0), mMoveTime(600), mActionTimer(0), mHalfHPState(1),
       mCatchDamage(0), mAttackCount(0), mDamageSum(0), mFirstTacklePointIndex(-1), mTacklePointIndex(-1),
       mSpinTackleHpRate(0.5f), mSpinTackleCount(0), mSpinTackleMax(0), mSpinCountSinceTackle(0), mSpinTackleInterval(0),
       mSpinTackleRound(0), mAttackType(0), mMoveDistMax(1.0e16f), mAfterSpinTimer(0), mTurnFrame(0.0f),
@@ -316,7 +316,7 @@ bool Em204Mulue::Query() {
         mStatus.mImmuneCondition |= CharaStatus::COND_POISON | CharaStatus::COND_SLOW | CharaStatus::COND_SLEEP |
                                     CharaStatus::COND_WEAK_SLOW | CharaStatus::COND_DIZZY | CharaStatus::COND_BETOBETO;
         mStatus.mImmuneCondition |= CharaStatus::COND_GATHERING_SLOW | CharaStatus::COND_STOP | CharaStatus::COND_SLIP;
-        mUnk54C |= 0x200;
+        mCharaFlags |= 0x200;
         if (mSpinPoint.size() != 0) {
             mHomePosition = mSpinPoint[0]->mPosition;
         }
@@ -469,10 +469,10 @@ void Em204Mulue::LoopExecute() {
                 }
                 break;
             case ACTION_MODE_THRUST:
-                mModel.SetMotionFrame(0, mUnk14B4->mModel.GetMotionFrame(0));
+                mModel.SetMotionFrame(0, mThrustPlayer->mModel.GetMotionFrame(0));
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) ||
-                    mUnk14B4->mCtrlMode != CONTROL_MODE_PROGRAM ||
-                    mUnk14B4->mCtrlModeSub != CTRL_SUB_THRUST) {
+                    mThrustPlayer->mCtrlMode != CONTROL_MODE_PROGRAM ||
+                    mThrustPlayer->mCtrlModeSub != CTRL_SUB_THRUST) {
                     StartStand();
                 }
                 break;
@@ -521,13 +521,13 @@ void Em204Mulue::LoopExecute() {
         if (difference.GetLength() < 50.0f && !player->mCrouch && !player->mHide &&
             (player->mCtrlMode != CONTROL_MODE_PROGRAM || player->mCtrlModeSub == CTRL_SUB_ATTACK)) {
             if (GameUI::instance_ != 0) {
-                GameUI::Unk764 help(6, 17);
+                GameUI::ButtonHelp help(6, 17);
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
                 player->StartThrustControl(this, atn::Vector3(0.0f, 24.0f, -20.0f));
-                mUnk14B4 = player;
+                mThrustPlayer = player;
                 StartThrust();
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {
@@ -588,8 +588,8 @@ void Em204Mulue::DamagedSub(AttackInfo& info) {
                 ResetAction();
             }
         }
-        if (mDamageSum >= mStatus.mBaseParam.mMaxHP / 2 && mUnk14C4 == 1) {
-            mUnk14C4 = 3;
+        if (mDamageSum >= mStatus.mBaseParam.mMaxHP / 2 && mHalfHPState == 1) {
+            mHalfHPState = 3;
             mAttackCount = 0;
         }
         if (mStatus.mHP <= 0.0f && (mActionMode == ACTION_MODE_DRAIN || mActionMode == ACTION_MODE_CATCH) &&
@@ -777,10 +777,10 @@ void Em204Mulue::UpdateTackle() {
         direction.Normalize();
         atn::DirectionToRotation(direction);
         if (distance < 10.0f) {
-            mUnk12A7_10 = 0;
+            mGuardStance = 0;
             ResetAction();
         } else {
-            mUnk12A7_10 = 1;
+            mGuardStance = 1;
             SetCapsuleEnable(0);
             atn::ColliList::GetInstance()->UpdateActives();
             fn_801426A4(distance, direction, mMoveSpeed * moveRate);
@@ -808,10 +808,10 @@ void Em204Mulue::UpdateBackTackle() {
         direction.Normalize();
         atn::DirectionToRotation(direction);
         if (distance < 10.0f) {
-            mUnk12A7_10 = 0;
+            mGuardStance = 0;
             ResetAction();
         } else {
-            mUnk12A7_10 = 1;
+            mGuardStance = 1;
             SetCapsuleEnable(0);
             atn::ColliList::GetInstance()->UpdateActives();
             fn_801426A4(distance, direction, mMoveSpeed * moveRate);
@@ -1110,7 +1110,7 @@ void Em204Mulue::UpdateSpinBack() {
 
 void Em204Mulue::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         SetCapsuleEnable(0);
         if (mDeadTime > 0) {

@@ -187,7 +187,7 @@ inline void D2AMpMenu::ReadRanking() {
                 list->getEntry(i)->mScore = entry.mScore;
                 atn::swprintf(list->getEntry(i)->mName, entry.mName);
                 list->getEntry(i)->mValid = 1;
-                list->getEntry(i)->mPlayer = entry.mUnk04;
+                list->getEntry(i)->mPlayer = entry.mPlayerId;
             } else {
                 list->getEntry(i)->mValid = 0;
             }
@@ -299,7 +299,7 @@ void D2AMpMenu::SetState(int state) {
             mCursor = cursor;
             break;
         case STATE_MATCH:
-            mUnkE0 = 1;
+            mIsFirstRequest = 1;
             gMenuCommonTask->SetTaskPause(0);
             gMenuCommonTask->Show();
             if (mPrevState == STATE_CONNECT) {
@@ -755,8 +755,8 @@ void D2AMpMenu::UpdateRankingWait() {
         }
     }
     if (mUnkDC == 0) {
-        mUnkDC = gManager2->RequestRanking(mTab, mUnkE0 != 0);
-        mUnkE0 = 0;
+        mUnkDC = gManager2->RequestRanking(mTab, mIsFirstRequest != 0);
+        mIsFirstRequest = 0;
         if (mUnkDC == 0) {
             SetState(STATE_RANKING);
             gManager2->SetState(STATE_RANK_SHOW);

@@ -82,7 +82,7 @@ private:
     bool mHasWall;                // +0x30, there is a wall to jump at
     bool mClimbWall;              // +0x31, the owner climbs the wall after the jump
     float mTime;                  // +0x34, time
-    float mUnk38;                 // +0x38
+    float mMotionLength;          // +0x38
 };
 
 }  // namespace chr

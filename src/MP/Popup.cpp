@@ -105,7 +105,7 @@ void Popup::LoopExecute() {
     mLayouts.FreezeTask();
 
     for (int i = 0; i < 4; i++) {
-        Unk5C& entry = mEntries[i];
+        Entry& entry = mEntries[i];
         if (entry.mItem == 0 || !entry.mItem->IsActive()) {
             continue;
         }

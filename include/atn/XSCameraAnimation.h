@@ -87,9 +87,9 @@ public:
     }
 
     float mLength;                       // +0x00: frames from the first to the last key
-    float mUnk04;                        // +0x04: the next three are read from the file
-    float mUnk08;                        // +0x08
-    float mUnk0C;                        // +0x0C
+    float mUnk04;                        // +0x04: the next three are read from the file; never read
+    float mUnk08;                        // +0x08, never read
+    float mUnk0C;                        // +0x0C, never read
     float mStartFrame;                   // +0x10: first frame
     float mEndFrame;                     // +0x14: last frame
     std::string mName;                   // +0x18

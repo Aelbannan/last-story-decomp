@@ -83,7 +83,7 @@ void LoadCharaParam() {
         sCharaParams[index].mShotMax = atoi(csv.GetNextCell());
         sCharaParams[index].mReloadTime = atoi(csv.GetNextCell());
         sCharaParams[index].mCriticalRate = atn::atof(csv.GetNextCell());
-        sCharaParams[index].mUnk1C = atn::atof(csv.GetNextCell());
+        sCharaParams[index].mGuardPower = atn::atof(csv.GetNextCell());
         sCharaParams[index].mPower = atoi(csv.GetNextCell());
         sCharaParams[index].mPowerResist = atoi(csv.GetNextCell());
         sCharaParams[index].mMoveSpeed = atn::atof(csv.GetNextCell());

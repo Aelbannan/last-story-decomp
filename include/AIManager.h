@@ -51,7 +51,7 @@ class AIManager : public atn::Task {
 public:
     // Element of mUnk6C, a struct without a destructor (0x8001486C). The size and the members are not known.
     struct Unk6C {
-        int mUnk00;
+        int mUnk00;  // never used
     };
 
     static AIManager* SetTask(atn::Task* parent);  // 0x800144FC; the name follows ChaseManager
@@ -84,7 +84,7 @@ public:
     // Nearest SkillEffect that acts on the character: its position and its radius. 0 without one.
     int FindNearestSkillEffect(const CharaTask* chara, atn::Vector3* position, float* radius);  // 0x80018240, name descriptive
 
-    AiTarget* FindTargetByChara(const CharaTask* chara);  // 0x80018394, name descriptive: entry of mUnkE0 that aims at the character
+    AiTarget* FindTargetByChara(const CharaTask* chara);  // 0x80018394, name descriptive: entry of mTargets that aims at the character
     void AddTarget(CharaTask* chara, CharaTask* target, const db::Skill* skill, int time);  // 0x800183E0, name descriptive
     void AddTarget(const AiTarget& target);  // 0x800184F4, name descriptive
     // Target of a character for a skill, 0 without one (0x800185B4, name descriptive).
@@ -109,16 +109,16 @@ public:
 
     // Inlined in 0x800F3EF4; the names are descriptive.
     int IsOffensiveWithTarget() const { return mOffensiveWithTarget; }
-    int GetTargetNum() const { return mUnkE0.size(); }
+    int GetTargetNum() const { return mTargets.size(); }
 
-    int mUnk48;                             // +0x48
-    int mUnk4C;                             // +0x4C
+    int mUnk48;                             // +0x48, only set by the constructor
+    int mUnk4C;                             // +0x4C, only set by the constructor
     int mDebugMode;                         // +0x50, on/off value of the debug menu
     int mDrawHate;                          // +0x54, on/off value of the debug menu
     int mDrawGlobalVar;                     // +0x58, shows mGlobalVar
-    atn::LH_Binary mUnk5C;                  // +0x5C
-    atn::LH_Binary mUnk64;                  // +0x64
-    std::vector<Unk6C> mUnk6C;              // +0x6C, a struct: numbers and pointers have one more base (std/vector.h)
+    atn::LH_Binary mUnk5C;                  // +0x5C, never used
+    atn::LH_Binary mUnk64;                  // +0x64, never used
+    std::vector<Unk6C> mUnk6C;              // +0x6C, a struct: numbers and pointers have one more base (std/vector.h); never used
     // The character that the debug window shows, for each kind the present one (0x80015000).
     int mDebugKind;                         // +0x78, kind: 0 "[TPC]", 1 "[Enemy]", 2 "[Friend]", 3 "[Player]", 4 "[NPC]"
     PlayerTask* mDebugPlayer;               // +0x7C, the player
@@ -130,8 +130,8 @@ public:
     float mStepTime;                        // +0x94, frame counter of the update groups
     int mStepNum;                           // +0x98, number of steps of this frame
     float mGlobalVar[16];                   // +0x9C, numbers of the scripts, "G01" to "G16", label "G%02d"
-    int mUnkDC;                             // +0xDC
-    atn::static_vector<AiTarget, 16> mUnkE0;   // +0xE0
+    int mUnkDC;                             // +0xDC, never read
+    atn::static_vector<AiTarget, 16> mTargets;  // +0xE0
     AiTarget mUnk424;                       // +0x424
     AiTarget mUnk458;                       // +0x458
     atn::static_vector<AiTarget, 16> mCharaTargets;  // +0x48C, targets that FindTarget has chosen, by owner

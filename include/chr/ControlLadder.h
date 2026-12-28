@@ -23,7 +23,7 @@ private:
     int mStep;                          // +0x2C, state: 0 start, 1 climbs, 2 end
     atn::Vector3 mMotionStartPosition;  // +0x30, start of the last motion
     atn::Vector3 mMotionGoalPosition;   // +0x3C, goal of the last motion
-    int mUnk48;                         // +0x48, the owner climbs up
+    int mUnk48;                         // +0x48, the owner climbs up, never read
     float mLeanOffset;                  // +0x4C, how far it leans aside for another player on the ladder
 };
 
@@ -37,7 +37,7 @@ private:
     atn::Vector3 mStartPosition;  // +0x08
     atn::Vector3 mGoalPosition;   // +0x14
     atn::Vector3 mDirection;      // +0x20
-    int mUnk2C;                   // +0x2C
+    int mUnk2C;                   // +0x2C, never read
 };
 
 // Vtable 0x807814B8.
@@ -47,8 +47,8 @@ public:
     virtual int Execute();  // slot 1, 0x801BBBDC
 
 private:
-    int mUnk08;                  // +0x08, counter
-    atn::Vector3 mUnk0C;         // +0x0C, not used
+    int mUnk08;                  // +0x08, counter, never read
+    atn::Vector3 mUnk0C;         // +0x0C, never used
     atn::Vector3 mGoalPosition;  // +0x18, goal
 };
 
@@ -59,10 +59,10 @@ public:
     virtual int Execute();  // slot 1, 0x801BBF84
 
 private:
-    atn::Vector3 mUnk08;         // +0x08
+    atn::Vector3 mUnk08;         // +0x08, only set by the constructor
     atn::Vector3 mGoalPosition;  // +0x14
     atn::Vector3 mDirection;     // +0x20
-    int mUnk2C;                  // +0x2C
+    int mUnk2C;                  // +0x2C, never read
     int mStep;                   // +0x30
 };
 

@@ -70,7 +70,7 @@ private:
 public:
     unsigned char mOwnerPlayerId;  // +0x29C, player that has it, 0xFF for none (0x804EF0F4)
     int mPendingMessage;           // +0x2A0, number of the message that waits for its answer (0x804EB938)
-    unsigned char mUnk2A4[0x4];    // +0x2A4
+    unsigned char mUnk2A4[0x4];    // +0x2A4, never used
 };
 
 }  // namespace gmk

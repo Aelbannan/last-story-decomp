@@ -104,7 +104,7 @@ protected:
     unsigned int mFlags;                 // +0x38 (root init = 0x52; high half 0xDEAD = delete requested)
     unsigned int mChildCount;            // +0x3C
     int mDeleteDelay;                    // +0x40, set to 1 by a delete request (0x800D2338), destroyed at 0
-    void (*mUnk44)(Task* task);          // +0x44, called instead of the virtual destructor when set (0x800D2398)
+    void (*mDeleteFunc)(Task* task);     // +0x44, called instead of the virtual destructor when set (0x800D2398)
 };
 
 } // namespace atn

@@ -130,7 +130,7 @@ TacView::TacView(atn::Task* parent)
       mLineMode(0),
       mUnk1594(0),
       mIsMoved(0),
-      mUnk15A8(0),
+      mCameraMoveRest(0),
       mAreaChara(0),
       mUnk15D4(false) {
     mLayout.mSelect = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_command_select.d2a", 0);
@@ -238,7 +238,7 @@ void TacView::LoopExecute() {
         if (mStepWaitFrame <= 0) {
             if (mArea.mKind == 1) {
                 BattleCharaTask* chara = mTarget.mChara;
-                mUnk15A8 = 1;
+                mCameraMoveRest = 1;
                 if (mAreaChara != chara) {
                     mAreaChara = chara;
                     mLastCameraPosition = camera.mBirdViewTarget;
@@ -259,7 +259,7 @@ void TacView::LoopExecute() {
         }
         return;
     }
-    GameUI::Unk764 help;
+    GameUI::ButtonHelp help;
     if (GameUI::instance_ != 0) {
         GameUI::instance_->mButtonRHelp = help;
     }
@@ -332,7 +332,7 @@ void TacView::LoopExecute() {
         }
     } else if (mMode == 1) {
         camera.ControlBirdView();
-        if (mIsMoved == 0 && (mLastCameraPosition - camera.mBirdViewTarget).GetLengthXZ() > 2.0f && !IsUnk15A8()) {
+        if (mIsMoved == 0 && (mLastCameraPosition - camera.mBirdViewTarget).GetLengthXZ() > 2.0f && !IsAreaCameraMoving()) {
             mIsMoved = 1;
         }
         GameCamera::Param param = camera.mBirdViewParam;
@@ -402,7 +402,7 @@ void TacView::LoopExecute() {
             atn::Vector3 position = camera.mBirdViewTarget;
             BattleCharaTask::NextActionCommand command(6);
             command.mPosition = position;
-            if (!mArea.mUnk14) {
+            if (!mArea.mIsFixed) {
                 PlayerTask* player = PlayerManager::instance_->GetCharaTop();
                 command.mPosition.y = player->mPosition.y;
                 player->mNextAction = command;
@@ -437,7 +437,7 @@ void TacView::LoopExecute() {
             }
             mLastCameraPosition = camera.mBirdViewTarget;
         } else if (Config::instance_->mKeyInput.Press(1)) {
-            if (!mArea.mUnk14) {
+            if (!mArea.mIsFixed) {
                 Close();
                 GameTask::Order()->mChargeEnabled = 0;
             } else {
@@ -450,7 +450,7 @@ void TacView::LoopExecute() {
             }
         }
     } else if (mMode == 5) {
-        GameUI::Unk764 help(6, 12);
+        GameUI::ButtonHelp help(6, 12);
         if (GameTask::Order() != 0 && GameTask::Order()->IsBattle()) {
             help.mGimmickAction = 13;
         }
@@ -464,7 +464,7 @@ void TacView::LoopExecute() {
             UpdateActiveCommands(0);
             int hasCommand = 0;
             for (unsigned int i = 0; i < mCommands.size(); i++) {
-                UnkF0& command = mCommands[i];
+                Command& command = mCommands[i];
                 if (command.mChara != 0 && command.mDirection >= 0) {
                     hasCommand = 1;
                     if (command.mKinds[command.mDirection] == 8 && command.mChara->MoveToMagicCircle(0) && command.mChara->IsUnkE()) {
@@ -473,7 +473,7 @@ void TacView::LoopExecute() {
                     if (command.mChara->IsUnkE() && command.mChara->mNextAction.mCommand != 0) {
                         command.mChara->ResetToDropDown();
                     }
-                    if (command.mUnk94 != 0 && SkillEffectManager::instance_ != 0) {
+                    if (command.mCanStart != 0 && SkillEffectManager::instance_ != 0) {
                         for (int j = 0; j < 4; j++) {
                             if (command.mKinds[j] == 4 && command.mSkills[j] != 0) {
                                 SkillEffectManager::GetInstance()->Stop(command.mChara, command.mSkills[j]);
@@ -543,7 +543,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     } else {
         mCommand.mLastAiTarget.Clear();
     }
-    mCommand.mUnk94 = 1;
+    mCommand.mCanStart = 1;
 
     BattleCharaTask* owner = mCommand.mChara;
     CharaTask* target = mCommand.mTarget;
@@ -618,7 +618,7 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
         } else if (no == 2) {
             AiTarget* aiTarget = AIManager::Instance() != 0 ? AIManager::Instance()->FindTarget(owner, 0) : 0;
             if (aiTarget != 0 && aiTarget->mSkill != 0 && aiTarget->mSkill->mId == 20413) {
-                mCommand.mUnk94 = 0;
+                mCommand.mCanStart = 0;
             }
         } else if (no == 3) {
             AIManager::Instance()->AddTarget(owner, target, skill, 0);
@@ -630,60 +630,60 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
     if (skill == 0) {
         return;
     }
-    if (mCommand.mUnk94 != 0) {
+    if (mCommand.mCanStart != 0) {
         StartCommandMotion(owner, kind);
     }
     owner->mStatus.SetPlayerSkills();
-    if (skill->mEffect.mUnk5C > 0) {
-        if (db::GetSkill(skill->mEffect.mUnk5C)->mUnk02 == 7) {
-            Unk15D8 area;
+    if (skill->mEffect.mNextSkillId > 0) {
+        if (db::GetSkill(skill->mEffect.mNextSkillId)->mLaunchKind == 7) {
+            Area area;
             area.mKind = 1;
             area.mPosition = chara->mPosition;
             area.mRadius = 100.0f;
-            area.mUnk14 = true;
+            area.mIsFixed = true;
             mArea = area;
         }
     } else if (owner->mType == CharaTask::TYPE_PLAYER) {
         switch (skill->mId) {
             case 6024:
             case 6033: {
-                Unk15D8 area;
+                Area area;
                 area.mKind = 1;
                 area.mPosition = chara->mPosition;
                 area.mRadius = skill->mEffect.mRadius;
-                area.mUnk14 = true;
+                area.mIsFixed = true;
                 mArea = area;
                 break;
             }
             case 6042:
             case 6043:
             case 6044: {
-                Unk15D8 area;
+                Area area;
                 area.mKind = 1;
                 area.mPosition = chara->mPosition;
                 area.mRadius = skill->mEffect.mRadius;
-                area.mUnk14 = true;
-                area.mUnk15 = true;
+                area.mIsFixed = true;
+                area.mIsWide = true;
                 mArea = area;
                 break;
             }
             case 20411:
             case 6025: {
-                Unk15D8 area;
+                Area area;
                 area.mKind = 1;
                 area.mPosition = chara->mPosition;
                 area.mRadius = skill->mEffect.mRadius;
-                area.mUnk14 = true;
+                area.mIsFixed = true;
                 mArea = area;
                 break;
             }
         }
     } else if (skill->mId == 20411 || skill->mId == 6025) {
-        Unk15D8 area;
+        Area area;
         area.mKind = 1;
         area.mPosition = chara->mPosition;
         area.mRadius = skill->mEffect.mRadius;
-        area.mUnk14 = true;
+        area.mIsFixed = true;
         mArea = area;
     } else if (IsAttackMagic(skill) || skill->mId == 6024 || skill->mId == 6033) {
         if (chara->mType != CharaTask::TYPE_ENEMY) {
@@ -695,11 +695,11 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
                 }
             }
             if (enemyNum > 0) {
-                Unk15D8 area;
+                Area area;
                 area.mKind = 2;
                 area.mPosition = atn::constant::VEC3_ZERO;
                 area.mRadius = 0.0f;
-                area.mUnk14 = true;
+                area.mIsFixed = true;
                 mArea = area;
             }
         }
@@ -716,7 +716,7 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
                 chara->SetAiTargetParam(9104);
             } else if (kind == 9) {
                 chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
-            } else if (chara->mUnk12AA_02) {
+            } else if (chara->mSwallowed) {
                 chara->SetAiTargetParam(10217);
             } else {
                 chara->SetAiTargetParam(9103);
@@ -737,7 +737,7 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
                 chara->SetAiTargetParam(9104);
             } else if (kind == 9) {
                 chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
-            } else if (chara->mUnk12AA_02) {
+            } else if (chara->mSwallowed) {
                 chara->SetAiTargetParam(10217);
             } else {
                 chara->SetAiTargetParam(9103);
@@ -748,7 +748,7 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
                 chara->SetAiTargetParam(9001);
             } else if (kind == 9) {
                 chara->SetAiTargetParam(rand() % 2 == 0 ? 10213 : 10214);
-            } else if (chara->mUnk12AA_02) {
+            } else if (chara->mSwallowed) {
                 chara->SetAiTargetParam(10217);
             } else {
                 chara->SetAiTargetParam(9103);
@@ -837,7 +837,7 @@ int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
 
 void TacView::fn_805AA4CC(SkillEffect* effect) {
     CharaTask* chara = effect->mTarget;
-    chara->mUnk12A9_01 = 0;
+    chara->mProvoking = 0;
     chara->RemoveBufferedSkill(effect->mSkill, chara);
 }
 
@@ -851,7 +851,7 @@ void TacView::Open() {
     mStepWaitFrame = 0;
     mCharaIndex = 0;
     mIsMoved = 0;
-    mUnk15A8 = 1;
+    mCameraMoveRest = 1;
     mLastCameraPosition = GameTask::instance_->mCamera.mBirdViewTarget;
     mAreaChara = 0;
     mCommands.clear();
@@ -909,7 +909,7 @@ void TacView::MoveToLastCameraPosition(atn::Vector3& position) {
             move *= 2.0f;
         }
     } else {
-        mUnk15A8--;
+        mCameraMoveRest--;
     }
     position += move;
 }
@@ -917,7 +917,7 @@ void TacView::MoveToLastCameraPosition(atn::Vector3& position) {
 void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& move, int isLimited, int isForced) {
     if (mMode == 0 || mMode == 4) {
         if (SetConfig::instance_->mTacviewHint != 0 && isLimited != 0 && GameUI::instance_->mInfo.mIsShown == 0) {
-            Unk48 target;
+            Target target;
             float nearest = 1e16f;
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             for (unsigned int i = 0; SkillEffectManager::instance_->GetEffect(i) != 0; i++) {
@@ -973,7 +973,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                         target.GetSkillEffect()->mOwner->mType == CharaTask::TYPE_ENEMY) {
                         skill = db::GetSkill(3007);
                     }
-                    if (skill->mUnk02 == 4 || skill->mUnk02 == 0) {
+                    if (skill->mLaunchKind == 4 || skill->mLaunchKind == 0) {
                         skill = 0;
                     }
                 }
@@ -995,7 +995,7 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
         if (mSelectWaitFrame > 0) {
             mSelectWaitFrame--;
         }
-        Unk48 current = mTarget;
+        Target current = mTarget;
         if ((move.GetSquareLength() > 0.0f && mSelectWaitFrame <= 0) || isForced != 0) {
             atn::Vector3 direction = move;
             if (direction.GetSquareLength() < 0.09f) {
@@ -1009,14 +1009,14 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                 return;
             }
             if (!current.IsValid()) {
-                UnkA8C* targets[8];
+                TargetNode* targets[8];
                 memset(targets, 0, sizeof(targets));
                 float lengths[8];
                 for (int j = 0; j < 8; j++) {
                     lengths[j] = 1e16f;
                 }
                 for (unsigned int i = 0; i < mTargets.size(); i++) {
-                    UnkA8C& target = mTargets[i];
+                    TargetNode& target = mTargets[i];
                     if (target.mType == 2) {
                         continue;
                     }
@@ -1041,11 +1041,11 @@ void TacView::SelectTarget(const atn::Vector3& position, const atn::Vector3& mov
                 }
             } else {
                 for (unsigned int i = 0; i < mTargets.size(); i++) {
-                    UnkA8C& target = mTargets[i];
+                    TargetNode& target = mTargets[i];
                     if (target == current) {
                         int sectors[3] = {sector, (sector + 1) % 8, sector > 0 ? sector - 1 : 7};
                         for (int j = 0; j < 3; j++) {
-                            UnkA8C* next = target.mNext[sectors[j]];
+                            TargetNode* next = target.mNext[sectors[j]];
                             if (next == 0) {
                                 continue;
                             }
@@ -1111,7 +1111,7 @@ void TacView::ListTargets(int mode) {
                 (!chara->GetStatus()->CheckCondition(CharaStatus::COND_STONE) || chara->GetStoneTime()) &&
                 (leader == 0 || leader->GetAIData()->mAreaID <= 0 || chara->GetAIData()->mAreaID <= 0 ||
                  leader->GetAIData()->mAreaID == chara->GetAIData()->mAreaID)) {
-                UnkA8C target;
+                TargetNode target;
                 target.SetChara(chara);
                 mTargets.push_back(target);
             }
@@ -1120,20 +1120,20 @@ void TacView::ListTargets(int mode) {
         for (EnemyTask* enemy = EnemyManager::Order() != 0 ? EnemyManager::Order()->GetCharaTop() : 0; enemy != 0;
              enemy = enemy->GetNext()) {
             if (enemy->IsUnkD() && !enemy->IsUnkJ() && enemy->GetAIData()->mBattleMode != 0 && enemy->GetSpecialType() != 41) {
-                UnkA8C target;
+                TargetNode target;
                 target.SetChara(enemy);
                 mTargets.push_back(target);
             }
         }
     }
     for (unsigned int i = 0; i < mTargets.size(); i++) {
-        UnkA8C& target = mTargets[i];
+        TargetNode& target = mTargets[i];
         float lengths[8];
         for (int j = 0; j < 8; j++) {
             lengths[j] = 1e16f;
         }
         for (unsigned int j = 0; j < mTargets.size(); j++) {
-            UnkA8C& other = mTargets[j];
+            TargetNode& other = mTargets[j];
             if (j == i || !other.IsValid()) {
                 continue;
             }
@@ -1389,7 +1389,7 @@ void TacView::UpdateLayouts() {
             int hp = chara->mStatus.mHP;
             float rate = chara->mStatus.mHP / chara->mStatus.mBaseParam.mMaxHP;
             int life = chara->mStatus.mLife;
-            int count = chara->mStatus.GetUnk300();
+            int count = chara->mStatus.GetFreeDeathNum();
             mLayout.mSelect->SetVInt("nowHP", hp, 0);
             mLayout.mSelect->GetVars().SetVariableFloat("hpRate", rate);
             if (rate < 0.3f) {
@@ -1492,7 +1492,7 @@ void TacView::AddCommand(const CharaTask* chara, const db::Skill* skill) {
         return;
     }
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
-        Unk1600& entry = mActiveCommands[i];
+        ActiveCommand& entry = mActiveCommands[i];
         if (entry.mChara == chara && entry.mFlags != 0) {
             entry.mSkill = skill;
             if ((entry.mFlags & 2) == 2) {
@@ -1502,12 +1502,12 @@ void TacView::AddCommand(const CharaTask* chara, const db::Skill* skill) {
             return;
         }
     }
-    mActiveCommands.push_back(Unk1600(chara, skill, 1));
+    mActiveCommands.push_back(ActiveCommand(chara, skill, 1));
 }
 
 bool TacView::HasCommand(const CharaTask* chara, const db::Skill* skill, int state) const {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
-        const Unk1600& entry = mActiveCommands[i];
+        const ActiveCommand& entry = mActiveCommands[i];
         if (entry.mChara == chara && (skill == 0 || entry.mSkill == skill)) {
             if (state != 0 && entry.mFlags <= 1) {
                 return true;
@@ -1522,7 +1522,7 @@ bool TacView::HasCommand(const CharaTask* chara, const db::Skill* skill, int sta
 
 const db::Skill* TacView::GetCommandSkill(const CharaTask* chara) const {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
-        const Unk1600& entry = mActiveCommands[i];
+        const ActiveCommand& entry = mActiveCommands[i];
         if (entry.mChara == chara && entry.mFlags <= 1) {
             return entry.mSkill;
         }
@@ -1532,7 +1532,7 @@ const db::Skill* TacView::GetCommandSkill(const CharaTask* chara) const {
 
 void TacView::NotifySkillStart(CharaTask* chara, const db::Skill* skill) {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
-        Unk1600& entry = mActiveCommands[i];
+        ActiveCommand& entry = mActiveCommands[i];
         if (entry.mChara == chara && entry.mSkill == skill && (entry.mFlags & 2) != 2) {
             entry.mFlags = 0;
             entry.mFlags |= 2;
@@ -1542,13 +1542,13 @@ void TacView::NotifySkillStart(CharaTask* chara, const db::Skill* skill) {
 
 void TacView::UpdateActiveCommands(const CharaTask* chara) {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
-        Unk1600& entry = mActiveCommands[i];
+        ActiveCommand& entry = mActiveCommands[i];
         if (chara != 0 && entry.mChara != chara) {
             continue;
         }
         if ((entry.mFlags & 1) == 1) {
             for (unsigned int j = 0; j < mActiveCommands.size(); j++) {
-                Unk1600& other = mActiveCommands[j];
+                ActiveCommand& other = mActiveCommands[j];
                 if (other.mChara == entry.mChara && other.mFlags == 0) {
                     other.mSkill = entry.mSkill;
                     entry.mFlags |= 4;
@@ -1559,14 +1559,14 @@ void TacView::UpdateActiveCommands(const CharaTask* chara) {
             entry.mFlags |= 4;
         }
     }
-    for (Unk1600* it = mActiveCommands.begin(); it != mActiveCommands.end();) {
+    for (ActiveCommand* it = mActiveCommands.begin(); it != mActiveCommands.end();) {
         if ((it->mFlags & 4) == 4) {
             mActiveCommands.erase(it);
         } else {
             it++;
         }
     }
-    for (Unk1600* it = mActiveCommands.begin(); it != mActiveCommands.end(); it++) {
+    for (ActiveCommand* it = mActiveCommands.begin(); it != mActiveCommands.end(); it++) {
         if (it->mFlags != 0) {
             it->mFlags = 0;
         }
@@ -1575,7 +1575,7 @@ void TacView::UpdateActiveCommands(const CharaTask* chara) {
 
 void TacView::RemoveActiveCommands(const CharaTask* chara) {
     for (unsigned int i = 0; i < mActiveCommands.size(); i++) {
-        Unk1600& entry = mActiveCommands[i];
+        ActiveCommand& entry = mActiveCommands[i];
         if (chara != 0 && entry.mChara != chara) {
             continue;
         }
@@ -1583,7 +1583,7 @@ void TacView::RemoveActiveCommands(const CharaTask* chara) {
             entry.mFlags |= 4;
         }
     }
-    for (Unk1600* it = mActiveCommands.begin(); it != mActiveCommands.end();) {
+    for (ActiveCommand* it = mActiveCommands.begin(); it != mActiveCommands.end();) {
         if ((it->mFlags & 4) == 4) {
             mActiveCommands.erase(it);
         } else {
@@ -1594,7 +1594,7 @@ void TacView::RemoveActiveCommands(const CharaTask* chara) {
 
 void TacView::SetAreaTarget(SkillEffect* effect) {
     if (effect != 0) {
-        const Unk48& current = mArea.GetTarget();
+        const Target& current = mArea.GetTarget();
         if (!current.IsValid() || (current.mType == 1 && current.mSkillEffect != effect)) {
             if (effect->mOwner->mType == CharaTask::TYPE_ENEMY) {
                 PlayTacViewSe(8, 1.0f);
@@ -1612,7 +1612,7 @@ void TacView::SetAreaTarget(SkillEffect* effect) {
     }
 }
 
-atn::Vector3 TacView::Unk48::GetPosition() const {
+atn::Vector3 TacView::Target::GetPosition() const {
     if (mType == 0) {
         return mChara->GetCapsuleCenter();
     }
@@ -1622,7 +1622,7 @@ atn::Vector3 TacView::Unk48::GetPosition() const {
     return atn::constant::VEC3_ZERO;
 }
 
-void TacView::UnkF0::Init() {
+void TacView::Command::Init() {
     mChara = 0;
     mTarget = 0;
     mCurrentDirection = 1;
@@ -1638,5 +1638,5 @@ void TacView::UnkF0::Init() {
         mCanSelect[i] = true;
         mIconOn[i] = -1;
     }
-    mUnk94 = 0;
+    mCanStart = 0;
 }

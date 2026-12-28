@@ -84,7 +84,7 @@ public:
 
     // Weak functions in the game, names unknown.
     void SetNextAction(const NextActionCommand& command) { mNextAction = command; }  // 0x801511C4
-    void SetUnk14A8_04(int a) { mUnk14A8_04 = a; }                                   // 0x800EC1F4
+    void SetShowHateLine(int a) { mShowHateLine = a; }                               // 0x800EC1F4
     int GetSpecialType() const { return mSpecialType; }                                      // 0x800F7FB4
     const atn::Vector3& GetHateLinePosition() const {                                         // 0x800F7FBC
         return mUseHateLinePosition ? mHateLinePosition : mColliCapsule.GetEnd();
@@ -92,7 +92,7 @@ public:
     float GetInfoDistanceRate() const { return mInfoDistanceRate; }      // 0x803D717C, weak
     void SetUnk14A8_02(int a) { mUnk14A8_02 = a; }     // inlined in 0x804DE888, whose registers need it
     int GetUnk14A8_02() const { return mUnk14A8_02; }  // 0x802A409C
-    void SetUnk1454(int a) { mUnk1454 = a; }                                         // 0x80339F74
+    void SetTargetMode(int a) { mTargetMode = a; }                                   // 0x80339F74
     float GetHateLineRadius() const { return mUseHateLinePosition ? mHateLineRadius : mCollisionRadius; }            // 0x800F7FF8
     float GetInfoOffsetY() const { return mInfoOffsetY; }  // inlined in 0x803E5200
 
@@ -139,36 +139,36 @@ public:
     // The names of the members are descriptive, except where the comment gives a text of the game.
     int mNextAttackTime;                   // +0x1424, timer
     CharaTask* mAttractChara;              // +0x1428, stored by 0x800E2FE0, read by 0x800E7F04
-    int mUnk142C;                          // +0x142C, set to 0 by the constructor, no other access seen
+    int mUnk142C;                          // +0x142C, set to 0 by the constructor, only cleared
     int mAttractHateWait;                  // +0x1430, timer, starts at Config mCoolDownFrame
     int mDeadTime;                         // +0x1434, frames until the end after SetDead (30)
     GimmickCommon* mGimmick;               // +0x1438, from GimmickCommon::SetTask, deleted by the destructor
-    int mUnk143C;                          // +0x143C, counter
+    int mHideSideWait;                     // +0x143C, frames until it may look out of the wall again
     CharaTask* mLastTarget;                // +0x1440, last target found by 0x800E7214
     atn::Vector3 mNextAttackPosition;      // +0x1444, not set by the constructor (0x800E589C)
     int mReviveTime;                       // +0x1450, counter
-    int mUnk1454;                          // +0x1454, initially 1
+    int mTargetMode;                       // +0x1454, 1: BattleTask chooses mTarget, 3: it comes from the network, 0: not at all
     float mInfoDistanceRate;               // +0x1458, initially 1.0
     int mSkillPackNo;                      // +0x145C, index in CharaStatus::mSkillPacks
-    int mUnk1460;                          // +0x1460
+    int mUnk1460;                          // +0x1460, only cleared
     const gs::WarpPoint* mMagicPoint;  // +0x1464, option "magicPointId=" of the scene point (0x800EC204)
-    int mUnk1468;                          // +0x1468, not set by the constructor and no access seen; type unknown
+    int mUnk1468;                          // +0x1468, never used
     int mSpecialType;                      // +0x146C, id
     NextActionCommand mNextAction;         // +0x1470
     atn::Vector3 mHateLinePosition;        // +0x148C, starts as the start of mColliCapsule
     float mHateLineRadius;                 // +0x1498, starts as the radius of mColliCapsule
     float mInfoOffsetY;                    // +0x149C
-    int mUnk14A0;                          // +0x14A0, counted down every frame
+    int mHideEndWait;                      // +0x14A0, frames without an event action after it left the wall
     int mTouchHelpWait;                    // +0x14A4, timer
     unsigned int mUseHateLinePosition : 1;  // +0x14A8, use mHateLinePosition and mHateLineRadius; set by QuadrupedTask (0x80566458)
     unsigned int mHasNextAttack : 1;
     unsigned int mAttackGuarded : 1;
-    unsigned int mUnk14A8_10 : 1;          // the constructor leaves this bit alone; no access seen
-    unsigned int mUnk14A8_08 : 1;
-    unsigned int mUnk14A8_04 : 1;          // initially 1
+    unsigned int mUnk14A8_10 : 1;          // never used
+    unsigned int mUnk14A8_08 : 1;  // never read
+    unsigned int mShowHateLine : 1;        // read by CanDrawHateLine
     unsigned int mUnk14A8_02 : 1;
-    unsigned int mUnk14A8_01 : 1;          // set by Query: type 2 and mSpecialType is 0
-    unsigned int mUnk14A9_FF : 24;         // no access seen
+    unsigned int mUseAttackedSpecial : 1;  // read by GetAttackedSpecialType; set by Query: type 2 and mSpecialType is 0
+    unsigned int mUnk14A9_FF : 24;         // never used
 };
 
 #endif  // BATTLE_CHARA_TASK_H

@@ -164,7 +164,7 @@ inline void Em203GreaterDaemonRed::MoveHeight() {
 
 Em203GreaterDaemonRed::Em203GreaterDaemonRed(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14BC(0), mSkillListNo(0),
-      mNextAirAction(2), mLvDown(0), mLevelOfsBefore(0), mLevelOfsAfter(0), mSkillListIndex(0), mUnk1520(0),
+      mNextAirAction(2), mLvDown(0), mLevelOfsBefore(0), mLevelOfsAfter(0), mSkillListIndex(0), mAirActionWait(0),
       mCameraActive(0), mHoverRate(0.0f), mNearestHoverPoint(0), mNextHoverPoint(0), mCenterPoint(0.0f, 0.0f, 0.0f),
       mUnk157C(0), mBreathTimer(0), mBreathActive(0), mChargeTimer(0), mThunderBoltTimer(0), mGroundTimer(0),
       mUnk1600(0), mUnk1604(0), mUnk1608(0), mUnk160C(0), mSpecialAttacker(0), mDeathStartPosition(0.0f, 0.0f, 0.0f),
@@ -203,7 +203,7 @@ Em203GreaterDaemonRed::Em203GreaterDaemonRed(atn::Task* parent, const gs::NpcSet
 Em203GreaterDaemonRed::~Em203GreaterDaemonRed() {}
 
 bool Em203GreaterDaemonRed::Query() {
-    if (!IsLoading() && !mParamFile.IsLoading() && !mUnk15BC.IsLoading() && !mUnk15C8.IsLoading() &&
+    if (!IsLoading() && !mParamFile.IsLoading() && !mLaserChargeEfp.IsLoading() && !mLaserEfp.IsLoading() &&
         !mMb005cEfp.IsLoading() && !mBs049eEfp.IsLoading()) {
         SetTurnRate(1.0f);
         mStatus.mImmuneCondition |= CharaStatus::COND_STONE | CharaStatus::COND_PARALYSIS | CharaStatus::COND_SHADE;
@@ -327,9 +327,9 @@ bool Em203GreaterDaemonRed::Query() {
         }
         const gs::WarpPoint* point = scene != 0 ? scene->FindPoint(600) : 0;
         if (point != 0) {
-            mUnk1654 = point->mPosition;
+            mPoint600Position = point->mPosition;
         } else {
-            mUnk1654.Set(0.0f, 0.0f, 0.0f);
+            mPoint600Position.Set(0.0f, 0.0f, 0.0f);
         }
         UpdateBodyColli();
         return true;
@@ -369,7 +369,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
                             1.0f);
         }
     }
-    mUnk1520--;
+    mAirActionWait--;
     if (mBreathActive != 0 && UpdateBreathBullet() != 0) {
         mBreathActive = 0;
         mBreathTimer = 0;
@@ -475,7 +475,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
         default:
             TurnToTarget();
             MoveHeight();
-            if (mUnk1520 <= 0) {
+            if (mAirActionWait <= 0) {
                 SelectAirAction();
             }
             break;
@@ -831,7 +831,7 @@ void Em203GreaterDaemonRed::UpdateFlare() {
             atn::Vector3 direction(target - position);
             direction.GetNormalize();
             mStatus.mBaseParam.mSpread = 7.0f;
-            mUnk12CC = 0.0f;
+            mSpreadReduction = 0.0f;
             BattleTask::instance_->Throw(this, mChargeSkill, position, direction, 0, 0x100, 0, 0.0f, 1.0f);
         }
     }
@@ -864,7 +864,7 @@ void Em203GreaterDaemonRed::UpdateLaser() {
             }
         } else if (mModel.GetMotionFrame(0) >= 32.0f && mModel.GetMotionFrame(0) < 33.0f) {
             atn::eff::nbEffGroup(this, 1002);
-            atn::EffectManager::instance_->PlayEfp(mUnk15BC, &mModel, atn::Vector3(0.0f, 0.0f, 30.0f), atn::constant::VEC3_ZERO, 2.0f);
+            atn::EffectManager::instance_->PlayEfp(mLaserChargeEfp, &mModel, atn::Vector3(0.0f, 0.0f, 30.0f), atn::constant::VEC3_ZERO, 2.0f);
         } else if (mModel.GetMotionFrame(0) >= 47.0f && mModel.GetMotionFrame(0) < 48.0f) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
@@ -872,7 +872,7 @@ void Em203GreaterDaemonRed::UpdateLaser() {
             BattleTask::instance_->AddLogMessage(text);
             atn::EffectManager::instance_->GroupClear(this, 1002, 1);
             atn::eff::nbEffGroup(this, 1002);
-            atn::EffectManager::instance_->PlayEfp(mUnk15C8, &mModel, 1.0f);
+            atn::EffectManager::instance_->PlayEfp(mLaserEfp, &mModel, 1.0f);
             ShootLasers();
             for (int i = 0; i < 32; i++) {
                 SkillEffect* effect = SkillEffectManager::instance_->GetEffect(i);

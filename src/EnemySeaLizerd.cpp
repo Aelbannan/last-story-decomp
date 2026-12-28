@@ -42,8 +42,8 @@ bool EnemySeaLizerd::Query() {
     if (EnemyTask::Query()) {
         ReadParameter();
         mThrowTimer = mThrowWaitTime / 2;
-        mUnk14A8_01 = 1;
-        mUnk54C |= 0x400;
+        mUseAttackedSpecial = 1;
+        mCharaFlags |= 0x400;
         mStatus.mImmuneCondition |= CharaStatus::COND_SILENCE;
         return true;
     }

@@ -80,7 +80,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
       mTitleNo(titleNo), mIsLogoBgmStarted(0), mQueryStep(0), mState(0), mLastState(0), mCursorIndex(0), mMenuIndex(0), mNoSaveData(1), mFadeColor(0),
       mFreeCamera(0), mCameraPos(13.7977f, 19.7862f, 33.8753f), mCameraTarget(-73.4619f, 21.8608f, -115.7171f),
       mUnk334(-17.5f, -3.0f, -47.0f), mCameraAngle(atn::math::DegreeToRadian(60.0f)), mAspectOfs(0.22f), mLoadBackground(0), mSaveBackground(0), mButtonHoldFrame(0),
-      mUnkBB0(0) {
+      mShowTitleText(0) {
     mGimmicks.clear();
     mIsAreaChange = 0;
     mAreaIndex = 0;
@@ -115,7 +115,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int titleNo)
     mDamageEff = mLogoDamageEff;
     mCurrentDamageEff = &mLogoDamageEff;
 
-    if (Config::instance_->mUnk15C != 0) {
+    if (Config::instance_->mIsChristmas != 0) {
         mStopTime = 60;
     } else {
         mStopTime = 0;
@@ -179,7 +179,7 @@ bool NewTitleTask::Query() {
             info->fn_803CE448();
             if (!info->IsBroken() && Config::instance_ != 0) {
                 Config::instance_->mSaveTutorialShown = info->mFlags & 1;
-                Config::instance_->mSaveSlot = info->mUnk08;
+                Config::instance_->mSaveSlot = info->mSaveSlot;
             }
             // The title changes with the progress of the last game.
             if (mTitleNo == -1) {
@@ -318,7 +318,7 @@ bool NewTitleTask::Query() {
             folder->AddFloat("AspectOfs", &mAspectOfs, 0.0f, 100.0f, 0.01f, 0, 0);
 
             for (unsigned int i = 0; i < mGimmicks.size(); i++) {
-                Unk2D0& change = mGimmicks[i];
+                GimmickState& change = mGimmicks[i];
                 GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mId, change.mNo);
                 if (gimmick != 0) {
                     gimmick->SetGimmickState(change.mTitleState);
@@ -434,7 +434,7 @@ void NewTitleTask::SetState(int state) {
             mTitleCursor->SetTimerStep(0.0f);
             mFrame = 0;
             for (unsigned int i = 0; i < mGimmicks.size(); i++) {
-                Unk2D0& change = mGimmicks[i];
+                GimmickState& change = mGimmicks[i];
                 GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mId, change.mNo);
                 if (gimmick != 0) {
                     gimmick->SetGimmickState(change.mTitleState);
@@ -450,7 +450,7 @@ void NewTitleTask::SetState(int state) {
             mCursorIndex = 0;
             mMenuIndex = 0;
             for (unsigned int i = 0; i < mGimmicks.size(); i++) {
-                Unk2D0& change = mGimmicks[i];
+                GimmickState& change = mGimmicks[i];
                 GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mId, change.mNo);
                 if (gimmick != 0 && change.mMenuState != 0) {
                     gmk::ScriptParam param(change.mMenuState);
@@ -519,16 +519,16 @@ void NewTitleTask::LoopExecute() {
     mTitleCursor->FreezeTask();
 
     if (Config::instance_->mIsDemo != 0) {
-        if (mUnkBB0 != 0) {
+        if (mShowTitleText != 0) {
             if (--mButtonHoldFrame <= 0) {
                 mButtonHoldFrame = 0;
-                mUnkBB0 = 0;
+                mShowTitleText = 0;
             }
         } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_14) &&
                    atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_12) &&
                    atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_13)) {
             if (++mButtonHoldFrame > 30) {
-                mUnkBB0 = 1;
+                mShowTitleText = 1;
             }
         } else {
             mButtonHoldFrame = 0;
@@ -1092,7 +1092,7 @@ void NewTitleTask::LoopExecute() {
                         GameTask::StageSelectData data;
                         data.mEnable = 1;
                         data.mOption = GameTask::Option(2, 4, 1, 101000, -1, 1);
-                        data.mOption.mUnk18 = 1;
+                        data.mOption.mNoStartEquipment = 1;
                         GameTask::stageSelectData_ = data;
                         Sequence::Order()->SetNextSequence("Game");
                         break;
@@ -1160,7 +1160,7 @@ void NewTitleTask::SetButtonUv() {
 void NewTitleTask::Draw() {
     atn::DrawHelper* helper = atn::DrawHelper::instance_;
     if (helper != 0) {
-        if (mUnkBB0 != 0 && mState == STATE_LOGO) {
+        if (mShowTitleText != 0 && mState == STATE_LOGO) {
             atn::DrawHelper::instance_->DrawFont(439.0f, 60.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
                                                  0xFF000000, true, 1, 0.0f, false);
             atn::DrawHelper::instance_->DrawFont(440.0f, 59.0f, -1000.0f, 16.0f, 16.0f, Config::instance_->mTitleText.c_str(),
@@ -1296,13 +1296,13 @@ void NewTitleTask::ParseTitleParam() {
             sprintf(mMapFilename, "data/map/%s", name);
         } else if (strcmp(cell, "BGM") == 0) {
             const char* name = csv.GetNextCell();
-            if (Config::instance_->mUnk15C != 0) {
+            if (Config::instance_->mIsChristmas != 0) {
                 name = "BGM_EXTR004_WHAM";
             }
             mTitleBgm.Load(name, 0);
         } else if (strcmp(cell, "UI") == 0) {
             const char* name = strtok(csv.GetNextCell(), "\n");
-            if (Config::instance_->mUnk15C != 0) {
+            if (Config::instance_->mIsChristmas != 0) {
                 name = "title_logo_ch.d2a";
             }
             sprintf(mUiFilename, "/data/d2anime/%s", name);
@@ -1312,7 +1312,7 @@ void NewTitleTask::ParseTitleParam() {
         } else if (strcmp(cell, "Gimmick") == 0) {
             const char* name = csv.GetNextCell();
             if (strncmp(name, "gm", 2) == 0) {
-                Unk2D0 change;
+                GimmickState change;
                 change.mId = atn::atoi(name + 2) * 1000 + atn::atoi(name + 6);
                 change.mNo = atn::atoi(name + 10);
                 change.mTitleState = atn::atoi(csv.GetNextCell());
@@ -1320,7 +1320,7 @@ void NewTitleTask::ParseTitleParam() {
                 mGimmicks.push_back(change);
             }
         } else if (strcmp(cell, "MapArea") == 0) {
-            Unk2E4 area;
+            AreaChange area;
             area.mIndex = atn::atoi(csv.GetNextCell());
             area.mSpeed = atn::atof(csv.GetNextCell());
             mMapArea.push_back(area);
@@ -1329,7 +1329,7 @@ void NewTitleTask::ParseTitleParam() {
     mTitleParamFile.Release();
 }
 
-void NewTitleTask::Unk6EC::Save() {
+void NewTitleTask::MapSettings::Save() {
     mScene = *atn::RenderManager::instance_->GetMainScene();
     mShadow = atn::RenderConfig::Order()->mShadow;
     mClearColor = atn::RenderConfig::instance_->GetClearColor();
@@ -1344,7 +1344,7 @@ void NewTitleTask::Unk6EC::Save() {
     }
 }
 
-void NewTitleTask::Unk6EC::Restore() {
+void NewTitleTask::MapSettings::Restore() {
     *atn::RenderManager::instance_->GetMainScene() = mScene;
     atn::RenderConfig::instance_->SetClearColor(mClearColor);
     atn::RenderConfig::instance_->SetDof(mDof);

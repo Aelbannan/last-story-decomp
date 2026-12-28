@@ -30,7 +30,7 @@ void SkillBase::ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* tex
     mType = atoi(csv.GetNextCell());
     mUnk10 = atoi(csv.GetNextCell());
     mConditionRate = atoi(csv.GetNextCell());
-    mUnk02 = atoi(csv.GetNextCell());
+    mLaunchKind = atoi(csv.GetNextCell());
     mEffect.mDamage = atoi(csv.GetNextCell());
     mEffect.mDamageRand = atoi(csv.GetNextCell());
     mEffect.mMagicDamage = atoi(csv.GetNextCell());
@@ -91,13 +91,13 @@ void SkillBase::ReadParam(atn::Csv& csv, int version, char* buffer, wchar_t* tex
     csv.GetNextCell();
     mFlags = atoi(csv.GetNextCell());
     mEffectId = atoi(csv.GetNextCell());
-    mEffect.mUnk10 = atoi(csv.GetNextCell());
+    mEffect.mLifeOrLevelNum = atoi(csv.GetNextCell());
 }
 
 SkillBase::SkillBase() {
     mKind = 2;
     mType = 12;
-    mUnk02 = 10;
+    mLaunchKind = 10;
     mConditionRate = 100;
     mId = 0;
     mUnk10 = 0;
@@ -110,7 +110,7 @@ SkillBase::SkillBase() {
     mEffect.mDamageRand = 0;
     mEffect.mMagicDamage = 0;
     mEffect.mMagicDamageRand = 0;
-    mEffect.mUnk10 = 0;
+    mEffect.mLifeOrLevelNum = 0;
     mEffect.mAtkRate = 1.0f;
     mEffect.mMAtkRate = 1.0f;
     mEffect.mDefRate = 1.0f;
@@ -129,7 +129,7 @@ SkillBase::SkillBase() {
     mEffect.mTargetType = 6;
     mEffect.mInterval = 0;
     mEffect.mSubSkillId = 0;
-    mEffect.mUnk5C = 0;
+    mEffect.mNextSkillId = 0;
     memset(mAttributes, 0, sizeof(mAttributes));
     mCondition.mFlags = 0;
     mCondition.mTime = 0;

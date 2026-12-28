@@ -152,7 +152,7 @@ void Chain::UpdateNodes() {
     atn::Matrix3x4 mtx = *mChara->GetModel()->GetNodeMatrix(mCharaNode);
     mtx.Translate(0.75f, 0.0f, -0.85f);
     mEndPosition = mtx.GetTranslation();
-    mUnk33C = 1.0f;
+    mLengthRate = 1.0f;
 
     atn::Vector3 pos0;
     pos0 = mPosition;
@@ -187,7 +187,7 @@ void Chain::SimulateNodes() {
     }
 
     for (i = 0; i < mNodeNum; i++) {
-        mNodes[i].mVelocity.y -= mGravity * mUnk33C;
+        mNodes[i].mVelocity.y -= mGravity * mLengthRate;
         nodes[i].mPosition += mNodes[i].mVelocity;
     }
 
@@ -201,7 +201,7 @@ void Chain::SimulateNodes() {
             atn::Vector3 diff;
             diff = n1->mPosition - n0->mPosition;
             float len = diff.GetLength();
-            float delta = 0.9f * (n0->mLength * mUnk33C - len);
+            float delta = 0.9f * (n0->mLength * mLengthRate - len);
             diff.Normalize();
             diff *= delta;
             n0->mPosition -= diff;

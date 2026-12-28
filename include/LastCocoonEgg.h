@@ -99,7 +99,7 @@ private:
     CharaTask* mTarget;             // +0x14B8: 0, target
     int mActionState;               // +0x14BC: 0, state of the current action
     int mActionTimer;               // +0x14C0: 0, counter of the current action
-    int mUnk14C4;                   // +0x14C4: 0
+    int mUnk14C4;                   // +0x14C4: 0, only set by the constructor
     int mFloatTimer;                // +0x14C8: 0, counter of the movement up and down
     int mIsFloating;                // +0x14CC: 1, does it move up and down
     float mModelScale;              // +0x14D0: 1, scale
@@ -123,20 +123,20 @@ private:
     atn::EfpFile mBs039aEfp;        // +0x1928: ef_bs039a.efp
     atn::EfpFile mBs039dEfp;        // +0x1934: ef_bs039d.efp
     atn::EfpFile mBs039eEfp;        // +0x1940: ef_bs039e.efp
-    int mUnk194C;                   // +0x194C: 2, number of times that action 6 was started
+    int mAction6Count;              // +0x194C: 2, number of times that action 6 was started
     atn::EfpFile mBs040aEfp;        // +0x1950: ef_bs040a.efp
     atn::EfpFile mBs040cEfp;        // +0x195C: ef_bs040c.efp
     atn::Vector3 mExplodePosition;  // +0x1968: position of the explosion
     atn::Vector3 mExplodeRotation;  // +0x1974: rotation of the explosion
     int mShieldBroken;              // +0x1980: 0, is the shield broken
-    int mUnk1984;                   // +0x1984: 0
+    int mUnk1984;                   // +0x1984: 0, only set by the constructor
     atn::EfpFile mBs034cEfp;        // +0x1988: ef_bs034c.efp
     atn::EffFile mBs034b01Eff;      // +0x1994: ef_bs034b_01.eff
     std::vector<PlayerState> mPlayerStates;  // +0x19A0
     DrainEffect mDrainEffects[32];      // +0x19AC
     atn::EfpFile mBs045aEfp;            // +0x252C: ef_bs045a.efp
     atn::EfpFile mBs045eEfp;            // +0x2538: ef_bs045e.efp
-    int mUnk2544;                       // +0x2544
+    int mUnk2544;                       // +0x2544, never used
     GameCamera::Shake mShake;           // +0x2548
     int mScreenEffectIndex;             // +0x2558: 0, index in mScreenEffects
     float mScreenEffectRate;            // +0x255C: 0.1

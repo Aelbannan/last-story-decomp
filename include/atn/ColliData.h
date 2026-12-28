@@ -56,7 +56,7 @@ struct ColliNode {
     float mScale[3];         // +0x2C
     ColliNode* mChild;       // +0x38
     ColliNode* mNext;        // +0x3C
-    int mUnk40[4];           // +0x40
+    int mUnk40[4];           // +0x40, never used
     float mBoxMin[3];        // +0x50
     float mBoxMax[3];        // +0x5C
 };
@@ -68,7 +68,7 @@ struct ColliObjectData {
 
 struct ColliTreeItem {
     ColliTransform* mTransform;  // +0x00
-    unsigned int mUnk04;         // +0x04
+    unsigned int mUnk04;         // +0x04, never used
     ColliTriangle mTriangle;     // +0x08
 };
 

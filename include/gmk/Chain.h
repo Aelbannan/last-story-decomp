@@ -57,9 +57,9 @@ private:
     boost::scoped_array<Node> mModelNodes;  // +0x330, owned, mNodeNum elements (0x8043C238)
     int mNodeNum;                     // +0x334
     float mTotalLength;               // +0x338
-    float mUnk33C;                    // +0x33C
+    float mLengthRate;                // +0x33C
     float mGravity;                   // +0x340, 0.98
-    unsigned char mUnk344[4];         // +0x344, unknown
+    unsigned char mUnk344[4];         // +0x344, never used
 };
 
 }  // namespace gmk

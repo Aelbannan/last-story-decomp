@@ -435,7 +435,7 @@ void Em101LittleZesya::UpdateRecover() {
 void Em101LittleZesya::UpdateLightSword() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) > 60.0f) {
-            mUnk12CC = 1.0f;
+            mSpreadReduction = 1.0f;
             atn::Vector3 position = mModel.GetNodeMatrix("hips")->GetTranslation();
             ShootLightSwords();
             mActionState = 1;

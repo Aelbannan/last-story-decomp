@@ -198,7 +198,7 @@ ControlWallSlash::ControlWallSlash(CharaTask* owner, const atn::Vector3& target,
     model->SetMotionSpeed(0, 1.0f);
     atn::Vector3 direction(mTargetPosition.x - mStartPosition.x, 0.0f, mTargetPosition.z - mStartPosition.z);
     mOwner->SetRotation(atn::GetRotationFromDirection(direction));
-    mUnk08 = mStartPosition;
+    mPosition = mStartPosition;
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
         GameVoice::instance_->PlayBattleVoice(mOwner, 0x20, 0, 1.0f, 10.0f);
     }
@@ -216,10 +216,10 @@ int ControlWallSlash::Execute() {
         mTimer -= atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
         float rate = MAX(0.0f, mTimer / 26.0f);
         atn::Vector3 position(atn::Lerp(mTargetPosition, mStartPosition, rate));
-        mUnk08 = position;
+        mPosition = position;
         float height = MAX(0.0f, MIN(1.0f, (5.0f * 0.16f - 5.0f * (rate - 0.4f) * (rate - 0.4f)) / 0.64f));
         position.y += 30.0f * height;
-        mUnk08.y += 15.0f * height;
+        mPosition.y += 15.0f * height;
         mOwner->SetPosition(position);
         if (mHitDone == 0 && mTimer <= 0.0f) {
             mHitDone = 1;
@@ -261,7 +261,7 @@ int ControlWallSlash::IsAttackingFrame() const {
 }
 
 atn::Vector3 ControlWallSlash::GetPosition() const {
-    return mUnk08;
+    return mPosition;
 }
 
 void ControlWallSlash::Cancel() {

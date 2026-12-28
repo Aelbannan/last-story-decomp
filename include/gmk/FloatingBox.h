@@ -39,8 +39,8 @@ private:
     float mAmplitude;                          // +0x84C
     float mWaveAngle;                          // +0x850
     atn::static_vector<CharaTask*, 8> mRidingCharas;  // +0x854
-    float mUnk878;                             // +0x878
-    unsigned char mUnk87C[4];                  // +0x87C, unknown
+    float mHasMindows;                         // +0x878
+    unsigned char mUnk87C[4];                  // +0x87C, never used
 };
 
 }  // namespace gmk

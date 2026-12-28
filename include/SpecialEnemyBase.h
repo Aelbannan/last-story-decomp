@@ -34,27 +34,27 @@ public:
         void Clear() {
             mState = 0;
             mTimer = 0;
-            mUnk08 = 0;
+            mNextMode = 0;
             mHitId = 0;
-            mUnk10_80 = 0;
+            mIsEnd = 0;
             mEnableControlMotion = 0;
-            mUnk10_20 = 0;
-            mUnk10_10 = 0;
+            mIgnoreDamage = 0;
+            mNoForce = 0;
             mNoKnockBack = 1;
-            mUnk14 = 0;
+            mBreathTimer = 0;
         }
 
         int mState;                             // +0x00
         int mTimer;                             // +0x04
-        int mUnk08;                             // +0x08
+        int mNextMode;                          // +0x08
         int mHitId;                             // +0x0C, hit id returned by GetHitId
-        unsigned int mUnk10_80 : 1;             // +0x10, unknown
+        unsigned int mIsEnd : 1;                // +0x10, the action is over
         unsigned int mEnableControlMotion : 1;  //        ControlMotion runs only while it is set
-        unsigned int mUnk10_20 : 1;             //        unknown
-        unsigned int mUnk10_10 : 1;             //        PreDamaged returns false
+        unsigned int mIgnoreDamage : 1;         // PreDamaged returns false
+        unsigned int mNoForce : 1;              // PreDamaged clears the force of the attack
         unsigned int mNoKnockBack : 1;          //        PreDamaged clears the knock back vector of the attack
-        unsigned int mUnk10_07 : 27;            //        unknown
-        int mUnk14;                             // +0x14
+        unsigned int mUnk10_07 : 27;            // never used
+        int mBreathTimer;                       // +0x14, only used by Em312DarkServant
     };
 
     // sizeof 0x08, written by slot 66 and read by slot 67. The name is descriptive.

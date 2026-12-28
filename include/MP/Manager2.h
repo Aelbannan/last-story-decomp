@@ -99,40 +99,40 @@ struct PendingMessage {
 
     PendingMessage() : mState(WAIT) {}
 
-    int mUsed;               // +0x00
-    int mState;              // +0x04
-    int mTime;               // +0x08, frames that are left
-    int mUnk0C[2];           // +0x0C
-    unsigned char mPlayer;   // +0x14
-    unsigned char mSequence; // +0x15
+    int mUsed;                // +0x00
+    int mState;               // +0x04
+    int mTime;                // +0x08, frames that are left
+    int mValues[2];           // +0x0C
+    unsigned char mPlayer;    // +0x14
+    unsigned char mSequence;  // +0x15
 };
 
 // Rules of a match, sizeof 0x5C.
 // Member names without a source in their comment are descriptive.
 struct MatchRule {
     MatchRule()
-        : mStage(10), mPlayStage(0), mTimeLimit(300), mScoreLimit(50), mRandom(0), mHostId(-1), mUnk5A0(6), mUnk5A8(0),
-          mIsDecided(0), mUseHealer(1), mUnk5B4(0) {
+        : mStage(10), mPlayStage(0), mTimeLimit(300), mScoreLimit(50), mRandom(0), mHostId(-1), mUnk5A0(6), mLifeRule(0),
+          mIsDecided(0), mUseHealer(1), mCharaRule(0) {
         memset(mStartPoints, 0, sizeof(mStartPoints));
         memset(mItemIndices, 0, sizeof(mItemIndices));
         mComPlayerMax = 0;
     }
 
     // The numbers in the names are the offsets in Manager2.
-    int mStage;             // +0x00
-    int mPlayStage;         // +0x04
-    int mTimeLimit;         // +0x08, "Time limit" in seconds, -1 for none
-    int mScoreLimit;        // +0x0C, "Score limit"
-    int mStartPoints[8];    // +0x10
-    int mItemIndices[3];    // +0x30
-    int mRandom;            // +0x3C
-    int mHostId;            // +0x40
-    int mUnk5A0;            // +0x44
-    int mComPlayerMax;      // +0x48
-    int mUnk5A8;            // +0x4C, its last byte shows the levels on the screen (0x803D022C)
-    int mIsDecided;         // +0x50
-    int mUseHealer;         // +0x54
-    unsigned char mUnk5B4;  // +0x58, flags (0x804C08DC)
+    int mStage;                // +0x00
+    int mPlayStage;            // +0x04
+    int mTimeLimit;            // +0x08, "Time limit" in seconds, -1 for none
+    int mScoreLimit;           // +0x0C, "Score limit"
+    int mStartPoints[8];       // +0x10
+    int mItemIndices[3];       // +0x30
+    int mRandom;               // +0x3C
+    int mHostId;               // +0x40
+    int mUnk5A0;               // +0x44
+    int mComPlayerMax;         // +0x48
+    int mLifeRule;             // +0x4C, 1 to 5: 5 to 1 lives, 0: no limit; its last byte shows the levels on the screen (0x803D022C)
+    int mIsDecided;            // +0x50
+    int mUseHealer;            // +0x54
+    unsigned char mCharaRule;  // +0x58, flags (0x804C08DC): 4 only warriors, 8 only wizards
 };
 
 typedef atn::net::Ranking Ranking;
@@ -156,15 +156,15 @@ struct StateMachine {
 
 // The part of Equip that is sent with the message 0x1009, sizeof 0x4C.
 struct EquipBase {
-    EquipBase() : mNumber(-1), mUnk04_8000(0), mOptions(-1) {}
+    EquipBase() : mNumber(-1), mHasColors(0), mOptions(-1) {}
 
     int mNumber;                      // +0x00, EquipParam::mNumber, or -1
-    unsigned short mUnk04_8000 : 1;   // +0x04, has it colours
-    unsigned short mUnk04_4000 : 1;
-    unsigned short mUnk04_3FC0 : 8;
-    unsigned short mUnk04_003F : 6;
+    unsigned short mHasColors : 1;    // +0x04, has it colours
+    unsigned short mIsHidden : 1;
+    unsigned short mArmorEffect : 8;
+    unsigned short mUnk04_003F : 6;  // never used
     unsigned int mOptions;            // +0x08, for CostumeEditParam::mOptions (0x80564FA8)
-    Inventory::ColorSet mUnk0C;        // +0x0C
+    Inventory::ColorSet mColors;       // +0x0C
 };
 
 // Message 0x1009 (0x804D8914): one piece of the equipment.
@@ -203,26 +203,26 @@ struct PlayerEquip {
 struct PlayerStatus {
     PlayerStatus() { memset(this, 0, sizeof(*this)); }
 
-    int mUnk00;       // +0x00
-    int mUnk04;       // +0x04
-    float mUnk08;     // +0x08
-    float mUnk0C;     // +0x0C
-    float mUnk10;     // +0x10
-    float mUnk14;     // +0x14
-    float mUnk18;     // +0x18
-    float mUnk1C;     // +0x1C
-    int mUnk20;       // +0x20
-    int mUnk24[16];   // +0x24
-    int mUnk64[6];    // +0x64
+    int mUnk00;       // +0x00, never used
+    int mUnk04;       // +0x04, never used
+    float mUnk08;     // +0x08, never used
+    float mUnk0C;     // +0x0C, never used
+    float mUnk10;     // +0x10, never used
+    float mUnk14;     // +0x14, never used
+    float mUnk18;     // +0x18, never used
+    float mUnk1C;     // +0x1C, never used
+    int mUnk20;       // +0x20, never used
+    int mUnk24[16];   // +0x24, never used
+    int mUnk64[6];    // +0x64, never used
 };
 
 // sizeof 0x1C
 struct PlayerSetting {
     int mChara;     // +0x00, number of the character
-    int mUnk04[2];  // +0x04
-    int mUnk0C;     // +0x0C
-    int mUnk10[2];  // +0x10
-    int mUnk18;     // +0x18
+    int mUnk04[2];  // +0x04, never used
+    int mUnk0C;     // +0x0C, never used
+    int mUnk10[2];  // +0x10, never used
+    int mUnk18;     // +0x18, never used
 };
 
 // A number that only changes during a match.
@@ -243,20 +243,20 @@ union PlayerFlags {
     unsigned int mValue;
     struct {
         unsigned int mValid : 1;
-        unsigned int mUnk0D0_40000000 : 1;
-        unsigned int mUnk0D0_20000000 : 1;
+        unsigned int mUnk0D0_40000000 : 1;  // never used
+        unsigned int mUnk0D0_20000000 : 1;  // never used
         unsigned int mReady : 1;
         unsigned int mLoaded : 1;
         unsigned int mPlayEnd : 1;
         unsigned int mTeam : 4;
-        unsigned int mUnk0D0_003FC000 : 8;
-        unsigned int mUnk0D0_00002000 : 1;
-        unsigned int mUnk0D0_00001000 : 1;
-        unsigned int mUnk0D0_00000C00 : 2;
+        unsigned int mUnk0D0_003FC000 : 8;  // never used
+        unsigned int mUnk0D0_00002000 : 1;  // never used
+        unsigned int mUnk0D0_00001000 : 1;  // never used
+        unsigned int mLobbyState : 2;
         unsigned int mMapVote : 4;    // map wanted by the player (0x804BED2C)
         unsigned int mMapNumber : 4;  // map chosen by the host (0x804C2610)
-        unsigned int mUnk0D0_00000002 : 1;
-        unsigned int mUnk0D0_00000001 : 1;
+        unsigned int mIsStartLocked : 1;
+        unsigned int mUnk0D0_00000001 : 1;  // never used
     };
 };
 
@@ -265,7 +265,7 @@ struct CharaSlot {
     CharaSlot() : mChara(0) {}
 
     CharaTask* mChara;     // +0x00
-    db::CharaIdTable mUnk004;  // +0x04
+    db::CharaIdTable mIdTable;  // +0x04
     PlayerStatus mStatus;  // +0x34
 };
 
@@ -285,7 +285,7 @@ struct PlayerInfo : CharaSlot {
         mSetting.mChara = 0;
         mRespawnTime = 0;
         mProtectionTime = -1;
-        mUnkD4C = 0;
+        mProtectionFlags = 0;
         mAnsweredMask = 0;
         mUnkD54 = -1;
         mSortScore = 0;
@@ -301,41 +301,41 @@ struct PlayerInfo : CharaSlot {
         unsigned int mFlags;      // +0x0D0
         struct {
             unsigned int mValid : 1;
-            unsigned int mUnk0D0_40000000 : 1;
+            unsigned int mIsOwn : 1;  // the player of this console
             unsigned int mUnk0D0_20000000 : 1;
             unsigned int mReady : 1;
             unsigned int mLoaded : 1;
             unsigned int mPlayEnd : 1;
             unsigned int mTeam : 4;
-            unsigned int mUnk0D0_003FC000 : 8;
+            unsigned int mLevel : 8;  // the debug text calls it "Level"
             unsigned int mUnk0D0_00002000 : 1;
             unsigned int mUnk0D0_00001000 : 1;
-            unsigned int mUnk0D0_00000C00 : 2;
+            unsigned int mLobbyState : 2;  // 2: none, 1: chooses a character, 0: has left the lobby for the match
             unsigned int mMapVote : 4;    // map wanted by the player (0x804BED2C)
             unsigned int mMapNumber : 4;  // map chosen by the host (0x804C2610)
-            unsigned int mUnk0D0_00000002 : 1;
-            unsigned int mUnk0D0_00000001 : 1;
+            unsigned int mIsStartLocked : 1;  // only used of the host: the match cannot be started
+            unsigned int mUnk0D0_00000001 : 1;  // never used
         };
     };
     union {
         unsigned int mPrevFlags;  // +0x0D4
         struct {
-            unsigned int mUnk0D4_FC000000 : 6;
+            unsigned int mUnk0D4_FC000000 : 6;  // never used
             unsigned int mPrevTeam : 4;
-            unsigned int mUnk0D4_003FFFFF : 22;
+            unsigned int mUnk0D4_003FFFFF : 22;  // never used
         };
     };
     int mPrevChara;               // +0x0D8
     PlayerScore mScore;           // +0x0DC
-    int mUnkE0;                   // +0x0E0
-    int mUnkE4;                   // +0x0E4
+    int mDefeatNum;               // +0x0E0
+    int mDeathNum;                // +0x0E4
     PlayerEquip mEquip;           // +0x0E8
     int mRespawnTime;             // +0xD48
-    int mUnkD4C;                  // +0xD4C
+    int mProtectionFlags;         // +0xD4C, 0xC00 while mProtectionTime runs
     short mProtectionTime;        // +0xD50
     unsigned char mSequence;      // +0xD52
     unsigned char mAnsweredMask;  // +0xD53
-    int mUnkD54;                  // +0xD54
+    int mUnkD54;                  // +0xD54, never read
     int mSortScore;               // +0xD58, sort key
 };
 
@@ -350,18 +350,18 @@ struct TargetId {
 // Enemy or gimmick character that all consoles know by its index, sizeof 0xB4.
 struct ListEntry : CharaSlot {
     unsigned int mValid : 1;      // +0xB0
-    unsigned int mUnkB0_7FFFFFFF : 31;
+    unsigned int mUnkB0_7FFFFFFF : 31;  // never used
 };
 
 // Result of a match, sizeof 0x6B34. The numbers in the names from +0x6AF0 on are the offsets in Manager2.
 // Member names without a source in their comment are descriptive.
 struct MatchResult {
     void Clear() {
-        mUnk00 = 0;
+        mResult = 0;
         mOutcome = 5;
         mPlayers.clear();
         mRank = -1;
-        mUnk9670 = -1;
+        mPlaceKind = -1;
         mItemId = 0;
         mItemNum = 0;
         mExp = 0;
@@ -373,11 +373,11 @@ struct MatchResult {
         memset(mPlayerItemIds, -1, sizeof(mPlayerItemIds));
     }
 
-    int mUnk00;                                           // +0x0000
+    int mResult;                                          // +0x0000, 1 or 3, 3: the team 2 has won
     int mOutcome;                                         // +0x0004
     atn::static_vector<PlayerInfo, PLAYER_MAX> mPlayers;  // +0x0008
     int mRank;                                            // +0x6AEC
-    int mUnk9670;                                         // +0x6AF0
+    int mPlaceKind;                                       // +0x6AF0, which points of the table the player gets, 0 to 2
     int mItemId;                                          // +0x6AF4
     int mItemNum;                                         // +0x6AF8
     int mExp;                                             // +0x6AFC
@@ -581,20 +581,20 @@ public:
     unsigned int CheckLocalPlayer(int arg) { return fn_804D9C18(GetMyPlayerInfo(), arg); }
     void SendLocalPlayer(int arg) { fn_804D8250(GetMyPlayerInfo(), arg); }
 
-    unsigned char GetUnk5A8() const { return mRule.mUnk5A8; }
-    int GetPlayStep() const { return mPlayStep; }          // 0x803D6E1C
-    void SetPlayStep(int value) { mPlayStep = value; }     // 0x804D6010
-    void fn_804D5F6C() { mTimeout--; }                     // 0x804D5F6C
-    void SetTimeoutTime(int time) { mTimeout = time; }     // 0x804D6388
-    bool IsTimeoutOver() const { return mTimeout <= 0; }   // 0x804D6394
-    void SetUnk99BC(unsigned char a) { mUnk99BC = a; }     // 0x804D6040
-    void fn_804D605C() { mUnk99A4.clear(); }               // 0x804D605C
-    void SetUseHealer(int a) { mRule.mUseHealer = a; }     // 0x804D620C
-    int GetTimeLimit() const { return mRule.mTimeLimit; }  // 0x804E5BC8
-    int GetMode() const { return mMode540; }               // 0x804D63D4
-    bool fn_804D6650() const { return mJoinWait > 0; }     // 0x804D6650
-    int fn_804D6424() const {                              // 0x804D6424
-        switch (GetUnk5A8()) {
+    unsigned char GetLifeRule() const { return mRule.mLifeRule; }
+    int GetPlayStep() const { return mPlayStep; }             // 0x803D6E1C
+    void SetPlayStep(int value) { mPlayStep = value; }        // 0x804D6010
+    void fn_804D5F6C() { mTimeout--; }                        // 0x804D5F6C
+    void SetTimeoutTime(int time) { mTimeout = time; }        // 0x804D6388
+    bool IsTimeoutOver() const { return mTimeout <= 0; }      // 0x804D6394
+    void SetOwnDamage(unsigned char a) { mIsOwnDamage = a; }  // 0x804D6040
+    void fn_804D605C() { mUnk99A4.clear(); }                  // 0x804D605C
+    void SetUseHealer(int a) { mRule.mUseHealer = a; }        // 0x804D620C
+    int GetTimeLimit() const { return mRule.mTimeLimit; }     // 0x804E5BC8
+    int GetMode() const { return mMode540; }                  // 0x804D63D4
+    bool fn_804D6650() const { return mJoinWait > 0; }        // 0x804D6650
+    int fn_804D6424() const {                                 // 0x804D6424
+        switch (GetLifeRule()) {
         case 1:
             return 5;
         case 2:
@@ -752,11 +752,11 @@ public:
     }
 
     PendingMessage mPending[PENDING_MAX];                       // +0x0048
-    int mUnk348;                                                // +0x0348
-    int mUnk34C;                                                // +0x034C
-    int mUnk350;                                                // +0x0350
+    int mUnk348;                                                // +0x0348, never read
+    int mUnk34C;                                                // +0x034C, never read
+    int mUnk350;                                                // +0x0350, never read
     atn::static_vector<atn::net::Manager::Player, PLAYER_MAX> mResultConsoles;  // +0x0354
-    int mUnk4F8;                                                // +0x04F8
+    int mUnk4F8;                                                // +0x04F8, only cleared
     StateMachine mState;                                        // +0x04FC, passed by value with 8 bytes in 0x804F2454
     int mLastMemberNum;                                         // +0x0504
     short mLobbyTimer;                                          // +0x0508, time until the start in the lobby, -1 for none (0x804BE40C)
@@ -770,16 +770,16 @@ public:
     int mPlayersInfo;                                           // +0x0524, "Players info"
     int mControlInfo;                                           // +0x0528, "Control info"
     int mPropagateSetting;                                      // +0x052C, "Propagate Setting"
-    int mUnk530;                                                // +0x0530
+    int mUnk530;                                                // +0x0530, never read
     int mIsTimeUp;                                              // +0x0534
-    int mUnk538;                                                // +0x0538
+    int mUnk538;                                                // +0x0538, only cleared
     int mLobbyLocked;                                           // +0x053C
     int mMode540;                                               // +0x0540, GameMode
     int mPlayedMode;                                            // +0x0544
     int mPrevMode;                                              // +0x0548
     int mMatchGroup;                                            // +0x054C, "MatchGroup"
     int mPlayerLevel;                                           // +0x0550
-    int mUnk554;                                                // +0x0554
+    int mUnk554;                                                // +0x0554, only cleared
     int mStartWait;                                             // +0x0558
     MatchRule mRule;                                            // +0x055C
     s64 mStartTime;                                             // +0x05B8, OSGetTime at the start of the match
@@ -796,10 +796,10 @@ public:
     std::vector<PlayerInfo> mPlayers;                           // +0x05E4
     std::vector<ListEntry> mEntries;                            // +0x05F0
     PlayerInfo* mSetupPlayer;                                   // +0x05FC
-    int mUnk600;                                                // +0x0600
-    int mUnk604;                                                // +0x0604
+    int mUnk600;                                                // +0x0600, never read
+    int mMustSetLevels;                                         // +0x0604
     int mLastStartPoint;                                        // +0x0608
-    int mUnk60C;                                                // +0x060C
+    int mUnk60C;                                                // +0x060C, only cleared
     RankMarkTable mRankMarkTable;                               // +0x0610
     ItemTable mItemTable;                                       // +0x069C
     PlayMessageTable mMessages;                                 // +0x2A50
@@ -809,15 +809,15 @@ public:
     atn::LH_Binary mVoiceTableFile;                             // +0x2B68
     atn::SoundHandle mMessageVoice;                             // +0x2B70
     atn::SoundHandle mCommentVoice;                             // +0x2B74
-    atn::SoundHandle mUnk2B78;                                  // +0x2B78
+    atn::SoundHandle mCheerSound;                               // +0x2B78, one of the sounds of 0x807910A8
     atn::FadeColor* mFadeColor;                                 // +0x2B7C
     MatchResult mResult;                                        // +0x2B80
-    atn::EfpFile mUnk96B4;                                      // +0x96B4
-    atn::EffFile mUnk96C0;                                      // +0x96C0
-    int mUnk96CC[8];                                            // +0x96CC
-    int mUnk96EC[8];                                            // +0x96EC
-    int mUnk970C[8];                                            // +0x970C
-    int mUnk972C[8];                                            // +0x972C
+    atn::EfpFile mMs001eEfp;                                    // +0x96B4, "ef_ms001e.efp", only loaded
+    atn::EffFile mMw003fEff;                                    // +0x96C0, "ef_mw003f_01.eff", only loaded
+    int mUnk96CC[8];                                            // +0x96CC, never read
+    int mUnk96EC[8];                                            // +0x96EC, never read
+    int mUnk970C[8];                                            // +0x970C, never read
+    int mUnk972C[8];                                            // +0x972C, never read
     int mRankingCategory;                                       // +0x974C
     int mErrorTextNo;                                           // +0x9750
     int mErrorMessage;                                          // +0x9754, number for MP::Text, -1 for none
@@ -826,33 +826,33 @@ public:
     int mRetryWithoutFriends;                                   // +0x9760
     int mRaidHelpPending;                                       // +0x9764
     int mIsLastMinuteBgm;                                       // +0x9768
-    int mUnk976C;                                               // +0x976C
+    int mConnectionLost;                                        // +0x976C, the error 230 follows
     atn::Task* mBackgroundMap;                                         // +0x9770
     atn::Camera mCamera;                                        // +0x9774
     atn::EfpFile mMenuEfp;                                      // +0x9968
     atn::Task* mUnk9974;                                               // +0x9974
     unsigned char mUnk9978[2];                                  // +0x9978
     unsigned char mHostId;                                      // +0x997A
-    int mUnk997C;                                               // +0x997C
+    int mMustMakeResult;                                        // +0x997C
     int mResultPrepared;                                        // +0x9980
     unsigned char mSlotIds[8];                                  // +0x9984, like PlayerInfo::mId
     unsigned char mSlotCharas[8];                                // +0x998C
     unsigned char mSlotTeams[8];                                // +0x9994
-    unsigned char mUnk999C;                                     // +0x999C
+    unsigned char mIsGameStarting;                              // +0x999C, the messages of the lobby are not read any more
     unsigned char mLobbyDataSent;                               // +0x999D
     int mCountdown;                                             // +0x99A0, countdown
-    std::list<int> mUnk99A4;                                    // +0x99A4
+    std::list<int> mUnk99A4;                                    // +0x99A4, never read
     unsigned char mFlushRequest;                                // +0x99B0, an answer was sent
     unsigned char mFlushId;                                     // +0x99B1, to this player
     int mFlushReliable;                                         // +0x99B4
     int mTimeout;                                               // +0x99B8, frames until the host counts as lost
-    unsigned char mUnk99BC;                                     // +0x99BC
+    unsigned char mIsOwnDamage;                                 // +0x99BC, the damage counts on this console
     atn::net::Manager::Callbacks mCallbacks;                    // +0x99C0
     unsigned char mReturnToLobby;                               // +0x99E8
     int mJoinWait;                                              // +0x99EC
     unsigned char mButtonUsed;                                  // +0x99F0
     unsigned char mStickUsed;                                   // +0x99F1
-    unsigned char mUnk99F2;                                     // +0x99F2
+    unsigned char mStickMoved;                                  // +0x99F2
     unsigned char mCheatDetected;                               // +0x99F3
     int mLoadSequences[8];                                      // +0x99F4, by id: number of the message, -2 or -3 when done
     int mSyncFlags[8];                                          // +0x9A14, by id

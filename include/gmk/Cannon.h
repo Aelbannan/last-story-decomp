@@ -39,9 +39,9 @@ private:
     atn::static_string<32, char> mSeStart;  // +0x8B8, csv SE_PARAM
     atn::static_string<32, char> mSeShoot;  // +0x8D8, csv SE_PARAM
     atn::static_string<32, char> mSeCrush;  // +0x8F8, csv SE_PARAM
-    int mUnk918;                            // +0x918
-    float mUnk91C;                          // +0x91C
-    float mUnk920;                          // +0x920
+    int mUnk918;                            // +0x918, only set by the constructor
+    float mUnk91C;                          // +0x91C, only set by the constructor
+    float mUnk920;                          // +0x920, only set by the constructor
     atn::Vector3 mWindDirection;            // +0x924, debug label "windDirection"
 };
 

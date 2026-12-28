@@ -402,7 +402,7 @@ void ShopIdentify::DrawLastState() {
     } else if (mLastState == STATE_SELL_COUNT) {
         DrawSellItems();
         if (mSellItems.size() != 0 && mSellCursor < (int)mSellItems.size()) {
-            Unk3300* item = &mSellItems[mSellCursor];
+            OwnedItem* item = &mSellItems[mSellCursor];
             DrawMarketPrice(item->mItemId);
             DrawEquipDetails(item->mItemId);
             SetHelpText(item->mItemId, item->mIsOwned);
@@ -490,7 +490,7 @@ void ShopIdentify::DrawDetails(Entry* entry, int showHelp) {
         } else {
             MenuCommonTask::GetInstance()->SetHelp(GetMenuText(1, 347), 0);
         }
-        if (Config::instance_->mUI.mUnk18 != 0) {
+        if (Config::instance_->mUI.mShowItemName != 0) {
             gMenuCommonTask->DrawItemName(entry->mItemId);
         }
     }

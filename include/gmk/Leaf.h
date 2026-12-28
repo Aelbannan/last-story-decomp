@@ -28,8 +28,8 @@ public:
         float mBlowDirX;                // +0x1C
         float mBlowDirZ;                // +0x20
         float mBlowSpeed;               // +0x24
-        float mUnk28;                   // +0x28
-        unsigned char mUnk2C[4];        // +0x2C, unknown
+        float mUnk28;                   // +0x28, never used
+        unsigned char mUnk2C[4];        // +0x2C, never used
     };
 
     Leaf(atn::Task* parent, int id, int no)
@@ -75,13 +75,13 @@ private:
     float mCurrentWindVel;            // +0x10C, csv PARAM, debug label "windvel"
     float mFlowLength;                // +0x110, debug label "flowlength"
     int mNumLeaf;                     // +0x114, debug label "numleaf", 10
-    bool mUnk118;                     // +0x118
+    bool mUnk118;                     // +0x118, only set by the constructor
     float mSize;                      // +0x11C, debug label "size"
     float mGustVel;                   // +0x120
     float mGustVelMax;                // +0x124
     int mGustTimer;                   // +0x128
     atn::SimpleArray<Piece> mPieces;  // +0x12C
-    unsigned char mUnk134[4];         // +0x134, unknown
+    unsigned char mUnk134[4];         // +0x134, never used
 };
 
 }  // namespace gmk

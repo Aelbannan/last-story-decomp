@@ -59,10 +59,10 @@ public:
     void ResetList();          // makes the list again from its start; inlined in 0x80516008, name descriptive
 
     int mHintState;                    // +0xD4, State
-    int mUnkD8;                        // +0xD8, 0x805147F0
-    unsigned char mUnkDC[0x4];         // +0xDC, unknown
-    int mUnkE0;                        // +0xE0, 0x805147F4
-    unsigned char mUnkE4[0x4];         // +0xE4, unknown
+    int mUnkD8;                        // +0xD8, 0x805147F0, only cleared
+    unsigned char mUnkDC[0x4];         // +0xDC, never used
+    int mUnkE0;                        // +0xE0, 0x805147F4, only cleared
+    unsigned char mUnkE4[0x4];         // +0xE4, never used
     int mCategory;                     // +0xE8, chosen category
     int mListCursor;                   // +0xEC, chosen tutorial
     int mListTop;                      // +0xF0, first tutorial that is shown
@@ -81,7 +81,7 @@ public:
     atn::Color mTutorialShadow;        // +0x16C, debug label "TutorialShadow"
     atn::Color mTips;                  // +0x17C, debug label "Tips"
     atn::Color mTipsShadow;            // +0x18C, debug label "TipsShadow"
-    unsigned char mUnk19C[0x4];        // +0x19C, unknown
+    unsigned char mUnk19C[0x4];        // +0x19C, never used
 };
 
 #endif  // NEWCAMPPARTSHINT_H

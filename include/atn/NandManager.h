@@ -133,7 +133,7 @@ public:
     int mOffset;                      // +0x154
     int mError;                       // +0x158: error of the last operation
     int mState;                       // +0x15C: 0 while no request is running
-    int mUnk160;                      // +0x160: unknown
+    int mUnk160;                      // +0x160: only set by the constructor
     unsigned long mCheckAnswer;       // +0x164: answer of NANDCheckAsync
     int mLastError;                   // +0x168
     int mErrorCode;                   // +0x16C: state, request and error in one number

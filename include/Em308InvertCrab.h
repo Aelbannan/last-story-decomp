@@ -75,9 +75,9 @@ public:
     void UpdateJump();
     void StartJump(const atn::Vector3& position, const atn::Vector3& offset);
 
-    int mUnk14B0;                         // +0x14B0, 0x802F155C
+    int mUnk14B0;                         // +0x14B0, 0x802F155C, only set by the constructor
     char mMoveSE[0x20];                   // +0x14B4, "MoveSE" in the csv file
-    atn::SoundHandle mUnk14D4;            // +0x14D4, constructed at 0x802F1560
+    atn::SoundHandle mUnk14D4;            // +0x14D4, constructed at 0x802F1560, never used
     atn::EfpFile mUc007Efp;               // +0x14D8, constructed at 0x802F1568
     int mNeedleChargeTime;                // +0x14E4, "NeedleChargeTime"
     float mNeedleDist;                    // +0x14E8, "NeedleDist"
@@ -94,7 +94,7 @@ public:
     float mTurnStartRotation;             // +0x1538, 0x802F15B4, angle before the turn
     float mTurnEndRotation;               // +0x153C, 0x802F15B8, angle after the turn
     atn::Vector3 mAppearSpeed;            // +0x1540, 0x802F332C, speed of StartAppear
-    unsigned char mUnk154C[0x4];          // +0x154C, unknown
+    unsigned char mUnk154C[0x4];          // +0x154C, never used
     const db::Skill* mBuildUpSkill;       // +0x1550, "BuildUpSkillId"
     int mDamagedCount;                    // +0x1554, 0x802F15BC, damage taken since it last fled
     int mEscapeCount;                     // +0x1558, "EscapeCount"
@@ -108,14 +108,14 @@ public:
     CharaTask* mTarget;              // +0x1580, 0x802F15D0
     CharaTask* mLastActionTarget;    // +0x1584, 0x802F15D4
     CharaTask* mTurnTarget;          // +0x1588, 0x802F654C
-    int mUnk158C;                    // +0x158C, 0x802F15D8
+    int mUnk158C;                    // +0x158C, 0x802F15D8, only set by the constructor
     int mActionState;                // +0x1590, 0x802F15DC, step of the action
-    int mUnk1594;                    // +0x1594, 0x802F15E0
-    int mUnk1598;                    // +0x1598, 0x802F15E4
+    int mWasDown;                    // +0x1594, 0x802F15E0
+    int mDownTimer;                  // +0x1598, 0x802F15E4
     int mTackleTimer;                // +0x159C, 0x802F15E8
     int mNeedleTimer;                // +0x15A0, 0x802F15EC, frames until the next needles
     int mNeedleChargeFrame;          // +0x15A4, 0x802F3D58
-    int mUnk15A8;                    // +0x15A8, 0x802F1854
+    int mMoveOption;                 // +0x15A8, 0x802F1854: last argument of MoveToWarpPoint and MoveToChara
     atn::EfpFile mUc001Efp;          // +0x15AC, constructed at 0x802F15F0
     atn::EffFile mSp00801Eff;        // +0x15B8, constructed at 0x802F15F8
     atn::LH_Binary mParamFile;       // +0x15C4, constructed at 0x802F1604

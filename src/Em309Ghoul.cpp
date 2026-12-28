@@ -46,15 +46,15 @@ static inline void SetEulerYXZ(atn::Matrix3x4& result, const atn::Vector3& rotat
 }
 
 Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
-    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mUnk14F8(0), mDamageSum(0.0f),
-      mUnk151C(0), mStayTimer(0), mUnk15B0(0), mEffectGroup(1000), mUnk15B8(false), mUnk15BC(0), mUnk15C4(false),
-      mUnk15E4(0), mUnk15EC(0), mAttackTimer(1), mUnk1624(0), mBaseIndex(1), mUnk1668(false), mUnk1669(false),
-      mUnk166A(false), mDebugDisp(0), mBaseRadius(80.0f), mWaitTime(15), mStayTime(30), mChargeTime(60),
+    : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mDamageSum(0.0f),
+      mUnk151C(0), mStayTimer(0), mDeadEfpWait(0), mEffectGroup(1000), mExplosionRowsActive(false), mExplosionRowsTimer(0), mUnk15C4(false),
+      mRollHitCount(0), mUnk15EC(0), mAttackTimer(1), mRollGoal(0), mBaseIndex(1), mNoMove(false), mUnk1669(false),
+      mHideDebugCircle(false), mDebugDisp(0), mBaseRadius(80.0f), mWaitTime(15), mStayTime(30), mChargeTime(60),
       mShakeRot(30.0f), mShakeLength(300.0f), mAllDirCharaNum(3), mUnk16B4(30.0f), mAttackLenge(40.0f),
       mDamageRollingSpeed(10.0f), mDamageRollingRot(20.0f), mAttackRollingSpeed(7.0f), mAttackRollingRot(18.0f),
       mAttackKey(0), mRollTime(1800), mAttackTime(3), mRollWait(50), mFitTime(10), mColliRadius(18.0f),
       mNoHitFrame(30), mHitLag(10), mHeadSpeareRadius(25.0f), mHeadSpeareOfs(15.0f), mJumpTgtOfsetY(12.0f),
-      mUnk16F8(15) {
+      mWallCountMax(15) {
     mUc027aEfp.LoadRequest("/effect/ef_uc027a.efp");
     mUc027cEfp.LoadRequest("/effect/ef_uc027c.efp");
     mMb001cEff.LoadRequest("/effect/ef_mb001c.eff");
@@ -94,7 +94,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
             mBasePoints[i] = base;
         } else {
             mBasePoints[i] = 0;
-            mUnk1668 = true;
+            mNoMove = true;
         }
     }
     GameScene* scene = GameTask::instance_->GetScene();
@@ -103,7 +103,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
         mCenterPoint = center;
         mCenterPosition = scene->FindPoint(901)->mPosition;
     } else {
-        mUnk166A = true;
+        mHideDebugCircle = true;
     }
     int id = 801;
     for (int i = 0; i < 2; i++) {
@@ -128,7 +128,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     mNormalParam = db::GetCharaParam("em_dg010Boss");
     mWeakParam = db::GetCharaParam("em_dg010Boss_B");
     mHitPosition.Set(0.0f, 0.0f, 0.0f);
-    mUnk15F4.Set(0.0f, 0.0f, 0.0f);
+    mHitRollMove.Set(0.0f, 0.0f, 0.0f);
 }
 
 Em309Ghoul::~Em309Ghoul() {}
@@ -275,7 +275,7 @@ void Em309Ghoul::LoopExecute() {
     }
     UpdateStatus();
     Update();
-    if (mUnk15B8) {
+    if (mExplosionRowsActive) {
         UpdateExplosionRows();
     }
     if (mDebugDisp != 0) {
@@ -334,7 +334,7 @@ void Em309Ghoul::LoopExecute() {
             SetControlMode(CONTROL_MODE_ACTION);
             mAttackTimer++;
         }
-        if (!mUnk166A) {
+        if (!mHideDebugCircle) {
             atn::DrawHelper::instance_->DrawCircle(mCenterPosition.x, mCenterPosition.y, mCenterPosition.z, 1000.0f, 10.0f,
                                                    1, 0xFF0000FF);
         }
@@ -349,9 +349,9 @@ void Em309Ghoul::LoopExecute() {
                                                  false);
         }
         atn::DrawHelper::instance_->DrawLineSphere(mHitPosition, 10.0f, 1000.0f, 0xFFFFFFFF);
-        atn::Vector3 end = mHitPosition + mUnk15F4;
+        atn::Vector3 end = mHitPosition + mHitRollMove;
         atn::DrawHelper::instance_->DrawArrow(mHitPosition, end, 1000.0f, -1.0f, 0xFFFFFFFF);
-        if (mUnk1668) {
+        if (mNoMove) {
             atn::DrawHelper::instance_->DrawLineSphere(mCurrentBasePoint->mPosition, mBaseRadius, 10000.0f, 0xFF000000);
         }
     }
@@ -397,7 +397,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
             StartDamageRolling();
         }
         atn::EffectManager::instance_->PlayEfp(mBd001Efp, &mModel, 1.0f);
-        mUnk14F8 = 1;
+        mMoveState = 1;
     } else {
         if (mActionMode == 12 && (mActionState == 0 || (mActionState == 1 && mModel.GetMotionFrame(0) < 40.0f))) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
@@ -435,7 +435,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 55, 0.0f, 0, 0, 0.1f, 1);
-            mUnk1684 = true;
+            mDeadKind = true;
             mCameraFrame = 0.0f;
             GameTask::instance_->SetGlobalFlag(0xD0, 1, 0);
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
@@ -453,7 +453,7 @@ void Em309Ghoul::DamagedSub(AttackInfo& info) {
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
-            mUnk1684 = false;
+            mDeadKind = false;
             mCameraFrame = 0.0f;
             GameTask::instance_->SetGlobalFlag(0xD0, 1, 0);
             AddDefeatExp();
@@ -521,7 +521,7 @@ void Em309Ghoul::SetDead() {
     ClearChant();
     mLookTarget = 0;
     mDeadTime = 80;
-    mUnk15B0 = 30;
+    mDeadEfpWait = 30;
     if (GameTask::instance_ != 0 && GameTask::instance_->IsBattle() && mType == TYPE_ENEMY) {
         BattleTask::instance_->AddLogEvent(6, this, 0, 0);
     }
@@ -541,23 +541,23 @@ void Em309Ghoul::UpdateCollision() {
 void Em309Ghoul::UpdateTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (IsWallBeforePlayer()) {
-        mUnk1524++;
+        mWallCount++;
     } else {
-        mUnk1524 = 0;
+        mWallCount = 0;
     }
     PlayerTask* leader = PlayerManager::instance_->GetCharaTop();
-    if (mUnk1524 >= mUnk16F8) {
-        mUnk1454 = 0;
+    if (mWallCount >= mWallCountMax) {
+        mTargetMode = 0;
         mTarget = leader;
     } else {
-        mUnk1454 = 1;
+        mTargetMode = 1;
         mTarget = mAIData.mTarget;
     }
     BattleTask::HateStruct* hate = BattleTask::instance_->GetHateStruct(this);
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         int index = hate->GetCharaIndex(player);
         if (index >= 0) {
-            if (mUnk1524 >= mUnk16F8) {
+            if (mWallCount >= mWallCountMax) {
                 hate->mHateRate[index] = player == leader ? 1.0f : 0.0f;
             } else {
                 hate->mHateRate[index] = 1.0f;
@@ -583,7 +583,7 @@ void Em309Ghoul::UpdateMove() {
         speed = move.GetLength();
         if (speed > 0.0001f) {
             float limit = -100.0f;
-            if (mUnk14F8 == 2) {
+            if (mMoveState == 2) {
                 limit = 25.0f;
             }
             if (distance < limit) {
@@ -649,27 +649,27 @@ void Em309Ghoul::SelectAction() {
             leaderAngle = atn::NormalizeAngle(atn::GetRotationFromDirection(difference).y - mRotation.y);
         }
     }
-    if (mUnk14F8 == 0) {
+    if (mMoveState == 0) {
         if (mStayTimer > mStayTime) {
-            mUnk14F8 = 1;
+            mMoveState = 1;
             return;
         }
     } else if (pointDistance < 10.0f) {
-        mUnk14F8 = 2;
+        mMoveState = 2;
     } else if (mAttackTimer > mAttackTime) {
-        mUnk14F8 = 1;
+        mMoveState = 1;
     }
 
     int move;
-    if (mUnk1668) {
+    if (mNoMove) {
         move = 0;
-    } else if (mUnk14F8 == 0) {
+    } else if (mMoveState == 0) {
         if (pointDistance > 15.0f) {
             move = 2;
         } else {
             move = 3;
         }
-    } else if (mUnk14F8 == 1) {
+    } else if (mMoveState == 1) {
         int isSame = 0;
         float distance1 = (mBasePoints[1]->mPosition - mTarget->GetPosition()).GetLength();
         float distance2 = (mBasePoints[2]->mPosition - mTarget->GetPosition()).GetLength();
@@ -698,11 +698,11 @@ void Em309Ghoul::SelectAction() {
             move = 2;
         }
     } else {
-        move = mUnk14F8 == 2;
+        move = mMoveState == 2;
     }
 
     int attack = 0;
-    if (mUnk14F8 == 0) {
+    if (mMoveState == 0) {
         if (mActionTimer > mWaitTime && pointDistance < 20.0f) {
             if (targetDistance < 0.7f * db::GetSkill(1610)->mEffect.mRadius) {
                 attack = 1;
@@ -824,7 +824,7 @@ void Em309Ghoul::StartDamageRolling() {
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRollRotation);
     mRollMove.Transform(matrix);
     mRotation = mRollRotation;
-    mUnk15C8 = 1;
+    mMode11Next = 1;
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     wchar_t text[0x100];
     memset(text, 0, sizeof(text));
@@ -852,7 +852,7 @@ void Em309Ghoul::StartAttackRolling() {
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     mRollMove.Transform(matrix);
     mRollRotation = mRotation;
-    mUnk15C8 = 0;
+    mMode11Next = 0;
     mUnk15C4 = false;
     GameTask::instance_->SetLocalFlag(0xA4, 1);
     GameTask::instance_->SetLocalFlag(0xA5, 1);
@@ -900,7 +900,7 @@ void Em309Ghoul::StartMode13() {
 void Em309Ghoul::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mColliCapsule.ClearFlags(1);
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         if (mDeadTime > 0) {
             mDeadTime--;
             if (mDeadTime == 60) {
@@ -923,14 +923,14 @@ void Em309Ghoul::ControlDead() {
         }
     } else {
         atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
-        if (mUnk15B0 > 0) {
-            mUnk15B0--;
-            if (mUnk15B0 == 0) {
+        if (mDeadEfpWait > 0) {
+            mDeadEfpWait--;
+            if (mDeadEfpWait == 0) {
                 atn::eff::nbEffGroup(this, 0x12C);
                 atn::EffectManager::instance_->PlayEfp(mUc027aEfp, &mModel, 1.0f);
             }
         }
-        if (mUnk1684) {
+        if (mDeadKind) {
             if (mModel.GetMotionFrame(0) >= 16.0f && mModel.GetMotionFrame(0) < 17.0f) {
                 atn::eff::nbEffGroup(this, 0x12D);
                 atn::EffectManager::instance_->PlayEfp(mBu003Efp, mPosition, atn::constant::VEC3_ZERO, 1.0f);
@@ -955,7 +955,7 @@ void Em309Ghoul::ControlDead() {
     }
 
     // Camera of the scene, relative to the model.
-    const atn::XSCameraAnimation* anim = mCameraFiles[mUnk1684].GetXsca()->GetInstance(0);
+    const atn::XSCameraAnimation* anim = mCameraFiles[mDeadKind].GetXsca()->GetInstance(0);
     atn::Camera camera(GameTask::Order()->mCamera.mDrawCamera);
     atn::Matrix3x4 matrix;
     atn::Vector3 position;
@@ -965,7 +965,7 @@ void Em309Ghoul::ControlDead() {
     anim->GetKeyAnimVectorValue(target, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_X, atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Y,
                                 atn::XSCameraAnimation::ANIM_ELEMENT_TARGET_Z, mCameraFrame);
     matrix = mModel.mPose.mMtx;
-    if (mUnk1684) {
+    if (mDeadKind) {
         matrix.RotateY((float)M_PI);
     }
     position.Transform(matrix);
@@ -1030,7 +1030,7 @@ void Em309Ghoul::UpdateMode6() {
             mAttackTimer++;
         }
         if (mActionTimer == 40) {
-            mUnk15B8 = true;
+            mExplosionRowsActive = true;
         }
         if (mDebugDisp != 0) {
             atn::Vector3 left(0.0f, 0.0f, mShakeLength);
@@ -1132,7 +1132,7 @@ void Em309Ghoul::UpdateDamageRolling() {
     GameTask::instance_->SetCameraTarget(this);
     float rollingRot = mDamageRollingRot;
     float speed = 0.0f;
-    if (mUnk15C8 != 0) {
+    if (mMode11Next != 0) {
         rollingRot = mDamageRollingRot;
     }
     if (mActionState == 0) {
@@ -1217,14 +1217,14 @@ void Em309Ghoul::UpdateDamageRolling() {
             atn::Vector3 homing = mCenterPosition - mPosition;
             homing.y = 0.0f;
             homing.Normalize();
-            if (mUnk15E4 >= 5) {
+            if (mRollHitCount >= 5) {
                 float dot = homing.Dot(direction);
                 if (dot > 0.9659258f) {
                     direction = homing;
                 } else if (dot < 0.0f) {
-                    direction = atn::Lerp(direction, -homing, (mUnk15E4 - 5) / 5.0f);
+                    direction = atn::Lerp(direction, -homing, (mRollHitCount - 5) / 5.0f);
                 } else {
-                    direction = atn::Lerp(direction, homing, (mUnk15E4 - 5) / 5.0f);
+                    direction = atn::Lerp(direction, homing, (mRollHitCount - 5) / 5.0f);
                 }
             }
             mRollRotation.y = atn::GetRotationFromDirection(direction).y;
@@ -1240,11 +1240,11 @@ void Em309Ghoul::UpdateDamageRolling() {
             mRollMove.z = 25.0f + speed;
             mRollMove.Transform(matrix);
             mHitPosition = entry.mPosition;
-            mUnk15F4 = mRollMove;
+            mHitRollMove = mRollMove;
             GameTask::Order()->GetCamera().SetShake(1, 0.5f, 0.5f);
-            mUnk15E4++;
+            mRollHitCount++;
         }
-        if (mUnk15E4 > 5 && isHoming) {
+        if (mRollHitCount > 5 && isHoming) {
             atn::Vector3 difference = mCenterPosition - mPosition;
             float distance = difference.GetLengthXZ();
             if (distance < 30.0f) {
@@ -1264,7 +1264,7 @@ void Em309Ghoul::UpdateDamageRolling() {
                 mActionState = 1;
                 GameTask::Order()->GetCamera().SetShake(30, 1.0f, 0.8f);
                 mActionTimer = 0;
-                mUnk15E4 = 0;
+                mRollHitCount = 0;
             } else {
                 if (!isHit) {
                     mPosition += mRollMove;
@@ -1324,7 +1324,7 @@ void Em309Ghoul::UpdateAttackRolling() {
             mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
             atn::Vector3 rotation1 = atn::GetRotationFromDirection((target - mPosition).GetNormalize());
             atn::Vector3 rotation2 = atn::GetRotationFromDirection((mCenterPosition - mPosition).GetNormalize());
-            mUnk1624 = 2;
+            mRollGoal = 2;
             mRotation.y = rotation1.y;
             atn::Vector3 rotation(mRotation);
             rotation.x = 0.0f;
@@ -1346,7 +1346,7 @@ void Em309Ghoul::UpdateAttackRolling() {
         mPosition += mRollMove;
         mPosition.y = 16.0f;
         mRotation.x += atn::math::DegreeToRadian(rollingRot);
-        if (mUnk1624 == 0) {
+        if (mRollGoal == 0) {
             atn::Vector3 difference = mCurrentBasePoint->mPosition - mPosition;
             if (difference.GetLengthXZ() < 20.0f) {
                 mPosition = mCurrentBasePoint->mPosition;
@@ -1355,31 +1355,31 @@ void Em309Ghoul::UpdateAttackRolling() {
                 atn::EffectManager::GetInstance()->GroupClear(this, 0x190, 1);
                 GameTask::Order()->SetLocalFlag(0xA4, 0);
             }
-        } else if (mUnk1624 == 1) {
+        } else if (mRollGoal == 1) {
             atn::Vector3 difference = mCenterPosition - mPosition;
             if (difference.GetLengthXZ() < 20.0f) {
                 mRotation.y = toTarget.y;
                 mPosition = mCenterPosition;
-                mUnk1624 = 2;
+                mRollGoal = 2;
                 isHit = 1;
-                mUnk15E4++;
+                mRollHitCount++;
             }
-        } else if (mUnk1624 == 2) {
+        } else if (mRollGoal == 2) {
             atn::Vector3 difference = target - mPosition;
             if (difference.GetLengthXZ() < 20.0f) {
                 mRotation.y = toCenter.y;
                 mPosition = target;
-                mUnk1624 = 1;
+                mRollGoal = 1;
                 isHit = 1;
-                mUnk15E4++;
+                mRollHitCount++;
             }
         }
-        if (mUnk15E4 > 2) {
+        if (mRollHitCount > 2) {
             atn::Vector3 difference = mCurrentBasePoint->mPosition - mPosition;
             mRotation.y = atn::GetRotationFromDirection(difference.GetNormalize()).y;
             isHit = 1;
-            mUnk1624 = 0;
-            mUnk15E4 = 0;
+            mRollGoal = 0;
+            mRollHitCount = 0;
         }
         if (isHit) {
             atn::SE::Play("SE_EM309_016", mPosition, 1.0f, 0, -1);
@@ -1423,9 +1423,9 @@ void Em309Ghoul::UpdateFit() {
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mPosition.y = 0.0f;
-            if (mUnk15C8 == 1) {
+            if (mMode11Next == 1) {
                 StartAttackRolling();
-                mUnk14F8 = 2;
+                mMoveState = 2;
                 mUnk15EC = 0;
             } else {
                 StartAttackRolling();
@@ -1485,9 +1485,9 @@ bool Em309Ghoul::IsWallBeforePlayer() {
 }
 
 void Em309Ghoul::UpdateExplosionRows() {
-    if (mUnk15BC > 90) {
-        mUnk15BC = 0;
-        mUnk15B8 = false;
+    if (mExplosionRowsTimer > 90) {
+        mExplosionRowsTimer = 0;
+        mExplosionRowsActive = false;
         for (int i = 1000; i < mEffectGroup; i++) {
             atn::EffectManager::instance_->GroupClear(this, i, 0);
         }
@@ -1507,9 +1507,9 @@ void Em309Ghoul::UpdateExplosionRows() {
         rightRotation.y += -(float)M_PI / 24.0f;
         atn::Matrix3x4 rightMatrix = atn::EulerMatrix(rightRotation);
         right.Transform(rightMatrix);
-        center = center * mUnk15BC;
-        left = center * mUnk15BC;
-        right = center * mUnk15BC;
+        center = center * mExplosionRowsTimer;
+        left = center * mExplosionRowsTimer;
+        right = center * mExplosionRowsTimer;
         center.y = 10.0f;
         left.y = 10.0f;
         right.y = 10.0f;
@@ -1519,10 +1519,10 @@ void Em309Ghoul::UpdateExplosionRows() {
                                        -1, 1.0f);
         BattleTask::Order()->Explode(this, db::GetSkill(1612), 2000, mPosition + right, rightRotation, 0.0f, 0, 30,
                                        -1, -1, 1.0f);
-        if (mUnk15BC % 2 == 0) {
+        if (mExplosionRowsTimer % 2 == 0) {
             atn::EffectManager::instance_->GroupClear(this, mEffectGroup - 3, 1);
         }
-        mUnk15BC++;
+        mExplosionRowsTimer++;
     }
 }
 

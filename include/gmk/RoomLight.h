@@ -17,7 +17,7 @@ public:
     // 0x8042000C show that it is an object of its own. The name is descriptive.
     struct LightParam {
         atn::CoverageMap mLight;  // +0x00
-        int mUnk50;               // +0x50, -1
+        int mCloudTargets;        // +0x50, -1, 2 with the word "BACKGROUND"
     };
 
     RoomLight(atn::Task* parent, int id, int no);  // inlined in SetTask

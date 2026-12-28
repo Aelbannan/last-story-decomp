@@ -57,7 +57,7 @@ private:
     MarkColor mColors[COLOR_NUM];     // +0x50
     atn::SimpleArray<Rank> mRanks;    // +0xB0
     atn::D2A_Task* mMarks[MARK_NUM];  // +0xB8, online_rank_mark.d2a
-    int mUnkC4;                       // +0xC4, never used here
+    int mUnkC4;                       // +0xC4, never used
 };
 
 }  // namespace MP

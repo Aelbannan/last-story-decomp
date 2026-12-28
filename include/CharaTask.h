@@ -84,9 +84,9 @@ class Cannonball;
 class CharaTask : public atn::Task {
 public:
     // One sphere of mDamageSpheres. sizeof 0x14, constructor 0x80148990.
-    // Place of the current skill, sizeof 0x1C. 0x803D2A6C reads it through a getter that returns the whole. Name unknown.
-    struct UnkF60 {
-        UnkF60() : mStart(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mRadius(0.0f) {}
+    // Place of the current skill, sizeof 0x1C. 0x803D2A6C reads it through a getter that returns the whole. The type name is descriptive.
+    struct SkillPlace {
+        SkillPlace() : mStart(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mRadius(0.0f) {}
 
         atn::Vector3 mStart;  // +0x00, own position when it starts
         atn::Vector3 mTarget;  // +0x0C, target
@@ -142,13 +142,13 @@ public:
     // sizeof 0x14, argument of 0x80164B00. The type name is in the RSO; that it is
     // this argument is inferred.
     struct AttractHateParam {
-        AttractHateParam() : mUnk00(0.0f), mUnk04(0.0f), mUnk08(0.0f), mAttackedDelay(0.0f), mUnk10(0) {}
+        AttractHateParam() : mUnk00(0.0f), mWaitTime(0.0f), mRestTime(0.0f), mAttackedDelay(0.0f), mStartTime(0) {}
 
-        float mUnk00;  // +0x00
-        float mUnk04;  // +0x04
-        float mUnk08;  // +0x08
+        float mUnk00;     // +0x00
+        float mWaitTime;  // +0x04, time before mRestTime runs
+        float mRestTime;  // +0x08
         float mAttackedDelay;  // +0x0C, Config mHateAttackedDelayFrame
-        int mUnk10;    // +0x10, overwritten from the game scene after the copy
+        int mStartTime;  // +0x10, GameTask::mPlayTime at the start
     };
 
     // Types of objects reached only through a pointer; their real names are not known.
@@ -474,7 +474,7 @@ public:
     void StartCharge(const db::Skill* skill, int a, const atn::Vector3* position);  // 0x8016D74C
     void ClearChant();  // 0x8016DA4C, name descriptive
     bool IsMainChara() const;                            // 0x8016E484, name in LastWorld_tools.rso, likely this one: is the kind of mCharaId (0x80219558) 0 to 6
-    void SetVisible(int visible);                        // 0x8016E4C4, name descriptive: clears or sets bit 8 of mUnk54C
+    void SetVisible(int visible);                        // 0x8016E4C4, name descriptive: clears or sets bit 8 of mCharaFlags
     const db::MotionSpeed* GetMotionSpeed(int motionNo) const;  // inlined in 0x8014C0B4, name descriptive
     void SetControlMode(int mode);                       // 0x8016E970
     void ResetControl(int keepHide, int keepGuard, int c);  // 0x8016EB48, name descriptive
@@ -571,7 +571,7 @@ public:
     void AddUsedFiles(atn::SimpleVector<unsigned int>& files,
                       atn::SimpleVector<atn::CompositeIntensityTintMulti::Result*>& textures);  // 0x8017AD44, name descriptive: adds the files (CRC of the name) and the textures of the character
     void SetPathPoints(const atn::SimpleVector<int>& points);       // 0x8017B1C4, name descriptive: sets mPathPoints
-    void fn_8017C7F8(int a);                                        // changes the materials of the character and stores mUnk12AB_02
+    void fn_8017C7F8(int a);                                        // changes the materials of the character and stores mTransparent
     atn::Vector3 GetNearestViewRayPoint() const;                    // 0x8017C9AC, name descriptive: point on the view ray of the camera nearest to the character
     void StartHighJumpAttack(const db::Skill* skill, const atn::Vector3& position);  // 0x801588A0, name descriptive: ControlHighJumpAttack
     void StartWallUp(const atn::Vector3& position, const atn::Vector3& direction);
@@ -702,7 +702,7 @@ public:
     bool HasAttacker(const CharaTask* chara) const;  // 0x8016F4D8, name descriptive: is it in the list
     int GetAttackedMax() const {  // inlined, name descriptive
         int max = mAttackedMax;
-        if (mUnk12A9_01) {
+        if (mProvoking) {
             max *= 2;
         }
         return max;
@@ -731,7 +731,7 @@ public:
     void LeaveSeat(int clear);  // 0x8017AC44, name descriptive: stops moving; clear also clears mSeatChara
     bool fn_8017B16C() const;
     void ClearPathIndex();                               // 0x8017BC4C, name descriptive: no entry of mPathPoints
-    bool GetControlLock() const;                         // 0x8017C9A0, name descriptive: bit 0x10 of mUnk54C
+    bool GetControlLock() const;                         // 0x8017C9A0, name descriptive: bit 0x10 of mCharaFlags
     bool fn_8017CB2C() const;  // bit 0x400 of mPointFlags or one of three character ids
 
     // Weak functions in the game: small functions inline them, large ones call them. The names are in the RSO;
@@ -741,7 +741,7 @@ public:
     CharaStatus* GetStatus() { return &mStatus; }                   // 0x800F52F0
     CharaAIData* GetAIData() { return &mAIData; }                   // 0x800F530C
     const atn::Vector3& GetSkillTargetPosition() const { return mSkillPlace.mTarget; }  // inlined in 0x80387548 and 0x8038BD78
-    const UnkF60& GetSkillPlace() const { return mSkillPlace; }  // 0x803D6FDC, weak; also inlined in 0x80387548
+    const SkillPlace& GetSkillPlace() const { return mSkillPlace; }  // 0x803D6FDC, weak; also inlined in 0x80387548
     float GetInertia() const { return mInertia; }  // inlined in 0x803CB044; the name is descriptive
     void SetPushVelocity(const atn::Vector3& pushVelocity) { mPushVelocity = pushVelocity; }  // inlined in the constructor of ControlJump; the name is descriptive
     void SetInertia(float inertia) { mInertia = inertia; }  // inlined in 0x801A90E4; the name is descriptive
@@ -768,7 +768,7 @@ public:
     bool IsUnkF() const { return mType == TYPE_NPC || mType == 4; }    // 0x800F7F60
     int GetAttractHate() const { return mAttractHate; }           // 0x800F5300
     unsigned int GetBoss() const { return mBoss; }           // 0x803D70A8
-    int GetUnk12A4_02() const { return mUnk12A4_02; }           // inlined at 0x80246DA4 and 0x802474D8
+    int IsInactive() const { return mInactive; }                // inlined at 0x80246DA4 and 0x802474D8
     int GetActionMode() const { return mActionMode; }           // 0x80382A00
     int GetHideSide() const { return mHideSide; }                   // 0x8038B648
     chr::ControlBase* GetControl() const { return mControl.get(); }  // 0x80387540
@@ -781,16 +781,16 @@ public:
     CharaTask* GetLookTarget() const { return mLookTarget; }            // 0x8013C478
     int GetHide() const { return mHide; }           // 0x8013C3A8
     // Inlined in BattleTask::Throw (0x800F8574), descriptive name.
-    void AddUnk12CC(float value) {
-        float next = mUnk12CC + value;
+    void AddSpreadReduction(float value) {
+        float next = mSpreadReduction + value;
         if (next > 1.0f) {
             next = 1.0f;
         }
-        mUnk12CC = next;
+        mSpreadReduction = next;
     }
-    unsigned int GetUnkFD8() const { return mAttractHateParam.mUnk10; }  // inlined in 0x80103FD4, descriptive
-    unsigned int GetUnk138C() const { return mUnk138C; }        // inlined in 0x80103FD4
-    int GetUnk12A5_01() const { return mUnk12A5_01; }           // descriptive
+    unsigned int GetAttractHateStartTime() const { return mAttractHateParam.mStartTime; }  // inlined in 0x80103FD4, descriptive
+    unsigned int GetProvokeStartTime() const { return mProvokeStartTime; }  // inlined in 0x80103FD4
+    int IsRevivable() const { return mIsRevivable; }                        // descriptive
     int GetCrouch() const { return mCrouch; }           // 0x801479D8
     bool IsUnkE() const;                                        // 0x80160324
 
@@ -807,20 +807,20 @@ public:
     bool HasArms() const { return mArmsNo >= 0; }                      // inlined in 0x80149A30, name descriptive
     bool HasDragTarget() const { return mDragTarget != 0; }                    // 0x80139EBC
     int GetGuard() const { return mGuard; }                  // 0x80139ED0
-    int GetUnk12A7_10() const { return mUnk12A7_10; }                  // 0x80139EDC
-    int GetUnk54C_40() const { return (mUnk54C >> 6) & 1; }            // 0x80139EE8
+    int GetGuardStance() const { return mGuardStance; }                // 0x80139EDC
+    int HasCharaFlag40() const { return (mCharaFlags >> 6) & 1; }      // 0x80139EE8
     bool HasPath() const { return mPathPoints.size() >= 2; }  // 0x80139F04, name descriptive
     int GetAiNo() const { return mAiNo; }                          // 0x80139EFC
     int GetPrevCtrlMode() const { return mPrevCtrlMode; }              // 0x8013A150
-    bool CheckFlag(unsigned int mask) const { return (mUnk54C & mask) == mask; }  // 0x8013C404, name descriptive
-    void ClearUnk54C(unsigned int mask) { mUnk54C &= ~mask; }          // inlined in 0x803F9624, name descriptive
+    bool CheckFlag(unsigned int mask) const { return (mCharaFlags & mask) == mask; }  // 0x8013C404, name descriptive
+    void ClearCharaFlags(unsigned int mask) { mCharaFlags &= ~mask; }  // inlined in 0x803F9624, name descriptive
     float GetCollisionRadius() const { return mCollisionRadius; }                        // 0x8013C42C
     float GetCollisionHeight() const { return mCollisionHeight; }                        // inlined in 0x8017C4C4, name descriptive
     bool IsShootWaitEnd() const { return mShootWait <= 0; }  // 0x8013C444, name descriptive
     Arms* GetMainArms() const { return mMainArms; }                        // 0x8013C458
     Arms* fn_803D71D4() const { return mMainArms; }                      // 0x803D71D4, weak, the same code
     void SetGuard(int guard) { mGuard = guard; }             // 0x8013C460
-    void SetUnk12A7_10(int a) { mUnk12A7_10 = a; }                     // 0x801C1050
+    void SetGuardStance(int a) { mGuardStance = a; }                   // 0x801C1050
     void SetLookTarget(CharaTask* target) { mLookTarget = target; }            // 0x8013C470
     bool IsUnkM() const { return GetHide() && mHideSide != 0; }    // inlined in 0x80151448 and 0x801829B4
     bool IsUnkL() const { return mType == TYPE_FRIEND; }                         // 0x80140518
@@ -840,7 +840,7 @@ public:
     }
     int GetRemote() const { return mRemote; }                  // 0x80148334
     int GetHideLow() const { return mHideLow; }                  // 0x8014969C
-    int GetUnk12AA_02() const { return mUnk12AA_02; }                  // inlined in 0x801004FC
+    int IsSwallowed() const { return mSwallowed; }                     // inlined in 0x801004FC
     const atn::Vector3& GetVelocity() const { return mVelocity; }
     void SetVelocity(const atn::Vector3& velocity) { mVelocity = velocity; }  // inlined in chr/ControlDamage.cpp
     void fn_80198514(const atn::Vector3& pushVelocity) { mPushVelocity = pushVelocity; }  // 0x80198514
@@ -883,9 +883,9 @@ public:
     void SetDeadDone(int deadDone) { mDeadDone = deadDone; }                 // 0x804D5F5C
     void SetControlLock(int enable) {  // 0x804D63AC, name descriptive
         if (enable) {
-            mUnk54C |= 0x10;
+            mCharaFlags |= 0x10;
         } else {
-            mUnk54C &= ~0x10;
+            mCharaFlags &= ~0x10;
         }
     }
     const CharaParam* GetParam() const { return mParam; }                        // 0x804D63DC
@@ -911,12 +911,12 @@ public:
     void SetNetReferenceTranslation(const atn::Vector3& translation) { mNetReferenceTranslation = translation; }
     void SetAimDirection(const atn::Vector3& direction) { mAimDirection = direction; }
     const atn::Vector3& GetAimDirection() const { return mAimDirection; }                    // 0x804E81C8
-    void AddUnk54C(int flags) { mUnk54C |= flags; }  // 0x803396EC
-    void SetUnkJ(int enable) {                       // 0x80339F34, see IsUnkJ
+    void AddCharaFlags(int flags) { mCharaFlags |= flags; }  // 0x803396EC
+    void SetUnkJ(int enable) {                               // 0x80339F34, see IsUnkJ
         if (enable) {
-            mUnk54C |= 0x2000;
+            mCharaFlags |= 0x2000;
         } else {
-            mUnk54C &= ~0x2000;
+            mCharaFlags &= ~0x2000;
         }
     }
     void SetTwist(float turnTwist, float leanTwist) {  // 0x8018B87C loads the owner once
@@ -935,11 +935,11 @@ public:
     void SetChantFrame(float frame) { mChantFrame = frame; }                                         // inlined in 0x804CF640
     void SetChantTime(float time) { mChantTime = time; }                                           // inlined in 0x804CF640
     float GetChantTime() const { return mChantTime; }                                              // 0x803D7074
-    int GetUnk12A4_04() const { return mUnk12A4_04; }                                        // 0x803D6EAC
+    int GetShowStatus() const { return mShowStatus; }                                        // 0x803D6EAC
     int GetSkillEffectFlag80() const { return (mSkillEffectFlags >> 7) & 1; }                                // 0x803D719C
 
     // Inlined checks, names unknown. The same code is at 0x801AE6D4 and 0x80441F50.
-    int IsVisible() const { return !((mUnk54C & 8) == 8); }  // inlined at 0x80251A30, see SetVisible
+    int IsVisible() const { return !((mCharaFlags & 8) == 8); }  // inlined at 0x80251A30, see SetVisible
     bool HasHideSide() const { return mHide && mHideSide != 0; }  // descriptive
     // The change of mPushVelocity in one frame. Inlined in the functions that move a character, the name is descriptive.
     static atn::Vector3 GetBrake(const atn::Vector3& push, float step) {
@@ -953,7 +953,7 @@ public:
     }
     bool IsUnkB() const { return IsUnkA() && !IsUnkI(); }
     int IsUnkQ() const { return IsFreezeTask() || IsDeletedTask(); }  // inlined in 0x8056B3D8
-    bool IsUnkJ() const { return (mUnk54C & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
+    bool IsUnkJ() const { return (mCharaFlags & 0x2000) == 0x2000; }  // set when the HP is used up (0x803112F8)
     int IsUnkC() const { return mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_REVIVAL; }
     // Inlined in 0x803A4568, the name is descriptive. The version that is not const uses the operator[] at 0x80339F24:
     // it stands in front of SetUnkJ behind EnemyQuarkSecond::LoopExecute, so a header mentions it before.
@@ -964,8 +964,8 @@ public:
     // 0x802D6EFC, 0x802DD938, 0x802DDAF8). The name is descriptive.
     void ResumeTask() {
         SetTaskPause(0);
-        if (GetUnk12A4_02()) {
-            mUnk12A4_02 = 0;
+        if (IsInactive()) {
+            mInactive = 0;
         }
     }
 
@@ -990,7 +990,7 @@ public:
     // The comment of a member names the text (debug label, word of the character file) that proves its name.
     // The names of the other members are descriptive, unless their comment says something else.
     int mType;                              // +0x48, constructor argument 2
-    int mUnk4C;                             // +0x4C, constructor argument 2 again
+    int mUnk4C;                             // +0x4C, constructor argument 2 again, never read
     int mCharaId;                           // +0x50, constructor argument 3; files are "ch%04d_%02d" of id / 100, id % 100
     atn::MindowsScopePtr mMindowsFolder;    // +0x54, debug folder, removed by the destructor (0x80136508)
     int mScriptID;                          // +0x58, debug label "ScriptID"; number shown after the name ("%s [%d]")
@@ -1000,11 +1000,11 @@ public:
     const AiParam* mAiParams[5];               // +0x68, results of 0x80204E04
     const db::VoiceTable* mVoiceTable;           // +0x7C, result of 0x8021FC00, sizeof 0x17C
     int mUnique;                             // +0x80
-    atn::LH_Binary mUnk84;                  // +0x84
+    atn::LH_Binary mModelFile;              // +0x84, text of the model, read by ParseModelFile
     atn::LH_MotionSet mMotionSet;           // +0x8C
     atn::LH_MotionSet mMotionSetEx;         // +0x98
-    atn::LH_Binary mUnkA4;                  // +0xA4
-    int mUnkAC;                             // +0xAC, load state (0, 1, 3)
+    atn::LH_Binary mMotionFile;             // +0xA4, text of the motions, read by ParseMotionFile
+    int mLoadState;                         // +0xAC, 0, 1, 3; 2 while the motions of the scene are loaded
     // atn::Model, sizeof 0x3D0, constructor 0x80096E94 and destructor 0x800971D4.
     atn::Model mModel;                      // +0xB0
     atn::ModelMaterialSet* mUnk480;         // +0x480, owned
@@ -1020,7 +1020,7 @@ public:
     atn::Vector3 mPosition;                 // +0x528, debug label "position"
     atn::Vector3 mRotation;                 // +0x534, debug label "rotation"
     atn::Vector3 mScale;                    // +0x540, debug label "scale"
-    unsigned int mUnk54C;                   // +0x54C, bit flags; bit 2 has the debug label "invincible"
+    unsigned int mCharaFlags;               // +0x54C, bit flags; bit 2 has the debug label "invincible"
     atn::Vector3 mSavedPosition;            // +0x550, copy of mPosition
     int mCtrlMode;                          // +0x55C, debug label "ctrlMode"
     int mCtrlModeSub;                       // +0x560, "Sub:%d" of the debug text, stored with mCtrlMode
@@ -1038,7 +1038,7 @@ public:
     int mHitCount;                          // +0x598
     unsigned char mIsAttackNext;            // +0x59C
     unsigned char mIsMultiAttack;           // +0x59D
-    unsigned char mUnk59E;                  // +0x59E
+    unsigned char mIsStrongAttack;          // +0x59E, the attack hits with one more step of power
     unsigned char mUnk59F;                  // +0x59F
     float mAttackPowerRate;                 // +0x5A0
     atn::Vector3 mColliOffset;              // +0x5A4, collision centre relative to mPosition
@@ -1066,17 +1066,17 @@ public:
     int mVisibleParts;                      // +0x6A0
     atn::static_vector<EquipItemData*, 4> mProtectors;  // +0x6A4, the PROTECTOR and EQUIP lines (0x801371AC)
     atn::Vector3 mPushVelocity;             // +0x6B8
-    int mUnk6C4[3];                         // +0x6C4, never written by the constructor and no access seen; type unknown
+    int mUnk6C4[3];                         // +0x6C4, never used
     atn::static_vector<DamageInfo, 32> mDamageInfos;  // +0x6D0
     CharaStatus mStatus;                    // +0x7D4
-    int mUnkC10;                            // +0xC10
+    int mMissingMotionFlags;                // +0xC10, parameter flags for motions that the character does not have
     atn::Vector3 mHideDirection;            // +0xC14
     // +0xC20..+0xC48 is filled from one hide point record by 0x80153698.
     atn::Vector3 mHideStart;                // +0xC20
     atn::Vector3 mHideEnd;                  // +0xC2C
     int mHideStartNo;                       // +0xC38, one-based index
     int mHideEndNo;                         // +0xC3C, one-based index
-    int mUnkC40;                            // +0xC40
+    int mHideEdgeKind;                      // +0xC40, mKind of the edge that it hides at
     unsigned int mHideFlags;                         // +0xC44
     int mHideSide;                          // +0xC48
     int mHideFrame;                         // +0xC4C, counter
@@ -1091,7 +1091,7 @@ public:
     CharaTask* mDragTarget;                     // +0xF54
     int mGuardFrame;                            // +0xF58, counter
     int mNoGuardFrame;                            // +0xF5C, counter
-    UnkF60 mSkillPlace;                         // +0xF60
+    SkillPlace mSkillPlace;                     // +0xF60
     CharaTask* mSkillTarget;                     // +0xF7C
     boost::scoped_ptr<chr::ControlBase> mControl;  // +0xF80. 0x800EE4D8 and 0x80158CA4 test it through a pointer to
                                             //        member, as the boost class does; get is 0x800E6104
@@ -1133,65 +1133,65 @@ public:
     unsigned int mHideForward : 1;
     unsigned int mAttractHate : 1;  // getter 0x800F5300
     unsigned int mUnk12A4_08 : 1;
-    unsigned int mUnk12A4_04 : 1;
-    unsigned int mUnk12A4_02 : 1;
+    unsigned int mShowStatus : 1;  // GameUI shows its status
+    unsigned int mInactive : 1;  // not in the game: dead and gone, or before it appears
     unsigned int mSightEnabled : 1;
-    unsigned int mUnk12A5_80 : 1;  // +0x12A5
+    unsigned int mEventStone : 1;  // +0x12A5, an event action turns it to stone
     unsigned int mBoss : 1;
     unsigned int mUnk12A5_20 : 1;
     unsigned int mScreenColored : 1;
     unsigned int mSavedColorMatrixEnabled : 1;
     unsigned int mModelEfpPlaying : 1;
-    unsigned int mUnk12A5_02 : 1;
-    unsigned int mUnk12A5_01 : 1;
+    unsigned int mPlayerEfpPlaying : 1;  // the model effect of the player type 0 is on (0x80376150)
+    unsigned int mIsRevivable : 1;  // the death is not final
     unsigned int mDeadDone : 1;    // +0x12A6
-    unsigned int mUnk12A6_40 : 1;
-    unsigned int mUnk12A6_20 : 1;
+    unsigned int mMovedAfterHideSide : 1;  // it moved since it looked out of the wall; the camera follows it then
+    unsigned int mVaryCollisionRadius : 1;  // third number of COLLISION is 0
     unsigned int mNoCollision : 1;  // fourth value of the word "COLLISION"
     unsigned int mCarried : 1;
     unsigned int mSurrounded : 1;
-    unsigned int mUnk12A6_02 : 1;
+    unsigned int mUnk12A6_02 : 1;  // never read
     unsigned int mUnk12A6_01 : 1;
     unsigned int mSkipBlend : 1;   // +0x12A7
     unsigned int mCrouch : 1;      // "Crouch:%d" of the debug text, stored by SetCrouch, getter 0x801479D8
     unsigned int mGuard : 1;       // "Guard:%d" of the debug text, cleared by chr::ControlLookAround
-    unsigned int mUnk12A7_10 : 1;
+    unsigned int mGuardStance : 1;  // the guard button is held, also without a guard
     unsigned int mInWater : 1;     // tested by 0x801829B4
     unsigned int mRemote : 1;
     unsigned int mNetMoved : 1;
-    unsigned int mUnk12A7_01 : 1;
-    bool GetUnk12A7_01() const { return mUnk12A7_01; }  // inlined in 0x803A98EC; the name is descriptive
+    unsigned int mAutoClimb : 1;  // climbs a ladder without the stick while the map changes
+    bool GetAutoClimb() const { return mAutoClimb; }  // inlined in 0x803A98EC; the name is descriptive
     unsigned int mCircleCombo : 1;  // +0x12A8
     unsigned int mUnk12A8_40 : 1;
     unsigned int mHasBodyDamageSphere : 1;
     unsigned int mWaterEffectPlaying : 1;
     unsigned int mHairBackControl : 1;  // word "HAIR_BACK_CONTROL"
-    unsigned int mUnk12A8_04 : 1;
+    unsigned int mNoBackHairControl : 1;  // the motion does not need it (NeedsBackHairControl)
     unsigned int mUseMapBrightness : 1;  // word "USE_MAP_BRIGHTNESS"
     unsigned int mAiming : 1;
-    unsigned int mUnk12A9_80 : 1;  // +0x12A9
-    unsigned int mUnk12A9_40 : 1;  // cleared by CharaManager::Draw
+    unsigned int mUnk12A9_80 : 1;       // +0x12A9, never read
+    unsigned int mReleaseTextures : 1;  // CharaManager::Draw releases the textures and clears it
     unsigned int mTempArmsLoading : 1;
-    unsigned int mUnk12A9_10 : 1;
+    unsigned int mTexturesLoaded : 1;  // set and cleared by the script commands 99 and 100
     unsigned int mUnk12A9_08 : 1;
     unsigned int mCurseEffectPlaying : 1;
     unsigned int mUnk12A9_02 : 1;  // set by the constructor of BattleCharaTask with a second weapon
-    unsigned int mUnk12A9_01 : 1;
+    unsigned int mProvoking : 1;  // action 8 of TacView: attracts attacks and guards from all sides
     unsigned int mUnk12AA_80 : 1;  // +0x12AA
     unsigned int mPathEnabled : 1;
     unsigned int mDrawCountDown : 1;
     unsigned int mUseMotionCallback : 1;
     unsigned int mUnk12AA_08 : 1;
-    unsigned int mUnk12AA_04 : 1;
-    unsigned int mUnk12AA_02 : 1;
-    unsigned int mUnk12AA_01 : 1;  // bit 0x100 of the word: cleared by ClearChant and the constructor of chr::ControlShoot
+    unsigned int mIsFirstMagic : 1;  // no magic was used yet
+    unsigned int mSwallowed : 1;  // inside of the spider (Em202MothersSpider)
+    unsigned int mHasChanted : 1;  // copy of ControlMagic::mChanted, goes over the network
     unsigned int mMapEfpEnabled : 1;  // +0x12AB
-    unsigned int mUnk12AB_40 : 1;
+    unsigned int mNoDirectionTarget : 1;  // FindTargetInDirection can leave it out
     unsigned int mUnk12AB_20 : 1;  // set by the constructor of BattleCharaTask for ids 700017 and 700018
     unsigned int mNoDetect : 1;
     unsigned int mNoCull : 1;
     unsigned int mForceCrouch : 1;
-    unsigned int mUnk12AB_02 : 1;
+    unsigned int mTransparent : 1;  // drawn with the pixel mode 4; takes no items and uses no skills
     unsigned int mIgnoreCharaColli : 1;
     // +0x12AC, +0x12B4 and +0x12B8 are read from a "RANDOM_MOTION" line, +0x12C0 from "WAIT_OFFSET".
     int mRandomMotionType;                           // +0x12AC
@@ -1201,17 +1201,17 @@ public:
     int mUpperRandomMotion;                           // +0x12BC
     int mWaitOffset;                        // +0x12C0
     int mUnk12C4;                           // +0x12C4, timer
-    int mUnk12C8;                           // +0x12C8, timer
-    float mUnk12CC;                         // +0x12CC
+    int mNoticeMarkTime;                    // +0x12C8, frames that the mark over the head is larger
+    float mSpreadReduction;                 // +0x12CC, part of the spread that is left out, goes down in 90 frames
     atn::static_vector<BufferedSkill, 8> mBufferedSkills;  // +0x12D0
     unsigned int mSkillEffectFlags;             // +0x1374
-    int mUnk1378;                           // +0x1378, never written by the constructor and no access seen; type unknown
+    int mUnk1378;                           // +0x1378, never used
     unsigned int mPointFlags;                      // +0x137C, bit flags
     int mVoiceWait;                         // +0x1380, timer
     int mLastVoice;                         // +0x1384
-    short mUnk1388;                         // +0x1388, timer
+    short mAttractAiTime;                   // +0x1388, frames since the hate state started, counted down from 450
     short mUnk138A;                         // +0x138A, timer
-    unsigned int mUnk138C;                           // +0x138C
+    unsigned int mProvokeStartTime;                  // +0x138C, GameTask::mPlayTime when mProvoking was set
     int mUpdateCount;                       // +0x1390, counter, starts at a random value
     Unk1394* mUnk1394;                        // +0x1394, owned 0x90-byte object (constructor 0x80135284(this))
     int mMapEfpWait;                        // +0x1398, timer
@@ -1219,7 +1219,7 @@ public:
     atn::Vector3 mExplosionPosition;        // +0x13A0
     int mWallRunCount;                      // +0x13AC, counter
     CharaTask* mLastAttacker;               // +0x13B0
-    float mUnk13B4;                         // +0x13B4
+    float mUnk13B4;                         // +0x13B4, never read
     atn::Vector3 mPrevPositions[2];         // +0x13B8, mPosition of this and the previous update
     float mPrevRotationsY[2];               // +0x13D0, mRotation.y of this and the previous update
     atn::Vector3 mNetMove;                  // +0x13D8, correction added to mPosition in the network game

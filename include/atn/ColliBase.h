@@ -148,7 +148,7 @@ protected:
 // Every live collision object, sizeof 0x9038 (0x8004C9B4). Member and class names are descriptive, not recovered.
 class ColliList {
 public:
-    ColliList() : mMaxHitHeight(-1.0f), mUseMaxHitHeight(0), mUnk9034(1) {}  // inlined in 0x8004C9B4
+    ColliList() : mMaxHitHeight(-1.0f), mUseMaxHitHeight(0), mIsOffline(1) {}  // inlined in 0x8004C9B4
 
     static void CreateInstance();   // 0x8004C9B4, name descriptive: creates the one object
     bool Add(ColliBase* colli);     // 0x8004CB70
@@ -178,7 +178,7 @@ public:
     int FindSegmentHit(ColliEntry* result, const Vector3& start, const Vector3& end, unsigned int mask,
                        const ColliBase* ignore, int flag);  // 0x8004ED34, name descriptive
 
-    void SetUnk9034(int a) { mUnk9034 = a; }  // inlined in 0x80365C94, name descriptive
+    void SetOffline(int a) { mIsOffline = a; }  // inlined in 0x80365C94, name descriptive
     ColliEntry* GetEntries() { return mEntries; }  // inlined in 0x80416268, name descriptive
 
 private:
@@ -191,7 +191,7 @@ private:
     ColliVec mGrid;                             // +0x9008
     float mMaxHitHeight;                        // +0x902C, height limit of the hits of a line (0x8004F054)
     int mUseMaxHitHeight;                       // +0x9030, 0: no height limit
-    int mUnk9034;                               // +0x9034, 1 at first, 0 while a network game runs (0x80365C94)
+    int mIsOffline;                             // +0x9034, 1 at first, 0 while a network game runs (0x80365C94)
 };
 
 }  // namespace atn

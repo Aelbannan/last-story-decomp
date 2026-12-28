@@ -248,8 +248,8 @@ void AutomaticDoor::UpdateProjectEffect() {
         camera.CalcMatrix();
         atn::TextureProjectEffect proj;
         proj.mCamera = camera;
-        proj.mUnk04 = &mProjectEffect;
-        proj.mUnk00 = 3;
+        proj.mTexture = &mProjectEffect;
+        proj.mFlags = 3;
         mModel.SetTextureProjectEffect(proj);
     } else {
         mModel.ClearAttribute(atn::ModelBase::ATTRIBUTE_80000);

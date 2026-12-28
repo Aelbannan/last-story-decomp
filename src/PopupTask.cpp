@@ -201,7 +201,7 @@ bool PopupTask::Query() {
 
 // 0x8054B0A0
 void PopupTask::LoopExecute() {
-    for (Unk50* text = mPopups.begin(); text != mPopups.end();) {
+    for (PopupText* text = mPopups.begin(); text != mPopups.end();) {
         text->mFrame++;
         if (text->mFrame >= text->mEndFrame) {
             if (text->mCombo != 0) {
@@ -242,7 +242,7 @@ void PopupTask::Draw() {
     if (player != 0 && (player->GetCrouch() || (player->GetHide() && player->IsUnkM()))) {
         z = -5.0f;
     }
-    for (Unk50* text = mPopups.begin(); text != mPopups.end(); text++) {
+    for (PopupText* text = mPopups.begin(); text != mPopups.end(); text++) {
         atn::Vector3 position = text->mPosition;
         if (text->mNode != 0) {
             position += text->mNode->GetTranslation();
@@ -509,7 +509,7 @@ void PopupTask::Draw() {
             text->mElementHit->mTask->GetVars().SetVariablePos("basePoint", 1.5f * scale, 2);
             text->mElementHit->mTask->GetVars().SetVariablePos("basePoint", 1.5f * scale, 3);
             text->mElementHit->mTask->GetVars().SetVariablePos("basePoint", z, 4);
-            switch (text->mUnk80) {
+            switch (text->mElementColor) {
             case 0:
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colR", 255.0f);
                 text->mElementHit->mTask->GetVars().SetVariableFloat("colG", 155.0f);
@@ -705,7 +705,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
         isHeal = true;
     }
 
-    Unk50 param;
+    PopupText param;
     param.mType = type;
     param.mText = text;
     param.mPosition = position;
@@ -716,7 +716,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
     param.mAttacker = attacker;
     param.mTarget = target;
     param.mElement = element;
-    param.mUnk80 = arg11;
+    param.mElementColor = arg11;
     param.mEndFrame = 30.0f;
     param.mDelayFrame = 0.0f;
     param.mIsShortened = 0;
@@ -861,7 +861,7 @@ PopupTask::Layout* PopupTask::GetBoostLayout() {
 }
 
 // 0x8054E100
-void PopupTask::PushPopup(Unk50& param) {
+void PopupTask::PushPopup(PopupText& param) {
     if (mPopups.full()) {
         return;
     }

@@ -407,8 +407,8 @@ void ModelBase::CreateMaterials() {
                 if (material->mAmbSrc == 1) {
                     material->mAmbSrc = 0;
                 }
-                if (material->mUnk51 == 1) {
-                    material->mUnk51 = 0;
+                if (material->mSpecAmbSrc == 1) {
+                    material->mSpecAmbSrc = 0;
                 }
             }
         }
@@ -476,10 +476,10 @@ void ModelBase::CreateMaterials() {
         }
     }
     mMaterialSet.mLodMaterialNo[0].Create(materialCount, MEMORY_TAG_6);
-    mMaterialSet.mUnk28.Create(materialCount, MEMORY_TAG_6);
+    mMaterialSet.mProjectedTextureNos.Create(materialCount, MEMORY_TAG_6);
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
         mMaterialSet.mLodMaterialNo[0][i] = i;
-        mMaterialSet.mUnk28[i] = mMaterialSet.mMaterials[i]->GetTextureNo(11);
+        mMaterialSet.mProjectedTextureNos[i] = mMaterialSet.mMaterials[i]->GetTextureNo(11);
         if (mMaterialSet.mMaterials[i]->mAnimationNum != 0) {
             mHasMaterialAnimation = 1;
         }
@@ -588,19 +588,19 @@ void ModelBase::CreateNodeBuffers() {
         mNodeVariationNo[i] = -1;
         mNodeVisible[i] = true;
     }
-    mUnk090 = lod.mHandle.GetInverseBind();
+    mInverseBind = lod.mHandle.GetInverseBind();
     mBoundCenter = (lod.mChunk->GetMax() + lod.mChunk->GetMin()) * 0.5f;
     mBoundRadius = 0.5f * (lod.mChunk->GetMax() - lod.mChunk->GetMin()).GetLength();
     CalcMatrixStack(0, 0);
 }
 
-// Removed by the linker. Reconstructed from mUnk090, which 0x8008C950 sets and which nothing else reads, and from the weak
+// Removed by the linker. Reconstructed from mInverseBind, which 0x8008C950 sets and which nothing else reads, and from the weak
 // copy constructor and operator= of Matrix3x4 and 0x8008CD50, which stand here and which 0x8008C950 does not use. The model
 // is the same calculation in 0x80095300; the name and body are not proven.
 Matrix3x4 ModelBase::GetSkinMatrix(int nodeNo) {
     Matrix3x4 matrix = mPose.mMtx;
     if (nodeNo >= 0) {
-        matrix = mUnk090[nodeNo].fn_8008CD50(mPose.mNodeMtx[nodeNo]);
+        matrix = mInverseBind[nodeNo].fn_8008CD50(mPose.mNodeMtx[nodeNo]);
     }
     return matrix;
 }
@@ -791,7 +791,7 @@ void ModelBase::DrawMeshes(RenderManager* pParam) {
         materialNo = &materialSet->mLodMaterialNo[pose.mLodNo];
     }
     ModelDraw draw(&lod->mHandle, &pose.mMtx, mDrawMtx, pose.mNodeMtx.GetData(), &pose.mColor, materialSet, materialNo,
-                   GetBoundSphere(), remap, mAttributes, GetScene(), mUnk208.get(), mSwapParamPack);
+                   GetBoundSphere(), remap, mAttributes, GetScene(), mProjectEffect.get(), mSwapParamPack);
     draw.SetNodeVisible(mNodeVisible.GetData(), mUnk20F_80);
     if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->mKind == 3) {
         draw.mMaterialVisible = 0;
@@ -1570,7 +1570,7 @@ void ModelBase::SetProjectedTexture(Texture* texture, Vector2 position, float sc
     unsigned int count = mMaterialSet.mMaterials.size();
     for (unsigned int i = 0; i < count; i++) {
         Material* material = mMaterialSet.mMaterials[i];
-        int textureNo = mMaterialSet.mUnk28[i];
+        int textureNo = mMaterialSet.mProjectedTextureNos[i];
         if (textureNo > -1) {
             MaterialTexture* slot = &material->mTextures[textureNo];
             slot->SetScaleX(scale);
@@ -1625,8 +1625,8 @@ void ModelBase::SetBoundNodes(int nodeNo0, int nodeNo1) {
 }
 
 void ModelBase::SetTextureProjectEffect(TextureProjectEffect& data) {
-    if (mUnk208) {
-        *mUnk208 = data;
+    if (mProjectEffect) {
+        *mProjectEffect = data;
         SetAttribute(ATTRIBUTE_80000);
     }
 }
@@ -1821,7 +1821,7 @@ void Model::SetMotion(int set, int motionNo, float frame, int loop, int force, f
             mMotionSets[set].mBlend = frame;
             mMotionSets[set].mLoop = loop != 0;
             mMotionSets[set].mBlendSpeed = blendSpeed;
-            mMotionSets[set].mUnk19 = arg6 != 0;
+            mMotionSets[set].mMovesEyes = arg6 != 0;
         } else {
             mMotionSets[set].mMotion = 0;
         }
@@ -1909,7 +1909,7 @@ int Model::UpdateMotion(int step) {
                     memset(result, 0, mMotionBuffers.size() * sizeof(MotionBuffer));
                     for (int j = 0; j < chunk->mNodeCount; j++) {
                         const NodeChunk* node = chunk->mNodes[j];
-                        if (set->mUnk19 || (node->mNameCrc != leftEye && node->mNameCrc != rightEye)) {
+                        if (set->mMovesEyes || (node->mNameCrc != leftEye && node->mNameCrc != rightEye)) {
                             int nodeNo = remap != 0 ? remap[node->mNodeNo] : node->mNodeNo;
                             int curveNo = mMotionDBHandles[set->mMotionNo].mCurveNos[nodeNo];
                             if (curveNo >= 0) {

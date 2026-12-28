@@ -158,7 +158,7 @@ void SelectMember::SetState(int state) {
         case 5:
             MenuSaveTask::SetTask(this);
             if (MenuSaveTask::instance_ != 0) {
-                MenuSaveTask::instance_->mUnk4B0 = 1;
+                MenuSaveTask::instance_->mFromSelectMember = 1;
             }
             break;
     }
@@ -280,10 +280,10 @@ void SelectMember::MakeMemberList() {
 
     db::MemberTable* member = db::GetMember(sceneNo);
     if (member != 0) {
-        mMembers.push_back(Unk70(0, true, true));
+        mMembers.push_back(Member(0, true, true));
         for (int i = 1; i < db::NUM_MEMBERS; i++) {
             if (member->mMembers[i] != 0) {
-                mMembers.push_back(Unk70(i, false, false));
+                mMembers.push_back(Member(i, false, false));
             }
         }
     }
@@ -325,7 +325,7 @@ void SelectMember::SetLayouts() {
             rect = mSelectBase->GetRect(name);
             mSelectList[i]->SetVariableRect("base_pos", rect);
 
-            const Unk70& member = mMembers[i];
+            const Member& member = mMembers[i];
             const db::CharaIdTable* table = db::GetCharaIdTableFromCharaId(db::GetCharaIdFromPlayerType(member.mPlayerType));
             mSelectList[i]->MeltTask();
             mSelectList[i]->SetVariableString("name(1)", table->mShortName);

@@ -170,7 +170,7 @@ private:
     int mPageCursor;                              // +0xE0, cursor of STATE_PAGE (0x80525718)
     int mItemIndex;                               // +0xE4, current item
     int mPage;                                    // +0xE8, current page
-    unsigned char mUnkEC[0x4];                    // +0xEC, unknown
+    unsigned char mUnkEC[0x4];                    // +0xEC, never used
     Page mPages[PAGE_NUM];                        // +0xF0, the pages
     atn::D3Anime* mControllerCursor;              // +0x138, /data/d2anime/option_controller_cursor.d2a
     atn::D3Anime* mControllers[LAYOUT_NUM];       // +0x13C, /data/d2anime/option_controller0.d2a
@@ -188,7 +188,7 @@ private:
     atn::LH_Binary mControllerInfoFile;           // +0x184, names of the commands
     atn::static_vector<CommandName, 18> mCommandNames;                // +0x18C, names of the commands
     atn::Vector3 mMoveOffset;                     // +0x14B0, debug label "MoveOffset"
-    unsigned char mUnk14BC[0x4];                  // +0x14BC, unknown
+    unsigned char mUnk14BC[0x4];                  // +0x14BC, never used
 };
 
 #endif  // NEWCAMPPARTSOPTION_H

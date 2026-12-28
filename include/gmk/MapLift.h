@@ -63,12 +63,12 @@ private:
     int mInitState;                         // +0x0FC
     float mFrame;                           // +0x100
     atn::Motion mMotions[MOTION_NUM];       // +0x104
-    int mUnk158[MOTION_NUM];                // +0x158
+    int mUnk158[MOTION_NUM];                // +0x158, never read
     int mMotionIds[MOTION_NUM];             // +0x174
-    float mUnk190[MOTION_NUM];              // +0x190
+    float mUnk190[MOTION_NUM];              // +0x190, never read
     float mMotionSpeeds[MOTION_NUM];        // +0x1AC
     int mMotionLoops[MOTION_NUM];           // +0x1C8
-    int mUnk1E4[MOTION_NUM];                // +0x1E4
+    int mUnk1E4[MOTION_NUM];                // +0x1E4, never read
     char mMotionNode[64];                   // +0x200
     atn::MotionBuffer mMotionBuffer;        // +0x240
     short mLastFrame[9];                    // +0x26C

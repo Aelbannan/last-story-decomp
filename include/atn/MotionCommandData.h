@@ -33,22 +33,22 @@ struct MotionCommandData {
 
     // Row of the file, sizeof 0x34, constructor 0x801206E8.
     struct Command {
-        int mByMotion;          // +0x00, what mNameCrc is: 0 the file of the motion, else the name of the motion
-        unsigned int mNameCrc;  // +0x04
-        int mFrame;             // +0x08
-        int mType;              // +0x0C, Type
-        int mPlace;             // +0x10, Place
-        Vector3 mOffset;        // +0x14; SHAKE: strength x and y, number of frames
-        float mScale;           // +0x20, or volume
-        int mUseNode;           // +0x24, 0: at the position of the character
-        unsigned int mNodeCrc;  // +0x28, CRC of the node name
-        int mIndex;             // +0x2C, index in the list of the type
-        unsigned int mUnk30;    // +0x30, flags of an effect, distance of a sound
+        int mByMotion;           // +0x00, what mNameCrc is: 0 the file of the motion, else the name of the motion
+        unsigned int mNameCrc;   // +0x04
+        int mFrame;              // +0x08
+        int mType;               // +0x0C, Type
+        int mPlace;              // +0x10, Place
+        Vector3 mOffset;         // +0x14; SHAKE: strength x and y, number of frames
+        float mScale;            // +0x20, or volume
+        int mUseNode;            // +0x24, 0: at the position of the character
+        unsigned int mNodeCrc;   // +0x28, CRC of the node name
+        int mIndex;              // +0x2C, index in the list of the type
+        unsigned int mArgument;  // +0x30, flags of an effect, distance of a sound
     };
 
     int IsLoading();  // 0x800A091C, name descriptive: 1 while one of the effects is loading
 
-    SimpleVector<Command> mUnk00;                    // +0x00
+    SimpleVector<Command> mCommands;                 // +0x00
     SimpleVector<EffFile> mEffs;                   // +0x0C
     SimpleVector<EfpFile> mEfps;                   // +0x18
     SimpleVector<static_string<32, char> > mSeNames;  // +0x24

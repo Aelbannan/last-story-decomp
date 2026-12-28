@@ -51,7 +51,7 @@ private:
     int mResetTimer;                 // +0x960
     const gs::GimmickPoint* mPoint;  // +0x964, only set by the SetTask that takes a point
     int mIsEnabled;                  // +0x968
-    unsigned char mUnk96C[4];        // +0x96C, unknown
+    unsigned char mUnk96C[4];        // +0x96C, never used
 };
 
 }  // namespace gmk

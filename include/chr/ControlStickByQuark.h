@@ -61,7 +61,7 @@ private:
 
     atn::Vector3 mApproachMove;  // +0x08, movement per frame to the target
     atn::Vector3 mReturnMove;    // +0x14, movement per frame back
-    int mUnk20;                  // +0x20, not used (size from 0x8016C1E0)
+    int mUnk20;                  // +0x20, (size from 0x8016C1E0), never used
 };
 
 // Vtable 0x8077EBA0.
@@ -93,7 +93,7 @@ private:
     void Hit(const db::Skill* skill, const atn::Vector3& position,
              const atn::Vector3& rotation);  // inlined in Execute, name descriptive
 
-    CharaTask* mUnk08;            // +0x08, target
+    CharaTask* mUnk08;            // +0x08, target, only set by the constructor
     int mKind;                    // +0x0C, 2 selects the slow motion variant
     atn::Vector3 mGoalPosition;   // +0x10, position at the end of the approach
     atn::Vector3 mStartPosition;  // +0x1C, position at its start
@@ -114,11 +114,11 @@ public:
 
 private:
     CharaTask* mTarget;           // +0x08, target
-    int mUnk0C;                   // +0x0C, not recovered
-    atn::Vector3 mUnk10;          // +0x10
+    int mUnk0C;                   // +0x0C, never used
+    atn::Vector3 mPosition;       // +0x10
     atn::Vector3 mGoalPosition;   // +0x1C, goal of the movement
     atn::Vector3 mStartPosition;  // +0x28, start of the movement
-    float mUnk34;                 // +0x34, timer
+    float mTimer;                 // +0x34, timer
     bool mHitDone;                // +0x38, set when the hit is done
     bool mReturnStarted;          // +0x39, set when the way back is known
 };
@@ -153,7 +153,7 @@ public:
     virtual int Execute();  // slot 1, 0x80196A20
 
 private:
-    CharaTask* mUnk08;  // +0x08
+    CharaTask* mTarget;  // +0x08
 };
 
 // Vtable 0x8077E8D0.
@@ -164,7 +164,7 @@ public:
     int IsEnd() const;  // 0x80196C68, not virtual, called by 0x8015EB2C
 
 private:
-    int mUnk08[3];    // +0x08, not recovered
+    int mUnk08[3];    // +0x08, never used
     Bullet* mBullet;  // +0x14, ends with the motion
     int mStep;        // +0x18, state
 };
@@ -269,7 +269,7 @@ public:
 private:
     CharaTask* mHolder;                 // +0x08
     const atn::Matrix3x4* mHoldMatrix;  // +0x0C, node of mHolder that holds the owner
-    int mUnk10[3];                      // +0x10, no access seen; sizeof 0x1C (operator new before 0x80249720)
+    int mUnk10[3];                      // +0x10, sizeof 0x1C (operator new before 0x80249720); never used
 };
 
 // Vtable 0x8077E420.
@@ -293,7 +293,7 @@ public:
     virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019B0F0
 
 private:
-    int mUnk08[6];  // +0x08, no access seen; sizeof 0x20 (operator new before 0x802491E0)
+    int mUnk08[6];  // +0x08, sizeof 0x20 (operator new before 0x802491E0); never used
 };
 
 // Vtable 0x8077E330.
@@ -307,7 +307,7 @@ public:
 
 private:
     int mStep;                    // +0x08, state
-    CharaTask* mUnk0C;            // +0x0C, who has caught the owner
+    CharaTask* mUnk0C;            // +0x0C, who has caught the owner, only set by the constructor
     atn::Vector3 mPushVelocity;   // +0x10, direction of the movement
     int mHoldStrength;            // +0x1C, how much is left until the owner gets free
     atn::SoundHandle mHoldSound;  // +0x20
@@ -322,7 +322,7 @@ public:
     virtual void Cancel();  // slot 5, 0x8019BE88
 
 private:
-    CharaTask* mUnk08;  // +0x08
+    CharaTask* mUnk08;  // +0x08, only set by the constructor
 };
 
 // Vtable 0x8077E240.
@@ -357,9 +357,9 @@ public:
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019DA3C
 
 private:
-    atn::Vector3 mUnk08;     // +0x08
+    atn::Vector3 mPosition;  // +0x08
     atn::Vector3 mVelocity;  // +0x14, velocity
-    int mUnk20;              // +0x20, timer
+    int mUnk20;              // +0x20, timer, never read
 };
 
 // Vtable 0x8077E0D8.
@@ -435,7 +435,7 @@ public:
     virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019FBE0
 
 private:
-    atn::Vector3 mUnk08;      // +0x08
+    atn::Vector3 mUnk08;      // +0x08, only set by the constructor
     atn::Vector3 mDirection;  // +0x14
 };
 
@@ -451,7 +451,7 @@ public:
 private:
     atn::Vector3 mDirection;      // +0x08, direction of the laser
     atn::Matrix3x4 mLaserMatrix;  // +0x14
-    int mUnk44;                   // +0x44, not recovered
+    int mUnk44;                   // +0x44, only set by the constructor
     float mLength;                // +0x48, length
     int mEndRequested;            // +0x4C, end the control
 };

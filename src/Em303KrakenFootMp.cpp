@@ -73,7 +73,7 @@ inline void Em303KrakenFootMp::StartPound() {
 
 inline void Em303KrakenFootMp::StartWait(int time) {
     ChangeActionMode(ACTION_MODE_WAIT);
-    mUnk1500 = time;
+    mStayTime = time;
 }
 
 inline void Em303KrakenFootMp::Move() {
@@ -96,7 +96,7 @@ inline void Em303KrakenFootMp::Move() {
 
 Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mUnk14DC(0), mActionTimer(0), mActionState(0), mYOffset(20.0f), mKraken(0),
-      mTarget(0), mSwingSkill(0), mPoundSkill(0), mUnk1500(0), mBasePoint(0), mDeathStarted(false), mDeathType(1),
+      mTarget(0), mSwingSkill(0), mPoundSkill(0), mStayTime(0), mBasePoint(0), mDeathStarted(false), mDeathType(1),
       mDebugDisp(0) {
     mStatus.mImmuneCondition |= CharaStatus::COND_STONE;
     mStatus.mImmuneCondition |= CharaStatus::COND_STOP;
@@ -144,7 +144,7 @@ bool Em303KrakenFootMp::Query() {
     unsigned int size = mParamFile.GetSize();
     ReadParameter(mParamFile.GetBuffer(), size);
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_KYORO;
-    mUnk54C |= 0x200;
+    mCharaFlags |= 0x200;
     mStatus.mBaseParam.mFlags |= CharaParamBase::FLAG_NO_OTTOTTO | CharaParamBase::FLAG_NO_FALL;
     mPointMove.mMovePointType = 1;
     ChangeActionMode(ACTION_MODE_NORMAL);
@@ -242,7 +242,7 @@ inline void Em303KrakenFootMp::UpdateWait() {
         SetControlMode(CONTROL_MODE_ACTION);
     }
     Move();
-    if (mActionTimer >= mUnk1500) {
+    if (mActionTimer >= mStayTime) {
         ChangeActionMode(ACTION_MODE_NORMAL);
     }
 }
@@ -470,7 +470,7 @@ void Em303KrakenFootMp::StartDeath(int type) {
 
 void Em303KrakenFootMp::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         if (mDeadTime > 0) {
             mDeadTime--;

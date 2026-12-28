@@ -416,9 +416,9 @@ void Em302KrakenMp::LoopExecute() {
     }
     mAIData.mBattleMode = mBattleState != 3;
     if (mBattleState == 3) {
-        mUnk54C |= 0x2000;
+        mCharaFlags |= 0x2000;
     } else {
-        mUnk54C &= ~0x2000;
+        mCharaFlags &= ~0x2000;
     }
     mBattleTimer++;
     UpdateStatus();
@@ -787,7 +787,7 @@ void Em302KrakenMp::UpdateThrustDamage() {
 void Em302KrakenMp::ControlDead() {
     mDeathTimer--;
     if (mModel.GetMotionFrame(0) <= 0.0f || mDeathTimer < 0) {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         NotifyDefeat();
         mDeadDone = 1;

@@ -55,7 +55,7 @@ public:
     atn::Vector3 mMovePosition;                     // +0x488, 0x801E813C: moves to mMoveTarget
     atn::Vector3 mOffset;                           // +0x494, 0x801E8144: moves to mOffsetTarget
     atn::Vector3 mOffsetTarget;                     // +0x4A0, 0x801E8118: goal of mOffset
-    unsigned char mUnk4AC[0x4];                     // +0x4AC, unknown
+    unsigned char mUnk4AC[0x4];                     // +0x4AC, never used
 };
 
 #endif  // COSTUMEEDITCHARA_H

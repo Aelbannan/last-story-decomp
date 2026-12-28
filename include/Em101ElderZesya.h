@@ -87,7 +87,7 @@ public:
     atn::SimpleVector<atn::Vector3> mHighJumpAttackPoint;  // +0x14BC, "HighJumpAttackPointID"
     int mActionTimer;                                      // +0x14C8, frames since the start of the action
     int mBossActPhase;                                     // +0x14CC, debug label "bossActPhase_"
-    int mUnk14D0;                                          // +0x14D0, 0x80255934
+    int mUnk14D0;                                          // +0x14D0, 0x80255934, only cleared
     int mActionStopped;                                    // +0x14D4, 1 while the actions are stopped
     atn::Vector3 mStopPosition;                            // +0x14D8, position when they were stopped
     atn::Vector3 mStopRotation;                            // +0x14E4, rotation when they were stopped
@@ -116,8 +116,8 @@ public:
     int mCameraActive;                                     // +0x164C, 1 while the camera looks at mCameraTarget
     int mCameraRequest;                                    // +0x1650, 1: the camera shall look at mCameraTarget
     atn::Vector3 mCameraTarget;                            // +0x1654, 0x80256E58
-    int mUnk1660;                                          // +0x1660, 0x80255AA4
-    unsigned char mUnk1664[0x4];                           // +0x1664, unknown
+    int mUnk1660;                                          // +0x1660, 0x80255AA4, only cleared
+    unsigned char mUnk1664[0x4];                           // +0x1664, never used
     atn::Vector3 mRiseStartPosition;                       // +0x1668, position at the start of the chant
     atn::Vector3 mThunderPosition;                         // +0x1674, position of the thunder
     int mChantPointIndex;                                  // +0x1680, index in mChantPoint
@@ -125,7 +125,7 @@ public:
     float mWarpRotationY;                                  // +0x1690, rotation after the warp
     atn::Vector3 mHighJumpAttackGoal;                      // +0x1694, destination of the high jump attack
     Em101LittleZesya* mLittle;                             // +0x16A0, "LittleID"
-    int mUnk16A4;                                          // +0x16A4, frames since the start
+    int mUnk16A4;                                          // +0x16A4, frames since the start, never read
     int mStopTimer;                                        // +0x16A8, frames until the actions are stopped
     int mUnk16AC;                                          // +0x16AC, 0x80255A38
     int mWaitFrame;                                        // +0x16B0, debug label "WaitFrame"

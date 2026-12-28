@@ -95,7 +95,7 @@ private:
     Work mWork;                        // +0x360
     bool mIsFarCalculated;             // +0x394, was the object calculated since it is far away
     atn::EfpFile mEffect;              // +0x398
-    unsigned char mUnk3A4[4];          // +0x3A4, unknown
+    unsigned char mUnk3A4[4];          // +0x3A4, never used
 };
 
 // Swinging object of a map that shares its model, sizeof 0x138 (allocation in 0x804985E4). The name is in the RSO,

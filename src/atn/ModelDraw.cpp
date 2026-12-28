@@ -266,7 +266,7 @@ static inline void SetMaterialColors(const Material* material) {
     sMaterial = material;
     GXSetChanMatColor(GX_COLOR1A1, specular);
     GXSetChanAmbColor(GX_COLOR1A1, chunk->mAmbColor);
-    GXColor konst = material->mShader->mChunk->mUnk054;
+    GXColor konst = material->mShader->mChunk->mKonstColor0;
     u8 red = material->mReflectivity;
     u8 green = material->mUnk40;
     konst.r = red;
@@ -345,7 +345,7 @@ void SetChannels(const Material* material) {
             ambSrc = material->mAmbSrc;
         } else {
             matSrc = material->mSpecSrc;
-            ambSrc = material->mUnk51;
+            ambSrc = material->mSpecAmbSrc;
         }
         GXSetChanCtrl(channel.mChannel, isLit, (GXColorSrc)ambSrc, (GXColorSrc)matSrc,
                       attenuation != GX_AF_SPEC ? lights : GX_LIGHT1, (GXDiffuseFn)channel.mDiffuse,
@@ -729,7 +729,7 @@ void DrawElement(const RenderElement* element, float distance) {
         SetMipmapMaterial(material);
     } else {
         SetMaterial(mesh, material, scene, element->mColor);
-        if ((flags & 0x20) == 0x20 && (element->mProjection->mUnk00 & 2)) {
+        if ((flags & 0x20) == 0x20 && (element->mProjection->mFlags & 2)) {
             GraphicsDevice* device = GraphicsDevice::instance_;
             device->SetRenderState(STATE_TYPE_0, 1);
             device->SetRenderState(STATE_TYPE_1, GX_GREATER);
@@ -737,7 +737,7 @@ void DrawElement(const RenderElement* element, float distance) {
             device->ApplyRenderStates();
         }
         CoverageMap* light = element->mLight;
-        if (mesh->mUnk20 != -1) {
+        if (mesh->mNormalNo != -1) {
             RenderConfig::instance_->mSimpleProject = 0;
         } else {
             RenderConfig::instance_->mSimpleProject = 1;

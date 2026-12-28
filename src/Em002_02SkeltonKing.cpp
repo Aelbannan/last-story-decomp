@@ -18,7 +18,7 @@ static inline void ReleaseSkelton(CharaTask*& skelton) {
 
 Em002_02SkeltonKing::Em002_02SkeltonKing(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mThrowEnemy(0), mUnreachedEnemy(0), mApproachTimer(0) {
-    mUnk54C |= 0x2000000;
+    mCharaFlags |= 0x2000000;
 }
 
 bool Em002_02SkeltonKing::Query() {
@@ -33,7 +33,7 @@ bool Em002_02SkeltonKing::Query() {
         mKingColliSphere.ClearFlags(1);
         mKingColliSphere.SetFlags(2);
         mKingColliSphere.SetOwner(this);
-        mUnk54C |= 0x1000000;
+        mCharaFlags |= 0x1000000;
         return true;
     }
     return false;

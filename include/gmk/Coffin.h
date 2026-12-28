@@ -42,13 +42,13 @@ private:
     const gs::GimmickPoint* mPoint;  // +0x65C
     atn::EfpFile mEfp;               // +0x660
     atn::EfpFile mOpenEfp[2];        // +0x66C
-    atn::SoundHandle mUnk684;        // +0x684
+    atn::SoundHandle mUnk684;        // +0x684, never used
     int mEfpTimer;                   // +0x688
     int mOpenSide;                   // +0x68C
     int mOpenTimer;                  // +0x690
     int mCharaKind;                  // +0x694
     CharaTask* mChara;               // +0x698
-    unsigned char mUnk69C[4];        // +0x69C, unknown
+    unsigned char mUnk69C[4];        // +0x69C, never used
 };
 
 }  // namespace gmk

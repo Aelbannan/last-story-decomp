@@ -109,7 +109,7 @@ ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& p
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP);
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
-    mOwner->SetUnk12A7_10(0);
+    mOwner->SetGuardStance(0);
     mOwner->StopMove();
     mDirection = position;
     float dot = mOwner->GetFront().Dot(position);
@@ -206,7 +206,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP);
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
-    mOwner->SetUnk12A7_10(0);
+    mOwner->SetGuardStance(0);
     mOwner->StopMove();
     model->SetMotion(0, 0x213, 0.0f, 0, 0, 0.1f, 1);
     model->SetActiveSetNum(1);
@@ -280,7 +280,7 @@ ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& position, const a
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_JUMP);
     atn::Model* model = mOwner->GetModel();
     mOwner->SetGuard(0);
-    mOwner->SetUnk12A7_10(0);
+    mOwner->SetGuardStance(0);
     mOwner->StopMove();
     model->SetMotion(0, 0x214, 0.0f, 0, 1, 0.1f, 1);
     model->SetActiveSetNum(1);
@@ -331,9 +331,9 @@ bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
         mDirection = end - start;
         mDirection.y = 0.0f;
         mDirection.Normalize();
-        mUnk38 = atn::Lerp(10.0f, 15.0f, MIN(1.0f, MAX(0.0f, (distance - 30.0f) / 40.0f)));
-        model->SetMotionSpeed(0, 15.0f / mUnk38);
-        mUnk38 = model->GetMotionEndFrame(0);
+        mMotionLength = atn::Lerp(10.0f, 15.0f, MIN(1.0f, MAX(0.0f, (distance - 30.0f) / 40.0f)));
+        model->SetMotionSpeed(0, 15.0f / mMotionLength);
+        mMotionLength = model->GetMotionEndFrame(0);
         result = true;
     }
     start = mOwner->GetPosition();
@@ -351,9 +351,9 @@ bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
         mDirection = end - start;
         mDirection.y = 0.0f;
         mDirection.Normalize();
-        mUnk38 = atn::Lerp(10.0f, 15.0f, MIN(1.0f, MAX(0.0f, (distance - 30.0f) / 50.0f)));
-        model->SetMotionSpeed(0, 15.0f / mUnk38);
-        mUnk38 = model->GetMotionEndFrame(0);
+        mMotionLength = atn::Lerp(10.0f, 15.0f, MIN(1.0f, MAX(0.0f, (distance - 30.0f) / 50.0f)));
+        model->SetMotionSpeed(0, 15.0f / mMotionLength);
+        mMotionLength = model->GetMotionEndFrame(0);
         result = true;
         mClimbWall = true;
     }

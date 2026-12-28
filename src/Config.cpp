@@ -17,7 +17,7 @@ static const char* const sAreaNames[10] = {"SP", "HM", "GG", "LZ", "UD", "GI", "
 static const float sLvBonusDamage[11] = {0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 1.0f, 1.2f, 1.25f, 1.25f, 1.3f, 2.0f};
 
 Config::SteeringConfig::SteeringConfig()
-    : mUnk00(1),
+    : mEnabled(1),
       mUnk04(0),
       mUnk08(1),
       mUnk0C(0.06981317f),
@@ -93,12 +93,12 @@ Config::DialogConfig::DialogConfig() : mUseWaitMotion(1), mUseLipSync(1) {
     mRight.mCamTarget = atn::Vector3(3.22f, 0.33f, 6.21f);
     mRight.mCamAngleOfView = atn::math::DegreeToRadian(30.0f);
 
-    mUnk70.mViewPos = atn::Vector2(320.0f, 0.0f);
-    mUnk70.mViewSize = atn::Vector2(320.0f, 448.0f);
-    mUnk70.mPos = atn::Vector3(0.0f, 0.0f, 0.0f);
-    mUnk70.mCamPos = atn::Vector3(10.47f, 0.87f, 15.64f);
-    mUnk70.mCamTarget = atn::Vector3(1.72f, 0.33f, 6.57f);
-    mUnk70.mCamAngleOfView = atn::math::DegreeToRadian(30.0f);
+    mRightPc107.mViewPos = atn::Vector2(320.0f, 0.0f);
+    mRightPc107.mViewSize = atn::Vector2(320.0f, 448.0f);
+    mRightPc107.mPos = atn::Vector3(0.0f, 0.0f, 0.0f);
+    mRightPc107.mCamPos = atn::Vector3(10.47f, 0.87f, 15.64f);
+    mRightPc107.mCamTarget = atn::Vector3(1.72f, 0.33f, 6.57f);
+    mRightPc107.mCamAngleOfView = atn::math::DegreeToRadian(30.0f);
 
     atn::Light light;
     light.SetDirectional(atn::Vector3(0.1f, 0.1f, -1.0f).GetNormalize(), atn::Color(0.5f, 0.5f, 0.5f, 1.0f));
@@ -214,45 +214,45 @@ Config::Config()
       mDebugSceneFlag(0),
       mUnk040(1),
       mUnk044(0.8f),
-      mUnk048(1.4f),
+      mHealCircleSpeedRate(1.4f),
       mDrawErrorMessage(1),
-      mUnk050(30),
+      mDetectTime(30),
       mDrawCharaStatus(0),
       mDrawCharaArea(0),
       mDrawHateInfo(0),
-      mUnk060(1),
+      mEnableGoStraight(1),
       mBirdViewMoveSpeed(4.0f),
-      mUnk068(450),
+      mBetrayTime(450),
       mLogMessageMode(1),
       mLogMessageLimitLevel(2),
       mDrawGimmickName(0),
       mPauseScriptExecute(0),
       mEnableMindows(1),
-      mUnk080(10),
+      mAttackSetupTime(10),
       mUnk084(0),
       mUnk088(1),
       mCameraRadius(5.0f),
-      mUnk090(1),
+      mEnableMorale(1),
       mUnk094(0),
-      mUnk098(1),
+      mEnableHoldBack(1),
       mUnk09C(75),
       mUnk0A0(2.0f),
-      mUnk0A4(-90),
+      mFastSlowTime(-90),
       mUnk0A8(0.1f),
       mUnk0AC(1.5f),
-      mUnk0B0(0),
+      mUseLookKey(0),
       mUnk0B4(1),
-      mUnk0B8(1),
+      mBranchGateAsMessage(1),
       mUnk0BC(0),
       mUnk0C0(0.333f),
       mBootLoad(1),
       mUnk0C8(1),
       mFriendlyFire(0),
-      mUnk0D0(0),
+      mLevelUpViewType(0),
       mCurrentLevel(1),
       mUnk158(0),
-      mUnk15C(0),
-      mUnk160(0),
+      mIsChristmas(0),
+      mUseDefaultProtector(0),
       mTownAllLoad(0),
       mDrawHateAttInfo(0),
       mAutoTensionSkillFriend(0),
@@ -262,7 +262,7 @@ Config::Config()
       mPreloadEventMA(1),
       mProcessSuccessiveEvent(1),
       mDrawGameInfo(0),
-      mUnk188(1),
+      mTownNeededCharaOnly(1),
       mRandomEquip(0),
       mLoadTownSubScript(1),
       mIsDemo(0),
@@ -284,18 +284,18 @@ Config::Config()
     mPlayer.mHateAttackedDelayFrame = 90;
     mPlayer.mHateAbsorbHpRate = 0.2f;
     mPlayer.mUnk18 = 1;
-    mPlayer.mUnk1C = 0;
+    mPlayer.mDashAttack = 0;
     mPlayer.mLockOnLen = 90.0f;
     mPlayer.mLockOnReleaseLen = 170.0f;
     mPlayer.mLockOnTheta = 6.2831855f;
-    mPlayer.mUnk2C = 1;
-    mPlayer.mUnk30 = 1;
+    mPlayer.mAttackHitNum = 1;
+    mPlayer.mAttackNextHitNum = 1;
     mPlayer.mUnk34 = 1;
     mPlayer.mUnk38 = 1;
     mPlayer.mAddExpImmediately = 1;
     mPlayer.mLevelCorrection = 1;
     mPlayer.mLevelCap = 10;
-    mPlayer.mUnk48 = 0;
+    mPlayer.mDefaultCameraInChant = 0;
     mPlayer.mAlwaysBirdview = 0;
     mPlayer.mCircleComboType = 0;
     mPlayer.mExpKillBounus = 0;
@@ -322,13 +322,13 @@ Config::Config()
     mPlayer.mPickSucceedBounus = 5.0f;
     mPlayer.mSummonExpBounus = 3.0f;
     mPlayer.mTacViewWind = 1;
-    mPlayer.mUnkD4 = 1;
+    mPlayer.mUseManualPower = 1;
     mPlayer.mManualPower = 0.6f;
     mPlayer.mTouchHelp = 1;
     mPlayer.mHeadShootDamage = 2.0f;
     mPlayer.mHeadShootSubDamage = 2.0f;
     mPlayer.mNewDiveMode = 0;
-    mPlayer.mUnkEC = 0;
+    mPlayer.mAlwaysAttackedSpecial = 0;
 
     mScene.mEnabled = 0;
     mScene.mMovePoint = 0;
@@ -399,7 +399,7 @@ Config::Config()
     mUI.mShowReleadBar = 0;
     mUI.mShowDownIcon = 1;
     mUI.mTipsYOffset = -16.0f;
-    mUI.mUnk18 = 0;
+    mUI.mShowItemName = 0;
 
     mDifficulty[0].mLevelMul = 0.7f;
     mDifficulty[0].mLevelAdd = 0;
@@ -614,7 +614,7 @@ void Config::InitMindows() {
     ui->AddBool("ShowBattleCommand", &mUI.mShowBattleCommand, 0, 0);
     ui->AddBool("ShowReleadBar", &mUI.mShowReleadBar, 0, 0);
     ui->AddFloat("TipsYOffset", &mUI.mTipsYOffset, -10000.0f, 10000.0f, 1.0f, 0, 0);
-    ui->AddBool("ShowReleadBar", &mUI.mUnk18, 0, 0);
+    ui->AddBool("ShowReleadBar", &mUI.mShowItemName, 0, 0);
 
     config->AddBool("DrawErrorMessage", &mDrawErrorMessage, 0, 0);
     config->AddBool("DrawGimmickName", &mDrawGimmickName, 0, 0);

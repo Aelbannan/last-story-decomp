@@ -30,7 +30,7 @@ bool Em002Skelton::Query() {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
         }
-        mUnk14A8_01 = 1;
+        mUseAttackedSpecial = 1;
     }
     return result;
 }
@@ -40,7 +40,7 @@ void Em002Skelton::DamageReaction(AttackInfo& info) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mCm009Efp, &mModel, 1.0f);
         SetDead();
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         mDeadDone = 1;
         mUnk14B0 = mParam->mMaxLife;
@@ -88,10 +88,10 @@ void Em002Skelton::vfunc58() {
         }
         mUnk14B4--;
     } else {
-        mUnk12A4_02 = 1;
+        mInactive = 1;
         mColliCapsule.ClearFlags(1);
         if (mDeadTime > 0) {
-            mUnk12A4_02 = 1;
+            mInactive = 1;
             UpdateDeadTime();
         } else {
             mDeadDone = 1;

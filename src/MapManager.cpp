@@ -59,7 +59,7 @@ void MapManager::ForEachArea(const AreaCallback& callback, void* arg) {
         if (mMapType != 0 && mMapType != map->mType) {
             continue;
         }
-        if (map->mUnk0F8 != 0) {
+        if (map->mIsTown != 0) {
             continue;
         }
         if (gManager2 != 0 && map->mType == 0) {
@@ -99,7 +99,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
     } else {
         for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
             MapTask* map = *it;
-            if (map->mType != 6 && map->mUnk0F8 == 0 && (gManager2 == 0 || map->mType != 0) &&
+            if (map->mType != 6 && map->mIsTown == 0 && (gManager2 == 0 || map->mType != 0) &&
                 map->mBox.IsCenterInside(sphere)) {
                 MapPartsArea* area = map->GetCurrentArea();
                 if (area != 0) {
@@ -115,12 +115,12 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
             MapTask* map = GameTask::instance_->GetCurrentMap();
             if (map != 0 && map->mAreaIndex != 0) {
                 MapPartsArea* area = map->GetCurrentArea();
-                if (area != 0 && !area->mAreas.empty() && map->mUnk0F8 == 0) {
+                if (area != 0 && !area->mAreas.empty() && map->mIsTown == 0) {
                     return area->mAreas[0];
                 }
                 for (MapTask** it = mMapTasks.begin(); it != mMapTasks.end(); ++it) {
                     MapTask* other = *it;
-                    if (other->mType != 6 && other->mUnk0F8 == 0) {
+                    if (other->mType != 6 && other->mIsTown == 0) {
                         MapPartsArea* otherArea = other->GetCurrentArea();
                         if (otherArea != 0 && !otherArea->mAreas.empty()) {
                             return otherArea->mAreas[0];

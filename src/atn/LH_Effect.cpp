@@ -31,7 +31,7 @@ LoadEffect::~LoadEffect() {
 
 void LoadEffect::Setup() {
     if (mState == 2) {
-        if (mUnkA0 != 0) {
+        if (mTexturesRequested != 0) {
             if (mRefCount == 0) {
                 SetState(5);
             } else {
@@ -98,7 +98,7 @@ void LoadEffect::Setup() {
                     mSub.mResults[i].mTexture = 0;
                 }
             }
-            mUnkA0 = 1;
+            mTexturesRequested = 1;
         }
     }
 }

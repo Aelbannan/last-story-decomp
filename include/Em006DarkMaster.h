@@ -41,7 +41,7 @@ public:
     int mActiveServantCount;                             // +0x14D4, active servants counted by 0x802549C8
     atn::static_vector<Em312DarkServant*, 8> mServants;  // +0x14D8, filled by Query; capacity up to the next member
     atn::Vector3 mWarpPosition;                          // +0x14FC, position to warp to in action mode 8
-    atn::EfpFile mUnk1508;                               // +0x1508, constructed at 0x802545B8
+    atn::EfpFile mUnk1508;                               // +0x1508, constructed at 0x802545B8, never used
     // +0x1514: tail padding or an unused member
 };
 

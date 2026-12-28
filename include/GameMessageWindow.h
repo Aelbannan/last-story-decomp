@@ -46,7 +46,7 @@ private:
     int mState;                                 // +0x50
     GameChoiceWindow* mChoice;                  // +0x54
     int mTime;                                  // +0x58, frames until the window closes, 0 for no limit
-    int mUnk5C;                                 // +0x5C, unknown: not initialised
+    int mUnk5C;                                 // +0x5C, not initialised, never used
 };
 
 #endif  // GAMEMESSAGEWINDOW_H

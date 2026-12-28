@@ -71,7 +71,7 @@ public:
     bool CanCatch(CharaTask* target);
 
     atn::LH_Binary mParamFile;          // +0x14B0, constructed at 0x802E215C
-    int mUnk14B8;                       // +0x14B8, 0x802E2180
+    int mUnk14B8;                       // +0x14B8, 0x802E2180, only cleared
     int mActionTimer;                   // +0x14BC, 0x802E2184, frames in this mode
     int mActionState;                   // +0x14C0, 0x802E2188, step of an attack that the kraken orders (0x802E3B24)
     int mOrderedActionMode;             // +0x14C4, 0x802E3BA8, mode that the kraken orders
@@ -84,7 +84,7 @@ public:
     int mHoldDamageInterval;            // +0x14E0, "HoldDamageInterval"
     float mCatchDistance;               // +0x14E4, "CatchDistance"
     const gs::WarpPoint* mBasePoint;  // +0x14E8, "BasePoint"
-    int mUnk14EC;                   // +0x14EC, 0x802E21AC, frames of mode 15
+    int mStayTime;                  // +0x14EC, 0x802E21AC: frames of mode 15
     int mCatchNotifyFlagKind;       // +0x14F0, "CatchNotifyFlag": 1 for a global flag, 0 for a local flag
     int mCatchNotifyFlag;           // +0x14F4, number of the flag
     atn::EfpFile mBd006Efp;         // +0x14F8, constructed at 0x802E21B8

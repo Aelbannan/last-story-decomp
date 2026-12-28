@@ -17,7 +17,7 @@
 namespace chr {
 
 ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
-    : ControlBase(owner), mMoving(0), mFinished(0), mStep(1), mFlags(flags), mDropDown(0), mUnk98(0) {
+    : ControlBase(owner), mMoving(0), mFinished(0), mStep(1), mFlags(flags), mDropDown(0), mUseOtherMotions(0) {
     owner->SetCtrlModeSub(CharaTask::CTRL_SUB_CLIFFHANG);
     mOwner->ClearChant();
     if (mOwner->GetCrouch() != 0) {
@@ -28,7 +28,7 @@ ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
     }
     if ((mFlags & 2) == 2) {
         mStep = 0;
-        mUnk98 = 1;
+        mUseOtherMotions = 1;
     }
     StartPoint(a, 1, b);
 }
@@ -149,7 +149,7 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
     if (!LoadPoint(pointId)) {
         if ((mFlags & 4) == 4) {
             mStep = 2;
-            model->SetMotion(0, mUnk98 != 0 ? 0x206 : 0x59, 0.0f, 0, 0, 0.1f, 1);
+            model->SetMotion(0, mUseOtherMotions != 0 ? 0x206 : 0x59, 0.0f, 0, 0, 0.1f, 1);
             model->SetMotionSpeed(0, 1.0f);
             mStartPosition = mOwner->GetPosition();
             if (GameVoice::instance_ != 0 && (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
@@ -170,11 +170,11 @@ void ControlCliffhang::StartPoint(int pointId, int useAngle, float angle) {
 
     switch (mStep) {
         case 0: {
-            model->SetMotion(0, mUnk98 != 0 ? 0x204 : 0x1F8, 0.0f, 0, 1, 0.1f, 1);
+            model->SetMotion(0, mUseOtherMotions != 0 ? 0x204 : 0x1F8, 0.0f, 0, 1, 0.1f, 1);
             mStartPosition = mOwner->GetPosition();
             float diffY = atn::NormalizeAngle(rot.y - mOwner->GetDirection().y);
             mTurnStep = diffY / (model->GetMotionEndFrame(0) - 2.0f);
-            if (mUnk98 != 0 && GameVoice::instance_ != 0 &&
+            if (mUseOtherMotions != 0 && GameVoice::instance_ != 0 &&
                 (mOwner->GetType() == CharaTask::TYPE_PLAYER || rand() % 2 == 0)) {
                 GameVoice::instance_->PlayBattleVoice(mOwner, 0xC, 0, 1.0f, 10.0f);
             }
@@ -262,9 +262,9 @@ int ControlCliffhang::LoadPoint(int pointId) {
 
     mPointRotation = atn::GetRotationFromDirection(normal);
 
-    switch (from.mUnk18) {
+    switch (from.mCliffhangKind) {
         case 0:
-            if (mUnk98 != 0) {
+            if (mUseOtherMotions != 0) {
                 mMotionNos[0] = 0x205;
                 mMotionLengths[0] = 0.0f;
                 mMotionNos[1] = 0x203;

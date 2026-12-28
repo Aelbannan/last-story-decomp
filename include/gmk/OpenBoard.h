@@ -129,7 +129,7 @@ private:
     atn::EfpFile mEfp;               // +0x54C
     float mOpenDistance;             // +0x558
     Interpolator<float> mOpenFrame;  // +0x55C
-    float mUnk57C;                   // +0x57C
+    float mUnk57C;                   // +0x57C, only set by the constructor
 };
 
 }  // namespace gmk

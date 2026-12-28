@@ -74,7 +74,7 @@ void LoadEquipParam() {
         armor.mRange = atn::atof(csv.GetNextCell());
         armor.mSpread = atn::atof(csv.GetNextCell());
         armor.mCriticalRate = atn::atof(csv.GetNextCell());
-        armor.mUnk1C = atn::atof(csv.GetNextCell());
+        armor.mGuardPower = atn::atof(csv.GetNextCell());
         armor.mPower = atoi(csv.GetNextCell());
         armor.mPowerResist = atoi(csv.GetNextCell());
 

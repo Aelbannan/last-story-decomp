@@ -11,7 +11,7 @@
 struct ParamCommon {
     ParamCommon()
         : mAtk(0.0f), mMAtk(0.0f), mDef(0.0f), mMDef(0.0f), mGuardDefRate(1.0f), mGuardMDefRate(1.0f),
-          mCriticalRate(0.0f), mUnk1C(0.0f), mShotMax(0), mReloadTime(0), mRange(0.0f), mSpread(0.0f),
+          mCriticalRate(0.0f), mGuardPower(0.0f), mShotMax(0), mReloadTime(0), mRange(0.0f), mSpread(0.0f),
           mPower(0), mPowerResist(0) {
         for (int i = 0; i < 7; i++) {
             mUnk38[i] = 0.0f;
@@ -26,16 +26,16 @@ struct ParamCommon {
     float mGuardDefRate;       // +0x10
     float mGuardMDefRate;      // +0x14
     float mCriticalRate;       // +0x18
-    float mUnk1C;              // +0x1C
+    float mGuardPower;         // +0x1C, 0: the guard does not work
     int mShotMax;              // +0x20, no column in equip_param.csv
     int mReloadTime;           // +0x24, no column in equip_param.csv
     float mRange;              // +0x28
     float mSpread;             // +0x2C
     int mPower;                // +0x30
     int mPowerResist;          // +0x34
-    float mUnk38[7];           // +0x38, one column, separated
+    float mUnk38[7];           // +0x38, one column, separated; never read
     float mAttributeRates[7];  // +0x54, only chara_param.csv has a column for it
-    int mUnk70[2];             // +0x70, copied, but neither the constructors nor the parsers write it
+    int mUnk70[2];             // +0x70, never used
 };
 
 // sizeof 0xC0: the block 0x8012C6D4 copies as a unit out of the character parameter
@@ -79,7 +79,7 @@ public:
     int mAgi;             // +0x94, menu variable "oldAgi"
     int mMaxLife;         // +0x98
     unsigned int mFlags;  // +0x9C, bit flags
-    int mUnkA0[8];        // +0xA0, copied but never written by the constructor; type unknown
+    int mUnkA0[8];        // +0xA0, copied but never written by the constructor; never used
 };
 
 struct SkillPack {

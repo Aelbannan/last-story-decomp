@@ -63,17 +63,17 @@ private:
         parent->mFirstChild = team;
     }
 
-    static int mUnk8087FA04;  // cleared by the constructor
+    static int mUnk8087FA04;  // cleared by the constructor, never used
 
     atn::SimpleArray<TeamAI> mTeams;  // +0x48
     TeamNode mRoot;                   // +0x50: head of the list of the teams, one element without a team
-    int mUnk60;                       // +0x60
+    int mUnk60;                       // +0x60, only set by the constructor
     atn::MindowsScopePtr mMindows;  // +0x64
     int mDebugMode;                 // +0x68: menu entry "DebugMode"
     int mIndex;                     // +0x6C: used by Draw
-    atn::LH_Binary mUnk70;          // +0x70
-    atn::LH_Binary mUnk78;          // +0x78
-    atn::LH_Binary mUnk80[3];       // +0x80
+    atn::LH_Binary mUnk70;          // +0x70, never used
+    atn::LH_Binary mUnk78;          // +0x78, never used
+    atn::LH_Binary mUnk80[3];       // +0x80, never used
 };
 
 #endif  // TEAMAIMANAGER_H

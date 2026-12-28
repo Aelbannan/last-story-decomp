@@ -116,7 +116,7 @@ public:
     CharaTask* mTarget;              // +0x14B0, target
     int mActionState;                // +0x14B4, step of the action
     int mActionTimer;                // +0x14B8, frames of the step
-    int mUnk14BC;                    // +0x14BC, 0x80293798
+    int mUnk14BC;                    // +0x14BC, 0x80293798, only set by the constructor
     int mSkillListNo;                // +0x14C0, 0 or 1, argument of 0x8029A674
     int mNextAirAction;              // +0x14C4, next action in the air, 0 to 6
     int mLvDown;                     // +0x14C8, 1 after the level went down, index of the skills
@@ -130,7 +130,7 @@ public:
     const db::Skill* mThunderBoltID[2];   // +0x14FC
     std::vector<int> mSkillList[2];  // +0x1504, "FlySkill" and "GroundSkill"
     int mSkillListIndex;             // +0x151C, index in mSkillList
-    int mUnk1520;                    // +0x1520, counted down every frame
+    int mAirActionWait;              // +0x1520, counted down every frame
     int mCameraActive;               // +0x1524, the camera looks at the enemy
     int mLastHoverPointId;           // +0x1528, id of the hover point reached last
     float mHoverRate;                // +0x152C, 0 to 1 on the way to the hover point
@@ -143,35 +143,35 @@ public:
     atn::Vector3 mCenterPoint;          // +0x1558
     std::vector<const gs::WarpPoint*> mHighInsideHoverPoint;  // +0x1564
     std::vector<int> mHoverDirection;  // +0x1570
-    int mUnk157C;                    // +0x157C, 0x802937F8
+    int mUnk157C;                    // +0x157C, 0x802937F8, only set by the constructor
     int mBreathTimer;                // +0x1580, frames of the breath
     int mBreathActive;               // +0x1584, the breath is active
     int mBreathHitId;                // +0x1588, hit id of the breath
     atn::Vector3 mBreathStart;       // +0x158C, start of the breath
     atn::Vector3 mBreathRotation;    // +0x1598, direction of the breath
-    int mUnk15A4;                    // +0x15A4, no access seen
+    int mUnk15A4;                    // +0x15A4, never used
     std::vector<BreathHit> mBreathHits;  // +0x15A8
     const db::Skill* mChargeSkill;   // +0x15B4, skill that is charged
     int mChargeTimer;                // +0x15B8, frames of the charge
-    atn::EfpFile mUnk15BC;           // +0x15BC
-    atn::EfpFile mUnk15C8;           // +0x15C8
+    atn::EfpFile mLaserChargeEfp;    // +0x15BC, never loaded
+    atn::EfpFile mLaserEfp;          // +0x15C8, never loaded
     std::vector<ThunderBolt> mThunderBolts;  // +0x15D4
     int mThunderBoltTimer;           // +0x15E0, frames of the thunderbolts
     atn::EfpFile mBs049eEfp;         // +0x15E4, ef_bs049e
-    atn::EfpFile mUnk15F0;           // +0x15F0
+    atn::EfpFile mUnk15F0;           // +0x15F0, never used
     int mGroundTimer;                // +0x15FC, frames on the ground
-    int mUnk1600;                    // +0x1600, 0x80293848
-    int mUnk1604;                    // +0x1604, 0x8029384C
-    int mUnk1608;                    // +0x1608, 0x80293850
-    int mUnk160C;                    // +0x160C, 0x80293854
+    int mUnk1600;                    // +0x1600, 0x80293848, only set by the constructor
+    int mUnk1604;                    // +0x1604, 0x8029384C, only set by the constructor
+    int mUnk1608;                    // +0x1608, 0x80293850, only set by the constructor
+    int mUnk160C;                    // +0x160C, 0x80293854, only set by the constructor
     std::vector<float> mStunHPRate;     // +0x1610
     std::vector<float> mRecoverHPRate;  // +0x161C
-    int mUnk1628;                      // +0x1628, no access seen
+    int mUnk1628;                      // +0x1628, never used
     atn::EfpFile mMb005cEfp;           // +0x162C, ef_mb005c
     CharaTask* mSpecialAttacker;       // +0x1638, attacker of the special attack
     atn::Vector3 mDeathStartPosition;  // +0x163C, position at the start of the death
     atn::Vector3 mDeathEndPosition;    // +0x1648, ground below it
-    atn::Vector3 mUnk1654;             // +0x1654, position of point 600, or 0
+    atn::Vector3 mPoint600Position;    // +0x1654, position of point 600, or 0; never read
     atn::LH_Binary mParamFile;         // +0x1660, database/chara/special/db_em203_00_00.csv or another
     atn::MindowsScopePtr mMindows;     // +0x1668
     int mDebugDisp;                    // +0x166C, only cleared; the member after the menu folder, as in the sister classes

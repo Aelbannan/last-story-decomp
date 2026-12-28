@@ -25,7 +25,7 @@ public:
         T mCode;       // +0x04: the character, 0 if the place is empty
         Vector2 mMin;  // +0x08: area for the pointer (0x800C79DC)
         Vector2 mMax;  // +0x10
-        int mUnk18;    // +0x18
+        int mUnk18;    // +0x18, never used
     };
 
     // The bound functions are in the type information of the functors (0x8075AAA8). Rows, columns and keys before and after the cursor has moved.
@@ -114,7 +114,7 @@ private:
     int mUsePad;                // +0x2404: 1, the pad can be used
     int mUsePointer;            // +0x2408: 1, the cursor follows the pointer
     int mUseKeyboard;           // +0x240C: 1, the cursor follows the keys that are pressed (0x800C6128)
-    int mUnk2410;               // +0x2410: 0
+    int mUnk2410;               // +0x2410: 0, only set by the constructor
     int mActive;                // +0x2414: 0, Execute does nothing until it is set
     int mCursorRow;             // +0x2418: -1
     int mCursorColumn;          // +0x241C: -1

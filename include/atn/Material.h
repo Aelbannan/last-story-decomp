@@ -71,30 +71,30 @@ public:
     struct Channel {
         GXChannelID mChannel;     // +0x00
         int mIsLit;              // +0x04
-        int mAmbSrc;             // +0x08: Material::mAmbSrc and mUnk51 (0x800C4D00)
+        int mAmbSrc;             // +0x08: Material::mAmbSrc and mSpecAmbSrc (0x800C4D00)
         int mMatSrc;             // +0x0C: Material::mMatSrc and mSpecSrc (0x800C4CE0)
         int mDiffuse;            // +0x10: GXDiffuseFn
         int mAttenuation;        // +0x14: 0 if the light does not attenuate
     };
 
     struct Sampler {
-        unsigned char mUnk00[0x1C];  // +0x00
+        unsigned char mUnk00[0x1C];  // +0x00, never used
         int mWrapS;                  // +0x1C
         int mWrapT;                  // +0x20
-        unsigned char mUnk24[4];     // +0x24
+        unsigned char mUnk24[4];     // +0x24, never used
         int mMinFilter;              // +0x28
         int mMagFilter;              // +0x2C
     };
 
     struct TexCoordGen {
-        int mUnk00[4];  // +0x00
+        int mUnk00[4];  // +0x00, never used
         int mType;      // +0x10
         int mSource;    // +0x14
         int mMatrix;    // +0x18
     };
 
     struct TexMatrix {
-        int mUnk00[4];   // +0x00
+        int mUnk00[4];   // +0x00, never used
         int mKind;       // +0x10: 0 for the coordinates of the model, 1 to 4 for calculated ones
         int mUnk14[2];   // +0x14
         float mScaleX;   // +0x1C
@@ -134,21 +134,21 @@ public:
         int a;  // +0x0C
     };
 
-    unsigned char mUnk000[0x10];   // +0x000
+    unsigned char mUnk000[0x10];   // +0x000, never used
     const char* mName;             // +0x010
     GXColor mMatColor;             // +0x014: Material::mMatColor (0x800C4B24)
     GXColor mUnk018;               // +0x018: Material::mAmbColor
     GXColor mSpecColor;            // +0x01C: Material::mSpecColor
     GXColor mAmbColor;             // +0x020: of the second channel (0x8009BF3C)
     RegColor mRegColors[3];        // +0x024 (0x800C4B94)
-    GXColor mUnk054;               // +0x054: first constant color, r and g come from the material (0x8009BF3C)
-    unsigned char mUnk058[8];      // +0x058
+    GXColor mKonstColor0;          // +0x054: first constant color, r and g come from the material (0x8009BF3C)
+    unsigned char mUnk058[8];      // +0x058, never used
     GXColor mKonstColor;           // +0x060
     int mCullMode;                 // +0x064: 2 if the back is not drawn (0x800C4C44)
-    unsigned char mUnk068[0xC];    // +0x068
+    unsigned char mUnk068[0xC];    // +0x068, never used
     int mUnk074;                   // +0x074
-    int mUnk078;                   // +0x078
-    int mUnk07C;                   // +0x07C: -1 without fog (0x800C4C28)
+    int mUnk078;                   // +0x078, never used
+    int mFogNo;                    // +0x07C: -1 without fog (0x800C4C28)
     int mChannelNum;               // +0x080: twice the number that GX gets
     Channel mChannels[4];          // +0x084 (0x8009C508)
     int mTexMapNum;                // +0x0E4
@@ -166,15 +166,15 @@ public:
     TEVStage mStages[16];          // +0x194
     int mAlphaFunc;                // +0xA14
     int mAlphaRef;                 // +0xA18
-    unsigned char mUnkA1C[0xC];    // +0xA1C
+    unsigned char mUnkA1C[0xC];    // +0xA1C, never used
     int mDepthTest;                // +0xA28
     int mDepthFunc;                // +0xA2C
     int mDepthWrite;               // +0xA30
-    unsigned char mUnkA34[4];      // +0xA34
+    unsigned char mUnkA34[4];      // +0xA34, never used
     int mBlendMode;                // +0xA38: 1 for blending
     int mBlendSrc;                 // +0xA3C
     int mBlendDst;                 // +0xA40
-    unsigned char mUnkA44[4];      // +0xA44
+    unsigned char mUnkA44[4];      // +0xA44, never used
     int mTextureNameNum;           // +0xA48 (0x80471494)
     const char** mTextureNames;    // +0xA4C
 };
@@ -519,7 +519,7 @@ public:
     signed char mMatSrc;          // +0x4E: 1 for the vertex color
     signed char mSpecSrc;         // +0x4F
     signed char mAmbSrc;          // +0x50
-    signed char mUnk51;           // +0x51, the same as mAmbSrc
+    signed char mSpecAmbSrc;      // +0x51, the same as mAmbSrc for the second channel
 };
 
 // Weak at 0x8000DD14, name unknown.

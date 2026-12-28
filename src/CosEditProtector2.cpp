@@ -28,7 +28,7 @@
 
 static const atn::Vector3 sColorPosition(0.0f, -600.0f, 0.0f);  // its initializer is 0x801D8080; not used in this file
 
-inline CosEditProtector::UnkCF8* CosEditProtector::GetCursorIcon() {
+inline CosEditProtector::ColorIcon* CosEditProtector::GetCursorIcon() {
     if (mState == 8) {
         return GetCursorColor();
     }
@@ -182,8 +182,8 @@ void CosEditProtector::ExecPaletteSelect() {
 
 // 0x801D5AB0: takes the colors from a saved set or from another player
 void CosEditProtector::ExecColorSetLoad() {
-    if (mUnk1B90 != 0) {
-        mUnk1B90 = 0;
+    if (mLoadSetAsked != 0) {
+        mLoadSetAsked = 0;
         if (gMenuCommonTask->mQuestionCursor == 0) {
             int playerType = GetEditChara()->mPlayerType;
             CharaTask* chara = GetEditChara()->mChara;
@@ -194,16 +194,16 @@ void CosEditProtector::ExecColorSetLoad() {
                 set = mSetCursor;
             }
             SetColor(playerType, chara, -1, -1, set, mIsOtherSets == 1);
-            mUnk1B94 = 1;
+            mLoadSetDone = 1;
             PlaySystemSe(15);
         } else {
             PlaySystemSe(2);
         }
         return;
     }
-    if (mUnk1B94 != 0) {
+    if (mLoadSetDone != 0) {
         gMenuCommonTask->OpenMessage(gGameTextList->GetText(443));
-        mUnk1B94 = 0;
+        mLoadSetDone = 0;
         return;
     }
 
@@ -217,7 +217,7 @@ void CosEditProtector::ExecColorSetLoad() {
         } else if (mIsOtherSets == 1) {
             if (mOtherSetCursor < (int)mOtherSets.size()) {
                 gMenuCommonTask->SetCheckMessage(4, 1);
-                mUnk1B90 = 1;
+                mLoadSetAsked = 1;
                 PlaySystemSe(1);
             } else {
                 PlaySystemSe(11);
@@ -227,7 +227,7 @@ void CosEditProtector::ExecColorSetLoad() {
             PlaySystemSe(11);
         } else {
             gMenuCommonTask->SetCheckMessage(4, 1);
-            mUnk1B90 = 1;
+            mLoadSetAsked = 1;
             PlaySystemSe(1);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -267,8 +267,8 @@ void CosEditProtector::ExecColorSetLoad() {
 
 // 0x801D5F04: saves the colors as a set
 void CosEditProtector::ExecColorSetSave() {
-    if (mUnk1B90 != 0) {
-        mUnk1B90 = 0;
+    if (mLoadSetAsked != 0) {
+        mLoadSetAsked = 0;
         if (gMenuCommonTask->mQuestionCursor == 0) {
             int playerType = db::GetPlayerTypeFromCharaId(GetEditChara()->mChara->mCharaId);
             const Inventory::ColorSet& colors = Inventory::instance_->mColors[playerType];
@@ -294,7 +294,7 @@ void CosEditProtector::ExecColorSetSave() {
             PlaySystemSe(11);
         } else {
             gMenuCommonTask->SetCheckMessage(3, 1);
-            mUnk1B90 = 1;
+            mLoadSetAsked = 1;
             PlaySystemSe(1);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
@@ -318,7 +318,7 @@ void CosEditProtector::ExecColorSetSave() {
 void CosEditProtector::ExecColorSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        UnkCF8* icon = GetCursorIcon();
+        ColorIcon* icon = GetCursorIcon();
         if (icon != 0) {
             if (icon->mIsOwned != 0) {
                 ApplyColor(icon->mNumber, GetEditChara()->GetChara(), GetEditChara()->GetPlayerType());
@@ -339,7 +339,7 @@ void CosEditProtector::ExecColorSelect() {
 void CosEditProtector::ExecEffectSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
-        UnkCF8* icon = GetCursorIcon();
+        ColorIcon* icon = GetCursorIcon();
         if (icon != 0) {
             if (icon->mIsOwned != 0) {
                 int playerType = GetEditChara()->GetPlayerType();
@@ -386,7 +386,7 @@ void CosEditProtector::ExecPartsSelect() {
                 }
             }
             PlaySystemSe(15);
-            UpdatePartsList(mUnk1BB4);
+            UpdatePartsList(mPartsCursor);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
@@ -396,7 +396,7 @@ void CosEditProtector::ExecPartsSelect() {
         int old = mCursor;
         MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
         if (old != mCursor) {
-            mUnk1BB4 = mCursor;
+            mPartsCursor = mCursor;
             UpdatePartsList(mCursor);
         }
     }
@@ -517,7 +517,7 @@ void CosEditProtector::ListParts() {
                         }
                     }
                     if (isShown) {
-                        Unk1380 line;
+                        PartsLine line;
                         line.mCategory = category;
                         line.mNumber = j;
                         if (!mPartsLines[page].full()) {
@@ -548,7 +548,7 @@ void CosEditProtector::UpdatePartsList(int index) {
     if (mBoards[2].mBase != 0) {
         atn::D2A_Task* task = mBoards[2].mBase->GetModel();
         if (index >= 0 && index < mItemNum) {
-            const Unk1380& line = mPartsLines[page][index];
+            const PartsLine& line = mPartsLines[page][index];
             if (line.mCategory == 0 || line.mCategory == 2) {
                 int playerType = GetEditChara()->mPlayerType;
                 SetEquipItem(playerType, task, 2);
@@ -648,7 +648,7 @@ void CosEditProtector::SetPaletteColors(atn::D3Anime* anime) {
     task->UpdateParts();
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 8; j++) {
-            UnkCF8& icon = mColorTable[i][j];
+            ColorIcon& icon = mColorTable[i][j];
             icon.mIsOwned = 0;
             const db::ColorPalette* color = GetColorPalette(icon.mNumber);
             if (icon.mIcon != 0 && icon.mIconNone != 0) {
@@ -685,7 +685,7 @@ void CosEditProtector::SetPaletteEffects(atn::D3Anime* anime) {
     task->UpdateParts();
     for (int i = 0; i < 8; i++) {
         for (int j = 0; j < 4; j++) {
-            UnkCF8& icon = mEffectTable[i][j];
+            ColorIcon& icon = mEffectTable[i][j];
             icon.mIsOwned = 0;
             const db::ColorPalette* color = GetEffectPalette(icon.mNumber);
             if (icon.mIcon != 0 && icon.mIconNone != 0) {
@@ -835,11 +835,11 @@ void CosEditProtector::MoveTableCursor(int* column, int* row, int columnNum, int
 }
 
 // 0x801D8040
-CosEditProtector::UnkCF8* CosEditProtector::GetCursorColor() {
+CosEditProtector::ColorIcon* CosEditProtector::GetCursorColor() {
     return &mColorTable[mColorColumn][mColorRow];
 }
 
 // 0x801D8060
-CosEditProtector::UnkCF8* CosEditProtector::GetCursorEffect() {
+CosEditProtector::ColorIcon* CosEditProtector::GetCursorEffect() {
     return &mEffectTable[mEffectColumn][mEffectRow];
 }

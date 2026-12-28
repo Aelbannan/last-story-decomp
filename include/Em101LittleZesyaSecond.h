@@ -46,14 +46,14 @@ public:
     atn::LH_Binary mParamFile;      // +0x14B0, constructed at 0x8025FE98
     CharaTask* mTarget;             // +0x14B8, target, copied from mAIData every frame
     int mActionTimer;               // +0x14BC, frames since the start of the action
-    int mUnk14C0;                   // +0x14C0, 0x8025FEC4
+    int mUnk14C0;                   // +0x14C0, 0x8025FEC4, only set by the constructor
     int mActionState;               // +0x14C4, step of the action
     const db::Skill* mNormalAttack;  // +0x14C8, "NormalAttackID"
     int mAttackCount;                   // +0x14CC, attacks since the last special action
     int mAttackCountMax;                // +0x14D0, special action after more than this number of attacks
     int mAttackWaitTime;                // +0x14D4, frames to wait before an attack
     int mWarpWaitTime;                  // +0x14D8, frames to wait before a warp
-    unsigned char mUnk14DC[0xC];        // +0x14DC, unknown
+    unsigned char mUnk14DC[0xC];        // +0x14DC, never used
     int mWarpBehindTarget;              // +0x14E8, 1 = appear behind the target, 0 = far from it
     atn::Vector3 mWarpPosition;         // +0x14EC, position after the warp
     float mWarpRotationY;               // +0x14F8, rotation after the warp

@@ -403,7 +403,7 @@ void NB_EFF_DIRECTOR::Update(float step) {
             Emit(emitter, emitter->mParam, &sMatrix);
             UpdateParticles(emitter, static_cast<NB_PTCL*>(emitter->mParticles), &sMatrix);
             Emitter* next = static_cast<Emitter*>(emitter->mNext);
-            if ((emitter->mUnk1A & 0x7F) == 0 && emitter->mParticles == 0) {
+            if ((emitter->mEmitState & 0x7F) == 0 && emitter->mParticles == 0) {
                 Emitter::Kill(emitter);
             } else {
                 emitter->mTime += sStep;
@@ -892,7 +892,7 @@ int NB_EFF_DIRECTOR::Play(const EffectSub* sub, int index, unsigned int type, co
         emitter->mSub = sub;
         emitter->mParam = &sub->mParams[i];
         emitter->mParticles = 0;
-        emitter->mUnk1A = 1;
+        emitter->mEmitState = 1;
         emitter->mFile = sFile;
         emitter->mKey = sKey;
         emitter->mGroup = sGroup;
@@ -976,7 +976,7 @@ void NB_EFF_DIRECTOR::ReduceByDistance(const Emitter* emitter, const EffectParam
 
 // 0x802301EC: moves an effect and makes its new particles.
 void NB_EFF_DIRECTOR::Emit(Emitter* emitter, const EffectParam* param, const Matrix3x4* matrix) {
-    if ((emitter->mUnk1A & 0x7F) == 0) {
+    if ((emitter->mEmitState & 0x7F) == 0) {
         return;
     }
     if (sFullStep == 0) {
@@ -987,9 +987,9 @@ void NB_EFF_DIRECTOR::Emit(Emitter* emitter, const EffectParam* param, const Mat
     }
     int time = (int)emitter->mTime - param->mDelay;
     if (param->mDuration > 0 && param->mDuration <= time) {
-        emitter->mUnk1A &= 0x80;
+        emitter->mEmitState &= 0x80;
     }
-    if ((emitter->mUnk1A & 0x7F) == 0) {
+    if ((emitter->mEmitState & 0x7F) == 0) {
         return;
     }
     int interval = param->mInterval >= 1 ? param->mInterval : 1;
@@ -1559,7 +1559,7 @@ void NB_EFF_DIRECTOR::SkipSteps(Emitter* emitter, int num) {
         position = position - emitter->mPosition;
         Emit(emitter, emitter->mParam, &sMatrix);
         UpdateParticles(emitter, static_cast<NB_PTCL*>(emitter->mParticles), &sMatrix);
-        if ((emitter->mUnk1A & 0x7F) == 0 && emitter->mParticles == 0) {
+        if ((emitter->mEmitState & 0x7F) == 0 && emitter->mParticles == 0) {
             Emitter::Kill(emitter);
             return;
         }
@@ -1656,7 +1656,7 @@ int NB_EFF_DIRECTOR::GroupClear(const void* key, int group, int stop) {
             if (stop == 0) {
                 Emitter::Kill(emitter);
             } else {
-                emitter->mUnk1A &= 0x80;
+                emitter->mEmitState &= 0x80;
             }
             count++;
         }
@@ -2132,7 +2132,7 @@ void NB_EFF_DIRECTOR::StopById(unsigned int id, int stop) {
             if (stop == 0) {
                 Emitter::Kill(emitter);
             } else {
-                emitter->mUnk1A &= 0x80;
+                emitter->mEmitState &= 0x80;
             }
         }
         emitter = next;
@@ -2173,7 +2173,7 @@ void NB_EFF_DIRECTOR::StopByNumber(unsigned int id, int stop) {
             if (stop == 0) {
                 Emitter::Kill(emitter);
             } else {
-                emitter->mUnk1A &= 0x80;
+                emitter->mEmitState &= 0x80;
             }
         }
         emitter = next;

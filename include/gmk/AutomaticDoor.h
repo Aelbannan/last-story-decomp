@@ -63,7 +63,7 @@ private:
     atn::Texture mProjectEffect;  // +0x6A0, a texture
     int mHasProjectEffect;                 // +0x6D0, csv PROJECT_EFFECT
     atn::static_string<32, char> mBoundCenterNode;  // +0x6D4
-    unsigned char mUnk6F4[4];              // +0x6F4, unknown
+    unsigned char mUnk6F4[4];              // +0x6F4, never used
 };
 
 }  // namespace gmk

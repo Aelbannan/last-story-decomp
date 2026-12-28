@@ -18,7 +18,7 @@
 
 Em006DarkMaster::Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point), mActiveServantCount(0) {
-    mUnk54C |= 0x2000000;
+    mCharaFlags |= 0x2000000;
     char name[0x100];
     char path[0x100];
     // Both texts end with two zeros in the pool, here and in the same constructor of the other special enemies.
@@ -48,7 +48,7 @@ bool Em006DarkMaster::Query() {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
     }
-    mUnk14A8_04 = 0;
+    mShowHateLine = 0;
     mServants.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {
         if (enemy->mSpecialType == 42) {
@@ -73,7 +73,7 @@ void Em006DarkMaster::LoopExecute() {
         CountServants();
     }
     UpdateStatus();
-    if (!IsDeletedTask() && !mUnk12A4_02) {
+    if (!IsDeletedTask() && !mInactive) {
         Update();
     }
 }
@@ -220,13 +220,13 @@ void Em006DarkMaster::UpdateActionMode() {
         UpdateAction();
         break;
     case 8:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             SetActionMode(6);
         }
         UpdateAction();
         break;
     case 9:
-        if (mAction.mUnk10_80) {
+        if (mAction.mIsEnd) {
             SetActionMode(6);
         }
         UpdateAction();
@@ -247,10 +247,10 @@ void Em006DarkMaster::UpdateAction() {
     if (mCtrlMode == CONTROL_MODE_AI) {
         switch (mActionMode) {
         case 6:
-            mAction.mUnk10_80 = 1;
+            mAction.mIsEnd = 1;
             break;
         case 7:
-            mAction.mUnk10_80 = 1;
+            mAction.mIsEnd = 1;
             break;
         case 8: {
             float frame = mModel.GetMotionFrame(0);
@@ -273,7 +273,7 @@ void Em006DarkMaster::UpdateAction() {
                     return;
                 }
             } else if (frame > mModel.GetMotionEndFrame(0)) {
-                mAction.mUnk10_80 = 1;
+                mAction.mIsEnd = 1;
             }
             break;
         }

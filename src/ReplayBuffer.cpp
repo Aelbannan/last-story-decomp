@@ -85,7 +85,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
         set.mBlend = ByteToFloat(motion.mBlend);
         set.mBlendSpeed = 0.0f;
         set.mBlendMax = ByteToFloat(motion.mBlendMax);
-        set.mWeight = ByteToFloat(motion.mUnk20);
+        set.mWeight = ByteToFloat(motion.mWeight);
         set.mPrevMotion = motion.mPrevMotion;
         set.mPrevFrame = HalfToFloat(motion.mPrevFrame);
         set.mPrevBlend = ByteToFloat(motion.mPrevBlend);
@@ -100,7 +100,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
     if (chara != 0) {
         atn::MotionBuffer* buffer = &model->mMotionBuffers[0];
         atn::MotionBuffer& reference = buffer[model->GetNodeNoByName("reference", 0)];
-        reference.mFlags = chara->mUnk86;
+        reference.mFlags = chara->mFlags;
         reference.mTranslation = chara->mReference;
     }
     model->CalcMatrixStack(0);
@@ -167,7 +167,7 @@ void PlayersFrameBuffer::AddChara(CharaTask* chara, const atn::Matrix3x4& invers
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
-        entry.mUnk86 = reference.mFlags;
+        entry.mFlags = reference.mFlags;
         entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsUnkM();
         mCharaNum++;
@@ -185,7 +185,7 @@ void ReplayChara::SetMotions(const atn::Model& model) {
         mMotions[i].mBlend = FloatToByte(set.mBlend);
         mMotions[i].mBlendSpeed = FloatToByte(set.mBlendSpeed);
         mMotions[i].mBlendMax = FloatToByte(set.mBlendMax);
-        mMotions[i].mUnk20 = FloatToByte(set.mWeight);
+        mMotions[i].mWeight = FloatToByte(set.mWeight);
         mMotions[i].mPrevMotion = set.mPrevMotion;
         mMotions[i].mPrevFrame = FloatToHalf(set.mPrevFrame);
         mMotions[i].mPrevBlend = FloatToByte(set.mPrevBlend);
@@ -277,7 +277,7 @@ void ReplayFrame::AddChara(CharaTask* chara, const atn::Matrix3x4& inverse) {
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
         const atn::MotionBuffer& reference = buffer[model.GetNodeNoByName("reference", 0)];
         entry.mReference = reference.mTranslation;
-        entry.mUnk86 = reference.mFlags;
+        entry.mFlags = reference.mFlags;
         entry.mAngle = FloatToHalf(atn::NormalizeAngle(atn::GetRotationFromDirection(chara->mAimDirection).y - chara->mRotation.y));
         entry.mIsTwist = chara->IsUnkM();
         mCharaNum++;
@@ -319,7 +319,7 @@ void ReplayBuffer::FreeEffectEntries() {
                     }
                     if (isSame) {
                         isUnused = 0;
-                        if (entry->mParam.mUnk5C == 0 ||
+                        if (entry->mParam.mStop == 0 ||
                             other->mFrame + other->mParam.mEff->GetEndFrame(entry->mFrame - other->mFrame) <
                                 mFrame - FRAME_MAX * 2) {
                             list.erase(target);
@@ -387,7 +387,7 @@ void ReplayGimmick::SetMotions(const atn::Model& model) {
         mMotions[i].mBlend = FloatToByte(set.mBlend);
         mMotions[i].mBlendSpeed = FloatToByte(set.mBlendSpeed);
         mMotions[i].mBlendMax = FloatToByte(set.mBlendMax);
-        mMotions[i].mUnk20 = FloatToByte(set.mWeight);
+        mMotions[i].mWeight = FloatToByte(set.mWeight);
         mMotions[i].mPrevMotion = set.mPrevMotion;
         mMotions[i].mPrevFrame = FloatToHalf(set.mPrevFrame);
         mMotions[i].mPrevBlend = FloatToByte(set.mPrevBlend);

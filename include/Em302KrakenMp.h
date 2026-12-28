@@ -48,7 +48,7 @@ public:
 
     // Only cleared and destroyed; the real type is unknown.
     struct Unk1594 {
-        int mUnk00;
+        int mUnk00;  // never used
     };
 
     Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point);
@@ -115,7 +115,7 @@ public:
     void RepairPillars(int no);
 
     int mQueryStep;                    // +0x14D4, step of Query
-    unsigned char mUnk14D8[0x4];       // +0x14D8, unknown
+    unsigned char mUnk14D8[0x4];       // +0x14D8, never used
     int mBattleState;                  // +0x14DC, state: 0 = appears, 1 = fights, 2 = disappears, 3 = hidden, 4 = laser
     int mPrevBattleState;              // +0x14E0, previous state
     int mBattleStateTimer;             // +0x14E4, frames in this state
@@ -146,21 +146,21 @@ public:
     atn::EfpFile mBs029aEfp;           // +0x1570, ef_bs029a
     atn::EfpFile mBs029cEfp;           // +0x157C, ef_bs029c
     atn::EfpFile mAngerEfp;            // +0x1588
-    std::vector<Unk1594> mUnk1594;     // +0x1594
+    std::vector<Unk1594> mUnk1594;     // +0x1594, never used
     atn::Vector3 mPositionOffset;      // +0x15A0, added to mPosition
     const gs::WarpPoint* mChargePoint;  // +0x15AC
     int mGimmickOffTimer;                      // +0x15B0, frames until the gimmicks 1092 are turned off
     atn::Vector3 mExplodeCenter;               // +0x15B4
-    atn::EfpFile mUnk15C0;                     // +0x15C0, never loaded
+    atn::EfpFile mUnk15C0;                     // +0x15C0, never loaded, never used
     atn::EfpFile mBd005Efp;                    // +0x15CC, ef_bd005
-    int mUnk15D8;                              // +0x15D8, 0x802DDEE8, only cleared
-    int mUnk15DC;                              // +0x15DC, 0x802DDEF0, only cleared
+    int mUnk15D8;                              // +0x15D8, 0x802DDEE8, only set by the constructor
+    int mUnk15DC;                              // +0x15DC, 0x802DDEF0, only set by the constructor
     const gs::WarpPoint* mCurrentAppearPoint;  // +0x15E0, element of mAppearPoint where it is
     int mAppearPointIndex;                     // +0x15E4, index in mAppearPoint and mPillarId
     std::vector<const gs::WarpPoint*> mAppearPoint;     // +0x15E8
     std::vector<int> mPillarId;        // +0x15F4
-    unsigned char mUnk1600[0x8];       // +0x1600, unknown
-    int mUnk1608;                      // +0x1608, 0x802DDF14, only cleared
+    unsigned char mUnk1600[0x8];       // +0x1600, never used
+    int mUnk1608;                      // +0x1608, 0x802DDF14, only set by the constructor
     std::vector<const gs::WarpPoint*> mReinforcePoint;  // +0x160C
     std::vector<CharaTask*> mReinforceChara;            // +0x1618
     std::vector<Em303KrakenFootMp*> mFootChara;         // +0x1624

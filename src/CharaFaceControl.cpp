@@ -20,7 +20,7 @@
 #include <math.h>
 #include <string.h>
 
-CharaFaceControl::CharaFaceControl() : mModel(0), mActiveSet(0), mBlinkFrame(-1.0f), mUnk78(0), mHeadWeight(1.0f) {}
+CharaFaceControl::CharaFaceControl() : mModel(0), mActiveSet(0), mBlinkFrame(-1.0f), mHoldBlink(0), mHeadWeight(1.0f) {}
 
 void CharaFaceControl::Initialize(atn::Model* model) {
     mModel = model;
@@ -40,7 +40,7 @@ void CharaFaceControl::UpdateMotionBuffers(atn::MotionBuffer* buffers, int count
         } else {
             rate = mBlinkRate * ((mBlinkTotalFrame - mBlinkFrame) / mBlinkCloseFrame);
         }
-        if (mUnk78 && mBlinkFrame <= mBlinkTotalFrame - mBlinkCloseFrame && mBlinkFrame >= mBlinkOpenFrame) {
+        if (mHoldBlink && mBlinkFrame <= mBlinkTotalFrame - mBlinkCloseFrame && mBlinkFrame >= mBlinkOpenFrame) {
             rate = mBlinkRate;
         }
         if (rate > 0.0001f) {
