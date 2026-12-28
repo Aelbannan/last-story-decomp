@@ -159,7 +159,7 @@ public:
         }
 
     private:
-        LinkListNode* mNode; // at 0x0
+        const LinkListNode* mNode; // at 0x0
     };
 
     /**

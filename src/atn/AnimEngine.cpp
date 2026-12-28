@@ -72,21 +72,18 @@ float AnimSegment::fn_805077F4() {
 
 // Name descriptive.
 static bool equal(EtFloat a, EtFloat b) {
-    EtFloat difference = a - b;
-    if (difference < 0.0f) {
-        difference = -difference;
-    }
-    return difference <= 0.0001f;
+    return (a - b < 0.0f ? -(a - b) : a - b) <= 0.0001f;
 }
 
 static void init_tolerance() {
     EtInt test;
-    EtFloat tol = 1.0f;
+    EtFloat one = 1.0f;
+    sMachineTolerance = one;
     do {
-        tol *= 0.5f;
-        test = 1.0f + tol > 1.0f;
+        sMachineTolerance *= 0.5f;
+        test = sMachineTolerance + one > one;
     } while (test);
-    sMachineTolerance = 2.0f * tol;
+    sMachineTolerance = 2.0f * sMachineTolerance;
 }
 
 // Moves the control values into the ellipse x1^2 + x2^2 - 2(x1 + x2) + x1*x2 + 1 = 0.
@@ -180,10 +177,7 @@ label2:
     // convergence test
     del = 2.0f * machtol * fabsf(b) + 0.5f * tol;
     m = 0.5f * (c - b);
-    test = kFalse;
-    if (fabsf(m) > del && !equal(fb, 0.0f)) {
-        test = kTrue;
-    }
+    test = (fabsf(m) > del) && !equal(fb, 0.0f);
     if (test) {
         if (fabsf(e) < del || fabsf(fa) <= fabsf(fb)) {
             // bisection

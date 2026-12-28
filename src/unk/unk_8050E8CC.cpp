@@ -27,29 +27,30 @@ UserData::UserData() : mUnk1E0(1), mUnk1E4(0), mUnk1E8(0), mUnk1EC(0), mKey(0), 
     }
 }
 
-// Writes a friend to the log of the SDK.
-inline void UserData::ReportFriend(int no) const {
-    char status[0x101];
-    status[0] = 0;
-    std::wstring text(fn_8050F85C(no, status, 0));
-    char sjis[0x200];
-    atn::Font::instance_->ConvertSjis(sjis, text.c_str(), sizeof(sjis));
-    fn_806D05A0(&mUserData, &mFriends[no]);
-}
-
+// Writes the friends to the log of the SDK.
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 inline void UserData::ReportFriends() const {
     for (int i = 0; i < FRIEND_NUM; i++) {
         if (fn_806CFAC0(&mFriends[i])) {
-            ReportFriend(i);
+            char status[0x101];
+            status[0] = 0;
+            std::wstring text(fn_8050F2F4(&mFriends[i], status, 0));
+            char sjis[0x200];
+            atn::Font::instance_->ConvertSjis(sjis, text.c_str(), sizeof(sjis));
+            fn_806D05A0(&mUserData, &mFriends[i]);
         }
     }
+}
+
+inline void UserData::ClearFriends() {
+    memset(mFriends, 0, sizeof(mFriends));
+    ReportFriends();
 }
 
 int UserData::fn_8050E998() {
     fn_806CFB00(&mUserData);
     fn_806D0810(&mUserData);
-    memset(mFriends, 0, sizeof(mFriends));
-    ReportFriends();
+    ClearFriends();
     wcsncpy(mName, L"", 16);
     memset(&mSetting, 0, sizeof(mSetting));
     return 1;

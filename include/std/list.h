@@ -14,6 +14,8 @@ class __list_imp;
 // classes.
 template <typename T>
 class __list_deleter {
+public:
+    class const_iterator;
 protected:
     struct NodeBase {
         NodeBase* mPrev;
@@ -27,6 +29,7 @@ protected:
 public:
     class iterator {
         friend class __list_deleter;
+        friend class const_iterator;
         friend class __list_imp<T>;
 
     public:
@@ -44,6 +47,20 @@ public:
 
     private:
         NodeBase* mNode;
+    };
+
+    class const_iterator {
+        friend class __list_deleter;
+        friend class __list_imp<T>;
+
+    public:
+        explicit const_iterator(const NodeBase* node) : mNode(node) {}
+        const_iterator(const iterator& other) : mNode(other.mNode) {}
+        const_iterator(const const_iterator& other) : mNode(other.mNode) {}
+        const T& operator*() const { return static_cast<const Node*>(mNode)->mValue; }
+
+    private:
+        const NodeBase* mNode;
     };
 
 protected:
@@ -96,6 +113,7 @@ class __list_imp : private __list_deleter<T> {
 
 public:
     typedef typename __list_deleter<T>::iterator iterator;
+    typedef typename __list_deleter<T>::const_iterator const_iterator;
     using __list_deleter<T>::erase;
 
     iterator begin() { return iterator(mEnd.second().mNext); }
@@ -113,8 +131,8 @@ public:
     // Inlined in Event::Manager (0x8047FCC0).
     void pop_front() { erase(begin()); }
 
-    iterator erase(iterator position) {
-        NodeBase* node = position.mNode;
+    iterator erase(const_iterator position) {
+        NodeBase* node = const_cast<NodeBase*>(position.mNode);
         NodeBase* next = node->mNext;
         node->mPrev->mNext = node->mNext;
         node->mNext->mPrev = node->mPrev;
@@ -149,8 +167,10 @@ class list<T*> : private __list_imp<const void*> {
     typedef __list_imp<const void*> Base;
 
 public:
+    class const_iterator;
     class iterator {
         friend class list;
+        friend class const_iterator;
 
     public:
         iterator(Base::iterator it) : mBase(it) {}
@@ -168,12 +188,22 @@ public:
     private:
         Base::iterator mBase;
     };
+    class const_iterator {
+        friend class list;
+
+    public:
+        const_iterator(const iterator& other) : mBase(other.mBase) {}
+        const_iterator(const const_iterator& other) : mBase(other.mBase) {}
+
+    private:
+        Base::const_iterator mBase;
+    };
 
     iterator begin() { return Base::begin(); }
     iterator end() { return Base::end(); }
     bool empty() const { return Base::empty(); }
     // Inlined in 0x8046BF88 and 0x8046DD60.
-    iterator erase(iterator position) { return Base::erase(position.mBase); }
+    iterator erase(const_iterator position) { return Base::erase(position.mBase); }
     void push_back(T* const& value) { Base::push_back(value); }
     void clear() { Base::clear(); }
 };

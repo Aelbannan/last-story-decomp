@@ -115,22 +115,19 @@ void LensFlare::fn_8007786C(const Vector3& center, const Vector3& axisU, const V
 void LensFlare::fn_80078938(float rate) {
     RenderManager* render = RenderManager::instance_;
     Light* light = render->mScene->GetLight(0);
-    Vector3 lightDir = -light->mDirection;
-    Vector3 lightPos = render->mCamera.mPosition + lightDir * 800.0f;
-    Vector3 right(render->mCamera.mViewMtx.m[0][0],
-                  render->mCamera.mViewMtx.m[0][1],
-                  render->mCamera.mViewMtx.m[0][2]);
-    Vector3 up(render->mCamera.mViewMtx.m[1][0],
-               render->mCamera.mViewMtx.m[1][1],
-               render->mCamera.mViewMtx.m[1][2]);
+    Vector3 lightDir = -light->GetDirection();
+    Vector3 lightPos = render->mCamera.GetPosition() + lightDir * 800.0f;
+    Vector3 right = render->mCamera.GetViewMtx().GetRow0();
+    Vector3 up = render->mCamera.GetViewMtx().GetRow1();
 
     // The game sets these four corners up and does not draw them.
+    float size = 50.0f;
     DrawHelper::Vertex vertices[4];
     unsigned int color = 0xFFFFFFFF;
-    vertices[0].Set(lightPos + up * 50.0f - right * 50.0f, color, Vector2(0.0f, 0.0f));
-    vertices[1].Set(lightPos + up * 50.0f + right * 50.0f, color, Vector2(1.0f, 0.0f));
-    vertices[2].Set(lightPos - up * 50.0f - right * 50.0f, color, Vector2(0.0f, 1.0f));
-    vertices[3].Set(lightPos - up * 50.0f + right * 50.0f, color, Vector2(1.0f, 1.0f));
+    vertices[0].Set(lightPos + up * size - right * size, color, Vector2(0.0f, 0.0f));
+    vertices[1].Set(lightPos + up * size + right * size, color, Vector2(1.0f, 0.0f));
+    vertices[2].Set(lightPos - up * size - right * size, color, Vector2(0.0f, 1.0f));
+    vertices[3].Set(lightPos - up * size + right * size, color, Vector2(1.0f, 1.0f));
 
     GXSetNumChans(1);
     GXSetNumTexGens(1);

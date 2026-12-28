@@ -65,10 +65,6 @@
 
 #include <nw4r/math/math_triangular.h>
 
-namespace atn {
-inline Light* RenderManager::fn_804848C4() const { return mScene->GetLight(0); }
-}  // namespace atn
-
 atn::Vector2 lbl_807C8AB0[3] = {
     atn::Vector2(0.5f, 0.81f),
     atn::Vector2(0.5f, 0.5f),
@@ -1499,6 +1495,15 @@ void Manager::fn_804846FC(const atn::Vector3& direction, unsigned int argb) {
     light->SetColor(atn::Color(argb));
     MapManager::instance_->fn_80491528(fn_80482D90, light);
 }
+
+}  // namespace Event
+
+// Not inline: the game has it between its neighbours in this file.
+atn::Light* atn::RenderManager::fn_804848C4() const {
+    return mScene->GetLight(0);
+}
+
+namespace Event {
 
 atn::Light Manager::fn_804848D0() {
     s_Instance->fn_80480438();

@@ -25,11 +25,13 @@ void Sound3dEngine::UpdateAmbientParam(const nw4r::snd::Sound3DManager* pManager
     if (updateFlag & UPDATE_PRIORITY) {
         pAmbientParam->priority = -pManager->GetMaxPriorityReduction();
     }
-    if (pManager->GetListenerList().GetSize() != 1) {
+    // The local reference follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+    const nw4r::snd::Sound3DListenerList& listenerList = pManager->GetListenerList();
+    if (listenerList.GetSize() != 1) {
         updateFlag &= ~(UPDATE_PAN | UPDATE_SURROUND_PAN | UPDATE_PITCH);
     }
-    for (nw4r::snd::Sound3DListenerList::ConstIterator it = pManager->GetListenerList().GetBeginIter();
-         it != pManager->GetListenerList().GetEndIter(); ++it) {
+    for (nw4r::snd::Sound3DListenerList::ConstIterator it = listenerList.GetBeginIter();
+         it != listenerList.GetEndIter(); ++it) {
         const nw4r::snd::Sound3DListener& listener = *it;
         mManager = pManager;
         mListener = &*it;

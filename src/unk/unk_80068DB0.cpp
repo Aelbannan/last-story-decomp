@@ -28,20 +28,22 @@ struct Rgb {
     unsigned char b;
 };
 
-inline int GetSquareDistance(const Rgb& color, const Rgba& pixel) {
+}  // namespace
+
+// The next three are inlined below and their own copies are removed by the linker. The scheduling of 0x80068DB0 shows that
+// another function was compiled before it. Their names are descriptive.
+int GetSquareDistance(const Rgb& color, const Rgba& pixel) {
     return (pixel.r - color.r) * (pixel.r - color.r) + (pixel.g - color.g) * (pixel.g - color.g) +
            (pixel.b - color.b) * (pixel.b - color.b);
 }
 
-inline unsigned short ToRgb565(const Rgb& color) {
+unsigned short ToRgb565(const Rgb& color) {
     return (color.r << 8 & 0xF800) | (color.g << 3 & 0x7E0) | (color.b >> 3 & 0x1F);
 }
 
-inline unsigned char PackIndices(const unsigned char* indices) {
+unsigned char PackIndices(const unsigned char* indices) {
     return indices[0] | indices[1] << 2 | indices[2] << 4 | indices[3] << 6;
 }
-
-}  // namespace
 
 // 0x80068DB0: block with four colors. The larger color comes first.
 extern "C" void fn_80068DB0(unsigned short min565, unsigned short max565, const Rgb& min, const Rgb& max, const Rgba* pixels,
@@ -81,14 +83,15 @@ extern "C" void fn_80068DB0(unsigned short min565, unsigned short max565, const 
 }
 
 // 0x80069060: block with three colors and transparent pixels. The smaller color comes first.
-extern "C" void fn_80069060(unsigned short min565, unsigned short max565, const Rgb& min, const Rgb& max, const Rgba* pixels,
+// The colors that are not const follow the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+extern "C" void fn_80069060(unsigned short min565, unsigned short max565, Rgb& min, Rgb& max, const Rgba* pixels,
                         unsigned char* block) {
     Rgb palette[4];
     palette[0] = min;
     palette[1] = max;
-    palette[2].r = min.r / 2 + max.r / 2;
-    palette[2].g = min.g / 2 + max.g / 2;
-    palette[2].b = min.b / 2 + max.b / 2;
+    palette[2].r = palette[0].r / 2 + palette[1].r / 2;
+    palette[2].g = palette[0].g / 2 + palette[1].g / 2;
+    palette[2].b = palette[0].b / 2 + palette[1].b / 2;
     palette[3] = Rgb(0, 0, 0);
 
     unsigned char indices[16];

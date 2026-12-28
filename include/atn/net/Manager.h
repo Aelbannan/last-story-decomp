@@ -205,8 +205,8 @@ struct UserData {
     void Save();
     int HasFriend(const DWCAccount* account) const;
     static bool IsAccepted(const DWCAccount* account);
-    void ReportFriend(int no) const;
     void ReportFriends() const;
+    void ClearFriends();
 
     UserData* fn_804D6024() { return this; }          // 0x804D6024
     UserSetting* GetSetting() { return &mSetting; }   // 0x804D604C

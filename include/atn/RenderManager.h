@@ -174,7 +174,7 @@ public:
     void SetUnk558(const Camera& camera) { mUnk558 = camera; }  // 0x8052C6D0; the name is descriptive
 
     // Out of line at 0x8008B964, for large functions. The name is descriptive.
-    Light* fn_804848C4() const;  // 0x804848C4: first light of mScene, weak; the body is in Event/Manager.cpp
+    Light* fn_804848C4() const;  // 0x804848C4: first light of mScene; the body is in Event/Manager.cpp
 
     // Inlined in 0x80234CD8, where both read instance_; the names are descriptive.
     int GetUnk954() const { return mUnk954; }

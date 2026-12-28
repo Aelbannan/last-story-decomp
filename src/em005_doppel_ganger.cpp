@@ -829,13 +829,23 @@ void Em005DoppelGanger::fn_80253C9C() {
     }
 }
 
+// Removed by the linker. Reconstructed from the 0.7f and 10.0f (0x8088339C) in front of the 110.0f of ControlCall::VFunc01, which
+// has the same expression; the name and body are not proven. Follows the public decompilation of the European version
+// (TheSoraHD/TheLastStoryDecomp, CC0).
+atn::Vector3 GetCallPosition(const atn::Vector3& center, const atn::Vector3& direction, float radius) {
+    atn::Vector3 position = center + direction * radius * 0.7f;
+    position.y += 10.0f;
+    return position;
+}
+
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 int ControlCall::VFunc01() {
     int result = 0;
     const CharaTask* owner = mOwner;
     SkillEffect* effect = 0;
     for (int i = 0; i < 32; i++) {
         SkillEffect* other = SkillEffectManager::instance_->GetEffect(i);
-        if (other->IsActive() && other->mOwner == owner && other->mSkill != 0 && other->mSkill->mType == 5) {
+        if (other->IsActive() && other->mOwner == mOwner && other->mSkill != 0 && other->mSkill->mType == 5) {
             effect = other;
             break;
         }
@@ -843,7 +853,7 @@ int ControlCall::VFunc01() {
     if (effect == 0) {
         result = 1;
     }
-    if (effect != 0 && mOwner->mModel.GetMotionFrame(0) >= 110.0f) {
+    if (effect != 0 && owner->mModel.GetMotionFrame(0) >= 110.0f) {
         for (EnemyTask* enemy = EnemyManager::instance_->GetHead(); enemy != 0; enemy = enemy->GetNext()) {
             if (enemy != mOwner && enemy->IsUnkD() && (enemy->mUnk54C & 0x2000) != 0x2000) {
                 atn::Vector3 direction = enemy->mPosition - effect->mPosition;

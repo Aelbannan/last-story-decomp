@@ -2327,20 +2327,21 @@ void CharaTask::fn_80141674(float a, const atn::Vector3& direction, float moveSp
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     const atn::Vector3* corner = 0;
-    int from = 0;
-    int to = 0;
+    // Indexes of the hide points at both ends of the edge.
+    // The array follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
+    int points[2] = {0, 0};
     if (dot < -0.5f) {
         move = -mUnkC14;
         corner = &mUnkC20;
         mUnk12A4_20 = 0;
-        from = mUnkC38 - 1;
-        to = mUnkC3C - 1;
+        points[0] = mUnkC38 - 1;
+        points[1] = mUnkC3C - 1;
     } else if (dot > 0.5f) {
         move = mUnkC14;
         corner = &mUnkC2C;
         mUnk12A4_20 = 1;
-        from = mUnkC3C - 1;
-        to = mUnkC38 - 1;
+        points[0] = mUnkC3C - 1;
+        points[1] = mUnkC38 - 1;
     } else {
         move.Set(0.0f, 0.0f, 0.0f);
     }
@@ -2349,7 +2350,7 @@ void CharaTask::fn_80141674(float a, const atn::Vector3& direction, float moveSp
         if (distance.GetSquareLength() < (distance + move).GetSquareLength()) {
             GameScene::HideWall edge;
             move = *corner - position;
-            if (GameTask::instance_->fn_8036DB24(&edge, this, from, to, &move)) {
+            if (GameTask::instance_->fn_8036DB24(&edge, this, points[0], points[1], &move)) {
                 fn_801539E0();
                 fn_80153698(edge, 1);
             }

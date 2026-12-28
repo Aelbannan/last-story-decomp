@@ -135,6 +135,10 @@ public:
         m[2][3] = 0.0f;
     }
 
+    // The first two rows. Inlined in 0x80078938 like the last row below; the names are descriptive.
+    Vector3 GetRow0() const { return Vector3(m[0][0], m[0][1], m[0][2]); }
+    Vector3 GetRow1() const { return Vector3(m[1][0], m[1][1], m[1][2]); }
+
     // Weak functions in ActionActor.cpp, names unknown. The body of the first is in atn/MatrixUtil.h.
     void fn_80551E98();                                                                  // transposes it
     Vector3 fn_80551DE0() const { return Vector3(m[2][0], m[2][1], m[2][2]); }  // 0x80551DE0: the last row
