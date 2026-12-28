@@ -179,7 +179,8 @@ int ControlSwapPos::Execute() {
             pos.y += 9.0f / 19.0f;
             vel.y = 0.0f;
         } else if (mTurnState == 0) {
-            if (mOwner->mType != CharaTask::TYPE_PLAYER || Config::instance_->mKeyInput.On(7)) {
+            if (mOwner->mType != CharaTask::TYPE_PLAYER ||
+                Config::instance_->mKeyInput.On(CharaPadData::ACTION_GUARD)) {
                 mTurnState = 1;
             } else {
                 mTurnState = 2;

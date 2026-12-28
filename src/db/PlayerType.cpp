@@ -21,16 +21,16 @@ int GetPlayerTypeFromCharaId(int id) {
     for (int i = 0; i < NUM_CHARA_IDS; i++) {
         if (id == sCharaIds[i]) {
             if (i >= 15 && i <= 17) {
-                return 0;
+                return PLAYER_TYPE_ELZA;
             }
             if (i == 13) {
-                return 2;
+                return PLAYER_TYPE_QUARK;
             }
             return i;
         }
     }
     if (id == 100110) {
-        return 1;
+        return PLAYER_TYPE_KANAN;
     }
     if (id == 200570) {
         return 9;

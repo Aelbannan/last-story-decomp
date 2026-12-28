@@ -857,9 +857,9 @@ void CharaTask::ControlAction() {
             }
             if (HasCannonball()) {
                 speed = 1.0f;
-                if (Config::Order()->GetKeyInput().Press(0x1F)) {
+                if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_CANNONBALL_RELEASE)) {
                     ReleaseCannonball();
-                } else if (Config::Order()->GetKeyInput().Press(0x20)) {
+                } else if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_CANNONBALL_AIM)) {
                     SetProgramControl(new (MEMORY_TAG_0, "", "", 0) chr::ControlCannonTarget(this));
                     return;
                 }
@@ -3531,7 +3531,7 @@ void CharaTask::Update() {
             BattleTask::instance_->StopAimEff();
         }
         mAiming = aiming;
-        if (GameTask::instance_ != 0 && db::GetPlayerTypeFromCharaId(mCharaId) == 0) {
+        if (GameTask::instance_ != 0 && db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
             if (GameTask::instance_->fn_80376150()) {
                 if (!mPlayerEfpPlaying) {
                     PlayModelEfp();
@@ -4476,7 +4476,8 @@ void CharaTask::DrawRegister() {
         const wchar_t* text61 = gGameTextList->GetText(61);
         const wchar_t* text = gGameTextList->GetText(463);
         unsigned int color = 0xA0FFC040;
-        if ((!mAIData.mPick.fn_8011D21C() && (mAIData.mPick.mFlags & 2) == 2) || (mAIData.mPick.mFlags & 4) == 4) {
+        if ((!mAIData.mPick.fn_8011D21C() && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
+            (mAIData.mPick.mFlags & 4) == 4) {
             size *= 0.6f;
         } else if (mAIData.mPick.mFirstState == PickData::STATE_FOUND) {
             text = text61;
@@ -4594,7 +4595,7 @@ void CharaTask::SetCommonMotions() {
     SetBaseMotion(0, mWaitMotionNo);
     SetBaseMotion(1, 20);
     SetBaseMotion(2, 26);
-    if (db::GetPlayerTypeFromCharaId(mCharaId) == 0) {
+    if (db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
         SetBaseMotion(3, 35);
     } else {
         SetBaseMotion(3, 32);
@@ -4639,7 +4640,7 @@ void CharaTask::SetWeaponWaitMotion() {
         case ArmsParam::CATEGORY_SWORD:
             if (mParam->mArmsType == 2) {
                 SetBaseMotion(0, 4);
-            } else if (db::GetPlayerTypeFromCharaId(mCharaId) == 0) {
+            } else if (db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
                 SetBaseMotion(0, 5);
             } else {
                 SetBaseMotion(0, 3);
@@ -4700,7 +4701,7 @@ void CharaTask::UpdateStatus() {
         }
         if (mBetrayTime > 0) {
             mBetrayTime--;
-            if (Config::instance_->mKeyInput.IsShaken(34)) {
+            if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE)) {
                 mBetrayTime -= 10;
             }
             if (mBetrayTime <= 0) {
@@ -4908,7 +4909,7 @@ void CharaTask::ChangeArms(int index, int swapOnly, int keepMotion) {
                     SetBaseMotion(23, 350);
                     SetBaseMotion(24, 351);
                 } else {
-                    if (db::GetPlayerTypeFromCharaId(mCharaId) == 0) {
+                    if (db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
                         SetBaseMotion(0, 5);
                     } else {
                         SetBaseMotion(0, 3);
@@ -5749,7 +5750,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         if (mCtrlMode == CONTROL_MODE_PROGRAM && mCtrlModeSub == CTRL_SUB_LOOK_AROUND) {
             flags |= AttackInfo::FLAG_UNAWARE;
         }
-        if ((mAIData.mPick.fn_8011D21C() == 0 && (mAIData.mPick.mFlags & 2) == 2) ||
+        if ((mAIData.mPick.fn_8011D21C() == 0 && (mAIData.mPick.mFlags & PickData::FLAG_SAFE) == PickData::FLAG_SAFE) ||
             (mAIData.mPick.mFlags & 4) == 4) {
             flags |= AttackInfo::FLAG_UNAWARE;
         }
@@ -7173,7 +7174,7 @@ void CharaTask::ChangeChantSkill(const db::Skill* skill, CharaTask* target) {
         AiTarget* aiTarget = gAIManager != 0 ? gAIManager->FindTarget(this, skill) : 0;
         // Nothing uses the result; the game still makes both tests.
         bool heal = false;
-        if (db::GetPlayerTypeFromCharaId(mCharaId) == 4 && aiTarget != 0) {
+        if (db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_YURIS && aiTarget != 0) {
             heal = true;
         }
     }
@@ -8200,7 +8201,7 @@ bool CharaTask::IsSameSideType(int type) const {
 // 0x8016F3D0
 int CharaTask::IsSameSide(const CharaTask* other, int checkTeam) const {
     if (checkTeam && this != other) {
-        if (gManager2 != 0 && gManager2->mGameMode == 0) {
+        if (gManager2 != 0 && gManager2->mGameMode == MP::GAME_MODE_PLAYER) {
             return 0;
         }
         if (mStatus.CheckCondition(CharaStatus::COND_CONFUSION) ||
@@ -9060,7 +9061,8 @@ void CharaTask::Activate() {
 // 0x80176B68
 void CharaTask::PlayModelEfp() {
     bool play = mEfp && !mModelEfpPlaying;
-    if (mType == TYPE_PLAYER && GameTask::instance_ != 0 && db::GetPlayerTypeFromCharaId(mCharaId) == 0) {
+    if (mType == TYPE_PLAYER && GameTask::instance_ != 0 &&
+        db::GetPlayerTypeFromCharaId(mCharaId) == db::PLAYER_TYPE_ELZA) {
         play = play && GameTask::instance_->fn_80376150();
     }
     if (mCharaId == 700023) {

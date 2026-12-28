@@ -220,17 +220,17 @@ void ShopColor::ChangeState(int state) {
     mLastState = mState;
     mState = state;
     switch (state) {
-    case 1:
+    case STATE_CLOSE:
         mIsActive = 0;
         StartClose();
         break;
-    case 4:
+    case STATE_TOP_MENU:
         mCursor = mMenuCursor;
         mItemNum = 2;
         mTop = 0;
         mRowNum = 2;
         break;
-    case 7:
+    case STATE_COLOR_LIST:
         ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
         mCursor = mListCursor;
         mTop = mListTop;
@@ -241,7 +241,7 @@ void ShopColor::ChangeState(int state) {
 }
 
 void ShopColor::AcceptQuestion(int state) {
-    if (state == 5) {
+    if (state == STATE_SELL_LIST) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);

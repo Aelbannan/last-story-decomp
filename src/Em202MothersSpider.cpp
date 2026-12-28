@@ -20,6 +20,7 @@
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
 #include "chr/ControlBase.h"
+#include "db/CharaParam.h"
 #include "db/Skill.h"
 
 Em202MothersSpider::Em202MothersSpider(atn::Task* parent, const gs::NpcSetPoint* point)
@@ -122,7 +123,7 @@ bool Em202MothersSpider::Query() {
 void Em202MothersSpider::LoopExecute() {
     UpdateTarget();
     if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
-        PlayerTask* player = PlayerManager::instance_->GetPlayerByType(5);
+        PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_MANAMIA);
         if (player != 0 && player->IsLiving()) {
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 10, 0);
         }

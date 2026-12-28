@@ -212,7 +212,7 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
     CharaAIData* data = self->GetAIData();
     float distance = -1.0f;  // its constant stands at 0x8088076C, before those of the first command
     switch (command) {
-        case 0: {
+        case SCRIPT_COMMAND_WAIT: {
             int time = a.GetInt();
             if (self->mType == CharaTask::TYPE_FRIEND) {
                 time = MAX(time + GetSlowTimeFriend(self), 0);
@@ -229,16 +229,16 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
             data->StartWait(self, time);
             break;
         }
-        case 1:
+        case SCRIPT_COMMAND_MOVE_TO_MOVE_POINT:
             data->StartMoveToMovePoint(self, a.GetInt());
             break;
-        case 2:
+        case SCRIPT_COMMAND_MOVE_TO_HIDE_POINT:
             data->StartMoveToHidePoint(self, a.GetInt());
             break;
-        case 3:
+        case SCRIPT_COMMAND_MOVE_TO_CHARA:
             data->StartMoveToChara(self, a.GetChara(), b.GetFloat());
             break;
-        case 4: {
+        case SCRIPT_COMMAND_BATTLE_MOVE: {
             CharaTask* target = a.GetChara();
             int time = b.GetInt();
             if (target != 0 && target->mSurrounded) {
@@ -255,66 +255,66 @@ void StartScriptAction(int command, ScriptArg a, ScriptArg b, ScriptArg c, Scrip
             data->StartBattleMove(self, time);
             break;
         }
-        case 5:
+        case SCRIPT_COMMAND_MELEE_ATTACK:
             data->StartMeleeAttack(self);
             break;
-        case 6:
+        case SCRIPT_COMMAND_RANGED_ATTACK:
             data->StartRangedAttack(self, a.GetInt());
             break;
-        case 7:
+        case SCRIPT_COMMAND_USE_SKILL:
             data->StartUseSkillPack(self, a.GetInt(), b.GetChara());
             break;
-        case 8:
+        case SCRIPT_COMMAND_GUARD_POINT:
             data->StartGuardPoint(self, a.GetInt(), b.GetFloat());
             break;
-        case 9:
+        case SCRIPT_COMMAND_GUARD_CHARA:
             data->StartGuardChara(self, a.GetChara(), b.GetFloat());
             break;
-        case 15:
+        case SCRIPT_COMMAND_GUARD_HEAL_CIRCLE:
             data->StartGuardHealCircle(self);
             break;
-        case 10:
+        case SCRIPT_COMMAND_DIVE:
             data->StartDive(self);
             break;
-        case 11:
+        case SCRIPT_COMMAND_WARP:
             data->StartWarp(self, a.GetInt());
             break;
-        case 12:
+        case SCRIPT_COMMAND_MOVE_TO_WARP_POINT:
             data->StartMoveToWarpPoint(self, a.GetInt(), b.GetFloat());
             break;
-        case 13:
+        case SCRIPT_COMMAND_TRACK_CHARA:
             data->StartTrackChara(self, a.GetChara(), b.GetFloat());
             break;
-        case 14:
+        case SCRIPT_COMMAND_MOVE_TO_HEAL_CIRCLE:
             data->StartMoveToHealCircle(self);
             break;
-        case 16:
+        case SCRIPT_COMMAND_MOVE_TO_BASE_AREA:
             data->StartMoveToBaseArea(self);
             break;
-        case 17:
+        case SCRIPT_COMMAND_GUARD_STANCE:
             data->StartGuardStance(self, BattleTask::instance_->GetHelpTarget(self), a.GetFloat());
             break;
-        case 20:
+        case SCRIPT_COMMAND_MOTION:
             data->StartMotion(self, db::GetMotionIdFromMotionName(a.GetText()), b.GetInt());
             break;
-        case 21: {
+        case SCRIPT_COMMAND_MOTION_2: {
             int motion0 = db::GetMotionIdFromMotionName(a.GetText());
             int motion1 = db::GetMotionIdFromMotionName(b.GetText());
             data->StartMotion(self, motion0, motion1, c.GetInt());
             break;
         }
-        case 22: {
+        case SCRIPT_COMMAND_MOTION_3: {
             int motion0 = db::GetMotionIdFromMotionName(a.GetText());
             int motion1 = db::GetMotionIdFromMotionName(b.GetText());
             int motion2 = db::GetMotionIdFromMotionName(c.GetText());
             data->StartMotion(self, motion0, motion1, motion2, d.GetInt());
             break;
         }
-        case 18:
+        case SCRIPT_COMMAND_MOVE_TO_CHARA_ROT:
             distance = b.GetFloat();
             data->StartMoveToCharaRot(self, a.GetChara(), distance, atn::math::DegreeToRadian(c.GetFloat()));
             break;
-        case 19:
+        case SCRIPT_COMMAND_RETURN_TO_SET_POINT:
             data->StartReturnToSetPoint(self, a.GetFloat());
             break;
     }

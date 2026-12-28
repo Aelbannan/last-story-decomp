@@ -33,6 +33,7 @@
 #include "atn/MindowsFolder.h"
 #include "atn/SE.h"
 #include "atn/StringUtil.h"
+#include "db/CharaParam.h"
 #include "db/Skill.h"
 #include "gmk/SparkCube.h"
 #include "gs/NpcSetPoint.h"
@@ -192,7 +193,7 @@ bool EnemyQuarkSecond::Query() {
             } while (csv.NextLine());
         }
         mBarrierHp = mBarrierHpMax;
-        mType4Player = PlayerManager::Order()->GetPlayerByType(4);
+        mType4Player = PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_YURIS);
         if (mSonicSkill != 0) {
             mStatus.SetSkillPack(3, SkillPack(mSonicSkill->mId));
         }

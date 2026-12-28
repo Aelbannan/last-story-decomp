@@ -121,7 +121,7 @@ void NewCampPartsStatus::Draw() {
     }
     SetLayoutVisible(isActive);
 
-    atn::Vector3 target = mCampTask->GetPage() == 6 ? sHintOffset : atn::constant::VEC3_ZERO;
+    atn::Vector3 target = mCampTask->GetPage() == NewCampTask::PAGE_OPTION ? sHintOffset : atn::constant::VEC3_ZERO;
     mPartsOffset = atn::Lerp(mPartsOffset, target, 0.2f);
     atn::Vector3 offset = mMoveOffset * mMoveRate;
     for (int i = 0; i < mPartNum; i++) {
@@ -308,7 +308,7 @@ void NewCampPartsStatus::EnterPage() {
 }
 
 void NewCampPartsStatus::SetMemberTexts() {
-    CharaTask* leader = PlayerManager::Order()->GetPlayerByType(0);
+    CharaTask* leader = PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_ELZA);
     CharaStatus* leaderStatus = leader != 0 ? leader->GetStatus() : &Inventory::Order()->GetStatus(0);
     for (unsigned int i = 0; i < mMembers.size(); i++) {
         Member* member = &mMembers[i];
@@ -351,7 +351,7 @@ void NewCampPartsStatus::SetMemberTexts() {
         int tutorial = -1;
         status->UpdateLevelSkills(member->mPlayerType);
         switch (member->mPlayerType) {
-            case 0:
+            case db::PLAYER_TYPE_ELZA:
                 if (leaderStatus->IsLearnedSkill(9, 0)) {
                     fn_80528458(task, &num, member);
                 }
@@ -368,7 +368,7 @@ void NewCampPartsStatus::SetMemberTexts() {
                 tension = 28;
                 tutorial = 167;
                 break;
-            case 1:
+            case db::PLAYER_TYPE_KANAN:
                 if (status->IsLearnedSkill(50, 0)) {
                     AddSkill(task, status, 50, &num, member, -1);
                 } else if (status->IsLearnedSkill(49, 0)) {
@@ -382,7 +382,7 @@ void NewCampPartsStatus::SetMemberTexts() {
                 tension = 60;
                 tutorial = 197;
                 break;
-            case 2:
+            case db::PLAYER_TYPE_QUARK:
                 if (leaderStatus->IsLearnedSkill(9, 0)) {
                     fn_80528458(task, &num, member);
                 }
@@ -395,7 +395,7 @@ void NewCampPartsStatus::SetMemberTexts() {
                 tension = 36;
                 tutorial = 192;
                 break;
-            case 3:
+            case db::PLAYER_TYPE_SEIREN:
                 if (leaderStatus->IsLearnedSkill(9, 0)) {
                     fn_80528578(task, &num, member);
                 }
@@ -404,7 +404,7 @@ void NewCampPartsStatus::SetMemberTexts() {
                 tension = 53;
                 tutorial = 195;
                 break;
-            case 4:
+            case db::PLAYER_TYPE_YURIS:
                 if (status->IsLearnedSkill(19, 0)) {
                     AddSkill(task, status, 19, &num, member, -1);
                 } else if (status->IsLearnedSkill(18, 0)) {
@@ -414,7 +414,7 @@ void NewCampPartsStatus::SetMemberTexts() {
                 tension = 41;
                 tutorial = 193;
                 break;
-            case 5:
+            case db::PLAYER_TYPE_MANAMIA:
                 if (status->IsLearnedSkill(26, 0)) {
                     AddSkill(task, status, 26, &num, member, -1);
                 } else if (status->IsLearnedSkill(25, 0)) {
@@ -428,7 +428,7 @@ void NewCampPartsStatus::SetMemberTexts() {
                 tension = 1;
                 tutorial = 194;
                 break;
-            case 6:
+            case db::PLAYER_TYPE_JACKAL:
                 if (status->IsLearnedSkill(23, 0)) {
                     AddSkill(task, status, 23, &num, member, -1);
                 } else if (status->IsLearnedSkill(22, 0)) {
@@ -580,7 +580,7 @@ void NewCampPartsStatus::UpdateMember() {
     UpdateMemberCursor();
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        mCampTask->ChangePage(0);
+        mCampTask->ChangePage(NewCampTask::PAGE_TOP);
         PlaySystemSe(8);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mMembers[mMemberIndex].mSkills.empty()) {

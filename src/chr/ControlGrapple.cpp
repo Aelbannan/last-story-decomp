@@ -97,7 +97,7 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* holder) : ControlB
 int ControlGrappled::Execute() {
     if (mOwner->IsPlayer()) {
         GameUI::Order()->mIsLeverShown = 1;
-        if (mRestSwingCount > 0 && Config::Order()->GetKeyInput().IsShaken(0x22)) {
+        if (mRestSwingCount > 0 && Config::Order()->GetKeyInput().IsShaken(CharaPadData::ACTION_SHAKE)) {
             mRestSwingCount--;
         }
     } else if (rand() % 3 == 0) {

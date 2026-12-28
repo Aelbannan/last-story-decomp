@@ -92,7 +92,7 @@ void Trap::LoopExecute() {
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());
         }
-        if (Config::instance_->mKeyInput.IsShaken(0x22) != 0) {
+        if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
             mTimer--;
         }
         if (mPlayer != 0 && (mPlayer->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {

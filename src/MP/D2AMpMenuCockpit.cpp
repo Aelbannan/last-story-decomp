@@ -133,7 +133,7 @@ void D2AMpMenuCockpit::UpdateStart() {
 
 // Only a match of two teams has points, else they are outside of the screen.
 void D2AMpMenuCockpit::PlacePoints() {
-    if (gD2AMpMenu->mMode != 1) {
+    if (gD2AMpMenu->mMode != D2AMpMenu::MODE_TEAM) {
         mPoint->GetVars().SetVariablePos("pos0005", 800.0f, 0);
         mPoint->GetVars().SetVariablePos("pos0036", 800.0f, 0);
         mPoint->GetVars().SetVariablePos("pos0037", 800.0f, 0);

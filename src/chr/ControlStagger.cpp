@@ -37,7 +37,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     end = start;
     end += atn::Vector3(0.0f, 0.0f, 7.5f) * atn::RotMatrixY(mOwner->mRotation.y - (float)M_PI / 2.0f);
 
-    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == 2) {
+    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == db::PLAYER_TYPE_QUARK) {
         kind = 1;
     }
 

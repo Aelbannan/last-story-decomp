@@ -1105,7 +1105,7 @@ static inline bool CanLook(const GameCamera* camera) {
 // With the setting +0x0B0 the key must be pressed, without it the view must have been the same for some time.
 static inline int IsLookKey(int checkTime) {
     if (Config::instance_->mUseLookKey != 0) {
-        return Config::instance_->mKeyInput.On(0x24);
+        return Config::instance_->mKeyInput.On(CharaPadData::ACTION_LOOK);
     }
     GameTask* game = GameTask::instance_;
     if (game->mCamera.IsModeChanged() || (checkTime != 0 && game->mCamera.mModeFrame < 15)) {
@@ -1224,7 +1224,7 @@ int GameEventScript::IsKeyPressed() const {
     if (IsKeyDisabled()) {
         return 0;
     }
-    return Config::instance_->mKeyInput.Press(0);
+    return Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE);
 }
 
 CharaTask* GameEventScript::FindCharaOfType(int type, int id) const {
@@ -3350,13 +3350,13 @@ void GameEventScript::ExecComAimGimmick(ExecResult& result, const gs::Command* c
         for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
             if (!player->IsPlayer() && !player->IsFreezeTask() && !player->IsUntargetable()) {
                 switch (db::GetPlayerTypeFromCharaId(player->mCharaId)) {
-                case 4:
+                case db::PLAYER_TYPE_YURIS:
                     chara4 = player;
                     break;
-                case 6:
+                case db::PLAYER_TYPE_JACKAL:
                     chara6 = player;
                     break;
-                case 1:
+                case db::PLAYER_TYPE_KANAN:
                 case 9:
                 case 10:
                     chara9 = player;

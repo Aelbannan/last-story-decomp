@@ -56,7 +56,7 @@ ControlCdnStone::ControlCdnStone(CharaTask* owner, int noTimer)
 int ControlCdnStone::Execute() {
     atn::Model& model = mOwner->mModel;
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
-        if (Config::instance_->mKeyInput.IsShaken(0x22)) {
+        if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE)) {
             mTimer -= 14;
             if (mShake.y <= 0.0f) {
                 atn::Matrix3x4 matrix = atn::RotMatrix('y', (float)M_PI);
@@ -362,7 +362,7 @@ int ControlCdnPiyo::Execute() {
     mTimer -= atn::RenderConfig::instance_->GetFrameStep();
     atn::Model& model = mOwner->mModel;
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
-        if (Config::instance_->mKeyInput.IsShaken(0x22)) {
+        if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE)) {
             mTimer -= 14.0f * atn::RenderConfig::instance_->GetFrameStep();
         }
     }
@@ -450,7 +450,7 @@ int ControlCdnPsycho::Execute() {
     int result = 0;
     mTimer -= atn::RenderConfig::instance_->GetFrameStep();
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
-        if (Config::instance_->mKeyInput.IsShaken(0x22)) {
+        if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE)) {
             mTimer -= 9.0f * atn::RenderConfig::instance_->GetFrameStep();
         }
     }

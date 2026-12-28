@@ -17,6 +17,16 @@ struct TBItem {
 // Contents of a treasure box (/boot/treasure_box_table.csv, parser 0x8021E0B0). sizeof 0x0C. The names of the class,
 // of its lookup and of CalcPatternIndex are in LastWorld_tools.rso; the member names are descriptive.
 struct TreasureBoxParam {
+    // Flags of CalcPatternIndex. Names descriptive: what they do to the rates of the items.
+    enum {
+        FLAG_ALWAYS = 1,             // an item is drawn even if the rates are less than 100 together
+        FLAG_MORE_MATERIAL = 2,      // 1.5 times
+        FLAG_MORE_MONEY = 4,         // twice
+        FLAG_NO_MONEY = 8,
+        FLAG_NO_ITEM_TYPE_0 = 0x10,  // db::Item::mItemType is 0
+        FLAG_NO_WEAPON = 0x20,
+        FLAG_NO_ITEM_TYPE_6 = 0x40
+    };
     TreasureBoxParam() : mId(0), mItemNum(0) {}  // 0x8021E41C
 
     // Draws an item and returns its index, -1 if there is none. The flags are those of

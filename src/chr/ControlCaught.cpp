@@ -48,7 +48,8 @@ int ControlCaught::Execute() {
         if (mShowLever) {
             GameUI::instance_->mIsLeverShown = 1;
         }
-        if (mRestSwingCount > 0 && mLeverEnabled && Config::instance_->mKeyInput.IsShaken(0x22) != 0) {
+        if (mRestSwingCount > 0 && mLeverEnabled &&
+            Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
             mRestSwingCount--;
         }
     }

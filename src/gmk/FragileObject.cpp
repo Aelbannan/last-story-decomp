@@ -623,7 +623,7 @@ void MaterialGlowRow::Update(atn::Model* model) {
     color.a = alpha;
     mMaterial->SetMatColor(color);
     if (color.a < 0.99f) {
-        mMaterial->SetPixelMode(3);
+        mMaterial->SetPixelMode(atn::Material::MODE_SEMI);
         model->SetAttribute(atn::ModelBase::ATTRIBUTE_10);
     } else {
         mMaterial->SetPixelMode(mPixelMode);

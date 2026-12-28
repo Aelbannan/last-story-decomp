@@ -289,7 +289,7 @@ void ReplayBuffer::FreeEffectEntries() {
     for (EffectEntry** it = mEffectList.begin(); it != mEffectList.end();) {
         EffectEntry* entry = *it;
         switch (entry->mParam.mType) {
-        case 0:
+        case atn::EffectManagerCallback::Param::TYPE_PLAY:
             if (entry->mParam.mEff->GetEndFrame() != 0 &&
                 entry->mFrame + entry->mParam.mEff->GetEndFrame() < mFrame - FRAME_MAX * 2) {
                 entry->mFrame = -1;
@@ -298,7 +298,7 @@ void ReplayBuffer::FreeEffectEntries() {
             }
             list.push_back(entry);
             break;
-        case 1:
+        case atn::EffectManagerCallback::Param::TYPE_STOP:
             if (entry->mFrame < mFrame - FRAME_MAX * 2) {
                 int isUnused = 1;
                 for (EffectEntry** target = list.begin(); target != list.end();) {
@@ -315,7 +315,8 @@ void ReplayBuffer::FreeEffectEntries() {
                         isSame = other->mParam.mNumber == entry->mParam.mNumber;
                     } else {
                         isSame = other->mParam.mKey == entry->mParam.mKey &&
-                                 (other->mParam.mGroup == entry->mParam.mGroup || entry->mParam.mGroup == -2);
+                                 (other->mParam.mGroup == entry->mParam.mGroup ||
+                                  entry->mParam.mGroup == atn::eff::GROUP_ANY);
                     }
                     if (isSame) {
                         isUnused = 0;
@@ -344,7 +345,7 @@ void ReplayBuffer::FreeEffectEntries() {
             mEffectList.erase(it);
             continue;
         }
-        if (entry->mParam.mType == 0) {
+        if (entry->mParam.mType == atn::EffectManagerCallback::Param::TYPE_PLAY) {
             if (entry->mParam.mEff->GetEndFrame() == 0) {
                 mEffectStart = MIN(MAX(entry->mFrame, mFrame - 60), mEffectStart);
             } else {

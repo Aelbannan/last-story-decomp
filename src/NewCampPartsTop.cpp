@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "CampCommon.h"
+#include "CampSaveLoad.h"
 #include "EnemyManager.h"
 #include "GameBgm.h"
 #include "GameLoadBackground.h"
@@ -58,8 +59,12 @@ static const MenuItemText sMenuItemTexts[8] = {
     {7, 0x2735, 0x273F},
 };
 
-static const int sNormalItems[3] = {0, 1, 2};  // 0x8075D170, name descriptive: entries of the menu
-static const int sRevisitItems[3] = {3, 1, 2};  // 0x8075D17C, name descriptive
+// Entries of the list of ITEM_INFO. Names descriptive.
+enum { INFO_CONTINUE = 0, INFO_LOAD = 1, INFO_TITLE = 2, INFO_LEAVE_DUNGEON = 3 };
+
+// 0x8075D170, name descriptive: entries of the menu
+static const int sNormalItems[3] = {INFO_CONTINUE, INFO_LOAD, INFO_TITLE};
+static const int sRevisitItems[3] = {INFO_LEAVE_DUNGEON, INFO_LOAD, INFO_TITLE};  // 0x8075D17C, name descriptive
 
 NewCampPartsTop* NewCampPartsTop::SetTask(NewCampTask* parent) {
     if (parent != 0) {
@@ -71,7 +76,7 @@ NewCampPartsTop* NewCampPartsTop::SetTask(NewCampTask* parent) {
 NewCampPartsTop::NewCampPartsTop(NewCampTask* parent)
     : NewCampPartsBase(parent), mWaitFrame(0), mLoadTask(0), mEnableLoad(1), mIsReadingHeaders(0) {
     mFolderName = "top_board";
-    mState = 0;
+    mState = STATE_MENU;
     mPartNum = 1;
     mInfoCursor = 1;
     if (mPartNum > 0) {
@@ -113,11 +118,11 @@ void NewCampPartsTop::SetMap(MapTask* map) {
 }
 
 bool NewCampPartsTop::IsDialogOpen() {
-    return mState != 0;
+    return mState != STATE_MENU;
 }
 
 void NewCampPartsTop::LoopExecute() {
-    if (mState == 1) {
+    if (mState == STATE_INFO) {
         mCampInfo3->SetTimerStep(3.0f);
     } else {
         mCampInfo3->SetTimerStep(-3.0f);
@@ -141,7 +146,7 @@ void NewCampPartsTop::Draw() {
         PlaceAnime(&mParts[0], item->mListShine, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                    "reference");
         char name[0x40];
-        if (item->mNo == 7) {
+        if (item->mNo == ITEM_INFO) {
             sprintf(name, "ListPoint07");
         } else {
             sprintf(name, "ListPoint%02d", i);
@@ -191,7 +196,7 @@ void NewCampPartsTop::Draw() {
             }
         }
     }
-    if (mState == 1) {
+    if (mState == STATE_INFO) {
         char textName[0x40];
         sprintf(textName, "lw_list_text_select%02d", mInfoCursor);
         gMenuCommonTask->SetTextCursor(mCampInfo3, textName, 0);
@@ -202,7 +207,7 @@ void NewCampPartsTop::SetupLayouts() {}
 
 void NewCampPartsTop::Open() {
     EnterPage();
-    mState = 0;
+    mState = STATE_MENU;
     mCursor = 0;
     mInfoCursor = 1;
     mWaitFrame = 0;
@@ -216,7 +221,7 @@ void NewCampPartsTop::Open() {
 }
 
 void NewCampPartsTop::Close() {
-    mState = 0;
+    mState = STATE_MENU;
     mCursor = 0;
     mInfoCursor = 1;
     mWaitFrame = 0;
@@ -231,22 +236,22 @@ void NewCampPartsTop::ExecutePage() {
         return;
     }
     const int* table = GameTask::instance_->IsRevisitedDungeon() ? sRevisitItems : sNormalItems;
-    if (mState == 4) {
+    if (mState == STATE_LEAVE) {
         if (++mWaitFrame > 60) {
             switch (table[mInfoCursor]) {
-                case 0:
-                case 1:
+                case INFO_CONTINUE:
+                case INFO_LOAD:
                     mCampTask->Close();
                     GameTask::instance_->ContinueGame(0, GameLoadTask::saveData_, 0);
                     if (GameTask::instance_->mScene != 0) {
                         GameTask::instance_->mScene->FreezeTask();
                     }
                     break;
-                case 2:
+                case INFO_TITLE:
                     GameTask::instance_->DeleteTask();
                     Sequence::instance_->SetNextSequence("Title");
                     break;
-                case 3:
+                case INFO_LEAVE_DUNGEON:
                     mCampTask->Close();
                     GameTask::instance_->SetGlobalFlag(0x1B, 1, 0);
                     if (GameTask::instance_->mScene != 0) {
@@ -267,10 +272,10 @@ void NewCampPartsTop::ExecutePage() {
                     break;
             }
         }
-    } else if (mState == 5) {
+    } else if (mState == STATE_LOAD) {
         int isSuccess = 0;
         int isError = 0;
-        if (table[mInfoCursor] == 0) {
+        if (table[mInfoCursor] == INFO_CONTINUE) {
             if (mIsReadingHeaders != 0) {
                 if (mLoadTask->UpdateReadHeaders() == 0) {
                     if (mLoadTask->mReadState == GameSaveLoadCommon::READ_ERROR) {
@@ -299,10 +304,10 @@ void NewCampPartsTop::ExecutePage() {
             }
         } else {
             if (MenuLoadTask::instance_ != 0) {
-                if (MenuLoadTask::instance_->mState == 7) {
+                if (MenuLoadTask::instance_->mState == CampSaveLoad::STATE_CLOSE) {
                     MenuLoadTask::instance_->DeleteTask();
-                    mState = 1;
-                } else if (MenuLoadTask::instance_->mState == 8) {
+                    mState = STATE_INFO;
+                } else if (MenuLoadTask::instance_->mState == CampSaveLoad::STATE_LOADED) {
                     MenuLoadTask::instance_->DeleteTask();
                     PlaySystemSe(1);
                     isSuccess = 1;
@@ -310,7 +315,7 @@ void NewCampPartsTop::ExecutePage() {
             }
         }
         if (isSuccess != 0) {
-            mState = 4;
+            mState = STATE_LEAVE;
             atn::FadeColor* fade = atn::FadeColor::SetTask(GameTask::instance_->GetParent(), 0, 0, 0);
             fade->mDeleteAtEnd = 1;
             fade->mTime = 0;
@@ -330,12 +335,12 @@ void NewCampPartsTop::ExecutePage() {
                 load->mReadState = GameSaveLoadCommon::READ_NONE;
             }
             gMenuCommonTask->SetWarningMessage(gGameTextList->GetText(283));
-            mState = 6;
+            mState = STATE_WARNING;
             PlaySystemSe(11);
         }
-    } else if (mState == 2) {
+    } else if (mState == STATE_QUESTION) {
         if (gMenuCommonTask->mQuestionCursor == 0) {
-            if (table[mInfoCursor] == 0) {
+            if (table[mInfoCursor] == INFO_CONTINUE) {
                 if (mLoadTask != 0) {
                     if (mLoadTask->mHasHeaders == 0) {
                         mLoadTask->StartReadHeaders(0);
@@ -343,14 +348,14 @@ void NewCampPartsTop::ExecutePage() {
                     } else {
                         mLoadTask->StartLoad(0);
                     }
-                    mState = 5;
+                    mState = STATE_LOAD;
                     PlaySystemSe(1);
                 } else {
-                    mState = 1;
+                    mState = STATE_INFO;
                     PlaySystemSe(2);
                 }
             } else {
-                mState = 4;
+                mState = STATE_LEAVE;
                 PlaySystemSe(1);
                 atn::FadeColor* fade = atn::FadeColor::SetTask(GameTask::instance_->GetParent(), 0, 0, 0);
                 fade->mDeleteAtEnd = 1;
@@ -364,57 +369,57 @@ void NewCampPartsTop::ExecutePage() {
                 fade->mActive = 1;
             }
         } else {
-            mState = 1;
+            mState = STATE_INFO;
             PlaySystemSe(2);
         }
-    } else if (mState == 1) {
+    } else if (mState == STATE_INFO) {
         MoveListCursor(&mInfoCursor, 3, 3, 1, 3);
         atn::Pad* pad = atn::Pad::instance_;
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             switch (table[mInfoCursor]) {
-                case 0:
+                case INFO_CONTINUE:
                     if (GameTask::instance_->GetGlobalFlag(0x394) != 0) {
                         PlaySystemSe(11);
                         return;
                     }
                     if (gHasCheckPoint != 0) {
                         gMenuCommonTask->SetCheckMessage(2, 0);
-                        mState = 2;
+                        mState = STATE_QUESTION;
                     } else {
                         PlaySystemSe(11);
                         return;
                     }
                     break;
-                case 1:
+                case INFO_LOAD:
                     if (mEnableLoad == 0 || GameTask::instance_->GetGlobalFlag(0x394) != 0) {
                         PlaySystemSe(11);
                         return;
                     }
-                    mState = 5;
+                    mState = STATE_LOAD;
                     if (MenuLoadTask::instance_ == 0) {
                         MenuLoadTask::SetTask(this, mLoadTask, 0);
                     }
                     break;
-                case 2:
+                case INFO_TITLE:
                     gMenuCommonTask->SetCheckMessage(1, 0);
-                    mState = 2;
+                    mState = STATE_QUESTION;
                     break;
-                case 3:
+                case INFO_LEAVE_DUNGEON:
                     gMenuCommonTask->SetCheckMessage(10, 0);
-                    mState = 2;
+                    mState = STATE_QUESTION;
                     break;
             }
             PlaySystemSe(1);
         } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-            mState = 0;
+            mState = STATE_MENU;
             PlaySystemSe(2);
         }
-    } else if (mState == 6) {
+    } else if (mState == STATE_WARNING) {
         if (gMenuCommonTask->mIsInfo6Open == 0) {
-            mState = 1;
+            mState = STATE_INFO;
             PlaySystemSe(1);
         }
-    } else if (mState == 0) {
+    } else if (mState == STATE_MENU) {
         MoveCursorVertical(1, 3);
         atn::D2A_Task* task = mParts[0].mAnime->GetModel();
         float width = atn::Font::instance_->GetFontSizeUnicode(
@@ -423,37 +428,37 @@ void NewCampPartsTop::ExecutePage() {
         atn::Pad* pad = atn::Pad::instance_;
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             switch (mShownItems[mCursor]->mNo) {
-                case 4:
+                case ITEM_ITEM:
                     mCampTask->ChangePage(4);
                     break;
-                case 0:
+                case ITEM_EQUIP:
                     mCampTask->ChangePage(5);
                     if (atn::SoundManager::instance_ != 0) {
                         atn::SoundManager::instance_->SetPauseCategory(1, 1, 0x20, 30);
                         atn::SoundManager::instance_->SetPauseCategory(2, 1, 0x20, 15);
                     }
                     break;
-                case 1:
+                case ITEM_COLOR:
                     mCampTask->ChangePage(7);
                     if (atn::SoundManager::instance_ != 0) {
                         atn::SoundManager::instance_->SetPauseCategory(1, 1, 0x20, 30);
                         atn::SoundManager::instance_->SetPauseCategory(2, 1, 0x20, 15);
                     }
                     break;
-                case 2:
+                case ITEM_MAP_SELECT:
                     mCampTask->ChangePage(2);
                     break;
-                case 3:
+                case ITEM_STATUS:
                     mCampTask->ChangePage(1);
                     break;
-                case 6:
+                case ITEM_OPTION:
                     mCampTask->ChangePage(6);
                     break;
-                case 5:
+                case ITEM_HINT:
                     mCampTask->ChangePage(8);
                     break;
-                case 7:
-                    mState = 1;
+                case ITEM_INFO:
+                    mState = STATE_INFO;
                     mInfoCursor = 2;
                     mEnableLoad = gHasSaveData;
                     if (mEnableLoad != 0) {

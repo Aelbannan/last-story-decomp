@@ -1044,7 +1044,7 @@ void LastCocoonImago::UpdateDown() {
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }
-                if (Config::instance_->mKeyInput.Press(0) != 0) {
+                if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) != 0) {
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
                     StartThrustDamage();
                     if (GameUI::instance_ != 0) {
@@ -1198,7 +1198,8 @@ void LastCocoonImago::ShowTargetMark(int index) {
             isLockOn = true;
             atn::Vector3 screen(center.x, center.y, screen0.z);
             GameUI::instance_->AddTargetLock(target.mCenter, screen, size, distance);
-            int button = Config::instance_->mUseLookKey != 0 ? Config::instance_->mKeyInput.On(0x24) : 1;
+            int button = Config::instance_->mUseLookKey != 0
+                         ? Config::instance_->mKeyInput.On(CharaPadData::ACTION_LOOK) : 1;
             if (button != 0 && mMarkAimed == 0 && index < 3) {
                 GameTask::instance_->SetLocalFlag(sDamageSphereNodes[index].mFlag, 1);
                 mMarkAimed = 1;

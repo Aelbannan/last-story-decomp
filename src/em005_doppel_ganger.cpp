@@ -188,22 +188,22 @@ bool Em005DoppelGanger::Query() {
             mGimmick->FreezeTask();
         }
         switch (db::GetPlayerTypeFromCharaId(mCopySource->mCharaId)) {
-        case 1:
+        case db::PLAYER_TYPE_KANAN:
             mParam = db::GetCharaParam("ch2017_51");
             break;
-        case 2:
+        case db::PLAYER_TYPE_QUARK:
             mParam = db::GetCharaParam("ch2017_52");
             break;
-        case 3:
+        case db::PLAYER_TYPE_SEIREN:
             mParam = db::GetCharaParam("ch2017_53");
             break;
-        case 4:
+        case db::PLAYER_TYPE_YURIS:
             mParam = db::GetCharaParam("ch2017_54");
             break;
-        case 5:
+        case db::PLAYER_TYPE_MANAMIA:
             mParam = db::GetCharaParam("ch2017_55");
             break;
-        case 6:
+        case db::PLAYER_TYPE_JACKAL:
             mParam = db::GetCharaParam("ch2017_56");
             break;
         }
@@ -223,19 +223,19 @@ void Em005DoppelGanger::LoopExecute() {
         mIsFirstFrame = 0;
         GameTask::Order()->SetGlobalFlag(217, 3, 0);
         switch (db::GetPlayerTypeFromCharaId(mCopySource->mCharaId)) {
-        case 0:
-        case 2:
-        case 3:
+        case db::PLAYER_TYPE_ELZA:
+        case db::PLAYER_TYPE_QUARK:
+        case db::PLAYER_TYPE_SEIREN:
             SetAITable(mAiType, 9101);
             mSwapHitMax = 4;
             break;
-        case 1:
-        case 5:
+        case db::PLAYER_TYPE_KANAN:
+        case db::PLAYER_TYPE_MANAMIA:
             SetAITable(mAiType, 9104);
             mSwapHitMax = 2;
             break;
-        case 4:
-        case 6:
+        case db::PLAYER_TYPE_YURIS:
+        case db::PLAYER_TYPE_JACKAL:
             SetAITable(mAiType, 9103);
             mSwapHitMax = 3;
             break;

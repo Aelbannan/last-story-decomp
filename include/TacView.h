@@ -244,8 +244,12 @@ private:
     // Inlined in 0x805A7820, descriptive.
     int GetCloseFrame() const { return mCloseFrame; }
     // Conditions that end the selection of an area with the different settings of the controller.
-    bool IsAreaReleased() const { return !mArea.mIsFixed && !Config::instance_->mKeyInput.On(9); }
-    bool IsAreaPressed() const { return mArea.mIsFixed && Config::instance_->mKeyInput.Press(0); }
+    bool IsAreaReleased() const {
+        return !mArea.mIsFixed && !Config::instance_->mKeyInput.On(CharaPadData::ACTION_CHARGE);
+    }
+    bool IsAreaPressed() const {
+        return mArea.mIsFixed && Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE);
+    }
     void CancelCommand(BattleCharaTask* chara);
 
 public:

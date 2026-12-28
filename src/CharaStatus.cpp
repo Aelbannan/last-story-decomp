@@ -288,7 +288,7 @@ void CharaStatus::UpdateLevelSkills(int playerType) {
             switch (i) {
                 case 10:
                 case 13:
-                    if (playerType == 2) {
+                    if (playerType == db::PLAYER_TYPE_QUARK) {
                         if (GameTask::Order()->GetGlobalFlag(283) == 0) {
                             enable = false;
                         }
@@ -302,7 +302,7 @@ void CharaStatus::UpdateLevelSkills(int playerType) {
                     }
                     break;
                 case 61:
-                    if (playerType == 2) {
+                    if (playerType == db::PLAYER_TYPE_QUARK) {
                         if (GameTask::Order()->GetGlobalFlag(283) == 0) {
                             enable = false;
                         }
@@ -312,7 +312,7 @@ void CharaStatus::UpdateLevelSkills(int playerType) {
                     break;
                 case 62:
                 case 63:
-                    if (playerType == 2 && GameTask::Order()->GetGlobalFlag(283) == 0) {
+                    if (playerType == db::PLAYER_TYPE_QUARK && GameTask::Order()->GetGlobalFlag(283) == 0) {
                         enable = false;
                     }
                     break;
@@ -323,7 +323,7 @@ void CharaStatus::UpdateLevelSkills(int playerType) {
                     break;
                 case 14:
                 case 16:
-                    if ((playerType == 2 || playerType == 3) &&
+                    if ((playerType == db::PLAYER_TYPE_QUARK || playerType == db::PLAYER_TYPE_SEIREN) &&
                         GameTask::Order()->GetGlobalFlag(283) == 0 && Config::instance_->mIsDemo == 0) {
                         enable = false;
                     }
@@ -709,7 +709,8 @@ void CharaStatus::Update() {
         if (CheckCondition(bit) && mConditionTimes[i] > 0) {
             mConditionTimes[i]--;
             if (mOwner != 0 && mOwner->mType == CharaTask::TYPE_PLAYER) {
-                if (Config::instance_->mKeyInput.IsShaken(0x22) && (bit & COND_PARALYSIS) == bit) {
+                if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) &&
+                    (bit & COND_PARALYSIS) == bit) {
                     mConditionTimes[i] -= 4;
                 }
                 mConditionTimes[i] = MAX(mConditionTimes[i], 0);
@@ -1703,7 +1704,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
     param.mAgi += mGrowth.mAgi;
     param.mLv = MAX(1, param.mLv + mLevelOffset - (CheckCondition(COND_LEVEL_DOWN) ? 3 : 0));
     const PlayerEquipInfo& equipment = Inventory::instance_->mEquipInfos[playerType];
-    if (playerType == 3) {
+    if (playerType == db::PLAYER_TYPE_SEIREN) {
         int weapon0 = equipment.mWeapon[0].mNumber;
         if (kind0 == 1 && slot0 == 0) {
             weapon0 = number0;
@@ -1749,7 +1750,7 @@ CharaParamBase CharaStatus::CalcEquipParam(int playerType, int kind0, int slot0,
     float mDefRate = 0.0f;
     float mAtkRate = 0.0f;
     for (int i = 0; i < 2; i++) {
-        if (i == 1 && playerType != 3) {
+        if (i == 1 && playerType != db::PLAYER_TYPE_SEIREN) {
             break;
         }
         int weapon = equipment.mWeapon[i].mNumber;

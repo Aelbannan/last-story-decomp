@@ -219,16 +219,16 @@ void Em303KrakenFootMp::SetActionMode(int mode) {
         return;
     }
     switch (mode) {
-    case 7:
+    case ACTION_MODE_APPEAR:
         StartAppearAction();
         break;
-    case 8:
+    case ACTION_MODE_SWING:
         StartSwing();
         break;
-    case 9:
+    case ACTION_MODE_POUND:
         StartPound();
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         StartDeath(2);
         break;
     default:

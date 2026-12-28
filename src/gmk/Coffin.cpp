@@ -385,13 +385,13 @@ void Coffin::FindChara() {
         if (mChara != 0) {
             mCharaKind = 2;
             switch (playerType) {
-            case 2:
+            case db::PLAYER_TYPE_QUARK:
                 GameTask::instance_->SetLocalFlag(30, 0);
                 break;
-            case 6:
+            case db::PLAYER_TYPE_JACKAL:
                 GameTask::instance_->SetLocalFlag(31, 0);
                 break;
-            case 4:
+            case db::PLAYER_TYPE_YURIS:
                 GameTask::instance_->SetLocalFlag(32, 0);
                 break;
             case 11:

@@ -10,7 +10,9 @@ namespace Event {
 
 class EffectData : public CommonData {
 public:
-    EffectData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mType(0) { mEfp = 0; }
+    // Values of mType, named after the ends of the file names.
+    enum { TYPE_NONE = 0, TYPE_EFP = 1, TYPE_EFF = 2 };
+    EffectData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), mType(TYPE_NONE) { mEfp = 0; }
 
     virtual void load();
     virtual void release();

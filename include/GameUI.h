@@ -215,6 +215,12 @@ public:
 
     // RSO, sizeof 0x0C.
     struct DiffuseParam {
+        // Values of mType, the index in sDiffuseTexts. Names descriptive, after the color of the message; the number 2
+        // marks the second text of a color.
+        enum {
+            TYPE_FLAME = 0, TYPE_FLAME2 = 1, TYPE_FREEZE = 2, TYPE_FREEZE2 = 3, TYPE_FOREST = 4, TYPE_FOREST2 = 5,
+            TYPE_HOLY = 6, TYPE_HOLY2 = 7, TYPE_HEAL = 8, TYPE_HEAL2 = 9, TYPE_ENEMY_HEAL = 10
+        };
         DiffuseParam() : mType(-1), mChara(0), mSkill(0) {}
         DiffuseParam(int type, CharaTask* chara, const db::SkillBase* skill)
             : mType(type), mChara(chara), mSkill(skill) {}

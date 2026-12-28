@@ -157,7 +157,7 @@ bool Em202ForestSpider::Query() {
 void Em202ForestSpider::LoopExecute() {
     UpdateTarget();
     if ((mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
-        PlayerTask* player = PlayerManager::instance_->GetPlayerByType(5);
+        PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_MANAMIA);
         if (player != 0 && player->IsLiving()) {
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 10, 0);
         }
@@ -360,12 +360,12 @@ void Em202ForestSpider::UpdateTarget() {
             break;
         case ACTION_MODE_MOVE_THREAD:
         case ACTION_MODE_TURN:
-            mTargetMode = 0;
+            mTargetMode = TARGET_MODE_NONE;
             break;
         default: {
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             if (player->mAttractHate) {
-                mTargetMode = 0;
+                mTargetMode = TARGET_MODE_NONE;
                 mTarget = player;
             } else {
                 PlayerTask* target = 0;
@@ -383,10 +383,10 @@ void Em202ForestSpider::UpdateTarget() {
                     }
                 }
                 if (target != 0) {
-                    mTargetMode = 0;
+                    mTargetMode = TARGET_MODE_NONE;
                     mTarget = target;
                 } else {
-                    mTargetMode = 1;
+                    mTargetMode = TARGET_MODE_AUTO;
                     mTarget = mAIData.mTarget;
                 }
             }

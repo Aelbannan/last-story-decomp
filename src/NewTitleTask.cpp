@@ -1,4 +1,5 @@
 #include "NewTitleTask.h"
+#include "CampSaveLoad.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -891,10 +892,10 @@ void NewTitleTask::LoopExecute() {
             break;
         case STATE_LOAD:
             if (MenuLoadTask::instance_ != 0) {
-                if (MenuLoadTask::instance_->mState == 7) {
+                if (MenuLoadTask::instance_->mState == CampSaveLoad::STATE_CLOSE) {
                     MenuLoadTask::instance_->DeleteTask();
                     SetState(STATE_MENU);
-                } else if (MenuLoadTask::instance_->mState == 8) {
+                } else if (MenuLoadTask::instance_->mState == CampSaveLoad::STATE_LOADED) {
                     MenuLoadTask::instance_->DeleteTask();
                     mSaveBackground = GameSaveBackground::SetTask(this);
                     GameSaveBanner::SetTask(this, mSaveBackground);
@@ -1151,10 +1152,10 @@ void NewTitleTask::LoopExecute() {
 }
 
 void NewTitleTask::SetButtonUv() {
-    mPushOpen->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(0));
-    mPushOpen->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(0));
-    mPushLoop->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(0));
-    mPushLoop->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(0));
+    mPushOpen->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mPushOpen->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mPushLoop->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mPushLoop->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
 }
 
 void NewTitleTask::Draw() {

@@ -269,7 +269,7 @@ void GameMessageWindow::LoopExecute() {
         break;
     }
 
-    atn::Vector4 uv = Config::instance_->mKeyInput.GetButtonUv(0);
+    atn::Vector4 uv = Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE);
     mWindow->SetVariableUv("btnUv", uv);
     mWindow->SetVariableUv("btnUvMask", uv);
 }

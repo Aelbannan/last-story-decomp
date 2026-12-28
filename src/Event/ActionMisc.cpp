@@ -62,14 +62,14 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         if (action->GetParamInt(12) != 0) {
             int param13 = action->GetParamInt(13);
             int slot = action->GetParamInt(14);
-            if (param13 != 0) {
+            if (param13 != CONTINUE_PLAY) {
                 break;
             }
             sequence->SetContinueEffect(slot, effectId, (int)action);
         }
         EffectData* effect = sequence->mEffects.Find(effectId);
         Actor* actor = sequence->GetActors().Find(actorId);
-        if (actor->GetState() == 6) {
+        if (actor->GetState() == Actor::STATE_WORLD) {
             offset = sequence->ToWorldPosition(offset);
         }
         atn::Vector3 position = actor->GetPosition() + offset;
@@ -79,7 +79,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         const atn::Matrix3x4* matrix = actor->GetNodeMatrix(nodeId);
         atn::crc32("[weapon]");  // the game does not use the result
         atn::EffectManager::instance_->mDirector.mKind = 4;
-        if (effect->GetType() == 2) {
+        if (effect->GetType() == EffectData::TYPE_EFF) {
             const atn::EffFile* eff = effect->GetEff();
             atn::eff::nbEffGroup(sequence, (int)action);
             if (matrix != 0) {
@@ -104,7 +104,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
         int param13 = action->GetParamInt(13);
         if (useSlot != 0) {
             int slot = action->GetParamInt(14);
-            if (param13 == 0) {
+            if (param13 == CONTINUE_PLAY) {
                 break;
             }
             group = sequence->GetContinueEffect(slot, action->GetParamInt(0));
@@ -112,7 +112,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
                 break;
             }
         }
-        if ((action->GetLength() > 0 && useSlot == 0) || (useSlot != 0 && param13 == 1)) {
+        if ((action->GetLength() > 0 && useSlot == 0) || (useSlot != 0 && param13 == CONTINUE_STOP)) {
             int param11 = action->GetParamInt(11);
             atn::EffectManager::instance_->mDirector.mKind = 4;
             atn::EffectManager::instance_->GroupClear(sequence, group, param11 == 0);
@@ -123,7 +123,7 @@ int ActionEffectPlay::Notify(Action* action, int mode) {
     case MODE_IMPORT: {
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(action->GetParamInt(1));
-        if (actor->GetState() == 6) {
+        if (actor->GetState() == Actor::STATE_WORLD) {
             action->ParamToWorld(3);
         }
         break;
@@ -198,7 +198,7 @@ int ActionCheck::Notify(Action* action, int mode) {
         break;
     case MODE_SKIP: {
         Sequence* sequence = action->GetSequence();
-        if (action->GetParamInt(0) == 0) {
+        if (action->GetParamInt(0) == TYPE_JUMP) {
             sequence->Jump(action->GetParamInt(1));
             return 1;
         }
@@ -206,7 +206,7 @@ int ActionCheck::Notify(Action* action, int mode) {
     case MODE_END:
     case MODE_STOP: {
         int type = action->GetParamInt(0);
-        if (type == 2 || type == 3) {
+        if (type == TYPE_KEY_PRESS || type == TYPE_PAD_MOTION) {
             Action::CheckState state = action->mWork.mCheck;
             if (action->GetParamInt(6) != 0 && !state.mDone) {
                 int cut = action->GetParamInt(5);
@@ -215,17 +215,17 @@ int ActionCheck::Notify(Action* action, int mode) {
                 return 1;
             }
         }
-        if (type == 1) {
+        if (type == TYPE_TARGET) {
             Manager::s_Instance->EndFlash();
             Manager::s_Instance->mSeekEndFrames = 1;
         }
         break;
     }
     case MODE_IMPORT:
-        if (action->GetParamInt(0) == 1) {
+        if (action->GetParamInt(0) == TYPE_TARGET) {
             Sequence* sequence = action->GetSequence();
             Actor* actor = sequence->GetActors().Find(action->GetParamInt(2));
-            if (actor->GetState() == 6) {
+            if (actor->GetState() == Actor::STATE_WORLD) {
                 action->ParamToWorld(4);
             }
         }
@@ -243,10 +243,10 @@ int ActionCheck::Update(Action* action) {
     Sequence* sequence = action->GetSequence();
     int type = action->GetParamInt(0);
     switch (type) {
-    case 0:
+    case TYPE_JUMP:
         sequence->Jump(action->GetParamInt(1));
         return 1;
-    case 1: {
+    case TYPE_TARGET: {
         // The player has to look at a sphere.
         sequence->mIsCameraFree = 0;
         atn::Sphere sphere;
@@ -309,7 +309,7 @@ int ActionCheck::Update(Action* action) {
         action->mWork.mInt = frames;
         break;
     }
-    case 2: {
+    case TYPE_KEY_PRESS: {
         // The player has to press or hold a button.
         sequence->mIsCameraFree = 0;
         atn::Pad::Key key = (atn::Pad::Key)action->GetParamInt(1);
@@ -320,11 +320,11 @@ int ActionCheck::Update(Action* action) {
             count = 1;
         }
         Action::CheckState state = action->mWork.mCheck;
-        if (type == 0) {
+        if (type == ACTION_PRESS_COUNT) {
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             }
-        } else if (type == 1) {
+        } else if (type == ACTION_PRESS_TIMER) {
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             } else {
@@ -333,11 +333,11 @@ int ActionCheck::Update(Action* action) {
             if (state.mFrame >= frames) {
                 state.mCount = state.mFrame = 0;
             }
-        } else if (type == 2) {
+        } else if (type == ACTION_RELEASE_COUNT) {
             if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             }
-        } else if (type == 3) {
+        } else if (type == ACTION_RELEASE_TIMER) {
             if (atn::Pad::instance_->Release(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mCount++;
             } else {
@@ -346,7 +346,7 @@ int ActionCheck::Update(Action* action) {
             if (state.mFrame >= frames) {
                 state.mCount = state.mFrame = 0;
             }
-        } else if (type == 4) {
+        } else if (type == ACTION_HOLD_COUNT) {
             if (atn::Pad::instance_->On(atn::Pad::PORT_0, key) != 0 || Manager::s_Instance->mForceInput != 0) {
                 state.mFrame++;
             } else {
@@ -370,7 +370,7 @@ int ActionCheck::Update(Action* action) {
         }
         break;
     }
-    case 3: {
+    case TYPE_PAD_MOTION: {
         // The player has to move a stick to and fro.
         sequence->mIsCameraFree = 0;
         unsigned int stick = action->GetParamInt(1);
@@ -381,7 +381,7 @@ int ActionCheck::Update(Action* action) {
             count = 1;
         }
         Action::CheckState state = action->mWork.mCheck;
-        if (type == 0) {
+        if (type == OPERATOR_SIGN_CHANGE) {
             bool isTurned = false;
             float value = atn::Pad::instance_->Analog(atn::Pad::PORT_0, sTurnSticks[stick], 0);
             if (fabsf(value) > 0.1f) {
@@ -428,15 +428,15 @@ int ActionNotify::Notify(Action* action, int mode) {
         int value = GameTask::instance_->GetLocalFlag(index);
         int type = action->GetParamInt(0);
         int operand = action->GetParamInt(1);
-        if (type == 0) {
+        if (type == OPERATOR_SET) {
             value = operand;
-        } else if (type == 1) {
+        } else if (type == OPERATOR_ADD) {
             value += operand;
-        } else if (type == 2) {
+        } else if (type == OPERATOR_SUBTRACT) {
             value -= operand;
-        } else if (type == 3) {
+        } else if (type == OPERATOR_MULTIPLY) {
             value *= operand;
-        } else if (type == 4) {
+        } else if (type == OPERATOR_DIVIDE) {
             value /= operand;
         }
         GameTask::instance_->SetLocalFlag(index, value);
@@ -534,7 +534,9 @@ int ActionMessagePrint::Notify(Action* action, int mode) {
             y = gMessagePositions[place].y;
         }
         const GameMessage* text = sequence->mMessages.GetMessage(id);
-        if (place == 0 && align == 0 && sequence->mType == 3 && GameUI::instance_ != 0 && GameUI::instance_->mTextMessageWindow != 0) {
+        if (place == LAYOUT_BOTTOM_CENTER && align == ALIGN_CENTER && sequence->mType == Sequence::TYPE_IN_GAME &&
+            GameUI::instance_ != 0 &&
+            GameUI::instance_->mTextMessageWindow != 0) {
             GameUI::instance_->OpenMessage(text, action->GetLength(), 0.0f);
         } else {
             int flags = 1;
@@ -639,7 +641,7 @@ int ActionSoundPlay::Notify(Action* action, int mode) {
     case MODE_IMPORT: {
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(action->GetParamInt(2));
-        if (actor->GetState() == 6) {
+        if (actor->GetState() == Actor::STATE_WORLD) {
             action->ParamToWorld(4);
         }
         break;
@@ -665,7 +667,7 @@ int ActionEnvSound::Notify(Action* action, int mode) {
     case MODE_START: {
         Sequence* sequence = action->GetSequence();
         int type = action->GetParamInt(0);
-        if (type == 0) {
+        if (type == TYPE_EVENT_PLAY) {
             if (Manager::s_Instance->mSkip == 0) {
                 int slot = action->GetParamInt(1);
                 StringData* name = sequence->mSounds.Find(action->GetParamInt(2));
@@ -686,22 +688,22 @@ int ActionEnvSound::Notify(Action* action, int mode) {
                     sound->SetPitch(pitch, 0);
                 }
             }
-        } else if (type == 1) {
+        } else if (type == TYPE_EVENT_STOP) {
             atn::SoundHandle* sound = sequence->GetEnvSound(action->GetParamInt(1));
             if (sound != 0) {
                 sound->Stop(action->mFadeOut, 0);
             }
-        } else if (type == 2) {
+        } else if (type == TYPE_MAP_AMBIENT) {
             int id = action->GetParamInt(1);
             if (EnvSeManager::instance_ != 0) {
                 EnvSeManager::instance_->SetMusicStopFlags(id, 4, action->mFadeIn + action->mFadeOut);
             }
-        } else if (type == 3) {
+        } else if (type == TYPE_MAP_3D) {
             int id = action->GetParamInt(1);
             if (EnvSeManager::instance_ != 0) {
                 EnvSeManager::instance_->SetSoundStopFlags(id, 4, action->mFadeIn + action->mFadeOut);
             }
-        } else if (type == 4) {
+        } else if (type == TYPE_FOOT_STEP) {
             int value = action->GetParamInt(1);
             if (ColliAttrManager::instance_ != 0) {
                 ColliAttrManager::instance_->mEnableSe = value;
@@ -812,7 +814,7 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
     case MODE_IMPORT: {
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->mActors.Find(action->GetParamInt(2));
-        if (actor->GetState() == 6) {
+        if (actor->GetState() == Actor::STATE_WORLD) {
             action->ParamToWorld(4);
         }
         break;
@@ -824,7 +826,7 @@ int ActionVoicePlay::Notify(Action* action, int mode) {
 int ActionMultiAudio::Notify(Action* action, int mode) {
     switch (mode) {
     case MODE_START:
-        if (action->GetParamInt(0) == 0) {
+        if (action->GetParamInt(0) == TYPE_PLAY) {
             action->GetSection();
             Sequence* sequence = action->GetSequence();
             int id = action->GetParamInt(1);
@@ -840,7 +842,7 @@ int ActionMultiAudio::Notify(Action* action, int mode) {
         }
         break;
     case MODE_END:
-        if (action->GetParamInt(0) != 0) {
+        if (action->GetParamInt(0) != TYPE_PLAY) {
             Manager::s_Instance->StopMultiAudio(action->mFadeOut);
         }
         break;
@@ -849,7 +851,7 @@ int ActionMultiAudio::Notify(Action* action, int mode) {
 }
 
 int ActionMultiAudio::Update(Action* action) {
-    if (action->GetParamInt(0) == 0) {
+    if (action->GetParamInt(0) == TYPE_PLAY) {
         if (Manager::s_Instance->IsMultiAudioLoading()) {
             return 3;
         }
@@ -867,7 +869,7 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
         MovieData* data = sequence->mMovies.Find(id);
         atn::VideoTHP* player = data != 0 ? data->GetPlayer() : 0;
         if (player != 0) {
-            if (param2 != 0) {
+            if (param2 != SIZE_FULL_SCREEN) {
                 player->mLoop = 1;
             } else {
                 player->mLoop = 0;
@@ -917,16 +919,16 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
         MovieData* data = sequence->mMovies.Find(action->GetParamInt(0));
         if (data != 0) {
             atn::VideoTHP* player = data->GetPlayer();
-            if (player != 0 && player->mState == 4) {
-                player->mState = 1;
+            if (player != 0 && player->mState == atn::Video::STATE_PLAY) {
+                player->mState = atn::Video::STATE_STOP;
             }
         }
         Manager::s_Instance->EndMovie();
         if (Config::instance_->mIsDemo != 0 && sequence->mId == 0x19D) {
             GameTask::instance_->StartFadeColor(-1, 0, 0, 0.0f);
-            sequence->SetState(11);
+            sequence->SetState(Sequence::STATE_PAUSE);
         } else {
-            sequence->SetState(13);
+            sequence->SetState(Sequence::STATE_FINISH);
         }
         break;
     }
@@ -946,7 +948,7 @@ int ActionMoviePlay::Update(Action* action) {
         }
     } else if (data != 0) {
         atn::VideoTHP* player = data->GetPlayer();
-        if (player != 0 && player->mState == 2) {
+        if (player != 0 && player->mState == atn::Video::STATE_READY) {
             Notify(action, MODE_END);
         }
     }
@@ -996,7 +998,7 @@ atn::Vector2 ActionCloudMap::GetCenter(Action* action) {
         return atn::Vector2(0.0f, 0.0f);
     }
     atn::Vector3 position = actor->GetPosition();
-    if (actor->GetState() == 6) {
+    if (actor->GetState() == Actor::STATE_WORLD) {
         offset = sequence->ToWorldPosition(offset);
     }
     atn::ModelBase* model = actor->GetModel();
@@ -1063,7 +1065,7 @@ int ActionPointLight::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(1);
         Actor* actor = sequence->GetActors().Find(id);
-        if (actor->GetState() == 6) {
+        if (actor->GetState() == Actor::STATE_WORLD) {
             action->ParamToWorld(3);
         }
         break;
@@ -1086,7 +1088,7 @@ int ActionSpotLight::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         int id = action->GetParamInt(0);
         Actor* actor = sequence->GetActors().Find(id);
-        if (actor->GetState() == 6) {
+        if (actor->GetState() == Actor::STATE_WORLD) {
             action->ParamToWorld(2);
         }
         break;
@@ -1113,7 +1115,7 @@ int ActionCameraChange::Update(Action* action) {
     unsigned int interval = action->GetParamInt(5);
     int type = action->GetParamInt(0);
     int wait;
-    if (type == 0) {
+    if (type == TYPE_PAD) {
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
             int cameras[4];
             int count = 3;
@@ -1124,7 +1126,7 @@ int ActionCameraChange::Update(Action* action) {
                 if (active == cameras[i] - 1) {
                     selected = i;
                 }
-                if (cameras[i] == 0) {
+                if (cameras[i] == CAMERA_NONE) {
                     count = i;
                     break;
                 }
@@ -1135,14 +1137,14 @@ int ActionCameraChange::Update(Action* action) {
             }
             Manager::s_Instance->SetActiveCamera(cameras[selected] - 1);
         }
-    } else if (type == 1) {
+    } else if (type == TYPE_NEAREST) {
         wait = action->mWork.mInt;
         if (wait == 0) {
             float nearest = FLT_MAX;
             int selected = 0;
             for (int i = 0; i < 4; i++) {
                 int number = action->GetParamInt(i + 1);
-                if (number == 0) {
+                if (number == CAMERA_NONE) {
                     break;
                 }
                 Camera* camera = &Manager::s_Instance->mCameras[number - 1];
@@ -1160,13 +1162,13 @@ int ActionCameraChange::Update(Action* action) {
             wait--;
         }
         action->mWork.mInt = wait;
-    } else if (type == 2) {
+    } else if (type == TYPE_NO_COLLIDE) {
         wait = action->mWork.mInt;
         if (wait == 0) {
             int selected = 0;
             for (int i = 0; i < 4; i++) {
                 int number = action->GetParamInt(i + 1);
-                if (number == 0) {
+                if (number == CAMERA_NONE) {
                     break;
                 }
                 Camera* camera = &Manager::s_Instance->mCameras[number - 1];
@@ -1264,14 +1266,14 @@ int ActionColorMatrix::Update(Action* action) {
         last.mRow[i] = manager->mColorMatrix.mRow[i];
     }
     int type = action->GetParamInt(0);
-    if (type == 0) {
+    if (type == PRESET_CUSTOM) {
         for (int i = 0; i < 4; i++) {
             float x = action->GetParamFloat(i * 3 + 1);
             float y = action->GetParamFloat(i * 3 + 2);
             float z = action->GetParamFloat(i * 3 + 3);
             param.mRow[i] = atn::Vector4(x, y, z, 1.0f);
         }
-    } else if (type == 1) {
+    } else if (type == PRESET_DEFAULT) {
         Manager::s_Instance->BlendColorMatrix(last, rate);
         return 0;
     } else {

@@ -154,7 +154,7 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
       mUnk160(0),
       mWarningFrame(0),
       mUnk168(0),
-      mAccessType(0),
+      mAccessType(ACCESS_FILE),
       mWarning(0),
       mIsTutorialShown(0),
       mFromSelectMember(0),
@@ -447,7 +447,7 @@ void CampSaveLoad::SetState(int state, int stateArg) {
         OnOpen();
         break;
     case STATE_CONFIRM:
-        if (mAccessType == 0) {
+        if (mAccessType == ACCESS_FILE) {
             mAnswer = 0;
             if (mIsLoad == 1 && mIsTutorialShown == 0 && IsAutoSaveNewer(mSlot)) {
                 mTutorialPopup = TutorialPopup::SetTask(this, 437, 0);
@@ -490,19 +490,19 @@ void CampSaveLoad::UpdateSelect() {
             if (!mLoadTask->mHeaders[mSlot].IsEnable()) {
                 PlaySystemSe(11);
             } else {
-                mAccessType = 0;
+                mAccessType = ACCESS_FILE;
                 PlaySystemSe(1);
                 SetState(STATE_CONFIRM, 0);
             }
         } else {
-            mAccessType = 0;
+            mAccessType = ACCESS_FILE;
             PlaySystemSe(1);
             SetState(STATE_CONFIRM, 0);
         }
     } else if (atn::Pad::IsPress(atn::Pad::KEY_5)) {
         if (GameTask::instance_ != 0) {
             if (GameTask::instance_->GetGlobalFlag(0x391) > 0) {
-                mAccessType = 2;
+                mAccessType = ACCESS_CLOSE;
                 PlaySystemSe(2);
                 SetState(STATE_CONFIRM, 0);
             } else {
@@ -524,7 +524,7 @@ void CampSaveLoad::UpdateSelect() {
             }
             mWarning = 1;
         } else {
-            mAccessType = 1;
+            mAccessType = ACCESS_DELETE;
             PlaySystemSe(1);
             SetState(STATE_CONFIRM, 0);
         }
@@ -564,11 +564,11 @@ void CampSaveLoad::UpdateSelect() {
 // 0x8011968C
 void CampSaveLoad::UpdateWarning() {
     if (atn::Pad::IsPress(atn::Pad::KEY_4) || atn::Pad::IsPress(atn::Pad::KEY_5)) {
-        if (mSlot == 0 || mIsLoad != 1 || mAccessType != 0 || mWarning != 2) {
+        if (mSlot == 0 || mIsLoad != 1 || mAccessType != ACCESS_FILE || mWarning != 2) {
             SetState(STATE_SELECT, 0);
             PlaySystemSe(2);
         } else {
-            mAccessType = 1;
+            mAccessType = ACCESS_DELETE;
             PlaySystemSe(1);
             SetState(STATE_CONFIRM, 0);
         }
@@ -580,7 +580,7 @@ void CampSaveLoad::UpdateWarning() {
 void CampSaveLoad::UpdateConfirm() {
     if (atn::Pad::IsPress(atn::Pad::KEY_4)) {
         if (mAnswer == 0) {
-            if (mAccessType == 0) {
+            if (mAccessType == ACCESS_FILE) {
                 if (Config::instance_ != 0) {
                     Config::instance_->mSaveSlot = mSlot;
                 }
@@ -591,7 +591,7 @@ void CampSaveLoad::UpdateConfirm() {
                 }
                 SetState(STATE_ACCESS, 0);
                 PlaySystemSe(1);
-            } else if (mAccessType == 2) {
+            } else if (mAccessType == ACCESS_CLOSE) {
                 SetState(STATE_CLOSE, 0);
                 PlaySystemSe(1);
             } else {
@@ -621,7 +621,7 @@ void CampSaveLoad::UpdateConfirm() {
 // 0x8011999C
 void CampSaveLoad::UpdateAccess() {
     mAccessFrame++;
-    if (mAccessType == 0) {
+    if (mAccessType == ACCESS_FILE) {
         if (mIsLoad == 0) {
             GameSaveBackground* background = mSaveTask->mBackground;
             if (!background->mIsRunning) {
@@ -793,15 +793,15 @@ void CampSaveLoad::DrawMessage() {
     mCampCursor->FreezeTask();
     mNewMapLoop->GetVars().SetVariableString("string0001(1)", L"");
     mNewMapLoop->GetVars().SetVariableString("string0002(1)", L"");
-    mNewMapLoop->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(0));
-    mNewMapLoop->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(0));
+    mNewMapLoop->SetVariableUv("btnUv", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
+    mNewMapLoop->SetVariableUv("btnUvMask", Config::instance_->mKeyInput.GetButtonUv(CharaPadData::ACTION_DECIDE));
     mNewMapLoop->GetVars().SetVariablePos("pos0001(2)", 12.0f, 2);
     mNewMapLoop->GetVars().SetVariablePos("pos0007(2)", -101.0f, 4);
     mNewMapLoop->GetVars().SetVariablePos("pos0007(2)", 320.0f, 0);
     mNewMapLoop->GetVars().SetVariablePos("pos0007(2)", 230.0f, 1);
     if (mState == STATE_CONFIRM) {
         const GameSaveDataHeader& header = GetHeader(mSlot);
-        if (mAccessType == 0) {
+        if (mAccessType == ACCESS_FILE) {
             if (mIsLoad == 1) {
                 isOlder = IsAutoSaveNewer(mSlot);
                 if (!isOlder) {
@@ -812,7 +812,7 @@ void CampSaveLoad::DrawMessage() {
             } else {
                 mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 277));
             }
-        } else if (mAccessType == 2) {
+        } else if (mAccessType == ACCESS_CLOSE) {
             mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 281));
         } else {
             mCampInfo2->GetVars().SetVariableString("check_msg", GetMenuText(1, 278));
@@ -845,7 +845,7 @@ void CampSaveLoad::DrawMessage() {
         }
     } else if (mState == STATE_ACCESS) {
         std::wstring text;
-        if (mAccessType == 0) {
+        if (mAccessType == ACCESS_FILE) {
             if (mIsLoad == 0) {
                 text = GetMenuText(0, 200);
             } else {

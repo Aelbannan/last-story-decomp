@@ -284,7 +284,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
             gNetManager->SetGameServer(true);
             isStart = true;
             if (gManager2->mGameMode != GAME_MODE_RAID) {
-                gD2AMpMenu->mMode = 3;
+                gD2AMpMenu->mMode = D2AMpMenu::MODE_PLAYER;
             }
         } else if (mCursor <= mFriends.size()) {
             atn::d2a::VarString* var = mList[mCursor - 1]->GetVariableString("string0027(1)");
@@ -297,7 +297,7 @@ void D2AMpMenuFriendRoom::UpdateList() {
                 isStart = true;
                 gNetManager->SetServerIndex(mFriends[mTop + mCursor - 1]);
                 if (gManager2->mGameMode != GAME_MODE_RAID) {
-                    gD2AMpMenu->mMode = 3;
+                    gD2AMpMenu->mMode = D2AMpMenu::MODE_PLAYER;
                 }
             }
         }

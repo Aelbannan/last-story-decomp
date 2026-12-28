@@ -630,19 +630,19 @@ void EnemyTasha::UpdateActionMode() {
                         break;
                     }
                 } else {
-                    SetActionMode(8);
+                    SetActionMode(ACTION_MODE_APPROACH);
                 }
             } else if (rand() % 10 == 0 || mAttackTest == 2) {
                 if (difference.GetSquareLength() < mJumpAttackDistance * mJumpAttackDistance &&
                     difference.GetSquareLength() > (mJumpAttackDistance - 10.0f) * (mJumpAttackDistance - 10.0f)) {
                     if (!IsWall(mPosition, mAIData.mTarget->GetPosition())) {
                         mAIData.mPointMove.Stop(0, 0, 0);
-                        SetActionMode(11);
+                        SetActionMode(ACTION_MODE_JUMP_ATTACK);
                     }
                 }
             } else if (mAction.mTimer > mChaseCancelFrame) {
                 mAIData.mPointMove.Stop(0, 0, 0);
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_WAIT);
             }
         }
         UpdateAction();
@@ -653,16 +653,16 @@ void EnemyTasha::UpdateActionMode() {
     case ACTION_MODE_SWORD_DANCE_FINISH:
         if (mAction.mIsEnd) {
             ClearEffect(mActionMode);
-            SetActionMode(7);
+            SetActionMode(ACTION_MODE_WAIT);
         }
         UpdateAction();
         break;
     case ACTION_MODE_SWORD_DANCE:
         if (mAction.mIsEnd) {
             if (mHitCount != 0) {
-                SetActionMode(13);
+                SetActionMode(ACTION_MODE_SWORD_DANCE_FINISH);
             } else {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_WAIT);
             }
         }
         UpdateAction();
@@ -671,16 +671,16 @@ void EnemyTasha::UpdateActionMode() {
         TurnToTarget(0.2f, 0.0f);
         if (mAction.mIsEnd) {
             if (rand() % 3 == 0) {
-                SetActionMode(8);
+                SetActionMode(ACTION_MODE_APPROACH);
             } else {
-                SetActionMode(7);
+                SetActionMode(ACTION_MODE_WAIT);
             }
         }
         UpdateAction();
         break;
     case ACTION_MODE_COUNTER_ATTACK:
         if (mAction.mIsEnd) {
-            SetActionMode(7);
+            SetActionMode(ACTION_MODE_WAIT);
         }
         UpdateAction();
         break;
@@ -688,9 +688,9 @@ void EnemyTasha::UpdateActionMode() {
         if (mAction.mIsEnd) {
             if (difference.GetSquareLength() < mJumpAttackDistance * mJumpAttackDistance &&
                 !IsWall(mPosition, mAIData.mTarget->GetPosition())) {
-                SetActionMode(11);
+                SetActionMode(ACTION_MODE_JUMP_ATTACK);
             } else {
-                SetActionMode(6);
+                SetActionMode(ACTION_MODE_IDLE);
             }
         }
         UpdateAction();
@@ -699,22 +699,22 @@ void EnemyTasha::UpdateActionMode() {
         if (mAction.mIsEnd) {
             ClearEffect(mActionMode);
             if (mStance == STANCE_HASTE && PrepareWarpAttack()) {
-                SetActionMode(18);
+                SetActionMode(ACTION_MODE_WARP_ATTACK);
             } else {
-                SetActionMode(6);
+                SetActionMode(ACTION_MODE_IDLE);
             }
         }
         UpdateAction();
         break;
     case ACTION_MODE_WARP_ATTACK:
         if (mAction.mIsEnd) {
-            SetActionMode(7);
+            SetActionMode(ACTION_MODE_WAIT);
         }
         UpdateAction();
         break;
     case ACTION_MODE_DEAD:
         if (mAction.mIsEnd) {
-            SetActionMode(6);
+            SetActionMode(ACTION_MODE_IDLE);
         }
         UpdateAction();
         break;

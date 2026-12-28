@@ -144,7 +144,7 @@ void PassBoard::LoopExecute() {
             atn::Color color(mat->GetMatColor());
             color.a = alpha;
             mat->SetMatColor(color);
-            mat->SetPixelMode(3);
+            mat->SetPixelMode(atn::Material::MODE_SEMI);
         }
     }
 

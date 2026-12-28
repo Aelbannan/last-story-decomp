@@ -50,7 +50,8 @@ CosEditBase::CosEditBase(NewCampTask* parent)
       mLastBoardKind(0), mIsBoardMove(0), mUnk1F4(0), mUnk414(atn::GraphicsDevice::instance_->GetAspect()),
       mUnk418(0.69813168f), mUnk41C(1), mUnk424(0.23f), mUnk430(-90.0f, 210.0f, 450.0f),
       mUnk43C(-90.0f, 210.0f, 400.0f), mUnk448(-110.0f, 190.0f, 450.0f), mUnk454(-110.0f, 190.0f, 350.0f),
-      mUnk46C(0.0f, 0.0f, 0.0f), mLoadSound(-1), mShowState(0), mShowWaitFrame(0.0f), mUnkAA4(0.4f), mCharaUpperOfs(sCharaUpperOfs),
+      mUnk46C(0.0f, 0.0f, 0.0f), mLoadSound(-1), mShowState(SHOW_ON), mShowWaitFrame(0.0f), mUnkAA4(0.4f),
+      mCharaUpperOfs(sCharaUpperOfs),
       mCharaLowerOfs(sCharaLowerOfs), mCharaZoomOfs(sCharaZoomOfs) {
     mLoadings.clear();
     mLoadWaitFrame = 0;
@@ -140,8 +141,8 @@ void CosEditBase::LoopExecute() {
                 }
             }
             mLoadings.clear();
-            if (mShowState == 1) {
-                mShowState = 2;
+            if (mShowState == SHOW_OFF) {
+                mShowState = SHOW_WAIT;
                 mShowWaitFrame = 15.0f;
             }
             atn::Loader::sInstance->HideLoading();
@@ -157,12 +158,12 @@ void CosEditBase::LoopExecute() {
         }
     }
 
-    int isShown = mShowState == 1 ? 0 : mShowState != 2;
+    int isShown = mShowState == SHOW_OFF ? 0 : mShowState != SHOW_WAIT;
     if (!isShown) {
-        if (mShowState == 2) {
+        if (mShowState == SHOW_WAIT) {
             mShowWaitFrame -= 1.0f;
             if (mShowWaitFrame < 0.0f) {
-                mShowState = 0;
+                mShowState = SHOW_ON;
             }
         }
         return;
@@ -596,30 +597,30 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
 
     std::string name;
     switch (playerType) {
-        case 0:
+        case db::PLAYER_TYPE_ELZA:
             name = "pc101_\0";
             break;
-        case 1:
+        case db::PLAYER_TYPE_KANAN:
             name = "pc107_\0";
             break;
-        case 2:
+        case db::PLAYER_TYPE_QUARK:
             name = "pc102_\0";
             break;
-        case 3:
+        case db::PLAYER_TYPE_SEIREN:
             name = "pc103_\0";
             break;
-        case 4:
+        case db::PLAYER_TYPE_YURIS:
             name = "pc104_\0";
             break;
-        case 5:
+        case db::PLAYER_TYPE_MANAMIA:
             name = "pc106_\0";
             break;
-        case 6:
+        case db::PLAYER_TYPE_JACKAL:
             name = "pc105_\0";
             break;
     }
     for (PlayerTask* task = PlayerManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
-        if (playerType == 1 && db::GetPlayerTypeFromCharaId(task->mCharaId) < 0) {
+        if (playerType == db::PLAYER_TYPE_KANAN && db::GetPlayerTypeFromCharaId(task->mCharaId) < 0) {
             continue;
         }
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
@@ -631,7 +632,7 @@ void CosEditBase::DressProtector(int playerType, CharaTask* chara, int category,
         }
     }
     for (NpcTask* task = NpcManager::instance_->GetCharaTop(); task != 0; task = task->GetNext()) {
-        if (playerType == 1 && db::GetPlayerTypeFromCharaId(task->mCharaId) < 0) {
+        if (playerType == db::PLAYER_TYPE_KANAN && db::GetPlayerTypeFromCharaId(task->mCharaId) < 0) {
             continue;
         }
         if (task->IsQueriedTask() && task != chara && strstr(task->mModel.GetName(), name.c_str()) != 0) {
@@ -717,25 +718,25 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
 
     std::string name;
     switch (playerType) {
-        case 0:
+        case db::PLAYER_TYPE_ELZA:
             name = "pc101_\0";
             break;
-        case 1:
+        case db::PLAYER_TYPE_KANAN:
             name = "pc107_\0";
             break;
-        case 2:
+        case db::PLAYER_TYPE_QUARK:
             name = "pc102_\0";
             break;
-        case 3:
+        case db::PLAYER_TYPE_SEIREN:
             name = "pc103_\0";
             break;
-        case 4:
+        case db::PLAYER_TYPE_YURIS:
             name = "pc104_\0";
             break;
-        case 5:
+        case db::PLAYER_TYPE_MANAMIA:
             name = "pc106_\0";
             break;
-        case 6:
+        case db::PLAYER_TYPE_JACKAL:
             name = "pc105_\0";
             break;
     }
@@ -775,7 +776,7 @@ int CosEditBase::EquipWeapon(int playerType, CharaTask* chara, WeaponItem* item,
 // 0x801CFA5C
 const ArmsParam* CosEditBase::GetEquippedWeapon(int playerType, int slot) {
     const PlayerEquipInfo& equipment = Inventory::instance_->mEquipInfos[playerType];
-    if (playerType == 0 && slot == 1) {
+    if (playerType == db::PLAYER_TYPE_ELZA && slot == 1) {
         return GetArmsParam(1, equipment.mWeapon[slot].mNumber);
     }
     return GetArmsParam(0, equipment.mWeapon[slot].mNumber);

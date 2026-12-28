@@ -62,9 +62,9 @@ D2AMpMenuLobby* D2AMpMenuLobby::CreateInstance(atn::Task* parent, int clearChara
 
 D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int clearChara, int mode)
     : atn::Task(parent),
-      mState(0),
-      mPrevState(0),
-      mNextState(0),
+      mState(STATE_NONE),
+      mPrevState(STATE_NONE),
+      mNextState(STATE_NONE),
       mSkipExecute(0),
       mUnkD9C(0),
       mUnkDA0(0),
@@ -156,7 +156,7 @@ bool D2AMpMenuLobby::Query() {
         mLayouts.SetTaskPause(0);
         mUnkDA0 = 1;
         mMapBase->GetVars().SetVariableFloat("zoomFrame", 0.0f);
-        SetState(1);
+        SetState(STATE_OPEN);
         return true;
     }
     return false;
@@ -169,7 +169,7 @@ void D2AMpMenuLobby::ShowRule() {
     int timeColor = gManager2->mRule.mTimeLimit != -1 ? 255 : 0;
 
     mRaidBase->GetVars().SetVariableColor("time_color", timeColor, 0);
-    mRaidBase->GetVars().SetVariableColor("healer_color", mode == 2 ? 255 : 0, 0);
+    mRaidBase->GetVars().SetVariableColor("healer_color", mode == D2AMpMenu::MODE_RAID ? 255 : 0, 0);
     mRaidBase->SetVInt("string0007(1)", gManager2->mRule.mComPlayerMax, 0);
     mRaidBase->GetVars().SetVariableString("string0011(1)", gManager2->mRule.mUseHealer != 0 ? L"ON" : L"OFF");
     if (gManager2->mRule.mTimeLimit != -1) {
@@ -180,12 +180,13 @@ void D2AMpMenuLobby::ShowRule() {
 
 // The button that changes the mode.
 void D2AMpMenuLobby::ShowModeButton(int mode) {
-    if (mode == 2) {
+    if (mode == D2AMpMenu::MODE_RAID) {
         mInfoStart->GetVars().SetVariableString("string0002(1)", L"");
         mInfoStart->GetVars().SetVariableString("string0001(1)", L"");
     } else {
         mInfoStart->GetVars().SetVariableString("string0002(1)", L"$B+");
-        mInfoStart->GetVars().SetVariableString("string0001(1)", gMpText->GetText(mode == 1 ? TEXT_208 : TEXT_209));
+        mInfoStart->GetVars().SetVariableString("string0001(1)",
+                                                gMpText->GetText(mode == D2AMpMenu::MODE_TEAM ? TEXT_208 : TEXT_209));
     }
 }
 
@@ -214,12 +215,12 @@ void D2AMpMenuLobby::SetState(int state) {
         mState = state;
         EndPrevState();
         switch (mState) {
-        case 1:
+        case STATE_OPEN:
             OnOpen();
             UpdateButtonColors();
             ShowRule();
             gMenuCommonTask->SetHelpOffset(-100.0f);
-            if (mode == 2) {
+            if (mode == D2AMpMenu::MODE_RAID) {
                 atn::D2A_Task::Play(mRaidLogo, 1.0f, 0);
             } else {
                 atn::D2A_Task::Play(mVersusLogo, 1.0f, 0);
@@ -245,26 +246,26 @@ void D2AMpMenuLobby::SetState(int state) {
             }
             mTimer = 0;
             break;
-        case 2:
+        case STATE_QUIT:
             gD2ACommonDialog->Close();
             gD2ACommonDialog->HideLayouts();
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 1, 0);
             gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetTextLine(gMpText->GetText(241), 0);
             break;
-        case 3: {
+        case STATE_CHANGE_MODE: {
             gD2ACommonDialog->Close();
             gD2ACommonDialog->HideLayouts();
             gD2ACommonDialog->OpenYesNo(0, 1.0f, 0, 0);
             gD2ACommonDialog->ShowLayouts();
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            const wchar_t* modeName = gMpText->GetText(mode == 1 ? TEXT_208 : TEXT_209);
+            const wchar_t* modeName = gMpText->GetText(mode == D2AMpMenu::MODE_TEAM ? TEXT_208 : TEXT_209);
             atn::swprintf(text, gMpText->GetText(207), modeName);
             gD2ACommonDialog->SetTextLine(text, 0);
             break;
         }
-        case 4:
+        case STATE_SELECT:
             atn::D2A_Task::Play(mFaceSelect, 1.0f, 0);
             atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
             ShowModeButton(mode);
@@ -283,13 +284,13 @@ void D2AMpMenuLobby::SetState(int state) {
             }
             mLastTime = 0x7FFFFFFF;
             break;
-        case 5:
+        case STATE_SET_RULE:
             gD2AMpMenuSetRule->SetState(D2AMpMenuSetRule::STATE_START);
             if (IsHost() == 1) {
                 gManager2->fn_804DDD54();
             }
             break;
-        case 6:
+        case STATE_READY:
             mHelpTime = 0;
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0010_01(1)(1)", 200.0f, 4);
             mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0011_01(1)", 200.0f, 4);
@@ -301,7 +302,7 @@ void D2AMpMenuLobby::SetState(int state) {
             }
             mLastTime = 0x7FFFFFFF;
             break;
-        case 10:
+        case STATE_START_GAME:
             gManager2->mLobbyLocked = 1;
             gNetManager->RequestSuspendMatch(1);
             gD2ACommonDialog->Close();
@@ -311,14 +312,14 @@ void D2AMpMenuLobby::SetState(int state) {
             mConnect->GetVars().SetVariableString("string0003(1)", gMpText->GetText(258));
             mConnectTime = 30;
             break;
-        case 7: {
+        case STATE_CHOOSE_MAP: {
             gD2ACommonDialog->Close();
             gD2ACommonDialog->HideLayouts();
             mNoVotes = HasNoVotes();
             mMapDecided = 0;
             ChooseVotedMap();
             atn::D2A_Task::Play(mMapLogo, 1.0f, 0);
-            if (gManager2->GetMode() != 2) {
+            if (gManager2->GetMode() != GAME_MODE_RAID) {
                 atn::D2A_Task::Play(mMapList9, 1.0f, 0);
                 atn::D2A_Task::Stop(mMapList5);
             } else {
@@ -329,7 +330,7 @@ void D2AMpMenuLobby::SetState(int state) {
             atn::D2A_Task::Stop(mInfoStart);
             atn::D2A_Task::Stop(mRaidBase);
             atn::D2A_Task::Stop(mRaidTime);
-            if (mode == 2) {
+            if (mode == D2AMpMenu::MODE_RAID) {
                 atn::D2A_Task::Stop(mRaidLogo);
             } else {
                 atn::D2A_Task::Stop(mVersusLogo);
@@ -345,15 +346,15 @@ void D2AMpMenuLobby::SetState(int state) {
             }
             break;
         }
-        case 8:
+        case STATE_CLOSE:
             mMapCursor = cursor;
             gD2ACommonDialog->Close();
             gD2ACommonDialog->HideLayouts();
             OnClose();
             atn::D2A_Task::Play(mMapBase, 1.0f, 0);
             atn::D2A_Task::Play(mRaidBase, -1.0f, 0);
-            if (mNextState != 5) {
-                if (mode == 2) {
+            if (mNextState != STATE_SET_RULE) {
+                if (mode == D2AMpMenu::MODE_RAID) {
                     atn::D2A_Task::Play(mRaidLogo, -1.0f, 0);
                 } else {
                     atn::D2A_Task::Play(mVersusLogo, -1.0f, 0);
@@ -373,7 +374,7 @@ void D2AMpMenuLobby::SetState(int state) {
                 mMapCursor = gManager2->FindPlayer(gNetManager->GetHostId())->mMapNumber;
             }
             break;
-        case 9:
+        case STATE_END:
             if (!mMapDecided) {
                 gManager2->LeaveSession(0);
             } else {
@@ -392,23 +393,23 @@ void D2AMpMenuLobby::OnClose() {}
 void D2AMpMenuLobby::EndPrevState() {
     int mode = gD2AMpMenu->GetMode();
     switch (mPrevState) {
-    case 2:
+    case STATE_QUIT:
         gD2ACommonDialog->Close();
         gD2ACommonDialog->HideLayouts();
         break;
-    case 3:
+    case STATE_CHANGE_MODE:
         gD2ACommonDialog->Close();
         gD2ACommonDialog->HideLayouts();
         break;
-    case 4:
+    case STATE_SELECT:
         atn::D2A_Task::Stop(mFaceSelect);
         break;
-    case 5:
+    case STATE_SET_RULE:
         OnOpen();
         UpdateButtonColors();
         atn::D2A_Task::Play(mRaidBase, 1.0f, 0);
         atn::D2A_Task::Play(mRaidTime, 1.0f, 0);
-        if (mode == 2) {
+        if (mode == D2AMpMenu::MODE_RAID) {
             atn::D2A_Task::Play(mRaidLogo, 1.0f, 0);
         } else {
             atn::D2A_Task::Play(mVersusLogo, 1.0f, 0);
@@ -431,12 +432,12 @@ void D2AMpMenuLobby::EndPrevState() {
             }
         }
         break;
-    case 10:
+    case STATE_START_GAME:
         mConnect->Freeze();
         atn::D2A_Task::Stop(mConnect);
         atn::D2A_Task::Stop(mFaceSelect);
         break;
-    case 7:
+    case STATE_CHOOSE_MAP:
         if (gD2AMpMenuMessageList != 0 && gD2AMpMenuMessageList->GetState() >= D2AMpMenuMessageList::STATE_NONE &&
             gD2AMpMenuMessageList->GetState() <= D2AMpMenuMessageList::STATE_SELECT) {
             gD2AMpMenuMessageList->SetState(D2AMpMenuMessageList::STATE_CLOSE);
@@ -456,21 +457,21 @@ void D2AMpMenuLobby::LoopExecute() {
         return;
     }
     switch (mState) {
-    case 1:
+    case STATE_OPEN:
         UpdateSlots();
         PlaceSlots();
         if (mRaidBase->GetTimer() >= 10.0f) {
-            SetState(4);
+            SetState(STATE_SELECT);
         }
         break;
-    case 2:
+    case STATE_QUIT:
         if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED) {
             if (gD2ACommonDialog->IsYesAnswered()) {
                 // Twice in the original.
-                mNextState = 9;
-                SetState(8);
-                mNextState = 9;
-                SetState(8);
+                mNextState = STATE_END;
+                SetState(STATE_CLOSE);
+                mNextState = STATE_END;
+                SetState(STATE_CLOSE);
                 gManager2->SendStatus(0);
             } else if (gD2ACommonDialog->IsNoAnswered()) {
                 SetState(mPrevState);
@@ -482,16 +483,16 @@ void D2AMpMenuLobby::LoopExecute() {
         PlaceSlots();
         UpdateArrows();
         break;
-    case 3:
+    case STATE_CHANGE_MODE:
         UpdateModeQuestion();
         UpdateSlots();
         PlaceSlots();
         UpdateArrows();
         break;
-    case 4:
+    case STATE_SELECT:
         UpdateSelect();
         break;
-    case 5:
+    case STATE_SET_RULE:
         if (gManager2->IsHost() && gD2AMpMenuSetRule != 0 &&
             gD2AMpMenuSetRule->GetState() == D2AMpMenuSetRule::STATE_END) {
             mUnkF90 = 0;
@@ -499,25 +500,25 @@ void D2AMpMenuLobby::LoopExecute() {
             SetState(mNextState);
         }
         break;
-    case 6:
+    case STATE_READY:
         UpdateReady();
         break;
-    case 10: {
+    case STATE_START_GAME: {
         int connected = DWC_GetSuspendMatch();
         if (--mConnectTime < 0 && (connected == 1 || gNetManager->IsOffline())) {
             gManager2->PrepareTeams();
-            SetState(7);
+            SetState(STATE_CHOOSE_MAP);
         }
         break;
     }
-    case 7:
+    case STATE_CHOOSE_MAP:
         gMapChoiceFrame++;
         if (gMapChoiceFrame % 5 == 0 && gD2AMpMenuMessageList != 0 &&
             gD2AMpMenuMessageList->GetState() != D2AMpMenuMessageList::STATE_END) {
             gD2AMpMenuMessageList->SetState(8);
         }
         break;
-    case 8:
+    case STATE_CLOSE:
         UpdateClose();
         if (mMapDecided) {
             const PlayerInfo* host = gManager2->FindMember(gNetManager->GetHostId());
@@ -526,7 +527,7 @@ void D2AMpMenuLobby::LoopExecute() {
             }
         }
         break;
-    case 9:
+    case STATE_END:
         if (mMapDecided) {
             const PlayerInfo* host = gManager2->FindMember(gNetManager->GetHostId());
             if (host != 0) {
@@ -541,7 +542,7 @@ void D2AMpMenuLobby::LoopExecute() {
 int D2AMpMenuLobby::GetInput(int count) {
     atn::Pad* pad = atn::Pad::instance_;
     int result = 0;
-    if (mState == 7) {
+    if (mState == STATE_CHOOSE_MAP) {
         MoveListCursor(&mMapCursor, count, count, 1, 3);
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
@@ -553,7 +554,8 @@ int D2AMpMenuLobby::GetInput(int count) {
     }
     if (result == 0 && gD2AMpMenuMessageList != 0 && (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 90) &&
         (gD2ACommonDialog->mState == D2ACommonDialog::STATE_CLOSED || gD2ACommonDialog->IsAnswered()) &&
-        Config::instance_->mKeyInput.Press(0x34) && (mState == 4 || mState == 6)) {
+        Config::instance_->mKeyInput.Press(CharaPadData::ACTION_MESSAGE_LIST) &&
+        (mState == STATE_SELECT || mState == STATE_READY)) {
         PlaySystemSe(10);
         gD2AMpMenuMessageList->SetState(D2AMpMenuMessageList::STATE_START);
         gD2AMpMenuMessageList->ShowButtonHelp(0);
@@ -565,15 +567,15 @@ int D2AMpMenuLobby::GetInput(int count) {
 void D2AMpMenuLobby::UpdateModeQuestion() {
     if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED) {
         if (gD2ACommonDialog->IsYesAnswered()) {
-            if (gManager2->GetMode() == 0) {
-                gManager2->mGameMode = 1;
-                gD2AMpMenu->mMode = 1;
+            if (gManager2->GetMode() == GAME_MODE_PLAYER) {
+                gManager2->mGameMode = GAME_MODE_TEAM;
+                gD2AMpMenu->mMode = D2AMpMenu::MODE_TEAM;
                 if (gNetManager->GetConnectType() == 1) {
                     gManager2->ShuffleTeams();
                 }
-            } else if (gManager2->GetMode() == 1) {
-                gManager2->mGameMode = 0;
-                gD2AMpMenu->mMode = 3;
+            } else if (gManager2->GetMode() == GAME_MODE_TEAM) {
+                gManager2->mGameMode = GAME_MODE_PLAYER;
+                gD2AMpMenu->mMode = D2AMpMenu::MODE_PLAYER;
                 mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
             }
             SetState(mPrevState);
@@ -602,7 +604,7 @@ inline void D2AMpMenuLobby::LeaveBrokenSession() {
         gManager2->SetError(161, 9);
     } else {
         PlaySystemSe(6);
-        SetState(10);
+        SetState(STATE_START_GAME);
         if (gD2AMpMenuMessageList != 0) {
             gD2AMpMenuMessageList->SetState(D2AMpMenuMessageList::STATE_CLOSE);
         }
@@ -632,9 +634,9 @@ void D2AMpMenuLobby::UpdateSelect() {
     if (!gManager2->IsHost()) {
         FollowHostMode();
     } else if (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 900 || gNetManager->GetMemberNum() == 1) {
-        if (Config::instance_->mKeyInput.Press(0x35)) {
-            if (gManager2->GetMode() != 2) {
-                SetState(3);
+        if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CHANGE_MODE)) {
+            if (gManager2->GetMode() != GAME_MODE_RAID) {
+                SetState(STATE_CHANGE_MODE);
                 PlaySystemSe(10);
             }
             return;
@@ -661,10 +663,10 @@ void D2AMpMenuLobby::UpdateSelect() {
         input = 0;
     }
     if (input == 1) {
-        SetState(6);
+        SetState(STATE_READY);
     } else if (input == 2) {
         if (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 90 || gNetManager->GetMemberNum() == 1) {
-            SetState(2);
+            SetState(STATE_QUIT);
             return;
         }
     }
@@ -672,7 +674,7 @@ void D2AMpMenuLobby::UpdateSelect() {
         LeaveBrokenSession();
         return;
     }
-    if (gManager2->GetMode() == 1) {
+    if (gManager2->GetMode() == GAME_MODE_TEAM) {
         UpdateTeamSelect();
     }
     if (player == 0) {
@@ -756,7 +758,7 @@ void D2AMpMenuLobby::UpdateReady() {
         atn::D2A_Task::Play(mInfoStart, 1.0f, 0);
         if (mNoticeShown) {
             mNoticeShown = 0;
-            SetState(4);
+            SetState(STATE_SELECT);
             return;
         }
     }
@@ -795,13 +797,13 @@ void D2AMpMenuLobby::UpdateReady() {
                 }
             }
             if (start == true) {
-                SetState(10);
+                SetState(STATE_START_GAME);
             }
         }
     } else if (input == 2) {
-        SetState(4);
+        SetState(STATE_SELECT);
     }
-    if (gD2AMpMenu->GetMode() != 2) {
+    if (gD2AMpMenu->GetMode() != D2AMpMenu::MODE_RAID) {
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
             gManager2->SayMenuText(223);
         }
@@ -811,7 +813,8 @@ void D2AMpMenuLobby::UpdateReady() {
     }
     if (HasMemberLeft()) {
         LeaveBrokenSession();
-    } else if (gD2AMpMenu->GetMode() == 1 && gManager2->AreAllReady(0) && !gManager2->AreTeamsFilled()) {
+    } else if (gD2AMpMenu->GetMode() == D2AMpMenu::MODE_TEAM && gManager2->AreAllReady(0) &&
+               !gManager2->AreTeamsFilled()) {
         ShowStartNotice();
     }
 }
@@ -819,7 +822,7 @@ void D2AMpMenuLobby::UpdateReady() {
 // Colors of the buttons in the start layout.
 void D2AMpMenuLobby::UpdateButtonColors() {
     if (gManager2->IsHost()) {
-        if (mState == 6) {
+        if (mState == STATE_READY) {
             if (gManager2->IsStartLocked()) {
                 mInfoStart->GetVars().SetVariableColor("col0003", 0.0f, 0);
                 mWaitTime = 5;
@@ -838,9 +841,9 @@ void D2AMpMenuLobby::UpdateButtonColors() {
         } else {
             unsigned char flag = true;
             if (!gManager2->AreAllAnswered(0, &flag) && !flag && gNetManager->GetMemberNum() > 1 &&
-                gManager2->GetMode() != 2) {
+                gManager2->GetMode() != GAME_MODE_RAID) {
                 mInfoStart->GetVars().SetVariableColor("col0003", 255.0f, 0);
-            } else if (gManager2->GetMode() != 2 &&
+            } else if (gManager2->GetMode() != GAME_MODE_RAID &&
                        (gManager2->GetLobbyTimer() == -1 || gManager2->GetLobbyTimer() > 900 ||
                         gNetManager->GetMemberNum() == 1)) {
                 mInfoStart->GetVars().SetVariableColor("col0003", 255.0f, 0);
@@ -853,7 +856,7 @@ void D2AMpMenuLobby::UpdateButtonColors() {
     }
     mInfoStart->GetVars().SetVariableColor("col0004", 255.0f, 0);
     mInfoStart->GetVars().SetVariableFloat("index", mMySlot);
-    if (mState == 4 && gD2AMpMenu->GetMode() == 1 && gNetManager->GetConnectType() == 1) {
+    if (mState == STATE_SELECT && gD2AMpMenu->GetMode() == D2AMpMenu::MODE_TEAM && gNetManager->GetConnectType() == 1) {
         mInfoStart->GetVars().SetVariableColor("col0005", 255.0f, 0);
     } else {
         mInfoStart->GetVars().SetVariableColor("col0005", 0.0f, 0);
@@ -894,7 +897,7 @@ void D2AMpMenuLobby::PlaceSlots() {
             count++;
             rect = mRaidBase->GetRect(name);
             mSlots[i].SetPosition(rect);
-            if (mState == 4 && i == mMySlot) {
+            if (mState == STATE_SELECT && i == mMySlot) {
                 rect = mSlots[i].mProfile->GetRect("rank_null");
                 mFaceSelect->SetVRect("pos0003(1)", rect);
             }
@@ -925,18 +928,18 @@ void D2AMpMenuLobby::FollowHostMode() {
         return;
     }
     if (mMode != gManager2->GetMode()) {
-        if (gManager2->GetMode() == 0) {
-            gD2AMpMenu->mMode = 3;
+        if (gManager2->GetMode() == GAME_MODE_PLAYER) {
+            gD2AMpMenu->mMode = D2AMpMenu::MODE_PLAYER;
             if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED && !gD2ACommonDialog->IsAnswered()) {
                 gD2ACommonDialog->Cancel();
             }
             gD2ACommonDialog->OpenNotice(0, 1.0f, 1);
             gD2ACommonDialog->ShowLayouts();
             gD2ACommonDialog->SetText(gMpText->GetText(249));
-            SetState(4);
+            SetState(STATE_SELECT);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
-        } else if (gManager2->GetMode() == 1) {
-            gD2AMpMenu->mMode = 1;
+        } else if (gManager2->GetMode() == GAME_MODE_TEAM) {
+            gD2AMpMenu->mMode = D2AMpMenu::MODE_TEAM;
             if (gD2ACommonDialog->mState != D2ACommonDialog::STATE_CLOSED && !gD2ACommonDialog->IsAnswered()) {
                 gD2ACommonDialog->Cancel();
             }
@@ -944,7 +947,7 @@ void D2AMpMenuLobby::FollowHostMode() {
             gD2ACommonDialog->ShowLayouts();
             int number = gNetManager->GetConnectType() == 1 ? TEXT_243 : TEXT_244;
             gD2ACommonDialog->SetText(gMpText->GetText(number));
-            SetState(4);
+            SetState(STATE_SELECT);
             atn::D2A_Task::Play(mInfoStart, -1.0f, 0);
         }
         mMode = gManager2->GetMode();
@@ -1020,26 +1023,26 @@ void D2AMpMenuLobby::Draw() {
         }
     }
     switch (mState) {
-    case 2:
+    case STATE_QUIT:
         ShowLayouts();
         DrawBalloons();
         break;
-    case 3:
+    case STATE_CHANGE_MODE:
         ShowLayouts();
         DrawBalloons();
         break;
-    case 1:
+    case STATE_OPEN:
         ShowLayouts();
         mRaidBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
         mInfoStart->Melt();
         break;
-    case 4:
+    case STATE_SELECT:
         DrawSelect();
         break;
-    case 5:
-        if (gD2AMpMenu->GetMode() == 1 || gD2AMpMenu->GetMode() == 3) {
+    case STATE_SET_RULE:
+        if (gD2AMpMenu->GetMode() == D2AMpMenu::MODE_TEAM || gD2AMpMenu->GetMode() == D2AMpMenu::MODE_PLAYER) {
             mVersusLogo->Melt();
-        } else if (gD2AMpMenu->GetMode() == 2) {
+        } else if (gD2AMpMenu->GetMode() == D2AMpMenu::MODE_RAID) {
             mRaidLogo->Melt();
         }
         mRaidBase->Melt();
@@ -1047,17 +1050,17 @@ void D2AMpMenuLobby::Draw() {
             mRaidTime->Melt();
         }
         break;
-    case 6:
+    case STATE_READY:
         DrawReady();
         break;
-    case 10:
+    case STATE_START_GAME:
         mConnect->Melt();
         break;
-    case 7:
+    case STATE_CHOOSE_MAP:
         DrawMapSelect();
         break;
-    case 8:
-    case 9:
+    case STATE_CLOSE:
+    case STATE_END:
         if (mMapDecided) {
             DrawMapSelect();
         } else {
@@ -1090,16 +1093,16 @@ void D2AMpMenuLobby::ShowLayouts() {
     if (gNetManager->GetMemberNum() >= 2) {
         mRaidTime->Melt();
     }
-    if (mode == 1 || mode == 3) {
+    if (mode == D2AMpMenu::MODE_TEAM || mode == D2AMpMenu::MODE_PLAYER) {
         mVersusLogo->Melt();
-    } else if (mode == 2) {
+    } else if (mode == D2AMpMenu::MODE_RAID) {
         mRaidLogo->Melt();
         mRaidBase->GetVars().SetVariableString("string0010(1)", L"");
         mRaidBase->GetVars().SetVariableString("string0011(1)", L"");
     }
     mRaidBase->GetVars().SetVariableString("string0006(1)", L"");
     mRaidBase->GetVars().SetVariableString("string0007(1)", L"");
-    if (mState == 5) {
+    if (mState == STATE_SET_RULE) {
         return;
     }
     for (int i = 0; i < SLOT_COUNT; i++) {
@@ -1107,10 +1110,10 @@ void D2AMpMenuLobby::ShowLayouts() {
             mSlots[i].mWait->Melt();
         } else {
             mSlots[i].mProfile->Melt();
-            if (mState != 9 && mState != 8) {
+            if (mState != STATE_END && mState != STATE_CLOSE) {
                 mSlots[i].mFace->Melt();
             }
-            if (mState != 8 && mState != 9) {
+            if (mState != STATE_CLOSE && mState != STATE_END) {
                 mSlots[i].mBalloon->Melt();
                 mSlots[i].mBalloon2->Melt();
             }
@@ -1162,7 +1165,7 @@ void D2AMpMenuLobby::DrawReady() {
                 allReady = true;
             }
         }
-        if (mHelpTime < 120 || gD2AMpMenu->GetMode() == 2) {
+        if (mHelpTime < 120 || gD2AMpMenu->GetMode() == D2AMpMenu::MODE_RAID) {
             if (allReady == true) {
                 if (isHost) {
                     if (mWaitTime > 0) {
@@ -1209,7 +1212,7 @@ void D2AMpMenuLobby::DrawMapSelect() {
 
     mMapLogo->Melt();
     mMapBase->Melt();
-    atn::D2A_Task* list = gManager2->GetMode() != 2 ? mMapList9 : mMapList5;
+    atn::D2A_Task* list = gManager2->GetMode() != GAME_MODE_RAID ? mMapList9 : mMapList5;
     list->Melt();
     mMapBase->GetVars().SetVariableColor("col0005", 128.0f, 0);
     if (gMenuCommonTask == 0) {
@@ -1223,7 +1226,7 @@ void D2AMpMenuLobby::DrawMapSelect() {
     rect.mWidth = 2.56f;
     rect.mHeight = 0.24f;
     rect.mZ = -10.0f;
-    gMenuCommonTask->SetCursor(0, 0, &rect, mState == 7);
+    gMenuCommonTask->SetCursor(0, 0, &rect, mState == STATE_CHOOSE_MAP);
     for (int i = 0; i < MAP_COUNT; i++) {
         if (mMaps[i] != -1) {
             sprintf(name, "message_list%02d", i + 1);
@@ -1305,7 +1308,7 @@ void D2AMpMenuLobby::UpdateSlots() {
             atn::D2A_Task::Stop(mSlots[i].mReady);
             continue;
         }
-        if (mode == 2 || mode == 3) {
+        if (mode == D2AMpMenu::MODE_RAID || mode == D2AMpMenu::MODE_PLAYER) {
             mSlots[i].mTeam = 2;
         } else {
             mSlots[i].mTeam = player->mTeam;
@@ -1320,7 +1323,7 @@ void D2AMpMenuLobby::UpdateSlots() {
             mMySlot = i;
             chara = mChara;
             map = mMapVote;
-            if (mState == 4) {
+            if (mState == STATE_SELECT) {
                 mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0010_01(1)(1)", 0.0f, 4);
                 mSlots[mMySlot].mProfile->GetVars().SetVariablePos("pos0011_01(1)", 0.0f, 4);
             }
@@ -1363,8 +1366,8 @@ void D2AMpMenuLobby::UpdateSlots() {
             mSlots[i].mProfile->GetVars().SetVariableColor("col0001", 255.0f, 3);
             mSlots[i].mProfile->GetVars().SetVariableColor("col0027", 255.0f, 3);
         }
-        mSlots[i].mFace->GetVars().SetVariableFloat("drawFlg1", mode == 1 ? 1 : 0);
-        if (mode == 1) {
+        mSlots[i].mFace->GetVars().SetVariableFloat("drawFlg1", mode == D2AMpMenu::MODE_TEAM ? 1 : 0);
+        if (mode == D2AMpMenu::MODE_TEAM) {
             unsigned int color = 0xFFFFFFFF;
             if (mSlots[i].mTeam == 2) {
                 color = 0xFF0096FF;
@@ -1391,7 +1394,7 @@ void D2AMpMenuLobby::SetRaidTime(int seconds) {
     mRaidTime->GetVars().SetVariableColor("col0100", 255.0f, 1);
     mRaidTime->GetVars().SetVariableColor("col0100", seconds <= 30 ? 0 : 255, 2);
     mRaidTime->GetVars().SetVariableColor("col0100", seconds <= 30 ? 0 : 255, 3);
-    if (mState != 0) {
+    if (mState != STATE_NONE) {
         atn::D2A_Task::Play(mRaidTime, seconds == 0 ? -1 : 1, 0);
     }
 }
@@ -1464,7 +1467,7 @@ void D2AMpMenuLobby::ChooseVotedMap() {
 
 // Runs the cursor over the voted maps until the time is up.
 void D2AMpMenuLobby::UpdateMapRoulette(int count) {
-    if (mState == 7) {
+    if (mState == STATE_CHOOSE_MAP) {
         int start = mMapCursor;
         do {
             mMapCursor = (mMapCursor + 1) % count;
@@ -1473,9 +1476,9 @@ void D2AMpMenuLobby::UpdateMapRoulette(int count) {
             mMapCursor = gManager2->mRule.mStage;
             ShowMapPicture(mMaps[mMapCursor]);
             mMapDecided = 1;
-            mNextState = 9;
+            mNextState = STATE_END;
             PlaySystemSe(1);
-            SetState(8);
+            SetState(STATE_CLOSE);
         } else {
             mMapTime++;
             PlaySystemSe(3);
@@ -1487,7 +1490,7 @@ void D2AMpMenuLobby::UpdateMapRoulette(int count) {
 void D2AMpMenuLobby::ShowMapPicture(int map) {
     const int pictures[9] = {0, 0, 1, 0, 0, 0, 2, 0, 0};
     const int raidPictures[5] = {0, 0, 0, 0, 2};
-    mMapPicture = gD2AMpMenu->GetMode() == 2 ? raidPictures[map] : pictures[map];
+    mMapPicture = gD2AMpMenu->GetMode() == D2AMpMenu::MODE_RAID ? raidPictures[map] : pictures[map];
 
     const char* names[3] = {"draw1", "draw2", "draw3"};
     for (int i = 0; i < 3; i++) {
@@ -1551,7 +1554,7 @@ void D2AMpMenuLobby::End() {
 
 // 1 once the start of the game is decided.
 int D2AMpMenuLobby::IsStartDecided() {
-    return mState == 7 || mState == 8 || mState == 10;
+    return mState == STATE_CHOOSE_MAP || mState == STATE_CLOSE || mState == STATE_START_GAME;
 }
 
 }  // namespace MP

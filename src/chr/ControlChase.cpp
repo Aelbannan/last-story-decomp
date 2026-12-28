@@ -67,7 +67,7 @@ int ControlChaseHeld::Execute() {
     if (mOwner->IsPlayer() || mOwner->IsFriend()) {
         if (mReleaseSwingCount > 0) {
             GameUI::Order()->mIsLeverShown = 1;
-            if (Config::Order()->GetKeyInput().IsShaken(0x22)) {
+            if (Config::Order()->GetKeyInput().IsShaken(CharaPadData::ACTION_SHAKE)) {
                 mSwingCount++;
             }
             if (mSwingCount >= mReleaseSwingCount) {

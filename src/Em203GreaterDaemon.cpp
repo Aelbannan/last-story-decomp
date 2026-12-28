@@ -385,7 +385,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
                 SetMoveDistance(atn::Vector3(0.0f, -80.0f, 0.0f));
                 mTurnAngle = 0.0f;
                 mUnk1974 = 0;
-                atn::EffectManager::GetInstance()->GroupClear(this, -2, 1);
+                atn::EffectManager::GetInstance()->GroupClear(this, atn::eff::GROUP_ANY, 1);
             }
         } else if (!down && (mStatus.mCondition & CharaStatus::COND_SILENCE) == CharaStatus::COND_SILENCE) {
             ResetAction();
@@ -395,7 +395,7 @@ void Em203GreaterDaemon::Damaged(AttackInfo& info, int unused) {
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
-            atn::EffectManager::GetInstance()->GroupClear(this, -2, 1);
+            atn::EffectManager::GetInstance()->GroupClear(this, atn::eff::GROUP_ANY, 1);
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 600, 0);
             mNextAirAction = 3;
             if (GameTask::Order()->GetLocalFlag(230) == 0) {
@@ -1221,7 +1221,7 @@ void Em203GreaterDaemon::StartAirWait() {
     mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
-    atn::EffectManager::GetInstance()->GroupClear(this, -2, 1);
+    atn::EffectManager::GetInstance()->GroupClear(this, atn::eff::GROUP_ANY, 1);
 }
 
 void Em203GreaterDaemon::StartFly() {

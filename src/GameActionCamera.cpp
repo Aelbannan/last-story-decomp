@@ -522,13 +522,13 @@ void GameActionCamera::Update() {
             } else {
                 mFrame++;
                 if (mFrame >= 3 && mFrame < endFrame - 5 && mCharaInfos[mCharaInfoIndex].mSkillNum <= 0 &&
-                    Config::instance_->mKeyInput.Press(0) && !gManager2) {
+                    Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) && !gManager2) {
                     mFrame = endFrame - 5;
                 }
                 if (GameUI::Order()->HasNewSkill()) {
                     if (mFrame == endFrame - 5) {
                         if (GameUI::Order()->HasNewSkill()) {
-                            if (Config::instance_->mKeyInput.Press(0) || gManager2) {
+                            if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) || gManager2) {
                                 mFrame = endFrame - 5;
                             } else {
                                 mFrame = endFrame - 6;

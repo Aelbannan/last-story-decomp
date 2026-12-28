@@ -179,6 +179,13 @@ struct MotionAttack {
     int mDamageMotionNos2[4];  // +0x48, the same
 };
 
+// Types of the players. CanEquipWeapon tests the bits that LoadWeaponParam sets for the texts "elza", "yuris", "kanan",
+// "quark", "seiren", "manamia" and "jackal"; the types from 7 on have no name.
+enum {
+    PLAYER_TYPE_ELZA = 0, PLAYER_TYPE_KANAN = 1, PLAYER_TYPE_QUARK = 2, PLAYER_TYPE_SEIREN = 3, PLAYER_TYPE_YURIS = 4,
+    PLAYER_TYPE_MANAMIA = 5, PLAYER_TYPE_JACKAL = 6
+};
+
 int GetPlayerTypeFromCharaId(int id);                      // 0x80219558, -1 if it is no player character
 
 }  // namespace db

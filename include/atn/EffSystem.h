@@ -25,6 +25,9 @@ class Texture;
 namespace eff {
 
 // Link at the start of everything that is kept in the lists of the system (0x8023793C, 0x80237C88).
+// Group that stands for all groups of a key. The name is descriptive.
+enum { GROUP_ANY = -2 };
+
 struct NB_LINK {
     NB_LINK() : mPrev(0), mNext(0) {}
 

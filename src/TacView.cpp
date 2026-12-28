@@ -339,12 +339,12 @@ void TacView::LoopExecute() {
         GameCamera::Param param = camera.mBirdViewParam;
         camera.mBirdViewParamChange.End();
         camera.Update();
-        if (Config::instance_->mKeyInput.Press(0)) {
+        if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE)) {
             AIManager::Instance()->AddTarget(mCommand.mChara, mTarget.mChara, mCommand.mSkills[mCommand.mDirection], 0);
             mArea.mKind = TacView::Area::KIND_NONE;
             NextCommand();
             PlayTacViewSe(1, 1.0f);
-        } else if (Config::instance_->mKeyInput.Press(1)) {
+        } else if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CANCEL)) {
             mArea.mKind = TacView::Area::KIND_NONE;
             SetMode(0);
             SelectTarget(mCharaIndex);
@@ -370,19 +370,19 @@ void TacView::LoopExecute() {
         } else {
             const db::Skill* skill = mCommand.GetSkill();
             switch (db::GetPlayerTypeFromCharaId(mTarget.mChara->mCharaId)) {
-                case 0:
+                case db::PLAYER_TYPE_ELZA:
                     gMenuCommonTask->AddButtonHint(9, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     break;
-                case 2:
-                case 3:
+                case db::PLAYER_TYPE_QUARK:
+                case db::PLAYER_TYPE_SEIREN:
                     if (skill == 0 || IsAttackSkill(skill)) {
                         gMenuCommonTask->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     } else {
                         gMenuCommonTask->AddButtonHint(13, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     }
                     break;
-                case 4:
-                case 6:
+                case db::PLAYER_TYPE_YURIS:
+                case db::PLAYER_TYPE_JACKAL:
                     gMenuCommonTask->AddButtonHint(12, atn::Vector3(0.0f, -offset, 0.0f), 0);
                     break;
             }
@@ -393,10 +393,10 @@ void TacView::LoopExecute() {
                 isDecided = IsAreaReleased() || IsAreaPressed();
                 break;
             case 1:
-                isDecided = IsAreaSelected() && Config::instance_->mKeyInput.Press(0);
+                isDecided = IsAreaSelected() && Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE);
                 break;
             case 2:
-                isDecided = Config::instance_->mKeyInput.Press(0);
+                isDecided = Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE);
                 break;
         }
         if (isDecided) {
@@ -413,11 +413,11 @@ void TacView::LoopExecute() {
             } else {
                 const db::Skill* skill = mCommand.GetSkill();
                 switch (db::GetPlayerTypeFromCharaId(mTarget.mChara->mCharaId)) {
-                    case 0:
+                    case db::PLAYER_TYPE_ELZA:
                         command.mPosition.y = mTarget.mChara->mPosition.y;
                         break;
-                    case 2:
-                    case 3:
+                    case db::PLAYER_TYPE_QUARK:
+                    case db::PLAYER_TYPE_SEIREN:
                         if (skill == 0 || IsAttackSkill(skill)) {
                             command.mCommand = BattleCharaTask::NextActionCommand::COMMAND_SEIREN_ATTACK;
                         } else {
@@ -426,8 +426,8 @@ void TacView::LoopExecute() {
                             command.mNextCommand = BattleCharaTask::NextActionCommand::COMMAND_PROVOKE;
                         }
                         break;
-                    case 4:
-                    case 6:
+                    case db::PLAYER_TYPE_YURIS:
+                    case db::PLAYER_TYPE_JACKAL:
                         command.mCommand = BattleCharaTask::NextActionCommand::COMMAND_FINISH_MAGIC;
                         break;
                 }
@@ -437,7 +437,7 @@ void TacView::LoopExecute() {
                 NextCommand();
             }
             mLastCameraPosition = camera.mBirdViewTarget;
-        } else if (Config::instance_->mKeyInput.Press(1)) {
+        } else if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CANCEL)) {
             if (!mArea.mIsFixed) {
                 Close();
                 GameTask::Order()->mChargeEnabled = 0;
@@ -504,7 +504,7 @@ void TacView::LoopExecute() {
             PlayTacViewSe(2, 1.0f);
         }
     }
-    if (Config::instance_->mKeyInput.Press(46)) {
+    if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_TACVIEW_LINE)) {
         mLineMode = (mLineMode + 1) % 2;
         GameUI::instance_->ClearTacViewLines();
     }
@@ -713,8 +713,8 @@ void TacView::SetCommand(BattleCharaTask* chara, int direction) {
 
 void TacView::StartCommandMotion(CharaTask* chara, int kind) {
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
-        case 1:
-        case 5:
+        case db::PLAYER_TYPE_KANAN:
+        case db::PLAYER_TYPE_MANAMIA:
         case 9:
         case 10:
             if (kind == 3 || kind == 4 || kind == 5) {
@@ -727,8 +727,8 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
                 chara->SetAiTargetTable(9103);
             }
             break;
-        case 2:
-        case 3:
+        case db::PLAYER_TYPE_QUARK:
+        case db::PLAYER_TYPE_SEIREN:
             if (kind == 4) {
                 chara->SetAiTargetTable(9106);
             } else if (kind == 9) {
@@ -737,7 +737,7 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
                 chara->SetAiTargetTable(9101);
             }
             break;
-        case 4:
+        case db::PLAYER_TYPE_YURIS:
             if (kind == 3 || kind == 4) {
                 chara->SetAiTargetTable(9104);
             } else if (kind == 9) {
@@ -748,7 +748,7 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
                 chara->SetAiTargetTable(9103);
             }
             break;
-        case 6:
+        case db::PLAYER_TYPE_JACKAL:
             if (kind == 4) {
                 chara->SetAiTargetTable(9001);
             } else if (kind == 9) {
@@ -795,8 +795,8 @@ void TacView::StartCommandMotion(CharaTask* chara, int kind) {
 int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
     int motion = chara->GetAiTargetTableNo();
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
-        case 1:
-        case 5:
+        case db::PLAYER_TYPE_KANAN:
+        case db::PLAYER_TYPE_MANAMIA:
         case 9:
         case 10:
             if (motion == 9103) {
@@ -805,22 +805,22 @@ int TacView::GetMotionDirection(const BattleCharaTask* chara) const {
                 return 3;
             }
             return 1;
-        case 2:
-        case 3:
+        case db::PLAYER_TYPE_QUARK:
+        case db::PLAYER_TYPE_SEIREN:
             if (motion == 9106) {
                 return 2;
             } else if (motion == 10213 || motion == 10214) {
                 return 3;
             }
             return 1;
-        case 4:
+        case db::PLAYER_TYPE_YURIS:
             if (motion == 9104) {
                 return 2;
             } else if (motion == 10213 || motion == 10214) {
                 return 3;
             }
             return 1;
-        case 6:
+        case db::PLAYER_TYPE_JACKAL:
             if (motion == 9001) {
                 return 2;
             } else if (motion == 10213 || motion == 10214) {
@@ -1090,15 +1090,15 @@ void TacView::ListTargets(int mode) {
         atn::SimpleVector<BattleCharaTask*> list;
         if (PlayerManager::Order() != 0) {
             list.push_back(leader);
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(0));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(2));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(3));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(6));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(1));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_ELZA));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_QUARK));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_SEIREN));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_JACKAL));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_KANAN));
             AddMember(list, PlayerManager::Order()->GetPlayerByType(9));
             AddMember(list, PlayerManager::Order()->GetPlayerByType(10));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(4));
-            AddMember(list, PlayerManager::Order()->GetPlayerByType(5));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_YURIS));
+            AddMember(list, PlayerManager::Order()->GetPlayerByType(db::PLAYER_TYPE_MANAMIA));
             AddMember(list, PlayerManager::Order()->GetPlayerByType(11));
             AddMember(list, PlayerManager::Order()->GetPlayerByType(14));
         }

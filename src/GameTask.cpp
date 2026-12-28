@@ -1235,7 +1235,7 @@ void GameTask::LoopExecute() {
             mRetryCount = 0;
             Inventory::instance_->ClearMemberExps();
             if (mNextSceneInfo.mSaveData == 0 && TownTask::instance_ != 0 && mSceneNo >= 600000) {
-                PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(1);
+                PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
                 atn::Vector3 rotation = PlayerManager::instance_->GetCharaTop()->mRotation;
                 atn::Vector3 position = PlayerManager::instance_->GetCharaTop()->mPosition;
                 if (friendTask != 0 && (friendTask->mPosition - position).GetLength() > 20.0f) {
@@ -1289,7 +1289,7 @@ void GameTask::LoopExecute() {
             SetGlobalFlag(12, mUnk5670, 0);
             mIsUnsaved = 1;
             if (mIsArenaReturn != 0 && TownTask::instance_ != 0 && mScene != 0 && mSceneNo >= 600000) {
-                PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(1);
+                PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
                 if (friendTask != 0) {
                     const gs::WarpPoint* point = mScene->FindPoint(9020);
                     if (point != 0) {
@@ -1338,7 +1338,7 @@ void GameTask::LoopExecute() {
     } else {
         atn::RenderManager::instance_->mUseCameraPosition = 0;
     }
-    if (mChargeEnabled == 0 && !Config::instance_->mKeyInput.On(9)) {
+    if (mChargeEnabled == 0 && !Config::instance_->mKeyInput.On(CharaPadData::ACTION_CHARGE)) {
         mChargeEnabled = 1;
     }
     if (mGameOverRequest != 0) {
@@ -1432,7 +1432,8 @@ void GameTask::LoopExecute() {
         }
         break;
     case STATE_PLAY:
-        if (GameUI::instance_->mNewMapType == GameUI::NEW_MAP_SHOW && Config::instance_->mKeyInput.Press(0) != 0) {
+        if (GameUI::instance_->mNewMapType == GameUI::NEW_MAP_SHOW &&
+            Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) != 0) {
             if (!mTutorialTaskQueue.empty()) {
                 StartTutorial(mTutorialTaskQueue.front());
                 mTutorialTaskQueue.pop_front();
@@ -1478,7 +1479,7 @@ void GameTask::LoopExecute() {
             GameUI::instance_->UpdateButtonHelp();
             PlayerTask* player = PlayerManager::instance_->GetCharaTop();
             if (player->mMainArms != 0) {
-                if (Config::instance_->mKeyInput.Press(11) != 0 && mReplayBuffer != 0 &&
+                if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_REPLAY) != 0 && mReplayBuffer != 0 &&
                     mReplayBuffer->IsFull() != 0 && mReplayReady != 0 && mReplayReadyTime > 0) {
                     StartReplay();
                 } else {
@@ -1495,7 +1496,8 @@ void GameTask::LoopExecute() {
                 } else {
                     UpdateCamera();
                 }
-                if (TownTask::instance_ != 0 && Config::instance_->mKeyInput.Press(45) != 0 && mTutorialPopup == 0) {
+                if (TownTask::instance_ != 0 &&
+                    Config::instance_->mKeyInput.Press(CharaPadData::ACTION_MINI_MAP) != 0 && mTutorialPopup == 0) {
                     TownTask::instance_->mMiniMap->ToggleDrawAll();
                 }
             }
@@ -1561,19 +1563,20 @@ void GameTask::LoopExecute() {
                 if (mEventSkipTime > 0) {
                     mEventSkipTime--;
                     gMenuCommonTask->AddButtonHint(7, atn::Vector3(atn::constant::VEC3_ZERO), 0);
-                    if (Config::instance_->mKeyInput.Press(40) != 0) {
+                    if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_EVENT_SKIP_DECIDE) != 0) {
                         Event::Manager::s_Instance->AddCommand(0, 0);
                     }
-                } else if (Config::instance_->mKeyInput.Press(39) != 0) {
+                } else if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_EVENT_SKIP) != 0) {
                     mEventSkipTime = 120;
                 }
                 break;
             case Event::Cut::SKIP_FAST: {
                 atn::Keyboard* keyboard = atn::Keyboard::instance_;
-                if (mEventSkipRequest != 0 || Config::instance_->mKeyInput.Press(39) != 0) {
+                if (mEventSkipRequest != 0 ||
+                    Config::instance_->mKeyInput.Press(CharaPadData::ACTION_EVENT_SKIP) != 0) {
                     Event::Manager::s_Instance->AddCommand(0, 0);
                     mEventSkipRequest = 0;
-                } else if (Config::instance_->mKeyInput.Release(39) != 0) {
+                } else if (Config::instance_->mKeyInput.Release(CharaPadData::ACTION_EVENT_SKIP) != 0) {
                     Event::Manager::s_Instance->AddCommand(1, 0);
                 } else if (keyboard != 0 && keyboard->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
                     Event::Manager::s_Instance->SkipSequence();
@@ -1584,9 +1587,9 @@ void GameTask::LoopExecute() {
                 mEventSkipRequest = 0;
                 break;
             }
-        } else if (Config::instance_->mKeyInput.Press(39) != 0) {
+        } else if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_EVENT_SKIP) != 0) {
             mEventSkipRequest = 1;
-        } else if (Config::instance_->mKeyInput.Release(39) != 0) {
+        } else if (Config::instance_->mKeyInput.Release(CharaPadData::ACTION_EVENT_SKIP) != 0) {
             mEventSkipRequest = 0;
         }
         if (Event::Manager::s_Instance != 0) {
@@ -1658,7 +1661,7 @@ void GameTask::LoopExecute() {
         break;
     }
 
-    if (Config::instance_->mKeyInput.Press(16) != 0 && CanOpenMenu()) {
+    if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CAMP_MENU) != 0 && CanOpenMenu()) {
         mFadeCapture->mLayer = 18;
         mFadeCapture->Capture();
         mOpenMenuRequest = 1;
@@ -1963,7 +1966,7 @@ void GameTask::Draw() {
                 head->ResetControl(0, 0, 0);
                 mCamera.StartRollBack(1, 1, -1.0f);
                 if (mSceneNo >= 600000) {
-                    PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(1);
+                    PlayerTask* friendTask = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
                     if (friendTask != 0) {
                         atn::Vector3 offset(-5.0f, 0.0f, -5.0f);
                         offset.Transform(atn::RotMatrixY(point->mRotationY));
@@ -2074,7 +2077,8 @@ void GameTask::UpdateCamera() {
     }
     UpdateSpecialAttackCamera();
 
-    if (Config::instance_->mKeyInput.Press(8) != 0 && GameUI::instance_->mNewMapType == GameUI::NEW_MAP_FLASH) {
+    if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_ATTRACT_HATE) != 0 &&
+        GameUI::instance_->mNewMapType == GameUI::NEW_MAP_FLASH) {
         GameUI::instance_->HideNewMap();
         SetGlobalFlag(172, 0, 0);
         BattleCharaTask::NextActionCommand command(BattleCharaTask::NextActionCommand::COMMAND_ATTRACT_HATE);
@@ -2184,11 +2188,11 @@ void GameTask::UpdateSpecialAttackCamera() {
     if (mActionCameraChara != 0) {
         if (mActionCamera.mIsRunning != 0 && (mActionCamera.mType == 2 || mActionCamera.mType == 3)) {
             switch (db::GetPlayerTypeFromCharaId(mActionCameraChara->mCharaId)) {
-                case 0:
+                case db::PLAYER_TYPE_ELZA:
                     static_cast<BattleCharaTask*>(mActionCameraChara)->LoopExecuteChara();
                     break;
-                case 2:
-                case 3:
+                case db::PLAYER_TYPE_QUARK:
+                case db::PLAYER_TYPE_SEIREN:
                     static_cast<BattleCharaTask*>(mActionCameraChara)->LoopExecuteChara();
                     if (mActionCamera.mFrame >= 61) {
                         EnemyManager::instance_->MeltTask();
@@ -2202,16 +2206,16 @@ void GameTask::UpdateSpecialAttackCamera() {
                         mActionCameraChara = 0;
                     }
                     break;
-                case 4:
-                case 6:
+                case db::PLAYER_TYPE_YURIS:
+                case db::PLAYER_TYPE_JACKAL:
                     if (mActionCameraChara->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM &&
                         (mActionCameraChara->GetCtrlModeSub() == CharaTask::CTRL_SUB_MAGIC ||
                          mActionCameraChara->GetCtrlModeSub() == CharaTask::CTRL_SUB_MAGIC_END)) {
                         static_cast<BattleCharaTask*>(mActionCameraChara)->LoopExecuteChara();
                     }
                     break;
-                case 1:
-                case 5:
+                case db::PLAYER_TYPE_KANAN:
+                case db::PLAYER_TYPE_MANAMIA:
                     static_cast<BattleCharaTask*>(mActionCameraChara)->LoopExecuteChara();
                     if (mActionCameraChara->mCtrlMode != CharaTask::CONTROL_MODE_PROGRAM ||
                         (mActionCameraChara->mCtrlModeSub != CharaTask::CTRL_SUB_MAGIC &&
@@ -2553,13 +2557,13 @@ void GameTask::OpenCampMenu() {
     }
     if (mMenuPageParam >= 0) {
         switch (option.mPage) {
-            case 2:
+            case NewCampTask::PAGE_MAP_SELECT:
                 option.mPlaceId = mMenuPageParam;
                 break;
-            case 5:
+            case NewCampTask::PAGE_EQUIP:
                 option.mUnk08 = mMenuPageParam;
                 break;
-            case 4:
+            case NewCampTask::PAGE_ITEM:
                 option.mUnk10 = mMenuPageParam;
                 break;
         }
@@ -3412,7 +3416,7 @@ void GameTask::StartGameOver() {
     }
     if (GameVoice::instance_ != 0 && mBattleState == BATTLE_RUNNING && PlayerManager::instance_ != 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        if (player != 0 && db::GetPlayerTypeFromCharaId(player->mCharaId) == 0 && player->IsDead()) {
+        if (player != 0 && db::GetPlayerTypeFromCharaId(player->mCharaId) == db::PLAYER_TYPE_ELZA && player->IsDead()) {
             GameVoice::instance_->PlayBattleVoice(0, 38, 0, 1.0f, 10.0f);
         }
     }
@@ -4432,7 +4436,7 @@ void GameTask::AddSkillTutorials() {
                     SetGlobalFlagOnce(300);
                     break;
                 case 26:
-                    if (playerType == 5) {
+                    if (playerType == db::PLAYER_TYPE_MANAMIA) {
                         SetGlobalFlagOnce(301);
                         break;
                     }
@@ -4443,7 +4447,7 @@ void GameTask::AddSkillTutorials() {
                         SetGlobalFlagOnce(303);
                     } else if (i == 50) {
                         SetGlobalFlagOnce(304);
-                    } else if (i == 26 && playerType == 1) {
+                    } else if (i == 26 && playerType == db::PLAYER_TYPE_KANAN) {
                         SetGlobalFlagOnce(305);
                     } else if (i == 62 || i == 63) {
                         SetGlobalFlagOnce(334);

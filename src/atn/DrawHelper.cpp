@@ -582,10 +582,10 @@ void DrawHelper::DrawFontU(float x, float y, float z, float w, float h, const wc
     command->mLang = lang;
     command->mFlags = 0;
     if (proportional) {
-        command->mFlags |= 1;
+        command->mFlags |= Font::DRAW_PROPORTIONAL;
     }
     if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
-        command->mFlags |= 4;
+        command->mFlags |= Font::DRAW_3D;
     }
     command->mX = x;
     command->mY = y;
@@ -627,10 +627,10 @@ void DrawHelper::DrawFontSideFade(float x, float y, float z, float w, float h, c
     command->mLang = lang;
     command->mFlags = 0;
     if (proportional) {
-        command->mFlags |= 1;
+        command->mFlags |= Font::DRAW_PROPORTIONAL;
     }
     if (mLayer == 6 || mLayer == 8 || mLayer == 13) {
-        command->mFlags |= 4;
+        command->mFlags |= Font::DRAW_3D;
     }
     command->mX = x;
     command->mY = y;
@@ -1334,19 +1334,19 @@ void DrawHelper::ComDrawTextureAdd::Render(RenderManager* render) {
     }
     GraphicsDevice::instance_->LoadTexObj(mTexture, 0);
     switch (mBlendMode) {
-        case 0:
+        case BLEND_ALPHA:
             GXSetBlendMode(mBlend != 0 ? GX_BM_BLEND : GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
             break;
-        case 1:
+        case BLEND_ADD:
             GXSetBlendMode(mBlend != 0 ? GX_BM_BLEND : GX_BM_NONE, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
             break;
-        case 2:
+        case BLEND_SCREEN:
             GXSetBlendMode(mBlend != 0 ? GX_BM_BLEND : GX_BM_NONE, GX_BL_INVSRCCLR, GX_BL_ONE, GX_LO_CLEAR);
             break;
-        case 3:
+        case BLEND_SUBTRACT:
             GXSetBlendMode(mBlend != 0 ? GX_BM_BLEND : GX_BM_NONE, GX_BL_ZERO, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
             break;
-        case 4:
+        case BLEND_SUBTRACT2:
             GXSetBlendMode(mBlend != 0 ? GX_BM_BLEND : GX_BM_NONE, GX_BL_ZERO, GX_BL_INVSRCCLR, GX_LO_CLEAR);
             break;
     }
@@ -1411,19 +1411,19 @@ void DrawHelper::ComDrawTextureMask::Render(RenderManager* render) {
     GraphicsDevice::instance_->LoadTexObj(mTexture != 0 ? mTexture : &DrawHelper::instance_->mWhite.mTexObj, 0);
     GraphicsDevice::instance_->LoadTexObj(mMask != 0 ? mMask : &DrawHelper::instance_->mWhite.mTexObj, 1);
     switch (mBlendMode) {
-        case 0:
+        case BLEND_ALPHA:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
             break;
-        case 1:
+        case BLEND_ADD:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
             break;
-        case 2:
+        case BLEND_SCREEN:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_INVSRCCLR, GX_BL_ONE, GX_LO_CLEAR);
             break;
-        case 3:
+        case BLEND_SUBTRACT:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_ZERO, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
             break;
-        case 4:
+        case BLEND_SUBTRACT2:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_ZERO, GX_BL_INVSRCCLR, GX_LO_CLEAR);
             break;
     }
@@ -1711,12 +1711,12 @@ void DrawHelper::ComDrawFont::Render(RenderManager* render) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         Font::instance_->mMatrix = mMatrix;
     }
-    if (mShadowKind == 1) {
-        mFlags |= 2;
-    } else if (mShadowKind == 2) {
-        mFlags |= 8;
-    } else if (mShadowKind == 3) {
-        mFlags |= 0x10;
+    if (mShadowKind == SHADOW_DROP) {
+        mFlags |= Font::DRAW_SHADOW;
+    } else if (mShadowKind == SHADOW_OUTLINE4) {
+        mFlags |= Font::DRAW_OUTLINE4;
+    } else if (mShadowKind == SHADOW_OUTLINE8) {
+        mFlags |= Font::DRAW_OUTLINE8;
     }
     Font::instance_->DrawText(render, mX, mY, mWidth, mHeight, mText, mColor, mFlags, mLang, mSpacing, mShadowColor,
                               mShadowOffset.x, mShadowOffset.y);
@@ -1800,12 +1800,12 @@ void DrawHelper::ComDrawFontSideFade::Render(RenderManager* render) {
         GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
         Font::instance_->mMatrix = mMatrix;
     }
-    if (mShadowKind == 1) {
-        mFlags |= 2;
-    } else if (mShadowKind == 2) {
-        mFlags |= 8;
-    } else if (mShadowKind == 3) {
-        mFlags |= 0x10;
+    if (mShadowKind == SHADOW_DROP) {
+        mFlags |= Font::DRAW_SHADOW;
+    } else if (mShadowKind == SHADOW_OUTLINE4) {
+        mFlags |= Font::DRAW_OUTLINE4;
+    } else if (mShadowKind == SHADOW_OUTLINE8) {
+        mFlags |= Font::DRAW_OUTLINE8;
     }
     for (int i = 0; i < num; i++) {
         const Font::FontParts& part = parts[i];
@@ -1954,19 +1954,19 @@ void DrawHelper::ComDrawWindow::Render(RenderManager* render) {
         GXSetCurrentMtx(GX_PNMTX0);
     }
     switch (mBlendMode) {
-        case 0:
+        case BLEND_ALPHA:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
             break;
-        case 1:
+        case BLEND_ADD:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_CLEAR);
             break;
-        case 2:
+        case BLEND_SCREEN:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_INVSRCCLR, GX_BL_ONE, GX_LO_CLEAR);
             break;
-        case 3:
+        case BLEND_SUBTRACT:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_ZERO, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
             break;
-        case 4:
+        case BLEND_SUBTRACT2:
             GXSetBlendMode(GX_BM_BLEND, GX_BL_ZERO, GX_BL_INVSRCCLR, GX_LO_CLEAR);
             break;
     }

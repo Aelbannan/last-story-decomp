@@ -356,7 +356,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
         } else {
             StartGroundWait();
             mNextAirAction = 6;
-            PlayerTask* player = PlayerManager::instance_->GetPlayerByType(1);
+            PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
             if (player == 0) {
                 player = PlayerManager::instance_->GetCharaTop();
             }
@@ -376,7 +376,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
     }
     mActionTimer++;
     if (PlayerManager::instance_ != 0) {
-        PlayerTask* player = PlayerManager::instance_->GetPlayerByType(1);
+        PlayerTask* player = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
         if (player != 0) {
             if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
                 player->mStatus.mTensionRate = 1.0f;
@@ -552,7 +552,7 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
                 mModel.SetMotionSpeed(0, 0.5f);
                 mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
                 SetMoveDistance(atn::Vector3(0.0f, -80.0f, 0.0f));
-                atn::EffectManager::instance_->GroupClear(this, -2, 1);
+                atn::EffectManager::instance_->GroupClear(this, atn::eff::GROUP_ANY, 1);
             }
         } else if (!down && mStatus.IsSilence()) {
             ResetAction();

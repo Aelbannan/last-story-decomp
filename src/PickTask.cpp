@@ -95,13 +95,13 @@ void PickTask::LoopExecute() {
                             (!other->mHide || diff.Dot(other->GetFront()) > 0.0f)) {
                             if (gColliList->FindSegmentHitPosition(0, chara->mColliCapsule.mShape.mEnd,
                                                                      other->mColliCapsule.mShape.mEnd, 0x80000000, 0, 0) == 0) {
-                                mFlags[i][j] |= 1;
+                                mFlags[i][j] |= FLAG_SEES;
                             }
                         }
                     }
 
                     if (distSq < warnRadius * warnRadius) {
-                        mFlags[i][j] |= 2;
+                        mFlags[i][j] |= FLAG_IS_NEAR;
                     }
                 }
             }
@@ -113,15 +113,15 @@ void PickTask::LoopExecute() {
         BattleCharaTask* chara = BattleTask::instance_->GetHate()[i].mChara;
         PickData& pick = chara->mAIData.mPick;
         if (!chara->IsLiving() || chara->mType != CharaTask::TYPE_ENEMY || chara->mAIData.mBattleMode <= 0) {
-            pick.mFirstState = 0;
+            pick.mFirstState = PickData::STATE_NONE;
             continue;
         }
         if (chara->mStatus.CheckCondition(CharaStatus::COND_SLEEP) ||
             chara->mStatus.CheckCondition(CharaStatus::COND_STONE)) {
-            pick.mFirstState = 0;
+            pick.mFirstState = PickData::STATE_NONE;
             continue;
         }
-        if (pick.mState == 0) {
+        if (pick.mState == PickData::STATE_NONE) {
             continue;
         }
 
@@ -179,22 +179,22 @@ void PickTask::LoopExecute() {
         }
 
         if (safe != 0) {
-            pick.mFlags |= 2;
+            pick.mFlags |= PickData::FLAG_SAFE;
         } else {
-            pick.mFlags &= ~2;
+            pick.mFlags &= ~PickData::FLAG_SAFE;
         }
 
         if (prevFirstState != pick.mFirstState) {
             switch (pick.mFirstState) {
-                case 3:
-                case 4:
-                case 5:
-                case 6:
-                    if (prevFirstState < 3 || prevFirstState > 6) {
+                case PickData::STATE_NOTICE:
+                case PickData::STATE_APPROACH:
+                case PickData::STATE_LOOK_AROUND:
+                case PickData::STATE_RETURN:
+                    if (prevFirstState < PickData::STATE_NOTICE || prevFirstState > PickData::STATE_RETURN) {
                         atn::SE::Play(sPickSe[0], 1.0f, 0, -1);
                     }
                     break;
-                case 1:
+                case PickData::STATE_FOUND:
                     if ((pick.mFlags & 4) != 4) {
                         atn::SE::Play(sPickSe[1], 1.0f, 0, -1);
                     }
@@ -202,7 +202,8 @@ void PickTask::LoopExecute() {
             }
         }
 
-        if (pick.mFirstState != 1 && pick.mFirstState != 2 && prevBit1 == 0 && pick.IsSafe()) {
+        if (pick.mFirstState != PickData::STATE_FOUND && pick.mFirstState != PickData::STATE_WATCH && prevBit1 == 0 &&
+            pick.IsSafe()) {
             atn::SE::Play(sPickSe[2], 1.0f, 0, -1);
         }
 
@@ -214,11 +215,11 @@ void PickTask::LoopExecute() {
 
         float nearRadius = 5.0f + (chara->GetCollisionRadius() + player->GetCollisionRadius());
         bool isInactive = pick.fn_8011D21C() == 1;
-        bool isAlertState = 4 <= pick.mState && pick.mState <= 6;
-        bool isState4Or5 = 4 <= pick.mState && pick.mState <= 5;
+        bool isAlertState = PickData::STATE_APPROACH <= pick.mState && pick.mState <= PickData::STATE_RETURN;
+        bool isState4Or5 = PickData::STATE_APPROACH <= pick.mState && pick.mState <= PickData::STATE_LOOK_AROUND;
         bool inNear = playerDistSq < nearRadius * nearRadius;
         bool inDetect = playerDistSq < pick.mDetectRadius * pick.mDetectRadius;
-        int seesPlayer = GetFlags(i, playerIndex) & 1;
+        int seesPlayer = GetFlags(i, playerIndex) & FLAG_SEES;
         int spottedByAlly = 0;
         int spottedPlayer = 0;
 
@@ -247,20 +248,22 @@ void PickTask::LoopExecute() {
                         if (!ally->mAIData.mPick.HasState()) {
                             continue;
                         }
-                        if (allyState == 2 || allyState == 3) {
+                        if (allyState == PickData::STATE_WATCH || allyState == PickData::STATE_NOTICE) {
                             continue;
                         }
-                        if (allyState == 1 && GetFlags(i, j) != 0) {
+                        if (allyState == PickData::STATE_FOUND && GetFlags(i, j) != 0) {
                             spottedByAlly = 1;
                             break;
                         }
-                        if (!isAlertState && 4 <= allyState && allyState <= 5 && (GetFlags(i, j) & 1) == 1) {
+                        if (!isAlertState && PickData::STATE_APPROACH <= allyState &&
+                            allyState <= PickData::STATE_LOOK_AROUND &&
+                            (GetFlags(i, j) & FLAG_SEES) == FLAG_SEES) {
                             spottedByAlly = 1;
                             break;
                         }
                     } else {
-                        if (ally->mAIData.mPick.HasState() && allyState == 1 && !isAlertState &&
-                            (GetFlags(i, j) & 2) == 2) {
+                        if (ally->mAIData.mPick.HasState() && allyState == PickData::STATE_FOUND && !isAlertState &&
+                            (GetFlags(i, j) & FLAG_IS_NEAR) == FLAG_IS_NEAR) {
                             spottedByAlly = 1;
                             break;
                         }
@@ -274,12 +277,12 @@ void PickTask::LoopExecute() {
         }
 
         switch (pick.mState) {
-            case 2:
+            case PickData::STATE_WATCH:
                 if (seesPlayer != 0 || spottedByAlly != 0) {
                     pick.SetState(chara, 3);
                 }
                 break;
-            case 3:
+            case PickData::STATE_NOTICE:
                 if (spottedByAlly != 0) {
                     pick.SetState(chara, 4);
                 } else if (seesPlayer == 0) {
@@ -293,7 +296,7 @@ void PickTask::LoopExecute() {
                     }
                 }
                 break;
-            case 4:
+            case PickData::STATE_APPROACH:
                 if (seesPlayer != 0) {
                     spottedPlayer = 1;
                 } else if (chara->mPointMove.mIsStopped != 0) {
@@ -310,14 +313,14 @@ void PickTask::LoopExecute() {
                     }
                 }
                 break;
-            case 5:
+            case PickData::STATE_LOOK_AROUND:
                 if (seesPlayer != 0) {
                     spottedPlayer = 1;
                 } else if (chara->mCtrlMode != CharaTask::CONTROL_MODE_PROGRAM) {
                     pick.SetState(chara, 6);
                 }
                 break;
-            case 6:
+            case PickData::STATE_RETURN:
                 if (spottedByAlly != 0) {
                     pick.SetState(chara, 4);
                 } else if (seesPlayer != 0) {
@@ -326,12 +329,12 @@ void PickTask::LoopExecute() {
                     pick.SetState(chara, 2);
                 }
                 break;
-            case 1:
+            case PickData::STATE_FOUND:
                 pick.mFoundFrame++;
                 break;
         }
 
-        if (pick.mState != 1 && spottedPlayer != 0) {
+        if (pick.mState != PickData::STATE_FOUND && spottedPlayer != 0) {
             pick.CountUp(chara, inNear);
         }
     }

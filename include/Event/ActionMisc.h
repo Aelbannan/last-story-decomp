@@ -12,6 +12,9 @@ namespace Event {
 
 class ActionEffectPlay : public ActionProcessor, public atn::SingletonNoStatic<ActionEffectPlay> {
 public:
+    // Values of the parameter continue_type. Names from the texts of s_EffectPlayContinueTypes in Event/ActionType.cpp,
+    // in this order.
+    enum { CONTINUE_PLAY = 0, CONTINUE_STOP = 1 };
     virtual int Update(Action* action) { return 0; }
     virtual int Notify(Action* action, int mode);
     static ActionEffectPlay* instance_;
@@ -26,6 +29,18 @@ public:
 
 class ActionCheck : public ActionProcessor, public atn::SingletonNoStatic<ActionCheck> {
 public:
+    // Value of the operator of TYPE_PAD_MOTION. Names from the texts of s_CheckOperators in Event/ActionType.cpp, in
+    // this order.
+    enum { OPERATOR_SIGN_CHANGE = 0 };
+    // Values of the action of TYPE_KEY_PRESS. Names from the texts of s_CheckActions in Event/ActionType.cpp, in this
+    // order.
+    enum {
+        ACTION_PRESS_COUNT = 0, ACTION_PRESS_TIMER = 1, ACTION_RELEASE_COUNT = 2, ACTION_RELEASE_TIMER = 3,
+        ACTION_HOLD_COUNT = 4
+    };
+    // Values of the first parameter, the type. Names from the texts of s_CheckTypes in Event/ActionType.cpp, in this
+    // order.
+    enum { TYPE_JUMP = 0, TYPE_TARGET = 1, TYPE_KEY_PRESS = 2, TYPE_PAD_MOTION = 3 };
     virtual int Update(Action* action);
     virtual int Notify(Action* action, int mode);
     static ActionCheck* instance_;
@@ -33,6 +48,9 @@ public:
 
 class ActionNotify : public ActionProcessor, public atn::SingletonNoStatic<ActionNotify> {
 public:
+    // Values of the first parameter, the operator. Names from the texts of s_NotifyOperators in Event/ActionType.cpp,
+    // in this order.
+    enum { OPERATOR_SET = 0, OPERATOR_ADD = 1, OPERATOR_SUBTRACT = 2, OPERATOR_MULTIPLY = 3, OPERATOR_DIVIDE = 4 };
     virtual int Update(Action* action) { return 0; }
     virtual int Notify(Action* action, int mode);
     static ActionNotify* instance_;
@@ -54,6 +72,12 @@ public:
 
 class ActionMessagePrint : public ActionProcessor, public atn::SingletonNoStatic<ActionMessagePrint> {
 public:
+    // Values of the parameter align. Names from the texts of s_MessagePrintAligns in Event/ActionType.cpp, in this
+    // order.
+    enum { ALIGN_CENTER = 0, ALIGN_LEFT = 1, ALIGN_RIGHT = 2 };
+    // Values of the parameter for the place. Names from the texts of s_MessagePrintLayouts in Event/ActionType.cpp, in
+    // this order.
+    enum { LAYOUT_BOTTOM_CENTER = 0, LAYOUT_MIDDLE_CENTER = 1, LAYOUT_BOTTOM_RIGHT = 2 };
     virtual int Update(Action* action);
     virtual int Notify(Action* action, int mode);
     static ActionMessagePrint* instance_;
@@ -68,6 +92,9 @@ public:
 
 class ActionEnvSound : public ActionProcessor, public atn::SingletonNoStatic<ActionEnvSound> {
 public:
+    // Values of the first parameter, the type. Names from the texts of s_AudioEnvTypes in Event/ActionType.cpp, in this
+    // order.
+    enum { TYPE_EVENT_PLAY = 0, TYPE_EVENT_STOP = 1, TYPE_MAP_AMBIENT = 2, TYPE_MAP_3D = 3, TYPE_FOOT_STEP = 4 };
     virtual int Update(Action* action) { return 0; }
     virtual int Notify(Action* action, int mode);
     static ActionEnvSound* instance_;
@@ -96,6 +123,9 @@ public:
 
 class ActionMultiAudio : public ActionProcessor, public atn::SingletonNoStatic<ActionMultiAudio> {
 public:
+    // Values of the first parameter, the type. Names from the texts of s_AudioMultiTypes in Event/ActionType.cpp, in
+    // this order.
+    enum { TYPE_PLAY = 0, TYPE_STOP = 1 };
     virtual int Update(Action* action);
     virtual int Notify(Action* action, int mode);
     static ActionMultiAudio* instance_;
@@ -103,6 +133,8 @@ public:
 
 class ActionMoviePlay : public ActionProcessor, public atn::SingletonNoStatic<ActionMoviePlay> {
 public:
+    // Values of the parameter size. Names from the texts of s_MoviePlaySizes in Event/ActionType.cpp, in this order.
+    enum { SIZE_FULL_SCREEN = 0, SIZE_CENTER = 1, SIZE_FIT_WIDTH = 2 };
     virtual int Update(Action* action);
     virtual int Notify(Action* action, int mode);
     static ActionMoviePlay* instance_;
@@ -169,6 +201,9 @@ public:
 
 class ActionColorMatrix : public ActionProcessor, public atn::SingletonNoStatic<ActionColorMatrix> {
 public:
+    // Values of the first parameter, the preset; the numbers behind the first four of sColorMatrices. Names from the
+    // texts of s_ColorMatrixPresets in Event/ActionType.cpp, in this order.
+    enum { PRESET_CUSTOM = 0, PRESET_DEFAULT = 1, PRESET_GRAYSCALE = 2, PRESET_SEPIA = 3, PRESET_NEGATIVE = 4 };
     // 0x80561B54, name descriptive
     void SetAreaColorMatrix(MapArea* area, void* param);
     virtual int Update(Action* action);
@@ -185,6 +220,12 @@ public:
 
 class ActionCameraChange : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraChange> {
 public:
+    // Values of the parameters for the cameras. Names from the texts of s_CameraChangeCameras in Event/ActionType.cpp,
+    // in this order.
+    enum { CAMERA_NONE = 0, CAMERA_MAIN = 1, CAMERA_SUB_1 = 2, CAMERA_SUB_2 = 3, CAMERA_SUB_3 = 4 };
+    // Values of the first parameter, the type. Names from the texts of s_CameraChangeTypes in Event/ActionType.cpp, in
+    // this order.
+    enum { TYPE_PAD = 0, TYPE_NEAREST = 1, TYPE_NO_COLLIDE = 2 };
     virtual int Update(Action* action);
     virtual int Notify(Action* action, int mode);
     static ActionCameraChange* instance_;

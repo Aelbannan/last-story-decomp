@@ -21,6 +21,10 @@ class ColliTree;
 // Member names without a source in their comment are descriptive.
 class DrawHelper {
 public:
+    // Values of ComDrawFont::mShadowKind. Names after the flags of Font that they set.
+    enum { SHADOW_NONE = 0, SHADOW_DROP = 1, SHADOW_OUTLINE4 = 2, SHADOW_OUTLINE8 = 3 };
+    // Blend modes of the commands. Names descriptive, after the modes of Material with the same factors.
+    enum { BLEND_ALPHA = 0, BLEND_ADD = 1, BLEND_SCREEN = 2, BLEND_SUBTRACT = 3, BLEND_SUBTRACT2 = 4 };
     DrawHelper() : mLayer(18) { mMatrix.SetIdentity(); }  // inlined in 0x8005DD60
     virtual ~DrawHelper();                                // 0x8005DE30
 

@@ -74,7 +74,7 @@ void UpdateActorPosition(Event::Action* action, float rest) {
     int isFitted = 0;
     int motion = 0;
     int type = action->GetParam(0)->GetInt();
-    if (type == 0) {
+    if (type == Event::ActionActorPosition::TYPE_POINT) {
         // Position relative to an actor or one of its nodes.
         int targetId = action->GetParam(1)->GetActorId();
         Event::Actor* target = sequence->GetActors().Find(targetId);
@@ -158,7 +158,8 @@ void UpdateActorPosition(Event::Action* action, float rest) {
             }
         }
         atn::Matrix3x4 local = atn::Matrix3x4::GetIdentity();
-        if (matrix != 0 && (actor->GetState() == 7 || actor->GetState() == 1)) {
+        if (matrix != 0 &&
+            (actor->GetState() == Event::Actor::STATE_PLAYER || actor->GetState() == Event::Actor::STATE_CHARA)) {
             atn::Matrix3x4 nodeRotation(*matrix);
             nodeRotation.ClearTranslation();
             if (!isLookAt && !isWorldAngle) {
@@ -175,28 +176,28 @@ void UpdateActorPosition(Event::Action* action, float rest) {
         actor->SetParentMatrix(matrix, 1, 1, local);
         isFitted = action->GetParam(12)->GetFlag();
         motion = action->GetParam(13)->GetMotionNo();
-    } else if (type == 1) {
+    } else if (type == Event::ActionActorPosition::TYPE_PATH) {
         // Position on a path.
         if (action->GetParam(1)->GetDataId() != -1) {
             float rate = Clamp(1.0f - rest / action->GetFadeIn(), 0.0f, 1.0f);
             atn::Vector3 position = sequence->ToWorldPosition(actor->GetPathPosition(rate));
             actor->SetPosition(position);
             int turn = action->GetParam(2)->GetInt();
-            if (turn != 0) {
+            if (turn != Event::ActionActorPosition::FACING_NONE) {
                 float before = Clamp(rate - 0.001f, 0.0f, 1.0f);
                 float after = Clamp(rate + 0.001f, 0.0f, 1.0f);
                 atn::Vector3 from = sequence->ToWorldPosition(actor->GetPathPosition(before));
                 atn::Vector3 to = sequence->ToWorldPosition(actor->GetPathPosition(after));
-                if (turn == 1) {
+                if (turn == Event::ActionActorPosition::FACING_HORIZONTAL) {
                     actor->SetRotationY(atn::GetRotationFromDirection(to - from).y);
-                } else if (turn == 2) {
+                } else if (turn == Event::ActionActorPosition::FACING_3D) {
                     actor->SetDirection(to - from);
                 }
             }
         }
         isFitted = action->GetParam(3)->GetFlag();
         motion = action->GetParam(4)->GetMotionNo();
-    } else if (type == 2) {
+    } else if (type == Event::ActionActorPosition::TYPE_POINT_POSITION) {
         // Position without a rotation.
         int targetId = action->GetParam(1)->GetActorId();
         Event::Actor* target = sequence->GetActors().Find(targetId);
@@ -235,7 +236,7 @@ void UpdateActorPosition(Event::Action* action, float rest) {
         }
         isFitted = action->GetParam(8)->GetFlag();
         motion = action->GetParam(9)->GetMotionNo();
-    } else if (type == 3) {
+    } else if (type == Event::ActionActorPosition::TYPE_POINT_ORIENTATION) {
         // Rotation without a position.
         int targetId = action->GetParam(1)->GetActorId();
         Event::Actor* target = sequence->GetActors().Find(targetId);
@@ -290,7 +291,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
     switch (mode) {
     case MODE_START: {
         int type = action->GetParamInt(0);
-        if (type == 0) {
+        if (type == TYPE_POINT) {
             Section* section = action->GetSection();
             Sequence* sequence = action->GetSequence();
             Actor* actor = sequence->GetActors().Find(section->GetId());
@@ -302,7 +303,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
                 actor->mPositionTransCurve = Manager::GetInstance()->AddTransCurve(action->GetParamInt(17));
             }
             UpdateActorPosition(action, GetFadeInRest(action));
-        } else if (type == 1) {
+        } else if (type == TYPE_PATH) {
             Section* section = action->GetSection();
             Sequence* sequence = action->GetSequence();
             Actor* actor = sequence->GetActors().Find(section->GetId());
@@ -316,7 +317,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
             if (action->GetParamInt(3) != 0) {
                 actor->SetMotion(0, action->GetParamInt(4), 1, 10, sequence, 0, 1, 1.0f, 0.0f);
             }
-        } else if (type == 2) {
+        } else if (type == TYPE_POINT_POSITION) {
             Section* section = action->GetSection();
             Sequence* sequence = action->GetSequence();
             Actor* actor = sequence->GetActors().Find(section->GetId());
@@ -326,7 +327,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
             if (action->GetFadeIn() > 0) {
                 actor->mPositionTransCurve = Manager::GetInstance()->AddTransCurve(action->GetParamInt(10));
             }
-        } else if (type == 3) {
+        } else if (type == TYPE_POINT_ORIENTATION) {
             Section* section = action->GetSection();
             Sequence* sequence = action->GetSequence();
             Actor* actor = sequence->GetActors().Find(section->GetId());
@@ -336,7 +337,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
     }
     case MODE_END: {
         int type = action->GetParamInt(0);
-        if ((type == 0 || type == 2) && action->GetFadeIn() > 0) {
+        if ((type == TYPE_POINT || type == TYPE_POINT_POSITION) && action->GetFadeIn() > 0) {
             Section* section = action->GetSection();
             Sequence* sequence = action->GetSequence();
             Actor* actor = sequence->GetActors().Find(section->GetId());
@@ -345,7 +346,7 @@ int ActionActorPosition::Notify(Action* action, int mode) {
         break;
     }
     case MODE_SKIP:
-        if (action->GetParamInt(0) == 1) {
+        if (action->GetParamInt(0) == TYPE_PATH) {
             int pathId = action->GetParamInt(1);
             if (pathId != -1) {
                 Section* section = action->GetSection();
@@ -360,10 +361,10 @@ int ActionActorPosition::Notify(Action* action, int mode) {
         UpdateActorPosition(action, 0.0f);
         break;
     case MODE_IMPORT:
-        if (action->GetParamInt(0) == 0) {
+        if (action->GetParamInt(0) == TYPE_POINT) {
             Sequence* sequence = action->GetSequence();
             Actor* target = sequence->GetActors().Find(action->GetParamInt(1));
-            if (target->GetState() == 6) {
+            if (target->GetState() == Actor::STATE_WORLD) {
                 action->ParamToWorld(3);
                 float angle = sequence->ToWorldAngle(atn::math::DegreeToRadian(action->GetParamFloat(8)));
                 action->SetParam(8, 3, atn::RadToDeg(angle));
@@ -486,7 +487,7 @@ void UpdateEyesBlur(Event::Action* action, atn::Vector3* offset, const atn::Vect
         actor->LookAt(target, nodeId, angle, isAngle, *offset, 0, rate, 0.0f);
     } else {
         atn::Vector3 position = action->GetParamVector(2);
-        if (target->GetState() == 6) {
+        if (target->GetState() == Event::Actor::STATE_WORLD) {
             position = sequence->ToWorldPosition(position);
         }
         actor->LookAt(target, nodeId, position, isAngle, *offset, 0, rate, 0.0f);
@@ -689,7 +690,7 @@ int ActionActorEyes::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         int targetId = action->GetParamInt(0);
         Actor* target = sequence->GetActors().Find(targetId);
-        if (target->GetState() == 6) {
+        if (target->GetState() == Actor::STATE_WORLD) {
             action->ParamToWorld(2);
         }
         break;
@@ -745,7 +746,7 @@ int ActionActorHeading::Update(Action* action) {
     angle.x = atn::math::DegreeToRadian(action->GetParamFloat(5));
     angle.y = atn::math::DegreeToRadian(action->GetParamFloat(6));
     angle.z = atn::math::DegreeToRadian(action->GetParamFloat(7));
-    if (target->GetState() == 6) {
+    if (target->GetState() == Actor::STATE_WORLD) {
         offset = sequence->ToWorldPosition(offset);
     }
     float rate = 1.0f;
@@ -874,7 +875,7 @@ int ActionActorHeading::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         int targetId = action->GetParamInt(0);
         Actor* target = sequence->GetActors().Find(targetId);
-        if (target->GetState() == 6) {
+        if (target->GetState() == Actor::STATE_WORLD) {
             action->ParamToWorld(2);
         }
         break;
@@ -1136,18 +1137,18 @@ int ActionActorSetting::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         Actor* actor = sequence->GetActors().Find(section->GetId());
         switch (action->GetParamInt(0)) {
-        case 0:
+        case TYPE_DISPLAY:
             actor->SetVisible(action->GetParamInt(1));
             break;
-        case 1:
+        case TYPE_COLLISION:
             actor->SetCollision(action->GetParamInt(1));
             break;
-        case 2: {
+        case TYPE_EQUIP: {
             int number = action->GetParam(1)->mShort[1];
             actor->Equip(number, action->GetParam(1)->mShort[0]);
             break;
         }
-        case 3: {
+        case TYPE_EYES_BLINK: {
             CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
             if (chara != 0) {
                 int length = action->GetLength();
@@ -1172,15 +1173,15 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             }
             break;
         }
-        case 4: {
+        case TYPE_TRIGGER: {
             int state = action->GetParamInt(1);
             actor->SetGimmickState(state, action->GetParamInt(2));
             break;
         }
-        case 5:
+        case TYPE_MODEL_EFFECT:
             actor->SetModelEffect(action->GetParamInt(1));
             break;
-        case 6: {
+        case TYPE_NODE_VISIBILITY: {
             unsigned int nodeId = action->GetParam(1)->GetNodeId();
             int visible = action->GetParamInt(2);
             atn::ModelBase* model = actor->GetModel();
@@ -1190,10 +1191,10 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             }
             break;
         }
-        case 7:
+        case TYPE_MOTION_COMMAND:
             actor->SetMotionCommand(action->GetParamInt(1));
             break;
-        case 8: {
+        case TYPE_SHIELD_VISIBILITY: {
             CharaTask* chara = actor->GetChara();
             if (chara != 0) {
                 if (action->GetParamInt(1) != 0) {
@@ -1204,7 +1205,7 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             }
             break;
         }
-        case 9: {
+        case TYPE_STONE_EFFECT: {
             CharaTask* chara = actor->GetChara();
             if (chara != 0) {
                 if (action->GetParamInt(1) != 0) {
@@ -1216,7 +1217,7 @@ int ActionActorSetting::Notify(Action* action, int mode) {
             }
             break;
         }
-        case 10: {
+        case TYPE_PBONE: {
             int hair = action->GetParamInt(1);
             int earring = action->GetParamInt(2);
             SetPBonesEnabled(actor, hair, earring, action->GetParamInt(3), 0);
@@ -1230,7 +1231,7 @@ int ActionActorSetting::Notify(Action* action, int mode) {
         Sequence* sequence = action->GetSequence();
         int id = section->GetId();
         Actor* actor = sequence->GetActors().Find(id);
-        if (action->GetParamInt(0) == 4) {
+        if (action->GetParamInt(0) == TYPE_TRIGGER) {
             actor->SetGimmickState(action->GetParamInt(1), 1);
         }
         break;
@@ -1241,12 +1242,12 @@ int ActionActorSetting::Notify(Action* action, int mode) {
         int id = section->GetId();
         Actor* actor = sequence->GetActors().Find(id);
         int type = action->GetParamInt(0);
-        if (type == 3) {
+        if (type == TYPE_EYES_BLINK) {
             CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
             if (chara != 0 && action->GetLength() > 0) {
                 chara->mFaceControl.mHoldBlink = 0;
             }
-        } else if (type == 6) {
+        } else if (type == TYPE_NODE_VISIBILITY) {
             unsigned int nodeId = action->GetParam(1)->GetNodeId();
             int visible = action->GetWork();
             atn::ModelBase* model = actor->GetModel();
@@ -1257,7 +1258,7 @@ int ActionActorSetting::Notify(Action* action, int mode) {
                     model->SetNodeVisibleCrc(nodeId, visible != 0);
                 }
             }
-        } else if (type == 9) {
+        } else if (type == TYPE_STONE_EFFECT) {
             CharaTask* chara = actor->GetChara();
             if (chara != 0) {
                 if (action->GetParamInt(1) != 0) {
@@ -1280,7 +1281,7 @@ int ActionActorSetting::Update(Action* action) {
     int id = section->GetId();
     Actor* actor = sequence->GetActors().Find(id);
     switch (action->GetParamInt(0)) {
-    case 3: {
+    case TYPE_EYES_BLINK: {
         CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
         if (chara != 0) {
             int length = action->GetLength();
@@ -1305,7 +1306,7 @@ int ActionActorSetting::Update(Action* action) {
         }
         break;
     }
-    case 9: {
+    case TYPE_STONE_EFFECT: {
         int isFadeOut = action->GetParamInt(1);
         CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
         if (chara != 0) {

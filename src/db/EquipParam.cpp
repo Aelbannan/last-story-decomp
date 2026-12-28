@@ -10,6 +10,7 @@
 #include "atn/File.h"
 #include "atn/Loader.h"
 #include "atn/StringUtil.h"
+#include "db/CharaParam.h"
 #include "db/EquipNames.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
@@ -285,17 +286,17 @@ int CanEquipArmor(const EquipParam* armor, int player) {
     }
     int result = 0;
     switch (player) {
-    case 0:
-    case 2:
-    case 6:
-    case 4:
+    case db::PLAYER_TYPE_ELZA:
+    case db::PLAYER_TYPE_QUARK:
+    case db::PLAYER_TYPE_JACKAL:
+    case db::PLAYER_TYPE_YURIS:
         if (armor->mType != 9 && armor->mType != 10) {
             result = 1;
         }
         break;
-    case 3:
-    case 1:
-    case 5:
+    case db::PLAYER_TYPE_SEIREN:
+    case db::PLAYER_TYPE_KANAN:
+    case db::PLAYER_TYPE_MANAMIA:
         if (armor->mType != 8) {
             result = 1;
         }

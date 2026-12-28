@@ -195,19 +195,19 @@ bool LastCocoonEgg::Query() {
             state.mChara = player;
             state.mPrevFlag = 0;
             switch (db::GetPlayerTypeFromCharaId(player->GetCharaId())) {
-                case 0:
+                case db::PLAYER_TYPE_ELZA:
                     state.mFlagId = 180;
                     break;
-                case 3:
+                case db::PLAYER_TYPE_SEIREN:
                     state.mFlagId = 181;
                     break;
-                case 4:
+                case db::PLAYER_TYPE_YURIS:
                     state.mFlagId = 182;
                     break;
-                case 5:
+                case db::PLAYER_TYPE_MANAMIA:
                     state.mFlagId = 184;
                     break;
-                case 6:
+                case db::PLAYER_TYPE_JACKAL:
                     state.mFlagId = 183;
                     break;
                 default:

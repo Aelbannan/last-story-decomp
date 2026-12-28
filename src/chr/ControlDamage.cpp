@@ -399,7 +399,7 @@ int ControlGetUp::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         result = 1;
-        if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 != 0 && gManager2->mGameMode != 2) {
+        if (mOwner->mType == CharaTask::TYPE_PLAYER && gManager2 != 0 && gManager2->mGameMode != MP::GAME_MODE_RAID) {
             gManager2->GivePlaceItem();
         }
     }

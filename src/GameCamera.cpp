@@ -1377,7 +1377,8 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     }
 
     int zoom = 0;
-    if (Config::instance_->mKeyInput.On(0x24) && !Config::instance_->mKeyInput.Press(0x24)) {
+    if (Config::instance_->mKeyInput.On(CharaPadData::ACTION_LOOK) &&
+        !Config::instance_->mKeyInput.Press(CharaPadData::ACTION_LOOK)) {
         zoom = 1;
     }
     atn::Vector3 position = mCamera.GetPosition();
@@ -1424,7 +1425,7 @@ void GameCamera::UpdateShoot(const CharaTask* player) {
     // Turns to the target that the player aims at.
     if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CharaTask::CTRL_SUB_CHANT &&
         BattleTask::instance_ &&
-        Config::instance_->mKeyInput.Press(0x24)) {
+        Config::instance_->mKeyInput.Press(CharaPadData::ACTION_LOOK)) {
         mTurnChara = BattleTask::instance_->FindAimTarget(player, position, direction, 1, 1000000.0f,
                                                           0.3f * (float)M_PI);
         if (mTurnChara) {
@@ -1572,7 +1573,8 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     }
 
     int zoom = 0;
-    if (Config::instance_->mKeyInput.On(0x24) && !Config::instance_->mKeyInput.Press(0x24)) {
+    if (Config::instance_->mKeyInput.On(CharaPadData::ACTION_LOOK) &&
+        !Config::instance_->mKeyInput.Press(CharaPadData::ACTION_LOOK)) {
         zoom = 1;
     }
     atn::Vector3 position = mCamera.GetPosition();
@@ -1635,7 +1637,7 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
     // Turns to the target that the player aims at.
     if (player->mCtrlMode == CharaTask::CONTROL_MODE_PROGRAM && player->mCtrlModeSub == CharaTask::CTRL_SUB_CHANT &&
         BattleTask::instance_ &&
-        Config::instance_->mKeyInput.Press(0x24)) {
+        Config::instance_->mKeyInput.Press(CharaPadData::ACTION_LOOK)) {
         mTurnChara = BattleTask::instance_->FindAimTarget(player, position, direction, 1, 1000000.0f,
                                                           0.3f * (float)M_PI);
         if (mTurnChara) {
@@ -1780,7 +1782,8 @@ void GameCamera::UpdateCrouch(const CharaTask* player) {
 
 // 0x80387548
 void GameCamera::UpdateChant(const CharaTask* player) {
-    if (Config::instance_->mPlayer.mDefaultCameraInChant && Config::instance_->mKeyInput.On(7)) {
+    if (Config::instance_->mPlayer.mDefaultCameraInChant &&
+        Config::instance_->mKeyInput.On(CharaPadData::ACTION_GUARD)) {
         UpdateDefault(player);
         return;
     }
@@ -3361,7 +3364,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     RestoreMode();
                     break;
             }
-        } else if (TownTask::GetInstance() && Config::Order()->GetKeyInput().On(0x24)) {
+        } else if (TownTask::GetInstance() && Config::Order()->GetKeyInput().On(CharaPadData::ACTION_LOOK)) {
             SetMode(MODE_CHASE_REAR);
         } else if (ChaseManager::GetInstance() && ChaseManager::GetInstance()->IsChasing()) {
             SetMode(MODE_CHASE);

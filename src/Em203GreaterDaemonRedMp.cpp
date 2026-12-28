@@ -40,7 +40,7 @@ inline void Em203GreaterDaemonRedMp::StartWait() {
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
-    atn::EffectManager::instance_->GroupClear(this, -2, 1);
+    atn::EffectManager::instance_->GroupClear(this, atn::eff::GROUP_ANY, 1);
 }
 
 inline void Em203GreaterDaemonRedMp::StartGroundWait() {

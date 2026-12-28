@@ -60,7 +60,7 @@ int ControlStickByQuark::Execute() {
         } else {
             if (mOwner->mType == CharaTask::TYPE_PLAYER) {
                 GameUI::instance_->mIsLeverShown = 1;
-                if (Config::instance_->mKeyInput.IsShaken(0x22) != 0) {
+                if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
                     mRestSwingCount--;
                     if (mRestSwingCount <= 0) {
                         mEscaped = true;
@@ -661,7 +661,7 @@ int ControlMatHoldGuard::Execute() {
     }
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         GameUI::instance_->mIsEventButtonShown = 1;
-        if (mRestPressCount > 0 && Config::instance_->mKeyInput.Press(0) != 0) {
+        if (mRestPressCount > 0 && Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) != 0) {
             mRestPressCount--;
         }
     }
@@ -757,7 +757,7 @@ int ControlMatHold::Execute() {
     }
     if (mOwner->mType == CharaTask::TYPE_PLAYER) {
         GameUI::instance_->mIsEventButtonShown = 1;
-        if (mRestPressCount > 0 && Config::instance_->mKeyInput.Press(0) != 0) {
+        if (mRestPressCount > 0 && Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) != 0) {
             mRestPressCount--;
         }
     }
@@ -913,7 +913,7 @@ int ControlThrown::Execute() {
         case 1:
             if (mOwner->mType == CharaTask::TYPE_PLAYER && mRestSwingCount > 0 && mTimer > 30) {
                 GameUI::instance_->mIsLeverShown = 1;
-                if (Config::instance_->mKeyInput.IsShaken(0x22) != 0) {
+                if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
                     mRestSwingCount--;
                 }
                 if (mRestSwingCount <= 0) {
@@ -1180,7 +1180,7 @@ int ControlThreadCatch::Execute() {
     } else if (mStep == 1) {
         if (mOwner->mType == CharaTask::TYPE_PLAYER) {
             GameUI::instance_->mIsLeverShown = 1;
-            if (Config::instance_->mKeyInput.IsShaken(0x22) != 0) {
+            if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
                 mHoldStrength -= 5;
             }
         }
@@ -1289,7 +1289,7 @@ int ControlBoundShade::Execute() {
         }
         if (mOwner->mType == CharaTask::TYPE_PLAYER) {
             GameUI::instance_->mIsLeverShown = 1;
-            if (Config::instance_->mKeyInput.IsShaken(0x22) != 0) {
+            if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
                 mRestSwingCount--;
             }
             if (mRestSwingCount <= 0) {
@@ -1375,7 +1375,7 @@ int ControlAbsorbedHP::Execute() {
         }
         if (mOwner->mType == CharaTask::TYPE_PLAYER) {
             GameUI::instance_->mIsLeverShown = 1;
-            if (Config::instance_->mKeyInput.IsShaken(0x22) != 0) {
+            if (Config::instance_->mKeyInput.IsShaken(CharaPadData::ACTION_SHAKE) != 0) {
                 mRestSwingCount--;
             }
         }
@@ -1636,7 +1636,7 @@ ControlReflectLaser::ControlReflectLaser(CharaTask* owner, const atn::Vector3& d
 
 ControlReflectLaser::~ControlReflectLaser() {
     if (atn::EffectManager::instance_ != 0) {
-        atn::EffectManager::instance_->GroupClear(this, -2, 0);
+        atn::EffectManager::instance_->GroupClear(this, atn::eff::GROUP_ANY, 0);
     }
 }
 
@@ -1701,7 +1701,7 @@ int ControlReflectLaser::Execute() {
             }
         }
     }
-    if (mOwner->IsPlayer() && !Config::Order()->GetKeyInput().On(7)) {
+    if (mOwner->IsPlayer() && !Config::Order()->GetKeyInput().On(CharaPadData::ACTION_GUARD)) {
         result = 1;
     }
     float length = 0.1f + mLength;

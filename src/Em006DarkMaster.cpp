@@ -101,7 +101,7 @@ void Em006DarkMaster::Draw() {
 
 int Em006DarkMaster::PreDamaged(AttackInfo& info) {
     if (mActionMode == ACTION_MODE_DOWN && info.mAttacker != 0 &&
-        db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0) {
+        db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == db::PLAYER_TYPE_ELZA) {
         return true;
     }
     if (info.mSkill != 0) {
@@ -124,7 +124,8 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
     if ((mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
         SetActionMode(ACTION_MODE_DEAD);
     } else if (mActionMode != ACTION_MODE_DOWN ||
-               (info.mAttacker != 0 && db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0)) {
+               (info.mAttacker != 0 &&
+                db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == db::PLAYER_TYPE_ELZA)) {
         if (mActionMode == ACTION_MODE_DOWN) {
             for (unsigned int i = 0; i < mServants.size(); i++) {
                 Em312DarkServant* servant = mServants[i];

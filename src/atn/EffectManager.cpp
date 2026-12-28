@@ -77,7 +77,7 @@ void EffectManager::Render(RenderManager* renderManager) {
 
 int EffectManager::GroupCheck(const void* key, int group) {
     for (EfpInfo* info = mEfpInfos.begin(); info != mEfpInfos.end(); ++info) {
-        if (info->mKey == key && (info->mGroup == group || group == -2)) {
+        if (info->mKey == key && (info->mGroup == group || group == eff::GROUP_ANY)) {
             return 1;
         }
     }
@@ -87,7 +87,7 @@ int EffectManager::GroupCheck(const void* key, int group) {
 void EffectManager::GroupClear(const void* key, int group, unsigned int stop) {
     int isFound = 0;
     for (EfpInfo* info = mEfpInfos.begin(); info != mEfpInfos.end();) {
-        if (info->mKey == key && (info->mGroup == group || group == -2)) {
+        if (info->mKey == key && (info->mGroup == group || group == eff::GROUP_ANY)) {
             if (stop == 0) {
                 info = mEfpInfos.erase(info);
             } else {
@@ -105,7 +105,7 @@ void EffectManager::GroupClear(const void* key, int group, unsigned int stop) {
     }
     if (mCallback != 0 && mDisableCallback == 0 && isFound != 0) {
         EffectManagerCallback::Param param;
-        param.mType = 1;
+        param.mType = EffectManagerCallback::Param::TYPE_STOP;
         param.mEff = 0;
         param.mKey = key;
         param.mGroup = group;
@@ -121,7 +121,7 @@ void EffectManager::GroupClear(const void* key, int group, unsigned int stop) {
 void EffectManager::GroupSetFlag(const void* key, int group, unsigned int flag) {
     for (unsigned int i = 0; i < mEfpInfos.size(); i++) {
         EfpInfo& info = mEfpInfos[i];
-        if (info.mKey == key && (info.mGroup == group || group == -2)) {
+        if (info.mKey == key && (info.mGroup == group || group == eff::GROUP_ANY)) {
             info.mFlags |= flag;
         }
     }
@@ -133,7 +133,7 @@ void EffectManager::GroupSetFlag(const void* key, int group, unsigned int flag) 
 void EffectManager::GroupClrFlag(const void* key, int group, unsigned int flag) {
     for (unsigned int i = 0; i < mEfpInfos.size(); i++) {
         EfpInfo& info = mEfpInfos[i];
-        if (info.mKey == key && (info.mGroup == group || group == -2)) {
+        if (info.mKey == key && (info.mGroup == group || group == eff::GROUP_ANY)) {
             info.mFlags &= ~flag;
         }
     }
@@ -154,7 +154,7 @@ void EffectManager::GroupSkip(const void* key, int group, int count) {
 void EffectManager::GroupSetColor(const void* key, int group, const Color* color) {
     for (unsigned int i = 0; i < mEfpInfos.size(); i++) {
         EfpInfo& info = mEfpInfos[i];
-        if (info.mKey == key && (info.mGroup == group || group == -2)) {
+        if (info.mKey == key && (info.mGroup == group || group == eff::GROUP_ANY)) {
             info.mColor.r = color->r;
             info.mColor.g = color->g;
             info.mColor.b = color->b;
@@ -167,7 +167,7 @@ void EffectManager::GroupSetColor(const void* key, int group, const Color* color
 void EffectManager::GroupSetSpeed(const void* key, int group, const Vector3* speed) {
     for (unsigned int i = 0; i < mEfpInfos.size(); i++) {
         EfpInfo& info = mEfpInfos[i];
-        if (info.mKey == key && (info.mGroup == group || group == -2)) {
+        if (info.mKey == key && (info.mGroup == group || group == eff::GROUP_ANY)) {
             info.mSpeed = *speed;
         }
     }
@@ -177,7 +177,7 @@ void EffectManager::GroupSetSpeed(const void* key, int group, const Vector3* spe
 void EffectManager::GroupSetStepScale(const void* key, int group, float step) {
     for (unsigned int i = 0; i < mEfpInfos.size(); i++) {
         EfpInfo& info = mEfpInfos[i];
-        if (info.mKey == key && (info.mGroup == group || group == -2)) {
+        if (info.mKey == key && (info.mGroup == group || group == eff::GROUP_ANY)) {
             info.mStep = step;
         }
     }
@@ -188,7 +188,7 @@ void EffectManager::StopFile(const EffFile* eff) {
     mDirector.StopFile(eff);
     if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
-        param.mType = 1;
+        param.mType = EffectManagerCallback::Param::TYPE_STOP;
         param.mEff = eff;
         param.mKey = 0;
         param.mGroup = 0;
@@ -205,7 +205,7 @@ inline void EffectManager::StopById(unsigned int id, int stop) {
     mDirector.StopById(id, stop);
     if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
-        param.mType = 1;
+        param.mType = EffectManagerCallback::Param::TYPE_STOP;
         param.mEff = 0;
         param.mKey = 0;
         param.mGroup = 0;
@@ -222,7 +222,7 @@ inline void EffectManager::StopByNumber(unsigned int number, int stop) {
     mDirector.StopByNumber(number, stop);
     if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
-        param.mType = 1;
+        param.mType = EffectManagerCallback::Param::TYPE_STOP;
         param.mEff = 0;
         param.mKey = 0;
         param.mGroup = 0;
@@ -297,7 +297,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int index, int type, cons
     }
     if (mCallback != 0 && mDisableCallback == 0) {
         EffectManagerCallback::Param param;
-        param.mType = 0;
+        param.mType = EffectManagerCallback::Param::TYPE_PLAY;
         param.mEff = eff;
         param.mKey = eff::GetKey();
         param.mGroup = eff::GetGroup();
@@ -384,7 +384,7 @@ void EffectManager::UpdateEfpInfo(const void* key, int group, int kind) {
             }
             continue;
         }
-        if (key != 0 && !(info->mKey == key && (info->mGroup == group || group == -2))) {
+        if (key != 0 && !(info->mKey == key && (info->mGroup == group || group == eff::GROUP_ANY))) {
             ++info;
             continue;
         }
@@ -476,14 +476,14 @@ void EffectManager::SetEffectId(unsigned int id) { eff::SetEffectId(id); }
 unsigned int EffectManager::PlayParam(const EffectManagerCallback::Param& param) {
     unsigned int number = 0;
     switch (param.mType) {
-    case 0:
+    case EffectManagerCallback::Param::TYPE_PLAY:
         eff::nbEffGroup(param.mKey, param.mGroup);
         eff::SetEffectId(param.mInfoId);
         number = PlayEx(param.mEff, param.mIndex, param.mSourceType, param.mSource, &param.mPosition, &param.mRotation,
                         param.mScale, &param.mColor, param.mLocatorFlags, param.mLife, 1);
         GroupSetFlag(param.mKey, param.mGroup, param.mInfoFlags);
         break;
-    case 1:
+    case EffectManagerCallback::Param::TYPE_STOP:
         if (param.mEff != 0) {
             StopFile(param.mEff);
         } else if (param.mInfoId != 0) {

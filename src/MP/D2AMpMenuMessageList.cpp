@@ -254,7 +254,7 @@ void D2AMpMenuMessageList::UpdateList() {
             SetState(STATE_CLOSE);
         }
     }
-    if (Config::instance_->GetKeyInput().Press(0x34)) {
+    if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_MESSAGE_LIST)) {
         PlaySystemSe(2);
         SetState(STATE_CLOSE);
     }

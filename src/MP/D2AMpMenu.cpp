@@ -59,7 +59,7 @@ D2AMpMenu* D2AMpMenu::CreateInstance(atn::Task* parent) {
 D2AMpMenu::D2AMpMenu(atn::Task* parent)
     : atn::Task(parent),
       mState(STATE_NONE),
-      mMode(0),
+      mMode(MODE_NONE),
       mTab(0),
       mOwnRow(-1),
       mReady(0),
@@ -570,7 +570,8 @@ void D2AMpMenu::LoopExecute() {
         UpdateMatch();
         break;
     case STATE_PLAY:
-        if (Config::instance_->GetKeyInput().Press(52) && gManager2->IsPlayState() && gD2AMpMenuMessageList != 0 &&
+        if (Config::instance_->GetKeyInput().Press(CharaPadData::ACTION_MESSAGE_LIST) && gManager2->IsPlayState() &&
+            gD2AMpMenuMessageList != 0 &&
             gD2AMpMenuMessageList->IsEnd() && (gManager2->mState != MP::STATE_PLAY || gManager2->GetPlayStep() == 0)) {
             PlaySystemSe(10);
             gD2AMpMenuMessageList->SetState(D2AMpMenuMessageList::STATE_START);
@@ -592,7 +593,7 @@ void D2AMpMenu::LoopExecute() {
         }
         break;
     case STATE_LOBBY:
-        if (gD2AMpMenuLobby->GetState() == 9 && !gD2AMpMenuLobby->IsMapDecided()) {
+        if (gD2AMpMenuLobby->GetState() == D2AMpMenuLobby::STATE_END && !gD2AMpMenuLobby->IsMapDecided()) {
             if (gD2AMpMenuLobby != 0) {
                 gD2AMpMenuLobby->DeleteTask();
             }
@@ -1064,7 +1065,7 @@ void D2AMpMenu::Draw() {
         DrawGame();
         break;
     case STATE_LOBBY:
-        if (gD2AMpMenuLobby != 0 && gD2AMpMenuLobby->GetState() < 1) {
+        if (gD2AMpMenuLobby != 0 && gD2AMpMenuLobby->GetState() < D2AMpMenuLobby::STATE_OPEN) {
             DrawScreen(100.0f, 0x80000000);
         }
         break;

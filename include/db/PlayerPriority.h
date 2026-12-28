@@ -7,6 +7,16 @@
 struct PlayerPriority {
     // sizeof 8
     struct Entry {
+        // Values of mType, 1 to 5 from the texts in db/PlayerPriority.cpp, the others descriptive.
+        enum {
+            TYPE_END = 0,
+            TYPE_ATK = 1,
+            TYPE_DEF = 2,
+            TYPE_MATK = 3,
+            TYPE_MDEF = 4,
+            TYPE_AGI = 5,
+            TYPE_SP = 6     // mNumber is a db::wp::SP::mType
+        };
         int mType;    // +0x00, 1 "ATK", 2 "DEF", 3 "MATK", 4 "MDEF", 5 "AGI", 6 a special effect, 0 end
         int mNumber;  // +0x04, only for type 6, db::wp::SP::mType
     };

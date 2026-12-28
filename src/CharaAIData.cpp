@@ -386,7 +386,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
     mState = state;
     mSightFrame = 0;
     mFoundFrame = 0;
-    mFlags &= ~1;
+    mFlags &= ~FLAG_SLOW_WALK;
     if (chara->IsOnPath()) {
         chara->StopPointMove();
         chara->ClearPathIndex();
@@ -433,7 +433,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
                         }
                     }
                     if (length < 90.0f) {
-                        mFlags |= 1;
+                        mFlags |= FLAG_SLOW_WALK;
                     }
                     chara->MoveToPosition(player->mPosition, 8, 0.0f, distance);
                 }
@@ -460,7 +460,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
                     const gs::NpcSetPoint& point = scene->mEnemySetPointList[i];
                     if (point.mId == chara->mScriptID) {
                         chara->MoveToPosition(point.mPosition, 0, point.mRotationY, -1.0f);
-                        mFlags |= 1;
+                        mFlags |= FLAG_SLOW_WALK;
                         break;
                     }
                 }
@@ -476,7 +476,7 @@ void PickData::SetState(BattleCharaTask* chara, int state) {
                 chara->ResetControl(0, 0, 0);
             }
             chara->mShowHateLine = 1;
-            if ((GetFlags() & 2) == 2) {
+            if ((GetFlags() & FLAG_SAFE) == FLAG_SAFE) {
                 mFlags |= 4;
             } else {
                 mFlags &= ~4;

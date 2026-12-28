@@ -17,6 +17,20 @@ class D3AnimeInstance;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewCampPartsTop : public NewCampPartsBase {
 public:
+    // Values of MenuItem::mNo. Names descriptive, after the page that the entry opens.
+    enum {
+        ITEM_EQUIP = 0, ITEM_COLOR = 1, ITEM_MAP_SELECT = 2, ITEM_STATUS = 3, ITEM_ITEM = 4, ITEM_HINT = 5,
+        ITEM_OPTION = 6, ITEM_INFO = 7
+    };
+    // Values of mState. Names descriptive.
+    enum {
+        STATE_MENU = 0,
+        STATE_INFO = 1,      // the list of ITEM_INFO is open
+        STATE_QUESTION = 2,
+        STATE_LEAVE = 4,     // waits for the fade
+        STATE_LOAD = 5,      // MenuLoadTask is open
+        STATE_WARNING = 6
+    };
     // sizeof 0x18. The type name is descriptive.
     struct MenuItem {
         int mNo;                       // +0x00, 0x80529308: number of the line

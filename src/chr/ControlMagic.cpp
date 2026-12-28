@@ -44,16 +44,16 @@ static inline atn::Color GetMagicColor(const CharaTask* chara) {
     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
         case 9:
         case 10:
-        case 1:
+        case db::PLAYER_TYPE_KANAN:
             color.Set(1.0f, 0.9f, 0.5f, 1.0f);
             break;
-        case 4:
+        case db::PLAYER_TYPE_YURIS:
             color.Set(1.0f, 0.5f, 0.1f, 1.0f);
             break;
-        case 6:
+        case db::PLAYER_TYPE_JACKAL:
             color.Set(0.7f, 0.8f, 1.0f, 1.0f);
             break;
-        case 5:
+        case db::PLAYER_TYPE_MANAMIA:
             color.Set(0.7f, 1.0f, 0.7f, 1.0f);
             break;
     }
@@ -310,8 +310,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
     if (skill != 0) {
         if (UsesTension(skill)) {
             switch (db::GetPlayerTypeFromCharaId(mOwner->mCharaId)) {
-                case 4:
-                case 6:
+                case db::PLAYER_TYPE_YURIS:
+                case db::PLAYER_TYPE_JACKAL:
                     model.SetMotion(0, 0x17A, 0.0f, 0, 0, 0.1f, 1);
                     model.SetMotionSpeed(0, 1.2f);
                     BattleTask::instance_->StopChantEfp(mOwner);
@@ -321,8 +321,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
                                                             atn::constant::VEC3_ZERO, 1.0f, atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
                     }
                     break;
-                case 1:
-                case 5:
+                case db::PLAYER_TYPE_KANAN:
+                case db::PLAYER_TYPE_MANAMIA:
                 case 9:
                 case 10:
                     model.SetMotion(0, 0x17B, 0.0f, 0, 0, 0.1f, 1);
@@ -582,22 +582,22 @@ int ControlMagic::Execute() {
             }
         }
         if (GameTask::instance_ != 0 && GameTask::instance_->IsChargeEnabled() &&
-            GetCharaSkill(PlayerManager::instance_->GetPlayerByType(0), 1) != 0 && mOwner != 0 &&
+            GetCharaSkill(PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_ELZA), 1) != 0 && mOwner != 0 &&
             (mOwner->mType == CharaTask::TYPE_PLAYER || mOwner->mType == CharaTask::TYPE_FRIEND)) {
             switch (db::GetPlayerTypeFromCharaId(mOwner->mCharaId)) {
-                case 1:
+                case db::PLAYER_TYPE_KANAN:
                 case 9:
                 case 10:
                     if (IsAttackMagic(skill)) {
                         GameTask::instance_->SetGlobalFlagOnce(224);
                     }
                     break;
-                case 6:
+                case db::PLAYER_TYPE_JACKAL:
                     if (IsAttackMagic(skill)) {
                         GameTask::instance_->SetGlobalFlagOnce(245);
                     }
                     break;
-                case 4:
+                case db::PLAYER_TYPE_YURIS:
                     if (IsAttackMagic(skill) && GameTask::instance_ != 0 && GameTask::instance_->mSceneNo >= 204000) {
                         GameTask::instance_->SetGlobalFlagOnce(450);
                     }

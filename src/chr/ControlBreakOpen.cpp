@@ -40,7 +40,7 @@ int ControlBreakOpen::Execute() {
         break;
     case 1:
         GameUI::instance_->mIsEventButtonShown = 1;
-        if (Config::instance_->mKeyInput.Press(0) != 0) {
+        if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) != 0) {
             mRestPressCount--;
             if (mRestPressCount <= 0) {
                 model.SetMotion(0, 0x239, 0.0f, 0, 0, 0.1f, 1);

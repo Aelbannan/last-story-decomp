@@ -1682,7 +1682,7 @@ void GameUI::UpdateScreen() {
         mIsLeverShown = 0;
         if (mIsEventButtonShown != 0) {
             atn::Vector4 uv(0.0f, 0.0f, 0.0f, 0.0f);
-            uv = Config::Order()->GetKeyInput().GetButtonUv(0);
+            uv = Config::Order()->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE);
             mEventButtonLoop->SetVariableUv("btnUv", uv);
             mEventButtonLoop->SetVariableUv("btnUvMask", uv);
             mEventButton->SetVariableUv("btnUv", uv);
@@ -1917,11 +1917,11 @@ void GameUI::UpdateScreen() {
             switch (mShownNewMapType) {
                 case NEW_MAP_SHOW:
                     wcscpy(text, GameTextList::GetInstance()->GetText(451));
-                    uv = Config::Order()->GetKeyInput().GetButtonUv(0);
+                    uv = Config::Order()->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE);
                     break;
                 case NEW_MAP_FLASH:
                     wcscpy(text, GameTextList::GetInstance()->GetText(452));
-                    uv = Config::Order()->GetKeyInput().GetButtonUv(8);
+                    uv = Config::Order()->GetKeyInput().GetButtonUv(CharaPadData::ACTION_ATTRACT_HATE);
                     break;
             }
             mNewMapOpen->SetVariableString("string0001(1)", text);
@@ -2801,32 +2801,32 @@ void GameUI::UpdateBattleLayouts() {
         mCircleBreak->GetVars().SetVariableString("diffuseType",
                                                   gGameTextList->GetText(sDiffuseTexts[mDiffuseParams[0].mType]));
         switch (mDiffuseParams[0].mType) {
-        case 0:
-        case 1:
+        case DiffuseParam::TYPE_FLAME:
+        case DiffuseParam::TYPE_FLAME2:
             mCircleBreak->SetVColorRGB("diffuseColor", mFrFlameB * 0.5f);
             mCircleBreak->SetVColorRGB("diffuseColorSub", mFrFlameB);
             break;
-        case 2:
-        case 3:
+        case DiffuseParam::TYPE_FREEZE:
+        case DiffuseParam::TYPE_FREEZE2:
             mCircleBreak->SetVColorRGB("diffuseColor", mFrFreezeB * 0.5f);
             mCircleBreak->SetVColorRGB("diffuseColorSub", mFrFreezeB);
             break;
-        case 4:
-        case 5:
+        case DiffuseParam::TYPE_FOREST:
+        case DiffuseParam::TYPE_FOREST2:
             mCircleBreak->SetVColorRGB("diffuseColor", mFrForestB * 0.5f);
             mCircleBreak->SetVColorRGB("diffuseColorSub", mFrForestB);
             break;
-        case 6:
-        case 7:
+        case DiffuseParam::TYPE_HOLY:
+        case DiffuseParam::TYPE_HOLY2:
             mCircleBreak->SetVColorRGB("diffuseColor", mFrHolyB * 0.5f);
             mCircleBreak->SetVColorRGB("diffuseColorSub", mFrHolyB);
             break;
-        case 8:
-        case 9:
+        case DiffuseParam::TYPE_HEAL:
+        case DiffuseParam::TYPE_HEAL2:
             mCircleBreak->SetVColorRGB("diffuseColor", mFrHealB * 0.5f);
             mCircleBreak->SetVColorRGB("diffuseColorSub", mFrHealB);
             break;
-        case 10:
+        case DiffuseParam::TYPE_ENEMY_HEAL:
             mCircleBreak->SetVColorRGB("diffuseColor", mEnHealB * 0.5f);
             mCircleBreak->SetVColorRGB("diffuseColorSub", mEnHealB);
             break;
@@ -3416,7 +3416,7 @@ void GameUI::UpdateEnemyNames() {
             mWeakpointText->MeltTask();
             if (mWeakpointTextFrame < 150) {
                 if (HomeButtonMenu::instance_ == 0 || HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
-                    if (Config::Order()->mKeyInput.Press(48)) {
+                    if (Config::Order()->mKeyInput.Press(CharaPadData::ACTION_WEAKPOINT)) {
                         mWeakpointTextFrame = 150;
                     }
                 }
@@ -3441,7 +3441,7 @@ void GameUI::UpdateEnemyNames() {
             return;
         }
         mWeakpointTarget = target;
-        atn::Vector4 uv = Config::Order()->mKeyInput.GetButtonUv(48);
+        atn::Vector4 uv = Config::Order()->mKeyInput.GetButtonUv(CharaPadData::ACTION_WEAKPOINT);
         mWeakpointOpen->SetVariableUv("btnUv", uv);
         mWeakpointOpen->SetVariableUv("btnUvMask", uv);
         mWeakpointLoop->SetVariableUv("btnUv", uv);
@@ -3452,7 +3452,7 @@ void GameUI::UpdateEnemyNames() {
             mWeakpointOpen->MeltTask();
         }
         if (HomeButtonMenu::instance_ == 0 || HomeButtonMenu::instance_->mState != HomeButtonMenu::STATE_OPEN) {
-            if (Config::Order()->mKeyInput.Press(48)) {
+            if (Config::Order()->mKeyInput.Press(CharaPadData::ACTION_WEAKPOINT)) {
                 mIsWeakpointTextShown = 1;
                 mWeakpointTextFrame = 0;
                 mWeakpointText->SetTimer(0.0f);
@@ -4408,7 +4408,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
         return;
     }
     if (MP::Manager2::Instance() != 0 && chara->GetType() != CharaTask::TYPE_PLAYER &&
-        MP::Manager2::Instance()->mGameMode != 2) {
+        MP::Manager2::Instance()->mGameMode != MP::GAME_MODE_RAID) {
         return;
     }
 
@@ -5673,51 +5673,51 @@ void GameUI::AddDiffuseMessage(CharaTask* chara, const db::SkillBase* skill) {
     DiffuseParam param(-1, chara, skill);
     if (chara == 0 || chara->mType == CharaTask::TYPE_ENEMY) {
         if (skill->mId == 138) {
-            param.mType = 10;
+            param.mType = DiffuseParam::TYPE_ENEMY_HEAL;
         }
     } else {
         switch (skill->mId) {
         case 130:
         case 136:
-            param.mType = 0;
+            param.mType = DiffuseParam::TYPE_FLAME;
             break;
         case 131:
         case 143:
-            param.mType = 1;
+            param.mType = DiffuseParam::TYPE_FLAME2;
             break;
         case 133:
         case 137:
-            param.mType = 2;
+            param.mType = DiffuseParam::TYPE_FREEZE;
             break;
         case 134:
         case 144:
-            param.mType = 3;
+            param.mType = DiffuseParam::TYPE_FREEZE2;
             break;
         case 153:
         case 157:
-            param.mType = 4;
+            param.mType = DiffuseParam::TYPE_FOREST;
             break;
         case 154:
         case 161:
         case 20433:
         case 20434:
-            param.mType = 5;
+            param.mType = DiffuseParam::TYPE_FOREST2;
             break;
         case 150:
         case 156:
-            param.mType = 6;
+            param.mType = DiffuseParam::TYPE_HOLY;
             break;
         case 151:
         case 160:
         case 20426:
         case 20427:
-            param.mType = 7;
+            param.mType = DiffuseParam::TYPE_HOLY2;
             break;
         case 12:
-            param.mType = 8;
+            param.mType = DiffuseParam::TYPE_HEAL;
             break;
         case 19:
-            param.mType = 9;
+            param.mType = DiffuseParam::TYPE_HEAL2;
             break;
         }
     }

@@ -38,9 +38,20 @@ class XSCAObject;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewCampTask : public atn::Task {
 public:
+    // Values of mPage and OpenOption::mPage. Names descriptive, after the part that ChangePage opens.
+    enum {
+        PAGE_TOP = 0,
+        PAGE_STATUS = 1,
+        PAGE_MAP_SELECT = 2,
+        PAGE_ITEM = 4,
+        PAGE_EQUIP = 5,       // CosEditProtector
+        PAGE_OPTION = 6,
+        PAGE_COLOR = 7,       // CosEditProtector, starts with the colors
+        PAGE_HINT = 8
+    };
     // sizeof 0x14, constructor 0x8052ACAC. The name is from LastWorld_tools.rso; that it is this type is an inference.
     struct OpenOption {
-        OpenOption() : mPage(0), mPlaceId(-1), mUnk08(-1), mUnk0C(-1), mUnk10(-1) {}  // 0x8052ACAC
+        OpenOption() : mPage(NewCampTask::PAGE_TOP), mPlaceId(-1), mUnk08(-1), mUnk0C(-1), mUnk10(-1) {}  // 0x8052ACAC
 
         int mPage;   // +0x00, page to open, starts as 0
         int mPlaceId;  // +0x04, starts as -1

@@ -188,7 +188,7 @@ void NewCampPartsItem::Draw() {
     }
     SetLayoutVisible(isActive);
 
-    atn::Vector3 offset = mCampTask->GetPage() == 8 ? sHintOffset : atn::constant::VEC3_ZERO;
+    atn::Vector3 offset = mCampTask->GetPage() == NewCampTask::PAGE_HINT ? sHintOffset : atn::constant::VEC3_ZERO;
     mPartsOffset = atn::Lerp(mPartsOffset, offset, 0.2f);
     for (int i = 0; i < mPartNum; i++) {
         LayoutPart* part = &mParts[i];
@@ -508,7 +508,7 @@ void NewCampPartsItem::UpdateCategory() {
             PlaySystemSe(1);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        mCampTask->ChangePage(0);
+        mCampTask->ChangePage(NewCampTask::PAGE_TOP);
         PlaySystemSe(8);
     }
 }

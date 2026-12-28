@@ -26,19 +26,19 @@ void ReadPlayerPriority(atn::Csv* csv, PlayerPriority* priority) {  // 0x802188B
             break;
         }
         if (strncmp(cell, "ATK", 3) == 0) {
-            priority->mEntries[i].mType = 1;
+            priority->mEntries[i].mType = PlayerPriority::Entry::TYPE_ATK;
         } else if (strncmp(cell, "DEF", 3) == 0) {
-            priority->mEntries[i].mType = 2;
+            priority->mEntries[i].mType = PlayerPriority::Entry::TYPE_DEF;
         } else if (strncmp(cell, "MATK", 4) == 0) {
-            priority->mEntries[i].mType = 3;
+            priority->mEntries[i].mType = PlayerPriority::Entry::TYPE_MATK;
         } else if (strncmp(cell, "MDEF", 4) == 0) {
-            priority->mEntries[i].mType = 4;
+            priority->mEntries[i].mType = PlayerPriority::Entry::TYPE_MDEF;
         } else if (strncmp(cell, "AGI", 3) == 0) {
-            priority->mEntries[i].mType = 5;
+            priority->mEntries[i].mType = PlayerPriority::Entry::TYPE_AGI;
         } else {
             int number = atn::atoi(cell);
             if (number > 0) {
-                priority->mEntries[i].mType = 6;
+                priority->mEntries[i].mType = PlayerPriority::Entry::TYPE_SP;
                 priority->mEntries[i].mNumber = number;
             }
         }

@@ -16,6 +16,8 @@ struct SkillPack;
 // assigned by elimination; the option "pick=" sets it (0x800EBF1C). The area and radius names are the debug labels the
 // menu code gives these fields. The names of the members are descriptive, unless a comment says something else.
 struct PickData {
+    // Bits of mFlags. Names descriptive: the first makes it walk slowly, the second is tested by IsSafe.
+    enum { FLAG_SLOW_WALK = 1, FLAG_SAFE = 2 };
     // Values of mState and mFirstState. Names descriptive, from SetState.
     enum {
         STATE_NONE = 0,
@@ -42,7 +44,7 @@ struct PickData {
 
     void SetState(BattleCharaTask* chara, int state);  // 0x8011CD84, name descriptive: starts a state
     unsigned int GetFlags() const { return mFlags; }  // inlined in 0x8011CD84; the name is descriptive
-    int IsSlowWalk() const { return mFlags & 1; }  // weak function in the game, name descriptive
+    int IsSlowWalk() const { return mFlags & FLAG_SLOW_WALK; }  // weak function in the game, name descriptive
     // Counts the frames in which the player was seen. Inlined in PickTask::LoopExecute, the name is descriptive. The result is
     // inferred: its caller does not read it, but the game keeps the branch that "return false" leaves.
     bool CountUp(BattleCharaTask* chara, bool isNear) {
@@ -53,7 +55,7 @@ struct PickData {
         SetState(chara, 1);
         return true;
     }
-    bool IsSafe() const { return (mFlags & 2) == 2; }  // inline in 0x80548E74, name descriptive
+    bool IsSafe() const { return (mFlags & FLAG_SAFE) == FLAG_SAFE; }  // inline in 0x80548E74, name descriptive
     bool HasState() const;     // 0x8011D1FC, name descriptive
     bool fn_8011D21C() const;  // is it in state 1, or in none
 

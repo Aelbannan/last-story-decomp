@@ -21,6 +21,20 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2AMpMenuLobby : public atn::Task {
 public:
+    // Values of mState, mPrevState and mNextState. Names descriptive.
+    enum {
+        STATE_NONE = 0,
+        STATE_OPEN = 1,
+        STATE_QUIT = 2,         // asks whether to leave
+        STATE_CHANGE_MODE = 3,  // asks whether to change the mode
+        STATE_SELECT = 4,       // character and map
+        STATE_SET_RULE = 5,
+        STATE_READY = 6,
+        STATE_CHOOSE_MAP = 7,   // the cursor runs over the voted maps
+        STATE_CLOSE = 8,
+        STATE_END = 9,
+        STATE_START_GAME = 10   // connects the players for the match
+    };
     static D2AMpMenuLobby* GetInstance() { return gD2AMpMenuLobby; }  // 0x804D5FC4, weak
     static D2AMpMenuLobby* CreateInstance(atn::Task* parent, int clearChara, int mode);  // 0x804BBBA0, name descriptive
 
@@ -61,7 +75,7 @@ public:
     void End();  // 0x804C2F98, name descriptive
     int IsStartDecided();  // 0x804C2F9C, name descriptive
 
-    bool IsClosing() const { return mState == 8; }  // 0x804D62E8, name descriptive
+    bool IsClosing() const { return mState == STATE_CLOSE; }  // 0x804D62E8, name descriptive
     void SetMapDecided(int mapDecided) { mMapDecided = mapDecided; }  // 0x804D62FC
     bool IsMapDecided() const { return mMapDecided != 0; }  // inlined in 0x804B0F58, the name is descriptive
     int GetState() const { return mState; }           // 0x804D6358

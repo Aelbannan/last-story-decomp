@@ -302,7 +302,7 @@ int Manager::RequestJoin(s64 value) {
 inline int Manager::Open(int send) {
     if (mJoined == 1) {
         if (send) {
-            gPacketPack->AddMessage(-1, 20, 0, 1);
+            gPacketPack->AddMessage(-1, MESSAGE_GAME_OPEN, 0, 1);
             gPacketPack->Flush(-1, 1);
         }
         if (mSuspendMatchReady == 0) {
@@ -333,7 +333,7 @@ inline int Manager::Close(int send) {
     }
     if (mJoined == 1) {
         if (send) {
-            gPacketPack->AddMessage(-1, 19, 0, 1);
+            gPacketPack->AddMessage(-1, MESSAGE_GAME_CLOSE, 0, 1);
             gPacketPack->Flush(-1, 1);
         }
         if (mSuspendMatchReady == 0) {
@@ -363,7 +363,7 @@ int Manager::StartGame(s64 value) {
     mUnk00D0 = value;
     Close(1);
     if (mJoined == 1) {
-        gPacketPack->AddMessage(-1, 8, 0, 1);
+        gPacketPack->AddMessage(-1, MESSAGE_GAME_START, 0, 1);
         gPacketPack->Flush(-1, 1);
         mState = STATE_PLAY;
     }
@@ -693,9 +693,9 @@ void Manager::OnUpdateServers(int error, BOOL changed, void* param) {
 void Manager::OnRecvTimeout(u8 id, void* param) {
     if (gNetManager->GetMyId() != gNetManager->GetHostId() && id != gNetManager->GetHostId()) {
         Packet<ClientTimeout> packet;
-        packet.mId = 16;
+        packet.mId = MESSAGE_CLIENT_TIMEOUT;
         packet.mData.mId = id;
-        gPacketPack->AddMessage(-1, 16, &packet.mData, 1);
+        gPacketPack->AddMessage(-1, MESSAGE_CLIENT_TIMEOUT, &packet.mData, 1);
         gPacketPack->Flush(-1, 1);
     }
 }
@@ -933,10 +933,10 @@ int Manager::SendPlayerInfo() {
     player->mExp = mUserData.mExp;
 
     Packet<Player> packet;
-    packet.mId = 6;
+    packet.mId = MESSAGE_CLIENT_UPDATE;
     packet.mData = *player;
     packet.mData.mIsMe = 0;
-    gPacketPack->AddMessage(-1, 6, &packet.mData, 0);
+    gPacketPack->AddMessage(-1, MESSAGE_CLIENT_UPDATE, &packet.mData, 0);
     return 1;
 }
 

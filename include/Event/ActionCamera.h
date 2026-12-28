@@ -10,6 +10,9 @@ namespace Event {
 
 class ActionCameraMode : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraMode> {
 public:
+    // Values of the first parameter, the mode. Names from the texts of s_CameraModeModes in Event/ActionType.cpp, in
+    // this order.
+    enum { TYPE_TARGET = 0, TYPE_FIRST_PERSON = 1, TYPE_ZOOM = 2, TYPE_GAMEPLAY = 3, TYPE_PATH = 4, TYPE_MOVABLE = 5 };
     virtual int Update(Action* action);
     virtual int Notify(Action* action, int mode);
     static ActionCameraMode* instance_;
@@ -17,6 +20,12 @@ public:
 
 class ActionCameraEffect : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraEffect> {
 public:
+    // Values of the first parameter, the type. Names from the texts of s_CameraEffectTypes in Event/ActionType.cpp, in
+    // this order.
+    enum {
+        TYPE_BLUR = 0, TYPE_BLOOM = 1, TYPE_FOG = 2, TYPE_CAPTURE_FADE = 3, TYPE_DAMAGE = 4, TYPE_RAIN = 5,
+        TYPE_HAZE = 6, TYPE_COLOR_FADE = 7
+    };
     // Set the fog and the haze of an area of the map. The names are descriptive.
     void SetAreaFog(MapArea* area, const void* action);
     void SetAreaHaze(MapArea* area, void* param);

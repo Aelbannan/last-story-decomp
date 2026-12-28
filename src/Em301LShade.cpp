@@ -1075,7 +1075,7 @@ void Em301LShade::ChangeFriendsToShades(int callKind) {
     switch (mCallKind) {
     case 0:
         for (PlayerTask* chara = FriendManager::instance_->GetFriendTop(); chara != 0; chara = chara->GetNext()) {
-            if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
+            if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
                 if ((chara->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
                     (chara->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE) {
                     chara->mStatus.SetCondition(CharaStatus::COND_SHADE, 0);
@@ -1092,7 +1092,8 @@ void Em301LShade::ChangeFriendsToShades(int callKind) {
             if ((chara->mStatus.mCondition & CharaStatus::COND_SHADE) != CharaStatus::COND_SHADE &&
                 (chara->mStatus.mCondition & CharaStatus::COND_STONE) != CharaStatus::COND_STONE &&
                 chara->IsAlive() && chara->IsMainChara() &&
-                (mBigShade == 0 || db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2 || chara->mStatus.mLife > 1)) {
+                (mBigShade == 0 || db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK ||
+                 chara->mStatus.mLife > 1)) {
                 charas.push_back(chara);
             }
         }

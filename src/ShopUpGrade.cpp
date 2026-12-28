@@ -335,17 +335,17 @@ void ShopUpGrade::ChangeState(int state) {
     mLastState = mState;
     mState = state;
     switch (state) {
-    case 1:
+    case STATE_CLOSE:
         mIsActive = 0;
         StartClose();
         break;
-    case 4:
+    case STATE_TOP_MENU:
         mCursor = mMenuCursor;
         mItemNum = sMenus[mKind].mNum;
         mTop = 0;
         mRowNum = sMenus[mKind].mNum;
         break;
-    case 7:
+    case STATE_ITEM_LIST:
         MakeList();
         mItemNum = mEntries.size();
         mRowNum = ROW_MAX;
@@ -361,7 +361,7 @@ void ShopUpGrade::ChangeState(int state) {
         mNewItemId = -1;
         mNewPlayerType = -1;
         break;
-    case 5:
+    case STATE_SELL_LIST:
         mCursor = mSellCursor;
         mTop = mSellTop;
         mRowNum = ROW_MAX;
@@ -379,7 +379,7 @@ void ShopUpGrade::ChangeState(int state) {
             ChangeState(STATE_MESSAGE);
         }
         break;
-    case 6:
+    case STATE_SELL_COUNT:
         mIsActive = 0;
         mCount = 1;
         if (mSellItems[mSellCursor].mIsOwned != 0) {
@@ -389,14 +389,14 @@ void ShopUpGrade::ChangeState(int state) {
         }
         mMaterialCount->SetTimer(0.0f);
         break;
-    case 8:
+    case STATE_LOADING:
         mIsActive = 0;
         if (mUpgradeEffectIndex >= 0 && mUpgradeEffects[mUpgradeEffectIndex] != 0) {
             mUpgradeEffects[mUpgradeEffectIndex]->SetTimer(0.0f);
         }
         mCursorUpgrade->SetTimer(0.0f);
         break;
-    case 3:
+    case STATE_QUESTION:
         mIsActive = 0;
         break;
     }
@@ -440,7 +440,7 @@ void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon
 }
 
 void ShopUpGrade::AcceptQuestion(int state) {
-    if (state == 0 || state == 1) {
+    if (state == STATE_OPEN || state == STATE_CLOSE) {
         Entry* entry = &mEntries[mListCursors[mTab]];
         const db::Item* item = db::GetItem(entry->mItemId);
         if (item != 0) {
@@ -485,7 +485,7 @@ void ShopUpGrade::AcceptQuestion(int state) {
             GameTask::instance_->SetGlobalFlag(FLAG_TUTORIAL, 0, 0);
         }
         mUpgradeEffectIndex = -1;
-        if (state == 1) {
+        if (state == STATE_CLOSE) {
             PlaySystemSe(27);
         } else {
             PlaySystemSe(28);
@@ -497,13 +497,13 @@ void ShopUpGrade::AcceptQuestion(int state) {
             }
         }
         ChangeState(STATE_LOADING);
-    } else if (state == 2) {
+    } else if (state == STATE_MESSAGE) {
         if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
             GameTask::instance_->SetGlobalFlag(FLAG_TUTORIAL, 0, 0);
         }
         PlaySystemSe(1);
         ChangeState(STATE_CLOSE);
-    } else if (state == 5) {
+    } else if (state == STATE_SELL_LIST) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);

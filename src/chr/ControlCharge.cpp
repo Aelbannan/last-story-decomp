@@ -142,13 +142,13 @@ int ControlCharge::Execute() {
         } else {
             switch (SetConfig::instance_->mWindKey) {
                 case 0:
-                    isReleased = !Config::instance_->GetKeyInput().On(9);
+                    isReleased = !Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE);
                     break;
                 case 1:
-                    isReleased = !Config::instance_->GetKeyInput().On(9);
+                    isReleased = !Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE);
                     break;
                 case 2:
-                    isReleased = Config::instance_->GetKeyInput().On(0);
+                    isReleased = Config::instance_->GetKeyInput().On(CharaPadData::ACTION_DECIDE);
                     break;
             }
         }
@@ -684,7 +684,7 @@ int ControlZanTackle::Execute() {
         if (mOwner->mType == CharaTask::TYPE_PLAYER) {
             float speed = mOwner->mCharaId == 700023 ? 0.05f : 0.03f;
             rotation.y += speed * ((float)M_PI * -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0));
-            if (Config::instance_->GetKeyInput().On(9) == 0) {
+            if (Config::instance_->GetKeyInput().On(CharaPadData::ACTION_CHARGE) == 0) {
                 model.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
             }
         }

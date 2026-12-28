@@ -12,6 +12,12 @@
 namespace atn {
 namespace net {
 
+// Ids of the messages of the library. Names from the classes func_* that MP::PacketPackMP has for them.
+enum {
+    MESSAGE_CLIENT_UPDATE = 0x6, MESSAGE_GAME_START = 0x8, MESSAGE_GAME_END = 0x9, MESSAGE_CLIENT_TIMEOUT = 0x10,
+    MESSAGE_GAME_CLOSE = 0x13, MESSAGE_GAME_OPEN = 0x14
+};
+
 // The packets of one console, sizeof 0x920. It lies at +0x20 of the list node because of the alignment (0x8050DEAC,
 // 0x8050E098). The names are descriptive.
 struct PacketPackEntry {

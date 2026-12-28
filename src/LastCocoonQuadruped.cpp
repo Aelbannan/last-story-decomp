@@ -912,7 +912,7 @@ void LastCocoonQuadruped::UpdateDeath() {
 void LastCocoonQuadruped::ControlThrust() {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 difference = mModel.GetNodeMatrix("ef_eye")->GetTranslation() - player->mPosition;
-    if (difference.GetLengthXZ() < 30.0f && Config::instance_->mKeyInput.Press(0) != 0) {
+    if (difference.GetLengthXZ() < 30.0f && Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE) != 0) {
         player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));
     }
 }

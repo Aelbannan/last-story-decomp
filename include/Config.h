@@ -14,6 +14,47 @@
 // signatures and meanings here. sizeof 0x50.
 // Member names without a source in their comment are descriptive.
 struct CharaPadData {
+    // Actions that the methods get, the ids of GetKey. Names descriptive, after what the callers do; the other ids up
+    // to ACTION_NUM have no clear use.
+    enum {
+        ACTION_DECIDE = 0,
+        ACTION_CANCEL = 1,
+        ACTION_INTERACT = 2,             // does what the button help shows, or attacks
+        ACTION_ATTACK = 4,               // only without the automatic attack
+        ACTION_SHOOT = 6,
+        ACTION_GUARD = 7,
+        ACTION_ATTRACT_HATE = 8,
+        ACTION_CHARGE = 9,
+        ACTION_REPLAY = 11,
+        ACTION_CAMP_MENU = 16,
+        ACTION_ROLL_BACK = 17,           // the camera turns behind the player
+        ACTION_CROUCH = 18,
+        ACTION_HIDE = 19,
+        ACTION_HIDE_SIDE = 21,           // looks out from a hiding place
+        ACTION_DIVE = 22,
+        ACTION_BOLT_PREVIOUS = 23,
+        ACTION_BOLT_NEXT = 24,
+        ACTION_BOLT_RESET = 26,
+        ACTION_CHANGE_TARGET = 30,
+        ACTION_CANNONBALL_RELEASE = 31,
+        ACTION_CANNONBALL_AIM = 32,
+        ACTION_CANNONBALL_THROW = 33,
+        ACTION_SHAKE = 34,               // a stick is moved to get free
+        ACTION_LOOK = 36,                // looks at a marked place, zoom while aiming
+        ACTION_TUTORIAL_AUTO = 37,       // chooses the automatic attack
+        ACTION_TUTORIAL_MANUAL = 38,
+        ACTION_EVENT_SKIP = 39,
+        ACTION_EVENT_SKIP_DECIDE = 40,   // second press
+        ACTION_TUTORIAL_HELP = 41,
+        ACTION_TUTORIAL_CLOSE = 42,
+        ACTION_POPUP_CLOSE = 43,
+        ACTION_MINI_MAP = 45,
+        ACTION_TACVIEW_LINE = 46,
+        ACTION_WEAKPOINT = 48,
+        ACTION_BATTLE_VIEW = 49,
+        ACTION_MESSAGE_LIST = 52,
+        ACTION_CHANGE_MODE = 53          // in the lobby of the online game
+    };
     enum { ACTION_NUM = 0x36 };
 
     CharaPadData();  // 0x801222D4

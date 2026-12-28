@@ -243,11 +243,11 @@ void ShopBuySell::ChangeState(int state) {
     mLastState = mState;
     mState = state;
     switch (state) {
-    case 1:
+    case STATE_CLOSE:
         mIsActive = 0;
         StartClose();
         break;
-    case 4:
+    case STATE_TOP_MENU:
         mCursor = mMenuCursor;
         mTop = 0;
         if (mShopType == 4) {
@@ -258,7 +258,7 @@ void ShopBuySell::ChangeState(int state) {
             mRowNum = 3;
         }
         break;
-    case 7:
+    case STATE_BUY_LIST:
         mCursor = mListCursor;
         mTop = mListTop;
         mRowNum = 10;
@@ -280,7 +280,7 @@ void ShopBuySell::ChangeState(int state) {
             ChangeState(STATE_MESSAGE);
         }
         break;
-    case 5:
+    case STATE_SELL_LIST:
         mCursor = mSellCursor;
         mTop = mSellTop;
         mRowNum = 10;
@@ -298,13 +298,13 @@ void ShopBuySell::ChangeState(int state) {
             ChangeState(STATE_MESSAGE);
         }
         break;
-    case 8:
+    case STATE_BUY_COUNT:
         mIsActive = 0;
         mCount = 1;
         mCountMax = GetBuyNumMax(&mShopItems[mListCursor]);
         mMaterialCount->SetTimer(0.0f);
         break;
-    case 6:
+    case STATE_SELL_COUNT:
         mIsActive = 0;
         mCount = 1;
         if (mSellItems[mSellCursor].mIsOwned != 0) {
@@ -318,7 +318,7 @@ void ShopBuySell::ChangeState(int state) {
 }
 
 void ShopBuySell::AcceptQuestion(int state) {
-    if (state == 5) {
+    if (state == STATE_SELL_LIST) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);

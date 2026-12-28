@@ -135,15 +135,15 @@ void Protector::LoadEditDatabase() {
                 case 2:
                 case 3:
                     switch (type) {
-                        case 0:
-                        case 4:
-                        case 2:
-                        case 6:
+                        case db::PLAYER_TYPE_ELZA:
+                        case db::PLAYER_TYPE_YURIS:
+                        case db::PLAYER_TYPE_QUARK:
+                        case db::PLAYER_TYPE_JACKAL:
                             name[13] = 'a';
                             break;
-                        case 3:
-                        case 5:
-                        case 1:
+                        case db::PLAYER_TYPE_SEIREN:
+                        case db::PLAYER_TYPE_MANAMIA:
+                        case db::PLAYER_TYPE_KANAN:
                             name[13] = 'b';
                             break;
                     }
@@ -176,15 +176,15 @@ void Protector::LoadModel() {
                     case 2:
                     case 3:
                         switch (type) {
-                            case 0:
-                            case 4:
-                            case 2:
-                            case 6:
+                            case db::PLAYER_TYPE_ELZA:
+                            case db::PLAYER_TYPE_YURIS:
+                            case db::PLAYER_TYPE_QUARK:
+                            case db::PLAYER_TYPE_JACKAL:
                                 model[8] = 'a';
                                 break;
-                            case 3:
-                            case 5:
-                            case 1:
+                            case db::PLAYER_TYPE_SEIREN:
+                            case db::PLAYER_TYPE_MANAMIA:
+                            case db::PLAYER_TYPE_KANAN:
                                 model[8] = 'b';
                                 break;
                         }
@@ -197,24 +197,24 @@ void Protector::LoadModel() {
                         case 0:
                         case 1:
                             switch (type) {
-                                case 0:
-                                case 4:
+                                case db::PLAYER_TYPE_ELZA:
+                                case db::PLAYER_TYPE_YURIS:
                                     material[8] = 'a';
                                     break;
-                                case 2:
+                                case db::PLAYER_TYPE_QUARK:
                                     material[8] = 'a';
                                     material += "_qu";
                                     break;
-                                case 3:
+                                case db::PLAYER_TYPE_SEIREN:
                                     material[8] = 'b';
                                     material += "_se";
                                     break;
-                                case 6:
+                                case db::PLAYER_TYPE_JACKAL:
                                     material[8] = 'a';
                                     material += "_ja";
                                     break;
-                                case 5:
-                                case 1:
+                                case db::PLAYER_TYPE_MANAMIA:
+                                case db::PLAYER_TYPE_KANAN:
                                     material[8] = 'b';
                                     break;
                             }
@@ -222,15 +222,15 @@ void Protector::LoadModel() {
                         case 2:
                         case 3:
                             switch (type) {
-                                case 0:
-                                case 4:
-                                case 2:
-                                case 6:
+                                case db::PLAYER_TYPE_ELZA:
+                                case db::PLAYER_TYPE_YURIS:
+                                case db::PLAYER_TYPE_QUARK:
+                                case db::PLAYER_TYPE_JACKAL:
                                     material[8] = 'a';
                                     break;
-                                case 3:
-                                case 5:
-                                case 1:
+                                case db::PLAYER_TYPE_SEIREN:
+                                case db::PLAYER_TYPE_MANAMIA:
+                                case db::PLAYER_TYPE_KANAN:
                                     material[8] = 'b';
                                     break;
                             }
@@ -373,10 +373,10 @@ void Protector::HideOwnerParts() {
         std::string material = name + mEditInfo->mBodyHides[i].mMaterial.c_str();
         model.SetMaterialVisible(material.c_str(), visible);
     }
-    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == 0) {
+    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == db::PLAYER_TYPE_ELZA) {
         model.SetNodeVisible("op_hane", !db::IsArmorDress(mParam));
     }
-    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == 1) {
+    if (db::GetPlayerTypeFromCharaId(mOwner->mCharaId) == db::PLAYER_TYPE_KANAN) {
         model.SetNodeVisible("op_necklace01", !db::IsArmorDress(mParam));
         model.SetNodeVisible("op_necklace02", !db::IsArmorDress(mParam));
     }

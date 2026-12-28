@@ -166,25 +166,30 @@ static bool IsItemKind(int id, int kind) {
 // factor is stored in the caller's variable.
 static inline void GetRate(const db::TBItem& item, unsigned int flags, float& rate) {
     rate = 1.0f;
-    if ((flags & 2) == 2 && IsMaterial(item.mItemId)) {
+    if ((flags & db::TreasureBoxParam::FLAG_MORE_MATERIAL) == db::TreasureBoxParam::FLAG_MORE_MATERIAL &&
+        IsMaterial(item.mItemId)) {
         rate *= 1.5f;
     }
-    if ((flags & 4) == 4 && IsMoney(item.mItemId)) {
+    if ((flags & db::TreasureBoxParam::FLAG_MORE_MONEY) == db::TreasureBoxParam::FLAG_MORE_MONEY &&
+        IsMoney(item.mItemId)) {
         rate *= 2.0f;
     }
-    if ((flags & 8) == 8 && IsMoney(item.mItemId)) {
+    if ((flags & db::TreasureBoxParam::FLAG_NO_MONEY) == db::TreasureBoxParam::FLAG_NO_MONEY && IsMoney(item.mItemId)) {
         rate = 0.0f;
     }
-    if ((flags & 0x10) == 0x10 && IsItemKind(item.mItemId, 0)) {
+    if ((flags & db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_0) == db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_0 &&
+        IsItemKind(item.mItemId, 0)) {
         rate = 0.0f;
     }
-    if ((flags & 0x20) == 0x20 && db::IsWeaponItemId(item.mItemId)) {
+    if ((flags & db::TreasureBoxParam::FLAG_NO_WEAPON) == db::TreasureBoxParam::FLAG_NO_WEAPON &&
+        db::IsWeaponItemId(item.mItemId)) {
         rate = 0.0f;
     }
-    if ((flags & 0x40) == 0x40 && IsItemKind(item.mItemId, 6)) {
+    if ((flags & db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_6) == db::TreasureBoxParam::FLAG_NO_ITEM_TYPE_6 &&
+        IsItemKind(item.mItemId, 6)) {
         rate = 0.0f;
     }
-    if (gManager2 != 0 && gManager2->GetMode() == 2 && item.mItemId >= 1101 && item.mItemId <= 1104) {
+    if (gManager2 != 0 && gManager2->GetMode() == MP::GAME_MODE_RAID && item.mItemId >= 1101 && item.mItemId <= 1104) {
         rate = 0.0f;
     }
 }
@@ -199,7 +204,7 @@ int db::TreasureBoxParam::CalcPatternIndex(unsigned int flags) const {
         total += item.mRate * rate;
     }
     if (total > 0.0f) {
-        if ((flags & 1) != 1 && total < 100.0f) {
+        if ((flags & db::TreasureBoxParam::FLAG_ALWAYS) != db::TreasureBoxParam::FLAG_ALWAYS && total < 100.0f) {
             total = 100.0f;
         }
         float value = (int)(100.0f * (total * (rand() % 1001 / 1000.0f))) / 100.0f;

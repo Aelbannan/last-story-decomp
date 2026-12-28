@@ -819,7 +819,7 @@ void Manager::SkipSequence() {
     if (sequence != 0) {
         sequence->SkipToEnd();
         Stop(sequence->mId, 0);
-        sequence->SetState(14);
+        sequence->SetState(Sequence::STATE_FINISHED);
         EndMovie();
     }
 }
@@ -832,7 +832,7 @@ void Manager::SetSpeed(float speed) {
 void Manager::AddCommand(int command, int now) {
     if (command == 0 && Config::instance_->mIsDemo != 0 && mSequence != 0 && mSequence->mId == 413) {
         GameTask::instance_->StartFadeColor(-1, 0, 0, 0.0f);
-        mSequence->SetState(11);
+        mSequence->SetState(Sequence::STATE_PAUSE);
         return;
     }
     mCommands.push_back(command);
@@ -2475,7 +2475,7 @@ void Manager::StartMovie() {
     }
     if (mMovie != 0) {
         mMovie->Open();
-        mMovie->mState = 3;
+        mMovie->mState = atn::Video::STATE_START;
     }
     mIsMoviePlaying = 1;
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {

@@ -423,7 +423,7 @@ void Dialog::Update() {
         mButton->FreezeTask();
     }
     if (Config::Order() != 0) {
-        atn::Vector4 uv = Config::Order()->GetKeyInput().GetButtonUv(0);
+        atn::Vector4 uv = Config::Order()->GetKeyInput().GetButtonUv(CharaPadData::ACTION_DECIDE);
         mButton->SetVariableUv("btnUv", uv);
         mButton->SetVariableUv("btnUvMask", uv);
     }

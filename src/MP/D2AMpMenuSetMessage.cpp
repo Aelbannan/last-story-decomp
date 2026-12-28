@@ -444,7 +444,7 @@ void D2AMpMenuSetMessage::UpdateSlots() {
     if (page != before) {
         mScrollTimer = 0.0f;
     }
-    if (Config::instance_->mKeyInput.Press(0x34)) {
+    if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_MESSAGE_LIST)) {
         const atn::net::MessageSlot& slot =
             gNetManager->GetUserData()->mSetting.mMessages[mCursor + gMessagePage * atn::net::UserSetting::PAGE_SIZE];
         PlayMessageVoice(gManager2->GetMessages().Get(slot.mCategory, slot.mIndex));
@@ -472,7 +472,7 @@ void D2AMpMenuSetMessage::UpdateMessages() {
         return;
     }
     if (mCount != 0) {
-        if (Config::instance_->mKeyInput.Press(0x34)) {
+        if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_MESSAGE_LIST)) {
             PlayMessageVoice(gManager2->GetMessages().Get(mCategory, mRows[mCursor]));
         } else if (pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_26) ||
                    pad->Repeat(atn::Pad::PORT_0, atn::Pad::KEY_0)) {

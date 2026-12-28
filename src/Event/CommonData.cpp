@@ -90,20 +90,20 @@ void EffectData::load() {
     if (efp > eff) {
         mEfp = new (MEMORY_TAG_4, "", "", 0) atn::EfpFile;
         mEfp->LoadRequest(name);
-        mType = 1;
+        mType = TYPE_EFP;
     } else if (efp < eff) {
         mEff = new (MEMORY_TAG_4, "", "", 0) atn::EffFile;
         mEff->LoadRequest(name);
-        mType = 2;
+        mType = TYPE_EFF;
     }
 }
 
 void EffectData::release() {
     if (mEfp != 0) {
-        if (mType == 1) {
+        if (mType == TYPE_EFP) {
             mEfp->Destroy();
             delete mEfp;
-        } else if (mType == 2) {
+        } else if (mType == TYPE_EFF) {
             mEff->Destroy();
             delete mEff;
         }
@@ -112,12 +112,12 @@ void EffectData::release() {
 }
 
 int EffectData::check() const {
-    if (mType == 1) {
+    if (mType == TYPE_EFP) {
         if (mEfp->IsLoading() != 0) {
             return 0;
         }
     }
-    if (mType == 2) {
+    if (mType == TYPE_EFF) {
         if (mEff->IsLoading() != 0) {
             return 0;
         }
@@ -202,7 +202,7 @@ bool MovieTask::Query() {
 
 void MovieTask::Draw() {
     if (mSubObj != 0) {
-        if (mSubObj->mState != 0) {
+        if (mSubObj->mState != atn::Video::STATE_CLOSED) {
             mSubObj->DrawRegister();
         }
     } else {

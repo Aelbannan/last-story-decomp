@@ -12,6 +12,7 @@
 #include "atn/File.h"
 #include "atn/Loader.h"
 #include "atn/StringUtil.h"
+#include "db/CharaParam.h"
 #include "db/EquipNames.h"
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
@@ -291,7 +292,7 @@ int CanEquipWeapon(const ArmsParam* weapon, int player, int slot) {
     }
     int result = 0;
     switch (player) {
-    case 0:
+    case db::PLAYER_TYPE_ELZA:
         if (weapon->mUserFlags & 0x8001) {
             if (slot == 0) {
                 if (weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
@@ -307,32 +308,32 @@ int CanEquipWeapon(const ArmsParam* weapon, int player, int slot) {
             }
         }
         break;
-    case 3:
+    case db::PLAYER_TYPE_SEIREN:
         if ((weapon->mUserFlags & 0x80010) && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
-    case 2:
+    case db::PLAYER_TYPE_QUARK:
         if ((weapon->mUserFlags & 0x40001) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
-    case 6:
+    case db::PLAYER_TYPE_JACKAL:
         if ((weapon->mUserFlags & 0x200008) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
-    case 1:
+    case db::PLAYER_TYPE_KANAN:
         if ((weapon->mUserFlags & 0x20002) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
-    case 5:
+    case db::PLAYER_TYPE_MANAMIA:
         if ((weapon->mUserFlags & 0x100004) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }
         break;
-    case 4:
+    case db::PLAYER_TYPE_YURIS:
         if ((weapon->mUserFlags & 0x10002) && slot == 0 && weapon->mCategory != ArmsParam::CATEGORY_CROSSBOW) {
             result = 1;
         }

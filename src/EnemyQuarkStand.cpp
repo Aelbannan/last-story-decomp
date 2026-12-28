@@ -1235,7 +1235,7 @@ void EnemyQuarkStand::UpdateBattleEnd() {
                     help.mReactionIndex = 1;
                     GameUI::instance_->mButtonRHelp = help;
                 }
-                if (Config::instance_->mKeyInput.Press(0)) {
+                if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE)) {
                     player->SetSkill(mHoneSlashSkill);
                     player->SetProgramControl(new (MEMORY_TAG_3, "", "", 0)
                                                   chr::ControlThrustForQuarkStand(player, this, 2));

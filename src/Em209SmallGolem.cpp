@@ -148,7 +148,7 @@ void Em209SmallGolem::LoopExecute() {
             if (GameUI::instance_ != 0) {
                 GameUI::instance_->mButtonRHelp = GameUI::ButtonHelp(6, 20);
             }
-            if (Config::instance_->mKeyInput.Press(2)) {
+            if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_INTERACT)) {
                 StartRevive(player);
                 atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
                 if (GameUI::instance_ != 0) {

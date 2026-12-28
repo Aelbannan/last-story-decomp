@@ -25,10 +25,10 @@ int ActionCameraMode::Notify(Action* action, int mode) {
         int transitionCurve = action->GetParamInt(2);
         Camera* camera = Manager::s_Instance->GetCamera(section->mId);
         camera->SetTransition(transitionType, action->mFadeIn, transitionCurve);
-        if (type != 1) {
+        if (type != TYPE_FIRST_PERSON) {
             Manager::s_Instance->StartFlashEnd();
         }
-        if (type == 0) {
+        if (type == TYPE_TARGET) {
             Actor* actor = sequence->GetActors().Find(action->GetParamInt(3));
             int node = action->GetParamInt(4);
             atn::Vector3 position;
@@ -53,7 +53,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             bool isFading = action->GetFadeIn() > 0;
             camera->SetTargetMode(Camera::Localisation(actor, node, position, 0),
                         Camera::Localisation(targetActor, targetNode, target, 0), noReset == 0, isFading, curve, angle);
-        } else if (type == 1) {
+        } else if (type == TYPE_FIRST_PERSON) {
             Actor* actor = sequence->GetActors().Find(action->GetParamInt(3));
             int node = action->GetParamInt(4);
             atn::Vector3 position;
@@ -81,7 +81,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             if (param10 == 0) {
                 Manager::s_Instance->StartFlash();
             }
-        } else if (type == 2) {
+        } else if (type == TYPE_ZOOM) {
             Actor* actor = sequence->GetActors().Find(action->GetParamInt(3));
             int node = action->GetParamInt(4);
             atn::Vector3 position;
@@ -98,9 +98,9 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             }
             int noReset = action->GetParamInt(10);
             camera->SetZoomMode(Camera::Localisation(actor, node, position, 0), noReset == 0, distance, angle);
-        } else if (type == 3) {
+        } else if (type == TYPE_GAMEPLAY) {
             camera->SetGameplayMode();
-        } else if (type == 4) {
+        } else if (type == TYPE_PATH) {
             Path* path = sequence->GetPaths().Find(action->GetParamInt(3));
             if (path == 0) {
                 break;
@@ -123,7 +123,7 @@ int ActionCameraMode::Notify(Action* action, int mode) {
             int noReset = action->GetParamInt(12);
             camera->SetPathMode(Camera::Localisation(0, 0, atn::constant::VEC3_ZERO, path),
                         Camera::Localisation(actor, node, position, targetPath), curve, noReset == 0, angle);
-        } else if (type == 5) {
+        } else if (type == TYPE_MOVABLE) {
             Path* path = sequence->GetPaths().Find(action->GetParamInt(3));
             if (path == 0) {
                 break;
@@ -157,11 +157,11 @@ int ActionCameraMode::Notify(Action* action, int mode) {
         Camera& camera = Manager::s_Instance->mCameras[section->mId];
         Manager::s_Instance->RemoveTransCurve(camera.mInterpolationCurve);
         int type = action->GetParamInt(0);
-        if (type == 1) {
+        if (type == TYPE_FIRST_PERSON) {
             if (action->GetParamInt(11) == 0) {
                 Manager::s_Instance->EndFlash();
             }
-        } else if (type == 0 || type == 4 || type == 5) {
+        } else if (type == TYPE_TARGET || type == TYPE_PATH || type == TYPE_MOVABLE) {
             Manager::s_Instance->RemoveMoveCurve(camera.mPathCurve);
         }
         break;
@@ -169,19 +169,19 @@ int ActionCameraMode::Notify(Action* action, int mode) {
     case MODE_IMPORT: {
         Sequence* sequence = action->GetSequence();
         int type = action->GetParamInt(0);
-        if (type == 0) {
-            if (sequence->GetActors().Find(action->GetParamInt(3))->mState == 6) {
+        if (type == TYPE_TARGET) {
+            if (sequence->GetActors().Find(action->GetParamInt(3))->mState == Actor::STATE_WORLD) {
                 action->ParamToWorld(5);
             }
-            if (sequence->GetActors().Find(action->GetParamInt(8))->mState == 6) {
+            if (sequence->GetActors().Find(action->GetParamInt(8))->mState == Actor::STATE_WORLD) {
                 action->ParamToWorld(10);
             }
-        } else if (type == 1) {
-            if (sequence->GetActors().Find(action->GetParamInt(3))->mState == 6) {
+        } else if (type == TYPE_FIRST_PERSON) {
+            if (sequence->GetActors().Find(action->GetParamInt(3))->mState == Actor::STATE_WORLD) {
                 action->ParamToWorld(5);
             }
-        } else if (type == 2) {
-            if (sequence->GetActors().Find(action->GetParamInt(3))->mState == 6) {
+        } else if (type == TYPE_ZOOM) {
+            if (sequence->GetActors().Find(action->GetParamInt(3))->mState == Actor::STATE_WORLD) {
                 action->ParamToWorld(5);
             }
         }
@@ -198,13 +198,13 @@ int ActionCameraMode::Update(Action* action) {
     int start = action->mStartFrame;
     int type = action->GetParamInt(0);
     int length;
-    if (type == 0) {
+    if (type == TYPE_TARGET) {
         length = action->mFadeIn;
         if (length <= 0) {
             return 0;
         }
         Manager::s_Instance->mCameras[section->mId].SetPathRate((frame - start) / length);
-    } else if (type == 4) {
+    } else if (type == TYPE_PATH) {
         length = action->mEndFrame - start;
         if (length <= 0) {
             return 0;
@@ -319,7 +319,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
         Manager::s_Instance->StartFlashEnd();
         action->GetSection();
         switch (action->GetParam(0)->GetInt()) {
-        case 1: {
+        case TYPE_BLOOM: {
             int enabled = action->GetParam(1)->GetFlag();
             if (enabled != 0) {
                 atn::RenderConfig::Bloom bloom = atn::RenderConfig::instance_->mBloom;
@@ -344,16 +344,16 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
             }
             break;
         }
-        case 2: {
+        case TYPE_FOG: {
             atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
             SetFog(scene, action);
             MapManager::instance_->ForEachArea(boost::bind(&ActionCameraEffect::SetAreaFog, this, _1, _2), action);
             break;
         }
-        case 3:
+        case TYPE_CAPTURE_FADE:
             action->mWork.mInt = 0;
             break;
-        case 4: {
+        case TYPE_DAMAGE: {
             atn::RenderConfig::DamageEffect param;
             param.mEnabled = 1;
             param.mColor = atn::Color((unsigned int)action->GetParam(1)->GetInt());
@@ -363,7 +363,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
             atn::RenderConfig::instance_->SetDamage(param);
             break;
         }
-        case 5: {
+        case TYPE_RAIN: {
             atn::RenderConfig::Rain param;
             param.mEnabled = action->GetParam(1)->GetInt();
             param.mRate = action->GetParamFloat(2);
@@ -371,7 +371,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
             atn::RenderConfig::instance_->mRain = param;
             break;
         }
-        case 6: {
+        case TYPE_HAZE: {
             atn::RenderConfig::Haze param;
             param.mEnabled = action->GetParam(1)->GetInt();
             param.mWarp = action->GetParamFloat(2);
@@ -404,7 +404,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
             MapManager::instance_->ForEachArea(boost::bind(&ActionCameraEffect::SetAreaHaze, this, _1, _2), &param);
             break;
         }
-        case 7: {
+        case TYPE_COLOR_FADE: {
             action->mWork.mInt = 0;
             unsigned int color = action->GetParam(1)->GetInt();
             Manager::s_Instance->SetFadeColorDepth(-1.0f);
@@ -417,7 +417,7 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
         }
         break;
     case MODE_FADE_OUT:
-        if (action->GetParam(0)->GetInt() == 7) {
+        if (action->GetParam(0)->GetInt() == TYPE_COLOR_FADE) {
             unsigned int color = action->GetParam(1)->GetInt();
             Manager::s_Instance->SetFadeColorDepth(-1.0f);
             Manager::s_Instance->StartFadeColor(action->mFadeOut, color | 0xFF000000, color & 0x00FFFFFF);
@@ -425,16 +425,16 @@ int ActionCameraEffect::Notify(Action* action, int mode) {
         break;
     case MODE_END:
         switch (action->GetParam(0)->GetInt()) {
-        case 0:
+        case TYPE_BLUR:
             Manager::s_Instance->SaveMotionBlur();
             break;
-        case 4: {
+        case TYPE_DAMAGE: {
             atn::RenderConfig::DamageEffect param;
             param.mEnabled = 0;
             atn::RenderConfig::instance_->SetDamage(param);
             break;
         }
-        case 7: {
+        case TYPE_COLOR_FADE: {
             Sequence* sequence = action->GetSequence();
             if (sequence == 0 || (sequence->mId != 3207 &&
                                   (sequence->mId != 4021 || sequence->GetCurrentCut() == 0 ||
@@ -460,7 +460,7 @@ int ActionCameraEffect::Update(Action* action) {
     int start = action->GetStartFrame();
     int end = action->GetEndFrame();
     switch (action->GetParamInt(0)) {
-    case 0: {
+    case TYPE_BLUR: {
         const atn::RenderConfig::MBlur& last = Manager::s_Instance->mLastMotionBlur;
         atn::RenderConfig::MBlur blur;
         blur.mEnabled = action->GetParamInt(1);
@@ -473,7 +473,7 @@ int ActionCameraEffect::Update(Action* action) {
         atn::RenderConfig::instance_->SetMotionBlur(blur);
         break;
     }
-    case 3:
+    case TYPE_CAPTURE_FADE:
         if (action->mWork.mInt == 0) {
             if (fadeIn == 0) {
                 fadeIn = end - start;
@@ -483,7 +483,7 @@ int ActionCameraEffect::Update(Action* action) {
             }
         }
         break;
-    case 4: {
+    case TYPE_DAMAGE: {
         atn::RenderConfig::DamageEffect param;
         param.mEnabled = 1;
         param.mColor = atn::Color((unsigned int)action->GetParamInt(1));
@@ -494,7 +494,7 @@ int ActionCameraEffect::Update(Action* action) {
         atn::RenderConfig::instance_->SetDamage(param);
         break;
     }
-    case 7:
+    case TYPE_COLOR_FADE:
         if (fadeIn >= frame - start || fadeOut >= end - frame) {
             break;
         }

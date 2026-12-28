@@ -572,7 +572,7 @@ void Em201ZanGurgFinal::SelectTarget() {
     if (mSequence == 1) {
         mAIData.mPrevTarget = mAIData.mTarget;
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
-        PlayerTask* member = PlayerManager::instance_->GetPlayerByType(3);
+        PlayerTask* member = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_SEIREN);
         if (player->GetAttractHate() || (mSwordOut != 0 && mSwordState == 3)) {
             mTargetMode = TARGET_MODE_NONE;
             mTarget = player;
@@ -1585,7 +1585,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                 direction.y = 0.0f;
                 direction.Normalize();
                 int guard = chara->GetMagicGuardType(this, skill, hitPosition, direction);
-                if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 3 && chara->IsLiving() &&
+                if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_SEIREN && chara->IsLiving() &&
                     chara->mAIData.mBattleMode != 0 && rand() % 3 == 0) {
                     guard = 2;
                 }
@@ -1665,7 +1665,7 @@ void Em201ZanGurgFinal::UpdateSword() {
                 help.mReactionIndex = 1;
                 GameUI::instance_->mButtonRHelp = help;
             }
-            if (Config::instance_->mKeyInput.Press(2)) {
+            if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_INTERACT)) {
                 if (GameTask::Order()->GetLocalFlag(241) == 0) {
                     GameTask::Order()->SetLocalFlag(241, 1);
                 }

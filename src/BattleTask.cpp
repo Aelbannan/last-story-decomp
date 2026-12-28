@@ -918,21 +918,21 @@ void BattleTask::LoopExecute() {
                 if (Config::Order()->mEnableMorale != 0) {
                     float morale = instance_->mMorale;
                     switch (db::GetPlayerTypeFromCharaId(chara->mCharaId)) {
-                    case 2:
+                    case db::PLAYER_TYPE_QUARK:
                         if (chara->GetAIData()->mHoldBack) {
                             hasMorale = morale >= 100.0f;
                         } else {
                             hasMorale = morale >= 50.0f;
                         }
                         break;
-                    case 3:
+                    case db::PLAYER_TYPE_SEIREN:
                         if (chara->GetAIData()->mHoldBack) {
                             hasMorale = morale >= 50.0f;
                         } else {
                             hasMorale = morale >= 10.0f;
                         }
                         break;
-                    case 6:
+                    case db::PLAYER_TYPE_JACKAL:
                         hasTarget = false;
                         if (chara->GetAIData()->mHoldBack) {
                             hasMorale = morale >= 80.0f;
@@ -4318,7 +4318,7 @@ void BattleTask::PlayVanishEfp(const atn::ModelBase* model) {
 // 0x80105C9C
 void BattleTask::PlayAttractHateChargeEfp(const CharaTask* chara, const atn::ModelBase* model) {
     atn::eff::nbEffGroup(chara, 3);
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
+    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mAttractHateChargeEfp2, model, 1.0f);
     } else {
         atn::EffectManager::instance_->PlayEfp(mAttractHateChargeEfp, model, 1.0f);
@@ -4328,7 +4328,7 @@ void BattleTask::PlayAttractHateChargeEfp(const CharaTask* chara, const atn::Mod
 // 0x80105DCC
 void BattleTask::PlayAttractHateStartEfp(const CharaTask* chara, const atn::ModelBase* model, int no) {
     atn::eff::nbEffGroup(chara, 4);
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
+    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mAttractHateStartEfp2, model, 1.0f);
     } else {
         atn::EffectManager::instance_->PlayEfp(mAttractHateStartEfp[MIN(MAX(no, 0), sizeof(mAttractHateStartEfp) / sizeof(mAttractHateStartEfp[0]))], model, 1.0f);
@@ -4343,7 +4343,7 @@ void BattleTask::StopAttractHateStartEfp(const CharaTask* chara) {
 // 0x80105F4C
 void BattleTask::PlayAttractHateEfp(const CharaTask* chara, const atn::ModelBase* model) {
     atn::eff::nbEffGroup(chara, 3);
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
+    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mAttractHateEfp2, model, 1.0f);
     } else {
         atn::EffectManager::instance_->PlayEfp(mAttractHateEfp, model, 1.0f);
@@ -4358,7 +4358,7 @@ void BattleTask::StopAttractHateEfp(const CharaTask* chara) {
 // 0x8010608C
 void BattleTask::PlayAttractHateEndEfp(const CharaTask* chara, const atn::ModelBase* model) {
     atn::eff::nbEffGroup(chara, 3);
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
+    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mAttractHateEndEfp2, model, 1.0f);
     } else {
         atn::EffectManager::instance_->PlayEfp(mAttractHateEndEfp, model, 1.0f);
@@ -4369,7 +4369,7 @@ void BattleTask::PlayAttractHateEndEfp(const CharaTask* chara, const atn::ModelB
 void BattleTask::PlayExplosionLevelEfp(const CharaTask* chara, const atn::ModelBase* model, int level) {
     atn::eff::nbEffGroup(chara, 30);
     atn::EffectManager::instance_->mDirector.mUnk78 = 1;
-    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == 2) {
+    if (db::GetPlayerTypeFromCharaId(chara->mCharaId) == db::PLAYER_TYPE_QUARK) {
         atn::EffectManager::instance_->PlayEfp(mExplosionLevelEfp2[level], model, 0, atn::constant::VEC3_ZERO, atn::constant::VEC3_ZERO, 1.0f,
                                                atn::Color(1.0f, 0.0f, 0.0f, 1.0f), -1, -1, 1);
     } else {
@@ -4844,7 +4844,7 @@ int BattleTask::HateStruct::CalcHate(int index) const {
             hate += mSkillHate[index];
         }
         if (target->mType == CharaTask::TYPE_PLAYER && gManager2 == 0 &&
-            db::GetPlayerTypeFromCharaId(target->mCharaId) != 2) {
+            db::GetPlayerTypeFromCharaId(target->mCharaId) != db::PLAYER_TYPE_QUARK) {
             hate = MAX(hate - config->mPlayerMinusHate, 0);
         }
         hate = MAX(hate + target->mStatus.CalcBuffSPTotal(51, -1), 0);
@@ -6028,7 +6028,8 @@ float BattleTask::CalcChantSpeed(const CharaTask* chara, float speed) {
         if ((GameTask::instance_ != 0 && !GameTask::instance_->fn_803761BC()) ||
             (PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() != 0 &&
              (PlayerManager::instance_->GetCharaTop()->mAttractHate ||
-              PlayerManager::instance_->GetCharaTop() != PlayerManager::instance_->GetPlayerByType(0)))) {
+              PlayerManager::instance_->GetCharaTop() !=
+              PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_ELZA)))) {
             speed *= 2.0f;
         }
         if (chara->mType == CharaTask::TYPE_PLAYER && gManager2 != 0) {

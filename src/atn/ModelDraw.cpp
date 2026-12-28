@@ -481,9 +481,9 @@ void SetShadowMaterial(const MeshChunk* mesh, const Material* material, const Sh
         device->SetRenderState(STATE_TYPE_ALPHA_FUNC, GX_GREATER);
         device->SetRenderState(STATE_TYPE_ALPHA_REF, 0x40);
         device->ApplyRenderStates();
-        const MaterialTexture* texture = material->GetTextureByType(3);
+        const MaterialTexture* texture = material->GetTextureByType(TEXTURE_TYPE_ALPHA1);
         if (texture == 0) {
-            texture = material->GetTextureByType(0);
+            texture = material->GetTextureByType(TEXTURE_TYPE_COLOR1);
         }
         device->SetTexture(0, texture->mTexture);
         Matrix3x4 matrix;

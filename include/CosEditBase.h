@@ -32,6 +32,12 @@ struct CostumeEditInfo;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class CosEditBase : public NewCampPartsBase {
 public:
+    // Values of mShowState. Names descriptive.
+    enum {
+        SHOW_ON = 0,
+        SHOW_OFF = 1,
+        SHOW_WAIT = 2  // shown after mShowWaitFrame
+    };
     // sizeof 0x48. The type name is descriptive.
     struct ListLayout {
         ListLayout() : mBase(0), mScrollBar(0), mPart(-1), mMotion(-1), mLineNum(13) {}

@@ -26,6 +26,12 @@ class D3AnimeInstance;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class NewCampPartsMapSelect : public NewCampPartsBase {
 public:
+    // Values of mPlaceStep. Names descriptive.
+    enum { PLACE_STEP_NONE = 0, PLACE_STEP_MAKE = 1, PLACE_STEP_DONE = 2 };
+    // Numbers of the ways between the boards behind AREA_MAP_ID. Names from the labels of mEffectRot in the debug menu.
+    enum { WAY_RURI_TO_VOLNO = 0, WAY_VOLNO_TO_RURI = 1, WAY_VOLNO_TO_GURG = 2, WAY_GURG_TO_VOLNO = 3 };
+    // Values of mBoard, mNextBoard and MapParam::mBoard. Names from sBoardNames, the words of the csv file.
+    enum { BOARD_MAIN = 0, BOARD_VOLNO = 1, BOARD_GURG = 2 };
     enum State {
         STATE_NORMAL = 0,         // the cursor moves (0x8051FD24)
         STATE_SELECT_MEMBER = 1,  // SelectMember is open
@@ -82,6 +88,12 @@ public:
 
     // One place that is shown, sizeof 0x1C. The type name is descriptive.
     struct Place {
+        // Values of mState. Names descriptive.
+        enum {
+            STATE_HIDDEN = 0,
+            STATE_SHOWN = 1,
+            STATE_OPEN = 2     // can be entered
+        };
         Place() : mParam(0) {}
 
         MapParam* mParam;  // +0x00, element of mMapParams

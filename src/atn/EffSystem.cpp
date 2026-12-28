@@ -116,7 +116,7 @@ inline int GetColorCurves(const EffectSub* sub, int index) {
 }
 
 inline bool IsGroup(const EfpInstance* efp, const void* key, int group) {
-    return efp->mKey == key && (efp->mGroup == group || group == -2);
+    return efp->mKey == key && (efp->mGroup == group || group == GROUP_ANY);
 }
 
 int IsDrawn(const Emitter* emitter, int drawGroup);  // 0x8022D328, name descriptive
@@ -1622,7 +1622,7 @@ int NB_EFF_DIRECTOR::GroupCheck(const void* key, int group) const {
     }
     for (const Emitter* emitter = GetFirstEmitter(); emitter != 0;
          emitter = static_cast<const Emitter*>(emitter->mNext)) {
-        if (emitter->mKey == key && (emitter->mGroup == group || group == -2)) {
+        if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             return 1;
         }
     }
@@ -1637,7 +1637,7 @@ int NB_EFF_DIRECTOR::SkipGroup(const void* key, int group, int num) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        if (emitter->mKey == key && (emitter->mGroup == group || group == -2)) {
+        if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             SkipSteps(emitter, num);
         }
         emitter = next;
@@ -1657,7 +1657,7 @@ int NB_EFF_DIRECTOR::GroupClear(const void* key, int group, int stop) {
     Emitter* emitter = GetFirstEmitter();
     while (emitter != 0) {
         Emitter* next = static_cast<Emitter*>(emitter->mNext);
-        if (emitter->mKey == key && (emitter->mGroup == group || group == -2)) {
+        if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             if (stop == 0) {
                 Emitter::Kill(emitter);
             } else {
@@ -1669,7 +1669,7 @@ int NB_EFF_DIRECTOR::GroupClear(const void* key, int group, int stop) {
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mKey == key && (group == efp->mGroup || group == -2)) {
+        if (efp->mKey == key && (group == efp->mGroup || group == GROUP_ANY)) {
             if (stop == 0) {
                 efp->Clear();
             } else {
@@ -1729,13 +1729,13 @@ int NB_EFF_DIRECTOR::GroupSetFlag(const void* key, int group, unsigned int flags
         return 0;
     }
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mKey == key && (emitter->mGroup == group || group == -2)) {
+        if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mFlags |= flags;
         }
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mKey == key && (group == efp->mGroup || group == -2)) {
+        if (efp->mKey == key && (group == efp->mGroup || group == GROUP_ANY)) {
             efp->mFlags |= flags;
         }
     }
@@ -1748,13 +1748,13 @@ int NB_EFF_DIRECTOR::GroupClrFlag(const void* key, int group, unsigned int flags
         return 0;
     }
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mKey == key && (emitter->mGroup == group || group == -2)) {
+        if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mFlags &= ~flags;
         }
     }
     for (int i = 0; i < mEfpNum; i++) {
         EfpInstance* efp = &mEfps[i];
-        if (efp->mKey == key && (group == efp->mGroup || group == -2)) {
+        if (efp->mKey == key && (group == efp->mGroup || group == GROUP_ANY)) {
             efp->mFlags &= ~flags;
         }
     }
@@ -1764,7 +1764,7 @@ int NB_EFF_DIRECTOR::GroupClrFlag(const void* key, int group, unsigned int flags
 // 0x80233158
 void NB_EFF_DIRECTOR::GroupSetColor(const void* key, int group, const Color& color) {
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mKey == key && (emitter->mGroup == group || group == -2)) {
+        if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mColor = color;
         }
     }
@@ -1773,7 +1773,7 @@ void NB_EFF_DIRECTOR::GroupSetColor(const void* key, int group, const Color& col
 // 0x802331B0
 void NB_EFF_DIRECTOR::GroupSetSpeed(const void* key, int group, const Vector3& speed) {
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mKey == key && (emitter->mGroup == group || group == -2)) {
+        if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mSpeed = speed;
         }
     }
@@ -1789,7 +1789,7 @@ void NB_EFF_DIRECTOR::GroupSetSpeed(const void* key, int group, const Vector3& s
 // 0x80233260
 void NB_EFF_DIRECTOR::GroupSetStepScale(const void* key, int group, float scale) {
     for (Emitter* emitter = GetFirstEmitter(); emitter != 0; emitter = static_cast<Emitter*>(emitter->mNext)) {
-        if (emitter->mKey == key && (emitter->mGroup == group || group == -2)) {
+        if (emitter->mKey == key && (emitter->mGroup == group || group == GROUP_ANY)) {
             emitter->mStepScale = scale;
         }
     }

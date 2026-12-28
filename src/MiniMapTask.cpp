@@ -89,10 +89,10 @@ void SetMaterialAlpha(atn::ModelBase& model, const char* name, float alpha) {
         color.a = alpha;
         material->SetMatColor(color);
         if (alpha < 0.99f) {
-            material->SetPixelMode(3);
+            material->SetPixelMode(atn::Material::MODE_SEMI);
             model.SetAttribute(0x10);
         } else {
-            material->SetPixelMode(1);
+            material->SetPixelMode(atn::Material::MODE_OPACITY);
         }
     }
 }
@@ -506,7 +506,7 @@ void MiniMapTask::RenderWholeMap(atn::RenderManager* manager) {
         atn::Color color(material->GetMatColor());
         color.a *= 0.6f;
         material->SetMatColor(color);
-        material->SetPixelMode(5);
+        material->SetPixelMode(atn::Material::MODE_SEMI_Z);
     }
     mModel.SetMaterialVisible("m_house_alpha", 0);
     mModel.SetMaterialVisible("m_line_alpha", 0);
@@ -529,7 +529,7 @@ void MiniMapTask::RenderWholeMap(atn::RenderManager* manager) {
         atn::Color color(material->GetMatColor());
         color.a = 1.0f;
         material->SetMatColor(color);
-        material->SetPixelMode(1);
+        material->SetPixelMode(atn::Material::MODE_OPACITY);
         mModel.SetMaterialVisibleCrc(material->GetNameCrc(), 1);
     }
     atn::GraphicsDevice::Order()->ResetViewport();

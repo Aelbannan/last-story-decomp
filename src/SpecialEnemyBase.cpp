@@ -135,7 +135,7 @@ void SpecialEnemyBase::UpdateAutoMove() {
         } else {
             rotation = mRotation;
         }
-        if ((mAIData.mPick.mFlags & 1) == 1) {
+        if ((mAIData.mPick.mFlags & PickData::FLAG_SLOW_WALK) == PickData::FLAG_SLOW_WALK) {
             speed *= 0.3f;
         }
         if (mPathPoints.size() >= 2 && IsOnPath()) {

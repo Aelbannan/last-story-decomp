@@ -26,6 +26,37 @@ struct PlayerPriority;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class CosEditProtector : public CosEditBase {
 public:
+    // Values of mArmorSort and mWeaponSort. Names descriptive.
+    enum { SORT_VALUE = 0, SORT_NAME = 1 };
+    // Values of mNakedCursor. Names descriptive: the armor that is hidden.
+    enum { HIDE_UPPER = 0, HIDE_LOWER = 1, HIDE_BOTH = 2, HIDE_NONE = 3 };
+    // Values of mBestCursor. Names descriptive.
+    enum { BEST_ALL = 0, BEST_ONE = 1 };
+    // Values of mSelectCursor. Names descriptive.
+    enum { SELECT_WEAPON = 0, SELECT_WEAPON_2 = 1, SELECT_UPPER = 2, SELECT_LOWER = 3, SELECT_BEST = 4 };
+    // Values of mBoardKind and mLastBoardKind. Names descriptive.
+    enum {
+        BOARD_SELECT = 0, BOARD_LIST = 1, BOARD_ARMOR = 2, BOARD_WEAPON = 3, BOARD_COLOR_MENU = 4, BOARD_COLOR_SETS = 5,
+        BOARD_PARTS = 6, BOARD_COLOR = 7, BOARD_EFFECT = 8
+    };
+    // Values of mState. Names descriptive, after the function that LoopExecute calls.
+    enum {
+        STATE_SELECT = 0,
+        STATE_CLOSE = 1,
+        STATE_ARMOR = 2,
+        STATE_WEAPON = 3,
+        STATE_COLOR_MENU = 4,
+        STATE_PALETTE = 5,
+        STATE_COLOR_LOAD = 6,  // takes a saved set of colors
+        STATE_COLOR_SAVE = 7,
+        STATE_COLOR = 8,
+        STATE_EFFECT = 9,
+        STATE_PARTS = 10,
+        STATE_BEST_MENU = 11,
+        STATE_BEST = 12,       // best equipment for one
+        STATE_BEST_ALL = 13,   // for everybody
+        STATE_HIDE_ARMOR = 14
+    };
     // One line of the list of armor, sizeof 0x18, constructor 0x801D8C90. The names are descriptive.
     struct ArmorItem {
         ArmorItem() : mArmor(0), mNumber(-1), mCharaId(-1), mCanEquip(0) {}

@@ -44,7 +44,19 @@ static const char* const PARAM_NAMES[] = {
     "RegColor1", "RegColor2", "RegColor3", "Animation", "Shadow",   "SortPriority", 0,
 };
 
+// Numbers in PARAM_NAMES, named after its texts.
+enum {
+    PARAM_NAME = 0, PARAM_SHADER = 1, PARAM_MAT_COLOR = 2, PARAM_AMB_COLOR = 3, PARAM_MAT_SRC = 4, PARAM_SPEC_SRC = 5,
+    PARAM_AMB_SRC = 6, PARAM_SPEC_COLOR = 7, PARAM_SPEC_POWER = 8, PARAM_FOG = 9, PARAM_CULLING = 10,
+    PARAM_SHADOW_GEN = 11, PARAM_SHADOW_RE = 12, PARAM_PE = 13, PARAM_LIGHTING = 14, PARAM_BRIGHTNESS = 15,
+    PARAM_REG_COLOR1 = 16, PARAM_REG_COLOR2 = 17, PARAM_REG_COLOR3 = 18, PARAM_ANIMATION = 19, PARAM_SHADOW = 20,
+    PARAM_SORT_PRIORITY = 21
+};
+
 static const char* const COLOR_SOURCE_NAMES[] = {"VtxColor", "Material"};
+
+// Numbers in COLOR_SOURCE_NAMES, named after its texts.
+enum { COLOR_SOURCE_VTX_COLOR = 0, COLOR_SOURCE_MATERIAL = 1 };
 
 static const char* MODE_NAMES[] = {
     "Custom",      "Opacity",             "OpacityNoZ", "Semi",     "SemiZPrePass", "SemiZ",
@@ -382,7 +394,7 @@ Material::Material(Shader* shader)
       mMatColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mAmbColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))),
       mSpecColor(ToGXColor(Color(1.0f, 1.0f, 1.0f, 1.0f))), mSpecPower(0.0f), mBrightness(0),
       mReflectivity(0), mUnk40(0), mSortPriority(0), mFlags(0), mPass(0), mTextureNum(0), mAnimationNum(0),
-      mLighting(-1), mMode(0), mMatSrc(0), mSpecSrc(0), mAmbSrc(0), mSpecAmbSrc(0) {
+      mLighting(-1), mMode(MODE_CUSTOM), mMatSrc(0), mSpecSrc(0), mAmbSrc(0), mSpecAmbSrc(0) {
     for (int i = 0; i < 3; i++) {
         mRegColor[i].r = mMatColor.r;
         mRegColor[i].g = mMatColor.g;
@@ -435,7 +447,7 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                 textures.push_back(texture);
             } else {
                 switch (param) {
-                    case 0:
+                    case PARAM_NAME:
                         if (p[length + 1] == '\n' || p[length + 1] == '\r') {
                             strcpy(name, "");
                         } else {
@@ -446,7 +458,7 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                             mNameCrc = crc32(name);
                         }
                         break;
-                    case 1:
+                    case PARAM_SHADER:
                         if (p[length + 1] == '\n' || p[length + 1] == '\r') {
                             strcpy(shader, "");
                         } else {
@@ -457,42 +469,42 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                             mShaderCrc = crc32(shader);
                         }
                         break;
-                    case 4: {
+                    case PARAM_MAT_SRC: {
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
-                        if (source == 0) {
-                            mMatSrc = 1;
-                        } else if (source == 1) {
-                            mMatSrc = 0;
+                        if (source == COLOR_SOURCE_VTX_COLOR) {
+                            mMatSrc = GX_SRC_VTX;
+                        } else if (source == COLOR_SOURCE_MATERIAL) {
+                            mMatSrc = GX_SRC_REG;
                         }
                         break;
                     }
-                    case 5: {
+                    case PARAM_SPEC_SRC: {
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
-                        if (source == 0) {
-                            mSpecSrc = 1;
-                        } else if (source == 1) {
-                            mSpecSrc = 0;
+                        if (source == COLOR_SOURCE_VTX_COLOR) {
+                            mSpecSrc = GX_SRC_VTX;
+                        } else if (source == COLOR_SOURCE_MATERIAL) {
+                            mSpecSrc = GX_SRC_REG;
                         }
                         break;
                     }
-                    case 6: {
+                    case PARAM_AMB_SRC: {
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         int source = FindName(COLOR_SOURCE_NAMES, p, length);
-                        if (source == 0) {
-                            mAmbSrc = 1;
-                            mSpecAmbSrc = 1;
-                        } else if (source == 1) {
-                            mAmbSrc = 0;
-                            mSpecAmbSrc = 0;
+                        if (source == COLOR_SOURCE_VTX_COLOR) {
+                            mAmbSrc = GX_SRC_VTX;
+                            mSpecAmbSrc = GX_SRC_VTX;
+                        } else if (source == COLOR_SOURCE_MATERIAL) {
+                            mAmbSrc = GX_SRC_REG;
+                            mSpecAmbSrc = GX_SRC_REG;
                         }
                         break;
                     }
-                    case 2:
+                    case PARAM_MAT_COLOR:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         mMatColor.r = 255.0f * atof(p);
@@ -506,7 +518,7 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                         p = FindToken(p, SEPARATORS, &length);
                         mMatColor.a = 255.0f * atof(p);
                         break;
-                    case 3:
+                    case PARAM_AMB_COLOR:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         mAmbColor.r = 255.0f * atof(p);
@@ -517,7 +529,7 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                         p = FindToken(p, SEPARATORS, &length);
                         mAmbColor.b = 255.0f * atof(p);
                         break;
-                    case 7:
+                    case PARAM_SPEC_COLOR:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         mSpecColor.r = 255.0f * atof(p);
@@ -528,10 +540,10 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                         p = FindToken(p, SEPARATORS, &length);
                         mSpecColor.b = 255.0f * atof(p);
                         break;
-                    case 16:
-                    case 17:
-                    case 18: {
-                        RegColorNo index = (RegColorNo)(param - 16);
+                    case PARAM_REG_COLOR1:
+                    case PARAM_REG_COLOR2:
+                    case PARAM_REG_COLOR3: {
+                        RegColorNo index = (RegColorNo)(param - PARAM_REG_COLOR1);
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         mRegColor[index].r = 255.0f * atof(p);
@@ -543,7 +555,7 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                         mRegColor[index].b = 255.0f * atof(p);
                         break;
                     }
-                    case 19: {
+                    case PARAM_ANIMATION: {
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         MaterialAnimation animation;
@@ -607,56 +619,56 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                         animations.push_back(animation);
                         break;
                     }
-                    case 8:
+                    case PARAM_SPEC_POWER:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         mSpecPower = atof(p);
                         break;
-                    case 15: {
+                    case PARAM_BRIGHTNESS: {
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         float brightness = atof(p);
-                        mBrightness = 0;
+                        mBrightness = GX_CS_SCALE_1;
                         if (brightness < 1.0f) {
-                            mBrightness = 3;
+                            mBrightness = GX_CS_DIVIDE_2;
                         } else if (brightness > 1.0f) {
                             if (brightness < 4.0f) {
-                                mBrightness = 1;
+                                mBrightness = GX_CS_SCALE_2;
                             } else {
-                                mBrightness = 2;
+                                mBrightness = GX_CS_SCALE_4;
                             }
                         }
                         break;
                     }
-                    case 9:
+                    case PARAM_FOG:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         mState.mFog = std::string("ON") == std::string(p, length);
                         break;
-                    case 10:
+                    case PARAM_CULLING:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         SetCullBack(std::string("front") == std::string(p, length));
                         break;
-                    case 11:
+                    case PARAM_SHADOW_GEN:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         break;
-                    case 12:
+                    case PARAM_SHADOW_RE:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         break;
-                    case 13: {
+                    case PARAM_PE: {
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         int mode = FindName(MODE_NAMES, p, length);
-                        if (mode == 4 || mode == 7) {
-                            mFlags |= 2;
+                        if (mode == MODE_SEMI_Z_PRE_PASS || mode == MODE_SEMI_PICK_OUT_Z_PRE_PASS) {
+                            mFlags |= FLAG_Z_PRE_PASS;
                         }
                         if (mode == -1) {
                             char modeName[256];
                             char message[256];
-                            mode = 1;
+                            mode = MODE_OPACITY;
                             // BUG: no 0 is written behind the name.
                             memcpy(modeName, p, length);
                             sprintf(message, "Unknown PE mode '%s' in '%s'\n", modeName, file);
@@ -667,21 +679,21 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
                         SetPixelMode(mMode);
                         break;
                     }
-                    case 14: {
+                    case PARAM_LIGHTING: {
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         std::string lighting(p, length);
                         mLighting = lighting == "OFF" ? LIGHTING_OFF : lighting == "ON" ? LIGHTING_ON : LIGHTING_SPECULAR;
                         break;
                     }
-                    case 20:
+                    case PARAM_SHADOW:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         if (std::string("Project") == std::string(p, length)) {
-                            mFlags |= 1;
+                            mFlags |= FLAG_PROJECT_SHADOW;
                         }
                         break;
-                    case 21:
+                    case PARAM_SORT_PRIORITY:
                         p += length;
                         p = FindToken(p, SEPARATORS, &length);
                         mSortPriority = atoi(p);
@@ -711,69 +723,69 @@ const char* Material::ReadText(const char* file, const char* text, int size) {
 
 void Material::SetPixelMode(int mode) {
     switch (mode) {
-        case 0:
+        case MODE_CUSTOM:
             break;
-        case 1:
+        case MODE_OPACITY:
             mState.mAlphaTest = 0;
             mState.mBlend = 0;
             SetDepth(1, 2, 1);
             break;
-        case 2:
+        case MODE_OPACITY_NO_Z:
             mState.mAlphaTest = 0;
             mState.mBlend = 0;
             SetDepth(1, 2, 0);
             break;
-        case 3:
+        case MODE_SEMI:
             mState.mAlphaTest = 0;
             SetBlend(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
             SetDepth(1, 2, 0);
             break;
-        case 4:
+        case MODE_SEMI_Z_PRE_PASS:
             mState.mAlphaTest = 0;
             SetBlend(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
             SetDepth(1, 3, 0);
             break;
-        case 5:
+        case MODE_SEMI_Z:
             mState.mAlphaTest = 0;
             SetBlend(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
             SetDepth(1, 2, 1);
             break;
-        case 6:
+        case MODE_SEMI_PICK_OUT:
             SetAlphaTest(GX_GREATER, 0);
             SetBlend(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
             SetDepth(1, 2, 0);
             break;
-        case 7:
+        case MODE_SEMI_PICK_OUT_Z_PRE_PASS:
             SetAlphaTest(GX_GREATER, 0);
             SetBlend(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
             SetDepth(1, 3, 0);
             break;
-        case 8:
+        case MODE_PICK_OUT:
             mState.mBlend = 0;
             SetAlphaTest(GX_GREATER, 128);
             SetDepth(1, 2, 1);
             break;
-        case 13:
+        case MODE_ADD:
             mState.mAlphaTest = 0;
             SetBlend(GX_BL_SRCALPHA, GX_BL_ONE);
             SetDepth(1, 2, 0);
             break;
-        case 9:
+        case MODE_MULTIPLY:
             mState.mAlphaTest = 0;
             SetBlend(GX_BL_ZERO, GX_BL_SRCCLR);
             SetDepth(1, 2, 0);
             break;
-        case 10:
+        case MODE_SCREEN:
             mState.mAlphaTest = 0;
             SetBlend(9, GX_BL_ONE);  // 9 does not fit into the field, 1 (GX_BL_ONE) is left
             SetDepth(1, 2, 0);
             break;
-        case 11:
+        case MODE_SUBTRACT:
             mState.mAlphaTest = 0;
             SetBlend(GX_BL_ZERO, GX_BL_INVSRCALPHA);
             SetDepth(1, 2, 0);
             break;
-        case 12:
+        case MODE_SUBTRACT2:
             mState.mAlphaTest = 0;
             SetBlend(GX_BL_ZERO, GX_BL_INVSRCCLR);
             SetDepth(1, 2, 0);
@@ -946,7 +958,7 @@ void Material::CopyParams(const Material* other) {
     mFlags = other->mFlags;
     mPass = other->mPass;
     mSortPriority = other->mSortPriority;
-    if (mMode == 0) {
+    if (mMode == MODE_CUSTOM) {
         InitFromChunk(mShader->mChunk);
     }
 }
@@ -979,31 +991,31 @@ void Material::LoadTextures(const std::string& path, const boost::function<Textu
 }
 
 void Material::AddShaderSuffix(char* shader) {
-    if (FindTexture(5) != 0) {
+    if (FindTexture(TEXTURE_TYPE_SPEC1) != 0) {
         strcat(shader, "_Spec");
     }
-    if (FindTexture(1) != 0) {
+    if (FindTexture(TEXTURE_TYPE_COLOR2) != 0) {
         strcat(shader, "_MT");
     }
-    if (FindTexture(10) != 0) {
+    if (FindTexture(TEXTURE_TYPE_AMBIENT_MAP1) != 0) {
         strcat(shader, "_AMB");
     }
-    if (FindTexture(3) != 0) {
+    if (FindTexture(TEXTURE_TYPE_ALPHA1) != 0) {
         strcat(shader, "_Alpha");
     }
-    if (FindTexture(11) != 0) {
+    if (FindTexture(TEXTURE_TYPE_LIGHT_MAP1) != 0) {
         strcat(shader, "_LM");
     }
-    if (FindTexture(12) != 0) {
+    if (FindTexture(TEXTURE_TYPE_ENVIRONMENT1) != 0) {
         strcat(shader, "_RF");
     }
-    if (FindTexture(13) != 0) {
+    if (FindTexture(TEXTURE_TYPE_LIGHT_SURROUND1) != 0) {
         strcat(shader, "_LS");
     }
-    if (FindTexture(20) != 0) {
+    if (FindTexture(TEXTURE_TYPE_REFLECT1) != 0) {
         strcat(shader, "_RFX");
     }
-    if (FindTexture(21) != 0) {
+    if (FindTexture(TEXTURE_TYPE_FRAME_BUFFER1) != 0) {
         strcat(shader, "_FB");
     }
     if (gShaderManager->FindShaderLod(shader) == 0) {
@@ -1014,7 +1026,7 @@ void Material::AddShaderSuffix(char* shader) {
     }
     mShaderCrc = crc32(shader);
     if (RenderConfig::instance_->mSimpleShaders != 0) {
-        if (FindTexture(0) != 0) {
+        if (FindTexture(TEXTURE_TYPE_COLOR1) != 0) {
             mShaderCrc = crc32("default");
         } else {
             mShaderCrc = crc32("color");
@@ -1077,31 +1089,31 @@ void Material::UpdateTextures() {
 
 const char* Material::GetSystemTextureFile(int type) {
     switch (type) {
-        case 6:
+        case TEXTURE_TYPE_SPEC_PROJ1:
             return "data/texture/specular.texture";
-        case 7:
+        case TEXTURE_TYPE_DIFFUSE_PROJ1:
             return "data/texture/diffuse.texture";
-        case 10:
+        case TEXTURE_TYPE_AMBIENT_MAP1:
             return "data/texture/sys_white.texture";
-        case 12:
+        case TEXTURE_TYPE_ENVIRONMENT1:
             return "data/texture/sys_white.texture";
-        case 13:
+        case TEXTURE_TYPE_LIGHT_SURROUND1:
             return "data/texture/lightsurround.texture";
-        case 14:
+        case TEXTURE_TYPE_LIGHT_SURROUND2:
             return "data/texture/lightsurround2.texture";
-        case 15:
-        case 16:
+        case TEXTURE_TYPE_WATER_PROJ1:
+        case TEXTURE_TYPE_WATER_PROJ2:
             return "data/texture/waterproj.texture";
-        case 8:
-        case 9:
-        case 17:
-        case 18:
+        case TEXTURE_TYPE_EMBOSS1:
+        case TEXTURE_TYPE_EMBOSS2:
+        case TEXTURE_TYPE_WATER_EMBOSS1:
+        case TEXTURE_TYPE_WATER_EMBOSS2:
             return "data/texture/wateremboss.texture";
-        case 19:
+        case TEXTURE_TYPE_SLIME_EDGE1:
             return "data/texture/slime_edge.texture";
-        case 20:
-        case 21:
-        case 22:
+        case TEXTURE_TYPE_REFLECT1:
+        case TEXTURE_TYPE_FRAME_BUFFER1:
+        case TEXTURE_TYPE_OUTLINE_MASK1:
             return "data/texture/sys_white.texture";
     }
     return 0;
@@ -1110,15 +1122,15 @@ const char* Material::GetSystemTextureFile(int type) {
 void Material::UpdatePass() {
     int pass = 0;
     if (mState.mBlend) {
-        pass |= 2;
+        pass |= PASS_TRANSPARENT;
     } else {
-        pass |= 1;
+        pass |= PASS_OPAQUE;
     }
-    if (FindTexture(21) != 0) {
-        pass |= 4;
+    if (FindTexture(TEXTURE_TYPE_FRAME_BUFFER1) != 0) {
+        pass |= PASS_FRAME_BUFFER;
     }
-    if (FindTexture(20) != 0) {
-        pass |= 8;
+    if (FindTexture(TEXTURE_TYPE_REFLECT1) != 0) {
+        pass |= PASS_REFLECT;
     }
     mPass = pass;
 }

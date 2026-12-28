@@ -37,6 +37,11 @@ class EffectManagerCallback {
 public:
     // sizeof 0x64.
     struct Param {
+        // Values of mType. Names descriptive.
+        enum {
+            TYPE_PLAY = 0,  // PlayEx
+            TYPE_STOP = 1   // effects are ended
+        };
         Param() {}
 
         int mType;            // +0x00, 0: PlayEx, 1: effects are ended
@@ -52,7 +57,7 @@ public:
         unsigned int mLife;   // +0x44
         unsigned int mNumber;  // +0x48, result of PlayEx
         const void* mKey;     // +0x4C
-        int mGroup;           // +0x50, -2: any
+        int mGroup;           // +0x50, eff::GROUP_ANY: any
         int mInfoFlags;       // +0x54, EffectManager::mInfoFlags
         unsigned int mInfoId;  // +0x58, result of 0x802346B4
         int mStop;            // +0x5C

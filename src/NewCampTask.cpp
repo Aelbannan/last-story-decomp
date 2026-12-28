@@ -82,7 +82,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
       mCameraAnime(0),
       mCameraFrame(0.0f),
       mCameraStep(3.0f),
-      mPage(0),
+      mPage(PAGE_TOP),
       mCurrentParts(0),
       mLastParts(0),
       mIsCameraMove(0),
@@ -173,7 +173,7 @@ bool NewCampTask::Query() {
             mPartsGmk->SetTaskPause(0);
             mPartsHint->SetMap(mMap);
             mPartsHint->SetTaskPause(0);
-            ChangePage(0);
+            ChangePage(PAGE_TOP);
             atn::RenderConfig::Order()->GetGamma().mEnabled = 0;
             mMenuBackup.Save();
             atn::RenderConfig::Order()->ResetEffects();
@@ -256,40 +256,41 @@ void NewCampTask::LoopExecute() {
         isActive = 0;
     }
     if (isActive && mIsCameraMove == 0) {
-        if (mPage != 0) {
+        if (mPage != PAGE_TOP) {
             mPartsTop->SetLayoutVisible(0);
         }
         switch (mPage) {
-            case 0:
+            case PAGE_TOP:
                 mPartsTop->ExecutePage();
                 if (mIsLastPartsHidden == 0 && mLastParts != 0 && mLastParts != mPartsTop) {
                     mLastParts->SetLayoutVisible(0);
                 }
                 mIsLastPartsHidden = 1;
                 break;
-            case 1:
+            case PAGE_STATUS:
                 mPartsStatus->ExecutePage();
                 break;
-            case 2:
+            case PAGE_MAP_SELECT:
                 mPartsMapSelect->ExecutePage();
                 break;
-            case 4:
+            case PAGE_ITEM:
                 mPartsItem->ExecutePage();
                 break;
-            case 5:
-            case 7:
+            case PAGE_EQUIP:
+            case PAGE_COLOR:
                 mCosEditProtector->ExecutePage();
                 break;
-            case 6:
+            case PAGE_OPTION:
                 mPartsOption->ExecutePage();
                 break;
-            case 8:
+            case PAGE_HINT:
                 mPartsHint->ExecutePage();
                 break;
         }
     }
 
-    if (Config::instance_->mKeyInput.Press(0x10) && mCurrentParts->CanClose() && !mCosEditProtector->IsWaiting() &&
+    if (Config::instance_->mKeyInput.Press(CharaPadData::ACTION_CAMP_MENU) && mCurrentParts->CanClose() &&
+        !mCosEditProtector->IsWaiting() &&
         !mPartsTop->IsDialogOpen() && mPartsMapSelect->mMapSelectState != NewCampPartsMapSelect::STATE_LEAVE && mPartsStatus->mTutorialTask == 0 &&
         mPartsHint->mTutorialTask == 0) {
         ResetPage();
@@ -321,7 +322,7 @@ void NewCampTask::Open(const OpenOption& option) {
     mMembers.clear();
     mActiveMembers.clear();
     MemberParam member;
-    member.mPlayerType = 0;
+    member.mPlayerType = db::PLAYER_TYPE_ELZA;
     member.mChara = PlayerManager::Order()->GetPlayerByType(member.mPlayerType);
     mMembers.push_back(member);
     mActiveMembers.push_back(member);
@@ -415,7 +416,7 @@ void NewCampTask::Open(const OpenOption& option) {
     atn::RenderManager::Order()->SetReflectionCamera(mFirstCamera);
     mDamageEff.mEnabled = 1;
     atn::RenderConfig::Order()->SetDamage(mDamageEff);
-    if (mOption.mPage != 0) {
+    if (mOption.mPage != PAGE_TOP) {
         ChangePage(mOption.mPage);
     } else {
         mPartsGmk->StartPageEffects(mPage);
@@ -553,44 +554,44 @@ void NewCampTask::ChangePage(int page) {
     mLastParts = mCurrentParts;
     mPage = page;
     switch (page) {
-        case 0:
+        case PAGE_TOP:
             isTop = 1;
             mCurrentParts = mPartsTop;
             break;
-        case 1:
+        case PAGE_STATUS:
             GameTask::instance_->SetGlobalFlagOnce(326);
             mCurrentParts = mPartsStatus;
             break;
-        case 2:
+        case PAGE_MAP_SELECT:
             GameTask::instance_->SetGlobalFlagOnce(236);
             if (TownTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(442);
             }
             mCurrentParts = mPartsMapSelect;
             break;
-        case 4:
+        case PAGE_ITEM:
             mCurrentParts = mPartsItem;
             break;
-        case 5:
+        case PAGE_EQUIP:
             mCurrentParts = mCosEditProtector;
             mCosEditProtector->mIsColorPage = 0;
             break;
-        case 7:
+        case PAGE_COLOR:
             mCurrentParts = mCosEditProtector;
             mCosEditProtector->mIsColorPage = 1;
             break;
-        case 6:
+        case PAGE_OPTION:
             mCurrentParts = mPartsOption;
             break;
-        case 8:
+        case PAGE_HINT:
             mCurrentParts = mPartsHint;
             break;
     }
     mCurrentParts->EnterPage();
-    if (mPage != 6 && mPage != 1) {
+    if (mPage != PAGE_OPTION && mPage != PAGE_STATUS) {
         mCurrentParts->SetLayoutVisible(1);
     }
-    if (lastPage == 0 && mPage != 0) {
+    if (lastPage == PAGE_TOP && mPage != PAGE_TOP) {
         mPageSound = PlaySystemSe(7);
     }
     if (isTop) {
@@ -656,7 +657,7 @@ void NewCampTask::ResetPage() {
     mCamera.SetPosition(mCameraPos + offset);
     mCamera.SetTarget(mCameraTarget + offset);
     mCamera.SetAngleOfView(mCamAng);
-    ChangePage(0);
+    ChangePage(PAGE_TOP);
 }
 
 void NewCampTask::SetCameraOfs(atn::Vector3 posOfs, atn::Vector3 targetOfs) {

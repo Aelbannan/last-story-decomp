@@ -978,7 +978,7 @@ void Em204Mulue::ShootStings(int aimed, int skipFriends) {
     atn::Matrix3x4 matrix = atn::EulerMatrix(mRotation);
     atn::Vector3 position = GetModel()->GetNodeMatrix("hips")->GetTranslation();
     atn::Vector3 playerDirection;
-    PlayerTask* target = PlayerManager::instance_->GetPlayerByType(1);
+    PlayerTask* target = PlayerManager::instance_->GetPlayerByType(db::PLAYER_TYPE_KANAN);
     if (target != 0) {
         // The result stays unused: the loop below reads the variable outside, which nothing sets (0x802AA0B0).
         atn::Vector3 targetPosition = target->mPosition;

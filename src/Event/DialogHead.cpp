@@ -132,10 +132,10 @@ void DialogHead::SetSide(int isRight) {
         if (playerType < 0 || playerType == 11) {
             mCameraOffset.x = isRight ? 0.9f : -0.9f;
             mCameraOffset.z = 1.1f;
-        } else if (playerType == 3) {
+        } else if (playerType == db::PLAYER_TYPE_SEIREN) {
             mCameraOffset.x = isRight ? 0.7f : -0.7f;
             mCameraOffset.z = 0.7f;
-        } else if (playerType == 5) {
+        } else if (playerType == db::PLAYER_TYPE_MANAMIA) {
             mCameraOffset.x = isRight ? 0.3f : -0.3f;
             mCameraOffset.z = 0.4f;
         }

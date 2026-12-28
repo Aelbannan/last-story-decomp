@@ -29,10 +29,10 @@
 static const atn::Vector3 sColorPosition(0.0f, -600.0f, 0.0f);  // its initializer is 0x801D8080; not used in this file
 
 inline CosEditProtector::ColorIcon* CosEditProtector::GetCursorIcon() {
-    if (mState == 8) {
+    if (mState == STATE_COLOR) {
         return GetCursorColor();
     }
-    if (mState == 9) {
+    if (mState == STATE_EFFECT) {
         return GetCursorEffect();
     }
     return 0;
@@ -85,10 +85,10 @@ void CosEditProtector::ExecColorMenu() {
                     return;
                 }
                 mPaletteCursor = mColorSelectCursor;
-                ChangeState(8);
+                ChangeState(STATE_COLOR);
                 break;
             case 8:
-                ChangeState(9);
+                ChangeState(STATE_EFFECT);
                 break;
             case 9:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
@@ -100,7 +100,7 @@ void CosEditProtector::ExecColorMenu() {
                     GameTask::instance_->SetGlobalFlag(327, 1, 0);
                 }
                 if (Inventory::instance_->GetInvisibleItemNum(0) > 0 || Inventory::instance_->GetInvisibleItemNum(1) > 0) {
-                    ChangeState(14);
+                    ChangeState(STATE_HIDE_ARMOR);
                 } else {
                     PlaySystemSe(11);
                     return;
@@ -118,7 +118,7 @@ void CosEditProtector::ExecColorMenu() {
                     PlaySystemSe(11);
                     return;
                 }
-                ChangeState(10);
+                ChangeState(STATE_PARTS);
                 break;
             case 11:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
@@ -126,7 +126,7 @@ void CosEditProtector::ExecColorMenu() {
                     PlaySystemSe(11);
                     return;
                 }
-                ChangeState(6);
+                ChangeState(STATE_COLOR_LOAD);
                 break;
             case 12:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
@@ -134,7 +134,7 @@ void CosEditProtector::ExecColorMenu() {
                     PlaySystemSe(11);
                     return;
                 }
-                ChangeState(7);
+                ChangeState(STATE_COLOR_SAVE);
                 break;
         }
         PlaySystemSe(10);
@@ -143,10 +143,10 @@ void CosEditProtector::ExecColorMenu() {
         if (mIsColorPage == 0) {
             PlaySystemSe(2);
             PlaySystemSe(10);
-            ChangeState(0);
+            ChangeState(STATE_SELECT);
         } else {
             PlaySystemSe(2);
-            ChangeState(1);
+            ChangeState(STATE_CLOSE);
             if (atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->SetPauseCategory(1, 0, 32, 30);
                 atn::SoundManager::instance_->SetPauseCategory(2, 0, 32, 15);
@@ -166,11 +166,11 @@ void CosEditProtector::ExecPaletteSelect() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         PlaySystemSe(1);
-        ChangeState(8);
+        ChangeState(STATE_COLOR);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        ChangeState(4);
+        ChangeState(STATE_COLOR_MENU);
     } else {
         int old = mCursor;
         MoveCursorHorizontal(1, 3);
@@ -233,7 +233,7 @@ void CosEditProtector::ExecColorSetLoad() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        ChangeState(4);
+        ChangeState(STATE_COLOR_MENU);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
         mIsOtherSets = 0;
         PlaySystemSe(18);
@@ -300,7 +300,7 @@ void CosEditProtector::ExecColorSetSave() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        ChangeState(4);
+        ChangeState(STATE_COLOR_MENU);
     } else {
         int old = mCursor;
         int oldTop = mTop;
@@ -328,7 +328,7 @@ void CosEditProtector::ExecColorSelect() {
             }
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        ChangeState(4);
+        ChangeState(STATE_COLOR_MENU);
         PlaySystemSe(2);
     } else {
         MoveTableCursor(&mColorColumn, &mColorRow, 8, 8, 64);
@@ -355,7 +355,7 @@ void CosEditProtector::ExecEffectSelect() {
             }
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        ChangeState(4);
+        ChangeState(STATE_COLOR_MENU);
         PlaySystemSe(2);
     } else {
         MoveTableCursor(&mEffectColumn, &mEffectRow, 8, 4, 32);
@@ -391,7 +391,7 @@ void CosEditProtector::ExecPartsSelect() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        ChangeState(4);
+        ChangeState(STATE_COLOR_MENU);
     } else {
         int old = mCursor;
         MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
@@ -410,23 +410,23 @@ void CosEditProtector::ExecArmorHide() {
         CharaTask* chara = GetEditChara()->GetChara();
         int isPossible = 0;
         switch (mNakedCursor) {
-            case 0:
+            case HIDE_UPPER:
                 if (Inventory::Order()->GetInvisibleItemNum(0) > 0) {
                     isPossible = 1;
                 }
                 break;
-            case 1:
+            case HIDE_LOWER:
                 if (Inventory::Order()->GetInvisibleItemNum(1) > 0) {
                     isPossible = 1;
                 }
                 break;
-            case 2:
+            case HIDE_BOTH:
                 if (Inventory::Order()->GetInvisibleItemNum(0) > 0 &&
                     Inventory::Order()->GetInvisibleItemNum(1) > 0) {
                     isPossible = 1;
                 }
                 break;
-            case 3:
+            case HIDE_NONE:
                 isPossible = 1;
                 break;
         }
@@ -438,7 +438,7 @@ void CosEditProtector::ExecArmorHide() {
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        ChangeState(4);
+        ChangeState(STATE_COLOR_MENU);
     } else {
         int old = mCursor;
         MoveCursorVertical(1, 3);
@@ -452,16 +452,16 @@ void CosEditProtector::ExecArmorHide() {
 void CosEditProtector::HideArmor(int playerType, CharaTask* chara, int kind) {
     int hideUpper = 0;
     int hideLower = 0;
-    if (kind == 0) {
+    if (kind == HIDE_UPPER) {
         hideUpper = 1;
         hideLower = 0;
-    } else if (kind == 1) {
+    } else if (kind == HIDE_LOWER) {
         hideUpper = 0;
         hideLower = 1;
-    } else if (kind == 2) {
+    } else if (kind == HIDE_BOTH) {
         hideUpper = 1;
         hideLower = 1;
-    } else if (kind == 3) {
+    } else if (kind == HIDE_NONE) {
         hideUpper = 0;
         hideLower = 0;
     }
@@ -479,14 +479,14 @@ void CosEditProtector::HideArmor(int playerType, CharaTask* chara, int kind) {
 // 0x801D6A88
 int CosEditProtector::IsColorPage() {
     switch (mState) {
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 14:
+        case STATE_COLOR_MENU:
+        case STATE_PALETTE:
+        case STATE_COLOR_LOAD:
+        case STATE_COLOR_SAVE:
+        case STATE_COLOR:
+        case STATE_EFFECT:
+        case STATE_PARTS:
+        case STATE_HIDE_ARMOR:
             return 1;
     }
     return 0;

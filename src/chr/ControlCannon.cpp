@@ -99,7 +99,7 @@ int ControlCannonLift::Execute() {
             mBall->ScriptTrigger(&param);
         }
     } else {
-        if (mOwner->IsPlayer() && Config::Order()->GetKeyInput().On(0x20)) {
+        if (mOwner->IsPlayer() && Config::Order()->GetKeyInput().On(CharaPadData::ACTION_CANNONBALL_AIM)) {
             mAimNext = true;
         } else {
             mAimNext = false;
@@ -249,10 +249,10 @@ int ControlCannonTarget::Execute() {
                 }
             }
         }
-        if (Config::Order()->GetKeyInput().Press(0x21)) {
+        if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_CANNONBALL_THROW)) {
             mThrowNext = 1;
             result = 1;
-        } else if (Config::Order()->GetKeyInput().Press(0x1F)) {
+        } else if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_CANNONBALL_RELEASE)) {
             mOwner->ReleaseCannonball();
             result = 1;
         }

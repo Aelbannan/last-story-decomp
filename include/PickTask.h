@@ -8,6 +8,11 @@
 // Child of BattleTask; the indices are those of BattleTask::GetCharaIndex.
 class PickTask : public atn::Task {
 public:
+    // Bits of mFlags. Names descriptive.
+    enum {
+        FLAG_SEES = 1,    // in front of it and not behind a wall
+        FLAG_IS_NEAR = 2  // within PickData::mWarnRadius
+    };
     enum { CHARA_MAX = 72 };
 
     PickTask(atn::Task* parent);

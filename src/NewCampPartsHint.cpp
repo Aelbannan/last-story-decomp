@@ -398,7 +398,7 @@ void NewCampPartsHint::UpdateCategory() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(8);
-        mCampTask->ChangePage(0);
+        mCampTask->ChangePage(NewCampTask::PAGE_TOP);
         mPageTimer = -1.0f;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mTutorials.empty()) {

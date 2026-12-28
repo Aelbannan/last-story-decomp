@@ -479,7 +479,7 @@ void ModelBase::CreateMaterials() {
     mMaterialSet.mProjectedTextureNos.Create(materialCount, MEMORY_TAG_6);
     for (unsigned int i = 0; i < mMaterialSet.mMaterials.size(); i++) {
         mMaterialSet.mLodMaterialNo[0][i] = i;
-        mMaterialSet.mProjectedTextureNos[i] = mMaterialSet.mMaterials[i]->GetTextureNo(11);
+        mMaterialSet.mProjectedTextureNos[i] = mMaterialSet.mMaterials[i]->GetTextureNo(TEXTURE_TYPE_LIGHT_MAP1);
         if (mMaterialSet.mMaterials[i]->mAnimationNum != 0) {
             mHasMaterialAnimation = 1;
         }
@@ -556,13 +556,13 @@ void ModelBase::SetMaterialAttributes(const ModelMaterialSet* set) {
         } else {
             SetAttribute(ATTRIBUTE_20);
         }
-        if (material->HasTexture(21)) {
+        if (material->HasTexture(TEXTURE_TYPE_FRAME_BUFFER1)) {
             SetAttribute(ATTRIBUTE_2000);
         }
-        if (material->HasTexture(20)) {
+        if (material->HasTexture(TEXTURE_TYPE_REFLECT1)) {
             SetAttribute(ATTRIBUTE_40000);
         }
-        if (material->mFlags & 2) {
+        if (material->mFlags & Material::FLAG_Z_PRE_PASS) {
             SetAttribute(ATTRIBUTE_20000);
         }
     }
@@ -1414,13 +1414,13 @@ void ModelBase::SetPixelMode(int pixelMode) {
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
             if (material->IsAlphaTest() == 1) {
-                material->SetPixelMode(7);
-                material->SetFlags(2);
+                material->SetPixelMode(Material::MODE_SEMI_PICK_OUT_Z_PRE_PASS);
+                material->SetFlags(Material::FLAG_Z_PRE_PASS);
             } else if (material->IsBlend() == 1) {
                 material->mSortPriority = -1;
             } else {
                 material->SetPixelMode(pixelMode);
-                material->SetFlags(2);
+                material->SetFlags(Material::FLAG_Z_PRE_PASS);
             }
         }
     } else if (pixelMode == 3) {
@@ -1428,8 +1428,8 @@ void ModelBase::SetPixelMode(int pixelMode) {
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
             if (material->IsAlphaTest() == 1) {
-                material->SetPixelMode(8);
-                material->ClearFlags(2);
+                material->SetPixelMode(Material::MODE_PICK_OUT);
+                material->ClearFlags(Material::FLAG_Z_PRE_PASS);
             }
         }
     } else if (pixelMode == 1) {
@@ -1437,13 +1437,13 @@ void ModelBase::SetPixelMode(int pixelMode) {
         for (unsigned int i = 0; i < count; i++) {
             Material* material = mMaterialSet.mMaterials[i];
             if (material->IsAlphaTest() == 1) {
-                material->SetPixelMode(8);
-                material->ClearFlags(2);
+                material->SetPixelMode(Material::MODE_PICK_OUT);
+                material->ClearFlags(Material::FLAG_Z_PRE_PASS);
             } else if (!material->TestFlags(~2)) {
                 material->mSortPriority = -1;
             } else {
-                material->SetPixelMode(1);
-                material->ClearFlags(2);
+                material->SetPixelMode(Material::MODE_OPACITY);
+                material->ClearFlags(Material::FLAG_Z_PRE_PASS);
             }
         }
     }

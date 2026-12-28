@@ -973,7 +973,7 @@ void NewCampPartsOption::UpdatePage() {
         }
     }
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        mCampTask->ChangePage(0);
+        mCampTask->ChangePage(NewCampTask::PAGE_TOP);
         PlaySystemSe(8);
         mPageTimer = -1.0f;
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {

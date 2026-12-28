@@ -87,13 +87,13 @@ void Em002_01BlackSkelton::LoopExecute() {
                 ChangeAction(2);
                 StartDragging(mDragTargetPlayer);
                 switch (db::GetPlayerTypeFromCharaId(mDragTargetPlayer->mCharaId)) {
-                case 2:
+                case db::PLAYER_TYPE_QUARK:
                     GameTask::instance_->SetLocalFlag(240, 1);
                     break;
-                case 6:
+                case db::PLAYER_TYPE_JACKAL:
                     GameTask::instance_->SetLocalFlag(241, 1);
                     break;
-                case 4:
+                case db::PLAYER_TYPE_YURIS:
                     GameTask::instance_->SetLocalFlag(242, 1);
                     break;
                 case 11:
@@ -290,13 +290,13 @@ void Em002_01BlackSkelton::UpdateEnterCoffin() {
     } else {
         mDragTarget->mStatus.ResetHpMp();
         switch (db::GetPlayerTypeFromCharaId(mDragTarget->mCharaId)) {
-        case 2:
+        case db::PLAYER_TYPE_QUARK:
             GameTask::instance_->SetLocalFlag(30, 1);
             break;
-        case 6:
+        case db::PLAYER_TYPE_JACKAL:
             GameTask::instance_->SetLocalFlag(31, 1);
             break;
-        case 4:
+        case db::PLAYER_TYPE_YURIS:
             GameTask::instance_->SetLocalFlag(32, 1);
             break;
         case 11:

@@ -1077,7 +1077,7 @@ int Inventory::GetWeaponRate(int id) const {
 unsigned int Inventory::GetTreasureBoxItemPatternFlag() const {
     unsigned int flags = 0;
     if ((GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) || (mUseMap != 0 && mIsMapFinished != 0)) {
-        flags |= 6;
+        flags |= (db::TreasureBoxParam::FLAG_MORE_MATERIAL | db::TreasureBoxParam::FLAG_MORE_MONEY);
     }
     return flags;
 }

@@ -178,17 +178,17 @@ void ShopIdentify::ChangeState(int state) {
     mLastState = mState;
     mState = state;
     switch (state) {
-    case 1:
+    case STATE_CLOSE:
         mIsActive = 0;
         StartClose();
         break;
-    case 4:
+    case STATE_TOP_MENU:
         mCursor = mMenuCursor;
         mItemNum = 3;
         mTop = 0;
         mRowNum = 3;
         break;
-    case 7:
+    case STATE_ITEM_LIST:
         if (mLastState == STATE_TOP_MENU) {
             MakeList();
             mListCursor = 0;
@@ -207,7 +207,7 @@ void ShopIdentify::ChangeState(int state) {
             mRowNum = ROW_MAX;
         }
         break;
-    case 5:
+    case STATE_SELL_LIST:
         mCursor = mSellCursor;
         mTop = mSellTop;
         mRowNum = ROW_MAX;
@@ -225,7 +225,7 @@ void ShopIdentify::ChangeState(int state) {
             ChangeState(STATE_MESSAGE);
         }
         break;
-    case 6:
+    case STATE_SELL_COUNT:
         mIsActive = 0;
         mCount = 1;
         if (mSellItems[mSellCursor].mIsOwned != 0) {
@@ -235,11 +235,11 @@ void ShopIdentify::ChangeState(int state) {
         }
         mMaterialCount->SetTimer(0.0f);
         break;
-    case 8:
+    case STATE_RESULT:
         mIsActive = 0;
         mIdentify->SetTimer(0.0f);
         break;
-    case 3:
+    case STATE_QUESTION:
         mIsActive = 0;
         break;
     }
@@ -247,16 +247,16 @@ void ShopIdentify::ChangeState(int state) {
 
 void ShopIdentify::AcceptQuestion(int state) {
     Entry* entry = &mEntries[mListCursor];
-    if (state == 3) {
+    if (state == STATE_QUESTION) {
         PlaySystemSe(28);
         ChangeState(STATE_RESULT);
         Inventory::instance_->SubMoney(entry->mPrice);
-    } else if (state == 5) {
+    } else if (state == STATE_SELL_LIST) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
         ChangeState(STATE_SELL_LIST);
-    } else if (state == 4) {
+    } else if (state == STATE_TOP_MENU) {
         int next = SellIdentifiedItem(mListCursor, 1);
         PlaySystemSe(25);
         ChangeState(next);

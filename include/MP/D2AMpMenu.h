@@ -22,6 +22,13 @@ namespace MP {
 // The names of the members without another source are descriptive.
 class D2AMpMenu : public atn::Task {
 public:
+    // Values of mMode. Names descriptive; Manager2 has other numbers for them (GameMode).
+    enum {
+        MODE_NONE = 0,
+        MODE_TEAM = 1,
+        MODE_RAID = 2,
+        MODE_PLAYER = 3  // everyone alone
+    };
     static D2AMpMenu* GetInstance() { return gD2AMpMenu; }    // 0x804D16D0, weak
     static D2AMpMenu* CreateInstance(atn::Task* parent);  // 0x804AE820, name descriptive: creates the instance when needed
 

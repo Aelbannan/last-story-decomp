@@ -445,19 +445,19 @@ void Em302KrakenMp::SetActionMode(int mode) {
         return;
     }
     switch (mode) {
-    case 7:
+    case ACTION_MODE_DISAPPEAR:
         StartDisappear();
         break;
-    case 8:
+    case ACTION_MODE_SHADES_ATTACK:
         StartShades();
         break;
-    case 9:
+    case ACTION_MODE_LASER_CHARGE:
         StartLaserCharge();
         break;
-    case 10:
+    case ACTION_MODE_LASER:
         StartLaser();
         break;
-    case 2:
+    case ACTION_MODE_DEAD:
         StartDeath();
         break;
     default:

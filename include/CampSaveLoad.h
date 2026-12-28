@@ -23,6 +23,12 @@ class D2A_Task;
 // The names of the members are descriptive, except those with the word of a layout, csv file or debug label behind them.
 class CampSaveLoad : public atn::Task {
 public:
+    // Values of mAccessType. Names descriptive, from UpdateSelect.
+    enum {
+        ACCESS_FILE = 0,    // saves or loads
+        ACCESS_DELETE = 1,
+        ACCESS_CLOSE = 2    // asks whether to close without saving
+    };
     // sizeof 0x08. The name is from LastWorld_tools.rso; that it is this type is an inference.
     struct ArrowAnime {
         atn::D2A_Task* mAnime;  // +0x00, save_arrow_l.d2a and save_arrow_r.d2a

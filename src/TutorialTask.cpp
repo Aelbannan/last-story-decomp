@@ -268,10 +268,10 @@ void TutorialTask::LoopExecute() {
             }
             if (finished != 0) {
                 if (mPages[mPage].mType == 1) {
-                    if (Config::Order()->GetKeyInput().Press(0x25)) {
+                    if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_TUTORIAL_AUTO)) {
                         SetConfig::GetInstance()->GetController().mAttackType = 0;
                     }
-                    if (Config::Order()->GetKeyInput().Press(0x26)) {
+                    if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_TUTORIAL_MANUAL)) {
                         SetConfig::GetInstance()->GetController().mAttackType = 1;
                     }
                     mUsePointer = !SetConfig::GetInstance()->IsAutoAttack();
@@ -279,7 +279,7 @@ void TutorialTask::LoopExecute() {
                 int close = 0;
                 if (page.mVideo != 0) {
                     if (mShowHelp == 0) {
-                        if (Config::Order()->GetKeyInput().Press(0x29)) {
+                        if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_TUTORIAL_HELP)) {
                             mShowHelp = 1;
                         }
                         if (atn::Keyboard::Order() != 0 &&
@@ -287,18 +287,18 @@ void TutorialTask::LoopExecute() {
                             mShowHelp = 1;
                         }
                     } else {
-                        if (Config::Order()->GetKeyInput().Press(0x2A)) {
+                        if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_TUTORIAL_CLOSE)) {
                             close = 1;
                         }
                         if (atn::Keyboard::Order() != 0 &&
                             atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
                             close = 1;
-                        } else if (Config::Order()->GetKeyInput().Press(1)) {
+                        } else if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_CANCEL)) {
                             mShowHelp = 0;
                         }
                     }
                 } else {
-                    if (Config::Order()->GetKeyInput().Press(0)) {
+                    if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_DECIDE)) {
                         close = 1;
                     }
                     if (atn::Keyboard::Order() != 0 &&
@@ -608,7 +608,7 @@ void TutorialPopup::LoopExecute() {
         if (atn::Keyboard::instance_ != 0 && atn::Keyboard::instance_->Press(atn::Keyboard::PORT_0, 0xF1B1)) {
             mTimer = page.mFrame;
         }
-        if (atn::Pad::instance_ != 0 && Config::instance_->mKeyInput.Press(0x2B)) {
+        if (atn::Pad::instance_ != 0 && Config::instance_->mKeyInput.Press(CharaPadData::ACTION_POPUP_CLOSE)) {
             mTimer = page.mFrame;
         }
         if (mTimer >= page.mFrame || IsWaiting()) {

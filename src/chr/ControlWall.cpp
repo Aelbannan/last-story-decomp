@@ -79,11 +79,11 @@ int ControlWallUp::Execute() {
         }
         mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 5.0f) {
-            if (Config::Order()->GetKeyInput().On(0)) {
+            if (Config::Order()->GetKeyInput().On(CharaPadData::ACTION_DECIDE)) {
                 mSlashNext = true;
                 result = 1;
             }
-            if (Config::Order()->GetKeyInput().Press(1)) {
+            if (Config::Order()->GetKeyInput().Press(CharaPadData::ACTION_CANCEL)) {
                 result = 1;
             }
         }
@@ -107,7 +107,7 @@ int ControlWallUp::Execute() {
             result = 1;
         }
         if (mUnk4D) {
-            if (Config::Order()->GetKeyInput().On(9)) {
+            if (Config::Order()->GetKeyInput().On(CharaPadData::ACTION_CHARGE)) {
                 mUnk4D = false;
             }
         }

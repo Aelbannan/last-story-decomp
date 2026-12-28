@@ -99,13 +99,13 @@ CosEditProtector* CosEditProtector::SetTask(NewCampTask* parent) {
 
 CosEditProtector::CosEditProtector(NewCampTask* parent)
     : CosEditBase(parent),
-      mArmorSort(0),
-      mWeaponSort(0),
+      mArmorSort(SORT_VALUE),
+      mWeaponSort(SORT_VALUE),
       mEquipFace(0),
       mPartsOffset(0.0f, 0.0f, 0.0f),
       mLoadSetAsked(0),
       mLoadSetDone(0),
-      mSelectCursor(0),
+      mSelectCursor(SELECT_WEAPON),
       mUnk1B9C(0),
       mColorSelectCursor(0),
       mSetCursor(0),
@@ -114,8 +114,8 @@ CosEditProtector::CosEditProtector(NewCampTask* parent)
       mIsOtherSets(0),
       mPartsCursor(0),
       mPaletteCursor(0),
-      mBestCursor(0),
-      mNakedCursor(0),
+      mBestCursor(BEST_ALL),
+      mNakedCursor(HIDE_UPPER),
       mBestPlayerType(-1),
       mHasEnoughArmor(0) {
     mCameraOfs43 = atn::Vector3(-10.0f, 0.0f, 20.0f);
@@ -219,7 +219,7 @@ CosEditProtector::CosEditProtector(NewCampTask* parent)
     mEquipBest->SetTaskPause(1);
     mEquipNaked = atn::D2A_Task::SetTask(this, "/data/d2anime/equip_naked.d2a", 0);
     mEquipNaked->SetTaskPause(1);
-    mState = 0;
+    mState = STATE_SELECT;
     mUnk46C = atn::Vector3(10.0f, 15.0f, -30.0f);
     mXsca.LoadRequest("camera/ui/weapon_board_camera.xsca");
 }
@@ -239,7 +239,7 @@ int CosEditProtector::IsWaiting() {
     if (mLoadings.size() != 0 || mLoadWaitFrame > 0 || IsLoadingEquip()) {
         return 1;
     }
-    return mState == 13;
+    return mState == STATE_BEST_ALL;
 }
 
 void CosEditProtector::SetMap(MapTask* map) {
@@ -373,16 +373,16 @@ void CosEditProtector::SetMap(MapTask* map) {
 
     mCloseMotion = &mMotions[11];
     mOpenMotion = &mMotions[12];
-    ChangeState(0);
+    ChangeState(STATE_SELECT);
     SetBoard(0, 0);
 }
 
 void CosEditProtector::Open() {
-    mState = 0;
+    mState = STATE_SELECT;
     SetBoard(0, 0);
     mLoadSetAsked = 0;
     mLoadSetDone = 0;
-    mSelectCursor = 0;
+    mSelectCursor = SELECT_WEAPON;
     mUnk1B9C = 0;
     mColorSelectCursor = 0;
     mSetCursor = 0;
@@ -390,15 +390,15 @@ void CosEditProtector::Open() {
     mSaveSetCursor = 0;
     mPartsCursor = 0;
     mPaletteCursor = 0;
-    mBestCursor = 0;
-    mNakedCursor = 0;
+    mBestCursor = BEST_ALL;
+    mNakedCursor = HIDE_UPPER;
     mUnkB28 = 0.0f;
     mColorColumn = 0;
     mColorRow = 0;
     mEffectColumn = 0;
     mEffectRow = 0;
-    mArmorSort = 0;
-    mWeaponSort = 0;
+    mArmorSort = SORT_VALUE;
+    mWeaponSort = SORT_VALUE;
     mOtherSets.clear();
     for (int i = 0; i < 7; i++) {
         switch (i) {
@@ -458,9 +458,9 @@ void CosEditProtector::EnterPage() {
     mRotation = 0.0f;
     CreateCharas(mMember);
     if (mIsColorPage == 0) {
-        ChangeState(0);
+        ChangeState(STATE_SELECT);
     } else {
-        ChangeState(4);
+        ChangeState(STATE_COLOR_MENU);
     }
     mArrow = 0.0f;
 }
@@ -569,12 +569,12 @@ void CosEditProtector::DrawContents() {
             step = 0.5f;
             if (mIsBoardMove != 0) {
                 switch (mLastBoardKind) {
-                    case 1:
+                    case BOARD_LIST:
                         part->mAnime = mProtectorListParts;
                         mProtectorListParts->SetVisible(1);
                         break;
-                    case 2:
-                    case 3:
+                    case BOARD_ARMOR:
+                    case BOARD_WEAPON:
                         mBoards[0].mPart = 1;
                         mBoards[0].mMotion = 11;
                         break;
@@ -586,12 +586,12 @@ void CosEditProtector::DrawContents() {
                 motion = mCloseMotion;
             } else {
                 switch (mBoardKind) {
-                    case 1:
+                    case BOARD_LIST:
                         part->mAnime = mProtectorListParts;
                         mProtectorListParts->SetVisible(1);
                         break;
-                    case 2:
-                    case 3:
+                    case BOARD_ARMOR:
+                    case BOARD_WEAPON:
                         mBoards[0].mPart = 1;
                         mBoards[0].mMotion = 1;
                         break;
@@ -606,12 +606,12 @@ void CosEditProtector::DrawContents() {
             step = 0.5f;
             if (mIsBoardMove != 0) {
                 switch (mBoardKind) {
-                    case 1:
+                    case BOARD_LIST:
                         part->mAnime = mProtectorListParts;
                         mProtectorListParts->SetVisible(1);
                         break;
-                    case 2:
-                    case 3:
+                    case BOARD_ARMOR:
+                    case BOARD_WEAPON:
                         mBoards[0].mPart = 2;
                         mBoards[0].mMotion = 12;
                         break;
@@ -656,7 +656,7 @@ void CosEditProtector::DrawContents() {
     mEquipBest->FreezeTask();
     mEquipBest->GetVars().SetVariablePos("pos0002(1)", 180.0f, 0);
     mEquipBest->GetVars().SetVariablePos("pos0002(1)", 340.0f, 1);
-    if (mState == 11) {
+    if (mState == STATE_BEST_MENU) {
         mEquipBest->SetTimerStep(3.0f);
         mEquipBest->MeltTask();
     } else {
@@ -673,7 +673,7 @@ void CosEditProtector::DrawContents() {
     int hasLower = Inventory::instance_->GetInvisibleItemNum(1) > 0 ? 1 : 0;
     mEquipNaked->GetVars().SetVariableFloat("invUpper", hasUpper ? 1.0f : 0.0f);
     mEquipNaked->GetVars().SetVariableFloat("invLower", hasLower ? 1.0f : 0.0f);
-    if (mState == 14) {
+    if (mState == STATE_HIDE_ARMOR) {
         mEquipNaked->SetTimerStep(3.0f);
         mEquipNaked->MeltTask();
     } else {
@@ -736,7 +736,7 @@ void CosEditProtector::DrawContents() {
         for (int j = 0; j < 8; j++) {
             ColorIcon* icon = &mColorTable[i][j];
             if (icon->mIcon != 0) {
-                if (mPalettePart >= 0 && (mState == 5 || mState == 8)) {
+                if (mPalettePart >= 0 && (mState == STATE_PALETTE || mState == STATE_COLOR)) {
                     if (icon->mIsOwned != 0) {
                         icon->mIcon->SetVisible(1);
                         icon->mIconNone->SetVisible(0);
@@ -759,7 +759,7 @@ void CosEditProtector::DrawContents() {
         for (int j = 0; j < 4; j++) {
             ColorIcon* icon = &mEffectTable[i][j];
             if (icon->mIcon != 0) {
-                if (mPalettePart >= 0 && (mState == 5 || mState == 9)) {
+                if (mPalettePart >= 0 && (mState == STATE_PALETTE || mState == STATE_EFFECT)) {
                     if (icon->mIsOwned != 0) {
                         icon->mIcon->SetVisible(1);
                         icon->mIconNone->SetVisible(1);
@@ -810,11 +810,11 @@ void CosEditProtector::DrawContents() {
 
         atn::D3Anime* palette = 0;
         switch (mState) {
-            case 5:
+            case STATE_PALETTE:
                 palette = mEquipColorPalette;
                 break;
-            case 4:
-            case 14:
+            case STATE_COLOR_MENU:
+            case STATE_HIDE_ARMOR:
                 palette = mEquipColorSelect;
                 break;
         }
@@ -855,8 +855,8 @@ void CosEditProtector::DrawContents() {
             mSetColorIcons[i][j]->SetVisible(0);
         }
     }
-    mCampSortAnime->SetVisible(mState == 6);
-    if (mPalettePart >= 0 && (mState == 6 || mState == 7)) {
+    mCampSortAnime->SetVisible(mState == STATE_COLOR_LOAD);
+    if (mPalettePart >= 0 && (mState == STATE_COLOR_LOAD || mState == STATE_COLOR_SAVE)) {
         PlaceAnime(&mParts[mPalettePart], mCampSortAnime, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                    "reference");
         char name[0x20];
@@ -902,7 +902,7 @@ void CosEditProtector::DrawContents() {
         } else {
             mCampCharaSelect2->MeltTask();
         }
-        if (mCurrentChara != 0 && (mState == 0 || mState == 4)) {
+        if (mCurrentChara != 0 && (mState == STATE_SELECT || mState == STATE_COLOR_MENU)) {
             mCampCharaSelect->SetTimerStep(1.0f);
             mCampCharaSelect2->SetTimerStep(1.0f);
             if (mMoveDirection == 0) {
@@ -944,65 +944,65 @@ void CosEditProtector::DrawContents() {
     if (mCampSort != 0) {
         int type = GetEditChara() != 0 ? GetEditChara()->mPlayerType : -1;
         mCampSort->FreezeTask();
-        if (mState == 2 || mState == 3) {
+        if (mState == STATE_ARMOR || mState == STATE_WEAPON) {
             atn::D2ARect rect;
             rect.mX = 515.0f;
             rect.mY = 360.0f;
             rect.mHeight = 1.0f;
             rect.mWidth = 1.0f;
             mCampSort->SetVRect("basePos", rect);
-            if (mState == 3) {
+            if (mState == STATE_WEAPON) {
                 int num = mWeaponItems.size();
                 if (num != 0 && mCursor < num) {
                     if (gMenuCommonTask->GetInfoBarOffset() >= -5.0f) {
                         mCampSort->MeltTask();
                     }
                     switch (type) {
-                        case 0:
-                        case 2:
-                        case 3:
-                        case 6:
+                        case db::PLAYER_TYPE_ELZA:
+                        case db::PLAYER_TYPE_QUARK:
+                        case db::PLAYER_TYPE_SEIREN:
+                        case db::PLAYER_TYPE_JACKAL:
                             mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 401));
                             break;
-                        case 1:
-                        case 4:
-                        case 5:
+                        case db::PLAYER_TYPE_KANAN:
+                        case db::PLAYER_TYPE_YURIS:
+                        case db::PLAYER_TYPE_MANAMIA:
                             mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 403));
                             break;
                     }
                     mCampSort->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
-                    if (mWeaponSort == 1) {
+                    if (mWeaponSort == SORT_NAME) {
                         mCampSort->GetVars().SetVariableFloat("sortID", 0.0f);
                         mCampSort->GetVars().SetVariableFloat("sortSub", 1.0f);
-                    } else if (mWeaponSort == 0) {
+                    } else if (mWeaponSort == SORT_VALUE) {
                         mCampSort->GetVars().SetVariableFloat("sortID", 1.0f);
                         mCampSort->GetVars().SetVariableFloat("sortSub", 0.0f);
                     }
                 }
-            } else if (mState == 2) {
+            } else if (mState == STATE_ARMOR) {
                 int num = mArmorItems[mSlot].size();
                 if (num != 0 && mCursor < num) {
                     if (gMenuCommonTask->GetInfoBarOffset() >= -5.0f) {
                         mCampSort->MeltTask();
                     }
                     switch (type) {
-                        case 0:
-                        case 2:
-                        case 3:
-                        case 6:
+                        case db::PLAYER_TYPE_ELZA:
+                        case db::PLAYER_TYPE_QUARK:
+                        case db::PLAYER_TYPE_SEIREN:
+                        case db::PLAYER_TYPE_JACKAL:
                             mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 402));
                             break;
-                        case 1:
-                        case 4:
-                        case 5:
+                        case db::PLAYER_TYPE_KANAN:
+                        case db::PLAYER_TYPE_YURIS:
+                        case db::PLAYER_TYPE_MANAMIA:
                             mCampSort->GetVars().SetVariableString("sortMainName", GetMenuText(0, 404));
                             break;
                     }
                     mCampSort->GetVars().SetVariableString("sortSubName", GetMenuText(0, 406));
-                    if (mArmorSort == 1) {
+                    if (mArmorSort == SORT_NAME) {
                         mCampSort->GetVars().SetVariableFloat("sortID", 0.0f);
                         mCampSort->GetVars().SetVariableFloat("sortSub", 1.0f);
-                    } else if (mArmorSort == 0) {
+                    } else if (mArmorSort == SORT_VALUE) {
                         mCampSort->GetVars().SetVariableFloat("sortID", 1.0f);
                         mCampSort->GetVars().SetVariableFloat("sortSub", 0.0f);
                     }
@@ -1033,13 +1033,13 @@ void CosEditProtector::DrawCursor() {
     LayoutPart* part = 0;
     atn::D3Anime* anime = 0;
     switch (mState) {
-        case 0:
+        case STATE_SELECT:
             sprintf(name, "select_cursor%d", mSelectCursor + 1);
             rect = mEquipSelect->GetModel()->GetRect(name);
             PlaceCursor(mEquipSelect->GetModel(), sSelectTextNames[mSelectCursor], &mParts[1], &rect, 0);
             break;
-        case 2:
-        case 3:
+        case STATE_ARMOR:
+        case STATE_WEAPON:
             if (mCursor >= 0 && mItemNum > 0) {
                 sprintf(name, "camp_cursor%d", mCursor - mTop + 1);
                 rect = mBoards[0].mBase->GetModel()->GetRect(name);
@@ -1057,7 +1057,7 @@ void CosEditProtector::DrawCursor() {
                 }
             }
             break;
-        case 10:
+        case STATE_PARTS:
             if (mCursor >= 0 && mItemNum > 0) {
                 sprintf(name, "camp_cursor%d", mCursor - mTop + 1);
                 rect = mBoards[2].mBase->GetModel()->GetRect(name);
@@ -1075,47 +1075,47 @@ void CosEditProtector::DrawCursor() {
                 }
             }
             break;
-        case 4:
+        case STATE_COLOR_MENU:
             sprintf(name, "select_cursor%d", mColorSelectCursor + 1);
             rect = mEquipColorSelect->GetModel()->GetRect(name);
             PlaceCursor(mEquipColorSelect->GetModel(), sColorTextNames[mColorSelectCursor], &mParts[8], &rect, 0);
             break;
-        case 6: {
+        case STATE_COLOR_LOAD: {
             int index = mIsOtherSets == 1 ? mOtherSetCursor : mSetCursor;
             sprintf(name, "select_cursor%d", index + 1);
             rect = mBoards[1].mBase->GetModel()->GetRect(name);
             SetPartCursor(mBoards[1].mLines[index]->GetModel(), 0, &mParts[8], &rect, 0);
             break;
         }
-        case 7:
+        case STATE_COLOR_SAVE:
             sprintf(name, "select_cursor%d", mSaveSetCursor + 1);
             rect = mBoards[1].mBase->GetModel()->GetRect(name);
             SetPartCursor(mBoards[1].mLines[mSaveSetCursor]->GetModel(), 0, &mParts[8], &rect, 0);
             break;
-        case 5:
+        case STATE_PALETTE:
             cursorType = 2;
             part = &mParts[8];
             anime = mEquipColorPalette;
             sprintf(name, "palette%02d", mPaletteCursor);
             break;
-        case 8:
+        case STATE_COLOR:
             cursorType = 2;
             part = &mParts[8];
             anime = mEquipColorPalette;
             sprintf(name, "slt_palette%d%d", mColorRow, mColorColumn);
             break;
-        case 9:
+        case STATE_EFFECT:
             cursorType = 2;
             part = &mParts[8];
             anime = mEquipEffectPalette;
             sprintf(name, "slt_palette%d%d", mEffectRow, mEffectColumn);
             break;
-        case 11:
+        case STATE_BEST_MENU:
             sprintf(name, "list_cursor%d", mBestCursor + 1);
             rect = mEquipBest->GetRect(name);
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
             break;
-        case 14:
+        case STATE_HIDE_ARMOR:
             sprintf(name, "list_cursor%d", mNakedCursor + 1);
             rect = mEquipNaked->GetRect(name);
             gMenuCommonTask->SetCursor(0, 0, &rect, 0);
@@ -1133,26 +1133,26 @@ void CosEditProtector::DrawCursor() {
 
 void CosEditProtector::SetBoardLayout(LayoutPart* part, ListLayout* boards, int kind, int no, int motion) {
     switch (kind) {
-        case 5:
+        case BOARD_COLOR_SETS:
             boards[1].mMotion = motion;
             boards[1].mPart = no;
             mPalettePart = no;
             break;
-        case 6:
+        case BOARD_PARTS:
             boards[2].mPart = no;
             boards[2].mMotion = motion;
             break;
-        case 7:
+        case BOARD_COLOR:
             part->mAnime = mEquipColorPalette;
             mEquipColorPalette->SetVisible(1);
             mPalettePart = no;
             break;
-        case 8:
+        case BOARD_EFFECT:
             part->mAnime = mEquipEffectPalette;
             mEquipEffectPalette->SetVisible(1);
             mPalettePart = no;
             break;
-        case 4:
+        case BOARD_COLOR_MENU:
             part->mAnime = mEquipColorSelect;
             mEquipColorSelect->SetVisible(1);
             mPalettePart = no;
@@ -1169,7 +1169,7 @@ void CosEditProtector::ExecutePage() {
         atn::Pad* pad = atn::Pad::instance_;
         if (mIsBoardMove == 0 && mMoveDirection == 0 && mIsClosing == 0 && mIsShowWait == 0) {
             int move = 0;
-            if (mState == 0 || mState == 4) {
+            if (mState == STATE_SELECT || mState == STATE_COLOR_MENU) {
                 if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_2) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_23) ||
                     pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_10)) {
                     move = -1;
@@ -1180,7 +1180,7 @@ void CosEditProtector::ExecutePage() {
                 } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_6)) {
                     move = 1;
                 }
-            } else if (mState != 13) {
+            } else if (mState != STATE_BEST_ALL) {
                 if (pad->IsClassicController(atn::Pad::PORT_0)) {
                     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_10)) {
                         move = -1;
@@ -1201,46 +1201,46 @@ void CosEditProtector::ExecutePage() {
         }
         if (mMoveDirection == 0) {
             switch (mState) {
-                case 0:
+                case STATE_SELECT:
                     ExecEquipSelect();
                     break;
-                case 2:
+                case STATE_ARMOR:
                     ExecArmorSelect();
                     break;
-                case 3:
+                case STATE_WEAPON:
                     ExecWeaponSelect();
                     break;
-                case 4:
+                case STATE_COLOR_MENU:
                     ExecColorMenu();
                     break;
-                case 5:
+                case STATE_PALETTE:
                     ExecPaletteSelect();
                     break;
-                case 6:
+                case STATE_COLOR_LOAD:
                     ExecColorSetLoad();
                     break;
-                case 7:
+                case STATE_COLOR_SAVE:
                     ExecColorSetSave();
                     break;
-                case 10:
+                case STATE_PARTS:
                     ExecPartsSelect();
                     break;
-                case 8:
+                case STATE_COLOR:
                     ExecColorSelect();
                     break;
-                case 9:
+                case STATE_EFFECT:
                     ExecEffectSelect();
                     break;
-                case 11:
+                case STATE_BEST_MENU:
                     ExecBestEquipMenu();
                     break;
-                case 12:
+                case STATE_BEST:
                     ExecBestEquip();
                     break;
-                case 13:
+                case STATE_BEST_ALL:
                     ExecBestEquipAll();
                     break;
-                case 14:
+                case STATE_HIDE_ARMOR:
                     ExecArmorHide();
                     break;
             }    }
@@ -1251,48 +1251,48 @@ void CosEditProtector::ChangeState(int value) {
     int previous = mState;
     mState = value;
     switch (value) {
-        case 1:
-            ChangeBoardKind(0, 0);
+        case STATE_CLOSE:
+            ChangeBoardKind(BOARD_SELECT, 0);
             mIsClosing = 1;
-            mCampTask->ChangePage(0);
+            mCampTask->ChangePage(NewCampTask::PAGE_TOP);
             PlaySystemSe(8);
             mPageTimer = -1.0f;
             break;
-        case 0:
-            ChangeBoardKind(0, 1);
+        case STATE_SELECT:
+            ChangeBoardKind(BOARD_SELECT, 1);
             mIsClosing = 0;
             mCursor = mSelectCursor;
             mItemNum = 5;
             mTop = 0;
             mRowNum = 5;
             break;
-        case 2:
-            ChangeBoardKind(2, 1);
+        case STATE_ARMOR:
+            ChangeBoardKind(BOARD_ARMOR, 1);
             mIsClosing = 0;
             ListArmors(GetEditChara()->mPlayerType);
             SetCursorToEquipArmor(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
             UpdateArmorList();
             break;
-        case 3:
-            ChangeBoardKind(3, 1);
+        case STATE_WEAPON:
+            ChangeBoardKind(BOARD_WEAPON, 1);
             mIsClosing = 0;
             ListWeapons(GetEditChara()->mPlayerType, mSlot);
             SetCursorToEquipWeapon(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
             UpdateWeaponList();
             break;
-        case 4:
+        case STATE_COLOR_MENU:
             if (GameTask::instance_->GetGlobalFlag(232) == 0) {
                 GameTask::instance_->SetGlobalFlag(232, 1, 0);
             }
-            ChangeBoardKind(4, previous != 0 && previous != 1);
+            ChangeBoardKind(BOARD_COLOR_MENU, previous != STATE_SELECT && previous != STATE_CLOSE);
             mIsClosing = 0;
             mCursor = mColorSelectCursor;
             mItemNum = 13;
             mTop = 0;
             mRowNum = 13;
             break;
-        case 5:
-            ChangeBoardKind(7, 1);
+        case STATE_PALETTE:
+            ChangeBoardKind(BOARD_COLOR, 1);
             mIsClosing = 0;
             mCursor = mPaletteCursor;
             mItemNum = 8;
@@ -1300,14 +1300,14 @@ void CosEditProtector::ChangeState(int value) {
             mRowNum = 8;
             SetPaletteColors(mEquipColorPalette);
             break;
-        case 6:
-        case 7:
-            ChangeBoardKind(5, 1);
+        case STATE_COLOR_LOAD:
+        case STATE_COLOR_SAVE:
+            ChangeBoardKind(BOARD_COLOR_SETS, 1);
             mIsClosing = 0;
             mLoadSetAsked = 0;
             mLoadSetDone = 0;
             mTop = 0;
-            if (mState == 6) {
+            if (mState == STATE_COLOR_LOAD) {
                 mCursor = mIsOtherSets == 1 ? mOtherSetCursor : mSetCursor;
             } else {
                 mCursor = mSaveSetCursor;
@@ -1315,11 +1315,11 @@ void CosEditProtector::ChangeState(int value) {
             mIsOtherSets = 0;
             UpdateColorSetList();
             break;
-        case 10:
+        case STATE_PARTS:
             if (GameTask::instance_ != 0) {
                 GameTask::instance_->SetGlobalFlagOnce(231);
             }
-            ChangeBoardKind(6, 1);
+            ChangeBoardKind(BOARD_PARTS, 1);
             mIsClosing = 0;
             mPartsCursor = 0;
             mTop = 0;
@@ -1327,8 +1327,8 @@ void CosEditProtector::ChangeState(int value) {
             UpdatePartsList(mPartsCursor);
             mCursor = mPartsCursor;
             break;
-        case 8: {
-            ChangeBoardKind(7, 1);
+        case STATE_COLOR: {
+            ChangeBoardKind(BOARD_COLOR, 1);
             int playerType = GetEditChara()->mPlayerType;
             Inventory::ColorSet* colors = &Inventory::instance_->mColors[playerType];
             int index = GetColorPosition(colors->mColorNos[GetPaletteColorIndex(mPaletteCursor)]);
@@ -1339,8 +1339,8 @@ void CosEditProtector::ChangeState(int value) {
             SetPaletteColors(mEquipColorPalette);
             break;
         }
-        case 9: {
-            ChangeBoardKind(8, 1);
+        case STATE_EFFECT: {
+            ChangeBoardKind(BOARD_EFFECT, 1);
             mIsClosing = 1;
             mTop = 0;
             CharaStatus* status;
@@ -1356,19 +1356,19 @@ void CosEditProtector::ChangeState(int value) {
             SetPaletteEffects(mEquipEffectPalette);
             break;
         }
-        case 11:
+        case STATE_BEST_MENU:
             mCursor = mBestCursor;
             mItemNum = 2;
             mTop = 0;
             mIsClosing = 1;
             break;
-        case 12:
-        case 13:
+        case STATE_BEST:
+        case STATE_BEST_ALL:
             mBestPlayerType = -1;
             mHasEnoughArmor = 0;
             break;
-        case 14:
-            mNakedCursor = 0;
+        case STATE_HIDE_ARMOR:
+            mNakedCursor = HIDE_UPPER;
             mCursor = 0;
             mItemNum = 4;
             mTop = 0;
@@ -1428,32 +1428,32 @@ void CosEditProtector::SetEquipItem(int playerType, atn::D2A_Task* task, int slo
 
 void CosEditProtector::RefreshPage() {
     switch (mState) {
-        case 2:
+        case STATE_ARMOR:
             ListArmors(GetEditChara()->mPlayerType);
             SetCursorToEquipArmor(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
             UpdateArmorList();
             break;
-        case 3:
+        case STATE_WEAPON:
             ListWeapons(GetEditChara()->mPlayerType, mSlot);
             SetCursorToEquipWeapon(GetEditChara()->mPlayerType, mSlot, mCursor, mTop, 1);
             UpdateWeaponList();
             break;
-        case 5:
+        case STATE_PALETTE:
             SetPaletteColors(mEquipColorPalette);
             break;
-        case 6:
-        case 7:
+        case STATE_COLOR_LOAD:
+        case STATE_COLOR_SAVE:
             UpdateColorSetList();
             break;
-        case 10:
+        case STATE_PARTS:
             ListParts();
             UpdatePartsList(mPartsCursor);
             mPartsCursor = mCursor;
             break;
-        case 8:
+        case STATE_COLOR:
             SetPaletteColors(mEquipColorPalette);
             break;
-        case 9:
+        case STATE_EFFECT:
             SetPaletteEffects(mEquipEffectPalette);
             break;
     }
@@ -1465,7 +1465,8 @@ void CosEditProtector::SetBoard(int slot, int boardKind) {
 }
 
 int CosEditProtector::CanChangeWeapon(int playerType, int slot) {
-    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(917) && playerType == 0 && slot == 0 &&
+    if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(917) && playerType == db::PLAYER_TYPE_ELZA &&
+        slot == 0 &&
         GameTask::instance_->GetGlobalFlag(918)) {
         return 0;
     }

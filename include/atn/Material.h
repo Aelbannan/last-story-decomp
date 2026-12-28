@@ -418,6 +418,16 @@ inline GXColor ToGXColor(const Color& color) {
 // member names are descriptive.
 class Material {
 public:
+    // Bits of mPass. Names descriptive, from UpdatePass.
+    enum { PASS_OPAQUE = 1, PASS_TRANSPARENT = 2, PASS_FRAME_BUFFER = 4, PASS_REFLECT = 8 };
+    // Bits of mFlags. The first is set for the text "Project" of "Shadow", the second for the modes with "ZPrePass".
+    enum { FLAG_PROJECT_SHADOW = 1, FLAG_Z_PRE_PASS = 2 };
+    // Values of mMode. Names from the texts of MODE_NAMES in Material.cpp, in this order.
+    enum {
+        MODE_CUSTOM = 0, MODE_OPACITY = 1, MODE_OPACITY_NO_Z = 2, MODE_SEMI = 3, MODE_SEMI_Z_PRE_PASS = 4,
+        MODE_SEMI_Z = 5, MODE_SEMI_PICK_OUT = 6, MODE_SEMI_PICK_OUT_Z_PRE_PASS = 7, MODE_PICK_OUT = 8,
+        MODE_MULTIPLY = 9, MODE_SCREEN = 10, MODE_SUBTRACT = 11, MODE_SUBTRACT2 = 12, MODE_ADD = 13
+    };
     // Color channel that each component comes from. The name is in LastWorld_tools.rso,
     // assigned by elimination.
     struct ColorSwapParams {

@@ -195,7 +195,8 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
         }
         if (boxParam != 0) {
             mItemIndex = boxParam->CalcPatternIndex(
-                (Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0) | 1);
+                (Inventory::instance_ != 0 ? Inventory::instance_->GetTreasureBoxItemPatternFlag() : 0) |
+                db::TreasureBoxParam::FLAG_ALWAYS);
             if (mItemIndex >= 0) {
                 const db::TBItem& entry = boxParam->mItems[mItemIndex];
                 itemId = entry.mItemId;

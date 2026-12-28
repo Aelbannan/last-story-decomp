@@ -390,7 +390,7 @@ void Sequence::UpdateState() {
                 }
             } else {
                 mDemoEnd->SetTaskPause(0);
-                if (mDemoEnd->IsFinished() && Config::instance_->mKeyInput.Press(0)) {
+                if (mDemoEnd->IsFinished() && Config::instance_->mKeyInput.Press(CharaPadData::ACTION_DECIDE)) {
                     mDemoEnd->SetTimerStep(-1.5f);
                     mDemoEndFrames = 30;
                     atn::FadeColor* fade = atn::FadeColor::SetTask(this, 30, 0xFFFFFFFF, 0xFF000000);
