@@ -140,7 +140,7 @@ int ControlChant::VFunc01() {
             mUnk34 = 0;
         }
         if (Config::instance_->GetKeyInput().On(5) != 0) {
-            mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep * mOwner->mModel.GetUnk350();
+            mUnk2C += rate * atn::RenderConfig::instance_->mFrameSpeed * mOwner->mModel.GetUnk350();
             fn_801C3458(0, baseSkill->mEffect.mUnk44, 1000.0f, 2.0f * (float)M_PI);
             if (mUnk34 != 0) {
                 mUnk08 = mUnk34->GetPosition();
@@ -226,7 +226,7 @@ int ControlChant::VFunc01() {
                 result = 1;
             }
         }
-        mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep;
+        mUnk2C += rate * atn::RenderConfig::instance_->mFrameSpeed;
     }
     atn::Vector3 way(mUnk08 - mOwner->GetPosition());
     if (atn::Abs(way.GetSquareLength()) < FLT_EPSILON) {
@@ -397,7 +397,7 @@ int ControlMagic::VFunc01() {
             isHit = 1;
         }
     } else {
-        float step = atn::RenderConfig::instance_->mFrameStep;
+        float step = atn::RenderConfig::instance_->mFrameSpeed;
         mUnk18 += step;
     }
     int isHoming = 0;

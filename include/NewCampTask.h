@@ -158,7 +158,7 @@ public:
     int mUnk1304;                     // +0x1304, 0x8052AA24
     int mUnk1308;                     // +0x1308, frames until the right stick is read again
     unsigned char mUnk130C[0x4];      // +0x130C, unknown
-    atn::RenderConfig::Unk374 mUnk1310;  // +0x1310, from mUnk1334
+    atn::RenderConfig::DamageEffect mUnk1310;  // +0x1310, from mUnk1334
     atn::LH_Binary mUnk1334;          // +0x1334, database/camp/camp_config.csv
     int mUnk133C;                     // +0x133C, 1 while the menu closes
     atn::SoundHandle mUnk1340;        // +0x1340, sound of a page change

@@ -5,9 +5,9 @@
 #include <string.h>
 
 #include "Arms.h"
+#include "CampCommon.h"
 #include "CharaTask.h"
 #include "GameTask.h"
-#include "GameTextList.h"
 #include "GimmickCommon.h"
 #include "GimmickManager.h"
 #include "MP/Manager2.h"

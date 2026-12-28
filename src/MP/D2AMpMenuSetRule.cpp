@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "CampCommon.h"
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
 #include "MP/D2ACommonDialog.h"
@@ -10,7 +11,6 @@
 #include "MP/Text.h"
 #include "GameTextList.h"
 #include "atn/D2ARect.h"
-#include "atn/SE.h"
 #include "atn/D2A_Task.h"
 #include "atn/Font.h"
 #include "atn/Pad.h"

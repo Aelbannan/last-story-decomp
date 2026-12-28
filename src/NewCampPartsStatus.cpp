@@ -5,10 +5,10 @@
 
 #include <macros.h>
 
+#include "CampCommon.h"
 #include "CharaStatus.h"
 #include "CharaTask.h"
 #include "GameTask.h"
-#include "GameTextList.h"
 #include "GameUI.h"
 #include "Inventory.h"
 #include "MemoryTag.h"
@@ -25,7 +25,6 @@
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "db/CharaParam.h"
 #include "db/Growth.h"
 #include "db/TutorialInfo.h"

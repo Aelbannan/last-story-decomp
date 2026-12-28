@@ -177,7 +177,7 @@ void ArenaTask::fn_80043A24() {
         mMembers.push_back(member);
     }
     mStartPoints.clear();
-    const atn::SimpleArray<gs::WarpPoint>& points = mUnk4C->mPoints;
+    const atn::SimpleArray<gs::WarpPoint>& points = mUnk4C->mWarpPointList;
     for (unsigned int i = 0; i < points.size(); i++) {
         const gs::WarpPoint* point = &points[i];
         if (point->mId >= 50000) {

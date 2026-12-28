@@ -101,8 +101,8 @@ public:
         float mUnk004;                              // +0x004: rate of 0x8047CB74
         atn::RenderConfig::Bloom mBloom;            // +0x008
         atn::RenderConfig::Dof mDof;                // +0x088
-        atn::RenderConfig::MotionBlur mMotionBlur;  // +0x0B8
-        atn::RenderConfig::Unk374 mUnk0DC;          // +0x0DC
+        atn::RenderConfig::MBlur mMotionBlur;       // +0x0B8
+        atn::RenderConfig::DamageEffect mUnk0DC;    // +0x0DC
         atn::RenderConfig::Rain mUnk100;            // +0x100
         std::vector<SceneBackup> mUnk110;           // +0x110: of the map areas
         atn::CoverageMap* mUnk11C;                  // +0x11C
@@ -347,7 +347,7 @@ public:
     int mUnk1AAC;                        // +0x1AAC: 0
     Unk1AB0 mUnk1AB0;                    // +0x1AB0
     atn::RenderConfig::ColorMatrix mColorMatrix;  // +0x1D70
-    atn::RenderConfig::MotionBlur mUnk1DC0;  // +0x1DC0
+    atn::RenderConfig::MBlur mUnk1DC0;       // +0x1DC0
     int mUnk1DE4;                        // +0x1DE4: -1
     Sequence* mUnk1DE8;                  // +0x1DE8: 0, sequence that asked for the map
     int mUnk1DEC[3];                     // +0x1DEC: 0, map, sub and point

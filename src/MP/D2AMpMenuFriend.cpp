@@ -3,6 +3,7 @@
 #include <extras.h>
 #include <stdio.h>
 
+#include "CampCommon.h"
 #include "Config.h"
 #include "MP/D2ACommonDialog.h"
 #include "MP/Manager2.h"
@@ -13,7 +14,6 @@
 #include "MenuCommonTask.h"
 #include "atn/D2ARect.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/StringUtil.h"
 #include "std/basic_string.h"
 

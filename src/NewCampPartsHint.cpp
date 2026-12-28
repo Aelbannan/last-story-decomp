@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "CampCommon.h"
 #include "GameTask.h"
 #include "GameTextList.h"
 #include "MemoryTag.h"
@@ -16,7 +17,6 @@
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/Vector4.h"
 #include "db/TutorialInfo.h"
 

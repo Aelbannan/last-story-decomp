@@ -5,6 +5,7 @@
 #include <string.h>
 #include <wchar.h>
 
+#include "CampCommon.h"
 #include "Config.h"
 #include "GameLoadBackground.h"
 #include "GameLoadTask.h"
@@ -24,7 +25,6 @@
 #include "atn/Font.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/StringUtil.h"
 #include "db/MapTable.h"
 

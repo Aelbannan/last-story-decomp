@@ -16,9 +16,9 @@ struct NpcSetPoint;
 class Em310Gargoyle : public EnemyTask {
 public:
     // Values of one battle against it, sizeof 0x78; one entry of the table at 0x80787F68. The type name is unknown.
-    // The flags are local flags of GameTask, the points are those of GameScene::mUnk98 (route) and mPoints.
+    // The flags are local flags of GameTask, the points are those of GameScene::mMovePointList (route) and mWarpPointList.
     struct Unk1510 {
-        // Two points of GameScene::mPoints, sizeof 0x08.
+        // Two points of GameScene::mWarpPointList, sizeof 0x08.
         struct Unk28 {
             int mUnk00;  // +0x00
             int mUnk04;  // +0x04

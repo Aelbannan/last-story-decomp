@@ -322,7 +322,7 @@ void GameSaveData::Unk4F5C::fn_803BA408() {
                 mPlayers[i].mMoveFlags = player->mPointMove.mUnk48;
                 switch (player->mPointMove.mUnk44) {
                 case 0:
-                    mPlayers[i].mMoveId = scene->mUnk98[player->mPointMove.mDest - 1].mId;
+                    mPlayers[i].mMoveId = scene->mMovePointList[player->mPointMove.mDest - 1].mId;
                     break;
                 case 1:
                     mPlayers[i].mMoveId = scene->mHidePointList[player->mPointMove.mHide - 1].mId;
@@ -855,29 +855,29 @@ void GameSaveData::Unk133A8::fn_803BD79C() {
         Config::PlayerConfig player = Config::instance_->GetPlayerConfig();
         player.mAlwaysBirdview = (mFlags & FLAG_ALWAYS_BIRDVIEW) == FLAG_ALWAYS_BIRDVIEW;
         Config::instance_->SetPlayerConfig(player);
-        SetConfig::instance_->mUnk24 = mUnk08;
-        SetConfig::instance_->mUnk40 = mUnk24;
-        SetConfig::instance_->mUnk58 = mUnk3C;
-        SetConfig::instance_->mUnk78 = mUnk5C;
+        SetConfig::instance_->mController = mUnk08;
+        SetConfig::instance_->mCamera = mUnk24;
+        SetConfig::instance_->mBattleUI = mUnk3C;
+        SetConfig::instance_->mEventUI = mUnk5C;
         SetConfig::instance_->SetSound(mSound);
         SetConfig::instance_->SetBrightness(mBrightness);
     }
     // Settings of the camera that the old versions did not have
     if (GameLoadTask::saveDataVersion_ < 8) {
-        SetConfig::Unk40& camera = SetConfig::instance_->mUnk40;
-        camera.mUnk00 = 1.0f;
-        camera.mUnk04 = 1.0f;
-        camera.mUnk08 = 0.8f;
-        camera.mUnk0C = 1.0f;
+        SetConfig::CameraConfig& camera = SetConfig::instance_->mCamera;
+        camera.mAttackTurnSpeed = 1.0f;
+        camera.mTurnSpeed = 1.0f;
+        camera.mRollbackSpeed = 0.8f;
+        camera.mCameraRotSpeed = 1.0f;
         camera.mRotDelay = 31.0f;
         camera.mUnk10 = SetConfig::FLAG_10;
     }
     if (GameLoadTask::saveDataVersion_ < 14) {
-        SetConfig::instance_->mUnk40.mUnk04 = 1.0f;
-        SetConfig::instance_->mUnk40.mRotDelay = 1.0f;
+        SetConfig::instance_->mCamera.mTurnSpeed = 1.0f;
+        SetConfig::instance_->mCamera.mRotDelay = 1.0f;
     }
     if (GameLoadTask::saveDataVersion_ < 15) {
-        SetConfig::instance_->mUnk40.mUnk00 = 1.0f;
+        SetConfig::instance_->mCamera.mAttackTurnSpeed = 1.0f;
     }
 }
 
@@ -888,10 +888,10 @@ inline void GameSaveData::Unk133A8::Save() {
     mMagic = MAGIC;
     mFlags = 0;
     mFlags |= Config::instance_->mPlayer.mAlwaysBirdview != 0;
-    mUnk08 = SetConfig::instance_->mUnk24;
-    mUnk24 = SetConfig::instance_->mUnk40;
-    mUnk3C = SetConfig::instance_->mUnk58;
-    mUnk5C = SetConfig::instance_->mUnk78;
+    mUnk08 = SetConfig::instance_->mController;
+    mUnk24 = SetConfig::instance_->mCamera;
+    mUnk3C = SetConfig::instance_->mBattleUI;
+    mUnk5C = SetConfig::instance_->mEventUI;
     mSound = SetConfig::instance_->mSound;
     mBrightness = SetConfig::instance_->mBrightness;
 }

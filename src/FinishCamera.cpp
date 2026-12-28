@@ -347,13 +347,13 @@ void FinishCamera::Update() {
                     angle *= atn::Lerp(1.0f, 0.3f, rate);
                     position.y += 2.0f * rate;
                     target.y += 2.5f * rate;
-                    atn::RenderConfig::instance_->mFrameStep = 0.5f;
+                    atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
                 }
                 fn_80378D34(position, mUnk308 + atn::Vector3(0.0f, 5.0f, 0.0f), lastPosition, mUnk358 > 0);
                 up.Transform(atn::RotMatrixZ(atn::math::DegreeToRadian(anim->GetRotation(frame).z)));
                 if ((mUnk360 && mUnk358 > anim->GetEndFrame() - 30.0f) || (!mUnk360 && mUnk358 > anim->GetEndFrame())) {
                     if (mUnk210->mSkill && mUnk210->mSkill->mId == 6042) {
-                        atn::RenderConfig::instance_->mFrameStep = 1.0f;
+                        atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
                     }
                     if (mUnk360) {
                         mUnk35C = 0;
@@ -471,18 +471,18 @@ void FinishCamera::Update() {
             if (mUnk358 < 3) {
                 float rate = (3 - mUnk358) / 3.0f;
                 target -= side * rate * rate * 6.0f;
-                atn::RenderConfig::MotionBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
-                blur.mUnk00 = 1;
+                atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
+                blur.mEnabled = 1;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
             } else if (mUnk358 > endFrame - 5) {
                 float rate = (mUnk358 - (endFrame - 5)) / 5.0f;
                 target += side * rate * rate * 10.0f;
-                atn::RenderConfig::MotionBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
-                blur.mUnk00 = 1;
+                atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
+                blur.mEnabled = 1;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
             } else {
-                atn::RenderConfig::MotionBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
-                blur.mUnk00 = 0;
+                atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
+                blur.mEnabled = 0;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
                 if (!mUnk3A4) {
                     mUnk3A4 = 1;
@@ -561,8 +561,8 @@ void FinishCamera::Update() {
             if (mUnk358 < 3) {
                 float rate = (3 - mUnk358) / 3.0f;
                 target -= side * rate * rate * 6.0f;
-                atn::RenderConfig::MotionBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
-                blur.mUnk00 = 1;
+                atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
+                blur.mEnabled = 1;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
             } else if (mUnk358 > 40) {
                 float rate = MIN(1.0f, (mUnk358 - 40) / 15.0f);
@@ -571,12 +571,12 @@ void FinishCamera::Update() {
                 side.Normalize();
                 side.y = -side.y;
                 position += side * 30.0f * ease;
-                atn::RenderConfig::MotionBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
-                blur.mUnk00 = ease < 0.9f;
+                atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
+                blur.mEnabled = ease < 0.9f;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
             } else {
-                atn::RenderConfig::MotionBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
-                blur.mUnk00 = 0;
+                atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
+                blur.mEnabled = 0;
                 atn::RenderConfig::instance_->SetMotionBlur(blur);
                 if (!mUnk3A4) {
                     mUnk3A4 = 1;

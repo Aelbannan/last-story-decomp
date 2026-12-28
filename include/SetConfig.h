@@ -8,82 +8,83 @@
 // at the members are the labels in the debug menu (0x8057EAF4).
 class SetConfig {
 public:
-    // Settings of the GameCamera, the type name is unknown.
-    struct Unk40 {
+    // The names of the five types are in LastWorld_tools.rso (.dwarf_type.SetConfig::CameraConfig and so on); the folders of
+    // the debug menu tell which is which. The members have the names of the labels.
+    // Settings of the GameCamera, folder "Camera".
+    struct CameraConfig {
         // Inlined in 0x8037F9AC; the name is descriptive.
         bool IsFlag(unsigned int flag) const { return (mUnk10 & flag) == flag; }
         bool fn_801156CC() const { return (mUnk10 & 4) == 4; }               // 0x801156CC, weak
         bool fn_801156F8() const { return (mUnk10 & 8) == 8; }               // 0x801156F8, weak
-        float fn_801156E0() const { return 1.0f + 0.3f * (mUnk0C - 1.0f); }  // 0x801156E0, weak
+        float fn_801156E0() const { return 1.0f + 0.3f * (mCameraRotSpeed - 1.0f); }  // 0x801156E0, weak
 
         void SetDefault();  // inlined in 0x8057E8C8 and 0x8057EF44 like those of the next structs, name descriptive
 
-        float mUnk00;  // +0x00, "AttackTurnSpeed": the camera turns behind the player in some actions (0x8038F52C)
-        float mUnk04;  // +0x04, "TurnSpeed": the same in general (0x8037EF48)
-        float mUnk08;  // +0x08, "RollbackSpeed": the camera follows a turn of the player (0x8037F9AC)
-        float mUnk0C;  // +0x0C, "CameraRotSpeed": speed of the camera while the player aims (0x80384188)
+        float mAttackTurnSpeed;  // +0x00, "AttackTurnSpeed": the camera turns behind the player in some actions (0x8038F52C)
+        float mTurnSpeed;  // +0x04, "TurnSpeed": the same in general (0x8037EF48)
+        float mRollbackSpeed;  // +0x08, "RollbackSpeed": the camera follows a turn of the player (0x8037F9AC)
+        float mCameraRotSpeed;  // +0x0C, "CameraRotSpeed": speed of the camera while the player aims (0x80384188)
         // +0x10, flags: 1 and 2 invert the camera stick, 4 and 8 the same while the player aims (0x80384188), 0x10
         // lets the camera swing (0x803918EC)
         unsigned int mUnk10;
         float mRotDelay;  // +0x14, "RotDelay": frames until the camera follows the player, times 10 (0x8037F9AC)
     };
 
-    // Settings of the controller, sizeof 0x1C (0x801231D0 reads them through 0x80122280). Probably the
-    // SetConfig::ControllerConfig of LastWorld_tools.rso.
-    struct Unk24 {
+    // Settings of the controller, folder "Controller", sizeof 0x1C (0x801231D0 reads them through 0x80122280).
+    struct ControllerConfig {
         void SetDefault();
 
         int mUnk00;  // +0x00
-        int mUnk04;  // +0x04, "AttackType": no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
-        int mUnk08;  // +0x08, "DiveType": first setting of the page "option_controller_b" (0x80521E84)
+        int mAttackType;  // +0x04, "AttackType": no protection from damage in mode 6, 5 (0x801533C8); 1 for the pointer in the tutorials
+        int mDiveType;  // +0x08, "DiveType": first setting of the page "option_controller_b" (0x80521E84)
         // +0x0C, "InTacviewType": swaps the commands 8 and 9 of the controller page (0x80522DDC), selects the texture of a button
         // (0x804CB2F0, 0x803E3468)
-        int mUnk0C;
-        int mUnk10;               // +0x10, "GatheringType": swaps the commands 6 and 7, or L and ZL (0x803E3468)
+        int mInTacviewType;
+        int mGatheringType;       // +0x10, "GatheringType": swaps the commands 6 and 7, or L and ZL (0x803E3468)
         unsigned char mUnk14[8];  // +0x14, cleared (0x8057EF44)
     };
 
-    // Settings of the first half of the screen page, copied as a whole in 0x803BD79C like the next one. The type names are
-    // unknown.
-    struct Unk58 {
+    // Settings of the first half of the screen page, folder "BattleUI", copied as a whole in 0x803BD79C like the next one,
+    // folder "EventUI".
+    struct BattleUIConfig {
         void SetDefault();
 
-        int mUnk00;                  // +0x00, "DrawHateLine", 1 to 3: which lines are shown (0x801055A8)
-        int mUnk04;                  // +0x04, "DrawEnemyHP": shows the HP of the characters (0x803D2A6C)
-        int mUnk08;                  // +0x08, "DrawEnemyPopup": shows the numbers of the damage of the own side (0x80108C10)
-        int mUnk0C;                  // +0x0C, "DrawFriendPopup": shows the numbers of the damage of the enemies (0x80108C10)
+        int mDrawHateLine;           // +0x00, "DrawHateLine", 1 to 3: which lines are shown (0x801055A8)
+        int mDrawEnemyHP;            // +0x04, "DrawEnemyHP": shows the HP of the characters (0x803D2A6C)
+        int mDrawEnemyPopup;         // +0x08, "DrawEnemyPopup": shows the numbers of the damage of the own side (0x80108C10)
+        int mDrawFriendPopup;        // +0x0C, "DrawFriendPopup": shows the numbers of the damage of the enemies (0x80108C10)
         unsigned char mUnk10[0x10];  // +0x10, cleared (0x8057EF44)
     };
-    struct Unk78 {
+    struct EventUIConfig {
         void SetDefault();
 
-        int mUnk00;                 // +0x00, "ShowDialog"
-        int mUnk04;                 // +0x04, "ShowTutorial": shows the tutorials (0x80370914)
-        int mUnk08;                 // +0x08, "EventSkipType", 0 to 2; 2: an event can be skipped at once (0x8036AB18)
-        int mUnk0C;                 // +0x0C, "EventCameraControl"
+        int mShowDialog;            // +0x00, "ShowDialog"
+        int mShowTutorial;          // +0x04, "ShowTutorial": shows the tutorials (0x80370914)
+        int mEventSkipType;         // +0x08, "EventSkipType", 0 to 2; 2: an event can be skipped at once (0x8036AB18)
+        int mEventCameraControl;    // +0x0C, "EventCameraControl"
         unsigned char mUnk10[0xC];  // +0x10, cleared (0x8057EF44)
     };
 
-    Unk24& fn_80122280() { return mUnk24; }                      // 0x80122280
-    bool fn_801231B8() const { return mUnk24.mUnk04 == 0; }      // 0x801231B8
+    ControllerConfig& fn_80122280() { return mController; }      // 0x80122280
+    bool fn_801231B8() const { return mController.mAttackType == 0; }  // 0x801231B8
 
-    int GetUnk04() const { return mShakeType; }              // 0x803D6FE4, weak
+    int GetShakeType() const { return mShakeType; }          // 0x803D6FE4, weak, name descriptive
     int fn_801237E0() const { return mSwingReplay; }           // 0x801237E0, weak
     int fn_801231C8() const { return mWindKey; }           // 0x801231C8, weak
-    const Unk78& fn_801237E8() const { return mUnk78; }  // 0x801237E8, weak
-    int GetUnk0C() const { return mPlayerHpBarShow; }              // 0x803D703C, weak
-    const Unk58& GetUnk58() const { return mUnk58; }     // 0x803D7174, weak
-    const Unk40& GetUnk40() const { return mUnk40; }  // 0x801156D8
+    const EventUIConfig& fn_801237E8() const { return mEventUI; }  // 0x801237E8, weak
+    int IsPlayerHpBarShow() const { return mPlayerHpBarShow; }     // 0x803D703C, weak, name descriptive
+    const BattleUIConfig& GetBattleUI() const { return mBattleUI; }  // 0x803D7174, weak, name descriptive
+    const CameraConfig& GetCamera() const { return mCamera; }  // 0x801156D8, name descriptive
 
-    // Bits of Unk40::mUnk10. The names are unknown.
+    // Bits of CameraConfig::mUnk10. The names are unknown.
     enum { FLAG_1 = 0x1, FLAG_2 = 0x2, FLAG_4 = 0x4, FLAG_8 = 0x8, FLAG_10 = 0x10 };
 
-    // Settings of the sound, copied as a whole in 0x80524F3C. The names are descriptive.
-    struct Sound {
-        int mMode;         // +0x00, "SoundType", 0 to 2, selects a mode of the SoundManager
-        float mVolume0;    // +0x04, "BGM Volume", 0.0 to 1.0
-        float mVolume1;    // +0x08, "SE Volume"
-        float mVolume2;    // +0x0C, "Voice Volume"
+    // Settings of the sound, folder "Sound", copied as a whole in 0x80524F3C.
+    struct SoundConfig {
+        int mSoundType;    // +0x00, "SoundType", 0 to 2, selects a mode of the SoundManager
+        float mBgmVolume;  // +0x04, "BGM Volume", 0.0 to 1.0
+        float mSeVolume;   // +0x08, "SE Volume"
+        float mVoiceVolume;  // +0x0C, "Voice Volume"
     };
 
     static SetConfig* GetInstance() { return instance_; }  // 0x801156C4, name descriptive
@@ -96,15 +97,15 @@ public:
     void fn_8057F0FC();                    // 0x8057F0FC: takes the sound mode from the settings of the console
     void SetSoundMode(int mode);           // 0x8057F158
     void SetBrightness(int brightness);    // 0x8057F19C
-    void SetSound(const Sound& sound);     // 0x8057F1B8
+    void SetSound(const SoundConfig& sound);  // 0x8057F1B8
 
     // Inlined in 0x805251D0 and 0x8052549C; the names are descriptive.
-    int GetFlag(unsigned int flag) const { return (mUnk40.mUnk10 & flag) != 0; }
+    int GetFlag(unsigned int flag) const { return (mCamera.mUnk10 & flag) != 0; }
     void SetFlag(unsigned int flag, int isOn) {
         if (isOn) {
-            mUnk40.mUnk10 |= flag;
+            mCamera.mUnk10 |= flag;
         } else {
-            mUnk40.mUnk10 &= ~flag;
+            mCamera.mUnk10 &= ~flag;
         }
     }
 
@@ -119,11 +120,11 @@ public:
     int mDrawHateLine;  // +0x18, "DrawHateLine": shows the lines of the hate (0x801055A8)
     int mCampVariation;  // +0x1C, "CampVariation": set to 1 when the right stick is moved in the camp menu (0x8052BD90)
     int mWindKey;  // +0x20, "WindKey", 0..2: button that ends a charge (0x801A37DC)
-    Unk24 mUnk24;                // +0x24
-    Unk40 mUnk40;                // +0x40
-    Unk58 mUnk58;                // +0x58
-    Unk78 mUnk78;                // +0x78
-    Sound mSound;                // +0x94
+    ControllerConfig mController;  // +0x24
+    CameraConfig mCamera;        // +0x40
+    BattleUIConfig mBattleUI;    // +0x58
+    EventUIConfig mEventUI;      // +0x78
+    SoundConfig mSound;          // +0x94
     int mBrightness;             // +0xA4, -5 to 5 (0x8057F19C)
 
     virtual ~SetConfig();  // 0x8057E840; it stands after the members, the vtable pointer is at +0xA8

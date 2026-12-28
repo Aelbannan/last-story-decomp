@@ -114,7 +114,7 @@ void ArenaFloor::LoopExecute() {
         ScriptTrigger(&param);
     }
     if (mState == 3 || mState == 5) {
-        float step = atn::RenderConfig::instance_->mFrameStep;
+        float step = atn::RenderConfig::instance_->mFrameSpeed;
         fn_8041E480(1.0f - mUnk108 / mUnk104);
         if (mState == 3) {
             mUnk108 += step;

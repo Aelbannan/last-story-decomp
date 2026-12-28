@@ -353,7 +353,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
             action->mWork.mInt = 0;
             break;
         case 4: {
-            atn::RenderConfig::Unk374 param;
+            atn::RenderConfig::DamageEffect param;
             param.mEnabled = 1;
             param.mColor = atn::Color((unsigned int)action->GetParam(1)->GetInt());
             param.mAngle = action->GetParamFloat(2);
@@ -428,7 +428,7 @@ int ActionCameraEffect::vfunc1(Action* action, int mode) {
             Manager::s_Instance->SaveMotionBlur();
             break;
         case 4: {
-            atn::RenderConfig::Unk374 param;
+            atn::RenderConfig::DamageEffect param;
             param.mEnabled = 0;
             atn::RenderConfig::instance_->SetUnk374(param);
             break;
@@ -460,9 +460,9 @@ int ActionCameraEffect::vfunc0(Action* action) {
     int end = action->GetEndFrame();
     switch (action->GetParamInt(0)) {
     case 0: {
-        const atn::RenderConfig::MotionBlur& last = Manager::s_Instance->mUnk1DC0;
-        atn::RenderConfig::MotionBlur blur;
-        blur.mUnk00 = action->GetParamInt(1);
+        const atn::RenderConfig::MBlur& last = Manager::s_Instance->mUnk1DC0;
+        atn::RenderConfig::MBlur blur;
+        blur.mEnabled = action->GetParamInt(1);
         float remaining = start + fadeIn - frame;
         float rate = remaining > 0.0f ? 1.0f - remaining / fadeIn : 1.0f;
         blur.mScale = action->GetParamFloat(2);
@@ -483,7 +483,7 @@ int ActionCameraEffect::vfunc0(Action* action) {
         }
         break;
     case 4: {
-        atn::RenderConfig::Unk374 param;
+        atn::RenderConfig::DamageEffect param;
         param.mEnabled = 1;
         param.mColor = atn::Color((unsigned int)action->GetParamInt(1));
         param.mAngle = action->GetParamFloat(2);

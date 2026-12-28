@@ -813,7 +813,7 @@ void Sequence::SetText(int index, const GameMessage* message, int arg2, int alig
 
 void Sequence::DrawText(const wchar_t* text, float x, float y, float alpha, int arg4, int align, unsigned int color,
                         unsigned int flags) {
-    if (arg4 == 0 && align == 0 && SetConfig::instance_->mUnk78.mUnk00 == 0) {
+    if (arg4 == 0 && align == 0 && SetConfig::instance_->mEventUI.mShowDialog == 0) {
         return;
     }
     float width = atn::GraphicsDevice::instance_->mWidth;

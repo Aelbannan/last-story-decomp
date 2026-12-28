@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <wchar.h>
 
+#include "CampCommon.h"
 #include "Config.h"
 #include "GameTextList.h"
 #include "MP/D2ACommonDialog.h"
@@ -669,7 +670,7 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
         scroll = mScrollTimer < 50.0f ? 0.0f : (mScrollTimer - 50.0f) * speed;
     }
     mBase->SetVInt("page", lbl_8087F5D8 + 1, 0);
-    if (SetConfig::instance_->mUnk24.mUnk0C == 0) {
+    if (SetConfig::instance_->mController.mInTacviewType == 0) {
         mBase->GetVars().SetVariableString("controllerType", L"$Bu");
     } else {
         mBase->GetVars().SetVariableString("controllerType", L"$Bd");

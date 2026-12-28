@@ -120,7 +120,7 @@ int ControlCharge::VFunc01() {
     if ((mOwner->GetStatus()->mUnk14 & 0x2000) == 0x2000) {
         rate *= BattleTask::instance_->fn_8010CA24();
     }
-    mUnk2C += rate * atn::RenderConfig::instance_->mFrameStep;
+    mUnk2C += rate * atn::RenderConfig::instance_->mFrameSpeed;
     if (mOwner->mType == 0) {
         if (!IsTacViewWind()) {
             fn_801C3458(0, 0.0f, 250.0f, 2.0f * (float)M_PI);
@@ -428,7 +428,7 @@ ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& p
 
 int ControlChargeAttack::VFunc01() {
     atn::Model& model = *mOwner->GetModel();
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     mUnk20 = mUnk20 - step;
     float rate = MAX(0.0f, mUnk20 / 20.0f);
     mOwner->SetPosition(atn::Lerp(mUnk08, mUnk14, rate));
@@ -500,7 +500,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
 int ControlHighJumpAttack::VFunc01() {
     int result = 0;
     atn::Model& model = *mOwner->GetModel();
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     mUnk20 = mUnk20 - step;
     float rate = MAX(0.0f, mUnk20 / mUnk24);
     atn::Vector3 position(atn::Lerp(mUnk08, mUnk14, rate));
@@ -617,7 +617,7 @@ int ControlQuarkSeirenAttack::VFunc01() {
     CharaTask* owner = mOwner;
     int result = 0;
     atn::Model& model = *owner->GetModel();
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     mUnk20 = mUnk20 - step;
     if (model.GetMotionFrame(0) < 61.0f) {
         owner->SetPosition(mUnk14);

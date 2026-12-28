@@ -819,7 +819,7 @@ void Manager::fn_8047F91C() {
 
 void Manager::SetSpeed(float speed) {
     mFrameStep = speed;
-    atn::RenderConfig::instance_->mFrameStep = speed;
+    atn::RenderConfig::instance_->mFrameSpeed = speed;
 }
 
 void Manager::fn_8047F994(int command, int now) {
@@ -840,8 +840,8 @@ static void StopSoundHandle(atn::SoundCore& core, int fadeFrames) {
 }
 
 void Manager::fn_8047FAD0() {
-    atn::RenderConfig::MotionBlur motionBlur;
-    motionBlur.mUnk00 = 1;
+    atn::RenderConfig::MBlur motionBlur;
+    motionBlur.mEnabled = 1;
     motionBlur.mDebug = 0;
     motionBlur.mFrozen = 0;
     motionBlur.mScale = 1.0f;
@@ -1195,7 +1195,7 @@ void Manager::fn_804816F4() {
         mUnk1A80->SetTimer(0.0f);
         mUnk1A80->SetTimerStep(1.0f);
         mUnk1A80->MeltTask();
-        atn::RenderConfig::Unk374 param;
+        atn::RenderConfig::DamageEffect param;
         param.mDebug = atn::RenderConfig::instance_->mDamage.mDebug;
         param.mEnabled = 1;
         param.mAngle = 0.0f;
@@ -1222,7 +1222,7 @@ void Manager::fn_80481800(int value) {
 
 void Manager::fn_80481818() {
     if (mUnk1A88 == 1) {
-        atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->GetUnk374();
+        atn::RenderConfig::DamageEffect param = atn::RenderConfig::instance_->GetUnk374();
         if (param.mEnabled == 0) {
             mUnk1A88 = 0;
             return;
@@ -1251,7 +1251,7 @@ void Manager::fn_80481818() {
 void Manager::fn_80481A20() {
     if (mUnk1A88 == 2) {
         float time = mSequence->mFrame - mUnk1A84;
-        atn::RenderConfig::Unk374 param = atn::RenderConfig::instance_->GetUnk374();
+        atn::RenderConfig::DamageEffect param = atn::RenderConfig::instance_->GetUnk374();
         if (param.mEnabled == 0) {
             mUnk1A88 = 0;
             return;
@@ -1394,7 +1394,7 @@ void Manager::fn_80482ED8() {
         GetUnk1AB0().mDof = config->GetDof();
         GetUnk1AB0().mMotionBlur = config->mMotionBlur;
         GetUnk1AB0().mUnk0DC = config->GetUnk374();
-        config->SetUnk374(atn::RenderConfig::Unk374());
+        config->SetUnk374(atn::RenderConfig::DamageEffect());
         GetUnk1AB0().mUnk100 = config->mRain;
         GetUnk1AB0().mUnk120.Get(manager->GetMainScene());
         GetUnk1AB0().mUnk110.clear();

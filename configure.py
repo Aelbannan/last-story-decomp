@@ -659,7 +659,7 @@ config.libs.append({
         Object(Matching, "CharaAIData.cpp"),
         Object(Matching, "CharaFaceControl.cpp"),
         Object(Matching, "CharaMotionCommand.cpp"),
-        Object(Matching, "ConfigKeyInput.cpp"),
+        Object(Matching, "CharaPadData.cpp"),
         Object(Matching, "CharaPointMove.cpp"),
         Object(Matching, "CharaSightControl.cpp"),
         Object(Matching, "CharaStatus.cpp"),

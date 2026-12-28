@@ -240,9 +240,9 @@ int ControlWallSlash::VFunc01() {
         }
         if (lbl_8087F610 == 0) {
             if (mUnk2C > 7.0f) {
-                atn::RenderConfig::instance_->mFrameStep = 0.5f;
+                atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
             } else {
-                atn::RenderConfig::instance_->mFrameStep = 1.0f;
+                atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
             }
         }
         if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -265,7 +265,7 @@ atn::Vector3 ControlWallSlash::VFunc03() const {
 }
 
 void ControlWallSlash::VFunc05() {
-    atn::RenderConfig::instance_->mFrameStep = 1.0f;
+    atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
     if (mUnk34 != 0) {
         mOwner->SetPosition(mUnk38);
     } else {

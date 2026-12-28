@@ -9,7 +9,7 @@
 #include "atn/static_string.h"
 
 // Input of the player: turns an action of the game (0 to 0x35) into the button that the settings and the controller
-// give it. ConfigKeyInput.cpp. The class name is in LastWorld_tools.rso, which imports the four methods Update(int),
+// give it. CharaPadData.cpp. The class name is in LastWorld_tools.rso, which imports the four methods Update(int),
 // On(int) const, Press(int) const and IsPadDisable() const of it from the game; they are the only ones with these
 // signatures and meanings here. sizeof 0x50.
 struct CharaPadData {

@@ -29,7 +29,7 @@ inline void Em101LittleZesya::GetWarpPosition(const CharaTask* target, atn::Vect
         return;
     }
     int no = GameTask::instance_->mUnk10D8->FindMovePoint(target->mPosition, 0, 0, 0, -1.0f, 1);
-    position = GameTask::instance_->mUnk10D8->mUnk98[no - 1].mPosition;
+    position = GameTask::instance_->mUnk10D8->mMovePointList[no - 1].mPosition;
     angle = atn::GetRotationFromDirection(target->mPosition - position).y;
     atn::Vector3 difference = position - target->mPosition;
     difference.y = 0.0f;

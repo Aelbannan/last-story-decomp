@@ -5,6 +5,7 @@
 
 #include <macros.h>
 
+#include "CampCommon.h"
 #include "Config.h"
 #include "GameTextList.h"
 #include "GameUI.h"
@@ -21,7 +22,6 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/MindowsFolder.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/StringUtil.h"
 #include "atn/WordWrap.h"
 #include "db/CharaParam.h"

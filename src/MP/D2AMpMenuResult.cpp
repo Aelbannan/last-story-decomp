@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <wchar.h>
 
+#include "CampCommon.h"
 #include "CharaTask.h"
 #include "GameTask.h"
 #include "GameTextList.h"

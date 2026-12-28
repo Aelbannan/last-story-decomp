@@ -689,10 +689,10 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
     if (mUnk4C.full()) {
         return;
     }
-    if (target != 0 && (target->mType == 0 || target->mType == 3) && SetConfig::instance_->mUnk58.mUnk0C == 0) {
+    if (target != 0 && (target->mType == 0 || target->mType == 3) && SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
         return;
     }
-    if (target != 0 && target->mType == 2 && SetConfig::instance_->mUnk58.mUnk08 == 0) {
+    if (target != 0 && target->mType == 2 && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
         return;
     }
     if (GameTask::instance_ != 0 && GameTask::instance_->mUnk54E4 == 8) {
@@ -865,10 +865,10 @@ void PopupTask::fn_8054E100(Unk50& param) {
         return;
     }
     if (param.mUnk8C != 0 && (param.mUnk8C->mType == 0 || param.mUnk8C->mType == 3) &&
-        SetConfig::GetInstance()->mUnk58.mUnk0C == 0) {
+        SetConfig::GetInstance()->mBattleUI.mDrawFriendPopup == 0) {
         return;
     }
-    if (param.mUnk8C != 0 && param.mUnk8C->mType == 2 && SetConfig::GetInstance()->mUnk58.mUnk08 == 0) {
+    if (param.mUnk8C != 0 && param.mUnk8C->mType == 2 && SetConfig::GetInstance()->mBattleUI.mDrawEnemyPopup == 0) {
         return;
     }
     float angle = 0.0f;

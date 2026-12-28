@@ -875,7 +875,7 @@ void BattleCharaTask::fn_800E589C() {
                         frame = mModel.GetMotionEndFrame(0) - 2.0f;
                     }
                 }
-                if (SetConfig::instance_->mUnk24.mUnk04 != 0 && lbl_8087F610 != 0) {
+                if (SetConfig::instance_->mController.mAttackType != 0 && lbl_8087F610 != 0) {
                     if (mModel.GetMotionNo(0) == 354) {
                         frame = 18.0f;
                     } else if (mModel.GetMotionNo(0) == 355) {
@@ -1206,7 +1206,7 @@ int BattleCharaTask::fn_800E7214(BattleTask::LockOnPoint& point, int a) {
     if (mUnk12A4_80 || mUnk12A9_01) {
         return 0;
     }
-    if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
+    if (SetConfig::instance_->mController.mAttackType == 0) {
         if (GetStickLength() < 0.4f || mUnk1424 > 0) {
             return 0;
         }
@@ -1224,7 +1224,7 @@ int BattleCharaTask::fn_800E7214(BattleTask::LockOnPoint& point, int a) {
     }
     if (front) {
         if (BattleTask::instance_->fn_801004FC(point, this, rotation, length, config->mPlayer.mUnk08)) {
-            if (a == 0 || mUnk1440 != point.mChara || SetConfig::instance_->mUnk24.mUnk04 != 0) {
+            if (a == 0 || mUnk1440 != point.mChara || SetConfig::instance_->mController.mAttackType != 0) {
                 mUnk1440 = point.mChara;
                 return 1;
             }
@@ -1715,7 +1715,7 @@ void BattleCharaTask::fn_800E8688(int skillId, int a, CharaTask* target, const a
     mUnk598 = 0;
     if (config->mPlayer.mUnkD4 != 0) {
         bool manual = false;
-        if (IsPlayer() && SetConfig::instance_->mUnk24.mUnk04 != 0) {
+        if (IsPlayer() && SetConfig::instance_->mController.mAttackType != 0) {
             manual = true;
         }
         if (manual && skillId == 200) {

@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "CampCommon.h"
 #include "EnemyManager.h"
 #include "GameBgm.h"
 #include "GameLoadBackground.h"
@@ -29,7 +30,6 @@
 #include "atn/FadeColor.h"
 #include "atn/Font.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
 

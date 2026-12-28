@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "BattleTask.h"
+#include "CampCommon.h"
 #include "ChaseManager.h"
 #include "CostumeEditChara.h"
 #include "EnemyManager.h"
@@ -20,7 +21,6 @@
 #include "atn/MindowsFolder.h"
 #include "atn/Pad.h"
 #include "atn/RenderConfig.h"
-#include "atn/SE.h"
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"
 
@@ -200,10 +200,10 @@ void CosEditBase::fn_801CD648() {
         mUnkF8 = mUnkF8 + 0.1f < 0.0f ? mUnkF8 + 0.1f : 0.0f;
     }
 
-    atn::RenderConfig::MotionBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
-    blur.mUnk00 = 0;
+    atn::RenderConfig::MBlur blur = atn::RenderConfig::instance_->GetMotionBlur();
+    blur.mEnabled = 0;
     if (mUnkF4 != 0) {
-        blur.mUnk00 = 1;
+        blur.mEnabled = 1;
         mUnkE0 = 0.0f;
         mUnkE4 = 0.0f;
         int isReady = 1;
@@ -218,7 +218,7 @@ void CosEditBase::fn_801CD648() {
         }
         if (isReady) {
             fn_801CE148(mUnk104);
-            blur.mUnk00 = 0;
+            blur.mEnabled = 0;
             mUnkF4 = 0;
         }
         if (mUnkD4 != 0) {

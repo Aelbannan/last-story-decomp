@@ -372,7 +372,7 @@ void fn_8022C9C8(const Locator* locator, const Matrix3x4* local, Matrix3x4* matr
 
 // 0x8022D078
 void NB_EFF_DIRECTOR::fn_8022D078(float step) {
-    step *= RenderConfig::instance_->mFrameStep;
+    step *= RenderConfig::instance_->mFrameSpeed;
     sStep = 1.0f;
     sFullStep = 1;
     while (step > 0.0f) {

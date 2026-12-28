@@ -106,7 +106,7 @@ public:
     int fn_80019E88(atn::Vector3* position, int* a, int no, const gs::HidePointConnectCenter* connect);
 
     // Inlined in 0x800F3EF4; the names are descriptive.
-    int GetUnk7D8() const { return mOffensiveWithTarget; }
+    int IsOffensiveWithTarget() const { return mOffensiveWithTarget; }
     int GetTargetNum() const { return mUnkE0.size(); }
 
     int mUnk48;                             // +0x48

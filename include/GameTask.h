@@ -371,8 +371,8 @@ public:
     int mUnk569C;                           // +0x569C
     int mUnk56A0;                           // +0x56A0
     int mUnk56A4;                           // +0x56A4
-    atn::RenderConfig::MotionBlur mUnk56A8;     // +0x56A8, copy of the member of atn::RenderConfig (0x80376254)
-    float mUnk56CC;                         // +0x56CC, copy of mFrameStep of atn::RenderConfig
+    atn::RenderConfig::MBlur mUnk56A8;          // +0x56A8, copy of the member of atn::RenderConfig (0x80376254)
+    float mUnk56CC;                         // +0x56CC, copy of mFrameSpeed of atn::RenderConfig
     int mUnk56D0;                           // +0x56D0
     CharaTask* mUnk56D4;                    // +0x56D4 (0x80373164)
     CharaTask* mUnk56D8;                           // +0x56D8, set by fn_8036DAA8

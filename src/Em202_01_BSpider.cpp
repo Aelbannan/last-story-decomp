@@ -68,7 +68,7 @@ Em202_01_BSpider::Em202_01_BSpider(atn::Task* parent, int charaId)
     : EnemyTask(parent, charaId), mUnk14B0(0), mUnk14B4(0), mUnk14B8(0), mUnk14BC(0), mUnk14C0(0), mUnk14C8(0),
       mUnk14D8(0), mUnk14DC(0), mUnk14E0(0.0f), mUnk14E4(0.0f), mUnk14EC(0), mUnk14F0(1.0f, 1.0f, 1.0f, 1.0f) {
     for (int i = 0; i < 6; i++) {
-        sPointPositions[i] = GameTask::instance_->GetScene()->FindUnk98(POINT_IDS[i])->mPosition;
+        sPointPositions[i] = GameTask::instance_->GetScene()->FindMovePoint(POINT_IDS[i])->mPosition;
     }
     mMoveSpeed = 0.5f;
     mCtrlMode = 3;

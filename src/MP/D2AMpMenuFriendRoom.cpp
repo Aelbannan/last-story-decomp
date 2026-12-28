@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <wchar.h>
 
+#include "CampCommon.h"
 #include "MP/D2ACommonDialog.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuLobby.h"
@@ -15,7 +16,6 @@
 #include "atn/D2ARect.h"
 #include "atn/Font.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/StringUtil.h"
 #include "std/basic_string.h"
 

@@ -343,14 +343,14 @@ void AIManager::Draw() {
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "Now", nameColor, true, 1, 0.0f, false);
             if (data->mPointMove.mNow > 0) {
-                sprintf(text, "%d\0", scene->mUnk98[data->mPointMove.mNow - 1].mId);
+                sprintf(text, "%d\0", scene->mMovePointList[data->mPointMove.mNow - 1].mId);
             } else {
                 sprintf(text, "%d\0", 0);
             }
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
             helper->DrawFont(nameX2, textY, z - 1.0f, fontSize, fontSize, "Next", nameColor, true, 1, 0.0f, false);
             if (data->mPointMove.mNext > 0) {
-                sprintf(text, "%d\0", scene->mUnk98[data->mPointMove.mNext - 1].mId);
+                sprintf(text, "%d\0", scene->mMovePointList[data->mPointMove.mNext - 1].mId);
             } else {
                 sprintf(text, "%d\0", 0);
             }
@@ -358,7 +358,7 @@ void AIManager::Draw() {
             textY += lineHeight;
             helper->DrawFont(nameX, textY, z - 1.0f, fontSize, fontSize, "Dest", nameColor, true, 1, 0.0f, false);
             if (data->mPointMove.mDest > 0) {
-                sprintf(text, "%d\0", scene->mUnk98[data->mPointMove.mDest - 1].mId);
+                sprintf(text, "%d\0", scene->mMovePointList[data->mPointMove.mDest - 1].mId);
             } else {
                 sprintf(text, "%d\0", 0);
             }
@@ -437,17 +437,17 @@ void AIManager::Draw() {
             helper->DrawFont(valueX, textY, z - 1.0f, fontSize, fontSize, text, 0xD0FFFFFF, true, 1, 0.0f, false);
 
             if (data->mPointMove.mNow > 0 && data->mPointMove.mNow <= scene->mMovePointNum) {
-                const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mNow - 1];
+                const gs::MovePoint& point = scene->mMovePointList[data->mPointMove.mNow - 1];
                 helper->DrawCylinder(point.mPosition.x, 4.0f + point.mPosition.y, point.mPosition.z, 0.0f,
                                      point.mRadius, 1.0f, 12, 0xFF99FF99);
             }
             if (data->mPointMove.mNext > 0 && data->mPointMove.mNext <= scene->mMovePointNum) {
-                const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mNext - 1];
+                const gs::MovePoint& point = scene->mMovePointList[data->mPointMove.mNext - 1];
                 helper->DrawCylinder(point.mPosition.x, 3.0f + point.mPosition.y, point.mPosition.z, 0.0f,
                                      point.mRadius, 1.0f, 12, 0xFF9999FF);
             }
             if (data->mPointMove.mDest > 0 && data->mPointMove.mDest <= scene->mMovePointNum) {
-                const gs::MovePoint& point = scene->mUnk98[data->mPointMove.mDest - 1];
+                const gs::MovePoint& point = scene->mMovePointList[data->mPointMove.mDest - 1];
                 helper->DrawCylinder(point.mPosition.x, 2.0f + point.mPosition.y, point.mPosition.z, 0.0f,
                                      point.mRadius, 1.0f, 12, 0xFFFF9999);
             }
@@ -587,7 +587,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
     memset(weights.GetData(), 0, sizeof(int) * weights.size());
     if (area > 0) {
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
-            if (scene->mUnk98[no - 1].mUnk2C != 0) {
+            if (scene->mMovePointList[no - 1].mUnk2C != 0) {
                 const gs::MovePoint& point = *scene->GetMovePointByNo(no);
                 weights[no - 1] = 0;
                 if (function.empty()) {
@@ -601,7 +601,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
         }
     } else {
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
-            if (scene->mUnk98[no - 1].mUnk2C != 0) {
+            if (scene->mMovePointList[no - 1].mUnk2C != 0) {
                 const gs::MovePoint& point = *scene->GetMovePointByNo(no);
                 if (function.empty() || function(point)) {
                     weights[no - 1] = (int)point.mRadius + (point.mUnk1C < 100 ? point.mUnk1C : 100) * 5;
@@ -611,7 +611,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
     }
 
     for (int no = 1; no <= scene->GetMovePointNum(); no++) {
-        if (scene->mUnk98[no - 1].mUnk2C != 0) {
+        if (scene->mMovePointList[no - 1].mUnk2C != 0) {
             total += weights[no - 1];
         }
     }
@@ -621,7 +621,7 @@ int AIManager::fn_80016C10(int area, boost::function<bool(const gs::MovePoint&)>
     int value = rand() % total;
     int result;
     for (int no = 1; no <= scene->GetMovePointNum(); no++) {
-        if (scene->mUnk98[no - 1].mUnk2C != 0) {
+        if (scene->mMovePointList[no - 1].mUnk2C != 0) {
             if (value < weights[no - 1]) {
                 result = no;
                 break;
@@ -886,8 +886,8 @@ int AIManager::fn_80017F18(const CharaTask* chara, atn::Vector3* position) {
     if (scene != 0) {
         float minDistance = 1.0e16f;
         int index = -1;
-        for (unsigned int i = 0; i < scene->mUnkF4.size(); i++) {
-            const gs::AiArea& area = scene->mUnkF4[i];
+        for (unsigned int i = 0; i < scene->mAiAreaList.size(); i++) {
+            const gs::AiArea& area = scene->mAiAreaList[i];
             if (area.mUnk2C != 0 && area.mUnk24 == chara->mAIData.mUnkB8) {
                 float distance = (area.mPosition - chara->mPosition).GetSquareLength();
                 if (minDistance > distance) {
@@ -897,7 +897,7 @@ int AIManager::fn_80017F18(const CharaTask* chara, atn::Vector3* position) {
             }
         }
         if (index >= 0) {
-            const gs::AiArea& area = scene->mUnkF4[index];
+            const gs::AiArea& area = scene->mAiAreaList[index];
             *position = area.mPosition + atn::Vector3(0.0f, area.mSize.y, 0.0f);
             return 1;
         }
@@ -912,8 +912,8 @@ int AIManager::fn_80018078(const CharaTask* chara) {
         atn::ColliSegment segment;
         segment.mStart = chara->mPosition + atn::Vector3(0.0f, 20.0f, 0.0f);
         segment.mEnd = chara->mPosition + atn::Vector3(0.0f, -20.0f, 0.0f);
-        for (unsigned int i = 0; i < scene->mUnkF4.size(); i++) {
-            const gs::AiArea& area = scene->mUnkF4[i];
+        for (unsigned int i = 0; i < scene->mAiAreaList.size(); i++) {
+            const gs::AiArea& area = scene->mAiAreaList[i];
             if (area.mUnk2C != 0 && area.mUnk24 == chara->mAIData.mUnkB8) {
                 atn::ColliBoxBound box;
                 box.mHalfSize = area.mSize;
@@ -1092,7 +1092,7 @@ int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a,
     int result = 0;
     if (scene != 0) {
         int start = scene->FindMovePoint(position, colliMask, 0, 0, -1.0f, e);
-        atn::Vector3 center = scene->mUnk98[start - 1].mPosition;
+        atn::Vector3 center = scene->mMovePointList[start - 1].mPosition;
         atn::Matrix3x4 matrix = atn::RotMatrixY(rotationY);
         atn::Vector3 direction;
         direction = atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -1102,7 +1102,7 @@ int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a,
         // Without any weight all points have the same chance.
         int weight = 0;
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
-            const gs::MovePoint& point = scene->mUnk98[no - 1];
+            const gs::MovePoint& point = scene->mMovePointList[no - 1];
             if (point.mUnk2C != 0 && (a <= 0 || point.mUnk20 == a)) {
                 weight += point.mUnk1C;
                 if (weight > 0) {
@@ -1117,7 +1117,7 @@ int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a,
         int points[256];
         int count = 0;
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
-            const gs::MovePoint& point = scene->mUnk98[no - 1];
+            const gs::MovePoint& point = scene->mMovePointList[no - 1];
             if (point.mUnk2C == 0) {
                 continue;
             }
@@ -1158,11 +1158,11 @@ int AIManager::fn_80018D5C(const atn::Vector3& position, float rotationY, int a,
             if (c >= 0) {
                 int total = 0;
                 for (int i = 0; i < count; i++) {
-                    total += scene->mUnk98[points[i] - 1].mUnk1C;
+                    total += scene->mMovePointList[points[i] - 1].mUnk1C;
                 }
                 int value = rand() % total;
                 for (int i = 0; i < count; i++) {
-                    int pointWeight = scene->mUnk98[points[i] - 1].mUnk1C;
+                    int pointWeight = scene->mMovePointList[points[i] - 1].mUnk1C;
                     if (value < pointWeight) {
                         result = points[i];
                         break;
@@ -1185,7 +1185,7 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
         if (start == 0) {
             start = scene->FindMovePoint(position, 0, 0, 0, -1.0f, 0);
         }
-        atn::Vector3 center = scene->mUnk98[start - 1].mPosition;
+        atn::Vector3 center = scene->mMovePointList[start - 1].mPosition;
         atn::Matrix3x4 matrix = atn::RotMatrixY(rotationY);
         atn::Vector3 direction;
         direction = atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -1194,7 +1194,7 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
 
         int weight = 0;
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
-            const gs::MovePoint& point = scene->mUnk98[no - 1];
+            const gs::MovePoint& point = scene->mMovePointList[no - 1];
             if (point.mUnk2C != 0 && (a <= 0 || point.mUnk20 == a)) {
                 weight += point.mUnk1C;
                 if (weight > 0) {
@@ -1211,7 +1211,7 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
         int count = 0;
         int nearCount = 0;
         for (int no = 1; no <= scene->GetMovePointNum(); no++) {
-            const gs::MovePoint& point = scene->mUnk98[no - 1];
+            const gs::MovePoint& point = scene->mMovePointList[no - 1];
             if (point.mUnk2C == 0) {
                 continue;
             }
@@ -1257,11 +1257,11 @@ int AIManager::fn_80019254(int start, const atn::Vector3& position, float rotati
                 result = points[0];
                 int total = 0;
                 for (int i = 0; i < count; i++) {
-                    total += scene->mUnk98[points[i] - 1].mUnk1C;
+                    total += scene->mMovePointList[points[i] - 1].mUnk1C;
                 }
                 int value = rand() % total;
                 for (int i = 0; i < count; i++) {
-                    int pointWeight = scene->mUnk98[points[i] - 1].mUnk1C;
+                    int pointWeight = scene->mMovePointList[points[i] - 1].mUnk1C;
                     if (value < pointWeight) {
                         result = points[i];
                         break;

@@ -1377,14 +1377,14 @@ int ActionGameSetting::vfunc1(Action* action, int mode) {
     case MODE_START: {
         float value = action->GetParamFloat(0);
         if (atn::RenderConfig::instance_ != 0) {
-            atn::RenderConfig::instance_->mFrameStep = value;
+            atn::RenderConfig::instance_->mFrameSpeed = value;
         }
         break;
     }
     case MODE_END:
     case MODE_STOP:
         if (atn::RenderConfig::instance_ != 0) {
-            atn::RenderConfig::instance_->mFrameStep = 1.0f;
+            atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
         }
         break;
     }

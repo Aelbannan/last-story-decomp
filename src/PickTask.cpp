@@ -140,8 +140,8 @@ void PickTask::LoopExecute() {
             if (scene != 0) {
                 int inSafe = 0;
                 int inUnsafe = 0;
-                for (unsigned int j = 0; j < scene->mUnkF4.size(); j++) {
-                    const gs::AiArea& area = scene->mUnkF4[j];
+                for (unsigned int j = 0; j < scene->mAiAreaList.size(); j++) {
+                    const gs::AiArea& area = scene->mAiAreaList[j];
                     if (area.mUnk24 == pick.mSafeAreaId || area.mUnk24 == pick.mUnsafeAreaId) {
                         const atn::Sphere& sphere = chara->mUnk614;
                         atn::ColliBoxBound box;

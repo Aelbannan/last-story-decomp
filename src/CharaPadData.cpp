@@ -1,3 +1,5 @@
+// CharaPadData, the input of the player (declared in Config.h). The file name follows the class: the game links these files in
+// alphabetical order and this one stands between CharaMotionCommand and CharaPointMove.
 #include "Config.h"
 
 #include <string.h>
@@ -71,7 +73,7 @@ int fn_80122238() {
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
         return atn::Pad::KEY_15;
     }
-    return SetConfig::GetInstance()->fn_80122280().mUnk0C == 0;
+    return SetConfig::GetInstance()->fn_80122280().mInTacviewType == 0;
 }
 
 // 0x80122288
@@ -181,7 +183,7 @@ int CharaPadData::GetKey(int id) const {
         case 7:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 32 : 5;
         case 8:
-            return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 6 : 9;
+            return SetConfig::GetInstance()->fn_80122280().mGatheringType == 0 ? 6 : 9;
         case 9:
             switch (SetConfig::GetInstance()->fn_801231C8()) {
                 case 0:
@@ -205,9 +207,9 @@ int CharaPadData::GetKey(int id) const {
         case 16:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 14 : 15;
         case 17:
-            return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->fn_80122280().mGatheringType == 0 ? 9 : 6;
         case 18:
-            return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->fn_80122280().mGatheringType == 0 ? 9 : 6;
         case 19:
             if (SetConfig::GetInstance()->fn_801231B8()) {
                 return 4;
@@ -216,7 +218,7 @@ int CharaPadData::GetKey(int id) const {
         case 20:
             return GetKey(2);
         case 21:
-            if (SetConfig::GetInstance()->fn_80122280().mUnk10 == 0) {
+            if (SetConfig::GetInstance()->fn_80122280().mGatheringType == 0) {
                 return fn_80122288() ? 9 : 33;
             }
             return fn_80122288() ? 6 : 33;
@@ -236,11 +238,11 @@ int CharaPadData::GetKey(int id) const {
         case 27:
             return 3;
         case 28:
-            return SetConfig::GetInstance()->fn_80122280().mUnk04 ? atn::Pad::KEY_3 : atn::Pad::KEY_0;
+            return SetConfig::GetInstance()->fn_80122280().mAttackType ? atn::Pad::KEY_3 : atn::Pad::KEY_0;
         case 29:
-            return SetConfig::GetInstance()->fn_80122280().mUnk04 ? atn::Pad::KEY_2 : atn::Pad::KEY_1;
+            return SetConfig::GetInstance()->fn_80122280().mAttackType ? atn::Pad::KEY_2 : atn::Pad::KEY_1;
         case 30:
-            return SetConfig::GetInstance()->fn_80122280().mUnk10 == 0 ? 9 : 6;
+            return SetConfig::GetInstance()->fn_80122280().mGatheringType == 0 ? 9 : 6;
         case 32:
             return player.mUnk38 ? 4 : 33;
         case 31:
@@ -272,7 +274,7 @@ int CharaPadData::GetKey(int id) const {
             if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
                 return 0;
             }
-            return SetConfig::GetInstance()->fn_80122280().mUnk0C != 0;
+            return SetConfig::GetInstance()->fn_80122280().mInTacviewType != 0;
         case 50:
             return atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0) ? 6 : 10;
         case 51:
@@ -298,12 +300,12 @@ int CharaPadData::Press(int id) const {
             }
             return PressKey(GetKey(id), 1);
         case 0x12:
-            if (SetConfig::GetInstance()->fn_80122280().mUnk10 == 0) {
+            if (SetConfig::GetInstance()->fn_80122280().mGatheringType == 0) {
                 return OnKey(atn::Pad::KEY_9, 1) && mUnk00 == 10;
             }
             return OnKey(atn::Pad::KEY_6, 1) && mUnk00 == 10;
         case 0x16:
-            switch (SetConfig::GetInstance()->fn_80122280().mUnk08) {
+            switch (SetConfig::GetInstance()->fn_80122280().mDiveType) {
                 case 0:
                     if (PressKey(fn_80122238(), 1) && fn_801248DC(0) > 0.4f) {
                         return 1;
@@ -376,7 +378,7 @@ int CharaPadData::Press(int id) const {
             }
         case 0x27:
         case 0x28:
-            switch (SetConfig::GetInstance()->fn_801237E8().mUnk08) {
+            switch (SetConfig::GetInstance()->fn_801237E8().mEventSkipType) {
                 case 0:
                     return 0;
                 case 1:
@@ -400,7 +402,7 @@ int CharaPadData::Repeat(int id) const {
         case 4:
             return RepeatKey(GetKey(id), 1);
         case 0x12:
-            if (SetConfig::instance_->mUnk24.mUnk10 == 0) {
+            if (SetConfig::instance_->mController.mGatheringType == 0) {
                 return OnKey(atn::Pad::KEY_9, 1) && mUnk00 == 10;
             }
             return OnKey(atn::Pad::KEY_6, 1) && mUnk00 == 10;
@@ -408,7 +410,7 @@ int CharaPadData::Repeat(int id) const {
             return OnKey(atn::Pad::KEY_4, 1) && mUnk08 == 8;
         case 0x27:
         case 0x28:
-            switch (SetConfig::instance_->mUnk78.mUnk08) {
+            switch (SetConfig::instance_->mEventUI.mEventSkipType) {
                 case 1:
                 case 2:
                     break;
@@ -427,7 +429,7 @@ int CharaPadData::fn_80123C7C(int id) const {
         case 4:
             return fn_801220A0(GetKey(id), 1);
         case 0x12:
-            if (SetConfig::instance_->mUnk24.mUnk10 == 0) {
+            if (SetConfig::instance_->mController.mGatheringType == 0) {
                 return fn_801220A0(atn::Pad::KEY_9, 1);
             }
             return fn_801220A0(atn::Pad::KEY_6, 1);
@@ -435,12 +437,12 @@ int CharaPadData::fn_80123C7C(int id) const {
             return fn_801220A0(atn::Pad::KEY_4, 1);
         case 0x27:
         case 0x28:
-            switch (SetConfig::instance_->mUnk78.mUnk08) {
+            switch (SetConfig::instance_->mEventUI.mEventSkipType) {
                 case 1:
                 case 2:
                     break;
                 default:
-                    return SetConfig::instance_->mUnk78.mUnk08 == 0;
+                    return SetConfig::instance_->mEventUI.mEventSkipType == 0;
             }
             return fn_801220A0(GetKey(id), 1);
         default:
@@ -460,7 +462,7 @@ int CharaPadData::On(int id) const {
             }
             return OnKey(GetKey(id), 1);
         case 0x12:
-            if (SetConfig::instance_->mUnk24.mUnk10 == 0) {
+            if (SetConfig::instance_->mController.mGatheringType == 0) {
                 return OnKey(atn::Pad::KEY_9, 1) && mUnk00 >= 10;
             }
             return OnKey(atn::Pad::KEY_6, 1) && mUnk00 >= 10;
@@ -468,7 +470,7 @@ int CharaPadData::On(int id) const {
             return OnKey(atn::Pad::KEY_4, 1) && mUnk08 >= 8;
         case 0x27:
         case 0x28:
-            switch (SetConfig::instance_->mUnk78.mUnk08) {
+            switch (SetConfig::instance_->mEventUI.mEventSkipType) {
                 case 1:
                 case 2:
                     break;
@@ -599,7 +601,7 @@ atn::Vector4 CharaPadData::GetButtonUv(int id) const {
                        ? sButtonTextures[BUTTON_A].mUV
                        : sButtonTextures[BUTTON_CLASSIC_A].mUV;
         case 4:
-            if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
+            if (SetConfig::instance_->mController.mAttackType == 0) {
                 return sButtonTextures[BUTTON_NONE].mUV;
             }
             return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
@@ -614,7 +616,7 @@ atn::Vector4 CharaPadData::GetButtonUv(int id) const {
                        ? sButtonTextures[BUTTON_B].mUV
                        : sButtonTextures[BUTTON_CLASSIC_R].mUV;
         case 8:
-            if (SetConfig::instance_->mUnk24.mUnk10 == 0) {
+            if (SetConfig::instance_->mController.mGatheringType == 0) {
                 return atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0) == 0
                        ? sButtonTextures[BUTTON_C].mUV
                        : sButtonTextures[BUTTON_CLASSIC_L].mUV;

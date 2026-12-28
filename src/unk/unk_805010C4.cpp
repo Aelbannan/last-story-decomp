@@ -3,8 +3,6 @@
 #include "EventHookList.h"
 #include "MP/Manager2.h"
 
-extern "C" {
-
 void fn_805010C4(MP::CharaSlot* slot) {
     if (slot->mChara != 0) {
         EventHookList::GetInstance()->SetEnabled(0);
@@ -30,8 +28,6 @@ void fn_805011D0(MP::CharaSlot* slot) {
             slot->mChara->SetVisible(1);
         }
     }
-}
-
 }
 
 namespace MP {

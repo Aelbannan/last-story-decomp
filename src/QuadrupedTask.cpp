@@ -344,7 +344,7 @@ void QuadrupedTask::fn_8056796C(float a, const atn::Vector3& direction, float mo
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
     float angle = atn::NormalizeAngle(direction.y - rotation.y);
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     moveSpeed *= step;
     float y = rotation.y;
     float turnSpeed = mUnk56C;
@@ -471,7 +471,7 @@ void QuadrupedTask::ControlMotion() {
     if (mCtrlMode == 2 && mAIData.mActMode >= 20 && mAIData.mActMode <= 22 && !mAIData.mActEndFlg) {
         return;
     }
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     const atn::Motion* walkMotion = mModel.GetMotion(mUnk484[1]);
     float walkEnd = walkMotion != 0 ? walkMotion->GetLastFrame() : 30.0f;
     if (0.0f == walkEnd) {

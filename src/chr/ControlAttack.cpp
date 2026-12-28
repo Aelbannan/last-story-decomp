@@ -167,7 +167,7 @@ float ControlAttackBase::VFunc22() const {
     if ((mOwner->mStatus.mUnk14 & 0x2000) == 0x2000) {
         speed *= BattleTask::instance_->fn_8010CA34();
     }
-    if (SetConfig::instance_->mUnk24.mUnk04 != 0 && lbl_8087F610 != 0) {
+    if (SetConfig::instance_->mController.mAttackType != 0 && lbl_8087F610 != 0) {
         speed *= 0.85f;
     }
     return speed;
@@ -197,7 +197,7 @@ ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : 
                     index = 19;
                 }
                 bool isUnk = false;
-                if (mOwner->mType == 0 && SetConfig::instance_->mUnk24.mUnk04 != 0) {
+                if (mOwner->mType == 0 && SetConfig::instance_->mController.mAttackType != 0) {
                     isUnk = true;
                 }
                 int charaId = mOwner->mCharaId;
@@ -265,7 +265,7 @@ int ControlAttack::VFunc01() {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->IsPlayer() && SetConfig::instance_->mUnk24.mUnk04 != 0 &&
+    if (mOwner->IsPlayer() && SetConfig::instance_->mController.mAttackType != 0 &&
         (model.GetMotionNo(0) == 0x162 || model.GetMotionNo(0) == 0x163)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;
@@ -378,7 +378,7 @@ int ControlAttackNext::VFunc01() {
         atn::SE::Play(sSoundNames[rand() % 3], mOwner->GetPosition(), 1.0f, 0, -1);
     }
     float move = 0.0f;
-    if (mOwner->IsPlayer() && SetConfig::instance_->mUnk24.mUnk04 != 0 &&
+    if (mOwner->IsPlayer() && SetConfig::instance_->mController.mAttackType != 0 &&
         (model.GetMotionNo(0) == 0x162 || model.GetMotionNo(0) == 0x163)) {
         if (model.GetMotionFrame(0) > 4.0f && model.GetMotionFrame(0) <= 16.0f) {
             move = 1.0f;
@@ -426,7 +426,7 @@ ControlAttackSetup::ControlAttackSetup(CharaTask* owner, int time) : ControlBase
 }
 
 int ControlAttackSetup::VFunc01() {
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     mUnk08 = mUnk08 - step;
     CharaTask* owner = mOwner;
     atn::Model& model = owner->mModel;
@@ -600,9 +600,9 @@ int ControlMultiAttack::VFunc01() {
     atn::Model& model = mOwner->mModel;
     if (lbl_8087F610 == 0 && mOwner->mType == 0) {
         if (model.GetMotionFrame(0) >= 11.0f && model.GetMotionFrame(0) <= 16.0f) {
-            atn::RenderConfig::instance_->mFrameStep = 0.5f;
+            atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
         } else {
-            atn::RenderConfig::instance_->mFrameStep = 1.0f;
+            atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
         }
     }
     mOwner->ControlActionSub(0.0f, atn::GetRotationFromDirection(mUnk10), 1.0f, 0);
@@ -610,7 +610,7 @@ int ControlMultiAttack::VFunc01() {
     return 0;
 }
 
-void ControlMultiAttack::VFunc05() { atn::RenderConfig::instance_->mFrameStep = 1.0f; }
+void ControlMultiAttack::VFunc05() { atn::RenderConfig::instance_->mFrameSpeed = 1.0f; }
 
 ControlSideWallAttack::ControlSideWallAttack(CharaTask* owner, const atn::Vector3& direction)
     : ControlAttackBase(owner, direction) {
@@ -669,9 +669,9 @@ int ControlGuardCounter::VFunc01() {
             result = 1;
         } else if (lbl_8087F610 == 0 && mOwner->mType == 0) {
             if (model->GetMotionFrame(0) >= 18.0f) {
-                atn::RenderConfig::instance_->mFrameStep = 1.0f;
+                atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
             } else {
-                atn::RenderConfig::instance_->mFrameStep = 0.5f;
+                atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
             }
         }
     }
@@ -681,7 +681,7 @@ int ControlGuardCounter::VFunc01() {
     return result;
 }
 
-void ControlGuardCounter::VFunc05() { atn::RenderConfig::instance_->mFrameStep = 1.0f; }
+void ControlGuardCounter::VFunc05() { atn::RenderConfig::instance_->mFrameSpeed = 1.0f; }
 
 ControlHitBackBullet::ControlHitBackBullet(CharaTask* owner, const atn::Vector3& direction, HomingBullet* bullet)
     : ControlAttackBase(owner, direction) {
@@ -911,7 +911,7 @@ int ControlAttackLastOne::VFunc01() {
 }
 
 void ControlAttackLastOne::VFunc05() {
-    atn::RenderConfig::instance_->mFrameStep = 1.0f;
+    atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
     if (mUnk24 && !mUnk25 && GameBgm::instance_ != 0) {
         GameBgm::instance_->fn_8037D49C(GameBgm::instance_->mUnkE0, 30);
     }

@@ -464,7 +464,7 @@ void GameCamera::StartRollBack(const CharaTask* player, int immediate, int reset
         mUnk7F4 = 1;
         mUnkCA8 = speed;
         if (mUnkCA8 < 0.0f) {
-            mUnkCA8 = SetConfig::instance_->mUnk40.mUnk04;
+            mUnkCA8 = SetConfig::instance_->mCamera.mTurnSpeed;
         }
 
         mUnk7F8 = player->mRotation.y;
@@ -711,7 +711,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
             if (mTarget) {
                 speed *= 1.5f;
             }
-            float frames = SetConfig::instance_->mUnk40.mRotDelay / 10.0f;
+            float frames = SetConfig::instance_->mCamera.mRotDelay / 10.0f;
             mUnkCA4 += 1.0f / frames;
             if (mUnkCA4 > (float)M_PI) {
                 mUnkCA4 = (float)M_PI;
@@ -736,7 +736,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
         float turn = -atn::NormalizeAngle(newRotation.y - atn::NormalizeAngle((float)M_PI + mUnk7F8));
         atn::Vector3 newOffset = newPosition - target;
         newOffset.Transform(atn::RotMatrix('y', -newRotation.y));
-        float frames = SetConfig::instance_->mUnk40.mRotDelay / 10.0f;
+        float frames = SetConfig::instance_->mCamera.mRotDelay / 10.0f;
         mUnkCA4 += 1.0f / frames;
         if (mUnkCA4 > (float)M_PI) {
             mUnkCA4 = (float)M_PI;
@@ -761,7 +761,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
         float turn = -atn::NormalizeAngle(newRotation.y - atn::NormalizeAngle((float)M_PI + playerRotation.y));
         atn::Vector3 newOffset = newPosition - target;
         newOffset.Transform(atn::RotMatrix('y', -newRotation.y));
-        float frames = SetConfig::instance_->mUnk40.mRotDelay / 10.0f;
+        float frames = SetConfig::instance_->mCamera.mRotDelay / 10.0f;
         mUnkCA4 += 1.0f / frames;
         if (mUnkCA4 > (float)M_PI) {
             mUnkCA4 = (float)M_PI;
@@ -799,7 +799,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
             maxSpeed *= 0.25f;
         }
         if (SetConfig::instance_) {
-            maxSpeed *= SetConfig::instance_->mUnk40.mUnk08;
+            maxSpeed *= SetConfig::instance_->mCamera.mRollbackSpeed;
         }
 
         // Waits until the stick has kept its direction for a while.
@@ -814,7 +814,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
         atn::Vector2 stick(x, y);
         stick.Normalize();
         if (!HasTurned(stick, mUnkC88)) {
-            mUnkCA0 += 1.0f / SetConfig::instance_->mUnk40.mRotDelay;
+            mUnkCA0 += 1.0f / SetConfig::instance_->mCamera.mRotDelay;
         } else {
             mUnkCA0 = 0.0f;
         }
@@ -920,7 +920,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* player) {
     } else if (atn::Pad::instance_->On(atn::Pad::PORT_0, atn::Pad::KEY_3)) {
         x += 0.9f;
     }
-    const SetConfig::Unk40& config = SetConfig::instance_->mUnk40;
+    const SetConfig::CameraConfig& config = SetConfig::instance_->mCamera;
     if (config.IsFlag(2)) {
         x *= -1.0f;
     }
@@ -1391,24 +1391,24 @@ void GameCamera::fn_80384188(const CharaTask* player) {
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
         x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
-    const SetConfig::Unk40& configX = SetConfig::instance_->mUnk40;
+    const SetConfig::CameraConfig& configX = SetConfig::instance_->mCamera;
     if ((configX.mUnk10 & 8) == 8) {
         x *= -1.0f;
     }
     if (SetConfig::GetInstance()) {
-        x *= 1.0f + 0.3f * (configX.mUnk0C - 1.0f);
+        x *= 1.0f + 0.3f * (configX.mCameraRotSpeed - 1.0f);
     }
     x = MIN(1.0f, MAX(-1.0f, x));
     float y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
         y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
-    const SetConfig::Unk40& configY = SetConfig::instance_->mUnk40;
+    const SetConfig::CameraConfig& configY = SetConfig::instance_->mCamera;
     if ((configY.mUnk10 & 4) == 4) {
         y *= -1.0f;
     }
     if (SetConfig::GetInstance()) {
-        y *= 1.0f + 0.3f * (configY.mUnk0C - 1.0f);
+        y *= 1.0f + 0.3f * (configY.mCameraRotSpeed - 1.0f);
     }
     y = MIN(1.0f, MAX(-1.0f, y));
     float rate = x * x + y * y;
@@ -1581,24 +1581,24 @@ void GameCamera::fn_80385B48(const CharaTask* player) {
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
         x += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
-    const SetConfig::Unk40& configX = SetConfig::instance_->mUnk40;
+    const SetConfig::CameraConfig& configX = SetConfig::instance_->mCamera;
     if ((configX.mUnk10 & 8) == 8) {
         x *= -1.0f;
     }
     if (SetConfig::GetInstance()) {
-        x *= 1.0f + 0.3f * (configX.mUnk0C - 1.0f);
+        x *= 1.0f + 0.3f * (configX.mCameraRotSpeed - 1.0f);
     }
     x = MIN(1.0f, MAX(-1.0f, x));
     float y = atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
     if (atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0)) {
         y += atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
-    const SetConfig::Unk40& configY = SetConfig::instance_->mUnk40;
+    const SetConfig::CameraConfig& configY = SetConfig::instance_->mCamera;
     if ((configY.mUnk10 & 4) == 4) {
         y *= -1.0f;
     }
     if (SetConfig::GetInstance()) {
-        y *= 1.0f + 0.3f * (configY.mUnk0C - 1.0f);
+        y *= 1.0f + 0.3f * (configY.mCameraRotSpeed - 1.0f);
     }
     y = MIN(1.0f, MAX(-1.0f, y));
 
@@ -3193,8 +3193,8 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
             case 48:
             case 50: {
                     fn_80390374();
-                    const SetConfig::Unk40& config = SetConfig::GetInstance()->GetUnk40();
-                    StartRollBack(0, 0, config.mUnk00);
+                    const SetConfig::CameraConfig& config = SetConfig::GetInstance()->GetCamera();
+                    StartRollBack(0, 0, config.mAttackTurnSpeed);
                     break;
                 }
             case 113:
@@ -3608,7 +3608,7 @@ void GameCamera::fn_803918EC() {
         atn::Vector3 up = mUnk1F4.mUpVector;
         float length = mUnk1F4.mUnk4C;
         float rate = mUnk8FC;
-        if (SetConfig::instance_ && (SetConfig::instance_->mUnk40.mUnk10 & 0x10) != 0x10) {
+        if (SetConfig::instance_ && (SetConfig::instance_->mCamera.mUnk10 & 0x10) != 0x10) {
             rate = 0.0f;
         }
 

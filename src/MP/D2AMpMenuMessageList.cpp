@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "CampCommon.h"
 #include "Config.h"
 #include "GameTask.h"
 #include "MP/D2AMpMenuLobby.h"
@@ -15,7 +16,6 @@
 #include "atn/DrawHelper.h"
 #include "atn/Font.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 
 namespace MP {
 
@@ -105,7 +105,7 @@ void D2AMpMenuMessageList::Slot6() {
 }
 
 void D2AMpMenuMessageList::fn_804C38C0(int enable) {
-    if (SetConfig::instance_->mUnk24.mUnk0C == 0) {
+    if (SetConfig::instance_->mController.mInTacviewType == 0) {
         mBase->GetVars().SetVariableString("controllerType", enable ? L"$Bu" : L"");
     } else {
         mBase->GetVars().SetVariableString("controllerType", enable ? L"$Bd" : L"");

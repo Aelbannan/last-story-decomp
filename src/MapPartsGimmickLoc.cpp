@@ -290,9 +290,9 @@ void MapPartsGimmickLoc::fn_804985E4() {
                         gimmick->SetPosition(locator->mPosition + mPosition);
                         gimmick->SetRotation(rotation);
                         gimmick->SetScale(locator->mScale);
-                        gimmick->SetUnk58(state);
+                        gimmick->SetLocData(state);
                         gimmick->fn_803EDB0C(&mTexture, locator);
-                        gimmick->SetUnkA4(attribute);
+                        gimmick->SetReflect(attribute);
                     }
                 }
             } else if (strncmp(name, "be", 2) == 0) {

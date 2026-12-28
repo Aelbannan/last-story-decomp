@@ -851,10 +851,9 @@ public:
 extern MP::Manager2* lbl_8087F610;
 extern int lbl_8087F5D8;  // shown page of the message slots, defined in MP/D2AMpMenuMessageList.cpp
 
-extern "C" {
-void fn_805010C4(MP::CharaSlot* slot);
-void fn_805011D0(MP::CharaSlot* slot);  // brings a character back
-}
+// Both are defined in unk/unk_805010C4.cpp.
+void fn_805010C4(MP::CharaSlot* slot);  // 0x805010C4: kills the character of a slot without the event hooks
+void fn_805011D0(MP::CharaSlot* slot);  // 0x805011D0: brings the character back
 
 inline MP::Manager2* MP::Manager2::Instance() { return lbl_8087F610; }
 

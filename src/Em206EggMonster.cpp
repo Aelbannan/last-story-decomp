@@ -687,7 +687,7 @@ int Em206EggMonster::fn_802C38E4() {
         GameScene* scene = GameTask::instance_->GetScene();
         int point = scene->fn_803C17FC(19);
         if (point != 0) {
-            atn::Vector3 diff = scene->mUnk98[point - 1].mPosition - mPosition;
+            atn::Vector3 diff = scene->mMovePointList[point - 1].mPosition - mPosition;
             if (diff.GetLength() < 150.0f) {
                 action = 3;
             }

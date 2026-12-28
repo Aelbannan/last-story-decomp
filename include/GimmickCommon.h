@@ -89,8 +89,8 @@ public:
     // Weak functions in the game, the names are descriptive.
     void SetRotation(const atn::Vector3& rotation) { mRotation = rotation; }  // 0x80498EC0
     void SetScale(const atn::Vector3& scale) { mScale = scale; }              // 0x80498ED4
-    void SetUnk58(int state) { mLocData = state; }                              // 0x80498EE8
-    void SetUnkA4(int value) { mReflect = value; }                              // 0x80498EF0
+    void SetLocData(int state) { mLocData = state; }                            // 0x80498EE8
+    void SetReflect(int value) { mReflect = value; }                            // 0x80498EF0
     // Weak functions in the game, the names are descriptive.
     int GetId() const { return mId; }                              // 0x804635A4
     int GetNo() const { return mNo; }                              // 0x804635AC

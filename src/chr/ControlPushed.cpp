@@ -353,7 +353,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
 
 int ControlPushedAvoid::VFunc01() {
     int result = 0;
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     mUnk30 = mUnk30 + step;
     atn::Model& model = mOwner->mModel;
     switch (mUnk2C) {

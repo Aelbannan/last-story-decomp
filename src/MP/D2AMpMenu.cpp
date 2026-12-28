@@ -5,6 +5,7 @@
 #include <string.h>
 #include <wchar.h>
 
+#include "CampCommon.h"
 #include "Config.h"
 #include "GameTextList.h"
 #include "MP/D2ACommonDialog.h"
@@ -29,7 +30,6 @@
 #include "atn/GraphicsDevice.h"
 #include "atn/Pad.h"
 #include "atn/RenderConfig.h"
-#include "atn/SE.h"
 #include "atn/StringUtil.h"
 
 #include <revolution/SC.h>

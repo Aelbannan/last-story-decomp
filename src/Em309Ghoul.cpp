@@ -915,13 +915,13 @@ void Em309Ghoul::vfunc57() {
             }
         } else {
             GameTask::instance_->SetGlobalFlag(0xD0, 0, 0);
-            atn::RenderConfig::instance_->mFrameStep = 1.0f;
+            atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
             mUnk12A6_80 = 1;
             Deactivate();
             fn_800EE360();
         }
     } else {
-        atn::RenderConfig::instance_->mFrameStep = 0.5f;
+        atn::RenderConfig::instance_->mFrameSpeed = 0.5f;
         if (mUnk15B0 > 0) {
             mUnk15B0--;
             if (mUnk15B0 == 0) {
@@ -973,10 +973,10 @@ void Em309Ghoul::vfunc57() {
     if (lbl_8087EE98->FindSegmentHit(&entry, target, position, 0x80000008, 0, 0)) {
         position = entry.mUnk04;
     } else if (mModel.GetMotionFrame(0) > mModel.GetMotionFrame(0)) {
-        float step = atn::RenderConfig::instance_->mFrameStep;
+        float step = atn::RenderConfig::instance_->mFrameSpeed;
         mUnk1688 += 0.5f * step;
     } else {
-        float step = atn::RenderConfig::instance_->mFrameStep;
+        float step = atn::RenderConfig::instance_->mFrameSpeed;
         mUnk1688 += step;
     }
     camera.SetPosition(position);

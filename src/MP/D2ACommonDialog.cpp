@@ -2,12 +2,12 @@
 
 #include <stdio.h>
 
+#include "CampCommon.h"
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"
 #include "atn/D2ARect.h"
 #include "atn/D2A_Task.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/SoundHandle.h"
 #include "atn/WordWrap.h"
 #include "std/basic_string.h"

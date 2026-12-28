@@ -18,7 +18,6 @@
 #include "atn/MatrixUtil.h"
 #include "atn/Pad.h"
 #include "atn/RenderManager.h"
-#include "atn/SE.h"
 #include "db/CharaParam.h"
 #include "db/ColorPalette.h"
 #include "db/EquipParam.h"

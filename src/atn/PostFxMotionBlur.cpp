@@ -41,19 +41,19 @@ void PostFxMotionBlur::fn_800AFEBC(int divisor) {
 }
 
 void PostFxMotionBlur::Render(RenderManager* render) {
-    if (mIsEnabled != RenderConfig::Order()->GetMotionBlur().mUnk00) {
-        mIsEnabled = RenderConfig::Order()->GetMotionBlur().mUnk00;
-        if (RenderConfig::Order()->GetMotionBlur().mUnk00 != 0) {
+    if (mIsEnabled != RenderConfig::Order()->GetMotionBlur().mEnabled) {
+        mIsEnabled = RenderConfig::Order()->GetMotionBlur().mEnabled;
+        if (RenderConfig::Order()->GetMotionBlur().mEnabled != 0) {
             mFade = RenderConfig::Order()->GetMotionBlur().mStartBlend != 0 ? 1.0f : 0.0f;
         } else {
             mFade = RenderConfig::Order()->GetMotionBlur().mEndBlend != 0 ? 1.0f : 0.0f;
         }
     } else {
         if (mFade > 0.0f) {
-            mFade -= RenderConfig::Order()->GetMotionBlur().mUnk00 != 0 ? RenderConfig::Order()->GetMotionBlur().mStartBlendSpeed
+            mFade -= RenderConfig::Order()->GetMotionBlur().mEnabled != 0 ? RenderConfig::Order()->GetMotionBlur().mStartBlendSpeed
                                                                       : RenderConfig::Order()->GetMotionBlur().mEndBlendSpeed;
         }
-        if (RenderConfig::Order()->GetMotionBlur().mUnk00 == 0 && mFade <= 0.0f) {
+        if (RenderConfig::Order()->GetMotionBlur().mEnabled == 0 && mFade <= 0.0f) {
             mFrameNo = -1;
             mFrameNum = 0;
             return;

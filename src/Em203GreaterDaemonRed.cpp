@@ -140,7 +140,7 @@ inline int Em203GreaterDaemonRed::SelectFarPoint() {
     fn_8029C564(1);
     GameScene* scene = GameTask::instance_->GetScene();
     int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
-    mUnk1540 = &scene->mUnk98[no - 1];
+    mUnk1540 = &scene->mMovePointList[no - 1];
     if (mUnk153C == 0 || mUnk1540 == 0 || mUnk153C == mUnk1540) {
         return 0;
     }
@@ -1225,8 +1225,8 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         return;
     }
     float step = 1.0f;
-    atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->mMotionBlur;
-    param.mUnk00 = 1;
+    atn::RenderConfig::MBlur param = atn::RenderConfig::instance_->mMotionBlur;
+    param.mEnabled = 1;
     atn::RenderConfig::instance_->mMotionBlur = param;
     if (mUnk14B4 == 0) {
         if (mUnk14B8 >= 55) {
@@ -1250,9 +1250,9 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         if (frame > 30.0f) {
             game->mCamera.EndAttention();
             param = atn::RenderConfig::instance_->mMotionBlur;
-            param.mUnk00 = 0;
+            param.mEnabled = 0;
             atn::RenderConfig::instance_->mMotionBlur = param;
-            atn::RenderConfig::instance_->mFrameStep = 1.0f;
+            atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
             GameTask::instance_->SetLocalFlag(21, 1);
             mUnk14B4++;
         } else if (21.0f <= frame && frame <= 22.0f) {
@@ -1276,7 +1276,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
             step = 0.75f;
         }
     }
-    atn::RenderConfig::instance_->mFrameStep = step;
+    atn::RenderConfig::instance_->mFrameSpeed = step;
     GameTask::instance_->SetGlobalFlag(909, 0, 0);
 }
 
@@ -1490,7 +1490,7 @@ int Em203GreaterDaemonRed::fn_8029C564(int arg0) {
     }
     GameScene* scene = GameTask::instance_->GetScene();
     int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
-    mUnk153C = &scene->mUnk98[no - 1];
+    mUnk153C = &scene->mMovePointList[no - 1];
     return 1;
 }
 

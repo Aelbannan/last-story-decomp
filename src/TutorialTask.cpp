@@ -1,11 +1,11 @@
 #include "TutorialTask.h"
 
+#include "CampCommon.h"
 #include "CharaTask.h"
 #include "Config.h"
 #include "EnvSeManager.h"
 #include "GameScene.h"
 #include "GameTask.h"
-#include "GameTextList.h"
 #include "HomeButtonMenu.h"
 #include "MenuCommonTask.h"
 #include "SetConfig.h"
@@ -269,10 +269,10 @@ void TutorialTask::LoopExecute() {
             if (finished != 0) {
                 if (mPages[mPage].mType == 1) {
                     if (Config::Order()->GetKeyInput().Press(0x25)) {
-                        SetConfig::GetInstance()->fn_80122280().mUnk04 = 0;
+                        SetConfig::GetInstance()->fn_80122280().mAttackType = 0;
                     }
                     if (Config::Order()->GetKeyInput().Press(0x26)) {
-                        SetConfig::GetInstance()->fn_80122280().mUnk04 = 1;
+                        SetConfig::GetInstance()->fn_80122280().mAttackType = 1;
                     }
                     mUnk5B4 = !SetConfig::GetInstance()->fn_801231B8();
                 }
@@ -572,7 +572,7 @@ bool TutorialPopup::Query() {
             }
         }
         mPage = 0;
-        if (mPages[mPage].mType == 2 && SetConfig::instance_->mUnk24.mUnk04 != 0) {
+        if (mPages[mPage].mType == 2 && SetConfig::instance_->mController.mAttackType != 0) {
             mPage = 1;
         }
         mPages[mPage].mLayout->MeltTask();

@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "CampCommon.h"
 #include "Config.h"
 #include "GameLoadBackground.h"
 #include "GameLoadTask.h"
@@ -19,7 +20,6 @@
 #include "atn/Pad.h"
 #include "atn/RenderConfig.h"
 #include "atn/RenderManager.h"
-#include "atn/SE.h"
 
 GameOverTask* lbl_8087F440;
 
@@ -86,7 +86,7 @@ bool GameOverTask::Query() {
             mUnk50->SetFlag4();
         }
 
-        atn::RenderConfig::Unk374 param = atn::RenderConfig::Order()->GetUnk374();
+        atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetUnk374();
         param.mZoom = -0.55f;
         param.mColor = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
         param.mEnabled = 1;

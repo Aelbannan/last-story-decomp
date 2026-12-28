@@ -73,14 +73,14 @@ public:
     // Starts an action: the first one is common to all, the others are the commands of the AI script (0x8001AEDC).
     void StartAction(CharaTask* chara, int action);  // 0x8011C074, name descriptive
     void fn_8011C2D4(CharaTask* chara, int time);                  // action 0
-    void fn_8011C314(CharaTask* chara, int no);                    // action 1, goes to a point of GameScene::mUnk98
+    void fn_8011C314(CharaTask* chara, int no);                    // action 1, goes to a point of GameScene::mMovePointList
     void fn_8011C378(CharaTask* chara, int no);                    // action 2, goes to a point of GameScene::mHidePointList
     void fn_8011C3F4(CharaTask* chara, CharaTask* target, float distance);  // action 3, goes to a character
     void fn_8011C46C(CharaTask* chara, int time);                  // action 4
     void fn_8011C4AC(CharaTask* chara);                            // action 5, or 7 with skill pack 3
     void fn_8011C610(CharaTask* chara, int a);                     // action 6
     void fn_8011C650(CharaTask* chara, unsigned int no, CharaTask* target);  // action 7, uses a skill pack
-    void fn_8011C6C4(CharaTask* chara, int pointId, float distance);  // action 8, a point of GameScene::mPoints
+    void fn_8011C6C4(CharaTask* chara, int pointId, float distance);  // action 8, a point of GameScene::mWarpPointList
     void fn_8011C7C0(CharaTask* chara, CharaTask* target, float distance);  // action 9
     void fn_8011C850(CharaTask* chara);                            // action 15, about the nearest SkillEffect
     void fn_8011C8E4(CharaTask* chara);                            // action 10

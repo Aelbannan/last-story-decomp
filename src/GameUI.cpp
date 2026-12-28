@@ -1397,7 +1397,7 @@ void GameUI::fn_803D2A6C() {
     } else if (isPlaying || GameTask::Order()->GetUnk54E4() == 0) {
         // Colour of the screen: the fewer HP the player has, the stronger it is.
         if (GameTask::Order()->GetGlobalFlag(0x2B) == 1) {
-            atn::RenderConfig::Unk374 param;
+            atn::RenderConfig::DamageEffect param;
             param.mEnabled = 1;
             param.mAngle = 1.0f;
             param.mColor.Set(0.2f, 0.13f, 0.08f, 1.0f);
@@ -1416,7 +1416,7 @@ void GameUI::fn_803D2A6C() {
                 mUnk4C += MAX(diff, -0.04f * atn::RenderConfig::Order()->GetFrameStep());
             }
             mUnk4C = MIN(1.0f, MAX(-1.0f, mUnk4C));
-            atn::RenderConfig::Unk374 param = atn::RenderConfig::Order()->GetUnk374();
+            atn::RenderConfig::DamageEffect param = atn::RenderConfig::Order()->GetUnk374();
             param.mEnabled = !(mUnk4C < -0.8f);
             mUnk48 += atn::RenderConfig::Order()->GetFrameStep();
             if (mUnk48 >= 60.0f) {
@@ -1655,7 +1655,7 @@ void GameUI::fn_803D2A6C() {
 
         if (mUnk728 != 0) {
             Config::Order()->GetPlayer();
-            int type = SetConfig::GetInstance()->GetUnk04();
+            int type = SetConfig::GetInstance()->GetShakeType();
             if (mUnk724 == 0) {
                 mLeverOpen[0]->SetTimerEnd();
                 mLeverLoop[0]->ResetTimer();
@@ -1707,7 +1707,7 @@ void GameUI::fn_803D2A6C() {
             position.y += 5.0f;
             screenPosition = atn::RenderManager::Order()->GetScreenPosition(position);
             if ((!chara->GetStatus()->GetUnk0C_20() || chara->IsUnkD()) && chara->HasUnk648() &&
-                SetConfig::GetInstance()->GetUnk0C()) {
+                SetConfig::GetInstance()->IsPlayerHpBarShow()) {
                 mUnk5B8->MeltTask();
                 mUnk5B8->SetVariablePos("base_point", screenPosition.x, 0);
                 mUnk5B8->SetVariablePos("base_point", screenPosition.y, 1);
@@ -2210,7 +2210,7 @@ void GameUI::fn_803D2A6C() {
         }
 
         // HP over the nearest eight characters.
-        if (SetConfig::GetInstance() == 0 || SetConfig::GetInstance()->GetUnk58().mUnk04 != 0) {
+        if (SetConfig::GetInstance() == 0 || SetConfig::GetInstance()->GetBattleUI().mDrawEnemyHP != 0) {
             atn::Vector3 center;
             if (PlayerManager::Order()->GetLeader() != 0) {
                 center = PlayerManager::Order()->GetLeader()->GetPosition();
@@ -4725,8 +4725,8 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrow, Unk764* help
     int button = help->mUnk00 == 6 ? sGimmickActionIcons[action].mButton : sActionIcons[type].mButton;
 
     int controller = atn::Pad::instance_->IsClassicController(atn::Pad::PORT_0);
-    bool isUnk30 = SetConfig::GetInstance()->mUnk24.mUnk0C == 0;
-    bool isUnk34 = SetConfig::GetInstance()->mUnk24.mUnk10 == 0;
+    bool isUnk30 = SetConfig::GetInstance()->mController.mInTacviewType == 0;
+    bool isUnk34 = SetConfig::GetInstance()->mController.mGatheringType == 0;
     if (controller == 0) {
         if (SetConfig::GetInstance()->fn_801231B8()) {
             switch (button) {

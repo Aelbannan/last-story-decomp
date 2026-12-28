@@ -544,7 +544,7 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3& position, float& angle) {
         position = entry.mPosition;
     }
     int no = GameTask::instance_->mUnk10D8->FindMovePoint(position, 0, 0, 0, -1.0f, 1);
-    position = GameTask::instance_->mUnk10D8->mUnk98[no - 1].mPosition;
+    position = GameTask::instance_->mUnk10D8->mMovePointList[no - 1].mPosition;
     angle = atn::GetRotationFromDirection(mUnk14B8->mPosition - position).y;
 }
 

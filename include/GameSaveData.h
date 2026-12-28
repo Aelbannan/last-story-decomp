@@ -275,18 +275,18 @@ struct GameSaveData {
         void Save();
         void InitNewGame(int type) {
             if (type == 2) {
-                mUnk5C.mUnk08 = 1;
-                mUnk5C.mUnk0C = 1;
+                mUnk5C.mEventSkipType = 1;
+                mUnk5C.mEventCameraControl = 1;
             }
         }
 
         unsigned int mMagic;       // +0x00
         unsigned int mFlags;       // +0x04
-        SetConfig::Unk24 mUnk08;   // +0x08
-        SetConfig::Unk40 mUnk24;   // +0x24
-        SetConfig::Unk58 mUnk3C;   // +0x3C
-        SetConfig::Unk78 mUnk5C;   // +0x5C
-        SetConfig::Sound mSound;   // +0x78
+        SetConfig::ControllerConfig mUnk08;  // +0x08
+        SetConfig::CameraConfig mUnk24;  // +0x24
+        SetConfig::BattleUIConfig mUnk3C;  // +0x3C
+        SetConfig::EventUIConfig mUnk5C;  // +0x5C
+        SetConfig::SoundConfig mSound;  // +0x78
         int mBrightness;           // +0x88
         unsigned char mUnk8C[0x70];  // +0x8C, unknown
     };

@@ -385,7 +385,7 @@ public:
     void fn_8016E5F0(int visible);                                  // shows or hides it, the weapons stay hidden
     float fn_8016E864() const;                                      // speed of the motions
     bool fn_8016F67C();                                             // is there a low wall in front of it
-    void fn_8016F824(int id, int flags);                            // goes to a point of GameScene::mUnk98
+    void fn_8016F824(int id, int flags);                            // goes to a point of GameScene::mMovePointList
     void fn_8016FDCC(int id, int flags);                            // goes to a point of GameScene::mHidePointList
     void fn_80171420(CharaTask* target, int flags, float distance);  // goes to a character
     void fn_801718F8();                                             // starts to move with mPointMove

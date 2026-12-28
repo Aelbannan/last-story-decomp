@@ -103,8 +103,8 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int arg1)
     MapManager::SetTask(this);
     GimmickManager::SetTask(this);
 
-    atn::RenderConfig::MotionBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
-    blur.mUnk00 = 0;
+    atn::RenderConfig::MBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
+    blur.mEnabled = 0;
     blur.mEndBlend = 1;
     blur.mEndBlendSpeed = 0.02f;
     atn::RenderConfig::Order()->SetMotionBlur(blur);
@@ -145,11 +145,11 @@ NewTitleTask::~NewTitleTask() {
     if (mState != STATE_END) {
         mUnk2C8->DeleteTask();
     }
-    atn::RenderConfig::MotionBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
-    blur.mUnk00 = 0;
+    atn::RenderConfig::MBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
+    blur.mEnabled = 0;
     blur.mEndBlend = 0;
     atn::RenderConfig::Order()->SetMotionBlur(blur);
-    atn::RenderConfig::Unk374 effect = atn::RenderConfig::Order()->GetUnk374();
+    atn::RenderConfig::DamageEffect effect = atn::RenderConfig::Order()->GetUnk374();
     effect.mEnabled = 0;
     atn::RenderConfig::Order()->SetUnk374(effect);
     atn::AudioDevice::Order()->ReleaseBankStatic();
@@ -1138,11 +1138,11 @@ void NewTitleTask::LoopExecute() {
         mUnk64.SetTarget(target);
         mUnk64.SetAngleOfView(angle);
         // The effect is only on while the camera moves.
-        atn::RenderConfig::MotionBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
+        atn::RenderConfig::MBlur blur = atn::RenderConfig::Order()->GetMotionBlur();
         if ((lastPosition - position).GetSquareLength() < 0.01f && mState != STATE_LOAD && mState != STATE_END) {
-            blur.mUnk00 = 0;
+            blur.mEnabled = 0;
         } else {
-            blur.mUnk00 = 1;
+            blur.mEnabled = 1;
         }
         atn::RenderConfig::instance_->SetMotionBlur(blur);
     }
@@ -1174,7 +1174,7 @@ void NewTitleTask::Draw() {
         }
 
         if (mUnk434 != 0) {
-            atn::RenderConfig::Unk374 effect = atn::RenderConfig::instance_->mDamage;
+            atn::RenderConfig::DamageEffect effect = atn::RenderConfig::instance_->mDamage;
             effect.mZoom = atn::Lerp(effect.mZoom, mUnk434->mZoom, 0.15f);
             effect.mColor = mUnk434->mColor;
             effect.mEnabled = mUnk434->mEnabled;

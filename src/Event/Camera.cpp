@@ -450,7 +450,7 @@ void Camera::fn_801151A4() {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
-    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156CC()) {
+    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().fn_801156CC()) {
         stick *= -1.0f;
     }
     stick = MIN(1.0f, MAX(-1.0f, stick));
@@ -460,7 +460,7 @@ void Camera::fn_801151A4() {
         fn_80112220(stick, amount, sign);
         amount = (amount - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
-            amount *= SetConfig::GetInstance()->GetUnk40().fn_801156E0();
+            amount *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
         }
         amount *= sign * mUnk200;
         mRotation.x += amount;
@@ -474,7 +474,7 @@ void Camera::fn_801151A4() {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
-    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156F8()) {
+    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().fn_801156F8()) {
         stick *= -1.0f;
     }
     stick = MIN(1.0f, MAX(-1.0f, stick));
@@ -484,7 +484,7 @@ void Camera::fn_801151A4() {
         fn_80112220(stick, amount, sign);
         amount = (amount - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
-            amount *= SetConfig::GetInstance()->GetUnk40().fn_801156E0();
+            amount *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
         }
         amount *= sign * mUnk200;
         mRotation.y += amount;
@@ -672,7 +672,7 @@ void Camera::fn_801162A4(int active) {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         x += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
-    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156F8()) {
+    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().fn_801156F8()) {
         x *= -1.0f;
     }
     x = MIN(1.0f, MAX(-1.0f, x));
@@ -680,7 +680,7 @@ void Camera::fn_801162A4(int active) {
         fn_80112220(x, x, sign);
         x = (x - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
-            x *= SetConfig::GetInstance()->GetUnk40().fn_801156E0();
+            x *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
         }
         x *= sign;
     }
@@ -688,7 +688,7 @@ void Camera::fn_801162A4(int active) {
     if (atn::Pad::GetInstance()->IsClassicController(atn::Pad::PORT_0)) {
         y += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
-    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156CC()) {
+    if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetCamera().fn_801156CC()) {
         y *= -1.0f;
     }
     y = MIN(1.0f, MAX(-1.0f, y));
@@ -696,7 +696,7 @@ void Camera::fn_801162A4(int active) {
         fn_80112220(y, y, sign);
         y = (y - 0.2f) / 0.8f;
         if (SetConfig::GetInstance()) {
-            y *= SetConfig::GetInstance()->GetUnk40().fn_801156E0();
+            y *= SetConfig::GetInstance()->GetCamera().fn_801156E0();
         }
         y *= sign;
     }

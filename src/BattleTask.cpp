@@ -916,7 +916,7 @@ void BattleTask::LoopExecute() {
                 if (leader != 0 && leader->IsUnkD() && chara->IsSameSide(leader, 1)) {
                     isLocked = leader->GetUnk12A4_10();
                 }
-                if (lbl_8087EE68->GetUnk7D8() != 0) {
+                if (lbl_8087EE68->IsOffensiveWithTarget() != 0) {
                     hasTarget = lbl_8087EE68->GetTargetNum() != 0;
                 }
                 if (Config::Order()->mUnk090 != 0) {
@@ -4180,7 +4180,7 @@ void BattleTask::fn_801055A8(int a) {
     }
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     if (mDrawHateArrow > 0 && SetConfig::instance_->mDrawHateLine != 0) {
-        int mode = SetConfig::instance_->mUnk58.mUnk00;
+        int mode = SetConfig::instance_->mBattleUI.mDrawHateLine;
         if (mode == 1) {
             if (player->mUnk12A4_10) {
                 if ((player->mStatus.mUnk0C & 0x100) == 0x100) {
@@ -4902,10 +4902,10 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
         return;
     }
     if (lbl_8087F610 == 0) {
-        if (target != 0 && (target->mType == 0 || target->mType == 3) && SetConfig::instance_->mUnk58.mUnk0C == 0) {
+        if (target != 0 && (target->mType == 0 || target->mType == 3) && SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
             return;
         }
-        if (target != 0 && target->mType == 2 && SetConfig::instance_->mUnk58.mUnk08 == 0) {
+        if (target != 0 && target->mType == 2 && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
             return;
         }
     } else {
@@ -4913,26 +4913,26 @@ void BattleTask::PopupDamage(Battle::ApplyResult& result, const atn::Vector3& po
         if (attacker != 0 && !attacker->mUnk12A7_04) {
             if (lbl_8087F610->GetMode540() != 2) {
                 if (player != 0) {
-                    if (target != 0 && target->IsSameSide(player, 1) && SetConfig::instance_->mUnk58.mUnk0C == 0) {
+                    if (target != 0 && target->IsSameSide(player, 1) && SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
                         return;
                     }
-                    if (target != 0 && !target->IsSameSide(player, 1) && SetConfig::instance_->mUnk58.mUnk08 == 0) {
+                    if (target != 0 && !target->IsSameSide(player, 1) && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
                         return;
                     }
                 }
             } else {
-                if (lbl_8087F610->FindPlayerByChara(target) != 0 && SetConfig::instance_->mUnk58.mUnk0C == 0) {
+                if (lbl_8087F610->FindPlayerByChara(target) != 0 && SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
                     return;
                 }
-                if (lbl_8087F610->FindEntryByChara(target) != 0 && SetConfig::instance_->mUnk58.mUnk08 == 0) {
+                if (lbl_8087F610->FindEntryByChara(target) != 0 && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
                     return;
                 }
             }
         } else if (player != 0) {
-            if (attacker != 0 && !attacker->IsSameSide(player, 1) && SetConfig::instance_->mUnk58.mUnk0C == 0) {
+            if (attacker != 0 && !attacker->IsSameSide(player, 1) && SetConfig::instance_->mBattleUI.mDrawFriendPopup == 0) {
                 return;
             }
-            if (attacker != 0 && attacker->IsSameSide(player, 1) && SetConfig::instance_->mUnk58.mUnk08 == 0) {
+            if (attacker != 0 && attacker->IsSameSide(player, 1) && SetConfig::instance_->mBattleUI.mDrawEnemyPopup == 0) {
                 return;
             }
         }

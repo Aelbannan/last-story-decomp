@@ -547,7 +547,7 @@ void LastCocoonQuadruped::fn_80462038(float speed, const atn::Vector3& rotation,
     atn::Vector3 position = mPosition;
     atn::Vector3 newRotation = mRotation;
     float angle = atn::NormalizeAngle(rotation.y - newRotation.y);
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     moveSpeed *= step;
     float y = newRotation.y;
     float rate = fabsf(angle / (float)M_PI);
@@ -667,7 +667,7 @@ void LastCocoonQuadruped::ControlMotion() {
     if (mCtrlMode == 2 && mAIData.mActMode >= 20 && mAIData.mActMode <= 22 && !mAIData.mActEndFlg) {
         return;
     }
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     const atn::Motion* walkMotion = mModel.GetMotion(mUnk484[1]);
     float walkEnd = walkMotion != 0 ? walkMotion->GetLastFrame() : 30.0f;
     if (0.0f == walkEnd) {

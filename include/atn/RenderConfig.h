@@ -161,10 +161,10 @@ public:
         float mGammaScale;  // +0x30
     };
 
-    // Effect that database/camp/camp_config.csv describes (0x805303D4), sizeof 0x24, copy constructor 0x80366E08. The last members have the names of
+    // Debug folder "Damage"; the type name is in LastWorld_tools.rso. Effect that database/camp/camp_config.csv describes (0x805303D4), sizeof 0x24, copy constructor 0x80366E08. The last members have the names of
     // the words of that file.
-    struct Unk374 {
-        Unk374() : mEnabled(0), mDebug(0), mColor(1.0f, 1.0f, 1.0f, 1.0f), mAngle(0.0f), mScale(0.0f), mZoom(0.0f) {}  // 0x803D6E3C
+    struct DamageEffect {
+        DamageEffect() : mEnabled(0), mDebug(0), mColor(1.0f, 1.0f, 1.0f, 1.0f), mAngle(0.0f), mScale(0.0f), mZoom(0.0f) {}  // 0x803D6E3C
 
         int mEnabled;  // +0x00
         int mDebug;    // +0x04
@@ -216,14 +216,14 @@ public:
         Vector4 mFade;      // +0x2C
     };
 
-    // Settings of the motion blur. The name is descriptive: RestoreMotionBlur() of Event::Manager copies them.
-    struct MotionBlur {
-        MotionBlur()
-            : mUnk00(0), mDebug(0), mFrozen(0), mScale(1.0f), mShift(0.0f), mStartBlend(0), mEndBlend(0),
+    // Settings of the motion blur, debug folder "MotionBlur". The type name is in LastWorld_tools.rso.
+    struct MBlur {
+        MBlur()
+            : mEnabled(0), mDebug(0), mFrozen(0), mScale(1.0f), mShift(0.0f), mStartBlend(0), mEndBlend(0),
               mStartBlendSpeed(0.02f),
               mEndBlendSpeed(0.02f) {}
 
-        int mUnk00;    // +0x00, enables the effect
+        int mEnabled;  // +0x00, enables the effect
         int mDebug;    // +0x04
         int mFrozen;   // +0x08
         float mScale;  // +0x0C
@@ -266,7 +266,7 @@ public:
 
     // Inline; large functions call the weak copies at 0x802F0990 and 0x802F0988. The names are descriptive.
     static RenderConfig* Order() { return instance_; }  // name in LastWorld_tools.rso, assigned by elimination
-    float GetFrameStep() const { return mFrameStep; }
+    float GetFrameStep() const { return mFrameSpeed; }
     // Inlined in 0x80495EA8, the name is descriptive.
     Vector2 GetCloudSpeed() const { return Vector2(mCloudSpeedX, mCloudSpeedY); }
 
@@ -302,13 +302,13 @@ public:
     void SetCameraFarClip(float clip) { mCameraFarClip = clip; }
 
     // Weak functions in the game, emitted in GameTask.cpp. The names are unknown.
-    const Unk374& GetUnk374() const { return mDamage; }                  // 0x80366DA4
-    void SetUnk374(Unk374 param) { mDamage = param; }                    // 0x80366DAC
-    void fn_80366DF8(int enable) { mMotionBlur.mUnk00 = enable; }                  // 0x80366DF8
-    void SetFrameStep(float frameStep) { mFrameStep = frameStep; }  // 0x80366E00, name descriptive
+    const DamageEffect& GetUnk374() const { return mDamage; }            // 0x80366DA4
+    void SetUnk374(DamageEffect param) { mDamage = param; }              // 0x80366DAC
+    void fn_80366DF8(int enable) { mMotionBlur.mEnabled = enable; }                // 0x80366DF8
+    void SetFrameStep(float frameStep) { mFrameSpeed = frameStep; }  // 0x80366E00, name descriptive
     ColorMatrix& GetColorMatrix() { return mColorMatrix; }  // 0x80373100, the name is descriptive
-    MotionBlur& GetMotionBlur() { return mMotionBlur; }
-    void SetMotionBlur(const MotionBlur& param) { mMotionBlur = param; }
+    MBlur& GetMotionBlur() { return mMotionBlur; }
+    void SetMotionBlur(const MBlur& param) { mMotionBlur = param; }
 
     MindowsScopePtr mUnk000;       // +0x000, owns mFolder
     DebugParam mDebugParam;  // +0x004
@@ -397,7 +397,7 @@ public:
     int mShowMips;                 // +0x234
     float mUnk238;                 // +0x238, unknown
     float mUnk23C;                 // +0x23C, unknown
-    MotionBlur mMotionBlur;        // +0x240
+    MBlur mMotionBlur;             // +0x240
     GodRay mGodRay;                // +0x264
     Rain mRain;                    // +0x2AC
     Haze mHaze;                    // +0x2BC
@@ -414,11 +414,11 @@ public:
     int mViewMask;                 // +0x31C
     int mViewMaskFull;             // +0x320
     ColorMatrix mColorMatrix;      // +0x324
-    Unk374 mDamage;                // +0x374, debug folder "Damage"
+    DamageEffect mDamage;          // +0x374, debug folder "Damage"
     int mDeferred;                 // +0x398 "Deferred", set for all maps but the towns and dungeon 18-1 (0x8049ED90)
     int mDeferredSort;             // +0x39C "DeferredSort", sorts the elements of a layer by material (0x800BE8B4)
     int mMaterialDelta;            // +0x3A0
-    float mFrameStep;              // +0x3A4 "FrameSpeed", 1 at normal speed; the name is descriptive
+    float mFrameSpeed;             // +0x3A4 "FrameSpeed", 1 at normal speed
     int mCacheMode;                // +0x3A8
     int mFilter;                   // +0x3AC "Filter", 0 for a progressive picture (0x800BC798), saved and restored around a movie (0x8048E9E0)
     int mVerticalFilter[7];        // +0x3B0, the name is descriptive

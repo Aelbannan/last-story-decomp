@@ -7,6 +7,7 @@
 #include <string.h>
 #include <wchar.h>
 
+#include "CampCommon.h"
 #include "GameTextList.h"
 #include "MP/D2ACommonDialog.h"
 #include "MP/ManagerMP.h"
@@ -17,7 +18,6 @@
 #include "atn/DrawHelper.h"
 #include "atn/File.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/ptr_string.h"
 
 MP::SoftKeyboard* lbl_8087F860;

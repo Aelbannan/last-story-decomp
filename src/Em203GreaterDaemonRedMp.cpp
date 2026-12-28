@@ -1297,7 +1297,7 @@ int Em203GreaterDaemonRedMp::fn_802A4194(int arg0) {
     }
     GameScene* scene = GameTask::instance_->GetScene();
     int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
-    mUnk156C = &scene->mUnk98[no - 1];
+    mUnk156C = &scene->mMovePointList[no - 1];
     return 1;
 }
 
@@ -1321,7 +1321,7 @@ int Em203GreaterDaemonRedMp::fn_802A42CC() {
     fn_802A4194(1);
     GameScene* scene = GameTask::instance_->GetScene();
     int no = scene->FindMovePoint(mHighInsideHoverPoint[index]->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
-    mUnk1570 = &scene->mUnk98[no - 1];
+    mUnk1570 = &scene->mMovePointList[no - 1];
     if (mUnk156C == 0 || mUnk1570 == 0) {
         return 0;
     }

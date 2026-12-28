@@ -23,7 +23,7 @@ static inline GameScene* GetCurrentScene() {
 inline atn::Vector3 CharaPointMove::GetPointPosition(int no) const {
     GameScene* scene = GetCurrentScene();
     if (HasFlag(2)) {
-        return scene->mUnk98[no - 1].mPosition;
+        return scene->mMovePointList[no - 1].mPosition;
     }
     if (HasFlag(0x10)) {
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
@@ -75,8 +75,8 @@ bool CharaPointMove::fn_80125474() const {
     if (scene == 0) {
         return false;
     }
-    if ((mNext > 0 && mNext <= scene->mMovePointNum && scene->mUnk98[mNext - 1].mUnk2C == 0) ||
-        (mDest > 0 && mDest <= scene->mMovePointNum && scene->mUnk98[mDest - 1].mUnk2C == 0) ||
+    if ((mNext > 0 && mNext <= scene->mMovePointNum && scene->mMovePointList[mNext - 1].mUnk2C == 0) ||
+        (mDest > 0 && mDest <= scene->mMovePointNum && scene->mMovePointList[mDest - 1].mUnk2C == 0) ||
         (mHide > 0 && mHide <= scene->mHidePointNum && scene->mHidePointList[mHide - 1].mUnk38 == 0)) {
         return false;
     }
@@ -434,10 +434,10 @@ void CharaPointMove::SetPoint(int no, const atn::Vector3& position, int flags) {
             mDest = no;
             mNow = start;
             mNext = scene->mUnkA0[start - 1].fn_803CD958(no - 1);
-            gs::MovePoint* point = &scene->mUnk98[mNow - 1];
+            gs::MovePoint* point = &scene->mMovePointList[mNow - 1];
             if (mNext > 0) {
                 if ((point->mPosition - position).GetSquareLength() >= point->mRadius * point->mRadius) {
-                    const gs::MovePoint* next = &scene->mUnk98[mNext - 1];
+                    const gs::MovePoint* next = &scene->mMovePointList[mNext - 1];
                     atn::Vector3 offset(0.0f, 10.0f, 0.0f);
                     atn::Vector3 from = position + offset;
                     atn::Vector3 to = next->mPosition + offset;
@@ -636,15 +636,15 @@ CharaPointMove::Section CharaPointMove::fn_80129670(int start, int end) {
     GameScene* scene = GetCurrentScene();
     Section section;
     if (start > 0 && end > 0 && start != end) {
-        section.mPosition = scene->mUnk98[start - 1].mPosition;
-        section.mDirection = scene->mUnk98[end - 1].mPosition - section.mPosition;
-        section.mStartRadius = scene->mUnk98[start - 1].mRadius;
-        section.mEndRadius = scene->mUnk98[end - 1].mRadius;
+        section.mPosition = scene->mMovePointList[start - 1].mPosition;
+        section.mDirection = scene->mMovePointList[end - 1].mPosition - section.mPosition;
+        section.mStartRadius = scene->mMovePointList[start - 1].mRadius;
+        section.mEndRadius = scene->mMovePointList[end - 1].mRadius;
     } else if (end > 0) {
         section.mPosition = mOwner->GetPosition();
-        section.mDirection = scene->mUnk98[end - 1].mPosition - section.mPosition;
-        section.mStartRadius = scene->mUnk98[end - 1].mRadius;
-        section.mEndRadius = scene->mUnk98[end - 1].mRadius;
+        section.mDirection = scene->mMovePointList[end - 1].mPosition - section.mPosition;
+        section.mStartRadius = scene->mMovePointList[end - 1].mRadius;
+        section.mEndRadius = scene->mMovePointList[end - 1].mRadius;
     } else {
         section.mPosition = mUnk70.mPosition;
         section.mDirection = mUnk70.mDirection;

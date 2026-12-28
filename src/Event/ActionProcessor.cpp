@@ -416,7 +416,7 @@ inline int Sequence::RunWaitingAction() {
 
 void Sequence::fn_80550258() {
     mUnk98Bit18 = 1;
-    if (SetConfig::GetInstance() != 0 && SetConfig::GetInstance()->mUnk78.mUnk0C == 0) {
+    if (SetConfig::GetInstance() != 0 && SetConfig::GetInstance()->mEventUI.mEventCameraControl == 0) {
         mUnk98Bit18 = 0;
     }
     if (RunWaitingAction()) {

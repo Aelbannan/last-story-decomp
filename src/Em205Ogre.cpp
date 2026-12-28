@@ -383,7 +383,7 @@ void Em205Ogre::vfunc64() {
                     atn::Matrix3x4 matrix = atn::RotMatrix('y', mRotation.y);
                     move.Transform(matrix);
                     float motionRate = mModel.mUnk350;
-                    float step = atn::RenderConfig::instance_->mFrameStep * motionRate;
+                    float step = atn::RenderConfig::instance_->mFrameSpeed * motionRate;
                     step *= speed;
                     mPosition += move * step;
                 }

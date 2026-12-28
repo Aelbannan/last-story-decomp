@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 
+#include "CampCommon.h"
 #include "CharaStatus.h"
 #include "CharaTask.h"
 #include "Config.h"
@@ -37,7 +38,6 @@
 #include "atn/Pad.h"
 #include "atn/PostFxManager.h"
 #include "atn/RenderManager.h"
-#include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
 #include "atn/XSCameraAnimation.h"
@@ -459,8 +459,8 @@ void NewCampTask::fn_8052CA70() {
     mUnk11E8->VFunc08();
     mUnk1310.mEnabled = 0;
     atn::RenderConfig::instance_->SetUnk374(mUnk1310);
-    atn::RenderConfig::MotionBlur effect = atn::RenderConfig::instance_->GetMotionBlur();
-    effect.mUnk00 = 0;
+    atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->GetMotionBlur();
+    effect.mEnabled = 0;
     atn::RenderConfig::instance_->SetMotionBlur(effect);
     atn::RenderManager::instance_->mUnk554 = 0;
     lbl_8087EF8C->fn_800A97C4();
@@ -483,8 +483,8 @@ void NewCampTask::fn_8052D46C() {
     camera.CalcMatrix();
     atn::RenderManager::Order()->SetUnk558(camera);
 
-    atn::RenderConfig::MotionBlur effect = atn::RenderConfig::Order()->GetMotionBlur();
-    effect.mUnk00 = 0;
+    atn::RenderConfig::MBlur effect = atn::RenderConfig::Order()->GetMotionBlur();
+    effect.mEnabled = 0;
     atn::RenderConfig::Order()->SetMotionBlur(effect);
 
     atn::Vector3 offset = mUnk136C != 0 ? mCameraOfsAspect43 : atn::Vector3(0.0f, 0.0f, 0.0f);
@@ -533,8 +533,8 @@ void NewCampTask::fn_8052D46C() {
                 }
             }
             if (isMoving) {
-                atn::RenderConfig::MotionBlur effect = atn::RenderConfig::Order()->GetMotionBlur();
-                effect.mUnk00 = 0;
+                atn::RenderConfig::MBlur effect = atn::RenderConfig::Order()->GetMotionBlur();
+                effect.mEnabled = 0;
                 atn::RenderConfig::Order()->SetMotionBlur(effect);
             }
         }

@@ -54,7 +54,7 @@ int ControlTurnQuadruped::VFunc01() {
     move.Transform(atn::EulerMatrix(mUnk10));
 
     float gravity = -98.1f / (float)(Config::instance_->mUnk030 * Config::instance_->mUnk030);
-    float frameStep = atn::RenderConfig::instance_->mFrameStep;
+    float frameStep = atn::RenderConfig::instance_->mFrameSpeed;
     move.y += gravity;
     move *= frameStep;
 

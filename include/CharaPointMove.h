@@ -13,7 +13,7 @@ class CharaTask;
 // "invalid pointmove" messages of the CharaTask functions that drive it (0x8016F824).
 class CharaPointMove {
 public:
-    // Straight piece of the way, between two points of GameScene::mUnk98 (0x80129670). sizeof 0x20.
+    // Straight piece of the way, between two points of GameScene::mMovePointList (0x80129670). sizeof 0x20.
     struct Section {
         atn::Vector3 mPosition;   // +0x00, start
         atn::Vector3 mDirection;  // +0x0C, from the start to the end, not normalized
@@ -32,7 +32,7 @@ public:
     bool fn_80127EF4();                 // stops unless bit 0 of mUnk48 is set
     void fn_80128090();                 // sets the same destination again
     // Each sets a destination. position is the present position, flags goes to mUnk48.
-    void SetPoint(int no, const atn::Vector3& position, int flags);              // 0x80128508, name descriptive: point of GameScene::mUnk98, from 1
+    void SetPoint(int no, const atn::Vector3& position, int flags);              // 0x80128508, name descriptive: point of GameScene::mMovePointList, from 1
     void fn_801286F0(int no, const atn::Vector3& position, int flags);           // point of GameScene::mHidePointList, from 1
     void SetWarpPoint(int id, const atn::Vector3& position, int flags);          // 0x80128818, name descriptive: gs::WarpPoint by id
     void SetTarget(CharaTask* target, const atn::Vector3& position, int flags);  // 0x80128930, name descriptive

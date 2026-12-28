@@ -61,7 +61,7 @@ void HomingBullet::vfunc1(int arg0, int arg1) {
 }
 
 void HomingBullet::vfunc2() {
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     if (mUnk94 >= 0.0f) {
         mUnk94 -= step;
         if (mUnk94 <= 0.0f) {

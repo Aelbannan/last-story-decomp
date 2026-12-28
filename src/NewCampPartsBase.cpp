@@ -4,6 +4,7 @@
 
 #include <macros.h>
 
+#include "CampCommon.h"
 #include "CharaStatus.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
@@ -18,7 +19,6 @@
 #include "atn/MindowsFolder.h"
 #include "atn/Pad.h"
 #include "atn/RenderManager.h"
-#include "atn/SE.h"
 #include "db/Growth.h"
 
 // Removed by the linker. Reconstructed from the empty text at 0x8075B2B8, the first one of the string pool, in front of

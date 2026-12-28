@@ -965,9 +965,9 @@ void LastCocoonImago::fn_8045D3A4() {
         }
     }
     if (mModel.GetMotionFrame(0) >= 140.0f && mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - 10.0f) {
-        atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 1;
+        atn::RenderConfig::instance_->mMotionBlur.mEnabled = 1;
     } else {
-        atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 0;
+        atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
     }
     if (mModel.GetMotionFrame(0) >= 200.0f && (mStatus.mUnk0C & 0x20) != 0x20) {
         GameTask::instance_->mCamera.fn_80392D2C(camera, 1.0f / 30.0f);
@@ -976,7 +976,7 @@ void LastCocoonImago::fn_8045D3A4() {
         mUnk14BC = 2;
         gmk::ScriptParam param(3);
         mUnk18F8->ScriptTrigger(&param);
-        atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 0;
+        atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
     }
 }
 
@@ -1086,7 +1086,7 @@ void LastCocoonImago::fn_8045E780() {
         EndAction();
     }
     if (mModel.GetMotionFrame(0) >= 28.0f && mModel.GetMotionFrame(0) <= 58.0f) {
-        float time = mModel.mMotionSets[0].mSpeed * atn::RenderConfig::instance_->mFrameStep;
+        float time = mModel.mMotionSets[0].mSpeed * atn::RenderConfig::instance_->mFrameSpeed;
         atn::Vector3 front = atn::GetFront(mRotation);
         mPosition += front * 3.75f * time;
         float turn = time * (0.15f * (atn::GetRotationFromDirection(mUnk14D4).y - mRotation.y));

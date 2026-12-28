@@ -206,15 +206,15 @@ int ControlThrust::VFunc01() {
         if (mUnk18 != 0 && (mUnk18->mStatus.mUnk0C & 0x20) == 0x20) {
             GameCamera& camera = GameTask::instance_->mCamera;
             if (model.GetMotionFrame(0) > 42.0f && model.GetMotionFrame(0) <= 75.0f) {
-                atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->GetMotionBlur();
-                param.mUnk00 = 1;
+                atn::RenderConfig::MBlur param = atn::RenderConfig::instance_->GetMotionBlur();
+                param.mEnabled = 1;
                 atn::RenderConfig::instance_->SetMotionBlur(param);
                 atn::RenderConfig::Order()->SetFrameStep(0.4f);
                 camera.SetTarget(mOwner);
                 camera.mUnk95C = 0.3f * ((model.GetMotionFrame(0) - 42.0f) / 35.0f) + 1.0f;
             } else {
-                atn::RenderConfig::MotionBlur param = atn::RenderConfig::instance_->GetMotionBlur();
-                param.mUnk00 = 0;
+                atn::RenderConfig::MBlur param = atn::RenderConfig::instance_->GetMotionBlur();
+                param.mEnabled = 0;
                 atn::RenderConfig::instance_->SetMotionBlur(param);
                 atn::RenderConfig::instance_->SetFrameStep(1.0f);
                 camera.SetTarget(0);
@@ -382,22 +382,22 @@ int ControlThrustForQuarkStand::VFunc01() {
             atn::Vector3 position(mUnk10);
             mOwner->SetPosition(position);
         }
-        atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 1;
+        atn::RenderConfig::instance_->mMotionBlur.mEnabled = 1;
     } else if (mUnk0C == 2) {
-        atn::RenderConfig::instance_->mMotionBlur.mUnk00 = !(frame >= 180.0f);
+        atn::RenderConfig::instance_->mMotionBlur.mEnabled = !(frame >= 180.0f);
         if (model.GetMotionFrame(0) >= 120.0f && model.GetMotionFrame(0) < 165.0f) {
-            float speed = atn::RenderConfig::instance_->mFrameStep - 0.05f;
-            atn::RenderConfig::instance_->mFrameStep = 0.3f > speed ? 0.3f : speed;
+            float speed = atn::RenderConfig::instance_->mFrameSpeed - 0.05f;
+            atn::RenderConfig::instance_->mFrameSpeed = 0.3f > speed ? 0.3f : speed;
             if (mUnk28 == 0 && model.GetMotionFrame(0) >= 130.0f) {
                 mUnk28 = 1;
             }
         } else {
-            atn::RenderConfig::instance_->mFrameStep = 1.0f;
+            atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
         }
     } else if (frame <= 26.0001f) {
     } else if (frame <= 60.0001f) {
-        atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 0;
-        atn::RenderConfig::instance_->mFrameStep = 1.0f;
+        atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
+        atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
         if (mUnk28 == 0 && model.GetMotionFrame(0) > 55.0f) {
             mUnk28 = 1;
             mOwner->fn_8016DA4C();
@@ -422,8 +422,8 @@ int ControlThrustForQuarkStand::VFunc01() {
 }
 
 void ControlThrustForQuarkStand::VFunc05() {
-    atn::RenderConfig::instance_->mFrameStep = 1.0f;
-    atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 0;
+    atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
+    atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
 }
 
 ControlThrustForGhoul::ControlThrustForGhoul(CharaTask* owner, CharaTask* target, const char* node)
@@ -447,9 +447,9 @@ int ControlThrustForGhoul::VFunc01() {
     mUnk34 -= atn::RenderConfig::instance_->GetFrameStep() * model.GetMotionSpeed(0);
     float frame = model.GetMotionFrame(0);
     if (frame <= 15.0001f) {
-        float speed = atn::RenderConfig::instance_->mFrameStep - 0.05f;
-        atn::RenderConfig::instance_->mFrameStep = 0.5f > speed ? 0.5f : speed;
-        atn::RenderConfig::Order()->mMotionBlur.mUnk00 = 1;
+        float speed = atn::RenderConfig::instance_->mFrameSpeed - 0.05f;
+        atn::RenderConfig::instance_->mFrameSpeed = 0.5f > speed ? 0.5f : speed;
+        atn::RenderConfig::Order()->mMotionBlur.mEnabled = 1;
         float rate = model.GetMotionFrame(0) / 15.0f;
         atn::Vector3 target(mUnk08->GetPosition());
         atn::Vector3 position(atn::Lerp(mUnk28, target, rate));
@@ -457,8 +457,8 @@ int ControlThrustForGhoul::VFunc01() {
         mUnk10 = position;
         mUnk10.y += 20.0f * rate;
     } else if (frame <= 65.0001f) {
-        atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 0;
-        atn::RenderConfig::instance_->mFrameStep = 1.0f;
+        atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
+        atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
         if (!mUnk38 && model.GetMotionFrame(0) > 30.0f) {
             mUnk38 = true;
             mOwner->fn_8016DA4C();
@@ -524,8 +524,8 @@ atn::Vector3 ControlThrustForGhoul::VFunc03() const { return mUnk10; }
 void ControlThrustForGhoul::VFunc14() {}
 
 void ControlThrustForGhoul::VFunc05() {
-    atn::RenderConfig::instance_->mFrameStep = 1.0f;
-    atn::RenderConfig::instance_->mMotionBlur.mUnk00 = 0;
+    atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
+    atn::RenderConfig::instance_->mMotionBlur.mEnabled = 0;
 }
 
 ControlThrustForCocoon::ControlThrustForCocoon(CharaTask* owner, CharaTask* target, int skillId)
@@ -647,7 +647,7 @@ int ControlMatHoldGuard::VFunc01() {
     }
     atn::Model& model = *mOwner->GetModel();
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-        atn::RenderConfig::instance_->mFrameStep = 1.0f;
+        atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
         return 1;
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0) - 8.0f) {
@@ -676,7 +676,7 @@ int ControlMatHoldGuard::VFunc01() {
     atn::Vector3 rotation(atn::GetRotationFromDirection(direction));
     mOwner->SetRotation(rotation);
     if (mUnk0C <= 0) {
-        atn::RenderConfig::instance_->mFrameStep = 1.0f;
+        atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
         return 1;
     }
     return 0;
@@ -689,7 +689,7 @@ boost::function<void()> ControlMatHoldGuard::VFunc02() const {
     return ControlBase::VFunc02();
 }
 
-void ControlMatHoldGuard::VFunc05() { atn::RenderConfig::instance_->mFrameStep = 1.0f; }
+void ControlMatHoldGuard::VFunc05() { atn::RenderConfig::instance_->mFrameSpeed = 1.0f; }
 
 ControlMatHoldPre::ControlMatHoldPre(CharaTask* owner, CharaTask* holder) : ControlBase(owner), mUnk08(holder) {
     mOwner->mActionMode = 0;
@@ -1307,7 +1307,7 @@ int ControlThrownSimple::VFunc01() {
     CharaTask* owner = mOwner;
     owner->mPosition = owner->mPosition + mUnk14;
     int rate = Config::instance_->mUnk030;
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     float gravity = 0.5f * (-98.1f / (float)(rate * rate));
     mUnk14.y += step * gravity;
     mUnk20--;

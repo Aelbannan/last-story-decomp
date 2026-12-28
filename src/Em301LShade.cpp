@@ -997,11 +997,11 @@ void Em301LShade::vfunc57() {
         Deactivate();
         GameCamera& camera = GameTask::instance_->mCamera;
         camera.SetMode(camera.mUnk804);
-        atn::RenderConfig::MotionBlur effect = atn::RenderConfig::instance_->mMotionBlur;
-        effect.mUnk00 = 0;
+        atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->mMotionBlur;
+        effect.mEnabled = 0;
         atn::RenderConfig::instance_->mMotionBlur = effect;
         atn::RenderConfig* config = atn::RenderConfig::instance_;
-        config->mFrameStep = 1.0f;
+        config->mFrameSpeed = 1.0f;
     }
 }
 
@@ -1057,11 +1057,11 @@ void Em301LShade::fn_802D57B8() {
     param.mPlayerOffset = 0;
     GameTask::Order()->mCamera.mFixProgramParam = param;
     GameTask::instance_->mCamera.SetMode(19);
-    atn::RenderConfig::MotionBlur effect = atn::RenderConfig::instance_->mMotionBlur;
-    effect.mUnk00 = 1;
+    atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->mMotionBlur;
+    effect.mEnabled = 1;
     atn::RenderConfig::instance_->mMotionBlur = effect;
     atn::RenderConfig* config = atn::RenderConfig::instance_;
-    config->mFrameStep = 0.5f;
+    config->mFrameSpeed = 0.5f;
     GameTask::instance_->SetGlobalFlag(208, 1, 0);
     atn::Vector3 direction = param.mTarget - mPosition;
     direction.y = 0.0f;

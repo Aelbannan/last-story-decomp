@@ -6124,7 +6124,7 @@ bool CharaTask::IsIgnoreHit(int id, const db::Skill* skill) const {
                 }
                 break;
             case 5:
-                if (SetConfig::instance_->mUnk24.mUnk04 == 0) {
+                if (SetConfig::instance_->mController.mAttackType == 0) {
                     return mModel.GetMotionFrame(0) < 8.0f;
                 }
                 break;
@@ -7306,7 +7306,7 @@ void CharaTask::fn_80164D24() {
     if (!mUnk12A4_10) {
         return;
     }
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     if (mAttractHateParam.mUnk0C > 0.0f) {
         mAttractHateParam.mUnk0C -= step;
         if (mAttractHateParam.mUnk0C <= 0.0f) {
@@ -8567,7 +8567,7 @@ bool CharaTask::fn_8017380C(const atn::Vector3& position, const atn::Vector3& di
         return false;
     }
     atn::Vector3 forward(direction.x, 0.0f, direction.z);
-    float frameStep = atn::RenderConfig::instance_->mFrameStep;
+    float frameStep = atn::RenderConfig::instance_->mFrameSpeed;
     if (forward.GetSquareLength() < 0.9f * frameStep) {
         return false;
     }

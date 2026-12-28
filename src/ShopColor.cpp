@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "CampCommon.h"
 #include "GameTextList.h"
 #include "Inventory.h"
 #include "MemoryTag.h"
@@ -12,7 +13,6 @@
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/SoundHandle.h"
 #include "atn/StringUtil.h"
 #include "db/Item.h"

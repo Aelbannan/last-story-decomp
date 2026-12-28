@@ -90,14 +90,14 @@ public:
 
     // Inlined in 0x80183618. The name is descriptive.
     const gs::WarpPoint* FindPoint(int id) const {
-        return FindPointById(mPoints, id);
+        return FindPointById(mWarpPointList, id);
     }
     // Inlined in 0x8036FE74; the name is descriptive.
     int GetDefaultPointId() const { return mPlayerStartPoint; }
     const gs::WarpPoint* FindDefaultPoint() const { return FindPoint(GetDefaultPointId()); }
     // Inlined at 0x8026FCC8, compares the first member; the name is descriptive.
-    const gs::MovePoint* FindUnk98(int id) const {
-        return FindPointById(mUnk98, id);
+    const gs::MovePoint* FindMovePoint(int id) const {
+        return FindPointById(mMovePointList, id);
     }
 
     // The three functions below are inlined in 0x803A372C; their names are descriptive.
@@ -133,14 +133,14 @@ public:
     }
 
     // Point of +0x98 by its number, which starts at 1. Weak at 0x8030C190, name descriptive.
-    const gs::MovePoint* GetMovePointByNo(int no) const { return &mUnk98[no - 1]; }
+    const gs::MovePoint* GetMovePointByNo(int no) const { return &mMovePointList[no - 1]; }
     // Points by their index. The names are descriptive; the place of the operator[] instances after Draw shows that Draw
     // uses inline functions for these two lists.
-    gs::MovePoint& GetMovePoint(int index) { return mUnk98[index]; }
+    gs::MovePoint& GetMovePoint(int index) { return mMovePointList[index]; }
     gs::HidePoint& GetHidePoint(int index) { return mHidePointList[index]; }
 
     // Next point on the way from one point to another one, 0 if there is none. The name is descriptive.
-    const atn::SimpleArray<gs::AiArea>& GetUnkF4() const { return mUnkF4; }  // 0x804D64A0
+    const atn::SimpleArray<gs::AiArea>& GetAiAreaList() const { return mAiAreaList; }  // 0x804D64A0, name descriptive
     int GetNextPoint(int from, int to) const;
 
     // The names of the methods below are not known.
@@ -235,11 +235,11 @@ public:
     int mEnemyNum;                                      // +0x6C, EnemyNum
     int mPlayerStartPoint;                              // +0x70, PlayerStartPoint
     int mMovePointNum;                                  // +0x74, number of MovePoints
-    atn::SimpleArray<gs::WarpPoint> mPoints;            // +0x78
+    atn::SimpleArray<gs::WarpPoint> mWarpPointList;     // +0x78
     atn::SimpleArray<gs::NpcSetPoint> mNpcSetPointList;  // +0x80, the npcs
     atn::SimpleArray<gs::NpcSetPoint> mEnemySetPointList;  // +0x88, the enemies
     atn::SimpleArray<gs::NpcSetPoint> mFriendSetPointList;  // +0x90, the friends
-    atn::SimpleArray<gs::MovePoint> mUnk98;             // +0x98
+    atn::SimpleArray<gs::MovePoint> mMovePointList;     // +0x98
     atn::SimpleArray<gs::ConnectPackList> mUnkA0;       // +0xA0, one for every MovePoint
     int mHidePointNum;                                  // +0xA8, number of HidePoints
     atn::SimpleArray<gs::HidePoint> mHidePointList;     // +0xAC
@@ -251,7 +251,7 @@ public:
     atn::SimpleArray<gs::ConstrainModel> mConstrainModelList;  // +0xDC
     atn::SimpleArray<gs::EventBox> mEventBoxList;       // +0xE4
     atn::SimpleArray<gs::EventSphere> mEventSphereList;  // +0xEC
-    atn::SimpleArray<gs::AiArea> mUnkF4;                // +0xF4
+    atn::SimpleArray<gs::AiArea> mAiAreaList;           // +0xF4
     atn::SimpleArray<gs::AttentionPoint> mAttentionPointList;  // +0xFC
     atn::SimpleArray<gs::GimmickPoint> mGimmickList;    // +0x104
     atn::SimpleArray<gs::CameraBox> mCameraBoxList;     // +0x10C

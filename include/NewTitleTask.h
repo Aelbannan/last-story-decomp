@@ -168,9 +168,9 @@ public:
     CameraParam mUnk3A8;             // +0x3A8, menu
     CameraParam mUnk3C8;             // +0x3C8, after the choice
     CameraParam* mUnk3E8;            // +0x3E8, one of the five
-    atn::RenderConfig::Unk374 mUnk3EC;   // +0x3EC, effect for the logos
-    atn::RenderConfig::Unk374 mDamageEff;  // +0x410, effect for the title; mZoom is "Damage Zoom" in the debug menu
-    atn::RenderConfig::Unk374* mUnk434;  // +0x434, one of the two
+    atn::RenderConfig::DamageEffect mUnk3EC;  // +0x3EC, effect for the logos
+    atn::RenderConfig::DamageEffect mDamageEff;  // +0x410, effect for the title; mZoom is "Damage Zoom" in the debug menu
+    atn::RenderConfig::DamageEffect* mUnk434;  // +0x434, one of the two
     atn::LH_Binary mUnk438;          // +0x438, constructed at 0x8053216C
     CameraParam mStart;              // +0x440, "Start" in title_param%02d.csv
     CameraParam mEnd;                // +0x460, "End"

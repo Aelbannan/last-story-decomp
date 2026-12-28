@@ -199,7 +199,7 @@ inline void Bullet::Explode(const atn::Vector3& position, const atn::Vector3& di
 }
 
 void Bullet::vfunc2() {
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     if (mUnk94 >= 0.0f) {
         mFlags |= 0x20000;
         UpdateMatrix();
@@ -259,7 +259,7 @@ void Bullet::vfunc2() {
 }
 
 void Bullet::vfunc3(const atn::Matrix3x4* matrix) {
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     if (mUnk94 >= 0.0f) {
         mUnk94 -= step;
         if (mUnk94 <= 0.0f) {

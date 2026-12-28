@@ -85,7 +85,7 @@ void RandomItem::Slot8() {
     for (unsigned int i = 0; i < mUnk138.size(); i++) {
         Unk138& area = mUnk138[i];
         for (int no = 1; no <= num; no++) {
-            const gs::MovePoint& point = scene->mUnk98[no - 1];
+            const gs::MovePoint& point = scene->mMovePointList[no - 1];
             atn::Sphere sphere;
             sphere.mCenter = point.mPosition;
             sphere.mRadius = 0.5f * point.mRadius;

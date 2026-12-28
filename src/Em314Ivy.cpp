@@ -108,13 +108,13 @@ bool Em314Ivy::Query() {
         int no = scene->FindMovePoint(mPosition, 0, 0, mAIData.mPointMove.mMovePointType, -1.0f, 1);
         if (no > 0) {
             int count = scene->mMovePointNum;
-            mUnk151C.push_back(&scene->mUnk98[no - 1]);
+            mUnk151C.push_back(&scene->mMovePointList[no - 1]);
             for (int i = 1; i <= count; i++) {
                 if (mUnk151C.full()) {
                     break;
                 }
                 if (i == scene->mUnkA0[no - 1].fn_803CD958(i - 1)) {
-                    mUnk151C.push_back(&scene->mUnk98[i - 1]);
+                    mUnk151C.push_back(&scene->mMovePointList[i - 1]);
                 }
             }
             atn::static_vector<const gs::MovePoint*, 32> neighbors;
@@ -124,7 +124,7 @@ bool Em314Ivy::Query() {
                     if (neighbors.full()) {
                         break;
                     }
-                    const gs::MovePoint* point = &scene->mUnk98[j - 1];
+                    const gs::MovePoint* point = &scene->mMovePointList[j - 1];
                     int found = 0;
                     for (unsigned int k = 0; k < mUnk151C.size(); k++) {
                         if (mUnk151C[k] == point) {

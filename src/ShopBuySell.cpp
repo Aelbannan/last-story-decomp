@@ -6,6 +6,7 @@
 
 #include <macros.h>
 
+#include "CampCommon.h"
 #include "GameTask.h"
 #include "GameTextList.h"
 #include "Inventory.h"
@@ -14,7 +15,6 @@
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskInstance.h"
 #include "atn/Pad.h"
-#include "atn/SE.h"
 #include "atn/SoundHandle.h"
 #include "db/CharaParam.h"
 #include "db/EquipParam.h"

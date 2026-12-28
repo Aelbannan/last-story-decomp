@@ -72,7 +72,7 @@ inline void Em203GreaterDaemon::StartTakeOff() {
     SetUnk560(4);
     GameScene* scene = GameTask::Order()->GetScene();
     int no = scene->FindMovePoint(mPosition, GetColliMask(), 0, 1, -1.0f, 1);
-    const gs::MovePoint* point = &scene->mUnk98[no - 1];
+    const gs::MovePoint* point = &scene->mMovePointList[no - 1];
     mUnk151C = point->mPosition - mPosition;
     mUnk1528 = atn::NormalizeAngle(atn::GetRotationFromDirection(mUnk1978 - point->mPosition).y - mRotation.y);
     mUnk153C = 0;
@@ -625,7 +625,7 @@ void Em203GreaterDaemon::fn_8028AFD8(int curve) {
     }
     atn::Vector3 points[4];
     for (int i = 0; i < 4; i++) {
-        points[i] = GameTask::Order()->GetScene()->mUnk98[route[i] - 1].mPosition;
+        points[i] = GameTask::Order()->GetScene()->mMovePointList[route[i] - 1].mPosition;
     }
     if (curve != 0) {
         (points[2] - points[1]).GetLength();
@@ -648,7 +648,7 @@ void Em203GreaterDaemon::fn_8028AFD8(int curve) {
     }
     if (mDebugDisp != 0) {
         int no = GameTask::Order()->GetScene()->FindMovePoint(mUnk14B0->GetPosition(), GetColliMask(), 0, 1, -1.0f, 1);
-        atn::DrawHelper::instance_->DrawLineSphere(GameTask::Order()->GetScene()->mUnk98[no - 1].mPosition,
+        atn::DrawHelper::instance_->DrawLineSphere(GameTask::Order()->GetScene()->mMovePointList[no - 1].mPosition,
                                                    10.0f, 10000.0f, 0xFF0000FF);
     }
 }
@@ -797,7 +797,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
                 mUnk1514 = 0.0f;
                 GameScene* scene = GameTask::Order()->GetScene();
                 int end = scene->FindMovePoint(mUnk1530->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
-                mUnk151C = scene->mUnk98[end - 1].mPosition - mPosition;
+                mUnk151C = scene->mMovePointList[end - 1].mPosition - mPosition;
                 mUnk1528 = atn::NormalizeAngle(atn::GetRotationFromDirection(mUnk1978 - mUnk1530->mPosition).y - mRotation.y);
                 return;
             }
@@ -810,7 +810,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
             mRotation.y = atn::GetRotationFromDirection((mUnk1978 - mPosition).GetNormalize()).y;
             GameScene* scene = GameTask::Order()->GetScene();
             int no = scene->FindMovePoint(mUnk1530->mPosition, GetColliMask(), 0, 1, -1.0f, 1);
-            mPosition = scene->mUnk98[no - 1].mPosition;
+            mPosition = scene->mMovePointList[no - 1].mPosition;
         } else {
             mPosition += mUnk151C / end;
             mRotation.y += mUnk1528 / end;

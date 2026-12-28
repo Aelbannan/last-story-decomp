@@ -1,6 +1,7 @@
 #include "LibraryTask.h"
 
 #include "BookTask.h"
+#include "CampCommon.h"
 #include "GameTask.h"
 #include "MemoryTag.h"
 #include "MenuCommonTask.h"

@@ -638,7 +638,7 @@ Manager2::Manager2(atn::Task* parent) : atn::Task(parent) {
         schedule->AddInt(name, &lbl_80790F78[i], 0, 255, 1, 0, 0);
     }
 
-    SetConfig::instance_->mUnk78.mUnk04 = 0;
+    SetConfig::instance_->mEventUI.mShowTutorial = 0;
     mUnk99BC = 0;
     D2AMpMenu::fn_804AE820(this);
     D2AMpMenu::GetInstance()->SetTaskPause(1);
@@ -693,7 +693,7 @@ Manager2::~Manager2() {
     atn::AudioDevice::Order()->ReleaseBankAll();
     atn::AudioDevice::Order()->ReleaseBankStatic();
     atn::SoundManager::instance_->fn_800CE368();
-    SetConfig::instance_->mUnk78.mUnk04 = 1;
+    SetConfig::instance_->mEventUI.mShowTutorial = 1;
     while (ManagerMP::Instance()->GetNetThread()->GetIdle() == 0) {
         OSSleepTicks(OS_MSEC_TO_TICKS((s64)100));
     }
@@ -1641,7 +1641,7 @@ void Manager2::LoopExecute() {
                 if (player->mSetting.mChara == 12 || player->mSetting.mChara == 21) {
                     GameScene* scene = mGameTask->GetScene();
                     if (scene != 0) {
-                        const atn::SimpleArray<gs::AiArea>& entries = scene->GetUnkF4();
+                        const atn::SimpleArray<gs::AiArea>& entries = scene->GetAiAreaList();
                         for (unsigned int j = 0; j < entries.size(); j++) {
                             const gs::AiArea& entry = entries[j];
                             if (entry.mUnk2C != 0 && ((player->mTeam == 1 && entry.mUnk24 > 50) ||
@@ -3273,7 +3273,7 @@ int Manager2::fn_804DE888() {
     mGameTask->SetLocalFlag(253, mRule.mRandom / 10 % 10);
     mGameTask->SetLocalFlag(254, mRule.mRandom / 100 % 10);
     mGameTask->SetLocalFlag(255, 0);
-    SetConfig::instance_->mUnk78.mUnk04 = 0;
+    SetConfig::instance_->mEventUI.mShowTutorial = 0;
     mUnk60C = 0;
     ClearResult();
     D2AMpMenuResult::fn_804C566C(this);
@@ -3722,9 +3722,9 @@ inline void ShowHelp(int helpFlag, int index) {
         list->mSetting.mHelpFlags |= twice;
     }
     if (GameTask::instance_ != 0) {
-        SetConfig::instance_->mUnk78.mUnk04 = 1;
+        SetConfig::instance_->mEventUI.mShowTutorial = 1;
         GameTask::instance_->SetGlobalFlagOnce(helpFlag);
-        SetConfig::instance_->mUnk78.mUnk04 = 0;
+        SetConfig::instance_->mEventUI.mShowTutorial = 0;
     }
 }
 
@@ -4013,11 +4013,11 @@ void Manager2::fn_804E651C() {
         if (chara != 0 && !chara->GetUnk12A7_40() && (!chara->GetUnk12A4_80() || !chara->IsUnkM())) {
             int key = -1;
             if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_0)) {
-                if (SetConfig::instance_->mUnk24.mUnk0C == 0) {
+                if (SetConfig::instance_->mController.mInTacviewType == 0) {
                     key = 0;
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_1)) {
-                if (SetConfig::instance_->mUnk24.mUnk0C == 1) {
+                if (SetConfig::instance_->mController.mInTacviewType == 1) {
                     key = 0;
                 }
             } else if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_2)) {
@@ -4744,8 +4744,8 @@ int StartPointCollector<Points>::Collect(Manager2* manager, Points& points, int 
         return 0;
     }
     GameScene* scene = manager->mGameTask->GetScene();
-    for (unsigned int i = 0; i < scene->mPoints.size(); i++) {
-        const gs::WarpPoint* point = &scene->mPoints[i];
+    for (unsigned int i = 0; i < scene->mWarpPointList.size(); i++) {
+        const gs::WarpPoint* point = &scene->mWarpPointList[i];
         if (manager->mMode540 == GAME_MODE_PLAYER) {
             if (point->mId < 100 || point->mId > 120) {
                 continue;
@@ -6401,9 +6401,9 @@ void fn_804F1128() {
             lbl_8087F628->GetUserData()->mSetting.mHelpFlags |= 2;
         }
         if (GameTask::instance_ != 0) {
-            SetConfig::instance_->mUnk78.mUnk04 = 1;
+            SetConfig::instance_->mEventUI.mShowTutorial = 1;
             GameTask::instance_->SetGlobalFlagOnce(432);
-            SetConfig::instance_->mUnk78.mUnk04 = 0;
+            SetConfig::instance_->mEventUI.mShowTutorial = 0;
         }
     }
 }

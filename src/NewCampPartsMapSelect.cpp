@@ -6,6 +6,7 @@
 
 #include <macros.h>
 
+#include "CampCommon.h"
 #include "GameTask.h"
 #include "MapTask.h"
 #include "MemoryTag.h"
@@ -28,7 +29,6 @@
 #include "atn/MindowsFolder.h"
 #include "atn/Pad.h"
 #include "atn/RenderManager.h"
-#include "atn/SE.h"
 #include "atn/SoundManager.h"
 #include "atn/StringUtil.h"
 #include "db/MapLink.h"

@@ -77,7 +77,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
 }
 
 int ControlDamage::VFunc01() {
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     mUnk14 = mUnk14 - step;
     atn::Model& model = mOwner->mModel;
     int result = 0;
@@ -109,7 +109,7 @@ ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, Char
 }
 
 int ControlGuard::VFunc01() {
-    float step = atn::RenderConfig::instance_->mFrameStep;
+    float step = atn::RenderConfig::instance_->mFrameSpeed;
     mUnk18 = mUnk18 - step;
     atn::Model& model = mOwner->mModel;
     int result = 0;
