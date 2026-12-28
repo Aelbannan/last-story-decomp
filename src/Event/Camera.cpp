@@ -142,6 +142,22 @@ void Camera::fn_80112918(int type, int frames, int curve) {
     mInterpolationCurve = Manager::s_Instance->fn_8048B3B8(curve);
 }
 
+// Inlined in 0x801157DC. It stands here because the game has GetTarget and SetTarget of atn::Camera at this place
+// (0x80112958, 0x80112960).
+void Camera::FollowTarget(const atn::Vector3& target) {
+    if (mUnk1F8Bit29 == 1) {
+        atn::Vector3 from = GetTarget();
+        atn::Vector3 to = target;
+        atn::Vector3 direction = to - from;
+        float length = direction.fn_8000D3A4();
+        direction.fn_800F7FF0();
+        direction *= length * mFollowTarget;
+        SetTarget(from + direction);
+    } else {
+        SetTarget(target);
+    }
+}
+
 // 0x80112974
 void Camera::fn_80112974(float rate, float b, int enable) {
     mUnk1F8Bit29 = enable != 0;
@@ -242,7 +258,7 @@ void Camera::fn_801139E4(const Place& target, int reset, float distance, float r
     mMode = 3;
     mTargetPlace = target;
     mNewTarget = mTargetPlace.GetPosition(0.0f);
-    mNewPosition = mNewTarget + (mPosition - mNewTarget).GetNormalize() * distance;
+    mNewPosition = mNewTarget + (GetPosition() - mNewTarget).GetNormalize() * distance;
     mNewRoll = roll;
     if (Manager::s_Instance->mSkip) {
         fn_801162A4(0);
@@ -439,9 +455,9 @@ void Camera::fn_80114AB4() {
 
 // 0x801151A4
 void Camera::fn_801151A4() {
-    float stick = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
-    if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
-        stick += -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
+    float stick = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_1, 0);
+    if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
+        stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_3, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156CC()) {
         stick *= -1.0f;
@@ -463,9 +479,9 @@ void Camera::fn_801151A4() {
         }
     }
 
-    stick = -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
-    if (atn::Pad::instance_->fn_800A58D0(atn::Pad::PORT_0)) {
-        stick += -atn::Pad::instance_->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
+    stick = -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_0, 0);
+    if (atn::Pad::GetInstance()->fn_800A58D0(atn::Pad::PORT_0)) {
+        stick += -atn::Pad::GetInstance()->Analog(atn::Pad::PORT_0, atn::Pad::ANALOG_STICK_2, 0);
     }
     if (SetConfig::GetInstance() && SetConfig::GetInstance()->GetUnk40().fn_801156F8()) {
         stick *= -1.0f;

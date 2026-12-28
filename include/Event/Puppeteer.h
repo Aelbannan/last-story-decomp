@@ -16,6 +16,7 @@ class Puppeteer : public atn::Task {
 public:
     Puppeteer(Sequence* sequence, T* object);
 
+    virtual ~Puppeteer() {}
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();

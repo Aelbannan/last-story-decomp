@@ -2,6 +2,7 @@
 #ifndef EVENT_SEQUENCEROOT_H
 #define EVENT_SEQUENCEROOT_H
 
+#include "MemoryTag.h"
 #include "atn/Task.h"
 
 namespace Event {
@@ -11,10 +12,10 @@ namespace Event {
 class SequenceRoot : public atn::Task {
 public:
     explicit SequenceRoot(atn::Task* parent) : atn::Task(parent) {}
-    virtual ~SequenceRoot() { instance_ = 0; }   // slot 0, 0x8048FFCC
     virtual bool Query() { return true; }  // slot 1, 0x80490034
-    virtual void LoopExecute();             // slot 2, 0x80490030, empty
-    virtual void Draw();                    // slot 3, 0x8049002C, empty
+    virtual void LoopExecute() {}           // slot 2, 0x80490030, empty
+    virtual void Draw() {}                  // slot 3, 0x8049002C, empty
+    virtual ~SequenceRoot() { instance_ = 0; }   // slot 0, 0x8048FFCC
 
     static void Create(atn::Task* parent) {  // inlined in the constructor of Event::Manager
         if (instance_ == 0) {

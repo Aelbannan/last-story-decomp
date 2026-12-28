@@ -236,8 +236,8 @@ int ActionCheck::vfunc1(Action* action, int mode) {
 }
 
 int ActionCheck::vfunc0(Action* action) {
-    static const atn::Pad::AnalogStick sSticks[2] = {atn::Pad::ANALOG_STICK_0, atn::Pad::ANALOG_STICK_1};
-    static const atn::Pad::AnalogStick sTurnSticks[6] = {atn::Pad::ANALOG_STICK_4, atn::Pad::ANALOG_STICK_5,
+    static atn::Pad::AnalogStick sSticks[2] = {atn::Pad::ANALOG_STICK_0, atn::Pad::ANALOG_STICK_1};
+    static atn::Pad::AnalogStick sTurnSticks[6] = {atn::Pad::ANALOG_STICK_4, atn::Pad::ANALOG_STICK_5,
                                                          atn::Pad::ANALOG_STICK_6, atn::Pad::ANALOG_STICK_7,
                                                          atn::Pad::ANALOG_STICK_8, atn::Pad::ANALOG_STICK_9};
     action->fn_805381A4();

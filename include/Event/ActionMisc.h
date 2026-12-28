@@ -167,13 +167,6 @@ public:
     static ActionBrightness* instance_;
 };
 
-class ActionCameraChange : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraChange> {
-public:
-    virtual int vfunc0(Action* action);
-    virtual int vfunc1(Action* action, int mode);
-    static ActionCameraChange* instance_;
-};
-
 class ActionColorMatrix : public ActionProcessor, public atn::SingletonNoStatic<ActionColorMatrix> {
 public:
     void fn_80561B54(MapArea* area, void* param);
@@ -187,6 +180,13 @@ public:
     virtual int vfunc0(Action* action) { return 0; }
     virtual int vfunc1(Action* action, int mode);
     static ActionColorGradation* instance_;
+};
+
+class ActionCameraChange : public ActionProcessor, public atn::SingletonNoStatic<ActionCameraChange> {
+public:
+    virtual int vfunc0(Action* action);
+    virtual int vfunc1(Action* action, int mode);
+    static ActionCameraChange* instance_;
 };
 
 class ActionLocatorHide : public ActionProcessor, public atn::SingletonNoStatic<ActionLocatorHide> {

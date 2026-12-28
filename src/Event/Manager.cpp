@@ -1,3 +1,5 @@
+#include "Event/SequenceRoot.h"
+#include "Event/PostSequence.h"
 #include "Event/Manager.h"
 
 #include <algorithm>
@@ -15,9 +17,7 @@
 #include "EnvSeManager.h"
 #include "Event/Action.h"
 #include "Event/ActionProcessor.h"
-#include "Event/PostSequence.h"
 #include "Event/Sequence.h"
-#include "Event/SequenceRoot.h"
 #include "FriendManager.h"
 #include "GameBgm.h"
 #include "GameScene.h"
@@ -78,6 +78,8 @@ atn::Vector2 lbl_807C8AB0[3] = {
 namespace Event {
 
 Manager* Manager::s_Instance;
+SequenceRoot* SequenceRoot::instance_;
+PostSequence* PostSequence::instance_;
 
 // The cut that is played after a cut: the target of its first "check" action (type 8) that leaves it, else the cut
 // that follows.
@@ -304,7 +306,7 @@ static atn::Vector3 fn_8047C1D8(const atn::Vector3& a, const atn::Vector3& b, fl
     return result;
 }
 
-inline void Manager::SceneBackup::Get(atn::Scene* scene) {
+void Manager::SceneBackup::Get(atn::Scene* scene) {
     mFog = scene->GetFog();
     mAmbient = scene->GetAmbientLight();
     mUnk02C = scene->fn_801856AC();
@@ -347,31 +349,6 @@ void Manager::SceneBackup::SetLerp(atn::Scene* scene, float rate) {
     scene->GetLight(0)->SetDirection(
         fn_8047C1D8(mLight.GetDirection(), scene->GetLight(0)->GetDirection(), rate));
     scene->GetLight(0)->SetColor(atn::Lerp(mLight.GetColor(), scene->GetLight(0)->GetColor(), rate));
-}
-
-void Manager::StartPreloadVoice() {
-    if (Config::instance_->mPreloadEventVoice != 0 && atn::AudioDevice::GetInstance() != 0 &&
-        atn::AudioDevice::GetInstance()->IsOpen()) {
-        if (mSequence != 0 && mSequence->mUnk190 == 5406) {
-            return;
-        }
-        if (GameVoice::instance_ != 0) {
-            GameVoice::instance_->fn_803EB4A8(0, 0);
-        }
-        mUnk2378 = -1;
-        if (mVoiceActions.size() != 0) {
-            fn_80489A50(mVoiceActions[0].mAction, 1);
-        }
-        mUnk237C = 1;
-    }
-}
-
-void Manager::EndPreloadVoice() {
-    mUnk2378 = -1;
-    if (GameVoice::instance_ != 0) {
-        GameVoice::instance_->fn_803EB4A8(0, 1);
-    }
-    mUnk237C = 0;
 }
 
 Manager::Manager(atn::Task* parent)
@@ -487,6 +464,31 @@ void Manager::fn_8047E528() {
         mUnk0074[i] = 0;
     }
     mSequence = 0;
+}
+
+void Manager::StartPreloadVoice() {
+    if (Config::instance_->mPreloadEventVoice != 0 && atn::AudioDevice::GetInstance() != 0 &&
+        atn::AudioDevice::GetInstance()->IsOpen()) {
+        if (mSequence != 0 && mSequence->fn_8047E5D4() == 5406) {
+            return;
+        }
+        if (GameVoice::instance_ != 0) {
+            GameVoice::instance_->fn_803EB4A8(0, 0);
+        }
+        mUnk2378 = -1;
+        if (mVoiceActions.size() != 0) {
+            fn_80489A50(mVoiceActions[0].mAction, 1);
+        }
+        mUnk237C = 1;
+    }
+}
+
+void Manager::EndPreloadVoice() {
+    mUnk2378 = -1;
+    if (GameVoice::instance_ != 0) {
+        GameVoice::instance_->fn_803EB4A8(0, 1);
+    }
+    mUnk237C = 0;
 }
 
 Sequence* Manager::GetSequence(int id) {
@@ -1035,9 +1037,9 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
         mScene->fn_803CA530();
     }
     if ((flags & 0x100) && (flags & 0x10000000) == 0 && table != 0 && (flags & 0x200) == 0) {
-        const atn::static_vector<MapTask*, 64>& maps = MapManager::instance_->GetMaps();
+        const atn::static_vector<MapTask*, 64>& maps = MapManager::GetInstance()->GetMaps();
         for (int i = 0; i < (int)maps.size(); i++) {
-            MapManager::instance_->RemoveMap(maps[i]);
+            MapManager::GetInstance()->RemoveMap(maps[i]);
         }
         if (type == 1) {
             std::string fileName = atn::Format("database\\map\\tw%02d_%02d.twn", id, sub);
@@ -1065,7 +1067,7 @@ void Manager::fn_804805F0(Sequence* sequence, unsigned int flags) {
             ColliAttrManager::SetTask(this);
         }
         ColliAttrManager::instance_->CreateColliAttrListFromMapID(type, id, sub);
-        if (GameBgm::instance_ == 0) {
+        if (GameBgm::GetInstance() == 0) {
             GameBgm::SetTask(this);
         }
         if (GameVoice::instance_ == 0) {
@@ -2727,11 +2729,5 @@ int Manager::fn_8048FF34() {
     }
     return 0;
 }
-
-void PostSequence::Draw() {}
-
-void SequenceRoot::Draw() {}
-
-void SequenceRoot::LoopExecute() {}
 
 }  // namespace Event

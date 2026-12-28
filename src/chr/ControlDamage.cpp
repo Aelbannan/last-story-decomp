@@ -628,7 +628,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
 }
 
 int ControlDamageLastOne::VFunc01() {
-    atn::Model& model = mOwner->mModel;
+    atn::Model& model = *mOwner->GetModel();
     if (fn_801B0260()) {
         return 1;
     }
@@ -664,11 +664,7 @@ int ControlDamageLastOne::VFunc01() {
 int ControlDamageLastOne::fn_801B0260() const {
     atn::Model& model = mOwner->mModel;
     if (mUnk20 == 10 || mUnk20 == 12) {
-        int result = 0;
-        if (model.mMotionSets[0].mMotionNo == 0x30 && model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            result = 1;
-        }
-        return result;
+        return model.mMotionSets[0].mMotionNo == 0x30 && model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
     }
     return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }

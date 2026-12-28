@@ -123,15 +123,7 @@ public:
         }
         return 1;
     }
-    // Out of line for Actor at 0x8055A404.
-    T* Find(int id) {
-        for (int i = 0; i < (int)mData.size(); i++) {
-            if (id == mData[i].GetUnk14()) {
-                return &mData[i];
-            }
-        }
-        return 0;
-    }
+    T* Find(int id);
 
     const T* Find(int id) const;
 
@@ -146,6 +138,16 @@ private:
 };
 
 template <typename T>
+T* DataManager<T>::Find(int id) {
+    for (int i = 0; i < (int)mData.size(); i++) {
+        if (id == mData[i].GetUnk14()) {
+            return &mData[i];
+        }
+    }
+    return 0;
+}
+
+template <typename T>
 const T* DataManager<T>::Find(int id) const {
     for (int i = 0; i < (int)mData.size(); i++) {
         if (id == mData[i].GetUnk14()) {
@@ -156,7 +158,7 @@ const T* DataManager<T>::Find(int id) const {
 }
 
 // These are outside of the class: SetSequence and Add are at the end of Sequence.cpp in reversed order (0x8054310C to
-// 0x805436FC), the const Find is the last function of DebugInfo.cpp (0x802249EC).
+// 0x805436FC), Find is the last function of ActionActor.cpp (0x8055A404) and the const one of DebugInfo.cpp (0x802249EC).
 template <typename T>
 T* DataManager<T>::Add(const char* name, int id) {
     mData.push_back(T(mSequence, name, id));

@@ -2,6 +2,7 @@
 #ifndef EVENT_POSTSEQUENCE_H
 #define EVENT_POSTSEQUENCE_H
 
+#include "MemoryTag.h"
 #include "atn/Task.h"
 
 namespace Event {
@@ -11,10 +12,10 @@ namespace Event {
 class PostSequence : public atn::Task {
 public:
     explicit PostSequence(atn::Task* parent) : atn::Task(parent) {}
-    virtual ~PostSequence() { instance_ = 0; }   // slot 0, 0x8048FF60
     virtual bool Query() { return true; }  // slot 1, 0x8048FFC4
     virtual void LoopExecute();             // slot 2, 0x80487C3C
-    virtual void Draw();                    // slot 3, 0x8048FFC0, empty
+    virtual void Draw() {}                  // slot 3, 0x8048FFC0, empty
+    virtual ~PostSequence() { instance_ = 0; }   // slot 0, 0x8048FF60
 
     static void Create(atn::Task* parent) {  // inlined in the constructor of Event::Manager
         if (instance_ == 0) {

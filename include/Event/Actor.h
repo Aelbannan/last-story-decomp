@@ -58,7 +58,7 @@ public:
         int mUnk0C;                            // +0x0C, saved weapon
         atn::Vector3 mUnk10;                   // +0x10, saved position
         atn::Vector3 mUnk1C;                   // +0x1C, saved rotation
-        std::vector<unsigned int> mUnk28;      // +0x28, saved state of the bones that are moved by physics
+        std::vector<int> mUnk28;               // +0x28, saved state of the bones that are moved by physics
     };
 
     // Random movement of the eyes, sizeof 0x34. It has its own copy constructor (0x805445C8).
@@ -71,6 +71,8 @@ public:
     };
 
     Actor(Sequence* owner, const char* name, int id);  // 0x8000D528
+    // Written out: the destructors of the members follow the constructor in the order of the class (0x8000D760).
+    ~Actor() {}
 
     virtual void load();         // 0x8000E820
     virtual void release();      // 0x8000ECC8

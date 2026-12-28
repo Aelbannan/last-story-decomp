@@ -47,28 +47,28 @@ bool Puppeteer<CharaTask>::Query() {
 template <>
 void Puppeteer<CharaTask>::LoopExecute() {
     Sequence* sequence = mSequence;
-    if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12()) && GetObject() != 0 &&
-        GetObject()->GetCtrlMode() == 8 && GetObject()->IsFreezeTask()) {
+    if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12()) && mObject != 0 &&
+        mObject->GetCtrlMode() == 8 && mObject->IsFreezeTask()) {
         if (mParentMatrix != 0) {
             atn::Matrix3x4 matrix(*mParentMatrix);
             if (!mUseTranslation) {
-                matrix.SetTranslation(GetObject()->mPosition);
+                matrix.SetTranslation(mObject->mPosition);
                 mLocalMatrix.fn_8010F668();
             }
             if (!mUseRotation) {
                 atn::Vector3 translation = matrix.GetTranslation();
-                matrix = atn::EulerMatrixYXZ(GetObject()->mRotation);
+                matrix = atn::EulerMatrixYXZ(mObject->GetDirection());
                 matrix.SetTranslation(translation);
                 translation = mLocalMatrix.GetTranslation();
                 mLocalMatrix = atn::EulerMatrixYXZ(lbl_807C7030);
                 mLocalMatrix.SetTranslation(translation);
             }
             mMatrix = matrix * mLocalMatrix;
-            GetObject()->SetUnkF1C(&mMatrix);
+            mObject->SetUnkF1C(&mMatrix);
         }
-        GetObject()->Update();
+        mObject->Update();
         if (mParentMatrix != 0) {
-            GetObject()->SetUnkF1C(0);
+            mObject->SetUnkF1C(0);
         }
     }
 }
@@ -76,9 +76,9 @@ void Puppeteer<CharaTask>::LoopExecute() {
 template <>
 void Puppeteer<CharaTask>::Draw() {
     Sequence* sequence = mSequence;
-    if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12()) && GetObject() != 0 &&
-        GetObject()->GetCtrlMode() == 8 && GetObject()->IsFreezeTask()) {
-        GetObject()->DrawRegister();
+    if (sequence != 0 && (sequence->GetState() == 10 || sequence->IsState11Or12()) && mObject != 0 &&
+        mObject->GetCtrlMode() == 8 && mObject->IsFreezeTask()) {
+        mObject->DrawRegister();
     }
 }
 
@@ -135,8 +135,8 @@ Actor::Actor(Sequence* owner, const char* name, int id) : CommonData(owner, name
 
 // Finds a character by its kind and its model.
 CharaTask* fn_8000D8C0(int type, int charaId) {
-    if (PlayerManager::instance_ != 0) {
-        CharaTask* player = PlayerManager::instance_->GetUnk54();
+    if (PlayerManager::GetInstance() != 0) {
+        CharaTask* player = PlayerManager::GetInstance()->fn_8000D9F0();
         if (player != 0 && type == player->GetType() && charaId == player->GetCharaId()) {
             return player;
         }
@@ -193,7 +193,7 @@ CharaTask* fn_8000DA00(int type, int no) {
 
 // Model of the character with this kind and number in the scene, -1 if there is none.
 int fn_8000DAF0(int type, int no) {
-    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : Manager::s_Instance->mScene;
+    GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mUnk10D8 : Manager::GetInstance()->mScene;
     return scene->fn_803CC5E4(type, no);
 }
 
@@ -691,7 +691,8 @@ void Actor::fn_8000FAE8() {
         CharaTask* chara = mCharaPuppeteer->GetObject();
         if (chara->HasUnk13FC()) {
             chara->mUnk13FC->fn_80176ACC();
-            const atn::Matrix3x4* seat = chara->mUnk13FC->GetModel()->GetNodeMatrix("seatpoint");
+            const atn::Model* seatModel = chara->mUnk13FC->GetModel();
+            const atn::Matrix3x4* seat = seatModel->GetNodeMatrix("seatpoint");
             if (seat != 0) {
                 chara->SetUnkF1C(seat);
             }
@@ -1396,5 +1397,9 @@ void Actor::fn_80013558() {
                                                          material->GetUnk20(), material->GetUnk1C());
     }
 }
+
+// The vtables of both stand in front of the one of Actor (0x807759B0).
+template class Puppeteer<CharaTask>;
+template class Puppeteer<atn::Model>;
 
 }  // namespace Event

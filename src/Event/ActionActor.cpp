@@ -31,7 +31,7 @@ inline float fn_805523E0(const atn::Vector3& a, const atn::Vector3& b) {
     return (b - a).fn_8000D3A4();
 }
 
-// Inlined in 0x80552434; the names are descriptive.
+// Inlined in Clamp; the names are descriptive.
 template <typename T>
 inline T Min(T a, T b) {
     return a <= b ? a : b;
@@ -40,8 +40,10 @@ template <typename T>
 inline T Max(T a, T b) {
     return a >= b ? a : b;
 }
-// Limits a value, weak at 0x80552434.
-inline float fn_80552434(float value, float min, float max) {
+// Limits a value. The instance for float is weak at 0x80552434, behind the other weak functions of 0x80551198: a template.
+// The names are descriptive.
+template <typename T>
+inline T Clamp(T value, T min, T max) {
     return Max(min, Min(max, value));
 }
 
@@ -121,7 +123,8 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
         const atn::Matrix3x4* matrix = 0;
         atn::ModelBase* model = target->fn_8001296C();
         if (model != 0) {
-            matrix = model->GetNodeMtx(action->fn_80551D34(2)->fn_80551D8C());
+            unsigned int nodeId = action->fn_80551D34(2)->fn_80551D8C();
+            matrix = model->GetNodeMtx(nodeId);
             if (matrix != 0) {
                 position.Set(0.0f, 0.0f, 0.0f);
             }
@@ -209,13 +212,13 @@ extern "C" void fn_80551198(Event::Action* action, float rest) {
     } else if (type == 1) {
         // Position on a path.
         if (action->fn_80551D34(1)->fn_80552028() != -1) {
-            float rate = fn_80552434(1.0f - rest / action->fn_80223EB8(), 0.0f, 1.0f);
+            float rate = Clamp(1.0f - rest / action->fn_80223EB8(), 0.0f, 1.0f);
             atn::Vector3 position = sequence->fn_80541BDC(actor->fn_80552030(rate));
             actor->fn_8001011C(position);
             int turn = action->fn_80551D34(2)->fn_80551D2C();
             if (turn != 0) {
-                float before = fn_80552434(rate - 0.001f, 0.0f, 1.0f);
-                float after = fn_80552434(rate + 0.001f, 0.0f, 1.0f);
+                float before = Clamp(rate - 0.001f, 0.0f, 1.0f);
+                float after = Clamp(rate + 0.001f, 0.0f, 1.0f);
                 atn::Vector3 from = sequence->fn_80541BDC(actor->fn_80552030(before));
                 atn::Vector3 to = sequence->fn_80541BDC(actor->fn_80552030(after));
                 if (turn == 1) {
@@ -1340,14 +1343,14 @@ int ActionActorSetting::vfunc0(Action* action) {
         CharaTask* chara = actor != 0 ? actor->GetChara() : 0;
         if (chara != 0) {
             float max = chara->mUnkF98;
-            float value = fn_80552434(chara->mUnkF94, 0.0f, max);
+            float value = Clamp<float>(chara->mUnkF94, 0.0f, max);
             float rest = action->fn_80223A00() - sequence->GetUnk198();
             if (isFadeOut) {
                 value = value - value / rest;
             } else {
                 value = value + (max - value) / rest;
             }
-            chara->mUnkF94 = (int)fn_80552434(value, 0.0f, max - 1.0f);
+            chara->mUnkF94 = (int)Clamp(value, 0.0f, max - 1.0f);
         }
         break;
     }

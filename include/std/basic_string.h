@@ -110,12 +110,7 @@ public:
         reserve(last - first);
         do_replace(0, 0, first, last, random_access_iterator_tag());
     }
-    ~basic_string() {
-        if (is_long()) {
-            size_type cap = rep().l.capacity;
-            alloc().deallocate(rep().l.data, cap);
-        }
-    }
+    ~basic_string();
 
     basic_string& operator=(const basic_string& other);
     basic_string& operator=(const charT* s) { return assign(s); }
@@ -427,6 +422,14 @@ inline basic_string<charT, traits, Allocator>& basic_string<charT, traits, Alloc
     size_type n;
     other.get(p, n);
     return do_replace(0, old_size, p, p + n, random_access_iterator_tag());
+}
+
+template <typename charT, typename traits, typename Allocator>
+basic_string<charT, traits, Allocator>::~basic_string() {
+    if (is_long()) {
+        size_type cap = rep().l.capacity;
+        alloc().deallocate(rep().l.data, cap);
+    }
 }
 
 template <typename charT, typename traits, typename Allocator>

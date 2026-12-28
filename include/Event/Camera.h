@@ -72,6 +72,8 @@ public:
     void fn_80112840();            // 0x80112840: takes the angle of view, the picture and the clipping again
     void fn_801128C4(int reset);   // 0x801128C4: takes the interpolation that was set with fn_80112918
     void fn_80112918(int type, int frames, int curve);         // 0x80112918: interpolation of the next change
+    // Inlined three times in 0x801157DC and then removed by the linker; the name is descriptive.
+    void FollowTarget(const atn::Vector3& target);
     void fn_80112974(float rate, float b, int enable);         // 0x80112974: follows the target only partly
     void fn_801129B4();            // 0x801129B4: stands still
     void fn_801129C0(float rate);  // 0x801129C0: place on the way, 0 to 1
@@ -95,20 +97,6 @@ public:
     void fn_801151A4();            // 0x801151A4: turns with the controller
     void fn_80115704();            // 0x80115704: moves along the path with the controller
     void fn_801157DC();            // 0x801157DC: moves to the new position
-    // Inlined three times in 0x801157DC; the name is descriptive.
-    void FollowTarget(const atn::Vector3& target) {
-        if (mUnk1F8Bit29 == 1) {
-            atn::Vector3 from = mTarget;
-            atn::Vector3 to = target;
-            atn::Vector3 direction = to - from;
-            float length = direction.fn_8000D3A4();
-            direction.fn_800F7FF0();
-            direction *= length * mFollowTarget;
-            mTarget = from + direction;
-        } else {
-            mTarget = target;
-        }
-    }
     void fn_801162A4(int active);  // 0x801162A4: updates it
     void SetCamera(const atn::Camera& camera) { atn::Camera::operator=(camera); }  // inlined in 0x80487C3C, descriptive
 

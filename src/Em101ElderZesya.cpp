@@ -637,7 +637,8 @@ void Em101ElderZesya::fn_80258574() {
 }
 
 void Em101ElderZesya::fn_80258A50() {
-    if (mCtrlMode == 6) {
+    switch (mCtrlMode) {
+    case 6:
         if (mUnk560 == 30 && mSkill == mLightSword) {
             const db::Skill* skill = mSkill;
             chr::ControlMagic* control = static_cast<chr::ControlMagic*>(mControl.get());
@@ -684,9 +685,11 @@ void Em101ElderZesya::fn_80258A50() {
                 SetProgramControl(new (MEMORY_TAG_1, "", "", 0) chr::ControlMagicEnd(this));
             }
         }
-    } else {
+        break;
+    default:
         mActionMode = 6;
         mUnk14C8 = 0;
+        break;
     }
     ControlAction();
 }

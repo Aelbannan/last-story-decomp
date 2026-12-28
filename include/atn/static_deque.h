@@ -4,12 +4,15 @@
 
 #include <boost/iterator/iterator_facade.hpp>
 
+#include "atn/static_vector.h"
+
 namespace atn {
 
 // Fixed-capacity ring buffer: the count, N elements in place, then the index of the first element.
 // Names from LastWorld_tools.rso: atn::static_deque<T, N>; the game has <int, 8> and <BattleTask::AttackLog, 32>.
+// The count and the elements are those of static_vector: Event::Manager::LoopExecute calls the same empty (0x803D6EDC).
 template <typename T, int N>
-class static_deque {
+class static_deque : public static_container<T, N> {
 public:
     // Inlined in BattleTask::LoopExecute (0x800F3EF4) and 0x8047EA34, where the code shows the casts of the facade.
     // The position is in a base class: BattleTask::Draw (0x800F5314) keeps the copy that `it++` makes. The name of the
@@ -37,16 +40,13 @@ public:
         friend class static_deque;
     };
 
-    static_deque() : mSize(0), mHead(0) {}
+    static_deque() : mHead(0) {}
 
     iterator begin() { return iterator(this, 0); }
     iterator end() { return iterator(this, mSize); }
     T& operator[](unsigned int index) { return mItems[(mHead + index) % N]; }
 
-    unsigned int size() const { return mSize; }
-    bool empty() const { return mSize == 0; }
     bool full() const { return mSize >= N; }
-    void clear() { mSize = 0; }
 
     // Appends without an overflow check; the caller tests full() (0x80376374).
     void push_back(const T& value) {
@@ -72,8 +72,6 @@ public:
     T& back() { return mItems[(mHead + mSize - 1) % N]; }  // inlined in 0x8032F828
 
 private:
-    unsigned int mSize;  // +0x00
-    T mItems[N];         // +0x04
     unsigned int mHead;  // +0x04 + N * sizeof(T)
 };
 
