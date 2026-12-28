@@ -33,8 +33,8 @@ inline void Em303KrakenFoot::ChangeActionMode(int mode) {
 }
 
 inline void Em303KrakenFoot::StartMotion(int motionNo, float frame, int loop, int force) {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
 }
@@ -101,7 +101,7 @@ float Em303KrakenFoot::GetCameraShake() {
     float shake = 0.0f;
     float rate = (60.0f - (PlayerManager::instance_->GetCharaTop()->mPosition - mPosition).GetLength()) / 60.0f;
     if (rate > 0.0f) {
-        if (mActionMode == ACTION_MODE_DEAD && mModel.mMotionSets[0].mMotionNo == 47 &&
+        if (mActionMode == ACTION_MODE_DEAD && mModel.GetMotionNo(0) == 47 &&
             10.0f < mModel.GetMotionFrame(0) &&
             mModel.GetMotionFrame(0) < 20.0f) {
             shake += 0.5f * rate;
@@ -649,8 +649,8 @@ void Em303KrakenFoot::StartDeath(int type) {
     ClearChant();
     mActionMode = ACTION_MODE_DEAD;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     switch (type) {
     case 1:
@@ -692,8 +692,8 @@ void Em303KrakenFoot::ControlDead() {
 
 void Em303KrakenFoot::ControlMotion() {
     if (mActionMode != ACTION_MODE_HOLD) {
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
     }

@@ -589,7 +589,7 @@ void QuadrupedTask::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& n
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
             atn::Matrix3x4 rotation = atn::RotMatrixY(mTurnTwist - 0.7f * mLeanTwist);
-            PSMTXConcat(rotation.m, matrix->m, matrix->m);
+            matrix->PreMultiply(rotation);
             matrix->SetTranslation(translation);
         }
     } else if (strcmp(name, "waist") == 0) {
@@ -597,7 +597,7 @@ void QuadrupedTask::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& n
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
             atn::Matrix3x4 rotation = atn::EulerMatrix(0.0f, mBodyTurn, 0.1f * mBodyTurn);
-            PSMTXConcat(rotation.m, matrix->m, matrix->m);
+            matrix->PreMultiply(rotation);
             matrix->SetTranslation(translation);
         }
     }

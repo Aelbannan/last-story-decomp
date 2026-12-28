@@ -1749,7 +1749,7 @@ void Model::UpdatePBones() {
         if (mPBoneForceTime > 0) {
             Vector3 force = mPBoneForceDir;
             force *= GetRandomFloat(mPBoneForceMin, mPBoneForceMax);
-            Matrix3x4 matrix = RotMatrixY(0.08726646f * ((rand() % 1001) / 1000.0f));
+            Matrix3x4 matrix = RotMatrixY(0.08726646f * RANDOM_RATE());
             force.Transform(matrix);
             mPBones[i]->SetForce(force);
         }
@@ -2092,10 +2092,7 @@ void BlendMotionBuffer(MotionBuffer* out, unsigned int count, const MotionBuffer
                 } else if (rate == 1.0f) {
                     out->mRotation = b->mRotation;
                 } else {
-                    Quaternion rotation;
-                    C_QUATSlerp((const ::Quaternion*)&a->mRotation, (const ::Quaternion*)&b->mRotation,
-                                (::Quaternion*)&rotation, rate);
-                    out->mRotation = rotation;
+                    out->mRotation = SlerpQuaternion(a->mRotation, b->mRotation, rate);
                 }
             } else {
                 out->mRotation = a->mRotation;

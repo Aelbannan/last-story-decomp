@@ -45,8 +45,8 @@ inline void Em203GreaterDaemonRed::StartWait() {
     ResetAction();
     mActionMode = ACTION_MODE_NORMAL;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
 }
@@ -57,8 +57,8 @@ inline void Em203GreaterDaemonRed::StartGroundWait() {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
 }
@@ -66,8 +66,8 @@ inline void Em203GreaterDaemonRed::StartGroundWait() {
 inline void Em203GreaterDaemonRed::StartTakeOff() {
     ResetAction();
     mActionMode = ACTION_MODE_TAKE_OFF;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
     SetControlMode(CONTROL_MODE_PROGRAM);
@@ -82,8 +82,8 @@ inline void Em203GreaterDaemonRed::StartThunderBolt(int motionNo) {
     ResetAction();
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_CHANT;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, 0.0f, 1, 0, 0.1f, 1);
     mSkill = mChargeSkill = mThunderBoltID[mLvDown];
@@ -347,8 +347,8 @@ void Em203GreaterDaemonRed::Execute() {
             ResetAction();
             SetControlMode(CONTROL_MODE_ACTION);
             mHitId = BattleTask::instance_->GetHitId();
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
             mStatus.ClearCondition(CharaStatus::COND_DEAD);
@@ -431,8 +431,8 @@ void Em203GreaterDaemonRed::Execute() {
                 mNextAirAction = 5;
                 ResetAction();
                 mActionMode = ACTION_MODE_TAKE_OFF;
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 10, 0.0f, 0, 0, 0.1f, 1);
                 SetControlMode(CONTROL_MODE_PROGRAM);
@@ -547,8 +547,8 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
                 SetControlMode(CONTROL_MODE_PROGRAM);
                 mCtrlModeSub = CTRL_SUB_ATTACK;
                 mHitId = BattleTask::instance_->GetHitId();
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 0.5f);
                 mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
                 SetMoveDistance(atn::Vector3(0.0f, -80.0f, 0.0f));
@@ -558,8 +558,8 @@ void Em203GreaterDaemonRed::Damaged(AttackInfo& info, int unused) {
             ResetAction();
             mActionMode = ACTION_MODE_GROUND_DAMAGE;
             SetControlMode(CONTROL_MODE_ACTION);
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.1f, 1);
             mStatus.SetConditionWithTime(CharaStatus::COND_SILENCE, 600, 0);
@@ -690,8 +690,8 @@ void Em203GreaterDaemonRed::SelectAirAction() {
                     ResetAction();
                     SetControlMode(CONTROL_MODE_PROGRAM);
                     mCtrlModeSub = CTRL_SUB_CHANT;
-                    mModel.mActiveSetNum = 1;
-                    mModel.mMotionSets[0].mWeight = 1.0f;
+                    mModel.SetActiveSetNum(1);
+                    mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.5f);
                     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
                 }
@@ -701,8 +701,8 @@ void Em203GreaterDaemonRed::SelectAirAction() {
                 ResetAction();
                 SetControlMode(CONTROL_MODE_PROGRAM);
                 mCtrlModeSub = CTRL_SUB_CHANT;
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.5f);
                 mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
                 mActionState = 0;
@@ -817,8 +817,8 @@ void Em203GreaterDaemonRed::UpdateFlare() {
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_MAGIC;
             mActionState = 1;
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
         }
@@ -848,8 +848,8 @@ void Em203GreaterDaemonRed::UpdateLaser() {
         if (IsChargeEnd() && mModel.GetMotionFrame(0) >= 28.0f) {
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_MAGIC;
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
             mActionState = 1;
@@ -857,8 +857,8 @@ void Em203GreaterDaemonRed::UpdateLaser() {
     } else if (mActionState == 1) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mActionState = 2;
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.5f);
             mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
             mActionTimer = 0;
@@ -901,8 +901,8 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
         if (IsChargeEnd() && (mNextAirAction == 6 || mModel.GetMotionFrame(0) >= 28.0f)) {
             SetControlMode(CONTROL_MODE_PROGRAM);
             mCtrlModeSub = CTRL_SUB_MAGIC;
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             if (mNextAirAction == 6) {
                 mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.1f, 1);
@@ -956,10 +956,10 @@ void Em203GreaterDaemonRed::UpdateThunderbolt() {
                 mActionState = 2;
             }
         }
-        if (mModel.mMotionSets[0].mMotionNo == 0x14D || mModel.mMotionSets[0].mMotionNo == 0x13F) {
+        if (mModel.GetMotionNo(0) == 0x14D || mModel.GetMotionNo(0) == 0x13F) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 if (mNextAirAction == 6) {
                     mModel.SetMotion(0, 0x153, 0.0f, 1, 0, 0.1f, 1);
@@ -1095,8 +1095,8 @@ void Em203GreaterDaemonRed::UpdateTakeOff() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mActionState = 1;
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
         } else if (mActionTimer > 25) {
@@ -1128,8 +1128,8 @@ void Em203GreaterDaemonRed::UpdateStun() {
             mCameraActive = 0;
         }
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
             mActionTimer = 0;
@@ -1221,8 +1221,8 @@ void Em203GreaterDaemonRed::ControlDead() {
         ResetAction();
         SetControlMode(CONTROL_MODE_ACTION);
         mHitId = BattleTask::instance_->GetHitId();
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
     } else if (mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) - 10.0f) {
@@ -1241,8 +1241,8 @@ void Em203GreaterDaemonRed::UpdateSpecialAttacked() {
     atn::RenderConfig::instance_->mMotionBlur = param;
     if (mActionState == 0) {
         if (mActionTimer >= 55) {
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 0.5f);
             mModel.SetMotion(0, 0x1E1, 0.0f, 0, 0, 0.01f, 1);
             GameTask* game = GameTask::instance_;
@@ -1319,8 +1319,8 @@ void Em203GreaterDaemonRed::StartFly(int type) {
     ResetAction();
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
     mFlightStartPosition = mPosition;
@@ -1332,8 +1332,8 @@ void Em203GreaterDaemonRed::StartTackle() {
     mGroundTimer = 0;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x15E, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target(mTarget->GetPosition());
@@ -1349,8 +1349,8 @@ void Em203GreaterDaemonRed::StartClaw() {
     ResetAction();
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x15F, 0.0f, 0, 0, 0.1f, 1);
     mTurnStartRotation = mRotation.y;
@@ -1360,8 +1360,8 @@ void Em203GreaterDaemonRed::StartClaw() {
 void Em203GreaterDaemonRed::StartGroundTurn() {
     mActionMode = ACTION_MODE_GROUND_TURN;
     ResetAction();
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mTurnStartRotation = mRotation.y;
     mTurnEndRotation = GetTargetAngle();
@@ -1375,8 +1375,8 @@ void Em203GreaterDaemonRed::StartGroundTurn() {
 void Em203GreaterDaemonRed::StartBreath() {
     mActionMode = ACTION_MODE_BREATH;
     ResetAction();
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x160, 0.0f, 0, 0, 0.1f, 1);
     mTurnStartRotation = mRotation.y;
@@ -1386,8 +1386,8 @@ void Em203GreaterDaemonRed::StartBreath() {
 void Em203GreaterDaemonRed::StartThunderboltTurn() {
     ResetAction();
     mActionMode = ACTION_MODE_THUNDERBOLT_TURN;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mTurnStartRotation = mRotation.y;
     mTurnEndRotation = GetTargetAngle();
@@ -1402,8 +1402,8 @@ void Em203GreaterDaemonRed::StartDeath() {
     mActionMode = ACTION_MODE_DEAD;
     ResetAction();
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1E1, 0.0f, 0, 0, 0.1f, 1);
     mDeathEndPosition = mDeathStartPosition = mPosition;

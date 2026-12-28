@@ -490,8 +490,8 @@ void Em209SmallGolem::StartNeedle() {
     ResetCounter();
     mActionMode = ACTION_MODE_NEEDLE;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mTarget->mPosition - mPosition;
@@ -512,7 +512,7 @@ int Em209SmallGolem::CalcMatrixStackCallbackSub(atn::Matrix3x4* matrix, const at
     if (mHeadTurned == 1 && strcmp(node.mName, "head") == 0) {
         atn::Matrix3x4 rotation;
         rotation = atn::RotMatrix('y', -0.87266463f);
-        PSMTXConcat(atn::RotMatrix('z', 3.1415927f).m, rotation.m, rotation.m);
+        rotation.PreMultiply(atn::RotMatrix('z', 3.1415927f));
         atn::Vector3 position = matrix->GetTranslation();
         matrix->ClearTranslation();
         *matrix = *matrix * rotation;

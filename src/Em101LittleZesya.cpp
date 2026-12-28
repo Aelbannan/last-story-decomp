@@ -68,8 +68,8 @@ inline void Em101LittleZesya::StartAttack() {
 
 inline void Em101LittleZesya::StartSlash() {
     ResetAction(9);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 1.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionFrame(0, 0.0f);
@@ -81,8 +81,8 @@ inline void Em101LittleZesya::StartSlash() {
 
 inline void Em101LittleZesya::StartWarp() {
     ResetAction(11);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 0x65);
@@ -96,8 +96,8 @@ inline void Em101LittleZesya::StartWarpSlash() {
 
 inline void Em101LittleZesya::StartAppear() {
     ResetAction(12);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
     if (mWaitPoint != 0) {
@@ -110,8 +110,8 @@ inline void Em101LittleZesya::StartAppear() {
 
 inline void Em101LittleZesya::StartRecover() {
     ResetAction(13);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 500);
@@ -120,8 +120,8 @@ inline void Em101LittleZesya::StartRecover() {
 
 inline void Em101LittleZesya::StartShot() {
     ResetAction(14);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     if (mShootPoint != 0) {

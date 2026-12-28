@@ -31,20 +31,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-// Rotation around y, then x, then z; atn::EulerMatrix has the other order.
-static inline void SetEulerYXZ(atn::Matrix3x4& result, const atn::Vector3& rotation) {
-    result.SetIdentity();
-    if (0.0f != rotation.z) {
-        result = result * atn::RotMatrix('z', rotation.z);
-    }
-    if (0.0f != rotation.x) {
-        result = result * atn::RotMatrix('x', rotation.x);
-    }
-    if (0.0f != rotation.y) {
-        result = result * atn::RotMatrix('y', rotation.y);
-    }
-}
-
 Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     : EnemyTask(parent, point->mCharaId), mTarget(0), mActionState(0), mActionTimer(0), mMoveState(0), mDamageSum(0.0f),
       mUnk151C(0), mStayTimer(0), mDeadEfpWait(0), mEffectGroup(1000), mExplosionRowsActive(false),
@@ -1023,7 +1009,7 @@ void Em309Ghoul::UpdateShake() {
             atn::swprintf(text, gGameTextList->GetText(166), mIdTable->mName);
             BattleTask::instance_->AddLogMessage(text);
         }
-        if (mModel.mMotionSets[0].mMotionNo == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        if (mModel.GetMotionNo(0) == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -1067,7 +1053,7 @@ void Em309Ghoul::UpdateAttackLong() {
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 327, 0.0f, 0, 0, 0.1f, 1);
         }
-        if (mModel.mMotionSets[0].mMotionNo == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
+        if (mModel.GetMotionNo(0) == 325 && mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetActiveSetNum(1);
             mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -1122,9 +1108,7 @@ void Em309Ghoul::UpdateJumpAttack() {
         } else {
             offset.x = -5.0f;
         }
-        atn::Matrix3x4 matrix;
-        SetEulerYXZ(matrix, rotation);
-        offset.Transform(matrix);
+        offset.Transform(atn::RotMatrixZXY(rotation));
         if (distance < 20.0f) {
             BattleTask* battle = BattleTask::instance_;
             battle->Explode(this, db::GetSkill(1614), 1000, PlayerManager::instance_->GetCharaTop()->mPosition + offset,
@@ -1161,7 +1145,7 @@ void Em309Ghoul::UpdateDamageRolling() {
             mActionTimer = 0;
         }
         float rate = 1.0f;
-        if (mModel.mMotionSets[0].mMotionNo == 330) {
+        if (mModel.GetMotionNo(0) == 330) {
             // The start of the roll: turns, rises and gets faster.
             float angle = atn::NormalizeAngle(mRollRotation.y - mRotation.y);
             if (angle > 0.0f) {
@@ -1289,7 +1273,7 @@ void Em309Ghoul::UpdateDamageRolling() {
             mRotation.x += atn::math::DegreeToRadian(rollingRot);
         }
         mPosition.y = 16.0f * rate;
-        if (mModel.mMotionSets[0].mMotionNo == 330) {
+        if (mModel.GetMotionNo(0) == 330) {
             mRotation.x = 0.0f;
         }
         if (mActionTimer > mNoHitFrame) {
@@ -1410,7 +1394,7 @@ void Em309Ghoul::UpdateAttackRolling() {
 
 void Em309Ghoul::UpdateFit() {
     if (mActionState == 0) {
-        if (mModel.mMotionSets[0].mMotionNo == 333) {
+        if (mModel.GetMotionNo(0) == 333) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                 mModel.SetActiveSetNum(1);
                 mModel.SetMotionWeight(0, 1.0f);

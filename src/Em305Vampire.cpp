@@ -47,8 +47,8 @@ inline void Em305Vampire::StartDoor(const atn::Vector3& position, const DoorRout
     mActionMode = ACTION_MODE_DOOR;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
     mMoveStart = mPosition;
@@ -476,8 +476,8 @@ void Em305Vampire::UpdateShine() {
 void Em305Vampire::UpdateTackle() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x140, 0.0f, 1, 0, 0.1f, 1);
             mActionState = 1;
@@ -497,8 +497,8 @@ void Em305Vampire::UpdateTackle() {
             isHit = true;
         }
         if (isHit) {
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x141, 0.0f, 0, 0, 0.1f, 1);
             mActionState = 2;
@@ -528,8 +528,8 @@ void Em305Vampire::UpdateDoor() {
                     break;
                 }
             }
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
         } else {
@@ -644,8 +644,8 @@ void Em305Vampire::StartShine() {
     mActionMode = ACTION_MODE_SHINE;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 1, 0.1f, 1);
 }
@@ -658,8 +658,8 @@ void Em305Vampire::StartTackle() {
         mActionMode = ACTION_MODE_TACKLE;
         SetControlMode(CONTROL_MODE_PROGRAM);
         mCtrlModeSub = CTRL_SUB_ATTACK;
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
         mTackleMove = mTarget->GetPosition() - mPosition;
@@ -679,8 +679,8 @@ void Em305Vampire::StartWeaken() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = ACTION_MODE_WEAKEN;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.2f);
     mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.1f, 1);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);
@@ -699,8 +699,8 @@ void Em305Vampire::StartRolling() {
     mXxxSpeed = 0.0f;
     mXxxState = 0;
     mXxxTime = 0;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 0, 0, 0.1f, 1);
     PlayModelEfp();
@@ -713,8 +713,8 @@ void Em305Vampire::StartStun() {
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = ACTION_MODE_STUN;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 100);
@@ -731,8 +731,8 @@ void Em305Vampire::StartDeath() {
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
     mActionMode = ACTION_MODE_DEAD;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     atn::EffectManager::instance_->GroupClear(this, 100, 1);

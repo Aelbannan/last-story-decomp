@@ -440,8 +440,8 @@ void Em204BigMulue::SetActionMode(int mode) {
                 prevMode != ACTION_MODE_DEAD) {
                 SetDead();
             }
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 46, 0.0f, 0, 1, 0.1f, 1);
             break;
@@ -923,17 +923,6 @@ boost::function<void()> Em204BigMulue::GetSpecialWallSlashFunc(CharaTask* chara)
     return 0;
 }
 
-// Angle between two angles, the short way round.
-static inline float LerpAngle(float from, float to, float rate) {
-    float difference = to - from;
-    if (difference > (float)M_PI) {
-        return rate * (difference - 2 * (float)M_PI) + from;
-    } else if (difference < -(float)M_PI) {
-        return rate * (2 * (float)M_PI + difference) + from;
-    }
-    return rate * difference + from;
-}
-
 bool Em204BigMulue::TurnToPosition(const atn::Vector3* target, float rate, float limit, float maxStep) {
     if (target == 0 && mAIData.mTarget == 0) {
         return false;
@@ -949,7 +938,7 @@ bool Em204BigMulue::TurnToPosition(const atn::Vector3* target, float rate, float
     }
     float targetAngle = atn::GetRotationFromDirection(direction).y;
     float current = mRotation.y;
-    float angle = LerpAngle(current, targetAngle, rate);
+    float angle = atn::LerpAngle(current, targetAngle, rate);
     float step = atn::NormalizeAngle(angle - mRotation.y);
     if (!(atn::Abs(maxStep) < FLT_EPSILON)) {
         float degree = 180.0f / (float)M_PI * step;
@@ -976,8 +965,8 @@ void Em204BigMulue::StartMotion(int motionNo, int loop, float speed, float blend
     if (atn::Abs(blendSpeed) < FLT_EPSILON) {
         blendSpeed = mBaseMotionBlendSpeed;
     }
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, blendSpeed, 1);
 }

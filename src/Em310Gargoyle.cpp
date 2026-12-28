@@ -179,8 +179,8 @@ void Em310Gargoyle::Execute() {
             for (int i = 1; i <= 2; i++) {
                 mRiders[i]->mModel.SetMotion(0, 40, 0.0f, 1, 0, 0.1f, 1);
                 mRiders[i]->mModel.SetMotionSpeed(0, 0.0f);
-                mRiders[i]->mModel.mActiveSetNum = 1;
-                mRiders[i]->mModel.mMotionSets[0].mWeight = 1.0f;
+                mRiders[i]->mModel.SetActiveSetNum(1);
+                mRiders[i]->mModel.SetMotionWeight(0, 1.0f);
                 mRiders[i]->mInWater = 1;
                 mRiders[i]->Update();
             }
@@ -192,8 +192,8 @@ void Em310Gargoyle::Execute() {
             mRiders[0]->mAttachMatrix = mModel.GetNodeMatrix("seatpoint_RF");
             mRiders[0]->mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
             mRiders[0]->mModel.SetMotionSpeed(0, 0.0f);
-            mRiders[0]->mModel.mActiveSetNum = 1;
-            mRiders[0]->mModel.mMotionSets[0].mWeight = 1.0f;
+            mRiders[0]->mModel.SetActiveSetNum(1);
+            mRiders[0]->mModel.SetMotionWeight(0, 1.0f);
             mRiders[0]->Update();
         }
     }
@@ -589,9 +589,9 @@ void Em310Gargoyle::StartFlyRound(int start) {
         mRouteRate = 0.0f;
         mPosition = GameTask::instance_->mScene->GetMovePointByNo(first)->mPosition;
         mTilt = 0.0f;
-        mModel.mActiveSetNum = 1;
+        mModel.SetActiveSetNum(1);
         mModel.SetMotionSpeed(0, 1.0f);
-        mModel.mMotionSets[0].mBlend = 1.0f;
+        mModel.SetMotionBlend(0, 1.0f);
         mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
     }
     int riders = 1;

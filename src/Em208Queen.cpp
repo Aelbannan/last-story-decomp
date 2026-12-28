@@ -66,8 +66,8 @@ inline void Em208Queen::StartRoar() {
     ResetAction();
     mActionMode = ACTION_MODE_ROAR;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -77,8 +77,8 @@ inline void Em208Queen::StartCatch() {
     ResetAction();
     mActionMode = ACTION_MODE_CATCH;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction(mTarget->mPosition.x - mPosition.x, 0.0f, mTarget->mPosition.z - mPosition.z);
@@ -172,16 +172,16 @@ inline void Em208Queen::UpdateEat() {
                 ResetAction();
                 mActionMode = ACTION_MODE_BITE;
                 SetControlMode(CONTROL_MODE_ACTION);
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
             } else if (mHasCannonball == 0) {
                 ResetAction();
                 mActionMode = ACTION_MODE_SPIT_OUT;
                 SetControlMode(CONTROL_MODE_ACTION);
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x148, 0.0f, 0, 0, 0.1f, 1);
             }
@@ -189,8 +189,8 @@ inline void Em208Queen::UpdateEat() {
             ResetAction();
             mActionMode = ACTION_MODE_EATING;
             SetControlMode(CONTROL_MODE_ACTION);
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x147, 0.0f, 0, 0, 0.1f, 1);
         }
@@ -569,8 +569,8 @@ void Em208Queen::UpdateCatch() {
             ResetAction();
             mActionMode = ACTION_MODE_EAT;
             SetControlMode(CONTROL_MODE_ACTION);
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x146, 0.0f, 1, 0, 0.1f, 1);
         }
@@ -743,16 +743,16 @@ void Em208Queen::UpdateDown() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mActionState = 1;
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x14B, 0.0f, 1, 0, 0.1f, 1);
         }
     } else if (mActionState == 1) {
         if (mActionTimer >= 180) {
             mActionState = 2;
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x14C, 0.0f, 0, 0, 0.1f, 1);
             BattleTask::instance_->StopPiyoEfp(&mModel);
@@ -846,8 +846,8 @@ void Em208Queen::StartJump(int fixed, atn::Vector3 position) {
     ResetAction();
     mActionMode = ACTION_MODE_JUMP;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target = mTarget->mPosition;
@@ -871,8 +871,8 @@ void Em208Queen::StartDown() {
     ResetAction();
     mActionMode = ACTION_MODE_DOWN;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     mNowHungryRate = 1.0f;
@@ -927,8 +927,8 @@ void Em208Queen::StartDeath() {
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
     mActionMode = ACTION_MODE_DEAD;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     StopModelEfp(1);

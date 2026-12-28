@@ -37,6 +37,10 @@ inline void Vector3::Transform(const Matrix3x4& matrix) {  // 0x80011410, name d
     PSMTXMultVec(matrix.m, (const Vec*)this, (Vec*)this);
 }
 
+inline void Matrix3x4::Invert() {
+    PSMTXInverse(m, m);
+}
+
 inline void Matrix3x4::Transpose() {
     PSMTXTranspose(m, m);
 }
@@ -575,6 +579,17 @@ inline float NormalizeAngle(float angle) {
         angle += 2 * (float)M_PI;
     }
     return angle;
+}
+
+// Angle between two angles, the short way round. Inlined; the name and the place are descriptive.
+inline float LerpAngle(float from, float to, float rate) {
+    float difference = to - from;
+    if (difference > (float)M_PI) {
+        return rate * (difference - 2 * (float)M_PI) + from;
+    } else if (difference < -(float)M_PI) {
+        return rate * (2 * (float)M_PI + difference) + from;
+    }
+    return rate * difference + from;
 }
 
 // The point of a segment that is the nearest one to another point. The name is descriptive.

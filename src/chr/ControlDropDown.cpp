@@ -6,6 +6,7 @@
 #include "GameVoice.h"
 #include "MP/Manager2.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "atn/ColliBase.h"
 #include "atn/MatrixUtil.h"
 #include "atn/RenderConfig.h"
@@ -107,7 +108,7 @@ int ControlDropDown::Execute() {
                     PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
                     if (player != 0) {
                         atn::Matrix3x4 randRot =
-                            atn::RotMatrixY((2.0f * (float)M_PI) * ((float)(rand() % 1001) / 1000.0f));
+                            atn::RotMatrixY((2.0f * (float)M_PI) * RANDOM_RATE());
                         mOwner->SetPosition(player->mPosition +
                                             (player->GetDirection().GetTransformed(randRot)) * 5.0f);
                     }

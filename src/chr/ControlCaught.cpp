@@ -37,8 +37,8 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, mMotionNo, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk08 = node;
@@ -89,8 +89,8 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
             motionNo = 0x2E;
         }
         atn::Model& model = mOwner->mModel;
-        model.mActiveSetNum = 1;
-        model.mMotionSets[0].mWeight = 1.0f;
+        model.SetActiveSetNum(1);
+        model.SetMotionWeight(0, 1.0f);
         model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
     } else {
@@ -98,8 +98,8 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
             motionNo = 0x68;
         }
         atn::Model& model = mOwner->mModel;
-        model.mActiveSetNum = 1;
-        model.mMotionSets[0].mWeight = 1.0f;
+        model.SetActiveSetNum(1);
+        model.SetMotionWeight(0, 1.0f);
         model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
     }
@@ -111,11 +111,11 @@ int ControlRelease::Execute() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     if (mDead != 0) {
-        if (model.mMotionSets[0].mMotionNo == 0x2E && mOwner->mVelocity.y > -0.01f) {
+        if (model.GetMotionNo(0) == 0x2E && mOwner->mVelocity.y > -0.01f) {
             model.SetMotion(0, 0x31, 0.0f, 1, 0, 0.1f, 1);
             result = 1;
         }
-    } else if (model.mMotionSets[0].mMotionNo == 0x68) {
+    } else if (model.GetMotionNo(0) == 0x68) {
         if (mOwner->mVelocity.y > -0.01f) {
             model.SetMotion(0, 0x69, 0.0f, 0, 0, 0.1f, 1);
         }

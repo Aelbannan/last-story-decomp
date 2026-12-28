@@ -140,8 +140,8 @@ ControlCdnParalyzed::ControlCdnParalyzed(CharaTask* owner) : ControlBase(owner) 
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x1DC, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     BattleTask::instance_->PlayParalyzedEfp(&model, &model);
@@ -190,8 +190,8 @@ ControlCdnBetray::ControlCdnBetray(CharaTask* owner, int team, int betrayKind)
     atn::swprintf(buffer, gGameTextList->GetText(27), mOwner->GetCharaIdTable()->mName);
     BattleTask::instance_->AddLogMessage(buffer);
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, mBetrayKind != 0 ? 0x72 : 0x40, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (mBetrayKind != 0) {
@@ -264,8 +264,8 @@ ControlCdnSleep::ControlCdnSleep(CharaTask* owner) : ControlBase(owner), mUnk08(
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 7, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (BattleTask::instance_ != 0) {
@@ -292,8 +292,8 @@ ControlCdnRestoreSleep::ControlCdnRestoreSleep(CharaTask* owner) : ControlBase(o
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RESTORE_SLEEP;
     mOwner->mStatus.ClearCondition(CharaStatus::COND_SLEEP);
     atn::Model* model = mOwner->GetModel();
-    model->mActiveSetNum = 1;
-    model->mMotionSets[0].mWeight = 1.0f;
+    model->SetActiveSetNum(1);
+    model->SetMotionWeight(0, 1.0f);
     model->SetMotion(0, 8, 0.0f, 0, 0, 0.1f, 1);
     model->SetMotionSpeed(0, 1.0f);
     if (BattleTask::Order() != 0) {
@@ -328,8 +328,8 @@ ControlCdnPiyo::ControlCdnPiyo(CharaTask* owner, const atn::Vector3& direction, 
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, isLong != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mPushDirection = direction;
@@ -376,8 +376,8 @@ int ControlCdnPiyo::Execute() {
         }
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             mStep = 1;
-            model.mActiveSetNum = 1;
-            model.mMotionSets[0].mWeight = 1.0f;
+            model.SetActiveSetNum(1);
+            model.SetMotionWeight(0, 1.0f);
             model.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
         }
@@ -401,8 +401,8 @@ ControlCdnRestorePiyo::ControlCdnRestorePiyo(CharaTask* owner) : ControlBase(own
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RESTORE_PIYO;
     mOwner->mStatus.ClearCondition(CharaStatus::COND_DIZZY);
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x1E3, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -436,8 +436,8 @@ ControlCdnPsycho::ControlCdnPsycho(CharaTask* owner, int isLong)
         mOwner->SetCrouch(0);
     }
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     mStep = 1;
     model.SetMotion(0, 0x1E4, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
@@ -459,8 +459,8 @@ int ControlCdnPsycho::Execute() {
     case 0:
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             mStep = 1;
-            model.mActiveSetNum = 1;
-            model.mMotionSets[0].mWeight = 1.0f;
+            model.SetActiveSetNum(1);
+            model.SetMotionWeight(0, 1.0f);
             model.SetMotion(0, 0x1E2, 0.0f, 1, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
         }

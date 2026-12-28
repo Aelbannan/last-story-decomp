@@ -30,8 +30,8 @@ inline void Em303KrakenFootMp::ChangeActionMode(int mode) {
 }
 
 inline void Em303KrakenFootMp::StartMotion(int motionNo, float frame, int loop, int force) {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
 }
@@ -449,8 +449,8 @@ void Em303KrakenFootMp::StartDeath(int type) {
     mActionMode = ACTION_MODE_DEAD;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_KNOCKDOWN;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     switch (type) {
     case 1:
@@ -484,8 +484,8 @@ void Em303KrakenFootMp::ControlDead() {
 }
 
 void Em303KrakenFootMp::ControlMotion() {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
 }

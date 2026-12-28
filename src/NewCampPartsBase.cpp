@@ -137,7 +137,7 @@ void NewCampPartsBase::PlacePartByName(MapPartsLocatorSet* set, LayoutPart* part
             part->mLocator = building;
             if (part->GetModel() != 0 && part->GetModel()->GetNodeMatrix("reference") != 0) {
                 atn::Matrix3x4 matrix(*part->GetModel()->GetNodeMatrix("reference"));
-                PSMTXConcat(part->mLocator->mInstance.mMtx.m, matrix.m, matrix.m);
+                matrix.PreMultiply(part->mLocator->mInstance.mMtx);
                 if (part->mIsInstance == 1) {
                     if (part->mAnimeInstance != 0) {
                         part->mAnimeInstance->SetPosition(matrix.GetTranslation());
@@ -202,7 +202,7 @@ void NewCampPartsBase::PlacePartModel(LayoutPart* part, atn::ModelBase* model, c
             matrix.SetIdentity();
             if (model->GetNodeMatrix(locator) != 0) {
                 matrix = *model->GetNodeMatrix(locator);
-                PSMTXConcat(part->mLocator->mInstance.mMtx.m, matrix.m, matrix.m);
+                matrix.PreMultiply(part->mLocator->mInstance.mMtx);
             }
             if (part->mIsInstance == 1) {
                 part->mAnimeInstance->SetPosition(matrix.GetTranslation());
@@ -227,7 +227,7 @@ void NewCampPartsBase::SetPartRotation(LayoutPart* part, const char* name) {
     if (part->mLocator != 0 && part->mAnime != 0 && part->FindModel() != 0 &&
         part->FindModel()->GetNodeMatrix(name) != 0) {
         atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix(name));
-        PSMTXConcat(part->mLocator->mInstance.mMtx.m, matrix.m, matrix.m);
+        matrix.PreMultiply(part->mLocator->mInstance.mMtx);
         matrix.ClearTranslation();
         atn::Vector3 scale = atn::GetScale(matrix);
         matrix.Scale(1.0f / scale.x, 1.0f / scale.y, 1.0f / scale.z);
@@ -528,7 +528,7 @@ void NewCampPartsBase::ResetFrameOn() {
 void NewCampPartsBase::PlaceCursor(atn::D2A_Task* task, const char* name, LayoutPart* part, const atn::D2ARect* rect,
                                    int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
-    PSMTXConcat(part->GetInstance()->mMtx.m, matrix.m, matrix.m);
+    matrix.PreMultiply(part->GetInstance()->mMtx);
     gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mX, rect->mY, rect->mWidth, rect->mHeight,
                               rect->mZ, isDecided);
 }
@@ -536,7 +536,7 @@ void NewCampPartsBase::PlaceCursor(atn::D2A_Task* task, const char* name, Layout
 void NewCampPartsBase::SetPartCursor(atn::D2A_TaskInstanceBase<32, 8>* task, const char* name, LayoutPart* part,
                                      const atn::D2ARect* rect, int isDecided) {
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix("reference"));
-    PSMTXConcat(part->GetInstance()->mMtx.m, matrix.m, matrix.m);
+    matrix.PreMultiply(part->GetInstance()->mMtx);
     gMenuCommonTask->SetCursor3D(task, name, matrix, rect->mX, rect->mY, rect->mWidth, rect->mHeight,
                               rect->mZ, isDecided);
 }
@@ -603,13 +603,13 @@ void NewCampPartsBase::SetAnimePlace(LayoutPart* part, T* anime, atn::Vector3 of
     anime->SetTaskPause(0);
     anime->MeltTask();
     atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix(locator));
-    PSMTXConcat(part->mLocator->mInstance.mMtx.m, matrix.m, matrix.m);
+    matrix.PreMultiply(part->mLocator->mInstance.mMtx);
     matrix.ClearTranslation();
     atn::Vector3 nodeScale = atn::GetScale(matrix);
     matrix.Scale(1.0f / nodeScale.x, 1.0f / nodeScale.y, 1.0f / nodeScale.z);
     anime->SetRotation(matrix);
     matrix = *part->FindModel()->GetNodeMatrix(locator);
-    PSMTXConcat(part->mLocator->mInstance.mMtx.m, matrix.m, matrix.m);
+    matrix.PreMultiply(part->mLocator->mInstance.mMtx);
     atn::Vector3 position = matrix.GetTranslation();
     anime->SetPosition(position + offset);
     atn::Vector3 partScale = atn::GetScale(part->FindInstance()->mMtx);

@@ -83,20 +83,21 @@ static inline void SetFlagOnce(int flag) {
     }
 }
 
-// Is there nothing between a point and a sphere. The same as 0x803ABE54.
+// Is there nothing between a point and a sphere. Like IsSightClear (0x803ABE54), without the flag for walls that let
+// the sight pass and without a least distance.
 static inline bool IsPointVisible(const atn::Vector3& start, const atn::Vector3& center, float radius) {
     atn::Segment segment;
     segment.mStart = start;
     segment.mEnd = center;
-    float length = (segment.mEnd - segment.mStart).GetLength();
-    if (!(fabsf(length) < FLT_EPSILON)) {
+    float length = segment.mEnd.GetDistance(segment.mStart);
+    if (!(atn::Abs(length) < FLT_EPSILON)) {
         segment.mEnd -= segment.mStart;
         segment.mEnd.Normalize();
         segment.mEnd *= length - radius;
         segment.mEnd += segment.mStart;
     }
-    return gColliList->FindSegmentHitPosition(0, segment.mStart, segment.mEnd, atn::ColliList::QUERY_NO_CHARA, 0,
-                                              0) == 0;
+    return atn::ColliList::GetInstance()->FindSegmentHitPosition(0, segment.mStart, segment.mEnd,
+                                                                 atn::ColliList::QUERY_NO_CHARA, 0, 0) == 0;
 }
 
 inline void LastCocoonImago::ResetAction(int action) {
@@ -112,8 +113,8 @@ inline void LastCocoonImago::EndAction() {
 }
 
 inline void LastCocoonImago::SetMotion(int motionNo, int loop, int force, float blendSpeed) {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, 0.0f, loop, force, blendSpeed, 1);
 }
@@ -796,8 +797,8 @@ void LastCocoonImago::SelectAction() {
 inline void LastCocoonImago::Appear(const atn::Vector3& position, const atn::Vector3& offset) {
     ResetAction(ACTION_MODE_APPEAR);
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 2, 1.0f, 0, 1, 0.025f, 1);
     mModel.SetMotionFrame(0, 0.0f);
@@ -1136,8 +1137,8 @@ void LastCocoonImago::StartEnd() {
     ClearChant();
     mActionMode = ACTION_MODE_DEAD;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, isDown ? 0x31 : 0x37, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 0.5f);
     if (isDown) {
@@ -1160,8 +1161,8 @@ void LastCocoonImago::StartThrustDamage() {
     ClearChant();
     mActionMode = ACTION_MODE_THRUST_DAMAGE;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x31, 0.0f, 0, 0, 0.1f, 1);
     mVelocity = atn::constant::VEC3_ZERO;

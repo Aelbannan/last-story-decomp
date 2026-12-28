@@ -75,8 +75,8 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
     if (mOwner->GetCrouch() != 0) {
         mOwner->SetCrouch(0);
     }
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mSkill = mOwner->mSkill;
@@ -310,8 +310,8 @@ ControlMagic::ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vecto
         mTarget = mOwner;
     }
     mTargetPosition = position;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     if (skill != 0) {
         if (UsesTension(skill)) {
             switch (db::GetPlayerTypeFromCharaId(mOwner->mCharaId)) {

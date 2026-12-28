@@ -17,6 +17,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "Random.h"
 #include "atn/StringUtil.h"
 #include "db/CharaParam.h"
 #include "db/ColorPalette.h"
@@ -557,7 +558,7 @@ int Inventory::GetRandomGold(const CharaTask* player) {
     if (chapter > 0) {
         rate *= sMoneyRate[chapter / 100000];
     }
-    return rate * ((level * 3) * (8.0f + 8.0f * (rand() % 1001 / 1000.0f)));
+    return rate * ((level * 3) * (8.0f + 8.0f * RANDOM_RATE()));
 }
 
 // Calls 0x80213B78 with the map that is loaded, or without a GameTask with the one that is set in the Inventory.
@@ -583,7 +584,7 @@ static inline int IsRareItemOfMap(int id) {
 
 // 0 to 100. The name is descriptive.
 static inline float RandomPercent() {
-    return 100.0f * (rand() % 1001 / 1000.0f);
+    return 100.0f * RANDOM_RATE();
 }
 
 int Inventory::CheckRandomDropItem(int& id, int& num, int fromTreasureBox) {

@@ -10,6 +10,7 @@
 #include "GameVoice.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "Random.h"
 #include "atn/ColliUtil.h"
 #include "atn/MatrixUtil.h"
 #include "atn/SoundHandle.h"
@@ -71,7 +72,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     }
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
+    model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     atn::Vector3 front = mOwner->GetDirection();
@@ -104,7 +105,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     mStartRotation = mOwner->mRotation;
     mStep = 0;
     atn::SoundHandle handle = PlayPushedSe(0, mOwner->mPosition, 0.5f);
-    handle.SetPitch(0.2f * (rand() % 1001 / 1000.0f) + 1.0f - 0.1f, 0);
+    handle.SetPitch(0.2f * RANDOM_RATE() + 1.0f - 0.1f, 0);
     if (mPlayVoice != 0 && GameVoice::instance_ != 0 && rand() % 3 > 0) {
         if (ChaserNpc::GetInstance() == 0 || ChaserNpc::GetInstance()->GetState() == ChaserNpc::STATE_NONE ||
             ChaserNpc::GetInstance()->GetState() == ChaserNpc::STATE_STOP) {
@@ -174,7 +175,7 @@ int ControlPushedDown::Execute() {
         break;
     case 1: {
         model.SetMotion(0, 0x14, a, 1, 0, 0.1f, 1);
-        model.mActiveSetNum = 1;
+        model.SetActiveSetNum(1);
         model.SetMotionSpeed(0, 1.5f);
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetLeader() : 0;
         if (player != 0) {
@@ -196,7 +197,7 @@ int ControlPushedDown::Execute() {
             if (fabsf(angle) < limit) {
                 mRotation = mOwner->mRotation;
                 mStep = 2;
-                model.mActiveSetNum = 1;
+                model.SetActiveSetNum(1);
                 model.SetMotionWeight(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
                 model.SetMotion(0, 0x95, 0.0f, 0, 1, 0.1f, 1);
@@ -219,7 +220,7 @@ int ControlPushedDown::Execute() {
         break;
     case 3: {
         model.SetMotion(0, 0x14, a, 1, 0, 0.1f, 1);
-        model.mActiveSetNum = 1;
+        model.SetActiveSetNum(1);
         model.SetMotionSpeed(0, 1.2f);
         atn::Vector3 position(mOwner->GetPosition());
         atn::Vector3 direction = mStartPosition - position;
@@ -281,7 +282,7 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
     }
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
+    model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     if (motionNo != -1) {
@@ -305,7 +306,7 @@ int ControlOttotto::Execute() {
     if (mOwner->IsPlayer()) {
         if (mTimer <= 0) {
             atn::Vector3 stick = mOwner->GetStickRotation();
-            atn::Vector3 direction = model.mMotionSets[0].mMotionNo == 0x52 ? -mDirection : mDirection;
+            atn::Vector3 direction = model.GetMotionNo(0) == 0x52 ? -mDirection : mDirection;
             float angle = atn::NormalizeAngle(stick.y - atn::GetRotationFromDirection(direction).y);
             if (mOwner->GetStickLength() > 0.4f && angle < (float)M_PI / 2.0f) {
                 return 1;
@@ -314,7 +315,7 @@ int ControlOttotto::Execute() {
     } else if (mTimer <= 0) {
         return 1;
     }
-    if (model.mMotionSets[0].mMotionNo == 0x52 && model.GetMotionFrame(0) < 10.0f) {
+    if (model.GetMotionNo(0) == 0x52 && model.GetMotionFrame(0) < 10.0f) {
         mOwner->SetPosition(mOwner->GetPosition() - mDirection.GetNormalize() * 0.3f);
     }
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
@@ -336,7 +337,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     mOwner->ClearUpperRandomMotion();
     atn::Model& model = mOwner->mModel;
     model.SetMotion(0, mOwner->mBaseMotions[1], 0.0f, 0, 0, 0.1f, 1);
-    model.mActiveSetNum = 1;
+    model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, -2.0f);
     model.SetMotionFrame(0, model.GetMotionEndFrame(0));
@@ -361,7 +362,7 @@ int ControlPushedAvoid::Execute() {
     case 0:
         if (mTime >= 0.6f * (model.GetMotionEndFrame(0) / fabsf(model.GetMotionSpeed(0)))) {
             model.SetMotion(0, mOwner->mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-            model.mActiveSetNum = 1;
+            model.SetActiveSetNum(1);
             model.SetMotionSpeed(0, 1.0f);
             mStep = 1;
         } else {
@@ -391,7 +392,7 @@ int ControlPushedAvoid::Execute() {
             segment.mEnd.y += 5.0f;
             if (!atn::HitSegmentCapsule(0, segment, mPassingChara->mColliCapsule.mShape)) {
                 model.SetMotion(0, mOwner->mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
-                model.mActiveSetNum = 1;
+                model.SetActiveSetNum(1);
                 model.SetMotionSpeed(0, 2.0f);
                 mStep = 2;
             }

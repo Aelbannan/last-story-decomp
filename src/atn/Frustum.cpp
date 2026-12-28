@@ -41,8 +41,7 @@ void Frustum::SetPerspective(const Matrix3x4& matrix, float angle, float aspect,
 
 void Frustum::Set(const Matrix3x4& matrix, int isOrtho, float top, float bottom, float left, float right,
                   float near, float far, float farScale) {
-    Matrix3x4 inverse = matrix;
-    PSMTXInverse(inverse.m, inverse.m);
+    Matrix3x4 inverse = GetInverse(matrix);
     mMtx = matrix;
     Vector3 origin(0.0f, 0.0f, 0.0f);
     Vector3 corners[8];

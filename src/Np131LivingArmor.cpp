@@ -217,7 +217,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
         ClearAiAction(0, 1, 1, 1);
         mAIData.mBattleMode = 1;
         StartOneMotion(2, 0, 0, -1.0f, -1.0f);
-        mModel.mMotionSets[0].mBlend = 1.0f;
+        mModel.SetMotionBlend(0, 1.0f);
         SetVisible(1);
         mInactive = 0;
         Update();

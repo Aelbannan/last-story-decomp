@@ -177,8 +177,8 @@ float ControlAttackBase::GetMotionSpeed() const {
 ControlAttack::ControlAttack(CharaTask* owner, const atn::Vector3& direction) : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTACK;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, GetMotionSpeed());
     int motion = mOwner->mBaseMotions[19];
     if (mOwner->GetHide() != 0) {
@@ -296,8 +296,8 @@ ControlAttackNext::ControlAttackNext(CharaTask* owner, const atn::Vector3& direc
     : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTACK_NEXT;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, GetMotionSpeed());
     int motion = mOwner->mBaseMotions[19];
     if (mOwner->GetHide() != 0) {
@@ -421,8 +421,8 @@ ControlAttackSetup::ControlAttackSetup(CharaTask* owner, int time) : ControlBase
     if ((mOwner->mStatus.mSkillFlags & db::Skill::FLAG_HASTE) == db::Skill::FLAG_HASTE) {
         speed *= BattleTask::instance_->GetSpeedUpMotionRate();
     }
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, speed);
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -442,8 +442,8 @@ ControlDashAttack::ControlDashAttack(CharaTask* owner, const atn::Vector3& targe
     : ControlAttackBase(owner, owner->GetDirection()), mTargetPosition(target) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_DASH_ATTACK;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, mOwner->mBaseMotions[21], 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mOwner->GetPosition();
@@ -475,8 +475,8 @@ ControlJumpAttack::ControlJumpAttack(CharaTask* owner, const atn::Vector3& targe
     : ControlAttackBase(owner, owner->GetDirection()), mUnk1C(target), mJumpMove(move) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_JUMP_ATTACK;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, mOwner->mBaseMotions[23], 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mOwner->GetPosition();
@@ -527,8 +527,8 @@ ControlJumpAttack2::ControlJumpAttack2(CharaTask* owner, const atn::Vector3& tar
     : ControlAttackBase(owner, owner->GetDirection()), mUnk1C(target), mJumpMove(move) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_JUMP_ATTACK;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x15C, 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mOwner->GetPosition();
@@ -586,8 +586,8 @@ ControlMultiAttack::ControlMultiAttack(CharaTask* owner, const atn::Vector3& dir
     : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_MULTI_ATTACK;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x161, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, GetMotionSpeed());
     model.SetMotionFrame(0, GetStartFrame());
@@ -618,8 +618,8 @@ ControlSideWallAttack::ControlSideWallAttack(CharaTask* owner, const atn::Vector
     : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_MULTI_ATTACK;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x164, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, GetMotionSpeed());
     model.SetMotionFrame(0, GetStartFrame());
@@ -642,8 +642,8 @@ ControlGuardCounter::ControlGuardCounter(CharaTask* owner, const atn::Vector3& d
     : ControlAttackBase(owner, owner->GetDirection()), mGuarded(0) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_GUARD_COUNTER;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, GetMotionSpeed());
     mOwner->StopMove();
@@ -689,8 +689,8 @@ ControlHitBackBullet::ControlHitBackBullet(CharaTask* owner, const atn::Vector3&
     : ControlAttackBase(owner, direction) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_HIT_BACK_BULLET;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, GetMotionSpeed());
     model.SetMotionFrame(0, 5.0f);
@@ -747,8 +747,8 @@ ControlSwapAttack::ControlSwapAttack(CharaTask* owner, CharaTask* target)
     atn::Model& model = mOwner->mModel;
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     SetHitTimes();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mOwner->StopMove();
@@ -821,8 +821,8 @@ ControlAttackLastOne::ControlAttackLastOne(CharaTask* owner, const atn::Vector3&
       mTarget(target) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTACK_LAST_ONE;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     switch (mKind) {
         case 9:

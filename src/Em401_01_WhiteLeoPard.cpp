@@ -559,8 +559,8 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         runSpeed = 0.1f * (speed / run - 1.0f) + 1.0f;
     }
     if ((atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 250.0f * 250.0f) {
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         if (blend < 0.5f) {
             mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -572,7 +572,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
             mModel.SetMotionSpeed(0, runSpeed);
         }
     } else {
-        mModel.mActiveSetNum = 3;
+        mModel.SetActiveSetNum(3);
         float idleWeight = 1.0f - blend;
         if (idleWeight < 0.0f) {
             idleWeight = 0.0f;
@@ -580,7 +580,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
             idleWeight = 1.0f;
         }
         mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mWeight = idleWeight;
+        mModel.SetMotionWeight(0, idleWeight);
         mModel.SetMotionSpeed(0, 1.0f);
         float walkWeight = 1.0f - fabsf(1.0f - blend);
         if (walkWeight < 0.0f) {
@@ -590,7 +590,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         }
         mModel.SetMotion(1, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
-        mModel.mMotionSets[1].mWeight = walkWeight;
+        mModel.SetMotionWeight(1, walkWeight);
         float runWeight = blend - 1.0f;
         if (runWeight < 0.0f) {
             runWeight = 0.0f;
@@ -599,7 +599,7 @@ void Em401_01_WhiteLeoPard::ControlMotion() {
         }
         mModel.SetMotion(2, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
-        mModel.mMotionSets[2].mWeight = runWeight;
+        mModel.SetMotionWeight(2, runWeight);
     }
 }
 
@@ -706,8 +706,8 @@ void Em401_01_WhiteLeoPard::StartDash() {
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
     mHitId = BattleTask::instance_->GetHitId();
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 33, 0.0f, 1, 0, 0.1f, 1);
     if (mDashTarget != 0) {

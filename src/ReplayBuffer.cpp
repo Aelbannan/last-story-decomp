@@ -105,7 +105,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
     }
     model->CalcMatrixStack(0);
     for (int i = 0; i < num; i++) {
-        model->mMotionSets[i].mSpeed = HalfToFloat(motions[i].mSpeed);
+        model->SetMotionSpeed(i, HalfToFloat(motions[i].mSpeed));
         model->mMotionSets[i].mBlendSpeed = ByteToFloat(motions[i].mBlendSpeed);
     }
     model->SetNodeCallback(nodeCallback);
@@ -117,7 +117,7 @@ void SetRecordedPose(atn::Model* model, const ReplayMotion* motions, int num, co
 inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     atn::Model& model = *entry.mChara->GetModel();
     model.SetLodNo(entry.mLodNo);
-    model.mActiveSetNum = entry.mMotionNum;
+    model.SetActiveSetNum(entry.mMotionNum);
     SetRecordedPose(&model, entry.mMotions, 4, static_cast<atn::Matrix3x4>(entry.mMatrix).GetPreMultiplied(base),
                     ReplayBlend(), HalfToFloat(entry.mAngle), &entry);
     float distance = (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())
@@ -161,7 +161,7 @@ void PlayersFrameBuffer::AddChara(CharaTask* chara, const atn::Matrix3x4& invers
         entry.mChara = chara;
         entry.mLodNo = model.GetLodNo();
         entry.mArmsNo = chara->mArmsNo;
-        entry.mMotionNum = model.mActiveSetNum;
+        entry.mMotionNum = model.GetActiveSetNum();
         entry.mMatrix = inverse * model.mPose.mMtx;
         entry.SetMotions(model);
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
@@ -272,7 +272,7 @@ void ReplayFrame::AddChara(CharaTask* chara, const atn::Matrix3x4& inverse) {
         entry.mChara = chara;
         entry.mLodNo = model.GetLodNo();
         entry.mArmsNo = chara->mArmsNo;
-        entry.mMotionNum = model.mActiveSetNum;
+        entry.mMotionNum = model.GetActiveSetNum();
         entry.mMatrix = inverse * model.mPose.mMtx;
         entry.SetMotions(model);
         atn::MotionBuffer* buffer = &model.mMotionBuffers[0];
@@ -473,7 +473,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
             ReplayChara& entry = current.mCharas[i];
             atn::Model& model = *entry.mChara->GetModel();
             model.SetLodNo(entry.mLodNo);
-            model.mActiveSetNum = entry.mMotionNum;
+            model.SetActiveSetNum(entry.mMotionNum);
             SetRecordedPose(&model, entry.mMotions, 4,
                             static_cast<atn::Matrix3x4>(entry.mMatrix).GetPreMultiplied(current.mMatrix), ReplayBlend(),
                             HalfToFloat(entry.mAngle), &entry);
@@ -527,7 +527,7 @@ void ReplayBuffer::SetFrameModels(int frame) {
                 }
             }
             model.SetLodNo(entry.mLodNo);
-            model.mActiveSetNum = entry.mMotionNum;
+            model.SetActiveSetNum(entry.mMotionNum);
             SetRecordedPose(&model, entry.mMotions, 4, matrix, blend, angle, &entry);
             float distance =
                 (atn::RenderManager::instance_->mCamera.GetPosition() - model.mPose.mMtx.GetTranslation())

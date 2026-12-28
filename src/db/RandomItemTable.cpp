@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "MemoryTag.h"
+#include "Random.h"
 #include "atn/Csv.h"
 #include "atn/Loader.h"
 #include "atn/StringUtil.h"
@@ -249,7 +250,7 @@ int DrawMerchantItem(const MerchantItemTable* table, int* itemId, int* num, int*
     if (total <= 0.0f) {
         return 0;
     }
-    float value = total * (rand() % 1001 / 1000.0f);
+    float value = total * RANDOM_RATE();
     for (int i = 0; i < NUM_MERCHANT_ITEMS; i++) {
         if (table->mItemIds[i] <= 0) {
             break;

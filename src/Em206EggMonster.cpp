@@ -214,7 +214,7 @@ void Em206EggMonster::Execute() {
                                                -1, -1, 1.0f);
             }
             if (mModel.GetMotionFrame(0) >= 50.1f && mModel.GetMotionFrame(0) <= 51.0f &&
-                mModel.mMotionSets[0].mMotionNo == 0x145) {
+                mModel.GetMotionNo(0) == 0x145) {
                 isAttack = true;
             }
             break;
@@ -404,8 +404,8 @@ void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
                 mActionTimer = 0;
                 mHitId = BattleTask::instance_->GetHitId();
                 mActionMode = ACTION_MODE_WEAK_POINT;
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 0.5f);
                 mModel.SetMotion(0, 0x37, 0.0f, 0, 0, 0.025f, 1);
                 mWeakPointBroken = 1;
@@ -416,8 +416,8 @@ void Em206EggMonster::Damaged(AttackInfo& info, int unused) {
                 mActionTimer = 0;
                 mHitId = BattleTask::instance_->GetHitId();
                 mActionMode = ACTION_MODE_DAMAGE;
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 0x35, 0.0f, 0, 0, 0.025f, 1);
                 mCanAttack = 1;
@@ -454,8 +454,8 @@ void Em206EggMonster::DamagedSub(AttackInfo& info) {
             mActionTimer = 0;
             mHitId = BattleTask::instance_->GetHitId();
             mActionMode = ACTION_MODE_HALF_HP;
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x33, 0.0f, 0, 0, 0.025f, 1);
             StartWeakPoint();
@@ -533,8 +533,8 @@ void Em206EggMonster::StartWalk() {
     mActionMode = ACTION_MODE_WALK;
     SetControlMode(CONTROL_MODE_ACTION);
     mUnk158C = -1;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     if (mPhase == 2) {
         mModel.SetMotion(0, 0x14A, 0.0f, 1, 0, 0.025f, 1);
@@ -550,8 +550,8 @@ void Em206EggMonster::StartSwing() {
     mActionMode = ACTION_MODE_SWING;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.025f, 1);
     mCanAttack = 0;
@@ -561,8 +561,8 @@ void Em206EggMonster::StartJump() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = ACTION_MODE_JUMP;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 0x14D, 0.0f, 0, 0, 0.025f, 1);
     atn::Vector3 direction = mTarget->GetPosition() - mPosition;
@@ -586,8 +586,8 @@ void Em206EggMonster::StartRun() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = ACTION_MODE_RUN;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14A, 0.0f, 1, 0, 0.025f, 1);
 }
@@ -596,8 +596,8 @@ void Em206EggMonster::StartCall() {
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
     mActionMode = ACTION_MODE_CALL;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.025f, 1);
     mCanAttack = 1;
@@ -868,8 +868,8 @@ void Em206EggMonster::StartThrow() {
     mActionMode = ACTION_MODE_THROW;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_ATTACK;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.025f, 1);
     atn::eff::nbEffGroup(this, 1000);
@@ -888,8 +888,8 @@ void Em206EggMonster::StartDeath() {
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
     mActionMode = ACTION_MODE_DEATH;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.025f, 1);
     mCanAttack = 1;
@@ -1139,7 +1139,7 @@ void Em206EggMonster::UpdateThrownObject() {
             mWebMatrix.Scale(sWebScale);
             mWebMatrix.SetTranslation(atn::Vector3(3.0f, 0.0f, 0.0f));
             atn::Matrix3x4 matrix = *mWebTarget->GetModel()->GetNodeMatrix("spine");
-            PSMTXConcat(matrix.m, mWebMatrix.m, mWebMatrix.m);
+            mWebMatrix.PreMultiply(matrix);
         } else {
             atn::Vector3 rotation = atn::GetRotationFromDirection(mWebMove);
             mWebMatrix.SetIdentity();
@@ -1149,7 +1149,7 @@ void Em206EggMonster::UpdateThrownObject() {
             matrix.SetIdentity();
             matrix.Rotate(rotation);
             matrix.SetTranslation(mWebHitPosition);
-            PSMTXConcat(matrix.m, mWebMatrix.m, mWebMatrix.m);
+            mWebMatrix.PreMultiply(matrix);
         }
     } else {
         atn::Vector3 start = mWebMatrix.GetTranslation();

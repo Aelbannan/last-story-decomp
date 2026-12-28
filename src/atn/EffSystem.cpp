@@ -1262,7 +1262,7 @@ void ApplyOrbit(NB_PTCL* particle) {
             if (0.0f != particle->mOrbitRotation.z) {
                 matrix.PreMultiply(RotMatrix('z', particle->mOrbitRotation.z));
             }
-            PSMTXConcat(particle->mMatrix.m, matrix.m, matrix.m);
+            matrix.PreMultiply(particle->mMatrix);
         } else {
             matrix = particle->mMatrix;
         }

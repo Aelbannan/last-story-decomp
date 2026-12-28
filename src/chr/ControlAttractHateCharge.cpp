@@ -29,8 +29,8 @@ ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBa
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTRACT_HATE;
     atn::Model& model = mOwner->mModel;
     mOwner->ClearAiAction(0, 1, 1, 1);
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
     mTimer = model.GetMotionEndFrame(0);
@@ -96,8 +96,8 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
     : ControlBase(owner), mSkillId(skillId), mApplied(false), mEfpPlayed(false) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_OVERDRIVE;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x17C, 0.0f, 0, 0, 0.1f, 1);
     mOwner->StopMove();

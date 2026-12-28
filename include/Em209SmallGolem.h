@@ -54,8 +54,8 @@ public:
 
     // Inlined everywhere; the names are descriptive.
     void StartMotion(int motionNo, int loop) {
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     }

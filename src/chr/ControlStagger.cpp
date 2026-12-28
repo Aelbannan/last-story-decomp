@@ -91,8 +91,8 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     }
 
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
@@ -139,7 +139,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int inPlace) : ControlBase(owner), mI
     }
     mOwner->ClearChant();
     mOwner->SetGuard(0);
-    model.mActiveSetNum = 1;
+    model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x8E, 0.0f, 0, 1, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);

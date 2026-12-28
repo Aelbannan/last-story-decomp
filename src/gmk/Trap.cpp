@@ -136,23 +136,23 @@ int Trap::ScriptTrigger(ScriptParam* param) {
             mPlayer->StartTrapBat(mDamageRate);
         }
         mModel.SetMotion(0, 0, 0.0f, 0, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mSpeed = 1.0f;
+        mModel.SetMotionSpeed(0, 1.0f);
         break;
     case STATE_CAUGHT:
         mTimer = 30;
         mModel.SetMotion(0, 1, 0.0f, 1, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mSpeed = 1.0f;
+        mModel.SetMotionSpeed(0, 1.0f);
         break;
     case STATE_RELEASE_REQUEST:
         if (mPlayer != 0) {
             mPlayer->ResetControl(0, 0, 0);
         }
         mModel.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mSpeed = 1.0f;
+        mModel.SetMotionSpeed(0, 1.0f);
         break;
     case STATE_RELEASE:
         mModel.SetMotion(0, 2, 0.0f, 0, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mSpeed = 1.0f;
+        mModel.SetMotionSpeed(0, 1.0f);
         break;
     case STATE_END:
         mPlayer = 0;

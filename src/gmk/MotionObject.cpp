@@ -400,7 +400,7 @@ void MotionObject::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     atn::Model* model = GetCurrentModel();
-    if (model != 0 && !model->mMotionSets[0].mLoop && model->mMotionSets[0].mMotion != 0) {
+    if (model != 0 && !model->IsMotionLoop(0) && model->mMotionSets[0].mMotion != 0) {
         model->SetMotionFrame(0, model->GetMotionEndFrame(0));
         if (GetCurrentModel() != 0) {
             UpdateMotion(GetCurrentModel());

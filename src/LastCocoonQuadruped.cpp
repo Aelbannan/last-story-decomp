@@ -84,8 +84,8 @@ inline void LastCocoonQuadruped::ResetAction(int action) {
 }
 
 inline void LastCocoonQuadruped::SetMotion(int motionNo, float frame, int loop) {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, frame, loop, 0, 0.1f, 1);
 }
@@ -761,7 +761,7 @@ void LastCocoonQuadruped::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeCh
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
             atn::Matrix3x4 rotation = atn::RotMatrixZ(mTurnTwist - 0.7f * mLeanTwist);
-            PSMTXConcat(rotation.m, matrix->m, matrix->m);
+            matrix->PreMultiply(rotation);
             matrix->SetTranslation(translation);
         }
     } else if (strcmp(name, "waist") == 0) {
@@ -769,7 +769,7 @@ void LastCocoonQuadruped::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeCh
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
             atn::Matrix3x4 rotation = atn::EulerMatrix(mBodyTurn.y, 0.0f, 0.1f * mBodyTurn.y);
-            PSMTXConcat(rotation.m, matrix->m, matrix->m);
+            matrix->PreMultiply(rotation);
             matrix->SetTranslation(translation);
         }
     } else if (strcmp(name, "spine") == 0) {
@@ -777,7 +777,7 @@ void LastCocoonQuadruped::NodeCallback(atn::Matrix3x4* matrix, const atn::NodeCh
             atn::Vector3 translation = matrix->GetTranslation();
             matrix->ClearTranslation();
             atn::Matrix3x4 rotation = atn::EulerMatrix(0.0f, 0.0f, 0.3f * mBodyTurn.y);
-            PSMTXConcat(rotation.m, matrix->m, matrix->m);
+            matrix->PreMultiply(rotation);
             matrix->SetTranslation(translation);
         }
     }
@@ -1223,8 +1223,8 @@ void LastCocoonQuadruped::StartDeath() {
 
 void LastCocoonQuadruped::StartNormalAttack() {
     ResetAction(ACTION_MODE_NORMAL_ATTACK);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
 }

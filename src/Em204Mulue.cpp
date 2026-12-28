@@ -15,6 +15,7 @@
 #include "GameUI.h"
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "Event/CommonData.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
@@ -28,11 +29,6 @@
 #include "db/CharaParam.h"
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
-
-// 0 to max in 1000 steps.
-static inline float Random(float max) {
-    return max * ((rand() % 1001) / 1000.0f);
-}
 
 static inline void Attack(CharaTask* attacker, const db::Skill* skill, int hitId) {
     BattleTask::instance_->Attack(0, 0, attacker, skill, hitId, 0.0f, 30, -1);
@@ -58,8 +54,8 @@ inline void Em204Mulue::SetCapsuleEnable(int enable) {
 }
 
 inline void Em204Mulue::StartMotion(int motionNo, int loop, float speed) {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }
@@ -1014,9 +1010,9 @@ void Em204Mulue::ShootStings(int aimed, int skipFriends) {
             }
             float angle = (float)M_PI / 6.0f * (mModel.GetMotionFrame(0) - 17.0f);
             atn::Vector3 direction(0.0f, 0.0f, 1.0f);
-            atn::Matrix3x4 matrixY = atn::RotMatrix('y', Random((float)M_PI / 6.0f));
+            atn::Matrix3x4 matrixY = atn::RotMatrix('y', (float)M_PI / 6.0f * RANDOM_RATE());
             direction.Transform(matrixY);
-            atn::Matrix3x4 matrixZ = atn::RotMatrix('z', Random(2.0f * (float)M_PI));
+            atn::Matrix3x4 matrixZ = atn::RotMatrix('z', 2.0f * (float)M_PI * RANDOM_RATE());
             direction.Transform(matrixZ);
             atn::Matrix3x4 matrixAngle = atn::RotMatrix('y', angle);
             direction.Transform(matrixAngle);
@@ -1298,8 +1294,8 @@ void Em204Mulue::StartStagger() {
     atn::eff::nbEffGroup(this, 103);
     atn::EffectManager::instance_->PlayEfp(mSc012Efp, &mModel, atn::Vector3(0.0f, -8.0f, 0.0f),
                                            atn::constant::VEC3_ZERO, 10.0f);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 53, 0.0f, 0, 0, 0.03f, 1);
     mActionState = 0;

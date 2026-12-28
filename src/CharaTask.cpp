@@ -469,7 +469,7 @@ int CharaTask::IsLoading() {
             }
             mModel.SetMotion(0, GetBaseMotions(0), 1.0f, 1, 0, 0.1f, 1);
             if (mWaitOffset > 0) {
-                mModel.SetMotionFrame(0, mWaitOffset * (rand() % 1001 / 1000.0f));
+                mModel.SetMotionFrame(0, mWaitOffset * RANDOM_RATE());
             }
             mModel.UpdateMotion(1);
             mModel.CalcMatrixStack(0);
@@ -3017,12 +3017,6 @@ static inline bool IsSwordType(const CharaTask* chara) {
            chara->mParam->mJobType == CharaParam::JOB_TYPE_ARCHER;
 }
 static inline bool IsPlayerType(int type) { return 0 <= type && type < 7; }
-// Leaves the zero vector alone.
-static inline void SafeNormalize(atn::Vector3& v) {
-    if (!(atn::Abs(v.GetSquareLength()) < FLT_EPSILON)) {
-        v.Normalize();
-    }
-}
 
 // 0x801446F0
 void CharaTask::StopMove() {
@@ -3288,7 +3282,7 @@ void CharaTask::Update() {
     UpdateDissolve();
     if (mSkipBlend) {
         mSkipBlend = 0;
-        mModel.mMotionSets[0].mBlend = 1.0f;
+        mModel.SetMotionBlend(0, 1.0f);
     }
     if (mStatus.CheckCondition(CharaStatus::COND_SHADE)) {
         mModel.mPose.mColor = atn::Color(0.1f, 0.1f, 0.1f, 1.0f);
@@ -5795,10 +5789,6 @@ bool CharaTask::ChangesArmsInHide() const {
 }
 
 // 0x80151448
-static bool IsZero(float value) {
-    return atn::Abs(value) < FLT_EPSILON;
-}
-
 void CharaTask::ApplyDamage(AttackInfo& info) {
     unsigned int flags = info.mFlags;
     unsigned int ignore = info.mIgnoreFlags;
@@ -5857,7 +5847,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
         if ((ignore & AttackInfo::FLAG_GUARDED) != AttackInfo::FLAG_GUARDED && mGuard &&
             (dot > (float)cos(0.5f * Config::Order()->mGuard.mTheta) || mProvoking ||
              (gManager2 != 0 && mType == TYPE_PLAYER)) &&
-            !mStatus.IsDefenseDown() && !IsZero(mStatus.mBaseParam.mPhysicalAvoidRate)) {
+            !mStatus.IsDefenseDown() && !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
             flags |= AttackInfo::FLAG_GUARDED;
         }
         if (BattleTask::instance_ != 0 && BattleTask::instance_->CheckAutoSkill(5, this, this)) {
@@ -5954,7 +5944,7 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
                 direction.Transform(atn::RotMatrixY(mRotation.y));
                 float dot = direction.Dot(info.mDirection);
                 if ((dot > (float)cos(0.5f * config->mGuard.mTheta) || (gManager2 != 0 && mType == TYPE_PLAYER)) &&
-                    !mStatus.IsDefenseDown() && !IsZero(mStatus.mBaseParam.mPhysicalAvoidRate)) {
+                    !mStatus.IsDefenseDown() && !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
                     flags |= AttackInfo::FLAG_GUARDED;
                 }
             }
@@ -6013,7 +6003,8 @@ void CharaTask::ApplyDamage(AttackInfo& info) {
                            !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
                     flags |= AttackInfo::FLAG_GUARDED | AttackInfo::FLAG_MAGIC_GUARD;
                 }
-            } else if (mGuard && !mStatus.IsDefenseDown() && !IsZero(mStatus.mBaseParam.mPhysicalAvoidRate)) {
+            } else if (mGuard && !mStatus.IsDefenseDown() &&
+                       !(atn::Abs(mStatus.mBaseParam.mPhysicalAvoidRate) < FLT_EPSILON)) {
                 flags |= AttackInfo::FLAG_GUARDED;
             }
         }
@@ -8883,8 +8874,8 @@ void CharaTask::StartDragging(CharaTask* chara) {
 // 0x80175A38
 void CharaTask::ReleaseDragged() {
     CharaTask* chara = mDragTarget;
-    chara->mModel.mActiveSetNum = 1;
-    chara->mModel.mMotionSets[0].mWeight = 1.0f;
+    chara->mModel.SetActiveSetNum(1);
+    chara->mModel.SetMotionWeight(0, 1.0f);
     chara->mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     chara->mModel.SetMotionSpeed(0, 1.0f);
     chara->mModel.SetMotionFrame(0, chara->mModel.GetMotionEndFrame(0));
@@ -9211,7 +9202,9 @@ void CharaTask::UpdateSurrounded() {
                 attack = true;
             } else {
                 atn::Vector3 direction = mPosition - chara->mPosition;
-                SafeNormalize(direction);
+                if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
+                    direction.Normalize();
+                }
                 if (direction.Dot(chara->GetDirection()) < -0.5f) {
                     attack = true;
                 }
@@ -9227,7 +9220,9 @@ void CharaTask::UpdateSurrounded() {
         }
         if (attack) {
             atn::Vector3 direction = chara->mPosition - mPosition;
-            SafeNormalize(direction);
+            if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
+                direction.Normalize();
+            }
             float angle = atn::NormalizeAngle(atn::GetRotationFromDirection(direction).y - mRotation.y);
             mSurroundCharas.push_back(SurroundChara(angle, chara));
         }
@@ -10249,7 +10244,9 @@ bool CharaTask::IsEnableKyoro() const {
 // 0x8017BDDC
 void CharaTask::GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const {
     atn::Vector3 direction(shootDirection.x, 0.0f, shootDirection.z);
-    SafeNormalize(direction);
+    if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
+        direction.Normalize();
+    }
     float angle = atn::NormalizeAngle((float)M_PI + atn::GetRotationFromDirection(direction).y);
     positions[3] = mPosition - direction;
     atn::Matrix3x4 matrix0 = atn::RotMatrixY(angle + atn::math::DegreeToRadian(150.0f) -

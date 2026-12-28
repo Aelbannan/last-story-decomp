@@ -139,7 +139,7 @@ ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& p
 
 int ControlGuardMountle::Execute() {
     atn::Model* model = mOwner->GetModel();
-    if (model->mMotionSets[0].mLoop) {
+    if (model->IsMotionLoop(0)) {
         return 1;
     }
     if (model->GetMotionFrame(0) < model->GetMotionEndFrame(0)) {

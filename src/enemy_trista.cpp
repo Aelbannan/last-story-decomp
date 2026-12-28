@@ -7,6 +7,7 @@
 #include "BattleTask.h"
 #include "GameTask.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
@@ -50,8 +51,8 @@ ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(ow
     owner->mCtrlModeSub = CharaTask::CTRL_SUB_ATTRACT_HATE;
     atn::Model& model = mOwner->mModel;
     mOwner->ClearAiAction(0, 1, 1, 1);
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 371, 0.0f, 0, 0, 0.1f, 1);
     mTimer = model.GetMotionEndFrame(0);
@@ -535,14 +536,14 @@ int EnemyTrista::GetOverrideAttackBonus(int kind, const CharaTask* target) const
             if (mShinganActive) {
                 rate = 1.0f;
             }
-            if (rand() % 1001 / 1000.0f < rate) {
+            if (RANDOM_RATE() < rate) {
                 result = 2;
             }
             break;
         }
         case 1: {
             float rate = 0.0f;
-            if (rand() % 1001 / 1000.0f < rate) {
+            if (RANDOM_RATE() < rate) {
                 result = 3;
             }
             break;

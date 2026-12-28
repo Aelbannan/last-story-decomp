@@ -10,6 +10,7 @@
 #include "EnemyManager.h"
 #include "GimmickCommon.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/MatrixUtil.h"
@@ -311,10 +312,10 @@ void Em312DarkServant::UpdateActionMode() {
         UpdateVisible();
         if (mVisible == 0 && atn::EffectManager::instance_->GroupCheck(this, 0) == 0) {
             atn::eff::nbEffGroup(this, 0);
-            float scale = 0.75f + (float)(rand() % 1001) / 1000.0f;
+            float scale = 0.75f + RANDOM_RATE();
             atn::EffectManager::instance_->PlayEfp(
                 mBs007aEfp, &mModel,
-                atn::Vector3(0.0f, -(0.5f * mCollisionHeight * ((float)(rand() % 1001) / 1000.0f)), 0.0f),
+                atn::Vector3(0.0f, -(0.5f * mCollisionHeight * RANDOM_RATE()), 0.0f),
                 atn::constant::VEC3_ZERO, scale);
         }
         if (mActionMode != ACTION_MODE_ATTACK_VERT && mVisible == 0 && mMaster != 0) {
@@ -430,7 +431,7 @@ void Em312DarkServant::UpdateVisible() {
     if (player != 0) {
         visible = player->GetAttractHate();
     }
-    if (!visible && mAttackMotions[2].mMotionNo == mModel.mMotionSets[0].mMotionNo &&
+    if (!visible && mAttackMotions[2].mMotionNo == mModel.GetMotionNo(0) &&
         mModel.GetMotionFrame(0) >= 36.0f) {
         visible = 1;
     }

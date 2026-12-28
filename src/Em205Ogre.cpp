@@ -438,7 +438,7 @@ void Em205Ogre::UpdateAction() {
                     if (mModel.GetMotionFrame(0) >= 27.0f) {
                         mAction.mState++;
                     }
-                } else if (!mModel.mMotionSets[0].mLoop) {
+                } else if (!mModel.IsMotionLoop(0)) {
                     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                         mAction.mIsEnd = 1;
                     }

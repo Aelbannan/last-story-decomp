@@ -11,6 +11,7 @@
 #include "GameUIInline.h"
 #include "MemoryTag.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "SetConfig.h"
 #include "atn/MathConstant.h"
 #include "atn/D2A_Task.h"
@@ -898,7 +899,7 @@ void PopupTask::PushPopup(PopupText& param) {
             }
             float step = 0.5f * (float)M_PI;
             atn::Vector3 offset(-20.0f, 0.0f, 0.0f);
-            offset.Transform(atn::RotMatrixZ(angle + step * (rand() % 1001 / 1000.0f)));
+            offset.Transform(atn::RotMatrixZ(angle + step * RANDOM_RATE()));
             angle += step;
             param.mScreenOfs = offset;
         }

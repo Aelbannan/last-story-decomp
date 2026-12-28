@@ -53,8 +53,8 @@ inline void Em403WarLion::ResetAction(int action) {
 }
 
 inline void Em403WarLion::SetMotion(int motionNo, float frame, int loop, int force) {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
 }
@@ -74,8 +74,8 @@ inline void Em403WarLion::StartHold() {
 
 inline void Em403WarLion::StartHoldEnd(float speed) {
     ResetAction(ACTION_MODE_HOLD_END);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x148, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, speed);
 }
@@ -364,8 +364,8 @@ void Em403WarLion::DamagedSub(AttackInfo& info) {
          (info.mAttacker != 0 && info.mAttacker->mStatus.FindWeaponSP(24) != 0))) {
         ResetAction(ACTION_MODE_DIZZY);
         mStatus.ClearCondition(CharaStatus::COND_DIZZY);
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 0.2f);
         mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
         mDizzyHitCount = 0;
@@ -608,8 +608,8 @@ void Em403WarLion::ControlMotion() {
         runSpeed = 0.1f * (speed / run - 1.0f) + 1.0f;
     }
     if ((atn::RenderManager::instance_->mCamera.GetPosition() - mPosition).GetSquareLength() > 250.0f * 250.0f) {
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         if (blend < 0.5f) {
             mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.0f);
@@ -621,7 +621,7 @@ void Em403WarLion::ControlMotion() {
             mModel.SetMotionSpeed(0, runSpeed);
         }
     } else {
-        mModel.mActiveSetNum = 3;
+        mModel.SetActiveSetNum(3);
         float idleWeight = 1.0f - blend;
         if (idleWeight < 0.0f) {
             idleWeight = 0.0f;
@@ -629,7 +629,7 @@ void Em403WarLion::ControlMotion() {
             idleWeight = 1.0f;
         }
         mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-        mModel.mMotionSets[0].mWeight = idleWeight;
+        mModel.SetMotionWeight(0, idleWeight);
         mModel.SetMotionSpeed(0, 1.0f);
         float walkWeight = 1.0f - fabsf(1.0f - blend);
         if (walkWeight < 0.0f) {
@@ -639,7 +639,7 @@ void Em403WarLion::ControlMotion() {
         }
         mModel.SetMotion(1, mBaseMotions[1], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(1, walkSpeed);
-        mModel.mMotionSets[1].mWeight = walkWeight;
+        mModel.SetMotionWeight(1, walkWeight);
         float runWeight = blend - 1.0f;
         if (runWeight < 0.0f) {
             runWeight = 0.0f;
@@ -648,7 +648,7 @@ void Em403WarLion::ControlMotion() {
         }
         mModel.SetMotion(2, mBaseMotions[3], 0.0f, 1, 0, 0.1f, 1);
         mModel.SetMotionSpeed(2, runSpeed);
-        mModel.mMotionSets[2].mWeight = runWeight;
+        mModel.SetMotionWeight(2, runWeight);
     }
 }
 
@@ -864,8 +864,8 @@ int Em403WarLion::FindGround(atn::ColliResult* entry, const atn::Vector3& positi
 
 void Em403WarLion::StartNormalAttack(int fast) {
     ResetAction(ACTION_MODE_NORMAL_ATTACK);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x156, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, fast != 0 ? 2.0f : 1.0f);
 }
@@ -890,8 +890,8 @@ void Em403WarLion::StartExplosion() {
 
 void Em403WarLion::StartEscape() {
     ResetAction(ACTION_MODE_ESCAPE);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.5f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
     PlayDiveEffect();
@@ -913,16 +913,16 @@ void Em403WarLion::StartJumpEnd() {
 
 void Em403WarLion::StartRush() {
     ResetAction(ACTION_MODE_RUSH);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.5f);
 }
 
 void Em403WarLion::StartLeap() {
     ResetAction(ACTION_MODE_LEAP);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.5f);
     mLeapStart = mPosition;
@@ -1074,8 +1074,8 @@ void Em403WarLion::UpdateEscape() {
             GameTask::instance_->SetLocalFlag(90, 1);
         }
         ResetAction(ACTION_MODE_ESCAPE_END);
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotion(0, 0x140, 1.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 2.0f);
         atn::ColliResult entry;
@@ -1129,8 +1129,8 @@ void Em403WarLion::UpdateJumpEnd() {
 void Em403WarLion::UpdateRush() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 20.0f) {
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.5f);
             mModel.SetMotion(0, 0x20, 0.0f, 1, 1, 0.1f, 1);
             mRotation = mGoalRotation;

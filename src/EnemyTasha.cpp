@@ -22,16 +22,6 @@
 #include "db/Skill.h"
 #include "gs/NpcSetPoint.h"
 
-static inline float LerpAngle(float from, float to, float rate) {
-    float difference = to - from;
-    if (difference > (float)M_PI) {
-        return rate * (difference - 2 * (float)M_PI) + from;
-    } else if (difference < -(float)M_PI) {
-        return rate * (2 * (float)M_PI + difference) + from;
-    }
-    return rate * difference + from;
-}
-
 EnemyTasha::EnemyTasha(atn::Task* parent, const gs::NpcSetPoint* point)
     : SpecialEnemyBase(parent, point),
       mPhase(0),
@@ -254,7 +244,7 @@ void EnemyTasha::Execute() {
             if (mLastSetMode == 14) {
                 atn::EffectManager::instance_->GroupClear(this, 5, 1);
             }
-            if (mModel.mMotionSets[0].mMotionNo == 70) {
+            if (mModel.GetMotionNo(0) == 70) {
                 mTurnsAtGetUp = true;
             }
         }
@@ -423,7 +413,7 @@ bool EnemyTasha::TurnToTarget(float rate, float limit) {
         }
         float target = atn::GetRotationFromDirection(direction).y;
         float current = mRotation.y;
-        float angle = LerpAngle(current, target, rate);
+        float angle = atn::LerpAngle(current, target, rate);
         float step = atn::NormalizeAngle(angle - mRotation.y);
         mRotation.y = angle;
         atn::NormalizeAngle(mRotation.y);
@@ -813,8 +803,8 @@ void EnemyTasha::UpdateAction() {
             case 0:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 10.0f) {
                     mAction.mState++;
-                    mModel.mActiveSetNum = 1;
-                    mModel.mMotionSets[0].mWeight = 1.0f;
+                    mModel.SetActiveSetNum(1);
+                    mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 342, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mAction.mState == 0 && mModel.GetMotionFrame(0) >= 9.0f &&
@@ -825,8 +815,8 @@ void EnemyTasha::UpdateAction() {
             case 1:
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0) - 5.0f) {
                     mAction.mState++;
-                    mModel.mActiveSetNum = 1;
-                    mModel.mMotionSets[0].mWeight = 1.0f;
+                    mModel.SetActiveSetNum(1);
+                    mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 346, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mAction.mState == 1 && mModel.GetMotionFrame(0) >= 9.0f &&
@@ -862,8 +852,8 @@ void EnemyTasha::UpdateAction() {
                     if (mHitCount != 0) {
                         SetEventFlag(mProvokeNotifyFlag, 1);
                         mAttackChanceTimer = mAttackChanceFrame;
-                        mModel.mActiveSetNum = 1;
-                        mModel.mMotionSets[0].mWeight = 1.0f;
+                        mModel.SetActiveSetNum(1);
+                        mModel.SetMotionWeight(0, 1.0f);
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
                     }
@@ -883,7 +873,7 @@ void EnemyTasha::UpdateAction() {
                     mAction.mIsEnd = 1;
                     mAttackChanceTimer = 0;
                 }
-                if (mModel.mMotionSets[0].mMotionNo == 325 && mModel.GetMotionFrame(0) >= 24.0f &&
+                if (mModel.GetMotionNo(0) == 325 && mModel.GetMotionFrame(0) >= 24.0f &&
                     mModel.GetMotionFrame(0) <= 25.0f) {
                     mModel.SetMotionSpeed(0, 0.6f);
                 }
@@ -891,8 +881,8 @@ void EnemyTasha::UpdateAction() {
             break;
         case ACTION_MODE_CHANGE_STANCE:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 372, 0.0f, 1, 0, 0.1f, 1);
             }
@@ -930,8 +920,8 @@ void EnemyTasha::UpdateAction() {
                 if (frame > mModel.GetMotionEndFrame(0)) {
                     mPosition = mWarpPosition;
                     mModel.ClearMotion(0, 0.0f);
-                    mModel.mActiveSetNum = 1;
-                    mModel.mMotionSets[0].mWeight = 1.0f;
+                    mModel.SetActiveSetNum(1);
+                    mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 2.0f);
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
                     mAction.mState++;
@@ -949,8 +939,8 @@ void EnemyTasha::UpdateAction() {
             if (mAction.mState == 0) {
                 if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
                     mAction.mState++;
-                    mModel.mActiveSetNum = 1;
-                    mModel.mMotionSets[0].mWeight = 1.0f;
+                    mModel.SetActiveSetNum(1);
+                    mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 2.0f);
                     mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
                 } else if (mModel.GetMotionFrame(0) >= 22.0f) {
@@ -1020,8 +1010,8 @@ bool EnemyTasha::IsNextEventHP() {
 }
 
 void EnemyTasha::StartMotion(int motionNo, int loop, float speed) {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
 }

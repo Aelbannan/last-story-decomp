@@ -47,7 +47,7 @@ void LoadModel::Setup() {
             matrix.SetIdentity();
             CalcNodeMatrices(&param, &matrix);
             for (unsigned int i = 0; i < mInverseBind.size(); i++) {
-                PSMTXInverse(mInverseBind[i].m, mInverseBind[i].m);
+                mInverseBind[i].Invert();
             }
 
             int count = 0;

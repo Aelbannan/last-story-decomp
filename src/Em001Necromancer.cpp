@@ -39,8 +39,8 @@ inline void Em001Necromancer::ChangeAction(int action) {
 }
 
 inline void Em001Necromancer::StartMotion(int motionNo, int loop, float blend) {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, motionNo, 0.0f, loop, 0, blend, 1);
 }
@@ -51,8 +51,8 @@ inline void Em001Necromancer::StartDead() {
     ClearAiAction(0, 1, 1, 1);
     ClearChant();
     mActionMode = ACTION_MODE_DEAD;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     if (mNecroType == 2) {
         SetDead();
@@ -509,8 +509,8 @@ void Em001Necromancer::StartSkillAction(int skillNo) {
     mMagicSkillIndex = skillNo;
     mSkill = mMagicSkill[mMagicSkillIndex];
     mRiseStartPosition = mPosition;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 102, 0.0f, 1, 0, 0.1f, 1);
     mChantFrame = 0.0f;

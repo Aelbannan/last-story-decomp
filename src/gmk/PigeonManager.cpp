@@ -9,6 +9,7 @@
 #include "MemoryTag.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "Random.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/MatrixUtil.h"
@@ -118,9 +119,9 @@ void PigeonManager::Unit::Update() {
 void PigeonManager::Unit::PlaceRandom() {
     mState = STATE_WAIT;
     float range = sqrt(mArea.mRadius * mArea.mRadius / 2.0f);
-    mPosition.x = mArea.mCenter.x + (2.0f * range * (rand() % 1001 / 1000.0f) - range);
+    mPosition.x = mArea.mCenter.x + (2.0f * range * RANDOM_RATE() - range);
     mPosition.y = mArea.mCenter.y;
-    mPosition.z = mArea.mCenter.z + (2.0f * range * (rand() % 1001 / 1000.0f) - range);
+    mPosition.z = mArea.mCenter.z + (2.0f * range * RANDOM_RATE() - range);
     mRotation.y = atn::math::DegreeToRadian(rand() % 360);
     UpdateDirection();
     mDirection.Normalize();

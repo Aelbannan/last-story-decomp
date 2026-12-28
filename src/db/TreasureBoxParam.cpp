@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "MemoryTag.h"
+#include "Random.h"
 #include "MP/Manager2.h"
 #include "atn/Csv.h"
 #include "atn/Loader.h"
@@ -207,7 +208,7 @@ int db::TreasureBoxParam::CalcPatternIndex(unsigned int flags) const {
         if ((flags & db::TreasureBoxParam::FLAG_ALWAYS) != db::TreasureBoxParam::FLAG_ALWAYS && total < 100.0f) {
             total = 100.0f;
         }
-        float value = (int)(100.0f * (total * (rand() % 1001 / 1000.0f))) / 100.0f;
+        float value = (int)(100.0f * (total * RANDOM_RATE())) / 100.0f;
         for (unsigned int i = 0; i < mItemNum; i++) {
             const db::TBItem& item = GetItem(i);
             float rate;

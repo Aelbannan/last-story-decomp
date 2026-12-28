@@ -71,8 +71,8 @@ ControlCharge::ControlCharge(CharaTask* owner, int startsCharged, const atn::Vec
         }
         mHasGoal = 0;
     }
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x173, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     atn::ColliResult entry;
@@ -406,8 +406,8 @@ ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& p
     : ControlChargeAttackBase(owner, position, 20.0f, adjustGoal) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE_ATTACK);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x15D, 0.0f, 0, 0, 0.1f, 1);
     if (gManager2 == 0) {
         mStartPosition.y += 9.0f * MIN(1.0f, (mGoalPosition - mStartPosition).GetLengthXZ() / 20.0f);
@@ -455,8 +455,8 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
     : ControlChargeAttackBase(owner, position, height > 20.0f ? 50.0f : 20.0f, 0), mJumpHeight(height) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE_ATTACK);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x1D2, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 0.5f);
     model.SetMotionFrame(0, 12.0f);
@@ -559,8 +559,8 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
     : ControlChargeAttackBase(owner, position, 77.0f, 0), mUnk2C(height) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_CHARGE_ATTACK);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x179, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotionFrame(0, 0.0f);
@@ -662,8 +662,8 @@ ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
     if (mOwner->GetHide() != 0) {
         mOwner->EndHide();
     }
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x14A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk0C = mOwner->mTurnRate;

@@ -20,8 +20,8 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
         mOwner->EndHide();
     }
     mOwner->mGuard = 0;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x61, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mUnk14 = mOwner->mRotation;
@@ -100,8 +100,8 @@ ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x61, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -133,8 +133,8 @@ ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
     CharaTask* chara = mOwner;
     mTimer = 0x1E;
     atn::Model& model = chara->mModel;
-    chara->mModel.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    chara->mModel.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, mOwner->mBaseMotions[4], 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -146,8 +146,8 @@ ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SWAP_POS;
     CharaTask* chara = mOwner;
     atn::Model& model = chara->mModel;
-    chara->mModel.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    chara->mModel.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x62, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
@@ -210,8 +210,8 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 0.5f);
     mStartPosition = mOwner->mPosition;
@@ -263,8 +263,8 @@ ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const a
     if (mOwner->mHide) {
         mOwner->EndHide();
     }
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (BattleTask::instance_ != 0) {

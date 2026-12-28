@@ -221,8 +221,8 @@ void Em101LittleZesyaSecond::Execute() {
                         ResetAction();
                         mActionMode = ACTION_MODE_WARP_SLASH;
                         SetControlMode(CONTROL_MODE_ACTION);
-                        mModel.mActiveSetNum = 1;
-                        mModel.mMotionSets[0].mWeight = 1.0f;
+                        mModel.SetActiveSetNum(1);
+                        mModel.SetMotionWeight(0, 1.0f);
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x142, 1.0f, 0, 0, 0.1f, 1);
                         mModel.SetMotionFrame(0, 0.0f);
@@ -234,8 +234,8 @@ void Em101LittleZesyaSecond::Execute() {
                         ResetAction();
                         mActionMode = ACTION_MODE_APPEAR;
                         SetControlMode(CONTROL_MODE_ACTION);
-                        mModel.mActiveSetNum = 1;
-                        mModel.mMotionSets[0].mWeight = 1.0f;
+                        mModel.SetActiveSetNum(1);
+                        mModel.SetMotionWeight(0, 1.0f);
                         mModel.SetMotionSpeed(0, 1.0f);
                         mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
                         GetAppearPosition(mWarpPosition, mWarpRotationY);
@@ -340,8 +340,8 @@ void Em101LittleZesyaSecond::SelectAction() {
         ResetAction();
         mActionMode = ACTION_MODE_WARP;
         SetControlMode(CONTROL_MODE_ACTION);
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
         PlayEfp(mBs007aEfp, 0x65);
@@ -364,8 +364,8 @@ void Em101LittleZesyaSecond::SelectAction() {
                 ResetAction();
                 mActionMode = ACTION_MODE_LIGHT_SWORD;
                 SetControlMode(CONTROL_MODE_ACTION);
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotion(0, 0x13F, 0.0f, 0, 0, 0.1f, 1);
                 mModel.SetMotionSpeed(0, 2.0f);
                 PlayEfp(mSc019aEfp, 0x66);
@@ -382,16 +382,16 @@ void Em101LittleZesyaSecond::SelectAction() {
             ResetAction();
             mActionMode = ACTION_MODE_DASH;
             SetControlMode(CONTROL_MODE_ACTION);
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 0.6f);
             mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.1f, 1);
         } else {
             ResetAction();
             mActionMode = ACTION_MODE_WARP;
             SetControlMode(CONTROL_MODE_ACTION);
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 0x1C4, 0.0f, 1, 0, 0.1f, 1);
             PlayEfp(mBs007aEfp, 0x65);
@@ -521,8 +521,8 @@ void Em101LittleZesyaSecond::StartDefeat() {
     ResetAction();
     mActionMode = ACTION_MODE_DEAD;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
 }

@@ -92,7 +92,7 @@ void SpecialEnemyBase::Damaged(AttackInfo& info, int unused) {
 void SpecialEnemyBase::UpdateDead() {
     if (!mInactive) {
         if ((mCtrlMode == CONTROL_MODE_AI && mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) &&
-             !mModel.mMotionSets[0].mLoop) ||
+             !mModel.IsMotionLoop(0)) ||
             (mCtrlMode == CONTROL_MODE_PROGRAM && !IsControlEnd())) {
             UpdateAction();
             mReviveTime = 0;
@@ -277,8 +277,8 @@ bool SpecialEnemyBase::ShowTargetPoint(const TargetPoint& point) {
 
 void SpecialEnemyBase::PlayMotion(int motionNo, float speed, float frame, int loop, int force) {
     mModel.SetMotionSpeed(0, speed);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, motionNo, frame, loop, force, 0.1f, 1);
 }
 

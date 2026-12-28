@@ -327,8 +327,8 @@ void Em002_01BlackSkelton::StartAppearBefore(PlayerTask* chara, GimmickCommon* g
     Update();
     gmk::ScriptParam param(gmk::Coffin::STATE_OPEN_START);
     mCoffin->ScriptTrigger(&param);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 43, 1.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     atn::EffectManager::instance_->PlayEfp(mUc023Efp, &mModel, 1.0f);
@@ -351,8 +351,8 @@ void Em002_01BlackSkelton::StartVanish(int damaged) {
             mDraggedPlayers.push_back(mDragTargetPlayer);
         }
     }
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     gmk::ScriptParam param(gmk::Coffin::STATE_OPEN_REQUEST);

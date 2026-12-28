@@ -8,6 +8,7 @@
 #include "MemoryTag.h"
 #include "NpcManager.h"
 #include "NpcTask.h"
+#include "Random.h"
 #include "atn/ColliBase.h"
 #include "atn/Color.h"
 #include "atn/DrawHelper.h"
@@ -221,7 +222,7 @@ void CrowdManager::AddNpc() {
         mTypeNums[typeNo]++;
         mNpcNum++;
 
-        float angle = (float)(rand() % 1001) / 1000.0f * (2.0f * (float)M_PI) - (float)M_PI;
+        float angle = RANDOM_RATE() * (2.0f * (float)M_PI) - (float)M_PI;
         npc->mRotation = atn::Vector3(0.0f, angle, 0.0f);
 
         atn::Vector3 pos = person->mPosition;

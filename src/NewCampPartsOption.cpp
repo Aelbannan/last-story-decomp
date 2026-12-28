@@ -509,7 +509,7 @@ void NewCampPartsOption::Draw() {
         atn::D2ARect rect;
         char name[0x40];
         atn::Matrix3x4 matrix(*mParts[PART_PAGE].FindModel()->GetNodeMatrix("reference"));
-        PSMTXConcat(mParts[PART_PAGE].FindLocatorInstance()->mMtx.m, matrix.m, matrix.m);
+        matrix.PreMultiply(mParts[PART_PAGE].FindLocatorInstance()->mMtx);
         sprintf(name, "cursor_point");
         rect = mPages[mPage].mAnime->GetModel()->GetRect(name);
         PlaceCursor(0, 0, &mParts[PART_PAGE], &rect, mOptionState != STATE_PAGE);

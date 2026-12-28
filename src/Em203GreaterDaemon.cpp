@@ -1003,7 +1003,7 @@ void Em203GreaterDaemon::UpdateAbsorb() {
             mAbsorbCount++;
         }
     }
-    if (mModel.mMotionSets[0].mMotionNo == 0x13F) {
+    if (mModel.GetMotionNo(0) == 0x13F) {
         end = false;
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetActiveSetNum(1);

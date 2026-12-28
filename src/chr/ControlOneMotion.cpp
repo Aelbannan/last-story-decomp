@@ -10,8 +10,8 @@ ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int loop, int
     : ControlBase(owner), mLoop(loop), mLoopTime(0), mTime(0) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ONE_MOTION;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (startFrame >= 0.0f) {
@@ -46,8 +46,8 @@ ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, c
     : ControlBase(owner), mTargetMatrix(target) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ONE_MOTION;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, motionNo, 0.0f, loop, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.ClearMotion(3, 0.0f);
@@ -72,7 +72,7 @@ int ControlOneMotionTarget::Execute() {
     }
     rot.y += angle;
     mOwner->SetRotation(rot);
-    if (!model.mMotionSets[0].mLoop && model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
+    if (!model.IsMotionLoop(0) && model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
     }
     return 0;
@@ -82,8 +82,8 @@ ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int mot
     : ControlBase(owner), mMove(offset) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_ONE_MOTION;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, motionNo, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.ClearMotion(3, 0.0f);

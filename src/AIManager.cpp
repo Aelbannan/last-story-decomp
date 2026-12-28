@@ -16,6 +16,7 @@
 #include "NpcTask.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "Random.h"
 #include "SkillEffectManager.h"
 #include "TacView.h"
 #include "TeamAIManager.h"
@@ -576,7 +577,7 @@ void AIManager::StartScene() {
 inline void WarpToPoint(CharaTask* chara, const atn::Vector3& point) {
     atn::Vector3 position = point;
     atn::Vector3 rotation = chara->mRotation;
-    rotation.y = 2.0f * 3.14159265f * ((rand() % 1001) / 1000.0f) - 3.14159265f;
+    rotation.y = 2.0f * 3.14159265f * RANDOM_RATE() - 3.14159265f;
     chara->mPosition = position;
     chara->mRotation = rotation;
 }

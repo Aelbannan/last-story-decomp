@@ -110,8 +110,8 @@ void Em002_02SkeltonKing::UpdateApproachEnemy() {
         if (diff.GetSquareLength() < 1225.0f) {
             mActionMode = ACTION_MODE_THROW_ENEMY;
             mModel.SetMotion(0, 108, 0.0f, 0, 0, 0.1f, 1);
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
         } else {
             mApproachTimer++;
@@ -128,7 +128,7 @@ void Em002_02SkeltonKing::UpdateApproachEnemy() {
 }
 
 void Em002_02SkeltonKing::UpdateThrowEnemy() {
-    if (mModel.mMotionSets[0].mMotionNo == 108) {
+    if (mModel.GetMotionNo(0) == 108) {
         if (mThrowEnemy == 0) {
             mActionMode = ACTION_MODE_NORMAL;
             ResetControl(0, 0, 0);
@@ -148,7 +148,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 111, 0.0f, 0, 0, 0.1f, 1);
         }
-    } else if (mModel.mMotionSets[0].mMotionNo == 111) {
+    } else if (mModel.GetMotionNo(0) == 111) {
         if (mAIData.mTarget != 0) {
             atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
             direction.y = 0.0f;
@@ -157,7 +157,7 @@ void Em002_02SkeltonKing::UpdateThrowEnemy() {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.SetMotion(0, 112, 0.0f, 0, 0, 0.1f, 1);
         }
-    } else if (mModel.mMotionSets[0].mMotionNo == 112) {
+    } else if (mModel.GetMotionNo(0) == 112) {
         if (mModel.GetMotionFrame(0) >= 10.0f && mThrowEnemy != 0) {
             atn::Vector3 target =
                 mAIData.mTarget != 0 ? mAIData.mTarget->mPosition : mPosition + GetDirection() * 10.0f;

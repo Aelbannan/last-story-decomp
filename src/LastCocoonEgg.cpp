@@ -48,8 +48,8 @@ inline void LastCocoonEgg::EndAction() {
 }
 
 inline void LastCocoonEgg::SetCatchMotion(int motionNo, float frame, int loop, float speed) {
-    mIvyModel.mActiveSetNum = 1;
-    mIvyModel.mMotionSets[0].mWeight = 1.0f;
+    mIvyModel.SetActiveSetNum(1);
+    mIvyModel.SetMotionWeight(0, 1.0f);
     mIvyModel.SetMotionSpeed(0, speed);
     mIvyModel.SetMotion(0, motionNo, frame, loop, 1, 0.1f, 1);
 }

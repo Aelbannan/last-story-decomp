@@ -98,8 +98,8 @@ int ControlStickByQuark::Execute() {
 void ControlStickByQuark::StartStrike() {
     mStruck = true;
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x217, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotionFrame(0, 28.0f);
@@ -136,8 +136,8 @@ ControlThrust::ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 o
     GameTask::instance_->GetCamera().KeepView();
     mApproachMove = atn::Vector3(position - mOwner->mPosition) / 24.0f;
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x20B, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
@@ -242,8 +242,8 @@ ControlThrustForCrab::ControlThrustForCrab(CharaTask* owner, CharaTask* target) 
     rotation.y = atn::GetRotationFromDirection(position - mOwner->GetPosition()).y;
     mOwner->SetRotation(rotation);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x20E, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.5f);
     if (GameVoice::instance_ != 0 && rand() % 2 == 0) {
@@ -295,8 +295,8 @@ ControlThrustForKraken::ControlThrustForKraken(CharaTask* owner, Em302Kraken* ta
     mStartDirection = direction;
     mEndDirection = direction;
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x20D, 1.0f, 0, 1, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotionFrame(0, 23.0f);
@@ -348,8 +348,8 @@ ControlThrustForQuarkStand::ControlThrustForQuarkStand(CharaTask* owner, CharaTa
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THRUST_FOR_QUARK_STAND);
     atn::Model& model = *mOwner->GetModel();
     int motion = mKind == 2 ? MOTION_THRUST_QUARK_FAR : MOTION_THRUST_QUARK;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, motion, 1.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mStartPosition = mOwner->mPosition;
@@ -436,8 +436,8 @@ ControlThrustForGhoul::ControlThrustForGhoul(CharaTask* owner, CharaTask* target
     mStartPosition = mOwner->mPosition;
     mGoalPosition = mTarget->mPosition;
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x20A, 1.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     atn::Vector3 direction(mGoalPosition - mStartPosition);
@@ -538,8 +538,8 @@ ControlThrustForCocoon::ControlThrustForCocoon(CharaTask* owner, CharaTask* targ
     mOwner->StoreActionMode(CharaTask::ACTION_MODE_NORMAL);
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THRUST_FOR_COCOON);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x212, 0.0f, 0, 1, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mGoalAngle = atn::NormalizeAngle(PI + target->mRotation.y);
@@ -593,8 +593,8 @@ ControlAbsorbed::ControlAbsorbed(CharaTask* owner) : ControlBase(owner) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_ABSORBED);
     mOwner->ClearChant();
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x20C, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -614,8 +614,8 @@ int ControlStickSwordSp::Execute() {
     switch (mStep) {
         case 0:
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-                model.mActiveSetNum = 1;
-                model.mMotionSets[0].mWeight = 1.0f;
+                model.SetActiveSetNum(1);
+                model.SetMotionWeight(0, 1.0f);
                 model.SetMotion(0, 0x211, 0.0f, 0, 0, 0.1f, 1);
                 model.SetMotionSpeed(0, 1.0f);
                 BulletParam param(mBullet->GetParam());
@@ -708,8 +708,8 @@ ControlMatHoldPre::ControlMatHoldPre(CharaTask* owner, CharaTask* holder) : Cont
         mOwner->EndHide();
     }
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, mHolder->mModel.GetMotionSpeed(0));
     model.SetMotion(0, 0x21C, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -744,8 +744,8 @@ ControlMatHold::ControlMatHold(CharaTask* owner, atn::Matrix3x4* node)
     }
     atn::Model& model = *mOwner->GetModel();
     mOwner->mAttachMatrix = mAttachMatrix;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x21D, 0.0f, 1, 0, 0.1f, 1);
 }
@@ -794,8 +794,8 @@ ControlMatHoldRelease::ControlMatHoldRelease(CharaTask* owner) : ControlBase(own
     }
     mOwner->mAttachMatrix = 0;
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x1DE, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -821,8 +821,8 @@ ControlMatHoldDamage::ControlMatHoldDamage(CharaTask* owner) : ControlBase(owner
     }
     mOwner->mAttachMatrix = 0;
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x21E, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -876,8 +876,8 @@ ControlThrown::ControlThrown(CharaTask* owner, const atn::Vector3& target, int t
     direction.y = 0.0f;
     mOwner->SetRotation(atn::GetRotationFromDirection(direction));
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     if (mOwner->HasCannonball()) {
         model.SetMotion(0, 0x221, 0.0f, 1, 0, 0.1f, 1);
@@ -923,8 +923,8 @@ int ControlThrown::Execute() {
                 }
             }
             if (mRecover != 0 && model.GetMotionFrame(0) >= 30.0f) {
-                model.mActiveSetNum = 1;
-                model.mMotionSets[0].mWeight = 1.0f;
+                model.SetActiveSetNum(1);
+                model.SetMotionWeight(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
                 model.SetMotion(0, 0x222, 0.0f, 0, 0, 0.1f, 1);
                 mStep = 2;
@@ -932,8 +932,8 @@ int ControlThrown::Execute() {
             break;
         case 2:
             if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-                model.mActiveSetNum = 1;
-                model.mMotionSets[0].mWeight = 1.0f;
+                model.SetActiveSetNum(1);
+                model.SetMotionWeight(0, 1.0f);
                 model.SetMotionSpeed(0, 1.0f);
                 model.SetMotion(0, 0x68, 0.0f, 1, 0, 0.1f, 1);
                 mStep = 3;
@@ -955,8 +955,8 @@ ControlThrownAway::ControlThrownAway(CharaTask* owner, atn::Matrix3x4* matrix, i
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THROWN_AWAY);
     mOwner->mAttachMatrix = mAttachMatrix;
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x224, 0.0f, 1, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -1000,8 +1000,8 @@ ControlThrownAvoid::ControlThrownAvoid(CharaTask* owner, atn::Matrix3x4* node, c
         mOwner->SetPosition(mOwner->GetAttachMatrix()->GetTranslation());
     }
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x223, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -1055,8 +1055,8 @@ ControlCaughtSkelton::ControlCaughtSkelton(CharaTask* owner, CharaTask* holder) 
         mOwner->SetCrouch(0);
     }
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x28, 0.0f, 1, 0, 0.1f, 1);
     mHoldMatrix = mHolder->mModel.GetNodeMatrix("rightwepoint");
@@ -1080,8 +1080,8 @@ ControlThrownSkelton::ControlThrownSkelton(CharaTask* owner, const atn::Vector3&
         mOwner->SetCrouch(0);
     }
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 2, 0.0f, 1, 0, 0.2f, 1);
     mDirection = mTargetPosition - mOwner->GetPosition();
@@ -1118,8 +1118,8 @@ boost::function<void()> ControlThrownSkelton::GetNextFunc() const {
 ControlThrownBreakSkelton::ControlThrownBreakSkelton(CharaTask* owner) : ControlBase(owner) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THROWN);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -1158,8 +1158,8 @@ ControlThreadCatch::ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int
     mOwner->SetPushVelocity(mPushVelocity);
     mOwner->SetRotation(atn::GetRotationFromDirection(mPushVelocity));
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x225, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -1171,8 +1171,8 @@ int ControlThreadCatch::Execute() {
         mOwner->fn_8013CB68(0.0f, atn::GetRotationFromDirection(mPushVelocity), mOwner->mMoveSpeed, 0);
         atn::Model& model = *mOwner->GetModel();
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            model.mActiveSetNum = 1;
-            model.mMotionSets[0].mWeight = 1.0f;
+            model.SetActiveSetNum(1);
+            model.SetMotionWeight(0, 1.0f);
             model.SetMotion(0, 0x32, 0.0f, 1, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
             mStep = 1;
@@ -1208,8 +1208,8 @@ ControlThreadDead::ControlThreadDead(CharaTask* owner, CharaTask* enemy) : Contr
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THREAD_DEAD);
     mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x226, 1.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     if (GameVoice::instance_ != 0) {
@@ -1230,15 +1230,15 @@ void ControlThreadDead::Cancel() { mOwner->mColliCapsule.SetFlags(atn::ColliBase
 ControlThreadRelease::ControlThreadRelease(CharaTask* owner) : ControlBase(owner) {
     atn::Model& model = *mOwner->GetModel();
     if ((mOwner->mStatus.mCondition & CharaStatus::COND_DEAD) == CharaStatus::COND_DEAD) {
-        model.mActiveSetNum = 1;
-        model.mMotionSets[0].mWeight = 1.0f;
+        model.SetActiveSetNum(1);
+        model.SetMotionWeight(0, 1.0f);
         model.SetMotion(0, 0x32, 0.0f, 1, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
         mDead = 1;
     } else {
         mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_THREAD_RELEASE);
-        model.mActiveSetNum = 1;
-        model.mMotionSets[0].mWeight = 1.0f;
+        model.SetActiveSetNum(1);
+        model.SetMotionWeight(0, 1.0f);
         model.SetMotion(0, 0x3C, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
         mDead = 0;
@@ -1271,8 +1271,8 @@ ControlBoundShade::ControlBoundShade(CharaTask* owner, int time, int skillId, in
         mOwner->SetGuard(0);
     }
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x84, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -1282,8 +1282,8 @@ int ControlBoundShade::Execute() {
     if (mStep == 0) {
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             mStep++;
-            model.mActiveSetNum = 1;
-            model.mMotionSets[0].mWeight = 1.0f;
+            model.SetActiveSetNum(1);
+            model.SetMotionWeight(0, 1.0f);
             model.SetMotion(0, 0x1E4, 0.0f, 1, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
         }
@@ -1339,8 +1339,8 @@ ControlAbsorbedHP::ControlAbsorbedHP(CharaTask* owner, CharaTask* attacker, cons
     atn::Vector3 rotation(atn::Vector3(0.0f, PI + mAttacker->mRotation.y, 0.0f));
     mOwner->SetRotation(rotation);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
     model.SetMotion(0, 0x227, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -1353,8 +1353,8 @@ int ControlAbsorbedHP::Execute() {
     }
     if (model.GetMotionNo(0) == 0x227) {
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
-            model.mActiveSetNum = 1;
-            model.mMotionSets[0].mWeight = 1.0f;
+            model.SetActiveSetNum(1);
+            model.SetMotionWeight(0, 1.0f);
             model.SetMotionSpeed(0, 1.0f);
             model.SetMotion(0, 0x228, 0.0f, 1, 0, 0.1f, 1);
         }
@@ -1402,8 +1402,8 @@ boost::function<void()> ControlAbsorbedHP::GetNextFunc() const {
 inline ControlAbsorbedHPReleased::ControlAbsorbedHPReleased(CharaTask* owner) : ControlBase(owner) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_ABSORBED_HP_RELEASED);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x229, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -1430,8 +1430,8 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(CharaTask* owner, const atn::Ve
     }
     mStartDirection = (mGoalPosition - mStartPosition).GetNormalize();
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x3A, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -1447,8 +1447,8 @@ int ControlCliffhangZanGurg::Execute() {
         mOwner->SetRotation(rotation);
         if (model.GetMotionFrame(0) >= 20.0f) {
             mStep = 1;
-            model.mActiveSetNum = 1;
-            model.mMotionSets[0].mWeight = 1.0f;
+            model.SetActiveSetNum(1);
+            model.SetMotionWeight(0, 1.0f);
             model.SetMotion(0, 0x22A, 0.0f, 0, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
         }
@@ -1460,8 +1460,8 @@ int ControlCliffhangZanGurg::Execute() {
         mOwner->SetPosition(mGoalPosition);
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
             mStep = 2;
-            model.mActiveSetNum = 1;
-            model.mMotionSets[0].mWeight = 1.0f;
+            model.SetActiveSetNum(1);
+            model.SetMotionWeight(0, 1.0f);
             model.SetMotion(0, 0x22B, 0.0f, 0, 0, 0.1f, 1);
             model.SetMotionSpeed(0, 1.0f);
         }
@@ -1489,8 +1489,8 @@ ControlEndCliffhangZanGurg::ControlEndCliffhangZanGurg(CharaTask* owner, const a
     mOwner->ClearChant();
     mStartOffset = mOwner->mPosition - mCenter;
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x22C, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -1537,8 +1537,8 @@ ControlStickZanGurgStand::ControlStickZanGurgStand(CharaTask* owner, const atn::
     mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
     mOwner->SetPosition(mPosition);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x22D, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -1580,8 +1580,8 @@ ControlStickZanGurgCliff::ControlStickZanGurgCliff(CharaTask* owner, const atn::
     : ControlBase(owner), mUnk08(position), mDirection(direction) {
     mOwner->SetCtrlModeSub(CharaTask::CTRL_SUB_STICK_ZAN_GURG_CLIFF);
     atn::Model& model = *mOwner->GetModel();
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x22E, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -1590,8 +1590,8 @@ int ControlStickZanGurgCliff::Execute() {
     atn::Model& model = *mOwner->GetModel();
     float frame = model.GetMotionFrame(0);
     if (atn::Abs(frame - 45.0f) < FLT_EPSILON) {
-        model.mActiveSetNum = 1;
-        model.mMotionSets[0].mWeight = 1.0f;
+        model.SetActiveSetNum(1);
+        model.SetMotionWeight(0, 1.0f);
         model.SetMotion(0, 0x22D, 1.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
         model.SetMotionFrame(0, 45.0f);

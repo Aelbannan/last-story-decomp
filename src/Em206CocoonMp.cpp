@@ -85,8 +85,8 @@ inline void Em206CocoonMp::StartDead() {
     ResetAction(ACTION_MODE_DEAD);
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_KNOCKDOWN;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.5f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.025f, 1);
     atn::eff::nbEffGroup(0, 0);
@@ -102,8 +102,8 @@ inline void Em206CocoonMp::StartDead() {
 inline void Em206CocoonMp::StartDamage() {
     ResetAction(ACTION_MODE_DAMAGE);
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x33, 1.0f, 0, 1, 0.025f, 1);
 }
@@ -111,8 +111,8 @@ inline void Em206CocoonMp::StartDamage() {
 inline void Em206CocoonMp::StartDamage2() {
     ResetAction(ACTION_MODE_DAMAGE_2);
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x33, 0.0f, 0, 1, 0.025f, 1);
 }
@@ -120,8 +120,8 @@ inline void Em206CocoonMp::StartDamage2() {
 inline void Em206CocoonMp::StartSwing(atn::Vector3 direction) {
     ResetAction(ACTION_MODE_SWING);
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x156, 0.0f, 0, 1, 0.025f, 1);
     mAttackDirection = direction;
@@ -130,8 +130,8 @@ inline void Em206CocoonMp::StartSwing(atn::Vector3 direction) {
 inline void Em206CocoonMp::StartJumpAttack(atn::Vector3 direction) {
     ResetAction(ACTION_MODE_JUMP_ATTACK);
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x14D, 0.0f, 0, 1, 0.025f, 1);
     mAttackDirection = direction;
@@ -140,16 +140,16 @@ inline void Em206CocoonMp::StartJumpAttack(atn::Vector3 direction) {
 inline void Em206CocoonMp::StartThrow() {
     ResetAction(ACTION_MODE_THROW);
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x13F, 0.0f, 0, 1, 0.025f, 1);
 }
 
 inline void Em206CocoonMp::StartCall() {
     ResetAction(ACTION_MODE_CALL);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x145, 0.0f, 0, 0, 0.025f, 1);
 }
@@ -162,8 +162,8 @@ inline void Em206CocoonMp::ApplyRage() {
 inline void Em206CocoonMp::StartRage() {
     ResetAction(ACTION_MODE_RAGE);
     mIsRaging = 1;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.025f, 1);
     ApplyRage();
@@ -179,11 +179,11 @@ inline void Em206CocoonMp::StartRoll() {
     ResetAction(ACTION_MODE_ROLL);
     mIsRolled = 1;
     mRollTimer = 0;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x165, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, -2.0f);
-    mModel.mMotionSets[0].mFrame = mModel.GetMotionEndFrame(0);
+    mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0));
     if (gManager2 != 0) {
         gManager2->ShowNotice(2);
     }
@@ -192,8 +192,8 @@ inline void Em206CocoonMp::StartRoll() {
 inline void Em206CocoonMp::StartDash() {
     ResetAction(ACTION_MODE_DASH);
     mDashTimer = 0;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x167, 0.0f, 1, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.8f);
     CharaTask* target = mAIData.mTarget;
@@ -210,16 +210,16 @@ inline void Em206CocoonMp::StartDash() {
 inline void Em206CocoonMp::StartTurn() {
     ResetAction(ACTION_MODE_TURN);
     mDashTimer = 0;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x166, 0.0f, 1, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
 }
 
 inline void Em206CocoonMp::StartJump() {
     ResetAction(ACTION_MODE_JUMP);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x168, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     mMoveStart = mPosition;
@@ -230,8 +230,8 @@ inline void Em206CocoonMp::StartRollEnd() {
     ResetAction(ACTION_MODE_ROLL_END);
     mIsRolled = 0;
     mRollTimer = 0;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x165, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 1.0f);
     if (gManager2 != 0) {
@@ -613,13 +613,13 @@ void Em206CocoonMp::ControlMotion() {
         return;
     }
     if (mIsTurnSmall != 0) {
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.5f);
         mModel.SetMotion(0, 0x14, 0.0f, 1, 0, 0.025f, 1);
     } else {
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.5f);
         mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.025f, 1);
     }
@@ -888,7 +888,7 @@ void Em206CocoonMp::UpdateCall() {
 }
 
 void Em206CocoonMp::UpdateRoll() {
-    if (mModel.mMotionSets[0].mMotionNo == 0x169) {
+    if (mModel.GetMotionNo(0) == 0x169) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             StartDash();
         }
@@ -1073,7 +1073,7 @@ void Em206CocoonMp::UpdateDown() {
 }
 
 void Em206CocoonMp::UpdateJump() {
-    if (mModel.mMotionSets[0].mMotionNo == 0x168) {
+    if (mModel.GetMotionNo(0) == 0x168) {
         float rate = MIN(1.0f, mModel.GetMotionFrame(0) / 22.0f);
         mPosition = atn::Lerp(mMoveStart, mMoveEnd, rate);
         mPosition.y += -160.0f * ((rate - 0.5f) * (rate - 0.5f)) + 40.0f;
@@ -1105,8 +1105,8 @@ void Em206CocoonMp::UpdateRage() {
 
 void Em206CocoonMp::StartDown() {
     ResetAction(ACTION_MODE_DOWN);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 0x16A, 0.0f, 0, 0, 0.025f, 1);
     mModel.SetMotionSpeed(0, 0.1f);
     BattleTask::Order()->PopupCondition(GetPopupDefaultPos(), CharaStatus::COND_DIZZY);

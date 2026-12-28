@@ -20,10 +20,10 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_SHOOT;
     atn::Model& model = mOwner->mModel;
     int pushBack = HasPushBack(mSkill);
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotionSpeed(0, 1.0f);
-    mPrevMotionNo = model.mMotionSets[0].mMotionNo;
+    mPrevMotionNo = model.GetMotionNo(0);
     switch (mPrevMotionNo) {
     case 0x25:
     case 0x26:
@@ -143,7 +143,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
 
 int ControlShoot::Execute() {
     atn::Model& model = mOwner->mModel;
-    int motionNo = model.mMotionSets[0].mMotionNo;
+    int motionNo = model.GetMotionNo(0);
     if (motionNo == 0x17D || motionNo == 0x17E) {
         mOwner->ControlActionSub(0.0f, mOwner->mRotation, 1.0f, 0);
     }

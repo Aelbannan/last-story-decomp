@@ -59,8 +59,8 @@ inline void Em202SpiderBase::StartApproach() {
     ResetAction();
     mActionMode = ACTION_MODE_APPROACH;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
     mLastActionTarget = mTarget;
@@ -70,8 +70,8 @@ inline void Em202SpiderBase::StartKeepDistance() {
     ResetAction();
     mActionMode = ACTION_MODE_KEEP_DISTANCE;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
     mTimer = GetTackleWaitFrame();
@@ -82,8 +82,8 @@ inline void Em202SpiderBase::StartStun() {
     ResetAction();
     mActionMode = ACTION_MODE_STUN;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
@@ -95,8 +95,8 @@ inline void Em202SpiderBase::StartJump(const atn::Vector3& position, const atn::
     ResetAction();
     mActionMode = ACTION_MODE_JUMP;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 104, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 target = position + offset;
@@ -391,8 +391,8 @@ void Em202SpiderBase::StartGuarded(int noPush) {
     mActionMode = ACTION_MODE_GUARDED;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_DAMAGE;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 477, 0.0f, 0, 0, 0.05f, 1);
 }
@@ -474,8 +474,8 @@ void Em202SpiderBase::UpdateNeedle() {
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
                 mNeedleChargeSound = atn::SE::Play(mNeedleChargeSE, mPosition, 1.0f, 0, -1);
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
             }
@@ -489,8 +489,8 @@ void Em202SpiderBase::UpdateNeedle() {
                 mCtrlModeSub = CTRL_SUB_ATTACK;
                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
                 mNeedleChargeSound.Stop(15, 0);
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
             }
@@ -697,8 +697,8 @@ void Em202SpiderBase::StartTackle(CharaTask* target) {
         mRotation.x = 0.0f;
         mRotation.z = 0.0f;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -720,8 +720,8 @@ void Em202SpiderBase::StartNeedle(CharaTask* target) {
         mRotation.z = 0.0f;
         mNeedleChargeFrame = 0;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -743,8 +743,8 @@ int Em202SpiderBase::StartTurn(CharaTask* target, int mode) {
     ResetAction();
     mActionMode = ACTION_MODE_TURN;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
     return 1;
@@ -761,8 +761,8 @@ void Em202SpiderBase::StartDeath() {
     ClearChant();
     mActionMode = ACTION_MODE_DEAD;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     mPushVelocity = atn::constant::VEC3_ZERO;
@@ -776,8 +776,8 @@ void Em202SpiderBase::StartEscape(CharaTask* target) {
     ResetAction();
     mActionMode = ACTION_MODE_ESCAPE;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 20, 0.0f, 1, 0, 0.1f, 1);
     mLastActionTarget = mTarget;

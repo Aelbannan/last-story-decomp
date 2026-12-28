@@ -433,8 +433,8 @@ void Em202MothersSpider::SelectAction() {
 void Em202MothersSpider::StartSwallow() {
     ResetAction();
     mActionMode = ACTION_MODE_SWALLOW;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 328, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
@@ -508,8 +508,8 @@ void Em202MothersSpider::StartSpitOut() {
     SetControlMode(CONTROL_MODE_ACTION);
     mRotation = atn::Vector3(0.0f, mSpitOutPoint->mRotationY, 0.0f);
     mSpitOutTimer = 0;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -544,8 +544,8 @@ void Em202MothersSpider::UpdateSpitOut() {
                 atn::eff::nbEffGroup(this, 100);
                 atn::EffectManager::instance_->PlayEfp(mSk002dEfp, &mModel, 1.0f);
                 mSoundHandle = atn::SE::Play("SE_EM202_008", mPosition, 1.0f, 0, -1);
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 323, 0.0f, 1, 0, 0.1f, 1);
             }
@@ -557,8 +557,8 @@ void Em202MothersSpider::UpdateSpitOut() {
                 mSpitOutTimer = 0;
                 atn::EffectManager::instance_->GroupClear(this, 100, 1);
                 mSoundHandle.Stop(0, 0);
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotionSpeed(0, 1.0f);
                 mModel.SetMotion(0, 324, 0.0f, 0, 0, 0.1f, 1);
             }

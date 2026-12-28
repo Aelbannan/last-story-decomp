@@ -52,8 +52,8 @@ inline void Em101ElderZesya::StartWarp() {
     ResetAction();
     mActionMode = ACTION_MODE_WARP;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(this, 0x65);
@@ -64,8 +64,8 @@ inline void Em101ElderZesya::StartBarrier() {
     ResetAction();
     mActionMode = ACTION_MODE_BARRIER;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x67, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -77,8 +77,8 @@ inline void Em101ElderZesya::StartChant() {
     mCtrlModeSub = CTRL_SUB_CHANT;
     mSkill = mThunder;
     mRiseStartPosition = mPosition;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x66, 0.0f, 1, 0, 0.1f, 1);
     mChantFrame = 0.0f;
@@ -358,7 +358,7 @@ void Em101ElderZesya::Execute() {
                 atn::Vector3 objectPosition = position + offsets[j];
                 matrix.SetIdentity();
                 atn::Matrix3x4 rotationMatrix = atn::EulerMatrix(objectRotation);
-                PSMTXConcat(rotationMatrix.m, matrix.m, matrix.m);
+                matrix.PreMultiply(rotationMatrix);
                 matrix.m[0][3] = objectPosition.x;
                 matrix.m[1][3] = objectPosition.y;
                 matrix.m[2][3] = objectPosition.z;
@@ -428,8 +428,8 @@ void Em101ElderZesya::Execute() {
                     ResetAction();
                     mActionMode = ACTION_MODE_THUNDER;
                     SetControlMode(CONTROL_MODE_ACTION);
-                    mModel.mActiveSetNum = 1;
-                    mModel.mMotionSets[0].mWeight = 1.0f;
+                    mModel.SetActiveSetNum(1);
+                    mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotion(0, 0x6B, 0.0f, 0, 0, 0.1f, 1);
                     atn::EffectManager::instance_->GroupClear(this, 0, 1);
@@ -756,8 +756,8 @@ void Em101ElderZesya::AppearAtNextPoint() {
     ResetAction();
     mActionMode = ACTION_MODE_APPEAR;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x1EA, 0.0f, 0, 0, 0.1f, 1);
     GetWarpPosition(mWarpPosition, mWarpRotationY);

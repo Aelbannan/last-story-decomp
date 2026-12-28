@@ -173,10 +173,10 @@ void Em306GurgBeast::Execute() {
         int count = mModel.GetActiveSetNum();
         mRider->mModel.SetActiveSetNum(count);
         for (int i = 0; i < count; i++) {
-            mRider->GetModel()->SetMotionWeight(i, mModel.mMotionSets[i].mWeight);
+            mRider->GetModel()->SetMotionWeight(i, mModel.GetMotionWeight(i));
             mRider->GetModel()->SetMotionSpeed(i, mModel.GetMotionSpeed(i));
             mRider->GetModel()->SetMotionFrame(i, mModel.GetMotionFrame(i));
-            mRider->GetModel()->SetMotion(i, mModel.GetMotionNo(i), 0.0f, mModel.mMotionSets[i].mLoop, 0, 0.1f, 1);
+            mRider->GetModel()->SetMotion(i, mModel.GetMotionNo(i), 0.0f, mModel.IsMotionLoop(i), 0, 0.1f, 1);
         }
     }
     UpdateStatus();

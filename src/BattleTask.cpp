@@ -71,6 +71,7 @@
 #include "macros.h"
 #include "atn/MathConstant.h"
 #include "BattleEffSe.h"
+#include "Random.h"
 #include "SpecialEnemyBase.h"
 
 // The names of these constants are descriptive.
@@ -250,21 +251,6 @@ inline bool BattleTask::SurroundInfo::IsEnemy() const {
 // Has it a third weapon that is not replaced? Inlined in 0x8010C00C; descriptive name.
 static inline bool HasThirdArms(const CharaTask* chara) {
     return chara->mTempArms == 0 && chara->mArms.size() >= 3;
-}
-
-// Position that is hit. Inlined in 0x800FC410, 0x800FCD24 and 0x800FD658; descriptive name.
-static inline atn::Vector3 GetDamagePosition(CharaTask* chara, int no) {
-    atn::Vector3 position;
-    if (no == 0 && chara->mHasBodyDamageSphere) {
-        atn::Vector3 start = chara->mColliCapsule.GetStart();
-        atn::Vector3 end = chara->mColliCapsule.GetEnd();
-        float height = 0.5f * (end.y - start.y);
-        position = chara->mColliCapsule.GetStart();
-        position.y += height;
-    } else {
-        position = chara->GetDamageSphere(no)->mPosition;
-    }
-    return position;
 }
 
 // Force of a hit on a character with the effect 0x400000. Inlined in 0x800FC410, 0x800FCD24 and 0x800FDB20;
@@ -1544,8 +1530,8 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
         float spread = owner->mStatus.mBaseParam.mSpread;
         spread *= 1.0f - owner->mSpreadReduction;
         float theta = atn::math::DegreeToRadian(spread);
-        velocity.Transform(atn::RotMatrix('y', theta * (rand() % 1001 / 1000.0f)));
-        velocity.Transform(atn::RotMatrix('z', 2.0f * (float)M_PI * (rand() % 1001 / 1000.0f)));
+        velocity.Transform(atn::RotMatrix('y', theta * RANDOM_RATE()));
+        velocity.Transform(atn::RotMatrix('z', 2.0f * (float)M_PI * RANDOM_RATE()));
         velocity.Transform(matrix);
         BulletParam param;
         param.mForce = CalcForce(skill->mEffect.mKnockBackPower, 0);
@@ -2169,15 +2155,15 @@ int BattleTask::ApplyAttackHit(CharaTask* attacker, CharaTask* target, int no, c
     mAttackInfo.mTarget = target;
     mAttackInfo.mDamageSphereNo = no;
     mAttackInfo.mSkill = skill;
-    atn::Vector3 offset = attacker->mPosition - GetDamagePosition(target, no);
+    atn::Vector3 offset = attacker->mPosition - target->GetDamagePosition(no);
     if (!(atn::Abs(offset.GetSquareLength()) < FLT_EPSILON)) {
         offset.Normalize();
         offset *= target->mCollisionRadius;
-        mAttackInfo.mHitPosition = offset + GetDamagePosition(target, no);
+        mAttackInfo.mHitPosition = offset + target->GetDamagePosition(no);
     } else {
         offset.Set(0.0f, 0.0f, target->mCollisionRadius);
         offset.Transform(atn::EulerMatrix(target->mRotation));
-        mAttackInfo.mHitPosition = offset + GetDamagePosition(target, no);
+        mAttackInfo.mHitPosition = offset + target->GetDamagePosition(no);
     }
     mAttackInfo.mDirection = -offset.GetNormalize();
     mAttackInfo.mHitId = hitId;
@@ -2268,15 +2254,15 @@ void BattleTask::ApplyExplodeHit(CharaTask* attacker, CharaTask* target, int no,
     mAttackInfo.mDamageSphereNo = no;
     mAttackInfo.mSkill = skill;
     mAttackInfo.mAttackPowerRate = attackPowerRate;
-    atn::Vector3 offset = position - GetDamagePosition(target, no);
+    atn::Vector3 offset = position - target->GetDamagePosition(no);
     if (!(atn::Abs(offset.GetSquareLength()) < FLT_EPSILON)) {
         offset.Normalize();
         offset *= target->mCollisionRadius;
-        mAttackInfo.mHitPosition = offset + GetDamagePosition(target, no);
+        mAttackInfo.mHitPosition = offset + target->GetDamagePosition(no);
     } else {
         offset.Set(0.0f, 0.0f, target->mCollisionRadius);
         offset.Transform(atn::EulerMatrix(target->mRotation));
-        mAttackInfo.mHitPosition = offset + GetDamagePosition(target, no);
+        mAttackInfo.mHitPosition = offset + target->GetDamagePosition(no);
     }
     mAttackInfo.mDirection = -offset.GetNormalize();
     mAttackInfo.mHitId = hitId;
@@ -2325,11 +2311,11 @@ int BattleTask::ApplySkillHit(CharaTask* attacker, CharaTask* target, const db::
         if (!(atn::Abs(offset.GetSquareLength()) < FLT_EPSILON)) {
             offset.Normalize();
             offset *= target->mCollisionRadius;
-            mAttackInfo.mHitPosition = offset + GetDamagePosition(target, 0);
+            mAttackInfo.mHitPosition = offset + target->GetDamagePosition(0);
         } else {
             offset.Set(0.0f, 0.0f, target->mCollisionRadius);
             offset.Transform(atn::EulerMatrix(target->mRotation));
-            mAttackInfo.mHitPosition = offset + GetDamagePosition(target, 0);
+            mAttackInfo.mHitPosition = offset + target->GetDamagePosition(0);
         }
     }
     mAttackInfo.mDirection = -offset.GetNormalize();
@@ -2516,7 +2502,7 @@ int BattleTask::ApplyHit(AttackInfo& info) {
         float rate = 0.0f;
         rate += attacker->mStatus.CalcBuffSPTotal(4, -1) / 100.0f;
         rate += attacker->mStatus.mBaseParam.mCriticalRate;
-        if (rand() % 1001 / 1000.0f < rate) {
+        if (RANDOM_RATE() < rate) {
             info.mFlags |= AttackInfo::FLAG_CRITICAL;
             info.mForce *= 1.5f;
         }
@@ -3483,7 +3469,7 @@ inline void SetHitSe(int weapon, int& no, float& pitch) {
     default:
         return;
     }
-    pitch = 1.0f + (0.15f * (rand() % 1001 / 1000.0f) - 0.075f);
+    pitch = 1.0f + (0.15f * RANDOM_RATE() - 0.075f);
 }
 
 // 0x80101CDC

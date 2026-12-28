@@ -1190,6 +1190,21 @@ public:
     // Weak, called by 0x803D2A6C.
     // Inlined in 0x80109950 (register use) and used in Em315Coffin, the name is descriptive.
     atn::static_vector<SurroundChara, 8>& GetSurroundCharas() { return mSurroundCharas; }
+    // Point of the body that a hit of damage sphere `no` starts from: the middle of the capsule for the first sphere of
+    // a body, else the sphere. Inlined in 0x800FC410, 0x800FCD24, 0x800FD658 and 0x804EFF78, the name is descriptive.
+    atn::Vector3 GetDamagePosition(int no) {
+        atn::Vector3 position;
+        if (no == 0 && mHasBodyDamageSphere) {
+            atn::Vector3 start = mColliCapsule.GetStart();
+            atn::Vector3 end = mColliCapsule.GetEnd();
+            float height = 0.5f * (end.y - start.y);
+            position = mColliCapsule.GetStart();
+            position.y += height;
+        } else {
+            position = GetDamageSphere(no)->mPosition;
+        }
+        return position;
+    }
     const atn::SimpleVector<DamageSphere>& GetDamageSpheres() const { return mDamageSpheres; }  // 0x803D6EB8
     bool HasMainArms() const { return mMainArms != 0; }                                          // 0x803D7028
     float GetChantFrame() const { return mChantFrame; }       // 0x803D707C

@@ -159,8 +159,7 @@ void ColliCapsule::GetGridPos(const ColliVec* vec) {
 }
 
 void ColliBox::SetBox(const Vector3& position, const Vector3& rotation, const Vector3& halfSize) {
-    Matrix3x4 matrix;
-    PSMTXTrans(matrix.m, position.x, position.y, position.z);
+    Matrix3x4 matrix = TransMatrix(position);
     matrix.Rotate(rotation);
     mShape.mMatrix = matrix;
     mShape.mHalfSize = halfSize;

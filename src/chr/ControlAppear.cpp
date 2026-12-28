@@ -11,8 +11,8 @@ ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& position, con
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR;
     mOwner->mColliCapsule.ClearFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x2B, 1.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
     mOwner->mPosition = position;
@@ -66,8 +66,8 @@ ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) 
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_APPEAR_END;
     mOwner->mColliCapsule.SetFlags(atn::ColliBase::FLAG_ACTIVE);
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, motionNo, frame, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);
 }
@@ -102,8 +102,8 @@ int ControlAppearSkelton::Execute() {
         if (mTimer <= 0) {
             mOwner->SetVisible(1);
             atn::Model& model = mOwner->mModel;
-            model.mActiveSetNum = 1;
-            model.mMotionSets[0].mWeight = 1.0f;
+            model.SetActiveSetNum(1);
+            model.SetMotionWeight(0, 1.0f);
             model.SetMotion(0, 0x2E, 1.0f, 0, 0, 0.1f, 1);
             model.SetMotionSpeed(0, -1.0f);
             model.SetMotionFrame(0, model.GetMotionEndFrame(0));

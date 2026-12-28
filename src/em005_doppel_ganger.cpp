@@ -41,8 +41,8 @@ public:
     ControlCall(CharaTask* owner) : chr::ControlBase(owner) {
         owner->mCtrlModeSub = CharaTask::CTRL_SUB_USE_SKILL;
         atn::Model& model = mOwner->mModel;
-        model.mActiveSetNum = 1;
-        model.mMotionSets[0].mWeight = 1.0f;
+        model.SetActiveSetNum(1);
+        model.SetMotionWeight(0, 1.0f);
         model.SetMotion(0, 321, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
     }
@@ -64,8 +64,8 @@ inline void Em005DoppelGanger::ChangeAction(int action) {
 }
 
 inline void Em005DoppelGanger::StartMotion(int motionNo, int force, float speed) {
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, speed);
     mModel.SetMotion(0, motionNo, 0.0f, 0, force, 0.1f, 1);
 }
@@ -598,7 +598,7 @@ void Em005DoppelGanger::SetDead() {
 }
 
 void Em005DoppelGanger::ControlAttackSetup() {
-    if (mModel.mMotionSets[0].mMotionNo == 325) {
+    if (mModel.GetMotionNo(0) == 325) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             StartAttackSetup(Config::Order()->mAttackSetupTime);
         }
@@ -667,8 +667,8 @@ void Em005DoppelGanger::SelectNextAction() {
                 mUnk1514 = 0;
                 mUnk1518 = 0;
                 ChangeAction(ACTION_MODE_AFTER_COUNTER);
-                mModel.mActiveSetNum = 1;
-                mModel.mMotionSets[0].mWeight = 1.0f;
+                mModel.SetActiveSetNum(1);
+                mModel.SetMotionWeight(0, 1.0f);
                 mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
                 mModel.SetMotionSpeed(0, 1.3f);
             } else {
@@ -763,8 +763,8 @@ void Em005DoppelGanger::UpdateAttack() {
     if (IsAttackEnd()) {
         if (mCtrlModeSub == CTRL_SUB_GUARD_COUNTER) {
             ChangeAction(ACTION_MODE_AFTER_COUNTER);
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotion(0, 320, 0.0f, 0, 1, 0.1f, 1);
             mModel.SetMotionSpeed(0, 1.3f);
         } else if (mCtrlModeSub == CTRL_SUB_GUARDED || mCtrlModeSub == CTRL_SUB_DAMAGE) {

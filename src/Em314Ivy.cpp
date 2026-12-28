@@ -13,6 +13,7 @@
 #include "GimmickCommon.h"
 #include "Inventory.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "atn/Color.h"
 #include "atn/Csv.h"
 #include "atn/DrawHelper.h"
@@ -298,7 +299,7 @@ void Em314Ivy::SetActionMode(int mode) {
     case ACTION_MODE_WAIT:
         mAction.mEnableControlMotion = 1;
         mModel.SetMotion(0, mBaseMotions[0], 0.0f, 1, 0, 0.1f, 1);
-        mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) * (rand() % 1001 / 1000.0f));
+        mModel.SetMotionFrame(0, mModel.GetMotionEndFrame(0) * RANDOM_RATE());
         mModel.UpdateMotion(1);
         break;
     case ACTION_MODE_HIDDEN: {

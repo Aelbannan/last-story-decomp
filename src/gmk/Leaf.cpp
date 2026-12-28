@@ -9,6 +9,7 @@
 #include "NpcTask.h"
 #include "PlayerManager.h"
 #include "PlayerTask.h"
+#include "Random.h"
 #include "atn/Csv.h"
 #include "atn/MatrixUtil.h"
 #include "atn/MindowsFolder.h"
@@ -113,9 +114,9 @@ void Leaf::InitPieces() {
     for (i = 0; i < mNumLeaf; i++) {
         float angle = atn::math::DegreeToRadian((float)(rand() % 361));
         mPieces[i].mOffset = atn::Vector3(
-            atn::math::Cos(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f)),
+            atn::math::Cos(angle) * (mSize * RANDOM_RATE()),
             (float)(rand() % (int)mSize) - mSize / 2.0f,
-            atn::math::Sin(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f)));
+            atn::math::Sin(angle) * (mSize * RANDOM_RATE()));
         mPieces[i].mRotation = atn::Vector3(0.0f, 0.0f, 0.0f);
         mPieces[i].mBlowDirX = 0.0f;
         mPieces[i].mBlowDirZ = 0.0f;
@@ -126,12 +127,12 @@ void Leaf::InitPieces() {
         for (i = 0; i < mNumLeaf; i++) {
             float angle = atn::math::DegreeToRadian((float)(rand() % 361));
             mPieces[i].mOffset.x =
-                atn::math::Cos(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f)) +
-                mWindDir.x * (mFlowLength * ((float)(rand() % 1001) / 1000.0f));
-            mPieces[i].mOffset.y = mWindDir.y * (mFlowLength * ((float)(rand() % 1001) / 1000.0f));
+                atn::math::Cos(angle) * (mSize * RANDOM_RATE()) +
+                mWindDir.x * (mFlowLength * RANDOM_RATE());
+            mPieces[i].mOffset.y = mWindDir.y * (mFlowLength * RANDOM_RATE());
             mPieces[i].mOffset.z =
-                atn::math::Sin(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f)) +
-                mWindDir.z * (mFlowLength * ((float)(rand() % 1001) / 1000.0f));
+                atn::math::Sin(angle) * (mSize * RANDOM_RATE()) +
+                mWindDir.z * (mFlowLength * RANDOM_RATE());
         }
     }
 
@@ -181,22 +182,22 @@ void Leaf::UpdateWind() {
     }
 
     for (int i = 0; i < mNumLeaf; i++) {
-        float speed = 10.0f * (mCurrentWindVel / 30.0f) * (0.8f * ((float)(rand() % 1001) / 1000.0f)) + mGustVel;
+        float speed = 10.0f * (mCurrentWindVel / 30.0f) * (0.8f * RANDOM_RATE()) + mGustVel;
         mPieces[i].mOffset += mWindDir * speed;
 
         atn::Vector3 diff = mPosition - (mPosition + mPieces[i].mOffset);
         if (diff.GetSquareLength() > mFlowLength * mFlowLength) {
             float angle = atn::math::DegreeToRadian((float)(rand() % 361));
-            mPieces[i].mOffset.x = atn::math::Cos(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f));
-            mPieces[i].mOffset.y = mSize * ((float)(rand() % 1001) / 1000.0f);
-            mPieces[i].mOffset.z = atn::math::Sin(angle) * (mSize * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mOffset.x = atn::math::Cos(angle) * (mSize * RANDOM_RATE());
+            mPieces[i].mOffset.y = mSize * RANDOM_RATE();
+            mPieces[i].mOffset.z = atn::math::Sin(angle) * (mSize * RANDOM_RATE());
         }
 
         if (mType == 1 || mPieces[i].mOffset.y > 0.0f) {
             mPieces[i].mOffset.y += -0.1f * (float)(rand() % 10);
         }
         if (mType != 1) {
-            mPieces[i].mOffset.y += speed * (0.5f * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mOffset.y += speed * (0.5f * RANDOM_RATE());
         }
 
         mPieces[i].mRotation.x += 0.1f * (float)(rand() % 20) + mCurrentWindVel;
@@ -268,14 +269,14 @@ void Leaf::BlowPieces(CharaTask* chara) {
             float inv = 1.0f / (float)sqrt(piece.mBlowDirX * piece.mBlowDirX + piece.mBlowDirZ * piece.mBlowDirZ);
             piece.mBlowDirX *= inv;
             piece.mBlowDirZ *= inv;
-            mPieces[i].mBlowSpeed = (1.0f - dist / 3.0f) * (1.9f * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mBlowSpeed = (1.0f - dist / 3.0f) * (1.9f * RANDOM_RATE());
         } else if (isAttack) {
             diff.x = (mPosition.x + mPieces[i].mOffset.x) -
                      (chara->mPosition.x +
-                      chara->GetDirection().x * (10.0f + 5.0f * ((float)(rand() % 1001) / 1000.0f) - 2.5f));
+                      chara->GetDirection().x * (10.0f + 5.0f * RANDOM_RATE() - 2.5f));
             diff.y = (mPosition.z + mPieces[i].mOffset.z) -
                      (chara->mPosition.z +
-                      chara->GetDirection().z * (10.0f + 5.0f * ((float)(rand() % 1001) / 1000.0f) - 2.5f));
+                      chara->GetDirection().z * (10.0f + 5.0f * RANDOM_RATE() - 2.5f));
             float lenSq2 = diff.x * diff.x + diff.y * diff.y;
             if (lenSq2 < 225.0f) {
                 float dist = (float)sqrt(lenSq2);
@@ -284,10 +285,10 @@ void Leaf::BlowPieces(CharaTask* chara) {
                 float inv = 1.0f / (float)sqrt(mPieces[i].mBlowDirX * mPieces[i].mBlowDirX +
                                                mPieces[i].mBlowDirZ * mPieces[i].mBlowDirZ);
                 mPieces[i].mBlowDirX = (inv * mPieces[i].mBlowDirX) *
-                                       (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
+                                       (2.5f * RANDOM_RATE() - 1.0f);
                 mPieces[i].mBlowDirZ = (inv * mPieces[i].mBlowDirZ) *
-                                       (2.5f * ((float)(rand() % 1001) / 1000.0f) - 1.0f);
-                mPieces[i].mBlowSpeed = (1.0f - dist / 15.0f) * (2.5f * ((float)(rand() % 1001) / 1000.0f));
+                                       (2.5f * RANDOM_RATE() - 1.0f);
+                mPieces[i].mBlowSpeed = (1.0f - dist / 15.0f) * (2.5f * RANDOM_RATE());
             }
         }
     }
@@ -297,9 +298,9 @@ void Leaf::MovePieces() {
     for (int i = 0; i < mNumLeaf; i++) {
         if (mPieces[i].mBlowSpeed > 0.1f || mPieces[i].mOffset.y > 0.01f) {
             mPieces[i].mOffset.x +=
-                (mPieces[i].mBlowDirX * mPieces[i].mBlowSpeed) * (4.0f * ((float)(rand() % 1001) / 1000.0f) - 1.5f);
+                (mPieces[i].mBlowDirX * mPieces[i].mBlowSpeed) * (4.0f * RANDOM_RATE() - 1.5f);
             mPieces[i].mOffset.z +=
-                (mPieces[i].mBlowDirZ * mPieces[i].mBlowSpeed) * (4.0f * ((float)(rand() % 1001) / 1000.0f) - 1.5f);
+                (mPieces[i].mBlowDirZ * mPieces[i].mBlowSpeed) * (4.0f * RANDOM_RATE() - 1.5f);
             mPieces[i].mOffset.y += mPieces[i].mBlowSpeed;
             float v = mPieces[i].mBlowSpeed - 0.1f;
             mPieces[i].mBlowSpeed = v < 0.0f ? 0.01f : v;
@@ -313,8 +314,8 @@ void Leaf::MovePieces() {
         if (mType != 1 && mPieces[i].mOffset.y <= 0.0f) {
             mPieces[i].mOffset.y = 0.0f;
         } else {
-            mPieces[i].mOffset.x += mPieces[i].mBlowDirX * (0.5f * ((float)(rand() % 1001) / 1000.0f));
-            mPieces[i].mOffset.z += mPieces[i].mBlowDirZ * (0.5f * ((float)(rand() % 1001) / 1000.0f));
+            mPieces[i].mOffset.x += mPieces[i].mBlowDirX * (0.5f * RANDOM_RATE());
+            mPieces[i].mOffset.z += mPieces[i].mBlowDirZ * (0.5f * RANDOM_RATE());
         }
     }
 }

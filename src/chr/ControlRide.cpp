@@ -32,8 +32,8 @@ void ControlRide::Cancel() {
 ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
     : ControlBase(owner), mRider(owner), mBeast(beast) {
     mOwner->mCtrlModeSub = CharaTask::CTRL_SUB_RIDE_BEAST;
-    mRider->mModel.mActiveSetNum = 1;
-    mRider->mModel.mMotionSets[0].mWeight = 1.0f;
+    mRider->mModel.SetActiveSetNum(1);
+    mRider->mModel.SetMotionWeight(0, 1.0f);
     mRider->mModel.SetMotionSpeed(0, 1.0f);
     mRider->mModel.SetMotion(0, 0x1F2, 0.0f, 0, 0, 0.1f, 1);
     mStartPosition = mRider->GetPosition();

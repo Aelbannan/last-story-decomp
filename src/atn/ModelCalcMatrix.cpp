@@ -264,8 +264,7 @@ enum MotionFlag {
 };
 
 static inline Matrix3x4 MakeMatrix(const Quaternion& rotation, const Vector3& translation) {
-    Matrix3x4 matrix;
-    PSMTXQuat(matrix.m, (const ::Quaternion*)&rotation);
+    Matrix3x4 matrix = QuatMatrix(rotation);
     matrix.SetTranslation(translation);
     return matrix;
 }

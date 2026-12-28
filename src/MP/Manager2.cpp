@@ -54,6 +54,7 @@
 #include "PlayerManager.h"
 #include "PlayerTask.h"
 #include "PopupTask.h"
+#include "Random.h"
 #include "ReplayBuffer.h"
 #include "SetConfig.h"
 #include "SpecialEnemyBase.h"
@@ -4808,7 +4809,7 @@ int StartPointCollector<Points>::Collect(Manager2* manager, Points& points, int 
 
 // Up to 2.5 in both directions.
 inline float GetRandomOffset() {
-    return 5.0f * ((rand() % 1001) / 1000.0f) - 2.5f;
+    return 5.0f * RANDOM_RATE() - 2.5f;
 }
 
 void Manager2::SetStartPosition(CharaTask* chara, int fixed, int random) {
@@ -6257,21 +6258,6 @@ void OnVoice(PlayerInfo* player) {
     }
 }
 
-// The middle of a character as the hits see it. Inlined twice in 0x804EFF78, the name is descriptive.
-inline atn::Vector3 GetHitCenter(CharaTask* chara) {
-    atn::Vector3 center;
-    if (chara->mHasBodyDamageSphere) {
-        atn::Vector3 start = chara->mColliCapsule.GetStart();
-        atn::Vector3 end = chara->mColliCapsule.GetEnd();
-        float height = 0.5f * (end.y - start.y);
-        center = chara->mColliCapsule.GetStart();
-        center.y += height;
-    } else {
-        center = chara->GetDamageSphere(0)->mPosition;
-    }
-    return center;
-}
-
 // Messages 0x1021 and 0x1022.
 // 0x804EFF78, name descriptive.
 void OnHit(PlayerInfo* player, unsigned char type) {
@@ -6363,7 +6349,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                 }
                 if (attacker != 0 && IsAttackSkill(skill)) {
                     AttackInfo info;
-                    atn::Vector3 direction = attacker->mPosition - GetHitCenter(target);
+                    atn::Vector3 direction = attacker->mPosition - target->GetDamagePosition(0);
                     if (!(atn::Abs(direction.GetSquareLength()) < FLT_EPSILON)) {
                         direction.Normalize();
                         direction *= target->mCollisionRadius;
@@ -6371,7 +6357,7 @@ void OnHit(PlayerInfo* player, unsigned char type) {
                         direction.Set(0.0f, 0.0f, target->mCollisionRadius);
                         direction.Transform(atn::EulerMatrix(target->mRotation));
                     }
-                    info.mHitPosition = direction + GetHitCenter(target);
+                    info.mHitPosition = direction + target->GetDamagePosition(0);
                     info.mDirection = -direction.GetNormalize();
                     info.mAttacker = attacker;
                     info.mTarget = target;

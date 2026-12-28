@@ -54,9 +54,8 @@ void Rain::DrawDrops(RenderManager* render) {
     GXSetCurrentMtx(GX_PNMTX0);
     Matrix3x4 viewMtx = render->mCamera.mViewMtx;
     GXLoadPosMtxImm(viewMtx.m, GX_PNMTX0);
-    Matrix3x4 nrmMtx = viewMtx;
-    PSMTXInverse(nrmMtx.m, nrmMtx.m);
-    PSMTXTranspose(nrmMtx.m, nrmMtx.m);
+    Matrix3x4 nrmMtx = GetInverse(viewMtx);
+    nrmMtx.Transpose();
     GXLoadNrmMtxImm(nrmMtx.m, GX_PNMTX0);
 
     GXSetNumTexGens(0);

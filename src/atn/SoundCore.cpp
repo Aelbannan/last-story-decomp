@@ -46,12 +46,6 @@ inline void AddSoundError(int result, const char* name) {
     }
 }
 
-inline Matrix3x4 LookAtMatrix(const Vector3& position, const Vector3& target, const Vector3& up) {
-    Matrix3x4 result;
-    C_MTXLookAt(result.m, (const Vec*)&position, (const Vec*)&up, (const Vec*)&target);
-    return result;
-}
-
 }  // namespace
 
 Sound3dListener::Sound3dListener() : mPosition(0.0f, 0.0f, 0.0f), mRotation(0.0f, 0.0f, 0.0f) {
@@ -68,7 +62,7 @@ void Sound3dListener::Update(const Vector3& position, const Vector3& rotation) {
     Vector3 forward(0.0f, 0.0f, 1.0f);
     forward.Transform(RotMatrixY(mRotation.y));
     Matrix3x4 matrix;
-    matrix = LookAtMatrix(mPosition, mPosition + forward, Vector3(0.0f, 1.0f, 0.0f));
+    matrix.SetLookAt(mPosition, mPosition + forward, Vector3(0.0f, 1.0f, 0.0f));
     mListener.SetMatrix((const nw4r::math::MTX34&)matrix);
 }
 

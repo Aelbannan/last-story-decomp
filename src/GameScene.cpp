@@ -684,7 +684,7 @@ void GameScene::Execute() {
         gs::ConstrainModel& model = mConstrainModelList[i];
         if (model.mMatrix != 0 && model.mVisible != 0) {
             atn::Matrix3x4 matrix = atn::EulerMatrix(model.mRotation);
-            PSMTXConcat(model.mMatrix->m, matrix.m, matrix.m);
+            matrix.PreMultiply(*model.mMatrix);
             model.mModel->SetMatrix(matrix);
             model.mModel->CalcMatrixStack(0);
         }

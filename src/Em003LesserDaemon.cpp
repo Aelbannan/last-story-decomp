@@ -682,8 +682,8 @@ void Em003LesserDaemon::ControlMotion() {
     if (mCtrlMode == CONTROL_MODE_PROGRAM) {
         return;
     }
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     float speed = mVelocity.GetLength();
     if (mInertia <= 0.01f || speed <= 0.01f) {
         mModel.SetMotion(0, 2, 0.0f, 1, 0, 0.1f, 1);
@@ -1150,8 +1150,8 @@ void Em003LesserDaemon::StartDeath() {
         return;
     }
     SetAction(2);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x2E, 0.0f, 0, 0, 0.1f, 1);
     ClearConditionEffect();
@@ -1172,8 +1172,8 @@ void Em003LesserDaemon::StartDeath() {
 void Em003LesserDaemon::StartChildDeath(int explode) {
     mStatus.SetDead();
     SetAction(2);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x33, 0.0f, 0, 0, 0.1f, 1);
     ClearConditionEffect();
@@ -1209,8 +1209,8 @@ inline int Em003LesserDaemon::GetNearestPoint() {
 
 void Em003LesserDaemon::StartBarrier() {
     SetAction(9);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 0x142, 0.0f, 0, 0, 0.1f, 1);
     atn::eff::nbEffGroup(&mSk047bEfp, 0);

@@ -2463,7 +2463,7 @@ void BattleCharaTask::LoadSceneMotions(int kind, int oldKind) {
     if (kind != oldKind) {
         if (kind == 1) {
             PlayerManager::instance_->GetCharaTop()->RemoveArms(0);
-            mModel.mActiveSetNum = 1;
+            mModel.SetActiveSetNum(1);
             mModel.SetMotion(0, 2, 1.0f, 1, 0, 0.1f, 1);
             for (int i = 0; i < 570; i++) {
                 mModel.ReleaseMotion(i);

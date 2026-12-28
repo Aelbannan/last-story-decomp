@@ -13,7 +13,7 @@ ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
     : ControlBase(owner), mStep(0), mGimmick(gimmick), mRestPressCount(20) {
     owner->mCtrlModeSub = CharaTask::CTRL_SUB_BREAK_OPEN;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
+    model.SetActiveSetNum(1);
     model.SetMotionWeight(0, 1.0f);
     model.SetMotion(0, 0x237, 0.0f, 0, 0, 0.1f, 1);
     model.SetMotionSpeed(0, 1.0f);

@@ -381,7 +381,7 @@ int CheckSPHitCondition(const db::wp::SP& sp, int kind, const atn::Vector3& posi
         break;
     case 24:
         if (mode == CharaTask::CONTROL_MODE_PROGRAM && subMode == CharaTask::CTRL_SUB_CHARGE_ATTACK &&
-            attacker->mModel.mMotionSets[0].mMotionNo == 349) {
+            attacker->mModel.GetMotionNo(0) == 349) {
             return 1;
         }
         break;

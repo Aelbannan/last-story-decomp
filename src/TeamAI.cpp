@@ -11,6 +11,7 @@
 #include "CharaTask.h"
 #include "GameTask.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "TeamAIManager.h"
 #include "atn/ErrorMessage.h"
 #include "db/CharaParam.h"
@@ -407,7 +408,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
         float length = line.GetSquareLength();
         float key = -line.Dot(end - chara->mPosition) / length;
         if (charas.find(key) != charas.end()) {
-            key += 0.001f * (rand() % 1001 / 1000.0f);
+            key += 0.001f * RANDOM_RATE();
         }
         charas.insert(std::map<float, CharaTask*>::value_type(key, chara));
     }
@@ -415,7 +416,7 @@ void TeamAI::MoveToPoints(int pointType, const gs::PointGroup<T>* group, unsigne
         float length = line.GetSquareLength();
         float key = -line.Dot(end - group->mPoints[i]->mPosition) / length;
         if (points.find(key) != points.end()) {
-            key += 0.001f * (rand() % 1001 / 1000.0f);
+            key += 0.001f * RANDOM_RATE();
         }
         points.insert(std::map<float, int>::value_type(key, group->mPoints[i]->mId));
     }

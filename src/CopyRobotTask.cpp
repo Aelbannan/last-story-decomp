@@ -113,7 +113,7 @@ void CopyRobotTask::Execute() {
                 mModel.SetMotionWeight(i, model->GetMotionWeight(i));
                 mModel.SetMotionSpeed(i, model->GetMotionSpeed(i));
                 mModel.SetMotionFrame(i, model->GetMotionFrame(i));
-                mModel.SetMotion(i, model->GetMotionNo(i), 1.0f, model->mMotionSets[i].mLoop, 0, 0.1f, 1);
+                mModel.SetMotion(i, model->GetMotionNo(i), 1.0f, model->IsMotionLoop(i), 0, 0.1f, 1);
             }
             mPosition = mDoppelGanger->mPosition;
             mPosition.z = 2.0f * sMirrorPosition.z - mPosition.z;
@@ -144,7 +144,7 @@ void CopyRobotTask::Execute() {
                 mModel.SetMotionWeight(i, model->GetMotionWeight(i));
                 mModel.SetMotionSpeed(i, model->GetMotionSpeed(i));
                 mModel.SetMotionFrame(i, model->GetMotionFrame(i));
-                mModel.SetMotion(i, model->GetMotionNo(i), 0.0f, model->mMotionSets[i].mLoop, 0, 0.1f, 1);
+                mModel.SetMotion(i, model->GetMotionNo(i), 0.0f, model->IsMotionLoop(i), 0, 0.1f, 1);
             }
             mPosition = mDoppelGanger->mPosition;
             mRotation = mDoppelGanger->mRotation;

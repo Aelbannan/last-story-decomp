@@ -2,6 +2,7 @@
 #include "Config.h"
 #include "MapManager.h"
 #include "MemoryTag.h"
+#include "Random.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
 #include "atn/RenderManager.h"
@@ -114,9 +115,9 @@ void Fireworks::Execute() {
             if (idx >= 0) {
                 atn::Vector3 pos(mPosition.x + mExplodeOffsetX, mPosition.y + mExplodeOffsetY,
                                  mPosition.z + mExplodeOffsetZ);
-                pos.x += mExplodeRangeX * ((float)(rand() % 1001) / 1000.0f) - mExplodeRangeX / 2.0f;
-                pos.y += mExplodeRangeY * ((float)(rand() % 1001) / 1000.0f) - mExplodeRangeY / 2.0f;
-                pos.z += mExplodeRangeZ * ((float)(rand() % 1001) / 1000.0f) - mExplodeRangeZ / 2.0f;
+                pos.x += mExplodeRangeX * RANDOM_RATE() - mExplodeRangeX / 2.0f;
+                pos.y += mExplodeRangeY * RANDOM_RATE() - mExplodeRangeY / 2.0f;
+                pos.z += mExplodeRangeZ * RANDOM_RATE() - mExplodeRangeZ / 2.0f;
                 atn::eff::nbEffGroup(this, 0);
                 atn::EffectManager::instance_->PlayEfp(mEfp[idx], pos, mRotation, mScale.x);
                 atn::SE::Play(mSe[idx].c_str(), 1.0f, 0, -1);

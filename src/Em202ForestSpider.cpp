@@ -531,8 +531,8 @@ void Em202ForestSpider::UpdateThread() {
         mRotation = atn::GetRotationFromDirection(direction);
         if (mActionTimer > 30) {
             mModel.ClearMotion(0, 0.0f);
-            mModel.mActiveSetNum = 1;
-            mModel.mMotionSets[0].mWeight = 1.0f;
+            mModel.SetActiveSetNum(1);
+            mModel.SetMotionWeight(0, 1.0f);
             mModel.SetMotionSpeed(0, 1.0f);
             mModel.SetMotion(0, 326, 0.0f, 0, 0, 0.1f, 1);
             mActionTimer = 0;
@@ -734,8 +734,8 @@ void Em202ForestSpider::StartDead() {
     ClearChant();
     mActionMode = ACTION_MODE_DEAD;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 46, 0.0f, 0, 0, 0.1f, 1);
     if (mCaughtChara != 0) {
@@ -755,8 +755,8 @@ void Em202ForestSpider::StartTackle() {
         mActionMode = ACTION_MODE_TACKLE;
         mTackleCount++;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 325, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -768,8 +768,8 @@ void Em202ForestSpider::StartAttack() {
         mActionMode = ACTION_MODE_NORMAL_ATTACK;
         mTackleCount++;
         mModel.ClearMotion(0, 0.0f);
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
     }
@@ -778,8 +778,8 @@ void Em202ForestSpider::StartAttack() {
 void Em202ForestSpider::StartThread() {
     ResetAction();
     mActionMode = ACTION_MODE_THREAD;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, mModel.GetMotionEndFrame(0) / 60.0f);
     mThreadTarget = FindThreadTarget();
@@ -807,8 +807,8 @@ CharaTask* Em202ForestSpider::FindThreadTarget() {
 void Em202ForestSpider::StartPull() {
     ResetAction();
     mActionMode = ACTION_MODE_PULL;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 327, 0.0f, 1, 0, 0.1f, 1);
     mCanCutThreads = mThreadCutStart;
@@ -817,8 +817,8 @@ void Em202ForestSpider::StartPull() {
 void Em202ForestSpider::StartSwallow() {
     ResetAction();
     mActionMode = ACTION_MODE_SWALLOW;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 328, 0.0f, 0, 0, 0.1f, 1);
     atn::Vector3 direction = mCaughtChara->mPosition - mPosition;
@@ -844,8 +844,8 @@ void Em202ForestSpider::StartSwallow() {
 void Em202ForestSpider::StartThreadCut() {
     ResetAction();
     mActionMode = ACTION_MODE_THREAD_CUT;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
 }
@@ -869,8 +869,8 @@ bool Em202ForestSpider::StartTurn(int mode) {
     ResetAction();
     mActionMode = ACTION_MODE_TURN;
     mModel.ClearMotion(0, 0.0f);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 2.0f);
     mModel.SetMotion(0, 333, 0.0f, 0, 0, 0.1f, 1);
     return true;
@@ -879,8 +879,8 @@ bool Em202ForestSpider::StartTurn(int mode) {
 void Em202ForestSpider::StartReinforce() {
     ResetAction();
     mActionMode = ACTION_MODE_REINFORCE;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotion(0, 331, 0.0f, 0, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, 1.5f);
 }
@@ -908,8 +908,8 @@ void Em202ForestSpider::StartStop() {
     ResetAction();
     mActionMode = ACTION_MODE_STOP;
     SetControlMode(CONTROL_MODE_ACTION);
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 0.0f);
     mModel.SetMotion(0, 2, 0.0f, 1, 1, 0.1f, 1);
     atn::eff::nbEffGroup(this, 200);
@@ -928,8 +928,8 @@ void Em202ForestSpider::StartGuardedAction() {
     mActionMode = ACTION_MODE_GUARDED;
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_DAMAGE;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 477, 0.0f, 0, 0, 0.05f, 1);
 }

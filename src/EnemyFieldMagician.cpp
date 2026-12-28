@@ -196,7 +196,7 @@ void EnemyFieldMagician::Execute() {
                 if (mWarpAfterDamage) {
                     mActionMode = ACTION_MODE_WARP;
                     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
-                    mModel.mActiveSetNum = 1;
+                    mModel.SetActiveSetNum(1);
                     mModel.SetMotionSpeed(0, 1.0f);
                     mModel.SetMotionWeight(0, 1.0f);
                     atn::eff::nbEffGroup(&mBs007aEfp, 0);
@@ -206,7 +206,7 @@ void EnemyFieldMagician::Execute() {
                 } else {
                     mActionMode = ACTION_MODE_FIELD_START;
                     mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.2f, 1);
-                    mModel.mActiveSetNum = 1;
+                    mModel.SetActiveSetNum(1);
                     mModel.SetMotionWeight(0, 1.0f);
                     mModel.SetMotionSpeed(0, 1.0f);
                     mFieldActive = 0;
@@ -258,7 +258,7 @@ void EnemyFieldMagician::UpdateFieldStart() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionMode = ACTION_MODE_FIELD;
         mModel.SetMotion(0, 320, 1.0f, 1, 0, 0.1f, 1);
-        mModel.mActiveSetNum = 1;
+        mModel.SetActiveSetNum(1);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotionWeight(0, 1.0f);
     }
@@ -267,7 +267,7 @@ void EnemyFieldMagician::UpdateFieldStart() {
 void EnemyFieldMagician::AppearAtNextPoint() {
     mActionMode = ACTION_MODE_APPEAR;
     mModel.SetMotion(0, 490, 0.0f, 0, 0, 0.1f, 1);
-    mModel.mActiveSetNum = 1;
+    mModel.SetActiveSetNum(1);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotionWeight(0, 1.0f);
     if (mWarpPoints.empty()) {

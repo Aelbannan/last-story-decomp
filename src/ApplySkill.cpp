@@ -21,6 +21,7 @@
 #include "MemoryTag.h"
 #include "SkillEffectManager.h"
 #include "BattleEffSe.h"
+#include "Random.h"
 #include "atn/ColliBase.h"
 #include "boost/function.hpp"
 #include "db/CharaParam.h"
@@ -839,7 +840,7 @@ int GetPlayerAttackBonus(int kind, const CharaTask* attacker, const CharaTask* t
             rate += target->mBoss == 1 || gManager2 != 0 ? 0.05f : 0.3f;
         }
     }
-    if (rand() % 1001 / 1000.0f < rate) {
+    if (RANDOM_RATE() < rate) {
         switch (kind) {
         case 0:
             if (type <= 1) {
@@ -905,7 +906,7 @@ int GetEnemyAttackBonus(int kind, const CharaTask* attacker, const CharaTask* ta
             rate = 1.0f;
         }
     }
-    if (rand() % 1001 / 1000.0f < rate) {
+    if (RANDOM_RATE() < rate) {
         switch (kind) {
         case 0:
             if (type <= 1) {

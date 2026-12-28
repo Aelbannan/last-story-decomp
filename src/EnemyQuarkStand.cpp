@@ -1037,7 +1037,7 @@ void EnemyQuarkStand::AddThunders() {
         atn::Vector3 offset(0.0f, 0.0f, GetRandomFloat(50.0f, 100.0f));
         offset.Transform(atn::RotMatrix('y', GetRandomFloat(-(float)M_PI, (float)M_PI)));
         thunder.mPosition = mPosition + offset;
-        thunder.mTimer = 20.0f + 30.0f * ((rand() % 1001) / 1000.0f);
+        thunder.mTimer = 20.0f + 30.0f * RANDOM_RATE();
         thunder.mEffectStarted = 0;
         thunder.mEffectGroup = mThunderNo++;
         if (!mThunders.full()) {
@@ -1048,7 +1048,7 @@ void EnemyQuarkStand::AddThunders() {
         atn::Vector3 position = player->mPosition + player->GetDirection() * 0.1f;
         if (player->mType == TYPE_PLAYER || player == mTarget) {
             thunder.mPosition = position + player->GetDirection() * 0.1f;
-            thunder.mTimer = 20.0f + 30.0f * ((rand() % 1001) / 1000.0f);
+            thunder.mTimer = 20.0f + 30.0f * RANDOM_RATE();
             thunder.mEffectStarted = 0;
             thunder.mEffectGroup = mThunderNo++;
             if (!mThunders.full()) {
@@ -1058,7 +1058,7 @@ void EnemyQuarkStand::AddThunders() {
         for (int i = 0; i < 2; i++) {
             atn::Vector3 offset(GetRandomFloat(-90.0f, 90.0f), 0.0f, GetRandomFloat(-90.0f, 90.0f));
             thunder.mPosition = position + offset;
-            thunder.mTimer = 20.0f + 30.0f * ((rand() % 1001) / 1000.0f);
+            thunder.mTimer = 20.0f + 30.0f * RANDOM_RATE();
             thunder.mEffectStarted = 0;
             thunder.mEffectGroup = mThunderNo++;
             if (!mThunders.full()) {

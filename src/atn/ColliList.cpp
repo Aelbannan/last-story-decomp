@@ -246,11 +246,6 @@ int ColliList::FindSphereHitPosition(Vector3* hit, const Vector3& start, const V
     return 0;
 }
 
-// The two are inlined in 0x8004D388 and 0x8004ED34, the names are descriptive.
-static inline float GetSquareDistance(const Vector3& a, const Vector3& b) {
-    return (a - b).GetSquareLength();
-}
-
 // Flags of a result that come from the attributes of the surface. Some of them also keep the point of the hit.
 // Inlined in 0x8004D388 and 0x8004ED34, the name is descriptive.
 static inline unsigned int GetSurfaceFlags(const ColliResult& entry, int isOffline, const Vector3& direction,
@@ -377,7 +372,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
                     continue;
                 }
                 if (nearestType >= entries[i].mHitType) {
-                    float distance = GetSquareDistance(last, entries[i].mContact);
+                    float distance = last.GetSquareDistance(entries[i].mContact);
                     for (int j = 0; j < num; j++) {
                         if (hits[j].mTriangle == entries[i].mTriangle) {
                             distance += 4.0f * (radius * radius);
@@ -403,7 +398,7 @@ int ColliList::FindSphereHit(ColliResult* result, const Vector3& start, const Ve
                 if ((entries[i].mAttribute->GetFlags() & 0x400) == 0x400 || i == index || entries[i].mHitType != 1) {
                     continue;
                 }
-                float distance = GetSquareDistance(last, entries[i].mContact);
+                float distance = last.GetSquareDistance(entries[i].mContact);
                 if (secondNearest > distance && entries[i].mNormal.Dot(up) < 0.25881904f) {
                     float dot = entries[index].mNormal.Dot(entries[i].mNormal);
                     if (dot > -0.9659258f && dot < 0.9659258f) {

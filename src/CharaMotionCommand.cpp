@@ -227,7 +227,7 @@ int CharaMotionCommand::ExecCommands(const atn::MotionCommandData* data, int* fo
     float frame = model->GetMotionFrame(mMotionSetNo);
     float endFrame = model->GetMotionEndFrame(mMotionSetNo);
     float step = model->GetMotionSpeed(mMotionSetNo) * atn::RenderConfig::instance_->GetFrameStep();
-    bool isLoop = model->mMotionSets[mMotionSetNo].mLoop;
+    bool isLoop = model->IsMotionLoop(mMotionSetNo);
     int motionNo = mMotionNo;
     if (motionNo == 88) {
         // Only this motion is followed while it runs backwards.

@@ -17,8 +17,8 @@ ControlTurnQuadruped::ControlTurnQuadruped(CharaTask* owner, float angle) : Cont
     }
     mStartRotation = mOwner->mRotation;
     atn::Model& model = mOwner->mModel;
-    model.mActiveSetNum = 1;
-    model.mMotionSets[0].mWeight = 1.0f;
+    model.SetActiveSetNum(1);
+    model.SetMotionWeight(0, 1.0f);
     if (mTurnRight == 0) {
         model.SetMotion(0, 0x1EE, 0.0f, 0, 1, 0.1f, 1);
     } else {

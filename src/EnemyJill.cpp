@@ -13,6 +13,7 @@
 #include "GameUI.h"
 #include "GameVoice.h"
 #include "PlayerManager.h"
+#include "Random.h"
 #include "atn/ColliBase.h"
 #include "atn/Csv.h"
 #include "atn/EffectManager.h"
@@ -273,12 +274,12 @@ int EnemyJill::GetOverrideAttackBonus(int kind, const CharaTask* target) const {
     int result = 0;
     switch (kind) {
         case 0:
-            if (rand() % 1001 / 1000.0f < mAttackBonusRate) {
+            if (RANDOM_RATE() < mAttackBonusRate) {
                 result = 2;
             }
             break;
         case 1:
-            if (rand() % 1001 / 1000.0f < mGuardBonusRate) {
+            if (RANDOM_RATE() < mGuardBonusRate) {
                 result = 3;
             }
             break;
@@ -392,7 +393,7 @@ bool EnemyJill::FindMovePosition() {
     }
     bool result = false;
     atn::ColliResult entry;
-    float angle = rand() % 1001 / 1000.0f * (2 * (float)M_PI) + -(float)M_PI;
+    float angle = RANDOM_RATE() * (2 * (float)M_PI) + -(float)M_PI;
     atn::Vector3 toTarget = mAIData.mTarget->GetPosition() - mPosition;
     if (toTarget.GetSquareLength() < 0.0001f) {
         toTarget.x = 0.0f;
@@ -512,7 +513,7 @@ void EnemyJill::SelectNextVoice() {
     }
     int i;
     for (i = 0; i < 5; i++) {
-        if (rand() % 1001 / 1000.0f < rates[i]) {
+        if (RANDOM_RATE() < rates[i]) {
             AddVoice(i);
             break;
         }

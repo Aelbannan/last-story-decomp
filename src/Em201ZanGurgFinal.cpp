@@ -1038,8 +1038,8 @@ void Em201ZanGurgFinal::UpdateCatch() {
 
 void Em201ZanGurgFinal::UpdateCatchLeader() {
     if (fabsf(mModel.GetMotionFrame(0) - 70.0f) < FLT_EPSILON) {
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotion(0, 325, 1.0f, 0, 0, 0.1f, 1);
         mModel.SetMotionSpeed(0, 1.0f);
         mModel.SetMotionFrame(0, 70.0f);
@@ -1392,8 +1392,8 @@ void Em201ZanGurgFinal::StartDeath(atn::Vector3 direction) {
     StoreActionMode(ACTION_MODE_DEATH);
     SetControlMode(CONTROL_MODE_PROGRAM);
     mCtrlModeSub = CTRL_SUB_DAMAGE_LAST_ONE;
-    mModel.mActiveSetNum = 1;
-    mModel.mMotionSets[0].mWeight = 1.0f;
+    mModel.SetActiveSetNum(1);
+    mModel.SetMotionWeight(0, 1.0f);
     mModel.SetMotionSpeed(0, 1.0f);
     mModel.SetMotion(0, 369, 0.0f, 0, 0, 0.05f, 1);
     atn::Vector3 normal = direction.GetNormalize();
@@ -1579,8 +1579,7 @@ void Em201ZanGurgFinal::UpdateSword() {
             rotation.x += turn * MIN(1.0f, 3.5f * (mSwordRate - 0.8f));
             swordPosition.y = atn::Lerp(swordPosition.y, 8.0f + mSwordEnd.y, MIN(1.0f, 3.5f * (mSwordRate - 0.8f)));
         }
-        atn::Matrix3x4 matrix;
-        PSMTXTrans(matrix.m, swordPosition.x, swordPosition.y, swordPosition.z);
+        atn::Matrix3x4 matrix = atn::TransMatrix(swordPosition);
         matrix.RotateYXZ(rotation);
         mSword->GetModel()->SetMatrix(matrix);
         if (check) {
@@ -1662,8 +1661,7 @@ void Em201ZanGurgFinal::UpdateSword() {
             mSwordAngle += speed;
         }
         mSwordAngle = atn::NormalizeAngle(mSwordAngle);
-        atn::Matrix3x4 matrix;
-        PSMTXTrans(matrix.m, position.x, position.y, position.z);
+        atn::Matrix3x4 matrix = atn::TransMatrix(position);
         matrix.RotateX(2.98451304f + mSwordAngle);
         mSword->GetModel()->SetMatrix(matrix);
         break;

@@ -118,8 +118,8 @@ void EnemyLizerdBlade::StartTackle() {
         mActionMode = ACTION_MODE_TACKLE;
         mActionState = 0;
         mModel.SetMotion(0, 322, 0.0f, 0, 0, 0.1f, 1);
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mTarget = mAIData.mTarget;
         mTackleTimer = 0;
@@ -191,8 +191,8 @@ void EnemyLizerdBlade::StartPress() {
         mActionMode = ACTION_MODE_PRESS;
         mActionState = 0;
         mModel.SetMotion(0, 319, 0.0f, 0, 0, 0.1f, 1);
-        mModel.mActiveSetNum = 1;
-        mModel.mMotionSets[0].mWeight = 1.0f;
+        mModel.SetActiveSetNum(1);
+        mModel.SetMotionWeight(0, 1.0f);
         mModel.SetMotionSpeed(0, 1.0f);
         mTarget = mAIData.mTarget;
         mPressTimer = 0;
