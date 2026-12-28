@@ -27,14 +27,14 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual int Slot23(int kind);
+    virtual int GetInfo(int kind);
     virtual void Slot24(int arg0, int arg1);
-    virtual void Slot26(int state);
+    virtual void SetGimmickState(int state);
 
     static TreasureBox* SetTask(atn::Task* parent, int id, int no);  // 0x8040DC30
 

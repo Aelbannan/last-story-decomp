@@ -36,8 +36,8 @@ bool WaterLevel::Query() {
     return false;
 }
 
-void WaterLevel::Slot8() {
-    Slot9();
+void WaterLevel::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -48,7 +48,7 @@ void WaterLevel::Slot8() {
 
 void WaterLevel::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (GetCurrentModel() != 0) {
         UpdateMotion(GetCurrentModel());
@@ -91,14 +91,14 @@ void WaterLevel::Draw() {
     }
 }
 
-bool WaterLevel::Slot5() {
+bool WaterLevel::IsLoadingResource() {
     if (mModel.IsLoading()) {
         return true;
     }
     return mEfp.IsLoading() != 0;
 }
 
-void WaterLevel::Slot6() {
+void WaterLevel::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char* token;
     char name[256];
@@ -121,7 +121,7 @@ void WaterLevel::Slot6() {
     } while (csv.NextLine());
 }
 
-void WaterLevel::Slot7() {
+void WaterLevel::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char* token;
     do {
@@ -167,12 +167,12 @@ int WaterLevel::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void WaterLevel::Slot26(int state) {
+void WaterLevel::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-void WaterLevel::Slot25(atn::MindowsFolder* parent) {
+void WaterLevel::SetMindows(atn::MindowsFolder* parent) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);

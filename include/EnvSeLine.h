@@ -14,7 +14,7 @@ public:
     virtual bool Query();                // slot 1 0x80361D50
     virtual void LoopExecute();          // slot 2 0x80361D54
     virtual void Draw();                 // slot 3 0x8036205C
-    virtual void vfunc5(atn::Csv* csv);  // slot 5 0x803614E8, list of segments
+    virtual void ParseParam(atn::Csv* csv);  // slot 5 0x803614E8, list of segments
 
     static EnvSeLine* SetTask(atn::Task* parent, int index);  // 0x80361414, name descriptive
 

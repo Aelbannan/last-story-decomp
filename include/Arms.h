@@ -24,9 +24,10 @@ public:
     Arms(int category, int number, int c, CharaTask* owner, int e);  // 0x80043EAC
 
     virtual ~Arms();                  // slot 0, 0x80044134
-    virtual int VFunc01();            // slot 1, 0x8004424C: loads the weapon, returns 0 once it is ready
-    virtual void VFunc02();           // slot 2, 0x80044780: puts the model at the node of the hand
-    virtual void VFunc03();           // slot 3, 0x80044BB0: draws the model
+    // slot 1, 0x8004424C: loads the weapon, returns 0 once it is ready, name descriptive
+    virtual int IsLoading();
+    virtual void UpdateMatrix();      // slot 2, 0x80044780: puts the model at the node of the hand, name descriptive
+    virtual void DrawRegister();      // slot 3, 0x80044BB0: draws the model, name descriptive
     // Called by the shot controls (0x801562A0); Gun looks the skill up.
     virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x800457A0
 

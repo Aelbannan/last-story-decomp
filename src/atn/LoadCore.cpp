@@ -62,7 +62,7 @@ void LoadCore::Clear() {
     mBufferSize = 0;
 }
 
-void LoadCore::VFunc01() {
+void LoadCore::Setup() {
     if (mState == 2) {
         SetState(3);
     }

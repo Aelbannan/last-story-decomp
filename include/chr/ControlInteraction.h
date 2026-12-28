@@ -12,7 +12,7 @@ namespace chr {
 class ControlInteractionBase : public ControlBase {
 public:
     ControlInteractionBase(CharaTask* owner, int action, int motionNo);
-    virtual int VFunc01();  // slot 1, 0x801B7CD0
+    virtual int Execute();  // slot 1, 0x801B7CD0
 
 protected:
     void Init(const atn::Vector3& start, const atn::Vector3& end, float speed);
@@ -30,7 +30,7 @@ protected:
 class ControlDuckUnderA : public ControlInteractionBase {
 public:
     ControlDuckUnderA(CharaTask* owner);  // 0x801B7EB4
-    virtual int VFunc01();  // slot 1, 0x801B7F90
+    virtual int Execute();  // slot 1, 0x801B7F90
 };
 
 // Vtable 0x807812C8.
@@ -73,8 +73,8 @@ public:
 class ControlDiveIntoWater : public ControlInteractionBase {
 public:
     ControlDiveIntoWater(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801B9128
-    virtual int VFunc01();  // slot 1, 0x801B9598
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801B9814
+    virtual int Execute();  // slot 1, 0x801B9598
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801B9814
 
 private:
     atn::Vector3 GetBodyPos() const;

@@ -16,7 +16,7 @@ namespace MP {
 static const char* const sFileName = "/database/online/message_table_xx.u16";
 
 inline Text::Text(atn::Task* parent) : atn::Task(parent) {
-    mFile.VFunc01(sFileName);
+    mFile.LoadRequest(sFileName);
 }
 
 Text* Text::SetTask(atn::Task* parent) {

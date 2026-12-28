@@ -130,7 +130,7 @@ void Font::LoadNormalFiles(int town) {
                 name = "font/";
                 name += fileName;
                 FileChangeExtension(name, "gly");
-                mFiles[1][size][page].VFunc01(name.c_str());
+                mFiles[1][size][page].LoadRequest(name.c_str());
             }
         }
     }

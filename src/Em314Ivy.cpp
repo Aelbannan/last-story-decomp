@@ -80,7 +80,7 @@ Em314Ivy::Em314Ivy(atn::Task* parent, const gs::NpcSetPoint* point)
     } else {
         sprintf(path, "/database/chara/special/db_em314_00_00.csv\0");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
 }
 
 Em314Ivy::~Em314Ivy() {}
@@ -101,7 +101,7 @@ bool Em314Ivy::Query() {
         mGimmick->FreezeTask();
     }
     ReadParameter(mDbFile.GetBuffer(), mDbFile.GetSize());
-    vfunc61();
+    StartIdle();
 
     // Collects the points of the scene that are connected with the nearest one, then the neighbours of those.
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->mScene : 0;
@@ -151,7 +151,7 @@ bool Em314Ivy::Query() {
     mStatus.mImmuneCondition |= 0x1C010;
     mStatus.mImmuneCondition |= 0x2000000;
     mUnk14A8_04 = 0;
-    vfunc61();
+    StartIdle();
     StoreDamageSpheres();
     return true;
 }
@@ -188,7 +188,7 @@ void Em314Ivy::ReadParameter(const char* data, unsigned int size) {
 
 void Em314Ivy::LoopExecute() {
     FindHiddenTarget();
-    vfunc63();
+    UpdateActionMode();
     fn_8014C540();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
@@ -206,7 +206,7 @@ void Em314Ivy::Draw() {
     }
 }
 
-int Em314Ivy::vfunc65(AttackInfo& info) {
+int Em314Ivy::PreDamaged(AttackInfo& info) {
     if (mActionMode == 7 || mActionMode == 8 || mActionMode == 10) {
         return false;
     }
@@ -254,7 +254,7 @@ void Em314Ivy::RestoreDamageSpheres() {
     }
 }
 
-void Em314Ivy::vfunc61() {
+void Em314Ivy::StartIdle() {
     SetControlMode(2);
     SetActionMode(10);
 }
@@ -285,7 +285,7 @@ void Em314Ivy::SetActionMode(int mode) {
                 ThrowCaughtChara();
             }
         }
-        if (!vfunc60() && IsUnkJ()) {
+        if (!CanFight() && IsUnkJ()) {
             mAIData.mUnkC0 = 0;
         }
         StoreDamageSpheres();
@@ -332,7 +332,7 @@ void Em314Ivy::SetActionMode(int mode) {
     }
 }
 
-void Em314Ivy::vfunc63() {
+void Em314Ivy::UpdateActionMode() {
     mAction.mTimer++;
     if (GameTask::instance_ != 0 && !GameTask::instance_->IsBattle() && (mActionMode == 8 || mActionMode == 10) &&
         (mPointFlags & 0x400) == 0x400) {
@@ -349,34 +349,34 @@ void Em314Ivy::vfunc63() {
     }
     switch (mActionMode) {
     case 6:
-        vfunc64();
+        UpdateAction();
         break;
     case 7:
         if (mAction.mUnk10_80) {
             SetActionMode(9);
             RestoreDamageSpheres();
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 8:
         if (mAction.mUnk10_80) {
             SetActionMode(10);
             mActionWaitFrame = mHideWaitFrame;
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 9:
         if (mAction.mUnk10_80) {
             SetActionMode(mAction.mUnk08);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 10:
         if (mAction.mUnk10_80) {
             SetActionMode(7);
             mActionWaitFrame = 0;
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 11:
         if (mAction.mUnk10_80) {
@@ -385,14 +385,14 @@ void Em314Ivy::vfunc63() {
                 mActionWaitFrame = 0;
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 12:
         if (mAction.mUnk10_80) {
             SetActionMode(mAction.mUnk08);
             mIsHit = 0;
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 13:
         if (mAction.mUnk10_80) {
@@ -404,7 +404,7 @@ void Em314Ivy::vfunc63() {
                 SetActionMode(8);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 2:
         fn_805A40BC();
@@ -415,7 +415,7 @@ void Em314Ivy::vfunc63() {
     }
 }
 
-void Em314Ivy::vfunc64() {
+void Em314Ivy::UpdateAction() {
     float distance = 0.0f;
     float speed = 1.0f;
     atn::Vector3 rotation = mRotation;
@@ -437,7 +437,7 @@ void Em314Ivy::vfunc64() {
             break;
         case 9:
             mModel.SetMotionSpeed(0, motionSpeed);
-            if (!vfunc60() || mIsHit || mTargetSquareDistance > mHideDistance * mHideDistance) {
+            if (!CanFight() || mIsHit || mTargetSquareDistance > mHideDistance * mHideDistance) {
                 mAction.mUnk10_80 = 1;
                 mAction.mUnk08 = 8;
             } else if (mAction.mTimer > mActionWaitFrame && mTargetSquareDistance < mCatchDistance * mCatchDistance) {
@@ -452,7 +452,8 @@ void Em314Ivy::vfunc64() {
             if (mModelEfpPlaying) {
                 StopModelEfp(1);
             }
-            if (vfunc60() && mAction.mTimer > mActionWaitFrame && mTargetSquareDistance < mAppearDistance * mAppearDistance) {
+            if (CanFight() && mAction.mTimer > mActionWaitFrame &&
+                mTargetSquareDistance < mAppearDistance * mAppearDistance) {
                 mAction.mUnk10_80 = 1;
                 mActionWaitFrame = 0;
             }
@@ -524,7 +525,8 @@ void Em314Ivy::vfunc64() {
                 }
             }
             if (mCaughtChara == 0 || !mCaughtChara->IsUnkD() || mCaughtChara->IsUnkJ() ||
-                mCaughtChara->mCtrlMode != 6 || mCaughtChara->mCtrlModeSub != 0x11 || !vfunc60() || mIsHit || rest <= 0) {
+                mCaughtChara->mCtrlMode != 6 || mCaughtChara->mCtrlModeSub != 0x11 || !CanFight() || mIsHit ||
+                rest <= 0) {
                 mAction.mUnk10_80 = 1;
                 mAction.mUnk08 = GetReleaseMode();
             }
@@ -603,7 +605,7 @@ void Em314Ivy::FindHiddenTarget() {
     }
 }
 
-bool Em314Ivy::vfunc60() {
+bool Em314Ivy::CanFight() {
     return mAIData.mUnkC0 != 0 && IsUnkD() && !IsUnkJ();
 }
 

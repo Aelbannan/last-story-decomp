@@ -68,8 +68,8 @@ bool AutomaticDoor::Query() {
     return false;
 }
 
-void AutomaticDoor::Slot8() {
-    Slot9();
+void AutomaticDoor::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -94,7 +94,7 @@ void AutomaticDoor::Slot8() {
 
 void AutomaticDoor::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     } else if (mState == 2) {
         if (mStateParams[0].mMotionIds[1] >= 0) {
             ScriptParam param(3);
@@ -264,7 +264,7 @@ void AutomaticDoor::Draw() {
     }
 }
 
-bool AutomaticDoor::Slot5() {
+bool AutomaticDoor::IsLoadingResource() {
     if (mModel.IsLoading() != 0) {
         return true;
     }
@@ -284,7 +284,7 @@ bool AutomaticDoor::Slot5() {
     return false;
 }
 
-void AutomaticDoor::Slot6() {
+void AutomaticDoor::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* cell = csv.GetNextCell();
@@ -357,7 +357,7 @@ void AutomaticDoor::Slot6() {
     } while (csv.NextLine());
 }
 
-void AutomaticDoor::Slot7() {
+void AutomaticDoor::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* cell = csv.GetNextCell();
@@ -510,7 +510,7 @@ void AutomaticDoor::ChangeMotion(int from, int to, int loop, float speed, float 
     }
 }
 
-void AutomaticDoor::Slot26(int state) {
+void AutomaticDoor::SetGimmickState(int state) {
     ScriptParam param;
     switch (state) {
     case 0:
@@ -536,7 +536,7 @@ void AutomaticDoor::Slot26(int state) {
     }
 }
 
-int AutomaticDoor::Slot23(int kind) {
+int AutomaticDoor::GetInfo(int kind) {
     switch (kind) {
     case 0:
         return mIsOpen;
@@ -546,7 +546,7 @@ int AutomaticDoor::Slot23(int kind) {
     return 0;
 }
 
-void AutomaticDoor::Slot13(atn::Scene* scene) {
+void AutomaticDoor::SetScene(atn::Scene* scene) {
     mModel.SetScene(scene);
 }
 

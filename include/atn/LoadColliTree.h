@@ -11,7 +11,7 @@ class LoadColliTree : public LoadCore {
 public:
     explicit LoadColliTree(const char* name) : LoadCore(name), mTreeData(0) {}
     virtual ~LoadColliTree();
-    virtual void VFunc01();
+    virtual void Setup();
 
     ColliTreeData* mTreeData; // +0x5C
 };

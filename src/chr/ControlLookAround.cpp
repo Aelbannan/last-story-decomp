@@ -24,7 +24,7 @@ ControlLookAround::ControlLookAround(CharaTask* owner, int time) : ControlBase(o
     mOwner->mGuard = 0;
 }
 
-int ControlLookAround::VFunc01() {
+int ControlLookAround::Execute() {
     if (--mTimer <= 0) {
         return 1;
     }
@@ -42,7 +42,7 @@ ControlLookAroundEgg::ControlLookAroundEgg(CharaTask* owner, int time) : Control
     model.SetMotionFrame(0, (float)(rand() % 1001) / 1000.0f * 40.0f);
 }
 
-int ControlLookAroundEgg::VFunc01() {
+int ControlLookAroundEgg::Execute() {
     mOwner->ControlActionSub(0.0f, mOwner->mRotation, 1.0f, 0);
     return 0;
 }

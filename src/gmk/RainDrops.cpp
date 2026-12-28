@@ -32,7 +32,7 @@ bool RainDrops::Query() {
     return false;
 }
 
-void RainDrops::Slot8() {
+void RainDrops::Start() {
     if (mLocData > 0) {
         ScriptParam param(mLocData);
         ScriptTrigger(&param);
@@ -64,7 +64,7 @@ void RainDrops::LoopExecute() {
 void RainDrops::Draw() {
 }
 
-bool RainDrops::Slot5() {
+bool RainDrops::IsLoadingResource() {
     int i;
 
     for (i = 0; i < 9; i++) {
@@ -75,7 +75,7 @@ bool RainDrops::Slot5() {
     return false;
 }
 
-void RainDrops::Slot6() {
+void RainDrops::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int index = 0;
     char* token;

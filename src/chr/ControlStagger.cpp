@@ -101,7 +101,7 @@ ControlStagger::ControlStagger(CharaTask* owner, int time, int kind)
     }
 }
 
-int ControlStagger::VFunc01() {
+int ControlStagger::Execute() {
     float a = 0.0f;
     float b = 1.0f;
     atn::Vector3 rotation(mOwner->GetDirection());
@@ -159,7 +159,7 @@ ControlSlip::ControlSlip(CharaTask* owner, int a) : ControlBase(owner), mInPlace
     }
 }
 
-int ControlSlip::VFunc01() {
+int ControlSlip::Execute() {
     atn::Model& model = mOwner->mModel;
     float a = 0.0f;
     float b = 0.0f;

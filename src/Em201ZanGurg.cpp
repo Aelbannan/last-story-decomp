@@ -109,7 +109,7 @@ Em201ZanGurg::Em201ZanGurg(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mBoss = 1;
     mStatus.mBaseParam.mFlags |= 0x10;
     mAttackTimer = 0;

@@ -27,7 +27,7 @@ ControlTurnQuadruped::ControlTurnQuadruped(CharaTask* owner, float angle) : Cont
     model.SetMotionSpeed(0, 2.0f);
 }
 
-int ControlTurnQuadruped::VFunc01() {
+int ControlTurnQuadruped::Execute() {
     float frame = mOwner->mModel.GetMotionFrame(0);
     float endFrame = mOwner->mModel.GetMotionEndFrame(0);
     if (frame >= endFrame) {

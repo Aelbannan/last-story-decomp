@@ -42,8 +42,8 @@ public:
     virtual bool Query();        // slot 1, 0x804C5D74
     virtual void LoopExecute();  // slot 2, 0x804C68E0
     virtual void Draw();         // slot 3, 0x804C6E20
-    virtual void Slot5();        // slot 5, 0x804C66C8
-    virtual void Slot6();        // slot 6, 0x804C66CC
+    virtual void OnOpen();       // slot 5, 0x804C66C8, name descriptive
+    virtual void OnClose();      // slot 6, 0x804C66CC, name descriptive
 
     void Start();                       // 0x804C5E1C, name descriptive: starts
     void SetState(int state);           // 0x804C5E9C, name descriptive: next state

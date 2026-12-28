@@ -33,12 +33,12 @@ public:
     virtual ~NewCampPartsTop();          // slot 0, 0x80529374
     virtual void LoopExecute();          // slot 2, 0x805294FC
     virtual void Draw();                 // slot 3, 0x80529528
-    virtual void VFunc05(MapTask* map);  // slot 5, 0x805293CC
-    virtual void VFunc06();              // slot 6, 0x80529B48
-    virtual void VFunc07();              // slot 7, 0x80529B4C
-    virtual void VFunc08();              // slot 8, 0x80529C14
-    virtual void VFunc09();              // slot 9, 0x80529C74
-    virtual void VFunc10();              // slot 10, 0x8052A66C
+    virtual void SetMap(MapTask* map);   // slot 5, 0x805293CC
+    virtual void SetupLayouts();         // slot 6, 0x80529B48
+    virtual void Open();                 // slot 7, 0x80529B4C
+    virtual void Close();                // slot 8, 0x80529C14
+    virtual void ExecutePage();          // slot 9, 0x80529C74
+    virtual void EnterPage();            // slot 10, 0x8052A66C
 
     bool IsDialogOpen();  // 0x805294E8, name descriptive, is a dialog open
 

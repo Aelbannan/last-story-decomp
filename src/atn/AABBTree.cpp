@@ -23,7 +23,7 @@ extern "C" atn::AABBTree::Handle fn_80045A24(atn::AABBTree* tree, const atn::AAB
 
 namespace atn {
 
-void AABBTree::VFunc04(RenderManager* render) {
+void AABBTree::Prerender(RenderManager* render) {
     int* visible = mUnk08.GetData();
     if (RenderConfig::instance_->mOcclusionAabb != 0) {
         memset(visible, 0, mUnk08.size());

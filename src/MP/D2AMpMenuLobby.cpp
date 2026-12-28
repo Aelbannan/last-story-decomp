@@ -216,7 +216,7 @@ void D2AMpMenuLobby::SetState(int state) {
         EndPrevState();
         switch (mState) {
         case 1:
-            Slot5();
+            OnOpen();
             fn_804BF550();
             ShowRule();
             lbl_8087F580->SetHelpOffset(-100.0f);
@@ -350,7 +350,7 @@ void D2AMpMenuLobby::SetState(int state) {
             mMapCursor = cursor;
             lbl_8087F588->Close();
             lbl_8087F588->fn_804ACDBC();
-            Slot6();
+            OnClose();
             atn::D2A_Task::Play(mMapBase, 1.0f, 0);
             atn::D2A_Task::Play(mRaidBase, -1.0f, 0);
             if (mNextState != 5) {
@@ -385,9 +385,9 @@ void D2AMpMenuLobby::SetState(int state) {
     }
 }
 
-void D2AMpMenuLobby::Slot5() {}
+void D2AMpMenuLobby::OnOpen() {}
 
-void D2AMpMenuLobby::Slot6() {}
+void D2AMpMenuLobby::OnClose() {}
 
 // Leaves the previous state.
 void D2AMpMenuLobby::EndPrevState() {
@@ -405,7 +405,7 @@ void D2AMpMenuLobby::EndPrevState() {
         atn::D2A_Task::Stop(mFaceSelect);
         break;
     case 5:
-        Slot5();
+        OnOpen();
         fn_804BF550();
         atn::D2A_Task::Play(mRaidBase, 1.0f, 0);
         atn::D2A_Task::Play(mRaidTime, 1.0f, 0);
@@ -1041,7 +1041,7 @@ void D2AMpMenuLobby::Draw() {
         } else {
             fn_804C0A40();
         }
-        Slot6();
+        OnClose();
         break;
     }
 

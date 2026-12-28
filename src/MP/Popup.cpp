@@ -69,7 +69,7 @@ void Popup::LoopExecute() {
     CharaTask* chara = lbl_8087F610->GetMyPlayerInfo()->mChara;
     GimmickCommon* gimmick = GimmickManager::instance_ != 0 ? GimmickManager::instance_->GetHead() : 0;
     while (gimmick != 0) {
-        if (gimmick->GetKind() == 18 && gimmick->Slot22()) {
+        if (gimmick->GetKind() == 18 && gimmick->IsActive()) {
             gmk::DropItem* item = static_cast<gmk::DropItem*>(gimmick);
             if (db::GetWeaponByItemId(item->mItemSlot.GetItemId()) != 0) {
                 atn::Vector3 diff = gimmick->GetPosition() - chara->GetPosition();
@@ -106,7 +106,7 @@ void Popup::LoopExecute() {
 
     for (int i = 0; i < 4; i++) {
         Unk5C& entry = mUnk5C[i];
-        if (entry.mUnk00 == 0 || !entry.mUnk00->Slot22()) {
+        if (entry.mUnk00 == 0 || !entry.mUnk00->IsActive()) {
             continue;
         }
         atn::D2A_Task* task = mUnk48[i];

@@ -38,7 +38,7 @@ bool TreasureBox::Query() {
 
 void TreasureBox::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     } else if (mState == 2) {
         ScriptParam param(3);
         if (mLocData != 0) {
@@ -110,7 +110,7 @@ void TreasureBox::Draw() {
     }
 }
 
-bool TreasureBox::Slot5() {
+bool TreasureBox::IsLoadingResource() {
     bool isLoading = false;
     if (mModel.IsLoading() || mColli.IsLoading() || mEfp.IsLoading()) {
         isLoading = true;
@@ -118,7 +118,7 @@ bool TreasureBox::Slot5() {
     return isLoading;
 }
 
-void TreasureBox::Slot6() {
+void TreasureBox::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -140,7 +140,7 @@ void TreasureBox::Slot6() {
     } while (csv.NextLine());
 }
 
-void TreasureBox::Slot8() {
+void TreasureBox::Start() {
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -163,7 +163,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
     }
     switch (param->mState) {
     case 0:
-        Slot8();
+        Start();
         break;
     case 1:
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
@@ -249,7 +249,7 @@ int TreasureBox::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void TreasureBox::Slot26(int state) {
+void TreasureBox::SetGimmickState(int state) {
     ScriptParam param(1);
     switch (state) {
     case 2:
@@ -267,7 +267,7 @@ void TreasureBox::Slot26(int state) {
     }
 }
 
-int TreasureBox::Slot23(int kind) {
+int TreasureBox::GetInfo(int kind) {
     return mItemIndex;
 }
 

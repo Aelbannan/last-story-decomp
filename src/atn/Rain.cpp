@@ -168,10 +168,10 @@ void Rain::Update() {
     }
 }
 
-int Rain::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
+int Rain::IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
     return frustum->IsVisible(mBox);
 }
 
-void Rain::VFunc04(RenderManager* render) {}
+void Rain::Prerender(RenderManager* render) {}
 
 }  // namespace atn

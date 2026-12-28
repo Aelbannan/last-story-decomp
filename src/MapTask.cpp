@@ -169,7 +169,7 @@ MapTask::MapTask(atn::Task* parent, const char* fileName)
     if (MapManager::instance_ != 0) {
         MapManager::instance_->AddMap(this);
     }
-    mMapFile.VFunc01(fileName);
+    mMapFile.LoadRequest(fileName);
 }
 
 // The name is descriptive.
@@ -198,18 +198,18 @@ MapTask::MapTask(atn::Task* parent, int type, int id, int subId)
     }
     char fileName[256];
     if (GetMapFileName(fileName, type, id, subId)) {
-        mMapFile.VFunc01(fileName);
+        mMapFile.LoadRequest(fileName);
     }
     mConfig = db::GetMapIdTableFromId(type, id, subId);
     if (mConfig != 0) {
         char path[256];
         if (mConfig->mCameraFile[0] != '\0') {
             sprintf(path, "/database/camera/%s.csv", mConfig->mCameraFile);
-            mCameraFile.VFunc01(path);
+            mCameraFile.LoadRequest(path);
         }
         if (mConfig->mAmbientCameraFile[0] != '\0') {
             sprintf(path, "/camera/ambient/%s.xsca", mConfig->mAmbientCameraFile);
-            mAmbientCamera.VFunc01(path);
+            mAmbientCamera.LoadRequest(path);
         }
         int width = atn::GraphicsDevice::instance_->mWidth / 2;
         int height = atn::GraphicsDevice::instance_->mHeight / 2;
@@ -282,8 +282,8 @@ bool MapTask::Query() {
             part->SetTaskPause(0);
         }
         for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
-            mBox = mBox.GetUnion(part->Slot7(0));
-            part->Slot5(mFolder);
+            mBox = mBox.GetUnion(part->MakeBox(0));
+            part->SetMindows(mFolder);
             if (part->GetType() == 5) {
                 static_cast<MapPartsGimmickLoc*>(part)->SetAreaEffConfig();
             }
@@ -657,7 +657,7 @@ void MapTask::SetHidingPartsVisible(int show, const atn::Vector3& position) {
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
         if (show != 0) {
             part->MeltTask();
-        } else if (part->Slot6(position)) {
+        } else if (part->IsHideBirdView(position)) {
             part->FreezeTask();
         }
     }
@@ -749,7 +749,7 @@ void MapTask::SetPartsVisible(const char* name, int visible) {
 
 void MapTask::SetLocatorVisible(unsigned int nameCrc, int visible) {
     for (MapPartsBase* part = mParts; part != 0; part = part->GetNext()) {
-        part->Slot9(nameCrc, visible);
+        part->SetVisibleByName(nameCrc, visible);
     }
 }
 

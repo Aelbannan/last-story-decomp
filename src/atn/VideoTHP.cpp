@@ -21,10 +21,10 @@ VideoTHP::VideoTHP(const char* name) : mName(name), mFrame(0), mScale(1.0f, 1.16
 }
 
 VideoTHP::~VideoTHP() {
-    VFunc07();
+    Close();
 }
 
-void VideoTHP::VFunc06() {
+void VideoTHP::Open() {
     THPSimpleInit(1);
     THPSimpleOpen(mName.c_str());
     THPSimpleGetVideoInfo(&mVideoInfo);
@@ -40,7 +40,7 @@ void VideoTHP::VFunc06() {
     lbl_8087F010 = this;
 }
 
-void VideoTHP::VFunc07() {
+void VideoTHP::Close() {
     if (mState != STATE_CLOSED) {
         if (mState == STATE_PLAY || mState == STATE_STOP) {
             THPSimpleAudioStop();
@@ -54,7 +54,7 @@ void VideoTHP::VFunc07() {
     }
 }
 
-void VideoTHP::VFunc08() {
+void VideoTHP::DrawRegister() {
     RenderManager::instance_->AddRender(this, 18, mDepth);
 }
 
@@ -137,28 +137,28 @@ void VideoTHP::Render(RenderManager* pParam) {
     }
     mFrame = THPSimpleDrawCurrentFrame(&device->mRenderMode, x, y, width, height);
     GXDrawDone();
-    RenderManager::instance_->GetLayer(18)->vfunc5();
+    RenderManager::instance_->GetLayer(18)->Begin();
 }
 
-void VideoTHP::VFunc04(RenderManager* pParam) {}
+void VideoTHP::Prerender(RenderManager* pParam) {}
 
-void VideoTHP::VFunc13(int frame, float volume) {
+void VideoTHP::SetVolume(int frame, float volume) {
     THPSimpleSetVolume((int)(127.0f * volume), frame * 1000 / 30);
 }
 
-int VideoTHP::VFunc12() {
+int VideoTHP::GetVolume() {
     return THPSimpleGetVolume();
 }
 
-int VideoTHP::VFunc10() {
+int VideoTHP::GetFrame() {
     return mFrame;
 }
 
-int VideoTHP::VFunc11() {
+int VideoTHP::GetFrameNum() {
     return THPSimpleGetTotalFrame();
 }
 
-float VideoTHP::VFunc09() {
+float VideoTHP::GetFrameRate() {
     return THPSimpleGetFrameRate();
 }
 

@@ -12,7 +12,7 @@ void Motion::LoadRequest(const char* name) {
     if (mChunk != 0) {
         Release();
     }
-    mHandle.VFunc01(name);
+    mHandle.LoadRequest(name);
 }
 
 int Motion::IsLoading() {

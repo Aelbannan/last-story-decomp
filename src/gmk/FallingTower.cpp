@@ -49,7 +49,7 @@ bool FallingTower::Query() {
 
 void FallingTower::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     } else if (mState == 2) {
         ScriptParam param(3);
         ScriptTrigger(&param);
@@ -90,7 +90,7 @@ void FallingTower::Draw() {
     }
 }
 
-bool FallingTower::Slot5() {
+bool FallingTower::IsLoadingResource() {
     bool isLoading = false;
     if (mModel.IsLoading() || mColli.IsLoading() || mEfp.IsLoading()) {
         isLoading = true;
@@ -98,7 +98,7 @@ bool FallingTower::Slot5() {
     return isLoading;
 }
 
-void FallingTower::Slot6() {
+void FallingTower::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
@@ -139,8 +139,8 @@ void FallingTower::Slot6() {
     } while (csv.NextLine());
 }
 
-void FallingTower::Slot8() {
-    Slot9();
+void FallingTower::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -236,7 +236,7 @@ int FallingTower::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void FallingTower::Slot26(int state) {
+void FallingTower::SetGimmickState(int state) {
     ScriptParam param;
     switch (state) {
     case 0:

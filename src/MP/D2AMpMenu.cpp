@@ -215,7 +215,7 @@ void D2AMpMenu::SetState(int state) {
         EndPrevState();
         switch (mState) {
         case STATE_START:
-            Slot5();
+            OnOpen();
             break;
         case STATE_TITLE:
             MenuCommonTask::CreateInstance(this);
@@ -404,7 +404,7 @@ void D2AMpMenu::SetState(int state) {
             mFade.Clear();
             break;
         case STATE_FADE_OUT:
-            Slot6();
+            OnClose();
             mFade.Start(Fade::BLACK_OUT, 14);
             break;
         case STATE_CLOSE:
@@ -422,9 +422,9 @@ void D2AMpMenu::SetState(int state) {
     }
 }
 
-void D2AMpMenu::Slot5() {}
+void D2AMpMenu::OnOpen() {}
 
-void D2AMpMenu::Slot6() {}
+void D2AMpMenu::OnClose() {}
 
 // Removed by the linker. Reconstructed from the registers and the strings of SetState, where it is inlined; the name
 // and body are not proven.
@@ -1081,7 +1081,7 @@ void D2AMpMenu::Draw() {
     case STATE_FADE_OUT:
         mTitleBase->ClearFlag4();
         mTitleLogo->ClearFlag4();
-        Slot6();
+        OnClose();
         break;
     case STATE_END:
         mTitleBase->ClearFlag4();
@@ -1274,7 +1274,7 @@ D2AMpMenuRankMark::D2AMpMenuRankMark(atn::Task* parent) : atn::Task(parent) {
         mMarks[i] = atn::D2A_Task::SetTask(this, "/data/d2anime/online_rank_mark.d2a", 0);
         mMarks[i]->SetTaskPause(1);
     }
-    mTable.VFunc01(sRankMarkTable);
+    mTable.LoadRequest(sRankMarkTable);
 }
 
 D2AMpMenuRankMark::~D2AMpMenuRankMark() {

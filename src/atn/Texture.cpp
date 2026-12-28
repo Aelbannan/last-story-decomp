@@ -25,7 +25,7 @@ void Texture::Release() {
 }
 
 void Texture::LoadRequest(const char* name) {
-    mHandle.VFunc01(name);
+    mHandle.LoadRequest(name);
     mIsCreated = 0;
 }
 

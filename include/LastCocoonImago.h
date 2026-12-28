@@ -42,13 +42,14 @@ public:
     virtual bool EnableCharaInfo(atn::ColliBase* colli) const;  // slot 45, 0x80459FB8
     // The two in this order: weak functions are written in reverse order at the end of the file.
     virtual float GetMeteorCameraAddScale() const { return 2.2f; }  // slot 51, 0x8045F990
-    virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48, 0x8045F914
+    // slot 48, 0x8045F914
+    virtual atn::Vector3 GetTacViewPosition() const { return mModel.GetNodeMatrix("neck")->GetTranslation(); }
     // slot 49, 0x8045F6E0
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52, 0x8045F884
     virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53, 0x8045F90C
-    virtual bool vfunc55();                                     // slot 55, 0x8045F6A0
-    virtual void vfunc57();                                     // slot 57, 0x8045D224
+    virtual bool IsAboutToAttack();                             // slot 55, 0x8045F6A0
+    virtual void ControlDead();                                 // slot 57, 0x8045D224
 
     // Hit points and timer of a damage sphere. The name is descriptive.
     struct SphereState {

@@ -27,14 +27,15 @@ ControlSitting::ControlSitting(CharaTask* owner, const atn::Vector3& position, c
     mOwner->ClearTwist();
 }
 
-// Removed by the linker. Reconstructed from the order of the constants from 0x80882904 on, after the test in VFunc01; the name and body are not proven.
+// Removed by the linker. Reconstructed from the order of the constants from 0x80882904 on, after the test in Execute;
+// the name and body are not proven.
 bool ControlSitting::IsStickFront() const {
     float limit = (float)M_PI / 2.0f;
     float angle = atn::NormalizeAngle(mOwner->GetStickRotation().y - mOwner->GetDirection().y);
     return fabsf(angle) < limit && mOwner->GetStickLength() > 0.4f;
 }
 
-int ControlSitting::VFunc01() {
+int ControlSitting::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (mTimer > 0) {
         mTimer--;

@@ -31,14 +31,14 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void ParseFileAfterLoad();
+    virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual void Slot25(atn::MindowsFolder* folder);
-    virtual void Slot26(int state);
+    virtual void SetMindows(atn::MindowsFolder* folder);
+    virtual void SetGimmickState(int state);
 
     static WaterLevel* SetTask(atn::Task* parent, int id, int no);  // 0x8042E36C
 

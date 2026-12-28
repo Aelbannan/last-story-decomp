@@ -33,7 +33,7 @@ ControlCliffhang::ControlCliffhang(CharaTask* owner, int a, int flags, float b)
     StartPoint(a, 1, b);
 }
 
-int ControlCliffhang::VFunc01() {
+int ControlCliffhang::Execute() {
     if (mFinished == 0) {
         atn::Model* model = mOwner->GetModel();
         atn::Vector3 rot(mOwner->GetDirection());
@@ -137,7 +137,7 @@ int ControlCliffhang::VFunc01() {
     return mFinished != 0;
 }
 
-boost::function<void()> ControlCliffhang::VFunc02() const {
+boost::function<void()> ControlCliffhang::GetNextFunc() const {
     if (mDropDown != 0) {
         return boost::bind(&CharaTask::StartDropDown, mOwner, atn::constant::VEC3_ZERO);
     }
@@ -358,7 +358,7 @@ int ControlCliffhang::GetInputDirection() {
     return result;
 }
 
-atn::Vector3 ControlCliffhang::VFunc03() const {
+atn::Vector3 ControlCliffhang::GetPosition() const {
     CharaTask* owner = mOwner;
     int motionNo = owner->mModel.GetMotionNo(0);
     if (motionNo == 0x59 || motionNo == 0x206) {

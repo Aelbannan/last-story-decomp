@@ -34,7 +34,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8024C46C
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8024CC78
     virtual void StartBombDead();                   // slot 32 0x8024BE90
-    virtual void vfunc57();                         // slot 57 0x8024E690
+    virtual void ControlDead();                     // slot 57 0x8024E690
 
     void UpdateGlowColor();          // 0x8024BE94, name descriptive: colors of the materials that glow
     void SelectAction();             // 0x8024D120, name descriptive: decides what to do next

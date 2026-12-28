@@ -11,7 +11,7 @@ struct AmbientLightChunk;
 
 class LH_Scene : public LoadHandle {
 public:
-    virtual void VFunc01(const char* name);
+    virtual void LoadRequest(const char* name);
 
     Light* fn_80477FA4() const;  // 0x80477FA4
     Camera* fn_80477FC0() const;  // 0x80477FC0

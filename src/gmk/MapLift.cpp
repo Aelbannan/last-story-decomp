@@ -145,7 +145,7 @@ bool MapLift::Query() {
     return false;
 }
 
-void MapLift::Slot8() {
+void MapLift::Start() {
     ScriptParam param;
     if (mLocData > 0) {
         param.mState = mLocData;
@@ -153,7 +153,7 @@ void MapLift::Slot8() {
         param.mState = mInitState >= 0 ? mInitState : mLocData;
     }
     ScriptTrigger(&param);
-    Slot9();
+    ClearCommands();
 }
 
 inline int MapLift::GetMotionIndex(int state) const {
@@ -221,7 +221,7 @@ void MapLift::LoopExecute() {
 void MapLift::Draw() {
 }
 
-bool MapLift::Slot5() {
+bool MapLift::IsLoadingResource() {
     int i;
 
     for (i = 0; i < MOTION_NUM; i++) {
@@ -232,7 +232,7 @@ bool MapLift::Slot5() {
     return false;
 }
 
-void MapLift::Slot6() {
+void MapLift::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int motionCount = 0;
 
@@ -261,7 +261,7 @@ void MapLift::Slot6() {
     } while (csv.NextLine());
 }
 
-void MapLift::Slot7() {
+void MapLift::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
@@ -287,7 +287,7 @@ int MapLift::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void MapLift::Slot26(int state) {
+void MapLift::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     SetState(state);

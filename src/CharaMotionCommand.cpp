@@ -144,7 +144,7 @@ CharaMotionCommand::~CharaMotionCommand() {
 }
 
 void CharaMotionCommand::LoadRequest(const char* name) {
-    mUnk14.VFunc01(name);
+    mUnk14.LoadRequest(name);
 }
 
 int CharaMotionCommand::IsLoading() {

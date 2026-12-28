@@ -15,7 +15,7 @@
 
 namespace atn {
 
-void Layer3D::vfunc3(RenderNode* list) {
+void Layer3D::Render(RenderNode* list) {
     RenderManager* manager = RenderManager::instance_;
     for (RenderNode* node = list; node != 0; node = node->mNext) {
         if (node->mRender != 0) {
@@ -28,14 +28,14 @@ void Layer3D::vfunc3(RenderNode* list) {
     }
 }
 
-void Layer3D::vfunc4(RenderNode* list) {
+void Layer3D::RenderDeferred(RenderNode* list) {
     RenderManager* manager = RenderManager::instance_;
     for (unsigned int i = 0; i < mDeferred.size(); i++) {
         mDeferred[i]->mRender->Render(manager);
     }
 }
 
-void Layer3D::vfunc5() {
+void Layer3D::Begin() {
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetDefaultState();
     device->SetProjectionMatrixPerspective(RenderManager::instance_->mCamera.GetProjectionMtx());
@@ -48,18 +48,18 @@ void Layer3D::vfunc5() {
     mDeferred.clear();
 }
 
-void Layer3D::vfunc6() {
+void Layer3D::End() {
     RenderManager::instance_->mQueueEnabled = 0;
 }
 
-void Layer2D::vfunc3(RenderNode* list) {
+void Layer2D::Render(RenderNode* list) {
     RenderManager* manager = RenderManager::instance_;
     for (RenderNode* node = list; node != 0; node = node->mNext) {
         node->mRender->Render(manager);
     }
 }
 
-void Layer2D::vfunc5() {
+void Layer2D::Begin() {
     GraphicsDevice* device = GraphicsDevice::instance_;
     device->SetDefaultState();
     Matrix4x4 projection;
@@ -74,21 +74,21 @@ void Layer2D::vfunc5() {
     device->SetRenderState(STATE_TYPE_5, 5);
 }
 
-void Layer2D::vfunc6() {}
+void Layer2D::End() {}
 
-void LayerPrerender::vfunc3(RenderNode* list) {
+void LayerPrerender::Render(RenderNode* list) {
     RenderManager* manager = RenderManager::instance_;
     for (RenderNode* node = list; node != 0; node = node->mNext) {
-        node->mRender->VFunc04(manager);
+        node->mRender->Prerender(manager);
     }
 }
 
-void LayerPrerender::vfunc5() {}
+void LayerPrerender::Begin() {}
 
-void LayerPrerender::vfunc6() {}
+void LayerPrerender::End() {}
 
-void LayerZPrePass::vfunc5() {
-    Layer3D::vfunc5();
+void LayerZPrePass::Begin() {
+    Layer3D::Begin();
     GraphicsDevice* device = GraphicsDevice::instance_;
     lbl_8087EFB0 = 1;
     device->SetRenderState(STATE_TYPE_11, 0);
@@ -98,13 +98,13 @@ void LayerZPrePass::vfunc5() {
     device->ApplyRenderStates();
 }
 
-void LayerZPrePass::vfunc6() {
+void LayerZPrePass::End() {
     lbl_8087EFB0 = 0;
     RenderManager::instance_->mQueueEnabled = 0;
 }
 
-void Layer2D3D::vfunc5() {
-    Layer3D::vfunc5();
+void Layer2D3D::Begin() {
+    Layer3D::Begin();
     GXSetColorUpdate(GX_FALSE);
     int width = GraphicsDevice::instance_->GetWidth();
     int height = GraphicsDevice::instance_->GetHeight();

@@ -48,10 +48,10 @@ public:
     virtual bool Query();             // slot 1, 0x8058B4A8
     virtual void LoopExecute();       // slot 2, 0x8058B868
     virtual void Draw();              // slot 3, 0x8058B930
-    virtual void VFunc05(int state);  // slot 5, 0x8058BBB4: changes the state
-    virtual void VFunc06(int state);  // slot 6, 0x8058BE7C: the player answered yes
+    virtual void ChangeState(int state);  // slot 5, 0x8058BBB4: changes the state
+    virtual void AcceptQuestion(int state);  // slot 6, 0x8058BE7C: the player answered yes
     virtual int GetShopType();        // slot 13, 0x80598870
-    virtual void VFunc14();           // slot 14, 0x805987C8: makes the list again
+    virtual void RefreshList();       // slot 14, 0x805987C8: makes the list again
 
 private:
     void UpdateTopMenu();                                     // 0x8058C750, name descriptive: state 4, choice of the category

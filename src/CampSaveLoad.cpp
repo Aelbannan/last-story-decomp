@@ -108,7 +108,7 @@ MenuSaveTask::~MenuSaveTask() {
 }
 
 // 0x801178F4
-void MenuSaveTask::VFunc06() {
+void MenuSaveTask::OnClose() {
     lbl_8087D990 = mIsSaved != 0 ? mSlot : -1;
 }
 
@@ -204,7 +204,7 @@ CampSaveLoad::CampSaveLoad(atn::Task* parent)
     }
     mSelectIcon2 = atn::D2A_Task::SetTask(this, "/data/d2anime/save_select_icon2.d2a", 0);
     mSelectIcon2->SetTaskPause(1);
-    mStoryLogFile.VFunc01("database/saveload/story_log_message_xx.u16");
+    mStoryLogFile.LoadRequest("database/saveload/story_log_message_xx.u16");
     mLogScroll = 0.0f;
 }
 
@@ -450,7 +450,7 @@ void CampSaveLoad::SetState(int state, int stateArg) {
     switch (state) {
     case STATE_OPEN:
         PlaySystemSe(31);
-        VFunc05();
+        OnOpen();
         break;
     case STATE_CONFIRM:
         if (mAccessType == 0) {
@@ -471,7 +471,7 @@ void CampSaveLoad::SetState(int state, int stateArg) {
         mAccessFrame = 0;
         break;
     case STATE_CLOSE:
-        VFunc06();
+        OnClose();
         if (mIsLoad == 0 && GameTask::instance_ != 0 && mUnk4B0 == 0) {
             GameTask::instance_->CloseSaveMenu();
         }
@@ -484,10 +484,10 @@ void CampSaveLoad::SetState(int state, int stateArg) {
 }
 
 // 0x801191A0
-void CampSaveLoad::VFunc05() {}
+void CampSaveLoad::OnOpen() {}
 
 // 0x801191A4
-void CampSaveLoad::VFunc06() {}
+void CampSaveLoad::OnClose() {}
 
 // 0x801191A8
 void CampSaveLoad::UpdateSelect() {

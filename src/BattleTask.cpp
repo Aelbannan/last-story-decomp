@@ -217,7 +217,7 @@ static inline const Arms* GetAttackArms(const CharaTask* chara) {
     const Arms* arms = chara->mMainArms;
     if (chara->mCtrlMode == 6 && chara->mCtrlModeSub == 4 && chara->mSubArms != 0) {
         chr::ControlBase* control = chara->mControl.get();
-        if (control != 0 && control->VFunc10() % 2 == 1) {
+        if (control != 0 && control->GetHitIndex() % 2 == 1) {
             arms = chara->mSubArms;
         }
     }
@@ -772,12 +772,12 @@ inline void BattleTask::UpdateBullets() {
     for (unsigned int i = 0; i < BULLET_MAX; i++) {
         mBullet[i].ClearUnk2000000();
         if (mBullet[i].IsUsed()) {
-            mBullet[i].vfunc2();
+            mBullet[i].Execute();
         }
     }
     for (unsigned int i = 0; i < HOMING_BULLET_MAX; i++) {
         if (mHomingBullet[i].IsUsed()) {
-            mHomingBullet[i].vfunc2();
+            mHomingBullet[i].Execute();
         }
     }
 }
@@ -1355,7 +1355,7 @@ void BattleTask::DrawHateLine(BattleCharaTask* chara, int a) {
         atn::EffectManager::GetInstance()->SetUnkD0(0);
         line.mGrowTime = 12;
         line.mFlags &= ~0x10;
-    } else if (chara->vfunc55()) {
+    } else if (chara->IsAboutToAttack()) {
         if ((line.mFlags & 0x10) != 0x10) {
             atn::EffectManager::GetInstance()->SetUnkD0(1);
             atn::EffectManager::GetInstance()->SetGroup(&line, 0);
@@ -1555,7 +1555,7 @@ int BattleTask::Throw(CharaTask* owner, const db::Skill* skill, const atn::Vecto
             if (bullet == 0) {
                 break;
             }
-            bullet->vfunc8(param, position, velocity, owner, *homing, flags);
+            bullet->Fire(param, position, velocity, owner, *homing, flags);
         }
     }
     owner->AddUnk12CC(0.33f);
@@ -1683,9 +1683,9 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
     int power = skill->mEffect.mPower + attacker->mStatus.mBaseParam.mPower;
     if (damage > 0) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->GetNext()) {
-            atn::Vector3 center = gimmick->Slot19();
+            atn::Vector3 center = gimmick->GetCenterPosition();
             atn::Vector3 diff = center - attacker->mPosition;
-            float distance = diff.GetLength() - gimmick->Slot20();
+            float distance = diff.GetLength() - gimmick->GetRadius();
             atn::Vector3 flat;
             flat = diff;
             flat.y = 0.0f;
@@ -1702,7 +1702,7 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             if (skill->mEffect.mWidth > 0.0f) {
                 float sine = sqrtf(1.0f - dot * dot);
                 distance = sqrtf(length);
-                if (distance * sine > skill->mEffect.mWidth + gimmick->Slot20()) {
+                if (distance * sine > skill->mEffect.mWidth + gimmick->GetRadius()) {
                     continue;
                 }
             }
@@ -1716,12 +1716,12 @@ int BattleTask::Attack(AttackResult* results, int resultMax, CharaTask* attacker
             switch (gimmick->GetKind()) {
             case 1:
                 if (power >= 2) {
-                    gimmick->Slot15(&param);
+                    gimmick->Damaged(&param);
                 }
                 break;
             case 16:
                 if (attacker->mType == 0) {
-                    gimmick->Slot15(&param);
+                    gimmick->Damaged(&param);
                 }
                 break;
             }
@@ -1787,8 +1787,8 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
             if (!gimmick->IsQueriedTask() || gimmick->IsDeleteRequestedTask()) {
                 continue;
             }
-            atn::Vector3 diff = gimmick->Slot19() - position;
-            float length = diff.GetLength() - gimmick->Slot20();
+            atn::Vector3 diff = gimmick->GetCenterPosition() - position;
+            float length = diff.GetLength() - gimmick->GetRadius();
             if (length <= range) {
                 GimmickDamageParam param;
                 memset(&param, 0, sizeof(param));
@@ -1802,22 +1802,22 @@ int BattleTask::Explode(CharaTask* attacker, const db::Skill* skill, int hitId, 
                     if (power >= 2) {
                         int id = gimmick->mId % 1000;
                         if (id == 58 || id == 107 || id == 123) {
-                            gimmick->Slot15(&param);
+                            gimmick->Damaged(&param);
                         } else if (!fn_8010D7B4(skill)) {
-                            gimmick->Slot15(&param);
+                            gimmick->Damaged(&param);
                         }
                     }
                     break;
                 case 28:
                     if (power >= 2) {
-                        gimmick->Slot15(&param);
+                        gimmick->Damaged(&param);
                     }
                     break;
                 case 16:
                 case 34:
                 case 48:
                     if (power > 0) {
-                        gimmick->Slot15(&param);
+                        gimmick->Damaged(&param);
                     }
                     break;
                 }
@@ -2184,7 +2184,7 @@ int BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* target, int no, cons
         chr::ControlBase* control = attacker->mControl.get();
         int num = 1;
         if (control != 0) {
-            num = control->VFunc09();
+            num = control->GetHitNum();
         }
         if (num > 0) {
             if (attacker->mHitCount + 1 < num) {
@@ -2920,7 +2920,7 @@ CharaTask* BattleTask::fn_800FFE68(const CharaTask* chara, const atn::Vector3& r
             }
             distance -= target->mDamageSpheres[j].mRadius;
             if (b != 0 && !mTargets[i]->IsUnkF() && mTargets[i]->mAIData.mTarget == chara &&
-                static_cast<BattleCharaTask*>(mTargets[i])->vfunc55()) {
+                static_cast<BattleCharaTask*>(mTargets[i])->IsAboutToAttack()) {
                 distance *= 0.001f;
             }
             diff.Normalize();
@@ -3185,12 +3185,12 @@ inline void BattleTask::ClearCharaData() {
 void BattleTask::ClearBullets() {
     for (unsigned int i = 0; i < BULLET_MAX; i++) {
         if (mBullet[i].IsUsed()) {
-            mBullet[i].vfunc1(0, 1);
+            mBullet[i].End(0, 1);
         }
     }
     for (unsigned int i = 0; i < HOMING_BULLET_MAX; i++) {
         if (mHomingBullet[i].IsUsed()) {
-            mHomingBullet[i].vfunc1(0, 1);
+            mHomingBullet[i].End(0, 1);
         }
     }
 }
@@ -3198,10 +3198,10 @@ void BattleTask::ClearBullets() {
 // 0x8010129C
 void BattleTask::fn_8010129C() {
     for (unsigned int i = 0; i < BULLET_MAX; i++) {
-        mBullet[i].vfunc4();
+        mBullet[i].ClearUsed();
     }
     for (unsigned int i = 0; i < HOMING_BULLET_MAX; i++) {
-        mHomingBullet[i].vfunc4();
+        mHomingBullet[i].ClearUsed();
     }
 }
 
@@ -5224,7 +5224,7 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
     float sum = 0.0f;
     for (i = 0; i < list.size(); i++) {
         const CharaTask::SurroundChara& surround = list[i];
-        sum += surround.mChara->vfunc38();
+        sum += surround.mChara->GetSurroundZocAngle();
     }
     if (sum < 2.0f * (float)M_PI) {
         return chara->mPosition;
@@ -5240,7 +5240,7 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
             break;
         }
     }
-    float offset = 0.5f * (scale * center->vfunc38());
+    float offset = 0.5f * (scale * center->GetSurroundZocAngle());
     bool reached = false;
     while (true) {
         if (index < 0) {
@@ -5250,12 +5250,12 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
         if (atn::NormalizeAngle(angle - surround.mAngle) < 0.0f) {
             break;
         }
-        offset += 0.5f * (scale * surround.mChara->vfunc38());
+        offset += 0.5f * (scale * surround.mChara->GetSurroundZocAngle());
         if (surround.mChara == chara) {
             reached = true;
             break;
         }
-        offset += 0.5f * (scale * surround.mChara->vfunc38());
+        offset += 0.5f * (scale * surround.mChara->GetSurroundZocAngle());
         index--;
     }
     if (reached) {
@@ -5271,7 +5271,7 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
             break;
         }
     }
-    float offsetNext = 0.5f * (scale * center->vfunc38());
+    float offsetNext = 0.5f * (scale * center->GetSurroundZocAngle());
     bool reachedNext = false;
     while (true) {
         if (index >= num) {
@@ -5281,12 +5281,12 @@ atn::Vector3 BattleTask::CalcBattlePosition(CharaTask* chara) {
         if (atn::NormalizeAngle(angle - surround.mAngle) >= 0.0f) {
             break;
         }
-        offsetNext += 0.5f * (scale * surround.mChara->vfunc38());
+        offsetNext += 0.5f * (scale * surround.mChara->GetSurroundZocAngle());
         if (surround.mChara == chara) {
             reachedNext = true;
             break;
         }
-        offsetNext += 0.5f * (scale * surround.mChara->vfunc38());
+        offsetNext += 0.5f * (scale * surround.mChara->GetSurroundZocAngle());
         index++;
     }
     if (reachedNext) {
@@ -6135,7 +6135,7 @@ BattleTask::BetoModel::BetoModel() : mUsed(0), mModel(0x505), mChara(0) {}
 void BattleTask::BetoModel::fn_8010D854(atn::Matrix3x4* matrix, const atn::NodeChunk& node,
                                         const atn::ModelNodeCallbackContext& context) {
     if (mChara != 0) {
-        float scale = mChara->vfunc22();
+        float scale = mChara->GetBetobetoScale();
         const atn::Matrix3x4* nodeMtx = mChara->mModel.GetNodeMatrix(node.mName);
         if (nodeMtx != 0) {
             atn::Vector3 position = atn::GetTranslation(*nodeMtx);

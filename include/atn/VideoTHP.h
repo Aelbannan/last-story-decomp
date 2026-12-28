@@ -16,18 +16,19 @@ public:
     virtual ~VideoTHP();         // 0x800DCC54
 
     virtual void Render(RenderManager* pParam);  // 0x800DCE20
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {  // 0x800DD1E4
+    // 0x800DD1E4
+    virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
         return 1;
     }
-    virtual void VFunc04(RenderManager* pParam);    // 0x800DD178
-    virtual void VFunc06();                         // 0x800DCCE0
-    virtual void VFunc07();                         // 0x800DCDA0
-    virtual void VFunc08();                         // 0x800DCE0C
-    virtual float VFunc09();                        // 0x800DD1E0
-    virtual int VFunc10();                          // 0x800DD1D4
-    virtual int VFunc11();                          // 0x800DD1DC
-    virtual int VFunc12();                          // 0x800DD1D0
-    virtual void VFunc13(int frame, float volume);  // 0x800DD17C
+    virtual void Prerender(RenderManager* pParam);  // 0x800DD178
+    virtual void Open();                            // 0x800DCCE0
+    virtual void Close();                           // 0x800DCDA0
+    virtual void DrawRegister();                    // 0x800DCE0C
+    virtual float GetFrameRate();                   // 0x800DD1E0
+    virtual int GetFrame();                         // 0x800DD1D4
+    virtual int GetFrameNum();                      // 0x800DD1DC
+    virtual int GetVolume();                        // 0x800DD1D0
+    virtual void SetVolume(int frame, float volume);  // 0x800DD17C
 
     // Weak functions, the names are unknown.
     void fn_805BB55C() { mState = STATE_START; }  // 0x805BB55C

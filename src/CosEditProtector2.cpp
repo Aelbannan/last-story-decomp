@@ -85,10 +85,10 @@ void CosEditProtector::fn_801D54C0() {
                     return;
                 }
                 mPaletteCursor = mColorSelectCursor;
-                VFunc11(8);
+                ChangeState(8);
                 break;
             case 8:
-                VFunc11(9);
+                ChangeState(9);
                 break;
             case 9:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
@@ -100,7 +100,7 @@ void CosEditProtector::fn_801D54C0() {
                     GameTask::instance_->SetGlobalFlag(327, 1, 0);
                 }
                 if (Inventory::instance_->GetUnk80444A50Num(0) > 0 || Inventory::instance_->GetUnk80444A50Num(1) > 0) {
-                    VFunc11(14);
+                    ChangeState(14);
                 } else {
                     PlaySystemSe(11);
                     return;
@@ -118,7 +118,7 @@ void CosEditProtector::fn_801D54C0() {
                     PlaySystemSe(11);
                     return;
                 }
-                VFunc11(10);
+                ChangeState(10);
                 break;
             case 11:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
@@ -126,7 +126,7 @@ void CosEditProtector::fn_801D54C0() {
                     PlaySystemSe(11);
                     return;
                 }
-                VFunc11(6);
+                ChangeState(6);
                 break;
             case 12:
                 if (db::IsArmorDress(db::GetEquipParam(0, equipment.mArmor[0].mNumber))) {
@@ -134,7 +134,7 @@ void CosEditProtector::fn_801D54C0() {
                     PlaySystemSe(11);
                     return;
                 }
-                VFunc11(7);
+                ChangeState(7);
                 break;
         }
         PlaySystemSe(10);
@@ -143,10 +143,10 @@ void CosEditProtector::fn_801D54C0() {
         if (mIsColorPage == 0) {
             PlaySystemSe(2);
             PlaySystemSe(10);
-            VFunc11(0);
+            ChangeState(0);
         } else {
             PlaySystemSe(2);
-            VFunc11(1);
+            ChangeState(1);
             if (atn::SoundManager::instance_ != 0) {
                 atn::SoundManager::instance_->SetPauseCategory(1, 0, 32, 30);
                 atn::SoundManager::instance_->SetPauseCategory(2, 0, 32, 15);
@@ -166,11 +166,11 @@ void CosEditProtector::fn_801D59A8() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         PlaySystemSe(1);
-        VFunc11(8);
+        ChangeState(8);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        VFunc11(4);
+        ChangeState(4);
     } else {
         int old = mCursor;
         MoveCursorHorizontal(1, 3);
@@ -233,7 +233,7 @@ void CosEditProtector::fn_801D5AB0() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        VFunc11(4);
+        ChangeState(4);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
         mIsOtherSets = 0;
         PlaySystemSe(18);
@@ -300,7 +300,7 @@ void CosEditProtector::fn_801D5F04() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        VFunc11(4);
+        ChangeState(4);
     } else {
         int old = mCursor;
         int oldTop = mTop;
@@ -328,7 +328,7 @@ void CosEditProtector::fn_801D6188() {
             }
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        VFunc11(4);
+        ChangeState(4);
         PlaySystemSe(2);
     } else {
         MoveTableCursor(&mColorColumn, &mColorRow, 8, 8, 64);
@@ -355,7 +355,7 @@ void CosEditProtector::fn_801D6390() {
             }
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
-        VFunc11(4);
+        ChangeState(4);
         PlaySystemSe(2);
     } else {
         MoveTableCursor(&mEffectColumn, &mEffectRow, 8, 4, 32);
@@ -391,7 +391,7 @@ void CosEditProtector::fn_801D6560() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        VFunc11(4);
+        ChangeState(4);
     } else {
         int old = mCursor;
         MoveListCursor(&mCursor, &mTop, mItemNum, mRowNum, 1, 3);
@@ -438,7 +438,7 @@ void CosEditProtector::fn_801D6754() {
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc11(4);
+        ChangeState(4);
     } else {
         int old = mCursor;
         MoveCursorVertical(1, 3);

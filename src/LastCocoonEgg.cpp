@@ -136,7 +136,7 @@ LastCocoonEgg::LastCocoonEgg(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     }
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mIvyModel.LoadTexturesOrSkip(1);
     mIvyModel.LoadRequest("/data/model/em314_00_bs00.model", 0);
     mIvyModel.LoadMotion(0x13F, "/data/motion/em314_atn00a_00.motion");

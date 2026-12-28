@@ -74,16 +74,17 @@ public:
 
     ShopBase(atn::Task* parent, int shopType, int shopNo, int town);
     virtual ~ShopBase();                       // slot 0, 0x8057F7AC
-    virtual void VFunc05(int state) = 0;       // slot 5
-    virtual void VFunc06(int state) = 0;       // slot 6
-    virtual void VFunc07(int state);           // slot 7, 0x8057FDE4
-    virtual void VFunc08();                    // slot 8, 0x8057FB6C
-    virtual void VFunc09();                    // slot 9, 0x8057FC28
-    virtual void VFunc10();                    // slot 10, 0x8057FD00
-    virtual void VFunc11();                    // slot 11, 0x8057FDE8
-    virtual void VFunc12(const char* text, unsigned int size);  // slot 12, 0x80581A58, reads the .csv of the shop
+    // The names of the slots without a comment on them are descriptive.
+    virtual void ChangeState(int state) = 0;   // slot 5
+    virtual void AcceptQuestion(int state) = 0;  // slot 6
+    virtual void CloseMessage(int state);      // slot 7, 0x8057FDE4
+    virtual void UpdateOpen();                 // slot 8, 0x8057FB6C
+    virtual void UpdateClose();                // slot 9, 0x8057FC28
+    virtual void UpdateMessage();              // slot 10, 0x8057FD00
+    virtual void UpdateQuestion();             // slot 11, 0x8057FDE8
+    virtual void ParseFile(const char* text, unsigned int size);  // slot 12, 0x80581A58, reads the .csv of the shop
     virtual int GetShopType();                 // slot 13, 0x8058057C
-    virtual void VFunc14();                    // slot 14, 0x80584FD4
+    virtual void RefreshList();                // slot 14, 0x80584FD4
 
     int IsLoadingLayouts();                          // 0x8057F884, name descriptive: 1 while something loads
     void fn_8057F8FC();                              // 0x8057F8FC
@@ -148,9 +149,9 @@ public:
     int mSellTop;                                  // +0xE0, 0x8057F328: first visible line of mSellItems
     int mState;                                    // +0xE4, 0x8057F32C, the state
     int mLastState;                                // +0xE8, 0x8058BBD0, the state before
-    int mOpenStep;                                 // +0xEC, 0x8057F330: step of VFunc08
+    int mOpenStep;                                 // +0xEC, 0x8057F330: step of UpdateOpen
     int mUnkF0;                                    // +0xF0, 0x8057F334
-    int mCloseStep;                                // +0xF4, step of VFunc09
+    int mCloseStep;                                // +0xF4, step of UpdateClose
     atn::static_vector<UnkFC, 128> mShopItems;     // +0xF8, count and elements of 0x64 bytes: the items that the shop sells
     atn::static_vector<Unk3300, 1536> mSellItems;  // +0x32FC, count and elements of 0x5C bytes: the items that the player can sell
     int mCategory;                                 // +0x25B00, 0x8057F44C: category of the list

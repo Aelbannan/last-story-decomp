@@ -53,7 +53,7 @@ void PlayerManager::fn_80549F18(int mapType) {
     mUnk54 = mHead;
 }
 
-void PlayerManager::VFunc05() {
+void PlayerManager::StartAll() {
     GameTask::instance_->GetCurrentMap();
     PlayerTask* player = mHead;
     while (player != 0) {

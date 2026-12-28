@@ -118,7 +118,7 @@ void D2AMpMenuFriend::SetState(int state) {
         EndPrevState();
         switch (mState) {
         case STATE_START:
-            Slot5();
+            OnOpen();
             ReadFriends();
             SetRows();
             if (lbl_8087F628->GetUserData()->GetKey() == 0 && mPrevState != STATE_INPUT) {
@@ -178,16 +178,16 @@ void D2AMpMenuFriend::SetState(int state) {
         case STATE_CLOSE:
             SetOnlineStates();
             mCloseFrame = 10;
-            Slot6();
+            OnClose();
             break;
         }
     }
 }
 
-void D2AMpMenuFriend::Slot5() {
+void D2AMpMenuFriend::OnOpen() {
 }
 
-void D2AMpMenuFriend::Slot6() {
+void D2AMpMenuFriend::OnClose() {
 }
 
 void D2AMpMenuFriend::EndPrevState() {
@@ -538,7 +538,7 @@ void D2AMpMenuFriend::Draw() {
         break;
     case STATE_CLOSE:
     case STATE_END:
-        Slot6();
+        OnClose();
         DrawListClosing();
         break;
     }

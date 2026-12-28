@@ -17,7 +17,7 @@
 NewStaffRoll::NewStaffRoll(atn::Task* parent)
     : atn::Task(parent), mUnk48(0.0f), mSpeed(1.3812156f), mUnk50(0.0f), mUnk54(0.0f), mUnk58(0.0f), mUnk5C(0.0f),
       mUnk60(0.0f), mDrawOff(0), mUnkAC(0) {
-    mUnk64.VFunc01("database/staffroll/staffroll_type1_xx.u16");
+    mUnk64.LoadRequest("database/staffroll/staffroll_type1_xx.u16");
     atn::MindowsFolder* folder = mUnk78.CreateFolder("StaffRoll");
     folder->AddBool("DrawOff", &mDrawOff, 0, 0);
     folder->AddFloat("Speed", &mSpeed, 0.0f, 10000.0f, 1.0f, 0, 0);

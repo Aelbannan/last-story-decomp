@@ -59,7 +59,7 @@ int SpecialEnemyBase::GetDbName(char* name, const char* userData) {
     return 0;
 }
 
-bool SpecialEnemyBase::vfunc60() {
+bool SpecialEnemyBase::CanFight() {
     bool result = false;
     if (mAIData.mUnkC0 != 0 && mAIData.mPick.fn_8011D21C() && mAIData.mTarget != 0 &&
         mAIData.mTarget->mAIData.mUnkC0 != 0) {
@@ -68,7 +68,7 @@ bool SpecialEnemyBase::vfunc60() {
     return result;
 }
 
-int SpecialEnemyBase::vfunc65(AttackInfo& info) {
+int SpecialEnemyBase::PreDamaged(AttackInfo& info) {
     if (mAction.mUnk10_20) {
         return false;
     }
@@ -79,7 +79,7 @@ int SpecialEnemyBase::vfunc65(AttackInfo& info) {
 }
 
 void SpecialEnemyBase::Damaged(AttackInfo& info, int a) {
-    if (mActionMode != 2 && vfunc65(info)) {
+    if (mActionMode != 2 && PreDamaged(info)) {
         ApplyDamage(info);
         if (!mRemote) {
             DamagedSub(info);
@@ -93,7 +93,7 @@ void SpecialEnemyBase::fn_805A40BC() {
     if (!mUnk12A4_02) {
         if ((mCtrlMode == 2 && mModel.GetMotionFrame(0) < mModel.GetMotionEndFrame(0) && !mModel.mMotionSets[0].mLoop) ||
             (mCtrlMode == 6 && !fn_8015EB2C())) {
-            vfunc64();
+            UpdateAction();
             mReviveTime = 0;
             return;
         }
@@ -299,10 +299,10 @@ void SpecialEnemyBase::DamageGimmicks(atn::Vector3 position, atn::Vector3 direct
                                       float angle) {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mKind == 1) {
-            atn::Vector3 target = gimmick->Slot19();
+            atn::Vector3 target = gimmick->GetCenterPosition();
             atn::Vector3 diff(target.x - position.x, 0.0f, target.z - position.z);
             float length = diff.GetLength();
-            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
+            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
             if (colli != 0) {
                 length -= colli->GetRadius();
             }
@@ -314,7 +314,7 @@ void SpecialEnemyBase::DamageGimmicks(atn::Vector3 position, atn::Vector3 direct
                     GimmickDamageParam param;
                     memset(&param, 0, sizeof(param));
                     param.mDamage = damage;
-                    gimmick->Slot15(&param);
+                    gimmick->Damaged(&param);
                 }
             }
         }

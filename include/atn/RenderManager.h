@@ -88,7 +88,7 @@ struct RenderKey {
 };
 
 // Lights, layers and queues of the renderer, sizeof 0x54968 (allocated at 0x800BC798). Also the argument of
-// IRender::Render and VFunc04.
+// IRender::Render and Prerender.
 // Member names without a source in their comment are descriptive.
 class RenderManager {
 public:

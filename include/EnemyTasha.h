@@ -37,11 +37,11 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80357004
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x8035B234
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x8035B368
-    virtual void vfunc61();                               // slot 61 0x80357344
+    virtual void StartIdle();                             // slot 61 0x80357344
     virtual void SetActionMode(int mode);                 // slot 62 0x803579FC
-    virtual void vfunc63();                               // slot 63 0x80357F48
-    virtual void vfunc64();                               // slot 64 0x80358A5C
-    virtual int vfunc65(AttackInfo& info);               // slot 65 0x80356A98
+    virtual void UpdateActionMode();                      // slot 63 0x80357F48
+    virtual void UpdateAction();                          // slot 64 0x80358A5C
+    virtual int PreDamaged(AttackInfo& info);            // slot 65 0x80356A98
 
     void ReadParameter(const char* buffer, unsigned int size);  // 0x80355DD8, name descriptive: reads the text file
     void TargetPlayer();                                      // 0x80357330, name descriptive: takes the player as the target

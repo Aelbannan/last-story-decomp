@@ -55,7 +55,7 @@ ShopColor::~ShopColor() {
 bool ShopColor::Query() {
     if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
         fn_8057F8FC();
-        VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
+        ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
 
         StartTextLayout(mTopBase, 0.0f, 1, 1.0f, 0);
         mTopBase->FreezeTask();
@@ -84,16 +84,16 @@ bool ShopColor::Query() {
 void ShopColor::LoopExecute() {
     switch (mState) {
     case 0:
-        VFunc08();
+        UpdateOpen();
         break;
     case 1:
-        VFunc09();
+        UpdateClose();
         break;
     case 2:
-        VFunc10();
+        UpdateMessage();
         break;
     case 3:
-        VFunc11();
+        UpdateQuestion();
         break;
     case 4:
         UpdateTopMenu();
@@ -105,7 +105,7 @@ void ShopColor::LoopExecute() {
         atn::Pad* pad = atn::Pad::instance_;
         if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
             PlaySystemSe(2);
-            VFunc05(7);
+            ChangeState(7);
         }
         break;
     }
@@ -170,7 +170,7 @@ void ShopColor::Draw() {
     }
 }
 
-void ShopColor::VFunc12(const char* text, unsigned int size) {
+void ShopColor::ParseFile(const char* text, unsigned int size) {
     mEntries.clear();
     atn::Csv csv;
     csv.SetData(text, size);
@@ -215,7 +215,7 @@ void ShopColor::VFunc12(const char* text, unsigned int size) {
     } while (csv.NextLine());
 }
 
-void ShopColor::VFunc05(int state) {
+void ShopColor::ChangeState(int state) {
     mIsActive = 1;
     mLastState = mState;
     mState = state;
@@ -231,7 +231,7 @@ void ShopColor::VFunc05(int state) {
         mRowNum = 2;
         break;
     case 7:
-        VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
+        ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
         mCursor = mListCursor;
         mTop = mListTop;
         mItemNum = mEntries.size();
@@ -240,15 +240,15 @@ void ShopColor::VFunc05(int state) {
     }
 }
 
-void ShopColor::VFunc06(int state) {
+void ShopColor::AcceptQuestion(int state) {
     if (state == 5) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
-        VFunc05(5);
+        ChangeState(5);
     } else {
         PlaySystemSe(2);
-        VFunc05(7);
+        ChangeState(7);
     }
 }
 
@@ -260,16 +260,16 @@ void ShopColor::UpdateTopMenu() {
         switch (mMenuCursor) {
         case 0:
             PlaySystemSe(1);
-            VFunc05(7);
+            ChangeState(7);
             break;
         case 1:
             PlaySystemSe(2);
-            VFunc05(1);
+            ChangeState(1);
             break;
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc05(1);
+        ChangeState(1);
     }
 }
 
@@ -289,15 +289,15 @@ void ShopColor::UpdateColorList() {
                 mColorInfo->GetVars().SetVariableString("warning_msg", text);
             }
             PlaySystemSe(25);
-            VFunc05(8);
+            ChangeState(8);
         } else {
             PlaySystemSe(11);
             ShowMessage(1, message, 0);
-            VFunc05(2);
+            ChangeState(2);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc05(4);
+        ChangeState(4);
     }
 }
 

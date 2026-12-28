@@ -21,7 +21,7 @@ MotionSetEntry::~MotionSetEntry() {}
 
 LoadMotionSet::~LoadMotionSet() {}
 
-void LoadMotionSet::VFunc01() {
+void LoadMotionSet::Setup() {
     if (mState == 2) {
         if (mFlag68 != 0) {
             if (mRefCount == 0) {
@@ -73,7 +73,7 @@ void LoadMotionSet::fn_80476ED4() {
     Clear();
 }
 
-void LH_MotionSet::VFunc01(const char* name) {
+void LH_MotionSet::LoadRequest(const char* name) {
     LoadMotionSet* core;
     Release();
     core = Loader::sInstance->Request<LoadMotionSet>(name, 1);

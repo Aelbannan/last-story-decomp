@@ -32,8 +32,8 @@ bool OpenBoard::Query() {
     return false;
 }
 
-void OpenBoard::Slot8() {
-    Slot9();
+void OpenBoard::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -53,7 +53,7 @@ void OpenBoard::Slot8() {
 
 void OpenBoard::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mState == 2) {
         return;
@@ -126,7 +126,7 @@ void OpenBoard::Draw() {
     }
 }
 
-bool OpenBoard::Slot5() {
+bool OpenBoard::IsLoadingResource() {
     if (mModel.IsLoading()) {
         return true;
     }
@@ -136,7 +136,7 @@ bool OpenBoard::Slot5() {
     return mEfp.IsLoading() != 0;
 }
 
-void OpenBoard::Slot6() {
+void OpenBoard::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char* token;
     char name[256];
@@ -174,16 +174,16 @@ int OpenBoard::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void OpenBoard::Slot26(int state) {
+void OpenBoard::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-bool OpenBoard::Slot22() {
+bool OpenBoard::IsActive() {
     return mState == 1;
 }
 
-void OpenBoard::Slot25(atn::MindowsFolder* folder) {}
+void OpenBoard::SetMindows(atn::MindowsFolder* folder) {}
 
 atn::Model* OpenBoard::GetCurrentModel() {
     return &mModel;

@@ -27,8 +27,8 @@ public:
     LensFlare(int type, int count, const Vector3& position, float radius);  // 0x80077160
     virtual ~LensFlare();                                                   // slot 0, 0x8007741C
     virtual void Render(RenderManager* render);                             // slot 2, 0x80077548
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
-    virtual void VFunc04(RenderManager* render);
+    virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
+    virtual void Prerender(RenderManager* render);
 
     int CheckChildren();  // 0x800774D4
     void DebugDraw();     // 0x80077534

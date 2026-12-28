@@ -27,7 +27,7 @@ EntryList& GetEntryList() {
 
 inline ModelInstanceEntry::ModelInstanceEntry(const char* name) : mIsProcessed(0), mIsLoaded(0), mRefCount(0) {
     std::string leaf = FileGetLeaf(name);
-    mHandle.VFunc01(leaf.c_str());
+    mHandle.LoadRequest(leaf.c_str());
     mNameCrc = crc32(leaf.c_str());
     mModel.mPriority = 0.00001f * (float)(mNameCrc & 0xFFFF);
 }

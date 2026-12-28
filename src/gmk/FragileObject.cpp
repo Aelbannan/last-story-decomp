@@ -131,8 +131,8 @@ inline void FragileObject::UpdateAnime() {
     }
 }
 
-void FragileObject::Slot8() {
-    Slot9();
+void FragileObject::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -153,7 +153,7 @@ void FragileObject::LoopExecute() {
         return;
     }
     if (mState == 0) {
-        Slot8();
+        Start();
         mTarget.mHP++;
         mCrushTimer = 0;
         ScriptParam param(1001);
@@ -240,7 +240,7 @@ void FragileObject::Draw() {
     }
 }
 
-bool FragileObject::Slot5() {
+bool FragileObject::IsLoadingResource() {
     if (mModelAfter.IsLoading() || mModelBefore.IsLoading()) {
         return true;
     }
@@ -253,7 +253,7 @@ bool FragileObject::Slot5() {
     return false;
 }
 
-void FragileObject::Slot6() {
+void FragileObject::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int alphaNum = 0;
     int visibleNum = 0;
@@ -339,7 +339,7 @@ inline void MaterialGlowRow::Load(atn::CsvTab* csv, atn::Model* model) {
     }
 }
 
-void FragileObject::Slot7() {
+void FragileObject::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     unsigned int alphaNo = 0;
     unsigned int visibleNo = 0;
@@ -509,7 +509,7 @@ int FragileObject::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-int FragileObject::Slot15(GimmickDamageParam* param) {
+int FragileObject::Damaged(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
@@ -532,7 +532,7 @@ int FragileObject::Slot15(GimmickDamageParam* param) {
     return 0;
 }
 
-void FragileObject::Slot25(atn::MindowsFolder* folder) {
+void FragileObject::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
@@ -549,7 +549,7 @@ void FragileObject::Slot25(atn::MindowsFolder* folder) {
     mMotionCommand.fn_803F11F8(child);
 }
 
-void FragileObject::Slot26(int state) {
+void FragileObject::SetGimmickState(int state) {
     mState = state;
     switch (state) {
     case 0:
@@ -632,7 +632,7 @@ void MaterialGlowRow::Update(atn::Model* model) {
     }
 }
 
-void FragileObject::Slot13(atn::Scene* scene) {
+void FragileObject::SetScene(atn::Scene* scene) {
     mModelAfter.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
     mModelAfter.mScene = scene;
     mModelBefore.SetAttribute(atn::ModelBase::ATTRIBUTE_10000);
@@ -649,19 +649,19 @@ atn::Model* FragileObject::GetCurrentModel() {
     return &mModelBefore;
 }
 
-int FragileObject::Slot21() const {
+int FragileObject::IsDamageable() const {
     return mState < 4;
 }
 
-float FragileObject::Slot20() const {
+float FragileObject::GetRadius() const {
     return mTargetCollision.GetRadius();
 }
 
-atn::Vector3 FragileObject::Slot19() const {
+atn::Vector3 FragileObject::GetCenterPosition() const {
     return mTargetCollision.GetCenter();
 }
 
-const atn::ColliBase* FragileObject::Slot18() const {
+const atn::ColliBase* FragileObject::GetDamageColli() const {
     return &mTargetCollision;
 }
 

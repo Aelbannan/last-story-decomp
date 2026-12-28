@@ -12,8 +12,8 @@ namespace chr {
 class ControlJumpAt : public ControlBase {
 public:
     ControlJumpAt(CharaTask* owner, const atn::Vector3& position, CharaTask* target);  // 0x801B529C
-    virtual int VFunc01();  // slot 1, 0x801B5370
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B54E8
+    virtual int Execute();  // slot 1, 0x801B5370
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801B54E8
 
 private:
     atn::Vector3 mStartPosition;  // +0x08
@@ -33,8 +33,8 @@ public:
         model->SetMotion(0, 0x147, 0.0f, 1, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
-    virtual int VFunc01();  // slot 1, 0x801B5894
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B5A2C
+    virtual int Execute();  // slot 1, 0x801B5894
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801B5A2C
 
 private:
     CharaTask* mHeldChara;  // +0x08, whom it holds
@@ -44,8 +44,8 @@ private:
 class ControlGrappled : public ControlBase {
 public:
     ControlGrappled(CharaTask* owner, CharaTask* a);  // 0x801B618C
-    virtual int VFunc01();  // slot 1, 0x801B6278
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B6494
+    virtual int Execute();  // slot 1, 0x801B6278
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801B6494
 
 private:
     CharaTask* mHolder;   // +0x08, who holds it
@@ -64,7 +64,7 @@ public:
         model->SetMotion(0, 0x148, 0.0f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
-    virtual int VFunc01();  // slot 1, 0x801B6E70
+    virtual int Execute();  // slot 1, 0x801B6E70
 
 private:
     CharaTask* mUnk08;  // +0x08, who throws it off
@@ -74,7 +74,7 @@ private:
 class ControlGrappledThrow : public ControlBase {
 public:
     ControlGrappledThrow(CharaTask* owner, CharaTask* a);  // 0x801B7184
-    virtual int VFunc01();  // slot 1, 0x801B7218
+    virtual int Execute();  // slot 1, 0x801B7218
 
 private:
     CharaTask* mUnk08;  // +0x08, whom it throws off

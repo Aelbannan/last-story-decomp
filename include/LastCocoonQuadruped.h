@@ -36,7 +36,7 @@ public:
     virtual void UpdateDamageSphere();                    // slot 19, 0x80461398
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23, 0x80460EF0
     virtual float GetConditionEffScale() const { return 3.0f; }  // slot 34, 0x80468D40
-    virtual bool vfunc55();                               // slot 55, 0x80468D18
+    virtual bool IsAboutToAttack();                       // slot 55, 0x80468D18
 
 private:
     // Inlined helpers; the names are descriptive.

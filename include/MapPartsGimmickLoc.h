@@ -57,9 +57,9 @@ public:
     virtual bool Query();                                               // slot 1, 0x80497374
     virtual void LoopExecute();                                         // slot 2, 0x80497874
     virtual void Draw();                                                // slot 3, 0x80498574
-    virtual bool Slot6(const atn::Vector3& pos);                        // slot 6, 0x80499FE4
-    virtual void Slot8(atn::CsvTab& csv);                               // slot 8, 0x80497248
-    virtual void Slot9(unsigned int nameCrc, int visible);              // slot 9, 0x80499E14
+    virtual bool IsHideBirdView(const atn::Vector3& pos);               // slot 6, 0x80499FE4
+    virtual void ParseOption(atn::CsvTab& csv);                         // slot 8, 0x80497248
+    virtual void SetVisibleByName(unsigned int nameCrc, int visible);   // slot 9, 0x80499E14
 
     // 0x8049982C: gives the effects the colour of their area. Named in LastWorld_tools.rso.
     void SetAreaEffConfig();

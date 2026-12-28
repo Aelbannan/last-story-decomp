@@ -14,8 +14,8 @@ namespace chr {
 class ControlChaseCaught : public ControlBase {
 public:
     ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time);  // 0x801A77BC
-    virtual int VFunc01();  // slot 1, 0x801A7870
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A7A94
+    virtual int Execute();  // slot 1, 0x801A7870
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A7A94
 
 private:
     CharaTask* mChaser;      // +0x08, who holds it
@@ -27,8 +27,8 @@ private:
 class ControlChaseHeld : public ControlBase {
 public:
     ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int releaseSwingCount, int time);  // 0x801A7DC8
-    virtual int VFunc01();  // slot 1, 0x801A7E8C
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A8080
+    virtual int Execute();  // slot 1, 0x801A7E8C
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A8080
 
 private:
     CharaTask* mChaser;      // +0x08, who holds it
@@ -52,16 +52,16 @@ public:
         model->SetMotion(0, 0x86, 0.0f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
-    virtual int VFunc01();  // slot 1, 0x801A8420
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A84AC
+    virtual int Execute();  // slot 1, 0x801A8420
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A84AC
 };
 
 // Vtable 0x8077F8E0.
 class ControlChaseCatch : public ControlBase {
 public:
     ControlChaseCatch(CharaTask* owner, CharaTask* a);  // 0x801A9A94
-    virtual int VFunc01();  // slot 1, 0x801A9B80
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A9E94
+    virtual int Execute();  // slot 1, 0x801A9B80
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A9E94
 
 private:
     CharaTask* mCaughtChara;  // +0x08
@@ -79,8 +79,8 @@ public:
         model->SetMotion(0, 0x88, 0.0f, 1, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
-    virtual int VFunc01();  // slot 1, 0x801AA230
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AA550
+    virtual int Execute();  // slot 1, 0x801AA230
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AA550
 
 private:
     CharaTask* mCaughtChara;  // +0x08
@@ -98,8 +98,8 @@ public:
         model->SetMotion(0, 0x89, 0.0f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
-    virtual int VFunc01();  // slot 1, 0x801AA8EC
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AA94C
+    virtual int Execute();  // slot 1, 0x801AA8EC
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AA94C
 
 private:
     CharaTask* mUnk08;  // +0x08
@@ -109,8 +109,8 @@ private:
 class ControlChaseAssist : public ControlBase {
 public:
     ControlChaseAssist(CharaTask* owner);  // 0x801A880C
-    virtual int VFunc01();  // slot 1, 0x801A8880
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A8E68
+    virtual int Execute();  // slot 1, 0x801A8880
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A8E68
 
 private:
     bool mArrived;  // +0x08
@@ -121,8 +121,8 @@ private:
 class ControlChaseFollow : public ControlBase {
 public:
     ControlChaseFollow(CharaTask* owner);  // 0x801A90BC
-    virtual int VFunc01();  // slot 1, 0x801A90E4
-    virtual bool VFunc13() { return true; }  // slot 13, 0x801AA95C
+    virtual int Execute();  // slot 1, 0x801A90E4
+    virtual bool EnableControlMotion() { return true; }  // slot 13, 0x801AA95C
 
 private:
     int mUnk08;  // +0x08, not set by the constructor

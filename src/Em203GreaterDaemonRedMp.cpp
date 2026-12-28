@@ -142,7 +142,7 @@ Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, const gs::Np
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mUc015Efp.LoadRequest("/effect/ef_uc015.efp");
     mMoveDistance.Set(0.0f, 0.0f, 0.0f);
     mColliCapsule.ClearFlags(0x80000000);
@@ -308,7 +308,7 @@ bool Em203GreaterDaemonRedMp::Query() {
         } else {
             mCenterPoint.Set(0.0f, 0.0f, 0.0f);
         }
-        vfunc69();
+        UpdateBodyColli();
         return true;
     }
     return false;
@@ -316,7 +316,7 @@ bool Em203GreaterDaemonRedMp::Query() {
 
 void Em203GreaterDaemonRedMp::LoopExecute() {
     if (!mRemote) {
-        vfunc63();
+        UpdateActionMode();
     } else {
         if (mActionMode == 2) {
             mActionTimer++;
@@ -371,7 +371,7 @@ void Em203GreaterDaemonRedMp::LoopExecute() {
     }
     fn_8014C540();
     Update();
-    vfunc69();
+    UpdateBodyColli();
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0 && mHasOwnerDaemon == 0) {
         int level = fabsf(mTarget->mPosition.y - mPosition.y) < 20.0f ? 1 : 2;
@@ -415,7 +415,7 @@ void Em203GreaterDaemonRedMp::TurnToTarget(float speed) {
     }
 }
 
-int Em203GreaterDaemonRedMp::vfunc65(AttackInfo& info) {
+int Em203GreaterDaemonRedMp::PreDamaged(AttackInfo& info) {
     info.mUnk10 = atn::constant::VEC3_ZERO;
     info.mUnk50 |= 0x10;
     return true;
@@ -433,7 +433,7 @@ void Em203GreaterDaemonRedMp::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em203GreaterDaemonRedMp::vfunc69() {
+void Em203GreaterDaemonRedMp::UpdateBodyColli() {
     mColliSphere.mRadius = mCollisionRadius;
     mColliSphere.mCenter = mPosition + mColliOffset;
     mColliSphere.mCenter.y += mColliSphere.mRadius;
@@ -1351,13 +1351,13 @@ void Em203GreaterDaemonRedMp::SetSyncState(const SyncState* state) {
     mLaserCount = daemon->mLaserCount;
 }
 
-void Em203GreaterDaemonRedMp::vfunc61() {
+void Em203GreaterDaemonRedMp::StartIdle() {
     StartWait();
 }
 
 void Em203GreaterDaemonRedMp::SetActionMode(int mode) {}
 
-void Em203GreaterDaemonRedMp::vfunc63() {
+void Em203GreaterDaemonRedMp::UpdateActionMode() {
     PlayerTask* player = PlayerManager::Order()->GetCharaTop();
     if (mBreathActive != 0 && UpdateBreathBullet() != 0) {
         mBreathActive = 0;
@@ -1445,7 +1445,7 @@ void Em203GreaterDaemonRedMp::vfunc63() {
     }
 }
 
-void Em203GreaterDaemonRedMp::vfunc64() {}
+void Em203GreaterDaemonRedMp::UpdateAction() {}
 
 bool Em203GreaterDaemonRedMp::IsInAir() {
     if (mActionMode == 12) {

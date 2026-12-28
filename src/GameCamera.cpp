@@ -3146,7 +3146,7 @@ void GameCamera::CheckModeChange(const CharaTask* player) {
                     break;
                 }
             case 29:
-                    if (player->GetControl() && player->GetControl()->VFunc20()) {
+                    if (player->GetControl() && player->GetControl()->IsCameraCursor()) {
                         SetMode(MODE_CROUCH);
                     } else {
                         SetMode(MODE_CHANT);
@@ -3574,7 +3574,7 @@ void GameCamera::ControlBirdView() {
             }
         }
     } else if (TacView::GetInstance()->GetUnk48().mUnk00 == 0) {
-        mBirdViewTarget += (TacView::GetInstance()->GetUnk48().mUnk04->vfunc48() - mBirdViewTarget) * 0.2f;
+        mBirdViewTarget += (TacView::GetInstance()->GetUnk48().mUnk04->GetTacViewPosition() - mBirdViewTarget) * 0.2f;
     } else if (TacView::GetInstance()->GetUnk48().mUnk00 == 1) {
         mBirdViewTarget += (TacView::GetInstance()->GetUnk48().mUnk08->mPosition - mBirdViewTarget) * 0.2f;
     }

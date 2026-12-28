@@ -97,7 +97,7 @@ bool ArenaFloor::Query() {
     return false;
 }
 
-void ArenaFloor::Slot8() {
+void ArenaFloor::Start() {
     ScriptParam param(1);
     if (mLocData == 1) {
         param.mState = 4;
@@ -107,7 +107,7 @@ void ArenaFloor::Slot8() {
 
 void ArenaFloor::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mState == 2) {
         ScriptParam param(3);
@@ -183,7 +183,7 @@ void ArenaFloor::StartMapGimmicks(int start) {
 
 void ArenaFloor::Draw() {}
 
-bool ArenaFloor::Slot5() {
+bool ArenaFloor::IsLoadingResource() {
     if (mMapTask != 0) {
         if (!mMapTask->IsQueriedTask()) {
             return true;
@@ -192,7 +192,7 @@ bool ArenaFloor::Slot5() {
     return false;
 }
 
-void ArenaFloor::Slot6() {
+void ArenaFloor::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
@@ -240,7 +240,7 @@ int ArenaFloor::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void ArenaFloor::Slot26(int state) {
+void ArenaFloor::SetGimmickState(int state) {
     switch (state) {
     case 1:
     case 5:

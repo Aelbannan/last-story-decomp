@@ -122,7 +122,7 @@ const GameMessage* GameMessageList::GetMessage(int id) const {
 
 void GameMessageList::LoadRequest(const char* name) {
     Destroy();
-    mFile.VFunc01(name);
+    mFile.LoadRequest(name);
 }
 
 bool GameMessageList::IsLoading() {

@@ -61,7 +61,7 @@ bool CharaLight::Query() {
     return true;
 }
 
-void CharaLight::Slot8() {
+void CharaLight::Start() {
     atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLight);
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
     scene->mCloudTargets = -1;
@@ -91,7 +91,7 @@ void CharaLight::Slot8() {
 
 void CharaLight::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     MapManager::instance_->ForEachArea(fn_804225E0, &mLight);
     mFlickerAngle += atn::math::DegreeToRadian(5.0f);
@@ -128,11 +128,11 @@ void CharaLight::LoopExecute() {
 
 void CharaLight::Draw() {}
 
-bool CharaLight::Slot5() {
+bool CharaLight::IsLoadingResource() {
     return mLight.IsLoading();
 }
 
-void CharaLight::Slot6() {
+void CharaLight::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* token = csv.GetNextCell();
@@ -158,11 +158,11 @@ int CharaLight::ScriptTrigger(ScriptParam* param) {
     if (mState == param->mState) {
         return 0;
     }
-    Slot26(param->mState);
+    SetGimmickState(param->mState);
     return mState;
 }
 
-void CharaLight::Slot26(int state) {
+void CharaLight::SetGimmickState(int state) {
     mTimer = 0;
     mPrevSize = mLight.mSize;
     if (state >= 2) {
@@ -171,11 +171,11 @@ void CharaLight::Slot26(int state) {
     mState = state;
 }
 
-bool CharaLight::Slot22() {
+bool CharaLight::IsActive() {
     return mState >= 2 && mPoint->mUnk7C != 0;
 }
 
-void CharaLight::Slot25(atn::MindowsFolder* parent) {
+void CharaLight::SetMindows(atn::MindowsFolder* parent) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);

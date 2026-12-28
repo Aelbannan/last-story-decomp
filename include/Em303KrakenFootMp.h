@@ -36,11 +36,11 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802E71B0
     virtual void UpdateDamageSphere();                    // slot 19 0x802E7298
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802E8354
-    virtual void vfunc57();                               // slot 57 0x802E8250
-    virtual void vfunc61();                               // slot 61 0x802E61D0
+    virtual void ControlDead();                           // slot 57 0x802E8250
+    virtual void StartIdle();                             // slot 61 0x802E61D0
     virtual void SetActionMode(int mode);                 // slot 62 0x802E6228
-    virtual void vfunc63();                               // slot 63 0x802E683C
-    virtual void vfunc64();                               // slot 64 0x802E711C
+    virtual void UpdateActionMode();                      // slot 63 0x802E683C
+    virtual void UpdateAction();                          // slot 64 0x802E711C
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802E8438
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802E8454
 

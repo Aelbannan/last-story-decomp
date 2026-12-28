@@ -27,7 +27,7 @@ public:
     virtual void LoopExecute();                    // slot 2, 0x804B5320
     virtual void Draw();                           // slot 3, 0x804B5494
     virtual void Slot5();                          // slot 5, 0x804B6984
-    virtual void Slot6();                          // slot 6, 0x804B531C
+    virtual void OnClose();                        // slot 6, 0x804B531C, name descriptive
 
     // Values of mState. The names are descriptive.
     enum State {

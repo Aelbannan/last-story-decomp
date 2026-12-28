@@ -20,7 +20,7 @@ public:
 
     explicit LoadModel(const char* name) : LoadCore(name), mUnk5C(0), mUnk60(0), mUnk64(0), mUnk78(0) {}
     virtual ~LoadModel();
-    virtual void VFunc01();
+    virtual void Setup();
     void fn_80474F0C(ModelChunk* chunk);  // 0x80474F0C: prepares the meshes
 
     ModelChunk* mUnk5C;                  // +0x5C

@@ -39,7 +39,7 @@ ControlAttractHateCharge::ControlAttractHateCharge(CharaTask* owner) : ControlBa
     BattleTask::instance_->fn_80105DCC(mOwner, &model, 1);
 }
 
-int ControlAttractHateCharge::VFunc01() {
+int ControlAttractHateCharge::Execute() {
     int result = 0;
     mTimer -= atn::RenderConfig::instance_->GetFrameStep();
     if (mTimer <= 0.0f) {
@@ -68,7 +68,7 @@ int ControlAttractHateCharge::VFunc01() {
                     break;
                 }
                 case 0x41: {
-                    if (gimmick->Slot22()) {
+                    if (gimmick->IsActive()) {
                         gmk::ScriptParam scriptParam(3);
                         scriptParam.mChara = mOwner;
                         scriptParam.mPosition = mOwner->mPosition;
@@ -86,7 +86,7 @@ int ControlAttractHateCharge::VFunc01() {
     return result;
 }
 
-void ControlAttractHateCharge::VFunc05() {
+void ControlAttractHateCharge::Cancel() {
     BattleTask::instance_->fn_8010607C(mOwner);
     BattleTask::instance_->fn_80105F3C(mOwner);
 }
@@ -123,7 +123,7 @@ ControlOverdrive::ControlOverdrive(CharaTask* owner, int skillId)
     mOwner->SetSkill(db::GetSkill(mSkillId));
 }
 
-int ControlOverdrive::VFunc01() {
+int ControlOverdrive::Execute() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     if (mOwner->mType == 0 && lbl_8087F610 == 0) {

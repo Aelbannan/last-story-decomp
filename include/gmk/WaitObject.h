@@ -75,21 +75,21 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual int Slot15(GimmickDamageParam* param);
-    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
-    virtual void Slot17(CharaTask* chara);
-    virtual const atn::ColliBase* Slot18() const;
-    virtual atn::Vector3 Slot19() const;
-    virtual float Slot20() const;
-    virtual int Slot21() const;
-    virtual bool Slot22();
-    virtual void Slot25(atn::MindowsFolder* folder);
-    virtual void Slot26(int state);
+    virtual int Damaged(GimmickDamageParam* param);
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual void Operate(CharaTask* chara);
+    virtual const atn::ColliBase* GetDamageColli() const;
+    virtual atn::Vector3 GetCenterPosition() const;
+    virtual float GetRadius() const;
+    virtual int IsDamageable() const;
+    virtual bool IsActive();
+    virtual void SetMindows(atn::MindowsFolder* folder);
+    virtual void SetGimmickState(int state);
 
     static WaitObject* SetTask(atn::Task* parent, int id, int no);  // 0x80418EAC
     static WaitObject* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80418F30
@@ -104,7 +104,7 @@ private:
     template <typename T>
     bool IsCharaNear(CharaManager<T>* manager, const Trigger& row) const;  // 0x8041B28C, name descriptive
 
-    // Moves the collision to the model. Inlined in Slot8 and LoopExecute; the name is descriptive.
+    // Moves the collision to the model. Inlined in Start and LoopExecute; the name is descriptive.
     void UpdateCollision();
     int FindActiveRow();  // 0x8041AAC0, name descriptive: number of the row whose condition is true, -1 if there is none
 

@@ -43,14 +43,14 @@ void LoadHandle::Release() {
 }
 
 void LoadHandle::LoadRequestWait(const char* name) {
-    VFunc01(name);
+    LoadRequest(name);
     if (mCore != 0) {
         while (true) {
             Loader::sInstance->LoopExecute();
             if (lbl_8087EE94 != 0) {
                 lbl_8087EE94->CallAll();
             }
-            mCore->VFunc01();
+            mCore->Setup();
             if (!IsLoading()) {
                 break;
             }

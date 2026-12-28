@@ -114,7 +114,7 @@ void EffectManager::GroupClear(const void* key, int group, unsigned int stop) {
         param.mInfoId = 0;
         param.mNumber = 0;
         param.mKind = mDirector.mKind;
-        mCallback->VFunc00(param);
+        mCallback->OnEffect(param);
     }
 }
 
@@ -197,7 +197,7 @@ void EffectManager::StopFile(const EffFile* eff) {
         param.mInfoId = 0;
         param.mNumber = 0;
         param.mKind = mDirector.mKind;
-        mCallback->VFunc00(param);
+        mCallback->OnEffect(param);
     }
 }
 
@@ -214,7 +214,7 @@ inline void EffectManager::StopById(unsigned int id, int stop) {
         param.mInfoId = id;
         param.mNumber = 0;
         param.mKind = mDirector.mKind;
-        mCallback->VFunc00(param);
+        mCallback->OnEffect(param);
     }
 }
 
@@ -231,7 +231,7 @@ inline void EffectManager::StopByNumber(unsigned int number, int stop) {
         param.mInfoId = 0;
         param.mNumber = number;
         param.mKind = mDirector.mKind;
-        mCallback->VFunc00(param);
+        mCallback->OnEffect(param);
     }
 }
 
@@ -314,7 +314,7 @@ unsigned int EffectManager::PlayEx(const EffFile* eff, int arg1, int type, const
         param.mUnk40 = arg8;
         param.mUnk44 = arg9;
         param.mKind = mDirector.mKind;
-        mCallback->VFunc00(param);
+        mCallback->OnEffect(param);
     }
     return number;
 }

@@ -46,7 +46,7 @@ bool MeetingSpot::Query() {
     return false;
 }
 
-void MeetingSpot::Slot8() {
+void MeetingSpot::Start() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     if (mPoint->mIntParams[3] == 1 || mPoint->mIntParams[3] == 4) {
@@ -57,7 +57,7 @@ void MeetingSpot::Slot8() {
 }
 
 void MeetingSpot::LoopExecute() {
-    bool cancel = !Slot22();
+    bool cancel = !IsActive();
     if (!cancel) {
         cancel = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f;
     }
@@ -455,7 +455,7 @@ int MeetingSpot::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool MeetingSpot::Slot22() {
+bool MeetingSpot::IsActive() {
     return mState == 2 && mPoint->mUnk7C != 0;
 }
 

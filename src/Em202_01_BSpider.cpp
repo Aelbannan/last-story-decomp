@@ -124,7 +124,7 @@ void Em202_01_BSpider::LoopExecute() {
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 2) {
-            vfunc57();
+            ControlDead();
         } else {
             UpdateMove();
         }
@@ -161,7 +161,7 @@ void Em202_01_BSpider::LoopExecute() {
                 }
                 break;
             case 2:
-                vfunc57();
+                ControlDead();
                 break;
             case 11:
                 UpdateTurn();
@@ -397,7 +397,7 @@ void Em202_01_BSpider::UpdateTurn() {
     }
 }
 
-void Em202_01_BSpider::vfunc57() {
+void Em202_01_BSpider::ControlDead() {
     if (mModel.mMotionSets[0].mMotionNo != 46) {
         StartDeath();
     }

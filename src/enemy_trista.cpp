@@ -30,7 +30,7 @@ namespace {
 class ControlShingan : public chr::ControlBase {
 public:
     ControlShingan(CharaTask* owner, int time);
-    virtual int VFunc01();
+    virtual int Execute();
 
 private:
     float mUnk08;  // +0x08, frames until the end of the motion
@@ -61,7 +61,7 @@ ControlShingan::ControlShingan(CharaTask* owner, int time) : chr::ControlBase(ow
     trista->PlayEfpOnModel(trista->mShinganEfp);
 }
 
-int ControlShingan::VFunc01() {
+int ControlShingan::Execute() {
     int result = 0;
     mUnk08 -= atn::RenderConfig::instance_->GetFrameStep();
     if (mUnk08 <= 0.0f) {
@@ -94,7 +94,7 @@ EnemyTrista::EnemyTrista(atn::Task* parent, const gs::NpcSetPoint* point)
       mAttackChanceFrame(9.0f),
       mChaseCancelFrame(300) {
     mBoss = 1;
-    mParamFile.VFunc01("database/chara/special/db_enemy_trista.csv");
+    mParamFile.LoadRequest("database/chara/special/db_enemy_trista.csv");
     atn::MindowsFolder* folder = mMindows.CreateFolder("EnemyTrista");
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);
     folder->AddInt("DamageSubtractWait", &mDamageSubtractWait, 0, 1000000, 1, 0, 0);
@@ -409,8 +409,8 @@ void EnemyTrista::UpdateNormalAttack() {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
                 }
                 if (BattleTask::instance_ != 0 && fn_80158CA4()) {
-                    if (mControl && mControl->VFunc10() > mHitCount) {
-                        mHitCount = mControl->VFunc10();
+                    if (mControl && mControl->GetHitIndex() > mHitCount) {
+                        mHitCount = mControl->GetHitIndex();
                         mRestHitNum = 1;
                         mHitId = BattleTask::instance_->GetHitId();
                     }

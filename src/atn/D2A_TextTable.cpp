@@ -23,7 +23,7 @@ void D2A_Manager::TextTable::LoadRequest(const char* name, int wait) {
         }
     } else {
         mState = 1;
-        mFile.VFunc01(name);
+        mFile.LoadRequest(name);
     }
 }
 

@@ -257,7 +257,7 @@ Em206CocoonMp::Em206CocoonMp(atn::Task* parent, const gs::NpcSetPoint* point)
     }
     Event::String fileName(path + name);
     mUc015Efp.LoadRequest("/effect/ef_uc015.efp");
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mUseHateLinePosition = 1;
 }
 
@@ -293,12 +293,12 @@ void Em206CocoonMp::LoopExecute() {
         if (mUnk1904 > 0) {
             mUnk1904--;
         }
-        if (IsUnkD() && mActionMode != 0 && !vfunc60()) {
+        if (IsUnkD() && mActionMode != 0 && !CanFight()) {
             SetActionMode(0);
         }
         mUnk14F4++;
         mUnk1910--;
-        vfunc63();
+        UpdateActionMode();
     }
     fn_8014C540();
     Update();
@@ -349,7 +349,7 @@ atn::Vector3 Em206CocoonMp::GetTargetPosition(int kind) const {
     return position;
 }
 
-void Em206CocoonMp::vfunc61() {
+void Em206CocoonMp::StartIdle() {
     EndAction();
 }
 
@@ -391,14 +391,14 @@ void Em206CocoonMp::SetActionMode(int mode) {
     }
 }
 
-void Em206CocoonMp::vfunc63() {
+void Em206CocoonMp::UpdateActionMode() {
     mActionTimer++;
     if (mAIData.mTarget == 0) {
         mAIData.mTarget = PlayerManager::Order()->GetLeader();
     }
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         if (mActionMode == 2) {
-            vfunc57();
+            ControlDead();
         } else {
             SetControlMode(3);
         }
@@ -443,7 +443,7 @@ void Em206CocoonMp::vfunc63() {
             UpdateAction18();
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         case 0:
         default:
@@ -495,7 +495,7 @@ void Em206CocoonMp::vfunc63() {
     }
 }
 
-void Em206CocoonMp::vfunc64() {}
+void Em206CocoonMp::UpdateAction() {}
 
 void Em206CocoonMp::InitDamageSphere() {
     DamageSphere sphere;
@@ -606,7 +606,7 @@ void Em206CocoonMp::TurnAndMove(float power, const atn::Vector3& rotation, float
 }
 
 void Em206CocoonMp::ControlMotion() {
-    if (mCtrlMode == 6 && mControl && !mControl->VFunc13()) {
+    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
         return;
     }
     if (mUnk14E8 != 0) {
@@ -800,7 +800,7 @@ void Em206CocoonMp::fn_802BDFA0() {
     MoveToTarget();
 }
 
-void Em206CocoonMp::vfunc57() {
+void Em206CocoonMp::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         for (int i = 0; i < 11; i++) {
@@ -1150,7 +1150,7 @@ void Em206CocoonMp::SetSyncState(const SyncState* state) {
     mUnk1520 = cocoonState->mUnk0E;
 }
 
-bool Em206CocoonMp::vfunc55() {
+bool Em206CocoonMp::IsAboutToAttack() {
     if (mActionMode == 10 && 80.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 105.0f) {
         return true;
     }

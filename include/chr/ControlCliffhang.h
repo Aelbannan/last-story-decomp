@@ -12,9 +12,9 @@ namespace chr {
 class ControlCliffhang : public ControlBase {
 public:
     ControlCliffhang(CharaTask* owner, int a, int flags, float b);  // 0x801AAB64
-    virtual int VFunc01();  // slot 1, 0x801AAC48
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AB294
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801AC2FC
+    virtual int Execute();  // slot 1, 0x801AAC48
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AB294
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801AC2FC
 
 private:
     void StartPoint(int pointId, int useAngle, float angle);  // 0x801AB6B8, starts to move along the point

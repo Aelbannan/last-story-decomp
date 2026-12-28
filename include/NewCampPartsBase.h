@@ -129,24 +129,26 @@ public:
     virtual bool Query();                                   // slot 1, 0x80510080
     virtual void LoopExecute();                             // slot 2, 0x805100FC
     virtual void Draw();                                    // slot 3, 0x80510CB4
-    virtual void VFunc05(MapTask*) {}                       // slot 5, 0x801CFC44
-    virtual void VFunc06();                                 // slot 6, 0x80512028
-    virtual void VFunc07() {}                               // slot 7, 0x801CFC40
-    virtual void VFunc08() {}                               // slot 8, 0x801CFC3C
-    virtual void VFunc09();                                 // slot 9, 0x80512024
-    virtual void VFunc10() {}                               // slot 10, 0x801CFC38
-    virtual void VFunc11(int value);                        // slot 11, 0x8051201C
-    virtual int VFunc12() { return mCanClose; }                // slot 12, 0x801CFC30
-    virtual void VFunc13(int pause);                        // slot 13, 0x8051120C
-    virtual void VFunc14(atn::MindowsFolder* folder);       // slot 14, 0x805112FC
-    virtual void VFunc15();                                 // slot 15, 0x80511718
-    virtual void VFunc16();                                 // slot 16, 0x805117C0
-    virtual int VFunc17() { return 0; }                     // slot 17, 0x801CFC28
-    virtual void VFunc18(LayoutPart* part, atn::ModelBase* model, const char* locator);  // slot 18, 0x80510130
-    virtual void VFunc19(LayoutPart* part, const char* locator);  // slot 19, 0x80510100
-    virtual void VFunc20(LayoutPart* part, const char* name);  // slot 20, 0x80510724
-    virtual void VFunc21(LayoutPart* part);                 // slot 21, 0x80510568
-    virtual void VFunc22(LayoutPart* part, Unk54* motion, unsigned int flags, float step);  // slot 22, 0x805109D0
+    // The names of slots 5 to 22 are descriptive.
+    virtual void SetMap(MapTask*) {}                        // slot 5, 0x801CFC44
+    virtual void SetupLayouts();                            // slot 6, 0x80512028
+    virtual void Open() {}                                  // slot 7, 0x801CFC40
+    virtual void Close() {}                                 // slot 8, 0x801CFC3C
+    virtual void ExecutePage();                             // slot 9, 0x80512024
+    virtual void EnterPage() {}                             // slot 10, 0x801CFC38
+    virtual void ChangeState(int value);                    // slot 11, 0x8051201C
+    virtual int CanClose() { return mCanClose; }               // slot 12, 0x801CFC30
+    virtual void SetLayoutVisible(int pause);               // slot 13, 0x8051120C
+    virtual void SetMindows(atn::MindowsFolder* folder);    // slot 14, 0x805112FC
+    virtual void ResetMaterialSet();                        // slot 15, 0x80511718
+    virtual void ResetFrameOn();                            // slot 16, 0x805117C0
+    virtual int IsLoading() { return 0; }                   // slot 17, 0x801CFC28
+    virtual void PlacePartModel(LayoutPart* part, atn::ModelBase* model, const char* locator);  // slot 18, 0x80510130
+    virtual void PlacePart(LayoutPart* part, const char* locator);  // slot 19, 0x80510100
+    virtual void SetPartRotation(LayoutPart* part, const char* name);  // slot 20, 0x80510724
+    virtual void UpdatePartScale(LayoutPart* part);         // slot 21, 0x80510568
+    // slot 22, 0x805109D0
+    virtual void UpdatePartMotion(LayoutPart* part, Unk54* motion, unsigned int flags, float step);
 
     // Weak functions, used by NewCampTask. The names are descriptive.
     atn::XSCAObject* GetXsca() { return mXsca.GetXsca(); }  // 0x8052C684
@@ -160,7 +162,7 @@ public:
     // Looks for the parts in the locator sets of a map whose name contains the last argument.
     void PlaceParts(MapTask* map, LayoutPart* parts, const PartName* names, int num, const char* locatorSet);  // 0x8050FD3C, name descriptive
     // Puts one part on its building of a locator set.
-    void PlacePart(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name);  // 0x8050FE48, name descriptive
+    void PlacePartByName(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name);  // 0x8050FE48, name descriptive
     void LoadPartsMotions(int num, Unk54* motions, const MotionName* names);  // 0x8050FC08, name descriptive: requests the files of the motions
     void PlaceAnime(LayoutPart* part, atn::D3Anime* anime, atn::Vector3 offset, atn::Vector3 scale,
                     const char* locator);  // 0x8051125C, name descriptive

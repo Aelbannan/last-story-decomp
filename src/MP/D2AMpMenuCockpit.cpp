@@ -86,7 +86,7 @@ void D2AMpMenuCockpit::SetState(int state) {
             mVoiceNo = 0;
             break;
         case STATE_CLOSE:
-            Slot6();
+            OnClose();
             atn::D2A_Task::Play(mReadyGo, -1.0f, 0);
             atn::D2A_Task::Play(mPoint, -1.0f, 0);
             break;
@@ -94,7 +94,7 @@ void D2AMpMenuCockpit::SetState(int state) {
     }
 }
 
-void D2AMpMenuCockpit::Slot6() {
+void D2AMpMenuCockpit::OnClose() {
 }
 
 void D2AMpMenuCockpit::LoopExecute() {
@@ -168,7 +168,7 @@ void D2AMpMenuCockpit::Draw() {
         UpdateNames();
         break;
     case STATE_CLOSE:
-        Slot6();
+        OnClose();
         PlacePoints();
         UpdateNames();
         break;
@@ -204,7 +204,8 @@ void D2AMpMenuCockpit::UpdateNames() {
                 break;
             }
             const atn::Matrix3x4* matrix = player->mChara->GetModel()->GetNodeMatrix("neck");
-            atn::Vector3 position = matrix != 0 ? matrix->GetTranslation() + atn::Vector3(0.0f, 3.0f, 0.0f) : player->mChara->vfunc20();
+            atn::Vector3 position = matrix != 0 ? matrix->GetTranslation() + atn::Vector3(0.0f, 3.0f, 0.0f)
+                : player->mChara->GetPopupDefaultPos();
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
             if (0.0f <= screen.z && screen.z <= 1.0f && -50.0f <= screen.x &&
                 screen.x < 50.0f + atn::GraphicsDevice::instance_->GetWidth() && -50.0f <= screen.y &&
@@ -225,7 +226,8 @@ void D2AMpMenuCockpit::UpdateNames() {
             const atn::net::Manager::Player* member = &lbl_8087F628->GetPlayerData(i);
             if (member != 0 && player != 0 && team == player->mTeam) {
                 const atn::Matrix3x4* matrix = player->mChara->GetModel()->GetNodeMatrix("neck");
-                atn::Vector3 position = matrix != 0 ? matrix->GetTranslation() + atn::Vector3(0.0f, 3.0f, 0.0f) : player->mChara->vfunc20();
+                atn::Vector3 position = matrix != 0 ? matrix->GetTranslation() + atn::Vector3(0.0f, 3.0f, 0.0f)
+                    : player->mChara->GetPopupDefaultPos();
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(position);
                 if (0.0f <= screen.z && screen.z <= 1.0f && -50.0f <= screen.x &&
                     screen.x < 50.0f + atn::GraphicsDevice::instance_->GetWidth() && -50.0f <= screen.y &&

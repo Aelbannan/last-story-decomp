@@ -33,8 +33,8 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x80317110
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80317188
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x80317360
-    virtual bool vfunc55();                               // slot 55 0x8031ACAC
-    virtual void vfunc57();                               // slot 57 0x80319090
+    virtual bool IsAboutToAttack();                       // slot 55 0x8031ACAC
+    virtual void ControlDead();                           // slot 57 0x80319090
 
     // Names unknown, those of the inline functions are descriptive.
     void CountTargetSpheres();  // 0x803176D0, name descriptive: counts the spheres of every target

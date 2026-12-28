@@ -13,14 +13,14 @@ LoadXsca::~LoadXsca() {
     }
 }
 
-void LoadXsca::VFunc01() {
+void LoadXsca::Setup() {
     if (mState == 2) {
         mXscaData = new (MEMORY_TAG_6, "", "", 0) XSCAObject(mBuffer);
         SetState(3);
     }
 }
 
-void LH_Xsca::VFunc01(const char* name) {
+void LH_Xsca::LoadRequest(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadXsca>(name, 1);
 }

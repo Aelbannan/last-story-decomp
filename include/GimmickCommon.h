@@ -27,7 +27,7 @@ namespace gs {
 struct GimmickPoint;
 }  // namespace gs
 
-// Argument of Slot15, cleared and given a damage value by gmk::LandMine (0x80421048). sizeof 0x30.
+// Argument of Damaged, cleared and given a damage value by gmk::LandMine (0x80421048). sizeof 0x30.
 // The name is descriptive.
 // Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -42,9 +42,12 @@ struct GimmickDamageParam {
 
 // Base of every gimmick (the gmk:: classes). Data ends at +0xF4; vtable 0x8078C9D8 with 27 slots.
 //
-// SetTask, Update, ScriptTrigger and GetCurrentModel are RSO names with matching signatures; the RSO also has a
-// Start() whose slot is not proven. The other slots keep neutral names. The slots with a body here are weak in
-// the game: they sit after the last function of GimmickCommon.cpp or in the first file that needs them.
+// SetTask, Update, ScriptTrigger, GetCurrentModel and Start are RSO names with matching signatures. That Start is
+// slot 8 is inferred: GimmickManager::Start calls it on every gimmick. The names of the other slots are descriptive;
+// slot 24 has no name because its overrides do not agree. The slots with a body here are weak in the game: they sit
+// after the last function of GimmickCommon.cpp or in the first file that needs them.
+// For Start in slot 8:
+// Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 // The members are public because Item, GimmickManager and the game scenes access them directly.
 // Names of members and nested types: a word of the csv file or of the debug menu is real, every other one is descriptive.
 // The same is true for the functions, apart from those that the RSO names.
@@ -56,35 +59,36 @@ public:
     virtual bool Query() { return true; }                       // slot 1  0x803EDF74
     virtual void LoopExecute() {}                               // slot 2  0x803EDF70
     virtual void Draw() {}                                      // slot 3  0x803EDF6C
-    virtual bool Slot5();                                       // slot 5  0x803ECB7C, are the resources loading
-    virtual void Slot6();                                       // slot 6  0x803ECBCC, parse the gimmick's CSV file
-    virtual void Slot7();                                       // slot 7  0x803ECBD0
-    virtual void Slot8() { Slot9(); }                           // slot 8  0x803EDF5C
-    virtual void Slot9();                                       // slot 9  0x803ECB84
-    virtual void Slot10() {                                     // slot 10 0x803EDF40
+    virtual bool IsLoadingResource();                           // slot 5  0x803ECB7C, are the resources loading
+    virtual void ParseFile();                                   // slot 6  0x803ECBCC, parse the gimmick's CSV file
+    virtual void ParseFileAfterLoad();                          // slot 7  0x803ECBD0
+    virtual void Start() { ClearCommands(); }                   // slot 8  0x803EDF5C
+    virtual void ClearCommands();                               // slot 9  0x803ECB84
+    virtual void Pause() {                                      // slot 10 0x803EDF40
         mWasFrozen = IsFreezeTask();
         FreezeTask();
     }
-    virtual void Slot11() {                                     // slot 11 0x803EDF24
+    virtual void Resume() {                                     // slot 11 0x803EDF24
         if (mWasFrozen == 0) {
             MeltTask();
         }
     }
     virtual atn::Model* GetCurrentModel() { return 0; }         // slot 12 0x80012A14
-    virtual void Slot13(atn::Scene* scene) {}                   // slot 13 0x803EDF20
+    virtual void SetScene(atn::Scene* scene) {}                 // slot 13 0x803EDF20
     virtual int ScriptTrigger(gmk::ScriptParam* param) { return 0; }  // slot 14 0x80012714
-    virtual int Slot15(GimmickDamageParam* param) { return 0; }  // slot 15 0x800FA4F4
-    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);  // slot 16 0x803EDE34
-    virtual void Slot17(CharaTask* chara);                      // slot 17 0x803EDF1C
-    virtual const atn::ColliBase* Slot18() const { return 0; }  // slot 18 0x802AEABC
-    virtual atn::Vector3 Slot19() const { return mPosition; }   // slot 19 0x800EB488
-    virtual float Slot20() const { return 0.0f; }               // slot 20 0x800FA4EC
-    virtual int Slot21() const { return 0; }                    // slot 21 0x80017944
-    virtual bool Slot22() { return false; }                     // slot 22 0x801B7794
-    virtual int Slot23(int kind) { return 0; }                  // slot 23 0x803A04B8
+    virtual int Damaged(GimmickDamageParam* param) { return 0; }  // slot 15 0x800FA4F4
+    // slot 16 0x803EDE34
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual void Operate(CharaTask* chara);                     // slot 17 0x803EDF1C
+    virtual const atn::ColliBase* GetDamageColli() const { return 0; }  // slot 18 0x802AEABC
+    virtual atn::Vector3 GetCenterPosition() const { return mPosition; }  // slot 19 0x800EB488
+    virtual float GetRadius() const { return 0.0f; }            // slot 20 0x800FA4EC
+    virtual int IsDamageable() const { return 0; }              // slot 21 0x80017944
+    virtual bool IsActive() { return false; }                   // slot 22 0x801B7794
+    virtual int GetInfo(int kind) { return 0; }                 // slot 23 0x803A04B8
     virtual void Slot24(int arg0, int arg1) {}                  // slot 24 0x800E2FDC
-    virtual void Slot25(atn::MindowsFolder* folder);           // slot 25 0x803ED92C, add debug-menu entries
-    virtual void Slot26(int state);                             // slot 26 0x803EDAF0, set the state directly
+    virtual void SetMindows(atn::MindowsFolder* folder);       // slot 25 0x803ED92C, add debug-menu entries
+    virtual void SetGimmickState(int state);                    // slot 26 0x803EDAF0, set the state directly
 
     static GimmickCommon* SetTask(atn::Task* parent, int id, int no);  // 0x803EC16C, creates the gimmick class for id
     static GimmickCommon* SetTask(atn::Task* parent, const gs::GimmickPoint* point);      // the same for a scene point
@@ -137,7 +141,7 @@ public:
     atn::Vector3 mRotOffset;          // +0x84, second rotation, applied before mRotation (0x803ECE18)
     atn::Vector3 mScale;              // +0x90
     int mVisible;                     // +0x9C
-    int mWasFrozen;                   // +0xA0, was the task already frozen when Slot10 ran
+    int mWasFrozen;                   // +0xA0, was the task already frozen when Pause ran
     int mReflect;                     // +0xA4, set by a column of the model line (0x803EC7EC)
     atn::Texture* mLightMap;          // +0xA8, set by 0x803EDB0C
     const atn::Locator* mLocator;     // +0xAC, set by 0x803EDB0C

@@ -225,7 +225,7 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mBs030cEfp.LoadRequest("/effect/ef_bs030c.efp");
     mBu022Efp.LoadRequest("/effect/ef_bu022.efp");
     mBu023Efp.LoadRequest("/effect/ef_bu023.efp");
@@ -397,7 +397,7 @@ void Em302KrakenMp::LoopExecute() {
         if (mAIData.mTarget == 0) {
             mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
         }
-        if (IsUnkD() && mActionMode != 0 && mBattleState != 3 && !vfunc60()) {
+        if (IsUnkD() && mActionMode != 0 && mBattleState != 3 && !CanFight()) {
             SetActionMode(0);
         }
         if (mSkill625Used == 0 && mReinforceCount > 3) {
@@ -405,10 +405,10 @@ void Em302KrakenMp::LoopExecute() {
             Battle::ApplyResult result;
             Battle::ApplySkillChara(&result, db::GetSkill(625), this, this, 0, Battle::gNullFactor, 0, 0);
         }
-        vfunc63();
+        UpdateActionMode();
         UpdatePosition();
     } else if (mActionMode == 2) {
-        vfunc57();
+        ControlDead();
     }
     mAIData.mUnkC0 = mBattleState != 3;
     if (mBattleState == 3) {
@@ -427,7 +427,7 @@ void Em302KrakenMp::Draw() {
     }
 }
 
-void Em302KrakenMp::vfunc61() {
+void Em302KrakenMp::StartIdle() {
     EndAction();
 }
 
@@ -462,7 +462,7 @@ void Em302KrakenMp::SetActionMode(int mode) {
     }
 }
 
-void Em302KrakenMp::vfunc63() {
+void Em302KrakenMp::UpdateActionMode() {
     if (mAIData.mUnkC0 == 0 || mAIData.mTarget == 0) {
         SetControlMode(3);
         if (!IsUnkI() && mBattleState != 1) {
@@ -471,7 +471,7 @@ void Em302KrakenMp::vfunc63() {
         if (mActionMode == 7) {
             UpdateDisappear();
         } else if (mActionMode == 2) {
-            vfunc57();
+            ControlDead();
         }
     } else {
         if (mGimmickOffTimer > 0) {
@@ -513,7 +513,7 @@ void Em302KrakenMp::vfunc63() {
             UpdateThrustDamage();
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         default:
             UpdateWait();
@@ -523,7 +523,7 @@ void Em302KrakenMp::vfunc63() {
     mSinceAttackTimer++;
 }
 
-void Em302KrakenMp::vfunc64() {}
+void Em302KrakenMp::UpdateAction() {}
 
 void Em302KrakenMp::Damaged(AttackInfo& info, int a) {
     if (mBattleState == 3) {
@@ -780,7 +780,7 @@ void Em302KrakenMp::UpdateThrustDamage() {
     }
 }
 
-void Em302KrakenMp::vfunc57() {
+void Em302KrakenMp::ControlDead() {
     mDeathTimer--;
     if (mModel.GetMotionFrame(0) <= 0.0f || mDeathTimer < 0) {
         mUnk12A4_02 = 1;

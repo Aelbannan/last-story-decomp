@@ -90,20 +90,20 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void ParseFileAfterLoad();
+    virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual int Slot15(GimmickDamageParam* param);
-    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
-    virtual void Slot17(CharaTask* chara);
-    virtual const atn::ColliBase* Slot18() const;
-    virtual atn::Vector3 Slot19() const;
-    virtual float Slot20() const;
-    virtual int Slot21() const;
-    virtual void Slot26(int state);
+    virtual int Damaged(GimmickDamageParam* param);
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual void Operate(CharaTask* chara);
+    virtual const atn::ColliBase* GetDamageColli() const;
+    virtual atn::Vector3 GetCenterPosition() const;
+    virtual float GetRadius() const;
+    virtual int IsDamageable() const;
+    virtual void SetGimmickState(int state);
 
     static MotionObject* SetTask(atn::Task* parent, int id, int no);  // 0x80412AFC
 

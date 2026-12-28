@@ -12,8 +12,8 @@ namespace atn {
 
 class Frustum;
 
-// Its vtable has the VFunc03 and VFunc05 of IRender (0x80046200, 0x800461FC), but the type information at 0x80777510
-// lists no base: the compiler leaves out private bases, so the inheritance is private.
+// Its vtable has the IsShadowVisible and VFunc05 of IRender (0x80046200, 0x800461FC), but the type information at
+// 0x80777510 lists no base: the compiler leaves out private bases, so the inheritance is private.
 class AABBTree : IRender {
 public:
     // Nested names and the scoped_ptr<Node> are in the RSO.
@@ -50,9 +50,9 @@ public:
     // Inlined in 0x8008D78C; the name is descriptive.
     int IsVisible(const Node* node) const { return mUnk08[node->mUnk00]; }
     virtual ~AABBTree();
-    virtual int VFunc01() { return 2; }              // 0x8004620C
+    virtual int GetRenderType() { return 2; }        // 0x8004620C
     virtual void Render(RenderManager* render) {}    // 0x80046208
-    virtual void VFunc04(RenderManager* render);     // 0x80045A68
+    virtual void Prerender(RenderManager* render);   // 0x80045A68
 
     boost::scoped_ptr<Node> mRoot;    // +0x04
     atn::SimpleArray<int> mUnk08;     // +0x08, visibility of each node by its index, written by 0x80045A68

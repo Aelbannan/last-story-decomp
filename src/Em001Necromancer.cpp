@@ -123,7 +123,7 @@ Em001Necromancer::Em001Necromancer(atn::Task* parent, const gs::NpcSetPoint* poi
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mCm00200Efp.LoadRequest("/effect/cm002/cm002_00.efp");
     mSk026aEfp.LoadRequest("/effect/ef_sk026a.efp");
     mBs007aEfp.LoadRequest("/effect/ef_bs007a.efp");
@@ -236,7 +236,7 @@ void Em001Necromancer::LoopExecute() {
     } else if (mTarget != 0) {
         switch (mActionMode) {
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         case 14:
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -449,7 +449,7 @@ void Em001Necromancer::StartAttackedSpecialType(int type, CharaTask* attacker) {
     }
 }
 
-void Em001Necromancer::vfunc57() {
+void Em001Necromancer::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);

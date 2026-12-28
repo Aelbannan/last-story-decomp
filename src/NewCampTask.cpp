@@ -111,7 +111,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
       mCameraOfsAspect43(0.0f, 0.0f, 80.0f) {
     mPreload.Load("/preload/camp.pk", 0, 0, 1);
     sFontConfs.clear();
-    mCampFontConfFile.VFunc01("database/camp/camp_font_conf.csv");
+    mCampFontConfFile.LoadRequest("database/camp/camp_font_conf.csv");
     mCamera.SetAspectRate(atn::GraphicsDevice::Order()->GetAspect());
     if (atn::GraphicsDevice::Order()->GetAspect() < 1.5f) {
         mIsAspect43 = 1;
@@ -141,7 +141,7 @@ NewCampTask::NewCampTask(atn::Task* parent)
     mPartsGmk->SetTaskPause(1);
     mPartsHint = NewCampPartsHint::SetTask(this);
     mPartsHint->SetTaskPause(1);
-    mCampConfigFile.VFunc01("database/camp/camp_config.csv");
+    mCampConfigFile.LoadRequest("database/camp/camp_config.csv");
     mFadeColor = atn::FadeColor::fn_8006A250(this, 0, 0, 0);
     mUnk1360 = -1;
     mCameraCurve.Clear();
@@ -158,21 +158,21 @@ bool NewCampTask::Query() {
     } else if (mQueryStep == 2) {
         if (IsChildTaskAllQueried() && !mCampConfigFile.IsLoading() && !mCampFontConfFile.IsLoading()) {
             mMap->SetTaskPause(0);
-            mPartsTop->VFunc05(mMap);
+            mPartsTop->SetMap(mMap);
             mPartsTop->SetTaskPause(0);
-            mPartsStatus->VFunc05(mMap);
+            mPartsStatus->SetMap(mMap);
             mPartsStatus->SetTaskPause(0);
-            mPartsMapSelect->VFunc05(mMap);
+            mPartsMapSelect->SetMap(mMap);
             mPartsMapSelect->SetTaskPause(0);
-            mPartsItem->VFunc05(mMap);
+            mPartsItem->SetMap(mMap);
             mPartsItem->SetTaskPause(0);
-            mPartsOption->VFunc05(mMap);
+            mPartsOption->SetMap(mMap);
             mPartsOption->SetTaskPause(0);
-            mCosEditProtector->VFunc05(mMap);
+            mCosEditProtector->SetMap(mMap);
             mCosEditProtector->SetTaskPause(0);
-            mPartsGmk->VFunc05(mMap);
+            mPartsGmk->SetMap(mMap);
             mPartsGmk->SetTaskPause(0);
-            mPartsHint->VFunc05(mMap);
+            mPartsHint->SetMap(mMap);
             mPartsHint->SetTaskPause(0);
             ChangePage(0);
             atn::RenderConfig::Order()->GetGamma().mEnabled = 0;
@@ -191,14 +191,14 @@ bool NewCampTask::Query() {
             folder->AddBool("UnlockMapAll", &mUnlockMapAll, 0, 0);
             folder->AddBool("MapLinkDebug", &mMapLinkDebug, 0, 0);
             folder->AddInt("BackType", &mBackType, 0, 7, 1, 0, 0);
-            mPartsTop->VFunc14(folder);
-            mPartsStatus->VFunc14(folder);
-            mPartsMapSelect->VFunc14(folder);
-            mPartsItem->VFunc14(folder);
-            mPartsOption->VFunc14(folder);
-            mCosEditProtector->VFunc14(folder);
-            mPartsGmk->VFunc14(folder);
-            mPartsHint->VFunc14(folder);
+            mPartsTop->SetMindows(folder);
+            mPartsStatus->SetMindows(folder);
+            mPartsMapSelect->SetMindows(folder);
+            mPartsItem->SetMindows(folder);
+            mPartsOption->SetMindows(folder);
+            mCosEditProtector->SetMindows(folder);
+            mPartsGmk->SetMindows(folder);
+            mPartsHint->SetMindows(folder);
             for (int i = 0; i < sFontConfs.size(); i++) {
                 CampFontConf& conf = sFontConfs[i];
                 atn::MindowsFolder* font = folder->AddFolder(conf.mName);
@@ -258,39 +258,39 @@ void NewCampTask::LoopExecute() {
     }
     if (isActive && mIsCameraMove == 0) {
         if (mPage != 0) {
-            mPartsTop->VFunc13(0);
+            mPartsTop->SetLayoutVisible(0);
         }
         switch (mPage) {
             case 0:
-                mPartsTop->VFunc09();
+                mPartsTop->ExecutePage();
                 if (mUnk1304 == 0 && mLastParts != 0 && mLastParts != mPartsTop) {
-                    mLastParts->VFunc13(0);
+                    mLastParts->SetLayoutVisible(0);
                 }
                 mUnk1304 = 1;
                 break;
             case 1:
-                mPartsStatus->VFunc09();
+                mPartsStatus->ExecutePage();
                 break;
             case 2:
-                mPartsMapSelect->VFunc09();
+                mPartsMapSelect->ExecutePage();
                 break;
             case 4:
-                mPartsItem->VFunc09();
+                mPartsItem->ExecutePage();
                 break;
             case 5:
             case 7:
-                mCosEditProtector->VFunc09();
+                mCosEditProtector->ExecutePage();
                 break;
             case 6:
-                mPartsOption->VFunc09();
+                mPartsOption->ExecutePage();
                 break;
             case 8:
-                mPartsHint->VFunc09();
+                mPartsHint->ExecutePage();
                 break;
         }
     }
 
-    if (Config::instance_->mKeyInput.Press(0x10) && mCurrentParts->VFunc12() && !mCosEditProtector->IsWaiting() &&
+    if (Config::instance_->mKeyInput.Press(0x10) && mCurrentParts->CanClose() && !mCosEditProtector->IsWaiting() &&
         !mPartsTop->IsDialogOpen() && mPartsMapSelect->mMapSelectState != NewCampPartsMapSelect::STATE_LEAVE && mPartsStatus->mTutorialTask == 0 &&
         mPartsHint->mTutorialTask == 0) {
         ResetPage();
@@ -390,14 +390,14 @@ void NewCampTask::Open(const OpenOption& option) {
         GameTask::Order()->StartFadeCapture(0xFFFFFFFF, 0, 0, 0, 10);
     }
     mOption = option;
-    mPartsTop->VFunc07();
-    mPartsStatus->VFunc07();
-    mPartsMapSelect->VFunc07();
-    mPartsItem->VFunc07();
-    mPartsOption->VFunc07();
-    mCosEditProtector->VFunc07();
-    mPartsGmk->VFunc07();
-    mPartsHint->VFunc07();
+    mPartsTop->Open();
+    mPartsStatus->Open();
+    mPartsMapSelect->Open();
+    mPartsItem->Open();
+    mPartsOption->Open();
+    mCosEditProtector->Open();
+    mPartsGmk->Open();
+    mPartsHint->Open();
     mStickWaitFrame = 0;
     mGameSettings.fn_8052E1A4();
     mMenuSettings.fn_8052FA48();
@@ -449,14 +449,14 @@ void NewCampTask::Close() {
         GameTask::instance_->CloseFieldMenu();
     }
     mGameSettings.fn_8052FA48();
-    mPartsTop->VFunc08();
-    mPartsStatus->VFunc08();
-    mPartsMapSelect->VFunc08();
-    mPartsItem->VFunc08();
-    mPartsOption->VFunc08();
-    mCosEditProtector->VFunc08();
-    mPartsGmk->VFunc08();
-    mPartsHint->VFunc08();
+    mPartsTop->Close();
+    mPartsStatus->Close();
+    mPartsMapSelect->Close();
+    mPartsItem->Close();
+    mPartsOption->Close();
+    mCosEditProtector->Close();
+    mPartsGmk->Close();
+    mPartsHint->Close();
     mDamageEff.mEnabled = 0;
     atn::RenderConfig::instance_->SetUnk374(mDamageEff);
     atn::RenderConfig::MBlur effect = atn::RenderConfig::instance_->GetMotionBlur();
@@ -587,9 +587,9 @@ void NewCampTask::ChangePage(int page) {
             mCurrentParts = mPartsHint;
             break;
     }
-    mCurrentParts->VFunc10();
+    mCurrentParts->EnterPage();
     if (mPage != 6 && mPage != 1) {
-        mCurrentParts->VFunc13(1);
+        mCurrentParts->SetLayoutVisible(1);
     }
     if (lastPage == 0 && mPage != 0) {
         mPageSound = PlaySystemSe(7);
@@ -767,20 +767,20 @@ void NewCampTask::RefreshPages() {
     mBackType = 0;
     mLastBackType = 0;
     mPartsGmk->StartBack(mBackType, mPage);
-    mPartsTop->VFunc15();
-    mPartsStatus->VFunc15();
-    mPartsMapSelect->VFunc15();
-    mPartsItem->VFunc15();
-    mPartsOption->VFunc15();
-    mCosEditProtector->VFunc15();
-    mPartsHint->VFunc15();
-    mPartsTop->VFunc16();
-    mPartsStatus->VFunc16();
-    mPartsMapSelect->VFunc16();
-    mPartsItem->VFunc16();
-    mPartsOption->VFunc16();
-    mCosEditProtector->VFunc16();
-    mPartsHint->VFunc16();
+    mPartsTop->ResetMaterialSet();
+    mPartsStatus->ResetMaterialSet();
+    mPartsMapSelect->ResetMaterialSet();
+    mPartsItem->ResetMaterialSet();
+    mPartsOption->ResetMaterialSet();
+    mCosEditProtector->ResetMaterialSet();
+    mPartsHint->ResetMaterialSet();
+    mPartsTop->ResetFrameOn();
+    mPartsStatus->ResetFrameOn();
+    mPartsMapSelect->ResetFrameOn();
+    mPartsItem->ResetFrameOn();
+    mPartsOption->ResetFrameOn();
+    mCosEditProtector->ResetFrameOn();
+    mPartsHint->ResetFrameOn();
     atn::Scene& scene = mMap->GetCurrentArea()->mAreas[0]->mScene;
     atn::RenderConfig::Fog& fog = scene.GetFog();
     fog.mColor = atn::Color(174.0f / 255.0f, 185.0f / 255.0f, 196.0f / 255.0f, 1.0f);

@@ -29,7 +29,7 @@ EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, const gs::NpcSetPoint* point)
         path = name + 8;
         path = "/database/chara/special/" + path;
     }
-    mParamFile.VFunc01(path.c_str());
+    mParamFile.LoadRequest(path.c_str());
     mModel.LoadMotion(319, "em000_apa00a_00.motion");
     mModel.LoadMotion(320, "em000_apa00b_00.motion");
     mModel.LoadMotion(322, "em000_skd03_01.motion");
@@ -215,7 +215,7 @@ void EnemySeaLizerd::StartJumpBehind() {
     BattleTask::instance_->fn_8010A308(start, end, 5.0f);
 }
 
-void EnemySeaLizerd::vfunc8() {
+void EnemySeaLizerd::UpdateMotionCallback() {
     if (mActionMode == 6) {
         float rate = mModel.GetMotionFrame(0) / mModel.GetMotionEndFrame(0);
         atn::Vector3& translation = mModel.GetMotionBuffers()[mReferenceNodeNo].mTranslation;
@@ -251,10 +251,10 @@ bool EnemySeaLizerd::IsEnableKyoro() const {
     return EnemyTask::IsEnableKyoro();
 }
 
-bool EnemySeaLizerd::vfunc55() {
+bool EnemySeaLizerd::IsAboutToAttack() {
     if (mActionMode == 7 && mModel.GetMotionFrame(0) > 5.0f && mModel.GetMotionFrame(0) < 21.0f) {
         return true;
     }
-    return EnemyTask::vfunc55();
+    return EnemyTask::IsAboutToAttack();
 }
 

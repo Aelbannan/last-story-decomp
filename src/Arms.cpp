@@ -29,7 +29,7 @@ Arms::Arms(int category, int number, int c, CharaTask* owner, int e)
         std::string name = atn::FileGetNameWithoutExtension(mParam->mFileName.c_str());
         char path[256];
         sprintf(path, "/database/equipment/%s.chr", name.c_str());
-        mFile.VFunc01(path);
+        mFile.LoadRequest(path);
         mState = 0;
     }
     for (int i = 0; i < 3; i++) {
@@ -41,7 +41,7 @@ Arms::~Arms() {
     StopEfp(0);
 }
 
-int Arms::VFunc01() {
+int Arms::IsLoading() {
     switch (mState) {
     case 0:
         if (mFile.IsLoading()) {
@@ -117,9 +117,9 @@ void Arms::ReadChrFile() {
     }
 }
 
-void Arms::VFunc02() {
+void Arms::UpdateMatrix() {
     if (mState != 3) {
-        VFunc01();
+        IsLoading();
         return;
     }
     atn::Matrix3x4 matrix = mParentMtx != 0 ? *mParentMtx : lbl_807C7060;
@@ -132,7 +132,7 @@ void Arms::VFunc02() {
     }
 }
 
-void Arms::VFunc03() {
+void Arms::DrawRegister() {
     if (mState == 3 && mModel.mLod[0].mChunk != 0) {
         mModel.DrawRegister();
     }

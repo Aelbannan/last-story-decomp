@@ -48,7 +48,7 @@ ControlWallUp::ControlWallUp(CharaTask* owner, const atn::Vector3& position, con
     mStartHeight = mBasePosition.y;
 }
 
-int ControlWallUp::VFunc01() {
+int ControlWallUp::Execute() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
     mOwner->SetPosition(atn::Lerp(mWallPosition, mBasePosition, mMoveTimer / 15.0f));
@@ -144,7 +144,7 @@ int ControlWallUp::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlWallUp::VFunc02() const {
+boost::function<void()> ControlWallUp::GetNextFunc() const {
     if (mSlashNext) {
         if (mSlashTarget != 0) {
             return mSlashTarget->GetSpecialWallSlashFunc(mOwner);
@@ -156,17 +156,17 @@ boost::function<void()> ControlWallUp::VFunc02() const {
                        new (MEMORY_TAG_0, "", "", 0) ControlWallDown(mOwner, mBasePosition));
 }
 
-void ControlWallUp::VFunc14() {
+void ControlWallUp::UpdateMotionCallback() {
     float rate = 1.0f - mMoveTimer / 15.0f;
     atn::Vector3 offset(0.0f, 0.0f, 5.0f * rate);
     mOwner->GetModel()->mMotionBuffers[mOwner->mReferenceNodeNo].mTranslation += offset;
 }
 
-void ControlWallUp::VFunc05() {
+void ControlWallUp::Cancel() {
     mOwner->SetPosition(mBasePosition);
 }
 
-int ControlWallDown::VFunc01() {
+int ControlWallDown::Execute() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
     float rate = MIN(1.0f, model->GetMotionFrame(0) / model->GetMotionEndFrame(0));
@@ -180,7 +180,7 @@ int ControlWallDown::VFunc01() {
     return result;
 }
 
-void ControlWallDown::VFunc05() {
+void ControlWallDown::Cancel() {
     mOwner->SetPosition(mGoalPosition);
 }
 
@@ -211,7 +211,7 @@ inline void ControlWallSlash::Hit(const db::Skill* skill, const atn::Vector3& po
     task->Explode(mOwner, skill, task->GetHitId(), position, rotation, 0.0f, 0, 30, -1, -1, 1.0f);
 }
 
-int ControlWallSlash::VFunc01() {
+int ControlWallSlash::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (mOwner->IsPlayer()) {
         mTimer -= atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
@@ -252,19 +252,19 @@ int ControlWallSlash::VFunc01() {
     return 0;
 }
 
-atn::Vector3 ControlWallSlash::VFunc04() const {
+atn::Vector3 ControlWallSlash::GetDirection() const {
     return mTargetPosition;
 }
 
-int ControlWallSlash::VFunc08() const {
+int ControlWallSlash::IsAttackingFrame() const {
     return mTimer < 10.0f;
 }
 
-atn::Vector3 ControlWallSlash::VFunc03() const {
+atn::Vector3 ControlWallSlash::GetPosition() const {
     return mUnk08;
 }
 
-void ControlWallSlash::VFunc05() {
+void ControlWallSlash::Cancel() {
     atn::RenderConfig::instance_->mFrameSpeed = 1.0f;
     if (mHasReturnPosition != 0) {
         mOwner->SetPosition(mReturnPosition);
@@ -273,14 +273,14 @@ void ControlWallSlash::VFunc05() {
     }
 }
 
-boost::function<void()> ControlWallSlash::VFunc02() const {
+boost::function<void()> ControlWallSlash::GetNextFunc() const {
     if (mHasReturnPosition != 0) {
         return boost::bind(&CharaTask::StartBackStep, mOwner, mReturnPosition, false);
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
-int ControlWallSlash::VFunc19() {
+int ControlWallSlash::IsHitDone() {
     return mHitDone;
 }
 

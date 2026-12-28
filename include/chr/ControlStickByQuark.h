@@ -18,9 +18,9 @@ namespace chr {
 class ControlStickByQuark : public ControlBase {
 public:
     ControlStickByQuark(CharaTask* owner, EnemyQuarkStand* quark);  // 0x80192908
-    virtual int VFunc01();  // slot 1, 0x80192948
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80193074
-    virtual void VFunc05();  // slot 5, 0x8019355C
+    virtual int Execute();  // slot 1, 0x80192948
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x80193074
+    virtual void Cancel();  // slot 5, 0x8019355C
     void StartStrike();  // 0x80192FB4, called by EnemyQuarkStand at 0x8034B8CC
 
 
@@ -36,11 +36,11 @@ private:
 class ControlThrust : public ControlBase {
 public:
     ControlThrust(CharaTask* owner, CharaTask* target, atn::Vector3 offset, int canRepeat);  // 0x8019356C
-    virtual int VFunc01();  // slot 1, 0x801937CC
+    virtual int Execute();  // slot 1, 0x801937CC
 
 private:
-    bool CanRepeat() const;                                                  // inlined in VFunc01, name descriptive
-    void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
+    bool CanRepeat() const;                                                  // inlined in Execute, name descriptive
+    void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in Execute, name descriptive
 
     atn::Vector3 mApproachMove;  // +0x08, movement per frame of the approach
     float mApproachTurn;         // +0x14, turn per frame of the approach
@@ -54,10 +54,10 @@ private:
 class ControlThrustForCrab : public ControlBase {
 public:
     ControlThrustForCrab(CharaTask* owner, CharaTask* target);  // 0x80193EF8
-    virtual int VFunc01();  // slot 1, 0x80194334
+    virtual int Execute();  // slot 1, 0x80194334
 
 private:
-    void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
+    void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in Execute, name descriptive
 
     atn::Vector3 mApproachMove;  // +0x08, movement per frame to the target
     atn::Vector3 mReturnMove;    // +0x14, movement per frame back
@@ -68,11 +68,11 @@ private:
 class ControlThrustForKraken : public ControlBase {
 public:
     ControlThrustForKraken(CharaTask* owner, Em302Kraken* target, const atn::Vector3 position);  // 0x80194550
-    virtual int VFunc01();  // slot 1, 0x80194790
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80194D5C
+    virtual int Execute();  // slot 1, 0x80194790
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x80194D5C
 
 private:
-    void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
+    void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in Execute, name descriptive
 
     atn::Vector3 mStartPosition;   // +0x08, start of the thrust
     atn::Vector3 mTargetPosition;  // +0x14, target
@@ -85,13 +85,13 @@ private:
 class ControlThrustForQuarkStand : public ControlBase {
 public:
     ControlThrustForQuarkStand(CharaTask* owner, CharaTask* target, int kind);  // 0x80194E2C
-    virtual int VFunc01();  // slot 1, 0x801953B8
-    virtual void VFunc05();  // slot 5, 0x801957D4
-    virtual int VFunc19() { return mHitDone; }  // slot 19, 0x801A0420
+    virtual int Execute();  // slot 1, 0x801953B8
+    virtual void Cancel();  // slot 5, 0x801957D4
+    virtual int IsHitDone() { return mHitDone; }  // slot 19, 0x801A0420
 
 private:
     void Hit(const db::Skill* skill, const atn::Vector3& position,
-             const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
+             const atn::Vector3& rotation);  // inlined in Execute, name descriptive
 
     CharaTask* mUnk08;            // +0x08, target
     int mKind;                    // +0x0C, 2 selects the slow motion variant
@@ -106,11 +106,11 @@ class ControlThrustForGhoul : public ControlBase {
 public:
     // Moves the owner against a node of the target; the name of the node is not used.
     ControlThrustForGhoul(CharaTask* owner, CharaTask* target, const char* node);  // 0x801957F0
-    virtual int VFunc01();  // slot 1, 0x80195AD0
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801963F4
-    virtual void VFunc05();  // slot 5, 0x8019640C
-    virtual void VFunc14();  // slot 14, 0x80196408
-    virtual int VFunc19() { return mHitDone; }  // slot 19, 0x801A0418
+    virtual int Execute();  // slot 1, 0x80195AD0
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801963F4
+    virtual void Cancel();   // slot 5, 0x8019640C
+    virtual void UpdateMotionCallback();  // slot 14, 0x80196408
+    virtual int IsHitDone() { return mHitDone; }  // slot 19, 0x801A0418
 
 private:
     CharaTask* mTarget;           // +0x08, target
@@ -127,10 +127,10 @@ private:
 class ControlThrustForCocoon : public ControlBase {
 public:
     ControlThrustForCocoon(CharaTask* owner, CharaTask* target, int skillId);  // 0x80196428
-    virtual int VFunc01();  // slot 1, 0x80196548
+    virtual int Execute();  // slot 1, 0x80196548
 
 private:
-    void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in VFunc01, name descriptive
+    void Hit(const atn::Vector3& position, const atn::Vector3& rotation);  // inlined in Execute, name descriptive
 
     atn::Vector3 mGoalPosition;   // +0x08, position at the end of the approach
     atn::Vector3 mStartPosition;  // +0x14, position at its start
@@ -144,13 +144,13 @@ private:
 class ControlAbsorbed : public ControlBase {
 public:
     ControlAbsorbed(CharaTask* owner);  // 0x80196974
-    virtual int VFunc01();  // slot 1, 0x80196A18
+    virtual int Execute();  // slot 1, 0x80196A18
 };
 
 // Vtable 0x8077E948.
 class ControlStickSword : public ControlBase {
 public:
-    virtual int VFunc01();  // slot 1, 0x80196A20
+    virtual int Execute();  // slot 1, 0x80196A20
 
 private:
     CharaTask* mUnk08;  // +0x08
@@ -159,7 +159,7 @@ private:
 // Vtable 0x8077E8D0.
 class ControlStickSwordSp : public ControlBase {
 public:
-    virtual int VFunc01();  // slot 1, 0x80196A98
+    virtual int Execute();  // slot 1, 0x80196A98
 
     int IsEnd() const;  // 0x80196C68, not virtual, called by 0x8015EB2C
 
@@ -172,9 +172,9 @@ private:
 // Vtable 0x8077E858.
 class ControlMatHoldGuard : public ControlBase {
 public:
-    virtual int VFunc01();  // slot 1, 0x80196CD4
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801971B8
-    virtual void VFunc05();  // slot 5, 0x80197518
+    virtual int Execute();  // slot 1, 0x80196CD4
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801971B8
+    virtual void Cancel();  // slot 5, 0x80197518
 
 private:
     atn::Matrix3x4* mHoldMatrix;  // +0x08, node that holds the owner
@@ -185,7 +185,7 @@ private:
 class ControlMatHoldPre : public ControlBase {
 public:
     ControlMatHoldPre(CharaTask* owner, CharaTask* holder);  // 0x80197528
-    virtual int VFunc01();  // slot 1, 0x801975F4
+    virtual int Execute();  // slot 1, 0x801975F4
 
 private:
     CharaTask* mHolder;  // +0x08, who holds the owner
@@ -195,9 +195,9 @@ private:
 class ControlMatHold : public ControlBase {
 public:
     ControlMatHold(CharaTask* owner, atn::Matrix3x4* node);  // 0x801978C0
-    virtual int VFunc01();  // slot 1, 0x80197994
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x80197A68
-    virtual void VFunc05();  // slot 5, 0x80197DC8
+    virtual int Execute();  // slot 1, 0x80197994
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x80197A68
+    virtual void Cancel();  // slot 5, 0x80197DC8
 
 private:
     atn::Matrix3x4* mAttachMatrix;  // +0x08, node that holds the owner
@@ -208,22 +208,22 @@ private:
 class ControlMatHoldRelease : public ControlBase {
 public:
     ControlMatHoldRelease(CharaTask* owner);  // 0x801980B4
-    virtual int VFunc01();  // slot 1, 0x80198400
+    virtual int Execute();  // slot 1, 0x80198400
 };
 
 // Vtable 0x8077E678.
 class ControlMatHoldDamage : public ControlBase {
 public:
     ControlMatHoldDamage(CharaTask* owner);  // 0x80198528
-    virtual int VFunc01();  // slot 1, 0x80198874
+    virtual int Execute();  // slot 1, 0x80198874
 };
 
 // Vtable 0x8077E600.
 class ControlThrown : public ControlBase {
 public:
     ControlThrown(CharaTask* owner, const atn::Vector3& target, int time);  // 0x80198C08
-    virtual int VFunc01();  // slot 1, 0x8019905C
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80199334
+    virtual int Execute();  // slot 1, 0x8019905C
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x80199334
 
 private:
     atn::Vector3 mTargetPosition;  // +0x08, target
@@ -239,8 +239,8 @@ class ControlThrownAway : public ControlBase {
 public:
     ControlThrownAway(CharaTask* owner, atn::Matrix3x4* matrix, int time);  // 0x80199348
     virtual ~ControlThrownAway();  // slot 0, 0x801993EC
-    virtual int VFunc01();  // slot 1, 0x80199450
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x80199760
+    virtual int Execute();  // slot 1, 0x80199450
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x80199760
 
 private:
     atn::Matrix3x4* mAttachMatrix;  // +0x08, stored in the owner while thrown
@@ -251,9 +251,9 @@ private:
 class ControlThrownAvoid : public ControlBase {
 public:
     ControlThrownAvoid(CharaTask* owner, atn::Matrix3x4* node, const atn::Vector3& velocity);  // 0x80199788
-    virtual int VFunc01();  // slot 1, 0x80199AFC
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019A0C4
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019A020
+    virtual int Execute();  // slot 1, 0x80199AFC
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019A0C4
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019A020
 
 private:
     atn::Matrix3x4* mAttachMatrix;  // +0x08, node that holds the owner
@@ -264,7 +264,7 @@ private:
 class ControlCaughtSkelton : public ControlBase {
 public:
     ControlCaughtSkelton(CharaTask* owner, CharaTask* holder);  // 0x8019A3F4
-    virtual int VFunc01();  // slot 1, 0x8019A524
+    virtual int Execute();  // slot 1, 0x8019A524
 
 private:
     CharaTask* mHolder;                 // +0x08
@@ -276,8 +276,8 @@ private:
 class ControlThrownSkelton : public ControlBase {
 public:
     ControlThrownSkelton(CharaTask* owner, const atn::Vector3& target, const db::Skill* skill);  // 0x8019A580
-    virtual int VFunc01();  // slot 1, 0x8019A8A8
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019AC60
+    virtual int Execute();  // slot 1, 0x8019A8A8
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019AC60
 
 private:
     const db::Skill* mSkill;       // +0x08
@@ -289,8 +289,8 @@ private:
 class ControlThrownBreakSkelton : public ControlBase {
 public:
     ControlThrownBreakSkelton(CharaTask* owner);  // 0x8019AFE8
-    virtual int VFunc01();  // slot 1, 0x8019B068
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019B0F0
+    virtual int Execute();  // slot 1, 0x8019B068
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019B0F0
 
 private:
     int mUnk08[6];  // +0x08, no access seen; sizeof 0x20 (operator new before 0x802491E0)
@@ -301,9 +301,9 @@ class ControlThreadCatch : public ControlBase {
 public:
     ControlThreadCatch(CharaTask* owner, CharaTask* catcher, int playSound);  // 0x8019B29C
     virtual ~ControlThreadCatch();  // slot 0, 0x8019B630
-    virtual int VFunc01();  // slot 1, 0x8019B6A8
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019BA1C
-    virtual void VFunc05();  // slot 5, 0x8019BA08
+    virtual int Execute();  // slot 1, 0x8019B6A8
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019BA1C
+    virtual void Cancel();  // slot 5, 0x8019BA08
 
 private:
     int mStep;                    // +0x08, state
@@ -318,8 +318,8 @@ private:
 class ControlThreadDead : public ControlBase {
 public:
     ControlThreadDead(CharaTask* owner, CharaTask* enemy);  // 0x8019BD48
-    virtual int VFunc01();  // slot 1, 0x8019BE14
-    virtual void VFunc05();  // slot 5, 0x8019BE88
+    virtual int Execute();  // slot 1, 0x8019BE14
+    virtual void Cancel();  // slot 5, 0x8019BE88
 
 private:
     CharaTask* mUnk08;  // +0x08
@@ -329,7 +329,7 @@ private:
 class ControlThreadRelease : public ControlBase {
 public:
     ControlThreadRelease(CharaTask* owner);  // 0x8019BE9C
-    virtual int VFunc01();  // slot 1, 0x8019BF8C
+    virtual int Execute();  // slot 1, 0x8019BF8C
 
 private:
     int mDead;  // +0x08, already on the ground
@@ -339,8 +339,8 @@ private:
 class ControlBoundShade : public ControlBase {
 public:
     ControlBoundShade(CharaTask* owner, int time, int skillId, int count);  // 0x8019BFF0
-    virtual int VFunc01();  // slot 1, 0x8019C104
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019C234
+    virtual int Execute();  // slot 1, 0x8019C104
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019C234
 
 private:
     int mStep;            // +0x08, state
@@ -353,8 +353,8 @@ private:
 // Vtable 0x8077E150.
 class ControlThrownSimple : public ControlBase {
 public:
-    virtual int VFunc01();  // slot 1, 0x8019D98C
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019DA3C
+    virtual int Execute();  // slot 1, 0x8019D98C
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019DA3C
 
 private:
     atn::Vector3 mUnk08;     // +0x08
@@ -366,8 +366,8 @@ private:
 class ControlAbsorbedHP : public ControlBase {
 public:
     ControlAbsorbedHP(CharaTask* owner, CharaTask* attacker, const db::Skill* skill);  // 0x8019DA50
-    virtual int VFunc01();  // slot 1, 0x8019DBA4
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019DF0C
+    virtual int Execute();  // slot 1, 0x8019DBA4
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019DF0C
 
 private:
     atn::Vector3 mGoalPosition;  // +0x08, position in front of the attacker
@@ -380,17 +380,17 @@ private:
 // Vtable 0x8077E060.
 class ControlAbsorbedHPReleased : public ControlBase {
 public:
-    ControlAbsorbedHPReleased(CharaTask* owner);  // inlined in ControlAbsorbedHP::VFunc02
-    virtual int VFunc01();  // slot 1, 0x8019E4A4
+    ControlAbsorbedHPReleased(CharaTask* owner);  // inlined in ControlAbsorbedHP::GetNextFunc
+    virtual int Execute();  // slot 1, 0x8019E4A4
 };
 
 // Vtable 0x8077DFE8.
 class ControlCliffhangZanGurg : public ControlBase {
 public:
     ControlCliffhangZanGurg(CharaTask* owner, const atn::Vector3 start, const atn::Vector3 end, const atn::Vector3 endDirection);  // 0x8019E4F4
-    virtual int VFunc01();  // slot 1, 0x8019E670
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019EAF0
-    virtual int VFunc10() { return mPressCount; }  // slot 10, 0x801A0410
+    virtual int Execute();  // slot 1, 0x8019E670
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019EAF0
+    virtual int GetHitIndex() { return mPressCount; }  // slot 10, 0x801A0410
 
 private:
     int mStep;                     // +0x08, state
@@ -405,8 +405,8 @@ private:
 class ControlEndCliffhangZanGurg : public ControlBase {
 public:
     ControlEndCliffhangZanGurg(CharaTask* owner, const atn::Vector3 center);  // 0x8019EB7C
-    virtual int VFunc01();  // slot 1, 0x8019EC68
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019EF70
+    virtual int Execute();  // slot 1, 0x8019EC68
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019EF70
 
 private:
     atn::Vector3 mCenter;       // +0x08, centre of the movement
@@ -417,9 +417,9 @@ private:
 class ControlStickZanGurgStand : public ControlBase {
 public:
     ControlStickZanGurgStand(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction);  // 0x8019F0A8
-    virtual int VFunc01();  // slot 1, 0x8019F398
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019F5BC
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019F530
+    virtual int Execute();  // slot 1, 0x8019F398
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019F5BC
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019F530
 
 private:
     atn::Vector3 mPosition;   // +0x08, position
@@ -430,9 +430,9 @@ private:
 class ControlStickZanGurgCliff : public ControlBase {
 public:
     ControlStickZanGurgCliff(CharaTask* owner, const atn::Vector3 position, const atn::Vector3 direction);  // 0x8019F8E8
-    virtual int VFunc01();  // slot 1, 0x8019F998
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x8019FC6C
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8019FBE0
+    virtual int Execute();  // slot 1, 0x8019F998
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x8019FC6C
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8019FBE0
 
 private:
     atn::Vector3 mUnk08;      // +0x08
@@ -444,7 +444,7 @@ class ControlReflectLaser : public ControlBase {
 public:
     ControlReflectLaser(CharaTask* owner, const atn::Vector3& direction);  // removed by the linker, see the source
     virtual ~ControlReflectLaser();  // slot 0, 0x8019FE4C
-    virtual int VFunc01();  // slot 1, 0x8019FEC4
+    virtual int Execute();  // slot 1, 0x8019FEC4
 
     void RequestEnd() { mEndRequested = 1; }  // 0x80319998
 

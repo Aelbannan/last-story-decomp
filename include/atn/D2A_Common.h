@@ -38,11 +38,11 @@ class D2A_Common {
 public:
     D2A_Common(D2A_Data* data, int index);  // 0x801EC158
     virtual ~D2A_Common();
-    virtual void Slot1();
+    virtual void AddVariables();  // name descriptive
     virtual void Slot2();
     virtual void Slot3();
     virtual void Draw();
-    virtual int Slot5();
+    virtual int IsLoading();  // name descriptive
     virtual void Slot6();
 
     void SetParent(D2A_Common* parent);
@@ -50,8 +50,9 @@ public:
     void Noop();
     // 0x801ED928, name descriptive: placement and color of the part on the screen, with those of its parents
     void CalcPlacement(D2ARect* rect, Color* color, D2AParam* param, D2AOutTransform* transform);
-    // Adds the parts of this object to the lists of mData; called by the Slot1 overrides. The name is descriptive.
-    void AddVariables();  // 0x801EC784
+    // Adds the parts of this object to the lists of mData; called by the AddVariables overrides. The name is
+    // descriptive.
+    void AddParts();  // 0x801EC784
 
     unsigned int GetCrc() const { return mField04; }  // inlined in 0x804A660C, name descriptive
 

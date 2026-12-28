@@ -59,7 +59,7 @@ public:
         int mKind;            // +0x60, for EffectManager::SetUnkB8
     };
 
-    virtual void VFunc00(const Param& param) = 0;  // slot 0, name unknown
+    virtual void OnEffect(const Param& param) = 0;  // slot 0, name descriptive
 };
 
 // sizeof 0xF8 (0x802397D4), constructor 0x80239828.

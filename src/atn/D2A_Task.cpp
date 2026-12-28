@@ -33,7 +33,7 @@ D2A_Task::D2A_Task(Task* parent, const char* name, int noWait)
     std::string path = name;
     FileChangeExtension(path, "d2b");
     mRequested = 1;
-    mHandle.VFunc01(path.c_str());
+    mHandle.LoadRequest(path.c_str());
 }
 
 D2A_Task::~D2A_Task() {

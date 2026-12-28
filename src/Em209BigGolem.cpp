@@ -39,7 +39,7 @@ void Em209BigGolem::UpdateCollision() {
     mColliCapsule.Set(start, end, radius);
 }
 
-void Em209BigGolem::vfunc57() {
+void Em209BigGolem::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (!mCanRevive) {
             if (mDeadTime > 0) {

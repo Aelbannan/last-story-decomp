@@ -119,8 +119,8 @@ bool OnOff::Query() {
     return false;
 }
 
-void OnOff::Slot8() {
-    Slot9();
+void OnOff::Start() {
+    ClearCommands();
     if (mHasModel != 0) {
         Update(mModel, 1);
     }
@@ -222,7 +222,7 @@ void OnOff::Draw() {
     }
 }
 
-bool OnOff::Slot5() {
+bool OnOff::IsLoadingResource() {
     if (mModel.IsLoading()) {
         return true;
     }
@@ -241,7 +241,7 @@ bool OnOff::Slot5() {
     return false;
 }
 
-void OnOff::Slot6() {
+void OnOff::ParseFile() {
     char name[256];
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
@@ -441,13 +441,13 @@ atn::Model* OnOff::GetCurrentModel() {
     return 0;
 }
 
-bool OnOff::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+bool OnOff::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
     return false;
 }
 
-void OnOff::Slot17(CharaTask* chara) {}
+void OnOff::Operate(CharaTask* chara) {}
 
-void OnOff::Slot13(atn::Scene* scene) {
+void OnOff::SetScene(atn::Scene* scene) {
     mModel.SetScene(scene);
 }
 

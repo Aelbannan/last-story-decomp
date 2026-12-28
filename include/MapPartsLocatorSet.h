@@ -47,9 +47,9 @@ public:
     virtual bool Query();                                               // slot 1, 0x8049A7D8
     virtual void LoopExecute();                                         // slot 2, 0x8049AA1C
     virtual void Draw();                                                // slot 3, 0x8049AAFC
-    virtual bool Slot6(const atn::Vector3& pos);                        // slot 6, 0x8049B980
-    virtual atn::AABB Slot7(atn::AABBTree* tree);                       // slot 7, 0x8049AC18
-    virtual void Slot9(unsigned int nameCrc, int visible);              // slot 9, 0x8049B880
+    virtual bool IsHideBirdView(const atn::Vector3& pos);               // slot 6, 0x8049B980
+    virtual atn::AABB MakeBox(atn::AABBTree* tree);                     // slot 7, 0x8049AC18
+    virtual void SetVisibleByName(unsigned int nameCrc, int visible);   // slot 9, 0x8049B880
 
     void fn_8049B1F0();  // 0x8049B1F0: reads mFile and creates the instances
 
@@ -73,11 +73,11 @@ private:
     int mModelFlags;                                     // +0x10C: 9, model attributes of the instances
     atn::ModelBase mOcclusionModel;                      // +0x110: merge_%s_occ.model
     boost::scoped_ptr<atn::ModelBase> mMergedModel;       // +0x324: merge_%s_loc.model
-    atn::AABB mBox;                                      // +0x328: result of Slot7
+    atn::AABB mBox;                                      // +0x328: result of MakeBox
     int mParsed : 1;                                     // +0x340: set once mFile has been processed
     int mLightMapSet : 1;                                //         the instances know mTexture
     int mHideBirdView : 1;                               //         option HIDE_BIRDVIEW
-    int mVisible : 1;                                    //         set by Slot9
+    int mVisible : 1;                                    //         set by SetVisibleByName
     int mHasOcclusionModel : 1;
     int mHasMergedModel : 1;
     atn::SimpleArray<MapLocatorInstance*> mBuildings;              // +0x344: owned

@@ -274,7 +274,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
         char path[256];
         if (GetCharaFilePath(path, mIdTable->mFileName)) {
             mUnkAC = 1;
-            mUnk84.VFunc01(path);
+            mUnk84.LoadRequest(path);
         }
         mParam = db::GetCharaParam(mIdTable->mParamName);
     } else {
@@ -307,7 +307,7 @@ CharaTask::CharaTask(atn::Task* parent, int type, int charaId)
         std::string name("/database/chara/ext/");
         name += mIdTable->mExtName;
         atn::FileChangeExtension(name, "exchr");
-        mUnkA4.VFunc01(name.c_str());
+        mUnkA4.LoadRequest(name.c_str());
     }
     for (int i = 0; i < 8; i++) {
         mProtectorParts[i] = 0;
@@ -353,7 +353,7 @@ CharaTask::~CharaTask() {
 // 0x80136544
 void CharaTask::LoadRequest(const char* name) {
     mUnkAC = 1;
-    mUnk84.VFunc01(name);
+    mUnk84.LoadRequest(name);
 }
 
 // Inlined in 0x8013655C, descriptive name.
@@ -600,10 +600,10 @@ void CharaTask::ParseModelFile() {
             if (name.find("na000_00.mchr") != std::string::npos && IsTown()) {
                 name = atn::FileGetBranchPath(name) + "/na000_00_town.mchr";
             }
-            mMotionSet.VFunc01(name.c_str());
+            mMotionSet.LoadRequest(name.c_str());
         } else if (strcmp(cell, "MOTION_SET_EX") == 0) {
             if (mIdTable == 0 || strcmp(mIdTable->mMotionName, "") == 0) {
-                mMotionSetEx.VFunc01(csv.GetNextCell());
+                mMotionSetEx.LoadRequest(csv.GetNextCell());
             }
         } else if (strcmp(cell, "EFP") == 0) {
             mEfp.reset(new (MEMORY_TAG_1, "", "", 0) atn::EfpFile);
@@ -751,7 +751,7 @@ void CharaTask::ParseMotionFile() {
         std::string name("/database/chara/motion/");
         name += mIdTable->mMotionName;
         atn::FileChangeExtension(name, "mchr");
-        mMotionSetEx.VFunc01(name.c_str());
+        mMotionSetEx.LoadRequest(name.c_str());
     }
     if (mUnkA4.GetBuffer() != 0) {
         atn::CsvTab csv(mUnkA4.GetBuffer(), mUnkA4.GetSize());
@@ -941,8 +941,8 @@ void CharaTask::ControlAction() {
         }
     } else if (mCtrlMode == 6) {
         if (mControl) {
-            if (mControl->VFunc01()) {
-                boost::function<void()> next = mControl->VFunc02();
+            if (mControl->Execute()) {
+                boost::function<void()> next = mControl->GetNextFunc();
                 mControl.reset();
                 if (next) {
                     next();
@@ -1012,8 +1012,8 @@ void CharaTask::ControlAction() {
 
 // 0x8013A258
 void CharaTask::fn_8013A258() {
-    if (mControl && mControl->VFunc01()) {
-        boost::function<void()> next = mControl->VFunc02();
+    if (mControl && mControl->Execute()) {
+        boost::function<void()> next = mControl->GetNextFunc();
         if (next) {
             next();
         } else {
@@ -2658,7 +2658,7 @@ void CharaTask::ControlMotion() {
     if (mCrouch) {
         return;
     }
-    if (mCtrlMode == 6 && mControl && !mControl->VFunc13()) {
+    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
         return;
     }
     if (mCtrlMode == 9 || mRemote) {
@@ -3386,10 +3386,10 @@ void CharaTask::Update() {
         }
         int updated = mModel.UpdateMotion(advance);
         if (mCtrlMode == 6 && mControl) {
-            mControl->VFunc14();
+            mControl->UpdateMotionCallback();
         }
         if (mUseMotionCallback) {
-            vfunc8();
+            UpdateMotionCallback();
         }
         if (mRemote) {
             mModel.GetMotionBuffers()[mReferenceNodeNo].mTranslation = mNetReferenceTranslation;
@@ -3476,7 +3476,7 @@ void CharaTask::Update() {
         if (mCtrlMode == 6) {
             switch (mCtrlModeSub) {
                 case 29:
-                    if (mControl && !mControl->VFunc20()) {
+                    if (mControl && !mControl->IsCameraCursor()) {
                         BattleTask::instance_->mAimEffColor = atn::Color(1.0f, 1.0f, 1.0f, 1.0f);
                         BattleTask::instance_->fn_8010743C(&mSkillPlace.mTarget, mSkill != mPrevSkill, mSkillPlace.mRadius);
                         aiming = 1;
@@ -3547,7 +3547,7 @@ void CharaTask::Update() {
         mUnk138A--;
     }
     if (mTempArms != 0) {
-        if (mTempArmsLoading && !mTempArms->VFunc01() && (mTempSubArms == 0 || !mTempSubArms->VFunc01())) {
+        if (mTempArmsLoading && !mTempArms->IsLoading() && (mTempSubArms == 0 || !mTempSubArms->IsLoading())) {
             if (mArmsNo == 0) {
                 ChangeArms(0, 0, 0);
             }
@@ -3757,10 +3757,10 @@ void CharaTask::fn_80148B38(float a) {
             mMainArms->mParentMtx = mModel.GetNodeMatrix(node);
         }
         mMainArms->mModel.mPose.mColor = mModel.mPose.mColor;
-        mMainArms->VFunc02();
+        mMainArms->UpdateMatrix();
         if (mSubArms != 0) {
             mSubArms->mModel.mPose.mColor = mModel.mPose.mColor;
-            mSubArms->VFunc02();
+            mSubArms->UpdateMatrix();
         }
     }
     for (unsigned int i = 0; i < 8; i++) {
@@ -4185,11 +4185,11 @@ void CharaTask::DrawRegister() {
     int armed = fn_8014FB60();
     if (armed) {
         if (lbl_8087F610 != 0 && (mTempArms != 0 || mTempSubArms != 0)) {
-            if (mTempArms != 0 && !mTempArms->VFunc01()) {
-                mMainArms->VFunc03();
+            if (mTempArms != 0 && !mTempArms->IsLoading()) {
+                mMainArms->DrawRegister();
             }
-            if (mTempSubArms != 0 && !mTempSubArms->VFunc01() && mSubArms != 0) {
-                mSubArms->VFunc03();
+            if (mTempSubArms != 0 && !mTempSubArms->IsLoading() && mSubArms != 0) {
+                mSubArms->DrawRegister();
             }
         } else {
             if (shadow) {
@@ -4197,14 +4197,14 @@ void CharaTask::DrawRegister() {
             } else {
                 mMainArms->mModel.mAttributes &= ~4;
             }
-            mMainArms->VFunc03();
+            mMainArms->DrawRegister();
             if (mSubArms != 0) {
                 if (shadow) {
                     mSubArms->mModel.mAttributes |= 4;
                 } else {
                     mSubArms->mModel.mAttributes &= ~4;
                 }
-                mSubArms->VFunc03();
+                mSubArms->DrawRegister();
             }
         }
     } else {
@@ -4819,7 +4819,7 @@ void CharaTask::ChangeArms(int index, int a, int keepMotion) {
     }
     mArmsNo = index;
     mMainArms = mArms[index];
-    if (index == 0 && mTempArms != 0 && mTempArms->VFunc01() == 0) {
+    if (index == 0 && mTempArms != 0 && mTempArms->IsLoading() == 0) {
         mMainArms = mTempArms;
     }
     if (a != 0) {
@@ -5019,7 +5019,7 @@ void CharaTask::ChangeArms(int index, int a, int keepMotion) {
 void CharaTask::SetSecondArms() {
     if (mParam->mArmsType == 2 && mArms.size() >= 2) {
         mSubArms = mArms[1];
-        if (mTempSubArms != 0 && mTempSubArms->VFunc01() == 0) {
+        if (mTempSubArms != 0 && mTempSubArms->IsLoading() == 0) {
             mSubArms = mTempSubArms;
         }
     }
@@ -5149,7 +5149,7 @@ void CharaTask::RemoveSpecialArms(int notify) {
 int CharaTask::IsLoadingArms() {
     int loading = 0;
     for (unsigned int i = 0; i < mArms.size(); i++) {
-        if (mArms[i] != 0 && mArms[i]->VFunc01()) {
+        if (mArms[i] != 0 && mArms[i]->IsLoading()) {
             loading = 1;
         }
     }
@@ -5189,10 +5189,10 @@ void CharaTask::EnablePartsShadow() {
 // 0x8014FB60
 bool CharaTask::fn_8014FB60() {
     if (lbl_8087F610 != 0 && mArmsNo == 0) {
-        if (mTempArms != 0 && (mTempArms->VFunc01() || mTempArms != mMainArms)) {
+        if (mTempArms != 0 && (mTempArms->IsLoading() || mTempArms != mMainArms)) {
             return false;
         }
-        if (mTempSubArms != 0 && (mTempSubArms->VFunc01() || mTempSubArms != mSubArms)) {
+        if (mTempSubArms != 0 && (mTempSubArms->IsLoading() || mTempSubArms != mSubArms)) {
             return false;
         }
     }
@@ -5561,7 +5561,7 @@ void CharaTask::StartHitReaction(int hitId, const atn::Vector3& direction, const
                             }
                             break;
                         case 0x0E:
-                            if (!mControl || mControl->VFunc19() == 0) {
+                            if (!mControl || mControl->IsHitDone() == 0) {
                                 damage = false;
                             }
                             break;
@@ -6328,7 +6328,7 @@ void CharaTask::fn_80154488() {
         (mHideFlags & 3) == 3) {
         atn::Vector3 direction;
         if (mAIData.mUnkD0 != 0) {
-            direction = mAIData.mUnkD0->Slot19() - mPosition;
+            direction = mAIData.mUnkD0->GetCenterPosition() - mPosition;
         } else {
             direction = mAIData.mTarget->mPosition - mPosition;
         }
@@ -6767,12 +6767,12 @@ bool CharaTask::fn_80158BB4() {
     return true;
 }
 
-// Removed by the linker. Reconstructed from the weak ControlBase::VFunc06 at 0x80158C9C, which the compiler puts after its
-// first user, and from the member pointer at 0x8077B1E8, a test of mControl in front of that of 0x80158CA4. Modelled on
-// 0x80158CA4; the name and body are not proven.
-float CharaTask::GetControlVFunc06() {
+// Removed by the linker. Reconstructed from the weak ControlBase::GetHitEndFrame at 0x80158C9C, which the compiler puts
+// after its first user, and from the member pointer at 0x8077B1E8, a test of mControl in front of that of 0x80158CA4.
+// Modelled on 0x80158CA4; the name and body are not proven.
+float CharaTask::GetControlHitEndFrame() {
     if (mControl) {
-        return mControl->VFunc06();
+        return mControl->GetHitEndFrame();
     }
     return 0.0f;
 }
@@ -6780,7 +6780,7 @@ float CharaTask::GetControlVFunc06() {
 // 0x80158CA4
 int CharaTask::fn_80158CA4() {
     if (mControl) {
-        return mControl->VFunc07();
+        return mControl->IsHitFrame();
     }
     return 0;
 }
@@ -6788,7 +6788,7 @@ int CharaTask::fn_80158CA4() {
 // 0x80158D60
 int CharaTask::IsAttackingFrame() const {
     if (mControl) {
-        return mControl->VFunc08();
+        return mControl->IsAttackingFrame();
     }
     return 0;
 }
@@ -6796,7 +6796,7 @@ int CharaTask::IsAttackingFrame() const {
 // 0x80158E1C
 atn::Vector3 CharaTask::fn_80158E1C() {
     if (mControl) {
-        return mControl->VFunc04();
+        return mControl->GetDirection();
     }
     return atn::Vector3(0.0f, 0.0f, 1.0f);
 }
@@ -9086,13 +9086,13 @@ void CharaTask::UpdateSurrounded() {
         float distance = direction.GetSquareLength();
         float nextDistance = nextDirection.GetSquareLength();
         float range = rangeScale * (1.2f * chara->mAiParam->mBattleMoveRange);
-        float width = angleScale * chara->vfunc38();
+        float width = angleScale * chara->GetSurroundZocAngle();
         if (chara->mType != 2) {
             range *= 1.75f;
             width *= 1.2f;
         }
         float nextRange = rangeScale * (1.2f * next->mAiParam->mBattleMoveRange);
-        float nextWidth = angleScale * next->vfunc38();
+        float nextWidth = angleScale * next->GetSurroundZocAngle();
         if (chara->mType != 2) {
             nextRange *= 1.75f;
             nextWidth *= 1.2f;
@@ -9140,7 +9140,7 @@ float CharaTask::GetStickLength() {
 // 0x80178088
 atn::Vector3 CharaTask::fn_80178088() const {
     if (mCtrlMode == 6 && mControl) {
-        return mControl->VFunc03();
+        return mControl->GetPosition();
     }
     return mPosition;
 }
@@ -9159,7 +9159,7 @@ atn::Vector3 CharaTask::GetCapsuleCenter() const {
 void CharaTask::SetProgramControl(chr::ControlBase* control) {
     if (mCtrlMode == 6) {
         if (mControl) {
-            mControl->VFunc05();
+            mControl->Cancel();
         }
     }
     SetControlMode(6);
@@ -9678,7 +9678,7 @@ bool CharaTask::CanGuard() const {
 // 0x8017A160
 int CharaTask::fn_8017A160() {
     if (mCtrlMode == 6 && mControl) {
-        return mControl->VFunc11();
+        return mControl->GetHitEffectNo();
     }
     return 0;
 }
@@ -9686,7 +9686,7 @@ int CharaTask::fn_8017A160() {
 // 0x8017A228
 int CharaTask::fn_8017A228(int a) {
     if (mCtrlMode == 6 && mControl) {
-        return mControl->VFunc12(a);
+        return mControl->GetDamageMotionNo(a);
     }
     return -1;
 }
@@ -9719,7 +9719,7 @@ void CharaTask::SetCarriedChara(CharaTask* chara, int carry) {
 // 0x8017A450
 int CharaTask::fn_8017A450() {
     if (mControl) {
-        return mControl->VFunc10();
+        return mControl->GetHitIndex();
     }
     return 0;
 }

@@ -91,8 +91,8 @@ inline void WaitObject::UpdateCollision() {
     }
 }
 
-void WaitObject::Slot8() {
-    Slot9();
+void WaitObject::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -156,7 +156,7 @@ void WaitObject::Draw() {
     }
 }
 
-bool WaitObject::Slot5() {
+bool WaitObject::IsLoadingResource() {
     if (mModel.IsLoading()) {
         return true;
     }
@@ -171,7 +171,7 @@ bool WaitObject::Slot5() {
     return false;
 }
 
-void WaitObject::Slot6() {
+void WaitObject::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -304,7 +304,7 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
                 mStateParam[i].mColli->ClearFlags(1);
             }
         }
-        if (Slot21() && state.mColli != 0) {
+        if (IsDamageable() && state.mColli != 0) {
             state.mColli->SetFlags(1);
         }
         for (unsigned int i = 0; i < mTrigger.size(); i++) {
@@ -317,7 +317,7 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
             }
         }
     } else {
-        Slot9();
+        ClearCommands();
         atn::EffectManager::instance_->GroupClear(this, mState, 1);
         mState = param->mState;
         if (mColli) {
@@ -327,11 +327,11 @@ int WaitObject::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-int WaitObject::Slot15(GimmickDamageParam* param) {
+int WaitObject::Damaged(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (!Slot21()) {
+    if (!IsDamageable()) {
         return 0;
     }
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
@@ -426,7 +426,7 @@ bool WaitObject::IsCharaNear(CharaManager<T>* manager, const Trigger& row) const
     return false;
 }
 
-void WaitObject::Slot26(int state) {
+void WaitObject::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     if (mStateCommand != 0) {
@@ -434,7 +434,7 @@ void WaitObject::Slot26(int state) {
     }
 }
 
-bool WaitObject::Slot22() {
+bool WaitObject::IsActive() {
     if (GetState() == 0) {
         return false;
     }
@@ -447,8 +447,8 @@ bool WaitObject::Slot22() {
     return false;
 }
 
-bool WaitObject::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (Slot22() && arg == 0) {
+bool WaitObject::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+    if (IsActive() && arg == 0) {
         atn::Vector3 difference = mPosition - position;
         float squareDistance = difference.GetSquareLength();
         if (squareDistance > 0.0f) {
@@ -465,7 +465,7 @@ bool WaitObject::Slot16(const atn::Vector3& position, const atn::Vector3& direct
     return false;
 }
 
-void WaitObject::Slot17(CharaTask* chara) {
+void WaitObject::Operate(CharaTask* chara) {
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
         const Trigger& row = mTrigger[i];
         if (row.mState == mState && row.mType == Trigger::TYPE_TOUCH) {
@@ -475,7 +475,7 @@ void WaitObject::Slot17(CharaTask* chara) {
     }
 }
 
-const atn::ColliBase* WaitObject::Slot18() const {
+const atn::ColliBase* WaitObject::GetDamageColli() const {
     for (unsigned int i = 0; i < mTrigger.size(); i++) {
         const Trigger& row = mTrigger[i];
         if (row.mState == mState && row.mType == Trigger::TYPE_DAMAGE) {
@@ -488,27 +488,27 @@ const atn::ColliBase* WaitObject::Slot18() const {
     return 0;
 }
 
-atn::Vector3 WaitObject::Slot19() const {
-    const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(Slot18());
+atn::Vector3 WaitObject::GetCenterPosition() const {
+    const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(GetDamageColli());
     if (colli != 0) {
         return colli->GetCenter();
     }
     return atn::constant::VEC3_ZERO;
 }
 
-float WaitObject::Slot20() const {
-    const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(Slot18());
+float WaitObject::GetRadius() const {
+    const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(GetDamageColli());
     if (colli != 0) {
         return colli->GetRadius();
     }
     return 0.0f;
 }
 
-int WaitObject::Slot21() const {
-    return Slot20() > 0.0f;
+int WaitObject::IsDamageable() const {
+    return GetRadius() > 0.0f;
 }
 
-void WaitObject::Slot25(atn::MindowsFolder* folder) {
+void WaitObject::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);

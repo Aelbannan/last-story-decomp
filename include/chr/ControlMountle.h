@@ -13,9 +13,9 @@ class ControlMountle : public ControlBase {
 public:
     // 0x801C041C. The vector and the number are copied to mDirection and mSpeed.
     ControlMountle(CharaTask* owner, const atn::Vector3& direction, float moveSpeed);
-    virtual int VFunc01();  // slot 1, 0x801C074C
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C0C08
-    virtual void VFunc22();  // slot 22, 0x801C0C04
+    virtual int Execute();  // slot 1, 0x801C074C
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801C0C08
+    virtual void UpdateAttack();  // slot 22, 0x801C0C04, name descriptive
 
 protected:
     atn::Vector3 mDirection;      // +0x08
@@ -31,15 +31,15 @@ class ControlMountleQuadruped : public ControlMountle {
 public:
     // 0x801C0C70, moveSpeed is 2.5f at its only call. Replaces mRiseEndFrame, mMoveStartFrame and mMoveEndFrame with 5.0f, -1.0f and 26.0f.
     ControlMountleQuadruped(CharaTask* owner, const atn::Vector3& direction, float moveSpeed);
-    virtual void VFunc22();  // slot 22, 0x801C0D04
+    virtual void UpdateAttack();  // slot 22, 0x801C0D04
 };
 
 // Vtable 0x80781A08.
 class ControlGuardMountle : public ControlBase {
 public:
     ControlGuardMountle(CharaTask* owner, const atn::Vector3& position);  // 0x801C0D80
-    virtual int VFunc01();  // slot 1, 0x801C1084
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C1518
+    virtual int Execute();  // slot 1, 0x801C1084
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801C1518
 
 private:
     atn::Vector3 mDirection;      // +0x08
@@ -53,8 +53,8 @@ class ControlWallMountle : public ControlBase {
 public:
     ControlWallMountle(CharaTask* owner, const atn::Vector3& direction, const atn::Vector3& position,
                        int a);  // 0x801C1578
-    virtual int VFunc01();  // slot 1, 0x801C1B50
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C1DB4
+    virtual int Execute();  // slot 1, 0x801C1B50
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801C1DB4
 
 private:
     atn::Vector3 mDirection;      // +0x08, direction to the wall
@@ -68,9 +68,9 @@ private:
 class ControlJump : public ControlBase {
 public:
     ControlJump(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction);  // 0x801C1DCC
-    virtual int VFunc01();  // slot 1, 0x801C2870
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C2CC0
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801C2CA8
+    virtual int Execute();  // slot 1, 0x801C2870
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801C2CC0
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801C2CA8
 
 private:
     bool FindWall(atn::Vector3& move, const atn::Vector3& direction);  // looks for a wall to climb

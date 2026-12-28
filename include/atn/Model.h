@@ -51,8 +51,8 @@ public:
 
     Model(unsigned int attributes = 8, unsigned int motionNum = 32);
     virtual ~Model();        // slot 0, 0x800971D4
-    virtual int VFunc06();   // slot 6, 0x80097B74
-    virtual void VFunc07();  // slot 7, 0x800977F0
+    virtual int IsLoadingMotion();  // slot 6, 0x80097B74
+    virtual void CreateMotionBuffers();  // slot 7, 0x800977F0
     static void CreateSharedBuffers();  // inlined in the constructor, descriptive
     void CreateMotionDBHandles();  // inlined in 0x800977F0, descriptive
 

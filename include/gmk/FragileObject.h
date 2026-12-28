@@ -52,27 +52,27 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void ParseFileAfterLoad();
+    virtual void Start();
     virtual atn::Model* GetCurrentModel();
-    virtual void Slot13(atn::Scene* scene);
+    virtual void SetScene(atn::Scene* scene);
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual int Slot15(GimmickDamageParam* param);
-    virtual const atn::ColliBase* Slot18() const;
-    virtual atn::Vector3 Slot19() const;
-    virtual float Slot20() const;
-    virtual int Slot21() const;
-    virtual void Slot25(atn::MindowsFolder* folder);
-    virtual void Slot26(int state);
+    virtual int Damaged(GimmickDamageParam* param);
+    virtual const atn::ColliBase* GetDamageColli() const;
+    virtual atn::Vector3 GetCenterPosition() const;
+    virtual float GetRadius() const;
+    virtual int IsDamageable() const;
+    virtual void SetMindows(atn::MindowsFolder* folder);
+    virtual void SetGimmickState(int state);
 
     static FragileObject* SetTask(atn::Task* parent, int id, int no);  // 0x803F1BB4
 
 private:
     // Inlined in GetCurrentModel; the name is descriptive.
     bool IsBroken(int state) const { return 4 <= state && state <= 6; }
-    // Moves the collisions to the model. Inlined in Slot8 and LoopExecute; the name is descriptive.
+    // Moves the collisions to the model. Inlined in Start and LoopExecute; the name is descriptive.
     void UpdateCollision();
     // Change the materials and nodes for the current frame. Each is inlined twice in LoopExecute; the names are
     // descriptive.

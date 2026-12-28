@@ -20,13 +20,13 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void ParseFileAfterLoad();
+    virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool Slot22();
+    virtual bool IsActive();
 
     static SkeltonsMirror* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80414AC4
 

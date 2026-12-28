@@ -28,7 +28,7 @@ public:
 
     LoadSeTableTask(atn::Task* parent, const char* fileName, Callback callback)
         : atn::Task(parent), mFile(), mCallback(callback), mLoaded(0) {
-        mFile.VFunc01(fileName);
+        mFile.LoadRequest(fileName);
     }
 
     virtual bool Query() {

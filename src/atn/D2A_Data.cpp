@@ -78,7 +78,7 @@ D2A_Common* D2A_Data::AddPart(int type, int index) {
     }
 
     if (part != 0) {
-        part->Slot1();
+        part->AddVariables();
         mChildren.push_back(part);
     }
 
@@ -111,7 +111,7 @@ void D2A_Data::Draw() {
 
 int D2A_Data::fn_801EF9B4() {
     for (unsigned int i = 0; i < mChildren.size(); ++i) {
-        if (mChildren[i]->Slot5()) {
+        if (mChildren[i]->IsLoading()) {
             return 1;
         }
     }

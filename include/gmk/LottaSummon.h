@@ -23,14 +23,14 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void ParseFileAfterLoad();
+    virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool Slot22();
-    virtual void Slot25(atn::MindowsFolder* folder);
-    virtual void Slot26(int state);
+    virtual bool IsActive();
+    virtual void SetMindows(atn::MindowsFolder* folder);
+    virtual void SetGimmickState(int state);
 
     static LottaSummon* SetTask(atn::Task* parent, int id, int no);  // 0x8043A770
     static LottaSummon* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8043A850

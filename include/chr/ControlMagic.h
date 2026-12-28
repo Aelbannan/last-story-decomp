@@ -20,9 +20,9 @@ public:
     // The order of the float and the integer arguments is not proven.
     ControlChant(CharaTask* owner, CharaTask* target, const atn::Vector3& position, float range, int time);  // 0x801BC5B8
     virtual ~ControlChant();  // slot 0, 0x801BC904
-    virtual int VFunc01();  // slot 1, 0x801BC97C
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BDA9C
-    virtual void VFunc21() { mChantSound.Stop(5, 0); }  // slot 21, 0x801C038C
+    virtual int Execute();  // slot 1, 0x801BC97C
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801BDA9C
+    virtual void StopSound() { mChantSound.Stop(5, 0); }  // slot 21, 0x801C038C
 
     // Inlined in 0x80160170, names descriptive.
     void SetTarget(CharaTask* target) { mTarget = target; }
@@ -57,14 +57,14 @@ class ControlMagic : public ControlBase {
 public:
     float GetMagicHitFrame() const;  // frame of the motion at which the magic starts, inlined, descriptive
     ControlMagic(CharaTask* owner, CharaTask* target, const atn::Vector3& position, int atPosition, float b);  // 0x801BE10C
-    virtual int VFunc01();  // slot 1, 0x801BE630
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801BFF28
-    virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801C0280
-    virtual int VFunc08() const;  // slot 8, 0x801C0144
+    virtual int Execute();  // slot 1, 0x801BE630
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801BFF28
+    virtual atn::Vector3 GetDirection() const;  // slot 4, 0x801C0280
+    virtual int IsAttackingFrame() const;  // slot 8, 0x801C0144
     virtual int VFunc15() { return mMagicStarted && mMagicTime < 2.0f; }  // slot 15, 0x801C0360
     virtual int VFunc16() { return 0x41; }  // slot 16, 0x801C0358
     virtual atn::Vector3 VFunc17() const { return mTargetPosition; }  // slot 17, 0x801C0344
-    virtual bool VFunc18() const;  // slot 18, 0x801C01E0
+    virtual bool IsAboutToAttack() const;  // slot 18, 0x801C01E0
 
     bool IsMagicStarted() const { return mMagicStarted; }  // inlined at 0x8025B254
     void SetMagicStarted(bool a) { mMagicStarted = a; }  // inlined at 0x80258B3C

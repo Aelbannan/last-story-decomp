@@ -110,7 +110,7 @@ ControlCharge::ControlCharge(CharaTask* owner, int a, const atn::Vector3* positi
     }
 }
 
-int ControlCharge::VFunc01() {
+int ControlCharge::Execute() {
     atn::Model& model = *mOwner->GetModel();
     int result = 0;
     float rate = 1.0f;
@@ -230,7 +230,7 @@ int ControlCharge::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlCharge::VFunc02() const {
+boost::function<void()> ControlCharge::GetNextFunc() const {
     if (mCharged != 0) {
         const db::Skill* skill = mOwner->mSkill;
         if (skill->mType == 1) {
@@ -252,7 +252,7 @@ boost::function<void()> ControlCharge::VFunc02() const {
                            new (MEMORY_TAG_0, "", "", 0)
                                ControlHighJumpAttack(mOwner, mCursorPosition, mHasGoal == 0, 150.0f));
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
 ControlChargeAttackBase::ControlChargeAttackBase(CharaTask* owner, const atn::Vector3& position, float time, int a)
@@ -269,11 +269,11 @@ ControlChargeAttackBase::ControlChargeAttackBase(CharaTask* owner, const atn::Ve
     mOwner->SetRotation(atn::GetRotationFromDirection(direction));
 }
 
-atn::Vector3 ControlChargeAttackBase::VFunc04() const { return mGoalPosition; }
+atn::Vector3 ControlChargeAttackBase::GetDirection() const { return mGoalPosition; }
 
-int ControlChargeAttackBase::VFunc08() const { return mTimer < 10.0f; }
+int ControlChargeAttackBase::IsAttackingFrame() const { return mTimer < 10.0f; }
 
-int ControlChargeAttackBase::VFunc07() { return mHitDone != 0 && mTimer > -6.0f; }
+int ControlChargeAttackBase::IsHitFrame() { return mHitDone != 0 && mTimer > -6.0f; }
 
 void AdjustGoalPosition(CharaTask* owner, const atn::Vector3& start, atn::Vector3& goal) {
     atn::Vector3 direction(goal - start);
@@ -426,7 +426,7 @@ ControlChargeAttack::ControlChargeAttack(CharaTask* owner, const atn::Vector3& p
     }
 }
 
-int ControlChargeAttack::VFunc01() {
+int ControlChargeAttack::Execute() {
     atn::Model& model = *mOwner->GetModel();
     float step = atn::RenderConfig::instance_->mFrameSpeed;
     mTimer = mTimer - step;
@@ -497,7 +497,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(CharaTask* owner, const atn::Vector
     }
 }
 
-int ControlHighJumpAttack::VFunc01() {
+int ControlHighJumpAttack::Execute() {
     int result = 0;
     atn::Model& model = *mOwner->GetModel();
     float step = atn::RenderConfig::instance_->mFrameSpeed;
@@ -554,7 +554,7 @@ int ControlHighJumpAttack::VFunc01() {
     return result;
 }
 
-void ControlHighJumpAttack::VFunc05() {
+void ControlHighJumpAttack::Cancel() {
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->fn_801065E4(mOwner);
     }
@@ -613,7 +613,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(CharaTask* owner, const atn::
     }
 }
 
-int ControlQuarkSeirenAttack::VFunc01() {
+int ControlQuarkSeirenAttack::Execute() {
     CharaTask* owner = mOwner;
     int result = 0;
     atn::Model& model = *owner->GetModel();
@@ -650,16 +650,16 @@ int ControlQuarkSeirenAttack::VFunc01() {
     return result;
 }
 
-void ControlQuarkSeirenAttack::VFunc05() {}
+void ControlQuarkSeirenAttack::Cancel() {}
 
-boost::function<void()> ControlQuarkSeirenAttack::VFunc02() const {
+boost::function<void()> ControlQuarkSeirenAttack::GetNextFunc() const {
     if (mHitDone != 0) {
         if ((mOwner->GetPosition() - mGoalPosition).GetSquareLength() < 900.0f) {
             return boost::bind(&CharaTask::SetProgramControl, mOwner,
                                new (MEMORY_TAG_0, "", "", 0) ControlBackStep(mOwner, mStartPosition, 0));
         }
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
 ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
@@ -676,7 +676,7 @@ ControlZanTackle::ControlZanTackle(CharaTask* owner) : ControlBase(owner) {
     mHitId = BattleTask::instance_->GetHitId();
 }
 
-int ControlZanTackle::VFunc01() {
+int ControlZanTackle::Execute() {
     float move = 0.0f;
     atn::Model& model = *mOwner->GetModel();
     int result = 0;
@@ -706,6 +706,6 @@ int ControlZanTackle::VFunc01() {
     return result;
 }
 
-void ControlZanTackle::VFunc05() {}
+void ControlZanTackle::Cancel() {}
 
 }  // namespace chr

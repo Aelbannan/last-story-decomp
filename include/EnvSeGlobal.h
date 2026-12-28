@@ -12,8 +12,8 @@ public:
     virtual bool Query();                // slot 1 0x80362E84
     virtual void LoopExecute();          // slot 2 0x80362E88
     virtual void Draw();                 // slot 3 0x80362E8C
-    virtual void vfunc5(atn::Csv* csv);  // slot 5 0x80362E14, position
-    virtual bool vfunc6();               // slot 6 0x8036327C, always true
+    virtual void ParseParam(atn::Csv* csv);  // slot 5 0x80362E14, position
+    virtual bool IsHearable();           // slot 6 0x8036327C, always true
 
     static EnvSeGlobal* SetTask(atn::Task* parent, int index);  // 0x80362CC4, name descriptive
 };

@@ -9,7 +9,7 @@ class MotionChunk;
 
 class LH_Motion : public LoadHandle {
 public:
-    virtual void VFunc01(const char* name);
+    virtual void LoadRequest(const char* name);
 
     MotionChunk* fn_80476884() const;  // 0x80476884: content of the file, null until it is loaded
     unsigned int GetNameCrc() const;   // 0x804768B4

@@ -236,7 +236,7 @@ void Loader::LoopExecute() {
         while (it != mRequests.end()) {
             LoadCore* core = *it;
             if (core->GetState() == 2) {
-                core->VFunc01();
+                core->Setup();
             }
             bool waiting = IsWaiting(core);
             if (!waiting && (core->GetState() == 3 || core->GetState() == 4)) {
@@ -486,14 +486,14 @@ int Loader::ListFileSystem(FileList* list, const char* path, const char* extensi
 }
 
 // Removed by the linker. Reconstructed from the strings "wt" at 0x80755B0F and "%08x %s ref=%d %s pack=%d\n" after it and
-// from LoadCore::VFunc02 at 0x8046F5B4; the name and body are not proven.
+// from LoadCore::GetInfoText at 0x8046F5B4; the name and body are not proven.
 void Loader::OutputLog(const char* path) {
     FILE* file = fopen(path, "wt");
     if (file != 0) {
         for (unsigned int i = 0; i < mCores.size(); i++) {
             LoadCore* core = mCores[i];
             char info[0x100];
-            core->VFunc02(info);
+            core->GetInfoText(info);
             fprintf(file, "%08x %s ref=%d %s pack=%d\n", core->mNameCrc, core->mName, core->mRefCount, info,
                     core->mPack != 0);
         }

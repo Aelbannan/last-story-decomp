@@ -76,11 +76,11 @@ NewCampPartsGmk::NewCampPartsGmk(NewCampTask* parent) : NewCampPartsBase(parent)
 
 NewCampPartsGmk::~NewCampPartsGmk() {}
 
-int NewCampPartsGmk::VFunc17() {
+int NewCampPartsGmk::IsLoading() {
     return mEfps[0].IsLoading() != 0;
 }
 
-void NewCampPartsGmk::VFunc05(MapTask* map) {
+void NewCampPartsGmk::SetMap(MapTask* map) {
     for (MapPartsBase* mapParts = map->mParts; mapParts != 0; mapParts = mapParts->GetNext()) {
         if (mapParts->GetType() == 4) {
             MapPartsLocatorSet* set = static_cast<MapPartsLocatorSet*>(mapParts);
@@ -104,9 +104,9 @@ void NewCampPartsGmk::LoopExecute() {}
 
 void NewCampPartsGmk::Draw() {}
 
-void NewCampPartsGmk::VFunc07() {}
+void NewCampPartsGmk::Open() {}
 
-void NewCampPartsGmk::VFunc08() {
+void NewCampPartsGmk::Close() {
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
 }
 

@@ -79,7 +79,7 @@ Protector::~Protector() {
 }
 
 void Protector::LoadRequest(const char* name) {
-    mFile.VFunc01(name);
+    mFile.LoadRequest(name);
     mState = STATE_FILE;
 }
 
@@ -151,7 +151,7 @@ void Protector::LoadEditDatabase() {
                     break;
             }
             sprintf(path, "/database/cosedit/%s", name);
-            mDatabaseFile.VFunc01(path);
+            mDatabaseFile.LoadRequest(path);
         }
     } while (csv.NextLine());
 }

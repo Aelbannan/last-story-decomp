@@ -25,11 +25,12 @@ public:
     virtual ~IRenderLayer() {}
     // slot 1 0x800B320C: adds a check box to the "Layers" debug folder
     virtual void AddMindows(MindowsFolder* folder) { folder->AddBool(mName, &mEnabled, 0, 0); }
-    virtual void vfunc2(RenderNode* list) = 0;  // slot 2: called for every layer before the first one is drawn
-    virtual void vfunc3(RenderNode* list) = 0;  // slot 3: draws the list
-    virtual void vfunc4(RenderNode* list) {}    // slot 4 0x800B3208: second pass over the list
-    virtual void vfunc5() = 0;                  // slot 5: sets the render states up before slot 3
-    virtual void vfunc6() = 0;                  // slot 6: clean-up after slot 4
+    // The names of slots 2 to 6 are descriptive.
+    virtual void Prepare(RenderNode* list) = 0;  // slot 2: called for every layer before the first one is drawn
+    virtual void Render(RenderNode* list) = 0;  // slot 3: draws the list
+    virtual void RenderDeferred(RenderNode* list) {}  // slot 4 0x800B3208: second pass over the list
+    virtual void Begin() = 0;                   // slot 5: sets the render states up before slot 3
+    virtual void End() = 0;                     // slot 6: clean-up after slot 4
 
     // Inlined in 0x8049ED90, 0x804A1C4C and 0x804A1D2C; the names are descriptive.
     void SetEnabled(int enabled) { mEnabled = enabled; }

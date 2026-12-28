@@ -21,7 +21,7 @@
 
 inline MapPartsArea::MapPartsArea(atn::Task* parent, int type, const char* name)
     : MapPartsBase(parent, type), mUnk64(0), mNameCrc(atn::crc32(name)) {
-    mFile.VFunc01(name);
+    mFile.LoadRequest(name);
 }
 
 MapPartsArea* MapPartsArea::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {
@@ -365,7 +365,7 @@ void MapPartsArea::fn_80494354() {
     } while (csv.NextLine());
 }
 
-void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
+void MapPartsArea::SetMindows(atn::MindowsFolder* folder) {
     for (int i = 0; i < mAreas.size(); i++) {
         atn::MindowsFolder* areaFolder = folder->AddFolder(mAreas[i]->mName);
         areaFolder->AddFloat("Ambient R", &mAreas[i]->mScene.mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
@@ -395,7 +395,7 @@ void MapPartsArea::Slot5(atn::MindowsFolder* folder) {
             mAreas[i]->mScene.GetRain().AddParams(areaFolder->AddFolder("Rain"));
         }
         if (mAreas[i]->mRain != 0) {
-            mAreas[i]->mRain->Slot5(areaFolder);
+            mAreas[i]->mRain->SetMindows(areaFolder);
         }
         if (mAreas[i]->mScene.mHasHaze != 0) {
             mAreas[i]->mScene.GetHaze().AddParams(areaFolder->AddFolder("Haze"));
@@ -474,7 +474,7 @@ void MapPartsArea::Draw() {
     }
 }
 
-atn::AABB MapPartsArea::Slot7(atn::AABBTree* tree) {
+atn::AABB MapPartsArea::MakeBox(atn::AABBTree* tree) {
     atn::AABB box;
     box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
     box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);

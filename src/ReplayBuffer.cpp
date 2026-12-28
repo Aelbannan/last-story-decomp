@@ -427,7 +427,7 @@ inline void ReplayBuffer::PlayBullets(int frame) {
                 }
                 break;
             case ReplayBulletCommand::TYPE_END:
-                command.mBullet->vfunc1(1, 0);
+                command.mBullet->End(1, 0);
                 break;
             case ReplayBulletCommand::TYPE_FIRE_HOMING:
                 command.mBullet->PlayBulletEffect(command.mParam);
@@ -617,7 +617,7 @@ void ReplayBuffer::DrawFrame(int frame) {
     }
 }
 
-void ReplayBuffer::VFunc00(const atn::EffectManagerCallback::Param& param) {
+void ReplayBuffer::OnEffect(const atn::EffectManagerCallback::Param& param) {
     if (mIsDisable != 0) {
         return;
     }
@@ -728,7 +728,7 @@ void ReplayBuffer::StartReplay(int frame) {
                     }
                     break;
                 case ReplayBulletCommand::TYPE_END:
-                    command.mBullet->vfunc1(1, 0);
+                    command.mBullet->End(1, 0);
                     break;
                 case ReplayBulletCommand::TYPE_FIRE_HOMING:
                     command.mBullet->PlayBulletEffect(command.mParam);
@@ -779,7 +779,7 @@ void ReplayBuffer::EndReplay() {
                     }
                     break;
                 case ReplayBulletCommand::TYPE_END:
-                    command.mBullet->vfunc1(1, 0);
+                    command.mBullet->End(1, 0);
                     break;
                 case ReplayBulletCommand::TYPE_FIRE_HOMING:
                     command.mBullet->PlayBulletEffect(command.mParam);

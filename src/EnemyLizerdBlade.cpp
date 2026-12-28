@@ -29,7 +29,7 @@ EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, const gs::NpcSetPoint* poi
         path = name + 8;
         path = "/database/chara/special/" + path;
     }
-    mParamFile.VFunc01(path.c_str());
+    mParamFile.LoadRequest(path.c_str());
     mModel.LoadMotion(319, "na000_skd02_00.motion");
     mModel.LoadMotion(322, "na000_skd02a_01.motion");
     mModel.LoadMotion(323, "na000_skd02b_01.motion");

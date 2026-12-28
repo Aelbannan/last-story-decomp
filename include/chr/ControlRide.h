@@ -14,8 +14,8 @@ public:
     ControlRide(CharaTask* owner, CharaTask* target) : ControlBase(owner), mBeast(target), mStep(0) {
         mOwner->mCtrlModeSub = 0x79;
     }
-    virtual int VFunc01();  // slot 1, 0x801C6F90
-    virtual void VFunc05();  // slot 5, 0x801C702C
+    virtual int Execute();  // slot 1, 0x801C6F90
+    virtual void Cancel();  // slot 5, 0x801C702C
 
 private:
     CharaTask* mBeast;  // +0x08
@@ -26,9 +26,9 @@ private:
 class ControlRideBeast : public ControlBase {
 public:
     ControlRideBeast(CharaTask* owner, CharaTask* beast);  // 0x801C706C
-    virtual int VFunc01();  // slot 1, 0x801C71A8
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C7390
-    virtual void VFunc05();  // slot 5, 0x801C7350
+    virtual int Execute();  // slot 1, 0x801C71A8
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801C7390
+    virtual void Cancel();  // slot 5, 0x801C7350
 
 private:
     CharaTask* mRider;            // +0x08, the owner

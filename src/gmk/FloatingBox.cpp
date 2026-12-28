@@ -66,8 +66,8 @@ bool FloatingBox::Query() {
     return false;
 }
 
-void FloatingBox::Slot8() {
-    Slot9();
+void FloatingBox::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -82,7 +82,7 @@ void FloatingBox::Slot8() {
 
 void FloatingBox::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (PlayerManager::instance_ == 0) {
         return;
@@ -173,11 +173,11 @@ void FloatingBox::Draw() {
     }
 }
 
-bool FloatingBox::Slot5() {
+bool FloatingBox::IsLoadingResource() {
     return mModel.IsLoading() != 0;
 }
 
-void FloatingBox::Slot6() {
+void FloatingBox::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* token = csv.GetNextCell();
@@ -211,16 +211,16 @@ int FloatingBox::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void FloatingBox::Slot26(int state) {
+void FloatingBox::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-bool FloatingBox::Slot22() {
+bool FloatingBox::IsActive() {
     return mState == 2;
 }
 
-void FloatingBox::Slot25(atn::MindowsFolder* folder) {
+void FloatingBox::SetMindows(atn::MindowsFolder* folder) {
     static int sUnk8087F4E0 = 0;
     if (sUnk8087F4E0 != 0) {
         return;

@@ -24,12 +24,12 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot7();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFileAfterLoad();
+    virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool Slot22();
-    virtual void Slot25(atn::MindowsFolder* folder);
+    virtual bool IsActive();
+    virtual void SetMindows(atn::MindowsFolder* folder);
 
     static TodomeCountUp* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8042F0B4
 

@@ -17,8 +17,8 @@ class LoadCore {
 public:
     explicit LoadCore(const char* name);
     virtual ~LoadCore();
-    virtual void VFunc01();
-    virtual void VFunc02(char* dest) { sprintf(dest, "size=%d", mBufferSize); }
+    virtual void Setup();  // name descriptive
+    virtual void GetInfoText(char* dest) { sprintf(dest, "size=%d", mBufferSize); }  // name descriptive
 
     void AddRef();
     void Release();

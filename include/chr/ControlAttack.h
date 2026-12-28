@@ -22,15 +22,15 @@ class ControlAttackBase : public ControlBase {
 public:
     ControlAttackBase(CharaTask* owner, const atn::Vector3& direction)
         : ControlBase(owner), mHitTimes(0), mHitStarted(0), mDirection(direction) {}
-    virtual atn::Vector3 VFunc04() const { return mDirection; }  // slot 4, 0x8018EBB0
-    virtual float VFunc06();  // slot 6, 0x801897B4
-    virtual int VFunc07();  // slot 7, 0x80189634
-    virtual int VFunc08() const;  // slot 8, 0x8018982C
-    virtual int VFunc09();  // slot 9, 0x80189A14
-    virtual int VFunc10();  // slot 10, 0x801899B0
-    virtual int VFunc11();  // slot 11, 0x80189A30
-    virtual int VFunc12(int a);  // slot 12, 0x80189A8C
-    virtual float VFunc22() const;  // slot 22, 0x80189B28
+    virtual atn::Vector3 GetDirection() const { return mDirection; }  // slot 4, 0x8018EBB0
+    virtual float GetHitEndFrame();  // slot 6, 0x801897B4
+    virtual int IsHitFrame();  // slot 7, 0x80189634
+    virtual int IsAttackingFrame() const;  // slot 8, 0x8018982C
+    virtual int GetHitNum();  // slot 9, 0x80189A14
+    virtual int GetHitIndex();  // slot 10, 0x801899B0
+    virtual int GetHitEffectNo();  // slot 11, 0x80189A30
+    virtual int GetDamageMotionNo(int a);  // slot 12, 0x80189A8C
+    virtual float GetMotionSpeed() const;  // slot 22, 0x80189B28, name descriptive
 
 protected:
     const db::MotionAttack* GetHitTimes() const { return mHitTimes; }  // inlined in 0x801899B0, the name is descriptive
@@ -46,21 +46,21 @@ protected:
 class ControlAttack : public ControlAttackBase {
 public:
     ControlAttack(CharaTask* owner, const atn::Vector3& direction);  // 0x80189CB4
-    virtual int VFunc01();  // slot 1, 0x8018A4D0
+    virtual int Execute();  // slot 1, 0x8018A4D0
 };
 
 // Vtable 0x8077D480.
 class ControlAttackNext : public ControlAttackBase {
 public:
     ControlAttackNext(CharaTask* owner, const atn::Vector3& direction);  // 0x8018A8CC
-    virtual int VFunc01();  // slot 1, 0x8018B090
+    virtual int Execute();  // slot 1, 0x8018B090
 };
 
 // Vtable 0x8077D408.
 class ControlAttackSetup : public ControlBase {
 public:
     ControlAttackSetup(CharaTask* owner, int time);  // 0x8018B48C
-    virtual int VFunc01();  // slot 1, 0x8018B610
+    virtual int Execute();  // slot 1, 0x8018B610
 
     bool IsEnd() const { return mTimer <= 0.0f; }  // inlined at 0x802522D8, the name is descriptive
 
@@ -72,7 +72,7 @@ private:
 class ControlDashAttack : public ControlAttackBase {
 public:
     ControlDashAttack(CharaTask* owner, const atn::Vector3& target);  // 0x8018B6A0
-    virtual int VFunc01();  // slot 1, 0x8018B87C
+    virtual int Execute();  // slot 1, 0x8018B87C
 
 private:
     atn::Vector3 mTargetPosition;  // +0x1C, target position
@@ -83,8 +83,8 @@ private:
 class ControlJumpAttack : public ControlAttackBase {
 public:
     ControlJumpAttack(CharaTask* owner, const atn::Vector3& target, const atn::Vector3& move);  // 0x8018BB7C
-    virtual int VFunc01();  // slot 1, 0x8018BD74
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8018C084
+    virtual int Execute();  // slot 1, 0x8018BD74
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8018C084
 
 private:
     atn::Vector3 mUnk1C;          // +0x1C, target position
@@ -96,8 +96,8 @@ private:
 class ControlJumpAttack2 : public ControlAttackBase {
 public:
     ControlJumpAttack2(CharaTask* owner, const atn::Vector3& target, const atn::Vector3& move);  // 0x8018C0EC
-    virtual int VFunc01();  // slot 1, 0x8018C2E0
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x8018C650
+    virtual int Execute();  // slot 1, 0x8018C2E0
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x8018C650
 
 private:
     atn::Vector3 mUnk1C;          // +0x1C, target position
@@ -109,23 +109,23 @@ private:
 class ControlMultiAttack : public ControlAttackBase {
 public:
     ControlMultiAttack(CharaTask* owner, const atn::Vector3& direction);  // 0x8018C6B8
-    virtual int VFunc01();  // slot 1, 0x8018C84C
-    virtual void VFunc05();  // slot 5, 0x8018CADC
+    virtual int Execute();  // slot 1, 0x8018C84C
+    virtual void Cancel();  // slot 5, 0x8018CADC
 };
 
 // Vtable 0x8077D188.
 class ControlSideWallAttack : public ControlAttackBase {
 public:
     ControlSideWallAttack(CharaTask* owner, const atn::Vector3& direction);  // 0x8018CAEC
-    virtual int VFunc01();  // slot 1, 0x8018CC74
+    virtual int Execute();  // slot 1, 0x8018CC74
 };
 
 // Vtable 0x8077D108.
 class ControlGuardCounter : public ControlAttackBase {
 public:
     ControlGuardCounter(CharaTask* owner, const atn::Vector3& direction);  // 0x8018CEF8
-    virtual int VFunc01();  // slot 1, 0x8018D160
-    virtual void VFunc05();  // slot 5, 0x8018D49C
+    virtual int Execute();  // slot 1, 0x8018D160
+    virtual void Cancel();  // slot 5, 0x8018D49C
 
     void SetGuarded(int a) { mGuarded = a; }  // inlined in 0x80261948; the name is descriptive
 
@@ -137,8 +137,8 @@ private:
 class ControlHitBackBullet : public ControlAttackBase {
 public:
     ControlHitBackBullet(CharaTask* owner, const atn::Vector3& direction, HomingBullet* bullet);  // 0x8018D4AC
-    virtual int VFunc01();  // slot 1, 0x8018D840
-    virtual void VFunc05();  // slot 5, 0x8018DA70
+    virtual int Execute();  // slot 1, 0x8018D840
+    virtual void Cancel();  // slot 5, 0x8018DA70
 
 private:
     atn::static_vector<HomingBullet*, 8> mBullets;  // +0x1C, bullets to hit back
@@ -148,8 +148,8 @@ private:
 class ControlSwapAttack : public ControlAttackBase {
 public:
     ControlSwapAttack(CharaTask* owner, CharaTask* target);  // 0x8018DAE4
-    virtual int VFunc01();  // slot 1, 0x8018DD34
-    virtual void VFunc05();  // slot 5, 0x8018E434
+    virtual int Execute();  // slot 1, 0x8018DD34
+    virtual void Cancel();  // slot 5, 0x8018E434
 
 private:
     CharaTask* mTarget;               // +0x1C, target
@@ -163,8 +163,8 @@ class ControlAttackLastOne : public ControlAttackBase {
 public:
     ControlAttackLastOne(CharaTask* owner, const atn::Vector3& direction, CharaTask* target, int kind,
                          const db::Skill* skill);  // 0x8018E438
-    virtual int VFunc01();  // slot 1, 0x8018E5BC
-    virtual void VFunc05();  // slot 5, 0x8018EB70
+    virtual int Execute();  // slot 1, 0x8018E5BC
+    virtual void Cancel();  // slot 5, 0x8018EB70
 
 private:
     int mUnk1C;                   // +0x1C, hit id

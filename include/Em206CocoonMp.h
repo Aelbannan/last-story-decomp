@@ -33,12 +33,12 @@ public:
     virtual void UpdateDamageSphere();                    // slot 19 0x802BC240
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802BB368
     virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x802C0B60
-    virtual bool vfunc55();                               // slot 55 0x802C0B20
-    virtual void vfunc57();                               // slot 57 0x802BDFF8
-    virtual void vfunc61();                               // slot 61 0x802BB3B8
+    virtual bool IsAboutToAttack();                       // slot 55 0x802C0B20
+    virtual void ControlDead();                           // slot 57 0x802BDFF8
+    virtual void StartIdle();                             // slot 61 0x802BB3B8
     virtual void SetActionMode(int mode);                 // slot 62 0x802BB410
-    virtual void vfunc63();                               // slot 63 0x802BB92C
-    virtual void vfunc64();                               // slot 64 0x802BBCD8
+    virtual void UpdateActionMode();                      // slot 63 0x802BB92C
+    virtual void UpdateAction();                          // slot 64 0x802BBCD8
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802C07BC
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802C07F8
 

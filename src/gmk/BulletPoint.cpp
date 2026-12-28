@@ -36,10 +36,10 @@ bool BulletPoint::Query() {
     return false;
 }
 
-void BulletPoint::Slot8() {}
+void BulletPoint::Start() {}
 
 void BulletPoint::LoopExecute() {
-    if (!Slot22()) {
+    if (!IsActive()) {
         return;
     }
     mShootTimer++;
@@ -122,7 +122,7 @@ int BulletPoint::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool BulletPoint::Slot22() {
+bool BulletPoint::IsActive() {
     return mState == 2 && mPoint->mUnk7C != 0;
 }
 

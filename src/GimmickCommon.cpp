@@ -443,7 +443,7 @@ int GimmickCommon::CheckCommonState() {
         char name[256];
         sprintf(name, "/database/gimmick/gm%03d_%03d.gmk\0", mId / 1000, mId % 1000);
         mLoadState = 1;
-        mFile.VFunc01(name);
+        mFile.LoadRequest(name);
         isLoading = 1;
         break;
     }
@@ -453,7 +453,7 @@ int GimmickCommon::CheckCommonState() {
         }
         if (!isLoading) {
             if (mFile.GetState() == 3) {
-                Slot6();
+                ParseFile();
                 mMotionCommand.fn_803EF780(mFile.GetBuffer(), mFile.GetSize());
                 switch (mKind) {
                 case 1:
@@ -487,7 +487,7 @@ int GimmickCommon::CheckCommonState() {
         }
         // no break
     case 2:
-        if (Slot5()) {
+        if (IsLoadingResource()) {
             isLoading = 1;
         }
         if (mMotionCommand.fn_803F06B0()) {
@@ -497,10 +497,10 @@ int GimmickCommon::CheckCommonState() {
             isLoading = 1;
         }
         if (!isLoading) {
-            Slot7();
+            ParseFileAfterLoad();
             mLoadState = 3;
             if (GimmickManager::instance_ != 0 && Config::instance_->mEnableMindows != 0 && TownTask::instance_ == 0) {
-                Slot25(GimmickManager::instance_->GetMindowsFolder(mKind));
+                SetMindows(GimmickManager::instance_->GetMindowsFolder(mKind));
             }
             if (mStateCommand != 0) {
                 mStateCommand->SetTaskPause(0);
@@ -511,21 +511,21 @@ int GimmickCommon::CheckCommonState() {
     return isLoading;
 }
 
-bool GimmickCommon::Slot5() {
+bool GimmickCommon::IsLoadingResource() {
     return false;
 }
 
-void GimmickCommon::Slot9() {
+void GimmickCommon::ClearCommands() {
     mMotionCommand.fn_803F10AC(1);
     if (mStateCommand != 0) {
         mStateCommand->fn_803F1A38(1);
     }
 }
 
-void GimmickCommon::Slot6() {
+void GimmickCommon::ParseFile() {
 }
 
-void GimmickCommon::Slot7() {
+void GimmickCommon::ParseFileAfterLoad() {
 }
 
 void GimmickCommon::UpdateModelBase(atn::ModelBase& model, int calcMatrix) {
@@ -595,7 +595,7 @@ void GimmickCommon::RemoveFromList(GimmickCommon* gimmick) {
     }
 }
 
-void GimmickCommon::Slot25(atn::MindowsFolder* parent) {
+void GimmickCommon::SetMindows(atn::MindowsFolder* parent) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);
@@ -609,7 +609,7 @@ void GimmickCommon::Slot25(atn::MindowsFolder* parent) {
     mMotionCommand.fn_803F11F8(folder);
 }
 
-void GimmickCommon::Slot26(int state) {
+void GimmickCommon::SetGimmickState(int state) {
     mState = state;
     if (mStateCommand != 0) {
         mStateCommand->mUnk58 = 1;
@@ -656,8 +656,8 @@ void GimmickCommon::DrawName() {
     }
 }
 
-bool GimmickCommon::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (Slot22() && arg == 0) {
+bool GimmickCommon::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+    if (IsActive() && arg == 0) {
         atn::Vector3 difference = mPosition - position;
         if (difference.GetSquareLength() > 20.0f * 20.0f) {
             return false;
@@ -668,4 +668,4 @@ bool GimmickCommon::Slot16(const atn::Vector3& position, const atn::Vector3& dir
     return false;
 }
 
-void GimmickCommon::Slot17(CharaTask* chara) {}
+void GimmickCommon::Operate(CharaTask* chara) {}

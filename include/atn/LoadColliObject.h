@@ -14,7 +14,7 @@ class LoadColliObject : public LoadCore {
 public:
     explicit LoadColliObject(const char* name);  // only inlined, in Loader::Request
     virtual ~LoadColliObject();
-    virtual void VFunc01();
+    virtual void Setup();
 
 private:
     // 0x80472424: extends the bounding sphere by the nodes and their children

@@ -33,7 +33,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x8027E678
     virtual void UpdateDamageSphere();              // slot 19 0x8027E8EC
     virtual void StartGuarded(int a);               // slot 29 0x8027EA84
-    virtual void vfunc57();                         // slot 57 0x80280EF8
+    virtual void ControlDead();                     // slot 57 0x80280EF8
 
     void UpdateMove();                     // 0x8027EB14, name descriptive: moves
     void SelectAction();                   // 0x8027F504, name descriptive: chooses the next action

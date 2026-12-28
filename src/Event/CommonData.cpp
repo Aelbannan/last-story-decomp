@@ -127,7 +127,7 @@ int EffectData::check() const {
 
 void CameraData::load() {
     mCamera = new (MEMORY_TAG_4, "", "", 0) atn::LH_Xsca;
-    mCamera->VFunc01(GetName().c_str());
+    mCamera->LoadRequest(GetName().c_str());
 }
 
 void CameraData::release() {
@@ -144,7 +144,7 @@ int CameraData::check() const {
 
 void PoseData::load() {
     mPose = new (MEMORY_TAG_4, "", "", 0) atn::LH_Binary;
-    mPose->VFunc01(GetName().c_str());
+    mPose->LoadRequest(GetName().c_str());
 }
 
 void PoseData::release() {
@@ -203,7 +203,7 @@ bool MovieTask::Query() {
 void MovieTask::Draw() {
     if (mSubObj != 0) {
         if (mSubObj->mState != 0) {
-            mSubObj->VFunc08();
+            mSubObj->DrawRegister();
         }
     } else {
         char text[0x100];

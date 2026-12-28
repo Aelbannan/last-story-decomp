@@ -315,7 +315,7 @@ int Chain::ScriptTrigger(ScriptParam* param) {
     return 0;
 }
 
-void Chain::Slot13(atn::Scene* scene) {
+void Chain::SetScene(atn::Scene* scene) {
     mModel.SetScene(scene);
 }
 

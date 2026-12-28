@@ -50,7 +50,7 @@ void Cannon::LoopExecute() {
     Update(mModelCrush, 1);
     if (mState == 0) {
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
-        Slot8();
+        Start();
     } else if (mState == 2) {
         atn::EffectManager::instance_->GroupClear(this, 1, 1);
         ScriptParam param(3);
@@ -103,7 +103,7 @@ void Cannon::Draw() {
     }
 }
 
-bool Cannon::Slot5() {
+bool Cannon::IsLoadingResource() {
     bool isLoading = false;
     if (mModel.IsLoading() || mModelCrush.IsLoading()) {
         isLoading = true;
@@ -114,7 +114,7 @@ bool Cannon::Slot5() {
     return isLoading;
 }
 
-void Cannon::Slot6() {
+void Cannon::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -150,8 +150,8 @@ void Cannon::Slot6() {
     } while (csv.NextLine());
 }
 
-void Cannon::Slot8() {
-    Slot9();
+void Cannon::Start() {
+    ClearCommands();
     Update(mModel, 1);
     Update(mModelCrush, 1);
     ScriptParam param(1);
@@ -217,7 +217,7 @@ int Cannon::ScriptTrigger(ScriptParam* param) {
     return 1;
 }
 
-void Cannon::Slot26(int state) {
+void Cannon::SetGimmickState(int state) {
     ScriptParam param(4);
     switch (state) {
     case 0:
@@ -241,7 +241,7 @@ void Cannon::Slot26(int state) {
     }
 }
 
-void Cannon::Slot25(atn::MindowsFolder* folder) {
+void Cannon::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);

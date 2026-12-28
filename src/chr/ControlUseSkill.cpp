@@ -36,7 +36,7 @@ ControlUseSkill::ControlUseSkill(CharaTask* owner, const db::Skill* skill, Chara
     }
 }
 
-int ControlUseSkill::VFunc01() {
+int ControlUseSkill::Execute() {
     atn::Vector3 rotation;
     atn::Model& model = mOwner->mModel;
     int result = 0;

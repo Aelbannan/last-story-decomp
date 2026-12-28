@@ -10,7 +10,7 @@ class Material;
 
 class LH_Material : public LoadHandle {
 public:
-    virtual void VFunc01(const char* name);
+    virtual void LoadRequest(const char* name);
 
     // Members of LoadMaterial. The names are unknown.
     const std::vector<Material*>& fn_80474860() const;  // 0x80474860: the materials

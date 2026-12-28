@@ -23,7 +23,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x80270774
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802709E0
     virtual void StartGuarded(int a);               // slot 29 0x80271074
-    virtual void vfunc57();                         // slot 57 0x80271654
+    virtual void ControlDead();                     // slot 57 0x80271654
 
     void UpdateMove();                             // 0x80270B8C, name descriptive: moves the spider
     void UpdateNeedle();                           // 0x80271104, name descriptive: mode 10, needle

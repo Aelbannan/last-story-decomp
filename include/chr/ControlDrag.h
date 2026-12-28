@@ -10,22 +10,22 @@ namespace chr {
 class ControlDraggingStart : public ControlBase {
 public:
     ControlDraggingStart(CharaTask* owner, CharaTask* target);  // 0x801B2888
-    virtual int VFunc01();  // slot 1, 0x801B2934
+    virtual int Execute();  // slot 1, 0x801B2934
 };
 
 // Vtable 0x80780710.
 class ControlDraggedStart : public ControlBase {
 public:
     ControlDraggedStart(CharaTask* owner, CharaTask* target);  // 0x801B2984
-    virtual int VFunc01();  // slot 1, 0x801B2A30
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B2A80
+    virtual int Execute();  // slot 1, 0x801B2A30
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801B2A80
 };
 
 // Vtable 0x80780698.
 class ControlDragged : public ControlBase {
 public:
-    ControlDragged(CharaTask* owner);  // inlined in ControlDraggedStart::VFunc02
-    virtual int VFunc01();  // slot 1, 0x801B2E14
+    ControlDragged(CharaTask* owner);  // inlined in ControlDraggedStart::GetNextFunc
+    virtual int Execute();  // slot 1, 0x801B2E14
 };
 
 }  // namespace chr

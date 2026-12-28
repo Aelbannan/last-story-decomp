@@ -37,8 +37,8 @@ inline void Courtyard::SetColliMatrix() {
     colli->SetMatrix(mModel.mPose.mMtx);
 }
 
-void Courtyard::Slot8() {
-    Slot9();
+void Courtyard::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -53,7 +53,7 @@ void Courtyard::Slot8() {
 
 void Courtyard::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mState == 2) {
         ScriptParam param(3);
@@ -101,7 +101,7 @@ void Courtyard::Draw() {
     }
 }
 
-bool Courtyard::Slot5() {
+bool Courtyard::IsLoadingResource() {
     if (mModel.IsLoading()) {
         return true;
     }
@@ -111,7 +111,7 @@ bool Courtyard::Slot5() {
     return false;
 }
 
-void Courtyard::Slot6() {
+void Courtyard::ParseFile() {
     char name[256];
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
@@ -195,7 +195,7 @@ int Courtyard::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void Courtyard::Slot26(int state) {
+void Courtyard::SetGimmickState(int state) {
     switch (state) {
     case 1:
     case 5:

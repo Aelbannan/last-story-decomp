@@ -113,7 +113,7 @@ Em305Vampire::Em305Vampire(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mUc031Efp.LoadRequest("/effect/ef_uc031.efp");
     mUc007Efp.LoadRequest("/effect/ef_uc007.efp");
     mSk021aEfp.LoadRequest("/effect/ef_sk021a.efp");
@@ -265,11 +265,11 @@ void Em305Vampire::LoopExecute() {
                     UpdateMode15();
                     break;
                 case 2:
-                    vfunc57();
+                    ControlDead();
                     break;
                 default:
                     fn_802EABE4();
-                    vfunc69();
+                    SelectAction();
                     break;
             }
         }
@@ -416,7 +416,7 @@ void Em305Vampire::UpdateMove() {
     fn_8013CB68(distance, rotation, speed * mMoveSpeed, 1);
 }
 
-void Em305Vampire::vfunc69() {
+void Em305Vampire::SelectAction() {
     if (mWeakened == 0 && mTarget != 0) {
         if (mActionTimer < mNormalWaitTime) {
             return;
@@ -610,7 +610,7 @@ void Em305Vampire::UpdateMode15() {
     }
 }
 
-void Em305Vampire::vfunc57() {
+void Em305Vampire::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);

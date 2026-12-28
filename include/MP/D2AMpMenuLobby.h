@@ -29,8 +29,8 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Slot5();
-    virtual void Slot6();
+    virtual void OnOpen();  // name descriptive
+    virtual void OnClose();  // name descriptive
 
     void SetState(int state);  // 0x804BC628, name descriptive
     void EndPrevState();  // 0x804BD9B8, name descriptive

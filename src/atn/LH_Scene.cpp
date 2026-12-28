@@ -9,7 +9,7 @@ namespace atn {
 
 LoadScene::~LoadScene() {}
 
-void LoadScene::VFunc01() {
+void LoadScene::Setup() {
     if (mState == 2) {
         SetState(3);
         ChunkFile file;
@@ -65,7 +65,7 @@ void LoadScene::fn_804778DC(const SceneChunk* chunk) {
     }
 }
 
-void LH_Scene::VFunc01(const char* name) {
+void LH_Scene::LoadRequest(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadScene>(name, 1);
 }

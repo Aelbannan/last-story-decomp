@@ -19,9 +19,9 @@ Gun::Gun(int category, int number, int c, CharaTask* owner, int e) : Arms(catego
 
 Gun::~Gun() {}
 
-int Gun::VFunc01() {
+int Gun::IsLoading() {
     int result = 0;
-    if (Arms::VFunc01()) {
+    if (Arms::IsLoading()) {
         result = 1;
     }
     if (mUnk2A8 && mUnk2A8->IsLoading()) {
@@ -34,7 +34,7 @@ void Gun::VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skill
     db::GetSkill(skillId);
 }
 
-void Gun::VFunc03() {
+void Gun::DrawRegister() {
     if (mState != 3) {
         return;
     }
@@ -66,5 +66,5 @@ void Gun::VFunc03() {
         mUnk2A8->CalcMatrixStack(0, 0);
         mUnk2A8->DrawRegister();
     }
-    Arms::VFunc03();
+    Arms::DrawRegister();
 }

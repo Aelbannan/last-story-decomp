@@ -181,7 +181,7 @@ Em101LittleZesya::Em101LittleZesya(atn::Task* parent, const gs::NpcSetPoint* poi
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mParam->mFlags |= 0x1000;
     atn::MindowsFolder* folder = mMindows.CreateFolder("Em101LittleZesya");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
@@ -381,8 +381,8 @@ void Em101LittleZesya::UpdateAttack() {
     } else {
         ControlAction();
         if (BattleTask::instance_ != 0 && fn_80158CA4()) {
-            if (mControl && mControl->VFunc10() > mHitCount) {
-                mHitCount = mControl->VFunc10();
+            if (mControl && mControl->GetHitIndex() > mHitCount) {
+                mHitCount = mControl->GetHitIndex();
                 mRestHitNum = 1;
                 mHitId = BattleTask::instance_->GetHitId();
             }

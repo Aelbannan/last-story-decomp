@@ -22,11 +22,11 @@ Banana* Banana::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
 
 Banana::~Banana() {}
 
-bool Banana::Slot5() {
+bool Banana::IsLoadingResource() {
     return mModel.IsLoading() != 0;
 }
 
-void Banana::Slot6() {
+void Banana::ParseFile() {
     char name[256];
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
@@ -44,7 +44,7 @@ void Banana::Slot6() {
     } while (csv.NextLine());
 }
 
-void Banana::Slot7() {
+void Banana::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
@@ -60,7 +60,7 @@ bool Banana::Query() {
     return false;
 }
 
-void Banana::Slot8() {
+void Banana::Start() {
     mPosition = mPoint->mPosition;
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
 }
@@ -89,7 +89,7 @@ void Banana::LoopExecute() {
         if (mTimer > mPoint->mIntParams[0]) {
             mState = 2;
             mTimer = 0;
-            Banana::Slot8();
+            Banana::Start();
         }
         break;
     }
@@ -120,7 +120,7 @@ int Banana::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool Banana::Slot22() {
+bool Banana::IsActive() {
     bool result = false;
     if (mState == 2 && mPoint->mUnk7C != 0) {
         result = true;

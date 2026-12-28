@@ -58,10 +58,10 @@ public:
     virtual void UpdateDamageSphere();                    // slot 19 0x802DFF3C
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802E0100
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802E01A0
-    virtual atn::Vector3 vfunc48() {                      // slot 48 0x802E1D50
+    virtual atn::Vector3 GetTacViewPosition() const {           // slot 48 0x802E1D50
         return mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     }
-    virtual void vfunc57();                               // slot 57 0x802E1054
+    virtual void ControlDead();                           // slot 57 0x802E1054
     virtual float GetConditionEffScale() const { return 1.3f; }  // slot 34 0x802E1D48
     virtual atn::Vector3 GetConditionEffOffset() const {  // slot 35 0x802E1D30
         return atn::Vector3(0.0f, 50.0f, 0.0f);
@@ -72,10 +72,10 @@ public:
         }
         return mDamageSpheres[0].mPosition + atn::Vector3(0.0f, 15.0f, 0.0f);
     }
-    virtual void vfunc61();                               // slot 61 0x802DF398
+    virtual void StartIdle();                             // slot 61 0x802DF398
     virtual void SetActionMode(int mode);                 // slot 62 0x802DF428
-    virtual void vfunc63();                               // slot 63 0x802DF570
-    virtual void vfunc64();                               // slot 64 0x802DF968
+    virtual void UpdateActionMode();                      // slot 63 0x802DF570
+    virtual void UpdateAction();                          // slot 64 0x802DF968
     virtual void GetSyncState(SyncState* state);          // slot 66 0x802E1A88
     virtual void SetSyncState(const SyncState* state);    // slot 67 0x802E1ACC
 

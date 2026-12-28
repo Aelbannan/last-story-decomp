@@ -230,7 +230,7 @@ bool NewTitleTask::Query() {
             mTitleCursor->SetTaskPause(1);
             char param[0x100];
             sprintf(param, "database/title/title_param%02d.csv", mTitleNo);
-            mTitleParamFile.VFunc01(param);
+            mTitleParamFile.LoadRequest(param);
         }
     } else if (mQueryStep == 1) {
         if (IsChildTaskAllQueried() && !atn::SE::IsLoadingBank(0) && !mTitleParamFile.IsLoading() && !mLogoEfp.IsLoading() &&
@@ -321,7 +321,7 @@ bool NewTitleTask::Query() {
                 Unk2D0& change = mGimmicks[i];
                 GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mId, change.mNo);
                 if (gimmick != 0) {
-                    gimmick->Slot26(change.mTitleState);
+                    gimmick->SetGimmickState(change.mTitleState);
                 } else if (atn::ErrorMessage::instance_ != 0) {
                     char text[0x100];
                     sprintf(text, "error: not found change Gimmick[gm%d_%d_%d]\n", change.mId / 1000,
@@ -437,7 +437,7 @@ void NewTitleTask::SetState(int state) {
                 Unk2D0& change = mGimmicks[i];
                 GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(change.mId, change.mNo);
                 if (gimmick != 0) {
-                    gimmick->Slot26(change.mTitleState);
+                    gimmick->SetGimmickState(change.mTitleState);
                 }
             }
             break;

@@ -29,7 +29,7 @@ MiniMapTask* MiniMapTask::fn_804A7EA4(atn::Task* parent, const char* name) {
 
 MiniMapTask::MiniMapTask(atn::Task* parent, const char* name)
     : atn::Task(parent), mEnable(1), mModel(0xA00001, 0x20), mCameraLength(3000.0f), mDrawAll(0) {
-    mTable.VFunc01(name);
+    mTable.LoadRequest(name);
     mBaseMask.LoadRequest("common/mmap_base_mask.texture");
     mPointTexture.LoadRequest("common/mmap_circle01.texture");
     mPointMask.LoadRequest("common/mmap_circle01_mask.texture");
@@ -396,10 +396,10 @@ void MiniMapTask::fn_804AAFCC(CharaTask* chara) {
     }
 }
 
-void MiniMapTask::VFunc04(atn::RenderManager* pParam) {
+void MiniMapTask::Prerender(atn::RenderManager* pParam) {
     atn::Camera camera(pParam->GetCamera());
     pParam->SetCamera(mCamera);
-    mModel.VFunc04(pParam);
+    mModel.Prerender(pParam);
     pParam->SetCamera(camera);
 }
 
@@ -539,8 +539,8 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* manager) {
     atn::GraphicsDevice::Order()->SetProjectionMatrixPerspective(oldCamera.GetProjectionMtx());
 }
 
-int MiniMapTask::VFunc01() {
-    return mModel.VFunc01();
+int MiniMapTask::GetRenderType() {
+    return mModel.GetRenderType();
 }
 
 void MiniMapTask::VFunc05() {

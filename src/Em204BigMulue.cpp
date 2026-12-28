@@ -47,7 +47,7 @@ Em204BigMulue::Em204BigMulue(atn::Task* parent, const gs::NpcSetPoint* point)
     } else {
         sprintf(path, "/database/chara/special/db_em204_01_00.csv\0");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
     mSk002bEff.LoadRequest("/effect/ef_sk002b.eff");
     mSk008dEfp.LoadRequest("/effect/ef_sk008d.efp");
     mUc011Efp.LoadRequest("/effect/ef_uc011.efp");
@@ -101,7 +101,7 @@ bool Em204BigMulue::Query() {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
     }
-    vfunc61();
+    StartIdle();
     mExtraWaitFrame = 100;
     SetPartsColliEnable(0);
     mColliCapsule.ClearFlags(1);
@@ -172,10 +172,10 @@ void Em204BigMulue::LoopExecute() {
         GameTask::instance_->SetGlobalFlag(104, 1, 0);
     }
     if (!GetRemote() || !IsUnkD()) {
-        if (IsUnkD() && mActionMode != 6 && !vfunc60()) {
+        if (IsUnkD() && mActionMode != 6 && !CanFight()) {
             SetActionMode(6);
         }
-        vfunc63();
+        UpdateActionMode();
     }
     if (mStatus.mHP / mStatus.mBaseParam.mMaxHP <= 0.4f) {
         mUnk14D4 = 1;
@@ -224,7 +224,7 @@ void Em204BigMulue::Draw() {
     DrawRegister();
 }
 
-int Em204BigMulue::vfunc65(AttackInfo& info) {
+int Em204BigMulue::PreDamaged(AttackInfo& info) {
     info.mUnk10 = atn::constant::VEC3_ZERO;
     info.mUnk50 |= 0x10;
     if (mActionMode == 12 && mCollisionOnOff == 0) {
@@ -272,7 +272,7 @@ void Em204BigMulue::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em204BigMulue::vfunc61() {
+void Em204BigMulue::StartIdle() {
     SetControlMode(2);
     SetActionMode(6);
 }
@@ -321,10 +321,10 @@ void Em204BigMulue::UpdateCollision() {
 // Triggers the gimmicks of kind 1 that touch one of the damage spheres.
 void Em204BigMulue::BreakTouchedGimmicks() {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mKind != 1 || gimmick->Slot21() == 0) {
+        if (gimmick->mKind != 1 || gimmick->IsDamageable() == 0) {
             continue;
         }
-        const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
+        const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
         if (colli == 0) {
             continue;
         }
@@ -451,7 +451,7 @@ void Em204BigMulue::SetActionMode(int mode) {
     mNextActionState = 0;
 }
 
-void Em204BigMulue::vfunc63() {
+void Em204BigMulue::UpdateActionMode() {
     mAction.mTimer++;
     atn::Vector3 difference(0.0f, 0.0f, 0.0f);
     if (mAIData.mTarget != 0) {
@@ -462,10 +462,10 @@ void Em204BigMulue::vfunc63() {
     }
     switch (mActionMode) {
         case 6:
-            if (vfunc60()) {
+            if (CanFight()) {
                 SetActionMode(7);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 7:
             if (mAction.mUnk10_80) {
@@ -485,7 +485,7 @@ void Em204BigMulue::vfunc63() {
                     SetActionMode(8);
                 }
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 8:
             if (mAction.mUnk10_80) {
@@ -515,7 +515,7 @@ void Em204BigMulue::vfunc63() {
                     SetActionMode(7);
                 }
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 9:
         case 10:
@@ -527,32 +527,32 @@ void Em204BigMulue::vfunc63() {
                     mAfterWalkAction = 0;
                 }
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 11:
             if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 12:
             if (mAction.mUnk10_80) {
                 mUnk1554 = 1;
                 SetActionMode(13);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 13:
             if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 14:
             if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 2:
             fn_805A40BC();
@@ -566,7 +566,7 @@ void Em204BigMulue::vfunc63() {
     }
 }
 
-void Em204BigMulue::vfunc64() {
+void Em204BigMulue::UpdateAction() {
     float distance = 0.0f;
     float moveRate = 1.0f;
     atn::Vector3 rotation = mRotation;

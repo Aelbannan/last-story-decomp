@@ -54,7 +54,7 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const gs::NpcSetPoint* point)
     std::string path("/database/chara/motion/");
     path += table->mMotionName;
     atn::FileChangeExtension(path, "mchr");
-    mUnk14D4.VFunc01(path.c_str());
+    mUnk14D4.LoadRequest(path.c_str());
 }
 
 CopyRobotTask::~CopyRobotTask() {}

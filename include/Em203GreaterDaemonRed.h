@@ -42,12 +42,13 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80295988
     virtual void InitDamageSphere();                      // slot 18 0x80295BE4
     virtual void UpdateDamageSphere();                    // slot 19 0x80295DB8
-    virtual atn::Vector3 vfunc20();                       // slot 20 0x8029BDC8
+    virtual atn::Vector3 GetPopupDefaultPos();            // slot 20 0x8029BDC8
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x80296160
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x8029A564
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x8029A580
     // This one first: weak functions are written in reverse order at the end of the file.
-    virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48 0x8029CA84
+    // slot 48 0x8029CA84
+    virtual atn::Vector3 GetTacViewPosition() const { return mModel.GetNodeMatrix("neck")->GetTranslation(); }
     virtual float GetSpecialAttackLimit() { return 100.0f; }  // slot 26 0x8029CA7C
     virtual float GetConditionEffScale() const { return 4.0f; }  // slot 34 0x8029CA74
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x8029C728
@@ -56,9 +57,9 @@ public:
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8029C94C
     virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53 0x8029CA64
     virtual float GetKagenuiTargetRotate(const atn::Vector3& direction) const;  // slot 54 0x8029CA54
-    virtual bool vfunc55();                               // slot 55 0x8029C69C
-    virtual void vfunc57();                               // slot 57 0x80299EF8
-    virtual void vfunc60();                               // slot 60 0x802959EC, new
+    virtual bool IsAboutToAttack();                       // slot 55 0x8029C69C
+    virtual void ControlDead();                           // slot 57 0x80299EF8
+    virtual void UpdateBodyColli();                       // slot 60 0x802959EC, new, name descriptive
 
     // Methods, by address. Real names are not known.
     void TurnToTarget();                   // 0x802953C8, name descriptive: turns to the target, 3 degrees per frame

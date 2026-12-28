@@ -12,8 +12,8 @@ class LayerReflect : public Layer3D {
 public:
     LayerReflect();             // 0x800B68BC
     virtual ~LayerReflect();    // slot 0 0x800B6B90
-    virtual void vfunc5();      // slot 5 0x800B6994
-    virtual void vfunc6();      // slot 6 0x800B6A00
+    virtual void Begin();       // slot 5 0x800B6994
+    virtual void End();         // slot 6 0x800B6A00
 
     Texture& GetTexture() { return mTexture; }  // inlined in 0x8049D974, name descriptive
 

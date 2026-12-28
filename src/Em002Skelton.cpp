@@ -35,7 +35,7 @@ bool Em002Skelton::Query() {
     return result;
 }
 
-void Em002Skelton::vfunc56(AttackInfo& info) {
+void Em002Skelton::DamageReaction(AttackInfo& info) {
     if (info.mAttacker != 0 && strcmp(info.mAttacker->GetCharaIdName(), "ch3004_01") == 0) {
         atn::eff::nbEffGroup(0, 0);
         atn::EffectManager::instance_->PlayEfp(mCm009Efp, &mModel, 1.0f);

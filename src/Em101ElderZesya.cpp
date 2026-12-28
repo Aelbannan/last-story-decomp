@@ -130,7 +130,7 @@ Em101ElderZesya::Em101ElderZesya(atn::Task* parent, const gs::NpcSetPoint* point
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     atn::MindowsFolder* folder = mMindows.CreateFolder("Em101ElderZesya");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddInt("WaitFrame", &mWaitFrame, 0, 1000000, 1, 0, 0);

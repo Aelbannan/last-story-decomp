@@ -99,7 +99,7 @@ Em306GurgBeast::Em306GurgBeast(atn::Task* parent, const gs::NpcSetPoint* point)
     } else {
         sprintf(path, "/database/chara/special/db_em306_00_00.csv\0");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
 }
 
 Em306GurgBeast::~Em306GurgBeast() {}
@@ -134,7 +134,7 @@ bool Em306GurgBeast::Query() {
             mGimmick->SetTaskPause(0);
             mGimmick->FreezeTask();
         }
-        vfunc61();
+        StartIdle();
     }
     return result;
 }
@@ -165,7 +165,7 @@ void Em306GurgBeast::ReadParameter(const char* data, unsigned int size) {
 
 void Em306GurgBeast::LoopExecute() {
     if (!mRemote || !IsUnkD()) {
-        vfunc63();
+        UpdateActionMode();
     }
     if (mRider != 0) {
         // The rider plays the motions of the beast.
@@ -242,7 +242,7 @@ void Em306GurgBeast::Draw() {
     }
 }
 
-int Em306GurgBeast::vfunc65(AttackInfo& info) {
+int Em306GurgBeast::PreDamaged(AttackInfo& info) {
     info.mUnk10 *= 0.0f;
     if (mUnk1548) {
         // The rider is hit instead of the beast.
@@ -268,7 +268,7 @@ void Em306GurgBeast::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em306GurgBeast::vfunc61() {
+void Em306GurgBeast::StartIdle() {
     SetControlMode(2);
     SetActionMode(6);
 }
@@ -348,17 +348,17 @@ void Em306GurgBeast::SetActionMode(int mode) {
     }
 }
 
-void Em306GurgBeast::vfunc63() {
+void Em306GurgBeast::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsUnkD() && mActionMode != 6 && mTeam != 0 && !vfunc60() && mRidingPlayer == 0) {
+    if (IsUnkD() && mActionMode != 6 && mTeam != 0 && !CanFight() && mRidingPlayer == 0) {
         SetActionMode(6);
     }
     switch (mActionMode) {
     case 6:
-        if (vfunc60()) {
+        if (CanFight()) {
             SetActionMode(7);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 7:
         if (mAction.mUnk10_80) {
@@ -378,21 +378,21 @@ void Em306GurgBeast::vfunc63() {
                 SetActionMode(9);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 8:
     case 9:
         if (mAction.mUnk10_80) {
             SetActionMode(mActionMode == 8 ? ACTION_MODE_10 : ACTION_MODE_11);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 10:
     case 11:
         if (mAction.mUnk10_80) {
             SetActionMode(mAction.mUnk08);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 12:
     case 13:
@@ -407,7 +407,7 @@ void Em306GurgBeast::vfunc63() {
                 mHomePoint = 0;
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 2:
         if (mTeam == 1) {
@@ -443,7 +443,7 @@ void Em306GurgBeast::vfunc63() {
                 }
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 15:
         if (PlayerManager::instance_->GetCharaTop()->mModel.GetMotionFrame(0) > 31.0f) {
@@ -453,7 +453,7 @@ void Em306GurgBeast::vfunc63() {
     case 16:
         if (mRidingPlayer != 0) {
             if (mCtrlMode == 7) {
-                vfunc64();
+                UpdateAction();
                 break;
             }
             if (mRidingPlayer->IsUnkI()) {
@@ -549,7 +549,7 @@ void Em306GurgBeast::vfunc63() {
     }
 }
 
-void Em306GurgBeast::vfunc64() {
+void Em306GurgBeast::UpdateAction() {
     float speed = 0.0f;
     float speedRate = 1.0f;
     atn::Vector3 rotation(mRotation);

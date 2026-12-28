@@ -105,7 +105,7 @@ ControlChant::ControlChant(CharaTask* owner, CharaTask* target, const atn::Vecto
 
 ControlChant::~ControlChant() { mChantSound.Stop(5, 0); }
 
-int ControlChant::VFunc01() {
+int ControlChant::Execute() {
     CharaTask* owner = mOwner;
     atn::Model& model = owner->mModel;
     const db::Skill* skill;
@@ -278,7 +278,7 @@ int ControlChant::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlChant::VFunc02() const {
+boost::function<void()> ControlChant::GetNextFunc() const {
     if (mMagicNext) {
         return boost::bind(&CharaTask::StartMagic, mOwner, mUsePosition, mUnk48);
     }
@@ -387,7 +387,7 @@ inline float ControlMagic::GetMagicHitFrame() const {
     return 0.0f;
 }
 
-int ControlMagic::VFunc01() {
+int ControlMagic::Execute() {
     atn::Model& model = mOwner->mModel;
     const db::Skill* skill = mOwner->mSkill;
     int result = 0;
@@ -640,15 +640,15 @@ int ControlMagic::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlMagic::VFunc02() const {
+boost::function<void()> ControlMagic::GetNextFunc() const {
     if (mMagicEndNext) {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_1, "", "", 0) ControlMagicEnd(mOwner));
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
-int ControlMagic::VFunc08() const {
+int ControlMagic::IsAttackingFrame() const {
     int result = 0;
     if (mOwner->mSkill != 0) {
         float hitFrame = GetMagicHitFrame();
@@ -660,7 +660,7 @@ int ControlMagic::VFunc08() const {
     return result;
 }
 
-bool ControlMagic::VFunc18() const {
+bool ControlMagic::IsAboutToAttack() const {
     bool result = false;
     if (mOwner->mSkill != 0 && GetMagicHitFrame() - 20.0f <= mOwner->mModel.GetMotionFrame(0) && !mMagicStarted) {
         result = true;
@@ -668,7 +668,7 @@ bool ControlMagic::VFunc18() const {
     return result;
 }
 
-atn::Vector3 ControlMagic::VFunc04() const {
+atn::Vector3 ControlMagic::GetDirection() const {
     atn::Vector3 start(mOwner->GetPosition());
     start.y += 20.0f;
     atn::Vector3 direction(mTargetPosition - start);

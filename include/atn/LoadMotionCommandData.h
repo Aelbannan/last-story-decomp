@@ -10,7 +10,7 @@ class LoadMotionCommandData : public LoadCore {
 public:
     explicit LoadMotionCommandData(const char* name) : LoadCore(name), mCount(1), mCallback(0), mField64(0) {}
     virtual ~LoadMotionCommandData();
-    virtual void VFunc01();
+    virtual void Setup();
 
     unsigned int mCount;              // +0x5C
     MotionCommandCallback mCallback;  // +0x60

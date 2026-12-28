@@ -6,9 +6,9 @@ namespace atn {
 
 LayerPost3D::LayerPost3D() : Layer3D("3DPost", -1, -1, 1) {}
 
-void LayerPost3D::vfunc5() {
+void LayerPost3D::Begin() {
     RenderManager::instance_->CopyFrameBuffer(0);
-    Layer3D::vfunc5();
+    Layer3D::Begin();
 }
 
 }  // namespace atn

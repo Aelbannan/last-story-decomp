@@ -42,8 +42,8 @@ D2A_Texture::~D2A_Texture() {
     }
 }
 
-void D2A_Texture::Slot1() {
-    AddVariables();
+void D2A_Texture::AddVariables() {
+    AddParts();
     if (mData == 0) {
         return;
     }
@@ -618,7 +618,7 @@ void D2A_Texture::Draw() {
 
 void D2A_Texture::Slot2() {}
 
-int D2A_Texture::Slot5() {
+int D2A_Texture::IsLoading() {
     if (mTexture.IsLoading() != 0) {
         return 1;
     }

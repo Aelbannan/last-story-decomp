@@ -291,7 +291,7 @@ void BattleCharaTask::fn_800E2FE0() {
         if (mMainArms != 0) {
             fn_800E589C();
         } else if (mActionMode == 2) {
-            vfunc57();
+            ControlDead();
         } else {
             ControlAction();
         }
@@ -624,7 +624,7 @@ void BattleCharaTask::ControlButtons(GameTask* task) {
                             if (gimmick->mKind == 16) {
                                 StartSkill(200, 0, 0, &gimmick->mPosition, 0, 0);
                             } else {
-                                gimmick->Slot17(this);
+                                gimmick->Operate(this);
                             }
                             done = true;
                         }
@@ -893,8 +893,8 @@ void BattleCharaTask::fn_800E589C() {
         UpdateAttackSpeed();
         ControlAction();
         if (BattleTask::instance_ != 0 && fn_80158CA4() && mCtrlModeSub != 11) {
-            if (mControl && mControl->VFunc10() > mHitCount) {
-                mHitCount = mControl->VFunc10();
+            if (mControl && mControl->GetHitIndex() > mHitCount) {
+                mHitCount = mControl->GetHitIndex();
                 mRestHitNum = 1;
                 mHitId = BattleTask::instance_->GetHitId();
             }
@@ -916,7 +916,7 @@ void BattleCharaTask::fn_800E589C() {
         break;
     }
     case 2:
-        vfunc57();
+        ControlDead();
         break;
     case 3:
     case 4:
@@ -962,8 +962,8 @@ void BattleCharaTask::fn_800E62AC(GameTask* task, int a, int b) {
             start = true;
         } else if (mCtrlMode == 6 && (mCtrlModeSub == 4 || mCtrlModeSub == 2 || mCtrlModeSub == 97)) {
             if (mControl) {
-                mControl->VFunc05();
-                boost::function<void()> next = mControl->VFunc02();
+                mControl->Cancel();
+                boost::function<void()> next = mControl->GetNextFunc();
                 mControl.reset();
                 if (next) {
                     next();
@@ -1540,7 +1540,7 @@ void BattleCharaTask::DamagedSub(AttackInfo& info) {
             SetDead();
         }
     } else {
-        vfunc56(info);
+        DamageReaction(info);
     }
 }
 
@@ -2007,8 +2007,8 @@ void BattleCharaTask::ExecNextAction() {
         UpdateAttackSpeed();
         ControlAction();
         if (BattleTask::instance_ != 0 && fn_80158CA4()) {
-            if (mControl && mControl->VFunc10() > mHitCount) {
-                mHitCount = mControl->VFunc10();
+            if (mControl && mControl->GetHitIndex() > mHitCount) {
+                mHitCount = mControl->GetHitIndex();
                 mRestHitNum = 1;
                 mHitId = BattleTask::instance_->GetHitId();
             }
@@ -2046,7 +2046,7 @@ void BattleCharaTask::ExecNextAction() {
         if (lbl_8087F610 == 0) {
             vfunc58();
         } else if (mType == 3 && PlayerManager::instance_ != 0 && PlayerManager::instance_->GetCharaTop() == this) {
-            vfunc57();
+            ControlDead();
         } else {
             vfunc58();
         }
@@ -2060,7 +2060,7 @@ void BattleCharaTask::ExecNextAction() {
 }
 
 // 0x800EA9D4
-void BattleCharaTask::vfunc57() {
+void BattleCharaTask::ControlDead() {
     if (!fn_8015EB2C()) {
         ControlAction();
         mReviveTime = 0;
@@ -2165,7 +2165,7 @@ void BattleCharaTask::fn_800EAECC() {
 }
 
 // 0x800EAFD4
-void BattleCharaTask::vfunc56(AttackInfo& info) {
+void BattleCharaTask::DamageReaction(AttackInfo& info) {
     if (mRemote) {
         return;
     }
@@ -2226,7 +2226,7 @@ void BattleCharaTask::AttackAITarget(int skillId) {
         mPrevSkill = mSkill;
         mSkill = skill;
     } else if (mAIData.mUnkD0 != 0) {
-        position = mAIData.mUnkD0->Slot19();
+        position = mAIData.mUnkD0->GetCenterPosition();
         fn_801562A0(db::GetSkill(skillId), position, 0, 0.0f, 0, 0, 0);
     } else if (mAIData.mTarget != 0) {
         position = mAIData.mTarget->mPosition;
@@ -2255,7 +2255,7 @@ void BattleCharaTask::fn_800EB4AC() {
         look = direction;
         position = mMainArms->GetShotPosition();
         if (mAIData.mUnkD0 != 0) {
-            goal = mAIData.mUnkD0->Slot19();
+            goal = mAIData.mUnkD0->GetCenterPosition();
             direction = (goal - position).GetNormalize();
             look = direction;
         } else if (mAIData.mTarget != 0) {
@@ -2388,13 +2388,13 @@ void BattleCharaTask::LoadSceneMotions(int kind, int oldKind) {
             for (int i = 0; i < 570; i++) {
                 mModel.ReleaseMotion(i);
             }
-            mMotionSet.VFunc01("/database/chara/motion/na000_00_town.mchr");
+            mMotionSet.LoadRequest("/database/chara/motion/na000_00_town.mchr");
         } else {
             PlayerManager::instance_->GetCharaTop()->ChangeArms(0, 0, 0);
             for (int i = 0; i < 570; i++) {
                 mModel.ReleaseMotion(i);
             }
-            mMotionSet.VFunc01("/database/chara/motion/na000_00.mchr");
+            mMotionSet.LoadRequest("/database/chara/motion/na000_00.mchr");
         }
         ParseModelLod();
         mUnkAC = 2;
@@ -2517,8 +2517,8 @@ bool BattleCharaTask::GetMagicApplyPosRot(atn::Vector3& position, atn::Vector3& 
 }
 
 // 0x800EE4D8
-bool BattleCharaTask::vfunc55() {
-    if (mCtrlMode == 6 && mControl && mControl->VFunc18()) {
+bool BattleCharaTask::IsAboutToAttack() {
+    if (mCtrlMode == 6 && mControl && mControl->IsAboutToAttack()) {
         return true;
     }
     return false;

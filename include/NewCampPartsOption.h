@@ -125,16 +125,16 @@ public:
     virtual ~NewCampPartsOption();                     // slot 0, 0x805227D0
     virtual void LoopExecute();                        // slot 2, 0x805231F4
     virtual void Draw();                               // slot 3, 0x805233FC
-    virtual void VFunc05(MapTask* map);                // slot 5, 0x80522880
-    virtual void VFunc06();                            // slot 6, 0x80524824
-    virtual void VFunc07();                            // slot 7, 0x80524D54
-    virtual void VFunc08();                            // slot 8, 0x80524DA0
-    virtual void VFunc09();                            // slot 9, 0x80524E84
-    virtual void VFunc10();                            // slot 10, 0x80524E5C
-    virtual void VFunc13(int pause);                   // slot 13, 0x80524C00
-    virtual void VFunc14(atn::MindowsFolder* folder);  // slot 14, 0x80526138
-    virtual void VFunc16();                            // slot 16, 0x8052624C
-    virtual int VFunc17();                             // slot 17, 0x80522878
+    virtual void SetMap(MapTask* map);                 // slot 5, 0x80522880
+    virtual void SetupLayouts();                       // slot 6, 0x80524824
+    virtual void Open();                               // slot 7, 0x80524D54
+    virtual void Close();                              // slot 8, 0x80524DA0
+    virtual void ExecutePage();                        // slot 9, 0x80524E84
+    virtual void EnterPage();                          // slot 10, 0x80524E5C
+    virtual void SetLayoutVisible(int pause);          // slot 13, 0x80524C00
+    virtual void SetMindows(atn::MindowsFolder* folder);  // slot 14, 0x80526138
+    virtual void ResetFrameOn();                       // slot 16, 0x8052624C
+    virtual int IsLoading();                           // slot 17, 0x80522878
 
     void ReadCommandNames();                    // 0x8052293C, name descriptive: reads the names of the commands
     void ExchangeCommandNames();                // 0x80522DDC, name descriptive: exchanges the names of exchanged commands

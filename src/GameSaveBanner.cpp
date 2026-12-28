@@ -35,7 +35,7 @@ static const char* const sBannerListName = "/savebanner/savebanner_xx.u16";
 inline GameSaveBanner::GameSaveBanner(atn::Task* parent, GameSaveBackground* background)
     : atn::Task(parent), mUnk48(background), mUnk4C(0), mUnkC0(0) {
     mUnk148 = 0;
-    mUnk50.VFunc01(sBannerListName);
+    mUnk50.LoadRequest(sBannerListName);
 }
 
 GameSaveBanner* GameSaveBanner::SetTask(atn::Task* parent, GameSaveBackground* background) {
@@ -100,10 +100,10 @@ void GameSaveBanner::ReadBannerList() {
             mUnk104 = csv.GetNextCell();
         } else if (wcscmp(cell, L"Banner") == 0) {
             atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
-            mUnk58.VFunc01(name);
+            mUnk58.LoadRequest(name);
         } else if (wcscmp(cell, L"Icon") == 0) {
             atn::Font::Order()->ConvertSjis(name, csv.GetNextCell(), sizeof(name));
-            mUnk60[mUnkC0].VFunc01(name);
+            mUnk60[mUnkC0].LoadRequest(name);
             cell = csv.GetNextCell();
             if (wcscmp(cell, L"FAST") == 0) {
                 mUnkA0[mUnkC0] = ICON_SPEED_FAST;

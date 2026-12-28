@@ -13,7 +13,7 @@ namespace chr {
 class ControlDamage : public ControlBase {
 public:
     ControlDamage(CharaTask* owner, const atn::Vector3& direction, int motionNo);  // 0x801AC434
-    virtual int VFunc01();  // slot 1, 0x801ACA74
+    virtual int Execute();  // slot 1, 0x801ACA74
 
 private:
     atn::Vector3 mRotation;  // +0x08, rotation
@@ -24,7 +24,7 @@ private:
 class ControlGuard : public ControlBase {
 public:
     ControlGuard(CharaTask* owner, const atn::Vector3& direction, CharaTask* attacker, float speed);  // 0x801ACB38
-    virtual int VFunc01();  // slot 1, 0x801ACE88
+    virtual int Execute();  // slot 1, 0x801ACE88
 
 private:
     atn::Vector3 mRotation;  // +0x08, rotation
@@ -36,7 +36,7 @@ private:
 class ControlAvoid : public ControlBase {
 public:
     ControlAvoid(CharaTask* owner, const atn::Vector3& direction);  // 0x801ACF4C
-    virtual int VFunc01();  // slot 1, 0x801AD2B4
+    virtual int Execute();  // slot 1, 0x801AD2B4
 
 private:
     atn::Vector3 mRotation;  // +0x08, rotation
@@ -46,9 +46,9 @@ private:
 class ControlKnockdown : public ControlBase {
 public:
     ControlKnockdown(CharaTask* owner, const atn::Vector3& direction, int motionNo, int b);  // 0x801AD34C
-    virtual int VFunc01();  // slot 1, 0x801ADC14
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AE4E8
-    virtual void VFunc05();  // slot 5, 0x801AE6D4
+    virtual int Execute();  // slot 1, 0x801ADC14
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AE4E8
+    virtual void Cancel();  // slot 5, 0x801AE6D4
     
     int IsEnd() const;  // 0x801AE41C, not virtual, called by 0x8015EB2C
     void SetNextFunction(const boost::function<void()>& function) { mNextFunction = function; }  // inlined at 0x80353908
@@ -68,17 +68,17 @@ private:
 class ControlGetUp : public ControlBase {
 public:
     ControlGetUp(CharaTask* owner);  // 0x801AE77C
-    virtual int VFunc01();  // slot 1, 0x801AE8C8
+    virtual int Execute();  // slot 1, 0x801AE8C8
 };
 
 // Vtable 0x8077FE28.
 class ControlRevival : public ControlBase {
 public:
     ControlRevival(CharaTask* owner, int time);  // 0x801AE978
-    virtual int VFunc01();  // slot 1, 0x801AE9A4
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AEA04
-    virtual void VFunc05();  // slot 5, 0x801AEF40
-    virtual void VFunc14();  // slot 14, 0x801AEF54
+    virtual int Execute();  // slot 1, 0x801AE9A4
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AEA04
+    virtual void Cancel();   // slot 5, 0x801AEF40
+    virtual void UpdateMotionCallback();  // slot 14, 0x801AEF54
 
 private:
     int mTimer;  // +0x08, timer
@@ -88,9 +88,9 @@ private:
 class ControlRevivalSkelton : public ControlBase {
 public:
     ControlRevivalSkelton(CharaTask* owner, int time);  // 0x801AEF7C
-    virtual int VFunc01();  // slot 1, 0x801AF020
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801AF084
-    virtual void VFunc05();  // slot 5, 0x801AF250
+    virtual int Execute();  // slot 1, 0x801AF020
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801AF084
+    virtual void Cancel();  // slot 5, 0x801AF250
 
 private:
     int mUnk08;  // +0x08, timer
@@ -100,7 +100,7 @@ private:
 class ControlFallDead : public ControlBase {
 public:
     ControlFallDead(CharaTask* owner, const atn::Vector3& newRotation);  // 0x801AF264
-    virtual int VFunc01();  // slot 1, 0x801AF484
+    virtual int Execute();  // slot 1, 0x801AF484
     
     int IsEnd() const;  // 0x801AF81C, not virtual, called by 0x8015EB2C
 
@@ -115,7 +115,7 @@ private:
 class ControlGuarded : public ControlBase {
 public:
     ControlGuarded(CharaTask* owner, int a);  // 0x801AF888
-    virtual int VFunc01();  // slot 1, 0x801AF97C
+    virtual int Execute();  // slot 1, 0x801AF97C
 
 private:
     int mUnk08;  // +0x08
@@ -125,8 +125,8 @@ private:
 class ControlDamageLastOne : public ControlBase {
 public:
     ControlDamageLastOne(CharaTask* owner, const atn::Vector3& direction, int type);  // 0x801AFAC0
-    virtual int VFunc01();  // slot 1, 0x801AFF1C
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B0300
+    virtual int Execute();  // slot 1, 0x801AFF1C
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801B0300
     
     int IsEnd() const;  // 0x801B0260, not virtual, called by 0x8015EB2C
 

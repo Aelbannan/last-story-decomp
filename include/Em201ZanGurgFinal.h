@@ -42,7 +42,7 @@ public:
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x80267B88
     virtual void PlayModelEfp();                          // slot 36 0x80267CB4
     virtual void StopModelEfp(unsigned int stop);         // slot 37 0x80267E7C
-    virtual bool vfunc55();                               // slot 55 0x8026FBD4
+    virtual bool IsAboutToAttack();                       // slot 55 0x8026FBD4
 
     void ReadParameter();                   // 0x8026580C, name descriptive: reads the parameter file
     void SelectTarget();                    // 0x80266FC4, name descriptive: chooses the target

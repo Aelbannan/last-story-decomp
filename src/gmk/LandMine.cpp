@@ -24,7 +24,7 @@ LandMine* LandMine::SetTask(atn::Task* parent, const gs::GimmickPoint* point) {
 
 LandMine::~LandMine() {}
 
-bool LandMine::Slot5() {
+bool LandMine::IsLoadingResource() {
     if (mModel.IsLoading()) {
         return true;
     }
@@ -34,7 +34,7 @@ bool LandMine::Slot5() {
     return false;
 }
 
-void LandMine::Slot6() {
+void LandMine::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
@@ -63,7 +63,7 @@ bool LandMine::Query() {
     return false;
 }
 
-void LandMine::Slot8() {
+void LandMine::Start() {
     mPosition = mPoint->mPosition;
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
     mTriggerRadius = mPoint->mFloatParams[0];
@@ -93,7 +93,7 @@ void LandMine::LoopExecute() {
                 GimmickDamageParam param;
                 memset(&param, 0, sizeof(param));
                 param.mDamage = 3;
-                Slot15(&param);
+                Damaged(&param);
                 break;
             }
         }
@@ -147,7 +147,7 @@ int LandMine::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-int LandMine::Slot15(GimmickDamageParam* param) {
+int LandMine::Damaged(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
@@ -167,7 +167,7 @@ int LandMine::Slot15(GimmickDamageParam* param) {
     return 0;
 }
 
-bool LandMine::Slot22() {
+bool LandMine::IsActive() {
     bool result = false;
     if (mState == 2 && mPoint->mUnk7C != 0) {
         result = true;
@@ -175,7 +175,7 @@ bool LandMine::Slot22() {
     return result;
 }
 
-atn::Vector3 LandMine::Slot19() const {
+atn::Vector3 LandMine::GetCenterPosition() const {
     return mColli.GetCenter();
 }
 

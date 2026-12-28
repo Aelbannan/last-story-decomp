@@ -10,7 +10,7 @@ public:
     Sword(int category, int number, int c, CharaTask* owner, int e);  // 0x805A6A84
 
     virtual ~Sword();        // slot 0, 0x805A6AC0
-    virtual int VFunc01();   // slot 1, 0x805A6B18
+    virtual int IsLoading();  // slot 1, 0x805A6B18
     virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x805A6B54
 };
 

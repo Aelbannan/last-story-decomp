@@ -65,7 +65,7 @@ bool Fireworks::Query() {
     return true;
 }
 
-void Fireworks::Slot8() {
+void Fireworks::Start() {
     atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLight);
     atn::Scene* scene = atn::RenderManager::instance_->GetMainScene();
     scene->mCloudTargets = -1;
@@ -76,7 +76,7 @@ void Fireworks::Slot8() {
 
 void Fireworks::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     MapManager::instance_->ForEachArea(fn_8041CD24, &mLight);
 
@@ -155,7 +155,7 @@ void Fireworks::Draw() {
     }
 }
 
-bool Fireworks::Slot5() {
+bool Fireworks::IsLoadingResource() {
     for (int i = 0; i < 6; i++) {
         if (mEfp[i].IsLoading()) {
             return true;
@@ -164,7 +164,7 @@ bool Fireworks::Slot5() {
     return false;
 }
 
-void Fireworks::Slot6() {
+void Fireworks::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char buf[256];
     do {
@@ -207,7 +207,7 @@ int Fireworks::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    Slot26(param->mState);
+    SetGimmickState(param->mState);
     mExplodeTimer = 1;
     return mState;
 }

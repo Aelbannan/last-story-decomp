@@ -36,7 +36,7 @@ public:
     virtual void StartAppearEnd(int a, float b);          // slot 31 0x802CEF0C
     virtual void PlayModelEfp();                          // slot 36 0x802CE638
     virtual void StopModelEfp(unsigned int stop);         // slot 37 0x802CE808
-    virtual void vfunc57();                               // slot 57 0x802CF9AC, called by action 2: dead
+    virtual void ControlDead();                           // slot 57 0x802CF9AC, called by action 2: dead
 
     void UpdateMove();   // 0x802CF054, name descriptive: moves
     void SelectAttack();  // 0x802CF3AC, name descriptive: chooses the next attack

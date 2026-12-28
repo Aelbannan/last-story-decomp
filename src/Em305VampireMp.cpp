@@ -40,7 +40,7 @@ Em305VampireMp::Em305VampireMp(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mUc031Efp.LoadRequest("/effect/ef_uc031.efp");
     mUc007Efp.LoadRequest("/effect/ef_uc007.efp");
     mSk021aEfp.LoadRequest("/effect/ef_sk021a.efp");
@@ -131,7 +131,7 @@ bool Em305VampireMp::Query() {
 void Em305VampireMp::LoopExecute() {
     mTarget = mAIData.mTarget;
     if (!mRemote || !IsUnkD()) {
-        if (IsUnkD() && mActionMode != 0 && !vfunc60()) {
+        if (IsUnkD() && mActionMode != 0 && !CanFight()) {
             SetActionMode(0);
         }
         if (mSlowTimer > 0) {
@@ -157,7 +157,7 @@ void Em305VampireMp::LoopExecute() {
         if (mSlowTimer > 0) {
             mWeakenSpeedRate *= 0.3f;
         }
-        vfunc63();
+        UpdateActionMode();
     }
     if (mWeakenType == 0) {
         GameUI::instance_->AddBarrierCount(this, mSilverArrowCount - mSilverArrowHitCount, mSilverArrowCount, 0);
@@ -184,11 +184,11 @@ void Em305VampireMp::LoopExecute() {
     Update();
 }
 
-void Em305VampireMp::vfunc61() {
+void Em305VampireMp::StartIdle() {
     StartMode0();
 }
 
-void Em305VampireMp::vfunc63() {
+void Em305VampireMp::UpdateActionMode() {
     if (mWeakenTimer > 0 && mActionMode != 15) {
         mWeakenTimer--;
     }
@@ -234,11 +234,11 @@ void Em305VampireMp::vfunc63() {
                 UpdateMode15();
                 break;
             case 2:
-                vfunc57();
+                ControlDead();
                 break;
             default:
                 fn_802EABE4();
-                vfunc69();
+                SelectAction();
                 break;
         }
     }
@@ -271,7 +271,7 @@ void Em305VampireMp::SetActionMode(int mode) {
             default:
                 StartMode0();
                 if (mCtrlMode != 6) {
-                    vfunc69();
+                    SelectAction();
                 }
                 break;
         }
@@ -382,7 +382,7 @@ void Em305VampireMp::SetSyncState(const SyncState* state) {
     mActionState = vampireState->mVampireActionState;
 }
 
-void Em305VampireMp::vfunc69() {
+void Em305VampireMp::SelectAction() {
     if (mWeakened == 0 && mTarget != 0) {
         if (mActionTimer < mNormalWaitTime) {
             return;

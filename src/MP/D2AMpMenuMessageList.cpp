@@ -86,22 +86,22 @@ void D2AMpMenuMessageList::SetState(int state) {
         }
         switch (mState) {
         case STATE_START:
-            Slot5();
+            OnOpen();
             atn::D2A_Task::Play(mBase, 1.0f, 0);
             ShowButtonHelp(1);
             mScrollTimer = 0.0f;
             break;
         case STATE_CLOSE:
-            Slot6();
+            OnClose();
             break;
         }
     }
 }
 
-void D2AMpMenuMessageList::Slot5() {
+void D2AMpMenuMessageList::OnOpen() {
 }
 
-void D2AMpMenuMessageList::Slot6() {
+void D2AMpMenuMessageList::OnClose() {
 }
 
 void D2AMpMenuMessageList::ShowButtonHelp(int enable) {

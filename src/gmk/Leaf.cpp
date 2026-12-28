@@ -138,7 +138,7 @@ void Leaf::InitPieces() {
     mLeafState = 1;
 }
 
-void Leaf::Slot6() {
+void Leaf::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char modelName[256];
     memset(modelName, 0, sizeof(modelName));
@@ -319,7 +319,7 @@ void Leaf::fn_80402764() {
     UpdateWind();
 }
 
-void Leaf::Slot25(atn::MindowsFolder* folder) {
+void Leaf::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
@@ -336,7 +336,7 @@ void Leaf::Slot25(atn::MindowsFolder* folder) {
     child->AddFloat("size", &mSize, 0.1f, 9999.0f, 0.1f, 0, 0);
 }
 
-float Leaf::Slot20() const {
+float Leaf::GetRadius() const {
     return mSize;
 }
 

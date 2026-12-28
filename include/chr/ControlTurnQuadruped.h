@@ -12,7 +12,7 @@ namespace chr {
 class ControlTurnQuadruped : public ControlBase {
 public:
     ControlTurnQuadruped(CharaTask* owner, float angle);  // 0x801C8F10
-    virtual int VFunc01();  // slot 1, 0x801C900C
+    virtual int Execute();  // slot 1, 0x801C900C
 
 private:
     float mAngle;                 // +0x08

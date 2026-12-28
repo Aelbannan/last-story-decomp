@@ -52,7 +52,7 @@ bool MotionObject::Query() {
     return false;
 }
 
-void MotionObject::Slot8() {
+void MotionObject::Start() {
     ScriptParam param;
     if (mLocData > 0) {
         param.mState = mLocData;
@@ -60,7 +60,7 @@ void MotionObject::Slot8() {
         param.mState = mInitState >= 0 ? mInitState : mLocData;
     }
     ScriptTrigger(&param);
-    Slot9();
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -213,7 +213,7 @@ void MotionObject::Draw() {
     }
 }
 
-bool MotionObject::Slot5() {
+bool MotionObject::IsLoadingResource() {
     for (int i = 0; i < 8; i++) {
         if (mModels[i].IsLoading()) {
             return true;
@@ -228,7 +228,7 @@ bool MotionObject::Slot5() {
     return false;
 }
 
-void MotionObject::Slot6() {
+void MotionObject::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int state = 0;
     int alphaNum = 0;
@@ -322,7 +322,7 @@ void MotionObject::Slot6() {
     }
 }
 
-void MotionObject::Slot7() {
+void MotionObject::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int state = 0;
     int alphaIdx = 0;
@@ -367,7 +367,7 @@ int MotionObject::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-int MotionObject::Slot15(GimmickDamageParam* param) {
+int MotionObject::Damaged(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
@@ -393,7 +393,7 @@ int MotionObject::Slot15(GimmickDamageParam* param) {
     return 0;
 }
 
-void MotionObject::Slot26(int state) {
+void MotionObject::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     atn::Model* model = GetCurrentModel();
@@ -411,11 +411,11 @@ void MotionObject::Slot26(int state) {
     }
 }
 
-bool MotionObject::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+bool MotionObject::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
     return false;
 }
 
-void MotionObject::Slot17(CharaTask* chara) {
+void MotionObject::Operate(CharaTask* chara) {
     if (mPlayerAction[mState].mIsValid != 0) {
         atn::Vector3 pos = mPlayerAction[mState].mOffset;
         pos.Transform(mModels[mState].mPose.mMtx);
@@ -427,23 +427,23 @@ void MotionObject::Slot17(CharaTask* chara) {
     }
 }
 
-int MotionObject::Slot21() const {
+int MotionObject::IsDamageable() const {
     return mCollisions[mState].mColli != 0;
 }
 
-float MotionObject::Slot20() const {
-    if (Slot21()) {
+float MotionObject::GetRadius() const {
+    if (IsDamageable()) {
         return mCollisions[mState].mColli->mColli.GetRadius();
     }
     return 0.0f;
 }
 
-atn::Vector3 MotionObject::Slot19() const {
-    return Slot21() ? mCollisions[mState].mColli->mColli.GetCenter() : mPosition;
+atn::Vector3 MotionObject::GetCenterPosition() const {
+    return IsDamageable() ? mCollisions[mState].mColli->mColli.GetCenter() : mPosition;
 }
 
-const atn::ColliBase* MotionObject::Slot18() const {
-    if (Slot21()) {
+const atn::ColliBase* MotionObject::GetDamageColli() const {
+    if (IsDamageable()) {
         return &mCollisions[mState].mColli->mColli;
     }
     return 0;

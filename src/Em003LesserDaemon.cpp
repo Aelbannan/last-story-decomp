@@ -189,7 +189,7 @@ Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, const gs::NpcSetPoint* p
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mCm007Efp.LoadRequest("/effect/ef_cm007.efp");
     mSk047aEfp.LoadRequest("/data/effect/ef_sk047a.efp");
     mSk047bEfp.LoadRequest("/data/effect/ef_sk047b.efp");
@@ -452,7 +452,7 @@ void Em003LesserDaemon::LoopExecute() {
             UpdateAttack();
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         case 6:
             UpdateDash();
@@ -893,7 +893,7 @@ void Em003LesserDaemon::StartSelectedAction() {
     mAfterNextActionMode = -1;
 }
 
-void Em003LesserDaemon::vfunc57() {
+void Em003LesserDaemon::ControlDead() {
     if (mIsChild != 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             Deactivate();

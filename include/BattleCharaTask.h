@@ -42,9 +42,9 @@ public:
     virtual void DamagedSub(AttackInfo& info);           // slot 14 0x800E854C
     virtual void SetDead();                              // slot 15 0x800E8630
     virtual bool GetMagicApplyPosRot(atn::Vector3& position, atn::Vector3& rotation);  // slot 39 0x800EE494
-    virtual bool vfunc55();                              // slot 55 0x800EE4D8, slot 18 of mControl
-    virtual void vfunc56(AttackInfo& info);              // slot 56 0x800EAFD4, called by DamagedSub
-    virtual void vfunc57();                              // slot 57 0x800EA9D4
+    virtual bool IsAboutToAttack();                      // slot 55 0x800EE4D8, slot 18 of mControl, name descriptive
+    virtual void DamageReaction(AttackInfo& info);       // slot 56 0x800EAFD4, called by DamagedSub, name descriptive
+    virtual void ControlDead();                          // slot 57 0x800EA9D4, name descriptive
     virtual void vfunc58();                              // slot 58 0x800EACEC
 
     // Names unknown or descriptive. The parameters are the registers read before they are written.

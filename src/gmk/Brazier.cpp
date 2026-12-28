@@ -104,7 +104,7 @@ void Brazier::LoopExecute() {
                 mColli.ClearFlags(1);
                 atn::EffectManager::instance_->GroupClear(this, 1, 0);
             } else {
-                Slot8();
+                Start();
             }
             mIsEnabled = mPoint->mUnk7C;
         }
@@ -113,13 +113,13 @@ void Brazier::LoopExecute() {
         }
     }
     if (mState == 0) {
-        Slot8();
+        Start();
     } else if (mState == 2) {
         GimmickDamageParam param;
         memset(&param, 0, sizeof(param));
         param.mDamage = 0;
         param.mDirection = atn::Vector3(0.0f, 0.0f, 1.0f);
-        Slot15(&param);
+        Damaged(&param);
     }
     UpdateRoll();
     Update(mModel, 1);
@@ -148,7 +148,7 @@ void Brazier::LoopExecute() {
             UpdateMotion(GetCurrentModel());
         }
         if (CanReset()) {
-            Slot8();
+            Start();
         }
         break;
     }
@@ -173,7 +173,7 @@ void Brazier::Draw() {
     }
 }
 
-bool Brazier::Slot5() {
+bool Brazier::IsLoadingResource() {
     bool isLoading = false;
     if (mModel.IsLoading() || mModelCrush.IsLoading()) {
         isLoading = true;
@@ -187,7 +187,7 @@ bool Brazier::Slot5() {
     return isLoading;
 }
 
-void Brazier::Slot6() {
+void Brazier::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -224,8 +224,8 @@ void Brazier::Slot6() {
     } while (csv.NextLine());
 }
 
-void Brazier::Slot8() {
-    Slot9();
+void Brazier::Start() {
+    ClearCommands();
     ScriptParam param(1);
     if (mPoint != 0 && mPoint->mIntParams[0] != 0) {
         param.mState = 6;
@@ -307,7 +307,7 @@ int Brazier::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-int Brazier::Slot15(GimmickDamageParam* param) {
+int Brazier::Damaged(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
@@ -423,7 +423,7 @@ bool Brazier::CanReset() {
     return true;
 }
 
-bool Brazier::Slot22() {
+bool Brazier::IsActive() {
     return (mPoint == 0 || mPoint->mUnk7C != 0) && mState == 1;
 }
 

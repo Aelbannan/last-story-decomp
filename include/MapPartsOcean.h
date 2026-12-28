@@ -21,7 +21,7 @@ public:
     virtual ~MapPartsOcean();                                      // slot 0, 0x8049CB88
     virtual bool Query();                                          // slot 1, 0x8049CBE0
     virtual void LoopExecute();                                    // slot 2, 0x8049CC5C
-    virtual void Slot5(atn::MindowsFolder* folder);                // slot 5, 0x8049CA9C
+    virtual void SetMindows(atn::MindowsFolder* folder);           // slot 5, 0x8049CA9C
 
 private:
     float mTime;       // +0x44C

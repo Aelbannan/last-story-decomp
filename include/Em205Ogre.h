@@ -33,11 +33,11 @@ public:
     virtual void StartGuarded(int a);                     // slot 29 0x802B7F04
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802BA64C
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802BA67C
-    virtual void vfunc61();                               // slot 61 0x802B7F4C
+    virtual void StartIdle();                             // slot 61 0x802B7F4C
     virtual void SetActionMode(int mode);                 // slot 62 0x802B7F94
-    virtual void vfunc63();                               // slot 63 0x802B8398
-    virtual void vfunc64();                               // slot 64 0x802B8AA4
-    virtual int vfunc65(AttackInfo& info);               // slot 65 0x802B7DEC
+    virtual void UpdateActionMode();                      // slot 63 0x802B8398
+    virtual void UpdateAction();                          // slot 64 0x802B8AA4
+    virtual int PreDamaged(AttackInfo& info);            // slot 65 0x802B7DEC
 
     void ReadSpecialParameter(const char* text, unsigned int size);  // 0x802B7AF8, name descriptive: reads the special parameter file
     // The next three are always inlined; their names are descriptive.

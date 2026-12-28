@@ -71,25 +71,25 @@ ScriptCharas* GetScriptCharas();  // 0x8001C278, name descriptive
 namespace AI {
 namespace Script {
 
-// One AI script. VFuncNN handles state NN and returns the next state, or -1 to stay.
-// The method names are not known.
+// One AI script. StateNN handles state NN and returns the next state, or -1 to stay; StateCommon runs before every
+// state and may replace it. The method names are descriptive.
 class CharaAi {
 public:
-    virtual int VFunc00() = 0;
-    virtual int VFunc01() { return -1; }
-    virtual int VFunc02() { return -1; }
-    virtual int VFunc03() { return -1; }
-    virtual int VFunc04() { return -1; }
-    virtual int VFunc05() { return -1; }
-    virtual int VFunc06() { return -1; }
-    virtual int VFunc07() { return -1; }
-    virtual int VFunc08() { return -1; }
-    virtual int VFunc09() { return -1; }
-    virtual int VFunc10() { return -1; }
-    virtual int VFunc11() { return -1; }
-    virtual int VFunc12() { return -1; }
-    virtual int VFunc13() { return -1; }
-    virtual int VFunc14() { return -1; }
+    virtual int State00() = 0;
+    virtual int State01() { return -1; }
+    virtual int State02() { return -1; }
+    virtual int State03() { return -1; }
+    virtual int State04() { return -1; }
+    virtual int State05() { return -1; }
+    virtual int State06() { return -1; }
+    virtual int State07() { return -1; }
+    virtual int State08() { return -1; }
+    virtual int State09() { return -1; }
+    virtual int State10() { return -1; }
+    virtual int State11() { return -1; }
+    virtual int State12() { return -1; }
+    virtual int State13() { return -1; }
+    virtual int StateCommon() { return -1; }
 };
 
 }  // namespace Script

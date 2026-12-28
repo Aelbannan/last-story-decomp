@@ -12,8 +12,8 @@ namespace chr {
 class ControlDive : public ControlBase {
 public:
     ControlDive(CharaTask* owner, const atn::Vector3& direction);  // 0x801B0D88
-    virtual int VFunc01();  // slot 1, 0x801B0ED0
-    virtual void VFunc05();  // slot 5, 0x801B11A8
+    virtual int Execute();  // slot 1, 0x801B0ED0
+    virtual void Cancel();  // slot 5, 0x801B11A8
 
 private:
     atn::Vector3 mDirection;  // +0x08
@@ -24,8 +24,8 @@ private:
 class ControlSwatTurn : public ControlBase {
 public:
     ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int b);  // 0x801B11BC
-    virtual int VFunc01();  // slot 1, 0x801B1230
-    virtual bool VFunc13() { return true; }  // slot 13, 0x801B26C0
+    virtual int Execute();  // slot 1, 0x801B1230
+    virtual bool EnableControlMotion() { return true; }  // slot 13, 0x801B26C0
 
 private:
     atn::Vector3 mTargetPosition;  // +0x08
@@ -37,7 +37,7 @@ private:
 class ControlCoverSlip : public ControlBase {
 public:
     ControlCoverSlip(CharaTask* owner);  // 0x801B151C
-    virtual int VFunc01();  // slot 1, 0x801B1624
+    virtual int Execute();  // slot 1, 0x801B1624
 
 private:
     atn::Vector3 mDirection;  // +0x08
@@ -48,7 +48,7 @@ private:
 class ControlStool : public ControlBase {
 public:
     ControlStool(CharaTask* owner);  // 0x801B192C
-    virtual int VFunc01();  // slot 1, 0x801B19C8
+    virtual int Execute();  // slot 1, 0x801B19C8
 
 private:
     int mTimer;  // +0x08, timer, starts at 30
@@ -58,7 +58,7 @@ private:
 class ControlSwapPos : public ControlBase {
 public:
     ControlSwapPos(CharaTask* owner, const atn::Vector3& position);  // 0x801B19E4
-    virtual int VFunc01();  // slot 1, 0x801B1AAC
+    virtual int Execute();  // slot 1, 0x801B1AAC
 
 private:
     atn::Vector3 mDirection;  // +0x08
@@ -69,8 +69,8 @@ private:
 class ControlBackStep : public ControlBase {
 public:
     ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int b);  // 0x801B1F4C
-    virtual int VFunc01();  // slot 1, 0x801B22AC
-    virtual void VFunc05();  // slot 5, 0x801B242C
+    virtual int Execute();  // slot 1, 0x801B22AC
+    virtual void Cancel();  // slot 5, 0x801B242C
 
 private:
     atn::Vector3 mGoalPosition;   // +0x08, position to return to
@@ -82,8 +82,8 @@ private:
 class ControlWarp : public ControlBase {
 public:
     ControlWarp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x801B2480
-    virtual int VFunc01();  // slot 1, 0x801B2560
-    virtual void VFunc05();  // slot 5, 0x801B26A4
+    virtual int Execute();  // slot 1, 0x801B2560
+    virtual void Cancel();  // slot 5, 0x801B26A4
 
 private:
     atn::Vector3 mGoalPosition;  // +0x08, new position

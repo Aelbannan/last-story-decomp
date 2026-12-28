@@ -7,7 +7,7 @@
 
 namespace chr {
 
-int ControlRide::VFunc01() {
+int ControlRide::Execute() {
     int result = 0;
     switch (mStep) {
     case 0:
@@ -25,7 +25,7 @@ int ControlRide::VFunc01() {
     return result;
 }
 
-void ControlRide::VFunc05() {
+void ControlRide::Cancel() {
     mOwner->fn_8017AC3C(0);
     mOwner->mAttachMatrix = 0;
 }
@@ -43,7 +43,7 @@ ControlRideBeast::ControlRideBeast(CharaTask* owner, CharaTask* beast)
     mBeastRotation = mBeast->GetDirection();
 }
 
-int ControlRideBeast::VFunc01() {
+int ControlRideBeast::Execute() {
     if (mRider->mModel.GetMotionFrame(0) < mRider->mModel.GetMotionEndFrame(0)) {
         atn::Model& model = mRider->mModel;
         float rate;
@@ -65,12 +65,12 @@ int ControlRideBeast::VFunc01() {
     return 1;
 }
 
-void ControlRideBeast::VFunc05() {
+void ControlRideBeast::Cancel() {
     mOwner->fn_8017AC3C(0);
     mOwner->mAttachMatrix = 0;
 }
 
-boost::function<void()> ControlRideBeast::VFunc02() const {
+boost::function<void()> ControlRideBeast::GetNextFunc() const {
     if (mBeast != 0 && mBeast->mAIData.mUnkC0 == 0) {
         return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
     }

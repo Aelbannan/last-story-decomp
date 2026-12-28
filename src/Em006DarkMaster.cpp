@@ -28,7 +28,7 @@ Em006DarkMaster::Em006DarkMaster(atn::Task* parent, const gs::NpcSetPoint* point
     } else {
         sprintf(path, "/database/chara/special/db_em006_00_00.csv\0");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
 }
 
 Em006DarkMaster::~Em006DarkMaster() {}
@@ -57,7 +57,7 @@ bool Em006DarkMaster::Query() {
             mServants.push_back(servant);
         }
     }
-    vfunc61();
+    StartIdle();
     return true;
 }
 
@@ -70,7 +70,7 @@ void Em006DarkMaster::ReadTextFile(const char* str, unsigned int len) {
 
 void Em006DarkMaster::LoopExecute() {
     if (!mRemote || !IsUnkD()) {
-        vfunc63();
+        UpdateActionMode();
         CountServants();
     }
     fn_8014C540();
@@ -100,7 +100,7 @@ void Em006DarkMaster::Draw() {
     DrawRegister();
 }
 
-int Em006DarkMaster::vfunc65(AttackInfo& info) {
+int Em006DarkMaster::PreDamaged(AttackInfo& info) {
     if (mActionMode == 9 && info.mAttacker != 0 && db::GetPlayerTypeFromCharaId(info.mAttacker->mCharaId) == 0) {
         return true;
     }
@@ -148,7 +148,7 @@ void Em006DarkMaster::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em006DarkMaster::vfunc61() {
+void Em006DarkMaster::StartIdle() {
     SetControlMode(2);
     SetActionMode(6);
 }
@@ -205,32 +205,32 @@ void Em006DarkMaster::SetActionMode(int mode) {
     }
 }
 
-void Em006DarkMaster::vfunc63() {
+void Em006DarkMaster::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsUnkD() && mActionMode != 6 && !vfunc60()) {
+    if (IsUnkD() && mActionMode != 6 && !CanFight()) {
         SetActionMode(6);
     }
     switch (mActionMode) {
     case 6:
-        if (mCtrlMode == 2 && vfunc60()) {
+        if (mCtrlMode == 2 && CanFight()) {
             SetActionMode(7);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 7:
-        vfunc64();
+        UpdateAction();
         break;
     case 8:
         if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 9:
         if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 2:
         fn_805A40BC();
@@ -241,7 +241,7 @@ void Em006DarkMaster::vfunc63() {
     }
 }
 
-void Em006DarkMaster::vfunc64() {
+void Em006DarkMaster::UpdateAction() {
     float power = 0.0f;
     float speed = 1.0f;
     atn::Vector3 direction = mRotation;

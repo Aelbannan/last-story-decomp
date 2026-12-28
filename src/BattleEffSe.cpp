@@ -39,13 +39,13 @@ void BattleEffSeFiles::fn_800EF3EC() {
     if (strcmp(name34, "") != 0) {
         char path[256];
         sprintf(path, "/camera/battle/%s.xsca", name34);
-        mUnk34.VFunc01(path);
+        mUnk34.LoadRequest(path);
     }
     const char* name3C = mData->mCamera1;
     if (strcmp(name3C, "") != 0) {
         char path[256];
         sprintf(path, "/camera/battle/%s.xsca", name3C);
-        mUnk3C.VFunc01(path);
+        mUnk3C.LoadRequest(path);
     }
 }
 

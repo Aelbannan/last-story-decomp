@@ -449,7 +449,7 @@ void ChickenManager::Draw() {
     }
 }
 
-void ChickenManager::Slot6() {
+void ChickenManager::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int motionNum = 0;
     do {

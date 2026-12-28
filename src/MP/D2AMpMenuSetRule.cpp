@@ -104,7 +104,7 @@ void D2AMpMenuSetRule::SetState(int state) {
         }
         switch (mState) {
         case 1:
-            Slot5();
+            OnOpen();
             atn::D2A_Task::Play(mRuleBase, 1.0f, 0);
             atn::D2A_Task::Play(mInfoBack, 1.0f, 0);
             fn_804CECEC();
@@ -124,7 +124,7 @@ void D2AMpMenuSetRule::SetState(int state) {
             mCursor = cursor;
             break;
         case 4:
-            Slot6();
+            OnClose();
             atn::D2A_Task::Play(mRuleBase, -1.0f, 0);
             atn::D2A_Task::Play(mInfoBack, -1.0f, 0);
             break;
@@ -135,10 +135,10 @@ void D2AMpMenuSetRule::SetState(int state) {
     }
 }
 
-void D2AMpMenuSetRule::Slot5() {
+void D2AMpMenuSetRule::OnOpen() {
 }
 
-void D2AMpMenuSetRule::Slot6() {
+void D2AMpMenuSetRule::OnClose() {
 }
 
 // Waits until the menu has opened.
@@ -312,7 +312,7 @@ void D2AMpMenuSetRule::Draw() {
         }
         break;
     case 4:
-        Slot6();
+        OnClose();
         mLayouts.ClearFlag4();
         break;
     }

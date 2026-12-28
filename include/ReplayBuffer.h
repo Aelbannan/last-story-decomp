@@ -201,7 +201,7 @@ public:
     void RecordFrame();                                     // 0x8056C3DC, name descriptive: records a frame
     void ShowFrame(int frame, int chara, int effect);       // 0x8056D8CC, name descriptive: shows a frame, counted back in half frames
     void DrawFrame(int frame);                              // 0x8056F2FC, name descriptive: draws the models of a frame
-    virtual void VFunc00(const atn::EffectManagerCallback::Param& param);  // slot 0, 0x8056F404
+    virtual void OnEffect(const atn::EffectManagerCallback::Param& param);  // slot 0, 0x8056F404
     void RecordCurrent(int charaOnly);                      // 0x8056F5B8, name descriptive: records mCurrent
     void StartReplay(int frame);                            // 0x80570258, name descriptive: starts the replay
     void EndReplay();                                       // 0x805704B0, name descriptive: goes back to mCurrent

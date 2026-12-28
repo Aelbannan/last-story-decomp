@@ -33,8 +33,8 @@ public:
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802C3DF8
     virtual float GetConditionEffScale() const { return 4.0f; }  // slot 34 0x802C7AA0
     virtual bool HasWeakPoint(wchar_t* name) const;       // slot 44 0x802C2AE8
-    virtual bool vfunc55();                               // slot 55 0x802C7A60
-    virtual void vfunc57();                               // slot 57 0x802C46BC
+    virtual bool IsAboutToAttack();                       // slot 55 0x802C7A60
+    virtual void ControlDead();                           // slot 57 0x802C46BC
     virtual int vfunc59();                                // slot 59 0x802C64DC
 
     void UpdateMaterialColor();                                 // 0x802C1FEC, name descriptive: colours of the materials

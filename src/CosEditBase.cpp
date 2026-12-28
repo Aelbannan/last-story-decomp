@@ -104,7 +104,7 @@ inline void CosEditBase::ShowCharas() {
 
 // 0x801CD210
 void CosEditBase::LoopExecute() {
-    VFunc06();
+    SetupLayouts();
     if (mLoadings.size() != 0) {
         atn::Loader::sInstance->SetNowLoading(0);
         mLoadWaitFrame = 3;
@@ -172,7 +172,7 @@ void CosEditBase::LoopExecute() {
 }
 
 // 0x801CD5A4
-void CosEditBase::VFunc06() {
+void CosEditBase::SetupLayouts() {
     if (!mNeedsSetup) {
         return;
     }
@@ -184,7 +184,7 @@ void CosEditBase::VFunc06() {
         }
     }
     if (isLoaded) {
-        VFunc16();
+        ResetFrameOn();
         mNeedsSetup = false;
     }
 }
@@ -320,14 +320,14 @@ void CosEditBase::SetListPositions(Unk108* anime) {
 
 // 0x801CDD2C
 void CosEditBase::Draw() {
-    VFunc23();
+    DrawContents();
     for (int i = 0; i < 3; i++) {
         SetListPositions(&mBoards[i]);
     }
 }
 
 // 0x801CDD98
-void CosEditBase::VFunc23() {}
+void CosEditBase::DrawContents() {}
 
 // 0x801CDD9C
 NewCampTask::Member* CosEditBase::GetNextMember(int move) {
@@ -375,7 +375,7 @@ void CosEditBase::ChangeMember(NewCampTask::Member* chara, int move) {
         }
         mMoveDirection = 1;
         mArrow = 1.0f;
-        VFunc25();
+        RefreshPage();
     } else {
         if (mNextChara != 0 && mNextChara->GetPlayerType() == chara->mPlayerType) {
             CostumeEditChara* next = mNextChara;
@@ -389,7 +389,7 @@ void CosEditBase::ChangeMember(NewCampTask::Member* chara, int move) {
         }
         mMoveDirection = -1;
         mArrow = -1.0f;
-        VFunc25();
+        RefreshPage();
     }
 
     int num = mIsColorPage == 0 ? mCampTask->mMembers.size() : mCampTask->mActiveMembers.size();
@@ -403,7 +403,7 @@ void CosEditBase::ChangeMember(NewCampTask::Member* chara, int move) {
 }
 
 // 0x801CE144
-void CosEditBase::VFunc25() {}
+void CosEditBase::RefreshPage() {}
 
 // 0x801CE148
 void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
@@ -456,7 +456,7 @@ void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
             mNextChara->SetUnk488(lbl_807C7D0C);
             mNextChara->SetMoveTarget(lbl_807C7D0C);
         }
-        VFunc25();
+        RefreshPage();
     } else if (mPreviousChara != 0 && mPreviousChara->GetPlayerType() == chara->mPlayerType) {
         if (mNextChara != 0) {
             mNextChara->End();
@@ -474,7 +474,7 @@ void CosEditBase::CreateCharas(NewCampTask::Member* chara) {
             mPreviousChara->SetUnk488(lbl_807C7CF4);
             mPreviousChara->SetMoveTarget(lbl_807C7CF4);
         }
-        VFunc25();
+        RefreshPage();
     }
     mIsShowWait = 1;
 }
@@ -786,7 +786,7 @@ const EquipParam* CosEditBase::GetEquippedArmor(int playerType, int category) {
 }
 
 // 0x801CFACC
-void CosEditBase::VFunc14(atn::MindowsFolder* folder) {
+void CosEditBase::SetMindows(atn::MindowsFolder* folder) {
     atn::MindowsFolder* sub = folder->AddFolder(mFolderName.c_str());
     sub->AddVector3("OffsetPos", &mOffsetPos, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
     sub->AddVector3("OffsetScl", &mOffsetScl, -1000000.0f, 1000000.0f, 1.0f, 0, 0);

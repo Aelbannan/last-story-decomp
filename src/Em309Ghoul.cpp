@@ -67,8 +67,8 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, const gs::NpcSetPoint* point)
     mBu003Efp.LoadRequest("/effect/ef_bu003.efp");
     mBd001Efp.LoadRequest("/effect/ef_bd001.efp");
     mBs068Efp.LoadRequest("ef_bs068.efp");
-    mCameraFiles[0].VFunc01("camera/battle/cm000_em309_00.xsca");
-    mCameraFiles[1].VFunc01("camera/battle/cm000_em309_01.xsca");
+    mCameraFiles[0].LoadRequest("camera/battle/cm000_em309_00.xsca");
+    mCameraFiles[1].LoadRequest("camera/battle/cm000_em309_01.xsca");
     if (point->mCharaId == 301001) {
         mBoss = 1;
         mStatus.mBaseParam.mFlags |= 0x10;
@@ -236,7 +236,7 @@ void Em309Ghoul::LoopExecute() {
                 }
                 break;
             case 2:
-                vfunc57();
+                ControlDead();
                 break;
             case 6:
                 UpdateMode6();
@@ -897,7 +897,7 @@ void Em309Ghoul::StartMode13() {
     GameTask::instance_->SetLocalFlag(0xA3, 1);
 }
 
-void Em309Ghoul::vfunc57() {
+void Em309Ghoul::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mColliCapsule.ClearFlags(1);
         mUnk12A4_02 = 1;

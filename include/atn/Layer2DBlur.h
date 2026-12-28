@@ -11,8 +11,8 @@ class Layer2DBlur : public Layer2D {
 public:
     Layer2DBlur();                // 0x800B2E2C
     virtual ~Layer2DBlur() {}     // slot 0 0x800B322C
-    virtual void vfunc5();        // slot 5 0x800B2E9C
-    virtual void vfunc6();        // slot 6 0x800B2EA0
+    virtual void Begin();         // slot 5 0x800B2E9C
+    virtual void End();           // slot 6 0x800B2EA0
 };
 
 }  // namespace atn

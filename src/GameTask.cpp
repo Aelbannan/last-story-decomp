@@ -482,7 +482,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
         mCampTask->SetTaskPause(1);
     }
     lbl_8087F120->SetTaskPause(1);
-    mBattleCameraFile.VFunc01("/camera/battle/cm000_lv000_00.xsca");
+    mBattleCameraFile.LoadRequest("/camera/battle/cm000_lv000_00.xsca");
     HomeButtonMenu::instance_->mIsEnabled = 0;
     if (lbl_8087F610 == 0) {
         ErrorManager::instance_->mUnk0C = 1;
@@ -928,7 +928,7 @@ void GameTask::LoopExecute() {
                 mNextSceneInfo.mSaveData == 0 && mPreloadCount < 20 && Config::instance_->mFileListCache != 0 &&
                 atn::FileExist(path)) {
                 mPreloadCount++;
-                mNextSceneInfo.mFile.VFunc01(path);
+                mNextSceneInfo.mFile.LoadRequest(path);
                 mNextSceneInfo.mStep = 2;
                 const db::MapIDTable* table = db::GetMapIdTableFromId(mNextSceneInfo.mMapType, mNextSceneInfo.mMapId,
                                                                   mNextSceneInfo.mMapSubId);
@@ -2353,7 +2353,7 @@ int GameTask::OpenDoor(const atn::Vector3& position, const atn::Vector3& directi
     }
     if (length > (open ? 0.1f : 0.7f) && !chara->mInWater) {
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if ((gimmick->mKind == 30 || gimmick->mKind == 31) && !gimmick->IsFreezeTask() && gimmick->Slot22()) {
+            if ((gimmick->mKind == 30 || gimmick->mKind == 31) && !gimmick->IsFreezeTask() && gimmick->IsActive()) {
                 atn::Vector3 difference = gimmick->mPosition - chara->mPosition;
                 float distance = difference.GetSquareLength();
                 difference.Normalize();
@@ -2413,7 +2413,7 @@ GimmickCommon* GameTask::FindUsableGimmick() const {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     atn::Vector3 direction = player->GetFront();
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mHelpAction == 6 && gimmick->Slot16(player->mPosition, direction, flag)) {
+        if (gimmick->mHelpAction == 6 && gimmick->CanOperate(player->mPosition, direction, flag)) {
             return gimmick;
         }
     }
@@ -2829,16 +2829,16 @@ void GameTask::ResumeGame() {
         mState = mPrevState;
         mPrevState = 0;
         if (lbl_8087F9C8 != 0) {
-            lbl_8087F9C8->VFunc14();
+            lbl_8087F9C8->RefreshList();
         }
         if (lbl_8087F9E0 != 0) {
-            lbl_8087F9E0->VFunc14();
+            lbl_8087F9E0->RefreshList();
         }
         if (lbl_8087F9D0 != 0) {
-            lbl_8087F9D0->VFunc14();
+            lbl_8087F9D0->RefreshList();
         }
         if (lbl_8087F9D8 != 0) {
-            lbl_8087F9D8->VFunc14();
+            lbl_8087F9D8->RefreshList();
         }
     } else {
         mState = mPrevState;
@@ -3827,7 +3827,7 @@ void GameTask::StartMpResultCamera(CharaTask* chara) {
             member->SetCrouch(0);
         }
         if (member->GetCtrlMode() == 6 && member->fn_80318F90() != 0) {
-            member->fn_80318F90()->VFunc21();
+            member->fn_80318F90()->StopSound();
         }
         member->GetSightControl().ClearTarget(1.0f);
         member->GetSightControl().Update();
@@ -4310,7 +4310,7 @@ void GameTask::SetBattleState(int state) {
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         player->fn_8016DA4C();
         if (player->mCtrlMode == 6 && player->mControl.get() != 0) {
-            player->mControl->VFunc21();
+            player->mControl->StopSound();
         }
     }
     if (mBattleState == 3) {

@@ -47,16 +47,16 @@ public:
     virtual bool Query();                               // 0x80431458
     virtual void LoopExecute();                         // 0x80431774
     virtual void Draw();                                // 0x80432390
-    virtual bool Slot5();                               // 0x80432394
-    virtual void Slot6();                               // 0x8043239C
-    virtual void Slot8();                               // 0x80431760
+    virtual bool IsLoadingResource();                   // 0x80432394
+    virtual void ParseFile();                           // 0x8043239C
+    virtual void Start();                               // 0x80431760
     virtual atn::Model* GetCurrentModel() { return &mModel; }  // 0x80432CE8
     virtual int ScriptTrigger(ScriptParam* param);      // 0x80432728
-    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);  // 0x804328B8
-    virtual void Slot17(CharaTask* chara);              // 0x804329BC
-    virtual bool Slot22();                              // 0x80432898
-    virtual int Slot23(int kind);                       // 0x80432C38
-    virtual void Slot26(int state);                     // 0x80432840
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);  // 0x804328B8
+    virtual void Operate(CharaTask* chara);             // 0x804329BC
+    virtual bool IsActive();                            // 0x80432898
+    virtual int GetInfo(int kind);                      // 0x80432C38
+    virtual void SetGimmickState(int state);            // 0x80432840
 
 protected:
     atn::Model mModel;         // +0x00F4

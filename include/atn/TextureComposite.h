@@ -16,10 +16,11 @@ public:
     TextureComposite();           // 0x800D71A4
     virtual ~TextureComposite();  // slot 0, 0x800D71D4
     virtual void Render(RenderManager* render);  // 0x800D7278
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {  // 0x800D8104
+    // 0x800D8104
+    virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
         return 1;
     }
-    virtual void VFunc04(RenderManager* render) {}  // 0x800D8100
+    virtual void Prerender(RenderManager* render) {}  // 0x800D8100
 
     // 0x800D7254: draws to the texture. The format is that of the copy from the frame buffer (GXTexFmt), -1 for RGBA8;
     // the picture is converted to CMPR if the format does not fit to the texture.

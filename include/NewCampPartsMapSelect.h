@@ -118,16 +118,16 @@ public:
     virtual ~NewCampPartsMapSelect();                  // slot 0, 0x8051C2AC
     virtual void LoopExecute();                        // slot 2, 0x8051CF7C
     virtual void Draw();                               // slot 3, 0x8051D868
-    virtual void VFunc05(MapTask* map);                // slot 5, 0x8051CA78
-    virtual void VFunc06();                            // slot 6, 0x8051EC54
-    virtual void VFunc07();                            // slot 7, 0x8051EF24
-    virtual void VFunc08();                            // slot 8, 0x8051F13C
-    virtual void VFunc09();                            // slot 9, 0x8051F7D4
-    virtual void VFunc10();                            // slot 10, 0x8051FF60
-    virtual void VFunc14(atn::MindowsFolder* folder);  // slot 14, 0x8051C3E0
-    virtual void VFunc15();                            // slot 15, 0x80521CA0
-    virtual void VFunc16();                            // slot 16, 0x80521D48
-    virtual int VFunc17();                             // slot 17, 0x8051C754
+    virtual void SetMap(MapTask* map);                 // slot 5, 0x8051CA78
+    virtual void SetupLayouts();                       // slot 6, 0x8051EC54
+    virtual void Open();                               // slot 7, 0x8051EF24
+    virtual void Close();                              // slot 8, 0x8051F13C
+    virtual void ExecutePage();                        // slot 9, 0x8051F7D4
+    virtual void EnterPage();                          // slot 10, 0x8051FF60
+    virtual void SetMindows(atn::MindowsFolder* folder);  // slot 14, 0x8051C3E0
+    virtual void ResetMaterialSet();                   // slot 15, 0x80521CA0
+    virtual void ResetFrameOn();                       // slot 16, 0x80521D48
+    virtual int IsLoading();                           // slot 17, 0x8051C754
 
     void SetState(int state);     // 0x8051FB80, name descriptive: changes the state
     void UpdateNormal();          // 0x8051FD24, name descriptive: STATE_NORMAL

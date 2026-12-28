@@ -36,7 +36,7 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Slot13(atn::Scene* scene);
+    virtual void SetScene(atn::Scene* scene);
     virtual int ScriptTrigger(ScriptParam* param);
 
     static Chain* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8043B778

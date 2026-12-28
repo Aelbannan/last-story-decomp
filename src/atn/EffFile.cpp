@@ -16,7 +16,7 @@ EffFile::~EffFile() {
 // 0x80237654
 void EffFile::LoadRequest(const char* name) {
     Destroy();
-    mHandle.VFunc01(name);
+    mHandle.LoadRequest(name);
 }
 
 // 0x802376D0

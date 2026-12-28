@@ -30,7 +30,7 @@ Em315Coffin::Em315Coffin(atn::Task* parent, const gs::NpcSetPoint* point)
     } else {
         sprintf(path, "/database/chara/special/db_em315_00_00.csv\0");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
     mStatus.mBaseParam.mFlags |= 0x10;
     mCoffinAiParam = *FindAiParam(mType, 1);
     mBs023aEfp.LoadRequest("/effect/ef_bs023a.efp");
@@ -74,7 +74,7 @@ bool Em315Coffin::Query() {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
     }
-    vfunc61();
+    StartIdle();
     return true;
 }
 
@@ -117,7 +117,7 @@ void Em315Coffin::ReadParameter(const char* data, unsigned int size) {
 void Em315Coffin::LoopExecute() {
     mAiParam = &mCoffinAiParam;
     if (!(mRemote && IsUnkD())) {
-        vfunc63();
+        UpdateActionMode();
         mDrainAttack.Update();
         mWideAttack.Update();
         mRayAttack.Update();
@@ -135,13 +135,13 @@ void Em315Coffin::LoopExecute() {
     UpdateColliCapsule();
 }
 
-void Em315Coffin::vfunc8() {}
+void Em315Coffin::UpdateMotionCallback() {}
 
 void Em315Coffin::Draw() {
     DrawRegister();
 }
 
-int Em315Coffin::vfunc65(AttackInfo& info) {
+int Em315Coffin::PreDamaged(AttackInfo& info) {
     info.mUnk10 = atn::constant::VEC3_ZERO;
     return true;
 }
@@ -159,7 +159,7 @@ void Em315Coffin::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em315Coffin::vfunc61() {
+void Em315Coffin::StartIdle() {
     SetControlMode(2);
     if (mStableStart != 0) {
         SetActionMode(12);
@@ -231,7 +231,7 @@ void Em315Coffin::SetActionMode(int mode) {
     }
 }
 
-void Em315Coffin::vfunc63() {
+void Em315Coffin::UpdateActionMode() {
     mAction.mTimer++;
     if (mStableStart != 0) {
         if (mAIData.mUnkC0 > 0) {
@@ -261,7 +261,7 @@ void Em315Coffin::vfunc63() {
         if (mAIData.mUnkC0 != 0 && mAIData.mTarget != 0 && mAIData.mTarget->mAIData.mUnkC0 != 0) {
             SetActionMode(7);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 7:
         if (mAction.mUnk10_80) {
@@ -271,7 +271,7 @@ void Em315Coffin::vfunc63() {
                 SetActionMode(7);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 8:
         if ((mAIData.mTarget->mPosition - mPosition).GetSquareLength() > 2.0f * (2.0f * (mAiParam->mBattleMoveRange * mAiParam->mBattleMoveRange))) {
@@ -292,36 +292,36 @@ void Em315Coffin::vfunc63() {
                 SetActionMode(9);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 9:
         if (mAction.mUnk10_80) {
             SetActionMode(8);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 10:
         if (mAction.mUnk10_80) {
             SetActionMode(8);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 11:
-        vfunc64();
+        UpdateAction();
         break;
     case 12:
-        vfunc64();
+        UpdateAction();
         break;
     case 13:
         if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 2:
         fn_805A40BC();
         if (!mAction.mUnk10_80) {
-            vfunc64();
+            UpdateAction();
         }
         break;
     default:
@@ -330,7 +330,7 @@ void Em315Coffin::vfunc63() {
     }
 }
 
-void Em315Coffin::vfunc64() {
+void Em315Coffin::UpdateAction() {
     float speed = 0.0f;
     float speedRate = 1.0f;
     atn::Vector3 rotation = mRotation;

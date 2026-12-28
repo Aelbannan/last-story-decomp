@@ -66,13 +66,13 @@ public:
     virtual ~CosEditBase();                            // slot 0, 0x801CD184
     virtual void LoopExecute();                        // slot 2, 0x801CD210
     virtual void Draw();                               // slot 3, 0x801CDD2C
-    virtual void VFunc06();                            // slot 6, 0x801CD5A4
-    virtual void VFunc09() {}                          // slot 9, 0x801CFC54
-    virtual void VFunc11(int value) { mState = value; }  // slot 11, 0x801CFC4C
-    virtual void VFunc14(atn::MindowsFolder* folder);  // slot 14, 0x801CFACC
-    virtual void VFunc23();                            // slot 23, 0x801CDD98
+    virtual void SetupLayouts();                       // slot 6, 0x801CD5A4
+    virtual void ExecutePage() {}                      // slot 9, 0x801CFC54
+    virtual void ChangeState(int value) { mState = value; }  // slot 11, 0x801CFC4C
+    virtual void SetMindows(atn::MindowsFolder* folder);  // slot 14, 0x801CFACC
+    virtual void DrawContents();                       // slot 23, 0x801CDD98, name descriptive
     virtual void VFunc24();                            // slot 24, 0x801CD644
-    virtual void VFunc25();                            // slot 25, 0x801CE144
+    virtual void RefreshPage();                        // slot 25, 0x801CE144, name descriptive
     virtual void VFunc26() {}                          // slot 26, 0x801CFC48
     virtual void VFunc27(int slot, int boardKind);      // slot 27, 0x801CE634
 

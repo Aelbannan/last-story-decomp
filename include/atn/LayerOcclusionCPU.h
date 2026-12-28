@@ -17,10 +17,10 @@ class LayerOcclusionCPU : public IRenderLayer {
 public:
     LayerOcclusionCPU();                    // 0x800B3A94
     virtual ~LayerOcclusionCPU();           // slot 0 0x800B3C3C
-    virtual void vfunc2(RenderNode* list);  // slot 2 0x800B3F40, resets every level when the list is empty
-    virtual void vfunc3(RenderNode* list);  // slot 3 0x800B3CC8
-    virtual void vfunc5();                  // slot 5 0x800B4054
-    virtual void vfunc6();                  // slot 6 0x800B4134
+    virtual void Prepare(RenderNode* list);  // slot 2 0x800B3F40, resets every level when the list is empty
+    virtual void Render(RenderNode* list);  // slot 3 0x800B3CC8
+    virtual void Begin();                   // slot 5 0x800B4054
+    virtual void End();                     // slot 6 0x800B4134
 
     int IsHidden(const AABB& box);  // 0x800B5994, name descriptive: is the box hidden
     float GetHiddenRate(const AABB& box);  // 0x800B6218, name descriptive: which part of the box is hidden, 0 to 1

@@ -87,7 +87,7 @@ public:
         }
         mEntries.clear();
     }
-    virtual unsigned char VFunc01() { return 0; }  // number that ends the data
+    virtual unsigned char GetEndId() { return 0; }  // number that ends the data, name descriptive
     virtual unsigned char GetMessageCount() { return 0; }
     virtual unsigned char GetMessageIndex(int messageId) { return 0; }
     virtual FuncMessage* GetMessage(unsigned char index) { return 0; }

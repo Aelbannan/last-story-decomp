@@ -12,11 +12,11 @@ class D2A_Texture : public D2A_Common {
 public:
     D2A_Texture(D2A_Data* data, int index);  // 0x801F94F4
     virtual ~D2A_Texture();
-    virtual void Slot1();
+    virtual void AddVariables();
     virtual void Slot2();
     virtual void Slot3();
     virtual void Draw();
-    virtual int Slot5();
+    virtual int IsLoading();
     virtual void Slot6();
 
     // Load another texture of the directory of the path. The other argument is always 1.

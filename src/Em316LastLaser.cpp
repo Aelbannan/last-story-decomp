@@ -37,7 +37,7 @@ Em316LastLaser::Em316LastLaser(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     }
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mSk043f01Eff.LoadRequest("ef_sk043f_01.eff");
     mSk043c01Eff.LoadRequest("ef_sk043c_01.eff");
     mSk043aEfp.LoadRequest("ef_sk043a.efp");
@@ -162,7 +162,7 @@ void Em316LastLaser::LoopExecute() {
         mAttackWaitTimer--;
         switch (mActionMode) {
             case 2:
-                vfunc57();
+                ControlDead();
                 break;
             case 6:
                 if (mActionTimer >= 60) {
@@ -259,7 +259,7 @@ void Em316LastLaser::StartAppear(const atn::Vector3& position, const atn::Vector
     Appear(position, offset);
 }
 
-void Em316LastLaser::vfunc57() {
+void Em316LastLaser::ControlDead() {
     if (mActionTimer >= 120) {
         mStatus.ResetHpMp();
         Appear(mHomePosition, atn::constant::VEC3_ZERO);

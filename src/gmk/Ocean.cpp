@@ -55,7 +55,7 @@ void Ocean::Draw() {
     }
 }
 
-bool Ocean::Slot5() {
+bool Ocean::IsLoadingResource() {
     bool isLoading = false;
     if (mModel.IsLoading()) {
         isLoading = true;
@@ -63,7 +63,7 @@ bool Ocean::Slot5() {
     return isLoading;
 }
 
-void Ocean::Slot6() {
+void Ocean::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* token = csv.GetNextCell();
@@ -84,7 +84,7 @@ void Ocean::Slot6() {
     } while (csv.NextLine());
 }
 
-void Ocean::Slot8() {
+void Ocean::Start() {
     ScriptParam param(1);
     ScriptTrigger(&param);
 }
@@ -166,7 +166,7 @@ int Ocean::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void Ocean::Slot26(int state) {
+void Ocean::SetGimmickState(int state) {
     ScriptParam param;
     if (state >= 0 && state < 2) {
         param.mState = 1;
@@ -174,7 +174,7 @@ void Ocean::Slot26(int state) {
     }
 }
 
-void Ocean::Slot25(atn::MindowsFolder* parent) {
+void Ocean::SetMindows(atn::MindowsFolder* parent) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);

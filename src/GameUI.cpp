@@ -4386,7 +4386,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
         const db::Skill* skill = chara->mSkill;
         if (skill != 0) {
             int hasFlag = (skill->mFlags >> 5) & 1;
-            atn::Vector3 center = chara->vfunc20();
+            atn::Vector3 center = chara->GetPopupDefaultPos();
             atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
             if (chara->mType == 0) {
                 position = atn::Vector3(320.0f, 170.0f, 0.5f);
@@ -4420,7 +4420,7 @@ void GameUI::DrawSkillCount(CharaTask* chara) {
             }
         }
     } else if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mUnkA70 != 0) {
-        atn::Vector3 center = chara->vfunc20();
+        atn::Vector3 center = chara->GetPopupDefaultPos();
         atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
         if (0.0f < position.z && position.z < 1.0f && chara->mType != 2) {
             int count = 1;
@@ -5397,7 +5397,7 @@ void GameUI::fn_803E5C60(CharaTask* chara) {
         return;
     }
 
-    atn::Vector3 center = chara->vfunc20();
+    atn::Vector3 center = chara->GetPopupDefaultPos();
     atn::Vector3 position = atn::RenderManager::instance_->GetScreenPosition(center);
     if (0.0f < position.z && position.z < 1.0f) {
         atn::D2A_Task* task = mMagic3;

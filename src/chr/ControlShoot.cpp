@@ -139,7 +139,7 @@ ControlShoot::ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& po
     }
 }
 
-int ControlShoot::VFunc01() {
+int ControlShoot::Execute() {
     atn::Model& model = mOwner->mModel;
     int motionNo = model.mMotionSets[0].mMotionNo;
     if (motionNo == 0x17D || motionNo == 0x17E) {

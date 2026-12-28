@@ -278,7 +278,7 @@ void CharaFaceControl::StartBlink(float a, float b, float frames, float fadeIn, 
 
 void CharaFaceData::LoadRequest(const char* name) {
     mMotionParts.Destroy();
-    mFile.VFunc01(name);
+    mFile.LoadRequest(name);
 }
 
 int CharaFaceData::IsLoading() {

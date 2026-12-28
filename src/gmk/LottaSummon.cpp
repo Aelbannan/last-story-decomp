@@ -49,8 +49,8 @@ bool LottaSummon::Query() {
     return CheckCommonState() == 0;
 }
 
-void LottaSummon::Slot8() {
-    Slot9();
+void LottaSummon::Start() {
+    ClearCommands();
 
     ScriptParam param(2);
     if (mLocData == 1) {
@@ -151,7 +151,7 @@ void LottaSummon::LoopExecute() {
 
 void LottaSummon::Draw() {}
 
-bool LottaSummon::Slot5() {
+bool LottaSummon::IsLoadingResource() {
     for (int i = 0; i < 5; i++) {
         if (mEfp[i].IsLoading()) {
             return true;
@@ -160,7 +160,7 @@ bool LottaSummon::Slot5() {
     return false;
 }
 
-void LottaSummon::Slot6() {
+void LottaSummon::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int index = 1;
     do {
@@ -175,7 +175,7 @@ void LottaSummon::Slot6() {
     } while (csv.NextLine());
 }
 
-void LottaSummon::Slot7() {}
+void LottaSummon::ParseFileAfterLoad() {}
 
 int LottaSummon::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
@@ -263,12 +263,12 @@ int LottaSummon::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void LottaSummon::Slot26(int state) {
+void LottaSummon::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-void LottaSummon::Slot25(atn::MindowsFolder* parent) {
+void LottaSummon::SetMindows(atn::MindowsFolder* parent) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);
@@ -279,7 +279,7 @@ void LottaSummon::Slot25(atn::MindowsFolder* parent) {
     folder->AddBool("isShow", &mVisible, 0, 0);
 }
 
-bool LottaSummon::Slot22() {
+bool LottaSummon::IsActive() {
     return mState == 2 && mIsEnabled != 0 && mIsPlayerNear != 0;
 }
 

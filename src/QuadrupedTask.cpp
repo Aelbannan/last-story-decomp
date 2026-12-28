@@ -463,7 +463,7 @@ void QuadrupedTask::ControlMotion() {
     if (mCrouch) {
         return;
     }
-    if (mCtrlMode == 6 && mControl && !mControl->VFunc13()) {
+    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
         return;
     }
     if (mCtrlMode == 9 || mRemote) {

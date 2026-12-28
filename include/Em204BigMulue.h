@@ -51,11 +51,11 @@ public:
     virtual float GetConditionEffScale() const;           // slot 34 0x802B21F4
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802B12C4
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802B12CC
-    virtual void vfunc61();                               // slot 61 0x802AE070
+    virtual void StartIdle();                             // slot 61 0x802AE070
     virtual void SetActionMode(int mode);                 // slot 62 0x802AEB08
-    virtual void vfunc63();                               // slot 63 0x802AF264
-    virtual void vfunc64();                               // slot 64 0x802AF7D8
-    virtual int vfunc65(AttackInfo& info);               // slot 65 0x802ADE58
+    virtual void UpdateActionMode();                      // slot 63 0x802AF264
+    virtual void UpdateAction();                          // slot 64 0x802AF7D8
+    virtual int PreDamaged(AttackInfo& info);            // slot 65 0x802ADE58
 
     // Methods, by address. Real names are not known.
     void ReadParameter(const char* text, unsigned int size);  // 0x802AC8E8, name descriptive: reads the text file

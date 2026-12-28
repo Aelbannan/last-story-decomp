@@ -68,7 +68,7 @@ TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
       mLoading(1), mPage(0), mUnk5B4(0), mUnk5B8(0), mUnk5BC(0), mUnk5C0(0) {
     char path[0x100];
     sprintf(path, "database/tutorial/%s", mInfo->mFileName.c_str());
-    mFile.VFunc01(path);
+    mFile.LoadRequest(path);
     if (mChara != 0) {
         mChara->GetModel()->SetUnk34C(1);
         mChara->GetModel()->SetUnk20(0, 1.0f);
@@ -159,7 +159,7 @@ void TutorialTask::fn_805BA938() {
     HomeButtonMenu::instance_->mIsEnabled = 1;
     if (mPages[mPage].mVideo != 0) {
         mUnk5BC = 0;
-        mPages[mPage].mVideo->VFunc06();
+        mPages[mPage].mVideo->Open();
         mPages[mPage].mLayout->UpdateParts();
         atn::D2ARect rect = mPages[mPage].mLayout->GetRect("tt_mv");
         float depth = rect.mField10;
@@ -263,7 +263,7 @@ void TutorialTask::LoopExecute() {
                     page.mVideo->fn_805BB584();
                 }
                 if (page.mMovieLayout != 0) {
-                    page.mMovieLayout->SetTimer((unsigned int)page.mVideo->VFunc10());
+                    page.mMovieLayout->SetTimer((unsigned int)page.mVideo->GetFrame());
                 }
             }
             if (finished != 0) {
@@ -334,7 +334,7 @@ void TutorialTask::LoopExecute() {
     }
     case STATE_CLOSE:
         if (mUnk5B8 != 0) {
-            mUnk5B8->VFunc01(-1, 0xFFFFFF, 0, 0, 15);
+            mUnk5B8->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         } else {
             GameTask::Order()->StartFadeCapture(-1, 0xFFFFFF, 0, 0, 15);
         }
@@ -357,7 +357,7 @@ void TutorialTask::Draw() {
     if (mState == STATE_PAGE && mPage < mPages.size() && mPages[mPage].mVideo != 0) {
         atn::D2ARect rect = mPages[mPage].mLayout->GetRect("tt_mv");
         if (mPages[mPage].mLayout->GetTimer() >= rect.mField08) {
-            mPages[mPage].mVideo->VFunc08();
+            mPages[mPage].mVideo->DrawRegister();
         }
     }
 }
@@ -420,7 +420,7 @@ void TutorialTask::fn_805BBD80() {
     HomeButtonMenu::instance_->mIsEnabled = 1;
     mPages[mPage].mLayout->FreezeTask();
     if (mPages[mPage].mVideo != 0) {
-        mPages[mPage].mVideo->VFunc07();
+        mPages[mPage].mVideo->Close();
         if (mPages[mPage].mMovieLayout != 0) {
             mPages[mPage].mMovieLayout->FreezeTask();
         }
@@ -521,7 +521,7 @@ TutorialPopup::TutorialPopup(atn::Task* parent, int id, CharaTask* chara)
     } else {
         sprintf(path, "database/tutorial/%s", mInfo->mFileName.c_str());
     }
-    mFile.VFunc01(path);
+    mFile.LoadRequest(path);
     if (id != 0x8E) {
         mUnkB0 = atn::D2A_Task::SetTask(this, "tips_shd.d2a", 0);
         mUnkB0->SetTaskPause(1);

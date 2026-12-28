@@ -19,7 +19,7 @@ LoadColliObject::LoadColliObject(const char* name) : LoadCore(name), mObjectData
 
 LoadColliObject::~LoadColliObject() {}
 
-void LoadColliObject::VFunc01() {
+void LoadColliObject::Setup() {
     if (mState == 2) {
         HcColliObjectReader reader(mBuffer);
         mObjectData = reader.mObjectData;
@@ -80,7 +80,7 @@ ColliObjectData* LH_ColliObject::fn_80472A34() const {
     return mCore != 0 ? ((LoadColliObject*)mCore)->mObjectData : 0;
 }
 
-void LH_ColliObject::VFunc01(const char* name) {
+void LH_ColliObject::LoadRequest(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadColliObject>(name, 1);
 }

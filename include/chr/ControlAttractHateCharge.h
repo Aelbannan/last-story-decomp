@@ -12,8 +12,8 @@ namespace chr {
 class ControlAttractHateCharge : public ControlBase {
 public:
     ControlAttractHateCharge(CharaTask* owner);  // 0x801B73F0
-    virtual int VFunc01();  // slot 1, 0x801B74FC
-    virtual void VFunc05();  // slot 5, 0x801B779C
+    virtual int Execute();  // slot 1, 0x801B74FC
+    virtual void Cancel();  // slot 5, 0x801B779C
 
 private:
     float mTimer;  // +0x08
@@ -24,7 +24,7 @@ class ControlOverdrive : public ControlBase {
 public:
     ControlOverdrive(CharaTask* owner, int skillId);  // 0x801B77DC
 
-    virtual int VFunc01();  // slot 1, 0x801B79D8
+    virtual int Execute();  // slot 1, 0x801B79D8
 
     int mSkillId;     // +0x08
     bool mApplied;    // +0x0C, the skill has been applied

@@ -17,7 +17,7 @@ public:
     virtual bool Query();                                         // slot 1, 0x8049D22C
     virtual void LoopExecute();                                   // slot 2, 0x8049D234
     virtual void Draw();                                          // slot 3, 0x8049D24C
-    virtual void Slot5(atn::MindowsFolder* folder);               // slot 5, 0x8049D1B4
+    virtual void SetMindows(atn::MindowsFolder* folder);          // slot 5, 0x8049D1B4
 
     // Weak at 0x804948D8; inlined in 0x8049DEE4.
     void fn_804948D8() {

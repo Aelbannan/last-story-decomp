@@ -2467,7 +2467,7 @@ void Manager::StartMovie() {
         return;
     }
     if (mMovie != 0) {
-        mMovie->VFunc06();
+        mMovie->Open();
         mMovie->mState = 3;
     }
     mIsMoviePlaying = 1;

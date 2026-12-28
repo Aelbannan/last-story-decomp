@@ -29,11 +29,11 @@ public:
     virtual void Draw();                                  // slot 3  0x802EEFE0
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x802F1490
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802EF0FC
-    virtual void vfunc61();                               // slot 61 0x802EF124
+    virtual void StartIdle();                             // slot 61 0x802EF124
     virtual void SetActionMode(int mode);                 // slot 62 0x802EF16C
-    virtual void vfunc63();                               // slot 63 0x802EF5FC
-    virtual void vfunc64();                               // slot 64 0x802F0328
-    virtual int vfunc65(AttackInfo& info);               // slot 65 0x802EF01C
+    virtual void UpdateActionMode();                      // slot 63 0x802EF5FC
+    virtual void UpdateAction();                          // slot 64 0x802F0328
+    virtual int PreDamaged(AttackInfo& info);            // slot 65 0x802EF01C
 
     void ReadParameter(const char* data, unsigned int size);  // 0x802EE9A8, name descriptive: reads the file of the enemy
     // Moves the beast while the player rides it: the wanted rotation and how far the stick is moved, 0 to 1.
@@ -43,8 +43,8 @@ public:
     void GetOn(CharaTask* player);        // 0x802F1240, name descriptive: the player gets on
     void GetOff(int release);             // 0x802F1320, name descriptive: the player gets off; if release is set, the beast waits for the next ride
 
-    void ControlByPad();                            // inlined in vfunc63; the name is descriptive
-    void SelectHomePoint();                         // inlined in vfunc63; the name is descriptive
+    void ControlByPad();                            // inlined in UpdateActionMode; the name is descriptive
+    void SelectHomePoint();                         // inlined in UpdateActionMode; the name is descriptive
     void UpdateColliCapsule();                      // inlined in LoopExecute; the name is descriptive
 
     CharaTask* mRushTarget;                    // +0x14D4, 0x802EE658, target of the rush (0x802EF7B8)

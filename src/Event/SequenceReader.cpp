@@ -840,7 +840,7 @@ void Sequence::CreateFromBinary(const char* name, unsigned long direct) {
         FreeFile();
         MarkUnusedActors();
     } else {
-        mFile.VFunc01(name);
+        mFile.LoadRequest(name);
         mState = 3;
     }
 }

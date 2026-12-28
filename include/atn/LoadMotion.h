@@ -9,7 +9,7 @@ class LoadMotion : public LoadCore {
 public:
     explicit LoadMotion(const char* name);  // 0x80476220
     virtual ~LoadMotion();
-    virtual void VFunc01();
+    virtual void Setup();
 
     unsigned int mMotionCrc;  // +0x5C: of the name without directory and extension
     int mUnk60;               // +0x60: 4 if the name begins with "fc_", else -1

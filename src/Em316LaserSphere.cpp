@@ -60,7 +60,7 @@ Em316LaserSphere::Em316LaserSphere(atn::Task* parent, const gs::NpcSetPoint* poi
         }
     }
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mUc066Efp.LoadRequest("ef_uc066.efp");
     mSk043c01Eff.LoadRequest("ef_sk043c_01.eff");
     mSk043aEfp.LoadRequest("ef_sk043a.efp");
@@ -143,7 +143,7 @@ void Em316LaserSphere::LoopExecute() {
                     UpdateMoveBetween();
                     break;
                 case 2:
-                    vfunc57();
+                    ControlDead();
                     break;
                 case 6:
                     UpdateFirstMove();
@@ -441,7 +441,7 @@ bool Em316LaserSphere::IsAttackedByPlayer(PlayerTask* player) {
                 atn::ColliSegment segment;
                 segment.mStart = player->mPosition;
                 segment.mStart.y += 20.0f;
-                segment.mEnd = segment.mStart + control->VFunc04() * 200.0f;
+                segment.mEnd = segment.mStart + control->GetDirection() * 200.0f;
                 if (atn::IsOverlap(segment, mColliCapsule.mShape)) {
                     return true;
                 }
@@ -492,7 +492,7 @@ void Em316LaserSphere::UpdateMode11() {
     }
 }
 
-void Em316LaserSphere::vfunc57() {
+void Em316LaserSphere::ControlDead() {
     if (mActionTimer >= 30) {
         atn::EffectManager::instance_->GroupClear(this, 1001, 0);
         mUnk12A4_02 = 1;
@@ -718,6 +718,6 @@ void Em316LaserSphere::StartMoveToPlayer(PlayerTask* player) {
     mActionMode = 7;
 }
 
-bool Em316LaserSphere::vfunc55() {
+bool Em316LaserSphere::IsAboutToAttack() {
     return mActionMode == 8;
 }

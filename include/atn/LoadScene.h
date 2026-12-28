@@ -14,7 +14,7 @@ class LoadScene : public LoadCore {
 public:
     explicit LoadScene(const char* name) : LoadCore(name) {}
     virtual ~LoadScene();
-    virtual void VFunc01();
+    virtual void Setup();
 
 private:
     void fn_804778DC(const SceneChunk* chunk);  // 0x804778DC: takes the cameras and lights at frame 0

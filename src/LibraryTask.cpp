@@ -62,7 +62,7 @@ LibraryTask::LibraryTask(atn::Task* parent)
     mArrowR->SetTaskPause(1);
     mScrollBar = atn::D2A_TaskInstance::SetTask(this, "scroll_bar.d2a");
     mScrollBar->SetTaskPause(1);
-    mTable.VFunc01("database/library/book_table_xx.u16");
+    mTable.LoadRequest("database/library/book_table_xx.u16");
     atn::SE::LoadBank("GROUP_EV1605");
 }
 
@@ -308,7 +308,7 @@ BookTask::BookTask(atn::Task* parent, const char* file, const wchar_t* name)
     mName = name;
     char path[0x100];
     sprintf(path, "database/library/%s_xx.u16", file);
-    mFile.VFunc01(path);
+    mFile.LoadRequest(path);
 }
 
 BookTask::~BookTask() {

@@ -53,7 +53,7 @@ class LoadEfp : public LoadCore {
 public:
     explicit LoadEfp(const char* name) : LoadCore(name) { mData.fn_802437B4(mName); }
     virtual ~LoadEfp();
-    virtual void VFunc01();
+    virtual void Setup();
 
     EfpData mData;  // +0x5C
 };

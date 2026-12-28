@@ -15,7 +15,7 @@ namespace chr {
 class ControlGmkCoffinOpening : public ControlBase {
 public:
     ControlGmkCoffinOpening(CharaTask* owner, const atn::Vector3& position, float angle);  // 0x801B409C
-    virtual int VFunc01();  // slot 1, 0x801B417C
+    virtual int Execute();  // slot 1, 0x801B417C
 
 private:
     int mStep;  // +0x08, step
@@ -25,14 +25,14 @@ private:
 class ControlGmkCoffinOpen : public ControlBase {
 public:
     ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3& position, float angle, int a);  // 0x801B4238
-    virtual int VFunc01();  // slot 1, 0x801B4344
+    virtual int Execute();  // slot 1, 0x801B4344
 };
 
 // Vtable 0x80780A20.
 class ControlGmkCoffinGetUp : public ControlBase {
 public:
     ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& rotation);  // 0x801B4394
-    virtual int VFunc01();  // slot 1, 0x801B44E8
+    virtual int Execute();  // slot 1, 0x801B44E8
 
 private:
     int mTimer;  // +0x08, timer, starts at 60
@@ -43,8 +43,8 @@ private:
 class ControlGmkTrapBat : public ControlBase {
 public:
     ControlGmkTrapBat(CharaTask* owner, float damage);  // 0x801B46E8
-    virtual int VFunc01();  // slot 1, 0x801B4788
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801B47EC
+    virtual int Execute();  // slot 1, 0x801B4788
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801B47EC
 
 private:
     float mDamage;  // +0x08, HP lost per update
@@ -54,7 +54,7 @@ private:
 class ControlGmkBreakArmor : public ControlBase {
 public:
     ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimmick, Np131LivingArmor* armor);  // 0x801B4D34
-    virtual int VFunc01();  // slot 1, 0x801B507C
+    virtual int Execute();  // slot 1, 0x801B507C
 
 private:
     GimmickCommon* mGimmick;    // +0x08

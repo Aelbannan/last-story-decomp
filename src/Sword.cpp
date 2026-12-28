@@ -4,9 +4,9 @@ Sword::Sword(int category, int number, int c, CharaTask* owner, int e) : Arms(ca
 
 Sword::~Sword() {}
 
-int Sword::VFunc01() {
+int Sword::IsLoading() {
     int result = 0;
-    if (Arms::VFunc01()) {
+    if (Arms::IsLoading()) {
         result = 1;
     }
     return result;

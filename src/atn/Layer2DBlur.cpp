@@ -12,11 +12,11 @@ namespace atn {
 
 Layer2DBlur::Layer2DBlur() : Layer2D("Blur2D") {}
 
-void Layer2DBlur::vfunc5() {
-    Layer2D::vfunc5();
+void Layer2DBlur::Begin() {
+    Layer2D::Begin();
 }
 
-void Layer2DBlur::vfunc6() {
+void Layer2DBlur::End() {
     int width = GraphicsDevice::instance_->mWidth;
     int height = GraphicsDevice::instance_->mHeight;
     GXPixModeSync();
@@ -68,7 +68,7 @@ void Layer2DBlur::vfunc6() {
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
     GraphicsDevice::instance_->ResetViewport();
     RenderManager::instance_->DrawFullScreen();
-    Layer2D::vfunc6();
+    Layer2D::End();
 }
 
 }  // namespace atn

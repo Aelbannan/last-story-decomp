@@ -4,11 +4,11 @@ int MapPartsBase::Slot10() {
     return 0;
 }
 
-void MapPartsBase::Slot9(unsigned int nameCrc, int visible) {}
+void MapPartsBase::SetVisibleByName(unsigned int nameCrc, int visible) {}
 
-void MapPartsBase::Slot8(atn::CsvTab& csv) {}
+void MapPartsBase::ParseOption(atn::CsvTab& csv) {}
 
-bool MapPartsBase::Slot6(const atn::Vector3& pos) {
+bool MapPartsBase::IsHideBirdView(const atn::Vector3& pos) {
     return false;
 }
 
@@ -29,4 +29,4 @@ void MapPartsBase::SetField4C(MapPartsBase* value) {
     mField4C = value;
 }
 
-void MapPartsBase::Slot5(atn::MindowsFolder* folder) {}
+void MapPartsBase::SetMindows(atn::MindowsFolder* folder) {}

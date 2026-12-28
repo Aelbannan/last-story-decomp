@@ -43,7 +43,7 @@ bool Augur::Query() {
     return false;
 }
 
-void Augur::Slot8() {
+void Augur::Start() {
     mPosition = mPoint->mPosition;
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
     atn::Vector3 offset(-7.0f, 0.0f, 6.0f);
@@ -168,7 +168,7 @@ int Augur::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool Augur::Slot22() {
+bool Augur::IsActive() {
     return mState != 1 && mPoint->mUnk7C != 0;
 }
 

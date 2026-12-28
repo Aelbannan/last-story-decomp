@@ -12,7 +12,7 @@ namespace chr {
 class ControlDropDown : public ControlBase {
 public:
     ControlDropDown(CharaTask* owner, const atn::Vector3& velocity);  // 0x801B2EDC
-    virtual int VFunc01();  // slot 1, 0x801B3098
+    virtual int Execute();  // slot 1, 0x801B3098
 
 protected:
     float mUnk08;                  // +0x08
@@ -29,7 +29,7 @@ protected:
 class ControlDropDownQuadruped : public ControlDropDown {
 public:
     ControlDropDownQuadruped(CharaTask* owner, const atn::Vector3& velocity);  // 0x801B3E70
-    virtual int VFunc01();  // slot 1, 0x801B3EEC
+    virtual int Execute();  // slot 1, 0x801B3EEC
 };
 
 }  // namespace chr

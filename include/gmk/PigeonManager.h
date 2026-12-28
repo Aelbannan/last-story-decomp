@@ -71,7 +71,7 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Slot6();
+    virtual void ParseFile();
 
     static PigeonManager* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80405DD4
 

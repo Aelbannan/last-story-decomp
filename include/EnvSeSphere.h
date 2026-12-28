@@ -13,7 +13,7 @@ public:
     virtual bool Query();                // slot 1 0x8036243C
     virtual void LoopExecute();          // slot 2 0x80362440
     virtual void Draw();                 // slot 3 0x80362598
-    virtual void vfunc5(atn::Csv* csv);  // slot 5 0x803623C8, centre and radius
+    virtual void ParseParam(atn::Csv* csv);  // slot 5 0x803623C8, centre and radius
 
     static EnvSeSphere* SetTask(atn::Task* parent, int index);  // 0x80362278, name descriptive
 

@@ -180,10 +180,10 @@ void LensFlare::DrawFlares(float rate) {
     }
 }
 
-int LensFlare::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
+int LensFlare::IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
     return 1;
 }
 
-void LensFlare::VFunc04(RenderManager* render) {}
+void LensFlare::Prerender(RenderManager* render) {}
 
 }  // namespace atn

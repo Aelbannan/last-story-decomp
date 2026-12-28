@@ -69,7 +69,7 @@ inline void ShopIdentify::MakeList() {
 bool ShopIdentify::Query() {
     if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
         fn_8057F8FC();
-        VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
+        ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
         MakeList();
 
         StartTextLayout(mTopBase, 0.0f, 1, 1.0f, 0);
@@ -94,16 +94,16 @@ bool ShopIdentify::Query() {
 void ShopIdentify::LoopExecute() {
     switch (mState) {
     case 0:
-        VFunc08();
+        UpdateOpen();
         break;
     case 1:
-        VFunc09();
+        UpdateClose();
         break;
     case 2:
-        VFunc10();
+        UpdateMessage();
         break;
     case 3:
-        VFunc11();
+        UpdateQuestion();
         break;
     case 4:
         UpdateTopMenu();
@@ -174,7 +174,7 @@ void ShopIdentify::Draw() {
     }
 }
 
-void ShopIdentify::VFunc05(int state) {
+void ShopIdentify::ChangeState(int state) {
     mIsActive = 1;
     mLastState = mState;
     mState = state;
@@ -200,7 +200,7 @@ void ShopIdentify::VFunc05(int state) {
             PlaySystemSe(11);
             ShowMessage(1, 11, 0);
             mState = 4;
-            VFunc05(2);
+            ChangeState(2);
         } else {
             mCursor = mListCursor;
             mTop = mListTop;
@@ -223,7 +223,7 @@ void ShopIdentify::VFunc05(int state) {
             PlaySystemSe(11);
             ShowMessage(1, 10, 0);
             mState = 4;
-            VFunc05(2);
+            ChangeState(2);
         }
         break;
     case 6:
@@ -246,28 +246,28 @@ void ShopIdentify::VFunc05(int state) {
     }
 }
 
-void ShopIdentify::VFunc06(int state) {
+void ShopIdentify::AcceptQuestion(int state) {
     Entry* entry = &mEntries[mListCursor];
     if (state == 3) {
         PlaySystemSe(28);
-        VFunc05(8);
+        ChangeState(8);
         Inventory::instance_->SubMoney(entry->mPrice);
     } else if (state == 5) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
-        VFunc05(5);
+        ChangeState(5);
     } else if (state == 4) {
         int next = SellIdentifiedItem(mListCursor, 1);
         PlaySystemSe(25);
-        VFunc05(next);
+        ChangeState(next);
     } else {
         PlaySystemSe(1);
-        VFunc05(7);
+        ChangeState(7);
     }
 }
 
-void ShopIdentify::VFunc07(int no) {
+void ShopIdentify::CloseMessage(int no) {
     if (no == 17) {
         mLastState = SellIdentifiedItem(mListCursor, 0);
         PlaySystemSe(25);
@@ -310,20 +310,20 @@ void ShopIdentify::UpdateTopMenu() {
         switch (mMenuCursor) {
         case 0:
             PlaySystemSe(1);
-            VFunc05(7);
+            ChangeState(7);
             break;
         case 1:
             PlaySystemSe(1);
-            VFunc05(5);
+            ChangeState(5);
             break;
         case 2:
             PlaySystemSe(2);
-            VFunc05(1);
+            ChangeState(1);
             break;
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc05(1);
+        ChangeState(1);
     }
 }
 
@@ -352,19 +352,19 @@ void ShopIdentify::UpdateItemList() {
         if (message == 0) {
             PlaySystemSe(1);
             ShowQuestion(1, 3, 0);
-            VFunc05(3);
+            ChangeState(3);
         } else if (message == 6) {
             PlaySystemSe(1);
             ShowQuestion(1, 4, 0);
-            VFunc05(3);
+            ChangeState(3);
         } else {
             PlaySystemSe(11);
             ShowMessage(1, message, 0);
-            VFunc05(2);
+            ChangeState(2);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc05(4);
+        ChangeState(4);
     }
 }
 
@@ -387,9 +387,9 @@ void ShopIdentify::UpdateResult() {
             PlaySystemSe(1);
             if (num >= 10) {
                 ShowMessage(1, 17, 0);
-                VFunc05(2);
+                ChangeState(2);
             } else {
-                VFunc05(7);
+                ChangeState(7);
             }
         }
     }
@@ -514,7 +514,7 @@ void ShopIdentify::DrawResult(Entry* entry) {
     mIdentify->GetVars().SetVariablePos("pos0011", 155.0f - width - 16.0f, 0);
 }
 
-void ShopIdentify::VFunc14() {
+void ShopIdentify::RefreshList() {
     if (mState == 5) {
         MakeSellList();
     }

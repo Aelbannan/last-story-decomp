@@ -16,7 +16,7 @@
 
 HomingBullet::HomingBullet() {}
 
-void HomingBullet::vfunc8(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
+void HomingBullet::Fire(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                           CharaTask* owner, const HomingParam& homing, unsigned int flags) {
     mUnk84 = 0;
     mOwner = owner;
@@ -47,9 +47,9 @@ void HomingBullet::vfunc8(const BulletParam& param, const atn::Vector3& position
     EventHookList::GetInstance()->Call(12, this, &event);
 }
 
-void HomingBullet::vfunc1(int record, int arg1) {
+void HomingBullet::End(int record, int arg1) {
     int isFirst = (mFlags & 4) == 0;
-    Bullet::vfunc1(0, arg1);
+    Bullet::End(0, arg1);
     if (isFirst) {
         if (GameTask::Order()->mReplayBuffer != 0) {
             ReplayBulletCommand command;
@@ -60,24 +60,24 @@ void HomingBullet::vfunc1(int record, int arg1) {
     }
 }
 
-void HomingBullet::vfunc2() {
+void HomingBullet::Execute() {
     float step = atn::RenderConfig::instance_->mFrameSpeed;
     if (mUnk94 >= 0.0f) {
         mUnk94 -= step;
         if (mUnk94 <= 0.0f) {
-            vfunc1(1, 0);
+            End(1, 0);
         }
         return;
     }
     if (mUnk78 >= mParam.mSkill->mEffect.mDistance) {
-        vfunc1(1, 0);
+        End(1, 0);
         return;
     }
     mUnk14 = mPosition;
     mPosition += mVelocity * step;
     mUnk78 += mSpeed * step;
     if (mHoming.mTarget == 0) {
-        vfunc1(1, 0);
+        End(1, 0);
         return;
     }
     if (mHoming.IsActive()) {
@@ -111,7 +111,7 @@ void HomingBullet::vfunc2() {
                 mUnkC4 = MIN(mHoming.mUnk10, mUnkC4 + mHoming.mUnk10 * 0.1f);
             }
             if ((mFlags & 0x400000) == 0x400000 && distance < 1.5f * speed) {
-                vfunc1(1, 0);
+                End(1, 0);
                 return;
             }
         }
@@ -140,7 +140,7 @@ void HomingBullet::vfunc3(const atn::Matrix3x4* matrix) {
     mMatrix = *matrix;
 }
 
-void HomingBullet::vfunc4() {}
+void HomingBullet::ClearUsed() {}
 
 void HomingBullet::fn_80441E8C(const atn::Vector3& direction, CharaTask* owner, CharaTask* target) {
     mUnk84 = 0;
@@ -156,7 +156,7 @@ void HomingBullet::fn_80441E8C(const atn::Vector3& direction, CharaTask* owner, 
     UpdateMatrix();
 }
 
-int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
+int HomingBullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
     if ((mFlags & 0x100) == 0x100 && chara->IsUnkD() && (chara->mGuard || chara->mType != 0)) {
         atn::Vector3 direction = mVelocity;
         direction.y = 0.0f;
@@ -232,7 +232,7 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
                         GameTask::instance_->SetLocalFlag(204, 1);
                     }
                     atn::SE::Play("SE_DG036_015", 1.0f, 0, -1);
-                    vfunc1(1, 0);
+                    End(1, 0);
                 }
             } else {
                 int condition = 8;
@@ -266,13 +266,13 @@ int HomingBullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
     return 0;
 }
 
-void HomingBullet::vfunc6(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction) {
+void HomingBullet::Reflect(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction) {
     mOwner->GetTargetPosition(2);
     mHoming.mTarget = mOwner;
     mHoming.mSpeed = 0.5f * mSpeed;
     BattleTask::instance_->Throw(chara, mParam.mSkill, position, direction, &mHoming, 0, 0, 0.0f, 1.0f);
 }
 
-CharaTask* HomingBullet::vfunc7() {
+CharaTask* HomingBullet::GetTarget() {
     return mHoming.mTarget;
 }

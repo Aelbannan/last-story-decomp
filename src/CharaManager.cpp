@@ -57,7 +57,7 @@ void CharaManager<PlayerTask>::RemoveChara(PlayerTask* task) {
 }
 
 template <>
-void CharaManager<PlayerTask>::VFunc05() {
+void CharaManager<PlayerTask>::StartAll() {
     PlayerTask* task = mHead;
     while (task != 0) {
         task->SetControlMode(2);
@@ -195,7 +195,7 @@ void CharaManager<EnemyTask>::RemoveChara(EnemyTask* task) {
 }
 
 template <>
-void CharaManager<EnemyTask>::VFunc05() {
+void CharaManager<EnemyTask>::StartAll() {
     EnemyTask* task = mHead;
     while (task != 0) {
         task->SetControlMode(2);
@@ -294,7 +294,7 @@ void CharaManager<NpcTask>::RemoveChara(NpcTask* task) {
 }
 
 template <>
-void CharaManager<NpcTask>::VFunc05() {
+void CharaManager<NpcTask>::StartAll() {
     NpcTask* task = mHead;
     while (task != 0) {
         task->SetControlMode(2);

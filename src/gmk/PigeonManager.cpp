@@ -410,7 +410,7 @@ void PigeonManager::Draw() {
     }
 }
 
-void PigeonManager::Slot6() {
+void PigeonManager::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int motionNum = 0;
     do {

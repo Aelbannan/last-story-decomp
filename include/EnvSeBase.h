@@ -16,8 +16,10 @@ public:
         mParam->mType = type;
     }
     virtual ~EnvSeBase();                 // slot 0 0x80360C5C
-    virtual void vfunc5(atn::Csv* csv);  // slot 5 0x80360EA0, reads the cells that depend on the class
-    virtual bool vfunc6();                // slot 6 0x8036103C, true if the listener is inside mDistance
+    // slot 5 0x80360EA0, reads the cells that depend on the class, name descriptive
+    virtual void ParseParam(atn::Csv* csv);
+    // slot 6 0x8036103C, true if the listener is inside mDistance, name descriptive
+    virtual bool IsHearable();
 
     void Load(atn::Csv* csv);      // 0x80360CDC, name descriptive: reads the common cells, then calls slot 5
     void UpdatePlaying();          // 0x80360EA4, name descriptive: starts or stops the sound

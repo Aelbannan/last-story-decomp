@@ -300,7 +300,7 @@ inline void EnvSeManager::DeleteSounds() {
 void EnvSeManager::LoadRequest(const char* name) {
     DeleteSounds();
     mState = 2;
-    mFile.VFunc01(name);
+    mFile.LoadRequest(name);
 }
 
 void EnvSeManager::ReadEnvSeFile() {

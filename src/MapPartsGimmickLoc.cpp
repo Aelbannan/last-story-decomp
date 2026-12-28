@@ -31,8 +31,8 @@ MapPartsGimmickLoc* MapPartsGimmickLoc::SetTask(atn::Task* parent, int type, atn
 MapPartsGimmickLoc::MapPartsGimmickLoc(atn::Task* parent, int type, atn::CsvTab& csv)
     : MapPartsBase(parent, type), mUnk50(0), mActive(0), mName(""), mVisible(true), mHideBirdView(false),
       mPosition(0.0f, 0.0f, 0.0f), mHideY(0.0f) {
-    mFile.VFunc01(csv.GetNextCell());
-    Slot8(csv);
+    mFile.LoadRequest(csv.GetNextCell());
+    ParseOption(csv);
 }
 
 MapPartsGimmickLoc::~MapPartsGimmickLoc() {
@@ -41,7 +41,7 @@ MapPartsGimmickLoc::~MapPartsGimmickLoc() {
     }
 }
 
-void MapPartsGimmickLoc::Slot8(atn::CsvTab& csv) {
+void MapPartsGimmickLoc::ParseOption(atn::CsvTab& csv) {
     const char* word = csv.GetNextCell();
     do {
         if (strcmp(word, "") != 0) {
@@ -398,7 +398,7 @@ void MapPartsGimmickLoc::Stop() {
 void MapPartsGimmickLoc::fn_80499CCC(atn::Scene* scene) {
     for (GimmickCommon* gimmick = static_cast<GimmickCommon*>(mFirstChild); gimmick != 0;
          gimmick = static_cast<GimmickCommon*>(gimmick->GetNextSibling())) {
-        gimmick->Slot13(scene);
+        gimmick->SetScene(scene);
     }
     for (unsigned int i = 0; i < mSwings.size(); i++) {
         mSwings[i]->SetScene(scene);
@@ -417,7 +417,7 @@ void MapPartsGimmickLoc::fn_80499D60(MapPartsArea* areas) {
     }
 }
 
-void MapPartsGimmickLoc::Slot9(unsigned int nameCrc, int visible) {
+void MapPartsGimmickLoc::SetVisibleByName(unsigned int nameCrc, int visible) {
     std::string name = atn::FileGetLeaf(mFile.GetName());
     if (nameCrc == atn::crc32(name.c_str()) || nameCrc == atn::crc32("<all>")) {
         mVisible = visible != 0;
@@ -431,6 +431,6 @@ void MapPartsGimmickLoc::Slot9(unsigned int nameCrc, int visible) {
     }
 }
 
-bool MapPartsGimmickLoc::Slot6(const atn::Vector3& pos) {
+bool MapPartsGimmickLoc::IsHideBirdView(const atn::Vector3& pos) {
     return mHideBirdView && mHideY > 10.0f + pos.y;
 }

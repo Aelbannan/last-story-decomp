@@ -16,9 +16,9 @@ class LayerShadow : public Layer3D {
 public:
     LayerShadow();                          // 0x800B6BEC
     virtual ~LayerShadow();                 // slot 0 0x800B955C
-    virtual void vfunc2(RenderNode* list);  // slot 2 0x800B79E4
-    virtual void vfunc5();                  // slot 5 0x800B8964
-    virtual void vfunc6();                  // slot 6 0x800B8F40
+    virtual void Prepare(RenderNode* list);  // slot 2 0x800B79E4
+    virtual void Begin();                   // slot 5 0x800B8964
+    virtual void End();                     // slot 6 0x800B8F40
 
     // Inlined in 0x80073A6C, 0x800742C8 and 0x800748D8; the names are descriptive.
     GXTexObj* GetShadowTexture() { return &mUnk460; }

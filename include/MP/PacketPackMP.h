@@ -24,7 +24,7 @@ public:
             mCrypt = 0;
         }
     }
-    virtual unsigned char VFunc01() { return 0; }
+    virtual unsigned char GetEndId() { return 0; }
     virtual unsigned char GetMessageCount() { return FUNC_MESSAGE_COUNT; }
     virtual unsigned char GetMessageIndex(int messageId);
     virtual atn::net::FuncMessage* GetMessage(unsigned char index);

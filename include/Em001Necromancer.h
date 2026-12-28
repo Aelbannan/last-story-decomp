@@ -35,7 +35,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80245BBC
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x80246450
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x80246478
-    virtual void vfunc57();                               // slot 57 0x80246508
+    virtual void ControlDead();                           // slot 57 0x80246508
 
     void fn_80245F14();
     void fn_80246244();

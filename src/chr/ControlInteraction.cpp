@@ -19,7 +19,7 @@ ControlInteractionBase::ControlInteractionBase(CharaTask* owner, int action, int
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlInteractionBase::VFunc01() {
+int ControlInteractionBase::Execute() {
     CharaTask* owner = mOwner;
     atn::Model& model = owner->mModel;
     if (mBlendTimer > 0) {
@@ -52,7 +52,7 @@ void ControlInteractionBase::Init(const atn::Vector3& start, const atn::Vector3&
 
 ControlDuckUnderA::ControlDuckUnderA(CharaTask* owner) : ControlInteractionBase(owner, 0x18, 0x49) {}
 
-int ControlDuckUnderA::VFunc01() {
+int ControlDuckUnderA::Execute() {
     int result = 0;
     atn::Model& model = mOwner->mModel;
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
@@ -158,7 +158,7 @@ ControlDiveIntoWater::ControlDiveIntoWater(CharaTask* owner, const atn::Vector3&
     mPrevPosition = GetBodyPos();
 }
 
-int ControlDiveIntoWater::VFunc01() {
+int ControlDiveIntoWater::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         mOwner->SetPosition(mOwner->mModel.GetNodeMatrix(mOwner->GetReferenceNodeNo())->GetTranslation());
@@ -173,7 +173,7 @@ int ControlDiveIntoWater::VFunc01() {
     return result;
 }
 
-atn::Vector3 ControlDiveIntoWater::VFunc03() const {
+atn::Vector3 ControlDiveIntoWater::GetPosition() const {
     return mOwner->mModel.GetNodeMatrix(mOwner->mReferenceNodeNo)->GetTranslation();
 }
 

@@ -65,8 +65,8 @@ inline void CharaPathMove::UpdateCharas(int arg) {
     }
 }
 
-void CharaPathMove::Slot8() {
-    Slot9();
+void CharaPathMove::Start() {
+    ClearCommands();
     ScriptParam param(1);
     ScriptTrigger(&param);
     mStartTimer = rand() % 60;
@@ -80,7 +80,7 @@ void CharaPathMove::Slot8() {
 
 void CharaPathMove::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     UpdateCharas(0);
 }
@@ -100,11 +100,11 @@ void CharaPathMove::Draw() {
     }
 }
 
-bool CharaPathMove::Slot5() {
+bool CharaPathMove::IsLoadingResource() {
     return false;
 }
 
-void CharaPathMove::Slot6() {
+void CharaPathMove::ParseFile() {
     mPath.Clear();
     mPathPoint.clear();
     mUpperMotion.clear();
@@ -161,16 +161,16 @@ int CharaPathMove::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void CharaPathMove::Slot26(int state) {
+void CharaPathMove::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-bool CharaPathMove::Slot22() {
+bool CharaPathMove::IsActive() {
     return mState == 1;
 }
 
-void CharaPathMove::Slot25(atn::MindowsFolder* parent) {
+void CharaPathMove::SetMindows(atn::MindowsFolder* parent) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);

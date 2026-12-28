@@ -19,20 +19,21 @@ public:
     virtual ~MapPartsBase() {}
 
     // Adds the entries of the part to the debug menu.
-    virtual void Slot5(atn::MindowsFolder* folder);         // 0x8049641C
+    // The names of the slots are descriptive.
+    virtual void SetMindows(atn::MindowsFolder* folder);    // 0x8049641C
     // True if the part has to be hidden in the bird view at this height.
-    virtual bool Slot6(const atn::Vector3& pos);            // 0x8049639C
+    virtual bool IsHideBirdView(const atn::Vector3& pos);   // 0x8049639C
     // Bounding box of the part; the base version returns the empty box (1e16, -1e16).
-    virtual atn::AABB Slot7(atn::AABBTree* tree) {          // 0x8042488C
+    virtual atn::AABB MakeBox(atn::AABBTree* tree) {        // 0x8042488C
         atn::AABB box;
         box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
         box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
         return box;
     }
     // Reads the options that follow the file name.
-    virtual void Slot8(atn::CsvTab& csv);                   // 0x80496398
+    virtual void ParseOption(atn::CsvTab& csv);             // 0x80496398
     // Shows or hides the part if the crc32 is that of its name or of "<all>".
-    virtual void Slot9(unsigned int nameCrc, int visible);  // 0x80496394
+    virtual void SetVisibleByName(unsigned int nameCrc, int visible);  // 0x80496394
     virtual int Slot10();                                   // 0x8049638C
 
     void LinkTail(MapPartsBase* tail);

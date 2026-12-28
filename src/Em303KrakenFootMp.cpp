@@ -108,7 +108,7 @@ Em303KrakenFootMp::Em303KrakenFootMp(atn::Task* parent, const gs::NpcSetPoint* p
     } else {
         sprintf(path, "/database/chara/special/db_em303_00_00.csv\0");
     }
-    mParamFile.VFunc01(path);
+    mParamFile.LoadRequest(path);
     mBd006Efp.LoadRequest("/effect/ef_bd006.efp");
 }
 
@@ -170,16 +170,16 @@ void Em303KrakenFootMp::LoopExecute() {
         mDeathStarted = false;
     }
     if (!mRemote) {
-        if (IsUnkD() && mActionMode != 0 && !vfunc60()) {
+        if (IsUnkD() && mActionMode != 0 && !CanFight()) {
             SetActionMode(0);
         }
-        vfunc63();
+        UpdateActionMode();
     } else {
         if (IsUnkI() && mActionMode != 2) {
             SetDead();
         }
         if (mActionMode == 2) {
-            vfunc57();
+            ControlDead();
         }
     }
     fn_8014C540();
@@ -208,7 +208,7 @@ void Em303KrakenFootMp::Draw() {
     }
 }
 
-void Em303KrakenFootMp::vfunc61() {
+void Em303KrakenFootMp::StartIdle() {
     ChangeActionMode(0);
 }
 
@@ -269,7 +269,7 @@ inline void Em303KrakenFootMp::UpdateNormal() {
     SelectAction();
 }
 
-void Em303KrakenFootMp::vfunc63() {
+void Em303KrakenFootMp::UpdateActionMode() {
     mTarget = mAIData.mTarget;
     if (mTarget == 0) {
         mTarget = PlayerManager::instance_->GetCharaTop();
@@ -279,7 +279,7 @@ void Em303KrakenFootMp::vfunc63() {
     if (mAIData.mUnkC0 == 0 || mTarget == 0) {
         switch (mActionMode) {
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         case 12:
             mPosition.y = -10000.0f;
@@ -318,7 +318,7 @@ void Em303KrakenFootMp::vfunc63() {
             UpdateWait();
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         case 12:
             mPosition.y = -10000.0f;
@@ -331,7 +331,7 @@ void Em303KrakenFootMp::vfunc63() {
     mPosition.y = mYOffset;
 }
 
-void Em303KrakenFootMp::vfunc64() {}
+void Em303KrakenFootMp::UpdateAction() {}
 
 void Em303KrakenFootMp::Damaged(AttackInfo& info, int a) {
     if (mActionMode == 7) {
@@ -466,7 +466,7 @@ void Em303KrakenFootMp::StartDeath(int type) {
     }
 }
 
-void Em303KrakenFootMp::vfunc57() {
+void Em303KrakenFootMp::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);

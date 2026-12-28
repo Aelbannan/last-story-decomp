@@ -58,39 +58,40 @@ public:
     virtual void UpdateDamageSphere();              // slot 19 0x80274518
     virtual void StartGuarded(int a);               // slot 29 0x80274508
     virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x80279858
-    virtual void vfunc57();                         // slot 57 0x80274F54
-    virtual void vfunc60();                         // slot 60 0x802745A0, new
-    virtual void vfunc61();                         // slot 61 0x802747D0, new
-    virtual void vfunc62();                         // slot 62 0x80274CFC, new
-    virtual void vfunc63();                         // slot 63 0x80274E7C, new
-    virtual void vfunc64();                         // slot 64 0x80275094, new
-    virtual void vfunc65();                         // slot 65 0x80275160, new
-    virtual void vfunc66();                         // slot 66 0x80275228, new
-    virtual void vfunc67();                         // slot 67 0x80275AFC, new
-    virtual void vfunc68();                         // slot 68 0x8027606C, new
-    virtual void vfunc69();                         // slot 69 0x8027641C, new
-    virtual void vfunc70();                         // slot 70 0x80276484, new
-    virtual void vfunc71();                         // slot 71 0x80276648, new
-    virtual void vfunc72();                         // slot 72 0x802766B8, new
-    virtual void vfunc73();                         // slot 73 0x802767B0, new
-    virtual void vfunc74();                         // slot 74 0x80277A88, new
-    virtual void vfunc75();                         // slot 75 0x8027686C, new
-    virtual void vfunc76();                         // slot 76 0x802768CC, new
-    virtual void vfunc77();                         // slot 77 0x80276BF4, new
-    virtual void vfunc78();                         // slot 78 0x80276B3C, new
-    virtual void vfunc79();                         // slot 79 0x80276CAC, new
-    virtual void vfunc80();                         // slot 80 0x80276E44, new
-    virtual void vfunc81();                         // slot 81 0x80276ECC, new
-    virtual void vfunc82();                         // slot 82 0x802773F8, new
-    virtual bool vfunc83(int mode);                 // slot 83 0x80277478, new
-    virtual void vfunc84();                         // slot 84 0x802777CC, new
-    virtual void vfunc85();                         // slot 85 0x80277850, new
-    virtual void vfunc86();                         // slot 86 0x802778B0, new
-    virtual void vfunc87();                         // slot 87 0x80276944, new
-    virtual void vfunc88();                         // slot 88 0x80277AF0, new
-    virtual void vfunc89();                         // slot 89 0x80277968, new
-    virtual const gs::WarpPoint* vfunc90();      // slot 90 0x80278330, new
-    virtual CharaTask* vfunc91();                   // slot 91 0x80276D58, new
+    virtual void ControlDead();                     // slot 57 0x80274F54
+    // The names of slots 60 to 91 are descriptive.
+    virtual void UpdateTarget();                    // slot 60 0x802745A0, new
+    virtual void UpdateMove();                      // slot 61 0x802747D0, new
+    virtual void SelectAction();                    // slot 62 0x80274CFC, new
+    virtual void UpdateIdle();                      // slot 63 0x80274E7C, new
+    virtual void UpdateAttack();                    // slot 64 0x80275094, new
+    virtual void UpdateTackle();                    // slot 65 0x80275160, new
+    virtual void UpdateThread();                    // slot 66 0x80275228, new
+    virtual void UpdatePull();                      // slot 67 0x80275AFC, new
+    virtual void UpdateSwallow();                   // slot 68 0x8027606C, new
+    virtual void UpdateThreadCut();                 // slot 69 0x8027641C, new
+    virtual void UpdateTurn();                      // slot 70 0x80276484, new
+    virtual void UpdateReinforce();                 // slot 71 0x80276648, new
+    virtual void UpdateMoveReinforce();             // slot 72 0x802766B8, new
+    virtual void UpdateMoveThread();                // slot 73 0x802767B0, new
+    virtual void UpdateGuardedAction();             // slot 74 0x80277A88, new
+    virtual void UpdateStop();                      // slot 75 0x8027686C, new
+    virtual void StartIdle();                       // slot 76 0x802768CC, new
+    virtual void StartAttack();                     // slot 77 0x80276BF4, new
+    virtual void StartTackle();                     // slot 78 0x80276B3C, new
+    virtual void StartThread();                     // slot 79 0x80276CAC, new
+    virtual void StartPull();                       // slot 80 0x80276E44, new
+    virtual void StartSwallow();                    // slot 81 0x80276ECC, new
+    virtual void StartThreadCut();                  // slot 82 0x802773F8, new
+    virtual bool StartTurn(int mode);               // slot 83 0x80277478, new
+    virtual void StartReinforce();                  // slot 84 0x802777CC, new
+    virtual void StartMoveReinforce();              // slot 85 0x80277850, new
+    virtual void StartMoveThread();                 // slot 86 0x802778B0, new
+    virtual void StartDead();                       // slot 87 0x80276944, new
+    virtual void StartGuardedAction();              // slot 88 0x80277AF0, new
+    virtual void StartStop();                       // slot 89 0x80277968, new
+    virtual const gs::WarpPoint* FindThreadPoint();  // slot 90 0x80278330, new
+    virtual CharaTask* FindThreadTarget();          // slot 91 0x80276D58, new
 
     void ResetAction();  // 0x8027688C, name descriptive: starts an action: clears two counters, takes a hit id
     int fn_80277B84(const CharaTask* chara) const;
@@ -99,8 +100,8 @@ public:
     void ReviveCharas();                              // 0x80277DC4, name descriptive: lets the characters of mReinforceChara appear again
     bool fn_8027819C() const;                         // is at most one character of mReinforceChara alive
     int fn_8027851C(CharaTask* chara);
-    void HitThread(CharaTask* player, int index, int isTarget);  // inlined in vfunc66, the name is descriptive
-    void StartThread(CharaTask* chara, int index, int isTarget);  // 0x80278634, name descriptive: starts a thread
+    void HitThread(CharaTask* player, int index, int isTarget);  // inlined in UpdateThread, the name is descriptive
+    void CreateThread(CharaTask* chara, int index, int isTarget);  // 0x80278634, name descriptive
     void EndThread(int index);  // 0x802790A0, name descriptive: ends a thread
     void EndAllThreads();  // 0x80279054, name descriptive
     void fn_80279280();

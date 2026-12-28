@@ -13,7 +13,7 @@ class ControlUseSkill : public ControlBase {
 public:
     ControlUseSkill(CharaTask* owner, const db::Skill* skill, CharaTask* target, int motionNo,
                     const char* node, float frame);  // 0x801C93C4
-    virtual int VFunc01();  // slot 1, 0x801C951C
+    virtual int Execute();  // slot 1, 0x801C951C
 
 private:
     const db::Skill* mSkill;  // +0x08

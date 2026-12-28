@@ -174,7 +174,7 @@ void D2AMpMenuSetMessage::SetState(int state) {
         EndPrevState();
         switch (mState) {
         case 1:
-            Slot5();
+            OnOpen();
             atn::D2A_Task::Play(mBase, 1.0f, 0);
             atn::D2A_Task::Play(mLogo, 1.0f, 0);
             mSelectBase->GetVars().SetVariableString("string0037(1)", L"");
@@ -214,7 +214,7 @@ void D2AMpMenuSetMessage::SetState(int state) {
             atn::D2A_Task::Play(mScrollBar, 1.0f, 0);
             break;
         case 7:
-            Slot6();
+            OnClose();
             atn::D2A_Task::Play(mBase, -1.0f, 0);
             atn::D2A_Task::Play(mLogo, -1.0f, 0);
             for (int i = 0; i < 10; i++) {
@@ -225,10 +225,10 @@ void D2AMpMenuSetMessage::SetState(int state) {
     }
 }
 
-void D2AMpMenuSetMessage::Slot5() {
+void D2AMpMenuSetMessage::OnOpen() {
 }
 
-void D2AMpMenuSetMessage::Slot6() {
+void D2AMpMenuSetMessage::OnClose() {
 }
 
 void D2AMpMenuSetMessage::EndPrevState() {
@@ -621,7 +621,7 @@ void D2AMpMenuSetMessage::Draw() {
         DrawMessages();
         break;
     case 7:
-        Slot6();
+        OnClose();
         mBase->ClearFlag4();
         mLogo->ClearFlag4();
         break;

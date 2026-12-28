@@ -82,7 +82,7 @@ EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, const gs::NpcSetPoint*
         path = "/database/chara/special/" + path;
     }
     if (!path.empty()) {
-        mParamFile.VFunc01(path.c_str());
+        mParamFile.LoadRequest(path.c_str());
     }
 }
 

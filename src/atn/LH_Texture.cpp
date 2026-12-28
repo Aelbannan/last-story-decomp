@@ -9,7 +9,7 @@ namespace atn {
 
 LoadTexture::~LoadTexture() {}
 
-void LoadTexture::VFunc01() {
+void LoadTexture::Setup() {
     if (mState == 2) {
         SetState(3);
         ChunkFile file;
@@ -29,7 +29,7 @@ unsigned int LH_Texture::GetNumMipLevels() const {
     return mCore != 0 ? GetFirstChunk<TextureChunk>(mCore->mBuffer)->mMipLevelNum : 0;
 }
 
-void LH_Texture::VFunc01(const char* name) {
+void LH_Texture::LoadRequest(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadTexture>(name, 1);
 }

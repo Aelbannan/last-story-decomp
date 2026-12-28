@@ -6,7 +6,7 @@
 
 namespace chr {
 
-// Calls two functions one after the other, sizeof 0x28. Used by the VFunc02 at 0x8019C234 and 0x801AEA04.
+// Calls two functions one after the other, sizeof 0x28. Used by the GetNextFunc at 0x8019C234 and 0x801AEA04.
 // The name is in the type information of the game (0x8077ED78).
 class DoubleFunction {
 public:

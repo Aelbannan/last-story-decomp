@@ -57,7 +57,7 @@ EnemyJill::EnemyJill(atn::Task* parent, const gs::NpcSetPoint* point)
       mUnk17C0(0),
       mStartWithHighJump(1) {
     mBoss = 1;
-    mParamFile.VFunc01("database/chara/special/db_enemy_jill.csv");
+    mParamFile.LoadRequest("database/chara/special/db_enemy_jill.csv");
     atn::MindowsFolder* folder = mMindows.CreateFolder("EnemyJill");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     folder->AddBool("DebugLog", &mDebugLog, 0, 0);
@@ -655,8 +655,8 @@ void EnemyJill::UpdateAttack() {
                     mModel.SetMotionSpeed(0, 6.0f / (6.0f + mAttackChanceFrame));
                 }
                 if (BattleTask::instance_ != 0 && fn_80158CA4()) {
-                    if (mControl && mControl->VFunc10() > mHitCount) {
-                        mHitCount = mControl->VFunc10();
+                    if (mControl && mControl->GetHitIndex() > mHitCount) {
+                        mHitCount = mControl->GetHitIndex();
                         mRestHitNum = 1;
                         mHitId = BattleTask::instance_->GetHitId();
                     }

@@ -1181,15 +1181,15 @@ GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType
       mWriteLog(0),
       mLastRunning(0) {
     memset(mFileData, 0, sizeof(mFileData));
-    mFiles[0].VFunc01(name);
+    mFiles[0].LoadRequest(name);
     if (mapType == 1 && Config::instance_->mLoadTownSubScript != 0) {
         std::string path = "/game_scene/tw_subquest.sc";
         if (atn::FileExist(path.c_str()) && arg3 != 3) {
-            mFiles[1].VFunc01(path.c_str());
+            mFiles[1].LoadRequest(path.c_str());
         }
         path = "/game_scene/tw_hintnpc.sc";
         if (atn::FileExist(path.c_str())) {
-            mFiles[2].VFunc01(path.c_str());
+            mFiles[2].LoadRequest(path.c_str());
         }
     } else {
         for (int i = 1; i < 3; i++) {
@@ -1198,7 +1198,7 @@ GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType
             path += boost::lexical_cast<std::string>(i);
             path += ".sc";
             if (atn::FileExist(path.c_str())) {
-                mFiles[i].VFunc01(path.c_str());
+                mFiles[i].LoadRequest(path.c_str());
             }
         }
     }
@@ -3133,7 +3133,7 @@ void GameEventScript::ExecComControlGimmick(ExecResult& result, const gs::Script
             gmk::ScriptParam param(com->mState);
             gimmick->ScriptTrigger(&param);
         } else {
-            gimmick->Slot26(com->mState);
+            gimmick->SetGimmickState(com->mState);
         }
     }
     result.mNext = GetNextCommand(com);
@@ -3159,7 +3159,7 @@ void GameEventScript::ExecComGetGimmickInfo(ExecResult& result, const gs::Script
             case 1:
             case 2:
             case 3:
-                value = gimmick->Slot23(com->mInfo - 1);
+                value = gimmick->GetInfo(com->mInfo - 1);
                 break;
             }
             ChangeFlag(com->mFlagType, com->mFlagIndex, OPERATOR_SET, 0, value);
@@ -5052,7 +5052,7 @@ void GameEventScript::ExecComOperateGimmick(ExecResult& result, const gs::Script
     if (chara != 0) {
         GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(com->mGimmickId, com->mNo);
         if (gimmick != 0) {
-            gimmick->Slot17(chara);
+            gimmick->Operate(chara);
         }
     }
     result.mNext = GetNextCommand(com);
@@ -5358,7 +5358,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::ScriptComm
             } else {
                 atn::Vector3 direction(0.0f, 0.0f, 1.0f);
                 direction.Transform(atn::RotMatrix('y', gimmick->mRotation.y));
-                atn::Vector3 side(gimmick->Slot23(9), 0.0f, 0.0f);
+                atn::Vector3 side(gimmick->GetInfo(9), 0.0f, 0.0f);
                 side.Transform(atn::RotMatrix('y', gimmick->mRotation.y));
                 atn::Vector3 toChara = chara->GetPosition() - gimmick->GetPosition();
                 toChara.y = 0.0f;
@@ -5525,7 +5525,7 @@ void GameEventScript::WaitComDoorAction(ExecResult& result, const gs::ScriptComm
     case 5:
         if ((com->mFlags & 2) == 2 && com->mTrigger != 2) {
             if (gimmick != 0) {
-                if (gimmick->Slot23(0) > 0) {
+                if (gimmick->GetInfo(0) > 0) {
                     wait = 0;
                 }
             } else {

@@ -232,7 +232,7 @@ void Em403WarLion::LoopExecute() {
                     UpdateAction20();
                     break;
                 case 2:
-                    vfunc57();
+                    ControlDead();
                     break;
                 default:
                     if (mCtrlMode != 6) {
@@ -559,7 +559,7 @@ void Em403WarLion::ControlMotion() {
     if (mCrouch) {
         return;
     }
-    if (mCtrlMode == 6 && mControl && !mControl->VFunc13()) {
+    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
         return;
     }
     if (mCtrlMode == 9 || mRemote) {
@@ -1223,7 +1223,7 @@ void Em403WarLion::UpdateAction20() {
     }
 }
 
-void Em403WarLion::vfunc57() {
+void Em403WarLion::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
@@ -1430,7 +1430,7 @@ bool Em403WarLion::fn_8032C3CC(int* count, int id) {
     return true;
 }
 
-bool Em403WarLion::vfunc55() {
+bool Em403WarLion::IsAboutToAttack() {
     if (mActionMode == 16 && mModel.GetMotionFrame(0) < 42.0f) {
         return true;
     }

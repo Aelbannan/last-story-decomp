@@ -29,7 +29,7 @@ LoadEffect::~LoadEffect() {
     FreeEffectFile(&mSub);
 }
 
-void LoadEffect::VFunc01() {
+void LoadEffect::Setup() {
     if (mState == 2) {
         if (mUnkA0 != 0) {
             if (mRefCount == 0) {
@@ -107,7 +107,7 @@ EffectSub* LH_Effect::fn_804738C4() const {
     return mCore != 0 ? &((LoadEffect*)mCore)->mSub : 0;
 }
 
-void LH_Effect::VFunc01(const char* name) {
+void LH_Effect::LoadRequest(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadEffect>(name, 1);
 }

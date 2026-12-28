@@ -7,7 +7,7 @@ namespace atn {
 
 LoadMotionCommandData::~LoadMotionCommandData() {}
 
-void LoadMotionCommandData::VFunc01() {
+void LoadMotionCommandData::Setup() {
     if (mState == 2) {
         if (mCount != 0) {
             if (mCallback != 0) {
@@ -23,7 +23,7 @@ void LoadMotionCommandData::VFunc01() {
     }
 }
 
-void LH_MotionCommandData::VFunc01(const char* name) {
+void LH_MotionCommandData::LoadRequest(const char* name) {
     LoadMotionCommandData* core;
     Release();
     core = Loader::sInstance->Request<LoadMotionCommandData>(name, 1);

@@ -94,7 +94,7 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, const gs::NpcSetPoint* p
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     atn::MindowsFolder* folder = mMindows.CreateFolder("Em201ZanGurgFinal");
     folder->AddBool("DebugDisp", &mDebugDisp, 0, 0);
     mBs007aEfp.LoadRequest("/effect/ef_bs007a.efp");
@@ -123,7 +123,7 @@ Em201ZanGurgFinal::~Em201ZanGurgFinal() {
 }
 
 bool Em201ZanGurgFinal::Query() {
-    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && mSword->VFunc01() == 0 &&
+    if (!IsLoading() && (mGimmick == 0 || mGimmick->IsQueriedTask()) && mSword->IsLoading() == 0 &&
         !mBs007aEfp.IsLoading() && !mBs065aEfp.IsLoading() && !mBs065cEfp.IsLoading() && !mBu031aEfp.IsLoading() &&
         !mBs064aEfp.IsLoading() && !mBu032aEfp.IsLoading() && !mBu033aEfp.IsLoading() && !mBs063aEfp.IsLoading() &&
         !mBu040aEfp.IsLoading() && !mBu040dEfp.IsLoading() && !mBu040eEfp.IsLoading() && !mBu040fEfp.IsLoading() &&
@@ -364,7 +364,7 @@ void Em201ZanGurgFinal::LoopExecute() {
 void Em201ZanGurgFinal::Draw() {
     BattleCharaTask::Draw();
     if (mSwordOut != 0 && mSwordState != 3) {
-        mSword->VFunc03();
+        mSword->DrawRegister();
     }
     if (mShieldBroken == 0) {
         PlayerTask* player = PlayerManager::instance_->GetCharaTop();
@@ -1763,7 +1763,7 @@ int Em201ZanGurgFinal::GetMagicGuardType(CharaTask* attacker, const db::Skill* s
     return mShieldBroken != 0 ? 0 : 3;
 }
 
-bool Em201ZanGurgFinal::vfunc55() {
+bool Em201ZanGurgFinal::IsAboutToAttack() {
     if (mActionMode == 24 && mModel.GetMotionFrame(0) > 45.0f && mModel.GetMotionFrame(0) < 67.0f) {
         return true;
     }

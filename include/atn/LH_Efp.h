@@ -9,7 +9,7 @@ class EfpData;
 
 class LH_Efp : public LoadHandle {
 public:
-    virtual void VFunc01(const char* name);
+    virtual void LoadRequest(const char* name);
 
     EfpData* fn_80473C20() const;  // 0x80473C20
 };

@@ -30,13 +30,13 @@ public:
     virtual void Draw();                                // slot 3  0x802EDB34
     virtual void Damaged(AttackInfo& info, int a);      // slot 13 0x802EDDA0
     virtual void DamagedSub(AttackInfo& info);          // slot 14 0x802EDED0
-    virtual void vfunc61();                             // slot 61 0x802ED82C
+    virtual void StartIdle();                           // slot 61 0x802ED82C
     virtual void SetActionMode(int mode);               // slot 62 0x802EDA18
-    virtual void vfunc63();                             // slot 63 0x802ED830
-    virtual void vfunc64() {}                           // slot 64 0x802EE600
+    virtual void UpdateActionMode();                    // slot 63 0x802ED830
+    virtual void UpdateAction() {}                      // slot 64 0x802EE600
     virtual void GetSyncState(SyncState* state);        // slot 66 0x802EDFB0
     virtual void SetSyncState(const SyncState* state);  // slot 67 0x802EDFE4
-    virtual void vfunc69();                             // slot 69 0x802EE20C
+    virtual void SelectAction();                        // slot 69 0x802EE20C
 
     // One skill for each range of the hit points (0x802ED574): from 80 %, from 50 % and below.
     const db::Skill* mTackleSkills[3];   // +0x1608, "tackle_skill" line (0x802ED2E0)

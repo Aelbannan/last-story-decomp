@@ -702,7 +702,7 @@ Manager2::~Manager2() {
         OSSleepTicks(OS_MSEC_TO_TICKS((s64)100));
     }
     Ranking::Delete();
-    ManagerMP::Instance()->VFunc01();
+    ManagerMP::Instance()->Shutdown();
     ManagerMP::Delete();
     lbl_8087F62C = 0;
     lbl_8087F628 = 0;
@@ -1053,10 +1053,10 @@ void Manager2::LoopExecute() {
         Text::SetTask(this);
         mBackgroundMap = MapTask::SetTask(this, "titlle_white.map");
         mBackgroundMap->SetTaskPause(1);
-        mWaveTableFile.VFunc01(lbl_80887598);
-        mItemTableFile.VFunc01(lbl_8088759C);
-        mVoiceTableFile.VFunc01(lbl_808875A0);
-        mSettingFile.VFunc01(lbl_80887594);
+        mWaveTableFile.LoadRequest(lbl_80887598);
+        mItemTableFile.LoadRequest(lbl_8088759C);
+        mVoiceTableFile.LoadRequest(lbl_808875A0);
+        mSettingFile.LoadRequest(lbl_80887594);
         mCallbacks.mWithoutFriends = 0;
         // Both buttons of the controller or Z of the keyboard: without the friends.
         if ((fn_804D0140(atn::CubePad::KEY_6) && fn_804D0140(atn::CubePad::KEY_5)) || fn_804D00DC('Z')) {
@@ -2436,7 +2436,8 @@ void Manager2::AddScore(CharaTask* chara, int score) {
             if (old.mScore != now.mScore) {
                 PopupTask* popup = lbl_8087F8A8;
                 if (popup != 0) {
-                    popup->AddPopup(8, L"", player->mChara->vfunc20(), now.mScore - old.mScore, 0, 1, 0, 0, 0, 1, -1,
+                    popup->AddPopup(8, L"", player->mChara->GetPopupDefaultPos(), now.mScore - old.mScore, 0, 1, 0, 0,
+                                    0, 1, -1,
                                 -1);
                 }
             }
@@ -4619,7 +4620,7 @@ void Manager2::fn_804E9C68() {
                 case SpecialEnemyBase::TYPE_EM305_MP:
                 case SpecialEnemyBase::TYPE_EM306:
                 case SpecialEnemyBase::TYPE_EM309_SIMPLE:
-                    ((SpecialEnemyBase*)enemy)->vfunc61();
+                    ((SpecialEnemyBase*)enemy)->StartIdle();
                     break;
                 }
             }
@@ -6014,7 +6015,7 @@ void fn_804EED80() {
     homing.mUnk1C = data->mUnk40;
     HomingBullet* bullet = BattleTask::instance_->GetFreeHomingBullet();
     if (bullet != 0) {
-        bullet->vfunc8(param, data->mPosition, data->mDirection, owner, homing, data->mFlags | 0x80);
+        bullet->Fire(param, data->mPosition, data->mDirection, owner, homing, data->mFlags | 0x80);
         EventHookList::GetInstance()->SetEnabled(1);
     }
 }

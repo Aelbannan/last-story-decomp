@@ -13,7 +13,7 @@ class ControlSitting : public ControlBase {
 public:
     ControlSitting(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& seat,
                    const atn::Vector3& rotation);  // 0x801C9B24
-    virtual int VFunc01();  // slot 1, 0x801C9C68
+    virtual int Execute();  // slot 1, 0x801C9C68
 
 private:
     bool IsStickFront() const;  // removed by the linker, the name is descriptive

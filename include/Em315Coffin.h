@@ -124,15 +124,15 @@ public:
     virtual bool Query();                                 // slot 1  0x8031393C
     virtual void LoopExecute();                           // slot 2  0x80313E44
     virtual void Draw();                                  // slot 3  0x80313FC4
-    virtual void vfunc8();                                // slot 8  0x80313FC0
+    virtual void UpdateMotionCallback();                  // slot 8  0x80313FC0
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80316034
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80313FE8
-    virtual float vfunc38() { return atn::math::DegreeToRadian(210.0f); }  // slot 38 0x803161F0
-    virtual void vfunc61();                               // slot 61 0x803140C0
+    virtual float GetSurroundZocAngle() const { return atn::math::DegreeToRadian(210.0f); }  // slot 38 0x803161F0
+    virtual void StartIdle();                             // slot 61 0x803140C0
     virtual void SetActionMode(int mode);                 // slot 62 0x80314130
-    virtual void vfunc63();                               // slot 63 0x80314384
-    virtual void vfunc64();                               // slot 64 0x80314BD8
-    virtual int vfunc65(AttackInfo& info);                // slot 65 0x80313FC8
+    virtual void UpdateActionMode();                      // slot 63 0x80314384
+    virtual void UpdateAction();                          // slot 64 0x80314BD8
+    virtual int PreDamaged(AttackInfo& info);             // slot 65 0x80313FC8
 
     void ReadParameter(const char* data, unsigned int size);  // 0x80313AAC, name descriptive: reads the parameters
     void UpdateColliCapsule();                              // 0x80315654, name descriptive: moves the collision capsule

@@ -34,7 +34,7 @@ void PlayEffect::LoopExecute() {
         atn::EffectManager::instance_->GroupClear(this, 0, 1);
         mSound.Stop(10, 0);
         mIsOn = 0;
-        Slot8();
+        Start();
     }
 
     if (mModel != 0) {
@@ -63,7 +63,7 @@ void PlayEffect::Draw() {
     }
 }
 
-bool PlayEffect::Slot5() {
+bool PlayEffect::IsLoadingResource() {
     for (int i = 0; i < 2; i++) {
         if (mItems[i].mEff.IsLoading() || mItems[i].mEfp.IsLoading()) {
             return true;
@@ -77,7 +77,7 @@ bool PlayEffect::Slot5() {
     return false;
 }
 
-void PlayEffect::Slot6() {
+void PlayEffect::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char* token;
 
@@ -119,8 +119,8 @@ void PlayEffect::Slot6() {
     } while (csv.NextLine());
 }
 
-void PlayEffect::Slot8() {
-    Slot9();
+void PlayEffect::Start() {
+    ClearCommands();
     ScriptParam param;
     param.mState = (mLocData == 0) ? mInitState : 3;
     ScriptTrigger(&param);
@@ -168,7 +168,7 @@ void PlayEffect::UpdateEffect(int mode) {
     mIsOn = (mode == 0);
 }
 
-void PlayEffect::Slot26(int state) {
+void PlayEffect::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }

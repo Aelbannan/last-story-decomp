@@ -190,19 +190,19 @@ void DialogHead::Draw() {
 }
 
 // 0x80226320
-void DialogHead::VFunc04(atn::RenderManager* pParam) {
+void DialogHead::Prerender(atn::RenderManager* pParam) {
     atn::Camera camera = pParam->GetCamera();
     pParam->SetCamera(mCamera);
-    GetModel()->VFunc04(pParam);
+    GetModel()->Prerender(pParam);
     for (unsigned int i = 0; i < 8; i++) {
         Protector*& part = mProtectorParts[i];
         if (part != 0 && IsPartVisible(i) && part->mKind < 4) {
-            part->GetModel()->VFunc04(pParam);
+            part->GetModel()->Prerender(pParam);
         }
     }
     for (unsigned int i = 0; i < mProtectors.size(); i++) {
         if (mProtectors[i]->GetUnk3DC_80()) {
-            mProtectors[i]->GetModel()->VFunc04(pParam);
+            mProtectors[i]->GetModel()->Prerender(pParam);
         }
     }
     pParam->SetCamera(camera);
@@ -328,8 +328,8 @@ void DialogHead::SetLipSync(const atn::LipSyncData* data) {
 }
 
 // 0x80227F98
-int DialogHead::VFunc01() {
-    return GetModel()->VFunc01();
+int DialogHead::GetRenderType() {
+    return GetModel()->GetRenderType();
 }
 
 // 0x80227FA8

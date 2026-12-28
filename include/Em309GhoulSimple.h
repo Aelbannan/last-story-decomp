@@ -52,11 +52,11 @@ public:
     virtual float GetConditionEffScale() const { return 3.0f; }  // slot 34 0x8030A074
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x803097AC
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x803098D0
-    virtual void vfunc61();                               // slot 61 0x80306AF8
+    virtual void StartIdle();                             // slot 61 0x80306AF8
     virtual void SetActionMode(int mode);                 // slot 62 0x80306B40
-    virtual void vfunc63();                               // slot 63 0x80306EB0
-    virtual void vfunc64();                               // slot 64 0x803073C4
-    virtual int vfunc65(AttackInfo& info);               // slot 65 0x803066F4
+    virtual void UpdateActionMode();                      // slot 63 0x80306EB0
+    virtual void UpdateAction();                          // slot 64 0x803073C4
+    virtual int PreDamaged(AttackInfo& info);            // slot 65 0x803066F4
 
     void ReadParameter(const char* text, unsigned int size);  // 0x80306078, name descriptive: reads the csv file
 

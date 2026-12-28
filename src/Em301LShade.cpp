@@ -171,7 +171,7 @@ Em301LShade::Em301LShade(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mSk006aEfp.LoadRequest("/effect/ef_sk006a.efp");
     mSk006cEfp.LoadRequest("/effect/ef_sk006c.efp");
     mSk012aEfp.LoadRequest("/effect/ef_sk012a.efp");
@@ -331,7 +331,7 @@ void Em301LShade::LoopExecute() {
             UpdateCallEnemies();
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         default:
             UpdateWait();
@@ -978,7 +978,7 @@ void Em301LShade::UpdateCallEnemies() {
     }
 }
 
-void Em301LShade::vfunc57() {
+void Em301LShade::ControlDead() {
     GameCamera::FixProgramParam param;
     param.mPosition = mDeadCamera;
     param.mTarget = mModel.GetNodeMatrix("head")->GetTranslation();

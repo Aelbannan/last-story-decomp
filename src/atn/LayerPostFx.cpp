@@ -9,7 +9,7 @@ namespace atn {
 
 LayerPostFx::LayerPostFx() : IRenderLayer("PostFX", -1, -1) {}
 
-void LayerPostFx::vfunc3(RenderNode* list) {
+void LayerPostFx::Render(RenderNode* list) {
     RenderManager* manager = RenderManager::instance_;
     for (; list != 0; list = list->mNext) {
         lbl_8087EF8C->ClearBuffers();
@@ -18,7 +18,7 @@ void LayerPostFx::vfunc3(RenderNode* list) {
     }
 }
 
-void LayerPostFx::vfunc5() {
+void LayerPostFx::Begin() {
     mUnk14 = GraphicsDevice::instance_->GetOffset();
     GraphicsDevice::instance_->SetOffset(Vector2(0.0f, 0.0f));
     GraphicsDevice::instance_->SetDefaultState();
@@ -26,7 +26,7 @@ void LayerPostFx::vfunc5() {
     RenderManager::instance_->CopyDepth(0, GX_TF_Z16);
 }
 
-void LayerPostFx::vfunc6() {
+void LayerPostFx::End() {
     GraphicsDevice::instance_->SetOffset(mUnk14);
     GraphicsDevice::instance_->SetCopyFilter(1);
 }

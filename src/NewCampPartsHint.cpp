@@ -81,7 +81,7 @@ NewCampPartsHint::NewCampPartsHint(NewCampTask* parent)
     }
     mScrollBar = atn::D3AnimeInstance::SetTask(this, "scroll_bar.d2a", 1);
     mScrollBar->SetTaskPause(1);
-    mXsca.VFunc01("camera/ui/shop_camera.xsca");
+    mXsca.LoadRequest("camera/ui/shop_camera.xsca");
     mTutorial = atn::Color(55.0f / 255.0f, 136.0f / 255.0f, 1.0f, 1.0f);
     mTutorialShadow = atn::Color(0.0f, 0.0f, 0.0f, 1.0f);
     mTips = atn::Color(239.0f / 255.0f, 204.0f / 255.0f, 69.0f / 255.0f, 1.0f);
@@ -93,11 +93,11 @@ NewCampPartsHint::NewCampPartsHint(NewCampTask* parent)
 
 NewCampPartsHint::~NewCampPartsHint() {}
 
-int NewCampPartsHint::VFunc17() {
+int NewCampPartsHint::IsLoading() {
     return 0;
 }
 
-void NewCampPartsHint::VFunc05(MapTask* map) {
+void NewCampPartsHint::SetMap(MapTask* map) {
     PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
     mUnk58 = -1.0f;
     mItemListBase->SetTaskPause(0);
@@ -111,11 +111,11 @@ void NewCampPartsHint::VFunc05(MapTask* map) {
     mTop = 0;
     mRowNum = 0;
     mCategory = 0;
-    VFunc13(0);
+    SetLayoutVisible(0);
 }
 
 void NewCampPartsHint::LoopExecute() {
-    VFunc06();
+    SetupLayouts();
     if (IsActivePage()) {
         mOpenRate = atn::Lerp(mOpenRate, 0.0f, 0.2f);
     } else {
@@ -128,20 +128,20 @@ void NewCampPartsHint::Draw() {
     if (IsActivePage() && mCampTask->IsCameraMove() != 1) {
         isActive = 1;
     }
-    VFunc13(isActive);
+    SetLayoutVisible(isActive);
 
     atn::Vector3 offset = mMoveOffset * 0.0f;
     offset += mOpenOffset * mOpenRate;
     for (int i = 0; i < mPartNum; i++) {
         LayoutPart* part = &mParts[i];
-        VFunc22(part, 0, 7, 0.0f);
+        UpdatePartMotion(part, 0, 7, 0.0f);
         atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
         atn::Vector3 position = matrix.GetTranslation() + offset;
         matrix.SetTranslation(position);
         part->GetInstance()->SetMatrix(matrix);
-        VFunc20(part, "reference");
-        VFunc19(part, "reference");
-        VFunc21(part);
+        SetPartRotation(part, "reference");
+        PlacePart(part, "reference");
+        UpdatePartScale(part);
     }
 
     char name[0x40];
@@ -210,7 +210,7 @@ inline void NewCampPartsHint::MakeList() {
     SetListTexts();
 }
 
-void NewCampPartsHint::VFunc06() {
+void NewCampPartsHint::SetupLayouts() {
     if (!mNeedsSetup) {
         return;
     }
@@ -259,14 +259,14 @@ void NewCampPartsHint::VFunc06() {
         mTextNoItem->GetModel()->SetVariableString("message", text);
     }
     if (IsActivePage()) {
-        VFunc13(0);
+        SetLayoutVisible(0);
     }
     MakeList();
-    VFunc16();
+    ResetFrameOn();
     mNeedsSetup = false;
 }
 
-void NewCampPartsHint::VFunc13(int visible) {
+void NewCampPartsHint::SetLayoutVisible(int visible) {
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].mShowWithPage) {
             if (mParts[i].GetAnime() != 0) {
@@ -279,7 +279,7 @@ void NewCampPartsHint::VFunc13(int visible) {
     }
 }
 
-void NewCampPartsHint::VFunc07() {
+void NewCampPartsHint::Open() {
     mListCursor = 0;
     mListTop = 0;
     mCategory = 0;
@@ -293,7 +293,7 @@ void NewCampPartsHint::VFunc07() {
     mNeedsSetup = true;
 }
 
-void NewCampPartsHint::VFunc08() {
+void NewCampPartsHint::Close() {
     mCursor = 0;
     mUnkD8 = 0;
     mUnk58 = -1.0f;
@@ -311,7 +311,7 @@ void NewCampPartsHint::VFunc08() {
     mNeedsSetup = false;
 }
 
-void NewCampPartsHint::VFunc10() {
+void NewCampPartsHint::EnterPage() {
     mUnkD8 = 0;
     mUnkE0 = 0;
     mCursor = 0;
@@ -330,7 +330,7 @@ void NewCampPartsHint::VFunc10() {
     MakeList();
 }
 
-void NewCampPartsHint::VFunc09() {
+void NewCampPartsHint::ExecutePage() {
     mUnk58 = 1.0f;
     mUnk95 = false;
     switch (mHintState) {
@@ -468,7 +468,7 @@ void NewCampPartsHint::SetListTexts() {
     }
 }
 
-void NewCampPartsHint::VFunc14(atn::MindowsFolder* parent) {
+void NewCampPartsHint::SetMindows(atn::MindowsFolder* parent) {
     atn::MindowsFolder* folder = parent->AddFolder(mFolderName.c_str());
     folder->AddVector3("MoveOffset", &mMoveOffset, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
     folder->AddColorRGB("Tutorial", &mTutorial, 0.0f, 1.0f, 0.1f, 0, 0);
@@ -482,7 +482,7 @@ void NewCampPartsHint::VFunc14(atn::MindowsFolder* parent) {
     folder->AddVector3("BasePos", &mBasePos, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
 }
 
-void NewCampPartsHint::VFunc16() {
+void NewCampPartsHint::ResetFrameOn() {
     float frameOn = 0.0f;
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].mAnime != 0 && mParts[i].mAnime->GetModel() != 0) {

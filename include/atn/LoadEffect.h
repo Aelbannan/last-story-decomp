@@ -187,7 +187,7 @@ class LoadEffect : public LoadCore {
 public:
     explicit LoadEffect(const char* name) : LoadCore(name), mUnkA0(0) { memset(&mSub, 0, sizeof(mSub)); }
     virtual ~LoadEffect();
-    virtual void VFunc01();
+    virtual void Setup();
 
     EffectSub mSub;  // +0x5C
     int mUnkA0;      // +0xA0

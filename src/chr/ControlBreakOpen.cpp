@@ -26,7 +26,7 @@ ControlBreakOpen::ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick)
     GameTask::Order()->mCamera.SetMode(GameCamera::MODE_18);
 }
 
-int ControlBreakOpen::VFunc01() {
+int ControlBreakOpen::Execute() {
     atn::Model& model = mOwner->mModel;
     switch (mStep) {
     case 0:
@@ -60,7 +60,7 @@ int ControlBreakOpen::VFunc01() {
     return 0;
 }
 
-void ControlBreakOpen::VFunc05() {
+void ControlBreakOpen::Cancel() {
     if (mStep < 2) {
         gmk::ScriptParam param;
         param.mState = 1;

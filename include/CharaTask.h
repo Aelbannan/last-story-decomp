@@ -166,7 +166,7 @@ public:
     }
     virtual void UpdateCollision();                                         // slot 6  0x80147B04
     virtual void ControlMotion();                                           // slot 7  0x801437D0
-    virtual void vfunc8() {}  // slot 8 0x800EF3DC (UpdateMotionCallback)
+    virtual void UpdateMotionCallback() {}  // slot 8 0x800EF3DC, name in LastWorld_tools.rso
     virtual void AnalyzePointUserData(const char* data, const GameScene* scene);  // slot 9  0x801388B8
     virtual void SetMindows(atn::MindowsFolder* folder);                    // slot 10 0x8014BDB0
     virtual void ControlActionSub(float speed, const atn::Vector3& direction, float moveSpeed, int d);  // slot 11 0x8013C564
@@ -179,9 +179,10 @@ public:
                                   const atn::Vector3& direction) const;     // slot 17 0x80152A24
     virtual void InitDamageSphere();                                        // slot 18 0x80148340
     virtual void UpdateDamageSphere();                                      // slot 19 0x801489CC
-    virtual atn::Vector3 vfunc20() { return mPosition + atn::Vector3(0.0f, 20.0f, 0.0f); }  // slot 20 0x800EF394 (GetPopupDefaultPos)
+    // slot 20 0x800EF394, name in LastWorld_tools.rso
+    virtual atn::Vector3 GetPopupDefaultPos() { return mPosition + atn::Vector3(0.0f, 20.0f, 0.0f); }
     virtual void SetComboParam(CharaTask* attacker);                        // slot 21 0x801501F0
-    virtual float vfunc22() { return 1.0f; }  // slot 22 0x800EF38C (GetBetobetoScale)
+    virtual float GetBetobetoScale() { return 1.0f; }  // slot 22 0x800EF38C, name in LastWorld_tools.rso
     virtual atn::Vector3 GetTargetPosition(int kind) const;                 // slot 23 0x80138D70
     virtual int GetAttackedSpecialType(CharaTask* attacker) { return 0; }  // slot 24 0x800E8FAC
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker) {}  // slot 25 0x800E8FB4
@@ -197,7 +198,8 @@ public:
     virtual atn::Vector3 GetConditionEffOffset() const { return atn::constant::VEC3_ZERO; }  // slot 35 0x800EF370
     virtual void PlayModelEfp();                                            // slot 36 0x80176B68
     virtual void StopModelEfp(unsigned int stop);                           // slot 37 0x80176D2C
-    virtual float vfunc38() { return 2.443461f; }  // slot 38 0x800EF368, 140 degrees (GetSurroundZocAngle)
+    // slot 38 0x800EF368, 140 degrees, name in LastWorld_tools.rso
+    virtual float GetSurroundZocAngle() const { return 2.443461f; }
     virtual bool GetMagicApplyPosRot(atn::Vector3& position, atn::Vector3& rotation) {  // slot 39 0x8017CB6C
         return false;
     }
@@ -211,7 +213,8 @@ public:
     virtual bool EnableCharaInfo(atn::ColliBase* colli) const { return true; }  // slot 45 0x800EF308
     virtual void DrawCountDownUI(GameUI* ui) {}  // slot 46 0x800EF304
     virtual bool IsEnableKyoro() const;                                     // slot 47 0x8017BC58
-    virtual atn::Vector3 vfunc48() { return mPosition; }  // slot 48 0x800EF2F0 (GetTacViewPosition)
+    // slot 48 0x800EF2F0, name in LastWorld_tools.rso
+    virtual atn::Vector3 GetTacViewPosition() const { return mPosition; }
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x8017BDDC
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8017C4C4
     virtual float GetMeteorCameraAddScale() const { return (GetConditionEffScale() - 1.0f) * 0.7f; }  // slot 51 0x800EF2B4
@@ -297,7 +300,7 @@ public:
     void fn_8015495C(int clearGimmick, int endHide, int endGuard, int d);  // all four go to 0x8011BEB8 of mAIData
     void SetCrouch(int enable);                          // stores mCrouch
     bool fn_80158BB4();                                  // has the current motion reached its end
-    float GetControlVFunc06();
+    float GetControlHitEndFrame();
     int fn_80158CA4();                                   // slot 7 of mControl, 0 without one
     void StartDamageReaction(const atn::Vector3& direction, int motionNo);  // 0x8015E4B0, name descriptive
     // Bound with boost::bind by the chr controls, whose RTTI gives the signatures; names unknown or descriptive.

@@ -101,7 +101,7 @@ Camera LayerShadow::fn_800B7090(const AABB& box, const Vector3& direction) const
     return camera;
 }
 
-void LayerShadow::vfunc2(RenderNode* list) {
+void LayerShadow::Prepare(RenderNode* list) {
     if (list == 0) {
         RenderManager::Order()->AddRender(0, 3, 0.0f);
     }
@@ -127,7 +127,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
         AABB box;
         box.mMin = Vector3(1e16f, 1e16f, 1e16f);
         box.mMax = Vector3(-1e16f, -1e16f, -1e16f);
-        if (node->mRender != 0 && node->mRender->VFunc03(&view, &position, &frustum, &box) != 0) {
+        if (node->mRender != 0 && node->mRender->IsShadowVisible(&view, &position, &frustum, &box) != 0) {
             if (RenderConfig::instance_->mShadowDebug != 0) {
                 box.DrawEdges(0xFF0000FF);
             }
@@ -221,7 +221,7 @@ void LayerShadow::vfunc2(RenderNode* list) {
     }
 }
 
-void LayerShadow::vfunc5() {
+void LayerShadow::Begin() {
     int width = RenderConfig::Order()->GetMapWidth();
     int height = RenderConfig::Order()->GetMapHeight();
     lbl_8087EFB0 = 1;
@@ -265,7 +265,7 @@ static inline Matrix3x4 MakeDepthMatrix(float nearClip, float farClip) {
     return matrix;
 }
 
-void LayerShadow::vfunc6() {
+void LayerShadow::End() {
     int keepsDepth = RenderConfig::instance_->mNoDepth;
     int width = RenderConfig::Order()->GetMapWidth();
     int height = RenderConfig::Order()->GetMapHeight();

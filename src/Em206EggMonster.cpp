@@ -234,7 +234,7 @@ void Em206EggMonster::LoopExecute() {
             }
             break;
         case 9:
-            vfunc57();
+            ControlDead();
             break;
         case 10:
             fn_802C3EDC();
@@ -825,7 +825,7 @@ void Em206EggMonster::fn_802C4480() {
     }
 }
 
-void Em206EggMonster::vfunc57() {
+void Em206EggMonster::ControlDead() {
     GameTask* game = GameTask::instance_;
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         bool isEnd = true;
@@ -907,10 +907,10 @@ void Em206EggMonster::StartDeath() {
 void Em206EggMonster::DamageGimmicks(int damage, float distance, float angle) {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mId == 0x40F || gimmick->mId == 0x410 || gimmick->mId == 0x412) {
-            atn::Vector3 target = gimmick->Slot19();
+            atn::Vector3 target = gimmick->GetCenterPosition();
             atn::Vector3 diff(target.x - mPosition.x, 0.0f, target.z - mPosition.z);
             float length = diff.GetLength();
-            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
+            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
             if (colli != 0) {
                 length -= colli->GetRadius();
             }
@@ -923,7 +923,7 @@ void Em206EggMonster::DamageGimmicks(int damage, float distance, float angle) {
                     GimmickDamageParam param;
                     memset(&param, 0, sizeof(param));
                     param.mDamage = damage;
-                    gimmick->Slot15(&param);
+                    gimmick->Damaged(&param);
                 }
             }
         }
@@ -1183,7 +1183,7 @@ void Em206EggMonster::UpdateThrownObject() {
     }
 }
 
-bool Em206EggMonster::vfunc55() {
+bool Em206EggMonster::IsAboutToAttack() {
     if (mActionMode == 3 && 80.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 105.0f) {
         return true;
     }

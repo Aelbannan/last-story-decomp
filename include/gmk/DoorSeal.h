@@ -18,12 +18,12 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual void Slot26(int state);
+    virtual void SetGimmickState(int state);
 
     static DoorSeal* SetTask(atn::Task* parent, int id, int no);
 

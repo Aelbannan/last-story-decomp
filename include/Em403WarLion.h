@@ -29,8 +29,8 @@ public:
     virtual void UpdateDamageSphere();                   // slot 19 0x80326798
     virtual float GetConditionEffScale() const { return 3.6f; }  // slot 34 0x8032C524
     virtual atn::Vector3 GetConditionEffOffset() const;  // slot 35 0x8032418C
-    virtual bool vfunc55();                              // slot 55 0x8032C4F8
-    virtual void vfunc57();                              // slot 57 0x80329E34
+    virtual bool IsAboutToAttack();                      // slot 55 0x8032C4F8
+    virtual void ControlDead();                          // slot 57 0x80329E34
 
 private:
     // Inlined helpers; the names are descriptive.

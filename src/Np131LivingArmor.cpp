@@ -206,7 +206,7 @@ void Np131LivingArmor::UpdateFlyToGimmick() {
     }
     if (direction.GetLength() < 4.0f) {
         atn::EffectManager::instance_->GroupClear(&mUnk14B8, 0, 1);
-        mUnk14DC->Slot26(1);
+        mUnk14DC->SetGimmickState(1);
         mPosition = mUnk14DC->mPosition;
         mRotation = mUnk14DC->mRotation;
         mActionMode = 7;
@@ -300,7 +300,7 @@ void Np131LivingArmor::UpdateNearGimmick() {
         }
         if (atn::Pad::instance_->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
             player->StartBreakArmor(nearest, this);
-            nearest->Slot26(3);
+            nearest->SetGimmickState(3);
             atn::SE::Play("SE_UICOM_011", 1.0f, 0, -1);
             if (GameUI::instance_ != 0) {
                 GameUI::instance_->ClearButtonHelp();

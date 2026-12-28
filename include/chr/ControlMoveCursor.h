@@ -12,7 +12,7 @@ namespace chr {
 class ControlMoveCursor : public ControlBase {
 public:
     explicit ControlMoveCursor(CharaTask* owner);  // 0x801C3414
-    virtual bool VFunc20() { return mMoveByCamera; }  // slot 20, 0x801A21A4
+    virtual bool IsCameraCursor() { return mMoveByCamera; }  // slot 20, 0x801A21A4
 
     // Place where the cursor is raised, in ControlCannon the queen. The name is descriptive.
     struct RaisedArea {

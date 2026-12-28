@@ -23,14 +23,14 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual int Slot15(GimmickDamageParam* param);
-    virtual atn::Vector3 Slot19() const;
-    virtual bool Slot22();
+    virtual int Damaged(GimmickDamageParam* param);
+    virtual atn::Vector3 GetCenterPosition() const;
+    virtual bool IsActive();
 
     static LandMine* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80420ADC
 

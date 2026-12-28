@@ -32,7 +32,7 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x802C8A68
     virtual void UpdateDamageSphere();                    // slot 19 0x802C92D4
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802CCAAC
-    virtual void vfunc57();                               // slot 57 0x802CC0F4
+    virtual void ControlDead();                           // slot 57 0x802CC0F4
 
     void UpdateMove();                                                            // 0x802C9880, name descriptive, moves
     void SelectAttack();                                                          // 0x802C9BF8, name descriptive, chooses an attack

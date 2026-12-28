@@ -51,7 +51,7 @@ bool RoomLight::Query() {
     return true;
 }
 
-void RoomLight::Slot8() {
+void RoomLight::Start() {
     atn::RenderManager::instance_->GetMainScene()->SetUnk074(&mLightParam.mLight);
     atn::RenderManager::instance_->GetMainScene()->mCloudTargets = mLightParam.mUnk50;
     MapManager::instance_->ForEachArea(fn_8041FED8, &mLightParam);
@@ -66,7 +66,7 @@ void RoomLight::Slot8() {
 
 void RoomLight::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     float rate = 0.0f;
     atn::Vector2 size(0.0f, 0.0f);
@@ -99,11 +99,11 @@ void RoomLight::LoopExecute() {
 
 void RoomLight::Draw() {}
 
-bool RoomLight::Slot5() {
+bool RoomLight::IsLoadingResource() {
     return mLightParam.mLight.IsLoading();
 }
 
-void RoomLight::Slot6() {
+void RoomLight::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* token = csv.GetNextCell();
@@ -164,11 +164,11 @@ int RoomLight::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
         return 0;
     }
-    Slot26(param->mState);
+    SetGimmickState(param->mState);
     return mState;
 }
 
-void RoomLight::Slot25(atn::MindowsFolder* parent) {
+void RoomLight::SetMindows(atn::MindowsFolder* parent) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);

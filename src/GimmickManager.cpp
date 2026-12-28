@@ -98,7 +98,7 @@ void GimmickManager::Start(const atn::Task* parent) {
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
         if (p->IsQueriedTask()) {
             if (parent == 0 || p->GetParent() == parent) {
-                p->Slot8();
+                p->Start();
             }
         }
     }
@@ -134,7 +134,7 @@ bool GimmickManager::fn_803EE45C(const CharaTask* chara) {
     }
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
         if (p->mKind == 6 && p->mState != 1) {
-            if (chara->GetScriptID() == p->Slot23(9)) {
+            if (chara->GetScriptID() == p->GetInfo(9)) {
                 return true;
             }
         }
@@ -144,13 +144,13 @@ bool GimmickManager::fn_803EE45C(const CharaTask* chara) {
 
 void GimmickManager::fn_803EE514() {
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
-        p->Slot10();
+        p->Pause();
     }
 }
 
 void GimmickManager::fn_803EE560() {
     for (GimmickCommon* p = mHead; p != 0; p = p->mNext) {
-        p->Slot11();
+        p->Resume();
     }
 }
 

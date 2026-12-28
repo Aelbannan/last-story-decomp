@@ -16,7 +16,8 @@ struct EnemySyncPayload : atn::net::FuncMessagePayload {
 class func_enemy_sync : public atn::net::FuncMessage {
 public:
     virtual bool GetFlag() const { return true; }
-    virtual bool VFunc05(const atn::net::FuncMessageRecord* record, const atn::net::FuncMessagePayload* payload) const {
+    virtual bool IsSameKey(const atn::net::FuncMessageRecord* record,
+                           const atn::net::FuncMessagePayload* payload) const {
         const EnemySyncPayload& a = static_cast<const atn::net::FuncMessageRecordOf<EnemySyncPayload>*>(record)->mPayload;
         const EnemySyncPayload& b = *static_cast<const EnemySyncPayload*>(payload);
         if (a.mField08_b3 != b.mField08_b3) {

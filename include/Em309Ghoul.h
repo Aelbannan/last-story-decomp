@@ -40,7 +40,7 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x802FE630
     virtual void UpdateDamageSphere();                    // slot 19 0x802FF2E4
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802FF4B4
-    virtual void vfunc57();                               // slot 57 0x803012AC, the scene of the death
+    virtual void ControlDead();                           // slot 57 0x803012AC, the scene of the death
 
     void UpdateTarget();  // 0x802FF6C4, name descriptive: chooses the target and the hate of the players
     void UpdateMove();   // 0x802FF800, name descriptive: moves in the control modes 3, 6 and 7

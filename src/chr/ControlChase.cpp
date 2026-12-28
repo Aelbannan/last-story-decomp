@@ -29,7 +29,7 @@ ControlChaseCaught::ControlChaseCaught(CharaTask* owner, CharaTask* chaser, int 
     model->SetMotionSpeed(0, 1.0f);
 }
 
-int ControlChaseCaught::VFunc01() {
+int ControlChaseCaught::Execute() {
     int result = 0;
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -42,7 +42,7 @@ int ControlChaseCaught::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlChaseCaught::VFunc02() const {
+boost::function<void()> ControlChaseCaught::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
                        new (MEMORY_TAG_0, "", "", 0) ControlChaseHeld(mOwner, mChaser, mReleaseSwingCount, mCapturedTime));
 }
@@ -61,7 +61,7 @@ ControlChaseHeld::ControlChaseHeld(CharaTask* owner, CharaTask* chaser, int rele
     mUnk1C = 90;
 }
 
-int ControlChaseHeld::VFunc01() {
+int ControlChaseHeld::Execute() {
     mOwner->SetPosition(mChaser->GetPosition() + mChaser->GetFront() * 5.0f);
     mOwner->SetRotation(mChaser->GetDirection());
     if (mOwner->IsPlayer() || mOwner->IsUnkL()) {
@@ -86,11 +86,11 @@ int ControlChaseHeld::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlChaseHeld::VFunc02() const {
+boost::function<void()> ControlChaseHeld::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlChaseRelease(mOwner));
 }
 
-int ControlChaseRelease::VFunc01() {
+int ControlChaseRelease::Execute() {
     int result = 0;
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 8.0f) {
@@ -100,12 +100,12 @@ int ControlChaseRelease::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlChaseRelease::VFunc02() const {
+boost::function<void()> ControlChaseRelease::GetNextFunc() const {
     if (!mOwner->IsPlayer()) {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlChaseFollow(mOwner));
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
 ControlChaseAssist::ControlChaseAssist(CharaTask* owner) : ControlBase(owner), mArrived(false), mMoveTime(0) {
@@ -116,7 +116,7 @@ ControlChaseAssist::ControlChaseAssist(CharaTask* owner) : ControlBase(owner), m
     mOwner->SetAttachMatrix(0);
 }
 
-int ControlChaseAssist::VFunc01() {
+int ControlChaseAssist::Execute() {
     PlayerTask* player = ChaseManager::GetInstance()->GetFoundPlayer();
     if (ChaseManager::GetInstance()->GetState() != ChaseManager::STATE_2 || player == 0) {
         return 1;
@@ -149,7 +149,7 @@ int ControlChaseAssist::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlChaseAssist::VFunc02() const {
+boost::function<void()> ControlChaseAssist::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_0, "", "", 0) ControlChaseRelease(mOwner));
 }
 
@@ -158,7 +158,7 @@ ControlChaseFollow::ControlChaseFollow(CharaTask* owner) : ControlBase(owner) {
     mOwner->SetAttachMatrix(0);
 }
 
-int ControlChaseFollow::VFunc01() {
+int ControlChaseFollow::Execute() {
     if (ChaseManager::GetInstance()->GetState() == ChaseManager::STATE_0) {
         return 1;
     }
@@ -207,7 +207,7 @@ ControlChaseCatch::ControlChaseCatch(CharaTask* owner, CharaTask* a) : ControlBa
     mOwner->SetPosition(owner->GetPosition() + atn::Vector3(0.0f, -0.5f, 0.0f));
 }
 
-int ControlChaseCatch::VFunc01() {
+int ControlChaseCatch::Execute() {
     int result = 0;
     atn::Model* model = mOwner->GetModel();
     atn::Vector3 direction(0.0f, 0.0f, 1.0f);
@@ -225,12 +225,12 @@ int ControlChaseCatch::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlChaseCatch::VFunc02() const {
+boost::function<void()> ControlChaseCatch::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
                        new (MEMORY_TAG_0, "", "", 0) ControlChaseHold(mOwner, mCaughtChara));
 }
 
-int ControlChaseHold::VFunc01() {
+int ControlChaseHold::Execute() {
     int result = 0;
     if (mCaughtChara->mCtrlModeSub != 0x65 && mCaughtChara->mCtrlModeSub != 0x64) {
         result = 1;
@@ -248,12 +248,12 @@ int ControlChaseHold::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlChaseHold::VFunc02() const {
+boost::function<void()> ControlChaseHold::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
                        new (MEMORY_TAG_0, "", "", 0) ControlChaseReleased(mOwner, mCaughtChara));
 }
 
-int ControlChaseReleased::VFunc01() {
+int ControlChaseReleased::Execute() {
     int result = 0;
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) >= model->GetMotionEndFrame(0)) {
@@ -262,9 +262,9 @@ int ControlChaseReleased::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlChaseReleased::VFunc02() const {
+boost::function<void()> ControlChaseReleased::GetNextFunc() const {
     mOwner->SetCtrlModeSub(0);
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
 }  // namespace chr

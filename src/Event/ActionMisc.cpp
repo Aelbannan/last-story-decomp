@@ -873,7 +873,7 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
             } else {
                 player->mLoop = 0;
             }
-            player->VFunc13(action->mFadeIn, volume);
+            player->SetVolume(action->mFadeIn, volume);
             int stopBgm = 1;
             if (GameBgm::instance_ != 0 && GameBgm::instance_->GetNumber() > 0) {
                 atn::Bgm* bgm = GameBgm::instance_->mUnk74[0];
@@ -906,7 +906,7 @@ int ActionMoviePlay::Notify(Action* action, int mode) {
                 atn::VideoTHP* player = data->GetPlayer();
                 if (player != 0) {
                     float volume = 0.0f;
-                    player->VFunc13(action->mFadeOut, volume);
+                    player->SetVolume(action->mFadeOut, volume);
                 }
             }
         }

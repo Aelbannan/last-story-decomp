@@ -10,8 +10,8 @@ public:
     Gun(int category, int number, int c, CharaTask* owner, int e);  // 0x8043F028
 
     virtual ~Gun();          // slot 0, 0x8043F0F4
-    virtual int VFunc01();   // slot 1, 0x8043F178
-    virtual void VFunc03();  // slot 3, 0x8043F24C: draws the bolt of the selected kind, too
+    virtual int IsLoading();  // slot 1, 0x8043F178
+    virtual void DrawRegister();  // slot 3, 0x8043F24C: draws the bolt of the selected kind, too
     virtual void VFunc04(const atn::Vector3& a, const atn::Vector3& b, int c, int skillId);  // slot 4, 0x8043F244
 
     boost::scoped_ptr<atn::ModelBase> mUnk2A8;  // +0x2A8, "it090_00.model"; only for the player and character 1

@@ -59,16 +59,16 @@ public:
     virtual ~NewCampPartsStatus();                     // slot 0, 0x80526BC0
     virtual void LoopExecute();                        // slot 2, 0x80526CC0
     virtual void Draw();                               // slot 3, 0x80526D98
-    virtual void VFunc05(MapTask* map);                // slot 5, 0x80526C20
-    virtual void VFunc06();                            // slot 6, 0x80527414
-    virtual void VFunc07();                            // slot 7, 0x805275EC
-    virtual void VFunc08();                            // slot 8, 0x8052770C
-    virtual void VFunc09();                            // slot 9, 0x805277C4
-    virtual void VFunc10();                            // slot 10, 0x80527920
-    virtual void VFunc13(int pause);                   // slot 13, 0x80528DFC
-    virtual void VFunc14(atn::MindowsFolder* folder);  // slot 14, 0x80528ED8
-    virtual void VFunc16();                            // slot 16, 0x80528FEC
-    virtual int VFunc17();                             // slot 17, 0x80526C18
+    virtual void SetMap(MapTask* map);                 // slot 5, 0x80526C20
+    virtual void SetupLayouts();                       // slot 6, 0x80527414
+    virtual void Open();                               // slot 7, 0x805275EC
+    virtual void Close();                              // slot 8, 0x8052770C
+    virtual void ExecutePage();                        // slot 9, 0x805277C4
+    virtual void EnterPage();                          // slot 10, 0x80527920
+    virtual void SetLayoutVisible(int pause);          // slot 13, 0x80528DFC
+    virtual void SetMindows(atn::MindowsFolder* folder);  // slot 14, 0x80528ED8
+    virtual void ResetFrameOn();                       // slot 16, 0x80528FEC
+    virtual int IsLoading();                           // slot 17, 0x80526C18
 
     void SetMemberTexts();  // 0x8052793C, name descriptive: sets the texts and the skills of all members
     // Adds a skill to the list of a member if the character has learned it.

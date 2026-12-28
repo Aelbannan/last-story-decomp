@@ -35,9 +35,9 @@ public:
     virtual bool Query();                                     // slot 1, 0x80587070
     virtual void LoopExecute();                               // slot 2, 0x80587250
     virtual void Draw();                                      // slot 3, 0x805873BC
-    virtual void VFunc05(int state);                          // slot 5, 0x80587B74
-    virtual void VFunc06(int state);                          // slot 6, 0x80587C5C
-    virtual void VFunc12(const char* text, unsigned int size);  // slot 12, 0x80587628
+    virtual void ChangeState(int state);                      // slot 5, 0x80587B74
+    virtual void AcceptQuestion(int state);                   // slot 6, 0x80587C5C
+    virtual void ParseFile(const char* text, unsigned int size);  // slot 12, 0x80587628
     virtual int GetShopType();                                // slot 13, 0x80588680
 
 private:

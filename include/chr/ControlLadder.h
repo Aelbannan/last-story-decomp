@@ -12,9 +12,9 @@ namespace chr {
 class ControlLadder : public ControlBase {
 public:
     ControlLadder(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801B9A54
-    virtual int VFunc01();  // slot 1, 0x801B9DE4
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801BAC74
-    virtual void VFunc14();  // slot 14, 0x801BB138
+    virtual int Execute();  // slot 1, 0x801B9DE4
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801BAC74
+    virtual void UpdateMotionCallback();  // slot 14, 0x801BB138
 
 private:
     atn::Vector3 mStartPosition;        // +0x08
@@ -31,7 +31,7 @@ private:
 class ControlAlleyWay : public ControlBase {
 public:
     ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801BB1C8
-    virtual int VFunc01();  // slot 1, 0x801BB514
+    virtual int Execute();  // slot 1, 0x801BB514
 
 private:
     atn::Vector3 mStartPosition;  // +0x08
@@ -44,7 +44,7 @@ private:
 class ControlClimbDeck : public ControlBase {
 public:
     ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotation);  // 0x801BB8BC
-    virtual int VFunc01();  // slot 1, 0x801BBBDC
+    virtual int Execute();  // slot 1, 0x801BBBDC
 
 private:
     int mUnk08;                  // +0x08, counter
@@ -56,7 +56,7 @@ private:
 class ControlCrawling : public ControlBase {
 public:
     ControlCrawling(CharaTask* owner, const atn::Vector3& start, const atn::Vector3& end);  // 0x801BBC48
-    virtual int VFunc01();  // slot 1, 0x801BBF84
+    virtual int Execute();  // slot 1, 0x801BBF84
 
 private:
     atn::Vector3 mUnk08;         // +0x08

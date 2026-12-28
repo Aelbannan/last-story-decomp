@@ -12,10 +12,10 @@ class LayerPostFx : public IRenderLayer {
 public:
     LayerPostFx();                            // 0x800B675C
     virtual ~LayerPostFx() {}                 // slot 0 0x800B687C
-    virtual void vfunc2(RenderNode* list) {}  // slot 2 0x800B6878
-    virtual void vfunc3(RenderNode* list);    // slot 3 0x800B678C
-    virtual void vfunc5();                    // slot 5 0x800B67F8
-    virtual void vfunc6();                    // slot 6 0x800B6860
+    virtual void Prepare(RenderNode* list) {}  // slot 2 0x800B6878
+    virtual void Render(RenderNode* list);    // slot 3 0x800B678C
+    virtual void Begin();                     // slot 5 0x800B67F8
+    virtual void End();                       // slot 6 0x800B6860
 
 private:
     Vector2 mUnk14;  // +0x14, saved copy of the GraphicsDevice member at +0x58; slot 6 restores it

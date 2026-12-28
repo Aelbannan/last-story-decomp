@@ -96,7 +96,7 @@ public:
 
         // Inlined in 0x80092EC8 and 0x80092F1C, the name is descriptive.
         void LoadRequest(const char* name, float distance) {
-            mHandle.VFunc01(name);
+            mHandle.LoadRequest(name);
             mDistance = distance;
             mChunk = 0;
         }
@@ -141,13 +141,16 @@ public:
 
     ModelBase(unsigned int attributes = 9);  // the default argument is seen at 0x803165E4, which constructs an array
     virtual ~ModelBase();                          // slot 0, 0x8008A76C
-    virtual int VFunc01() { return 0; }            // slot 1, 0x80099F68
+    virtual int GetRenderType() { return 0; }      // slot 1, 0x80099F68
     virtual void Render(RenderManager* pParam);      // slot 2, 0x8008E304
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);  // slot 3, 0x8008FA24
-    virtual void VFunc04(RenderManager* pParam);     // slot 4, 0x8008D6C0
+    // slot 3, 0x8008FA24
+    virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
+    virtual void Prerender(RenderManager* pParam);   // slot 4, 0x8008D6C0
     virtual void VFunc05();                        // slot 5, 0x800902BC
-    virtual int VFunc06();                         // slot 6, 0x8008B96C: returns 0; Model: is a motion loading
-    virtual void VFunc07();                        // slot 7, 0x8008B974: empty; Model: allocates motion buffers
+    // slot 6, 0x8008B96C: returns 0; Model: is a motion loading, name descriptive
+    virtual int IsLoadingMotion();
+    // slot 7, 0x8008B974: empty; Model: allocates motion buffers, name descriptive
+    virtual void CreateMotionBuffers();
 
     // Out of line at 0x80551D94.
     Matrix3x4* GetNodeMtx(unsigned int nodeId) {

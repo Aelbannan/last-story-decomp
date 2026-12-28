@@ -23,7 +23,7 @@ bool ShakeCamera::Query() {
     return !CheckCommonState();
 }
 
-void ShakeCamera::Slot8() {
+void ShakeCamera::Start() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     mShakeX = mPoint->mFloatParams[0];
@@ -75,7 +75,7 @@ int ShakeCamera::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool ShakeCamera::Slot22() {
+bool ShakeCamera::IsActive() {
     bool result = false;
     if (mState >= 2 && mPoint->mUnk7C != 0) {
         result = true;
@@ -83,7 +83,7 @@ bool ShakeCamera::Slot22() {
     return result;
 }
 
-void ShakeCamera::Slot25(atn::MindowsFolder* folder) {
+void ShakeCamera::SetMindows(atn::MindowsFolder* folder) {
     char name[0x28];
 
     MakeNameKey(name);

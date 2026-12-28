@@ -30,8 +30,8 @@ D2A_Message::~D2A_Message() {
     }
 }
 
-void D2A_Message::Slot1() {
-    AddVariables();
+void D2A_Message::AddVariables() {
+    AddParts();
     if (mData == 0) {
         return;
     }

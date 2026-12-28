@@ -49,11 +49,11 @@ bool SavePoint::Query() {
     return CheckCommonState() == 0;
 }
 
-void SavePoint::Slot8() {
+void SavePoint::Start() {
     if (Config::instance_->mNoSave != 0) {
         return;
     }
-    Slot9();
+    ClearCommands();
     UpdateModelBase(mModel, 1);
     ScriptParam param(1);
     if (mLocData == 1) {
@@ -97,13 +97,13 @@ void SavePoint::LoopExecute() {
     if (mState >= 0 && mState <= 2) {
         if (GameTask::instance_ != 0 && mUnk32C != 0) {
             if (GameTask::instance_->IsBattle() || GameTask::instance_->mIsDungeonFinished != 0) {
-                if (Slot22()) {
+                if (IsActive()) {
                     ScriptParam param(0);
                     ScriptTrigger(&param);
                     mUnk32C = 1;
                 }
             } else {
-                if (!Slot22()) {
+                if (!IsActive()) {
                     ScriptParam param(1);
                     ScriptTrigger(&param);
                     mUnk32C = 1;
@@ -150,7 +150,7 @@ void SavePoint::LoopExecute() {
     UpdateModelBase(mModel, 1);
 }
 
-bool SavePoint::Slot22() {
+bool SavePoint::IsActive() {
     return mState >= 1 && mIsEnabled != 0;
 }
 
@@ -164,7 +164,7 @@ void SavePoint::Draw() {
     mModel.DrawRegister();
 }
 
-bool SavePoint::Slot5() {
+bool SavePoint::IsLoadingResource() {
     if (mModel.IsLoading()) {
         return true;
     }
@@ -176,7 +176,7 @@ bool SavePoint::Slot5() {
     return false;
 }
 
-void SavePoint::Slot6() {
+void SavePoint::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int efpIndex = 0;
     do {
@@ -194,7 +194,7 @@ void SavePoint::Slot6() {
     } while (csv.NextLine());
 }
 
-void SavePoint::Slot7() {}
+void SavePoint::ParseFileAfterLoad() {}
 
 inline void SavePoint::PlayEffect(const atn::EfpFile& efp) {
     if (atn::EffectManager::instance_ != 0) {
@@ -252,13 +252,13 @@ int SavePoint::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void SavePoint::Slot26(int state) {
+void SavePoint::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-bool SavePoint::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (!Slot22() || arg != 0) {
+bool SavePoint::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+    if (!IsActive() || arg != 0) {
         return false;
     }
     int error;
@@ -274,14 +274,14 @@ bool SavePoint::Slot16(const atn::Vector3& position, const atn::Vector3& directi
     return false;
 }
 
-void SavePoint::Slot17(CharaTask* chara) {
+void SavePoint::Operate(CharaTask* chara) {
     if (GameTask::instance_ != 0) {
         GameTask::instance_->OpenSaveLoadMenu(1);
         atn::SE::Play("SE_UICOM_049", 1.0f, 0, -1);
     }
 }
 
-void SavePoint::Slot25(atn::MindowsFolder* parent) {
+void SavePoint::SetMindows(atn::MindowsFolder* parent) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);

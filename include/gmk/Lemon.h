@@ -22,12 +22,12 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool Slot22();
-    virtual void Slot25(atn::MindowsFolder* folder);
+    virtual bool IsActive();
+    virtual void SetMindows(atn::MindowsFolder* folder);
 
     static Lemon* SetTask(atn::Task* parent, int id, int no);  // 0x8041524C
     static Lemon* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x8041537C

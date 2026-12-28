@@ -22,11 +22,11 @@ bool Trap::Query() {
     return !CheckCommonState();
 }
 
-bool Trap::Slot5() {
+bool Trap::IsLoadingResource() {
     return mModel.IsLoading() != 0;
 }
 
-void Trap::Slot6() {
+void Trap::ParseFile() {
     char name[256];
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
@@ -51,7 +51,7 @@ void Trap::Slot6() {
     } while (csv.NextLine());
 }
 
-void Trap::Slot8() {
+void Trap::Start() {
     mPosition = mPoint->mPosition;
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
     mDamageRate = 0.01f * mPoint->mFloatParams[0];
@@ -63,7 +63,7 @@ void Trap::Slot8() {
 
 void Trap::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mState == 0 || mState == 1 || mState == 6) {
         return;

@@ -9,7 +9,7 @@ class XSCAObject;
 
 class LH_Xsca : public LoadHandle {
 public:
-    virtual void VFunc01(const char* name);
+    virtual void LoadRequest(const char* name);
 
     XSCAObject* GetXsca();
 };

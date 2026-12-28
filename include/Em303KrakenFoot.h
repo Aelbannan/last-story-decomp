@@ -31,7 +31,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x802E2E88
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x802E2F24
     virtual void UpdateDamageSphere();              // slot 19 0x802E315C
-    virtual void vfunc57();                         // slot 57 0x802E58C8
+    virtual void ControlDead();                     // slot 57 0x802E58C8
 
     // Names unknown or descriptive.
     bool fn_802E2328() const;               // is it dead or not taking part in an attack of the kraken

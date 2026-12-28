@@ -1088,7 +1088,7 @@ void Actor::SetGimmickState(int state, int force) {
         return;
     }
     if (force) {
-        mGimmick->Slot26(state);
+        mGimmick->SetGimmickState(state);
     } else {
         gmk::ScriptParam param(state);
         mGimmick->ScriptTrigger(&param);

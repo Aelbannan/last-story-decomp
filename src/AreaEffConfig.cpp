@@ -19,7 +19,7 @@ AreaEffConfig* AreaEffConfig::SetTask(atn::Task* parent, const char* name) {
 }
 
 AreaEffConfig::AreaEffConfig(atn::Task* parent, const char* name) : atn::Task(parent) {
-    mFile.VFunc01(name);
+    mFile.LoadRequest(name);
     for (int i = 0; i < 4; i++) {
         mDefaultColors[i].Set(1.0f, 1.0f, 1.0f, 1.0f);
     }

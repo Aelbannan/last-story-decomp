@@ -68,7 +68,7 @@ Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, const gs::NpcSet
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mCm00200Efp.LoadRequest("cm002_00.efp");
     mSk026aEfp.LoadRequest("ef_sk026a.efp");
     mBs007aEfp.LoadRequest("ef_bs007a.efp");

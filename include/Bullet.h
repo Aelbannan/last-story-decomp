@@ -49,17 +49,18 @@ class Bullet {
 public:
     Bullet();                                       // 0x8010ED4C
     virtual ~Bullet();                              // slot 0 0x8010EE38
-    virtual void vfunc1(int record, int arg1);      // slot 1 0x8010F30C, ends the bullet
-    virtual void vfunc2();                          // slot 2 0x8010F720, checks what the bullet hits
+    // The names of the slots are descriptive, that of slot 3 is not known.
+    virtual void End(int record, int arg1);         // slot 1 0x8010F30C, ends the bullet
+    virtual void Execute();                         // slot 2 0x8010F720, checks what the bullet hits
     // Moves the bullet. Only the version of HomingBullet reads the matrix.
     virtual void vfunc3(const atn::Matrix3x4* matrix);  // slot 3 0x8010FF74
-    virtual void vfunc4() { mFlags &= ~0x10000; }   // slot 4 0x80101330, clears the in-use flag
+    virtual void ClearUsed() { mFlags &= ~0x10000; }  // slot 4 0x80101330, clears the in-use flag
 
     // Called at 0x80110990 with the character that is hit. Does the bullet go on after it?
-    virtual int vfunc5(CharaTask* chara, const atn::Vector3& position);  // slot 5 0x80112218
+    virtual int HitChara(CharaTask* chara, const atn::Vector3& position);  // slot 5 0x80112218
     // Throws the bullet back from position to its owner. The direction that is passed is not used.
-    virtual void vfunc6(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction);  // slot 6 0x80110768
-    virtual CharaTask* vfunc7();                    // slot 7 0x80110760, target of a homing bullet
+    virtual void Reflect(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction);  // slot 6 0x80110768
+    virtual CharaTask* GetTarget();                 // slot 7 0x80110760, target of a homing bullet
 
     // Fires the bullet. The speed is taken from the skill if it is not above 0.
     void Shoot(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,

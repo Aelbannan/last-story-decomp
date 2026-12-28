@@ -235,7 +235,7 @@ void Em208Queen::LoopExecute() {
             UpdateTackle();
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         default:
             if (mCtrlMode != 6) {
@@ -819,7 +819,7 @@ void Em208Queen::UpdateTackle() {
     }
 }
 
-void Em208Queen::vfunc57() {
+void Em208Queen::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         if (mDeadTime > 0) {
@@ -936,10 +936,10 @@ void Em208Queen::StartDeath() {
 void Em208Queen::DamageGimmicks(atn::Vector3 position, int damage, float distance, float angle) {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
         if (gimmick->mKind == 1) {
-            atn::Vector3 target = gimmick->Slot19();
+            atn::Vector3 target = gimmick->GetCenterPosition();
             atn::Vector3 diff(target.x - mPosition.x, 0.0f, target.z - mPosition.z);
             float length = diff.GetLength();
-            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
+            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
             if (colli != 0) {
                 length -= colli->GetRadius();
             }
@@ -952,7 +952,7 @@ void Em208Queen::DamageGimmicks(atn::Vector3 position, int damage, float distanc
                     GimmickDamageParam param;
                     memset(&param, 0, sizeof(param));
                     param.mDamage = damage;
-                    gimmick->Slot15(&param);
+                    gimmick->Damaged(&param);
                 }
             }
         }

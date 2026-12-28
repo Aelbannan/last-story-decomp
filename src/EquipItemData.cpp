@@ -12,7 +12,7 @@ EquipItemData::EquipItemData(atn::CsvTab* csv)
     : mModel(0x505, 32), mParent(0), mNodeNo(-1), mUnk3DC_80(1), mCopyMotion(0), mScale(1.0f, 1.0f, 1.0f) {
     const char* name = csv->GetNextCell();
     if (atn::FileGetExtension(name) == "chr") {
-        mFile.VFunc01(name);
+        mFile.LoadRequest(name);
         mState = STATE_FILE;
     } else {
         mModel.LoadRequest(name, 0);

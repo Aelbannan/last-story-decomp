@@ -121,7 +121,7 @@ bool Em202MothersSpider::Query() {
 }
 
 void Em202MothersSpider::LoopExecute() {
-    vfunc60();
+    UpdateTarget();
     if ((mStatus.mCondition & 4) == 4) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(5);
         if (player != 0 && player->IsUnkD()) {
@@ -133,7 +133,7 @@ void Em202MothersSpider::LoopExecute() {
         if (player != 0 && player->mSkill != 0) {
             if (player->mCtrlMode == 6 && player->mCtrlModeSub == 14) {
                 chr::ControlBase* control = player->mControl.get();
-                if (control != 0 && control->VFunc19() != 0 && mUnk1904 != 0) {
+                if (control != 0 && control->IsHitDone() != 0 && mUnk1904 != 0) {
                     mUnk1904 = 0;
                     bool hit = false;
                     for (int i = 0; i < 4; i++) {
@@ -164,7 +164,7 @@ void Em202MothersSpider::LoopExecute() {
                         mCaughtChara = 0;
                         mUnk14E0 = 450;
                         EndAllThreads();
-                        vfunc82();
+                        StartThreadCut();
                     }
                 }
             } else {
@@ -177,61 +177,61 @@ void Em202MothersSpider::LoopExecute() {
     if (mAIData.mUnkC0 == 0 || mTarget == 0) {
         SetControlMode(3);
         mActionMode = 6;
-        vfunc61();
+        UpdateMove();
     } else {
         if (mActionMode == 0) {
             mActionMode = 6;
         }
         switch (mActionMode) {
             case 7:
-                vfunc64();
+                UpdateAttack();
                 break;
             case 8:
-                vfunc65();
+                UpdateTackle();
                 break;
             case 9:
-                vfunc66();
+                UpdateThread();
                 break;
             case 10:
-                vfunc67();
+                UpdatePull();
                 break;
             case 11:
-                vfunc68();
+                UpdateSwallow();
                 break;
             case 12:
-                vfunc69();
+                UpdateThreadCut();
                 break;
             case 16:
-                vfunc70();
+                UpdateTurn();
                 break;
             case 13:
-                vfunc71();
+                UpdateReinforce();
                 break;
             case 14:
-                vfunc72();
+                UpdateMoveReinforce();
                 break;
             case 15:
-                vfunc73();
+                UpdateMoveThread();
                 break;
             case 19:
-                vfunc93();
+                UpdateMoveSpitOut();
                 break;
             case 20:
-                vfunc95();
+                UpdateSpitOut();
                 break;
             case 2:
-                vfunc57();
+                ControlDead();
                 break;
             case 17:
-                vfunc74();
+                UpdateGuardedAction();
                 break;
             case 18:
-                vfunc75();
+                UpdateStop();
                 break;
             default:
-                vfunc63();
+                UpdateIdle();
                 if (mActionMode == 6) {
-                    vfunc62();
+                    SelectAction();
                 }
                 break;
         }
@@ -339,7 +339,7 @@ void Em202MothersSpider::DamagedSub(AttackInfo& info) {
         info.mUnk10 *= 0.0f;
     }
     if ((mStatus.mCondition & 0x20) == 0x20) {
-        vfunc87();
+        StartDead();
         mSoundHandle.Stop(0, 0);
     }
 }
@@ -352,7 +352,7 @@ int Em202MothersSpider::GetMagicGuardType(CharaTask* attacker, const db::Skill* 
     return 0;
 }
 
-void Em202MothersSpider::vfunc60() {
+void Em202MothersSpider::UpdateTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
     if (mActionMode >= 9 && mActionMode <= 11) {
         mUnk1454 = 0;
@@ -371,7 +371,7 @@ void Em202MothersSpider::vfunc60() {
     mAIData.mTarget = mTarget;
 }
 
-void Em202MothersSpider::vfunc61() {
+void Em202MothersSpider::UpdateMove() {
     float distance = 0.0f;
     float rate = 1.0f;
     atn::Vector3 rotation(mRotation);
@@ -403,31 +403,31 @@ void Em202MothersSpider::vfunc61() {
     }
 }
 
-void Em202MothersSpider::vfunc62() {
+void Em202MothersSpider::SelectAction() {
     if (!mCaughtCharas.empty()) {
         if ((mCaughtCharas[0]->mStatus.mCondition & 0x20) == 0x20) {
             mUnk199C = 1;
         }
         if (mUnk199C != 0) {
-            vfunc92();
+            StartMoveSpitOut();
             mUnk199C = 0;
             return;
         }
     }
     if (mTarget != 0 && mActionTimer >= mWaitTime) {
         if (mUnk14E0 <= 0 && (mStatus.mCondition & 4) != 4 && mCaughtCharas.empty()) {
-            vfunc86();
+            StartMoveThread();
         } else if ((mTarget->mPosition - mPosition).GetLengthXZ() <= mAttackDist) {
             if (mUnk14E4 % 5 == 0) {
-                vfunc77();
+                StartAttack();
             } else {
-                vfunc78();
+                StartTackle();
             }
         }
     }
 }
 
-void Em202MothersSpider::vfunc81() {
+void Em202MothersSpider::StartSwallow() {
     ResetAction();
     mActionMode = 11;
     mModel.mActiveSetNum = 1;
@@ -461,7 +461,7 @@ void Em202MothersSpider::vfunc81() {
     GameTask::instance_->SetLocalFlag(121, id);
 }
 
-void Em202MothersSpider::vfunc68() {
+void Em202MothersSpider::UpdateSwallow() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk14E0 = 450;
         mCaughtCharas.push_back(mCaughtChara);
@@ -471,35 +471,35 @@ void Em202MothersSpider::vfunc68() {
         mCaughtChara->fn_8015495C(0, 1, 1, 1);
         mCaughtChara = 0;
         EndAllThreads();
-        vfunc76();
+        StartIdle();
         mUnk199C = 0;
         mUnk19A4 = 0;
     }
 }
 
-void Em202MothersSpider::vfunc92() {
+void Em202MothersSpider::StartMoveSpitOut() {
     ResetAction();
     mActionMode = 19;
     mUnk14F8 = 1;
     if (mSpitOutPoint != 0) {
         MoveToWarpPoint(mSpitOutPoint->mId, 2);
     } else {
-        vfunc94();
+        StartSpitOut();
     }
 }
 
-void Em202MothersSpider::vfunc93() {
+void Em202MothersSpider::UpdateMoveSpitOut() {
     atn::Vector3 difference = mPosition - mSpitOutPoint->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
         mUnk14F8 = 0;
-        vfunc94();
+        StartSpitOut();
     } else {
-        vfunc61();
+        UpdateMove();
     }
 }
 
-void Em202MothersSpider::vfunc94() {
+void Em202MothersSpider::StartSpitOut() {
     ResetAction();
     mActionMode = 20;
     SetControlMode(3);
@@ -528,7 +528,7 @@ inline bool Em202MothersSpider::SetSpitOutFlag(const CharaTask* chara) {
     return false;
 }
 
-void Em202MothersSpider::vfunc95() {
+void Em202MothersSpider::UpdateSpitOut() {
     // The result of this loop is not used.
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     while (player != 0) {
@@ -579,13 +579,13 @@ void Em202MothersSpider::vfunc95() {
                 }
                 mUnk14E0 = 450;
             } else if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-                vfunc76();
+                StartIdle();
             }
             break;
     }
 }
 
-const gs::WarpPoint* Em202MothersSpider::vfunc90() {
+const gs::WarpPoint* Em202MothersSpider::FindThreadPoint() {
     // Looks for the nearest point.
     atn::Vector3 center;
     GetPlayersCenter(center);
@@ -601,7 +601,7 @@ const gs::WarpPoint* Em202MothersSpider::vfunc90() {
     return nearest;
 }
 
-CharaTask* Em202MothersSpider::vfunc91() {
+CharaTask* Em202MothersSpider::FindThreadTarget() {
     CharaTask* target = mTarget;
     for (PlayerTask* player = PlayerManager::instance_->GetCharaTop(); player != 0; player = player->GetNext()) {
         if (fn_8027851C(player)) {

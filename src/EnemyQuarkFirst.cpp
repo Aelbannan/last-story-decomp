@@ -110,7 +110,7 @@ EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, const gs::NpcSetPoint* point
     } else {
         sprintf(path, "/database/chara/special/db_enemy_quark_first.csv");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
     mBs007aEfp.LoadRequest("ef_bs007a.efp");
     mBu047aEfp.LoadRequest("ef_bu047a.efp");
     mUnk12AA_08 = 1;
@@ -139,7 +139,7 @@ bool EnemyQuarkFirst::Query() {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
     }
-    vfunc61();
+    StartIdle();
     mStatus.LearnSkill(2);
     mStatus.LearnSkill(3);
     int skillId = mJumpAttack->mId;
@@ -239,7 +239,7 @@ void EnemyQuarkFirst::LoopExecute() {
             break;
         }
     }
-    vfunc63();
+    UpdateActionMode();
     if ((mActionMode >= 6 && mActionMode <= 7) || mActionMode == 0 || mActionMode == 10) {
         if (mAIData.mTarget != 0) {
             mSightControl.SetTargetNode(&mAIData.mTarget->mModel, "neck", atn::constant::VEC3_ZERO, 0.3f);
@@ -256,7 +256,7 @@ void EnemyQuarkFirst::LoopExecute() {
     }
 }
 
-int EnemyQuarkFirst::vfunc65(AttackInfo& info) {
+int EnemyQuarkFirst::PreDamaged(AttackInfo& info) {
     if (mActionMode == 2 || mActionMode == 10 || (mStatus.mCondition & 0x20) == 0x20) {
         return false;
     }
@@ -317,7 +317,7 @@ void EnemyQuarkFirst::DamagedSub(AttackInfo& info) {
     }
 }
 
-void EnemyQuarkFirst::vfunc61() {
+void EnemyQuarkFirst::StartIdle() {
     SetControlMode(2);
     SetActionMode(0);
 }
@@ -469,7 +469,7 @@ void EnemyQuarkFirst::SetActionMode(int mode) {
     }
 }
 
-void EnemyQuarkFirst::vfunc63() {
+void EnemyQuarkFirst::UpdateActionMode() {
     mAction.mTimer++;
     mStanceTimer -= atn::RenderConfig::instance_->GetFrameStep();
     if (mStanceTimer <= 0.0f && mCtrlMode == 2 && ((mActionMode >= 6 && mActionMode <= 7) || mActionMode == 0)) {
@@ -481,7 +481,7 @@ void EnemyQuarkFirst::vfunc63() {
     }
     switch (mActionMode) {
     case 0:
-        if (vfunc60() && mCtrlMode == 2) {
+        if (CanFight() && mCtrlMode == 2) {
             if (mStance == 1) {
                 SetActionMode(6);
             } else if (mStatus.mTension >= 1.0f) {
@@ -492,7 +492,7 @@ void EnemyQuarkFirst::vfunc63() {
                 SetActionMode(7);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 6:
         if (mAction.mUnk10_80) {
@@ -502,7 +502,7 @@ void EnemyQuarkFirst::vfunc63() {
                 SetActionMode(7);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 7:
         if (mAIData.mTarget != mTarget) {
@@ -532,7 +532,7 @@ void EnemyQuarkFirst::vfunc63() {
                 }
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 1:
     case 8:
@@ -541,7 +541,7 @@ void EnemyQuarkFirst::vfunc63() {
             SetActionMode(6);
             SetControlMode(2);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 9:
         if (mAction.mUnk10_80) {
@@ -551,27 +551,27 @@ void EnemyQuarkFirst::vfunc63() {
                 SetActionMode(7);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 10:
         if (mAction.mUnk10_80) {
             EndWarpEffect();
             SetActionMode(mAfterWarpAction);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 11:
         if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 2:
         if (mAction.mUnk10_80) {
             GameTask::instance_->SetLocalFlag(207, 1);
             Deactivate();
         }
-        vfunc64();
+        UpdateAction();
         break;
     default:
         SetActionMode(0);
@@ -579,7 +579,7 @@ void EnemyQuarkFirst::vfunc63() {
     }
 }
 
-void EnemyQuarkFirst::vfunc64() {
+void EnemyQuarkFirst::UpdateAction() {
     atn::Vector3 rotation = mRotation;
     float distance = 0.0f;
     float speed = 1.0f;
@@ -752,13 +752,13 @@ void EnemyQuarkFirst::vfunc64() {
                 mAction.mUnk10_80 = 1;
             }
             if (fn_80158CA4()) {
-                if (mControl && mControl->VFunc10() > mHitCount) {
-                    mHitCount = mControl->VFunc10();
+                if (mControl && mControl->GetHitIndex() > mHitCount) {
+                    mHitCount = mControl->GetHitIndex();
                     mRestHitNum = 8;
                     mHitId = BattleTask::instance_->GetHitId();
                 }
                 CalcBaseMatrix();
-                if (mCtrlModeSub == 141 && mModel.GetMotionNo(0) == 366 && mControl->VFunc10() == 0 &&
+                if (mCtrlModeSub == 141 && mModel.GetMotionNo(0) == 366 && mControl->GetHitIndex() == 0 &&
                     !mTarget->mGuard) {
                     if (IsHit(mTarget, db::GetSkill(227)) &&
                         !(mTarget->mCtrlMode == 6 && mTarget->mCtrlModeSub == 142)) {

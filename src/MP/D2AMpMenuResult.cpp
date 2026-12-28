@@ -145,7 +145,7 @@ void D2AMpMenuResult::SetState(int state) {
         case STATE_RAID:
         case STATE_RANK_TEAM:
         case STATE_RANK_PLAYER:
-            Slot5();
+            OnOpen();
             lbl_8087F5A0->PlayMark(0, 1.0f, 0);
             lbl_8087F5A0->ShowMark(0);
             if (lbl_8087F610->mMode540 != GAME_MODE_RAID) {
@@ -197,7 +197,7 @@ void D2AMpMenuResult::SetState(int state) {
             PlaySystemSe(12);
             break;
         case STATE_FADE:
-            Slot6();
+            OnClose();
             atn::D2A_Task::Play(mRaidBase, -1.0f, 0);
             if (lbl_8087F610->mMode540 != GAME_MODE_RAID) {
                 atn::D2A_Task::Play(mRankBase, -1.0f, 0);
@@ -216,10 +216,10 @@ void D2AMpMenuResult::SetState(int state) {
     }
 }
 
-void D2AMpMenuResult::Slot5() {
+void D2AMpMenuResult::OnOpen() {
 }
 
-void D2AMpMenuResult::Slot6() {
+void D2AMpMenuResult::OnClose() {
 }
 
 void D2AMpMenuResult::EndPrevState() {
@@ -432,7 +432,7 @@ void D2AMpMenuResult::Draw() {
         mHelp->ClearFlag4();
         break;
     case STATE_FADE:
-        Slot6();
+        OnClose();
         mConnect->ClearFlag4();
         mHelp->ClearFlag4();
         break;

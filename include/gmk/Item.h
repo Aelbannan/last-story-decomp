@@ -24,11 +24,11 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Slot6();
+    virtual void ParseFile();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
-    virtual void Slot17(CharaTask* chara);
-    virtual bool Slot22();
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual void Operate(CharaTask* chara);
+    virtual bool IsActive();
 
     static Item* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FBFA8
 

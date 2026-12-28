@@ -9,7 +9,7 @@ struct EffectSub;
 
 class LH_Effect : public LoadHandle {
 public:
-    virtual void VFunc01(const char* name);
+    virtual void LoadRequest(const char* name);
 
     EffectSub* fn_804738C4() const;  // 0x804738C4
 };

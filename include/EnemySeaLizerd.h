@@ -22,11 +22,11 @@ public:
     virtual bool Query();                           // slot 1  0x80354874
     void ControlAppear();  // action 6, inlined in LoopExecute (0x80354AA4), the name is descriptive
     virtual void LoopExecute();                     // slot 2  0x80354AA4
-    virtual void vfunc8();                          // slot 8  0x80355760
+    virtual void UpdateMotionCallback();            // slot 8  0x80355760
     virtual void Damaged(AttackInfo& info, int a);  // slot 13 0x8035586C
     virtual void DamagedSub(AttackInfo& info);      // slot 14 0x803558C8
     virtual bool IsEnableKyoro() const;             // slot 47 0x80355938
-    virtual bool vfunc55();                         // slot 55 0x80355954
+    virtual bool IsAboutToAttack();                 // slot 55 0x80355954
 
     // Names unknown or descriptive.
     void ReadParameter();  // 0x80354910, name descriptive, reads mParamFile

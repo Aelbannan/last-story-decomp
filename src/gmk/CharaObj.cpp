@@ -38,8 +38,8 @@ bool CharaObj::Query() {
     return false;
 }
 
-void CharaObj::Slot8() {
-    Slot9();
+void CharaObj::Start() {
+    ClearCommands();
 
     ScriptParam param(1);
     ScriptTrigger(&param);
@@ -59,7 +59,7 @@ void CharaObj::Slot8() {
 
 void CharaObj::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     // The code of 0x8042D0DC shows a last test that reads no member. Its condition is a guess: this is the test
     // of FloatingBox, the file in front of this one with the same functions in the same order.
@@ -76,11 +76,11 @@ void CharaObj::Draw() {
     }
 }
 
-bool CharaObj::Slot5() {
+bool CharaObj::IsLoadingResource() {
     return false;
 }
 
-void CharaObj::Slot6() {
+void CharaObj::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* token = csv.GetNextCell();
@@ -120,16 +120,16 @@ int CharaObj::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void CharaObj::Slot26(int state) {
+void CharaObj::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-bool CharaObj::Slot22() {
+bool CharaObj::IsActive() {
     return mState == 1;
 }
 
-void CharaObj::Slot25(atn::MindowsFolder* parent) {
+void CharaObj::SetMindows(atn::MindowsFolder* parent) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* folder = mFolder.CreateFolder(parent, name);

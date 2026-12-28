@@ -75,7 +75,7 @@ bool RandomItem::Query() {
     return CheckCommonState() == 0;
 }
 
-void RandomItem::Slot8() {
+void RandomItem::Start() {
     mState = 1;
     GameScene* scene = GameTask::instance_ != 0 ? GameTask::instance_->GetScene() : 0;
     if (scene == 0) {
@@ -141,14 +141,14 @@ void RandomItem::Draw() {
     }
 }
 
-bool RandomItem::Slot5() {
+bool RandomItem::IsLoadingResource() {
     if (mEfp.IsLoading() || mEfpItem.IsLoading() || mEfpGet.IsLoading()) {
         return true;
     }
     return mItemSlot.IsLoading() != 0;
 }
 
-void RandomItem::Slot6() {
+void RandomItem::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -204,7 +204,7 @@ int RandomItem::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void RandomItem::Slot26(int state) {
+void RandomItem::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }

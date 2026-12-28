@@ -44,7 +44,7 @@ ControlLadder::ControlLadder(CharaTask* owner, const atn::Vector3& start, const 
     mUnk48 = mDirection.y > 0.0f;
 }
 
-int ControlLadder::VFunc01() {
+int ControlLadder::Execute() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
     switch (mStep) {
@@ -204,7 +204,7 @@ int ControlLadder::VFunc01() {
     return result;
 }
 
-atn::Vector3 ControlLadder::VFunc03() const {
+atn::Vector3 ControlLadder::GetPosition() const {
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionNo(0) == 0x59) {
         float end = model->GetMotionEndFrame(0) - 24.0f;
@@ -232,7 +232,7 @@ atn::Vector3 ControlLadder::VFunc03() const {
     return mOwner->GetPosition();
 }
 
-void ControlLadder::VFunc14() {
+void ControlLadder::UpdateMotionCallback() {
     if (mStep == 1) {
         atn::Model* model = mOwner->GetModel();
         atn::MotionBuffer* buffers = &model->mMotionBuffers[0];
@@ -262,7 +262,7 @@ ControlAlleyWay::ControlAlleyWay(CharaTask* owner, const atn::Vector3& start, co
     mOwner->fn_801446F0();
 }
 
-int ControlAlleyWay::VFunc01() {
+int ControlAlleyWay::Execute() {
     int result = 0;
     atn::Model* model = mOwner->GetModel();
     if (mOwner->GetType() == 0 && !mOwner->mUnk12A7_01) {
@@ -345,7 +345,7 @@ ControlClimbDeck::ControlClimbDeck(CharaTask* owner, const atn::Vector3& rotatio
     mOwner->SetRotation(rotation);
 }
 
-int ControlClimbDeck::VFunc01() {
+int ControlClimbDeck::Execute() {
     mUnk08++;
     float frame = mOwner->mModel.GetMotionFrame(0);
     int result = 0;
@@ -373,7 +373,7 @@ ControlCrawling::ControlCrawling(CharaTask* owner, const atn::Vector3& start, co
     mOwner->fn_801446F0();
 }
 
-int ControlCrawling::VFunc01() {
+int ControlCrawling::Execute() {
     atn::Model* model = mOwner->GetModel();
     int result = 0;
     if (mStep == 0) {

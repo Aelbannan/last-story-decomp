@@ -289,7 +289,7 @@ ColliObject::ColliObject() : ColliBase(3), mData44(0) {
 }
 
 void ColliObject::LoadRequest(const char* name) {
-    mHandle.VFunc01(name);
+    mHandle.LoadRequest(name);
     mData44 = 0;
 }
 
@@ -419,7 +419,7 @@ ColliTree::ColliTree() : ColliBase(4), mData44(0) {
 }
 
 void ColliTree::LoadRequest(const char* name) {
-    mHandle.VFunc01(name);
+    mHandle.LoadRequest(name);
     mData44 = 0;
 }
 

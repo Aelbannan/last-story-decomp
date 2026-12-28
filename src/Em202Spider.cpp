@@ -185,7 +185,7 @@ Em202Spider::Em202Spider(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mUc019Efp.LoadRequest("/effect/ef_uc019.efp");
     mSk002bEff.LoadRequest("/effect/ef_sk002b.eff");
     mUc001Efp.LoadRequest("/effect/ef_uc001.efp");
@@ -325,7 +325,7 @@ void Em202Spider::LoopExecute() {
                 UpdateRun();
                 break;
             case 10:
-                vfunc57();
+                ControlDead();
                 break;
             case 9:
                 UpdateTurn();
@@ -749,7 +749,7 @@ void Em202Spider::UpdateTurn() {
     }
 }
 
-void Em202Spider::vfunc57() {
+void Em202Spider::ControlDead() {
     if (mModel.mMotionSets[0].mMotionNo != 46) {
         StartDeath();
     }

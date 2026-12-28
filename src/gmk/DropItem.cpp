@@ -302,7 +302,7 @@ void DropItem::LoopExecute() {
 }
 
 void DropItem::Draw() {
-    if (!Slot22() || mItem == 0 || GameTask::instance_ == 0) {
+    if (!IsActive() || mItem == 0 || GameTask::instance_ == 0) {
         return;
     }
     if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsDeletedTask() && mItemSlot.GetShowRareWaiting()) {
@@ -360,7 +360,7 @@ void DropItem::Draw() {
     }
 }
 
-bool DropItem::Slot5() {
+bool DropItem::IsLoadingResource() {
     for (int i = 0; i < KIND_MAX; i++) {
         if (mEfp[i].IsLoading()) {
             return true;
@@ -369,7 +369,7 @@ bool DropItem::Slot5() {
     return mEfpGet.IsLoading() != 0;
 }
 
-void DropItem::Slot6() {
+void DropItem::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     atn::EfpFile* file = mEfp;
     do {

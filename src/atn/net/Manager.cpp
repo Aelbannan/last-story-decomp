@@ -87,7 +87,7 @@ int Manager::StartSDK(const Callbacks* callbacks) {
     return 1;
 }
 
-int Manager::VFunc01() {
+int Manager::Shutdown() {
     lbl_8087F628->mThread.StartCommand(7, 0);
     if (mIsLan == 1 && mLanPlayerNum != 1) {
         fn_806A8DB0();

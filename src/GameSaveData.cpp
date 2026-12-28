@@ -967,7 +967,7 @@ inline void GimmickSaveData::Load() {
             }
         }
         if (i != GIMMICK_MAX && (mGimmicks[i].mFlags & FLAG_VALID) == FLAG_VALID) {
-            gimmick->Slot26(mGimmicks[i].mState);
+            gimmick->SetGimmickState(mGimmicks[i].mState);
         }
     }
 }

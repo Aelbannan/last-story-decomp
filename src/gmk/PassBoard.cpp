@@ -77,8 +77,8 @@ bool PassBoard::Query() {
     return false;
 }
 
-void PassBoard::Slot8() {
-    Slot9();
+void PassBoard::Start() {
+    ClearCommands();
 
     ScriptParam param(1);
     ScriptTrigger(&param);
@@ -96,7 +96,7 @@ inline void PassBoard::PlaySE(const atn::Vector3& position) {
 
 void PassBoard::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
 
     float minY = 1e16f;
@@ -168,11 +168,11 @@ void PassBoard::Draw() {
     }
 }
 
-bool PassBoard::Slot5() {
+bool PassBoard::IsLoadingResource() {
     return mModel.IsLoading() != 0;
 }
 
-void PassBoard::Slot6() {
+void PassBoard::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -215,16 +215,16 @@ int PassBoard::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void PassBoard::Slot26(int state) {
+void PassBoard::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-bool PassBoard::Slot22() {
+bool PassBoard::IsActive() {
     return mState == 1;
 }
 
-void PassBoard::Slot25(atn::MindowsFolder* folder) {}
+void PassBoard::SetMindows(atn::MindowsFolder* folder) {}
 
 atn::Model* PassBoard::GetCurrentModel() {
     return &mModel;

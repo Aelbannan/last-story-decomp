@@ -179,7 +179,7 @@ ShopUpGrade::~ShopUpGrade() {
 bool ShopUpGrade::Query() {
     if (IsChildTaskAllQueried() && !IsLoadingLayouts()) {
         fn_8057F8FC();
-        VFunc12(mShopFile.GetBuffer(), mShopFile.GetSize());
+        ParseFile(mShopFile.GetBuffer(), mShopFile.GetSize());
         MakeList();
 
         StartTextLayout(mTopBase, 0.0f, 1, 1.0f, 0);
@@ -243,16 +243,16 @@ bool ShopUpGrade::Query() {
 void ShopUpGrade::LoopExecute() {
     switch (mState) {
     case 0:
-        VFunc08();
+        UpdateOpen();
         break;
     case 1:
-        VFunc09();
+        UpdateClose();
         break;
     case 2:
-        VFunc10();
+        UpdateMessage();
         break;
     case 3:
-        VFunc11();
+        UpdateQuestion();
         break;
     case 4:
         UpdateTopMenu();
@@ -330,7 +330,7 @@ void ShopUpGrade::Draw() {
     }
 }
 
-void ShopUpGrade::VFunc05(int state) {
+void ShopUpGrade::ChangeState(int state) {
     mIsActive = 1;
     mLastState = mState;
     mState = state;
@@ -376,7 +376,7 @@ void ShopUpGrade::VFunc05(int state) {
             PlaySystemSe(11);
             ShowMessage(1, 10, 0);
             mState = 4;
-            VFunc05(2);
+            ChangeState(2);
         }
         break;
     case 6:
@@ -439,7 +439,7 @@ void ShopUpGrade::ChangeWeapon(int playerType, int slot, const ArmsParam* weapon
     }
 }
 
-void ShopUpGrade::VFunc06(int state) {
+void ShopUpGrade::AcceptQuestion(int state) {
     if (state == 0 || state == 1) {
         Entry* entry = &mEntries[mListCursors[mTab]];
         const db::Item* item = db::GetItem(entry->mItemId);
@@ -496,21 +496,21 @@ void ShopUpGrade::VFunc06(int state) {
                 mUpgradeEffectIndex = 0;
             }
         }
-        VFunc05(8);
+        ChangeState(8);
     } else if (state == 2) {
         if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
             GameTask::instance_->SetGlobalFlag(FLAG_TUTORIAL, 0, 0);
         }
         PlaySystemSe(1);
-        VFunc05(1);
+        ChangeState(1);
     } else if (state == 5) {
         SellItem(&mSellItems[mSellCursor], mCount);
         MakeSellList();
         PlaySystemSe(25);
-        VFunc05(5);
+        ChangeState(5);
     } else {
         PlaySystemSe(2);
-        VFunc05(4);
+        ChangeState(4);
     }
 }
 
@@ -540,24 +540,24 @@ void ShopUpGrade::UpdateTopMenu() {
                 } else {
                     ShowMessage(1, 12, 0);
                 }
-                VFunc05(2);
+                ChangeState(2);
             } else {
                 PlaySystemSe(1);
-                VFunc05(7);
+                ChangeState(7);
             }
             break;
         case 3:
             PlaySystemSe(1);
-            VFunc05(5);
+            ChangeState(5);
             break;
         case 4:
             if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
                 PlaySystemSe(2);
                 ShowQuestion(1, 2, 0);
-                VFunc05(3);
+                ChangeState(3);
             } else {
                 PlaySystemSe(2);
-                VFunc05(1);
+                ChangeState(1);
             }
             break;
         }
@@ -565,20 +565,20 @@ void ShopUpGrade::UpdateTopMenu() {
         if (GameTask::instance_->GetGlobalFlag(FLAG_TUTORIAL)) {
             PlaySystemSe(2);
             ShowQuestion(1, 2, 1);
-            VFunc05(3);
+            ChangeState(3);
         } else {
             PlaySystemSe(2);
-            VFunc05(1);
+            ChangeState(1);
         }
     }
 }
 
 void ShopUpGrade::UpdateItemList() {
     if (mEntries.size() == 0) {
-        VFunc05(4);
+        ChangeState(4);
         PlaySystemSe(11);
         ShowMessage(1, 13, 0);
-        VFunc05(2);
+        ChangeState(2);
         return;
     }
     MoveListCursorScroll(1);
@@ -600,15 +600,15 @@ void ShopUpGrade::UpdateItemList() {
             } else {
                 ShowQuestion(1, 0, 0);
             }
-            VFunc05(3);
+            ChangeState(3);
         } else {
             PlaySystemSe(11);
             ShowMessage(1, message, 0);
-            VFunc05(2);
+            ChangeState(2);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc05(4);
+        ChangeState(4);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_12)) {
         if (mSortType == 1) {
             mSortType = 0;
@@ -672,12 +672,12 @@ void ShopUpGrade::UpdateLoading() {
             atn::Loader::sInstance->HideLoading();
         }
     } else if (mUpgradeEffectIndex < 0) {
-        VFunc05(7);
+        ChangeState(7);
         if (mTab == CATEGORY_CROSSBOW) {
             const db::Item* item = db::GetItem(mOldItemId);
             if (item != 0) {
                 ShowMessage(1, 15, item->mName);
-                VFunc05(2);
+                ChangeState(2);
             }
         }
     }
@@ -1544,7 +1544,7 @@ void ShopUpGrade::fn_80598534(Layout* layout, const db::Item* item, int price, i
     layout->SetVariableUv("iconUv", uv);
 }
 
-void ShopUpGrade::VFunc14() {
+void ShopUpGrade::RefreshList() {
     if (mState == 7) {
         MakeList();
         mItemNum = mEntries.size();

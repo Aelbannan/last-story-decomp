@@ -26,8 +26,8 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Slot5();
-    virtual void Slot6();
+    virtual void OnOpen();  // name descriptive
+    virtual void OnClose();  // name descriptive
 
     void SetState(int state);  // 0x804CDE1C, name descriptive
     int GetInput(int count);  // 0x804CE2EC, name descriptive

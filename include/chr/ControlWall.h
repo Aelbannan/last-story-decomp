@@ -15,10 +15,10 @@ namespace chr {
 class ControlWallUp : public ControlMoveCursor {
 public:
     ControlWallUp(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction);  // 0x801C9F6C
-    virtual int VFunc01();  // slot 1, 0x801CA1E0
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801CAAF0
-    virtual void VFunc05();  // slot 5, 0x801CB2BC
-    virtual void VFunc14();  // slot 14, 0x801CB24C
+    virtual int Execute();  // slot 1, 0x801CA1E0
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801CAAF0
+    virtual void Cancel();   // slot 5, 0x801CB2BC
+    virtual void UpdateMotionCallback();  // slot 14, 0x801CB24C
 
     void SetCanceled(bool a) { mCanceled = a; }  // inlined in 0x80374CE0, the name is descriptive
     void SetSlashTarget(CharaTask* target) { mSlashTarget = target; }  // 0x803D6FD4, weak
@@ -51,8 +51,8 @@ public:
         model->SetMotion(0, 0x16D, 0.4f, 0, 0, 0.1f, 1);
         model->SetMotionSpeed(0, 1.0f);
     }
-    virtual int VFunc01();  // slot 1, 0x801CB2D4
-    virtual void VFunc05();  // slot 5, 0x801CB41C
+    virtual int Execute();  // slot 1, 0x801CB2D4
+    virtual void Cancel();  // slot 5, 0x801CB41C
 
 private:
     atn::Vector3 mStartPosition;  // +0x08, position of the owner at the start
@@ -63,13 +63,13 @@ private:
 class ControlWallSlash : public ControlBase {
 public:
     ControlWallSlash(CharaTask* owner, const atn::Vector3& target, const atn::Vector3* goal);  // 0x801CB434
-    virtual int VFunc01();  // slot 1, 0x801CB76C
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801CBB34
-    virtual atn::Vector3 VFunc03() const;  // slot 3, 0x801CBAD8
-    virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801CBAAC
-    virtual void VFunc05();  // slot 5, 0x801CBAEC
-    virtual int VFunc08() const;  // slot 8, 0x801CBAC0
-    virtual int VFunc19();  // slot 19, 0x801CBFE4
+    virtual int Execute();  // slot 1, 0x801CB76C
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801CBB34
+    virtual atn::Vector3 GetPosition() const;  // slot 3, 0x801CBAD8
+    virtual atn::Vector3 GetDirection() const;  // slot 4, 0x801CBAAC
+    virtual void Cancel();  // slot 5, 0x801CBAEC
+    virtual int IsAttackingFrame() const;  // slot 8, 0x801CBAC0
+    virtual int IsHitDone();  // slot 19, 0x801CBFE4
 
 private:
     void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);  // inlined, the name is descriptive

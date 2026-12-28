@@ -56,7 +56,7 @@ int PacketPack::SendMessage(int reliable, int id) {
                     buffer = data->GetBuffer();
                 }
                 lbl_8087F628->Send((const unsigned char*)buffer, size, (unsigned char)it->mId, reliable);
-                DebugPrint(VFunc01() == data->mBuffer[data->mSize], "assert in sendmessage\n");
+                DebugPrint(GetEndId() == data->mBuffer[data->mSize], "assert in sendmessage\n");
                 sent[sentNum++] = index;
                 result = 1;
                 data->mSize = 0;
@@ -137,10 +137,10 @@ inline int PacketPack::FindMessage(PPDATA* data, int size, FuncMessage* message,
             break;
         }
         unsigned char id = MP::ManagerMP::Instance()->GetPacketPack()->ReadMessage(&cursor, 0);
-        if (id == MP::ManagerMP::Instance()->GetPacketPack()->VFunc01()) {
+        if (id == MP::ManagerMP::Instance()->GetPacketPack()->GetEndId()) {
             break;
         }
-        if (id == messageId && message->VFunc05((const FuncMessageRecord*)current, payload) == 1) {
+        if (id == messageId && message->IsSameKey((const FuncMessageRecord*)current, payload) == 1) {
             found = 1;
             cursor = current;
             break;
@@ -182,7 +182,7 @@ int PacketPack::AddMessage(int id, int messageId, const FuncMessagePayload* payl
             message->Serialize((FuncMessagePayload*)(dest + 4), payload);
             if (place == -1) {
                 data->mSize += payloadSize + 4;
-                dest[payloadSize + 4] = VFunc01();
+                dest[payloadSize + 4] = GetEndId();
             }
         }
     }
@@ -193,7 +193,7 @@ unsigned char PacketPack::ReadMessage(char** cursor, unsigned int mode) {
     unsigned char id = **cursor;
     FuncMessage* message = GetMessage(id);
     if (message == 0) {
-        return VFunc01();
+        return GetEndId();
     }
     if (mode == 1) {
         message->GetPayloadSize();

@@ -24,7 +24,7 @@ MapPartsLocatorSet::MapPartsLocatorSet(atn::Task* parent, int type, atn::CsvTab&
     : MapPartsBase(parent, type), mHideY(0.0f), mLightMapName(""), mModelFlags(9), mOcclusionModel(9),
       mParsed(0), mLightMapSet(0), mHideBirdView(0), mVisible(1), mHasOcclusionModel(0), mHasMergedModel(0) {
     const char* path = csv.GetNextCell();
-    mFile.VFunc01(path);
+    mFile.LoadRequest(path);
     mName = mFile.GetName();
 
     if (Config::instance_->mUseOcclusionModel != 0) {
@@ -125,7 +125,7 @@ bool MapPartsLocatorSet::Query() {
         ready = ready && !mOcclusionModel.IsLoading();
     }
     if (ready && IsChildTaskAllQueried()) {
-        mBox = Slot7(0);
+        mBox = MakeBox(0);
         return true;
     }
     return false;
@@ -171,7 +171,7 @@ void MapPartsLocatorSet::Draw() {
     }
 }
 
-atn::AABB MapPartsLocatorSet::Slot7(atn::AABBTree* tree) {
+atn::AABB MapPartsLocatorSet::MakeBox(atn::AABBTree* tree) {
     atn::AABB box;
     box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
     box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
@@ -260,13 +260,13 @@ void MapPartsLocatorSet::fn_8049B7CC(MapPartsArea* area) {
     }
 }
 
-void MapPartsLocatorSet::Slot9(unsigned int nameCrc, int visible) {
+void MapPartsLocatorSet::SetVisibleByName(unsigned int nameCrc, int visible) {
     std::string leaf = atn::FileGetLeaf(mName.c_str());
     if (nameCrc == atn::crc32(leaf.c_str()) || nameCrc == atn::crc32("<all>")) {
         mVisible = visible;
     }
 }
 
-bool MapPartsLocatorSet::Slot6(const atn::Vector3& pos) {
+bool MapPartsLocatorSet::IsHideBirdView(const atn::Vector3& pos) {
     return mHideBirdView && mHideY > 10.0f + pos.y;
 }

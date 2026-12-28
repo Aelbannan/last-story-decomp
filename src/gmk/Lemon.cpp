@@ -62,7 +62,7 @@ bool Lemon::Query() {
 
 void Lemon::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     mPosition.y += 0.5f;
     atn::Matrix3x4 matrix;
@@ -87,7 +87,7 @@ void Lemon::Draw() {
     mModel.AddRender(1);
 }
 
-bool Lemon::Slot5() {
+bool Lemon::IsLoadingResource() {
     bool isLoading = false;
     if (mModel.mEntry->fn_8009FFCC() != 0) {
         isLoading = true;
@@ -95,7 +95,7 @@ bool Lemon::Slot5() {
     return isLoading;
 }
 
-void Lemon::Slot6() {
+void Lemon::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -111,7 +111,7 @@ void Lemon::Slot6() {
     } while (csv.NextLine());
 }
 
-void Lemon::Slot8() {
+void Lemon::Start() {
     mState = 2;
     atn::Matrix3x4 matrix;
     matrix = lbl_807C7060;
@@ -129,7 +129,7 @@ int Lemon::ScriptTrigger(ScriptParam* param) {
     }
     switch (param->mState) {
     case 0:
-        Slot8();
+        Start();
         break;
     case 1:
     case 2:
@@ -236,9 +236,9 @@ int Lemon::CheckHit(atn::ColliEntry* result, const atn::Vector3& start, const at
     return isHit;
 }
 
-void Lemon::Slot25(atn::MindowsFolder* folder) {}
+void Lemon::SetMindows(atn::MindowsFolder* folder) {}
 
-bool Lemon::Slot22() {
+bool Lemon::IsActive() {
     return mState == 2;
 }
 

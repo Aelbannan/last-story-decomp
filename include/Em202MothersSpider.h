@@ -26,17 +26,17 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8027AF4C
     virtual int GetMagicGuardType(CharaTask* attacker, const db::Skill* skill,
                                   const atn::Vector3& position, const atn::Vector3& direction) const;  // slot 17 0x8027B118
-    virtual void vfunc60();                               // slot 60 0x8027B1A4
-    virtual void vfunc61();                               // slot 61 0x8027B21C
-    virtual void vfunc62();                               // slot 62 0x8027B748
-    virtual void vfunc68();                               // slot 68 0x8027BE3C
-    virtual void vfunc81();                               // slot 81 0x8027B8C8
-    virtual const gs::WarpPoint* vfunc90();            // slot 90 0x8027C80C
-    virtual CharaTask* vfunc91();                         // slot 91 0x8027C8E4
-    virtual void vfunc92();                               // slot 92 0x8027C1D4, new
-    virtual void vfunc93();                               // slot 93 0x8027C244, new
-    virtual void vfunc94();                               // slot 94 0x8027C2E0, new
-    virtual void vfunc95();                               // slot 95 0x8027C38C, new
+    virtual void UpdateTarget();                          // slot 60 0x8027B1A4
+    virtual void UpdateMove();                            // slot 61 0x8027B21C
+    virtual void SelectAction();                          // slot 62 0x8027B748
+    virtual void UpdateSwallow();                         // slot 68 0x8027BE3C
+    virtual void StartSwallow();                          // slot 81 0x8027B8C8
+    virtual const gs::WarpPoint* FindThreadPoint();    // slot 90 0x8027C80C
+    virtual CharaTask* FindThreadTarget();                // slot 91 0x8027C8E4
+    virtual void StartMoveSpitOut();                      // slot 92 0x8027C1D4, new
+    virtual void UpdateMoveSpitOut();                     // slot 93 0x8027C244, new
+    virtual void StartSpitOut();                          // slot 94 0x8027C2E0, new
+    virtual void UpdateSpitOut();                         // slot 95 0x8027C38C, new
 
     const gs::WarpPoint* mSpitOutPoint;  // +0x1968, "SpitOutPoint" in the file (0x80279EC4)
     atn::Matrix3x4 mUnk196C;        // +0x196C, copied at 0x8027AB90

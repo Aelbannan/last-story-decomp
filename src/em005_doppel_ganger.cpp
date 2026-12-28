@@ -51,7 +51,7 @@ public:
         model.SetMotion(0, 321, 0.0f, 0, 0, 0.1f, 1);
         model.SetMotionSpeed(0, 1.0f);
     }
-    virtual int VFunc01();
+    virtual int Execute();
 };
 
 }  // namespace
@@ -130,7 +130,7 @@ Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, const gs::NpcSetPoint* p
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mBs024aEfp.LoadRequest("/effect/ef_bs024a.efp");
     mCm007Efp.LoadRequest("/effect/ef_cm007.efp");
     mBs038aEfp.LoadRequest("/effect/ef_bs038a.efp");
@@ -823,9 +823,9 @@ void Em005DoppelGanger::fn_80253C9C() {
     }
 }
 
-// Removed by the linker. Reconstructed from the 0.7f and 10.0f (0x8088339C) in front of the 110.0f of ControlCall::VFunc01, which
-// has the same expression; the name and body are not proven. Follows the public decompilation of the European version
-// (TheSoraHD/TheLastStoryDecomp, CC0).
+// Removed by the linker. Reconstructed from the 0.7f and 10.0f (0x8088339C) in front of the 110.0f of
+// ControlCall::Execute, which has the same expression; the name and body are not proven. Follows the public
+// decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
 atn::Vector3 GetCallPosition(const atn::Vector3& center, const atn::Vector3& direction, float radius) {
     atn::Vector3 position = center + direction * radius * 0.7f;
     position.y += 10.0f;
@@ -833,7 +833,7 @@ atn::Vector3 GetCallPosition(const atn::Vector3& center, const atn::Vector3& dir
 }
 
 // Follows the public decompilation of the European version (TheSoraHD/TheLastStoryDecomp, CC0).
-int ControlCall::VFunc01() {
+int ControlCall::Execute() {
     int result = 0;
     const CharaTask* owner = mOwner;
     SkillEffect* effect = 0;

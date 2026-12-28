@@ -186,7 +186,7 @@ Em204MulueMp::Em204MulueMp(atn::Task* parent, const gs::NpcSetPoint* point)
     mSpinTackleID = 0;
     mSpinIceID = 0;
     mSpinIceWeakID = 0;
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
 }
 
 bool Em204MulueMp::Query() {
@@ -285,12 +285,12 @@ bool Em204MulueMp::Query() {
 void Em204MulueMp::LoopExecute() {
     SetCapsuleEnable(mCapsuleActive);
     if (!mRemote) {
-        if (IsUnkD() && mActionMode != 6 && !vfunc60()) {
+        if (IsUnkD() && mActionMode != 6 && !CanFight()) {
             SetActionMode(6);
         }
-        vfunc63();
+        UpdateActionMode();
     } else if (mActionMode == 17) {
-        vfunc57();
+        ControlDead();
     }
     fn_8014C540();
     Update();
@@ -356,14 +356,14 @@ void Em204MulueMp::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em204MulueMp::vfunc61() {
+void Em204MulueMp::StartIdle() {
     ResetAction();
     if ((mPosition - mHomePosition).GetLengthXZ() > 130.0f) {
         mPosition = mHomePosition;
     }
 }
 
-void Em204MulueMp::vfunc63() {
+void Em204MulueMp::UpdateActionMode() {
     if (mAIData.mTarget == 0) {
         mAIData.mTarget = PlayerManager::instance_->GetCharaTop();
     }
@@ -473,7 +473,7 @@ void Em204MulueMp::vfunc63() {
                 UpdateSpin();
                 break;
             case 17:
-                vfunc57();
+                ControlDead();
                 break;
             default:
                 Move();
@@ -523,7 +523,7 @@ void Em204MulueMp::Move() {
 
 void Em204MulueMp::SetActionMode(int mode) {}
 
-void Em204MulueMp::vfunc64() {}
+void Em204MulueMp::UpdateAction() {}
 
 void Em204MulueMp::UpdateMove() {
     atn::Vector3 rotation = mRotation;
@@ -846,7 +846,7 @@ void Em204MulueMp::UpdateSpinTackleShoot() {
     }
 }
 
-void Em204MulueMp::vfunc57() {
+void Em204MulueMp::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);

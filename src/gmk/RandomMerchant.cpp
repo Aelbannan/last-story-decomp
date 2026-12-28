@@ -98,7 +98,7 @@ bool RandomMerchant::Query() {
     return false;
 }
 
-void RandomMerchant::Slot8() {
+void RandomMerchant::Start() {
     mState = 1;
     mAppearTimer = mFirstAppearTime;
 }
@@ -276,11 +276,11 @@ void RandomMerchant::LoopExecute() {
 void RandomMerchant::Draw() {
 }
 
-bool RandomMerchant::Slot5() {
+bool RandomMerchant::IsLoadingResource() {
     return false;
 }
 
-void RandomMerchant::Slot6() {
+void RandomMerchant::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int charaCount = 0;
     int posCount = 0;
@@ -365,12 +365,12 @@ int RandomMerchant::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void RandomMerchant::Slot26(int state) {
+void RandomMerchant::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-bool RandomMerchant::Slot22() {
+bool RandomMerchant::IsActive() {
     bool result = false;
     if (2 <= mMerchantState && mMerchantState <= 4) {
         result = true;
@@ -378,8 +378,8 @@ bool RandomMerchant::Slot22() {
     return result;
 }
 
-bool RandomMerchant::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (Slot22() && arg == 0) {
+bool RandomMerchant::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+    if (IsActive() && arg == 0) {
         atn::Vector3 diff = mPosition - position;
         float distSq = diff.GetSquareLength();
         if (distSq > 0.0f) {
@@ -392,7 +392,7 @@ bool RandomMerchant::Slot16(const atn::Vector3& position, const atn::Vector3& di
     return false;
 }
 
-void RandomMerchant::Slot17(CharaTask* chara) {
+void RandomMerchant::Operate(CharaTask* chara) {
     if (mState == 1) {
         if (mMerchantState == 2) {
             if (mTimeLimitTimer >= 0) {
@@ -444,7 +444,7 @@ void RandomMerchant::Slot17(CharaTask* chara) {
     }
 }
 
-int RandomMerchant::Slot23(int kind) {
+int RandomMerchant::GetInfo(int kind) {
     if (kind == 0) {
         return mItem;
     }

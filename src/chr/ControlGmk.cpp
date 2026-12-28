@@ -27,7 +27,7 @@ ControlGmkCoffinOpening::ControlGmkCoffinOpening(CharaTask* owner, const atn::Ve
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlGmkCoffinOpening::VFunc01() {
+int ControlGmkCoffinOpening::Execute() {
     if (mStep == 0) {
         atn::Model& model = mOwner->mModel;
         if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
@@ -58,7 +58,7 @@ ControlGmkCoffinOpen::ControlGmkCoffinOpen(CharaTask* owner, const atn::Vector3&
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlGmkCoffinOpen::VFunc01() {
+int ControlGmkCoffinOpen::Execute() {
     atn::Model& model = mOwner->mModel;
     return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
@@ -86,7 +86,7 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(CharaTask* owner, const atn::Vector
     }
 }
 
-int ControlGmkCoffinGetUp::VFunc01() {
+int ControlGmkCoffinGetUp::Execute() {
     atn::Model& model = mOwner->mModel;
     if (mStep == 0) {
         mTimer--;
@@ -134,7 +134,7 @@ ControlGmkTrapBat::ControlGmkTrapBat(CharaTask* owner, float damage) : ControlBa
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlGmkTrapBat::VFunc01() {
+int ControlGmkTrapBat::Execute() {
     mOwner->mStatus.mBaseParam.mHPRecovery -= mDamage;
     if (mOwner->mStatus.mHP <= 2.0f) {
         mOwner->SetDead();
@@ -143,14 +143,14 @@ int ControlGmkTrapBat::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlGmkTrapBat::VFunc02() const {
+boost::function<void()> ControlGmkTrapBat::GetNextFunc() const {
     if ((mOwner->mStatus.mCondition & 0x20) == 0x20) {
         atn::Vector3 direction(0.0f, 0.0f, -0.01f);
         atn::Matrix3x4 matrix = atn::RotMatrix('y', mOwner->mRotation.y);
         direction.Transform(matrix);
         return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
 ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimmick, Np131LivingArmor* armor)
@@ -180,7 +180,7 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(CharaTask* owner, GimmickCommon* gimm
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlGmkBreakArmor::VFunc01() {
+int ControlGmkBreakArmor::Execute() {
     atn::Model& model = mOwner->mModel;
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
         return 1;
@@ -191,7 +191,7 @@ int ControlGmkBreakArmor::VFunc01() {
         }
     } else if (fabsf(model.GetMotionFrame(0) - 20.0f) < FLT_EPSILON) {
         if (mGimmick != 0) {
-            mGimmick->Slot26(1);
+            mGimmick->SetGimmickState(1);
         }
     }
     return 0;

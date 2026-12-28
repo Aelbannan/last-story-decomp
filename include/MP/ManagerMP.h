@@ -38,8 +38,8 @@ public:
     static const char* GetVersionKey() { return "lw_debug"; }
 
     virtual ~ManagerMP() {}  // slot 0, 0x804D24B4
-    virtual int VFunc01() {  // slot 1, 0x804FC294: also deletes the message object
-        int result = Manager::VFunc01();
+    virtual int Shutdown() {  // slot 1, 0x804FC294: also deletes the message object
+        int result = Manager::Shutdown();
         PacketPackMP::Delete();
         return result;
     }

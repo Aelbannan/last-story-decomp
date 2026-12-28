@@ -73,9 +73,9 @@ LayerOcclusionCPU::~LayerOcclusionCPU() {
     }
 }
 
-void LayerOcclusionCPU::vfunc3(RenderNode* list) {
+void LayerOcclusionCPU::Render(RenderNode* list) {
     for (RenderNode* node = list; node != 0; node = node->mNext) {
-        if (node->mRender->VFunc01() == 0) {
+        if (node->mRender->GetRenderType() == 0) {
             const OccluderChunk* chunk;
             const OccluderTree* tree;
             ModelBase* model = static_cast<ModelBase*>(node->mRender);
@@ -91,7 +91,7 @@ void LayerOcclusionCPU::vfunc3(RenderNode* list) {
     }
 }
 
-void LayerOcclusionCPU::vfunc2(RenderNode* list) {
+void LayerOcclusionCPU::Prepare(RenderNode* list) {
     if (list == 0) {
         for (int i = 0; i < 5; i++) {
             int count = 32 >> i;
@@ -103,7 +103,7 @@ void LayerOcclusionCPU::vfunc2(RenderNode* list) {
     }
 }
 
-void LayerOcclusionCPU::vfunc5() {
+void LayerOcclusionCPU::Begin() {
     float* map = mDepth[0];
     for (int i = 0; i < 32 * 32; i++) {
         map[i] = 1.0f;
@@ -112,7 +112,7 @@ void LayerOcclusionCPU::vfunc5() {
     mUnk2C = 0;
 }
 
-void LayerOcclusionCPU::vfunc6() {
+void LayerOcclusionCPU::End() {
     for (int i = 0; i < 4; i++) {
         HalveDepth(mDepth[i + 1], mDepth[i], 32 >> i, 32 >> i);
     }

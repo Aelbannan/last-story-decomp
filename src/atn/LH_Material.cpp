@@ -12,7 +12,7 @@ LoadMaterial::~LoadMaterial() {
     }
 }
 
-void LoadMaterial::VFunc01() {
+void LoadMaterial::Setup() {
     if (mState == 2) {
         const char* buffer = GetBuffer();
         const char* text = buffer;
@@ -28,7 +28,7 @@ void LoadMaterial::VFunc01() {
     }
 }
 
-void LH_Material::VFunc01(const char* name) {
+void LH_Material::LoadRequest(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadMaterial>(name, 1);
 }

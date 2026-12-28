@@ -20,10 +20,10 @@ public:
     virtual ~NewCampPartsGmk();          // slot 0, 0x80512A88
     virtual void LoopExecute();          // slot 2, 0x80512C74
     virtual void Draw();                 // slot 3, 0x80512C78
-    virtual void VFunc05(MapTask* map);  // slot 5, 0x80512B48
-    virtual void VFunc07();              // slot 7, 0x80512C7C
-    virtual void VFunc08();              // slot 8, 0x80512C80
-    virtual int VFunc17();               // slot 17, 0x80512B18
+    virtual void SetMap(MapTask* map);   // slot 5, 0x80512B48
+    virtual void Open();                 // slot 7, 0x80512C7C
+    virtual void Close();                // slot 8, 0x80512C80
+    virtual int IsLoading();             // slot 17, 0x80512B18
 
     void StartPageEffects(int pageNo);           // 0x80512C94, name descriptive, starts the effects of a page
     void StartBack(int backType, int pageNo);    // 0x80513024, name descriptive

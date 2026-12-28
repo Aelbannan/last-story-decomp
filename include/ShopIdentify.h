@@ -33,11 +33,11 @@ public:
     virtual bool Query();             // slot 1, 0x80588908
     virtual void LoopExecute();       // slot 2, 0x80588B1C
     virtual void Draw();              // slot 3, 0x80588BE4
-    virtual void VFunc05(int state);  // slot 5, 0x80588E28: changes the state
-    virtual void VFunc06(int state);  // slot 6, 0x8058910C: the player answered yes
-    virtual void VFunc07(int no);     // slot 7, 0x80589274: the message was closed
+    virtual void ChangeState(int state);  // slot 5, 0x80588E28: changes the state
+    virtual void AcceptQuestion(int state);  // slot 6, 0x8058910C: the player answered yes
+    virtual void CloseMessage(int no);  // slot 7, 0x80589274: the message was closed
     virtual int GetShopType();        // slot 13, 0x8058A3A8
-    virtual void VFunc14();           // slot 14, 0x8058A394: makes the list again
+    virtual void RefreshList();       // slot 14, 0x8058A394: makes the list again
 
 private:
     void MakeList();                                 // inlined in 0x80588908 and 0x80588E28

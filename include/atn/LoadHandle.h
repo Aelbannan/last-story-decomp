@@ -15,7 +15,7 @@ class LoadHandle {
 public:
     LoadHandle();
     virtual ~LoadHandle();
-    virtual void VFunc01(const char* name) = 0;
+    virtual void LoadRequest(const char* name) = 0;  // name descriptive
 
     int IsLoading() const;
     const char* GetName() const;

@@ -111,7 +111,7 @@ void NewCampPartsBase::PlaceParts(MapTask* map, LayoutPart* parts, const PartNam
             const char* name = set->GetName();
             for (int i = 0; i < num; i++) {
                 if (strstr(name, locatorSet) != 0) {
-                    PlacePart(set, &parts[i], &names[i]);
+                    PlacePartByName(set, &parts[i], &names[i]);
                 }
             }
         }
@@ -130,7 +130,7 @@ void NewCampPartsBase::PlaceParts(MapTask* map, LayoutPart* parts, const PartNam
     }
 }
 
-void NewCampPartsBase::PlacePart(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name) {
+void NewCampPartsBase::PlacePartByName(MapPartsLocatorSet* set, LayoutPart* part, const PartName* name) {
     for (int i = 0; i < (int)set->GetBuildings().size(); i++) {
         MapLocatorInstance* building = set->GetBuilding(i);
         if (building->GetNameCrc() == atn::crc32(name->mName)) {
@@ -161,7 +161,7 @@ bool NewCampPartsBase::Query() {
     if (mXsca.IsLoading()) {
         isQueried = false;
     }
-    if (VFunc17()) {
+    if (IsLoading()) {
         isQueried = false;
     }
     return isQueried;
@@ -169,11 +169,11 @@ bool NewCampPartsBase::Query() {
 
 void NewCampPartsBase::LoopExecute() {}
 
-void NewCampPartsBase::VFunc19(LayoutPart* part, const char* locator) {
-    VFunc18(part, part->GetModel(), locator);
+void NewCampPartsBase::PlacePart(LayoutPart* part, const char* locator) {
+    PlacePartModel(part, part->GetModel(), locator);
 }
 
-void NewCampPartsBase::VFunc18(LayoutPart* part, atn::ModelBase* model, const char* locator) {
+void NewCampPartsBase::PlacePartModel(LayoutPart* part, atn::ModelBase* model, const char* locator) {
     if (part == 0) {
         return;
     }
@@ -213,7 +213,7 @@ void NewCampPartsBase::VFunc18(LayoutPart* part, atn::ModelBase* model, const ch
     }
 }
 
-void NewCampPartsBase::VFunc21(LayoutPart* part) {
+void NewCampPartsBase::UpdatePartScale(LayoutPart* part) {
     if (part->mAnime != 0 && part->FindInstance() != 0) {
         if (part->mIsInstance == 1) {
             part->mAnimeInstance->SetScale(atn::GetScale(part->FindInstance()->mMtx));
@@ -223,7 +223,7 @@ void NewCampPartsBase::VFunc21(LayoutPart* part) {
     }
 }
 
-void NewCampPartsBase::VFunc20(LayoutPart* part, const char* name) {
+void NewCampPartsBase::SetPartRotation(LayoutPart* part, const char* name) {
     if (part->mLocator != 0 && part->mAnime != 0 && part->FindModel() != 0 &&
         part->FindModel()->GetNodeMatrix(name) != 0) {
         atn::Matrix3x4 matrix(*part->FindModel()->GetNodeMatrix(name));
@@ -239,7 +239,7 @@ void NewCampPartsBase::VFunc20(LayoutPart* part, const char* name) {
     }
 }
 
-void NewCampPartsBase::VFunc22(LayoutPart* part, Unk54* motion, unsigned int flags, float step) {
+void NewCampPartsBase::UpdatePartMotion(LayoutPart* part, Unk54* motion, unsigned int flags, float step) {
     if (part == 0 || part->FindInstance() == 0) {
         return;
     }
@@ -287,8 +287,8 @@ void NewCampPartsBase::VFunc22(LayoutPart* part, Unk54* motion, unsigned int fla
 void NewCampPartsBase::Draw() {
     if (mPartNum > 0) {
         for (int i = 0; i < mPartNum; i++) {
-            VFunc20(&mParts[i], "reference");
-            VFunc19(&mParts[i], "reference");
+            SetPartRotation(&mParts[i], "reference");
+            PlacePart(&mParts[i], "reference");
         }
     }
 }
@@ -402,7 +402,7 @@ void NewCampPartsBase::MoveCursorGrid(int loop, int sound) {
     }
 }
 
-void NewCampPartsBase::VFunc13(int visible) {
+void NewCampPartsBase::SetLayoutVisible(int visible) {
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].mAnime != 0 && mParts[i].mShowWithPage) {
             mParts[i].mAnime->SetVisible(visible);
@@ -420,7 +420,7 @@ void NewCampPartsBase::PlaceAnime(LayoutPart* part, atn::D3AnimeInstance* anime,
     SetAnimePlace(part, anime, offset, scale, locator);
 }
 
-void NewCampPartsBase::VFunc14(atn::MindowsFolder* folder) {
+void NewCampPartsBase::SetMindows(atn::MindowsFolder* folder) {
     atn::MindowsFolder* pageFolder = folder->AddFolder(mFolderName.c_str());
     pageFolder->AddVector3("OffsetPos", &mOffsetPos, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
     pageFolder->AddVector3("OffsetScl", &mOffsetScl, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
@@ -499,7 +499,7 @@ void TextureColorCallback(atn::D2A_Common* part, atn::Color* color, atn::Color* 
     fn_80511668(2);
 }
 
-void NewCampPartsBase::VFunc15() {
+void NewCampPartsBase::ResetMaterialSet() {
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].GetModel() != 0) {
             mCampTask->fn_80530D8C(0, mParts[i].GetModel());
@@ -507,7 +507,7 @@ void NewCampPartsBase::VFunc15() {
     }
 }
 
-void NewCampPartsBase::VFunc16() {
+void NewCampPartsBase::ResetFrameOn() {
     float frameOn = 0.0f;
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].mIsInstance == 1) {
@@ -582,13 +582,13 @@ void SetStatusValues(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status
     }
 }
 
-void NewCampPartsBase::VFunc11(int value) {
+void NewCampPartsBase::ChangeState(int value) {
     mState = value;
 }
 
-void NewCampPartsBase::VFunc09() {}
+void NewCampPartsBase::ExecutePage() {}
 
-void NewCampPartsBase::VFunc06() {}
+void NewCampPartsBase::SetupLayouts() {}
 
 template <class T>
 void NewCampPartsBase::SetAnimePlace(LayoutPart* part, T* anime, atn::Vector3 offset, atn::Vector3 scale,

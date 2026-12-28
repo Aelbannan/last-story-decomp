@@ -133,7 +133,7 @@ void Bullet::PlayBulletEffect(const BulletParam& param) {
     atn::EffectManager::GetInstance()->SetUnkB8(0);
 }
 
-void Bullet::vfunc1(int record, int arg1) {
+void Bullet::End(int record, int arg1) {
     mFlags &= ~0x30000;
     mFlags |= 0x2000000;
     StopBulletEffect();
@@ -198,7 +198,7 @@ inline void Bullet::Explode(const atn::Vector3& position, const atn::Vector3& di
     GameTask::instance_->fn_80373164(mOwner, position, hit);
 }
 
-void Bullet::vfunc2() {
+void Bullet::Execute() {
     float step = atn::RenderConfig::instance_->mFrameSpeed;
     if (mUnk94 >= 0.0f) {
         mFlags |= 0x20000;
@@ -211,7 +211,7 @@ void Bullet::vfunc2() {
                     mUnk9C != 0 ? atn::GetRotationMatrix(mMatrix) * atn::Vector3(0.0f, 0.0f, 1.0f) : mVelocity;
                 Explode(position, direction);
             }
-            vfunc1(1, 0);
+            End(1, 0);
         }
         return;
     }
@@ -228,7 +228,7 @@ void Bullet::vfunc2() {
             entry.mHitType = 1;
             HitEntry(entry);
         }
-        vfunc1(1, 0);
+        End(1, 0);
         return;
     }
     mUnk14 = mPosition;
@@ -263,7 +263,7 @@ void Bullet::vfunc3(const atn::Matrix3x4* matrix) {
     if (mUnk94 >= 0.0f) {
         mUnk94 -= step;
         if (mUnk94 <= 0.0f) {
-            vfunc1(1, 0);
+            End(1, 0);
         }
         return;
     }
@@ -302,8 +302,8 @@ void Bullet::CheckHits() {
                 velocity.Normalize();
                 velocity *= mVelocity.GetLength();
                 if ((mFlags & 0x400) == 0x400) {
-                    vfunc6(effect->mOwner, entry.mPosition, velocity);
-                    vfunc1(1, 0);
+                    Reflect(effect->mOwner, entry.mPosition, velocity);
+                    End(1, 0);
                 } else {
                     mVelocity = velocity;
                     mPosition = entry.mPosition + mVelocity;
@@ -313,7 +313,7 @@ void Bullet::CheckHits() {
             }
             if ((mPosition - sphere.mCenter).GetSquareLength() < sphere.mRadius * sphere.mRadius) {
                 atn::SE::Play(SE_NAMES[4], mOwner->GetPosition(), 0.75f, 0, -1);
-                vfunc1(1, 0);
+                End(1, 0);
                 return;
             }
         }
@@ -342,7 +342,7 @@ void Bullet::CheckHits() {
     if (hit != 0 && (mFlags & 0x800) == 0x800 && (entry.mFlags & 1) != 1 && (entry.mFlags & 2) != 2) {
         hit = 0;
     }
-    if (hit != 0 && (mFlags & 0x2000) == 0x2000 && (entry.mFlags & 2) == 2 && entry.mOwner->GetOwner() != vfunc7()) {
+    if (hit != 0 && (mFlags & 0x2000) == 0x2000 && (entry.mFlags & 2) == 2 && entry.mOwner->GetOwner() != GetTarget()) {
         hit = 0;
     }
     if (hit != 0) {
@@ -350,11 +350,11 @@ void Bullet::CheckHits() {
     }
 }
 
-CharaTask* Bullet::vfunc7() {
+CharaTask* Bullet::GetTarget() {
     return 0;
 }
 
-void Bullet::vfunc6(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction) {
+void Bullet::Reflect(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction) {
     atn::Vector3 target = mOwner->GetTargetPosition(2);
     direction = target - position;
     direction.GetNormalize();
@@ -385,7 +385,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
     if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 2) == 2) {
         type = 0;
         mUnk9C = (CharaTask*)entry.mOwner->GetOwner();
-        if (vfunc5(mUnk9C, entry.mPosition) != 0) {
+        if (HitChara(mUnk9C, entry.mPosition) != 0) {
             return;
         }
     } else if (entry.mOwner != 0 && (entry.mOwner->GetFlags() & 8) == 8) {
@@ -408,22 +408,22 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
                 if (power >= 2) {
                     int id = gimmick->mId % 1000;
                     if (id == 58 || id == 107 || id == 123) {
-                        gimmick->Slot15(&param);
+                        gimmick->Damaged(&param);
                     } else if (BattleTask::instance_ != 0 && !BattleTask::instance_->fn_8010D7B4(mParam.mSkill)) {
-                        gimmick->Slot15(&param);
+                        gimmick->Damaged(&param);
                     }
                     type = 2;
                 }
                 break;
             case 49:
-                gimmick->Slot15(&param);
+                gimmick->Damaged(&param);
                 type = 6;
                 break;
             case 16:
             case 34:
             case 41:
             case 48:
-                gimmick->Slot15(&param);
+                gimmick->Damaged(&param);
                 type = 2;
                 break;
             }
@@ -550,7 +550,7 @@ void Bullet::HitEntry(const atn::ColliEntry& entry) {
                 mUnk94 = 30.0f;
             }
         } else {
-            vfunc1(1, 0);
+            End(1, 0);
         }
     }
     if (mParam.mSkill->mUnk02 != 9) {
@@ -610,7 +610,7 @@ void Bullet::CheckMapHit() {
     atn::ColliEntry entry;
     if (lbl_8087EE98->FindSegmentHit(&entry, mUnk14, mPosition, mask, 0, 0) != 0) {
         BattleTask::Order()->fn_800FB4B0(mOwner, mParam.mSkill, mUnk7C, mPosition, 0, 30, -1, 1);
-        vfunc1(1, 0);
+        End(1, 0);
     }
 }
 
@@ -622,10 +622,10 @@ void Bullet::CheckMapHitEffect() {
     atn::ColliEntry entry;
     if (lbl_8087EE98->FindSegmentHit(&entry, mUnk14, mPosition, mask, 0, 0) != 0) {
         mUnk8C->PlayLoopEfp(entry.mPosition);
-        vfunc1(1, 0);
+        End(1, 0);
     }
 }
 
-int Bullet::vfunc5(CharaTask* chara, const atn::Vector3& position) {
+int Bullet::HitChara(CharaTask* chara, const atn::Vector3& position) {
     return 0;
 }

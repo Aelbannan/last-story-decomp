@@ -11,7 +11,7 @@ class LoadXsca : public LoadCore {
 public:
     explicit LoadXsca(const char* name) : LoadCore(name), mXscaData(0) {}
     virtual ~LoadXsca();
-    virtual void VFunc01();
+    virtual void Setup();
 
     XSCAObject* mXscaData; // +0x5C
 };

@@ -30,7 +30,7 @@ Em312DarkServant::Em312DarkServant(atn::Task* parent, const gs::NpcSetPoint* poi
     } else {
         sprintf(path, "/database/chara/special/db_em312_00_00.csv\0");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
     mBs007aEfp.LoadRequest("/effect/ef_bs007a.efp");
     mBs027aEfp.LoadRequest("/effect/ef_bs027a.efp");
 
@@ -101,7 +101,7 @@ bool Em312DarkServant::Query() {
             }
         }
     }
-    vfunc61();
+    StartIdle();
     return true;
 }
 
@@ -139,7 +139,7 @@ void Em312DarkServant::ReadParameter(const char* text, unsigned int size) {
 
 void Em312DarkServant::LoopExecute() {
     if (!mRemote || !IsUnkD()) {
-        vfunc63();
+        UpdateActionMode();
     }
     fn_8014C540();
     if (!IsDeletedTask() && !mUnk12A4_02) {
@@ -153,7 +153,7 @@ void Em312DarkServant::Draw() {
     }
 }
 
-int Em312DarkServant::vfunc65(AttackInfo& info) {
+int Em312DarkServant::PreDamaged(AttackInfo& info) {
     switch (mActionMode) {
         case 9:
         case 10:
@@ -230,7 +230,7 @@ void Em312DarkServant::ClearAttackCounts() {
     }
 }
 
-void Em312DarkServant::vfunc61() {
+void Em312DarkServant::StartIdle() {
     SetControlMode(2);
     SetActionMode(6);
     mBreathIntervalTimer = mBreathIntervalInit;
@@ -296,7 +296,7 @@ void Em312DarkServant::SetActionMode(int mode) {
     }
 }
 
-void Em312DarkServant::vfunc63() {
+void Em312DarkServant::UpdateActionMode() {
     mAction.mTimer++;
     if (IsUnkD()) {
         for (int i = 0; i < 4; i++) {
@@ -323,7 +323,7 @@ void Em312DarkServant::vfunc63() {
         }
     }
     if (IsUnkD() && mActionMode != 6 && mActionMode != 11) {
-        if (!vfunc60()) {
+        if (!CanFight()) {
             SetActionMode(6);
         } else if (mAIData.mTarget != mAIData.mPrevTarget) {
             SetActionMode(6);
@@ -331,7 +331,7 @@ void Em312DarkServant::vfunc63() {
     }
     switch (mActionMode) {
         case 6:
-            if (mCtrlMode == 2 && vfunc60()) {
+            if (mCtrlMode == 2 && CanFight()) {
                 if (mDamageCount >= mDamageCountMax) {
                     SetActionMode(13);
                 } else if (mMaster != 0 &&
@@ -343,7 +343,7 @@ void Em312DarkServant::vfunc63() {
                     SetActionMode(8);
                 }
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 7: {
             if (mDamageCount >= mDamageCountMax) {
@@ -362,7 +362,7 @@ void Em312DarkServant::vfunc63() {
                     SetActionMode(9);
                 }
             }
-            vfunc64();
+            UpdateAction();
             break;
         }
         case 8: {
@@ -390,7 +390,7 @@ void Em312DarkServant::vfunc63() {
                     SetActionMode(7);
                 }
             }
-            vfunc64();
+            UpdateAction();
             break;
         }
         case 9:
@@ -400,13 +400,13 @@ void Em312DarkServant::vfunc63() {
             if (mAction.mUnk10_80) {
                 SetActionMode(6);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 13:
             if (mAction.mUnk10_80) {
                 SetActionMode(6);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 2:
             mColliCapsule.ClearFlags(1);
@@ -449,7 +449,7 @@ void Em312DarkServant::UpdateVisible() {
     }
 }
 
-void Em312DarkServant::vfunc64() {
+void Em312DarkServant::UpdateAction() {
     float distance = 0.0f;
     float moveRate = 1.0f;
     atn::Vector3 rotation(mRotation);

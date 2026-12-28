@@ -94,9 +94,9 @@ NewCampPartsTop::NewCampPartsTop(NewCampTask* parent)
 
 NewCampPartsTop::~NewCampPartsTop() {}
 
-void NewCampPartsTop::VFunc05(MapTask* map) {
+void NewCampPartsTop::SetMap(MapTask* map) {
     PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
-    VFunc13(0);
+    SetLayoutVisible(0);
     mCursor = 0;
     mItemNum = 8;
     mTop = 0;
@@ -129,9 +129,9 @@ void NewCampPartsTop::Draw() {
     }
     for (int i = 0; i < mPartNum; i++) {
         mParts[i].GetInstance()->SetMatrix(mParts[i].mBaseMatrix);
-        VFunc20(&mParts[i], "reference");
-        VFunc19(&mParts[i], "reference");
-        VFunc21(&mParts[i]);
+        SetPartRotation(&mParts[i], "reference");
+        PlacePart(&mParts[i], "reference");
+        UpdatePartScale(&mParts[i]);
     }
     for (unsigned int i = 0; i < mShownItems.size(); i++) {
         UnkD4* item = mShownItems[i];
@@ -197,10 +197,10 @@ void NewCampPartsTop::Draw() {
     }
 }
 
-void NewCampPartsTop::VFunc06() {}
+void NewCampPartsTop::SetupLayouts() {}
 
-void NewCampPartsTop::VFunc07() {
-    VFunc10();
+void NewCampPartsTop::Open() {
+    EnterPage();
     mState = 0;
     mCursor = 0;
     mInfoCursor = 1;
@@ -214,7 +214,7 @@ void NewCampPartsTop::VFunc07() {
     mLoadTask->mUnkD64 = 0;
 }
 
-void NewCampPartsTop::VFunc08() {
+void NewCampPartsTop::Close() {
     mState = 0;
     mCursor = 0;
     mInfoCursor = 1;
@@ -225,7 +225,7 @@ void NewCampPartsTop::VFunc08() {
     }
 }
 
-void NewCampPartsTop::VFunc09() {
+void NewCampPartsTop::ExecutePage() {
     if (mLoadTask == 0 || !mLoadTask->IsQueriedTask()) {
         return;
     }
@@ -467,7 +467,7 @@ void NewCampPartsTop::VFunc09() {
     }
 }
 
-void NewCampPartsTop::VFunc10() {
+void NewCampPartsTop::EnterPage() {
     mShownItems.clear();
     for (int i = 0; i < 8; i++) {
         mMenuItems[i].mList->SetVisible(0);
@@ -479,5 +479,5 @@ void NewCampPartsTop::VFunc10() {
     }
     mItemNum = mShownItems.size();
     mRowNum = mShownItems.size();
-    VFunc16();
+    ResetFrameOn();
 }

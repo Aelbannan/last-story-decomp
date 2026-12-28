@@ -67,7 +67,7 @@ void EnvSeBase::Load(atn::Csv* csv) {
     mUnk4C = atoi(csv->GetNextCell());
     csv->GetNextCell();
     mParam->Load(csv);
-    vfunc5(csv);
+    ParseParam(csv);
     if (EnvSeManager::instance_ != 0 && Config::instance_->mEnableMindows != 0) {
         atn::MindowsFolder* folder = EnvSeManager::instance_->mFolder;
         if (folder != 0) {
@@ -86,7 +86,7 @@ void EnvSeBase::Load(atn::Csv* csv) {
     }
 }
 
-void EnvSeBase::vfunc5(atn::Csv* csv) {}
+void EnvSeBase::ParseParam(atn::Csv* csv) {}
 
 void EnvSeBase::UpdatePlaying() {
     if (EnvSeManager::instance_ == 0) {
@@ -101,7 +101,7 @@ void EnvSeBase::UpdatePlaying() {
     mActive = 1;
     if (EnvSeManager::instance_->mState != 5) {
         mActive = 0;
-    } else if (!vfunc6()) {
+    } else if (!IsHearable()) {
         mActive = 0;
     }
     if (mActive != 0 && mParam->mUseFlag != 0 && GameTask::instance_ != 0) {
@@ -137,7 +137,7 @@ void EnvSeBase::SetPlaying(int playing) {
     mWait = 30;
 }
 
-bool EnvSeBase::vfunc6() {
+bool EnvSeBase::IsHearable() {
     if (atn::SoundManager::instance_ != 0) {
         if (mParam->mUnk40 == 1 && Event::Manager::s_Instance != 0 && Event::Manager::s_Instance->mSequence != 0) {
             return false;
@@ -172,7 +172,7 @@ EnvSePoint* EnvSePoint::SetTask(atn::Task* parent, int index) {
 
 EnvSePoint::~EnvSePoint() {}
 
-void EnvSePoint::vfunc5(atn::Csv* csv) {
+void EnvSePoint::ParseParam(atn::Csv* csv) {
     mParam->mPosition.x = atn::atof(csv->GetNextCell());
     mParam->mPosition.y = atn::atof(csv->GetNextCell());
     mParam->mPosition.z = atn::atof(csv->GetNextCell());
@@ -204,7 +204,7 @@ EnvSeLine* EnvSeLine::SetTask(atn::Task* parent, int index) {
     return new (MEMORY_TAG_12, "", "", 0) EnvSeLine(parent, index);
 }
 
-void EnvSeLine::vfunc5(atn::Csv* csv) {
+void EnvSeLine::ParseParam(atn::Csv* csv) {
     std::string text(csv->GetNextCell());
     std::vector<int> lines;
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
@@ -281,7 +281,7 @@ EnvSeSphere* EnvSeSphere::SetTask(atn::Task* parent, int index) {
 
 EnvSeSphere::~EnvSeSphere() {}
 
-void EnvSeSphere::vfunc5(atn::Csv* csv) {
+void EnvSeSphere::ParseParam(atn::Csv* csv) {
     mCenter.x = atn::atof(csv->GetNextCell());
     mCenter.y = atn::atof(csv->GetNextCell());
     mCenter.z = atn::atof(csv->GetNextCell());
@@ -329,7 +329,7 @@ EnvSeBox* EnvSeBox::SetTask(atn::Task* parent, int index) {
 
 EnvSeBox::~EnvSeBox() {}
 
-void EnvSeBox::vfunc5(atn::Csv* csv) {
+void EnvSeBox::ParseParam(atn::Csv* csv) {
     atn::Vector3 pos;
     pos.x = atn::atof(csv->GetNextCell());
     pos.y = atn::atof(csv->GetNextCell());
@@ -400,7 +400,7 @@ EnvSeGlobal* EnvSeGlobal::SetTask(atn::Task* parent, int index) {
 
 EnvSeGlobal::~EnvSeGlobal() {}
 
-void EnvSeGlobal::vfunc5(atn::Csv* csv) {
+void EnvSeGlobal::ParseParam(atn::Csv* csv) {
     mParam->mPosition.x = atn::atof(csv->GetNextCell());
     mParam->mPosition.y = atn::atof(csv->GetNextCell());
     mParam->mPosition.z = atn::atof(csv->GetNextCell());
@@ -467,6 +467,6 @@ void EnvSeArea::fn_8036324C(void* listener, void* value) {
     }
 }
 
-bool EnvSeGlobal::vfunc6() {
+bool EnvSeGlobal::IsHearable() {
     return true;
 }

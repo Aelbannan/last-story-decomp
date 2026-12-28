@@ -60,8 +60,8 @@ public:
     virtual bool Query();           // slot 1, 0x80117FE4
     virtual void LoopExecute();     // slot 2, 0x801185E0
     virtual void Draw();            // slot 3, 0x801189B4
-    virtual void VFunc05();         // slot 5, 0x801191A0: the menu opens
-    virtual void VFunc06();         // slot 6, 0x801191A4: the menu closes
+    virtual void OnOpen();          // slot 5, 0x801191A0: the menu opens, name descriptive
+    virtual void OnClose();         // slot 6, 0x801191A4: the menu closes, name descriptive
 
     void SetState(int state, int stateArg);  // 0x80119030, name descriptive: goes to another state
     void UpdateSelect();                   // 0x801191A8, name descriptive: STATE_SELECT

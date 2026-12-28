@@ -38,7 +38,7 @@ public:
     virtual int GetAttackedSpecialType(CharaTask* attacker);  // slot 24 0x802A8140
     virtual void StartAttackedSpecialType(int type, CharaTask* attacker);  // slot 25 0x802A8148
     virtual void StartGuarded(int a);                     // slot 29 0x802A7118
-    virtual void vfunc57();                               // slot 57 0x802AA89C
+    virtual void ControlDead();                           // slot 57 0x802AA89C
 
     void UpdateMove();                     // 0x802A711C, name descriptive: moves the character
     void SelectAction();                   // 0x802A74A4, name descriptive: chooses the next kind of attack

@@ -118,7 +118,7 @@ bool WindyItem::Query() {
     return CheckCommonState() == 0;
 }
 
-void WindyItem::Slot8() {
+void WindyItem::Start() {
     mState = 1;
     ResetTimer();
     mWindWaitTimer = mWindWaitTime / 2 + rand() % (mWindWaitTime / 2 + 1);
@@ -330,7 +330,7 @@ void WindyItem::Draw() {
     }
 }
 
-bool WindyItem::Slot5() {
+bool WindyItem::IsLoadingResource() {
     if (mEfp.IsLoading() || mEff.IsLoading()) {
         return true;
     }
@@ -343,7 +343,7 @@ bool WindyItem::Slot5() {
     return false;
 }
 
-void WindyItem::Slot6() {
+void WindyItem::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -385,7 +385,7 @@ int WindyItem::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void WindyItem::Slot26(int state) {
+void WindyItem::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }

@@ -12,7 +12,7 @@ namespace chr {
 class ControlStagger : public ControlBase {
 public:
     ControlStagger(CharaTask* owner, int time, int kind);  // 0x801C82F8
-    virtual int VFunc01();  // slot 1, 0x801C87D8
+    virtual int Execute();  // slot 1, 0x801C87D8
 
 private:
     int mTimer;                   // +0x08
@@ -24,7 +24,7 @@ private:
 class ControlSlip : public ControlBase {
 public:
     ControlSlip(CharaTask* owner, int a);  // 0x801C8938
-    virtual int VFunc01();  // slot 1, 0x801C8B88
+    virtual int Execute();  // slot 1, 0x801C8B88
 
 private:
     atn::Vector3 mDirection;  // +0x08

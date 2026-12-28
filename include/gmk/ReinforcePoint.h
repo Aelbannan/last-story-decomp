@@ -29,10 +29,10 @@ public:
     virtual ~ReinforcePoint();
     virtual bool Query();
     virtual void LoopExecute();
-    virtual void Slot8();
+    virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool Slot22();
-    virtual int Slot23(int kind);
+    virtual bool IsActive();
+    virtual int GetInfo(int kind);
 
     static ReinforcePoint* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803F9420
 

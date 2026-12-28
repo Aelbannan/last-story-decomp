@@ -360,7 +360,7 @@ void RenderManager::Render() {
         }
         mKind = i;
         if (mLayers[i] != 0 && mLayers[i]->IsEnabled()) {
-            mLayers[i]->vfunc2(mLists[i]);
+            mLayers[i]->Prepare(mLists[i]);
         }
     }
 
@@ -379,16 +379,16 @@ void RenderManager::Render() {
         if (mLayers[i] != 0 && mLayers[i]->IsEnabled() && mLists[i] != 0) {
             mKeys.clear();
             mElements.clear();
-            mLayers[i]->vfunc5();
-            mLayers[i]->vfunc3(mLists[i]);
+            mLayers[i]->Begin();
+            mLayers[i]->Render(mLists[i]);
             if (RenderConfig::instance_->mDeferredSort != 0 && !mElements.empty()) {
                 RadixSort(mKeys.begin(), mKeys.size());
             }
             for (unsigned int j = 0; j < mElements.size(); j++) {
                 DrawElement(&mElements[mKeys[j].mIndex], 0.0f);
             }
-            mLayers[i]->vfunc4(mLists[i]);
-            mLayers[i]->vfunc6();
+            mLayers[i]->RenderDeferred(mLists[i]);
+            mLayers[i]->End();
         }
         for (unsigned int j = 0; j < mResolveTextures.size(); j++) {
             if (i == mResolveTextures[j].mLayer) {

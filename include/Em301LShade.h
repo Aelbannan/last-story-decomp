@@ -41,11 +41,11 @@ public:
     virtual void InitDamageSphere();                      // slot 18 0x802D2844
     virtual void UpdateDamageSphere();                    // slot 19 0x802D30DC
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x802D32C8
-    virtual void vfunc57();                               // slot 57 0x802D52A0
-    virtual void vfunc61() {}                             // slot 61 0x802D7108
+    virtual void ControlDead();                           // slot 57 0x802D52A0
+    virtual void StartIdle() {}                           // slot 61 0x802D7108
     virtual void SetActionMode(int mode) {}               // slot 62 0x802D7104
-    virtual void vfunc63() {}                             // slot 63 0x802D7100
-    virtual void vfunc64() {}                             // slot 64 0x802D70FC
+    virtual void UpdateActionMode() {}                    // slot 63 0x802D7100
+    virtual void UpdateAction() {}                        // slot 64 0x802D70FC
 
     void UpdatePhase();         // 0x802D3370, name descriptive: carries out mPhase and mState
     int SelectAttack();         // 0x802D3C74, name descriptive: chooses the next attack; 0 when the state ends

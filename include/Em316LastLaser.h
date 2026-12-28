@@ -63,7 +63,7 @@ public:
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x8031C534
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8031C584
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x8031C754
-    virtual void vfunc57();                               // slot 57 0x8031C894
+    virtual void ControlDead();                           // slot 57 0x8031C894
 
     // Names unknown, those of the inline functions are descriptive.
     void UpdateLaser();  // 0x8031CA30, name descriptive: mode 8: the laser follows the target

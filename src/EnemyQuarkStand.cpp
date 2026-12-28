@@ -78,7 +78,7 @@ EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, const gs::NpcSetPoint* point
         }
     }
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mBs072fEfp.LoadRequest("ef_bs072f.efp");
     mBs070dEfp.LoadRequest("ef_bs070d.efp");
     mBs070aEfp.LoadRequest("ef_bs070a.efp");
@@ -92,8 +92,8 @@ EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, const gs::NpcSetPoint* point
     mBs078cEfp.LoadRequest("ef_bs078c.efp");
     mBs080aEfp.LoadRequest("ef_bs080a.efp");
     mBs049eEfp.LoadRequest("ef_bs049e.efp");
-    mCameraFile0.VFunc01("/camera/battle/cm000_em211_00.xsca");
-    mCameraFile1.VFunc01("/camera/battle/cm000_em211_01.xsca");
+    mCameraFile0.LoadRequest("/camera/battle/cm000_em211_00.xsca");
+    mCameraFile1.LoadRequest("/camera/battle/cm000_em211_01.xsca");
     mUiDirectionL = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_direction_l.d2a", 0);
     mUiDirectionL->SetTaskPause(1);
     mUiDirectionR = atn::D2A_Task::SetTask(this, "/data/d2anime/ui_direction_r.d2a", 0);
@@ -1088,7 +1088,7 @@ void EnemyQuarkStand::fn_8034DE90() {
     if (mActionState == 0) {
         if (mUnk16F0->mCtrlMode == 6 && mUnk16F0->mCtrlModeSub == 0x89) {
             chr::ControlBase* control = mUnk16F0->mControl.get();
-            if (control != 0 && control->VFunc19()) {
+            if (control != 0 && control->IsHitDone()) {
                 mActionState = 1;
             }
         } else {
@@ -1596,11 +1596,11 @@ void EnemyQuarkStand::DamageGimmicks(int damage, float range, float angle, int i
         if (gimmick->mId != 48004 && gimmick->mId != 48001) {
             continue;
         }
-        atn::Vector3 position = gimmick->Slot19();
+        atn::Vector3 position = gimmick->GetCenterPosition();
         atn::Vector3 difference = position - mModel.GetNodeMatrix("spine")->GetTranslation();
         difference.y = 0.0f;
         float distance = difference.GetLengthXZ();
-        const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
+        const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
         if (colli != 0) {
             distance -= colli->GetRadius();
         }
@@ -1613,7 +1613,7 @@ void EnemyQuarkStand::DamageGimmicks(int damage, float range, float angle, int i
                 memset(&param, 0, sizeof(param));
                 param.mDamage = damage;
                 param.mAttacker = this;
-                gimmick->Slot15(&param);
+                gimmick->Damaged(&param);
             }
         }
         if (distance <= 2.0f * range && gimmick->mState == 3) {

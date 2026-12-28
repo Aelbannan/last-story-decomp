@@ -32,7 +32,7 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8028429C
     virtual void StartGuarded(int a);                     // slot 29 0x802846F8
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802844E0
-    virtual void vfunc57();                               // slot 57 0x80286B78
+    virtual void ControlDead();                           // slot 57 0x80286B78
 
     void UpdateMove();                              // 0x802847CC, name descriptive: moves the spider
     void SelectAction();                            // 0x80284CC8, name descriptive: chooses the next action

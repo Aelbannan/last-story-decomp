@@ -26,7 +26,7 @@ TodomeCountUp::TodomeCountUp(atn::Task* parent, const gs::GimmickPoint* point)
     switch (mPoint->mIntParams[0]) {
     case 0:
         mScriptID = -1;
-        mSeFile.VFunc01("/database/chara/special/db_pc_todome.csv");
+        mSeFile.LoadRequest("/database/chara/special/db_pc_todome.csv");
         break;
     case 1:
         mScriptID = mPoint->mIntParams[1];
@@ -36,18 +36,18 @@ TodomeCountUp::TodomeCountUp(atn::Task* parent, const gs::GimmickPoint* point)
         break;
     case 3:
         mScriptID = mPoint->mIntParams[1];
-        mSeFile.VFunc01("/database/chara/special/db_fr_todome.csv");
+        mSeFile.LoadRequest("/database/chara/special/db_fr_todome.csv");
         break;
     }
 }
 
 TodomeCountUp::~TodomeCountUp() {}
 
-bool TodomeCountUp::Slot5() {
+bool TodomeCountUp::IsLoadingResource() {
     return mSeFile.IsLoading();
 }
 
-void TodomeCountUp::Slot7() {
+void TodomeCountUp::ParseFileAfterLoad() {
     if (mSeFile.GetBuffer() == 0) {
         return;
     }
@@ -70,7 +70,7 @@ bool TodomeCountUp::Query() {
     return false;
 }
 
-void TodomeCountUp::Slot8() {
+void TodomeCountUp::Start() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     switch (mPoint->mIntParams[0]) {
@@ -96,7 +96,7 @@ void TodomeCountUp::Slot8() {
 
 void TodomeCountUp::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mState == 1) {
         return;
@@ -131,11 +131,11 @@ int TodomeCountUp::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool TodomeCountUp::Slot22() {
+bool TodomeCountUp::IsActive() {
     return mState >= 2 && mPoint->mUnk7C != 0;
 }
 
-void TodomeCountUp::Slot25(atn::MindowsFolder* folder) {
+void TodomeCountUp::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* sub = mFolder.CreateFolder(folder, name);

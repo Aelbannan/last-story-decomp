@@ -73,7 +73,8 @@ int CryptMP::verifyChecksum(char* buffer, int size) {
     }
     char* cursor = buffer;
     for (;;) {
-        if (ManagerMP::Instance()->GetPacketPack()->ReadMessage(&cursor, 0) == ManagerMP::Instance()->GetPacketPack()->VFunc01()) {
+        if (ManagerMP::Instance()->GetPacketPack()->ReadMessage(&cursor, 0) ==
+            ManagerMP::Instance()->GetPacketPack()->GetEndId()) {
             break;
         }
         if (cursor - buffer > size) {

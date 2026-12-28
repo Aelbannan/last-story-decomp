@@ -78,11 +78,11 @@ bool Cannonball::Query() {
     return false;
 }
 
-bool Cannonball::Slot5() {
+bool Cannonball::IsLoadingResource() {
     return mModel.IsLoading() != 0;
 }
 
-void Cannonball::Slot6() {
+void Cannonball::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
@@ -108,7 +108,7 @@ void Cannonball::Slot6() {
     } while (csv.NextLine());
 }
 
-void Cannonball::Slot7() {
+void Cannonball::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
@@ -127,7 +127,7 @@ void Cannonball::Slot7() {
     } while (csv.NextLine());
 }
 
-void Cannonball::Slot8() {
+void Cannonball::Start() {
     ScriptParam param(1);
     ScriptTrigger(&param);
 }
@@ -157,7 +157,7 @@ void Cannonball::LoopExecute() {
         }
         if (mTimer <= 0) {
             mVisible = 1;
-            Slot8();
+            Start();
         } else {
             return;
         }
@@ -320,7 +320,7 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
         mHitEnabled = 1;
         mPendingMessage = -1;
         mUserPlayerId = 0xFF;
-        if (mDropItem != 0 && mDropItem->Slot22()) {
+        if (mDropItem != 0 && mDropItem->IsActive()) {
             mDropItem->FreezeTask();
             EventHookList::GetInstance()->SetEnabled(0);
             ScriptParam dropParam(6);
@@ -423,11 +423,11 @@ int Cannonball::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool Cannonball::Slot22() {
+bool Cannonball::IsActive() {
     return mPoint->mUnk7C != 0 && mCarrier == 0 && mVisible != 0;
 }
 
-void Cannonball::Slot17(CharaTask* chara) {
+void Cannonball::Operate(CharaTask* chara) {
     if (chara == 0) {
         return;
     }
@@ -500,8 +500,8 @@ void Cannonball::fn_803FBC34(const atn::Vector3& pos) {
     mTimerSound.Stop(10, 0);
 }
 
-bool Cannonball::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (Slot22() && arg == 0) {
+bool Cannonball::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+    if (IsActive() && arg == 0) {
         if (mState == 1 || mState == 7 || mState == 4) {
             atn::Vector3 diff = mPosition - position;
             if (diff.GetSquareLength() > 625.0f) {
@@ -513,7 +513,7 @@ bool Cannonball::Slot16(const atn::Vector3& position, const atn::Vector3& direct
     return false;
 }
 
-void Cannonball::Slot26(int state) {
+void Cannonball::SetGimmickState(int state) {
     ScriptParam param(state);
     if (state != 1 && state != 8) {
         param.mState = 1;

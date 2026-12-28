@@ -26,9 +26,9 @@ public:
     virtual bool Query();                              // 0x804A8504
     virtual void LoopExecute();                        // 0x804A8644
     virtual void Draw();                               // 0x804A894C
-    virtual int VFunc01();                             // 0x804AC3E8, calls the same method of mModel
+    virtual int GetRenderType();                       // 0x804AC3E8, calls the same method of mModel
     virtual void VFunc05();                            // 0x804AC3F8, calls the same method of mModel
-    virtual void VFunc04(atn::RenderManager* pParam);  // 0x804AB060
+    virtual void Prerender(atn::RenderManager* pParam);  // 0x804AB060
     virtual void Render(atn::RenderManager* pParam);   // 0x804ABA2C
 
     static MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* name);  // creates the task, 0 without a parent

@@ -44,7 +44,7 @@ ControlCaught::ControlCaught(CharaTask* owner, atn::Matrix3x4* node, int release
     mOwner->mAttachMatrix = node;
 }
 
-int ControlCaught::VFunc01() {
+int ControlCaught::Execute() {
     if (mOwner->mType == 0) {
         if (mShowLever) {
             GameUI::instance_->mIsLeverShown = 1;
@@ -62,9 +62,9 @@ int ControlCaught::VFunc01() {
     return 0;
 }
 
-void ControlCaught::VFunc05() {}
+void ControlCaught::Cancel() {}
 
-boost::function<void()> ControlCaught::VFunc02() const {
+boost::function<void()> ControlCaught::GetNextFunc() const {
     if (mRestSwingCount <= 0) {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlRelease(mOwner, mReleaseMotionNo));
@@ -77,7 +77,7 @@ boost::function<void()> ControlCaught::VFunc02() const {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlKnockdown(mOwner, direction, -1, 0));
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
 ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(owner), mDead(0) {
@@ -105,7 +105,7 @@ ControlRelease::ControlRelease(CharaTask* owner, int motionNo) : ControlBase(own
     mOwner->mAttachMatrix = 0;
 }
 
-int ControlRelease::VFunc01() {
+int ControlRelease::Execute() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     if (mDead != 0) {

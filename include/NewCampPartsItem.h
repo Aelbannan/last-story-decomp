@@ -44,15 +44,15 @@ public:
     virtual ~NewCampPartsItem();         // slot 0, 0x80516CA8
     virtual void LoopExecute();          // slot 2, 0x80516DFC
     virtual void Draw();                 // slot 3, 0x80516E0C
-    virtual void VFunc05(MapTask* map);  // slot 5, 0x80516D38
-    virtual void VFunc06();              // slot 6, 0x80517660
-    virtual void VFunc07();              // slot 7, 0x805179A0
-    virtual void VFunc08();              // slot 8, 0x805179F4
-    virtual void VFunc09();              // slot 9, 0x80517AD4
-    virtual void VFunc10();              // slot 10, 0x80517AF8
-    virtual void VFunc13(int pause);     // slot 13, 0x80517A60
-    virtual void VFunc16();              // slot 16, 0x8051B7CC
-    virtual int VFunc17();               // slot 17, 0x80516D30
+    virtual void SetMap(MapTask* map);   // slot 5, 0x80516D38
+    virtual void SetupLayouts();         // slot 6, 0x80517660
+    virtual void Open();                 // slot 7, 0x805179A0
+    virtual void Close();                // slot 8, 0x805179F4
+    virtual void ExecutePage();          // slot 9, 0x80517AD4
+    virtual void EnterPage();            // slot 10, 0x80517AF8
+    virtual void SetLayoutVisible(int pause);  // slot 13, 0x80517A60
+    virtual void ResetFrameOn();         // slot 16, 0x8051B7CC
+    virtual int IsLoading();             // slot 17, 0x80516D30
 
     void MakeItemList();  // 0x80517B40, name descriptive: fills the list with the items of the category and sorts it
     void SetListTexts();  // 0x8051B168, name descriptive: shows the visible lines of the list

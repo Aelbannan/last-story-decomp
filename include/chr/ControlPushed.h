@@ -12,7 +12,7 @@ namespace chr {
 class ControlPushedDown : public ControlBase {
 public:
     ControlPushedDown(CharaTask* owner, const atn::Vector3& direction, int a, int heavy, int playVoice);  // 0x801C48B4
-    virtual int VFunc01();  // slot 1, 0x801C4F54
+    virtual int Execute();  // slot 1, 0x801C4F54
     int CanPushAgain() const;  // 0x801C59D4: is it late in its motion, with heavy 0
 
 
@@ -30,7 +30,7 @@ private:
 class ControlOttotto : public ControlBase {
 public:
     ControlOttotto(CharaTask* owner, const atn::Vector3& direction, int time, int motionNo);  // 0x801C5A04
-    virtual int VFunc01();  // slot 1, 0x801C5C50
+    virtual int Execute();  // slot 1, 0x801C5C50
 
 private:
     atn::Vector3 mDirection;  // +0x08, direction
@@ -41,9 +41,9 @@ private:
 class ControlPushedAvoid : public ControlBase {
 public:
     ControlPushedAvoid(CharaTask* owner, const atn::Vector3& direction, CharaTask* chara);  // 0x801C61EC
-    virtual int VFunc01();  // slot 1, 0x801C6464
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801C6CDC
-    virtual void VFunc05();  // slot 5, 0x801C6CC8
+    virtual int Execute();  // slot 1, 0x801C6464
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801C6CDC
+    virtual void Cancel();  // slot 5, 0x801C6CC8
 
 private:
     atn::Vector3 mDirection;      // +0x08, direction

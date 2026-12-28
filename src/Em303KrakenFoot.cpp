@@ -84,7 +84,7 @@ Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, const gs::NpcSetPoint* point
     } else {
         sprintf(path, "/database/chara/special/db_em303_00_00.csv\0");
     }
-    mParamFile.VFunc01(path);
+    mParamFile.LoadRequest(path);
     mBd006Efp.LoadRequest("/effect/ef_bd006.efp");
 }
 
@@ -237,7 +237,7 @@ void Em303KrakenFoot::LoopExecute() {
             }
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         default:
             if (mCtrlMode != 6) {
@@ -663,7 +663,7 @@ void Em303KrakenFoot::StartDeath(int type) {
     }
 }
 
-void Em303KrakenFoot::vfunc57() {
+void Em303KrakenFoot::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);

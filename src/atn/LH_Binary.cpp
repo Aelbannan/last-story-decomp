@@ -16,7 +16,7 @@ unsigned int LH_Binary::GetSize() const {
     return mCore != 0 ? mCore->mBufferSize : 0;
 }
 
-void LH_Binary::VFunc01(const char* name) {
+void LH_Binary::LoadRequest(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadCore>(name, 1);
 }

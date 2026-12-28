@@ -33,7 +33,7 @@ inline int InteractionSpot::GetNearestPoint(const CharaTask* chara) const {
     return dist0 <= dist1 ? 0 : 1;
 }
 
-void InteractionSpot::Slot8() {
+void InteractionSpot::Start() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     GameScene* scene = GameTask::instance_->GetScene();
@@ -47,7 +47,7 @@ void InteractionSpot::Slot8() {
 }
 
 void InteractionSpot::LoopExecute() {
-    bool cancel = !Slot22();
+    bool cancel = !IsActive();
     if (!cancel) {
         cancel = (atn::RenderManager::instance_->mCamera.mPosition - mPosition).GetSquareLength() > 250000.0f;
     }
@@ -214,7 +214,7 @@ int InteractionSpot::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool InteractionSpot::Slot22() {
+bool InteractionSpot::IsActive() {
     bool ret;
 
     ret = false;

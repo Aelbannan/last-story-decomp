@@ -187,7 +187,7 @@ Em203GreaterDaemonRed::Em203GreaterDaemonRed(atn::Task* parent, const gs::NpcSet
         }
     } while (csv.NextLine());
     Event::String fileName = path + name;
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mMoveDistance.Set(0.0f, 0.0f, 0.0f);
     mMb005cEfp.LoadRequest("/effect/ef_mb005c.efp");
     mBs049eEfp.LoadRequest("/effect/ef_bs049e.efp");
@@ -332,7 +332,7 @@ bool Em203GreaterDaemonRed::Query() {
         } else {
             mUnk1654.Set(0.0f, 0.0f, 0.0f);
         }
-        vfunc60();
+        UpdateBodyColli();
         return true;
     }
     return false;
@@ -466,7 +466,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
             UpdateThunderboltTurn();
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         case 23:
             UpdateSpecialAttacked();
@@ -484,7 +484,7 @@ void Em203GreaterDaemonRed::LoopExecute() {
     }
     fn_8014C540();
     Update();
-    vfunc60();
+    UpdateBodyColli();
     MapTask* map = GameTask::instance_ != 0 ? GameTask::instance_->GetCurrentMap() : 0;
     if (map != 0) {
         int level = fabsf(mTarget->mPosition.y - mPosition.y) < 20.0f ? 1 : 2;
@@ -582,7 +582,7 @@ void Em203GreaterDaemonRed::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em203GreaterDaemonRed::vfunc60() {
+void Em203GreaterDaemonRed::UpdateBodyColli() {
     mColliSphere.mRadius = mCollisionRadius;
     mColliSphere.mCenter = mPosition + mColliOffset;
     mColliSphere.mCenter.y += mColliSphere.mRadius;
@@ -1206,7 +1206,7 @@ void Em203GreaterDaemonRed::UpdateThunderboltTurn() {
     }
 }
 
-void Em203GreaterDaemonRed::vfunc57() {
+void Em203GreaterDaemonRed::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mActionMode = 0x16;
         ResetAction();
@@ -1438,7 +1438,7 @@ int Em203GreaterDaemonRed::UpdateBreathBullet() {
     return 0;
 }
 
-atn::Vector3 Em203GreaterDaemonRed::vfunc20() {
+atn::Vector3 Em203GreaterDaemonRed::GetPopupDefaultPos() {
     return mModel.GetNodeMatrix("neck")->GetTranslation() + atn::Vector3(0.0f, 0.0f, 0.0f);
 }
 
@@ -1496,7 +1496,7 @@ int Em203GreaterDaemonRed::FindNearHoverPoint(int arg0) {
     return 1;
 }
 
-bool Em203GreaterDaemonRed::vfunc55() {
+bool Em203GreaterDaemonRed::IsAboutToAttack() {
     if (mActionMode == 9 && mActionState == 1) {
         if (44.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 49.0f) {
             return true;

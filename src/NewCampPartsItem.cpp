@@ -139,7 +139,7 @@ NewCampPartsItem::NewCampPartsItem(NewCampTask* parent)
         CreateParts(mPartNum, mParts.get(), sPartNames, 0, 0);
         StartParts(mPartNum, mParts.get(), 1);
     }
-    mXsca.VFunc01("camera/ui/item_camera.xsca");
+    mXsca.LoadRequest("camera/ui/item_camera.xsca");
     mItems.clear();
     mItemListBase = atn::D3Anime::SetTask(this, "/data/d2anime/item_list_base.d2a", 1);
     mItemListBase->SetTaskPause(1);
@@ -157,11 +157,11 @@ NewCampPartsItem::NewCampPartsItem(NewCampTask* parent)
 
 NewCampPartsItem::~NewCampPartsItem() {}
 
-int NewCampPartsItem::VFunc17() {
+int NewCampPartsItem::IsLoading() {
     return 0;
 }
 
-void NewCampPartsItem::VFunc05(MapTask* map) {
+void NewCampPartsItem::SetMap(MapTask* map) {
     PlaceParts(map, mParts.get(), sPartNames, mPartNum, sLocatorSetName);
     mCursor = 0;
     mItemNum = CATEGORY_NUM;
@@ -179,7 +179,7 @@ void NewCampPartsItem::VFunc05(MapTask* map) {
 }
 
 void NewCampPartsItem::LoopExecute() {
-    VFunc06();
+    SetupLayouts();
 }
 
 void NewCampPartsItem::Draw() {
@@ -187,22 +187,22 @@ void NewCampPartsItem::Draw() {
     if (IsActivePage() && mCampTask->IsCameraMove() != 1) {
         isActive = 1;
     }
-    VFunc13(isActive);
+    SetLayoutVisible(isActive);
 
     atn::Vector3 offset = mCampTask->GetPage() == 8 ? sHintOffset : atn::constant::VEC3_ZERO;
     mPartsOffset = atn::Lerp(mPartsOffset, offset, 0.2f);
     for (int i = 0; i < mPartNum; i++) {
         LayoutPart* part = &mParts[i];
-        VFunc22(part, 0, 7, 0.0f);
+        UpdatePartMotion(part, 0, 7, 0.0f);
         if (part->GetInstance() != 0) {
             atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
             atn::Vector3 position = matrix.GetTranslation() + mPartsOffset;
             matrix.SetTranslation(position);
             part->GetInstance()->SetMatrix(matrix);
         }
-        VFunc20(part, "reference");
-        VFunc19(part, "reference");
-        VFunc21(part);
+        SetPartRotation(part, "reference");
+        PlacePart(part, "reference");
+        UpdatePartScale(part);
     }
 
     char name[0x40];
@@ -277,7 +277,7 @@ void NewCampPartsItem::Draw() {
     }
 }
 
-void NewCampPartsItem::VFunc06() {
+void NewCampPartsItem::SetupLayouts() {
     if (!mNeedsSetup) {
         return;
     }
@@ -326,11 +326,11 @@ void NewCampPartsItem::VFunc06() {
     }
     MakeItemList();
     SetListTexts();
-    VFunc16();
+    ResetFrameOn();
     mNeedsSetup = false;
 }
 
-void NewCampPartsItem::VFunc07() {
+void NewCampPartsItem::Open() {
     mNeedsSetup = true;
     mSortType = 0;
     mCursor = 0;
@@ -341,7 +341,7 @@ void NewCampPartsItem::VFunc07() {
     SetListTexts();
 }
 
-void NewCampPartsItem::VFunc08() {
+void NewCampPartsItem::Close() {
     mUnk58 = -1.0f;
     mItems.clear();
     SetState(STATE_CATEGORY);
@@ -350,7 +350,7 @@ void NewCampPartsItem::VFunc08() {
     mNeedsSetup = false;
 }
 
-void NewCampPartsItem::VFunc13(int visible) {
+void NewCampPartsItem::SetLayoutVisible(int visible) {
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].mShowWithPage) {
             if (mParts[i].GetAnime() != 0) {
@@ -363,7 +363,7 @@ void NewCampPartsItem::VFunc13(int visible) {
     }
 }
 
-void NewCampPartsItem::VFunc09() {
+void NewCampPartsItem::ExecutePage() {
     switch (mState) {
         case STATE_CATEGORY:
             UpdateCategory();
@@ -374,7 +374,7 @@ void NewCampPartsItem::VFunc09() {
     }
 }
 
-void NewCampPartsItem::VFunc10() {
+void NewCampPartsItem::EnterPage() {
     mCursor = 0;
     mCategory = 0;
     mListCursor = 0;
@@ -557,7 +557,7 @@ void NewCampPartsItem::UpdateList() {
     }
 }
 
-void NewCampPartsItem::VFunc16() {
+void NewCampPartsItem::ResetFrameOn() {
     float frameOn = 0.0f;
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].mIsInstance == 1) {

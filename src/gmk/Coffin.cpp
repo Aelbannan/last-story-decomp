@@ -82,7 +82,7 @@ Coffin::Coffin(atn::Task* parent, const gs::GimmickPoint* point)
 
 Coffin::~Coffin() {}
 
-bool Coffin::Slot5() {
+bool Coffin::IsLoadingResource() {
     if (mModel.IsLoading() || mColli.IsLoading() || mColliAfter[0].IsLoading() || mColliAfter[1].IsLoading() ||
         mOpenEfp[0].IsLoading() || mOpenEfp[1].IsLoading() || mEfp.IsLoading()) {
         return true;
@@ -90,7 +90,7 @@ bool Coffin::Slot5() {
     return false;
 }
 
-void Coffin::Slot6() {
+void Coffin::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
@@ -125,7 +125,7 @@ void Coffin::Slot6() {
     } while (csv.NextLine());
 }
 
-void Coffin::Slot7() {
+void Coffin::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         csv.GetNextCell();
@@ -140,7 +140,7 @@ bool Coffin::Query() {
     return false;
 }
 
-void Coffin::Slot8() {
+void Coffin::Start() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     mRotation.x = 0.0f;
@@ -156,7 +156,7 @@ void Coffin::Slot8() {
 
 void Coffin::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     } else if (mState == 2) {
         ScriptParam param(3);
         ScriptTrigger(&param);
@@ -339,7 +339,7 @@ int Coffin::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void Coffin::Slot26(int state) {
+void Coffin::SetGimmickState(int state) {
     ScriptParam param;
     switch (state) {
     case 0:

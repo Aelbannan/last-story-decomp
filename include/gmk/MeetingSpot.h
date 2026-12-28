@@ -29,9 +29,9 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Slot8();
+    virtual void Start();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool Slot22();
+    virtual bool IsActive();
 
     static MeetingSpot* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FC8D8
 

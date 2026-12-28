@@ -13,7 +13,7 @@ class LH_MotionCommandData : public LoadHandle {
 public:
     LH_MotionCommandData() : mLoadParam(ReadMotionCommands) {}
 
-    virtual void VFunc01(const char* name);
+    virtual void LoadRequest(const char* name);
 
     void SetHoldBuffer(int holdBuffer);
     MotionCommandData* fn_80476CE4() const;  // 0x80476CE4: the data of the file, null without a file

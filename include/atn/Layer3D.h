@@ -14,11 +14,11 @@ public:
     Layer3D(const char* name, int arg2, int arg3, int arg4)
         : IRenderLayer(name, arg2, arg3), mUnk14(arg4) {}
     // slot 0 0x800B3878: destructor from the compiler
-    virtual void vfunc2(RenderNode* list) {}  // slot 2 0x800B3870
-    virtual void vfunc3(RenderNode* list);    // slot 3 0x800B326C
-    virtual void vfunc4(RenderNode* list);    // slot 4 0x800B3328
-    virtual void vfunc5();                    // slot 5 0x800B33A8
-    virtual void vfunc6();                    // slot 6 0x800B3454
+    virtual void Prepare(RenderNode* list) {}  // slot 2 0x800B3870
+    virtual void Render(RenderNode* list);    // slot 3 0x800B326C
+    virtual void RenderDeferred(RenderNode* list);  // slot 4 0x800B3328
+    virtual void Begin();                     // slot 5 0x800B33A8
+    virtual void End();                       // slot 6 0x800B3454
 
 protected:
     int mUnk14;                                // +0x14, bit 0 goes to RenderManager::mQueueEnabled (0x800B3430)

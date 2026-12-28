@@ -27,16 +27,16 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual bool Slot5();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot8();
+    virtual bool IsLoadingResource();
+    virtual void ParseFile();
+    virtual void ParseFileAfterLoad();
+    virtual void Start();
     virtual atn::Model* GetCurrentModel();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual bool Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg);
-    virtual void Slot17(CharaTask* chara);
-    virtual bool Slot22();
-    virtual void Slot26(int state);
+    virtual bool CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg);
+    virtual void Operate(CharaTask* chara);
+    virtual bool IsActive();
+    virtual void SetGimmickState(int state);
 
     float GetExplodeRadius() const;                                            // 0x803FB830
     void Explode(const atn::Vector3& pos, CharaTask* attacker, int ignoreTargetType);  // 0x803FB870, name descriptive

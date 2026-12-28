@@ -11,8 +11,8 @@ class LayerZPrePass : public Layer3D {
 public:
     LayerZPrePass() : Layer3D("ZPrePass", -1, -1, 1) {}
     // slot 0 0x800B38F8: destructor from the compiler
-    virtual void vfunc5();       // slot 5 0x800B365C
-    virtual void vfunc6();       // slot 6 0x800B375C
+    virtual void Begin();        // slot 5 0x800B365C
+    virtual void End();          // slot 6 0x800B375C
 };
 
 }  // namespace atn

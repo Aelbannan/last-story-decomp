@@ -8,7 +8,7 @@ namespace atn {
 
 LoadColliTree::~LoadColliTree() {}
 
-void LoadColliTree::VFunc01() {
+void LoadColliTree::Setup() {
     if (mState == 2) {
         HcColliOctTreeReader file(mBuffer);
         mTreeData = file.mTreeData;
@@ -20,7 +20,7 @@ ColliTreeData* LH_ColliTree::fn_80472D64() const {
     return mCore != 0 ? ((LoadColliTree*)mCore)->mTreeData : 0;
 }
 
-void LH_ColliTree::VFunc01(const char* name) {
+void LH_ColliTree::LoadRequest(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadColliTree>(name, 1);
 }

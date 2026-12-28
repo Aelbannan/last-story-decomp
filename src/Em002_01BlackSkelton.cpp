@@ -224,7 +224,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
         GimmickCommon* nearest = 0;
         float nearestLength = 1.0e16f;
         for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-            if (gimmick->Slot22() && gimmick->mKind == 29) {
+            if (gimmick->IsActive() && gimmick->mKind == 29) {
                 float length = (gimmick->mPosition - target->mPosition).GetSquareLength();
                 if (length < nearestLength) {
                     nearest = gimmick;
@@ -240,7 +240,7 @@ void Em002_01BlackSkelton::fn_80247DA4() {
 
 void Em002_01BlackSkelton::fn_80247FB0() {
     if (mActionState == 0) {
-        if (mControl && mControl->VFunc01()) {
+        if (mControl && mControl->Execute()) {
             mControl.reset();
         }
         if (mControl.get() == 0) {

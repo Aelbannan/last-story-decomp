@@ -48,7 +48,7 @@ LoadMotion::LoadMotion(const char* name) : LoadCore(name), mMotionCrc(0), mUnk60
 
 LoadMotion::~LoadMotion() {}
 
-void LoadMotion::VFunc01() {
+void LoadMotion::Setup() {
     if (mState == 2) {
         SetState(3);
         ChunkFile file;
@@ -56,7 +56,7 @@ void LoadMotion::VFunc01() {
     }
 }
 
-void LH_Motion::VFunc01(const char* name) {
+void LH_Motion::LoadRequest(const char* name) {
     Release();
     mCore = Loader::sInstance->Request<LoadMotion>(name, 1);
 }

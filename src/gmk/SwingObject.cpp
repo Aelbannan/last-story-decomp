@@ -249,7 +249,7 @@ void SwingObject::Draw() {
     }
 }
 
-void SwingObject::Slot6() {
+void SwingObject::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -262,11 +262,11 @@ void SwingObject::Slot6() {
     } while (csv.NextLine());
 }
 
-void SwingObject::Slot7() {
+void SwingObject::ParseFileAfterLoad() {
     fn_803FDFC0(mFile.GetBuffer(), mFile.GetSize(), mSwings, &mWork, &mEffect);
 }
 
-void SwingObject::Slot25(atn::MindowsFolder* folder) {
+void SwingObject::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);
@@ -319,7 +319,7 @@ SwingObjectInstance::SwingObjectInstance(int id, int no, const atn::Locator* loc
       mNodeMatrix1(0),
       mNodeMatrix2(0),
       mFlags(flags) {
-    mFile.VFunc01(GetFileName(id));
+    mFile.LoadRequest(GetFileName(id));
 }
 
 int SwingObjectInstance::QuerySwing() {
@@ -389,7 +389,7 @@ int SwingObject::ScriptTrigger(ScriptParam* param) {
     return 0;
 }
 
-void SwingObject::Slot13(atn::Scene* scene) {
+void SwingObject::SetScene(atn::Scene* scene) {
     mModel.SetScene(scene);
 }
 

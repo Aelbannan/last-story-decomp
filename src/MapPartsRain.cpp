@@ -64,7 +64,7 @@ void MapPartsRain::Blend(const MapPartsRain* from, const MapPartsRain* to, float
     mRain.Blend(&from->mRain, &to->mRain, rate);
 }
 
-void MapPartsRain::Slot5(atn::MindowsFolder* folder) {
+void MapPartsRain::SetMindows(atn::MindowsFolder* folder) {
     mRain.AddMindows(folder);
 }
 

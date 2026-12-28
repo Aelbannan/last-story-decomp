@@ -66,8 +66,8 @@ bool SparkCube::Query() {
     return false;
 }
 
-void SparkCube::Slot8() {
-    Slot9();
+void SparkCube::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -80,7 +80,7 @@ void SparkCube::Slot8() {
 
 void SparkCube::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     int nextState = -1;
     mStateFrame += atn::RenderConfig::instance_->GetFrameStep();
@@ -100,7 +100,7 @@ void SparkCube::LoopExecute() {
     }
     }
     if (nextState >= 0) {
-        Slot26(nextState);
+        SetGimmickState(nextState);
     }
     if (GetCurrentModel() != 0) {
         UpdateMotion(GetCurrentModel());
@@ -139,7 +139,7 @@ void SparkCube::Draw() {
     }
 }
 
-bool SparkCube::Slot5() {
+bool SparkCube::IsLoadingResource() {
     if (mModel.IsLoading() || mModelSpark.IsLoading()) {
         return true;
     }
@@ -154,7 +154,7 @@ bool SparkCube::Slot5() {
     return false;
 }
 
-void SparkCube::Slot6() {
+void SparkCube::ParseFile() {
     char name[256];
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
@@ -276,11 +276,11 @@ int SparkCube::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-int SparkCube::Slot15(GimmickDamageParam* param) {
+int SparkCube::Damaged(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }
-    if (!Slot21()) {
+    if (!IsDamageable()) {
         return 0;
     }
     if (mId != 48000) {
@@ -302,12 +302,12 @@ int SparkCube::Slot15(GimmickDamageParam* param) {
         }
     }
     if (mState == 1) {
-        Slot26(2);
+        SetGimmickState(2);
     }
     return mState;
 }
 
-void SparkCube::Slot26(int state) {
+void SparkCube::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
@@ -322,27 +322,27 @@ atn::Model* SparkCube::GetCurrentModel() {
     return &mModel;
 }
 
-bool SparkCube::Slot22() {
+bool SparkCube::IsActive() {
     return mState != 3;
 }
 
-const atn::ColliBase* SparkCube::Slot18() const {
+const atn::ColliBase* SparkCube::GetDamageColli() const {
     return &mColli;
 }
 
-atn::Vector3 SparkCube::Slot19() const {
+atn::Vector3 SparkCube::GetCenterPosition() const {
     return atn::GetTranslation(mModel.mPose.mMtx);
 }
 
-float SparkCube::Slot20() const {
+float SparkCube::GetRadius() const {
     return mModel.GetBoundSphere().mRadius;
 }
 
-int SparkCube::Slot21() const {
+int SparkCube::IsDamageable() const {
     return mState == 1;
 }
 
-void SparkCube::Slot25(atn::MindowsFolder* folder) {
+void SparkCube::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);

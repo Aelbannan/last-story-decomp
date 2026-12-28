@@ -63,7 +63,7 @@ public:
     }
     virtual bool GetWallSlashTarget(atn::Vector3& target) const;  // slot 42 0x802D9938
     virtual boost::function<void(), std::allocator<void> > GetSpecialWallSlashFunc(CharaTask* chara);  // slot 43 0x802D99D8
-    virtual atn::Vector3 vfunc48() {                      // slot 48 0x802DDC3C
+    virtual atn::Vector3 GetTacViewPosition() const {           // slot 48 0x802DDC3C
         return mModel.GetNodeMatrix("head")->GetTranslation() + mColliOffset;
     }
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x802D9D5C
@@ -71,7 +71,7 @@ public:
     virtual float GetMeteorCameraAddScale() const { return 1.0f; }  // slot 51 0x802DDC34
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x802DA0C8
     virtual float GetKagenuiCameraAddScale() const { return 0.7f; }  // slot 53 0x802DDC2C
-    virtual void vfunc57();                               // slot 57 0x802DBE04
+    virtual void ControlDead();                           // slot 57 0x802DBE04
 
     void UpdatePhase();          // 0x802DA174, name descriptive: carries out mBattleState
     void UpdateShadesAttack();   // 0x802DA718, name descriptive: action 8: attacks the place of the target

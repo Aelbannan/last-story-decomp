@@ -9,7 +9,7 @@ static const char* const sFileName = "/boot/motion_command_common.csv";
 MotionCommandCommon* MotionCommandCommon::instance_;
 
 inline MotionCommandCommon::MotionCommandCommon(atn::Task* parent) : atn::Task(parent), mData(0) {
-    mHandle.VFunc01(sFileName);
+    mHandle.LoadRequest(sFileName);
 }
 
 MotionCommandCommon* MotionCommandCommon::SetTask(atn::Task* parent) {

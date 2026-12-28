@@ -56,7 +56,7 @@ bool FlamingArrow::Query() {
     return false;
 }
 
-void FlamingArrow::Slot6() {
+void FlamingArrow::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* token = csv.GetNextCell();
@@ -93,7 +93,7 @@ void FlamingArrow::Slot6() {
     } while (csv.NextLine());
 }
 
-bool FlamingArrow::Slot5() {
+bool FlamingArrow::IsLoadingResource() {
     bool loading = false;
     if (mModel.IsLoading()) {
         loading = true;
@@ -120,7 +120,7 @@ bool FlamingArrow::Slot5() {
     return loading;
 }
 
-void FlamingArrow::Slot8() {}
+void FlamingArrow::Start() {}
 
 FlamingArrow::Arrow* FlamingArrow::FindFreeArrow() {
     for (unsigned int i = 0; i < 8; i++) {
@@ -132,7 +132,7 @@ FlamingArrow::Arrow* FlamingArrow::FindFreeArrow() {
 }
 
 void FlamingArrow::LoopExecute() {
-    if (!Slot22()) {
+    if (!IsActive()) {
         return;
     }
     for (unsigned int i = 0; i < 8; i++) {
@@ -257,7 +257,7 @@ void FlamingArrow::LoopExecute() {
 }
 
 void FlamingArrow::Draw() {
-    if (Slot22()) {
+    if (IsActive()) {
         for (unsigned int i = 0; i < 8; i++) {
             if (mArrows[i].mState != 0) {
                 mArrows[i].mModel.DrawRegister();
@@ -274,7 +274,7 @@ int FlamingArrow::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool FlamingArrow::Slot22() {
+bool FlamingArrow::IsActive() {
     return mState == 2 && mPoint->mUnk7C != 0;
 }
 

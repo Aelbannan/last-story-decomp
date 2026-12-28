@@ -89,7 +89,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
     folder->AddInt("gameChapter", &mGameChapter, 0, MONEY_MAX, 1, 0, 0);
 
     if (mShopType == 2 && shopNo == 2) {
-        mShopFile.VFunc01("database/shop/color_shop.csv");
+        mShopFile.LoadRequest("database/shop/color_shop.csv");
     } else {
         char path[256];
         if (mShopType == 0 && mShopNo == 0) {
@@ -97,7 +97,7 @@ ShopBase::ShopBase(atn::Task* parent, int shopType, int shopNo, int town)
         } else {
             sprintf(path, "database/shop/shop_%02d_%02d.csv", mShopType + 1, mShopNo);
         }
-        mShopFile.VFunc01(path);
+        mShopFile.LoadRequest(path);
     }
 }
 
@@ -119,12 +119,12 @@ int ShopBase::IsLoadingLayouts() {
 void ShopBase::fn_8057F8FC() {
     mPreload.Release();
     if (mTown > 0) {
-        VFunc05(0);
+        ChangeState(0);
         if (GameUI::instance_ != 0 && mIsTownOpened != 0) {
             GameUI::instance_->StopTownPictures();
         }
     } else {
-        VFunc05(4);
+        ChangeState(4);
         PlaySystemSe(30);
     }
     StartTextLayout(mCampInfo, 0.0f, 1, -3.0f, 0);
@@ -158,7 +158,7 @@ void ShopBase::fn_8057FB24() {
     }
 }
 
-void ShopBase::VFunc08() {
+void ShopBase::UpdateOpen() {
     if (mOpenStep == 0) {
         mOpenStep = 1;
         if (GameUI::instance_ != 0 && mIsTownOpened != 0) {
@@ -167,13 +167,13 @@ void ShopBase::VFunc08() {
     } else if (mOpenStep == 1) {
         if (GameUI::instance_ == 0 || GameUI::instance_->mTownState == 2 || mIsTownOpened == 0) {
             mOpenStep = 2;
-            VFunc05(4);
+            ChangeState(4);
             PlaySystemSe(30);
         }
     }
 }
 
-void ShopBase::VFunc09() {
+void ShopBase::UpdateClose() {
     if (mCloseStep == 0) {
         mCloseStep = 1;
         if (GameUI::instance_ != 0 && mIsTownOpened != 0) {
@@ -194,19 +194,19 @@ void ShopBase::VFunc09() {
     }
 }
 
-void ShopBase::VFunc10() {
+void ShopBase::UpdateMessage() {
     atn::Pad* pad = atn::Pad::instance_;
     bool isOpen = mIsMessageOpen == 0 || mCampInfo->IsFinished();
     if (isOpen && (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4) || pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5))) {
-        VFunc07(mMessage);
+        CloseMessage(mMessage);
         ShowMessage(0, 0, 0);
-        VFunc05(mLastState);
+        ChangeState(mLastState);
     }
 }
 
-void ShopBase::VFunc07(int state) {}
+void ShopBase::CloseMessage(int state) {}
 
-void ShopBase::VFunc11() {
+void ShopBase::UpdateQuestion() {
     mItemNum = 2;
     mCursor = mQuestionCursor;
     MoveCursor(1);
@@ -214,15 +214,15 @@ void ShopBase::VFunc11() {
     atn::Pad* pad = atn::Pad::instance_;
     if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_4)) {
         if (mQuestionCursor == 0) {
-            VFunc06(mQuestion);
+            AcceptQuestion(mQuestion);
         } else {
             PlaySystemSe(2);
-            VFunc05(mLastState);
+            ChangeState(mLastState);
         }
         ShowQuestion(0, 0, 0);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc05(mLastState);
+        ChangeState(mLastState);
         ShowQuestion(0, 0, 0);
     }
 }
@@ -246,16 +246,16 @@ void ShopBase::UpdateSellList() {
             }
             if (message == 0) {
                 PlaySystemSe(1);
-                VFunc05(6);
+                ChangeState(6);
             } else {
                 PlaySystemSe(11);
                 ShowMessage(1, message, 0);
-                VFunc05(2);
+                ChangeState(2);
             }
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc05(4);
+        ChangeState(4);
     }
 }
 
@@ -267,16 +267,16 @@ void ShopBase::UpdateSellCount() {
         int price = item->mPrice * mCount;
         if (price + Inventory::instance_->mMoney >= MONEY_MAX) {
             ShowQuestion(1, 5, 0);
-            VFunc05(3);
+            ChangeState(3);
         } else {
             SellItem(item, mCount);
             MakeSellList();
             PlaySystemSe(25);
-            VFunc05(5);
+            ChangeState(5);
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc05(5);
+        ChangeState(5);
     }
 }
 
@@ -698,7 +698,7 @@ static int GetBuyPrice(const db::Item* item, int num, float rate) {
     return rate * (item->mPrice * num);
 }
 
-void ShopBase::VFunc12(const char* text, unsigned int size) {
+void ShopBase::ParseFile(const char* text, unsigned int size) {
     atn::Csv csv;
     UnkFC entry;
 
@@ -1031,7 +1031,7 @@ int ShopBase::GetLostWeaponPrice(const db::Item* item, float rate) {
     return 0;
 }
 
-void ShopBase::VFunc14() {
+void ShopBase::RefreshList() {
     if (mState == 5) {
         MakeSellList();
     }

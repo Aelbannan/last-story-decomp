@@ -16,8 +16,8 @@ namespace chr {
 class ControlCharge : public ControlMoveCursor {
 public:
     ControlCharge(CharaTask* owner, int a, const atn::Vector3* position, int c);  // 0x801A2CEC
-    virtual int VFunc01();  // slot 1, 0x801A34D4
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A3DFC
+    virtual int Execute();  // slot 1, 0x801A34D4
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A3DFC
 
 private:
     bool IsTacViewWind() const;  // inlined, the name is descriptive
@@ -35,13 +35,13 @@ private:
 class ControlChargeAttackBase : public ControlBase {
 public:
     ControlChargeAttackBase(CharaTask* owner, const atn::Vector3& position, float time, int a);  // 0x801A4B00
-    virtual atn::Vector3 VFunc04() const;  // slot 4, 0x801A4DB0
-    virtual int VFunc07();  // slot 7, 0x801A4DDC
-    virtual int VFunc08() const;  // slot 8, 0x801A4DC4
-    virtual int VFunc15() { return VFunc07(); }  // slot 15, 0x801A766C
+    virtual atn::Vector3 GetDirection() const;  // slot 4, 0x801A4DB0
+    virtual int IsHitFrame();  // slot 7, 0x801A4DDC
+    virtual int IsAttackingFrame() const;  // slot 8, 0x801A4DC4
+    virtual int VFunc15() { return IsHitFrame(); }  // slot 15, 0x801A766C
     virtual int VFunc16() { return 0x23; }  // slot 16, 0x801A7664
     virtual atn::Vector3 VFunc17() const { return mGoalPosition; }  // slot 17, 0x801A7650
-    virtual int VFunc19() { return mHitDone; }  // slot 19, 0x801A7648
+    virtual int IsHitDone() { return mHitDone; }  // slot 19, 0x801A7648
 
 protected:
     void Hit(const db::Skill* skill, const atn::Vector3& position, const atn::Vector3& rotation);  // inlined, the name is descriptive
@@ -57,15 +57,15 @@ protected:
 class ControlChargeAttack : public ControlChargeAttackBase {
 public:
     ControlChargeAttack(CharaTask* owner, const atn::Vector3& position, int a);  // 0x801A59F4
-    virtual int VFunc01();  // slot 1, 0x801A5BDC
+    virtual int Execute();  // slot 1, 0x801A5BDC
 };
 
 // Vtable 0x8077F408, sizeof 0x30.
 class ControlHighJumpAttack : public ControlChargeAttackBase {
 public:
     ControlHighJumpAttack(CharaTask* owner, const atn::Vector3& position, int a, float height);  // 0x801A5E90
-    virtual int VFunc01();  // slot 1, 0x801A6364
-    virtual void VFunc05();  // slot 5, 0x801A6734
+    virtual int Execute();  // slot 1, 0x801A6364
+    virtual void Cancel();  // slot 5, 0x801A6734
 
 private:
     float mJumpHeight;  // +0x2C, height of the jump
@@ -75,9 +75,9 @@ private:
 class ControlQuarkSeirenAttack : public ControlChargeAttackBase {
 public:
     ControlQuarkSeirenAttack(CharaTask* owner, const atn::Vector3& position, int a, float height);  // 0x801A6750
-    virtual int VFunc01();  // slot 1, 0x801A6CFC
-    virtual boost::function<void()> VFunc02() const;  // slot 2, 0x801A6F58
-    virtual void VFunc05();  // slot 5, 0x801A6F54
+    virtual int Execute();  // slot 1, 0x801A6CFC
+    virtual boost::function<void()> GetNextFunc() const;  // slot 2, 0x801A6F58
+    virtual void Cancel();  // slot 5, 0x801A6F54
 
 private:
     float mUnk2C;  // +0x2C, last constructor argument
@@ -87,8 +87,8 @@ private:
 class ControlZanTackle : public ControlBase {
 public:
     explicit ControlZanTackle(CharaTask* owner);  // 0x801A72EC
-    virtual int VFunc01();  // slot 1, 0x801A73A4
-    virtual void VFunc05();  // slot 5, 0x801A7644
+    virtual int Execute();  // slot 1, 0x801A73A4
+    virtual void Cancel();  // slot 5, 0x801A7644
 
 private:
     int mHitId;    // +0x08, hit id

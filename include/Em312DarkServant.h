@@ -45,11 +45,11 @@ public:
     virtual void Draw();                                  // slot 3  0x8030E258
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x80310098
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x8030E36C
-    virtual void vfunc61();                               // slot 61 0x8030E6C0
+    virtual void StartIdle();                             // slot 61 0x8030E6C0
     virtual void SetActionMode(int mode);                 // slot 62 0x8030E710
-    virtual void vfunc63();                               // slot 63 0x8030EA28
-    virtual void vfunc64();                               // slot 64 0x8030F564
-    virtual int vfunc65(AttackInfo& info);               // slot 65 0x8030E26C
+    virtual void UpdateActionMode();                      // slot 63 0x8030EA28
+    virtual void UpdateAction();                          // slot 64 0x8030F564
+    virtual int PreDamaged(AttackInfo& info);            // slot 65 0x8030E26C
 
     // Names unknown or descriptive.
     void ReadParameter(const char* text, unsigned int size);  // 0x8030DEB0, name descriptive: reads the settings

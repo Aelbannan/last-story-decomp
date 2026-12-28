@@ -202,7 +202,7 @@ void ModelBase::ReleaseFiles() {
 
 void ModelBase::LoadRequest(const char* name, const char* material) {
     mLoadStep = 1;
-    mLod[0].mHandle.VFunc01(name);
+    mLod[0].mHandle.LoadRequest(name);
     std::string materialName;
     if (material == 0) {
         materialName = name;
@@ -211,7 +211,7 @@ void ModelBase::LoadRequest(const char* name, const char* material) {
         materialName = material;
     }
     if (FileExist(materialName.c_str())) {
-        mMaterialHandle.VFunc01(materialName.c_str());
+        mMaterialHandle.LoadRequest(materialName.c_str());
     }
     unsigned int low = crc32(FileGetLeaf(name).c_str());
     unsigned int high = crc32(FileGetLeaf(name).c_str());
@@ -335,21 +335,21 @@ int ModelBase::IsLoading() {
             }
         }
         case 6:
-            if (VFunc06()) {
+            if (IsLoadingMotion()) {
                 return 1;
             }
             mLoadStep = 8;
-            VFunc07();
+            CreateMotionBuffers();
             break;
     }
     return 0;
 }
 
-int ModelBase::VFunc06() {
+int ModelBase::IsLoadingMotion() {
     return 0;
 }
 
-void ModelBase::VFunc07() {}
+void ModelBase::CreateMotionBuffers() {}
 
 void ModelBase::LoadTexturesOrSkip(int skipTextures) {
     mSkipTextures = skipTextures;
@@ -661,7 +661,7 @@ void ModelBase::DrawRegister() {
     }
 }
 
-void ModelBase::VFunc04(RenderManager* pParam) {
+void ModelBase::Prerender(RenderManager* pParam) {
     if (mLoadStep == 8) {
         UpdateVisible(pParam);
         if (mIsVisible) {
@@ -851,7 +851,7 @@ void ModelBase::AddVisibleNodes(const NodeChunk* node, const Matrix3x4* matrix, 
     }
 }
 
-int ModelBase::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
+int ModelBase::IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
     const Lod* lod = &mLod[mPose.mLodNo];
     Sphere sphere;
     if (mHasShadowLod && mUseShadowLod && RenderManager::instance_->mKind == 3) {
@@ -1753,7 +1753,7 @@ void Model::SetPBoneForce(Vector3& direction, float a, float b, int time) {
     mPBoneForceTime = time;
 }
 
-void Model::VFunc07() {
+void Model::CreateMotionBuffers() {
     if (mLod[0].mChunk != 0) {
         if (IsNotUnk1()) {
             mNodeLastFrames.Create(mLod[0].mChunk->mNodeCount, MEMORY_TAG_11);
@@ -1790,7 +1790,7 @@ int Model::GetMotionNum() const {
     return num;
 }
 
-int Model::VFunc06() {
+int Model::IsLoadingMotion() {
     int loading = 0;
     for (int i = 0; i < GetMotionMax(); i++) {
         if (mMotions[i].IsLoading()) {

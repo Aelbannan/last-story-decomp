@@ -65,8 +65,8 @@ bool LemonBucket::Query() {
     return false;
 }
 
-void LemonBucket::Slot8() {
-    Slot9();
+void LemonBucket::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -100,12 +100,12 @@ void LemonBucket::LoopExecute() {
     atn::Vector3 diff = atn::RenderManager::instance_->mCamera.GetPosition() - mPosition;
     if (diff.GetSquareLength() > mActiveDistance * mActiveDistance) {
         if (mState == 4) {
-            Slot8();
+            Start();
         }
         return;
     }
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mState == 2) {
         ScriptParam param(3);
@@ -170,14 +170,14 @@ void LemonBucket::Draw() {
     }
 }
 
-bool LemonBucket::Slot5() {
+bool LemonBucket::IsLoadingResource() {
     if (mModel.IsLoading() || mModelAfter.IsLoading()) {
         return true;
     }
     return false;
 }
 
-void LemonBucket::Slot6() {
+void LemonBucket::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     unsigned int alphaNum = 0;
     unsigned int visibleNum = 0;
@@ -215,7 +215,7 @@ void LemonBucket::Slot6() {
     mNodeVis.Create(visibleNum, MEMORY_TAG_0, "");
 }
 
-void LemonBucket::Slot7() {
+void LemonBucket::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     unsigned int alphaIdx = 0;
     unsigned int visibleIdx = 0;
@@ -270,17 +270,17 @@ int LemonBucket::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void LemonBucket::Slot26(int state) {
+void LemonBucket::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
 }
 
-bool LemonBucket::Slot22() {
+bool LemonBucket::IsActive() {
     return mState == 1;
 }
 
-bool LemonBucket::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (Slot22()) {
+bool LemonBucket::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+    if (IsActive()) {
         atn::Vector3 diff = mPosition - position;
         if (fabsf(diff.y) < 30.0f) {
             diff.y = 0.0f;
@@ -307,14 +307,14 @@ bool LemonBucket::Slot16(const atn::Vector3& position, const atn::Vector3& direc
     return false;
 }
 
-void LemonBucket::Slot17(CharaTask* chara) {
+void LemonBucket::Operate(CharaTask* chara) {
     if (mState == 1) {
         ScriptParam param(3);
         ScriptTrigger(&param);
     }
 }
 
-void LemonBucket::Slot25(atn::MindowsFolder* folder) {
+void LemonBucket::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* sub = mFolder.CreateFolder(folder, name);

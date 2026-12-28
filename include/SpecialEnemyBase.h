@@ -51,8 +51,8 @@ public:
         unsigned int mUnk10_80 : 1;             // +0x10, unknown
         unsigned int mEnableControlMotion : 1;  //        ControlMotion runs only while it is set
         unsigned int mUnk10_20 : 1;             //        unknown
-        unsigned int mUnk10_10 : 1;             //        vfunc65 returns false
-        unsigned int mNoKnockBack : 1;          //        vfunc65 clears the knock back vector of the attack
+        unsigned int mUnk10_10 : 1;             //        PreDamaged returns false
+        unsigned int mNoKnockBack : 1;          //        PreDamaged clears the knock back vector of the attack
         unsigned int mUnk10_07 : 27;            //        unknown
         int mUnk14;                             // +0x14
     };
@@ -162,12 +162,13 @@ public:
     }
     virtual void Damaged(AttackInfo& info, int a);       // slot 13 0x805A4018
     virtual void DamagedSub(AttackInfo& info) {}         // slot 14 0x804F2C44
-    virtual bool vfunc60();                              // slot 60 0x805A3F5C, new
-    virtual void vfunc61() = 0;                          // slot 61, new
+    // The names of slots 60, 61 and 63 to 65 are descriptive.
+    virtual bool CanFight();                             // slot 60 0x805A3F5C, new
+    virtual void StartIdle() = 0;                        // slot 61, new
     virtual void SetActionMode(int mode) = 0;            // slot 62, new
-    virtual void vfunc63() = 0;                          // slot 63, new
-    virtual void vfunc64() = 0;                          // slot 64, new
-    virtual int vfunc65(AttackInfo& info);              // slot 65 0x805A3FCC, new
+    virtual void UpdateActionMode() = 0;                 // slot 63, new
+    virtual void UpdateAction() = 0;                     // slot 64, new
+    virtual int PreDamaged(AttackInfo& info);           // slot 65 0x805A3FCC, new
     virtual void GetSyncState(SyncState* state);         // slot 66 0x805A4F5C, new
     virtual void SetSyncState(const SyncState* state);   // slot 67 0x805A4F70, new
     virtual void vfunc68(AttackInfo& info);              // slot 68 0x805A4F84, new

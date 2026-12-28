@@ -274,14 +274,14 @@ LastCocoonImago::LastCocoonImago(atn::Task* parent, const gs::NpcSetPoint* point
         }
     }
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mSk023aEfp.LoadRequest("ef_sk023a.efp");
     mGimmick28060 = 0;
     mGimmickPosition = atn::constant::VEC3_ZERO;
     mGimmickRadius = 30.0f;
     mGimmickHitCount = 0;
     mGimmickFallTimer = 0;
-    mCamera.VFunc01("camera/battle/cm000_em206_00.xsca");
+    mCamera.LoadRequest("camera/battle/cm000_em206_00.xsca");
     mUc030Efp.LoadRequest("ef_uc030.efp");
     mUseHateLinePosition = 1;
 }
@@ -382,7 +382,7 @@ void LastCocoonImago::LoopExecute() {
                     ControlAction15();
                     break;
                 case 2:
-                    vfunc57();
+                    ControlDead();
                     break;
                 case 0:
                 default:
@@ -657,7 +657,7 @@ void LastCocoonImago::TurnAndMove(const atn::Vector3& rotation, float power, flo
 }
 
 void LastCocoonImago::ControlMotion() {
-    if (mCtrlMode == 6 && mControl && !mControl->VFunc13()) {
+    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
         return;
     }
     if (mFallenIntoHole) {
@@ -907,7 +907,7 @@ void LastCocoonImago::SetEnableExtraColli(int enable) {
     }
 }
 
-void LastCocoonImago::vfunc57() {
+void LastCocoonImago::ControlDead() {
     if (mGimmick28060->mState == 5 && mGimmick28060->GetCurrentModel() != 0) {
         mGimmick28060->GetCurrentModel()->SetMotionSpeed(0, 1.0f);
         if (mGimmick28060->GetCurrentModel()->GetMotionFrame(0) < 201.0f) {
@@ -1211,8 +1211,8 @@ void LastCocoonImago::ShowTargetMark(int index) {
 
 void LastCocoonImago::BreakTouchedGimmicks() {
     for (GimmickCommon* gimmick = GimmickManager::instance_->GetHead(); gimmick != 0; gimmick = gimmick->mNext) {
-        if (gimmick->mKind == 1 && gimmick->Slot21() != 0) {
-            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
+        if (gimmick->mKind == 1 && gimmick->IsDamageable() != 0) {
+            const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
             if (colli != 0) {
                 bool isHit = false;
                 atn::Sphere sphere = colli->GetShape();
@@ -1238,7 +1238,7 @@ void LastCocoonImago::BreakTouchedGimmicks() {
     }
 }
 
-bool LastCocoonImago::vfunc55() {
+bool LastCocoonImago::IsAboutToAttack() {
     if (mActionMode == 11 && 80.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 105.0f) {
         return true;
     }

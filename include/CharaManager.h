@@ -19,7 +19,7 @@ public:
     virtual bool Query() { return IsChildTaskAllQueried(); }
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void VFunc05();
+    virtual void StartAll();  // name descriptive
 
     void AddChara(T* task);
     void RemoveChara(T* task);

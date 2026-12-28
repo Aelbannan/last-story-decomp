@@ -37,15 +37,15 @@ class HomingBullet : public Bullet {
 public:
     HomingBullet();                                  // 0x80441590
     virtual ~HomingBullet() {}                       // slot 0 0x800F1EE0
-    virtual void vfunc1(int record, int arg1);       // slot 1 0x8044187C
-    virtual void vfunc2();                           // slot 2 0x80441918
+    virtual void End(int record, int arg1);          // slot 1 0x8044187C
+    virtual void Execute();                          // slot 2 0x80441918
     virtual void vfunc3(const atn::Matrix3x4* matrix);  // slot 3 0x80441E54, sets mMatrix
-    virtual void vfunc4();                           // slot 4 0x80441E88
-    virtual int vfunc5(CharaTask* chara, const atn::Vector3& position);  // slot 5 0x80441F24
-    virtual void vfunc6(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction);  // slot 6 0x80442A9C
-    virtual CharaTask* vfunc7();                     // slot 7 0x80442B48, returns the target
-    // Fires the bullet.
-    virtual void vfunc8(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
+    virtual void ClearUsed();                        // slot 4 0x80441E88
+    virtual int HitChara(CharaTask* chara, const atn::Vector3& position);  // slot 5 0x80441F24
+    virtual void Reflect(CharaTask* chara, const atn::Vector3& position, atn::Vector3 direction);  // slot 6 0x80442A9C
+    virtual CharaTask* GetTarget();                  // slot 7 0x80442B48, returns the target
+    // Fires the bullet. The name is descriptive.
+    virtual void Fire(const BulletParam& param, const atn::Vector3& position, const atn::Vector3& direction,
                         CharaTask* owner, const HomingParam& homing, unsigned int flags);  // slot 8 0x80441610
 
     // Sends the bullet on its way again, to another target.

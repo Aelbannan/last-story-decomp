@@ -12,7 +12,7 @@ namespace chr {
 class ControlLookAround : public ControlBase {
 public:
     ControlLookAround(CharaTask* owner, int time);  // 0x801BC288
-    virtual int VFunc01();  // slot 1, 0x801BC3B4
+    virtual int Execute();  // slot 1, 0x801BC3B4
 
 private:
     int mTimer;  // +0x08, timer
@@ -22,7 +22,7 @@ private:
 class ControlLookAroundEgg : public ControlBase {
 public:
     ControlLookAroundEgg(CharaTask* owner, int time);  // 0x801BC410
-    virtual int VFunc01();  // slot 1, 0x801BC4F4
+    virtual int Execute();  // slot 1, 0x801BC4F4
 
 private:
     int mUnk08;  // +0x08

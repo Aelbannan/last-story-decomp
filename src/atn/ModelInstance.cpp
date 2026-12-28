@@ -234,13 +234,14 @@ void ModelInstance::SwapNodeMatrices(ModelBase* pModel) {
     }
 }
 
-int ModelInstance::VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box) {
+int ModelInstance::IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum,
+                                   AABB* box) {
     return 1;
 }
 
 void ModelInstance::VFunc05() {}
 
-void ModelInstance::VFunc04(RenderManager* pParam) {
+void ModelInstance::Prerender(RenderManager* pParam) {
     if (mEntry->mModel.mLoadStep == 8) {
         if (mFlag.mBit7 != 0) {
             if (atn::RenderConfig::instance_->mOcclusionEnabled != 0) {
@@ -250,7 +251,7 @@ void ModelInstance::VFunc04(RenderManager* pParam) {
     }
 }
 
-int ModelInstance::VFunc01() {
+int ModelInstance::GetRenderType() {
     return 1;
 }
 

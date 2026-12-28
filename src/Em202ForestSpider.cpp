@@ -61,7 +61,7 @@ Em202ForestSpider::Em202ForestSpider(atn::Task* parent, const gs::NpcSetPoint* p
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mCaughtCharas.clear();
     mReinforceChara.clear();
     mThreadPoint.clear();
@@ -156,7 +156,7 @@ bool Em202ForestSpider::Query() {
 }
 
 void Em202ForestSpider::LoopExecute() {
-    vfunc60();
+    UpdateTarget();
     if ((mStatus.mCondition & 4) == 4) {
         PlayerTask* player = PlayerManager::instance_->GetPlayerByType(5);
         if (player != 0 && player->IsUnkD()) {
@@ -168,7 +168,7 @@ void Em202ForestSpider::LoopExecute() {
         if (player != 0 && player->mSkill != 0) {
             if (player->mCtrlMode == 6 && player->mCtrlModeSub == 14) {
                 chr::ControlBase* control = player->mControl.get();
-                if (control != 0 && control->VFunc19() != 0 && mUnk1904 != 0) {
+                if (control != 0 && control->IsHitDone() != 0 && mUnk1904 != 0) {
                     mUnk1904 = 0;
                     bool hit = false;
                     for (int i = 0; i < 4; i++) {
@@ -199,7 +199,7 @@ void Em202ForestSpider::LoopExecute() {
                         mCaughtChara = 0;
                         mUnk14E0 = 600;
                         EndAllThreads();
-                        vfunc82();
+                        StartThreadCut();
                     }
                 }
             } else {
@@ -212,55 +212,55 @@ void Em202ForestSpider::LoopExecute() {
     if (mAIData.mUnkC0 == 0 || mTarget == 0) {
         SetControlMode(3);
         mActionMode = 6;
-        vfunc61();
+        UpdateMove();
     } else {
         if (mActionMode == 0) {
             mActionMode = 6;
         }
         switch (mActionMode) {
             case 7:
-                vfunc64();
+                UpdateAttack();
                 break;
             case 8:
-                vfunc65();
+                UpdateTackle();
                 break;
             case 9:
-                vfunc66();
+                UpdateThread();
                 break;
             case 10:
-                vfunc67();
+                UpdatePull();
                 break;
             case 11:
-                vfunc68();
+                UpdateSwallow();
                 break;
             case 12:
-                vfunc69();
+                UpdateThreadCut();
                 break;
             case 16:
-                vfunc70();
+                UpdateTurn();
                 break;
             case 13:
-                vfunc71();
+                UpdateReinforce();
                 break;
             case 14:
-                vfunc72();
+                UpdateMoveReinforce();
                 break;
             case 15:
-                vfunc73();
+                UpdateMoveThread();
                 break;
             case 2:
-                vfunc57();
+                ControlDead();
                 break;
             case 17:
-                vfunc74();
+                UpdateGuardedAction();
                 break;
             case 18:
-                vfunc75();
+                UpdateStop();
                 break;
             default:
-                vfunc63();
+                UpdateIdle();
                 if (mActionMode == 6) {
-                    vfunc62();
+                    SelectAction();
                 }
                 break;
         }
@@ -332,14 +332,14 @@ void Em202ForestSpider::Damaged(AttackInfo& info, int a) {
 
 void Em202ForestSpider::DamagedSub(AttackInfo& info) {
     if (IsUnkI()) {
-        vfunc87();
+        StartDead();
     } else if (info.mSkill != 0 && info.mSkill->mId == 6033) {
-        vfunc89();
+        StartStop();
     }
 }
 
 void Em202ForestSpider::StartGuarded(int a) {
-    vfunc88();
+    StartGuardedAction();
 }
 
 void Em202ForestSpider::UpdateDamageSphere() {
@@ -350,7 +350,7 @@ void Em202ForestSpider::UpdateDamageSphere() {
     }
 }
 
-void Em202ForestSpider::vfunc60() {
+void Em202ForestSpider::UpdateTarget() {
     mAIData.mPrevTarget = mAIData.mTarget;
     switch (mActionMode) {
         case 9:
@@ -397,7 +397,7 @@ void Em202ForestSpider::vfunc60() {
     mAIData.mTarget = mTarget;
 }
 
-void Em202ForestSpider::vfunc61() {
+void Em202ForestSpider::UpdateMove() {
     float distance = 0.0f;
     float rate = 1.5f;
     atn::Vector3 rotation(mRotation);
@@ -427,15 +427,15 @@ void Em202ForestSpider::vfunc61() {
     }
 }
 
-void Em202ForestSpider::vfunc62() {
+void Em202ForestSpider::SelectAction() {
     if (mTarget != 0) {
         if (mReinforceTimer > 0) {
             mReinforceTimer--;
             if (mReinforceTimer == 0) {
                 if (mReinforceCenter != 0) {
-                    vfunc85();
+                    StartMoveReinforce();
                 } else {
-                    vfunc84();
+                    StartReinforce();
                 }
                 return;
             }
@@ -445,30 +445,30 @@ void Em202ForestSpider::vfunc62() {
         if (mActionTimer >= mWaitTime) {
             float distance = (mTarget->mPosition - mPosition).GetLengthXZ();
             if (mUnk14E0 <= 0 && (mStatus.mCondition & 4) != 4) {
-                vfunc86();
+                StartMoveThread();
             } else if (distance <= mAttackDist) {
                 if (mUnk14E4 % 5 == 0) {
-                    vfunc77();
+                    StartAttack();
                 } else {
-                    vfunc78();
+                    StartTackle();
                 }
             }
         }
     }
 }
 
-void Em202ForestSpider::vfunc63() {
+void Em202ForestSpider::UpdateIdle() {
     if (mCtrlMode != 6) {
         if (mCtrlMode == 7) {
             if (mTarget != mPointMove.mTarget) {
-                if (vfunc83(6)) {
+                if (StartTurn(6)) {
                     return;
                 }
                 mActionMode = 6;
                 SetControlMode(3);
             }
         } else {
-            if (vfunc83(6)) {
+            if (StartTurn(6)) {
                 return;
             }
             mActionMode = 6;
@@ -476,10 +476,10 @@ void Em202ForestSpider::vfunc63() {
             MoveToChara(mTarget, -1.0f, 0);
         }
     }
-    vfunc61();
+    UpdateMove();
 }
 
-void Em202ForestSpider::vfunc57() {
+void Em202ForestSpider::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);
@@ -505,24 +505,24 @@ void Em202ForestSpider::vfunc57() {
     }
 }
 
-void Em202ForestSpider::vfunc64() {
+void Em202ForestSpider::UpdateAttack() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        vfunc76();
+        StartIdle();
     } else if (mModel.GetMotionFrame(0) >= 17.0f && mModel.GetMotionFrame(0) <= 22.0f) {
         BattleTask::instance_->Attack(this, db::GetSkill(mAttackID), mHitId, 0.0f, 30, -1);
     }
 }
 
-void Em202ForestSpider::vfunc65() {
+void Em202ForestSpider::UpdateTackle() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        vfunc76();
+        StartIdle();
     }
     if (mModel.GetMotionFrame(0) >= 12.0f && mModel.GetMotionFrame(0) <= 17.0f) {
         BattleTask::instance_->Attack(this, db::GetSkill(mTackleID), mHitId, 0.0f, 30, -1);
     }
 }
 
-void Em202ForestSpider::vfunc66() {
+void Em202ForestSpider::UpdateThread() {
     if (mActionState == 0) {
         atn::Vector3 direction = mThreadTarget->mPosition - mPosition;
         direction.Normalize();
@@ -545,11 +545,11 @@ void Em202ForestSpider::vfunc66() {
             atn::swprintf(text, lbl_8087F1E4->GetText(90), table->mName);
             BattleTask::instance_->AddLogMessage(text);
             GameTask::instance_->SetLocalFlag(110, mCaughtChara->mType == 0 ? 10 : mCaughtChara->mScriptID);
-            vfunc80();
+            StartPull();
         } else {
             mUnk14E0 = 600;
             EndAllThreads();
-            vfunc76();
+            StartIdle();
         }
     } else if (mActionTimer == 15) {
         // The first thread is for the target.
@@ -565,7 +565,7 @@ void Em202ForestSpider::vfunc66() {
                 if (player->IsUnkI()) {
                     HitThread(player, index, isTarget);
                 } else {
-                    StartThread(player, index, isTarget);
+                    CreateThread(player, index, isTarget);
                     atn::eff::nbEffGroup(&mThreads[index], 100);
                     atn::EffectManager::instance_->PlayEx(&mThreads[index].mBs006b01Eff, -1, 5, &mThreads[index].mHeadMatrix,
                                                           0, 0, 1.0f, 0, 0, -1, 1);
@@ -578,7 +578,7 @@ void Em202ForestSpider::vfunc66() {
     }
 }
 
-void Em202ForestSpider::vfunc67() {
+void Em202ForestSpider::UpdatePull() {
     bool caught = false;
     if (mCaughtChara->mCtrlMode == 6) {
         if (mCaughtChara->mCtrlModeSub == 0x74) {
@@ -603,7 +603,7 @@ void Em202ForestSpider::vfunc67() {
                 rotation.y += mTurnStep;
                 mCaughtChara->SetRotation(rotation);
             } else if (distance <= 45.0f) {
-                vfunc81();
+                StartSwallow();
                 return;
             } else {
                 float speed = distance - 40.0f;
@@ -620,11 +620,11 @@ void Em202ForestSpider::vfunc67() {
         mCaughtChara = 0;
         mUnk14E0 = 600;
         EndAllThreads();
-        vfunc82();
+        StartThreadCut();
     }
 }
 
-void Em202ForestSpider::vfunc68() {
+void Em202ForestSpider::UpdateSwallow() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
@@ -636,31 +636,31 @@ void Em202ForestSpider::vfunc68() {
         mCaughtChara->Deactivate();
         mCaughtChara = 0;
         EndAllThreads();
-        vfunc76();
+        StartIdle();
     }
 }
 
-void Em202ForestSpider::vfunc69() {
+void Em202ForestSpider::UpdateThreadCut() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        vfunc76();
+        StartIdle();
     }
 }
 
-void Em202ForestSpider::vfunc70() {
+void Em202ForestSpider::UpdateTurn() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mTarget = mTurnTarget;
         switch (mAfterTurnAction) {
             case 7:
-                vfunc77();
+                StartAttack();
                 break;
             case 8:
-                vfunc78();
+                StartTackle();
                 break;
             case 9:
-                vfunc79();
+                StartThread();
                 break;
             default:
-                vfunc76();
+                StartIdle();
                 break;
         }
     } else if (5.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 16.0f) {
@@ -670,42 +670,42 @@ void Em202ForestSpider::vfunc70() {
     }
 }
 
-void Em202ForestSpider::vfunc71() {
+void Em202ForestSpider::UpdateReinforce() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         ReviveCharas();
-        vfunc76();
+        StartIdle();
     }
 }
 
-void Em202ForestSpider::vfunc72() {
+void Em202ForestSpider::UpdateMoveReinforce() {
     const gs::WarpPoint* point = GameTask::instance_->FindPoint(mReinforceCenter);
     atn::Vector3 difference = mPosition - point->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
         mUnk14F8 = 0;
         mRotation.y = point->mRotationY;
-        vfunc84();
+        StartReinforce();
     } else {
-        vfunc61();
+        UpdateMove();
     }
 }
 
-void Em202ForestSpider::vfunc73() {
+void Em202ForestSpider::UpdateMoveThread() {
     atn::Vector3 difference = mPosition - mGoalPoint->mPosition;
     difference.y = 0.0f;
     if (difference.GetSquareLength() < 100.0f) {
         mUnk14F8 = 0;
-        if (!vfunc83(9)) {
-            vfunc79();
+        if (!StartTurn(9)) {
+            StartThread();
         }
     } else {
-        vfunc61();
+        UpdateMove();
     }
 }
 
-void Em202ForestSpider::vfunc75() {
+void Em202ForestSpider::UpdateStop() {
     if (mActionTimer >= 450) {
-        vfunc76();
+        StartIdle();
     }
 }
 
@@ -715,7 +715,7 @@ void Em202ForestSpider::ResetAction() {
     mHitId = BattleTask::instance_->GetHitId();
 }
 
-void Em202ForestSpider::vfunc76() {
+void Em202ForestSpider::StartIdle() {
     ResetAction();
     mActionMode = 6;
     SetControlMode(3);
@@ -724,7 +724,7 @@ void Em202ForestSpider::vfunc76() {
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
 }
 
-void Em202ForestSpider::vfunc87() {
+void Em202ForestSpider::StartDead() {
     ResetAction();
     ClearConditionEffect();
     fn_80178A6C();
@@ -747,8 +747,8 @@ void Em202ForestSpider::vfunc87() {
     atn::EffectManager::instance_->GroupClear(this, 200, 0);
 }
 
-void Em202ForestSpider::vfunc78() {
-    if (!vfunc83(8)) {
+void Em202ForestSpider::StartTackle() {
+    if (!StartTurn(8)) {
         ResetAction();
         mActionMode = 8;
         mUnk14E4++;
@@ -760,8 +760,8 @@ void Em202ForestSpider::vfunc78() {
     }
 }
 
-void Em202ForestSpider::vfunc77() {
-    if (!vfunc83(7)) {
+void Em202ForestSpider::StartAttack() {
+    if (!StartTurn(7)) {
         ResetAction();
         mActionMode = 7;
         mUnk14E4++;
@@ -773,17 +773,17 @@ void Em202ForestSpider::vfunc77() {
     }
 }
 
-void Em202ForestSpider::vfunc79() {
+void Em202ForestSpider::StartThread() {
     ResetAction();
     mActionMode = 9;
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
     mModel.SetMotion(0, 331, 0.0f, 1, 0, 0.1f, 1);
     mModel.SetMotionSpeed(0, mModel.GetMotionEndFrame(0) / 60.0f);
-    mThreadTarget = vfunc91();
+    mThreadTarget = FindThreadTarget();
 }
 
-CharaTask* Em202ForestSpider::vfunc91() {
+CharaTask* Em202ForestSpider::FindThreadTarget() {
     if (GameTask::instance_ != 0 && GameTask::instance_->mIsDungeonFinished != 0) {
         return mTarget;
     }
@@ -802,7 +802,7 @@ CharaTask* Em202ForestSpider::vfunc91() {
     return target;
 }
 
-void Em202ForestSpider::vfunc80() {
+void Em202ForestSpider::StartPull() {
     ResetAction();
     mActionMode = 10;
     mModel.mActiveSetNum = 1;
@@ -812,7 +812,7 @@ void Em202ForestSpider::vfunc80() {
     mUnk18F0 = mUnk1528;
 }
 
-void Em202ForestSpider::vfunc81() {
+void Em202ForestSpider::StartSwallow() {
     ResetAction();
     mActionMode = 11;
     mModel.mActiveSetNum = 1;
@@ -839,7 +839,7 @@ void Em202ForestSpider::vfunc81() {
     }
 }
 
-void Em202ForestSpider::vfunc82() {
+void Em202ForestSpider::StartThreadCut() {
     ResetAction();
     mActionMode = 12;
     mModel.mActiveSetNum = 1;
@@ -848,7 +848,7 @@ void Em202ForestSpider::vfunc82() {
     mModel.SetMotion(0, 51, 0.0f, 0, 0, 0.1f, 1);
 }
 
-bool Em202ForestSpider::vfunc83(int mode) {
+bool Em202ForestSpider::StartTurn(int mode) {
     if (mTarget == 0) {
         return false;
     }
@@ -874,7 +874,7 @@ bool Em202ForestSpider::vfunc83(int mode) {
     return true;
 }
 
-void Em202ForestSpider::vfunc84() {
+void Em202ForestSpider::StartReinforce() {
     ResetAction();
     mActionMode = 13;
     mModel.mActiveSetNum = 1;
@@ -883,26 +883,26 @@ void Em202ForestSpider::vfunc84() {
     mModel.SetMotionSpeed(0, 1.5f);
 }
 
-void Em202ForestSpider::vfunc85() {
+void Em202ForestSpider::StartMoveReinforce() {
     ResetAction();
     mActionMode = 14;
     mUnk14F8 = 1;
     MoveToWarpPoint(mReinforceCenter, 2);
 }
 
-void Em202ForestSpider::vfunc86() {
+void Em202ForestSpider::StartMoveThread() {
     ResetAction();
     mActionMode = 15;
     mUnk14F8 = 1;
-    mGoalPoint = vfunc90();
+    mGoalPoint = FindThreadPoint();
     if (mGoalPoint != 0) {
         MoveToWarpPoint(mGoalPoint->mId, 2);
-    } else if (!vfunc83(9)) {
-        vfunc79();
+    } else if (!StartTurn(9)) {
+        StartThread();
     }
 }
 
-void Em202ForestSpider::vfunc89() {
+void Em202ForestSpider::StartStop() {
     ResetAction();
     mActionMode = 18;
     SetControlMode(3);
@@ -915,13 +915,13 @@ void Em202ForestSpider::vfunc89() {
     BattleTask::Order()->PopupCondition(GetCapsuleCenter(), 0x80);
 }
 
-void Em202ForestSpider::vfunc74() {
+void Em202ForestSpider::UpdateGuardedAction() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
-        vfunc76();
+        StartIdle();
     }
 }
 
-void Em202ForestSpider::vfunc88() {
+void Em202ForestSpider::StartGuardedAction() {
     ResetAction();
     mActionMode = 17;
     SetControlMode(6);
@@ -1029,7 +1029,7 @@ void Em202ForestSpider::GetPlayersCenter(atn::Vector3& result) {
     result *= scale;
 }
 
-const gs::WarpPoint* Em202ForestSpider::vfunc90() {
+const gs::WarpPoint* Em202ForestSpider::FindThreadPoint() {
     // Looks for the farthest point.
     atn::Vector3 center;
     GetPlayersCenter(center);
@@ -1055,7 +1055,7 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
     return 1;
 }
 
-void Em202ForestSpider::StartThread(CharaTask* chara, int index, int isTarget) {
+void Em202ForestSpider::CreateThread(CharaTask* chara, int index, int isTarget) {
     Thread* thread = &mThreads[index];
     thread->mActive = 1;
     thread->mIsTarget = isTarget;
@@ -1085,7 +1085,7 @@ void Em202ForestSpider::StartThread(CharaTask* chara, int index, int isTarget) {
 }
 
 void Em202ForestSpider::HitThread(CharaTask* player, int index, int isTarget) {
-    StartThread(player, index, isTarget);
+    CreateThread(player, index, isTarget);
     mThreads[index].mHeadMatrix.SetTranslation(player->GetModel()->GetNodeMatrix("waist")->GetTranslation());
     mThreads[index].mHit = 1;
     mThreads[index].mChara->StartThreadCatch(this, mThreads[index].mIsTarget);
@@ -1176,8 +1176,8 @@ void Em202ForestSpider::fn_80279280() {
                         float rate = -line.Dot(a - position) / squareLength;
                         if (0.0f < rate && rate < 1.0f) {
                             atn::Vector3 nearest = a + line * rate;
-                            float radius = gimmick->Slot20();
-                            if ((nearest - position).GetLength() < radius && gimmick->Slot21()) {
+                            float radius = gimmick->GetRadius();
+                            if ((nearest - position).GetLength() < radius && gimmick->IsDamageable()) {
                                 gmk::ScriptParam param;
                                 param.mState = 4;
                                 gimmick->ScriptTrigger(&param);

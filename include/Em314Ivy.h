@@ -28,12 +28,12 @@ public:
     virtual void Draw();                                  // slot 3  0x80311090
     virtual void SetMindows(atn::MindowsFolder* folder);  // slot 10 0x8031348C
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x803111AC
-    virtual bool vfunc60();                               // slot 60 0x803130DC
-    virtual void vfunc61();                               // slot 61 0x8031131C
+    virtual bool CanFight();                              // slot 60 0x803130DC
+    virtual void StartIdle();                             // slot 61 0x8031131C
     virtual void SetActionMode(int mode);                 // slot 62 0x80311364
-    virtual void vfunc63();                               // slot 63 0x80311BB8
-    virtual void vfunc64();                               // slot 64 0x803123D0
-    virtual int vfunc65(AttackInfo& info);               // slot 65 0x80311130
+    virtual void UpdateActionMode();                      // slot 63 0x80311BB8
+    virtual void UpdateAction();                          // slot 64 0x803123D0
+    virtual int PreDamaged(AttackInfo& info);            // slot 65 0x80311130
 
     void ReadParameter(const char* data, unsigned int size);  // 0x80310C64, name descriptive: reads the parameter file
     void FindHiddenTarget();                                // 0x80312EF8, name descriptive: finds the nearest player while it hides

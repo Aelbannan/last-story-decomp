@@ -13,7 +13,7 @@ ControlDetect::ControlDetect(CharaTask* owner, int time) : ControlBase(owner), m
     }
 }
 
-int ControlDetect::VFunc01() {
+int ControlDetect::Execute() {
     float a = 0.0f;
     atn::Vector3 rotation(mOwner->mRotation);
     float b = 1.0f;
@@ -41,7 +41,7 @@ ControlDetectHateAtt::ControlDetectHateAtt(CharaTask* owner) : ControlBase(owner
     }
 }
 
-int ControlDetectHateAtt::VFunc01() {
+int ControlDetectHateAtt::Execute() {
     float a = 0.0f;
     atn::Vector3 rotation;
     rotation = mOwner->mRotation;
@@ -69,7 +69,7 @@ int ControlDetectHateAtt::VFunc01() {
     return 0;
 }
 
-bool ControlDetect::VFunc13() {
+bool ControlDetect::EnableControlMotion() {
     return true;
 }
 

@@ -19,7 +19,7 @@ ControlAppear::ControlAppear(CharaTask* owner, const atn::Vector3& position, con
     mPrevColliEnd = mOwner->mColliCapsule.GetEnd();
 }
 
-int ControlAppear::VFunc01() {
+int ControlAppear::Execute() {
     float a = 0.0f;
     float b = 1.0f;
     atn::Vector3 rotation(mOwner->mRotation);
@@ -38,7 +38,7 @@ int ControlAppear::VFunc01() {
     return 0;
 }
 
-void ControlAppear::VFunc14() {
+void ControlAppear::UpdateMotionCallback() {
     atn::Model& model = mOwner->mModel;
     float rate = model.GetMotionFrame(0) / model.GetMotionEndFrame(0);
     atn::MotionBuffer& buffer = model.GetMotionBuffers()[mOwner->GetReferenceNodeNo()];
@@ -46,7 +46,7 @@ void ControlAppear::VFunc14() {
     buffer.mTranslation.Set(0.0f, 0.0f, 0.0f);
 }
 
-boost::function<void()> ControlAppear::VFunc02() const {
+boost::function<void()> ControlAppear::GetNextFunc() const {
     atn::Vector3 start(mOwner->mPosition);
     atn::Vector3 end(start);
     start.y += 3.0f;
@@ -58,7 +58,7 @@ boost::function<void()> ControlAppear::VFunc02() const {
     }
 }
 
-void ControlAppear::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlAppear::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
 
 ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x24;
@@ -70,7 +70,7 @@ ControlAppearEnd::ControlAppearEnd(CharaTask* owner, int motionNo, float frame) 
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlAppearEnd::VFunc01() {
+int ControlAppearEnd::Execute() {
     float a = 0.0f;
     float b = 1.0f;
     atn::Vector3 rotation(mOwner->mRotation);
@@ -82,7 +82,7 @@ int ControlAppearEnd::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlAppearEnd::VFunc02() const {
+boost::function<void()> ControlAppearEnd::GetNextFunc() const {
     return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
 }
 
@@ -95,7 +95,7 @@ ControlAppearSkelton::ControlAppearSkelton(CharaTask* owner, const atn::Vector3&
     mOwner->mSkillPlace.mStart = position;
 }
 
-int ControlAppearSkelton::VFunc01() {
+int ControlAppearSkelton::Execute() {
     if (mStep == 0) {
         if (mTimer <= 0) {
             mOwner->SetVisible(1);
@@ -116,7 +116,7 @@ int ControlAppearSkelton::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlAppearSkelton::VFunc02() const {
+boost::function<void()> ControlAppearSkelton::GetNextFunc() const {
     if (mOwner != 0) {
         mOwner->SetVisible(1);
         mOwner->mColliCapsule.SetFlags(1);
@@ -124,7 +124,7 @@ boost::function<void()> ControlAppearSkelton::VFunc02() const {
     return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
 }
 
-void ControlAppearSkelton::VFunc05() {
+void ControlAppearSkelton::Cancel() {
     if (mOwner != 0) {
         mOwner->SetVisible(1);
         mOwner->mColliCapsule.SetFlags(1);
@@ -140,7 +140,7 @@ ControlAppearCoffin::ControlAppearCoffin(CharaTask* owner, const atn::Vector3& p
     mOwner->mSkillPlace.mStart = position;
 }
 
-int ControlAppearCoffin::VFunc01() {
+int ControlAppearCoffin::Execute() {
     if (mTimer <= 0) {
         mOwner->mColliCapsule.SetFlags(1);
         mOwner->SetVisible(1);

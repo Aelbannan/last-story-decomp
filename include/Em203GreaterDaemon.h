@@ -43,7 +43,7 @@ public:
         atn::Vector3 mDirection;       // +0x00, direction
         atn::Matrix3x4 mTargetMatrix;  // +0x0C, at the character
         atn::Matrix3x4 mLineMatrix;    // +0x3C, at the head, scaled to the length
-        int mIsAttackLine;             // +0x6C, vfunc55 was true in the last frame
+        int mIsAttackLine;             // +0x6C, IsAboutToAttack was true in the last frame
         CharaTask* mChara;             // +0x70, the character
     };
 
@@ -57,17 +57,18 @@ public:
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x80289C98
     virtual void InitDamageSphere();                      // slot 18 0x8028A024
     virtual void UpdateDamageSphere();                    // slot 19 0x8028A5D4
-    virtual atn::Vector3 vfunc20();                       // slot 20 0x80291440
+    virtual atn::Vector3 GetPopupDefaultPos();            // slot 20 0x80291440
     virtual atn::Vector3 GetTargetPosition(int kind) const;  // slot 23 0x8028A97C
     virtual float GetConditionEffScale() const { return 5.0f; }  // slot 34 0x80293730
-    virtual atn::Vector3 vfunc48() { return mModel.GetNodeMatrix("neck")->GetTranslation(); }  // slot 48 0x802936B4
+    // slot 48 0x802936B4
+    virtual atn::Vector3 GetTacViewPosition() const { return mModel.GetNodeMatrix("neck")->GetTranslation(); }
     virtual void GetMeteorShootPositions(atn::Vector3* positions, const atn::Vector3& shootDirection) const;  // slot 49 0x80293368
     virtual atn::Vector3 GetMeteorCameraTargetOffset(float rotationY) const;  // slot 50 0x8029350C
     virtual float GetMeteorCameraAddScale() const { return -6.0f; }  // slot 51 0x802936AC
     virtual atn::Vector3 GetKagenuiTargetPosition(const CharaTask* attacker) const;  // slot 52 0x8029358C
     virtual float GetKagenuiCameraAddScale() const { return 0.4f; }  // slot 53 0x802936A4
     virtual float GetKagenuiTargetRotate(const atn::Vector3& direction) const;  // slot 54 0x80293694
-    virtual bool vfunc55();                               // slot 55 0x80289F98
+    virtual bool IsAboutToAttack();                       // slot 55 0x80289F98
 
     void SetMindows();  // removed by the linker, see the source
 

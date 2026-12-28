@@ -140,7 +140,7 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(NewCampTask* parent)
     }
 
     mFolderName = "map_board";
-    mMapParamFile.VFunc01("database/camp/mapSelect/map_param.csv");
+    mMapParamFile.LoadRequest("database/camp/mapSelect/map_param.csv");
     mBackNum = 6;
     if (mBackNum > 0) {
         mBackParts.reset(new (MEMORY_TAG_1, "", "", 0) LayoutPart[mBackNum]);
@@ -174,7 +174,7 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(NewCampTask* parent)
     mMapName->SetTaskPause(1);
     mMapNameLength = 0.0f;
 
-    mXsca.VFunc01("camera/ui/map_board_camera.xsca");
+    mXsca.LoadRequest("camera/ui/map_board_camera.xsca");
     mMenuMapEfp.LoadRequest("menu_map00.efp");
     mUnk47E8.LoadRequest("be010_004.efp");
     mUnk47F4.LoadRequest("be010_009.eff");
@@ -191,7 +191,7 @@ NewCampPartsMapSelect::~NewCampPartsMapSelect() {
     mOpenFlags.clear();
 }
 
-void NewCampPartsMapSelect::VFunc14(atn::MindowsFolder* parent) {
+void NewCampPartsMapSelect::SetMindows(atn::MindowsFolder* parent) {
     atn::MindowsFolder* folder = parent->AddFolder(mFolderName.c_str());
     folder->AddVector3("ZoomOffset", &mZoomOffset, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
     folder->AddVector3("ZoomOffset2", &mZoomOffset2, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
@@ -219,7 +219,7 @@ void NewCampPartsMapSelect::VFunc14(atn::MindowsFolder* parent) {
     folder->AddVector3("BasePos", &mBasePos, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
 }
 
-int NewCampPartsMapSelect::VFunc17() {
+int NewCampPartsMapSelect::IsLoading() {
     if (mMapParamFile.IsLoading()) {
         return 1;
     }
@@ -275,7 +275,7 @@ int NewCampPartsMapSelect::VFunc17() {
     return mUnk47F4.IsLoading() != 0;
 }
 
-void NewCampPartsMapSelect::VFunc05(MapTask* map) {
+void NewCampPartsMapSelect::SetMap(MapTask* map) {
     PlaceParts(map, mBackParts.get(), sBackNames, mBackNum, sLocatorSetName);
     PlaceParts(map, mParts.get(), mPartNames, mPartNum, sLocatorSetName);
     mCursor = 0;
@@ -293,7 +293,7 @@ void NewCampPartsMapSelect::VFunc05(MapTask* map) {
     StartLayoutAnime(mGoAnime, 0, 0.0f, 1, 1.0f);
     StartLayoutAnime(mMapName, 1, 0.0f, 0, 1.0f);
     DeleteNames();
-    VFunc13(0);
+    SetLayoutVisible(0);
 }
 
 
@@ -317,7 +317,7 @@ void NewCampPartsMapSelect::LoopExecute() {
     if (IsWaiting()) {
         return;
     }
-    VFunc06();
+    SetupLayouts();
 
     int isOpen = 0;
     if (mCampTask->mCameraFrame >= 30.0f && mCampTask->mCurrentParts == this) {
@@ -484,8 +484,8 @@ void NewCampPartsMapSelect::Draw() {
             if (part->mLocator != 0) {
                 part->mLocator->mUnk88_31 = 0;
                 SetPartScale(part, 0.0f);
-                VFunc19(part, "reference");
-                VFunc21(part);
+                PlacePart(part, "reference");
+                UpdatePartScale(part);
             }
         }
         for (int i = 0; i < mBackNum; i++) {
@@ -496,8 +496,8 @@ void NewCampPartsMapSelect::Draw() {
             if (part->mLocator != 0) {
                 part->mLocator->mUnk88_31 = 0;
                 SetPartScale(part, 0.0f);
-                VFunc19(part, "reference");
-                VFunc21(part);
+                PlacePart(part, "reference");
+                UpdatePartScale(part);
             }
         }
         return;
@@ -522,7 +522,7 @@ void NewCampPartsMapSelect::Draw() {
         if (part->mAnime != 0) {
             part->mAnime->SetVisible(1);
         }
-        VFunc22(part, 0, 7, 0.0f);
+        UpdatePartMotion(part, 0, 7, 0.0f);
 
         atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
         atn::Vector3 position = matrix.GetTranslation();
@@ -530,8 +530,8 @@ void NewCampPartsMapSelect::Draw() {
         matrix.SetTranslation(position);
         part->GetInstance()->SetMatrix(matrix);
         SetPartScale(&mParts[i], mMapParams[i].mScale);
-        VFunc19(part, "reference");
-        VFunc21(part);
+        PlacePart(part, "reference");
+        UpdatePartScale(part);
         if (part->mAnime != 0 && part->mAnime->GetModel() != 0) {
             part->mAnime->GetModel()->SetVariableInt("blend0002", 0);
             part->mAnime->GetModel()->SetVariableFloat("icon", 0.0f);
@@ -543,8 +543,8 @@ void NewCampPartsMapSelect::Draw() {
             param.mBattlePart->mAnimeInstance->SetVisible(1);
             param.mBattlePart->mAnimeInstance->GetModel()->SetVariableFloat("wRate", 1.18f);
             param.mBattlePart->mAnimeInstance->GetModel()->SetVariableFloat("hRate", 1.28f);
-            VFunc19(param.mBattlePart, "reference");
-            VFunc21(param.mBattlePart);
+            PlacePart(param.mBattlePart, "reference");
+            UpdatePartScale(param.mBattlePart);
             if (mSelectedPlaceId == param.mId && mMapSelectState == STATE_NORMAL) {
                 if (mBattleAnime != 0 && mBattleAnime->GetModel() != 0) {
                     mBattleAnime->SetVisible(1);
@@ -568,8 +568,8 @@ void NewCampPartsMapSelect::Draw() {
             param.mGoPart->mAnimeInstance->SetVisible(1);
             param.mGoPart->mAnimeInstance->GetModel()->SetVariableFloat("wRate", 1.18f);
             param.mGoPart->mAnimeInstance->GetModel()->SetVariableFloat("hRate", 1.28f);
-            VFunc19(param.mGoPart, "reference");
-            VFunc21(param.mGoPart);
+            PlacePart(param.mGoPart, "reference");
+            UpdatePartScale(param.mGoPart);
             if (mSelectedPlaceId == param.mId && mMapSelectState == STATE_NORMAL) {
                 if (mGoAnime != 0 && mGoAnime->GetModel() != 0) {
                     mGoAnime->SetVisible(1);
@@ -586,8 +586,8 @@ void NewCampPartsMapSelect::Draw() {
             param.mCursorPart->mAnimeInstance->GetModel()->SetTimer(0.0f);
             param.mCursorPart->mAnimeInstance->GetModel()->SetVariableFloat("wRate", 1.18f);
             param.mCursorPart->mAnimeInstance->GetModel()->SetVariableFloat("hRate", 1.28f);
-            VFunc19(param.mCursorPart, "reference");
-            VFunc21(param.mCursorPart);
+            PlacePart(param.mCursorPart, "reference");
+            UpdatePartScale(param.mCursorPart);
         }
     }
 
@@ -601,14 +601,14 @@ void NewCampPartsMapSelect::Draw() {
             } else {
                 part->mLocator->mUnk88_31 = 0;
             }
-            VFunc22(part, 0, 7, 0.0f);
+            UpdatePartMotion(part, 0, 7, 0.0f);
             atn::Matrix3x4 matrix(part->GetInstance()->mMtx);
             atn::Vector3 position = matrix.GetTranslation();
             position += atn::Lerp(mBackMoves[i].mOffset, atn::constant::VEC3_ZERO, mOpenRate);
             matrix.SetTranslation(position);
             part->GetInstance()->SetMatrix(matrix);
-            VFunc19(part, "reference");
-            VFunc21(part);
+            PlacePart(part, "reference");
+            UpdatePartScale(part);
         }
     }
 
@@ -663,7 +663,7 @@ void NewCampPartsMapSelect::Draw() {
     }
 }
 
-void NewCampPartsMapSelect::VFunc06() {
+void NewCampPartsMapSelect::SetupLayouts() {
     if (!mNeedsSetup) {
         return;
     }
@@ -680,9 +680,9 @@ void NewCampPartsMapSelect::VFunc06() {
         }
     }
     if (mCampTask->mCurrentParts != this) {
-        VFunc13(0);
+        SetLayoutVisible(0);
     }
-    VFunc16();
+    ResetFrameOn();
     mNeedsSetup = false;
     mMapSelectState = STATE_OPEN;
     mLastMapSelectState = STATE_OPEN;
@@ -702,13 +702,13 @@ void NewCampPartsMapSelect::VFunc06() {
     ResetBack(1);
 }
 
-void NewCampPartsMapSelect::VFunc07() {
+void NewCampPartsMapSelect::Open() {
     mPlaceStep = 1;
     mUnk19B4 = 0;
     ResetBack(1);
     atn::EffectManager::instance_->GroupClear(this, 1, 0);
     DeleteSelectMember();
-    VFunc13(0);
+    SetLayoutVisible(0);
     mNeedsSetup = true;
     mUnkD6 = false;
     mUnkD7 = false;
@@ -722,7 +722,7 @@ void NewCampPartsMapSelect::VFunc07() {
     }
 }
 
-void NewCampPartsMapSelect::VFunc08() {
+void NewCampPartsMapSelect::Close() {
     mMapSelectState = STATE_OPEN;
     mLastMapSelectState = STATE_OPEN;
     DeleteSelectMember();
@@ -792,7 +792,7 @@ inline void NewCampPartsMapSelect::UpdateConfirm() {
     }
 }
 
-void NewCampPartsMapSelect::VFunc09() {
+void NewCampPartsMapSelect::ExecutePage() {
     if (IsWaiting()) {
         return;
     }
@@ -941,7 +941,7 @@ void NewCampPartsMapSelect::UpdateNormal() {
     }
 }
 
-void NewCampPartsMapSelect::VFunc10() {
+void NewCampPartsMapSelect::EnterPage() {
     SetCursor(mStartPlaceId);
     mUnkD5 = false;
     mMapSelectState = STATE_OPEN;
@@ -1389,7 +1389,7 @@ void NewCampPartsMapSelect::StartWayEffects(int board) {
     }
 }
 
-void NewCampPartsMapSelect::VFunc15() {
+void NewCampPartsMapSelect::ResetMaterialSet() {
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].GetModel() != 0) {
             mCampTask->fn_80530D8C(0, mParts[i].GetModel());
@@ -1397,7 +1397,7 @@ void NewCampPartsMapSelect::VFunc15() {
     }
 }
 
-void NewCampPartsMapSelect::VFunc16() {
+void NewCampPartsMapSelect::ResetFrameOn() {
     float frameOn = 0.0f;
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].mAnime != 0 && mParts[i].mAnime->GetModel() != 0) {

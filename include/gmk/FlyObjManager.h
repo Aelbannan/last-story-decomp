@@ -49,9 +49,9 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Slot6();
+    virtual void ParseFile();
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual int Slot15(GimmickDamageParam* param);
+    virtual int Damaged(GimmickDamageParam* param);
 
     static FlyObjManager* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x80427EB4
 

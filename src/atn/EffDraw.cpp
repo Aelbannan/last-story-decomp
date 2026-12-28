@@ -224,7 +224,7 @@ void DrawModelsAndStrips() {
                     model->ClearAttribute(ModelBase::ATTRIBUTE_1000);
                 }
                 model->mScene = item->mScene;
-                model->VFunc04(RenderManager::instance_);
+                model->Prerender(RenderManager::instance_);
                 model->Render(RenderManager::instance_);
             }
         }

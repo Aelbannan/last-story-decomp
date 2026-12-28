@@ -15,7 +15,7 @@ struct VertexArray;
 
 class LH_Model : public LoadHandle {
 public:
-    virtual void VFunc01(const char* name);
+    virtual void LoadRequest(const char* name);
 
     ModelChunk* fn_80475DF8() const;  // 0x80475DF8
     // Members of LoadModel, null if there is no file. The names are unknown.

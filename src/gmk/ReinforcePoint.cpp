@@ -34,7 +34,7 @@ bool ReinforcePoint::Query() {
     return false;
 }
 
-void ReinforcePoint::Slot8() {
+void ReinforcePoint::Start() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     switch (mPoint->mIntParams[0]) {
@@ -52,7 +52,7 @@ void ReinforcePoint::Slot8() {
 }
 
 void ReinforcePoint::LoopExecute() {
-    if (mChara == 0 || mChara->mRemote || !Slot22()) {
+    if (mChara == 0 || mChara->mRemote || !IsActive()) {
         if (mChara != 0 && mChara->CheckFlag(0x80000)) {
             mChara->mUnk54C &= ~0x80000;
         }
@@ -194,11 +194,11 @@ int ReinforcePoint::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool ReinforcePoint::Slot22() {
+bool ReinforcePoint::IsActive() {
     return mState >= 2 && mPoint->mUnk7C != 0;
 }
 
-int ReinforcePoint::Slot23(int kind) {
+int ReinforcePoint::GetInfo(int kind) {
     switch (kind) {
         case 0:
             return mDeadCount;

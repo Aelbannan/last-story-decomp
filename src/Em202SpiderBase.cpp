@@ -141,7 +141,7 @@ Em202SpiderBase::Em202SpiderBase(atn::Task* parent, const gs::NpcSetPoint* point
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mMoveSpeed = 0.5f;
     mTackle = db::GetSkill(1016);
     mNeedle = db::GetSkill(1015);
@@ -239,7 +239,7 @@ void Em202SpiderBase::LoopExecute() {
     if (mAIData.mUnkC0 == 0 || mTarget == 0) {
         SetControlMode(3);
         if (mActionMode == 2) {
-            vfunc57();
+            ControlDead();
         } else {
             UpdateMove();
         }
@@ -264,7 +264,7 @@ void Em202SpiderBase::LoopExecute() {
                 UpdateNeedle();
                 break;
             case 2:
-                vfunc57();
+                ControlDead();
                 break;
             case 9:
                 UpdateTurn();
@@ -659,7 +659,7 @@ void Em202SpiderBase::UpdateEscape() {
     }
 }
 
-void Em202SpiderBase::vfunc57() {
+void Em202SpiderBase::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);

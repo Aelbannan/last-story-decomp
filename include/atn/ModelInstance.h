@@ -98,10 +98,10 @@ public:
     }
 
     virtual ~ModelInstance();
-    virtual int VFunc01();
+    virtual int GetRenderType();
     virtual void Render(RenderManager* pParam);
-    virtual int VFunc03(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
-    virtual void VFunc04(RenderManager* pParam);
+    virtual int IsShadowVisible(const Matrix3x4* matrix, const Vector3* position, const Frustum* frustum, AABB* box);
+    virtual void Prerender(RenderManager* pParam);
     virtual void VFunc05();
 
     ModelInstanceEntry* mEntry;  // +0x04

@@ -33,14 +33,15 @@ public:
 
     Video() : mLayout(0), mState(0), mLoop(0), mDepth(0.0f), mPosition(0.0f, 0.0f), mEnded(0) {}
 
-    virtual void VFunc06() = 0;                         // opens the movie
-    virtual void VFunc07() = 0;                         // closes it
-    virtual void VFunc08() = 0;                         // queues it for drawing
-    virtual float VFunc09() = 0;                        // frames per second
-    virtual int VFunc10() = 0;                          // current frame
-    virtual int VFunc11() = 0;                          // number of frames
-    virtual int VFunc12() = 0;                          // volume
-    virtual void VFunc13(int frame, float volume) = 0;  // sets the volume over that many frames
+    // The names of the slots are descriptive.
+    virtual void Open() = 0;                            // opens the movie
+    virtual void Close() = 0;                           // closes it
+    virtual void DrawRegister() = 0;                    // queues it for drawing
+    virtual float GetFrameRate() = 0;                   // frames per second
+    virtual int GetFrame() = 0;                         // current frame
+    virtual int GetFrameNum() = 0;                      // number of frames
+    virtual int GetVolume() = 0;                        // volume
+    virtual void SetVolume(int frame, float volume) = 0;  // sets the volume over that many frames
 
     int mLayout;        // +0x04: Layout
     int mState;         // +0x08: State

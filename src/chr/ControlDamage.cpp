@@ -76,7 +76,7 @@ ControlDamage::ControlDamage(CharaTask* owner, const atn::Vector3& direction, in
     }
 }
 
-int ControlDamage::VFunc01() {
+int ControlDamage::Execute() {
     float step = atn::RenderConfig::instance_->mFrameSpeed;
     mTimer = mTimer - step;
     atn::Model& model = mOwner->mModel;
@@ -108,7 +108,7 @@ ControlGuard::ControlGuard(CharaTask* owner, const atn::Vector3& direction, Char
     mTimer = 2.0f * model.GetMotionEndFrame(0);
 }
 
-int ControlGuard::VFunc01() {
+int ControlGuard::Execute() {
     float step = atn::RenderConfig::instance_->mFrameSpeed;
     mTimer = mTimer - step;
     atn::Model& model = mOwner->mModel;
@@ -138,7 +138,7 @@ ControlAvoid::ControlAvoid(CharaTask* owner, const atn::Vector3& direction) : Co
     }
 }
 
-int ControlAvoid::VFunc01() {
+int ControlAvoid::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0) && mOwner->mVelocity.y > -0.01f) {
         result = 1;
@@ -222,7 +222,7 @@ ControlKnockdown::ControlKnockdown(CharaTask* owner, const atn::Vector3& directi
     }
 }
 
-int ControlKnockdown::VFunc01() {
+int ControlKnockdown::Execute() {
     int result = 0;
     atn::Model& model = mOwner->mModel;
     if (IsEnd()) {
@@ -246,7 +246,7 @@ int ControlKnockdown::VFunc01() {
                                                           mOwner->GetColliMask() | 0x80000000, 0, 0)) {
                 if ((entry.mOwner->GetFlags() & 8) == 8 && mHitGimmick != 0) {
                     GimmickCommon* gimmick = static_cast<GimmickCommon*>(entry.mOwner->GetOwner());
-                    if (gimmick->mKind == 1 && gimmick->Slot21() != 0) {
+                    if (gimmick->mKind == 1 && gimmick->IsDamageable() != 0) {
                         gmk::ScriptParam param;
                         param.mState = 4;
                         gimmick->ScriptTrigger(&param);
@@ -364,14 +364,14 @@ int ControlKnockdown::IsEnd() const {
     return 0;
 }
 
-boost::function<void()> ControlKnockdown::VFunc02() const {
+boost::function<void()> ControlKnockdown::GetNextFunc() const {
     if (mNextFunction) {
         return mNextFunction;
     }
     return boost::bind(&CharaTask::StartGetUp, mOwner);
 }
 
-void ControlKnockdown::VFunc05() {
+void ControlKnockdown::Cancel() {
     if (mOwner->IsUnkD()) {
         mOwner->mColliCapsule.SetFlags(1);
     }
@@ -395,7 +395,7 @@ ControlGetUp::ControlGetUp(CharaTask* owner) : ControlBase(owner) {
     mOwner->fn_80198514(atn::Vector3(0.0f, 0.0f, 0.0f));
 }
 
-int ControlGetUp::VFunc01() {
+int ControlGetUp::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) >= mOwner->mModel.GetMotionEndFrame(0)) {
         result = 1;
@@ -412,7 +412,7 @@ ControlRevival::ControlRevival(CharaTask* owner, int time) : ControlBase(owner),
     mOwner->mModel.SetMotionSpeed(0, 0.0f);
 }
 
-int ControlRevival::VFunc01() {
+int ControlRevival::Execute() {
     int result = 0;
     if (--mTimer < 0) {
         mOwner->mColliCapsule.SetFlags(1);
@@ -422,7 +422,7 @@ int ControlRevival::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlRevival::VFunc02() const {
+boost::function<void()> ControlRevival::GetNextFunc() const {
     if (mOwner->mType != 0 && mOwner->mPrevCtrlMode != 7) {
         return DoubleFunction(boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false),
                               boost::bind(&CharaTask::StartGetUp, mOwner));
@@ -430,9 +430,9 @@ boost::function<void()> ControlRevival::VFunc02() const {
     return boost::bind(&CharaTask::StartGetUp, mOwner);
 }
 
-void ControlRevival::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlRevival::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
 
-void ControlRevival::VFunc14() {
+void ControlRevival::UpdateMotionCallback() {
     mOwner->mModel.mMotionBuffers[mOwner->mReferenceNodeNo].mTranslation.Set(0.0f, 0.0f, 0.0f);
 }
 
@@ -446,7 +446,7 @@ ControlRevivalSkelton::ControlRevivalSkelton(CharaTask* owner, int time) : Contr
     model.SetMotionSpeed(0, -1.0f);
 }
 
-int ControlRevivalSkelton::VFunc01() {
+int ControlRevivalSkelton::Execute() {
     int result = 0;
     if (mOwner->mModel.GetMotionFrame(0) <= 0.0f) {
         mOwner->mColliCapsule.SetFlags(1);
@@ -456,11 +456,11 @@ int ControlRevivalSkelton::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlRevivalSkelton::VFunc02() const {
+boost::function<void()> ControlRevivalSkelton::GetNextFunc() const {
     return boost::bind(&CharaTask::fn_8016EB48, mOwner, false, false, false);
 }
 
-void ControlRevivalSkelton::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlRevivalSkelton::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
 
 ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotation) : ControlBase(owner) {
     mOwner->mCtrlModeSub = 0x3B;
@@ -487,7 +487,7 @@ ControlFallDead::ControlFallDead(CharaTask* owner, const atn::Vector3& newRotati
     }
 }
 
-int ControlFallDead::VFunc01() {
+int ControlFallDead::Execute() {
     int landed = 0;
     atn::Model& model = mOwner->mModel;
     if (mStep != 2) {
@@ -568,7 +568,7 @@ ControlGuarded::ControlGuarded(CharaTask* owner, int a) : ControlBase(owner), mU
     }
 }
 
-int ControlGuarded::VFunc01() {
+int ControlGuarded::Execute() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     if (model.GetMotionFrame(0) >= model.GetMotionEndFrame(0)) {
@@ -627,7 +627,7 @@ ControlDamageLastOne::ControlDamageLastOne(CharaTask* owner, const atn::Vector3&
     }
 }
 
-int ControlDamageLastOne::VFunc01() {
+int ControlDamageLastOne::Execute() {
     atn::Model& model = *mOwner->GetModel();
     if (IsEnd()) {
         return 1;
@@ -669,7 +669,7 @@ int ControlDamageLastOne::IsEnd() const {
     return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
 
-boost::function<void()> ControlDamageLastOne::VFunc02() const {
+boost::function<void()> ControlDamageLastOne::GetNextFunc() const {
     return boost::bind(&CharaTask::StartGetUp, mOwner);
 }
 

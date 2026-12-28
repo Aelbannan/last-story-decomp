@@ -33,14 +33,14 @@ AttractHatePoint::~AttractHatePoint() {
     mSoundHandle.Stop(0, 0);
 }
 
-bool AttractHatePoint::Slot5() {
+bool AttractHatePoint::IsLoadingResource() {
     if (mEfpOn.IsLoading() || mEfpAttract.IsLoading() || mEfpWait.IsLoading()) {
         return true;
     }
     return false;
 }
 
-void AttractHatePoint::Slot6() {
+void AttractHatePoint::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* token = csv.GetNextCell();
@@ -67,7 +67,7 @@ bool AttractHatePoint::Query() {
     return false;
 }
 
-void AttractHatePoint::Slot8() {
+void AttractHatePoint::Start() {
     mPosition = mPoint->mPosition;
     mRotation.y = mPoint->mRotationY;
     mCheckRadius = mPoint->mFloatParams[0];
@@ -81,7 +81,7 @@ void AttractHatePoint::LoopExecute() {
     }
     mIsPlayerNear = 0;
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mState == 1) {
         return;
@@ -174,14 +174,14 @@ int AttractHatePoint::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool AttractHatePoint::Slot22() {
+bool AttractHatePoint::IsActive() {
     if (Config::instance_->mIsDemo != 0) {
         return false;
     }
     return mState >= 2 && mPoint->mUnk7C != 0;
 }
 
-void AttractHatePoint::Slot26(int state) {
+void AttractHatePoint::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     if (mStateCommand != 0) {
@@ -189,7 +189,7 @@ void AttractHatePoint::Slot26(int state) {
     }
 }
 
-void AttractHatePoint::Slot25(atn::MindowsFolder* folder) {
+void AttractHatePoint::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* sub = mFolder.CreateFolder(folder, name);

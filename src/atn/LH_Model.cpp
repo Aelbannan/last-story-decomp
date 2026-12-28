@@ -32,7 +32,7 @@ LoadModel::~LoadModel() {
     }
 }
 
-void LoadModel::VFunc01() {
+void LoadModel::Setup() {
     if (mState == 2) {
         SetState(3);
         char* buffer = mBuffer;
@@ -254,7 +254,7 @@ ModelChunk* LH_Model::fn_80475DF8() const {
     return mCore != 0 ? ((LoadModel*)mCore)->mUnk5C : 0;
 }
 
-void LH_Model::VFunc01(const char* name) {
+void LH_Model::LoadRequest(const char* name) {
     char nameBuffer[264];
     const char* targetName = name;
     const char* dot = strstr(name, ".");

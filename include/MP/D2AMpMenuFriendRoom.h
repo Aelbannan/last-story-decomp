@@ -26,8 +26,8 @@ public:
     virtual bool Query();                             // slot 1, 0x804BA138
     virtual void LoopExecute();                       // slot 2, 0x804BA82C
     virtual void Draw();                              // slot 3, 0x804BAFAC
-    virtual void Slot5();                             // slot 5, 0x804BA824
-    virtual void Slot6();                             // slot 6, 0x804BA828
+    virtual void OnOpen();                            // slot 5, 0x804BA824, name descriptive
+    virtual void OnClose();                           // slot 6, 0x804BA828, name descriptive
 
     // Values of mState. The names are descriptive.
     enum State {

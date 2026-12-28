@@ -33,7 +33,7 @@ ControlDive::ControlDive(CharaTask* owner, const atn::Vector3& direction) : Cont
     }
 }
 
-int ControlDive::VFunc01() {
+int ControlDive::Execute() {
     int result = 0;
     atn::Model& model = *mOwner->GetModel();
     float speed = BattleTask::instance_->fn_8010CA3C(mOwner, 1.5f);
@@ -54,7 +54,7 @@ int ControlDive::VFunc01() {
     return result;
 }
 
-void ControlDive::VFunc05() { mOwner->mStatus.mImmuneCondition &= ~0x20000; }
+void ControlDive::Cancel() { mOwner->mStatus.mImmuneCondition &= ~0x20000; }
 
 ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int b)
     : ControlBase(owner), mUnk14(b) {
@@ -66,7 +66,7 @@ ControlSwatTurn::ControlSwatTurn(CharaTask* owner, const atn::Vector3& goal, int
     }
 }
 
-int ControlSwatTurn::VFunc01() {
+int ControlSwatTurn::Execute() {
     int result = 0;
     atn::Vector3 diff = mTargetPosition - mOwner->GetPosition();
     atn::Vector3 rotation = atn::GetRotationFromDirection(diff);
@@ -106,7 +106,7 @@ ControlCoverSlip::ControlCoverSlip(CharaTask* owner) : ControlBase(owner) {
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlCoverSlip::VFunc01() {
+int ControlCoverSlip::Execute() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     if (++mTime < 7) {
@@ -139,7 +139,7 @@ ControlStool::ControlStool(CharaTask* owner) : ControlBase(owner) {
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlStool::VFunc01() { return --mTimer <= 0; }
+int ControlStool::Execute() { return --mTimer <= 0; }
 
 ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
     : ControlBase(owner), mDirection(position), mTurnState(0) {
@@ -155,7 +155,7 @@ ControlSwapPos::ControlSwapPos(CharaTask* owner, const atn::Vector3& position)
     }
 }
 
-int ControlSwapPos::VFunc01() {
+int ControlSwapPos::Execute() {
     atn::Model& model = mOwner->mModel;
     float rate = 1.0f;
     atn::Vector3 rotation = atn::GetRotationFromDirection(mDirection);
@@ -228,7 +228,7 @@ ControlBackStep::ControlBackStep(CharaTask* owner, const atn::Vector3& goal, int
     }
 }
 
-int ControlBackStep::VFunc01() {
+int ControlBackStep::Execute() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     mTimer -= atn::RenderConfig::Order()->GetFrameStep();
@@ -248,7 +248,7 @@ int ControlBackStep::VFunc01() {
     return result;
 }
 
-void ControlBackStep::VFunc05() {
+void ControlBackStep::Cancel() {
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->fn_801065E4(mOwner);
     }
@@ -271,7 +271,7 @@ ControlWarp::ControlWarp(CharaTask* owner, const atn::Vector3& position, const a
     }
 }
 
-int ControlWarp::VFunc01() {
+int ControlWarp::Execute() {
     atn::Model& model = mOwner->mModel;
     int result = 0;
     switch (mStep) {
@@ -302,7 +302,7 @@ int ControlWarp::VFunc01() {
     return result;
 }
 
-void ControlWarp::VFunc05() {
+void ControlWarp::Cancel() {
     if (BattleTask::instance_ != 0) {
         BattleTask::instance_->fn_801065E4(mOwner);
     }

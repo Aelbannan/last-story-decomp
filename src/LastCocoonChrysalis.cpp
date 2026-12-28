@@ -36,7 +36,7 @@ LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, const gs::NpcSetPoin
         }
     }
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
 }
 
 LastCocoonChrysalis::~LastCocoonChrysalis() {}

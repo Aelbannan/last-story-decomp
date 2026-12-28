@@ -59,7 +59,7 @@ Em209SmallGolem::Em209SmallGolem(atn::Task* parent, const gs::NpcSetPoint* point
         }
     }
     Event::String fileName = path + name;
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mUc058Efp.LoadRequest("/effect/ef_uc058.efp");
     mUc051aEfp.LoadRequest("/effect/ef_uc051a.efp");
 }
@@ -163,7 +163,7 @@ void Em209SmallGolem::LoopExecute() {
         } else if (mActionMode == 6) {
             ControlNeedle();
         } else if (mActionMode == 2) {
-            vfunc57();
+            ControlDead();
         } else if (mActionMode == 8) {
             mActionMode = 0;
         } else {
@@ -201,7 +201,7 @@ void Em209SmallGolem::LoopExecute() {
             }
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         default:
             if (mCtrlMode != 6) {
@@ -456,7 +456,7 @@ void Em209SmallGolem::UpdateGetUp() {
     }
 }
 
-void Em209SmallGolem::vfunc57() {
+void Em209SmallGolem::ControlDead() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mDeadTime > 0) {
             if (mDeadTime == 30) {

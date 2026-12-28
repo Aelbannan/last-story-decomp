@@ -75,7 +75,7 @@ EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, const gs::NpcSetPoint* poi
         }
     }
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mBs072fEfp.LoadRequest("ef_bs072f.efp");
     mBs054dEfp.LoadRequest("ef_bs054d.efp");
     mBs054aEfp.LoadRequest("ef_bs054a.efp");
@@ -1069,7 +1069,7 @@ void EnemyQuarkSecond::DrawInBullet(Bullet* bullet, const atn::Vector3& position
         if (!mTakenBulletSkills.full()) {
             mTakenBulletSkills.push_back(bullet->GetParam().mSkill);
         }
-        bullet->vfunc1(1, 0);
+        bullet->End(1, 0);
         return;
     }
     difference.Normalize();
@@ -1448,11 +1448,11 @@ void EnemyQuarkSecond::DamageGimmicks(int damage, float range, float angle, int 
         if (gimmick->mId != 48004 && gimmick->mId != 48001) {
             continue;
         }
-        atn::Vector3 position = gimmick->Slot19();
+        atn::Vector3 position = gimmick->GetCenterPosition();
         atn::Vector3 difference = position - mModel.GetNodeMatrix("spine")->GetTranslation();
         difference.y = 0.0f;
         float distance = difference.GetLengthXZ();
-        const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->Slot18());
+        const atn::ColliSphere* colli = static_cast<const atn::ColliSphere*>(gimmick->GetDamageColli());
         if (colli != 0) {
             distance -= colli->GetRadius();
         }
@@ -1465,7 +1465,7 @@ void EnemyQuarkSecond::DamageGimmicks(int damage, float range, float angle, int 
                 memset(&param, 0, sizeof(param));
                 param.mDamage = damage;
                 param.mAttacker = this;
-                gimmick->Slot15(&param);
+                gimmick->Damaged(&param);
             }
         }
         if (distance <= 2.0f * range && gimmick->mState == 3) {

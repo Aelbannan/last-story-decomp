@@ -31,7 +31,7 @@ ControlCannonLift::ControlCannonLift(CharaTask* owner, gmk::Cannonball* ball)
     mOwner->fn_801446F0();
 }
 
-int ControlCannonLift::VFunc01() {
+int ControlCannonLift::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (mOwner->mCannonball == 0) {
         if (lbl_8087F610 != 0) {
@@ -117,15 +117,15 @@ int ControlCannonLift::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlCannonLift::VFunc02() const {
+boost::function<void()> ControlCannonLift::GetNextFunc() const {
     if (mAimNext) {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_1, "", "", 0) ControlCannonTarget(mOwner));
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
-void ControlCannonLift::VFunc05() {
+void ControlCannonLift::Cancel() {
     if (lbl_8087F610 != 0 && mOwner->mCannonball == 0) {
         if (mPending == true) {
             lbl_8087F610->ReleasePending(mBall->mPendingMessage);
@@ -155,7 +155,7 @@ ControlCannonThrow::ControlCannonThrow(CharaTask* owner, const atn::Vector3& tar
     mOwner->fn_801446F0();
 }
 
-int ControlCannonThrow::VFunc01() {
+int ControlCannonThrow::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) >= 10.0f && mOwner->mCannonball != 0) {
         if (GameTask::Order() != 0 && GameTask::Order()->GetCurrentMap() != 0 &&
@@ -216,7 +216,7 @@ ControlCannonTarget::ControlCannonTarget(CharaTask* owner) : ControlMoveCursor(o
     mOwner->mSkillPlace.mRadius = mRadius;
 }
 
-int ControlCannonTarget::VFunc01() {
+int ControlCannonTarget::Execute() {
     int result = 0;
     if (mOwner->IsPlayer()) {
         bool hasQueen = false;
@@ -263,11 +263,11 @@ int ControlCannonTarget::VFunc01() {
     return result;
 }
 
-boost::function<void()> ControlCannonTarget::VFunc02() const {
+boost::function<void()> ControlCannonTarget::GetNextFunc() const {
     if (mThrowNext != 0) {
         return boost::bind(&CharaTask::StartCannonThrow, mOwner);
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
 }  // namespace chr

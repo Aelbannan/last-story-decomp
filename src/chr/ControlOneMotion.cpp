@@ -28,7 +28,7 @@ ControlOneMotion::ControlOneMotion(CharaTask* owner, int motionNo, int loop, int
     mOwner->SetVelocity(atn::constant::VEC3_ZERO);
 }
 
-int ControlOneMotion::VFunc01() {
+int ControlOneMotion::Execute() {
     atn::Model& model = mOwner->mModel;
     if (mLoop == 0) {
         if (model.GetMotionFrame(0) >= mEndFrame) {
@@ -57,7 +57,7 @@ ControlOneMotionTarget::ControlOneMotionTarget(CharaTask* owner, int motionNo, c
     mOwner->SetVelocity(atn::constant::VEC3_ZERO);
 }
 
-int ControlOneMotionTarget::VFunc01() {
+int ControlOneMotionTarget::Execute() {
     atn::Model& model = mOwner->mModel;
     atn::Vector3 pos(mOwner->GetPosition());
     atn::Vector3 targetPos = atn::GetTranslation(*mTargetMatrix);
@@ -94,7 +94,7 @@ ControlOneMotionTransition::ControlOneMotionTransition(CharaTask* owner, int mot
     mStartPosition = mOwner->mPosition;
 }
 
-int ControlOneMotionTransition::VFunc01() {
+int ControlOneMotionTransition::Execute() {
     atn::Model& model = mOwner->mModel;
     float rate = MIN(MAX(0.0f, model.GetMotionFrame(0) / model.GetMotionEndFrame(0)), 1.0f);
     mOwner->mPosition = atn::Lerp(mStartPosition, mStartPosition + mMove, rate);

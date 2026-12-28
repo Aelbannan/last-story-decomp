@@ -14,8 +14,8 @@ namespace chr {
 class ControlBreakOpen : public ControlBase {
 public:
     ControlBreakOpen(CharaTask* owner, GimmickCommon* gimmick);  // 0x80187D04
-    virtual int VFunc01();  // slot 1, 0x80187E2C
-    virtual void VFunc05();  // slot 5, 0x80187FF4
+    virtual int Execute();  // slot 1, 0x80187E2C
+    virtual void Cancel();  // slot 5, 0x80187FF4
 
 private:
     int mStep;                // +0x08, step: 0, 1, 2

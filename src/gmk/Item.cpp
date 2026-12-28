@@ -34,12 +34,12 @@ void Item::LoopExecute() {
     }
     if (mState == 2) {
         if (mPoint->mUnk7C != 0) {
-            if (mDropItem->mIsMpWeapon != 0 && mDropItem->Slot22()) {
+            if (mDropItem->mIsMpWeapon != 0 && mDropItem->IsActive()) {
                 mHelpAction = 6;
                 mHelpGimmickAction = 0;
             }
             if (isHost) {
-                if (!mDropItem->Slot22()) {
+                if (!mDropItem->IsActive()) {
                     if (mDropItem->IsFreezeTask()) {
                         mDropItem->MeltTask();
                     }
@@ -52,13 +52,13 @@ void Item::LoopExecute() {
                 }
             }
         } else if (isHost) {
-            if (mDropItem->Slot22()) {
+            if (mDropItem->IsActive()) {
                 ScriptParam param(6);
                 mDropItem->ScriptTrigger(&param);
             }
         }
     } else if (isHost) {
-        if (mDropItem->Slot22() && mDropItem->mState < 5) {
+        if (mDropItem->IsActive() && mDropItem->mState < 5) {
             ScriptParam param(6);
             mDropItem->ScriptTrigger(&param);
         }
@@ -70,14 +70,14 @@ void Item::LoopExecute() {
 }
 
 void Item::Draw() {
-    if (Slot22()) {
+    if (IsActive()) {
         if (GetCurrentModel() != 0) {
             DrawModel(GetCurrentModel());
         }
     }
 }
 
-void Item::Slot6() {}
+void Item::ParseFile() {}
 
 int Item::ScriptTrigger(ScriptParam* param) {
     if (param == 0) {
@@ -104,7 +104,7 @@ void Item::SetupDropItem() {
     mTimer = mPoint->mIntParams[2];
 }
 
-bool Item::Slot22() {
+bool Item::IsActive() {
     bool result = false;
     if (mState == 2 && mPoint->mUnk7C != 0) {
         result = true;
@@ -112,8 +112,8 @@ bool Item::Slot22() {
     return result;
 }
 
-bool Item::Slot16(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
-    if (Slot22() && arg == 0 && PlayerManager::instance_->GetCharaTop()->mCharaId != 700023) {
+bool Item::CanOperate(const atn::Vector3& position, const atn::Vector3& direction, int arg) {
+    if (IsActive() && arg == 0 && PlayerManager::instance_->GetCharaTop()->mCharaId != 700023) {
         atn::Vector3 diff = mDropItem->mPosition - position;
         float length = diff.GetSquareLength();
         if (length > 0.0001f && length < 225.0f) {
@@ -124,8 +124,8 @@ bool Item::Slot16(const atn::Vector3& position, const atn::Vector3& direction, i
     return false;
 }
 
-void Item::Slot17(CharaTask* chara) {
-    if (Slot22()) {
+void Item::Operate(CharaTask* chara) {
+    if (IsActive()) {
         mDropItem->mTakeRequest = 1;
     }
 }

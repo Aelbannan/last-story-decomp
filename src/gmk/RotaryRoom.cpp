@@ -180,7 +180,7 @@ bool RotaryRoom::Query() {
             box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
             box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
             for (MapPartsBase* part = mMap->mParts; part != 0; part = part->GetNext()) {
-                box = box.GetUnion(part->Slot7(0));
+                box = box.GetUnion(part->MakeBox(0));
             }
             mMap->SetBox(box);
             UpdateColli();
@@ -191,7 +191,7 @@ bool RotaryRoom::Query() {
     return false;
 }
 
-void RotaryRoom::Slot8() {
+void RotaryRoom::Start() {
     ScriptParam param(mLocData + 1);
     ScriptTrigger(&param);
 }
@@ -340,7 +340,7 @@ void RotaryRoom::StartMapGimmicks(int start) {
 
 void RotaryRoom::Draw() {}
 
-bool RotaryRoom::Slot5() {
+bool RotaryRoom::IsLoadingResource() {
     if (mMap != 0 && !mMap->IsQueriedTask()) {
         return true;
     }
@@ -353,7 +353,7 @@ bool RotaryRoom::Slot5() {
     return false;
 }
 
-void RotaryRoom::Slot6() {
+void RotaryRoom::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         const char* token = csv.GetNextCell();
@@ -413,7 +413,7 @@ int RotaryRoom::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void RotaryRoom::Slot26(int state) {
+void RotaryRoom::SetGimmickState(int state) {
     ScriptParam param(state);
     ScriptTrigger(&param);
     if (mStateCommand != 0) {
@@ -421,7 +421,7 @@ void RotaryRoom::Slot26(int state) {
     }
 }
 
-void RotaryRoom::Slot25(atn::MindowsFolder* folder) {
+void RotaryRoom::SetMindows(atn::MindowsFolder* folder) {
     char name[32];
     MakeNameKey(name);
     atn::MindowsFolder* child = mFolder.CreateFolder(folder, name);

@@ -12,7 +12,7 @@ namespace chr {
 class ControlOneMotion : public ControlBase {
 public:
     ControlOneMotion(CharaTask* owner, int motionNo, int loop, int time, float startFrame, float endFrame);  // 0x801C3DCC
-    virtual int VFunc01();  // slot 1, 0x801C3F54
+    virtual int Execute();  // slot 1, 0x801C3F54
 
 private:
     float mEndFrame;  // +0x08
@@ -25,7 +25,7 @@ private:
 class ControlOneMotionTarget : public ControlBase {
 public:
     ControlOneMotionTarget(CharaTask* owner, int motionNo, const atn::Matrix3x4* target, int loop);  // 0x801C3FB0
-    virtual int VFunc01();  // slot 1, 0x801C40A4
+    virtual int Execute();  // slot 1, 0x801C40A4
 
 private:
     const atn::Matrix3x4* mTargetMatrix;  // +0x08
@@ -35,7 +35,7 @@ private:
 class ControlOneMotionTransition : public ControlBase {
 public:
     ControlOneMotionTransition(CharaTask* owner, int motionNo, const atn::Vector3& offset);  // 0x801C43F0
-    virtual int VFunc01();  // slot 1, 0x801C4500
+    virtual int Execute();  // slot 1, 0x801C4500
 
 private:
     atn::Vector3 mStartPosition;  // +0x08

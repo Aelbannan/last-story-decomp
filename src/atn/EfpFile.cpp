@@ -11,7 +11,7 @@ EfpFile::EfpFile() : mField00(0) {}
 
 // 0x8023780C
 void EfpFile::LoadRequest(const char* name) {
-    mHandle.VFunc01(name);
+    mHandle.LoadRequest(name);
 }
 
 // 0x8023781C

@@ -128,7 +128,7 @@ ControlPushedDown::ControlPushedDown(CharaTask* owner, const atn::Vector3& direc
     }
 }
 
-int ControlPushedDown::VFunc01() {
+int ControlPushedDown::Execute() {
     float a = 0.0f;
     float speed = 1.0f;
     atn::Model& model = *mOwner->GetModel();
@@ -298,7 +298,7 @@ ControlOttotto::ControlOttotto(CharaTask* owner, const atn::Vector3& direction, 
     }
 }
 
-int ControlOttotto::VFunc01() {
+int ControlOttotto::Execute() {
     mTimer--;
     atn::Model& model = mOwner->mModel;
     if (mOwner->IsPlayer()) {
@@ -351,7 +351,7 @@ ControlPushedAvoid::ControlPushedAvoid(CharaTask* owner, const atn::Vector3& dir
     mStep = 0;
 }
 
-int ControlPushedAvoid::VFunc01() {
+int ControlPushedAvoid::Execute() {
     int result = 0;
     float step = atn::RenderConfig::instance_->mFrameSpeed;
     mTime = mTime + step;
@@ -428,14 +428,14 @@ int ControlPushedAvoid::VFunc01() {
     return result;
 }
 
-void ControlPushedAvoid::VFunc05() { mOwner->mColliCapsule.SetFlags(1); }
+void ControlPushedAvoid::Cancel() { mOwner->mColliCapsule.SetFlags(1); }
 
-boost::function<void()> ControlPushedAvoid::VFunc02() const {
+boost::function<void()> ControlPushedAvoid::GetNextFunc() const {
     if (mWasFollowing != 0) {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlChaseFollow(mOwner));
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
 }  // namespace chr

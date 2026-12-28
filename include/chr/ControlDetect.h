@@ -12,8 +12,8 @@ namespace chr {
 class ControlDetect : public ControlBase {
 public:
     ControlDetect(CharaTask* owner, int time);  // 0x801B0710
-    virtual int VFunc01();  // slot 1, 0x801B07D4
-    virtual bool VFunc13();  // slot 13, 0x801B0D00
+    virtual int Execute();  // slot 1, 0x801B07D4
+    virtual bool EnableControlMotion();  // slot 13, 0x801B0D00
 
 private:
     int mTimer;  // +0x08
@@ -23,7 +23,7 @@ private:
 class ControlDetectHateAtt : public ControlBase {
 public:
     ControlDetectHateAtt(CharaTask* owner);  // 0x801B0854
-    virtual int VFunc01();  // slot 1, 0x801B0920
+    virtual int Execute();  // slot 1, 0x801B0920
 };
 
 }  // namespace chr

@@ -41,7 +41,7 @@ MapPartsOcean::MapPartsOcean(atn::Task* parent, int type, atn::CsvTab& csv)
     } while ((option = csv.GetNextCell()) != 0 && strcmp("", option) != 0);
 }
 
-void MapPartsOcean::Slot5(atn::MindowsFolder* folder) {
+void MapPartsOcean::SetMindows(atn::MindowsFolder* folder) {
     for (int i = 0; i < 2; i++) {
         char name[0x100];
         sprintf(name, "Wave %d\n", i);

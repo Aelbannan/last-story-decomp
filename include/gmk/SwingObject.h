@@ -75,11 +75,11 @@ public:
     virtual bool Query();
     virtual void LoopExecute();
     virtual void Draw();
-    virtual void Slot6();
-    virtual void Slot7();
-    virtual void Slot13(atn::Scene* scene);
+    virtual void ParseFile();
+    virtual void ParseFileAfterLoad();
+    virtual void SetScene(atn::Scene* scene);
     virtual int ScriptTrigger(ScriptParam* param);
-    virtual void Slot25(atn::MindowsFolder* folder);
+    virtual void SetMindows(atn::MindowsFolder* folder);
 
     static SwingObject* SetTask(atn::Task* parent, int id, int no);  // 0x803FE390
     static SwingObject* SetTask(atn::Task* parent, const gs::GimmickPoint* point);  // 0x803FE570

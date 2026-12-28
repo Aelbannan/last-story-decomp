@@ -38,7 +38,7 @@ Em309GhoulSimple::Em309GhoulSimple(atn::Task* parent, const gs::NpcSetPoint* poi
     } else {
         sprintf(path, "/database/chara/special/db_em309_01_00.csv\0");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
     mSk030bEfp.LoadRequest("/effect/ef_sk030b.efp");
     mSummonEfp = "/effect/ef_sk036e.efp";
 
@@ -96,7 +96,7 @@ bool Em309GhoulSimple::Query() {
         mStatus.mImmuneCondition |= 0x2000000;
         mStatus.mImmuneCondition |= 0x4;
         mStatus.mImmuneCondition |= 0x8000;
-        vfunc61();
+        StartIdle();
         return true;
     }
     return false;
@@ -157,7 +157,7 @@ void Em309GhoulSimple::ReadParameter(const char* text, unsigned int size) {
 
 void Em309GhoulSimple::LoopExecute() {
     if (!mRemote || !IsUnkD()) {
-        vfunc63();
+        UpdateActionMode();
     }
     if (mAttackNormal.mCoolTimer > 0) {
         mAttackNormal.mCoolTimer--;
@@ -203,7 +203,7 @@ void Em309GhoulSimple::Draw() {
     DrawRegister();
 }
 
-int Em309GhoulSimple::vfunc65(AttackInfo& info) {
+int Em309GhoulSimple::PreDamaged(AttackInfo& info) {
     if (mAction.mUnk10_20) {
         return 0;
     }
@@ -235,7 +235,7 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
             mRotation = atn::GetRotationFromDirection(direction);
             mRotation.y += (float)M_PI;
         }
-        vfunc61();
+        StartIdle();
         SetActionMode(12);
     }
     if (mActionMode == 13 && info.mSkill != 0 && info.mSkill->mId == 1624) {
@@ -244,7 +244,7 @@ void Em309GhoulSimple::DamagedSub(AttackInfo& info) {
     }
 }
 
-void Em309GhoulSimple::vfunc61() {
+void Em309GhoulSimple::StartIdle() {
     SetControlMode(2);
     SetActionMode(6);
 }
@@ -323,10 +323,10 @@ void Em309GhoulSimple::SetActionMode(int mode) {
     }
 }
 
-void Em309GhoulSimple::vfunc63() {
+void Em309GhoulSimple::UpdateActionMode() {
     mAction.mTimer++;
     if (IsUnkD() && (mActionMode == 7 || mActionMode == 8)) {
-        if (!vfunc60()) {
+        if (!CanFight()) {
             SetActionMode(6);
         } else if (mCanSummon != 0 &&
                    (mStatus.mBaseParam.mMaxHP > 0 ? mStatus.mHP / mStatus.mBaseParam.mMaxHP : 0.0f) <= mSummonHp) {
@@ -335,10 +335,10 @@ void Em309GhoulSimple::vfunc63() {
     }
     switch (mActionMode) {
         case 6:
-            if (vfunc60()) {
+            if (CanFight()) {
                 SetActionMode(8);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 7:
             if (mAction.mUnk10_80) {
@@ -348,7 +348,7 @@ void Em309GhoulSimple::vfunc63() {
                     SetActionMode(8);
                 }
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 8:
             if (mAIData.mTarget != mTarget) {
@@ -375,7 +375,7 @@ void Em309GhoulSimple::vfunc63() {
                     }
                 }
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 9:
         case 10:
@@ -384,19 +384,19 @@ void Em309GhoulSimple::vfunc63() {
             if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 12:
             if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 14:
             if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 2:
             fn_805A40BC();
@@ -407,7 +407,7 @@ void Em309GhoulSimple::vfunc63() {
     }
 }
 
-void Em309GhoulSimple::vfunc64() {
+void Em309GhoulSimple::UpdateAction() {
     float distance = 0.0f;
     float moveRate = !mStatus.IsUnkA() ? mSpeed : 0.8f;
     atn::Vector3 rotation(mRotation);
@@ -689,7 +689,7 @@ bool Em309GhoulSimple::GetWallSlashTarget(atn::Vector3& target) const {
 }
 
 boost::function<void()> Em309GhoulSimple::GetSpecialWallSlashFunc(CharaTask* chara) {
-    vfunc61();
+    StartIdle();
     SetActionMode(13);
     mMoveRotation = chara->mPosition - mPosition;
     mMoveRotation.y = 0.0f;

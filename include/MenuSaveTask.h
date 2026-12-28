@@ -10,7 +10,7 @@ class MenuSaveTask : public CampSaveLoad {
 public:
     explicit MenuSaveTask(atn::Task* parent);
     virtual ~MenuSaveTask();  // slot 0, 0x801177E8
-    virtual void VFunc06();   // slot 6, 0x801178F4
+    virtual void OnClose();   // slot 6, 0x801178F4
 
     // 0x8011770C. Named like the creators in LastWorld_tools.rso.
     static MenuSaveTask* SetTask(atn::Task* parent);

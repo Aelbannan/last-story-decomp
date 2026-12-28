@@ -18,7 +18,7 @@ ControlDraggingStart::ControlDraggingStart(CharaTask* owner, CharaTask* target) 
     mOwner->mDragTarget = target;
 }
 
-int ControlDraggingStart::VFunc01() {
+int ControlDraggingStart::Execute() {
     atn::Model& model = *mOwner->GetModel();
     return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
@@ -34,12 +34,12 @@ ControlDraggedStart::ControlDraggedStart(CharaTask* owner, CharaTask* target) : 
     mOwner->mDragger = target;
 }
 
-int ControlDraggedStart::VFunc01() {
+int ControlDraggedStart::Execute() {
     atn::Model& model = *mOwner->GetModel();
     return model.GetMotionFrame(0) >= model.GetMotionEndFrame(0);
 }
 
-boost::function<void()> ControlDraggedStart::VFunc02() const {
+boost::function<void()> ControlDraggedStart::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner, new (MEMORY_TAG_1, "", "", 0) ControlDragged(mOwner));
 }
 
@@ -52,6 +52,6 @@ ControlDragged::ControlDragged(CharaTask* owner) : ControlBase(owner) {
     model.SetMotionSpeed(0, 1.0f);
 }
 
-int ControlDragged::VFunc01() { return 0; }
+int ControlDragged::Execute() { return 0; }
 
 }  // namespace chr

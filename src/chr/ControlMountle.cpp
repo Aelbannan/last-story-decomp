@@ -39,7 +39,7 @@ ControlMountle::ControlMountle(CharaTask* owner, const atn::Vector3& direction, 
     mMoveEndFrame = 38.0f;
 }
 
-int ControlMountle::VFunc01() {
+int ControlMountle::Execute() {
     float move = 0.0f;
     atn::Model* model = mOwner->GetModel();
     int result = 0;
@@ -72,14 +72,14 @@ int ControlMountle::VFunc01() {
         }
         result = 1;
     }
-    VFunc22();
+    UpdateAttack();
     mOwner->fn_8013CB68(move, atn::GetRotationFromDirection(mDirection), mSpeed, 0);
     return result;
 }
 
-void ControlMountle::VFunc22() {}
+void ControlMountle::UpdateAttack() {}
 
-atn::Vector3 ControlMountle::VFunc03() const {
+atn::Vector3 ControlMountle::GetPosition() const {
     atn::Vector3 position(mOwner->GetPosition());
     float frame = mOwner->mModel.GetMotionFrame(0);
     if (frame <= 20.0f) {
@@ -97,7 +97,7 @@ ControlMountleQuadruped::ControlMountleQuadruped(CharaTask* owner, const atn::Ve
     mMoveEndFrame = 26.0f;
 }
 
-void ControlMountleQuadruped::VFunc22() {
+void ControlMountleQuadruped::UpdateAttack() {
     float frame = mOwner->mModel.GetMotionFrame(0);
     if (frame > 22.0f && frame <= 26.0f) {
         int hitId = BattleTask::instance_->GetHitId();
@@ -137,7 +137,7 @@ ControlGuardMountle::ControlGuardMountle(CharaTask* owner, const atn::Vector3& p
     model->SetMotionSpeed(0, 1.0f);
 }
 
-int ControlGuardMountle::VFunc01() {
+int ControlGuardMountle::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (model->mMotionSets[0].mLoop) {
         return 1;
@@ -189,7 +189,7 @@ int ControlGuardMountle::VFunc01() {
     return 1;
 }
 
-atn::Vector3 ControlGuardMountle::VFunc03() const {
+atn::Vector3 ControlGuardMountle::GetPosition() const {
     atn::Vector3 position(mOwner->GetPosition());
     float frame = mOwner->mModel.GetMotionFrame(0);
     if (frame < 19.0f) {
@@ -256,7 +256,7 @@ ControlWallMountle::ControlWallMountle(CharaTask* owner, const atn::Vector3& dir
     mOwner->SetRotation(atn::GetRotationFromDirection(mDirection));
 }
 
-int ControlWallMountle::VFunc01() {
+int ControlWallMountle::Execute() {
     atn::Model* model = mOwner->GetModel();
     mTime += atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
     float rate = MIN(1.0f, model->GetMotionFrame(0) / 40.0f);
@@ -273,7 +273,7 @@ int ControlWallMountle::VFunc01() {
     return model->GetMotionFrame(0) >= model->GetMotionEndFrame(0) - 3.0f;
 }
 
-atn::Vector3 ControlWallMountle::VFunc03() const { return mOwner->GetPosition(); }
+atn::Vector3 ControlWallMountle::GetPosition() const { return mOwner->GetPosition(); }
 
 ControlJump::ControlJump(CharaTask* owner, const atn::Vector3& position, const atn::Vector3& direction)
     : ControlBase(owner), mTime(0.0f) {
@@ -360,7 +360,7 @@ bool ControlJump::FindWall(atn::Vector3& move, const atn::Vector3& direction) {
     return result;
 }
 
-int ControlJump::VFunc01() {
+int ControlJump::Execute() {
     atn::Model* model = mOwner->GetModel();
     mTime += atn::RenderConfig::instance_->GetFrameStep() * model->GetMotionSpeed(0);
     if (mHasWall) {
@@ -387,9 +387,9 @@ int ControlJump::VFunc01() {
     return model->GetMotionFrame(0) > model->GetMotionEndFrame(0) - 8.0f;
 }
 
-atn::Vector3 ControlJump::VFunc03() const { return mOwner->GetPosition(); }
+atn::Vector3 ControlJump::GetPosition() const { return mOwner->GetPosition(); }
 
-boost::function<void()> ControlJump::VFunc02() const {
+boost::function<void()> ControlJump::GetNextFunc() const {
     if (mClimbWall) {
         if (mOwner->GetPosition().y >= 90.0f) {
             return boost::bind(&CharaTask::StartWallUp, mOwner, mOwner->GetFront());
@@ -397,7 +397,7 @@ boost::function<void()> ControlJump::VFunc02() const {
         return boost::bind(&CharaTask::SetProgramControl, mOwner,
                            new (MEMORY_TAG_0, "", "", 0) ControlWallMountle(mOwner, mDirection, mGoalPosition, 1));
     }
-    return ControlBase::VFunc02();
+    return ControlBase::GetNextFunc();
 }
 
 }  // namespace chr

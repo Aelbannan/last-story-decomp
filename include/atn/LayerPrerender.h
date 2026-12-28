@@ -11,10 +11,10 @@ class LayerPrerender : public IRenderLayer {
 public:
     LayerPrerender() : IRenderLayer("Prerender", -1, -1) {}
     // slot 0 0x800B38B8: destructor from the compiler
-    virtual void vfunc2(RenderNode* list) {}  // slot 2 0x800B3874
-    virtual void vfunc3(RenderNode* list);    // slot 3 0x800B35F8
-    virtual void vfunc5();                    // slot 5 0x800B3654
-    virtual void vfunc6();                    // slot 6 0x800B3658
+    virtual void Prepare(RenderNode* list) {}  // slot 2 0x800B3874
+    virtual void Render(RenderNode* list);    // slot 3 0x800B35F8
+    virtual void Begin();                     // slot 5 0x800B3654
+    virtual void End();                       // slot 6 0x800B3658
 };
 
 }  // namespace atn

@@ -12,7 +12,7 @@ public:
     explicit PlayerManager(atn::Task* parent);
     virtual ~PlayerManager();  // 0x80549E5C
     virtual bool Query();      // 0x80549EEC
-    virtual void VFunc05();    // 0x8054A004, slot 5: unpauses every player
+    virtual void StartAll();   // 0x8054A004, slot 5: unpauses every player
 
     static PlayerManager* SetTask(atn::Task* parent);  // 0x80549D90, creates and returns instance_
     void fn_80549F18(int mapType);  // 0x80549F18

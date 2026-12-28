@@ -132,7 +132,7 @@ static void LoadLipSync(GameVoice::Voice* voice, const char* name) {
     char path[256];
     sprintf(path, "/database/lip/%s.lip\0", name);
     if (atn::FileExist(path)) {
-        voice->mBinary.VFunc01(path);
+        voice->mBinary.LoadRequest(path);
     }
     voice->mIsLipSyncRequested = true;
 }

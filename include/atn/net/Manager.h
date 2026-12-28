@@ -342,7 +342,7 @@ public:
 
     Manager();
     virtual ~Manager();     // slot 0, 0x80508CF0
-    virtual int VFunc01();  // slot 1, 0x80508F0C: starts the thread again, returns 1
+    virtual int Shutdown();  // slot 1, 0x80508F0C: starts the thread again, returns 1, name descriptive
 
     // Two slots with the same code, 0 if the index is too large. The names are descriptive. 0x8050B1E0 writes to the
     // result of slot 3, so that is the one that is not const.

@@ -162,7 +162,7 @@ LastCocoonQuadruped::LastCocoonQuadruped(atn::Task* parent, const gs::NpcSetPoin
         }
     }
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mBs042aEfp.LoadRequest("ef_bs042a.efp");
     mBs043aEfp.LoadRequest("ef_bs043a.efp");
     mSk043c01Eff.LoadRequest("ef_sk043c_01.eff");
@@ -658,7 +658,7 @@ void LastCocoonQuadruped::ControlMotion() {
     if (mCrouch) {
         return;
     }
-    if (mCtrlMode == 6 && mControl && !mControl->VFunc13()) {
+    if (mCtrlMode == 6 && mControl && !mControl->EnableControlMotion()) {
         return;
     }
     if (mCtrlMode == 9 || mRemote) {
@@ -800,7 +800,7 @@ void LastCocoonQuadruped::SelectAction() {
                 if (mUnk1558 >= 0) {
                     for (GimmickCommon* gimmick = GimmickManager::Order()->GetHead(); gimmick != 0;
                          gimmick = gimmick->GetNext()) {
-                        if (gimmick->GetId() == 1109 && gimmick->Slot21()) {
+                        if (gimmick->GetId() == 1109 && gimmick->IsDamageable()) {
                             position = gimmick->GetPosition();
                             no = gimmick->GetNo();
                             atn::Vector3 direction = position - mPosition;
@@ -1083,8 +1083,8 @@ void LastCocoonQuadruped::UpdateAction15() {
 
 void LastCocoonQuadruped::UpdateAction16() {
     GimmickCommon* gimmick = GimmickManager::instance_->FindGimmick(1109, mGimmickNo);
-    if (gimmick->Slot21() == 0 || mHitBySkill5BA != 0) {
-        if (mHitBySkill5BA != 0 && gimmick->Slot21() != 0) {
+    if (gimmick->IsDamageable() == 0 || mHitBySkill5BA != 0) {
+        if (mHitBySkill5BA != 0 && gimmick->IsDamageable() != 0) {
             gmk::ScriptParam param(4);
             gimmick->ScriptTrigger(&param);
         }
@@ -1442,7 +1442,7 @@ bool LastCocoonQuadruped::MakePath(atn::NaturalCubicCurve* path, int id, int* la
     return true;
 }
 
-bool LastCocoonQuadruped::vfunc55() {
+bool LastCocoonQuadruped::IsAboutToAttack() {
     return mActionMode == 16 && mActionState == 1;
 }
 

@@ -80,7 +80,7 @@ EnemyTasha::EnemyTasha(atn::Task* parent, const gs::NpcSetPoint* point)
     } else {
         sprintf(path, "/database/chara/special/db_enemy_tasha.csv\0");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
     mBs007aEfp.LoadRequest("/effect/ef_bs007a.efp");
     mSp007dEfp.LoadRequest("/effect/ef_sp007d.efp");
     mCm006Efp.LoadRequest("/effect/ef_cm006.efp");
@@ -110,7 +110,7 @@ bool EnemyTasha::Query() {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
     }
-    vfunc61();
+    StartIdle();
     return true;
 }
 
@@ -268,7 +268,7 @@ void EnemyTasha::LoopExecute() {
         ClearEffect(mActionMode);
         SetActionMode(17);
     }
-    vfunc63();
+    UpdateActionMode();
     fn_8014C540();
     if (!IsDeletedTask() && !mUnk12A4_02) {
         Update();
@@ -286,7 +286,7 @@ void EnemyTasha::LoopExecute() {
     }
 }
 
-int EnemyTasha::vfunc65(AttackInfo& info) {
+int EnemyTasha::PreDamaged(AttackInfo& info) {
     if (mActionMode == 14) {
         return 0;
     }
@@ -407,7 +407,7 @@ void EnemyTasha::TargetPlayer() {
     mTarget = mAIData.mTarget;
 }
 
-void EnemyTasha::vfunc61() {
+void EnemyTasha::StartIdle() {
     SetControlMode(2);
     SetActionMode(6);
 }
@@ -577,7 +577,7 @@ inline int EnemyTasha::SelectAttack() const {
     return attack;
 }
 
-void EnemyTasha::vfunc63() {
+void EnemyTasha::UpdateActionMode() {
     mAction.mTimer++;
     if (mAIData.mTarget != 0 && mAIData.mTarget->IsUnkI() && mActionMode >= 6 && mActionMode <= 8 && mCtrlMode != 6) {
         SetActionMode(6);
@@ -596,16 +596,16 @@ void EnemyTasha::vfunc63() {
     }
     switch (mActionMode) {
     case 6:
-        if (vfunc60() && mCtrlMode == 2) {
+        if (CanFight() && mCtrlMode == 2) {
             SetActionMode(8);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 7:
         if (mAction.mUnk10_80) {
             SetActionMode(8);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 8:
         if (mAIData.mTarget != mTarget) {
@@ -640,7 +640,7 @@ void EnemyTasha::vfunc63() {
                 SetActionMode(7);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 9:
     case 10:
@@ -650,7 +650,7 @@ void EnemyTasha::vfunc63() {
             ClearEffect(mActionMode);
             SetActionMode(7);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 12:
         if (mAction.mUnk10_80) {
@@ -660,7 +660,7 @@ void EnemyTasha::vfunc63() {
                 SetActionMode(7);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 14:
         TurnToTarget(0.2f, 0.0f);
@@ -671,13 +671,13 @@ void EnemyTasha::vfunc63() {
                 SetActionMode(7);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 15:
         if (mAction.mUnk10_80) {
             SetActionMode(7);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 16:
         if (mAction.mUnk10_80) {
@@ -688,7 +688,7 @@ void EnemyTasha::vfunc63() {
                 SetActionMode(6);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 17:
         if (mAction.mUnk10_80) {
@@ -699,19 +699,19 @@ void EnemyTasha::vfunc63() {
                 SetActionMode(6);
             }
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 18:
         if (mAction.mUnk10_80) {
             SetActionMode(7);
         }
-        vfunc64();
+        UpdateAction();
         break;
     case 2:
         if (mAction.mUnk10_80) {
             SetActionMode(6);
         }
-        vfunc64();
+        UpdateAction();
         break;
     default:
         SetActionMode(6);
@@ -719,7 +719,7 @@ void EnemyTasha::vfunc63() {
     }
 }
 
-void EnemyTasha::vfunc64() {
+void EnemyTasha::UpdateAction() {
     float speed = 0.0f;
     float speedRate = 1.0f;
     atn::Vector3 rotation = mRotation;

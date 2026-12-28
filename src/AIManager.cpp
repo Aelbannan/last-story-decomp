@@ -785,7 +785,7 @@ int AIManager::RunBattleScript(CharaTask* chara) {
     } else {
         data->mStateTimer++;
     }
-    if (data->mUnkD0 != 0 && data->mUnkD0->Slot21() == 0) {
+    if (data->mUnkD0 != 0 && data->mUnkD0->IsDamageable() == 0) {
         data->mUnkD0 = 0;
     }
     return 1;

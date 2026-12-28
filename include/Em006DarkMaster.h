@@ -25,11 +25,11 @@ public:
     virtual void LoopExecute();                 // slot 2  0x802548C8
     virtual void Draw();                        // slot 3  0x80254B94
     virtual void DamagedSub(AttackInfo& info);  // slot 14 0x80254C9C
-    virtual void vfunc61();                     // slot 61 0x80254F24
+    virtual void StartIdle();                   // slot 61 0x80254F24
     virtual void SetActionMode(int mode);       // slot 62 0x80254F6C
-    virtual void vfunc63();                     // slot 63 0x80255224
-    virtual void vfunc64();                     // slot 64 0x80255458
-    virtual int vfunc65(AttackInfo& info);     // slot 65 0x80254B98
+    virtual void UpdateActionMode();            // slot 63 0x80255224
+    virtual void UpdateAction();                // slot 64 0x80255458
+    virtual int PreDamaged(AttackInfo& info);  // slot 65 0x80254B98
 
     // Names unknown or descriptive.
     void ReadTextFile(const char* str, unsigned int len);  // 0x80254808, name descriptive: goes through the cells of the text file, keeps nothing

@@ -40,7 +40,7 @@ Em205Ogre::Em205Ogre(atn::Task* parent, const gs::NpcSetPoint* point)
     } else {
         sprintf(path, "/database/chara/special/db_em205_00_00.csv\0");
     }
-    mDbFile.VFunc01(path);
+    mDbFile.LoadRequest(path);
     if (GameTask::instance_ != 0 && GameTask::instance_->GetCurrentMap() != 0) {
         MapTask* map = GameTask::instance_->GetCurrentMap();
         if (map->GetMapType() == 2 && map->GetMapId() == 10 && map->GetMapSubId() == 2) {
@@ -71,7 +71,7 @@ bool Em205Ogre::Query() {
         mGimmick->SetTaskPause(0);
         mGimmick->FreezeTask();
     }
-    vfunc61();
+    StartIdle();
     mStatus.mImmuneCondition |= 0x8;
     mStatus.mImmuneCondition |= 0x200;
     mStatus.mImmuneCondition |= 0x8000;
@@ -105,7 +105,7 @@ void Em205Ogre::ReadSpecialParameter(const char* text, unsigned int size) {
 
 void Em205Ogre::LoopExecute() {
     if (!mRemote || !IsUnkD()) {
-        vfunc63();
+        UpdateActionMode();
         fn_802B9C5C();
     }
     fn_8014C540();
@@ -117,7 +117,7 @@ void Em205Ogre::LoopExecute() {
 
 void Em205Ogre::Draw() { DrawRegister(); }
 
-int Em205Ogre::vfunc65(AttackInfo& info) {
+int Em205Ogre::PreDamaged(AttackInfo& info) {
     mUnk1510 = 0;
     if (info.mUnk40 == 1) {
         info.mUnk0C |= 0x80;
@@ -144,7 +144,7 @@ void Em205Ogre::StartGuarded(int a) {
     CharaTask::StartGuarded(1);
 }
 
-void Em205Ogre::vfunc61() {
+void Em205Ogre::StartIdle() {
     SetControlMode(2);
     SetActionMode(6);
 }
@@ -255,9 +255,9 @@ inline bool Em205Ogre::IsHealCircleMove() const {
     return mHealCircle != 0;
 }
 
-void Em205Ogre::vfunc63() {
+void Em205Ogre::UpdateActionMode() {
     mAction.mTimer++;
-    if (IsUnkD() && mActionMode != 6 && !vfunc60()) {
+    if (IsUnkD() && mActionMode != 6 && !CanFight()) {
         SetActionMode(6);
         if (mControl.get() == 0 && mCtrlMode == 6) {
             SetControlMode(2);
@@ -275,13 +275,13 @@ void Em205Ogre::vfunc63() {
     }
     switch (mActionMode) {
         case 6:
-            if (mCtrlMode == 2 && vfunc60()) {
+            if (mCtrlMode == 2 && CanFight()) {
                 SetActionMode(8);
             }
             if (mControl.get() == 0 && mCtrlMode == 6) {
                 SetControlMode(2);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 7: {
             atn::Vector3 difference = mAIData.mTarget->mPosition - mPosition;
@@ -290,7 +290,7 @@ void Em205Ogre::vfunc63() {
             } else if (mGoToHealCircle == 0 && mAction.mUnk10_80) {
                 SetActionMode(8);
             }
-            vfunc64();
+            UpdateAction();
             break;
         }
         case 8:
@@ -310,27 +310,27 @@ void Em205Ogre::vfunc63() {
                     }
                 }
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 9:
         case 10:
             if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 11:
             if (mAction.mUnk10_80) {
                 SetActionMode(7);
             }
-            vfunc64();
+            UpdateAction();
             break;
         case 2:
             fn_805A40BC();
             break;
         case 3:
         case 4:
-            vfunc64();
+            UpdateAction();
             break;
         default:
             SetActionMode(6);
@@ -338,7 +338,7 @@ void Em205Ogre::vfunc63() {
     }
 }
 
-void Em205Ogre::vfunc64() {
+void Em205Ogre::UpdateAction() {
     atn::Vector3 rotation = mRotation;
     float distance = 0.0f;
     float moveRate = 1.0f;
@@ -398,14 +398,14 @@ void Em205Ogre::vfunc64() {
                             GimmickCommon* gimmick =
                                 GimmickManager::instance_ != 0 ? GimmickManager::instance_->FindGimmick(1051, 1) : 0;
                             if (gimmick != 0) {
-                                atn::Vector3 position = gimmick->Slot19();
+                                atn::Vector3 position = gimmick->GetCenterPosition();
                                 position.y = gimmick->mPosition.y;
                                 atn::EffectManager::instance_->GroupClear(this, 0, 1);
                                 atn::eff::nbEffGroup(this, 0);
                                 atn::EffectManager::instance_->PlayEx(mGm001000a02Eff.get(), -1, 0, 0, &position, 0, 1.0f, 0,
                                                                       0, -1, 1);
                                 atn::SoundHandle sound =
-                                    atn::SE::Play("SE_DG010_014", gimmick->Slot19(), 1.5f, 0, -1);
+                                    atn::SE::Play("SE_DG010_014", gimmick->GetCenterPosition(), 1.5f, 0, -1);
                                 sound.SetSound3d(500.0f, 1);
                             }
                         }

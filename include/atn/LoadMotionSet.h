@@ -21,7 +21,7 @@ class LoadMotionSet : public LoadCore {
 public:
     explicit LoadMotionSet(const char* name) : LoadCore(name), mLoadParam(0), mFlag68(0), mUnk70(0) {}
     virtual ~LoadMotionSet();
-    virtual void VFunc01();
+    virtual void Setup();
 
     // Inlined in 0x804776F4, the name is that of LH_MotionSet.
     void LoadMotion(Model& model) {

@@ -16,7 +16,7 @@ public:
     // 0x801C7918, creates the object with this skill id and these two vectors.
     ControlShoot(CharaTask* owner, int skillId, const atn::Vector3& position, const atn::Vector3& direction);
 
-    virtual int VFunc01();  // slot 1, 0x801C815C
+    virtual int Execute();  // slot 1, 0x801C815C
 
 private:
     const db::Skill* mSkill;  // +0x08, looked up by id

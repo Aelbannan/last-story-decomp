@@ -23,13 +23,13 @@ public:
     virtual bool Query();                         // 0x804095F0
     virtual void LoopExecute();                   // 0x804096D4
     virtual void Draw();                          // 0x8040A32C
-    virtual bool Slot5();                         // 0x8040A994
-    virtual void Slot6();                         // 0x8040AA10
+    virtual bool IsLoadingResource();             // 0x8040A994
+    virtual void ParseFile();                     // 0x8040AA10
     virtual int ScriptTrigger(ScriptParam* param);  // 0x8040AB64
     // 0x803FB788, weak: can it be taken
-    virtual bool Slot22() { return IsUnkA() && mKindNo >= 0; }
+    virtual bool IsActive() { return IsUnkA() && mKindNo >= 0; }
     virtual void Slot24(int arg0, int arg1);      // 0x8040B1F8, sets the treasure table
-    virtual void Slot25(atn::MindowsFolder* folder) {}  // 0x8040B4B4
+    virtual void SetMindows(atn::MindowsFolder* folder) {}  // 0x8040B4B4
 
     static DropItem* SetTask(atn::Task* parent, int id, int no);  // 0x804093B4
     static int GetEffectNo(int itemId);  // 0x8040B394, name descriptive: number of the effect for the item
@@ -60,7 +60,7 @@ private:
 
 public:
     int mIsMpWeapon;               // +0x190, is it a weapon that is used at once, in multiplayer
-    int mTakeRequest;              // +0x194, set by gmk::Item::Slot17
+    int mTakeRequest;              // +0x194, set by gmk::Item::Operate
     int mIsTargeted;               // +0x198
     ItemSlot mItemSlot;            // +0x19C
 

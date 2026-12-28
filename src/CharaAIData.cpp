@@ -79,7 +79,7 @@ void CharaAIData::ClearAction(int clearGimmick) {
 // 0x8011BF3C
 atn::Vector3 CharaAIData::GetTargetPosition(int kind) const {
     if (mUnkD0 != 0) {
-        return mUnkD0->Slot19();
+        return mUnkD0->GetCenterPosition();
     }
     if (mTarget != 0) {
         return mTarget->GetTargetPosition(kind);

@@ -34,8 +34,8 @@ bool DoorSeal::Query() {
     return false;
 }
 
-void DoorSeal::Slot8() {
-    Slot9();
+void DoorSeal::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -50,7 +50,7 @@ void DoorSeal::Slot8() {
 
 void DoorSeal::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mState == 2) {
         ScriptParam param(3);
@@ -91,7 +91,7 @@ void DoorSeal::Draw() {
     }
 }
 
-bool DoorSeal::Slot5() {
+bool DoorSeal::IsLoadingResource() {
     if (mModel.IsLoading() || mModelAfter.IsLoading()) {
         return true;
     }
@@ -101,7 +101,7 @@ bool DoorSeal::Slot5() {
     return mEfp.IsLoading() != 0;
 }
 
-void DoorSeal::Slot6() {
+void DoorSeal::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     do {
         char* token = csv.GetNextCell();
@@ -172,7 +172,7 @@ int DoorSeal::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-void DoorSeal::Slot26(int state) {
+void DoorSeal::SetGimmickState(int state) {
     switch (state) {
     case 1:
     case 5:

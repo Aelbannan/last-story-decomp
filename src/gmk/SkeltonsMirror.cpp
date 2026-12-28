@@ -18,14 +18,14 @@ SkeltonsMirror* SkeltonsMirror::SetTask(atn::Task* parent, const gs::GimmickPoin
 
 SkeltonsMirror::~SkeltonsMirror() {}
 
-bool SkeltonsMirror::Slot5() {
+bool SkeltonsMirror::IsLoadingResource() {
     if (mModel.IsLoading() || mColli.IsLoading() || mEfp.IsLoading()) {
         return true;
     }
     return false;
 }
 
-void SkeltonsMirror::Slot6() {
+void SkeltonsMirror::ParseFile() {
     char name[256];
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
@@ -47,7 +47,7 @@ void SkeltonsMirror::Slot6() {
     } while (csv.NextLine());
 }
 
-void SkeltonsMirror::Slot7() {
+void SkeltonsMirror::ParseFileAfterLoad() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
     do {
@@ -59,7 +59,7 @@ bool SkeltonsMirror::Query() {
     return !CheckCommonState();
 }
 
-void SkeltonsMirror::Slot8() {
+void SkeltonsMirror::Start() {
     mPosition = mPoint->mPosition;
     mRotation.Set(0.0f, mPoint->mRotationY, 0.0f);
     if (GetCurrentModel() != 0) {
@@ -72,7 +72,7 @@ void SkeltonsMirror::Slot8() {
 
 void SkeltonsMirror::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mState < 0 || mState > 2) {
         if (GetCurrentModel() != 0) {
@@ -113,7 +113,7 @@ int SkeltonsMirror::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool SkeltonsMirror::Slot22() {
+bool SkeltonsMirror::IsActive() {
     bool result = false;
     switch (mState) {
     case 2:

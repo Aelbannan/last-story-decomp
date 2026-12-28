@@ -41,7 +41,7 @@ ControlDropDown::ControlDropDown(CharaTask* owner, const atn::Vector3& velocity)
     mOwner->SetVelocity(v);
 }
 
-int ControlDropDown::VFunc01() {
+int ControlDropDown::Execute() {
     float a = 0.0f;
     float b = 1.0f;
     atn::Model& model = mOwner->mModel;
@@ -205,7 +205,7 @@ int ControlDropDown::VFunc01() {
 ControlDropDownQuadruped::ControlDropDownQuadruped(CharaTask* owner, const atn::Vector3& velocity)
     : ControlDropDown(owner, velocity) {}
 
-int ControlDropDownQuadruped::VFunc01() {
+int ControlDropDownQuadruped::Execute() {
     float a = 0.0f;
     float b = 1.6f;
     atn::Model& model = mOwner->mModel;

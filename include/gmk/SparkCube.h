@@ -21,19 +21,19 @@ public:
     virtual bool Query();                                          // 0x80426344
     virtual void LoopExecute();                                    // 0x804265E8
     virtual void Draw();                                           // 0x80426878
-    virtual bool Slot5();                                          // 0x8042693C
-    virtual void Slot6();                                          // 0x804269E0
-    virtual void Slot8();                                          // 0x804264A0
+    virtual bool IsLoadingResource();                              // 0x8042693C
+    virtual void ParseFile();                                      // 0x804269E0
+    virtual void Start();                                          // 0x804264A0
     virtual atn::Model* GetCurrentModel();                         // 0x80427520
     virtual int ScriptTrigger(ScriptParam* param);                 // 0x80426CF8
-    virtual int Slot15(GimmickDamageParam* param);                 // 0x804273A4
-    virtual const atn::ColliBase* Slot18() const;                        // 0x80427568
-    virtual atn::Vector3 Slot19() const;                           // 0x80427570
-    virtual float Slot20() const;                                  // 0x8042758C
-    virtual int Slot21() const;                                    // 0x804275BC
-    virtual bool Slot22();                                         // 0x80427550
-    virtual void Slot25(atn::MindowsFolder* folder);               // 0x804275D0
-    virtual void Slot26(int state);                                // 0x804274C8
+    virtual int Damaged(GimmickDamageParam* param);                // 0x804273A4
+    virtual const atn::ColliBase* GetDamageColli() const;                // 0x80427568
+    virtual atn::Vector3 GetCenterPosition() const;                // 0x80427570
+    virtual float GetRadius() const;                               // 0x8042758C
+    virtual int IsDamageable() const;                              // 0x804275BC
+    virtual bool IsActive();                                       // 0x80427550
+    virtual void SetMindows(atn::MindowsFolder* folder);           // 0x804275D0
+    virtual void SetGimmickState(int state);                       // 0x804274C8
 
     // Public: mStateFrame is cleared by the code at 0x80352E44.
     atn::Model mModel;                             // +0x0F4

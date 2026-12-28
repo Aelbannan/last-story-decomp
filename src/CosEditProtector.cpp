@@ -221,12 +221,12 @@ CosEditProtector::CosEditProtector(NewCampTask* parent)
     mEquipNaked->SetTaskPause(1);
     mState = 0;
     mUnk46C = atn::Vector3(10.0f, 15.0f, -30.0f);
-    mXsca.VFunc01("camera/ui/weapon_board_camera.xsca");
+    mXsca.LoadRequest("camera/ui/weapon_board_camera.xsca");
 }
 
 CosEditProtector::~CosEditProtector() {}
 
-int CosEditProtector::VFunc17() {
+int CosEditProtector::IsLoading() {
     for (int i = 0; i < BOARD_MOTION_NUM; i++) {
         if (mMotions[i].mMotion.IsLoading()) {
             return 1;
@@ -242,7 +242,7 @@ int CosEditProtector::IsWaiting() {
     return mState == 13;
 }
 
-void CosEditProtector::VFunc05(MapTask* map) {
+void CosEditProtector::SetMap(MapTask* map) {
     PlaceParts(map, mParts.get(), sBoardNames, mPartNum, sLocatorSetName);
     for (int i = 0; i < mPartNum; i++) {
         LayoutPart* part = &mParts[i];
@@ -373,11 +373,11 @@ void CosEditProtector::VFunc05(MapTask* map) {
 
     mCloseMotion = &mMotions[11];
     mOpenMotion = &mMotions[12];
-    VFunc11(0);
+    ChangeState(0);
     VFunc27(0, 0);
 }
 
-void CosEditProtector::VFunc07() {
+void CosEditProtector::Open() {
     mState = 0;
     VFunc27(0, 0);
     mUnk1B90 = 0;
@@ -433,7 +433,7 @@ void CosEditProtector::VFunc07() {
     mDoneMembers.clear();
 }
 
-void CosEditProtector::VFunc08() {
+void CosEditProtector::Close() {
     mPartsOffset = atn::constant::VEC3_ZERO;
     mUnkB28 = 0.0f;
     for (int i = 0; i < mPartNum; i++) {
@@ -446,7 +446,7 @@ void CosEditProtector::VFunc08() {
     }
 }
 
-void CosEditProtector::VFunc10() {
+void CosEditProtector::EnterPage() {
     mMemberIndex = 0;
     if (mIsColorPage == 0) {
         mMember = &mCampTask->mMembers[0];
@@ -458,14 +458,14 @@ void CosEditProtector::VFunc10() {
     mRotation = 0.0f;
     CreateCharas(mMember);
     if (mIsColorPage == 0) {
-        VFunc11(0);
+        ChangeState(0);
     } else {
-        VFunc11(4);
+        ChangeState(4);
     }
     mArrow = 0.0f;
 }
 
-void CosEditProtector::VFunc16() {
+void CosEditProtector::ResetFrameOn() {
     float frameOn = 0.0f;
     for (int i = 0; i < mPartNum; i++) {
         if (mParts[i].mIsInstance == 1) {
@@ -517,7 +517,7 @@ static bool HasOwnStatus(const CharaTask* chara) {
     return chara != 0 && !chara->IsUnkF();
 }
 
-void CosEditProtector::VFunc23() {
+void CosEditProtector::DrawContents() {
     atn::Vector3 target = atn::constant::VEC3_ZERO;
     if (IsColorPage()) {
         target = sColorPosition;
@@ -641,7 +641,7 @@ void CosEditProtector::VFunc23() {
         } else if (sBoardParams[i].mUnk0C != 0 && IsActivePage() && mCampTask->mCameraFrame >= 25.0f) {
             step = 1.0f;
         }
-        VFunc22(part, motion, 7, step);
+        UpdatePartMotion(part, motion, 7, step);
         if (part->FindLocatorInstance() != 0 && sBoardParams[i].mUnk10 != 0) {
             atn::Vector3 position = part->FindLocatorInstance()->mMtx.GetTranslation();
             position += mPartsOffset;
@@ -649,8 +649,8 @@ void CosEditProtector::VFunc23() {
             matrix.SetTranslation(position);
             part->FindLocatorInstance()->SetMatrix(matrix);
         }
-        VFunc20(part, "reference");
-        VFunc19(part, "reference");
+        SetPartRotation(part, "reference");
+        PlacePart(part, "reference");
     }
 
     mEquipBest->FreezeTask();
@@ -1164,7 +1164,7 @@ void CosEditProtector::SetBoardLayout(LayoutPart* part, Unk108* boards, int kind
     }
 }
 
-void CosEditProtector::VFunc09() {
+void CosEditProtector::ExecutePage() {
     if (mLoadings.size() == 0 && mLoadWaitFrame <= 0 && !IsLoadingEquip()) {
         atn::Pad* pad = atn::Pad::instance_;
         if (mIsBoardMove == 0 && mMoveDirection == 0 && mUnkFC == 0 && mIsShowWait == 0) {
@@ -1247,7 +1247,7 @@ void CosEditProtector::VFunc09() {
     }
 }
 
-void CosEditProtector::VFunc11(int value) {
+void CosEditProtector::ChangeState(int value) {
     int previous = mState;
     mState = value;
     switch (value) {
@@ -1426,7 +1426,7 @@ void CosEditProtector::SetEquipItem(int playerType, atn::D2A_Task* task, int slo
     task->SetVariableUv("iconUv01", uv);
 }
 
-void CosEditProtector::VFunc25() {
+void CosEditProtector::RefreshPage() {
     switch (mState) {
         case 2:
             ListArmors(GetEditChara()->mUnk4C);

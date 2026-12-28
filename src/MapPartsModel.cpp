@@ -19,10 +19,10 @@ MapPartsModel* MapPartsModel::SetTask(atn::Task* parent, int type, atn::CsvTab& 
 MapPartsModel::MapPartsModel(atn::Task* parent, int type, atn::CsvTab& csv)
     : MapPartsBase(parent, type), mModel(9, 0x20), mHideBirdView(0), mCenterCamera(0), mHasBox(0), mVisible(1) {
     mModel.LoadRequest(csv.GetNextCell(), 0);
-    Slot8(csv);
+    ParseOption(csv);
 }
 
-void MapPartsModel::Slot8(atn::CsvTab& csv) {
+void MapPartsModel::ParseOption(atn::CsvTab& csv) {
     atn::Vector3 position(0.0f, 0.0f, 0.0f);
     atn::Vector3 rotation(0.0f, 0.0f, 0.0f);
     atn::Vector3 scale(1.0f, 1.0f, 1.0f);
@@ -139,7 +139,7 @@ void MapPartsModel::Draw() {
     }
 }
 
-atn::AABB MapPartsModel::Slot7(atn::AABBTree* tree) {
+atn::AABB MapPartsModel::MakeBox(atn::AABBTree* tree) {
     atn::AABB box;
     atn::ModelChunk* chunk = mModel.GetChunk();
     if (chunk != 0) {
@@ -150,18 +150,18 @@ atn::AABB MapPartsModel::Slot7(atn::AABBTree* tree) {
             mModel.SetUnk200(handle);
         }
     } else {
-        return MapPartsBase::Slot7(tree);
+        return MapPartsBase::MakeBox(tree);
     }
     return box;
 }
 
-void MapPartsModel::Slot9(unsigned int nameCrc, int visible) {
+void MapPartsModel::SetVisibleByName(unsigned int nameCrc, int visible) {
     std::string leaf = atn::FileGetLeaf(mModel.GetName());
     if (nameCrc == atn::crc32(leaf.c_str()) || nameCrc == atn::crc32("<all>")) {
         mVisible = visible;
     }
 }
 
-bool MapPartsModel::Slot6(const atn::Vector3& pos) {
+bool MapPartsModel::IsHideBirdView(const atn::Vector3& pos) {
     return mHideBirdView != 0 && mHideY > 10.0f + pos.y;
 }

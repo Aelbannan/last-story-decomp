@@ -31,10 +31,10 @@ public:
     virtual void UpdateCollision();                       // slot 6  0x802F8678
     virtual void Damaged(AttackInfo& info, int a);        // slot 13 0x802F87E0
     virtual void DamagedSub(AttackInfo& info);            // slot 14 0x802F8A60
-    virtual float vfunc22() { return 8.0f; }              // slot 22 0x802FC848
+    virtual float GetBetobetoScale() { return 8.0f; }     // slot 22 0x802FC848
     virtual void StartAppear(const atn::Vector3& position, const atn::Vector3& offset);  // slot 30 0x802F8CA4
     virtual float GetConditionEffScale() const { return 3.5f; }  // slot 34 0x802FC840
-    virtual void vfunc57();                               // slot 57 0x802FB39C
+    virtual void ControlDead();                           // slot 57 0x802FB39C
 
     // Names unknown or descriptive.
     void UpdateMove();                                   // 0x802F8EBC, name descriptive: moves

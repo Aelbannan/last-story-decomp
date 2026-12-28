@@ -15,7 +15,8 @@ struct EnemyUpdateLocMot1Payload : atn::net::FuncMessagePayload {
 class func_enemy_update_loc_mot1 : public atn::net::FuncMessage {
 public:
     virtual bool GetFlag() const { return true; }
-    virtual bool VFunc05(const atn::net::FuncMessageRecord* record, const atn::net::FuncMessagePayload* payload) const {
+    virtual bool IsSameKey(const atn::net::FuncMessageRecord* record,
+                           const atn::net::FuncMessagePayload* payload) const {
         const EnemyUpdateLocMot1Payload& a = static_cast<const atn::net::FuncMessageRecordOf<EnemyUpdateLocMot1Payload>*>(record)->mPayload;
         const EnemyUpdateLocMot1Payload& b = *static_cast<const EnemyUpdateLocMot1Payload*>(payload);
         if (a.mField30 != b.mField30) {

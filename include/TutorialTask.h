@@ -56,7 +56,8 @@ public:
     // Receives the end of a page instead of GameTask; the type is unknown.
     struct Unk5B8 {
         virtual void VFunc00(int a) = 0;                             // slot 0, GameTask 0x805BB598
-        virtual void VFunc01(int a, int color, int b, int c, int frame) = 0;  // slot 1, GameTask 0x8037529C
+        // slot 1, GameTask 0x8037529C, name descriptive
+        virtual void StartFadeCapture(int a, int color, int b, int c, int frame) = 0;
     };
 
     static TutorialTask* SetTask(atn::Task* parent, int id, CharaTask* chara);  // 0x805B9F54

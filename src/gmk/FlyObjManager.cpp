@@ -151,7 +151,7 @@ void FlyObjManager::Draw() {
     }
 }
 
-void FlyObjManager::Slot6() {
+void FlyObjManager::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     int motionCount = 0;
     do {
@@ -197,7 +197,7 @@ int FlyObjManager::ScriptTrigger(ScriptParam* param) {
     return mFlyState;
 }
 
-int FlyObjManager::Slot15(GimmickDamageParam* param) {
+int FlyObjManager::Damaged(GimmickDamageParam* param) {
     if (param == 0) {
         return 0;
     }

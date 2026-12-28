@@ -404,649 +404,649 @@ namespace Script {
 
 class AI_archer_attack01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_archer_guard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_arganan01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_buffer_attackstable01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_buffer_guard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_buffer_guard02 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_buffer_pointguard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_em_archer_attack02 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_em_bridge_archer : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_em_monster_attack01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State06();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_em_scout : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
-    virtual int VFunc05();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
+    virtual int State05();
+    virtual int State07();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_em_sword_attack01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_em_sword_attack02 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_em_sword_pointguard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State06();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_em_type003 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_em_type010 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_em_type102 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_em_type103 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_em_type104 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_em_type105 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_em_type106 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
-    virtual int VFunc05();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
+    virtual int State05();
+    virtual int State07();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_fr_archer_pick01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_fr_buffer_pick01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_fr_follow_player : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc03();
-    virtual int VFunc06();
+    virtual int State00();
+    virtual int State03();
+    virtual int State06();
 };
 
 class AI_fr_magic_pick01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_fr_magic_pick02 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_fr_runaway : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
-    virtual int VFunc04();
-    virtual int VFunc07();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
+    virtual int State04();
+    virtual int State07();
+    virtual int StateCommon();
 };
 
 class AI_fr_sword_attack01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_fr_sword_pick01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_fr_sword_pointguard : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_fr_sword_pointguard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State06();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_fr_type005 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_fr_warppointescape : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int StateCommon();
 };
 
 class AI_jackal01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_magic_attack01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_magic_attack01_2 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_magic_attack02 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_magic_attackstable01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_magic_cure01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_magic_guard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_magic_guard01_2 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_magic_guard02 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc09();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State06();
+    virtual int State07();
+    virtual int State09();
+    virtual int StateCommon();
 };
 
 class AI_np_approach : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
-    virtual int VFunc06();
-    virtual int VFunc11();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
+    virtual int State06();
+    virtual int State11();
 };
 
 class AI_np_approach_plus : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
-    virtual int VFunc06();
-    virtual int VFunc11();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
+    virtual int State06();
+    virtual int State11();
 };
 
 class AI_np_follow_player : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc03();
-    virtual int VFunc06();
+    virtual int State00();
+    virtual int State03();
+    virtual int State06();
 };
 
 class AI_np_tagger_random : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
 };
 
 class AI_np_type001 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
 };
 
 class AI_np_type002 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
-    virtual int VFunc06();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
+    virtual int State06();
 };
 
 class AI_np_type003 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc03();
-    virtual int VFunc06();
+    virtual int State00();
+    virtual int State01();
+    virtual int State03();
+    virtual int State06();
 };
 
 class AI_np_type004 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc03();
-    virtual int VFunc06();
+    virtual int State00();
+    virtual int State03();
+    virtual int State06();
 };
 
 class AI_np_type005 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc03();
-    virtual int VFunc06();
+    virtual int State00();
+    virtual int State03();
+    virtual int State06();
 };
 
 class AI_np_wait_reaction : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc11();
+    virtual int State00();
+    virtual int State01();
+    virtual int State11();
 };
 
 class AI_np_wait_reaction_minus : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc11();
+    virtual int State00();
+    virtual int State01();
+    virtual int State11();
 };
 
 class AI_np_wait_reaction_minus2 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc11();
+    virtual int State00();
+    virtual int State01();
+    virtual int State11();
 };
 
 class AI_np_wait_reaction_plus : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc11();
+    virtual int State00();
+    virtual int State01();
+    virtual int State11();
 };
 
 class AI_quark01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc12();
-    virtual int VFunc13();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int State12();
+    virtual int State13();
+    virtual int StateCommon();
 };
 
 class AI_quark02 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int StateCommon();
 };
 
 class AI_silence_guard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc07();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State07();
+    virtual int StateCommon();
 };
 
 class AI_sword_guard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc04();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc07();
-    virtual int VFunc08();
-    virtual int VFunc12();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State04();
+    virtual int State05();
+    virtual int State06();
+    virtual int State07();
+    virtual int State08();
+    virtual int State12();
+    virtual int StateCommon();
 };
 
 class AI_sword_leaderguard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State06();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_sword_leaderguard02 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State06();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_sword_leaderguard03 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State06();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_sword_pointguard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc05();
-    virtual int VFunc06();
-    virtual int VFunc08();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State05();
+    virtual int State06();
+    virtual int State08();
+    virtual int StateCommon();
 };
 
 class AI_return_guard01 : public CharaAi {
 public:
-    virtual int VFunc00();
-    virtual int VFunc01();
-    virtual int VFunc13();
-    virtual int VFunc14();
+    virtual int State00();
+    virtual int State01();
+    virtual int State13();
+    virtual int StateCommon();
 };
 
 }  // namespace Script
@@ -1137,35 +1137,35 @@ AI::Script::CharaAi* FindScript(const char* name) {
 int RunScriptState(AI::Script::CharaAi* ai, int state) {
     switch (state) {
     case 0:
-        return ai->VFunc00();
+        return ai->State00();
     case 1:
-        return ai->VFunc01();
+        return ai->State01();
     case 2:
-        return ai->VFunc02();
+        return ai->State02();
     case 3:
-        return ai->VFunc03();
+        return ai->State03();
     case 4:
-        return ai->VFunc04();
+        return ai->State04();
     case 5:
-        return ai->VFunc05();
+        return ai->State05();
     case 6:
-        return ai->VFunc06();
+        return ai->State06();
     case 7:
-        return ai->VFunc07();
+        return ai->State07();
     case 8:
-        return ai->VFunc08();
+        return ai->State08();
     case 9:
-        return ai->VFunc09();
+        return ai->State09();
     case 10:
-        return ai->VFunc10();
+        return ai->State10();
     case 11:
-        return ai->VFunc11();
+        return ai->State11();
     case 12:
-        return ai->VFunc12();
+        return ai->State12();
     case 13:
-        return ai->VFunc13();
+        return ai->State13();
     case 14:
-        return ai->VFunc14();
+        return ai->StateCommon();
     default:
         return -1;
     }
@@ -1173,7 +1173,7 @@ int RunScriptState(AI::Script::CharaAi* ai, int state) {
 
 using namespace AI::Script;
 
-int AI_archer_attack01::VFunc00() {
+int AI_archer_attack01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
     lbl_807C6A40.mVar[3] = 90;
@@ -1184,7 +1184,7 @@ int AI_archer_attack01::VFunc00() {
     return state;
 }
 
-int AI_archer_attack01::VFunc06() {
+int AI_archer_attack01::State06() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = AttackOrStop();
         if (state == 6) {
@@ -1229,7 +1229,7 @@ int AI_archer_attack01::VFunc06() {
     return -1;
 }
 
-int AI_archer_attack01::VFunc04() {
+int AI_archer_attack01::State04() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
@@ -1247,7 +1247,7 @@ int AI_archer_attack01::VFunc04() {
     return -1;
 }
 
-int AI_archer_attack01::VFunc07() {
+int AI_archer_attack01::State07() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = ApproachOrAttack();
         if (state == 9) {
@@ -1282,7 +1282,7 @@ int AI_archer_attack01::VFunc07() {
     return -1;
 }
 
-int AI_archer_attack01::VFunc14() {
+int AI_archer_attack01::StateCommon() {
     int state = fn_8001FB08();
     if (state == 0) {
         return Change(0);
@@ -1294,7 +1294,7 @@ int AI_archer_attack01::VFunc14() {
     return -1;
 }
 
-int AI_archer_attack01::VFunc01() {
+int AI_archer_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -1324,7 +1324,7 @@ int AI_archer_attack01::VFunc01() {
     return -1;
 }
 
-int AI_archer_attack01::VFunc05() {
+int AI_archer_attack01::State05() {
     int state = Combo();
     if (state == 6) {
         int next = fn_8003DBA4();
@@ -1342,7 +1342,7 @@ int AI_archer_attack01::VFunc05() {
     return -1;
 }
 
-int AI_archer_attack01::VFunc08() {
+int AI_archer_attack01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -1350,7 +1350,7 @@ int AI_archer_attack01::VFunc08() {
     return -1;
 }
 
-int AI_archer_attack01::VFunc09() {
+int AI_archer_attack01::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -1384,7 +1384,7 @@ int fn_8001FB08() {
     return state;
 }
 
-int AI_archer_guard01::VFunc00() {
+int AI_archer_guard01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
     lbl_807C6A40.mVar[3] = 90;
@@ -1397,7 +1397,7 @@ int AI_archer_guard01::VFunc00() {
     return state;
 }
 
-int AI_archer_guard01::VFunc06() {
+int AI_archer_guard01::State06() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 1) {
         return Change(1);
@@ -1452,7 +1452,7 @@ int AI_archer_guard01::VFunc06() {
     return -1;
 }
 
-int AI_archer_guard01::VFunc04() {
+int AI_archer_guard01::State04() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
@@ -1470,7 +1470,7 @@ int AI_archer_guard01::VFunc04() {
     return -1;
 }
 
-int AI_archer_guard01::VFunc07() {
+int AI_archer_guard01::State07() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 1) {
         return Change(1);
@@ -1509,7 +1509,7 @@ int AI_archer_guard01::VFunc07() {
     return -1;
 }
 
-int AI_archer_guard01::VFunc14() {
+int AI_archer_guard01::StateCommon() {
     int state = fn_800209F0();
     if (state == 0) {
         return Change(0);
@@ -1521,7 +1521,7 @@ int AI_archer_guard01::VFunc14() {
     return -1;
 }
 
-int AI_archer_guard01::VFunc01() {
+int AI_archer_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -1558,7 +1558,7 @@ int AI_archer_guard01::VFunc01() {
     return -1;
 }
 
-int AI_archer_guard01::VFunc05() {
+int AI_archer_guard01::State05() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 10) {
         return Change(1);
@@ -1583,7 +1583,7 @@ int AI_archer_guard01::VFunc05() {
     return -1;
 }
 
-int AI_archer_guard01::VFunc08() {
+int AI_archer_guard01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -1591,7 +1591,7 @@ int AI_archer_guard01::VFunc08() {
     return -1;
 }
 
-int AI_archer_guard01::VFunc09() {
+int AI_archer_guard01::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -1625,7 +1625,7 @@ int fn_800209F0() {
     return state;
 }
 
-int AI_arganan01::VFunc00() {
+int AI_arganan01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[4] = 80;
     lbl_807C6A40.mChanged = 1;
@@ -1635,7 +1635,7 @@ int AI_arganan01::VFunc00() {
     return state;
 }
 
-int AI_arganan01::VFunc01() {
+int AI_arganan01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -1676,7 +1676,7 @@ int AI_arganan01::VFunc01() {
     return -1;
 }
 
-int AI_arganan01::VFunc04() {
+int AI_arganan01::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -1684,7 +1684,7 @@ int AI_arganan01::VFunc04() {
     return -1;
 }
 
-int AI_arganan01::VFunc07() {
+int AI_arganan01::State07() {
     if (IsCharaOutOfAiArea(lbl_807C68C0.mSelf)) {
         Order(16, 0);
         lbl_807C6A40.mChanged = 1;
@@ -1698,7 +1698,7 @@ int AI_arganan01::VFunc07() {
     return -1;
 }
 
-int AI_arganan01::VFunc09() {
+int AI_arganan01::State09() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 0);
         return Change(1);
@@ -1706,7 +1706,7 @@ int AI_arganan01::VFunc09() {
     return -1;
 }
 
-int AI_arganan01::VFunc14() {
+int AI_arganan01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -1714,7 +1714,7 @@ int AI_arganan01::VFunc14() {
     return -1;
 }
 
-int AI_arganan01::VFunc06() {
+int AI_arganan01::State06() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 0);
         return Change(1);
@@ -1722,7 +1722,7 @@ int AI_arganan01::VFunc06() {
     return -1;
 }
 
-int AI_buffer_attackstable01::VFunc00() {
+int AI_buffer_attackstable01::State00() {
     lbl_807C6A40.mVar[4] = 60;
     lbl_807C6A40.mVar[5] = 80;
     lbl_807C6A40.mChanged = 1;
@@ -1730,7 +1730,7 @@ int AI_buffer_attackstable01::VFunc00() {
     return 1;
 }
 
-int AI_buffer_attackstable01::VFunc01() {
+int AI_buffer_attackstable01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -1758,7 +1758,7 @@ int AI_buffer_attackstable01::VFunc01() {
     return -1;
 }
 
-int AI_buffer_attackstable01::VFunc09() {
+int AI_buffer_attackstable01::State09() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 0);
         return Change(1);
@@ -1766,7 +1766,7 @@ int AI_buffer_attackstable01::VFunc09() {
     return -1;
 }
 
-int AI_buffer_attackstable01::VFunc14() {
+int AI_buffer_attackstable01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -1774,7 +1774,7 @@ int AI_buffer_attackstable01::VFunc14() {
     return -1;
 }
 
-int AI_buffer_guard01::VFunc00() {
+int AI_buffer_guard01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[4] = 60;
     lbl_807C6A40.mVar[5] = 80;
@@ -1786,7 +1786,7 @@ int AI_buffer_guard01::VFunc00() {
     return state;
 }
 
-int AI_buffer_guard01::VFunc01() {
+int AI_buffer_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -1850,7 +1850,7 @@ int AI_buffer_guard01::VFunc01() {
     return -1;
 }
 
-int AI_buffer_guard01::VFunc04() {
+int AI_buffer_guard01::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -1858,7 +1858,7 @@ int AI_buffer_guard01::VFunc04() {
     return -1;
 }
 
-int AI_buffer_guard01::VFunc07() {
+int AI_buffer_guard01::State07() {
     if (IsCharaOutOfAiArea(lbl_807C68C0.mSelf)) {
         Order(16, 0);
         lbl_807C6A40.mChanged = 1;
@@ -1879,7 +1879,7 @@ int AI_buffer_guard01::VFunc07() {
     return -1;
 }
 
-int AI_buffer_guard01::VFunc09() {
+int AI_buffer_guard01::State09() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 0);
         return Change(1);
@@ -1887,7 +1887,7 @@ int AI_buffer_guard01::VFunc09() {
     return -1;
 }
 
-int AI_buffer_guard01::VFunc14() {
+int AI_buffer_guard01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -1895,7 +1895,7 @@ int AI_buffer_guard01::VFunc14() {
     return -1;
 }
 
-int AI_buffer_guard01::VFunc06() {
+int AI_buffer_guard01::State06() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 0);
         return Change(1);
@@ -1903,7 +1903,7 @@ int AI_buffer_guard01::VFunc06() {
     return -1;
 }
 
-int AI_buffer_guard02::VFunc00() {
+int AI_buffer_guard02::State00() {
     int state = 1;
     lbl_807C6A40.mVar[4] = 60;
     lbl_807C6A40.mVar[5] = 80;
@@ -1915,7 +1915,7 @@ int AI_buffer_guard02::VFunc00() {
     return state;
 }
 
-int AI_buffer_guard02::VFunc01() {
+int AI_buffer_guard02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -1985,7 +1985,7 @@ int AI_buffer_guard02::VFunc01() {
     return -1;
 }
 
-int AI_buffer_guard02::VFunc04() {
+int AI_buffer_guard02::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -1993,7 +1993,7 @@ int AI_buffer_guard02::VFunc04() {
     return -1;
 }
 
-int AI_buffer_guard02::VFunc07() {
+int AI_buffer_guard02::State07() {
     if (IsCharaOutOfAiArea(lbl_807C68C0.mSelf)) {
         Order(16, 0);
         lbl_807C6A40.mChanged = 1;
@@ -2014,7 +2014,7 @@ int AI_buffer_guard02::VFunc07() {
     return -1;
 }
 
-int AI_buffer_guard02::VFunc09() {
+int AI_buffer_guard02::State09() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 0);
         return Change(1);
@@ -2022,7 +2022,7 @@ int AI_buffer_guard02::VFunc09() {
     return -1;
 }
 
-int AI_buffer_guard02::VFunc14() {
+int AI_buffer_guard02::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -2030,7 +2030,7 @@ int AI_buffer_guard02::VFunc14() {
     return -1;
 }
 
-int AI_buffer_guard02::VFunc06() {
+int AI_buffer_guard02::State06() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 0);
         return Change(1);
@@ -2038,7 +2038,7 @@ int AI_buffer_guard02::VFunc06() {
     return -1;
 }
 
-int AI_buffer_pointguard01::VFunc00() {
+int AI_buffer_pointguard01::State00() {
     lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
@@ -2047,7 +2047,7 @@ int AI_buffer_pointguard01::VFunc00() {
     return Change(1);
 }
 
-int AI_buffer_pointguard01::VFunc01() {
+int AI_buffer_pointguard01::State01() {
     if (EnterStep() == 1) {
         if (lbl_807C6A40.mVar[15] == 0) {
             return -1;
@@ -2111,14 +2111,14 @@ int AI_buffer_pointguard01::VFunc01() {
     return -1;
 }
 
-int AI_buffer_pointguard01::VFunc09() {
+int AI_buffer_pointguard01::State09() {
     if (lbl_807C68C0.mOrderDone) {
         return Change(1);
     }
     return -1;
 }
 
-int AI_buffer_pointguard01::VFunc05() {
+int AI_buffer_pointguard01::State05() {
     if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[2]) {
         if (fn_8001BC80(lbl_807C68C0.mSelf, 0)) {
             if (lbl_807C68C0.mOrderDone && lbl_807C6A40.mVar[4] == 1) {
@@ -2153,7 +2153,7 @@ int AI_buffer_pointguard01::VFunc05() {
     return 1;
 }
 
-int AI_buffer_pointguard01::VFunc14() {
+int AI_buffer_pointguard01::StateCommon() {
     if (lbl_807C6A40.mVar[10] > 0) {
         if (fn_8001BC80(lbl_807C68C0.mSelf, 0)) {
             int state = EnterStep();
@@ -2176,21 +2176,21 @@ int AI_buffer_pointguard01::VFunc14() {
     return -1;
 }
 
-int AI_buffer_pointguard01::VFunc08() {
+int AI_buffer_pointguard01::State08() {
     if (lbl_807C68C0.mOrderDone) {
         return Change(1);
     }
     return -1;
 }
 
-int AI_em_archer_attack02::VFunc00() {
+int AI_em_archer_attack02::State00() {
     lbl_807C6A40.mVar[2] = 30;
     lbl_807C6A40.mVar[3] = 90;
     lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[1];
     return Change(1);
 }
 
-int AI_em_archer_attack02::VFunc06() {
+int AI_em_archer_attack02::State06() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = AttackOrStop();
         if (state == 1) {
@@ -2235,7 +2235,7 @@ int AI_em_archer_attack02::VFunc06() {
     return -1;
 }
 
-int AI_em_archer_attack02::VFunc04() {
+int AI_em_archer_attack02::State04() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
@@ -2253,7 +2253,7 @@ int AI_em_archer_attack02::VFunc04() {
     return -1;
 }
 
-int AI_em_archer_attack02::VFunc07() {
+int AI_em_archer_attack02::State07() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = ApproachOrAttack();
         if (state == 6) {
@@ -2288,7 +2288,7 @@ int AI_em_archer_attack02::VFunc07() {
     return -1;
 }
 
-int AI_em_archer_attack02::VFunc14() {
+int AI_em_archer_attack02::StateCommon() {
     int state = fn_80023C84();
     if (state == 0) {
         return Change(0);
@@ -2300,7 +2300,7 @@ int AI_em_archer_attack02::VFunc14() {
     return -1;
 }
 
-int AI_em_archer_attack02::VFunc01() {
+int AI_em_archer_attack02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -2335,7 +2335,7 @@ int AI_em_archer_attack02::VFunc01() {
     return -1;
 }
 
-int AI_em_archer_attack02::VFunc05() {
+int AI_em_archer_attack02::State05() {
     int state = Combo();
     if (state == 8) {
         return Change(8);
@@ -2353,7 +2353,7 @@ int AI_em_archer_attack02::VFunc05() {
     return -1;
 }
 
-int AI_em_archer_attack02::VFunc08() {
+int AI_em_archer_attack02::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -2361,7 +2361,7 @@ int AI_em_archer_attack02::VFunc08() {
     return -1;
 }
 
-int AI_em_archer_attack02::VFunc09() {
+int AI_em_archer_attack02::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -2369,7 +2369,7 @@ int AI_em_archer_attack02::VFunc09() {
     return -1;
 }
 
-int AI_em_archer_attack02::VFunc03() {
+int AI_em_archer_attack02::State03() {
     if (lbl_807C68C0.mOrderDone) {
         return Change(7);
     }
@@ -2402,13 +2402,13 @@ int fn_80023C84() {
     return state;
 }
 
-int AI_em_bridge_archer::VFunc00() {
+int AI_em_bridge_archer::State00() {
     lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
     return Change(1);
 }
 
-int AI_em_bridge_archer::VFunc09() {
+int AI_em_bridge_archer::State09() {
     if (lbl_807C68C0.mOrderDone) {
         if (HasTarget()) {
             Shoot(lbl_807C6A40.mVar[1]);
@@ -2419,19 +2419,19 @@ int AI_em_bridge_archer::VFunc09() {
     return -1;
 }
 
-int AI_em_bridge_archer::VFunc01() {
+int AI_em_bridge_archer::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
     if (Select5DC()) {
-        VFunc04();
+        State04();
         return Change(9);
     }
     Order(0, lbl_807C6A40.mVar[2]);
     return Change(9);
 }
 
-int AI_em_bridge_archer::VFunc14() {
+int AI_em_bridge_archer::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -2439,7 +2439,7 @@ int AI_em_bridge_archer::VFunc14() {
     return -1;
 }
 
-int AI_em_bridge_archer::VFunc04() {
+int AI_em_bridge_archer::State04() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, lbl_807C6A40.mVar[2]);
         return Change(9);
@@ -2447,19 +2447,19 @@ int AI_em_bridge_archer::VFunc04() {
     return -1;
 }
 
-int AI_em_bridge_archer::VFunc07() {
+int AI_em_bridge_archer::State07() {
     if (lbl_807C68C0.mOrderDone) {
         return Change(1);
     }
     return -1;
 }
 
-int AI_em_monster_attack01::VFunc00() {
+int AI_em_monster_attack01::State00() {
     lbl_807C6A40.mVar[2] = 15;
     return Change(1);
 }
 
-int AI_em_monster_attack01::VFunc05() {
+int AI_em_monster_attack01::State05() {
     int state = Combo();
     if (state == 6) {
         Approach(lbl_807C68C0.mTarget);
@@ -2471,7 +2471,7 @@ int AI_em_monster_attack01::VFunc05() {
     return -1;
 }
 
-int AI_em_monster_attack01::VFunc08() {
+int AI_em_monster_attack01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -2479,7 +2479,7 @@ int AI_em_monster_attack01::VFunc08() {
     return -1;
 }
 
-int AI_em_monster_attack01::VFunc06() {
+int AI_em_monster_attack01::State06() {
     if (CanCharaAct(lbl_807C68C0.mTarget)) {
         if (lbl_807C68C0.mOrderDone) {
             Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
@@ -2498,7 +2498,7 @@ int AI_em_monster_attack01::VFunc06() {
     return Change(1);
 }
 
-int AI_em_monster_attack01::VFunc14() {
+int AI_em_monster_attack01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -2506,7 +2506,7 @@ int AI_em_monster_attack01::VFunc14() {
     return -1;
 }
 
-int AI_em_monster_attack01::VFunc01() {
+int AI_em_monster_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -2521,7 +2521,7 @@ int AI_em_monster_attack01::VFunc01() {
 // of AI_em_scout in the string pool (0x8072FF60 + 992). The name is descriptive.
 void ShowNoHidePoint() { ShowText("隠れるポイント未発見"); }
 
-int AI_em_scout::VFunc01() {
+int AI_em_scout::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -2547,7 +2547,7 @@ int AI_em_scout::VFunc01() {
     return -1;
 }
 
-int AI_em_scout::VFunc00() {
+int AI_em_scout::State00() {
     lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
@@ -2557,7 +2557,7 @@ int AI_em_scout::VFunc00() {
     return Change(1);
 }
 
-int AI_em_scout::VFunc14() {
+int AI_em_scout::StateCommon() {
     lbl_807C6A40.mVar[10] = Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget);
     lbl_807C6A40.mChanged = 1;
     if (EnterStep() == 1) {
@@ -2567,7 +2567,7 @@ int AI_em_scout::VFunc14() {
     return -1;
 }
 
-int AI_em_scout::VFunc09() {
+int AI_em_scout::State09() {
     if (lbl_807C68C0.mOrderDone) {
         Order(6, 1);
         lbl_807C6A40.mChanged = 1;
@@ -2579,7 +2579,7 @@ int AI_em_scout::VFunc09() {
     return -1;
 }
 
-int AI_em_scout::VFunc07() {
+int AI_em_scout::State07() {
     if (Select5DC()) {
         Order(2, lbl_807C68C0.mSkillId);
         lbl_807C6A40.mChanged = 1;
@@ -2593,21 +2593,21 @@ int AI_em_scout::VFunc07() {
     return 1;
 }
 
-int AI_em_scout::VFunc08() {
+int AI_em_scout::State08() {
     Order(20, "CH_PSN_MEET04C");
     lbl_807C6A40.mChanged = 1;
     lbl_807C6A40.mVar[4] = 5;
     return 1;
 }
 
-int AI_em_scout::VFunc03() {
+int AI_em_scout::State03() {
     Order(1, FindEscapePoint());
     lbl_807C6A40.mChanged = 1;
     lbl_807C6A40.mVar[5] = 1;
     return 1;
 }
 
-int AI_em_scout::VFunc05() {
+int AI_em_scout::State05() {
     Order(7, 0, lbl_807C68C0.mTarget);
     lbl_807C6A40.mChanged = 1;
     lbl_807C6A40.mVar[4] = 6;
@@ -2651,7 +2651,7 @@ int fn_80024BC0() {
     return 3;
 }
 
-int AI_em_sword_attack01::VFunc00() {
+int AI_em_sword_attack01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[1] = 90;
     lbl_807C6A40.mVar[2] = 15;
@@ -2662,7 +2662,7 @@ int AI_em_sword_attack01::VFunc00() {
     return state;
 }
 
-int AI_em_sword_attack01::VFunc07() {
+int AI_em_sword_attack01::State07() {
     int state = Move();
     if (state == 6) {
         int next = fn_8003DBA4();
@@ -2677,7 +2677,7 @@ int AI_em_sword_attack01::VFunc07() {
     return -1;
 }
 
-int AI_em_sword_attack01::VFunc04() {
+int AI_em_sword_attack01::State04() {
     if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
         Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
         return Change(5);
@@ -2689,7 +2689,7 @@ int AI_em_sword_attack01::VFunc04() {
     return -1;
 }
 
-int AI_em_sword_attack01::VFunc05() {
+int AI_em_sword_attack01::State05() {
     int state = Combo();
     if (state == 6) {
         int next = fn_8003DBA4();
@@ -2707,7 +2707,7 @@ int AI_em_sword_attack01::VFunc05() {
     return -1;
 }
 
-int AI_em_sword_attack01::VFunc08() {
+int AI_em_sword_attack01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -2715,7 +2715,7 @@ int AI_em_sword_attack01::VFunc08() {
     return -1;
 }
 
-int AI_em_sword_attack01::VFunc06() {
+int AI_em_sword_attack01::State06() {
     if (CanCharaAct(lbl_807C68C0.mTarget)) {
         if (lbl_807C68C0.mOrderDone) {
             Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
@@ -2740,7 +2740,7 @@ int AI_em_sword_attack01::VFunc06() {
     return Change(1);
 }
 
-int AI_em_sword_attack01::VFunc14() {
+int AI_em_sword_attack01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -2748,7 +2748,7 @@ int AI_em_sword_attack01::VFunc14() {
     return -1;
 }
 
-int AI_em_sword_attack01::VFunc01() {
+int AI_em_sword_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -2765,7 +2765,7 @@ int AI_em_sword_attack01::VFunc01() {
     return -1;
 }
 
-int AI_em_sword_attack02::VFunc00() {
+int AI_em_sword_attack02::State00() {
     int state = 1;
     lbl_807C6A40.mVar[1] = 90;
     lbl_807C6A40.mVar[2] = 15;
@@ -2776,7 +2776,7 @@ int AI_em_sword_attack02::VFunc00() {
     return state;
 }
 
-int AI_em_sword_attack02::VFunc07() {
+int AI_em_sword_attack02::State07() {
     int state = Move();
     if (state == 6) {
         int next = fn_8003DBA4();
@@ -2791,7 +2791,7 @@ int AI_em_sword_attack02::VFunc07() {
     return -1;
 }
 
-int AI_em_sword_attack02::VFunc04() {
+int AI_em_sword_attack02::State04() {
     if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
         Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
         return Change(5);
@@ -2803,7 +2803,7 @@ int AI_em_sword_attack02::VFunc04() {
     return -1;
 }
 
-int AI_em_sword_attack02::VFunc05() {
+int AI_em_sword_attack02::State05() {
     int state = Combo();
     if (state == 6) {
         int next = fn_8003DBA4();
@@ -2837,7 +2837,7 @@ int AI_em_sword_attack02::VFunc05() {
     return -1;
 }
 
-int AI_em_sword_attack02::VFunc08() {
+int AI_em_sword_attack02::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -2845,7 +2845,7 @@ int AI_em_sword_attack02::VFunc08() {
     return -1;
 }
 
-int AI_em_sword_attack02::VFunc06() {
+int AI_em_sword_attack02::State06() {
     if (CanCharaAct(lbl_807C68C0.mTarget)) {
         if (lbl_807C68C0.mOrderDone) {
             Order(4, lbl_807C68C0.mTarget, lbl_807C6A40.mVar[2]);
@@ -2870,7 +2870,7 @@ int AI_em_sword_attack02::VFunc06() {
     return Change(1);
 }
 
-int AI_em_sword_attack02::VFunc14() {
+int AI_em_sword_attack02::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -2878,7 +2878,7 @@ int AI_em_sword_attack02::VFunc14() {
     return -1;
 }
 
-int AI_em_sword_attack02::VFunc01() {
+int AI_em_sword_attack02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -2895,7 +2895,7 @@ int AI_em_sword_attack02::VFunc01() {
     return -1;
 }
 
-int AI_em_sword_pointguard01::VFunc00() {
+int AI_em_sword_pointguard01::State00() {
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
@@ -2905,7 +2905,7 @@ int AI_em_sword_pointguard01::VFunc00() {
     return Change(1);
 }
 
-int AI_em_sword_pointguard01::VFunc05() {
+int AI_em_sword_pointguard01::State05() {
     if (CanCharaAct(lbl_807C68C0.mTarget)) {
         if (lbl_807C6A40.mVar[1] == 4) {
             int state = Combo();
@@ -2941,7 +2941,7 @@ int AI_em_sword_pointguard01::VFunc05() {
     return Change(1);
 }
 
-int AI_em_sword_pointguard01::VFunc08() {
+int AI_em_sword_pointguard01::State08() {
     if (PointDistance(lbl_807C6A40.mUnk78[5], lbl_807C68C0.mSelf) >= lbl_807C6A40.mVar[4]) {
         lbl_807C6A40.mVar[1] = 0;
         return Change(1);
@@ -2953,7 +2953,7 @@ int AI_em_sword_pointguard01::VFunc08() {
     return -1;
 }
 
-int AI_em_sword_pointguard01::VFunc06() {
+int AI_em_sword_pointguard01::State06() {
     int state = SwingOrStop();
     if (state == 5) {
         return Change(5);
@@ -2968,7 +2968,7 @@ int AI_em_sword_pointguard01::VFunc06() {
     return -1;
 }
 
-int AI_em_sword_pointguard01::VFunc14() {
+int AI_em_sword_pointguard01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -2976,7 +2976,7 @@ int AI_em_sword_pointguard01::VFunc14() {
     return -1;
 }
 
-int AI_em_sword_pointguard01::VFunc01() {
+int AI_em_sword_pointguard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -3039,7 +3039,7 @@ int AI_em_sword_pointguard01::VFunc01() {
     return -1;
 }
 
-int AI_em_type003::VFunc00() {
+int AI_em_type003::State00() {
     lbl_807C6A40.mVar[1] = 40;
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mChanged = 1;
@@ -3047,7 +3047,7 @@ int AI_em_type003::VFunc00() {
     return 1;
 }
 
-int AI_em_type003::VFunc05() {
+int AI_em_type003::State05() {
     if (PointDistance(lbl_807C6A40.mVar[2], lbl_807C68C0.mTarget) > lbl_807C6A40.mVar[1]) {
         ReturnToPoint(lbl_807C6A40.mVar[2], 10);
         return Change(1);
@@ -3062,7 +3062,7 @@ int AI_em_type003::VFunc05() {
     return -1;
 }
 
-int AI_em_type003::VFunc08() {
+int AI_em_type003::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -3070,7 +3070,7 @@ int AI_em_type003::VFunc08() {
     return -1;
 }
 
-int AI_em_type003::VFunc14() {
+int AI_em_type003::StateCommon() {
     if (EnterStep() == 1) {
         ReturnToPoint(lbl_807C6A40.mVar[2], 10);
         return Change(1);
@@ -3078,7 +3078,7 @@ int AI_em_type003::VFunc14() {
     return -1;
 }
 
-int AI_em_type003::VFunc01() {
+int AI_em_type003::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -3092,7 +3092,7 @@ int AI_em_type003::VFunc01() {
     return -1;
 }
 
-int AI_em_type010::VFunc00() {
+int AI_em_type010::State00() {
     lbl_807C6A40.mVar[1] = 40;
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
@@ -3103,7 +3103,7 @@ int AI_em_type010::VFunc00() {
     return 1;
 }
 
-int AI_em_type010::VFunc01() {
+int AI_em_type010::State01() {
     if (lbl_807C6A40.mVar[4] == 1) {
         if (lbl_807C68C0.mOrderDone) {
             Order(8, lbl_807C6A40.mVar[3], 5);
@@ -3124,7 +3124,7 @@ int AI_em_type010::VFunc01() {
     return -1;
 }
 
-int AI_em_type010::VFunc05() {
+int AI_em_type010::State05() {
     if (PointDistance(lbl_807C6A40.mVar[2], lbl_807C68C0.mTarget) > lbl_807C6A40.mVar[1]) {
         ReturnToPoint(lbl_807C6A40.mVar[2], 10);
         return Change(1);
@@ -3139,7 +3139,7 @@ int AI_em_type010::VFunc05() {
     return -1;
 }
 
-int AI_em_type010::VFunc08() {
+int AI_em_type010::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -3147,7 +3147,7 @@ int AI_em_type010::VFunc08() {
     return -1;
 }
 
-int AI_em_type010::VFunc14() {
+int AI_em_type010::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -3170,11 +3170,11 @@ int AI_em_type010::VFunc14() {
     return -1;
 }
 
-int AI_em_type102::VFunc00() {
+int AI_em_type102::State00() {
     return Change(1);
 }
 
-int AI_em_type102::VFunc09() {
+int AI_em_type102::State09() {
     if (lbl_807C68C0.mOrderDone) {
         if (HasTarget()) {
             Shoot(10);
@@ -3185,18 +3185,18 @@ int AI_em_type102::VFunc09() {
     return -1;
 }
 
-int AI_em_type102::VFunc01() {
+int AI_em_type102::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
     if (Select5DC()) {
-        VFunc04();
+        State04();
         return Change(9);
     }
     return -1;
 }
 
-int AI_em_type102::VFunc14() {
+int AI_em_type102::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -3204,7 +3204,7 @@ int AI_em_type102::VFunc14() {
     return -1;
 }
 
-int AI_em_type102::VFunc04() {
+int AI_em_type102::State04() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 210);
         return Change(9);
@@ -3212,14 +3212,14 @@ int AI_em_type102::VFunc04() {
     return -1;
 }
 
-int AI_em_type102::VFunc07() {
+int AI_em_type102::State07() {
     if (lbl_807C68C0.mOrderDone) {
         return Change(1);
     }
     return -1;
 }
 
-int AI_em_type103::VFunc09() {
+int AI_em_type103::State09() {
     if (lbl_807C68C0.mOrderDone) {
         if (HasTarget()) {
             Shoot(3);
@@ -3230,18 +3230,18 @@ int AI_em_type103::VFunc09() {
     return -1;
 }
 
-int AI_em_type103::VFunc01() {
+int AI_em_type103::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
     if (HasTarget()) {
         if (lbl_807C6A40.mVar[1] == 0) {
             if (Select714()) {
-                VFunc04();
+                State04();
                 return Change(9);
             }
             if (Select5DC()) {
-                VFunc04();
+                State04();
                 return Change(9);
             }
             return -1;
@@ -3258,7 +3258,7 @@ int AI_em_type103::VFunc01() {
     return -1;
 }
 
-int AI_em_type103::VFunc04() {
+int AI_em_type103::State04() {
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mOrderDone) {
             Order(0, 180);
@@ -3276,7 +3276,7 @@ int AI_em_type103::VFunc04() {
     return -1;
 }
 
-int AI_em_type103::VFunc14() {
+int AI_em_type103::StateCommon() {
     int state = fn_800281A0();
     if (state == 0) {
         return Change(0);
@@ -3288,7 +3288,7 @@ int AI_em_type103::VFunc14() {
     return -1;
 }
 
-int AI_em_type103::VFunc06() {
+int AI_em_type103::State06() {
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mOrderDone) {
             Order(0, 150);
@@ -3305,7 +3305,7 @@ int AI_em_type103::VFunc06() {
             return -1;
         }
         if (Select634()) {
-            VFunc04();
+            State04();
             return Change(4);
         }
         return -1;
@@ -3320,7 +3320,7 @@ int AI_em_type103::VFunc06() {
     return -1;
 }
 
-int AI_em_type103::VFunc05() {
+int AI_em_type103::State05() {
     int state = Combo();
     if (state == 6) {
         int next = fn_8003DBA4();
@@ -3338,7 +3338,7 @@ int AI_em_type103::VFunc05() {
     return -1;
 }
 
-int AI_em_type103::VFunc08() {
+int AI_em_type103::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -3346,7 +3346,7 @@ int AI_em_type103::VFunc08() {
     return -1;
 }
 
-int AI_em_type103::VFunc07() {
+int AI_em_type103::State07() {
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mOrderDone) {
             Order(0, 180);
@@ -3368,7 +3368,7 @@ int AI_em_type103::VFunc07() {
     return -1;
 }
 
-int AI_em_type103::VFunc00() {
+int AI_em_type103::State00() {
     lbl_807C6A40.mVar[2] = 30;
     lbl_807C6A40.mVar[3] = 90;
     return Change(1);
@@ -3400,7 +3400,7 @@ int fn_800281A0() {
     return state;
 }
 
-int AI_em_type104::VFunc09() {
+int AI_em_type104::State09() {
     if (lbl_807C68C0.mOrderDone) {
         if (HasTarget()) {
             Shoot(3);
@@ -3411,14 +3411,14 @@ int AI_em_type104::VFunc09() {
     return -1;
 }
 
-int AI_em_type104::VFunc01() {
+int AI_em_type104::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
     if (HasTarget()) {
         if (lbl_807C6A40.mVar[1] == 0) {
             if (Select5DC()) {
-                VFunc04();
+                State04();
                 return Change(9);
             }
             return -1;
@@ -3435,7 +3435,7 @@ int AI_em_type104::VFunc01() {
     return -1;
 }
 
-int AI_em_type104::VFunc04() {
+int AI_em_type104::State04() {
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mOrderDone) {
             Order(0, 90);
@@ -3453,7 +3453,7 @@ int AI_em_type104::VFunc04() {
     return -1;
 }
 
-int AI_em_type104::VFunc14() {
+int AI_em_type104::StateCommon() {
     int state = fn_80028D00();
     if (state == 0) {
         return Change(0);
@@ -3465,7 +3465,7 @@ int AI_em_type104::VFunc14() {
     return -1;
 }
 
-int AI_em_type104::VFunc06() {
+int AI_em_type104::State06() {
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mOrderDone) {
             Order(0, 90);
@@ -3482,7 +3482,7 @@ int AI_em_type104::VFunc06() {
             return -1;
         }
         if (Select634()) {
-            VFunc04();
+            State04();
             return Change(4);
         }
         return -1;
@@ -3497,7 +3497,7 @@ int AI_em_type104::VFunc06() {
     return -1;
 }
 
-int AI_em_type104::VFunc05() {
+int AI_em_type104::State05() {
     int state = Combo();
     if (state == 6) {
         int next = fn_8003DBA4();
@@ -3515,7 +3515,7 @@ int AI_em_type104::VFunc05() {
     return -1;
 }
 
-int AI_em_type104::VFunc08() {
+int AI_em_type104::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -3523,7 +3523,7 @@ int AI_em_type104::VFunc08() {
     return -1;
 }
 
-int AI_em_type104::VFunc07() {
+int AI_em_type104::State07() {
     if (lbl_807C6A40.mVar[1] == 0) {
         if (lbl_807C68C0.mOrderDone) {
             Order(0, 90);
@@ -3545,7 +3545,7 @@ int AI_em_type104::VFunc07() {
     return -1;
 }
 
-int AI_em_type104::VFunc00() {
+int AI_em_type104::State00() {
     lbl_807C6A40.mVar[2] = 30;
     lbl_807C6A40.mVar[3] = 90;
     return Change(1);
@@ -3577,13 +3577,13 @@ int fn_80028D00() {
     return state;
 }
 
-int AI_em_type105::VFunc00() {
+int AI_em_type105::State00() {
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
     lbl_807C6A40.mVar[3] = 0;
     return Change(1);
 }
 
-int AI_em_type105::VFunc06() {
+int AI_em_type105::State06() {
     if (lbl_807C6A40.mVar[1] == 0) {
         return Change(9);
     }
@@ -3594,7 +3594,7 @@ int AI_em_type105::VFunc06() {
     return -1;
 }
 
-int AI_em_type105::VFunc04() {
+int AI_em_type105::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -3602,7 +3602,7 @@ int AI_em_type105::VFunc04() {
     return -1;
 }
 
-int AI_em_type105::VFunc07() {
+int AI_em_type105::State07() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = ApproachOrAttack();
         if (state == 6) {
@@ -3630,7 +3630,7 @@ int AI_em_type105::VFunc07() {
     return -1;
 }
 
-int AI_em_type105::VFunc14() {
+int AI_em_type105::StateCommon() {
     int state = fn_80029500();
     if (state == 0) {
         return Change(0);
@@ -3642,7 +3642,7 @@ int AI_em_type105::VFunc14() {
     return -1;
 }
 
-int AI_em_type105::VFunc01() {
+int AI_em_type105::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -3669,7 +3669,7 @@ int AI_em_type105::VFunc01() {
     return -1;
 }
 
-int AI_em_type105::VFunc09() {
+int AI_em_type105::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -3701,7 +3701,7 @@ int fn_80029500() {
     return state;
 }
 
-int AI_em_type106::VFunc01() {
+int AI_em_type106::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -3727,7 +3727,7 @@ int AI_em_type106::VFunc01() {
     return -1;
 }
 
-int AI_em_type106::VFunc00() {
+int AI_em_type106::State00() {
     lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
@@ -3737,7 +3737,7 @@ int AI_em_type106::VFunc00() {
     return Change(1);
 }
 
-int AI_em_type106::VFunc14() {
+int AI_em_type106::StateCommon() {
     lbl_807C6A40.mVar[10] = Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget);
     lbl_807C6A40.mChanged = 1;
     if (EnterStep() == 1) {
@@ -3747,7 +3747,7 @@ int AI_em_type106::VFunc14() {
     return -1;
 }
 
-int AI_em_type106::VFunc09() {
+int AI_em_type106::State09() {
     if (lbl_807C68C0.mOrderDone) {
         Order(6, 2);
         lbl_807C6A40.mChanged = 1;
@@ -3759,7 +3759,7 @@ int AI_em_type106::VFunc09() {
     return -1;
 }
 
-int AI_em_type106::VFunc07() {
+int AI_em_type106::State07() {
     if (Select5DC()) {
         Order(2, lbl_807C68C0.mSkillId);
         lbl_807C6A40.mChanged = 1;
@@ -3773,21 +3773,21 @@ int AI_em_type106::VFunc07() {
     return 1;
 }
 
-int AI_em_type106::VFunc08() {
+int AI_em_type106::State08() {
     Order(20, "CH_PSN_MEET04C");
     lbl_807C6A40.mChanged = 1;
     lbl_807C6A40.mVar[4] = 5;
     return 1;
 }
 
-int AI_em_type106::VFunc03() {
+int AI_em_type106::State03() {
     Order(12, lbl_807C6A40.mVar[1], 5);
     lbl_807C6A40.mChanged = 1;
     lbl_807C6A40.mVar[5] = 1;
     return 1;
 }
 
-int AI_em_type106::VFunc05() {
+int AI_em_type106::State05() {
     Order(7, 0, lbl_807C68C0.mSelf);
     lbl_807C6A40.mChanged = 1;
     lbl_807C6A40.mVar[4] = 6;
@@ -3830,7 +3830,7 @@ int fn_80029B68() {
     return Change(3);
 }
 
-int AI_fr_archer_pick01::VFunc00() {
+int AI_fr_archer_pick01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
     lbl_807C6A40.mVar[3] = 90;
@@ -3841,7 +3841,7 @@ int AI_fr_archer_pick01::VFunc00() {
     return state;
 }
 
-int AI_fr_archer_pick01::VFunc06() {
+int AI_fr_archer_pick01::State06() {
     int skill = UseSkill(lbl_807C68C0.mTarget);
     if (skill == 1) {
         return Change(1);
@@ -3896,7 +3896,7 @@ int AI_fr_archer_pick01::VFunc06() {
     return -1;
 }
 
-int AI_fr_archer_pick01::VFunc04() {
+int AI_fr_archer_pick01::State04() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
@@ -3914,7 +3914,7 @@ int AI_fr_archer_pick01::VFunc04() {
     return -1;
 }
 
-int AI_fr_archer_pick01::VFunc07() {
+int AI_fr_archer_pick01::State07() {
     int skill = UseSkill(lbl_807C68C0.mTarget);
     if (skill == 1) {
         return Change(1);
@@ -3953,7 +3953,7 @@ int AI_fr_archer_pick01::VFunc07() {
     return -1;
 }
 
-int AI_fr_archer_pick01::VFunc14() {
+int AI_fr_archer_pick01::StateCommon() {
     int state = fn_8002AD40();
     if (state == 0) {
         return Change(0);
@@ -3965,7 +3965,7 @@ int AI_fr_archer_pick01::VFunc14() {
     return -1;
 }
 
-int AI_fr_archer_pick01::VFunc01() {
+int AI_fr_archer_pick01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -4002,7 +4002,7 @@ int AI_fr_archer_pick01::VFunc01() {
     return -1;
 }
 
-int AI_fr_archer_pick01::VFunc05() {
+int AI_fr_archer_pick01::State05() {
     int skill = UseSkill(lbl_807C68C0.mTarget);
     if (skill == 4) {
         return Change(4);
@@ -4027,7 +4027,7 @@ int AI_fr_archer_pick01::VFunc05() {
     return -1;
 }
 
-int AI_fr_archer_pick01::VFunc08() {
+int AI_fr_archer_pick01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -4035,7 +4035,7 @@ int AI_fr_archer_pick01::VFunc08() {
     return -1;
 }
 
-int AI_fr_archer_pick01::VFunc09() {
+int AI_fr_archer_pick01::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -4069,12 +4069,12 @@ int fn_8002AD40() {
     return state;
 }
 
-int AI_fr_buffer_pick01::VFunc00() {
+int AI_fr_buffer_pick01::State00() {
     lbl_807C6A40.mChara[1] = 0;
     return Change(1);
 }
 
-int AI_fr_buffer_pick01::VFunc01() {
+int AI_fr_buffer_pick01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -4127,7 +4127,7 @@ int AI_fr_buffer_pick01::VFunc01() {
     return -1;
 }
 
-int AI_fr_buffer_pick01::VFunc04() {
+int AI_fr_buffer_pick01::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -4135,7 +4135,7 @@ int AI_fr_buffer_pick01::VFunc04() {
     return -1;
 }
 
-int AI_fr_buffer_pick01::VFunc07() {
+int AI_fr_buffer_pick01::State07() {
     int state = Stop();
     if (state == 1) {
         return Change(1);
@@ -4143,7 +4143,7 @@ int AI_fr_buffer_pick01::VFunc07() {
     return -1;
 }
 
-int AI_fr_buffer_pick01::VFunc09() {
+int AI_fr_buffer_pick01::State09() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 0);
         return Change(1);
@@ -4151,7 +4151,7 @@ int AI_fr_buffer_pick01::VFunc09() {
     return -1;
 }
 
-int AI_fr_buffer_pick01::VFunc06() {
+int AI_fr_buffer_pick01::State06() {
     if (CanCharaAct(lbl_807C6A40.mChara[1])) {
         int skill = UseSkill(lbl_807C6A40.mChara[1]);
         if (skill == 1) {
@@ -4179,7 +4179,7 @@ int AI_fr_buffer_pick01::VFunc06() {
     return Change(1);
 }
 
-int AI_fr_buffer_pick01::VFunc14() {
+int AI_fr_buffer_pick01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -4187,7 +4187,7 @@ int AI_fr_buffer_pick01::VFunc14() {
     return -1;
 }
 
-int AI_fr_follow_player::VFunc00() {
+int AI_fr_follow_player::State00() {
     lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[2] = 1;
     lbl_807C6A40.mChanged = 1;
@@ -4195,12 +4195,12 @@ int AI_fr_follow_player::VFunc00() {
     return 3;
 }
 
-int AI_fr_follow_player::VFunc03() {
+int AI_fr_follow_player::State03() {
     Order(13, lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[1]);
     return Change(6);
 }
 
-int AI_fr_follow_player::VFunc06() {
+int AI_fr_follow_player::State06() {
     int state = -1;
     if (lbl_807C68C0.mOrderDone) {
         if (Distance(lbl_807C6B30.mPlayer, lbl_807C68C0.mSelf) > 1.2f * lbl_807C68C0.mParam[1]) {
@@ -4210,14 +4210,14 @@ int AI_fr_follow_player::VFunc06() {
     return state;
 }
 
-int AI_fr_magic_pick01::VFunc00() {
+int AI_fr_magic_pick01::State00() {
     if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
         return Change(7);
     }
     return Change(1);
 }
 
-int AI_fr_magic_pick01::VFunc01() {
+int AI_fr_magic_pick01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -4247,7 +4247,7 @@ int AI_fr_magic_pick01::VFunc01() {
     return -1;
 }
 
-int AI_fr_magic_pick01::VFunc04() {
+int AI_fr_magic_pick01::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -4255,7 +4255,7 @@ int AI_fr_magic_pick01::VFunc04() {
     return -1;
 }
 
-int AI_fr_magic_pick01::VFunc07() {
+int AI_fr_magic_pick01::State07() {
     int skill = UseSkill(lbl_807C68C0.mTarget);
     if (skill == 4) {
         return Change(4);
@@ -4283,7 +4283,7 @@ int AI_fr_magic_pick01::VFunc07() {
     return -1;
 }
 
-int AI_fr_magic_pick01::VFunc09() {
+int AI_fr_magic_pick01::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -4291,7 +4291,7 @@ int AI_fr_magic_pick01::VFunc09() {
     return -1;
 }
 
-int AI_fr_magic_pick01::VFunc06() {
+int AI_fr_magic_pick01::State06() {
     int skill = UseSkill(lbl_807C68C0.mTarget);
     if (skill == 4) {
         return Change(4);
@@ -4322,7 +4322,7 @@ int AI_fr_magic_pick01::VFunc06() {
     return -1;
 }
 
-int AI_fr_magic_pick01::VFunc14() {
+int AI_fr_magic_pick01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -4330,7 +4330,7 @@ int AI_fr_magic_pick01::VFunc14() {
     return -1;
 }
 
-int AI_fr_magic_pick02::VFunc00() {
+int AI_fr_magic_pick02::State00() {
     int state = 1;
     lbl_807C6A40.mVar[1] = 0;
     lbl_807C6A40.mVar[2] = 70;
@@ -4342,7 +4342,7 @@ int AI_fr_magic_pick02::VFunc00() {
     return state;
 }
 
-int AI_fr_magic_pick02::VFunc01() {
+int AI_fr_magic_pick02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -4386,7 +4386,7 @@ int AI_fr_magic_pick02::VFunc01() {
     return -1;
 }
 
-int AI_fr_magic_pick02::VFunc09() {
+int AI_fr_magic_pick02::State09() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
@@ -4404,7 +4404,7 @@ int AI_fr_magic_pick02::VFunc09() {
     return -1;
 }
 
-int AI_fr_magic_pick02::VFunc06() {
+int AI_fr_magic_pick02::State06() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int skill = UseSkill(lbl_807C68C0.mTarget);
         if (skill == 4) {
@@ -4460,7 +4460,7 @@ int AI_fr_magic_pick02::VFunc06() {
     return Change(1);
 }
 
-int AI_fr_magic_pick02::VFunc04() {
+int AI_fr_magic_pick02::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -4468,7 +4468,7 @@ int AI_fr_magic_pick02::VFunc04() {
     return -1;
 }
 
-int AI_fr_magic_pick02::VFunc07() {
+int AI_fr_magic_pick02::State07() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int skill = UseSkill(lbl_807C68C0.mTarget);
         if (skill == 4) {
@@ -4510,7 +4510,7 @@ int AI_fr_magic_pick02::VFunc07() {
     return -1;
 }
 
-int AI_fr_magic_pick02::VFunc14() {
+int AI_fr_magic_pick02::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -4531,7 +4531,7 @@ int AI_fr_magic_pick02::VFunc14() {
     return -1;
 }
 
-int AI_fr_runaway::VFunc01() {
+int AI_fr_runaway::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -4544,7 +4544,7 @@ int AI_fr_runaway::VFunc01() {
     return -1;
 }
 
-int AI_fr_runaway::VFunc00() {
+int AI_fr_runaway::State00() {
     lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
@@ -4553,7 +4553,7 @@ int AI_fr_runaway::VFunc00() {
     return Change(1);
 }
 
-int AI_fr_runaway::VFunc14() {
+int AI_fr_runaway::StateCommon() {
     lbl_807C6A40.mVar[9] = Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget);
     lbl_807C6A40.mChanged = 1;
     if (EnterStep() == 1) {
@@ -4563,7 +4563,7 @@ int AI_fr_runaway::VFunc14() {
     return -1;
 }
 
-int AI_fr_runaway::VFunc07() {
+int AI_fr_runaway::State07() {
     if (Select634()) {
         Order(2, lbl_807C68C0.mSkillId);
         return Change(4);
@@ -4572,14 +4572,14 @@ int AI_fr_runaway::VFunc07() {
     return Change(1);
 }
 
-int AI_fr_runaway::VFunc03() {
+int AI_fr_runaway::State03() {
     Order(1, FindEscapePoint());
     lbl_807C6A40.mChanged = 1;
     lbl_807C6A40.mVar[5] = 1;
     return 4;
 }
 
-int AI_fr_runaway::VFunc04() {
+int AI_fr_runaway::State04() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, WaitTime());
         return Change(1);
@@ -4587,7 +4587,7 @@ int AI_fr_runaway::VFunc04() {
     return -1;
 }
 
-int AI_fr_sword_attack01::VFunc00() {
+int AI_fr_sword_attack01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[1] = 90;
     lbl_807C6A40.mChanged = 1;
@@ -4597,7 +4597,7 @@ int AI_fr_sword_attack01::VFunc00() {
     return state;
 }
 
-int AI_fr_sword_attack01::VFunc07() {
+int AI_fr_sword_attack01::State07() {
     int state = Move();
     if (state == 6) {
         int next = fn_8003DBA4();
@@ -4612,7 +4612,7 @@ int AI_fr_sword_attack01::VFunc07() {
     return -1;
 }
 
-int AI_fr_sword_attack01::VFunc04() {
+int AI_fr_sword_attack01::State04() {
     int state = SwingOrWait();
     if (state == 5) {
         return Change(5);
@@ -4623,7 +4623,7 @@ int AI_fr_sword_attack01::VFunc04() {
     return -1;
 }
 
-int AI_fr_sword_attack01::VFunc05() {
+int AI_fr_sword_attack01::State05() {
     int state = Combo();
     if (state == 6) {
         int next = fn_8003DBA4();
@@ -4641,7 +4641,7 @@ int AI_fr_sword_attack01::VFunc05() {
     return -1;
 }
 
-int AI_fr_sword_attack01::VFunc08() {
+int AI_fr_sword_attack01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -4649,7 +4649,7 @@ int AI_fr_sword_attack01::VFunc08() {
     return -1;
 }
 
-int AI_fr_sword_attack01::VFunc06() {
+int AI_fr_sword_attack01::State06() {
     int state = SwingOrStop();
     if (state == 1) {
         return Change(1);
@@ -4673,7 +4673,7 @@ int AI_fr_sword_attack01::VFunc06() {
     return -1;
 }
 
-int AI_fr_sword_attack01::VFunc14() {
+int AI_fr_sword_attack01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -4681,7 +4681,7 @@ int AI_fr_sword_attack01::VFunc14() {
     return -1;
 }
 
-int AI_fr_sword_attack01::VFunc01() {
+int AI_fr_sword_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -4698,7 +4698,7 @@ int AI_fr_sword_attack01::VFunc01() {
     return -1;
 }
 
-int AI_fr_sword_pick01::VFunc00() {
+int AI_fr_sword_pick01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[1] = 90;
     lbl_807C6A40.mChanged = 1;
@@ -4708,7 +4708,7 @@ int AI_fr_sword_pick01::VFunc00() {
     return state;
 }
 
-int AI_fr_sword_pick01::VFunc07() {
+int AI_fr_sword_pick01::State07() {
     int state = Move();
     if (state == 6) {
         int skill = UseSkill(lbl_807C68C0.mTarget);
@@ -4730,7 +4730,7 @@ int AI_fr_sword_pick01::VFunc07() {
     return -1;
 }
 
-int AI_fr_sword_pick01::VFunc04() {
+int AI_fr_sword_pick01::State04() {
     int state = SwingOrWait();
     if (state == 5) {
         return Change(5);
@@ -4741,7 +4741,7 @@ int AI_fr_sword_pick01::VFunc04() {
     return -1;
 }
 
-int AI_fr_sword_pick01::VFunc05() {
+int AI_fr_sword_pick01::State05() {
     int skill = UseSkill(lbl_807C68C0.mTarget);
     if (skill == 1) {
         return Change(1);
@@ -4766,7 +4766,7 @@ int AI_fr_sword_pick01::VFunc05() {
     return -1;
 }
 
-int AI_fr_sword_pick01::VFunc08() {
+int AI_fr_sword_pick01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -4774,7 +4774,7 @@ int AI_fr_sword_pick01::VFunc08() {
     return -1;
 }
 
-int AI_fr_sword_pick01::VFunc06() {
+int AI_fr_sword_pick01::State06() {
     int skill = UseSkill(lbl_807C68C0.mTarget);
     if (skill == 4) {
         return Change(4);
@@ -4805,7 +4805,7 @@ int AI_fr_sword_pick01::VFunc06() {
     return -1;
 }
 
-int AI_fr_sword_pick01::VFunc14() {
+int AI_fr_sword_pick01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -4813,7 +4813,7 @@ int AI_fr_sword_pick01::VFunc14() {
     return -1;
 }
 
-int AI_fr_sword_pick01::VFunc01() {
+int AI_fr_sword_pick01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -4843,7 +4843,7 @@ int AI_fr_sword_pick01::VFunc01() {
     return -1;
 }
 
-int AI_fr_sword_pointguard::VFunc00() {
+int AI_fr_sword_pointguard::State00() {
     lbl_807C6A40.mVar[1] = 60;
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mChanged = 1;
@@ -4851,7 +4851,7 @@ int AI_fr_sword_pointguard::VFunc00() {
     return 1;
 }
 
-int AI_fr_sword_pointguard::VFunc05() {
+int AI_fr_sword_pointguard::State05() {
     if (PointDistance(lbl_807C6A40.mVar[2], lbl_807C68C0.mTarget) > lbl_807C6A40.mVar[1]) {
         ReturnToPoint(lbl_807C6A40.mVar[2], 10);
         return Change(1);
@@ -4866,7 +4866,7 @@ int AI_fr_sword_pointguard::VFunc05() {
     return -1;
 }
 
-int AI_fr_sword_pointguard::VFunc08() {
+int AI_fr_sword_pointguard::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -4874,7 +4874,7 @@ int AI_fr_sword_pointguard::VFunc08() {
     return -1;
 }
 
-int AI_fr_sword_pointguard::VFunc14() {
+int AI_fr_sword_pointguard::StateCommon() {
     if (EnterStep() == 1) {
         ReturnToPoint(lbl_807C6A40.mVar[2], 10);
         return Change(1);
@@ -4882,7 +4882,7 @@ int AI_fr_sword_pointguard::VFunc14() {
     return -1;
 }
 
-int AI_fr_sword_pointguard::VFunc01() {
+int AI_fr_sword_pointguard::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -4896,7 +4896,7 @@ int AI_fr_sword_pointguard::VFunc01() {
     return -1;
 }
 
-int AI_fr_sword_pointguard01::VFunc00() {
+int AI_fr_sword_pointguard01::State00() {
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
@@ -4906,7 +4906,7 @@ int AI_fr_sword_pointguard01::VFunc00() {
     return Change(1);
 }
 
-int AI_fr_sword_pointguard01::VFunc05() {
+int AI_fr_sword_pointguard01::State05() {
     if (CanCharaAct(lbl_807C68C0.mTarget)) {
         if (lbl_807C6A40.mVar[1] == 4) {
             int state = Combo();
@@ -4942,7 +4942,7 @@ int AI_fr_sword_pointguard01::VFunc05() {
     return Change(1);
 }
 
-int AI_fr_sword_pointguard01::VFunc08() {
+int AI_fr_sword_pointguard01::State08() {
     if (PointDistance(lbl_807C6A40.mUnk78[5], lbl_807C68C0.mSelf) >= lbl_807C6A40.mVar[4]) {
         lbl_807C6A40.mVar[1] = 0;
         return Change(1);
@@ -4954,7 +4954,7 @@ int AI_fr_sword_pointguard01::VFunc08() {
     return -1;
 }
 
-int AI_fr_sword_pointguard01::VFunc06() {
+int AI_fr_sword_pointguard01::State06() {
     int state = SwingOrStop();
     if (state == 5) {
         return Change(5);
@@ -4969,7 +4969,7 @@ int AI_fr_sword_pointguard01::VFunc06() {
     return -1;
 }
 
-int AI_fr_sword_pointguard01::VFunc14() {
+int AI_fr_sword_pointguard01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -4977,7 +4977,7 @@ int AI_fr_sword_pointguard01::VFunc14() {
     return -1;
 }
 
-int AI_fr_sword_pointguard01::VFunc01() {
+int AI_fr_sword_pointguard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5040,7 +5040,7 @@ int AI_fr_sword_pointguard01::VFunc01() {
     return -1;
 }
 
-int AI_fr_type005::VFunc00() {
+int AI_fr_type005::State00() {
     lbl_807C6A40.mVar[1] = 10001;
     lbl_807C6A40.mVar[2] = 50;
     lbl_807C6A40.mChanged = 1;
@@ -5048,7 +5048,7 @@ int AI_fr_type005::VFunc00() {
     return 1;
 }
 
-int AI_fr_type005::VFunc01() {
+int AI_fr_type005::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5062,7 +5062,7 @@ int AI_fr_type005::VFunc01() {
     return -1;
 }
 
-int AI_fr_type005::VFunc08() {
+int AI_fr_type005::State08() {
     if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mSelf) < lbl_807C6A40.mVar[2]) {
         int state = SwingAfterWait();
         if (state == 5) {
@@ -5074,7 +5074,7 @@ int AI_fr_type005::VFunc08() {
     return Change(1);
 }
 
-int AI_fr_type005::VFunc05() {
+int AI_fr_type005::State05() {
     if (PointDistance(lbl_807C6A40.mVar[1], lbl_807C68C0.mTarget) < lbl_807C6A40.mVar[2]) {
         if (lbl_807C68C0.mOrderDone) {
             Order(5, 1);
@@ -5086,7 +5086,7 @@ int AI_fr_type005::VFunc05() {
     return Change(1);
 }
 
-int AI_fr_type005::VFunc14() {
+int AI_fr_type005::StateCommon() {
     int state = EnterStep();
     if (state == 1) {
         return Change(1);
@@ -5094,7 +5094,7 @@ int AI_fr_type005::VFunc14() {
     return -1;
 }
 
-int AI_fr_warppointescape::VFunc01() {
+int AI_fr_warppointescape::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5108,7 +5108,7 @@ int AI_fr_warppointescape::VFunc01() {
     return -1;
 }
 
-int AI_fr_warppointescape::VFunc00() {
+int AI_fr_warppointescape::State00() {
     lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[3];
@@ -5122,7 +5122,7 @@ int AI_fr_warppointescape::VFunc00() {
     return Change(1);
 }
 
-int AI_fr_warppointescape::VFunc14() {
+int AI_fr_warppointescape::StateCommon() {
     lbl_807C6A40.mVar[15] = Distance(lbl_807C68C0.mSelf, lbl_807C68C0.mTarget);
     lbl_807C6A40.mChanged = 1;
     if (EnterStep() == 1) {
@@ -5132,14 +5132,14 @@ int AI_fr_warppointescape::VFunc14() {
     return -1;
 }
 
-int AI_fr_warppointescape::VFunc03() {
+int AI_fr_warppointescape::State03() {
     Order(12, lbl_807C6A40.mVar[10], 10);
     lbl_807C6A40.mChanged = 1;
     lbl_807C6A40.mVar[11]++;
     return 6;
 }
 
-int AI_fr_warppointescape::VFunc06() {
+int AI_fr_warppointescape::State06() {
     if (lbl_807C68C0.mOrderDone) {
         if (lbl_807C6A40.mVar[15] >= 200) {
             return Change(7);
@@ -5149,7 +5149,7 @@ int AI_fr_warppointescape::VFunc06() {
     return -1;
 }
 
-int AI_fr_warppointescape::VFunc07() {
+int AI_fr_warppointescape::State07() {
     if (Select5DC()) {
         Order(2, lbl_807C68C0.mSkillId);
         lbl_807C6A40.mChanged = 1;
@@ -5159,7 +5159,7 @@ int AI_fr_warppointescape::VFunc07() {
     return -1;
 }
 
-int AI_fr_warppointescape::VFunc04() {
+int AI_fr_warppointescape::State04() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, WaitTime());
         lbl_807C6A40.mChanged = 1;
@@ -5214,7 +5214,7 @@ int fn_80030494() {
     return -1;
 }
 
-int AI_jackal01::VFunc00() {
+int AI_jackal01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mUnk30;
     lbl_807C6A40.mVar[3] = 90;
@@ -5227,7 +5227,7 @@ int AI_jackal01::VFunc00() {
     return state;
 }
 
-int AI_jackal01::VFunc06() {
+int AI_jackal01::State06() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 1) {
         return Change(1);
@@ -5279,7 +5279,7 @@ int AI_jackal01::VFunc06() {
     return -1;
 }
 
-int AI_jackal01::VFunc04() {
+int AI_jackal01::State04() {
     if (lbl_807C6A40.mVar[1] == 0) {
         int state = Wait();
         if (state == 7) {
@@ -5297,7 +5297,7 @@ int AI_jackal01::VFunc04() {
     return -1;
 }
 
-int AI_jackal01::VFunc07() {
+int AI_jackal01::State07() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 1) {
         return Change(1);
@@ -5339,7 +5339,7 @@ int AI_jackal01::VFunc07() {
     return -1;
 }
 
-int AI_jackal01::VFunc14() {
+int AI_jackal01::StateCommon() {
     int state = fn_800314B0();
     if (state == 0) {
         return Change(0);
@@ -5351,7 +5351,7 @@ int AI_jackal01::VFunc14() {
     return -1;
 }
 
-int AI_jackal01::VFunc01() {
+int AI_jackal01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5391,7 +5391,7 @@ int AI_jackal01::VFunc01() {
     return -1;
 }
 
-int AI_jackal01::VFunc05() {
+int AI_jackal01::State05() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 10) {
         return Change(1);
@@ -5416,7 +5416,7 @@ int AI_jackal01::VFunc05() {
     return -1;
 }
 
-int AI_jackal01::VFunc08() {
+int AI_jackal01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -5424,7 +5424,7 @@ int AI_jackal01::VFunc08() {
     return -1;
 }
 
-int AI_jackal01::VFunc09() {
+int AI_jackal01::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -5460,7 +5460,7 @@ int fn_800314B0() {
     return -1;
 }
 
-int AI_magic_attack01::VFunc01() {
+int AI_magic_attack01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5480,14 +5480,14 @@ int AI_magic_attack01::VFunc01() {
     return -1;
 }
 
-int AI_magic_attack01::VFunc00() {
+int AI_magic_attack01::State00() {
     if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
         return Change(7);
     }
     return Change(1);
 }
 
-int AI_magic_attack01::VFunc06() {
+int AI_magic_attack01::State06() {
     int state = CastOrStop();
     if (state == 1) {
         return Change(1);
@@ -5511,7 +5511,7 @@ int AI_magic_attack01::VFunc06() {
     return -1;
 }
 
-int AI_magic_attack01::VFunc14() {
+int AI_magic_attack01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -5519,7 +5519,7 @@ int AI_magic_attack01::VFunc14() {
     return -1;
 }
 
-int AI_magic_attack01::VFunc07() {
+int AI_magic_attack01::State07() {
     int state = ApproachOrCast();
     if (state == 6) {
         int next = fn_8003D3F8();
@@ -5540,7 +5540,7 @@ int AI_magic_attack01::VFunc07() {
     return -1;
 }
 
-int AI_magic_attack01::VFunc09() {
+int AI_magic_attack01::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -5548,7 +5548,7 @@ int AI_magic_attack01::VFunc09() {
     return -1;
 }
 
-int AI_magic_attack01::VFunc04() {
+int AI_magic_attack01::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -5556,7 +5556,7 @@ int AI_magic_attack01::VFunc04() {
     return -1;
 }
 
-int AI_magic_attack01_2::VFunc01() {
+int AI_magic_attack01_2::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5577,14 +5577,14 @@ int AI_magic_attack01_2::VFunc01() {
     return -1;
 }
 
-int AI_magic_attack01_2::VFunc00() {
+int AI_magic_attack01_2::State00() {
     if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
         return Change(7);
     }
     return Change(1);
 }
 
-int AI_magic_attack01_2::VFunc06() {
+int AI_magic_attack01_2::State06() {
     int state = CastOrStop();
     if (state == 1) {
         return Change(1);
@@ -5610,7 +5610,7 @@ int AI_magic_attack01_2::VFunc06() {
     return -1;
 }
 
-int AI_magic_attack01_2::VFunc14() {
+int AI_magic_attack01_2::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -5618,7 +5618,7 @@ int AI_magic_attack01_2::VFunc14() {
     return -1;
 }
 
-int AI_magic_attack01_2::VFunc07() {
+int AI_magic_attack01_2::State07() {
     int state = ApproachOrCast();
     if (state == 6) {
         int next = fn_8003D3F8();
@@ -5641,7 +5641,7 @@ int AI_magic_attack01_2::VFunc07() {
     return -1;
 }
 
-int AI_magic_attack01_2::VFunc09() {
+int AI_magic_attack01_2::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -5649,7 +5649,7 @@ int AI_magic_attack01_2::VFunc09() {
     return -1;
 }
 
-int AI_magic_attack01_2::VFunc04() {
+int AI_magic_attack01_2::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -5657,7 +5657,7 @@ int AI_magic_attack01_2::VFunc04() {
     return -1;
 }
 
-int AI_magic_attack02::VFunc00() {
+int AI_magic_attack02::State00() {
     int state = 1;
     lbl_807C6A40.mChanged = 1;
     if (fn_8001BEB0(lbl_807C68C0.mSelf)) {
@@ -5666,7 +5666,7 @@ int AI_magic_attack02::VFunc00() {
     return state;
 }
 
-int AI_magic_attack02::VFunc01() {
+int AI_magic_attack02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5706,7 +5706,7 @@ int AI_magic_attack02::VFunc01() {
     return -1;
 }
 
-int AI_magic_attack02::VFunc09() {
+int AI_magic_attack02::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -5714,7 +5714,7 @@ int AI_magic_attack02::VFunc09() {
     return -1;
 }
 
-int AI_magic_attack02::VFunc06() {
+int AI_magic_attack02::State06() {
     int state = CastOrStop();
     if (state == 9) {
         return Change(9);
@@ -5738,7 +5738,7 @@ int AI_magic_attack02::VFunc06() {
     return -1;
 }
 
-int AI_magic_attack02::VFunc04() {
+int AI_magic_attack02::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -5746,7 +5746,7 @@ int AI_magic_attack02::VFunc04() {
     return -1;
 }
 
-int AI_magic_attack02::VFunc07() {
+int AI_magic_attack02::State07() {
     if (SecondMagic(lbl_807C68C0.mSelf) == 9) {
         if (lbl_807C68C0.mUnk2C) {
             int state = ApproachOrCast();
@@ -5791,7 +5791,7 @@ int AI_magic_attack02::VFunc07() {
     return -1;
 }
 
-int AI_magic_attack02::VFunc14() {
+int AI_magic_attack02::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -5799,7 +5799,7 @@ int AI_magic_attack02::VFunc14() {
     return -1;
 }
 
-int AI_magic_attackstable01::VFunc01() {
+int AI_magic_attackstable01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5816,11 +5816,11 @@ int AI_magic_attackstable01::VFunc01() {
     return -1;
 }
 
-int AI_magic_attackstable01::VFunc00() {
+int AI_magic_attackstable01::State00() {
     return Change(1);
 }
 
-int AI_magic_attackstable01::VFunc14() {
+int AI_magic_attackstable01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -5828,7 +5828,7 @@ int AI_magic_attackstable01::VFunc14() {
     return -1;
 }
 
-int AI_magic_attackstable01::VFunc09() {
+int AI_magic_attackstable01::State09() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 15);
         return Change(1);
@@ -5836,12 +5836,12 @@ int AI_magic_attackstable01::VFunc09() {
     return -1;
 }
 
-int AI_magic_cure01::VFunc00() {
+int AI_magic_cure01::State00() {
     lbl_807C6A40.mChara[1] = 0;
     return Change(1);
 }
 
-int AI_magic_cure01::VFunc01() {
+int AI_magic_cure01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5884,7 +5884,7 @@ int AI_magic_cure01::VFunc01() {
     return -1;
 }
 
-int AI_magic_cure01::VFunc04() {
+int AI_magic_cure01::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -5892,7 +5892,7 @@ int AI_magic_cure01::VFunc04() {
     return -1;
 }
 
-int AI_magic_cure01::VFunc07() {
+int AI_magic_cure01::State07() {
     int state = Stop();
     if (state == 1) {
         return Change(1);
@@ -5900,7 +5900,7 @@ int AI_magic_cure01::VFunc07() {
     return -1;
 }
 
-int AI_magic_cure01::VFunc09() {
+int AI_magic_cure01::State09() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 0);
         return Change(1);
@@ -5908,7 +5908,7 @@ int AI_magic_cure01::VFunc09() {
     return -1;
 }
 
-int AI_magic_cure01::VFunc06() {
+int AI_magic_cure01::State06() {
     if (CanCharaAct(lbl_807C6A40.mChara[1])) {
         if (IsTooFarForSlot(lbl_807C68C0.mSelf, 0, lbl_807C6A40.mChara[1])) {
             if (HasEnoughMp(lbl_807C68C0.mSelf, 0)) {
@@ -5929,7 +5929,7 @@ int AI_magic_cure01::VFunc06() {
     return Change(1);
 }
 
-int AI_magic_cure01::VFunc14() {
+int AI_magic_cure01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -5937,7 +5937,7 @@ int AI_magic_cure01::VFunc14() {
     return -1;
 }
 
-int AI_magic_guard01::VFunc00() {
+int AI_magic_guard01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[4] = 60;
     lbl_807C6A40.mVar[5] = 100;
@@ -5948,7 +5948,7 @@ int AI_magic_guard01::VFunc00() {
     return state;
 }
 
-int AI_magic_guard01::VFunc01() {
+int AI_magic_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -5978,7 +5978,7 @@ int AI_magic_guard01::VFunc01() {
     return -1;
 }
 
-int AI_magic_guard01::VFunc04() {
+int AI_magic_guard01::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -5986,7 +5986,7 @@ int AI_magic_guard01::VFunc04() {
     return -1;
 }
 
-int AI_magic_guard01::VFunc07() {
+int AI_magic_guard01::State07() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 10) {
         return Change(1);
@@ -6014,7 +6014,7 @@ int AI_magic_guard01::VFunc07() {
     return -1;
 }
 
-int AI_magic_guard01::VFunc09() {
+int AI_magic_guard01::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -6022,7 +6022,7 @@ int AI_magic_guard01::VFunc09() {
     return -1;
 }
 
-int AI_magic_guard01::VFunc06() {
+int AI_magic_guard01::State06() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 10) {
         return Change(1);
@@ -6053,7 +6053,7 @@ int AI_magic_guard01::VFunc06() {
     return -1;
 }
 
-int AI_magic_guard01::VFunc14() {
+int AI_magic_guard01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -6061,7 +6061,7 @@ int AI_magic_guard01::VFunc14() {
     return -1;
 }
 
-int AI_magic_guard01_2::VFunc00() {
+int AI_magic_guard01_2::State00() {
     int state = 1;
     lbl_807C6A40.mVar[4] = 60;
     lbl_807C6A40.mVar[5] = 100;
@@ -6072,7 +6072,7 @@ int AI_magic_guard01_2::VFunc00() {
     return state;
 }
 
-int AI_magic_guard01_2::VFunc01() {
+int AI_magic_guard01_2::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -6103,7 +6103,7 @@ int AI_magic_guard01_2::VFunc01() {
     return -1;
 }
 
-int AI_magic_guard01_2::VFunc04() {
+int AI_magic_guard01_2::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -6111,7 +6111,7 @@ int AI_magic_guard01_2::VFunc04() {
     return -1;
 }
 
-int AI_magic_guard01_2::VFunc07() {
+int AI_magic_guard01_2::State07() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 1) {
         return Change(1);
@@ -6141,7 +6141,7 @@ int AI_magic_guard01_2::VFunc07() {
     return -1;
 }
 
-int AI_magic_guard01_2::VFunc09() {
+int AI_magic_guard01_2::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -6149,7 +6149,7 @@ int AI_magic_guard01_2::VFunc09() {
     return -1;
 }
 
-int AI_magic_guard01_2::VFunc06() {
+int AI_magic_guard01_2::State06() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 10) {
         return Change(1);
@@ -6182,7 +6182,7 @@ int AI_magic_guard01_2::VFunc06() {
     return -1;
 }
 
-int AI_magic_guard01_2::VFunc14() {
+int AI_magic_guard01_2::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -6190,7 +6190,7 @@ int AI_magic_guard01_2::VFunc14() {
     return -1;
 }
 
-int AI_magic_guard02::VFunc00() {
+int AI_magic_guard02::State00() {
     int state = 1;
     lbl_807C6A40.mVar[4] = 60;
     lbl_807C6A40.mVar[5] = 100;
@@ -6201,7 +6201,7 @@ int AI_magic_guard02::VFunc00() {
     return state;
 }
 
-int AI_magic_guard02::VFunc01() {
+int AI_magic_guard02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -6255,7 +6255,7 @@ int AI_magic_guard02::VFunc01() {
     return -1;
 }
 
-int AI_magic_guard02::VFunc04() {
+int AI_magic_guard02::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -6263,7 +6263,7 @@ int AI_magic_guard02::VFunc04() {
     return -1;
 }
 
-int AI_magic_guard02::VFunc07() {
+int AI_magic_guard02::State07() {
     if (SecondMagic(lbl_807C68C0.mSelf) == 9) {
         if (lbl_807C68C0.mUnk2C) {
             int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
@@ -6322,7 +6322,7 @@ int AI_magic_guard02::VFunc07() {
     return -1;
 }
 
-int AI_magic_guard02::VFunc09() {
+int AI_magic_guard02::State09() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -6330,7 +6330,7 @@ int AI_magic_guard02::VFunc09() {
     return -1;
 }
 
-int AI_magic_guard02::VFunc06() {
+int AI_magic_guard02::State06() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 10) {
         return Change(1);
@@ -6361,7 +6361,7 @@ int AI_magic_guard02::VFunc06() {
     return -1;
 }
 
-int AI_magic_guard02::VFunc14() {
+int AI_magic_guard02::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -6369,7 +6369,7 @@ int AI_magic_guard02::VFunc14() {
     return -1;
 }
 
-int AI_np_approach::VFunc00() {
+int AI_np_approach::State00() {
     lbl_807C6A40.mVar[1] = 75;
     lbl_807C6A40.mVar[2] = 75;
     lbl_807C6A40.mVar[3] = 100;
@@ -6380,7 +6380,7 @@ int AI_np_approach::VFunc00() {
     return Change(1);
 }
 
-int AI_np_approach::VFunc01() {
+int AI_np_approach::State01() {
     int state = -1;
     if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
         lbl_807C6A40.mVar[1]++;
@@ -6395,7 +6395,7 @@ int AI_np_approach::VFunc01() {
     return state;
 }
 
-int AI_np_approach::VFunc03() {
+int AI_np_approach::State03() {
     int state = -1;
     if (lbl_807C68C0.mOrderDone) {
         lbl_807C6A40.mVar[1] = 0;
@@ -6405,7 +6405,7 @@ int AI_np_approach::VFunc03() {
     return state;
 }
 
-int AI_np_approach::VFunc06() {
+int AI_np_approach::State06() {
     int state = -1;
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] + 20) {
         lbl_807C6A40.mVar[1]++;
@@ -6423,7 +6423,7 @@ int AI_np_approach::VFunc06() {
     return state;
 }
 
-int AI_np_approach::VFunc11() {
+int AI_np_approach::State11() {
     int state;
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
         lbl_807C6A40.mVar[1]++;
@@ -6438,7 +6438,7 @@ int AI_np_approach::VFunc11() {
     return state;
 }
 
-int AI_np_approach_plus::VFunc00() {
+int AI_np_approach_plus::State00() {
     lbl_807C6A40.mVar[1] = 75;
     lbl_807C6A40.mVar[2] = 0;
     lbl_807C6A40.mVar[3] = 75;
@@ -6449,7 +6449,7 @@ int AI_np_approach_plus::VFunc00() {
     return Change(1);
 }
 
-int AI_np_approach_plus::VFunc01() {
+int AI_np_approach_plus::State01() {
     int state = -1;
     if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
         lbl_807C6A40.mVar[1]++;
@@ -6464,7 +6464,7 @@ int AI_np_approach_plus::VFunc01() {
     return state;
 }
 
-int AI_np_approach_plus::VFunc03() {
+int AI_np_approach_plus::State03() {
     int state = -1;
     if (lbl_807C68C0.mOrderDone) {
         lbl_807C6A40.mVar[1] = 0;
@@ -6474,7 +6474,7 @@ int AI_np_approach_plus::VFunc03() {
     return state;
 }
 
-int AI_np_approach_plus::VFunc06() {
+int AI_np_approach_plus::State06() {
     int state = -1;
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] + 20) {
         lbl_807C6A40.mVar[1]++;
@@ -6492,7 +6492,7 @@ int AI_np_approach_plus::VFunc06() {
     return state;
 }
 
-int AI_np_approach_plus::VFunc11() {
+int AI_np_approach_plus::State11() {
     int state;
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3]) {
         lbl_807C6A40.mVar[1]++;
@@ -6507,7 +6507,7 @@ int AI_np_approach_plus::VFunc11() {
     return state;
 }
 
-int AI_np_follow_player::VFunc00() {
+int AI_np_follow_player::State00() {
     lbl_807C6A40.mVar[1] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[2] = 1;
     lbl_807C6A40.mChanged = 1;
@@ -6515,20 +6515,20 @@ int AI_np_follow_player::VFunc00() {
     return 3;
 }
 
-int AI_np_follow_player::VFunc03() {
+int AI_np_follow_player::State03() {
     Order(13, lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[1]);
     return Change(6);
 }
 
-int AI_np_follow_player::VFunc06() {
+int AI_np_follow_player::State06() {
     return Change(3);
 }
 
-int AI_np_tagger_random::VFunc00() {
+int AI_np_tagger_random::State00() {
     return Change(1);
 }
 
-int AI_np_tagger_random::VFunc01() {
+int AI_np_tagger_random::State01() {
     lbl_807C6A40.mVar[1] = rand() % 3 + 1;
     lbl_807C6A40.mChanged = 1;
     if (lbl_807C6A40.mVar[1] == 1) {
@@ -6551,19 +6551,19 @@ int AI_np_tagger_random::VFunc01() {
     return 3;
 }
 
-int AI_np_tagger_random::VFunc03() {
+int AI_np_tagger_random::State03() {
     if (lbl_807C68C0.mOrderDone) {
         return Change(1);
     }
     return -1;
 }
 
-int AI_np_type001::VFunc00() {
+int AI_np_type001::State00() {
     Escape();
     return Change(3);
 }
 
-int AI_np_type001::VFunc03() {
+int AI_np_type001::State03() {
     if (lbl_807C68C0.mOrderDone) {
         Order(0, 90);
         return Change(1);
@@ -6571,7 +6571,7 @@ int AI_np_type001::VFunc03() {
     return -1;
 }
 
-int AI_np_type001::VFunc01() {
+int AI_np_type001::State01() {
     if (lbl_807C68C0.mOrderDone) {
         Escape();
         return Change(3);
@@ -6579,7 +6579,7 @@ int AI_np_type001::VFunc01() {
     return -1;
 }
 
-int AI_np_type002::VFunc00() {
+int AI_np_type002::State00() {
     lbl_807C6A40.mVar[1] = rand() % 570 + 30;
     lbl_807C6A40.mVar[2] = 200;
     lbl_807C6A40.mVar[3] = 100;
@@ -6587,7 +6587,7 @@ int AI_np_type002::VFunc00() {
     return Change(1);
 }
 
-int AI_np_type002::VFunc01() {
+int AI_np_type002::State01() {
     if (lbl_807C68C0.mOrderDone) {
         Order(1, FindEscapePoint());
         return Change(3);
@@ -6595,7 +6595,7 @@ int AI_np_type002::VFunc01() {
     return -1;
 }
 
-int AI_np_type002::VFunc03() {
+int AI_np_type002::State03() {
     if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
         lbl_807C6A40.mVar[1]++;
         lbl_807C6A40.mChanged = 1;
@@ -6612,7 +6612,7 @@ int AI_np_type002::VFunc03() {
     return Wander();
 }
 
-int AI_np_type002::VFunc06() {
+int AI_np_type002::State06() {
     if (lbl_807C68C0.mOrderDone) {
         Order(20, "CH_ITA01");
         return Change(1);
@@ -6620,7 +6620,7 @@ int AI_np_type002::VFunc06() {
     return -1;
 }
 
-int AI_np_type003::VFunc00() {
+int AI_np_type003::State00() {
     lbl_807C6A40.mVar[1] = rand() % 570 + 30;
     lbl_807C6A40.mVar[2] = 200;
     lbl_807C6A40.mVar[3] = 100;
@@ -6630,7 +6630,7 @@ int AI_np_type003::VFunc00() {
     return Change(1);
 }
 
-int AI_np_type003::VFunc01() {
+int AI_np_type003::State01() {
     if (lbl_807C68C0.mOrderDone) {
         Order(1, FindEscapePoint());
         return Change(3);
@@ -6638,7 +6638,7 @@ int AI_np_type003::VFunc01() {
     return -1;
 }
 
-int AI_np_type003::VFunc03() {
+int AI_np_type003::State03() {
     if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
         lbl_807C6A40.mVar[1]++;
         lbl_807C6A40.mChanged = 1;
@@ -6655,7 +6655,7 @@ int AI_np_type003::VFunc03() {
     return Wander();
 }
 
-int AI_np_type003::VFunc06() {
+int AI_np_type003::State06() {
     lbl_807C6A40.mVar[5]++;
     lbl_807C6A40.mChanged = 1;
     if (lbl_807C6A40.mVar[5] < lbl_807C6A40.mVar[6]) {
@@ -6665,21 +6665,21 @@ int AI_np_type003::VFunc06() {
     return 1;
 }
 
-int AI_np_type004::VFunc00() {
+int AI_np_type004::State00() {
     lbl_807C6A40.mVar[1] = 0;
     return Change(3);
 }
 
-int AI_np_type004::VFunc03() {
+int AI_np_type004::State03() {
     Accompany(GetNpcByNo(18), lbl_807C6A40.mVar[1]);
     return Change(6);
 }
 
-int AI_np_type004::VFunc06() {
+int AI_np_type004::State06() {
     return Change(3);
 }
 
-int AI_np_type005::VFunc03() {
+int AI_np_type005::State03() {
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[2]) {
         Order(13, lbl_807C6B30.mPlayer, lbl_807C6A40.mVar[1]);
         return Change(6);
@@ -6687,7 +6687,7 @@ int AI_np_type005::VFunc03() {
     return -1;
 }
 
-int AI_np_type005::VFunc06() {
+int AI_np_type005::State06() {
     if (PointDistance(2, lbl_807C68C0.mSelf) > lbl_807C6A40.mVar[3]) {
         Order(12, 2, 10);
         return Change(3);
@@ -6695,14 +6695,14 @@ int AI_np_type005::VFunc06() {
     return -1;
 }
 
-int AI_np_type005::VFunc00() {
+int AI_np_type005::State00() {
     lbl_807C6A40.mVar[1] = 30;
     lbl_807C6A40.mVar[2] = 100;
     lbl_807C6A40.mVar[3] = 400;
     return Change(3);
 }
 
-int AI_np_wait_reaction::VFunc00() {
+int AI_np_wait_reaction::State00() {
     lbl_807C6A40.mVar[1] = 0;
     lbl_807C6A40.mVar[2] = 0;
     lbl_807C6A40.mVar[3] = 100;
@@ -6711,7 +6711,7 @@ int AI_np_wait_reaction::VFunc00() {
     return Change(1);
 }
 
-int AI_np_wait_reaction::VFunc01() {
+int AI_np_wait_reaction::State01() {
     int state = -1;
     if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
         lbl_807C6A40.mVar[1]++;
@@ -6732,7 +6732,7 @@ int AI_np_wait_reaction::VFunc01() {
     return state;
 }
 
-int AI_np_wait_reaction::VFunc11() {
+int AI_np_wait_reaction::State11() {
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] &&
         GetScriptGlobalFlag(2) >= lbl_807C6A40.mVar[5]) {
         Order(0, 2);
@@ -6749,7 +6749,7 @@ int AI_np_wait_reaction::VFunc11() {
     return Change(1);
 }
 
-int AI_np_wait_reaction_minus::VFunc00() {
+int AI_np_wait_reaction_minus::State00() {
     lbl_807C6A40.mVar[1] = 0;
     lbl_807C6A40.mVar[2] = 0;
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
@@ -6758,7 +6758,7 @@ int AI_np_wait_reaction_minus::VFunc00() {
     return Change(1);
 }
 
-int AI_np_wait_reaction_minus::VFunc01() {
+int AI_np_wait_reaction_minus::State01() {
     int state = -1;
     if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
         lbl_807C6A40.mVar[1]++;
@@ -6772,7 +6772,7 @@ int AI_np_wait_reaction_minus::VFunc01() {
     return state;
 }
 
-int AI_np_wait_reaction_minus::VFunc11() {
+int AI_np_wait_reaction_minus::State11() {
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] &&
         GetScriptGlobalFlag(2) <= lbl_807C6A40.mVar[5]) {
         Order(20, "CH_AI01");
@@ -6782,7 +6782,7 @@ int AI_np_wait_reaction_minus::VFunc11() {
     return Change(1);
 }
 
-int AI_np_wait_reaction_minus2::VFunc00() {
+int AI_np_wait_reaction_minus2::State00() {
     lbl_807C6A40.mVar[1] = 0;
     lbl_807C6A40.mVar[2] = 0;
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
@@ -6791,7 +6791,7 @@ int AI_np_wait_reaction_minus2::VFunc00() {
     return Change(1);
 }
 
-int AI_np_wait_reaction_minus2::VFunc01() {
+int AI_np_wait_reaction_minus2::State01() {
     int state = -1;
     if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
         lbl_807C6A40.mVar[1]++;
@@ -6812,7 +6812,7 @@ int AI_np_wait_reaction_minus2::VFunc01() {
     return state;
 }
 
-int AI_np_wait_reaction_minus2::VFunc11() {
+int AI_np_wait_reaction_minus2::State11() {
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] &&
         GetScriptGlobalFlag(2) <= lbl_807C6A40.mVar[5]) {
         Order(0, 2);
@@ -6830,7 +6830,7 @@ int AI_np_wait_reaction_minus2::VFunc11() {
     return Change(1);
 }
 
-int AI_np_wait_reaction_plus::VFunc00() {
+int AI_np_wait_reaction_plus::State00() {
     lbl_807C6A40.mVar[1] = 0;
     lbl_807C6A40.mVar[2] = 0;
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
@@ -6839,7 +6839,7 @@ int AI_np_wait_reaction_plus::VFunc00() {
     return Change(1);
 }
 
-int AI_np_wait_reaction_plus::VFunc01() {
+int AI_np_wait_reaction_plus::State01() {
     int state = -1;
     if (lbl_807C6A40.mVar[1] < lbl_807C6A40.mVar[2]) {
         lbl_807C6A40.mVar[1]++;
@@ -6860,7 +6860,7 @@ int AI_np_wait_reaction_plus::VFunc01() {
     return state;
 }
 
-int AI_np_wait_reaction_plus::VFunc11() {
+int AI_np_wait_reaction_plus::State11() {
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6B30.mPlayer) < lbl_807C6A40.mVar[3] &&
         GetScriptGlobalFlag(2) >= lbl_807C6A40.mVar[5]) {
         if (lbl_807C6A40.mVar[4] == 0) {
@@ -6877,7 +6877,7 @@ int AI_np_wait_reaction_plus::VFunc11() {
     return Change(1);
 }
 
-int AI_quark01::VFunc00() {
+int AI_quark01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[1] = 240;
     lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[1];
@@ -6890,7 +6890,7 @@ int AI_quark01::VFunc00() {
     return state;
 }
 
-int AI_quark01::VFunc07() {
+int AI_quark01::State07() {
     int state = Move();
     if (state == 6) {
         int next = fn_800384DC();
@@ -6915,7 +6915,7 @@ int AI_quark01::VFunc07() {
     return -1;
 }
 
-int AI_quark01::VFunc04() {
+int AI_quark01::State04() {
     int state = SwingOrWait();
     if (state == 5) {
         return Change(5);
@@ -6926,7 +6926,7 @@ int AI_quark01::VFunc04() {
     return -1;
 }
 
-int AI_quark01::VFunc05() {
+int AI_quark01::State05() {
     int next = fn_800384DC();
     if (next == 12) {
         return Change(12);
@@ -6954,7 +6954,7 @@ int AI_quark01::VFunc05() {
     return -1;
 }
 
-int AI_quark01::VFunc08() {
+int AI_quark01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -6962,7 +6962,7 @@ int AI_quark01::VFunc08() {
     return -1;
 }
 
-int AI_quark01::VFunc06() {
+int AI_quark01::State06() {
     int next = fn_800384DC();
     if (next == 1) {
         return Change(1);
@@ -6996,7 +6996,7 @@ int AI_quark01::VFunc06() {
     return -1;
 }
 
-int AI_quark01::VFunc14() {
+int AI_quark01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -7004,7 +7004,7 @@ int AI_quark01::VFunc14() {
     return -1;
 }
 
-int AI_quark01::VFunc01() {
+int AI_quark01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -7034,7 +7034,7 @@ int AI_quark01::VFunc01() {
     return -1;
 }
 
-int AI_quark01::VFunc12() {
+int AI_quark01::State12() {
     if (lbl_807C68C0.mHpPercent >= lbl_807C6A40.mVar[5]) {
         Order(0, 0);
         return Change(1);
@@ -7053,7 +7053,7 @@ int AI_quark01::VFunc12() {
     return Change(1);
 }
 
-int AI_quark01::VFunc13() {
+int AI_quark01::State13() {
     if (fn_8001C01C(lbl_807C68C0.mSelf)) {
         if (Distance(lbl_807C68C0.mUnk28, lbl_807C68C0.mSelf) < lbl_807C6A40.mVar[2]) {
             if (lbl_807C68C0.mTargetDistance < lbl_807C68C0.mUnk30) {
@@ -7087,7 +7087,7 @@ int fn_800384DC() {
     return state;
 }
 
-int AI_quark02::VFunc00() {
+int AI_quark02::State00() {
     lbl_807C6A40.mVar[1] = 0;
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
@@ -7097,7 +7097,7 @@ int AI_quark02::VFunc00() {
     return Change(1);
 }
 
-int AI_quark02::VFunc14() {
+int AI_quark02::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -7105,7 +7105,7 @@ int AI_quark02::VFunc14() {
     return -1;
 }
 
-int AI_quark02::VFunc01() {
+int AI_quark02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -7138,7 +7138,7 @@ int AI_quark02::VFunc01() {
     return -1;
 }
 
-int AI_silence_guard01::VFunc00() {
+int AI_silence_guard01::State00() {
     int state = 1;
     lbl_807C6A40.mVar[4] = 60;
     lbl_807C6A40.mVar[5] = 100;
@@ -7149,7 +7149,7 @@ int AI_silence_guard01::VFunc00() {
     return state;
 }
 
-int AI_silence_guard01::VFunc01() {
+int AI_silence_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -7176,7 +7176,7 @@ int AI_silence_guard01::VFunc01() {
     return -1;
 }
 
-int AI_silence_guard01::VFunc04() {
+int AI_silence_guard01::State04() {
     int state = Wait();
     if (state == 7) {
         return Change(7);
@@ -7184,7 +7184,7 @@ int AI_silence_guard01::VFunc04() {
     return -1;
 }
 
-int AI_silence_guard01::VFunc07() {
+int AI_silence_guard01::State07() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 10) {
         return Change(1);
@@ -7206,7 +7206,7 @@ int AI_silence_guard01::VFunc07() {
     return -1;
 }
 
-int AI_silence_guard01::VFunc14() {
+int AI_silence_guard01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -7214,7 +7214,7 @@ int AI_silence_guard01::VFunc14() {
     return -1;
 }
 
-int AI_silence_guard01::VFunc05() {
+int AI_silence_guard01::State05() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 1) {
         Order(15, 0);
@@ -7236,7 +7236,7 @@ int AI_silence_guard01::VFunc05() {
     return -1;
 }
 
-int AI_sword_guard01::VFunc00() {
+int AI_sword_guard01::State00() {
     lbl_807C6A40.mVar[1] = 90;
     lbl_807C6A40.mVar[4] = 60;
     lbl_807C6A40.mVar[5] = 100;
@@ -7248,7 +7248,7 @@ int AI_sword_guard01::VFunc00() {
     return state;
 }
 
-int AI_sword_guard01::VFunc07() {
+int AI_sword_guard01::State07() {
     int state = Move();
     if (state == 6) {
         int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
@@ -7270,7 +7270,7 @@ int AI_sword_guard01::VFunc07() {
     return -1;
 }
 
-int AI_sword_guard01::VFunc04() {
+int AI_sword_guard01::State04() {
     int state = SwingOrWait();
     if (state == 5) {
         return Change(5);
@@ -7281,7 +7281,7 @@ int AI_sword_guard01::VFunc04() {
     return -1;
 }
 
-int AI_sword_guard01::VFunc05() {
+int AI_sword_guard01::State05() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 10) {
         return Change(1);
@@ -7307,7 +7307,7 @@ int AI_sword_guard01::VFunc05() {
     return -1;
 }
 
-int AI_sword_guard01::VFunc08() {
+int AI_sword_guard01::State08() {
     int state = SwingAfterWait();
     if (state == 5) {
         return Change(5);
@@ -7315,7 +7315,7 @@ int AI_sword_guard01::VFunc08() {
     return -1;
 }
 
-int AI_sword_guard01::VFunc06() {
+int AI_sword_guard01::State06() {
     int attacked = fn_8003D298(lbl_807C6A40.mVar[4], lbl_807C6A40.mVar[5]);
     if (attacked == 1) {
         Order(15, 0);
@@ -7347,7 +7347,7 @@ int AI_sword_guard01::VFunc06() {
     return -1;
 }
 
-int AI_sword_guard01::VFunc14() {
+int AI_sword_guard01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -7355,7 +7355,7 @@ int AI_sword_guard01::VFunc14() {
     return -1;
 }
 
-int AI_sword_guard01::VFunc01() {
+int AI_sword_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -7383,7 +7383,7 @@ int AI_sword_guard01::VFunc01() {
     return -1;
 }
 
-int AI_sword_guard01::VFunc12() {
+int AI_sword_guard01::State12() {
     if (lbl_807C68C0.mHpPercent >= lbl_807C6A40.mVar[5]) {
         Order(0, 0);
         return Change(1);
@@ -7402,7 +7402,7 @@ int AI_sword_guard01::VFunc12() {
     return Change(1);
 }
 
-int AI_sword_leaderguard01::VFunc00() {
+int AI_sword_leaderguard01::State00() {
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
@@ -7411,7 +7411,7 @@ int AI_sword_leaderguard01::VFunc00() {
     return Change(1);
 }
 
-int AI_sword_leaderguard01::VFunc05() {
+int AI_sword_leaderguard01::State05() {
     if (CanCharaAct(lbl_807C68C0.mTarget)) {
         if (lbl_807C6A40.mVar[1] == 4) {
             int state = Combo();
@@ -7452,7 +7452,7 @@ int AI_sword_leaderguard01::VFunc05() {
     return Change(1);
 }
 
-int AI_sword_leaderguard01::VFunc08() {
+int AI_sword_leaderguard01::State08() {
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6A40.mChara[1]) >= lbl_807C6A40.mVar[4]) {
         lbl_807C6A40.mVar[1] = 0;
         return Change(1);
@@ -7464,7 +7464,7 @@ int AI_sword_leaderguard01::VFunc08() {
     return -1;
 }
 
-int AI_sword_leaderguard01::VFunc06() {
+int AI_sword_leaderguard01::State06() {
     int state = SwingOrStop();
     if (state == 5) {
         return Change(5);
@@ -7479,7 +7479,7 @@ int AI_sword_leaderguard01::VFunc06() {
     return -1;
 }
 
-int AI_sword_leaderguard01::VFunc14() {
+int AI_sword_leaderguard01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -7487,7 +7487,7 @@ int AI_sword_leaderguard01::VFunc14() {
     return -1;
 }
 
-int AI_sword_leaderguard01::VFunc01() {
+int AI_sword_leaderguard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -7557,7 +7557,7 @@ int AI_sword_leaderguard01::VFunc01() {
     return -1;
 }
 
-int AI_sword_leaderguard02::VFunc00() {
+int AI_sword_leaderguard02::State00() {
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
@@ -7566,7 +7566,7 @@ int AI_sword_leaderguard02::VFunc00() {
     return Change(1);
 }
 
-int AI_sword_leaderguard02::VFunc05() {
+int AI_sword_leaderguard02::State05() {
     if (CanCharaAct(lbl_807C68C0.mTarget)) {
         if (lbl_807C6A40.mVar[1] == 4) {
             int state = Combo();
@@ -7606,7 +7606,7 @@ int AI_sword_leaderguard02::VFunc05() {
     return Change(1);
 }
 
-int AI_sword_leaderguard02::VFunc08() {
+int AI_sword_leaderguard02::State08() {
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6A40.mChara[1]) >= lbl_807C6A40.mVar[4]) {
         lbl_807C6A40.mVar[1] = 0;
         return Change(1);
@@ -7618,7 +7618,7 @@ int AI_sword_leaderguard02::VFunc08() {
     return -1;
 }
 
-int AI_sword_leaderguard02::VFunc06() {
+int AI_sword_leaderguard02::State06() {
     int state = SwingOrStop();
     if (state == 5) {
         return Change(5);
@@ -7633,7 +7633,7 @@ int AI_sword_leaderguard02::VFunc06() {
     return -1;
 }
 
-int AI_sword_leaderguard02::VFunc14() {
+int AI_sword_leaderguard02::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -7641,7 +7641,7 @@ int AI_sword_leaderguard02::VFunc14() {
     return -1;
 }
 
-int AI_sword_leaderguard02::VFunc01() {
+int AI_sword_leaderguard02::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -7722,7 +7722,7 @@ int AI_sword_leaderguard02::VFunc01() {
     return -1;
 }
 
-int AI_sword_leaderguard03::VFunc00() {
+int AI_sword_leaderguard03::State00() {
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
@@ -7732,7 +7732,7 @@ int AI_sword_leaderguard03::VFunc00() {
     return Change(1);
 }
 
-int AI_sword_leaderguard03::VFunc05() {
+int AI_sword_leaderguard03::State05() {
     if (CanCharaAct(lbl_807C68C0.mTarget)) {
         if (lbl_807C6A40.mVar[1] == 4) {
             int state = Combo();
@@ -7781,7 +7781,7 @@ int AI_sword_leaderguard03::VFunc05() {
     return Change(1);
 }
 
-int AI_sword_leaderguard03::VFunc08() {
+int AI_sword_leaderguard03::State08() {
     if (Distance(lbl_807C68C0.mSelf, lbl_807C6A40.mChara[1]) >= lbl_807C6A40.mVar[4]) {
         lbl_807C6A40.mVar[1] = 0;
         return Change(1);
@@ -7793,7 +7793,7 @@ int AI_sword_leaderguard03::VFunc08() {
     return -1;
 }
 
-int AI_sword_leaderguard03::VFunc06() {
+int AI_sword_leaderguard03::State06() {
     int state = SwingOrStop();
     if (state == 5) {
         return Change(5);
@@ -7808,7 +7808,7 @@ int AI_sword_leaderguard03::VFunc06() {
     return -1;
 }
 
-int AI_sword_leaderguard03::VFunc14() {
+int AI_sword_leaderguard03::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -7816,7 +7816,7 @@ int AI_sword_leaderguard03::VFunc14() {
     return -1;
 }
 
-int AI_sword_leaderguard03::VFunc01() {
+int AI_sword_leaderguard03::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -7911,7 +7911,7 @@ int fn_8003BEB0() {
     return Change(8);
 }
 
-int AI_sword_pointguard01::VFunc00() {
+int AI_sword_pointguard01::State00() {
     lbl_807C6A40.mVar[2] = lbl_807C68C0.mParam[1];
     lbl_807C6A40.mVar[3] = lbl_807C68C0.mParam[2];
     lbl_807C6A40.mVar[4] = lbl_807C68C0.mParam[3];
@@ -7921,7 +7921,7 @@ int AI_sword_pointguard01::VFunc00() {
     return Change(1);
 }
 
-int AI_sword_pointguard01::VFunc05() {
+int AI_sword_pointguard01::State05() {
     if (CanCharaAct(lbl_807C68C0.mTarget)) {
         if (lbl_807C6A40.mVar[1] == 4) {
             int state = Combo();
@@ -7957,7 +7957,7 @@ int AI_sword_pointguard01::VFunc05() {
     return Change(1);
 }
 
-int AI_sword_pointguard01::VFunc08() {
+int AI_sword_pointguard01::State08() {
     if (PointDistance(lbl_807C6A40.mVar[6], lbl_807C68C0.mSelf) >= lbl_807C6A40.mVar[4]) {
         lbl_807C6A40.mVar[1] = 0;
         return Change(1);
@@ -7969,7 +7969,7 @@ int AI_sword_pointguard01::VFunc08() {
     return -1;
 }
 
-int AI_sword_pointguard01::VFunc06() {
+int AI_sword_pointguard01::State06() {
     int state = SwingOrStop();
     if (state == 5) {
         return Change(5);
@@ -7984,7 +7984,7 @@ int AI_sword_pointguard01::VFunc06() {
     return -1;
 }
 
-int AI_sword_pointguard01::VFunc14() {
+int AI_sword_pointguard01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -7992,7 +7992,7 @@ int AI_sword_pointguard01::VFunc14() {
     return -1;
 }
 
-int AI_sword_pointguard01::VFunc01() {
+int AI_sword_pointguard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -8040,12 +8040,12 @@ int AI_sword_pointguard01::VFunc01() {
     return -1;
 }
 
-int AI_return_guard01::VFunc00() {
+int AI_return_guard01::State00() {
     lbl_807C6A40.mVar[2] = (int)(1.5f * lbl_807C68C0.mUnk30);
     return Change(1);
 }
 
-int AI_return_guard01::VFunc14() {
+int AI_return_guard01::StateCommon() {
     if (EnterStep() == 1) {
         Order(0, 0);
         return Change(1);
@@ -8053,7 +8053,7 @@ int AI_return_guard01::VFunc14() {
     return -1;
 }
 
-int AI_return_guard01::VFunc01() {
+int AI_return_guard01::State01() {
     if (EnterStep() == 1) {
         return -1;
     }
@@ -8067,7 +8067,7 @@ int AI_return_guard01::VFunc01() {
     return -1;
 }
 
-int AI_return_guard01::VFunc13() {
+int AI_return_guard01::State13() {
     return -1;
 }
 

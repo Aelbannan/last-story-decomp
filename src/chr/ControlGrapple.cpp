@@ -27,7 +27,7 @@ ControlJumpAt::ControlJumpAt(CharaTask* owner, const atn::Vector3& position, Cha
     mOwner->SetPosition(position);
 }
 
-int ControlJumpAt::VFunc01() {
+int ControlJumpAt::Execute() {
     atn::Model* model = mOwner->GetModel();
     float rate = model->GetMotionFrame(0) / model->GetMotionEndFrame(0);
     atn::Vector3 position(atn::Lerp(mStartPosition, mTarget->GetPosition(), rate));
@@ -42,12 +42,12 @@ int ControlJumpAt::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlJumpAt::VFunc02() const {
+boost::function<void()> ControlJumpAt::GetNextFunc() const {
     return boost::bind(&CharaTask::SetProgramControl, mOwner,
                        new (MEMORY_TAG_0, "", "", 0) ControlGrapple(mOwner, mTarget));
 }
 
-int ControlGrapple::VFunc01() {
+int ControlGrapple::Execute() {
     atn::Vector3 position(mHeldChara->GetPosition());
     atn::Vector3 offset(0.0f, 0.0f, 0.5f);
     offset.Transform(atn::RotMatrix('y', mHeldChara->GetDirection().y));
@@ -69,7 +69,7 @@ int ControlGrapple::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlGrapple::VFunc02() const {
+boost::function<void()> ControlGrapple::GetNextFunc() const {
     atn::Vector3 direction(0.0f, 0.0f, 2.0f);
     direction.Transform(atn::RotMatrixY(mHeldChara->GetDirection().y));
     return boost::bind(&CharaTask::StartKnockdown, mOwner, direction, -1, false);
@@ -94,7 +94,7 @@ ControlGrappled::ControlGrappled(CharaTask* owner, CharaTask* a) : ControlBase(o
     model->SetMotionSpeed(0, 1.0f);
 }
 
-int ControlGrappled::VFunc01() {
+int ControlGrappled::Execute() {
     if (mOwner->IsPlayer()) {
         GameUI::Order()->mIsLeverShown = 1;
         if (mRestSwingCount > 0 && Config::Order()->GetKeyInput().fn_8012476C(0x22)) {
@@ -121,7 +121,7 @@ int ControlGrappled::VFunc01() {
     return 0;
 }
 
-boost::function<void()> ControlGrappled::VFunc02() const {
+boost::function<void()> ControlGrappled::GetNextFunc() const {
     if (mOwner->GetStatus()->GetCondition_20()) {
         atn::Vector3 direction(0.0f, 0.0f, -2.0f);
         direction.Transform(atn::RotMatrixY(mOwner->GetDirection().y));
@@ -136,7 +136,7 @@ boost::function<void()> ControlGrappled::VFunc02() const {
                        new (MEMORY_TAG_0, "", "", 0) ControlGrappledThrow(mOwner, mHolder));
 }
 
-int ControlGrappleThrown::VFunc01() {
+int ControlGrappleThrown::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) < 112.0f) {
         atn::Vector3 rotation(mOwner->GetDirection());
@@ -170,7 +170,7 @@ ControlGrappledThrow::ControlGrappledThrow(CharaTask* owner, CharaTask* a) : Con
     model->SetMotionSpeed(0, 1.0f);
 }
 
-int ControlGrappledThrow::VFunc01() {
+int ControlGrappledThrow::Execute() {
     atn::Model* model = mOwner->GetModel();
     if (model->GetMotionFrame(0) < 112.0f) {
         atn::Vector3 rotation(mOwner->GetDirection());

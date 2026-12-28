@@ -156,15 +156,15 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
 
     char path[0x100];
     if (GetSceneFileName(path, map, sub, point)) {
-        mUnk4C[0].VFunc01(path);
+        mUnk4C[0].LoadRequest(path);
         if (map == 1 && Config::instance_->mLoadTownSubScript != 0) {
             std::string name("/game_scene/tw_subquest.gs");
             if (atn::FileExist(name.c_str()) && sub != 3) {
-                mUnk4C[1].VFunc01(name.c_str());
+                mUnk4C[1].LoadRequest(name.c_str());
             }
             name = "/game_scene/tw_hintnpc.gs";
             if (atn::FileExist(name.c_str())) {
-                mUnk4C[2].VFunc01(name.c_str());
+                mUnk4C[2].LoadRequest(name.c_str());
             }
         } else {
             for (int i = 1; i < sizeof(mUnk4C) / sizeof(mUnk4C[0]); i++) {
@@ -173,7 +173,7 @@ GameScene::GameScene(atn::Task* parent, int map, int sub, int point)
                 name += boost::lexical_cast<std::string>(i + 1);
                 name += ".gs";
                 if (atn::FileExist(name.c_str())) {
-                    mUnk4C[i].VFunc01(name.c_str());
+                    mUnk4C[i].LoadRequest(name.c_str());
                 }
             }
         }
@@ -535,10 +535,10 @@ void GameScene::Start(int pointId) {
         }
     }
     BattleTask::instance_->SetTaskPause(0);
-    EnemyManager::instance_->VFunc05();
-    NpcManager::instance_->VFunc05();
+    EnemyManager::instance_->StartAll();
+    NpcManager::instance_->StartAll();
     lbl_8087EE68->StartScene();
-    PlayerManager::instance_->VFunc05();
+    PlayerManager::instance_->StartAll();
     GimmickManager::instance_->Start(0);
     mEventScript->SetTaskPause(0);
     mEventScript->CreateLists();

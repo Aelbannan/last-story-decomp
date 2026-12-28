@@ -44,12 +44,12 @@ public:
     virtual bool Query();                                       // slot 1, 0x80429964
     virtual void LoopExecute();                                 // slot 2, 0x80429F90
     virtual void Draw();                                        // slot 3, 0x8042A2FC
-    virtual bool Slot5();                                       // slot 5, 0x8042A300
-    virtual void Slot6();                                       // slot 6, 0x8042A360
-    virtual void Slot7();                                       // slot 7, 0x8042A98C
-    virtual void Slot8();                                       // slot 8, 0x80429EEC
+    virtual bool IsLoadingResource();                           // slot 5, 0x8042A300
+    virtual void ParseFile();                                   // slot 6, 0x8042A360
+    virtual void ParseFileAfterLoad();                          // slot 7, 0x8042A98C
+    virtual void Start();                                       // slot 8, 0x80429EEC
     virtual int ScriptTrigger(ScriptParam* param);              // slot 14, 0x8042AA7C
-    virtual void Slot26(int state);                             // slot 26, 0x8042AADC
+    virtual void SetGimmickState(int state);                    // slot 26, 0x8042AADC
 
     void MoveUnits(atn::Vector3& pos, atn::Vector3& prevPos);  // 0x8042AB58, name descriptive
     void SetState(int state);  // 0x8042AE60, name descriptive

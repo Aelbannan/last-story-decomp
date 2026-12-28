@@ -38,8 +38,8 @@ bool HealPoint::Query() {
     return false;
 }
 
-void HealPoint::Slot8() {
-    Slot9();
+void HealPoint::Start() {
+    ClearCommands();
     if (GetCurrentModel() != 0) {
         Update(*GetCurrentModel(), 1);
     }
@@ -55,7 +55,7 @@ void HealPoint::Slot8() {
 
 void HealPoint::LoopExecute() {
     if (mState == 0) {
-        Slot8();
+        Start();
     }
     if (mRestartTimer > 0) {
         mRestartTimer--;
@@ -78,7 +78,7 @@ void HealPoint::Draw() {
     }
 }
 
-bool HealPoint::Slot5() {
+bool HealPoint::IsLoadingResource() {
     if (mModel.IsLoading()) {
         return true;
     }
@@ -88,7 +88,7 @@ bool HealPoint::Slot5() {
     return mEfp.IsLoading() != 0;
 }
 
-void HealPoint::Slot6() {
+void HealPoint::ParseFile() {
     char name[256];
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
 
@@ -135,12 +135,12 @@ int HealPoint::ScriptTrigger(ScriptParam* param) {
     return mState;
 }
 
-bool HealPoint::Slot22() {
+bool HealPoint::IsActive() {
     return mState == 2 && !IsFreezeTask();
 }
 
 inline void HealPoint::StartSkillEffect() {
-    if (Slot22() && mSkillEffect == 0) {
+    if (IsActive() && mSkillEffect == 0) {
         PlayerTask* player = PlayerManager::instance_ != 0 ? PlayerManager::instance_->GetCharaTop() : 0;
         if (player != 0 && mSkill != 0 && SkillEffectManager::instance_ != 0) {
             mSkillEffect = SkillEffectManager::instance_->Play(

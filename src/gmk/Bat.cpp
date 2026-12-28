@@ -122,7 +122,7 @@ void Bat::Reset() {
     }
 }
 
-void Bat::Slot6() {
+void Bat::ParseFile() {
     atn::CsvTab csv(mFile.GetBuffer(), mFile.GetSize());
     char modelName[256];
     char motionName0[256];

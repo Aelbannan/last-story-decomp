@@ -38,7 +38,7 @@ PackFile::PackFile(const char* name, const char* headerName, int flags)
     mName = name[0] == '/' ? name + 1 : name;
     mNameCrc = crc32(mName.c_str());
     if (flags & FLAG_ASYNC) {
-        mHeader.VFunc01(headerName);
+        mHeader.LoadRequest(headerName);
         mEntryCount = 0;
         mEntries = 0;
     } else {
@@ -115,7 +115,7 @@ const char* PackFile::GetData(int index) const {
 void PackFile::LoadDirectory() {
     std::string path = mName.c_str();
     FileChangeExtension(path, "pfs");
-    mDirectory.VFunc01(path.c_str());
+    mDirectory.LoadRequest(path.c_str());
     mHasDirectory = 1;
 }
 
@@ -188,7 +188,7 @@ void PackFile::LoadWait() {
 void PackFile::Load() {
     mRefCount++;
     if (mData.GetState() == 0 || mData.GetState() == 4) {
-        mData.VFunc01(mName.c_str());
+        mData.LoadRequest(mName.c_str());
     }
 }
 

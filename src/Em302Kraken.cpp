@@ -212,7 +212,7 @@ Em302Kraken::Em302Kraken(atn::Task* parent, const gs::NpcSetPoint* point)
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mBs033aEfp.LoadRequest("/effect/ef_bs033a.efp");
     mBs033cEfp.LoadRequest("/effect/ef_bs033c.efp");
     mBs030cEfp.LoadRequest("/effect/ef_bs030c.efp");
@@ -477,7 +477,7 @@ void Em302Kraken::LoopExecute() {
             UpdateThrustDamage();
             break;
         case 2:
-            vfunc57();
+            ControlDead();
             break;
         default:
             UpdateWait();
@@ -949,7 +949,7 @@ void Em302Kraken::UpdateThrustDamage() {
     }
 }
 
-void Em302Kraken::vfunc57() {
+void Em302Kraken::ControlDead() {
     if (mModel.GetMotionFrame(0) <= 0.0f) {
         mUnk12A4_02 = 1;
         mColliCapsule.ClearFlags(1);

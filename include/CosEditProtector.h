@@ -64,16 +64,16 @@ public:
 
     explicit CosEditProtector(NewCampTask* parent);
     virtual ~CosEditProtector();              // slot 0, 0x801D09C0
-    virtual void VFunc05(MapTask* map);       // slot 5, 0x801D0C10
-    virtual void VFunc07();                   // slot 7, 0x801D1324
-    virtual void VFunc08();                   // slot 8, 0x801D14D4
-    virtual void VFunc09();                   // slot 9, 0x801D4700
-    virtual void VFunc10();                   // slot 10, 0x801D156C
-    virtual void VFunc11(int value);          // slot 11, 0x801D4A0C
-    virtual void VFunc16();                   // slot 16, 0x801D162C
-    virtual int VFunc17();                    // slot 17, 0x801D0B3C
-    virtual void VFunc23();                   // slot 23, 0x801D19F0
-    virtual void VFunc25();                   // slot 25, 0x801D52F8
+    virtual void SetMap(MapTask* map);        // slot 5, 0x801D0C10
+    virtual void Open();                      // slot 7, 0x801D1324
+    virtual void Close();                     // slot 8, 0x801D14D4
+    virtual void ExecutePage();               // slot 9, 0x801D4700
+    virtual void EnterPage();                 // slot 10, 0x801D156C
+    virtual void ChangeState(int value);      // slot 11, 0x801D4A0C
+    virtual void ResetFrameOn();              // slot 16, 0x801D162C
+    virtual int IsLoading();                  // slot 17, 0x801D0B3C
+    virtual void DrawContents();              // slot 23, 0x801D19F0
+    virtual void RefreshPage();               // slot 25, 0x801D52F8
     virtual void VFunc27(int slot, int boardKind);  // slot 27, 0x801D5410
 
     int IsWaiting();  // 0x801D0BAC, name descriptive: is it waiting for data

@@ -231,7 +231,7 @@ void CosEditProtector::fn_801D80BC() {
                 GameTask::instance_->SetGlobalFlag(0xC6, 1, 0);
             }
             PlaySystemSe(1);
-            VFunc11(11);
+            ChangeState(11);
         } else if (mSelectCursor == 0 || mSelectCursor == 1) {
             int slot = mSelectCursor == 0 ? 0 : 1;
             int playerType = GetEditChara()->GetPlayerType();
@@ -247,7 +247,7 @@ void CosEditProtector::fn_801D80BC() {
                     PlaySystemSe(1);
                     PlaySystemSe(10);
                     mSlot = slot;
-                    VFunc11(3);
+                    ChangeState(3);
                 }
             } else if (GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x395) &&
                        GameTask::instance_->GetGlobalFlag(0x396)) {
@@ -268,12 +268,12 @@ void CosEditProtector::fn_801D80BC() {
                 mSlot = mSelectCursor == 2 ? 0 : 1;
                 PlaySystemSe(1);
                 PlaySystemSe(10);
-                VFunc11(2);
+                ChangeState(2);
             }
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc11(1);
+        ChangeState(1);
         if (atn::SoundManager::instance_ != 0) {
             atn::SoundManager::instance_->SetPauseCategory(1, 0, 32, 30);
             atn::SoundManager::instance_->SetPauseCategory(2, 0, 32, 15);
@@ -367,7 +367,7 @@ void CosEditProtector::fn_801D8560() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        VFunc11(0);
+        ChangeState(0);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13) && mArmorItems[mSlot].size() != 0) {
         PlaySystemSe(18);
         mArmorSort = 1;
@@ -462,7 +462,7 @@ void CosEditProtector::fn_801D8CC4() {
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
         PlaySystemSe(10);
-        VFunc11(0);
+        ChangeState(0);
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_13) && mWeaponItems.size() != 0) {
         PlaySystemSe(18);
         mWeaponSort = 1;
@@ -499,16 +499,16 @@ void CosEditProtector::fn_801D924C() {
         switch (mBestCursor) {
             case 1:
                 PlaySystemSe(18);
-                VFunc11(12);
+                ChangeState(12);
                 break;
             case 0:
                 PlaySystemSe(18);
-                VFunc11(13);
+                ChangeState(13);
                 break;
         }
     } else if (pad->Press(atn::Pad::PORT_0, atn::Pad::KEY_5)) {
         PlaySystemSe(2);
-        VFunc11(0);
+        ChangeState(0);
     } else {
         int old = mCursor;
         MoveCursorVertical(1, 3);
@@ -533,7 +533,7 @@ void CosEditProtector::fn_801D9388() {
     if (!IsWearingDress(playerType)) {
         EquipArmor(playerType, chara, FindBestArmor(playerType, 1, 1), 1, 1);
     }
-    VFunc11(0);
+    ChangeState(0);
 }
 
 // 0x801D94D0
@@ -602,7 +602,7 @@ void CosEditProtector::fn_801D94D0() {
         }
         mDoneMembers.clear();
         mUnk1C30.clear();
-        VFunc11(0);
+        ChangeState(0);
     } else {
         if (mUnk1BCC == 0) {
             // Is there enough armor for everybody? The dresses are given away first if not.

@@ -126,7 +126,7 @@ Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, const gs::NpcSetPoint*
         }
     } while (csv.NextLine());
     Event::String fileName(path + name);
-    mParamFile.VFunc01(fileName.c_str());
+    mParamFile.LoadRequest(fileName.c_str());
     mRoutePoint = 0x34;
     mPrevRoutePoint = 0x33;
     mFlightStartPoint = 0;
@@ -440,7 +440,7 @@ void Em203GreaterDaemon::DamagedSub(AttackInfo& info) {
     }
 }
 
-bool Em203GreaterDaemon::vfunc55() {
+bool Em203GreaterDaemon::IsAboutToAttack() {
     if (mActionMode == 11 && mActionState == 0) {
         if (220.0f <= mModel.GetMotionFrame(0) && mModel.GetMotionFrame(0) <= 225.0f) {
             return true;
@@ -1463,7 +1463,7 @@ bool Em203GreaterDaemon::UpdateCharge() {
     return false;
 }
 
-atn::Vector3 Em203GreaterDaemon::vfunc20() {
+atn::Vector3 Em203GreaterDaemon::GetPopupDefaultPos() {
     return mModel.GetNodeMatrix("neck")->GetTranslation() + atn::Vector3(0.0f, 5.0f, 0.0f);
 }
 
@@ -1539,7 +1539,7 @@ void Em203GreaterDaemon::UpdateTargetLines() {
         mTargetLines[i].mLineMatrix.SetTranslation(position);
         mTargetLines[i].mLineMatrix.Rotate(rotation);
         mTargetLines[i].mLineMatrix.Scale(3.0f, 3.0f, length);
-        if (vfunc55()) {
+        if (IsAboutToAttack()) {
             if (mTargetLines[i].mIsAttackLine == 0) {
                 atn::EffectManager::GetInstance()->mDisableCallback = 1;
                 atn::eff::nbEffGroup(&mTargetLines[i], 0);

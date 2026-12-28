@@ -106,7 +106,7 @@ void D2AMpMenuFriendRoom::SetState(int state) {
         LeaveState();
         switch (mState) {
         case STATE_START:
-            Slot5();
+            OnOpen();
             SetRows(1);
             atn::D2A_Task::Play(mLogo, 1.0f, 0);
             atn::D2A_Task::Play(mBase, 1.0f, 0);
@@ -119,7 +119,7 @@ void D2AMpMenuFriendRoom::SetState(int state) {
             atn::D2A_Task::Play(mScrollBar, 1.0f, 0);
             break;
         case STATE_CLOSE:
-            Slot6();
+            OnClose();
             atn::D2A_Task::Stop(mInfoBack);
             break;
         case STATE_LOBBY:
@@ -153,10 +153,10 @@ void D2AMpMenuFriendRoom::StartConnect() {
     mConnect->GetVars().SetVariableString("string0003(1)", lbl_8087F86C->GetText(text));
 }
 
-void D2AMpMenuFriendRoom::Slot5() {
+void D2AMpMenuFriendRoom::OnOpen() {
 }
 
-void D2AMpMenuFriendRoom::Slot6() {
+void D2AMpMenuFriendRoom::OnClose() {
 }
 
 // Waits until the list has opened.
@@ -331,7 +331,7 @@ void D2AMpMenuFriendRoom::Draw() {
         break;
     case STATE_CLOSE:
     case STATE_END:
-        Slot6();
+        OnClose();
         mLogo->ClearFlag4();
         mBase->ClearFlag4();
         mScrollBar->ClearFlag4();
