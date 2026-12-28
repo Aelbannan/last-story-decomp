@@ -799,7 +799,7 @@ config.libs.append({
         Object(NonMatching, "unk/unk_800DD1EC.cpp"),
         Object(Matching, "atn/WiiPad.cpp"),
         Object(Matching, "atn/WordWrap.cpp"),
-        Object(NonMatching, "unk/unk_800E0B90.cpp"),
+        Object(Matching, "unk/unk_800E0B90.cpp"),
         Object(Matching, "atn/NandManager.cpp"),
         Object(Matching, "atn/Pad.cpp"),
         Object(Matching, "atn/ParseTree.cpp"),
@@ -1158,7 +1158,7 @@ config.libs.append({
         Object(Matching, "revoex/d_nhttp.c"),
         Object(Matching, "revoex/NHTTP_connection.c"),
         Object(Matching, "revoex/NWC24UserId.c"),
-        Object(NonMatching, "revoex/NWC24UserIdCheck.c"),
+        Object(Matching, "revoex/NWC24UserIdCheck.c", extra_cflags=["-ipa file"]),
     ],
 })
 config.libs.append({
@@ -1226,7 +1226,7 @@ config.libs.append({
     "cflags": [*cflags_rvl_sdk, "-lang=c99", "-fp_contract off", "-ipa file"],
     "progress_category": "sdk",
     "objects": [
-        Object(NonMatching, "revolution/NdevExi2AD/DebuggerDriver.c"),
+        Object(Matching, "revolution/NdevExi2AD/DebuggerDriver.c"),
         Object(Matching, "revolution/NdevExi2AD/exi2.c"),
     ],
 })
@@ -1261,7 +1261,7 @@ config.libs.append({
     "progress_category": "sdk",
     "objects": [
         Object(Matching, "revolution/esp/esp.c"),
-        Object(NonMatching, "revolution/thp/THPDec.c", mw_version="Wii/1.0"),
+        Object(Matching, "revolution/thp/THPDec.c", mw_version="Wii/1.0"),
         Object(Matching, "revolution/thp/THPAudio.c"),
         Object(Matching, "revolution/exi/EXIUart.c"),
         Object(Matching, "revolution/exi/EXICommon.c"),
@@ -1349,7 +1349,7 @@ config.libs.append({
         Object(Matching, "revolution/bte/stack/rfcomm/port_utils.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/stack/rfcomm/rfc_l2cap_if.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/stack/rfcomm/rfc_port_if.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
-        Object(NonMatching, "revolution/bte/stack/sdp/sdp_db.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
+        Object(Matching, "revolution/bte/stack/sdp/sdp_db.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/stack/sdp/sdp_main.c", mw_version="GC/3.0a3.4", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/tpl/TPL.c"),
         Object(Matching, "revolution/si/SIBios.c"),
@@ -1409,7 +1409,7 @@ config.libs.append({
         Object(Matching, "revolution/cx/CXUncompression.c"),
         Object(Matching, "revolution/wenc/wenc.c", mw_version="GC/3.0a5.2"),
         Object(Matching, "revolution/arc/arc.c"),
-        Object(NonMatching, "revolution/bte/hci/uusb_ppc.c"),
+        Object(Matching, "revolution/bte/hci/uusb_ppc.c"),
         Object(Matching, "revolution/bte/bta/dm/bta_dm_act.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/bta/dm/bta_dm_api.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),
         Object(Matching, "revolution/bte/bta/dm/bta_dm_cfg.c", mw_version="GC/3.0a5.2", extra_cflags=["-ipa file", "-fp_contract off", "-func_align 4"]),

@@ -1,9 +1,11 @@
+// In front of GameEventScript.h: order of the class names at 0x8074F5F8.
+#include "GameScene.h"
+#include <boost/lexical_cast.hpp>
+
 #include "GameEventScript.h"
 
 #include <stdio.h>
 #include <string.h>
-
-#include <boost/lexical_cast.hpp>
 
 #include "AIManager.h"
 #include "ApplySkill.h"
@@ -25,7 +27,6 @@
 #include "GameBgm.h"
 #include "GameMessage.h"
 #include "GameMessageWindow.h"
-#include "GameScene.h"
 #include "GameTask.h"
 #include "GameTextMessageWindow.h"
 #include "GameTimer.h"
@@ -1207,29 +1208,15 @@ GameEventScript::GameEventScript(GameScene* scene, const char* name, int mapType
     memset(mUnk154, 0, sizeof(mUnk154));
 }
 
-// 0x8039431F
-// Its strings are in the string pool of the file, so it is static. The name is descriptive.
+// Always inlined, in the destructor (0x80394320). Its strings are in the string pool of the file, so it is
+// static. The name is descriptive.
 static inline void SetLog(GameEventScript* script, int log) {
     if (script->mUnk37C != log) {
         script->mUnk37C = log;
         if (atn::ErrorMessage::instance_ != 0) {
             if (script->mUnk37C != 0) {
                 atn::ErrorMessage::instance_->fn_80069D48("EventScript Log START");
-                if (script->mUnk364.size() == 0) {
-                    script->mUnk364.Create(script->mScene->mUnk80.size(), MEMORY_TAG_1);
-                }
-                if (script->mUnk36C.size() == 0) {
-                    script->mUnk36C.Create(script->mScene->mUnk88.size(), MEMORY_TAG_1);
-                }
-                if (script->mUnk374.size() == 0) {
-                    script->mUnk374.Create(script->mScene->mUnk90.size(), MEMORY_TAG_1);
-                }
-                if (script->mUnk354.size() == 0) {
-                    script->mUnk354.Create(script->mScene->mUnkE4.size(), MEMORY_TAG_1);
-                }
-                if (script->mUnk35C.size() == 0) {
-                    script->mUnk35C.Create(script->mScene->mUnkEC.size(), MEMORY_TAG_1);
-                }
+                script->CreateLogStates();
             } else {
                 atn::ErrorMessage::instance_->fn_80069D48("EventScript Log END");
             }
@@ -1299,6 +1286,26 @@ void GameEventScript::fn_80394C68() {
     mUnkD8 = 0;
 }
 
+// Always inlined, in the destructor (0x80394320). It stands behind 0x80394C68: the strings of the Create
+// functions come out in reverse order, and those for EventScriptState are the first (0x8087DD40). The name is descriptive.
+void GameEventScript::CreateLogStates() {
+    if (mUnk364.size() == 0) {
+        mUnk364.Create(mScene->mUnk80.size(), MEMORY_TAG_1);
+    }
+    if (mUnk36C.size() == 0) {
+        mUnk36C.Create(mScene->mUnk88.size(), MEMORY_TAG_1);
+    }
+    if (mUnk374.size() == 0) {
+        mUnk374.Create(mScene->mUnk90.size(), MEMORY_TAG_1);
+    }
+    if (mUnk354.size() == 0) {
+        mUnk354.Create(mScene->mUnkE4.size(), MEMORY_TAG_1);
+    }
+    if (mUnk35C.size() == 0) {
+        mUnk35C.Create(mScene->mUnkEC.size(), MEMORY_TAG_1);
+    }
+}
+
 // 0x803957F0
 void GameEventScript::fn_803957F0(int id) {
     const atn::SimpleArray<gs::NpcSetPoint>& points = mScene->GetNpcSetPointList();
@@ -1308,96 +1315,6 @@ void GameEventScript::fn_803957F0(int id) {
             return;
         }
     }
-}
-
-// 0x80395848
-void GameEventScript::fn_80395848(int init) {
-    UpdatePages(mScene->mUnk80, mNpcs, mUnk364, NpcManager::instance_, TRIGGER_NPC, init, 0);
-    UpdatePages(mScene->mUnk88, mEnemies, mUnk36C, EnemyManager::instance_, TRIGGER_ENEMY, init, 0);
-    UpdatePages(mScene->mUnk90, mFriends, mUnk374, FriendManager::instance_, TRIGGER_FRIEND, init,
-                PlayerManager::instance_->GetHead());
-    const atn::SimpleArray<gs::EventBox>& boxes = mScene->GetEventBoxList();
-    for (unsigned int i = 0; i < boxes.size(); i++) {
-        const gs::EventBox& box = boxes[i];
-        if (box.mParent < 0) {
-            if (init != 0 && TownTask::instance_ != 0 && !HasPage(box)) {
-                mBoxes[i].mFlags |= EventPageInfo::FLAG_NO_PAGE;
-            }
-            if ((mBoxes[i].mFlags & EventPageInfo::FLAG_NO_PAGE) != EventPageInfo::FLAG_NO_PAGE) {
-                int no = GetPageNo(box);
-                if (box.mHasTreasure != 0) {
-                    const db::TreasureBoxParam* treasure = db::GetTreasureBoxParam(box.mTreasureNo);
-                    if (treasure != 0 && GameTask::instance_ != 0 &&
-                        GameTask::instance_->GetGlobalFlag(treasure->mFlagNo) > 0) {
-                        no = -1;
-                    }
-                }
-                mBoxes[i].mFlags &= ~EventPageInfo::FLAG_LEFT;
-                if (no != mBoxes[i].mPage) {
-                    mBoxes[i].mFlags &= ~EventPageInfo::FLAG_ENTERED;
-                    mBoxes[i].mFlags &= ~EventPageInfo::FLAG_INSIDE;
-                    mBoxes[i].mPage = no;
-                    gs::EventScript* page = no >= 0 ? fn_8039CC24(box.mPages[no]) : 0;
-                    if (page != 0 && (page->mUnkB8 & 1) == 1) {
-                        mColliBoxes[i].SetFlags(1);
-                        mColliBoxes[i].SetAttribute(box.mUnk38);
-                        mColliBoxes[i].SetAttributeId(box.mUnk3C);
-                        mColliBoxes[i].SetFlag(0x20, (page->mUnkB8 & 4) == 4);
-                    } else {
-                        mColliBoxes[i].ClearFlags(1);
-                    }
-                }
-                if (mUnk37C != 0) {
-                    mUnk354[i].mUnk04 = TRIGGER_EVENT_BOX;
-                    mUnk354[i].mUnk08 = box.mId;
-                    mUnk354[i].mUnk10 = mBoxes[i].mPage;
-                    mUnk354[i].mUnk14 = no;
-                }
-            }
-        }
-    }
-    const atn::SimpleArray<gs::EventSphere>& spheres = mScene->GetEventSphereList();
-    for (unsigned int i = 0; i < spheres.size(); i++) {
-        const gs::EventSphere& sphere = spheres[i];
-        if (sphere.mParent < 0) {
-            if (init != 0 && TownTask::instance_ != 0 && !HasPage(sphere)) {
-                mSpheres[i].mFlags |= EventPageInfo::FLAG_NO_PAGE;
-            }
-            if ((mSpheres[i].mFlags & EventPageInfo::FLAG_NO_PAGE) != EventPageInfo::FLAG_NO_PAGE) {
-                int no = GetPageNo(sphere);
-                mSpheres[i].mFlags &= ~EventPageInfo::FLAG_LEFT;
-                if (no != mSpheres[i].mPage) {
-                    mSpheres[i].mFlags &= ~EventPageInfo::FLAG_ENTERED;
-                    mSpheres[i].mFlags &= ~EventPageInfo::FLAG_INSIDE;
-                    mSpheres[i].mPage = no;
-                }
-                if (mUnk37C != 0) {
-                    mUnk35C[i].mUnk04 = TRIGGER_EVENT_SPHERE;
-                    mUnk35C[i].mUnk08 = sphere.mId;
-                    mUnk35C[i].mUnk10 = mSpheres[i].mPage;
-                    mUnk35C[i].mUnk14 = no;
-                }
-            }
-        }
-    }
-}
-
-// 0x80398590, inlined in GetPageNo.
-bool GameEventScript::fn_80398590(const gs::EventScript* page, int onlyGlobal) {
-    bool result = false;
-    if (page != 0 && fn_80398530(page)) {
-        result = true;
-        for (int i = 0; i < page->mConditionCount; i++) {
-            const gs::ScriptCondition& condition = page->mConditions[i];
-            if (onlyGlobal == 0 || condition.mType == 1) {
-                if (!IsTrue(page->mId, &condition)) {
-                    result = false;
-                    break;
-                }
-            }
-        }
-    }
-    return result;
 }
 
 // 0x80396F44
@@ -1539,9 +1456,99 @@ void GameEventScript::UpdatePages(const atn::SimpleArray<gs::NpcSetPoint>& point
     }
 }
 
+// 0x80395848
+void GameEventScript::fn_80395848(int init) {
+    UpdatePages(mScene->mUnk80, mNpcs, mUnk364, NpcManager::instance_, TRIGGER_NPC, init, 0);
+    UpdatePages(mScene->mUnk88, mEnemies, mUnk36C, EnemyManager::instance_, TRIGGER_ENEMY, init, 0);
+    UpdatePages(mScene->mUnk90, mFriends, mUnk374, FriendManager::instance_, TRIGGER_FRIEND, init,
+                PlayerManager::instance_->GetHead());
+    const atn::SimpleArray<gs::EventBox>& boxes = mScene->GetEventBoxList();
+    for (unsigned int i = 0; i < boxes.size(); i++) {
+        const gs::EventBox& box = boxes[i];
+        if (box.mParent < 0) {
+            if (init != 0 && TownTask::instance_ != 0 && !HasPage(box)) {
+                mBoxes[i].mFlags |= EventPageInfo::FLAG_NO_PAGE;
+            }
+            if ((mBoxes[i].mFlags & EventPageInfo::FLAG_NO_PAGE) != EventPageInfo::FLAG_NO_PAGE) {
+                int no = GetPageNo(box);
+                if (box.mHasTreasure != 0) {
+                    const db::TreasureBoxParam* treasure = db::GetTreasureBoxParam(box.mTreasureNo);
+                    if (treasure != 0 && GameTask::instance_ != 0 &&
+                        GameTask::instance_->GetGlobalFlag(treasure->mFlagNo) > 0) {
+                        no = -1;
+                    }
+                }
+                mBoxes[i].mFlags &= ~EventPageInfo::FLAG_LEFT;
+                if (no != mBoxes[i].mPage) {
+                    mBoxes[i].mFlags &= ~EventPageInfo::FLAG_ENTERED;
+                    mBoxes[i].mFlags &= ~EventPageInfo::FLAG_INSIDE;
+                    mBoxes[i].mPage = no;
+                    gs::EventScript* page = no >= 0 ? fn_8039CC24(box.mPages[no]) : 0;
+                    if (page != 0 && (page->mUnkB8 & 1) == 1) {
+                        mColliBoxes[i].SetFlags(1);
+                        mColliBoxes[i].SetAttribute(box.mUnk38);
+                        mColliBoxes[i].SetAttributeId(box.mUnk3C);
+                        mColliBoxes[i].SetFlag(0x20, (page->mUnkB8 & 4) == 4);
+                    } else {
+                        mColliBoxes[i].ClearFlags(1);
+                    }
+                }
+                if (mUnk37C != 0) {
+                    mUnk354[i].mUnk04 = TRIGGER_EVENT_BOX;
+                    mUnk354[i].mUnk08 = box.mId;
+                    mUnk354[i].mUnk10 = mBoxes[i].mPage;
+                    mUnk354[i].mUnk14 = no;
+                }
+            }
+        }
+    }
+    const atn::SimpleArray<gs::EventSphere>& spheres = mScene->GetEventSphereList();
+    for (unsigned int i = 0; i < spheres.size(); i++) {
+        const gs::EventSphere& sphere = spheres[i];
+        if (sphere.mParent < 0) {
+            if (init != 0 && TownTask::instance_ != 0 && !HasPage(sphere)) {
+                mSpheres[i].mFlags |= EventPageInfo::FLAG_NO_PAGE;
+            }
+            if ((mSpheres[i].mFlags & EventPageInfo::FLAG_NO_PAGE) != EventPageInfo::FLAG_NO_PAGE) {
+                int no = GetPageNo(sphere);
+                mSpheres[i].mFlags &= ~EventPageInfo::FLAG_LEFT;
+                if (no != mSpheres[i].mPage) {
+                    mSpheres[i].mFlags &= ~EventPageInfo::FLAG_ENTERED;
+                    mSpheres[i].mFlags &= ~EventPageInfo::FLAG_INSIDE;
+                    mSpheres[i].mPage = no;
+                }
+                if (mUnk37C != 0) {
+                    mUnk35C[i].mUnk04 = TRIGGER_EVENT_SPHERE;
+                    mUnk35C[i].mUnk08 = sphere.mId;
+                    mUnk35C[i].mUnk10 = mSpheres[i].mPage;
+                    mUnk35C[i].mUnk14 = no;
+                }
+            }
+        }
+    }
+}
+
 // 0x80398530
 bool GameEventScript::fn_80398530(const gs::EventScript* page) const {
     return page->IsForScene(GameTask::instance_->mSceneNo);
+}
+
+// 0x80398590.
+bool GameEventScript::fn_80398590(const gs::EventScript* page, int onlyGlobal) {
+    bool result = false;
+    if (page != 0 && fn_80398530(page)) {
+        result = true;
+        for (int i = 0; i < page->mConditionCount; i++) {
+            const gs::ScriptCondition& condition = page->mConditions[i];
+            if (onlyGlobal == 0 || condition.mType == 1) {
+                if (!IsTrue(page->mId, &condition)) {
+                    result = false;
+                    break;
+                }
+            }
+        }
+    }
+    return result;
 }
 
 // 0x80398704
@@ -1553,130 +1560,7 @@ void GameEventScript::LoopExecute() {
         GameTask::instance_->mCamera.mAttention.mPosition = GetAttentionPosition(mUnkE4);
     }
     if (mUnk8C != 0) {
-        static const ExecFunc waitFuncs[] = {
-            0,
-            &GameEventScript::fn_8039D274,
-            0,
-            0,
-            &GameEventScript::fn_8039D99C,
-            &GameEventScript::fn_8039DA00,
-            0,
-            &GameEventScript::fn_8039DB2C,
-            &GameEventScript::fn_8039E328,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            &GameEventScript::fn_8039EBB8,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            &GameEventScript::fn_803A1DB0,
-            0,
-            &GameEventScript::fn_803A2378,
-            &GameEventScript::fn_803A2600,
-            &GameEventScript::fn_803A2E20,
-            0,
-            &GameEventScript::fn_803A362C,
-            &GameEventScript::fn_803A36D8,
-            0,
-            &GameEventScript::fn_803A3AB4,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            &GameEventScript::fn_803A49F4,
-            0,
-            0,
-            0,
-            0,
-            0,
-            &GameEventScript::fn_803A59D4,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            &GameEventScript::fn_803A7D94,
-            0,
-            0,
-            0,
-            0,
-            0,
-            &GameEventScript::fn_803A8470,
-            0,
-            &GameEventScript::fn_803A914C,
-            &GameEventScript::fn_803A956C,
-            &GameEventScript::fn_803A98EC,
-            &GameEventScript::fn_803A9DBC,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            &GameEventScript::fn_803AB1B0,
-            &GameEventScript::fn_803AB26C,
-            &GameEventScript::fn_803AB368,
-        };
-        ExecResult result;
-        (this->*waitFuncs[mUnk90->mId])(result, mUnk90);
-        bool end;
-        if (result.mWait != 0) {
-            end = false;
-        } else if (result.mNext != 0) {
-            end = fn_8039CF8C(mUnk94, result.mNext);
-        } else {
-            end = true;
-        }
-        if (!end) {
+        if (!ContinueCommand()) {
             return;
         }
     }
@@ -2236,6 +2120,17 @@ void GameEventScript::fn_8039B7B0() {
     }
 }
 
+// Always inlined: 0x80399148, 0x80399734 and StartPages. It stands here because of find_insert_position of mUnk138, which
+// the compiler writes behind the function that mentions it first (0x8039BC0C).
+void GameEventScript::SetPageStarted(gs::EventScript* page) {
+    for (int i = 0; i < page->mConditionCount; i++) {
+        if (page->mConditions[i].mType < 0) {
+            mUnk138[page->mId] = true;
+            break;
+        }
+    }
+}
+
 // 0x8039BC6C
 void GameEventScript::Draw() {
     if (Config::instance_->mDebugSceneFlag != 0) {
@@ -2366,6 +2261,133 @@ bool GameEventScript::fn_8039CCD0(const gs::ScriptCommand* command) {
         return true;
     }
     return false;
+}
+
+// Always inlined in LoopExecute. It stands here because its table (0x8078A80C) lies between the jump tables of 0x80399734 and
+// 0x8039CF8C. The name is descriptive.
+bool GameEventScript::ContinueCommand() {
+    static const ExecFunc waitFuncs[] = {
+        0,
+        &GameEventScript::fn_8039D274,
+        0,
+        0,
+        &GameEventScript::fn_8039D99C,
+        &GameEventScript::fn_8039DA00,
+        0,
+        &GameEventScript::fn_8039DB2C,
+        &GameEventScript::fn_8039E328,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        &GameEventScript::fn_8039EBB8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        &GameEventScript::fn_803A1DB0,
+        0,
+        &GameEventScript::fn_803A2378,
+        &GameEventScript::fn_803A2600,
+        &GameEventScript::fn_803A2E20,
+        0,
+        &GameEventScript::fn_803A362C,
+        &GameEventScript::fn_803A36D8,
+        0,
+        &GameEventScript::fn_803A3AB4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        &GameEventScript::fn_803A49F4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        &GameEventScript::fn_803A59D4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        &GameEventScript::fn_803A7D94,
+        0,
+        0,
+        0,
+        0,
+        0,
+        &GameEventScript::fn_803A8470,
+        0,
+        &GameEventScript::fn_803A914C,
+        &GameEventScript::fn_803A956C,
+        &GameEventScript::fn_803A98EC,
+        &GameEventScript::fn_803A9DBC,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        &GameEventScript::fn_803AB1B0,
+        &GameEventScript::fn_803AB26C,
+        &GameEventScript::fn_803AB368,
+    };
+    ExecResult result;
+    (this->*waitFuncs[mUnk90->mId])(result, mUnk90);
+    if (result.mWait != 0) {
+        return false;
+    }
+    if (result.mNext != 0) {
+        return fn_8039CF8C(mUnk94, result.mNext);
+    }
+    return true;
 }
 
 // 0x8039CF8C
@@ -6167,6 +6189,9 @@ void GameEventScript::fn_803AB428(const atn::SimpleArray<EventScriptState>& stat
         }
     }
 }
+
+GameEventScript::EventScriptState::EventScriptState()
+    : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(-1), mUnk14(-1) {}
 
 // 0x803AB96C
 void GameEventScript::fn_803AB96C(int isGlobal, int index, int oldValue, int newValue) {

@@ -68,7 +68,7 @@ public:
 
     // State of the pages for the log, sizeof 0x18, constructor 0x803AB948.
     struct EventScriptState {
-        EventScriptState() : mUnk00(0), mUnk04(0), mUnk08(0), mUnk0C(0), mUnk10(-1), mUnk14(-1) {}
+        EventScriptState();
 
         int mUnk00;  // +0x00
         int mUnk04;  // +0x04
@@ -107,6 +107,7 @@ public:
     static GameEventScript* SetTask(GameScene* scene, const char* name, int mapType, int arg3);  // 0x80393610
 
     void fn_80394C68();              // makes the lists for the areas and the characters of the scene
+    void CreateLogStates();          // makes the lists for the log
     void fn_80395848(int init);      // updates the pages of all areas and characters
     bool fn_80398530(const gs::EventScript* page) const;  // is the page for the current chapter
     void fn_80399148();              // starts the pages of the boxes
@@ -121,6 +122,7 @@ public:
     gs::EventScript* fn_8039CC24(int id);                                       // page with this number, 0 if none
     const gs::ScriptCommand* fn_8039CCB4(const gs::ScriptCommand* command) const;  // the command behind it
     bool fn_8039CCD0(const gs::ScriptCommand* command);  // is it a message again
+    bool ContinueCommand();  // the command that waited in the last frame; true if the page has ended
     // Runs the page from a command; false if it goes on in the next frame.
     bool fn_8039CF8C(gs::EventScript* page, const gs::ScriptCommand* command);
 
@@ -299,20 +301,20 @@ public:
                      atn::SimpleArray<EventScriptState>& states, Manager* manager, int type, int init,
                      PlayerTask* player);
     template <typename Manager>
-    void FindKeyPage(Manager* manager, const atn::SimpleArray<gs::NpcSetPoint>& points,
-                     atn::SimpleArray<EventPageInfo>& infos, int type);
-    template <typename Manager>
-    void ShowMarks(Manager* manager, const atn::SimpleArray<gs::NpcSetPoint>& points,
-                   atn::SimpleArray<EventPageInfo>& infos, int type);
-    template <typename Manager>
     void StartPages(Manager* manager, const atn::SimpleArray<gs::NpcSetPoint>& points,
                     atn::SimpleArray<EventPageInfo>& infos, int type);
-    template <typename T>
-    int CountPlaces(const atn::SimpleArray<T>& places, atn::SimpleArray<EventPageInfo>& infos, PlayerTask* player,
-                    const atn::Vector3& position, int ignore, float length);
+    template <typename Manager>
+    void FindKeyPage(Manager* manager, const atn::SimpleArray<gs::NpcSetPoint>& points,
+                     atn::SimpleArray<EventPageInfo>& infos, int type);
     template <typename T>
     int CountCharas(const atn::SimpleArray<T>& points, atn::SimpleArray<EventPageInfo>& infos, int type,
                     PlayerTask* player, const atn::Vector3& position, int ignore, float length);
+    template <typename T>
+    int CountPlaces(const atn::SimpleArray<T>& places, atn::SimpleArray<EventPageInfo>& infos, PlayerTask* player,
+                    const atn::Vector3& position, int ignore, float length);
+    template <typename Manager>
+    void ShowMarks(Manager* manager, const atn::SimpleArray<gs::NpcSetPoint>& points,
+                   atn::SimpleArray<EventPageInfo>& infos, int type);
 
     // The names of the inline functions are descriptive.
     // The key of the action does not start a page now.
@@ -412,14 +414,7 @@ public:
                            condition->mValue);
     }
     // Remembers a page that has a condition for that.
-    void SetPageStarted(gs::EventScript* page) {
-        for (int i = 0; i < page->mConditionCount; i++) {
-            if (page->mConditions[i].mType < 0) {
-                mUnk138[page->mId] = true;
-                break;
-            }
-        }
-    }
+    void SetPageStarted(gs::EventScript* page);
 
     // Inlined in 0x803B6324; the name is descriptive.
     const gs::ScriptCommand* GetCurrentCommand() const { return mUnk8C != 0 ? mUnk90 : 0; }

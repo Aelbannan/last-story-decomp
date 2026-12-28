@@ -10106,7 +10106,7 @@ void CharaTask::fn_8017C7F8(int a) {
 
 // 0x8017C904
 const char* CharaTask::GetCharaIdName() const {
-    static char sName[16];
+    static char sName[32];
     sprintf(sName, "ch%04d_%02d", mCharaId / 100, mCharaId % 100);
     return sName;
 }

@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "std/basic_string.h"
+#include "std/iosfwd.h"
 #include "std/locale.h"
 #include "std/locale_facets.h"
 
@@ -203,17 +204,6 @@ public:
 private:
     detail::shared_message mMessage;  // +0x4
 };
-
-// As in <iosfwd>. The compiler writes out the functions of class templates in the order of these declarations: those of
-// basic_istream come after those of basic_ostream (0x8068E6E8).
-template <class charT, class traits>
-class basic_streambuf;
-template <class charT, class traits, class Allocator>
-class basic_stringbuf;
-template <class charT, class traits>
-class basic_istream;
-template <class charT, class traits>
-class basic_ostream;
 
 // sizeof 0x3C
 template <class charT, class traits>

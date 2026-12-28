@@ -12,6 +12,7 @@
 #include <string.h>
 #include <wchar.h>
 
+#include "std/iosfwd.h"
 #include "std/stringfwd.h"
 
 namespace std {
@@ -80,15 +81,7 @@ public:
     static const size_type npos = (size_type)-1;
 
     basic_string() { clear_rep(); }
-    basic_string(const basic_string& other) {
-        if (!other.is_long()) {
-            rep() = other.rep();
-        } else {
-            clear_rep();
-            reserve(other.rep().l.size);
-            do_replace(0, 0, other.rep().l.data, other.rep().l.data + other.rep().l.size, random_access_iterator_tag());
-        }
-    }
+    basic_string(const basic_string& other);  // 0x800E19AC, weak
     basic_string(const basic_string& other, size_type pos, size_type n);
     basic_string(const charT* s) {
         clear_rep();
@@ -422,6 +415,17 @@ inline basic_string<charT, traits, Allocator>& basic_string<charT, traits, Alloc
     size_type n;
     other.get(p, n);
     return do_replace(0, old_size, p, p + n, random_access_iterator_tag());
+}
+
+template <typename charT, typename traits, typename Allocator>
+basic_string<charT, traits, Allocator>::basic_string(const basic_string& other) {
+    if (!other.is_long()) {
+        rep() = other.rep();
+    } else {
+        clear_rep();
+        reserve(other.rep().l.size);
+        do_replace(0, 0, other.rep().l.data, other.rep().l.data + other.rep().l.size, random_access_iterator_tag());
+    }
 }
 
 template <typename charT, typename traits, typename Allocator>

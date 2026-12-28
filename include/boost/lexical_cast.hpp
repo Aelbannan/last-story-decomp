@@ -28,6 +28,12 @@ private:
 
 namespace detail {
 
+// Selects the character type of the stream for a type.
+template <typename T>
+struct stream_char {
+    typedef char type;
+};
+
 // Writes the source to a string stream and reads the target back, sizeof 0x88.
 template <typename Target, typename Source>
 class lexical_stream {
@@ -47,7 +53,11 @@ public:
     }
 
 private:
-    std::basic_stringstream<char, std::char_traits<char>, std::allocator<char> > stream;
+    // Depends on the template arguments, so the stream class is made at the first cast and not in this header (order of the
+    // tables at 0x8078B080).
+    typedef typename stream_char<Target>::type char_type;
+
+    std::basic_stringstream<char_type, std::char_traits<char_type>, std::allocator<char_type> > stream;
 };
 
 }  // namespace detail

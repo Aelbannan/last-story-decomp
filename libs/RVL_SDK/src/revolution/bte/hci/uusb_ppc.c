@@ -8,6 +8,11 @@
 #include <revolution/bte/rvl/uusb_ppc.h>
 #include <revolution/os/OSContext.h>
 
+/* The null of this file is a pointer: comparisons with it are unsigned
+ * (cmplw with a zero in a register), tests without it are cmpwi. */
+#undef NULL
+#define NULL ((void*)0)
+
 /* BTE stack helpers (defined in other BTE TUs, not declared in headers). */
 extern void bta_ci_hci_msg_handler(void* p_data);
 extern BT_HDR* l2cap_link_chk_pkt_start(BT_HDR* p_buf);
@@ -67,7 +72,7 @@ void uusb_CloseDeviceCB(IPCResult result, void* arg) {
     GKI_enable();
 
     /* Notify the upper layer that the device has closed. */
-    if (usb.close_cb != NULL) {
+    if (usb.close_cb) {
         usb.close_cb(UUSB_CLOSE_REASON_CLOSED, (s8)result);
     }
 }
@@ -75,13 +80,13 @@ void uusb_CloseDeviceCB(IPCResult result, void* arg) {
 void uusb_ReadIntrDataCB(IPCResult result, void* arg);
 
 /* Arm the interrupt-in read on a fresh pool buffer. */
-static inline void uusb_StartIntrRead(void) {
+static inline void uusb_issue_intr_read(void) {
     BT_HDR* buf;
     u8* data;
 
     do {
         buf = (BT_HDR*)GKI_getpoolbuf(usb.pool_id_intr);
-    } while (buf == NULL);
+    } while (!buf);
     buf->event = 0x1000;
     buf->len = 0;
     data = (u8*)(((u32)buf + 0x27) & ~0x1Fu);
@@ -91,6 +96,7 @@ static inline void uusb_StartIntrRead(void) {
                               data, uusb_ReadIntrDataCB, buf) != 0) {
         GKI_freebuf(buf);
     }
+    usb.field_0x2B = 1;
 }
 
 /* uusb_ReadIntrDataCB - IUSB_ReadIntrMsgAsync completion callback.
@@ -101,52 +107,50 @@ static inline void uusb_StartIntrRead(void) {
  * re-arms the interrupt-in read. */
 void uusb_ReadIntrDataCB(IPCResult result, void* arg) {
     BT_HDR* buf;
+    BT_HDR* msg = (BT_HDR*)arg;
+    u32 len = 0;
 
     usb.field_0x2B = 0;
 
     if (usb.state != UUSB_STATE_OPEN) {
-        GKI_freebuf(arg);
+        GKI_freebuf(msg);
         GKI_delete_pool(usb.pool_id_intr);
         usb.pool_id_intr = 0xff;
         return;
     }
 
-    if (arg != NULL) {
+    if (msg != NULL) {
         if (result <= 0) {
-            GKI_freebuf(arg);
+            GKI_freebuf(msg);
         } else {
             buf = (BT_HDR*)GKI_getpoolbuf(2);
-            if (buf == NULL) {
-                GKI_freebuf(arg);
+            if (!buf) {
+                GKI_freebuf(msg);
             } else {
-                ((BT_HDR*)arg)->event = 0x1000;
-                ((BT_HDR*)arg)->len = (u16)result;
-                memcpy(buf, arg,
-                       (((u32)(((BT_HDR*)arg)->len + ((BT_HDR*)arg)->offset +
-                               BT_HDR_SIZE)) &
-                        ~3u) +
-                           4);
+                msg->event = 0x1000;
+                msg->len = (u16)result;
+                len = ((msg->len + msg->offset + BT_HDR_SIZE) & ~3u) + 4;
+                memcpy(buf, msg, len);
                 OSSwitchFiberEx((u32)buf, 0, 0, 0, bta_ci_hci_msg_handler,
                                 __uusb_ppc_stack1 + 0x1000);
-                GKI_freebuf(arg);
+                GKI_freebuf(msg);
             }
         }
     }
 
-    uusb_StartIntrRead();
-    usb.field_0x2B = 1;
+    uusb_issue_intr_read();
 }
 
 void uusb_ReadBulkDataCB(IPCResult result, void* arg);
 
 /* Arm the bulk-in read on a fresh pool buffer. */
-static inline void uusb_StartBulkRead(void) {
+static inline void uusb_issue_bulk_read(void) {
     BT_HDR* buf;
     u8* data;
 
     do {
         buf = (BT_HDR*)GKI_getpoolbuf(usb.pool_id_bulk);
-    } while (buf == NULL);
+    } while (!buf);
     buf->event = 0x1100;
     buf->len = 0;
     data = (u8*)(((u32)buf + 0x27) & ~0x1Fu);
@@ -166,38 +170,36 @@ static inline void uusb_StartBulkRead(void) {
  * fiber stack. A new bulk-in read is then always re-armed. */
 void uusb_ReadBulkDataCB(IPCResult result, void* arg) {
     BT_HDR* buf;
-    BT_HDR* pkt;
+    BT_HDR* msg = (BT_HDR*)arg;
+    u32 len = 0;
 
     if (usb.state != UUSB_STATE_OPEN) {
-        GKI_freebuf(arg);
+        GKI_freebuf(msg);
         GKI_delete_pool(usb.pool_id_bulk);
         usb.pool_id_bulk = 0xff;
         return;
     }
 
     if (result <= 0) {
-        GKI_freebuf(arg);
+        GKI_freebuf(msg);
     } else {
-        ((BT_HDR*)arg)->len = (u16)result;
+        msg->len = (u16)result;
         buf = (BT_HDR*)GKI_getpoolbuf(3);
-        if (buf == NULL) {
-            GKI_freebuf(arg);
+        if (!buf) {
+            GKI_freebuf(msg);
         } else {
-            memcpy(buf, arg,
-                   (((u32)(((BT_HDR*)arg)->len + ((BT_HDR*)arg)->offset +
-                           BT_HDR_SIZE)) &
-                    ~3u) +
-                       4);
-            pkt = l2cap_link_chk_pkt_start(buf);
-            if (pkt != NULL && l2cap_link_chk_pkt_end()) {
-                OSSwitchFiberEx((u32)pkt, 0, 0, 0, bta_ci_hci_msg_handler,
+            len = ((msg->len + msg->offset + BT_HDR_SIZE) & ~3u) + 4;
+            memcpy(buf, msg, len);
+            buf = l2cap_link_chk_pkt_start(buf);
+            if (buf != NULL && l2cap_link_chk_pkt_end()) {
+                OSSwitchFiberEx((u32)buf, 0, 0, 0, bta_ci_hci_msg_handler,
                                 __uusb_ppc_stack2 + 0x1000);
             }
-            GKI_freebuf(arg);
+            GKI_freebuf(msg);
         }
     }
 
-    uusb_StartBulkRead();
+    uusb_issue_bulk_read();
 }
 
 /* uusb_WriteCtrlDataCB - IUSB_WriteCtrlMsgAsync completion callback.
@@ -212,7 +214,7 @@ void uusb_WriteCtrlDataCB(IPCResult result, void* arg) {
 
     (void)result;
 
-    if (arg != NULL) {
+    if (arg) {
         GKI_freebuf(arg);
         GKI_disable();
         usb.ctrl_pending -= 1;
@@ -249,7 +251,7 @@ void uusb_WriteBulkDataCB(IPCResult result, void* arg) {
 
     (void)result;
 
-    if (arg != NULL) {
+    if (arg) {
         GKI_freebuf(arg);
         GKI_disable();
         usb.bulk_pending -= 1;
@@ -274,16 +276,34 @@ void uusb_WriteBulkDataCB(IPCResult result, void* arg) {
     }
 }
 
+/* Open the Bluetooth device on "oh0" or "oh1"; the latter unless the NTD
+ * overrides name the host controller. */
+static inline IPCResult uusb_get_devId(int vid, int pid) {
+    IPCResult fd;
+
+    if (__ntd_ohci_init_flag == 1) {
+        if (__ntd_ohci == 0) {
+            fd = IUSB_OpenDeviceIds(lbl_806658D0, (u16)vid, (u16)pid, &usb.fd);
+        } else if (__ntd_ohci == 1) {
+            fd = IUSB_OpenDeviceIds(lbl_806658D4, (u16)vid, (u16)pid, &usb.fd);
+        }
+    } else {
+        fd = IUSB_OpenDeviceIds(lbl_806658D4, (u16)vid, (u16)pid, &usb.fd);
+    }
+
+    if (fd >= 0) {
+        __ntd_ios_file_descriptor = fd;
+    }
+
+    return fd;
+}
+
 /* UUSB_Register - initialise the UUSB bridge: zero the control block, take
  * the state machine to CLOSED, init the IPC client and IUSB library, pick
  * the vid/pid (NTD overrides or the Bluetooth class defaults 0x057E/0x0305),
  * open the device ("oh0" / "oh1" interface), build the write queues and the
  * intr/bulk read pools, then move to READY and clear the wait-for-HCI flag. */
 void UUSB_Register(void* cb_arg) {
-    IPCResult fd;
-    u32 pid;
-    u32 vid;
-
     memset(&usb, 0, sizeof(usb));
 
     GKI_disable();
@@ -312,25 +332,12 @@ void UUSB_Register(void* cb_arg) {
         usb.pid = 0x305;
     }
 
-    pid = usb.pid;
-    vid = usb.vid;
+    usb.field_0x10 = 0;
+    usb.field_0x11 = 0;
+    usb.field_0x12 = 0;
+    usb.field_0x13 = 0;
 
-    usb.field_0x13 = usb.field_0x12 = usb.field_0x11 = usb.field_0x10 = 0;
-
-    if (__ntd_ohci_init_flag == 1) {
-        if (__ntd_ohci == 0) {
-            fd = IUSB_OpenDeviceIds(lbl_806658D0, (u16)vid, (u16)pid, &usb.fd);
-        } else if (__ntd_ohci == 1) {
-            fd = IUSB_OpenDeviceIds(lbl_806658D4, (u16)vid, (u16)pid, &usb.fd);
-        }
-    } else {
-        fd = IUSB_OpenDeviceIds(lbl_806658D4, (u16)vid, (u16)pid, &usb.fd);
-    }
-
-    if (fd >= 0) {
-        __ntd_ios_file_descriptor = fd;
-    }
-    if (fd < 0) {
+    if (uusb_get_devId(usb.vid, usb.pid) < 0) {
         return;
     }
 
@@ -344,12 +351,10 @@ void UUSB_Register(void* cb_arg) {
     usb.ctrl_pending = 0;
     usb.pool_id_intr = GKI_create_pool(0x294, 0x2d, 1, NULL);
     usb.pool_id_bulk = GKI_create_pool(0x708, 0x1e, 1, NULL);
-    if (usb.pool_id_intr == 0xff) goto done;
-    if (usb.pool_id_bulk == 0xff) goto done;
-    goto body;
-done:
-    return;
-body:
+    if (usb.pool_id_intr == 0xff || usb.pool_id_bulk == 0xff) {
+        return;
+    }
+
     GKI_disable();
     usb.state = UUSB_STATE_READY;
     GKI_enable();
@@ -361,53 +366,23 @@ body:
  * arms the interrupt-in and bulk-in reads with fresh GKI buffers and clears
  * the wait-for-HCI flag so the stack init can proceed. */
 void UUSB_Open(s32 fd, void (*close_cb)(int reason, s8 result)) {
-    BT_HDR* buf;
-    u8* data;
-
     (void)fd;
 
-    if (usb.state != UUSB_STATE_READY) goto done;
-    if (usb.pool_id_intr == 0xff) goto done;
-    if (usb.pool_id_bulk == 0xff) goto done;
-    goto body;
-done:
-    return;
-body:
-        GKI_disable();
-        usb.close_cb = close_cb;
-        usb.state = UUSB_STATE_OPEN;
-        GKI_enable();
+    if (usb.state != UUSB_STATE_READY) {
+        return;
+    }
+    if (usb.pool_id_intr == 0xff || usb.pool_id_bulk == 0xff) {
+        return;
+    }
 
-        /* Arm the interrupt-in read. */
-        do {
-            buf = (BT_HDR*)GKI_getpoolbuf(usb.pool_id_intr);
-        } while (buf == NULL);
-        buf->event = 0x1000;
-        buf->len = 0;
-        data = (u8*)(((u32)buf + 0x27) & ~0x1Fu);
-        buf->offset = (u16)(data - ((u8*)buf + BT_HDR_SIZE));
-        if (IUSB_ReadIntrMsgAsync(usb.fd, usb.field_0x12,
-                                  (u16)GKI_get_buf_size(buf) - 0x28 - buf->offset,
-                                  data, uusb_ReadIntrDataCB, buf) != 0) {
-            GKI_freebuf(buf);
-        }
-        usb.field_0x2B = 1;
+    GKI_disable();
+    usb.close_cb = close_cb;
+    usb.state = UUSB_STATE_OPEN;
+    GKI_enable();
 
-        /* Arm the bulk-in read. */
-        do {
-            buf = (BT_HDR*)GKI_getpoolbuf(usb.pool_id_bulk);
-        } while (buf == NULL);
-        buf->event = 0x1100;
-        buf->len = 0;
-        data = (u8*)(((u32)buf + 0x27) & ~0x1Fu);
-        buf->offset = (u16)(data - ((u8*)buf + BT_HDR_SIZE));
-        if (IUSB_ReadBlkMsgAsync(usb.fd, usb.field_0x11,
-                                 (u16)GKI_get_buf_size(buf) - 0x28 - buf->offset,
-                                 data, uusb_ReadBulkDataCB, buf) != 0) {
-            GKI_freebuf(buf);
-        }
-        wait4hci = 0;
-    return;
+    uusb_issue_intr_read();
+    uusb_issue_bulk_read();
+    wait4hci = 0;
 }
 
 u16 UUSB_Read(u8 channel, void* p_buf, u16 len) {
@@ -437,7 +412,7 @@ s32 UUSB_Write(s32 type, void* data, u16 length) {
     switch (type) {
     case 0: {
         buf = (BT_HDR*)GKI_getpoolbuf(usb.pool_id_intr);
-        if (buf == NULL) {
+        if (!buf) {
             return 0;
         }
         p = (u8*)(((u32)buf + 0x27) & ~0x1Fu);
@@ -462,7 +437,7 @@ s32 UUSB_Write(s32 type, void* data, u16 length) {
     }
     case 2: {
         wbuf = (BT_HDR*)GKI_getpoolbuf(usb.pool_id_bulk);
-        if (wbuf == NULL) {
+        if (!wbuf) {
             return 0;
         }
         wp = (u8*)(((u32)wbuf + 0x27) & ~0x1Fu);
