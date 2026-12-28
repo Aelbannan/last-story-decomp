@@ -35,6 +35,15 @@ block_relocations:
 - source: .data:0x807AC0D8
 # Bytes of the patch for the Bluetooth chip (patch_binary in WUD.c), not an address in Event/ActionType.cpp.
 - source: .data:0x807BA9FC
+# Bytes of the table of characters in pf_cp932.c (sUnicodeTable); it holds no addresses.
+- source: .rodata:0x807687AC
+- source: .rodata:0x807692B8
+- source: .rodata:0x8076A3E4
+- source: .rodata:0x8076A3E8
+- source: .rodata:0x8076A3EC
+- source: .rodata:0x8076A3F8
+- source: .rodata:0x8076A400
+- source: .rodata:0x8076A404
 add_relocations:
 # The compiler keeps the address of two vtables on the stack here, so that the pairs of lis and addi are far apart.
 - source: .text:0x8009A618
