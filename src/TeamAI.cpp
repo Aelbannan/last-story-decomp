@@ -287,6 +287,23 @@ int TeamAI::fn_805AEC50(CharaTask** list, int count) const {
     return count;
 }
 
+// The member that is nearest to a character.
+// Removed by the linker. Reconstructed from the place of FLT_MAX before the 32767.0f of SelectPoint in the constants of the
+// game (0x80888374) and from the code inlined in 0x805B1E60; the name and body are not proven.
+CharaTask* TeamAI::GetNearestChara(const CharaTask* target) const {
+    CharaTask* nearestChara = mUnk250[0];
+    float nearest = FLT_MAX;
+    for (int i = 0; i < mUnk24C; i++) {
+        CharaTask* chara = mUnk250[i];
+        float length = (target->GetPosition() - chara->GetPosition()).GetSquareLength();
+        if (length < nearest) {
+            nearestChara = chara;
+            nearest = length;
+        }
+    }
+    return nearestChara;
+}
+
 // 0x805AEFA0, 0x805AF1C8, 0x805AF3F0: the id of a point for the member with this index, -1 if there is none
 template <typename T>
 int TeamAI::SelectPoint(int index, T* const* points, int select) {
@@ -620,23 +637,15 @@ void TeamAI::fn_805B1E60(AimCharaCommand& command) {
             for (int i = 0; i < mUnk24C; i++) {
                 CharaTask* chara = mUnk250[i];
                 if (chara->IsUnkD() || command.mType == 0) {
-                    BattleTask::instance_->fn_80102A40(chara, command.mTarget, 100000, -1);
+                    BattleTask* battle = BattleTask::instance_;
+                    battle->fn_80102A40(chara, command.mTarget, 100000, -1);
                 }
             }
             break;
         case 2: {
-            const CharaTask* target = command.mTarget;
-            CharaTask* nearestChara = mUnk250[0];
-            float nearest = FLT_MAX;
-            for (int i = 0; i < mUnk24C; i++) {
-                CharaTask* chara = mUnk250[i];
-                float length = (target->GetPosition() - chara->mPosition).GetSquareLength();
-                if (length < nearest) {
-                    nearestChara = chara;
-                    nearest = length;
-                }
-            }
-            BattleTask::instance_->fn_80102A40(nearestChara, command.mTarget, 100000, -1);
+            CharaTask* chara = GetNearestChara(command.mTarget);
+            BattleTask* battle = BattleTask::instance_;
+            battle->fn_80102A40(chara, command.mTarget, 100000, -1);
             break;
         }
     }

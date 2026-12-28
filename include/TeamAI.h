@@ -203,6 +203,7 @@ public:
     CharaTask* GetLeader() const { return mUnk218 != 0 ? mUnk218->mLeader : 0; }
     unsigned int GetUnk218_08() const { return mUnk218 != 0 ? mUnk218->mUnk08 : 0; }
     CharaTask* GetMagician() const;  // the first member with magic, or the first one
+    CharaTask* GetNearestChara(const CharaTask* target) const;  // inlined in 0x805B1E60, the name is descriptive
     CharaTask* GetMember(int index) const { return mUnk250[index]; }  // inlined in 0x8001A464, the name is descriptive
     int GetSide() const { return mSide; }
     int GetTeamId() const { return mUnk218 != 0 ? mUnk218->mId : 0; }
