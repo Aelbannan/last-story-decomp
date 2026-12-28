@@ -218,13 +218,13 @@ void Em305VampireMp::UpdateActionMode() {
                 UpdateMode6();
                 break;
             case 7:
-                UpdateMode7();
+                UpdateTackle();
                 break;
             case 8:
-                UpdateMode8();
+                UpdateDoor();
                 break;
             case 13:
-                UpdateMode13();
+                UpdateWeaken();
                 break;
             case 14:
                 UpdateMode14();
@@ -254,12 +254,12 @@ void Em305VampireMp::SetActionMode(int mode) {
                 StartMode6();
                 break;
             case 7:
-                StartMode7();
+                StartTackle();
                 break;
             case 8:
                 break;
             case 13:
-                StartMode13();
+                StartWeaken();
                 break;
             case 14:
                 StartMode14();
@@ -331,7 +331,7 @@ void Em305VampireMp::DamagedSub(AttackInfo& info) {
         } else {
             mSilverArrowHitCount++;
             if (mSilverArrowHitCount >= mSilverArrowCount) {
-                StartMode13();
+                StartWeaken();
                 mSilverArrowHitCount = 0;
             }
         }
@@ -401,7 +401,7 @@ void Em305VampireMp::SelectAction() {
                 atn::Vector3 direction = end - start;
                 direction.Normalize();
                 mRotation.y = atn::GetRotationFromDirection(direction).y;
-                StartMode7();
+                StartTackle();
             }
         }
     }

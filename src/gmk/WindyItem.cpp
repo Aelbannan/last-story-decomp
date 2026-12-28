@@ -253,7 +253,7 @@ void WindyItem::LoopExecute() {
                 param.mEndFrame = param.mCombo->mTask->GetLastFrame();
                 param.mPosition = unit.mPath.GetPosition(unit.mPathRate);
                 param.mComboNum = mCatchNum;
-                gPopupTask->AddText(param);
+                gPopupTask->PushPopup(param);
             }
             const WindyItemTable* table = GetWindyItemTable(GameTask::instance_->mSceneNo);
             char name[16];

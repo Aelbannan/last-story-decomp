@@ -471,7 +471,7 @@ void Em204BigMulue::UpdateActionMode() {
             if (mAction.mUnk10_80) {
                 mExtraWaitFrame = 0;
                 atn::Vector3 center;
-                if (GetWallCenterOffset(&center)) {
+                if (GetWallCenter(&center)) {
                     if ((mPosition - center).GetSquareLength() > 2500.0f) {
                         SetActionMode(10);
                         mWalkGoal = center;
@@ -859,7 +859,7 @@ bool Em204BigMulue::MoveToPoint(int radius) {
     return (target - mPosition).GetSquareLength() < radius * radius;
 }
 
-int Em204BigMulue::GetWallCenterOffset(atn::Vector3* offset) {
+int Em204BigMulue::GetWallCenter(atn::Vector3* center) {
     int result = 0;
     atn::Vector3 points[4];
     atn::Vector3 centers[2];
@@ -891,9 +891,9 @@ int Em204BigMulue::GetWallCenterOffset(atn::Vector3* offset) {
     if (i == 4) {
         centers[0] = (points[0] + points[2]) * 0.5f;
         centers[1] = (points[1] + points[3]) * 0.5f;
-        *offset = centers[0] + centers[1] - mPosition;
-        offset->y = 0.0f;
-        mCenterPos = *offset;
+        *center = centers[0] + centers[1] - mPosition;
+        center->y = 0.0f;
+        mCenterPos = *center;
         if (mDebugDisp != 0) {
             atn::DrawHelper::instance_->DrawLineSphere(centers[0], 10.0f, 0.0f, 0xFFFFFF00);
             atn::DrawHelper::instance_->DrawLineSphere(centers[1], 10.0f, 0.0f, 0xFFFFAA00);

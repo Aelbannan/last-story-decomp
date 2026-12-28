@@ -37,7 +37,7 @@ public:
     virtual void ControlDead();                           // slot 57 0x80319090
 
     // Names unknown or descriptive.
-    void CountTargetSpheres();  // 0x803176D0, name descriptive: counts the spheres of every target
+    void CountPlayerSpheres();  // 0x803176D0, name descriptive: numbers and counts the spheres of every owner player
     void SelectTarget();  // 0x80317EA0, name descriptive: selects the target
     void SelectAction();  // 0x80317EF8, name descriptive: decides the next action
     void UpdateColliCapsule();  // 0x80318594, name descriptive: updates the collision capsule

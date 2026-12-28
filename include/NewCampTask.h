@@ -100,7 +100,7 @@ public:
     void StartFadeOut(int frame);  // 0x80530CD4, name descriptive: starts the fade mFadeColor
     void StartFadeIn(int frame);  // 0x80530D34, name descriptive: the other way
     void ResetModelMaterialSet(int no, atn::ModelBase* model);  // 0x80530D8C, name descriptive
-    void RefreshPages();  // 0x80530DB8, name descriptive: sets the texts and the layouts of all pages again
+    void RefreshPages();  // 0x80530DB8, name descriptive: starts back 0 again, resets the materials and the frames of all pages and the fog
 
     static NewCampTask* SetTask(atn::Task* parent);  // 0x8052A88C
 

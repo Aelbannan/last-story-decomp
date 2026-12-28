@@ -113,7 +113,7 @@ public:
     void GroupClrFlag(const void* key, int group, unsigned int flag);  // 0x8023A098
     void UpdateEfpInfo(const void* key, int group, int arg2);          // 0x8023AE34, all without a key
     void UpdateEff();                                                  // 0x80239C14
-    void UpdateCounts();                                               // 0x80239C20, name descriptive
+    void RemoveEndedAndCount();                                        // 0x80239C20, name descriptive
     void GroupSetSpeed(const void* key, int group, const Vector3* speed);  // 0x8023A1F4, name descriptive, sets the speed
     void StopFile(const EffFile* eff);                                 // 0x8023A2A8, name descriptive, ends the effects of a file
     void StopFile(const EfpFile* efp);                                 // 0x8023A340, name descriptive, the same

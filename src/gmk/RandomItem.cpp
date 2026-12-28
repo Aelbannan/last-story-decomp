@@ -339,7 +339,7 @@ void RandomItem::UpdateItem() {
                     param.mEndFrame = param.mCombo->mTask->GetLastFrame();
                     param.mPosition = position;
                     param.mComboNum = mTakenNum;
-                    gPopupTask->AddText(param);
+                    gPopupTask->PushPopup(param);
                 }
                 const RandomItemTable* table = GetRandomItemTable(GameTask::instance_->mSceneNo, mArea->mTableType);
                 char name[16];

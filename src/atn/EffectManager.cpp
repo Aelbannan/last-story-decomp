@@ -51,16 +51,16 @@ void EffectManager::LoopExecute() {
 
 void EffectManager::UpdateEff() { eff::UpdateEffects(&mDirector, 1.0f); }
 
-void EffectManager::UpdateCounts() {
+void EffectManager::RemoveEndedAndCount() {
     if (mDirector.mBusy == 0) {
         mDirector.mBusy = 1;
-        eff::UpdateCounts(&mDirector);
+        eff::RemoveEndedAndCount(&mDirector);
         mDirector.mBusy = 0;
     }
 }
 
 void EffectManager::Draw() {
-    eff::UpdateCounts(&mDirector);
+    eff::RemoveEndedAndCount(&mDirector);
     RenderManager::instance_->AddRender(this, 11, 0.0f);
     if ((mDirector.mUsedLayers & 1) == 1) {
         RenderManager::instance_->AddRender(this, 6, 0.0f);

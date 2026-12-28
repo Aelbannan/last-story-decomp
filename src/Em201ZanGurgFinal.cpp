@@ -277,7 +277,7 @@ void Em201ZanGurgFinal::LoopExecute() {
             UpdateAction8();
             break;
         case 9:
-            UpdateAction9();
+            UpdateShot();
             break;
         case 10:
             UpdateAction10();
@@ -531,7 +531,7 @@ void Em201ZanGurgFinal::DamagedSub(AttackInfo& info) {
                         if (direction.GetLength() < 35.0f) {
                             StartAction11();
                         } else {
-                            StartAction9();
+                            StartShot();
                         }
                     }
                     mUnk1504 = 0;
@@ -701,7 +701,7 @@ void Em201ZanGurgFinal::SelectAttack() {
                 if (mSwordOut == 0) {
                     StartWarpAction(0, 13);
                 } else {
-                    StartAction9();
+                    StartShot();
                 }
                 break;
             case 3:
@@ -717,7 +717,7 @@ void Em201ZanGurgFinal::SelectAttack() {
                 } else if (!mTarget->GetStatus()->IsDefenseDown() && mUnk1688 >= 5) {
                     StartWarpAction(0, 12);
                 } else {
-                    StartAction9();
+                    StartShot();
                 }
                 break;
             }
@@ -840,7 +840,7 @@ void Em201ZanGurgFinal::UpdateAction8() {
     }
 }
 
-void Em201ZanGurgFinal::UpdateAction9() {
+void Em201ZanGurgFinal::UpdateShot() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartDefaultAction();
     } else if (mModel.GetMotionFrame(0) >= 5.0f && mModel.GetMotionFrame(0) <= 20.0f) {
@@ -1121,7 +1121,7 @@ void Em201ZanGurgFinal::UpdateAfterWarp() {
             StartAction8();
             break;
         case 9:
-            StartAction9();
+            StartShot();
             break;
         case 10:
             StartAction10();
@@ -1259,7 +1259,7 @@ void Em201ZanGurgFinal::StartAction8() {
     atn::EffectManager::GetInstance()->PlayEfp(mBs064aEfp, &mModel, 1);
 }
 
-void Em201ZanGurgFinal::StartAction9() {
+void Em201ZanGurgFinal::StartShot() {
     ResetAction();
     StoreActionMode(9);
     SetControlMode(3);

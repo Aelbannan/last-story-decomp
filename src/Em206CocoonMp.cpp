@@ -423,10 +423,10 @@ void Em206CocoonMp::UpdateActionMode() {
             UpdateAction12();
             break;
         case 13:
-            UpdateAction13();
+            UpdateDash();
             break;
         case 14:
-            UpdateAction14();
+            UpdateTurn();
             break;
         case 15:
             UpdateAction15();
@@ -891,7 +891,7 @@ void Em206CocoonMp::UpdateAction12() {
     }
 }
 
-void Em206CocoonMp::UpdateAction13() {
+void Em206CocoonMp::UpdateDash() {
     atn::Vector3 dashRotation = atn::GetRotationFromDirection(mUnk14F8);
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
@@ -966,7 +966,7 @@ void Em206CocoonMp::UpdateAction13() {
     }
 }
 
-void Em206CocoonMp::UpdateAction14() {
+void Em206CocoonMp::UpdateTurn() {
     atn::Vector3 direction = mAIData.mTarget->mPosition - mPosition;
     direction.y = 0.0f;
     if (direction.GetSquareLength() < 0.0001f) {

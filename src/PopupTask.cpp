@@ -817,7 +817,7 @@ void PopupTask::AddPopup(int type, const wchar_t* text, const atn::Vector3& posi
             param.mElementHit = GetLayout(mElement);
         }
     }
-    AddText(param);
+    PushPopup(param);
 }
 
 PopupTask::Layout* PopupTask::GetSkillLayout(int no, const CharaTask* attacker, const CharaTask* target) {
@@ -860,7 +860,7 @@ PopupTask::Layout* PopupTask::GetBoostLayout() {
 }
 
 // 0x8054E100
-void PopupTask::AddText(Unk50& param) {
+void PopupTask::PushPopup(Unk50& param) {
     if (mPopups.full()) {
         return;
     }

@@ -1867,7 +1867,7 @@ void GameTask::Draw() {
         }
     }
     GameUI::instance_->UpdateScreen();
-    GameUI::instance_->UpdateTacView();
+    GameUI::instance_->UpdateBattleLayouts();
 
     int type = SetConfig::instance_->GetSwingReplay();
     bool showIcon = false;
@@ -2803,12 +2803,12 @@ void GameTask::ResumeGame() {
             break;
     }
 
-    bool hide = mPrevState == 1 || mPrevState == 3 || mPrevState == 4 || mPrevState == 5 || mPrevState == 14;
-    if (!hide) {
+    bool stillPaused = mPrevState == 1 || mPrevState == 3 || mPrevState == 4 || mPrevState == 5 || mPrevState == 14;
+    if (!stillPaused) {
         gMenuCommonTask->Hide();
         GameTimer::instance_->MeltTask();
     }
-    if (!hide) {
+    if (!stillPaused) {
         if (TownTask::instance_ != 0 && TownTask::instance_->mMiniMap != 0) {
             TownTask::instance_->mMiniMap->MeltTask();
         }
@@ -4226,7 +4226,7 @@ void GameTask::CloseBattleView() {
 }
 
 // 0x80374710
-void GameTask::TurnCameraToPoint(int pointId) {
+void GameTask::StartBirdView(int pointId) {
     PlayerTask* player = PlayerManager::instance_->GetCharaTop();
     mCamera.SetMode(6);
     atn::Vector3 position = player->mPosition;

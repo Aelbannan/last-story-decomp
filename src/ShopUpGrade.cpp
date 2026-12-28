@@ -308,7 +308,7 @@ void ShopUpGrade::Draw() {
     switch (mState) {
     case 2:
     case 3:
-        DrawTopMenu();
+        DrawLastState();
         break;
     case 4:
         mTopBase->MeltTask();
@@ -752,7 +752,7 @@ void ShopUpGrade::DrawUpgradePage() {
     DrawItemList(showItems);
 }
 
-void ShopUpGrade::DrawTopMenu() {
+void ShopUpGrade::DrawLastState() {
     if (mLastState == 4) {
         mTopBase->MeltTask();
     } else if (mLastState == 5) {

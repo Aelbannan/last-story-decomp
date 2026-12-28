@@ -220,7 +220,7 @@ void ShopBuySell::Draw() {
         break;
     case 2:
     case 3:
-        DrawTopMenu();
+        DrawLastState();
         break;
     case 8:
         DrawBuyList();
@@ -392,7 +392,7 @@ void ShopBuySell::UpdateBuyCount() {
     }
 }
 
-void ShopBuySell::DrawTopMenu() {
+void ShopBuySell::DrawLastState() {
     if (mLastState == 4) {
         mTopBase->MeltTask();
     } else if (mLastState == 7) {

@@ -193,7 +193,7 @@ void NB_EFF_DIRECTOR::Destroy() {
 }
 
 // 0x8022C3F0: removes what has ended and counts what is left for drawing.
-void UpdateCounts(NB_EFF_DIRECTOR* director) {
+void RemoveEndedAndCount(NB_EFF_DIRECTOR* director) {
     director->mUsedEmitterNum = 0;
     director->mUsedParticleNum = 0;
     director->mTrailNum = 0;

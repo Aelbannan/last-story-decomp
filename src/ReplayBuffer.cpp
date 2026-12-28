@@ -706,7 +706,7 @@ void ReplayBuffer::StartReplay(int frame) {
             }
         }
         atn::EffectManager::instance_->UpdateEff();
-        atn::EffectManager::instance_->UpdateCounts();
+        atn::EffectManager::instance_->RemoveEndedAndCount();
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->SetEffectId(0);
@@ -757,7 +757,7 @@ void ReplayBuffer::EndReplay() {
             }
         }
         atn::EffectManager::instance_->UpdateEff();
-        atn::EffectManager::instance_->UpdateCounts();
+        atn::EffectManager::instance_->RemoveEndedAndCount();
     }
     atn::eff::nbEffGroup(0, 0);
     atn::EffectManager::instance_->SetEffectId(0);

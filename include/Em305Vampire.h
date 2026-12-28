@@ -49,16 +49,16 @@ public:
     void UpdateMove();  // 0x802EA490, name descriptive: moves along the route or towards the target
     void fn_802EABE4();
     void UpdateMode6();  // 0x802EAC70, name descriptive: mode 6
-    void UpdateMode7();  // 0x802EAF68, name descriptive: mode 7
-    void UpdateMode8();  // 0x802EB1F4, name descriptive: mode 8
-    void UpdateMode13();  // 0x802EB61C, name descriptive: mode 13
+    void UpdateTackle();  // 0x802EAF68, name descriptive: mode 7, tackle
+    void UpdateDoor();  // 0x802EB1F4, name descriptive: mode 8, goes through a door
+    void UpdateWeaken();  // 0x802EB61C, name descriptive: mode 13, gets mWeakenType by the HP left
     unsigned int GetNearestWeakenRoute() const;  // inlined in 0x802EB61C
     void UpdateMode14();  // 0x802EB814, name descriptive: mode 14
     void UpdateMode15();  // 0x802EB97C, name descriptive: mode 15
     void StartMode0();   // 0x802EBABC, name descriptive: starts mode 0
     void StartMode6();   // 0x802EBB14, name descriptive: starts mode 6
-    void StartMode7();   // 0x802EBBA8, name descriptive: starts mode 7
-    void StartMode13();  // 0x802EBF40, name descriptive: starts mode 13
+    void StartTackle();  // 0x802EBBA8, name descriptive: starts mode 7
+    void StartWeaken();  // 0x802EBF40, name descriptive: starts mode 13
     void StartMode14();  // 0x802EC098, name descriptive: starts mode 14
     void StartMode15();  // 0x802EC160, name descriptive: starts mode 15
     void StartMode2();   // 0x802EC280, name descriptive: starts mode 2

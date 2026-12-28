@@ -92,7 +92,7 @@ public:
     void ExecEffectSelect();  // 0x801D6390, name descriptive
     void ExecPartsSelect();  // 0x801D6560, name descriptive
     void ExecArmorHide();  // 0x801D6754, name descriptive
-    void HideArmor(int playerType, CharaTask* chara, int kind);  // 0x801D694C, name descriptive: hides the armor, kind: mNakedCursor
+    void HideArmor(int playerType, CharaTask* chara, int kind);  // 0x801D694C, name descriptive: hides or shows the armor, kind: mNakedCursor
     void ExecEquipSelect();  // 0x801D80BC, name descriptive
     void ExecArmorSelect();  // 0x801D8560, name descriptive
     void ExecWeaponSelect();  // 0x801D8CC4, name descriptive

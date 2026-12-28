@@ -62,7 +62,7 @@ public:
     void BreakTouchedGimmicks();                          // 0x802AE954, name descriptive: triggers the gimmicks of kind 1 that the enemy touches
     int CheckAttackDistance(int mode, float* distance);   // 0x802B0430, name descriptive: 1: too far for the attack, -1: a wall is too near, 0: right
     bool MoveToPoint(int radius);                         // 0x802B07F0, name descriptive: walks to mWalkGoal; is it reached
-    int GetWallCenterOffset(atn::Vector3* offset);        // 0x802B0D90, name descriptive: way to the centre between the walls; 0 if a wall is missing
+    int GetWallCenter(atn::Vector3* center);              // 0x802B0D90, name descriptive: the centre between the walls; 0 if a wall is missing
     // Turns to a position, or to the target if there is none; is the angle left above the limit (degrees).
     bool TurnToPosition(const atn::Vector3* target, float rate, float limit, float maxStep);  // 0x802B12D8, name descriptive
     void StartMotion(int motionNo, int loop, float speed, float blendSpeed);  // 0x802B1744, name descriptive: starts a motion, 0: usual speed

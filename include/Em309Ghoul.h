@@ -48,16 +48,16 @@ public:
     void StartMode1();   // 0x80300654, name descriptive: starts mActionMode 1
     void StartMode6();   // 0x8030073C, name descriptive: starts mActionMode 6
     void StartMode9();   // 0x803009F4, name descriptive: starts mActionMode 9
-    void StartMode10();  // 0x80300AD8, name descriptive: starts mActionMode 10
-    void StartMode11();  // 0x80300DF4, name descriptive: starts mActionMode 11
-    void StartMode12();  // 0x803010BC, name descriptive: starts mActionMode 12
+    void StartDamageRolling();  // 0x80300AD8, name descriptive: starts mActionMode 10
+    void StartAttackRolling();  // 0x80300DF4, name descriptive: starts mActionMode 11
+    void StartFit();  // 0x803010BC, name descriptive: starts mActionMode 12
     void StartMode13();  // 0x80301200, name descriptive: starts mActionMode 13
     void UpdateMode6();  // 0x80301DDC, name descriptive: mActionMode 6
     void UpdateMode8();  // 0x803026F0, name descriptive: mActionMode 8
     void UpdateMode9();  // 0x80302B84, name descriptive: mActionMode 9
-    void UpdateMode10();  // 0x80302F94, name descriptive: mActionMode 10
-    void UpdateMode11();  // 0x803041C8, name descriptive: mActionMode 11
-    void UpdateMode12();  // 0x80304718, name descriptive: mActionMode 12
+    void UpdateDamageRolling();  // 0x80302F94, name descriptive: mActionMode 10, rolls after damage
+    void UpdateAttackRolling();  // 0x803041C8, name descriptive: mActionMode 11, rolls as an attack
+    void UpdateFit();  // 0x80304718, name descriptive: mActionMode 12, waits for mFitTime, then rolls to attack
     bool IsWallBeforePlayer();  // 0x80304B40, name descriptive: is one of the two walls between this and the first player
     void UpdateExplosionRows();  // 0x80304FC0, name descriptive: three rows of explosions
     void CreateMindows();  // 0x803057A8, name descriptive: debug menu

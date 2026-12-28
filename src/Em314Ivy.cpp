@@ -187,7 +187,7 @@ void Em314Ivy::ReadParameter(const char* data, unsigned int size) {
 }
 
 void Em314Ivy::LoopExecute() {
-    FindHiddenTarget();
+    FindTargetWhileHidden();
     UpdateActionMode();
     UpdateStatus();
     if (!IsDeletedTask() && !mUnk12A4_02) {
@@ -564,7 +564,7 @@ void Em314Ivy::UpdateAction() {
     }
 }
 
-void Em314Ivy::FindHiddenTarget() {
+void Em314Ivy::FindTargetWhileHidden() {
     if (mActionMode != 9 && mActionMode != 10) {
         return;
     }

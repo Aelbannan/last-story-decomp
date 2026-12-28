@@ -369,13 +369,13 @@ void EnemyQuarkSecond::LoopExecute() {
     DamageGimmicks(100, 25.0f, 2 * (float)M_PI, isLook);
     if (mDebugDisp) {
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'L')) {
-            StartAction6();
+            StartLaser();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'D')) {
-            StartAction7();
+            StartShockWave();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M')) {
-            StartAction15();
+            StartBulletRain();
         }
     }
 }
@@ -533,31 +533,31 @@ void EnemyQuarkSecond::SelectAction() {
     }
     switch (action) {
     case 1:
-        StartAction9();
+        StartSwordAttack();
         break;
     case 2:
         StartPierce();
         break;
     case 6:
-        StartAction7();
+        StartShockWave();
         break;
     case 4:
-        StartAction6();
+        StartLaser();
         break;
     case 5:
-        StartAction8();
+        StartHomingSword();
         break;
     case 7:
         StartBurst();
         break;
     case 3:
-        StartAction15();
+        StartBulletRain();
         break;
     case 8:
-        StartAction16();
+        StartGatheringBurst();
         break;
     case 9:
-        StartAction11();
+        StartBarrier();
         break;
     }
 }
@@ -1302,7 +1302,7 @@ void EnemyQuarkSecond::StartWait() {
     StartMotion(2, 1, 1.0f);
 }
 
-void EnemyQuarkSecond::StartAction6() {
+void EnemyQuarkSecond::StartLaser() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 6;
@@ -1316,7 +1316,7 @@ void EnemyQuarkSecond::StartAction6() {
     atn::SE::Play("SE_EM211_009_1", 1.0f, 0, -1);
 }
 
-void EnemyQuarkSecond::StartAction7() {
+void EnemyQuarkSecond::StartShockWave() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 7;
@@ -1339,7 +1339,7 @@ static inline atn::Vector3 GetFarPoint() {
     return distanceA < distanceB ? b : a;
 }
 
-void EnemyQuarkSecond::StartAction8() {
+void EnemyQuarkSecond::StartHomingSword() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 8;
@@ -1349,7 +1349,7 @@ void EnemyQuarkSecond::StartAction8() {
     SetWay(target);
 }
 
-void EnemyQuarkSecond::StartAction9() {
+void EnemyQuarkSecond::StartSwordAttack() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 9;
@@ -1382,7 +1382,7 @@ void EnemyQuarkSecond::StartPierce() {
     atn::EffectManager::GetInstance()->PlayEfp(mBs079bEfp, &mModel, 1.0f);
 }
 
-void EnemyQuarkSecond::StartAction15() {
+void EnemyQuarkSecond::StartBulletRain() {
     ResetAction();
     SetControlMode(3);
     SetControlMode(3);
@@ -1392,7 +1392,7 @@ void EnemyQuarkSecond::StartAction15() {
     SetWay(target);
 }
 
-void EnemyQuarkSecond::StartAction16() {
+void EnemyQuarkSecond::StartGatheringBurst() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 16;
@@ -1402,7 +1402,7 @@ void EnemyQuarkSecond::StartAction16() {
     SetWay(target);
 }
 
-void EnemyQuarkSecond::StartAction11() {
+void EnemyQuarkSecond::StartBarrier() {
     ResetAction();
     SetControlMode(3);
     mActionMode = 11;

@@ -47,7 +47,7 @@ public:
     virtual void UpdateActionMode() {}                    // slot 63 0x802D7100
     virtual void UpdateAction() {}                        // slot 64 0x802D70FC
 
-    void UpdatePhase();         // 0x802D3370, name descriptive: carries out mPhase and mState
+    void UpdatePhase();         // 0x802D3370, name descriptive: carries out mUnk14DC and mBattleState
     int SelectAttack();         // 0x802D3C74, name descriptive: chooses the next attack; 0 when the state ends
     int UpdateHiddenWait();     // 0x802D404C, name descriptive: waits while it is hidden; 0 when the state ends
     void UpdateDisappear();     // 0x802D4238, name descriptive: action 7: disappears

@@ -551,7 +551,7 @@ void GameCamera::Update() {
     typedef void (GameCamera::*Function)(const CharaTask*);
     static const Function start[MODE_MAX] = {
         &GameCamera::StartDefault, &GameCamera::StartControl, &GameCamera::StartHide, &GameCamera::StartShoot,
-        &GameCamera::StartCrouch, &GameCamera::StartChant, &GameCamera::StartBirdView, &GameCamera::StartMode7,
+        &GameCamera::StartCrouch, &GameCamera::StartChant, &GameCamera::StartBirdView, &GameCamera::StartWallUp,
         &GameCamera::StartChase, &GameCamera::StartChaseRear, &GameCamera::StartFix, &GameCamera::StartFixRotY,
         &GameCamera::StartMode12, &GameCamera::StartMode13, &GameCamera::StartMode14, &GameCamera::StartMode15,
         &GameCamera::StartDefault, &GameCamera::StartDefault, &GameCamera::StartFixProgram, &GameCamera::StartFixProgram,
@@ -559,7 +559,7 @@ void GameCamera::Update() {
     };
     static const Function update[MODE_MAX] = {
         &GameCamera::UpdateDefault, &GameCamera::UpdateControl, &GameCamera::UpdateHide, &GameCamera::UpdateShoot,
-        &GameCamera::UpdateCrouch, &GameCamera::UpdateChant, &GameCamera::UpdateBirdView, &GameCamera::UpdateMode7,
+        &GameCamera::UpdateCrouch, &GameCamera::UpdateChant, &GameCamera::UpdateBirdView, &GameCamera::UpdateWallUp,
         &GameCamera::UpdateDefault, &GameCamera::UpdateChaseRear, &GameCamera::UpdateFix, &GameCamera::UpdateFixRotY,
         &GameCamera::UpdateMode12, &GameCamera::UpdateMode13, &GameCamera::UpdateMode14, &GameCamera::UpdateMode15,
         &GameCamera::UpdateDefault, &GameCamera::UpdateDefault, &GameCamera::UpdateFixProgram, &GameCamera::UpdateFixProgram,
@@ -1948,7 +1948,7 @@ void GameCamera::UpdateAlwaysBirdView(const CharaTask* player) {
 }
 
 // 0x803884B8
-void GameCamera::UpdateMode7(const CharaTask* player) {
+void GameCamera::UpdateWallUp(const CharaTask* player) {
     mModeFrame++;
     atn::Vector3 position = mCamera.GetPosition();
     atn::Vector3 target = mCamera.GetTarget();
@@ -2629,7 +2629,7 @@ void GameCamera::StartBirdView(const CharaTask* player) {
 }
 
 // 0x8038C5B0
-void GameCamera::StartMode7(const CharaTask* player) {
+void GameCamera::StartWallUp(const CharaTask* player) {
     if (mModeFrame == 0) {
         mBackupParam.mPosition = mCamera.GetPosition();
         mBackupParam.mTarget = mCamera.GetTarget();

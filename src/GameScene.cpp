@@ -332,7 +332,7 @@ bool GameScene::Query() {
             }
             CreateTeams();
             CreateGimmicks();
-            CreateDoors();
+            CreateTreasureBoxes();
             if (Config::instance_->mUnk158 != 0) {
                 EnvSeManager::instance_->Start();
             }
@@ -1900,7 +1900,7 @@ void GameScene::CreateGimmicks() {
     }
 }
 
-void GameScene::CreateDoors() {
+void GameScene::CreateTreasureBoxes() {
     // The flag 0x392 has the sub ids of the last eight maps, four bits for each.
     int isNew = 0;
     if (GameTask::instance_ != 0) {

@@ -63,8 +63,8 @@ public:
     void UpdateAction10();  // 0x802BE7EC, name descriptive: 10
     void UpdateAction11();  // 0x802BE9C8, name descriptive: 11
     void UpdateAction12();  // 0x802BEAEC, name descriptive: 12
-    void UpdateAction13();  // 0x802BEE44, name descriptive: 13
-    void UpdateAction14();  // 0x802BF5C0, name descriptive: 14
+    void UpdateDash();  // 0x802BEE44, name descriptive: action 13, dash
+    void UpdateTurn();  // 0x802BF5C0, name descriptive: action 14, turns to the target
     void UpdateAction15();  // 0x802C0058, name descriptive: 15
     void UpdateAction16();  // 0x802C0458, name descriptive: 16
     void UpdateAction17();  // 0x802C06B4, name descriptive: 17

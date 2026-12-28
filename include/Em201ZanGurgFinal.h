@@ -51,7 +51,7 @@ public:
     void UpdateDefaultAction();             // 0x80267F88, name descriptive: default action: walks to the target
     void UpdateAction7();                   // 0x802682C4, name descriptive: action 7
     void UpdateAction8();                   // 0x802684C0, name descriptive: action 8
-    void UpdateAction9();                   // 0x8026860C, name descriptive: action 9
+    void UpdateShot();                      // 0x8026860C, name descriptive: action 9: throws two shots
     void UpdateAction10();                  // 0x80268CB4, name descriptive: action 10
     void UpdateAction11();                  // 0x80269168, name descriptive: action 11
     void UpdateAction12();                  // 0x802692B4, name descriptive: action 12
@@ -71,7 +71,7 @@ public:
     void ResetAction();                     // 0x8026AF24, name descriptive: resets the counters of an action
     void StartDefaultAction();              // 0x8026AF78, name descriptive: starts action 6, the default action
     void StartAction8();                    // 0x8026B008, name descriptive: starts action 8
-    void StartAction9();                    // 0x8026B118, name descriptive: starts action 9
+    void StartShot();                       // 0x8026B118, name descriptive: starts action 9
     void StartAction10();                   // 0x8026B430, name descriptive: starts action 10
     void StartAction11();                   // 0x8026B748, name descriptive: starts action 11
     void StartAction12();                   // 0x8026B9F0, name descriptive: starts action 12

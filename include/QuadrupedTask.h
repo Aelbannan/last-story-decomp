@@ -32,7 +32,7 @@ private:
     // UpdateMove calls SelectAiAction, then one of the five functions behind it by the AI state at +0xD3A.
     bool SelectAiAction(CharaTask* chara);  // 0x80567428, name descriptive
     void UpdateMove();  // 0x80567600, name descriptive
-    void TurnAndMove(float speed, const atn::Vector3& direction, float moveSpeed, int b);  // 0x8056796C, name descriptive: moves the character
+    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int b);  // 0x8056796C, name descriptive: moves the character
     void MotionCallback(atn::MotionBuffer* buffers, int count);                 // 0x805686F4, name descriptive: callback of the motions
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);      // 0x805688D0, name descriptive: callback of the nodes
     void CalcWaitMove(float* speed, atn::Vector3* rotation);  // 0x80568EE4, name descriptive

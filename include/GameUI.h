@@ -315,7 +315,7 @@ public:
     // Line between two characters on the tactics screen.
     void DrawTacViewLine(CharaTask* from, CharaTask* to, int index, int a);  // 0x803D7850, name descriptive
     void ClearTacViewLines();  // 0x803D8344, name descriptive, removes the lines
-    void UpdateTacView();     // 0x803D83A8, name descriptive, updates the tactics screen
+    void UpdateBattleLayouts();  // 0x803D83A8, name descriptive, updates the layouts of LoadBattleLayouts
     void UpdateTacViewCursor(int visible, int a);  // 0x803DAB4C, name descriptive, updates its cursor
     void UpdateEnemyNames();  // 0x803DBD44, name descriptive, updates the names of the enemies
     void DrawEnemyRing(CharaTask* chara, float* scale);                  // 0x803DCA84, name descriptive, draws the ring of an enemy
@@ -335,7 +335,7 @@ public:
     static void SetPlayerInfo(CharaTask* chara, PlayerInfo* info, int index);  // 0x803E0E10, name descriptive, writes the status of a character
     void PlayOneshotIcon(int type, CharaTask* chara);                    // 0x803E2110, name descriptive, plays an icon next to a character
     void fn_80151204(CharaTask* chara) { PlayOneshotIcon(1, chara); }    // 0x80151204, weak in the game
-    void DrawSkillCount(CharaTask* chara);                               // 0x803E2410, name descriptive, frames until a skill of an enemy
+    void DrawSkillCount(CharaTask* chara);                               // 0x803E2410, name descriptive, count down of the skill or the condition of a character
     void DrawCountDown(int type, int time, atn::Vector3 position, int count, int a);  // 0x803E2A30, name descriptive, draws them
     // 0x803E3050, name descriptive: adds a mark for a target.
     void AddTargetLock(atn::Vector3 position, atn::Vector3 screenPosition, const atn::Vector2& scale, float distance);
@@ -360,7 +360,7 @@ public:
     float GetInfoBarRate() const;  // 0x803E4A48, name descriptive
     // 0x803E4A5C, name descriptive: the enemies sorted by their distance to the player.
     void SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*filter)(CharaTask*));
-    static bool IsWeakened(CharaTask* chara);  // 0x803E4DD4, name descriptive, is it weakened
+    static bool IsSlowed(CharaTask* chara);  // 0x803E4DD4, name descriptive, is it slowed, see CharaStatus::GetSlowStage
     // 0x803E4E58 (name descriptive) and 0x803E5200: mark for the hate of an enemy at a character.
     void SetHateMark(atn::D3AnimeInstance* anime, CharaTask* chara, atn::Vector3* offset, int a);
     void SetHateMarkPosition(atn::D3AnimeInstance* anime, CharaTask* chara, const atn::Vector3* offset);  // 0x803E5200, name descriptive

@@ -214,10 +214,10 @@ void Em403WarLion::LoopExecute() {
                     UpdateAction14();
                     break;
                 case 15:
-                    UpdateAction15();
+                    UpdateRush();
                     break;
                 case 16:
-                    UpdateAction16();
+                    UpdateLeap();
                     break;
                 case 17:
                     UpdateAction17();
@@ -445,10 +445,10 @@ void Em403WarLion::UpdateMove() {
 }
 
 // CharaTask::fn_8013CB68 for this enemy.
-void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& direction, float moveSpeed, int a) {
+void Em403WarLion::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int a) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
-    float difference = atn::NormalizeAngle(direction.y - rotation.y);
+    float difference = atn::NormalizeAngle(targetRotation.y - rotation.y);
     float step = atn::RenderConfig::instance_->GetFrameStep();
     moveSpeed *= step;
     float y = rotation.y;
@@ -762,7 +762,7 @@ void Em403WarLion::SelectAction() {
                                 mMoveGoal = entry.mContact;
                                 mMoveGoal.y = mPosition.y;
                                 mGoalRotation.Set(0.0f, atn::GetRotationFromDirection(difference).y, 0.0f);
-                                StartAction15();
+                                StartRush();
                                 isJump = true;
                             }
                         }
@@ -782,7 +782,7 @@ void Em403WarLion::SelectAction() {
                                 mMoveGoal = entry.mContact;
                                 mMoveGoal.y = mPosition.y;
                                 mGoalRotation.Set(0.0f, atn::GetRotationFromDirection(difference).y, 0.0f);
-                                StartAction15();
+                                StartRush();
                             }
                         }
                     } else {
@@ -831,7 +831,7 @@ void Em403WarLion::SelectAction() {
                 if (atn::ColliList::GetInstance()->FindSegmentHitPosition(0, start, end, 0x80000000, &mColliCapsule,
                                                                           0) == 0) {
                     mUnk14CC = 4;
-                    StartAction16();
+                    StartLeap();
                 }
             }
         } else if (mUnk14CC == 4) {
@@ -896,7 +896,7 @@ void Em403WarLion::StartAction14() {
     mMoveVector *= 1.0f / mModel.GetMotionEndFrame(0);
 }
 
-void Em403WarLion::StartAction15() {
+void Em403WarLion::StartRush() {
     ResetAction(15);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -904,7 +904,7 @@ void Em403WarLion::StartAction15() {
     mModel.SetMotionSpeed(0, 1.5f);
 }
 
-void Em403WarLion::StartAction16() {
+void Em403WarLion::StartLeap() {
     ResetAction(16);
     mModel.mActiveSetNum = 1;
     mModel.mMotionSets[0].mWeight = 1.0f;
@@ -1110,7 +1110,7 @@ void Em403WarLion::UpdateAction14() {
     }
 }
 
-void Em403WarLion::UpdateAction15() {
+void Em403WarLion::UpdateRush() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= 20.0f) {
             mModel.mActiveSetNum = 1;
@@ -1146,7 +1146,7 @@ void Em403WarLion::UpdateAction15() {
     }
 }
 
-void Em403WarLion::UpdateAction16() {
+void Em403WarLion::UpdateLeap() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         if (mHoldChara != 0) {
             mHoldChara->StartMatHold(&mHoldMatrix);

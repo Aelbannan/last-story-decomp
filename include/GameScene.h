@@ -186,7 +186,7 @@ public:
 
     void CreateTeams();  // 0x803CA0F4, name descriptive: makes the teams of the friends and the enemies
     void CreateGimmicks();  // 0x803CA530, name descriptive: makes the gimmicks
-    void CreateDoors();  // 0x803CA604, name descriptive: makes the doors of the event boxes
+    void CreateTreasureBoxes();  // 0x803CA604, name descriptive: makes the treasure boxes of the event boxes
     void CheckPointConditions();  // 0x803CAABC, name descriptive: tests the conditions of all points
 
     void SetHideWall(HideWall* wall, const gs::HidePointConnectCenter& connect) const;  // 0x803CAED0, name descriptive

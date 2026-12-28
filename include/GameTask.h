@@ -170,7 +170,7 @@ public:
     // The names of the methods below are not proven.
     void StartScene(int pointId);         // 0x8036CA60, name descriptive: starts the scene that was loaded
     void UpdateCamera();                  // 0x8036CC90, name descriptive: per-frame update of the camera
-    void UpdateCeiling();                 // 0x8036CFA4, name descriptive: hides or shows the ceiling of the map
+    void UpdateCeiling();                 // 0x8036CFA4, name descriptive: updates the camera, then hides or shows the ceiling of the map
     void StartFinishCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
     void StartKagenuiCamera(CharaTask* chara);  // inlined in 0x8036D2D0, descriptive name
     void UpdateSpecialAttackCamera();  // 0x8036D2D0, name descriptive: starts and ends the camera of a special attack
@@ -221,7 +221,7 @@ public:
     void ForceReplay();                   // 0x80373F78, name in LastWorld_tools.rso, likely this one: starts it if it is possible
     void OpenBattleView();  // 0x80373FC4, name descriptive
     void CloseBattleView();               // 0x803743AC, name descriptive: ends the view of the battlefield at once
-    void TurnCameraToPoint(int pointId);  // 0x80374710, name descriptive: turns the camera to the player or to a point
+    void StartBirdView(int pointId);  // 0x80374710, name descriptive: bird view of the player or of a point
     void SetBattleState(int state);       // 0x80374964, name descriptive: 0 = a battle starts, else it ends
     void EndBirdView(int arg1);  // 0x803748E0, name descriptive
     void StopMotionBlur();                 // inlined in 0x80368280, descriptive name

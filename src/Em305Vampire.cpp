@@ -249,13 +249,13 @@ void Em305Vampire::LoopExecute() {
                     UpdateMode6();
                     break;
                 case 7:
-                    UpdateMode7();
+                    UpdateTackle();
                     break;
                 case 8:
-                    UpdateMode8();
+                    UpdateDoor();
                     break;
                 case 13:
-                    UpdateMode13();
+                    UpdateWeaken();
                     break;
                 case 14:
                     UpdateMode14();
@@ -303,7 +303,7 @@ void Em305Vampire::Damaged(AttackInfo& info, int a) {
             GameTask::instance_->SetLocalFlag(4, 1);
         }
         if (mWeakenType == 0 && mActionMode == 0) {
-            StartMode7();
+            StartTackle();
         }
     } else {
         if ((mActionMode >= 6 && mActionMode <= 8) || (mActionMode >= 14 && mActionMode <= 15)) {
@@ -332,7 +332,7 @@ void Em305Vampire::DamagedSub(AttackInfo& info) {
     if (info.mSkill->mId == 308) {
         mSilverArrowHitCount++;
         if (mSilverArrowHitCount >= mSilverArrowCount) {
-            StartMode13();
+            StartWeaken();
         }
     } else if (info.mSkill->mId == 6033) {
         StartMode15();
@@ -471,7 +471,7 @@ void Em305Vampire::UpdateMode6() {
     }
 }
 
-void Em305Vampire::UpdateMode7() {
+void Em305Vampire::UpdateTackle() {
     if (mActionState == 0) {
         if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
             mModel.mActiveSetNum = 1;
@@ -511,7 +511,7 @@ void Em305Vampire::UpdateMode7() {
     }
 }
 
-void Em305Vampire::UpdateMode8() {
+void Em305Vampire::UpdateDoor() {
     atn::Vector3 distance = mMoveEnd - mMoveStart;
     if (mActionState == 0) {
         if (mActionTimer > mThroughWaitTime) {
@@ -556,7 +556,7 @@ inline unsigned int Em305Vampire::GetNearestWeakenRoute() const {
     return nearest;
 }
 
-void Em305Vampire::UpdateMode13() {
+void Em305Vampire::UpdateWeaken() {
     if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
         StartMode0();
         return;
@@ -647,7 +647,7 @@ void Em305Vampire::StartMode6() {
     mModel.SetMotion(0, 0x145, 0.0f, 0, 1, 0.1f, 1);
 }
 
-void Em305Vampire::StartMode7() {
+void Em305Vampire::StartTackle() {
     if (mTarget != 0) {
         mActionState = 0;
         mActionTimer = 0;
@@ -671,7 +671,7 @@ void Em305Vampire::StartMode7() {
     }
 }
 
-void Em305Vampire::StartMode13() {
+void Em305Vampire::StartWeaken() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();

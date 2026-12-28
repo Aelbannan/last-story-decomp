@@ -2575,7 +2575,7 @@ static inline bool IsEvent(const GameTask* game) {
     return game->GetState() == 8 && Event::Manager::GetInstance() != 0;
 }
 
-void GameUI::UpdateTacView() {
+void GameUI::UpdateBattleLayouts() {
     if (mIsBattleLoaded == 0) {
         return;
     }
@@ -2628,9 +2628,9 @@ void GameUI::UpdateTacView() {
     int isPlaying = GameTask::Order()->mState == 8 &&
                     (Event::Manager::s_Instance == 0 || !Event::Manager::s_Instance->IsBlackMaskActive());
 
-    // Marks for the enemies whose hate is low.
+    // Marks for the enemies that are slowed.
     if (game->mCamera.mMode != 6 && game->mCamera.mMode != 5) {
-        SortEnemies(&mCharaSortParams, IsWeakened);
+        SortEnemies(&mCharaSortParams, IsSlowed);
         for (unsigned int i = 0; i < 16; i++) {
             if (i < mCharaSortParams.size() && mCharaSortParams[i].mChara != 0) {
                 CharaTask* chara = mCharaSortParams[i].mChara;
@@ -3296,7 +3296,7 @@ void GameUI::UpdateEnemyNames() {
     }
 
     if (mOverlookWaitFrame < 1) {
-        // The enemies are sorted by the depth from the player.
+        // The enemies are sorted by the vertical distance to the player on the screen.
         atn::Vector3 position;
         atn::Vector3 screenPosition;
         atn::Vector3 offset;
@@ -5226,7 +5226,7 @@ void GameUI::SortEnemies(atn::static_vector<CharaSortParam, 32>* list, bool (*fi
     }
 }
 
-bool GameUI::IsWeakened(CharaTask* chara) {
+bool GameUI::IsSlowed(CharaTask* chara) {
     if (chara != 0 && chara->mStatus.IsSlow()) {
         return true;
     }

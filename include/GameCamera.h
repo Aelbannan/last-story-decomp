@@ -325,7 +325,7 @@ public:
     void UpdateCrouch(const CharaTask* player);  // 0x80385B48, name descriptive: CROUCH
     void UpdateChant(const CharaTask* player);  // 0x80387548, name descriptive: CHANT
     void UpdateBirdView(const CharaTask* player);  // 0x80387910, name descriptive: BIRD_VIEW
-    void UpdateMode7(const CharaTask* player);  // 0x803884B8, name descriptive: 7
+    void UpdateWallUp(const CharaTask* player);  // 0x803884B8, name descriptive: 7, WallUp
     void UpdateFix(const CharaTask* player);    // 0x80388A88, name descriptive: FIX
     void UpdateFixRotY(const CharaTask* player);  // 0x80388C44, name descriptive: FIX_ROT_Y
     void UpdateMode12(const CharaTask* player);  // 0x80389060, name descriptive: 12
@@ -344,7 +344,7 @@ public:
     void StartCrouch(const CharaTask* player);  // 0x8038B650, name descriptive: CROUCH
     void StartChant(const CharaTask* player);   // 0x8038BD78, name descriptive: CHANT
     void StartBirdView(const CharaTask* player);  // 0x8038C070, name descriptive: BIRD_VIEW
-    void StartMode7(const CharaTask* player);   // 0x8038C5B0, name descriptive: 7
+    void StartWallUp(const CharaTask* player);  // 0x8038C5B0, name descriptive: 7, WallUp
     void StartFix(const CharaTask* player);     // 0x8038C928, name descriptive: FIX
     void StartFixRotY(const CharaTask* player);  // 0x8038CD94, name descriptive: FIX_ROT_Y
     void StartMode12(const CharaTask* player);  // 0x8038D1C0, name descriptive: 12

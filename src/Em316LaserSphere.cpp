@@ -169,7 +169,7 @@ void Em316LaserSphere::LoopExecute() {
             FindAttackingPlayer();
         }
         if (!mIsCountUpdated) {
-            CountTargetSpheres();
+            CountPlayerSpheres();
             mIsCountUpdated = 1;
         }
         if (mStatus.IsSlow() || (mStatus.mCondition & 0x800000) == 0x800000 ||
@@ -256,7 +256,7 @@ void Em316LaserSphere::StartAppear(const atn::Vector3& position, const atn::Vect
     Appear(position, offset);
 }
 
-void Em316LaserSphere::CountTargetSpheres() {
+void Em316LaserSphere::CountPlayerSpheres() {
     std::vector<Em316LaserSphere*> spheres;
     spheres.clear();
     for (EnemyTask* enemy = EnemyManager::instance_->GetCharaTop(); enemy != 0; enemy = enemy->GetNext()) {

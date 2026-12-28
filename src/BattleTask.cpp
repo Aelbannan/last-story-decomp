@@ -3941,13 +3941,13 @@ void BattleTask::UpdateHate() {
                 }
             }
             if (config.mIgnoreLongHateEnabled != 0 && hate.mChara != 0) {
-                int area = hate.mChara->mParam->mRace;
-                if (config.mIgnoreLongHateValue[area] > 0) {
+                int race = hate.mChara->mParam->mRace;
+                if (config.mIgnoreLongHateValue[race] > 0) {
                     if (hate.mChara->mAIData.mTarget != hate.mChara->mAIData.mPrevTarget) {
                         hate.mTimer = 0;
-                        hate.mIgnoreLongTime = config.mIgnoreLongHateValue[area];
-                        if (config.mIgnoreLongHateRand[area] > 0) {
-                            hate.mIgnoreLongTime += rand() % config.mIgnoreLongHateRand[area];
+                        hate.mIgnoreLongTime = config.mIgnoreLongHateValue[race];
+                        if (config.mIgnoreLongHateRand[race] > 0) {
+                            hate.mIgnoreLongTime += rand() % config.mIgnoreLongHateRand[race];
                         }
                     } else {
                         hate.mTimer++;
@@ -5430,7 +5430,7 @@ void BattleTask::SetSurroundEffect(CharaTask* chara) {
     param.mEndFrame = 40.0f;
     param.mValue = enemy ? 0xFF6496E6 : 0xFFFF2020;
     param.mSizeType = 2;
-    gPopupTask->AddText(param);
+    gPopupTask->PushPopup(param);
     if (chara->mType == 0 && GameTask::instance_ != 0 && GameTask::instance_->GetGlobalFlag(0x442) >= 7) {
         GameTask::instance_->SetGlobalFlagOnce(180);
     }

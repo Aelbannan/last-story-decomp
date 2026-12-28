@@ -341,10 +341,10 @@ void QuadrupedTask::ControlActionSub(float speed, const atn::Vector3& direction,
     TurnAndMove(speed, direction, mMoveSpeed * moveSpeed, 0);
 }
 
-void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& direction, float moveSpeed, int b) {
+void QuadrupedTask::TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int b) {
     atn::Vector3 position = mPosition;
     atn::Vector3 rotation = mRotation;
-    float angle = atn::NormalizeAngle(direction.y - rotation.y);
+    float angle = atn::NormalizeAngle(targetRotation.y - rotation.y);
     float step = atn::RenderConfig::instance_->mFrameSpeed;
     moveSpeed *= step;
     float y = rotation.y;

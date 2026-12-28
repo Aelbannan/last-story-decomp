@@ -4070,7 +4070,7 @@ void GameEventScript::ExecComBirdView(ExecResult& result, const gs::ScriptComman
             if (GameTask::instance_->mCamera.mMode == 6) {
                 GameTask::instance_->EndBirdView(1);
             }
-            GameTask::instance_->TurnCameraToPoint(com->mUnk0C);
+            GameTask::instance_->StartBirdView(com->mUnk0C);
         } else if (GameTask::instance_->mCamera.mMode == 6) {
             if (com->mType == 2) {
                 gTacView->Open();

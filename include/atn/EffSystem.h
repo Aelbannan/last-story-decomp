@@ -402,7 +402,7 @@ public:
     int mUnk7C;                // +0x7C: new emitters get flag 0x100
 };
 
-void UpdateCounts(NB_EFF_DIRECTOR* director);  // 0x8022C3F0, name descriptive: removes what has ended and counts what is left
+void RemoveEndedAndCount(NB_EFF_DIRECTOR* director);  // 0x8022C3F0, name descriptive: removes what has ended and counts what is left
 void SetSkipSteps(int steps);                 // 0x802328DC, name descriptive: steps that a new emitter does at once
 // The next five set and return what the effects that are started next belong to.
 void SetFile(const EffFile* file);  // 0x80232AC4, name descriptive

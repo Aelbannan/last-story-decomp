@@ -79,15 +79,15 @@ public:
     void UpdateBarrier();                          // 0x80341BEC, name descriptive: barrier
     void ResetAction();                            // 0x80341E14, name descriptive: clears the state of the action
     void StartWait();                              // 0x80341EE4, name descriptive: waits for the next action
-    void StartAction6();                           // 0x80342004, name descriptive: these start the actions 6 to 10 and 14 to 16 and 11
-    void StartAction7();  // 0x8034228C, name descriptive
-    void StartAction8();  // 0x80342674, name descriptive
-    void StartAction9();  // 0x80342BC8, name descriptive
+    void StartLaser();                             // 0x80342004, name descriptive: starts action 6
+    void StartShockWave();  // 0x8034228C, name descriptive: starts action 7
+    void StartHomingSword();  // 0x80342674, name descriptive: starts action 8
+    void StartSwordAttack();  // 0x80342BC8, name descriptive: starts action 9
     void StartBurst();  // 0x80342FB4, name descriptive: starts action 14
     void StartPierce();  // 0x8034315C, name descriptive: starts action 10
-    void StartAction15();  // 0x803435B8, name descriptive
-    void StartAction16();  // 0x80343B0C, name descriptive
-    void StartAction11();  // 0x80344060, name descriptive
+    void StartBulletRain();  // 0x803435B8, name descriptive: starts action 15
+    void StartGatheringBurst();  // 0x80343B0C, name descriptive: starts action 16
+    void StartBarrier();  // 0x80344060, name descriptive: starts action 11
     void UpdateShockWaveHit();  // 0x803441AC, name descriptive: the shock wave grows
     void StartMotion(int motionNo, int loop, float speed);  // 0x8034441C, name descriptive
     void DamageGimmicks(int damage, float range, float angle, int isBreak);  // 0x80344454, name descriptive: damages the gimmicks near this character

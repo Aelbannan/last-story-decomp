@@ -137,7 +137,7 @@ public:
     void MakePlaceList();         // 0x80520B08, name descriptive: fills mPlaces
     // Adds the way to another board to mPlaces; inlined in 0x80520B08, the name is descriptive.
     void AddWay(int no, int sceneNo);
-    int IsWaiting();              // 0x80521014, name descriptive: true while the places are not ready
+    int IsWaiting();              // 0x80521014, name descriptive: true while the places are not ready, makes their list in step 1
     void UpdateCursor();          // 0x805212C0, name descriptive: moves the cursor
     void ResetBack(int reset);    // 0x8052190C, name descriptive: sets the backgrounds back
     void StartWayEffects(int board);  // 0x80521A04, name descriptive: starts the effects at the ways to the other boards

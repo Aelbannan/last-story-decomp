@@ -162,7 +162,7 @@ void ShopIdentify::Draw() {
         break;
     case 2:
     case 3:
-        DrawTopMenu();
+        DrawLastState();
         break;
     case 5:
         DrawSellSelect();
@@ -394,7 +394,7 @@ void ShopIdentify::UpdateResult() {
     }
 }
 
-void ShopIdentify::DrawTopMenu() {
+void ShopIdentify::DrawLastState() {
     if (mLastState == 4) {
         mTopBase->MeltTask();
     } else if (mLastState == 5) {

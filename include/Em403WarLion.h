@@ -44,7 +44,7 @@ private:
     bool IsAngry() const { return mAngryTimer > 0; }  // 0x80323C18, name descriptive: weak: is it angry
     void InitMindows();  // not in the game; the name is descriptive
     void UpdateMove();  // 0x803241E8, name descriptive: moves in the normal mode
-    void TurnAndMove(float speed, const atn::Vector3& rotation, float moveSpeed, int a);  // 0x80324A38, name descriptive: turns and moves
+    void TurnAndMove(float speed, const atn::Vector3& targetRotation, float moveSpeed, int a);  // 0x80324A38, name descriptive: turns and moves
     void MotionCallback(atn::MotionBuffer* buffers, int count);                           // 0x803256F8, name descriptive: motion callback
     void NodeCallback(atn::Matrix3x4* matrix, const atn::NodeChunk& node);                // 0x803258D4, name descriptive: node callback
     void SelectAction();  // 0x803267E8, name descriptive: starts the next action
@@ -56,8 +56,8 @@ private:
     void StartAction11();     // 0x803271A4, name descriptive: starts action 11
     void StartAction13();     // 0x803272A8, name descriptive: starts action 13
     void StartAction14();     // 0x803278B4, name descriptive: starts action 14
-    void StartAction15();     // 0x803279D4, name descriptive: starts action 15
-    void StartAction16();     // 0x80327A64, name descriptive: starts action 16
+    void StartRush();         // 0x803279D4, name descriptive: starts action 15
+    void StartLeap();         // 0x80327A64, name descriptive: starts action 16
     void UpdateAction6();     // 0x80327E1C, name descriptive: action 6
     void UpdateAction7();     // 0x80327E78, name descriptive: action 7
     void UpdateAction8();     // 0x80327EF0, name descriptive: action 8
@@ -68,8 +68,8 @@ private:
     void UpdateAction12();    // 0x80328B74, name descriptive: action 12
     void UpdateAction13();    // 0x80328C6C, name descriptive: action 13
     void UpdateAction14();    // 0x8032932C, name descriptive: action 14
-    void UpdateAction15();    // 0x8032943C, name descriptive: action 15
-    void UpdateAction16();    // 0x80329744, name descriptive: action 16
+    void UpdateRush();        // 0x8032943C, name descriptive: action 15, rushes to mMoveGoal
+    void UpdateLeap();        // 0x80329744, name descriptive: action 16, leaps at the target and holds it
     void UpdateAction17();    // 0x80329A20, name descriptive: action 17
     void UpdateAction19();    // 0x80329C7C, name descriptive: action 19
     void UpdateAction18();    // 0x80329CFC, name descriptive: action 18

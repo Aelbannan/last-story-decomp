@@ -66,7 +66,7 @@ public:
     virtual void ControlDead();                           // slot 57 0x8031C894
 
     // The names are descriptive.
-    void UpdateLaser();  // 0x8031CA30, name descriptive: mode 8: the laser follows the target
+    void UpdateLaser();  // 0x8031CA30, name descriptive: mode 8: the laser moves along mLaserMoveDirection
     void ClearCounter();  // 0x8031D27C, name descriptive: clears the counters and gets a new hit id
     void StartDefaultMode();  // 0x8031D2BC, name descriptive: back to mode 0
     void StartLaser();   // 0x8031D350, name descriptive: starts mode 8

@@ -247,13 +247,13 @@ void Em309Ghoul::LoopExecute() {
                 UpdateMode9();
                 break;
             case 10:
-                UpdateMode10();
+                UpdateDamageRolling();
                 break;
             case 11:
-                UpdateMode11();
+                UpdateAttackRolling();
                 break;
             case 12:
-                UpdateMode12();
+                UpdateFit();
                 break;
             case 13:
                 if (mActionTimer > mRollWait) {
@@ -281,7 +281,7 @@ void Em309Ghoul::LoopExecute() {
     if (mDebugDisp != 0) {
         atn::DrawHelper::instance_->DrawLineSphere(mPosition, mBaseRadius, 0.0f, 0xFFFFFF00);
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'P')) {
-            StartMode12();
+            StartFit();
         }
         if (atn::Keyboard::Order()->Press(atn::Keyboard::PORT_0, 'M')) {
             StartMode6();
@@ -394,7 +394,7 @@ void Em309Ghoul::Damaged(AttackInfo& info, int a) {
             mRollRotation.x = 0.0f;
             mRollRotation.z = 0.0f;
             mRollRotation.y = atn::NormalizeAngle(mRollRotation.y);
-            StartMode10();
+            StartDamageRolling();
         }
         atn::EffectManager::instance_->PlayEfp(mBd001Efp, &mModel, 1.0f);
         mUnk14F8 = 1;
@@ -808,7 +808,7 @@ void Em309Ghoul::StartMode9() {
     BattleTask::instance_->AddLogMessage(text);
 }
 
-void Em309Ghoul::StartMode10() {
+void Em309Ghoul::StartDamageRolling() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -836,7 +836,7 @@ void Em309Ghoul::StartMode10() {
     atn::EffectManager::instance_->PlayEfp(mBs068Efp, &mModel, 1.0f);
 }
 
-void Em309Ghoul::StartMode11() {
+void Em309Ghoul::StartAttackRolling() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -859,7 +859,7 @@ void Em309Ghoul::StartMode11() {
     atn::EffectManager::instance_->PlayEfp(mBs068Efp, &mModel, 1.0f);
 }
 
-void Em309Ghoul::StartMode12() {
+void Em309Ghoul::StartFit() {
     mActionState = 0;
     mActionTimer = 0;
     mHitId = BattleTask::instance_->GetHitId();
@@ -1126,7 +1126,7 @@ void Em309Ghoul::UpdateMode9() {
     }
 }
 
-void Em309Ghoul::UpdateMode10() {
+void Em309Ghoul::UpdateDamageRolling() {
     int isHoming = 1;
     GameTask::instance_->SetCameraTarget(this);
     float rollingRot = mDamageRollingRot;
@@ -1291,7 +1291,7 @@ void Em309Ghoul::UpdateMode10() {
         mRotation.z = 0.0f;
         mPosition = mCenterPosition;
         mPosition.y += 16.0f;
-        StartMode12();
+        StartFit();
         atn::EffectManager::instance_->GroupClear(this, 0x190, 1);
         atn::eff::nbEffGroup(this, 0x130);
         atn::EffectManager::instance_->PlayEfp(mBu002Efp, mGimmick2058->GetCurrentModel(), 1.0f);
@@ -1299,7 +1299,7 @@ void Em309Ghoul::UpdateMode10() {
     }
 }
 
-void Em309Ghoul::UpdateMode11() {
+void Em309Ghoul::UpdateAttackRolling() {
     float rollingRot = mAttackRollingRot;
     atn::Vector3 target(0.0f, 0.0f, 0.0f);
     if (mPoint1104 != 0) {
@@ -1396,7 +1396,7 @@ void Em309Ghoul::UpdateMode11() {
     }
 }
 
-void Em309Ghoul::UpdateMode12() {
+void Em309Ghoul::UpdateFit() {
     if (mActionState == 0) {
         if (mModel.mMotionSets[0].mMotionNo == 333) {
             if (mModel.GetMotionFrame(0) >= mModel.GetMotionEndFrame(0)) {
@@ -1414,7 +1414,7 @@ void Em309Ghoul::UpdateMode12() {
         }
         if (mActionTimer > mFitTime * 30) {
             SetParam(mNormalParam);
-            StartMode11();
+            StartAttackRolling();
             atn::EffectManager::instance_->GroupClear(this, 0x131, 1);
             GameTask::instance_->SetLocalFlag(0xA2, 1);
             mActionTimer = 0;
@@ -1423,11 +1423,11 @@ void Em309Ghoul::UpdateMode12() {
         if (mModel.GetMotionFrame(0) > mModel.GetMotionEndFrame(0)) {
             mPosition.y = 0.0f;
             if (mUnk15C8 == 1) {
-                StartMode11();
+                StartAttackRolling();
                 mUnk14F8 = 2;
                 mUnk15EC = 0;
             } else {
-                StartMode11();
+                StartAttackRolling();
             }
             mAttackTimer = 1;
         }
