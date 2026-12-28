@@ -71,8 +71,7 @@ int CalcEfpElement(const EffectSub* sub, const EffectEfpParam* param, float time
         position->z = CalcEfpCurve(EFP_CURVE_POSITION + 2, index, sub, ratio, 0.0f, 0);
     }
     if ((sub->mEfpCurveFlags[index] & EFP_CURVE_FLAG_SCALE) != EFP_CURVE_FLAG_SCALE) {
-        float fromScale = from.mScale;
-        *scale = ratio * (to.mScale - fromScale) + fromScale;
+        *scale = Interpolate(from.mScale, to.mScale, ratio);
     } else {
         *scale = CalcEfpCurve(EFP_CURVE_SCALE, index, sub, ratio, 0.0f, 0);
     }

@@ -28,6 +28,13 @@ inline T Clamp(const T& value, const T& min, const T& max) {
     return value < min ? min : value > max ? max : value;
 }
 
+// The value between two floats. Inferred: 0x801144A8 and 0x80237DA8 read the first value once and use the copy twice, which
+// Lerp does not do. The name is descriptive.
+inline float Interpolate(const float& from, const float& to, float rate) {
+    float start = from;
+    return rate * (to - start) + start;
+}
+
 // The value between a and b. One template without `inline` for all types: the game emits its instances (0x800F7260 Vector3,
 // 0x800F84D8 Vector2, 0x800F8524 float) behind the inline functions that the same code mentions later, and the float one
 // has references as well.

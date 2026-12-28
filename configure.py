@@ -546,7 +546,7 @@ config.libs.append({
         Object(Matching, "dlmalloc.cpp"),
         Object(Matching, "Event/Sequence.cpp"),
         Object(Matching, "Event/ActionProcessor.cpp"),
-        Object(NonMatching, "Event/Camera.cpp"),
+        Object(Matching, "Event/Camera.cpp"),
         Object(Matching, "GameLoadTask.cpp"),
         Object(Matching, "GameLoadBackground.cpp"),
         Object(Matching, "GameMessage.cpp"),
