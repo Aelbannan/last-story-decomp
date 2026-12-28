@@ -51,7 +51,7 @@ inline void HcColliObjectReader::SwapAttributes(atn::ColliAttribute* attributes,
         WriteSwapped(attributes->mField00, &attributes->mField00);
         WriteSwapped(attributes->mField04, &attributes->mField04);
         WriteSwapped(attributes->mField08, &attributes->mField08);
-        for (int j = 0; j < 5; j++) {
+        for (int j = 0; j < sizeof(attributes->mField0C) / sizeof(attributes->mField0C[0]); j++) {
             WriteSwapped(attributes->mField0C[j], &attributes->mField0C[j]);
         }
     }

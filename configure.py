@@ -500,7 +500,7 @@ config.libs.append({
         Object(Matching, "AIManager.cpp"),
         Object(Matching, "EquipItemData.cpp"),
         Object(Matching, "ErrorManager.cpp"),
-        Object(NonMatching, "HcColliObjectReader.cpp"),
+        Object(Matching, "HcColliObjectReader.cpp"),
         Object(Matching, "HcColliOctTreeReader.cpp"),
         Object(Matching, "HomeButtonMenu.cpp"),
         Object(Matching, "HomeButtonMenuUtil.cpp"),
