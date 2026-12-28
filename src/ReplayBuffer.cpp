@@ -64,7 +64,7 @@ void fn_8056A850(float angle, atn::Matrix3x4* matrix, const atn::NodeChunk& node
 
 // Sets a recorded pose. chara is 0 for a gimmick.
 void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const atn::Matrix3x4& matrix,
-                 const ReplayBlend& blend, float angle, const ReplayChara* chara) {
+                 const ReplayBlend& blend, float angle, ReplayChara* chara) {
     atn::Model::NodeCallback nodeCallback = model->mUnk0B8;
     atn::Model::MotionCallback motionCallback = model->mUnk35C;
     if (chara != 0 && chara->mIsTwist != 0) {
@@ -99,9 +99,9 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
     model->UpdateMotion(1);
     if (chara != 0) {
         atn::MotionBuffer* buffer = &model->mMotionBuffers[0];
-        int nodeNo = model->GetNodeNoByName("reference", 0);
-        buffer[nodeNo].mUnk00 = chara->mUnk86;
-        buffer[nodeNo].mTranslation = chara->mReference;
+        atn::MotionBuffer& reference = buffer[model->GetNodeNoByName("reference", 0)];
+        reference.mUnk00 = chara->mUnk86;
+        reference.mTranslation = chara->mReference;
     }
     model->fn_8000D430(0);
     for (int i = 0; i < num; i++) {
@@ -114,7 +114,7 @@ void fn_8056A9E8(atn::Model* model, const ReplayMotion* motions, int num, const 
 
 // Sets the pose of a character of an Unk558C or a ReplayFrame. Inlined at 0x8056BD38 and 0x8056FC28, the name is
 // descriptive. 0x8056DAD0 has the same code, but its temporaries are placed as if it was written there.
-inline void SetCharaPose(const ReplayChara& entry, const atn::Matrix3x4& base) {
+inline void SetCharaPose(ReplayChara& entry, const atn::Matrix3x4& base) {
     atn::Model& model = *entry.mChara->GetModel();
     model.SetLodNo(entry.mLodNo);
     model.mUnk34C = entry.mMotionNum;
@@ -194,7 +194,7 @@ void ReplayChara::fn_8056BAA8(const atn::Model& model) {
 
 void Unk558C::fn_8056BD38() {
     for (int i = 0; i < mCharaNum; i++) {
-        const ReplayChara& entry = mCharas[i];
+        ReplayChara& entry = mCharas[i];
         SetCharaPose(entry, mMatrix);
     }
 }
@@ -464,9 +464,9 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
         index += FRAME_MAX;
     }
     if (!isEven || offset == 0) {
-        const ReplayFrame& current = mFrames[index];
+        ReplayFrame& current = mFrames[index];
         for (int i = 0; i < current.mCharaNum; i++) {
-            const ReplayChara& entry = current.mCharas[i];
+            ReplayChara& entry = current.mCharas[i];
             atn::Model& model = *entry.mChara->GetModel();
             model.SetLodNo(entry.mLodNo);
             model.mUnk34C = entry.mMotionNum;
@@ -489,10 +489,10 @@ void ReplayBuffer::fn_8056DAD0(int frame) {
             fn_8056A9E8(model, entry.mMotions, 1, current.mMatrix * entry.mMatrix, ReplayBlend(), 0.0f, 0);
         }
     } else {
-        const ReplayFrame& current = mFrames[index];
+        ReplayFrame& current = mFrames[index];
         const ReplayFrame& next = mFrames[(index + 1) % FRAME_MAX];
         for (int i = 0; i < current.mCharaNum; i++) {
-            const ReplayChara& entry = current.mCharas[i];
+            ReplayChara& entry = current.mCharas[i];
             CharaTask* chara = entry.mChara;
             atn::Model& model = *chara->GetModel();
             const ReplayChara* nextEntry = 0;
@@ -667,9 +667,9 @@ void ReplayBuffer::fn_8056F5B8(int charaOnly) {
 }
 
 void ReplayBuffer::fn_8056FC28(int charaOnly) {
-    const ReplayFrame& frame = mCurrent;
+    ReplayFrame& frame = mCurrent;
     for (int i = 0; i < frame.mCharaNum; i++) {
-        const ReplayChara& entry = frame.mCharas[i];
+        ReplayChara& entry = frame.mCharas[i];
         SetCharaPose(entry, frame.mMatrix);
     }
     if (charaOnly == 0) {

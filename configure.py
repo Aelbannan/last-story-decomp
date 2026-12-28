@@ -679,7 +679,7 @@ config.libs.append({
         Object(Matching, "PopupTask.cpp"),
         Object(NonMatching, "Protector.cpp"),
         Object(Matching, "QuadrupedTask.cpp"),
-        Object(NonMatching, "ReplayBuffer.cpp"),
+        Object(Matching, "ReplayBuffer.cpp"),
         Object(Matching, "atn/D2A_TaskInstance.cpp"),
         Object(Matching, "GameSaveTask.cpp"),
         Object(Matching, "GameSaveLoadBackgroundCommon.cpp"),

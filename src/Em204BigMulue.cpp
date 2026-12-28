@@ -1043,7 +1043,7 @@ void Em204BigMulue::fn_802B1B50(int fire) {
     }
     atn::SE::Play("SE_EM204_014", mPosition, 1.0f, 0, -1);
     for (PlayerTask* player = PlayerManager::instance_->GetHead(); player != 0; player = player->GetNext()) {
-        if (!player->IsUnkD()) {
+        if (!player->IsActiveChara()) {
             continue;
         }
         atn::Vector3 target = player->GetModel()->GetNodeMatrix("hips")->GetTranslation();

@@ -3442,11 +3442,11 @@ QuadrupedTask.cpp:
 
 ReplayBuffer.cpp:
 	.text       start:0x8056A850 end:0x80570B4C
-	.rodata     start:0x8075FE68 end:0x8075FFB0
+	.rodata     start:0x8075FE68 end:0x8075FFAB
 	.data       start:0x80795820 end:0x80795850
 	.bss        start:0x807C9568 end:0x807C9570
-	.sbss       start:0x8087F998 end:0x8087F9A0
-	.sdata2     start:0x80888018 end:0x80888058
+	.sbss       start:0x8087F998 end:0x8087F999
+	.sdata2     start:0x80888018 end:0x80888054
 
 ResetShutdown.cpp:
 	.text       start:0x80570B4C end:0x80571630
