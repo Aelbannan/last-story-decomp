@@ -503,7 +503,7 @@ config.libs.append({
     "cflags": cflags_game,
     "progress_category": "game",
     "objects": [
-        Object(NonMatching, "AI/Script/CharaAi.cpp"),
+        Object(Matching, "AI/Script/CharaAi.cpp"),
         Object(Matching, "AiTarget.cpp"),
         Object(Matching, "Arms.cpp"),
         Object(Matching, "ArmsFactory.cpp"),

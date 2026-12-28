@@ -52,10 +52,10 @@ AI/Script/CharaAi.cpp:
 	.text       start:0x8001C260 end:0x8003E918
 	.ctors      start:0x8072D2A8 end:0x8072D2AC
 	.rodata     start:0x8072FF60 end:0x80730C68
-	.data       start:0x80775C48 end:0x807772B0
+	.data       start:0x80775C48 end:0x807772AA
 	.bss        start:0x807C68C0 end:0x807C6B90
-	.sdata      start:0x8087D6F0 end:0x8087D6F8
-	.sdata2     start:0x80880798 end:0x808807C0
+	.sdata      start:0x8087D6F0 end:0x8087D6F2
+	.sdata2     start:0x80880798 end:0x808807BC
 
 AiTarget.cpp:
 	.text       start:0x8003E918 end:0x8003EA3C

@@ -1112,8 +1112,9 @@ template <typename T>
 bool GameEventScript::HasPage(const T& place) {
     for (unsigned int i = 0; i < place.mPages.size(); i++) {
         gs::EventScript* page = fn_8039CC24(place.mPages[i]);
+        const GameTask* game = GameTask::instance_;
         if (page != 0) {
-            int scene = GameTask::instance_->mSceneNo;
+            int scene = game->mSceneNo;
             if (page->IsForScene(scene)) {
                 return true;
             }

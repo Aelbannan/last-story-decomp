@@ -76,7 +76,8 @@ void GameSaveData::MapInfo::fn_803B9804() {
     GameScene* scene = task->GetScene();
     GameEventScript* script = scene->GetEventScript();
     int eventNum = 0;
-    for (std::map<int, bool>::const_iterator it = script->mUnk138.begin(); it != script->mUnk138.end(); ++it) {
+    const std::map<int, bool>& events = script->mUnk138;
+    for (std::map<int, bool>::const_iterator it = events.begin(); it != events.end(); ++it) {
         if (!script->fn_803ACD50(it->first)) {
             mEvents[eventNum] = it->first;
             eventNum++;

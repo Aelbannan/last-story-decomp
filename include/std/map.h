@@ -478,9 +478,9 @@ public:
     };
 
     iterator begin() { return iterator(this->first_node()); }
-    iterator end() { return iterator(this->end_node()); }
+    iterator end() { return iterator((node_base*)&this->mAnchor.second()); }
     const_iterator begin() const { return const_iterator(this->first_node()); }
-    const_iterator end() const { return const_iterator(this->end_node()); }
+    const_iterator end() const { return const_iterator((const node_base*)&this->mAnchor.second()); }
 
     ~__tree() {}
 
@@ -518,12 +518,11 @@ public:
         }
         return const_iterator(result);
     }
+    // Search below a node; result is the answer if every key there is smaller.
     template <class Key>
-    iterator lower_bound(const Key& key) {
-        node* position = this->root();
-        node_base* result = this->end_node();
+    iterator lower_bound(const Key& key, node* position, node_base* result) {
         while (position != 0) {
-            if (!this->mFirst.compare()(position->mValue.first, key)) {
+            if (!key_less(position->mValue.first, key)) {
                 result = position;
                 position = static_cast<node*>(position->mLeft);
             } else {
@@ -533,9 +532,13 @@ public:
         return iterator(result);
     }
     template <class Key>
+    iterator lower_bound(const Key& key) {
+        return lower_bound(key, this->root(), this->end_node());
+    }
+    template <class Key>
     iterator find(const Key& key) {
-        iterator result = lower_bound(key);
-        if (result.mNode == this->end_node() || this->mFirst.compare()(key, static_cast<node*>(result.mNode)->mValue.first)) {
+        iterator result = lower_bound(key, this->root(), this->end_node());
+        if (result.mNode == this->end_node() || key_less(key, static_cast<node*>(result.mNode)->mValue.first)) {
             result = iterator(this->end_node());
         }
         return result;
@@ -730,6 +733,8 @@ public:
     };
 
     ~__map_imp() {}
+    // The iterators of the map are not those of the tree.
+    iterator find(const Key& key) { return base::find(key); }
 };
 
 template <class Key, class T, class Compare = less<Key>, class Allocator = allocator<pair<const Key, T> > >
