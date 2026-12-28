@@ -232,6 +232,29 @@ public:
         float mUnk20;  // +0x20
     };
 
+    // Switches of the debug folder "Debug". The name of the type is in LastWorld_tools.rso; its extent follows from the folder
+    // and from the constructor, whose instruction order needs a constructor of its own here.
+    struct DebugParam {
+        DebugParam()
+            : mUnk004(0), mUnuseModelFrustum(0), mUnk00C(0), mUnk010(0), mUnk014(0), mUnk018(0), mUnk01C(0),
+              mWireframe(0), mUnk024(0), mDisableLightMap(0), mUnk02C(0), mUnk030(0), mUnk034(10), mScreenShot(0) {}
+
+        int mUnk004;                   // +0x004 "DrawLight", calls 0x8007A4CC every frame (0x800BE530)
+        int mUnuseModelFrustum;        // +0x008
+        int mUnk00C;                   // +0x00C "DrawModelBone", draws the nodes of the models (0x8008CD60)
+        int mUnk010;                   // +0x010 "DrawModelBounding", draws the bounding spheres of the models
+        int mUnk014;                   // +0x014 "ModelDrawOff", draws only occluders
+        int mUnk018;                   // +0x018 "DrawSafeArea", draws the safe areas of a television (0x800BE120)
+        int mUnk01C;                   // +0x01C "Draw4:3Area", draws the borders of a 4:3 picture on a wide screen (0x800BE090)
+        int mWireframe;                // +0x020
+        int mUnk024;                   // +0x024, unknown
+        int mDisableLightMap;          // +0x028
+        int mUnk02C;                   // +0x02C "Disable Fog", turns all fog off (0x800C06B0)
+        int mUnk030;                   // +0x030 "Gamma"
+        int mUnk034;                   // +0x034 "Gamma" (1 to 30), raised during some movies (0x8048E9E0)
+        int mScreenShot;               // +0x038
+    };
+
     static RenderConfig* instance_;  // 0x8087EFA8
 
     static void Create();  // 0x800B95C4; the name is descriptive
@@ -285,18 +308,7 @@ public:
     void SetMotionBlur(const MotionBlur& param) { mMotionBlur = param; }
 
     MindowsScopePtr mUnk000;       // +0x000, owns mFolder
-    int mUnk004;                   // +0x004 "DrawLight", calls 0x8007A4CC every frame (0x800BE530)
-    int mUnuseModelFrustum;        // +0x008
-    int mUnk00C;                   // +0x00C "DrawModelBone", draws the nodes of the models (0x8008CD60)
-    int mUnk010;                   // +0x010 "DrawModelBounding", draws the bounding spheres of the models
-    int mUnk014;                   // +0x014 "ModelDrawOff", draws only occluders
-    int mUnk018;                   // +0x018 "DrawSafeArea", draws the safe areas of a television (0x800BE120)
-    int mUnk01C;                   // +0x01C "Draw4:3Area", draws the borders of a 4:3 picture on a wide screen (0x800BE090)
-    int mWireframe;                // +0x020
-    int mUnk024;                   // +0x024, unknown
-    int mDisableLightMap;          // +0x028
-    int mUnk02C;                   // +0x02C "Disable Fog", turns all fog off (0x800C06B0)
-    int mUnk030;                   // +0x030 "Gamma"
+    DebugParam mDebugParam;  // +0x004
     // Size of the shadow map. Inlined in 0x800B8964 and 0x800B8F40; the names are descriptive.
     int GetMapWidth() const { return mMapWidth; }
     int GetMapHeight() const { return mMapHeight; }
@@ -308,11 +320,9 @@ public:
     float GetMaxY() const { return mMaxY; }
     float GetMaxZ() const { return mMaxZ; }
     // Inlined in 0x8048E9E0; the names are descriptive.
-    int GetGammaValue() const { return mUnk034; }
-    void SetGammaValue(int value) { mUnk034 = value; }
+    int GetGammaValue() const { return mDebugParam.mUnk034; }
+    void SetGammaValue(int value) { mDebugParam.mUnk034 = value; }
 
-    int mUnk034;                   // +0x034 "Gamma" (1 to 30), raised during some movies (0x8048E9E0)
-    int mScreenShot;               // +0x038
     Color mClearColor;             // +0x03C
     MindowsFolder* mFolder;        // +0x04C, the "Render" debug folder; RenderManager adds to it (0x800BD104)
     int mUnk050;                   // +0x050 "Simple Shaders": the shaders "default" and "color" (0x80081080)

@@ -319,7 +319,7 @@ void RenderManager::fn_800BDBC8() {
         }
     }
 
-    if (RenderConfig::instance_->mUnk01C != 0 && device->mIsWide != 0) {
+    if (RenderConfig::instance_->mDebugParam.mUnk01C != 0 && device->mIsWide != 0) {
         float wide = 514.2857f;
         float width = 640.0f;
         float height = 448.0f;
@@ -332,7 +332,7 @@ void RenderManager::fn_800BDBC8() {
         DrawHelper::instance_->fn_8006144C(left, bottom, left, top, 0.0f, 0xFFFF0000);
         DrawHelper::instance_->mUnkA0 = 18;
     }
-    if (RenderConfig::instance_->mUnk018 != 0) {
+    if (RenderConfig::instance_->mDebugParam.mUnk018 != 0) {
         DrawSafeArea(0.844f, 0.808f, 0xFFFFFF00);
         DrawSafeArea(0.87f, 0.87f, 0xFFFFFFFF);
     }
@@ -344,7 +344,7 @@ void RenderManager::fn_800BDBC8() {
     mUnk8B0();
     mUnk0FC = Vector2(0.0f, 0.0f);
     GraphicsDevice::instance_->fn_80075DEC();
-    if (RenderConfig::instance_->mUnk004 != 0) {
+    if (RenderConfig::instance_->mDebugParam.mUnk004 != 0) {
         lbl_8087EEF8->fn_8007A4CC();
     }
 
@@ -520,7 +520,7 @@ void RenderManager::fn_800C0590(int clear, int format) {
 }
 
 void RenderManager::fn_800C06B0(const RenderConfig::Fog& fog) {
-    if (RenderConfig::instance_->mUnk02C != 0) {
+    if (RenderConfig::instance_->mDebugParam.mUnk02C != 0) {
         fn_800C08B0();
         return;
     }

@@ -2489,7 +2489,7 @@ void Manager::fn_8048E9E0() {
         mGimmickFrozen = GimmickManager::instance_->IsFreezeTask();
         GimmickManager::instance_->FreezeTask();
     }
-    mUnk2408 = atn::RenderConfig::instance_->mUnk034;
+    mUnk2408 = atn::RenderConfig::instance_->mDebugParam.mUnk034;
     mUnk2405Bit7 = atn::RenderConfig::instance_->mUnk3AC != 0;
     if (mSequence != 0) {
         switch (mSequence->mUnk190) {
@@ -2549,7 +2549,7 @@ void Manager::fn_8048EC7C() {
     if (GimmickManager::instance_ != 0) {
         SetFreeze(GimmickManager::instance_, mGimmickFrozen);
     }
-    atn::RenderConfig::instance_->mUnk034 = mUnk2408;
+    atn::RenderConfig::instance_->mDebugParam.mUnk034 = mUnk2408;
     atn::RenderConfig::instance_->mUnk3AC = mUnk2405Bit7;
 }
 

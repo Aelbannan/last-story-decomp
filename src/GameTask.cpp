@@ -2954,7 +2954,7 @@ void GameTask::fn_8036F268(int mapType, int mapId, int mapSubId, int pointId, in
         atn::RenderManager::instance_->mLayers[3]->SetEnabled(1);
     }
     atn::RenderConfig::instance_->mShadow.mEnabled = 1;
-    atn::RenderConfig::instance_->mUnk02C = 0;
+    atn::RenderConfig::instance_->mDebugParam.mUnk02C = 0;
     mUnk56F4.clear();
     mTutorialPopupQueue.clear();
 

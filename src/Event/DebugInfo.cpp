@@ -66,11 +66,12 @@ int DebugTable::Replace(const Line& line) {
     return 0;
 }
 
-void DebugTable::Draw(int firstRow, float x, float y, float size) const {
+void DebugTable::Draw(int row, float x, float y, float size) const {
+    int firstRow = row;
     float offset = 0.0f;
     for (int i = 0; i < mColumnNum; i++) {
         std::string name = mColumns[i].mName;
-        int row = firstRow;
+        row = firstRow;
         atn::DrawHelper::GetInstance()->DrawFont(offset + (x + size), y + size * row++, -1000000.0f, size, size,
                                                  name.c_str(), 0xFF00EAAF, true);
         row++;
@@ -81,6 +82,15 @@ void DebugTable::Draw(int firstRow, float x, float y, float size) const {
         }
         offset += mColumns[i].mWidth;
     }
+}
+
+bool DebugTable::Contains(unsigned int id) const {
+    for (int i = 0; i < (int)mLines.size(); i++) {
+        if (id == mLines[i].mId) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // How many cuts follow until this one, -1 if it does not follow.
@@ -107,11 +117,12 @@ int fn_80221CF8(int id) {
 }
 
 // Removed by the linker. Reconstructed from the empty string at 0x80742908 in front of the texts of DrawFrame, modelled on
-// the function above and on the cut names of DrawCuts; the name and body are not proven.
-const char* GetCutName(int id) {
+// the function above and on the lines of DrawCuts; the name and body are not proven. It does not use Node::GetName, which
+// would otherwise stand in front of the constructor instead of behind DrawFrame (0x80222A24).
+const char* GetCutSkipName(int id) {
     Sequence* sequence = Manager::GetInstance()->fn_80112F54();
     Cut* cut = sequence->FindCut(id);
-    return cut != 0 ? cut->GetName() : "";
+    return cut != 0 ? cut->GetSkipName() : "";
 }
 
 DebugInfo::DebugInfo() : mPage(0), mX(30.0f), mY(30.0f), mSize(14.0f), mCutId(-1), mUnk74(0) {
@@ -362,8 +373,8 @@ bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int page) con
     if (sequence == 0) {
         return false;
     }
-    int start = action->mStartFrame;
-    int end = action->mEndFrame;
+    int start = action->fn_802239F8();
+    int end = action->fn_80223A00();
     int length = end - start;
     if (start == 0 && length == 0) {
         end = 1;
@@ -377,7 +388,7 @@ bool DebugInfo::IsNewAction(const Action* action, unsigned int id, int page) con
             }
             return true;
         case 1:
-            if (action->mType == 0x21 || action->mType == 0x25 || action->mType == 0x20) {
+            if (action->fn_80223A08() == 0x21 || action->fn_80223A08() == 0x25 || action->fn_80223A08() == 0x20) {
                 return true;
             }
             return false;

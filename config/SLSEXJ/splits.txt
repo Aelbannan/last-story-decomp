@@ -1555,6 +1555,7 @@ Event/DebugInfo.cpp:
 	.ctors      start:0x8072D30C end:0x8072D310
 	.rodata     start:0x807428E0 end:0x80742D68
 	.data       start:0x807835F0 end:0x80783888
+	.bss        start:0x807C8088 end:0x807C80B0
 	.sdata2     start:0x80882FF0 end:0x80883020
 
 Event/DialogHead.cpp:

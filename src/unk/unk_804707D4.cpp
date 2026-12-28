@@ -69,7 +69,7 @@ void ChunkFile::fn_80470A54(const ChunkHeader* header, LocatorFile* file) {
     FixUnaligned(file->mTextureName);
     if (isLocs) {
         for (int i = 0; i < file->mCount; i++) {
-            FixLocator(&static_cast<LocatorEx*>(file->mLocators)[i]);
+            FixLocator(file->GetLocator(i, true));
         }
     } else {
         for (int i = 0; i < file->mCount; i++) {

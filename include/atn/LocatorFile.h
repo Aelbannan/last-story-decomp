@@ -34,8 +34,9 @@ struct LocatorEx : public Locator {
 struct LocatorFile {
     enum { KIND_LOCS = 'locs' };
 
-    Locator* GetLocator(int index) {
-        return mKind == KIND_LOCS ? &static_cast<LocatorEx*>(mLocators)[index] : &mLocators[index];
+    // Inlined in 0x80470A54, where one loop tests the kind for every element and the other one does not.
+    Locator* GetLocator(int index, bool isLocs = false) {
+        return isLocs || mKind == KIND_LOCS ? &static_cast<LocatorEx*>(mLocators)[index] : &mLocators[index];
     }
     // 0x80498E7C
     const Locator* GetLocator(int index) const {

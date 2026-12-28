@@ -388,7 +388,7 @@ void fn_8009C688(const Material* material) {
             break;
         }
         }
-        if (type == 0xB && RenderConfig::instance_->mDisableLightMap) {
+        if (type == 0xB && RenderConfig::instance_->mDebugParam.mDisableLightMap) {
             texture = &DrawHelper::instance_->mGray;
         }
         if (texture == 0) {
@@ -701,7 +701,7 @@ void fn_8009DCE0(const Material* material) {
                     texture = shader->mSlots[i].mDefault->mTexture;
                 }
             }
-            if (type == 0xB && RenderConfig::instance_->mDisableLightMap) {
+            if (type == 0xB && RenderConfig::instance_->mDebugParam.mDisableLightMap) {
                 texture = &DrawHelper::instance_->mGray;
             }
             if (texture == 0) {

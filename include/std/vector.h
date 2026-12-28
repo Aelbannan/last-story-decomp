@@ -186,13 +186,7 @@ public:
         memset(first, 0, count * sizeof(T));
         this->mSize += count;
     }
-    void append(T* first, T* last, __vec_bool<false>) {
-        T* to = this->mData + this->mSize;
-        for (; first < last; ++first, ++to) {
-            this->alloc().construct(to, *first);
-            ++this->mSize;
-        }
-    }
+    void append(T* first, T* last, __vec_bool<false>);
 
     void append(T* first, T* last) { append(first, last, __vec_bool<__vec_is_movable<T>::value>()); }
     void swap_with(__vec_deleter& other) {
@@ -203,14 +197,7 @@ public:
     // Destroys the last elements, from the end (0x802B21FC).
     void erase_at_end(size_type count) { erase_at_end(count, __vec_bool<__vec_trivial<T>::destructor>()); }
     void erase_at_end(size_type count, __vec_bool<true>) { mSize -= count; }
-    void erase_at_end(size_type count, __vec_bool<false>) {
-        Allocator& a = alloc();
-        T* last = mData + mSize;
-        mSize -= count;
-        for (; count != 0; count--) {
-            a.destroy(--last);
-        }
-    }
+    void erase_at_end(size_type count, __vec_bool<false>);
     // After the elements were moved to another buffer. The tag is on the stack of 0x806920C0, the name is descriptive.
     void forget() { forget(__vec_bool<__vec_trivial<T>::destructor>()); }
     void forget(__vec_bool<true>) { mSize = 0; }
@@ -228,6 +215,28 @@ __vec_deleter<T, Allocator>::~__vec_deleter() {
     if (mData != 0) {
         clear();
         alloc().deallocate(mData, cap());
+    }
+}
+
+// These two are outside of the class, so that the functions of the elements that they call are not placed behind the first
+// function that clears or reserves a vector: the destructor and the copy constructor of DebugTable::Line (0x802212C4,
+// 0x8022144C) stand behind Add instead of Init.
+template <typename T, typename Allocator>
+void __vec_deleter<T, Allocator>::erase_at_end(size_type count, __vec_bool<false>) {
+    Allocator& a = alloc();
+    T* last = mData + mSize;
+    mSize -= count;
+    for (; count != 0; count--) {
+        a.destroy(--last);
+    }
+}
+
+template <typename T, typename Allocator>
+void __vec_deleter<T, Allocator>::append(T* first, T* last, __vec_bool<false>) {
+    T* to = this->mData + this->mSize;
+    for (; first < last; ++first, ++to) {
+        this->alloc().construct(to, *first);
+        ++this->mSize;
     }
 }
 

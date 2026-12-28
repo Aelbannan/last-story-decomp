@@ -721,7 +721,7 @@ config.libs.append({
         Object(Matching, "atn/D2A_Data.cpp"),
         Object(Matching, "atn/D2A_Texture.cpp"),
         Object(Matching, "atn/D2A_VarManager.cpp"),
-        Object(NonMatching, "atn/RenderConfig.cpp"),
+        Object(Matching, "atn/RenderConfig.cpp"),
         Object(NonMatching, "atn/Light.cpp"),
         Object(Matching, "unk/unk_80079ECC.cpp"),
         Object(NonMatching, "atn/Shader.cpp"),

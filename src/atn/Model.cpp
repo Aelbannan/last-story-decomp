@@ -602,7 +602,7 @@ void ModelBase::DrawRegister() {
     }
     if (IsOccluderOrInverted()) {
         RenderManager::instance_->AddRender(this, 0, mUnk098);
-    } else if (RenderConfig::instance_->mUnk014 == 0) {
+    } else if (RenderConfig::instance_->mDebugParam.mUnk014 == 0) {
         if (TestAttribute(ATTRIBUTE_4)) {
             RenderManager::instance_->AddRender(this, 3, mUnk098);
         }
@@ -623,7 +623,7 @@ void ModelBase::DrawRegister() {
             RenderManager::instance_->AddRender(this, 9, mUnk098);
         }
     }
-    if (RenderConfig::instance_->mUnk00C != 0) {
+    if (RenderConfig::instance_->mDebugParam.mUnk00C != 0) {
         for (int i = 0; i < mLod[0].mChunk->mNodeCount; i++) {
             const Matrix3x4* matrix = GetNodeMatrix(i);
             const NodeChunk* node = mLod[0].mChunk->mNodes[i];
@@ -634,7 +634,7 @@ void ModelBase::DrawRegister() {
             }
         }
     }
-    if (RenderConfig::instance_->mUnk010 != 0) {
+    if (RenderConfig::instance_->mDebugParam.mUnk010 != 0) {
         Sphere sphere = fn_80094F98();
         DrawHelper::instance_->DrawLineSphere(sphere.mCenter, sphere.mRadius, mUnk098, -1);
     }

@@ -135,14 +135,7 @@ public:
     // Inlined at 0x80576F74.
     T* Add(const char* name, int id);
 
-    const T* Find(int id) const {
-        for (int i = 0; i < (int)mData.size(); i++) {
-            if (id == mData[i].GetUnk14()) {
-                return &mData[i];
-            }
-        }
-        return 0;
-    }
+    const T* Find(int id) const;
 
     int GetCount() const { return mData.size(); }
     T& operator[](int index) { return mData[index]; }
@@ -152,8 +145,18 @@ private:
     Sequence* mSequence;   // +0x0C: set at the end of the constructor of Sequence (0x805436FC)
 };
 
-// These two are at the end of Sequence.cpp in reversed order (0x8054310C to 0x805436FC), so their bodies are outside
-// of the class.
+template <typename T>
+const T* DataManager<T>::Find(int id) const {
+    for (int i = 0; i < (int)mData.size(); i++) {
+        if (id == mData[i].GetUnk14()) {
+            return &mData[i];
+        }
+    }
+    return 0;
+}
+
+// These are outside of the class: SetSequence and Add are at the end of Sequence.cpp in reversed order (0x8054310C to
+// 0x805436FC), the const Find is the last function of DebugInfo.cpp (0x802249EC).
 template <typename T>
 void DataManager<T>::SetSequence(Sequence* sequence) {
     mSequence = sequence;
@@ -459,6 +462,17 @@ public:
     void fn_8057D5F8(const char* name, unsigned long direct);  // reads the file of the sequence
     bool fn_8057D8C4();                                        // makes the sequence from the loaded file
     // The texts of the state and the kind, names descriptive.
+    const char* GetTypeName() const {
+        switch (mUnk50) {
+        case 1:
+            return "main";
+        case 2:
+            return "background";
+        case 3:
+            return "in_game";
+        }
+        return 0;
+    }
     const char* GetStateName() const {
         switch (mUnk194) {
         case 0:
@@ -491,17 +505,6 @@ public:
             return "finish";
         case 14:
             return "finished";
-        }
-        return 0;
-    }
-    const char* GetTypeName() const {
-        switch (mUnk50) {
-        case 1:
-            return "main";
-        case 2:
-            return "background";
-        case 3:
-            return "in_game";
         }
         return 0;
     }

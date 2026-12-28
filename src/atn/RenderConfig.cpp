@@ -20,9 +20,7 @@ void RenderConfig::Create() {
 }
 
 RenderConfig::RenderConfig()
-    : mUnk004(0), mUnuseModelFrustum(0), mUnk00C(0), mUnk010(0), mUnk014(0), mUnk018(0), mUnk01C(0), mWireframe(0),
-      mUnk024(0), mDisableLightMap(0), mUnk02C(0), mUnk030(0), mUnk034(10), mScreenShot(0),
-      mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mUnk050(0), mShadowDebug(0), mCasterAabb(1), mSelfShadow(0),
+    : mClearColor(0.0f, 0.0f, 0.0f, 1.0f), mUnk050(0), mShadowDebug(0), mCasterAabb(1), mSelfShadow(0),
       mGenerateFrustum(1), mUnk144(1), mForceCoverage(0), mDebugCoverage(0), mCullShadowShaders(1), mUnk154(0),
       mMapWidth(GraphicsDevice::GetInstance()->GetWidth()), mMapHeight(GraphicsDevice::GetInstance()->GetHeight()),
       mMaxZ(200.0f), mMinZ(-200.0f), mMaxY(200.0f), mMinY(-200.0f), mMaxX(200.0f), mMinX(-200.0f), mUnk178(2),
@@ -49,11 +47,11 @@ RenderConfig::RenderConfig()
     mFolder = mUnk000.CreateFolder("Render");
     MindowsFolder* debugFolder = mFolder->AddFolder("Debug");
     MindowsFolder* filterFolder = debugFolder->AddFolder("VFilter");
-    debugFolder->AddBool("ScreenShot", &mScreenShot, 0, 0);
+    debugFolder->AddBool("ScreenShot", &mDebugParam.mScreenShot, 0, 0);
     debugFolder->AddBool("Fps15", &mUnk414, 0, 0);
     debugFolder->AddInt("CacheMode", &mCacheMode, 0, 2, 1, 0, 0);
-    debugFolder->AddInt("Gamma", &mUnk030, 0, 2, 1, 0, 0);
-    debugFolder->AddInt("Gamma", &mUnk034, 1, 30, 1, 0, 0);
+    debugFolder->AddInt("Gamma", &mDebugParam.mUnk030, 0, 2, 1, 0, 0);
+    debugFolder->AddInt("Gamma", &mDebugParam.mUnk034, 1, 30, 1, 0, 0);
     debugFolder->AddFloat("Camera Near", &mCameraNearClip, 1.0f, 10000.0f, 1.0f, 0, 0);
     debugFolder->AddFloat("Camera Far", &mCameraFarClip, 1.0f, 10000.0f, 1.0f, 0, 0);
     debugFolder->AddBool("Deferred", &mUnk398, 0, 0);
@@ -80,21 +78,21 @@ RenderConfig::RenderConfig()
     debugFolder->AddBool("View Reflection", &mViewReflection, 0, 0);
     debugFolder->AddBool("View Mask", &mViewMask, 0, 0);
     debugFolder->AddBool("View Mask Full", &mViewMaskFull, 0, 0);
-    debugFolder->AddBool("Disable LightMap", &mDisableLightMap, 0, 0);
-    debugFolder->AddBool("Disable Fog", &mUnk02C, 0, 0);
+    debugFolder->AddBool("Disable LightMap", &mDebugParam.mDisableLightMap, 0, 0);
+    debugFolder->AddBool("Disable Fog", &mDebugParam.mUnk02C, 0, 0);
     debugFolder->AddBool("Simple Shaders", &mUnk050, 0, 0);
     debugFolder->AddBool("Delta Shader", &mDeltaShader, 0, 0);
-    debugFolder->AddBool("DrawLight", &mUnk004, 0, 0);
+    debugFolder->AddBool("DrawLight", &mDebugParam.mUnk004, 0, 0);
     debugFolder->AddBool("Force Lighting Off", &mForceLightingOff, 0, 0);
-    debugFolder->AddBool("UnuseModelFrustum", &mUnuseModelFrustum, 0, 0);
+    debugFolder->AddBool("UnuseModelFrustum", &mDebugParam.mUnuseModelFrustum, 0, 0);
     debugFolder->AddBool("Show GPU Info", &mShowGpuInfo, 0, 0);
     debugFolder->AddInt("GPU Info Depth", &mGpuInfoDepth, 0, 10, 1, 0, 0);
-    debugFolder->AddBool("DrawModelBone", &mUnk00C, 0, 0);
-    debugFolder->AddBool("DrawModelBounding", &mUnk010, 0, 0);
-    debugFolder->AddBool("ModelDrawOff", &mUnk014, 0, 0);
-    debugFolder->AddBool("DrawSafeArea", &mUnk018, 0, 0);
-    debugFolder->AddBool("Draw4:3Area", &mUnk01C, 0, 0);
-    debugFolder->AddBool("Wireframe", &mWireframe, 0, 0);
+    debugFolder->AddBool("DrawModelBone", &mDebugParam.mUnk00C, 0, 0);
+    debugFolder->AddBool("DrawModelBounding", &mDebugParam.mUnk010, 0, 0);
+    debugFolder->AddBool("ModelDrawOff", &mDebugParam.mUnk014, 0, 0);
+    debugFolder->AddBool("DrawSafeArea", &mDebugParam.mUnk018, 0, 0);
+    debugFolder->AddBool("Draw4:3Area", &mDebugParam.mUnk01C, 0, 0);
+    debugFolder->AddBool("Wireframe", &mDebugParam.mWireframe, 0, 0);
     debugFolder->AddFloat("FrameSpeed", &mFrameStep, 0.1f, 100.0f, 0.1f, 0, 0);
 
     MindowsFolder* effectFolder = mFolder->AddFolder("PostFX");

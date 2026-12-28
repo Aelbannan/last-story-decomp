@@ -607,6 +607,7 @@ int ActionActorEyes::vfunc0(Action* action) {
     Sequence* sequence = action->fn_805381CC();
     Actor* actor = sequence->fn_80551D24().Find(section->fn_80224618());
     int start = action->fn_802239F8();
+    float time = frame - start;  // unused here; fn_80553A78 has the same line, inferred from the stack places after it
     Actor* target = sequence->fn_80551D24().Find(action->GetParamInt(0));
     int end = action->fn_80223A00();
     int fadeOut = action->mFadeOut;

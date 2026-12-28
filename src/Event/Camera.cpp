@@ -41,19 +41,23 @@ static inline float Max(float a, float b) {
 }
 
 // One of the steps from a value to another one that are left. The names are descriptive.
-static inline float Step(const float& from, const float& to, float count) {
-    return count <= 0.0f ? to : from + (to - from) / count;
-}
-
-static inline float GetDistanceXZ(const atn::Vector3& a, const atn::Vector3& b) {
-    return sqrt((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
-}
-
-static inline atn::Vector3 Step(const atn::Vector3& from, const atn::Vector3& to, float count) {
+template <typename T>
+static inline T Step(const T& from, const T& to, float count) {
     if (count <= 0.0f) {
         return to;
     }
     return from + (to - from) / count;
+}
+
+// The names of the next two are descriptive too.
+static inline float GetSquareDistanceXZ(const atn::Vector3& a, const atn::Vector3& b) {
+    float x = a.x - b.x;
+    float z = a.z - b.z;
+    return x * x + z * z;
+}
+
+static inline float GetDistanceXZ(const atn::Vector3& a, const atn::Vector3& b) {
+    return sqrt(GetSquareDistanceXZ(a, b));
 }
 
 // 0x80112220: splits a value into its amount and its sign.

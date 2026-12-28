@@ -146,7 +146,7 @@ void SetConfig::SetSoundMode(int mode) {
 void SetConfig::SetBrightness(int brightness) {
     mBrightness = brightness;
     if (atn::RenderConfig::instance_ != 0) {
-        atn::RenderConfig::instance_->mUnk034 = mBrightness + 10;
+        atn::RenderConfig::instance_->mDebugParam.mUnk034 = mBrightness + 10;
     }
 }
 

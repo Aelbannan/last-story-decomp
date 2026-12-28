@@ -294,11 +294,11 @@ static inline GXColor ToGXColor(unsigned int argb) {
 }
 
 void GraphicsDevice::fn_8007192C() {
-    if (sGamma != RenderConfig::GetInstance()->mUnk034) {
-        sGamma = RenderConfig::GetInstance()->mUnk034;
+    if (sGamma != RenderConfig::GetInstance()->mDebugParam.mUnk034) {
+        sGamma = RenderConfig::GetInstance()->mDebugParam.mUnk034;
         VISetGamma((VIGamma)sGamma);
     }
-    GXSetDispCopyGamma(RenderConfig::GetInstance()->mUnk030);
+    GXSetDispCopyGamma(RenderConfig::GetInstance()->mDebugParam.mUnk030);
     GXSetCopyClear(ToGXColor(mClearColor), mClearDepth);
     fn_80075DEC();
     GXInvalidateVtxCache();

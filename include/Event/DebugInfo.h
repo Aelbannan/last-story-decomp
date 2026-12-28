@@ -30,15 +30,8 @@ struct DebugTable {
     void Init(const Column* columns, int columnNum, int maxLineNum);  // 0x80220168
     int Add(const Line& line);                                        // 0x8022051C: 0 if the number of cells is wrong
     int Replace(const Line& line);                                    // 0x802214F8: the line with the same id
-    void Draw(int firstRow, float x, float y, float size) const;      // 0x802219CC
-    bool Contains(unsigned int id) const {                            // 0x80221CBC
-        for (int i = 0; i < (int)mLines.size(); i++) {
-            if (id == mLines[i].mId) {
-                return true;
-            }
-        }
-        return false;
-    }
+    void Draw(int row, float x, float y, float size) const;           // 0x802219CC
+    bool Contains(unsigned int id) const;                             // 0x80221CBC
     bool IsFull() const { return (int)mLines.size() >= mMaxLineNum - 1; }  // 0x80220620
     void Clear() { mLines.clear(); }                                       // 0x8022492C
 
