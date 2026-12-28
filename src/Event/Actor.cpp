@@ -443,7 +443,12 @@ int Actor::check() const {
 
 inline CharaTask* Actor::GetCharaObject() const { return mCharaPuppeteer != 0 ? mCharaPuppeteer->GetObject() : 0; }
 
+// The first test is inferred: the caller has done it already, so the game shows it only in the registers of
+// 0x8000EE8C.
 inline int Actor::IsLoadingProtector() const {
+    if (mUnk148.empty()) {
+        return 0;
+    }
     for (unsigned int i = 0; i < mUnk148.size(); i++) {
         if (mUnk148[i]->IsLoading()) {
             return 1;
@@ -498,7 +503,7 @@ void Actor::fn_8000EE8C() {
             chara->mUnk54C &= ~0x200000;
         }
     }
-    if (mUnk148.size() != 0 && !IsLoadingProtector()) {
+    if (!mUnk148.empty() && !IsLoadingProtector()) {
         chara = mCharaPuppeteer->GetObject();
         for (unsigned int i = 0; i < mUnk148.size(); i++) {
             chara->SetProtector(mUnk148[i]->mKind, mUnk148[i]);
